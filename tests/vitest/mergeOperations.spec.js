@@ -13,9 +13,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
-vi.mock('@nextcloud/router', () => ({ generateUrl: (path, vars = {}) => path.replace(/\{(\w+)\}/g, (_m, key) => vars[key]) }))
+vi.mock('@nextcloud/router', () => ({
+	generateUrl: (path, vars = {}) =>
+		path.replace(/\{(\w+)\}/g, (_m, key) => vars[key]),
+}))
 
-const { fetchMergesInto, mergedAwayName, mergeFinalAt, mergeState, reverseMergeOperation } = await import('../../src/services/mergeOperations.js')
+const {
+	fetchMergesInto,
+	mergedAwayName,
+	mergeFinalAt,
+	mergeState,
+	reverseMergeOperation,
+} = await import('../../src/services/mergeOperations.js')
 
 beforeEach(() => {
 	http.get.mockReset()
@@ -27,9 +36,21 @@ describe('fetchMergesInto', () => {
 		http.get.mockResolvedValue({
 			data: {
 				results: [
-					{ id: 'old', mergedIntoUuid: 'c-1', mergedAt: '2026-09-01T00:00:00Z' },
-					{ id: 'other', mergedIntoUuid: 'c-2', mergedAt: '2026-11-01T00:00:00Z' },
-					{ id: 'new', mergedIntoUuid: 'c-1', mergedAt: '2026-11-07T00:00:00Z' },
+					{
+						id: 'old',
+						mergedIntoUuid: 'c-1',
+						mergedAt: '2026-09-01T00:00:00Z',
+					},
+					{
+						id: 'other',
+						mergedIntoUuid: 'c-2',
+						mergedAt: '2026-11-01T00:00:00Z',
+					},
+					{
+						id: 'new',
+						mergedIntoUuid: 'c-1',
+						mergedAt: '2026-11-07T00:00:00Z',
+					},
 				],
 			},
 		})
@@ -58,8 +79,13 @@ describe('reverseMergeOperation', () => {
 	it('posts to the reversal of that operation and returns the updated row', async () => {
 		http.post.mockResolvedValue({ data: { id: 'op-1', reversible: false } })
 
-		expect(await reverseMergeOperation('op-1')).toEqual({ id: 'op-1', reversible: false })
-		expect(http.post).toHaveBeenCalledWith('/apps/openregister/api/objects/merge/op-1/reverse')
+		expect(await reverseMergeOperation('op-1')).toEqual({
+			id: 'op-1',
+			reversible: false,
+		})
+		expect(http.post).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/merge/op-1/reverse',
+		)
 	})
 })
 
@@ -67,22 +93,52 @@ describe('the state of a merge', () => {
 	const now = new Date('2026-11-14T12:00:00Z')
 
 	it('is open inside the window and final after it', () => {
-		expect(mergeState({ mergedAt: '2026-11-07T09:00:00Z', reversible: true }, 30, now)).toBe('open')
-		expect(mergeState({ mergedAt: '2026-09-15T09:00:00Z', reversible: true }, 30, now)).toBe('final')
+		expect(
+			mergeState(
+				{ mergedAt: '2026-11-07T09:00:00Z', reversible: true },
+				30,
+				now,
+			),
+		).toBe('open')
+		expect(
+			mergeState(
+				{ mergedAt: '2026-09-15T09:00:00Z', reversible: true },
+				30,
+				now,
+			),
+		).toBe('final')
 	})
 
 	it('is reversed once undone, and final when the time cannot be read', () => {
-		expect(mergeState({ mergedAt: '2026-11-07T09:00:00Z', reversedAt: '2026-11-08T00:00:00Z' }, 30, now)).toBe('reversed')
-		expect(mergeState({ mergedAt: 'yesterday', reversible: true }, 30, now)).toBe('final')
+		expect(
+			mergeState(
+				{
+					mergedAt: '2026-11-07T09:00:00Z',
+					reversedAt: '2026-11-08T00:00:00Z',
+				},
+				30,
+				now,
+			),
+		).toBe('reversed')
+		expect(
+			mergeState({ mergedAt: 'yesterday', reversible: true }, 30, now),
+		).toBe('final')
 	})
 
-	it('becomes final the window\'s number of days after the merge', () => {
-		expect(mergeFinalAt('2026-11-07T09:00:00Z', 30).toISOString()).toBe('2026-12-07T09:00:00.000Z')
+	it("becomes final the window's number of days after the merge", () => {
+		expect(mergeFinalAt('2026-11-07T09:00:00Z', 30).toISOString()).toBe(
+			'2026-12-07T09:00:00.000Z',
+		)
 		expect(mergeFinalAt('', 30)).toBeNull()
 	})
 
 	it('names the merged-away record from the snapshot, or nothing', () => {
-		expect(mergedAwayName({ mergedFromUuids: ['c-2'], preMergeSnapshot: { objects: { 'c-2': { name: 'Bakker BV' } } } })).toBe('Bakker BV')
+		expect(
+			mergedAwayName({
+				mergedFromUuids: ['c-2'],
+				preMergeSnapshot: { objects: { 'c-2': { name: 'Bakker BV' } } },
+			}),
+		).toBe('Bakker BV')
 		expect(mergedAwayName({ mergedFromUuids: ['c-2'] })).toBe('')
 	})
 })

@@ -298,7 +298,11 @@ class Notifier implements INotifier {
 			return $deadline;
 		}
 
-		return is_string($formatted) === true ? $formatted : $deadline;
+		if (is_string($formatted) === true) {
+			return $formatted;
+		}
+
+		return $deadline;
 	}//end readableDeadline()
 
 	/**

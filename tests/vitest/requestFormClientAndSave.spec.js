@@ -13,7 +13,10 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const currentUser = { value: { uid: 'ann', displayName: 'Ann' } }
 
-vi.mock('@conduction/nextcloud-vue', () => ({ CnResourceSelect: {}, CnSearchSelect: {} }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnResourceSelect: {},
+	CnSearchSelect: {},
+}))
 vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => currentUser.value }))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: {},
@@ -27,15 +30,25 @@ vi.mock('../../src/dialogs/ClientCreateDialog.vue', () => ({ default: {} }))
 vi.mock('../../src/dialogs/ContactCreateDialog.vue', () => ({ default: {} }))
 vi.mock('../../src/dialogs/ClientBrpLookupDialog.vue', () => ({ default: {} }))
 vi.mock('../../src/dialogs/ClientKvkLookupDialog.vue', () => ({ default: {} }))
-vi.mock('../../src/services/clientLookupsApi.js', () => ({ createLookedUpClient: async () => null, fetchBrpAccess: async () => false, lookupFailed: () => {} }))
+vi.mock('../../src/services/clientLookupsApi.js', () => ({
+	createLookedUpClient: async () => null,
+	fetchBrpAccess: async () => false,
+	lookupFailed: () => {},
+}))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
-vi.mock('../../src/store/modules/requestChannels.js', () => ({ useRequestChannelsStore: () => ({}) }))
-vi.mock('../../src/services/ticketCategories.js', () => ({ categoryOptions: () => [], fetchTicketCategories: async () => [] }))
+vi.mock('../../src/store/modules/requestChannels.js', () => ({
+	useRequestChannelsStore: () => ({}),
+}))
+vi.mock('../../src/services/ticketCategories.js', () => ({
+	categoryOptions: () => [],
+	fetchTicketCategories: async () => [],
+}))
 
 let form
 
 beforeAll(async () => {
-	globalThis.t = (app, text, vars) => text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
+	globalThis.t = (app, text, vars) =>
+		text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
 	form = (await import('../../src/views/requests/RequestForm.vue')).default
 }, 60000)
 
@@ -57,15 +70,25 @@ function context(extra = {}) {
 		preLinkedClient: null,
 		boardLayout: false,
 		$emit: vi.fn(),
-		objectStore: { fetchCollectionForOptions: vi.fn(), fetchObject: vi.fn(), collections: {} },
+		objectStore: {
+			fetchCollectionForOptions: vi.fn(),
+			fetchObject: vi.fn(),
+			collections: {},
+		},
 		onClientChange: vi.fn(),
 		createClient: vi.fn(),
 		placeOnFirstOpenStage: vi.fn(),
 		...extra,
 	}
 	for (const name of ['errors', 'isValid', 'pipelines', 'requestPipelines']) {
-		const getter = form.computed[name] ?? form.mixins.map((m) => m.computed?.[name]).find(Boolean)
-		if (getter) Object.defineProperty(ctx, name, { get: getter.bind(ctx), configurable: true })
+		const getter =
+			form.computed[name]
+			?? form.mixins.map((m) => m.computed?.[name]).find(Boolean)
+		if (getter)
+			Object.defineProperty(ctx, name, {
+				get: getter.bind(ctx),
+				configurable: true,
+			})
 	}
 	for (const [name, method] of Object.entries(form.methods)) {
 		ctx[name] = typeof method === 'function' ? method.bind(ctx) : method
@@ -76,22 +99,49 @@ function context(extra = {}) {
 describe('RequestForm.clientRow', () => {
 	it('labels an organisation and a resident, with the address after the kind', () => {
 		const ctx = context()
-		expect(ctx.clientRow({ id: 'c-1', name: 'Acme', type: 'organization', address: 'Street 1' })).toEqual({
-			id: 'c-1', label: 'Acme', secondary: 'Organisation · Street 1 · Known', avatar: true,
+		expect(
+			ctx.clientRow({
+				id: 'c-1',
+				name: 'Acme',
+				type: 'organization',
+				address: 'Street 1',
+			}),
+		).toEqual({
+			id: 'c-1',
+			label: 'Acme',
+			secondary: 'Organisation · Street 1 · Known',
+			avatar: true,
 		})
-		expect(ctx.clientRow({ id: 'c-2', type: 'person' })).toEqual({ id: 'c-2', label: '', secondary: 'Resident · Known', avatar: true })
+		expect(ctx.clientRow({ id: 'c-2', type: 'person' })).toEqual({
+			id: 'c-2',
+			label: '',
+			secondary: 'Resident · Known',
+			avatar: true,
+		})
 	})
 })
 
 describe('RequestForm.onClientSearch', () => {
 	it('searches by the trimmed term and lists the clients found', async () => {
 		const ctx = context()
-		ctx.objectStore.fetchCollectionForOptions.mockResolvedValue([{ id: 'c-1', name: 'Acme', type: 'organization' }])
+		ctx.objectStore.fetchCollectionForOptions.mockResolvedValue([
+			{ id: 'c-1', name: 'Acme', type: 'organization' },
+		])
 		const pending = ctx.onClientSearch('  acm ')
 		expect(ctx.clientSearching).toBe(true)
 		await pending
-		expect(ctx.objectStore.fetchCollectionForOptions).toHaveBeenCalledWith('client', { _search: 'acm', _limit: 20 })
-		expect(ctx.clientOptions).toEqual([{ id: 'c-1', label: 'Acme', secondary: 'Organisation · Known', avatar: true }])
+		expect(ctx.objectStore.fetchCollectionForOptions).toHaveBeenCalledWith(
+			'client',
+			{ _search: 'acm', _limit: 20 },
+		)
+		expect(ctx.clientOptions).toEqual([
+			{
+				id: 'c-1',
+				label: 'Acme',
+				secondary: 'Organisation · Known',
+				avatar: true,
+			},
+		])
 		expect(ctx.clientSearching).toBe(false)
 	})
 
@@ -109,7 +159,9 @@ describe('RequestForm.onClientSearch', () => {
 		await ctx.onClientSearch('a')
 		expect(ctx.clientOptions).toEqual([])
 		ctx.clientOptions = [{ id: 'old' }]
-		ctx.objectStore.fetchCollectionForOptions.mockRejectedValueOnce(new Error('down'))
+		ctx.objectStore.fetchCollectionForOptions.mockRejectedValueOnce(
+			new Error('down'),
+		)
 		await ctx.onClientSearch('a')
 		expect(ctx.clientOptions).toEqual([])
 		expect(ctx.clientSearching).toBe(false)
@@ -119,7 +171,11 @@ describe('RequestForm.onClientSearch', () => {
 		const ctx = context()
 		let first
 		ctx.objectStore.fetchCollectionForOptions
-			.mockReturnValueOnce(new Promise((resolve) => { first = resolve }))
+			.mockReturnValueOnce(
+				new Promise((resolve) => {
+					first = resolve
+				}),
+			)
 			.mockResolvedValueOnce([{ id: 'new', name: 'Newer' }])
 		const older = ctx.onClientSearch('ol')
 		await ctx.onClientSearch('newer')
@@ -167,11 +223,20 @@ describe('RequestForm.loadPickedClient', () => {
 describe('RequestForm.newClient', () => {
 	it('lists the created client once, first, and picks it', async () => {
 		const ctx = context({ clientOptions: [{ id: 'c-1' }, { id: 'c-0' }] })
-		ctx.createClient.mockResolvedValue({ id: 'c-1', name: 'Acme', type: 'organization' })
+		ctx.createClient.mockResolvedValue({
+			id: 'c-1',
+			name: 'Acme',
+			type: 'organization',
+		})
 		await ctx.newClient()
 		expect(ctx.createClient).toHaveBeenCalledWith('')
 		expect(ctx.clientOptions).toEqual([
-			{ id: 'c-1', label: 'Acme', secondary: 'Organisation · Known', avatar: true },
+			{
+				id: 'c-1',
+				label: 'Acme',
+				secondary: 'Organisation · Known',
+				avatar: true,
+			},
 			{ id: 'c-0' },
 		])
 		expect(ctx.onClientChange).toHaveBeenCalledWith('c-1')
@@ -190,7 +255,12 @@ describe('RequestForm new request defaults', () => {
 	const PIPELINES = [
 		{ id: 'p-lead', title: 'Leads', entityType: 'lead', isDefault: true },
 		{ id: 'p-1', title: 'Requests', entityType: 'request' },
-		{ id: 'p-2', title: 'Default requests', entityType: 'request', isDefault: true },
+		{
+			id: 'p-2',
+			title: 'Default requests',
+			entityType: 'request',
+			isDefault: true,
+		},
 	]
 
 	it('links the given client and places the request on the default request pipeline', () => {
@@ -216,11 +286,13 @@ describe('RequestForm new request defaults', () => {
 		expect(ctx.form.assignee).toBeNull()
 	})
 
-	it('is the signed-in user\'s before the pipelines, channels and categories are read', async () => {
+	it("is the signed-in user's before the pipelines, channels and categories are read", async () => {
 		// A ticket saved while those reads were still on their way was stored
 		// without an assignee and never reached My work.
 		let release
-		const pending = new Promise((resolve) => { release = resolve })
+		const pending = new Promise((resolve) => {
+			release = resolve
+		})
 		const ctx = context({ boardLayout: true })
 		ctx.loadPickedClient = vi.fn()
 		ctx.loadBrpAccess = vi.fn()
@@ -263,7 +335,14 @@ describe('RequestForm saving', () => {
 
 	it('emits the form without its empty optional fields', () => {
 		const ctx = context()
-		ctx.form = { ...ctx.form, title: 'Broken lamp', description: '', client: 'c-1', category: '', ticketType: 'melding' }
+		ctx.form = {
+			...ctx.form,
+			title: 'Broken lamp',
+			description: '',
+			client: 'c-1',
+			category: '',
+			ticketType: 'melding',
+		}
 		ctx.onSave()
 		expect(ctx.$emit).toHaveBeenCalledWith('save', {
 			title: 'Broken lamp',

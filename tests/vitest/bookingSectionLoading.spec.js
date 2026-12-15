@@ -19,14 +19,24 @@ const store = vi.hoisted(() => ({ fetchObject: vi.fn() }))
 vi.mock('@nextcloud/event-bus', () => bus)
 vi.mock('@nextcloud/dialogs', () => dialogs)
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: { template: '<button><slot /></button>' }, NcLoadingIcon: { template: '<i class="spinner" />' } }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnStatusBadge: { props: ['label'], template: '<span>{{ label }}</span>' } }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: { template: '<button><slot /></button>' },
+	NcLoadingIcon: { template: '<i class="spinner" />' },
+}))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnStatusBadge: { props: ['label'], template: '<span>{{ label }}</span>' },
+}))
 
-globalThis.t = (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m)
+globalThis.t = (_app, text, vars = {}) =>
+	text.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m)
 
 const sections = {
-	BookingAssignments: (await import('../../src/components/bookings/BookingAssignments.vue')).default,
-	BookingDetailSection: (await import('../../src/components/bookings/BookingDetailSection.vue')).default,
+	BookingAssignments: (
+		await import('../../src/components/bookings/BookingAssignments.vue')
+	).default,
+	BookingDetailSection: (
+		await import('../../src/components/bookings/BookingDetailSection.vue')
+	).default,
 }
 
 /**
@@ -39,7 +49,8 @@ function mountSection(component, options) {
 		props: options.props || {},
 		global: {
 			mocks: { t: globalThis.t },
-			provide: 'context' in options ? { cnSectionContext: options.context } : {},
+			provide:
+				'context' in options ? { cnSectionContext: options.context } : {},
 			stubs: { MapMarkerOutline: true },
 		},
 	})
@@ -50,25 +61,41 @@ beforeEach(() => {
 	bus.unsubscribe.mockReset()
 	dialogs.showError.mockReset()
 	store.fetchObject.mockReset()
-	store.fetchObject.mockImplementation(async (schema) => (schema === 'appointmentBooking' ? { id: 'b1', resourceAssignments: [] } : null))
+	store.fetchObject.mockImplementation(async (schema) =>
+		schema === 'appointmentBooking'
+			? { id: 'b1', resourceAssignments: [] }
+			: null,
+	)
 })
 
 describe.each(Object.keys(sections))('%s', (name) => {
 	const component = sections[name]
 
 	it('reads the booking named by the prop before the section context', async () => {
-		mountSection(component, { props: { bookingId: 'b1' }, context: { objectId: 'other' } })
+		mountSection(component, {
+			props: { bookingId: 'b1' },
+			context: { objectId: 'other' },
+		})
 		await flushPromises()
 		expect(store.fetchObject).toHaveBeenCalledWith('appointmentBooking', 'b1')
-		expect(store.fetchObject).not.toHaveBeenCalledWith('appointmentBooking', 'other')
+		expect(store.fetchObject).not.toHaveBeenCalledWith(
+			'appointmentBooking',
+			'other',
+		)
 	})
 
 	it('reads the id from a section context ref, or from a plain one', async () => {
 		mountSection(component, { context: { value: { objectId: 'from-ref' } } })
 		mountSection(component, { context: { objectId: 'from-plain' } })
 		await flushPromises()
-		expect(store.fetchObject).toHaveBeenCalledWith('appointmentBooking', 'from-ref')
-		expect(store.fetchObject).toHaveBeenCalledWith('appointmentBooking', 'from-plain')
+		expect(store.fetchObject).toHaveBeenCalledWith(
+			'appointmentBooking',
+			'from-ref',
+		)
+		expect(store.fetchObject).toHaveBeenCalledWith(
+			'appointmentBooking',
+			'from-plain',
+		)
 	})
 
 	it('reads nothing without an id', async () => {
@@ -80,7 +107,12 @@ describe.each(Object.keys(sections))('%s', (name) => {
 
 	it('shows the spinner while it reads, and the server error when it fails', async () => {
 		let release
-		store.fetchObject.mockImplementation(() => new Promise((resolve, reject) => { release = reject }))
+		store.fetchObject.mockImplementation(
+			() =>
+				new Promise((resolve, reject) => {
+					release = reject
+				}),
+		)
 		const wrapper = mountSection(component, { props: { bookingId: 'b1' } })
 		await flushPromises()
 		expect(wrapper.vm.loading).toBe(true)
@@ -100,10 +132,18 @@ describe.each(Object.keys(sections))('%s', (name) => {
 	it('re-reads silently on a page refresh, and stops listening when it goes', async () => {
 		const wrapper = mountSection(component, { props: { bookingId: 'b1' } })
 		await flushPromises()
-		expect(bus.subscribe).toHaveBeenCalledWith('cn:page:refresh', wrapper.vm.onPageRefresh)
+		expect(bus.subscribe).toHaveBeenCalledWith(
+			'cn:page:refresh',
+			wrapper.vm.onPageRefresh,
+		)
 		store.fetchObject.mockClear()
 		let pending
-		store.fetchObject.mockImplementation(() => new Promise((resolve) => { pending = resolve }))
+		store.fetchObject.mockImplementation(
+			() =>
+				new Promise((resolve) => {
+					pending = resolve
+				}),
+		)
 		const waitUntil = vi.fn()
 		wrapper.vm.onPageRefresh({ waitUntil })
 		expect(wrapper.vm.loading).toBe(false)

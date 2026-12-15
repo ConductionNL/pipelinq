@@ -13,15 +13,37 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
-import { isLocationOn, locate, noteWithLocation, setLocationOn } from '../../src/services/timerLocation.js'
+import {
+	isLocationOn,
+	locate,
+	noteWithLocation,
+	setLocationOn,
+} from '../../src/services/timerLocation.js'
 
-vi.mock('@nextcloud/l10n', async (orig) => ({ ...(await orig()), translate: (app, text) => text }))
+vi.mock('@nextcloud/l10n', async (orig) => ({
+	...(await orig()),
+	translate: (app, text) => text,
+}))
 vi.mock('@nextcloud/vue', () => ({
-	NcAppSettingsSection: { name: 'NcAppSettingsSection', props: ['id', 'name'], render() { return h('section', this.$slots.default?.()) } },
-	NcCheckboxRadioSwitch: { name: 'NcCheckboxRadioSwitch', props: ['modelValue', 'type'], emits: ['update:modelValue'], render() { return h('div', this.$slots.default?.()) } },
+	NcAppSettingsSection: {
+		name: 'NcAppSettingsSection',
+		props: ['id', 'name'],
+		render() {
+			return h('section', this.$slots.default?.())
+		},
+	},
+	NcCheckboxRadioSwitch: {
+		name: 'NcCheckboxRadioSwitch',
+		props: ['modelValue', 'type'],
+		emits: ['update:modelValue'],
+		render() {
+			return h('div', this.$slots.default?.())
+		},
+	},
 }))
 
-const { default: TimerSettingsSection } = await import('../../src/components/settings/TimerSettingsSection.vue')
+const { default: TimerSettingsSection } =
+	await import('../../src/components/settings/TimerSettingsSection.vue')
 
 afterEach(() => {
 	window.localStorage.clear()
@@ -38,17 +60,29 @@ describe('the timer location', () => {
 	})
 
 	it('reads the position, and none without geolocation or when refused', async () => {
-		const granted = { getCurrentPosition: (ok) => ok({ coords: { latitude: 52.0907374, longitude: 5.1214201 } }) }
-		const refused = { getCurrentPosition: (ok, fail) => fail(new Error('denied')) }
-		await expect(locate(granted)).resolves.toEqual({ latitude: 52.0907374, longitude: 5.1214201 })
+		const granted = {
+			getCurrentPosition: (ok) =>
+				ok({ coords: { latitude: 52.0907374, longitude: 5.1214201 } }),
+		}
+		const refused = {
+			getCurrentPosition: (ok, fail) => fail(new Error('denied')),
+		}
+		await expect(locate(granted)).resolves.toEqual({
+			latitude: 52.0907374,
+			longitude: 5.1214201,
+		})
 		await expect(locate(refused)).resolves.toBeNull()
 		await expect(locate(undefined)).resolves.toBeNull()
 	})
 
 	it('puts the coordinates on a line of their own in the note', () => {
 		const at = { latitude: 52.0907374, longitude: 5.1214201 }
-		expect(noteWithLocation(' Site visit ', at, 'Location')).toBe('Site visit\nLocation: 52.09074, 5.12142')
-		expect(noteWithLocation('', at, 'Location')).toBe('Location: 52.09074, 5.12142')
+		expect(noteWithLocation(' Site visit ', at, 'Location')).toBe(
+			'Site visit\nLocation: 52.09074, 5.12142',
+		)
+		expect(noteWithLocation('', at, 'Location')).toBe(
+			'Location: 52.09074, 5.12142',
+		)
 		expect(noteWithLocation('Call', null, 'Location')).toBe('Call')
 	})
 

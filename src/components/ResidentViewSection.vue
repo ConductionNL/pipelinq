@@ -162,7 +162,10 @@ export default {
 				{ label: this.t('pipelinq', 'Number'), value: b.number },
 				{ label: this.t('pipelinq', 'Subject'), value: b.subject },
 				{ label: this.t('pipelinq', 'Category'), value: b.category },
-				{ label: this.t('pipelinq', 'Status'), value: b.status ? getStatusLabel(b.status) : b.status },
+				{
+					label: this.t('pipelinq', 'Status'),
+					value: b.status ? getStatusLabel(b.status) : b.status,
+				},
 				{ label: this.t('pipelinq', 'Date'), value: longDate(b.date) },
 				{ label: this.t('pipelinq', 'Description'), value: b.body },
 			]

@@ -32,7 +32,11 @@ const ADMIN = {
 	username: process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
 	password: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
 }
-const MARK = { uid: 'mark.degroot', name: 'Mark de Groot', password: 'Reassign-Mark-2026!' }
+const MARK = {
+	uid: 'mark.degroot',
+	name: 'Mark de Groot',
+	password: 'Reassign-Mark-2026!',
+}
 
 let api: APIRequestContext
 const made: string[] = []
@@ -59,10 +63,17 @@ test.beforeAll(async () => {
 		},
 	})
 	// The colleague, once; a second run finds them (OCS 102).
-	await api.post('/ocs/v2.php/cloud/users', { form: { userid: MARK.uid, password: MARK.password, displayName: MARK.name } })
+	await api.post('/ocs/v2.php/cloud/users', {
+		form: { userid: MARK.uid, password: MARK.password, displayName: MARK.name },
+	})
 	await api.post('/ocs/v2.php/cloud/groups', { form: { groupid: 'sales' } })
-	await api.post(`/ocs/v2.php/cloud/users/${MARK.uid}/groups`, { form: { groupid: 'sales' } })
-	expect((await api.get(`/ocs/v2.php/cloud/users/${MARK.uid}`)).ok(), `the colleague ${MARK.uid} exists`).toBeTruthy()
+	await api.post(`/ocs/v2.php/cloud/users/${MARK.uid}/groups`, {
+		form: { groupid: 'sales' },
+	})
+	expect(
+		(await api.get(`/ocs/v2.php/cloud/users/${MARK.uid}`)).ok(),
+		`the colleague ${MARK.uid} exists`,
+	).toBeTruthy()
 })
 
 test.afterAll(async () => {
@@ -72,30 +83,50 @@ test.afterAll(async () => {
 	await api.dispose()
 })
 
-test('a colleague finishes a callback with the result, and the agent who planned it is notified with that result', async ({ page, browser }) => {
+test('a colleague finishes a callback with the result, and the agent who planned it is notified with that result', async ({
+	page,
+	browser,
+}) => {
 	test.setTimeout(120000)
 	const subject = `Terugbellen over doorlooptijd ${RUN}`
 	const result = `Burger geinformeerd over doorlooptijd ${RUN}`
-	const created = await api.post(TASKS, { data: { type: 'callbackRequest', subject, status: 'open', priority: 'normal', assigneeUserId: MARK.uid, callbackPhoneNumber: '0612345678' } })
+	const created = await api.post(TASKS, {
+		data: {
+			type: 'callbackRequest',
+			subject,
+			status: 'open',
+			priority: 'normal',
+			assigneeUserId: MARK.uid,
+			callbackPhoneNumber: '0612345678',
+		},
+	})
 	expect(created.ok(), `creating the task: ${created.status()}`).toBeTruthy()
 	const body = await created.json()
 	const id = String(body.id ?? body['@self']?.id ?? body.uuid)
 	made.push(id)
-	expect((await readTask(id)).createdBy ?? body['@self']?.owner).toBe(ADMIN.username)
+	expect((await readTask(id)).createdBy ?? body['@self']?.owner).toBe(
+		ADMIN.username,
+	)
 
 	// Mark finishes it on the task page.
-	const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+	const context = await browser.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
 	const markPage = await context.newPage()
 	await login(markPage, MARK.uid, MARK.password)
 	await gotoAppRoute(markPage, `/tasks/${id}`)
 	// A first visit greets Mark with the walkthrough.
 	await dismissWalkthrough(markPage)
-	const card = markPage.getByRole('region', { name: /^(Finish this task|Deze taak afronden)$/ })
+	const card = markPage.getByRole('region', {
+		name: /^(Finish this task|Deze taak afronden)$/,
+	})
 	await expect(card).toBeVisible({ timeout: 20000 })
 	await card.getByRole('textbox').fill(result)
 	const started = Date.now()
 	await card.getByRole('button', { name: /^(Finish|Afronden)$/ }).click()
-	await expect(markPage.getByRole('main')).toContainText(/Completed|Afgerond/, { timeout: 20000 })
+	await expect(markPage.getByRole('main')).toContainText(/Completed|Afgerond/, {
+		timeout: 20000,
+	})
 	await context.close()
 
 	// Completed, with the result and the moment it was finished.

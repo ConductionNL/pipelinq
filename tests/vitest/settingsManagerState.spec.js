@@ -12,7 +12,11 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@conduction/nextcloud-vue', () => ({ CnSettingsSection: {} }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcLoadingIcon: {}, NcNoteCard: {} }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcLoadingIcon: {},
+	NcNoteCard: {},
+}))
 vi.mock('../../src/dialogs/PosRoleFormDialog.vue', () => ({ default: {} }))
 vi.mock('../../src/dialogs/PosStaffFormDialog.vue', () => ({ default: {} }))
 vi.mock('../../src/views/pos/PosRoleList.vue', () => ({ default: {} }))
@@ -22,7 +26,8 @@ let tagManager
 let managers
 
 beforeAll(async () => {
-	globalThis.t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match))
+	globalThis.t = (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match))
 	tagManager = (await import('../../src/views/settings/TagManager.vue')).default
 	managers = [
 		(await import('../../src/views/settings/PosRoleManager.vue')).default,
@@ -37,7 +42,10 @@ beforeAll(async () => {
 function tagCtx(state) {
 	return {
 		...tagManager.methods,
-		tags: [{ id: 1, name: 'Beurs' }, { id: 2, name: 'Web' }],
+		tags: [
+			{ id: 1, name: 'Beurs' },
+			{ id: 2, name: 'Web' },
+		],
 		error: 'old',
 		adding: true,
 		newName: '',
@@ -70,7 +78,14 @@ describe('TagManager.saveNew', () => {
 	})
 
 	it('keeps the form open with the failure', async () => {
-		const ctx = tagCtx({ newName: 'Fair', $attrs: { onAdd: vi.fn(async () => { throw new Error('No') }) } })
+		const ctx = tagCtx({
+			newName: 'Fair',
+			$attrs: {
+				onAdd: vi.fn(async () => {
+					throw new Error('No')
+				}),
+			},
+		})
 		await tagManager.methods.saveNew.call(ctx)
 		expect(ctx.error).toBe('No')
 		expect(ctx.adding).toBe(true)
@@ -100,7 +115,15 @@ describe('TagManager.saveRename', () => {
 	})
 
 	it('keeps editing with the failure', async () => {
-		const ctx = tagCtx({ editingId: 2, editName: 'Site', $attrs: { onRename: vi.fn(async () => { throw new Error('Gone') }) } })
+		const ctx = tagCtx({
+			editingId: 2,
+			editName: 'Site',
+			$attrs: {
+				onRename: vi.fn(async () => {
+					throw new Error('Gone')
+				}),
+			},
+		})
 		await tagManager.methods.saveRename.call(ctx, 2)
 		expect(ctx.error).toBe('Gone')
 		expect(ctx.editingId).toBe(2)
@@ -124,12 +147,24 @@ describe('the till role and staff sections', () => {
 	it('start closed, open a record or an empty form, and reload the list on close', () => {
 		for (const manager of managers) {
 			const ctx = componentCtx(manager)
-			expect(ctx).toMatchObject({ dialogOpen: false, editingId: '', reloadKey: 0 })
-			const openOne = Object.keys(ctx).find((name) => typeof ctx[name] === 'function' && !['openNew', 'closeDialog'].includes(name))
+			expect(ctx).toMatchObject({
+				dialogOpen: false,
+				editingId: '',
+				reloadKey: 0,
+			})
+			const openOne = Object.keys(ctx).find(
+				(name) =>
+					typeof ctx[name] === 'function'
+					&& !['openNew', 'closeDialog'].includes(name),
+			)
 			ctx[openOne]('u1')
 			expect(ctx).toMatchObject({ dialogOpen: true, editingId: 'u1' })
 			ctx.closeDialog()
-			expect(ctx).toMatchObject({ dialogOpen: false, editingId: '', reloadKey: 1 })
+			expect(ctx).toMatchObject({
+				dialogOpen: false,
+				editingId: '',
+				reloadKey: 1,
+			})
 			ctx.openNew()
 			expect(ctx).toMatchObject({ dialogOpen: true, editingId: '' })
 		}

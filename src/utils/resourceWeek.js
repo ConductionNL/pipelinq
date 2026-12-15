@@ -9,9 +9,21 @@
  * @module utils/resourceWeek
  */
 
-const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+const WEEKDAYS = [
+	'sunday',
+	'monday',
+	'tuesday',
+	'wednesday',
+	'thursday',
+	'friday',
+	'saturday',
+]
 
-const CANCELLED = new Set(['cancelled-by-customer', 'cancelled-by-business', 'rescheduled'])
+const CANCELLED = new Set([
+	'cancelled-by-customer',
+	'cancelled-by-business',
+	'rescheduled',
+])
 
 /**
  * Monday 00:00 (local time) of the week that holds `now`, and the Monday after.
@@ -71,7 +83,13 @@ function isoDay(date) {
  * @return {{count: number, percent: (number|null)}} `percent` is null when the week has no bookable time.
  * @spec openspec/changes/screens-inloop-resource-board/specs/appointment-booking/spec.md
  */
-export function resourceWeekLoad({ bookings = [], resourceId, workingHours = [], vacations = [], now = new Date() }) {
+export function resourceWeekLoad({
+	bookings = [],
+	resourceId,
+	workingHours = [],
+	vacations = [],
+	now = new Date(),
+}) {
 	const week = weekBounds(now)
 	const bookable = bookableMinutes(week.start, { workingHours, vacations })
 	const { count, booked } = bookedInWeek(bookings, { resourceId, week })
@@ -119,7 +137,13 @@ function bookableMinutes(start, availability) {
  * @return {boolean} Whether the resource is away.
  */
 function isAway(iso, vacations) {
-	return vacations.some((v) => v && v.startDate && iso >= String(v.startDate).slice(0, 10) && iso <= String(v.endDate || v.startDate).slice(0, 10))
+	return vacations.some(
+		(v) =>
+			v
+			&& v.startDate
+			&& iso >= String(v.startDate).slice(0, 10)
+			&& iso <= String(v.endDate || v.startDate).slice(0, 10),
+	)
 }
 
 /**
@@ -150,7 +174,11 @@ function bookedInWeek(bookings, scope) {
 	let count = 0
 	let booked = 0
 	for (const booking of bookings) {
-		if (!isLiveBooking(booking) || !isAssignedTo(booking, scope.resourceId) || !startsIn(booking, scope.week)) {
+		if (
+			!isLiveBooking(booking)
+			|| !isAssignedTo(booking, scope.resourceId)
+			|| !startsIn(booking, scope.week)
+		) {
 			continue
 		}
 		count++
@@ -173,7 +201,9 @@ function isLiveBooking(booking) {
  * @return {boolean} Whether the resource is assigned to it.
  */
 function isAssignedTo(booking, resourceId) {
-	return (booking.resourceAssignments || []).some((a) => a && a.resourceId === resourceId)
+	return (booking.resourceAssignments || []).some(
+		(a) => a && a.resourceId === resourceId,
+	)
 }
 
 /**

@@ -22,11 +22,19 @@ import { jsonRequestHeaders } from './requestHeaders.js'
  * @spec openspec/specs/pipeline/spec.md
  */
 export function stageMappings(pipeline) {
-	const mappings = (pipeline?.propertyMappings || []).filter((m) => m && m.schemaSlug)
+	const mappings = (pipeline?.propertyMappings || []).filter(
+		(m) => m && m.schemaSlug,
+	)
 	if (mappings.length === 0) {
-		return [{ schemaSlug: 'lead', columnProperty: 'stage' }, { schemaSlug: 'request', columnProperty: 'stage' }]
+		return [
+			{ schemaSlug: 'lead', columnProperty: 'stage' },
+			{ schemaSlug: 'request', columnProperty: 'stage' },
+		]
 	}
-	return mappings.map((m) => ({ schemaSlug: m.schemaSlug, columnProperty: m.columnProperty || 'stage' }))
+	return mappings.map((m) => ({
+		schemaSlug: m.schemaSlug,
+		columnProperty: m.columnProperty || 'stage',
+	}))
 }
 
 /**
@@ -62,12 +70,18 @@ export async function itemsInStage(objectStore, pipeline, stageName) {
 		if (!config) {
 			continue
 		}
-		const query = new URLSearchParams({ pipeline: pipeline.id, [columnProperty]: stageName, _limit: '500' })
+		const query = new URLSearchParams({
+			pipeline: pipeline.id,
+			[columnProperty]: stageName,
+			_limit: '500',
+		})
 		if (ticketType) {
 			query.set('ticketType', ticketType)
 		}
 		const response = await fetch(
-			generateUrl(`/apps/openregister/api/objects/${config.register}/${config.schema}?${query}`),
+			generateUrl(
+				`/apps/openregister/api/objects/${config.register}/${config.schema}?${query}`,
+			),
 			{ headers: jsonRequestHeaders() },
 		)
 		if (!response.ok) {

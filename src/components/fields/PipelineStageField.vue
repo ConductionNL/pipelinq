@@ -6,7 +6,12 @@
 import { h } from 'vue'
 import OptionListField from './OptionListField.vue'
 import fieldWidgetMixin from '../../mixins/fieldWidgetMixin.js'
-import { fetchPipeline, firstOpenStage, pipelineIdOf, stageOptions } from '../../services/pipelineStages.js'
+import {
+	fetchPipeline,
+	firstOpenStage,
+	pipelineIdOf,
+	stageOptions,
+} from '../../services/pipelineStages.js'
 
 /**
  * A ticket's stage on the edit form, picked by name from the stages of the

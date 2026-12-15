@@ -23,7 +23,13 @@ import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
-const api = vi.hoisted(() => ({ incomingCall: vi.fn(), screenPop: vi.fn(), customerSummary: vi.fn(), submitDisposition: vi.fn(), escalationQueues: vi.fn() }))
+const api = vi.hoisted(() => ({
+	incomingCall: vi.fn(),
+	screenPop: vi.fn(),
+	customerSummary: vi.fn(),
+	submitDisposition: vi.fn(),
+	escalationQueues: vi.fn(),
+}))
 const store = vi.hoisted(() => ({
 	liveLastEventAt: 0,
 	subscribe: vi.fn(),
@@ -67,22 +73,35 @@ vi.mock('@conduction/nextcloud-vue', () => {
 		inheritAttrs: true,
 		props: ['name', 'eyebrow', 'subtitle', 'width', 'text', 'type'],
 		render() {
-			return h(tag, { 'data-name': this.name, 'data-eyebrow': this.eyebrow, 'data-subtitle': this.subtitle, 'data-text': this.text }, [
-				this.$slots.default?.(),
-				this.$slots.actions?.(),
-			])
+			return h(
+				tag,
+				{
+					'data-name': this.name,
+					'data-eyebrow': this.eyebrow,
+					'data-subtitle': this.subtitle,
+					'data-text': this.text,
+				},
+				[this.$slots.default?.(), this.$slots.actions?.()],
+			)
 		},
 	})
-	return { CnDialog: shell('CnDialog', 'div'), CnNoteCard: shell('CnNoteCard', 'div') }
+	return {
+		CnDialog: shell('CnDialog', 'div'),
+		CnNoteCard: shell('CnNoteCard', 'div'),
+	}
 })
 
-globalThis.n = (_app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count))
+globalThis.n = (_app, one, many, count) =>
+	(count === 1 ? one : many).replace('%n', String(count))
 
 globalThis.t = (_app, text, vars = {}) =>
 	text.replace(/\{(\w+)\}/g, (_all, key) => vars[key] ?? `{${key}}`)
 
-const { default: IncomingCallCard, POLL_MS, factsFrom } =
-	await import('../../src/components/IncomingCallCard.vue')
+const {
+	default: IncomingCallCard,
+	POLL_MS,
+	factsFrom,
+} = await import('../../src/components/IncomingCallCard.vue')
 const { default: ScreenPopModal } =
 	await import('../../src/modals/ScreenPopModal.vue')
 const { default: NewContactIntakeModal } =
@@ -111,7 +130,17 @@ let push
 async function card() {
 	push = vi.fn()
 	const wrapper = mount(IncomingCallCard, {
-		global: { mocks: { t: globalThis.t, $router: { push, resolve: ({ params }) => ({ href: `/apps/pipelinq/tickets/${params.id}` }) } } },
+		global: {
+			mocks: {
+				t: globalThis.t,
+				$router: {
+					push,
+					resolve: ({ params }) => ({
+						href: `/apps/pipelinq/tickets/${params.id}`,
+					}),
+				},
+			},
+		},
 	})
 	await flushPromises()
 	await vi.advanceTimersByTimeAsync(0)
@@ -145,7 +174,9 @@ beforeEach(() => {
 		.mockReset()
 		.mockImplementation(async (_type, data) => ({ id: 'saved-1', ...data }))
 	dialogs.showError.mockReset()
-	initialState.loadState.mockReset().mockImplementation((_app, _key, fallback) => fallback)
+	initialState.loadState
+		.mockReset()
+		.mockImplementation((_app, _key, fallback) => fallback)
 })
 
 afterEach(() => {
@@ -171,7 +202,9 @@ describe('an install without telephony', () => {
 
 	it('asks nothing when the page says no screen pop can be on', async () => {
 		initialState.loadState.mockImplementation((app, key, fallback) =>
-			app === 'pipelinq' && key === 'settings' ? { config: {}, screenPopPossible: false } : fallback,
+			app === 'pipelinq' && key === 'settings'
+				? { config: {}, screenPopPossible: false }
+				: fallback,
 		)
 
 		const wrapper = await card()
@@ -402,7 +435,12 @@ describe('the three facts under one match (task 2.3)', () => {
 	 */
 	function callMatching(matches, action = 'navigate') {
 		api.incomingCall.mockResolvedValue({ enabled: true, delayMs: 0, call: CALL })
-		api.screenPop.mockResolvedValue({ action, matches, e164: '+31612345678', rawNumber: '06 12 34 56 78' })
+		api.screenPop.mockResolvedValue({
+			action,
+			matches,
+			e164: '+31612345678',
+			rawNumber: '06 12 34 56 78',
+		})
 	}
 
 	it('shows the open work, the day of the last contact and what waits for the client', async () => {
@@ -413,9 +451,14 @@ describe('the three facts under one match (task 2.3)', () => {
 
 		expect(api.customerSummary).toHaveBeenCalledTimes(1)
 		expect(api.customerSummary).toHaveBeenCalledWith('client-sanne')
-		expect(part(wrapper, 'incoming-call-fact-open').text()).toBe('2 requests, 1 complaint')
+		expect(part(wrapper, 'incoming-call-fact-open').text()).toBe(
+			'2 requests, 1 complaint',
+		)
 		expect(part(wrapper, 'incoming-call-fact-last').text()).toBe(
-			new Date('2026-10-01T09:30:00Z').toLocaleDateString(getLanguage(), { day: 'numeric', month: 'short' }),
+			new Date('2026-10-01T09:30:00Z').toLocaleDateString(getLanguage(), {
+				day: 'numeric',
+				month: 'short',
+			}),
 		)
 		expect(part(wrapper, 'incoming-call-fact-waiting').text()).toBe('1 ticket')
 		expect(part(wrapper, 'incoming-call-facts').text()).toContain('Last contact')
@@ -427,7 +470,9 @@ describe('the three facts under one match (task 2.3)', () => {
 
 		const wrapper = await card()
 
-		expect(part(wrapper, 'incoming-call-fact-last').text()).toBe('No contact yet')
+		expect(part(wrapper, 'incoming-call-fact-last').text()).toBe(
+			'No contact yet',
+		)
 	})
 
 	it('reads the summary of the client a matched contact belongs to', async () => {
@@ -446,17 +491,23 @@ describe('the three facts under one match (task 2.3)', () => {
 		const wrapper = await card()
 
 		expect(api.customerSummary).not.toHaveBeenCalled()
-		expect(part(wrapper, 'incoming-call-match').text()).toContain('Henk de Vries')
+		expect(part(wrapper, 'incoming-call-match').text()).toContain(
+			'Henk de Vries',
+		)
 		expect(part(wrapper, 'incoming-call-facts').exists()).toBe(false)
 	})
 
 	it('still names the caller when the summary is refused', async () => {
 		callMatching([SANNE])
-		api.customerSummary.mockRejectedValue(new Error('Request failed with status code 403'))
+		api.customerSummary.mockRejectedValue(
+			new Error('Request failed with status code 403'),
+		)
 
 		const wrapper = await card()
 
-		expect(part(wrapper, 'incoming-call-match').text()).toContain('Sanne de Vries')
+		expect(part(wrapper, 'incoming-call-match').text()).toContain(
+			'Sanne de Vries',
+		)
 		expect(part(wrapper, 'incoming-call-facts').exists()).toBe(false)
 		expect(dialogs.showError).not.toHaveBeenCalled()
 	})
@@ -480,29 +531,60 @@ describe('the three facts under one match (task 2.3)', () => {
 	})
 
 	it('counts no contact moments as open work and reads missing counts as zero', () => {
-		expect(factsFrom({ openTicketsByType: { interaction: 4, request: '2' } })).toEqual({ open: 2, byType: { request: 2, complaint: 0, melding: 0 }, lastContactAt: '', waiting: 0 })
+		expect(
+			factsFrom({ openTicketsByType: { interaction: 4, request: '2' } }),
+		).toEqual({
+			open: 2,
+			byType: { request: 2, complaint: 0, melding: 0 },
+			lastContactAt: '',
+			waiting: 0,
+		})
 		expect(factsFrom(null)).toBe(null)
-		expect(factsFrom({})).toEqual({ open: 0, byType: { request: 0, complaint: 0, melding: 0 }, lastContactAt: '', waiting: 0 })
+		expect(factsFrom({})).toEqual({
+			open: 0,
+			byType: { request: 0, complaint: 0, melding: 0 },
+			lastContactAt: '',
+			waiting: 0,
+		})
 	})
 
 	it('writes the number grouped and the initials from letters, as board PqIncomingCall', async () => {
-		callMatching([{ id: 'client-anna', name: '[Demo] Anna Jansen', _matchType: 'client' }])
+		callMatching([
+			{ id: 'client-anna', name: '[Demo] Anna Jansen', _matchType: 'client' },
+		])
 		api.screenPop.mockResolvedValue({
 			action: 'navigate',
-			matches: [{ id: 'client-anna', name: '[Demo] Anna Jansen', _matchType: 'client' }],
+			matches: [
+				{
+					id: 'client-anna',
+					name: '[Demo] Anna Jansen',
+					_matchType: 'client',
+				},
+			],
 			e164: '+31612345678',
 			rawNumber: '0612345678',
 		})
 
 		const wrapper = await card()
 
-		expect(part(wrapper, 'incoming-call-line').text()).toMatch(/^06 12 34 56 78 · /)
+		expect(part(wrapper, 'incoming-call-line').text()).toMatch(
+			/^06 12 34 56 78 · /,
+		)
 		expect(wrapper.find('.incoming-call__initials').text()).toBe('AJ')
 	})
 
 	it('says nothing is open and nothing waits in words, not as zeros', async () => {
 		callMatching([SANNE])
-		api.customerSummary.mockResolvedValue({ ...SUMMARY, openTicketsByType: { request: 0, complaint: 0, melding: 0, interaction: 3 }, awaitingCustomerCount: 0 })
+		api.customerSummary.mockResolvedValue({
+			...SUMMARY,
+			openTicketsByType: {
+				request: 0,
+				complaint: 0,
+				melding: 0,
+				interaction: 3,
+			},
+			awaitingCustomerCount: 0,
+		})
 
 		const wrapper = await card()
 
@@ -512,15 +594,21 @@ describe('the three facts under one match (task 2.3)', () => {
 
 	it('names the year of a last contact only when it is not this year', async () => {
 		callMatching([SANNE])
-		api.customerSummary.mockResolvedValue({ ...SUMMARY, lastActivityAt: '2025-03-04T10:00:00Z' })
+		api.customerSummary.mockResolvedValue({
+			...SUMMARY,
+			lastActivityAt: '2025-03-04T10:00:00Z',
+		})
 
 		const wrapper = await card()
 
 		expect(part(wrapper, 'incoming-call-fact-last').text()).toBe(
-			new Date('2025-03-04T10:00:00Z').toLocaleDateString(getLanguage(), { day: 'numeric', month: 'short', year: 'numeric' }),
+			new Date('2025-03-04T10:00:00Z').toLocaleDateString(getLanguage(), {
+				day: 'numeric',
+				month: 'short',
+				year: 'numeric',
+			}),
 		)
 	})
-
 })
 
 describe('a call with several matches', () => {
@@ -653,7 +741,9 @@ describe('a call from an unknown number', () => {
 		const wrapper = await card()
 
 		expect(part(wrapper, 'incoming-call-none').exists()).toBe(true)
-		expect(part(wrapper, 'incoming-call-line').text()).toContain('06 12 34 56 78')
+		expect(part(wrapper, 'incoming-call-line').text()).toContain(
+			'06 12 34 56 78',
+		)
 	})
 })
 
@@ -701,16 +791,24 @@ describe('a previewed call (callPreview in the address)', () => {
 	// Board PqCallOutcome: "Escalatiewachtrij (optioneel)" lists the queues.
 	// @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-agent-chooses-the-escalation-queue-at-wrap-up
 	it('hands the wrap-up the escalation queues to choose from', async () => {
-		window.history.replaceState({}, '', '/?callPreview=0786123341&callPreviewOpen=disposition')
+		window.history.replaceState(
+			{},
+			'',
+			'/?callPreview=0786123341&callPreviewOpen=disposition',
+		)
 		api.screenPop.mockResolvedValue({ action: 'open', matches: [SANNE] })
-		api.escalationQueues.mockReset().mockResolvedValue([{ id: 'vergunningen', label: 'Vergunningen, tweede lijn' }])
+		api.escalationQueues
+			.mockReset()
+			.mockResolvedValue([
+				{ id: 'vergunningen', label: 'Vergunningen, tweede lijn' },
+			])
 
 		const wrapper = await card()
 		await flushPromises()
 
-		expect(wrapper.findComponent(CtiDispositionModal).props('queueOptions')).toEqual([
-			{ value: 'vergunningen', label: 'Vergunningen, tweede lijn' },
-		])
+		expect(
+			wrapper.findComponent(CtiDispositionModal).props('queueOptions'),
+		).toEqual([{ value: 'vergunningen', label: 'Vergunningen, tweede lijn' }])
 	})
 })
 
@@ -759,9 +857,19 @@ describe('the wrap-up after the call (board PqCallOutcome)', () => {
 		expect(wrapUp.props('number')).toBe('+31612345678')
 		expect(wrapUp.props('recordedHref')).toBe('/apps/pipelinq/tickets/call-1')
 
-		wrapUp.vm.$emit('submit', { subject: 'Podium', outcome: 'resolved', notes: '', queue: '' })
+		wrapUp.vm.$emit('submit', {
+			subject: 'Podium',
+			outcome: 'resolved',
+			notes: '',
+			queue: '',
+		})
 		await flushPromises()
-		expect(api.submitDisposition).toHaveBeenCalledWith('call-1', { subject: 'Podium', outcome: 'resolved', notes: '', queue: '' })
+		expect(api.submitDisposition).toHaveBeenCalledWith('call-1', {
+			subject: 'Podium',
+			outcome: 'resolved',
+			notes: '',
+			queue: '',
+		})
 		expect(wrapper.findComponent(CtiDispositionModal).exists()).toBe(false)
 	})
 
@@ -776,13 +884,26 @@ describe('the wrap-up after the call (board PqCallOutcome)', () => {
 	})
 
 	it('can be previewed from the address, and a previewed wrap-up writes nothing', async () => {
-		window.history.replaceState({}, '', '/?callPreview=0641228790&callPreviewOpen=disposition')
-		api.screenPop.mockResolvedValue({ action: 'navigate', matches: [SANNE], rawNumber: '06 41 22 87 90' })
+		window.history.replaceState(
+			{},
+			'',
+			'/?callPreview=0641228790&callPreviewOpen=disposition',
+		)
+		api.screenPop.mockResolvedValue({
+			action: 'navigate',
+			matches: [SANNE],
+			rawNumber: '06 41 22 87 90',
+		})
 		api.submitDisposition.mockReset()
 		const wrapper = await card()
 		const wrapUp = wrapper.findComponent(CtiDispositionModal)
 		expect(wrapUp.exists()).toBe(true)
-		wrapUp.vm.$emit('submit', { subject: 'x', outcome: 'resolved', notes: '', queue: '' })
+		wrapUp.vm.$emit('submit', {
+			subject: 'x',
+			outcome: 'resolved',
+			notes: '',
+			queue: '',
+		})
 		await flushPromises()
 		expect(api.submitDisposition).not.toHaveBeenCalled()
 		expect(wrapper.findComponent(CtiDispositionModal).exists()).toBe(false)
@@ -796,20 +917,27 @@ describe('the new-contact form and the wrap-up as drawn', () => {
 		expect(readablePhone('+31641228790')).toBe('06 41 22 87 90')
 		expect(readablePhone('0786123341')).toBe('078 612 33 41')
 		expect(readablePhone('12345')).toBe('12345')
-		const form = mount(NewContactIntakeModal, { props: { prefillPhone: '0641228790', queueName: 'Vergunningen' }, global: { mocks: { t: globalThis.t } } })
-		expect(form.find('[data-name]').attributes('data-eyebrow')).toBe('Incoming call · queue Vergunningen')
-		expect(form.find('[data-name]').attributes('data-subtitle')).toBe('Incoming call · 06 41 22 87 90 · queue Vergunningen')
+		const form = mount(NewContactIntakeModal, {
+			props: { prefillPhone: '0641228790', queueName: 'Vergunningen' },
+			global: { mocks: { t: globalThis.t } },
+		})
+		expect(form.find('[data-name]').attributes('data-eyebrow')).toBe(
+			'Incoming call · queue Vergunningen',
+		)
+		expect(form.find('[data-name]').attributes('data-subtitle')).toBe(
+			'Incoming call · 06 41 22 87 90 · queue Vergunningen',
+		)
 		expect(form.vm.form.phone).toBe('06 41 22 87 90')
 	})
 
 	it('says how long the call took in words', async () => {
-		const { callLength } = await import('../../src/modals/CtiDispositionModal.vue')
+		const { callLength } =
+			await import('../../src/modals/CtiDispositionModal.vue')
 		expect(callLength(252)).toBe('4 minutes 12 seconds')
 		expect(callLength(9)).toBe('9 seconds')
 		expect(callLength(-1)).toBe('')
 	})
 })
-
 
 describe('the card when a step fails or is left', () => {
 	afterEach(() => {
@@ -818,7 +946,10 @@ describe('the card when a step fails or is left', () => {
 
 	it('closes the screen pop and the new-contact form without opening anything', async () => {
 		api.incomingCall.mockResolvedValue({ enabled: true, delayMs: 0, call: CALL })
-		api.screenPop.mockResolvedValue({ action: 'chooser', matches: [SANNE, HENK] })
+		api.screenPop.mockResolvedValue({
+			action: 'chooser',
+			matches: [SANNE, HENK],
+		})
 		const wrapper = await card()
 
 		await part(wrapper, 'incoming-call-choose').trigger('click')
@@ -847,19 +978,32 @@ describe('the card when a step fails or is left', () => {
 		await wrapper.vm.refresh()
 		await flushPromises()
 
-		wrapper.findComponent(CtiDispositionModal).vm.$emit('submit', { subject: 'x', outcome: 'resolved', notes: '', queue: '' })
+		wrapper.findComponent(CtiDispositionModal).vm.$emit('submit', {
+			subject: 'x',
+			outcome: 'resolved',
+			notes: '',
+			queue: '',
+		})
 		await flushPromises()
 
-		expect(dialogs.showError).toHaveBeenCalledWith('The call outcome is not saved. Try again.')
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'The call outcome is not saved. Try again.',
+		)
 		expect(wrapper.findComponent(CtiDispositionModal).exists()).toBe(true)
-		expect(wrapper.findComponent(CtiDispositionModal).props('saving')).toBe(false)
+		expect(wrapper.findComponent(CtiDispositionModal).props('saving')).toBe(
+			false,
+		)
 
 		await wrapper.findComponent(CtiDispositionModal).vm.$emit('close')
 		expect(wrapper.findComponent(CtiDispositionModal).exists()).toBe(false)
 	})
 
 	it('leaves the queue choice out when the queues cannot be read', async () => {
-		window.history.replaceState({}, '', '/?callPreview=0786123341&callPreviewOpen=disposition')
+		window.history.replaceState(
+			{},
+			'',
+			'/?callPreview=0786123341&callPreviewOpen=disposition',
+		)
 		api.screenPop.mockResolvedValue({ action: 'open', matches: [SANNE] })
 		api.escalationQueues.mockReset().mockRejectedValue(new Error('403'))
 
@@ -868,7 +1012,9 @@ describe('the card when a step fails or is left', () => {
 
 		expect(api.escalationQueues).toHaveBeenCalledTimes(1)
 		expect(wrapper.findComponent(CtiDispositionModal).exists()).toBe(true)
-		expect(wrapper.findComponent(CtiDispositionModal).props('queueOptions')).toEqual([])
+		expect(
+			wrapper.findComponent(CtiDispositionModal).props('queueOptions'),
+		).toEqual([])
 	})
 
 	it('reads a contact store that fails as a contact not saved', async () => {
@@ -878,10 +1024,16 @@ describe('the card when a step fails or is left', () => {
 		const wrapper = await card()
 		await part(wrapper, 'incoming-call-new').trigger('click')
 
-		wrapper.findComponent(NewContactIntakeModal).vm.$emit('submit', { name: 'Ellen Visser', phone: '+31612345678', email: '' })
+		wrapper.findComponent(NewContactIntakeModal).vm.$emit('submit', {
+			name: 'Ellen Visser',
+			phone: '+31612345678',
+			email: '',
+		})
 		await flushPromises()
 
-		expect(dialogs.showError).toHaveBeenCalledWith('The contact is not saved. Try again.')
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'The contact is not saved. Try again.',
+		)
 		expect(wrapper.findComponent(NewContactIntakeModal).exists()).toBe(true)
 		expect(push).not.toHaveBeenCalled()
 	})
@@ -897,14 +1049,21 @@ describe('the card when a step fails or is left', () => {
 
 		expect(store.fetchObject).toHaveBeenCalledWith('ticket', 'call-1')
 		expect(store.saveObject).not.toHaveBeenCalled()
-		expect(push).toHaveBeenCalledWith({ name: 'ClientDetail', params: { id: 'client-sanne' } })
+		expect(push).toHaveBeenCalledWith({
+			name: 'ClientDetail',
+			params: { id: 'client-sanne' },
+		})
 	})
 
 	it('only polls on a store without live updates', async () => {
 		const subscribe = store.subscribe
 		store.subscribe = undefined
 		try {
-			api.incomingCall.mockResolvedValue({ enabled: true, delayMs: 0, call: null })
+			api.incomingCall.mockResolvedValue({
+				enabled: true,
+				delayMs: 0,
+				call: null,
+			})
 			await card()
 			await vi.advanceTimersByTimeAsync(POLL_MS)
 
@@ -916,7 +1075,11 @@ describe('the card when a step fails or is left', () => {
 
 	it('releases a live watch that arrives after the card is gone', async () => {
 		let resolveHandle
-		store.subscribe.mockReturnValue(new Promise((resolve) => { resolveHandle = resolve }))
+		store.subscribe.mockReturnValue(
+			new Promise((resolve) => {
+				resolveHandle = resolve
+			}),
+		)
 		api.incomingCall.mockResolvedValue({ enabled: true, delayMs: 0, call: null })
 		const wrapper = await card()
 

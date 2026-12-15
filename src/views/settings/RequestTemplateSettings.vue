@@ -6,7 +6,12 @@
 	<RecordTemplateSection
 		class="request-templates"
 		:name="t('pipelinq', 'Request templates')"
-		:description="t('pipelinq', 'Fill in the New request form in advance. A template has a name, a title or title pattern, a description, a category, a priority, a channel and possibly a pipeline.')"
+		:description="
+			t(
+				'pipelinq',
+				'Fill in the New request form in advance. A template has a name, a title or title pattern, a description, a category, a priority, a channel and possibly a pipeline.',
+			)
+		"
 		:emptyText="t('pipelinq', 'No request templates yet.')"
 		:nameHeader="t('pipelinq', 'Name')"
 		:source="source"
@@ -22,8 +27,15 @@ import RecordTemplateSection from '../../components/admin/RecordTemplateSection.
 import { pipelineAppliesTo } from '../../services/pipelineUtils.js'
 import { requestChannelLabel } from '../../services/requestChannelLabels.js'
 import { getPriorityLabel } from '../../services/requestStatus.js'
-import { REQUEST_PRIORITIES, REQUEST_TEMPLATE_FIELDS, REQUEST_TEMPLATE_SOURCE } from '../../services/requestTemplateAdmin.js'
-import { categoryOptions, fetchTicketCategories } from '../../services/ticketCategories.js'
+import {
+	REQUEST_PRIORITIES,
+	REQUEST_TEMPLATE_FIELDS,
+	REQUEST_TEMPLATE_SOURCE,
+} from '../../services/requestTemplateAdmin.js'
+import {
+	categoryOptions,
+	fetchTicketCategories,
+} from '../../services/ticketCategories.js'
 import { useObjectStore } from '../../store/modules/object.js'
 import { useRequestChannelsStore } from '../../store/modules/requestChannels.js'
 
@@ -61,12 +73,42 @@ export default {
 			const labels = {
 				title: { label: t('pipelinq', 'Title') },
 				description: { label: t('pipelinq', 'Description') },
-				category: { label: t('pipelinq', 'Category'), options: categoryOptions(this.categories).map((option) => ({ id: option.value, label: option.label })) },
-				priority: { label: t('pipelinq', 'Priority'), options: REQUEST_PRIORITIES.map((id) => ({ id, label: getPriorityLabel(id) })) },
-				channel: { label: t('pipelinq', 'Channel'), options: this.channels.map((name) => ({ id: name, label: requestChannelLabel(name) })) },
-				pipeline: { label: t('pipelinq', 'Pipeline'), options: this.pipelines.map((pipeline) => ({ id: pipeline.id, label: pipeline.title || pipeline.id })) },
+				category: {
+					label: t('pipelinq', 'Category'),
+					options: categoryOptions(this.categories).map((option) => ({
+						id: option.value,
+						label: option.label,
+					})),
+				},
+
+				priority: {
+					label: t('pipelinq', 'Priority'),
+					options: REQUEST_PRIORITIES.map((id) => ({
+						id,
+						label: getPriorityLabel(id),
+					})),
+				},
+
+				channel: {
+					label: t('pipelinq', 'Channel'),
+					options: this.channels.map((name) => ({
+						id: name,
+						label: requestChannelLabel(name),
+					})),
+				},
+
+				pipeline: {
+					label: t('pipelinq', 'Pipeline'),
+					options: this.pipelines.map((pipeline) => ({
+						id: pipeline.id,
+						label: pipeline.title || pipeline.id,
+					})),
+				},
 			}
-			return REQUEST_TEMPLATE_FIELDS.map((field) => ({ ...field, ...labels[field.key] }))
+			return REQUEST_TEMPLATE_FIELDS.map((field) => ({
+				...field,
+				...labels[field.key],
+			}))
 		},
 
 		/**
@@ -77,9 +119,22 @@ export default {
 		 */
 		cells() {
 			return [
-				{ id: 'title', label: t('pipelinq', 'Title'), text: (template) => template.values?.title ?? '' },
-				{ id: 'category', label: t('pipelinq', 'Category'), text: (template) => this.optionLabel('category', template.values?.category) },
-				{ id: 'routing', label: t('pipelinq', 'Priority, channel, pipeline'), text: this.routingText },
+				{
+					id: 'title',
+					label: t('pipelinq', 'Title'),
+					text: (template) => template.values?.title ?? '',
+				},
+				{
+					id: 'category',
+					label: t('pipelinq', 'Category'),
+					text: (template) =>
+						this.optionLabel('category', template.values?.category),
+				},
+				{
+					id: 'routing',
+					label: t('pipelinq', 'Priority, channel, pipeline'),
+					text: this.routingText,
+				},
 			]
 		},
 	},
@@ -105,12 +160,18 @@ export default {
 			const objectStore = useObjectStore()
 			const [categories] = await Promise.all([
 				fetchTicketCategories(),
-				useRequestChannelsStore().fetchChannels().catch(() => null),
-				Promise.resolve(objectStore.fetchCollection('pipeline', { _limit: 100 })).catch(() => null),
+				useRequestChannelsStore()
+					.fetchChannels()
+					.catch(() => null),
+				Promise.resolve(
+					objectStore.fetchCollection('pipeline', { _limit: 100 }),
+				).catch(() => null),
 			])
 			this.categories = categories
 			const pipelines = objectStore.collections?.pipeline
-			this.pipelines = (Array.isArray(pipelines) ? pipelines : []).filter((pipeline) => pipelineAppliesTo(pipeline, 'request'))
+			this.pipelines = (Array.isArray(pipelines) ? pipelines : []).filter(
+				(pipeline) => pipelineAppliesTo(pipeline, 'request'),
+			)
 		},
 
 		/**
@@ -124,7 +185,9 @@ export default {
 				return ''
 			}
 			const field = this.fields.find((candidate) => candidate.key === key)
-			const option = (field?.options ?? []).find((candidate) => candidate.id === value)
+			const option = (field?.options ?? []).find(
+				(candidate) => candidate.id === value,
+			)
 			return option?.label ?? value
 		},
 
@@ -148,7 +211,11 @@ export default {
 		 * @spec openspec/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
 		 */
 		deleteQuestion(name) {
-			return t('pipelinq', 'Delete template "{name}"? Agents are no longer offered it when they create a request.', { name })
+			return t(
+				'pipelinq',
+				'Delete template "{name}"? Agents are no longer offered it when they create a request.',
+				{ name },
+			)
 		},
 
 		/**
@@ -158,8 +225,15 @@ export default {
 		 */
 		problemText(problem) {
 			const texts = {
-				'The title has at most 255 characters.': t('pipelinq', 'The title has at most 255 characters.'),
-				'Choose a priority from the list.': t('pipelinq', 'Choose a priority from the list.'),
+				'The title has at most 255 characters.': t(
+					'pipelinq',
+					'The title has at most 255 characters.',
+				),
+
+				'Choose a priority from the list.': t(
+					'pipelinq',
+					'Choose a priority from the list.',
+				),
 			}
 			return texts[problem] ?? problem
 		},

@@ -18,7 +18,12 @@
 	<div class="search-queries" :class="lookClass">
 		<CnPageHeader
 			:title="t('pipelinq', 'Search insight')"
-			:description="t('pipelinq', 'Where residents find us in search engines, and what others publish · four pages under Marketing')">
+			:description="
+				t(
+					'pipelinq',
+					'Where residents find us in search engines, and what others publish · four pages under Marketing',
+				)
+			">
 			<template #extra>
 				<div class="search-queries__header-actions">
 					<NcButton
@@ -42,7 +47,9 @@
 					{{ t('pipelinq', 'Search queries') }}
 				</h2>
 				<div class="search-queries__period">
-					<span class="search-queries__period-label">{{ t('pipelinq', 'Period') }}</span>
+					<span class="search-queries__period-label">{{
+						t('pipelinq', 'Period')
+					}}</span>
 					<CnSegmentedControl
 						:modelValue="days"
 						:options="windowOptions"
@@ -67,9 +74,22 @@
 
 			<template v-else>
 				<p class="search-queries__meta">
-					{{ n('pipelinq', '{count} query between {from} and {to}', '{count} queries between {from} and {to}', totalQueries, { count: totalQueries, from, to }) }}
+					{{
+						n(
+							'pipelinq',
+							'{count} query between {from} and {to}',
+							'{count} queries between {from} and {to}',
+							totalQueries,
+							{ count: totalQueries, from, to },
+						)
+					}}
 					<span v-if="lastImportAt">
-						· {{ t('pipelinq', 'Last import: {when}', { when: relativeMoment(lastImportAt) }) }}
+						·
+						{{
+							t('pipelinq', 'Last import: {when}', {
+								when: relativeMoment(lastImportAt),
+							})
+						}}
 					</span>
 				</p>
 				<!-- The table sorts and filters the rows the one request brought
@@ -95,37 +115,58 @@
 		</section>
 
 		<section class="search-queries__card" data-testid="search-insight-keywords">
-			<div class="search-queries__card-head search-queries__card-head--stacked">
+			<div
+				class="search-queries__card-head search-queries__card-head--stacked">
 				<h2 class="search-queries__card-title">
 					{{ t('pipelinq', 'Keywords') }}
 				</h2>
 				<span class="search-queries__card-subtitle">
-					{{ t('pipelinq', 'Suggestions from the search data: what to improve first') }}
+					{{
+						t(
+							'pipelinq',
+							'Suggestions from the search data: what to improve first',
+						)
+					}}
 				</span>
 			</div>
 			<KeywordIntelligence embedded :days="days" />
 		</section>
 
-		<section class="search-queries__card" data-testid="search-insight-competitors">
-			<div class="search-queries__card-head search-queries__card-head--stacked">
+		<section
+			class="search-queries__card"
+			data-testid="search-insight-competitors">
+			<div
+				class="search-queries__card-head search-queries__card-head--stacked">
 				<h2 class="search-queries__card-title">
 					{{ t('pipelinq', 'Competitors') }}
 				</h2>
 				<span class="search-queries__card-subtitle">
-					{{ t('pipelinq', 'Follows feeds, sitemaps, shares of pages, public fediverse timelines and saved searches') }}
+					{{
+						t(
+							'pipelinq',
+							'Follows feeds, sitemaps, shares of pages, public fediverse timelines and saved searches',
+						)
+					}}
 				</span>
 			</div>
 			<CompetitorWatches embedded />
 		</section>
 
-		<section class="search-queries__card" data-testid="search-insight-connections">
+		<section
+			class="search-queries__card"
+			data-testid="search-insight-connections">
 			<div class="search-queries__card-head">
 				<div class="search-queries__card-head--stacked">
 					<h2 class="search-queries__card-title">
 						{{ t('pipelinq', 'Connection audit') }}
 					</h2>
 					<span class="search-queries__card-subtitle">
-						{{ t('pipelinq', 'Clients with an account on a network we publish on') }}
+						{{
+							t(
+								'pipelinq',
+								'Clients with an account on a network we publish on',
+							)
+						}}
 					</span>
 				</div>
 				<NcButton
@@ -186,7 +227,10 @@ import Magnify from 'vue-material-design-icons/Magnify.vue'
 import Refresh from 'vue-material-design-icons/Refresh.vue'
 import CompetitorWatches from './CompetitorWatches.vue'
 import KeywordIntelligence from './KeywordIntelligence.vue'
-import { auditVerdict, CONNECTION_AUDIT_PATH } from '../../services/connectionAudit.js'
+import {
+	auditVerdict,
+	CONNECTION_AUDIT_PATH,
+} from '../../services/connectionAudit.js'
 import { downloadCsv } from '../../services/csvExport.js'
 import { relativeMoment } from '../../utils/relativeMoment.js'
 
@@ -271,11 +315,31 @@ export default {
 		 */
 		auditColumns() {
 			return [
-				{ key: 'counterpartHandle', label: this.t('pipelinq', 'Username'), sortable: true },
-				{ key: 'network', label: this.t('pipelinq', 'Network'), sortable: true },
-				{ key: 'weFollowThem', label: this.t('pipelinq', 'We follow them'), sortable: true },
-				{ key: 'theyFollowUs', label: this.t('pipelinq', 'They follow us'), sortable: true },
-				{ key: 'reason', label: this.t('pipelinq', 'Reason'), sortable: true },
+				{
+					key: 'counterpartHandle',
+					label: this.t('pipelinq', 'Username'),
+					sortable: true,
+				},
+				{
+					key: 'network',
+					label: this.t('pipelinq', 'Network'),
+					sortable: true,
+				},
+				{
+					key: 'weFollowThem',
+					label: this.t('pipelinq', 'We follow them'),
+					sortable: true,
+				},
+				{
+					key: 'theyFollowUs',
+					label: this.t('pipelinq', 'They follow us'),
+					sortable: true,
+				},
+				{
+					key: 'reason',
+					label: this.t('pipelinq', 'Reason'),
+					sortable: true,
+				},
 			]
 		},
 
@@ -378,13 +442,18 @@ export default {
 		 */
 		async fetchAudit(refresh = false) {
 			try {
-				const { data } = await axios.get(generateUrl(CONNECTION_AUDIT_PATH), {
-					params: refresh ? { refresh: 'true' } : {},
-				})
-				this.auditRows = (data?.rows || []).slice(0, AUDIT_ROWS).map((row) => ({
-					...row,
-					rowKey: row.id || `${row.network}:${row.counterpartHandle}`,
-				}))
+				const { data } = await axios.get(
+					generateUrl(CONNECTION_AUDIT_PATH),
+					{
+						params: refresh ? { refresh: 'true' } : {},
+					},
+				)
+				this.auditRows = (data?.rows || [])
+					.slice(0, AUDIT_ROWS)
+					.map((row) => ({
+						...row,
+						rowKey: row.id || `${row.network}:${row.counterpartHandle}`,
+					}))
 				return true
 			} catch {
 				this.auditRows = []
@@ -420,7 +489,14 @@ export default {
 		 * @return {void}
 		 */
 		download() {
-			const keys = ['query', 'clicks', 'impressions', 'ctr', 'position', 'pages']
+			const keys = [
+				'query',
+				'clicks',
+				'impressions',
+				'ctr',
+				'position',
+				'pages',
+			]
 			downloadCsv('search-queries.csv', this.sortedRows, keys)
 		},
 

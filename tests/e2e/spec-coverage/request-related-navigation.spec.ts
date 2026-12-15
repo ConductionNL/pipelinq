@@ -22,7 +22,12 @@ const stamp = `rn${Date.now().toString(36)}`
 const made: string[] = []
 
 /** One JSON call issued from inside the logged-in page. */
-async function api(page: Page, method: string, path: string, body?: unknown): Promise<{ status: number; json: any; text: string }> {
+async function api(
+	page: Page,
+	method: string,
+	path: string,
+	body?: unknown,
+): Promise<{ status: number; json: any; text: string }> {
 	return await page.evaluate(
 		async ({ method, path, body }) => {
 			const res = await fetch(path, {
@@ -56,33 +61,53 @@ test.afterAll(async ({ browser }) => {
 	await page.close()
 })
 
-test('the request\'s client opens the client page, and back returns to the request', async ({ page }) => {
+test("the request's client opens the client page, and back returns to the request", async ({
+	page,
+}) => {
 	await openApp(page)
-	const found = await api(page, 'GET', `${OR}/client?_search=${encodeURIComponent('Bakkerij De Gouden Korst')}`)
+	const found = await api(
+		page,
+		'GET',
+		`${OR}/client?_search=${encodeURIComponent('Bakkerij De Gouden Korst')}`,
+	)
 	expect(found.status, found.text).toBe(200)
 	const client = (found.json?.results ?? [])[0]
 	expect(client, 'the seeded client must exist').toBeTruthy()
 	const clientId = String(client.id ?? client['@self']?.id)
 
 	const title = `Terrasvergunning ${stamp}`
-	const made1 = await api(page, 'POST', `${OR}/ticket`, { ticketType: 'request', title, client: clientId })
+	const made1 = await api(page, 'POST', `${OR}/ticket`, {
+		ticketType: 'request',
+		title,
+		client: clientId,
+	})
 	expect(made1.status, made1.text).toBeLessThan(300)
 	const id = String(made1.json?.id ?? made1.json?.['@self']?.id)
 	made.push(id)
 
 	await gotoAppRoute(page, `/tickets/${id}`)
-	await expect(page.getByRole('heading', { name: title }).first()).toBeVisible({ timeout: 20000 })
+	await expect(page.getByRole('heading', { name: title }).first()).toBeVisible({
+		timeout: 20000,
+	})
 	// The details name the client.
-	await expect(page.locator('#content-vue').getByRole('button', { name: /Edit Client$/ })).toHaveText(client.name)
+	await expect(
+		page.locator('#content-vue').getByRole('button', { name: /Edit Client$/ }),
+	).toHaveText(client.name)
 
 	// The Related panel lists it; choosing it opens the client's page.
 	const related = page.getByRole('region', { name: 'Related' })
 	await related.getByRole('button', { name: `${client.name}, Client` }).click()
-	await expect(page).toHaveURL(new RegExp(`/clients/${clientId}`), { timeout: 20000 })
-	await expect(page.getByRole('heading', { name: client.name }).first()).toBeVisible({ timeout: 20000 })
+	await expect(page).toHaveURL(new RegExp(`/clients/${clientId}`), {
+		timeout: 20000,
+	})
+	await expect(
+		page.getByRole('heading', { name: client.name }).first(),
+	).toBeVisible({ timeout: 20000 })
 
 	// And back to the request.
 	await page.goBack()
 	await expect(page).toHaveURL(new RegExp(`/tickets/${id}`), { timeout: 20000 })
-	await expect(page.getByRole('heading', { name: title }).first()).toBeVisible({ timeout: 20000 })
+	await expect(page.getByRole('heading', { name: title }).first()).toBeVisible({
+		timeout: 20000,
+	})
 })

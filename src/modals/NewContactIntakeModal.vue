@@ -23,9 +23,17 @@
 			<CnNoteCard
 				type="warning"
 				class="cti-intake__wide"
-				:text="t('pipelinq', 'No contact found for {number}. Fill in what the caller tells you; the number is already there.', { number: shownNumber })" />
+				:text="
+					t(
+						'pipelinq',
+						'No contact found for {number}. Fill in what the caller tells you; the number is already there.',
+						{ number: shownNumber },
+					)
+				" />
 			<div class="cti-intake__field">
-				<label for="cti-intake-name" class="cti-intake__label">{{ t('pipelinq', 'Name') }}</label>
+				<label for="cti-intake-name" class="cti-intake__label">{{
+					t('pipelinq', 'Name')
+				}}</label>
 				<NcTextField
 					id="cti-intake-name"
 					v-model="form.name"
@@ -36,7 +44,12 @@
 					data-testid="cti-intake-name" />
 			</div>
 			<div class="cti-intake__field">
-				<label for="cti-intake-phone" class="cti-intake__label">{{ t('pipelinq', 'Phone') }}<span class="cti-intake__optional">&nbsp;{{ t('pipelinq', '(optional)') }}</span></label>
+				<label for="cti-intake-phone" class="cti-intake__label"
+					>{{ t('pipelinq', 'Phone')
+					}}<span class="cti-intake__optional"
+						>&nbsp;{{ t('pipelinq', '(optional)') }}</span
+					></label
+				>
 				<NcTextField
 					id="cti-intake-phone"
 					v-model="form.phone"
@@ -46,7 +59,12 @@
 					data-testid="cti-intake-phone" />
 			</div>
 			<div class="cti-intake__field">
-				<label for="cti-intake-email" class="cti-intake__label">{{ t('pipelinq', 'E-mail') }}<span class="cti-intake__optional">&nbsp;{{ t('pipelinq', '(optional)') }}</span></label>
+				<label for="cti-intake-email" class="cti-intake__label"
+					>{{ t('pipelinq', 'E-mail')
+					}}<span class="cti-intake__optional"
+						>&nbsp;{{ t('pipelinq', '(optional)') }}</span
+					></label
+				>
 				<NcTextField
 					id="cti-intake-email"
 					v-model="form.email"
@@ -57,7 +75,12 @@
 					data-testid="cti-intake-email" />
 			</div>
 			<div class="cti-intake__field">
-				<label for="cti-intake-organisation" class="cti-intake__label">{{ t('pipelinq', 'Organisation') }}<span class="cti-intake__optional">&nbsp;{{ t('pipelinq', '(optional)') }}</span></label>
+				<label for="cti-intake-organisation" class="cti-intake__label"
+					>{{ t('pipelinq', 'Organisation')
+					}}<span class="cti-intake__optional"
+						>&nbsp;{{ t('pipelinq', '(optional)') }}</span
+					></label
+				>
 				<NcTextField
 					id="cti-intake-organisation"
 					v-model="form.organisation"
@@ -67,36 +90,72 @@
 					data-testid="cti-intake-organisation" />
 			</div>
 			<div class="cti-intake__field cti-intake__wide">
-				<label for="cti-intake-notes" class="cti-intake__label">{{ t('pipelinq', 'Notes') }}<span class="cti-intake__optional">&nbsp;{{ t('pipelinq', '(optional)') }}</span></label>
+				<label for="cti-intake-notes" class="cti-intake__label"
+					>{{ t('pipelinq', 'Notes')
+					}}<span class="cti-intake__optional"
+						>&nbsp;{{ t('pipelinq', '(optional)') }}</span
+					></label
+				>
 				<NcTextArea
 					id="cti-intake-notes"
 					v-model="form.notes"
 					:label="t('pipelinq', 'Notes')"
-					:placeholder="t('pipelinq', 'Why is this caller getting in touch?')"
+					:placeholder="
+						t('pipelinq', 'Why is this caller getting in touch?')
+					"
 					rows="3"
 					labelOutside
 					data-testid="cti-intake-notes" />
 			</div>
 			<p class="cti-intake__wide cti-intake__hint">
-				{{ t('pipelinq', 'The new contact opens straight away, with this call as its first contact moment.') }}
+				{{
+					t(
+						'pipelinq',
+						'The new contact opens straight away, with this call as its first contact moment.',
+					)
+				}}
 			</p>
-			<section class="cti-intake__wide cti-intake__history" data-testid="cti-intake-history" :aria-busy="historyLoading ? 'true' : 'false'">
+			<section
+				class="cti-intake__wide cti-intake__history"
+				data-testid="cti-intake-history"
+				:aria-busy="historyLoading ? 'true' : 'false'">
 				<h3 class="cti-intake__label">
 					{{ t('pipelinq', 'Earlier contacts from this number') }}
 				</h3>
 				<p v-if="historyLoading" class="cti-intake__hint">
 					{{ t('pipelinq', 'Looking up earlier contacts…') }}
 				</p>
-				<p v-else-if="historyFailed" class="cti-intake__hint" data-testid="cti-intake-history-failed">
+				<p
+					v-else-if="historyFailed"
+					class="cti-intake__hint"
+					data-testid="cti-intake-history-failed">
 					{{ t('pipelinq', 'Earlier contacts could not be loaded.') }}
 				</p>
-				<p v-else-if="history.length === 0" class="cti-intake__hint" data-testid="cti-intake-history-empty">
-					{{ t('pipelinq', 'There are no earlier contacts from this number.') }}
+				<p
+					v-else-if="history.length === 0"
+					class="cti-intake__hint"
+					data-testid="cti-intake-history-empty">
+					{{
+						t(
+							'pipelinq',
+							'There are no earlier contacts from this number.',
+						)
+					}}
 				</p>
 				<ul v-else class="cti-intake__history-list">
-					<li v-for="item in history" :key="item.id" data-testid="cti-intake-history-item">
-						<a :href="ticketUrl(item.id)" target="_blank" rel="noopener">{{ item.title || t('pipelinq', 'Untitled') }}</a>
-						<span class="cti-intake__optional">{{ historyLine(item) }}</span>
+					<li
+						v-for="item in history"
+						:key="item.id"
+						data-testid="cti-intake-history-item">
+						<a
+							:href="ticketUrl(item.id)"
+							target="_blank"
+							rel="noopener"
+							>{{ item.title || t('pipelinq', 'Untitled') }}</a
+						>
+						<span class="cti-intake__optional">{{
+							historyLine(item)
+						}}</span>
 					</li>
 				</ul>
 			</section>
@@ -129,7 +188,15 @@ import { readablePhone } from '../utils/readablePhone.js'
 
 export default {
 	name: 'NewContactIntakeModal',
-	components: { AccountPlus, CnDialog, CnNoteCard, NcButton, NcTextArea, NcTextField },
+	components: {
+		AccountPlus,
+		CnDialog,
+		CnNoteCard,
+		NcButton,
+		NcTextArea,
+		NcTextField,
+	},
+
 	props: {
 		prefillPhone: { type: String, default: '' },
 		e164: { type: String, default: '' },
@@ -163,17 +230,23 @@ export default {
 
 		/** @return {string} "Incoming call · queue Vergunningen". */
 		eyebrow() {
-			return [t('pipelinq', 'Incoming call'), this.queueLine].filter(Boolean).join(' · ')
+			return [t('pipelinq', 'Incoming call'), this.queueLine]
+				.filter(Boolean)
+				.join(' · ')
 		},
 
 		/** @return {string} "Incoming call · 06 41 22 87 90 · queue Vergunningen". */
 		subtitle() {
-			return [t('pipelinq', 'Incoming call'), this.shownNumber, this.queueLine].filter(Boolean).join(' · ')
+			return [t('pipelinq', 'Incoming call'), this.shownNumber, this.queueLine]
+				.filter(Boolean)
+				.join(' · ')
 		},
 
 		/** @return {string} The queue line, or '' when there is no queue. */
 		queueLine() {
-			return this.queueName ? t('pipelinq', 'queue {queue}', { queue: this.queueName }) : ''
+			return this.queueName
+				? t('pipelinq', 'queue {queue}', { queue: this.queueName })
+				: ''
 		},
 
 		valid() {
@@ -200,7 +273,10 @@ export default {
 			this.historyLoading = true
 			this.historyFailed = false
 			try {
-				const { data } = await axios.get(generateUrl('/apps/pipelinq/api/tickets/by-phone'), { params: { number } })
+				const { data } = await axios.get(
+					generateUrl('/apps/pipelinq/api/tickets/by-phone'),
+					{ params: { number } },
+				)
 				this.history = Array.isArray(data?.results) ? data.results : []
 			} catch {
 				this.historyFailed = true
@@ -226,9 +302,13 @@ export default {
 		 * @return {string}
 		 */
 		historyLine(item) {
-			const when = item.occurredAt || item.started_at || item['@self']?.created || ''
+			const when =
+				item.occurredAt || item.started_at || item['@self']?.created || ''
 			const date = when ? new Date(when).toLocaleDateString() : ''
-			const type = item.ticketType === 'contactmoment' ? t('pipelinq', 'Contact moment') : t('pipelinq', 'Ticket')
+			const type =
+				item.ticketType === 'contactmoment'
+					? t('pipelinq', 'Contact moment')
+					: t('pipelinq', 'Ticket')
 			const parts = [date, type, item.assignee || '']
 			if (item._phoneMatch === 'possible') {
 				parts.push(t('pipelinq', 'possible match'))
@@ -240,7 +320,10 @@ export default {
 			if (!this.valid) {
 				return
 			}
-			this.$emit('submit', { ...this.form, phone: this.form.phone.trim() || this.e164 || this.prefillPhone })
+			this.$emit('submit', {
+				...this.form,
+				phone: this.form.phone.trim() || this.e164 || this.prefillPhone,
+			})
 		},
 	},
 }

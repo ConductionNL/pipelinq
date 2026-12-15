@@ -22,7 +22,11 @@ vi.mock('../../src/modals/KeywordTargetConfirmModal.vue', () => ({
 	default: { name: 'KeywordTargetConfirmModal', render: () => h('div') },
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDataTable: { name: 'CnDataTable', inheritAttrs: false, render: () => h('div') },
+	CnDataTable: {
+		name: 'CnDataTable',
+		inheritAttrs: false,
+		render: () => h('div'),
+	},
 }))
 vi.mock('@nextcloud/vue', () => {
 	const stub = (name) => ({
@@ -43,7 +47,8 @@ vi.mock('@nextcloud/vue', () => {
 
 globalThis.t = (_app, text) => text
 
-const { default: KeywordIntelligence } = await import('../../src/views/marketing/KeywordIntelligence.vue')
+const { default: KeywordIntelligence } =
+	await import('../../src/views/marketing/KeywordIntelligence.vue')
 
 /**
  * Mount the page.
@@ -52,7 +57,10 @@ const { default: KeywordIntelligence } = await import('../../src/views/marketing
  * @return {object} The wrapper.
  */
 function mountPage(props = {}) {
-	return mount(KeywordIntelligence, { props, global: { mocks: { t: (_app, text) => text } } })
+	return mount(KeywordIntelligence, {
+		props,
+		global: { mocks: { t: (_app, text) => text } },
+	})
 }
 
 beforeEach(() => {
@@ -71,9 +79,12 @@ describe('KeywordIntelligence window', () => {
 		const wrapper = mountPage()
 		await flushPromises()
 		expect(wrapper.vm.window).toEqual({ days: 28, label: 'Last 28 days' })
-		expect(axiosGet).toHaveBeenCalledWith('/apps/pipelinq/api/marketing/keyword-proposals', {
-			params: { from: '2026-10-16', to: '2026-11-13' },
-		})
+		expect(axiosGet).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/marketing/keyword-proposals',
+			{
+				params: { from: '2026-10-16', to: '2026-11-13' },
+			},
+		)
 	})
 
 	it('uses the window picked on the page', async () => {
@@ -82,7 +93,10 @@ describe('KeywordIntelligence window', () => {
 		wrapper.vm.window = wrapper.vm.windowOptions[1]
 		expect(wrapper.vm.windowDays()).toBe(90)
 		await wrapper.vm.fetchProposals()
-		expect(axiosGet.mock.calls.at(-1)[1].params).toEqual({ from: '2026-08-15', to: '2026-11-13' })
+		expect(axiosGet.mock.calls.at(-1)[1].params).toEqual({
+			from: '2026-08-15',
+			to: '2026-11-13',
+		})
 	})
 
 	it('lets a host set the days and refetches when they change', async () => {
@@ -138,7 +152,9 @@ describe('KeywordIntelligence proposals', () => {
 	})
 
 	it('counts buckets without queries as empty', async () => {
-		axiosGet.mockResolvedValue({ data: { buckets: [{ queries: 0 }, { queries: 0 }] } })
+		axiosGet.mockResolvedValue({
+			data: { buckets: [{ queries: 0 }, { queries: 0 }] },
+		})
 		const wrapper = mountPage()
 		await flushPromises()
 		expect(wrapper.vm.isEmpty).toBe(true)
@@ -148,7 +164,9 @@ describe('KeywordIntelligence proposals', () => {
 		axiosGet.mockResolvedValueOnce({ data: { buckets: [{ queries: 1 }] } })
 		const wrapper = mountPage()
 		await flushPromises()
-		axiosGet.mockRejectedValueOnce({ response: { data: { error: 'Not connected' } } })
+		axiosGet.mockRejectedValueOnce({
+			response: { data: { error: 'Not connected' } },
+		})
 		await wrapper.vm.fetchProposals()
 		expect(wrapper.vm.buckets).toEqual([])
 		expect(wrapper.vm.error).toBe('Not connected')
@@ -180,7 +198,14 @@ describe('KeywordIntelligence confirming a target', () => {
 describe('KeywordIntelligence tables', () => {
 	it('right-aligns the number columns and leaves the action column unsorted', () => {
 		const wrapper = mountPage()
-		expect(wrapper.vm.strikingColumns.map((c) => c.key)).toEqual(['query', 'position', 'impressions', 'ctr', 'shortfall', 'target'])
+		expect(wrapper.vm.strikingColumns.map((c) => c.key)).toEqual([
+			'query',
+			'position',
+			'impressions',
+			'ctr',
+			'shortfall',
+			'target',
+		])
 		expect(wrapper.vm.strikingColumns[1]).toEqual({
 			key: 'position',
 			label: 'Position',
@@ -189,7 +214,17 @@ describe('KeywordIntelligence tables', () => {
 			class: 'keyword-intel__num',
 			cellClass: 'keyword-intel__num',
 		})
-		expect(wrapper.vm.gapColumns.map((c) => c.key)).toEqual(['query', 'impressions', 'position', 'target'])
-		expect(wrapper.vm.gapColumns.at(-1)).toEqual({ key: 'target', label: '', sortable: false, filterable: false })
+		expect(wrapper.vm.gapColumns.map((c) => c.key)).toEqual([
+			'query',
+			'impressions',
+			'position',
+			'target',
+		])
+		expect(wrapper.vm.gapColumns.at(-1)).toEqual({
+			key: 'target',
+			label: '',
+			sortable: false,
+			filterable: false,
+		})
 	})
 })

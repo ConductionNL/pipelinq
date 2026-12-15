@@ -27,18 +27,30 @@ is sent once and kept nowhere.
 					inputmode="numeric"
 					maxlength="9"
 					autocomplete="off"
-					data-testid="client-brp-bsn">
+					data-testid="client-brp-bsn" />
 			</label>
 			<label class="client-brp__field">
 				<span class="client-brp__label">{{ t('pipelinq', 'Reason') }}</span>
 				<select v-model="verzoekreden" data-testid="client-brp-reason">
-					<option v-for="option in reasons" :key="option.value" :value="option.value">{{ option.label }}</option>
+					<option
+						v-for="option in reasons"
+						:key="option.value"
+						:value="option.value">
+						{{ option.label }}
+					</option>
 				</select>
 			</label>
 			<label class="client-brp__field">
-				<span class="client-brp__label">{{ t('pipelinq', 'Purpose binding') }}</span>
+				<span class="client-brp__label">{{
+					t('pipelinq', 'Purpose binding')
+				}}</span>
 				<select v-model="purposeBinding" data-testid="client-brp-binding">
-					<option v-for="option in bindings" :key="option.value" :value="option.value">{{ option.label }}</option>
+					<option
+						v-for="option in bindings"
+						:key="option.value"
+						:value="option.value">
+						{{ option.label }}
+					</option>
 				</select>
 			</label>
 			<p v-if="error" class="client-brp__error" role="alert">
@@ -106,8 +118,14 @@ export default {
 		 */
 		reasons() {
 			return [
-				{ value: 'Reguliere verzoekbehandeling', label: t('pipelinq', 'Regular request handling') },
-				{ value: 'Behandeling AVG-inzageverzoek art. 15', label: t('pipelinq', 'Behandeling AVG-inzageverzoek art. 15') },
+				{
+					value: 'Reguliere verzoekbehandeling',
+					label: t('pipelinq', 'Regular request handling'),
+				},
+				{
+					value: 'Behandeling AVG-inzageverzoek art. 15',
+					label: t('pipelinq', 'Behandeling AVG-inzageverzoek art. 15'),
+				},
 				{ value: 'Overig', label: t('pipelinq', 'Other') },
 			]
 		},
@@ -118,8 +136,14 @@ export default {
 		 */
 		bindings() {
 			return [
-				{ value: 'Publieke taak — Wet BRP art. 3.3', label: t('pipelinq', 'Publieke taak — Wet BRP art. 3.3') },
-				{ value: 'AVG art. 6 lid 1 sub e', label: t('pipelinq', 'AVG art. 6 lid 1 sub e (publieke taak)') },
+				{
+					value: 'Publieke taak — Wet BRP art. 3.3',
+					label: t('pipelinq', 'Publieke taak — Wet BRP art. 3.3'),
+				},
+				{
+					value: 'AVG art. 6 lid 1 sub e',
+					label: t('pipelinq', 'AVG art. 6 lid 1 sub e (publieke taak)'),
+				},
 				{ value: 'Overig', label: t('pipelinq', 'Other') },
 			]
 		},
@@ -141,21 +165,29 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				const { data } = await this.http.post(generateUrl('/apps/pipelinq/api/brp/lookup'), {
-					bsn: this.bsn,
-					verzoekreden: this.verzoekreden,
-					purposeBinding: this.purposeBinding,
-				})
+				const { data } = await this.http.post(
+					generateUrl('/apps/pipelinq/api/brp/lookup'),
+					{
+						bsn: this.bsn,
+						verzoekreden: this.verzoekreden,
+						purposeBinding: this.purposeBinding,
+					},
+				)
 				this.bsn = ''
 				const person = data && data.persoon
 				if (!person || typeof person !== 'object') {
-					this.error = (data && data.errorMessage) || t('pipelinq', 'The BRP did not find this person.')
+					this.error =
+						(data && data.errorMessage)
+						|| t('pipelinq', 'The BRP did not find this person.')
 					return
 				}
 				this.$emit('found', person)
 			} catch (err) {
 				const data = err?.response?.data || {}
-				this.error = data.errorMessage || data.error || t('pipelinq', 'The BRP could not be asked. Try again.')
+				this.error =
+					data.errorMessage
+					|| data.error
+					|| t('pipelinq', 'The BRP could not be asked. Try again.')
 			} finally {
 				this.busy = false
 			}

@@ -16,13 +16,24 @@ const data = config.widgets.find((w) => w.id === 'booking-data').content
 
 describe('the booking page', () => {
 	it('names the booked service in the type pill', () => {
-		expect(config.typePill).toEqual(expect.objectContaining({ field: 'serviceId', resolve: { register: 'pipelinq', schema: 'appointmentService', labelField: 'name' } }))
+		expect(config.typePill).toEqual(
+			expect.objectContaining({
+				field: 'serviceId',
+				resolve: {
+					register: 'pipelinq',
+					schema: 'appointmentService',
+					labelField: 'name',
+				},
+			}),
+		)
 	})
 
-	it('lays the appointment details out in two fixed columns, in the board\'s order', () => {
+	it("lays the appointment details out in two fixed columns, in the board's order", () => {
 		expect(data.columns).toBe(2)
 		expect(data.fixedColumns).toBe(true)
-		const ordered = Object.entries(data.overrides).sort((a, b) => a[1].order - b[1].order).map(([key]) => key)
+		const ordered = Object.entries(data.overrides)
+			.sort((a, b) => a[1].order - b[1].order)
+			.map(([key]) => key)
 		expect(ordered).toEqual(data.include)
 		expect(data.overrides.notes.gridColumn).toBe(2)
 		expect(data.overrides.internalNotes.gridColumn).toBe(2)

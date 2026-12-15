@@ -31,11 +31,27 @@ describe('the My work page', () => {
 			.slice()
 			.sort((a, b) => a.gridY - b.gridY)
 			.map((l) => l.widgetId)
-			.filter((id) => ['my-answer-today', 'my-waiting-on-me', 'my-waiting-on-customer'].includes(id))
-		expect(order).toEqual(['my-answer-today', 'my-waiting-on-me', 'my-waiting-on-customer'])
-		expect(widget('my-answer-today').content.endpointSource.url).toContain('bucket=answer-today')
-		expect(widget('my-waiting-on-me').content.endpointSource.url).toContain('bucket=waiting-on-me')
-		expect(widget('my-waiting-on-customer').content.endpointSource.url).toContain('bucket=waiting-on-customer')
+			.filter((id) =>
+				[
+					'my-answer-today',
+					'my-waiting-on-me',
+					'my-waiting-on-customer',
+				].includes(id),
+			)
+		expect(order).toEqual([
+			'my-answer-today',
+			'my-waiting-on-me',
+			'my-waiting-on-customer',
+		])
+		expect(widget('my-answer-today').content.endpointSource.url).toContain(
+			'bucket=answer-today',
+		)
+		expect(widget('my-waiting-on-me').content.endpointSource.url).toContain(
+			'bucket=waiting-on-me',
+		)
+		expect(
+			widget('my-waiting-on-customer').content.endpointSource.url,
+		).toContain('bucket=waiting-on-customer')
 	})
 
 	it('scopes every list and count to the signed-in user', () => {
@@ -58,7 +74,13 @@ describe('the My work page', () => {
 			'@workspace.pipeline',
 			'@workspace.sort',
 		])
-		expect(bar.controls.map((c) => c.style)).toEqual(['chips', 'toggle', 'select', undefined, 'select'])
+		expect(bar.controls.map((c) => c.style)).toEqual([
+			'chips',
+			'toggle',
+			'select',
+			undefined,
+			'select',
+		])
 		const chips = bar.controls[0].options.map((o) => o.value)
 		expect(chips).toEqual(['all', 'tickets', 'leads', 'tasks'])
 	})
@@ -66,7 +88,11 @@ describe('the My work page', () => {
 	// Board PqMyWork: the three lists hold tickets, leads and follow-ups
 	// together; the lens, the sort and the completed switch go to the server.
 	it('follows the chips, and lets the controls sort and show completed work', () => {
-		for (const id of ['my-answer-today', 'my-waiting-on-me', 'my-waiting-on-customer']) {
+		for (const id of [
+			'my-answer-today',
+			'my-waiting-on-me',
+			'my-waiting-on-customer',
+		]) {
 			const url = widget(id).content.endpointSource.url
 			expect(url, id).toContain('/apps/pipelinq/api/worklist/items?')
 			expect(url, id).toContain('lens=@workspace.lens')
@@ -90,14 +116,21 @@ describe('the My work page', () => {
 	})
 
 	it('names the kind and the priority, and draws the due date as text', () => {
-		for (const id of ['my-answer-today', 'my-waiting-on-me', 'my-waiting-on-customer']) {
+		for (const id of [
+			'my-answer-today',
+			'my-waiting-on-me',
+			'my-waiting-on-customer',
+		]) {
 			const c = widget(id).content
 			expect(c.due.field, id).toBe('dueAt')
 			expect(c.pill.field, id).toBe('kind')
 			expect(c.pill.labels.task, id).toBe('Follow-up')
 			expect(c.badges[0].field, id).toBe('priority')
 		}
-		for (const [id, field] of [['my-leads', 'expectedCloseDate'], ['my-follow-ups', 'deadline']]) {
+		for (const [id, field] of [
+			['my-leads', 'expectedCloseDate'],
+			['my-follow-ups', 'deadline'],
+		]) {
 			expect(widget(id).content.due.field, id).toBe(field)
 		}
 	})
@@ -117,7 +150,9 @@ describe('the My work page', () => {
 			(c) => c.writes === '@workspace.sort',
 		)
 		expect(select.options.map((o) => o.value)).toContain('priority')
-		expect(widget('my-leads').content.pageControls.sort.map.priority.rank).toEqual(['urgent', 'high', 'normal', 'low'])
+		expect(
+			widget('my-leads').content.pageControls.sort.map.priority.rank,
+		).toEqual(['urgent', 'high', 'normal', 'low'])
 	})
 
 	it('keeps the meta line when a row has no customer', () => {
@@ -138,16 +173,27 @@ describe('the My work page', () => {
 		// REQ-MW-090: the four figures come from the server, scoped to the
 		// user (or the team they chose), not from per-tile list counts.
 		for (const stat of week.content.stats) {
-			expect(stat.endpointSource.url, stat.label).toBe('/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope')
+			expect(stat.endpointSource.url, stat.label).toBe(
+				'/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope',
+			)
 		}
-		expect(week.content.stats.map((s) => s.valueField)).toEqual(['answered', 'withinDeadline', 'averageAnswerDays', 'converted'])
+		expect(week.content.stats.map((s) => s.valueField)).toEqual([
+			'answered',
+			'withinDeadline',
+			'averageAnswerDays',
+			'converted',
+		])
 	})
 
 	it('says what each list shows when it is empty, and labels the channel', () => {
 		expect(widget('my-answer-today').content.emptyText).toBe(
 			'Nothing of yours is due today',
 		)
-		for (const id of ['my-answer-today', 'my-waiting-on-me', 'my-waiting-on-customer']) {
+		for (const id of [
+			'my-answer-today',
+			'my-waiting-on-me',
+			'my-waiting-on-customer',
+		]) {
 			const labels = widget(id).content.valueLabels.channel
 			// The data holds both spellings of the phone channel.
 			expect(labels.phone, id).toBe('Phone')
@@ -160,8 +206,21 @@ describe('the My work page', () => {
 		const phone = widget('my-items-phone')
 		expect(phone.viewport).toBe('narrow')
 		expect(phone.content.groupBy).toBe('dueGroup')
-		expect(phone.content.groupOrder).toEqual(['late', 'today', 'week', 'later', 'none'])
-		for (const id of [...['my-answer-today', 'my-waiting-on-me', 'my-waiting-on-customer'], 'my-week', 'my-start-here', 'my-saved-views', 'my-leads', 'my-follow-ups']) {
+		expect(phone.content.groupOrder).toEqual([
+			'late',
+			'today',
+			'week',
+			'later',
+			'none',
+		])
+		for (const id of [
+			...['my-answer-today', 'my-waiting-on-me', 'my-waiting-on-customer'],
+			'my-week',
+			'my-start-here',
+			'my-saved-views',
+			'my-leads',
+			'my-follow-ups',
+		]) {
 			expect(widget(id).viewport, id).toBe('wide')
 		}
 	})
@@ -173,21 +232,39 @@ describe('the My work page', () => {
 		expect(page.config.headerActionsViewport).toBe('wide')
 		const lens = widget('my-lens')
 		expect(lens.borderless).toBe('narrow')
-		expect(lens.content.controls.find((c) => c.style === 'chips').chipsOnPhone).toBe('pills')
-		expect(lens.content.controls.map((c) => c.style)).toEqual(['chips', 'toggle', 'select', undefined, 'select'])
+		expect(
+			lens.content.controls.find((c) => c.style === 'chips').chipsOnPhone,
+		).toBe('pills')
+		expect(lens.content.controls.map((c) => c.style)).toEqual([
+			'chips',
+			'toggle',
+			'select',
+			undefined,
+			'select',
+		])
 		const phone = widget('my-items-phone')
 		expect(phone.content.groupLook).toBe('cards')
 		expect(phone.content.groupTones).toEqual({ late: 'error' })
-		expect(page.config.layout.find((l) => l.widgetId === 'my-items-phone').borderless).toBe(true)
+		expect(
+			page.config.layout.find((l) => l.widgetId === 'my-items-phone')
+				.borderless,
+		).toBe(true)
 	})
 
 	it('heads the page with the date and a summary of the work', () => {
 		expect(page.config.greeting).toBe('date')
-		expect(page.config.descriptionSource.url).toBe('/apps/pipelinq/api/worklist/summary')
+		expect(page.config.descriptionSource.url).toBe(
+			'/apps/pipelinq/api/worklist/summary',
+		)
 	})
 
 	it('downloads what the page shows', () => {
-		expect(page.config.headerActions.find((a) => a.id === 'my-work-download')).toMatchObject({ label: 'Download', href: expect.stringContaining('/api/worklist/items?format=csv') })
+		expect(
+			page.config.headerActions.find((a) => a.id === 'my-work-download'),
+		).toMatchObject({
+			label: 'Download',
+			href: expect.stringContaining('/api/worklist/items?format=csv'),
+		})
 	})
 
 	it('carries the start-here banner and the saved views', () => {
@@ -196,19 +273,32 @@ describe('the My work page', () => {
 	})
 
 	// REQ-MW-150 (board PqMyWork): the page's own saved views store the bar.
-	it('saves My work\'s bar as OpenRegister saved views of this page, counted through the worklist', () => {
+	it("saves My work's bar as OpenRegister saved views of this page, counted through the worklist", () => {
 		const content = widget('my-saved-views').content
 		expect(content.scope).toBe('pipelinq/my-work')
 		expect(content.route).toBeUndefined()
-		expect(content.workspace.keys).toEqual(['lens', 'showDone', 'priority', 'pipeline', 'scope', 'member'])
+		expect(content.workspace.keys).toEqual([
+			'lens',
+			'showDone',
+			'priority',
+			'pipeline',
+			'scope',
+			'member',
+		])
 		// Every stored key reaches the count, the same parameters the lists read.
 		for (const key of content.workspace.keys) {
 			expect(content.workspace.count.url).toContain(`@workspace.${key}`)
 		}
-		expect(content.workspace.count.url.startsWith('/apps/pipelinq/api/worklist/items?')).toBe(true)
+		expect(
+			content.workspace.count.url.startsWith(
+				'/apps/pipelinq/api/worklist/items?',
+			),
+		).toBe(true)
 		expect(content.workspace.count.responsePath).toBe('items')
 		// Each key is one the page's controls write.
-		const written = JSON.stringify(page.config.widgets).match(/"writes":"@workspace\.([a-zA-Z]+)"/g).map((w) => w.split('.')[1].replace('"', ''))
+		const written = JSON.stringify(page.config.widgets)
+			.match(/"writes":"@workspace\.([a-zA-Z]+)"/g)
+			.map((w) => w.split('.')[1].replace('"', ''))
 		for (const key of content.workspace.keys) {
 			expect(written).toContain(key)
 		}
@@ -219,16 +309,30 @@ describe('the My work page', () => {
 	it('draws the side column at the board width, with side-card titles', () => {
 		expect(page.config.gridSideColumn).toEqual({ width: 300 })
 		const track = (id) => page.config.layout.find((l) => l.widgetId === id).track
-		expect(['my-answer-today', 'my-waiting-on-me', 'my-waiting-on-customer'].map(track)).toEqual(['main', 'main', 'main'])
-		expect(['my-week', 'my-start-here', 'my-saved-views'].map(track)).toEqual(['side', 'side', 'side'])
+		expect(
+			['my-answer-today', 'my-waiting-on-me', 'my-waiting-on-customer'].map(
+				track,
+			),
+		).toEqual(['main', 'main', 'main'])
+		expect(['my-week', 'my-start-here', 'my-saved-views'].map(track)).toEqual([
+			'side',
+			'side',
+			'side',
+		])
 		expect(widget('my-week').titleTone).toBe('side')
 		expect(widget('my-saved-views').titleTone).toBe('side')
 	})
 
 	it('heads each ticket list with what it holds', () => {
-		expect(widget('my-answer-today').content.headerNote).toBe('deadline is today or has passed')
-		expect(widget('my-waiting-on-me').content.headerNote).toBe('the customer has replied')
-		expect(widget('my-waiting-on-customer').content.headerNote).toBe('nothing to do until they reply')
+		expect(widget('my-answer-today').content.headerNote).toBe(
+			'deadline is today or has passed',
+		)
+		expect(widget('my-waiting-on-me').content.headerNote).toBe(
+			'the customer has replied',
+		)
+		expect(widget('my-waiting-on-customer').content.headerNote).toBe(
+			'nothing to do until they reply',
+		)
 		expect(widget('my-answer-today').headerLink).toBeUndefined()
 	})
 

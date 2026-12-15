@@ -9,7 +9,12 @@
 	<CnSettingsSection
 		class="note-templates"
 		:name="t('pipelinq', 'Note templates')"
-		:description="t('pipelinq', 'Templates for the Templates button on a note. Each template has a name, a kind of record (or all), a kind of note and a text.')">
+		:description="
+			t(
+				'pipelinq',
+				'Templates for the Templates button on a note. Each template has a name, a kind of record (or all), a kind of note and a text.',
+			)
+		">
 		<template #actions>
 			<NcButton
 				data-testid="note-templates-add"
@@ -32,7 +37,9 @@
 						{{ t('pipelinq', 'Kind of note') }}
 					</th>
 					<th scope="col">
-						<span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span>
+						<span class="hidden-visually">{{
+							t('pipelinq', 'Actions')
+						}}</span>
 					</th>
 				</tr>
 			</thead>
@@ -42,7 +49,9 @@
 					:key="template.id"
 					class="note-templates__row"
 					data-testid="note-templates-row">
-					<td><strong>{{ template.name }}</strong></td>
+					<td>
+						<strong>{{ template.name }}</strong>
+					</td>
 					<td>{{ scopeLabel(template.for) }}</td>
 					<td>{{ kindLabel(template.kind) }}</td>
 					<td class="note-templates__actions">
@@ -62,7 +71,12 @@
 				</tr>
 				<tr v-if="templates.length === 0">
 					<td colspan="4" class="note-templates__empty">
-						{{ t('pipelinq', 'No note templates. A note then starts empty.') }}
+						{{
+							t(
+								'pipelinq',
+								'No note templates. A note then starts empty.',
+							)
+						}}
 					</td>
 				</tr>
 			</tbody>
@@ -74,7 +88,11 @@
 			data-testid="note-templates-form"
 			@submit.prevent="save">
 			<strong class="note-templates__form-title">
-				{{ editingId ? t('pipelinq', 'Edit template') : t('pipelinq', 'New template') }}
+				{{
+					editingId
+						? t('pipelinq', 'Edit template')
+						: t('pipelinq', 'New template')
+				}}
 			</strong>
 			<div class="note-templates__fields">
 				<NcTextField
@@ -102,13 +120,15 @@
 				v-model="form.body"
 				class="note-templates__body"
 				:label="t('pipelinq', 'Text')"
-				:helperText="t('pipelinq', 'Put what the colleague fills in between square brackets, such as [name].')"
+				:helperText="
+					t(
+						'pipelinq',
+						'Put what the colleague fills in between square brackets, such as [name].',
+					)
+				"
 				rows="5" />
 			<div class="note-templates__form-actions">
-				<NcButton
-					type="submit"
-					variant="primary"
-					:disabled="saving">
+				<NcButton type="submit" variant="primary" :disabled="saving">
 					{{ t('pipelinq', 'Save') }}
 				</NcButton>
 				<NcButton :disabled="saving" @click="cancel">
@@ -125,7 +145,13 @@
 
 <script>
 import { CnSettingsSection } from '@conduction/nextcloud-vue'
-import { NcButton, NcNoteCard, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcNoteCard,
+	NcSelect,
+	NcTextArea,
+	NcTextField,
+} from '@nextcloud/vue'
 import {
 	addNoteTemplate,
 	CONFIG_KEY,
@@ -194,7 +220,7 @@ export default {
 	},
 
 	watch: {
-		'config.note_templates': function(raw) {
+		'config.note_templates': function (raw) {
 			if (!this.saving) {
 				this.templates = parseNoteTemplates(raw)
 			}
@@ -230,7 +256,12 @@ export default {
 		startEdit(template) {
 			this.error = ''
 			this.editingId = template.id
-			this.form = { name: template.name, for: template.for, kind: template.kind, body: template.body }
+			this.form = {
+				name: template.name,
+				for: template.for,
+				kind: template.kind,
+				body: template.body,
+			}
 		},
 
 		cancel() {
@@ -241,12 +272,19 @@ export default {
 
 		/** Store the form as a new template or over the one being edited. */
 		async save() {
-			const problem = templateProblem(this.templates, this.form, this.editingId)
+			const problem = templateProblem(
+				this.templates,
+				this.form,
+				this.editingId,
+			)
 			if (problem !== '') {
 				this.error = {
 					name: t('pipelinq', 'Give the template a name.'),
 					body: t('pipelinq', 'Give the template a text.'),
-					exists: t('pipelinq', 'A template with that name already exists.'),
+					exists: t(
+						'pipelinq',
+						'A template with that name already exists.',
+					),
 				}[problem]
 				return
 			}
@@ -265,10 +303,19 @@ export default {
 		 */
 		async remove(template) {
 			this.error = ''
-			if (!confirm(t('pipelinq', 'Delete the note template "{name}"?', { name: template.name }))) {
+			if (
+				!confirm(
+					t('pipelinq', 'Delete the note template "{name}"?', {
+						name: template.name,
+					}),
+				)
+			) {
 				return
 			}
-			if (await this.store(removeNoteTemplate(this.templates, template.id)) && this.editingId === template.id) {
+			if (
+				(await this.store(removeNoteTemplate(this.templates, template.id)))
+				&& this.editingId === template.id
+			) {
 				this.cancel()
 			}
 		},
@@ -285,7 +332,9 @@ export default {
 			const value = serialiseNoteTemplates(templates)
 			try {
 				const settingsStore = useSettingsStore()
-				const config = await settingsStore.saveSettings({ [CONFIG_KEY]: value })
+				const config = await settingsStore.saveSettings({
+					[CONFIG_KEY]: value,
+				})
 				if (!config) {
 					throw new Error(settingsStore.error || '')
 				}

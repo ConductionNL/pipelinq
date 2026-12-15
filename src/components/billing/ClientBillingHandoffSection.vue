@@ -127,10 +127,7 @@ function unmappedMessage(result) {
  * @return {string} Its message, or that the send failed.
  */
 function failedMessage(result) {
-	return (
-		result.message
-		|| t('pipelinq', 'Could not send this batch to billing.')
-	)
+	return result.message || t('pipelinq', 'Could not send this batch to billing.')
 }
 
 /**
@@ -138,14 +135,15 @@ function failedMessage(result) {
  */
 const RESULT_MESSAGES = new Map([
 	['synced', syncedMessage],
-	['empty', () => t(
-		'pipelinq',
-		'No approved, un-billed hours in this period.',
-	)],
-	['conflict', () => t(
-		'pipelinq',
-		'This batch is already being processed by Shillinq — try again shortly.',
-	)],
+	['empty', () => t('pipelinq', 'No approved, un-billed hours in this period.')],
+	[
+		'conflict',
+		() =>
+			t(
+				'pipelinq',
+				'This batch is already being processed by Shillinq — try again shortly.',
+			),
+	],
 	['unmapped', unmappedMessage],
 ])
 
@@ -255,7 +253,8 @@ export default {
 			if (!this.lastResult) {
 				return ''
 			}
-			const message = RESULT_MESSAGES.get(this.lastResult.status) ?? failedMessage
+			const message =
+				RESULT_MESSAGES.get(this.lastResult.status) ?? failedMessage
 			return message(this.lastResult)
 		},
 	},

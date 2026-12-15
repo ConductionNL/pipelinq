@@ -19,7 +19,11 @@ import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -40,9 +44,15 @@ const made: Array<{ schema: string; id: string }> = []
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id ?? body.uuid)
 	made.push({ schema, id })
@@ -72,7 +82,15 @@ async function totalsOf(id: string): Promise<Array<unknown>> {
  * @param line.unitPrice The unit price.
  * @param line.vatRate The line's own VAT rate in percent, if any.
  */
-async function addOwnLine(page: Page, line: { description: string; quantity: string; unitPrice: string; vatRate?: string }): Promise<void> {
+async function addOwnLine(
+	page: Page,
+	line: {
+		description: string
+		quantity: string
+		unitPrice: string
+		vatRate?: string
+	},
+): Promise<void> {
 	await page.locator('main').getByRole('button', { name: 'Add own line' }).click()
 	const dialog = page.getByRole('dialog').filter({ hasText: 'Create Quote line' })
 	await expect(dialog).toBeVisible({ timeout: 30_000 })
@@ -88,7 +106,11 @@ async function addOwnLine(page: Page, line: { description: string; quantity: str
 
 test.describe('a quote line with a VAT rate of its own', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -98,34 +120,77 @@ test.describe('a quote line with a VAT rate of its own', () => {
 		await api.dispose()
 	})
 
-	test('a 9% line on a 21% quote is taxed at 9% and the totals name both rates', async ({ page }) => {
+	test('a 9% line on a 21% quote is taxed at 9% and the totals name both rates', async ({
+		page,
+	}) => {
 		test.setTimeout(240_000)
-		const pipelines = await api.get(`${OR}/pipeline`, { params: { _limit: '1' } })
+		const pipelines = await api.get(`${OR}/pipeline`, {
+			params: { _limit: '1' },
+		})
 		const pipeline = ((await pipelines.json()).results ?? [])[0]
-		expect(pipeline, 'the instance has a pipeline to put the lead on').toBeTruthy()
-		const leadId = await create('lead', { title: `E2E-QVAT-${RUN}`, status: 'open', pipeline: String(pipeline.id ?? pipeline['@self']?.id) })
-		const quoteId = await create('salesQuote', { title: `E2E mixed VAT ${RUN}`, lead: leadId, vatRate: 21 })
+		expect(
+			pipeline,
+			'the instance has a pipeline to put the lead on',
+		).toBeTruthy()
+		const leadId = await create('lead', {
+			title: `E2E-QVAT-${RUN}`,
+			status: 'open',
+			pipeline: String(pipeline.id ?? pipeline['@self']?.id),
+		})
+		const quoteId = await create('salesQuote', {
+			title: `E2E mixed VAT ${RUN}`,
+			lead: leadId,
+			vatRate: 21,
+		})
 
 		await gotoAppRoute(page, `/quotes/${quoteId}`)
 		await dismissWalkthrough(page)
 		await dismissSupportDialog(page)
 		const main = page.locator('main')
-		await expect(main.getByRole('button', { name: 'Add own line' })).toBeVisible({ timeout: 60_000 })
+		await expect(main.getByRole('button', { name: 'Add own line' })).toBeVisible(
+			{ timeout: 60_000 },
+		)
 
-		await addOwnLine(page, { description: `Advieswerk ${RUN}`, quantity: '1', unitPrice: '1000' })
-		await addOwnLine(page, { description: `Leermiddelen ${RUN}`, quantity: '1', unitPrice: '500', vatRate: '9' })
+		await addOwnLine(page, {
+			description: `Advieswerk ${RUN}`,
+			quantity: '1',
+			unitPrice: '1000',
+		})
+		await addOwnLine(page, {
+			description: `Leermiddelen ${RUN}`,
+			quantity: '1',
+			unitPrice: '500',
+			vatRate: '9',
+		})
 
-		const created = await api.get(`${OR}/salesQuoteLine`, { params: { quote: quoteId, _limit: '10' } })
-		for (const row of ((await created.json()).results ?? []) as Array<Record<string, unknown>>) {
-			made.push({ schema: 'salesQuoteLine', id: String(row.id ?? (row['@self'] as Record<string, unknown>)?.id) })
+		const created = await api.get(`${OR}/salesQuoteLine`, {
+			params: { quote: quoteId, _limit: '10' },
+		})
+		for (const row of ((await created.json()).results ?? []) as Array<
+			Record<string, unknown>
+		>) {
+			made.push({
+				schema: 'salesQuoteLine',
+				id: String(row.id ?? (row['@self'] as Record<string, unknown>)?.id),
+			})
 		}
-		await expect.poll(() => totalsOf(quoteId), { timeout: 20_000 }).toEqual([1500, 255, 1755])
+		await expect
+			.poll(() => totalsOf(quoteId), { timeout: 20_000 })
+			.toEqual([1500, 255, 1755])
 
 		await page.reload()
-		await expect(main.getByRole('row').filter({ hasText: `Leermiddelen ${RUN}` })).toBeVisible({ timeout: 60_000 })
-		await expect(main.getByRole('definition').filter({ hasText: '€1,500.00' })).toBeVisible()
+		await expect(
+			main.getByRole('row').filter({ hasText: `Leermiddelen ${RUN}` }),
+		).toBeVisible({ timeout: 60_000 })
+		await expect(
+			main.getByRole('definition').filter({ hasText: '€1,500.00' }),
+		).toBeVisible()
 		await expect(main.getByText('VAT 9%, 21%')).toBeVisible()
-		await expect(main.getByRole('definition').filter({ hasText: '€255.00' })).toBeVisible()
-		await expect(main.getByRole('definition').filter({ hasText: '€1,755.00' })).toBeVisible()
+		await expect(
+			main.getByRole('definition').filter({ hasText: '€255.00' }),
+		).toBeVisible()
+		await expect(
+			main.getByRole('definition').filter({ hasText: '€1,755.00' }),
+		).toBeVisible()
 	})
 })

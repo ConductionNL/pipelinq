@@ -58,7 +58,7 @@ export default {
 				return this.leadId
 			}
 			const path = this.$route?.path || ''
-			return path.startsWith('/leads/') ? (this.$route?.params?.id || '') : ''
+			return path.startsWith('/leads/') ? this.$route?.params?.id || '' : ''
 		},
 	},
 
@@ -70,7 +70,11 @@ export default {
 		 */
 		async clientOfLead() {
 			try {
-				const { data } = await axios.get(generateUrl(`/apps/openregister/api/objects/pipelinq/lead/${encodeURIComponent(this.resolvedLeadId)}`))
+				const { data } = await axios.get(
+					generateUrl(
+						`/apps/openregister/api/objects/pipelinq/lead/${encodeURIComponent(this.resolvedLeadId)}`,
+					),
+				)
 				const client = data?.client
 				return typeof client === 'string' ? client : String(client?.id || '')
 			} catch {
@@ -107,18 +111,29 @@ export default {
 				let taskSaved = true
 				if (task) {
 					try {
-						taskSaved = Boolean(await store.saveObject('crmTask', linkTaskToContactMoment(task, saved)))
+						taskSaved = Boolean(
+							await store.saveObject(
+								'crmTask',
+								linkTaskToContactMoment(task, saved),
+							),
+						)
 					} catch {
 						taskSaved = false
 					}
 				}
 				if (!taskSaved) {
-					showError(t('pipelinq', 'The visit is saved, the follow-up task is not. Add it from the task list.'))
+					showError(
+						t(
+							'pipelinq',
+							'The visit is saved, the follow-up task is not. Add it from the task list.',
+						),
+					)
 					return
 				}
 				showSuccess(t('pipelinq', 'Visit logged'))
 			} catch (e) {
-				this.error = e?.message || t('pipelinq', 'The visit could not be saved.')
+				this.error =
+					e?.message || t('pipelinq', 'The visit could not be saved.')
 			} finally {
 				this.saving = false
 			}

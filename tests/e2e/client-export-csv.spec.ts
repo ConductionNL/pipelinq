@@ -44,7 +44,14 @@ const made: string[] = []
  * @param email The e-mail address.
  */
 async function client(name: string, type: string, email: string): Promise<void> {
-	const response = await api.post(`${OR}/client`, { data: { name: `${RUN} ${name}`, type, email, contactsUid: `e2e-cex-${RUN}-${made.length}` } })
+	const response = await api.post(`${OR}/client`, {
+		data: {
+			name: `${RUN} ${name}`,
+			type,
+			email,
+			contactsUid: `e2e-cex-${RUN}-${made.length}`,
+		},
+	})
 	expect(response.ok(), `creating a client: ${response.status()}`).toBeTruthy()
 	const body = await response.json()
 	made.push(String(body.id ?? body['@self']?.id))
@@ -103,30 +110,52 @@ function parseCsv(text: string): string[][] {
  * @param page The page, on the client list.
  * @return The dialog's row count and the file's records as objects by header.
  */
-async function exportCsv(page: Page): Promise<{ announced: number; header: string[]; rows: Array<Record<string, string>> }> {
-	await page.locator('#content-vue').getByRole('button', { name: 'Actions', exact: true }).first().click()
+async function exportCsv(page: Page): Promise<{
+	announced: number
+	header: string[]
+	rows: Array<Record<string, string>>
+}> {
+	await page
+		.locator('#content-vue')
+		.getByRole('button', { name: 'Actions', exact: true })
+		.first()
+		.click()
 	await page.getByRole('menuitem', { name: 'Export' }).click()
 	const dialog = page.getByRole('dialog', { name: 'Export objects' })
 	await expect(dialog).toBeVisible({ timeout: 15_000 })
-	const sentence = await dialog.getByText(/Export \d+ rows? matching the current filter/).innerText()
+	const sentence = await dialog
+		.getByText(/Export \d+ rows? matching the current filter/)
+		.innerText()
 	const announced = Number(sentence.match(/Export (\d+)/)?.[1])
 	const format = dialog.getByRole('combobox', { name: 'Export format' })
 	await format.click()
 	await format.press('ArrowDown')
-	await page.locator('[role=option], .vs__dropdown-option').filter({ hasText: /CSV/ }).first().click()
+	await page
+		.locator('[role=option], .vs__dropdown-option')
+		.filter({ hasText: /CSV/ })
+		.first()
+		.click()
 	const download = page.waitForEvent('download', { timeout: 60_000 })
 	await dialog.getByRole('button', { name: 'Export', exact: true }).click()
 	const file = await download
 	expect(file.suggestedFilename()).toMatch(/\.csv$/)
 	const path = await file.path()
-	const [header, ...records] = parseCsv(fs.readFileSync(path, 'utf8').replace(/^\uFEFF/, ''))
-	const rows = records.map((record) => Object.fromEntries(header.map((key, i) => [key, record[i] ?? ''])))
+	const [header, ...records] = parseCsv(
+		fs.readFileSync(path, 'utf8').replace(/^\uFEFF/, ''),
+	)
+	const rows = records.map((record) =>
+		Object.fromEntries(header.map((key, i) => [key, record[i] ?? ''])),
+	)
 	return { announced, header, rows }
 }
 
 test.describe('the client list exported as CSV', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 		await client('Export Org', 'organization', `org-${RUN}@export.example`)
 		await client('Export Person One', 'person', `one-${RUN}@export.example`)
 		await client('Export Person Two', 'person', `two-${RUN}@export.example`)
@@ -139,14 +168,18 @@ test.describe('the client list exported as CSV', () => {
 		await api.dispose()
 	})
 
-	test('Export CSV without a filter gives every client under a header row', async ({ page }) => {
+	test('Export CSV without a filter gives every client under a header row', async ({
+		page,
+	}) => {
 		test.setTimeout(150_000)
 		const all = await api.get(`${OR}/client`, { params: { _limit: '1' } })
 		const total = Number((await all.json()).total)
 		expect(total).toBeGreaterThanOrEqual(3)
 
 		await gotoAppRoute(page, '/clients')
-		await expect(page.locator('#content-vue table tbody tr').first()).toBeVisible({ timeout: 60_000 })
+		await expect(
+			page.locator('#content-vue table tbody tr').first(),
+		).toBeVisible({ timeout: 60_000 })
 		const { announced, header, rows } = await exportCsv(page)
 
 		for (const field of ['id', 'name', 'type', 'email', 'phone']) {
@@ -155,9 +188,16 @@ test.describe('the client list exported as CSV', () => {
 		expect(announced).toBe(total)
 		expect(rows).toHaveLength(total)
 		const ours = rows.filter((row) => row.name.startsWith(`${RUN} Export`))
-		expect(ours.map((row) => row.name).sort()).toEqual([`${RUN} Export Org`, `${RUN} Export Person One`, `${RUN} Export Person Two`])
-		expect(ours.find((row) => row.name === `${RUN} Export Org`)?.email).toBe(`org-${RUN}@export.example`)
-		expect(ours.find((row) => row.name === `${RUN} Export Org`)?.type).toBe('organization')
+		expect(ours.map((row) => row.name).sort()).toEqual([
+			`${RUN} Export Org`,
+			`${RUN} Export Person One`,
+			`${RUN} Export Person Two`,
+		])
+		expect(ours.find((row) => row.name === `${RUN} Export Org`)?.email).toBe(
+			`org-${RUN}@export.example`,
+		)
+		expect(ours.find((row) => row.name === `${RUN} Export Org`)?.type).toBe(
+			'organization',
+		)
 	})
-
 })

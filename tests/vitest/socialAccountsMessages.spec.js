@@ -68,43 +68,105 @@ globalThis.t = t
 const { default: SocialAccountsView } =
 	await import('../../src/views/social/SocialAccountsView.vue')
 
-const { messagingLine, MESSAGING_NETWORKS } = await import('../../src/services/socialNetworks.js')
+const { messagingLine, MESSAGING_NETWORKS } =
+	await import('../../src/services/socialNetworks.js')
 
 describe('messagingLine', () => {
 	it('has no line for a network without messages', () => {
-		expect(messagingLine({ network: 'mastodon', messagingStatus: 'receiving' })).toBeNull()
+		expect(
+			messagingLine({ network: 'mastodon', messagingStatus: 'receiving' }),
+		).toBeNull()
 		expect(messagingLine(null)).toBeNull()
 		expect(MESSAGING_NETWORKS).toEqual(['facebook', 'instagram'])
 	})
 
 	it('reads an account not read yet as waiting', () => {
-		expect(messagingLine({ network: 'facebook' })).toEqual({ state: 'waiting', reason: '' })
+		expect(messagingLine({ network: 'facebook' })).toEqual({
+			state: 'waiting',
+			reason: '',
+		})
 	})
 
 	it('reads a broker or network refusal as waiting, with its reason', () => {
-		for (const code of ['not_permitted', 'rejected_by_network', 'not_configured']) {
-			expect(messagingLine({ network: 'instagram', messagingStatus: code, messagingStatusReason: 'No rule allows this path' }))
-				.toEqual({ state: 'waiting', reason: 'No rule allows this path' })
+		for (const code of [
+			'not_permitted',
+			'rejected_by_network',
+			'not_configured',
+		]) {
+			expect(
+				messagingLine({
+					network: 'instagram',
+					messagingStatus: code,
+					messagingStatusReason: 'No rule allows this path',
+				}),
+			).toEqual({ state: 'waiting', reason: 'No rule allows this path' })
 		}
 	})
 
 	it('tells receiving, reconnect, paused and retrying apart', () => {
-		expect(messagingLine({ network: 'facebook', messagingStatus: 'receiving', messagingStatusReason: 'stale' }))
-			.toEqual({ state: 'receiving', reason: '' })
-		expect(messagingLine({ network: 'facebook', messagingStatus: 'relink_needed' }).state).toBe('relink')
-		expect(messagingLine({ network: 'facebook', messagingStatus: 'budget_exhausted' }).state).toBe('paused')
-		expect(messagingLine({ network: 'facebook', messagingStatus: 'unavailable' }).state).toBe('retrying')
+		expect(
+			messagingLine({
+				network: 'facebook',
+				messagingStatus: 'receiving',
+				messagingStatusReason: 'stale',
+			}),
+		).toEqual({ state: 'receiving', reason: '' })
+		expect(
+			messagingLine({ network: 'facebook', messagingStatus: 'relink_needed' })
+				.state,
+		).toBe('relink')
+		expect(
+			messagingLine({
+				network: 'facebook',
+				messagingStatus: 'budget_exhausted',
+			}).state,
+		).toBe('paused')
+		expect(
+			messagingLine({ network: 'facebook', messagingStatus: 'unavailable' })
+				.state,
+		).toBe('retrying')
 	})
 })
 
 describe('the Messages line on the page', () => {
 	const accounts = [
 		{ id: 'm1', network: 'mastodon', handle: '@gemeente', status: 'active' },
-		{ id: 'f1', network: 'facebook', displayName: 'Gemeente', status: 'active', messagingStatus: 'not_permitted', messagingStatusReason: 'The broker does not allow this call' },
-		{ id: 'i1', network: 'instagram', displayName: 'Gemeente', status: 'active', messagingStatus: 'receiving' },
-		{ id: 'f2', network: 'facebook', displayName: 'Bibliotheek', status: 'active', messagingStatus: 'relink_needed' },
-		{ id: 'f3', network: 'facebook', displayName: 'Sport', status: 'active', messagingStatus: 'budget_exhausted' },
-		{ id: 'f4', network: 'facebook', displayName: 'Cultuur', status: 'active', messagingStatus: 'unavailable' },
+		{
+			id: 'f1',
+			network: 'facebook',
+			displayName: 'Gemeente',
+			status: 'active',
+			messagingStatus: 'not_permitted',
+			messagingStatusReason: 'The broker does not allow this call',
+		},
+		{
+			id: 'i1',
+			network: 'instagram',
+			displayName: 'Gemeente',
+			status: 'active',
+			messagingStatus: 'receiving',
+		},
+		{
+			id: 'f2',
+			network: 'facebook',
+			displayName: 'Bibliotheek',
+			status: 'active',
+			messagingStatus: 'relink_needed',
+		},
+		{
+			id: 'f3',
+			network: 'facebook',
+			displayName: 'Sport',
+			status: 'active',
+			messagingStatus: 'budget_exhausted',
+		},
+		{
+			id: 'f4',
+			network: 'facebook',
+			displayName: 'Cultuur',
+			status: 'active',
+			messagingStatus: 'unavailable',
+		},
 	]
 
 	beforeEach(() => {
@@ -112,7 +174,8 @@ describe('the Messages line on the page', () => {
 		api.fetchAccounts.mockResolvedValue({ data: accounts, readiness: {} })
 	})
 
-	const line = (wrapper, id) => wrapper.find(`[data-testid="social-account-messages-${id}"]`)
+	const line = (wrapper, id) =>
+		wrapper.find(`[data-testid="social-account-messages-${id}"]`)
 
 	it('says waiting on Meta, with the reason, until messages are read', async () => {
 		const wrapper = mount(SocialAccountsView, { global: { mocks: { t } } })
@@ -126,8 +189,12 @@ describe('the Messages line on the page', () => {
 		await flushPromises()
 		expect(line(wrapper, 'i1').text()).toBe('Messages: receiving')
 		expect(line(wrapper, 'f2').text()).toBe('Messages: reconnect needed')
-		expect(line(wrapper, 'f3').text()).toBe('Messages: paused, the read budget is used up')
-		expect(line(wrapper, 'f4').text()).toBe('Messages: not reachable, trying again')
+		expect(line(wrapper, 'f3').text()).toBe(
+			'Messages: paused, the read budget is used up',
+		)
+		expect(line(wrapper, 'f4').text()).toBe(
+			'Messages: not reachable, trying again',
+		)
 	})
 
 	it('shows no Messages line for a network without messages', async () => {

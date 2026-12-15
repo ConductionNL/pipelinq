@@ -46,12 +46,30 @@ describe('list page sizes', () => {
 
 	it('gives every cash shift a row actions button that opens it', () => {
 		const config = page(manifest, 'CashShifts').config
-		expect(config.actions).toEqual([{ id: 'view', label: 'View', icon: 'EyeOutline', handler: 'navigate', route: 'CashShiftDetail' }])
+		expect(config.actions).toEqual([
+			{
+				id: 'view',
+				label: 'View',
+				icon: 'EyeOutline',
+				handler: 'navigate',
+				route: 'CashShiftDetail',
+			},
+		])
 		expect(simpleConfig('CashShifts').actions).toBeUndefined()
 	})
 
 	it('draws the organisations with the columns DqOrganisations draws, so the table fits its card', () => {
-		const preset = simpleConfig('Clients').queryPresets.find((p) => p.id === 'organisations')
-		expect(preset.columns.map((c) => c.key)).toEqual(['name', 'kvkNumber', 'legalForm', 'place', 'openCases', 'openTickets', 'lastContact'])
+		const preset = simpleConfig('Clients').queryPresets.find(
+			(p) => p.id === 'organisations',
+		)
+		expect(preset.columns.map((c) => c.key)).toEqual([
+			'name',
+			'kvkNumber',
+			'legalForm',
+			'place',
+			'openCases',
+			'openTickets',
+			'lastContact',
+		])
 	})
 })

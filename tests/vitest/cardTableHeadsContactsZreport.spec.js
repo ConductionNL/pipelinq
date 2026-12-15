@@ -35,7 +35,10 @@ function findById(node, id) {
 
 describe('the ticket contact moments table', () => {
 	it('sorts and filters from its heads', () => {
-		const [widget] = findById(JSON.parse(read('menu-layout.simple.json')), 'ticket-contactmoments')
+		const [widget] = findById(
+			JSON.parse(read('menu-layout.simple.json')),
+			'ticket-contactmoments',
+		)
 		expect(widget.type).toBe('object-list')
 		expect(widget.content.sortable).toBe(true)
 		expect(widget.content.filterable).toBe(true)
@@ -43,7 +46,9 @@ describe('the ticket contact moments table', () => {
 })
 
 describe('the z-report tables', () => {
-	const style = read('components/pos/ZReportBookkeepingWidget.vue').split('<style')[1]
+	const style = read('components/pos/ZReportBookkeepingWidget.vue').split(
+		'<style',
+	)[1]
 	const rule = (opener) => {
 		const at = style.lastIndexOf(opener)
 		return at === -1 ? '' : style.slice(at, style.indexOf('}', at))
@@ -58,12 +63,18 @@ describe('the z-report tables', () => {
 	it('pads a row 12px with 18px outer insets, a head 10px', () => {
 		expect(rule('.z-bookkeeping__table td {')).toContain('padding: 12px;')
 		expect(rule('.z-bookkeeping__table th {')).toContain('padding: 10px 12px;')
-		expect(rule('.z-bookkeeping__table :is(th, td):first-child {')).toContain('padding-inline-start: 18px;')
-		expect(rule('.z-bookkeeping__table :is(th, td):last-child {')).toContain('padding-inline-end: 18px;')
+		expect(rule('.z-bookkeeping__table :is(th, td):first-child {')).toContain(
+			'padding-inline-start: 18px;',
+		)
+		expect(rule('.z-bookkeeping__table :is(th, td):last-child {')).toContain(
+			'padding-inline-end: 18px;',
+		)
 	})
 
 	it('rules under every row, not between rows', () => {
-		expect(rule('.z-bookkeeping__table td {')).toContain('border-bottom: 1px solid var(--color-border);')
+		expect(rule('.z-bookkeeping__table td {')).toContain(
+			'border-bottom: 1px solid var(--color-border);',
+		)
 		expect(style).not.toContain('tbody tr + tr td')
 	})
 })

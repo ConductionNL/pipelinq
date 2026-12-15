@@ -66,20 +66,34 @@ function destinationName(schema, fixed) {
  * @return {string} The destination, or '' when the form names none.
  */
 export function webFormDestination(value, row) {
-	const writes = Array.isArray(row?.writes) && row.writes.length > 0
-		? row.writes.filter((write) => write && write.schema)
-		: [{ schema: value?.schema, mapping: row?.mapping }].filter((write) => write.schema)
+	const writes =
+		Array.isArray(row?.writes) && row.writes.length > 0
+			? row.writes.filter((write) => write && write.schema)
+			: [{ schema: value?.schema, mapping: row?.mapping }].filter(
+					(write) => write.schema,
+				)
 	if (writes.length === 0) {
 		return ''
 	}
 
-	const fixed = row?.mapping?.fixed ?? writes.map((write) => write.mapping?.fixed).find(Boolean) ?? {}
-	let text = writes.map((write) => destinationName(String(write.schema), write.mapping?.fixed ?? fixed)).join(' + ')
+	const fixed =
+		row?.mapping?.fixed
+		?? writes.map((write) => write.mapping?.fixed).find(Boolean)
+		?? {}
+	let text = writes
+		.map((write) =>
+			destinationName(String(write.schema), write.mapping?.fixed ?? fixed),
+		)
+		.join(' + ')
 	if (fixed.category) {
-		text += t('pipelinq', ', category {category}', { category: String(fixed.category) })
+		text += t('pipelinq', ', category {category}', {
+			category: String(fixed.category),
+		})
 	}
 	if (fixed.channel) {
-		text += t('pipelinq', ', channel {channel}', { channel: String(fixed.channel) })
+		text += t('pipelinq', ', channel {channel}', {
+			channel: String(fixed.channel),
+		})
 	}
 	return text
 }
@@ -131,7 +145,9 @@ export function webFormSubmissions(_value, row) {
 	if (overview === null) {
 		return '…'
 	}
-	return t('pipelinq', '{count} this month', { count: Number(overview.submissionsThisMonth) || 0 })
+	return t('pipelinq', '{count} this month', {
+		count: Number(overview.submissionsThisMonth) || 0,
+	})
 }
 
 /** The formatters for the Intake forms list. */

@@ -16,7 +16,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
 const page = (id) => manifest.pages.find((p) => p.id === id).config
 const widget = (pageId, id) => page(pageId).widgets.find((w) => w.id === id)
 
@@ -28,11 +30,15 @@ describe('framed card tables on the POS and lead pages', () => {
 	})
 
 	it('frames the shift drops', () => {
-		expect(widget('CashShiftDetail', 'shift-drops').content.tableFrame).toBe(true)
+		expect(widget('CashShiftDetail', 'shift-drops').content.tableFrame).toBe(
+			true,
+		)
 	})
 
 	it('frames the lead products', () => {
-		const products = page('LeadDetail').widgets.find((w) => w.content && w.content.addLabel === 'Add product')
+		const products = page('LeadDetail').widgets.find(
+			(w) => w.content && w.content.addLabel === 'Add product',
+		)
 		expect(products.content.tableFrame).toBe(true)
 	})
 })

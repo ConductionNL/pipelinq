@@ -13,7 +13,13 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 const axios = vi.hoisted(() => ({ get: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: axios }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcEmptyContent: {}, NcLoadingIcon: {}, NcNoteCard: {}, NcSelect: {} }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcEmptyContent: {},
+	NcLoadingIcon: {},
+	NcNoteCard: {},
+	NcSelect: {},
+}))
 vi.mock('@conduction/nextcloud-vue', () => ({ CnDataTable: {} }))
 vi.mock('../../src/modals/KeywordTargetConfirmModal.vue', () => ({ default: {} }))
 
@@ -21,7 +27,8 @@ let page
 
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
-	page = (await import('../../src/views/marketing/KeywordIntelligence.vue')).default
+	page = (await import('../../src/views/marketing/KeywordIntelligence.vue'))
+		.default
 }, 60000)
 
 afterEach(() => {
@@ -43,29 +50,42 @@ function bind(state) {
 	return ctx
 }
 
-function fields (ctx) {
-  return {
-	buckets: ctx.buckets,
-	strikingDistance: ctx.strikingDistance,
-	cannibalisation: ctx.cannibalisation,
-	gaps: ctx.gaps,
-	crawl: ctx.crawl,
-	confirmedTerms: ctx.confirmedTerms,
-	minImpressions: ctx.minImpressions,
-	from: ctx.from,
-	to: ctx.to,
-}
+function fields(ctx) {
+	return {
+		buckets: ctx.buckets,
+		strikingDistance: ctx.strikingDistance,
+		cannibalisation: ctx.cannibalisation,
+		gaps: ctx.gaps,
+		crawl: ctx.crawl,
+		confirmedTerms: ctx.confirmedTerms,
+		minImpressions: ctx.minImpressions,
+		from: ctx.from,
+		to: ctx.to,
+	}
 }
 
 describe('KeywordIntelligence.fetchProposals', () => {
 	it('asks for the chosen window and fills every section from the answer', async () => {
 		vi.useFakeTimers()
 		vi.setSystemTime(new Date('2026-11-10T12:00:00Z'))
-		const data = { buckets: [1], strikingDistance: [2], cannibalisation: [3], gaps: [4], crawl: { crawled: true }, confirmedTerms: ['a'], minImpressions: 5, from: 'f', to: 't' }
+		const data = {
+			buckets: [1],
+			strikingDistance: [2],
+			cannibalisation: [3],
+			gaps: [4],
+			crawl: { crawled: true },
+			confirmedTerms: ['a'],
+			minImpressions: 5,
+			from: 'f',
+			to: 't',
+		}
 		axios.get.mockResolvedValue({ data })
 		const ctx = bind({ days: 7 })
 		await ctx.fetchProposals()
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/marketing/keyword-proposals', { params: { from: '2026-11-03', to: '2026-11-10' } })
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/marketing/keyword-proposals',
+			{ params: { from: '2026-11-03', to: '2026-11-10' } },
+		)
 		expect(fields(ctx)).toEqual(data)
 		expect(ctx.loading).toBe(false)
 		expect(ctx.error).toBe('')
@@ -78,7 +98,17 @@ describe('KeywordIntelligence.fetchProposals', () => {
 		const ctx = bind({ days: 0, window: { days: 14 } })
 		await ctx.fetchProposals()
 		expect(axios.get.mock.calls[0][1].params.from).toBe('2026-10-27')
-		expect(fields(ctx)).toEqual({ buckets: [], strikingDistance: [], cannibalisation: [], gaps: [], crawl: { crawled: false, reason: '' }, confirmedTerms: [], minImpressions: 0, from: '', to: '' })
+		expect(fields(ctx)).toEqual({
+			buckets: [],
+			strikingDistance: [],
+			cannibalisation: [],
+			gaps: [],
+			crawl: { crawled: false, reason: '' },
+			confirmedTerms: [],
+			minImpressions: 0,
+			from: '',
+			to: '',
+		})
 		const fallback = bind({})
 		axios.get.mockResolvedValue({})
 		await fallback.fetchProposals()
@@ -86,7 +116,9 @@ describe('KeywordIntelligence.fetchProposals', () => {
 	})
 
 	it('empties the buckets and says why on a failure', async () => {
-		axios.get.mockRejectedValueOnce({ response: { data: { error: 'No console' } } })
+		axios.get.mockRejectedValueOnce({
+			response: { data: { error: 'No console' } },
+		})
 		const ctx = bind({ days: 7, buckets: [1], gaps: [9] })
 		await ctx.fetchProposals()
 		expect(ctx.buckets).toEqual([])

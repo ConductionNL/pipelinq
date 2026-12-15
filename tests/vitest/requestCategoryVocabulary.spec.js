@@ -44,7 +44,11 @@ vi.mock('../../src/dialogs/ContactCreateDialog.vue', () => ({
 }))
 vi.mock('../../src/dialogs/ClientBrpLookupDialog.vue', () => ({ default: {} }))
 vi.mock('../../src/dialogs/ClientKvkLookupDialog.vue', () => ({ default: {} }))
-vi.mock('../../src/services/clientLookupsApi.js', () => ({ createLookedUpClient: async () => null, fetchBrpAccess: async () => false, lookupFailed: () => {} }))
+vi.mock('../../src/services/clientLookupsApi.js', () => ({
+	createLookedUpClient: async () => null,
+	fetchBrpAccess: async () => false,
+	lookupFailed: () => {},
+}))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnResourceSelect: { name: 'CnResourceSelect', render: () => null },
 	CnSearchSelect: { name: 'CnSearchSelect', render: () => null },
@@ -52,7 +56,15 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 vi.mock('@nextcloud/vue', () => {
 	const field = (name) => ({
 		name,
-		props: ['label', 'modelValue', 'ariaLabelCombobox', 'options', 'error', 'helperText', 'getOptionLabel'],
+		props: [
+			'label',
+			'modelValue',
+			'ariaLabelCombobox',
+			'options',
+			'error',
+			'helperText',
+			'getOptionLabel',
+		],
 		emits: ['update:modelValue'],
 		render() {
 			return h('label', { 'data-label': this.ariaLabelCombobox || this.label })
@@ -93,11 +105,21 @@ vi.mock('@nextcloud/vue', () => {
 	}
 })
 
-vi.mock('vue-material-design-icons/MessageTextOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'request' }) } }))
-vi.mock('vue-material-design-icons/AlertOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'melding' }) } }))
-vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'complaint' }) } }))
-vi.mock('vue-material-design-icons/PhoneOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'interaction' }) } }))
-vi.mock('vue-material-design-icons/ClockOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'clock' }) } }))
+vi.mock('vue-material-design-icons/MessageTextOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'request' }) },
+}))
+vi.mock('vue-material-design-icons/AlertOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'melding' }) },
+}))
+vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'complaint' }) },
+}))
+vi.mock('vue-material-design-icons/PhoneOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'interaction' }) },
+}))
+vi.mock('vue-material-design-icons/ClockOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'clock' }) },
+}))
 
 globalThis.t = (_app, text) => text
 
@@ -123,7 +145,9 @@ async function mountForm(props = {}) {
 }
 
 function categoryField(wrapper) {
-	return wrapper.findAllComponents({ name: 'NcSelect' }).find((c) => c.props('ariaLabelCombobox') === 'Category')
+	return wrapper
+		.findAllComponents({ name: 'NcSelect' })
+		.find((c) => c.props('ariaLabelCombobox') === 'Category')
 }
 
 beforeEach(() => {
@@ -157,7 +181,9 @@ describe('fetchTicketCategories', () => {
 	it('reads the ticketCategory objects of the pipelinq register', async () => {
 		axiosMock.get.mockResolvedValue({ data: { results: rows } })
 		expect(await fetchTicketCategories()).toEqual(rows)
-		expect(axiosMock.get.mock.calls[0][0]).toContain('/apps/openregister/api/objects/pipelinq/ticketCategory')
+		expect(axiosMock.get.mock.calls[0][0]).toContain(
+			'/apps/openregister/api/objects/pipelinq/ticketCategory',
+		)
 	})
 
 	it('answers an empty list when the read fails', async () => {
@@ -172,8 +198,14 @@ describe('RequestForm Categorie', () => {
 		const wrapper = await mountForm({ boardLayout: true })
 		const select = categoryField(wrapper)
 		expect(select).toBeTruthy()
-		expect(select.props('options').map((o) => o.label)).toEqual(['Afval', 'Vergunningen'])
-		select.vm.$emit('update:modelValue', { value: 'vergunningen', label: 'Vergunningen' })
+		expect(select.props('options').map((o) => o.label)).toEqual([
+			'Afval',
+			'Vergunningen',
+		])
+		select.vm.$emit('update:modelValue', {
+			value: 'vergunningen',
+			label: 'Vergunningen',
+		})
 		wrapper.vm.form.title = 'Straatfeest'
 		wrapper.vm.onSave()
 		expect(wrapper.emitted('save')[0][0].category).toBe('vergunningen')
@@ -183,13 +215,22 @@ describe('RequestForm Categorie', () => {
 		axiosMock.get.mockResolvedValue({ data: { results: [] } })
 		const wrapper = await mountForm({ boardLayout: true })
 		expect(categoryField(wrapper)).toBeUndefined()
-		expect(wrapper.findAllComponents({ name: 'NcTextField' }).some((c) => c.props('label') === 'Category')).toBe(true)
+		expect(
+			wrapper
+				.findAllComponents({ name: 'NcTextField' })
+				.some((c) => c.props('label') === 'Category'),
+		).toBe(true)
 	})
 
 	it('shows a stored category outside the list as selected', async () => {
 		axiosMock.get.mockResolvedValue({ data: { results: rows } })
-		const wrapper = await mountForm({ request: { id: 't1', title: 'Oud', category: 'oud-onderwerp' } })
+		const wrapper = await mountForm({
+			request: { id: 't1', title: 'Oud', category: 'oud-onderwerp' },
+		})
 		const select = categoryField(wrapper)
-		expect(select.props('modelValue')).toEqual({ value: 'oud-onderwerp', label: 'oud-onderwerp' })
+		expect(select.props('modelValue')).toEqual({
+			value: 'oud-onderwerp',
+			label: 'oud-onderwerp',
+		})
 	})
 })

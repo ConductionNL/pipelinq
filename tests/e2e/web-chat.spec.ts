@@ -33,7 +33,13 @@
  * @spec openspec/specs/web-chat-and-handover/spec.md#requirement-a-visitor-chats-without-an-account-req-wch-002
  * @spec openspec/specs/web-chat-and-handover/spec.md#requirement-the-chat-goes-to-a-colleague-through-the-queue-req-wch-004
  */
-import type { APIRequestContext, Browser, BrowserContext, FrameLocator, Page } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	FrameLocator,
+	Page,
+} from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
@@ -69,7 +75,11 @@ const tickets: string[] = []
  * @param body The answered object.
  * @return The id.
  */
-function idOf(body: { id?: string; uuid?: string; '@self'?: { id?: string } }): string {
+function idOf(body: {
+	id?: string
+	uuid?: string
+	'@self'?: { id?: string }
+}): string {
 	return String(body.id ?? body['@self']?.id ?? body.uuid ?? '')
 }
 
@@ -88,13 +98,16 @@ async function visitorContext(browser: Browser): Promise<BrowserContext> {
 		permissions: ['local-network-access'],
 	})
 	for (const origin of [ALLOWED_ORIGIN, OTHER_ORIGIN]) {
-		await context.route(`${origin}/**`, (route) => route.fulfill({
-			status: 200,
-			contentType: 'text/html',
-			body: `<!doctype html><html><head><title>Host ${origin}</title></head><body>`
-				+ `<h1>Host page</h1><iframe id="chat" title="Chat" src="${BASE_URL}${WINDOW_PATH}" width="400" height="600"></iframe>`
-				+ '</body></html>',
-		}))
+		await context.route(`${origin}/**`, (route) =>
+			route.fulfill({
+				status: 200,
+				contentType: 'text/html',
+				body:
+					`<!doctype html><html><head><title>Host ${origin}</title></head><body>`
+					+ `<h1>Host page</h1><iframe id="chat" title="Chat" src="${BASE_URL}${WINDOW_PATH}" width="400" height="600"></iframe>`
+					+ '</body></html>',
+			}),
+		)
 	}
 	return context
 }
@@ -108,7 +121,9 @@ async function visitorContext(browser: Browser): Promise<BrowserContext> {
 async function say(chat: FrameLocator, text: string): Promise<void> {
 	await chat.locator('#pipelinq-web-chat-input').fill(text)
 	await chat.locator('.pipelinq-web-chat__send').click()
-	await expect(chat.locator('.pipelinq-web-chat__message--visitor', { hasText: text })).toBeVisible({ timeout: 15_000 })
+	await expect(
+		chat.locator('.pipelinq-web-chat__message--visitor', { hasText: text }),
+	).toBeVisible({ timeout: 15_000 })
 }
 
 /**
@@ -117,14 +132,20 @@ async function say(chat: FrameLocator, text: string): Promise<void> {
  * @param title The visitor's first question.
  * @return The ticket, or null while it is not there yet.
  */
-async function chatTicket(title: string): Promise<{ id: string; assignee: string } | null> {
-	const answer = await admin.get(TICKETS, { params: { _search: title, _limit: 10 } })
+async function chatTicket(
+	title: string,
+): Promise<{ id: string; assignee: string } | null> {
+	const answer = await admin.get(TICKETS, {
+		params: { _search: title, _limit: 10 },
+	})
 	if (!answer.ok()) {
 		return null
 	}
 	const body = await answer.json()
 	const rows = (body.results ?? []) as Array<Record<string, unknown>>
-	const row = rows.find((r) => r.channel === 'chat' && String(r.title ?? '').includes(title))
+	const row = rows.find(
+		(r) => r.channel === 'chat' && String(r.title ?? '').includes(title),
+	)
 	if (!row) {
 		return null
 	}
@@ -142,7 +163,10 @@ async function chatTicket(title: string): Promise<{ id: string; assignee: string
  */
 async function useMessagingAccount(): Promise<void> {
 	const current = await admin.get(SERVICE_ACCOUNT)
-	expect(current.ok(), `reading the messaging service account: ${current.status()}`).toBeTruthy()
+	expect(
+		current.ok(),
+		`reading the messaging service account: ${current.status()}`,
+	).toBeTruthy()
 	const body = await current.json()
 	previousMessagingAccount = String(body.userId ?? '')
 	if (body.usable === true) {
@@ -152,10 +176,17 @@ async function useMessagingAccount(): Promise<void> {
 	const userId = 'e2e-messaging-service'
 	const group = String(body.group ?? 'pipelinq-messaging-service')
 	await admin.post('/ocs/v2.php/cloud/groups', { form: { groupid: group } })
-	await admin.post('/ocs/v2.php/cloud/users', { form: { userid: userId, password: `E2e-${RUN}-Messaging!` } })
+	await admin.post('/ocs/v2.php/cloud/users', {
+		form: { userid: userId, password: `E2e-${RUN}-Messaging!` },
+	})
 	await admin.put(`/ocs/v2.php/cloud/users/${userId}/enable`)
-	const grouped = await admin.post(`/ocs/v2.php/cloud/users/${userId}/groups`, { form: { groupid: group } })
-	expect(grouped.status(), 'adding the service account to the messaging group').toBeLessThan(400)
+	const grouped = await admin.post(`/ocs/v2.php/cloud/users/${userId}/groups`, {
+		form: { groupid: group },
+	})
+	expect(
+		grouped.status(),
+		'adding the service account to the messaging group',
+	).toBeLessThan(400)
 	const saved = await admin.put(SERVICE_ACCOUNT, { data: { userId } })
 	const savedBody = await saved.json().catch(() => ({}))
 	expect(saved.status(), JSON.stringify(savedBody).slice(0, 300)).toBeLessThan(400)
@@ -207,7 +238,9 @@ test.afterAll(async () => {
 		await admin.delete(`${CHANNELS}/${channelId}`).catch(() => undefined)
 	}
 	if (previousMessagingAccount !== null) {
-		await admin.put(SERVICE_ACCOUNT, { data: { userId: previousMessagingAccount } }).catch(() => undefined)
+		await admin
+			.put(SERVICE_ACCOUNT, { data: { userId: previousMessagingAccount } })
+			.catch(() => undefined)
 	}
 	await admin.dispose()
 })
@@ -215,25 +248,37 @@ test.afterAll(async () => {
 test.describe('website chat', () => {
 	test.setTimeout(180_000)
 
-	test('the window may be framed only by the channel\'s website (REQ-WCH-001)', async () => {
-		const window = await admin.get(WINDOW_PATH, { headers: { Accept: 'text/html' } })
+	test("the window may be framed only by the channel's website (REQ-WCH-001)", async () => {
+		const window = await admin.get(WINDOW_PATH, {
+			headers: { Accept: 'text/html' },
+		})
 		expect(window.status()).toBe(200)
 		const policy = window.headers()['content-security-policy'] ?? ''
-		const ancestors = policy.split(';').map((part) => part.trim()).find((part) => part.startsWith('frame-ancestors')) ?? ''
+		const ancestors =
+			policy
+				.split(';')
+				.map((part) => part.trim())
+				.find((part) => part.startsWith('frame-ancestors')) ?? ''
 		expect(ancestors, policy).toContain(ALLOWED_ORIGIN)
 		expect(ancestors, policy).not.toContain(OTHER_ORIGIN)
 	})
 
-	test('a visitor on the municipality site exchanges two messages without a cookie (REQ-WCH-001, REQ-WCH-002)', async ({ browser }) => {
+	test('a visitor on the municipality site exchanges two messages without a cookie (REQ-WCH-001, REQ-WCH-002)', async ({
+		browser,
+	}) => {
 		const context = await visitorContext(browser)
 		const page: Page = await context.newPage()
 		await page.goto(`${ALLOWED_ORIGIN}/contact`)
 		const chat = page.frameLocator('#chat')
-		await expect(chat.locator('#pipelinq-web-chat-input')).toBeVisible({ timeout: 30_000 })
+		await expect(chat.locator('#pipelinq-web-chat-input')).toBeVisible({
+			timeout: 30_000,
+		})
 
 		await say(chat, `E2E-WCH-${RUN} Can I pick up my passport on Saturday?`)
 		await say(chat, `E2E-WCH-${RUN} Or on Monday morning?`)
-		await expect(chat.locator('.pipelinq-web-chat__message--visitor')).toHaveCount(2)
+		await expect(
+			chat.locator('.pipelinq-web-chat__message--visitor'),
+		).toHaveCount(2)
 
 		const cookies = await context.cookies([`${BASE_URL}/`])
 		const chatCookies = cookies.filter((cookie) => /chat/i.test(cookie.name))
@@ -241,7 +286,13 @@ test.describe('website chat', () => {
 		await context.close()
 
 		// With the assistant off the first message went to a person: clean up its ticket.
-		await expect.poll(async () => (await chatTicket(`E2E-WCH-${RUN} Can I pick up`))?.id ?? '', { timeout: 15_000 }).not.toBe('')
+		await expect
+			.poll(
+				async () =>
+					(await chatTicket(`E2E-WCH-${RUN} Can I pick up`))?.id ?? '',
+				{ timeout: 15_000 },
+			)
+			.not.toBe('')
 		tickets.push((await chatTicket(`E2E-WCH-${RUN} Can I pick up`))!.id)
 	})
 
@@ -251,33 +302,56 @@ test.describe('website chat', () => {
 		await page.goto(`${OTHER_ORIGIN}/`)
 		await page.waitForLoadState('load')
 		// The browser refuses the frame, so the window's input never renders in it.
-		await expect(page.frameLocator('#chat').locator('#pipelinq-web-chat-input')).toHaveCount(0, { timeout: 10_000 })
+		await expect(
+			page.frameLocator('#chat').locator('#pipelinq-web-chat-input'),
+		).toHaveCount(0, { timeout: 10_000 })
 		await context.close()
 	})
 
 	test('a wrong secret is refused (REQ-WCH-002)', async () => {
-		const visitor = await request.newContext({ baseURL: BASE_URL, extraHTTPHeaders: { Accept: 'application/json' } })
+		const visitor = await request.newContext({
+			baseURL: BASE_URL,
+			extraHTTPHeaders: { Accept: 'application/json' },
+		})
 		const started = await visitor.post(`${API}/start`, { data: {} })
 		expect(started.status(), await started.text()).toBe(201)
 		const { conversation, secret } = await started.json()
 		expect(conversation).toBeTruthy()
 		expect(secret).toBeTruthy()
-		expect(started.headers()['set-cookie'] ?? '', 'start sets no chat cookie').not.toMatch(/chat/i)
+		expect(
+			started.headers()['set-cookie'] ?? '',
+			'start sets no chat cookie',
+		).not.toMatch(/chat/i)
 
-		const refused = await visitor.post(`${API}/poll`, { data: { conversation, secret: `${secret}wrong`, since: '' } })
-		expect(refused.ok(), `a wrong secret answered ${refused.status()}`).toBeFalsy()
+		const refused = await visitor.post(`${API}/poll`, {
+			data: { conversation, secret: `${secret}wrong`, since: '' },
+		})
+		expect(
+			refused.ok(),
+			`a wrong secret answered ${refused.status()}`,
+		).toBeFalsy()
 		await visitor.dispose()
 	})
 
-	test('a colleague takes the chat from the Queue and answers in the visitor\'s window (REQ-WCH-004)', async ({ browser, page }) => {
+	test("a colleague takes the chat from the Queue and answers in the visitor's window (REQ-WCH-004)", async ({
+		browser,
+		page,
+	}) => {
 		const question = `E2E-WCH-${RUN} When does the town hall open?`
 		const context = await visitorContext(browser)
 		const visitorPage = await context.newPage()
 		await visitorPage.goto(`${ALLOWED_ORIGIN}/contact`)
 		const chat = visitorPage.frameLocator('#chat')
-		await expect(chat.locator('#pipelinq-web-chat-input')).toBeVisible({ timeout: 30_000 })
+		await expect(chat.locator('#pipelinq-web-chat-input')).toBeVisible({
+			timeout: 30_000,
+		})
 		test.skip(
-			await chat.locator('#pipelinq-web-chat-email').isVisible() && await chat.locator('.pipelinq-web-chat__status', { hasText: /Nobody is available|Niemand/ }).isVisible(),
+			(await chat.locator('#pipelinq-web-chat-email').isVisible())
+				&& (await chat
+					.locator('.pipelinq-web-chat__status', {
+						hasText: /Nobody is available|Niemand/,
+					})
+					.isVisible()),
 			'no agent profile is available on this instance, so the chat starts in offline mode (REQ-WCH-005)',
 		)
 
@@ -285,20 +359,30 @@ test.describe('website chat', () => {
 		// the window says a colleague is coming and shows no 'talk to a person'
 		// button (that button is for an assistant chat).
 		await say(chat, question)
-		await expect(chat.locator('.pipelinq-web-chat__status')).toHaveText(/colleague will be with you|collega/i, { timeout: 15_000 })
+		await expect(chat.locator('.pipelinq-web-chat__status')).toHaveText(
+			/colleague will be with you|collega/i,
+			{ timeout: 15_000 },
+		)
 		await expect(chat.locator('.pipelinq-web-chat__person')).toBeHidden()
 
 		// Handover: one chat ticket without an assignee, in the Queue.
 		let ticket: Awaited<ReturnType<typeof chatTicket>> = null
-		await expect.poll(async () => {
-			ticket = await chatTicket(question)
-			return ticket?.id ?? ''
-		}, { timeout: 30_000, message: 'the handover makes a chat ticket' }).not.toBe('')
+		await expect
+			.poll(
+				async () => {
+					ticket = await chatTicket(question)
+					return ticket?.id ?? ''
+				},
+				{ timeout: 30_000, message: 'the handover makes a chat ticket' },
+			)
+			.not.toBe('')
 		tickets.push(ticket!.id)
 		expect(ticket!.assignee).toBe('')
 
 		await queueSearch(page, question)
-		await expect(page.getByText(question).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(question).first()).toBeVisible({
+			timeout: 30_000,
+		})
 
 		// The colleague takes the chat on the ticket and answers.
 		// Take this chat is a header action of the ticket; the reply box is the
@@ -306,18 +390,36 @@ test.describe('website chat', () => {
 		// decided on #3943.
 		await gotoAppRoute(page, `/tickets/${ticket!.id}`)
 		await clickHeaderAction(page, 'Take this chat')
-		await expect.poll(async () => (await chatTicket(question))?.assignee ?? '', { timeout: 15_000 }).toBe(ADMIN.username)
+		await expect
+			.poll(async () => (await chatTicket(question))?.assignee ?? '', {
+				timeout: 15_000,
+			})
+			.toBe(ADMIN.username)
 		await page.getByRole('tab', { name: 'Website chat' }).click()
 		const thread = page.getByTestId('cn-conversation-thread')
-		await expect(thread.getByTestId('cn-conversation-message').filter({ hasText: question })).toBeVisible({ timeout: 30_000 })
-		await thread.getByTestId('cn-conversation-input').fill('I will check that for you')
+		await expect(
+			thread
+				.getByTestId('cn-conversation-message')
+				.filter({ hasText: question }),
+		).toBeVisible({ timeout: 30_000 })
+		await thread
+			.getByTestId('cn-conversation-input')
+			.fill('I will check that for you')
 		await thread.getByTestId('cn-conversation-send').click()
 
 		// The visitor's window shows the colleague's answer.
-		await expect(chat.locator('.pipelinq-web-chat__message--agent', { hasText: 'I will check that for you' })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			chat.locator('.pipelinq-web-chat__message--agent', {
+				hasText: 'I will check that for you',
+			}),
+		).toBeVisible({ timeout: 30_000 })
 
 		// The ticket is the colleague's and has left the Queue.
-		await expect.poll(async () => (await chatTicket(question))?.assignee ?? '', { timeout: 15_000 }).toBe(ADMIN.username)
+		await expect
+			.poll(async () => (await chatTicket(question))?.assignee ?? '', {
+				timeout: 15_000,
+			})
+			.toBe(ADMIN.username)
 		await queueSearch(page, question)
 		await expect(page.getByText(question)).toHaveCount(0, { timeout: 30_000 })
 

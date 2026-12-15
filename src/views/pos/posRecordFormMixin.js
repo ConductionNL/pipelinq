@@ -96,9 +96,7 @@ export default {
 		 * @return {void}
 		 */
 		showRecordError(error, failure) {
-			this.errorMessage =
-				error?.response?.data?.error
-				|| failure
+			this.errorMessage = error?.response?.data?.error || failure
 		},
 
 		/**
@@ -109,7 +107,11 @@ export default {
 		 */
 		async saveRecord(save) {
 			await this.submitRecord({
-				request: () => axios[this.isNew ? 'post' : 'put'](this.saveRecordUrl(), save.payload),
+				request: () =>
+					axios[this.isNew ? 'post' : 'put'](
+						this.saveRecordUrl(),
+						save.payload,
+					),
 				failure: save.failure,
 			})
 		},

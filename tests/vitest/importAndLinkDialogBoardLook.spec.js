@@ -25,7 +25,11 @@ const read = (p) => readFileSync(resolve(__dirname, '../../src', p), 'utf8')
  * @return {string} The declarations, or ''.
  */
 function rule(source, sel) {
-	const m = source.match(new RegExp(`(^|\\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]*)\\}`))
+	const m = source.match(
+		new RegExp(
+			`(^|\\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]*)\\}`,
+		),
+	)
 	return m ? m[2] : ''
 }
 
@@ -34,7 +38,9 @@ describe('contact import dialog', () => {
 
 	it('divides the rows by a hairline above each, none under the last', () => {
 		expect(rule(css, '.import-dialog__results')).not.toContain('border-top')
-		expect(rule(css, '.import-result')).toContain('border-top: 1px solid var(--color-border)')
+		expect(rule(css, '.import-result')).toContain(
+			'border-top: 1px solid var(--color-border)',
+		)
 		expect(rule(css, '.import-result')).not.toContain('border-bottom')
 	})
 
@@ -55,7 +61,9 @@ describe('contact import dialog', () => {
 		expect(note).toContain('padding: 10px 14px')
 		expect(note).toContain('gap: 10px')
 		expect(note).toContain('line-height: 1.45')
-		expect(css).toContain('<InformationOutline :size="18" class="import-dialog__note-icon" />')
+		expect(css).toContain(
+			'<InformationOutline :size="18" class="import-dialog__note-icon" />',
+		)
 	})
 })
 
@@ -63,11 +71,15 @@ describe('link submission dialog', () => {
 	const css = read('modals/LinkSubmissionToClientModal.vue')
 
 	it('lays the sent card on the sunken ground', () => {
-		expect(rule(css, '.link-submission__sent')).toContain('background: var(--cn-board-sunken-ground, var(--color-background-hover))')
+		expect(rule(css, '.link-submission__sent')).toContain(
+			'background: var(--cn-board-sunken-ground, var(--color-background-hover))',
+		)
 	})
 
 	it('keeps the eyebrow muted against a theme heading colour', () => {
-		expect(rule(css, '.link-submission__sent h3')).toContain('color: var(--color-text-maxcontrast) !important')
+		expect(rule(css, '.link-submission__sent h3')).toContain(
+			'color: var(--color-text-maxcontrast) !important',
+		)
 	})
 
 	it('sets the section headings at normal line height', () => {

@@ -21,7 +21,12 @@
 			<NcTextArea
 				v-model="text"
 				:label="t('pipelinq', 'Signature or card text')"
-				:helperText="t('pipelinq', 'Paste an email signature or the text of a business card.')"
+				:helperText="
+					t(
+						'pipelinq',
+						'Paste an email signature or the text of a business card.',
+					)
+				"
 				resize="vertical"
 				:rows="6"
 				data-testid="contact-capture-text" />
@@ -46,16 +51,26 @@
 					:aria-describedby="photoHintId"
 					:disabled="loading"
 					data-testid="contact-capture-photo"
-					@change="onPhoto">
+					@change="onPhoto" />
 				<p :id="photoHintId" class="contact-capture__hint">
-					{{ t('pipelinq', 'Take a photo with your phone or choose an image. The photo is only used to read the text and is not kept.') }}
+					{{
+						t(
+							'pipelinq',
+							'Take a photo with your phone or choose an image. The photo is only used to read the text and is not kept.',
+						)
+					}}
 				</p>
 			</div>
 			<NcNoteCard
 				v-else-if="photoAvailable === false"
 				type="info"
 				data-testid="contact-capture-no-photo">
-				{{ t('pipelinq', 'Photos cannot be read on this server, because no text recognition is installed. Paste the text instead.') }}
+				{{
+					t(
+						'pipelinq',
+						'Photos cannot be read on this server, because no text recognition is installed. Paste the text instead.',
+					)
+				}}
 			</NcNoteCard>
 
 			<p
@@ -79,7 +94,12 @@
 					{{ t('pipelinq', 'Proposed fields') }}
 				</h3>
 				<p class="contact-capture__hint">
-					{{ t('pipelinq', 'Check the fields. Nothing is saved until you save the new record.') }}
+					{{
+						t(
+							'pipelinq',
+							'Check the fields. Nothing is saved until you save the new record.',
+						)
+					}}
 				</p>
 				<div class="contact-capture__fields">
 					<NcTextField
@@ -96,7 +116,12 @@
 						{{ t('pipelinq', 'Lines without a field') }}
 					</h3>
 					<p class="contact-capture__hint">
-						{{ t('pipelinq', 'Choose a field for each line you want to use.') }}
+						{{
+							t(
+								'pipelinq',
+								'Choose a field for each line you want to use.',
+							)
+						}}
 					</p>
 					<ul class="contact-capture__lines">
 						<li
@@ -104,17 +129,23 @@
 							:key="`${index}-${line}`"
 							class="contact-capture__line"
 							data-testid="contact-capture-line">
-							<span class="contact-capture__line-text">{{ line }}</span>
+							<span class="contact-capture__line-text">{{
+								line
+							}}</span>
 							<NcSelect
 								:modelValue="assignments[index] || null"
 								:options="fieldOptions"
-								:inputLabel="t('pipelinq', 'Field for {line}', { line })"
+								:inputLabel="
+									t('pipelinq', 'Field for {line}', { line })
+								"
 								label="label"
 								trackBy="id"
 								:reduce="(option) => option.id"
 								:clearable="true"
 								:placeholder="t('pipelinq', 'Not used')"
-								@update:modelValue="(value) => assign(index, value)" />
+								@update:modelValue="
+									(value) => assign(index, value)
+								" />
 						</li>
 					</ul>
 				</template>
@@ -138,9 +169,24 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import { NcButton, NcLoadingIcon, NcNoteCard, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
-import { captureStatus, parsePhoto, parseText } from '../services/contactCaptureApi.js'
-import { CAPTURE_FIELDS, captureForm, createValues } from '../utils/contactCapture.js'
+import {
+	NcButton,
+	NcLoadingIcon,
+	NcNoteCard,
+	NcSelect,
+	NcTextArea,
+	NcTextField,
+} from '@nextcloud/vue'
+import {
+	captureStatus,
+	parsePhoto,
+	parseText,
+} from '../services/contactCaptureApi.js'
+import {
+	CAPTURE_FIELDS,
+	captureForm,
+	createValues,
+} from '../utils/contactCapture.js'
 
 /** The create dialog each page opens when no `createModal` is given. */
 const CREATE_MODALS = {
@@ -212,12 +258,18 @@ export default {
 
 		/** @return {Array<{key: string, label: string}>} The proposed fields, labelled. */
 		fieldList() {
-			return CAPTURE_FIELDS.map((field) => ({ key: field.key, label: t('pipelinq', field.label) }))
+			return CAPTURE_FIELDS.map((field) => ({
+				key: field.key,
+				label: t('pipelinq', field.label),
+			}))
 		},
 
 		/** @return {Array<{id: string, label: string}>} The fields a line can be placed in. */
 		fieldOptions() {
-			return this.fieldList.map((field) => ({ id: field.key, label: field.label }))
+			return this.fieldList.map((field) => ({
+				id: field.key,
+				label: field.label,
+			}))
 		},
 	},
 
@@ -258,7 +310,10 @@ export default {
 				input.value = ''
 			}
 			if (this.maxPhotoBytes > 0 && file.size > this.maxPhotoBytes) {
-				this.error = t('pipelinq', 'The photo is too large. Take a smaller photo or paste the text.')
+				this.error = t(
+					'pipelinq',
+					'The photo is too large. Take a smaller photo or paste the text.',
+				)
 				return
 			}
 			await this.run(() => parsePhoto(file))
@@ -297,7 +352,9 @@ export default {
 				this.text = proposal.text
 			}
 			this.form = captureForm(proposal?.fields)
-			this.unassigned = Array.isArray(proposal?.unassigned) ? [...proposal.unassigned] : []
+			this.unassigned = Array.isArray(proposal?.unassigned)
+				? [...proposal.unassigned]
+				: []
 			this.assignments = {}
 		},
 
@@ -309,18 +366,30 @@ export default {
 		 */
 		failure(status) {
 			switch (status) {
-			case 409:
-				return t('pipelinq', 'Photos cannot be read on this server. Paste the text instead.')
-			case 413:
-				return t('pipelinq', 'This is too much to read. Paste only the signature, or take a smaller photo.')
-			case 415:
-				return t('pipelinq', 'Choose a photo: the file is not an image.')
-			case 422:
-				return t('pipelinq', 'No text was found on the photo. Try a sharper photo or paste the text.')
-			case 502:
-				return t('pipelinq', 'The photo could not be read. Try again or paste the text.')
-			default:
-				return t('pipelinq', 'The text could not be read. Try again.')
+				case 409:
+					return t(
+						'pipelinq',
+						'Photos cannot be read on this server. Paste the text instead.',
+					)
+				case 413:
+					return t(
+						'pipelinq',
+						'This is too much to read. Paste only the signature, or take a smaller photo.',
+					)
+				case 415:
+					return t('pipelinq', 'Choose a photo: the file is not an image.')
+				case 422:
+					return t(
+						'pipelinq',
+						'No text was found on the photo. Try a sharper photo or paste the text.',
+					)
+				case 502:
+					return t(
+						'pipelinq',
+						'The photo could not be read. Try again or paste the text.',
+					)
+				default:
+					return t('pipelinq', 'The text could not be read. Try again.')
 			}
 		},
 
@@ -359,7 +428,9 @@ export default {
 			if (!this.proposal) {
 				return
 			}
-			const values = createValues(this.schema, this.form, (text, vars) => t('pipelinq', text, vars))
+			const values = createValues(this.schema, this.form, (text, vars) =>
+				t('pipelinq', text, vars),
+			)
 			const target = this.createModal || CREATE_MODALS[this.schema]
 			if (typeof this.cnOpenModal === 'function' && target) {
 				this.cnOpenModal(target, { values })

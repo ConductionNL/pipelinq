@@ -18,7 +18,11 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -39,7 +43,9 @@ const made: Array<{ schema: string; id: string }> = []
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid)
+	return String(
+		row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid,
+	)
 }
 
 /**
@@ -49,9 +55,15 @@ function idOf(row: Record<string, unknown>): string {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	made.push({ schema, id })
 	return id
@@ -69,7 +81,9 @@ async function openQuote(page: Page, quoteId: string): Promise<Locator> {
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
 	const main = page.locator('main')
-	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({ timeout: 60_000 })
+	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({
+		timeout: 60_000,
+	})
 	return main
 }
 
@@ -80,13 +94,21 @@ async function openQuote(page: Page, quoteId: string): Promise<Locator> {
  * @return The quotes.
  */
 async function quotesTitled(title: string): Promise<Array<Record<string, unknown>>> {
-	const response = await api.get(`${OR}/salesQuote`, { params: { title, _limit: '10' } })
-	return ((await response.json()).results ?? []).filter((row: Record<string, unknown>) => row.title === title)
+	const response = await api.get(`${OR}/salesQuote`, {
+		params: { title, _limit: '10' },
+	})
+	return ((await response.json()).results ?? []).filter(
+		(row: Record<string, unknown>) => row.title === title,
+	)
 }
 
 test.describe('a quote without a lead', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -96,10 +118,16 @@ test.describe('a quote without a lead', () => {
 		await api.dispose()
 	})
 
-	test('"New quote" on the Quotes list makes a draft for a hand-picked client, with no lead', async ({ page }) => {
+	test('"New quote" on the Quotes list makes a draft for a hand-picked client, with no lead', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const clientName = `E2E QNOLEAD client ${RUN}`
-		const clientId = await create('client', { name: clientName, type: 'organization', contactsUid: `e2e-qnolead-${RUN}` })
+		const clientId = await create('client', {
+			name: clientName,
+			type: 'organization',
+			contactsUid: `e2e-qnolead-${RUN}`,
+		})
 		const title = `E2E no lead ${RUN}`
 
 		await gotoAppRoute(page, '/quotes')
@@ -116,15 +144,23 @@ test.describe('a quote without a lead', () => {
 		const client = dialog.locator('#cn-form-client')
 		await client.click()
 		await client.fill(clientName)
-		await page.getByRole('option', { name: new RegExp(clientName) }).first().click()
+		await page
+			.getByRole('option', { name: new RegExp(clientName) })
+			.first()
+			.click()
 		await dialog.getByRole('button', { name: 'Create', exact: true }).click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
 
 		let quotes: Array<Record<string, unknown>> = []
-		await expect.poll(async () => {
-			quotes = await quotesTitled(title)
-			return quotes.length
-		}, { timeout: 30_000 }).toBe(1)
+		await expect
+			.poll(
+				async () => {
+					quotes = await quotesTitled(title)
+					return quotes.length
+				},
+				{ timeout: 30_000 },
+			)
+			.toBe(1)
 		const quote = quotes[0]
 		const id = idOf(quote)
 		made.push({ schema: 'salesQuote', id })
@@ -138,8 +174,14 @@ test.describe('a quote without a lead', () => {
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		await expect(row.getByText('Draft')).toBeVisible()
 		await openQuote(page, id)
-		await expect(page.getByRole('button', { name: 'Send to client' })).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByRole('button', { name: 'Back to the lead' })).toHaveCount(0)
-		await expect(page.getByRole('menuitem', { name: 'Back to the lead' })).toHaveCount(0)
+		await expect(
+			page.getByRole('button', { name: 'Send to client' }),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByRole('button', { name: 'Back to the lead' }),
+		).toHaveCount(0)
+		await expect(
+			page.getByRole('menuitem', { name: 'Back to the lead' }),
+		).toHaveCount(0)
 	})
 })

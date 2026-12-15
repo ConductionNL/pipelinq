@@ -33,7 +33,10 @@ vi.mock('../../src/dialogs/CtiPayloadDialog.vue', () => ({
 		render() {
 			return h('div', { 'data-testid': 'payload-dialog' }, [
 				String(this.payload),
-				h('button', { 'data-testid': 'payload-close', onClick: () => this.$emit('close') }),
+				h('button', {
+					'data-testid': 'payload-close',
+					onClick: () => this.$emit('close'),
+				}),
 			])
 		},
 	},
@@ -49,10 +52,21 @@ function field(name) {
 	return {
 		name,
 		inheritAttrs: false,
-		props: ['modelValue', 'options', 'inputLabel', 'label', 'reduce', 'disabled'],
+		props: [
+			'modelValue',
+			'options',
+			'inputLabel',
+			'label',
+			'reduce',
+			'disabled',
+		],
 		emits: ['update:modelValue'],
 		render() {
-			return h('div', { 'data-field': this.inputLabel || this.label }, this.$slots.default?.())
+			return h(
+				'div',
+				{ 'data-field': this.inputLabel || this.label },
+				this.$slots.default?.(),
+			)
 		},
 	}
 }
@@ -63,13 +77,17 @@ vi.mock('@nextcloud/vue', () => ({
 		props: ['disabled', 'variant'],
 		emits: ['click'],
 		render() {
-			return h('button', { disabled: this.disabled, onClick: () => this.$emit('click') }, [
-				this.$slots.icon?.(),
-				this.$slots.default?.(),
-			])
+			return h(
+				'button',
+				{ disabled: this.disabled, onClick: () => this.$emit('click') },
+				[this.$slots.icon?.(), this.$slots.default?.()],
+			)
 		},
 	},
-	NcLoadingIcon: { name: 'NcLoadingIcon', render: () => h('span', { 'data-testid': 'loading' }) },
+	NcLoadingIcon: {
+		name: 'NcLoadingIcon',
+		render: () => h('span', { 'data-testid': 'loading' }),
+	},
 	NcSelect: field('NcSelect'),
 	NcTextField: field('NcTextField'),
 	NcCheckboxRadioSwitch: field('NcCheckboxRadioSwitch'),
@@ -86,8 +104,10 @@ globalThis.t = (app, text, vars = {}) =>
 
 const mountOptions = { global: { mocks: { t: globalThis.t } } }
 
-const { default: CtiEventLog } = await import('../../src/views/settings/CtiEventLog.vue')
-const { default: CtiSettings } = await import('../../src/views/settings/CtiSettings.vue')
+const { default: CtiEventLog } =
+	await import('../../src/views/settings/CtiEventLog.vue')
+const { default: CtiSettings } =
+	await import('../../src/views/settings/CtiSettings.vue')
 
 /**
  * The field stub carrying a label.
@@ -101,8 +121,11 @@ function fieldLabelled(wrapper, label) {
 		.findAllComponents({ name: 'NcSelect' })
 		.concat(wrapper.findAllComponents({ name: 'NcTextField' }))
 		.concat(wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' }))
-		.find((stub) => (stub.props('inputLabel') || stub.props('label')) === label
-			|| stub.text() === label)
+		.find(
+			(stub) =>
+				(stub.props('inputLabel') || stub.props('label')) === label
+				|| stub.text() === label,
+		)
 }
 
 beforeEach(() => {
@@ -117,22 +140,36 @@ describe('CTI event log', () => {
 		expect(ctiMock.getEventLog).toHaveBeenCalledTimes(1)
 
 		const platform = fieldLabelled(wrapper, 'Platform')
-		expect(platform.props('reduce')({ value: 'asterisk', label: 'Asterisk' })).toBe('asterisk')
+		expect(
+			platform.props('reduce')({ value: 'asterisk', label: 'Asterisk' }),
+		).toBe('asterisk')
 		platform.vm.$emit('update:modelValue', 'asterisk')
 		await flushPromises()
-		expect(ctiMock.getEventLog).toHaveBeenLastCalledWith({ platform: 'asterisk', event_type: '' })
+		expect(ctiMock.getEventLog).toHaveBeenLastCalledWith({
+			platform: 'asterisk',
+			event_type: '',
+		})
 
 		const eventType = fieldLabelled(wrapper, 'Event type')
-		expect(eventType.props('reduce')({ value: 'ended', label: 'Ended' })).toBe('ended')
+		expect(eventType.props('reduce')({ value: 'ended', label: 'Ended' })).toBe(
+			'ended',
+		)
 		eventType.vm.$emit('update:modelValue', 'ended')
 		await flushPromises()
-		expect(ctiMock.getEventLog).toHaveBeenLastCalledWith({ platform: 'asterisk', event_type: 'ended' })
+		expect(ctiMock.getEventLog).toHaveBeenLastCalledWith({
+			platform: 'asterisk',
+			event_type: 'ended',
+		})
 		expect(ctiMock.getEventLog).toHaveBeenCalledTimes(3)
 	})
 
 	it('shows it is reloading and disables Reload until the log answers', async () => {
 		let answer
-		ctiMock.getEventLog.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+		ctiMock.getEventLog.mockReturnValue(
+			new Promise((resolve) => {
+				answer = resolve
+			}),
+		)
 		const wrapper = mount(CtiEventLog, mountOptions)
 		await wrapper.vm.$nextTick()
 
@@ -153,25 +190,38 @@ describe('CTI event log', () => {
 		ctiMock.getEventLog.mockRejectedValueOnce(new Error('HTTP 500'))
 		const wrapper = mount(CtiEventLog, mountOptions)
 		await flushPromises()
-		expect(dialogsMock.showError).toHaveBeenLastCalledWith('Failed to load event log: HTTP 500')
+		expect(dialogsMock.showError).toHaveBeenLastCalledWith(
+			'Failed to load event log: HTTP 500',
+		)
 
 		ctiMock.getEventLog.mockRejectedValueOnce({})
 		await wrapper.get('button').trigger('click')
 		await flushPromises()
-		expect(dialogsMock.showError).toHaveBeenLastCalledWith('Failed to load event log: network error')
+		expect(dialogsMock.showError).toHaveBeenLastCalledWith(
+			'Failed to load event log: network error',
+		)
 		expect(wrapper.get('button').text()).toBe('Reload')
 	})
 
-	it('opens an event\'s payload and closes it again', async () => {
+	it("opens an event's payload and closes it again", async () => {
 		ctiMock.getEventLog.mockResolvedValue({
-			events: [{ id: 'e1', platform: 'callvoip', event_type: 'ringing', payload_json: '{"from":"+31"}' }],
+			events: [
+				{
+					id: 'e1',
+					platform: 'callvoip',
+					event_type: 'ringing',
+					payload_json: '{"from":"+31"}',
+				},
+			],
 		})
 		const wrapper = mount(CtiEventLog, mountOptions)
 		await flushPromises()
 		expect(wrapper.find('[data-testid="payload-dialog"]').exists()).toBe(false)
 
 		await wrapper.get('[data-testid="cti-event"] button').trigger('click')
-		expect(wrapper.get('[data-testid="payload-dialog"]').text()).toBe('{"from":"+31"}')
+		expect(wrapper.get('[data-testid="payload-dialog"]').text()).toBe(
+			'{"from":"+31"}',
+		)
 
 		await wrapper.get('[data-testid="payload-close"]').trigger('click')
 		expect(wrapper.find('[data-testid="payload-dialog"]').exists()).toBe(false)
@@ -213,7 +263,9 @@ describe('CTI settings', () => {
 			default_outbound_caller_id: '+31201234567',
 			default_country_code: 'BE',
 		})
-		expect(dialogsMock.showSuccess).toHaveBeenCalledWith('CTI configuration saved.')
+		expect(dialogsMock.showSuccess).toHaveBeenCalledWith(
+			'CTI configuration saved.',
+		)
 	})
 
 	it('selects platform and auth method through the option value', async () => {
@@ -223,9 +275,18 @@ describe('CTI settings', () => {
 
 		const platform = fieldLabelled(wrapper, 'Platform')
 		const auth = fieldLabelled(wrapper, 'Auth method')
-		expect(platform.props('reduce')({ value: 'ringcentral', label: 'RingCentral' })).toBe('ringcentral')
-		expect(auth.props('reduce')({ value: 'api_key', label: 'API key' })).toBe('api_key')
-		expect(auth.props('options').map((option) => option.value)).toEqual(['basic', 'oauth', 'api_key', 'webhook-secret'])
+		expect(
+			platform.props('reduce')({ value: 'ringcentral', label: 'RingCentral' }),
+		).toBe('ringcentral')
+		expect(auth.props('reduce')({ value: 'api_key', label: 'API key' })).toBe(
+			'api_key',
+		)
+		expect(auth.props('options').map((option) => option.value)).toEqual([
+			'basic',
+			'oauth',
+			'api_key',
+			'webhook-secret',
+		])
 	})
 })
 
@@ -239,23 +300,36 @@ describe('CTI settings', () => {
 describe('CTI webhook log inside the CTI card', () => {
 	it('renders embedded as a labelled part with its own heading, not a settings section', async () => {
 		ctiMock.getEventLog.mockResolvedValue({ events: [] })
-		const wrapper = mount(CtiEventLog, { ...mountOptions, props: { embedded: true } })
+		const wrapper = mount(CtiEventLog, {
+			...mountOptions,
+			props: { embedded: true },
+		})
 		await flushPromises()
-		expect(wrapper.findComponent({ name: 'NcSettingsSection' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'NcSettingsSection' }).exists()).toBe(
+			false,
+		)
 		const root = wrapper.find('[data-testid="cti-event-log"]')
 		expect(root.element.tagName).toBe('SECTION')
 		expect(root.classes()).toContain('cti-event-log--embedded')
 		expect(root.attributes('aria-labelledby')).toBe('cti-event-log-heading')
-		expect(wrapper.find('h3#cti-event-log-heading').text()).toBe('CTI webhook event log')
-		expect(wrapper.text()).toContain('Last 30 days of inbound webhook events grouped by platform.')
-		expect(wrapper.find('[data-testid="cti-event-log-table"]').exists()).toBe(true)
+		expect(wrapper.find('h3#cti-event-log-heading').text()).toBe(
+			'CTI webhook event log',
+		)
+		expect(wrapper.text()).toContain(
+			'Last 30 days of inbound webhook events grouped by platform.',
+		)
+		expect(wrapper.find('[data-testid="cti-event-log-table"]').exists()).toBe(
+			true,
+		)
 	})
 
 	it('stays a settings section of its own when not embedded', async () => {
 		ctiMock.getEventLog.mockResolvedValue({ events: [] })
 		const wrapper = mount(CtiEventLog, mountOptions)
 		await flushPromises()
-		expect(wrapper.findComponent({ name: 'NcSettingsSection' }).exists()).toBe(true)
+		expect(wrapper.findComponent({ name: 'NcSettingsSection' }).exists()).toBe(
+			true,
+		)
 		expect(wrapper.find('h3').exists()).toBe(false)
 	})
 
@@ -268,13 +342,18 @@ describe('CTI webhook log inside the CTI card', () => {
 		await flushPromises()
 		const html = wrapper.html()
 		expect(html.indexOf('data-testid="cti-settings"')).toBeGreaterThan(-1)
-		expect(html.indexOf('data-testid="card-foot"')).toBeGreaterThan(html.indexOf('data-testid="cti-settings"'))
+		expect(html.indexOf('data-testid="card-foot"')).toBeGreaterThan(
+			html.indexOf('data-testid="cti-settings"'),
+		)
 	})
 
 	it('places the log inside the CTI card on the Koppelingen tab, not at the tab foot', async () => {
 		const { readFileSync } = await import('node:fs')
 		const { resolve } = await import('node:path')
-		const source = readFileSync(resolve(__dirname, '../../src/views/settings/tabs/ConnectionsTab.vue'), 'utf8')
+		const source = readFileSync(
+			resolve(__dirname, '../../src/views/settings/tabs/ConnectionsTab.vue'),
+			'utf8',
+		)
 		const template = source.slice(0, source.indexOf('<script>'))
 		const open = template.indexOf('<CtiSettings')
 		const close = template.indexOf('</CtiSettings>')
@@ -283,6 +362,8 @@ describe('CTI webhook log inside the CTI card', () => {
 		expect(log).toBeGreaterThan(open)
 		expect(log).toBeLessThan(close)
 		expect(template.match(/<CtiEventLog/g)).toHaveLength(1)
-		expect(template.slice(log, template.indexOf('/>', log))).toContain('embedded')
+		expect(template.slice(log, template.indexOf('/>', log))).toContain(
+			'embedded',
+		)
 	})
 })

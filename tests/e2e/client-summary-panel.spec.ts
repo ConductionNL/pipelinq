@@ -33,7 +33,14 @@ const ADMIN = {
 }
 const HEADERS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
 const HOUR = 3_600_000
-const LABELS = ['Open matters', 'New requests', 'Term passed', 'Term at risk', 'Open leads', 'Last activity']
+const LABELS = [
+	'Open matters',
+	'New requests',
+	'Term passed',
+	'Term at risk',
+	'Open leads',
+	'Last activity',
+]
 
 let api: APIRequestContext
 const made: Array<{ schema: string; id: string }> = []
@@ -45,9 +52,15 @@ const made: Array<{ schema: string; id: string }> = []
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id)
 	made.push({ schema, id })
@@ -61,7 +74,11 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  * @return The client's id.
  */
 async function client(name: string): Promise<string> {
-	return await create('client', { name: `${RUN} ${name}`, type: 'organization', contactsUid: `e2e-csp-${RUN}-${made.length}` })
+	return await create('client', {
+		name: `${RUN} ${name}`,
+		type: 'organization',
+		contactsUid: `e2e-csp-${RUN}-${made.length}`,
+	})
 }
 
 /**
@@ -74,12 +91,32 @@ async function client(name: string): Promise<string> {
  * @param extra More fields, such as a deadline.
  * @return Nothing.
  */
-async function ticket(clientId: string, ticketType: string, status: 'new' | 'in_progress' | 'resolved', extra: Record<string, unknown> = {}): Promise<void> {
-	const data = { title: `${RUN} ${ticketType} ${made.length}`, ticketType, status: 'new', client: clientId, ...extra }
+async function ticket(
+	clientId: string,
+	ticketType: string,
+	status: 'new' | 'in_progress' | 'resolved',
+	extra: Record<string, unknown> = {},
+): Promise<void> {
+	const data = {
+		title: `${RUN} ${ticketType} ${made.length}`,
+		ticketType,
+		status: 'new',
+		client: clientId,
+		...extra,
+	}
 	const id = await create('ticket', data)
-	for (const step of status === 'new' ? [] : status === 'in_progress' ? ['in_progress'] : ['in_progress', 'resolved']) {
-		const moved = await api.put(`${OR}/ticket/${id}`, { data: { ...data, status: step } })
-		expect(moved.ok(), `moving a ticket to ${step}: ${moved.status()} ${(await moved.text()).slice(0, 200)}`).toBeTruthy()
+	for (const step of status === 'new'
+		? []
+		: status === 'in_progress'
+			? ['in_progress']
+			: ['in_progress', 'resolved']) {
+		const moved = await api.put(`${OR}/ticket/${id}`, {
+			data: { ...data, status: step },
+		})
+		expect(
+			moved.ok(),
+			`moving a ticket to ${step}: ${moved.status()} ${(await moved.text()).slice(0, 200)}`,
+		).toBeTruthy()
 	}
 }
 
@@ -104,7 +141,10 @@ async function openClient(page: Page, id: string): Promise<void> {
  * @return The tile.
  */
 function stat(page: Page, label: string): Locator {
-	return page.locator('.cn-stat-widget').filter({ has: page.locator('.cn-stat-widget__label', { hasText: label }) }).first()
+	return page
+		.locator('.cn-stat-widget')
+		.filter({ has: page.locator('.cn-stat-widget__label', { hasText: label }) })
+		.first()
 }
 
 /**
@@ -120,7 +160,11 @@ function value(page: Page, label: string): Locator {
 
 test.describe('the summary strip on a client page', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -130,7 +174,9 @@ test.describe('the summary strip on a client page', () => {
 		await api.dispose()
 	})
 
-	test('open matters count requests, complaints and contact moments, and leave out what is resolved', async ({ page }) => {
+	test('open matters count requests, complaints and contact moments, and leave out what is resolved', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const id = await client('Acme B.V.')
 		await ticket(id, 'request', 'new')
@@ -141,15 +187,20 @@ test.describe('the summary strip on a client page', () => {
 
 		await openClient(page, id)
 
-		await expect(value(page, 'Open matters')).toHaveText('4', { timeout: 30_000 })
+		await expect(value(page, 'Open matters')).toHaveText('4', {
+			timeout: 30_000,
+		})
 		// Only the request that is still new is a new request.
 		await expect(value(page, 'New requests')).toHaveText('1')
 	})
 
-	test('terms that passed or are within a day are counted apart, and resolved tickets are left out', async ({ page }) => {
+	test('terms that passed or are within a day are counted apart, and resolved tickets are left out', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const id = await client('Stichting Groen')
-		const at = (hours: number): string => new Date(Date.now() + hours * HOUR).toISOString()
+		const at = (hours: number): string =>
+			new Date(Date.now() + hours * HOUR).toISOString()
 		await ticket(id, 'request', 'new', { slaDeadline: at(-48) })
 		await ticket(id, 'complaint', 'in_progress', { slaDeadline: at(-2) })
 		await ticket(id, 'request', 'new', { slaDeadline: at(6) })
@@ -163,23 +214,49 @@ test.describe('the summary strip on a client page', () => {
 		await expect(value(page, 'Open matters')).toHaveText('4')
 	})
 
-	test('the strip adds up the open leads and shows the date of the last activity', async ({ page }) => {
+	test('the strip adds up the open leads and shows the date of the last activity', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const id = await client('Gemeente Utrecht')
 		const pipelines = await (await api.get(`${OR}/pipeline?_limit=1`)).json()
 		const pipeline = pipelines.results[0]
 		const stage = String(pipeline.stages[0].name ?? pipeline.stages[0].title)
-		await create('lead', { title: `${RUN} Eerste deal`, client: id, pipeline: pipeline.id, stage, value: 7000 })
-		await create('lead', { title: `${RUN} Tweede deal`, client: id, pipeline: pipeline.id, stage, value: 5000 })
-		await create('ticket', { title: `${RUN} Gesprek`, ticketType: 'interaction', status: 'new', client: id, channel: 'phone', direction: 'inbound', occurredAt: '2026-11-05T10:00:00Z' })
+		await create('lead', {
+			title: `${RUN} Eerste deal`,
+			client: id,
+			pipeline: pipeline.id,
+			stage,
+			value: 7000,
+		})
+		await create('lead', {
+			title: `${RUN} Tweede deal`,
+			client: id,
+			pipeline: pipeline.id,
+			stage,
+			value: 5000,
+		})
+		await create('ticket', {
+			title: `${RUN} Gesprek`,
+			ticketType: 'interaction',
+			status: 'new',
+			client: id,
+			channel: 'phone',
+			direction: 'inbound',
+			occurredAt: '2026-11-05T10:00:00Z',
+		})
 
 		await openClient(page, id)
 
-		await expect(value(page, 'Open leads')).toHaveText('€12,000', { timeout: 30_000 })
+		await expect(value(page, 'Open leads')).toHaveText('€12,000', {
+			timeout: 30_000,
+		})
 		await expect(value(page, 'Last activity')).toHaveText('Nov 5')
 	})
 
-	test('a client with nothing linked shows every tile of the strip with a zero', async ({ page }) => {
+	test('a client with nothing linked shows every tile of the strip with a zero', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		const id = await client('Nieuw Bedrijf B.V.')
 

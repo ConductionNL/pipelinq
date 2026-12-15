@@ -18,7 +18,11 @@ import type { Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from '../base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from '../helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from '../helpers/pipelinq.ts'
 
 const ADMIN = {
 	username: process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
@@ -37,7 +41,11 @@ const STAMP = Date.now()
  *
  * @return The status and the body as text.
  */
-async function call(page: Page, method: string, url: string): Promise<{ status: number; text: string }> {
+async function call(
+	page: Page,
+	method: string,
+	url: string,
+): Promise<{ status: number; text: string }> {
 	return await page.evaluate(
 		async ({ method, url }) => {
 			const res = await fetch(url, {
@@ -45,7 +53,9 @@ async function call(page: Page, method: string, url: string): Promise<{ status: 
 				headers: {
 					'OCS-APIRequest': 'true',
 					requesttoken:
-						document.querySelector('head[data-requesttoken]')?.getAttribute('data-requesttoken') ?? '',
+						document
+							.querySelector('head[data-requesttoken]')
+							?.getAttribute('data-requesttoken') ?? '',
 				},
 			})
 			return { status: res.status, text: await res.text() }
@@ -64,7 +74,12 @@ async function call(page: Page, method: string, url: string): Promise<{ status: 
  *
  * @return Nothing.
  */
-async function pick(page: Page, label: string, search: string, option: string): Promise<void> {
+async function pick(
+	page: Page,
+	label: string,
+	search: string,
+	option: string,
+): Promise<void> {
 	const input = page.getByLabel(label, { exact: true })
 	await input.click()
 	if (search !== '') {
@@ -76,7 +91,9 @@ async function pick(page: Page, label: string, search: string, option: string): 
 
 test.describe('report-periods-and-delivery', () => {
 	// @e2e report-periods-and-delivery::setting-up-a-mailed-report
-	test('setting up a mailed report names its schedule and recipients, and saves an enabled job', async ({ page }) => {
+	test('setting up a mailed report names its schedule and recipients, and saves an enabled job', async ({
+		page,
+	}) => {
 		await gotoAppRoute(page, '/export/jobs/new')
 		await dismissWalkthrough(page)
 		await dismissSupportDialog(page)
@@ -92,7 +109,9 @@ test.describe('report-periods-and-delivery', () => {
 			httpCredentials: { ...ADMIN, send: 'always' },
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
-		const group = await admin.post('/ocs/v2.php/cloud/groups', { form: { groupid: 'Team leads' } })
+		const group = await admin.post('/ocs/v2.php/cloud/groups', {
+			form: { groupid: 'Team leads' },
+		})
 		const groupText = await group.text()
 		await admin.dispose()
 		expect([200, 102, 400], groupText.slice(0, 200)).toContain(group.status())
@@ -104,19 +123,31 @@ test.describe('report-periods-and-delivery', () => {
 
 		const schedule = page.getByLabel('Schedule (cron)', { exact: true })
 		await schedule.fill('0 7 * * 1')
-		await expect(page.getByText('Every Monday at 07:00 to Team leads')).toBeVisible({ timeout: 15000 })
+		await expect(
+			page.getByText('Every Monday at 07:00 to Team leads'),
+		).toBeVisible({ timeout: 15000 })
 
 		// The form saves the mail destination and the job through the object store.
 		await page.getByRole('button', { name: 'Save', exact: true }).click()
 
 		let job: Record<string, unknown> | undefined
-		await expect.poll(async () => {
-			const jobs = await call(page, 'GET', '/index.php/apps/pipelinq/api/export/jobs')
-			const body = JSON.parse(jobs.text)
-			const rows: Array<Record<string, unknown>> = body.jobs ?? body.data ?? body.results ?? []
-			job = rows.find((row) => row.name === name)
-			return job !== undefined
-		}, { message: `the saved job ${name} is listed`, timeout: 20000 }).toBe(true)
+		await expect
+			.poll(
+				async () => {
+					const jobs = await call(
+						page,
+						'GET',
+						'/index.php/apps/pipelinq/api/export/jobs',
+					)
+					const body = JSON.parse(jobs.text)
+					const rows: Array<Record<string, unknown>> =
+						body.jobs ?? body.data ?? body.results ?? []
+					job = rows.find((row) => row.name === name)
+					return job !== undefined
+				},
+				{ message: `the saved job ${name} is listed`, timeout: 20000 },
+			)
+			.toBe(true)
 
 		expect(job?.enabled).toBe(true)
 		expect(job?.scheduleCron).toBe('0 7 * * 1')

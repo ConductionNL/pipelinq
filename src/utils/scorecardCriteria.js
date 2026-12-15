@@ -19,12 +19,13 @@ export const MAX_SCALE = 5
  * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-a-reviewer-scores-a-call-and-writes-coaching-points-req-crv-002
  */
 export function criterionKey(label, taken = []) {
-	const base = String(label ?? '')
-		.normalize('NFKD')
-		.replace(/[̀-ͯ]/g, '')
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, '-')
-		.replace(/^-+|-+$/g, '') || 'criterion'
+	const base =
+		String(label ?? '')
+			.normalize('NFKD')
+			.replace(/[̀-ͯ]/g, '')
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, '-')
+			.replace(/^-+|-+$/g, '') || 'criterion'
 	let key = base
 	let n = 2
 	while (taken.includes(key)) {
@@ -51,14 +52,32 @@ export function normaliseCriteria(rows) {
 			continue
 		}
 		const ownKey = String(row?.key ?? '').trim()
-		const key = ownKey !== '' ? ownKey : criterionKey(label, out.map((c) => c.key))
+		const key =
+			ownKey !== ''
+				? ownKey
+				: criterionKey(
+						label,
+						out.map((c) => c.key),
+					)
 		const weight = Number(row?.weight)
 		const scale = Math.round(Number(row?.scale))
 		out.push({
 			key,
 			label,
-			weight: row?.weight === '' || row?.weight === undefined || row?.weight === null || Number.isNaN(weight) ? 1 : Math.max(0, weight),
-			scale: Number.isNaN(scale) || row?.scale === '' || row?.scale === undefined || row?.scale === null ? MAX_SCALE : Math.min(MAX_SCALE, Math.max(1, scale)),
+			weight:
+				row?.weight === ''
+				|| row?.weight === undefined
+				|| row?.weight === null
+				|| Number.isNaN(weight)
+					? 1
+					: Math.max(0, weight),
+			scale:
+				Number.isNaN(scale)
+				|| row?.scale === ''
+				|| row?.scale === undefined
+				|| row?.scale === null
+					? MAX_SCALE
+					: Math.min(MAX_SCALE, Math.max(1, scale)),
 		})
 	}
 	return out

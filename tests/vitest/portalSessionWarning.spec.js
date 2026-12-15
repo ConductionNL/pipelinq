@@ -30,8 +30,8 @@ vi.mock('../../src/portal/portalApi.js', () => ({
 const { default: PortalSessionWarning } =
 	await import('../../src/portal/components/PortalSessionWarning.vue')
 
-function t (app, text, vars) {
-  return text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
+function t(app, text, vars) {
+	return text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
 }
 
 function mountWarning(path = '/requests') {
@@ -44,7 +44,7 @@ function mountWarning(path = '/requests') {
 	return { wrapper, push }
 }
 
-function expiresIn (seconds) {
+function expiresIn(seconds) {
 	api.expiry = Date.now() + seconds * 1000
 }
 

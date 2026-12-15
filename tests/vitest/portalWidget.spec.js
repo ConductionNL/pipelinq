@@ -22,7 +22,10 @@ vi.mock('../../src/portal/views/PortalDashboard.vue', () => ({
 		props: { embedded: Boolean },
 		emits: ['logout'],
 		render() {
-			return h('div', { class: 'dashboard', 'data-embedded': String(this.embedded) })
+			return h('div', {
+				class: 'dashboard',
+				'data-embedded': String(this.embedded),
+			})
 		},
 	},
 }))
@@ -31,12 +34,16 @@ vi.mock('../../src/portal/views/PortalLogin.vue', () => ({
 		name: 'PortalLogin',
 		props: { embedded: Boolean },
 		render() {
-			return h('div', { class: 'login', 'data-embedded': String(this.embedded) })
+			return h('div', {
+				class: 'login',
+				'data-embedded': String(this.embedded),
+			})
 		},
 	},
 }))
 
-const { default: PortalWidget } = await import('../../src/portal/views/PortalWidget.vue')
+const { default: PortalWidget } =
+	await import('../../src/portal/views/PortalWidget.vue')
 
 /** The ResizeObserver the widget created, if any. */
 let observer = null
@@ -69,7 +76,10 @@ class FakeResizeObserver {
  * @param {boolean} framed Whether window.top differs from window.self.
  */
 function framed(framed) {
-	Object.defineProperty(window, 'top', { configurable: true, get: () => (framed ? {} : window) })
+	Object.defineProperty(window, 'top', {
+		configurable: true,
+		get: () => (framed ? {} : window),
+	})
 }
 
 let post
@@ -111,7 +121,10 @@ describe('PortalWidget', () => {
 		framed(true)
 		const wrapper = mount(PortalWidget)
 		const root = wrapper.find('.portal-widget').element
-		Object.defineProperty(root, 'scrollHeight', { configurable: true, value: 640 })
+		Object.defineProperty(root, 'scrollHeight', {
+			configurable: true,
+			value: 640,
+		})
 
 		expect(observer.observed).toEqual([root])
 		expect(post).toHaveBeenCalledTimes(1)
@@ -119,7 +132,10 @@ describe('PortalWidget', () => {
 		expect(post.mock.calls[0][0].type).toBe('portal:resize')
 
 		observer.callback()
-		expect(post).toHaveBeenLastCalledWith({ type: 'portal:resize', height: 640 }, '*')
+		expect(post).toHaveBeenLastCalledWith(
+			{ type: 'portal:resize', height: 640 },
+			'*',
+		)
 	})
 
 	it('inside a frame, tells the host page the customer logged out', () => {

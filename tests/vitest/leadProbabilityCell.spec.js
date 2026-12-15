@@ -16,7 +16,9 @@ let LeadProbabilityCell
 
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
-	LeadProbabilityCell = (await import('../../src/views/leads/cells/LeadProbabilityCell.vue')).default
+	LeadProbabilityCell = (
+		await import('../../src/views/leads/cells/LeadProbabilityCell.vue')
+	).default
 })
 
 /**

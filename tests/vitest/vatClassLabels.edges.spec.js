@@ -28,7 +28,9 @@ describe('vatClassLabels edge cases', () => {
 	})
 
 	it('accepts numeric strings as rates', () => {
-		expect(vatClassLabels({ high: '21', low: '9', zero: '0' }).low).toBe('Low (9%)')
+		expect(vatClassLabels({ high: '21', low: '9', zero: '0' }).low).toBe(
+			'Low (9%)',
+		)
 	})
 
 	it('passes every class name through the translator', () => {
@@ -57,7 +59,9 @@ describe('seedVatClassLabels edge cases', () => {
 	it('tolerates a manifest without pages and pages without config', () => {
 		expect(seedVatClassLabels({}, { high: 21 })).toEqual({})
 		const manifest = { pages: [{ id: 'Dashboard' }] }
-		expect(seedVatClassLabels(manifest, { high: 21 })).toEqual({ pages: [{ id: 'Dashboard' }] })
+		expect(seedVatClassLabels(manifest, { high: 21 })).toEqual({
+			pages: [{ id: 'Dashboard' }],
+		})
 	})
 
 	it('creates the vatClass override on a product page that had none', () => {
@@ -65,7 +69,12 @@ describe('seedVatClassLabels edge cases', () => {
 		seedVatClassLabels(manifest, { high: 21, low: 9, zero: 0 })
 		expect(manifest.pages[0].config.fieldOverrides).toEqual({
 			vatClass: {
-				enumLabels: { exempt: 'Exempt', high: 'High (21%)', low: 'Low (9%)', zero: 'Zero (0%)' },
+				enumLabels: {
+					exempt: 'Exempt',
+					high: 'High (21%)',
+					low: 'Low (9%)',
+					zero: 'Zero (0%)',
+				},
 			},
 		})
 	})

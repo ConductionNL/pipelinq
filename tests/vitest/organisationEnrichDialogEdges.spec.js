@@ -22,12 +22,48 @@ vi.mock('@nextcloud/dialogs', () => toasts)
 vi.mock('@nextcloud/event-bus', () => bus)
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDialog: { name: 'CnDialog', props: ['noClose'], emits: ['closing'], render() { return h('div', { 'data-no-close': String(this.noClose) }, [this.$slots.default?.(), this.$slots.actions?.()]) } },
-	CnStatusBadge: { props: ['label', 'variant'], render() { return h('span', { class: 'pill', 'data-variant': this.variant }, this.label) } },
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['noClose'],
+		emits: ['closing'],
+		render() {
+			return h('div', { 'data-no-close': String(this.noClose) }, [
+				this.$slots.default?.(),
+				this.$slots.actions?.(),
+			])
+		},
+	},
+	CnStatusBadge: {
+		props: ['label', 'variant'],
+		render() {
+			return h(
+				'span',
+				{ class: 'pill', 'data-variant': this.variant },
+				this.label,
+			)
+		},
+	},
 }))
 vi.mock('@nextcloud/vue', () => {
-	const tag = (name) => ({ props: ['disabled', 'variant'], emits: ['click'], render() { return h(name, { disabled: this.disabled ? '' : undefined, onClick: () => this.$emit('click') }, [this.$slots.icon?.(), this.$slots.default?.()]) } })
-	return { NcButton: tag('button'), NcLoadingIcon: tag('span'), NcNoteCard: tag('div') }
+	const tag = (name) => ({
+		props: ['disabled', 'variant'],
+		emits: ['click'],
+		render() {
+			return h(
+				name,
+				{
+					disabled: this.disabled ? '' : undefined,
+					onClick: () => this.$emit('click'),
+				},
+				[this.$slots.icon?.(), this.$slots.default?.()],
+			)
+		},
+	})
+	return {
+		NcButton: tag('button'),
+		NcLoadingIcon: tag('span'),
+		NcNoteCard: tag('div'),
+	}
 })
 
 let Dialog
@@ -37,15 +73,51 @@ beforeAll(async () => {
 
 const PROPOSALS = {
 	proposals: [
-		{ clientId: 'c1', name: 'Bakkerij "De Molen"', field: 'kvkNumber', current: '', found: '00001008', source: 'KVK', differs: false },
-		{ clientId: 'c2', name: 'Dagblad Drechtsteden B.V.', field: 'place', current: 'Dordrecht', found: 'Zuiddrecht', source: 'KVK', differs: true },
-		{ clientId: 'c3', name: 'Scouting', field: 'website', current: null, found: 'https://scouting.example', source: 'KVK', differs: false },
+		{
+			clientId: 'c1',
+			name: 'Bakkerij "De Molen"',
+			field: 'kvkNumber',
+			current: '',
+			found: '00001008',
+			source: 'KVK',
+			differs: false,
+		},
+		{
+			clientId: 'c2',
+			name: 'Dagblad Drechtsteden B.V.',
+			field: 'place',
+			current: 'Dordrecht',
+			found: 'Zuiddrecht',
+			source: 'KVK',
+			differs: true,
+		},
+		{
+			clientId: 'c3',
+			name: 'Scouting',
+			field: 'website',
+			current: null,
+			found: 'https://scouting.example',
+			source: 'KVK',
+			differs: false,
+		},
 	],
 	notFound: [],
 }
 
-const fill = (text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text)
-const global = { mixins: [{ methods: { t: (app, text, vars) => fill(text, vars), n: (app, one, many, count, vars) => fill(count === 1 ? one : many, vars).replace('%n', count) } }] }
+function fill(text, vars) {
+	return vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text
+}
+const global = {
+	mixins: [
+		{
+			methods: {
+				t: (app, text, vars) => fill(text, vars),
+				n: (app, one, many, count, vars) =>
+					fill(count === 1 ? one : many, vars).replace('%n', count),
+			},
+		},
+	],
+}
 
 /**
  * The dialog, loaded.
@@ -53,7 +125,10 @@ const global = { mixins: [{ methods: { t: (app, text, vars) => fill(text, vars),
  * @return {Promise<object>} The wrapper.
  */
 async function loaded() {
-	const wrapper = mount(Dialog, { props: { selectedIds: ['c1', 'c2', 'c3'] }, global })
+	const wrapper = mount(Dialog, {
+		props: { selectedIds: ['c1', 'c2', 'c3'] },
+		global,
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -65,14 +140,20 @@ async function loaded() {
  * @param {string} label The label.
  * @return {object} The button.
  */
-const footer = (wrapper, label) => wrapper.findAll('button').find((b) => b.text().startsWith(label))
+function footer(wrapper, label) {
+	return wrapper.findAll('button').find((b) => b.text().startsWith(label))
+}
 
 beforeEach(() => {
 	http.post.mockReset()
 	bus.emit.mockReset()
 	toasts.showError.mockReset()
 	toasts.showSuccess.mockReset()
-	http.post.mockImplementation((url) => Promise.resolve({ data: url.endsWith('/proposals') ? PROPOSALS : { updated: 2 } }))
+	http.post.mockImplementation((url) =>
+		Promise.resolve({
+			data: url.endsWith('/proposals') ? PROPOSALS : { updated: 2 },
+		}),
+	)
 })
 
 afterEach(() => {
@@ -84,13 +165,27 @@ describe('OrganisationEnrichDialog edges', () => {
 		const wrapper = await loaded()
 		const rows = wrapper.findAll('tbody tr')
 
-		expect(rows.map((row) => row.findAll('td')[2].text())).toEqual(['KvK number', 'Place', 'website'])
+		expect(rows.map((row) => row.findAll('td')[2].text())).toEqual([
+			'KvK number',
+			'Place',
+			'website',
+		])
 		expect(rows[0].find('.enrich__empty').text()).toBe('empty')
 		expect(rows[1].findAll('td')[3].text()).toBe('Dordrecht')
 		expect(rows[1].find('.pill').text()).toBe('differs from what you have')
 		expect(rows[0].find('.pill').exists()).toBe(false)
-		expect(wrapper.findAll('[data-testid="enrich-summary"] .pill').map((pill) => pill.text())).toEqual(['3 proposals', '1 differs from your details'])
-		expect(rows.map((row) => row.find('input').attributes('aria-label'))).toEqual(['Use KvK number for Bakkerij "De Molen"', 'Use Place for Dagblad Drechtsteden B.V.', 'Use website for Scouting'])
+		expect(
+			wrapper
+				.findAll('[data-testid="enrich-summary"] .pill')
+				.map((pill) => pill.text()),
+		).toEqual(['3 proposals', '1 differs from your details'])
+		expect(
+			rows.map((row) => row.find('input').attributes('aria-label')),
+		).toEqual([
+			'Use KvK number for Bakkerij "De Molen"',
+			'Use Place for Dagblad Drechtsteden B.V.',
+			'Use website for Scouting',
+		])
 	})
 
 	it('ticking a difference adds it to the write; unticking one removes it', async () => {
@@ -103,12 +198,15 @@ describe('OrganisationEnrichDialog edges', () => {
 		await footer(wrapper, 'Fill in').trigger('click')
 		await flushPromises()
 
-		expect(http.post).toHaveBeenLastCalledWith('/apps/pipelinq/api/organisations/enrich/apply', {
-			changes: [
-				{ clientId: 'c1', field: 'kvkNumber', value: '00001008' },
-				{ clientId: 'c2', field: 'place', value: 'Zuiddrecht' },
-			],
-		})
+		expect(http.post).toHaveBeenLastCalledWith(
+			'/apps/pipelinq/api/organisations/enrich/apply',
+			{
+				changes: [
+					{ clientId: 'c1', field: 'kvkNumber', value: '00001008' },
+					{ clientId: 'c2', field: 'place', value: 'Zuiddrecht' },
+				],
+			},
+		)
 		expect(toasts.showSuccess).toHaveBeenCalledWith('2 fields filled in.')
 	})
 
@@ -129,7 +227,9 @@ describe('OrganisationEnrichDialog edges', () => {
 		await footer(wrapper, 'Fill in').trigger('click')
 		await flushPromises()
 
-		expect(toasts.showError).toHaveBeenCalledWith('Could not fill in the details.')
+		expect(toasts.showError).toHaveBeenCalledWith(
+			'Could not fill in the details.',
+		)
 		expect(bus.emit).not.toHaveBeenCalled()
 		expect(wrapper.emitted('close')).toBeUndefined()
 		expect(footer(wrapper, 'Fill in').attributes('disabled')).toBeUndefined()
@@ -139,27 +239,44 @@ describe('OrganisationEnrichDialog edges', () => {
 		http.post.mockRejectedValueOnce(new Error('KvK down'))
 		const wrapper = await loaded()
 
-		expect(toasts.showError).toHaveBeenCalledWith('Could not look the organisations up.')
+		expect(toasts.showError).toHaveBeenCalledWith(
+			'Could not look the organisations up.',
+		)
 		expect(wrapper.find('[data-testid="enrich-proposals"]').exists()).toBe(false)
-		expect(wrapper.find('[data-testid="enrich-download"]').attributes('disabled')).toBe('')
+		expect(
+			wrapper.find('[data-testid="enrich-download"]').attributes('disabled'),
+		).toBe('')
 	})
 
 	it('an answer whose lists are not lists reads as nothing found', async () => {
-		http.post.mockResolvedValueOnce({ data: { proposals: 'none', notFound: null } })
+		http.post.mockResolvedValueOnce({
+			data: { proposals: 'none', notFound: null },
+		})
 		const wrapper = await loaded()
 
-		expect(wrapper.findAll('[data-testid="enrich-summary"] .pill').map((pill) => pill.text())).toEqual(['0 proposals'])
+		expect(
+			wrapper
+				.findAll('[data-testid="enrich-summary"] .pill')
+				.map((pill) => pill.text()),
+		).toEqual(['0 proposals'])
 		expect(wrapper.find('[data-testid="enrich-proposals"]').exists()).toBe(false)
 	})
 
 	it('downloads the proposals as a quoted CSV file', async () => {
 		const wrapper = await loaded()
 		const blobs = []
-		const createObjectURL = vi.fn((blob) => { blobs.push(blob); return 'blob:proposals' })
+		const createObjectURL = vi.fn((blob) => {
+			blobs.push(blob)
+			return 'blob:proposals'
+		})
 		const revokeObjectURL = vi.fn()
 		vi.stubGlobal('URL', { createObjectURL, revokeObjectURL })
 		const clicked = []
-		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function() { clicked.push([this.href, this.download]) })
+		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+			function () {
+				clicked.push([this.href, this.download])
+			},
+		)
 
 		await wrapper.find('[data-testid="enrich-download"]').trigger('click')
 		vi.unstubAllGlobals()
@@ -167,13 +284,15 @@ describe('OrganisationEnrichDialog edges', () => {
 		expect(clicked).toEqual([['blob:proposals', 'organisation-proposals.csv']])
 		expect(revokeObjectURL).toHaveBeenCalledWith('blob:proposals')
 		expect(blobs[0].type).toBe('text/csv')
-		expect(await blobs[0].text()).toBe([
-			'"Organisation","Field","Now","Found","Source"',
-			'"Bakkerij ""De Molen""","KvK number","","00001008","KVK"',
-			'"Dagblad Drechtsteden B.V.","Place","Dordrecht","Zuiddrecht","KVK"',
-			'"Scouting","website","","https://scouting.example","KVK"',
-			'',
-		].join('\n'))
+		expect(await blobs[0].text()).toBe(
+			[
+				'"Organisation","Field","Now","Found","Source"',
+				'"Bakkerij ""De Molen""","KvK number","","00001008","KVK"',
+				'"Dagblad Drechtsteden B.V.","Place","Dordrecht","Zuiddrecht","KVK"',
+				'"Scouting","website","","https://scouting.example","KVK"',
+				'',
+			].join('\n'),
+		)
 	})
 
 	it('cancel and closing ask to close; while saving the dialog cannot close', async () => {
@@ -183,9 +302,16 @@ describe('OrganisationEnrichDialog edges', () => {
 		expect(wrapper.emitted('close')).toHaveLength(2)
 
 		let release
-		http.post.mockImplementationOnce(() => new Promise((resolve) => { release = resolve }))
+		http.post.mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					release = resolve
+				}),
+		)
 		await footer(wrapper, 'Fill in').trigger('click')
-		expect(wrapper.find('[data-no-close]').attributes('data-no-close')).toBe('true')
+		expect(wrapper.find('[data-no-close]').attributes('data-no-close')).toBe(
+			'true',
+		)
 		expect(footer(wrapper, 'Cancel').attributes('disabled')).toBe('')
 		release({ data: { updated: 'x' } })
 		await flushPromises()

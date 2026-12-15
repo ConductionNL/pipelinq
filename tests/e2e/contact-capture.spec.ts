@@ -97,9 +97,10 @@ async function pasteSignature(page: Page): Promise<ReturnType<Page['getByTestId'
 		.getByRole('textbox', { name: 'Signature or card text' })
 		.fill(SIGNATURE)
 	await modal.getByTestId('contact-capture-read').click()
-	await expect(
-		captureInput(modal, 'contact-capture-field-email'),
-	).toHaveValue(EMAIL, { timeout: 20_000 })
+	await expect(captureInput(modal, 'contact-capture-field-email')).toHaveValue(
+		EMAIL,
+		{ timeout: 20_000 },
+	)
 	return modal
 }
 
@@ -168,16 +169,18 @@ test.describe('Paste or scan turns a signature into a prefilled create form', ()
 		const modal = await pasteSignature(page)
 
 		// The phone comes back in international format.
-		await expect(
-			captureInput(modal, 'contact-capture-field-phone'),
-		).toHaveValue(/^\+31\s?6/)
+		await expect(captureInput(modal, 'contact-capture-field-phone')).toHaveValue(
+			/^\+31\s?6/,
+		)
 		await placeName(page, modal)
 
 		await modal.getByTestId('contact-capture-use').click()
 		const create = page.getByTestId('contact-create-dialog')
 		await expect(create).toBeVisible({ timeout: 15_000 })
 		// The required Name field is labelled "Name *".
-		await expect(create.getByRole('textbox', { name: /^Name( \*)?$/ })).toHaveValue(NAME)
+		await expect(
+			create.getByRole('textbox', { name: /^Name( \*)?$/ }),
+		).toHaveValue(NAME)
 		await expect(create.getByLabel('Email', { exact: true })).toHaveValue(EMAIL)
 		await expect(create.getByLabel('Phone', { exact: true })).toHaveValue(
 			/6\s?1234\s?5678|612345678/,

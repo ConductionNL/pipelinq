@@ -24,9 +24,11 @@ const OFF = Object.freeze({ enabled: false, extension: '', busy: false })
  */
 export function loadDialLine() {
 	if (pending === null) {
-		pending = axios.get(generateUrl('/apps/pipelinq/api/cti/dial-line'))
+		pending = axios
+			.get(generateUrl('/apps/pipelinq/api/cti/dial-line'))
 			.then(({ data }) => {
-				const extension = typeof data?.extension === 'string' ? data.extension : ''
+				const extension =
+					typeof data?.extension === 'string' ? data.extension : ''
 				if (data?.enabled !== true || extension === '') {
 					return OFF
 				}

@@ -19,13 +19,30 @@ vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 vi.mock('@nextcloud/event-bus', () => bus)
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { props: ['disabled'], emits: ['click'], render() { return h('button', { disabled: this.disabled, onClick: () => this.$emit('click') }, this.$slots.default?.()) } },
+	NcButton: {
+		props: ['disabled'],
+		emits: ['click'],
+		render() {
+			return h(
+				'button',
+				{ disabled: this.disabled, onClick: () => this.$emit('click') },
+				this.$slots.default?.(),
+			)
+		},
+	},
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDialog: { name: 'CnDialog', emits: ['closing'], render() { return h('div', [this.$slots.default?.(), this.$slots.actions?.()]) } },
+	CnDialog: {
+		name: 'CnDialog',
+		emits: ['closing'],
+		render() {
+			return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	},
 }))
 
-const { default: Dialog } = await import('../../src/dialogs/BrpClientCheckDialog.vue')
+const { default: Dialog } =
+	await import('../../src/dialogs/BrpClientCheckDialog.vue')
 
 beforeEach(() => {
 	http.post.mockReset()
@@ -52,9 +69,13 @@ describe('BrpClientCheckDialog edges', () => {
 	it('passes the chosen reason, binding and a trimmed identity check, and offers only Close after a find', async () => {
 		http.post.mockResolvedValue({ data: {} })
 		const w = mount(Dialog, { props: { clientId: 'client-1' } })
-		await w.find('[data-testid="brp-check-identity-check"]').setValue('  Passport shown  ')
+		await w
+			.find('[data-testid="brp-check-identity-check"]')
+			.setValue('  Passport shown  ')
 		await w.find('[data-testid="brp-check-reason"]').setValue('Overig')
-		await w.find('[data-testid="brp-check-binding"]').setValue('AVG art. 6 lid 1 sub e')
+		await w
+			.find('[data-testid="brp-check-binding"]')
+			.setValue('AVG art. 6 lid 1 sub e')
 		await w.find('[data-testid="brp-check-bsn"]').setValue('999994001')
 		await w.find('form').trigger('submit')
 		await flushPromises()
@@ -66,7 +87,9 @@ describe('BrpClientCheckDialog edges', () => {
 			verifiedClient: 'client-1',
 			identityCheck: 'Passport shown',
 		})
-		expect(w.find('[data-testid="brp-check-found"]').text()).toBe('Found in the BRP: the person. The identity is recorded as verified.')
+		expect(w.find('[data-testid="brp-check-found"]').text()).toBe(
+			'Found in the BRP: the person. The identity is recorded as verified.',
+		)
 		expect(w.find('[data-testid="brp-check-lookup"]').exists()).toBe(false)
 		expect(w.find('[data-testid="brp-check-cancel"]').text()).toBe('Close')
 		expect(w.find('[data-testid="brp-check-bsn"]').element.value).toBe('')
@@ -74,18 +97,24 @@ describe('BrpClientCheckDialog edges', () => {
 	})
 
 	it('shows the server refusal, or a fallback, and lets the employee try again', async () => {
-		http.post.mockRejectedValueOnce({ response: { data: { errorMessage: 'No person with this BSN.' } } })
+		http.post.mockRejectedValueOnce({
+			response: { data: { errorMessage: 'No person with this BSN.' } },
+		})
 		const w = mount(Dialog)
 		await w.find('[data-testid="brp-check-bsn"]').setValue('999994001')
 		await w.find('[data-testid="brp-check-lookup"]').trigger('click')
 		await flushPromises()
 		expect(w.find('[role="alert"]').text()).toBe('No person with this BSN.')
-		expect(w.find('[data-testid="brp-check-lookup"]').attributes('disabled')).toBeUndefined()
+		expect(
+			w.find('[data-testid="brp-check-lookup"]').attributes('disabled'),
+		).toBeUndefined()
 		expect(bus.emit).not.toHaveBeenCalled()
 
 		http.post.mockRejectedValueOnce(new Error('network'))
 		await w.find('[data-testid="brp-check-lookup"]').trigger('click')
 		await flushPromises()
-		expect(w.find('[role="alert"]').text()).toBe('The BRP could not be asked. Try again.')
+		expect(w.find('[role="alert"]').text()).toBe(
+			'The BRP could not be asked. Try again.',
+		)
 	})
 })

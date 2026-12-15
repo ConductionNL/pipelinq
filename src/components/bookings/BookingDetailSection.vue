@@ -33,15 +33,23 @@
 	<div class="booking-section">
 		<NcLoadingIcon v-if="loading" :size="24" />
 		<template v-else>
-			<section v-if="part === 'customer'" class="booking-section__block booking-person">
+			<section
+				v-if="part === 'customer'"
+				class="booking-section__block booking-person">
 				<h2 class="booking-section__title cn-side-heading">
 					{{ customerKindLabel }}
 				</h2>
 				<div class="booking-person__head">
-					<span class="booking-person__initials" aria-hidden="true">{{ customerInitials }}</span>
+					<span class="booking-person__initials" aria-hidden="true">{{
+						customerInitials
+					}}</span>
 					<div>
 						<strong>{{ customerLabel }}</strong>
-						<span v-if="customer && customer.address" class="booking-person__sub">{{ customerKindLabel }} · {{ customer.address }}</span>
+						<span
+							v-if="customer && customer.address"
+							class="booking-person__sub"
+							>{{ customerKindLabel }} · {{ customer.address }}</span
+						>
 					</div>
 				</div>
 				<dl class="booking-facts">
@@ -54,12 +62,17 @@
 						<dd>{{ customer.email }}</dd>
 					</template>
 				</dl>
-				<router-link v-if="customerRoute" :to="customerRoute" class="booking-section__link">
+				<router-link
+					v-if="customerRoute"
+					:to="customerRoute"
+					class="booking-section__link">
 					{{ t('pipelinq', 'Contact details and earlier tickets') }}
 				</router-link>
 			</section>
 
-			<section v-if="part === 'when'" class="booking-section__block booking-when">
+			<section
+				v-if="part === 'when'"
+				class="booking-section__block booking-when">
 				<h2 class="booking-section__title cn-side-heading">
 					{{ t('pipelinq', 'When and where') }}
 				</h2>
@@ -77,7 +90,13 @@
 						<dd>{{ handlerName }}</dd>
 					</template>
 					<dt>{{ t('pipelinq', 'Reminder') }}</dt>
-					<dd>{{ booking.reminderSentAt ? formatDateTime(booking.reminderSentAt) : t('pipelinq', 'Not sent yet') }}</dd>
+					<dd>
+						{{
+							booking.reminderSentAt
+								? formatDateTime(booking.reminderSentAt)
+								: t('pipelinq', 'Not sent yet')
+						}}
+					</dd>
 				</dl>
 				<NcButton
 					v-if="canSendReminder"
@@ -203,7 +222,11 @@ import ProgressCheck from 'vue-material-design-icons/ProgressCheck.vue'
 import { currencyOr } from '../../services/reportingCurrency.js'
 import { createUserDisplayNameFormatter } from '../../services/userDisplayName.js'
 import { slotLabel, timeRange } from '../../utils/bookingTime.js'
-import { BOOKING_STATUS_LABELS, bookingCurrency, bookingDateTime } from './bookingFormat.js'
+import {
+	BOOKING_STATUS_LABELS,
+	bookingCurrency,
+	bookingDateTime,
+} from './bookingFormat.js'
 import bookingSectionMixin from './bookingSectionMixin.js'
 
 const userName = createUserDisplayNameFormatter()
@@ -281,7 +304,9 @@ export default {
 		 * @spec openspec/changes/screens-appointments-board/specs/appointment-booking/spec.md
 		 */
 		customerInitials() {
-			const words = String(this.customerLabel || '').split(/\s+/).filter(Boolean)
+			const words = String(this.customerLabel || '')
+				.split(/\s+/)
+				.filter(Boolean)
 			if (words.length === 0) {
 				return ''
 			}
@@ -345,9 +370,11 @@ export default {
 		 */
 		canSendReminder() {
 			const start = Date.parse(this.booking.startAt || '')
-			return this.booking.status === 'confirmed'
+			return (
+				this.booking.status === 'confirmed'
 				&& Number.isFinite(start)
 				&& start - Date.now() > 60 * 60 * 1000
+			)
 		},
 
 		/**
@@ -398,9 +425,13 @@ export default {
 		 * @spec openspec/specs/appointment-booking/spec.md
 		 */
 		timeline() {
-			const events = TIMESTAMP_EVENTS
-				.filter(([field]) => this.booking[field])
-				.map(([field, kind, text]) => ({ at: this.booking[field], kind, text: text() }))
+			const events = TIMESTAMP_EVENTS.filter(
+				([field]) => this.booking[field],
+			).map(([field, kind, text]) => ({
+				at: this.booking[field],
+				kind,
+				text: text(),
+			}))
 			// Status changes, which the dropped audit table used to list.
 			for (const entry of this.statusHistory) {
 				events.push({
@@ -509,7 +540,9 @@ export default {
 			this.sending = true
 			try {
 				const response = await fetch(
-					generateUrl(`/apps/pipelinq/api/bookings/${this.resolvedId}/send-reminder`),
+					generateUrl(
+						`/apps/pipelinq/api/bookings/${this.resolvedId}/send-reminder`,
+					),
 					{
 						method: 'POST',
 						headers: {
@@ -600,17 +633,10 @@ export default {
 				return
 			}
 			this.loadedCustomerId = customerId
-			const contact = await this.objectStore.fetchObject(
-				'contact',
-				customerId,
-			)
+			const contact = await this.objectStore.fetchObject('contact', customerId)
 			this.customerIsContact = Boolean(contact)
 			this.customer =
-				contact
-				|| (await this.objectStore.fetchObject(
-					'client',
-					customerId,
-				))
+				contact || (await this.objectStore.fetchObject('client', customerId))
 		},
 
 		/**

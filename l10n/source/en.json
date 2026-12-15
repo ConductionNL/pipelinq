@@ -11839,6 +11839,9 @@
         "Of which {vatBreakdown.1.rate}%": "Of which {vatBreakdown.1.rate}%",
         "Of which {vatBreakdown.2.rate}%": "Of which {vatBreakdown.2.rate}%",
         "VAT per rate": "VAT per rate",
-        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines."
+        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.",
+        "Won at": "Won at",
+        "When the lead was won or lost. Set by the win and lose transitions, cleared on reopen.": "When the lead was won or lost. Set by the win and lose transitions, cleared on reopen.",
+        "When the lead was won. Set by the win transition, cleared on reopen and on lose.": "When the lead was won. Set by the win transition, cleared on reopen and on lose."
     }
 }

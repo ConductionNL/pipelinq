@@ -11,7 +11,12 @@
 <template>
 	<div class="list-preview" data-testid="list-subscriber-view">
 		<p class="list-preview__intro">
-			{{ t('pipelinq', 'Every message links to this page. One click there stops every list.') }}
+			{{
+				t(
+					'pipelinq',
+					'Every message links to this page. One click there stops every list.',
+				)
+			}}
 		</p>
 		<div class="list-preview__frame" aria-hidden="true">
 			<p class="list-preview__address">
@@ -20,13 +25,20 @@
 			</p>
 			<div class="list-preview__page">
 				<strong>{{ t('pipelinq', 'Your mailing lists') }}</strong>
-				<span class="list-preview__email">{{ t('pipelinq', 'name@example.org') }}</span>
-				<label v-for="list in lists" :key="list.id" class="list-preview__list">
-					<input type="checkbox" :checked="list.id === listId" disabled>
+				<span class="list-preview__email">{{
+					t('pipelinq', 'name@example.org')
+				}}</span>
+				<label
+					v-for="list in lists"
+					:key="list.id"
+					class="list-preview__list">
+					<input type="checkbox" :checked="list.id === listId" disabled />
 					<span>{{ list.name }}</span>
 				</label>
 				<span class="list-preview__save">{{ t('pipelinq', 'Save') }}</span>
-				<span class="list-preview__unsubscribe">{{ t('pipelinq', 'Unsubscribe from everything') }}</span>
+				<span class="list-preview__unsubscribe">{{
+					t('pipelinq', 'Unsubscribe from everything')
+				}}</span>
 			</div>
 		</div>
 	</div>
@@ -61,7 +73,10 @@ export default {
 		 * @spec openspec/specs/marketing-lists/spec.md#requirement-the-preference-centre-shows-and-saves-a-subscribers-lists
 		 */
 		address() {
-			return window.location.host + generateUrl('/apps/pipelinq/api/lists/preferences/…')
+			return (
+				window.location.host
+				+ generateUrl('/apps/pipelinq/api/lists/preferences/…')
+			)
 		},
 	},
 
@@ -78,12 +93,21 @@ export default {
 		async load() {
 			try {
 				const { data } = await axios.get(
-					generateUrl('/apps/openregister/api/objects/pipelinq/mailingList'),
+					generateUrl(
+						'/apps/openregister/api/objects/pipelinq/mailingList',
+					),
 					{ params: { status: 'active', _limit: 20 } },
 				)
 				this.lists = (data?.results || [])
-					.filter((list) => list.publicSignup === true || (list.id || list['@self']?.id) === this.listId)
-					.map((list) => ({ id: list.id || list['@self']?.id, name: list.name || '' }))
+					.filter(
+						(list) =>
+							list.publicSignup === true
+							|| (list.id || list['@self']?.id) === this.listId,
+					)
+					.map((list) => ({
+						id: list.id || list['@self']?.id,
+						name: list.name || '',
+					}))
 			} catch {
 				this.lists = []
 			}

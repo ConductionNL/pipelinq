@@ -10,7 +10,10 @@
 
 import { describe, expect, it, vi } from 'vitest'
 import { collectionRows } from '../../src/services/collectionRows.js'
-import { fetchOriginalLines, fetchRefundLines } from '../../src/services/posRefundLines.js'
+import {
+	fetchOriginalLines,
+	fetchRefundLines,
+} from '../../src/services/posRefundLines.js'
 
 describe('collectionRows', () => {
 	it('reads a plain array, a results page and nothing', () => {
@@ -21,13 +24,23 @@ describe('collectionRows', () => {
 })
 
 describe('the refund line loaders', () => {
-	it('read the lines from the store\'s plain array', async () => {
+	it("read the lines from the store's plain array", async () => {
 		const rows = {
-			posTransactionLine: [{ id: 'l1', transaction: 'tx1' }, { id: 'l9', transaction: 'tx9' }],
+			posTransactionLine: [
+				{ id: 'l1', transaction: 'tx1' },
+				{ id: 'l9', transaction: 'tx9' },
+			],
 			posRefundLine: [{ id: 'r1', refund: 'ref1' }],
 		}
-		const store = { fetchCollection: vi.fn(async () => {}), getCollection: (type) => rows[type] || [] }
-		expect((await fetchOriginalLines(store, 'tx1')).map((line) => line.id)).toEqual(['l1'])
-		expect((await fetchRefundLines(store, 'ref1')).map((line) => line.id)).toEqual(['r1'])
+		const store = {
+			fetchCollection: vi.fn(async () => {}),
+			getCollection: (type) => rows[type] || [],
+		}
+		expect(
+			(await fetchOriginalLines(store, 'tx1')).map((line) => line.id),
+		).toEqual(['l1'])
+		expect(
+			(await fetchRefundLines(store, 'ref1')).map((line) => line.id),
+		).toEqual(['r1'])
 	})
 })

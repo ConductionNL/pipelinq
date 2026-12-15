@@ -20,22 +20,48 @@ const formSave = vi.hoisted(() => vi.fn())
 vi.mock('../../src/services/contactSyncApi.js', () => ({ createWithContact }))
 vi.mock('@nextcloud/dialogs', () => dialogs)
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDialog: { name: 'CnDialog', emits: ['closing'], render() { return h('div', [this.$slots.default?.(), this.$slots.actions?.()]) } },
+	CnDialog: {
+		name: 'CnDialog',
+		emits: ['closing'],
+		render() {
+			return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	},
 }))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { props: ['disabled'], emits: ['click'], render() { return h('button', { disabled: this.disabled, onClick: () => this.$emit('click') }, this.$slots.default?.()) } },
+	NcButton: {
+		props: ['disabled'],
+		emits: ['click'],
+		render() {
+			return h(
+				'button',
+				{ disabled: this.disabled, onClick: () => this.$emit('click') },
+				this.$slots.default?.(),
+			)
+		},
+	},
 }))
 vi.mock('../../src/views/clients/ClientForm.vue', () => ({
-	default: { name: 'ClientForm', props: ['initialName', 'initialValues', 'showActions', 'boardLayout'], emits: ['save', 'update:valid'], methods: { onSave: formSave }, render: () => h('div', { class: 'client-form' }) },
+	default: {
+		name: 'ClientForm',
+		props: ['initialName', 'initialValues', 'showActions', 'boardLayout'],
+		emits: ['save', 'update:valid'],
+		methods: { onSave: formSave },
+		render: () => h('div', { class: 'client-form' }),
+	},
 }))
 
 globalThis.t = (_app, text) => text
 
-const { default: ClientCreateDialog } = await import('../../src/dialogs/ClientCreateDialog.vue')
+const { default: ClientCreateDialog } =
+	await import('../../src/dialogs/ClientCreateDialog.vue')
 
 function mountDialog(props = {}) {
 	const push = vi.fn(() => Promise.resolve())
-	const wrapper = mount(ClientCreateDialog, { props, global: { mocks: { t: (_app, text) => text, $router: { push } } } })
+	const wrapper = mount(ClientCreateDialog, {
+		props,
+		global: { mocks: { t: (_app, text) => text, $router: { push } } },
+	})
 	return { wrapper, push }
 }
 const save = (wrapper) => wrapper.find('[data-testid="client-form-save"]')
@@ -54,7 +80,7 @@ describe('the New client footer', () => {
 		expect(wrapper.emitted('close')).toHaveLength(2)
 	})
 
-	it('enables Save once the form is valid, and runs the form\'s own save', async () => {
+	it("enables Save once the form is valid, and runs the form's own save", async () => {
 		const { wrapper } = mountDialog()
 		expect(save(wrapper).attributes('disabled')).toBeDefined()
 		wrapper.findComponent({ name: 'ClientForm' }).vm.$emit('update:valid', true)
@@ -75,13 +101,19 @@ describe('the New client footer', () => {
 
 describe('saving a new client', () => {
 	it('opens a client the server returns under @self', async () => {
-		createWithContact.mockResolvedValueOnce({ '@self': { id: 'c-9' }, name: 'Gamma' })
+		createWithContact.mockResolvedValueOnce({
+			'@self': { id: 'c-9' },
+			name: 'Gamma',
+		})
 		const { wrapper, push } = mountDialog()
 		await wrapper.vm.onSave({ name: 'Gamma' })
 		await flushPromises()
 
 		expect(wrapper.emitted('created')[0][0]).toBe('c-9')
-		expect(push).toHaveBeenCalledWith({ name: 'ClientDetail', params: { id: 'c-9' } })
+		expect(push).toHaveBeenCalledWith({
+			name: 'ClientDetail',
+			params: { id: 'c-9' },
+		})
 		expect(wrapper.vm.saving).toBe(false)
 	})
 
@@ -97,12 +129,16 @@ describe('saving a new client', () => {
 		expect(wrapper.vm.saving).toBe(false)
 	})
 
-	it('shows the server\'s own error when the save is refused', async () => {
-		createWithContact.mockRejectedValueOnce({ response: { data: { error: 'The email address is already in use' } } })
+	it("shows the server's own error when the save is refused", async () => {
+		createWithContact.mockRejectedValueOnce({
+			response: { data: { error: 'The email address is already in use' } },
+		})
 		const { wrapper } = mountDialog()
 		await wrapper.vm.onSave({ name: 'Echo' })
 
-		expect(dialogs.showError).toHaveBeenCalledWith('The email address is already in use')
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'The email address is already in use',
+		)
 		expect(wrapper.emitted('close')).toBeUndefined()
 		expect(wrapper.vm.saving).toBe(false)
 	})

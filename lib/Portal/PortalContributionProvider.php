@@ -43,6 +43,7 @@ namespace OCA\Pipelinq\Portal;
 
 use OCA\Pipelinq\Kernel\Contracts\PortalContributionInterface;
 use OCA\Pipelinq\Kernel\Contracts\QuestionDetailServiceInterface;
+use OCA\Pipelinq\Service\Portal\RequestConversation;
 
 /**
  * Declares what an external portal subject may see and do in pipelinq.
@@ -150,11 +151,13 @@ class PortalContributionProvider {
 	 * manifest never needs it. Only the two question reads use it.
 	 *
 	 * @param QuestionDetailServiceInterface|null $questionDetail Reads one question's timeline and items.
+	 * @param RequestConversation|null            $conversation   Reads the messages on one organisation ticket.
 	 *
 	 * @spec openspec/specs/dossier-questions/spec.md#requirement-a-resident-reads-their-question-the-dossier-it-was-about-and-the-answers-req-qdp-001
 	 */
 	public function __construct(
 		private readonly ?QuestionDetailServiceInterface $questionDetail = null,
+		private readonly ?RequestConversation $conversation = null,
 	) {
 	}//end __construct()
 
@@ -264,6 +267,7 @@ class PortalContributionProvider {
 			],
 			'actions' => [
 				$this->createRequestAction(),
+				PortalTicketReply::ACTION,
 				$this->createComplaintAction(),
 				...$this->questionActions(),
 				...$this->ownTicketActions(),
@@ -332,6 +336,9 @@ class PortalContributionProvider {
 			],
 			'detail' => ['layout' => 'card', 'fields' => ['title', 'category', 'status', 'description', 'occurredAt', 'customerMessage']],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
+			// The conversation on one ticket (board conduction/PtTicket):
+			// read only after the ticket is proven to be the organisation's.
+			'messages' => ['label' => 'Gesprek', 'provider' => 'requestMessages'],
 		];
 	}//end clientRequestsCollection()
 
@@ -523,6 +530,17 @@ class PortalContributionProvider {
 					],
 					['type' => 'action', 'action' => 'createRequest'],
 					['type' => 'collection', 'collection' => 'clientRequests'],
+					// One ticket opened from the table (board conduction/PtTicket):
+					// the card waits quietly until a row is chosen.
+					['type' => 'detail', 'collection' => 'clientRequests'],
+					// The conversation on the opened ticket, with the reply
+					// form above it (board conduction/PtTicket).
+					[
+						'type' => 'messages',
+						'collection' => 'clientRequests',
+						'askAction' => PortalTicketReply::ID,
+						'askLabel' => 'Reageren',
+					],
 				],
 			],
 			[
@@ -982,6 +1000,24 @@ class PortalContributionProvider {
 
 		return $detail->timeline(ticketId: $id);
 	}//end questionTimeline()
+
+	/**
+	 * The conversation on one organisation ticket, for the `clientRequests`
+	 * messages block: both ways, from the ticket's own client only.
+	 *
+	 * @param string $id The request ticket id, already proven to be the organisation's.
+	 *
+	 * @return array<int, array<string, mixed>> The message entries.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
+	 */
+	public function requestMessages(string $id): array {
+		if ($this->conversation === null) {
+			return [];
+		}
+
+		return $this->conversation->messages(requestId: $id);
+	}//end requestMessages()
 
 	/**
 	 * What one question is about, for the `myQuestions` item list: the Woo

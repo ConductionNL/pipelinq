@@ -13,7 +13,12 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '..', '..')
-const fragment = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.d/75-marketing-blasts.json'), 'utf8'))
+const fragment = JSON.parse(
+	fs.readFileSync(
+		path.join(ROOT, 'src/manifest.d/75-marketing-blasts.json'),
+		'utf8',
+	),
+)
 
 describe('newsletter list selection', () => {
 	const blasts = fragment.pages.find((p) => p.id === 'Blasts')

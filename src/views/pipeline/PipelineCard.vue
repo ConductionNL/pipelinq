@@ -22,7 +22,10 @@
 		<!-- Header: what it is and what it is called, with its menu in the row
 		     so nothing can slide underneath it. -->
 		<div class="pipeline-card__header">
-			<span v-if="!boardLook" class="entity-badge" :class="'badge--' + entityType">
+			<span
+				v-if="!boardLook"
+				class="entity-badge"
+				:class="'badge--' + entityType">
 				{{ entityType.toUpperCase().slice(0, 4) }}
 			</span>
 			<span
@@ -69,7 +72,9 @@
 		<!-- Board look (PqPipeline): the value, the chance in the stage's tint,
 		     and under a rule the days in the stage and the owner's initials. -->
 		<template v-if="boardLook">
-			<span v-if="item.value" class="pipeline-card__value">{{ formatMoney(item.value) }}</span>
+			<span v-if="item.value" class="pipeline-card__value">{{
+				formatMoney(item.value)
+			}}</span>
 			<span
 				v-if="chance !== null"
 				class="pipeline-card__chance"
@@ -80,14 +85,20 @@
 			<!-- The board draws the lead's score band and points under the chance. -->
 			<LeadScoreBadge v-if="entityType === 'lead'" :lead="item" compact />
 			<div class="pipeline-card__foot">
-				<span class="pipeline-card__age" :class="{ 'pipeline-card__age--stale': isStaleItem }">
-					{{ n('pipelinq', '%n day in stage', '%n days in stage', daysAge) }}
+				<span
+					class="pipeline-card__age"
+					:class="{ 'pipeline-card__age--stale': isStaleItem }">
+					{{
+						n('pipelinq', '%n day in stage', '%n days in stage', daysAge)
+					}}
 				</span>
 				<span
 					v-if="ownerInitials"
 					class="pipeline-card__owner"
 					:title="ownerName"
-					data-testid="pipeline-card-owner">{{ ownerInitials }}</span>
+					data-testid="pipeline-card-owner"
+					>{{ ownerInitials }}</span
+				>
 			</div>
 		</template>
 
@@ -107,9 +118,15 @@
 				v-if="isStaleItem"
 				class="stale-badge"
 				:title="
-					n('pipelinq', 'No activity for over {days} day', 'No activity for over {days} days', staleThreshold, {
-						days: staleThreshold,
-					})
+					n(
+						'pipelinq',
+						'No activity for over {days} day',
+						'No activity for over {days} days',
+						staleThreshold,
+						{
+							days: staleThreshold,
+						},
+					)
 				">
 				{{ daysAge }}d {{ t('pipelinq', 'stale') }}
 			</span>
@@ -174,7 +191,11 @@ import {
 	getPriorityLabel,
 	getStatusLabel,
 } from '../../services/requestStatus.js'
-import { cachedUserDisplayName, initialsOf, listAssignableUserIds } from '../../services/userDisplayName.js'
+import {
+	cachedUserDisplayName,
+	initialsOf,
+	listAssignableUserIds,
+} from '../../services/userDisplayName.js'
 import { useObjectStore } from '../../store/modules/object.js'
 import { useSettingsStore } from '../../store/modules/settings.js'
 
@@ -244,8 +265,7 @@ function isRequestOverdue(request) {
 		return false
 	}
 	const daysSince = Math.floor(
-		(Date.now() - new Date(request.occurredAt).getTime())
-			/ 86400000,
+		(Date.now() - new Date(request.occurredAt).getTime()) / 86400000,
 	)
 	return daysSince > 30
 }
@@ -331,11 +351,15 @@ export default {
 		 */
 		chance() {
 			if (this.entityType !== 'lead') return null
-			const decayed = isBlankValue(this.item.winProbability) ? null : roundedFinite(this.item.winProbability)
+			const decayed = isBlankValue(this.item.winProbability)
+				? null
+				: roundedFinite(this.item.winProbability)
 			if (decayed !== null) {
 				return decayed
 			}
-			const own = isBlankValue(this.item.probability) ? null : roundedFinite(this.item.probability)
+			const own = isBlankValue(this.item.probability)
+				? null
+				: roundedFinite(this.item.probability)
 			if (own !== null) {
 				return own
 			}
@@ -771,7 +795,12 @@ export default {
    a rounded card curls round the corner (fleet rule, 5 Dec 2026). The ring is
    an inset shadow, so it adds no width and moves nothing. */
 .pipeline-card--overdue {
-	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-element-error, var(--color-error)) 30%, var(--color-main-background));
+	box-shadow: inset 0 0 0 1px
+		color-mix(
+			in srgb,
+			var(--color-element-error, var(--color-error)) 30%,
+			var(--color-main-background)
+		);
 }
 
 /* Board look (PqPipeline): a white card on the grey column, the title
@@ -796,7 +825,11 @@ export default {
    1px border and takes the error tint the board draws (#ebb3b0 on white). */
 .pipeline-card--board.pipeline-card--overdue,
 .pipeline-card--board.pipeline-card--stale {
-	border-color: color-mix(in srgb, var(--color-element-error, var(--color-error)) 30%, var(--color-main-background));
+	border-color: color-mix(
+		in srgb,
+		var(--color-element-error, var(--color-error)) 30%,
+		var(--color-main-background)
+	);
 	box-shadow: none;
 }
 
@@ -821,8 +854,16 @@ export default {
 	--pipeline-stage-color: var(--color-primary-element);
 	padding: 2px 8px;
 	border-radius: 10px;
-	background: color-mix(in srgb, var(--pipeline-stage-color) 14%, var(--color-main-background));
-	color: color-mix(in srgb, var(--pipeline-stage-color) 70%, var(--color-main-text));
+	background: color-mix(
+		in srgb,
+		var(--pipeline-stage-color) 14%,
+		var(--color-main-background)
+	);
+	color: color-mix(
+		in srgb,
+		var(--pipeline-stage-color) 70%,
+		var(--color-main-text)
+	);
 	font-size: 13px;
 	font-weight: 600;
 }

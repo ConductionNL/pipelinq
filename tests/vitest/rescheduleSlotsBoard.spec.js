@@ -15,7 +15,10 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const css = readFileSync(resolve(__dirname, '../../src/dialogs/RescheduleBookingDialog.vue'), 'utf8').split('<style')[1]
+const css = readFileSync(
+	resolve(__dirname, '../../src/dialogs/RescheduleBookingDialog.vue'),
+	'utf8',
+).split('<style')[1]
 
 /**
  * @param {string} selector The rule's selector.

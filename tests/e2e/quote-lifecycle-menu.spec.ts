@@ -19,7 +19,11 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -40,7 +44,9 @@ const made: Array<{ schema: string; id: string }> = []
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid)
+	return String(
+		row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid,
+	)
 }
 
 /**
@@ -50,9 +56,15 @@ function idOf(row: Record<string, unknown>): string {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	made.push({ schema, id })
 	return id
@@ -78,8 +90,14 @@ async function createLead(title: string): Promise<string> {
  * @param action The transition, e.g. send.
  */
 async function transition(id: string, action: string): Promise<void> {
-	const response = await api.post(`/index.php/apps/openregister/api/objects/${id}/transition`, { data: { action } })
-	expect(response.ok(), `${action} on the quote: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	const response = await api.post(
+		`/index.php/apps/openregister/api/objects/${id}/transition`,
+		{ data: { action } },
+	)
+	expect(
+		response.ok(),
+		`${action} on the quote: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 }
 
 /**
@@ -106,7 +124,9 @@ async function openQuote(page: Page, quoteId: string): Promise<Locator> {
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
 	const main = page.locator('main')
-	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({ timeout: 60_000 })
+	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({
+		timeout: 60_000,
+	})
 	return main
 }
 
@@ -119,11 +139,22 @@ async function openQuote(page: Page, quoteId: string): Promise<Locator> {
 async function quoteWithLine(title: string): Promise<string> {
 	const leadId = await createLead(`E2E-QLIFE-${title}`)
 	const id = await create('salesQuote', { title, lead: leadId, vatRate: 21 })
-	await create('salesQuoteLine', { quote: id, kind: 'own', description: `Regel ${title}`, quantity: 1, unitPrice: 100 })
-	await expect.poll(async () => {
-		const response = await api.get(`${OR}/salesQuote/${id}`)
-		return Number((await response.json()).lineCount ?? 0)
-	}, { timeout: 15_000 }).toBe(1)
+	await create('salesQuoteLine', {
+		quote: id,
+		kind: 'own',
+		description: `Regel ${title}`,
+		quantity: 1,
+		unitPrice: 100,
+	})
+	await expect
+		.poll(
+			async () => {
+				const response = await api.get(`${OR}/salesQuote/${id}`)
+				return Number((await response.json()).lineCount ?? 0)
+			},
+			{ timeout: 15_000 },
+		)
+		.toBe(1)
 	return id
 }
 
@@ -138,7 +169,12 @@ async function chooseFromMore(page: Page, item: string): Promise<void> {
 	await page.getByRole('menuitem', { name: item, exact: true }).click()
 	const dialog = page.getByRole('dialog').last()
 	if (await dialog.isVisible({ timeout: 3_000 }).catch(() => false)) {
-		await dialog.getByRole('button', { name: new RegExp(`^(${item}|Confirm|OK|Yes|Continue)$`) }).last().click()
+		await dialog
+			.getByRole('button', {
+				name: new RegExp(`^(${item}|Confirm|OK|Yes|Continue)$`),
+			})
+			.last()
+			.click()
 	}
 }
 
@@ -150,14 +186,28 @@ async function chooseFromMore(page: Page, item: string): Promise<void> {
  * @param label The status as the page names it.
  */
 async function expectStatus(main: Locator, label: string): Promise<void> {
-	await expect(main.locator('.cn-detail-page__header, header, [class*="header"]').getByText(label, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
+	await expect(
+		main
+			.locator('.cn-detail-page__header, header, [class*="header"]')
+			.getByText(label, { exact: true })
+			.first(),
+	).toBeVisible({ timeout: 30_000 })
 	const status = main.getByRole('list', { name: 'Quote status' })
-	await expect(status.getByRole('listitem').filter({ hasText: label }).filter({ hasText: 'you are here' })).toBeVisible({ timeout: 30_000 })
+	await expect(
+		status
+			.getByRole('listitem')
+			.filter({ hasText: label })
+			.filter({ hasText: 'you are here' }),
+	).toBeVisible({ timeout: 30_000 })
 }
 
 test.describe('the quote lifecycle on the quote page', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -167,7 +217,9 @@ test.describe('the quote lifecycle on the quote page', () => {
 		await api.dispose()
 	})
 
-	test('a draft is sent, and a sent quote is accepted or marked expired from the More menu', async ({ page }) => {
+	test('a draft is sent, and a sent quote is accepted or marked expired from the More menu', async ({
+		page,
+	}) => {
 		test.setTimeout(240_000)
 		const accepted = await quoteWithLine(`E2E accept ${RUN}`)
 		await openQuote(page, accepted)
@@ -176,7 +228,11 @@ test.describe('the quote lifecycle on the quote page', () => {
 		await page.getByRole('button', { name: 'Send to client' }).click()
 		const confirm = page.getByRole('dialog').last()
 		await expect(confirm).toBeVisible({ timeout: 15_000 })
-		await confirm.getByRole('button', { name: /^(Send to client|Confirm|OK|Yes|Continue)$/ }).click()
+		await confirm
+			.getByRole('button', {
+				name: /^(Send to client|Confirm|OK|Yes|Continue)$/,
+			})
+			.click()
 		await expect.poll(() => statusOf(accepted), { timeout: 30_000 }).toBe('sent')
 		let main = await openQuote(page, accepted)
 		await expectStatus(main, 'Sent')
@@ -184,17 +240,25 @@ test.describe('the quote lifecycle on the quote page', () => {
 		// A sent quote offers the three ways on; no Send any more.
 		await page.getByRole('button', { name: 'More' }).click()
 		for (const item of ['Accept', 'Reject', 'Expire']) {
-			await expect(page.getByRole('menuitem', { name: item, exact: true })).toBeVisible()
+			await expect(
+				page.getByRole('menuitem', { name: item, exact: true }),
+			).toBeVisible()
 		}
 		await page.keyboard.press('Escape')
-		await expect(page.getByRole('button', { name: 'Send to client' })).toHaveCount(0)
+		await expect(
+			page.getByRole('button', { name: 'Send to client' }),
+		).toHaveCount(0)
 
 		// Sent -> accepted.
 		await chooseFromMore(page, 'Accept')
-		await expect.poll(() => statusOf(accepted), { timeout: 30_000 }).toBe('accepted')
+		await expect
+			.poll(() => statusOf(accepted), { timeout: 30_000 })
+			.toBe('accepted')
 		main = await openQuote(page, accepted)
 		await expectStatus(main, 'Accepted')
-		await expect(main.getByText('Accepted', { exact: true }).last()).toBeVisible()
+		await expect(
+			main.getByText('Accepted', { exact: true }).last(),
+		).toBeVisible()
 
 		// Sent -> expired, on a second quote.
 		const expired = await quoteWithLine(`E2E expire ${RUN}`)
@@ -202,12 +266,16 @@ test.describe('the quote lifecycle on the quote page', () => {
 		main = await openQuote(page, expired)
 		await expectStatus(main, 'Sent')
 		await chooseFromMore(page, 'Expire')
-		await expect.poll(() => statusOf(expired), { timeout: 30_000 }).toBe('expired')
+		await expect
+			.poll(() => statusOf(expired), { timeout: 30_000 })
+			.toBe('expired')
 		main = await openQuote(page, expired)
 		await expectStatus(main, 'Expired')
 	})
 
-	test('Reject on a sent quote turns it down: Rejected in the header and the Status list, and in History', async ({ page }) => {
+	test('Reject on a sent quote turns it down: Rejected in the header and the Status list, and in History', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const id = await quoteWithLine(`E2E reject ${RUN}`)
 		await transition(id, 'send')
@@ -220,11 +288,18 @@ test.describe('the quote lifecycle on the quote page', () => {
 		await expectStatus(main, 'Rejected')
 		// History lists the change in words, newest first.
 		await expect(main.getByRole('heading', { name: 'History' })).toBeVisible()
-		await expect(main.getByRole('listitem').filter({ has: page.locator('strong', { hasText: /^Rejected$/ }) }).first()).toBeVisible({ timeout: 30_000 })
+		await expect(
+			main
+				.getByRole('listitem')
+				.filter({ has: page.locator('strong', { hasText: /^Rejected$/ }) })
+				.first(),
+		).toBeVisible({ timeout: 30_000 })
 		// A rejected quote is final: none of the sent quote's ways on are left.
 		await page.getByRole('button', { name: 'More' }).click()
 		for (const item of ['Accept', 'Reject', 'Expire']) {
-			await expect(page.getByRole('menuitem', { name: item, exact: true })).toHaveCount(0)
+			await expect(
+				page.getByRole('menuitem', { name: item, exact: true }),
+			).toHaveCount(0)
 		}
 		await page.keyboard.press('Escape')
 	})

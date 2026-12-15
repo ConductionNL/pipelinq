@@ -196,7 +196,10 @@ export default {
 				}
 			}
 			const full = stageRefusal(this.item, data, result?.error)
-			if (full !== null && typeof this.$refs.formDialog?.setValidationErrors === 'function') {
+			if (
+				full !== null
+				&& typeof this.$refs.formDialog?.setValidationErrors === 'function'
+			) {
 				this.$refs.formDialog.setValidationErrors({ stage: full }, full)
 				return
 			}

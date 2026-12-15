@@ -118,8 +118,16 @@ export function pipelineOptionLabel(pipeline) {
 	const title = pipeline?.title || ''
 	const slugs = pipelineEntitySlugs(pipeline)
 	if (!slugs) return title
-	const types = [...new Set(slugs)].map((slug) => ENTITY_TYPE_LABELS[slug]?.() ?? slug)
-	return t('pipelinq', '{pipeline} ({types})', { pipeline: title, types: types.join(', ') }, undefined, { escape: false })
+	const types = [...new Set(slugs)].map(
+		(slug) => ENTITY_TYPE_LABELS[slug]?.() ?? slug,
+	)
+	return t(
+		'pipelinq',
+		'{pipeline} ({types})',
+		{ pipeline: title, types: types.join(', ') },
+		undefined,
+		{ escape: false },
+	)
 }
 
 /**

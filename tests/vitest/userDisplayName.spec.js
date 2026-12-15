@@ -143,7 +143,9 @@ function isWired(c) {
 function indexPageGaps(file, node, config, fields) {
 	if (Array.isArray(config.columns)) {
 		return config.columns
-			.filter((column) => fields.includes(columnKey(column)) && !isWired(column))
+			.filter(
+				(column) => fields.includes(columnKey(column)) && !isWired(column),
+			)
 			.map((column) => `${file} ${node.id} column ${columnKey(column)}`)
 	}
 	return fields
@@ -188,7 +190,13 @@ function walkManifest(file, node, schema, users, found) {
 		found.push(...indexPageGaps(file, node, config, users[pageSchema] || []))
 	}
 	if (node.type === 'data' && node.content) {
-		found.push(...dataWidgetGaps(file, node, users[node.content.schema || schema] || []))
+		found.push(
+			...dataWidgetGaps(
+				file,
+				node,
+				users[node.content.schema || schema] || [],
+			),
+		)
 	}
 	if (
 		(node.type === 'object-list' || node.type === 'object-table')

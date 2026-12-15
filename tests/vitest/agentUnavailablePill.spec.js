@@ -13,11 +13,16 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const source = fs.readFileSync(path.resolve(__dirname, '../../src/components/admin/AgentProfileSettings.vue'), 'utf8')
+const source = fs.readFileSync(
+	path.resolve(__dirname, '../../src/components/admin/AgentProfileSettings.vue'),
+	'utf8',
+)
 
 describe('agent profile availability pill', () => {
 	it('draws the library status badge in the warning tone', () => {
-		expect(source).toMatch(/<CnStatusBadge\s+v-if="profile\.isAvailable === false"\s+variant="warning"\s+:label="t\('pipelinq', 'Unavailable'\)"/)
+		expect(source).toMatch(
+			/<CnStatusBadge\s+v-if="profile\.isAvailable === false"\s+variant="warning"\s+:label="t\('pipelinq', 'Unavailable'\)"/,
+		)
 	})
 
 	it('drops the hand-made red tag', () => {

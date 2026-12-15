@@ -15,7 +15,10 @@
  * @spec openspec/specs/pipeline/spec.md
  */
 export function toCsv(rows, keys) {
-	return [keys.join(';'), ...rows.map((row) => keys.map((key) => csvCell(row?.[key])).join(';'))].join('\n')
+	return [
+		keys.join(';'),
+		...rows.map((row) => keys.map((key) => csvCell(row?.[key])).join(';')),
+	].join('\n')
 }
 
 /**
@@ -44,7 +47,10 @@ function csvCell(value) {
  * @spec openspec/specs/pipeline/spec.md
  */
 export function downloadCsv(filename, rows, keys) {
-	downloadBlob(filename, new Blob(['﻿' + toCsv(rows, keys)], { type: 'text/csv;charset=utf-8' }))
+	downloadBlob(
+		filename,
+		new Blob(['﻿' + toCsv(rows, keys)], { type: 'text/csv;charset=utf-8' }),
+	)
 }
 
 /**

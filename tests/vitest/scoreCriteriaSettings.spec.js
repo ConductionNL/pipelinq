@@ -25,9 +25,17 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnSettingsSection: defineComponent({
 		name: 'CnSettingsSection',
-		props: { name: { type: String, default: '' }, description: { type: String, default: '' } },
+		props: {
+			name: { type: String, default: '' },
+			description: { type: String, default: '' },
+		},
 		setup(props, { slots }) {
-			return () => h('section', [h('h2', props.name), h('p', props.description), slots.default?.()])
+			return () =>
+				h('section', [
+					h('h2', props.name),
+					h('p', props.description),
+					slots.default?.(),
+				])
 		},
 	}),
 }))
@@ -38,7 +46,12 @@ vi.mock('@nextcloud/vue', () => ({
 		props: { disabled: { type: Boolean, default: false } },
 		emits: ['click'],
 		setup(props, { slots, emit }) {
-			return () => h('button', { disabled: props.disabled, onClick: () => emit('click') }, slots.default?.())
+			return () =>
+				h(
+					'button',
+					{ disabled: props.disabled, onClick: () => emit('click') },
+					slots.default?.(),
+				)
 		},
 	}),
 	NcCheckboxRadioSwitch: defineComponent({
@@ -47,32 +60,38 @@ vi.mock('@nextcloud/vue', () => ({
 		props: { modelValue: { type: Boolean, default: false } },
 		emits: ['update:modelValue'],
 		setup(props, { emit, attrs }) {
-			return () => h('input', {
-				type: 'checkbox',
-				'data-testid': attrs['data-testid'],
-				checked: props.modelValue,
-				onChange: (e) => emit('update:modelValue', e.target.checked),
-			})
+			return () =>
+				h('input', {
+					type: 'checkbox',
+					'data-testid': attrs['data-testid'],
+					checked: props.modelValue,
+					onChange: (e) => emit('update:modelValue', e.target.checked),
+				})
 		},
 	}),
 	NcNoteCard: defineComponent({
 		name: 'NcNoteCard',
 		props: { type: { type: String, default: '' } },
 		setup(props, { slots }) {
-			return () => h('div', { class: `note note--${props.type}` }, slots.default?.())
+			return () =>
+				h('div', { class: `note note--${props.type}` }, slots.default?.())
 		},
 	}),
 	NcTextField: defineComponent({
 		name: 'NcTextField',
-		props: { modelValue: { type: String, default: '' }, label: { type: String, default: '' } },
+		props: {
+			modelValue: { type: String, default: '' },
+			label: { type: String, default: '' },
+		},
 		emits: ['update:modelValue'],
 		setup(props, { emit, attrs }) {
-			return () => h('input', {
-				'aria-label': props.label,
-				'data-testid': attrs['data-testid'],
-				value: props.modelValue,
-				onInput: (e) => emit('update:modelValue', e.target.value),
-			})
+			return () =>
+				h('input', {
+					'aria-label': props.label,
+					'data-testid': attrs['data-testid'],
+					value: props.modelValue,
+					onInput: (e) => emit('update:modelValue', e.target.value),
+				})
 		},
 	}),
 }))
@@ -81,23 +100,41 @@ let ScoreCriteriaSettings
 
 beforeAll(async () => {
 	globalThis.t = (app, text, vars) =>
-		String(text).replace(/\{(\w+)\}/g, (whole, key) => (vars && key in vars ? String(vars[key]) : whole))
-	ScoreCriteriaSettings = (await import('../../src/views/settings/ScoreCriteriaSettings.vue')).default
+		String(text).replace(/\{(\w+)\}/g, (whole, key) =>
+			vars && key in vars ? String(vars[key]) : whole,
+		)
+	ScoreCriteriaSettings = (
+		await import('../../src/views/settings/ScoreCriteriaSettings.vue')
+	).default
 })
 
 beforeEach(() => {
 	http.put.mockReset()
 })
 
-const mountWith = (config = {}) => mount(ScoreCriteriaSettings, { props: { config }, global: { mocks: { t: globalThis.t } } })
+function mountWith(config = {}) {
+	return mount(ScoreCriteriaSettings, {
+		props: { config },
+		global: { mocks: { t: globalThis.t } },
+	})
+}
 
 describe('ScoreCriteriaSettings', () => {
 	it('shows the board defaults: six of seven on, 25000 and 60', () => {
 		const w = mountWith()
-		expect(w.find('[data-testid="score-criteria-count"]').text()).toBe('6 of 7 on')
-		expect(w.find('[data-testid="score-criteria-on-longDescription"]').element.checked).toBe(false)
-		expect(w.find('[data-testid="score-criteria-threshold"]').element.value).toBe('25000')
-		expect(w.find('[data-testid="score-criteria-qualified"]').element.value).toBe('60')
+		expect(w.find('[data-testid="score-criteria-count"]').text()).toBe(
+			'6 of 7 on',
+		)
+		expect(
+			w.find('[data-testid="score-criteria-on-longDescription"]').element
+				.checked,
+		).toBe(false)
+		expect(
+			w.find('[data-testid="score-criteria-threshold"]').element.value,
+		).toBe('25000')
+		expect(
+			w.find('[data-testid="score-criteria-qualified"]').element.value,
+		).toBe('60')
 		expect(w.findAll('tbody tr')).toHaveLength(7)
 	})
 
@@ -109,29 +146,54 @@ describe('ScoreCriteriaSettings', () => {
 				qualifiedFrom: 40,
 			}),
 		})
-		expect(w.find('[data-testid="score-criteria-on-value"]').element.checked).toBe(false)
-		expect(w.find('[data-testid="score-criteria-points-value"]').element.value).toBe('7')
-		expect(w.find('[data-testid="score-criteria-count"]').text()).toBe('5 of 7 on')
+		expect(
+			w.find('[data-testid="score-criteria-on-value"]').element.checked,
+		).toBe(false)
+		expect(
+			w.find('[data-testid="score-criteria-points-value"]').element.value,
+		).toBe('7')
+		expect(w.find('[data-testid="score-criteria-count"]').text()).toBe(
+			'5 of 7 on',
+		)
 	})
 
 	it('names a problem and does not save', async () => {
 		const w = mountWith()
 		await w.find('[data-testid="score-criteria-points-value"]').setValue('31')
-		expect(w.text()).toContain('The criteria that are on add more than 100 points together.')
-		expect(w.find('[data-testid="score-criteria-save"]').element.disabled).toBe(true)
+		expect(w.text()).toContain(
+			'The criteria that are on add more than 100 points together.',
+		)
+		expect(w.find('[data-testid="score-criteria-save"]').element.disabled).toBe(
+			true,
+		)
 	})
 
 	it('saves numbers and says the open leads are recalculated', async () => {
-		http.put.mockResolvedValue({ data: { criteria: [], valueThreshold: 25000, qualifiedFrom: 60, recalculation: 'queued' } })
+		http.put.mockResolvedValue({
+			data: {
+				criteria: [],
+				valueThreshold: 25000,
+				qualifiedFrom: 60,
+				recalculation: 'queued',
+			},
+		})
 		const w = mountWith()
-		await w.find('[data-testid="score-criteria-on-longDescription"]').setValue(true)
-		await w.find('[data-testid="score-criteria-points-largeValue"]').setValue('15')
+		await w
+			.find('[data-testid="score-criteria-on-longDescription"]')
+			.setValue(true)
+		await w
+			.find('[data-testid="score-criteria-points-largeValue"]')
+			.setValue('15')
 		await w.find('[data-testid="score-criteria-save"]').trigger('click')
 		await flushPromises()
 
 		const [url, body] = http.put.mock.calls[0]
 		expect(url).toBe('/apps/pipelinq/api/settings/lead-score')
-		expect(body.criteria.find((c) => c.id === 'longDescription')).toEqual({ id: 'longDescription', enabled: true, points: 5 })
+		expect(body.criteria.find((c) => c.id === 'longDescription')).toEqual({
+			id: 'longDescription',
+			enabled: true,
+			points: 5,
+		})
 		expect(body.criteria.find((c) => c.id === 'largeValue').points).toBe(15)
 		expect(body.valueThreshold).toBe(25000)
 		expect(w.text()).toContain('The open leads are being recalculated.')
@@ -139,7 +201,13 @@ describe('ScoreCriteriaSettings', () => {
 	})
 
 	it('shows the reason the server refused', async () => {
-		http.put.mockRejectedValue({ response: { data: { error: 'Counting the description length needs a newer OpenRegister. Turn this criterion off or update OpenRegister.' } } })
+		http.put.mockRejectedValue({
+			response: {
+				data: {
+					error: 'Counting the description length needs a newer OpenRegister. Turn this criterion off or update OpenRegister.',
+				},
+			},
+		})
 		const w = mountWith()
 		await w.find('[data-testid="score-criteria-save"]').trigger('click')
 		await flushPromises()
@@ -149,7 +217,10 @@ describe('ScoreCriteriaSettings', () => {
 
 describe('the admin page places it', () => {
 	it('mounts Scorecriteria on Algemeen, after Leadbeheer', () => {
-		const tab = readFileSync(resolve(__dirname, '../../src/views/settings/tabs/GeneralTab.vue'), 'utf8')
+		const tab = readFileSync(
+			resolve(__dirname, '../../src/views/settings/tabs/GeneralTab.vue'),
+			'utf8',
+		)
 		const lead = tab.indexOf('sections.leadManagement')
 		const score = tab.indexOf('<ScoreCriteriaSettings')
 		expect(lead).toBeGreaterThan(-1)

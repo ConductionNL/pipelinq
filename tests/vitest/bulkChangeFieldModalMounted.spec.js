@@ -21,14 +21,20 @@ const http = vi.hoisted(() => ({
 	post: vi.fn(),
 }))
 const bus = vi.hoisted(() => ({ emit: vi.fn() }))
-const toasts = vi.hoisted(() => ({ showError: vi.fn(), showInfo: vi.fn(), showSuccess: vi.fn() }))
+const toasts = vi.hoisted(() => ({
+	showError: vi.fn(),
+	showInfo: vi.fn(),
+	showSuccess: vi.fn(),
+}))
 const schemaFetch = vi.hoisted(() => vi.fn())
 
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 vi.mock('@nextcloud/dialogs', () => toasts)
 vi.mock('@nextcloud/event-bus', () => bus)
-vi.mock('../../src/services/viewService.js', () => ({ getSchemaProperties: (...a) => schemaFetch(...a) }))
+vi.mock('../../src/services/viewService.js', () => ({
+	getSchemaProperties: (...a) => schemaFetch(...a),
+}))
 vi.mock('vue-material-design-icons/Check.vue', async () => {
 	const { defineComponent, h } = await import('vue')
 	return { default: defineComponent({ name: 'Check', render: () => h('i') }) }
@@ -55,13 +61,20 @@ async function standIn(name) {
 			},
 		},
 		render() {
-			const attrs = { class: name, onClick: () => !this.disabled && this.$emit('click') }
+			const attrs = {
+				class: name,
+				onClick: () => !this.disabled && this.$emit('click'),
+			}
 			for (const [key, value] of Object.entries(this.$attrs)) {
 				if (typeof value === 'string') {
 					attrs[key] = value
 				}
 			}
-			return h('div', attrs, Object.values(this.$slots).map((slot) => slot()))
+			return h(
+				'div',
+				attrs,
+				Object.values(this.$slots).map((slot) => slot()),
+			)
 		},
 	})
 }
@@ -80,19 +93,27 @@ vi.mock('@conduction/nextcloud-vue', async () => ({
 	dispatchObjectsChanged: vi.fn(),
 }))
 
-const BulkChangeFieldModal = (await import('../../src/modals/BulkChangeFieldModal.vue')).default
+const BulkChangeFieldModal = (
+	await import('../../src/modals/BulkChangeFieldModal.vue')
+).default
 
 const SCHEMA = {
 	properties: {
 		name: { type: 'string', title: 'Name' },
-		industry: { type: 'string', title: 'Industry', enum: ['Healthcare', 'Retail'] },
+		industry: {
+			type: 'string',
+			title: 'Industry',
+			enum: ['Healthcare', 'Retail'],
+		},
 		active: { type: 'boolean', title: 'Active' },
 		employees: { type: 'integer', title: 'Employees' },
 	},
 }
 
 const t = (app, text) => text
-const n = (app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count))
+function n(app, one, many, count) {
+	return (count === 1 ? one : many).replace('%n', String(count))
+}
 
 /**
  * Mount the dialog and let its schema load settle.
@@ -102,7 +123,13 @@ const n = (app, one, many, count) => (count === 1 ? one : many).replace('%n', St
  */
 async function open(props = {}) {
 	const wrapper = mount(BulkChangeFieldModal, {
-		props: { selectedIds: ['a', 'b'], register: 'pipelinq', schema: 'client', schemaObject: SCHEMA, ...props },
+		props: {
+			selectedIds: ['a', 'b'],
+			register: 'pipelinq',
+			schema: 'client',
+			schemaObject: SCHEMA,
+			...props,
+		},
 		global: { mocks: { t, n } },
 	})
 	await flushPromises()
@@ -118,7 +145,9 @@ async function open(props = {}) {
  * @return {object|undefined} The component wrapper.
  */
 function byTestId(wrapper, name, testId) {
-	return wrapper.findAllComponents({ name }).find((c) => c.attributes('data-testid') === testId)
+	return wrapper
+		.findAllComponents({ name })
+		.find((c) => c.attributes('data-testid') === testId)
 }
 
 /**
@@ -140,7 +169,11 @@ beforeEach(() => {
 describe('the field and value inputs', () => {
 	it('shows a loading icon while the schema is fetched, then the field select', async () => {
 		let resolve
-		schemaFetch.mockReturnValue(new Promise((r) => { resolve = r }))
+		schemaFetch.mockReturnValue(
+			new Promise((r) => {
+				resolve = r
+			}),
+		)
 		const wrapper = mount(BulkChangeFieldModal, {
 			props: { selectedIds: ['a'], schema: 'client' },
 			global: { mocks: { t, n } },
@@ -153,8 +186,14 @@ describe('the field and value inputs', () => {
 		await flushPromises()
 
 		expect(schemaFetch).toHaveBeenCalledWith('client')
-		expect(byTestId(wrapper, 'NcSelect', 'bulk-change-property').attributes('inputlabel')).toBe('Field to change')
-		expect(wrapper.findComponent({ name: 'CnDialog' }).attributes('eyebrow')).toBe('1 record selected')
+		expect(
+			byTestId(wrapper, 'NcSelect', 'bulk-change-property').attributes(
+				'inputlabel',
+			),
+		).toBe('Field to change')
+		expect(
+			wrapper.findComponent({ name: 'CnDialog' }).attributes('eyebrow'),
+		).toBe('1 record selected')
 	})
 
 	it('offers the writable fields, sorted by label', async () => {
@@ -167,18 +206,31 @@ describe('the field and value inputs', () => {
 			{ id: 'name', label: 'Name' },
 		])
 		expect(select.vm.$attrs.modelValue).toBeNull()
-		expect(wrapper.findComponent({ name: 'CnDialog' }).attributes('eyebrow')).toBe('2 records selected')
+		expect(
+			wrapper.findComponent({ name: 'CnDialog' }).attributes('eyebrow'),
+		).toBe('2 records selected')
 	})
 
 	it('shows a text field until a field is picked, then the input that fits the field', async () => {
 		const wrapper = await open()
-		expect(byTestId(wrapper, 'NcTextField', 'bulk-change-value-text').attributes('type')).toBe('text')
+		expect(
+			byTestId(wrapper, 'NcTextField', 'bulk-change-value-text').attributes(
+				'type',
+			),
+		).toBe('text')
 
 		await pickField(wrapper, 'active')
-		const toggle = byTestId(wrapper, 'NcCheckboxRadioSwitch', 'bulk-change-value-boolean')
+		const toggle = byTestId(
+			wrapper,
+			'NcCheckboxRadioSwitch',
+			'bulk-change-value-boolean',
+		)
 		expect(toggle.text()).toBe('Active')
 		expect(toggle.vm.$attrs.modelValue).toBe(false)
-		expect(byTestId(wrapper, 'NcSelect', 'bulk-change-property').vm.$attrs.modelValue).toEqual({ id: 'active', label: 'Active' })
+		expect(
+			byTestId(wrapper, 'NcSelect', 'bulk-change-property').vm.$attrs
+				.modelValue,
+		).toEqual({ id: 'active', label: 'Active' })
 
 		await pickField(wrapper, 'industry')
 		const enumSelect = byTestId(wrapper, 'NcSelect', 'bulk-change-value-enum')
@@ -194,7 +246,11 @@ describe('the field and value inputs', () => {
 	it('keeps the value each input reports', async () => {
 		const wrapper = await open()
 		await pickField(wrapper, 'active')
-		byTestId(wrapper, 'NcCheckboxRadioSwitch', 'bulk-change-value-boolean').vm.pick(true)
+		byTestId(
+			wrapper,
+			'NcCheckboxRadioSwitch',
+			'bulk-change-value-boolean',
+		).vm.pick(true)
 		await flushPromises()
 		expect(wrapper.vm.value).toBe(true)
 
@@ -202,12 +258,18 @@ describe('the field and value inputs', () => {
 		byTestId(wrapper, 'NcSelect', 'bulk-change-value-enum').vm.pick('Retail')
 		await flushPromises()
 		expect(wrapper.vm.value).toBe('Retail')
-		expect(byTestId(wrapper, 'NcSelect', 'bulk-change-value-enum').vm.$attrs.modelValue).toBe('Retail')
+		expect(
+			byTestId(wrapper, 'NcSelect', 'bulk-change-value-enum').vm.$attrs
+				.modelValue,
+		).toBe('Retail')
 
 		await pickField(wrapper, 'employees')
 		byTestId(wrapper, 'NcTextField', 'bulk-change-value-text').vm.pick('12')
 		await flushPromises()
-		expect(byTestId(wrapper, 'NcTextField', 'bulk-change-value-text').vm.$attrs.modelValue).toBe('12')
+		expect(
+			byTestId(wrapper, 'NcTextField', 'bulk-change-value-text').vm.$attrs
+				.modelValue,
+		).toBe('12')
 	})
 
 	it('clears the field when the select reports nothing', async () => {
@@ -228,16 +290,24 @@ describe('preview and confirm', () => {
 		expect(http.post).not.toHaveBeenCalled()
 
 		await pickField(wrapper, 'name')
-		expect(byTestId(wrapper, 'NcButton', 'bulk-change-preview').props('disabled')).toBe(false)
+		expect(
+			byTestId(wrapper, 'NcButton', 'bulk-change-preview').props('disabled'),
+		).toBe(false)
 	})
 
 	it('shows the counts after Preview and commits on Confirm', async () => {
 		// The scope read answers the object; the read after the commit answers the settled job.
-		http.get.mockImplementation((url) => Promise.resolve(/\/bulk-jobs\/\d+$/.test(url)
-			? { data: { state: 'completed', counts: { applied: 1 } } }
-			: { data: { '@self': { register: 3, schema: 4 } } }))
+		http.get.mockImplementation((url) =>
+			Promise.resolve(
+				/\/bulk-jobs\/\d+$/.test(url)
+					? { data: { state: 'completed', counts: { applied: 1 } } }
+					: { data: { '@self': { register: 3, schema: 4 } } },
+			),
+		)
 		http.post
-			.mockResolvedValueOnce({ data: { id: 11, processed: { counts: { applied: 1, skipped: 1 } } } })
+			.mockResolvedValueOnce({
+				data: { id: 11, processed: { counts: { applied: 1, skipped: 1 } } },
+			})
 			.mockResolvedValueOnce({ data: { id: 11, state: 'applied' } })
 		const wrapper = await open()
 		await pickField(wrapper, 'employees')
@@ -246,13 +316,18 @@ describe('preview and confirm', () => {
 		await byTestId(wrapper, 'NcButton', 'bulk-change-preview').trigger('click')
 		await flushPromises()
 
-		expect(http.post).toHaveBeenCalledWith('/apps/openregister/api/bulk-jobs', expect.objectContaining({
-			parameters: { properties: { employees: 7 } },
-			selection: { ids: ['a', 'b'] },
-			register: 3,
-			schema: 4,
-		}))
-		const badges = wrapper.findAllComponents({ name: 'CnStatusBadge' }).map((b) => b.attributes('label'))
+		expect(http.post).toHaveBeenCalledWith(
+			'/apps/openregister/api/bulk-jobs',
+			expect.objectContaining({
+				parameters: { properties: { employees: 7 } },
+				selection: { ids: ['a', 'b'] },
+				register: 3,
+				schema: 4,
+			}),
+		)
+		const badges = wrapper
+			.findAllComponents({ name: 'CnStatusBadge' })
+			.map((b) => b.attributes('label'))
 		expect(badges).toEqual(['1 record will change', '1 already has this value'])
 		expect(byTestId(wrapper, 'NcButton', 'bulk-change-preview')).toBeUndefined()
 		const confirm = byTestId(wrapper, 'NcButton', 'bulk-change-confirm')
@@ -262,7 +337,9 @@ describe('preview and confirm', () => {
 		await confirm.trigger('click')
 		await flushPromises()
 
-		expect(http.post).toHaveBeenLastCalledWith('/apps/openregister/api/bulk-jobs/11/commit')
+		expect(http.post).toHaveBeenLastCalledWith(
+			'/apps/openregister/api/bulk-jobs/11/commit',
+		)
 		expect(toasts.showSuccess).toHaveBeenCalledWith('1 record changed.')
 		expect(bus.emit).toHaveBeenCalledWith('cn:page:refresh', {})
 		expect(wrapper.emitted('close')).toHaveLength(1)
@@ -270,29 +347,41 @@ describe('preview and confirm', () => {
 
 	it('hides the skipped badge and disables Confirm when nothing would change', async () => {
 		http.get.mockResolvedValue({ data: { '@self': { register: 3, schema: 4 } } })
-		http.post.mockResolvedValue({ data: { id: 12, processed: { counts: { applied: 0, skipped: 0 } } } })
+		http.post.mockResolvedValue({
+			data: { id: 12, processed: { counts: { applied: 0, skipped: 0 } } },
+		})
 		const wrapper = await open()
 		await pickField(wrapper, 'name')
 
 		await byTestId(wrapper, 'NcButton', 'bulk-change-preview').trigger('click')
 		await flushPromises()
 
-		const badges = wrapper.findAllComponents({ name: 'CnStatusBadge' }).map((b) => b.attributes('label'))
+		const badges = wrapper
+			.findAllComponents({ name: 'CnStatusBadge' })
+			.map((b) => b.attributes('label'))
 		expect(badges).toEqual(['0 records will change'])
-		expect(byTestId(wrapper, 'NcButton', 'bulk-change-confirm').props('disabled')).toBe(true)
+		expect(
+			byTestId(wrapper, 'NcButton', 'bulk-change-confirm').props('disabled'),
+		).toBe(true)
 	})
 
 	it('shows a refusal in a note and offers Preview again', async () => {
 		http.get.mockResolvedValue({ data: { '@self': { register: 3, schema: 4 } } })
-		http.post.mockRejectedValue({ response: { data: { message: 'Not allowed' } } })
+		http.post.mockRejectedValue({
+			response: { data: { message: 'Not allowed' } },
+		})
 		const wrapper = await open()
 		await pickField(wrapper, 'name')
 
 		await byTestId(wrapper, 'NcButton', 'bulk-change-preview').trigger('click')
 		await flushPromises()
 
-		expect(byTestId(wrapper, 'NcNoteCard', 'bulk-change-refusal').text()).toBe('Not allowed')
-		expect(wrapper.find('[data-testid="bulk-change-summary"]').exists()).toBe(false)
+		expect(byTestId(wrapper, 'NcNoteCard', 'bulk-change-refusal').text()).toBe(
+			'Not allowed',
+		)
+		expect(wrapper.find('[data-testid="bulk-change-summary"]').exists()).toBe(
+			false,
+		)
 		expect(byTestId(wrapper, 'NcButton', 'bulk-change-preview')).toBeDefined()
 		expect(byTestId(wrapper, 'NcButton', 'bulk-change-confirm')).toBeUndefined()
 	})
@@ -302,7 +391,9 @@ describe('closing', () => {
 	it('tells the parent to close when the dialog closes or Cancel is clicked', async () => {
 		const wrapper = await open()
 		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
-		const cancel = wrapper.findAllComponents({ name: 'NcButton' }).find((b) => b.text().includes('Cancel'))
+		const cancel = wrapper
+			.findAllComponents({ name: 'NcButton' })
+			.find((b) => b.text().includes('Cancel'))
 		await cancel.trigger('click')
 		expect(wrapper.emitted('close')).toHaveLength(2)
 	})

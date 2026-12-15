@@ -18,22 +18,50 @@ const dialogs = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/dialogs', () => dialogs)
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => `/index.php${url}` }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDialog: { name: 'CnDialog', emits: ['closing'], render() { return h('div', [this.$slots.default?.(), this.$slots.actions?.()]) } },
+	CnDialog: {
+		name: 'CnDialog',
+		emits: ['closing'],
+		render() {
+			return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	},
 }))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { name: 'NcButton', props: ['variant', 'disabled'], emits: ['click'], render() { return h('button', { 'data-variant': this.variant || 'default', onClick: () => this.$emit('click') }, this.$slots.default?.()) } },
+	NcButton: {
+		name: 'NcButton',
+		props: ['variant', 'disabled'],
+		emits: ['click'],
+		render() {
+			return h(
+				'button',
+				{
+					'data-variant': this.variant || 'default',
+					onClick: () => this.$emit('click'),
+				},
+				this.$slots.default?.(),
+			)
+		},
+	},
 	NcCheckboxRadioSwitch: {
 		name: 'NcCheckboxRadioSwitch',
 		props: ['modelValue', 'value'],
 		emits: ['update:modelValue'],
-		render() { return h('input', { type: 'radio', 'data-format': this.value, checked: this.modelValue === this.value, onChange: () => this.$emit('update:modelValue', this.value) }) },
+		render() {
+			return h('input', {
+				type: 'radio',
+				'data-format': this.value,
+				checked: this.modelValue === this.value,
+				onChange: () => this.$emit('update:modelValue', this.value),
+			})
+		},
 	},
 }))
 
 globalThis.t = (app, text) => text
 globalThis.OC = { requestToken: 'token' }
 
-const { default: Dialog } = await import('../../src/dialogs/TaxAuthorityExportDialog.vue')
+const { default: Dialog } =
+	await import('../../src/dialogs/TaxAuthorityExportDialog.vue')
 
 let clicked = []
 
@@ -43,7 +71,9 @@ beforeEach(() => {
 	window.URL.createObjectURL = vi.fn(() => 'blob:x')
 	window.URL.revokeObjectURL = vi.fn()
 	clicked = []
-	vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function() { clicked.push(this.download) })
+	vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () {
+		clicked.push(this.download)
+	})
 })
 
 afterEach(() => {
@@ -59,8 +89,12 @@ describe('TaxAuthorityExportDialog form', () => {
 		const w = mountDialog()
 		const today = new Date()
 		const pad = (n) => String(n).padStart(2, '0')
-		expect(w.find('#bd-from').element.value).toBe(`${today.getFullYear()}-${pad(today.getMonth() + 1)}-01`)
-		expect(w.find('#bd-to').element.value).toBe(`${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`)
+		expect(w.find('#bd-from').element.value).toBe(
+			`${today.getFullYear()}-${pad(today.getMonth() + 1)}-01`,
+		)
+		expect(w.find('#bd-to').element.value).toBe(
+			`${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`,
+		)
 		expect(w.find('[data-format="xml"]').element.checked).toBe(true)
 	})
 
@@ -69,7 +103,9 @@ describe('TaxAuthorityExportDialog form', () => {
 		const w = mountDialog()
 		await w.find('#bd-from').setValue('')
 		await download(w)
-		expect(w.find('.bd-export__error').text()).toBe('Fill in both dates (the tax authority requires them).')
+		expect(w.find('.bd-export__error').text()).toBe(
+			'Fill in both dates (the tax authority requires them).',
+		)
 		expect(globalThis.fetch).not.toHaveBeenCalled()
 	})
 
@@ -79,13 +115,20 @@ describe('TaxAuthorityExportDialog form', () => {
 		await w.find('#bd-from').setValue('2026-03-10')
 		await w.find('#bd-to').setValue('2026-03-01')
 		await download(w)
-		expect(w.find('.bd-export__error').text()).toBe('The "from" date must be on or before the "to and including" date.')
+		expect(w.find('.bd-export__error').text()).toBe(
+			'The "from" date must be on or before the "to and including" date.',
+		)
 		expect(globalThis.fetch).not.toHaveBeenCalled()
 		expect(w.emitted('close')).toBeUndefined()
 	})
 
 	it('sends the chosen period and format and names the file after them', async () => {
-		globalThis.fetch = vi.fn(async () => ({ ok: true, status: 200, blob: async () => new Blob(['{}']), headers: { get: () => null } }))
+		globalThis.fetch = vi.fn(async () => ({
+			ok: true,
+			status: 200,
+			blob: async () => new Blob(['{}']),
+			headers: { get: () => null },
+		}))
 		const w = mountDialog()
 		await w.find('#bd-from').setValue('2026-01-01')
 		await w.find('#bd-to').setValue('2026-01-31')
@@ -97,17 +140,23 @@ describe('TaxAuthorityExportDialog form', () => {
 			'/index.php/apps/pipelinq/api/kassakoppeling/audit/export?from=2026-01-01&to=2026-01-31&format=json',
 			{ method: 'GET', headers: { requesttoken: 'token' } },
 		)
-		expect(clicked).toEqual(['cash-register-audit-export-2026-01-01-to-2026-01-31.json'])
+		expect(clicked).toEqual([
+			'cash-register-audit-export-2026-01-01-to-2026-01-31.json',
+		])
 		expect(window.URL.revokeObjectURL).toHaveBeenCalledWith('blob:x')
 		expect(w.emitted('close')).toHaveLength(1)
 	})
 
 	it('says the export failed when the request throws, and stays open', async () => {
-		globalThis.fetch = vi.fn(async () => { throw new Error('offline') })
+		globalThis.fetch = vi.fn(async () => {
+			throw new Error('offline')
+		})
 		const w = mountDialog()
 		await download(w)
 		await flushPromises()
-		expect(dialogs.showError).toHaveBeenCalledWith('Tax authority export failed.')
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'Tax authority export failed.',
+		)
 		expect(dialogs.showSuccess).not.toHaveBeenCalled()
 		expect(w.emitted('close')).toBeUndefined()
 	})
@@ -117,7 +166,9 @@ describe('TaxAuthorityExportDialog form', () => {
 		const w = mountDialog()
 		await download(w)
 		await flushPromises()
-		expect(dialogs.showError).toHaveBeenCalledWith('Tax authority export failed.')
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'Tax authority export failed.',
+		)
 		expect(w.emitted('close')).toBeUndefined()
 	})
 

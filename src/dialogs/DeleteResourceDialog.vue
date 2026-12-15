@@ -6,7 +6,10 @@
   @spec openspec/changes/archive/2026-06-14-appointment-booking-11-admin-ui/tasks.md
 -->
 <template>
-	<CnDialog width="confirm" :name="t('pipelinq', 'Delete resource')" @closing="$emit('cancel')">
+	<CnDialog
+		width="confirm"
+		:name="t('pipelinq', 'Delete resource')"
+		@closing="$emit('cancel')">
 		<p>
 			{{
 				t('pipelinq', 'Are you sure you want to delete "{name}"?', { name })

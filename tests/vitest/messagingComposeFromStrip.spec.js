@@ -74,7 +74,6 @@ globalThis.t = (app, text) => text
 const { default: MessagingConversationSection } =
 	await import('../../src/views/messaging/MessagingConversationSection.vue')
 
-
 async function mountOnClient() {
 	const wrapper = mount(MessagingConversationSection, {
 		props: { entityId: 'client-1', entityType: 'client' },
@@ -89,10 +88,17 @@ describe('Send a message from the contact strip', () => {
 		axiosMock.get.mockReset()
 		axiosMock.get.mockResolvedValue({ data: {} })
 		storeMock.fetchObject.mockReset()
-		storeMock.fetchObject.mockResolvedValue({ id: 'client-1', name: 'Anna de Vries' })
+		storeMock.fetchObject.mockResolvedValue({
+			id: 'client-1',
+			name: 'Anna de Vries',
+		})
 		storeMock.fetchCollection.mockReset()
 		storeMock.fetchCollection.mockImplementation((slug) =>
-			Promise.resolve(slug === 'contact' ? [{ id: 'contact-1', name: 'Anna de Vries' }] : []),
+			Promise.resolve(
+				slug === 'contact'
+					? [{ id: 'contact-1', name: 'Anna de Vries' }]
+					: [],
+			),
 		)
 	})
 
@@ -100,7 +106,9 @@ describe('Send a message from the contact strip', () => {
 		const wrapper = await mountOnClient()
 		emit('pipelinq:messaging:compose', { entityId: 'client-2' })
 		await flushPromises()
-		expect(wrapper.findComponent({ name: 'SendMessageModal' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'SendMessageModal' }).exists()).toBe(
+			false,
+		)
 		emit('pipelinq:messaging:compose', { entityId: 'client-1' })
 		await flushPromises()
 		const modal = wrapper.findComponent({ name: 'SendMessageModal' })
@@ -117,7 +125,9 @@ describe('Send a message from the contact strip', () => {
 		await flushPromises()
 		wrapper.findComponent({ name: 'SendMessageModal' }).vm.$emit('sent')
 		await flushPromises()
-		expect(seen).toHaveBeenCalledWith(expect.objectContaining({ objectId: 'client-1' }))
+		expect(seen).toHaveBeenCalledWith(
+			expect.objectContaining({ objectId: 'client-1' }),
+		)
 		wrapper.unmount()
 	})
 })

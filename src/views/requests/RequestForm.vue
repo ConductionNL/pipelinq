@@ -16,7 +16,10 @@
 				label="name"
 				:clearable="false"
 				@update:modelValue="chooseTemplate" />
-			<p v-if="templateHint" class="rf-hint" data-testid="request-form-template-hint">
+			<p
+				v-if="templateHint"
+				class="rf-hint"
+				data-testid="request-form-template-hint">
 				{{ templateHint }}
 			</p>
 		</div>
@@ -143,7 +146,9 @@
 					labelOutside
 					:clearable="true"
 					:placeholder="t('pipelinq', 'Select a category')"
-					@update:modelValue="(option) => (form.category = option ? option.value : '')" />
+					@update:modelValue="
+						(option) => (form.category = option ? option.value : '')
+					" />
 			</div>
 			<div v-else class="form-group">
 				<NcTextField
@@ -314,10 +319,10 @@
 			<span>
 				{{
 					termNote
-						|| t(
-							'pipelinq',
-							'The deadline follows from the kind of ticket and its service level. A conversation is also saved as a contact moment on this ticket.',
-						)
+					|| t(
+						'pipelinq',
+						'The deadline follows from the kind of ticket and its service level. A conversation is also saved as a contact moment on this ticket.',
+					)
 				}}
 			</span>
 		</p>
@@ -379,7 +384,11 @@ import {
 	matchingClient,
 	openTicketCounts,
 } from '../../services/clientLookups.js'
-import { createLookedUpClient, fetchBrpAccess, lookupFailed } from '../../services/clientLookupsApi.js'
+import {
+	createLookedUpClient,
+	fetchBrpAccess,
+	lookupFailed,
+} from '../../services/clientLookupsApi.js'
 import { toDateInputString, toDateObject } from '../../services/localeUtils.js'
 import { pipelineAppliesTo } from '../../services/pipelineUtils.js'
 import {
@@ -387,9 +396,17 @@ import {
 	getPriorityLabel,
 	getStatusLabel,
 } from '../../services/requestStatus.js'
-import { applyTemplate, fetchRequestTemplates, titlePlaceholder, wordList } from '../../services/requestTemplateAdmin.js'
+import {
+	applyTemplate,
+	fetchRequestTemplates,
+	titlePlaceholder,
+	wordList,
+} from '../../services/requestTemplateAdmin.js'
 import { dueDayWords, fetchTerm, termWords } from '../../services/requestTerm.js'
-import { categoryOptions, fetchTicketCategories } from '../../services/ticketCategories.js'
+import {
+	categoryOptions,
+	fetchTicketCategories,
+} from '../../services/ticketCategories.js'
 import { useObjectStore } from '../../store/modules/object.js'
 import { useRequestChannelsStore } from '../../store/modules/requestChannels.js'
 import { fieldsOr, withoutEmptyFields } from '../../utils/formFields.js'
@@ -404,7 +421,19 @@ import { fieldsOr, withoutEmptyFields } from '../../utils/formFields.js'
 function formFromRequest(request) {
 	return {
 		id: request.id,
-		...fieldsOr(request, { title: '', description: '', status: 'new', priority: 'normal', channel: null, category: '', occurredAt: null, client: null, contact: null, pipeline: null, stage: null }),
+		...fieldsOr(request, {
+			title: '',
+			description: '',
+			status: 'new',
+			priority: 'normal',
+			channel: null,
+			category: '',
+			occurredAt: null,
+			client: null,
+			contact: null,
+			pipeline: null,
+			stage: null,
+		}),
 	}
 }
 
@@ -509,7 +538,10 @@ export default {
 
 			// Value and label pairs: NcSelect draws an option's `label`, and a
 			// bare code would read as the code ("normal").
-			priorityOptions: ['low', 'normal', 'high', 'urgent'].map((value) => ({ value, label: getPriorityLabel(value) })),
+			priorityOptions: ['low', 'normal', 'high', 'urgent'].map((value) => ({
+				value,
+				label: getPriorityLabel(value),
+			})),
 
 			// Inline-create plumbing. `resolveCreate` is the promise resolver
 			// CnResourceSelect is awaiting: the picker hands control to a full
@@ -586,7 +618,11 @@ export default {
 		 * @spec openspec/specs/request-management/spec.md#requirement-a-requests-category-is-picked-from-the-tenants-category-list
 		 */
 		selectedCategory() {
-			return this.categoryChoices.find((option) => option.value === this.form.category) || null
+			return (
+				this.categoryChoices.find(
+					(option) => option.value === this.form.category,
+				) || null
+			)
 		},
 
 		/**
@@ -663,7 +699,10 @@ export default {
 		 * @spec openspec/specs/request-management/spec.md
 		 */
 		statusOptions() {
-			return this.availableStatuses.map((value) => ({ value, label: getStatusLabel(value) }))
+			return this.availableStatuses.map((value) => ({
+				value,
+				label: getStatusLabel(value),
+			}))
 		},
 
 		/**
@@ -697,7 +736,10 @@ export default {
 		 * @spec openspec/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
 		 */
 		templateChoices() {
-			return [{ uuid: '', name: t('pipelinq', 'No template') }, ...this.requestTemplates]
+			return [
+				{ uuid: '', name: t('pipelinq', 'No template') },
+				...this.requestTemplates,
+			]
 		},
 
 		/**
@@ -720,13 +762,29 @@ export default {
 				pipeline: t('pipelinq', 'Pipeline'),
 			}
 			const language = document.documentElement.lang || 'en'
-			const words = this.templateFilled.filter((key) => labels[key]).map((key) => labels[key])
-			const parts = [words.length > 0
-				? t('pipelinq', 'Fills in {fields} in advance; what you filled in yourself stays.', { fields: wordList(words, language) })
-				: t('pipelinq', 'What you filled in yourself stays.')]
-			const placeholder = this.templateFilled.includes('title') ? titlePlaceholder(this.form.title) : ''
+			const words = this.templateFilled
+				.filter((key) => labels[key])
+				.map((key) => labels[key])
+			const parts = [
+				words.length > 0
+					? t(
+							'pipelinq',
+							'Fills in {fields} in advance; what you filled in yourself stays.',
+							{ fields: wordList(words, language) },
+						)
+					: t('pipelinq', 'What you filled in yourself stays.'),
+			]
+			const placeholder = this.templateFilled.includes('title')
+				? titlePlaceholder(this.form.title)
+				: ''
 			if (placeholder !== '') {
-				parts.push(t('pipelinq', 'The title becomes "{title}", fill in the {placeholder}.', { title: this.form.title, placeholder }))
+				parts.push(
+					t(
+						'pipelinq',
+						'The title becomes "{title}", fill in the {placeholder}.',
+						{ title: this.form.title, placeholder },
+					),
+				)
 			}
 			return parts.join(' ')
 		},
@@ -744,13 +802,23 @@ export default {
 				return ''
 			}
 			const words = termWords(this.term.duration, this.term.calendar)
-			const day = dueDayWords(this.term.dueAt, document.documentElement.lang || 'en')
+			const day = dueDayWords(
+				this.term.dueAt,
+				document.documentElement.lang || 'en',
+			)
 			if (words === '' || day === '') {
 				return ''
 			}
 			return [
-				t('pipelinq', 'The term follows from the kind: a request is answered within {term}, so by {date}.', { term: words, date: day }),
-				t('pipelinq', 'A conversation is also saved as a contact moment on this ticket.'),
+				t(
+					'pipelinq',
+					'The term follows from the kind: a request is answered within {term}, so by {date}.',
+					{ term: words, date: day },
+				),
+				t(
+					'pipelinq',
+					'A conversation is also saved as a contact moment on this ticket.',
+				),
 			].join(' ')
 		},
 
@@ -784,7 +852,7 @@ export default {
 		 * @param {string} ticketType The chosen kind.
 		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
 		 */
-		'form.ticketType': function(ticketType) {
+		'form.ticketType': function (ticketType) {
 			this.loadTerm(ticketType)
 		},
 	},
@@ -836,18 +904,32 @@ export default {
 		 * @spec openspec/changes/request-dialog-client-lookups/specs/request-management/spec.md#requirement-the-new-request-dialog-finds-the-client-or-looks-them-up
 		 */
 		clientRow(client, openTickets = null) {
-			const kind = client.type === 'organization'
-				? t('pipelinq', 'Organisation')
-				: t('pipelinq', 'Resident')
-			const tickets = Number.isInteger(openTickets) && openTickets > 0
-				? (openTickets === 1
-					? t('pipelinq', '{count} open ticket', { count: openTickets })
-					: t('pipelinq', '{count} open tickets', { count: openTickets }))
-				: ''
+			const kind =
+				client.type === 'organization'
+					? t('pipelinq', 'Organisation')
+					: t('pipelinq', 'Resident')
+			const tickets =
+				Number.isInteger(openTickets) && openTickets > 0
+					? openTickets === 1
+						? t('pipelinq', '{count} open ticket', {
+								count: openTickets,
+							})
+						: t('pipelinq', '{count} open tickets', {
+								count: openTickets,
+							})
+					: ''
 			return {
 				id: client.id,
 				label: client.name || '',
-				secondary: [kind, client.address || client.place, tickets, t('pipelinq', 'Known')].filter(Boolean).join(' · '),
+				secondary: [
+					kind,
+					client.address || client.place,
+					tickets,
+					t('pipelinq', 'Known'),
+				]
+					.filter(Boolean)
+					.join(' · '),
+
 				avatar: true,
 			}
 		},
@@ -866,7 +948,10 @@ export default {
 				return {}
 			}
 			try {
-				const tickets = await this.objectStore.fetchCollectionForOptions('ticket', { client: ids, _limit: 200 })
+				const tickets = await this.objectStore.fetchCollectionForOptions(
+					'ticket',
+					{ client: ids, _limit: 200 },
+				)
 				return openTicketCounts(tickets)
 			} catch {
 				return {}
@@ -895,12 +980,17 @@ export default {
 		 */
 		async useLookedUpClient(fields, search) {
 			if (!fields.name) {
-				lookupFailed(t('pipelinq', 'The lookup gave no name to make a client from.'))
+				lookupFailed(
+					t('pipelinq', 'The lookup gave no name to make a client from.'),
+				)
 				return
 			}
 			this.lookupSaving = true
 			try {
-				const candidates = await this.objectStore.fetchCollectionForOptions('client', { ...search, _limit: 20 })
+				const candidates = await this.objectStore.fetchCollectionForOptions(
+					'client',
+					{ ...search, _limit: 20 },
+				)
 				let client = matchingClient(candidates, fields)
 				if (!client) {
 					client = await createLookedUpClient(fields)
@@ -909,7 +999,10 @@ export default {
 					lookupFailed(t('pipelinq', 'Failed to create client.'))
 					return
 				}
-				this.clientOptions = [this.clientRow(client), ...this.clientOptions.filter((o) => o.id !== client.id)]
+				this.clientOptions = [
+					this.clientRow(client),
+					...this.clientOptions.filter((o) => o.id !== client.id),
+				]
 				this.onClientChange(client.id)
 			} catch {
 				lookupFailed(t('pipelinq', 'Failed to create client.'))
@@ -929,7 +1022,10 @@ export default {
 		async onBrpPersonFound(person) {
 			this.brpDialogOpen = false
 			const fields = clientFromBrpPerson(person)
-			await this.useLookedUpClient(fields, { _search: fields.name, type: 'person' })
+			await this.useLookedUpClient(fields, {
+				_search: fields.name,
+				type: 'person',
+			})
 		},
 
 		/**
@@ -958,19 +1054,26 @@ export default {
 			const term = (query || '').trim()
 			const ticket = ++this.clientSearchTicket
 			if (term === '') {
-				this.clientOptions = this.clientOptions.filter((o) => o.id === this.form.client)
+				this.clientOptions = this.clientOptions.filter(
+					(o) => o.id === this.form.client,
+				)
 				return
 			}
 			this.clientSearching = true
 			try {
-				const found = await this.objectStore.fetchCollectionForOptions('client', { _search: term, _limit: 20 })
+				const found = await this.objectStore.fetchCollectionForOptions(
+					'client',
+					{ _search: term, _limit: 20 },
+				)
 				const clients = Array.isArray(found) ? found : []
 				if (ticket === this.clientSearchTicket) {
 					this.clientOptions = clients.map((c) => this.clientRow(c))
 				}
 				const open = await this.openTicketsOf(clients)
 				if (ticket === this.clientSearchTicket) {
-					this.clientOptions = clients.map((c) => this.clientRow(c, open[c.id] || 0))
+					this.clientOptions = clients.map((c) =>
+						this.clientRow(c, open[c.id] || 0),
+					)
 				}
 			} catch {
 				if (ticket === this.clientSearchTicket) {
@@ -996,9 +1099,15 @@ export default {
 				return
 			}
 			try {
-				const client = await this.objectStore.fetchObject('client', String(id))
+				const client = await this.objectStore.fetchObject(
+					'client',
+					String(id),
+				)
 				if (client && this.form.client === id) {
-					this.clientOptions = [this.clientRow(client), ...this.clientOptions]
+					this.clientOptions = [
+						this.clientRow(client),
+						...this.clientOptions,
+					]
 				}
 			} catch {
 				// The field then shows the id rather than failing the form.
@@ -1014,7 +1123,10 @@ export default {
 		async newClient() {
 			const created = await this.createClient('')
 			if (created && created.id) {
-				this.clientOptions = [this.clientRow(created), ...this.clientOptions.filter((o) => o.id !== created.id)]
+				this.clientOptions = [
+					this.clientRow(created),
+					...this.clientOptions.filter((o) => o.id !== created.id),
+				]
 				this.onClientChange(created.id)
 			}
 		},
@@ -1033,7 +1145,11 @@ export default {
 				this.templateFilled = []
 				return
 			}
-			const { form, filled } = applyTemplate(this.form, this.formStart, template)
+			const { form, filled } = applyTemplate(
+				this.form,
+				this.formStart,
+				template,
+			)
 			this.form = form
 			this.templateFilled = filled
 		},
@@ -1104,7 +1220,17 @@ export default {
 			this.titleTouched = true
 			if (!this.isValid) return
 
-			const data = withoutEmptyFields({ ...this.form }, ['channel', 'occurredAt', 'client', 'contact', 'pipeline', 'stage', 'category', 'assignee', 'ticketType'])
+			const data = withoutEmptyFields({ ...this.form }, [
+				'channel',
+				'occurredAt',
+				'client',
+				'contact',
+				'pipeline',
+				'stage',
+				'category',
+				'assignee',
+				'ticketType',
+			])
 
 			this.$emit('save', data)
 		},

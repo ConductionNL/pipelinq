@@ -13,11 +13,19 @@ import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { template: '<button class="nc-button"><slot name="icon" /><slot /></button>' },
-	NcNoteCard: { props: ['type'], template: '<div class="nc-note-card"><slot /></div>' },
+	NcButton: {
+		template: '<button class="nc-button"><slot name="icon" /><slot /></button>',
+	},
+	NcNoteCard: {
+		props: ['type'],
+		template: '<div class="nc-note-card"><slot /></div>',
+	},
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnWidgetWrapper: { props: ['title'], template: '<section class="cn-widget"><slot /></section>' },
+	CnWidgetWrapper: {
+		props: ['title'],
+		template: '<section class="cn-widget"><slot /></section>',
+	},
 	CnIcon: { template: '<i />' },
 }))
 vi.mock('../../src/dialogs/ConfirmDialog.vue', () => ({
@@ -28,15 +36,19 @@ vi.mock('../../src/dialogs/ConfirmDialog.vue', () => ({
 		template: '<div class="confirm-stub" />',
 	},
 }))
-vi.mock('../../src/services/posBookkeepingApi.js', () => ({ raiseJournalEntry: vi.fn() }))
+vi.mock('../../src/services/posBookkeepingApi.js', () => ({
+	raiseJournalEntry: vi.fn(),
+}))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 
-globalThis.t = (_app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
+globalThis.t = (_app, text, vars = {}) =>
+	String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
 window.OC = { isUserAdmin: () => true }
 
 const { raiseJournalEntry } = await import('../../src/services/posBookkeepingApi.js')
 const { showError, showSuccess } = await import('@nextcloud/dialogs')
-const { default: ZReportBookkeepingWidget } = await import('../../src/components/pos/ZReportBookkeepingWidget.vue')
+const { default: ZReportBookkeepingWidget } =
+	await import('../../src/components/pos/ZReportBookkeepingWidget.vue')
 
 const report = { id: 'z1', bookkeepingStatus: 'failed', transactionCount: 29 }
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
@@ -75,7 +87,11 @@ describe('passing the Z report on to shillinq again', () => {
 	})
 
 	it('confirming raises the entry and shows the record the endpoint returned until the page re-reads', async () => {
-		raiseJournalEntry.mockResolvedValue({ ...report, bookkeepingStatus: 'raised', shillinqJournalEntryId: 'je-77' })
+		raiseJournalEntry.mockResolvedValue({
+			...report,
+			bookkeepingStatus: 'raised',
+			shillinqJournalEntryId: 'je-77',
+		})
 		const wrapper = mountCard()
 
 		await wrapper.find('[data-testid="pos-eod-retry"]').trigger('click')
@@ -84,12 +100,18 @@ describe('passing the Z report on to shillinq again', () => {
 
 		expect(raiseJournalEntry).toHaveBeenCalledWith('z1')
 		expect(showSuccess).toHaveBeenCalledWith('Journal entry raised at shillinq.')
-		expect(wrapper.find('[data-testid="pos-eod-journal-id"]').text()).toBe('je-77')
-		expect(wrapper.find('[data-testid="pos-eod-bookkeeping-status"]').text()).toBe('Passed on to shillinq')
+		expect(wrapper.find('[data-testid="pos-eod-journal-id"]').text()).toBe(
+			'je-77',
+		)
+		expect(
+			wrapper.find('[data-testid="pos-eod-bookkeeping-status"]').text(),
+		).toBe('Passed on to shillinq')
 		expect(wrapper.find('[data-testid="pos-eod-retry"]').exists()).toBe(false)
 
 		await wrapper.setProps({ objectData: { ...report } })
-		expect(wrapper.find('[data-testid="pos-eod-journal-id"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="pos-eod-journal-id"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('an empty answer keeps the page record; the report id is used without a page id', async () => {
@@ -100,24 +122,34 @@ describe('passing the Z report on to shillinq again', () => {
 
 		expect(raiseJournalEntry).toHaveBeenCalledWith('z1')
 		expect(showSuccess).toHaveBeenCalled()
-		expect(wrapper.find('[data-testid="pos-eod-bookkeeping-status"]').text()).toBe('Failed')
+		expect(
+			wrapper.find('[data-testid="pos-eod-bookkeeping-status"]').text(),
+		).toBe('Failed')
 		expect(wrapper.vm.busy).toBe(false)
 	})
 
 	it('a refusal shows the server message, or a plain one without it', async () => {
-		raiseJournalEntry.mockRejectedValueOnce({ response: { data: { error: 'Day is already closed' } } })
+		raiseJournalEntry.mockRejectedValueOnce({
+			response: { data: { error: 'Day is already closed' } },
+		})
 		raiseJournalEntry.mockRejectedValueOnce(new Error('network'))
 		const wrapper = mountCard()
 
 		await wrapper.vm.performRetry()
 		await wrapper.vm.performRetry()
 
-		expect(showError.mock.calls).toEqual([['Day is already closed'], ['Raise failed.']])
+		expect(showError.mock.calls).toEqual([
+			['Day is already closed'],
+			['Raise failed.'],
+		])
 		expect(wrapper.vm.busy).toBe(false)
 	})
 
 	it('without any id nothing is raised', async () => {
-		const wrapper = mountCard({ bookkeepingStatus: 'failed', transactionCount: 3 }, '')
+		const wrapper = mountCard(
+			{ bookkeepingStatus: 'failed', transactionCount: 3 },
+			'',
+		)
 
 		await wrapper.vm.performRetry()
 
@@ -131,7 +163,8 @@ describe('passing the Z report on to shillinq again', () => {
 			bookkeepingFailedAt: '2026-11-13T09:30:00Z',
 		})
 
-		expect(wrapper.find('[data-testid="pos-eod-bookkeeping-status"]').text())
-			.toMatch(/^Failed: no shillinq connection is set up at .+$/)
+		expect(
+			wrapper.find('[data-testid="pos-eod-bookkeeping-status"]').text(),
+		).toMatch(/^Failed: no shillinq connection is set up at .+$/)
 	})
 })

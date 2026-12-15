@@ -18,22 +18,67 @@ const api = vi.hoisted(() => ({ fetchPerformance: vi.fn() }))
 vi.mock('../../src/services/socialApi.js', () => api)
 
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDataTable: { name: 'CnDataTable', props: ['columns', 'rows', 'loading', 'sortKey', 'sortOrder', 'emptyText', 'rowKey'], emits: ['sort'], render: () => h('div') },
+	CnDataTable: {
+		name: 'CnDataTable',
+		props: [
+			'columns',
+			'rows',
+			'loading',
+			'sortKey',
+			'sortOrder',
+			'emptyText',
+			'rowKey',
+		],
+		emits: ['sort'],
+		render: () => h('div'),
+	},
 }))
 vi.mock('@nextcloud/vue', () => ({
-	NcNoteCard: { name: 'NcNoteCard', props: ['type'], render() { return h('div', { class: 'note' }, this.$slots.default?.()) } },
-	NcSelect: { name: 'NcSelect', props: ['modelValue', 'options'], emits: ['update:modelValue'], render: () => h('div') },
+	NcNoteCard: {
+		name: 'NcNoteCard',
+		props: ['type'],
+		render() {
+			return h('div', { class: 'note' }, this.$slots.default?.())
+		},
+	},
+	NcSelect: {
+		name: 'NcSelect',
+		props: ['modelValue', 'options'],
+		emits: ['update:modelValue'],
+		render: () => h('div'),
+	},
 }))
 
-globalThis.t = (_app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
+globalThis.t = (_app, text, vars = {}) =>
+	String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
 
-const { default: SocialPerformanceView } = await import('../../src/views/social/SocialPerformanceView.vue')
+const { default: SocialPerformanceView } =
+	await import('../../src/views/social/SocialPerformanceView.vue')
 
 const ranking = [
-	{ publicationId: 'a', network: 'x', publishedAt: '2026-03-01T10:00:00Z', followerCount: 50, engagementRate: 0.02, metrics: { views: 300, likes: 4, comments: 1, shares: 9 } },
-	{ publicationId: 'b', network: 'bluesky', publishedAt: '2026-01-01T10:00:00Z', followerCount: 900, engagementRate: 0.08, metrics: { views: 100, likes: 7 } },
+	{
+		publicationId: 'a',
+		network: 'x',
+		publishedAt: '2026-03-01T10:00:00Z',
+		followerCount: 50,
+		engagementRate: 0.02,
+		metrics: { views: 300, likes: 4, comments: 1, shares: 9 },
+	},
+	{
+		publicationId: 'b',
+		network: 'bluesky',
+		publishedAt: '2026-01-01T10:00:00Z',
+		followerCount: 900,
+		engagementRate: 0.08,
+		metrics: { views: 100, likes: 7 },
+	},
 	{ publicationId: 'c', network: 'mastodon', followerCount: 10, metrics: {} },
-	{ publicationId: 'd', network: 'linkedin', publishedAt: '2026-02-01T10:00:00Z', engagementRate: 0.05 },
+	{
+		publicationId: 'd',
+		network: 'linkedin',
+		publishedAt: '2026-02-01T10:00:00Z',
+		engagementRate: 0.05,
+	},
 ]
 
 /**
@@ -42,7 +87,9 @@ const ranking = [
  * @return {Promise<object>} The wrapper.
  */
 async function loaded() {
-	const wrapper = mount(SocialPerformanceView, { global: { mocks: { t: globalThis.t } } })
+	const wrapper = mount(SocialPerformanceView, {
+		global: { mocks: { t: globalThis.t } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -52,7 +99,10 @@ async function loaded() {
  * @return {Array<string>} The row ids in table order.
  */
 function order(wrapper) {
-	return wrapper.findComponent({ name: 'CnDataTable' }).props('rows').map((row) => row.id)
+	return wrapper
+		.findComponent({ name: 'CnDataTable' })
+		.props('rows')
+		.map((row) => row.id)
 }
 
 beforeEach(() => {
@@ -67,8 +117,30 @@ describe('loading', () => {
 		expect(api.fetchPerformance).toHaveBeenCalledTimes(1)
 		expect(wrapper.vm.loading).toBe(false)
 		const rows = wrapper.vm.tableRows
-		expect(rows[0]).toEqual({ id: 'a', network: 'x', publishedAt: '2026-03-01T10:00:00Z', views: 300, likes: 4, comments: 1, shares: 9, followerCount: 50, engagementRate: 0.02, source: ranking[0] })
-		expect(rows[2]).toEqual({ id: 'c', network: 'mastodon', publishedAt: '', views: 0, likes: 0, comments: 0, shares: 0, followerCount: 10, engagementRate: null, source: ranking[2] })
+		expect(rows[0]).toEqual({
+			id: 'a',
+			network: 'x',
+			publishedAt: '2026-03-01T10:00:00Z',
+			views: 300,
+			likes: 4,
+			comments: 1,
+			shares: 9,
+			followerCount: 50,
+			engagementRate: 0.02,
+			source: ranking[0],
+		})
+		expect(rows[2]).toEqual({
+			id: 'c',
+			network: 'mastodon',
+			publishedAt: '',
+			views: 0,
+			likes: 0,
+			comments: 0,
+			shares: 0,
+			followerCount: 10,
+			engagementRate: null,
+			source: ranking[2],
+		})
 		expect(rows[3].followerCount).toBe(0)
 	})
 
@@ -106,17 +178,24 @@ describe('sorting', () => {
 
 	it('sorts by a second-line value offered in the sort menu', async () => {
 		const wrapper = await loaded()
-		wrapper.findAllComponents({ name: 'NcSelect' })[0].vm.$emit('update:modelValue', 'followerCount')
+		wrapper
+			.findAllComponents({ name: 'NcSelect' })[0]
+			.vm.$emit('update:modelValue', 'followerCount')
 		await flushPromises()
 
-		expect([wrapper.vm.sortKey, wrapper.vm.sortOrder]).toEqual(['followerCount', 'desc'])
+		expect([wrapper.vm.sortKey, wrapper.vm.sortOrder]).toEqual([
+			'followerCount',
+			'desc',
+		])
 		expect(order(wrapper)).toEqual(['b', 'a', 'c', 'd'])
 	})
 
 	it('flips the direction from the order menu', async () => {
 		const wrapper = await loaded()
 		wrapper.vm.onSort({ key: 'views', order: 'desc' })
-		wrapper.findAllComponents({ name: 'NcSelect' })[1].vm.$emit('update:modelValue', 'asc')
+		wrapper
+			.findAllComponents({ name: 'NcSelect' })[1]
+			.vm.$emit('update:modelValue', 'asc')
 		await flushPromises()
 
 		expect(order(wrapper)).toEqual(['c', 'd', 'b', 'a'])
@@ -135,16 +214,28 @@ describe('sorting', () => {
 		const wrapper = await loaded()
 
 		expect(wrapper.vm.sortOptions.map((option) => option.value)).toEqual([
-			'network', 'publishedAt', 'views', 'likes', 'comments', 'shares', 'followerCount', 'engagementRate',
+			'network',
+			'publishedAt',
+			'views',
+			'likes',
+			'comments',
+			'shares',
+			'followerCount',
+			'engagementRate',
 		])
-		expect(wrapper.vm.orderOptions.map((option) => option.value)).toEqual(['asc', 'desc'])
+		expect(wrapper.vm.orderOptions.map((option) => option.value)).toEqual([
+			'asc',
+			'desc',
+		])
 	})
 })
 
 describe('cells', () => {
 	it('shows the follower count under the rate and the rate as a percentage or a hyphen', async () => {
 		const wrapper = await loaded()
-		const rateColumn = wrapper.vm.columns.find((column) => column.key === 'engagementRate')
+		const rateColumn = wrapper.vm.columns.find(
+			(column) => column.key === 'engagementRate',
+		)
 
 		expect(rateColumn.secondary({ followerCount: 900 })).toBe('Followers: 900')
 		expect(wrapper.vm.rate({ engagementRate: 0.0812 })).toBe('8.12%')
@@ -156,6 +247,8 @@ describe('cells', () => {
 
 		expect(wrapper.vm.formatDate('not a date')).toBe('not a date')
 		expect(wrapper.vm.formatDate('')).toBe('')
-		expect(wrapper.vm.formatDate('2026-03-01T10:00:00Z')).toBe(new Date('2026-03-01T10:00:00Z').toLocaleString())
+		expect(wrapper.vm.formatDate('2026-03-01T10:00:00Z')).toBe(
+			new Date('2026-03-01T10:00:00Z').toLocaleString(),
+		)
 	})
 })

@@ -24,7 +24,10 @@ vi.mock('@conduction/nextcloud-vue', () => {
 		name,
 		inheritAttrs: false,
 		render() {
-			return h('div', { 'data-name': name }, [this.$slots.header?.(), this.$slots.default?.()])
+			return h('div', { 'data-name': name }, [
+				this.$slots.header?.(),
+				this.$slots.default?.(),
+			])
 		},
 	})
 	return {
@@ -45,7 +48,8 @@ vi.mock('@nextcloud/vue', () => ({
 
 globalThis.t = (_app, text) => text
 
-const { default: ExportRunDetail } = await import('../../src/views/export/ExportRunDetail.vue')
+const { default: ExportRunDetail } =
+	await import('../../src/views/export/ExportRunDetail.vue')
 
 /**
  * Mount the page.
@@ -58,7 +62,13 @@ function mountPage(props = {}, params = {}) {
 	const push = vi.fn()
 	const wrapper = mount(ExportRunDetail, {
 		props,
-		global: { mocks: { t: (_app, text) => text, $router: { push }, $route: { params } } },
+		global: {
+			mocks: {
+				t: (_app, text) => text,
+				$router: { push },
+				$route: { params },
+			},
+		},
 	})
 	return { wrapper, push }
 }
@@ -83,9 +93,19 @@ describe('ExportRunDetail loading', () => {
 		exportApi.getRun.mockResolvedValue({
 			run: {
 				status: 'succeeded',
-				fileManifestJson: [{ path: 'a.csv', size_bytes: 10, rows_in_file: 2, sha256: 'abc', upload_status: 'ok' }],
+				fileManifestJson: [
+					{
+						path: 'a.csv',
+						size_bytes: 10,
+						rows_in_file: 2,
+						sha256: 'abc',
+						upload_status: 'ok',
+					},
+				],
 			},
-			snapshots: [{ pipelinqSchemaName: 'lead', comparedToPrevious: ['added: score'] }],
+			snapshots: [
+				{ pipelinqSchemaName: 'lead', comparedToPrevious: ['added: score'] },
+			],
 		})
 		const { wrapper } = mountPage({}, { id: 'r-1' })
 		await flushPromises()
@@ -101,12 +121,17 @@ describe('ExportRunDetail loading', () => {
 
 	it('prefers the explicit prop over the route', () => {
 		exportApi.getRun.mockResolvedValue({})
-		const { wrapper } = mountPage({ exportRunId: 'p-1', id: 'p-2' }, { id: 'r-1' })
+		const { wrapper } = mountPage(
+			{ exportRunId: 'p-1', id: 'p-2' },
+			{ id: 'r-1' },
+		)
 		expect(wrapper.vm.runId).toBe('p-1')
 	})
 
 	it('treats a missing run, snapshots or manifest as empty', async () => {
-		exportApi.getRun.mockResolvedValue({ run: { fileManifestJson: 'not-a-list' } })
+		exportApi.getRun.mockResolvedValue({
+			run: { fileManifestJson: 'not-a-list' },
+		})
 		const { wrapper } = mountPage({ id: 'r-1' })
 		await flushPromises()
 		expect(wrapper.vm.manifest).toEqual([])

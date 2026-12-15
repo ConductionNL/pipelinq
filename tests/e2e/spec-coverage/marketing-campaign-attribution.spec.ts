@@ -371,9 +371,14 @@ test.describe('Search queries page', () => {
 		// the empty state that points to the settings. Each branch asserts its
 		// own outcome.
 		const read = await page.evaluate(async () => {
-			const res = await fetch('/index.php/apps/pipelinq/api/marketing/search-queries', {
-				headers: { requesttoken: (window as any).OC?.requestToken || '' },
-			})
+			const res = await fetch(
+				'/index.php/apps/pipelinq/api/marketing/search-queries',
+				{
+					headers: {
+						requesttoken: (window as any).OC?.requestToken || '',
+					},
+				},
+			)
 			return { status: res.status, json: await res.json() }
 		})
 		expect(read.status).toBe(200)

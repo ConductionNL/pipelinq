@@ -32,17 +32,36 @@ vi.mock('../../src/modals/ExportTestRunModal.vue', () => ({
 	default: { name: 'ExportTestRunModal', render: () => h('div') },
 }))
 vi.mock('@conduction/nextcloud-vue', () => {
-	const stub = (name) => ({ name, inheritAttrs: false, render() { return h('div', { 'data-name': name }, this.$slots.default?.()) } })
+	const stub = (name) => ({
+		name,
+		inheritAttrs: false,
+		render() {
+			return h('div', { 'data-name': name }, this.$slots.default?.())
+		},
+	})
 	return { CnDetailCard: stub('CnDetailCard'), CnDetailPage: stub('CnDetailPage') }
 })
 vi.mock('@nextcloud/vue', () => {
-	const stub = (name) => ({ name, inheritAttrs: false, render() { return h('div', { 'data-name': name }, this.$slots.default?.()) } })
-	return { NcButton: stub('NcButton'), NcSelect: stub('NcSelect'), NcTextField: stub('NcTextField') }
+	const stub = (name) => ({
+		name,
+		inheritAttrs: false,
+		render() {
+			return h('div', { 'data-name': name }, this.$slots.default?.())
+		},
+	})
+	return {
+		NcButton: stub('NcButton'),
+		NcSelect: stub('NcSelect'),
+		NcTextField: stub('NcTextField'),
+	}
 })
 
-const { default: ExportJobForm } = await import('../../src/views/export/ExportJobForm.vue')
+const { default: ExportJobForm } =
+	await import('../../src/views/export/ExportJobForm.vue')
 
-const translate = (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? '')
+function translate(_app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? '')
+}
 
 /**
  * Mount the form with a router mock.
@@ -58,17 +77,31 @@ function mountForm(params = {}) {
 	return { wrapper, push }
 }
 
-const TEAM_LEADS = { id: 'teamleads', type: 'group', label: 'Team leads', icon: 'icon-group' }
+const TEAM_LEADS = {
+	id: 'teamleads',
+	type: 'group',
+	label: 'Team leads',
+	icon: 'icon-group',
+}
 
 beforeEach(() => {
 	vi.useFakeTimers()
-	for (const fn of [...Object.values(store), ...Object.values(dialogs), exportApi.describeSchedule, searchAssignees]) {
+	for (const fn of [
+		...Object.values(store),
+		...Object.values(dialogs),
+		exportApi.describeSchedule,
+		searchAssignees,
+	]) {
 		fn.mockReset()
 	}
 	store.fetchCollection.mockResolvedValue(undefined)
 	store.getCollection.mockReturnValue([])
 	store.saveObject.mockResolvedValue({ id: 'saved-1' })
-	exportApi.describeSchedule.mockResolvedValue({ expression: '0 7 * * 1', description: 'Every Monday at 07:00', valid: true })
+	exportApi.describeSchedule.mockResolvedValue({
+		expression: '0 7 * * 1',
+		description: 'Every Monday at 07:00',
+		valid: true,
+	})
 })
 
 afterEach(() => {
@@ -89,7 +122,11 @@ describe('ExportJobForm mail delivery', () => {
 	})
 
 	it('keeps the expression when it has no words', async () => {
-		exportApi.describeSchedule.mockResolvedValue({ expression: 'x', description: '', valid: false })
+		exportApi.describeSchedule.mockResolvedValue({
+			expression: 'x',
+			description: '',
+			valid: false,
+		})
 		const { wrapper } = mountForm()
 		vi.advanceTimersByTime(300)
 		await flushPromises()
@@ -107,10 +144,14 @@ describe('ExportJobForm mail delivery', () => {
 		wrapper.vm.delivery = 'mail'
 		await wrapper.vm.onRecipientSearch('team')
 		expect(searchAssignees).toHaveBeenCalledWith('team')
-		expect(wrapper.vm.recipientOptions.map((o) => o.key)).toEqual(['group:teamleads'])
+		expect(wrapper.vm.recipientOptions.map((o) => o.key)).toEqual([
+			'group:teamleads',
+		])
 		wrapper.vm.onRecipientsSelect(wrapper.vm.recipientOptions)
 		expect(wrapper.vm.recipients).toEqual([{ type: 'group', id: 'teamleads' }])
-		expect(wrapper.vm.scheduleSummary).toBe('Every Monday at 07:00 to Team leads')
+		expect(wrapper.vm.scheduleSummary).toBe(
+			'Every Monday at 07:00 to Team leads',
+		)
 	})
 
 	it('refuses to save a mailed report without recipients', async () => {
@@ -119,7 +160,9 @@ describe('ExportJobForm mail delivery', () => {
 		wrapper.vm.model.name = 'Open tickets'
 		wrapper.vm.delivery = 'mail'
 		await wrapper.vm.save()
-		expect(dialogs.showError).toHaveBeenCalledWith('Choose at least one recipient')
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'Choose at least one recipient',
+		)
 		expect(store.saveObject).not.toHaveBeenCalled()
 	})
 
@@ -158,16 +201,28 @@ describe('ExportJobForm mail delivery', () => {
 	it('opens an existing mailed job with its recipients and updates its destination', async () => {
 		store.getCollection.mockReturnValue([
 			{ id: 'w-1', name: 'Warehouse', type: 's3', validationStatus: 'valid' },
-			{ id: 'm-1', name: 'Mail: Open tickets', type: 'mail', recipients: [{ type: 'user', id: 'anna' }] },
+			{
+				id: 'm-1',
+				name: 'Mail: Open tickets',
+				type: 'mail',
+				recipients: [{ type: 'user', id: 'anna' }],
+			},
 		])
-		store.fetchObject.mockResolvedValue({ name: 'Open tickets', destinationId: 'm-1', enabled: false })
+		store.fetchObject.mockResolvedValue({
+			name: 'Open tickets',
+			destinationId: 'm-1',
+			enabled: false,
+		})
 		const { wrapper } = mountForm({ id: 'job-1' })
 		await flushPromises()
 		expect(wrapper.vm.delivery).toBe('mail')
 		expect(wrapper.vm.recipients).toEqual([{ type: 'user', id: 'anna' }])
 		expect(wrapper.vm.destinationOptions.map((o) => o.id)).toEqual(['w-1'])
 		await wrapper.vm.save()
-		expect(store.saveObject.mock.calls[0][1]).toMatchObject({ id: 'm-1', type: 'mail' })
+		expect(store.saveObject.mock.calls[0][1]).toMatchObject({
+			id: 'm-1',
+			type: 'mail',
+		})
 		const job = store.saveObject.mock.calls[1][1]
 		expect(job.id).toBe('job-1')
 		expect(job.destinationId).toBe('m-1')

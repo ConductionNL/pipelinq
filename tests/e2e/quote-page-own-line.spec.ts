@@ -20,7 +20,11 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -41,7 +45,9 @@ const made: Array<{ schema: string; id: string }> = []
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid)
+	return String(
+		row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid,
+	)
 }
 
 /**
@@ -51,9 +57,15 @@ function idOf(row: Record<string, unknown>): string {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	made.push({ schema, id })
 	return id
@@ -79,9 +91,13 @@ async function createLead(title: string): Promise<string> {
  * @return The lines.
  */
 async function linesOf(quoteId: string): Promise<Array<Record<string, unknown>>> {
-	const response = await api.get(`${OR}/salesQuoteLine`, { params: { quote: quoteId, _limit: '20' } })
+	const response = await api.get(`${OR}/salesQuoteLine`, {
+		params: { quote: quoteId, _limit: '20' },
+	})
 	expect(response.ok()).toBeTruthy()
-	const rows = ((await response.json()).results ?? []) as Array<Record<string, unknown>>
+	const rows = ((await response.json()).results ?? []) as Array<
+		Record<string, unknown>
+	>
 	for (const row of rows) {
 		if (!made.some((m) => m.id === idOf(row))) {
 			made.push({ schema: 'salesQuoteLine', id: idOf(row) })
@@ -114,13 +130,19 @@ async function openLines(page: Page, quoteId: string): Promise<Locator> {
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
 	const main = page.locator('main')
-	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({ timeout: 60_000 })
+	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({
+		timeout: 60_000,
+	})
 	return main
 }
 
 test.describe('the quote page of a draft', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -130,10 +152,16 @@ test.describe('the quote page of a draft', () => {
 		await api.dispose()
 	})
 
-	test('"Add own line" on a draft quote stores a line with its own description and price and no product', async ({ page }) => {
+	test('"Add own line" on a draft quote stores a line with its own description and price and no product', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const leadId = await createLead(`E2E-QOWN-${RUN}`)
-		const quoteId = await create('salesQuote', { title: `E2E own line ${RUN}`, lead: leadId, vatRate: 21, })
+		const quoteId = await create('salesQuote', {
+			title: `E2E own line ${RUN}`,
+			lead: leadId,
+			vatRate: 21,
+		})
 		const main = await openLines(page, quoteId)
 		await expect(main.getByText('No lines yet.', { exact: false })).toBeVisible()
 
@@ -141,15 +169,28 @@ test.describe('the quote page of a draft', () => {
 		const dialog = page.getByRole('dialog').last()
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
 		const description = `Montage op locatie ${RUN}`
-		await dialog.getByLabel(/^Description/).first().fill(description)
-		await dialog.getByLabel(/^Quantity/).first().fill('2')
-		await dialog.getByLabel(/^(Unit price|Price per unit)/).first().fill('75')
+		await dialog
+			.getByLabel(/^Description/)
+			.first()
+			.fill(description)
+		await dialog
+			.getByLabel(/^Quantity/)
+			.first()
+			.fill('2')
+		await dialog
+			.getByLabel(/^(Unit price|Price per unit)/)
+			.first()
+			.fill('75')
 		await dialog.getByRole('button', { name: /^(Save|Create|Add)$/ }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 30_000 })
 
 		// The row is on the page, and stored without a product reference.
-		await expect(main.getByRole('row').filter({ hasText: description })).toBeVisible({ timeout: 30_000 })
-		await expect.poll(async () => (await linesOf(quoteId)).length, { timeout: 15_000 }).toBe(1)
+		await expect(
+			main.getByRole('row').filter({ hasText: description }),
+		).toBeVisible({ timeout: 30_000 })
+		await expect
+			.poll(async () => (await linesOf(quoteId)).length, { timeout: 15_000 })
+			.toBe(1)
 		const [line] = await linesOf(quoteId)
 		expect(line.description).toBe(description)
 		expect(line.kind).toBe('own')
@@ -157,10 +198,16 @@ test.describe('the quote page of a draft', () => {
 		expect(Number(line.unitPrice)).toBe(75)
 	})
 
-	test('"Send to client" on a quote without lines is refused with a message and the quote stays a draft', async ({ page }) => {
+	test('"Send to client" on a quote without lines is refused with a message and the quote stays a draft', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const leadId = await createLead(`E2E-QEMPTY-${RUN}`)
-		const quoteId = await create('salesQuote', { title: `E2E empty ${RUN}`, lead: leadId, vatRate: 21 })
+		const quoteId = await create('salesQuote', {
+			title: `E2E empty ${RUN}`,
+			lead: leadId,
+			vatRate: 21,
+		})
 		const main = await openLines(page, quoteId)
 		await expect(main.getByText('No lines yet.', { exact: false })).toBeVisible()
 
@@ -168,12 +215,25 @@ test.describe('the quote page of a draft', () => {
 		// The action asks first; the confirm dialog's own button sends.
 		const confirm = page.getByRole('dialog').last()
 		await expect(confirm).toBeVisible({ timeout: 15_000 })
-		await confirm.getByRole('button', { name: /^(Send to client|Confirm|OK|Yes|Continue)$/ }).click()
+		await confirm
+			.getByRole('button', {
+				name: /^(Send to client|Confirm|OK|Yes|Continue)$/,
+			})
+			.click()
 
-		await expect(page.getByText('Cannot send a quote without line items').filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page
+				.getByText('Cannot send a quote without line items')
+				.filter({ visible: true })
+				.first(),
+		).toBeVisible({ timeout: 30_000 })
 		expect(await statusOf(quoteId)).toBe('draft')
 		await page.reload()
-		await expect(page.locator('main').getByRole('heading', { name: 'Lines' })).toBeVisible({ timeout: 60_000 })
-		await expect(page.getByRole('button', { name: 'Send to client' })).toBeVisible()
+		await expect(
+			page.locator('main').getByRole('heading', { name: 'Lines' }),
+		).toBeVisible({ timeout: 60_000 })
+		await expect(
+			page.getByRole('button', { name: 'Send to client' }),
+		).toBeVisible()
 	})
 })

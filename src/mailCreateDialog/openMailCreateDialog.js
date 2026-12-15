@@ -18,7 +18,12 @@ import bundledManifest from '../manifest.json'
 import pinia from '../pinia.js'
 import registry from '../registry.js'
 import { actionFromMail, mailCreateAction } from './kinds.js'
-import { defaultLeadPipeline, readMessage, senderAddress, senderParty } from './mailContext.js'
+import {
+	defaultLeadPipeline,
+	readMessage,
+	senderAddress,
+	senderParty,
+} from './mailContext.js'
 
 /**
  * What the mail tells the form beyond the panel's filled template: the sender's
@@ -78,5 +83,8 @@ export async function openMailCreateDialog(kind, context) {
 	const values = await mailValues(kind, message)
 	// The library mounts the action's dialog without its button bar and
 	// resolves with the created record, or null when it closes without one.
-	return openActionForm(actionFromMail(action, { ...values, ...(context?.initialData || {}) }), { setup: installPageContext })
+	return openActionForm(
+		actionFromMail(action, { ...values, ...(context?.initialData || {}) }),
+		{ setup: installPageContext },
+	)
 }

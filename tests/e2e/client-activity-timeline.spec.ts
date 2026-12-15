@@ -46,9 +46,15 @@ const made: Array<{ schema: string; id: string }> = []
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id)
 	made.push({ schema, id })
@@ -61,9 +67,19 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  * @param name The client's name, after the run prefix.
  * @return The client's id and the three moment titles, oldest first.
  */
-async function clientWithMoments(name: string): Promise<{ id: string; titles: string[] }> {
-	const id = await create('client', { name: `${RUN} ${name}`, type: 'person', contactsUid: `e2e-cat-${RUN}-${made.length}` })
-	const titles = [`${RUN} Eerste gesprek`, `${RUN} Tweede gesprek`, `${RUN} Derde gesprek`]
+async function clientWithMoments(
+	name: string,
+): Promise<{ id: string; titles: string[] }> {
+	const id = await create('client', {
+		name: `${RUN} ${name}`,
+		type: 'person',
+		contactsUid: `e2e-cat-${RUN}-${made.length}`,
+	})
+	const titles = [
+		`${RUN} Eerste gesprek`,
+		`${RUN} Tweede gesprek`,
+		`${RUN} Derde gesprek`,
+	]
 	const days = ['2026-11-03', '2026-11-04', '2026-11-05']
 	for (const index of [1, 0, 2]) {
 		await create('ticket', {
@@ -107,7 +123,11 @@ function entries(timeline: Locator): Locator {
 
 test.describe('the activity timeline on a client page', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -117,7 +137,9 @@ test.describe('the activity timeline on a client page', () => {
 		await api.dispose()
 	})
 
-	test('lists every interaction newest first, each with its time, kind and description', async ({ page }) => {
+	test('lists every interaction newest first, each with its time, kind and description', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		const { id, titles } = await clientWithMoments('Jan de Vries')
 
@@ -133,11 +155,15 @@ test.describe('the activity timeline on a client page', () => {
 		await expect(entries(timeline).nth(2)).toContainText(/Nov 3.*contact moment/)
 		// Each entry carries the icon of its kind.
 		for (let index = 0; index < 3; index++) {
-			await expect(entries(timeline).nth(index).locator('svg').first()).toBeVisible()
+			await expect(
+				entries(timeline).nth(index).locator('svg').first(),
+			).toBeVisible()
 		}
 	})
 
-	test('a note typed on the page is added to the timeline and is still there after a reload', async ({ page }) => {
+	test('a note typed on the page is added to the timeline and is still there after a reload', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		const { id, titles } = await clientWithMoments('Piet Jansen')
 		const text = `${RUN} Telefonisch gesproken, klant is geinteresseerd in uitbreiding`
@@ -147,7 +173,10 @@ test.describe('the activity timeline on a client page', () => {
 
 		// The note box sits at the top of the timeline, ready to type in.
 		await expect(timeline.getByTestId('cn-note-composer')).toBeVisible()
-		await timeline.getByTestId('cn-note-composer').getByRole('textbox').fill(text)
+		await timeline
+			.getByTestId('cn-note-composer')
+			.getByRole('textbox')
+			.fill(text)
 		await timeline.getByRole('button', { name: 'Add note' }).click()
 
 		await expect(entries(timeline)).toHaveCount(4, { timeout: 30_000 })
@@ -162,14 +191,19 @@ test.describe('the activity timeline on a client page', () => {
 		await expect(entries(reloaded).first()).toContainText(text)
 	})
 
-	test('the type chips narrow the timeline to one kind of entry and All brings the rest back', async ({ page }) => {
+	test('the type chips narrow the timeline to one kind of entry and All brings the rest back', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		const { id, titles } = await clientWithMoments('Maria Bakker')
 		const text = `${RUN} Offerte verstuurd per post`
 
 		const timeline = await openTimeline(page, id)
 		await expect(entries(timeline)).toHaveCount(3, { timeout: 30_000 })
-		await timeline.getByTestId('cn-note-composer').getByRole('textbox').fill(text)
+		await timeline
+			.getByTestId('cn-note-composer')
+			.getByRole('textbox')
+			.fill(text)
 		await timeline.getByRole('button', { name: 'Add note' }).click()
 		await expect(entries(timeline)).toHaveCount(4, { timeout: 30_000 })
 
@@ -191,17 +225,26 @@ test.describe('the activity timeline on a client page', () => {
 		await expect(entries(timeline)).toHaveCount(4, { timeout: 30_000 })
 	})
 
-	test('a note and a contact moment are drawn with different icons', async ({ page }) => {
+	test('a note and a contact moment are drawn with different icons', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		const { id } = await clientWithMoments('Fatima El Idrissi')
 
 		const timeline = await openTimeline(page, id)
 		await expect(entries(timeline)).toHaveCount(3, { timeout: 30_000 })
-		await timeline.getByTestId('cn-note-composer').getByRole('textbox').fill(`${RUN} Een notitie`)
+		await timeline
+			.getByTestId('cn-note-composer')
+			.getByRole('textbox')
+			.fill(`${RUN} Een notitie`)
 		await timeline.getByRole('button', { name: 'Add note' }).click()
 		await expect(entries(timeline)).toHaveCount(4, { timeout: 30_000 })
 
-		const icon = async (row: Locator): Promise<string> => (await row.locator('.cn-timeline-widget__feed-icon svg path').first().getAttribute('d')) ?? ''
+		const icon = async (row: Locator): Promise<string> =>
+			(await row
+				.locator('.cn-timeline-widget__feed-icon svg path')
+				.first()
+				.getAttribute('d')) ?? ''
 		const noteIcon = await icon(entries(timeline).first())
 		const momentIcon = await icon(entries(timeline).nth(1))
 		expect(noteIcon).not.toBe('')

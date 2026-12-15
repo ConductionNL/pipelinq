@@ -27,12 +27,15 @@ describe('admin manager lists', () => {
 		['views/settings/ProductCategoryManager.vue', 'category-item', 'cat.id'],
 		['components/admin/AgentProfileSettings.vue', 'agent-item', 'profile.id'],
 		['components/admin/SkillSettings.vue', 'skill-item', 'skill.id'],
-	])('%s marks a row as a flat settings row unless it is being edited', (file, cls, id) => {
-		const source = read(file)
-		const at = source.indexOf(`class="${cls}"`)
-		const tag = source.slice(at, source.indexOf('>', at))
+	])(
+		'%s marks a row as a flat settings row unless it is being edited',
+		(file, cls, id) => {
+			const source = read(file)
+			const at = source.indexOf(`class="${cls}"`)
+			const tag = source.slice(at, source.indexOf('>', at))
 
-		expect(at).toBeGreaterThan(-1)
-		expect(tag).toContain(`'cn-settings-row': editingId !== ${id}`)
-	})
+			expect(at).toBeGreaterThan(-1)
+			expect(tag).toContain(`'cn-settings-row': editingId !== ${id}`)
+		},
+	)
 })

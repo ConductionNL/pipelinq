@@ -32,16 +32,29 @@ describe('bookingPortalApi', () => {
 	})
 
 	it('finds a service by slug or by id, and null when neither matches', async () => {
-		axios.get.mockResolvedValue({ data: [{ id: 's1', slug: 'intake' }, { id: 's2', slug: 'other' }] })
-		expect(await api.fetchServiceBySlug('intake')).toEqual({ id: 's1', slug: 'intake' })
-		expect(await api.fetchServiceBySlug('s2')).toEqual({ id: 's2', slug: 'other' })
+		axios.get.mockResolvedValue({
+			data: [
+				{ id: 's1', slug: 'intake' },
+				{ id: 's2', slug: 'other' },
+			],
+		})
+		expect(await api.fetchServiceBySlug('intake')).toEqual({
+			id: 's1',
+			slug: 'intake',
+		})
+		expect(await api.fetchServiceBySlug('s2')).toEqual({
+			id: 's2',
+			slug: 'other',
+		})
 		expect(await api.fetchServiceBySlug('missing')).toBeNull()
 	})
 
 	it('asks availability for a service and date, in either answer shape', async () => {
 		axios.get.mockResolvedValueOnce({ data: ['09:00'] })
 		expect(await api.fetchAvailability('s1', '2026-11-12')).toEqual(['09:00'])
-		expect(axios.get).toHaveBeenLastCalledWith(base + '/availability', { params: { serviceId: 's1', date: '2026-11-12' } })
+		expect(axios.get).toHaveBeenLastCalledWith(base + '/availability', {
+			params: { serviceId: 's1', date: '2026-11-12' },
+		})
 		axios.get.mockResolvedValueOnce({ data: { slots: ['10:00'] } })
 		expect(await api.fetchAvailability('s1', 'd')).toEqual(['10:00'])
 		axios.get.mockResolvedValueOnce({ data: {} })

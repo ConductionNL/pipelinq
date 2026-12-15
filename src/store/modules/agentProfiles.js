@@ -166,7 +166,10 @@ export const useAgentProfilesStore = defineStore('agentProfiles', {
 		async getWorkload(userId) {
 			const registry = useObjectStore().objectTypeRegistry
 			let count = 0
-			count += await countAssignedRequests(this, { config: registry.ticket, userId })
+			count += await countAssignedRequests(this, {
+				config: registry.ticket,
+				userId,
+			})
 			count += await countOpenLeads(registry.lead, userId)
 			return count
 		},

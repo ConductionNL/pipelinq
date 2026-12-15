@@ -68,7 +68,9 @@ async function footerEnd(dialog: Locator): Promise<string[]> {
 }
 
 test.describe('dialog shell: a form dialog and a confirm dialog in pipelinq', () => {
-	test('the create form and the delete confirm are drawn by the shell', async ({ page }) => {
+	test('the create form and the delete confirm are drawn by the shell', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		await gotoAppRoute(page, '/saved-replies')
 
@@ -78,8 +80,14 @@ test.describe('dialog shell: a form dialog and a confirm dialog in pipelinq', ()
 		await expectShell(dialog, 'Create Saved reply')
 		expect(await footerEnd(dialog)).toEqual(['Cancel', 'Create'])
 		await dialog.getByLabel('Title').first().fill(TITLE)
-		await dialog.getByLabel('Text').first().fill('We are open on weekdays from 8:30 to 17:00.')
-		await dialog.locator('.dialog__actions button').filter({ hasText: 'Create' }).click()
+		await dialog
+			.getByLabel('Text')
+			.first()
+			.fill('We are open on weekdays from 8:30 to 17:00.')
+		await dialog
+			.locator('.dialog__actions button')
+			.filter({ hasText: 'Create' })
+			.click()
 		await expect(dialog).toBeHidden({ timeout: 20_000 })
 		const row = page.locator('tbody tr').filter({ hasText: TITLE })
 		await expect(row).toHaveCount(1, { timeout: 20_000 })
@@ -89,9 +97,13 @@ test.describe('dialog shell: a form dialog and a confirm dialog in pipelinq', ()
 		await page.getByRole('menuitem', { name: 'Delete' }).click()
 		dialog = await openDialog(page)
 		await expectShell(dialog, 'Delete item')
-		await expect(dialog).toContainText(`Are you sure you want to permanently delete ${TITLE}?`)
+		await expect(dialog).toContainText(
+			`Are you sure you want to permanently delete ${TITLE}?`,
+		)
 		expect(await footerEnd(dialog)).toEqual(['Cancel', 'Delete'])
-		const confirm = dialog.locator('.dialog__actions button').filter({ hasText: 'Delete' })
+		const confirm = dialog
+			.locator('.dialog__actions button')
+			.filter({ hasText: 'Delete' })
 		await expect(confirm).toHaveClass(/button-vue--(error|danger)/)
 		await confirm.click()
 		await expect(row).toHaveCount(0, { timeout: 20_000 })

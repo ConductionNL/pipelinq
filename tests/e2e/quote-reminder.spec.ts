@@ -21,7 +21,12 @@ import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { clickHeaderAction, dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	clickHeaderAction,
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -44,9 +49,15 @@ const made: Array<{ schema: string; id: string }> = []
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id ?? body.uuid)
 	made.push({ schema, id })
@@ -60,8 +71,14 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  * @param action The transition, e.g. send or accept.
  */
 async function transition(id: string, action: string): Promise<void> {
-	const response = await api.post(`/index.php/apps/openregister/api/objects/${id}/transition`, { data: { action } })
-	expect(response.ok(), `${action} on the quote: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	const response = await api.post(
+		`/index.php/apps/openregister/api/objects/${id}/transition`,
+		{ data: { action } },
+	)
+	expect(
+		response.ok(),
+		`${action} on the quote: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 }
 
 /**
@@ -83,9 +100,16 @@ async function read(schema: string, id: string): Promise<Record<string, unknown>
  * @param leadId The lead.
  * @return The rows.
  */
-async function emailMoments(leadId: string): Promise<Array<Record<string, unknown>>> {
-	const response = await api.get(`${OR}/ticket`, { params: { lead: leadId, channel: 'email', _limit: '20' } })
-	expect(response.ok(), `reading the contact moments: ${response.status()}`).toBeTruthy()
+async function emailMoments(
+	leadId: string,
+): Promise<Array<Record<string, unknown>>> {
+	const response = await api.get(`${OR}/ticket`, {
+		params: { lead: leadId, channel: 'email', _limit: '20' },
+	})
+	expect(
+		response.ok(),
+		`reading the contact moments: ${response.status()}`,
+	).toBeTruthy()
 	return ((await response.json()).results ?? []) as Array<Record<string, unknown>>
 }
 
@@ -108,10 +132,28 @@ async function anyPipeline(): Promise<string> {
  * @param label What tells this lead apart.
  * @return The lead, client and contact ids.
  */
-async function leadWithContact(label: string): Promise<{ leadId: string; clientId: string; contactId: string }> {
-	const clientId = await create('client', { name: `E2E Reminder client ${label} ${RUN}`, type: 'person', contactsUid: `e2e-rem-${label}-${RUN}`, email: EMAIL })
-	const contactId = await create('contact', { name: `Ahmed Benali ${RUN}`, email: EMAIL, client: clientId, contactsUid: `e2e-rem-${label}-${RUN}-c` })
-	const leadId = await create('lead', { title: `E2E-REM-${RUN} ${label}`, client: clientId, contact: contactId, status: 'open', pipeline: await anyPipeline() })
+async function leadWithContact(
+	label: string,
+): Promise<{ leadId: string; clientId: string; contactId: string }> {
+	const clientId = await create('client', {
+		name: `E2E Reminder client ${label} ${RUN}`,
+		type: 'person',
+		contactsUid: `e2e-rem-${label}-${RUN}`,
+		email: EMAIL,
+	})
+	const contactId = await create('contact', {
+		name: `Ahmed Benali ${RUN}`,
+		email: EMAIL,
+		client: clientId,
+		contactsUid: `e2e-rem-${label}-${RUN}-c`,
+	})
+	const leadId = await create('lead', {
+		title: `E2E-REM-${RUN} ${label}`,
+		client: clientId,
+		contact: contactId,
+		status: 'open',
+		pipeline: await anyPipeline(),
+	})
 	return { leadId, clientId, contactId }
 }
 
@@ -147,7 +189,9 @@ test.describe('a reminder about a sent quote', () => {
 		await api.dispose()
 	})
 
-	test('the client gets a reminder and the lead logs it; the quote stays as it was', async ({ page }) => {
+	test('the client gets a reminder and the lead logs it; the quote stays as it was', async ({
+		page,
+	}) => {
 		test.setTimeout(150_000)
 		const { leadId, clientId, contactId } = await leadWithContact('waits')
 		const sentAt = new Date(Date.now() - 7 * 86_400_000).toISOString()
@@ -158,7 +202,9 @@ test.describe('a reminder about a sent quote', () => {
 			contact: contactId,
 			number: NUMBER,
 			sentAt,
-			expiresAt: new Date(Date.now() + 23 * 86_400_000).toISOString().slice(0, 10),
+			expiresAt: new Date(Date.now() + 23 * 86_400_000)
+				.toISOString()
+				.slice(0, 10),
 			version: 1,
 		})
 		await transition(quoteId, 'send')
@@ -166,17 +212,34 @@ test.describe('a reminder about a sent quote', () => {
 		expect(before.status, 'the quote could be stored as sent').toBe('sent')
 
 		const dialog = await openReminder(page, leadId)
-		await expect(dialog.getByTestId('reminder-recipient')).toContainText(`A reminder about quote ${NUMBER} goes to`)
+		await expect(dialog.getByTestId('reminder-recipient')).toContainText(
+			`A reminder about quote ${NUMBER} goes to`,
+		)
 		await expect(dialog.getByTestId('reminder-recipient')).toContainText(EMAIL)
 		await dialog.getByTestId('reminder-send').click()
 
-		await expect(dialog.getByTestId('reminder-done')).toContainText(`A reminder about quote ${NUMBER} was sent to ${EMAIL}.`, { timeout: 60_000 })
-		await expect(dialog.getByText('it could not be logged as a contact moment')).toHaveCount(0)
+		await expect(dialog.getByTestId('reminder-done')).toContainText(
+			`A reminder about quote ${NUMBER} was sent to ${EMAIL}.`,
+			{ timeout: 60_000 },
+		)
+		await expect(
+			dialog.getByText('it could not be logged as a contact moment'),
+		).toHaveCount(0)
 
-		const moment = (await emailMoments(leadId)).find((row) => row.title === `Reminder for quote ${NUMBER}`)
-		expect(moment, `an outbound contact moment "Reminder for quote ${NUMBER}" on the lead`).toBeTruthy()
+		const moment = (await emailMoments(leadId)).find(
+			(row) => row.title === `Reminder for quote ${NUMBER}`,
+		)
+		expect(
+			moment,
+			`an outbound contact moment "Reminder for quote ${NUMBER}" on the lead`,
+		).toBeTruthy()
 		expect(moment?.direction).toBe('outbound')
-		made.push({ schema: 'ticket', id: String(moment?.id ?? (moment?.['@self'] as Record<string, unknown>)?.id) })
+		made.push({
+			schema: 'ticket',
+			id: String(
+				moment?.id ?? (moment?.['@self'] as Record<string, unknown>)?.id,
+			),
+		})
 
 		// The reminder does not touch the quote or use up a number.
 		const after = await read('salesQuote', quoteId)
@@ -186,17 +249,28 @@ test.describe('a reminder about a sent quote', () => {
 
 		const mailpit = (process.env.MAILPIT_URL ?? '').replace(/\/+$/, '')
 		if (mailpit !== '') {
-			const search = await api.get(`${mailpit}/api/v1/search`, { params: { query: `to:"${EMAIL}"` } })
-			const subjects = ((await search.json()).messages ?? []).map((m: Record<string, unknown>) => String(m.Subject ?? ''))
+			const search = await api.get(`${mailpit}/api/v1/search`, {
+				params: { query: `to:"${EMAIL}"` },
+			})
+			const subjects = ((await search.json()).messages ?? []).map(
+				(m: Record<string, unknown>) => String(m.Subject ?? ''),
+			)
 			expect(subjects).toContain(`Reminder: quote ${NUMBER}`)
 		}
 
-		await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
+		await dialog
+			.getByRole('button', { name: 'Close', exact: true })
+			.last()
+			.click()
 		await page.reload()
-		await expect(page.getByText(`Reminder for quote ${NUMBER}`).first()).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByText(`Reminder for quote ${NUMBER}`).first(),
+		).toBeVisible({ timeout: 30_000 })
 	})
 
-	test('with only an accepted quote the dialog says nothing waits and sends nothing', async ({ page }) => {
+	test('with only an accepted quote the dialog says nothing waits and sends nothing', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		const { leadId, clientId, contactId } = await leadWithContact('accepted')
 		const quoteId = await create('salesQuote', {
@@ -210,14 +284,23 @@ test.describe('a reminder about a sent quote', () => {
 		})
 		await transition(quoteId, 'send')
 		await transition(quoteId, 'accept')
-		expect((await read('salesQuote', quoteId)).status, 'the quote is accepted').toBe('accepted')
+		expect(
+			(await read('salesQuote', quoteId)).status,
+			'the quote is accepted',
+		).toBe('accepted')
 
 		const dialog = await openReminder(page, leadId)
-		await expect(dialog.getByTestId('reminder-no-quote')).toHaveText('This lead has no sent quote that waits for the client.')
+		await expect(dialog.getByTestId('reminder-no-quote')).toHaveText(
+			'This lead has no sent quote that waits for the client.',
+		)
 		await expect(dialog.getByTestId('reminder-send')).toHaveCount(0)
 		await dialog.getByRole('button', { name: 'Cancel' }).click()
 		await expect(dialog).toHaveCount(0)
 
-		expect((await emailMoments(leadId)).filter((row) => String(row.title ?? '').startsWith('Reminder for quote'))).toHaveLength(0)
+		expect(
+			(await emailMoments(leadId)).filter((row) =>
+				String(row.title ?? '').startsWith('Reminder for quote'),
+			),
+		).toHaveLength(0)
 	})
 })

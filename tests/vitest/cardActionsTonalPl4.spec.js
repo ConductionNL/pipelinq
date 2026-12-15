@@ -33,13 +33,19 @@ function buttonTag(file, label) {
 describe('the service and Z-report card actions', () => {
 	it.each([
 		['src/views/bookings/ServiceDetail.vue', 'Edit steps'],
-		['src/components/pos/ZReportBookkeepingWidget.vue', 'Pass on to shillinq again'],
+		[
+			'src/components/pos/ZReportBookkeepingWidget.vue',
+			'Pass on to shillinq again',
+		],
 	])('%s draws "%s" as the tonal pill', (file, label) => {
 		expect(buttonTag(file, label)).toContain('cn-button--tonal')
 	})
 
 	it('draws the pencil before "Edit steps", as PqService does', () => {
-		const source = fs.readFileSync(path.join(ROOT, 'src/views/bookings/ServiceDetail.vue'), 'utf8')
+		const source = fs.readFileSync(
+			path.join(ROOT, 'src/views/bookings/ServiceDetail.vue'),
+			'utf8',
+		)
 		const at = source.indexOf("t('pipelinq', 'Edit steps')")
 		const button = source.slice(source.slice(0, at).lastIndexOf('<NcButton'), at)
 		expect(button).toMatch(/<template #icon>\s*<PencilOutline :size="16" \/>/)

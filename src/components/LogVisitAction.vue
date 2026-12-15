@@ -189,7 +189,13 @@ export default {
 				this.$emit('saved', saved)
 				// The visit is stored now; a failed task must not invite a
 				// second save that would log the visit twice.
-				if (task && !(await this.saveTask(store, linkTaskToContactMoment(task, saved)))) {
+				if (
+					task
+					&& !(await this.saveTask(
+						store,
+						linkTaskToContactMoment(task, saved),
+					))
+				) {
 					reportTaskNotSaved()
 					return
 				}

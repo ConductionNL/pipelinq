@@ -61,7 +61,10 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	CnDialog: {
 		name: 'CnDialog',
 		render() {
-			return h('div', { class: 'cn-dialog' }, [this.$slots.default?.(), this.$slots.actions?.()])
+			return h('div', { class: 'cn-dialog' }, [
+				this.$slots.default?.(),
+				this.$slots.actions?.(),
+			])
 		},
 	},
 }))
@@ -143,7 +146,11 @@ describe('saved reply helpers', () => {
 
 	it('opens the Mail composer with the encoded address, subject and body', () => {
 		const url = composeUrl(
-			{ address: 'jan@example.nl', subject: 'Uw vraag & meer', body: 'Regel 1\nRegel 2' },
+			{
+				address: 'jan@example.nl',
+				subject: 'Uw vraag & meer',
+				body: 'Regel 1\nRegel 2',
+			},
 			{ enabled: true, generateUrl: (p) => '/index.php' + p },
 		)
 		expect(url.startsWith('/index.php/apps/mail/compose?uri=')).toBe(true)
@@ -155,7 +162,10 @@ describe('saved reply helpers', () => {
 
 	it('falls back to a mailto link when Mail is not enabled', () => {
 		expect(
-			composeUrl({ address: 'jan@example.nl', subject: 'Hoi', body: 'Tekst' }, { enabled: false, generateUrl: () => 'never' }),
+			composeUrl(
+				{ address: 'jan@example.nl', subject: 'Hoi', body: 'Tekst' },
+				{ enabled: false, generateUrl: () => 'never' },
+			),
 		).toBe('mailto:jan@example.nl?subject=Hoi&body=Tekst')
 	})
 })
@@ -198,7 +208,7 @@ describe('SavedReplyPicker', () => {
 	})
 })
 
-describe('the agent\'s booking link in a reply (board PqBookingLink)', () => {
+describe("the agent's booking link in a reply (board PqBookingLink)", () => {
 	const linkReply = {
 		id: 'r5',
 		title: 'Pick a moment',
@@ -216,20 +226,32 @@ describe('the agent\'s booking link in a reply (board PqBookingLink)', () => {
 		expect(needsBookingLink(linkReply.body)).toBe(true)
 		expect(needsBookingLink('{{ agent.bookingLink }}')).toBe(true)
 		expect(needsBookingLink(replies[0].body)).toBe(false)
-		expect(fillPlaceholders('Here: {{agent.bookingLink}}', { 'agent.bookingLink': 'https://x/book/T' })).toBe('Here: https://x/book/T')
+		expect(
+			fillPlaceholders('Here: {{agent.bookingLink}}', {
+				'agent.bookingLink': 'https://x/book/T',
+			}),
+		).toBe('Here: https://x/book/T')
 	})
 
-	it('fills the agent\'s own link into the reply on a ticket', async () => {
-		bookingLinkMock.fetchBookingLink.mockResolvedValue({ pageUrl: 'https://cloud.example/index.php/apps/pipelinq/book/T1' })
-		const wrapper = mount(SavedReplyPicker, { props: { channel: 'portal', values: { 'contact.name': 'Sanne Visser' } } })
+	it("fills the agent's own link into the reply on a ticket", async () => {
+		bookingLinkMock.fetchBookingLink.mockResolvedValue({
+			pageUrl: 'https://cloud.example/index.php/apps/pipelinq/book/T1',
+		})
+		const wrapper = mount(SavedReplyPicker, {
+			props: { channel: 'portal', values: { 'contact.name': 'Sanne Visser' } },
+		})
 		await flushPromises()
 
-		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', linkReply)
+		wrapper
+			.findComponent({ name: 'NcSelect' })
+			.vm.$emit('update:modelValue', linkReply)
 		await flushPromises()
 
 		expect(bookingLinkMock.fetchBookingLink).toHaveBeenCalledTimes(1)
 		expect(wrapper.emitted('pick')).toEqual([
-			['Dear Sanne Visser, pick a moment that suits you: https://cloud.example/index.php/apps/pipelinq/book/T1'],
+			[
+				'Dear Sanne Visser, pick a moment that suits you: https://cloud.example/index.php/apps/pipelinq/book/T1',
+			],
 		])
 	})
 
@@ -238,13 +260,19 @@ describe('the agent\'s booking link in a reply (board PqBookingLink)', () => {
 		const wrapper = mount(SavedReplyPicker, { props: { channel: 'email' } })
 		await flushPromises()
 
-		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', replies[0])
+		wrapper
+			.findComponent({ name: 'NcSelect' })
+			.vm.$emit('update:modelValue', replies[0])
 		expect(bookingLinkMock.fetchBookingLink).not.toHaveBeenCalled()
 
-		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', linkReply)
+		wrapper
+			.findComponent({ name: 'NcSelect' })
+			.vm.$emit('update:modelValue', linkReply)
 		await flushPromises()
 
-		expect(wrapper.emitted('pick')[1]).toEqual(['Dear {{contact.name}}, pick a moment that suits you: {{agent.bookingLink}}'])
+		expect(wrapper.emitted('pick')[1]).toEqual([
+			'Dear {{contact.name}}, pick a moment that suits you: {{agent.bookingLink}}',
+		])
 	})
 })
 

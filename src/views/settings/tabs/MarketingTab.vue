@@ -49,16 +49,29 @@
 		register="pipelinq"
 		schema="itemLabel"
 		:title="t('pipelinq', 'Labels')"
-		:description="t('pipelinq', 'The labels people can pick for articles, leads and clients.')"
+		:description="
+			t(
+				'pipelinq',
+				'The labels people can pick for articles, leads and clients.',
+			)
+		"
 		:addLabel="t('pipelinq', 'New label')"
 		:placeholder="t('pipelinq', 'Enter a name')"
 		:submitLabel="t('pipelinq', 'Add')"
-		:note="t('pipelinq', 'Double-click a label to rename it. A deleted label stays on the items that already use it.')"
+		:note="
+			t(
+				'pipelinq',
+				'Double-click a label to rename it. A deleted label stays on the items that already use it.',
+			)
+		"
 		:renameUrl="labelRenameUrl" />
 </template>
 
 <script>
-import { CnChipListManager, CnSettingsFieldsSection } from '@conduction/nextcloud-vue'
+import {
+	CnChipListManager,
+	CnSettingsFieldsSection,
+} from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 // marketing-mail-transports: transport list + SPF/DKIM/DMARC panel.
 import DeliverabilitySettings from '../DeliverabilitySettings.vue'

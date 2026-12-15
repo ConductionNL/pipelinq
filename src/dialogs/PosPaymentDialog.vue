@@ -20,14 +20,19 @@
 		<div class="pos-payment">
 			<div class="pos-payment__due">
 				<span>{{ t('pipelinq', 'To pay, incl. VAT') }}</span>
-				<strong data-testid="pos-payment-total">{{ formatEur(total) }}</strong>
+				<strong data-testid="pos-payment-total">{{
+					formatEur(total)
+				}}</strong>
 			</div>
 
 			<h3 class="pos-payment__heading">
 				{{ t('pipelinq', 'Split the payment') }}
 			</h3>
 
-			<div v-if="loyalty" class="pos-payment__part" data-testid="pos-payment-points">
+			<div
+				v-if="loyalty"
+				class="pos-payment__part"
+				data-testid="pos-payment-points">
 				<span class="pos-payment__icon"><Star :size="18" /></span>
 				<div class="pos-payment__body">
 					<strong>{{ t('pipelinq', 'Loyalty points') }}</strong>
@@ -41,7 +46,10 @@
 							:aria-label="t('pipelinq', 'Points to use')"
 							labelOutside
 							@update:modelValue="setPoints" />
-						<NcButton variant="tertiary-no-background" class="pos-payment__max" @click="usePoints(maxUsablePoints)">
+						<NcButton
+							variant="tertiary-no-background"
+							class="pos-payment__max"
+							@click="usePoints(maxUsablePoints)">
 							{{ t('pipelinq', 'Use the maximum') }}
 						</NcButton>
 					</div>
@@ -56,13 +64,19 @@
 				data-testid="pos-payment-gift-card">
 				<span class="pos-payment__icon"><Gift :size="18" /></span>
 				<div class="pos-payment__body">
-					<strong>{{ t('pipelinq', 'Gift card {serial}', { serial: card.serial }) }}</strong>
+					<strong>{{
+						t('pipelinq', 'Gift card {serial}', { serial: card.serial })
+					}}</strong>
 					<span class="pos-payment__meta">{{ giftCardMeta(card) }}</span>
 				</div>
 				<span class="pos-payment__amount">{{ formatEur(card.amount) }}</span>
 				<NcButton
 					variant="tertiary"
-					:aria-label="t('pipelinq', 'Remove gift card {serial}', { serial: card.serial })"
+					:aria-label="
+						t('pipelinq', 'Remove gift card {serial}', {
+							serial: card.serial,
+						})
+					"
 					@click="giftCards.splice(index, 1)">
 					<template #icon>
 						<Close :size="16" />
@@ -71,7 +85,9 @@
 			</div>
 
 			<div class="pos-payment__part" data-testid="pos-payment-rest">
-				<span class="pos-payment__icon"><CreditCardOutline :size="18" /></span>
+				<span class="pos-payment__icon"
+					><CreditCardOutline :size="18"
+				/></span>
 				<div class="pos-payment__body">
 					<strong>{{ restLabel }}</strong>
 					<span class="pos-payment__meta">{{ restHint }}</span>
@@ -80,13 +96,19 @@
 			</div>
 
 			<div class="pos-payment__chips">
-				<NcButton variant="tertiary" class="pos-payment__chip" @click="openCard('add')">
+				<NcButton
+					variant="tertiary"
+					class="pos-payment__chip"
+					@click="openCard('add')">
 					<template #icon>
 						<Plus :size="16" />
 					</template>
 					{{ t('pipelinq', 'Add gift card') }}
 				</NcButton>
-				<NcButton variant="tertiary" class="pos-payment__chip" @click="openCard('check')">
+				<NcButton
+					variant="tertiary"
+					class="pos-payment__chip"
+					@click="openCard('check')">
 					<template #icon>
 						<Magnify :size="16" />
 					</template>
@@ -94,7 +116,10 @@
 				</NcButton>
 			</div>
 
-			<form v-if="cardMode" class="pos-payment__card-form" @submit.prevent="lookupCard">
+			<form
+				v-if="cardMode"
+				class="pos-payment__card-form"
+				@submit.prevent="lookupCard">
 				<NcTextField
 					v-model="cardSerial"
 					:label="t('pipelinq', 'Gift card number')"
@@ -107,14 +132,21 @@
 					labelOutside
 					type="password" />
 				<NcButton type="submit" :disabled="!cardSerial || looking">
-					{{ cardMode === 'add' ? t('pipelinq', 'Add') : t('pipelinq', 'Check balance') }}
+					{{
+						cardMode === 'add'
+							? t('pipelinq', 'Add')
+							: t('pipelinq', 'Check balance')
+					}}
 				</NcButton>
 			</form>
 			<p v-if="cardMessage" class="pos-payment__card-message" role="status">
 				{{ cardMessage }}
 			</p>
 
-			<form v-if="selling" class="pos-payment__card-form" @submit.prevent="sellGiftCard">
+			<form
+				v-if="selling"
+				class="pos-payment__card-form"
+				@submit.prevent="sellGiftCard">
 				<NcTextField
 					v-model="sellAmount"
 					type="number"
@@ -131,7 +163,11 @@
 			<div
 				role="status"
 				class="pos-payment__note"
-				:class="split.closes ? 'pos-payment__note--closes' : 'pos-payment__note--open'"
+				:class="
+					split.closes
+						? 'pos-payment__note--closes'
+						: 'pos-payment__note--open'
+				"
 				data-testid="pos-payment-note">
 				<Check v-if="split.closes" :size="18" />
 				<AlertOutline v-else :size="18" />
@@ -157,7 +193,9 @@
 				<template #icon>
 					<Check :size="16" />
 				</template>
-				{{ t('pipelinq', 'Check out {amount}', { amount: formatEur(total) }) }}
+				{{
+					t('pipelinq', 'Check out {amount}', { amount: formatEur(total) })
+				}}
 			</NcButton>
 		</template>
 	</CnDialog>
@@ -177,7 +215,11 @@ import Magnify from 'vue-material-design-icons/Magnify.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import Star from 'vue-material-design-icons/Star.vue'
 import { formatDate } from '../services/localeUtils.js'
-import { maxPoints, pointsAmount, splitPayment } from '../services/posSplitPayment.js'
+import {
+	maxPoints,
+	pointsAmount,
+	splitPayment,
+} from '../services/posSplitPayment.js'
 import { formatEur } from '../services/posTotals.js'
 
 export default {
@@ -265,11 +307,16 @@ export default {
 		},
 
 		maxUsablePoints() {
-			return this.loyalty ? maxPoints(this.loyalty.balance, this.pointValue, this.total) : 0
+			return this.loyalty
+				? maxPoints(this.loyalty.balance, this.pointValue, this.total)
+				: 0
 		},
 
 		split() {
-			return splitPayment(this.total, { pointsValue: this.pointsValue, giftCards: this.giftCards })
+			return splitPayment(this.total, {
+				pointsValue: this.pointsValue,
+				giftCards: this.giftCards,
+			})
 		},
 
 		/**
@@ -280,9 +327,30 @@ export default {
 		pointsMeta() {
 			const perEuro = this.pointValue > 0 ? Math.round(1 / this.pointValue) : 0
 			return [
-				n('pipelinq', '{name} has {points} point', '{name} has {points} points', this.loyalty.balance, { name: this.customerName || t('pipelinq', 'The customer'), points: this.loyalty.balance }),
-				n('pipelinq', '{points} point is {amount}', '{points} points is {amount}', perEuro, { points: perEuro, amount: formatEur(1) }),
-				n('pipelinq', 'after this sale {points} point left', 'after this sale {points} points left', Math.max(0, this.loyalty.balance - this.points), { points: Math.max(0, this.loyalty.balance - this.points) }),
+				n(
+					'pipelinq',
+					'{name} has {points} point',
+					'{name} has {points} points',
+					this.loyalty.balance,
+					{
+						name: this.customerName || t('pipelinq', 'The customer'),
+						points: this.loyalty.balance,
+					},
+				),
+				n(
+					'pipelinq',
+					'{points} point is {amount}',
+					'{points} points is {amount}',
+					perEuro,
+					{ points: perEuro, amount: formatEur(1) },
+				),
+				n(
+					'pipelinq',
+					'after this sale {points} point left',
+					'after this sale {points} points left',
+					Math.max(0, this.loyalty.balance - this.points),
+					{ points: Math.max(0, this.loyalty.balance - this.points) },
+				),
 			].join(' · ')
 		},
 
@@ -295,11 +363,15 @@ export default {
 		closingText() {
 			if (this.split.closes) {
 				return t('pipelinq', 'Payment closes: {parts} is {total}', {
-					parts: this.split.parts.map((amount) => formatEur(amount)).join(' + '),
+					parts: this.split.parts
+						.map((amount) => formatEur(amount))
+						.join(' + '),
 					total: formatEur(this.total),
 				})
 			}
-			return t('pipelinq', 'The parts do not add up to {total} yet.', { total: formatEur(this.total) })
+			return t('pipelinq', 'The parts do not add up to {total} yet.', {
+				total: formatEur(this.total),
+			})
 		},
 	},
 
@@ -316,15 +388,34 @@ export default {
 		 * @param {number} points The points.
 		 */
 		usePoints(points) {
-			this.points = Math.max(0, Math.min(Math.floor(points), this.maxUsablePoints))
+			this.points = Math.max(
+				0,
+				Math.min(Math.floor(points), this.maxUsablePoints),
+			)
 		},
 
 		giftCardMeta(card) {
-			const parts = [t('pipelinq', 'Balance {amount}', { amount: formatEur(card.balance) })]
+			const parts = [
+				t('pipelinq', 'Balance {amount}', {
+					amount: formatEur(card.balance),
+				}),
+			]
 			if (card.expiryDate) {
-				parts.push(t('pipelinq', 'valid until {date}', { date: formatDate(card.expiryDate, { day: 'numeric', month: 'long', year: 'numeric' }) }))
+				parts.push(
+					t('pipelinq', 'valid until {date}', {
+						date: formatDate(card.expiryDate, {
+							day: 'numeric',
+							month: 'long',
+							year: 'numeric',
+						}),
+					}),
+				)
 			}
-			parts.push(t('pipelinq', 'balance after this sale {amount}', { amount: formatEur(card.balance - card.amount) }))
+			parts.push(
+				t('pipelinq', 'balance after this sale {amount}', {
+					amount: formatEur(card.balance - card.amount),
+				}),
+			)
 			return parts.join(' · ')
 		},
 
@@ -343,23 +434,48 @@ export default {
 			this.looking = true
 			this.cardMessage = ''
 			try {
-				const { data } = await axios.post(generateUrl('/apps/pipelinq/api/loyalty/gift-card/validate'), { serial: this.cardSerial, pin: this.cardPin })
+				const { data } = await axios.post(
+					generateUrl('/apps/pipelinq/api/loyalty/gift-card/validate'),
+					{ serial: this.cardSerial, pin: this.cardPin },
+				)
 				if (!data?.valid) {
-					this.cardMessage = t('pipelinq', 'This gift card cannot be used: {reason}', { reason: data?.reason || t('pipelinq', 'unknown') })
+					this.cardMessage = t(
+						'pipelinq',
+						'This gift card cannot be used: {reason}',
+						{ reason: data?.reason || t('pipelinq', 'unknown') },
+					)
 					return
 				}
 				if (this.cardMode === 'check') {
-					this.cardMessage = t('pipelinq', 'Gift card {serial} has {amount}.', { serial: this.cardSerial, amount: formatEur(data.balance) })
+					this.cardMessage = t(
+						'pipelinq',
+						'Gift card {serial} has {amount}.',
+						{ serial: this.cardSerial, amount: formatEur(data.balance) },
+					)
 					return
 				}
-				if (!this.giftCards.some((card) => card.giftCardId === data.giftCardId)) {
-					this.giftCards.push({ giftCardId: data.giftCardId, serial: this.cardSerial, pin: this.cardPin, balance: Number(data.balance) || 0, amount: Number(data.balance) || 0, expiryDate: data.expiryDate || null })
+				if (
+					!this.giftCards.some(
+						(card) => card.giftCardId === data.giftCardId,
+					)
+				) {
+					this.giftCards.push({
+						giftCardId: data.giftCardId,
+						serial: this.cardSerial,
+						pin: this.cardPin,
+						balance: Number(data.balance) || 0,
+						amount: Number(data.balance) || 0,
+						expiryDate: data.expiryDate || null,
+					})
 				}
 				this.cardMode = ''
 				this.cardSerial = ''
 				this.cardPin = ''
 			} catch {
-				this.cardMessage = t('pipelinq', 'The gift card could not be checked.')
+				this.cardMessage = t(
+					'pipelinq',
+					'The gift card could not be checked.',
+				)
 			} finally {
 				this.looking = false
 			}
