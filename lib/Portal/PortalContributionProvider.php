@@ -347,6 +347,10 @@ class PortalContributionProvider {
 				'handlerName',
 				// How far the agreed term has run, as a summary only (client-request-agreement); slaStatus stays back.
 				'agreement',
+				// When the organisation first answered (client-request-first-response); a moment, no actor.
+				'firstResponseAt',
+				// The customer's own 1-5 rating from the survey about this ticket (client-request-satisfaction).
+				'satisfaction',
 				// What the ticket belongs to, as words (client-request-relations); `environment` and `contract` stay back.
 				'relations',
 			],
@@ -373,6 +377,7 @@ class PortalContributionProvider {
 					'handlerName',
 					'description',
 					'occurredAt',
+					'firstResponseAt',
 					'customerMessage',
 					'agreement',
 					'relations',
@@ -381,10 +386,11 @@ class PortalContributionProvider {
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
 			// The words the ticket card shows for a field without a column.
 			'fieldConfigs' => [
-				'reference'   => ['label' => 'Nummer'],
-				'handlerName' => ['label' => 'Behandelaar'],
+				'reference'       => ['label' => 'Nummer'],
+				'handlerName'     => ['label' => 'Behandelaar'],
+				'firstResponseAt' => ['label' => 'Eerste antwoord', 'format' => 'date'],
 				// Rows of a title over one line (portaliq detail-link-rows); the portal routes each kind.
-				'relations'   => ['label' => 'Hoort bij', 'format' => 'links'],
+				'relations'       => ['label' => 'Hoort bij', 'format' => 'links'],
 			],
 			// The conversation on one ticket (board conduction/PtTicket):
 			// read only after the ticket is proven to be the organisation's.
