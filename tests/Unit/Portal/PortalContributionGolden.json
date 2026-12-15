@@ -26,7 +26,8 @@
                     "description",
                     "occurredAt",
                     "customerMessage",
-                    "priority"
+                    "priority",
+                    "handlerName"
                 ],
                 "columns": [
                     {
@@ -76,6 +77,7 @@
                         "category",
                         "priority",
                         "status",
+                        "handlerName",
                         "description",
                         "occurredAt",
                         "customerMessage"

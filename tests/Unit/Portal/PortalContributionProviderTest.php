@@ -1288,6 +1288,10 @@ final class PortalContributionProviderTest extends TestCase {
 			$this->assertNotContains($field, $requests['fields'], "'{$field}' stays behind");
 		}
 
+		// The handler by first name only (client-request-handler), never the uid.
+		$this->assertContains('handlerName', $requests['fields']);
+		$this->assertContains('handlerName', $requests['detail']['fields']);
+
 		$customer = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
 		$this->assertIsArray($customer);
 		foreach ([$client, $customer] as $manifest) {

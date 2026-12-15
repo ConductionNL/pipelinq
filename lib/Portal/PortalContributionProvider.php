@@ -340,6 +340,8 @@ class PortalContributionProvider {
 				'occurredAt',
 				'customerMessage',
 				'priority',
+				// The handler's first name only (client-request-handler); the uid in `assignee` stays back.
+				'handlerName',
 			],
 			// Contribution-manifest-v3 UI (ADR-063), presentation-only:
 			// a column set, a detail layout, and a newest-first sort,
@@ -351,7 +353,10 @@ class PortalContributionProvider {
 				['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
 				['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
 			],
-			'detail' => ['layout' => 'card', 'fields' => ['title', 'category', 'priority', 'status', 'description', 'occurredAt', 'customerMessage']],
+			'detail' => [
+				'layout' => 'card',
+				'fields' => ['title', 'category', 'priority', 'status', 'handlerName', 'description', 'occurredAt', 'customerMessage'],
+			],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
 			// The conversation on one ticket (board conduction/PtTicket):
 			// read only after the ticket is proven to be the organisation's.
