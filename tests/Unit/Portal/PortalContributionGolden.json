@@ -25,7 +25,9 @@
                     "status",
                     "description",
                     "occurredAt",
-                    "customerMessage"
+                    "customerMessage",
+                    "priority",
+                    "handlerName"
                 ],
                 "columns": [
                     {
@@ -35,6 +37,17 @@
                     {
                         "field": "category",
                         "label": "Categorie"
+                    },
+                    {
+                        "field": "priority",
+                        "label": "Prioriteit",
+                        "render": "badge",
+                        "valueLabels": {
+                            "low": "Laag",
+                            "normal": "Normaal",
+                            "high": "Hoog",
+                            "urgent": "Urgent"
+                        }
                     },
                     {
                         "field": "status",
@@ -62,7 +75,9 @@
                     "fields": [
                         "title",
                         "category",
+                        "priority",
                         "status",
+                        "handlerName",
                         "description",
                         "occurredAt",
                         "customerMessage"
@@ -72,9 +87,18 @@
                     "field": "occurredAt",
                     "direction": "desc"
                 },
+                "fieldConfigs": {
+                    "handlerName": {
+                        "label": "Behandelaar"
+                    }
+                },
                 "messages": {
                     "label": "Gesprek",
                     "provider": "requestMessages"
+                },
+                "timeline": {
+                    "label": "Tijdlijn",
+                    "provider": "requestTimeline"
                 }
             },
             {
@@ -418,6 +442,40 @@
                 },
                 "submitLabel": "Verstuur antwoord",
                 "successMessage": "Je antwoord is verstuurd."
+            },
+            {
+                "id": "resolveRequest",
+                "label": "Zet op opgelost",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/requests/resolve",
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "ticket",
+                    "collection": "clientRequests"
+                },
+                "rowField": "request",
+                "rowWhen": {
+                    "field": "status",
+                    "in": [
+                        "in_progress",
+                        "awaiting_customer"
+                    ]
+                },
+                "scopeClaim": "clientId",
+                "fields": [
+                    "request"
+                ],
+                "requiredFields": [
+                    "request"
+                ],
+                "fieldConfigs": {
+                    "request": {
+                        "visible": false,
+                        "required": true
+                    }
+                },
+                "submitLabel": "Zet op opgelost",
+                "successMessage": "Je ticket staat op opgelost. Komt het terug? Reageer dan op het ticket."
             },
             {
                 "id": "createComplaint",

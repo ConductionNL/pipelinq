@@ -97,4 +97,48 @@ class RequestConversationTest extends TestCase {
 		$this->assertSame([], $this->conversation(request: ['ticketType' => 'request'], rows: $row)->messages(requestId: 'req-1'));
 		$this->assertSame([], $this->conversation(request: ['ticketType' => 'complaint', 'client' => 'org-1'], rows: $row)->messages(requestId: 'req-1'));
 	}//end testOnlyARequestWithAClientHasAConversation()
+
+	/**
+	 * The timeline names each status the request took, with its moment, and nothing else.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/organisation-ticket-timeline/specs/portal-contribution/spec.md
+	 */
+	public function testTheTimelineListsEachStatusWithItsMoment(): void {
+		$timeline = $this->conversation(
+			request: [
+				'ticketType' => 'request',
+				'client' => 'org-1',
+				'assignee' => 'bram',
+				'statusChanges' => [
+					['status' => 'new', 'at' => '2026-12-14T09:00:00+00:00'],
+					['status' => 'in_progress', 'at' => '2026-12-14T10:00:00+00:00', 'by' => 'bram'],
+					['status' => '', 'at' => '2026-12-14T10:30:00+00:00'],
+					['status' => 'onbekend', 'at' => '2026-12-14T11:00:00+00:00'],
+				],
+			],
+			rows: []
+		)->timeline(requestId: 'req-1', labels: ['new' => 'Ontvangen', 'in_progress' => 'In behandeling']);
+
+		$this->assertSame(
+			[
+				['id' => 'status-0', 'occurredAt' => '2026-12-14T09:00:00+00:00', 'message' => 'Ontvangen'],
+				['id' => 'status-1', 'occurredAt' => '2026-12-14T10:00:00+00:00', 'message' => 'In behandeling'],
+				['id' => 'status-3', 'occurredAt' => '2026-12-14T11:00:00+00:00', 'message' => 'onbekend'],
+			],
+			$timeline
+		);
+	}//end testTheTimelineListsEachStatusWithItsMoment()
+
+	/**
+	 * No request, another kind, or no history: an empty timeline.
+	 *
+	 * @return void
+	 */
+	public function testOnlyARequestWithHistoryHasATimeline(): void {
+		$this->assertSame([], $this->conversation(request: null, rows: [])->timeline(requestId: 'req-1', labels: []));
+		$this->assertSame([], $this->conversation(request: ['ticketType' => 'complaint', 'statusChanges' => [['status' => 'new']]], rows: [])->timeline(requestId: 'req-1', labels: []));
+		$this->assertSame([], $this->conversation(request: ['ticketType' => 'request'], rows: [])->timeline(requestId: 'req-1', labels: []));
+	}//end testOnlyARequestWithHistoryHasATimeline()
 }//end class
