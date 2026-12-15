@@ -186,6 +186,7 @@ class ResidentViewControllerTest extends TestCase {
 					'status' => 'new',
 					'customerMessage' => 'Answered by mail.',
 					'priority' => 'low',
+					'notes' => 'Call the supplier first.',
 				]
 			)
 		);
@@ -194,8 +195,11 @@ class ResidentViewControllerTest extends TestCase {
 
 		$this->assertSame('Answered by mail.', $data['portaliq']['fields']['customerMessage']);
 		$this->assertSame('Invoice question', $data['portaliq']['fields']['title']);
-		$this->assertArrayNotHasKey('priority', $data['portaliq']['fields']);
-		$this->assertContains('priority', $data['internalFields']);
+		// The organisation sees the priority on purpose (client-request-priority); the notes stay back.
+		$this->assertSame('low', $data['portaliq']['fields']['priority']);
+		$this->assertArrayNotHasKey('notes', $data['portaliq']['fields']);
+		$this->assertContains('notes', $data['internalFields']);
+		$this->assertNotContains('priority', $data['internalFields']);
 	}//end testPortaliqShowsTheOrganisationsView()
 
 	/**
