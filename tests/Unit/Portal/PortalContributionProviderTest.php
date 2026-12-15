@@ -45,6 +45,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Portal;
 
 use OCA\Pipelinq\Portal\PortalContributionProvider;
+use OCA\Pipelinq\Portal\PortalTicketReply;
 use OCA\Pipelinq\Service\Portal\QuestionDetailService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -232,7 +233,7 @@ final class PortalContributionProviderTest extends TestCase {
 		// The create actions only; the Woo question endpoint actions have their
 		// own tests below.
 		$actions = $this->indexById(array_filter($manifest['actions'], static fn (array $a): bool => ($a['type'] ?? '') === 'create'));
-		$this->assertSame(['askQuestion', 'createComplaint', 'createOwnComplaint', 'createOwnRequest', 'createRequest'], $this->sortedKeys($actions));
+		$this->assertSame(['askQuestion', 'createComplaint', 'createOwnComplaint', 'createOwnRequest', 'createRequest', 'replyToRequest'], $this->sortedKeys($actions));
 
 		// Both intakes write the unified `ticket` schema. The kind is stamped
 		// server-side from `defaults` — never taken from the client — and the
@@ -1278,7 +1279,7 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(['label' => 'Gesprek', 'provider' => 'requestMessages'], $requests['messages']);
 		$this->assertSame([], $this->provider->requestMessages('req-1'), 'Without the reader there is no conversation');
 
-		$reply = array_values(array_filter($manifest['actions'], static fn (array $a): bool => $a['id'] === PortalContributionProvider::REPLY_TO_REQUEST))[0];
+		$reply = array_values(array_filter($manifest['actions'], static fn (array $a): bool => $a['id'] === PortalTicketReply::ID))[0];
 		$this->assertSame('create', $reply['type']);
 		$this->assertSame('parentTicket', $reply['recordField']);
 		$this->assertSame(['parentTicket', 'description'], $reply['fields']);
@@ -1290,7 +1291,7 @@ final class PortalContributionProviderTest extends TestCase {
 		$page = array_values(array_filter($manifest['pages'], static fn (array $p): bool => $p['id'] === 'organisationRequests'))[0];
 		$last = end($page['blocks']);
 		$this->assertSame(
-			['type' => 'messages', 'collection' => 'clientRequests', 'askAction' => PortalContributionProvider::REPLY_TO_REQUEST, 'askLabel' => 'Reageren'],
+			['type' => 'messages', 'collection' => 'clientRequests', 'askAction' => PortalTicketReply::ID, 'askLabel' => 'Reageren'],
 			$last
 		);
 	}//end testAnOrganisationTicketCarriesItsConversation()

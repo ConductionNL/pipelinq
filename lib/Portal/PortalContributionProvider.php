@@ -84,13 +84,6 @@ class PortalContributionProvider {
 	private const REGISTER = 'pipelinq';
 
 	/**
-	 * The reply action on one organisation ticket.
-	 *
-	 * @var string
-	 */
-	public const REPLY_TO_REQUEST = 'replyToRequest';
-
-	/**
 	 * The rule key pipelinq's answer notice carries (QuestionAnsweredNotice).
 	 *
 	 * @var string
@@ -266,7 +259,6 @@ class PortalContributionProvider {
 			'label' => self::GROUP_CONTACT,
 			'collections' => [
 				$this->clientRequestsCollection(),
-				$this->clientRequestMessagesCollection(),
 				$this->clientComplaintsCollection(),
 				$this->clientContractsCollection(),
 				$this->clientContactmomentsCollection(),
@@ -275,7 +267,7 @@ class PortalContributionProvider {
 			],
 			'actions' => [
 				$this->createRequestAction(),
-				$this->replyToRequestAction(),
+				PortalTicketReply::ACTION,
 				$this->createComplaintAction(),
 				...$this->questionActions(),
 				...$this->ownTicketActions(),
@@ -349,29 +341,6 @@ class PortalContributionProvider {
 			'messages' => ['label' => 'Gesprek', 'provider' => 'requestMessages'],
 		];
 	}//end clientRequestsCollection()
-
-	/**
-	 * The messages on the organisation's tickets, scoped to its client id:
-	 * what replyToRequest writes, read back under the same stamp. Not a list
-	 * of its own; a ticket shows its conversation through the `clientRequests`
-	 * messages provider.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function clientRequestMessagesCollection(): array {
-		return [
-			'id' => 'clientRequestMessages',
-			'register' => self::REGISTER,
-			'schema' => 'ticket',
-			'filter' => ['ticketType' => 'interaction', 'channel' => 'portal'],
-			'scopeField' => 'client',
-			'scopeClaim' => 'clientId',
-			'label' => 'Berichten bij tickets',
-			'listable' => false,
-			'fields' => ['title', 'description', 'occurredAt', 'direction', 'portalSender', 'portalReadAt', 'parentTicket'],
-			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
-		];
-	}//end clientRequestMessagesCollection()
 
 	/**
 	 * The organisation's complaints, scoped to its client id.
@@ -544,47 +513,6 @@ class PortalContributionProvider {
 	}//end createComplaintAction()
 
 	/**
-	 * A reply on one of the organisation's own tickets (board conduction/PtTicket).
-	 *
-	 * A create action with a `recordField`: the reply form opens on the
-	 * opened ticket and presets `parentTicket` to it. The kind, channel and
-	 * direction are stamped server-side and the owner stamp writes the
-	 * subject's own `clientId` into `client`, so a reply is always the
-	 * caller's. A `parentTicket` naming another organisation's ticket only
-	 * files a message in the caller's own scope: requestMessages() reads a
-	 * ticket's conversation from that ticket's own client only.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function replyToRequestAction(): array {
-		return [
-			'id' => self::REPLY_TO_REQUEST,
-			'type' => 'create',
-			'label' => 'Reageren',
-			'register' => self::REGISTER,
-			'schema' => 'ticket',
-			'defaults' => [
-				'ticketType' => 'interaction',
-				'channel' => 'portal',
-				'direction' => 'inbound',
-				'status' => 'new',
-				'title' => 'Reactie op ticket',
-			],
-			'scopeField' => 'client',
-			'scopeClaim' => 'clientId',
-			'recordField' => 'parentTicket',
-			'fields' => ['parentTicket', 'description'],
-			'requiredFields' => ['parentTicket', 'description'],
-			'fieldConfigs' => [
-				'parentTicket' => ['visible' => false, 'required' => true],
-				'description' => ['label' => 'Je antwoord', 'required' => true, 'size' => 'full'],
-			],
-			'submitLabel' => 'Verstuur antwoord',
-			'successMessage' => 'Je antwoord is verstuurd.',
-		];
-	}//end replyToRequestAction()
-
-	/**
 	 * The organisation's own pages: requests, complaints, contracts and contactmomenten.
 	 * @return array<int, array<string, mixed>>
 	 */
@@ -610,7 +538,7 @@ class PortalContributionProvider {
 					[
 						'type' => 'messages',
 						'collection' => 'clientRequests',
-						'askAction' => self::REPLY_TO_REQUEST,
+						'askAction' => PortalTicketReply::ID,
 						'askLabel' => 'Reageren',
 					],
 				],
@@ -1080,6 +1008,8 @@ class PortalContributionProvider {
 	 * @param string $id The request ticket id, already proven to be the organisation's.
 	 *
 	 * @return array<int, array<string, mixed>> The message entries.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
 	 */
 	public function requestMessages(string $id): array {
 		if ($this->conversation === null) {

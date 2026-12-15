@@ -27,8 +27,8 @@ contact signing in with a `clientId` claim cannot use.
   are stamped server-side; the owner stamp writes the subject's own `clientId`
   into `client`. A `parentTicket` naming a foreign ticket only files a message
   in the caller's own scope and is never shown on that ticket.
-- `clientRequestMessages`: the collection the reply is read back under (same
-  scope and kind), not listed on a page of its own.
+- A reply is a portal interaction of the organisation, so it is also read
+  back in the organisation's contactmomenten list (same scope and kind).
 - `organisationRequests` ends with a `messages` block over `clientRequests`
   with `replyToRequest` as its ask action.
 

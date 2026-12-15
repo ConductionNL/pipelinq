@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/organisation-ticket-conversation/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
  */
 
 declare(strict_types=1);
@@ -34,6 +34,8 @@ namespace OCA\Pipelinq\Service\Portal;
  * Portaliq has already proven the request is the subject's before it asks
  * (the collection's `messages` provider); the shape is portaliq's case
  * message entry: id, subject, body, receivedAt, direction, senderName, read.
+ *
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
  */
 class RequestConversation {
 
@@ -74,6 +76,8 @@ class RequestConversation {
 	 * @param string $requestId The request ticket id.
 	 *
 	 * @return array<int, array<string, mixed>> The message entries.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
 	 */
 	public function messages(string $requestId): array {
 		$request = $this->tickets->find(schemaKey: self::SCHEMA, id: $requestId);
@@ -115,14 +119,23 @@ class RequestConversation {
 	 */
 	private function entry(array $row): array {
 		$fromClient = ($row['direction'] ?? null) === 'inbound';
+		$direction  = self::TO_CLIENT;
+		$sender     = $this->text(value: ($row['portalSender'] ?? null));
+		$read       = $this->text(value: ($row['portalReadAt'] ?? null)) !== '';
+		if ($fromClient === true) {
+			$direction = self::FROM_CLIENT;
+			$sender    = '';
+			$read      = true;
+		}
+
 		return [
 			'id'         => $this->text(value: ($row['id'] ?? ($row['@self']['id'] ?? null))),
 			'subject'    => '',
 			'body'       => $this->text(value: ($row['description'] ?? null)),
 			'receivedAt' => $this->text(value: ($row['occurredAt'] ?? null)),
-			'direction'  => $fromClient === true ? self::FROM_CLIENT : self::TO_CLIENT,
-			'senderName' => $fromClient === true ? '' : $this->text(value: ($row['portalSender'] ?? null)),
-			'read'       => $fromClient === true || $this->text(value: ($row['portalReadAt'] ?? null)) !== '',
+			'direction'  => $direction,
+			'senderName' => $sender,
+			'read'       => $read,
 		];
 	}//end entry()
 
