@@ -11418,7 +11418,10 @@ OC.L10N.register(
         "Of which {vatBreakdown.1.rate}%": "Waarvan {vatBreakdown.1.rate}%",
         "Of which {vatBreakdown.2.rate}%": "Waarvan {vatBreakdown.2.rate}%",
         "VAT per rate": "Btw per tarief",
-        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "De btw per tarief, laagste tarief eerst, als de regels tegen meer dan één tarief belast worden. Wordt bijgewerkt vanuit de regels."
+        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "De btw per tarief, laagste tarief eerst, als de regels tegen meer dan één tarief belast worden. Wordt bijgewerkt vanuit de regels.",
+        "Won at": "Gewonnen op",
+        "When the lead was won or lost. Set by the win and lose transitions, cleared on reopen.": "Wanneer de lead is gewonnen of verloren. Gezet door winnen en verliezen, gewist bij heropenen.",
+        "When the lead was won. Set by the win transition, cleared on reopen and on lose.": "Wanneer de lead is gewonnen. Gezet door winnen, gewist bij heropenen en bij verliezen."
     },
     "nplurals=2; plural=(n != 1);"
 )
