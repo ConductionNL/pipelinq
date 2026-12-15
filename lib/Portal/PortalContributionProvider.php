@@ -353,6 +353,8 @@ class PortalContributionProvider {
 				'satisfaction',
 				// The names of the client's contacts who follow the ticket (client-request-followers); contact UUIDs and `followers` stay back.
 				'followerNames',
+				// What the ticket belongs to, as words (client-request-relations); `environment` and `contract` stay back.
+				'relations',
 			],
 			// Contribution-manifest-v3 UI (ADR-063), presentation-only:
 			// a column set, a detail layout, and a newest-first sort,
@@ -381,6 +383,7 @@ class PortalContributionProvider {
 					'customerMessage',
 					'agreement',
 					'followerNames',
+					'relations',
 				],
 			],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
@@ -390,6 +393,8 @@ class PortalContributionProvider {
 				'handlerName'     => ['label' => 'Behandelaar'],
 				'firstResponseAt' => ['label' => 'Eerste antwoord', 'format' => 'date'],
 				'followerNames'   => ['label' => 'Volgers'],
+				// Rows of a title over one line (portaliq detail-link-rows); the portal routes each kind.
+				'relations'       => ['label' => 'Hoort bij', 'format' => 'links'],
 			],
 			// The conversation on one ticket (board conduction/PtTicket):
 			// read only after the ticket is proven to be the organisation's.

@@ -289,6 +289,9 @@ class ListenerRegistrar {
 		// A ticket keeps the names of its client's contacts who follow it, for the client portal (client-request-followers).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketFollowerNamesListener::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketFollowerNamesListener::class);
+		// A ticket keeps what it belongs to as words, never uuids, for the client portal (client-request-relations).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketRelationsListener::class);
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketRelationsListener::class);
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: QuoteNumberCreatingListener::class);
 		// A quote made on a lead takes the lead's client and contact (product-catalog-quoting, Create a quote from a lead).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: QuoteFromLeadCreatingListener::class);

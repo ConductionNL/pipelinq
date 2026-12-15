@@ -32,7 +32,8 @@
                     "agreement",
                     "firstResponseAt",
                     "satisfaction",
-                    "followerNames"
+                    "followerNames",
+                    "relations"
                 ],
                 "columns": [
                     {
@@ -94,7 +95,8 @@
                         "firstResponseAt",
                         "customerMessage",
                         "agreement",
-                        "followerNames"
+                        "followerNames",
+                        "relations"
                     ]
                 },
                 "defaultSort": {
@@ -114,6 +116,10 @@
                     },
                     "followerNames": {
                         "label": "Volgers"
+                    },
+                    "relations": {
+                        "label": "Hoort bij",
+                        "format": "links"
                     }
                 },
                 "messages": {
