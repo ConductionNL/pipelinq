@@ -282,6 +282,7 @@ class ListenerRegistrar {
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketHandlerNameListener::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketHandlerNameListener::class);
 		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: TicketFirstResponseListener::class);
+		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: TicketSatisfactionListener::class);
 		// A ticket keeps a client-safe summary of its agreed term, for the client portal (client-request-agreement).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketAgreementListener::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketAgreementListener::class);
