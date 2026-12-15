@@ -1,0 +1,101 @@
+{
+    "set": "conduction",
+    "$comment": "Closed leads for the commercial dashboard (board conduction/LpCommercial 'Gewonnen deze maand' and 'Gewonnen en verloren'): three won and one lost lead in December, 41.200 euro won, with wonAt / closedAt / stageEnteredAt on the close moment (commercial-dashboard-data). Dates are relative to the install day, the board's week 51. The board names Gemeente Almere and Stichting Zorgkern, which are not in OpenRegister's cast; Westerhaven and Rijnmonden, already clients in this set, take their place. No lostReason yet: that property does not exist on lead until the next part of the change.",
+    "objects": [
+        {
+            "key": "cd-lead-keepiq-noorderwaard",
+            "register": "pipelinq",
+            "schema": "lead",
+            "data": {
+                "title": "Keepiq voor 3 teams",
+                "client": "{{object:cd-client-noorderwaard.id}}",
+                "source": "referral",
+                "pipeline": "{{object:cd-pipeline-uitbreidingen.id}}",
+                "stage": "Live",
+                "stageOrder": 5,
+                "status": "won",
+                "priority": "normal",
+                "probability": 100,
+                "value": 14600,
+                "currency": "EUR",
+                "assignee": "{{cast:noor.uid}}",
+                "stageEnteredAt": "{{datetime:-4 15:00}}",
+                "closedAt": "{{datetime:-4 15:00}}",
+                "category": "Keepiq",
+                "description": "Drie teams beheren hun wachtwoorden en gedeelde toegang in Keepiq. Getekend op 11 december.",
+                "wonAt": "{{datetime:-4 15:00}}"
+            }
+        },
+        {
+            "key": "cd-lead-integriq-delft",
+            "register": "pipelinq",
+            "schema": "lead",
+            "data": {
+                "title": "Integriq koppeling zaaksysteem",
+                "client": "{{object:cd-client-delft.id}}",
+                "source": "referral",
+                "pipeline": "{{object:cd-pipeline-uitbreidingen.id}}",
+                "stage": "Live",
+                "stageOrder": 5,
+                "status": "won",
+                "priority": "normal",
+                "probability": 100,
+                "value": 18400,
+                "currency": "EUR",
+                "assignee": "{{cast:noor.uid}}",
+                "stageEnteredAt": "{{datetime:-6 15:00}}",
+                "closedAt": "{{datetime:-6 15:00}}",
+                "category": "Integriq",
+                "description": "Koppeling tussen het zaaksysteem en Dossiq via Integriq. Getekend op 9 december.",
+                "wonAt": "{{datetime:-6 15:00}}"
+            }
+        },
+        {
+            "key": "cd-lead-portaliq-westerhaven",
+            "register": "pipelinq",
+            "schema": "lead",
+            "data": {
+                "title": "Portaliq pilot",
+                "client": "{{object:cd-client-westerhaven.id}}",
+                "source": "referral",
+                "pipeline": "{{object:cd-pipeline-uitbreidingen.id}}",
+                "stage": "Afgezien",
+                "stageOrder": 6,
+                "status": "lost",
+                "priority": "normal",
+                "probability": 0,
+                "value": 9800,
+                "currency": "EUR",
+                "assignee": "{{cast:noor.uid}}",
+                "stageEnteredAt": "{{datetime:-10 15:00}}",
+                "closedAt": "{{datetime:-10 15:00}}",
+                "category": "Portaliq",
+                "description": "Pilot met het klantportaal voor één afdeling. De gemeente koos op 5 december voor een andere aanpak."
+            }
+        },
+        {
+            "key": "cd-lead-filinq-rijnmonden",
+            "register": "pipelinq",
+            "schema": "lead",
+            "data": {
+                "title": "Filinq voor de dossieradministratie",
+                "client": "{{object:cd-client-rijnmonden.id}}",
+                "source": "referral",
+                "pipeline": "{{object:cd-pipeline-uitbreidingen.id}}",
+                "stage": "Live",
+                "stageOrder": 5,
+                "status": "won",
+                "priority": "normal",
+                "probability": 100,
+                "value": 8200,
+                "currency": "EUR",
+                "assignee": "{{cast:noor.uid}}",
+                "stageEnteredAt": "{{datetime:-13 15:00}}",
+                "closedAt": "{{datetime:-13 15:00}}",
+                "category": "Filinq",
+                "description": "Filinq voor de dossieradministratie, gestart op 2 december.",
+                "wonAt": "{{datetime:-13 15:00}}"
+            }
+        }
+    ]
+}

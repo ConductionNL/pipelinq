@@ -308,4 +308,37 @@ class ConductionExampleSetTest extends TestCase {
 			$this->assertArrayHasKey(key: '{{object:cd-lead-'.$key.'.id}}', array: $nextSteps);
 		}
 	}//end testNoorsOpenLeadsMatchLpToday()
+
+	/**
+	 * Board conduction/LpCommercial: three won leads worth 41.200 euro and one
+	 * lost, each closed lead carrying closedAt, a won one also wonAt.
+	 *
+	 * @spec openspec/changes/commercial-dashboard-data/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
+	 *
+	 * @return void
+	 */
+	public function testClosedLeadsMatchLpCommercial(): void {
+		$won  = [];
+		$lost = [];
+		foreach ($this->rows(schema: 'lead') as $lead) {
+			if ($lead['status'] === 'won') {
+				$won[] = $lead;
+			} elseif ($lead['status'] === 'lost') {
+				$lost[] = $lead;
+			}
+		}
+
+		$this->assertCount(expectedCount: 3, haystack: $won);
+		$this->assertCount(expectedCount: 1, haystack: $lost);
+		$this->assertSame(expected: 41200, actual: array_sum(array_column($won, 'value')));
+		foreach ($won as $lead) {
+			$this->assertSame(expected: 'Live', actual: $lead['stage']);
+			$this->assertSame(expected: $lead['closedAt'], actual: $lead['wonAt']);
+			$this->assertSame(expected: $lead['stageEnteredAt'], actual: $lead['closedAt']);
+		}
+
+		$this->assertSame(expected: 'Afgezien', actual: $lost[0]['stage']);
+		$this->assertArrayNotHasKey(key: 'wonAt', array: $lost[0]);
+		$this->assertSame(expected: $lost[0]['stageEnteredAt'], actual: $lost[0]['closedAt']);
+	}//end testClosedLeadsMatchLpCommercial()
 }//end class
