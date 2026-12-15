@@ -345,6 +345,8 @@ class PortalContributionProvider {
 				'handlerName',
 				// How far the agreed term has run, as a summary only (client-request-agreement); slaStatus stays back.
 				'agreement',
+				// When the organisation first answered (client-request-first-response); a moment, no actor.
+				'firstResponseAt',
 			],
 			// Contribution-manifest-v3 UI (ADR-063), presentation-only:
 			// a column set, a detail layout, and a newest-first sort,
@@ -360,11 +362,25 @@ class PortalContributionProvider {
 			],
 			'detail' => [
 				'layout' => 'card',
-				'fields' => ['title', 'category', 'priority', 'status', 'handlerName', 'description', 'occurredAt', 'customerMessage', 'agreement'],
+				'fields' => [
+					'title',
+					'category',
+					'priority',
+					'status',
+					'handlerName',
+					'description',
+					'occurredAt',
+					'firstResponseAt',
+					'customerMessage',
+					'agreement',
+				],
 			],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
 			// The words the ticket card shows for a field without a column.
-			'fieldConfigs' => ['handlerName' => ['label' => 'Behandelaar']],
+			'fieldConfigs' => [
+				'handlerName'     => ['label' => 'Behandelaar'],
+				'firstResponseAt' => ['label' => 'Eerste antwoord', 'format' => 'date'],
+			],
 			// The conversation on one ticket (board conduction/PtTicket):
 			// read only after the ticket is proven to be the organisation's.
 			'messages' => ['label' => 'Gesprek', 'provider' => 'requestMessages'],

@@ -28,7 +28,8 @@
                     "customerMessage",
                     "priority",
                     "handlerName",
-                    "agreement"
+                    "agreement",
+                    "firstResponseAt"
                 ],
                 "columns": [
                     {
@@ -86,6 +87,7 @@
                         "handlerName",
                         "description",
                         "occurredAt",
+                        "firstResponseAt",
                         "customerMessage",
                         "agreement"
                     ]
@@ -97,6 +99,10 @@
                 "fieldConfigs": {
                     "handlerName": {
                         "label": "Behandelaar"
+                    },
+                    "firstResponseAt": {
+                        "label": "Eerste antwoord",
+                        "format": "date"
                     }
                 },
                 "messages": {
