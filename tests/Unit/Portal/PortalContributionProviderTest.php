@@ -45,6 +45,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Portal;
 
 use OCA\Pipelinq\Portal\PortalContributionProvider;
+use OCA\Pipelinq\Portal\PortalTicketReply;
 use OCA\Pipelinq\Service\Portal\QuestionDetailService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -232,7 +233,7 @@ final class PortalContributionProviderTest extends TestCase {
 		// The create actions only; the Woo question endpoint actions have their
 		// own tests below.
 		$actions = $this->indexById(array_filter($manifest['actions'], static fn (array $a): bool => ($a['type'] ?? '') === 'create'));
-		$this->assertSame(['askQuestion', 'createComplaint', 'createOwnComplaint', 'createOwnRequest', 'createRequest'], $this->sortedKeys($actions));
+		$this->assertSame(['askQuestion', 'createComplaint', 'createOwnComplaint', 'createOwnRequest', 'createRequest', 'replyToRequest'], $this->sortedKeys($actions));
 
 		// Both intakes write the unified `ticket` schema. The kind is stamped
 		// server-side from `defaults` — never taken from the client — and the
@@ -1262,4 +1263,36 @@ final class PortalContributionProviderTest extends TestCase {
 
 		return $keys;
 	}//end sortedKeys()
+	/**
+	 * Scenario: a client opens one organisation ticket and reads and answers
+	 * its conversation (board conduction/PtTicket).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/organisation-ticket-conversation/specs/portal-contribution/spec.md
+	 */
+	public function testAnOrganisationTicketCarriesItsConversation(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$requests = array_values(array_filter($manifest['collections'], static fn (array $c): bool => $c['id'] === 'clientRequests'))[0];
+		$this->assertSame(['label' => 'Gesprek', 'provider' => 'requestMessages'], $requests['messages']);
+		$this->assertSame([], $this->provider->requestMessages('req-1'), 'Without the reader there is no conversation');
+
+		$reply = array_values(array_filter($manifest['actions'], static fn (array $a): bool => $a['id'] === PortalTicketReply::ID))[0];
+		$this->assertSame('create', $reply['type']);
+		$this->assertSame('parentTicket', $reply['recordField']);
+		$this->assertSame(['parentTicket', 'description'], $reply['fields']);
+		$this->assertSame(['client', 'clientId'], [$reply['scopeField'], $reply['scopeClaim']]);
+		$this->assertSame('interaction', $reply['defaults']['ticketType']);
+		$this->assertSame('portal', $reply['defaults']['channel']);
+		$this->assertSame('inbound', $reply['defaults']['direction']);
+
+		$page = array_values(array_filter($manifest['pages'], static fn (array $p): bool => $p['id'] === 'organisationRequests'))[0];
+		$last = end($page['blocks']);
+		$this->assertSame(
+			['type' => 'messages', 'collection' => 'clientRequests', 'askAction' => PortalTicketReply::ID, 'askLabel' => 'Reageren'],
+			$last
+		);
+	}//end testAnOrganisationTicketCarriesItsConversation()
 }//end class

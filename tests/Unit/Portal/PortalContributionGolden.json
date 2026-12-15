@@ -71,6 +71,10 @@
                 "defaultSort": {
                     "field": "occurredAt",
                     "direction": "desc"
+                },
+                "messages": {
+                    "label": "Gesprek",
+                    "provider": "requestMessages"
                 }
             },
             {
@@ -378,6 +382,44 @@
                 "successMessage": "Uw verzoek is ingediend"
             },
             {
+                "id": "replyToRequest",
+                "type": "create",
+                "label": "Reageren",
+                "register": "pipelinq",
+                "schema": "ticket",
+                "defaults": {
+                    "ticketType": "interaction",
+                    "channel": "portal",
+                    "direction": "inbound",
+                    "status": "new",
+                    "title": "Reactie op ticket"
+                },
+                "scopeField": "client",
+                "scopeClaim": "clientId",
+                "recordField": "parentTicket",
+                "fields": [
+                    "parentTicket",
+                    "description"
+                ],
+                "requiredFields": [
+                    "parentTicket",
+                    "description"
+                ],
+                "fieldConfigs": {
+                    "parentTicket": {
+                        "visible": false,
+                        "required": true
+                    },
+                    "description": {
+                        "label": "Je antwoord",
+                        "required": true,
+                        "size": "full"
+                    }
+                },
+                "submitLabel": "Verstuur antwoord",
+                "successMessage": "Je antwoord is verstuurd."
+            },
+            {
                 "id": "createComplaint",
                 "type": "create",
                 "label": "Een klacht indienen namens uw organisatie",
@@ -604,6 +646,12 @@
                     {
                         "type": "detail",
                         "collection": "clientRequests"
+                    },
+                    {
+                        "type": "messages",
+                        "collection": "clientRequests",
+                        "askAction": "replyToRequest",
+                        "askLabel": "Reageren"
                     }
                 ]
             },
