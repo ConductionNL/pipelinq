@@ -1156,7 +1156,42 @@
 						"createdAt": "{{datetime:-1 16:12}}"
 					}
 				],
-				"customerMessage": "Klopt het dat de PDF van 410 MB nieuw is en gescand? Dan maken we er een doorzoekbare versie van voordat hij de index in gaat. Dat kost een paar minuten per bestand. Als je akkoord bent, zet ik dat als vaste stap aan voor alle scans."
+				"customerMessage": "Klopt het dat de PDF van 410 MB nieuw is en gescand? Dan maken we er een doorzoekbare versie van voordat hij de index in gaat. Dat kost een paar minuten per bestand. Als je akkoord bent, zet ik dat als vaste stap aan voor alle scans.",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-plus.id}}",
+					"startedAt": "{{datetime:-3 11:20}}",
+					"pausedAt": "{{datetime:-1 09:00}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-3 15:20}}",
+							"startedAt": "{{datetime:-3 11:20}}",
+							"status": "met",
+							"consumedPercentage": 40
+						},
+						{
+							"kind": "resolution",
+							"duration": "P2D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:1 11:20}}",
+							"startedAt": "{{datetime:-3 11:20}}",
+							"status": "on-track",
+							"consumedPercentage": 60
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "resolution",
+					"duration": "P2D",
+					"progress": 60,
+					"paused": true,
+					"state": "on-track"
+				}
 			}
 		},
 		{
@@ -1183,7 +1218,41 @@
 						"createdAt": "{{datetime:0 09:40}}"
 					}
 				],
-				"customerMessage": "We zien de 502 bij drukte op de koppeling. Ik test vandaag een ruimere time-out op acceptatie en laat je morgen weten of het werkt."
+				"customerMessage": "We zien de 502 bij drukte op de koppeling. Ik test vandaag een ruimere time-out op acceptatie en laat je morgen weten of het werkt.",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-plus.id}}",
+					"startedAt": "{{datetime:-1 14:30}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-1 18:30}}",
+							"startedAt": "{{datetime:-1 14:30}}",
+							"status": "met",
+							"consumedPercentage": 35
+						},
+						{
+							"kind": "resolution",
+							"duration": "P2D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:1 14:30}}",
+							"startedAt": "{{datetime:-1 14:30}}",
+							"status": "at-risk",
+							"consumedPercentage": 75
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "resolution",
+					"duration": "P2D",
+					"progress": 75,
+					"paused": false,
+					"state": "at-risk"
+				}
 			}
 		},
 		{
@@ -1202,7 +1271,41 @@
 				"occurredAt": "{{datetime:0 08:55}}",
 				"description": "Het documentenregister groeit sneller dan gedacht. Kunnen we 250 GB extra opslag krijgen, en wat kost dat?",
 				"contact": "{{object:cd-contact-fatima.id}}",
-				"slaDeadline": "{{datetime:0 12:55}}"
+				"slaDeadline": "{{datetime:0 12:55}}",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-plus.id}}",
+					"startedAt": "{{datetime:0 08:55}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:0 12:55}}",
+							"startedAt": "{{datetime:0 08:55}}",
+							"status": "on-track",
+							"consumedPercentage": 30
+						},
+						{
+							"kind": "resolution",
+							"duration": "P2D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:2 08:55}}",
+							"startedAt": "{{datetime:0 08:55}}",
+							"status": "on-track",
+							"consumedPercentage": 5
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "resolution",
+					"duration": "P2D",
+					"progress": 5,
+					"paused": false,
+					"state": "on-track"
+				}
 			}
 		},
 		{
@@ -1337,7 +1440,42 @@
 						"createdAt": "{{datetime:-2 15:20}}"
 					}
 				],
-				"customerMessage": "Kun je de groep van Stadsontwikkeling in Entra ID aan de app-registratie toevoegen? Daarna zetten we de koppeling aan. We bellen er maandag over."
+				"customerMessage": "Kun je de groep van Stadsontwikkeling in Entra ID aan de app-registratie toevoegen? Daarna zetten we de koppeling aan. We bellen er maandag over.",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-basis.id}}",
+					"startedAt": "{{datetime:-6 10:15}}",
+					"pausedAt": "{{datetime:-2 16:00}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "P1D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-5 10:15}}",
+							"startedAt": "{{datetime:-6 10:15}}",
+							"status": "met",
+							"consumedPercentage": 50
+						},
+						{
+							"kind": "resolution",
+							"duration": "P5D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:3 10:15}}",
+							"startedAt": "{{datetime:-6 10:15}}",
+							"status": "on-track",
+							"consumedPercentage": 55
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "resolution",
+					"duration": "P5D",
+					"progress": 55,
+					"paused": true,
+					"state": "on-track"
+				}
 			}
 		},
 		{
@@ -1384,7 +1522,32 @@
 						"createdAt": "{{datetime:0 09:20}}"
 					}
 				],
-				"customerMessage": "Hoi Bram, de regels zonder KVK-nummer vallen weg. Morgen staat er een fix in de app store."
+				"customerMessage": "Hoi Bram, de regels zonder KVK-nummer vallen weg. Morgen staat er een fix in de app store.",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-light.id}}",
+					"startedAt": "{{datetime:-1 10:05}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "P1D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:0 10:05}}",
+							"startedAt": "{{datetime:-1 10:05}}",
+							"status": "met",
+							"consumedPercentage": 70
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "P1D",
+					"progress": 70,
+					"paused": false,
+					"state": "met"
+				}
 			}
 		},
 		{
@@ -1403,7 +1566,32 @@
 				"occurredAt": "{{datetime:0 11:40}}",
 				"description": "Begint de factuurnummering op 1 januari opnieuw bij 1, of loopt hij door? Onze accountant wil dat het jaartal erin staat.",
 				"contact": "{{object:cd-contact-bramkoster.id}}",
-				"slaDeadline": "{{datetime:1 12:00}}"
+				"slaDeadline": "{{datetime:1 12:00}}",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-light.id}}",
+					"startedAt": "{{datetime:0 11:40}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "P1D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:1 11:40}}",
+							"startedAt": "{{datetime:0 11:40}}",
+							"status": "on-track",
+							"consumedPercentage": 15
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "P1D",
+					"progress": 15,
+					"paused": false,
+					"state": "on-track"
+				}
 			}
 		},
 		{
@@ -1434,7 +1622,33 @@
 						"createdAt": "{{datetime:-1 09:15}}"
 					}
 				],
-				"customerMessage": "Ter info: 0,6 TB van je opslag is oude bestandsversies ouder dan een jaar. Met een bewaartermijn van 12 maanden win je die terug. Zeg het maar, dan zet ik dat ook aan."
+				"customerMessage": "Ter info: 0,6 TB van je opslag is oude bestandsversies ouder dan een jaar. Met een bewaartermijn van 12 maanden win je die terug. Zeg het maar, dan zet ik dat ook aan.",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-gemeente.id}}",
+					"startedAt": "{{datetime:-2 14:02}}",
+					"pausedAt": "{{datetime:-1 10:00}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-2 18:02}}",
+							"startedAt": "{{datetime:-2 14:02}}",
+							"status": "met",
+							"consumedPercentage": 50
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "PT4H",
+					"progress": 50,
+					"paused": true,
+					"state": "met"
+				}
 			}
 		},
 		{
@@ -1454,7 +1668,32 @@
 				"description": "De groepen uit Entra ID komen niet allemaal mee. Griffie en raad ontbreekt.",
 				"contact": "{{object:cd-contact-tom.id}}",
 				"assignee": "{{cast:joris.uid}}",
-				"slaDeadline": "{{datetime:0 17:00}}"
+				"slaDeadline": "{{datetime:0 17:00}}",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-gemeente.id}}",
+					"startedAt": "{{datetime:-3 09:30}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-3 13:30}}",
+							"startedAt": "{{datetime:-3 09:30}}",
+							"status": "met",
+							"consumedPercentage": 80
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "PT4H",
+					"progress": 80,
+					"paused": false,
+					"state": "met"
+				}
 			}
 		},
 		{
@@ -1474,7 +1713,32 @@
 				"description": "Team Communicatie wil opnames van gesprekken in Vergaderen kunnen bewaren in Bestanden.",
 				"reporterName": "Team Communicatie",
 				"assignee": "{{cast:joris.uid}}",
-				"slaDeadline": "{{datetime:2 11:00}}"
+				"slaDeadline": "{{datetime:2 11:00}}",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-gemeente.id}}",
+					"startedAt": "{{datetime:-2 11:00}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-2 15:00}}",
+							"startedAt": "{{datetime:-2 11:00}}",
+							"status": "met",
+							"consumedPercentage": 45
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "PT4H",
+					"progress": 45,
+					"paused": false,
+					"state": "met"
+				}
 			}
 		},
 		{
@@ -1494,7 +1758,32 @@
 				"description": "In het formulier voor een paspoortaanvraag staan drie velden in het Engels.",
 				"contact": "{{object:cd-contact-lottejansen.id}}",
 				"assignee": "{{cast:joris.uid}}",
-				"slaDeadline": "{{datetime:4 16:20}}"
+				"slaDeadline": "{{datetime:4 16:20}}",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-gemeente.id}}",
+					"startedAt": "{{datetime:-3 16:20}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-2 12:20}}",
+							"startedAt": "{{datetime:-3 16:20}}",
+							"status": "breached",
+							"consumedPercentage": 100
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "PT4H",
+					"progress": 100,
+					"paused": false,
+					"state": "breached"
+				}
 			}
 		},
 		{

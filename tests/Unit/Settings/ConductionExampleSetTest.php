@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Settings;
 
+use OCA\Pipelinq\Listener\TicketAgreementListener;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -308,4 +309,72 @@ class ConductionExampleSetTest extends TestCase {
 			$this->assertArrayHasKey(key: '{{object:cd-lead-'.$key.'.id}}', array: $nextSteps);
 		}
 	}//end testNoorsOpenLeadsMatchLpToday()
+
+	/**
+	 * Board conduction/LpCommercial: three won leads worth 41.200 euro and one
+	 * lost, each closed lead carrying closedAt, a won one also wonAt.
+	 *
+	 * @spec openspec/changes/commercial-dashboard-data/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
+	 *
+	 * @return void
+	 */
+	public function testClosedLeadsMatchLpCommercial(): void {
+		$won  = [];
+		$lost = [];
+		foreach ($this->rows(schema: 'lead') as $lead) {
+			if ($lead['status'] === 'won') {
+				$won[] = $lead;
+			} elseif ($lead['status'] === 'lost') {
+				$lost[] = $lead;
+			}
+		}
+
+		$this->assertCount(expectedCount: 3, haystack: $won);
+		$this->assertCount(expectedCount: 1, haystack: $lost);
+		$this->assertSame(expected: 41200, actual: array_sum(array_column($won, 'value')));
+		foreach ($won as $lead) {
+			$this->assertSame(expected: 'Live', actual: $lead['stage']);
+			$this->assertSame(expected: $lead['closedAt'], actual: $lead['wonAt']);
+			$this->assertSame(expected: $lead['stageEnteredAt'], actual: $lead['closedAt']);
+		}
+
+		$this->assertSame(expected: 'Afgezien', actual: $lost[0]['stage']);
+		$this->assertArrayNotHasKey(key: 'wonAt', array: $lost[0]);
+		$this->assertSame(expected: $lost[0]['stageEnteredAt'], actual: $lost[0]['closedAt']);
+	}//end testClosedLeadsMatchLpCommercial()
+
+	/**
+	 * Every open ticket of a client with an SLA carries a running term, and
+	 * its `agreement` is what TicketAgreementListener derives from that term,
+	 * so the portal's Afspraak meter (board conduction/PtTickets) draws on the
+	 * demo whether or not the import runs the listeners.
+	 *
+	 * @spec openspec/specs/example-data/spec.md#requirement-pipelinq-ships-its-part-of-the-conduction-example-set
+	 *
+	 * @return void
+	 */
+	public function testOpenTicketsCarryTheAgreementTheirTermGives(): void {
+		$seeded = 0;
+		foreach ($this->rows(schema: 'ticket') as $ticket) {
+			if (in_array(needle: ($ticket['status'] ?? ''), haystack: self::STATUS_OPEN, strict: true) === false
+				|| isset($ticket['slaStatus']) === false
+			) {
+				continue;
+			}
+
+			$seeded++;
+			$this->assertSame(
+				expected: TicketAgreementListener::summaryOf(slaStatus: $ticket['slaStatus']),
+				actual: $ticket['agreement'],
+				message: (string) $ticket['reference']
+			);
+			$this->assertSame(
+				expected: ($ticket['status'] === 'awaiting_customer'),
+				actual: $ticket['agreement']['paused'],
+				message: (string) $ticket['reference']
+			);
+		}
+
+		$this->assertSame(expected: 10, actual: $seeded);
+	}//end testOpenTicketsCarryTheAgreementTheirTermGives()
 }//end class

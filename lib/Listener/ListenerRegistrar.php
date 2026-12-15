@@ -275,6 +275,23 @@ class ListenerRegistrar {
 		// (contact-moments-phone-lookup D2).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketPhoneE164Listener::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketPhoneE164Listener::class);
+		// A ticket records each status it takes, with the moment, for the client's timeline (organisation-ticket-timeline).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketStatusChangesListener::class);
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketStatusChangesListener::class);
+		// A ticket keeps its handler's first name, never the uid, for the client portal (client-request-handler).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketHandlerNameListener::class);
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketHandlerNameListener::class);
+		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: TicketFirstResponseListener::class);
+		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: TicketSatisfactionListener::class);
+		// A ticket keeps a client-safe summary of its agreed term, for the client portal (client-request-agreement).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketAgreementListener::class);
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketAgreementListener::class);
+		// A ticket keeps the names of its client's contacts who follow it, for the client portal (client-request-followers).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketFollowerNamesListener::class);
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketFollowerNamesListener::class);
+		// A ticket keeps what it belongs to as words, never uuids, for the client portal (client-request-relations).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketRelationsListener::class);
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketRelationsListener::class);
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: QuoteNumberCreatingListener::class);
 		// A quote made on a lead takes the lead's client and contact (product-catalog-quoting, Create a quote from a lead).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: QuoteFromLeadCreatingListener::class);

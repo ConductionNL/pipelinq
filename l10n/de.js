@@ -2593,7 +2593,14 @@ OC.L10N.register(
         "Of which {vatBreakdown.1.rate}%": "Davon {vatBreakdown.1.rate}%",
         "Of which {vatBreakdown.2.rate}%": "Davon {vatBreakdown.2.rate}%",
         "VAT per rate": "MwSt. je Satz",
-        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "Die MwSt. je Satz, niedrigster Satz zuerst, wenn die Positionen zu mehr als einem Satz besteuert werden. Wird aus den Positionen aktualisiert."
+        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "Die MwSt. je Satz, niedrigster Satz zuerst, wenn die Positionen zu mehr als einem Satz besteuert werden. Wird aus den Positionen aktualisiert.",
+        "Timing": "Zeitpunkt",
+        "No budget": "Kein Budget",
+        "No decision": "Keine Entscheidung",
+        "Requirements not met": "Anforderungen nicht erfüllt",
+        "Why was the lead lost?": "Warum wurde der Lead verloren?",
+        "Competitor": "Wettbewerber",
+        "Note": "Notiz"
     },
     "nplurals=2; plural=(n != 1);"
 )

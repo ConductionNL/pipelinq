@@ -393,7 +393,7 @@ final class PortalContributionProviderTest extends TestCase {
 				}
 
 				$this->assertMatchesRegularExpression(
-					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/accept|messages/reply)#',
+					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/accept|messages/reply|requests/resolve)#',
 					string: $action['endpoint']
 				);
 				$this->assertSame('POST', $action['method']);
@@ -869,7 +869,7 @@ final class PortalContributionProviderTest extends TestCase {
 			$questions = $this->indexById($manifest['collections'])['myQuestions'];
 			$this->assertSame(['layout' => 'card', 'fields' => ['title', 'status', 'occurredAt']], $questions['detail']);
 			$this->assertSame(['label' => 'Vraag en antwoord', 'provider' => 'questionTimeline'], $questions['timeline']);
-			$this->assertSame(['label' => 'Waar uw vraag over gaat', 'provider' => 'questionDossierItems'], $questions['itemList']);
+			$this->assertSame(['label' => 'Waar je vraag over gaat', 'provider' => 'questionDossierItems'], $questions['itemList']);
 			foreach (['questionTimeline', 'questionDossierItems'] as $method) {
 				$this->assertTrue((new ReflectionClass(PortalContributionProvider::class))->getMethod($method)->isPublic(), "{$method} is callable by the portal");
 			}
@@ -997,7 +997,7 @@ final class PortalContributionProviderTest extends TestCase {
 				$this->assertSame('contact-confirmation', $ask['confirmationMail']);
 				$this->assertSame('title', $ask['topicField'], 'the mail names the subject, never the question');
 				$this->assertTrue($ask['fieldConfigs']['description']['required']);
-				$this->assertSame('Uw vraag', $ask['fieldConfigs']['description']['label']);
+				$this->assertSame('Je vraag', $ask['fieldConfigs']['description']['label']);
 			}
 		}
 	}//end testAResidentAsksAQuestionWithoutADossier()
@@ -1045,7 +1045,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 * The answer notice is pipelinq's own message, so pipelinq declares its key and no change rule.
 	 *
 	 * A change rule on `customerMessage` made portaliq write its generic
-	 * "<question> is bijgewerkt". pipelinq now writes "Uw vraag is
+	 * "<question> is bijgewerkt". pipelinq now writes "Je vraag is
 	 * beantwoord" itself (QuestionAnsweredNotice) and only declares the key,
 	 * so portaliq sends the e-mail for it and writes nothing of its own.
 	 *
@@ -1153,7 +1153,7 @@ final class PortalContributionProviderTest extends TestCase {
 		$labels = $questions['columns'][1]['valueLabels'];
 		$this->assertSame('Ontvangen', $labels['new']);
 		$this->assertSame('In behandeling', $labels['in_progress']);
-		$this->assertSame('Wacht op uw reactie', $labels['awaiting_customer']);
+		$this->assertSame('Wacht op je reactie', $labels['awaiting_customer']);
 		$this->assertSame('Omgezet in een Woo-verzoek', $labels['converted']);
 	}//end testEveryStatusColumnNamesEveryStatusInDutch()
 
@@ -1264,6 +1264,83 @@ final class PortalContributionProviderTest extends TestCase {
 		return $keys;
 	}//end sortedKeys()
 	/**
+	 * The organisation may resolve its own open requests; the action writes no ticket field.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-request-resolve/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
+	 */
+	public function testAnOrganisationMayResolveItsOpenRequests(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$action = array_values(array_filter($manifest['actions'], static fn (array $a): bool => $a['id'] === 'resolveRequest'))[0];
+		$this->assertSame('/index.php/apps/pipelinq/api/portal/requests/resolve', $action['endpoint']);
+		$this->assertSame('clientRequests', $action['attachTo']['collection']);
+		$this->assertSame(['field' => 'status', 'in' => ['in_progress', 'awaiting_customer']], $action['rowWhen']);
+		$this->assertSame('clientId', $action['scopeClaim']);
+		$this->assertSame(['request'], $action['fields']);
+	}//end testAnOrganisationMayResolveItsOpenRequests()
+
+	/**
+	 * An organisation reads the priority of its own requests, in its own words;
+	 * every other collection and every client action keeps priority back.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-request-priority/specs/portal-contribution/spec.md
+	 */
+	public function testOnlyTheOrganisationsRequestsShowTheirPriority(): void {
+		$client = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($client);
+		$collections = $this->indexById($client['collections']);
+		$requests    = $collections['clientRequests'];
+
+		$this->assertContains('priority', $requests['fields']);
+		$this->assertContains('priority', $requests['detail']['fields']);
+		$column = array_values(array_filter($requests['columns'], static fn (array $c): bool => $c['field'] === 'priority'))[0];
+		$this->assertSame(
+			['field' => 'priority', 'label' => 'Prioriteit', 'render' => 'badge', 'valueLabels' => ['low' => 'Laag', 'normal' => 'Normaal', 'high' => 'Hoog', 'urgent' => 'Urgent']],
+			$column
+		);
+		foreach (['assignee', 'pipeline', 'stage', 'contact', 'notes'] as $field) {
+			$this->assertNotContains($field, $requests['fields'], "'{$field}' stays behind");
+		}
+
+		// The handler by first name only (client-request-handler), never the uid.
+		$this->assertContains('handlerName', $requests['fields']);
+		$this->assertContains('handlerName', $requests['detail']['fields']);
+		$this->assertSame(['label' => 'Behandelaar'], $requests['fieldConfigs']['handlerName']);
+
+		// The ticket number the organisation quotes (client-request-reference), first in the card.
+		$this->assertContains(needle: 'reference', haystack: $requests['fields']);
+		$this->assertSame(expected: 'reference', actual: $requests['detail']['fields'][0]);
+		$this->assertSame(expected: ['label' => 'Nummer'], actual: $requests['fieldConfigs']['reference']);
+
+		// The agreed term as a summary only (client-request-agreement); the SLA envelope stays back.
+		$this->assertContains('agreement', $requests['fields']);
+		$this->assertNotContains('slaStatus', $requests['fields']);
+		$this->assertContains(['field' => 'agreement', 'label' => 'Afspraak', 'render' => 'meter'], $requests['columns']);
+		$this->assertContains('agreement', $requests['detail']['fields']);
+
+		$customer = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
+		$this->assertIsArray($customer);
+		foreach ([$client, $customer] as $manifest) {
+			foreach ($manifest['collections'] as $collection) {
+				if ($collection['id'] === 'clientRequests') {
+					continue;
+				}
+
+				$this->assertNotContains('priority', ($collection['fields'] ?? []), "{$collection['id']} keeps priority back");
+			}
+
+			foreach (($manifest['actions'] ?? []) as $action) {
+				$this->assertNotContains('priority', ($action['fields'] ?? []), "{$action['id']} cannot write priority");
+			}
+		}
+	}//end testOnlyTheOrganisationsRequestsShowTheirPriority()
+
+	/**
 	 * Scenario: a client opens one organisation ticket and reads and answers
 	 * its conversation (board conduction/PtTicket).
 	 *
@@ -1278,6 +1355,12 @@ final class PortalContributionProviderTest extends TestCase {
 		$requests = array_values(array_filter($manifest['collections'], static fn (array $c): bool => $c['id'] === 'clientRequests'))[0];
 		$this->assertSame(['label' => 'Gesprek', 'provider' => 'requestMessages'], $requests['messages']);
 		$this->assertSame([], $this->provider->requestMessages('req-1'), 'Without the reader there is no conversation');
+		$this->assertSame(['label' => 'Tijdlijn', 'provider' => 'requestTimeline'], $requests['timeline']);
+		$this->assertSame([], $this->provider->requestTimeline('req-1'), 'Without the reader there is no timeline');
+		// The history is read server-side by the provider; the projection still keeps it and the back-office fields out.
+		foreach (['statusChanges', 'assignee', 'notes'] as $field) {
+			$this->assertNotContains($field, $requests['fields']);
+		}
 
 		$reply = array_values(array_filter($manifest['actions'], static fn (array $a): bool => $a['id'] === PortalTicketReply::ID))[0];
 		$this->assertSame('create', $reply['type']);

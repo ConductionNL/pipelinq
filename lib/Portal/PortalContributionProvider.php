@@ -102,7 +102,7 @@ class PortalContributionProvider {
 	 *
 	 * @var string
 	 */
-	public const GROUP_ORGANISATION = 'Namens uw organisatie';
+	public const GROUP_ORGANISATION = 'Namens je organisatie';
 
 	/**
 	 * The menu heading over a customer's appointments and loyalty card.
@@ -112,6 +112,43 @@ class PortalContributionProvider {
 	public const GROUP_CUSTOMER = 'Afspraken en klantenkaart';
 
 	/**
+	 * The ticket priorities in the organisation's words (client-request-priority).
+	 *
+	 * @var array<string, string>
+	 */
+	public const PRIORITY_LABELS = [
+		'low' => 'Laag',
+		'normal' => 'Normaal',
+		'high' => 'Hoog',
+		'urgent' => 'Urgent',
+	];
+
+	/**
+	 * The ticket categories in the organisation's words (board conduction/PtTickets 'Categorie').
+	 *
+	 * A category is the app or area a ticket is about; an id the map does not know reads as it is.
+	 *
+	 * @var array<string, string>
+	 */
+	public const CATEGORY_LABELS = [
+		'omgeving' => 'Omgeving',
+		'integriq' => 'IntegrIQ',
+		'opencatalogi' => 'OpenCatalogi',
+		'dossiq' => 'DossIQ',
+		'openregister' => 'OpenRegister',
+		'pipelinq' => 'Pipelinq',
+		'shillinq' => 'Shillinq',
+		'stackiq' => 'StackIQ',
+		'keepiq' => 'KeepIQ',
+		'learniq' => 'LearnIQ',
+		'humaniq' => 'HumanIQ',
+		'thematiq' => 'ThematIQ',
+		'filinq' => 'Filinq',
+		'decidiq' => 'DecidIQ',
+		'launchpad' => 'Launchpad',
+	];
+
+	/**
 	 * What a resident reads for each ticket status, in the schema's own order.
 	 *
 	 * @var array<string, string>
@@ -119,7 +156,7 @@ class PortalContributionProvider {
 	public const STATUS_LABELS = [
 		'new' => 'Ontvangen',
 		'in_progress' => 'In behandeling',
-		'awaiting_customer' => 'Wacht op uw reactie',
+		'awaiting_customer' => 'Wacht op je reactie',
 		'resolved' => 'Opgelost',
 		'completed' => 'Afgerond',
 		'rejected' => 'Afgewezen',
@@ -135,7 +172,7 @@ class PortalContributionProvider {
 	public const QUESTION_STATUS_LABELS = [
 		'new' => 'Ontvangen',
 		'in_progress' => 'In behandeling',
-		'awaiting_customer' => 'Wacht op uw reactie',
+		'awaiting_customer' => 'Wacht op je reactie',
 		'resolved' => 'Opgelost',
 		'completed' => 'Afgerond',
 		'rejected' => 'Afgewezen',
@@ -268,6 +305,7 @@ class PortalContributionProvider {
 			'actions' => [
 				$this->createRequestAction(),
 				PortalTicketReply::ACTION,
+				PortalTicketResolve::ACTION,
 				$this->createComplaintAction(),
 				...$this->questionActions(),
 				...$this->ownTicketActions(),
@@ -305,40 +343,93 @@ class PortalContributionProvider {
 			'filter' => ['ticketType' => 'request'],
 			'scopeField' => 'client',
 			'scopeClaim' => 'clientId',
-			'label' => 'Verzoeken van uw organisatie',
+			'label' => 'Verzoeken van je organisatie',
 			'listable' => true,
 			// Read-side field projection (the DATA authority): only these
 			// client-safe fields (+ identifiers) leave the server. The
-			// back-office `assignee`, `pipeline`, `stage`, `contact` and
-			// `priority` fields are dropped here — columns alone are
-			// presentation-only and would NOT stop them being returned.
+			// back-office `assignee`, `pipeline`, `stage` and `contact`
+			// fields are dropped here — columns alone are presentation-only
+			// and would NOT stop them being returned. `priority` is shown
+			// to the organisation on purpose (client-request-priority: the
+			// response time in its SLA depends on it, board conduction/
+			// PtTickets draws it), on this collection only.
 			// `ticket` is a supertype, so it also carries the complaint and
 			// contactmoment properties; this whitelist is what keeps them
 			// out of the request surface.
 			// `customerMessage` is the handler's message to the customer
 			// (pipelinq#2074); the internal `notes` stay behind.
 			'fields' => [
+				// The ticket number the organisation quotes (client-request-reference, board conduction/PtTicket 'Nummer').
+				'reference',
 				'title',
 				'category',
 				'status',
 				'description',
 				'occurredAt',
 				'customerMessage',
+				'priority',
+				// The handler's first name only (client-request-handler); the uid in `assignee` stays back.
+				'handlerName',
+				// How far the agreed term has run, as a summary only (client-request-agreement); slaStatus stays back.
+				'agreement',
+				// When the organisation first answered (client-request-first-response); a moment, no actor.
+				'firstResponseAt',
+				// The customer's own 1-5 rating from the survey about this ticket (client-request-satisfaction).
+				'satisfaction',
+				// The names of the client's contacts who follow the ticket (client-request-followers); contact UUIDs and `followers` stay back.
+				'followerNames',
+				// What the ticket belongs to, as words (client-request-relations); `environment` and `contract` stay back.
+				'relations',
 			],
 			// Contribution-manifest-v3 UI (ADR-063), presentation-only:
 			// a column set, a detail layout, and a newest-first sort,
 			// over the projected fields above.
 			'columns' => [
 				['field' => 'title', 'label' => 'Onderwerp'],
-				['field' => 'category', 'label' => 'Categorie'],
+				['field' => 'category', 'label' => 'Categorie', 'valueLabels' => self::CATEGORY_LABELS],
+				['field' => 'priority', 'label' => 'Prioriteit', 'render' => 'badge', 'valueLabels' => self::PRIORITY_LABELS],
 				['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
 				['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
+				// How far the agreed term has run, as a bar (portaliq render 'meter', board conduction/PtTickets).
+				['field' => 'agreement', 'label' => 'Afspraak', 'render' => 'meter'],
 			],
-			'detail' => ['layout' => 'card', 'fields' => ['title', 'category', 'status', 'description', 'occurredAt', 'customerMessage']],
+			'detail' => [
+				'layout' => 'card',
+				'fields' => [
+					'reference',
+					'title',
+					'category',
+					'priority',
+					'status',
+					'handlerName',
+					'description',
+					'occurredAt',
+					'firstResponseAt',
+					'customerMessage',
+					'agreement',
+					'followerNames',
+					'relations',
+				],
+			],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
+			// The words the ticket card shows for a field without a column.
+			'fieldConfigs' => [
+				'reference'       => ['label' => 'Nummer'],
+				'category'        => ['label' => 'Categorie', 'valueLabels' => self::CATEGORY_LABELS],
+				'handlerName'     => ['label' => 'Behandelaar'],
+				'firstResponseAt' => ['label' => 'Eerste antwoord', 'format' => 'date'],
+				'followerNames'   => ['label' => 'Volgers'],
+				// Rows of a title over one line (portaliq detail-link-rows); the portal routes each kind.
+				'relations'       => ['label' => 'Hoort bij', 'format' => 'links'],
+			],
 			// The conversation on one ticket (board conduction/PtTicket):
 			// read only after the ticket is proven to be the organisation's.
 			'messages' => ['label' => 'Gesprek', 'provider' => 'requestMessages'],
+			// Every status the ticket took, with the moment (board
+			// conduction/PtTicket 'Tijdlijn'). Read server-side from the
+			// ticket's statusChanges, which hold no actor; the field itself
+			// stays out of the projection above.
+			'timeline' => ['label' => 'Tijdlijn', 'provider' => 'requestTimeline'],
 		];
 	}//end clientRequestsCollection()
 
@@ -355,7 +446,7 @@ class PortalContributionProvider {
 			'filter' => ['ticketType' => 'complaint'],
 			'scopeField' => 'client',
 			'scopeClaim' => 'clientId',
-			'label' => 'Klachten van uw organisatie',
+			'label' => 'Klachten van je organisatie',
 			'listable' => true,
 			// This collection was UNPROJECTED while it read the narrow
 			// `complaint` schema. `ticket` is a supertype whose property set
@@ -428,7 +519,7 @@ class PortalContributionProvider {
 		return [
 			'id' => 'createRequest',
 			'type' => 'create',
-			'label' => 'Een verzoek indienen namens uw organisatie',
+			'label' => 'Een verzoek indienen namens je organisatie',
 			'register' => self::REGISTER,
 			'schema' => 'ticket',
 			// Stamped server-side over the whitelisted client payload, so a
@@ -457,13 +548,13 @@ class PortalContributionProvider {
 					'label' => 'Onderwerp',
 					'required' => true,
 					'size' => 'large',
-					'placeholder' => 'Waar gaat uw verzoek over?',
+					'placeholder' => 'Waar gaat je verzoek over?',
 				],
 				'description' => [
 					'label' => 'Omschrijving',
 					'required' => true,
 					'size' => 'full',
-					'placeholder' => 'Beschrijf uw verzoek zo volledig mogelijk',
+					'placeholder' => 'Beschrijf je verzoek zo volledig mogelijk',
 				],
 				'category' => ['label' => 'Categorie'],
 			],
@@ -481,7 +572,7 @@ class PortalContributionProvider {
 				],
 			],
 			'submitLabel' => 'Verzoek indienen',
-			'successMessage' => 'Uw verzoek is ingediend',
+			'successMessage' => 'Je verzoek is ingediend',
 		];
 	}//end createRequestAction()
 
@@ -493,7 +584,7 @@ class PortalContributionProvider {
 		return [
 			'id' => 'createComplaint',
 			'type' => 'create',
-			'label' => 'Een klacht indienen namens uw organisatie',
+			'label' => 'Een klacht indienen namens je organisatie',
 			'register' => self::REGISTER,
 			'schema' => 'ticket',
 			// Stamped server-side (see createRequest).
@@ -520,13 +611,13 @@ class PortalContributionProvider {
 		return [
 			[
 				'id' => 'organisationRequests',
-				'label' => 'Verzoeken van uw organisatie',
+				'label' => 'Verzoeken van je organisatie',
 				'group' => self::GROUP_ORGANISATION,
 				'icon' => 'OfficeBuilding',
 				'blocks' => [
 					[
 						'type' => 'richText',
-						'markdown' => 'Dien een verzoek in namens uw organisatie of bekijk de status van haar lopende verzoeken.',
+						'markdown' => 'Dien een verzoek in namens je organisatie of bekijk de status van haar lopende verzoeken.',
 					],
 					['type' => 'action', 'action' => 'createRequest'],
 					['type' => 'collection', 'collection' => 'clientRequests'],
@@ -545,7 +636,7 @@ class PortalContributionProvider {
 			],
 			[
 				'id' => 'organisationComplaints',
-				'label' => 'Klachten van uw organisatie',
+				'label' => 'Klachten van je organisatie',
 				'group' => self::GROUP_ORGANISATION,
 				'icon' => 'AlertCircle',
 				'blocks' => [
@@ -760,7 +851,7 @@ class PortalContributionProvider {
 			// resident's (question-detail-on-the-portal).
 			'detail' => ['layout' => 'card', 'fields' => ['title', 'status', 'occurredAt']],
 			'timeline' => ['label' => 'Vraag en antwoord', 'provider' => 'questionTimeline'],
-			'itemList' => ['label' => 'Waar uw vraag over gaat', 'provider' => 'questionDossierItems'],
+			'itemList' => ['label' => 'Waar je vraag over gaat', 'provider' => 'questionDossierItems'],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
 		];
 	}//end questionsCollection()
@@ -811,7 +902,7 @@ class PortalContributionProvider {
 			'blocks' => [
 				[
 					'type' => 'richText',
-					'markdown' => 'Hier leest u de antwoorden op vragen die u over uw dossiers stelde.',
+					'markdown' => 'Hier lees je de antwoorden op vragen die je over je dossiers stelde.',
 				],
 				['type' => 'collection', 'collection' => 'myQuestions'],
 				// The question the resident selects in the list above: its
@@ -898,12 +989,12 @@ class PortalContributionProvider {
 				'scopeField' => 'portalSubject',
 				'fields' => ['title', 'description', 'category'],
 				'fieldConfigs' => [
-					'title' => ['label' => 'Onderwerp', 'required' => true, 'size' => 'large', 'placeholder' => 'Waar gaat uw verzoek over?'],
-					'description' => ['label' => 'Omschrijving', 'required' => true, 'size' => 'full', 'placeholder' => 'Beschrijf uw verzoek zo volledig mogelijk'],
+					'title' => ['label' => 'Onderwerp', 'required' => true, 'size' => 'large', 'placeholder' => 'Waar gaat je verzoek over?'],
+					'description' => ['label' => 'Omschrijving', 'required' => true, 'size' => 'full', 'placeholder' => 'Beschrijf je verzoek zo volledig mogelijk'],
 					'category' => ['label' => 'Categorie'],
 				],
 				'submitLabel' => 'Verzoek indienen',
-				'successMessage' => 'Uw verzoek is ingediend',
+				'successMessage' => 'Je verzoek is ingediend',
 			],
 			[
 				'id' => 'createOwnComplaint',
@@ -915,12 +1006,12 @@ class PortalContributionProvider {
 				'scopeField' => 'portalSubject',
 				'fields' => ['title', 'description', 'complaintCategory'],
 				'fieldConfigs' => [
-					'title' => ['label' => 'Onderwerp', 'required' => true, 'size' => 'large', 'placeholder' => 'Waar gaat uw klacht over?'],
+					'title' => ['label' => 'Onderwerp', 'required' => true, 'size' => 'large', 'placeholder' => 'Waar gaat je klacht over?'],
 					'description' => ['label' => 'Omschrijving', 'required' => true, 'size' => 'full', 'placeholder' => 'Wat ging er mis?'],
 					'complaintCategory' => ['label' => 'Soort klacht'],
 				],
 				'submitLabel' => 'Klacht indienen',
-				'successMessage' => 'Uw klacht is ingediend',
+				'successMessage' => 'Je klacht is ingediend',
 			],
 		];
 	}//end ownTicketActions()
@@ -942,7 +1033,7 @@ class PortalContributionProvider {
 				'blocks' => [
 					[
 						'type' => 'richText',
-						'markdown' => 'Dien een nieuw verzoek in of bekijk de status van uw lopende verzoeken.',
+						'markdown' => 'Dien een nieuw verzoek in of bekijk de status van je lopende verzoeken.',
 					],
 					['type' => 'action', 'action' => 'createOwnRequest'],
 					['type' => 'collection', 'collection' => 'ownRequests'],
@@ -956,7 +1047,7 @@ class PortalContributionProvider {
 				'blocks' => [
 					[
 						'type' => 'richText',
-						'markdown' => 'Dien een klacht in of bekijk hoe het met uw klachten staat.',
+						'markdown' => 'Dien een klacht in of bekijk hoe het met je klachten staat.',
 					],
 					['type' => 'action', 'action' => 'createOwnComplaint'],
 					['type' => 'collection', 'collection' => 'ownComplaints'],
@@ -1018,6 +1109,24 @@ class PortalContributionProvider {
 
 		return $this->conversation->messages(requestId: $id);
 	}//end requestMessages()
+
+	/**
+	 * The status timeline of one organisation ticket, for the
+	 * `clientRequests` timeline: status and moment only, never who.
+	 *
+	 * @param string $id The request ticket id, already proven to be the organisation's.
+	 *
+	 * @return array<int, array<string, mixed>> The timeline entries.
+	 *
+	 * @spec openspec/changes/organisation-ticket-timeline/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+	 */
+	public function requestTimeline(string $id): array {
+		if ($this->conversation === null) {
+			return [];
+		}
+
+		return $this->conversation->timeline(requestId: $id, labels: self::STATUS_LABELS);
+	}//end requestTimeline()
 
 	/**
 	 * What one question is about, for the `myQuestions` item list: the Woo
