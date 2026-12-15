@@ -27,7 +27,8 @@
                     "occurredAt",
                     "customerMessage",
                     "priority",
-                    "handlerName"
+                    "handlerName",
+                    "agreement"
                 ],
                 "columns": [
                     {
@@ -68,6 +69,11 @@
                         "field": "occurredAt",
                         "label": "Ingediend",
                         "render": "date"
+                    },
+                    {
+                        "field": "agreement",
+                        "label": "Afspraak",
+                        "render": "meter"
                     }
                 ],
                 "detail": {
@@ -80,7 +86,8 @@
                         "handlerName",
                         "description",
                         "occurredAt",
-                        "customerMessage"
+                        "customerMessage",
+                        "agreement"
                     ]
                 },
                 "defaultSort": {

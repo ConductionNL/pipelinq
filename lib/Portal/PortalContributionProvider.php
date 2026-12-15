@@ -343,6 +343,8 @@ class PortalContributionProvider {
 				'priority',
 				// The handler's first name only (client-request-handler); the uid in `assignee` stays back.
 				'handlerName',
+				// How far the agreed term has run, as a summary only (client-request-agreement); slaStatus stays back.
+				'agreement',
 			],
 			// Contribution-manifest-v3 UI (ADR-063), presentation-only:
 			// a column set, a detail layout, and a newest-first sort,
@@ -353,10 +355,12 @@ class PortalContributionProvider {
 				['field' => 'priority', 'label' => 'Prioriteit', 'render' => 'badge', 'valueLabels' => self::PRIORITY_LABELS],
 				['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
 				['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
+				// How far the agreed term has run, as a bar (portaliq render 'meter', board conduction/PtTickets).
+				['field' => 'agreement', 'label' => 'Afspraak', 'render' => 'meter'],
 			],
 			'detail' => [
 				'layout' => 'card',
-				'fields' => ['title', 'category', 'priority', 'status', 'handlerName', 'description', 'occurredAt', 'customerMessage'],
+				'fields' => ['title', 'category', 'priority', 'status', 'handlerName', 'description', 'occurredAt', 'customerMessage', 'agreement'],
 			],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
 			// The words the ticket card shows for a field without a column.
