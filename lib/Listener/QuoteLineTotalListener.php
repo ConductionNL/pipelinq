@@ -66,16 +66,13 @@ class QuoteLineTotalListener implements IEventListener {
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-line-items-enterprise
 	 */
 	public function handle(Event $event): void {
+		if (($event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent) === false) {
+			return;
+		}
+
+		$entity = $event->getNewObject();
 		if ($event instanceof ObjectCreatingEvent) {
 			$entity = $event->getObject();
-		}
-
-		if ($event instanceof ObjectUpdatingEvent) {
-			$entity = $event->getNewObject();
-		}
-
-		if (isset($entity) === false) {
-			return;
 		}
 
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuoteLine_schema', '');
