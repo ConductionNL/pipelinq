@@ -30,6 +30,7 @@ use OCP\IAppConfig;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Override;
 use Throwable;
 
 /**
@@ -81,6 +82,7 @@ class LinkShareContactsListener implements IEventListener
      *
      * @spec openspec/changes/link-share-contacts/specs/link-share-contacts/spec.md#requirement-pipelinq-answers-keepiq-s-contact-search-as-the-searching-user
      */
+    #[Override]
     public function handle(Event $event): void
     {
         if (is_a($event, self::EVENT) === false

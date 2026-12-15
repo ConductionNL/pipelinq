@@ -172,7 +172,7 @@ class Application extends App implements IBootstrap {
 			listener: PipelinqFlowNodeListener::class
 		);
 
-		// keepiq's "Deel via link met een klant" dialog asks which contact
+		// The keepiq "Deel via link met een klant" dialog asks which contact
 		// persons match a search; named by string, so with keepiq absent the
 		// event is never dispatched (link-share-contacts).
 		$context->registerEventListener(
