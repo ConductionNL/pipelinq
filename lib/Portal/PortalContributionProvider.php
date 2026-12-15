@@ -351,6 +351,8 @@ class PortalContributionProvider {
 				'firstResponseAt',
 				// The customer's own 1-5 rating from the survey about this ticket (client-request-satisfaction).
 				'satisfaction',
+				// The names of the client's contacts who follow the ticket (client-request-followers); contact UUIDs and `followers` stay back.
+				'followerNames',
 			],
 			// Contribution-manifest-v3 UI (ADR-063), presentation-only:
 			// a column set, a detail layout, and a newest-first sort,
@@ -378,6 +380,7 @@ class PortalContributionProvider {
 					'firstResponseAt',
 					'customerMessage',
 					'agreement',
+					'followerNames',
 				],
 			],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
@@ -386,6 +389,7 @@ class PortalContributionProvider {
 				'reference'       => ['label' => 'Nummer'],
 				'handlerName'     => ['label' => 'Behandelaar'],
 				'firstResponseAt' => ['label' => 'Eerste antwoord', 'format' => 'date'],
+				'followerNames'   => ['label' => 'Volgers'],
 			],
 			// The conversation on one ticket (board conduction/PtTicket):
 			// read only after the ticket is proven to be the organisation's.
