@@ -1,0 +1,34 @@
+## ADDED Requirements
+
+### Requirement: A ticket keeps what it belongs to without uuids
+
+A ticket SHALL keep `relations`, at most two entries `{kind, title, detail}`
+updated on every save: kind `environment` from the stackiq environment in
+`environment` (title the app and its version, detail the host) and kind
+`agreement` from the shillinq contract in `contract` (title the contract's
+name). An object SHALL count only when it belongs to the ticket's own `client`.
+`relations` SHALL hold no uuid.
+
+#### Scenario: A ticket about an app in the client's environment
+
+- **GIVEN** a request ticket of organisation `org-1` in category "OpenCatalogi"
+- **AND** its environment is `org-1`'s environment on host "zuiddrecht.conduction.cloud" with OpenCatalogi 2.4.0 installed
+- **WHEN** the ticket is saved
+- **THEN** its `relations` hold kind `environment`, title "OpenCatalogi 2.4.0", detail "zuiddrecht.conduction.cloud"
+
+#### Scenario: An environment of another organisation is never named
+
+- **GIVEN** a request ticket of organisation `org-1`
+- **WHEN** its environment is set to an environment of `org-2`
+- **THEN** its `relations` hold no entry of kind `environment`
+
+### Requirement: An organisation reads what its request belongs to
+
+The `clientRequests` collection SHALL project `relations` with the label
+"Hoort bij", and SHALL NOT project `environment` or `contract`.
+
+#### Scenario: The client opens the ticket
+
+- **GIVEN** a request ticket of `org-1` with relations
+- **WHEN** a contact of `org-1` opens it in the portal
+- **THEN** they read the relations under "Hoort bij" and no uuid
