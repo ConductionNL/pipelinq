@@ -393,7 +393,7 @@ final class PortalContributionProviderTest extends TestCase {
 				}
 
 				$this->assertMatchesRegularExpression(
-					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/accept|messages/reply)#',
+					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/accept|messages/reply|requests/resolve)#',
 					string: $action['endpoint']
 				);
 				$this->assertSame('POST', $action['method']);
@@ -1263,6 +1263,25 @@ final class PortalContributionProviderTest extends TestCase {
 
 		return $keys;
 	}//end sortedKeys()
+	/**
+	 * The organisation may resolve its own open requests; the action writes no ticket field.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-request-resolve/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
+	 */
+	public function testAnOrganisationMayResolveItsOpenRequests(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$action = array_values(array_filter($manifest['actions'], static fn (array $a): bool => $a['id'] === 'resolveRequest'))[0];
+		$this->assertSame('/index.php/apps/pipelinq/api/portal/requests/resolve', $action['endpoint']);
+		$this->assertSame('clientRequests', $action['attachTo']['collection']);
+		$this->assertSame(['field' => 'status', 'in' => ['in_progress', 'awaiting_customer']], $action['rowWhen']);
+		$this->assertSame('clientId', $action['scopeClaim']);
+		$this->assertSame(['request'], $action['fields']);
+	}//end testAnOrganisationMayResolveItsOpenRequests()
+
 	/**
 	 * An organisation reads the priority of its own requests, in its own words;
 	 * every other collection and every client action keeps priority back.
