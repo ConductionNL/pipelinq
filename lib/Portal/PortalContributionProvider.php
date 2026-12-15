@@ -355,10 +355,12 @@ class PortalContributionProvider {
 				['field' => 'priority', 'label' => 'Prioriteit', 'render' => 'badge', 'valueLabels' => self::PRIORITY_LABELS],
 				['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
 				['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
+				// How far the agreed term has run, as a bar (portaliq render 'meter', board conduction/PtTickets).
+				['field' => 'agreement', 'label' => 'Afspraak', 'render' => 'meter'],
 			],
 			'detail' => [
 				'layout' => 'card',
-				'fields' => ['title', 'category', 'priority', 'status', 'handlerName', 'description', 'occurredAt', 'customerMessage'],
+				'fields' => ['title', 'category', 'priority', 'status', 'handlerName', 'description', 'occurredAt', 'customerMessage', 'agreement'],
 			],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
 			// The words the ticket card shows for a field without a column.
