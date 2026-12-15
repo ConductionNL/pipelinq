@@ -359,6 +359,8 @@ class PortalContributionProvider {
 				'fields' => ['title', 'category', 'priority', 'status', 'handlerName', 'description', 'occurredAt', 'customerMessage'],
 			],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
+			// The words the ticket card shows for a field without a column.
+			'fieldConfigs' => ['handlerName' => ['label' => 'Behandelaar']],
 			// The conversation on one ticket (board conduction/PtTicket):
 			// read only after the ticket is proven to be the organisation's.
 			'messages' => ['label' => 'Gesprek', 'provider' => 'requestMessages'],
