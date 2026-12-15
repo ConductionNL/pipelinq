@@ -28,7 +28,8 @@
                     "customerMessage",
                     "priority",
                     "handlerName",
-                    "agreement"
+                    "agreement",
+                    "followerNames"
                 ],
                 "columns": [
                     {
@@ -87,7 +88,8 @@
                         "description",
                         "occurredAt",
                         "customerMessage",
-                        "agreement"
+                        "agreement",
+                        "followerNames"
                     ]
                 },
                 "defaultSort": {
@@ -97,6 +99,9 @@
                 "fieldConfigs": {
                     "handlerName": {
                         "label": "Behandelaar"
+                    },
+                    "followerNames": {
+                        "label": "Volgers"
                     }
                 },
                 "messages": {

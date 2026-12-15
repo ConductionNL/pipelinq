@@ -362,7 +362,18 @@ class PortalContributionProvider {
 			],
 			'detail' => [
 				'layout' => 'card',
-				'fields' => ['title', 'category', 'priority', 'status', 'handlerName', 'description', 'occurredAt', 'customerMessage', 'agreement', 'followerNames'],
+				'fields' => [
+					'title',
+					'category',
+					'priority',
+					'status',
+					'handlerName',
+					'description',
+					'occurredAt',
+					'customerMessage',
+					'agreement',
+					'followerNames',
+				],
 			],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
 			// The words the ticket card shows for a field without a column.
