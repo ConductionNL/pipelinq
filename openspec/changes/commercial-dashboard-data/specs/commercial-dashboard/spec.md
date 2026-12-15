@@ -17,3 +17,22 @@ in its pipeline's `stages`, else by 0.
 - **GIVEN** the same lead with qualification score 20
 - **WHEN** the forecast is computed
 - **THEN** the lead adds 2000, the stage's chance is not used
+
+### Requirement: A lead records when it was won and when it closed
+
+The lead's `win` transition MUST stamp `wonAt` and `closedAt` with the moment of the
+transition, `lose` MUST stamp `closedAt` (and leave `wonAt` empty), and `reopen` MUST
+clear both. The stamps are declared on the lifecycle (`set-fields`, `@now`), so they
+run for every way the status changes.
+
+#### Scenario: a lead is won
+
+- **GIVEN** an open lead
+- **WHEN** it is closed as won
+- **THEN** `wonAt` and `closedAt` hold the moment it was won
+
+#### Scenario: a won lead is reopened
+
+- **GIVEN** a won lead with `wonAt` and `closedAt`
+- **WHEN** it is reopened
+- **THEN** `wonAt` and `closedAt` are empty
