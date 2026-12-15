@@ -1,10 +1,10 @@
 {
-  "_note": "commercial-dashboard-data (board conduction/LpCommercial 'Gewonnen deze maand', 'Gewonnen en verloren'): a lead records when it was won and when it closed. The win and lose transitions stamp wonAt / closedAt with set-fields @now, reopen clears both. Both properties are new and read only (additive). Named to merge after the last lead fragment so its version wins: lead 1.16.0 -> 1.17.0.",
+  "_note": "commercial-dashboard-data (board conduction/LpCommercial 'Gewonnen deze maand', 'Gewonnen en verloren'): a lead records when it was won and when it closed. The win and lose transitions stamp wonAt / closedAt with set-fields @now, reopen clears both. Both properties are new and read only (additive). Named to merge after the last lead fragment so its version wins: lead 1.16.0 -> 1.17.0. The lost reason (lostReason, one of a fixed list, and lostReasonNote, free text) lives here too, so reopen clears all four in its one set-fields action and no second fragment has to add actions to the same transitions: lead 1.17.0 -> 1.18.0. The lose transition asks for both as inputs (neither required, so the MCP loseLead tool and a stage move without a reason keep working); the detail page's Close as lost is a transition action that opens that dialog.",
   "components": {
     "schemas": {
       "lead": {
         "slug": "lead",
-        "version": "1.17.0",
+        "version": "1.18.0",
         "configuration": {
           "x-openregister-lifecycle": {
             "transitions": {
@@ -13,15 +13,59 @@
                   {
                     "trigger": "x-openregister-lifecycle-action",
                     "action": "set-fields",
-                    "description": "Stamp wonAt and closedAt with the moment the lead was won.",
+                    "description": "Stamp wonAt and closedAt with the moment the lead was won; a won lead has no lost reason.",
                     "actionParameters": {
                       "wonAt": "@now",
-                      "closedAt": "@now"
+                      "closedAt": "@now",
+                      "lostReason": null,
+                      "lostReasonNote": null
                     }
                   }
                 ]
               },
               "lose": {
+                "inputs": [
+                  {
+                    "field": "lostReason",
+                    "required": false,
+                    "label": "Why was the lead lost?",
+                    "options": [
+                      {
+                        "value": "price",
+                        "label": "Price"
+                      },
+                      {
+                        "value": "competitor",
+                        "label": "Competitor"
+                      },
+                      {
+                        "value": "timing",
+                        "label": "Timing"
+                      },
+                      {
+                        "value": "no_budget",
+                        "label": "No budget"
+                      },
+                      {
+                        "value": "no_decision",
+                        "label": "No decision"
+                      },
+                      {
+                        "value": "requirements",
+                        "label": "Requirements not met"
+                      },
+                      {
+                        "value": "other",
+                        "label": "Other"
+                      }
+                    ]
+                  },
+                  {
+                    "field": "lostReasonNote",
+                    "required": false,
+                    "label": "Note"
+                  }
+                ],
                 "actions": [
                   {
                     "trigger": "x-openregister-lifecycle-action",
@@ -39,10 +83,12 @@
                   {
                     "trigger": "x-openregister-lifecycle-action",
                     "action": "set-fields",
-                    "description": "Clear wonAt and closedAt; a reopened lead is open again.",
+                    "description": "Clear wonAt, closedAt and the lost reason; a reopened lead is open again.",
                     "actionParameters": {
                       "wonAt": null,
-                      "closedAt": null
+                      "closedAt": null,
+                      "lostReason": null,
+                      "lostReasonNote": null
                     }
                   }
                 ]
@@ -64,6 +110,27 @@
             "title": "Closed at",
             "description": "When the lead was won or lost. Set by the win and lose transitions, cleared on reopen.",
             "facetable": true
+          },
+          "lostReason": {
+            "type": "string",
+            "enum": [
+              "price",
+              "competitor",
+              "timing",
+              "no_budget",
+              "no_decision",
+              "requirements",
+              "other"
+            ],
+            "title": "Lost reason",
+            "description": "Why the lead was lost, from a fixed list: price, competitor, timing, no budget, no decision, requirements not met, or other. Asked when the lead is marked lost, cleared on reopen and on win.",
+            "facetable": true
+          },
+          "lostReasonNote": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Lost reason note",
+            "description": "Free text that explains the lost reason, in the seller's own words. Cleared on reopen and on win."
           }
         }
       }

@@ -1312,6 +1312,11 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertContains('handlerName', $requests['detail']['fields']);
 		$this->assertSame(['label' => 'Behandelaar'], $requests['fieldConfigs']['handlerName']);
 
+		// The ticket number the organisation quotes (client-request-reference), first in the card.
+		$this->assertContains(needle: 'reference', haystack: $requests['fields']);
+		$this->assertSame(expected: 'reference', actual: $requests['detail']['fields'][0]);
+		$this->assertSame(expected: ['label' => 'Nummer'], actual: $requests['fieldConfigs']['reference']);
+
 		// The agreed term as a summary only (client-request-agreement); the SLA envelope stays back.
 		$this->assertContains('agreement', $requests['fields']);
 		$this->assertNotContains('slaStatus', $requests['fields']);
