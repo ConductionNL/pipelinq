@@ -345,6 +345,8 @@ class PortalContributionProvider {
 				'handlerName',
 				// How far the agreed term has run, as a summary only (client-request-agreement); slaStatus stays back.
 				'agreement',
+				// The names of the client's contacts who follow the ticket (client-request-followers); contact UUIDs and `followers` stay back.
+				'followerNames',
 			],
 			// Contribution-manifest-v3 UI (ADR-063), presentation-only:
 			// a column set, a detail layout, and a newest-first sort,
@@ -360,11 +362,14 @@ class PortalContributionProvider {
 			],
 			'detail' => [
 				'layout' => 'card',
-				'fields' => ['title', 'category', 'priority', 'status', 'handlerName', 'description', 'occurredAt', 'customerMessage', 'agreement'],
+				'fields' => ['title', 'category', 'priority', 'status', 'handlerName', 'description', 'occurredAt', 'customerMessage', 'agreement', 'followerNames'],
 			],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
 			// The words the ticket card shows for a field without a column.
-			'fieldConfigs' => ['handlerName' => ['label' => 'Behandelaar']],
+			'fieldConfigs' => [
+				'handlerName'   => ['label' => 'Behandelaar'],
+				'followerNames' => ['label' => 'Volgers'],
+			],
 			// The conversation on one ticket (board conduction/PtTicket):
 			// read only after the ticket is proven to be the organisation's.
 			'messages' => ['label' => 'Gesprek', 'provider' => 'requestMessages'],
