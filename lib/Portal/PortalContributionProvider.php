@@ -343,6 +343,8 @@ class PortalContributionProvider {
 				'priority',
 				// The handler's first name only (client-request-handler); the uid in `assignee` stays back.
 				'handlerName',
+				// How far the agreed term has run, as a summary only (client-request-agreement); slaStatus stays back.
+				'agreement',
 			],
 			// Contribution-manifest-v3 UI (ADR-063), presentation-only:
 			// a column set, a detail layout, and a newest-first sort,
