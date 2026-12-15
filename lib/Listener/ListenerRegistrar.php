@@ -275,6 +275,12 @@ class ListenerRegistrar {
 		// (contact-moments-phone-lookup D2).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketPhoneE164Listener::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketPhoneE164Listener::class);
+		// A ticket records each status it takes, with the moment, for the client's timeline (organisation-ticket-timeline).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketStatusChangesListener::class);
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketStatusChangesListener::class);
+		// A ticket keeps its handler's first name, never the uid, for the client portal (client-request-handler).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketHandlerNameListener::class);
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketHandlerNameListener::class);
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: QuoteNumberCreatingListener::class);
 		// A quote made on a lead takes the lead's client and contact (product-catalog-quoting, Create a quote from a lead).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: QuoteFromLeadCreatingListener::class);

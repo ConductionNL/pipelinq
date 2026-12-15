@@ -111,6 +111,51 @@ class RequestConversation {
 	}//end messages()
 
 	/**
+	 * The status timeline of one request ticket, oldest first (board
+	 * conduction/PtTicket 'Tijdlijn').
+	 *
+	 * Read from the ticket's own `statusChanges` (TicketStatusChangesListener),
+	 * which holds a status and a moment only, so nothing about who changed it
+	 * reaches the client. The entries are portaliq's timeline shape, like the
+	 * question timeline: id, occurredAt, message.
+	 *
+	 * @param string                $requestId The request ticket id, already proven to be the subject's.
+	 * @param array<string, string> $labels    Status value to the words the client reads.
+	 *
+	 * @return array<int, array{id: string, occurredAt: string, message: string}>
+	 *
+	 * @spec openspec/changes/organisation-ticket-timeline/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+	 */
+	public function timeline(string $requestId, array $labels): array {
+		$request = $this->tickets->find(schemaKey: self::SCHEMA, id: $requestId);
+		if ($request === null || ($request['ticketType'] ?? null) !== 'request'
+			|| is_array($request['statusChanges'] ?? null) === false
+		) {
+			return [];
+		}
+
+		$entries = [];
+		foreach (array_values($request['statusChanges']) as $index => $change) {
+			if (is_array($change) === false) {
+				continue;
+			}
+
+			$status = $this->text(value: ($change['status'] ?? null));
+			if ($status === '') {
+				continue;
+			}
+
+			$entries[] = [
+				'id'         => 'status-'.$index,
+				'occurredAt' => $this->text(value: ($change['at'] ?? null)),
+				'message'    => ($labels[$status] ?? $status),
+			];
+		}
+
+		return $entries;
+	}//end timeline()
+
+	/**
 	 * One message as portaliq's case message entry.
 	 *
 	 * @param array<string, mixed> $row The interaction ticket.
