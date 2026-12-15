@@ -30,6 +30,8 @@
                     "priority",
                     "handlerName",
                     "agreement",
+                    "firstResponseAt",
+                    "satisfaction",
                     "followerNames"
                 ],
                 "columns": [
@@ -89,6 +91,7 @@
                         "handlerName",
                         "description",
                         "occurredAt",
+                        "firstResponseAt",
                         "customerMessage",
                         "agreement",
                         "followerNames"
@@ -104,6 +107,10 @@
                     },
                     "handlerName": {
                         "label": "Behandelaar"
+                    },
+                    "firstResponseAt": {
+                        "label": "Eerste antwoord",
+                        "format": "date"
                     },
                     "followerNames": {
                         "label": "Volgers"
