@@ -35,6 +35,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use OCP\IUserManager;
+use Override;
 
 /**
  * Writes `handlerName`, the first word of the assignee's display name, on
@@ -76,7 +77,7 @@ class TicketHandlerNameListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/client-request-handler/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-handles-its-request-by-first-name
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->record(event: $event, entity: $event->getObject());
