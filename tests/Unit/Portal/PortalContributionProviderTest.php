@@ -1262,4 +1262,36 @@ final class PortalContributionProviderTest extends TestCase {
 
 		return $keys;
 	}//end sortedKeys()
+	/**
+	 * Scenario: a client opens one organisation ticket and reads and answers
+	 * its conversation (board conduction/PtTicket).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/organisation-ticket-conversation/specs/portal-contribution/spec.md
+	 */
+	public function testAnOrganisationTicketCarriesItsConversation(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$requests = array_values(array_filter($manifest['collections'], static fn (array $c): bool => $c['id'] === 'clientRequests'))[0];
+		$this->assertSame(['label' => 'Gesprek', 'provider' => 'requestMessages'], $requests['messages']);
+		$this->assertSame([], $this->provider->requestMessages('req-1'), 'Without the reader there is no conversation');
+
+		$reply = array_values(array_filter($manifest['actions'], static fn (array $a): bool => $a['id'] === PortalContributionProvider::REPLY_TO_REQUEST))[0];
+		$this->assertSame('create', $reply['type']);
+		$this->assertSame('parentTicket', $reply['recordField']);
+		$this->assertSame(['parentTicket', 'description'], $reply['fields']);
+		$this->assertSame(['client', 'clientId'], [$reply['scopeField'], $reply['scopeClaim']]);
+		$this->assertSame('interaction', $reply['defaults']['ticketType']);
+		$this->assertSame('portal', $reply['defaults']['channel']);
+		$this->assertSame('inbound', $reply['defaults']['direction']);
+
+		$page = array_values(array_filter($manifest['pages'], static fn (array $p): bool => $p['id'] === 'organisationRequests'))[0];
+		$last = end($page['blocks']);
+		$this->assertSame(
+			['type' => 'messages', 'collection' => 'clientRequests', 'askAction' => PortalContributionProvider::REPLY_TO_REQUEST, 'askLabel' => 'Reageren'],
+			$last
+		);
+	}//end testAnOrganisationTicketCarriesItsConversation()
 }//end class

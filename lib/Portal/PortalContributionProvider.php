@@ -43,6 +43,7 @@ namespace OCA\Pipelinq\Portal;
 
 use OCA\Pipelinq\Kernel\Contracts\PortalContributionInterface;
 use OCA\Pipelinq\Kernel\Contracts\QuestionDetailServiceInterface;
+use OCA\Pipelinq\Service\Portal\RequestConversation;
 
 /**
  * Declares what an external portal subject may see and do in pipelinq.
@@ -81,6 +82,13 @@ class PortalContributionProvider {
 	 * @var string
 	 */
 	private const REGISTER = 'pipelinq';
+
+	/**
+	 * The reply action on one organisation ticket.
+	 *
+	 * @var string
+	 */
+	public const REPLY_TO_REQUEST = 'replyToRequest';
 
 	/**
 	 * The rule key pipelinq's answer notice carries (QuestionAnsweredNotice).
@@ -150,11 +158,13 @@ class PortalContributionProvider {
 	 * manifest never needs it. Only the two question reads use it.
 	 *
 	 * @param QuestionDetailServiceInterface|null $questionDetail Reads one question's timeline and items.
+	 * @param RequestConversation|null            $conversation   Reads the messages on one organisation ticket.
 	 *
 	 * @spec openspec/specs/dossier-questions/spec.md#requirement-a-resident-reads-their-question-the-dossier-it-was-about-and-the-answers-req-qdp-001
 	 */
 	public function __construct(
 		private readonly ?QuestionDetailServiceInterface $questionDetail = null,
+		private readonly ?RequestConversation $conversation = null,
 	) {
 	}//end __construct()
 
@@ -256,6 +266,7 @@ class PortalContributionProvider {
 			'label' => self::GROUP_CONTACT,
 			'collections' => [
 				$this->clientRequestsCollection(),
+				$this->clientRequestMessagesCollection(),
 				$this->clientComplaintsCollection(),
 				$this->clientContractsCollection(),
 				$this->clientContactmomentsCollection(),
@@ -264,6 +275,7 @@ class PortalContributionProvider {
 			],
 			'actions' => [
 				$this->createRequestAction(),
+				$this->replyToRequestAction(),
 				$this->createComplaintAction(),
 				...$this->questionActions(),
 				...$this->ownTicketActions(),
@@ -332,8 +344,34 @@ class PortalContributionProvider {
 			],
 			'detail' => ['layout' => 'card', 'fields' => ['title', 'category', 'status', 'description', 'occurredAt', 'customerMessage']],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
+			// The conversation on one ticket (board conduction/PtTicket):
+			// read only after the ticket is proven to be the organisation's.
+			'messages' => ['label' => 'Gesprek', 'provider' => 'requestMessages'],
 		];
 	}//end clientRequestsCollection()
+
+	/**
+	 * The messages on the organisation's tickets, scoped to its client id:
+	 * what replyToRequest writes, read back under the same stamp. Not a list
+	 * of its own; a ticket shows its conversation through the `clientRequests`
+	 * messages provider.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function clientRequestMessagesCollection(): array {
+		return [
+			'id' => 'clientRequestMessages',
+			'register' => self::REGISTER,
+			'schema' => 'ticket',
+			'filter' => ['ticketType' => 'interaction', 'channel' => 'portal'],
+			'scopeField' => 'client',
+			'scopeClaim' => 'clientId',
+			'label' => 'Berichten bij tickets',
+			'listable' => false,
+			'fields' => ['title', 'description', 'occurredAt', 'direction', 'portalSender', 'portalReadAt', 'parentTicket'],
+			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
+		];
+	}//end clientRequestMessagesCollection()
 
 	/**
 	 * The organisation's complaints, scoped to its client id.
@@ -506,6 +544,47 @@ class PortalContributionProvider {
 	}//end createComplaintAction()
 
 	/**
+	 * A reply on one of the organisation's own tickets (board conduction/PtTicket).
+	 *
+	 * A create action with a `recordField`: the reply form opens on the
+	 * opened ticket and presets `parentTicket` to it. The kind, channel and
+	 * direction are stamped server-side and the owner stamp writes the
+	 * subject's own `clientId` into `client`, so a reply is always the
+	 * caller's. A `parentTicket` naming another organisation's ticket only
+	 * files a message in the caller's own scope: requestMessages() reads a
+	 * ticket's conversation from that ticket's own client only.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function replyToRequestAction(): array {
+		return [
+			'id' => self::REPLY_TO_REQUEST,
+			'type' => 'create',
+			'label' => 'Reageren',
+			'register' => self::REGISTER,
+			'schema' => 'ticket',
+			'defaults' => [
+				'ticketType' => 'interaction',
+				'channel' => 'portal',
+				'direction' => 'inbound',
+				'status' => 'new',
+				'title' => 'Reactie op ticket',
+			],
+			'scopeField' => 'client',
+			'scopeClaim' => 'clientId',
+			'recordField' => 'parentTicket',
+			'fields' => ['parentTicket', 'description'],
+			'requiredFields' => ['parentTicket', 'description'],
+			'fieldConfigs' => [
+				'parentTicket' => ['visible' => false, 'required' => true],
+				'description' => ['label' => 'Je antwoord', 'required' => true, 'size' => 'full'],
+			],
+			'submitLabel' => 'Verstuur antwoord',
+			'successMessage' => 'Je antwoord is verstuurd.',
+		];
+	}//end replyToRequestAction()
+
+	/**
 	 * The organisation's own pages: requests, complaints, contracts and contactmomenten.
 	 * @return array<int, array<string, mixed>>
 	 */
@@ -526,6 +605,14 @@ class PortalContributionProvider {
 					// One ticket opened from the table (board conduction/PtTicket):
 					// the card waits quietly until a row is chosen.
 					['type' => 'detail', 'collection' => 'clientRequests'],
+					// The conversation on the opened ticket, with the reply
+					// form above it (board conduction/PtTicket).
+					[
+						'type' => 'messages',
+						'collection' => 'clientRequests',
+						'askAction' => self::REPLY_TO_REQUEST,
+						'askLabel' => 'Reageren',
+					],
 				],
 			],
 			[
@@ -985,6 +1072,22 @@ class PortalContributionProvider {
 
 		return $detail->timeline(ticketId: $id);
 	}//end questionTimeline()
+
+	/**
+	 * The conversation on one organisation ticket, for the `clientRequests`
+	 * messages block: both ways, from the ticket's own client only.
+	 *
+	 * @param string $id The request ticket id, already proven to be the organisation's.
+	 *
+	 * @return array<int, array<string, mixed>> The message entries.
+	 */
+	public function requestMessages(string $id): array {
+		if ($this->conversation === null) {
+			return [];
+		}
+
+		return $this->conversation->messages(requestId: $id);
+	}//end requestMessages()
 
 	/**
 	 * What one question is about, for the `myQuestions` item list: the Woo
