@@ -782,11 +782,7 @@ test.describe('lead management', () => {
 		// The lose transition asks why (reason and note, both optional).
 		const confirm = page.getByTestId('cn-transition-input-confirm')
 		await expect(confirm).toBeVisible()
-		const note = page
-			.getByRole('dialog')
-			.last()
-			.locator('textarea')
-			.first()
+		const note = page.getByRole('dialog').last().locator('textarea').first()
 		await note.fill('Budget went elsewhere')
 		await confirm.click()
 
@@ -1409,7 +1405,10 @@ test.describe('the leads list Owner filter', () => {
 		ownerApi = await request.newContext({
 			baseURL: BASE_URL,
 			httpCredentials: ADMIN,
-			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
 		})
 	})
 
@@ -1423,12 +1422,25 @@ test.describe('the leads list Owner filter', () => {
 	/*
 	 * @e2e lead-management::16-filter-leads-by-assignee
 	 */
-	test('the Owner header filter finds an owner by name and offers Unassigned', async ({ page }) => {
-		const pipelines = await ownerApi.get(`${OR}/pipeline`, { params: { _limit: '1' } })
+	test('the Owner header filter finds an owner by name and offers Unassigned', async ({
+		page,
+	}) => {
+		const pipelines = await ownerApi.get(`${OR}/pipeline`, {
+			params: { _limit: '1' },
+		})
 		const first = ((await pipelines.json()).results ?? [])[0] as Pipeline
-		for (const [title, assignee] of [['owned', ADMIN.username], ['nobody', null]] as const) {
+		for (const [title, assignee] of [
+			['owned', ADMIN.username],
+			['nobody', null],
+		] as const) {
 			const made = await ownerApi.post(`${OR}/lead`, {
-				data: { title: `${RUN} Owner ${title}`, pipeline: first.id, stage: stageName(first.stages[0]), status: 'open', assignee },
+				data: {
+					title: `${RUN} Owner ${title}`,
+					pipeline: first.id,
+					stage: stageName(first.stages[0]),
+					status: 'open',
+					assignee,
+				},
 			})
 			expect(made.ok()).toBeTruthy()
 			ownerLeads.add(String((await made.json()).id))
