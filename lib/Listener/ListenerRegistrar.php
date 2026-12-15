@@ -286,6 +286,9 @@ class ListenerRegistrar {
 		// A ticket keeps a client-safe summary of its agreed term, for the client portal (client-request-agreement).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketAgreementListener::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketAgreementListener::class);
+		// A ticket keeps the names of its client's contacts who follow it, for the client portal (client-request-followers).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketFollowerNamesListener::class);
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketFollowerNamesListener::class);
 		// A ticket keeps what it belongs to as words, never uuids, for the client portal (client-request-relations).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketRelationsListener::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketRelationsListener::class);

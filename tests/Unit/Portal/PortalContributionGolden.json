@@ -32,6 +32,7 @@
                     "agreement",
                     "firstResponseAt",
                     "satisfaction",
+                    "followerNames",
                     "relations"
                 ],
                 "columns": [
@@ -94,6 +95,7 @@
                         "firstResponseAt",
                         "customerMessage",
                         "agreement",
+                        "followerNames",
                         "relations"
                     ]
                 },
@@ -111,6 +113,9 @@
                     "firstResponseAt": {
                         "label": "Eerste antwoord",
                         "format": "date"
+                    },
+                    "followerNames": {
+                        "label": "Volgers"
                     },
                     "relations": {
                         "label": "Hoort bij",

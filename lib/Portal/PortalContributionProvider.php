@@ -351,6 +351,8 @@ class PortalContributionProvider {
 				'firstResponseAt',
 				// The customer's own 1-5 rating from the survey about this ticket (client-request-satisfaction).
 				'satisfaction',
+				// The names of the client's contacts who follow the ticket (client-request-followers); contact UUIDs and `followers` stay back.
+				'followerNames',
 				// What the ticket belongs to, as words (client-request-relations); `environment` and `contract` stay back.
 				'relations',
 			],
@@ -380,6 +382,7 @@ class PortalContributionProvider {
 					'firstResponseAt',
 					'customerMessage',
 					'agreement',
+					'followerNames',
 					'relations',
 				],
 			],
@@ -389,6 +392,7 @@ class PortalContributionProvider {
 				'reference'       => ['label' => 'Nummer'],
 				'handlerName'     => ['label' => 'Behandelaar'],
 				'firstResponseAt' => ['label' => 'Eerste antwoord', 'format' => 'date'],
+				'followerNames'   => ['label' => 'Volgers'],
 				// Rows of a title over one line (portaliq detail-link-rows); the portal routes each kind.
 				'relations'       => ['label' => 'Hoort bij', 'format' => 'links'],
 			],
