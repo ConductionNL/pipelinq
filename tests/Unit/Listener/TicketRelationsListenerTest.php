@@ -53,12 +53,19 @@ class TicketRelationsListenerTest extends TestCase {
 			'env-other' => ['name' => 'Elders', 'host' => 'elders.example', 'client' => 'org-2'],
 		];
 		$contracts    = [
-			'k-sla'      => ['title' => 'SLA Plus 2026', 'contractNumber' => 'C-2026-007', 'direction' => 'outbound', 'status' => 'active'],
-			'k-supplier' => ['title' => 'Schoonmaak 2026', 'direction' => 'inbound', 'status' => 'active'],
-			'k-draft'    => ['title' => 'Concept', 'direction' => 'outbound', 'status' => 'draft'],
-			'k-ended'    => ['title' => 'Oud', 'direction' => 'outbound', 'status' => 'terminated'],
+			'k-sla'      => ['title' => 'SLA Plus 2026', 'contractNumber' => 'C-2026-007', 'direction' => 'outbound', 'status' => 'active', 'counterpartyReference' => 'contacts://shillinq/principals-users-admin/zuiddrecht.vcf'],
+			'k-uid'      => ['title' => 'Hosting 2026', 'contractNumber' => 'C-2026-008', 'direction' => 'outbound', 'status' => 'active', 'counterpartyReference' => 'zuiddrecht'],
+			'k-elders'   => ['title' => 'SLA Elders', 'contractNumber' => 'C-2026-009', 'direction' => 'outbound', 'status' => 'active', 'counterpartyReference' => 'contacts://shillinq/principals-users-admin/elders'],
+			'k-nobody'   => ['title' => 'Zonder partij', 'direction' => 'outbound', 'status' => 'active'],
+			'k-supplier' => ['title' => 'Schoonmaak 2026', 'direction' => 'inbound', 'status' => 'active', 'counterpartyReference' => 'zuiddrecht'],
+			'k-draft'    => ['title' => 'Concept', 'direction' => 'outbound', 'status' => 'draft', 'counterpartyReference' => 'zuiddrecht'],
+			'k-ended'    => ['title' => 'Oud', 'direction' => 'outbound', 'status' => 'terminated', 'counterpartyReference' => 'zuiddrecht'],
 		];
-		$environments = array_merge($environments, $contracts);
+		$clients      = [
+			'org-1' => ['name' => 'Gemeente Zuiddrecht', 'contactsUid' => 'zuiddrecht'],
+			'org-2' => ['name' => 'Elders', 'contactsUid' => 'elders'],
+		];
+		$environments = array_merge($environments, $contracts, $clients);
 		$objects      = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id) use ($environments): ?ObjectEntity {
@@ -166,7 +173,24 @@ class TicketRelationsListenerTest extends TestCase {
 	}//end testTheCustomerContractIsTheAgreement()
 
 	/**
+	 * A contract whose counterparty is the client's bare contacts UID counts too.
+	 *
+	 * @return void
+	 */
+	public function testABareContactsUidNamesTheClient(): void {
+		$event = new ObjectCreatingEvent($this->entity('40', ['client' => 'org-1', 'contract' => 'k-uid']));
+
+		$this->listener()->handle($event);
+
+		$this->assertSame(
+			[['kind' => 'agreement', 'title' => 'Hosting 2026', 'detail' => 'C-2026-008']],
+			$event->getModifiedData()['relations']
+		);
+	}//end testABareContactsUidNamesTheClient()
+
+	/**
 	 * A supplier's, a draft or a terminated contract, an unknown one, or no client: no agreement.
+	 * Nor another organisation's contract, or one without a counterparty, or an unknown client.
 	 *
 	 * @return void
 	 */
@@ -176,6 +200,10 @@ class TicketRelationsListenerTest extends TestCase {
 			['client' => 'org-1', 'contract' => 'k-draft'],
 			['client' => 'org-1', 'contract' => 'k-ended'],
 			['client' => 'org-1', 'contract' => 'k-gone'],
+			['client' => 'org-1', 'contract' => 'k-elders'],
+			['client' => 'org-1', 'contract' => 'k-nobody'],
+			['client' => 'org-2', 'contract' => 'k-sla'],
+			['client' => 'org-9', 'contract' => 'k-sla'],
 			['contract' => 'k-sla'],
 		] as $ticket) {
 			$event = new ObjectCreatingEvent($this->entity('40', $ticket));

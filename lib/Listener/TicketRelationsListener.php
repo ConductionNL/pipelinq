@@ -92,6 +92,20 @@ class TicketRelationsListener implements IEventListener {
 	public const CONTRACT_SCHEMA = 'Contract';
 
 	/**
+	 * Pipelinq's own register slug.
+	 *
+	 * @var string
+	 */
+	public const CLIENT_REGISTER = 'pipelinq';
+
+	/**
+	 * Pipelinq's client schema slug.
+	 *
+	 * @var string
+	 */
+	public const CLIENT_SCHEMA = 'client';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface $objectService Reads the related objects.
@@ -192,11 +206,13 @@ class TicketRelationsListener implements IEventListener {
 	/**
 	 * The agreement relation from the governing shillinq contract, or null.
 	 *
-	 * Shillinq's contract names its counterparty by an address book reference,
-	 * not by a pipelinq client, so the bound is: the ticket has a client, the
-	 * contract is one we are paid under (`direction` outbound, a customer
-	 * contract, never a supplier's) and it is neither a draft nor terminated. Staff set
-	 * `contract` on the client's own ticket.
+	 * Shillinq's contract names its counterparty by an address book reference
+	 * (a contacts UID, or a `contacts://.../<uid>` URI). The bound: the
+	 * contract's counterparty is the ticket's own client (that reference ends
+	 * in the client's `contactsUid`), the contract is one we are paid under
+	 * (`direction` outbound, a customer contract, never a supplier's) and it is
+	 * neither a draft nor terminated. A contract staff linked by mistake to
+	 * another organisation's ticket is left out.
 	 *
 	 * @param array<string, mixed> $ticket The ticket as it will be saved.
 	 *
@@ -213,6 +229,7 @@ class TicketRelationsListener implements IEventListener {
 		if ($contract === null
 			|| ($contract['direction'] ?? null) !== 'outbound'
 			|| in_array(($contract['status'] ?? 'draft'), ['draft', 'terminated'], true) === true
+			|| $this->isClientsCounterparty(client: $client, reference: ($contract['counterpartyReference'] ?? null)) === false
 		) {
 			return null;
 		}
@@ -224,6 +241,34 @@ class TicketRelationsListener implements IEventListener {
 
 		return ['kind' => 'agreement', 'title' => $title, 'detail' => $this->text(value: ($contract['contractNumber'] ?? null))];
 	}//end agreementRelation()
+
+	/**
+	 * Whether an address book reference names the ticket's own client.
+	 *
+	 * @param string $client    The ticket's client uuid.
+	 * @param mixed  $reference The contract's counterpartyReference.
+	 *
+	 * @return bool True when the reference is the client's contactsUid or ends in it.
+	 */
+	private function isClientsCounterparty(string $client, mixed $reference): bool {
+		$reference = $this->text(value: $reference);
+		if ($reference === '') {
+			return false;
+		}
+
+		$found = $this->read(id: $client, register: self::CLIENT_REGISTER, schema: self::CLIENT_SCHEMA);
+		$uid   = $this->text(value: ($found['contactsUid'] ?? null));
+		if ($uid === '') {
+			return false;
+		}
+
+		$last = basename(rtrim($reference, '/'));
+		if (str_ends_with(mb_strtolower($last), '.vcf') === true) {
+			$last = substr($last, 0, -4);
+		}
+
+		return $reference === $uid || $last === $uid;
+	}//end isClientsCounterparty()
 
 	/**
 	 * One object of another app as data, read server-side, or null.

@@ -29,9 +29,10 @@ not receive raw uuids of other apps' objects it cannot open.
     is the ticket's own `client`.
   - `agreement`: title = the governing shillinq `Contract`'s title, detail =
     its contractNumber. shillinq names a counterparty by an address book
-    reference, not a pipelinq client, so the bound is: the ticket has a
-    client, the contract is a customer contract (`direction` outbound, never
-    a supplier's) and it is neither a draft nor terminated.
+    reference, so the bound is: the contract's `counterpartyReference` is the
+    ticket client's `contactsUid` (or an address book URI ending in it), the
+    contract is a customer contract (`direction` outbound, never a
+    supplier's) and it is neither a draft nor terminated.
   No uuid is written into `relations`.
 - `clientRequests` projects `relations` with label "Hoort bij";
   `environment` and `contract` stay back.

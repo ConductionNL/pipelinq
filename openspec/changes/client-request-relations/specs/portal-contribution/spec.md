@@ -25,7 +25,9 @@ environment of the ticket's own `client`. `relations` SHALL hold no uuid.
 Kind `agreement` SHALL come from the shillinq contract in `contract` (title
 the contract's title, detail its number), only on a ticket with a client and
 only for a customer contract (`direction` outbound) that is neither a draft
-nor terminated.
+nor terminated, and only when the contract's counterparty is the ticket's own
+client: its `counterpartyReference` is the client's `contactsUid` or an
+address book URI ending in it.
 
 #### Scenario: The ticket's agreement
 
@@ -37,6 +39,12 @@ nor terminated.
 
 - **GIVEN** a request ticket whose `contract` is an inbound contract
 - **WHEN** the ticket is saved
+- **THEN** its `relations` hold no entry of kind `agreement`
+
+#### Scenario: Another organisation's contract is never named
+
+- **GIVEN** a request ticket of organisation `org-1`
+- **WHEN** its `contract` is a customer contract whose counterparty is `org-2`'s address book contact
 - **THEN** its `relations` hold no entry of kind `agreement`
 
 ### Requirement: An organisation reads what its request belongs to
