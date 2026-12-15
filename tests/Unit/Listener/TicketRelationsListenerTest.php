@@ -53,9 +53,9 @@ class TicketRelationsListenerTest extends TestCase {
 			'env-other' => ['name' => 'Elders', 'host' => 'elders.example', 'client' => 'org-2'],
 		];
 		$contracts    = [
-			'k-sla'      => ['title' => 'SLA Plus 2026', 'contractNumber' => 'C-2026-007', 'direction' => 'outbound', 'status' => 'active', 'counterpartyReference' => 'contacts://shillinq/principals-users-admin/zuiddrecht.vcf'],
-			'k-uid'      => ['title' => 'Hosting 2026', 'contractNumber' => 'C-2026-008', 'direction' => 'outbound', 'status' => 'active', 'counterpartyReference' => 'zuiddrecht'],
-			'k-elders'   => ['title' => 'SLA Elders', 'contractNumber' => 'C-2026-009', 'direction' => 'outbound', 'status' => 'active', 'counterpartyReference' => 'contacts://shillinq/principals-users-admin/elders'],
+			'k-sla'      => $this->contract(title: 'SLA Plus 2026', number: 'C-2026-007', counterparty: 'contacts://shillinq/admin/zuiddrecht.vcf'),
+			'k-uid'      => $this->contract(title: 'Hosting 2026', number: 'C-2026-008', counterparty: 'zuiddrecht'),
+			'k-elders'   => $this->contract(title: 'SLA Elders', number: 'C-2026-009', counterparty: 'contacts://shillinq/admin/elders'),
 			'k-nobody'   => ['title' => 'Zonder partij', 'direction' => 'outbound', 'status' => 'active'],
 			'k-supplier' => ['title' => 'Schoonmaak 2026', 'direction' => 'inbound', 'status' => 'active', 'counterpartyReference' => 'zuiddrecht'],
 			'k-draft'    => ['title' => 'Concept', 'direction' => 'outbound', 'status' => 'draft', 'counterpartyReference' => 'zuiddrecht'],
@@ -83,6 +83,25 @@ class TicketRelationsListenerTest extends TestCase {
 
 		return new TicketRelationsListener($objects, $config, new NullLogger());
 	}//end listener()
+
+	/**
+	 * An active customer contract.
+	 *
+	 * @param string $title        The title.
+	 * @param string $number       The contract number.
+	 * @param string $counterparty The counterparty's address book reference.
+	 *
+	 * @return array<string, string>
+	 */
+	private function contract(string $title, string $number, string $counterparty): array {
+		return [
+			'title'                 => $title,
+			'contractNumber'        => $number,
+			'direction'             => 'outbound',
+			'status'                => 'active',
+			'counterpartyReference' => $counterparty,
+		];
+	}//end contract()
 
 	/**
 	 * An object entity of the given schema.
@@ -178,13 +197,13 @@ class TicketRelationsListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testABareContactsUidNamesTheClient(): void {
-		$event = new ObjectCreatingEvent($this->entity('40', ['client' => 'org-1', 'contract' => 'k-uid']));
+		$event = new ObjectCreatingEvent($this->entity(schema: '40', data: ['client' => 'org-1', 'contract' => 'k-uid']));
 
 		$this->listener()->handle($event);
 
 		$this->assertSame(
-			[['kind' => 'agreement', 'title' => 'Hosting 2026', 'detail' => 'C-2026-008']],
-			$event->getModifiedData()['relations']
+			expected: [['kind' => 'agreement', 'title' => 'Hosting 2026', 'detail' => 'C-2026-008']],
+			actual: $event->getModifiedData()['relations']
 		);
 	}//end testABareContactsUidNamesTheClient()
 
