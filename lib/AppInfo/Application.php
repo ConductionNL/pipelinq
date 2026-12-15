@@ -172,6 +172,14 @@ class Application extends App implements IBootstrap {
 			listener: PipelinqFlowNodeListener::class
 		);
 
+		// keepiq's "Deel via link met een klant" dialog asks which contact
+		// persons match a search; named by string, so with keepiq absent the
+		// event is never dispatched (link-share-contacts).
+		$context->registerEventListener(
+			event: \OCA\Pipelinq\Listener\LinkShareContactsListener::EVENT,
+			listener: \OCA\Pipelinq\Listener\LinkShareContactsListener::class
+		);
+
 		(new DashboardRegistrar())->register(context: $context);
 
 		// Register PipelinqScannableServices as the MCP attribute-scan opt-in for the
