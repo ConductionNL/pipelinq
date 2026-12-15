@@ -281,6 +281,9 @@ class ListenerRegistrar {
 		// A ticket keeps its handler's first name, never the uid, for the client portal (client-request-handler).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketHandlerNameListener::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketHandlerNameListener::class);
+		// A ticket keeps a client-safe summary of its agreed term, for the client portal (client-request-agreement).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketAgreementListener::class);
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketAgreementListener::class);
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: QuoteNumberCreatingListener::class);
 		// A quote made on a lead takes the lead's client and contact (product-catalog-quoting, Create a quote from a lead).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: QuoteFromLeadCreatingListener::class);

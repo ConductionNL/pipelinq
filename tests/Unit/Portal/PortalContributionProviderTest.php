@@ -1312,6 +1312,10 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertContains('handlerName', $requests['detail']['fields']);
 		$this->assertSame(['label' => 'Behandelaar'], $requests['fieldConfigs']['handlerName']);
 
+		// The agreed term as a summary only (client-request-agreement); the SLA envelope stays back.
+		$this->assertContains('agreement', $requests['fields']);
+		$this->assertNotContains('slaStatus', $requests['fields']);
+
 		$customer = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
 		$this->assertIsArray($customer);
 		foreach ([$client, $customer] as $manifest) {

@@ -27,7 +27,8 @@
                     "occurredAt",
                     "customerMessage",
                     "priority",
-                    "handlerName"
+                    "handlerName",
+                    "agreement"
                 ],
                 "columns": [
                     {
