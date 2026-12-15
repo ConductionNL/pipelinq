@@ -112,6 +112,18 @@ class PortalContributionProvider {
 	public const GROUP_CUSTOMER = 'Afspraken en klantenkaart';
 
 	/**
+	 * The ticket priorities in the organisation's words (client-request-priority).
+	 *
+	 * @var array<string, string>
+	 */
+	public const PRIORITY_LABELS = [
+		'low' => 'Laag',
+		'normal' => 'Normaal',
+		'high' => 'Hoog',
+		'urgent' => 'Urgent',
+	];
+
+	/**
 	 * What a resident reads for each ticket status, in the schema's own order.
 	 *
 	 * @var array<string, string>
@@ -309,9 +321,12 @@ class PortalContributionProvider {
 			'listable' => true,
 			// Read-side field projection (the DATA authority): only these
 			// client-safe fields (+ identifiers) leave the server. The
-			// back-office `assignee`, `pipeline`, `stage`, `contact` and
-			// `priority` fields are dropped here — columns alone are
-			// presentation-only and would NOT stop them being returned.
+			// back-office `assignee`, `pipeline`, `stage` and `contact`
+			// fields are dropped here — columns alone are presentation-only
+			// and would NOT stop them being returned. `priority` is shown
+			// to the organisation on purpose (client-request-priority: the
+			// response time in its SLA depends on it, board conduction/
+			// PtTickets draws it), on this collection only.
 			// `ticket` is a supertype, so it also carries the complaint and
 			// contactmoment properties; this whitelist is what keeps them
 			// out of the request surface.
@@ -324,6 +339,7 @@ class PortalContributionProvider {
 				'description',
 				'occurredAt',
 				'customerMessage',
+				'priority',
 			],
 			// Contribution-manifest-v3 UI (ADR-063), presentation-only:
 			// a column set, a detail layout, and a newest-first sort,
@@ -331,10 +347,11 @@ class PortalContributionProvider {
 			'columns' => [
 				['field' => 'title', 'label' => 'Onderwerp'],
 				['field' => 'category', 'label' => 'Categorie'],
+				['field' => 'priority', 'label' => 'Prioriteit', 'render' => 'badge', 'valueLabels' => self::PRIORITY_LABELS],
 				['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
 				['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
 			],
-			'detail' => ['layout' => 'card', 'fields' => ['title', 'category', 'status', 'description', 'occurredAt', 'customerMessage']],
+			'detail' => ['layout' => 'card', 'fields' => ['title', 'category', 'priority', 'status', 'description', 'occurredAt', 'customerMessage']],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
 			// The conversation on one ticket (board conduction/PtTicket):
 			// read only after the ticket is proven to be the organisation's.

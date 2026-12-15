@@ -25,7 +25,8 @@
                     "status",
                     "description",
                     "occurredAt",
-                    "customerMessage"
+                    "customerMessage",
+                    "priority"
                 ],
                 "columns": [
                     {
@@ -35,6 +36,17 @@
                     {
                         "field": "category",
                         "label": "Categorie"
+                    },
+                    {
+                        "field": "priority",
+                        "label": "Prioriteit",
+                        "render": "badge",
+                        "valueLabels": {
+                            "low": "Laag",
+                            "normal": "Normaal",
+                            "high": "Hoog",
+                            "urgent": "Urgent"
+                        }
                     },
                     {
                         "field": "status",
@@ -62,6 +74,7 @@
                     "fields": [
                         "title",
                         "category",
+                        "priority",
                         "status",
                         "description",
                         "occurredAt",

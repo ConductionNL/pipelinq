@@ -6,7 +6,7 @@ A ticket SHALL record each status it takes, with the moment and without who
 changed it, in `statusChanges`, on every save that changes the status. The
 `clientRequests` collection SHALL declare a `timeline` provider that returns
 the opened request's `statusChanges` as timeline entries, and SHALL NOT
-project `statusChanges`, `assignee`, `priority` or `notes`.
+project `statusChanges`, `assignee` or `notes` (`priority` is projected on purpose: change client-request-priority).
 
 #### Scenario: A handler picks up an organisation's ticket
 

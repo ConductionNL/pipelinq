@@ -1264,6 +1264,48 @@ final class PortalContributionProviderTest extends TestCase {
 		return $keys;
 	}//end sortedKeys()
 	/**
+	 * An organisation reads the priority of its own requests, in its own words;
+	 * every other collection and every client action keeps priority back.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-request-priority/specs/portal-contribution/spec.md
+	 */
+	public function testOnlyTheOrganisationsRequestsShowTheirPriority(): void {
+		$client = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($client);
+		$collections = $this->indexById($client['collections']);
+		$requests    = $collections['clientRequests'];
+
+		$this->assertContains('priority', $requests['fields']);
+		$this->assertContains('priority', $requests['detail']['fields']);
+		$column = array_values(array_filter($requests['columns'], static fn (array $c): bool => $c['field'] === 'priority'))[0];
+		$this->assertSame(
+			['field' => 'priority', 'label' => 'Prioriteit', 'render' => 'badge', 'valueLabels' => ['low' => 'Laag', 'normal' => 'Normaal', 'high' => 'Hoog', 'urgent' => 'Urgent']],
+			$column
+		);
+		foreach (['assignee', 'pipeline', 'stage', 'contact', 'notes'] as $field) {
+			$this->assertNotContains($field, $requests['fields'], "'{$field}' stays behind");
+		}
+
+		$customer = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
+		$this->assertIsArray($customer);
+		foreach ([$client, $customer] as $manifest) {
+			foreach ($manifest['collections'] as $collection) {
+				if ($collection['id'] === 'clientRequests') {
+					continue;
+				}
+
+				$this->assertNotContains('priority', ($collection['fields'] ?? []), "{$collection['id']} keeps priority back");
+			}
+
+			foreach (($manifest['actions'] ?? []) as $action) {
+				$this->assertNotContains('priority', ($action['fields'] ?? []), "{$action['id']} cannot write priority");
+			}
+		}
+	}//end testOnlyTheOrganisationsRequestsShowTheirPriority()
+
+	/**
 	 * Scenario: a client opens one organisation ticket and reads and answers
 	 * its conversation (board conduction/PtTicket).
 	 *
@@ -1281,7 +1323,7 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(['label' => 'Tijdlijn', 'provider' => 'requestTimeline'], $requests['timeline']);
 		$this->assertSame([], $this->provider->requestTimeline('req-1'), 'Without the reader there is no timeline');
 		// The history is read server-side by the provider; the projection still keeps it and the back-office fields out.
-		foreach (['statusChanges', 'assignee', 'priority', 'notes'] as $field) {
+		foreach (['statusChanges', 'assignee', 'notes'] as $field) {
 			$this->assertNotContains($field, $requests['fields']);
 		}
 
