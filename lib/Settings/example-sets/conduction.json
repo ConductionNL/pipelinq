@@ -1222,7 +1222,6 @@
 				"slaStatus": {
 					"policyId": "{{object:cd-sla-plus.id}}",
 					"startedAt": "{{datetime:-1 14:30}}",
-					"pausedAt": null,
 					"totalPausedMs": 0,
 					"targets": [
 						{
@@ -1276,7 +1275,6 @@
 				"slaStatus": {
 					"policyId": "{{object:cd-sla-plus.id}}",
 					"startedAt": "{{datetime:0 08:55}}",
-					"pausedAt": null,
 					"totalPausedMs": 0,
 					"targets": [
 						{
@@ -1528,7 +1526,6 @@
 				"slaStatus": {
 					"policyId": "{{object:cd-sla-light.id}}",
 					"startedAt": "{{datetime:-1 10:05}}",
-					"pausedAt": null,
 					"totalPausedMs": 0,
 					"targets": [
 						{
@@ -1573,7 +1570,6 @@
 				"slaStatus": {
 					"policyId": "{{object:cd-sla-light.id}}",
 					"startedAt": "{{datetime:0 11:40}}",
-					"pausedAt": null,
 					"totalPausedMs": 0,
 					"targets": [
 						{
@@ -1676,7 +1672,6 @@
 				"slaStatus": {
 					"policyId": "{{object:cd-sla-gemeente.id}}",
 					"startedAt": "{{datetime:-3 09:30}}",
-					"pausedAt": null,
 					"totalPausedMs": 0,
 					"targets": [
 						{
@@ -1722,7 +1717,6 @@
 				"slaStatus": {
 					"policyId": "{{object:cd-sla-gemeente.id}}",
 					"startedAt": "{{datetime:-2 11:00}}",
-					"pausedAt": null,
 					"totalPausedMs": 0,
 					"targets": [
 						{
@@ -1768,7 +1762,6 @@
 				"slaStatus": {
 					"policyId": "{{object:cd-sla-gemeente.id}}",
 					"startedAt": "{{datetime:-3 16:20}}",
-					"pausedAt": null,
 					"totalPausedMs": 0,
 					"targets": [
 						{
