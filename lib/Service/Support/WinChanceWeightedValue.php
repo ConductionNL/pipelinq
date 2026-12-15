@@ -53,7 +53,7 @@ trait WinChanceWeightedValue {
 	 *
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
-	private function winChanceWeightedValue(array $lead, float|int|null $stageChance=null): float {
+	private function winChanceWeightedValue(array $lead, float|int|null $stageChance = null): float {
 		$score = ($lead['qualificationScore'] ?? null);
 		if (is_numeric($score) === false) {
 			$score = $stageChance;
@@ -65,4 +65,51 @@ trait WinChanceWeightedValue {
 
 		return ((float)($lead['value'] ?? 0) * (max(0.0, min(100.0, (float)$score)) / 100.0));
 	}//end winChanceWeightedValue()
+	/**
+	 * The win chance per stage of every pipeline: pipeline id to stage name
+	 * to `pipeline.stages[].probability` (0-100). Stages without a numeric
+	 * probability are left out.
+	 *
+	 * @param array<int, array<string, mixed>> $pipelines The pipeline rows.
+	 *
+	 * @return array<string, array<string, float>> The chances.
+	 *
+	 * @spec openspec/changes/commercial-dashboard-data/specs/commercial-dashboard/spec.md#requirement-a-lead-without-a-score-weighs-by-its-stage-s-win-chance
+	 */
+	private function stageChances(array $pipelines): array {
+		$chances = [];
+		foreach ($pipelines as $pipeline) {
+			$ids = [($pipeline['id'] ?? null), ($pipeline['uuid'] ?? null), ($pipeline['@self']['id'] ?? null)];
+			$stages = [];
+			foreach ((array) ($pipeline['stages'] ?? []) as $stage) {
+				if (is_array($stage) === true && is_numeric($stage['probability'] ?? null) === true) {
+					$stages[(string) ($stage['name'] ?? '')] = (float) $stage['probability'];
+				}
+			}
+
+			foreach ($ids as $pipelineId) {
+				if (is_scalar($pipelineId) === true && (string) $pipelineId !== '') {
+					$chances[(string) $pipelineId] = $stages;
+				}
+			}
+		}
+
+		return $chances;
+	}//end stageChances()
+
+	/**
+	 * The win chance of a lead's stage in its pipeline, if known.
+	 *
+	 * @param array<string, mixed>                $lead    The lead row (`pipeline` id, `stage` name).
+	 * @param array<string, array<string, float>> $chances The chances from stageChances().
+	 *
+	 * @return float|null The chance, 0-100, or null.
+	 *
+	 * @spec openspec/changes/commercial-dashboard-data/specs/commercial-dashboard/spec.md#requirement-a-lead-without-a-score-weighs-by-its-stage-s-win-chance
+	 */
+	private function stageChanceOf(array $lead, array $chances): ?float {
+		$pipeline = (string) ($lead['pipeline'] ?? '');
+		$stage = (string) ($lead['stage'] ?? '');
+		return ($chances[$pipeline][$stage] ?? null);
+	}//end stageChanceOf()
 }//end trait
