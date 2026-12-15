@@ -48,7 +48,9 @@ run for every way the status changes.
 
 A lead MUST carry `lostReason`, one of `price`, `competitor`, `timing`, `no_budget`,
 `no_decision`, `requirements` or `other`, and `lostReasonNote`, free text. The app MUST
-ask for both when a lead is marked lost. `win` and `reopen` MUST clear both.
+ask for both when a lead is marked lost, as inputs of the `lose` transition, and MUST
+NOT require them, so a lead closed by a tool or a stage move without a reason still
+closes. `win` and `reopen` MUST clear both.
 
 #### Scenario: a lead is lost to a competitor
 
@@ -61,3 +63,9 @@ ask for both when a lead is marked lost. `win` and `reopen` MUST clear both.
 - **GIVEN** a lost lead with a lost reason
 - **WHEN** it is reopened
 - **THEN** `lostReason` and `lostReasonNote` are empty
+
+#### Scenario: a lead is lost without a reason
+
+- **GIVEN** an open lead
+- **WHEN** it is marked lost and the reason is left empty
+- **THEN** the lead is lost with `closedAt` set and no `lostReason`
