@@ -339,6 +339,11 @@ class PortalContributionProvider {
 			// The conversation on one ticket (board conduction/PtTicket):
 			// read only after the ticket is proven to be the organisation's.
 			'messages' => ['label' => 'Gesprek', 'provider' => 'requestMessages'],
+			// Every status the ticket took, with the moment (board
+			// conduction/PtTicket 'Tijdlijn'). Read server-side from the
+			// ticket's statusChanges, which hold no actor; the field itself
+			// stays out of the projection above.
+			'timeline' => ['label' => 'Tijdlijn', 'provider' => 'requestTimeline'],
 		];
 	}//end clientRequestsCollection()
 
@@ -1018,6 +1023,24 @@ class PortalContributionProvider {
 
 		return $this->conversation->messages(requestId: $id);
 	}//end requestMessages()
+
+	/**
+	 * The status timeline of one organisation ticket, for the
+	 * `clientRequests` timeline: status and moment only, never who.
+	 *
+	 * @param string $id The request ticket id, already proven to be the organisation's.
+	 *
+	 * @return array<int, array<string, mixed>> The timeline entries.
+	 *
+	 * @spec openspec/changes/organisation-ticket-timeline/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+	 */
+	public function requestTimeline(string $id): array {
+		if ($this->conversation === null) {
+			return [];
+		}
+
+		return $this->conversation->timeline(requestId: $id, labels: self::STATUS_LABELS);
+	}//end requestTimeline()
 
 	/**
 	 * What one question is about, for the `myQuestions` item list: the Woo

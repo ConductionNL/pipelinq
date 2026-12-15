@@ -1,0 +1,33 @@
+{
+  "$comment": "organisation-ticket-timeline (board conduction/PtTicket 'Tijdlijn'): a ticket records each status it takes with the moment, written by TicketStatusChangesListener on the save. Entries hold status and moment only, never who changed it. New, set by pipelinq and not typed, hidden from forms like phoneE164 (additive). Named to merge after the last ticket fragment so its version wins: ticket 1.18.0 -> 1.19.0.",
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "version": "1.19.0",
+        "properties": {
+          "statusChanges": {
+            "type": "array",
+            "title": "Status changes",
+            "description": "Every status the ticket took, oldest first, with the moment. Appended on each save that changes the status; never holds who changed it.",
+            "visible": false,
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "title": "Status"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "title": "At"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

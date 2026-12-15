@@ -1278,6 +1278,12 @@ final class PortalContributionProviderTest extends TestCase {
 		$requests = array_values(array_filter($manifest['collections'], static fn (array $c): bool => $c['id'] === 'clientRequests'))[0];
 		$this->assertSame(['label' => 'Gesprek', 'provider' => 'requestMessages'], $requests['messages']);
 		$this->assertSame([], $this->provider->requestMessages('req-1'), 'Without the reader there is no conversation');
+		$this->assertSame(['label' => 'Tijdlijn', 'provider' => 'requestTimeline'], $requests['timeline']);
+		$this->assertSame([], $this->provider->requestTimeline('req-1'), 'Without the reader there is no timeline');
+		// The history is read server-side by the provider; the projection still keeps it and the back-office fields out.
+		foreach (['statusChanges', 'assignee', 'priority', 'notes'] as $field) {
+			$this->assertNotContains($field, $requests['fields']);
+		}
 
 		$reply = array_values(array_filter($manifest['actions'], static fn (array $a): bool => $a['id'] === PortalTicketReply::ID))[0];
 		$this->assertSame('create', $reply['type']);

@@ -75,6 +75,10 @@
                 "messages": {
                     "label": "Gesprek",
                     "provider": "requestMessages"
+                },
+                "timeline": {
+                    "label": "Tijdlijn",
+                    "provider": "requestTimeline"
                 }
             },
             {
