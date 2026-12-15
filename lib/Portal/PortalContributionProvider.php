@@ -347,6 +347,8 @@ class PortalContributionProvider {
 				'agreement',
 				// When the organisation first answered (client-request-first-response); a moment, no actor.
 				'firstResponseAt',
+				// The customer's own 1-5 rating from the survey about this ticket (client-request-satisfaction).
+				'satisfaction',
 			],
 			// Contribution-manifest-v3 UI (ADR-063), presentation-only:
 			// a column set, a detail layout, and a newest-first sort,

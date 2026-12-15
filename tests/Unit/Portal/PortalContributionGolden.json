@@ -29,7 +29,8 @@
                     "priority",
                     "handlerName",
                     "agreement",
-                    "firstResponseAt"
+                    "firstResponseAt",
+                    "satisfaction"
                 ],
                 "columns": [
                     {
