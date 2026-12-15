@@ -779,22 +779,21 @@ test.describe('lead management', () => {
 		})
 		await openLead(page, id)
 		await page.getByTestId('cn-detail-page-quick-close-lost').click()
-		const confirm = page.getByTestId('cn-confirm-dialog-confirm')
+		// The lose transition asks why (reason and note, both optional).
+		const confirm = page.getByTestId('cn-transition-input-confirm')
 		await expect(confirm).toBeVisible()
-		// A lost lead may ask for a reason first.
-		const reason = page
+		const note = page
 			.getByRole('dialog')
 			.last()
-			.locator('textarea, input[type="text"]')
+			.locator('textarea')
 			.first()
-		if (await reason.isVisible().catch(() => false)) {
-			await reason.fill('Budget went elsewhere')
-		}
+		await note.fill('Budget went elsewhere')
 		await confirm.click()
 
 		await expect
 			.poll(async () => (await readLead(id))!.status, { timeout: 20_000 })
 			.toBe('lost')
+		expect((await readLead(id))!.lostReasonNote).toBe('Budget went elsewhere')
 		await expect(
 			page.getByTestId('cn-detail-page-quick-close-lost'),
 		).toHaveCount(0, { timeout: 20_000 })

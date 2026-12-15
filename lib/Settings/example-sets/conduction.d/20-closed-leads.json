@@ -69,6 +69,8 @@
                 "assignee": "{{cast:noor.uid}}",
                 "stageEnteredAt": "{{datetime:-10 15:00}}",
                 "closedAt": "{{datetime:-10 15:00}}",
+                "lostReason": "other",
+                "lostReasonNote": "De gemeente koos voor een andere aanpak dan een pilot per afdeling.",
                 "category": "Portaliq",
                 "description": "Pilot met het klantportaal voor één afdeling. De gemeente koos op 5 december voor een andere aanpak."
             }

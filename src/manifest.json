@@ -7596,15 +7596,10 @@
 					},
 					{
 						"id": "close-lost",
-						"type": "api-call",
+						"type": "transition",
 						"label": "Close as lost",
 						"icon": "CloseCircleOutline",
-						"method": "POST",
-						"url": "/apps/openregister/api/objects/@objectId/transition",
-						"payload": {
-							"action": "lose"
-						},
-						"confirm": true,
+						"transition": "lose",
 						"successMessage": "Lead closed as lost.",
 						"visibleWhen": {
 							"field": "status",

@@ -2593,7 +2593,14 @@ OC.L10N.register(
         "Of which {vatBreakdown.1.rate}%": "De los cuales {vatBreakdown.1.rate}%",
         "Of which {vatBreakdown.2.rate}%": "De los cuales {vatBreakdown.2.rate}%",
         "VAT per rate": "IVA por tipo",
-        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "El IVA por tipo, del más bajo al más alto, cuando las líneas tributan a más de un tipo. Se actualiza a partir de las líneas."
+        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "El IVA por tipo, del más bajo al más alto, cuando las líneas tributan a más de un tipo. Se actualiza a partir de las líneas.",
+        "Timing": "Momento",
+        "No budget": "Sin presupuesto",
+        "No decision": "Sin decisión",
+        "Requirements not met": "Requisitos no cumplidos",
+        "Why was the lead lost?": "¿Por qué se perdió el lead?",
+        "Competitor": "Competidor",
+        "Note": "Nota"
     },
     "nplurals=2; plural=(n != 1);"
 )
