@@ -87,6 +87,11 @@
                     "field": "occurredAt",
                     "direction": "desc"
                 },
+                "fieldConfigs": {
+                    "handlerName": {
+                        "label": "Behandelaar"
+                    }
+                },
                 "messages": {
                     "label": "Gesprek",
                     "provider": "requestMessages"

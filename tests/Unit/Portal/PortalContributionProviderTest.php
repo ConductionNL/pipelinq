@@ -1291,6 +1291,7 @@ final class PortalContributionProviderTest extends TestCase {
 		// The handler by first name only (client-request-handler), never the uid.
 		$this->assertContains('handlerName', $requests['fields']);
 		$this->assertContains('handlerName', $requests['detail']['fields']);
+		$this->assertSame(['label' => 'Behandelaar'], $requests['fieldConfigs']['handlerName']);
 
 		$customer = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
 		$this->assertIsArray($customer);
