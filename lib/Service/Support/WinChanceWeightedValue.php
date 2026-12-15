@@ -26,7 +26,8 @@ namespace OCA\Pipelinq\Service\Support;
 
 /**
  * The lead value times its qualification score clamped to 0-100 percent; a
- * lead without a numeric score weighs 0.
+ * lead without a numeric score weighs by its stage's win chance when the
+ * caller passes it, else 0.
  *
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
@@ -36,12 +37,15 @@ trait WinChanceWeightedValue {
 	 * A lead's value weighted by its win chance.
 	 *
 	 * The win chance is the lead's qualification score read as a percentage,
-	 * clamped to 0-100; a lead without a score counts as 0 (decided by Ruben,
-	 * 2026-10-06). The `probability` field is hidden on the lead form and
-	 * empty on real installs, so it never feeds a forecast. RapportageService
-	 * applies the same rule; keep the two in step.
+	 * clamped to 0-100. A lead without a score takes the win chance of its
+	 * pipeline stage (`pipeline.stages[].probability`) when the caller knows
+	 * it (Ruben, 14 Dec 2026, commercial dashboard), else it counts as 0
+	 * (Ruben, 2026-10-06). The `probability` field is hidden on the lead form
+	 * and empty on real installs, so it never feeds a forecast.
+	 * RapportageService applies the same rule; keep the two in step.
 	 *
-	 * @param array<string, mixed> $lead The lead row.
+	 * @param array<string, mixed> $lead        The lead row.
+	 * @param float|int|null       $stageChance The win chance of the lead's stage, 0-100, if known.
 	 *
 	 * @return float The weighted value.
 	 *
@@ -49,8 +53,12 @@ trait WinChanceWeightedValue {
 	 *
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
-	private function winChanceWeightedValue(array $lead): float {
+	private function winChanceWeightedValue(array $lead, float|int|null $stageChance=null): float {
 		$score = ($lead['qualificationScore'] ?? null);
+		if (is_numeric($score) === false) {
+			$score = $stageChance;
+		}
+
 		if (is_numeric($score) === false) {
 			return 0.0;
 		}
