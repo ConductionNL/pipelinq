@@ -46,8 +46,9 @@ use Throwable;
  * environment in `environment`: the title is the app the ticket is about
  * (its `category`) with the installed version when the environment reports
  * that app, else the environment's name; the detail is its host. Only an
- * environment whose `client` is the ticket's own `client` counts. No uuid is
- * written.
+ * environment whose `client` is the ticket's own `client` counts. Kind
+ * `agreement` comes from the shillinq contract in `contract`: its title over
+ * its number, only a customer contract that is neither a draft nor terminated. No uuid is written.
  *
  * @template-implements IEventListener<Event>
  *
@@ -75,6 +76,20 @@ class TicketRelationsListener implements IEventListener {
 	 * @var string
 	 */
 	public const ENVIRONMENT_SCHEMA = 'environment';
+
+	/**
+	 * Shillinq's register slug.
+	 *
+	 * @var string
+	 */
+	public const CONTRACT_REGISTER = 'shillinq';
+
+	/**
+	 * Shillinq's contract schema slug.
+	 *
+	 * @var string
+	 */
+	public const CONTRACT_SCHEMA = 'Contract';
 
 	/**
 	 * Constructor.
@@ -127,9 +142,10 @@ class TicketRelationsListener implements IEventListener {
 
 		$ticket    = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
 		$relations = [];
-		$found     = $this->environmentRelation(ticket: $ticket);
-		if ($found !== null) {
-			$relations[] = $found;
+		foreach ([$this->environmentRelation(ticket: $ticket), $this->agreementRelation(ticket: $ticket)] as $found) {
+			if ($found !== null) {
+				$relations[] = $found;
+			}
 		}
 
 		$stored = $ticket[self::FIELD] ?? [];
@@ -155,29 +171,8 @@ class TicketRelationsListener implements IEventListener {
 			return null;
 		}
 
-		try {
-			// Server-side derivation of words only, bounded to the ticket's own
-			// client below; the saver (a portal reply, a sweep) need not read stackiq.
-			$found = $this->objectService->find(
-				id: trim($id),
-				options: new ObjectFindOptions(register: self::ENVIRONMENT_REGISTER, schema: self::ENVIRONMENT_SCHEMA),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'TicketRelationsListener: the environment could not be read; it is left out',
-				['exception' => $e->getMessage()]
-			);
-			return null;
-		}
-
-		if ($found === null) {
-			return null;
-		}
-
-		$environment = (array)$found->getObject();
-		if (($environment['client'] ?? null) !== trim($client)) {
+		$environment = $this->read(id: trim($id), register: self::ENVIRONMENT_REGISTER, schema: self::ENVIRONMENT_SCHEMA);
+		if ($environment === null || ($environment['client'] ?? null) !== trim($client)) {
 			return null;
 		}
 
@@ -193,6 +188,76 @@ class TicketRelationsListener implements IEventListener {
 
 		return ['kind' => 'environment', 'title' => $title, 'detail' => $host];
 	}//end environmentRelation()
+
+	/**
+	 * The agreement relation from the governing shillinq contract, or null.
+	 *
+	 * Shillinq's contract names its counterparty by an address book reference,
+	 * not by a pipelinq client, so the bound is: the ticket has a client, the
+	 * contract is one we are paid under (`direction` outbound, a customer
+	 * contract, never a supplier's) and it is neither a draft nor terminated. Staff set
+	 * `contract` on the client's own ticket.
+	 *
+	 * @param array<string, mixed> $ticket The ticket as it will be saved.
+	 *
+	 * @return array{kind: string, title: string, detail: string}|null The relation.
+	 */
+	private function agreementRelation(array $ticket): ?array {
+		$client = $this->text(value: ($ticket['client'] ?? null));
+		$id     = $this->text(value: ($ticket['contract'] ?? null));
+		if ($client === '' || $id === '') {
+			return null;
+		}
+
+		$contract = $this->read(id: $id, register: self::CONTRACT_REGISTER, schema: self::CONTRACT_SCHEMA);
+		if ($contract === null
+			|| ($contract['direction'] ?? null) !== 'outbound'
+			|| in_array(($contract['status'] ?? 'draft'), ['draft', 'terminated'], true) === true
+		) {
+			return null;
+		}
+
+		$title = $this->text(value: ($contract['title'] ?? null));
+		if ($title === '') {
+			return null;
+		}
+
+		return ['kind' => 'agreement', 'title' => $title, 'detail' => $this->text(value: ($contract['contractNumber'] ?? null))];
+	}//end agreementRelation()
+
+	/**
+	 * One object of another app as data, read server-side, or null.
+	 *
+	 * @param string $id       The object's uuid.
+	 * @param string $register The register slug.
+	 * @param string $schema   The schema slug.
+	 *
+	 * @return array<string, mixed>|null The object.
+	 */
+	private function read(string $id, string $register, string $schema): ?array {
+		try {
+			// Server-side derivation of words only, bounded by the caller; the
+			// saver (a portal reply, a sweep) need not read the other app.
+			$found = $this->objectService->find(
+				id: $id,
+				options: new ObjectFindOptions(register: $register, schema: $schema),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'TicketRelationsListener: a related object could not be read; it is left out',
+				['schema' => $schema, 'exception' => $e->getMessage()]
+			);
+			return null;
+		}
+
+		if ($found === null) {
+			return null;
+		}
+
+		return (array)$found->getObject();
+	}//end read()
 
 	/**
 	 * The ticket's app with its installed version, when the environment reports it.

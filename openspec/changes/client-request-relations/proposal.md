@@ -27,9 +27,11 @@ not receive raw uuids of other apps' objects it cannot open.
     the environment's `apps` (falls back to the environment's `name`),
     detail = the environment's `host`. Only when the environment's `client`
     is the ticket's own `client`.
-  - `agreement`: title = the governing contract's name, detail = the
-    contract's service-level reference when it has one. Only when the
-    contract's customer is the ticket's own client.
+  - `agreement`: title = the governing shillinq `Contract`'s title, detail =
+    its contractNumber. shillinq names a counterparty by an address book
+    reference, not a pipelinq client, so the bound is: the ticket has a
+    client, the contract is a customer contract (`direction` outbound, never
+    a supplier's) and it is neither a draft nor terminated.
   No uuid is written into `relations`.
 - `clientRequests` projects `relations` with label "Hoort bij";
   `environment` and `contract` stay back.
@@ -42,7 +44,5 @@ not receive raw uuids of other apps' objects it cannot open.
 
 - The app shown for a ticket: `category` holds the app name today; match it
   against the environment's `apps[].appId`/name to find the version.
-- shillinq's contract schema: confirm the name and customer fields before
-  reading it (shillinq owns the contract; read server-side, names only).
 - A stackiq environment and a shillinq contract are read without the saver's
   RBAC (a portal reply saves the ticket), bounded to the ticket's own client.

@@ -52,6 +52,13 @@ class TicketRelationsListenerTest extends TestCase {
 			],
 			'env-other' => ['name' => 'Elders', 'host' => 'elders.example', 'client' => 'org-2'],
 		];
+		$contracts    = [
+			'k-sla'      => ['title' => 'SLA Plus 2026', 'contractNumber' => 'C-2026-007', 'direction' => 'outbound', 'status' => 'active'],
+			'k-supplier' => ['title' => 'Schoonmaak 2026', 'direction' => 'inbound', 'status' => 'active'],
+			'k-draft'    => ['title' => 'Concept', 'direction' => 'outbound', 'status' => 'draft'],
+			'k-ended'    => ['title' => 'Oud', 'direction' => 'outbound', 'status' => 'terminated'],
+		];
+		$environments = array_merge($environments, $contracts);
 		$objects      = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id) use ($environments): ?ObjectEntity {
@@ -138,6 +145,46 @@ class TicketRelationsListenerTest extends TestCase {
 			$this->assertSame(['relations' => []], $event->getModifiedData(), json_encode($ticket));
 		}
 	}//end testOnlyTheTicketsOwnClientsEnvironmentCounts()
+
+	/**
+	 * The governing customer contract reads as its title over its number, after the environment.
+	 *
+	 * @return void
+	 */
+	public function testTheCustomerContractIsTheAgreement(): void {
+		$event = new ObjectCreatingEvent($this->entity('40', ['client' => 'org-1', 'environment' => 'env-zd', 'category' => 'OpenCatalogi', 'contract' => 'k-sla']));
+
+		$this->listener()->handle($event);
+
+		$this->assertSame(
+			[
+				['kind' => 'environment', 'title' => 'OpenCatalogi 2.4.0', 'detail' => 'zuiddrecht.conduction.cloud'],
+				['kind' => 'agreement', 'title' => 'SLA Plus 2026', 'detail' => 'C-2026-007'],
+			],
+			$event->getModifiedData()['relations']
+		);
+	}//end testTheCustomerContractIsTheAgreement()
+
+	/**
+	 * A supplier's, a draft or a terminated contract, an unknown one, or no client: no agreement.
+	 *
+	 * @return void
+	 */
+	public function testOnlyALiveCustomerContractCounts(): void {
+		foreach ([
+			['client' => 'org-1', 'contract' => 'k-supplier'],
+			['client' => 'org-1', 'contract' => 'k-draft'],
+			['client' => 'org-1', 'contract' => 'k-ended'],
+			['client' => 'org-1', 'contract' => 'k-gone'],
+			['contract' => 'k-sla'],
+		] as $ticket) {
+			$event = new ObjectCreatingEvent($this->entity('40', $ticket));
+
+			$this->listener()->handle($event);
+
+			$this->assertSame([], $event->getModifiedData(), json_encode($ticket));
+		}
+	}//end testOnlyALiveCustomerContractCounts()
 
 	/**
 	 * Nothing is written when the relations hold, for other schemas, or other events.
