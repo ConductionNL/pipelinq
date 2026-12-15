@@ -28,7 +28,8 @@
                     "customerMessage",
                     "priority",
                     "handlerName",
-                    "agreement"
+                    "agreement",
+                    "relations"
                 ],
                 "columns": [
                     {
@@ -97,6 +98,9 @@
                 "fieldConfigs": {
                     "handlerName": {
                         "label": "Behandelaar"
+                    },
+                    "relations": {
+                        "label": "Hoort bij"
                     }
                 },
                 "messages": {

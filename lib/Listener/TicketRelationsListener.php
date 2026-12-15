@@ -1,0 +1,246 @@
+<?php
+
+/**
+ * Pipelinq TicketRelationsListener.
+ *
+ * Keeps what a ticket belongs to on the ticket, as client-safe words, so the
+ * client portal can draw 'Hoort bij' without uuids of other apps' objects
+ * leaving the server.
+ *
+ * @category Listener
+ * @package  OCA\Pipelinq\Listener
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/changes/client-request-relations/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-what-it-belongs-to-without-uuids
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Listener;
+
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Pipelinq\Kernel\AppIdentity;
+use OCP\EventDispatcher\Event;
+use OCP\EventDispatcher\IEventListener;
+use OCP\IAppConfig;
+use Override;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Writes `relations` on every ticket save, in memory before the save (like
+ * TicketFollowerNamesListener). Kind `environment` comes from the stackiq
+ * environment in `environment`: the title is the app the ticket is about
+ * (its `category`) with the installed version when the environment reports
+ * that app, else the environment's name; the detail is its host. Only an
+ * environment whose `client` is the ticket's own `client` counts. No uuid is
+ * written.
+ *
+ * @template-implements IEventListener<Event>
+ *
+ * @spec openspec/changes/client-request-relations/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-what-it-belongs-to-without-uuids
+ */
+class TicketRelationsListener implements IEventListener {
+
+	/**
+	 * The ticket property that holds the relations.
+	 *
+	 * @var string
+	 */
+	public const FIELD = 'relations';
+
+	/**
+	 * Stackiq's register slug.
+	 *
+	 * @var string
+	 */
+	public const ENVIRONMENT_REGISTER = 'stackiq';
+
+	/**
+	 * Stackiq's environment schema slug.
+	 *
+	 * @var string
+	 */
+	public const ENVIRONMENT_SCHEMA = 'environment';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ObjectServiceInterface $objectService Reads the related objects.
+	 * @param IAppConfig             $appConfig     The app configuration (the ticket schema id).
+	 * @param LoggerInterface        $logger        Logs an object that could not be read.
+	 */
+	public function __construct(
+		private readonly ObjectServiceInterface $objectService,
+		private readonly IAppConfig $appConfig,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * Handle a ticket that is about to be created or updated.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-request-relations/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-what-it-belongs-to-without-uuids
+	 */
+	#[Override]
+	public function handle(Event $event): void {
+		if ($event instanceof ObjectCreatingEvent) {
+			$this->record(event: $event, entity: $event->getObject());
+			return;
+		}
+
+		if ($event instanceof ObjectUpdatingEvent) {
+			$this->record(event: $event, entity: $event->getNewObject());
+		}
+	}//end handle()
+
+	/**
+	 * Set `relations` when it differs from what the ticket holds.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The event.
+	 * @param mixed                                   $entity The object entity being saved.
+	 *
+	 * @return void
+	 */
+	private function record(ObjectCreatingEvent|ObjectUpdatingEvent $event, $entity): void {
+		$ticketSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
+		if ($ticketSchema === '' || (string)$entity->getSchema() !== $ticketSchema) {
+			return;
+		}
+
+		$ticket    = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
+		$relations = [];
+		$found     = $this->environmentRelation(ticket: $ticket);
+		if ($found !== null) {
+			$relations[] = $found;
+		}
+
+		$stored = $ticket[self::FIELD] ?? [];
+		if (is_array($stored) === true && array_values($stored) === $relations) {
+			return;
+		}
+
+		// Merge, never replace: another listener may already have modified the data.
+		$event->setModifiedData(array_merge((array)$event->getModifiedData(), [self::FIELD => $relations]));
+	}//end record()
+
+	/**
+	 * The environment relation, or null without an environment of the ticket's client.
+	 *
+	 * @param array<string, mixed> $ticket The ticket as it will be saved.
+	 *
+	 * @return array{kind: string, title: string, detail: string}|null The relation.
+	 */
+	private function environmentRelation(array $ticket): ?array {
+		$client = $ticket['client'] ?? null;
+		$id     = $ticket['environment'] ?? null;
+		if (is_string($client) === false || trim($client) === '' || is_string($id) === false || trim($id) === '') {
+			return null;
+		}
+
+		try {
+			// Server-side derivation of words only, bounded to the ticket's own
+			// client below; the saver (a portal reply, a sweep) need not read stackiq.
+			$found = $this->objectService->find(
+				id: trim($id),
+				options: new ObjectFindOptions(register: self::ENVIRONMENT_REGISTER, schema: self::ENVIRONMENT_SCHEMA),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'TicketRelationsListener: the environment could not be read; it is left out',
+				['exception' => $e->getMessage()]
+			);
+			return null;
+		}
+
+		if ($found === null) {
+			return null;
+		}
+
+		$environment = (array)$found->getObject();
+		if (($environment['client'] ?? null) !== trim($client)) {
+			return null;
+		}
+
+		$title = $this->appTitle(environment: $environment, category: ($ticket['category'] ?? null));
+		if ($title === '') {
+			$title = $this->text(value: ($environment['name'] ?? null));
+		}
+
+		$host = $this->text(value: ($environment['host'] ?? null));
+		if ($title === '' && $host === '') {
+			return null;
+		}
+
+		return ['kind' => 'environment', 'title' => $title, 'detail' => $host];
+	}//end environmentRelation()
+
+	/**
+	 * The ticket's app with its installed version, when the environment reports it.
+	 *
+	 * @param array<string, mixed> $environment The environment.
+	 * @param mixed                $category    The ticket's category (the app).
+	 *
+	 * @return string The title, or '' when the app is not found.
+	 */
+	private function appTitle(array $environment, mixed $category): string {
+		$wanted = mb_strtolower($this->text(value: $category));
+		$apps   = $environment['apps'] ?? [];
+		if ($wanted === '' || is_array($apps) === false) {
+			return '';
+		}
+
+		foreach ($apps as $app) {
+			if (is_array($app) === false) {
+				continue;
+			}
+
+			$name = $this->text(value: ($app['name'] ?? null));
+			if ($wanted !== mb_strtolower($name) && $wanted !== mb_strtolower($this->text(value: ($app['appId'] ?? null)))) {
+				continue;
+			}
+
+			if ($name === '') {
+				$name = $this->text(value: $category);
+			}
+
+			return trim($name . ' ' . $this->text(value: ($app['installedVersion'] ?? null)));
+		}
+
+		return '';
+	}//end appTitle()
+
+	/**
+	 * A trimmed string, or '' for anything else.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string The text.
+	 */
+	private function text(mixed $value): string {
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return trim($value);
+	}//end text()
+}//end class
