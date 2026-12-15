@@ -43,3 +43,21 @@ run for every way the status changes.
 - **WHEN** the app's repair steps run
 - **THEN** the missing date holds the moment the lead entered its stage, or its last update when that is unknown
 - **AND** a date that is already set is left as it is
+
+### Requirement: A lost lead records why it was lost
+
+A lead MUST carry `lostReason`, one of `price`, `competitor`, `timing`, `no_budget`,
+`no_decision`, `requirements` or `other`, and `lostReasonNote`, free text. The app MUST
+ask for both when a lead is marked lost. `win` and `reopen` MUST clear both.
+
+#### Scenario: a lead is lost to a competitor
+
+- **GIVEN** an open lead
+- **WHEN** it is marked lost with reason `competitor` and the note "Koos voor een SaaS-pakket"
+- **THEN** the lead holds `lostReason` `competitor` and that note, and `closedAt` the moment it was lost
+
+#### Scenario: a lost lead is reopened
+
+- **GIVEN** a lost lead with a lost reason
+- **WHEN** it is reopened
+- **THEN** `lostReason` and `lostReasonNote` are empty
