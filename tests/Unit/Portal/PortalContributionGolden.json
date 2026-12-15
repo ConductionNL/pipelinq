@@ -20,6 +20,7 @@
                 "label": "Verzoeken van uw organisatie",
                 "listable": true,
                 "fields": [
+                    "reference",
                     "title",
                     "category",
                     "status",
@@ -80,6 +81,7 @@
                 "detail": {
                     "layout": "card",
                     "fields": [
+                        "reference",
                         "title",
                         "category",
                         "priority",
@@ -97,6 +99,9 @@
                     "direction": "desc"
                 },
                 "fieldConfigs": {
+                    "reference": {
+                        "label": "Nummer"
+                    },
                     "handlerName": {
                         "label": "Behandelaar"
                     },

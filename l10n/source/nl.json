@@ -11843,6 +11843,11 @@
         "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "De btw per tarief, laagste tarief eerst, als de regels tegen meer dan één tarief belast worden. Wordt bijgewerkt vanuit de regels.",
         "Won at": "Gewonnen op",
         "When the lead was won or lost. Set by the win and lose transitions, cleared on reopen.": "Wanneer de lead is gewonnen of verloren. Gezet door winnen en verliezen, gewist bij heropenen.",
-        "When the lead was won. Set by the win transition, cleared on reopen and on lose.": "Wanneer de lead is gewonnen. Gezet door winnen, gewist bij heropenen en bij verliezen."
+        "When the lead was won. Set by the win transition, cleared on reopen and on lose.": "Wanneer de lead is gewonnen. Gezet door winnen, gewist bij heropenen en bij verliezen.",
+        "Timing": "Verkeerd moment",
+        "No budget": "Geen budget",
+        "No decision": "Geen besluit",
+        "Requirements not met": "Voldoet niet aan de eisen",
+        "Why was the lead lost?": "Waarom is de lead verloren?"
     }
 }
