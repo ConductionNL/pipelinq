@@ -782,11 +782,7 @@ test.describe('lead management', () => {
 		// The lose transition asks why (reason and note, both optional).
 		const confirm = page.getByTestId('cn-transition-input-confirm')
 		await expect(confirm).toBeVisible()
-		const note = page
-			.getByRole('dialog')
-			.last()
-			.locator('textarea')
-			.first()
+		const note = page.getByRole('dialog').last().locator('textarea').first()
 		await note.fill('Budget went elsewhere')
 		await confirm.click()
 
