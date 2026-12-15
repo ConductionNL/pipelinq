@@ -88,7 +88,8 @@
                         "description",
                         "occurredAt",
                         "customerMessage",
-                        "agreement"
+                        "agreement",
+                        "relations"
                     ]
                 },
                 "defaultSort": {
@@ -100,7 +101,8 @@
                         "label": "Behandelaar"
                     },
                     "relations": {
-                        "label": "Hoort bij"
+                        "label": "Hoort bij",
+                        "format": "links"
                     }
                 },
                 "messages": {

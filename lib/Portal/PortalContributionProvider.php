@@ -362,13 +362,25 @@ class PortalContributionProvider {
 			],
 			'detail' => [
 				'layout' => 'card',
-				'fields' => ['title', 'category', 'priority', 'status', 'handlerName', 'description', 'occurredAt', 'customerMessage', 'agreement'],
+				'fields' => [
+					'title',
+					'category',
+					'priority',
+					'status',
+					'handlerName',
+					'description',
+					'occurredAt',
+					'customerMessage',
+					'agreement',
+					'relations',
+				],
 			],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
 			// The words the ticket card shows for a field without a column.
 			'fieldConfigs' => [
 				'handlerName' => ['label' => 'Behandelaar'],
-				'relations'   => ['label' => 'Hoort bij'],
+				// Rows of a title over one line (portaliq detail-link-rows); the portal routes each kind.
+				'relations'   => ['label' => 'Hoort bij', 'format' => 'links'],
 			],
 			// The conversation on one ticket (board conduction/PtTicket):
 			// read only after the ticket is proven to be the organisation's.
