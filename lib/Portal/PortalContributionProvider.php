@@ -334,6 +334,8 @@ class PortalContributionProvider {
 			// `customerMessage` is the handler's message to the customer
 			// (pipelinq#2074); the internal `notes` stay behind.
 			'fields' => [
+				// The ticket number the organisation quotes (client-request-reference, board conduction/PtTicket 'Nummer').
+				'reference',
 				'title',
 				'category',
 				'status',
@@ -360,11 +362,14 @@ class PortalContributionProvider {
 			],
 			'detail' => [
 				'layout' => 'card',
-				'fields' => ['title', 'category', 'priority', 'status', 'handlerName', 'description', 'occurredAt', 'customerMessage', 'agreement'],
+				'fields' => ['reference', 'title', 'category', 'priority', 'status', 'handlerName', 'description', 'occurredAt', 'customerMessage', 'agreement'],
 			],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
 			// The words the ticket card shows for a field without a column.
-			'fieldConfigs' => ['handlerName' => ['label' => 'Behandelaar']],
+			'fieldConfigs' => [
+				'reference'   => ['label' => 'Nummer'],
+				'handlerName' => ['label' => 'Behandelaar'],
+			],
 			// The conversation on one ticket (board conduction/PtTicket):
 			// read only after the ticket is proven to be the organisation's.
 			'messages' => ['label' => 'Gesprek', 'provider' => 'requestMessages'],
