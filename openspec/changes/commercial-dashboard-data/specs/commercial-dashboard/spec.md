@@ -36,3 +36,10 @@ run for every way the status changes.
 - **GIVEN** a won lead with `wonAt` and `closedAt`
 - **WHEN** it is reopened
 - **THEN** `wonAt` and `closedAt` are empty
+
+#### Scenario: a lead closed before the stamps existed
+
+- **GIVEN** a won or lost lead without `closedAt` (or a won lead without `wonAt`)
+- **WHEN** the app's repair steps run
+- **THEN** the missing date holds the moment the lead entered its stage, or its last update when that is unknown
+- **AND** a date that is already set is left as it is

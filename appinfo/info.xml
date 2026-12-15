@@ -207,6 +207,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <step>OCA\Pipelinq\Repair\BackfillLeadRelations</step>
             <!-- After the backfill: a lead on a deleted pipeline goes to the default pipeline (review F1). -->
             <step>OCA\Pipelinq\Repair\RelinkOrphanedLeads</step>
+            <!-- After BackfillLeadRelations, which fills stageEnteredAt: closed leads get wonAt / closedAt (commercial-dashboard-data). -->
+            <step>OCA\Pipelinq\Repair\BackfillLeadCloseDates</step>
             <step>OCA\Pipelinq\Repair\NormaliseCtiPhoneNumbers</step>
             <step>OCA\Pipelinq\Repair\NormaliseTicketTitle</step>
             <!-- After InitializeSettings, which imports the ticket phoneE164 property it fills (contact-moments-phone-lookup). -->
