@@ -251,3 +251,120 @@ transport exists (Ruben, 5 Dec 2026: build only what sends; the board's SMS row 
 - GIVEN a client who never switched news on
 - WHEN Zuidwaard sends news to them
 - THEN the news is in their inbox and no e-mail is sent
+
+### Requirement: An organisation reads its request's ticket number
+
+The `clientRequests` collection SHALL project the ticket's `reference` and
+SHALL show it as the first field of the ticket card, labelled "Nummer".
+
+#### Scenario: A contact opens a ticket
+
+- **GIVEN** a request ticket of organisation `org-1` with reference `T-2026-0871`
+- **WHEN** a contact of `org-1` opens the ticket in the portal
+- **THEN** the card's first field reads "Nummer" with `T-2026-0871`
+
+### Requirement: An organisation reads the priority of its own requests
+
+The `clientRequests` collection SHALL project `priority` and SHALL show it as a
+column and in the ticket card, labelled Laag, Normaal, Hoog or Urgent. No
+other client or customer collection SHALL project `priority`, and no client
+action SHALL accept it as a field.
+
+#### Scenario: A contact opens the organisation's tickets
+
+- **GIVEN** a request ticket of organisation `org-1` with priority `high`
+- **WHEN** a contact of `org-1` lists the organisation's tickets
+- **THEN** the row carries priority `high`, shown as "Hoog"
+- **AND** the row carries no `assignee`, `pipeline`, `stage`, `contact` or `notes`
+
+#### Scenario: A complaint keeps its priority back
+
+- **GIVEN** a complaint ticket of organisation `org-1` with priority `urgent`
+- **WHEN** a contact of `org-1` lists the organisation's complaints
+- **THEN** the row carries no `priority`
+
+### Requirement: An organisation reads who follows its request
+
+A ticket SHALL keep `followerNames`, the full names of its reporting `contact`
+and of the contacts in `followers`, reporter first and each name once, updated
+on every save. A contact SHALL count only when its `client` is the ticket's own
+`client`; a ticket without a client SHALL name nobody. The `clientRequests`
+collection SHALL project `followerNames` and show it in the ticket card with
+the label "Volgers", and SHALL NOT project `followers` or `contact`.
+
+#### Scenario: Two people of the organisation follow a ticket
+
+- **GIVEN** a request ticket of organisation `org-1` reported by contact "Fatima el Idrissi" of `org-1`
+- **WHEN** staff add contact "Bram Kok" of `org-1` to its followers
+- **THEN** its `followerNames` are "Fatima el Idrissi", "Bram Kok"
+- **AND** a contact of `org-1` who opens the ticket reads both names and no contact id
+
+#### Scenario: A contact of another organisation is never named
+
+- **GIVEN** a request ticket of organisation `org-1`
+- **WHEN** a contact of `org-2` is added to its followers
+- **THEN** its `followerNames` do not hold that contact's name
+
+### Requirement: An organisation reads who handles its request, by first name
+
+A ticket SHALL keep `handlerName`, the first word of its assignee's display
+name, updated on every save. It SHALL be empty without an assignee, for an
+assignee that is not a Nextcloud user, and when the display name equals the
+user id. The `clientRequests` collection SHALL project `handlerName` and show
+it in the ticket card, and SHALL NOT project `assignee`.
+
+#### Scenario: A handler picks up the ticket
+
+- **GIVEN** a request ticket of organisation `org-1` without an assignee
+- **WHEN** it is assigned to user `noor` with display name "Noor de Vries"
+- **THEN** its `handlerName` is "Noor"
+- **AND** a contact of `org-1` who opens the ticket reads "Noor" and never `noor`
+
+#### Scenario: A display name that is only the user id
+
+- **GIVEN** user `bram` whose display name is `bram`
+- **WHEN** a ticket is assigned to `bram`
+- **THEN** its `handlerName` is empty
+
+### Requirement: A client reads the status timeline of one organisation ticket
+
+A ticket SHALL record each status it takes, with the moment and without who
+changed it, in `statusChanges`, on every save that changes the status. The
+`clientRequests` collection SHALL declare a `timeline` provider that returns
+the opened request's `statusChanges` as timeline entries, and SHALL NOT
+project `statusChanges`, `assignee` or `notes` (`priority` is projected on purpose: change client-request-priority).
+
+#### Scenario: A handler picks up an organisation's ticket
+
+- **GIVEN** a request ticket of organisation `org-1` stored with status `new`
+- **WHEN** a handler sets its status to `in_progress`
+- **THEN** its `statusChanges` hold `new` and `in_progress`, each with its moment and no actor
+- **AND** a contact of `org-1` who opens the ticket reads "Ontvangen" and "In behandeling" in its timeline
+
+#### Scenario: A save that keeps the status
+
+- **GIVEN** a request ticket with status `in_progress` as its last recorded status
+- **WHEN** the ticket is saved with another title
+- **THEN** no entry is added to `statusChanges`
+
+### Requirement: A client reads and answers the conversation on one organisation ticket
+
+The `clientRequests` collection SHALL declare a `messages` provider that
+returns the opened request's portal interactions from the request's own
+`client` only. A `replyToRequest` create action SHALL preset `parentTicket` to
+the opened request, stamp kind, channel and direction server-side and stamp
+`client` from the `clientId` claim. `organisationRequests` SHALL end with a
+`messages` block that asks with `replyToRequest`.
+
+#### Scenario: A client answers their organisation's ticket
+
+- **GIVEN** a request ticket of organisation `org-1` with a message from the handler
+- **WHEN** a contact of `org-1` opens the ticket and sends "Het werkt nog niet."
+- **THEN** an interaction with `parentTicket` the request and `client` `org-1` is stored
+- **AND** the conversation lists the handler's message and the reply
+
+#### Scenario: A reply aimed at another organisation's ticket
+
+- **GIVEN** a contact of `org-2` files a reply naming `org-1`'s request as `parentTicket`
+- **WHEN** a contact of `org-1` opens that request
+- **THEN** the reply of `org-2` is not in its conversation

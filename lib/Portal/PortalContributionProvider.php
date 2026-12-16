@@ -1147,7 +1147,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array<string, mixed>> The timeline entries.
 	 *
-	 * @spec openspec/changes/organisation-ticket-timeline/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
 	 */
 	public function requestTimeline(string $id): array {
 		if ($this->conversation === null) {

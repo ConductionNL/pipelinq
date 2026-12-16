@@ -314,7 +314,7 @@ class ConductionExampleSetTest extends TestCase {
 	 * Board conduction/LpCommercial: three won leads worth 41.200 euro and one
 	 * lost, each closed lead carrying closedAt, a won one also wonAt.
 	 *
-	 * @spec openspec/changes/commercial-dashboard-data/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
+	 * @spec openspec/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
 	 *
 	 * @return void
 	 */

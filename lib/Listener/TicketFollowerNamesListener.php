@@ -20,7 +20,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/client-request-followers/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/client-request-followers/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
  */
 class TicketFollowerNamesListener implements IEventListener {
 
@@ -87,7 +87,7 @@ class TicketFollowerNamesListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-request-followers/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
 	 */
 	#[Override]
 	public function handle(Event $event): void {

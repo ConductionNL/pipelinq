@@ -1291,7 +1291,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-request-priority/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testOnlyTheOrganisationsRequestsShowTheirPriority(): void {
 		$client = $this->provider->getContribution(self::CLIENT_SUBJECT);
@@ -1349,7 +1349,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/organisation-ticket-conversation/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testAnOrganisationTicketCarriesItsConversation(): void {
 		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);

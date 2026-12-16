@@ -74,7 +74,7 @@ trait WinChanceWeightedValue {
 	 *
 	 * @return array<string, array<string, float>> The chances.
 	 *
-	 * @spec openspec/changes/commercial-dashboard-data/specs/commercial-dashboard/spec.md#requirement-a-lead-without-a-score-weighs-by-its-stage-s-win-chance
+	 * @spec openspec/specs/commercial-dashboard/spec.md#requirement-a-lead-without-a-score-weighs-by-its-stage-s-win-chance
 	 */
 	private function stageChances(array $pipelines): array {
 		$chances = [];
@@ -105,7 +105,7 @@ trait WinChanceWeightedValue {
 	 *
 	 * @return float|null The chance, 0-100, or null.
 	 *
-	 * @spec openspec/changes/commercial-dashboard-data/specs/commercial-dashboard/spec.md#requirement-a-lead-without-a-score-weighs-by-its-stage-s-win-chance
+	 * @spec openspec/specs/commercial-dashboard/spec.md#requirement-a-lead-without-a-score-weighs-by-its-stage-s-win-chance
 	 */
 	private function stageChanceOf(array $lead, array $chances): ?float {
 		$pipeline = (string) ($lead['pipeline'] ?? '');
