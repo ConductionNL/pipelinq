@@ -129,6 +129,8 @@ class ConvertRequestToCaseNode implements ICallFlowNode {
 	 * @param array $config The step's configuration.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) — $config required by ICallFlowNode; this node takes no configuration
 	 */
 	#[Override]
 	public function validateConfig(array $config): void {
