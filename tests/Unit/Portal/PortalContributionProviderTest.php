@@ -162,7 +162,7 @@ final class PortalContributionProviderTest extends TestCase {
 
 		$collections = $this->indexById($manifest['collections']);
 		$this->assertSame(
-			['clientComplaints', 'clientContactmoments', 'clientContracts', 'clientRequests', 'myQuestions', 'ownComplaints', 'ownRequests'],
+			['clientComplaints', 'clientContactmoments', 'clientContracts', 'clientOrganisation', 'clientRequests', 'myQuestions', 'ownComplaints', 'ownRequests'],
 			$this->sortedKeys($collections),
 			'Client audience exposes request, complaint, contract, (field-projected) contactmoment, the resident\'s own questions about a dossier, and their own requests and complaints'
 		);
@@ -173,6 +173,7 @@ final class PortalContributionProviderTest extends TestCase {
 			'clientRequests' => ['ticket', 'client', 'request'],
 			'clientComplaints' => ['ticket', 'client', 'complaint'],
 			'clientContracts' => ['salesContract', 'clientRef', null],
+			'clientOrganisation' => ['client', 'id', null],
 			'clientContactmoments' => ['ticket', 'client', 'interaction'],
 		];
 		foreach ($expected as $id => [$schema, $scopeField, $ticketType]) {
@@ -602,8 +603,10 @@ final class PortalContributionProviderTest extends TestCase {
 			foreach ($manifest['collections'] as $collection) {
 				$schema = $collection['schema'];
 				$this->assertArrayHasKey($schema, $schemaProperties, "Schema '{$schema}' must exist in the shipped register config");
+				// `id`/`uuid` scope on the row's own identity (portaliq's PortalObjectReader
+				// reads that one object), so they are no schema property.
 				$this->assertContains($collection['scopeField'],
-					$schemaProperties[$schema],
+					[...$schemaProperties[$schema], 'id', 'uuid'],
 					"scopeField '{$collection['scopeField']}' must exist on schema '{$schema}'"
 				);
 
@@ -869,7 +872,7 @@ final class PortalContributionProviderTest extends TestCase {
 			$questions = $this->indexById($manifest['collections'])['myQuestions'];
 			$this->assertSame(['layout' => 'card', 'fields' => ['title', 'status', 'occurredAt']], $questions['detail']);
 			$this->assertSame(['label' => 'Vraag en antwoord', 'provider' => 'questionTimeline'], $questions['timeline']);
-			$this->assertSame(['label' => 'Waar uw vraag over gaat', 'provider' => 'questionDossierItems'], $questions['itemList']);
+			$this->assertSame(['label' => 'Waar je vraag over gaat', 'provider' => 'questionDossierItems'], $questions['itemList']);
 			foreach (['questionTimeline', 'questionDossierItems'] as $method) {
 				$this->assertTrue((new ReflectionClass(PortalContributionProvider::class))->getMethod($method)->isPublic(), "{$method} is callable by the portal");
 			}
@@ -997,7 +1000,7 @@ final class PortalContributionProviderTest extends TestCase {
 				$this->assertSame('contact-confirmation', $ask['confirmationMail']);
 				$this->assertSame('title', $ask['topicField'], 'the mail names the subject, never the question');
 				$this->assertTrue($ask['fieldConfigs']['description']['required']);
-				$this->assertSame('Uw vraag', $ask['fieldConfigs']['description']['label']);
+				$this->assertSame('Je vraag', $ask['fieldConfigs']['description']['label']);
 			}
 		}
 	}//end testAResidentAsksAQuestionWithoutADossier()
@@ -1045,7 +1048,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 * The answer notice is pipelinq's own message, so pipelinq declares its key and no change rule.
 	 *
 	 * A change rule on `customerMessage` made portaliq write its generic
-	 * "<question> is bijgewerkt". pipelinq now writes "Uw vraag is
+	 * "<question> is bijgewerkt". pipelinq now writes "Je vraag is
 	 * beantwoord" itself (QuestionAnsweredNotice) and only declares the key,
 	 * so portaliq sends the e-mail for it and writes nothing of its own.
 	 *
@@ -1153,7 +1156,7 @@ final class PortalContributionProviderTest extends TestCase {
 		$labels = $questions['columns'][1]['valueLabels'];
 		$this->assertSame('Ontvangen', $labels['new']);
 		$this->assertSame('In behandeling', $labels['in_progress']);
-		$this->assertSame('Wacht op uw reactie', $labels['awaiting_customer']);
+		$this->assertSame('Wacht op je reactie', $labels['awaiting_customer']);
 		$this->assertSame('Omgezet in een Woo-verzoek', $labels['converted']);
 	}//end testEveryStatusColumnNamesEveryStatusInDutch()
 

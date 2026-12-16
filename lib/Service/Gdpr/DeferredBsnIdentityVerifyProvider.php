@@ -33,6 +33,7 @@ namespace OCA\Pipelinq\Service\Gdpr;
 
 use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyProvider;
 use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyResult;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -76,6 +77,7 @@ final class DeferredBsnIdentityVerifyProvider implements IdentityVerifyProvider 
 	 *
 	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
+	#[Override]
 	public function getProviderId(): string {
 		return PipelinqBsnIdentityVerifyProvider::PROVIDER_ID;
 	}//end getProviderId()
@@ -96,6 +98,7 @@ final class DeferredBsnIdentityVerifyProvider implements IdentityVerifyProvider 
 	 *
 	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
+	#[Override]
 	public function verify(string $caseUuid, array $case): IdentityVerifyResult {
 		try {
 			$this->provider ??= $this->container->get(PipelinqBsnIdentityVerifyProvider::class);

@@ -24,16 +24,6 @@ use ReflectionProperty;
 class ObjectEventSilenceTest extends TestCase {
 
 	/**
-	 * Reset the stand-in scope.
-	 *
-	 * @return void
-	 */
-	protected function tearDown(): void {
-		SystemOperationContext::$active = false;
-		parent::tearDown();
-	}//end tearDown()
-
-	/**
 	 * A silence whose mapper is the given class.
 	 *
 	 * @param string $mapperClass The mapper class name.
@@ -53,11 +43,14 @@ class ObjectEventSilenceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMapperWithoutTheGateIsNeverSilent(): void {
-		SystemOperationContext::$active = true;
 		$silence = $this->silence(mapperClass: \stdClass::class);
 
-		$this->assertFalse($silence->isSupported());
-		$this->assertFalse($silence->isActive());
+		SystemOperationContext::run(
+			function () use ($silence): void {
+				$this->assertFalse($silence->isSupported());
+				$this->assertFalse($silence->isActive());
+			}
+		);
 	}//end testAMapperWithoutTheGateIsNeverSilent()
 
 	/**
@@ -71,8 +64,12 @@ class ObjectEventSilenceTest extends TestCase {
 		$this->assertTrue($silence->isSupported());
 		$this->assertFalse($silence->isActive());
 
-		SystemOperationContext::$active = true;
-		$this->assertTrue($silence->isActive());
+		SystemOperationContext::run(
+			function () use ($silence): void {
+				$this->assertTrue($silence->isActive());
+			}
+		);
+		$this->assertFalse($silence->isActive());
 	}//end testWithTheGateTheScopeDecides()
 }//end class
 
@@ -109,6 +106,24 @@ if (class_exists(SystemOperationContext::class) === false) {
 		 */
 		public static function isActive(): bool {
 			return self::$active;
+		}
+
+		/**
+		 * Run a callable inside the scope, like OpenRegister's run().
+		 *
+		 * @param callable $operation The operation to execute.
+		 *
+		 * @return mixed Whatever the callable returns.
+		 */
+		public static function run(callable $operation) {
+			$before       = self::$active;
+			self::$active = true;
+
+			try {
+				return $operation();
+			} finally {
+				self::$active = $before;
+			}
 		}
 	}
 }

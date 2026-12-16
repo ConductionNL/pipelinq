@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Notification;
 
+use DateTime;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -293,7 +294,7 @@ class Notifier implements INotifier {
 	private function readableDeadline(IL10N $l, string $deadline): string {
 		try {
 			// Nextcloud formats a \DateTime; anything else is read as a timestamp (0 for an object).
-			$formatted = $l->l('datetime', new \DateTime($deadline), ['width' => 'short']);
+			$formatted = $l->l('datetime', new DateTime($deadline), ['width' => 'short']);
 		} catch (\Exception $e) {
 			return $deadline;
 		}

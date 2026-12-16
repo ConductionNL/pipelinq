@@ -318,7 +318,7 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			 *
 			 * @return bool
 			 */
-			public function add(string $key, $value, int $ttl = 0): bool {
+			public function add($key, $value, $ttl = 0): bool {
 				($this->rec)('lock.add')($key);
 				return $this->free;
 			}
@@ -330,7 +330,7 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			 *
 			 * @return bool
 			 */
-			public function remove(string $key) {
+			public function remove($key) {
 				($this->rec)('lock.remove')($key);
 				return true;
 			}
@@ -342,7 +342,7 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			 *
 			 * @return mixed
 			 */
-			public function get(string $key) {
+			public function get($key) {
 				return null;
 			}
 
@@ -355,7 +355,7 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			 *
 			 * @return bool
 			 */
-			public function set(string $key, $value, int $ttl = 0) {
+			public function set($key, $value, $ttl = 0) {
 				return true;
 			}
 
@@ -366,7 +366,7 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			 *
 			 * @return bool
 			 */
-			public function hasKey(string $key) {
+			public function hasKey($key) {
 				return false;
 			}
 
@@ -377,7 +377,7 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			 *
 			 * @return bool
 			 */
-			public function clear(string $prefix = '') {
+			public function clear($prefix = '') {
 				return true;
 			}
 

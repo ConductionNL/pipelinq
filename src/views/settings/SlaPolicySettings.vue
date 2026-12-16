@@ -425,6 +425,7 @@ export default {
 
 		/**
 		 * Close the form without saving.
+		 *
 		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		cancel() {
