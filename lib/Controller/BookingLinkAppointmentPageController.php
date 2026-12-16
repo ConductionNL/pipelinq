@@ -43,6 +43,7 @@ use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use Throwable;
 
 /**
  * Show, cancel or move an appointment booked through a booking link.
@@ -106,12 +107,16 @@ class BookingLinkAppointmentPageController extends Controller {
 	#[NoCSRFRequired]
 	#[PublicPage]
 	public function show(string $token, string $ref): TemplateResponse {
-		$found = $this->appointments->find(token: $token, ref: $ref);
-		if (in_array($found['state'], self::UNKNOWN, true) === true) {
-			return $this->invalid();
-		}
+		try {
+			$found = $this->appointments->find(token: $token, ref: $ref);
+			if (in_array($found['state'], self::UNKNOWN, true) === true) {
+				return $this->invalid();
+			}
 
-		return $this->page(token: $token, ref: $ref, found: $found);
+			return $this->page(token: $token, ref: $ref, found: $found);
+		} catch (Throwable) {
+			return $this->failed();
+		}
 	}//end show()
 
 	/**
@@ -131,6 +136,22 @@ class BookingLinkAppointmentPageController extends Controller {
 	#[NoCSRFRequired]
 	#[PublicPage]
 	public function change(string $token, string $ref): TemplateResponse|RedirectResponse {
+		try {
+			return $this->handleChange(token: $token, ref: $ref);
+		} catch (Throwable) {
+			return $this->failed();
+		}
+	}//end change()
+
+	/**
+	 * Do the work of `change()`.
+	 *
+	 * @param string $token The token from the link.
+	 * @param string $ref   The booking's reference.
+	 *
+	 * @return TemplateResponse|RedirectResponse The page, or the week of the link after a move.
+	 */
+	private function handleChange(string $token, string $ref): TemplateResponse|RedirectResponse {
 		$action = (string)$this->request->getParam('do', '');
 		if (in_array($action, ['cancel', 'move'], true) === false) {
 			$found = $this->appointments->find(token: $token, ref: $ref);
@@ -157,7 +178,7 @@ class BookingLinkAppointmentPageController extends Controller {
 		}
 
 		return $this->page(token: $token, ref: $ref, found: $found, status: Http::STATUS_CONFLICT);
-	}//end change()
+	}//end handleChange()
 
 	/**
 	 * Render the appointment page.
@@ -216,4 +237,20 @@ class BookingLinkAppointmentPageController extends Controller {
 		$response->throttle(['action' => self::THROTTLE]);
 		return $response;
 	}//end invalid()
+
+	/**
+	 * The page for a request that failed unexpectedly.
+	 *
+	 * @return TemplateResponse The page, status 500.
+	 */
+	private function failed(): TemplateResponse {
+		$response = new TemplateResponse(
+			AppIdentity::APP_ID,
+			self::TEMPLATE,
+			['state' => 'error'],
+			TemplateResponse::RENDER_AS_GUEST
+		);
+		$response->setStatus(Http::STATUS_INTERNAL_SERVER_ERROR);
+		return $response;
+	}//end failed()
 }//end class
