@@ -162,7 +162,7 @@ final class PortalContributionProviderTest extends TestCase {
 
 		$collections = $this->indexById($manifest['collections']);
 		$this->assertSame(
-			['clientComplaints', 'clientContactmoments', 'clientContracts', 'clientRequests', 'myQuestions', 'ownComplaints', 'ownRequests'],
+			['clientComplaints', 'clientContactmoments', 'clientContracts', 'clientOrganisation', 'clientRequests', 'myQuestions', 'ownComplaints', 'ownRequests'],
 			$this->sortedKeys($collections),
 			'Client audience exposes request, complaint, contract, (field-projected) contactmoment, the resident\'s own questions about a dossier, and their own requests and complaints'
 		);
@@ -173,6 +173,7 @@ final class PortalContributionProviderTest extends TestCase {
 			'clientRequests' => ['ticket', 'client', 'request'],
 			'clientComplaints' => ['ticket', 'client', 'complaint'],
 			'clientContracts' => ['salesContract', 'clientRef', null],
+			'clientOrganisation' => ['client', 'id', null],
 			'clientContactmoments' => ['ticket', 'client', 'interaction'],
 		];
 		foreach ($expected as $id => [$schema, $scopeField, $ticketType]) {
@@ -602,8 +603,10 @@ final class PortalContributionProviderTest extends TestCase {
 			foreach ($manifest['collections'] as $collection) {
 				$schema = $collection['schema'];
 				$this->assertArrayHasKey($schema, $schemaProperties, "Schema '{$schema}' must exist in the shipped register config");
+				// `id`/`uuid` scope on the row's own identity (portaliq's PortalObjectReader
+				// reads that one object), so they are no schema property.
 				$this->assertContains($collection['scopeField'],
-					$schemaProperties[$schema],
+					[...$schemaProperties[$schema], 'id', 'uuid'],
 					"scopeField '{$collection['scopeField']}' must exist on schema '{$schema}'"
 				);
 
