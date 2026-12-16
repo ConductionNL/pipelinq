@@ -240,12 +240,29 @@ test('KPI cards show empty state when no data', async ({ page }) => {
 })
 
 // @e2e openspec/specs/dashboard/spec.md#manual-refresh-button
-test('dashboard has refresh button', async ({ page }) => {
-	await page.goto('/apps/pipelinq/')
-	// Header renders without error (landing = Sales overview).
-	await expect(
-		page.getByRole('heading', { name: 'Sales overview' }).first(),
-	).toBeVisible({ timeout: 15000 })
+test('the refresh button reads the dashboard data again', async ({ page }) => {
+	await gotoOperational(page)
+	const refresh = page
+		.locator('#content-vue')
+		.getByRole('button', { name: 'Refresh', exact: true })
+	await expect(refresh).toBeVisible({ timeout: 30000 })
+	// Let the first load finish, so a read after the click can only come from it.
+	await page.waitForLoadState('networkidle', { timeout: 30000 })
+
+	// The assigned items, the analytics and the OpenRegister counts and lists
+	// are the data the cards and panels show; each must be asked for again.
+	const reads = [
+		/\/apps\/pipelinq\/api\/worklist\/mine/,
+		/\/apps\/pipelinq\/api\/analytics\/overview/,
+		/\/apps\/openregister\/api\/v1\/objects\/counts/,
+		/\/apps\/openregister\/api\/v1\/objects\/pipelinq\//,
+	].map((pattern) =>
+		page.waitForRequest((request) => pattern.test(request.url()), {
+			timeout: 15000,
+		}),
+	)
+	await refresh.click()
+	await Promise.all(reads)
 })
 
 // @e2e openspec/specs/dashboard/spec.md#widget-placement-in-dashboard-layout
@@ -340,18 +357,48 @@ test('dashboard loads without unhandled errors', async ({ page }) => {
 })
 
 // @e2e openspec/specs/dashboard/spec.md#widget-grid-responsiveness
+test('at a narrow width the widgets stack and nothing runs off the page', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 480, height: 900 })
+	await gotoOperational(page)
+	const content = page.locator('#content-vue')
+	const headings = ['Requests by Status', 'My Work', 'Client Overview'].map(
+		(name) => content.getByRole('heading', { name }).first(),
+	)
+	for (const heading of headings) {
+		await expect(heading).toBeVisible({ timeout: 15000 })
+	}
+
+	// Stacked: each widget heading sits below the previous one, none beside it.
+	const boxes = []
+	for (const heading of headings) {
+		boxes.push(await heading.boundingBox())
+	}
+	for (let i = 1; i < boxes.length; i++) {
+		expect(boxes[i].y, `widget ${i} starts below widget ${i - 1}`).toBeGreaterThan(
+			boxes[i - 1].y + boxes[i - 1].height,
+		)
+	}
+
+	// Readable: no widget heading is pushed past the right edge of the viewport,
+	// and the page itself does not scroll sideways.
+	for (const box of boxes) {
+		expect(box.x + box.width).toBeLessThanOrEqual(480)
+	}
+	const overflow = await page.evaluate(
+		() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+	)
+	expect(overflow).toBeLessThanOrEqual(0)
+})
+
 test('dashboard navigation items visible', async ({ page }) => {
 	await page.goto('/apps/pipelinq/')
 	const nav = page.locator('#app-navigation-vue')
 	await expect(nav).toBeVisible({ timeout: 15000 })
-	// After the IA restructure the landing dashboards are split into two
-	// top-level entries (the generic "Dashboard" entry was removed). The
-	// commercial one is labelled "Sales" — see the relabel recorded in
-	// src/menu-layout.json#_removalsNote. Assert both are present as nav
-	// entries.
-	// Since #1684 the shell routes on history, so these leaves render path
-	// hrefs (`/apps/pipelinq/`, `/apps/pipelinq/operational`) rather than hash
-	// ones.
+	// The landing dashboards are two top-level entries, "Sales" (commercial,
+	// src/menu-layout.json#_removalsNote) and "Operational". The shell routes
+	// on history, so the leaves render path hrefs.
 	await expect(
 		nav
 			.locator('a.app-navigation-entry-link[href$="/apps/pipelinq/"]')
