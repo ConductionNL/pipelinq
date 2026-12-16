@@ -40,6 +40,7 @@ use OCA\Pipelinq\Service\Handover\SemanticHandover;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
+use Override;
 use RuntimeException;
 
 /**
@@ -75,6 +76,7 @@ class ConvertRequestToCaseNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[Override]
 	public function getId(): string {
 		return self::TYPE;
 	}//end getId()
@@ -84,6 +86,7 @@ class ConvertRequestToCaseNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Convert a request to a case');
 	}//end getDisplayName()
@@ -93,6 +96,7 @@ class ConvertRequestToCaseNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Hand a request over to the case app as a new case, and note the case on the request.');
 	}//end getDescription()
@@ -102,6 +106,7 @@ class ConvertRequestToCaseNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/external.svg');
 	}//end getIcon()
@@ -113,6 +118,7 @@ class ConvertRequestToCaseNode implements ICallFlowNode {
 	 *
 	 * @return bool
 	 */
+	#[Override]
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
 	}//end isAvailableForScope()
@@ -123,7 +129,10 @@ class ConvertRequestToCaseNode implements ICallFlowNode {
 	 * @param array $config The step's configuration.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) — $config required by ICallFlowNode; this node takes no configuration
 	 */
+	#[Override]
 	public function validateConfig(array $config): void {
 	}//end validateConfig()
 
@@ -138,6 +147,7 @@ class ConvertRequestToCaseNode implements ICallFlowNode {
 	 *
 	 * @spec openspec/specs/request-management/spec.md#requirement-request-to-case-conversion-v1
 	 */
+	#[Override]
 	public function execute(FlowNodeCall $call): array {
 		if ($this->privilege->refusal() !== null) {
 			throw new RuntimeException('Only a CRM colleague can convert a request to a case.');

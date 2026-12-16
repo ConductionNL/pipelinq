@@ -11848,6 +11848,24 @@
         "No budget": "Geen budget",
         "No decision": "Geen besluit",
         "Requirements not met": "Voldoet niet aan de eisen",
-        "Why was the lead lost?": "Waarom is de lead verloren?"
+        "Why was the lead lost?": "Waarom is de lead verloren?",
+        "Agreement": "Afspraak",
+        "Belongs to": "Hoort bij",
+        "Contacts of the client who follow this ticket, besides the reporting contact.": "Contactpersonen van de klant die dit ticket volgen, naast de melder.",
+        "Every status the ticket took, oldest first, with the moment. Appended on each save that changes the status; never holds who changed it.": "Elke status die het ticket had, oudste eerst, met het moment. Wordt bij elke opslag met een statuswijziging aangevuld; bevat nooit wie het wijzigde.",
+        "First response at": "Eerste reactie op",
+        "Follower names": "Namen van volgers",
+        "Free text that explains the lost reason, in the seller's own words. Cleared on reopen and on win.": "Vrije tekst die de reden van verlies toelicht, in de woorden van de verkoper. Wordt leeggemaakt bij heropenen en bij winnen.",
+        "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still) and state (on-track, at-risk, breached, met). Empty without an SLA policy.": "Hoe ver de afgesproken termijn voor het antwoord aan de klant is gevorderd: soort (resolution, firstResponse, acknowledgement), duur (ISO 8601), voortgang (0-100), gepauzeerd (de klok staat stil) en status (on-track, at-risk, breached, met). Leeg zonder SLA-beleid.",
+        "Lost reason": "Reden van verlies",
+        "Lost reason note": "Toelichting op reden van verlies",
+        "Status changes": "Statuswijzigingen",
+        "The client's environment this ticket is about. References a stackiq environment object (ADR-066 cross-app reference); stackiq owns the environment.": "De omgeving van de klant waar dit ticket over gaat. Verwijst naar een stackiq-omgevingsobject (ADR-066 verwijzing tussen apps); stackiq is eigenaar van de omgeving.",
+        "The customer's rating of this ticket, 1 to 5, from the latest satisfaction survey response about it.": "De beoordeling van de klant voor dit ticket, van 1 tot 5, uit de laatste reactie op de tevredenheidsenquête hierover.",
+        "The first name of the person handling the ticket, from the assignee's display name. Empty without a handler or for an agent. Never holds the user id.": "De voornaam van de persoon die het ticket behandelt, afgeleid van de weergavenaam van de toegewezene. Leeg zonder behandelaar of bij een agent. Bevat nooit de gebruikers-id.",
+        "The full names of the reporting contact and the followers, only contacts of the ticket's own client, reporter first. Written by pipelinq on every save; holds no UUIDs.": "De volledige namen van de melder en de volgers, alleen contactpersonen van de eigen klant van het ticket, melder eerst. Wordt door pipelinq bij elke opslag geschreven; bevat geen UUID's.",
+        "What the ticket belongs to, for the client portal: {kind, title, detail}, only objects of the ticket's own client. Written by pipelinq on every save; holds no uuids.": "Waar het ticket bij hoort, voor het klantportaal: {kind, title, detail}, alleen objecten van de eigen klant van het ticket. Wordt door pipelinq bij elke opslag geschreven; bevat geen UUID's.",
+        "When the organisation first answered this ticket in the portal conversation. Written once, never moved.": "Wanneer de organisatie dit ticket voor het eerst beantwoordde in het portaalgesprek. Eenmalig geschreven, nooit verplaatst.",
+        "Why the lead was lost, from a fixed list: price, competitor, timing, no budget, no decision, requirements not met, or other. Asked when the lead is marked lost, cleared on reopen and on win.": "Waarom de lead verloren ging, uit een vaste lijst: prijs, concurrent, timing, geen budget, geen beslissing, eisen niet gehaald of overig. Wordt gevraagd wanneer de lead als verloren wordt gemarkeerd, en leeggemaakt bij heropenen en bij winnen."
     }
 }

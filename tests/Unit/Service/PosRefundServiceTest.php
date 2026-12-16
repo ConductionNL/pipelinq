@@ -280,6 +280,10 @@ class FakeRefundTransitionEngine extends TransitionEngine {
 	 * before test 1, printing no tally — the same shape this docblock already
 	 * describes for the earlier `: array` mismatch.
 	 *
+	 * The fourth parameter, `?IUser $actor`, arrived upstream later; it is
+	 * accepted and ignored for the same reason, and an optional extra
+	 * parameter keeps the override compatible with older declarations too.
+	 *
 	 * `$data` is accepted and ignored: nothing in these tests exercises
 	 * declared inputs, and pretending to honour them would assert behaviour
 	 * this double does not have.
@@ -298,7 +302,7 @@ class FakeRefundTransitionEngine extends TransitionEngine {
 	 *
 	 * @return ObjectEntity The saved object after the transition.
 	 */
-	public function transition(string $objectId, string $action, array $data = []): ObjectEntity {
+	public function transition(string $objectId, string $action, array $data = [], ?IUser $actor = null): ObjectEntity {
 		$refund = $this->objects->store['posRefund_schema'][$objectId] ?? null;
 		if ($refund === null) {
 			throw new \RuntimeException(sprintf('Object "%s" not found.', $objectId));

@@ -90,6 +90,19 @@ class QuoteDocumentDataTest extends TestCase {
 	}//end testAStructuredAddress()
 
 	/**
+	 * An address that is not valid UTF-8 cannot be split, so it gives no lines and the next party's address counts.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsplittableAddressGivesNoLines(): void {
+		$this->assertSame(expected: [], actual: (new QuoteDocumentData())->address(contact: null, client: ['address' => "Elders \xC3\x28 1"]));
+		$this->assertSame(
+			expected: ['Elders 1', '1111 AA Elders'],
+			actual: (new QuoteDocumentData())->address(contact: ['address' => 'Elders 1, 1111 AA Elders'], client: ['address' => "\xFF"])
+		);
+	}//end testAnUnsplittableAddressGivesNoLines()
+
+	/**
 	 * A line takes its product's description when it has no notes; a fractional rate keeps its decimals.
 	 *
 	 * @return void

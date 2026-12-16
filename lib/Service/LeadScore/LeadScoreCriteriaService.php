@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Service\LeadScore;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LeadScoreCriteriaServiceInterface;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -115,6 +116,7 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 	 *
 	 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
+	#[Override]
 	public function current(): array {
 		return $this->criteria->fromStored(
 			stored: $this->appConfig->getValueString(AppIdentity::APP_ID, LeadScoreCriteria::KEY, '')
@@ -136,6 +138,7 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 	 *
 	 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
+	#[Override]
 	public function save(array $data, string $userId): array {
 		$reason = $this->criteria->refusal(data: $data);
 		if ($reason !== null) {

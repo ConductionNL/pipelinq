@@ -51,6 +51,7 @@ use OCA\Pipelinq\Support\FleetAppId;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -116,6 +117,7 @@ class InstallDefaultQuoteTemplate implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Install the default quote template in filinq (once; an edited copy is kept)';
 	}//end getName()
@@ -129,6 +131,7 @@ class InstallDefaultQuoteTemplate implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if (FleetAppId::isInstalled(appManager: $this->appManager, canonical: 'filinq') === false) {
 			$output->info('filinq is not installed, so no default quote template was installed.');

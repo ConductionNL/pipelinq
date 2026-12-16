@@ -64,11 +64,11 @@
 			<table class="retention-review__table">
 				<thead>
 					<tr>
-						<th>{{ t('pipelinq', 'Name') }}</th>
-						<th>{{ t('pipelinq', 'Type') }}</th>
-						<th>{{ t('pipelinq', 'Destruction date') }}</th>
-						<th>{{ t('pipelinq', 'Tickets') }}</th>
-						<th>{{ t('pipelinq', 'Leads') }}</th>
+						<th scope="col">{{ t('pipelinq', 'Name') }}</th>
+						<th scope="col">{{ t('pipelinq', 'Type') }}</th>
+						<th scope="col">{{ t('pipelinq', 'Destruction date') }}</th>
+						<th scope="col">{{ t('pipelinq', 'Tickets') }}</th>
+						<th scope="col">{{ t('pipelinq', 'Leads') }}</th>
 					</tr>
 				</thead>
 				<tbody>

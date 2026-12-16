@@ -1854,7 +1854,6 @@
   <file src="lib/Service/LineTotals/LineTotalMath.php">
     <InvalidOperand>
       <code><![CDATA[$discount / 100]]></code>
-      <code><![CDATA[$subtotal * $vatRate / 100]]></code>
       <code><![CDATA[1 - $discount / 100]]></code>
     </InvalidOperand>
   </file>
@@ -2557,11 +2556,6 @@
     <TaintedCallable>
       <code><![CDATA[$e]]></code>
     </TaintedCallable>
-  </file>
-  <file src="lib/Service/PriceListResolver.php">
-    <UnusedReturnValue>
-      <code><![CDATA[int]]></code>
-    </UnusedReturnValue>
   </file>
   <file src="lib/Service/ProductCatalogService.php">
     <MissingOverrideAttribute>
