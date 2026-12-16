@@ -284,10 +284,9 @@ class CampaignEventCreator
      */
     private static function capacity(mixed $value): ?int
     {
+        $text = self::text(value: $value);
         if (is_int($value) === true) {
             $text = (string) $value;
-        } else {
-            $text = self::text(value: $value);
         }
 
         if ($text === '') {
