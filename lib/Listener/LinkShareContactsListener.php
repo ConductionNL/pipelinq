@@ -85,11 +85,7 @@ class LinkShareContactsListener implements IEventListener
     #[Override]
     public function handle(Event $event): void
     {
-        if (is_a($event, self::EVENT) === false
-            || method_exists($event, 'getSearch') === false
-            || method_exists($event, 'getRequestingUid') === false
-            || method_exists($event, 'answer') === false
-        ) {
+        if (is_a($event, self::EVENT) === false) {
             return;
         }
 
