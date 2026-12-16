@@ -156,7 +156,7 @@ class SendContractToInvoicingNode implements ICallFlowNode {
 
 		$out = [];
 		foreach ($call->items as $item) {
-			$id       = HandoverNodeItems::id(item: $item);
+			$id       = HandoverNodeItems::itemId(item: $item);
 			$contract = $this->handover->loadContract(id: $id);
 			if ($contract === null) {
 				throw new RuntimeException('not-found');

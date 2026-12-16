@@ -48,6 +48,7 @@ use OCA\Pipelinq\Util\FirstAdminUser;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
+use Override;
 use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -93,7 +94,7 @@ class BackfillLeadCloseDates implements IRepairStep {
 	 *
 	 * @spec openspec/changes/commercial-dashboard-data/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Backfill when closed leads were won or lost';
 	}//end getName()
@@ -174,7 +175,7 @@ class BackfillLeadCloseDates implements IRepairStep {
 	 *
 	 * @spec openspec/changes/commercial-dashboard-data/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$leadSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');

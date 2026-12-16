@@ -234,7 +234,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 		do {
 			$clients = $this->rows(schemaKey: 'client_schema', filters: [], offset: $offset);
 			foreach ($clients as $client) {
-				$risk    = $this->assess(clientId: $this->id(row: $client), client: $client, now: $now);
+				$risk    = $this->assess(clientId: $this->rowId(row: $client), client: $client, now: $now);
 				$written = $this->store(client: $client, risk: $risk, register: $register, schema: $schema);
 				$outcome = 'unchanged';
 				if ($written === true) {
@@ -405,12 +405,12 @@ class ClientRiskService implements ClientRiskServiceInterface {
 		foreach ($this->rows(schemaKey: 'contract_schema', filters: ['clientRef' => $clientId], default: 'salesContract') as $contract) {
 			$status = ($contract['status'] ?? '');
 			if ($status === 'expiring') {
-				$expiring[] = $this->id(row: $contract);
+				$expiring[] = $this->rowId(row: $contract);
 			}
 
 			$ended = $this->date(value: ($contract['endDate'] ?? null));
 			if ($status === 'churned' && $ended !== null && $ended >= $since && $ended <= $now) {
-				$churned[] = $this->id(row: $contract);
+				$churned[] = $this->rowId(row: $contract);
 			}
 		}
 
@@ -434,7 +434,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 		foreach ($this->rows(schemaKey: 'surveyResponse_schema', filters: ['clientRef' => $clientId, 'classification' => 'detractor']) as $response) {
 			$submitted = $this->date(value: ($response['submittedAt'] ?? null));
 			if (($response['classification'] ?? '') === 'detractor' && $submitted !== null && $submitted >= $since && $submitted <= $now) {
-				$records[] = $this->id(row: $response);
+				$records[] = $this->rowId(row: $response);
 			}
 		}
 
@@ -451,7 +451,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	private function complaintReasons(array $open): array {
 		$complaints = array_filter($open, static fn (array $t): bool => ($t['ticketType'] ?? '') === TicketService::TYPE_COMPLAINT);
 
-		$records    = array_map(fn (array $t): string => $this->id(row: $t), array_values($complaints));
+		$records    = array_map(fn (array $t): string => $this->rowId(row: $t), array_values($complaints));
 
 		return $this->each(signal: 'open-complaints', schema: 'ticket', records: $records);
 	}//end complaintReasons()
@@ -469,7 +469,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 		foreach ($open as $ticket) {
 			$deadline = $this->date(value: ($ticket['slaDeadline'] ?? null));
 			if ($deadline !== null && $deadline < $now) {
-				$breached[] = $this->id(row: $ticket);
+				$breached[] = $this->rowId(row: $ticket);
 			}
 		}
 
@@ -509,7 +509,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 			$when = ($this->date(value: ($ticket['occurredAt'] ?? null)) ?? $this->created(row: $ticket));
 			if ($when !== null && ($latest === null || $when > $latest)) {
 				$latest = $when;
-				$record = $this->id(row: $ticket);
+				$record = $this->rowId(row: $ticket);
 			}
 		}
 
@@ -591,9 +591,9 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 *
 	 * @return string
 	 */
-	private function id(array $row): string {
+	private function rowId(array $row): string {
 		return (string) ($row['id'] ?? ($row['uuid'] ?? ''));
-	}//end id()
+	}//end rowId()
 
 	/**
 	 * When a row was created, from its `@self` metadata.

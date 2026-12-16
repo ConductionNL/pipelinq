@@ -156,7 +156,7 @@ class ConvertRequestToCaseNode implements ICallFlowNode {
 		$inputs = (array)($call->context['inputs'] ?? []);
 		$out    = [];
 		foreach ($call->items as $item) {
-			$id      = HandoverNodeItems::id(item: $item);
+			$id      = HandoverNodeItems::itemId(item: $item);
 			$request = $this->handover->loadRequestTicket(id: $id);
 			if ($request === null) {
 				throw new RuntimeException('not-found');

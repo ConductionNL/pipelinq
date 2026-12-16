@@ -82,7 +82,7 @@ final class WeekStats {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-kpi-summary-tiles-on-my-work-req-mw-090
 	 */
-	public function of(array $tickets, DateTimeImmutable $now): array {
+	public function compute(array $tickets, DateTimeImmutable $now): array {
 		$today     = $now->setTime(0, 0);
 		$weekStart = $today->modify('-' . ((int)$now->format('N') - 1) . ' days');
 		$from      = $weekStart->getTimestamp();
@@ -92,7 +92,7 @@ final class WeekStats {
 		$tally = $this->tally(tickets: $tickets, window: ['from' => $from, 'todayTs' => $todayTs, 'nowTs' => $nowTs]);
 
 		return $this->figures(weekStart: $weekStart, tally: $tally);
-	}//end of()
+	}//end compute()
 
 	/**
 	 * Count the week's tickets.

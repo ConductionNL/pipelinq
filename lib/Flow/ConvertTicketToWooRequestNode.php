@@ -162,7 +162,7 @@ class ConvertTicketToWooRequestNode implements ICallFlowNode {
 
 		$out = [];
 		foreach ($call->items as $item) {
-			$id     = HandoverNodeItems::id(item: $item);
+			$id     = HandoverNodeItems::itemId(item: $item);
 			$ticket = $this->tickets->findAsCaller(schemaKey: 'ticket', id: $id);
 			if ($ticket === null) {
 				throw new RuntimeException('not-found');
