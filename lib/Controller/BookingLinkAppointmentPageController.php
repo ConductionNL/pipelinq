@@ -167,7 +167,7 @@ class BookingLinkAppointmentPageController extends Controller {
 			return new RedirectResponse($week . '?' . http_build_query(['moved' => '1']));
 		}
 
-		return $this->afterCancel(token: $token, ref: $ref, outcome: $outcome);
+		return $this->afterCancel(link: ['token' => $token, 'ref' => $ref], outcome: $outcome);
 	}//end handleChange()
 
 	/**
@@ -190,13 +190,14 @@ class BookingLinkAppointmentPageController extends Controller {
 	/**
 	 * The page after a cancel: the cancelled appointment, or a conflict when it was not open.
 	 *
-	 * @param string $token   The token from the link.
-	 * @param string $ref     The booking's reference.
-	 * @param string $outcome What `BookingLinkAppointments::cancel()` answered.
+	 * @param array{token: string, ref: string} $link    The link's token and the booking's reference.
+	 * @param string                            $outcome What `BookingLinkAppointments::cancel()` answered.
 	 *
 	 * @return TemplateResponse The page.
 	 */
-	private function afterCancel(string $token, string $ref, string $outcome): TemplateResponse {
+	private function afterCancel(array $link, string $outcome): TemplateResponse {
+		$token = $link['token'];
+		$ref = $link['ref'];
 		$found = $this->appointments->lookup(token: $token, ref: $ref);
 		if ($outcome === BookingLinkAppointments::CANCELLED_NOW) {
 			return $this->page(token: $token, ref: $ref, found: ['state' => BookingLinkAppointments::CANCELLED_NOW] + $found);
