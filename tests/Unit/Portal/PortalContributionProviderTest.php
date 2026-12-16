@@ -1271,7 +1271,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-request-resolve/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
 	 */
 	public function testAnOrganisationMayResolveItsOpenRequests(): void {
 		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
