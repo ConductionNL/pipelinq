@@ -172,6 +172,9 @@ jobs:
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: pipelinq
+      # PHP 8.4 is the fleet minimum (16 Dec 2026); the shared default is still 8.3.
+      php-version: "8.4"
+      php-test-versions: '["8.4"]'
       # No `nextcloud-test-refs` override: the shared quality.yml derives the
       # Nextcloud test matrix from appinfo/info.xml's declared range.
       # Strict static-analysis gate suite (composer check:strict equivalent).
