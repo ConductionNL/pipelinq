@@ -30,7 +30,6 @@ test('pipeline page renders without error', async ({ page }) => {
 	})
 })
 
-// @e2e openspec/specs/pipeline-insights/spec.md#stage-header-shows-total-value
 test('pipeline page main content accessible', async ({ page }) => {
 	await page.goto('/apps/pipelinq/pipeline')
 	await expect(
