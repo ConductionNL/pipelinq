@@ -21,7 +21,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/client-request-handler/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-handles-its-request-by-first-name
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-handles-its-request-by-first-name
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Override;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/client-request-handler/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-handles-its-request-by-first-name
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-handles-its-request-by-first-name
  */
 class TicketHandlerNameListener implements IEventListener {
 
@@ -75,7 +75,7 @@ class TicketHandlerNameListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-request-handler/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-handles-its-request-by-first-name
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-handles-its-request-by-first-name
 	 */
 	#[Override]
 	public function handle(Event $event): void {

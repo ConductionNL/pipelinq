@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/organisation-ticket-conversation/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
@@ -103,7 +103,7 @@ class RequestConversationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/organisation-ticket-timeline/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testTheTimelineListsEachStatusWithItsMoment(): void {
 		$timeline = $this->conversation(

@@ -20,7 +20,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/client-request-satisfaction/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-the-customers-rating-of-it
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-the-customers-rating-of-it
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/client-request-satisfaction/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-the-customers-rating-of-it
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-the-customers-rating-of-it
  */
 class TicketSatisfactionListener implements IEventListener, DeferredObjectWork {
 
@@ -91,7 +91,7 @@ class TicketSatisfactionListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-request-satisfaction/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-the-customers-rating-of-it
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-the-customers-rating-of-it
 	 */
 	#[Override]
 	public function handle(Event $event): void {
@@ -125,7 +125,7 @@ class TicketSatisfactionListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-request-satisfaction/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-the-customers-rating-of-it
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-the-customers-rating-of-it
 	 */
 	#[Override]
 	public function runDeferredWork(array $entry): void {

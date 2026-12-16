@@ -15,7 +15,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/client-request-satisfaction/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-the-customers-rating-of-it
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-the-customers-rating-of-it
  */
 
 declare(strict_types=1);

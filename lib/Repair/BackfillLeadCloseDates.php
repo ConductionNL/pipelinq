@@ -31,7 +31,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/commercial-dashboard-data/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
+ * @spec openspec/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use Throwable;
  * Backfills wonAt and closedAt on leads that were won or lost before the
  * transitions stamped them.
  *
- * @spec openspec/changes/commercial-dashboard-data/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
+ * @spec openspec/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
  */
 class BackfillLeadCloseDates implements IRepairStep {
 	use ReadsSchemaRows;
@@ -91,7 +91,7 @@ class BackfillLeadCloseDates implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/commercial-dashboard-data/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
+	 * @spec openspec/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
 	 */
 	#[\Override]
 	public function getName(): string {
@@ -105,7 +105,7 @@ class BackfillLeadCloseDates implements IRepairStep {
 	 *
 	 * @return array<string, string> The wonAt / closedAt values to add.
 	 *
-	 * @spec openspec/changes/commercial-dashboard-data/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
+	 * @spec openspec/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
 	 */
 	public static function missingDates(array $lead): array {
 		$status = $lead['status'] ?? null;
@@ -172,7 +172,7 @@ class BackfillLeadCloseDates implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/commercial-dashboard-data/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
+	 * @spec openspec/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {

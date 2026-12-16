@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Pipelinq\Listener\TicketStatusChangesListener
  *
- * @spec openspec/changes/organisation-ticket-timeline/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 class TicketStatusChangesListenerTest extends TestCase {
 
