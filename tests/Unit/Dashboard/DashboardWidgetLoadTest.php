@@ -206,9 +206,11 @@ class DashboardWidgetLoadTest extends TestCase {
 			],
 			$this->queuedScripts()
 		);
+		// Both widgets queue the one shared sheet. Nextcloud's own Util::addStyle() drops a repeat,
+		// the test stand-in keeps it, so compare the sheets queued, not how often.
 		$this->assertSame(
-			['pipelinq/css/dashboardWidgets', 'pipelinq/css/dashboardWidgets'],
-			\OC_Util::$styles
+			['pipelinq/css/dashboardWidgets'],
+			array_values(array_unique(\OC_Util::$styles))
 		);
 	}//end testTwoWidgetsQueueBothEntries()
 }//end class
