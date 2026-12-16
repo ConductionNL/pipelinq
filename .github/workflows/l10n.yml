@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, 'stable*']
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
 
 permissions:
@@ -11,6 +12,7 @@ permissions:
 
 jobs:
   l10n:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: l10n coverage (en.json)
     runs-on: ubuntu-latest
     # Observed: n=216 runs, median 0.1 min, max 1.1 min. Bounded loosely so
