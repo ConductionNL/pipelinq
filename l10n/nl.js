@@ -1,6 +1,11 @@
 OC.L10N.register(
     "pipelinq",
     {
+        "1": "1",
+        "2": "2",
+        "3": "3",
+        "4": "4",
+        "5": "5",
         "%n request": ["%n verzoek","%n verzoeken"],
         "%n complaint": ["%n klacht","%n klachten"],
         "%n report": ["%n melding","%n meldingen"],
@@ -11444,7 +11449,11 @@ OC.L10N.register(
         "The full names of the reporting contact and the followers, only contacts of the ticket's own client, reporter first. Written by pipelinq on every save; holds no UUIDs.": "De volledige namen van de melder en de volgers, alleen contactpersonen van de eigen klant van het ticket, melder eerst. Wordt door pipelinq bij elke opslag geschreven; bevat geen UUID's.",
         "What the ticket belongs to, for the client portal: {kind, title, detail}, only objects of the ticket's own client. Written by pipelinq on every save; holds no uuids.": "Waar het ticket bij hoort, voor het klantportaal: {kind, title, detail}, alleen objecten van de eigen klant van het ticket. Wordt door pipelinq bij elke opslag geschreven; bevat geen UUID's.",
         "When the organisation first answered this ticket in the portal conversation. Written once, never moved.": "Wanneer de organisatie dit ticket voor het eerst beantwoordde in het portaalgesprek. Eenmalig geschreven, nooit verplaatst.",
-        "Why the lead was lost, from a fixed list: price, competitor, timing, no budget, no decision, requirements not met, or other. Asked when the lead is marked lost, cleared on reopen and on win.": "Waarom de lead verloren ging, uit een vaste lijst: prijs, concurrent, timing, geen budget, geen beslissing, eisen niet gehaald of overig. Wordt gevraagd wanneer de lead als verloren wordt gemarkeerd, en leeggemaakt bij heropenen en bij winnen."
+        "Why the lead was lost, from a fixed list: price, competitor, timing, no budget, no decision, requirements not met, or other. Asked when the lead is marked lost, cleared on reopen and on win.": "Waarom de lead verloren ging, uit een vaste lijst: prijs, concurrent, timing, geen budget, geen beslissing, eisen niet gehaald of overig. Wordt gevraagd wanneer de lead als verloren wordt gemarkeerd, en leeggemaakt bij heropenen en bij winnen.",
+        "-": "-",
+        "Copy the lead's products": "Kopieer de producten van de lead",
+        "New version": "Nieuwe versie",
+        "Quotes awaiting response": "Offertes die op antwoord wachten"
     },
     "nplurals=2; plural=(n != 1);"
 )

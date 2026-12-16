@@ -186,7 +186,7 @@ class BookingLinkAppointmentsTest extends TestCase {
 					'subject' => 'Quote Kerkstraat 12',
 				],
 			],
-			actual: $this->appointments()->find(token: self::TOKEN, ref: $ref)
+			actual: $this->appointments()->lookup(token: self::TOKEN, ref: $ref)
 		);
 	}//end testTheBookerSeesTheirAppointment()
 
@@ -209,7 +209,7 @@ class BookingLinkAppointmentsTest extends TestCase {
 		$this->assertSame(expected: ['daan', 'evt-sanne', 'Sanne Visser'], actual: [$owner, $booking['uid'], $booking['name']]);
 		$this->assertSame(expected: (new DateTimeImmutable($this->now))->getTimestamp(), actual: $stamp);
 		$this->assertSame(expected: 'cancelled', actual: $this->log()->recent(owner: 'daan')[0]['status']);
-		$this->assertSame(expected: BookingLinkAppointments::CANCELLED, actual: $appointments->find(token: self::TOKEN, ref: $ref)['state']);
+		$this->assertSame(expected: BookingLinkAppointments::CANCELLED, actual: $appointments->lookup(token: self::TOKEN, ref: $ref)['state']);
 	}//end testCancellingTellsTheOwnerOnce()
 
 	/**
@@ -237,7 +237,7 @@ class BookingLinkAppointmentsTest extends TestCase {
 		$ref = $this->sanneBooked();
 		$this->now = '2026-11-24T10:30:00+01:00';
 
-		$this->assertSame(expected: BookingLinkAppointments::PAST, actual: $this->appointments()->find(token: self::TOKEN, ref: $ref)['state']);
+		$this->assertSame(expected: BookingLinkAppointments::PAST, actual: $this->appointments()->lookup(token: self::TOKEN, ref: $ref)['state']);
 		$this->assertSame(expected: BookingLinkAppointments::PAST, actual: $this->appointments()->cancel(token: self::TOKEN, ref: $ref));
 		$this->assertSame(expected: [], actual: $this->told);
 		$this->assertSame(expected: 'booked', actual: $this->log()->recent(owner: 'daan')[0]['status']);
@@ -254,8 +254,8 @@ class BookingLinkAppointmentsTest extends TestCase {
 		$ref = $this->sanneBooked();
 		$appointments = $this->appointments();
 
-		$this->assertSame(expected: ['state' => BookingLinkAppointments::UNKNOWN_LINK], actual: $appointments->find(token: str_repeat('Z', 32), ref: $ref));
-		$unknown = $appointments->find(token: self::TOKEN, ref: str_repeat('0', 32));
+		$this->assertSame(expected: ['state' => BookingLinkAppointments::UNKNOWN_LINK], actual: $appointments->lookup(token: str_repeat('Z', 32), ref: $ref));
+		$unknown = $appointments->lookup(token: self::TOKEN, ref: str_repeat('0', 32));
 		$this->assertSame(expected: ['state' => BookingLinkAppointments::UNKNOWN_APPOINTMENT], actual: $unknown);
 		$this->assertSame(expected: BookingLinkAppointments::UNKNOWN_LINK, actual: $appointments->cancel(token: str_repeat('Z', 32), ref: $ref));
 		$this->assertSame(expected: BookingLinkAppointments::UNKNOWN_APPOINTMENT, actual: $appointments->cancel(token: self::TOKEN, ref: 'nope'));

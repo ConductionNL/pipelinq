@@ -106,7 +106,7 @@ class BookingLinkAppointmentPageController extends Controller {
 	#[NoCSRFRequired]
 	#[PublicPage]
 	public function show(string $token, string $ref): TemplateResponse {
-		$found = $this->appointments->find(token: $token, ref: $ref);
+		$found = $this->appointments->lookup(token: $token, ref: $ref);
 		if (in_array($found['state'], self::UNKNOWN, true) === true) {
 			return $this->invalid();
 		}
@@ -133,7 +133,7 @@ class BookingLinkAppointmentPageController extends Controller {
 	public function change(string $token, string $ref): TemplateResponse|RedirectResponse {
 		$action = (string)$this->request->getParam('do', '');
 		if (in_array($action, ['cancel', 'move'], true) === false) {
-			$found = $this->appointments->find(token: $token, ref: $ref);
+			$found = $this->appointments->lookup(token: $token, ref: $ref);
 			if (in_array($found['state'], self::UNKNOWN, true) === true) {
 				return $this->invalid();
 			}
@@ -151,7 +151,7 @@ class BookingLinkAppointmentPageController extends Controller {
 			return new RedirectResponse($week . '?' . http_build_query(['moved' => '1']));
 		}
 
-		$found = $this->appointments->find(token: $token, ref: $ref);
+		$found = $this->appointments->lookup(token: $token, ref: $ref);
 		if ($outcome === BookingLinkAppointments::CANCELLED_NOW) {
 			return $this->page(token: $token, ref: $ref, found: ['state' => BookingLinkAppointments::CANCELLED_NOW] + $found);
 		}
@@ -164,7 +164,7 @@ class BookingLinkAppointmentPageController extends Controller {
 	 *
 	 * @param string               $token  The token from the link.
 	 * @param string               $ref    The booking's reference.
-	 * @param array<string, mixed> $found  The appointment as `BookingLinkAppointments::find()` gave it; its
+	 * @param array<string, mixed> $found  The appointment as `BookingLinkAppointments::lookup()` gave it; its
 	 *                                     `state` picks what the page offers.
 	 * @param int                  $status The HTTP status.
 	 *

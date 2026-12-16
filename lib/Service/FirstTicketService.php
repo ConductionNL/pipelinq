@@ -221,6 +221,10 @@ class FirstTicketService implements FirstTicketServiceInterface {
 
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
+		if ($register === '' || $schema === '') {
+			return '';
+		}
+
 		try {
 			$client = $this->objectService->find(id: $clientId, options: new ObjectFindOptions(register: $register, schema: $schema));
 		} catch (\Throwable $e) {
