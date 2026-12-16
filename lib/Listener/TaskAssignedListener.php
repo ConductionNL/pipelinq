@@ -36,6 +36,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -76,6 +77,7 @@ class TaskAssignedListener implements IEventListener {
 	 *
 	 * @return void
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false) {
 			return;

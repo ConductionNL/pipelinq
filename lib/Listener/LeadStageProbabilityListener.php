@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -74,6 +75,7 @@ class LeadStageProbabilityListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/pipeline/spec.md#requirement-stage-probability-mapping-v1
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatingEvent) === false) {
 			return;

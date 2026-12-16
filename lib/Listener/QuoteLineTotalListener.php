@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\LineTotals\LineTotalMath;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Writes `total` on a quote line that is being stored.
@@ -65,6 +66,7 @@ class QuoteLineTotalListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-line-items-enterprise
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent) === false) {
 			return;

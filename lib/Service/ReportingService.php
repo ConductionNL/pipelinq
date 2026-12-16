@@ -33,6 +33,7 @@ use DateInterval;
 use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\Contracts\ReportingServiceInterface;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -229,6 +230,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-channel-analytics
 	 */
+	#[Override]
 	public function getChannelComparison(string $from, string $to): array {
 		try {
 			$rows = $this->channelComparison(moments: $this->fetchContactmomenten(from: $from, to: $to));

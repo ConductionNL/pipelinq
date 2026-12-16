@@ -15,6 +15,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Service\Quote\QuoteExpiry;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 
 /**
  * Expires overdue sent quotes and warns about quotes that expire soon.
@@ -43,6 +44,7 @@ class QuoteExpiryJob extends TimedJob {
 	 *
 	 * @return void
 	 */
+	#[Override]
 	protected function run(mixed $argument): void {
 		unset($argument);
 		$this->expiry->run();
