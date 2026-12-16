@@ -37,7 +37,7 @@ test.describe('admin settings: removed sections and access', () => {
 
 		for (const tab of await tabs.getByRole('tab').all()) {
 			await tab.click()
-			await page.waitForLoadState('networkidle')
+			await page.waitForLoadState('domcontentloaded')
 			await expect(page.getByText('Objects API Access')).toHaveCount(0)
 			await expect(page.getByText('MCP Server Administration')).toHaveCount(0)
 			await expect(page.getByText('REST API Authentication')).toHaveCount(0)

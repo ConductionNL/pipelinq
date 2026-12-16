@@ -245,7 +245,8 @@ class ClientRiskService implements ClientRiskServiceInterface {
 			}
 
 			$offset += self::BATCH_SIZE;
-		} while (count($clients) === self::BATCH_SIZE);
+			$more    = (count($clients) === self::BATCH_SIZE);
+		} while ($more === true);
 
 		return $tally;
 	}//end recomputeAll()

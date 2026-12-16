@@ -37,6 +37,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -90,6 +91,7 @@ class QuoteNotificationListener implements IEventListener {
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#scenario-quote-sent-notification
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#scenario-quote-accepted-notification
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return;

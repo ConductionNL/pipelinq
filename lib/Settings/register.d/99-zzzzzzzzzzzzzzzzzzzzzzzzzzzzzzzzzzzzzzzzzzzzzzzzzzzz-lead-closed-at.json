@@ -122,6 +122,15 @@
               "requirements",
               "other"
             ],
+            "x-enum-labels": {
+              "price": "Price",
+              "competitor": "Competitor",
+              "timing": "Timing",
+              "no_budget": "No budget",
+              "no_decision": "No decision",
+              "requirements": "Requirements not met",
+              "other": "Other"
+            },
             "title": "Lost reason",
             "description": "Why the lead was lost, from a fixed list: price, competitor, timing, no budget, no decision, requirements not met, or other. Asked when the lead is marked lost, cleared on reopen and on win.",
             "facetable": true

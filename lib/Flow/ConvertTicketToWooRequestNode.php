@@ -40,6 +40,7 @@ use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
+use Override;
 use RuntimeException;
 
 /**
@@ -82,6 +83,7 @@ class ConvertTicketToWooRequestNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[Override]
 	public function getId(): string {
 		return self::TYPE;
 	}//end getId()
@@ -91,6 +93,7 @@ class ConvertTicketToWooRequestNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Turn a question into a Woo request');
 	}//end getDisplayName()
@@ -100,6 +103,7 @@ class ConvertTicketToWooRequestNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Start a Woo request in the case app for a question about a dossier, and mark the question converted.');
 	}//end getDescription()
@@ -109,6 +113,7 @@ class ConvertTicketToWooRequestNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/external.svg');
 	}//end getIcon()
@@ -120,6 +125,7 @@ class ConvertTicketToWooRequestNode implements ICallFlowNode {
 	 *
 	 * @return bool
 	 */
+	#[Override]
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
 	}//end isAvailableForScope()
@@ -130,7 +136,10 @@ class ConvertTicketToWooRequestNode implements ICallFlowNode {
 	 * @param array $config The step's configuration.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) — $config required by ICallFlowNode; this node takes no configuration
 	 */
+	#[Override]
 	public function validateConfig(array $config): void {
 	}//end validateConfig()
 
@@ -145,6 +154,7 @@ class ConvertTicketToWooRequestNode implements ICallFlowNode {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 	 */
+	#[Override]
 	public function execute(FlowNodeCall $call): array {
 		if ($this->privilege->refusal() !== null) {
 			throw new RuntimeException('Only a CRM colleague can turn a question into a Woo request.');

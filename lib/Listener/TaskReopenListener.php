@@ -33,6 +33,7 @@ use OCA\Pipelinq\Service\TaskService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Task Status Lifecycle (callback-management, "Reopen a completed task"). The
@@ -78,6 +79,7 @@ class TaskReopenListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/callback-management/spec.md#requirement-task-status-lifecycle
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatingEvent) === false) {
 			return;

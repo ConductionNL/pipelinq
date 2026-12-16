@@ -11847,6 +11847,24 @@
         "No budget": "No budget",
         "No decision": "No decision",
         "Requirements not met": "Requirements not met",
-        "Why was the lead lost?": "Why was the lead lost?"
+        "Why was the lead lost?": "Why was the lead lost?",
+        "Agreement": "Agreement",
+        "Belongs to": "Belongs to",
+        "Contacts of the client who follow this ticket, besides the reporting contact.": "Contacts of the client who follow this ticket, besides the reporting contact.",
+        "Every status the ticket took, oldest first, with the moment. Appended on each save that changes the status; never holds who changed it.": "Every status the ticket took, oldest first, with the moment. Appended on each save that changes the status; never holds who changed it.",
+        "First response at": "First response at",
+        "Follower names": "Follower names",
+        "Free text that explains the lost reason, in the seller's own words. Cleared on reopen and on win.": "Free text that explains the lost reason, in the seller's own words. Cleared on reopen and on win.",
+        "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still) and state (on-track, at-risk, breached, met). Empty without an SLA policy.": "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still) and state (on-track, at-risk, breached, met). Empty without an SLA policy.",
+        "Lost reason": "Lost reason",
+        "Lost reason note": "Lost reason note",
+        "Status changes": "Status changes",
+        "The client's environment this ticket is about. References a stackiq environment object (ADR-066 cross-app reference); stackiq owns the environment.": "The client's environment this ticket is about. References a stackiq environment object (ADR-066 cross-app reference); stackiq owns the environment.",
+        "The customer's rating of this ticket, 1 to 5, from the latest satisfaction survey response about it.": "The customer's rating of this ticket, 1 to 5, from the latest satisfaction survey response about it.",
+        "The first name of the person handling the ticket, from the assignee's display name. Empty without a handler or for an agent. Never holds the user id.": "The first name of the person handling the ticket, from the assignee's display name. Empty without a handler or for an agent. Never holds the user id.",
+        "The full names of the reporting contact and the followers, only contacts of the ticket's own client, reporter first. Written by pipelinq on every save; holds no UUIDs.": "The full names of the reporting contact and the followers, only contacts of the ticket's own client, reporter first. Written by pipelinq on every save; holds no UUIDs.",
+        "What the ticket belongs to, for the client portal: {kind, title, detail}, only objects of the ticket's own client. Written by pipelinq on every save; holds no uuids.": "What the ticket belongs to, for the client portal: {kind, title, detail}, only objects of the ticket's own client. Written by pipelinq on every save; holds no uuids.",
+        "When the organisation first answered this ticket in the portal conversation. Written once, never moved.": "When the organisation first answered this ticket in the portal conversation. Written once, never moved.",
+        "Why the lead was lost, from a fixed list: price, competitor, timing, no budget, no decision, requirements not met, or other. Asked when the lead is marked lost, cleared on reopen and on win.": "Why the lead was lost, from a fixed list: price, competitor, timing, no budget, no decision, requirements not met, or other. Asked when the lead is marked lost, cleared on reopen and on win."
     }
 }

@@ -33,7 +33,7 @@ test.describe('admin tab components', () => {
 		await expect(page.getByText('Register Configuration').first()).toBeVisible({
 			timeout: 30000,
 		})
-		await page.waitForLoadState('networkidle')
+		await page.waitForLoadState('domcontentloaded')
 		expect(probes).toHaveLength(0)
 
 		const status = page.waitForResponse((response) =>
