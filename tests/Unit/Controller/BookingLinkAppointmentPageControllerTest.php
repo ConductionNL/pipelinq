@@ -71,7 +71,7 @@ class BookingLinkAppointmentPageControllerTest extends TestCase {
 	private array $posted = [];
 
 	/**
-	 * Sanne's appointment as `BookingLinkAppointments::find()` answers it.
+	 * Sanne's appointment as `BookingLinkAppointments::lookup()` answers it.
 	 *
 	 * @param string $state The state.
 	 *
@@ -132,7 +132,7 @@ class BookingLinkAppointmentPageControllerTest extends TestCase {
 	 */
 	public function testTheAppointmentOpensWithMoveAndCancel(): void {
 		$controller = $this->controller();
-		$this->appointments->method('find')->willReturnOnConsecutiveCalls(
+		$this->appointments->method('lookup')->willReturnOnConsecutiveCalls(
 			self::found(state: BookingLinkAppointments::OPEN),
 			self::found(state: BookingLinkAppointments::PAST),
 			self::found(state: BookingLinkAppointments::CANCELLED)
@@ -165,7 +165,7 @@ class BookingLinkAppointmentPageControllerTest extends TestCase {
 		$controller = $this->controller();
 		$this->appointments->expects($this->exactly(count: 2))->method('cancel')->with('good', self::REF)
 			->willReturn(BookingLinkAppointments::CANCELLED_NOW);
-		$this->appointments->method('find')->willReturn(self::found(state: BookingLinkAppointments::CANCELLED));
+		$this->appointments->method('lookup')->willReturn(self::found(state: BookingLinkAppointments::CANCELLED));
 
 		$this->posted = ['do' => 'cancel'];
 		$cancelled = $controller->change(token: 'good', ref: self::REF);
@@ -192,7 +192,7 @@ class BookingLinkAppointmentPageControllerTest extends TestCase {
 			BookingLinkAppointments::UNKNOWN_APPOINTMENT,
 			BookingLinkAppointments::PAST
 		);
-		$this->appointments->method('find')->willReturnOnConsecutiveCalls(
+		$this->appointments->method('lookup')->willReturnOnConsecutiveCalls(
 			self::found(state: BookingLinkAppointments::PAST),
 			self::found(state: BookingLinkAppointments::OPEN),
 			['state' => BookingLinkAppointments::UNKNOWN_APPOINTMENT],
@@ -228,7 +228,7 @@ class BookingLinkAppointmentPageControllerTest extends TestCase {
 	public function testAnUnknownActionOnAnUnknownAppointmentIsInvalid(): void {
 		$controller = $this->controller();
 		$this->appointments->expects($this->never())->method('cancel');
-		$this->appointments->method('find')->willReturn(['state' => BookingLinkAppointments::UNKNOWN_LINK]);
+		$this->appointments->method('lookup')->willReturn(['state' => BookingLinkAppointments::UNKNOWN_LINK]);
 
 		$this->posted = ['do' => 'delete-everything'];
 		$response = $controller->change(token: 'bad', ref: self::REF);
