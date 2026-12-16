@@ -65,7 +65,7 @@ final class PaymentInstalments {
 			return [];
 		}
 
-		$totalCents = (int) round($total * 100);
+		$totalCents = (int) round($total * 100.0);
 		$left       = $totalCents;
 		$last       = (count($parts) - 1);
 		$result     = [];
@@ -77,9 +77,9 @@ final class PaymentInstalments {
 			}
 
 			$result[] = [
-				'percent' => ($part['hundredths'] / 100.0),
+				'percent' => ((float) $part['hundredths'] / 100.0),
 				'moment'  => $part['moment'],
-				'amount'  => ($cents / 100.0),
+				'amount'  => ((float) $cents / 100.0),
 			];
 		}
 
@@ -111,7 +111,7 @@ final class PaymentInstalments {
 				return [];
 			}
 
-			$hundredths = (int) round(((float) str_replace(',', '.', $match[1])) * 100);
+			$hundredths = (int) round(((float) str_replace(',', '.', $match[1])) * 100.0);
 			if ($hundredths <= 0) {
 				return [];
 			}
