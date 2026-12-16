@@ -85,11 +85,12 @@ class LinkShareContactsListener implements IEventListener
     #[Override]
     public function handle(Event $event): void
     {
-        if (is_a($event, self::EVENT) === false) {
+        // An instanceof check never autoloads, so it is safe while keepiq is absent, and static analysis learns the type.
+        if (($event instanceof \OCA\Keepiq\Event\LinkShare\LinkShareContactsRequestedEvent) === false) {
             return;
         }
 
-        $event->answer($this->contacts(search: (string) $event->getSearch(), asker: (string) $event->getRequestingUid()));
+        $event->answer($this->contacts(search: $event->getSearch(), asker: $event->getRequestingUid()));
 
     }//end handle()
 
