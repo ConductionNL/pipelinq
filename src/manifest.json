@@ -12312,7 +12312,7 @@
 										"url": "/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope"
 									},
 									"valueField": "withinDeadline",
-									"emptyText": "–"
+									"emptyText": "-"
 								},
 								{
 									"label": "Average answer time",
@@ -12326,7 +12326,7 @@
 										"url": "/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope"
 									},
 									"valueField": "averageAnswerDays",
-									"emptyText": "–"
+									"emptyText": "-"
 								},
 								{
 									"label": "Converted to a case",
