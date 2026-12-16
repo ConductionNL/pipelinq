@@ -117,9 +117,7 @@ test.describe('Find Client dashboard widget: keyboard', () => {
 		})
 	}
 
-	test('Tab reaches a result row', async ({
-		page,
-	}) => {
+	test('Tab reaches a result row', async ({ page }) => {
 		test.setTimeout(120_000)
 		await page.goto('/index.php/apps/dashboard/')
 		await setLayout(page, WIDGET)
