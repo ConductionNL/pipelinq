@@ -34,10 +34,26 @@ const made: string[] = []
 
 test.describe('filtering the product list', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' } })
-		for (const [name, type] of [[GOOD, 'product'], [SERVICE_A, 'service'], [SERVICE_B, 'service']]) {
-			const response = await api.post(`${OR}/product`, { data: { name, type, status: 'active', unitPrice: 10 } })
-			expect(response.ok(), `seeding ${name}: ${response.status()}`).toBeTruthy()
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
+		})
+		for (const [name, type] of [
+			[GOOD, 'product'],
+			[SERVICE_A, 'service'],
+			[SERVICE_B, 'service'],
+		]) {
+			const response = await api.post(`${OR}/product`, {
+				data: { name, type, status: 'active', unitPrice: 10 },
+			})
+			expect(
+				response.ok(),
+				`seeding ${name}: ${response.status()}`,
+			).toBeTruthy()
 			made.push(String((await response.json()).id))
 		}
 	})
@@ -58,24 +74,36 @@ test.describe('filtering the product list', () => {
 		const rows = content.locator('table tbody tr')
 
 		await search.fill(RUN)
-		await expect(rows.filter({ hasText: RUN })).toHaveCount(3, { timeout: 30_000 })
+		await expect(rows.filter({ hasText: RUN })).toHaveCount(3, {
+			timeout: 30_000,
+		})
 
 		await content.getByRole('button', { name: /^Services\b/ }).click()
-		await expect(rows.filter({ hasText: RUN })).toHaveCount(2, { timeout: 30_000 })
+		await expect(rows.filter({ hasText: RUN })).toHaveCount(2, {
+			timeout: 30_000,
+		})
 		await expect(rows.filter({ hasText: GOOD })).toHaveCount(0)
 
 		await search.fill(`repair ${RUN}`)
-		await expect(rows.filter({ hasText: SERVICE_A })).toHaveCount(1, { timeout: 30_000 })
+		await expect(rows.filter({ hasText: SERVICE_A })).toHaveCount(1, {
+			timeout: 30_000,
+		})
 		await expect(rows.filter({ hasText: SERVICE_B })).toHaveCount(0)
 
 		await content.getByRole('button', { name: /^Products\b/ }).click()
-		await expect(rows.filter({ hasText: RUN })).toHaveCount(0, { timeout: 30_000 })
+		await expect(rows.filter({ hasText: RUN })).toHaveCount(0, {
+			timeout: 30_000,
+		})
 
 		await search.fill(RUN)
-		await expect(rows.filter({ hasText: GOOD })).toHaveCount(1, { timeout: 30_000 })
+		await expect(rows.filter({ hasText: GOOD })).toHaveCount(1, {
+			timeout: 30_000,
+		})
 		await expect(rows.filter({ hasText: RUN })).toHaveCount(1)
 
 		await content.getByRole('button', { name: /^All\b/ }).click()
-		await expect(rows.filter({ hasText: RUN })).toHaveCount(3, { timeout: 30_000 })
+		await expect(rows.filter({ hasText: RUN })).toHaveCount(3, {
+			timeout: 30_000,
+		})
 	})
 })

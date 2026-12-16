@@ -44,7 +44,7 @@ async function seedProduct(
 				body: JSON.stringify(body),
 			})
 			const text = await r.text()
-			let json: Record<string, unknown> = {}
+			let json: Record<string, unknown>
 			try {
 				json = JSON.parse(text)
 			} catch {
@@ -84,7 +84,9 @@ async function pick(page: Page, field: string, option: RegExp): Promise<void> {
 test.describe('product detail', () => {
 	test.setTimeout(120000)
 
-	test('the page shows the stored fields and an edit changes them', async ({ page }) => {
+	test('the page shows the stored fields and an edit changes them', async ({
+		page,
+	}) => {
 		await openApp(page)
 		const name = `Detail ${STAMP}`
 		const id = await seedProduct(page, {
@@ -116,13 +118,17 @@ test.describe('product detail', () => {
 
 		// The list reflects the change too.
 		await gotoAppRoute(page, '/products')
-		await page.getByPlaceholder(/Filter by name, barcode or category/i).fill(renamed)
+		await page
+			.getByPlaceholder(/Filter by name, barcode or category/i)
+			.fill(renamed)
 		const row = page.getByRole('row').filter({ hasText: renamed })
 		await expect(row).toHaveCount(1, { timeout: 30000 })
 		await expect(row).toContainText(/17[.,]25/)
 	})
 
-	test('a product is deactivated by its status and can be activated again', async ({ page }) => {
+	test('a product is deactivated by its status and can be activated again', async ({
+		page,
+	}) => {
 		await openApp(page)
 		const name = `Lifecycle ${STAMP}`
 		const id = await seedProduct(page, {
@@ -143,9 +149,17 @@ test.describe('product detail', () => {
 		await expect(content).toContainText('Discontinued', { timeout: 30000 })
 
 		await gotoAppRoute(page, '/products')
-		await page.getByPlaceholder(/Filter by name, barcode or category/i).fill(name)
-		await page.getByRole('button', { name: /^Discontinued/ }).first().click()
-		await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(1, { timeout: 30000 })
+		await page
+			.getByPlaceholder(/Filter by name, barcode or category/i)
+			.fill(name)
+		await page
+			.getByRole('button', { name: /^Discontinued/ })
+			.first()
+			.click()
+		await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(
+			1,
+			{ timeout: 30000 },
+		)
 
 		await gotoAppRoute(page, `/products/${id}`)
 		await openEdit(page)
@@ -155,8 +169,16 @@ test.describe('product detail', () => {
 		await expect(content).not.toContainText('Discontinued')
 
 		await gotoAppRoute(page, '/products')
-		await page.getByPlaceholder(/Filter by name, barcode or category/i).fill(name)
-		await page.getByRole('button', { name: /^Discontinued/ }).first().click()
-		await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(0, { timeout: 30000 })
+		await page
+			.getByPlaceholder(/Filter by name, barcode or category/i)
+			.fill(name)
+		await page
+			.getByRole('button', { name: /^Discontinued/ })
+			.first()
+			.click()
+		await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(
+			0,
+			{ timeout: 30000 },
+		)
 	})
 })

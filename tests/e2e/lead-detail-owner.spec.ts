@@ -63,11 +63,21 @@ test.beforeAll(async () => {
 			title: `${RUN} sales`,
 			totalsLabel: 'EUR',
 			propertyMappings: [
-				{ schemaSlug: 'lead', columnProperty: 'stage', totalsProperty: 'value' },
+				{
+					schemaSlug: 'lead',
+					columnProperty: 'stage',
+					totalsProperty: 'value',
+				},
 			],
 			stages: [
 				{ name: 'New', order: 0, probability: 10 },
-				{ name: 'Won', order: 1, probability: 100, isClosed: true, isWon: true },
+				{
+					name: 'Won',
+					order: 1,
+					probability: 100,
+					isClosed: true,
+					isWon: true,
+				},
 			],
 		},
 	})
@@ -109,9 +119,11 @@ test.describe('the owner on the lead page', () => {
 		await gotoAppRoute(page, `/leads/${leadId}`)
 		const detail = page.getByTestId('cn-detail-page')
 		await expect(detail).toBeVisible({ timeout: 30_000 })
-		await expect(detail.getByRole('button', { name: 'Edit Owner' })).toBeVisible({
-			timeout: 30_000,
-		})
+		await expect(detail.getByRole('button', { name: 'Edit Owner' })).toBeVisible(
+			{
+				timeout: 30_000,
+			},
+		)
 		await expect(detail).toContainText(/Owner\s*Jan de Vries/)
 
 		await detail.getByRole('button', { name: 'Edit Owner' }).click()

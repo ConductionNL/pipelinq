@@ -32,10 +32,22 @@ const made: string[] = []
 
 test.describe('the product list', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' } })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
+		})
 		for (const name of NAMES) {
-			const response = await api.post(`${OR}/product`, { data: { name, type: 'product', status: 'active', unitPrice: 10 } })
-			expect(response.ok(), `creating ${name}: ${response.status()}`).toBeTruthy()
+			const response = await api.post(`${OR}/product`, {
+				data: { name, type: 'product', status: 'active', unitPrice: 10 },
+			})
+			expect(
+				response.ok(),
+				`creating ${name}: ${response.status()}`,
+			).toBeTruthy()
 			made.push(String((await response.json()).id))
 		}
 	})
@@ -47,7 +59,9 @@ test.describe('the product list', () => {
 		await api.dispose()
 	})
 
-	test('searching narrows the list to the products that match, and a miss says so', async ({ page }) => {
+	test('searching narrows the list to the products that match, and a miss says so', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		await gotoAppRoute(page, '/products')
 		const rows = page.locator('#content-vue table tbody tr')
@@ -55,39 +69,67 @@ test.describe('the product list', () => {
 		await expect(search).toBeVisible({ timeout: 60_000 })
 
 		await search.fill(`${RUN}`)
-		await expect(rows.filter({ hasText: NAMES[0] })).toHaveCount(1, { timeout: 30_000 })
+		await expect(rows.filter({ hasText: NAMES[0] })).toHaveCount(1, {
+			timeout: 30_000,
+		})
 		await expect(rows.filter({ hasText: NAMES[1] })).toHaveCount(1)
 		await expect(rows.filter({ hasText: NAMES[2] })).toHaveCount(1)
 
 		await search.fill(`plank ${RUN}`)
-		await expect(rows.filter({ hasText: NAMES[0] })).toHaveCount(1, { timeout: 30_000 })
+		await expect(rows.filter({ hasText: NAMES[0] })).toHaveCount(1, {
+			timeout: 30_000,
+		})
 		await expect(rows.filter({ hasText: NAMES[1] })).toHaveCount(0)
 		await expect(rows.filter({ hasText: NAMES[2] })).toHaveCount(0)
 
 		await search.fill(`no-such-product-${RUN}`)
-		await expect(rows.filter({ hasText: RUN })).toHaveCount(0, { timeout: 30_000 })
-		await expect(page.locator('#content-vue table tbody tr').filter({ hasText: NAMES[0] })).toHaveCount(0)
+		await expect(rows.filter({ hasText: RUN })).toHaveCount(0, {
+			timeout: 30_000,
+		})
+		await expect(
+			page
+				.locator('#content-vue table tbody tr')
+				.filter({ hasText: NAMES[0] }),
+		).toHaveCount(0)
 	})
 
-	test('a click on the Name head sorts the list, a second click reverses it', async ({ page }) => {
+	test('a click on the Name head sorts the list, a second click reverses it', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		await gotoAppRoute(page, '/products')
 		const search = page.locator('#content-vue').getByRole('searchbox').first()
 		await expect(search).toBeVisible({ timeout: 60_000 })
 		await search.fill(RUN)
 		const rows = page.locator('#content-vue table tbody tr')
-		await expect(rows.filter({ hasText: RUN })).toHaveCount(3, { timeout: 30_000 })
+		await expect(rows.filter({ hasText: RUN })).toHaveCount(3, {
+			timeout: 30_000,
+		})
 
-		const head = page.locator('#content-vue').getByRole('columnheader', { name: /^Name/ }).first()
-		const order = async () => (await rows.filter({ hasText: RUN }).allInnerTexts()).map((t) => NAMES.findIndex((n) => t.includes(n)))
+		const head = page
+			.locator('#content-vue')
+			.getByRole('columnheader', { name: /^Name/ })
+			.first()
+		const order = async () =>
+			(await rows.filter({ hasText: RUN }).allInnerTexts()).map((t) =>
+				NAMES.findIndex((n) => t.includes(n)),
+			)
 		await head.click()
 		await expect(head).toHaveAttribute('aria-sort', /ascending|descending/)
 		const ascending = (await head.getAttribute('aria-sort')) === 'ascending'
-		const byName = (up: boolean) => NAMES.map((n, i) => ({ n, i })).sort((a, b) => (up ? a.n.localeCompare(b.n) : b.n.localeCompare(a.n))).map((x) => x.i)
+		const byName = (up: boolean) =>
+			NAMES.map((n, i) => ({ n, i }))
+				.sort((a, b) =>
+					up ? a.n.localeCompare(b.n) : b.n.localeCompare(a.n),
+				)
+				.map((x) => x.i)
 		await expect.poll(order, { timeout: 30_000 }).toEqual(byName(ascending))
 
 		await head.click()
-		await expect(head).toHaveAttribute('aria-sort', ascending ? 'descending' : 'ascending')
+		await expect(head).toHaveAttribute(
+			'aria-sort',
+			ascending ? 'descending' : 'ascending',
+		)
 		await expect.poll(order, { timeout: 30_000 }).toEqual(byName(!ascending))
 	})
 })

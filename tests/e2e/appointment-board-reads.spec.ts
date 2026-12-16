@@ -94,7 +94,9 @@ test.describe('the appointment boards', () => {
 		await page.close()
 	})
 
-	test('an active staff resource shows the pills Staff and Active', async ({ page }) => {
+	test('an active staff resource shows the pills Staff and Active', async ({
+		page,
+	}) => {
 		await openApp(page)
 		const id = await seed(page, 'appointmentResource', {
 			name: `${STAMP} clerk`,
@@ -105,10 +107,14 @@ test.describe('the appointment boards', () => {
 
 		await gotoAppRoute(page, `/resources/${id}`)
 		const content = page.locator('#content-vue')
-		await expect(content.getByText('Staff', { exact: true }).first()).toBeVisible({
+		await expect(
+			content.getByText('Staff', { exact: true }).first(),
+		).toBeVisible({
 			timeout: 15000,
 		})
-		await expect(content.getByText('Active', { exact: true }).first()).toBeVisible()
+		await expect(
+			content.getByText('Active', { exact: true }).first(),
+		).toBeVisible()
 	})
 
 	test('the list reads the time of an appointment and what it is about', async ({

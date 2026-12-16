@@ -109,7 +109,11 @@ test.beforeAll(async () => {
 			title: `${RUN} mixed`,
 			totalsLabel: 'EUR',
 			propertyMappings: [
-				{ schemaSlug: 'lead', columnProperty: 'stage', totalsProperty: 'value' },
+				{
+					schemaSlug: 'lead',
+					columnProperty: 'stage',
+					totalsProperty: 'value',
+				},
 				{ schemaSlug: 'request', columnProperty: 'status' },
 			],
 			stages: [
@@ -219,7 +223,8 @@ test.describe('a request on a mixed pipeline', () => {
 		await expect
 			.poll(
 				async () =>
-					(await (await api.get(`${OR}/ticket/${requestId}`)).json()).status,
+					(await (await api.get(`${OR}/ticket/${requestId}`)).json())
+						.status,
 				{ timeout: 20_000 },
 			)
 			.toBe('in_progress')

@@ -29,9 +29,17 @@ let id = ''
 
 test.describe('the industry of a client', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 		const response = await api.post(`${OR}/client`, {
-			data: { name: `${RUN} Industry B.V.`, type: 'organization', contactsUid: `e2e-ind-${RUN}` },
+			data: {
+				name: `${RUN} Industry B.V.`,
+				type: 'organization',
+				contactsUid: `e2e-ind-${RUN}`,
+			},
 		})
 		expect(response.ok(), `creating a client: ${response.status()}`).toBeTruthy()
 		const body = await response.json()
@@ -43,13 +51,23 @@ test.describe('the industry of a client', () => {
 		await api.dispose()
 	})
 
-	test('the Edit dialog offers sectors to pick and the picked ones are stored', async ({ page }) => {
+	test('the Edit dialog offers sectors to pick and the picked ones are stored', async ({
+		page,
+	}) => {
 		test.setTimeout(150_000)
 		await gotoAppRoute(page, `/clients/${id}`)
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 60_000 })
-		await page.locator('#content-vue').getByRole('button', { name: 'Edit', exact: true }).first().click()
+		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
+			timeout: 60_000,
+		})
+		await page
+			.locator('#content-vue')
+			.getByRole('button', { name: 'Edit', exact: true })
+			.first()
+			.click()
 		const dialog = page.getByRole('dialog', { name: 'Edit' })
-		await expect(dialog.getByRole('textbox', { name: 'Name', exact: true })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			dialog.getByRole('textbox', { name: 'Name', exact: true }),
+		).toBeVisible({ timeout: 30_000 })
 
 		const industry = dialog.getByRole('combobox', { name: /Industry/ })
 		await industry.click()
@@ -57,20 +75,28 @@ test.describe('the industry of a client', () => {
 		await expect(listbox).toBeVisible()
 		// The curated sector list, not free text.
 		for (const sector of ['ICT', 'Healthcare', 'Education', 'Retail']) {
-			await expect(listbox.getByRole('option', { name: sector, exact: true })).toBeVisible()
+			await expect(
+				listbox.getByRole('option', { name: sector, exact: true }),
+			).toBeVisible()
 		}
 		await listbox.getByRole('option', { name: 'ICT', exact: true }).click()
 		await industry.click()
-		await page.getByRole('listbox').getByRole('option', { name: 'Healthcare', exact: true }).click()
+		await page
+			.getByRole('listbox')
+			.getByRole('option', { name: 'Healthcare', exact: true })
+			.click()
 
 		await dialog.getByRole('button', { name: 'Save', exact: true }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 30_000 })
 
 		await expect
-			.poll(async () => {
-				const stored = await (await api.get(`${OR}/client/${id}`)).json()
-				return [...((stored.industry ?? []) as string[])].sort()
-			}, { timeout: 30_000 })
+			.poll(
+				async () => {
+					const stored = await (await api.get(`${OR}/client/${id}`)).json()
+					return [...((stored.industry ?? []) as string[])].sort()
+				},
+				{ timeout: 30_000 },
+			)
 			.toEqual(['Healthcare', 'ICT'])
 	})
 })

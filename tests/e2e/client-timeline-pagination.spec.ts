@@ -35,9 +35,17 @@ const tickets: string[] = []
 test.describe('the timeline of a client with many entries', () => {
 	test.beforeAll(async () => {
 		test.setTimeout(180_000)
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 		const client = await api.post(`${OR}/client`, {
-			data: { name: `${RUN} Timeline`, type: 'person', contactsUid: `e2e-tp-${RUN}` },
+			data: {
+				name: `${RUN} Timeline`,
+				type: 'person',
+				contactsUid: `e2e-tp-${RUN}`,
+			},
 		})
 		expect(client.ok(), `creating a client: ${client.status()}`).toBeTruthy()
 		const body = await client.json()
@@ -54,7 +62,10 @@ test.describe('the timeline of a client with many entries', () => {
 					occurredAt: `2026-11-${String(1 + i).padStart(2, '0')}T10:00:00Z`,
 				},
 			})
-			expect(response.ok(), `creating a contact moment: ${response.status()}`).toBeTruthy()
+			expect(
+				response.ok(),
+				`creating a contact moment: ${response.status()}`,
+			).toBeTruthy()
 			const ticket = await response.json()
 			tickets.push(String(ticket.id ?? ticket['@self']?.id))
 		}
@@ -68,10 +79,14 @@ test.describe('the timeline of a client with many entries', () => {
 		await api.dispose()
 	})
 
-	test('twenty newest entries first, then Load more brings in the remaining five', async ({ page }) => {
+	test('twenty newest entries first, then Load more brings in the remaining five', async ({
+		page,
+	}) => {
 		test.setTimeout(150_000)
 		await gotoAppRoute(page, `/clients/${clientId}`)
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
+			timeout: 60_000,
+		})
 		const timeline = page.getByTestId('cn-timeline-widget')
 		await timeline.scrollIntoViewIfNeeded()
 		const events = timeline.getByTestId('cn-timeline-widget-event')

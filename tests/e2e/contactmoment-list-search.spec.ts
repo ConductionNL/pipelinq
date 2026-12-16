@@ -18,7 +18,11 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { clickQuickFilter, gotoAppRoute, openIndexSearch } from './helpers/pipelinq.ts'
+import {
+	clickQuickFilter,
+	gotoAppRoute,
+	openIndexSearch,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -88,7 +92,9 @@ test('searching the Contactmomenten list narrows it to the matching subject or s
 
 	// A word in the subject finds that contact moment and no other.
 	await search.fill(`Vergunning${RUN}`)
-	await expect(rows.filter({ hasText: TITLE_A })).toHaveCount(1, { timeout: 20000 })
+	await expect(rows.filter({ hasText: TITLE_A })).toHaveCount(1, {
+		timeout: 20000,
+	})
 	await expect(
 		rows.filter({ hasText: TITLE_B }),
 		'a contact moment without the word must drop out of the list',
@@ -96,7 +102,9 @@ test('searching the Contactmomenten list narrows it to the matching subject or s
 
 	// A word in the summary (the description) finds the other one.
 	await search.fill(`Containerkaart${RUN}`)
-	await expect(rows.filter({ hasText: TITLE_B })).toHaveCount(1, { timeout: 20000 })
+	await expect(rows.filter({ hasText: TITLE_B })).toHaveCount(1, {
+		timeout: 20000,
+	})
 	await expect(rows.filter({ hasText: TITLE_A })).toHaveCount(0)
 
 	// A word nobody wrote leaves nothing of the two.

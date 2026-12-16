@@ -141,8 +141,12 @@ test.describe('the client list pages', () => {
 
 		const pager = page.getByRole('navigation', { name: 'Pagination' })
 		// 35 clients at 8 a page are five pages: 1 to 5 and nothing beyond.
-		await expect(pager.getByRole('button', { name: '5', exact: true })).toBeVisible()
-		await expect(pager.getByRole('button', { name: '6', exact: true })).toHaveCount(0)
+		await expect(
+			pager.getByRole('button', { name: '5', exact: true }),
+		).toBeVisible()
+		await expect(
+			pager.getByRole('button', { name: '6', exact: true }),
+		).toHaveCount(0)
 
 		const seen: string[] = [...(await shownNames(page))]
 		expect(seen).toHaveLength(PAGE_SIZE)
@@ -153,11 +157,12 @@ test.describe('the client list pages', () => {
 			[4, PAGE_SIZE],
 			[5, TOTAL - 4 * PAGE_SIZE],
 		] as const) {
-			await pager.getByRole('button', { name: String(number), exact: true }).click()
-			await expect(pager.getByRole('button', { name: String(number), exact: true })).toHaveAttribute(
-				'aria-current',
-				'page',
-			)
+			await pager
+				.getByRole('button', { name: String(number), exact: true })
+				.click()
+			await expect(
+				pager.getByRole('button', { name: String(number), exact: true }),
+			).toHaveAttribute('aria-current', 'page')
 			await expect(rows(page)).toHaveCount(count, { timeout: 30_000 })
 			const names = await shownNames(page)
 			expect(names).toHaveLength(count)

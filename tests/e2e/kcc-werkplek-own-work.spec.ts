@@ -117,7 +117,10 @@ test.describe('the Customer Support werkplek, own work only', () => {
 					channel: 'telefoon',
 					...(assignee ? { assignee } : {}),
 				})
-				expect(res.status, JSON.stringify(res.body).slice(0, 300)).toBeLessThan(300)
+				expect(
+					res.status,
+					JSON.stringify(res.body).slice(0, 300),
+				).toBeLessThan(300)
 				created.push(`ticket/${idOf(res.body)}`)
 			}
 			for (const [subject, assigneeUserId] of [
@@ -131,7 +134,10 @@ test.describe('the Customer Support werkplek, own work only', () => {
 					status: 'open',
 					...(assigneeUserId ? { assigneeUserId } : {}),
 				})
-				expect(res.status, JSON.stringify(res.body).slice(0, 300)).toBeLessThan(300)
+				expect(
+					res.status,
+					JSON.stringify(res.body).slice(0, 300),
+				).toBeLessThan(300)
 				created.push(`crmTask/${idOf(res.body)}`)
 			}
 

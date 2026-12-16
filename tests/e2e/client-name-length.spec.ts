@@ -13,7 +13,11 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -27,14 +31,23 @@ let api: APIRequestContext
 
 test.describe('the client name length limit', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' } })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
+		})
 	})
 
 	test.afterAll(async () => {
 		await api.dispose()
 	})
 
-	test('a name longer than 255 characters is cut at 255 by the field and 256 is never stored', async ({ page }) => {
+	test('a name longer than 255 characters is cut at 255 by the field and 256 is never stored', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		const prefix = `${RUN}-len-`
 		const tooLong = prefix + 'x'.repeat(300 - prefix.length)
@@ -43,10 +56,19 @@ test.describe('the client name length limit', () => {
 		await gotoAppRoute(page, '/clients')
 		await dismissWalkthrough(page)
 		await dismissSupportDialog(page)
-		await page.getByRole('button', { name: /^(Add Client|Klant toevoegen|New client|Nieuwe klant)$/ }).click()
-		const dialog = page.getByTestId('client-form').locator('xpath=ancestor-or-self::*[@role="dialog"]').first()
+		await page
+			.getByRole('button', {
+				name: /^(Add Client|Klant toevoegen|New client|Nieuwe klant)$/,
+			})
+			.click()
+		const dialog = page
+			.getByTestId('client-form')
+			.locator('xpath=ancestor-or-self::*[@role="dialog"]')
+			.first()
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
-		await dialog.getByRole('radio', { name: 'Organisation', exact: true }).check({ force: true })
+		await dialog
+			.getByRole('radio', { name: 'Organisation', exact: true })
+			.check({ force: true })
 
 		// The field refuses what is beyond the maximum: 300 characters entered
 		// leave exactly 255 in it. The form's own "at most 255 characters" error
@@ -59,7 +81,9 @@ test.describe('the client name length limit', () => {
 		await expect(dialog).toBeHidden({ timeout: 20_000 })
 
 		const found = await api.get(OR, { params: { _search: prefix, _limit: '5' } })
-		const rows = ((await found.json()).results ?? []).filter((r: { name?: string }) => (r.name ?? '').startsWith(prefix))
+		const rows = ((await found.json()).results ?? []).filter(
+			(r: { name?: string }) => (r.name ?? '').startsWith(prefix),
+		)
 		expect(rows).toHaveLength(1)
 		expect(rows[0].name).toHaveLength(255)
 		expect(rows[0].name).toBe(tooLong.slice(0, 255))

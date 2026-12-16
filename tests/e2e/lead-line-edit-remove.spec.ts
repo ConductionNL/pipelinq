@@ -201,10 +201,14 @@ test.describe('the lines of a lead', () => {
 		await expect(
 			page.locator('main').getByRole('button', { name: 'Add product' }),
 		).toBeVisible()
-		await expect(lines.getByRole('row', { name: new RegExp(product) })).toHaveCount(0)
+		await expect(
+			lines.getByRole('row', { name: new RegExp(product) }),
+		).toHaveCount(0)
 	})
 
-	test('changing the quantity from 2 to 5 makes the total 2,500', async ({ page }) => {
+	test('changing the quantity from 2 to 5 makes the total 2,500', async ({
+		page,
+	}) => {
 		test.setTimeout(150_000)
 		const leadId = await createLead(`E2E-QTY-${RUN}`)
 		await createLine(leadId, productId, 2, 500)
@@ -228,7 +232,9 @@ test.describe('the lines of a lead', () => {
 		expect(Number(stored[0].total)).toBe(2500)
 	})
 
-	test('a discount of 10 percent on 5 at 100 makes the total 450', async ({ page }) => {
+	test('a discount of 10 percent on 5 at 100 makes the total 450', async ({
+		page,
+	}) => {
 		test.setTimeout(150_000)
 		const leadId = await createLead(`E2E-DISC-${RUN}`)
 		await createLine(leadId, productId, 5, 100)

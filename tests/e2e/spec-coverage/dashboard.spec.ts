@@ -376,9 +376,10 @@ test('at a narrow width the widgets stack and nothing runs off the page', async 
 		boxes.push(await heading.boundingBox())
 	}
 	for (let i = 1; i < boxes.length; i++) {
-		expect(boxes[i].y, `widget ${i} starts below widget ${i - 1}`).toBeGreaterThan(
-			boxes[i - 1].y + boxes[i - 1].height,
-		)
+		expect(
+			boxes[i].y,
+			`widget ${i} starts below widget ${i - 1}`,
+		).toBeGreaterThan(boxes[i - 1].y + boxes[i - 1].height)
 	}
 
 	// Readable: no widget heading is pushed past the right edge of the viewport,
@@ -387,7 +388,9 @@ test('at a narrow width the widgets stack and nothing runs off the page', async 
 		expect(box.x + box.width).toBeLessThanOrEqual(480)
 	}
 	const overflow = await page.evaluate(
-		() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+		() =>
+			document.documentElement.scrollWidth
+			- document.documentElement.clientWidth,
 	)
 	expect(overflow).toBeLessThanOrEqual(0)
 })

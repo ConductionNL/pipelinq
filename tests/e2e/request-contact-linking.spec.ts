@@ -127,8 +127,14 @@ async function openNewRequest(page: Page): Promise<Locator> {
  * @param dialog The dialog.
  * @param name The client's name.
  */
-async function chooseClient(page: Page, dialog: Locator, name: string): Promise<void> {
-	const search = dialog.locator('[data-testid="request-form-client-search"] input').first()
+async function chooseClient(
+	page: Page,
+	dialog: Locator,
+	name: string,
+): Promise<void> {
+	const search = dialog
+		.locator('[data-testid="request-form-client-search"] input')
+		.first()
 	await search.click()
 	await search.fill('')
 	await search.pressSequentially(name)
@@ -145,7 +151,10 @@ async function chooseClient(page: Page, dialog: Locator, name: string): Promise<
  * @return The option texts.
  */
 async function contactOptions(page: Page, dialog: Locator): Promise<string[]> {
-	await dialog.locator('[data-testid="request-form-contact"] input').first().click()
+	await dialog
+		.locator('[data-testid="request-form-contact"] input')
+		.first()
+		.click()
 	const options = page.locator('.vs__dropdown-menu li')
 	await expect(options.first()).toBeVisible({ timeout: 10000 })
 	return (await options.allTextContents()).map((text) => text.trim())
@@ -161,7 +170,9 @@ test('the contact picker lists only the contact persons of the chosen client', a
 
 	// No client yet: the picker is off and says why.
 	await expect(contactField.locator('.vs--disabled')).toHaveCount(1)
-	await expect(contactField.getByPlaceholder('Select a client first')).toBeVisible()
+	await expect(
+		contactField.getByPlaceholder('Select a client first'),
+	).toBeVisible()
 
 	await chooseClient(page, dialog, CLIENT_A)
 	await expect(contactField.locator('.vs--disabled')).toHaveCount(0, {
@@ -174,7 +185,9 @@ test('the contact picker lists only the contact persons of the chosen client', a
 		})
 		.toContain(CONTACT_A)
 	const shown = (await contactOptions(page, dialog)).join('|')
-	expect(shown, 'a contact of another client must not be offered').not.toContain(CONTACT_B)
+	expect(shown, 'a contact of another client must not be offered').not.toContain(
+		CONTACT_B,
+	)
 })
 
 test('changing the client clears the chosen contact and refreshes the picker', async ({
@@ -194,7 +207,11 @@ test('changing the client clears the chosen contact and refreshes the picker', a
 			timeout: 20000,
 		})
 		.toContain(CONTACT_A)
-	await page.locator('.vs__dropdown-menu li').filter({ hasText: CONTACT_A }).first().click()
+	await page
+		.locator('.vs__dropdown-menu li')
+		.filter({ hasText: CONTACT_A })
+		.first()
+		.click()
 	await expect(
 		contactField.locator('.vs__selected').filter({ hasText: CONTACT_A }),
 		'the contact is chosen',
@@ -208,7 +225,7 @@ test('changing the client clears the chosen contact and refreshes the picker', a
 	).toHaveCount(0, { timeout: 10000 })
 	await expect
 		.poll(async () => (await contactOptions(page, dialog)).join('|'), {
-			message: 'the picker must now show the new client\'s contacts',
+			message: "the picker must now show the new client's contacts",
 			timeout: 20000,
 		})
 		.toContain(CONTACT_B)
@@ -231,5 +248,8 @@ test('a request without a title is refused with a message', async ({ page }) => 
 		dialog.getByText('Title is required').first(),
 		'an empty title must be refused on screen',
 	).toBeVisible({ timeout: 10000 })
-	await expect(save, 'the request cannot be created without a title').toBeDisabled()
+	await expect(
+		save,
+		'the request cannot be created without a title',
+	).toBeDisabled()
 })

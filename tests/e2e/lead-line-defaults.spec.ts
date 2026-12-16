@@ -172,9 +172,9 @@ test.describe('a product added to a lead becomes a line at its catalogue price',
 			.first()
 			.click()
 		// The quantity starts at 1: the dialog is confirmed without touching it.
-		await expect(dialog.getByRole('spinbutton', { name: 'Quantity' })).toHaveValue(
-			'1',
-		)
+		await expect(
+			dialog.getByRole('spinbutton', { name: 'Quantity' }),
+		).toHaveValue('1')
 		await dialog.getByRole('button', { name: 'Create' }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 30_000 })
 

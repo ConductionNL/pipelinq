@@ -31,7 +31,14 @@ let id = ''
 
 test.describe('the variants of a product', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' } })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
+		})
 		const response = await api.post(`${OR}/product`, {
 			data: {
 				name: `Werkshirt ${RUN}`,
@@ -40,8 +47,20 @@ test.describe('the variants of a product', () => {
 				unitPrice: 25,
 				variantAttributes: [{ name: 'Maat', values: ['S', 'M'] }],
 				variants: [
-					{ sku: `WS-S-${RUN}`, name: 'Maat S', attributes: { Maat: 'S' }, unitPrice: 25, status: 'active' },
-					{ sku: `WS-M-${RUN}`, name: 'Maat M', attributes: { Maat: 'M' }, unitPrice: 27.5, status: 'active' },
+					{
+						sku: `WS-S-${RUN}`,
+						name: 'Maat S',
+						attributes: { Maat: 'S' },
+						unitPrice: 25,
+						status: 'active',
+					},
+					{
+						sku: `WS-M-${RUN}`,
+						name: 'Maat M',
+						attributes: { Maat: 'M' },
+						unitPrice: 27.5,
+						status: 'active',
+					},
 				],
 			},
 		})
@@ -54,10 +73,15 @@ test.describe('the variants of a product', () => {
 		await api.dispose()
 	})
 
-	test('the page lists both sizes with their codes and prices', async ({ page }) => {
+	test('the page lists both sizes with their codes and prices', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		await gotoAppRoute(page, `/products/${id}`)
-		await expect(page.locator('#content-vue')).toContainText(`Werkshirt ${RUN}`, { timeout: 30_000 })
+		await expect(page.locator('#content-vue')).toContainText(
+			`Werkshirt ${RUN}`,
+			{ timeout: 30_000 },
+		)
 		const small = page.getByRole('row').filter({ hasText: `WS-S-${RUN}` })
 		const medium = page.getByRole('row').filter({ hasText: `WS-M-${RUN}` })
 		await expect(small).toHaveCount(1, { timeout: 30_000 })

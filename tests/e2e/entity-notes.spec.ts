@@ -37,7 +37,9 @@ async function openNotes(page: Page): Promise<Locator> {
 	await gotoAppRoute(page, `/leads/${leadId}`)
 	await openNotesTab(page)
 	const card = page.locator('.cn-notes-card').first()
-	await expect(card.getByTestId('cn-note-composer')).toBeVisible({ timeout: 30000 })
+	await expect(card.getByTestId('cn-note-composer')).toBeVisible({
+		timeout: 30000,
+	})
 	return card
 }
 
@@ -50,7 +52,9 @@ async function openNotes(page: Page): Promise<Locator> {
 async function addNote(card: Locator, text: string): Promise<void> {
 	await card.getByRole('textbox', { name: 'Note' }).fill(text)
 	await card.getByRole('button', { name: 'Add note' }).click()
-	await expect(card.getByTestId('cn-note-body').filter({ hasText: text })).toHaveCount(1, { timeout: 30000 })
+	await expect(
+		card.getByTestId('cn-note-body').filter({ hasText: text }),
+	).toHaveCount(1, { timeout: 30000 })
 }
 
 test.describe('Entity notes', () => {
@@ -58,11 +62,25 @@ test.describe('Entity notes', () => {
 	test.setTimeout(120_000)
 
 	test.beforeAll(async () => {
-		admin = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' } })
-		const pipelines = await (await admin.get(`${OR}/pipeline`, { params: { _limit: '1' } })).json()
+		admin = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
+		})
+		const pipelines = await (
+			await admin.get(`${OR}/pipeline`, { params: { _limit: '1' } })
+		).json()
 		const pipeline = pipelines.results?.[0]
 		expect(pipeline, 'the instance needs a pipeline').toBeTruthy()
-		const created = await admin.post(`${OR}/lead`, { data: { title: `E2E-NOTES-${RUN} lead`, pipeline: String(pipeline.id ?? pipeline['@self']?.id) } })
+		const created = await admin.post(`${OR}/lead`, {
+			data: {
+				title: `E2E-NOTES-${RUN} lead`,
+				pipeline: String(pipeline.id ?? pipeline['@self']?.id),
+			},
+		})
 		expect(created.ok(), `creating a lead: ${created.status()}`).toBeTruthy()
 		const lead = await created.json()
 		leadId = String(lead.id ?? lead['@self']?.id ?? lead.uuid)
@@ -76,7 +94,9 @@ test.describe('Entity notes', () => {
 	})
 
 	// @e2e openspec/specs/entity-notes/spec.md#submit-button-disabled-for-empty-messages
-	test('Add note stays disabled for an empty or blank message and enables once there is text', async ({ page }) => {
+	test('Add note stays disabled for an empty or blank message and enables once there is text', async ({
+		page,
+	}) => {
 		const card = await openNotes(page)
 		const add = card.getByRole('button', { name: 'Add note' })
 		const input = card.getByRole('textbox', { name: 'Note' })
@@ -91,7 +111,9 @@ test.describe('Entity notes', () => {
 	})
 
 	// @e2e openspec/specs/entity-notes/spec.md#add-a-note-to-an-entity
-	test('a note typed on the lead shows at the top under the author, and the input is cleared', async ({ page }) => {
+	test('a note typed on the lead shows at the top under the author, and the input is cleared', async ({
+		page,
+	}) => {
 		const card = await openNotes(page)
 		const text = `First note ${RUN}`
 		await addNote(card, text)
@@ -104,7 +126,9 @@ test.describe('Entity notes', () => {
 	})
 
 	// @e2e openspec/specs/entity-notes/spec.md#view-notes-on-an-entity
-	test('notes added earlier are listed newest first with their author', async ({ page }) => {
+	test('notes added earlier are listed newest first with their author', async ({
+		page,
+	}) => {
 		const card = await openNotes(page)
 		const second = `Second note ${RUN}`
 		await addNote(card, second)
@@ -114,7 +138,10 @@ test.describe('Entity notes', () => {
 		await expect(bodies).toHaveCount(2)
 		await expect(bodies.nth(0)).toContainText(second)
 		await expect(bodies.nth(1)).toContainText(`First note ${RUN}`)
-		await expect(card.locator('.cn-notes-card__author')).toHaveText(['admin', 'admin'])
+		await expect(card.locator('.cn-notes-card__author')).toHaveText([
+			'admin',
+			'admin',
+		])
 
 		// And they are still there after a reload of the page.
 		await page.reload()
@@ -123,25 +150,48 @@ test.describe('Entity notes', () => {
 	})
 
 	// @e2e openspec/specs/entity-notes/spec.md#delete-own-note
-	test('deleting your own note removes it from the list without a reload', async ({ page }) => {
+	test('deleting your own note removes it from the list without a reload', async ({
+		page,
+	}) => {
 		const card = await openNotes(page)
 		const second = `Second note ${RUN}`
-		const note = card.locator('.cn-notes-card__thread').filter({ hasText: second })
+		const note = card
+			.locator('.cn-notes-card__thread')
+			.filter({ hasText: second })
 		await expect(note).toHaveCount(1)
 		await note.getByRole('button', { name: 'Delete note' }).click()
 		// A confirmation may stand in front of the delete.
-		const confirm = page.getByRole('dialog').getByRole('button', { name: /^(Delete|Yes|Confirm|OK)/ })
-		if (await confirm.first().isVisible({ timeout: 2000 }).catch(() => false)) {
+		const confirm = page
+			.getByRole('dialog')
+			.getByRole('button', { name: /^(Delete|Yes|Confirm|OK)/ })
+		if (
+			await confirm
+				.first()
+				.isVisible({ timeout: 2000 })
+				.catch(() => false)
+		) {
 			await confirm.first().click()
 		}
-		await expect(card.locator('.cn-notes-card__thread').filter({ hasText: second })).toHaveCount(0, { timeout: 30000 })
-		await expect(card.getByTestId('cn-note-body').filter({ hasText: `First note ${RUN}` })).toHaveCount(1)
+		await expect(
+			card.locator('.cn-notes-card__thread').filter({ hasText: second }),
+		).toHaveCount(0, { timeout: 30000 })
+		await expect(
+			card
+				.getByTestId('cn-note-body')
+				.filter({ hasText: `First note ${RUN}` }),
+		).toHaveCount(1)
 
 		// It is gone on the server too, not only from the list on screen.
 		await page.reload()
 		const again = await openNotesAfterReload(page)
-		await expect(again.getByTestId('cn-note-body').filter({ hasText: `First note ${RUN}` })).toHaveCount(1, { timeout: 30000 })
-		await expect(again.getByTestId('cn-note-body').filter({ hasText: second })).toHaveCount(0)
+		await expect(
+			again
+				.getByTestId('cn-note-body')
+				.filter({ hasText: `First note ${RUN}` }),
+		).toHaveCount(1, { timeout: 30000 })
+		await expect(
+			again.getByTestId('cn-note-body').filter({ hasText: second }),
+		).toHaveCount(0)
 	})
 })
 
@@ -159,10 +209,20 @@ async function openNotesTab(page: Page): Promise<void> {
 		}
 		const notesTab = page.getByRole('tab', { name: 'Notes', exact: true })
 		if (!(await notesTab.isVisible())) {
-			await page.getByRole('tablist').getByText('More', { exact: true }).click({ timeout: 5000 })
+			await page
+				.getByRole('tablist')
+				.getByText('More', { exact: true })
+				.click({ timeout: 5000 })
 		}
-		await page.getByRole('tab', { name: 'Notes', exact: true }).or(page.getByRole('menuitem', { name: 'Notes', exact: true })).or(page.getByRole('menuitemradio', { name: 'Notes', exact: true })).first().click({ timeout: 5000 })
-		await expect(page.locator('.cn-notes-card').first()).toBeVisible({ timeout: 5000 })
+		await page
+			.getByRole('tab', { name: 'Notes', exact: true })
+			.or(page.getByRole('menuitem', { name: 'Notes', exact: true }))
+			.or(page.getByRole('menuitemradio', { name: 'Notes', exact: true }))
+			.first()
+			.click({ timeout: 5000 })
+		await expect(page.locator('.cn-notes-card').first()).toBeVisible({
+			timeout: 5000,
+		})
 	}).toPass({ timeout: 60000 })
 }
 
@@ -176,6 +236,8 @@ async function openNotesAfterReload(page: Page): Promise<Locator> {
 	await expect(page.locator('#content-vue')).toBeVisible({ timeout: 30000 })
 	await openNotesTab(page)
 	const card = page.locator('.cn-notes-card').first()
-	await expect(card.getByTestId('cn-note-composer')).toBeVisible({ timeout: 30000 })
+	await expect(card.getByTestId('cn-note-composer')).toBeVisible({
+		timeout: 30000,
+	})
 	return card
 }

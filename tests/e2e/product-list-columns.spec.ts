@@ -27,8 +27,24 @@ let id = ''
 
 test.describe('the product list table', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: { 'OCS-APIRequest': 'true', 'Content-Type': 'application/json', Accept: 'application/json' } })
-		const created = await api.post(`${OR}/product`, { data: { name: NAME, sku: 'COL-001', type: 'product', status: 'active', unitPrice: 10 } })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				'Content-Type': 'application/json',
+				Accept: 'application/json',
+			},
+		})
+		const created = await api.post(`${OR}/product`, {
+			data: {
+				name: NAME,
+				sku: 'COL-001',
+				type: 'product',
+				status: 'active',
+				unitPrice: 10,
+			},
+		})
 		expect(created.ok(), `seeding: ${created.status()}`).toBeTruthy()
 		id = String((await created.json()).id)
 	})
@@ -38,7 +54,9 @@ test.describe('the product list table', () => {
 		await api.dispose()
 	})
 
-	test('shows the columns, the seeded row and the new product action', async ({ page }) => {
+	test('shows the columns, the seeded row and the new product action', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		await gotoAppRoute(page, '/products')
 		const content = page.locator('#content-vue')
@@ -52,6 +70,10 @@ test.describe('the product list table', () => {
 		}
 		expect(text).toMatch(/price/)
 		await expect(row).toContainText('10')
-		await expect(content.getByRole('button', { name: /new product|nieuw product/i }).first()).toBeVisible()
+		await expect(
+			content
+				.getByRole('button', { name: /new product|nieuw product/i })
+				.first(),
+		).toBeVisible()
 	})
 })

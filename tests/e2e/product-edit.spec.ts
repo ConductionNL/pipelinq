@@ -28,8 +28,22 @@ let id = ''
 
 test.describe('editing a product', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' } })
-		const created = await api.post(`${OR}/product`, { data: { name: BEFORE, type: 'product', status: 'active', unitPrice: 100 } })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
+		})
+		const created = await api.post(`${OR}/product`, {
+			data: {
+				name: BEFORE,
+				type: 'product',
+				status: 'active',
+				unitPrice: 100,
+			},
+		})
 		expect(created.ok(), `seeding: ${created.status()}`).toBeTruthy()
 		id = String((await created.json()).id)
 	})
@@ -39,19 +53,33 @@ test.describe('editing a product', () => {
 		await api.dispose()
 	})
 
-	test('Edit changes the name and price, and both are stored', async ({ page }) => {
+	test('Edit changes the name and price, and both are stored', async ({
+		page,
+	}) => {
 		test.setTimeout(150_000)
 		await gotoAppRoute(page, '/products')
-		await page.locator('#content-vue').getByRole('searchbox').first().fill(BEFORE)
-		const row = page.locator('#content-vue table tbody tr').filter({ hasText: BEFORE })
+		await page
+			.locator('#content-vue')
+			.getByRole('searchbox')
+			.first()
+			.fill(BEFORE)
+		const row = page
+			.locator('#content-vue table tbody tr')
+			.filter({ hasText: BEFORE })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
-		await row.getByRole('button', { name: /Actions|actions/ }).first().click()
+		await row
+			.getByRole('button', { name: /Actions|actions/ })
+			.first()
+			.click()
 		await page.getByRole('menuitem', { name: /^Edit$/ }).click()
 		const dialog = page.getByRole('dialog')
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
 		await dialog.getByRole('textbox', { name: /Product Name/ }).fill(AFTER)
 		await dialog.getByRole('spinbutton', { name: /Unit Price/ }).fill('120')
-		await dialog.getByRole('button', { name: /^(Save|Update)/ }).last().click()
+		await dialog
+			.getByRole('button', { name: /^(Save|Update)/ })
+			.last()
+			.click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
 
 		const stored = await (await api.get(`${OR}/product/${id}`)).json()
@@ -60,7 +88,11 @@ test.describe('editing a product', () => {
 
 		await gotoAppRoute(page, '/products')
 		await page.locator('#content-vue').getByRole('searchbox').first().fill(RUN)
-		await expect(page.locator('#content-vue table tbody tr').filter({ hasText: AFTER })).toHaveCount(1, { timeout: 30_000 })
-		await expect(page.locator('#content-vue table tbody tr').filter({ hasText: BEFORE })).toHaveCount(0)
+		await expect(
+			page.locator('#content-vue table tbody tr').filter({ hasText: AFTER }),
+		).toHaveCount(1, { timeout: 30_000 })
+		await expect(
+			page.locator('#content-vue table tbody tr').filter({ hasText: BEFORE }),
+		).toHaveCount(0)
 	})
 })

@@ -130,7 +130,8 @@ async function clickAndSave(page: Page, button: Locator): Promise<void> {
 	await expect(async () => {
 		const saved = page.waitForResponse(
 			(res) =>
-				res.request().method() === 'PUT' && res.url().includes('/walkInTicket/'),
+				res.request().method() === 'PUT'
+				&& res.url().includes('/walkInTicket/'),
 			{ timeout: 5000 },
 		)
 		await button.click({ timeout: 5000 })
@@ -178,7 +179,10 @@ test.describe('the walk-in queue', () => {
 		}
 
 		// Call next calls whoever has waited longest: the first of the three.
-		await clickAndSave(page, content.getByRole('button', { name: 'Call next' }).first())
+		await clickAndSave(
+			page,
+			content.getByRole('button', { name: 'Call next' }).first(),
+		)
 		await expect
 			.poll(() => statusOf(page, ids.first), { timeout: 15000 })
 			.toBe('called')
@@ -188,7 +192,10 @@ test.describe('the walk-in queue', () => {
 		// The called ticket offers Help, which serves it.
 		await gotoAppRoute(page, '/walk-in')
 		const firstRow = page.getByRole('row').filter({ hasText: `${STAMP} first` })
-		await clickAndSave(page, firstRow.getByRole('button', { name: 'Help' }).first())
+		await clickAndSave(
+			page,
+			firstRow.getByRole('button', { name: 'Help' }).first(),
+		)
 		await expect
 			.poll(() => statusOf(page, ids.first), { timeout: 15000 })
 			.toBe('served')

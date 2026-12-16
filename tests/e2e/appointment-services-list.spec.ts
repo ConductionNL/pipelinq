@@ -20,7 +20,8 @@ import { expect, test } from '@playwright/test'
 import { gotoAppRoute, navClick, openApp } from './helpers/pipelinq.ts'
 
 const STAMP = `e2e-svc-${Date.now()}`
-const SERVICES = '/index.php/apps/openregister/api/objects/pipelinq/appointmentService'
+const SERVICES =
+	'/index.php/apps/openregister/api/objects/pipelinq/appointmentService'
 
 type Json = Record<string, unknown>
 
@@ -163,7 +164,9 @@ test.describe('the services and resources page', () => {
 	}) => {
 		const row = await rowOf(page, `${STAMP} online`)
 		await expect(row.getByText('Active', { exact: true })).toBeVisible()
-		await expect(row.getByRole('cell', { name: 'Yes', exact: true })).toBeVisible()
+		await expect(
+			row.getByRole('cell', { name: 'Yes', exact: true }),
+		).toBeVisible()
 		// The schema label, not the stored value.
 		await expect(row.getByText('active', { exact: true })).toHaveCount(0)
 	})
@@ -172,8 +175,12 @@ test.describe('the services and resources page', () => {
 		page,
 	}) => {
 		const row = await rowOf(page, `${STAMP} counter`)
-		await expect(row.getByRole('cell', { name: 'No', exact: true })).toBeVisible()
-		await expect(row.getByRole('cell', { name: 'Yes', exact: true })).toHaveCount(0)
+		await expect(
+			row.getByRole('cell', { name: 'No', exact: true }),
+		).toBeVisible()
+		await expect(
+			row.getByRole('cell', { name: 'Yes', exact: true }),
+		).toHaveCount(0)
 	})
 
 	test('the views carry the counts of the services in them', async ({ page }) => {
@@ -191,7 +198,9 @@ test.describe('the services and resources page', () => {
 		await gotoAppRoute(page, '/services')
 		for (const [view, count] of Object.entries(expected)) {
 			await expect(
-				page.getByRole('button', { name: new RegExp(`^${view}\\s*${count}$`) }),
+				page.getByRole('button', {
+					name: new RegExp(`^${view}\\s*${count}$`),
+				}),
 				`the ${view} view reads ${count}`,
 			).toBeVisible({ timeout: 15000 })
 		}
@@ -207,8 +216,12 @@ test.describe('the services and resources page', () => {
 		await expect(page.getByTestId('cn-page-title')).toHaveText('Resources', {
 			timeout: 15000,
 		})
-		await expect(page.getByRole('columnheader', { name: 'Bookable' })).toBeVisible()
-		await expect(page.getByRole('columnheader', { name: 'Duration' })).toHaveCount(0)
+		await expect(
+			page.getByRole('columnheader', { name: 'Bookable' }),
+		).toBeVisible()
+		await expect(
+			page.getByRole('columnheader', { name: 'Duration' }),
+		).toHaveCount(0)
 	})
 
 	test('a service that no resource matches says so', async ({ page }) => {

@@ -73,7 +73,9 @@ async function seedLead(data: Record<string, unknown>): Promise<void> {
  */
 async function openBoard(page: Page): Promise<void> {
 	await gotoAppRoute(page, '/pipeline')
-	await expect(page.getByTestId('pipeline-select')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('pipeline-select')).toBeVisible({
+		timeout: 30_000,
+	})
 	const select = page.getByTestId('pipeline-select').locator('select')
 	if (await select.count()) {
 		await select.selectOption(String(pipeline.id))
@@ -87,13 +89,23 @@ test.describe('pipeline board card marks', () => {
 		api = await request.newContext({
 			baseURL: BASE_URL,
 			httpCredentials: ADMIN,
-			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
 		})
-		const response = await api.get(`${OR}/pipeline`, { params: { _limit: '50' } })
-		expect(response.ok(), `reading the pipelines: ${response.status()}`).toBeTruthy()
+		const response = await api.get(`${OR}/pipeline`, {
+			params: { _limit: '50' },
+		})
+		expect(
+			response.ok(),
+			`reading the pipelines: ${response.status()}`,
+		).toBeTruthy()
 		const pipelines: Pipeline[] = (await response.json()).results ?? []
 		pipeline = pipelines.filter(
-			(p) => (p.stages ?? []).some((s) => s.isWon) && (p.stages ?? []).length >= 4,
+			(p) =>
+				(p.stages ?? []).some((s) => s.isWon)
+				&& (p.stages ?? []).length >= 4,
 		)[0]
 		expect(pipeline, 'the instance has a pipeline with a won stage').toBeTruthy()
 	})
@@ -116,8 +128,12 @@ test.describe('pipeline board card marks', () => {
 		await seedLead({ title: 'mark upcoming', expectedCloseDate: '2099-01-15' })
 		await openBoard(page)
 		await page.getByPlaceholder('Search the pipeline').fill(`${RUN} mark`)
-		const late = page.locator('.pipeline-card').filter({ hasText: `${RUN} mark overdue` })
-		const later = page.locator('.pipeline-card').filter({ hasText: `${RUN} mark upcoming` })
+		const late = page
+			.locator('.pipeline-card')
+			.filter({ hasText: `${RUN} mark overdue` })
+		const later = page
+			.locator('.pipeline-card')
+			.filter({ hasText: `${RUN} mark upcoming` })
 		await expect(late).toHaveCount(1, { timeout: 20_000 })
 		await expect(later).toHaveCount(1)
 		await expect(late).toHaveClass(/pipeline-card--overdue/)

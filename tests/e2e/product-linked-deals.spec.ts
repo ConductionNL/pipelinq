@@ -46,7 +46,7 @@ async function api(
 				body: body === undefined ? undefined : JSON.stringify(body),
 			})
 			const text = await r.text()
-			let json: Record<string, unknown> = {}
+			let json: Record<string, unknown>
 			try {
 				json = JSON.parse(text)
 			} catch {
@@ -67,9 +67,16 @@ async function api(
  *
  * @return The id.
  */
-async function seed(page: Page, schema: string, data: Record<string, unknown>): Promise<string> {
+async function seed(
+	page: Page,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const res = await api(page, 'POST', `${OBJECTS}/${schema}`, data)
-	expect(res.status, `seeding ${schema}: ${JSON.stringify(res.json).slice(0, 300)}`).toBeLessThan(400)
+	expect(
+		res.status,
+		`seeding ${schema}: ${JSON.stringify(res.json).slice(0, 300)}`,
+	).toBeLessThan(400)
 	const made = res.json as Record<string, never>
 	return (made?.id ?? made?.['@self']?.id) as string
 }
@@ -77,10 +84,14 @@ async function seed(page: Page, schema: string, data: Record<string, unknown>): 
 test.describe('product on deals', () => {
 	test.setTimeout(120000)
 
-	test('the panel lists the deals that carry the product and says when there are none', async ({ page }) => {
+	test('the panel lists the deals that carry the product and says when there are none', async ({
+		page,
+	}) => {
 		await openApp(page)
 		const pipelines = await api(page, 'GET', `${OBJECTS}/pipeline?_limit=1`)
-		const pipeline = ((pipelines.json.results ?? []) as Array<Record<string, never>>)[0]
+		const pipeline = (
+			(pipelines.json.results ?? []) as Array<Record<string, never>>
+		)[0]
 		expect(pipeline, 'the instance has a pipeline').toBeTruthy()
 		const pipelineId = (pipeline.id ?? pipeline['@self']?.id) as string
 
@@ -99,8 +110,17 @@ test.describe('product on deals', () => {
 			status: 'active',
 		})
 		const dealTitle = `Deal ${STAMP}`
-		const lead = await seed(page, 'lead', { title: dealTitle, status: 'open', pipeline: pipelineId })
-		await seed(page, 'leadProduct', { lead, product: carried, quantity: 3, unitPrice: 20 })
+		const lead = await seed(page, 'lead', {
+			title: dealTitle,
+			status: 'open',
+			pipeline: pipelineId,
+		})
+		await seed(page, 'leadProduct', {
+			lead,
+			product: carried,
+			quantity: 3,
+			unitPrice: 20,
+		})
 
 		await gotoAppRoute(page, `/products/${carried}`)
 		const panel = page.locator('#content-vue')
@@ -109,7 +129,9 @@ test.describe('product on deals', () => {
 		await expect(row).toHaveCount(1, { timeout: 30000 })
 		await expect(row).toContainText('3')
 		await expect(row).toContainText(/60[.,]00/)
-		await expect(panel).not.toContainText('This product is not on any deal lines yet.')
+		await expect(panel).not.toContainText(
+			'This product is not on any deal lines yet.',
+		)
 
 		await gotoAppRoute(page, `/products/${free}`)
 		await expect(page.locator('#content-vue')).toContainText(
@@ -119,9 +141,13 @@ test.describe('product on deals', () => {
 
 		// The list counts the deals per product.
 		await gotoAppRoute(page, '/products')
-		await page.getByPlaceholder(/Filter by name, barcode or category/i).fill(`Carried ${STAMP}`)
+		await page
+			.getByPlaceholder(/Filter by name, barcode or category/i)
+			.fill(`Carried ${STAMP}`)
 		const listRow = page.getByRole('row').filter({ hasText: `Carried ${STAMP}` })
 		await expect(listRow).toHaveCount(1, { timeout: 30000 })
-		await expect(listRow.locator('td:nth-last-child(2)')).toHaveText('1', { timeout: 30000 })
+		await expect(listRow.locator('td:nth-last-child(2)')).toHaveText('1', {
+			timeout: 30000,
+		})
 	})
 })

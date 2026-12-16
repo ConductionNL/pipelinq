@@ -45,7 +45,9 @@ const made: Array<{ schema: string; id: string }> = []
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid)
+	return String(
+		row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid,
+	)
 }
 
 /**
@@ -55,9 +57,15 @@ function idOf(row: Record<string, unknown>): string {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	made.push({ schema, id })
 	return id
@@ -69,8 +77,12 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  * @return The lines.
  */
 async function linesOf(): Promise<Array<Record<string, unknown>>> {
-	const response = await api.get(`${OR}/leadProduct`, { params: { lead: leadId, _limit: '20' } })
-	const rows = ((await response.json()).results ?? []) as Array<Record<string, unknown>>
+	const response = await api.get(`${OR}/leadProduct`, {
+		params: { lead: leadId, _limit: '20' },
+	})
+	const rows = ((await response.json()).results ?? []) as Array<
+		Record<string, unknown>
+	>
 	for (const row of rows) {
 		if (!made.some((m) => m.id === idOf(row))) {
 			made.push({ schema: 'leadProduct', id: idOf(row) })
@@ -89,7 +101,9 @@ async function openLines(page: Page): Promise<Locator> {
 	await gotoAppRoute(page, `/leads/${leadId}`)
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
-	const lines = page.locator('main').getByRole('region', { name: 'Products on this lead' })
+	const lines = page
+		.locator('main')
+		.getByRole('region', { name: 'Products on this lead' })
 	await expect(lines).toBeVisible({ timeout: 60_000 })
 	return lines
 }
@@ -102,7 +116,9 @@ async function openLines(page: Page): Promise<Locator> {
  */
 async function openPicker(page: Page): Promise<{ dialog: Locator; pick: Locator }> {
 	await page.locator('main').getByRole('button', { name: 'Add product' }).click()
-	const dialog = page.getByRole('dialog').filter({ hasText: 'Create Lead Product' })
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ hasText: 'Create Lead Product' })
 	await expect(dialog).toBeVisible({ timeout: 30_000 })
 	const pick = dialog.getByRole('combobox', { name: 'Product', exact: true })
 	await pick.click()
@@ -111,12 +127,31 @@ async function openPicker(page: Page): Promise<{ dialog: Locator; pick: Locator 
 
 test.describe('catalogue products on a lead', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
-		await create('product', { name: ACTIVE, sku: SKU, unitPrice: 42.5, type: 'product', status: 'active' })
-		const pipelines = await api.get(`${OR}/pipeline`, { params: { _limit: '1' } })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
+		await create('product', {
+			name: ACTIVE,
+			sku: SKU,
+			unitPrice: 42.5,
+			type: 'product',
+			status: 'active',
+		})
+		const pipelines = await api.get(`${OR}/pipeline`, {
+			params: { _limit: '1' },
+		})
 		const pipeline = ((await pipelines.json()).results ?? [])[0]
-		expect(pipeline, 'the instance has a pipeline to put the lead on').toBeTruthy()
-		leadId = await create('lead', { title: `E2E-LINES-${RUN}`, status: 'open', pipeline: idOf(pipeline) })
+		expect(
+			pipeline,
+			'the instance has a pipeline to put the lead on',
+		).toBeTruthy()
+		leadId = await create('lead', {
+			title: `E2E-LINES-${RUN}`,
+			status: 'open',
+			pipeline: idOf(pipeline),
+		})
 	})
 
 	test.afterAll(async () => {
@@ -126,22 +161,30 @@ test.describe('catalogue products on a lead', () => {
 		await api.dispose()
 	})
 
-	test('a picked product becomes a line priced from the catalogue', async ({ page }) => {
+	test('a picked product becomes a line priced from the catalogue', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const lines = await openLines(page)
 		const { dialog, pick } = await openPicker(page)
 		await pick.pressSequentially(ACTIVE)
-		await page.getByRole('option').filter({ hasText: ACTIVE }).filter({ hasNotText: /create|new|nieuw/i }).first().click()
+		await page
+			.getByRole('option')
+			.filter({ hasText: ACTIVE })
+			.filter({ hasNotText: /create|new|nieuw/i })
+			.first()
+			.click()
 		await dialog.getByRole('spinbutton', { name: 'Quantity' }).fill('2')
 		await dialog.getByRole('button', { name: 'Create' }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 30_000 })
 
 		const row = lines.getByRole('row', { name: new RegExp(ACTIVE) })
-		await expect(row.getByRole('cell', { name: '€42.50' }).first()).toBeVisible({ timeout: 30_000 })
+		await expect(row.getByRole('cell', { name: '€42.50' }).first()).toBeVisible({
+			timeout: 30_000,
+		})
 		const stored = await linesOf()
 		expect(stored).toHaveLength(1)
 		expect(Number(stored[0].unitPrice)).toBe(42.5)
 		expect(Number(stored[0].quantity)).toBe(2)
-
 	})
 })

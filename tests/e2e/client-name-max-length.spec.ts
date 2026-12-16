@@ -68,7 +68,10 @@ test.describe('the client name length', () => {
 				contactsUid: `e2e-nl-${RUN}`,
 			},
 		})
-		expect(response.ok(), `creating the client: ${response.status()}`).toBeTruthy()
+		expect(
+			response.ok(),
+			`creating the client: ${response.status()}`,
+		).toBeTruthy()
 		const body = await response.json()
 		clientId = String(body.id ?? body['@self']?.id)
 	})
@@ -86,9 +89,9 @@ test.describe('the client name length', () => {
 		const name = dialog.getByRole('textbox', { name: 'Name', exact: true })
 		await name.fill('x'.repeat(256))
 		await dialog.getByRole('button', { name: 'Save', exact: true }).click()
-		await expect(
-			dialog.getByText(/Maximum 255 characters/),
-		).toBeVisible({ timeout: 15_000 })
+		await expect(dialog.getByText(/Maximum 255 characters/)).toBeVisible({
+			timeout: 15_000,
+		})
 		await expect(dialog).toBeVisible()
 		expect((await (await api.get(`${OR}/client/${clientId}`)).json()).name).toBe(
 			NAME,

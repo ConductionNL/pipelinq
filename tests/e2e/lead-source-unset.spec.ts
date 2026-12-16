@@ -112,7 +112,10 @@ test.describe('a lead without a source', () => {
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
 		await dialog.getByLabel('Title').fill(withSource)
 		await dialog.getByRole('combobox', { name: 'Source' }).click()
-		await page.getByRole('option', { name: 'Website', exact: true }).first().click()
+		await page
+			.getByRole('option', { name: 'Website', exact: true })
+			.first()
+			.click()
 		await dialog.getByTestId('lead-create-save').click()
 		await expect(dialog).toBeHidden({ timeout: 20_000 })
 
