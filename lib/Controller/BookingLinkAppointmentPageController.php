@@ -154,12 +154,7 @@ class BookingLinkAppointmentPageController extends Controller {
 	private function handleChange(string $token, string $ref): TemplateResponse|RedirectResponse {
 		$action = (string)$this->request->getParam('do', '');
 		if (in_array($action, ['cancel', 'move'], true) === false) {
-			$found = $this->appointments->lookup(token: $token, ref: $ref);
-			if (in_array($found['state'], self::UNKNOWN, true) === true) {
-				return $this->invalid();
-			}
-
-			return $this->page(token: $token, ref: $ref, found: $found, status: Http::STATUS_BAD_REQUEST);
+			return $this->unchanged(token: $token, ref: $ref);
 		}
 
 		$outcome = $this->appointments->cancel(token: $token, ref: $ref);
@@ -172,13 +167,43 @@ class BookingLinkAppointmentPageController extends Controller {
 			return new RedirectResponse($week . '?' . http_build_query(['moved' => '1']));
 		}
 
+		return $this->afterCancel(token: $token, ref: $ref, outcome: $outcome);
+	}//end handleChange()
+
+	/**
+	 * The page for a post that names no known action: nothing changes, status 400.
+	 *
+	 * @param string $token The token from the link.
+	 * @param string $ref   The booking's reference.
+	 *
+	 * @return TemplateResponse The page.
+	 */
+	private function unchanged(string $token, string $ref): TemplateResponse {
+		$found = $this->appointments->lookup(token: $token, ref: $ref);
+		if (in_array($found['state'], self::UNKNOWN, true) === true) {
+			return $this->invalid();
+		}
+
+		return $this->page(token: $token, ref: $ref, found: $found, status: Http::STATUS_BAD_REQUEST);
+	}//end unchanged()
+
+	/**
+	 * The page after a cancel: the cancelled appointment, or a conflict when it was not open.
+	 *
+	 * @param string $token   The token from the link.
+	 * @param string $ref     The booking's reference.
+	 * @param string $outcome What `BookingLinkAppointments::cancel()` answered.
+	 *
+	 * @return TemplateResponse The page.
+	 */
+	private function afterCancel(string $token, string $ref, string $outcome): TemplateResponse {
 		$found = $this->appointments->lookup(token: $token, ref: $ref);
 		if ($outcome === BookingLinkAppointments::CANCELLED_NOW) {
 			return $this->page(token: $token, ref: $ref, found: ['state' => BookingLinkAppointments::CANCELLED_NOW] + $found);
 		}
 
 		return $this->page(token: $token, ref: $ref, found: $found, status: Http::STATUS_CONFLICT);
-	}//end handleChange()
+	}//end afterCancel()
 
 	/**
 	 * Render the appointment page.
