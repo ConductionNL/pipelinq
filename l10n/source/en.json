@@ -11865,6 +11865,15 @@
         "The full names of the reporting contact and the followers, only contacts of the ticket's own client, reporter first. Written by pipelinq on every save; holds no UUIDs.": "The full names of the reporting contact and the followers, only contacts of the ticket's own client, reporter first. Written by pipelinq on every save; holds no UUIDs.",
         "What the ticket belongs to, for the client portal: {kind, title, detail}, only objects of the ticket's own client. Written by pipelinq on every save; holds no uuids.": "What the ticket belongs to, for the client portal: {kind, title, detail}, only objects of the ticket's own client. Written by pipelinq on every save; holds no uuids.",
         "When the organisation first answered this ticket in the portal conversation. Written once, never moved.": "When the organisation first answered this ticket in the portal conversation. Written once, never moved.",
-        "Why the lead was lost, from a fixed list: price, competitor, timing, no budget, no decision, requirements not met, or other. Asked when the lead is marked lost, cleared on reopen and on win.": "Why the lead was lost, from a fixed list: price, competitor, timing, no budget, no decision, requirements not met, or other. Asked when the lead is marked lost, cleared on reopen and on win."
+        "Why the lead was lost, from a fixed list: price, competitor, timing, no budget, no decision, requirements not met, or other. Asked when the lead is marked lost, cleared on reopen and on win.": "Why the lead was lost, from a fixed list: price, competitor, timing, no budget, no decision, requirements not met, or other. Asked when the lead is marked lost, cleared on reopen and on win.",
+        "-": "-",
+        "1": "1",
+        "2": "2",
+        "3": "3",
+        "4": "4",
+        "5": "5",
+        "Copy the lead's products": "Copy the lead's products",
+        "New version": "New version",
+        "Quotes awaiting response": "Quotes awaiting response"
     }
 }
