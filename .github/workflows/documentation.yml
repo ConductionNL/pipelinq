@@ -9,14 +9,22 @@ name: Documentation
 on:
   push:
     branches: [main]
+    paths:
+      - 'docs/**'
+      - '.github/workflows/documentation.yml'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
+    paths:
+      - 'docs/**'
+      - '.github/workflows/documentation.yml'
 
 permissions:
   contents: read
 
 jobs:
   deploy:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     permissions:
       contents: write
       packages: write
