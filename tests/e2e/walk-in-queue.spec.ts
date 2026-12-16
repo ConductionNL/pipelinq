@@ -9,12 +9,12 @@
  * waiting list; Help serves the called ticket; Left marks a waiting one as
  * abandoned. Each change is read back through the OpenRegister object API.
  *
- * Written from the change's scenario; not yet run (it needs a seeded
- * instance).
- *
  * @e2e walk-in-queue-page/appointment-booking::the-operator-calls-the-next-walk-in
+ * @e2e openspec/specs/appointment-booking/spec.md#call-next
+ * @e2e openspec/specs/appointment-booking/spec.md#help-a-called-customer
+ * @e2e openspec/specs/appointment-booking/spec.md#the-operator-calls-the-next-walk-in
  */
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { gotoAppRoute, openApp } from './helpers/pipelinq.ts'
@@ -118,6 +118,26 @@ async function statusOf(page: Page, id: string): Promise<string> {
 	return String(res.body.status ?? '')
 }
 
+/**
+ * Click an action and wait for the ticket write it makes. A click on a row
+ * the table is about to re-render is lost, so the click is retried until the
+ * write goes out.
+ *
+ * @param page   The page to run in.
+ * @param button The action button to click.
+ */
+async function clickAndSave(page: Page, button: Locator): Promise<void> {
+	await expect(async () => {
+		const saved = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'PUT' && res.url().includes('/walkInTicket/'),
+			{ timeout: 5000 },
+		)
+		await button.click({ timeout: 5000 })
+		expect((await saved).status()).toBe(200)
+	}).toPass({ timeout: 30000 })
+}
+
 test.describe('the walk-in queue', () => {
 	// Three page loads and three waits of up to 15 s for a status: more than
 	// the default 30 s when the instance is busy (two workers, a job backlog).
@@ -158,7 +178,7 @@ test.describe('the walk-in queue', () => {
 		}
 
 		// Call next calls whoever has waited longest: the first of the three.
-		await content.getByRole('button', { name: 'Call next' }).first().click()
+		await clickAndSave(page, content.getByRole('button', { name: 'Call next' }).first())
 		await expect
 			.poll(() => statusOf(page, ids.first), { timeout: 15000 })
 			.toBe('called')
@@ -168,7 +188,7 @@ test.describe('the walk-in queue', () => {
 		// The called ticket offers Help, which serves it.
 		await gotoAppRoute(page, '/walk-in')
 		const firstRow = page.getByRole('row').filter({ hasText: `${STAMP} first` })
-		await firstRow.getByRole('button', { name: 'Help' }).first().click()
+		await clickAndSave(page, firstRow.getByRole('button', { name: 'Help' }).first())
 		await expect
 			.poll(() => statusOf(page, ids.first), { timeout: 15000 })
 			.toBe('served')
@@ -177,20 +197,11 @@ test.describe('the walk-in queue', () => {
 		await gotoAppRoute(page, '/walk-in')
 		const thirdRow = page.getByRole('row').filter({ hasText: `${STAMP} third` })
 		const left = thirdRow.getByRole('button', { name: 'Left' }).first()
-		const overflow = thirdRow.getByRole('button', { name: /actions/i }).first()
 		// Wait for the row to render first: right after the page load the
-		// table is still empty, so an immediate isVisible() reads false and the
-		// test went looking for an overflow menu the row does not have.
-		await expect(left.or(overflow)).toBeVisible({ timeout: 15000 })
-		if (!(await left.isVisible())) {
-			// Past the inline actions, Left sits in the row's overflow menu.
-			await overflow.click()
-		}
-		await page
-			.getByRole('menuitem', { name: 'Left' })
-			.first()
-			.or(thirdRow.getByRole('button', { name: 'Left' }).first())
-			.click()
+		// table is still empty, and a click on a row that is about to be
+		// re-rendered is lost.
+		await expect(left).toBeVisible({ timeout: 15000 })
+		await clickAndSave(page, left)
 		await expect
 			.poll(() => statusOf(page, ids.third), { timeout: 15000 })
 			.toBe('abandoned')
