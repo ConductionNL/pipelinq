@@ -63,7 +63,7 @@ class LeadRelatedSummaryControllerTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			userSession: $session,
 			policy: $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['mayAccess' => $mayAccess]),
-			appConfig: $this->createMock(IAppConfig::class),
+			appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => 'configured']),
 			objectService: $objects,
 			summary: $summary,
 		);
@@ -105,7 +105,7 @@ class LeadRelatedSummaryControllerTest extends TestCase {
 				request: $this->createMock(IRequest::class),
 				userSession: $session,
 				policy: $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['mayAccess' => true]),
-				appConfig: $this->createMock(IAppConfig::class),
+				appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => 'configured']),
 				objectService: $objects,
 				summary: $summary,
 			);

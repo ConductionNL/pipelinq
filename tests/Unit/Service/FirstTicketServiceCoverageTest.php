@@ -73,7 +73,7 @@ class FirstTicketServiceCoverageTest extends TestCase {
 			}
 		);
 
-		$service = new FirstTicketService($ticketService, $objects, $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class));
+		$service = new FirstTicketService($ticketService, $objects, $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => 'configured']), $this->createMock(LoggerInterface::class));
 		return $service->firstFor(userId: 'pieter', now: new DateTimeImmutable('2026-10-21T12:00:00+00:00'));
 	}//end first()
 
