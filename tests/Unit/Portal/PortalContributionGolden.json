@@ -198,6 +198,20 @@
                 "listable": true
             },
             {
+                "id": "clientOrganisation",
+                "register": "pipelinq",
+                "schema": "client",
+                "scopeField": "id",
+                "scopeClaim": "clientId",
+                "label": "Organisatie",
+                "listable": true,
+                "fields": [
+                    "name",
+                    "address",
+                    "email"
+                ]
+            },
+            {
                 "id": "clientContactmoments",
                 "register": "pipelinq",
                 "schema": "ticket",

@@ -298,6 +298,7 @@ class PortalContributionProvider {
 				$this->clientRequestsCollection(),
 				$this->clientComplaintsCollection(),
 				$this->clientContractsCollection(),
+				$this->clientOrganisationCollection(),
 				$this->clientContactmomentsCollection(),
 				$this->questionsCollection(),
 				...$this->ownTicketCollections(),
@@ -482,6 +483,34 @@ class PortalContributionProvider {
 			'listable' => true,
 		];
 	}//end clientContractsCollection()
+
+	/**
+	 * The organisation's own record, for its billing address (board commonground/PtInvoices
+	 * 'Factuuradres'). Scoped on the row's own id, so a contact person reads only the
+	 * organisation their clientId claim names, and projected to the address facts.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	private function clientOrganisationCollection(): array {
+		return [
+			'id' => 'clientOrganisation',
+			'register' => self::REGISTER,
+			'schema' => 'client',
+			'scopeField' => 'id',
+			'scopeClaim' => 'clientId',
+			'label' => 'Organisatie',
+			'listable' => true,
+			// The address card only. Account owner, lifecycle, segment, notes,
+			// churn risk and the other back-office fields stay server-side.
+			'fields' => [
+				'name',
+				'address',
+				'email',
+			],
+		];
+	}//end clientOrganisationCollection()
 
 	/**
 	 * The organisation's contactmomenten, field-projected so back-office internals never reach the client.
