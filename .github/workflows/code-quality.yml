@@ -48,7 +48,7 @@ on:
     # unchecked while the PR still shows the first run's green tick. A green
     # check here described code that no longer existed. opencatalogi and
     # openregister fixed the identical defect on their copies of this workflow.
-    types: [opened, reopened, synchronize]
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
   workflow_dispatch:
   # Weekly smoke-test cron (pipelinq-quality-phpstan-burndown, Phase 5). A
@@ -155,9 +155,7 @@ jobs:
     # A branch's FIRST push carries `github.event.created == true` and is
     # skipped entirely by this guard — without it, that push looks like CI ran
     # when it ran nothing at all.
-    if: >-
-      (github.event_name != 'push' || github.event.created != true)
-      && (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && ((github.event_name != 'push' || github.event.created != true) && (github.event_name != 'pull_request' || github.head_ref != 'development'))
     # Permission CEILING for the called quality pipeline. GitHub statically
     # validates the called workflow's declared job permissions against this
     # grant, even for jobs that are disabled, so it must cover the maximum
