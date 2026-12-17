@@ -74,7 +74,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
     <screenshot>https://raw.githubusercontent.com/ConductionNL/pipelinq/development/img/screenshot-clients.png</screenshot>
 
     <dependencies>
-        <php min-version="8.3"/>
+        <php min-version="8.4"/>
         <!--
         min-version is 32, NOT 28, because the OpenRegister dependency noted below is
         HARD (src/manifest.json lists "openregister" as a required dependency; the
