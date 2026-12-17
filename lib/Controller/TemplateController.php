@@ -248,6 +248,9 @@ class TemplateController extends Controller {
 	 * @return JSONResponse `{renderedHtml, renderedText, bodyHtml, bodyText}`, or 401 / 403.
 	 *
 	 * @spec openspec/changes/marketing-block-editor/specs/mail-block-editor/spec.md#requirement-the-preview-shows-what-will-be-sent-req-mbe-002
+	 *
+	 * @no-admin-idor-exempt guarded in the body by crmGate()->privilegedUserId(), which answers 401/403 to
+	 *   a caller without the CRM privilege.
 	 */
 	#[NoAdminRequired]
 	public function render(): JSONResponse {

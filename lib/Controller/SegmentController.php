@@ -73,6 +73,9 @@ class SegmentController extends Controller {
 	 * @return JSONResponse `{data[], pagination}`.
 	 *
 	 * @spec openspec/specs/marketing-api/spec.md
+	 *
+	 * @no-admin-idor-exempt guarded in the body by crmGate()->privilegedUserId(), which answers 401/403 to
+	 *   a caller without the CRM privilege.
 	 */
 	#[NoAdminRequired]
 	public function index(int $page = 1, int $limit = 20): JSONResponse {
