@@ -6,7 +6,7 @@
  * (nc-vue CnFlowBoard `layout: "canvas"`), mounts no app sidebar, and names
  * when the version was saved on its path line.
  *
- * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-automation-builder-ui
+ * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-automation-management
  */
 
 import { readFileSync } from 'node:fs'
