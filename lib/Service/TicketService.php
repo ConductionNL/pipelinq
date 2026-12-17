@@ -43,7 +43,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -704,7 +703,7 @@ class TicketService implements TicketServiceInterface {
 	 */
 	private function contactmomentPayload(array $fields, array $optional): array {
 		$payload = $fields;
-		$payload['occurredAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$payload['occurredAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
 
 		foreach ($optional as $name => $value) {
 			if ($value !== null && $value !== '') {

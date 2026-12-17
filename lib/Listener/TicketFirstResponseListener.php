@@ -27,7 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
-use DateTimeInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -210,6 +209,6 @@ class TicketFirstResponseListener implements IEventListener, DeferredObjectWork 
 	 * @return string The moment, ISO 8601.
 	 */
 	private function momentOf(): string {
-		return $this->time->getDateTime()->format(DateTimeInterface::ATOM);
+		return $this->time->getDateTime()->format(DATE_ATOM);
 	}//end momentOf()
 }//end class

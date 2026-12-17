@@ -38,7 +38,6 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use Psr\Container\ContainerInterface;
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use RuntimeException;
@@ -207,7 +206,7 @@ abstract class AbstractExportService {
 	 * @return string The current timestamp.
 	 */
 	protected function now(): string {
-		return (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		return (new DateTimeImmutable())->format(DATE_ATOM);
 	}//end now()
 
 	/**

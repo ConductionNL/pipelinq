@@ -36,7 +36,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -441,7 +440,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 				'linkedEntityType' => (string)($invitation['linkedEntityType'] ?? ''),
 				'linkedEntityId' => (string)($invitation['linkedEntityId'] ?? ''),
 				'answers' => $answers,
-				'submittedAt' => $now->format(DateTimeInterface::ATOM),
+				'submittedAt' => $now->format(DATE_ATOM),
 			],
 			$scored
 		);

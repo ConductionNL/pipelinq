@@ -30,7 +30,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Event;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -133,7 +132,7 @@ class EventReminderService implements EventReminderServiceInterface
 
         try {
             $this->objectService->saveObject(
-                object: array_merge($event, ['reminderSentAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM)]),
+                object: array_merge($event, ['reminderSentAt' => (new DateTimeImmutable())->format(DATE_ATOM)]),
                 options: new ObjectSaveOptions(
                 	target: new ObjectFindTarget(
 	                		register: $register,
