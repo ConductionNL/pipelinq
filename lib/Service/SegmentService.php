@@ -27,26 +27,21 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SegmentServiceInterface;
 use OCA\Pipelinq\Service\Marketing\SegmentObjectStore;
 use OCA\Pipelinq\Service\Marketing\ListQueryWhereCapability;
 use OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler;
 use OCA\Pipelinq\Service\Marketing\SegmentRuleTree;
 use OCA\Pipelinq\Service\Marketing\SegmentRuleValidator;
+use OCA\Pipelinq\Service\Marketing\SegmentSettings;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
-use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
 use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\ObjectServiceTarget;
 use OCA\Pipelinq\Service\Support\PageCount;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
-use OCP\IAppConfig;
-use OCP\ICache;
-use OCP\ICacheFactory;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -78,7 +73,6 @@ use Throwable;
  */
 class SegmentService implements SegmentServiceInterface {
 	use PayloadToArray;
-	use ConfiguredRegisterSlug;
 	use ContainerObjectService;
 	use SavedPayloadId;
 	use PageCount;
@@ -92,28 +86,10 @@ class SegmentService implements SegmentServiceInterface {
 	private ?SegmentObjectStore $segmentStore = null;
 
 	/**
-	 * Default estimateSize cache TTL in seconds when the
-	 * `segment.estimate_ttl_seconds` app config key is unset.
-	 */
-	private const DEFAULT_ESTIMATE_TTL_SECONDS = 3600;
-
-	/**
 	 * Default contact schema slug used when no `contact_schema` app
 	 * config value is set. Matches the seed register slug.
 	 */
 	private const DEFAULT_CONTACT_SCHEMA_SLUG = 'contact';
-
-	/**
-	 * Default Segment schema slug used when no `segment_schema` app
-	 * config value is set.
-	 */
-	private const DEFAULT_SEGMENT_SCHEMA_SLUG = 'segment';
-
-	/**
-	 * Default register slug used when no `register` app config value is
-	 * set. Pipelinq's canonical register is also called `pipelinq`.
-	 */
-	private const DEFAULT_REGISTER_SLUG = 'pipelinq';
 
 	/**
 	 * Default customer schema slug used when no `customer_schema` /
@@ -152,9 +128,8 @@ class SegmentService implements SegmentServiceInterface {
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container DI container.
-	 * @param IAppConfig $appConfig Pipelinq app config.
+	 * @param SegmentSettings $settings The app-config slugs and the size-estimate cache.
 	 * @param SchemaMapService $schemaMapService Schema-slug map.
-	 * @param ICacheFactory $cacheFactory NC cache factory.
 	 * @param LoggerInterface $logger Logger.
 	 * @param SegmentSignalService $signals The derived fields a rule may also use.
 	 * @param SegmentRuleTree $ruleTree Reads stored rules as one group tree and measures its depth.
@@ -166,9 +141,8 @@ class SegmentService implements SegmentServiceInterface {
 	 */
 	public function __construct(
 		private ContainerInterface $container,
-		private IAppConfig $appConfig,
+		private SegmentSettings $settings,
 		private SchemaMapService $schemaMapService,
-		private ICacheFactory $cacheFactory,
 		private LoggerInterface $logger,
 		private SegmentSignalService $signals,
 		private SegmentRuleTree $ruleTree = new SegmentRuleTree(),
@@ -617,10 +591,7 @@ class SegmentService implements SegmentServiceInterface {
 		// Write-through the estimate cache so a subsequent estimateSize()
 		// call does not serve the pre-edit cached count for the remainder
 		// of its TTL.
-		$cache = $this->getEstimateCache();
-		if ($cache !== null) {
-			$cache->set('estimate:' . $segmentId, $estimated, $this->getEstimateTtl());
-		}
+		$this->settings->cacheEstimate(segmentId: $segmentId, count: $estimated);
 
 		return ['segment' => $saved, 'estimatedSize' => $estimated];
 	}//end persistSegmentUpdate()
@@ -734,9 +705,7 @@ class SegmentService implements SegmentServiceInterface {
 			payload: $payload,
 			id: $this->extractId(payload: $segment)
 		);
-		if ($saved === null) {
-			throw new RuntimeException('Pipelinq: the refreshed segment size could not be persisted.');
-		}
+		$this->segmentStore()->requireSaved(saved: $saved);
 
 		return $size;
 	}//end refreshSegmentSize()
@@ -750,7 +719,7 @@ class SegmentService implements SegmentServiceInterface {
 	 * @return array<string, mixed>|null Saved row or null on failure.
 	 */
 	private function saveSegmentObject(array $payload, ?string $id = null): ?array {
-		$register = $this->getRegisterSlug();
+		$register = $this->settings->registerSlug();
 		$schema = $this->getSegmentSchemaSlug();
 		$target = $this->objectTarget(register: $register, schema: $schema);
 		if ($target === null) {
@@ -769,7 +738,7 @@ class SegmentService implements SegmentServiceInterface {
 	 * @return array<int, array<string, mixed>> Plain payloads.
 	 */
 	private function loadEntities(string $schemaSlug, array $filters): array {
-		$register = $this->getRegisterSlug();
+		$register = $this->settings->registerSlug();
 		$target = $this->objectTarget(register: $register, schema: $schemaSlug);
 		if ($target === null) {
 			return [];
@@ -958,10 +927,7 @@ class SegmentService implements SegmentServiceInterface {
 	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segments-are-live-not-frozen-lists
 	 */
 	public function estimateSize(string $segmentId): int {
-		$cached = $this->readEstimateCache(
-			cache: $this->getEstimateCache(),
-			cacheKey: ('estimate:' . $segmentId)
-		);
+		$cached = $this->settings->cachedEstimate(segmentId: $segmentId);
 		if ($cached !== null) {
 			return $cached;
 		}
@@ -984,9 +950,6 @@ class SegmentService implements SegmentServiceInterface {
 	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segments-are-live-not-frozen-lists
 	 */
 	public function recomputeSize(string $segmentId): int {
-		$cache = $this->getEstimateCache();
-		$cacheKey = 'estimate:' . $segmentId;
-
 		$segment = $this->loadSegment(segmentId: $segmentId);
 		if ($segment === null) {
 			return 0;
@@ -1000,51 +963,10 @@ class SegmentService implements SegmentServiceInterface {
 
 		$count = $this->countMatchingEntities(rules: $rules, entityType: $entityType);
 
-		if ($cache !== null) {
-			$ttl = $this->getEstimateTtl();
-			$cache->set($cacheKey, $count, $ttl);
-		}
+		$this->settings->cacheEstimate(segmentId: $segmentId, count: $count);
 
 		return $count;
 	}//end recomputeSize()
-
-	/**
-	 * Read a cached estimate count, if present and int-like.
-	 *
-	 * Extracted from {@see estimateSize()} so it stays within the
-	 * complexity budget; behaviour is unchanged.
-	 *
-	 * @param ?ICache $cache The estimate cache, or null when unavailable.
-	 * @param string $cacheKey The cache key.
-	 *
-	 * @return int|null The cached count, or null on a cache miss / unavailable cache.
-	 */
-	private function readEstimateCache(?ICache $cache, string $cacheKey): ?int {
-		if ($cache === null) {
-			return null;
-		}
-
-		return $this->cachedCount(cached: $cache->get($cacheKey));
-	}//end readEstimateCache()
-
-	/**
-	 * A cached count as an int; null when the value is not a number.
-	 *
-	 * @param mixed $cached The cached value.
-	 *
-	 * @return int|null
-	 */
-	private function cachedCount(mixed $cached): ?int {
-		if (is_int($cached) === true) {
-			return $cached;
-		}
-
-		if (is_numeric($cached) === true) {
-			return (int)$cached;
-		}
-
-		return null;
-	}//end cachedCount()
 
 	/**
 	 * Count the entities of a type that match a rule tree.
@@ -1791,26 +1713,8 @@ class SegmentService implements SegmentServiceInterface {
 			return '';
 		}
 
-		return ($this->configuredSchemaSlug(keys: $source['keys']) ?? $source['default']);
+		return ($this->settings->configuredSlug(keys: $source['keys']) ?? $source['default']);
 	}//end resolveSchemaSlug()
-
-	/**
-	 * The first schema slug set under one of the app-config keys.
-	 *
-	 * @param array<int, string> $keys The app-config keys, in order.
-	 *
-	 * @return string|null The slug, or null when none is set.
-	 */
-	private function configuredSchemaSlug(array $keys): ?string {
-		foreach ($keys as $key) {
-			$slug = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, '');
-			if ($slug !== '') {
-				return $slug;
-			}
-		}
-
-		return null;
-	}//end configuredSchemaSlug()
 
 	/**
 	 * Load one Segment payload by UUID or slug.
@@ -1820,7 +1724,7 @@ class SegmentService implements SegmentServiceInterface {
 	 * @return array<string, mixed>|null The Segment as an array or null.
 	 */
 	private function loadSegment(string $segmentId): ?array {
-		$register = $this->getRegisterSlug();
+		$register = $this->settings->registerSlug();
 		$schema = $this->getSegmentSchemaSlug();
 		$target = $this->objectTarget(register: $register, schema: $schema);
 		if ($target === null) {
@@ -1858,7 +1762,7 @@ class SegmentService implements SegmentServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
 	 */
 	private function loadEntitiesForType(string $entityType, ?array $rules = null): array {
-		$register = $this->getRegisterSlug();
+		$register = $this->settings->registerSlug();
 		$schema = $this->resolveSchemaSlug(entityType: $entityType);
 		$target = $this->objectTarget(register: $register, schema: $schema);
 		if ($target === null) {
@@ -1981,17 +1885,12 @@ class SegmentService implements SegmentServiceInterface {
 	}//end entityRows()
 
 	/**
-	 * Resolve the Segment schema slug from app config.
+	 * The Segment schema slug from app config.
 	 *
 	 * @return string Schema slug.
 	 */
 	private function getSegmentSchemaSlug(): string {
-		$slug = $this->appConfig->getValueString(AppIdentity::APP_ID, 'segment_schema', '');
-		if ($slug !== '') {
-			return $slug;
-		}
-
-		return self::DEFAULT_SEGMENT_SCHEMA_SLUG;
+		return $this->settings->segmentSchemaSlug();
 	}//end getSegmentSchemaSlug()
 
 	/**
@@ -2061,58 +1960,6 @@ class SegmentService implements SegmentServiceInterface {
 
 		return null;
 	}//end extractEntityType()
-
-	/**
-	 * Resolve the estimateSize TTL from app config, with a 3600s default.
-	 *
-	 * @return int TTL seconds.
-	 */
-	private function getEstimateTtl(): int {
-		$configured = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			'segment.estimate_ttl_seconds',
-			(string)self::DEFAULT_ESTIMATE_TTL_SECONDS
-		);
-		if ($configured === '' || is_numeric($configured) === false) {
-			return self::DEFAULT_ESTIMATE_TTL_SECONDS;
-		}
-
-		$ttl = (int)$configured;
-		if ($ttl < 0) {
-			return self::DEFAULT_ESTIMATE_TTL_SECONDS;
-		}
-
-		return $ttl;
-	}//end getEstimateTtl()
-
-	/**
-	 * Build the distributed cache used for estimateSize, falling back
-	 * to the local cache if distributed is unavailable.
-	 *
-	 * @return ICache|null The cache, or null on initialisation failure.
-	 */
-	private function getEstimateCache(): ?ICache {
-		try {
-			if ($this->cacheFactory->isAvailable() === true) {
-				return $this->cacheFactory->createDistributed('pipelinq_segment_estimate');
-			}
-		} catch (Throwable $e) {
-			$this->logger->info(
-				'SegmentService.getEstimateCache: distributed cache unavailable',
-				['exception' => $e->getMessage()]
-			);
-		}
-
-		try {
-			return $this->cacheFactory->createLocal('pipelinq_segment_estimate');
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'SegmentService.getEstimateCache: local cache unavailable',
-				['exception' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end getEstimateCache()
 
 	/**
 	 * Resolve the OpenRegister SchemaMapper lazily.

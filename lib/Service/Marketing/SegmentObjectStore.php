@@ -25,6 +25,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Util\PayloadToArray;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -72,6 +73,21 @@ class SegmentObjectStore {
 
 		return $this->toArray(value: $saved);
 	}//end save()
+
+	/**
+	 * Refuse a save that answered null, so a caller cannot report a write that did not happen.
+	 *
+	 * @param array<string, mixed>|null $saved What save() answered.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the save failed.
+	 */
+	public function requireSaved(array|null $saved): void {
+		if ($saved === null) {
+			throw new RuntimeException('Pipelinq: the refreshed segment size could not be persisted.');
+		}
+	}//end requireSaved()
 
 	/**
 	 * Find one Segment, logging a miss.

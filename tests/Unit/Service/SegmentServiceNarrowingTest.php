@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\Marketing\ListQueryWhereCapability;
+use OCA\Pipelinq\Service\Marketing\SegmentSettings;
 use OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler;
 use OCA\Pipelinq\Service\Marketing\SegmentRuleTree;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
@@ -273,9 +274,8 @@ class SegmentServiceNarrowingTest extends TestCase {
 
 		return new SegmentService(
 			$container,
-			$appConfig,
+			new SegmentSettings($appConfig, $cacheFactory, $logger),
 			$this->createMock(SchemaMapService::class),
-			$cacheFactory,
 			$logger,
 			new NarrowingSignals(),
 			new SegmentRuleTree(),
