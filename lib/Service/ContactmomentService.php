@@ -25,12 +25,10 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\Contracts\ContactmomentServiceInterface;
 use OCA\Pipelinq\Util\EntityAccessorTrait;
+use OCA\Pipelinq\Util\RegisterWrite;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Files\NotPermittedException;
 use OCP\IGroupManager;
@@ -277,7 +275,7 @@ class ContactmomentService implements ContactmomentServiceInterface {
 		try {
 			$saved = $this->objectService->saveObject(
 				object: $payload,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $config['register'], schema: $config['schema']))
+				options: (new RegisterWrite(register: $config['register']))->saveOptions(schema: $config['schema'])
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
@@ -328,7 +326,7 @@ class ContactmomentService implements ContactmomentServiceInterface {
 		$objectService
 			->setRegister($config['register'])
 			->setSchema($config['schema'])
-			->deleteObject(new ObjectDeletion(uuid: $id));
+			->deleteObject((new RegisterWrite(register: $config['register']))->deletion(uuid: $id, schema: $config['schema']));
 
 		$this->logger->info(
 			'Contactmoment deleted',
