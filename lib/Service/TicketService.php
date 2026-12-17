@@ -55,6 +55,8 @@ use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Mcp\McpRecordUpdate;
 use OCA\Pipelinq\Mcp\McpTransition;
+use OCA\Pipelinq\Service\Support\TicketCaseSet;
+use OCA\Pipelinq\Service\Support\TicketClientMunicipality;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -69,6 +71,9 @@ use RuntimeException;
  * @SuppressWarnings(PHPMD.TooManyMethods) The same tool surface, one method per lifecycle transition.
  */
 class TicketService implements TicketServiceInterface {
+
+	use TicketCaseSet;
+	use TicketClientMunicipality;
 
 	/**
 	 * Every `format: date-time` property on the ticket schema.
@@ -341,75 +346,6 @@ class TicketService implements TicketServiceInterface {
 	}//end save()
 
 	/**
-	 * A new ticket without a municipality takes its client's. A municipality
-	 * given in the payload is kept, and without a client, a client without a
-	 * municipality or a client that cannot be read the payload is unchanged.
-	 *
-	 * @param array<string, mixed> $payload The new ticket's fields.
-	 *
-	 * @return array<string, mixed> The fields, with the client's municipality when it applies.
-	 *
-	 * @spec openspec/changes/requests-municipality-per-contact/specs/served-municipality/spec.md
-	 */
-	private function withClientMunicipality(array $payload): array {
-		$given = ($payload['municipality'] ?? null);
-		if (is_string($given) === true && trim($given) !== '') {
-			return $payload;
-		}
-
-		$clientId = ($payload['client'] ?? null);
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
-		if (is_string($clientId) === false || trim($clientId) === '' || $schema === '') {
-			return $payload;
-		}
-
-		$municipality = $this->municipalityOfClient(clientId: $clientId, schema: $schema);
-		if ($municipality !== null) {
-			$payload['municipality'] = $municipality;
-		}
-
-		return $payload;
-	}//end withClientMunicipality()
-
-	/**
-	 * The municipality of a client, or null when the client cannot be read or has none.
-	 *
-	 * @param string $clientId The client's id.
-	 * @param string $schema   The client schema.
-	 *
-	 * @return string|null
-	 */
-	private function municipalityOfClient(string $clientId, string $schema): ?string {
-		try {
-			$client = $this->getObjectService()->find(
-				id: $clientId,
-				options: new ObjectFindOptions(register: $this->getRegisterId(), schema: $schema)
-			);
-		} catch (\Throwable $e) {
-			$this->logger->info(
-				'Pipelinq: the client of a new ticket could not be read; its municipality is not copied',
-				['client' => $clientId, 'exception' => $e->getMessage()]
-			);
-			return null;
-		}
-
-		if ($client === null) {
-			return null;
-		}
-
-		$municipality = ($client->getObject()['municipality'] ?? null);
-		if (is_array($municipality) === true) {
-			$municipality = ($municipality['id'] ?? ($municipality['@self']['id'] ?? null));
-		}
-
-		if (is_string($municipality) === true && trim($municipality) !== '') {
-			return $municipality;
-		}
-
-		return null;
-	}//end municipalityOfClient()
-
-	/**
 	 * Refuse a write that omits a property its facet requires.
 	 *
 	 * Only fields listed in FACET_REQUIRED for the facet being written are
@@ -449,78 +385,6 @@ class TicketService implements TicketServiceInterface {
 
 		$this->assertCaseSet(payload: $payload);
 	}//end assertFacetFields()
-
-	/**
-	 * Refuse a case set that is not a set, or a primary outside it.
-	 *
-	 * Checked on EVERY write rather than only in the filing acts, because an
-	 * import, an API call and a flow write through here too, and a duplicate
-	 * that lands silently is a set that has stopped being one.
-	 *
-	 * @param array<string, mixed> $payload The ticket fields.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the set holds a duplicate, or the
-	 *   primary is not a member of it.
-	 *
-	 * @spec openspec/specs/contactmomenten/spec.md#requirement-one-reference-is-the-primary-one-and-it-is-named-req-cms-002
-	 */
-	private function assertCaseSet(array $payload): void {
-		$set = ($payload['caseReferences'] ?? null);
-		if (is_array($set) === false || $set === []) {
-			return;
-		}
-
-		$seen = $this->distinctCaseReferences(set: $set);
-		$this->assertPrimaryInCaseSet(payload: $payload, seen: $seen);
-	}//end assertCaseSet()
-
-	/**
-	 * The non-empty references of a case set, refusing a duplicate.
-	 *
-	 * @param array<mixed> $set The `caseReferences` set.
-	 *
-	 * @return array<int, string> The trimmed references.
-	 *
-	 * @throws InvalidArgumentException When the set holds a duplicate.
-	 */
-	private function distinctCaseReferences(array $set): array {
-		$seen = [];
-		foreach ($set as $reference) {
-			$reference = trim((string)$reference);
-			if ($reference === '') {
-				continue;
-			}
-
-			if (in_array($reference, $seen, true) === true) {
-				throw new InvalidArgumentException("caseReferences already holds {$reference}; a contact moment is filed on a case once.");
-			}
-
-			$seen[] = $reference;
-		}
-
-		return $seen;
-	}//end distinctCaseReferences()
-
-	/**
-	 * Refuse a primary case reference that is not a member of the set.
-	 *
-	 * @param array<string, mixed> $payload The ticket fields.
-	 * @param array<int, string>   $seen    The trimmed references of the set.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the primary is not a member of the set.
-	 */
-	private function assertPrimaryInCaseSet(array $payload, array $seen): void {
-		$primary = trim((string)($payload['primaryCaseReference'] ?? ''));
-		if ($primary !== '' && in_array($primary, $seen, true) === false) {
-			throw new InvalidArgumentException(
-				"primaryCaseReference {$primary} is not one of the cases this contact moment is filed on."
-			);
-		}
-	}//end assertPrimaryInCaseSet()
 
 	/**
 	 * Repair OpenRegister's read-side artefacts before a write.

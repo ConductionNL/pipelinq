@@ -938,20 +938,6 @@ class ComplianceService implements ComplianceServiceInterface {
 	}//end getConsentRecordSchemaSlug()
 
 	/**
-	 * Resolve the BlastDelivery schema slug from app config.
-	 *
-	 * @return string Schema slug.
-	 */
-	private function getBlastDeliverySchemaSlug(): string {
-		$slug = $this->appConfig->getValueString(AppIdentity::APP_ID, 'blast_delivery_schema', '');
-		if ($slug !== '') {
-			return $slug;
-		}
-
-		return self::DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG;
-	}//end getBlastDeliverySchemaSlug()
-
-	/**
 	 * Extract the canonical id from an OpenRegister entity payload.
 	 *
 	 * @param array<string, mixed> $payload Entity payload.
