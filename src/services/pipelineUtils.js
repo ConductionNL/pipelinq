@@ -145,6 +145,31 @@ export function getDaysAge(item) {
 }
 
 /**
+ * Days an item has been in its current stage, from the moment it entered it
+ * (`stageEnteredAt`, written on every stage change). Falls back to the last
+ * modification for items that predate that stamp; 0 when neither exists.
+ *
+ * @param {object} item The lead or request.
+ * @return {number} Whole days elapsed.
+ * @spec openspec/specs/lead-management/spec.md
+ */
+export function getDaysInStage(item) {
+	const since = item.stageEnteredAt || item._dateModified || item['@self']?.updated
+	return since ? wholeDaysSince(since) : 0
+}
+
+/**
+ * Whole days from a timestamp until now; 0 for an unreadable or future one.
+ *
+ * @param {string} stamp An ISO timestamp.
+ * @return {number} Whole days elapsed.
+ */
+function wholeDaysSince(stamp) {
+	const days = Math.floor((Date.now() - new Date(stamp).getTime()) / 86400000)
+	return days > 0 ? days : 0
+}
+
+/**
  * Resolve the stale-threshold (days) from the Pipelinq settings config.
  * Falls back to 14 when the value is missing or unparseable so consumers
  * never need to special-case an empty store.

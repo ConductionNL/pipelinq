@@ -89,7 +89,12 @@
 					class="pipeline-card__age"
 					:class="{ 'pipeline-card__age--stale': isStaleItem }">
 					{{
-						n('pipelinq', '%n day in stage', '%n days in stage', daysAge)
+						n(
+							'pipelinq',
+							'%n day in stage',
+							'%n days in stage',
+							daysInStage,
+						)
 					}}
 				</span>
 				<span
@@ -111,7 +116,7 @@
 			<span v-if="item.assignee" class="card-assignee">
 				{{ item.assignee }}
 			</span>
-			<span v-if="daysAge > 0" class="aging-badge" :class="agingClass">
+			<span v-if="daysInStage > 0" class="aging-badge" :class="agingClass">
 				{{ agingLabel }} {{ t('pipelinq', 'in stage') }}
 			</span>
 			<span
@@ -183,6 +188,7 @@ import {
 	formatAge,
 	getAgingClass,
 	getDaysAge,
+	getDaysInStage,
 	getStaleThreshold,
 	resolveObjectType,
 } from '../../services/pipelineUtils.js'
@@ -393,7 +399,7 @@ export default {
 			return !!(
 				this.item.value
 				|| this.item.assignee
-				|| this.daysAge > 0
+				|| this.daysInStage > 0
 				|| this.isStaleItem
 				|| this.item.expectedCloseDate
 			)
@@ -468,17 +474,26 @@ export default {
 		},
 
 		/**
+		 * Days in the current stage, counted from the stage change.
+		 *
+		 * @spec openspec/specs/lead-management/spec.md
+		 */
+		daysInStage() {
+			return getDaysInStage(this.item)
+		},
+
+		/**
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-pipeline-ui/tasks.md#task-34
 		 */
 		agingClass() {
-			return getAgingClass(this.daysAge)
+			return getAgingClass(this.daysInStage)
 		},
 
 		/**
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-pipeline-ui/tasks.md#task-35
 		 */
 		agingLabel() {
-			return formatAge(this.daysAge)
+			return formatAge(this.daysInStage)
 		},
 
 		/**

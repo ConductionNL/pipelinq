@@ -661,7 +661,7 @@ import { stageLimit } from '../../services/pipelinePayload.js'
 import {
 	formatAge,
 	getAgingClass,
-	getDaysAge,
+	getDaysInStage,
 	isStale,
 	pipelineEntitySlugs,
 	pipelineOptionLabel,
@@ -1218,7 +1218,7 @@ export default {
 				value: (item) => Number(item.value) || 0,
 				dueDate: (item) => item.expectedCloseDate || item.occurredAt || '',
 				priority: (item) => priorityOrder[item.priority] ?? 2,
-				age: (item) => getDaysAge(item),
+				age: (item) => getDaysInStage(item),
 			}
 			return keys[sortBy] || null
 		},
@@ -2050,11 +2050,11 @@ export default {
 		},
 
 		getItemAgingClass(item) {
-			return getAgingClass(getDaysAge(item))
+			return getAgingClass(getDaysInStage(item))
 		},
 
 		getItemAgeLabel(item) {
-			return formatAge(getDaysAge(item))
+			return formatAge(getDaysInStage(item))
 		},
 
 		/**
