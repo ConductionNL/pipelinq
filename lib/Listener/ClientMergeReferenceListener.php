@@ -130,23 +130,6 @@ class ClientMergeReferenceListener implements IEventListener {
 	}//end handleOne()
 
 	/**
-	 * The name of a record, or its uuid when it has none.
-	 *
-	 * @param string $uuid The record.
-	 *
-	 * @return string
-	 */
-	private function nameOf(string $uuid): string {
-		$record = $this->objects->find(id: $uuid, options: new ObjectFindOptions(render: false, audit: false), _rbac: false, _multitenancy: false);
-		$name = trim((string)($record?->getObject()['name'] ?? ''));
-		if ($name === '') {
-			return $uuid;
-		}
-
-		return $name;
-	}//end nameOf()
-
-	/**
 	 * Whether a record is a client or a contact, by its schema.
 	 *
 	 * @param ObjectEntityInterface|null $record The record.

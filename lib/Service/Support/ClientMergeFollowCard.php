@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Listener\MergeMove;
 use Throwable;
 
@@ -69,4 +70,21 @@ trait ClientMergeFollowCard {
 			);
 		}
 	}//end followCard()
+
+	/**
+	 * The name of a record, or its uuid when it has none.
+	 *
+	 * @param string $uuid The record.
+	 *
+	 * @return string
+	 */
+	private function nameOf(string $uuid): string {
+		$record = $this->objects->find(id: $uuid, options: new ObjectFindOptions(render: false, audit: false), _rbac: false, _multitenancy: false);
+		$name = trim((string)($record?->getObject()['name'] ?? ''));
+		if ($name === '') {
+			return $uuid;
+		}
+
+		return $name;
+	}//end nameOf()
 }//end trait
