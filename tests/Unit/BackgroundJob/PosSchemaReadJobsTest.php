@@ -23,13 +23,13 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
+use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\BackgroundJob\GenerateZReportJob;
 use OCA\Pipelinq\BackgroundJob\PosRetryBackoffJob;
 use OCA\Pipelinq\Service\PosBookkeepingService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
@@ -88,8 +88,10 @@ final class PosSchemaReadJobsTest extends TestCase {
 				return $this->rows;
 			}
 		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($objects);
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			static fn (array $config = []): array => $objects->findAll(config: $config)
+		);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
@@ -101,7 +103,7 @@ final class PosSchemaReadJobsTest extends TestCase {
 			$this->createMock(ITimeFactory::class),
 			$appConfig,
 			$this->createMock(PosBookkeepingService::class),
-			$container,
+			$objectService,
 			$logger
 		);
 	}//end job()
