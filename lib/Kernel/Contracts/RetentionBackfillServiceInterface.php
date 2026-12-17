@@ -33,7 +33,7 @@ namespace OCA\Pipelinq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface RetentionMetadataBackfillServiceInterface {
+interface RetentionBackfillServiceInterface {
 
 	/**
 	 * Apply retention metadata to every record of the schemas named by the given

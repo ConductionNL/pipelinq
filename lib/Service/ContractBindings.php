@@ -215,7 +215,7 @@ use OCA\Pipelinq\Kernel\Contracts\RegisterAccessSyncInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RenewalEngineServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ReportingServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RetentionMetadataBackfillServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RetentionBackfillServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RoadmapFeatureCatalogInterface;
 use OCA\Pipelinq\Kernel\Contracts\RoutingServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SatisfactionAggregationServiceInterface;
@@ -577,7 +577,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(RenewalEngineServiceInterface::class, RenewalEngineService::class);
 		$context->registerServiceAlias(ReportingServiceInterface::class, ReportingService::class);
 		$context->registerServiceAlias(ContactReportServiceInterface::class, ContactReportService::class);
-		$context->registerServiceAlias(RetentionMetadataBackfillServiceInterface::class, RetentionMetadataBackfillService::class);
+		$context->registerServiceAlias(RetentionBackfillServiceInterface::class, RetentionMetadataBackfillService::class);
 		$context->registerServiceAlias(RoadmapFeatureCatalogInterface::class, RoadmapFeatureCatalog::class);
 		$context->registerServiceAlias(RoutingServiceInterface::class, RoutingService::class);
 		$context->registerServiceAlias(SatisfactionAggregationServiceInterface::class, SatisfactionAggregationService::class);
