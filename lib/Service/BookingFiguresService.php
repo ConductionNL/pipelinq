@@ -459,7 +459,12 @@ class BookingFiguresService implements BookingFiguresServiceInterface {
 	 * @return string Empty when unconfigured; OpenRegister is then not called unscoped.
 	 */
 	private function registerId(): string {
-		return $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		if ($register === '') {
+			$this->logger->debug('Pipelinq: no register configured, booking figures stay empty');
+		}
+
+		return $register;
 	}//end registerId()
 
 	/**
