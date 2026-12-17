@@ -38,7 +38,7 @@ class ReassignmentRequestTest extends TestCase
 	 * @return ReassignmentRequest The subject.
 	 */
 	private function subject(array $params): ReassignmentRequest {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -52,8 +52,8 @@ class ReassignmentRequestTest extends TestCase
 	 * @return void
 	 */
 	public function testExplicitAssigneeWins(): void {
-		$result = $this->subject(['assignee' => 'bob', 'assigneeType' => 'group', 'assigneeUserId' => 'x'])->assignee();
-		$this->assertSame(['bob', 'group'], $result);
+		$result = $this->subject(params: ['assignee' => 'bob', 'assigneeType' => 'group', 'assigneeUserId' => 'x'])->assignee();
+		$this->assertSame(expected: ['bob', 'group'], actual: $result);
 	}//end testExplicitAssigneeWins()
 
 	/**
@@ -62,7 +62,7 @@ class ReassignmentRequestTest extends TestCase
 	 * @return void
 	 */
 	public function testFormUserField(): void {
-		$this->assertSame(['alice', 'user'], $this->subject(['assigneeUserId' => 'alice'])->assignee());
+		$this->assertSame(expected: ['alice', 'user'], actual: $this->subject(params: ['assigneeUserId' => 'alice'])->assignee());
 	}//end testFormUserField()
 
 	/**
@@ -71,7 +71,7 @@ class ReassignmentRequestTest extends TestCase
 	 * @return void
 	 */
 	public function testFormGroupField(): void {
-		$this->assertSame(['sales', 'group'], $this->subject(['assigneeGroupId' => 'sales'])->assignee());
+		$this->assertSame(expected: ['sales', 'group'], actual: $this->subject(params: ['assigneeGroupId' => 'sales'])->assignee());
 	}//end testFormGroupField()
 
 	/**
@@ -80,6 +80,6 @@ class ReassignmentRequestTest extends TestCase
 	 * @return void
 	 */
 	public function testNothingNamed(): void {
-		$this->assertSame(['', ''], $this->subject([])->assignee());
+		$this->assertSame(expected: ['', ''], actual: $this->subject(params: [])->assignee());
 	}//end testNothingNamed()
 }//end class
