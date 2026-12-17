@@ -167,14 +167,108 @@ test('request list surfaces the priority column', async ({ page }) => {
 })
 
 // @e2e openspec/specs/request-management/spec.md#request-status-distribution-on-dashboard
-test('requests by status widget on dashboard', async ({ page }) => {
-	// The request-status distribution widget lives on the Operational overview
-	// dashboard (#/operational), not the landing Commercial overview — the IA
-	// restructure split the dashboards by audience.
-	await page.goto('/apps/pipelinq/operational')
-	await expect(
-		page.locator('#content-vue').getByText('Requests by Status').first(),
-	).toBeVisible({ timeout: 15000 })
+test('the requests by status widget counts a status per request and follows a status change', async ({
+	page,
+}) => {
+	// The widget lives on the Operational overview dashboard (#/operational).
+	// Its numbers are read before and after three requests are made, so the
+	// seeded demo requests do not matter: only the difference is asserted.
+	test.setTimeout(150_000)
+	const OR = '/index.php/apps/openregister/api/objects/pipelinq/ticket'
+	const stamp = `sd${Date.now().toString(36)}`
+	const call = async (
+		method: string,
+		path: string,
+		body?: unknown,
+	): Promise<{ status: number; id: string }> =>
+		await page.evaluate(
+			async ({ method, path, body }) => {
+				const res = await fetch(path, {
+					method,
+					headers: {
+						'Content-Type': 'application/json',
+						requesttoken: (window as any).OC?.requestToken || '',
+						'OCS-APIREQUEST': 'true',
+					},
+					body: body === undefined ? undefined : JSON.stringify(body),
+				})
+				let id = ''
+				try {
+					const json = await res.json()
+					id = String(json?.id || json?.['@self']?.id || '')
+				} catch {
+					/* no body */
+				}
+				return { status: res.status, id }
+			},
+			{ method, path, body },
+		)
+	const bar = (label: string) =>
+		page
+			.locator('#cn-widget-wrapper-content-requests-by-status')
+			.locator('[data-testid="cn-chart-widget-bar-row"]')
+			.filter({
+				has: page.locator('.cn-chart-widget__bar-label', {
+					hasText: new RegExp(`^\\s*${label}\\s*$`),
+				}),
+			})
+	/** The count the widget shows for one status label (0 when no bar). */
+	const shown = async (label: string): Promise<number> => {
+		await page.goto('/apps/pipelinq/operational')
+		await expect(
+			page.locator('#cn-widget-wrapper-content-requests-by-status'),
+		).toBeVisible({ timeout: 30000 })
+		await expect(
+			page.locator(
+				'#cn-widget-wrapper-content-requests-by-status [data-testid="cn-chart-widget-bar-list"]',
+			),
+		).toBeVisible({ timeout: 30000 })
+		// The list is drawn once its data has arrived: wait for a first bar.
+		await expect(
+			page
+				.locator('#cn-widget-wrapper-content-requests-by-status')
+				.locator('[data-testid="cn-chart-widget-bar-row"]')
+				.first(),
+		).toBeVisible({ timeout: 30000 })
+		if ((await bar(label).count()) === 0) {
+			return 0
+		}
+		const text = await bar(label)
+			.locator('.cn-chart-widget__bar-value')
+			.innerText()
+		return Number(text.trim())
+	}
+
+	await openApp(page)
+	const newBefore = await shown('New')
+	const progressBefore = await shown('In progress')
+
+	const ids: string[] = []
+	try {
+		for (const key of ['A', 'B', 'C']) {
+			const made = await call('POST', OR, {
+				title: `Verzoek ${stamp} ${key}`,
+				ticketType: 'request',
+			})
+			expect(made.status).toBeLessThan(300)
+			ids.push(made.id)
+		}
+		expect(await shown('New')).toBe(newBefore + 3)
+		expect(await shown('In progress')).toBe(progressBefore)
+
+		// One request moves on: the chart moves it from New to In progress.
+		const moved = await call('PATCH', `${OR}/${ids[0]}`, {
+			status: 'in_progress',
+		})
+		expect(moved.status).toBeLessThan(300)
+		expect(await shown('New')).toBe(newBefore + 2)
+		expect(await shown('In progress')).toBe(progressBefore + 1)
+	} finally {
+		await openApp(page)
+		for (const id of ids) {
+			await call('DELETE', `${OR}/${id}`)
+		}
+	}
 })
 
 // @e2e openspec/specs/request-management/spec.md#request-card-displays-key-information
