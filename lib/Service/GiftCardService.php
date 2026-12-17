@@ -384,6 +384,8 @@ class GiftCardService implements GiftCardServiceInterface {
 	 * @param GiftCardRedemption   $redemption The redemption.
 	 *
 	 * @return array{amountApplied: float, balanceAfter: float, changeAmount: float, status: string}
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) GiftCardDebit::fromBalance() is the value object's named constructor.
 	 */
 	private function applyDebit(array $card, GiftCardRedemption $redemption): array {
 		$debit = GiftCardDebit::fromBalance(balance: (float)($card['currentBalance'] ?? 0), amount: $redemption->amount);

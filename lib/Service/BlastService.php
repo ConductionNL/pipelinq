@@ -720,6 +720,8 @@ class BlastService implements BlastServiceInterface {
 	 * @return array{data: array<int, array<string, mixed>>, pagination: array{page: int, limit: int, total: int, pages: int}}
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ListPage::clamped() is the value object's named constructor.
 	 */
 	public function listBlasts(?string $status, int $page, int $limit): array {
 		$window = ListPage::clamped(page: $page, limit: $limit);
@@ -987,6 +989,8 @@ class BlastService implements BlastServiceInterface {
 	 * @return array{data: array<int, array<string, mixed>>, pagination: array{page: int, limit: int, total: int, pages: int}}
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ListPage::clamped() is the value object's named constructor.
 	 */
 	public function listDeliveriesForBlast(string $blastId, int $page, int $limit): array {
 		$window = ListPage::clamped(page: $page, limit: $limit);

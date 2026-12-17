@@ -94,6 +94,8 @@ class PhoneHistoryService implements PhoneHistoryServiceInterface {
 	 *         tickets, each with `_phoneMatch` set to exact or possible.
 	 *
 	 * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.4
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PhoneNeedles is a pure stateless helper.
 	 */
 	public function findTickets(string $raw, ?string $orgId = null): array {
 		$e164 = $this->phoneNormaliser->normaliseForOrg($raw, $orgId)['e164'];

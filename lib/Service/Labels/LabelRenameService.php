@@ -382,6 +382,8 @@ class LabelRenameService implements LabelRenameServiceInterface {
 	 * @param array{schema: string, field: string, row: array<string, mixed>} $item   The item's schema slug, the field holding the names, and the item.
 	 *
 	 * @return boolean True when the item was written.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) LockedRecord::isLocked() is a pure stateless helper.
 	 */
 	private function rewriteOne(array $rename, array $item): bool {
 		['schema' => $schema, 'field' => $field, 'row' => $row] = $item;

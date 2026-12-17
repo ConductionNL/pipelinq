@@ -146,6 +146,8 @@ class ConvertRequestToCaseNode implements ICallFlowNode {
 	 * @throws RuntimeException With the reason a request was not converted.
 	 *
 	 * @spec openspec/specs/request-management/spec.md#requirement-request-to-case-conversion-v1
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HandoverNodeItems is the shared, pure item reader of the handover nodes.
 	 */
 	#[Override]
 	public function execute(FlowNodeCall $call): array {

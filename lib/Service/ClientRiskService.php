@@ -265,6 +265,8 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 * @return bool Whether the client was written.
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) LockedRecord::isLocked() is a pure stateless helper.
 	 */
 	public function store(array $client, array $risk, string $register, string $schema): bool {
 		if ($this->riskUnchanged(stored: ($client['churnRisk'] ?? null), risk: $risk) === true) {

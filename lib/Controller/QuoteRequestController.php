@@ -78,6 +78,8 @@ class QuoteRequestController extends Controller {
 	 * @return JSONResponse `{id, title, url}` of the new request, or the refusal.
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) QuoteRequestConversion holds the pure quote-to-request rules.
 	 */
 	#[NoAdminRequired]
 	public function create(string $id, bool $force=false): JSONResponse {

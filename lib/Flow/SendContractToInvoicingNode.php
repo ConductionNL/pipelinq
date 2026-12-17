@@ -146,6 +146,8 @@ class SendContractToInvoicingNode implements ICallFlowNode {
 	 * @throws RuntimeException With the reason a contract was not sent.
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-contract-to-invoicing-handoff-emit
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HandoverNodeItems is the shared, pure item reader of the handover nodes.
 	 */
 	#[Override]
 	public function execute(FlowNodeCall $call): array {
