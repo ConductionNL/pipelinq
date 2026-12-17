@@ -30,6 +30,7 @@ use Psr\Log\LoggerInterface;
  * Whether portaliq is installed is read from its application class.
  *
  * @covers \OCA\Pipelinq\Service\CampaignSiteTraffic
+ * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
 class CampaignSiteTrafficTest extends TestCase {
 

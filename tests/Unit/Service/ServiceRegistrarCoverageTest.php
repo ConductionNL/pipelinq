@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Service\Gdpr\PipelinqApRegulatorEscalateProvider
  * @uses   \OCA\Pipelinq\Service\AppointmentServiceFactories
  * @uses   \OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider
+ * @uses   \OCA\Pipelinq\Service\Gdpr\DeferredBsnIdentityVerifyProvider
  *
  * @spec openspec/specs/avg-or-seam-bindings/spec.md
  */

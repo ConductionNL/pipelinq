@@ -79,6 +79,8 @@ class FakeCloseDatesObjectService {
  * set is overwritten and open leads are left alone.
  *
  * @covers \OCA\Pipelinq\Repair\BackfillLeadCloseDates
+ * @uses   \OCA\Pipelinq\Repair\Support\SchemaWriteTarget
+ * @uses   \OCA\Pipelinq\Service\Support\CastingSerialisedToArray
  */
 class BackfillLeadCloseDatesTest extends TestCase {
 

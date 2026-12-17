@@ -28,6 +28,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Pipelinq\Listener\QuoteNotificationListener
+ * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
  */
 class QuoteNotificationListenerTest extends TestCase {
 	/** @var array<int, array{0: string, 1: string, 2: array<string, mixed>}> */
