@@ -1,0 +1,244 @@
+<?php
+
+/**
+ * Pipelinq PortalClientCollections.
+ *
+ * The client portal collections: requests, complaints, contracts, organisation and contact moments.
+ *
+ * @category Util
+ * @package  OCA\Pipelinq\Service\Support
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Service\Support;
+
+/**
+ * The client portal collections: requests, complaints, contracts, organisation and contact moments.
+ *
+ * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
+ */
+trait PortalClientCollections {
+
+	/**
+	 * The organisation's requests, scoped to its client id.
+	 * @return array<string, mixed>
+	 */
+	private function clientRequestsCollection(): array {
+		return [
+			'id' => 'clientRequests',
+			'register' => self::REGISTER,
+			'schema' => 'ticket',
+			// Narrowing filter on the supertype discriminator: only the
+			// subject's REQUEST tickets. Merged before the scope filter, so
+			// it can only subset the subject's own rows, never widen them.
+			'filter' => ['ticketType' => 'request'],
+			'scopeField' => 'client',
+			'scopeClaim' => 'clientId',
+			'label' => 'Verzoeken van je organisatie',
+			'listable' => true,
+			// Read-side field projection (the DATA authority): only these
+			// client-safe fields (+ identifiers) leave the server. The
+			// back-office `assignee`, `pipeline`, `stage` and `contact`
+			// fields are dropped here — columns alone are presentation-only
+			// and would NOT stop them being returned. `priority` is shown
+			// to the organisation on purpose (client-request-priority: the
+			// response time in its SLA depends on it, board conduction/
+			// PtTickets draws it), on this collection only.
+			// `ticket` is a supertype, so it also carries the complaint and
+			// contactmoment properties; this whitelist is what keeps them
+			// out of the request surface.
+			// `customerMessage` is the handler's message to the customer
+			// (pipelinq#2074); the internal `notes` stay behind.
+			'fields' => [
+				// The ticket number the organisation quotes (client-request-reference, board conduction/PtTicket 'Nummer').
+				'reference',
+				'title',
+				'category',
+				'status',
+				'description',
+				'occurredAt',
+				'customerMessage',
+				'priority',
+				// The handler's first name only (client-request-handler); the uid in `assignee` stays back.
+				'handlerName',
+				// How far the agreed term has run, as a summary only (client-request-agreement); slaStatus stays back.
+				'agreement',
+				// When the organisation first answered (client-request-first-response); a moment, no actor.
+				'firstResponseAt',
+				// The customer's own 1-5 rating from the survey about this ticket (client-request-satisfaction).
+				'satisfaction',
+				// The names of the client's contacts who follow the ticket (client-request-followers); contact UUIDs and `followers` stay back.
+				'followerNames',
+				// What the ticket belongs to, as words (client-request-relations); `environment` and `contract` stay back.
+				'relations',
+			],
+			// Contribution-manifest-v3 UI (ADR-063), presentation-only:
+			// a column set, a detail layout, and a newest-first sort,
+			// over the projected fields above.
+			'columns' => [
+				['field' => 'title', 'label' => 'Onderwerp'],
+				['field' => 'category', 'label' => 'Categorie', 'valueLabels' => self::CATEGORY_LABELS],
+				['field' => 'priority', 'label' => 'Prioriteit', 'render' => 'badge', 'valueLabels' => self::PRIORITY_LABELS],
+				['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
+				['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
+				// How far the agreed term has run, as a bar (portaliq render 'meter', board conduction/PtTickets).
+				['field' => 'agreement', 'label' => 'Afspraak', 'render' => 'meter'],
+			],
+			'detail' => [
+				'layout' => 'card',
+				'fields' => [
+					'reference',
+					'title',
+					'category',
+					'priority',
+					'status',
+					'handlerName',
+					'description',
+					'occurredAt',
+					'firstResponseAt',
+					'customerMessage',
+					'agreement',
+					'followerNames',
+					'relations',
+				],
+			],
+			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
+			// The words the ticket card shows for a field without a column.
+			'fieldConfigs' => [
+				'reference'       => ['label' => 'Nummer'],
+				'category'        => ['label' => 'Categorie', 'valueLabels' => self::CATEGORY_LABELS],
+				'handlerName'     => ['label' => 'Behandelaar'],
+				'firstResponseAt' => ['label' => 'Eerste antwoord', 'format' => 'date'],
+				'followerNames'   => ['label' => 'Volgers'],
+				// Rows of a title over one line (portaliq detail-link-rows); the portal routes each kind.
+				'relations'       => ['label' => 'Hoort bij', 'format' => 'links'],
+			],
+			// The conversation on one ticket (board conduction/PtTicket):
+			// read only after the ticket is proven to be the organisation's.
+			'messages' => ['label' => 'Gesprek', 'provider' => 'requestMessages'],
+			// Every status the ticket took, with the moment (board
+			// conduction/PtTicket 'Tijdlijn'). Read server-side from the
+			// ticket's statusChanges, which hold no actor; the field itself
+			// stays out of the projection above.
+			'timeline' => ['label' => 'Tijdlijn', 'provider' => 'requestTimeline'],
+		];
+	}//end clientRequestsCollection()
+
+	/**
+	 * The organisation's complaints, scoped to its client id.
+	 * @return array<string, mixed>
+	 */
+	private function clientComplaintsCollection(): array {
+		return [
+			'id' => 'clientComplaints',
+			'register' => self::REGISTER,
+			'schema' => 'ticket',
+			// Only the subject's COMPLAINT tickets (see clientRequests).
+			'filter' => ['ticketType' => 'complaint'],
+			'scopeField' => 'client',
+			'scopeClaim' => 'clientId',
+			'label' => 'Klachten van je organisatie',
+			'listable' => true,
+			// This collection was UNPROJECTED while it read the narrow
+			// `complaint` schema. `ticket` is a supertype whose property set
+			// is a strict superset of it, so leaving it unprojected would
+			// newly hand the client the contactmoment CTI internals
+			// (recording URL, disposition notes, caller numbers), the
+			// internal `notes` and the back-office assignee/pipeline/stage
+			// fields. The whitelist below restores the pre-unification
+			// surface: complaint facts only.
+			'fields' => [
+				'title',
+				'complaintCategory',
+				'status',
+				'description',
+				'occurredAt',
+				'customerMessage',
+			],
+		];
+	}//end clientComplaintsCollection()
+
+	/**
+	 * The organisation's sales contracts, scoped to its client id.
+	 * @return array<string, mixed>
+	 */
+	private function clientContractsCollection(): array {
+		return [
+			'id' => 'clientContracts',
+			'register' => self::REGISTER,
+			'schema' => 'salesContract',
+			'scopeField' => 'clientRef',
+			'scopeClaim' => 'clientId',
+			'label' => 'Contracten',
+			'listable' => true,
+		];
+	}//end clientContractsCollection()
+
+	/**
+	 * The organisation's own record, for its billing address (board commonground/PtInvoices
+	 * 'Factuuradres'). Scoped on the row's own id, so a contact person reads only the
+	 * organisation their clientId claim names, and projected to the address facts.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	private function clientOrganisationCollection(): array {
+		return [
+			'id' => 'clientOrganisation',
+			'register' => self::REGISTER,
+			'schema' => 'client',
+			'scopeField' => 'id',
+			'scopeClaim' => 'clientId',
+			'label' => 'Organisatie',
+			'listable' => true,
+			// The address card only. Account owner, lifecycle, segment, notes,
+			// churn risk and the other back-office fields stay server-side.
+			'fields' => [
+				'name',
+				'address',
+				'email',
+			],
+		];
+	}//end clientOrganisationCollection()
+
+	/**
+	 * The organisation's contactmomenten, field-projected so back-office internals never reach the client.
+	 * @return array<string, mixed>
+	 */
+	private function clientContactmomentsCollection(): array {
+		return [
+			'id' => 'clientContactmoments',
+			'register' => self::REGISTER,
+			'schema' => 'ticket',
+			// Only the subject's CONTACTMOMENT tickets (see clientRequests).
+			'filter' => ['ticketType' => 'interaction'],
+			'scopeField' => 'client',
+			'scopeClaim' => 'clientId',
+			'label' => 'Contactmomenten',
+			'listable' => true,
+			// Client-safe interaction facts only. The internal `notes`, raw
+			// `channelMetadata`, `duration`, `assignee` identity, the
+			// `parentTicket` backlink and the CTI call internals (recording
+			// URL, disposition notes) all stay server-side.
+			'fields' => [
+				'title',
+				'channel',
+				'outcome',
+				'occurredAt',
+			],
+		];
+	}//end clientContactmomentsCollection()
+}//end trait
