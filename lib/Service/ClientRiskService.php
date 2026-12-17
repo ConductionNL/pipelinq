@@ -493,7 +493,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 			return [];
 		}
 
-		return $this->once(signal: 'no-recent-contact', schema: 'ticket', records: array_filter([$record]), always: true);
+		return $this->reason(signal: 'no-recent-contact', schema: 'ticket', records: array_filter([$record]));
 	}//end quietReasons()
 
 	/**
@@ -524,17 +524,29 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 * @param string             $signal  The signal.
 	 * @param string             $schema  The schema of the records.
 	 * @param array<int,string>  $records The records behind it.
-	 * @param bool               $always  Whether it counts without records.
 	 *
 	 * @return array<int,array{signal:string, points:int, schema:string, records:array<int,string>}>
 	 */
-	private function once(string $signal, string $schema, array $records, bool $always = false): array {
-		if ($records === [] && $always === false) {
+	private function once(string $signal, string $schema, array $records): array {
+		if ($records === []) {
 			return [];
 		}
 
-		return [['signal' => $signal, 'points' => $this->weight(signal: $signal), 'schema' => $schema, 'records' => array_values($records)]];
+		return $this->reason(signal: $signal, schema: $schema, records: $records);
 	}//end once()
+
+	/**
+	 * One reason worth the signal's weight, also when it has no records.
+	 *
+	 * @param string             $signal  The signal.
+	 * @param string             $schema  The schema of the records.
+	 * @param array<int,string>  $records The records behind it, possibly none.
+	 *
+	 * @return array<int,array{signal:string, points:int, schema:string, records:array<int,string>}>
+	 */
+	private function reason(string $signal, string $schema, array $records): array {
+		return [['signal' => $signal, 'points' => $this->weight(signal: $signal), 'schema' => $schema, 'records' => array_values($records)]];
+	}//end reason()
 
 	/**
 	 * One reason worth the signal's weight per record, up to its cap.
