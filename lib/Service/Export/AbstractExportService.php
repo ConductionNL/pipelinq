@@ -204,6 +204,8 @@ abstract class AbstractExportService {
 	 * Current time as an ISO 8601 string.
 	 *
 	 * @return string The current timestamp.
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-001
 	 */
 	protected function now(): string {
 		return (new DateTimeImmutable())->format(DATE_ATOM);
