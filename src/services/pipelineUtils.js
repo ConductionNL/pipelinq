@@ -155,9 +155,18 @@ export function getDaysAge(item) {
  */
 export function getDaysInStage(item) {
 	const since = item.stageEnteredAt || item._dateModified || item['@self']?.updated
-	if (!since) return 0
-	const days = Math.floor((Date.now() - new Date(since).getTime()) / 86400000)
-	return Number.isFinite(days) && days > 0 ? days : 0
+	return since ? wholeDaysSince(since) : 0
+}
+
+/**
+ * Whole days from a timestamp until now; 0 for an unreadable or future one.
+ *
+ * @param {string} stamp An ISO timestamp.
+ * @return {number} Whole days elapsed.
+ */
+function wholeDaysSince(stamp) {
+	const days = Math.floor((Date.now() - new Date(stamp).getTime()) / 86400000)
+	return days > 0 ? days : 0
 }
 
 /**
