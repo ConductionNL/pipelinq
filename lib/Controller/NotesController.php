@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NoteEventServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\NotesServiceInterface;
@@ -37,7 +38,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Wires the collaborators a notes
  *  endpoint legitimately needs (notes + event services, session, l10n, logger,
- *  group manager, settings, ticket resolver, OR container); splitting them would
+ *  group manager, settings, ticket resolver, OpenRegister object service); splitting them would
  *  add indirection without reducing real coupling.
  *
  * @spec openspec/specs/entity-notes/spec.md
@@ -91,7 +91,7 @@ class NotesController extends Controller {
 	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 * @param IL10N $l10n The localization service.
 	 * @param LoggerInterface $logger The logger.
-	 * @param ContainerInterface $container The DI container.
+	 * @param ObjectService $objectService OpenRegister's object service.
 	 * @param IGroupManager $groupManager The group manager.
 	 * @param SettingsServiceInterface $settingsService The settings service.
 	 * @param TicketServiceInterface $ticketService The unified ticket resolver.
@@ -107,7 +107,7 @@ class NotesController extends Controller {
 		private CrmPrivilegeCheck $privilege,
 		private IL10N $l10n,
 		private LoggerInterface $logger,
-		private ContainerInterface $container,
+		private ObjectService $objectService,
 		private IGroupManager $groupManager,
 		private SettingsServiceInterface $settingsService,
 		private TicketServiceInterface $ticketService,
@@ -225,8 +225,7 @@ class NotesController extends Controller {
 			return false;
 		}
 
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		$object = $objectService->find(id: $objectId, options: new ObjectFindOptions(register: $registerId, schema: $schemaId));
+		$object = $this->objectService->find(id: $objectId, options: new ObjectFindOptions(register: $registerId, schema: $schemaId));
 		if ($object === null) {
 			return false;
 		}
