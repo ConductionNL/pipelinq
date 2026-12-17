@@ -23,13 +23,11 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Calls;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Kernel\Contracts\CallMirrorInterface;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\Service\ServiceAccountUnavailableException;
+use OCA\Pipelinq\Util\RegisterWrite;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -122,7 +120,7 @@ class CallMirror implements CallMirrorInterface {
 
 					$saved = $objects->saveObject(
 						object: $this->payload(call: $call, now: ($now ?? time())),
-						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
+						options: (new RegisterWrite(register: $register))->saveOptions(schema: $schema),
 						_rbac: true,
 						_multitenancy: false
 					);
@@ -271,11 +269,7 @@ class CallMirror implements CallMirrorInterface {
 				continue;
 			}
 
-			$deletion = new ObjectDeletion(
-				uuid: $id,
-				target: new ObjectFindTarget(register: $register, schema: $schema),
-				permanent: true
-			);
+			$deletion = (new RegisterWrite(register: $register))->permanentDeletion(uuid: $id, schema: $schema);
 			if ($objects->deleteObject(deletion: $deletion, _rbac: true, _multitenancy: false) === true) {
 				$removed++;
 			}
