@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Util;
 
 use OCA\Pipelinq\Util\RegisterWrite;
+use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -70,4 +71,20 @@ class RegisterWriteTest extends TestCase {
 		self::assertSame(expected: 'callMirror', actual: $deletion->target->schema);
 		self::assertTrue(condition: $deletion->permanent);
 	}//end testPermanentDeletionIsPermanent()
+
+	/**
+	 * A silent update names the object, skips audit and events, and acts as the given user.
+	 *
+	 * @return void
+	 */
+	public function testSilentUpdateActsAsTheGivenUserWithoutAudit(): void {
+		$admin   = $this->createMock(IUser::class);
+		$options = (new RegisterWrite(register: 'crm'))->silentUpdate(schema: 'crmTask', uuid: 't-1', actor: $admin);
+
+		self::assertSame(expected: 'crm', actual: $options->target->register);
+		self::assertSame(expected: 'crmTask', actual: $options->target->schema);
+		self::assertSame(expected: 't-1', actual: $options->uuid);
+		self::assertTrue(condition: $options->policy->silent);
+		self::assertSame(expected: $admin, actual: $options->actor->currentUser);
+	}//end testSilentUpdateActsAsTheGivenUserWithoutAudit()
 }//end class

@@ -28,6 +28,9 @@ namespace OCA\Pipelinq\Util;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
+use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
+use OCP\IUser;
 
 /**
  * Factory for OpenRegister save and delete arguments in one register.
@@ -60,6 +63,28 @@ final class RegisterWrite {
 	public function saveOptions(string $schema): ObjectSaveOptions {
 		return new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register, schema: $schema));
 	}//end saveOptions()
+
+	/**
+	 * Save options for a silent update of an existing object on the acting
+	 * user's behalf: no audit trail entry and no events, as a backfill needs.
+	 *
+	 * @param string     $schema The schema slug.
+	 * @param string     $uuid   The id of the object to update.
+	 * @param IUser|null $actor  The user the save acts as, or null for the session user.
+	 *
+	 * @return ObjectSaveOptions
+	 *
+	 * @spec exclude infrastructure utility with no feature requirement of its own; it is
+	 *   exercised through the features that call it
+	 */
+	public function silentUpdate(string $schema, string $uuid, ?IUser $actor): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $this->register, schema: $schema),
+			uuid: $uuid,
+			policy: new SavePolicy(silent: true),
+			actor: new SaveActor(currentUser: $actor)
+		);
+	}//end silentUpdate()
 
 	/**
 	 * The (soft) deletion of one object of a schema in the register.

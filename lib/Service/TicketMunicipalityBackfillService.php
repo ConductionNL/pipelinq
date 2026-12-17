@@ -29,12 +29,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
-use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Util\FirstAdminUser;
+use OCA\Pipelinq\Util\RegisterWrite;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
@@ -151,11 +148,10 @@ class TicketMunicipalityBackfillService {
 			try {
 				$this->objectService->saveObject(
 					object: $payload,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: $register, schema: $tickets),
+					options: (new RegisterWrite(register: $register))->silentUpdate(
+						schema: $tickets,
 						uuid: $uuid,
-						policy: new SavePolicy(silent: true),
-						actor: new SaveActor(currentUser: $actingAdmin)
+						actor: $actingAdmin
 					),
 					_rbac: false,
 					_multitenancy: false
