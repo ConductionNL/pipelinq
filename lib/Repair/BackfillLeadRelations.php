@@ -41,9 +41,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Repair;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Repair\Support\ReadsSchemaRows;
 use OCA\Pipelinq\Repair\Support\SchemaWriteTarget;
@@ -63,6 +60,7 @@ use Throwable;
  * @spec openspec/specs/lead-management/spec.md#requirement-lead-crud-mvp
  */
 class BackfillLeadRelations implements IRepairStep {
+	use \OCA\Pipelinq\Service\Support\LeadBackfillSave;
 	use ReadsSchemaRows;
 	use FirstAdminUser;
 
@@ -316,38 +314,6 @@ class BackfillLeadRelations implements IRepairStep {
 			)
 		);
 	}//end warnUnresolvedPipeline()
-
-	/**
-	 * Save a backfilled lead as the acting admin.
-	 *
-	 * @param array<string,mixed> $lead   The lead with its patch applied.
-	 * @param string              $uuid   The lead uuid.
-	 * @param SchemaWriteTarget   $target Register and schema ids, and the user to save as.
-	 *
-	 * @return string 'fixed', or 'stuck' when the save fails.
-	 */
-	private function saveBackfilledLead(array $lead, string $uuid, SchemaWriteTarget $target): string {
-		$context = ['register' => $target->register, 'schema' => $target->schema];
-		$actingAdmin = $target->actingAdmin;
-		try {
-			$this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->saveObject(
-				object: $lead,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $context['register'], schema: $context['schema']),
-					uuid: $uuid,
-					actor: new SaveActor(currentUser: $actingAdmin)
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-
-			return 'fixed';
-		} catch (Throwable $e) {
-			$this->logger->error('BackfillLeadRelations: failed to save lead', ['uuid' => $uuid, 'error' => $e->getMessage()]);
-
-			return 'stuck';
-		}//end try
-	}//end saveBackfilledLead()
 
 	/**
 	 * Report the outcome.

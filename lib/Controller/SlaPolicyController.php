@@ -31,9 +31,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Sla\SlaPolicyChange;
@@ -46,7 +43,6 @@ use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Admin-only controller for SLA policy CRUD with justification gate.
@@ -58,6 +54,7 @@ use Throwable;
  * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-attainment-reporting
  */
 class SlaPolicyController extends Controller {
+	use \OCA\Pipelinq\Service\Support\SlaPolicyStore;
 	/**
 	 * Constructor.
 	 *
@@ -103,22 +100,7 @@ class SlaPolicyController extends Controller {
 			return new JSONResponse(['error' => 'slaRegisterNotConfigured'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		try {
-			$change = new SlaPolicyChange(payload: $payload, register: $register, schema: $schema);
-			$objectService = $this->container->get(ObjectService::class);
-			$saved = $objectService->saveObject(
-				object: $this->withHistory(change: $change, before: []),
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
-			);
-			$this->auditLog(change: $change, existing: null);
-			return new JSONResponse($this->serialise(saved: $saved));
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'SlaPolicyController: create failed',
-				['error' => $e->getMessage()]
-			);
-			return new JSONResponse(['error' => 'saveFailed'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
+		return $this->createPolicy(payload: $payload, register: $register, schema: $schema);
 	}//end create()
 
 	/**
@@ -165,58 +147,6 @@ class SlaPolicyController extends Controller {
 
 		return [$register, $schema];
 	}//end policyTarget()
-
-	/**
-	 * Save the policy under its id, audit the change and answer with the saved policy.
-	 *
-	 * @param SlaPolicyChange $change The update, with its policy id.
-	 *
-	 * @return JSONResponse The saved policy, or a saveFailed error.
-	 */
-	private function savePolicy(SlaPolicyChange $change): JSONResponse {
-		try {
-			$objectService = $this->container->get(ObjectService::class);
-			$existing = $this->findExistingPolicy(objectService: $objectService, change: $change);
-
-			$saved = $objectService->saveObject(
-				object: $this->withHistory(change: $change, before: ($this->policyData(existing: $existing) ?? [])),
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $change->register, schema: $change->schema), uuid: $change->id)
-			);
-			$this->auditLog(change: $change, existing: $existing);
-			return new JSONResponse($this->serialise(saved: $saved));
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'SlaPolicyController: update failed',
-				['error' => $e->getMessage(), 'id' => $change->id]
-			);
-			return new JSONResponse(['error' => 'saveFailed'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}//end try
-	}//end savePolicy()
-
-	/**
-	 * The existing policy, or null (logged at debug) when it does not exist yet.
-	 *
-	 * @param ObjectService   $objectService The OpenRegister ObjectService.
-	 * @param SlaPolicyChange $change        The update, with its policy id.
-	 *
-	 * @return mixed The existing policy, or null.
-	 */
-	private function findExistingPolicy(ObjectService $objectService, SlaPolicyChange $change) {
-		$existing = null;
-		try {
-			$existing = $objectService->find(
-				id: $change->id,
-				options: new ObjectFindOptions(register: $change->register, schema: $change->schema)
-			);
-		} catch (Throwable $e) {
-			$this->logger->debug(
-				'SlaPolicyController: existing policy not found, treating as create',
-				['id' => $change->id]
-			);
-		}
-
-		return $existing;
-	}//end findExistingPolicy()
 
 	/**
 	 * Record a policy change with actor + timestamp + diff.
