@@ -34,9 +34,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Util\FirstAdminUser;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
-use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -46,6 +46,8 @@ use Throwable;
  * @spec openspec/changes/requests-municipality-per-contact/specs/served-municipality/spec.md
  */
 class TicketMunicipalityBackfillService {
+	use FirstAdminUser;
+
 
 	/**
 	 * The most clients or tickets read in one run.
@@ -210,16 +212,6 @@ class TicketMunicipalityBackfillService {
 
 		return $map;
 	}//end municipalitiesByClient()
-
-	/**
-	 * An administrator to write as; null when there is none.
-	 *
-	 * @return IUser|null The administrator.
-	 */
-	private function actingAdmin(): ?IUser {
-		$admins = ($this->groupManager->get('admin')?->getUsers() ?? []);
-		return (array_values($admins)[0] ?? null);
-	}//end actingAdmin()
 
 	/**
 	 * An object's id.
