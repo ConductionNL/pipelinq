@@ -46,6 +46,10 @@ export function stagePayload(current, move) {
 	}
 	if (item.stageOrder !== previous.stageOrder) payload.stageOrder = item.stageOrder
 	if (ticketType && !payload.ticketType) payload.ticketType = ticketType
+	// A lead that changes stage starts its time in stage again.
+	if (item._schemaSlug === 'lead' && item[columnProp] !== previous[columnProp]) {
+		payload.stageEnteredAt = new Date().toISOString()
+	}
 	return payload
 }
 
