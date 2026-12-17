@@ -27,8 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PortalContributionInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestServiceInterface;
@@ -40,7 +38,6 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Throwable;
 
 /**
  * Answers the resident's view of one ticket.
@@ -48,6 +45,8 @@ use Throwable;
  * @spec openspec/specs/resident-view-preview/spec.md
  */
 class ResidentViewController extends Controller {
+	use \OCA\Pipelinq\Service\Support\ResidentObjectService;
+	use \OCA\Pipelinq\Service\Support\ResidentTicketLookup;
 
 	/**
 	 * Ticket fields the bespoke portal reads (see PortalRequestService::presentDetail()).
@@ -136,35 +135,6 @@ class ResidentViewController extends Controller {
 	}//end show()
 
 	/**
-	 * Read a ticket as the calling user, or null when absent or not readable.
-	 *
-	 * @param string $id The ticket id.
-	 *
-	 * @return mixed The ticket entity, or null.
-	 */
-	private function findTicket(string $id): mixed {
-		$ticket = null;
-		if ($id !== '') {
-			// OpenRegister's facade reads under the caller's register RBAC
-			// (no `_rbac: false`), which is the per-object guard.
-			$objectService = $this->objectService();
-			try {
-				$ticket = $objectService->find(
-					id: $id,
-					options: new ObjectFindOptions(
-						register: $this->tickets->getRegisterId(),
-						schema: $this->tickets->getSchemaId()
-					)
-				);
-			} catch (Throwable) {
-				$ticket = null;
-			}
-		}
-
-		return $ticket;
-	}//end findTicket()
-
-	/**
 	 * The fields the bespoke panel shows.
 	 *
 	 * @param mixed $bespoke The bespoke preview, null when there is none.
@@ -183,15 +153,6 @@ class ResidentViewController extends Controller {
 
 		return $shown;
 	}//end bespokeShown()
-
-	/**
-	 * OpenRegister's object facade, which reads under the caller's RBAC.
-	 *
-	 * @return ObjectServiceInterface The facade.
-	 */
-	private function objectService(): ObjectServiceInterface {
-		return $this->tickets->getObjectService();
-	}//end objectService()
 
 	/**
 	 * What an organisation's contact reads of the ticket in portaliq.

@@ -34,11 +34,9 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Event\ObjectsMergedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\MergedAwayCardInterface;
 use OCA\Pipelinq\Kernel\Contracts\PartyReferenceMoverInterface;
-use OCA\Pipelinq\Kernel\Contracts\PartyReferencesInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -53,6 +51,8 @@ use Throwable;
  * @spec openspec/changes/clients-reversible-merge/specs/client-reversible-merge/spec.md
  */
 class ClientMergeReferenceListener implements IEventListener {
+	use \OCA\Pipelinq\Service\Support\ClientMergeFollowCard;
+	use \OCA\Pipelinq\Service\Support\ClientMergeLedger;
 
 	/**
 	 * Constructor.
@@ -128,106 +128,6 @@ class ClientMergeReferenceListener implements IEventListener {
 
 		$this->moveBack(event: $event, move: $move);
 	}//end handleOne()
-
-	/**
-	 * Move the merged-away party's references onto the survivor and keep the ledger on the merged-away record.
-	 *
-	 * @param MergeMove $move      The merged-away record and the survivor.
-	 * @param string    $partyType The party type.
-	 *
-	 * @return void
-	 */
-	private function moveForward(MergeMove $move, string $partyType): void {
-		$moved = $this->mover->move(partyType: $partyType, fromUuid: $move->fromUuid, intoUuid: $move->intoUuid);
-		$this->objects->patchObject(
-			new ObjectPatch(
-				objectId: $move->fromUuid,
-				data: [PartyReferencesInterface::LEDGER_FIELD => $moved]
-			),
-			_rbac: false,
-			_multitenancy: false
-		);
-		$this->followCard(move: $move, reversal: false);
-	}//end moveForward()
-
-	/**
-	 * Move the references in the merged-away record's ledger back, logging rows that changed since.
-	 *
-	 * @param ObjectsMergedEvent $event The reversal.
-	 * @param MergeMove          $move  The merged-away record and the survivor.
-	 *
-	 * @return void
-	 */
-	private function moveBack(ObjectsMergedEvent $event, MergeMove $move): void {
-		$ledger = $this->mergeLedger(record: $move->record);
-
-		$result = $this->mover->restore(ledger: $ledger, fromUuid: $move->fromUuid, intoUuid: $move->intoUuid);
-		foreach ($result['skipped'] as $skipped) {
-			$this->logger->warning(
-				'Pipelinq merge: a row changed since the merge was not moved back',
-				['mergedFrom' => $move->fromUuid, 'survivor' => $move->intoUuid, 'operation' => $event->getMergeOperationId()] + $skipped
-			);
-		}
-
-		$this->objects->patchObject(
-			new ObjectPatch(objectId: $move->fromUuid, data: [PartyReferencesInterface::LEDGER_FIELD => null]),
-			_rbac: false,
-			_multitenancy: false
-		);
-		$this->followCard(move: $move, reversal: true);
-	}//end moveBack()
-
-	/**
-	 * The merge ledger stored on the merged-away record.
-	 *
-	 * @param ObjectEntityInterface $record The merged-away record.
-	 *
-	 * @return array<mixed>
-	 */
-	private function mergeLedger(ObjectEntityInterface $record): array {
-		$ledger = $record->getObject()[PartyReferencesInterface::LEDGER_FIELD] ?? [];
-		if (is_array($ledger) === false) {
-			$ledger = [];
-		}
-
-		return $ledger;
-	}//end mergeLedger()
-
-	/**
-	 * Keep the merged-away record's address book card with a note where it went, or take the note off.
-	 *
-	 * The card is never deleted during the reversal window, so a reversal links
-	 * the restored record to its own card again. A card that cannot be written
-	 * is logged; it never stops the merge.
-	 *
-	 * @param MergeMove $move     The merged-away record and the record that stays.
-	 * @param bool      $reversal Whether the merge is being undone.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/clients-reversible-merge/tasks.md#2.3
-	 */
-	private function followCard(MergeMove $move, bool $reversal): void {
-		$intoUuid = $move->intoUuid;
-		$contactsUid = trim((string)($move->record->getObject()['contactsUid'] ?? ''));
-		if ($contactsUid === '') {
-			return;
-		}
-
-		try {
-			if ($reversal === true) {
-				$this->card->unmark(contactsUid: $contactsUid);
-				return;
-			}
-
-			$this->card->mark(contactsUid: $contactsUid, intoUuid: $intoUuid, intoName: $this->nameOf(uuid: $intoUuid));
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq merge: the address book card of a merged record could not be updated',
-				['uid' => $contactsUid, 'survivor' => $intoUuid, 'reversal' => $reversal, 'error' => $e->getMessage()]
-			);
-		}
-	}//end followCard()
 
 	/**
 	 * The name of a record, or its uuid when it has none.

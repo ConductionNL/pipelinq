@@ -38,8 +38,6 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SurveyResponseServiceInterface;
 use OCP\IAppConfig;
@@ -54,6 +52,7 @@ use Throwable;
  * @spec openspec/specs/customer-satisfaction/spec.md#requirement-tokenized-invitation-response-collection
  */
 class SurveyResponseService implements SurveyResponseServiceInterface {
+	use \OCA\Pipelinq\Service\Support\SurveyResponseWrite;
 	/**
 	 * App-config key of the satisfaction survey schema.
 	 *
@@ -546,36 +545,4 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 		return (string)($row['id'] ?? $row['uuid'] ?? '');
 	}//end uuidOf()
 
-	/**
-	 * Write the response.
-	 *
-	 * @param array<string, mixed> $response The response.
-	 *
-	 * @return string The response's uuid, or '' when it could not be written.
-	 */
-	private function writeResponse(array $response): string {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyResponse_schema', '');
-		if ($register === '' || $schema === '') {
-			return '';
-		}
-
-		try {
-			$saved = $this->objectService->saveObject(
-				object: $response,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
-				_rbac: false,
-				_multitenancy: false
-			);
-
-			return (string)($saved->getUuid() ?? '');
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'SurveyResponseService: the response could not be saved',
-				['exception' => $e->getMessage()]
-			);
-
-			return '';
-		}
-	}//end writeResponse()
 }//end class
