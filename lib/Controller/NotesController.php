@@ -214,6 +214,8 @@ class NotesController extends Controller {
 	 * @param string $objectId   The OR object UUID.
 	 *
 	 * @return bool
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When OpenRegister has no such object (caught by objectExists).
 	 */
 	private function objectInScope(string $objectType, string $objectId): bool {
 		$ticketType = (self::OBJECT_TYPE_TO_TICKET_TYPE[$objectType] ?? null);
