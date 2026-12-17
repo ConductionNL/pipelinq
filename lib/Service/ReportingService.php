@@ -32,6 +32,7 @@ namespace OCA\Pipelinq\Service;
 use DateInterval;
 use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\Contracts\ReportingServiceInterface;
+use OCA\Pipelinq\Service\Support\ReportingSlaMath;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -50,17 +51,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
  */
 class ReportingService implements ReportingServiceInterface {
-	/**
-	 * Default SLA targets.
-	 *
-	 * @var array<string, array<string, mixed>>
-	 */
-	private const DEFAULT_SLA_TARGETS = [
-		'telefoon' => ['wait_seconds' => 30, 'target_percent' => 90, 'handle_minutes' => 5],
-		'email' => ['response_hours' => 8, 'target_percent' => 90, 'resolution_hours' => 24],
-		'balie' => ['wait_minutes' => 5, 'target_percent' => 90, 'handle_minutes' => 10],
-		'chat' => ['response_seconds' => 30, 'target_percent' => 90, 'handle_minutes' => 10],
-	];
+	use ReportingSlaMath;
 
 	/**
 	 * Channel spellings that mean one of the SLA channels, so a report counts
@@ -562,42 +553,6 @@ class ReportingService implements ReportingServiceInterface {
 	}//end calculateSlaCompliance()
 
 	/**
-	 * A part of a total as a percentage with one decimal; 0.0 for no total.
-	 *
-	 * @param int $part  The part.
-	 * @param int $total The total.
-	 *
-	 * @return float The percentage.
-	 */
-	private static function percentOf(int $part, int $total): float {
-		if ($total > 0) {
-			return round(($part / $total) * 100, 1);
-		}
-
-		return 0.0;
-	}//end percentOf()
-
-	/**
-	 * The traffic-light status of a compliance against its target.
-	 *
-	 * @param float $compliance The compliance percentage.
-	 * @param float $target The target percentage.
-	 *
-	 * @return string green, orange (below target) or red (more than 5 below).
-	 */
-	private static function slaStatus(float $compliance, float $target): string {
-		if ($compliance < $target - 5) {
-			return 'red';
-		}
-
-		if ($compliance < $target) {
-			return 'orange';
-		}
-
-		return 'green';
-	}//end slaStatus()
-
-	/**
 	 * Get SLA target percentage for a channel.
 	 *
 	 * @param string $channel The channel type.
@@ -666,24 +621,6 @@ class ReportingService implements ReportingServiceInterface {
 		$this->appConfig->setValueString('pipelinq', $key, $value);
 		return true;
 	}//end setSlaTarget()
-
-	/**
-	 * Whether a channel and metric are in the DEFAULT_SLA_TARGETS allowlist.
-	 *
-	 * @param string $channel The channel type.
-	 * @param string $metric The metric name.
-	 *
-	 * @return bool
-	 */
-	private static function isKnownTarget(string $channel, string $metric): bool {
-		// Validate channel against the allowlist.
-		if (isset(self::DEFAULT_SLA_TARGETS[$channel]) === false) {
-			return false;
-		}
-
-		// Validate metric against the allowed metrics for this channel.
-		return array_key_exists($metric, self::DEFAULT_SLA_TARGETS[$channel]);
-	}//end isKnownTarget()
 
 	/**
 	 * Generate CSV content from data.
@@ -924,24 +861,6 @@ class ReportingService implements ReportingServiceInterface {
 
 		return $this->countMeasuredWithin(channel: $channel, moments: $moments);
 	}//end countWithinSla()
-
-	/**
-	 * The channel's SLA threshold in seconds; 0 for a channel without a target.
-	 *
-	 * @param string $channel The channel.
-	 *
-	 * @return int
-	 */
-	private function slaThreshold(string $channel): int {
-		$targets = self::DEFAULT_SLA_TARGETS[$channel] ?? [];
-		return match ($channel) {
-			'telefoon' => (int)($targets['wait_seconds'] ?? 30),
-			'balie' => (int)($targets['wait_minutes'] ?? 5) * 60,
-			'chat' => (int)($targets['response_seconds'] ?? 30),
-			'email' => (int)($targets['response_hours'] ?? 8) * 3600,
-			default => 0,
-		};
-	}//end slaThreshold()
 
 	/**
 	 * Count the contact moments whose measured wait or response time is within the threshold.
