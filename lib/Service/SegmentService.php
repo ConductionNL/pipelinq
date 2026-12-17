@@ -27,11 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SegmentServiceInterface;
+use OCA\Pipelinq\Service\Marketing\SegmentObjectStore;
 use OCA\Pipelinq\Service\Marketing\ListQueryWhereCapability;
 use OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler;
 use OCA\Pipelinq\Service\Marketing\SegmentRuleTree;
@@ -84,6 +82,13 @@ class SegmentService implements SegmentServiceInterface {
 	use SavedPayloadId;
 	use PageCount;
 	use ObjectServiceTarget;
+
+	/**
+	 * The store that saves and finds Segment objects, made on first use.
+	 *
+	 * @var SegmentObjectStore|null
+	 */
+	private ?SegmentObjectStore $segmentStore = null;
 
 	/**
 	 * Default estimateSize cache TTL in seconds when the
@@ -771,35 +776,8 @@ class SegmentService implements SegmentServiceInterface {
 			return null;
 		}
 
-		return $this->persistSegmentObject(target: $target, payload: $payload, id: $id);
+		return $this->segmentStore()->save(target: $target, payload: $payload, id: $id);
 	}//end saveSegmentObject()
-
-	/**
-	 * Save a Segment payload, logging a failed save.
-	 *
-	 * @param array{0: string, 1: string, 2: object} $target  The register, schema and ObjectService.
-	 * @param array<string, mixed>                   $payload Segment payload.
-	 * @param string|null                            $id      Existing id when patching.
-	 *
-	 * @return array<string, mixed>|null Saved row or null on failure.
-	 */
-	private function persistSegmentObject(array $target, array $payload, string|null $id): array|null {
-		[$register, $schema, $objectService] = $target;
-		try {
-			$saved = $objectService->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $id)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'SegmentService.saveSegmentObject: save failed',
-				['exception' => $e->getMessage()]
-			);
-			return null;
-		}
-
-		return $this->toArray(value: $saved);
-	}//end persistSegmentObject()
 
 	/**
 	 * Load every object of the supplied schema (Segment list helper).
@@ -2368,39 +2346,18 @@ class SegmentService implements SegmentServiceInterface {
 			return null;
 		}
 
-		return $this->findSegment(target: $target, segmentId: $segmentId);
+		return $this->segmentStore()->find(target: $target, segmentId: $segmentId);
 	}//end loadSegment()
 
 	/**
-	 * Find one Segment, logging a miss.
+	 * The store that saves and finds Segment objects, made on first use.
 	 *
-	 * @param array{0: string, 1: string, 2: object} $target    The register, schema and ObjectService.
-	 * @param string                                 $segmentId The Segment UUID or slug.
-	 *
-	 * @return array<string, mixed>|null The Segment as an array or null.
+	 * @return SegmentObjectStore
 	 */
-	private function findSegment(array $target, string $segmentId): array|null {
-		[$register, $schema, $objectService] = $target;
-		try {
-			$entity = $objectService->find(id: $segmentId, options: new ObjectFindOptions(register: $register, schema: $schema));
-		} catch (Throwable $e) {
-			$this->logger->info('SegmentService.loadSegment: not found', ['segmentId' => $segmentId, 'exception' => $e->getMessage()]);
-			return null;
-		}
-
-		// OpenRegister's find() is documented to return null on a miss
-		// rather than always throwing (ADR-084). Returning early here —
-		// rather than letting a null fall through to toArray(), which
-		// normalises it to `[]` — is what lets updateSegment()
-		// (marketing-segments-ui-repair) tell "no such Segment" apart from
-		// "an empty Segment row"; getSegmentById()
-		// and show()'s 404 depend on the same distinction.
-		if ($entity === null) {
-			return null;
-		}
-
-		return $this->toArray(value: $entity);
-	}//end findSegment()
+	private function segmentStore(): SegmentObjectStore {
+		$this->segmentStore ??= new SegmentObjectStore(logger: $this->logger);
+		return $this->segmentStore;
+	}//end segmentStore()
 
 	/**
 	 * Load the entities of a type that the rules may match, for evaluation in PHP.
