@@ -15,10 +15,14 @@
                             "type": "object",
                             "properties": {
                                 "rate": {
-                                    "type": "number"
+                                    "type": "number",
+                                    "title": "VAT rate",
+                                    "description": "The VAT rate in percent that this line of the breakdown covers."
                                 },
                                 "amount": {
-                                    "type": "number"
+                                    "type": "number",
+                                    "title": "VAT amount",
+                                    "description": "The VAT charged at this rate on the quote."
                                 }
                             }
                         }
