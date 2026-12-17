@@ -221,34 +221,12 @@ class CallMirror implements CallMirrorInterface {
 		try {
 			$this->account->runAs(
 				operation: function () use ($register, $schema, $cutoff, &$removed): void {
-					$objects = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-					$rows = $objects->findAll(
-						config: [
-							'filters' => ['register' => $register, 'schema' => $schema],
-							'limit' => self::PURGE_BATCH,
-							'sort' => ['mirroredAt' => 'asc'],
-						],
-						_rbac: true,
-						_multitenancy: false,
+					$this->purgeBatch(
+						objects: $this->container->get('OCA\\OpenRegister\\Service\\ObjectService'),
+						location: [$register, $schema],
+						cutoff: $cutoff,
+						removed: $removed,
 					);
-					foreach ((array)$rows as $row) {
-						$data = $this->toArray(row: $row);
-						$id = (string)($data['id'] ?? ($data['uuid'] ?? ''));
-						$mirroredAt = strtotime((string)($data['mirroredAt'] ?? ''));
-						// A row without a readable date is kept: removing what cannot be dated is a guess.
-						if ($id === '' || $mirroredAt === false || $mirroredAt >= $cutoff) {
-							continue;
-						}
-
-						$deletion = new ObjectDeletion(
-							uuid: $id,
-							target: new ObjectFindTarget(register: $register, schema: $schema),
-							permanent: true
-						);
-						if ($objects->deleteObject(deletion: $deletion, _rbac: true, _multitenancy: false) === true) {
-							$removed++;
-						}
-					}
 				}
 			);
 		} catch (ServiceAccountUnavailableException $e) {
@@ -260,6 +238,49 @@ class CallMirror implements CallMirrorInterface {
 
 		return $removed;
 	}//end purgeExpired()
+
+	/**
+	 * Remove one batch of mirrored calls older than the cutoff.
+	 *
+	 * @param object                      $objects  OpenRegister's object service.
+	 * @param array{0: string, 1: string} $location Register and schema of the mirror.
+	 * @param int                         $cutoff   Unix time; rows mirrored before it are removed.
+	 * @param int                         $removed  Counts the rows removed, also when a later delete throws.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 */
+	private function purgeBatch(object $objects, array $location, int $cutoff, int &$removed): void {
+		[$register, $schema] = $location;
+		$rows = $objects->findAll(
+			config: [
+				'filters' => ['register' => $register, 'schema' => $schema],
+				'limit' => self::PURGE_BATCH,
+				'sort' => ['mirroredAt' => 'asc'],
+			],
+			_rbac: true,
+			_multitenancy: false,
+		);
+		foreach ((array)$rows as $row) {
+			$data = $this->toArray(row: $row);
+			$id = (string)($data['id'] ?? ($data['uuid'] ?? ''));
+			$mirroredAt = strtotime((string)($data['mirroredAt'] ?? ''));
+			// A row without a readable date is kept: removing what cannot be dated is a guess.
+			if ($id === '' || $mirroredAt === false || $mirroredAt >= $cutoff) {
+				continue;
+			}
+
+			$deletion = new ObjectDeletion(
+				uuid: $id,
+				target: new ObjectFindTarget(register: $register, schema: $schema),
+				permanent: true
+			);
+			if ($objects->deleteObject(deletion: $deletion, _rbac: true, _multitenancy: false) === true) {
+				$removed++;
+			}
+		}
+	}//end purgeBatch()
 
 	/**
 	 * Where the mirror lives.
