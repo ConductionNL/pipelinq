@@ -369,7 +369,6 @@ class BusinessHoursCalculator {
 		$availMinutes = (int)floor(($winEnd->getTimestamp() - $cursor->getTimestamp()) / 60);
 		if ($availMinutes >= $work->minutes) {
 			$advanced = $cursor->modify('+' . $work->minutes . ' minutes');
-			assert($advanced !== false);
 			return $advanced;
 		}
 

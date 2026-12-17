@@ -292,7 +292,6 @@ class DeliveryAuditLogger {
 		}
 
 		$retentionUntil = $anchor->modify('+' . $years . ' years');
-		assert($retentionUntil !== false);
 		return $retentionUntil;
 	}//end calculateRetentionUntil()
 

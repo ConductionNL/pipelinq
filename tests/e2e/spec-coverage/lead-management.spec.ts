@@ -28,7 +28,6 @@ test('leads list page renders without error', async ({ page }) => {
 	})
 })
 
-// @e2e openspec/specs/lead-management/spec.md#add-product-line-item-to-a-lead
 test('leads page main content accessible', async ({ page }) => {
 	await page.goto('/apps/pipelinq/leads')
 	await expect(

@@ -281,6 +281,7 @@ class ShillinqStockReaderTest extends TestCase {
 	 * so an unprobed reader says shillinq is missing and reads nothing.
 	 *
 	 * @covers \OCA\Pipelinq\Service\ShillinqStockReader
+	 * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
 	 *
 	 * @return void
 	 */

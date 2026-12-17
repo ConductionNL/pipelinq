@@ -22,7 +22,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/client-request-agreement/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Override;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/client-request-agreement/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
  */
 class TicketAgreementListener implements IEventListener {
 
@@ -82,7 +82,7 @@ class TicketAgreementListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-request-agreement/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
 	 */
 	#[Override]
 	public function handle(Event $event): void {
@@ -132,7 +132,7 @@ class TicketAgreementListener implements IEventListener {
 	 *
 	 * @return array<string, mixed> {kind, duration, progress (0-100), paused, state}.
 	 *
-	 * @spec openspec/changes/client-request-agreement/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
 	 */
 	public static function summaryOf(mixed $slaStatus): array {
 		if (is_array($slaStatus) === false || (string)($slaStatus['policyId'] ?? '') === '') {

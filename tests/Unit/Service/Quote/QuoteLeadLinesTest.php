@@ -34,6 +34,7 @@ use RuntimeException;
  * A quote made from a lead takes over the lead's product lines on request.
  *
  * @covers \OCA\Pipelinq\Service\Quote\QuoteLeadLines
+ * @uses   \OCA\Pipelinq\Service\Quote\QuoteRefusedException
  */
 final class QuoteLeadLinesTest extends TestCase {
 	/**

@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/commercial-dashboard-data/specs/commercial-dashboard/spec.md
+ * @spec openspec/specs/commercial-dashboard/spec.md
  */
 
 declare(strict_types=1);
@@ -79,6 +79,9 @@ class FakeCloseDatesObjectService {
  * set is overwritten and open leads are left alone.
  *
  * @covers \OCA\Pipelinq\Repair\BackfillLeadCloseDates
+ * @uses   \OCA\Pipelinq\Repair\Support\SchemaWriteTarget
+ * @uses   \OCA\Pipelinq\Service\Support\CastingSerialisedToArray
+ * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
 class BackfillLeadCloseDatesTest extends TestCase {
 

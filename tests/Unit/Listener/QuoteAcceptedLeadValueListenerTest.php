@@ -25,6 +25,8 @@ use Psr\Log\LoggerInterface;
  * (product-catalog-quoting, Accept quote updates lead).
  *
  * @covers \OCA\Pipelinq\Listener\QuoteAcceptedLeadValueListener
+ * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
+ * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
  */
 class QuoteAcceptedLeadValueListenerTest extends TestCase {
 

@@ -15,7 +15,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/client-request-resolve/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCA\Pipelinq\Portal\PortalTicketResolve;
 /**
  * Resolves one of the organisation's own requests through the ticket lifecycle.
  *
- * @spec openspec/changes/client-request-resolve/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
  */
 final class PortalTicketResolution {
 
@@ -55,7 +55,7 @@ final class PortalTicketResolution {
 	 *
 	 * @return array{status: string, id?: string} resolved, not_found or not_open.
 	 *
-	 * @spec openspec/changes/client-request-resolve/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
 	 */
 	public function resolve(string $clientId, string $requestId): array {
 		if ($clientId === '' || $requestId === '') {

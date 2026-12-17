@@ -174,12 +174,8 @@ class TaskRecurrence implements TaskRecurrenceInterface {
 
 		$today = $now->setTime(0, 0);
 		$next  = $deadline->modify($step);
-		while ($next !== false && $next < $today) {
+		while ($next < $today) {
 			$next = $next->modify($step);
-		}
-
-		if ($next === false) {
-			return null;
 		}
 
 		return $next;
