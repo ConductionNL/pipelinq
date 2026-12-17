@@ -55,6 +55,20 @@ class BusinessHoursCalculator {
 	public const CALENDAR_EXT_BUSINESS = 'extended-business-hours';
 
 	/**
+	 * Extended-business-hours opening times by ISO weekday: Mon-Fri 08:00-18:00, Sat 09:00-13:00, Sunday closed.
+	 *
+	 * @var array<int, array{0: string, 1: string}>
+	 */
+	private const EXTENDED_HOURS = [
+		1 => ['08:00', '18:00'],
+		2 => ['08:00', '18:00'],
+		3 => ['08:00', '18:00'],
+		4 => ['08:00', '18:00'],
+		5 => ['08:00', '18:00'],
+		6 => ['09:00', '13:00'],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param HolidayCalendarService $holidays Holiday lookup service.
@@ -456,7 +470,7 @@ class BusinessHoursCalculator {
 	private function openingHours(string $calendarType, int $dow): ?array {
 		$win = $this->getBusinessHoursWindow();
 		if ($calendarType === self::CALENDAR_EXT_BUSINESS) {
-			return $this->extendedOpeningHours(dow: $dow);
+			return self::EXTENDED_HOURS[$dow] ?? null;
 		}
 
 		if ($dow >= 6) {
@@ -465,25 +479,6 @@ class BusinessHoursCalculator {
 
 		return [$win['start'], $win['end']];
 	}//end openingHours()
-
-	/**
-	 * The extended-business-hours opening hours: Mon-Fri 08:00-18:00, Sat 09:00-13:00.
-	 *
-	 * @param int $dow ISO weekday, 1=Mon..7=Sun.
-	 *
-	 * @return array{0: string, 1: string}|null Opening and closing time, or null on Sunday.
-	 */
-	private function extendedOpeningHours(int $dow): ?array {
-		if ($dow <= 5) {
-			return ['08:00', '18:00'];
-		}
-
-		if ($dow === 6) {
-			return ['09:00', '13:00'];
-		}
-
-		return null;
-	}//end extendedOpeningHours()
 
 	/**
 	 * Build a new DateTimeImmutable on the same date with the given HH:MM.
