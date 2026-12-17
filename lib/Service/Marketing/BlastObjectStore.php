@@ -64,6 +64,8 @@ class BlastObjectStore {
 	 * @param string $schemaSlug Schema slug.
 	 *
 	 * @return array{0: string, 1: mixed}|null
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-04-blast-attribution-services/tasks.md#task-2.3
 	 */
 	public function objectTarget(string $schemaSlug): array|null {
 		$register = $this->registerSlug();
@@ -87,6 +89,8 @@ class BlastObjectStore {
 	 * @param string|null          $id         Existing object id or null.
 	 *
 	 * @return array<string, mixed>|null Saved row or null on failure.
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-04-blast-attribution-services/tasks.md#task-2.3
 	 */
 	public function save(array $payload, string $schemaSlug, ?string $id=null): ?array {
 		$target = $this->objectTarget(schemaSlug: $schemaSlug);
@@ -118,6 +122,8 @@ class BlastObjectStore {
 	 * @param string $schemaSlug Schema slug.
 	 *
 	 * @return array<string, mixed>|null Payload or null.
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-04-blast-attribution-services/tasks.md#task-2.3
 	 */
 	public function load(string $id, string $schemaSlug): ?array {
 		$target = $this->objectTarget(schemaSlug: $schemaSlug);
@@ -149,6 +155,8 @@ class BlastObjectStore {
 	 * @param array<string, mixed> $logContext    Context of that warning.
 	 *
 	 * @return array<int, array<string, mixed>> Rows.
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-04-blast-attribution-services/tasks.md#task-2.3
 	 */
 	public function findRows(object $objectService, array $config, string $failure, array $logContext): array {
 		try {

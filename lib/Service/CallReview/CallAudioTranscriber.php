@@ -82,6 +82,8 @@ class CallAudioTranscriber {
 	 * @param array<string,mixed> $ticket The contact moment.
 	 *
 	 * @return string|null The transcript.
+	 *
+	 * @spec openspec/specs/call-review/spec.md#requirement-a-recorded-call-is-transcribed-and-summarised-req-crv-001
 	 */
 	public function transcribeRecording(string $url, array $ticket): string|null {
 		$file = null;

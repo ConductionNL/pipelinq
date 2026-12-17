@@ -71,6 +71,8 @@ class SegmentRuleValidator {
 	 * @param SegmentRulePosition  $at   The node's path and the schema properties map.
 	 *
 	 * @return string|null Error string or null.
+	 *
+	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segment-builder-composes-rule-trees
 	 */
 	public function validateNode(array $node, SegmentRulePosition $at): ?string {
 		$type = $this->nodeType(node: $node);
@@ -337,6 +339,8 @@ class SegmentRuleValidator {
 	 * @param array<string, mixed> $node Tree node.
 	 *
 	 * @return string The node type.
+	 *
+	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segment-builder-composes-rule-trees
 	 */
 	public function nodeType(array $node): string {
 		$declared = ($node['type'] ?? null);
@@ -378,6 +382,8 @@ class SegmentRuleValidator {
 	 * @param mixed $property The property definition.
 	 *
 	 * @return string Type string.
+	 *
+	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segment-builder-composes-rule-trees
 	 */
 	public function propertyType(mixed $property): string {
 		if (is_array($property) === true && isset($property['type']) === true && is_string($property['type']) === true) {
@@ -394,6 +400,8 @@ class SegmentRuleValidator {
 	 * @param array<string, mixed> $properties The schema properties map.
 	 *
 	 * @return string|null NULL on success, otherwise the first error.
+	 *
+	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segment-builder-composes-rule-trees
 	 */
 	public function validateTree(array $tree, array $properties): ?string {
 		return $this->validateNode(node: $tree, at: new SegmentRulePosition(path: '$', properties: $properties));

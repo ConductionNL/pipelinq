@@ -60,6 +60,8 @@ final class MailAddInCallerGate {
 	 * Refuse a call that does not come from a signed-in pane.
 	 *
 	 * @return array{0: string, 1: JSONResponse|null} The caller's user id, or a refusal.
+	 *
+	 * @spec openspec/specs/mail-add-in/spec.md#requirement-the-pane-shows-the-senders-record-or-adds-it-req-mai-002
 	 */
 	public function caller(): array {
 		$user = $this->userSession->getUser();
@@ -87,6 +89,8 @@ final class MailAddInCallerGate {
 	 * @param string $uid The caller's user id.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/mail-add-in/spec.md#requirement-the-pane-shows-the-senders-record-or-adds-it-req-mai-002
 	 */
 	public function mayAddContacts(string $uid): bool {
 		return $this->policy->isPrivileged(uid: $uid);

@@ -38,6 +38,8 @@ class SegmentValueCoercion {
 	 * @param SegmentRuleLeaf $leaf The leaf, carrying a `value`.
 	 *
 	 * @return bool True when coercion succeeds.
+	 *
+	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segment-builder-composes-rule-trees
 	 */
 	public function isValueCoercible(SegmentRuleLeaf $leaf): bool {
 		$value = $leaf->node['value'];

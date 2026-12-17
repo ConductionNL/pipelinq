@@ -55,6 +55,8 @@ class SegmentObjectStore {
 	 * @param string|null                            $id      Existing id when patching.
 	 *
 	 * @return array<string, mixed>|null Saved row or null on failure.
+	 *
+	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segments-are-live-not-frozen-lists
 	 */
 	public function save(array $target, array $payload, string|null $id): array|null {
 		[$register, $schema, $objectService] = $target;
@@ -82,6 +84,8 @@ class SegmentObjectStore {
 	 * @return void
 	 *
 	 * @throws RuntimeException When the save failed.
+	 *
+	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segments-are-live-not-frozen-lists
 	 */
 	public function requireSaved(array|null $saved): void {
 		if ($saved === null) {
@@ -96,6 +100,8 @@ class SegmentObjectStore {
 	 * @param string                                 $segmentId The Segment UUID or slug.
 	 *
 	 * @return array<string, mixed>|null The Segment as an array or null.
+	 *
+	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segments-are-live-not-frozen-lists
 	 */
 	public function find(array $target, string $segmentId): array|null {
 		[$register, $schema, $objectService] = $target;
