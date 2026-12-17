@@ -209,21 +209,36 @@ class BookingFiguresService implements BookingFiguresServiceInterface {
 				continue;
 			}
 
-			foreach ($resource['workingHours'] as $entry) {
-				if (is_array($entry) === false || strtolower((string)($entry['day'] ?? '')) !== $weekDay) {
-					continue;
-				}
-
-				$open = $this->minutesOfClock(time: (string)($entry['openTime'] ?? ''));
-				$close = $this->minutesOfClock(time: (string)($entry['closeTime'] ?? ''));
-				if ($open !== null && $close !== null && $close > $open) {
-					$total += ($close - $open);
-				}
-			}
+			$total += $this->openMinutesOnDay(workingHours: $resource['workingHours'], weekDay: $weekDay);
 		}
 
 		return $total;
 	}//end bookableMinutes()
+
+	/**
+	 * The minutes the working hours open on one weekday.
+	 *
+	 * @param array<int|string, mixed> $workingHours The resource's working-hours entries.
+	 * @param string                   $weekDay      Lower-case weekday name.
+	 *
+	 * @return int
+	 */
+	private function openMinutesOnDay(array $workingHours, string $weekDay): int {
+		$total = 0;
+		foreach ($workingHours as $entry) {
+			if (is_array($entry) === false || strtolower((string)($entry['day'] ?? '')) !== $weekDay) {
+				continue;
+			}
+
+			$open = $this->minutesOfClock(time: (string)($entry['openTime'] ?? ''));
+			$close = $this->minutesOfClock(time: (string)($entry['closeTime'] ?? ''));
+			if ($open !== null && $close !== null && $close > $open) {
+				$total += ($close - $open);
+			}
+		}
+
+		return $total;
+	}//end openMinutesOnDay()
 
 	/**
 	 * Whether one of the resource's vacations covers the date, both ends

@@ -364,6 +364,23 @@ class TicketService implements TicketServiceInterface {
 			return $payload;
 		}
 
+		$municipality = $this->municipalityOfClient(clientId: $clientId, schema: $schema);
+		if ($municipality !== null) {
+			$payload['municipality'] = $municipality;
+		}
+
+		return $payload;
+	}//end withClientMunicipality()
+
+	/**
+	 * The municipality of a client, or null when the client cannot be read or has none.
+	 *
+	 * @param string $clientId The client's id.
+	 * @param string $schema   The client schema.
+	 *
+	 * @return string|null
+	 */
+	private function municipalityOfClient(string $clientId, string $schema): ?string {
 		try {
 			$client = $this->getObjectService()->find(
 				id: $clientId,
@@ -374,11 +391,11 @@ class TicketService implements TicketServiceInterface {
 				'Pipelinq: the client of a new ticket could not be read; its municipality is not copied',
 				['client' => $clientId, 'exception' => $e->getMessage()]
 			);
-			return $payload;
+			return null;
 		}
 
 		if ($client === null) {
-			return $payload;
+			return null;
 		}
 
 		$municipality = ($client->getObject()['municipality'] ?? null);
@@ -387,11 +404,11 @@ class TicketService implements TicketServiceInterface {
 		}
 
 		if (is_string($municipality) === true && trim($municipality) !== '') {
-			$payload['municipality'] = $municipality;
+			return $municipality;
 		}
 
-		return $payload;
-	}//end withClientMunicipality()
+		return null;
+	}//end municipalityOfClient()
 
 	/**
 	 * Refuse a write that omits a property its facet requires.
