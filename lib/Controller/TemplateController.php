@@ -86,7 +86,7 @@ class TemplateController extends Controller {
 	public function index(int $page = 1, int $limit = 20): JSONResponse {
 		// Message templates carry customer-facing copy and compliance state —
 		// a CRM capability. Admins bypass via the policy.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -107,7 +107,7 @@ class TemplateController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function articles(): JSONResponse {
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -124,7 +124,7 @@ class TemplateController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
-		$user = $this->crmGate()->privilegedUserId();
+		$user = $this->crmGate()->requirePrivilegedUserId();
 		if ($user instanceof JSONResponse) {
 			return $user;
 		}
@@ -147,7 +147,7 @@ class TemplateController extends Controller {
 	public function show(string $id): JSONResponse {
 		// Message templates carry customer-facing copy and compliance state —
 		// a CRM capability. Admins bypass via the policy.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -173,7 +173,7 @@ class TemplateController extends Controller {
 	public function update(string $id): JSONResponse {
 		// Message templates carry customer-facing copy and compliance state —
 		// a CRM capability. Admins bypass via the policy.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -200,7 +200,7 @@ class TemplateController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function preview(string $id): JSONResponse {
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -249,12 +249,12 @@ class TemplateController extends Controller {
 	 *
 	 * @spec openspec/changes/marketing-block-editor/specs/mail-block-editor/spec.md#requirement-the-preview-shows-what-will-be-sent-req-mbe-002
 	 *
-	 * @no-admin-idor-exempt guarded in the body by crmGate()->privilegedUserId(), which answers 401/403 to
+	 * @no-admin-idor-exempt guarded in the body by crmGate()->requirePrivilegedUserId(), which answers 401/403 to
 	 *   a caller without the CRM privilege.
 	 */
 	#[NoAdminRequired]
 	public function render(): JSONResponse {
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -334,7 +334,7 @@ class TemplateController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function validate(string $id): JSONResponse {
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
