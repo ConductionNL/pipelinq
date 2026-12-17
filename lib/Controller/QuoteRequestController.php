@@ -72,8 +72,7 @@ class QuoteRequestController extends Controller {
 	 * Refuses: no user (401), a quote or lead the caller may not read (404),
 	 * a quote that is not accepted or ordered (409), a register that is not set up (500).
 	 *
-	 * @param string $id    The quote.
-	 * @param bool   $force Make another request although one exists.
+	 * @param string $id The quote.
 	 *
 	 * @return JSONResponse `{id, title, url}` of the new request, or the refusal.
 	 *
@@ -82,7 +81,7 @@ class QuoteRequestController extends Controller {
 	 * @SuppressWarnings(PHPMD.StaticAccess) QuoteRequestConversion holds the pure quote-to-request rules.
 	 */
 	#[NoAdminRequired]
-	public function create(string $id, bool $force=false): JSONResponse {
+	public function create(string $id): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
@@ -98,7 +97,8 @@ class QuoteRequestController extends Controller {
 		}
 
 		$existing = QuoteRequestConversion::existingRequest(quote: $quote);
-		if ($existing !== '' && $force === false) {
+		$force = filter_var($this->request->getParam('force', false), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+		if ($existing !== '' && $force !== true) {
 			return new JSONResponse(
 				[
 					'message' => 'This quote has already been converted',
