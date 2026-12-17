@@ -70,6 +70,9 @@ export function validationMessage(refusal) {
  */
 function withEntryStamp(payload, move) {
 	const { item, columnProp, previous } = move
-	const changed = item._schemaSlug === 'lead' && item[columnProp] !== previous[columnProp]
-	return changed ? { ...payload, stageEnteredAt: new Date().toISOString() } : payload
+	const changed =
+		item._schemaSlug === 'lead' && item[columnProp] !== previous[columnProp]
+	return changed
+		? { ...payload, stageEnteredAt: new Date().toISOString() }
+		: payload
 }

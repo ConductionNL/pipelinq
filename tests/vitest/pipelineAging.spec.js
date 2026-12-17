@@ -102,7 +102,9 @@ describe('getAgingClass and formatAge', () => {
 
 describe('getDaysInStage', () => {
 	it('counts from the moment the lead entered its stage', () => {
-		expect(utils.getDaysInStage({ stageEnteredAt: '2026-06-10T12:00:00Z' })).toBe(5)
+		expect(
+			utils.getDaysInStage({ stageEnteredAt: '2026-06-10T12:00:00Z' }),
+		).toBe(5)
 	})
 
 	it('prefers the stage stamp over the last modification', () => {
@@ -115,7 +117,9 @@ describe('getDaysInStage', () => {
 	})
 
 	it('falls back to the last modification, then to the object update stamp', () => {
-		expect(utils.getDaysInStage({ _dateModified: '2026-06-12T12:00:00Z' })).toBe(3)
+		expect(utils.getDaysInStage({ _dateModified: '2026-06-12T12:00:00Z' })).toBe(
+			3,
+		)
 		expect(
 			utils.getDaysInStage({ '@self': { updated: '2026-06-11T12:00:00Z' } }),
 		).toBe(4)
@@ -124,6 +128,8 @@ describe('getDaysInStage', () => {
 	it('is 0 without a stamp, with an unreadable one, and for a future one', () => {
 		expect(utils.getDaysInStage({})).toBe(0)
 		expect(utils.getDaysInStage({ stageEnteredAt: 'not a date' })).toBe(0)
-		expect(utils.getDaysInStage({ stageEnteredAt: '2026-06-20T12:00:00Z' })).toBe(0)
+		expect(
+			utils.getDaysInStage({ stageEnteredAt: '2026-06-20T12:00:00Z' }),
+		).toBe(0)
 	})
 })

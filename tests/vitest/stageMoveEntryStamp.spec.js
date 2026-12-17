@@ -26,28 +26,58 @@ function drop(item, stored, to) {
 		columnProp: 'stage',
 		targetStage: { name: to, order: 1 },
 	})
-	return stagePayload(stored, { item, columnProp: 'stage', previous, ticketType: null })
+	return stagePayload(stored, {
+		item,
+		columnProp: 'stage',
+		previous,
+		ticketType: null,
+	})
 }
 
 describe('stagePayload stageEnteredAt', () => {
 	it('stamps a lead that changes stage', () => {
-		const item = { id: 'l1', _schemaSlug: 'lead', stage: 'Qualified', stageOrder: 0 }
-		const stored = { id: 'l1', stage: 'Qualified', stageEnteredAt: '2026-01-01T00:00:00Z' }
+		const item = {
+			id: 'l1',
+			_schemaSlug: 'lead',
+			stage: 'Qualified',
+			stageOrder: 0,
+		}
+		const stored = {
+			id: 'l1',
+			stage: 'Qualified',
+			stageEnteredAt: '2026-01-01T00:00:00Z',
+		}
 		const before = Date.now()
 		const payload = drop(item, stored, 'Proposal')
 		expect(payload.stage).toBe('Proposal')
-		expect(new Date(payload.stageEnteredAt).getTime()).toBeGreaterThanOrEqual(before)
+		expect(new Date(payload.stageEnteredAt).getTime()).toBeGreaterThanOrEqual(
+			before,
+		)
 	})
 
 	it('leaves the stamp of a lead that stays in its stage', () => {
-		const item = { id: 'l1', _schemaSlug: 'lead', stage: 'Qualified', stageOrder: 0 }
-		const stored = { id: 'l1', stage: 'Qualified', stageEnteredAt: '2026-01-01T00:00:00Z' }
+		const item = {
+			id: 'l1',
+			_schemaSlug: 'lead',
+			stage: 'Qualified',
+			stageOrder: 0,
+		}
+		const stored = {
+			id: 'l1',
+			stage: 'Qualified',
+			stageEnteredAt: '2026-01-01T00:00:00Z',
+		}
 		const payload = drop(item, stored, 'Qualified')
 		expect(payload.stageEnteredAt).toBe('2026-01-01T00:00:00Z')
 	})
 
 	it('does not add the stamp to other objects', () => {
-		const item = { id: 't1', _schemaSlug: 'request', stage: 'New', stageOrder: 0 }
+		const item = {
+			id: 't1',
+			_schemaSlug: 'request',
+			stage: 'New',
+			stageOrder: 0,
+		}
 		const payload = drop(item, { id: 't1', stage: 'New' }, 'Done')
 		expect(payload).not.toHaveProperty('stageEnteredAt')
 	})

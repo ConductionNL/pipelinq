@@ -89,7 +89,12 @@
 					class="pipeline-card__age"
 					:class="{ 'pipeline-card__age--stale': isStaleItem }">
 					{{
-						n('pipelinq', '%n day in stage', '%n days in stage', daysInStage)
+						n(
+							'pipelinq',
+							'%n day in stage',
+							'%n days in stage',
+							daysInStage,
+						)
 					}}
 				</span>
 				<span
