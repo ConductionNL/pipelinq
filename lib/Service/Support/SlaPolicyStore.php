@@ -119,4 +119,100 @@ trait SlaPolicyStore {
 			return new JSONResponse(['error' => 'saveFailed'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end createPolicy()
+
+	/**
+	 * Record a policy change with actor + timestamp + diff.
+	 *
+	 * Implementation detail: writes a `slaBreachEvent`-style audit row?
+	 * — no, we use the engine's existing logging channel (PSR logger) to
+	 * keep the audit visible without introducing a second schema.
+	 *
+	 * @param SlaPolicyChange $change   The change: operation, submitted payload and justification.
+	 * @param mixed           $existing Previous object (or null).
+	 *
+	 * @return void
+	 */
+	private function auditLog(SlaPolicyChange $change, $existing): void {
+		$actor = $this->userSession->getUser();
+		$actorId = 'system';
+		if ($actor !== null) {
+			$actorId = $actor->getUID();
+		}
+
+		$context = $change->auditContext(actorId: $actorId, before: $this->policyData(existing: $existing));
+		$this->logger->info('SlaPolicyController: policy audited', $context);
+	}//end auditLog()
+
+	/**
+	 * The policy to store: the submitted one with its history plus one entry
+	 * for this save, by the signed-in user (or `system`).
+	 *
+	 * @param SlaPolicyChange      $change The change.
+	 * @param array<string, mixed> $before The stored policy, or [] for a new one.
+	 *
+	 * @return array<string, mixed> The policy to save.
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-a-policy-keeps-the-history-of-its-changes
+	 */
+	private function withHistory(SlaPolicyChange $change, array $before): array {
+		$actor = $this->userSession->getUser();
+		if ($actor === null) {
+			return $change->withHistory(before: $before, actorId: 'system', actorName: 'system');
+		}
+
+		return $change->withHistory(before: $before, actorId: $actor->getUID(), actorName: $actor->getDisplayName());
+	}//end withHistory()
+
+	/**
+	 * Normalise an OR result to an array for JSON serialisation.
+	 *
+	 * @param mixed $saved Raw OR result.
+	 *
+	 * @return array<string, mixed> Serialised object.
+	 */
+	private function serialise($saved): array {
+		if (is_array($saved) === true) {
+			return $saved;
+		}
+
+		if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
+			$json = $saved->jsonSerialize();
+			if (is_array($json) === true) {
+				return $json;
+			}
+
+			return [];
+		}
+
+		if (is_object($saved) === true && method_exists($saved, 'getObject') === true) {
+			$data = $saved->getObject();
+			if (method_exists($saved, 'getUuid') === true) {
+				$data['id'] = $data['id'] ?? (string)$saved->getUuid();
+			}
+
+			return $data;
+		}
+
+		return [];
+	}//end serialise()
+
+	/**
+	 * The stored policy's data, or null when there is none.
+	 *
+	 * @param mixed $existing The stored policy object (or null).
+	 *
+	 * @return array<string, mixed>|null The policy data.
+	 */
+	private function policyData($existing): array|null {
+		if ($existing === null) {
+			return null;
+		}
+
+		$before = (array)$existing;
+		if (method_exists($existing, 'getObject') === true) {
+			$before = (array)$existing->getObject();
+		}
+
+		return $before;
+	}//end policyData()
 }//end trait
