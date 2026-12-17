@@ -31,7 +31,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Util\FirstAdminUser;
-use OCA\Pipelinq\Util\RegisterWrite;
+use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
@@ -148,7 +148,7 @@ class TicketMunicipalityBackfillService {
 			try {
 				$this->objectService->saveObject(
 					object: $payload,
-					options: (new RegisterWrite(register: $register))->silentUpdate(
+					options: (new RegisterOptions(register: $register))->silentUpdate(
 						schema: $tickets,
 						uuid: $uuid,
 						actor: $actingAdmin

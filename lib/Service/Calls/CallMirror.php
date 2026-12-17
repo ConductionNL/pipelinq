@@ -27,7 +27,7 @@ use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Kernel\Contracts\CallMirrorInterface;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\Service\ServiceAccountUnavailableException;
-use OCA\Pipelinq\Util\RegisterWrite;
+use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -120,7 +120,7 @@ class CallMirror implements CallMirrorInterface {
 
 					$saved = $objects->saveObject(
 						object: $this->payload(call: $call, now: ($now ?? time())),
-						options: (new RegisterWrite(register: $register))->saveOptions(schema: $schema),
+						options: (new RegisterOptions(register: $register))->saveOptions(schema: $schema),
 						_rbac: true,
 						_multitenancy: false
 					);
@@ -269,7 +269,7 @@ class CallMirror implements CallMirrorInterface {
 				continue;
 			}
 
-			$deletion = (new RegisterWrite(register: $register))->permanentDeletion(uuid: $id, schema: $schema);
+			$deletion = (new RegisterOptions(register: $register))->permanentDeletion(uuid: $id, schema: $schema);
 			if ($objects->deleteObject(deletion: $deletion, _rbac: true, _multitenancy: false) === true) {
 				$removed++;
 			}

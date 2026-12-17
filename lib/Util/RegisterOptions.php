@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Pipelinq RegisterWrite.
+ * Pipelinq RegisterOptions.
  *
- * Builds the OpenRegister write arguments (save options, deletion) for one
- * register, so callers do not each nest the value objects.
+ * Builds the OpenRegister call arguments (find options, save options,
+ * deletion) for one register, so callers do not each nest the value objects.
  *
  * @category Util
  * @package  OCA\Pipelinq\Util
@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Util;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
@@ -33,12 +34,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCP\IUser;
 
 /**
- * Factory for OpenRegister save and delete arguments in one register.
+ * Factory for OpenRegister find, save and delete arguments in one register.
  *
  * @spec exclude infrastructure utility with no feature requirement of its own; it is
  *   exercised through the features that call it
  */
-final class RegisterWrite {
+final class RegisterOptions {
 
 	/**
 	 * Constructor.
@@ -51,17 +52,33 @@ final class RegisterWrite {
 	}//end __construct()
 
 	/**
-	 * Save options that target a schema in the register.
+	 * Find options for a schema in the register.
 	 *
 	 * @param string $schema The schema slug.
+	 *
+	 * @return ObjectFindOptions
+	 *
+	 * @spec exclude infrastructure utility with no feature requirement of its own; it is
+	 *   exercised through the features that call it
+	 */
+	public function findOptions(string $schema): ObjectFindOptions {
+		return new ObjectFindOptions(register: $this->register, schema: $schema);
+	}//end findOptions()
+
+	/**
+	 * Save options that target a schema in the register; with a uuid, the
+	 * save updates that object.
+	 *
+	 * @param string      $schema The schema slug.
+	 * @param string|null $uuid   The id of the object to update, or null to create.
 	 *
 	 * @return ObjectSaveOptions
 	 *
 	 * @spec exclude infrastructure utility with no feature requirement of its own; it is
 	 *   exercised through the features that call it
 	 */
-	public function saveOptions(string $schema): ObjectSaveOptions {
-		return new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register, schema: $schema));
+	public function saveOptions(string $schema, ?string $uuid=null): ObjectSaveOptions {
+		return new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register, schema: $schema), uuid: $uuid);
 	}//end saveOptions()
 
 	/**

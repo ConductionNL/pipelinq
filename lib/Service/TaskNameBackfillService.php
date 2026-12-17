@@ -32,7 +32,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\TaskNameBackfillServiceInterface;
 use OCA\Pipelinq\Util\FirstAdminUser;
-use OCA\Pipelinq\Util\RegisterWrite;
+use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -239,7 +239,7 @@ class TaskNameBackfillService implements TaskNameBackfillServiceInterface {
 		try {
 			$this->objectService->saveObject(
 				object: $payload,
-				options: (new RegisterWrite(register: $target['register']))->silentUpdate(
+				options: (new RegisterOptions(register: $target['register']))->silentUpdate(
 					schema: $target['schema'],
 					uuid: $uuid,
 					actor: $target['actingAdmin']

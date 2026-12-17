@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Behavioural tests for RegisterWrite: save options and deletions target the given register and schema.
+ * Behavioural tests for RegisterOptions: find and save options and deletions target the given register and schema.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Util
@@ -22,14 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Util;
 
-use OCA\Pipelinq\Util\RegisterWrite;
+use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests for RegisterWrite.
+ * Tests for RegisterOptions.
  */
-class RegisterWriteTest extends TestCase {
+class RegisterOptionsTest extends TestCase {
 
 	/**
 	 * Save options target the register and the asked schema, with no uuid.
@@ -37,7 +37,7 @@ class RegisterWriteTest extends TestCase {
 	 * @return void
 	 */
 	public function testSaveOptionsTargetTheRegisterAndSchema(): void {
-		$options = (new RegisterWrite(register: 'crm'))->saveOptions(schema: 'call');
+		$options = (new RegisterOptions(register: 'crm'))->saveOptions(schema: 'call');
 
 		self::assertSame(expected: 'crm', actual: $options->target->register);
 		self::assertSame(expected: 'call', actual: $options->target->schema);
@@ -50,7 +50,7 @@ class RegisterWriteTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeletionIsSoft(): void {
-		$deletion = (new RegisterWrite(register: 'crm'))->deletion(uuid: 'c-1', schema: 'consent');
+		$deletion = (new RegisterOptions(register: 'crm'))->deletion(uuid: 'c-1', schema: 'consent');
 
 		self::assertSame(expected: 'c-1', actual: $deletion->uuid);
 		self::assertSame(expected: 'crm', actual: $deletion->target->register);
@@ -64,7 +64,7 @@ class RegisterWriteTest extends TestCase {
 	 * @return void
 	 */
 	public function testPermanentDeletionIsPermanent(): void {
-		$deletion = (new RegisterWrite(register: 'crm'))->permanentDeletion(uuid: 'm-1', schema: 'callMirror');
+		$deletion = (new RegisterOptions(register: 'crm'))->permanentDeletion(uuid: 'm-1', schema: 'callMirror');
 
 		self::assertSame(expected: 'm-1', actual: $deletion->uuid);
 		self::assertSame(expected: 'crm', actual: $deletion->target->register);
@@ -79,7 +79,7 @@ class RegisterWriteTest extends TestCase {
 	 */
 	public function testSilentUpdateActsAsTheGivenUserWithoutAudit(): void {
 		$admin   = $this->createMock(IUser::class);
-		$options = (new RegisterWrite(register: 'crm'))->silentUpdate(schema: 'crmTask', uuid: 't-1', actor: $admin);
+		$options = (new RegisterOptions(register: 'crm'))->silentUpdate(schema: 'crmTask', uuid: 't-1', actor: $admin);
 
 		self::assertSame(expected: 'crm', actual: $options->target->register);
 		self::assertSame(expected: 'crmTask', actual: $options->target->schema);
@@ -87,4 +87,17 @@ class RegisterWriteTest extends TestCase {
 		self::assertTrue(condition: $options->policy->silent);
 		self::assertSame(expected: $admin, actual: $options->actor->currentUser);
 	}//end testSilentUpdateActsAsTheGivenUserWithoutAudit()
+
+	/**
+	 * Find options and an update's save options target the register and schema.
+	 *
+	 * @return void
+	 */
+	public function testFindOptionsAndAnUpdateTargetTheRegisterAndSchema(): void {
+		$options = new RegisterOptions(register: 'crm');
+
+		self::assertSame(expected: 'crm', actual: $options->findOptions(schema: 'label')->register);
+		self::assertSame(expected: 'label', actual: $options->findOptions(schema: 'label')->schema);
+		self::assertSame(expected: 'l-1', actual: $options->saveOptions(schema: 'label', uuid: 'l-1')->uuid);
+	}//end testFindOptionsAndAnUpdateTargetTheRegisterAndSchema()
 }//end class

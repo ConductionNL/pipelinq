@@ -31,12 +31,10 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Labels;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\BackgroundJob\LabelRenameJob;
 use OCA\Pipelinq\Kernel\Contracts\LabelRenameServiceInterface;
 use OCA\Pipelinq\Util\LockedRecord;
+use OCA\Pipelinq\Util\RegisterOptions;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\App\IAppManager;
 use OCP\BackgroundJob\IJobList;
@@ -230,7 +228,7 @@ class LabelRenameService implements LabelRenameServiceInterface {
 		$label['name'] = $name;
 		$objects->saveObject(
 			object: $label,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::LABEL_SCHEMA), uuid: $labelId)
+			options: (new RegisterOptions(register: self::REGISTER))->saveOptions(schema: self::LABEL_SCHEMA, uuid: $labelId)
 		);
 	}//end saveName()
 
@@ -412,7 +410,7 @@ class LabelRenameService implements LabelRenameServiceInterface {
 		try {
 			$rename['objects']->saveObject(
 				object: $row,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: $schema), uuid: $id)
+				options: (new RegisterOptions(register: self::REGISTER))->saveOptions(schema: $schema, uuid: $id)
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -485,7 +483,7 @@ class LabelRenameService implements LabelRenameServiceInterface {
 	 */
 	private function findLabel(object $objects, string $labelId): mixed {
 		try {
-			return $objects->find(id: $labelId, options: new ObjectFindOptions(register: self::REGISTER, schema: self::LABEL_SCHEMA));
+			return $objects->find(id: $labelId, options: (new RegisterOptions(register: self::REGISTER))->findOptions(schema: self::LABEL_SCHEMA));
 		} catch (Throwable $e) {
 			return null;
 		}
