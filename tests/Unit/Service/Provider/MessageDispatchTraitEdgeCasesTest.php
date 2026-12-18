@@ -46,6 +46,7 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\Service\Provider\CmComSmsClient
  * @uses   \OCA\Pipelinq\Service\Provider\PermanentSmsProviderException
  * @uses   \OCA\Pipelinq\Service\Provider\TransientSmsProviderException
+ * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
 class MessageDispatchTraitEdgeCasesTest extends TestCase {
 

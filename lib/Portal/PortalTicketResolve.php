@@ -15,7 +15,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/client-request-resolve/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\Pipelinq\Portal;
  * and open, then moves it along the ticket lifecycle; the client writes no
  * field of the ticket itself.
  *
- * @spec openspec/changes/client-request-resolve/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
  */
 final class PortalTicketResolve {
 

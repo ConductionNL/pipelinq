@@ -244,7 +244,12 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 		$data = array_merge($client, $fields);
 		unset($data['@self']);
 
-		[$register, $schema] = $this->config();
+		$config = $this->config();
+		if ($config === null) {
+			return 0;
+		}
+
+		[$register, $schema] = $config;
 		$this->objectService->saveObject(
 			object: $data,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $clientId)
@@ -316,7 +321,12 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 			return null;
 		}
 
-		[$register, $schema] = $this->config();
+		$config = $this->config();
+		if ($config === null) {
+			return null;
+		}
+
+		[$register, $schema] = $config;
 		try {
 			$object = $this->objectService->find(id: $clientId, options: new ObjectFindOptions(register: $register, schema: $schema));
 		} catch (\Throwable $e) {
@@ -337,14 +347,18 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 	}//end readClient()
 
 	/**
-	 * The register and client schema ids.
+	 * The register and client schema ids, or null when either is not configured.
 	 *
-	 * @return array{0: string, 1: string} Register and schema.
+	 * @return array{0: string, 1: string}|null Register and schema.
 	 */
-	private function config(): array {
-		return [
-			$this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
-			$this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', ''),
-		];
+	private function config(): ?array {
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
+		if ($register === '' || $schema === '') {
+			$this->logger->debug('Pipelinq: register or client schema not configured, organisation enrichment skipped');
+			return null;
+		}
+
+		return [$register, $schema];
 	}//end config()
 }//end class

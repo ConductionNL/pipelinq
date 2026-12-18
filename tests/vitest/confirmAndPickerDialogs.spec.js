@@ -7,8 +7,6 @@
  * The small confirm and picker dialogs, mounted: the title and message each
  * renders, which event each button emits (and with what), the closing
  * event, and the picker state (current option, changed assignee).
- *
- * @spec openspec/specs/fe-dialogs/spec.md
  */
 import { config, mount } from '@vue/test-utils'
 import { beforeAll, describe, expect, it, vi } from 'vitest'

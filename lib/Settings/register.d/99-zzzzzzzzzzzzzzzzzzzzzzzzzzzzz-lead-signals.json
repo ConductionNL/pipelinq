@@ -15,10 +15,14 @@
               "properties": {
                 "text": {
                   "type": "string",
+                  "title": "Signal",
+                  "description": "The line the adviser should know before the next contact.",
                   "maxLength": 500
                 },
                 "tone": {
                   "type": "string",
+                  "title": "Tone",
+                  "description": "How the signal is shown: information, good news or a warning.",
                   "enum": ["info", "success", "warning"]
                 }
               },

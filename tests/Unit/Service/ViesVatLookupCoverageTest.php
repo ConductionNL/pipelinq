@@ -53,6 +53,7 @@ class ViesVatLookupCoverageFailingVies {
  * Unresolvable, unknown and failing VIES services degrade to unchecked or unavailable.
  *
  * @covers \OCA\Pipelinq\Service\ViesVatLookup
+ * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
 class ViesVatLookupCoverageTest extends TestCase {
 

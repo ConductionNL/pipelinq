@@ -29,13 +29,10 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use Exception;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
-use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\TaskNameBackfillServiceInterface;
 use OCA\Pipelinq\Util\FirstAdminUser;
+use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -242,11 +239,10 @@ class TaskNameBackfillService implements TaskNameBackfillServiceInterface {
 		try {
 			$this->objectService->saveObject(
 				object: $payload,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $target['register'], schema: $target['schema']),
+				options: (new RegisterOptions(register: $target['register']))->silentUpdate(
+					schema: $target['schema'],
 					uuid: $uuid,
-					policy: new SavePolicy(silent: true),
-					actor: new SaveActor(currentUser: $target['actingAdmin'])
+					actor: $target['actingAdmin']
 				),
 				_rbac: false,
 				_multitenancy: false

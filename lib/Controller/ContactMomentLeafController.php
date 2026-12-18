@@ -101,6 +101,9 @@ class ContactMomentLeafController extends Controller {
 	 * @return JSONResponse The rows, or the provider's refusal.
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-contact-moments-are-a-data-provider-leaf-with-append-req-cmd-003
+	 *
+	 * @no-admin-idor-exempt ContactMomentLeafProvider reads the host through OpenRegister with RBAC on and
+	 *   answers 403 for a host the caller may not read.
 	 */
 	#[NoAdminRequired]
 	public function index(
@@ -125,6 +128,9 @@ class ContactMomentLeafController extends Controller {
 	 * @return Response The created row, the provider's refusal, or a bare 400 when a parameter is missing or not a string.
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-contact-moments-are-a-data-provider-leaf-with-append-req-cmd-003
+	 *
+	 * @no-admin-idor-exempt ContactMomentLeafProvider refuses (403) a host the caller may not read through
+	 *   OpenRegister with RBAC on before it appends.
 	 */
 	#[NoAdminRequired]
 	public function create(): Response {
@@ -156,6 +162,9 @@ class ContactMomentLeafController extends Controller {
 	 * @return JSONResponse The updated contact moment, or the refusal.
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-filing-onto-a-further-case-is-an-act-not-a-copy-req-cms-004
+	 *
+	 * @no-admin-idor-exempt ContactMomentFilingService reads and saves the moment through OpenRegister as the
+	 *   calling user with RBAC on, so a moment the caller may not read answers 404.
 	 */
 	#[NoAdminRequired]
 	public function fileOnAlsoCase(string $momentId, string $caseId = ''): JSONResponse {
@@ -175,6 +184,9 @@ class ContactMomentLeafController extends Controller {
 	 * @return JSONResponse The updated contact moment, or the refusal.
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-a-contact-moment-cannot-be-left-with-no-case-req-cms-006
+	 *
+	 * @no-admin-idor-exempt ContactMomentFilingService reads and saves the moment through OpenRegister as the
+	 *   calling user with RBAC on, so a moment the caller may not read answers 404.
 	 */
 	#[NoAdminRequired]
 	public function unfileFromCase(string $momentId, string $caseId, ?string $newPrimary = null): JSONResponse {

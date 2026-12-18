@@ -50,7 +50,7 @@ class AddInManifestTest extends TestCase {
 		$urls->method('imagePath')->willReturnCallback(static fn (string $app, string $file): string => '/apps/' . $app . '/img/' . $file);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
 			static fn (string $route): string => match ($route) {
-				'pipelinq.mailAddIn.taskpane' => $base . '/apps/pipelinq/mail-add-in/taskpane',
+				'pipelinq.mailAddInPage.taskpane' => $base . '/apps/pipelinq/mail-add-in/taskpane',
 				'pipelinq.dashboard.page' => $base . '/apps/pipelinq/',
 				default => $base . '/unexpected/' . $route,
 			}

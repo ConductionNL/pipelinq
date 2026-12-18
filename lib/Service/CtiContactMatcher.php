@@ -113,6 +113,8 @@ class CtiContactMatcher implements CtiContactMatcherInterface {
 	 * @return array<int,array<string,mixed>> All matches, contacts first; empty when no register is configured.
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-2.3
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PhoneNeedles is a pure stateless helper.
 	 */
 	private function collectMatches(string $e164Number): array {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');

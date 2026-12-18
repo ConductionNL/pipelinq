@@ -12,7 +12,7 @@
  * The lead, the quote and its line are made through OpenRegister's object API
  * and removed afterwards; both transitions are made on the page.
  *
- * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-status-lifecycle-enterprise
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-lifecycle-management-enterprise
  */
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 

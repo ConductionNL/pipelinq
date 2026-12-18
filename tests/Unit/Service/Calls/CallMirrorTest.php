@@ -47,6 +47,7 @@ require_once __DIR__ . '/FakeObjectStore.php';
  * @uses   \OCA\Pipelinq\Service\Calls\ElsewhereResolver
  *
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+ * @uses \OCA\Pipelinq\Util\RegisterOptions
  */
 class CallMirrorTest extends TestCase {
 	/**

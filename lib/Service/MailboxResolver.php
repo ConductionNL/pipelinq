@@ -31,7 +31,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use DateTimeImmutable;
-use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -108,7 +107,7 @@ class MailboxResolver {
 			);
 		}
 
-		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+		$now = new DateTimeImmutable('@'.time());
 		$expiresAt = $now->modify('+' . self::DEFAULT_TTL_SECONDS . ' seconds');
 
 		$row = [
@@ -155,7 +154,7 @@ class MailboxResolver {
 			return null;
 		}
 
-		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+		$now = new DateTimeImmutable('@'.time());
 		foreach ($rows as $row) {
 			$hit = $this->freshCacheHit(row: $row, now: $now, bsnHash: $bsnHash);
 			if ($hit !== null) {

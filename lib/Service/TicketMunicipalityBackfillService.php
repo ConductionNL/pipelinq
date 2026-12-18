@@ -29,14 +29,11 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
-use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Util\FirstAdminUser;
+use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
-use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -46,6 +43,8 @@ use Throwable;
  * @spec openspec/changes/requests-municipality-per-contact/specs/served-municipality/spec.md
  */
 class TicketMunicipalityBackfillService {
+	use FirstAdminUser;
+
 
 	/**
 	 * The most clients or tickets read in one run.
@@ -149,11 +148,10 @@ class TicketMunicipalityBackfillService {
 			try {
 				$this->objectService->saveObject(
 					object: $payload,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: $register, schema: $tickets),
+					options: (new RegisterOptions(register: $register))->silentUpdate(
+						schema: $tickets,
 						uuid: $uuid,
-						policy: new SavePolicy(silent: true),
-						actor: new SaveActor(currentUser: $actingAdmin)
+						actor: $actingAdmin
 					),
 					_rbac: false,
 					_multitenancy: false
@@ -210,16 +208,6 @@ class TicketMunicipalityBackfillService {
 
 		return $map;
 	}//end municipalitiesByClient()
-
-	/**
-	 * An administrator to write as; null when there is none.
-	 *
-	 * @return IUser|null The administrator.
-	 */
-	private function actingAdmin(): ?IUser {
-		$admins = ($this->groupManager->get('admin')?->getUsers() ?? []);
-		return (array_values($admins)[0] ?? null);
-	}//end actingAdmin()
 
 	/**
 	 * An object's id.

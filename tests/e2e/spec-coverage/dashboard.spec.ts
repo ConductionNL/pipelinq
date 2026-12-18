@@ -241,13 +241,23 @@ test('KPI cards show empty state when no data', async ({ page }) => {
 
 // @e2e openspec/specs/dashboard/spec.md#manual-refresh-button
 test('the refresh button reads the dashboard data again', async ({ page }) => {
+	// Let the first load finish, so a read after the click can only come from it.
+	// Wait for its own responses: the SPA keeps background XHR alive, so a
+	// load-state wait for an idle network never settles (ADR-074 rule 4).
+	const firstLoad = [
+		/\/apps\/pipelinq\/api\/worklist\/mine/,
+		/\/apps\/pipelinq\/api\/analytics\/overview/,
+	].map((pattern) =>
+		page.waitForResponse((response) => pattern.test(response.url()), {
+			timeout: 30000,
+		}),
+	)
 	await gotoOperational(page)
 	const refresh = page
 		.locator('#content-vue')
 		.getByRole('button', { name: 'Refresh', exact: true })
 	await expect(refresh).toBeVisible({ timeout: 30000 })
-	// Let the first load finish, so a read after the click can only come from it.
-	await page.waitForLoadState('networkidle', { timeout: 30000 })
+	await Promise.all(firstLoad)
 
 	// The assigned items, the analytics and the OpenRegister counts and lists
 	// are the data the cards and panels show; each must be asked for again.

@@ -75,6 +75,8 @@ class QuoteVersionController extends Controller {
 	 * @return JSONResponse `{id, number, version, lines, url}` of the new draft, or the refusal.
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-lifecycle-management-enterprise
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) QuoteNewVersion holds the pure new-version rules.
 	 */
 	#[NoAdminRequired]
 	public function create(string $id): JSONResponse {

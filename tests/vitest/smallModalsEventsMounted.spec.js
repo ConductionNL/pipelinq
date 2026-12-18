@@ -11,7 +11,7 @@
  * commit forms keep what is typed.
  *
  * @spec openspec/specs/pos/spec.md
- * @spec openspec/specs/cti/spec.md
+ * @spec openspec/specs/cti-screenpop-adapter/spec.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

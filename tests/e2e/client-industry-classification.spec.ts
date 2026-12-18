@@ -7,7 +7,7 @@
  *
  *   @e2e client-management::industry-classification
  *
- * @spec openspec/specs/client-management/spec.md#requirement-industry-classification
+ * @spec openspec/specs/client-management/spec.md#requirement-client-segmentation-and-tagging
  */
 import type { APIRequestContext } from '@playwright/test'
 

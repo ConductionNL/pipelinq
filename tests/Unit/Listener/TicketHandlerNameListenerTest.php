@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/client-request-handler/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-handles-its-request-by-first-name
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-handles-its-request-by-first-name
  */
 
 declare(strict_types=1);

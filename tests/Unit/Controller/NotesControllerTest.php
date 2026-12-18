@@ -37,7 +37,6 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
@@ -136,9 +135,6 @@ class NotesControllerTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($objectServiceMock);
-
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(true);
 
@@ -148,7 +144,7 @@ class NotesControllerTest extends TestCase {
 			new CrmPrivilegeCheck($userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			$l10n,
 			$logger,
-			$container,
+			$objectServiceMock,
 			$groupManager,
 			$settingsService,
 			$ticketService,
@@ -323,7 +319,7 @@ class NotesControllerTest extends TestCase {
 			new CrmPrivilegeCheck($userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			$l10n,
 			$this->createMock(\Psr\Log\LoggerInterface::class),
-			$this->createMock(ContainerInterface::class),
+			$this->createMock(\OCA\OpenRegister\Service\ObjectService::class),
 			$groupManager,
 			$settingsService,
 			$ticketService,

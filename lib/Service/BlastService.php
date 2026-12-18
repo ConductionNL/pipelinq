@@ -36,19 +36,14 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BlastServiceInterface;
+use OCA\Pipelinq\Service\Marketing\BlastObjectStore;
 use OCA\Pipelinq\Service\Marketing\BlastSendRun;
 use OCA\Pipelinq\Service\Marketing\ListPage;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
-use OCA\Pipelinq\Service\Marketing\ObjectQuery;
 use OCA\Pipelinq\Service\Marketing\ObjectSelection;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
-use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
-use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCP\IAppConfig;
@@ -84,15 +79,15 @@ use Throwable;
  */
 class BlastService implements BlastServiceInterface {
 	use PayloadToArray;
-	use ConfiguredRegisterSlug;
 	use SavedPayloadId;
 	use ConfiguredBlastDeliverySchemaSlug;
-	use ContainerObjectService;
 
 	/**
-	 * Default register slug used when no `register` app config value is set.
+	 * The store that reads and writes the Blast objects, made on first use.
+	 *
+	 * @var BlastObjectStore|null
 	 */
-	private const DEFAULT_REGISTER_SLUG = 'pipelinq';
+	private ?BlastObjectStore $objectStore = null;
 
 	/**
 	 * Default Blast schema slug used when no `blast_schema` app config
@@ -720,6 +715,8 @@ class BlastService implements BlastServiceInterface {
 	 * @return array{data: array<int, array<string, mixed>>, pagination: array{page: int, limit: int, total: int, pages: int}}
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ListPage::clamped() is the value object's named constructor.
 	 */
 	public function listBlasts(?string $status, int $page, int $limit): array {
 		$window = ListPage::clamped(page: $page, limit: $limit);
@@ -987,6 +984,8 @@ class BlastService implements BlastServiceInterface {
 	 * @return array{data: array<int, array<string, mixed>>, pagination: array{page: int, limit: int, total: int, pages: int}}
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ListPage::clamped() is the value object's named constructor.
 	 */
 	public function listDeliveriesForBlast(string $blastId, int $page, int $limit): array {
 		$window = ListPage::clamped(page: $page, limit: $limit);
@@ -1008,45 +1007,20 @@ class BlastService implements BlastServiceInterface {
 	 * @return array<int, array<string, mixed>> The rows, or none when OpenRegister is unavailable or the query fails.
 	 */
 	private function loadNewestObjects(ObjectSelection $selection, ListPage $page): array {
-		$register = $this->getRegisterSlug();
-		if ($register === '' || $selection->schemaSlug === '') {
+		$target = $this->objectTarget(schemaSlug: $selection->schemaSlug);
+		if ($target === null) {
 			return [];
 		}
 
-		$objectService = $this->getObjectService();
-		if ($objectService === null) {
-			return [];
-		}
-
+		[$register, $objectService] = $target;
 		$config = $page->newestFirst(filters: $selection->scoped(register: $register));
-		$query = new ObjectQuery(config: $config, failure: 'BlastService.loadObjects: findAll failed', logContext: ['schema' => $selection->schemaSlug]);
-		return $this->findRows(objectService: $objectService, query: $query);
+		return $this->objectStore()->findRows(
+			objectService: $objectService,
+			config: $config,
+			failure: 'BlastService.loadObjects: findAll failed',
+			logContext: ['schema' => $selection->schemaSlug]
+		);
 	}//end loadNewestObjects()
-
-	/**
-	 * Run a loader's findAll and return its rows as plain arrays; a query
-	 * that throws is logged and gives none.
-	 *
-	 * @param object      $objectService The OpenRegister ObjectService.
-	 * @param ObjectQuery $query         The config and what to log on failure.
-	 *
-	 * @return array<int, array<string, mixed>> The rows.
-	 */
-	private function findRows(object $objectService, ObjectQuery $query): array {
-		try {
-			$rows = $objectService->findAll(config: $query->config);
-		} catch (Throwable $e) {
-			$this->logger->warning($query->failure, $query->logContext + ['exception' => $e->getMessage()]);
-			return [];
-		}
-
-		$out = [];
-		foreach (($rows ?? []) as $row) {
-			$out[] = $this->toArray(value: $row);
-		}
-
-		return $out;
-	}//end findRows()
 
 	/**
 	 * Count objects of a schema matching the given filters via OpenRegister.
@@ -1062,16 +1036,12 @@ class BlastService implements BlastServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-21-pipelinq-query-pushdown-batch-1/tasks.md#task-5
 	 */
 	private function countObjects(string $schemaSlug, array $filters): int {
-		$register = $this->getRegisterSlug();
-		if ($register === '' || $schemaSlug === '') {
+		$target = $this->objectTarget(schemaSlug: $schemaSlug);
+		if ($target === null) {
 			return 0;
 		}
 
-		$objectService = $this->getObjectService();
-		if ($objectService === null) {
-			return 0;
-		}
-
+		[$register, $objectService] = $target;
 		try {
 			return $objectService->count(
 				config: [
@@ -1673,41 +1643,8 @@ class BlastService implements BlastServiceInterface {
 	 * @return array<string, mixed>|null Saved row or null on failure.
 	 */
 	private function saveObject(array $payload, string $schemaSlug, ?string $id = null): ?array {
-		$target = $this->objectTarget(schemaSlug: $schemaSlug);
-		if ($target === null) {
-			return null;
-		}
-
-		return $this->persistObject(target: $target, payload: $payload, schemaSlug: $schemaSlug, id: $id);
+		return $this->objectStore()->save(payload: $payload, schemaSlug: $schemaSlug, id: $id);
 	}//end saveObject()
-
-	/**
-	 * Save a payload and return the saved row, logging a failed save.
-	 *
-	 * @param array{0: string, 1: mixed} $target     The register slug and ObjectService.
-	 * @param array<string, mixed>       $payload    Payload.
-	 * @param string                     $schemaSlug Schema slug.
-	 * @param string|null                $id         Existing object id or null.
-	 *
-	 * @return array<string, mixed>|null Saved row or null on failure.
-	 */
-	private function persistObject(array $target, array $payload, string $schemaSlug, string|null $id): array|null {
-		[$register, $objectService] = $target;
-		try {
-			$saved = $objectService->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schemaSlug), uuid: $id)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'BlastService.saveObject: save failed',
-				['schema' => $schemaSlug, 'exception' => $e->getMessage()]
-			);
-			return null;
-		}
-
-		return $this->toArray(value: $saved);
-	}//end persistObject()
 
 	/**
 	 * Load one Blast payload.
@@ -1744,13 +1681,18 @@ class BlastService implements BlastServiceInterface {
 	 * @return array<string, mixed>|null Payload or null.
 	 */
 	private function loadOne(string $id, string $schemaSlug): ?array {
-		$target = $this->objectTarget(schemaSlug: $schemaSlug);
-		if ($target === null) {
-			return null;
-		}
-
-		return $this->findOne(target: $target, id: $id, schemaSlug: $schemaSlug);
+		return $this->objectStore()->load(id: $id, schemaSlug: $schemaSlug);
 	}//end loadOne()
+
+	/**
+	 * The store that reads and writes the Blast objects through OpenRegister.
+	 *
+	 * @return BlastObjectStore
+	 */
+	private function objectStore(): BlastObjectStore {
+		$this->objectStore ??= new BlastObjectStore(container: $this->container, appConfig: $this->appConfig, logger: $this->logger);
+		return $this->objectStore;
+	}//end objectStore()
 
 	/**
 	 * The register slug and ObjectService to read or write a schema through, or null when either is missing.
@@ -1760,43 +1702,8 @@ class BlastService implements BlastServiceInterface {
 	 * @return array{0: string, 1: mixed}|null
 	 */
 	private function objectTarget(string $schemaSlug): array|null {
-		$register = $this->getRegisterSlug();
-		if ($register === '' || $schemaSlug === '') {
-			return null;
-		}
-
-		$objectService = $this->getObjectService();
-		if ($objectService === null) {
-			return null;
-		}
-
-		return [$register, $objectService];
+		return $this->objectStore()->objectTarget(schemaSlug: $schemaSlug);
 	}//end objectTarget()
-
-	/**
-	 * Find one object and return it as an array, logging a miss.
-	 *
-	 * @param array{0: string, 1: mixed} $target     The register slug and ObjectService.
-	 * @param string                     $id         Object UUID or slug.
-	 * @param string                     $schemaSlug Schema slug.
-	 *
-	 * @return array<string, mixed>|null Payload or null.
-	 */
-	private function findOne(array $target, string $id, string $schemaSlug): array|null {
-		[$register, $objectService] = $target;
-		try {
-			$entity = $objectService->find(id: $id, options: new ObjectFindOptions(register: $register, schema: $schemaSlug));
-		} catch (Throwable $e) {
-			$this->logger->info('BlastService.loadOne: not found', ['id' => $id, 'schema' => $schemaSlug, 'exception' => $e->getMessage()]);
-			return null;
-		}
-
-		if ($entity === null) {
-			return null;
-		}
-
-		return $this->toArray(value: $entity);
-	}//end findOne()
 
 	/**
 	 * Load every BlastDelivery row for a Blast.
@@ -1852,8 +1759,12 @@ class BlastService implements BlastServiceInterface {
 		[$register, $objectService] = $target;
 
 		$config = ['filters' => array_merge(['register' => $register, 'schema' => $schema], $filters)] + ($page?->window() ?? []);
-		$query = new ObjectQuery(config: $config, failure: 'BlastService.loadDeliveries: findAll failed', logContext: ['filters' => $filters]);
-		return $this->findRows(objectService: $objectService, query: $query);
+		return $this->objectStore()->findRows(
+			objectService: $objectService,
+			config: $config,
+			failure: 'BlastService.loadDeliveries: findAll failed',
+			logContext: ['filters' => $filters]
+		);
 	}//end loadDeliveries()
 
 	/**

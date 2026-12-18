@@ -12,7 +12,7 @@
  * OpenRegister's object API and removed afterwards; one quote is sent, so the
  * list shows two statuses.
  *
- * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-integration-with-crm-entities
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-search-and-integration-enterprise
  */
 
 import type { APIRequestContext } from '@playwright/test'

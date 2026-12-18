@@ -124,7 +124,7 @@ class RequestConversation {
 	 *
 	 * @return array<int, array{id: string, occurredAt: string, message: string}>
 	 *
-	 * @spec openspec/changes/organisation-ticket-timeline/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
 	 */
 	public function timeline(string $requestId, array $labels): array {
 		$request = $this->tickets->find(schemaKey: self::SCHEMA, id: $requestId);

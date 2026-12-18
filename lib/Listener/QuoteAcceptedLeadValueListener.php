@@ -84,6 +84,35 @@ class QuoteAcceptedLeadValueListener implements IEventListener {
 	}//end __construct()
 
 	/**
+	 * The data of the quote this event moved into `accepted`, or null for any other event.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array|null The quote's data.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-lifecycle-management-enterprise
+	 */
+	private function newlyAccepted(Event $event): ?array {
+		if (($event instanceof ObjectUpdatedEvent) === false) {
+			return null;
+		}
+
+		$entity = $event->getNewObject();
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
+		if ($schema === '' || (string)$entity->getSchema() !== $schema) {
+			return null;
+		}
+
+		$quote = (array)$entity->getObject();
+		$old   = (array)($event->getOldObject()?->getObject() ?? []);
+		if ((string)($old['status'] ?? '') === 'accepted' || (string)($quote['status'] ?? '') !== 'accepted') {
+			return null;
+		}
+
+		return $quote;
+	}//end newlyAccepted()
+
+	/**
 	 * Handle an object-updated event: an accepted quote sets its lead's value.
 	 *
 	 * @param Event $event The dispatched event.
@@ -94,19 +123,8 @@ class QuoteAcceptedLeadValueListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectUpdatedEvent) === false) {
-			return;
-		}
-
-		$entity = $event->getNewObject();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
-		if ($schema === '' || (string)$entity->getSchema() !== $schema) {
-			return;
-		}
-
-		$quote = (array)$entity->getObject();
-		$old   = (array)($event->getOldObject()?->getObject() ?? []);
-		if ((string)($old['status'] ?? '') === 'accepted' || (string)($quote['status'] ?? '') !== 'accepted') {
+		$quote = $this->newlyAccepted(event: $event);
+		if ($quote === null) {
 			return;
 		}
 

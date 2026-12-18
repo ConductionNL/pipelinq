@@ -10,7 +10,7 @@
  * The client and its 25 contact moments are made through OpenRegister's object
  * API and removed afterwards.
  *
- * @spec openspec/specs/client-management/spec.md#requirement-client-activity-timeline
+ * @spec openspec/specs/client-management/spec.md#requirement-client-timeline-all-interactions
  */
 import type { APIRequestContext } from '@playwright/test'
 

@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-and-lifecycle-enterprise
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-enterprise
  */
 
 declare(strict_types=1);
@@ -34,6 +34,7 @@ use RuntimeException;
  * A quote made from a lead takes over the lead's product lines on request.
  *
  * @covers \OCA\Pipelinq\Service\Quote\QuoteLeadLines
+ * @uses   \OCA\Pipelinq\Service\Quote\QuoteRefusedException
  */
 final class QuoteLeadLinesTest extends TestCase {
 	/**

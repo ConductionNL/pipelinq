@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/client-request-resolve/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  * Public page like every portal endpoint: the caller is proven by portaliq's
  * signed assertion, and the request must carry the caller's `clientId`.
  *
- * @spec openspec/changes/client-request-resolve/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
  */
 class PortalTicketResolveController extends Controller {
 
@@ -99,7 +99,7 @@ class PortalTicketResolveController extends Controller {
 	 * @return JSONResponse 200 resolved; 401 without a valid assertion; 403 for
 	 *                      another audience; 404 not the caller's; 409 not open; 503 on failure.
 	 *
-	 * @spec openspec/changes/client-request-resolve/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

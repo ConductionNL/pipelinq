@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-a-resource-page-shows-how-much-of-its-bookable-time-is-booked-req-srg-004
  */
 class BookingFiguresService implements BookingFiguresServiceInterface {
+	use \OCA\Pipelinq\Service\Support\BookingMinutes;
 	use NullablePayloadToArray;
 
 	/**
@@ -190,158 +191,6 @@ class BookingFiguresService implements BookingFiguresServiceInterface {
 	}//end resourceFigures()
 
 	/**
-	 * The minutes a resource can be booked in the week starting at the given Monday.
-	 *
-	 * @param array<string, mixed>|null $resource  The resource, null when unreadable.
-	 * @param DateTimeImmutable         $weekStart Monday 00:00 of the week.
-	 *
-	 * @return int
-	 */
-	private function bookableMinutes(?array $resource, DateTimeImmutable $weekStart): int {
-		if ($resource === null || is_array($resource['workingHours'] ?? null) === false) {
-			return 0;
-		}
-
-		$total = 0;
-		foreach (self::WEEK_DAYS as $offset => $weekDay) {
-			$date = $weekStart->modify('+' . $offset . ' days')->format('Y-m-d');
-			if ($this->isOnVacation(resource: $resource, date: $date) === true) {
-				continue;
-			}
-
-			foreach ($resource['workingHours'] as $entry) {
-				if (is_array($entry) === false || strtolower((string)($entry['day'] ?? '')) !== $weekDay) {
-					continue;
-				}
-
-				$open = $this->minutesOfClock(time: (string)($entry['openTime'] ?? ''));
-				$close = $this->minutesOfClock(time: (string)($entry['closeTime'] ?? ''));
-				if ($open !== null && $close !== null && $close > $open) {
-					$total += ($close - $open);
-				}
-			}
-		}
-
-		return $total;
-	}//end bookableMinutes()
-
-	/**
-	 * Whether one of the resource's vacations covers the date, both ends
-	 * inclusive; a vacation without an end covers its start day.
-	 *
-	 * @param array<string, mixed> $resource The resource.
-	 * @param string               $date     ISO date `YYYY-MM-DD`.
-	 *
-	 * @return bool
-	 */
-	private function isOnVacation(array $resource, string $date): bool {
-		$vacations = ($resource['vacations'] ?? []);
-		if (is_array($vacations) === false) {
-			return false;
-		}
-
-		foreach ($vacations as $vacation) {
-			if (is_array($vacation) === false) {
-				continue;
-			}
-
-			$start = substr((string)($vacation['startDate'] ?? ''), 0, 10);
-			$end = substr((string)($vacation['endDate'] ?? ''), 0, 10);
-			if ($end === '') {
-				// A vacation without an end covers its start day.
-				$end = $start;
-			}
-
-			if ($start !== '' && $date >= $start && $date <= $end) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end isOnVacation()
-
-	/**
-	 * Minutes from midnight of a `HH:MM` clock time.
-	 *
-	 * @param string $time The clock time.
-	 *
-	 * @return int|null Null when it is not a clock time.
-	 */
-	private function minutesOfClock(string $time): ?int {
-		if (preg_match('/^(\d{1,2}):(\d{2})/', $time, $match) !== 1) {
-			return null;
-		}
-
-		$hours = (int)$match[1];
-		$minutes = (int)$match[2];
-		if ($hours > 24 || $minutes > 59) {
-			return null;
-		}
-
-		return min(1440, ($hours * 60) + $minutes);
-	}//end minutesOfClock()
-
-	/**
-	 * The minutes of an assignment that fall inside a window.
-	 *
-	 * @param array<string, mixed>                              $assignment A resource assignment of a booking.
-	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable} $window     Its start, inclusive, and end, exclusive.
-	 *
-	 * @return int
-	 */
-	private function minutesWithin(array $assignment, array $window): int {
-		[$from, $until] = $window;
-		$start = $this->moment(value: ($assignment['startAt'] ?? null));
-		$end = $this->moment(value: ($assignment['endAt'] ?? null));
-		if ($start === null || $end === null) {
-			return 0;
-		}
-
-		$start = max($start, $from);
-		$end = min($end, $until);
-		if ($end <= $start) {
-			return 0;
-		}
-
-		return intdiv(($end->getTimestamp() - $start->getTimestamp()), 60);
-	}//end minutesWithin()
-
-	/**
-	 * The booking's assignments to the given resource.
-	 *
-	 * @param array<string, mixed> $booking    The booking.
-	 * @param string               $resourceId The resource id.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function assignmentsOf(array $booking, string $resourceId): array {
-		$assignments = ($booking['resourceAssignments'] ?? []);
-		if (is_array($assignments) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($assignments as $assignment) {
-			if (is_array($assignment) === true && (string)($assignment['resourceId'] ?? '') === $resourceId) {
-				$out[] = $assignment;
-			}
-		}
-
-		return $out;
-	}//end assignmentsOf()
-
-	/**
-	 * Whether a booking takes (or took) place.
-	 *
-	 * @param array<string, mixed> $booking The booking.
-	 *
-	 * @return bool
-	 */
-	private function takesPlace(array $booking): bool {
-		return in_array(($booking['status'] ?? null), self::NOT_TAKING_PLACE, true) === false;
-	}//end takesPlace()
-
-	/**
 	 * A date-time value as a moment, in the server's time zone when it names none.
 	 *
 	 * @param mixed $value An ISO 8601 date-time.
@@ -444,7 +293,12 @@ class BookingFiguresService implements BookingFiguresServiceInterface {
 	 * @return string Empty when unconfigured; OpenRegister is then not called unscoped.
 	 */
 	private function registerId(): string {
-		return $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		if ($register === '') {
+			$this->logger->debug('Pipelinq: no register configured, booking figures stay empty');
+		}
+
+		return $register;
 	}//end registerId()
 
 	/**

@@ -22,7 +22,7 @@ import {
 
 // @e2e openspec/specs/notifications-activity/spec.md
 // @e2e openspec/specs/features-roadmap/spec.md#features-page-renders-controls
-test('Features & roadmap: navigates from sidebar and shows the features surface', async ({
+test('Features & roadmap (FeaturesRoadmapView): navigates from sidebar and shows the features surface', async ({
 	page,
 }) => {
 	const errs = trackPipelinqErrors(page)
