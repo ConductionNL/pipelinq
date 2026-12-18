@@ -125,31 +125,40 @@ class QuoteFromLeadCreatingListener implements IEventListener {
 		$missing = array_values(
 			array_filter(self::INHERITED, static fn (string $field): bool => self::isEmpty(value: $quote[$field] ?? null))
 		);
-		$leadId  = '';
-		if (is_string($quote['lead'] ?? null) === true) {
-			$leadId = trim($quote['lead']);
-		}
-
-		if ($missing === [] || $leadId === '') {
+		$leadId  = trim((string)($quote['lead'] ?? ''));
+		if ($missing === [] || $leadId === '' || is_string($quote['lead']) === false) {
 			return [];
 		}
 
 		// Reads the lead as the user who makes the quote.
 		$leads = $this->container->get(MainRegisterReaderInterface::class);
 		$lead  = $leads->findAsCaller(schemaKey: 'lead', id: $leadId);
+
 		if ($lead === null) {
 			return [];
 		}
 
+		return self::pick(lead: $lead, fields: $missing);
+	}//end fillFromLead()
+
+	/**
+	 * The non-empty values of the given fields of a lead.
+	 *
+	 * @param array $lead   The lead's data.
+	 * @param array $fields The fields to take.
+	 *
+	 * @return array The field values.
+	 */
+	private static function pick(array $lead, array $fields): array {
 		$fill = [];
-		foreach ($missing as $field) {
+		foreach ($fields as $field) {
 			if (self::isEmpty(value: $lead[$field] ?? null) === false) {
 				$fill[$field] = $lead[$field];
 			}
 		}
 
 		return $fill;
-	}//end fillFromLead()
+	}//end pick()
 
 	/**
 	 * Whether a reference is unset.
