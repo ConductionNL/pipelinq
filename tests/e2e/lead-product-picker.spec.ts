@@ -72,26 +72,6 @@ async function create(
 }
 
 /**
- * The lead's lines as stored, remembered for the clean-up.
- *
- * @return The lines.
- */
-async function linesOf(): Promise<Array<Record<string, unknown>>> {
-	const response = await api.get(`${OR}/leadProduct`, {
-		params: { lead: leadId, _limit: '20' },
-	})
-	const rows = ((await response.json()).results ?? []) as Array<
-		Record<string, unknown>
-	>
-	for (const row of rows) {
-		if (!made.some((m) => m.id === idOf(row))) {
-			made.push({ schema: 'leadProduct', id: idOf(row) })
-		}
-	}
-	return rows
-}
-
-/**
  * The lead page's "Products on this lead" region.
  *
  * @param page The page.
