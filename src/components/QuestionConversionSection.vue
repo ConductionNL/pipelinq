@@ -57,7 +57,7 @@ function conversionError(err) {
 }
 
 export default {
-	name: 'WooConversionSection',
+	name: 'QuestionConversionSection',
 	components: {
 		NcButton,
 		NcNoteCard,

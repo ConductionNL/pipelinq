@@ -107,37 +107,58 @@ class QuoteFromLeadCreatingListener implements IEventListener {
 			return;
 		}
 
-		$missing = array_values(
-			array_filter(self::INHERITED, static fn (string $field): bool => self::isEmpty(value: $quote[$field] ?? null))
-		);
-		$leadId  = '';
-		if (is_string($quote['lead'] ?? null) === true) {
-			$leadId = trim($quote['lead']);
-		}
-
-		if ($missing === [] || $leadId === '') {
-			return;
-		}
-
-		// Reads the lead as the user who makes the quote.
-		$leads = $this->container->get(MainRegisterReaderInterface::class);
-		$lead  = $leads->findAsCaller(schemaKey: 'lead', id: $leadId);
-		if ($lead === null) {
-			return;
-		}
-
-		$fill = [];
-		foreach ($missing as $field) {
-			if (self::isEmpty(value: $lead[$field] ?? null) === false) {
-				$fill[$field] = $lead[$field];
-			}
-		}
-
+		$fill = $this->fillFromLead(quote: $quote);
 		if ($fill !== []) {
 			// Merge, never replace: another listener may already have modified the data.
 			$event->setModifiedData(array_merge((array)$event->getModifiedData(), $fill));
 		}
 	}//end handle()
+
+	/**
+	 * The fields of the quote's lead that fill what the quote leaves empty.
+	 *
+	 * @param array $quote The quote's data.
+	 *
+	 * @return array The field values to add, empty when nothing is to fill.
+	 */
+	private function fillFromLead(array $quote): array {
+		$missing = array_values(
+			array_filter(self::INHERITED, static fn (string $field): bool => self::isEmpty(value: $quote[$field] ?? null))
+		);
+		$leadId  = trim((string)($quote['lead'] ?? ''));
+		if ($missing === [] || $leadId === '' || is_string($quote['lead']) === false) {
+			return [];
+		}
+
+		// Reads the lead as the user who makes the quote.
+		$leads = $this->container->get(MainRegisterReaderInterface::class);
+		$lead  = $leads->findAsCaller(schemaKey: 'lead', id: $leadId);
+
+		if ($lead === null) {
+			return [];
+		}
+
+		return self::pick(lead: $lead, fields: $missing);
+	}//end fillFromLead()
+
+	/**
+	 * The non-empty values of the given fields of a lead.
+	 *
+	 * @param array $lead   The lead's data.
+	 * @param array $fields The fields to take.
+	 *
+	 * @return array The field values.
+	 */
+	private static function pick(array $lead, array $fields): array {
+		$fill = [];
+		foreach ($fields as $field) {
+			if (self::isEmpty(value: $lead[$field] ?? null) === false) {
+				$fill[$field] = $lead[$field];
+			}
+		}
+
+		return $fill;
+	}//end pick()
 
 	/**
 	 * Whether a reference is unset.
