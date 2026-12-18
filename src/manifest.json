@@ -2425,6 +2425,15 @@
 							"field": "@self.frozen",
 							"op": "notEmpty"
 						}
+					},
+					{
+						"id": "delete-client",
+						"label": "Delete",
+						"icon": "TrashCanOutline",
+						"type": "open-modal",
+						"target": "DeleteClientDialog",
+						"props": { "clientId": "@objectId" },
+						"visibleWhen": { "field": "@self.frozen", "op": "empty" }
 					}
 				],
 				"quickActions": ["log-contact", "new-request"],

@@ -11523,7 +11523,19 @@ OC.L10N.register(
         "You cannot give portal accounts for this portal.": "Je kunt voor dit portaal geen accounts aanmaken.",
         "{email} signs in to the portal with this address.": "{email} logt met dit adres in op het portaal.",
         "{email} is invited and has not set a password yet.": "{email} is uitgenodigd en heeft nog geen wachtwoord ingesteld.",
-        "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address.": "{email} krijgt een e-mail met een link om een wachtwoord in te stellen en logt daarna met dit adres in op het portaal."
+        "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address.": "{email} krijgt een e-mail met een link om een wachtwoord in te stellen en logt daarna met dit adres in op het portaal.",
+        "Are you sure you want to permanently delete {name}?": "Weet je zeker dat je {name} definitief wilt verwijderen?",
+        "Client deleted.": "Klant verwijderd.",
+        "Could not delete this client.": "Deze klant kon niet worden verwijderd.",
+        "_This client has {count} linked contact person: {names}. They stay, but no longer belong to a client._::_This client has {count} linked contact persons: {names}. They stay, but no longer belong to a client._": ["Deze klant heeft {count} gekoppelde contactpersoon: {names}. Die blijft bestaan, maar hoort niet meer bij een klant.","Deze klant heeft {count} gekoppelde contactpersonen: {names}. Die blijven bestaan, maar horen niet meer bij een klant."],
+        "_This client has {count} open lead: {names}. It keeps its data, but the client is cleared._::_This client has {count} open leads: {names}. They keep their data, but the client is cleared._": ["Deze klant heeft {count} open lead: {names}. De lead behoudt zijn gegevens, maar de klant wordt gewist.","Deze klant heeft {count} open leads: {names}. De leads behouden hun gegevens, maar de klant wordt gewist."],
+        "_This client has {count} open request: {names}._::_This client has {count} open requests: {names}._": ["Deze klant heeft {count} open verzoek: {names}.","Deze klant heeft {count} open verzoeken: {names}."],
+        "This client has {count} linked contact person: {names}. They stay, but no longer belong to a client.": "Deze klant heeft {count} gekoppelde contactpersoon: {names}. Die blijft bestaan, maar hoort niet meer bij een klant.",
+        "This client has {count} linked contact persons: {names}. They stay, but no longer belong to a client.": "Deze klant heeft {count} gekoppelde contactpersonen: {names}. Die blijven bestaan, maar horen niet meer bij een klant.",
+        "This client has {count} open lead: {names}. It keeps its data, but the client is cleared.": "Deze klant heeft {count} open lead: {names}. De lead behoudt zijn gegevens, maar de klant wordt gewist.",
+        "This client has {count} open leads: {names}. They keep their data, but the client is cleared.": "Deze klant heeft {count} open leads: {names}. De leads behouden hun gegevens, maar de klant wordt gewist.",
+        "This client has {count} open request: {names}.": "Deze klant heeft {count} open verzoek: {names}.",
+        "This client has {count} open requests: {names}.": "Deze klant heeft {count} open verzoeken: {names}."
     },
     "nplurals=2; plural=(n != 1);"
 )
