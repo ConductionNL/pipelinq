@@ -88,6 +88,7 @@ describe('portal account actions', () => {
 			objectId: 'c-1',
 			portal: 'mijn-commonground',
 			email: 'j.bos@zuiddrecht.example',
+			audience: 'client',
 			claimFields: { clientId: 'client', contactId: 'id' },
 		})
 		expect(Object.keys(outcome)).toEqual(['ok', 'state', 'message'])

@@ -138,6 +138,8 @@ export function createPortalAccountActions({ get, post, generateUrl, translate }
 					objectId: text(object?.id),
 					portal: text(portal),
 					email,
+					// pipelinq contributes a client's tickets, contracts and environment to this audience.
+					audience: 'client',
 					claimFields: { clientId: 'client', contactId: 'id' },
 				})
 				return {
