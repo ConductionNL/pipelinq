@@ -1,0 +1,41 @@
+# ADR-141: the facts ConductionNL/.github's app-workflow-sync renders this app's ci.yml, release.yml
+# and mirror.yml from. quality: is code-quality.yml's `with:` verbatim (18 Dec 2026).
+quality:
+  app-name: pipelinq
+  php-version: '8.4'
+  php-test-versions: '["8.4"]'
+  enable-phpcs: true
+  enable-phpmd: true
+  enable-psalm: true
+  enable-phpstan: true
+  enable-phpmetrics: true
+  enable-frontend: true
+  enable-eslint: true
+  enable-sbom: true
+  enable-hydra-gates: true
+  hydra-gates-sig-blocking: true
+  enable-maintainability-floor: true
+  enable-phpunit: true
+  enable-newman: true
+  newman-collection-path: tests/newman
+  newman-environment-path: tests/newman/ci.postman_environment.json
+  newman-seed-command: bash apps/pipelinq/tests/newman/ci-seed.sh
+  enable-playwright: true
+  playwright-test-path: tests/e2e
+  enable-playwright-coverage: true
+  playwright-coverage-threshold: 20
+  additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"},{"repo":"ConductionNL/planix","app":"planninq","ref":"main"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"main"}]'
+  playwright-seed-command: bash apps/pipelinq/tests/e2e/ci-seed.sh
+  frontend-checks: '["check:manifest", "check:vue-demi", "test:l10n", "format", "check:schema-l10n", "check:l10n-js", "check:backend-l10n", "check:e2e-nav", "check:lib-link"]'
+  enable-coverage-guard: true
+  enable-path-filtering: true
+  reduce-pr-matrix: true
+checks:
+  l10n: true
+keep:
+- backport.yml
+- container-image.yml
+- documentation.yml
+- issue-triage.yml
+- openspec-sync.yml
+- scorecard.yml
