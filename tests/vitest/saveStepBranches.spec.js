@@ -30,7 +30,8 @@ let woo
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
 	logVisit = (await import('../../src/components/LogVisitAction.vue')).default
-	woo = (await import('../../src/components/QuestionConversionSection.vue')).default
+	woo = (await import('../../src/components/QuestionConversionSection.vue'))
+		.default
 }, 60000)
 
 beforeEach(() => {
