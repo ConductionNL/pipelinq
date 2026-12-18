@@ -30,7 +30,7 @@ let woo
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
 	logVisit = (await import('../../src/components/LogVisitAction.vue')).default
-	woo = (await import('../../src/components/RequestConversionSection.vue')).default
+	woo = (await import('../../src/components/QuestionConversionSection.vue')).default
 }, 60000)
 
 beforeEach(() => {
@@ -150,7 +150,7 @@ describe('LogVisitAction.save', () => {
 	})
 })
 
-describe('RequestConversionSection.convert', () => {
+describe('QuestionConversionSection.convert', () => {
 	/**
 	 * @param {object} state The section's state.
 	 * @return {object} A section context.

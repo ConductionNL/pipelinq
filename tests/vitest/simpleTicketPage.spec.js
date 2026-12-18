@@ -611,7 +611,7 @@ describe('the body', () => {
 			'woo-conversion': [
 				'ticket-woo',
 				'WooConversionWidget',
-				'RequestConversionSection',
+				'QuestionConversionSection',
 			],
 			'resident-view': [
 				'ticket-resident-view',
