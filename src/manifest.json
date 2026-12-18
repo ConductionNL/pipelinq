@@ -2629,6 +2629,10 @@
 							],
 							"limit": 50,
 							"rowRoute": "ContactDetail",
+							"_rowActionsNote": "client-portal-account (REQ-CPA-002): Create portal account per contact, drawn only when the client names a portal (client.portal) that portaliq answers open to this clerk; the dialog shows the account state and sends the invitation again.",
+							"rowActions": [
+								{ "label": "Create portal account", "icon": "AccountKey", "type": "open-modal", "target": "PortalAccountDialog", "gate": "portal-account", "props": { "contactId": "@row.id", "email": "@row.email", "clientId": "@row.client" } }
+							],
 							"allowCreate": true,
 							"addLabel": "Add contact person",
 							"emptyText": "No contact persons yet. Add one to get started."

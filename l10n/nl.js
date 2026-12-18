@@ -11505,7 +11505,27 @@ OC.L10N.register(
         "Which agreed term this is: resolution, firstResponse or acknowledgement.": "Welke afgesproken termijn dit is: oplossing, eerste reactie of ontvangstbevestiging.",
         "Why the reviewer gave this score.": "Waarom de beoordelaar deze score gaf.",
         "Submitter phone": "Telefoon inzender",
-        "The phone number the visitor typed. A contact made from this lead keeps it.": "Het telefoonnummer dat de bezoeker intypte. Een contactpersoon die je van deze lead maakt, houdt het."
+        "The phone number the visitor typed. A contact made from this lead keeps it.": "Het telefoonnummer dat de bezoeker intypte. Een contactpersoon die je van deze lead maakt, houdt het.",
+        "The portal this client's people sign in to, such as mijn-conduction. Leave empty when the client has no portal.": "Het portaal waarop de mensen van deze klant inloggen, zoals mijn-conduction. Laat leeg als de klant geen portaal heeft.",
+        "You may not create portal accounts. Ask an administrator for this right.": "Je mag geen portaalaccounts aanmaken. Vraag een beheerder om dit recht.",
+        "The invitation could not be sent, so no account was made. Try again.": "De uitnodiging kon niet worden verstuurd, dus er is geen account gemaakt. Probeer het opnieuw.",
+        "This client's portal does not exist or is not published.": "Het portaal van deze klant bestaat niet of is niet gepubliceerd.",
+        "This client's portal does not offer sign-in with a Nextcloud account.": "Het portaal van deze klant biedt geen inloggen met een Nextcloud-account.",
+        "Another account already holds this address. Nothing was changed.": "Een ander account heeft dit adres al. Er is niets gewijzigd.",
+        "This contact could not be read.": "Deze contactpersoon kon niet worden gelezen.",
+        "This person already signed in, so no new invitation was sent.": "Deze persoon heeft al ingelogd, dus er is geen nieuwe uitnodiging verstuurd.",
+        "The change could not be saved. Try again.": "De wijziging kon niet worden opgeslagen. Probeer het opnieuw.",
+        "This contact has no e-mail address.": "Deze contactpersoon heeft geen e-mailadres.",
+        "This client has no portal.": "Deze klant heeft geen portaal.",
+        "Invitation sent to {email}. They set their own password from the link.": "Uitnodiging verstuurd naar {email}. Via de link stelt diegene zelf een wachtwoord in.",
+        "Invitation sent again to {email}.": "Uitnodiging opnieuw verstuurd naar {email}.",
+        "Checking the portal account…": "Het portaalaccount wordt gecontroleerd…",
+        "Create portal account": "Portaalaccount aanmaken",
+        "Send invitation again": "Uitnodiging opnieuw sturen",
+        "You cannot give portal accounts for this portal.": "Je kunt voor dit portaal geen accounts aanmaken.",
+        "{email} signs in to the portal with this address.": "{email} logt met dit adres in op het portaal.",
+        "{email} is invited and has not set a password yet.": "{email} is uitgenodigd en heeft nog geen wachtwoord ingesteld.",
+        "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address.": "{email} krijgt een e-mail met een link om een wachtwoord in te stellen en logt daarna met dit adres in op het portaal."
     },
     "nplurals=2; plural=(n != 1);"
 )
