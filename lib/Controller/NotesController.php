@@ -194,7 +194,7 @@ class NotesController extends Controller {
 
 		try {
 			return $this->objectInScope(objectType: $objectType, objectId: $objectId);
-		} catch (\OCP\DB\Exception|\OCP\AppFramework\Db\DoesNotExistException $e) {
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			// Expected "not found" path — return false without noise.
 			return false;
 		} catch (\Throwable $e) {

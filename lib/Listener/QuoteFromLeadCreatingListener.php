@@ -71,17 +71,13 @@ class QuoteFromLeadCreatingListener implements IEventListener {
 	/**
 	 * The data of the quote this event creates, or null for any other event.
 	 *
-	 * @param Event $event The event.
+	 * @param ObjectCreatingEvent $event The event.
 	 *
 	 * @return array|null The quote's data with the data other listeners modified.
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-enterprise
 	 */
-	private function creatingQuote(Event $event): ?array {
-		if (($event instanceof ObjectCreatingEvent) === false) {
-			return null;
-		}
-
+	private function creatingQuote(ObjectCreatingEvent $event): ?array {
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
 		$entity = $event->getObject();
 		if ($schema === '' || (string)$entity->getSchema() !== $schema) {
@@ -102,6 +98,10 @@ class QuoteFromLeadCreatingListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
+		if (($event instanceof ObjectCreatingEvent) === false) {
+			return;
+		}
+
 		$quote = $this->creatingQuote(event: $event);
 		if ($quote === null) {
 			return;

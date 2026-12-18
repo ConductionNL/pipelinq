@@ -53,7 +53,7 @@ trait ReportingSlaMath {
 	 */
 	private static function percentOf(int $part, int $total): float {
 		if ($total > 0) {
-			return round(($part / $total) * 100, 1);
+			return round(((float)$part / (float)$total) * 100.0, 1);
 		}
 
 		return 0.0;
@@ -68,7 +68,7 @@ trait ReportingSlaMath {
 	 * @return string green, orange (below target) or red (more than 5 below).
 	 */
 	private static function slaStatus(float $compliance, float $target): string {
-		if ($compliance < $target - 5) {
+		if ($compliance < $target - 5.0) {
 			return 'red';
 		}
 
