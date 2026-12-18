@@ -119,8 +119,16 @@ export default {
 			if (!hasPortalAccountGate(content.rowActions)) {
 				return CnObjectListWidget.computed.mappedRowActions.call(this)
 			}
-			const shown = { ...content, rowActions: gatedRowActions(content.rowActions, this.portalAccountOpen) }
-			return CnObjectListWidget.computed.mappedRowActions.call(Object.create(this, { content: { value: shown } }))
+			const shown = {
+				...content,
+				rowActions: gatedRowActions(
+					content.rowActions,
+					this.portalAccountOpen,
+				),
+			}
+			return CnObjectListWidget.computed.mappedRowActions.call(
+				Object.create(this, { content: { value: shown } }),
+			)
 		},
 	},
 
@@ -129,11 +137,12 @@ export default {
 			return
 		}
 		// Loaded here so a list without the gate (and node tests) never pull them in.
-		const [{ default: axios }, { generateUrl }, { translate }] = await Promise.all([
-			import('@nextcloud/axios'),
-			import('@nextcloud/router'),
-			import('@nextcloud/l10n'),
-		])
+		const [{ default: axios }, { generateUrl }, { translate }] =
+			await Promise.all([
+				import('@nextcloud/axios'),
+				import('@nextcloud/router'),
+				import('@nextcloud/l10n'),
+			])
 		this.portalAccountOpen = await portalAccountOpen(
 			{
 				get: (url) => axios.get(url),

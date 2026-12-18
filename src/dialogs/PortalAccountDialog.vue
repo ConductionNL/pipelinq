@@ -12,15 +12,24 @@
   @spec openspec/changes/client-portal-account/specs/client-detail/spec.md#requirement-a-clerk-gives-a-contact-a-portal-account-from-the-client-page-req-cpa-002
 -->
 <template>
-	<CnDialog width="confirm" :name="t('pipelinq', 'Portal account')" @closing="$emit('close')">
+	<CnDialog
+		width="confirm"
+		:name="t('pipelinq', 'Portal account')"
+		@closing="$emit('close')">
 		<p v-if="loading" class="portal-account-dialog__text">
 			{{ t('pipelinq', 'Checking the portal account…') }}
 		</p>
 		<template v-else>
-			<p class="portal-account-dialog__text" data-testid="portal-account-state">
+			<p
+				class="portal-account-dialog__text"
+				data-testid="portal-account-state">
 				{{ stateText }}
 			</p>
-			<p v-if="message" class="portal-account-dialog__message" :class="{ 'portal-account-dialog__message--error': !ok }" role="status">
+			<p
+				v-if="message"
+				class="portal-account-dialog__message"
+				:class="{ 'portal-account-dialog__message--error': !ok }"
+				role="status">
 				{{ message }}
 			</p>
 		</template>
@@ -29,7 +38,7 @@
 				{{ t('pipelinq', 'Close') }}
 			</NcButton>
 			<NcButton
-v-if="canCreate"
+				v-if="canCreate"
 				variant="primary"
 				data-testid="portal-account-create"
 				:disabled="busy"
@@ -37,7 +46,7 @@ v-if="canCreate"
 				{{ t('pipelinq', 'Create portal account') }}
 			</NcButton>
 			<NcButton
-v-if="canResend"
+				v-if="canResend"
 				variant="primary"
 				data-testid="portal-account-resend"
 				:disabled="busy"
@@ -96,7 +105,12 @@ export default {
 		},
 
 		canCreate() {
-			return !this.loading && this.available && this.state === 'none' && this.email !== ''
+			return (
+				!this.loading
+				&& this.available
+				&& this.state === 'none'
+				&& this.email !== ''
+			)
 		},
 
 		canResend() {
@@ -108,18 +122,33 @@ export default {
 				return t('pipelinq', 'This client has no portal.')
 			}
 			if (!this.available) {
-				return t('pipelinq', 'You cannot give portal accounts for this portal.')
+				return t(
+					'pipelinq',
+					'You cannot give portal accounts for this portal.',
+				)
 			}
 			if (this.email === '') {
 				return t('pipelinq', 'This contact has no e-mail address.')
 			}
 			if (this.state === 'active') {
-				return t('pipelinq', '{email} signs in to the portal with this address.', { email: this.email })
+				return t(
+					'pipelinq',
+					'{email} signs in to the portal with this address.',
+					{ email: this.email },
+				)
 			}
 			if (this.state === 'invited') {
-				return t('pipelinq', '{email} is invited and has not set a password yet.', { email: this.email })
+				return t(
+					'pipelinq',
+					'{email} is invited and has not set a password yet.',
+					{ email: this.email },
+				)
 			}
-			return t('pipelinq', '{email} gets an e-mail with a link to set a password, then signs in to the portal with this address.', { email: this.email })
+			return t(
+				'pipelinq',
+				'{email} gets an e-mail with a link to set a password, then signs in to the portal with this address.',
+				{ email: this.email },
+			)
 		},
 	},
 
@@ -140,7 +169,12 @@ export default {
 		async create() {
 			this.busy = true
 			const answer = await this.actions.create({
-				object: { id: this.contactId, register: 'pipelinq', schema: 'contact', email: this.email },
+				object: {
+					id: this.contactId,
+					register: 'pipelinq',
+					schema: 'contact',
+					email: this.email,
+				},
 				portal: this.slug,
 			})
 			this.ok = answer.ok

@@ -2005,7 +2005,7 @@ const registry = {
 		kind: 'modal',
 		component: PortalAccountDialog,
 		propsSchema: null,
-		_note: 'client-portal-account: a contact\'s portal account on the client\'s portal (create, state, send the invitation again). Opened from the contacts list on the client page; staff never see a password.',
+		_note: "client-portal-account: a contact's portal account on the client's portal (create, state, send the invitation again). Opened from the contacts list on the client page; staff never see a password.",
 	},
 
 	RequestCreateDialog: {

@@ -36,7 +36,8 @@ export function portalSlug(value) {
  */
 export function gatedRowActions(declared, portalAccountOpen) {
 	return (Array.isArray(declared) ? declared : []).filter(
-		(action) => action?.gate !== PORTAL_ACCOUNT_GATE || portalAccountOpen === true,
+		(action) =>
+			action?.gate !== PORTAL_ACCOUNT_GATE || portalAccountOpen === true,
 	)
 }
 
@@ -47,7 +48,10 @@ export function gatedRowActions(declared, portalAccountOpen) {
  * @return {boolean}
  */
 export function hasPortalAccountGate(declared) {
-	return gatedRowActions(declared, false).length !== (Array.isArray(declared) ? declared.length : 0)
+	return (
+		gatedRowActions(declared, false).length
+		!== (Array.isArray(declared) ? declared.length : 0)
+	)
 }
 
 /**
@@ -64,7 +68,11 @@ export async function clientPortal({ get, generateUrl }, clientId) {
 		return ''
 	}
 	try {
-		const response = await get(generateUrl(`/apps/openregister/api/objects/pipelinq/client/${encodeURIComponent(clientId)}`))
+		const response = await get(
+			generateUrl(
+				`/apps/openregister/api/objects/pipelinq/client/${encodeURIComponent(clientId)}`,
+			),
+		)
 		return portalSlug(response?.data?.portal)
 	} catch {
 		return ''

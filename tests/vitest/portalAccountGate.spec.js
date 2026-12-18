@@ -37,19 +37,45 @@ describe('portalAccountGate', () => {
 	})
 
 	it('reads the client portal and asks portaliq', async () => {
-		const get = vi.fn().mockResolvedValue({ data: { portal: 'mijn-conduction' } })
-		const actions = { availability: vi.fn().mockResolvedValue({ available: true, state: 'none' }) }
+		const get = vi
+			.fn()
+			.mockResolvedValue({ data: { portal: 'mijn-conduction' } })
+		const actions = {
+			availability: vi
+				.fn()
+				.mockResolvedValue({ available: true, state: 'none' }),
+		}
 
-		expect(await portalAccountOpen({ get, generateUrl, actions }, 'c-1')).toBe(true)
-		expect(get).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/pipelinq/client/c-1')
+		expect(await portalAccountOpen({ get, generateUrl, actions }, 'c-1')).toBe(
+			true,
+		)
+		expect(get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/pipelinq/client/c-1',
+		)
 		expect(actions.availability).toHaveBeenCalledWith('mijn-conduction')
 	})
 
 	it('stays closed without a client, a portal or a readable client', async () => {
 		const actions = { availability: vi.fn() }
-		expect(await portalAccountOpen({ get: vi.fn(), generateUrl, actions }, '')).toBe(false)
-		expect(await portalAccountOpen({ get: vi.fn().mockResolvedValue({ data: {} }), generateUrl, actions }, 'c-1')).toBe(false)
-		expect(await clientPortal({ get: vi.fn().mockRejectedValue(new Error('404')), generateUrl }, 'c-1')).toBe('')
+		expect(
+			await portalAccountOpen({ get: vi.fn(), generateUrl, actions }, ''),
+		).toBe(false)
+		expect(
+			await portalAccountOpen(
+				{
+					get: vi.fn().mockResolvedValue({ data: {} }),
+					generateUrl,
+					actions,
+				},
+				'c-1',
+			),
+		).toBe(false)
+		expect(
+			await clientPortal(
+				{ get: vi.fn().mockRejectedValue(new Error('404')), generateUrl },
+				'c-1',
+			),
+		).toBe('')
 		expect(actions.availability).not.toHaveBeenCalled()
 	})
 })
