@@ -360,6 +360,7 @@ describe('ProductCategoryManager', () => {
 		expect(store.saveObject).toHaveBeenCalledWith('productCategory', {
 			name: 'Service',
 			description: 'Hours',
+			parent: null,
 			order: 3,
 		})
 		expect(w.vm.adding).toBe(false)
@@ -376,7 +377,7 @@ describe('ProductCategoryManager', () => {
 		w.vm.startEditing({ id: 'c1', name: 'Alpha' })
 		expect([w.vm.editingId, w.vm.editForm]).toEqual([
 			'c1',
-			{ name: 'Alpha', description: '' },
+			{ name: 'Alpha', description: '', parent: '' },
 		])
 		w.vm.editForm.name = ' '
 		await w.vm.saveEdit('c1')
@@ -387,6 +388,7 @@ describe('ProductCategoryManager', () => {
 			id: 'c1',
 			name: 'Alfa',
 			description: 'd',
+			parent: null,
 		})
 		expect(w.vm.editingId).toBeNull()
 		w.vm.editForm = { name: 'Y', description: '' }

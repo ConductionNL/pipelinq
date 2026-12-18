@@ -11946,6 +11946,37 @@
         "You cannot give portal accounts for this portal.": "You cannot give portal accounts for this portal.",
         "{email} signs in to the portal with this address.": "{email} signs in to the portal with this address.",
         "{email} is invited and has not set a password yet.": "{email} is invited and has not set a password yet.",
-        "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address.": "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address."
+        "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address.": "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address.",
+        "Are you sure you want to permanently delete {name}?": "Are you sure you want to permanently delete {name}?",
+        "Client deleted.": "Client deleted.",
+        "Could not delete this client.": "Could not delete this client.",
+        "_This client has {count} linked contact person: {names}. They stay, but no longer belong to a client._::_This client has {count} linked contact persons: {names}. They stay, but no longer belong to a client._": [
+            "This client has {count} linked contact person: {names}. They stay, but no longer belong to a client.",
+            "This client has {count} linked contact persons: {names}. They stay, but no longer belong to a client."
+        ],
+        "_This client has {count} open lead: {names}. It keeps its data, but the client is cleared._::_This client has {count} open leads: {names}. They keep their data, but the client is cleared._": [
+            "This client has {count} open lead: {names}. It keeps its data, but the client is cleared.",
+            "This client has {count} open leads: {names}. They keep their data, but the client is cleared."
+        ],
+        "_This client has {count} open request: {names}._::_This client has {count} open requests: {names}._": [
+            "This client has {count} open request: {names}.",
+            "This client has {count} open requests: {names}."
+        ],
+        "This client has {count} linked contact person: {names}. They stay, but no longer belong to a client.": "This client has {count} linked contact person: {names}. They stay, but no longer belong to a client.",
+        "This client has {count} linked contact persons: {names}. They stay, but no longer belong to a client.": "This client has {count} linked contact persons: {names}. They stay, but no longer belong to a client.",
+        "This client has {count} open lead: {names}. It keeps its data, but the client is cleared.": "This client has {count} open lead: {names}. It keeps its data, but the client is cleared.",
+        "This client has {count} open leads: {names}. They keep their data, but the client is cleared.": "This client has {count} open leads: {names}. They keep their data, but the client is cleared.",
+        "This client has {count} open request: {names}.": "This client has {count} open request: {names}.",
+        "This client has {count} open requests: {names}.": "This client has {count} open requests: {names}.",
+        "Export as vCard": "Export as vCard",
+        "Could not export this client.": "Could not export this client.",
+        "Open lead count": "Open lead count",
+        "Won lead count": "Won lead count",
+        "Client since {@self.created|date} · {address}": "Client since {@self.created|date} · {address}",
+        "Parent category": "Parent category",
+        "No parent (top level)": "No parent (top level)",
+        "These products lose their category: {names}.": "These products lose their category: {names}.",
+        "These child categories become top-level: {names}.": "These child categories become top-level: {names}.",
+        "{names} and {count} more": "{names} and {count} more"
     }
 }
