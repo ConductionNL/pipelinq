@@ -17,7 +17,7 @@ export const PORTAL_ACCOUNT_GATE = 'portal-account'
 
 /**
  * A portal slug, or '' for an empty value or a manifest token the page could
- * not resolve (it stays as written, `@object.portal`).
+ * not resolve (a row action fills only `@row.*` tokens).
  *
  * @param {unknown} value The value.
  * @return {string}

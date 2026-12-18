@@ -49,6 +49,7 @@ describe('contacts list portal-account action', () => {
 		const action = list.content.rowActions.find((a) => a.gate === 'portal-account')
 
 		expect(action).toMatchObject({ type: 'open-modal', target: 'PortalAccountDialog' })
-		expect(action.props).toEqual({ contactId: '@row.id', email: '@row.email', portal: '@object.portal', clientId: '@objectId' })
+		// Row actions resolve only @row tokens (nextcloud-vue rowTokens), so the client comes from the contact row.
+		expect(action.props).toEqual({ contactId: '@row.id', email: '@row.email', clientId: '@row.client' })
 	})
 })
