@@ -102,6 +102,9 @@ class ResidentViewController extends Controller {
 	 * @return JSONResponse `{bespoke, portaliq, internalFields}`, or 404.
 	 *
 	 * @spec openspec/specs/resident-view-preview/spec.md#requirement-the-preview-respects-the-handlers-own-rights-req-rvp-003
+	 *
+	 * @no-admin-idor-exempt The ticket is read through OpenRegister as the calling user with RBAC on, so a
+	 *   ticket the caller may not read answers 404 with no data.
 	 */
 	#[NoAdminRequired]
 	public function show(string $id = ''): JSONResponse {
