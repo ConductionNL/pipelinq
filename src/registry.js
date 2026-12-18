@@ -468,6 +468,10 @@ const OrganisationEnrichDialog = lazyComponent(
 	() => import('./dialogs/OrganisationEnrichDialog.vue'),
 	'OrganisationEnrichDialog',
 )
+const PortalAccountDialog = lazyComponent(
+	() => import('./dialogs/PortalAccountDialog.vue'),
+	'PortalAccountDialog',
+)
 const RequestCreateDialog = lazyComponent(
 	() => import('./dialogs/RequestCreateDialog.vue'),
 	'RequestCreateDialog',
@@ -1995,6 +1999,13 @@ const registry = {
 		appliesTo: ['ticket.stage', 'lead.stage'],
 		propsSchema: null,
 		_note: "A ticket or lead stage picked by name from the chosen pipeline's stages; writes stageOrder beside it, and a newly chosen pipeline puts the record on its first open stage.",
+	},
+
+	PortalAccountDialog: {
+		kind: 'modal',
+		component: PortalAccountDialog,
+		propsSchema: null,
+		_note: "client-portal-account: a contact's portal account on the client's portal (create, state, send the invitation again). Opened from the contacts list on the client page; staff never see a password.",
 	},
 
 	RequestCreateDialog: {
