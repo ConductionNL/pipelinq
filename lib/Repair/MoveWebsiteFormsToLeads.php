@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Repair;
 use OCA\Pipelinq\Service\WebForm\WebFormLeadDefaults;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Moves untouched shipped website forms from a ticket to a lead.
@@ -57,6 +58,7 @@ class MoveWebsiteFormsToLeads implements IRepairStep {
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Let the shipped contact and partner website forms create leads';
 
@@ -71,6 +73,7 @@ class MoveWebsiteFormsToLeads implements IRepairStep {
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$result = $this->defaults->run();
 		$output->info(
