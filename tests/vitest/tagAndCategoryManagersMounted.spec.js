@@ -320,6 +320,7 @@ describe('ProductCategoryManager', () => {
 		expect(store.saveObject).toHaveBeenCalledWith('productCategory', {
 			name: 'Hardware',
 			description: 'Boxes',
+			parent: null,
 			order: 1,
 		})
 		expect(store.fetchCollection).toHaveBeenCalledTimes(2)
@@ -371,6 +372,7 @@ describe('ProductCategoryManager', () => {
 			id: 'a',
 			name: 'Alpha',
 			description: '',
+			parent: null,
 		})
 		expect(wrapper.find('.category-item--editing').exists()).toBe(false)
 
@@ -389,7 +391,9 @@ describe('ProductCategoryManager', () => {
 	})
 
 	it('removes a category only after confirmation and shows a failed removal', async () => {
-		store.fetchCollection.mockResolvedValue([{ id: 'a', name: 'Alpha' }])
+		store.fetchCollection.mockImplementation(async (type) =>
+			type === 'product' ? [] : [{ id: 'a', name: 'Alpha' }],
+		)
 		store.deleteObject
 			.mockResolvedValueOnce(true)
 			.mockRejectedValueOnce(new Error('In use'))
@@ -412,7 +416,12 @@ describe('ProductCategoryManager', () => {
 			['productCategory', 'a'],
 			['productCategory', 'a'],
 		])
-		expect(store.fetchCollection).toHaveBeenCalledTimes(2)
+		// the initial load, a product lookup per Remove click, one reload after the delete
+		expect(store.fetchCollection).toHaveBeenCalledTimes(5)
+		expect(store.fetchCollection).toHaveBeenCalledWith('product', {
+			category: 'a',
+			_limit: 100,
+		})
 		expect(wrapper.find('.note').text()).toBe('In use')
 	})
 })
