@@ -11,3 +11,4 @@ Ruben, 18 December 2026 (supersedes decision 179 for these forms): the contact, 
 - A repair step (`MoveWebsiteFormsToLeads`) moves an installation's published forms to a lead only while they still equal the shipped ticket defaults. A customised form is never touched.
 - `website-support` is unchanged. The website's EnquiryForm needs no change (same endpoint and `source`).
 - Held contact enquiries drained after the change land as leads.
+- A repair step (`EnsureSystemAccountAddressBook`, also on install) gives the disabled `pipelinq-system` account a default address book. The submit runs as that account, and the contact card of the lead's contact is written to the active account's first writable address book; without one, the lead stayed without its contact (found in the live check).

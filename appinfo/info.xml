@@ -256,6 +256,11 @@ Vrij en open source onder de EUPL-1.2-licentie.
             -->
             <step>OCA\Pipelinq\Repair\MoveWebsiteFormsToLeads</step>
             <!--
+                The contact a website lead brings is written to an address book of the
+                account the submit runs as; the disabled system account has none yet.
+            -->
+            <step>OCA\Pipelinq\Repair\EnsureSystemAccountAddressBook</step>
+            <!--
                 Billing lines name the humaniq booking of their hours: humaniq books
                 each line once (TimeEntryRequestedEvent) and the line keeps its own
                 hours until a later change drops them. After the import, which adds
@@ -387,6 +392,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <step>OCA\Pipelinq\Repair\CreateMessagingServiceGroup</step>
             <step>OCA\Pipelinq\Repair\CreateBackgroundServiceGroup</step>
             <step>OCA\Pipelinq\Repair\CreateSalesGroup</step>
+            <step>OCA\Pipelinq\Repair\EnsureSystemAccountAddressBook</step>
         </install>
     </repair-steps>
 
