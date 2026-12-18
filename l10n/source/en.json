@@ -11924,6 +11924,8 @@
         "Whether the clock of the agreed term stands still.": "Whether the clock of the agreed term stands still.",
         "Whether the recipient is a single Nextcloud user or a whole group.": "Whether the recipient is a single Nextcloud user or a whole group.",
         "Which agreed term this is: resolution, firstResponse or acknowledgement.": "Which agreed term this is: resolution, firstResponse or acknowledgement.",
-        "Why the reviewer gave this score.": "Why the reviewer gave this score."
+        "Why the reviewer gave this score.": "Why the reviewer gave this score.",
+        "Submitter phone": "Submitter phone",
+        "The phone number the visitor typed. A contact made from this lead keeps it.": "The phone number the visitor typed. A contact made from this lead keeps it."
     }
 }

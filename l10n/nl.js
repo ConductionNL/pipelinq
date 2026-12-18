@@ -11503,7 +11503,9 @@ OC.L10N.register(
         "Whether the clock of the agreed term stands still.": "Of de klok van de afgesproken termijn stilstaat.",
         "Whether the recipient is a single Nextcloud user or a whole group.": "Of de ontvanger één Nextcloud-gebruiker of een hele groep is.",
         "Which agreed term this is: resolution, firstResponse or acknowledgement.": "Welke afgesproken termijn dit is: oplossing, eerste reactie of ontvangstbevestiging.",
-        "Why the reviewer gave this score.": "Waarom de beoordelaar deze score gaf."
+        "Why the reviewer gave this score.": "Waarom de beoordelaar deze score gaf.",
+        "Submitter phone": "Telefoon inzender",
+        "The phone number the visitor typed. A contact made from this lead keeps it.": "Het telefoonnummer dat de bezoeker intypte. Een contactpersoon die je van deze lead maakt, houdt het."
     },
     "nplurals=2; plural=(n != 1);"
 )
