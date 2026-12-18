@@ -6970,6 +6970,14 @@
 							"emptyText": "No products quoted on this deal yet. Add a line to build the quote.",
 							"addLabel": "Add product",
 							"addVariant": "tonal",
+							"totals": [
+								{
+									"label": "Total",
+									"path": "value",
+									"format": "currency",
+									"emphasis": true
+								}
+							],
 							"footerNote": "The value of the lead follows the line totals. Change a line and the value changes with it.",
 							"rowTitle": "text",
 							"filterable": true,
