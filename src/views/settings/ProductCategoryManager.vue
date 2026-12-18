@@ -19,9 +19,10 @@
 
 		<div v-else class="category-manager__list cn-settings-list">
 			<div
-				v-for="cat in sortedCategories"
+				v-for="{ category: cat, depth } in treeRows"
 				:key="cat.id"
 				class="category-item"
+				:style="depth > 0 ? { marginLeft: depth * 24 + 'px' } : null"
 				:class="{
 					'category-item--editing': editingId === cat.id,
 					'cn-settings-row': editingId !== cat.id,
@@ -41,6 +42,20 @@
 							class="category-item__input category-item__input--desc"
 							:placeholder="t('pipelinq', 'Description (optional)')"
 							:aria-label="t('pipelinq', 'Category description')" />
+						<select
+							v-model="editForm.parent"
+							class="category-item__input category-item__input--desc"
+							:aria-label="t('pipelinq', 'Parent category')">
+							<option value="">
+								{{ t('pipelinq', 'No parent (top level)') }}
+							</option>
+							<option
+								v-for="opt in parentOptions(cat.id)"
+								:key="opt.id"
+								:value="opt.id">
+								{{ opt.name }}
+							</option>
+						</select>
 						<div class="category-item__actions">
 							<NcButton
 								variant="primary"
@@ -88,6 +103,20 @@
 						class="category-item__input category-item__input--desc"
 						:placeholder="t('pipelinq', 'Description (optional)')"
 						:aria-label="t('pipelinq', 'New category description')" />
+					<select
+						v-model="addForm.parent"
+						class="category-item__input category-item__input--desc"
+						:aria-label="t('pipelinq', 'Parent category')">
+						<option value="">
+							{{ t('pipelinq', 'No parent (top level)') }}
+						</option>
+						<option
+							v-for="opt in parentOptions(null)"
+							:key="opt.id"
+							:value="opt.id">
+							{{ opt.name }}
+						</option>
+					</select>
 					<div class="category-item__actions">
 						<NcButton
 							variant="primary"
@@ -114,6 +143,8 @@ import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import { useObjectStore } from '../../store/modules/object.js'
+import { categoryRows, descendantIds, removalImpact, MAX_NAMES } from '../../utils/categoryTree.js'
+import { listResults } from '../../utils/clientDeleteImpact.js'
 
 export default {
 	name: 'ProductCategoryManager',
@@ -130,9 +161,9 @@ export default {
 			categories: [],
 			loading: false,
 			adding: false,
-			addForm: { name: '', description: '' },
+			addForm: { name: '', description: '', parent: '' },
 			editingId: null,
-			editForm: { name: '', description: '' },
+			editForm: { name: '', description: '', parent: '' },
 			error: null,
 		}
 	},
@@ -148,13 +179,8 @@ export default {
 		/**
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-settings-ui/tasks.md#task-62
 		 */
-		sortedCategories() {
-			return [...this.categories].sort((a, b) => {
-				const orderA = a.order ?? 999
-				const orderB = b.order ?? 999
-				if (orderA !== orderB) return orderA - orderB
-				return (a.name || '').localeCompare(b.name || '')
-			})
+		treeRows() {
+			return categoryRows(this.categories)
 		},
 	},
 
@@ -186,7 +212,7 @@ export default {
 		 */
 		startAdding() {
 			this.adding = true
-			this.addForm = { name: '', description: '' }
+			this.addForm = { name: '', description: '', parent: '' }
 			this.error = null
 			this.$nextTick(() => {
 				this.$refs.addInput?.focus()
@@ -198,7 +224,7 @@ export default {
 		 */
 		cancelAdding() {
 			this.adding = false
-			this.addForm = { name: '', description: '' }
+			this.addForm = { name: '', description: '', parent: '' }
 			this.error = null
 		},
 
@@ -214,10 +240,11 @@ export default {
 				await this.objectStore.saveObject('productCategory', {
 					name,
 					description: this.addForm.description.trim(),
+					parent: this.addForm.parent || null,
 					order: this.categories.length,
 				})
 				this.adding = false
-				this.addForm = { name: '', description: '' }
+				this.addForm = { name: '', description: '', parent: '' }
 				await this.fetchCategories()
 			} catch (e) {
 				this.error = e.message || t('pipelinq', 'Failed to create category')
@@ -233,6 +260,7 @@ export default {
 			this.editForm = {
 				name: cat.name || '',
 				description: cat.description || '',
+				parent: cat.parent || '',
 			}
 			this.error = null
 			this.$nextTick(() => {
@@ -245,7 +273,7 @@ export default {
 		 */
 		cancelEdit() {
 			this.editingId = null
-			this.editForm = { name: '', description: '' }
+			this.editForm = { name: '', description: '', parent: '' }
 			this.error = null
 		},
 
@@ -263,9 +291,10 @@ export default {
 					id,
 					name,
 					description: this.editForm.description.trim(),
+					parent: this.editForm.parent || null,
 				})
 				this.editingId = null
-				this.editForm = { name: '', description: '' }
+				this.editForm = { name: '', description: '', parent: '' }
 				await this.fetchCategories()
 			} catch (e) {
 				this.error = e.message || t('pipelinq', 'Failed to update category')
@@ -277,20 +306,64 @@ export default {
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-settings-ui/tasks.md#task-57
 		 */
 		async confirmRemove(cat) {
-			const message = t(
-				'pipelinq',
-				'Are you sure you want to remove "{name}"?',
-				{ name: cat.name },
-			)
-			if (confirm(message)) {
-				try {
-					await this.objectStore.deleteObject('productCategory', cat.id)
-					await this.fetchCategories()
-				} catch (e) {
-					this.error =
-						e.message || t('pipelinq', 'Failed to remove category')
-				}
+			this.error = null
+			let impact
+			let products
+			try {
+				products = listResults(await this.objectStore.fetchCollection('product', { category: cat.id, _limit: 100 }))
+				impact = removalImpact({ products, categories: this.categories }, cat.id)
+			} catch (e) {
+				this.error = e.message || t('pipelinq', 'Failed to remove category')
+				return
 			}
+			const message = [
+				t('pipelinq', 'Are you sure you want to remove "{name}"?', { name: cat.name }),
+				impact.products.length > 0
+					? t('pipelinq', 'These products lose their category: {names}.', { names: this.nameList(impact.products) })
+					: '',
+				impact.children.length > 0
+					? t('pipelinq', 'These child categories become top-level: {names}.', { names: this.nameList(impact.children) })
+					: '',
+			].filter(Boolean).join(' ')
+			if (!confirm(message)) {
+				return
+			}
+			try {
+				for (const product of products) {
+					await this.objectStore.saveObject('product', { id: product.id, category: null })
+				}
+				for (const child of this.categories.filter((c) => c.parent === cat.id)) {
+					await this.objectStore.saveObject('productCategory', { id: child.id, parent: null })
+				}
+				await this.objectStore.deleteObject('productCategory', cat.id)
+				await this.fetchCategories()
+			} catch (e) {
+				this.error = e.message || t('pipelinq', 'Failed to remove category')
+			}
+		},
+
+		/**
+		 * The categories a category may take as parent: everything but itself and what sits below it.
+		 *
+		 * @param {string|null} id The category being edited, or null when adding.
+		 * @return {Array<object>} The options, in tree order.
+		 */
+		parentOptions(id) {
+			const blocked = id ? descendantIds(this.categories, id) : new Set()
+			return this.treeRows.map((row) => row.category).filter((c) => !blocked.has(c.id))
+		},
+
+		/**
+		 * Join names for a warning, cutting a long list short.
+		 *
+		 * @param {string[]} names The names.
+		 * @return {string} The text.
+		 */
+		nameList(names) {
+			if (names.length <= MAX_NAMES) {
+				return names.join(', ')
+			}
+			return t('pipelinq', '{names} and {count} more', { names: names.slice(0, MAX_NAMES).join(', '), count: names.length - MAX_NAMES })
 		},
 	},
 }

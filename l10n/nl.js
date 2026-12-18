@@ -11540,7 +11540,12 @@ OC.L10N.register(
         "Could not export this client.": "Deze klant kon niet worden geëxporteerd.",
         "Open lead count": "Aantal open leads",
         "Won lead count": "Aantal gewonnen leads",
-        "Client since {@self.created|date} · {address}": "Klant sinds {@self.created|date} · {address}"
+        "Client since {@self.created|date} · {address}": "Klant sinds {@self.created|date} · {address}",
+        "Parent category": "Bovenliggende categorie",
+        "No parent (top level)": "Geen (hoofdcategorie)",
+        "These products lose their category: {names}.": "Deze producten verliezen hun categorie: {names}.",
+        "These child categories become top-level: {names}.": "Deze subcategorieën worden hoofdcategorieën: {names}.",
+        "{names} and {count} more": "{names} en {count} meer"
     },
     "nplurals=2; plural=(n != 1);"
 )
