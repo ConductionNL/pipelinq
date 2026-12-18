@@ -472,6 +472,10 @@ const PortalAccountDialog = lazyComponent(
 	() => import('./dialogs/PortalAccountDialog.vue'),
 	'PortalAccountDialog',
 )
+const DeleteClientDialog = lazyComponent(
+	() => import('./dialogs/DeleteClientDialog.vue'),
+	'DeleteClientDialog',
+)
 const RequestCreateDialog = lazyComponent(
 	() => import('./dialogs/RequestCreateDialog.vue'),
 	'RequestCreateDialog',
@@ -2006,6 +2010,13 @@ const registry = {
 		component: PortalAccountDialog,
 		propsSchema: null,
 		_note: "client-portal-account: a contact's portal account on the client's portal (create, state, send the invitation again). Opened from the contacts list on the client page; staff never see a password.",
+	},
+
+	DeleteClientDialog: {
+		kind: 'modal',
+		component: DeleteClientDialog,
+		propsSchema: null,
+		_note: 'Delete a client; names its linked contact persons, open leads and open requests first (client-management: Client Deletion).',
 	},
 
 	RequestCreateDialog: {
