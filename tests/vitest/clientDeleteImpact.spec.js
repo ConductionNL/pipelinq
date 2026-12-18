@@ -13,8 +13,14 @@ describe('clientDeleteImpact', () => {
 	it('names contacts, open leads and open requests', () => {
 		const out = summariseImpact({
 			contacts: [{ name: 'Jan' }, { name: 'Els' }],
-			leads: [{ title: 'Deal A', status: 'open' }, { title: 'Deal B', status: 'won' }],
-			requests: [{ title: 'Q1', status: 'new' }, { title: 'Q2', status: 'closed' }],
+			leads: [
+				{ title: 'Deal A', status: 'open' },
+				{ title: 'Deal B', status: 'won' },
+			],
+			requests: [
+				{ title: 'Q1', status: 'new' },
+				{ title: 'Q2', status: 'closed' },
+			],
 		})
 		expect(out.contacts).toEqual(['Jan', 'Els'])
 		expect(out.leads).toEqual(['Deal A'])

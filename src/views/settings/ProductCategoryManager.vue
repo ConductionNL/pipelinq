@@ -143,7 +143,12 @@ import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import { useObjectStore } from '../../store/modules/object.js'
-import { categoryRows, descendantIds, MAX_NAMES, removalImpact } from '../../utils/categoryTree.js'
+import {
+	categoryRows,
+	descendantIds,
+	MAX_NAMES,
+	removalImpact,
+} from '../../utils/categoryTree.js'
 import { listResults } from '../../utils/clientDeleteImpact.js'
 
 export default {
@@ -317,30 +322,56 @@ export default {
 			let impact
 			let products
 			try {
-				products = listResults(await this.objectStore.fetchCollection('product', { category: cat.id, _limit: 100 }))
-				impact = removalImpact({ products, categories: this.categories }, cat.id)
+				products = listResults(
+					await this.objectStore.fetchCollection('product', {
+						category: cat.id,
+						_limit: 100,
+					}),
+				)
+				impact = removalImpact(
+					{ products, categories: this.categories },
+					cat.id,
+				)
 			} catch (e) {
 				this.error = e.message || t('pipelinq', 'Failed to remove category')
 				return
 			}
 			const message = [
-				t('pipelinq', 'Are you sure you want to remove "{name}"?', { name: cat.name }),
+				t('pipelinq', 'Are you sure you want to remove "{name}"?', {
+					name: cat.name,
+				}),
 				impact.products.length > 0
-					? t('pipelinq', 'These products lose their category: {names}.', { names: this.nameList(impact.products) })
+					? t('pipelinq', 'These products lose their category: {names}.', {
+							names: this.nameList(impact.products),
+						})
 					: '',
 				impact.children.length > 0
-					? t('pipelinq', 'These child categories become top-level: {names}.', { names: this.nameList(impact.children) })
+					? t(
+							'pipelinq',
+							'These child categories become top-level: {names}.',
+							{ names: this.nameList(impact.children) },
+						)
 					: '',
-			].filter(Boolean).join(' ')
+			]
+				.filter(Boolean)
+				.join(' ')
 			if (!confirm(message)) {
 				return
 			}
 			try {
 				for (const product of products) {
-					await this.objectStore.saveObject('product', { id: product.id, category: null })
+					await this.objectStore.saveObject('product', {
+						id: product.id,
+						category: null,
+					})
 				}
-				for (const child of this.categories.filter((c) => c.parent === cat.id)) {
-					await this.objectStore.saveObject('productCategory', { id: child.id, parent: null })
+				for (const child of this.categories.filter(
+					(c) => c.parent === cat.id,
+				)) {
+					await this.objectStore.saveObject('productCategory', {
+						id: child.id,
+						parent: null,
+					})
 				}
 				await this.objectStore.deleteObject('productCategory', cat.id)
 				await this.fetchCategories()
@@ -357,7 +388,9 @@ export default {
 		 */
 		parentOptions(id) {
 			const blocked = id ? descendantIds(this.categories, id) : new Set()
-			return this.treeRows.map((row) => row.category).filter((c) => !blocked.has(c.id))
+			return this.treeRows
+				.map((row) => row.category)
+				.filter((c) => !blocked.has(c.id))
 		},
 
 		/**
@@ -370,7 +403,10 @@ export default {
 			if (names.length <= MAX_NAMES) {
 				return names.join(', ')
 			}
-			return t('pipelinq', '{names} and {count} more', { names: names.slice(0, MAX_NAMES).join(', '), count: names.length - MAX_NAMES })
+			return t('pipelinq', '{names} and {count} more', {
+				names: names.slice(0, MAX_NAMES).join(', '),
+				count: names.length - MAX_NAMES,
+			})
 		},
 	},
 }

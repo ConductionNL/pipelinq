@@ -9,7 +9,13 @@
  */
 
 /** Ticket statuses that count as finished: a request in one is not active. */
-export const CLOSED_TICKET_STATUSES = ['resolved', 'completed', 'rejected', 'converted', 'closed']
+export const CLOSED_TICKET_STATUSES = [
+	'resolved',
+	'completed',
+	'rejected',
+	'converted',
+	'closed',
+]
 
 /**
  * Pick the records out of an OpenRegister list response.
@@ -34,13 +40,24 @@ export function listResults(data) {
  * @return {{contacts: string[], leads: string[], requests: string[], isEmpty: boolean}}
  */
 export function summariseImpact({ contacts = [], leads = [], requests = [] }) {
-	const names = (rows, key) => rows.map((row) => row?.[key] || row?.title || row?.name || row?.id).filter(Boolean)
+	const names = (rows, key) =>
+		rows
+			.map((row) => row?.[key] || row?.title || row?.name || row?.id)
+			.filter(Boolean)
 	const openLeads = leads.filter((lead) => !lead?.status || lead.status === 'open')
-	const openRequests = requests.filter((ticket) => !CLOSED_TICKET_STATUSES.includes(ticket?.status))
+	const openRequests = requests.filter(
+		(ticket) => !CLOSED_TICKET_STATUSES.includes(ticket?.status),
+	)
 	const result = {
 		contacts: names(contacts, 'name'),
 		leads: names(openLeads, 'title'),
 		requests: names(openRequests, 'title'),
 	}
-	return { ...result, isEmpty: !result.contacts.length && !result.leads.length && !result.requests.length }
+	return {
+		...result,
+		isEmpty:
+			!result.contacts.length
+			&& !result.leads.length
+			&& !result.requests.length,
+	}
 }

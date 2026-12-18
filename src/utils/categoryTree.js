@@ -22,13 +22,18 @@ export function categoryRows(categories) {
 	const known = new Set(categories.map((c) => c.id))
 	const byParent = new Map()
 	for (const cat of categories) {
-		const key = cat.parent && known.has(cat.parent) && cat.parent !== cat.id ? cat.parent : ''
+		const key =
+			cat.parent && known.has(cat.parent) && cat.parent !== cat.id
+				? cat.parent
+				: ''
 		if (!byParent.has(key)) {
 			byParent.set(key, [])
 		}
 		byParent.get(key).push(cat)
 	}
-	const compare = (a, b) => ((a.order ?? 999) - (b.order ?? 999)) || (a.name || '').localeCompare(b.name || '')
+	const compare = (a, b) =>
+		(a.order ?? 999) - (b.order ?? 999)
+		|| (a.name || '').localeCompare(b.name || '')
 	const rows = []
 	const seen = new Set()
 	const walk = (parentId, depth) => {
@@ -85,6 +90,13 @@ export function descendantIds(categories, id) {
  */
 export function removalImpact({ products = [], categories = [] }, id) {
 	const products_ = products.map((p) => p?.name || p?.id).filter(Boolean)
-	const children = categories.filter((c) => c.parent === id).map((c) => c.name || c.id).filter(Boolean)
-	return { products: products_, children, isEmpty: products_.length === 0 && children.length === 0 }
+	const children = categories
+		.filter((c) => c.parent === id)
+		.map((c) => c.name || c.id)
+		.filter(Boolean)
+	return {
+		products: products_,
+		children,
+		isEmpty: products_.length === 0 && children.length === 0,
+	}
 }

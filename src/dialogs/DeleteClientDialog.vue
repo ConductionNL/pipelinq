@@ -16,7 +16,13 @@
 		<NcLoadingIcon v-if="loading" :size="32" />
 		<template v-else>
 			<p>
-				{{ t('pipelinq', 'Are you sure you want to permanently delete {name}?', { name: clientName }) }}
+				{{
+					t(
+						'pipelinq',
+						'Are you sure you want to permanently delete {name}?',
+						{ name: clientName },
+					)
+				}}
 			</p>
 			<div v-if="impact.contacts.length" data-testid="client-delete-contacts">
 				<p>
@@ -86,21 +92,39 @@ export default {
 		contactsText() {
 			const count = this.impact.contacts.length
 			const names = this.impact.contacts.join(', ')
-			return n('pipelinq', 'This client has {count} linked contact person: {names}. They stay, but no longer belong to a client.', 'This client has {count} linked contact persons: {names}. They stay, but no longer belong to a client.', count, { count, names })
+			return n(
+				'pipelinq',
+				'This client has {count} linked contact person: {names}. They stay, but no longer belong to a client.',
+				'This client has {count} linked contact persons: {names}. They stay, but no longer belong to a client.',
+				count,
+				{ count, names },
+			)
 		},
 
 		/** The warning naming the open leads. */
 		leadsText() {
 			const count = this.impact.leads.length
 			const names = this.impact.leads.join(', ')
-			return n('pipelinq', 'This client has {count} open lead: {names}. It keeps its data, but the client is cleared.', 'This client has {count} open leads: {names}. They keep their data, but the client is cleared.', count, { count, names })
+			return n(
+				'pipelinq',
+				'This client has {count} open lead: {names}. It keeps its data, but the client is cleared.',
+				'This client has {count} open leads: {names}. They keep their data, but the client is cleared.',
+				count,
+				{ count, names },
+			)
 		},
 
 		/** The warning naming the open requests. */
 		requestsText() {
 			const count = this.impact.requests.length
 			const names = this.impact.requests.join(', ')
-			return n('pipelinq', 'This client has {count} open request: {names}.', 'This client has {count} open requests: {names}.', count, { count, names })
+			return n(
+				'pipelinq',
+				'This client has {count} open request: {names}.',
+				'This client has {count} open requests: {names}.',
+				count,
+				{ count, names },
+			)
 		},
 	},
 
@@ -115,15 +139,28 @@ export default {
 		async load() {
 			const get = async (schema) => {
 				try {
-					const { data } = await axios.get(generateUrl(`${OR}/${schema}`), { params: { client: this.clientId, _limit: 200 } })
+					const { data } = await axios.get(
+						generateUrl(`${OR}/${schema}`),
+						{ params: { client: this.clientId, _limit: 200 } },
+					)
 					return listResults(data)
 				} catch {
 					return []
 				}
 			}
-			const [contacts, leads, requests] = await Promise.all([get('contact'), get('lead'), get('ticket')])
+			const [contacts, leads, requests] = await Promise.all([
+				get('contact'),
+				get('lead'),
+				get('ticket'),
+			])
 			this.leadRows = leads
-			this.impact = summariseImpact({ contacts, leads, requests: requests.filter((t) => !t.ticketType || t.ticketType === 'request') })
+			this.impact = summariseImpact({
+				contacts,
+				leads,
+				requests: requests.filter(
+					(t) => !t.ticketType || t.ticketType === 'request',
+				),
+			})
 			this.loading = false
 		},
 
@@ -134,7 +171,9 @@ export default {
 			this.deleting = true
 			try {
 				for (const lead of this.leadRows) {
-					await axios.patch(generateUrl(`${OR}/lead/${lead.id}`), { client: null })
+					await axios.patch(generateUrl(`${OR}/lead/${lead.id}`), {
+						client: null,
+					})
 				}
 				await axios.delete(generateUrl(`${OR}/client/${this.clientId}`))
 				showSuccess(t('pipelinq', 'Client deleted.'))
