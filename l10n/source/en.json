@@ -11967,6 +11967,9 @@
         "This client has {count} open request: {names}.": "This client has {count} open request: {names}.",
         "This client has {count} open requests: {names}.": "This client has {count} open requests: {names}.",
         "Export as vCard": "Export as vCard",
-        "Could not export this client.": "Could not export this client."
+        "Could not export this client.": "Could not export this client.",
+        "Open lead count": "Open lead count",
+        "Won lead count": "Won lead count",
+        "Client since {@self.created|date} · {address}": "Client since {@self.created|date} · {address}"
     }
 }

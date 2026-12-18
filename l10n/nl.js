@@ -11537,7 +11537,10 @@ OC.L10N.register(
         "This client has {count} open request: {names}.": "Deze klant heeft {count} open verzoek: {names}.",
         "This client has {count} open requests: {names}.": "Deze klant heeft {count} open verzoeken: {names}.",
         "Export as vCard": "Exporteren als vCard",
-        "Could not export this client.": "Deze klant kon niet worden geëxporteerd."
+        "Could not export this client.": "Deze klant kon niet worden geëxporteerd.",
+        "Open lead count": "Aantal open leads",
+        "Won lead count": "Aantal gewonnen leads",
+        "Client since {@self.created|date} · {address}": "Klant sinds {@self.created|date} · {address}"
     },
     "nplurals=2; plural=(n != 1);"
 )
