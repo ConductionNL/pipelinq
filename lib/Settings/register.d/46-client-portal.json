@@ -1,5 +1,5 @@
 {
-  "_note": "client-portal-account (REQ-CPA-001). The portaliq portal a client's people sign in to, as its slug, such as mijn-conduction. Portaliq owns portals; pipelinq only names one, so this is a string and not a relation. The client page offers Portaalaccount aanmaken on a contact only when this names a portal that portaliq answers available.",
+  "_note": "client-portal-account (REQ-CPA-001). The portaliq portal a client's people sign in to, as its slug, such as mijn-conduction. Portaliq owns portals; pipelinq only names one, so this is a string and not a relation. The form offers portaliq's published portals through x-options-from; without portaliq, or for a clerk who may not read its portals, hideWhenEmpty keeps it a free text field. The client page offers Portaalaccount aanmaken on a contact only when this names a portal that portaliq answers available.",
   "components": {
     "schemas": {
       "client": {
@@ -9,7 +9,15 @@
             "type": "string",
             "title": "Portal",
             "description": "The portal this client's people sign in to, such as mijn-conduction. Leave empty when the client has no portal.",
-            "maxLength": 128
+            "maxLength": 128,
+            "x-options-from": {
+              "register": "portaliq",
+              "schema": "portal",
+              "filter": { "status": "published" },
+              "valueField": "slug",
+              "labelField": "title",
+              "hideWhenEmpty": true
+            }
           }
         }
       }
