@@ -107,6 +107,21 @@ class QuoteFromLeadCreatingListener implements IEventListener {
 			return;
 		}
 
+		$fill = $this->fillFromLead(quote: $quote);
+		if ($fill !== []) {
+			// Merge, never replace: another listener may already have modified the data.
+			$event->setModifiedData(array_merge((array)$event->getModifiedData(), $fill));
+		}
+	}//end handle()
+
+	/**
+	 * The fields of the quote's lead that fill what the quote leaves empty.
+	 *
+	 * @param array $quote The quote's data.
+	 *
+	 * @return array The field values to add, empty when nothing is to fill.
+	 */
+	private function fillFromLead(array $quote): array {
 		$missing = array_values(
 			array_filter(self::INHERITED, static fn (string $field): bool => self::isEmpty(value: $quote[$field] ?? null))
 		);
@@ -116,14 +131,14 @@ class QuoteFromLeadCreatingListener implements IEventListener {
 		}
 
 		if ($missing === [] || $leadId === '') {
-			return;
+			return [];
 		}
 
 		// Reads the lead as the user who makes the quote.
 		$leads = $this->container->get(MainRegisterReaderInterface::class);
 		$lead  = $leads->findAsCaller(schemaKey: 'lead', id: $leadId);
 		if ($lead === null) {
-			return;
+			return [];
 		}
 
 		$fill = [];
@@ -133,11 +148,8 @@ class QuoteFromLeadCreatingListener implements IEventListener {
 			}
 		}
 
-		if ($fill !== []) {
-			// Merge, never replace: another listener may already have modified the data.
-			$event->setModifiedData(array_merge((array)$event->getModifiedData(), $fill));
-		}
-	}//end handle()
+		return $fill;
+	}//end fillFromLead()
 
 	/**
 	 * Whether a reference is unset.
