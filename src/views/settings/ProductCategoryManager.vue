@@ -22,11 +22,11 @@
 				v-for="{ category: cat, depth } in treeRows"
 				:key="cat.id"
 				class="category-item"
-				:style="depth > 0 ? { marginLeft: depth * 24 + 'px' } : null"
 				:class="{
 					'category-item--editing': editingId === cat.id,
 					'cn-settings-row': editingId !== cat.id,
-				}">
+				}"
+				:style="depth > 0 ? { marginLeft: depth * 24 + 'px' } : null">
 				<template v-if="editingId === cat.id">
 					<div class="category-item__edit">
 						<input
@@ -143,7 +143,7 @@ import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import { useObjectStore } from '../../store/modules/object.js'
-import { categoryRows, descendantIds, removalImpact, MAX_NAMES } from '../../utils/categoryTree.js'
+import { categoryRows, descendantIds, MAX_NAMES, removalImpact } from '../../utils/categoryTree.js'
 import { listResults } from '../../utils/clientDeleteImpact.js'
 
 export default {
@@ -181,6 +181,13 @@ export default {
 		 */
 		treeRows() {
 			return categoryRows(this.categories)
+		},
+
+		/**
+		 * The categories in tree order (a parent, then what sits below it).
+		 */
+		sortedCategories() {
+			return this.treeRows.map((row) => row.category)
 		},
 	},
 
