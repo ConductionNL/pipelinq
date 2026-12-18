@@ -95,6 +95,8 @@ trait PortalClientCollections {
 				['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
 				// How far the agreed term has run, as a bar (portaliq render 'meter', board conduction/PtTickets).
 				['field' => 'agreement', 'label' => 'Afspraak', 'render' => 'meter'],
+				// Who handles it, by first name (boards conduction/PtTickets and PtHome 'Behandelaar').
+				['field' => 'handlerName', 'label' => 'Behandelaar'],
 			],
 			'detail' => [
 				'layout' => 'card',
