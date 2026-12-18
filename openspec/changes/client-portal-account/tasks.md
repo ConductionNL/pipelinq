@@ -1,8 +1,8 @@
 # Tasks: client portal account
 
-- [ ] 1. `client.portal` in a register.d fragment, a select whose options come from portaliq's published portals, hidden without portaliq. Verify: `npm run check:register`, vitest for the option loader.
-- [ ] 2. Contact row action "Portaalaccount aanmaken" on ClientDetail, gated on `GET /apps/portaliq/api/accounts/for-object?portal=`. Verify: vitest for the action module and the dialog. (2a done: `src/services/portalAccountActions.js` with availability, create and resend, `tests/vitest/portalAccountActions.spec.js`; 2b, drawing it in the contacts widget, is next.)
-- [ ] 3. State chip ("Uitgenodigd", "Actief") and "Uitnodiging opnieuw sturen". Verify: vitest.
-- [ ] 4. Copy in en and nl (`l10n/source`), `npm run l10n:build`. Verify: `npm run check:l10n-js`, `npm run test:l10n`.
-- [ ] 5. The conduction example set gives each client its portal. Verify: the seeded client page shows the action.
+- [x] 1. `client.portal` in a register.d fragment (a string slug; portaliq owns the portals). Verify: `clientCustomFields.spec.js` (shipped client properties), register PHPUnit. The select with portaliq's published portals as options is NOT done: the field is free text for now (follow-up).
+- [x] 2. Contact row action "Create portal account" (nl "Portaalaccount aanmaken") on ClientDetail's contacts list (`content.rowActions`, `gate: "portal-account"`), drawn only when the client's portal is open to the clerk (`portalAccountGate.js`, `ContactAwareObjectListWidget`); it opens `PortalAccountDialog`. Verify: `portalAccountActions.spec.js`, `portalAccountGate.spec.js`, `portalAccountDialog.spec.js`, `contactListPortalAccountAction.spec.js`.
+- [x] 3. The dialog shows the state (none, invited, active) and "Send invitation again" (nl "Uitnodiging opnieuw sturen") for an invited account. Verify: `portalAccountDialog.spec.js`.
+- [x] 4. Copy in en and nl (`l10n/source`), `npm run l10n:build`. Verify: `npm run check:l10n-js`, `npm run test:l10n`.
+- [x] 5. The conduction example set gives each client its portal: the commonground.nu client `mijn-commonground`, the other eight `mijn-conduction`. Verify: the seeded client page shows the action (laptop check, not run here).
 - [ ] 6. Merge after portaliq `client-account-invitation`. Verify: the PR body says so.

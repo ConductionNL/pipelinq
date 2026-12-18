@@ -11937,6 +11937,13 @@
         "This contact has no e-mail address.": "This contact has no e-mail address.",
         "This client has no portal.": "This client has no portal.",
         "Invitation sent to {email}. They set their own password from the link.": "Invitation sent to {email}. They set their own password from the link.",
-        "Invitation sent again to {email}.": "Invitation sent again to {email}."
+        "Invitation sent again to {email}.": "Invitation sent again to {email}.",
+        "Checking the portal account…": "Checking the portal account…",
+        "Create portal account": "Create portal account",
+        "Send invitation again": "Send invitation again",
+        "You cannot give portal accounts for this portal.": "You cannot give portal accounts for this portal.",
+        "{email} signs in to the portal with this address.": "{email} signs in to the portal with this address.",
+        "{email} is invited and has not set a password yet.": "{email} is invited and has not set a password yet.",
+        "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address.": "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address."
     }
 }

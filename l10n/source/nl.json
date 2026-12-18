@@ -11938,6 +11938,13 @@
         "This contact has no e-mail address.": "Deze contactpersoon heeft geen e-mailadres.",
         "This client has no portal.": "Deze klant heeft geen portaal.",
         "Invitation sent to {email}. They set their own password from the link.": "Uitnodiging verstuurd naar {email}. Via de link stelt diegene zelf een wachtwoord in.",
-        "Invitation sent again to {email}.": "Uitnodiging opnieuw verstuurd naar {email}."
+        "Invitation sent again to {email}.": "Uitnodiging opnieuw verstuurd naar {email}.",
+        "Checking the portal account…": "Het portaalaccount wordt gecontroleerd…",
+        "Create portal account": "Portaalaccount aanmaken",
+        "Send invitation again": "Uitnodiging opnieuw sturen",
+        "You cannot give portal accounts for this portal.": "Je kunt voor dit portaal geen accounts aanmaken.",
+        "{email} signs in to the portal with this address.": "{email} logt met dit adres in op het portaal.",
+        "{email} is invited and has not set a password yet.": "{email} is uitgenodigd en heeft nog geen wachtwoord ingesteld.",
+        "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address.": "{email} krijgt een e-mail met een link om een wachtwoord in te stellen en logt daarna met dit adres in op het portaal."
     }
 }

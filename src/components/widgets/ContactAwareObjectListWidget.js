@@ -21,6 +21,12 @@
 import { CnObjectListWidget } from '@conduction/nextcloud-vue'
 import { createWithContact } from '../../services/contactSyncApi.js'
 import { OBJECT_CREATED_EVENT } from '../../services/pageRefreshOnCreate.js'
+import { createPortalAccountActions } from '../../services/portalAccountActions.js'
+import {
+	gatedRowActions,
+	hasPortalAccountGate,
+	portalAccountOpen,
+} from '../../services/portalAccountGate.js'
 
 /** Schemas whose objects need a provisioned addressbook contact. */
 export const CONTACT_BACKED_SCHEMAS = ['client', 'contact']
@@ -92,6 +98,56 @@ export function announceCreated(schema, created, target = globalThis.window) {
 export default {
 	name: 'ContactAwareObjectListWidget',
 	extends: CnObjectListWidget,
+
+	data() {
+		return {
+			// Whether the client's portal is open to this clerk (client-portal-account).
+			portalAccountOpen: false,
+		}
+	},
+
+	computed: {
+		/**
+		 * The library's row actions, without a `gate: "portal-account"` one
+		 * until portaliq answers that the client's portal is open.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/client-portal-account/specs/client-detail/spec.md#requirement-a-clerk-gives-a-contact-a-portal-account-from-the-client-page-req-cpa-002
+		 */
+		mappedRowActions() {
+			const content = this.content || {}
+			if (!hasPortalAccountGate(content.rowActions)) {
+				return CnObjectListWidget.computed.mappedRowActions.call(this)
+			}
+			const shown = { ...content, rowActions: gatedRowActions(content.rowActions, this.portalAccountOpen) }
+			return CnObjectListWidget.computed.mappedRowActions.call(Object.create(this, { content: { value: shown } }))
+		},
+	},
+
+	async mounted() {
+		if (!hasPortalAccountGate(this.content?.rowActions)) {
+			return
+		}
+		// Loaded here so a list without the gate (and node tests) never pull them in.
+		const [{ default: axios }, { generateUrl }, { translate }] = await Promise.all([
+			import('@nextcloud/axios'),
+			import('@nextcloud/router'),
+			import('@nextcloud/l10n'),
+		])
+		this.portalAccountOpen = await portalAccountOpen(
+			{
+				get: (url) => axios.get(url),
+				generateUrl,
+				actions: createPortalAccountActions({
+					get: (url, config) => axios.get(url, config),
+					post: (url, body) => axios.post(url, body),
+					generateUrl,
+					translate: (text, vars) => translate('pipelinq', text, vars),
+				}),
+			},
+			String(this.resolvedFilter?.client || ''),
+		)
+	},
 
 	methods: {
 		/**
