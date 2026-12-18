@@ -147,6 +147,10 @@ class PortalContributionProvider {
 		'filinq' => 'Filinq',
 		'decidiq' => 'DecidIQ',
 		'launchpad' => 'Launchpad',
+		// The categories of the hosting clients' own tickets (board
+		// commonground/PtStart reads them as words, not as 'werkplek').
+		'werkplek' => 'Werkplek',
+		'contract' => 'Contract',
 	];
 
 	/**

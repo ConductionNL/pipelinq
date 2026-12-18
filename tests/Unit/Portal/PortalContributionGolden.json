@@ -58,7 +58,9 @@
                             "thematiq": "ThematIQ",
                             "filinq": "Filinq",
                             "decidiq": "DecidIQ",
-                            "launchpad": "Launchpad"
+                            "launchpad": "Launchpad",
+                            "werkplek": "Werkplek",
+                            "contract": "Contract"
                         }
                     },
                     {
@@ -141,7 +143,9 @@
                             "thematiq": "ThematIQ",
                             "filinq": "Filinq",
                             "decidiq": "DecidIQ",
-                            "launchpad": "Launchpad"
+                            "launchpad": "Launchpad",
+                            "werkplek": "Werkplek",
+                            "contract": "Contract"
                         }
                     },
                     "handlerName": {
