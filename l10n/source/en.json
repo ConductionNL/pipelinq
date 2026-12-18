@@ -11924,6 +11924,7 @@
         "Whether the clock of the agreed term stands still.": "Whether the clock of the agreed term stands still.",
         "Whether the recipient is a single Nextcloud user or a whole group.": "Whether the recipient is a single Nextcloud user or a whole group.",
         "Which agreed term this is: resolution, firstResponse or acknowledgement.": "Which agreed term this is: resolution, firstResponse or acknowledgement.",
-        "Why the reviewer gave this score.": "Why the reviewer gave this score."
+        "Why the reviewer gave this score.": "Why the reviewer gave this score.",
+        "The portal this client's people sign in to, such as mijn-conduction. Leave empty when the client has no portal.": "The portal this client's people sign in to, such as mijn-conduction. Leave empty when the client has no portal."
     }
 }

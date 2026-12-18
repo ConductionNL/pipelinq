@@ -1,0 +1,18 @@
+{
+  "_note": "client-portal-account (REQ-CPA-001). The portaliq portal a client's people sign in to, as its slug, such as mijn-conduction. Portaliq owns portals; pipelinq only names one, so this is a string and not a relation. The client page offers Portaalaccount aanmaken on a contact only when this names a portal that portaliq answers available.",
+  "components": {
+    "schemas": {
+      "client": {
+        "slug": "client",
+        "properties": {
+          "portal": {
+            "type": "string",
+            "title": "Portal",
+            "description": "The portal this client's people sign in to, such as mijn-conduction. Leave empty when the client has no portal.",
+            "maxLength": 128
+          }
+        }
+      }
+    }
+  }
+}

@@ -669,7 +669,8 @@ OC.L10N.register(
         "Of which {vatBreakdown.1.rate}%": "Of which {vatBreakdown.1.rate}%",
         "Of which {vatBreakdown.2.rate}%": "Of which {vatBreakdown.2.rate}%",
         "VAT per rate": "VAT per rate",
-        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines."
+        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.",
+        "The portal this client's people sign in to, such as mijn-conduction. Leave empty when the client has no portal.": "The portal this client's people sign in to, such as mijn-conduction. Leave empty when the client has no portal."
     },
     "nplurals=2; plural=(n != 1);"
 )
