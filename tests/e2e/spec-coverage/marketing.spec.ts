@@ -1512,7 +1512,7 @@ test.describe('Marketing API contract', () => {
 	 * OpenRegister's `SchemaMapper::find()` no longer HAS a `$published`
 	 * parameter — commit ea99a5004 ("refactor!: remove deprecated SOLR search
 	 * index and Register/Schema publishing", 2026-06-25, on origin/development,
-	 * which is the ref .github/workflows/code-quality.yml installs) dropped it.
+	 * which is the ref .github/workflow-sync.yml installs) dropped it.
 	 * PHP raises `Error: Unknown named parameter $published`, the method's own
 	 * `catch (Throwable)` swallows it into an info log, and the caller reports
 	 * "no schema mapping configured". Segment creation is broken app-wide, not
