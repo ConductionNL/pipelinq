@@ -48,6 +48,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/changes/contact-moments-call-review/tasks.md#task-1.3
+ * @uses \OCA\Pipelinq\Service\CallReview\CallAudioTranscriber
  */
 class CallTranscriptionServiceTest extends TestCase {
 

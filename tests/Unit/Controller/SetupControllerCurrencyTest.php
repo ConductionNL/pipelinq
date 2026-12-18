@@ -43,6 +43,7 @@ use Psr\Log\NullLogger;
  *
  * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
  * @uses \OCA\Pipelinq\Service\SettingsValueGuard
+ * @uses \OCA\Pipelinq\Service\Quote\QuoteSettings
  */
 class SetupControllerCurrencyTest extends TestCase {
 	/**

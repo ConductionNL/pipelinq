@@ -87,6 +87,9 @@ class NarrowingSignals extends SegmentSignalService {
  * @uses   \OCA\Pipelinq\Service\Marketing\SegmentSignalService
  * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  * @uses   \OCA\Pipelinq\Service\Marketing\SegmentProperty
+ * @uses \OCA\Pipelinq\Service\Marketing\SegmentRuleValidator
+ * @uses \OCA\Pipelinq\Service\Marketing\SegmentSettings
+ * @uses \OCA\Pipelinq\Service\Marketing\SegmentValueCoercion
  */
 class SegmentServiceNarrowingTest extends TestCase {
 
