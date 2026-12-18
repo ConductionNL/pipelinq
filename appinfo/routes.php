@@ -196,6 +196,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // (PqCustomer / PqOrganisation Zaken).
         ['name' => 'clientCase#index', 'url' => '/api/clients/{id}/cases', 'verb' => 'GET'],
         ['name' => 'clientBusiness#index', 'url' => '/api/clients/{id}/business', 'verb' => 'GET'],
+        // One client as an RFC 6350 vCard download (client-management: Client Export).
+        ['name' => 'clientVcard#export', 'url' => '/api/clients/{id}/vcard', 'verb' => 'GET'],
         // Check one of a client's official numbers against its register (clients-registry-numbers-and-enrichment REQ-CRN-002).
         ['name' => 'clientIdentifier#check', 'url' => '/api/clients/{id}/identifiers/check', 'verb' => 'POST'],
         ['name' => 'clientHistorySummary#show', 'url' => '/api/clients/{id}/history-summary', 'verb' => 'GET'],

@@ -11965,6 +11965,8 @@
         "This client has {count} open lead: {names}. It keeps its data, but the client is cleared.": "This client has {count} open lead: {names}. It keeps its data, but the client is cleared.",
         "This client has {count} open leads: {names}. They keep their data, but the client is cleared.": "This client has {count} open leads: {names}. They keep their data, but the client is cleared.",
         "This client has {count} open request: {names}.": "This client has {count} open request: {names}.",
-        "This client has {count} open requests: {names}.": "This client has {count} open requests: {names}."
+        "This client has {count} open requests: {names}.": "This client has {count} open requests: {names}.",
+        "Export as vCard": "Export as vCard",
+        "Could not export this client.": "Could not export this client."
     }
 }

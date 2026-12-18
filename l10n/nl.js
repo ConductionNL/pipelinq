@@ -11535,7 +11535,9 @@ OC.L10N.register(
         "This client has {count} open lead: {names}. It keeps its data, but the client is cleared.": "Deze klant heeft {count} open lead: {names}. De lead behoudt zijn gegevens, maar de klant wordt gewist.",
         "This client has {count} open leads: {names}. They keep their data, but the client is cleared.": "Deze klant heeft {count} open leads: {names}. De leads behouden hun gegevens, maar de klant wordt gewist.",
         "This client has {count} open request: {names}.": "Deze klant heeft {count} open verzoek: {names}.",
-        "This client has {count} open requests: {names}.": "Deze klant heeft {count} open verzoeken: {names}."
+        "This client has {count} open requests: {names}.": "Deze klant heeft {count} open verzoeken: {names}.",
+        "Export as vCard": "Exporteren als vCard",
+        "Could not export this client.": "Deze klant kon niet worden geëxporteerd."
     },
     "nplurals=2; plural=(n != 1);"
 )

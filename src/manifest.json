@@ -2427,6 +2427,17 @@
 						}
 					},
 					{
+						"id": "export-vcard",
+						"label": "Export as vCard",
+						"icon": "ContactsOutline",
+						"type": "api-call",
+						"method": "GET",
+						"url": "/apps/pipelinq/api/clients/@objectId/vcard",
+						"download": true,
+						"filename": "client.vcf",
+						"errorMessage": "Could not export this client."
+					},
+					{
 						"id": "delete-client",
 						"label": "Delete",
 						"icon": "TrashCanOutline",
