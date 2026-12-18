@@ -107,6 +107,23 @@ class QuoteFromLeadCreatingListener implements IEventListener {
 			return;
 		}
 
+		$fill = $this->fillFor(quote: $quote);
+		if ($fill !== []) {
+			// Merge, never replace: another listener may already have modified the data.
+			$event->setModifiedData(array_merge((array)$event->getModifiedData(), $fill));
+		}
+	}//end handle()
+
+	/**
+	 * The empty inherited fields of a quote that its lead can fill.
+	 *
+	 * @param array $quote The quote's data.
+	 *
+	 * @return array The fields to fill, keyed by field name; empty when there is nothing to fill.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-enterprise
+	 */
+	private function fillFor(array $quote): array {
 		$missing = array_values(
 			array_filter(self::INHERITED, static fn (string $field): bool => self::isEmpty(value: $quote[$field] ?? null))
 		);
@@ -116,14 +133,14 @@ class QuoteFromLeadCreatingListener implements IEventListener {
 		}
 
 		if ($missing === [] || $leadId === '') {
-			return;
+			return [];
 		}
 
 		// Reads the lead as the user who makes the quote.
 		$leads = $this->container->get(MainRegisterReaderInterface::class);
 		$lead  = $leads->findAsCaller(schemaKey: 'lead', id: $leadId);
 		if ($lead === null) {
-			return;
+			return [];
 		}
 
 		$fill = [];
@@ -133,11 +150,8 @@ class QuoteFromLeadCreatingListener implements IEventListener {
 			}
 		}
 
-		if ($fill !== []) {
-			// Merge, never replace: another listener may already have modified the data.
-			$event->setModifiedData(array_merge((array)$event->getModifiedData(), $fill));
-		}
-	}//end handle()
+		return $fill;
+	}//end fillFor()
 
 	/**
 	 * Whether a reference is unset.
