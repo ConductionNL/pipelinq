@@ -87,17 +87,7 @@ trait PortalClientCollections {
 			// Contribution-manifest-v3 UI (ADR-063), presentation-only:
 			// a column set, a detail layout, and a newest-first sort,
 			// over the projected fields above.
-			'columns' => [
-				['field' => 'title', 'label' => 'Onderwerp'],
-				['field' => 'category', 'label' => 'Categorie', 'valueLabels' => self::CATEGORY_LABELS],
-				['field' => 'priority', 'label' => 'Prioriteit', 'render' => 'badge', 'valueLabels' => self::PRIORITY_LABELS],
-				['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
-				['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
-				// How far the agreed term has run, as a bar (portaliq render 'meter', board conduction/PtTickets).
-				['field' => 'agreement', 'label' => 'Afspraak', 'render' => 'meter'],
-				// Who handles it, by first name (boards conduction/PtTickets and PtHome 'Behandelaar').
-				['field' => 'handlerName', 'label' => 'Behandelaar'],
-			],
+			'columns' => $this->clientRequestColumns(),
 			'detail' => [
 				'layout' => 'card',
 				'fields' => [
@@ -137,6 +127,26 @@ trait PortalClientCollections {
 			'timeline' => ['label' => 'Tijdlijn', 'provider' => 'requestTimeline'],
 		];
 	}//end clientRequestsCollection()
+
+	/**
+	 * The columns of the organisation's requests, as the tickets table and the
+	 * overview's "Open tickets" draw them (boards conduction/PtTickets, PtHome).
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function clientRequestColumns(): array {
+		return [
+			['field' => 'title', 'label' => 'Onderwerp'],
+			['field' => 'category', 'label' => 'Categorie', 'valueLabels' => self::CATEGORY_LABELS],
+			['field' => 'priority', 'label' => 'Prioriteit', 'render' => 'badge', 'valueLabels' => self::PRIORITY_LABELS],
+			['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
+			['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
+			// How far the agreed term has run, as a bar (portaliq render 'meter', board conduction/PtTickets).
+			['field' => 'agreement', 'label' => 'Afspraak', 'render' => 'meter'],
+			// Who handles it, by first name (boards conduction/PtTickets and PtHome 'Behandelaar').
+			['field' => 'handlerName', 'label' => 'Behandelaar'],
+		];
+	}//end clientRequestColumns()
 
 	/**
 	 * The organisation's complaints, scoped to its client id.
