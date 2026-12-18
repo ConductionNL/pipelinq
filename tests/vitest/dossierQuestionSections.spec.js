@@ -13,7 +13,7 @@
  * - CustomerReplySection writes customerMessage (and awaiting_customer on
  *   "Send answer" with the wait box ticked) while keeping the rest of the ticket, since
  *   the store's save is a PUT that replaces the object.
- * - WooConversionSection is hidden unless dossiq can take the ticket, and
+ * - RequestConversionSection is hidden unless dossiq can take the ticket, and
  *   shows the case after converting.
  *
  * The last spec pins the callers: TicketDetail declares all three and the
@@ -104,8 +104,8 @@ const { default: DossierSnapshotSection } =
 	await import('../../src/components/DossierSnapshotSection.vue')
 const { default: CustomerReplySection } =
 	await import('../../src/components/CustomerReplySection.vue')
-const { default: WooConversionSection } =
-	await import('../../src/components/WooConversionSection.vue')
+const { default: RequestConversionSection } =
+	await import('../../src/components/RequestConversionSection.vue')
 
 /** A question asked from a dossier with three items, as DossierQuestionService writes it. */
 const question = {
@@ -387,7 +387,7 @@ describe('CustomerReplySection', () => {
 	})
 })
 
-describe('WooConversionSection', () => {
+describe('RequestConversionSection', () => {
 	beforeEach(() => {
 		axiosMock.get.mockReset()
 		axiosMock.post.mockReset()
@@ -402,7 +402,7 @@ describe('WooConversionSection', () => {
 				caseReference: '',
 			},
 		})
-		const wrapper = await mountFor(WooConversionSection)
+		const wrapper = await mountFor(RequestConversionSection)
 
 		expect(axiosMock.get).toHaveBeenCalledWith(
 			'/index.php/apps/pipelinq/api/tickets/t-9/woo-request/availability',
@@ -426,7 +426,7 @@ describe('WooConversionSection', () => {
 				caseUrl: '/index.php/apps/dossiq/#/cases/c-42',
 			},
 		})
-		const wrapper = await mountFor(WooConversionSection)
+		const wrapper = await mountFor(RequestConversionSection)
 
 		const button = wrapper.find('button')
 		expect(button.text()).toBe('Convert to Woo request')
@@ -473,7 +473,7 @@ describe('TicketDetail', () => {
 		for (const name of [
 			'DossierSnapshotSection',
 			'CustomerReplySection',
-			'WooConversionSection',
+			'RequestConversionSection',
 		]) {
 			const widget = (page.config.bodyWidgets || []).find(
 				(w) => w.component === name,

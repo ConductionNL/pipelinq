@@ -48,7 +48,7 @@ use RuntimeException;
  *
  * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
  */
-class ConvertTicketToWooRequestNode implements ICallFlowNode {
+class ConvertTicketToRequestNode implements ICallFlowNode {
 
 	/**
 	 * The node type.
