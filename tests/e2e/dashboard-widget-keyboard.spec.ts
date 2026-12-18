@@ -58,7 +58,7 @@ async function setLayout(page: Page, layout: string): Promise<void> {
 	expect(failure).toBe('')
 }
 
-test.describe('Find Client dashboard widget: keyboard', () => {
+test.describe('Find Client dashboard widget (FindClientWidget): keyboard', () => {
 	test.beforeAll(async () => {
 		api = await request.newContext({
 			baseURL: BASE_URL,
