@@ -8,8 +8,6 @@
  * created event, navigation or toast, error text, saving state), the contact
  * create with its seed and error paths, the add-contact-role form guard and
  * the log-visit form guard.
- *
- * @spec openspec/specs/fe-dialogs/spec.md
  */
 import { config, flushPromises, mount } from '@vue/test-utils'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'

@@ -82,6 +82,37 @@ class QuoteNotificationListener implements IEventListener {
 	}//end __construct()
 
 	/**
+	 * The quote this event moved into `sent` or `accepted`, or null for any other event.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return array{0: \OCA\OpenRegister\Db\ObjectEntity, 1: array, 2: string}|null The entity, its data and the new status.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#scenario-quote-sent-notification
+	 */
+	private function sentOrAccepted(Event $event): ?array {
+		if (($event instanceof ObjectUpdatedEvent) === false) {
+			return null;
+		}
+
+		$entity = $event->getNewObject();
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
+		if ($schema === '' || (string)$entity->getSchema() !== $schema) {
+			return null;
+		}
+
+		$quote = (array)$entity->getObject();
+		$old   = (array)($event->getOldObject()?->getObject() ?? []);
+		$was   = (string)($old['status'] ?? '');
+		$now   = (string)($quote['status'] ?? '');
+		if ($was === $now || in_array($now, ['sent', 'accepted'], true) === false) {
+			return null;
+		}
+
+		return [$entity, $quote, $now];
+	}//end sentOrAccepted()
+
+	/**
 	 * Notify on a quote's send or acceptance.
 	 *
 	 * @param Event $event The event.
@@ -93,23 +124,12 @@ class QuoteNotificationListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectUpdatedEvent) === false) {
+		$change = $this->sentOrAccepted(event: $event);
+		if ($change === null) {
 			return;
 		}
 
-		$entity = $event->getNewObject();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
-		if ($schema === '' || (string)$entity->getSchema() !== $schema) {
-			return;
-		}
-
-		$quote = (array)$entity->getObject();
-		$old   = (array)($event->getOldObject()?->getObject() ?? []);
-		$was   = (string)($old['status'] ?? '');
-		$now   = (string)($quote['status'] ?? '');
-		if ($was === $now || in_array($now, ['sent', 'accepted'], true) === false) {
-			return;
-		}
+		[$entity, $quote, $now] = $change;
 
 		$quoteId = (string)($entity->getUuid() ?? '');
 		$lead    = [];

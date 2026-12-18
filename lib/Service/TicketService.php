@@ -42,20 +42,16 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use DateTimeImmutable;
-use DateTimeInterface;
-use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
-use OCA\Pipelinq\Mcp\McpRecordUpdate;
 use OCA\Pipelinq\Mcp\McpTransition;
+use OCA\Pipelinq\Service\Support\TicketCaseSet;
+use OCA\Pipelinq\Service\Support\TicketClientMunicipality;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -70,6 +66,13 @@ use RuntimeException;
  * @SuppressWarnings(PHPMD.TooManyMethods) The same tool surface, one method per lifecycle transition.
  */
 class TicketService implements TicketServiceInterface {
+	use \OCA\Pipelinq\Service\Support\TicketTransitions;
+	use \OCA\Pipelinq\Service\Support\TicketSanitize;
+	use \OCA\Pipelinq\Service\Support\TicketSave;
+	use \OCA\Pipelinq\Service\Support\TicketContactmoment;
+
+	use TicketCaseSet;
+	use TicketClientMunicipality;
 
 	/**
 	 * Every `format: date-time` property on the ticket schema.
@@ -295,105 +298,6 @@ class TicketService implements TicketServiceInterface {
 	}//end findAllLogged()
 
 	/**
-	 * Create or update a ticket of one subtype.
-	 *
-	 * The `ticketType` discriminator is always forced onto the payload so a
-	 * caller can never write an untyped ticket.
-	 *
-	 * @param string $ticketType One of the TYPE_* constants.
-	 * @param array<string, mixed> $payload The ticket fields.
-	 * @param string|null $uuid Existing ticket uuid, or null to create.
-	 *
-	 * @return \OCA\OpenRegister\Contract\ObjectEntityInterface The saved ticket.
-	 *   ObjectServiceInterface::saveObject() is declared against the CONTRACT,
-	 *   not the concrete Db\ObjectEntity — narrowing it here was a phpstan error
-	 *   and would have broken any alternative entity implementation.
-	 *
-	 * @throws RuntimeException If the ticket surface is unconfigured.
-	 * @throws InvalidArgumentException When assertFacetFields() refuses the
-	 *   payload: a required facet field is missing, the direction is not one
-	 *   this app offers, or the case set holds a duplicate. Declared here
-	 *   because callers catch it to answer 400, and without the tag static
-	 *   analysis reads that catch as dead.
-	 *
-	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
-	 */
-	public function save(string $ticketType, array $payload, ?string $uuid = null): object {
-		if ($this->isConfigured() === false) {
-			throw new RuntimeException('Ticket register or schema not configured.');
-		}
-
-		$payload = $this->sanitizeForSave(payload: $payload);
-
-		$this->assertFacetFields(ticketType: $ticketType, payload: $payload);
-
-		$payload['ticketType'] = $ticketType;
-		if ($uuid === null) {
-			$payload = $this->withClientMunicipality(payload: $payload);
-		}
-
-		return $this->getObjectService()->saveObject(
-			object: $payload,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $this->getRegisterId(), schema: $this->getSchemaId()),
-				uuid: $uuid
-			)
-		);
-	}//end save()
-
-	/**
-	 * A new ticket without a municipality takes its client's. A municipality
-	 * given in the payload is kept, and without a client, a client without a
-	 * municipality or a client that cannot be read the payload is unchanged.
-	 *
-	 * @param array<string, mixed> $payload The new ticket's fields.
-	 *
-	 * @return array<string, mixed> The fields, with the client's municipality when it applies.
-	 *
-	 * @spec openspec/changes/requests-municipality-per-contact/specs/served-municipality/spec.md
-	 */
-	private function withClientMunicipality(array $payload): array {
-		$given = ($payload['municipality'] ?? null);
-		if (is_string($given) === true && trim($given) !== '') {
-			return $payload;
-		}
-
-		$clientId = ($payload['client'] ?? null);
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
-		if (is_string($clientId) === false || trim($clientId) === '' || $schema === '') {
-			return $payload;
-		}
-
-		try {
-			$client = $this->getObjectService()->find(
-				id: $clientId,
-				options: new ObjectFindOptions(register: $this->getRegisterId(), schema: $schema)
-			);
-		} catch (\Throwable $e) {
-			$this->logger->info(
-				'Pipelinq: the client of a new ticket could not be read; its municipality is not copied',
-				['client' => $clientId, 'exception' => $e->getMessage()]
-			);
-			return $payload;
-		}
-
-		if ($client === null) {
-			return $payload;
-		}
-
-		$municipality = ($client->getObject()['municipality'] ?? null);
-		if (is_array($municipality) === true) {
-			$municipality = ($municipality['id'] ?? ($municipality['@self']['id'] ?? null));
-		}
-
-		if (is_string($municipality) === true && trim($municipality) !== '') {
-			$payload['municipality'] = $municipality;
-		}
-
-		return $payload;
-	}//end withClientMunicipality()
-
-	/**
 	 * Refuse a write that omits a property its facet requires.
 	 *
 	 * Only fields listed in FACET_REQUIRED for the facet being written are
@@ -433,115 +337,6 @@ class TicketService implements TicketServiceInterface {
 
 		$this->assertCaseSet(payload: $payload);
 	}//end assertFacetFields()
-
-	/**
-	 * Refuse a case set that is not a set, or a primary outside it.
-	 *
-	 * Checked on EVERY write rather than only in the filing acts, because an
-	 * import, an API call and a flow write through here too, and a duplicate
-	 * that lands silently is a set that has stopped being one.
-	 *
-	 * @param array<string, mixed> $payload The ticket fields.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the set holds a duplicate, or the
-	 *   primary is not a member of it.
-	 *
-	 * @spec openspec/specs/contactmomenten/spec.md#requirement-one-reference-is-the-primary-one-and-it-is-named-req-cms-002
-	 */
-	private function assertCaseSet(array $payload): void {
-		$set = ($payload['caseReferences'] ?? null);
-		if (is_array($set) === false || $set === []) {
-			return;
-		}
-
-		$seen = $this->distinctCaseReferences(set: $set);
-		$this->assertPrimaryInCaseSet(payload: $payload, seen: $seen);
-	}//end assertCaseSet()
-
-	/**
-	 * The non-empty references of a case set, refusing a duplicate.
-	 *
-	 * @param array<mixed> $set The `caseReferences` set.
-	 *
-	 * @return array<int, string> The trimmed references.
-	 *
-	 * @throws InvalidArgumentException When the set holds a duplicate.
-	 */
-	private function distinctCaseReferences(array $set): array {
-		$seen = [];
-		foreach ($set as $reference) {
-			$reference = trim((string)$reference);
-			if ($reference === '') {
-				continue;
-			}
-
-			if (in_array($reference, $seen, true) === true) {
-				throw new InvalidArgumentException("caseReferences already holds {$reference}; a contact moment is filed on a case once.");
-			}
-
-			$seen[] = $reference;
-		}
-
-		return $seen;
-	}//end distinctCaseReferences()
-
-	/**
-	 * Refuse a primary case reference that is not a member of the set.
-	 *
-	 * @param array<string, mixed> $payload The ticket fields.
-	 * @param array<int, string>   $seen    The trimmed references of the set.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the primary is not a member of the set.
-	 */
-	private function assertPrimaryInCaseSet(array $payload, array $seen): void {
-		$primary = trim((string)($payload['primaryCaseReference'] ?? ''));
-		if ($primary !== '' && in_array($primary, $seen, true) === false) {
-			throw new InvalidArgumentException(
-				"primaryCaseReference {$primary} is not one of the cases this contact moment is filed on."
-			);
-		}
-	}//end assertPrimaryInCaseSet()
-
-	/**
-	 * Repair OpenRegister's read-side artefacts before a write.
-	 *
-	 * A read-modify-write against OpenRegister re-validates the WHOLE object,
-	 * but its read side hands back `format: date-time` fields as `Y-m-d H:i:s`
-	 * (space, no `T`) — which then fails that same format on the way back in
-	 * ("Property 'occurredAt' should match format 'date-time'"). Every ticket
-	 * write therefore funnels through here.
-	 *
-	 * Only reshapes values that already parse as an instant; anything that does
-	 * not is passed through untouched so genuinely invalid input still fails
-	 * validation instead of being silently masked.
-	 *
-	 * @param array<string, mixed> $payload The ticket fields.
-	 *
-	 * @return array<string, mixed> The payload with date-times in ISO-8601.
-	 *
-	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
-	 */
-	public function sanitizeForSave(array $payload): array {
-		foreach (self::DATE_TIME_FIELDS as $field) {
-			$value = ($payload[$field] ?? null);
-			if (is_string($value) === false || $value === '') {
-				continue;
-			}
-
-			try {
-				$payload[$field] = (new DateTimeImmutable($value))->format('c');
-			} catch (Exception $e) {
-				// Not an instant — leave it for schema validation to reject.
-				continue;
-			}
-		}
-
-		return $payload;
-	}//end sanitizeForSave()
 
 	// The attribute sits ABOVE the docblock, which is the other way round
 	// from everywhere else in this app. A multi-line PHP attribute breaks the
@@ -607,97 +402,6 @@ class TicketService implements TicketServiceInterface {
 		return $this->saveContactmoment(payload: $payload);
 	}//end logContactmoment()
 
-	/**
-	 * Save a contactmoment and answer with its id, or the MCP error.
-	 *
-	 * @param array<string, mixed> $payload The contactmoment fields.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function saveContactmoment(array $payload): array {
-		try {
-			$saved = $this->save(ticketType: self::TYPE_CONTACTMOMENT, payload: $payload);
-		} catch (\Exception $e) {
-			return $this->mcp->fromException(operation: 'log contactmoment', exception: $e);
-		}
-
-		$data = $this->mcp->toArray(item: $saved);
-
-		return [
-			'ticketId' => (string)($data['id'] ?? $data['uuid'] ?? ''),
-		];
-	}//end saveContactmoment()
-
-	/**
-	 * The refusal for an invalid logContactmoment() argument or an unconfigured app.
-	 *
-	 * @param array{client: string, channel: string, title: string, direction: string} $fields The trimmed required arguments.
-	 *
-	 * @return array<string, mixed>|null The error envelope, or null when the contactmoment may be saved.
-	 */
-	private function contactmomentRefusal(array $fields): ?array {
-		$refusal = $this->contactmomentArgumentError(fields: $fields);
-		if ($refusal !== null || $this->isConfigured() === true) {
-			return $refusal;
-		}
-
-		return $this->mcp->error(
-			code: 'not_configured',
-			message: 'Pipelinq is not fully configured: the OpenRegister register or ticket schema is missing.'
-		);
-	}//end contactmomentRefusal()
-
-	/**
-	 * The refusal for the first missing or invalid logContactmoment() argument.
-	 *
-	 * Direction is required on a contactmoment (REQ-CMD-001) and is
-	 * deliberately NOT defaulted: a tool that guessed `inbound` would assert
-	 * who reached out to whom, silently and often wrongly. The parameter is
-	 * optional in the SIGNATURE only, so an existing caller gets a named
-	 * refusal instead of a TypeError.
-	 *
-	 * @param array{client: string, channel: string, title: string, direction: string} $fields The trimmed required arguments.
-	 *
-	 * @return array<string, mixed>|null The error envelope, or null when every argument is valid.
-	 */
-	private function contactmomentArgumentError(array $fields): ?array {
-		foreach ($fields as $name => $value) {
-			if ($value === '') {
-				return $this->mcp->error(code: 'invalid_arguments', message: 'Required argument ' . $name . ' is missing.');
-			}
-		}
-
-		if (in_array($fields['direction'], self::DIRECTIONS, true) === false) {
-			return $this->mcp->error(
-				code: 'invalid_arguments',
-				message: 'Argument direction must be one of ' . implode(', ', self::DIRECTIONS) . '.'
-			);
-		}
-
-		return null;
-	}//end contactmomentArgumentError()
-
-	/**
-	 * The contactmoment ticket payload; empty optional fields are left out.
-	 *
-	 * @param array<string, string>      $fields   The trimmed required arguments.
-	 * @param array<string, string|null> $optional The outcome and the notes (as `description`).
-	 *
-	 * @return array<string, mixed> The payload.
-	 */
-	private function contactmomentPayload(array $fields, array $optional): array {
-		$payload = $fields;
-		$payload['occurredAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
-
-		foreach ($optional as $name => $value) {
-			if ($value !== null && $value !== '') {
-				$payload[$name] = $value;
-			}
-		}
-
-		return $payload;
-	}//end contactmomentPayload()
-
 	// The attribute sits ABOVE the docblock, which is the other way round
 	// from everywhere else in this app; see logContactmoment(). The same holds for every tool below.
 	#[McpTool(
@@ -729,7 +433,7 @@ class TicketService implements TicketServiceInterface {
 	 * @return array<string, mixed> `['ticketId' => ...]`, or an MCP error envelope.
 	 *
 	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
-	 * @orphaned-write-capability exclude MCP tool, reached by OpenRegister's AttributeToolScanner through ServiceRegistrar::MCP_SCANNABLE_SERVICES.
+	 * @orphaned-write-capability exclude MCP tool, reached by OpenRegister's AttributeToolScanner through Mcp\PipelinqScannableServices.
 	 */
 	public function createTicket(
 		string $ticketType,
@@ -780,7 +484,7 @@ class TicketService implements TicketServiceInterface {
 	 * @return array<string, mixed> `['ticketId' => ...]`, or an MCP error envelope.
 	 *
 	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
-	 * @orphaned-write-capability exclude MCP tool, reached by OpenRegister's AttributeToolScanner through ServiceRegistrar::MCP_SCANNABLE_SERVICES.
+	 * @orphaned-write-capability exclude MCP tool, reached by OpenRegister's AttributeToolScanner through Mcp\PipelinqScannableServices.
 	 */
 	public function updateTicket(
 		string $id,
@@ -1039,32 +743,5 @@ class TicketService implements TicketServiceInterface {
 	public function closeTicket(string $id): array {
 		return $this->transition(id: $id, action: 'close');
 	}//end closeTicket()
-
-	/**
-	 * The steps the ticket tools share with the other curated update tools.
-	 *
-	 * @return McpRecordUpdate
-	 */
-	private function records(): McpRecordUpdate {
-		return new McpRecordUpdate(mcp: $this->mcp);
-	}//end records()
-
-	/**
-	 * Run one of the ticket's declared transitions.
-	 *
-	 * @param string $id     The ticket uuid.
-	 * @param string $action The transition.
-	 *
-	 * @return array<string, mixed> `['ticket' => ...]`, or an MCP error envelope.
-	 *
-	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
-	 */
-	private function transition(string $id, string $action): array {
-		if ($this->transitions === null) {
-			return $this->mcp->error(code: 'not_configured', message: 'Ticket transitions are not available on this instance.');
-		}
-
-		return $this->transitions->run(objectId: $id, action: $action, subject: 'ticket');
-	}//end transition()
 
 }//end class

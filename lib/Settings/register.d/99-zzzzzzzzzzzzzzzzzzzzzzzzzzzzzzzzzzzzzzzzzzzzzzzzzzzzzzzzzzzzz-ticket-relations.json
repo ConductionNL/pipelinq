@@ -21,9 +21,9 @@
             "items": {
               "type": "object",
               "properties": {
-                "kind": { "type": "string", "enum": ["environment", "agreement"] },
-                "title": { "type": "string" },
-                "detail": { "type": "string" }
+                "kind": { "type": "string", "title": "Kind", "description": "What the ticket belongs to: an environment or an agreement.", "enum": ["environment", "agreement"] },
+                "title": { "type": "string", "title": "Title", "description": "The name of the object the ticket belongs to." },
+                "detail": { "type": "string", "title": "Detail", "description": "A short extra line about that object, such as its status." }
               }
             }
           }

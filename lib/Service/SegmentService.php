@@ -27,27 +27,21 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SegmentServiceInterface;
+use OCA\Pipelinq\Service\Marketing\SegmentObjectStore;
 use OCA\Pipelinq\Service\Marketing\ListQueryWhereCapability;
 use OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler;
 use OCA\Pipelinq\Service\Marketing\SegmentRuleTree;
+use OCA\Pipelinq\Service\Marketing\SegmentRuleValidator;
+use OCA\Pipelinq\Service\Marketing\SegmentSettings;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
-use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
 use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\ObjectServiceTarget;
 use OCA\Pipelinq\Service\Support\PageCount;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
-use OCP\IAppConfig;
-use OCP\ICache;
-use OCP\ICacheFactory;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -79,35 +73,23 @@ use Throwable;
  */
 class SegmentService implements SegmentServiceInterface {
 	use PayloadToArray;
-	use ConfiguredRegisterSlug;
 	use ContainerObjectService;
 	use SavedPayloadId;
 	use PageCount;
 	use ObjectServiceTarget;
 
 	/**
-	 * Default estimateSize cache TTL in seconds when the
-	 * `segment.estimate_ttl_seconds` app config key is unset.
+	 * The store that saves and finds Segment objects, made on first use.
+	 *
+	 * @var SegmentObjectStore|null
 	 */
-	private const DEFAULT_ESTIMATE_TTL_SECONDS = 3600;
+	private ?SegmentObjectStore $segmentStore = null;
 
 	/**
 	 * Default contact schema slug used when no `contact_schema` app
 	 * config value is set. Matches the seed register slug.
 	 */
 	private const DEFAULT_CONTACT_SCHEMA_SLUG = 'contact';
-
-	/**
-	 * Default Segment schema slug used when no `segment_schema` app
-	 * config value is set.
-	 */
-	private const DEFAULT_SEGMENT_SCHEMA_SLUG = 'segment';
-
-	/**
-	 * Default register slug used when no `register` app config value is
-	 * set. Pipelinq's canonical register is also called `pipelinq`.
-	 */
-	private const DEFAULT_REGISTER_SLUG = 'pipelinq';
 
 	/**
 	 * Default customer schema slug used when no `customer_schema` /
@@ -142,53 +124,31 @@ class SegmentService implements SegmentServiceInterface {
 		'client' => ['keys' => ['customer_schema', 'client_schema'], 'default' => self::DEFAULT_CUSTOMER_SCHEMA_SLUG],
 	];
 
-	private const OPERATOR_TYPE_MATRIX = [
-		'equals' => ['string', 'integer', 'number', 'boolean', 'array'],
-		'notEquals' => ['string', 'integer', 'number', 'boolean', 'array'],
-		'gt' => ['integer', 'number', 'string'],
-		'gte' => ['integer', 'number', 'string'],
-		'lt' => ['integer', 'number', 'string'],
-		'lte' => ['integer', 'number', 'string'],
-		'greaterThan' => ['integer', 'number', 'string'],
-		'greaterThanOrEqual' => ['integer', 'number', 'string'],
-		'lessThan' => ['integer', 'number', 'string'],
-		'lessThanOrEqual' => ['integer', 'number', 'string'],
-		'before' => ['string'],
-		'after' => ['string'],
-		'between' => ['integer', 'number', 'string'],
-		'contains' => ['string', 'array'],
-		'containsAny' => ['string', 'array'],
-		'in' => ['string', 'integer', 'number', 'boolean'],
-		'notIn' => ['string', 'integer', 'number', 'boolean'],
-		'isNull' => ['string', 'integer', 'number', 'boolean', 'array'],
-		'isNotNull' => ['string', 'integer', 'number', 'boolean', 'array'],
-	];
-
 	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container DI container.
-	 * @param IAppConfig $appConfig Pipelinq app config.
+	 * @param SegmentSettings $settings The app-config slugs and the size-estimate cache.
 	 * @param SchemaMapService $schemaMapService Schema-slug map.
-	 * @param ICacheFactory $cacheFactory NC cache factory.
 	 * @param LoggerInterface $logger Logger.
 	 * @param SegmentSignalService $signals The derived fields a rule may also use.
 	 * @param SegmentRuleTree $ruleTree Reads stored rules as one group tree and measures its depth.
 	 * @param ListQueryWhereCapability|null $whereCapability Whether OpenRegister takes `_where`; without it every row is loaded.
 	 * @param SegmentQueryCompiler $compiler Compiles the rules into the `_where` that narrows the rows loaded.
+	 * @param SegmentRuleValidator $validator Checks a rule tree against the schema's properties.
 	 *
 	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segment-builder-composes-rule-trees
 	 */
 	public function __construct(
 		private ContainerInterface $container,
-		private IAppConfig $appConfig,
+		private SegmentSettings $settings,
 		private SchemaMapService $schemaMapService,
-		private ICacheFactory $cacheFactory,
 		private LoggerInterface $logger,
 		private SegmentSignalService $signals,
 		private SegmentRuleTree $ruleTree = new SegmentRuleTree(),
 		private ?ListQueryWhereCapability $whereCapability = null,
 		private SegmentQueryCompiler $compiler = new SegmentQueryCompiler(),
+		private SegmentRuleValidator $validator = new SegmentRuleValidator(),
 	) {
 	}//end __construct()
 
@@ -264,7 +224,7 @@ class SegmentService implements SegmentServiceInterface {
 			$tree = $rules;
 		}
 
-		return $this->validateNode(node: $tree, at: new SegmentRulePosition(path: '$', properties: $properties));
+		return $this->validator->validateTree(tree: $tree, properties: $properties);
 	}//end validateRules()
 
 	/**
@@ -631,10 +591,7 @@ class SegmentService implements SegmentServiceInterface {
 		// Write-through the estimate cache so a subsequent estimateSize()
 		// call does not serve the pre-edit cached count for the remainder
 		// of its TTL.
-		$cache = $this->getEstimateCache();
-		if ($cache !== null) {
-			$cache->set('estimate:' . $segmentId, $estimated, $this->getEstimateTtl());
-		}
+		$this->settings->cacheEstimate(segmentId: $segmentId, count: $estimated);
 
 		return ['segment' => $saved, 'estimatedSize' => $estimated];
 	}//end persistSegmentUpdate()
@@ -748,9 +705,7 @@ class SegmentService implements SegmentServiceInterface {
 			payload: $payload,
 			id: $this->extractId(payload: $segment)
 		);
-		if ($saved === null) {
-			throw new RuntimeException('Pipelinq: the refreshed segment size could not be persisted.');
-		}
+		$this->segmentStore()->requireSaved(saved: $saved);
 
 		return $size;
 	}//end refreshSegmentSize()
@@ -764,42 +719,15 @@ class SegmentService implements SegmentServiceInterface {
 	 * @return array<string, mixed>|null Saved row or null on failure.
 	 */
 	private function saveSegmentObject(array $payload, ?string $id = null): ?array {
-		$register = $this->getRegisterSlug();
+		$register = $this->settings->registerSlug();
 		$schema = $this->getSegmentSchemaSlug();
 		$target = $this->objectTarget(register: $register, schema: $schema);
 		if ($target === null) {
 			return null;
 		}
 
-		return $this->persistSegmentObject(target: $target, payload: $payload, id: $id);
+		return $this->segmentStore()->save(target: $target, payload: $payload, id: $id);
 	}//end saveSegmentObject()
-
-	/**
-	 * Save a Segment payload, logging a failed save.
-	 *
-	 * @param array{0: string, 1: string, 2: object} $target  The register, schema and ObjectService.
-	 * @param array<string, mixed>                   $payload Segment payload.
-	 * @param string|null                            $id      Existing id when patching.
-	 *
-	 * @return array<string, mixed>|null Saved row or null on failure.
-	 */
-	private function persistSegmentObject(array $target, array $payload, string|null $id): array|null {
-		[$register, $schema, $objectService] = $target;
-		try {
-			$saved = $objectService->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $id)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'SegmentService.saveSegmentObject: save failed',
-				['exception' => $e->getMessage()]
-			);
-			return null;
-		}
-
-		return $this->toArray(value: $saved);
-	}//end persistSegmentObject()
 
 	/**
 	 * Load every object of the supplied schema (Segment list helper).
@@ -810,7 +738,7 @@ class SegmentService implements SegmentServiceInterface {
 	 * @return array<int, array<string, mixed>> Plain payloads.
 	 */
 	private function loadEntities(string $schemaSlug, array $filters): array {
-		$register = $this->getRegisterSlug();
+		$register = $this->settings->registerSlug();
 		$target = $this->objectTarget(register: $register, schema: $schemaSlug);
 		if ($target === null) {
 			return [];
@@ -999,10 +927,7 @@ class SegmentService implements SegmentServiceInterface {
 	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segments-are-live-not-frozen-lists
 	 */
 	public function estimateSize(string $segmentId): int {
-		$cached = $this->readEstimateCache(
-			cache: $this->getEstimateCache(),
-			cacheKey: ('estimate:' . $segmentId)
-		);
+		$cached = $this->settings->cachedEstimate(segmentId: $segmentId);
 		if ($cached !== null) {
 			return $cached;
 		}
@@ -1025,9 +950,6 @@ class SegmentService implements SegmentServiceInterface {
 	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segments-are-live-not-frozen-lists
 	 */
 	public function recomputeSize(string $segmentId): int {
-		$cache = $this->getEstimateCache();
-		$cacheKey = 'estimate:' . $segmentId;
-
 		$segment = $this->loadSegment(segmentId: $segmentId);
 		if ($segment === null) {
 			return 0;
@@ -1041,51 +963,10 @@ class SegmentService implements SegmentServiceInterface {
 
 		$count = $this->countMatchingEntities(rules: $rules, entityType: $entityType);
 
-		if ($cache !== null) {
-			$ttl = $this->getEstimateTtl();
-			$cache->set($cacheKey, $count, $ttl);
-		}
+		$this->settings->cacheEstimate(segmentId: $segmentId, count: $count);
 
 		return $count;
 	}//end recomputeSize()
-
-	/**
-	 * Read a cached estimate count, if present and int-like.
-	 *
-	 * Extracted from {@see estimateSize()} so it stays within the
-	 * complexity budget; behaviour is unchanged.
-	 *
-	 * @param ?ICache $cache The estimate cache, or null when unavailable.
-	 * @param string $cacheKey The cache key.
-	 *
-	 * @return int|null The cached count, or null on a cache miss / unavailable cache.
-	 */
-	private function readEstimateCache(?ICache $cache, string $cacheKey): ?int {
-		if ($cache === null) {
-			return null;
-		}
-
-		return $this->cachedCount(cached: $cache->get($cacheKey));
-	}//end readEstimateCache()
-
-	/**
-	 * A cached count as an int; null when the value is not a number.
-	 *
-	 * @param mixed $cached The cached value.
-	 *
-	 * @return int|null
-	 */
-	private function cachedCount(mixed $cached): ?int {
-		if (is_int($cached) === true) {
-			return $cached;
-		}
-
-		if (is_numeric($cached) === true) {
-			return (int)$cached;
-		}
-
-		return null;
-	}//end cachedCount()
 
 	/**
 	 * Count the entities of a type that match a rule tree.
@@ -1119,7 +1000,7 @@ class SegmentService implements SegmentServiceInterface {
 	 * @return bool Truth value of this node.
 	 */
 	private function evaluateNode(array $node, array $entity): bool {
-		$type = $this->nodeType(node: $node);
+		$type = $this->validator->nodeType(node: $node);
 		if ($type === 'AND') {
 			return $this->evaluateAndChildren(children: ($node['children'] ?? []), entity: $entity);
 		}
@@ -1718,506 +1599,6 @@ class SegmentService implements SegmentServiceInterface {
 	}//end textContains()
 
 	/**
-	 * Recursively validate a node.
-	 *
-	 * @param array<string, mixed> $node Tree node.
-	 * @param SegmentRulePosition  $at   The node's path and the schema properties map.
-	 *
-	 * @return string|null Error string or null.
-	 */
-	private function validateNode(array $node, SegmentRulePosition $at): ?string {
-		$type = $this->nodeType(node: $node);
-		if ($type === 'AND' || $type === 'OR') {
-			return $this->validateCompositeNode(node: $node, at: $at);
-		}
-
-		if ($type === 'NOT') {
-			return $this->validateNotNode(node: $node, at: $at);
-		}
-
-		return $this->validateLeafNode(node: $node, at: $at);
-	}//end validateNode()
-
-	/**
-	 * Validate an `AND`/`OR` node: non-empty `children`, each an object,
-	 * each recursively valid.
-	 *
-	 * Extracted from {@see validateNode()} so it stays within the
-	 * complexity budget; behaviour is unchanged.
-	 *
-	 * @param array<string, mixed> $node Tree node.
-	 * @param SegmentRulePosition  $at   The node's path and the schema properties map.
-	 *
-	 * @return string|null Error string or null.
-	 */
-	private function validateCompositeNode(array $node, SegmentRulePosition $at): ?string {
-		$children = ($node['children'] ?? null);
-		if (is_array($children) === false || $children === []) {
-			return sprintf('%s: composite "%s" node requires non-empty "children".', $at->path, $this->nodeType(node: $node));
-		}
-
-		return $this->validateChildren(children: $children, at: $at);
-	}//end validateCompositeNode()
-
-	/**
-	 * Validate the children of a composite node, in order; the first error wins.
-	 *
-	 * @param array<int|string, mixed> $children The node's children.
-	 * @param SegmentRulePosition      $at       The composite node's position.
-	 *
-	 * @return string|null Error string or null.
-	 */
-	private function validateChildren(array $children, SegmentRulePosition $at): ?string {
-		foreach ($children as $index => $child) {
-			if (is_array($child) === false) {
-				return sprintf('%s.children[%d]: child must be an object.', $at->path, $index);
-			}
-
-			$childError = $this->validateNode(node: $child, at: $at->child(segment: '.children[' . $index . ']'));
-			if ($childError !== null) {
-				return $childError;
-			}
-		}
-
-		return null;
-	}//end validateChildren()
-
-	/**
-	 * Validate a `NOT` node: exactly one child, which must be an object
-	 * and recursively valid.
-	 *
-	 * Extracted from {@see validateNode()} so it stays within the
-	 * complexity budget; behaviour is unchanged.
-	 *
-	 * @param array<string, mixed> $node Tree node.
-	 * @param SegmentRulePosition  $at   The node's path and the schema properties map.
-	 *
-	 * @return string|null Error string or null.
-	 */
-	private function validateNotNode(array $node, SegmentRulePosition $at): ?string {
-		$children = ($node['children'] ?? null);
-		if (is_array($children) === false || count($children) !== 1) {
-			return sprintf('%s: NOT node requires exactly one child.', $at->path);
-		}
-
-		$child = $children[0];
-		if (is_array($child) === false) {
-			return sprintf('%s.children[0]: child must be an object.', $at->path);
-		}
-
-		return $this->validateNode(node: $child, at: $at->child(segment: '.children[0]'));
-	}//end validateNotNode()
-
-	/**
-	 * Validate a leaf predicate node: `field` declared on the schema,
-	 * `operator` supported and valid for the field's type, and (unless a
-	 * null-check operator) a coercible `value`.
-	 *
-	 * Extracted from {@see validateNode()} so it stays within the
-	 * complexity budget; behaviour is unchanged.
-	 *
-	 * @param array<string, mixed> $node Tree node.
-	 * @param SegmentRulePosition  $at   The node's path and the schema properties map.
-	 *
-	 * @return string|null Error string or null.
-	 */
-	private function validateLeafNode(array $node, SegmentRulePosition $at): ?string {
-		$field = ($node['field'] ?? null);
-		if (is_string($field) === false || $field === '') {
-			return sprintf('%s: leaf predicate requires non-empty "field".', $at->path);
-		}
-
-		$fieldType = $this->resolveFieldType(field: $field, properties: $at->properties);
-		if ($fieldType === null) {
-			return sprintf('%s: field "%s" is not declared on the entity schema.', $at->path, $field);
-		}
-
-		return $this->validateLeafOperator(
-			leaf: new SegmentRuleLeaf(node: $node, path: $at->path, field: $field, fieldType: $fieldType)
-		);
-	}//end validateLeafNode()
-
-	/**
-	 * Validate a declared leaf's operator: supported, valid for the field's
-	 * type, and then its value unless it is a null check.
-	 *
-	 * @param SegmentRuleLeaf $leaf The leaf.
-	 *
-	 * @return string|null Error string or null.
-	 */
-	private function validateLeafOperator(SegmentRuleLeaf $leaf): ?string {
-		$operator = ($leaf->node['operator'] ?? null);
-		$allowedTypes = $this->resolveAllowedTypesForOperator(operator: $operator);
-		if ($allowedTypes === null) {
-			return sprintf('%s: operator "%s" is not supported.', $leaf->path, (string)$operator);
-		}
-
-		if (in_array($leaf->fieldType, $allowedTypes, true) === false) {
-			return $this->operatorTypeError(leaf: $leaf);
-		}
-
-		if (in_array($operator, ['isNull', 'isNotNull'], true) === true) {
-			return null;
-		}
-
-		return $this->validateLeafValue(leaf: $leaf);
-	}//end validateLeafOperator()
-
-	/**
-	 * The error for an operator that is not valid for the field's type.
-	 *
-	 * @param SegmentRuleLeaf $leaf The leaf.
-	 *
-	 * @return string
-	 */
-	private function operatorTypeError(SegmentRuleLeaf $leaf): string {
-		return sprintf(
-			'%s: operator "%s" is not valid for field "%s" of type "%s".',
-			$leaf->path,
-			(string)($leaf->node['operator'] ?? null),
-			$leaf->field,
-			$leaf->fieldType
-		);
-	}//end operatorTypeError()
-
-	/**
-	 * Validate a leaf's value: present, and coercible to the field's type.
-	 *
-	 * @param SegmentRuleLeaf $leaf The leaf.
-	 *
-	 * @return string|null Error string or null.
-	 */
-	private function validateLeafValue(SegmentRuleLeaf $leaf): ?string {
-		if (array_key_exists('value', $leaf->node) === false) {
-			return sprintf('%s: operator "%s" requires a "value".', $leaf->path, (string)($leaf->node['operator'] ?? null));
-		}
-
-		if ($this->isValueCoercible(leaf: $leaf) === false) {
-			return sprintf(
-				'%s: value for field "%s" is not coercible to type "%s".',
-				$leaf->path,
-				$leaf->field,
-				$leaf->fieldType
-			);
-		}
-
-		return null;
-	}//end validateLeafValue()
-
-	/**
-	 * Resolve the JSON-schema types an operator is valid for, or null when
-	 * the operator is not a recognised, supported operator.
-	 *
-	 * Extracted from {@see validateLeafNode()} so the `is_string($operator)`
-	 * guard and the `OPERATOR_TYPE_MATRIX` lookup collapse into one branch
-	 * instead of two (`is_string(...) === false || isset(...) === false`);
-	 * behaviour is unchanged.
-	 *
-	 * @param mixed $operator The raw operator value.
-	 *
-	 * @return array<int, string>|null Allowed JSON-schema types, or null when unsupported.
-	 */
-	private function resolveAllowedTypesForOperator(mixed $operator): ?array {
-		if (is_string($operator) === false) {
-			return null;
-		}
-
-		return (self::OPERATOR_TYPE_MATRIX[$operator] ?? null);
-	}//end resolveAllowedTypesForOperator()
-
-	/**
-	 * Determine whether a leaf's value is coercible to the field's declared type.
-	 *
-	 * The operator drives the shape: a member for `contains` / `containsAny`
-	 * on an array field, a list for the list operators, a scalar otherwise.
-	 *
-	 * @param SegmentRuleLeaf $leaf The leaf, carrying a `value`.
-	 *
-	 * @return bool True when coercion succeeds.
-	 */
-	private function isValueCoercible(SegmentRuleLeaf $leaf): bool {
-		$value = $leaf->node['value'];
-		$operator = (string)($leaf->node['operator'] ?? null);
-		if ($leaf->fieldType === 'array' && in_array($operator, ['contains', 'containsAny'], true) === true) {
-			return $this->isMembershipCoercible(value: $value);
-		}
-
-		if (in_array($operator, ['in', 'notIn', 'containsAny', 'between'], true) === true) {
-			return $this->isListCoercible(leaf: $leaf);
-		}
-
-		return $this->isScalarCoercible(value: $value, fieldType: $leaf->fieldType);
-	}//end isValueCoercible()
-
-	/**
-	 * Whether a list operator's value is a list of coercible scalars, and a
-	 * pair for `between`.
-	 *
-	 * @param SegmentRuleLeaf $leaf The leaf, carrying a `value`.
-	 *
-	 * @return bool
-	 */
-	private function isListCoercible(SegmentRuleLeaf $leaf): bool {
-		$value = $leaf->node['value'];
-		if (is_array($value) === false) {
-			return false;
-		}
-
-		if (($leaf->node['operator'] ?? null) === 'between' && count($value) !== 2) {
-			return false;
-		}
-
-		return $this->allScalarCoercible(values: $value, fieldType: $leaf->fieldType);
-	}//end isListCoercible()
-
-	/**
-	 * Whether every element coerces to the field type.
-	 *
-	 * @param array<int|string, mixed> $values    The list value.
-	 * @param string                   $fieldType JSON-schema type.
-	 *
-	 * @return bool
-	 */
-	private function allScalarCoercible(array $values, string $fieldType): bool {
-		foreach ($values as $element) {
-			if ($this->isScalarCoercible(value: $element, fieldType: $fieldType) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end allScalarCoercible()
-
-	/**
-	 * Whether a value can be a MEMBER of an array-typed field.
-	 *
-	 * 🔴 ON AN ARRAY FIELD, `contains` ASKS ABOUT A MEMBER, NOT ABOUT THE
-	 * CONTAINER. Requiring the value to be an array made membership
-	 * unexpressible: `valueContains()` has always compared one needle against
-	 * each element, and the validator refused the only value shape that ever
-	 * reaches it. So "bought this product" could be evaluated and could not be
-	 * saved. Widening only, so no rule that validated before this change stops
-	 * validating.
-	 *
-	 * @param mixed $value One member, or a list of them.
-	 *
-	 * @return bool True when every candidate is a scalar.
-	 *
-	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-segment-builder-lists-the-signals-and-validates-a-rule-on-one
-	 */
-	private function isMembershipCoercible(mixed $value): bool {
-		$candidates = $value;
-		if (is_array($candidates) === false) {
-			$candidates = [$value];
-		}
-
-		foreach ($candidates as $candidate) {
-			if (is_scalar($candidate) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end isMembershipCoercible()
-
-	/**
-	 * Determine whether one scalar value coerces to the field type.
-	 *
-	 * @param mixed $value The raw value.
-	 * @param string $fieldType JSON-schema type.
-	 *
-	 * @return bool True when coercion succeeds.
-	 */
-	private function isScalarCoercible(mixed $value, string $fieldType): bool {
-		if ($value === null) {
-			return true;
-		}
-
-		return match ($fieldType) {
-			'integer' => $this->isIntegerCoercible(value: $value),
-			'number' => $this->isNumberCoercible(value: $value),
-			'boolean' => $this->isBooleanCoercible(value: $value),
-			'array' => is_array($value),
-			default => (is_scalar($value) === true),
-		};
-	}//end isScalarCoercible()
-
-	/**
-	 * `integer` coercibility: an int, or a string of digits (optional
-	 * leading `-`).
-	 *
-	 * Extracted from {@see isScalarCoercible()} so it stays within the
-	 * complexity budget; behaviour is unchanged.
-	 *
-	 * @param mixed $value The raw (non-null) value.
-	 *
-	 * @return bool
-	 */
-	private function isIntegerCoercible(mixed $value): bool {
-		if (is_int($value) === true) {
-			return true;
-		}
-
-		return (is_string($value) === true && preg_match('/^-?\d+$/', $value) === 1);
-	}//end isIntegerCoercible()
-
-	/**
-	 * `number` coercibility: an int/float, or a numeric string.
-	 *
-	 * Extracted from {@see isScalarCoercible()} so it stays within the
-	 * complexity budget; behaviour is unchanged.
-	 *
-	 * @param mixed $value The raw (non-null) value.
-	 *
-	 * @return bool
-	 */
-	private function isNumberCoercible(mixed $value): bool {
-		if (is_int($value) === true || is_float($value) === true) {
-			return true;
-		}
-
-		return (is_string($value) === true && is_numeric($value) === true);
-	}//end isNumberCoercible()
-
-	/**
-	 * `boolean` coercibility: a bool, a `true`/`false`/`0`/`1` string
-	 * (case-insensitive), or the int `0`/`1`.
-	 *
-	 * Extracted from {@see isScalarCoercible()} so it stays within the
-	 * complexity budget; behaviour is unchanged.
-	 *
-	 * @param mixed $value The raw (non-null) value.
-	 *
-	 * @return bool
-	 */
-	private function isBooleanCoercible(mixed $value): bool {
-		if (is_bool($value) === true) {
-			return true;
-		}
-
-		if (is_string($value) === true && in_array(strtolower($value), ['true', 'false', '0', '1'], true) === true) {
-			return true;
-		}
-
-		return (is_int($value) === true && ($value === 0 || $value === 1));
-	}//end isBooleanCoercible()
-
-	/**
-	 * Return the canonical node type — `AND`, `OR`, `NOT`, or `LEAF`.
-	 *
-	 * @param array<string, mixed> $node Tree node.
-	 *
-	 * @return string The node type.
-	 */
-	private function nodeType(array $node): string {
-		$declared = ($node['type'] ?? null);
-		if (is_string($declared) === true) {
-			$upper = strtoupper($declared);
-			if (in_array($upper, ['AND', 'OR', 'NOT'], true) === true) {
-				return $upper;
-			}
-		}
-
-		return 'LEAF';
-	}//end nodeType()
-
-	/**
-	 * Resolve a schema property's JSON-schema type, defaulting to string.
-	 *
-	 * @param mixed $property The property definition.
-	 *
-	 * @return string Type string.
-	 */
-	private function propertyType(mixed $property): string {
-		if (is_array($property) === true && isset($property['type']) === true && is_string($property['type']) === true) {
-			return $property['type'];
-		}
-
-		return 'string';
-	}//end propertyType()
-
-	/**
-	 * Resolve the declared JSON-schema type for a leaf `field`, supporting
-	 * both a plain top-level property name (`phones`) and a dotted
-	 * `arrayProp.subProp` path into an array-of-objects property's item
-	 * schema (`phones.kind`, `socialProfiles.network`). Returns null when
-	 * the field (or, for a dotted path, its parent array or the named
-	 * sub-property) is not declared — the caller turns that into the
-	 * existing "not declared on the entity schema" validation error.
-	 *
-	 * @param string $field The leaf field name, plain or dotted.
-	 * @param array<string, mixed> $properties Schema properties map.
-	 *
-	 * @return string|null The JSON-schema type, or null when undeclared.
-	 *
-	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-rule-fields-reach-into-array-of-object-properties
-	 */
-	private function resolveFieldType(string $field, array $properties): ?string {
-		if (str_contains($field, '.') === false) {
-			return $this->topLevelFieldType(field: $field, properties: $properties);
-		}
-
-		return $this->itemFieldType(field: $field, properties: $properties);
-	}//end resolveFieldType()
-
-	/**
-	 * The declared type of a plain top-level field, or null when undeclared.
-	 *
-	 * @param string               $field      The field name.
-	 * @param array<string, mixed> $properties Schema properties map.
-	 *
-	 * @return string|null
-	 */
-	private function topLevelFieldType(string $field, array $properties): ?string {
-		if (array_key_exists($field, $properties) === false) {
-			return null;
-		}
-
-		return $this->propertyType(property: $properties[$field]);
-	}//end topLevelFieldType()
-
-	/**
-	 * The declared type of a dotted `arrayProp.subProp` field, or null when
-	 * the parent is not a declared array or the sub-property is undeclared.
-	 *
-	 * @param string               $field      The dotted field path.
-	 * @param array<string, mixed> $properties Schema properties map.
-	 *
-	 * @return string|null
-	 */
-	private function itemFieldType(string $field, array $properties): ?string {
-		[$parent, $child] = explode('.', $field, 2);
-		$itemProperties = $this->arrayItemProperties(parent: $parent, properties: $properties);
-		if (is_array($itemProperties) === false || array_key_exists($child, $itemProperties) === false) {
-			return null;
-		}
-
-		return $this->propertyType(property: $itemProperties[$child]);
-	}//end itemFieldType()
-
-	/**
-	 * The item properties of a declared array-typed property; null when the
-	 * property is undeclared or not an array.
-	 *
-	 * @param string               $parent     The parent property name.
-	 * @param array<string, mixed> $properties Schema properties map.
-	 *
-	 * @return mixed The item properties as declared, or null.
-	 */
-	private function arrayItemProperties(string $parent, array $properties): mixed {
-		if (array_key_exists($parent, $properties) === false) {
-			return null;
-		}
-
-		$parentProperty = $properties[$parent];
-		if (is_array($parentProperty) === false || ($parentProperty['type'] ?? null) !== 'array') {
-			return null;
-		}
-
-		return $parentProperty['items']['properties'] ?? null;
-	}//end arrayItemProperties()
-
-	/**
 	 * Resolve the entityType's schema properties via OpenRegister.
 	 *
 	 * Looks up the schema slug for the requested entityType, then fetches
@@ -2332,26 +1713,8 @@ class SegmentService implements SegmentServiceInterface {
 			return '';
 		}
 
-		return ($this->configuredSchemaSlug(keys: $source['keys']) ?? $source['default']);
+		return ($this->settings->configuredSlug(keys: $source['keys']) ?? $source['default']);
 	}//end resolveSchemaSlug()
-
-	/**
-	 * The first schema slug set under one of the app-config keys.
-	 *
-	 * @param array<int, string> $keys The app-config keys, in order.
-	 *
-	 * @return string|null The slug, or null when none is set.
-	 */
-	private function configuredSchemaSlug(array $keys): ?string {
-		foreach ($keys as $key) {
-			$slug = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, '');
-			if ($slug !== '') {
-				return $slug;
-			}
-		}
-
-		return null;
-	}//end configuredSchemaSlug()
 
 	/**
 	 * Load one Segment payload by UUID or slug.
@@ -2361,46 +1724,25 @@ class SegmentService implements SegmentServiceInterface {
 	 * @return array<string, mixed>|null The Segment as an array or null.
 	 */
 	private function loadSegment(string $segmentId): ?array {
-		$register = $this->getRegisterSlug();
+		$register = $this->settings->registerSlug();
 		$schema = $this->getSegmentSchemaSlug();
 		$target = $this->objectTarget(register: $register, schema: $schema);
 		if ($target === null) {
 			return null;
 		}
 
-		return $this->findSegment(target: $target, segmentId: $segmentId);
+		return $this->segmentStore()->find(target: $target, segmentId: $segmentId);
 	}//end loadSegment()
 
 	/**
-	 * Find one Segment, logging a miss.
+	 * The store that saves and finds Segment objects, made on first use.
 	 *
-	 * @param array{0: string, 1: string, 2: object} $target    The register, schema and ObjectService.
-	 * @param string                                 $segmentId The Segment UUID or slug.
-	 *
-	 * @return array<string, mixed>|null The Segment as an array or null.
+	 * @return SegmentObjectStore
 	 */
-	private function findSegment(array $target, string $segmentId): array|null {
-		[$register, $schema, $objectService] = $target;
-		try {
-			$entity = $objectService->find(id: $segmentId, options: new ObjectFindOptions(register: $register, schema: $schema));
-		} catch (Throwable $e) {
-			$this->logger->info('SegmentService.loadSegment: not found', ['segmentId' => $segmentId, 'exception' => $e->getMessage()]);
-			return null;
-		}
-
-		// OpenRegister's find() is documented to return null on a miss
-		// rather than always throwing (ADR-084). Returning early here —
-		// rather than letting a null fall through to toArray(), which
-		// normalises it to `[]` — is what lets updateSegment()
-		// (marketing-segments-ui-repair) tell "no such Segment" apart from
-		// "an empty Segment row"; getSegmentById()
-		// and show()'s 404 depend on the same distinction.
-		if ($entity === null) {
-			return null;
-		}
-
-		return $this->toArray(value: $entity);
-	}//end findSegment()
+	private function segmentStore(): SegmentObjectStore {
+		$this->segmentStore ??= new SegmentObjectStore(logger: $this->logger);
+		return $this->segmentStore;
+	}//end segmentStore()
 
 	/**
 	 * Load the entities of a type that the rules may match, for evaluation in PHP.
@@ -2420,7 +1762,7 @@ class SegmentService implements SegmentServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
 	 */
 	private function loadEntitiesForType(string $entityType, ?array $rules = null): array {
-		$register = $this->getRegisterSlug();
+		$register = $this->settings->registerSlug();
 		$schema = $this->resolveSchemaSlug(entityType: $entityType);
 		$target = $this->objectTarget(register: $register, schema: $schema);
 		if ($target === null) {
@@ -2519,7 +1861,7 @@ class SegmentService implements SegmentServiceInterface {
 		$types = [];
 		foreach (($this->resolveSchemaProperties(entityType: $entityType) ?? []) as $name => $property) {
 			if (is_string($name) === true && $this->signals->isSignalField(field: $name) === false) {
-				$types[$name] = $this->propertyType(property: $property);
+				$types[$name] = $this->validator->propertyType(property: $property);
 			}
 		}
 
@@ -2543,17 +1885,12 @@ class SegmentService implements SegmentServiceInterface {
 	}//end entityRows()
 
 	/**
-	 * Resolve the Segment schema slug from app config.
+	 * The Segment schema slug from app config.
 	 *
 	 * @return string Schema slug.
 	 */
 	private function getSegmentSchemaSlug(): string {
-		$slug = $this->appConfig->getValueString(AppIdentity::APP_ID, 'segment_schema', '');
-		if ($slug !== '') {
-			return $slug;
-		}
-
-		return self::DEFAULT_SEGMENT_SCHEMA_SLUG;
+		return $this->settings->segmentSchemaSlug();
 	}//end getSegmentSchemaSlug()
 
 	/**
@@ -2623,58 +1960,6 @@ class SegmentService implements SegmentServiceInterface {
 
 		return null;
 	}//end extractEntityType()
-
-	/**
-	 * Resolve the estimateSize TTL from app config, with a 3600s default.
-	 *
-	 * @return int TTL seconds.
-	 */
-	private function getEstimateTtl(): int {
-		$configured = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			'segment.estimate_ttl_seconds',
-			(string)self::DEFAULT_ESTIMATE_TTL_SECONDS
-		);
-		if ($configured === '' || is_numeric($configured) === false) {
-			return self::DEFAULT_ESTIMATE_TTL_SECONDS;
-		}
-
-		$ttl = (int)$configured;
-		if ($ttl < 0) {
-			return self::DEFAULT_ESTIMATE_TTL_SECONDS;
-		}
-
-		return $ttl;
-	}//end getEstimateTtl()
-
-	/**
-	 * Build the distributed cache used for estimateSize, falling back
-	 * to the local cache if distributed is unavailable.
-	 *
-	 * @return ICache|null The cache, or null on initialisation failure.
-	 */
-	private function getEstimateCache(): ?ICache {
-		try {
-			if ($this->cacheFactory->isAvailable() === true) {
-				return $this->cacheFactory->createDistributed('pipelinq_segment_estimate');
-			}
-		} catch (Throwable $e) {
-			$this->logger->info(
-				'SegmentService.getEstimateCache: distributed cache unavailable',
-				['exception' => $e->getMessage()]
-			);
-		}
-
-		try {
-			return $this->cacheFactory->createLocal('pipelinq_segment_estimate');
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'SegmentService.getEstimateCache: local cache unavailable',
-				['exception' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end getEstimateCache()
 
 	/**
 	 * Resolve the OpenRegister SchemaMapper lazily.

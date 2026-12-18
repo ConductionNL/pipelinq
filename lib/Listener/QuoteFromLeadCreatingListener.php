@@ -69,6 +69,25 @@ class QuoteFromLeadCreatingListener implements IEventListener {
 	}//end __construct()
 
 	/**
+	 * The data of the quote this event creates, or null for any other event.
+	 *
+	 * @param ObjectCreatingEvent $event The event.
+	 *
+	 * @return array|null The quote's data with the data other listeners modified.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-enterprise
+	 */
+	private function creatingQuote(ObjectCreatingEvent $event): ?array {
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
+		$entity = $event->getObject();
+		if ($schema === '' || (string)$entity->getSchema() !== $schema) {
+			return null;
+		}
+
+		return array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
+	}//end creatingQuote()
+
+	/**
 	 * Fill the client and contact of a quote that is being created on a lead.
 	 *
 	 * @param Event $event The event.
@@ -83,13 +102,11 @@ class QuoteFromLeadCreatingListener implements IEventListener {
 			return;
 		}
 
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
-		$entity = $event->getObject();
-		if ($schema === '' || (string)$entity->getSchema() !== $schema) {
+		$quote = $this->creatingQuote(event: $event);
+		if ($quote === null) {
 			return;
 		}
 
-		$quote   = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
 		$missing = array_values(
 			array_filter(self::INHERITED, static fn (string $field): bool => self::isEmpty(value: $quote[$field] ?? null))
 		);

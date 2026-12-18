@@ -596,7 +596,7 @@ export function objectName(value) {
  *
  * @param {unknown} value The tag.
  * @return {string} The name, the tag, or ''.
- * @spec openspec/specs/contacts/spec.md
+ * @spec openspec/specs/contacts-sync/spec.md
  */
 export function languageName(value) {
 	if (value === null || value === undefined || value === '') {

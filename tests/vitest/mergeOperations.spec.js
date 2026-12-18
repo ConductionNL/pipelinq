@@ -6,7 +6,7 @@
  * merge-operation register, the reversal call, and the open / final /
  * reversed state a merge is in.
  *
- * @spec openspec/changes/clients-reversible-merge
+ * @spec openspec/specs/client-reversible-merge/spec.md
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'

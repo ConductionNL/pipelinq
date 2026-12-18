@@ -63,7 +63,7 @@ final class HandoverNodeItems {
 	 *
 	 * @return string The id, '' when it has none.
 	 */
-	public static function id(mixed $item): string {
+	public static function itemId(mixed $item): string {
 		$record = self::record(item: $item);
 		$self   = ($record['@self'] ?? null);
 		if (is_array($self) === true && is_scalar($self['id'] ?? null) === true && (string)$self['id'] !== '') {
@@ -77,7 +77,7 @@ final class HandoverNodeItems {
 		}
 
 		return '';
-	}//end id()
+	}//end itemId()
 
 	/**
 	 * Fail the step when a hand-over did not succeed, with its reason.

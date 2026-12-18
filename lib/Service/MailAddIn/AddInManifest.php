@@ -99,7 +99,7 @@ class AddInManifest {
 	 * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md#requirement-pipelinq-serves-an-outlook-add-in-req-mai-001
 	 */
 	public function taskpaneUrl(): string {
-		return $this->urls->linkToRouteAbsolute(AppIdentity::APP_ID . '.mailAddIn.taskpane');
+		return $this->urls->linkToRouteAbsolute(AppIdentity::APP_ID . '.mailAddInPage.taskpane');
 	}//end taskpaneUrl()
 
 	/**

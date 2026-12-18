@@ -24,9 +24,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
+use OCA\Pipelinq\Service\Marketing\SegmentSettings;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SegmentService;
-use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -48,9 +48,8 @@ class SegmentServiceMembersGoldenTest extends TestCase {
 	private function service(): SegmentService {
 		return new SegmentService(
 			$this->createMock(ContainerInterface::class),
-			$this->createMock(IAppConfig::class),
+			new SegmentSettings($this->createMock(IAppConfig::class), $this->createMock(ICacheFactory::class), $this->createMock(LoggerInterface::class)),
 			$this->createMock(SchemaMapService::class),
-			$this->createMock(ICacheFactory::class),
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(SegmentSignalService::class)
 		);
@@ -136,21 +135,6 @@ class SegmentServiceMembersGoldenTest extends TestCase {
 			$this->assertSame($expected, $this->call('extractRules', [$segment]), 'case ' . $i);
 		}
 	}//end testExtractRules()
-
-	/**
-	 * The estimate cache read: no cache, ints, numeric strings and misses.
-	 *
-	 * @return void
-	 */
-	public function testReadEstimateCache(): void {
-		$this->assertNull($this->call('readEstimateCache', [null, 'k']));
-		$answers = [[12, 12], ['7', 7], ['3.9', 3], [null, null], ['x', null], [[1], null]];
-		foreach ($answers as $i => [$stored, $expected]) {
-			$cache = $this->createMock(ICache::class);
-			$cache->expects($this->once())->method('get')->with('k')->willReturn($stored);
-			$this->assertSame($expected, $this->call('readEstimateCache', [$cache, 'k']), 'case ' . $i);
-		}
-	}//end testReadEstimateCache()
 
 	/**
 	 * A missing Segment answers no members.

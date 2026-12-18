@@ -87,6 +87,11 @@ class MailTransportService {
 	use QuietObjectSave;
 
 	/**
+	 * The ISO 8601 UTC format the transport and delivery timestamps use.
+	 */
+	private const ISO_UTC = 'Y-m-d\TH:i:s\Z';
+
+	/**
 	 * Default register slug used when no `register` app config value is set.
 	 */
 	private const DEFAULT_REGISTER_SLUG = 'pipelinq';
@@ -644,7 +649,7 @@ class MailTransportService {
 		}
 
 		$transport['sentToday'] = 0;
-		$transport['dailyLimitResetAt'] = $this->nowIso();
+		$transport['dailyLimitResetAt'] = gmdate(self::ISO_UTC);
 		$this->saveObject(payload: $transport, id: $id);
 		return $transport;
 	}//end rollDailyLimitIfNewDay()
@@ -678,7 +683,7 @@ class MailTransportService {
 	private function markSent(array $delivery, ?string $providerId): void {
 		$payload = $delivery;
 		$payload['status'] = 'sent';
-		$payload['sentAt'] = $this->nowIso();
+		$payload['sentAt'] = gmdate(self::ISO_UTC);
 		if ($providerId !== null && $providerId !== '') {
 			$payload['providerId'] = $providerId;
 		}
@@ -851,13 +856,4 @@ class MailTransportService {
 	private function getObjectService(): ?object {
 		return $this->objectServiceOrNull(failure: 'MailTransportService.getObjectService: unavailable', errorKey: 'exception');
 	}//end getObjectService()
-
-	/**
-	 * Current UTC instant, ISO 8601.
-	 *
-	 * @return string
-	 */
-	private function nowIso(): string {
-		return gmdate('Y-m-d\TH:i:s\Z');
-	}//end nowIso()
 }//end class

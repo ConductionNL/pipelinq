@@ -34,12 +34,12 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\BackgroundJob;
 
+use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Kernel\Contracts\PosBookkeepingServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -63,14 +63,14 @@ class PosRetryBackoffJob extends TimedJob {
 	 * @param ITimeFactory $time The time factory.
 	 * @param IAppConfig $appConfig The app config.
 	 * @param PosBookkeepingServiceInterface $service The bookkeeping service.
-	 * @param ContainerInterface $container The DI container (OR ObjectService).
+	 * @param ObjectService $objectService OpenRegister's object service.
 	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private IAppConfig $appConfig,
 		private PosBookkeepingServiceInterface $service,
-		private ContainerInterface $container,
+		private ObjectService $objectService,
 		private LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
@@ -146,7 +146,7 @@ class PosRetryBackoffJob extends TimedJob {
 	 */
 	private function zReportRows(): iterable {
 		try {
-			$rows = (new ConfiguredSchemaRows(container: $this->container, appConfig: $this->appConfig))
+			$rows = (new ConfiguredSchemaRows(objectService: $this->objectService, appConfig: $this->appConfig))
 				->rows(schemaKey: 'posZReport_schema');
 		} catch (\Throwable $e) {
 			$this->logger->warning(

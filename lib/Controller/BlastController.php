@@ -86,7 +86,7 @@ class BlastController extends Controller {
 		// Authentication is not authorization. Blasts reach customer contact
 		// data and send on the organisation's behalf — a CRM capability.
 		// Admins bypass via the policy.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -104,7 +104,7 @@ class BlastController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
-		$user = $this->crmGate()->privilegedUserId();
+		$user = $this->crmGate()->requirePrivilegedUserId();
 		if ($user instanceof JSONResponse) {
 			return $user;
 		}
@@ -128,7 +128,7 @@ class BlastController extends Controller {
 		// Authentication is not authorization. Blasts reach customer contact
 		// data and send on the organisation's behalf — a CRM capability.
 		// Admins bypass via the policy.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -155,7 +155,7 @@ class BlastController extends Controller {
 		// Authentication is not authorization. Blasts reach customer contact
 		// data and send on the organisation's behalf — a CRM capability.
 		// Admins bypass via the policy.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -187,7 +187,7 @@ class BlastController extends Controller {
 		// Authentication is not authorization. Blasts reach customer contact
 		// data and send on the organisation's behalf — a CRM capability.
 		// Admins bypass via the policy.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -210,7 +210,7 @@ class BlastController extends Controller {
 		// Authentication is not authorization. Blasts reach customer contact
 		// data and send on the organisation's behalf — a CRM capability.
 		// Admins bypass via the policy.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -250,7 +250,7 @@ class BlastController extends Controller {
 		// Authentication is not authorization. Blasts reach customer contact
 		// data and send on the organisation's behalf — a CRM capability.
 		// Admins bypass via the policy.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -275,7 +275,7 @@ class BlastController extends Controller {
 		// Authentication is not authorization. Blasts reach customer contact
 		// data and send on the organisation's behalf — a CRM capability.
 		// Admins bypass via the policy.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}
@@ -307,7 +307,7 @@ class BlastController extends Controller {
 	public function performance(string $id, ?string $from = null, ?string $to = null): JSONResponse {
 		// Same posture as attribution(): blasts are a CRM capability.
 		// Admins bypass via the policy.
-		$uid = $this->crmGate()->privilegedUserId();
+		$uid = $this->crmGate()->requirePrivilegedUserId();
 		if ($uid instanceof JSONResponse) {
 			return $uid;
 		}

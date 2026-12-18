@@ -265,7 +265,7 @@ class LeadService {
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) An MCP tool's arguments are its parameters.
 	 *
 	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
-	 * @orphaned-write-capability exclude MCP tool, reached by OpenRegister's AttributeToolScanner through ServiceRegistrar::MCP_SCANNABLE_SERVICES.
+	 * @orphaned-write-capability exclude MCP tool, reached by OpenRegister's AttributeToolScanner through Mcp\PipelinqScannableServices.
 	 */
 	public function updateLead(
 		string $id,

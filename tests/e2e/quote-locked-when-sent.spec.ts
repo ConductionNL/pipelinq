@@ -13,7 +13,7 @@
  * the same quote was before is checked first, so the test fails when the page
  * never offered editing at all.
  *
- * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-line-items-with-btw-calculation
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-line-items-enterprise
  */
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
