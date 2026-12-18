@@ -1,6 +1,6 @@
 {
 	"set": "officeeu",
-	"$comment": "pipelinq's part of the Office EU example set: the customers and requests of Architectenbureau Lindt, a fictitious architecture office of five people. Four clients (Bakkerij Mol, Garage Van Rijn, Familie Vermeer, Stichting Havenkwartier), three contacts and four requests in the pipeline Opdrachten Lindt. Names and data are made up; mail domains end in .example. The owner and assignee is Youssef Achahbar's account youssef.achahbar, which the workspace-demo officeeu seed creates; days are offsets.",
+	"$comment": "pipelinq's part of the Office EU example set: the customers and requests of Architectenbureau Lindt, a fictitious architecture office of five people. Four clients (Bakkerij Mol, Garage Van Rijn, Familie Vermeer, Stichting Havenkwartier), three contacts and four requests in the pipeline Opdrachten Lindt. Names and data are made up; mail domains end in .example. Clients and contacts take their contactsUid from OpenRegister's officeeu cast. The owner and assignee is Youssef Achahbar's account youssef.achahbar, which the workspace-demo officeeu seed creates; days are offsets.",
 	"appConfig": [
 		{
 			"key": "walkthrough_autostart",
@@ -82,7 +82,8 @@
 				"preferredChannel": "email",
 				"language": "nl",
 				"correspondenceLanguage": "nl",
-				"notes": "Klant sinds de winkelverbouwing. Betaalt binnen 14 dagen."
+				"notes": "Klant sinds de winkelverbouwing. Betaalt binnen 14 dagen.",
+				"contactsUid": "{{cast:mol.contactsUid}}"
 			}
 		},
 		{
@@ -102,7 +103,8 @@
 				"preferredChannel": "email",
 				"language": "nl",
 				"correspondenceLanguage": "nl",
-				"notes": "Wil een nieuw kantoorpand naast de werkplaats."
+				"notes": "Wil een nieuw kantoorpand naast de werkplaats.",
+				"contactsUid": "{{cast:vanrijn.contactsUid}}"
 			}
 		},
 		{
@@ -122,7 +124,8 @@
 				"preferredChannel": "email",
 				"language": "nl",
 				"correspondenceLanguage": "nl",
-				"notes": "Woonhuis Vermeer, project 2026-031."
+				"notes": "Woonhuis Vermeer, project 2026-031.",
+				"contactsUid": "{{cast:vermeer.contactsUid}}"
 			}
 		},
 		{
@@ -142,7 +145,8 @@
 				"preferredChannel": "email",
 				"language": "nl",
 				"correspondenceLanguage": "nl",
-				"notes": "Kantoor Havenkwartier, project 2026-027."
+				"notes": "Kantoor Havenkwartier, project 2026-027.",
+				"contactsUid": "{{cast:havenkwartier.contactsUid}}"
 			}
 		},
 		{
@@ -157,7 +161,8 @@
 				"mainContact": true,
 				"preferredChannel": "email",
 				"language": "nl",
-				"correspondenceLanguage": "nl"
+				"correspondenceLanguage": "nl",
+				"contactsUid": "{{cast:joke.contactsUid}}"
 			}
 		},
 		{
@@ -172,7 +177,8 @@
 				"mainContact": true,
 				"preferredChannel": "email",
 				"language": "nl",
-				"correspondenceLanguage": "nl"
+				"correspondenceLanguage": "nl",
+				"contactsUid": "{{cast:ruud.contactsUid}}"
 			}
 		},
 		{
@@ -187,7 +193,8 @@
 				"mainContact": true,
 				"preferredChannel": "email",
 				"language": "nl",
-				"correspondenceLanguage": "nl"
+				"correspondenceLanguage": "nl",
+				"contactsUid": "{{cast:sofie.contactsUid}}"
 			}
 		},
 		{
