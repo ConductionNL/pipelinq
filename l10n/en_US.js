@@ -670,7 +670,19 @@ OC.L10N.register(
         "Of which {vatBreakdown.2.rate}%": "Of which {vatBreakdown.2.rate}%",
         "VAT per rate": "VAT per rate",
         "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.",
-        "The portal this client's people sign in to, such as mijn-conduction. Leave empty when the client has no portal.": "The portal this client's people sign in to, such as mijn-conduction. Leave empty when the client has no portal."
+        "The portal this client's people sign in to, such as mijn-conduction. Leave empty when the client has no portal.": "The portal this client's people sign in to, such as mijn-conduction. Leave empty when the client has no portal.",
+        "You may not create portal accounts. Ask an administrator for this right.": "You may not create portal accounts. Ask an administrator for this right.",
+        "The invitation could not be sent, so no account was made. Try again.": "The invitation could not be sent, so no account was made. Try again.",
+        "This client's portal does not exist or is not published.": "This client's portal does not exist or is not published.",
+        "This client's portal does not offer sign-in with a Nextcloud account.": "This client's portal does not offer sign-in with a Nextcloud account.",
+        "Another account already holds this address. Nothing was changed.": "Another account already holds this address. Nothing was changed.",
+        "This contact could not be read.": "This contact could not be read.",
+        "This person already signed in, so no new invitation was sent.": "This person already signed in, so no new invitation was sent.",
+        "The change could not be saved. Try again.": "The change could not be saved. Try again.",
+        "This contact has no e-mail address.": "This contact has no e-mail address.",
+        "This client has no portal.": "This client has no portal.",
+        "Invitation sent to {email}. They set their own password from the link.": "Invitation sent to {email}. They set their own password from the link.",
+        "Invitation sent again to {email}.": "Invitation sent again to {email}."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -11504,7 +11504,19 @@ OC.L10N.register(
         "Whether the recipient is a single Nextcloud user or a whole group.": "Of de ontvanger één Nextcloud-gebruiker of een hele groep is.",
         "Which agreed term this is: resolution, firstResponse or acknowledgement.": "Welke afgesproken termijn dit is: oplossing, eerste reactie of ontvangstbevestiging.",
         "Why the reviewer gave this score.": "Waarom de beoordelaar deze score gaf.",
-        "The portal this client's people sign in to, such as mijn-conduction. Leave empty when the client has no portal.": "Het portaal waarop de mensen van deze klant inloggen, zoals mijn-conduction. Laat leeg als de klant geen portaal heeft."
+        "The portal this client's people sign in to, such as mijn-conduction. Leave empty when the client has no portal.": "Het portaal waarop de mensen van deze klant inloggen, zoals mijn-conduction. Laat leeg als de klant geen portaal heeft.",
+        "You may not create portal accounts. Ask an administrator for this right.": "Je mag geen portaalaccounts aanmaken. Vraag een beheerder om dit recht.",
+        "The invitation could not be sent, so no account was made. Try again.": "De uitnodiging kon niet worden verstuurd, dus er is geen account gemaakt. Probeer het opnieuw.",
+        "This client's portal does not exist or is not published.": "Het portaal van deze klant bestaat niet of is niet gepubliceerd.",
+        "This client's portal does not offer sign-in with a Nextcloud account.": "Het portaal van deze klant biedt geen inloggen met een Nextcloud-account.",
+        "Another account already holds this address. Nothing was changed.": "Een ander account heeft dit adres al. Er is niets gewijzigd.",
+        "This contact could not be read.": "Deze contactpersoon kon niet worden gelezen.",
+        "This person already signed in, so no new invitation was sent.": "Deze persoon heeft al ingelogd, dus er is geen nieuwe uitnodiging verstuurd.",
+        "The change could not be saved. Try again.": "De wijziging kon niet worden opgeslagen. Probeer het opnieuw.",
+        "This contact has no e-mail address.": "Deze contactpersoon heeft geen e-mailadres.",
+        "This client has no portal.": "Deze klant heeft geen portaal.",
+        "Invitation sent to {email}. They set their own password from the link.": "Uitnodiging verstuurd naar {email}. Via de link stelt diegene zelf een wachtwoord in.",
+        "Invitation sent again to {email}.": "Uitnodiging opnieuw verstuurd naar {email}."
     },
     "nplurals=2; plural=(n != 1);"
 )
