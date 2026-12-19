@@ -42,6 +42,7 @@ A blast that belongs to no campaign MUST be decorated exactly as it is today. Re
 - **THEN** its links carry `utm_source=nieuwsbrief`, `utm_medium=email`, `utm_campaign=webinar-ai-voor-gemeenten` and `utm_content=<blast id>`
 
 #### Scenario: A partial campaign falls back per parameter
+@e2e exclude covered by CampaignLinkDecoratorTest::testAPartialCampaignFallsBackPerParameter (phpunit): a campaign with only utmSource gives utm_source linkedin while utm_medium email and utm_campaign keep their per-blast values.
 
 - **WHEN** the campaign sets `utmSource` and nothing else
 - **THEN** `utm_source` is the campaign's, and `utm_medium` and `utm_campaign` keep their per-blast values

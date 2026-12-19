@@ -36,6 +36,7 @@ An export job SHALL support a `mail` delivery next to its warehouse destinations
 - AND the job's run list shows the run as delivered
 
 #### Scenario: A recipient may read fewer rows
+@e2e exclude covered by ReportMailRunTest::testEachRecipientGetsTheRowsTheyMayRead (phpunit): each recipient's report is read as that user and their mail carries only the rows that user may read, the previous user restored after; not switching to the recipient fails it.
 - GIVEN a recipient who may only read tickets of their own team
 - WHEN the report is sent
 - THEN that recipient's attachment holds only their team's tickets

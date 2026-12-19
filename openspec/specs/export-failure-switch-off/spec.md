@@ -41,6 +41,7 @@ switches an export job off. The notification MUST name the job, the number of
 failed runs and the last error message.
 
 #### Scenario: The notification names the job and the error
+@e2e exclude covered by NotifierExportSwitchOffTest::testTheNotificationNamesTheJobTheFailuresAndTheError (phpunit): the switched-off notification names the job, the 3 failed runs and the last error, and links to the BI export jobs page.
 
 - GIVEN the job "Leads and pipeline value" is switched off after its third failed run
 - WHEN an administrator opens their notifications

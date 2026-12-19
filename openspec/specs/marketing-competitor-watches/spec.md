@@ -78,6 +78,7 @@ A `page` watch MUST take a CSS selector and compare only the fragment it selects
 - **THEN** the watch reports no change, and it reports one when the fragment itself changes
 
 #### Scenario: A selector that matches nothing says so
+@e2e exclude covered by PageWatchReaderTest::testASelectorThatMatchesNothingIsUnparsable (phpunit): a page without the selector gives the outcome unparsable, not succeeded, and the reason names the selector #news.
 
 - **WHEN** the selector matches no element
 - **THEN** the result is `unparsable` and names the selector

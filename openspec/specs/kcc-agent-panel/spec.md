@@ -79,6 +79,7 @@ most 20 of them. One event SHALL write at most one record.
 - THEN the record no longer exists
 
 #### Scenario: A hostile event stays inside the schema
+@e2e exclude covered by CallMirrorTest::testAHostileEventStaysInsideTheRealSchema (phpunit): for hostile events (control characters, a non E.164 number, 200 open cases) one row is written that the real mirroredCall schema validates, with at most 20 open cases that carry only reference and source; lifting the case cap fails it.
 
 - GIVEN a `CallEvent` whose caller name carries control characters, whose
   number is not E.164, and whose 200 open cases each carry a party beside
@@ -131,6 +132,7 @@ the administration overview SHALL warn while there is none.
   that names the reason and the group
 
 #### Scenario: A refused write is not retried without access checks
+@e2e exclude covered by CallMirrorTest::testARefusedWriteIsNotRetriedWithoutAccessChecks (phpunit): when the schema grants somebody else the mirror returns null, writes no row and makes no saveObject call, and every call it did make ran with access checks on (turning them off fails it).
 
 - GIVEN OpenRegister refuses the service account's write
 - WHEN a `CallEvent` is mirrored
@@ -173,6 +175,7 @@ ticket.
   coming from the mirror, and no name, case, client or ticket
 
 #### Scenario: A colleague's call is never handed over
+@e2e exclude covered by MirroredCallReaderTest::testAColleaguesCallIsNeverHandedOver (phpunit): a ringing call for henk gives noor null, also when the store ignores its filters, while henk gets it; dropping the agent re-check fails it.
 
 - GIVEN a `ringing` `mirroredCall` for agent `henk`
 - WHEN `noor`'s card asks for the incoming call

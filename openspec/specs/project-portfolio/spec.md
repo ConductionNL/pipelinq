@@ -107,6 +107,7 @@ driven passers openproject (`/admin/settings/progress_tracking`) and vikunja.
 - e2e: `tests/e2e/programme-portfolio.spec.ts`
 
 #### Scenario: An uncomputable progress is said, not shown as zero
+@e2e exclude covered by ProgrammePortfolioServiceTest::testAnUncomputableProgressIsSaid (phpunit): fromEffort without hours answers computable false, a null progress (no percentage) and a reason saying it cannot be computed.
 - **GIVEN** a project in `fromEffort` mode on an instance without humaniq
 - **WHEN** the project is read
 - **THEN** it reports that progress cannot be computed, and no percentage is shown
