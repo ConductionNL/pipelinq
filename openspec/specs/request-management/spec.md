@@ -117,10 +117,12 @@ The system MUST enforce allowed status transitions as defined in the transition 
 - **THEN** the system MUST update the status to `rejected` (terminal)
 
 #### Scenario: Invalid transition new to converted
+@e2e exclude covered by TicketLifecycleMatchesSpecTest::testANewRequestDoesNotConvertToACase (phpunit): the composed ticket lifecycle has no transition from new to converted, so OpenRegister refuses it.
 - **WHEN** user attempts to change a request's status from `new` to `converted`
 - **THEN** the system MUST reject the transition with a validation error listing allowed transitions
 
 #### Scenario: Invalid transition from terminal status
+@e2e exclude covered by TicketLifecycleMatchesSpecTest::testTerminalStatusesLeadNowhere (phpunit): completed, rejected and converted appear in no transition's from list, so completed to in_progress is refused.
 - **WHEN** user attempts to change a request's status from `completed` to `in_progress`
 - **THEN** the system MUST reject the transition indicating `completed` is terminal
 
