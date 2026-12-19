@@ -47,6 +47,7 @@ A blast that belongs to no campaign MUST be decorated exactly as it is today. Re
 - **THEN** `utm_source` is the campaign's, and `utm_medium` and `utm_campaign` keep their per-blast values
 
 #### Scenario: A blast without a campaign is unchanged
+@e2e exclude covered by CampaignLinkDecoratorTest::testABlastWithoutACampaignIsUnchanged and ::testAddsAllFourParametersToABareLink (phpunit): without a campaign the decorated link is the same as before, with utm_source email, utm_medium email, the blast slug as utm_campaign and the blast id as utm_content.
 
 - **WHEN** a blast has no `campaignId`
 - **THEN** the four parameters are `email`, `email`, the blast slug and the blast id, as before this change
@@ -91,6 +92,7 @@ A form made before forms named a destination SHALL get `lead` as its destination
 - **THEN** that contact is reused and only a lead and a touchpoint are written
 
 #### Scenario: A new landing page names its destination
+@e2e exclude covered by LandingPageProvisioningServiceTest::testTheRequestNamesTheLeadASubmitCreates (phpunit): the landing-page request's form destination is register pipelinq, schema lead, with the campaign fixed and a destination property for every form field.
 - **WHEN** a campaign asks for its landing page
 - **THEN** the request's form carries `destination` with register `pipelinq`, schema `lead`, a property for every form field, and the campaign as a fixed value
 

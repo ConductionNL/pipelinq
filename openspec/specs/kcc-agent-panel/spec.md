@@ -124,6 +124,7 @@ the administration overview SHALL warn while there is none.
   acting user, and nobody is the acting user afterwards
 
 #### Scenario: Without a service account nothing is mirrored
+@e2e exclude covered by CallMirrorTest::testWithoutAServiceAccountTheMirrorDoesNothingAndSaysSo (phpunit): without the background service account a ringing call mirrors nothing, the purge removes nothing, no OpenRegister call is made and two warnings are logged.
 
 - GIVEN no background service account is picked
 - WHEN a `ringing` `CallEvent` is mirrored and the retention job runs
@@ -179,6 +180,7 @@ ticket.
 - THEN the answer carries no call
 
 #### Scenario: An ended call is not incoming
+@e2e exclude covered by IncomingCallFinderTest::testEndedStaleAndForeignCallsAreNotIncoming (phpunit): an ended call (and stale, foreign, outbound or non-phone ones) gives an incoming-call answer with no call.
 
 - GIVEN a `ringing` and an `ended` `mirroredCall` of the same call
 - WHEN the agent's card asks for the incoming call

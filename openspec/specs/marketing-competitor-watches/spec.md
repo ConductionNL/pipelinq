@@ -10,6 +10,7 @@ Lets a marketer watch competitor feeds, sitemaps and pages without pipelinq runn
 Competitor watches MUST be driven by an OpenRegister flow: a `openregister.trigger-schedule` node into `pipelinq.competitor-watch-run` into `openregister.end`, shipped declaratively as `x-openregister-flows` on the `competitorWatch` schema. This change MUST add no `TimedJob` and no `QueuedJob` for watching. The flow MUST arrive disabled, per the engine's adoption contract, and its schedule node MUST carry an explicit `runAs`, because `TriggerScheduleNode` resolves that against the user manager and offers no owner fallback. `competitorWatch.schedule` stays on the object and decides which watches are due on a given firing, so one flow drives watches of different cadences.
 
 #### Scenario: The shipped flow is a schedule into our node
+@e2e exclude covered by CompetitorWatchFlowTest::testTheShippedFlowTriggersOnAScheduleAndCallsOurNode, ::testTheScheduleNodeCarriesAnExplicitRunAs and ::testTheFlowArrivesDisabled (phpunit): the one competitorWatch flow starts on openregister.trigger-schedule with a non-empty runAs, its next node is pipelinq.competitor-watch-run, and enabled is false.
 
 - **WHEN** the `competitorWatch` schema fragment is read
 - **THEN** it declares one flow whose trigger is `openregister.trigger-schedule` with a `runAs`, whose next node is `pipelinq.competitor-watch-run`, and whose `enabled` is false
@@ -30,6 +31,7 @@ Competitor watches MUST be driven by an OpenRegister flow: a `openregister.trigg
 A `competitorWatch.kind` MUST be one of `rss`, `sitemap`, `page`, `fediverse` or `search`. LinkedIn and Meta post data MUST NOT be read by any watch: no legitimate machine access to another organisation's posts exists on either network, and the exclusion is part of this specification rather than an unfilled gap. `search` MUST run through hermiq's web search and MUST return nothing, without failing the run, when hermiq is absent or its search provider is unconfigured.
 
 #### Scenario: The schema admits exactly the five kinds
+@e2e exclude covered by CompetitorWatchFlowTest::testTheKindEnumIsExactlyTheFiveSupportedKinds (phpunit): the competitorWatch kind enum is exactly rss, sitemap, page, fediverse, search and names none of linkedin, facebook, instagram, threads, meta.
 
 - **WHEN** the `competitorWatch` schema is read
 - **THEN** its `kind` enum is exactly `rss`, `sitemap`, `page`, `fediverse` and `search`, and names no network whose data cannot be obtained legitimately
@@ -49,6 +51,7 @@ A `competitorWatch.kind` MUST be one of `rss`, `sitemap`, `page`, `fediverse` or
 - **THEN** both yield two entries carrying title, link and published instant
 
 #### Scenario: A non-XML body is unparsable, not empty
+@e2e exclude covered by FeedWatchReaderTest::testANonXmlBodyIsUnparsable (phpunit): an HTML 404 page and an empty body parse to null (unparsable), not an empty entry list; returning [] for unloadable XML fails it.
 
 - **WHEN** an HTML error page is parsed as a feed
 - **THEN** the result is `unparsable` and no entries are claimed
@@ -63,6 +66,7 @@ A `competitorWatch.kind` MUST be one of `rss`, `sitemap`, `page`, `fediverse` or
 - **THEN** the first is reported as new, the second as changed, and the untouched ones as neither
 
 #### Scenario: A sitemap without dates does not re-report itself
+@e2e exclude covered by SitemapWatchReaderTest::testALocationWithoutLastmodIsUnchangedOnceSeen (phpunit): diffing a dateless sitemap against itself reports nothing new and nothing changed.
 
 - **WHEN** the same dateless sitemap is read twice
 - **THEN** the second read reports nothing
@@ -101,6 +105,7 @@ A `page` watch MUST take a CSS selector and compare only the fragment it selects
 `RelevanceScorer` MUST ask hermiq to score an event from 0 to 100 when `competitor.relevance` is on and hermiq is available. When hermiq is absent, its provider is unconfigured, or its answer is not a number in range, the event MUST be stored **without** a `relevanceScore`. It MUST NOT be stored with a score of zero, because an unscored event and an irrelevant one would then sort together and the unscored ones would never be read. Scoring MUST be off by default, because it sends a competitor's headline to the configured model. A scored event MUST be marked as agent-authored per ADR-088.
 
 #### Scenario: No hermiq means no score, not a zero
+@e2e exclude covered by RelevanceScorerTest::testLeavesTheEventUnscoredWithoutHermiq (phpunit): without hermiq the scorer returns no fields, so the event has no relevanceScore key.
 
 - **WHEN** an event is scored on an instance without hermiq
 - **THEN** the event carries no `relevanceScore` key at all
@@ -125,6 +130,7 @@ A `page` watch MUST take a CSS selector and compare only the fragment it selects
 - **THEN** none of them declares `IClientService` as a dependency
 
 #### Scenario: Absent OpenConnector is unavailable, not empty
+@e2e exclude covered by ConnectorEgressTest::testReportsUnavailableWithoutOpenConnector, ::testReportsNotConfiguredWithoutASourceId and ::testReportsRefusedOnANonTwoHundredStatus (phpunit): without OpenConnector the read is unavailable, without a source id not_configured, and a non-2xx answer refused.
 
 - **WHEN** a read is attempted with OpenConnector absent
 - **THEN** the result is `unavailable`, and a missing source id is `not_configured`, and a non-2xx answer is `refused`

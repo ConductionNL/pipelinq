@@ -118,6 +118,7 @@ class ListPublicControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame([], $this->attempts);
+		$this->assertStringContainsString(needle: 'Nieuwsbrief', haystack: $response->render(), message: 'The confirmation page names the list');
 	}//end testSuccessfulConfirmIsNotCounted()
 
 	/**

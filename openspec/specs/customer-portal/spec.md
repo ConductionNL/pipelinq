@@ -99,6 +99,7 @@ The portal MUST resolve the tenant of every request from server-trusted signals 
 - AND a request to `https://zuid.portal.example` serves tenant `zuid`
 
 #### Scenario: A tenant id in the query string is ignored
+@e2e exclude covered by PortalRequestGuardTest::testATenantIdInTheQueryOrBodyIsIgnored (phpunit): the tenant is resolved from the host alone and no query or body parameter is read.
 - GIVEN a request to the host of tenant `noord` with `?tenantId=zuid`
 - WHEN the portal resolves the tenant
 - THEN it serves tenant `noord`
@@ -143,6 +144,7 @@ The portal SHALL let a client submit a request with a subject, description, atta
 - AND the portal shows the request with its status
 
 #### Scenario: Internal notes stay internal
+@e2e exclude covered by PortalRequestServiceTest::testEveryAnswerToTheClientIsShownAndTheInternalNoteIsNot (phpunit): the portal detail lists exactly the two non-empty answers to the client and not the internal note.
 
 - GIVEN a request with two notes for the client and one internal note
 - WHEN the client opens the request in the portal
@@ -187,6 +189,7 @@ The portal SHALL list a client's own invoices, contracts, orders and quotes, new
 - THEN the three invoices are listed with number, date, amount and status, newest first
 
 #### Scenario: A bookkeeping invoice downloads as its PDF
+@e2e exclude covered by PortalDocumentLedgerPdfTest::testABookkeepingInvoiceDownloadsAsItsPdf and ::testAnInvoiceOutsideTheScopeIsRefusedBeforeAnyPdf (phpunit): a ledger invoice downloads as application/pdf named invoice-VF-2026-0042.pdf with the bookkeeping app's PDF body; an invoice outside the account answers 404 and no PDF is made.
 
 - GIVEN a client whose bookkeeping invoice VF-2026-0042 is listed in the portal
 - WHEN they download it
@@ -245,6 +248,7 @@ The portal SHALL let a client open a document from a link sent to them and sign 
 - AND the signed copy is stored with the record
 
 #### Scenario: Sending a quote for signing
+@e2e exclude covered by QuoteSigningRequesterTest::testTheQuoteGoesToTheRecipientToSign (phpunit): the quote's PDF copy (document 42) is raised as one signing request to filinq for the lead's recipient Ahmed Yilmaz, and the quote is saved with signingRequestId, signingStatus requested, signingSigner and signingRequestedAt.
 
 - GIVEN a lead with a sent quote that waits for the client, a contact or client with an email address, and the quote's PDF filed with the quote or the lead
 - WHEN the adviser chooses Send for signing on the lead

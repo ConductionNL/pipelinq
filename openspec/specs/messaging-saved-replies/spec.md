@@ -75,6 +75,7 @@ save buttons.)
 - AND the ticket status is awaiting customer
 
 #### Scenario: The customer reads the answer in portaliq
+@e2e exclude covered by PortalRequestServiceTest::testHandlerMessageShownAndInternalNotesHidden (phpunit): the portal detail of a request carries the handler's customerMessage (author handler) and the earlier reply, and not the internal notes.
 
 - GIVEN a request ticket with a message to the customer
 - WHEN the customer opens that request in portaliq

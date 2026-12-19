@@ -408,6 +408,7 @@ The admin page's Algemeen tab SHALL show a Feestdagenkalender section (board PqA
 - **AND** only the own day MUST offer Verwijderen
 
 #### Scenario: Choosing no national calendar
+@e2e exclude covered by HolidayListingTest::testNoNationalCalendarListsOnlyOwnDays (phpunit): with sla_default_holiday_calendar none the listing reports calendar none and only the tenant's own closing day.
 - **WHEN** the admin sets Nationale kalender to Geen
 - **THEN** `sla_default_holiday_calendar` MUST be `none` and the list MUST show only the own closing days
 
@@ -450,6 +451,7 @@ The set of recognised holiday calendars MUST be configurable without code change
 
 
 #### Scenario: Composite calendar (NL + BE)
+@e2e exclude covered by HolidayCalendarServiceTest::testCompositeCalendarUnion (phpunit): with nl-feestdagen-rijksoverheid,be-feestdagen the Belgian national day 21 July counts as a holiday, so the calendars are combined as a union.
 
 - **GIVEN** a tenant operates in both NL and BE and configures `holidayCalendar: "nl-feestdagen-rijksoverheid,be-feestdagen"`
 - **WHEN** the engine computes a deadline

@@ -28,6 +28,7 @@ or a template that is not pipelinq's, SHALL answer 404.
   names, with the quote's lines passed as the list `lines`
 
 #### Scenario: A schema without a document
+@e2e exclude covered by RecordDocumentControllerTest::testUnconfiguredSchemaHasNoDocument (phpunit): GET document for schema client with no template entry answers 404, and neither the reader nor filinq's render is called.
 
 - **GIVEN** `record_document_templates` has no entry for `client`
 - **WHEN** someone asks `GET /api/records/client/{id}/document`
