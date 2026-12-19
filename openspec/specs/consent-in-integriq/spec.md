@@ -81,6 +81,7 @@ On upgrade, pipelinq MUST migrate every `messagingConsentRecord` and `consentRec
 - @e2e exclude repair step path, covered by PHPUnit
 
 #### Scenario: integriq is missing at upgrade
+@e2e exclude covered by MigrateConsentToIntegriqTest::testIntegriqMissingMigratesNothingAndKeepsTheFlag (phpunit): without integriq the repair step migrates no rows and leaves consent.store unset, so pipelinq stays the store.
 
 - **GIVEN** an instance without integriq
 - **WHEN** pipelinq upgrades
@@ -106,12 +107,14 @@ After the cutover, pipelinq MUST decide every SMS, WhatsApp message, blast, jour
 - @e2e exclude background job path, covered by PHPUnit
 
 #### Scenario: A password reset is still sent without integriq
+@e2e exclude covered by IntegriqConsentClientTest::testAbsentIntegriqRefusesNonExemptAndPassesAccount (phpunit): without integriq an account message (password reset) is allowed to send while non-exempt categories are refused.
 
 - **GIVEN** an instance without integriq
 - **WHEN** a portal user asks for a password reset
 - **THEN** the mail is sent
 
 #### Scenario: A malformed answer lets an exempt message go without a link
+@e2e exclude covered by IntegriqConsentMalformedAnswerTest::testAMalformedSendLetsAnExemptMessageGoWithoutALink (phpunit): a text 'true' send for a besluit email sends without an unsubscribe link and logs authority-unavailable.
 
 - **GIVEN** integriq answers a `besluit` email with `send` set to the text `true`
 - **WHEN** pipelinq checks the send
@@ -119,6 +122,7 @@ After the cutover, pipelinq MUST decide every SMS, WhatsApp message, blast, jour
 - **AND** pipelinq logs the answer as `authority-unavailable`
 
 #### Scenario: A malformed answer refuses a non-exempt message
+@e2e exclude covered by IntegriqConsentMalformedAnswerTest::testAMalformedSendIsRefusedAsUnavailable (phpunit): a send of 1 for a marketing email is refused with authority-unavailable, no link, and one warning naming the channel and category.
 
 - **GIVEN** integriq answers a `marketing` email with `send` set to `1`
 - **WHEN** pipelinq checks the send
@@ -137,6 +141,7 @@ After the cutover, pipelinq MUST decide every SMS, WhatsApp message, blast, jour
 After the cutover, every opt-out and consent pipelinq records MUST go to integriq through `OptOutChangeRequestedEvent`. This covers STOP and START keywords, the consent buttons on a contact, a confirmed list subscription, the preference centre and a withdrawal by unsubscribe, complaint or admin removal. pipelinq MUST NOT write `messagingConsentRecord` or `consentRecord` objects after the cutover, except as a fallback when integriq refuses a write. A fallback write MUST be replayed to integriq.
 
 #### Scenario: STOP by SMS reaches integriq
+@e2e exclude covered by MessagingOptOutWiringTest::testStopBySmsReachesIntegriqAndWritesNoPipelinqRecord (phpunit): an SMS STOP leaves integriq one opted-out sms row with source keyword-stop and no messagingConsentRecord in pipelinq.
 
 - **WHEN** a contact sends `STOP` to pipelinq's SMS number
 - **THEN** integriq holds an `opted-out` row for that number on `sms` with source `keyword-stop`
@@ -148,6 +153,7 @@ After the cutover, every opt-out and consent pipelinq records MUST go to integri
 - **THEN** integriq holds an `opted-out` row with scope `list` for that address and list
 
 #### Scenario: A STOP is not lost when integriq refuses
+@e2e exclude covered by ConsentServiceTest::testARefusedStopIsKeptAndReplayed (phpunit): a STOP integriq refuses is stored opted-out in pipelinq and replayPending later hands it to integriq.
 
 - **GIVEN** integriq refuses a write
 - **WHEN** a contact sends `STOP`
@@ -164,6 +170,7 @@ A segment blast, an appointment mail and a fallback mail MUST carry integriq's u
 - **THEN** `{{unsubscribe_link}}` resolves to integriq's link and is not empty
 
 #### Scenario: An answer in the contact's own conversation is sent
+@e2e exclude covered by MessagingOptOutWiringTest::testAWhatsAppAnswerInsideTheSessionIsSentAsReply (phpunit): with a whatsapp channel opt-out and an inbound message inside the session, the agent's answer is sent with category reply.
 
 - **GIVEN** a contact with a channel opt-out on `whatsapp`
 - **AND** the contact sent a WhatsApp question within the session window
@@ -185,6 +192,7 @@ When a contact is erased, pipelinq MUST dispatch `OptOutChangeRequestedEvent` wi
 After the cutover, `ConsentService::latestState()` MUST derive the state from `OutboundSendDecisionRequestedEvent`. A refusal with code `opted-out` MUST read as `opted-out`. A decision where a consent matched MUST read as `opted-in`. Every other answer MUST read as `unknown`. pipelinq MUST NOT use a separate integriq event for this. Approved by Ruben on 2026-10-05.
 
 #### Scenario: An opt-out reads as opted-out
+@e2e exclude covered by ConsentServiceTest::testLatestStateIsDerivedFromTheDecision (phpunit): with an opted-out sms row in integriq latestState('contact-1', 'sms') reads opted-out.
 
 - **GIVEN** integriq holds an `opted-out` row for the contact's number on `sms`
 - **WHEN** the contact page asks `latestState()` for `sms`
@@ -197,6 +205,7 @@ After the cutover, `ConsentService::latestState()` MUST derive the state from `O
 - **THEN** it reads `opted-in`
 
 #### Scenario: No row reads as unknown
+@e2e exclude covered by ConsentServiceTest::testLatestStateIsDerivedFromTheDecision (phpunit): with no integriq row latestState('contact-1', 'sms') reads unknown.
 
 - **GIVEN** integriq holds no row for the contact's number on `sms`
 - **WHEN** the contact page asks `latestState()` for `sms`
