@@ -81,6 +81,7 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 
 - **WHEN** a query is "hoe kan ik een woo verzoek indienen" and a page's headings carry "woo verzoek indienen"
 - **THEN** the query is not a gap
+@e2e exclude covered by KeywordAnalysisServiceTest::testStopWordsAndShortTokensAreIgnored (phpunit)
 
 #### Scenario: No crawl reports itself as no crawl
 - **WHEN** `search.crawl_source` is empty and `GET /api/marketing/keyword-proposals` is read

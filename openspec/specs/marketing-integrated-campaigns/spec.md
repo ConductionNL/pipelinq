@@ -287,3 +287,4 @@ The customer audience of the segment builder MUST offer the field as "Last conta
 
 - **WHEN** a customer has no contact moment
 - **THEN** `pipelinqLastContactAt` resolves to nothing, and not to a date
+@e2e exclude covered by SegmentSignalServiceTest::testLastContactIsNullWithoutAContactMoment (phpunit)

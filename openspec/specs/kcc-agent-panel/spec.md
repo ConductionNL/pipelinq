@@ -184,6 +184,7 @@ ticket.
 - GIVEN a `ringing` and an `ended` `mirroredCall` of the same call
 - WHEN the agent's card asks for the incoming call
 - THEN the answer carries no call
+@e2e exclude covered by IncomingCallFinderTest::testEndedStaleAndForeignCallsAreNotIncoming (phpunit): a row with ended_at set is never answered as incoming
 
 #### Scenario: Opening a record from a mirrored call writes no ticket
 
