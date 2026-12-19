@@ -29,6 +29,7 @@ The `pipelinq`, `pipelinq-portal` and `sla` registers SHALL grant read, create, 
 When the app config `crm_group` names a group, pipelinq SHALL grant it on every register and schema verb that grants `sales`, after every import and when the setting is saved; a group that is replaced SHALL be taken out. A setting naming `authenticated`, `public`, `admin` or nothing SHALL grant nothing.
 
 #### Scenario: The KCC group reads the tickets
+@e2e exclude covered by RegisterAccessSyncTest::testTheSyncWritesTheRegistersAndTheirSchemas (phpunit): with crm_group zuiddrecht-kcc every staff verb written for the registers and the client, contact and ticket schemas carries zuiddrecht-kcc beside sales, and the portal schemas are not written.
 - **GIVEN** `crm_group` = `zuiddrecht-kcc`
 - **WHEN** the register is imported
 - **THEN** every verb that grants `sales` also grants `zuiddrecht-kcc`, and the portal schemas, which grant no staff, are untouched
@@ -54,6 +55,7 @@ When the app config `crm_read_group` names a group, pipelinq SHALL grant it `rea
 - **THEN** client, contact, ticket and partyIndicatorValue grant the group read and export, and no register and no other schema names it
 
 #### Scenario: Changing the setting removes the old group
+@e2e exclude covered by RegisterAccessSyncTest::testAChangedReadGroupIsTakenOutWhicheverWayItChanged and ::testNothingChangedReadsNothing (phpunit): a crm_read_group changed straight in app config from dossiq-medewerkers to zaakbehandelaars is swapped on the next sync, and a sync with nothing changed reads nothing.
 - **GIVEN** `dossiq-medewerkers` was applied
 - **WHEN** the setting changes to `zaakbehandelaars`, written straight to app config as an example set does
 - **THEN** the next sync (the background job, the settings save or the next import) takes `dossiq-medewerkers` out and grants `zaakbehandelaars`; while nothing changed, the job reads nothing

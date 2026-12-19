@@ -130,6 +130,7 @@ A `page` watch MUST take a CSS selector and compare only the fragment it selects
 - **THEN** none of them declares `IClientService` as a dependency
 
 #### Scenario: Absent OpenConnector is unavailable, not empty
+@e2e exclude covered by ConnectorEgressTest::testReportsUnavailableWithoutOpenConnector, ::testReportsNotConfiguredWithoutASourceId and ::testReportsRefusedOnANonTwoHundredStatus (phpunit): without OpenConnector the read is unavailable, without a source id not_configured, and a non-2xx answer refused.
 
 - **WHEN** a read is attempted with OpenConnector absent
 - **THEN** the result is `unavailable`, and a missing source id is `not_configured`, and a non-2xx answer is `refused`
