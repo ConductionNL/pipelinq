@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Repair;
 use OCA\Pipelinq\Service\SystemAccountAddressBook;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Creates the system account's default address book once.
@@ -55,6 +56,7 @@ class EnsureSystemAccountAddressBook implements IRepairStep {
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Give the Pipelinq system account an address book for the contacts of website forms';
 
@@ -69,6 +71,7 @@ class EnsureSystemAccountAddressBook implements IRepairStep {
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$result = $this->book->ensure();
 		$output->info('EnsureSystemAccountAddressBook: ' . $result . '.');
