@@ -400,6 +400,7 @@ The admin page's Algemeen tab SHALL show a Feestdagenkalender section (board PqA
 - **WHEN** a deadline under a policy with `holidayCalendar: nl-feestdagen-rijksoverheid` or `be-feestdagen` would fall on that day
 - **THEN** the day MUST be skipped
 - **AND** a policy with `holidayCalendar: none` MUST NOT skip it
+@e2e exclude covered by HolidayCalendarServiceTest::testAnOwnClosingDayAppliesToEveryCalendarButNone (phpunit): the day is a holiday under the Dutch, the Belgian and the composite calendar and not under none; deadline skipping reads this answer
 
 #### Scenario: The coming days are listed with their kind
 - **GIVEN** the default calendar is the Dutch national calendar and one own closing day is set

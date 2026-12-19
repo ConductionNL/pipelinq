@@ -43,6 +43,7 @@ A post that belongs to a campaign SHALL publish a link decorated with that campa
 - **GIVEN** a post with a link and no campaign
 - **WHEN** it is published
 - **THEN** the published link SHALL be byte-identical to the stored one
+@e2e exclude covered by SocialPostServiceTest::testAPostWithoutACampaignPublishesTheLinkUnchanged (phpunit)
 
 
 ### Requirement: Nothing Leaves the Instance Without a Human Approval
@@ -150,6 +151,7 @@ An account whose publish mode is `share` SHALL NOT be posted to. Its publication
 - **GIVEN** a publication in `awaiting_share`
 - **WHEN** its owner confirms they posted it, naming the address it landed on
 - **THEN** the publication SHALL be `shared` with that address and the moment they confirmed
+@e2e exclude covered by SocialAdvocacyServiceTest::testConfirmingAShareRecordsItAgainstTheOwner (phpunit)
 
 
 #### Scenario: Only the owner may confirm a share
