@@ -92,11 +92,8 @@ class TicketSenderParties {
 			return [];
 		}
 
-		return array_filter(
-			$parties,
-			static fn (string $value, string $key): bool => trim((string)($ticket[$key] ?? '')) === '',
-			ARRAY_FILTER_USE_BOTH
-		);
+		$unnamed = static fn (string $key): bool => trim((string)($ticket[$key] ?? '')) === '';
+		return array_filter($parties, $unnamed, ARRAY_FILTER_USE_KEY);
 
 	}//end patchFor()
 
@@ -121,10 +118,7 @@ class TicketSenderParties {
 
 		$contacts = $this->contactsWith(email: $email, candidates: array_unique([$email, trim($address)]));
 		if (count($contacts) > 1) {
-			$this->logger->warning(
-				'Pipelinq: a ticket sender matches more than one contact, the ticket is not linked',
-				['contacts' => array_keys($contacts)]
-			);
+			$this->logger->warning('Pipelinq: a ticket sender matches more than one contact, the ticket is not linked', ['contacts' => array_keys($contacts)]);
 		}
 
 		if (count($contacts) !== 1) {
