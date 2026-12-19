@@ -383,12 +383,14 @@ The system MUST handle large Nextcloud address books efficiently during search a
 - AND results MUST be merged across both types for comprehensive duplicate detection
 
 #### Scenario: Write-back sync is single-object, not batch
+@e2e exclude covered by ContactSyncControllerTest::testWriteBackReturnsTheResolvedContactsUid (phpunit): a write-back request syncs exactly one object, once, with the given objectType and objectId.
 - GIVEN a user has modified multiple clients in a session
 - WHEN each client is saved individually
 - THEN each write-back sync MUST operate on a single object at a time
 - AND the system MUST NOT attempt to batch-sync all objects (to avoid timeout or lock issues)
 
 #### Scenario: Batch import is sequential
+@e2e exclude covered by ContactSyncControllerTest::testEachImportCallHandsExactlyOneContactToTheService (phpunit): two imports are two controller calls, each handing one uid to the service and returning its own object.
 - GIVEN a user wants to import multiple Nextcloud contacts
 - WHEN the user selects and imports contacts one by one via the import dialog
 - THEN each import MUST be a separate API call to `/api/contacts-sync/import`

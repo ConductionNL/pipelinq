@@ -21,6 +21,7 @@ Deliver real-time notifications and a team-visible activity timeline for CRM eve
 Users MUST receive Nextcloud notifications when CRM actions directly affect them. Notifications are dispatched via `NotificationService.php` using Nextcloud's `OCP\Notification\IManager`.
 
 #### Scenario: Lead assignment notification
+@e2e exclude covered by NotificationServiceTest::testNotifyAssignmentSendsForLead (phpunit): a lead assignment notifies the new assignee once with subject lead_assigned; NotifierSubjectGoldenTest::testGolden (phpunit) pins the text 'Lead assigned: {title}' and the #/leads/{id} link.
 - GIVEN a user assigns a lead to another user
 - WHEN the lead is saved with a new assignee
 - THEN the new assignee MUST receive a notification with subject "Lead assigned: {title}"
@@ -28,6 +29,7 @@ Users MUST receive Nextcloud notifications when CRM actions directly affect them
 - AND if the previous assignee is different, no notification is sent to them (only the new assignee is notified)
 
 #### Scenario: Request assignment notification
+@e2e exclude covered by NotificationServiceTest::testNotifyAssignmentSendsForRequest (phpunit): a request assignment notifies the new assignee once with subject request_assigned; NotifierSubjectGoldenTest::testGolden (phpunit) pins the text 'Request assigned: {title}'; NotifierAssignmentMessageTest::testTheLinkOpensTheDetailViewOfTheEntityType pins the #/requests/{id} link.
 - GIVEN a user assigns a request to another user
 - WHEN the request is saved with a new assignee
 - THEN the new assignee MUST receive a notification with subject "Request assigned: {title}"
@@ -46,11 +48,13 @@ Users MUST receive Nextcloud notifications when CRM actions directly affect them
 - AND the notification subject MUST include the new stage name
 
 #### Scenario: Self-action does not notify
+@e2e exclude covered by NotificationServiceTest::testNotifyAssignmentSkipsSelfAssignment (phpunit): author equal to assignee creates no notification (same for stage change, status change and note added in the sibling skip-self tests).
 - GIVEN a user performs an action on their own item (self-assign, add own note, change own lead's stage)
 - THEN NO notification MUST be sent to that user
 - AND this is enforced by the `if ($author === $assigneeUserId) return;` check in `NotificationService`
 
 #### Scenario: Notification links to correct view
+@e2e exclude covered by NotifierAssignmentMessageTest::testTheLinkOpensTheDetailViewOfTheEntityType (phpunit): lead, request, client and contact notifications link to #/{type}s/{id}.
 - GIVEN a notification is received for any CRM event
 - WHEN the user clicks the notification in the notification center
 - THEN they MUST be navigated to the relevant detail view in Pipelinq
@@ -130,23 +134,27 @@ Users MUST be able to configure which types of CRM notifications they receive vi
 Notifications MUST be properly localized and formatted for display in the Nextcloud notification center.
 
 #### Scenario: Localized notification text
+@e2e exclude covered by NotifierRecipientLanguageTest::testALeadAssignmentReadsInTheRecipientsDutch (phpunit): the notifier resolves the recipient's language and the lead assignment reads in Dutch.
 - GIVEN a user's language is set to Dutch (nl)
 - WHEN they receive a Pipelinq notification
 - THEN the notification text MUST be in Dutch
 - AND this is handled by `Notifier.php` using `$this->l10nFactory->get(Application::APP_ID, $languageCode)`
 
 #### Scenario: Rich notification subject
+@e2e exclude covered by NotifierSubjectGoldenTest::testGolden (phpunit): each entity subject sets a rich subject with the title as a highlight parameter.
 - GIVEN a notification references a lead or request
 - WHEN displayed in the notification center
 - THEN the entity title MUST be shown as a rich parameter (bold/linked text)
 - AND the rich parameter MUST use the `highlight` type for visual emphasis
 
 #### Scenario: Notification icon
+@e2e exclude covered by NotifierSubjectGoldenTest::testGolden (phpunit): every rendered notification sets the app-dark.svg icon URL.
 - GIVEN any Pipelinq notification
 - WHEN displayed in the notification center
 - THEN the Pipelinq app icon MUST be shown (via `IURLGenerator::imagePath` for `app-dark.svg`)
 
 #### Scenario: Notification subject formatting
+@e2e exclude covered by NotifierSubjectGoldenTest::testGolden (phpunit): each of the five subjects renders its title and context text, and an unknown subject throws UnknownNotificationException.
 - GIVEN the five notification subjects: `lead_assigned`, `request_assigned`, `lead_stage_changed`, `request_status_changed`, `note_added`
 - WHEN each is rendered by the `Notifier`
 - THEN each MUST produce human-readable text including the entity title and relevant context (stage name, author name)

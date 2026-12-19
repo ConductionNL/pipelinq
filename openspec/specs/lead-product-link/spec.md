@@ -76,12 +76,14 @@ The system MUST provide a LeadProduct entity (line item) stored as an OpenRegist
 The system MUST auto-calculate a lead's value from its line items, while preserving the ability to manually override the value.
 
 #### Scenario: Lead value from line items
+@e2e exclude covered by LineRollUpTest::testALeadLineWritesTheLeadValue (phpunit): a lead line whose server total is 3000 writes value and calculatedValue 3000 on the lead.
 - GIVEN a lead with LeadProduct line items totaling EUR 5,000
 - WHEN the user views the lead detail
 - THEN the lead's displayed value MUST show EUR 5,000
 - AND the value MUST reflect the sum of all line item totals
 
 #### Scenario: Lead value with no line items
+@e2e exclude covered by LineRollUpTest::testALeadWithoutLinesKeepsItsTypedValue (phpunit): with no lines the roll-up patches nothing, so the typed value stays.
 - GIVEN a lead with no LeadProduct line items
 - WHEN the user views the lead detail
 - THEN the lead's value MUST remain as the manually entered value
