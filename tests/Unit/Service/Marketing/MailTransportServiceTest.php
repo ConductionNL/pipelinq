@@ -736,4 +736,32 @@ class MailTransportServiceTest extends TestCase {
 		$this->assertSame('<p>Beste ,</p>', $sent[2]['html']);
 	}//end testSendOneDeliveryGreetsTheRecipientByTheirPreferredName()
 
+	/**
+	 * Scenario "Transport at its daily limit refuses further sends": at
+	 * 100 of 100 the delivery is not sent, is stored failed with the
+	 * limit-reached reason logged, and sentToday stays at 100.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/marketing-mail-transports/spec.md
+	 */
+	public function testATransportAtItsLimitFailsTheDeliveryAndKeepsItsCount(): void {
+		$transport = [
+			'uuid' => 'transport-full',
+			'kind' => 'instance',
+			'dailyLimit' => 100,
+			'sentToday' => 100,
+			'dailyLimitResetAt' => gmdate('Y-m-d\TH:i:s\Z'),
+		];
+		$this->objectService->store['transport-full'] = $transport;
+		$this->mailer->expects($this->never())->method('send');
+		$this->logger->expects($this->once())->method('info')
+			->with('MailTransportService.sendOneDelivery: transport at its daily limit', ['transportId' => 'transport-full']);
+
+		$result = $this->service->sendOneDelivery(['uuid' => 'd-9', 'email' => 'user@example.com'], ['subject' => 'Hi', 'bodyHtml' => '<p>hi</p>'], $transport);
+
+		$this->assertFalse($result);
+		$this->assertSame('failed', $this->objectService->store['d-9']['status']);
+		$this->assertSame(100, $this->objectService->store['transport-full']['sentToday']);
+	}//end testATransportAtItsLimitFailsTheDeliveryAndKeepsItsCount()
 }//end class
