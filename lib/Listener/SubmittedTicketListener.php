@@ -41,7 +41,6 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * A new ticket with a reporter address: its contact and client before the save.
@@ -106,7 +105,7 @@ class SubmittedTicketListener implements IEventListener {
 				// Merge, never replace: another listener may already have modified the data.
 				$event->setModifiedData(array_merge($event->getModifiedData(), $patch));
 			}
-		} catch (Throwable $e) {
+		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Pipelinq: a submitted ticket could not get its contact or client',
 				['ticket' => (string)$entity->getUuid(), 'reason' => $e->getMessage()]
