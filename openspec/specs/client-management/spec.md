@@ -1603,6 +1603,7 @@ The system SHALL let a user search an international company register by name and
 - AND Create organisation makes an organisation client with the registered name, address, place, country and registration number, and opens its page, where the user can change them
 
 #### Scenario: A search the register cannot take is refused
+@e2e exclude covered by ProspectAbroadRefusalReasonTest::testARefusedSearchNamesItsReasonAndAsksNothing (phpunit): no name, NL or an uncovered country answers 400 with the reason as message and search() is never called.
 
 - GIVEN a user on the Prospects page
 - WHEN they search without a name, or for a country the search does not cover (the Netherlands is looked up in the KVK)
@@ -1656,6 +1657,7 @@ The admin page MUST offer an "Eigen klantvelden" section after Relatietypen list
 - **THEN** the save is refused with "The client schema already has a field with this name." and the schema is unchanged
 
 #### Scenario: A re-import keeps the fields
+@e2e exclude covered by ConfigFileLoaderServiceTest::testTheStoredClientFieldsSurviveAnImport (phpunit): loading the register config merges the stored contractnummer field into the client schema properties.
 
 - **GIVEN** a stored field "Contractnummer"
 - **WHEN** the register is imported again after an update

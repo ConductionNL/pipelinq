@@ -308,7 +308,6 @@ covers the difference. Balance tracking MUST be immutable (ledger entries only).
 **Files**: `pipelinq/app/Service/GiftCardService.php`
 
 #### Scenario: Full balance consumption (REQ-LOY-007-01)
-@e2e exclude covered by GiftCardLedgerEntryTest::testAFullRedemptionDepletesTheCardAndLedgersARedeem (phpunit): redeeming 50 from a 50 card leaves balance 0 and status depleted, with a redeem transaction of amount 50 and balanceAfter 0
 
 - GIVEN a gift card with currentBalans EUR 50
 - AND a POS transaction of EUR 50
@@ -319,7 +318,6 @@ covers the difference. Balance tracking MUST be immutable (ledger entries only).
 - AND status MUST change to "depleted"
 
 #### Scenario: Partial balance consumption with remainder (REQ-LOY-007-02)
-@e2e exclude covered by GiftCardServiceRedeemGoldenTest::testPartialRedemption (phpunit): redeeming part of the balance keeps the card active with the remainder and records a partial_redeem transaction with amount and balanceAfter
 
 - GIVEN a gift card with currentBalans EUR 50
 - AND a POS transaction of EUR 30

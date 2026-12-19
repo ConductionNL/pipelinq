@@ -303,6 +303,7 @@ The system MUST support converting a request into a case via OpenRegister's sema
 - **AND** the status MUST show as "Converted to case"
 
 #### Scenario: Convert from invalid status
+@e2e exclude covered by SemanticHandoffControllerTest::testConvertInvalidStatus (phpunit): converting a request with status new answers 409 invalid-status and never calls the handoff.
 
 - **WHEN** user attempts to convert a request with status `new`
 - **THEN** the system MUST prevent the action indicating conversion is only available from `in_progress`
@@ -348,6 +349,7 @@ The system MUST enforce validation rules for request data integrity.
 - **THEN** the system MUST reject with specific error listing allowed transitions, such as "Van Opgelost naar Nieuw mag niet. Toegestaan vanuit Opgelost: Heropend, Gesloten."
 
 #### Scenario: Priority must be a valid value
+@e2e exclude covered by RequestTicketSchemaValidationTest::testAPriorityOutsideTheFourLevelsIsRefused (phpunit): low/normal/high/urgent validate and priority critical is refused by the ticket schema.
 - **WHEN** priority is not one of `low`, `normal`, `high`, `urgent`
 - **THEN** the system MUST reject with a validation error
 
@@ -371,6 +373,7 @@ is no queue record to point at and no queue column to render.
 - **AND** it appears on no agent's `/my-work`
 
 #### Scenario: A request functions with no queue field at all
+@e2e exclude covered by RequestTicketSchemaValidationTest::testARequestCarriesNoQueueProperty (phpunit): the ticket schema declares no queue property and a request without one validates.
 
 - **WHEN** a request is created
 - **THEN** it carries no `queue` property
@@ -806,6 +809,7 @@ The system MUST display all contactmomenten linked to a request on the request d
 When a request is converted with `informCustomer`, the request MUST get an answer to the customer that names the new case's number, and its handler when known. The answer MUST be appended to `portalAnswers` like any other answer.
 
 #### Scenario: Sanne hears her request is now a case
+@e2e exclude covered by SemanticHandoffControllerTest::testConvertCanInformTheCustomerOfTheCaseNumber (phpunit): converting with informCustomer appends an answer naming case 2026-4890 to the request's portalAnswers.
 - GIVEN Sanne's request is converted to case 2026-4890 with "Klant informeren in Mijn Zuiddrecht" ticked
 - THEN her request reads "Uw verzoek is nu zaak 2026-4890. U kunt de zaak volgen op uw persoonlijke pagina." in Mijn Zuiddrecht
 
