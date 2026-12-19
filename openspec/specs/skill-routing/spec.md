@@ -112,11 +112,13 @@ The system SHALL suggest agents for assignment based on skill match and current 
 - **THEN** the system SHALL still allow manual assignment to any agent
 
 #### Scenario: Agent at capacity excluded
+@e2e exclude covered by RoutingControllerTest::testGetSuggestionsExcludesAgentsAtCapacity (phpunit): bob at his maxConcurrent is left out of the suggestions and atCapacity answers 1 for the note.
 - **WHEN** agent "jan.devries" has maxConcurrent 5 and currently has 5 open assigned items
 - **THEN** "jan.devries" SHALL NOT appear in routing suggestions
 - **THEN** a note SHALL indicate "1 matching agent at capacity"
 
 #### Scenario: Unavailable agent excluded
+@e2e exclude covered by RoutingControllerTest::testGetSuggestionsExcludesUnavailableAgents (phpunit): with bob's profile isAvailable false the suggestions hold only alice.
 - **WHEN** agent "jan.devries" has isAvailable set to false
 - **THEN** "jan.devries" SHALL NOT appear in routing suggestions
 

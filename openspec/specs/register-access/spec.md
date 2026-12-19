@@ -15,6 +15,7 @@ The `pipelinq`, `pipelinq-portal` and `sla` registers SHALL grant read, create, 
 - **THEN** OpenRegister returns no objects
 
 #### Scenario: The website form and the service accounts keep working
+@e2e exclude covered by RegisterAccessDeclaredTest::testServiceAccountsAndTheWebFormKeepTheirGrants (phpunit): the messaging service account keeps create and update on ticket and the channel schemas, the portal service account keeps its portal schemas, and the public lead create stays for the website form.
 - **GIVEN** the closed registers
 - **WHEN** an anonymous visitor submits the website form, a provider webhook writes as the messaging account, or the portal writes as the portal account
 - **THEN** their grants are unchanged, and the web form intake, which writes as `pipelinq-system`, is granted through `user:pipelinq-system`

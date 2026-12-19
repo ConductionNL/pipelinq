@@ -46,6 +46,7 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 - **THEN** it is not returned, and one with a lower click-through at the same position is
 
 #### Scenario: The expected rate is interpolated between integer positions
+@e2e exclude covered by ExpectedCtrCurveTest::testInterpolatesBetweenTwoIntegerPositions and ::testIsFlatBeyondPositionTwenty (phpunit): position 10.5 answers the midpoint of the values for 10 and 11, and positions past 20 answer the tail value.
 
 - **WHEN** the curve is asked for position 10.5
 - **THEN** it answers the midpoint of its values for 10 and 11, and any position above 20 answers the tail value
