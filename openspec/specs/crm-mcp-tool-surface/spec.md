@@ -227,6 +227,7 @@ discipline). A denied write SHALL return `forbidden`, an invalid call
 - **AND** `pipelinq.createTicket` accepts the subtypes `request` and `complaint` only, contactmomenten staying `pipelinq.logContactmoment`'s job
 
 #### Scenario: Update lead maintains the stage-entry invariant
+@e2e exclude covered by LeadServiceTest::testUpdateLeadStageChangeStampsStageEnteredAt (phpunit): updateLead with a changed stage saves through saveObject with the stage and stageEnteredAt set to the write time; testUpdateLeadWithoutStageChangeKeepsStageEnteredAt leaves stageEnteredAt untouched when the stage does not change.
 
 
 - **WHEN** the assistant invokes `pipelinq.updateLead` with a lead `id` and a changed `stage`
