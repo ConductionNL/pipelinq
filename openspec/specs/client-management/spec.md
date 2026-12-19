@@ -1638,7 +1638,6 @@ The system SHALL show a property that an administrator adds to the client schema
 The admin page MUST offer an "Eigen klantvelden" section after Relatietypen listing each custom client field with its label, its type and its details in words. An administrator MUST be able to add a field with a label and a type (text, choice, date or number), a maximum length for text and the options of a choice. Saving MUST write the field as a property of the client schema in OpenRegister, with the label as its title, before the field list is stored, so a refused schema save stores nothing. A choice MUST be facetable. A field's key MUST be made from its label and MUST NOT be a property the client schema already carries for something else. Editing a field MUST keep its key, so stored values stay. A re-import of the register MUST keep the fields. Only an administrator may read or change the list.
 
 #### Scenario: Admin adds a text field
-@e2e exclude covered by ClientCustomFieldServiceTest::testAddingWritesTheSchemaAndStoresTheField (phpunit): adding Contractnummer as text/50 writes contractnummer {type string, title Contractnummer, maxLength 50} on the client schema.
 
 - **GIVEN** an administrator on Algemeen > Eigen klantvelden
 - **WHEN** they add "Contractnummer" as Tekst with at most 50 characters
@@ -1647,14 +1646,12 @@ The admin page MUST offer an "Eigen klantvelden" section after Relatietypen list
 - **AND** the field shows on the client form and the client detail page
 
 #### Scenario: Admin adds a choice
-@e2e exclude covered by ClientCustomFieldsTest::testEachTypeBecomesItsProperty (phpunit): a choice field becomes a string property with the options as enum and facetable true.
 
 - **WHEN** an administrator adds "Accountniveau" as Keuzelijst with options "Brons, Zilver, Goud, Platina"
 - **THEN** the client schema carries `accountniveau` with that enum and facetable true
 - **AND** the table lists the options and says the field can be filtered and sorted in the client list
 
 #### Scenario: A key the schema already uses is refused
-@e2e exclude covered by ClientCustomFieldTakenKeyTest::testAnEmailFieldIsRefusedWithItsMessage (phpunit): adding "Email" throws 409 "The client schema already has a field with this name." and the schema is neither saved nor changed.
 
 - **WHEN** an administrator adds a field labelled "Email"
 - **THEN** the save is refused with "The client schema already has a field with this name." and the schema is unchanged
