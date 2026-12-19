@@ -77,6 +77,7 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 - **THEN** the query is a gap, and it stops being one once a page's headings carry all three terms
 
 #### Scenario: Short tokens and stop words do not decide a gap
+@e2e exclude covered by KeywordAnalysisServiceTest::testStopWordsAndShortTokensAreIgnored (phpunit): the query hoe kan ik een woo verzoek indienen against headings Woo verzoek indienen yields no gap; keeping stop words and short tokens fails it.
 
 - **WHEN** a query is "hoe kan ik een woo verzoek indienen" and a page's headings carry "woo verzoek indienen"
 - **THEN** the query is not a gap
