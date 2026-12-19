@@ -95,6 +95,7 @@ The register descriptor (`pipelinq_register.json` and `register.d/*.json`) SHALL
 
 
 #### Scenario: A failed load leaves the step open
+@e2e exclude covered by SetupControllerDemoDataTest::testAFailedCardLoadLeavesTheStepOpen (phpunit): when the seed fails the response reports success false with the reason and no configuration value is written; ignoring the failure fails it.
 
 - GIVEN the seed fails
 - WHEN the administrator clicks Load

@@ -79,6 +79,7 @@ most 20 of them. One event SHALL write at most one record.
 - THEN the record no longer exists
 
 #### Scenario: A hostile event stays inside the schema
+@e2e exclude covered by CallMirrorTest::testAHostileEventStaysInsideTheRealSchema (phpunit): for hostile events (control characters, a non E.164 number, 200 open cases) one row is written that the real mirroredCall schema validates, with at most 20 open cases that carry only reference and source; lifting the case cap fails it.
 
 - GIVEN a `CallEvent` whose caller name carries control characters, whose
   number is not E.164, and whose 200 open cases each carry a party beside
