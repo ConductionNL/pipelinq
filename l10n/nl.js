@@ -11556,7 +11556,11 @@ OC.L10N.register(
         "Action label": "Tekst van de actie",
         "The words of the one action beside the person, such as Plan een gesprek.": "De woorden van de ene actie naast de persoon, zoals Plan een gesprek.",
         "Action link": "Link van de actie",
-        "Where the action goes: a portal path such as /aanvragen, or a mailto:, tel: or https: link.": "Waar de actie naartoe gaat: een portaalpad zoals /aanvragen, of een mailto:-, tel:- of https:-link."
+        "Where the action goes: a portal path such as /aanvragen, or a mailto:, tel: or https: link.": "Waar de actie naartoe gaat: een portaalpad zoals /aanvragen, of een mailto:-, tel:- of https:-link.",
+        "External key": "Externe sleutel",
+        "External system": "Extern systeem",
+        "The name of the tool the record was imported from. Empty for a record made in Pipelinq.": "De naam van het systeem waaruit het record is geïmporteerd. Leeg voor een record dat in Pipelinq is gemaakt.",
+        "The record's key in the tool it was imported from, such as SALES-12. Together with the external system it identifies the source record, so a repeated import updates instead of duplicating.": "De sleutel van het record in het systeem waaruit het is geïmporteerd, zoals SALES-12. Samen met het externe systeem wijst die het bronrecord aan, zodat een herhaalde import bijwerkt in plaats van dubbel aanmaakt."
     },
     "nplurals=2; plural=(n != 1);"
 )

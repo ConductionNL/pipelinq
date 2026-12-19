@@ -11986,6 +11986,10 @@
         "Action label": "Action label",
         "The words of the one action beside the person, such as Plan een gesprek.": "The words of the one action beside the person, such as Plan een gesprek.",
         "Action link": "Action link",
-        "Where the action goes: a portal path such as /aanvragen, or a mailto:, tel: or https: link.": "Where the action goes: a portal path such as /aanvragen, or a mailto:, tel: or https: link."
+        "Where the action goes: a portal path such as /aanvragen, or a mailto:, tel: or https: link.": "Where the action goes: a portal path such as /aanvragen, or a mailto:, tel: or https: link.",
+        "External key": "External key",
+        "External system": "External system",
+        "The name of the tool the record was imported from. Empty for a record made in Pipelinq.": "The name of the tool the record was imported from. Empty for a record made in Pipelinq.",
+        "The record's key in the tool it was imported from, such as SALES-12. Together with the external system it identifies the source record, so a repeated import updates instead of duplicating.": "The record's key in the tool it was imported from, such as SALES-12. Together with the external system it identifies the source record, so a repeated import updates instead of duplicating."
     }
 }
