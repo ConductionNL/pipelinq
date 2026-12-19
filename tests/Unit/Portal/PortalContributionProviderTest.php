@@ -612,9 +612,10 @@ final class PortalContributionProviderTest extends TestCase {
 
 				// Field-projected collections: every whitelisted read field must
 				// exist on the schema, else projection silently drops a column.
+				// The two envelope moments portaliq keeps on request are no schema property.
 				foreach (($collection['fields'] ?? []) as $field) {
 					$this->assertContains($field,
-						$schemaProperties[$schema],
+						[...$schemaProperties[$schema], '@self.updated', '@self.created'],
 						"Projected field '{$field}' must exist on schema '{$schema}'"
 					);
 				}
