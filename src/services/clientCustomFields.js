@@ -177,7 +177,7 @@ export function customClientFields(schema) {
 		if (kind === null) {
 			continue
 		}
-		fields.push(fieldOf(key, property, kind))
+		fields.push(fieldOf({ key, property, kind }))
 	}
 	return fields
 }
@@ -185,13 +185,11 @@ export function customClientFields(schema) {
 /**
  * One added field as the form and the page draw it.
  *
- * @param {string} key The property name.
- * @param {object} property The schema property.
- * @param {string} kind The input it asks for.
+ * @param {{key: string, property: object, kind: string}} added The property name, the schema property and the input it asks for.
  * @return {{key: string, label: string, kind: string, options: string[], description: string}} The field.
  * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
  */
-function fieldOf(key, property, kind) {
+function fieldOf({ key, property, kind }) {
 	return {
 		key,
 		label:

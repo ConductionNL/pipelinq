@@ -221,12 +221,7 @@ trait PortalClientCollections {
 			// 'Je team bij Conduction'). Account owner, lifecycle, segment,
 			// notes, churn risk and the other back-office fields stay
 			// server-side; `portalTeam` is written for the client on purpose.
-			'fields' => [
-				'name',
-				'address',
-				'email',
-				'portalTeam',
-			],
+			'fields' => ['name', 'address', 'email', 'portalTeam'],
 		];
 	}//end clientOrganisationCollection()
 
