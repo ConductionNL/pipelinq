@@ -97,7 +97,10 @@ class TicketFollowerNamesListenerTest extends TestCase {
 
 		$this->listener()->handle($event);
 
-		$this->assertSame(['followerNames' => ['Fatima el Idrissi', 'Bram Kok']], $event->getModifiedData());
+		$this->assertSame(
+			['followerNames' => ['Fatima el Idrissi', 'Bram Kok'], 'reporterName' => 'Fatima el Idrissi'],
+			$event->getModifiedData()
+		);
 	}//end testTheReporterAndTheFollowersAreNamed()
 
 	/**
@@ -122,12 +125,12 @@ class TicketFollowerNamesListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoClientNamesNobody(): void {
-		$stored = ['contact' => 'c-fatima', 'followerNames' => ['Fatima el Idrissi']];
+		$stored = ['contact' => 'c-fatima', 'followerNames' => ['Fatima el Idrissi'], 'reporterName' => 'Fatima el Idrissi'];
 		$event  = new ObjectUpdatingEvent($this->entity('40', array_merge($stored, ['title' => 'x'])), $this->entity('40', $stored));
 
 		$this->listener()->handle($event);
 
-		$this->assertSame(['followerNames' => []], $event->getModifiedData());
+		$this->assertSame(['followerNames' => [], 'reporterName' => ''], $event->getModifiedData());
 	}//end testNoClientNamesNobody()
 
 	/**
@@ -136,7 +139,12 @@ class TicketFollowerNamesListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingIsWrittenWhenNothingChanges(): void {
-		$stored = ['client' => 'org-1', 'contact' => 'c-fatima', 'followerNames' => ['Fatima el Idrissi']];
+		$stored = [
+			'client'        => 'org-1',
+			'contact'       => 'c-fatima',
+			'followerNames' => ['Fatima el Idrissi'],
+			'reporterName'  => 'Fatima el Idrissi',
+		];
 		foreach ([
 			new ObjectUpdatingEvent($this->entity('40', array_merge($stored, ['title' => 'Nieuw'])), $this->entity('40', $stored)),
 			new ObjectCreatingEvent($this->entity('40', ['title' => 'Vraag'])),
@@ -149,4 +157,17 @@ class TicketFollowerNamesListenerTest extends TestCase {
 		$this->listener()->handle(new Event());
 		$this->addToAssertionCount(1);
 	}//end testNothingIsWrittenWhenNothingChanges()
+
+	/**
+	 * A reporter of another client is not named, also not as reporter.
+	 *
+	 * @return void
+	 */
+	public function testAReporterOfAnotherClientIsNotNamed(): void {
+		$event = new ObjectCreatingEvent($this->entity('40', ['client' => 'org-1', 'contact' => 'c-eva']));
+
+		$this->listener()->handle($event);
+
+		$this->assertSame([], $event->getModifiedData());
+	}//end testAReporterOfAnotherClientIsNotNamed()
 }//end class
