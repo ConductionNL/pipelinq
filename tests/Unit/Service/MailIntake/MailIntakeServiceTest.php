@@ -17,6 +17,7 @@ use OCA\Pipelinq\Service\EmailMatchService;
 use OCA\Pipelinq\Service\InboundTicketService;
 use OCA\Pipelinq\Service\MailIntake\MailIntakeAccounts;
 use OCA\Pipelinq\Service\MailIntake\MailIntakeReader;
+use OCA\Pipelinq\Service\MailIntake\MailIntakeSender;
 use OCA\Pipelinq\Service\MailIntake\MailIntakeService;
 use OCA\Pipelinq\Service\MailMessageKey;
 use OCA\Pipelinq\Service\Support\TicketSenderParties;
@@ -179,7 +180,7 @@ final class MailIntakeServiceTest extends TestCase {
 		$service = new MailIntakeService(
 			accounts: $this->accounts,
 			reader: $this->reader,
-			matcher: $this->matcher,
+			sender: new MailIntakeSender($this->matcher),
 			intake: $intake,
 			appConfig: $this->config
 		);
@@ -229,7 +230,7 @@ final class MailIntakeServiceTest extends TestCase {
 		return new MailIntakeService(
 			accounts: $this->accounts,
 			reader: $this->reader,
-			matcher: $this->matcher,
+			sender: new MailIntakeSender($this->matcher),
 			intake: $this->intake,
 			appConfig: $this->config
 		);
@@ -309,10 +310,9 @@ final class MailIntakeServiceTest extends TestCase {
 		return new MailIntakeService(
 			accounts: $this->accounts,
 			reader: $this->reader,
-			matcher: $this->matcher,
+			sender: new MailIntakeSender($this->matcher, new TicketSenderParties($store, $this->createMock(LoggerInterface::class))),
 			intake: $this->intake,
-			appConfig: $this->config,
-			senders: new TicketSenderParties($store, $this->createMock(LoggerInterface::class))
+			appConfig: $this->config
 		);
 	}
 }

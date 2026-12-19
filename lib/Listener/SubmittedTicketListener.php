@@ -40,7 +40,6 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use Override;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -56,18 +55,15 @@ class SubmittedTicketListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * The sender lookup is resolved from the container only for a ticket with
-	 * a reporter address: this listener runs on every object create.
-	 *
-	 * @param IAppConfig         $appConfig App config, source of the ticket schema id.
-	 * @param ContainerInterface $container Resolves the sender lookup.
-	 * @param LoggerInterface    $logger    PSR logger.
+	 * @param IAppConfig          $appConfig App config, source of the ticket schema id.
+	 * @param TicketSenderParties $senders   The one contact with the reporter's address, and its client.
+	 * @param LoggerInterface     $logger    PSR logger.
 	 *
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly ContainerInterface $container,
+		private readonly TicketSenderParties $senders,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -105,7 +101,7 @@ class SubmittedTicketListener implements IEventListener {
 		}
 
 		try {
-			$patch = $this->patchFor(ticket: $ticket, parties: $this->container->get(TicketSenderParties::class)->partiesFor(address: $email));
+			$patch = $this->patchFor(ticket: $ticket, parties: $this->senders->partiesFor(address: $email));
 			if ($patch !== []) {
 				// Merge, never replace: another listener may already have modified the data.
 				$event->setModifiedData(array_merge($event->getModifiedData(), $patch));

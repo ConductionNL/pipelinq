@@ -14,7 +14,6 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\Pipelinq\Listener\SubmittedTicketListener;
 use OCA\Pipelinq\Service\Support\TicketSenderParties;
-use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -47,9 +46,7 @@ class SubmittedTicketListenerTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'ticket_schema') ? '40' : $default
 		);
 		$logger = ($logger ?? $this->createMock(LoggerInterface::class));
-		$services = new FakeContainer(services: [TicketSenderParties::class => new TicketSenderParties($this->store, $logger)]);
-
-		return new SubmittedTicketListener($config, $services, $logger);
+		return new SubmittedTicketListener($config, new TicketSenderParties($this->store, $logger), $logger);
 	}//end listener()
 
 	/**
