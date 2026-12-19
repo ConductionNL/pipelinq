@@ -207,6 +207,51 @@ class NotificationServiceTest extends TestCase {
 	}//end testNotifyStatusChangeSkipsSelf()
 
 	/**
+	 * A status change the assignee made themselves notifies nobody, even with the category switched on.
+	 *
+	 * @return void
+	 */
+	public function testASelfStatusChangeNotifiesNobodyWithTheCategoryOn(): void {
+		$this->config->method('getUserValue')->willReturn('true');
+		$this->notificationManager->expects($this->never())->method('createNotification');
+		$this->notificationManager->expects($this->never())->method('notify');
+
+		$this->service->notifyStatusChange(
+			title: 'Storing waterleiding',
+			newStatus: 'completed',
+			assigneeUserId: 'jan',
+			objectId: '456',
+			author: 'jan'
+		);
+	}//end testASelfStatusChangeNotifiesNobodyWithTheCategoryOn()
+
+	/**
+	 * Control for the self-action rule: someone else's status change does notify the assignee.
+	 *
+	 * @return void
+	 */
+	public function testAnotherUsersStatusChangeNotifiesTheAssignee(): void {
+		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification->method('setApp')->willReturnSelf();
+		$notification->method('setUser')->willReturnSelf();
+		$notification->method('setDateTime')->willReturnSelf();
+		$notification->method('setObject')->willReturnSelf();
+		$notification->method('setSubject')->willReturnSelf();
+
+		$this->config->method('getUserValue')->willReturn('true');
+		$this->notificationManager->method('createNotification')->willReturn($notification);
+		$this->notificationManager->expects($this->once())->method('notify');
+
+		$this->service->notifyStatusChange(
+			title: 'Storing waterleiding',
+			newStatus: 'completed',
+			assigneeUserId: 'jan',
+			objectId: '456',
+			author: 'piet'
+		);
+	}//end testAnotherUsersStatusChangeNotifiesTheAssignee()
+
+	/**
 	 * Test notifyNoteAdded skips self-notification.
 	 *
 	 * @return void
