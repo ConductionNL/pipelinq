@@ -29,6 +29,7 @@
                     "customerMessage",
                     "priority",
                     "handlerName",
+                    "reporterName",
                     "agreement",
                     "firstResponseAt",
                     "satisfaction",
@@ -109,6 +110,7 @@
                         "priority",
                         "status",
                         "handlerName",
+                        "reporterName",
                         "description",
                         "occurredAt",
                         "firstResponseAt",
@@ -150,6 +152,9 @@
                     },
                     "handlerName": {
                         "label": "Behandelaar"
+                    },
+                    "reporterName": {
+                        "label": "Gemeld door"
                     },
                     "firstResponseAt": {
                         "label": "Eerste antwoord",
