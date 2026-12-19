@@ -168,7 +168,7 @@ class BlastTrackingControllerTest extends TestCase {
 
 		$this->assertInstanceOf(RedirectResponse::class, $response);
 		$this->assertSame(Http::STATUS_FOUND, $response->getStatus());
-		$this->assertSame('https://pipelinq.nl/q4?utm_campaign=gemeente', $response->getRedirectURL());
+		$this->assertSame(expected: 'https://pipelinq.nl/q4?utm_campaign=gemeente', actual: $response->getRedirectURL());
 	}//end testClickWithValidTokenRedirectsAndRecords()
 
 	/**

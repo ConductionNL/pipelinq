@@ -132,11 +132,11 @@ class SemanticHandoverCoverageTest extends TestCase {
 	public function testADraftContractIsNotSent(): void {
 		$this->handoff->method('hasImplementer')->willReturn(true);
 		$this->handoff->expects($this->never())->method('handoff');
-		$out = $this->make()->invoice('c1', 'u', ['status' => 'draft']);
-		$this->assertSame(Http::STATUS_CONFLICT, $out['status']);
-		$this->assertSame('invalid-status', $out['body']['status']);
-		$this->assertSame([], $this->store->saves);
-	}
+		$out = $this->make()->invoice(id: 'c1', uid: 'u', contract: ['status' => 'draft']);
+		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $out['status']);
+		$this->assertSame(expected: 'invalid-status', actual: $out['body']['status']);
+		$this->assertSame(expected: [], actual: $this->store->saves);
+	}//end testADraftContractIsNotSent()
 
 	public function testInvoiceHandoffFailureIsBadGatewayAndSavesNothing(): void {
 		$this->handoff->method('hasImplementer')->willReturn(true);
