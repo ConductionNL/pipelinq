@@ -88,12 +88,14 @@ All significant CRM actions MUST be published to the Nextcloud Activity stream v
 - AND the activity MUST show who added the note and on which entity
 
 #### Scenario: Activity filtering
+@e2e exclude covered by FilterBehaviourTest::testOnlyPipelinqTypesPassWhateverIsAsked (phpunit): the filter passes exactly pipelinq_assignment, pipelinq_stage_status and pipelinq_notes whatever types are asked for, and allows only the pipelinq app.
 - GIVEN a user views the Activity app
 - WHEN they filter by "Pipelinq" using the `Filter.php` implementation
 - THEN only CRM-related activities MUST be shown
 - AND all three types (assignment, stage_status, notes) MUST be included
 
 #### Scenario: Activity user settings
+@e2e exclude covered by ActivitySettingsGoldenTest::testEveryValue (phpunit): each Pipelinq setting class reports canChangeStream and canChangeMail true, so both the stream and the email toggle are offered.
 - GIVEN a user opens Activity settings
 - THEN they MUST be able to toggle Pipelinq activities on/off for the stream
 - AND they MUST be able to toggle Pipelinq activities on/off for email notifications
@@ -106,6 +108,7 @@ All significant CRM actions MUST be published to the Nextcloud Activity stream v
 Users MUST be able to configure which types of CRM notifications they receive via Nextcloud's standard user settings. This is implemented via Activity settings and the `SUBJECT_SETTING_MAP` in `NotificationService`.
 
 #### Scenario: Granular activity settings
+@e2e exclude covered by ActivitySettingsGoldenTest::testEveryValue (phpunit): assignments, stage and status changes, and notes each have their own setting class (pipelinq_assignment, pipelinq_stage_status, pipelinq_notes) with their own name and independent stream and mail toggles.
 - GIVEN a user opens Settings > Activity
 - THEN they MUST see separate toggles for each Pipelinq notification category:
   - "Lead & request assignments" (via `AssignmentSetting.php`)
