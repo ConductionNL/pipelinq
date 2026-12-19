@@ -866,4 +866,54 @@ class PosTransactionServiceCoverageTest extends TestCase {
 			$this->assertSame($invoice, $call['object']['invoiceBreakdown']);
 		}
 	}//end testRefundKeepsTheTaxBreakdowns()
+	/**
+	 * Scenario "Confirm a valid transaction": confirm recomputes and stores
+	 * the totals with confirmedAt, transitions through the engine's confirm
+	 * action and dispatches pipelinq.PosTransaction.confirmed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-transaction-core/spec.md
+	 */
+	public function testConfirmStoresTotalsTransitionsAndEmitsTheEvent(): void {
+		$this->objects->defaultFind = ['id' => 'txn-1', 'status' => 'draft', 'reference' => 'R-1', 'shift' => 'shift-7'];
+		$this->objects->findAllResult = [
+			['id' => 'l-1', 'quantity' => 3, 'unitPrice' => 4.25, 'taxRate' => 9],
+		];
+		$this->engine->answer = ['id' => 'txn-1', 'status' => 'confirmed', 'reference' => 'R-1', 'total' => 13.90];
+		$webhooks = new class {
+			/**
+			 * Dispatched event names.
+			 *
+			 * @var array<int, string>
+			 */
+			public array $names = [];
+
+			/**
+			 * Record a dispatch.
+			 *
+			 * @param mixed  $_event    The event.
+			 * @param string $eventName The event name.
+			 * @param array  $payload   The payload.
+			 *
+			 * @return void
+			 */
+			public function dispatchEvent(mixed $_event, string $eventName, array $payload): void {
+				$this->names[] = $eventName.'|'.($payload['type'] ?? '');
+			}//end dispatchEvent()
+		};
+		$this->services['OCA\OpenRegister\Service\WebhookService'] = $webhooks;
+
+		$result = $this->service()->confirmTransaction('txn-1', 'kassa');
+
+		$first = $this->objects->saveCalls[0]['object'];
+		$this->assertSame(12.75, $first['subtotal']);
+		$this->assertSame(1.15, $first['totalTax']);
+		$this->assertSame(13.90, $first['total']);
+		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/', (string)$first['confirmedAt']);
+		$this->assertSame([['txn-1', 'confirm']], $this->engine->calls);
+		$this->assertSame(['pipelinq.PosTransaction.confirmed|pipelinq.PosTransaction.confirmed'], $webhooks->names);
+		$this->assertSame('confirmed', $result['status']);
+		$this->assertNotEmpty($result['cloudEventId']);
+	}//end testConfirmStoresTotalsTransitionsAndEmitsTheEvent()
 }//end class
