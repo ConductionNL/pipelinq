@@ -33,7 +33,9 @@ require_once __DIR__ . '/../../Support/InMemoryListObjectStore.php';
  * Tests for {@see MailIntakeService}.
  *
  * @covers \OCA\Pipelinq\Service\MailIntake\MailIntakeService
+ * @covers \OCA\Pipelinq\Service\MailIntake\MailIntakeSender
  * @uses   \OCA\Pipelinq\Service\MailMessageKey
+ * @uses   \OCA\Pipelinq\Service\Support\TicketSenderParties
  */
 final class MailIntakeServiceTest extends TestCase {
 
