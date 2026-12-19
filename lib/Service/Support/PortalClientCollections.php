@@ -124,7 +124,8 @@ trait PortalClientCollections {
 			// How far the agreed term has run, as a bar (portaliq render 'meter', board conduction/PtTickets).
 			['field' => 'agreement', 'label' => 'Afspraak', 'render' => 'meter'],
 			// Who handles it, by first name (boards conduction/PtTickets and PtHome 'Behandelaar').
-			['field' => 'handlerName', 'label' => 'Behandelaar'],
+			// render 'user': portaliq draws the initials beside the name (board 'JB Jules Bakker').
+			['field' => 'handlerName', 'label' => 'Behandelaar', 'render' => 'user'],
 		];
 	}//end clientRequestColumns()
 
