@@ -157,6 +157,7 @@ An account whose publish mode is `share` SHALL NOT be posted to. Its publication
 - **GIVEN** a publication in `awaiting_share` owned by `ruben`
 - **WHEN** `marieke`, who is not an administrator, confirms it
 - **THEN** the confirmation SHALL be refused and the publication SHALL still be `awaiting_share`
+@e2e exclude covered by SocialAdvocacyServiceTest::testOnlyTheOwnerMayConfirmAShare (phpunit)
 
 
 ### Requirement: Each Network's Request Is Shaped as That Network Documents It

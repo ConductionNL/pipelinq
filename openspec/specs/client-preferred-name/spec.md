@@ -54,6 +54,7 @@ fallback, from the `fullName` or `name` its caller supplies.
 - GIVEN a mail template starting with Beste {{preferredName}}
 - WHEN it is sent to a contact without a preferred name
 - THEN the mail starts with Beste and the contact's full name
+@e2e exclude covered by TemplateRendererTest::testPreferredNameFallsBackToTheFullName (phpunit)
 
 #### Scenario: A mailing greets Jan by his preferred name
 

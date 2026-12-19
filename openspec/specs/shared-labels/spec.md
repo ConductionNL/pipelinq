@@ -28,3 +28,4 @@ The Labels card MUST list the labels, add one, rename one on double-click, and d
 - **GIVEN** five leads labelled "ondernemers"
 - **WHEN** the administrator renames it to "ondernemers centrum"
 - **THEN** the five leads carry "ondernemers centrum"
+@e2e exclude covered by LabelRenameServiceTest::testARenamedLabelFollowsItsItems (phpunit)
