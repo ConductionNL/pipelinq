@@ -173,16 +173,19 @@ Scoring rules:
 The total is capped at 100.
 
 #### Scenario: High-fit prospect
+@e2e exclude covered by ProspectFitScenarioTest::testHighFitProspectScoresHundred (phpunit): scores the spec's 6201/45/Noord-Holland/BV prospect 30+25+20+15+10 = 100.
 - GIVEN ICP criteria: SBI "62", employees 10-100, province "Noord-Holland", legal form "BV"
 - WHEN a company matches: SBI "6201", 45 employees, Amsterdam (Noord-Holland), BV
 - THEN the fit score MUST be: 30 (SBI exact) + 25 (employees) + 20 (location) + 15 (legal form) + 10 (active) = 100
 
 #### Scenario: Partial-fit prospect
+@e2e exclude covered by ProspectFitScenarioTest::testPartialFitProspectScoresFiftyFive (phpunit): scores the spec's 6209/200/Utrecht/BV prospect 30+0+0+15+10 = 55.
 - GIVEN the same ICP criteria
 - WHEN a company matches: SBI "6209", 200 employees, Utrecht, BV
 - THEN the fit score MUST be: 30 (SBI exact) + 0 (employees out of range) + 0 (wrong province) + 15 (legal form) + 10 (active) = 55
 
 #### Scenario: Low-fit prospect
+@e2e exclude covered by ProspectFitScenarioTest::testLowFitProspectScoresTen (phpunit): scores the spec's 4711/5/Groningen/Eenmanszaak prospect 0+0+0+0+10 = 10.
 - GIVEN the same ICP criteria
 - WHEN a company matches: SBI "4711" (retail), 5 employees, Groningen, Eenmanszaak
 - THEN the fit score MUST be: 0 (SBI mismatch) + 0 (employees below min) + 0 (wrong province) + 0 (wrong legal form) + 10 (active) = 10
