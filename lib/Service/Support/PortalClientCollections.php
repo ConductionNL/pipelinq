@@ -61,31 +61,7 @@ trait PortalClientCollections {
 			// out of the request surface.
 			// `customerMessage` is the handler's message to the customer
 			// (pipelinq#2074); the internal `notes` stay behind.
-			'fields' => [
-				// The ticket number the organisation quotes (client-request-reference, board conduction/PtTicket 'Nummer').
-				'reference',
-				'title',
-				'category',
-				'status',
-				'description',
-				'occurredAt',
-				'customerMessage',
-				'priority',
-				// The handler's first name only (client-request-handler); the uid in `assignee` stays back.
-				'handlerName',
-				// The reporting contact's full name (client-request-reporter); the UUID in `contact` stays back.
-				'reporterName',
-				// How far the agreed term has run, as a summary only (client-request-agreement); slaStatus stays back.
-				'agreement',
-				// When the organisation first answered (client-request-first-response); a moment, no actor.
-				'firstResponseAt',
-				// The customer's own 1-5 rating from the survey about this ticket (client-request-satisfaction).
-				'satisfaction',
-				// The names of the client's contacts who follow the ticket (client-request-followers); contact UUIDs and `followers` stay back.
-				'followerNames',
-				// What the ticket belongs to, as words (client-request-relations); `environment` and `contract` stay back.
-				'relations',
-			],
+			'fields' => self::clientRequestFields(),
 			// Contribution-manifest-v3 UI (ADR-063), presentation-only:
 			// a column set, a detail layout, and a newest-first sort,
 			// over the projected fields above.
@@ -139,6 +115,39 @@ trait PortalClientCollections {
 			'timeline' => ['label' => 'Tijdlijn', 'provider' => 'requestTimeline'],
 		];
 	}//end clientRequestsCollection()
+
+	/**
+	 * The client-safe fields of a request ticket that leave the server.
+	 *
+	 * @return list<string> The projected field names.
+	 */
+	private static function clientRequestFields(): array {
+		return [
+			// The ticket number the organisation quotes (client-request-reference, board conduction/PtTicket 'Nummer').
+			'reference',
+			'title',
+			'category',
+			'status',
+			'description',
+			'occurredAt',
+			'customerMessage',
+			'priority',
+			// The handler's first name only (client-request-handler); the uid in `assignee` stays back.
+			'handlerName',
+			// The reporting contact's full name (client-request-reporter); the UUID in `contact` stays back.
+			'reporterName',
+			// How far the agreed term has run, as a summary only (client-request-agreement); slaStatus stays back.
+			'agreement',
+			// When the organisation first answered (client-request-first-response); a moment, no actor.
+			'firstResponseAt',
+			// The customer's own 1-5 rating from the survey about this ticket (client-request-satisfaction).
+			'satisfaction',
+			// The names of the client's contacts who follow the ticket (client-request-followers); contact UUIDs and `followers` stay back.
+			'followerNames',
+			// What the ticket belongs to, as words (client-request-relations); `environment` and `contract` stay back.
+			'relations',
+		];
+	}//end clientRequestFields()
 
 	/**
 	 * The organisation's complaints, scoped to its client id.
