@@ -178,6 +178,7 @@ A dunning state that cannot be read MUST NOT suppress. Refusing to mail everybod
 - **THEN** a promotional send is refused with `suppressed_dunning`, and a service message is allowed
 
 #### Scenario: Compliance separates suppressed from unlawful
+@e2e exclude covered by ComplianceServiceTest::testSuppressedContactsAreReportedSeparatelyFromMissingConsent (phpunit): a segment with one contact without consent and one suppressed (dunning) contact reports them in missingConsent and suppressed respectively, compliant false.
 
 - **WHEN** a segment holds one contact without consent and one suppressed contact
 - **THEN** `missingConsent` names the first, `suppressed` names the second, and `compliant` is false only because of the first
