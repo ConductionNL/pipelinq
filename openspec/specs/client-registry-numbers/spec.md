@@ -67,6 +67,7 @@ and SHALL be undoable from the Bulk changes page.
 - WHEN the fill runs
 - THEN that client is listed as skipped with the reason no KvK number
 - AND its fields are unchanged
+@e2e exclude covered by FillFromKvkActionTest::testAClientWithoutAKvkNumberIsSkipped (phpunit): an organisation without a KvK identifier is skipped with the reason no KvK number, no lookup runs and nothing is patched
 
 ### Requirement: Empty person details can be filled from a public source in bulk (REQ-CRN-004)
 
