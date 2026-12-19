@@ -634,9 +634,10 @@ final class PortalContributionProviderTest extends TestCase {
 
 				// Field-projected collections: every whitelisted read field must
 				// exist on the schema, else projection silently drops a column.
+				// The two envelope moments portaliq keeps on request are no schema property.
 				foreach (($collection['fields'] ?? []) as $field) {
 					$this->assertContains($field,
-						$schemaProperties[$schema],
+						[...$schemaProperties[$schema], '@self.updated', '@self.created'],
 						"Projected field '{$field}' must exist on schema '{$schema}'"
 					);
 				}
@@ -1348,6 +1349,16 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertNotContains('slaStatus', $requests['fields']);
 		$this->assertContains(['field' => 'agreement', 'label' => 'Afspraak', 'render' => 'meter'], $requests['columns']);
 		$this->assertContains('agreement', $requests['detail']['fields']);
+
+		// Board conduction/PtTickets: 'Laatste update' and 'Behandelaar' after 'Afspraak'; of the
+		// envelope only the update moment is asked for, never `@self` whole.
+		$this->assertContains('@self.updated', $requests['fields']);
+		$this->assertNotContains('@self', $requests['fields']);
+		$this->assertSame(
+			['agreement', '@self.updated', 'handlerName'],
+			array_slice(array_column($requests['columns'], 'field'), -3)
+		);
+		$this->assertContains(['field' => '@self.updated', 'label' => 'Laatste update', 'render' => 'recent'], $requests['columns']);
 
 		$customer = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
 		$this->assertIsArray($customer);
