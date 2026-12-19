@@ -108,12 +108,12 @@ class RegisterAccessSync implements RegisterAccessSyncInterface {
 	/**
 	 * OpenRegister's register mapper, resolved lazily.
 	 */
-	private const REGISTER_MAPPER = 'OCA\\OpenRegister\\Db\\RegisterMapper';
+	public const REGISTER_MAPPER = 'OCA\\OpenRegister\\Db\\RegisterMapper';
 
 	/**
 	 * OpenRegister's schema mapper, resolved lazily.
 	 */
-	private const SCHEMA_MAPPER = 'OCA\\OpenRegister\\Db\\SchemaMapper';
+	public const SCHEMA_MAPPER = 'OCA\\OpenRegister\\Db\\SchemaMapper';
 
 	/**
 	 * Constructor.
