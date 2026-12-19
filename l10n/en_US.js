@@ -691,7 +691,9 @@ OC.L10N.register(
         "You cannot give portal accounts for this portal.": "You cannot give portal accounts for this portal.",
         "{email} signs in to the portal with this address.": "{email} signs in to the portal with this address.",
         "{email} is invited and has not set a password yet.": "{email} is invited and has not set a password yet.",
-        "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address.": "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address."
+        "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address.": "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address.",
+        "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".",
+        "Client since": "Client since"
     },
     "nplurals=2; plural=(n != 1);"
 )
