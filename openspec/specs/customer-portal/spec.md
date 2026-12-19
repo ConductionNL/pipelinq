@@ -248,6 +248,7 @@ The portal SHALL let a client open a document from a link sent to them and sign 
 - AND the signed copy is stored with the record
 
 #### Scenario: Sending a quote for signing
+@e2e exclude covered by QuoteSigningRequesterTest::testTheQuoteGoesToTheRecipientToSign (phpunit): the quote's PDF copy (document 42) is raised as one signing request to filinq for the lead's recipient Ahmed Yilmaz, and the quote is saved with signingRequestId, signingStatus requested, signingSigner and signingRequestedAt.
 
 - GIVEN a lead with a sent quote that waits for the client, a contact or client with an email address, and the quote's PDF filed with the quote or the lead
 - WHEN the adviser chooses Send for signing on the lead
