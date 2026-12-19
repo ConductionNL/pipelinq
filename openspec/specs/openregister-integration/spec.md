@@ -950,6 +950,7 @@ The system MUST listen for OpenRegister object events (create, update) and trigg
 - AND if the type is not `"lead"` or `"request"` (e.g., "client"), it MUST return without dispatching
 
 #### Scenario: ObjectEventHandlerService processes updated objects
+@e2e exclude covered by ObjectEventHandlerUpdatedRoutingTest::testLeadUpdateChecksAssigneeAndStage (phpunit): lead runs assignee+stage checks and not status; testRequestUpdateChecksAssigneeAndStatus asserts request runs assignee+status and not stage.
 
 - GIVEN an existing lead object is updated
 - WHEN `handleUpdated()` is called with the new and old object entities
@@ -1356,6 +1357,7 @@ simple filter call path. Such a leg MUST carry an inline comment stating why it 
 **Feature tier**: MVP
 
 #### Scenario: Active-staff-for-role count pushes the role filter down
+@e2e exclude covered by PosRoleCountPushdownTest::testRoleFilterIsPushedDownAndMissingFlagCounts (phpunit): one findAll(config:) carries the posRole filter, only role-1 rows reach PHP, and a row missing isActive still counts.
 
 - GIVEN POS staff rows, some on the target role and some on other roles
 - WHEN `PosRoleService::countActiveStaffForRole()` is called
@@ -1528,6 +1530,7 @@ MUST NOT change.
 - AND the returned total MUST equal the prior PHP window-sum to the cent
 
 #### Scenario: Account balance is summed server-side over the full ledger
+@e2e exclude covered by QueryPushdownBatch2Test::testGetAccountBalanceMatchesPhpSum (phpunit): balance comes from the aggregation runner filtered by accountId and equals the PHP history sum; testGetAccountBalanceEmptyIsZero asserts an empty ledger gives 0.
 
 - GIVEN a points ledger with credit, debit, and expiry entries for an account
 - WHEN `PointsLedgerService::getAccountBalance(accountId)` computes the live balance
@@ -1536,6 +1539,7 @@ MUST NOT change.
 - AND the returned balance MUST equal the prior sum over the full ledger history
 
 #### Scenario: Tier distribution is counted server-side with a default bucket preserved
+@e2e exclude covered by QueryPushdownBatch2Test::testGetTierReportMatchesPhpBuckets (phpunit): grouped runner count per tier equals the PHP bucketing, with missing/empty currentTierId folded into unassigned.
 
 - GIVEN loyalty accounts for a programme, some with no `currentTierId`
 - WHEN `LoyaltyReportingService::getTierReport(programmeId)` builds the per-tier counts
@@ -1544,6 +1548,7 @@ MUST NOT change.
 - AND the per-tier counts MUST equal the prior PHP bucketing
 
 #### Scenario: Per-staff sales reproduce refund netting via a signed split sum
+@e2e exclude covered by QueryPushdownBatch2Test::testStaffSalesReportMatchesPhpReduce (phpunit): runner-backed per-staff count/total/totalTax equal the signed PHP reduce, refunds netted, empty staff id and drafts excluded.
 
 - GIVEN final-status POS transactions (confirmed / settled / refunded) for several staff members
 - WHEN `PosStaffReportService::staffSalesReport()` aggregates per staff member
