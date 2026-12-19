@@ -181,6 +181,13 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <step>OCA\Pipelinq\Repair\RenameCollidingSchemaSlugs</step>
             <step>OCA\Pipelinq\Repair\InitializeSettings</step>
             <!--
+                After the import (which also re-applies the CRM groups): the
+                import never removes a rule the shipped block no longer has, so
+                plain `authenticated` grants an older version wrote are taken
+                out here, and the CRM groups are written again.
+            -->
+            <step>OCA\Pipelinq\Repair\DropStaleAuthenticatedGrants</step>
+            <!--
                 Right after the import that turns client.industry into a list:
                 every later step that saves a client would otherwise fail
                 validation on a client still holding an industry string.
