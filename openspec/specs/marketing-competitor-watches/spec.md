@@ -104,6 +104,7 @@ A `page` watch MUST take a CSS selector and compare only the fragment it selects
 `RelevanceScorer` MUST ask hermiq to score an event from 0 to 100 when `competitor.relevance` is on and hermiq is available. When hermiq is absent, its provider is unconfigured, or its answer is not a number in range, the event MUST be stored **without** a `relevanceScore`. It MUST NOT be stored with a score of zero, because an unscored event and an irrelevant one would then sort together and the unscored ones would never be read. Scoring MUST be off by default, because it sends a competitor's headline to the configured model. A scored event MUST be marked as agent-authored per ADR-088.
 
 #### Scenario: No hermiq means no score, not a zero
+@e2e exclude covered by RelevanceScorerTest::testLeavesTheEventUnscoredWithoutHermiq (phpunit): without hermiq the scorer returns no fields, so the event has no relevanceScore key.
 
 - **WHEN** an event is scored on an instance without hermiq
 - **THEN** the event carries no `relevanceScore` key at all

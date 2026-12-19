@@ -160,6 +160,7 @@ The three forms conduction-website ships (`website-support`, `website-partner`, 
 - **THEN** no object exists and the answer carries no reference
 
 #### Scenario: A refused payload names each property
+@e2e exclude covered by WebFormIntakeServiceTest::testRefusedPayloadKeepsItsFindings (phpunit): an OpenRegister refusal of the email format surfaces as a 422 WebFormSubmitException carrying the per-property findings.
 - **GIVEN** a submit whose email address the destination's `format: email` refuses
 - **WHEN** it arrives
 - **THEN** the response is HTTP 422 with OpenRegister's findings, and nothing is stored

@@ -27,6 +27,7 @@ Reads site analytics into pipelinq through OpenConnector sources: three Matomo r
 `MatomoReportService` MUST read the campaign report, the referrer-type report and the goal report for a site and a window. Matomo recognises `mtm_*` and `utm_*` alike, so a campaign row MUST be matched onto the `campaign.utmCampaign` values `CampaignService` mints, and MUST NOT introduce a second campaign vocabulary. A Matomo campaign that matches no Pipelinq campaign MUST still be returned, marked unmatched, because it is usually spend outside the tool. The service MUST be read-only: no request it makes may change anything in Matomo.
 
 #### Scenario: A campaign row is matched onto our own campaign
+@e2e exclude covered by MatomoReportServiceTest::testMatchesACampaignRowOntoOurUtmCampaign and ::testKeepsAnUnmatchedRowAndMarksIt (phpunit): a Matomo row named after a campaign's utmCampaign carries that campaign's id and name; a row matching nothing is kept with matched false.
 
 - **WHEN** Matomo reports a campaign whose name equals a Pipelinq campaign's `utmCampaign`
 - **THEN** the row carries that campaign's id and name, and a row matching nothing is returned with `matched: false`

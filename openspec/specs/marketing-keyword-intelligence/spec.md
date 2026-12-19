@@ -16,6 +16,7 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 - **THEN** they land in `1-3`, `4-10` and `11-20` respectively, and a query at 20.1 lands in `21+`
 
 #### Scenario: A query with no impressions has no position
+@e2e exclude covered by KeywordAnalysisServiceTest::testAQueryWithNoImpressionsIsInNoBucket (phpunit): a row with zero impressions counts in no position bucket; letting zero impressions through fails it.
 
 - **WHEN** a row carries zero impressions
 - **THEN** its query appears in no bucket and the bucket counts do not include it

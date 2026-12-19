@@ -99,6 +99,7 @@ Each description MUST say whether the audience reads shillinq, and therefore whe
 - **THEN** the four seeded audiences are listed, and the two that read shillinq say so in their description
 
 #### Scenario: The two pipelinq audiences resolve against the demo data
+@e2e exclude covered by StandardAudiencesTest::testRenewalAudienceMatchesTheDemoContract (phpunit): segment-renewing-within-ninety-days matches the demo customer bakkerij and not gemeente.
 
 - **WHEN** the renewing-within-ninety-days audience is evaluated against the demo customer holding a contract that ends in 45 days
 - **THEN** that customer matches, and the customer whose contract ends in 245 days does not

@@ -78,6 +78,7 @@ A `person` account SHALL record the Nextcloud user who connected it in `ownerUse
 Each network SHALL declare its own readiness. A network whose developer application has not been filed, or whose account has no credential reference, SHALL report `not_configured` with a reason naming what is missing. Connecting such a network SHALL be refused with that reason, and publishing to it SHALL record a publication whose failure code is `not_configured`. A network the broker ships as a preview SHALL report `preview`, SHALL still be publishable, and SHALL carry a reason saying what is incomplete upstream.
 
 #### Scenario: An unconfigured network refuses the connect with a named reason
+@e2e exclude covered by SocialAccountServiceTest::testAnUnfiledNetworkRefusesTheConnectWithAReason (phpunit): connecting a threads account answers an error naming Threads and leaves the account not_configured, not pending.
 
 - **WHEN** a marketer tries to connect an account on a network with no developer application filed
 - **THEN** the connect SHALL be refused
