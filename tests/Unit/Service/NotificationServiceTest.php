@@ -173,6 +173,32 @@ class NotificationServiceTest extends TestCase {
 	}//end testNotificationSuppressedByUserSetting()
 
 	/**
+	 * Switching off "Lead & request assignments" reads the notify_assignments key for the assignee
+	 * and sends nothing, for a lead and for a request alike.
+	 *
+	 * @return void
+	 */
+	public function testSwitchedOffAssignmentsAreReadFromNotifyAssignments(): void {
+		$keys = [];
+		$this->config->method('getUserValue')->willReturnCallback(
+			static function (string $userId, string $appName, string $key, string $default = '') use (&$keys): string {
+				$keys[] = [$userId, $appName, $key];
+				return 'false';
+			}
+		);
+		$this->notificationManager->expects($this->never())->method('notify');
+
+		foreach (['lead', 'request'] as $type) {
+			$this->service->notifyAssignment(entityType: $type, title: 'Test', assigneeUserId: 'user2', objectId: '123', author: 'admin');
+		}
+
+		$this->assertSame(
+			expected: [['user2', 'pipelinq', 'notify_assignments'], ['user2', 'pipelinq', 'notify_assignments']],
+			actual: $keys
+		);
+	}//end testSwitchedOffAssignmentsAreReadFromNotifyAssignments()
+
+	/**
 	 * Test notifyStageChange skips self-notification.
 	 *
 	 * @return void
