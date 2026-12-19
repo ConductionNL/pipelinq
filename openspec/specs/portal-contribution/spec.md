@@ -340,7 +340,9 @@ A ticket SHALL keep `handlerName`, the first word of its assignee's display
 name, updated on every save. It SHALL be empty without an assignee, for an
 assignee that is not a Nextcloud user, and when the display name equals the
 user id. The `clientRequests` collection SHALL project `handlerName` and show
-it in the ticket card, and SHALL NOT project `assignee`.
+it in the ticket card and as the tickets table's `Behandelaar` column with
+render `user` (the portal draws the initials beside the name, board
+conduction/PtTickets), and SHALL NOT project `assignee`.
 
 #### Scenario: A handler picks up the ticket
 
@@ -354,6 +356,23 @@ it in the ticket card, and SHALL NOT project `assignee`.
 - **GIVEN** user `bram` whose display name is `bram`
 - **WHEN** a ticket is assigned to `bram`
 - **THEN** its `handlerName` is empty
+
+### Requirement: The organisation's tickets table leads with what is open and what waits
+
+The `clientRequests` collection SHALL declare a `lead` of two sentences (portaliq
+`lead` list, board conduction/PtTickets): "{count} open." (or "1 open.") over the
+tickets in `new`, `open`, `in_progress` or `awaiting_customer`, and "1 wacht op je
+antwoord." / "{count} wachten op je antwoord." over those in `awaiting_customer`.
+A third sentence covers the open tickets whose `agreement.state` is `breached`:
+"Alles binnen de afgesproken tijd." when there are tickets and none has, else
+"1 ticket buiten de afgesproken tijd." / "{count} tickets buiten de afgesproken
+tijd.". A sentence without a ticket to count is left out by the portal.
+
+#### Scenario: Three open, one waits
+
+- **GIVEN** organisation `org-1` with tickets in `new`, `in_progress` and `awaiting_customer`, and one `resolved`
+- **WHEN** a contact of `org-1` opens Tickets
+- **THEN** above the table they read "3 open. 1 wacht op je antwoord. Alles binnen de afgesproken tijd." while no open ticket breached its term
 
 ### Requirement: A client reads the status timeline of one organisation ticket
 
