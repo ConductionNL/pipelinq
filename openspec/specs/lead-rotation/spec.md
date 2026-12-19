@@ -34,6 +34,7 @@ they are under their 30-day cap. The lead SHALL record why it was assigned.
 - GIVEN a sales rep creates a lead and assigns it to themselves
 - WHEN the lead is saved
 - THEN its assignee is still that sales rep
+@e2e exclude covered by LeadRotationServiceTest::testALeadWithAnAssigneeIsLeftAlone (phpunit): the rotation answers null and asks the routing for nobody, so the rep stays
 
 ### Requirement: A colleague can pause their share (REQ-LRT-002)
 
