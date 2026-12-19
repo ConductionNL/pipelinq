@@ -108,6 +108,10 @@
             "description": "The written history summary of a client, generated on request."
         },
         {
+            "name": "client-vcard",
+            "description": "A client as a vCard file."
+        },
+        {
             "name": "client-case",
             "description": "Answers a client's cases."
         },
@@ -3155,6 +3159,50 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/clients/{id}/vcard": {
+            "get": {
+                "operationId": "client-vcard-export",
+                "summary": "One client as a vCard file",
+                "description": "Downloads one client as a vCard (text/vcard), named after the client. The client is read with the caller's rights, so a client the caller may not read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "client-vcard"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The client UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The vCard file.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "text/vcard": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
