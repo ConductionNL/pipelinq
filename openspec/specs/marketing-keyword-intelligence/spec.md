@@ -93,6 +93,7 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 
 - **WHEN** `search.crawl_source` is empty
 - **THEN** the crawler returns no pages with reason `not_configured` and makes no call
+@e2e exclude covered by SiteContentCrawlerTest::testReturnsNotConfiguredWithoutASource (phpunit): with no crawl source configured the crawler returns no pages with failure not_configured and a reason, and never calls readUrl
 
 #### Scenario: The most-seen pages are crawled first and the run is capped
 

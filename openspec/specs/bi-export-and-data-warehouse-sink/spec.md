@@ -172,6 +172,7 @@ The system SHALL compare each source schema with the previous run, export an add
 - WHEN the field phone is added and the export runs
 - THEN phone is exported with the other fields
 - AND the run records added: phone
+@e2e exclude covered by ExportSchemaFieldsTest::testAnExtractEmptiesAndReportsARemovedFieldAndReportsAnAddedOne (phpunit): a field added to the schema is exported with its values and the snapshot comparison records added: phone
 
 #### Scenario: A field is removed
 
@@ -179,3 +180,4 @@ The system SHALL compare each source schema with the previous run, export an add
 - WHEN legacy_field is removed and the export runs
 - THEN legacy_field is exported as empty
 - AND the run records removed: legacy_field with a warning
+@e2e exclude covered by ExportSchemaFieldsTest::testAnExtractEmptiesAndReportsARemovedFieldAndReportsAnAddedOne (phpunit): a field gone from the schema is exported empty and the run snapshot comparison records removed: legacy_field
