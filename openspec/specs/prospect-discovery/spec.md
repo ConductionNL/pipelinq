@@ -145,6 +145,7 @@ The system MUST integrate with the OpenCorporates API as a supplementary data so
 - AND results MUST be merged with KVK results (deduplicated by KVK number where possible)
 
 #### Scenario: OpenCorporates disabled
+@e2e exclude covered by ProspectCacheAndSourcesScenarioTest::testOpenCorporatesDisabledUsesKvkResultsOnlyWithoutError (phpunit): with OpenCorporates off or unset, fetch returns exactly the KVK rows, never calls OpenCorporates and logs no error or warning.
 - GIVEN OpenCorporates is not configured
 - WHEN the prospect discovery service executes
 - THEN the system MUST use KVK results only
@@ -325,11 +326,13 @@ The system MUST cache prospect search results to minimize API calls and improve 
 - AND a "Last updated: X minutes ago" indicator MUST be shown
 
 #### Scenario: Cache invalidation on ICP change
+@e2e exclude covered by ProspectCacheAndSourcesScenarioTest::testChangedIcpDiscardsTheOldCacheAndFetchesFreshResults (phpunit): an unchanged ICP hash is served from cache, a changed hash searches again and returns the fresh list.
 - GIVEN the admin changes ICP criteria
 - WHEN the prospect widget next loads
 - THEN the system MUST discard the old cache and fetch fresh results
 
 #### Scenario: Configurable cache TTL
+@e2e exclude covered by ProspectCacheAndSourcesScenarioTest::testCacheTtlUsesTheConfiguredValueAndDefaultsToOneHour (phpunit): the APCu entry's TTL equals the configured 900/14400/86400 seconds, and 3600 when none is configured.
 - GIVEN the admin settings page
 - WHEN the admin sets a custom cache duration (options: 15 minutes, 1 hour, 4 hours, 24 hours)
 - THEN the APCu cache TTL MUST use the configured value
