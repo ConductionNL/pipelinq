@@ -62,6 +62,7 @@ A `person` account SHALL record the Nextcloud user who connected it in `ownerUse
 - **GIVEN** a personal account owned by `ruben`
 - **WHEN** an administrator revokes it
 - **THEN** the revoke SHALL be allowed
+@e2e exclude covered by SocialAccountServiceTest::testAnAdministratorMayActOnAnyAccount (phpunit): the revoke permission is mayActOn, which the test asserts for an administrator on another owner's account
 
 
 #### Scenario: The publishing job acts as the account's owner

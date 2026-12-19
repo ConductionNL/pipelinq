@@ -93,6 +93,7 @@ Publishing SHALL run on a `TimedJob` (ADR-069) that picks up scheduled posts who
 - **THEN** the two that succeeded SHALL be `published` with their ids
 - **AND** the third SHALL be `failed` with its reason
 - **AND** the post SHALL be `failed` with a reason naming that one account
+@e2e exclude covered by SocialPostServiceTest::testOneFailingAccountDoesNotStopTheOthers (phpunit): two accounts, one refused; the other is published, the refused one is failed with its code, the post is failed and names the network
 
 
 #### Scenario: A dead grant asks for a reconnect instead of retrying

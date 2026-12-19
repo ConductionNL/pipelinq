@@ -96,6 +96,7 @@ Where no acceptance is declared for a record type, no kind SHALL be refused for 
 - **GIVEN** the same record type and a bulk import containing an unaccepted kind
 - **WHEN** the import runs
 - **THEN** that row is refused with the same message, and the accepted rows land
+@e2e exclude covered by PartyKindRegistryServiceTest::testAnImportIsJudgedByTheSameRule (phpunit)
 
 ### Requirement: A kind declared single SHALL refuse a second holder on one record (REQ-PKR-005)
 

@@ -150,11 +150,13 @@ time and vakafdeling time and today both are one number.
 - **GIVEN** a work item estimated at 5 juridisch and 3 vakafdeling
 - **WHEN** the estimate is read
 - **THEN** both roles are reported and the total reads 8
+@e2e exclude covered by ProgrammePortfolioServiceTest::testTwoRolesTwoNumbersOneTotal (phpunit)
 
 #### Scenario: The total cannot drift from its parts
 - **GIVEN** the same work item
 - **WHEN** the juridisch estimate changes to 8
 - **THEN** the next read reports a total of 11, with nothing recomputed on write
+@e2e exclude covered by ProgrammePortfolioServiceTest::testTwoRolesTwoNumbersOneTotal (phpunit): the second half of the test re-reads with juridisch 8 and gets 11; the total is derived, never stored
 
 ### Requirement: A cycle SHALL snapshot its progress when it closes (REQ-PRJ-006)
 
@@ -177,6 +179,7 @@ plane: `cycle.py:74 progress_snapshot` and `:80 version`.
 - **GIVEN** a cycle closed, reopened and closed again
 - **WHEN** the snapshots are read
 - **THEN** two snapshots exist, each with its own version
+@e2e exclude covered by ProgrammePortfolioServiceTest::testEachCloseGetsItsOwnVersion (phpunit)
 
 ### Requirement: Unfinished work SHALL be carried into the next cycle in one act (REQ-PRJ-007)
 

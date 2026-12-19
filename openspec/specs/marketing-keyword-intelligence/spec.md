@@ -111,6 +111,7 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 #### Scenario: Reading proposals creates nothing
 - **WHEN** `GET /api/marketing/keyword-proposals` is read twice on an instance with no keyword targets
 - **THEN** both responses carry proposals only, and the `keywordTarget` collection is still empty
+@e2e exclude covered by MarketingIntelligenceControllerTest::testReadingProposalsCreatesNothing (phpunit): reading twice makes no confirm call
 
 #### Scenario: Confirming a proposal creates one target with its provenance
 - **WHEN** a proposal is confirmed through `POST /api/marketing/keyword-targets` with a term, an intent and a status

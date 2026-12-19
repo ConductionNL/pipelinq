@@ -156,6 +156,7 @@ The three forms conduction-website ships (`website-support`, `website-partner`, 
 - **GIVEN** a submit with the honeypot field filled
 - **WHEN** it arrives
 - **THEN** no object exists and the answer carries no reference
+@e2e exclude covered by WebFormIntakeServiceTest::testFilledHoneypotStoresNothing (phpunit)
 
 #### Scenario: A refused payload names each property
 - **GIVEN** a submit whose email address the destination's `format: email` refuses
