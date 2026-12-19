@@ -227,6 +227,7 @@ discipline). A denied write SHALL return `forbidden`, an invalid call
 - **AND** `pipelinq.createTicket` accepts the subtypes `request` and `complaint` only, contactmomenten staying `pipelinq.logContactmoment`'s job
 
 #### Scenario: Update lead maintains the stage-entry invariant
+@e2e exclude covered by LeadServiceTest::testUpdateLeadStageChangeStampsStageEnteredAt (phpunit): updateLead with a changed stage saves through saveObject with the stage and stageEnteredAt set to the write time; testUpdateLeadWithoutStageChangeKeepsStageEnteredAt leaves stageEnteredAt untouched when the stage does not change.
 
 
 - **WHEN** the assistant invokes `pipelinq.updateLead` with a lead `id` and a changed `stage`
@@ -408,6 +409,7 @@ allow-list, not a deny-list.
 **Feature tier**: V1
 
 #### Scenario: Statutory, fiscal and bulk-send surfaces stay off the tool surface
+@e2e exclude covered by McpSurfaceConformanceTest::testOnlyAllowListedSchemasCarryAToolBlock (phpunit): only client, contact, lead, ticket, crmTask, product and leadProduct may carry an x-openregister-mcp block, so the BRP/BSN and POS schemas carry none; testNoCuratedToolOutsideTheTwoServices and testTheCuratedSetIsExactlyFourteenTools keep blast dispatch and portal administration off the curated set.
 
 
 - **WHEN** the conformance test reads the register
@@ -416,6 +418,7 @@ allow-list, not a deny-list.
 - **AND** marketing-blast dispatch (bulk external sends, `reach: external` by definition, with their own consent gating) and portal administration expose no tool
 
 #### Scenario: A new schema cannot silently join the tool surface
+@e2e exclude covered by McpSurfaceConformanceTest::testOnlyAllowListedSchemasCarryAToolBlock (phpunit): a tool block on a schema outside ALLOWED_SCHEMAS fails with the schema named in the diff; testNoCuratedToolOutsideTheTwoServices fails naming a #[McpTool] class outside LeadService and TicketService.
 
 
 - **WHEN** a future change adds an `x-openregister-mcp` block to a schema outside the allow-list, or a `#[McpTool]` attribute outside the two scannable services
