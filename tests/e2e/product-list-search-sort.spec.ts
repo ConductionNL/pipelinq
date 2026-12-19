@@ -9,6 +9,7 @@
  * OpenRegister's object API and removed afterwards.
  *
  * @e2e product-catalog::product-list-search
+ * @e2e product-catalog::product-search-in-list-view
  * @e2e product-catalog::empty-search-results
  * @e2e product-catalog::product-list-sorting
  */

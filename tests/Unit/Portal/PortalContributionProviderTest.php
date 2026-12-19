@@ -1336,6 +1336,7 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertContains('handlerName', $requests['fields']);
 		$this->assertContains('handlerName', $requests['detail']['fields']);
 		$this->assertSame(['label' => 'Behandelaar'], $requests['fieldConfigs']['handlerName']);
+		$this->assertContains(['field' => 'handlerName', 'label' => 'Behandelaar'], $requests['columns']);
 
 		// The ticket number the organisation quotes (client-request-reference), first in the card.
 		$this->assertContains(needle: 'reference', haystack: $requests['fields']);
