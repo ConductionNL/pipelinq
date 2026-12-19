@@ -141,6 +141,7 @@ The portal SHALL let a client submit a request with a subject, description, atta
 - WHEN they submit a request in a category open to clients
 - THEN a request exists with the client as reporter and the portal as its channel
 - AND the portal shows the request with its status
+@e2e exclude covered by PortalRequestControllerTest::testCreateStoresTheRequestAndAnswersCreated (phpunit): a submitted request is stored as a request ticket on channel portal with the account as reporterAccountId and is answered 201 with status new
 
 #### Scenario: Internal notes stay internal
 
@@ -158,6 +159,7 @@ When a request waits for the client, the portal SHALL show a reply field, and a 
 - WHEN the client opens it in the portal, writes a reply and sends it
 - THEN the reply is stored as a note on the request
 - AND the request leaves the awaiting customer status
+@e2e exclude covered by PortalRequestControllerTest::testReplyAppendsTheMessageAndReturnsTheDetail and testReplyUnpausesAnAwaitingCustomerRequest (phpunit): a reply to an awaiting_customer request is appended as a portal reply and the request moves to in_progress
 
 ### Requirement: A client downloads their own documents through a short-lived link
 
