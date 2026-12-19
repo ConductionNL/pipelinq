@@ -408,6 +408,7 @@ The admin page's Algemeen tab SHALL show a Feestdagenkalender section (board PqA
 - **AND** only the own day MUST offer Verwijderen
 
 #### Scenario: Choosing no national calendar
+@e2e exclude covered by HolidayListingTest::testNoNationalCalendarListsOnlyOwnDays (phpunit): with sla_default_holiday_calendar none the listing reports calendar none and only the tenant's own closing day.
 - **WHEN** the admin sets Nationale kalender to Geen
 - **THEN** `sla_default_holiday_calendar` MUST be `none` and the list MUST show only the own closing days
 

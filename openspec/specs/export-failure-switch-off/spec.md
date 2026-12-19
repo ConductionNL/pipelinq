@@ -14,6 +14,7 @@ why and when. A succeeded run SHALL reset the count to zero. A partial run
 SHALL leave the count unchanged.
 
 #### Scenario: A job that fails three nights in a row is switched off
+@e2e exclude covered by ExportJobSwitchOffTest::testTheThirdFailureSwitchesTheJobOffAndNotifiesOnce (phpunit): after two failures a third 'connection refused' run disables the job with 'Switched off after 3 failed runs in a row' and a pausedAt timestamp.
 
 - GIVEN an enabled export job with the default threshold of 3
 - AND its last two runs failed with "connection refused"
