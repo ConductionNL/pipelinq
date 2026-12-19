@@ -1316,6 +1316,10 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(['label' => 'Behandelaar'], $requests['fieldConfigs']['handlerName']);
 		$this->assertContains(['field' => 'handlerName', 'label' => 'Behandelaar', 'render' => 'user'], $requests['columns']);
 
+		// The counted sentences above the tickets table (board conduction/PtTickets).
+		$this->assertSame(expected: '{count} open.', actual: $requests['lead'][0]['many']);
+		$this->assertSame(expected: ['awaiting_customer'], actual: $requests['lead'][1]['where']['values']);
+
 		// The ticket number the organisation quotes (client-request-reference), first in the card.
 		$this->assertContains(needle: 'reference', haystack: $requests['fields']);
 		$this->assertSame(expected: 'reference', actual: $requests['detail']['fields'][0]);

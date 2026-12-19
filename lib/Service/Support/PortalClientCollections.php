@@ -86,6 +86,10 @@ trait PortalClientCollections {
 				],
 			],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
+			// The counted sentences above the tickets table (portaliq `lead`, board
+			// conduction/PtTickets: "3 open. 1 wacht op je antwoord."). A sentence
+			// with nothing to count is left out.
+			'lead' => self::clientRequestLead(),
 			// The words the ticket card shows for a field without a column.
 			'fieldConfigs' => [
 				'reference'       => ['label' => 'Nummer'],
@@ -107,6 +111,27 @@ trait PortalClientCollections {
 			'timeline' => ['label' => 'Tijdlijn', 'provider' => 'requestTimeline'],
 		];
 	}//end clientRequestsCollection()
+
+	/**
+	 * The sentences that lead the organisation's tickets table: how many are
+	 * open, and how many wait on the organisation's answer.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function clientRequestLead(): array {
+		return [
+			[
+				'where' => ['field' => 'status', 'values' => ['new', 'open', 'in_progress', 'awaiting_customer']],
+				'one'   => '1 open.',
+				'many'  => '{count} open.',
+			],
+			[
+				'where' => ['field' => 'status', 'values' => ['awaiting_customer']],
+				'one'   => '1 wacht op je antwoord.',
+				'many'  => '{count} wachten op je antwoord.',
+			],
+		];
+	}//end clientRequestLead()
 
 	/**
 	 * The columns of the organisation's requests, as the tickets table and the
