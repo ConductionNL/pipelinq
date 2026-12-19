@@ -311,6 +311,7 @@ The system MUST provide a `CallbackController` with endpoints for callback-speci
 - AND the response MUST include the updated task object with the new attempt count
 
 #### Scenario: Claim group task via API
+@e2e exclude covered by CallbackServiceTest::testApplyClaimSetsUserAndStatus (phpunit): a claim sets assigneeUserId to the current user, clears assigneeGroupId and moves the task to in progress; CallbackControllerTest::testClaimReturnsSuccessWhenEligible asserts the 200 answer.
 
 - **WHEN** an agent POSTs to `/api/callbacks/{id}/claim`
 - **THEN** the controller MUST set `assigneeUserId` to the current user and clear `assigneeGroupId`
@@ -359,6 +360,7 @@ The system MUST provide a `CallbackService` that encapsulates callback business 
 - AND return `{eligible: true}` if the user is a member, or `{eligible: false, reason: "..."}` otherwise
 
 #### Scenario: Validate status transition
+@e2e exclude covered by CallbackServiceTest::testExactlyTheDocumentedTransitionsAreAllowed (phpunit): of the sixteen status pairs only open to in progress, in progress to completed or expired, and the reopen from completed or expired are valid; testValidateStatusTransitionInvalid asserts open to completed is refused as not allowed.
 
 - **WHEN** `validateStatusTransition()` is called with current status "open" and target "afgerond"
 - **THEN** the service MUST reject the transition (open cannot skip to afgerond)
