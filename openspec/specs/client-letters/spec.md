@@ -76,6 +76,7 @@ The dialog SHALL offer "Pdf downloaden". It SHALL return the letter as a PDF wit
 - GIVEN a chosen template
 - WHEN the user chooses "Pdf downloaden"
 - THEN the PDF downloads, and nothing is filed or logged
+@e2e exclude covered by LetterControllerTest::testADownloadOnlyLetterIsNotFiledOrLogged (phpunit): with downloadOnly the letter is rendered for return, the PDF comes back, and no ticket is saved, so nothing is filed or logged
 
 ### Requirement: A person carries the salutation they asked for
 
