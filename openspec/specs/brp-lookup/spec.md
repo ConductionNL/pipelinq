@@ -80,6 +80,7 @@ pipelinq SHALL perform every BRP person lookup through integriq's `brp-haalcentr
 - **THEN** the person SHALL be shown and the audit trail SHALL record the lookup
 
 #### Scenario: Without integriq a lookup fails and says why
+@e2e exclude covered by HaalCentraalClientTest::testLookupFailsWithoutIntegriqAndCallsNothing (phpunit): without integriq lookupPersoon throws with the 'BRP lookups go through integriq' message and the person provider is never called; replacing the message fails it.
 
 
 - **GIVEN** integriq is not installed

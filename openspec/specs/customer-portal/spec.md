@@ -187,6 +187,7 @@ The portal SHALL list a client's own invoices, contracts, orders and quotes, new
 - THEN the three invoices are listed with number, date, amount and status, newest first
 
 #### Scenario: A bookkeeping invoice downloads as its PDF
+@e2e exclude covered by PortalDocumentLedgerPdfTest::testABookkeepingInvoiceDownloadsAsItsPdf and ::testAnInvoiceOutsideTheScopeIsRefusedBeforeAnyPdf (phpunit): a ledger invoice downloads as application/pdf named invoice-VF-2026-0042.pdf with the bookkeeping app's PDF body; an invoice outside the account answers 404 and no PDF is made.
 
 - GIVEN a client whose bookkeeping invoice VF-2026-0042 is listed in the portal
 - WHEN they download it

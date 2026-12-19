@@ -115,6 +115,7 @@ The action MUST compile to `pipelinq.journey-action`, a node type pipelinq contr
 Every compilation outcome MUST be recorded on the journey as `flowStatus`, one of `compiled`, `engine_missing`, `refused` or `not_compiled`, with the engine's own words in `flowError`. A journey that could not be compiled MUST stay inert and MUST NOT fall back to a pipelinq-side loop.
 
 #### Scenario: A journey compiles to a trigger, a wait, a switch and the action node
+@e2e exclude covered by JourneyFlowCompilerTest::testCompilesTriggerWaitSwitchAndAction, ::testTheConditionLivesOnTheSwitchExitsNotTheEdge and ::testASkipExitAlwaysReachesTheEnd (phpunit): the document has openregister.trigger-object on lead, openregister.wait for 5 days, an openregister.switch whose match exit holds the status==open JSONLogic and whose skip exit reaches openregister.end, and pipelinq.journey-action.
 
 - **WHEN** a journey waits five days after a lead stage change and acts when `status` is `open`
 - **THEN** the document carries `openregister.trigger-object` on `lead`, `openregister.wait` for five days, an `openregister.switch` whose `match` exit holds the JSONLogic and whose `skip` exit reaches the end, and `pipelinq.journey-action`
