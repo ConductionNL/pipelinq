@@ -11925,6 +11925,8 @@
         "Whether the recipient is a single Nextcloud user or a whole group.": "Whether the recipient is a single Nextcloud user or a whole group.",
         "Which agreed term this is: resolution, firstResponse or acknowledgement.": "Which agreed term this is: resolution, firstResponse or acknowledgement.",
         "Why the reviewer gave this score.": "Why the reviewer gave this score.",
+        "Submitter phone": "Submitter phone",
+        "The phone number the visitor typed. A contact made from this lead keeps it.": "The phone number the visitor typed. A contact made from this lead keeps it.",
         "The portal this client's people sign in to, such as mijn-conduction. Leave empty when the client has no portal.": "The portal this client's people sign in to, such as mijn-conduction. Leave empty when the client has no portal.",
         "You may not create portal accounts. Ask an administrator for this right.": "You may not create portal accounts. Ask an administrator for this right.",
         "The invitation could not be sent, so no account was made. Try again.": "The invitation could not be sent, so no account was made. Try again.",
@@ -11975,6 +11977,7 @@
         "No parent (top level)": "No parent (top level)",
         "These products lose their category: {names}.": "These products lose their category: {names}.",
         "These child categories become top-level: {names}.": "These child categories become top-level: {names}.",
-        "{names} and {count} more": "{names} and {count} more"
+        "{names} and {count} more": "{names} and {count} more",
+        "The full name of the reporting contact, only a contact of the ticket's own client. Written by pipelinq on every save; holds no UUID.": "The full name of the reporting contact, only a contact of the ticket's own client. Written by pipelinq on every save; holds no UUID."
     }
 }

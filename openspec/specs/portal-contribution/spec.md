@@ -305,6 +305,27 @@ the label "Volgers", and SHALL NOT project `followers` or `contact`.
 - **WHEN** a contact of `org-2` is added to its followers
 - **THEN** its `followerNames` do not hold that contact's name
 
+### Requirement: An organisation reads who reported its request
+
+A ticket SHALL keep `reporterName`, the full name of its reporting `contact`,
+updated on every save. It SHALL be empty without a client, without a contact,
+and when the contact's `client` is not the ticket's own `client`. The
+`clientRequests` collection SHALL project `reporterName` and show it in the
+ticket card with the label "Gemeld door", and SHALL NOT project `contact`.
+
+#### Scenario: The ticket names who reported it
+
+- **GIVEN** a request ticket of organisation `org-1` reported by contact "Fatima el Idrissi" of `org-1`
+- **WHEN** the ticket is saved
+- **THEN** its `reporterName` is "Fatima el Idrissi"
+- **AND** a contact of `org-1` who opens the ticket reads "Gemeld door" with that name and no contact id
+
+#### Scenario: A reporter of another organisation is never named
+
+- **GIVEN** a request ticket of organisation `org-1` whose `contact` belongs to `org-2`
+- **WHEN** the ticket is saved
+- **THEN** its `reporterName` is empty
+
 ### Requirement: An organisation reads who handles its request, by first name
 
 A ticket SHALL keep `handlerName`, the first word of its assignee's display

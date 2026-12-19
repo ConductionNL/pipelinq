@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Pipelinq",
-        "version": "0.6.0-beta.4",
+        "version": "0.6.0-beta.6",
         "description": "The JSON API of Pipelinq, the customer relations app for Nextcloud: contacts and organisations, contact moments, tickets and callbacks, campaigns and mailings, the point of sale, loyalty, social publishing and the settings behind them. The records themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Pipelinq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -108,8 +108,16 @@
             "description": "The written history summary of a client, generated on request."
         },
         {
+            "name": "client-vcard",
+            "description": "A client as a vCard file."
+        },
+        {
             "name": "client-case",
             "description": "Answers a client's cases."
+        },
+        {
+            "name": "client-vcard",
+            "description": "A client downloaded as a vCard file."
         },
         {
             "name": "competitor-watch",
@@ -3155,6 +3163,50 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/clients/{id}/vcard": {
+            "get": {
+                "operationId": "client-vcard-export",
+                "summary": "One client as a vCard file",
+                "description": "Downloads one client as a vCard (text/vcard), named after the client. The client is read with the caller's rights, so a client the caller may not read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "client-vcard"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The client UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The vCard file.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "text/vcard": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
@@ -21057,6 +21109,50 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/clients/{id}/vcard": {
+            "get": {
+                "operationId": "client-vcard-export",
+                "summary": "Download one client as a vCard",
+                "description": "Download one client as a vCard (.vcf) file. The client is read with the caller's rights, so a client the caller may not read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "client-vcard"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The client UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The vCard file.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "text/vcard": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }

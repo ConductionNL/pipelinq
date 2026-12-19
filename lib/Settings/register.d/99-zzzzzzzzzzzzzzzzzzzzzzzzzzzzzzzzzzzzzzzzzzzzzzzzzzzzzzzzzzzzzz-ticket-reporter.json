@@ -1,0 +1,19 @@
+{
+  "$comment": "client-request-reporter (board conduction/PtTicket header 'Gemeld door <naam>'): `reporterName` holds the full name of the reporting `contact`, only when that contact belongs to the ticket's own client, written by TicketFollowerNamesListener on every save. The contact UUID never reaches the portal. Additive; reporterName is hidden from forms like handlerName and followerNames. Named to merge after every earlier ticket fragment so its version wins: ticket -> 1.26.0.",
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "version": "1.26.0",
+        "properties": {
+          "reporterName": {
+            "type": "string",
+            "title": "Reporter name",
+            "description": "The full name of the reporting contact, only a contact of the ticket's own client. Written by pipelinq on every save; holds no UUID.",
+            "visible": false
+          }
+        }
+      }
+    }
+  }
+}
