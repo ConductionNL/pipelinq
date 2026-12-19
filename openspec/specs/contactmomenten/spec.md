@@ -100,6 +100,7 @@ The system MUST allow updating and deleting contactmomenten. Only the creating a
 - AND it MUST no longer appear in client timelines, request views, or the contactmomenten list
 
 #### Scenario: Non-creator cannot delete
+@e2e exclude covered by ContactmomentServiceCoverageTest::testANonCreatorNonAdminIsRefused (phpunit): a non-creator non-admin delete throws NotPermittedException and deleteObject is never called.
 
 - **WHEN** a user who is not the creating agent and not an admin attempts to delete a contactmoment
 - **THEN** the system MUST reject the deletion with a permission error
@@ -255,12 +256,14 @@ The system MUST provide a `ContactmomentService` PHP service that handles permis
 **Feature tier**: MVP
 
 #### Scenario: Delete by creating agent
+@e2e exclude covered by ContactmomentServiceCoverageTest::testTheCreatorMayDelete (phpunit): the creating agent's delete calls the scoped deleteObject and returns true.
 
 - **WHEN** the agent who created a contactmoment requests deletion
 - **THEN** the service MUST delete the contactmoment from OpenRegister
 - AND return success
 
 #### Scenario: Delete by admin
+@e2e exclude covered by ContactmomentServiceCoverageTest::testAnAdminMayDeleteAnyContactmoment (phpunit): an admin deletes a contactmoment created by another agent and gets true.
 
 - **WHEN** an admin user requests deletion of any contactmoment
 - **THEN** the service MUST delete the contactmoment regardless of agent
@@ -281,11 +284,13 @@ The system MUST provide a `ContactmomentController` with a delete endpoint at `D
 **Feature tier**: MVP
 
 #### Scenario: Delete endpoint returns 200 on success
+@e2e exclude covered by ContactmomentDestroyGoldenTest::testMatrix (phpunit): a successful destroy answers 200 with {"success": true}.
 
 - **WHEN** an authorized user calls `DELETE /api/contactmomenten/{id}`
 - **THEN** the controller MUST return HTTP 200 with `{ "success": true }`
 
 #### Scenario: Delete endpoint returns 403 on unauthorized
+@e2e exclude covered by ContactmomentDestroyGoldenTest::testMatrix (phpunit): a NotPermittedException from the service answers 403 with an error message.
 
 - **WHEN** a non-authorized user calls `DELETE /api/contactmomenten/{id}`
 - **THEN** the controller MUST return HTTP 403 with error message
@@ -428,6 +433,7 @@ or `channelMetadata.richting` on existing rows, mapping `inkomend` to
 **Feature tier**: V1
 
 #### Scenario: A contact moment without a direction is refused
+@e2e exclude covered by TicketServiceTest::testAContactmomentWithoutADirectionIsRefused (phpunit): saving a telefoon contactmoment without direction throws naming direction and nothing is saved.
 
 - **WHEN** a contact moment is created with channel `telefoon` and no `direction`
 - **THEN** OpenRegister rejects it naming `direction`
@@ -473,6 +479,7 @@ consumer has to learn two shapes at once.
 - @e2e exclude repair step; covered by PHPUnit on `WidenContactMomentCaseReference`
 
 #### Scenario: A duplicate reference is refused
+@e2e exclude covered by TicketServiceTest::testADuplicateCaseReferenceIsRefused (phpunit): a caseReferences set holding the same case twice is refused and saveObject is never called.
 
 - **GIVEN** a contact moment already filed on a case
 - **WHEN** a write adds the same reference again
@@ -506,6 +513,7 @@ app (ADR-066 decision 2).
 - e2e: `tests/e2e/contact-moments-leaf.spec.ts`
 
 #### Scenario: A caller without read on the case is refused
+@e2e exclude covered by ContactMomentLeafProviderTest::testACallerWithoutReadOnTheCaseIsRefused (phpunit): create for an unreadable host answers 403 and TicketService::save is never called.
 
 - **GIVEN** a user who may not read the case
 - **WHEN** that user calls `create`
@@ -581,6 +589,7 @@ The app MUST NOT answer that question by position in the set.
 - **THEN** the primary is still the same case.
 
 #### Scenario: A primary outside the set is refused
+@e2e exclude covered by TicketServiceTest::testAPrimaryOutsideTheSetIsRefused (phpunit): a primaryCaseReference not in caseReferences is refused and nothing is saved.
 
 - **GIVEN** a contact moment on cases A and B
 - **WHEN** a write sets the primary to case C

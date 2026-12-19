@@ -141,6 +141,7 @@ A relationship SHALL NOT point a party at itself, and a shipped relationship typ
 - THEN Pieter reads "ouder" with Sophie, and Sophie reads "kind" with Pieter
 
 #### Scenario: An ended relationship stops being current
+@e2e exclude covered by PartyRelationshipReaderTest::testAnEndedRelationshipIsHistory (phpunit): a relationship whose endDate has passed is read under history, not current.
 - GIVEN a relationship whose endDate has passed
 - WHEN the party's relationships are read
 - THEN it is under `history`, not under `current`

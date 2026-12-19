@@ -450,6 +450,7 @@ user, the client accessed, and the timestamp, so the draft's privacy/doelbinding
 requirement is met at MVP level.
 
 #### Scenario: Access is recorded
+@e2e exclude covered by Customer360ControllerTest::testSuccessfulAccessIsLogged (phpunit): a summary request logs "Customer 360 accessed" with actor, clientId and time.
 - **WHEN** a user requests the customer 360 summary for a client
 - **THEN** an access-log entry records the user, client id, and time
 

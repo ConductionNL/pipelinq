@@ -304,6 +304,7 @@ The system MUST provide a `CallbackController` with endpoints for callback-speci
 **VNG mapping**: InterneTaak (gevraagdeHandeling, status, toegewezenAanMedewerker)
 
 #### Scenario: Log callback attempt via API
+@e2e exclude covered by CallbackControllerAccessGoldenTest::testAllowedActions (phpunit): attempt() appends via addAttempt(result, notes), saves the task and answers 200 with the task and attemptCount.
 
 - **WHEN** an agent POSTs to `/api/callbacks/{id}/attempts` with result "niet_bereikbaar" and optional notes
 - **THEN** the controller MUST append an attempt entry to the task's `attempts` array with timestamp, result, and notes
@@ -337,18 +338,21 @@ The system MUST provide a `CallbackService` that encapsulates callback business 
 **Feature tier**: MVP
 
 #### Scenario: Add attempt to callback
+@e2e exclude covered by CallbackAttemptThresholdTest::testAnAttemptIsAppendedWithItsFourKeys (phpunit): addAttempt appends {timestamp (ATOM), result, notes, agentUserId}, keeps earlier entries and returns the task array.
 
 - **WHEN** `addAttempt()` is called with a task data array, result string, and optional notes
 - **THEN** the service MUST append an entry to the `attempts` array with keys: `timestamp` (ISO 8601), `result`, `notes`, `agentUserId`
 - AND the service MUST return the modified task data array
 
 #### Scenario: Check attempt threshold
+@e2e exclude covered by CallbackAttemptThresholdTest::testTheThirdUnsuccessfulAttemptSuggestsClosing (phpunit): with the real CallbackService the third unsuccessful attempt answers suggestClose true, fewer answer false.
 
 - **WHEN** `isAttemptThresholdReached()` is called with a task that has 3 or more unsuccessful attempts
 - **THEN** the service MUST return true
 - AND the controller layer MUST include a `suggestClose: true` flag in the API response
 
 #### Scenario: Validate claim eligibility
+@e2e exclude covered by CallbackServiceTest::testClaimAnswersExactly (phpunit): validateClaim asks IGroupManager::isInGroup and answers eligible true for a member, false with a reason otherwise.
 
 - **WHEN** `validateClaim()` is called for a task assigned to a group
 - **THEN** the service MUST verify the current user belongs to the assigned group via IGroupManager
