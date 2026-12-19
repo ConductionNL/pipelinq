@@ -438,4 +438,101 @@ class PosTransactionServiceTest extends TestCase {
 
 		$this->assertSame('', $eventId);
 	}//end testEmitConfirmedEventNoOpWithoutConsumer()
+	/**
+	 * Scenario "Mixed 9% and 21% items with discounts": the spec's worked cart.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-nl-btw-engine/spec.md
+	 */
+	public function testMixedRateCartWithADiscountMatchesTheWorkedExample(): void {
+		$totals = $this->service->computeTotals([
+			['quantity' => 1, 'unitPrice' => 49.99, 'discount' => 0, 'taxRate' => 9],
+			['quantity' => 1, 'unitPrice' => 50.00, 'discount' => 0, 'taxRate' => 21],
+			['quantity' => 1, 'unitPrice' => 10.00, 'discount' => 50, 'taxRate' => 21],
+		]);
+
+		$this->assertSame(104.99, $totals['subtotal']);
+		$this->assertSame(5.00, $totals['discountTotal']);
+		$this->assertSame(
+			[
+				['rate' => 9.0, 'base' => 49.99, 'tax' => 4.5],
+				['rate' => 21.0, 'base' => 55.0, 'tax' => 11.55],
+			],
+			$totals['taxBreakdown']
+		);
+		$this->assertSame(16.05, $totals['totalTax']);
+		$this->assertSame(121.04, $totals['total']);
+	}//end testMixedRateCartWithADiscountMatchesTheWorkedExample()
+
+	/**
+	 * Scenario "Manual tax rate override for unmapped items": a free-text line
+	 * keeps the rate the cashier chose and defaults to 21% without one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-nl-btw-engine/spec.md
+	 */
+	public function testAFreeTextLineKeepsItsChosenRateAndDefaultsTo21(): void {
+		$chosen = $this->service->recalculateLine(['description' => 'Kopie uittreksel', 'quantity' => 1, 'unitPrice' => 10.00, 'taxRate' => 9]);
+		$this->assertSame(9.0, $chosen['taxRate']);
+		$this->assertSame(0.90, $chosen['taxAmount']);
+
+		$default = $this->service->recalculateLine(['description' => 'Kopie uittreksel', 'quantity' => 1, 'unitPrice' => 10.00]);
+		$this->assertSame(21.0, $default['taxRate']);
+		$this->assertSame(2.10, $default['taxAmount']);
+	}//end testAFreeTextLineKeepsItsChosenRateAndDefaultsTo21()
+
+	/**
+	 * Scenario "Tax rate persists across edits": changing quantity or discount
+	 * keeps the 9% rate and recomputes the tax with it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-nl-btw-engine/spec.md
+	 */
+	public function testEditingQuantityOrDiscountKeepsTheRate(): void {
+		$line = $this->service->recalculateLine(['quantity' => 1, 'unitPrice' => 20.00, 'discount' => 0, 'taxRate' => 9]);
+		$this->assertSame(1.80, $line['taxAmount']);
+
+		$line['quantity'] = 3;
+		$line['discount'] = 10;
+		$edited = $this->service->recalculateLine($line);
+
+		$this->assertSame(9.0, $edited['taxRate']);
+		// 3 x 20 x 0.9 = 54.00 net, 9% => 4.86.
+		$this->assertSame(4.86, $edited['taxAmount']);
+		$this->assertSame(58.86, $edited['lineTotal']);
+	}//end testEditingQuantityOrDiscountKeepsTheRate()
+
+	/**
+	 * Scenarios "Legacy transactions show in breakdown" and "Add mixed-rate
+	 * items to existing transaction": an all-21% sale has one row, and adding
+	 * a 9% line gives both rates without changing the 21% row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-nl-btw-engine/spec.md
+	 */
+	public function testALegacySingleRateSaleHasOneRowAndAddingA9PercentLineAddsOne(): void {
+		$legacy = [
+			['quantity' => 2, 'unitPrice' => 10.00, 'taxRate' => 21],
+			['quantity' => 1, 'unitPrice' => 30.00, 'taxRate' => 21],
+		];
+
+		$before = $this->service->computeTotals($legacy);
+		$this->assertSame([['rate' => 21.0, 'base' => 50.0, 'tax' => 10.5]], $before['taxBreakdown']);
+
+		$legacy[] = ['quantity' => 1, 'unitPrice' => 10.00, 'taxRate' => 9];
+		$after = $this->service->computeTotals($legacy);
+
+		$this->assertSame(
+			[
+				['rate' => 9.0, 'base' => 10.0, 'tax' => 0.9],
+				['rate' => 21.0, 'base' => 50.0, 'tax' => 10.5],
+			],
+			$after['taxBreakdown']
+		);
+		$this->assertSame(71.40, $after['total']);
+	}//end testALegacySingleRateSaleHasOneRowAndAddingA9PercentLineAddsOne()
 }//end class

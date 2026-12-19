@@ -77,4 +77,41 @@ class SlaPolicyChangeTest extends TestCase {
 		);
 		$this->assertNotFalse(condition: \DateTimeImmutable::createFromFormat(format: \DateTimeInterface::ATOM, datetime: $timestamp));
 	}//end testTheAuditContext()
+	/**
+	 * Scenarios "An update records what changed and why" and "A client cannot
+	 * write the history": saving PT40H -> PT32H with a justification stores the
+	 * previous history plus exactly one server-written entry, whatever history
+	 * the client sent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
+	 */
+	public function testASaveAppendsOneServerEntryAndIgnoresAClientHistory(): void {
+		$targets = static fn (string $resolution): array => [
+			['kind' => 'firstResponse', 'duration' => 'PT4H', 'calendar' => 'business-hours'],
+			['kind' => 'resolution', 'duration' => $resolution, 'calendar' => 'business-hours'],
+		];
+		$earlier = ['at' => '2026-06-03T10:00:00+00:00', 'actor' => 'jan', 'actorName' => 'Jan', 'justification' => 'Start', 'changes' => []];
+		$before = ['name' => 'Standaard', 'targets' => $targets('PT40H'), 'history' => [$earlier]];
+		$payload = [
+			'name' => 'Standaard',
+			'targets' => $targets('PT32H'),
+			'justification' => 'Nieuwe servicenormen',
+			'history' => [['actor' => 'mallory', 'justification' => 'forged']],
+		];
+
+		$policy = (new SlaPolicyChange(payload: $payload, register: 'r', schema: 's', id: 'p1'))
+			->withHistory(before: $before, actorId: 'anouk', actorName: 'Anouk Bakker');
+
+		$this->assertCount(expectedCount: 2, haystack: $policy['history']);
+		$this->assertSame(expected: $earlier, actual: $policy['history'][0]);
+		$newest = $policy['history'][1];
+		$this->assertSame(expected: 'anouk', actual: $newest['actor']);
+		$this->assertSame(expected: 'Anouk Bakker', actual: $newest['actorName']);
+		$this->assertSame(expected: 'Nieuwe servicenormen', actual: $newest['justification']);
+		$this->assertSame(expected: [['field' => 'resolution', 'from' => 'PT40H', 'to' => 'PT32H']], actual: $newest['changes']);
+		$this->assertNotFalse(condition: \DateTimeImmutable::createFromFormat(format: \DateTimeInterface::ATOM, datetime: $newest['at']));
+		$this->assertNotContains(needle: 'mallory', haystack: array_column($policy['history'], 'actor'));
+	}//end testASaveAppendsOneServerEntryAndIgnoresAClientHistory()
 }//end class

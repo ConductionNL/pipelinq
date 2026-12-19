@@ -810,4 +810,110 @@ class PosTransactionServiceCoverageTest extends TestCase {
 		$this->assertSame(2, $calls);
 		$this->assertSame([], $this->objects->saveCalls);
 	}//end testObjectServiceUnavailableOnSave()
+	/**
+	 * Scenario "Compute tax breakdown on transaction confirmation":
+	 * recalculateTotals stores the per-rate breakdown sorted ascending, the
+	 * total tax and the total on the sale.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-nl-btw-engine/spec.md
+	 */
+	public function testRecalculateTotalsStoresTheBreakdownSortedByRate(): void {
+		$this->objects->findAllResult = [
+			['id' => 'l-2', 'quantity' => 1, 'unitPrice' => 100.00, 'taxRate' => 21],
+			['id' => 'l-1', 'quantity' => 1, 'unitPrice' => 50.00, 'taxRate' => 9],
+		];
+
+		$this->service()->recalculateTotals('txn-1');
+
+		$stored = $this->objects->saveCalls[0]['object'];
+		$this->assertSame(
+			[
+				['rate' => 9.0, 'base' => 50.0, 'tax' => 4.5],
+				['rate' => 21.0, 'base' => 100.0, 'tax' => 21.0],
+			],
+			$stored['taxBreakdown']
+		);
+		$this->assertSame(25.50, $stored['totalTax']);
+		$this->assertSame(175.50, $stored['total']);
+		$this->assertSame('txn-1', $this->objects->saveCalls[0]['uuid']);
+	}//end testRecalculateTotalsStoresTheBreakdownSortedByRate()
+
+	/**
+	 * Scenario "Refund preserves tax breakdown": the refund write keeps the
+	 * sale's taxBreakdown and invoiceBreakdown unchanged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-nl-btw-engine/spec.md
+	 */
+	public function testRefundKeepsTheTaxBreakdowns(): void {
+		$tax = [['rate' => 9.0, 'base' => 50.0, 'tax' => 4.5], ['rate' => 21.0, 'base' => 100.0, 'tax' => 21.0]];
+		$invoice = [
+			['rate' => 9.0, 'base' => 50.0, 'tax' => 4.5, 'description' => 'Verlaagd tarief (9%)'],
+			['rate' => 21.0, 'base' => 100.0, 'tax' => 21.0, 'description' => 'Standaardtarief (21%)'],
+		];
+		$this->objects->defaultFind = ['id' => 'txn-1', 'status' => 'settled', 'taxBreakdown' => $tax, 'invoiceBreakdown' => $invoice];
+		$this->engine->answer = ['id' => 'txn-1', 'status' => 'refunded'];
+
+		$this->service()->refundTransaction('txn-1', 'Retour', 'baas');
+
+		$this->assertNotSame([], $this->objects->saveCalls);
+		$this->assertSame('Retour', $this->objects->saveCalls[0]['object']['refundReason']);
+		foreach ($this->objects->saveCalls as $call) {
+			$this->assertSame($tax, $call['object']['taxBreakdown']);
+			$this->assertSame($invoice, $call['object']['invoiceBreakdown']);
+		}
+	}//end testRefundKeepsTheTaxBreakdowns()
+	/**
+	 * Scenario "Confirm a valid transaction": confirm recomputes and stores
+	 * the totals with confirmedAt, transitions through the engine's confirm
+	 * action and dispatches pipelinq.PosTransaction.confirmed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-transaction-core/spec.md
+	 */
+	public function testConfirmStoresTotalsTransitionsAndEmitsTheEvent(): void {
+		$this->objects->defaultFind = ['id' => 'txn-1', 'status' => 'draft', 'reference' => 'R-1', 'shift' => 'shift-7'];
+		$this->objects->findAllResult = [
+			['id' => 'l-1', 'quantity' => 3, 'unitPrice' => 4.25, 'taxRate' => 9],
+		];
+		$this->engine->answer = ['id' => 'txn-1', 'status' => 'confirmed', 'reference' => 'R-1', 'total' => 13.90];
+		$webhooks = new class {
+			/**
+			 * Dispatched event names.
+			 *
+			 * @var array<int, string>
+			 */
+			public array $names = [];
+
+			/**
+			 * Record a dispatch.
+			 *
+			 * @param mixed  $_event    The event.
+			 * @param string $eventName The event name.
+			 * @param array  $payload   The payload.
+			 *
+			 * @return void
+			 */
+			public function dispatchEvent(mixed $_event, string $eventName, array $payload): void {
+				$this->names[] = $eventName.'|'.($payload['type'] ?? '');
+			}//end dispatchEvent()
+		};
+		$this->services['OCA\OpenRegister\Service\WebhookService'] = $webhooks;
+
+		$result = $this->service()->confirmTransaction('txn-1', 'kassa');
+
+		$first = $this->objects->saveCalls[0]['object'];
+		$this->assertSame(12.75, $first['subtotal']);
+		$this->assertSame(1.15, $first['totalTax']);
+		$this->assertSame(13.90, $first['total']);
+		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/', (string)$first['confirmedAt']);
+		$this->assertSame([['txn-1', 'confirm']], $this->engine->calls);
+		$this->assertSame(['pipelinq.PosTransaction.confirmed|pipelinq.PosTransaction.confirmed'], $webhooks->names);
+		$this->assertSame('confirmed', $result['status']);
+		$this->assertNotEmpty($result['cloudEventId']);
+	}//end testConfirmStoresTotalsTransitionsAndEmitsTheEvent()
 }//end class

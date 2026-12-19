@@ -1156,4 +1156,107 @@ class CashShiftServiceTest extends TestCase {
 		$this->expectExceptionMessage('niet geconfigureerd');
 		$this->serviceWith(objects: $this->objects, config: $config)->fetchWhere('cashDrop_schema', []);
 	}//end testAnUnconfiguredRegisterIsNotFound()
+	/**
+	 * Scenario "Variance calculation with drops": float 100 + sales 800 - drop
+	 * 250 = 650; a count of 650 gives diff 0.00 and a pending diff.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-cash-management/spec.md
+	 */
+	public function testVarianceWithADropIsExactAndPending(): void {
+		$this->asAdmin();
+		$this->seedShift(100.00, 800.00);
+		$this->service->recordDrop('shift-1', 250.00, 'manager-deposit', 'boss');
+
+		$result = $this->service->recordCount('shift-1', 650.00, 'boss');
+
+		$this->assertSame(650.00, $result['diff']['expectedAmount']);
+		$this->assertSame(650.00, $result['diff']['actualAmount']);
+		$this->assertSame(0.0, $result['diff']['diffAmount']);
+		$this->assertSame('pending', $result['diff']['status']);
+	}//end testVarianceWithADropIsExactAndPending()
+
+	/**
+	 * Scenarios "Record a mid-shift drop" and "Multiple drops in a shift":
+	 * every drop is stored against the shift and the diff sums all of them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-cash-management/spec.md
+	 */
+	public function testEveryDropIsLinkedToTheShiftAndSummedInTheDiff(): void {
+		$this->asAdmin();
+		$this->seedShift(100.00, 500.00);
+
+		$this->service->recordDrop('shift-1', 250.00, 'manager-deposit', 'boss');
+		$this->service->recordDrop('shift-1', 150.00, 'bank-run', 'boss');
+
+		$drops = array_values($this->objects->store['cashDrop_schema']);
+		$this->assertCount(2, $drops);
+		$this->assertSame(['shift-1', 'shift-1'], array_column($drops, 'shift'));
+		$this->assertSame([250.0, 150.0], array_column($drops, 'amount'));
+
+		// 100 + 500 - (250 + 150) = 200.
+		$result = $this->service->recordCount('shift-1', 200.00, 'boss');
+		$this->assertSame(200.00, $result['diff']['expectedAmount']);
+		$this->assertSame(0.0, $result['diff']['diffAmount']);
+	}//end testEveryDropIsLinkedToTheShiftAndSummedInTheDiff()
+
+	/**
+	 * Scenario "Drop amount validation": a drop larger than float + sales is
+	 * still allowed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-cash-management/spec.md
+	 */
+	public function testADropAboveFloatPlusSalesIsAllowed(): void {
+		$this->asAdmin();
+		$this->seedShift(100.00, 0.00);
+
+		$drop = $this->service->recordDrop('shift-1', 500.00, 'cash-transfer', 'boss');
+
+		$this->assertSame(500.0, $drop['amount']);
+		$this->assertSame('shift-1', $drop['shift']);
+		$this->assertCount(1, $this->objects->store['cashDrop_schema']);
+	}//end testADropAboveFloatPlusSalesIsAllowed()
+
+	/**
+	 * Scenario "CloudEvent published on approval": the approved variance is
+	 * dispatched with type, source, subject and every data field.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-cash-management/spec.md
+	 */
+	public function testTheConfirmedEventCarriesEveryField(): void {
+		$this->asAdmin();
+		$this->seedShift(100.00, 500.00);
+		$result = $this->service->recordCount('shift-1', 603.25, 'boss');
+
+		$approved = $this->service->approveDiff($result['diff']['id'], 'boss');
+
+		$events = array_values(array_filter($this->webhooks->events,
+			fn (array $e): bool => $e['eventName'] === CashShiftService::EVENT_CASH_DIFF_CONFIRMED
+		));
+		$this->assertCount(1, $events);
+		$payload = $events[0]['payload'];
+		$this->assertSame('pipelinq.CashDiff.confirmed', $payload['type']);
+		$this->assertSame('pipelinq/cashShift', $payload['source']);
+		$this->assertSame('SHIFT-1', $payload['subject']);
+		$this->assertSame(
+			[
+				'shift_id' => 'shift-1',
+				'drawer' => 'kassa-01',
+				'diff_amount' => 3.25,
+				'diff_percentage' => 0.54,
+				'expected_amount' => 600.0,
+				'actual_amount' => 603.25,
+				'approved_by' => 'boss',
+				'approved_at' => $approved['approvedAt'],
+			],
+			$payload['data']
+		);
+	}//end testTheConfirmedEventCarriesEveryField()
 }//end class

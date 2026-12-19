@@ -185,6 +185,7 @@ and the refund is completed, a stock movement event is emitted to Shillinq to re
 - AND the form MUST allow saving with any combination of restock flags
 
 #### Scenario 13: Complete refund triggers stock movement
+@e2e exclude covered by PosRefundServiceTest::testConfirmEmitsStockMovementOnlyForRestockedLines (phpunit): confirming a refund with a restocked and a non-restocked line emits exactly one shillinq.StockMovement, for the restocked product with a positive quantity.
 
 - GIVEN a completed refund with 2 lines:
   - Line 1: quantity 1, restock=true, product "Laptop"
@@ -210,6 +211,7 @@ set status=completed, emit the refund event to Shillinq for accounting, and emit
 movement events for restocked items.
 
 #### Scenario 15: Confirm pending refund
+@e2e exclude covered by PosRefundServiceTest::testConfirmFullRefund (phpunit): confirmRefund returns the refund completed with confirmedAt, refundAmount 100.00 and totalTax 21.00; testConfirmEmitsReversalEvent asserts pipelinq.TransactionRefund.completed with refundId, reference, originalTransactionId, refundAmount and totalTax; testConfirmEmitsStockMovementOnlyForRestockedLines the stock event.
 
 - GIVEN a pending refund with 1 line (qty 1, amount €50 excl. tax, tax €10.50)
 - WHEN the manager clicks "Bevestigen"
@@ -231,6 +233,7 @@ movement events for restocked items.
   - Store the refundId for audit linkage
 
 #### Scenario 17: Stock movement event structure
+@e2e exclude covered by PosRefundServiceTest::testTheStockMovementEventCarriesEveryField (phpunit): the event has type shillinq.StockMovement and data transactionType refund_return, refundId, productId, quantity 1, unit piece and notes naming the original transaction.
 
 - GIVEN a completed refund with restocked items
 - WHEN stock movement events are emitted
@@ -361,6 +364,7 @@ The system MUST support refunding an entire transaction at once (all line items,
 - AND the user can proceed directly to confirm
 
 #### Scenario 28: Full refund calculation
+@e2e exclude covered by PosRefundServiceTest::testAFullRefundOfTheWorkedSaleGives70And1470 (phpunit): refunding 2 x 10 and 1 x 50 at 21% gives refundAmount 70.00, totalTax 14.70 and 84.70 together.
 
 - GIVEN a transaction with:
   - Item 1: qty 2, €10 each = €20 (excl. tax)
@@ -443,6 +447,7 @@ The trail MUST include creation, edits, confirmation, and rejection.
 The system MUST handle error conditions gracefully.
 
 #### Scenario 33: Confirm refund when original transaction not found
+@e2e exclude covered by PosRefundServiceTest::testAnOrphanRefundIsRefusedWithItsMessageAndStaysPending (phpunit): confirming a refund whose original transaction is missing throws 'Originele kassabon niet gevonden. Kan refund niet verwerken.', emits nothing and leaves the refund pending.
 
 - GIVEN a refund with an invalid originalTransaction reference (orphaned)
 - WHEN the manager clicks "Bevestigen"
@@ -451,6 +456,7 @@ The system MUST handle error conditions gracefully.
 - AND the refund MUST remain pending
 
 #### Scenario 34: Confirm refund when total exceeds original transaction
+@e2e exclude covered by PosRefundServiceTest::testConfirmRejectsOverRefund (phpunit): a refund above the original transaction total is refused with 'overschrijdt originele totaal' and not confirmed.
 
 - GIVEN a refund with refund lines totalling €150
 - AND the original transaction total is €100
