@@ -63,6 +63,7 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 - **THEN** the query is not returned, and it is returned once the loss reaches the margin
 
 #### Scenario: A single-page query is never cannibalisation
+@e2e exclude covered by KeywordAnalysisServiceTest::testASinglePageQueryIsNeverAFinding (phpunit): two rows for one query that name the same page return no cannibalisation finding; allowing one contender fails it.
 
 - **WHEN** every row for a query names the same page
 - **THEN** the query is not returned whatever its click-through

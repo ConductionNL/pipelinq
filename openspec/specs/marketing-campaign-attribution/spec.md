@@ -80,6 +80,7 @@ A daily `SearchConsoleImportJob` MUST pull the last three days of `searchanalyti
 - **THEN** no HTTP request is made and the result reports zero properties
 
 #### Scenario: The key is never echoed back
+@e2e exclude covered by SettingsServiceSecretsTest::testAKeyIsStoredSensitiveAndNeverEchoedBack (phpunit): after saving the service account key the update response and every later read carry the _set flag true and no key; the key is stored as sensitive.
 - **WHEN** an admin saves a service account key through `PUT /api/settings`
 - **THEN** the response and every later `GET /api/settings` carry `search.gsc.service_account_key_set` = `true` and no `search.gsc.service_account_key`
 
