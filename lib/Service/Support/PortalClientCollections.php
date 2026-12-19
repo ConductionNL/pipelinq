@@ -66,30 +66,12 @@ trait PortalClientCollections {
 			// a column set, a detail layout, and a newest-first sort,
 			// over the projected fields above.
 			'columns' => $this->clientRequestColumns(),
-			'detail' => [
-				'layout' => 'card',
-				'fields' => [
-					'reference',
-					'title',
-					'category',
-					'priority',
-					'status',
-					'handlerName',
-					'reporterName',
-					'description',
-					'occurredAt',
-					'firstResponseAt',
-					'customerMessage',
-					'agreement',
-					'followerNames',
-					'relations',
-				],
-			],
+			'detail' => ['layout' => 'card', 'fields' => self::CLIENT_REQUEST_DETAIL_FIELDS],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
 			// The counted sentences above the tickets table (portaliq `lead`, board
 			// conduction/PtTickets: "3 open. 1 wacht op je antwoord."). A sentence
 			// with nothing to count is left out.
-			'lead' => self::clientRequestLead(),
+			'lead' => self::CLIENT_REQUEST_LEAD,
 			// The words the ticket card shows for a field without a column.
 			'fieldConfigs' => [
 				'reference'       => ['label' => 'Nummer'],
@@ -113,6 +95,26 @@ trait PortalClientCollections {
 	}//end clientRequestsCollection()
 
 	/**
+	 * The fields of one ticket's card, in order (board conduction/PtTicket).
+	 */
+	private const CLIENT_REQUEST_DETAIL_FIELDS = [
+		'reference',
+		'title',
+		'category',
+		'priority',
+		'status',
+		'handlerName',
+		'reporterName',
+		'description',
+		'occurredAt',
+		'firstResponseAt',
+		'customerMessage',
+		'agreement',
+		'followerNames',
+		'relations',
+	];
+
+	/**
 	 * The statuses of a ticket that is still open for the organisation.
 	 */
 	private const OPEN_STATUSES = ['new', 'open', 'in_progress', 'awaiting_customer'];
@@ -121,33 +123,29 @@ trait PortalClientCollections {
 	 * The sentences that lead the organisation's tickets table: how many are
 	 * open, how many wait on the organisation's answer, and whether every open
 	 * one is within its agreed term.
-	 *
-	 * @return list<array<string, mixed>>
 	 */
-	private static function clientRequestLead(): array {
-		return [
-			[
-				'where' => ['field' => 'status', 'values' => self::OPEN_STATUSES],
-				'one'   => '1 open.',
-				'many'  => '{count} open.',
+	private const CLIENT_REQUEST_LEAD = [
+		[
+			'where' => ['field' => 'status', 'values' => self::OPEN_STATUSES],
+			'one'   => '1 open.',
+			'many'  => '{count} open.',
+		],
+		[
+			'where' => ['field' => 'status', 'values' => ['awaiting_customer']],
+			'one'   => '1 wacht op je antwoord.',
+			'many'  => '{count} wachten op je antwoord.',
+		],
+		// An open ticket past its agreed term (the `agreement` summary's state).
+		[
+			'where' => [
+				['field' => 'status', 'values' => self::OPEN_STATUSES],
+				['field' => 'agreement.state', 'values' => ['breached']],
 			],
-			[
-				'where' => ['field' => 'status', 'values' => ['awaiting_customer']],
-				'one'   => '1 wacht op je antwoord.',
-				'many'  => '{count} wachten op je antwoord.',
-			],
-			// An open ticket past its agreed term (the `agreement` summary's state).
-			[
-				'where' => [
-					['field' => 'status', 'values' => self::OPEN_STATUSES],
-					['field' => 'agreement.state', 'values' => ['breached']],
-				],
-				'none'  => 'Alles binnen de afgesproken tijd.',
-				'one'   => '1 ticket buiten de afgesproken tijd.',
-				'many'  => '{count} tickets buiten de afgesproken tijd.',
-			],
-		];
-	}//end clientRequestLead()
+			'none'  => 'Alles binnen de afgesproken tijd.',
+			'one'   => '1 ticket buiten de afgesproken tijd.',
+			'many'  => '{count} tickets buiten de afgesproken tijd.',
+		],
+	];
 
 	/**
 	 * The columns of the organisation's requests, as the tickets table and the
