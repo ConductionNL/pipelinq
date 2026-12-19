@@ -284,4 +284,71 @@ class ActivityServiceTest extends TestCase {
 
 		$this->service->publishDealWon(title: 'Won Deal', value: '1200', objectId: '43', affectedUser: 'sales-1');
 	}//end testPublishDealWon()
+
+	/**
+	 * Each lifecycle event is filed under its own activity category and
+	 * names the acting user as its author.
+	 *
+	 * @spec openspec/specs/notifications-activity/spec.md#requirement-crm-activity-stream-v1
+	 *
+	 * @return void
+	 */
+	public function testLifecycleEventsUseTheirCategoryAndAuthor(): void {
+		$cases = [
+			['lead_created', 'pipelinq_assignment', fn () => $this->service->publishCreated('lead', 'Tender', '1')],
+			['request_created', 'pipelinq_assignment', fn () => $this->service->publishCreated('request', 'Permit', '2')],
+			['lead_assigned', 'pipelinq_assignment', fn () => $this->service->publishAssigned('lead', 'Tender', 'user2', '1')],
+			['lead_stage_changed', 'pipelinq_stage_status', fn () => $this->service->publishStageChanged('Tender', 'Won', '1')],
+			['request_status_changed', 'pipelinq_stage_status', fn () => $this->service->publishStatusChanged('Permit', 'completed', '2')],
+			['note_added', 'pipelinq_notes', fn () => $this->service->publishNoteAdded('lead', 'Tender', '1')],
+		];
+
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('admin');
+		$this->userSession->method('getUser')->willReturn($user);
+
+		$seen  = [];
+		$event = $this->createMock(originalClassName: IEvent::class);
+		$event->method('setApp')->willReturnSelf();
+		$event->method('setTimestamp')->willReturnSelf();
+		$event->method('setObject')->willReturnSelf();
+		$event->method('setAffectedUser')->willReturnSelf();
+		$event->method('setType')->willReturnCallback(
+			function (string $type) use (&$seen, $event) {
+				$seen[] = ['type' => $type];
+				return $event;
+			}
+		);
+		$event->method('setAuthor')->willReturnCallback(
+			function (string $author) use (&$seen, $event) {
+				$seen[(count($seen) - 1)]['author'] = $author;
+				return $event;
+			}
+		);
+		$event->method('setSubject')->willReturnCallback(
+			function (string $subject, array $parameters) use (&$seen, $event) {
+				$seen[(count($seen) - 1)]['subject'] = $subject;
+				$seen[(count($seen) - 1)]['title']   = $parameters['title'] ?? null;
+				return $event;
+			}
+		);
+		$this->activityManager->method('generateEvent')->willReturn($event);
+		$this->activityManager->expects($this->exactly(count: count($cases)))->method('publish');
+
+		foreach ($cases as [, , $publish]) {
+			$publish();
+		}
+
+		$expected = [];
+		foreach ($cases as [$subject, $type]) {
+			$title = 'Tender';
+			if (str_starts_with($subject, 'request_') === true) {
+				$title = 'Permit';
+			}
+
+			$expected[] = ['type' => $type, 'author' => 'admin', 'subject' => $subject, 'title' => $title];
+		}
+
+		$this->assertSame(expected: $expected, actual: $seen);
+	}//end testLifecycleEventsUseTheirCategoryAndAuthor()
 }//end class

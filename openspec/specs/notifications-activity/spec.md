@@ -63,6 +63,7 @@ Users MUST receive Nextcloud notifications when CRM actions directly affect them
 All significant CRM actions MUST be published to the Nextcloud Activity stream via `ActivityService.php`.
 
 #### Scenario: Lead lifecycle activities
+@e2e exclude covered by ActivityServiceTest::testLifecycleEventsUseTheirCategoryAndAuthor (phpunit): lead created, assigned and stage-changed events are published via IManager::publish with the acting user as author, the lead title and the pipelinq_assignment or pipelinq_stage_status category; the stream itself is Nextcloud's Activity app
 - GIVEN a lead is created, assigned, or has its stage changed
 - THEN an activity event MUST be published via `activityManager->publish()`
 - AND the event MUST appear in the Activity stream of the affected user
@@ -70,12 +71,14 @@ All significant CRM actions MUST be published to the Nextcloud Activity stream v
 - AND the event type MUST use the appropriate category: `pipelinq_assignment` or `pipelinq_stage_status`
 
 #### Scenario: Request lifecycle activities
+@e2e exclude covered by ActivityServiceTest::testLifecycleEventsUseTheirCategoryAndAuthor (phpunit): request created and status-changed events are published, the status change under pipelinq_stage_status; the stream itself is Nextcloud's Activity app
 - GIVEN a request is created or has its status changed
 - THEN an activity event MUST be published
 - AND the event MUST appear in the Activity stream of the affected user
 - AND request status changes MUST use the `pipelinq_stage_status` type
 
 #### Scenario: Note activity
+@e2e exclude covered by ActivityServiceTest::testLifecycleEventsUseTheirCategoryAndAuthor (phpunit): a note publishes note_added under pipelinq_notes with the acting user as author and the entity's title
 - GIVEN a note is added to any entity
 - THEN an activity event MUST be published with type `pipelinq_notes`
 - AND the activity MUST show who added the note and on which entity
@@ -162,6 +165,7 @@ The system MUST send celebratory notifications when leads reach the "Won" stage.
 - AND if the pipeline has team members configured, they SHOULD also be notified
 
 #### Scenario: Deal won activity event
+@e2e exclude covered by ActivityServiceTest::testPublishDealWon (phpunit): a won lead publishes subject lead_won with the deal value in its parameters
 - GIVEN a lead is won
 - WHEN the activity event is published
 - THEN the activity MUST use a distinct subject type `lead_won` for filtering
@@ -474,6 +478,7 @@ Pipelinq MUST publish a created activity only for the object types that have one
 - **AND** the only created activity for it MUST be the one OpenRegister writes, which names the contact
 
 #### Scenario: A lead is created
+@e2e exclude covered by ActivityServiceTest::testLifecycleEventsUseTheirCategoryAndAuthor (phpunit): creating the lead 'Tender' publishes lead_created with the title 'Tender'
 - **GIVEN** a user creates a lead titled "Tender"
 - **WHEN** the lead is saved
 - **THEN** pipelinq MUST publish `lead_created` with the title "Tender"
@@ -543,6 +548,7 @@ the fragment that adds `{"watchers": true}` MUST restate the full recipient
 list of each rule.
 
 #### Scenario: The merged register keeps the assignee and the sales group
+@e2e exclude covered by WatcherRecipientsTest::testUpdateRulesAddressTheWatchers (phpunit): merges the register with its fragments and asserts the exact recipient lists of the four update rules
 
 - GIVEN the monolith register and every fragment in `lib/Settings/register.d/`
 - WHEN they are merged in sorted filename order
@@ -550,6 +556,7 @@ list of each rule.
 - AND `ticket.ticketUpdated`, `lead.leadUpdated` and `lead.leadLost` each have the `assignee` field and `{"watchers": true}`
 
 #### Scenario: Create rules do not address followers
+@e2e exclude covered by WatcherRecipientsTest::testCreateRulesAddressNoWatchers (phpunit): newTicket and newLead keep the assignee and carry no watchers block
 
 - GIVEN the merged register
 - WHEN the recipients of `ticket.newTicket` and `lead.newLead` are read

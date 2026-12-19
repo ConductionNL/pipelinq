@@ -26,6 +26,7 @@ Audit log entries MUST be immutable, append-only records. Once created, an entry
 **Files**: `pipelinq/lib/Service/KassakoppelingAuditService.php`, `pipelinq/lib/Controller/KassakoppelingAuditController.php`
 
 #### Scenario: Sale entry created with signature and hash chain (REQ-AUDIT-001-01)
+@e2e exclude covered by KassakoppelingAuditScenarioTest::testASaleIsStoredSignedAndChainedFromGenesis and KassakoppelingAuditControllerTest::testCreateDelegatesAndReturns201 (phpunit): the first sale is saved to kassakoppelingAuditLog with previousHash 0, the HMAC-SHA256 signature and SHA-256 currentHash over the canonical fields, and create answers 201 with the entry
 
 - GIVEN a POS operator at register "REG-001" processes a sale transaction
 - WHEN the operator posts to `POST /api/kassakoppeling/audit` with data:
@@ -49,6 +50,7 @@ Audit log entries MUST be immutable, append-only records. Once created, an entry
   - Return HTTP 201 with complete entry including `signature`, `currentHash`, `previousHash`
 
 #### Scenario: Void transaction appended to chain (REQ-AUDIT-001-02)
+@e2e exclude covered by KassakoppelingAuditScenarioTest::testAVoidIsAppendedToTheChain (phpunit): the void's previousHash is the sale's currentHash, its currentHash and signature are computed over its own fields, and the stored sale is unchanged
 
 - GIVEN a previous sale entry exists with `currentHash` = "e8a2c6d7f5b1e3a9c2f7d8b4a1e9c3f6"
 - WHEN an operator posts a void action for the same register
@@ -111,6 +113,7 @@ Audit entries MUST be signed using HMAC-SHA256. The signature MUST be verifiable
 - AND an audit log MUST be written server-side (without exposing to client per ADR-005)
 
 #### Scenario: Hash chain integrity verified (REQ-AUDIT-002-03)
+@e2e exclude covered by KassakoppelingAuditScenarioTest::testAChainOfThreeIsValidWithThreeUnbrokenLinks (phpunit): three created entries verify as chainValid true with unbrokenLinks 3
 
 - GIVEN a sequence of three entries:
   - Entry 1: `currentHash=e8a2...c3f6`
@@ -291,6 +294,7 @@ Administrators MUST be able to export audit logs in Kassakoppeling-compliant for
   - Return with `Content-Type: application/xml`
 
 #### Scenario: Export to JSON format (REQ-AUDIT-005-02)
+@e2e exclude covered by BelastingdienstExportServiceGoldenTest::testRenderings and KassakoppelingAuditServiceTest::testExportForBelastingdienstAsJson (phpunit): the JSON body carries exportMetadata (exportDate, entryCount, dateRange from/to, registerList, chainIntegrity, signatureAlgorithm HMAC-SHA256) and entries with timestamp, operator, register, action, amounts, signature, hashes and verified
 
 - GIVEN the same 50 entries
 - WHEN an admin selects "Export → Belastingdienst JSON"

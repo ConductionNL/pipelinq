@@ -43,16 +43,19 @@ When a client (person type) or contact is created or updated in Pipelinq, the sy
 - AND the Nextcloud contact UID MUST be stored back on the Pipelinq object as `contactsUid`
 
 #### Scenario: Update existing contact syncs changes
+@e2e exclude covered by ContactVcardWriterServiceUpdateTest::testEditUpdatesTheExistingCard (phpunit): a linked client's write-back updates its existing card in place (new FN/TEL, still one card).
 - WHEN a user updates a client or contact that has a `contactsUid`
 - THEN the system MUST update the existing vCard in Nextcloud Contacts
 - AND the vCard properties MUST reflect the updated Pipelinq data
 
 #### Scenario: Organization clients sync with ORG property
+@e2e exclude covered by ContactVcardPropertyBuilderTest::testBuildPropertiesReturnsFnForClient (phpunit): an organization client's vCard gets FN and ORG both set to the organization name.
 - WHEN a client with type "organization" is saved
 - THEN the system MUST create/update a vCard with ORG set to the organization name
 - AND FN MUST also be set to the organization name (vCard requires FN)
 
 #### Scenario: Sync is graceful when Contacts is disabled
+@e2e exclude covered by ContactVcardGoldenTest::testGolden (phpunit): case 'sync, contacts disabled' returns null after only isEnabled() and a debug log, with no read or write.
 - WHEN the Nextcloud Contacts app is not installed or IManager is not available
 - THEN the system MUST skip the sync silently (log a debug message)
 - AND the save operation MUST still succeed normally
@@ -62,12 +65,14 @@ When a client (person type) or contact is created or updated in Pipelinq, the sy
 Users MUST be able to search and import contacts from their Nextcloud addressbooks into Pipelinq.
 
 #### Scenario: Search Nextcloud contacts
+@e2e exclude covered by ContactSyncServiceCoverageTest::testSearchFormatsResultsAndFlagsLinkedCards (phpunit): search goes through IManager::search and returns name/email/phone/org per card with alreadyLinked set from the linked contactsUids.
 - WHEN the user opens the import dialog and types a search query
 - THEN the system MUST search across all user addressbooks via IManager
 - AND results MUST show: name, email, phone, organization
 - AND results that are already linked (matching `contactsUid`) MUST be indicated
 
 #### Scenario: Import selected contact as client
+@e2e exclude covered by ContactsSyncScenarioTest::testImportMapsVcardPropertiesBackToPipelinqFields (phpunit): FN/EMAIL/TEL/ORG/URL map to name/email/phone/industry/website, the card UID becomes contactsUid, and type is person, or organization when FN equals ORG.
 - WHEN the user selects a Nextcloud contact and clicks import
 - THEN a new Pipelinq client MUST be created with mapped fields (FN->name, EMAIL->email, TEL->phone, ORG->industry, URL->website)
 - AND the Nextcloud contact UID MUST be stored as `contactsUid`
@@ -149,6 +154,7 @@ The write-back sync MUST map all available Pipelinq fields to their RFC 6350 vCa
 - AND empty/null Pipelinq fields MUST be omitted from the vCard (not written as blank values)
 
 #### Scenario: Contact person fields map to vCard properties
+@e2e exclude covered by ContactsSyncScenarioTest::testContactPersonFieldsMapToVcardProperties (phpunit): a contact person yields FN, EMAIL, TEL, ROLE and ORG, the ORG fetched via ObjectService::find on the client UUID.
 - GIVEN a Pipelinq contact person linked to a client organization
 - WHEN the contact is synced to Nextcloud Contacts
 - THEN the vCard MUST contain:
@@ -160,6 +166,7 @@ The write-back sync MUST map all available Pipelinq fields to their RFC 6350 vCa
 - AND the ORG property MUST be resolved by fetching the parent client object via ObjectService using the `client` UUID reference
 
 #### Scenario: Import maps vCard properties back to Pipelinq fields
+@e2e exclude covered by ContactsSyncScenarioTest::testImportMapsVcardPropertiesBackToPipelinqFields (phpunit): client import maps FN/EMAIL/TEL/ORG/URL to name/email/phone/industry/website; contact import maps FN/EMAIL/TEL and ROLE (TITLE without ROLE) to role.
 - GIVEN a Nextcloud contact with FN, EMAIL, TEL, ORG, URL, ROLE, and TITLE properties
 - WHEN the contact is imported into Pipelinq as a client
 - THEN the mapping MUST be: FN->name, EMAIL->email, TEL->phone, ORG->industry, URL->website
@@ -192,12 +199,14 @@ The system MUST define clear trigger points for when sync operations occur, ensu
 The system MUST handle conflicts between Pipelinq and Nextcloud Contacts data gracefully, using a "last writer wins" strategy.
 
 #### Scenario: Pipelinq overwrites Nextcloud contact on sync
+@e2e exclude covered by ContactVcardWriterServiceUpdateTest::testEditUpdatesTheExistingCard (phpunit): write-back calls createOrUpdate on the card holding the existing UID and the Pipelinq values replace the card's old FN/TEL.
 - GIVEN a linked contact exists in both Pipelinq and Nextcloud Contacts
 - WHEN the user saves the Pipelinq object (triggering write-back)
 - THEN the Pipelinq data MUST overwrite the Nextcloud vCard via `createOrUpdate()` with the existing UID
 - AND any changes made directly in Nextcloud Contacts since the last sync MUST be replaced
 
 #### Scenario: Import overwrites Pipelinq fields
+@e2e exclude covered by ContactSyncControllerTest::testImportOfARichContactCarriesEveryMappedField (phpunit): the real import saves the new object from the card's values with contactsUid set to the card UID.
 - GIVEN a user imports a Nextcloud contact that has been updated externally
 - WHEN the import creates a new Pipelinq object
 - THEN the Nextcloud contact data MUST be used as the authoritative source
@@ -244,12 +253,14 @@ The system MUST use a predictable address book for sync operations and support c
 - AND this is typically the user's default "Contacts" addressbook
 
 #### Scenario: Search spans all user address books
+@e2e exclude covered by ContactSyncServiceCoverageTest::testSearchFormatsResultsAndFlagsLinkedCards (phpunit): search uses IContactsManager::search (all of the user's books) and each result carries the card's addressBookKey.
 - GIVEN the user has multiple address books (e.g., "Contacts", "Work", shared addressbooks)
 - WHEN the user searches for contacts to import
 - THEN the system MUST search across ALL address books via `IContactsManager::search()`
 - AND each result MUST include the `addressBookKey` to identify its source
 
 #### Scenario: No address books available
+@e2e exclude covered by ContactVcardWriterServiceCoverageTest::testWriteToAddressBookWithoutAddressBooksReturnsNull (phpunit): with no addressbooks it logs debug 'Pipelinq: No addressbooks available for sync', returns null without throwing and saves nothing.
 - GIVEN the user has no addressbooks (e.g., Contacts app recently installed, no default created)
 - WHEN a write-back sync is triggered
 - THEN the system MUST log a debug message "No addressbooks available for sync"
@@ -306,6 +317,7 @@ The system MUST handle sync failures gracefully without interrupting the user's 
 - AND the frontend MUST display the error to the user
 
 #### Scenario: contactsUid write-back failure is non-fatal
+@e2e exclude covered by ContactVcardWriterServiceCoverageTest::testStoreFailureIsLoggedAndUidStillReturned (phpunit): a failing save of contactsUid logs a warning, does not throw, and the created card's UID is still returned.
 - GIVEN the write-back sync successfully creates a vCard in Nextcloud
 - WHEN storing the returned `contactsUid` back on the Pipelinq object fails
 - THEN the system MUST log a warning but MUST NOT throw an exception
@@ -357,12 +369,14 @@ Each user's sync operations MUST be scoped to their own Nextcloud addressbooks, 
 The system MUST handle large Nextcloud address books efficiently during search and linked-UID detection operations.
 
 #### Scenario: Search is limited to prevent excessive load
+@e2e exclude covered by ContactSyncServiceCoverageTest::testSearchFormatsResultsAndFlagsLinkedCards (phpunit): IManager::search is called with ['FN', 'EMAIL', 'TEL', 'ORG'] and ['limit' => 50].
 - GIVEN a user has an addressbook with thousands of contacts
 - WHEN the user searches via the import dialog
 - THEN the search MUST be limited to 50 results via the `limit` option in `IContactsManager::search()`
 - AND the search MUST query only FN, EMAIL, TEL, and ORG properties (not all fields)
 
 #### Scenario: Linked UID collection handles large datasets
+@e2e exclude covered by ContactsSyncScenarioTest::testLinkedUidCollectionQueries500PerTypeAndMerges (phpunit): findAll is called with limit 500 for the client and for the contact schema and both types' UIDs are merged.
 - GIVEN Pipelinq has hundreds of clients and contacts with `contactsUid` values
 - WHEN the import dialog checks for already-linked contacts
 - THEN the linked UID collection MUST query with a limit of 500 objects per type (client, contact)
@@ -387,12 +401,14 @@ The system MUST handle large Nextcloud address books efficiently during search a
 When a client or contact carries a non-empty `emails[]` or `phones[]` array, the write-back sync SHALL build the vCard's `EMAIL`/`TEL` properties from that array as multiple typed values (one vCard property per entry, with a `TYPE` parameter derived from the entry's `kind`) rather than from the legacy single `email`/`phone` field. When `socialProfiles[]` is non-empty, the write-back sync SHALL also write an `X-SOCIALPROFILE` property per entry, with `TYPE` set to the entry's `network` and the value set to its `url` (falling back to `handle` when no URL is set). An object whose `emails[]`/`phones[]` array is absent or empty SHALL fall back to the legacy scalar `email`/`phone` field, unchanged from prior behaviour.
 
 #### Scenario: Multiple typed emails write multiple vCard EMAIL properties
+@e2e exclude covered by ContactVcardPropertyBuilderTest::testBuildPropertiesUsesTypedEmailsAndPhonesOverLegacyScalar (phpunit): emails[] work/private become two EMAIL entries with type WORK and HOME.
 
 - **GIVEN** a client with `emails: [{kind: "work", value: "a@x.test", primary: true}, {kind: "private", value: "b@x.test", primary: false}]`
 - **WHEN** the object is synced to Nextcloud Contacts
 - **THEN** the vCard SHALL contain two `EMAIL` properties, `a@x.test` with `TYPE=WORK` and `b@x.test` with `TYPE=HOME`
 
 #### Scenario: Social profiles write X-SOCIALPROFILE properties
+@e2e exclude covered by ContactVcardPropertyBuilderTest::testBuildPropertiesIncludesSocialProfiles (phpunit): a linkedin profile becomes an X-SOCIALPROFILE entry with its url as value and type linkedin.
 
 - **GIVEN** a contact with `socialProfiles: [{network: "linkedin", url: "https://linkedin.com/in/jane", handle: "jane"}]`
 - **WHEN** the object is synced to Nextcloud Contacts
@@ -411,6 +427,7 @@ When a client or contact carries a non-empty `emails[]` or `phones[]` array, the
 When a Nextcloud contact's `EMAIL`/`TEL` properties carry `TYPE` information (the IManager search `types` option), importing that contact into a Pipelinq client or contact SHALL build `emails[]`/`phones[]` with one entry per vCard property, `kind` derived from the vCard `TYPE` (falling back to `other` when no mapping applies), and the first entry marked `primary`. The legacy scalar `email`/`phone` field SHALL be set from the primary entry's value, matching the array. An `X-SOCIALPROFILE` property SHALL be imported into `socialProfiles[]`, with `network` matched case-insensitively against the network enum (falling back to `other`) and the value stored as `url` when it looks like a URL, else as `handle`.
 
 #### Scenario: Multiple typed EMAIL/TEL import as typed arrays
+@e2e exclude covered by ContactDataBuilderTest::testBuildClientImportDataTypedEmailsAndPhones (phpunit): WORK/HOME EMAIL import as emails[] work/private with the first primary and verified false, and email equals the first value.
 
 - **GIVEN** a Nextcloud contact with `EMAIL: [{type: "WORK", value: "a@x.test"}, {type: "HOME", value: "b@x.test"}]`
 - **WHEN** the contact is imported into Pipelinq
@@ -453,6 +470,7 @@ of the user holds the linked UID MAY a new card be created under that UID, in
 a writable addressbook that is not the system addressbook.
 
 #### Scenario: Editing the phone of a client whose contact exists
+@e2e exclude covered by ContactVcardWriterServiceUpdateTest::testEditUpdatesTheExistingCard (phpunit): the write-back returns the UID, the card's TEL becomes 010-2222222 and the book still holds one card.
 
 - GIVEN a client linked to a Nextcloud contact whose card has phone 010-1111111
 - WHEN the user changes the client's phone to 010-2222222 and saves
@@ -461,6 +479,7 @@ a writable addressbook that is not the system addressbook.
 - AND the addressbook still holds one card with that UID
 
 #### Scenario: The card lives in another addressbook
+@e2e exclude covered by ContactVcardWriterServiceUpdateTest::testEditFindsTheCardInASecondAddressBook (phpunit): the card in the second addressbook is updated and the first addressbook stays empty.
 
 - GIVEN the linked card is in the user's second addressbook
 - WHEN the write-back runs
@@ -468,6 +487,7 @@ a writable addressbook that is not the system addressbook.
 - AND no card is created in the first addressbook
 
 #### Scenario: The card was deleted
+@e2e exclude covered by ContactVcardWriterServiceUpdateTest::testMissingCardIsRecreatedInAWritableAddressBook (phpunit): with no book holding the UID, a card with that UID is created in the writable book and not in the system book.
 
 - GIVEN no addressbook holds the linked UID
 - WHEN the write-back runs
@@ -498,6 +518,7 @@ The user settings dialog MUST show a Contacts section with:
 With the switch off, a save MUST NOT write the linked card. A full run MUST write every linked record back, and MUST require the same CRM capability as a single write-back.
 
 #### Scenario: write-back off
+@e2e exclude covered by ContactSyncControllerTest::testWriteBackIsSkippedForAUserWhoTurnedItOff (phpunit): with write-back off the endpoint never calls syncToContacts and answers 200 {success: true, skipped: true}.
 
 - GIVEN Pieter turned write-back off
 - WHEN he saves Sanne de Vries's phone number

@@ -44,6 +44,7 @@ When a user triggers "Print Receipt" on a transaction detail view and selects a 
   - NOT show a success message
 
 #### Scenario: Print creates audit log entry
+@e2e exclude covered by ReceiptScenarioTest::testAPrintIsLoggedWithTransactionTemplateDeviceStatusAndTime (phpunit): a print saves one receiptPrintLog with the transaction and template UUIDs, action print, printerDevice 192.168.1.100:9100, status success and a current printedAt
 
 - GIVEN a successful print
 - WHEN the print completes
@@ -82,6 +83,7 @@ When a user triggers "Email Receipt" on a transaction and provides a customer em
   - NOT create a receiptPrintLog entry
 
 #### Scenario: Email creates audit log entry
+@e2e exclude covered by ReceiptDeliveryServiceCoverageTest::testEmailReceiptSendsToTheCustomerAndLogsIt (phpunit): a sent mail saves one receiptPrintLog with action email, the recipient, status success, a current printedAt and the rendered body as renderedContent
 
 - GIVEN a successful email submission
 - WHEN the email is queued in MailerService
@@ -151,6 +153,7 @@ The admin MUST be able to create, read, update, and delete receipt templates wit
 When a transaction total is ≥ EUR 100, the receipt MUST automatically render in invoice mode with BTW breakdown, compliance metadata, and formal invoice styling.
 
 #### Scenario: Standard receipt below EUR 100
+@e2e exclude covered by ReceiptScenarioTest::testASaleBelowTheThresholdIsASimpleReceipt and ReceiptServiceTest::testRenderTextSimpleReceiptBelowThreshold (phpunit): a EUR 75 sale renders RECEIPT with one aggregate VAT row and the total, without per-rate BTW lines or the VAT-number/invoice-date footer
 
 - GIVEN a transaction with €75.00 total
 - WHEN the user selects "Standaard Bonnetje" template (isInvoiceMode=false) and prints
@@ -160,6 +163,7 @@ When a transaction total is ≥ EUR 100, the receipt MUST automatically render i
   - Display simple transaction summary and total
 
 #### Scenario: Invoice receipt at or above EUR 100
+@e2e exclude covered by ReceiptScenarioTest::testASaleAtOrAboveTheThresholdIsAnEightyColumnInvoice (phpunit): a EUR 125 sale renders an 80-column INVOICE with a line per BTW rate and a footer carrying the VAT number, the invoice date and the transaction reference
 
 - GIVEN a transaction with €125.00 total, including €21.84 BTW
 - WHEN the user selects "Juridische Factuur" template (isInvoiceMode=true) and prints
@@ -170,6 +174,7 @@ When a transaction total is ≥ EUR 100, the receipt MUST automatically render i
   - Include barcode or reference number for archival
 
 #### Scenario: Template enforces invoice mode on high-value transactions
+@e2e exclude covered by ReceiptServiceTest::testRenderTextLegalInvoiceAtOrAboveThreshold (phpunit): a EUR 125 sale rendered with an isInvoiceMode=false template still comes out as an INVOICE with per-rate BTW and the compliance footer
 
 - GIVEN a transaction with €125.00 total and a simple "Standaard Bonnetje" template (isInvoiceMode=false)
 - WHEN the system auto-detects transaction >= EUR 100
@@ -185,6 +190,7 @@ When a transaction total is ≥ EUR 100, the receipt MUST automatically render i
 Every print and email action MUST be logged to receiptPrintLog for compliance audit and reprinting.
 
 #### Scenario: Print log records device and status
+@e2e exclude covered by ReceiptScenarioTest::testAPrintIsLoggedWithTransactionTemplateDeviceStatusAndTime (phpunit): the print log entry carries printerDevice 192.168.1.100:9100, action print, status success and the printedAt of the print
 
 - GIVEN a successful print to printer "192.168.1.100:9100"
 - WHEN the print completes
@@ -195,6 +201,7 @@ Every print and email action MUST be logged to receiptPrintLog for compliance au
   - printedAt = ISO timestamp of completion
 
 #### Scenario: Email log records recipient
+@e2e exclude covered by ReceiptDeliveryServiceCoverageTest::testEmailReceiptSendsToTheCustomerAndLogsIt (phpunit): the email log entry carries emailRecipient klant@example.nl, action email and status success
 
 - GIVEN a successful email to "klant@example.nl"
 - WHEN the email is queued
@@ -263,6 +270,7 @@ Administrators MUST be able to configure default printer, email sender, and defa
 - AND all subsequent print requests MUST default to this printer
 
 #### Scenario: Configure email sender
+@e2e exclude covered by ReceiptDeliveryServiceCoverageTest::testEmailReceiptSendsToTheCustomerAndLogsIt (phpunit): with receipt_email_sender set, the receipt mail gets that address as From
 
 - GIVEN the admin sets "Email Sender Address" = "receipts@company.nl"
 - WHEN a receipt is emailed
@@ -353,6 +361,7 @@ Receipt templates MUST support Twig template syntax with access to transaction, 
 A user MUST be able to reprint a receipt for a transaction without creating a duplicate entry in the transaction's totals or inventory.
 
 #### Scenario: Reprint same template
+@e2e exclude covered by ReceiptScenarioTest::testEveryReprintIsLoggedSeparatelyAndLeavesTheTransactionAlone (phpunit): a second print with the same template yields the identical ESC/POS stream, a new log entry, and no write to the transaction
 
 - GIVEN a transaction that was already printed once
 - WHEN the user clicks "Print Receipt" again and selects the same template and printer
@@ -362,6 +371,7 @@ A user MUST be able to reprint a receipt for a transaction without creating a du
   - NOT modify the transaction's status or totals
 
 #### Scenario: Print with different template
+@e2e exclude covered by ReceiptScenarioTest::testEveryReprintIsLoggedSeparatelyAndLeavesTheTransactionAlone (phpunit): a print with another template adds a third log entry for the same transaction carrying the new template UUID
 
 - GIVEN a transaction printed once with "Standaard Bonnetje"
 - WHEN the user prints again with "Horeca Bonnetje Compact"
