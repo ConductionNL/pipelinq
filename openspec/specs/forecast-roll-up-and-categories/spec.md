@@ -17,6 +17,7 @@ The `deal` entity gains a `forecast_category` field with six allowed values. The
 **Files**: `lib/Settings/pipelinq_register.json`, `lib/Listener/DealCreatedListener.php`
 
 #### Scenario: New deal defaults to pipeline category (REQ-FRC-001-01)
+@e2e exclude covered by DealCreatedListenerForecastDefaultTest::testANewDealIsSavedWithThePipelineCategory (phpunit): a created deal queues DealCreatedListener, whose pass (real ForecastDealService) saves it with forecast_category "pipeline".
 
 - GIVEN a user creates a new deal "ABC Corp License Renewal"
 - WHEN the deal is saved to OpenRegister for the first time
@@ -174,6 +175,7 @@ Every Monday at 06:00 UTC (org-configurable), an automated job generates immutab
   - `deal_snapshot_ids = [deal-A-uuid, deal-B-uuid, deal-C-uuid]`
 
 #### Scenario: Closed deals excluded, omitted deals excluded (REQ-FRC-004-03)
+@e2e exclude covered by ForecastRollupServiceTest::testBucketDealsByCategory (phpunit): closed_won counts only toward closed_won_amount and omitted/closed_lost deals count toward no amount.
 
 - GIVEN a rep has 4 deals:
   - Deal A: forecast_category = "commit", value = €50K
@@ -188,6 +190,7 @@ Every Monday at 06:00 UTC (org-configurable), an automated job generates immutab
   - Deal D (pipeline): counted toward pipeline_amount
 
 #### Scenario: Team snapshot sums rep snapshots (REQ-FRC-004-04)
+@e2e exclude covered by SnapshotGenerationServiceTest::testBuildSnapshotsRollUp (phpunit): rep commits of 200K and 150K give a team commit_amount of 350K.
 
 - GIVEN team "Sales East" has 2 reps:
   - Rep 1 commit_amount = €100K
@@ -239,6 +242,7 @@ Team snapshots sum rep snapshots; division snapshots sum team snapshots; company
 **Files**: `lib/Job/ForecastSnapshotJob.php`, `lib/Service/ForecastService.php`
 
 #### Scenario: Team commit equals sum of rep commits (REQ-FRC-005-01)
+@e2e exclude covered by SnapshotBuildGoldenTest::testGolden (phpunit): the pinned team snapshot carries the per-category sums (commit, best_case, pipeline, closed_won) of its reps.
 
 - GIVEN team "Sales East" has 2 reps:
   - Rep A: commit = €200K, best_case = €300K, pipeline = €400K, closed_won = €50K
@@ -251,6 +255,7 @@ Team snapshots sum rep snapshots; division snapshots sum team snapshots; company
   - team.closed_won_amount = 150K (50 + 100)
 
 #### Scenario: Division roll-up same rule (REQ-FRC-005-02)
+@e2e exclude covered by SnapshotBuildGoldenTest::testGolden (phpunit): the pinned division snapshot carries the per-category sums of its teams.
 
 - GIVEN division "North" has 2 teams:
   - Team 1: commit = €400K
@@ -259,6 +264,7 @@ Team snapshots sum rep snapshots; division snapshots sum team snapshots; company
 - THEN division.commit_amount = 750K (400 + 350)
 
 #### Scenario: Company roll-up same rule (REQ-FRC-005-03)
+@e2e exclude covered by SnapshotBuildGoldenTest::testGolden (phpunit): the pinned company snapshot carries the per-category sums of its divisions.
 
 - GIVEN company has 2 divisions:
   - Division A: commit = €750K
@@ -267,6 +273,7 @@ Team snapshots sum rep snapshots; division snapshots sum team snapshots; company
 - THEN company.commit_amount = 1,350K (750 + 600)
 
 #### Scenario: Missing lower-level snapshot marks partial (REQ-FRC-005-04)
+@e2e exclude covered by SnapshotGenerationServiceTest::testMissingTeamMarksDivisionPartial (phpunit): a division with a missing team is partial, lists that team in missing_reps and sums only the present team.
 
 - GIVEN division "North" has 2 teams (Team A, Team B)
 - AND Team B's snapshot failed to generate
@@ -362,6 +369,7 @@ Once a fiscal period closes, the system computes a `forecast_accuracy_score` for
 - AND color band MUST be green (> 0.90)
 
 #### Scenario: Low accuracy scored red (REQ-FRC-007-02)
+@e2e exclude covered by ForecastServiceTest::testAccuracyRed (phpunit): commit 100K vs closed_won 60K scores 0.333 in the red band.
 
 - GIVEN week-1 commit = €100K, actual closed_won = €60K
 - WHEN accuracy is computed
@@ -652,12 +660,14 @@ The system SHALL ask for a slip reason when an open deal in the `commit` or `bes
 - AND the stored close date MUST be unchanged
 
 #### Scenario: A move within the period needs no reason (REQ-FRC-012-03)
+@e2e exclude covered by ForecastDealServiceTest::testOtherCloseDateChangesNeedNoReason (phpunit): a commit deal moved within its quarter passes validation without a slip reason.
 
 - GIVEN an open deal in `commit` with expected close date 2026-05-10, in Q2-2026
 - WHEN the seller changes the close date to 2026-06-25
 - THEN the change MUST save without asking for a reason
 
 #### Scenario: A pipeline deal slips without a reason (REQ-FRC-012-04)
+@e2e exclude covered by ForecastDealServiceTest::testOtherCloseDateChangesNeedNoReason (phpunit): a pipeline deal moved into a later quarter passes validation without a slip reason.
 
 - GIVEN an open deal in `pipeline` with a close date in Q2-2026
 - WHEN the seller moves the close date into Q3-2026
