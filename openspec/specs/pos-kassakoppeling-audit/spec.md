@@ -171,6 +171,7 @@ POS staff MUST be able to search, filter, and view audit entries in a paginated 
 - AND other filters remain active (AND logic)
 
 #### Scenario: Filter by register number (REQ-AUDIT-003-04)
+@e2e exclude covered by KassakoppelingAuditServiceTest::testListEntriesFiltersByRegister (phpunit): with entries in REG-001 and REG-002, the registerNumber filter REG-002 returns only the REG-002 entry.
 
 - GIVEN entries from registers REG-001, REG-002, REG-003
 - WHEN a user selects register "REG-001" from the dropdown

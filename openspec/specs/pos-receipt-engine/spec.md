@@ -468,6 +468,7 @@ number of successful prints, the newest mail that was sent with its recipient, w
 invoice, and the invoice threshold. A failed print or mail SHALL not count.
 
 #### Scenario: Printed twice, one failed mail
+@e2e exclude covered by ReceiptLogSummaryTest::testReceiptLogSummarisesPrintsAndMails (phpunit): with prints at 11:40 and 11:43 and a failed mail, the receipt log reports the 11:43 print, a print count of 2 and an empty emailedAt.
 
 - **GIVEN** two prints at 11:40 and 11:43 and a failed mail
 - **WHEN** the receipt card reads the log
