@@ -17,18 +17,21 @@ had one. Every answer the employee saves SHALL be kept with
 its moment in `portalAnswers`. Internal notes SHALL never be shown.
 
 #### Scenario: Two answers and a reply
+@e2e exclude covered by QuestionDetailServiceTest::testTheTimelineHoldsTheQuestionEveryAnswerAndTheReplies (phpunit): the timeline the portal draws holds the question, both answers and the reply at their own moments and leaves the internal note out
 - **GIVEN** a question answered "We zoeken het uit." on 28 September and "In november." on 29 September, and replied to with "Dank u." on 30 September
 - **WHEN** the resident opens it on the Vragen page
 - **THEN** the timeline shows the question, both answers and the reply, each at its own moment, and not the internal note
 - test: PHPUnit `tests/Unit/Service/Portal/QuestionDetailServiceTest.php` ("the timeline holds the question every answer and the replies")
 
 #### Scenario: The employee answers again
+@e2e exclude covered by QuestionAnsweredNoticeTest::testTheMessageSaysTheQuestionWasAnsweredAndOpensIt (phpunit): saving the answer writes 'Uw vraag is beantwoord' to the resident's inbox with a link to the question
 - **GIVEN** a question with one answer
 - **WHEN** the employee saves the same answer, and then a new one
 - **THEN** `portalAnswers` holds the first answer with its own moment and the new one, and nothing twice
 - test: vitest `tests/vitest/dossierQuestionSections.spec.js` ("keeps every answer with its date")
 
 #### Scenario: The page declares the detail
+@e2e exclude covered by PortalContributionProviderTest::testTheQuestionsPageShowsTheSelectedQuestion (phpunit): the Vragen page ends with the myQuestions detail block naming questionTimeline and questionDossierItems
 - **GIVEN** a resident on the portal
 - **WHEN** the portal reads pipelinq's contribution
 - **THEN** the Vragen page ends with a `detail` block for `myQuestions`, which names `questionTimeline` and `questionDossierItems`
@@ -41,6 +44,7 @@ say so, and the question's documents SHALL be led by the Woo request, linked
 to the resident's case on the portal.
 
 #### Scenario: The question became a Woo request
+@e2e exclude covered by QuestionDetailServiceTest::testAConvertedQuestionLinksToTheWooRequest (phpunit): a converted question's timeline ends with the Woo notice and its first item links to the case on the portal
 - **GIVEN** a question with status `converted` and case `case-42`
 - **WHEN** the resident opens it
 - **THEN** the timeline ends with "Uw vraag is nu een Woo-verzoek." and the first item is "Uw Woo-verzoek", linking to `#open=dossiq/mijnZaken/case-42` on the portal site
@@ -96,6 +100,7 @@ vraag is beantwoord", a body that names the question and holds an absolute link 
 `notifications` and MUST NOT declare a change rule for it. A message that cannot be written MUST NOT fail the save.
 
 #### Scenario: The employee answers
+@e2e exclude covered by QuestionAnsweredNoticeTest::testTheMessageSaysTheQuestionWasAnsweredAndOpensIt (phpunit): saving the answer writes 'Uw vraag is beantwoord' to the resident's inbox with a link to the question
 - **GIVEN** a resident's question about their dossier
 - **WHEN** the KCC employee saves an answer
 - **THEN** the resident's inbox MUST hold "Uw vraag is beantwoord" with a link to the question
@@ -161,6 +166,7 @@ collection's `owner` equals the subject reference. A collection owned by
 someone else SHALL answer 404, the same as one that does not exist.
 
 #### Scenario: A resident asks about their own dossier
+@e2e exclude covered by DossierQuestionServiceTest::testAResidentAsksAboutTheirOwnDossier (phpunit): the ticket is a portal request with the resident's subject reference holding the dossier and its publication titles and links
 
 - GIVEN a signed-in resident who owns a dossier "Windpark Noord" with three publications
 - WHEN they ask "Wanneer valt het besluit over de vergunning?" about it
@@ -168,6 +174,7 @@ someone else SHALL answer 404, the same as one that does not exist.
 - AND its subject reference holds the dossier title and the three publication titles with links
 
 #### Scenario: A resident names someone else's dossier
+@e2e exclude covered by DossierQuestionServiceTest::testSomeoneElsesDossierIsNotFoundAndNothingIsWritten and PortalQuestionControllerTest::testSomeoneElsesDossierIsNotFound (phpunit): 404 and no ticket written
 
 - GIVEN a signed-in resident and a dossier owned by another resident
 - WHEN they ask a question about that dossier
@@ -175,12 +182,14 @@ someone else SHALL answer 404, the same as one that does not exist.
 - AND no ticket is created
 
 #### Scenario: A call without a valid assertion
+@e2e exclude covered by PortalQuestionControllerTest::testNoValidAssertionIsUnauthorisedAndCounted (phpunit): a missing, wrongly signed or malformed assertion answers 401 and never reaches ask or reply
 
 - GIVEN a request to the ask endpoint without a signed portal assertion
 - WHEN it arrives
 - THEN the answer is 401 and nothing is written
 
 #### Scenario: opencatalogi is not installed
+@e2e exclude covered by PortalContributionProviderTest::testNoAskActionWithoutOpenCatalogi (phpunit): without opencatalogi the contribution offers no ask action
 
 - GIVEN pipelinq without opencatalogi
 - WHEN portaliq asks for pipelinq's contribution
@@ -195,6 +204,7 @@ snapshot of the dossier, not access to it".
 in pipelinq SHALL read the dossier again for that ticket.
 
 #### Scenario: The dossier changes after the question
+@e2e exclude covered by DossierQuestionServiceTest::testTheSnapshotStaysAsItWasWhenAsked and QuestionDetailServiceTest::testTheItemsAreTheDossierAsItWas (phpunit): the ticket keeps the dossier items as they were when asked
 
 - GIVEN a ticket created from a dossier with three items
 - WHEN the resident later removes an item from the dossier
@@ -208,6 +218,7 @@ The contribution SHALL offer `citizen` and `client` the collection
 `customerMessage`, `portalReplies` and `subjectReference`.
 
 #### Scenario: A resident opens their questions
+@e2e exclude covered by PortalContributionProviderTest::testResidentsReadTheirOwnQuestions (phpunit): myQuestions projects title, status, answer and replies and none of notes, assignee, pipeline, stage or priority
 
 - GIVEN a resident with one answered question
 - WHEN they open their questions on the portal
@@ -223,6 +234,7 @@ customer back to in progress. A ticket that is not the resident's own
 question SHALL answer 404.
 
 #### Scenario: A resident replies
+@e2e exclude covered by DossierQuestionServiceTest::testAResidentReplies (phpunit): the reply is appended with its time and the ticket's status becomes in_progress (mutation-checked)
 
 - GIVEN a question of the resident with status awaiting_customer and an answer
 - WHEN the resident replies "Dank u, ik wacht het besluit af"
@@ -230,6 +242,7 @@ question SHALL answer 404.
 - AND the ticket's status is in_progress
 
 #### Scenario: A resident replies to someone else's question
+@e2e exclude covered by DossierQuestionServiceTest::testAReplyToSomeoneElsesQuestionIsNotFound (phpunit): the reply is refused as not found and nothing is saved
 
 - GIVEN a ticket asked by another resident
 - WHEN a resident sends a reply to it
@@ -254,6 +267,7 @@ installed.
 - THEN both declare rule pipelinq.question.answered on myQuestions, field customerMessage
 
 #### Scenario: portaliq is not installed
+@e2e exclude covered by QuestionAnsweredNoticeTest::testAFailedWriteDoesNotThrow and testTheListenerNeverFailsTheSave (phpunit): a missing portaliq register makes the notice report false without failing the answer's save
 
 - GIVEN pipelinq without portaliq
 - WHEN an employee saves an answer
@@ -303,6 +317,7 @@ title and description, `origin` `pipelinq` and the ticket id as
 `caseReference` to the returned case id.
 
 #### Scenario: An employee converts a question
+@e2e exclude covered by WooRequestConversionServiceTest::testAnEmployeeConvertsAQuestion (phpunit): dossiq is asked for a Woo request for the same resident and dossier with origin pipelinq, and the ticket becomes converted with the returned case reference
 
 - GIVEN a ticket asked from a dossier
 - WHEN the KCC employee converts it into a Woo request
