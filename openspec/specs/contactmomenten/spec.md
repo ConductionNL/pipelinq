@@ -583,6 +583,7 @@ The app MUST NOT answer that question by position in the set.
 **Feature tier**: V1
 
 #### Scenario: The primary survives a reorder
+@e2e exclude covered by ContactMomentFilingServiceTest::testThePrimarySurvivesAReorder (phpunit): primaryOf returns case-b both before and after the set is reordered.
 
 - **GIVEN** a contact moment on three cases with the second as primary
 - **WHEN** the set is reordered
@@ -619,6 +620,7 @@ moment and MUST NOT alter the contact moment's content.
 **Feature tier**: V1
 
 #### Scenario: Filing a call onto a second case creates no second record
+@e2e exclude covered by ContactMomentFilingServiceTest::testFilingOntoASecondCaseCreatesNoSecondRecord (phpunit): filing cm-1 onto case-b writes one object, the same id, with the set case-a and case-b; ContactMomentFilingServiceTest::testTheActIsRecordedWithItsActorAndTime asserts the actor and time.
 
 - **GIVEN** a contact moment on case A
 - **WHEN** a handler files it onto case B
@@ -643,6 +645,7 @@ reported as a count rather than by title.
 - e2e: `tests/e2e/contact-moment-several-cases.spec.ts`
 
 #### Scenario: A case the reader may not see is counted, not named
+@e2e exclude covered by ContactMomentFilingServiceTest::testAnUnreadableCaseIsCountedNotNamed (phpunit): the marker lists case-b, counts one hidden case and never names case-secret.
 
 - **GIVEN** a contact moment on case A and on case B, which the reader may not see
 - **WHEN** the handler opens it from case A
@@ -658,6 +661,7 @@ remaining members.
 **Feature tier**: V1
 
 #### Scenario: The last reference cannot be removed
+@e2e exclude covered by ContactMomentFilingServiceTest::testTheLastReferenceCannotBeRemoved (phpunit): unfiling the only case answers 409 'at least one case' and saves nothing.
 
 - **GIVEN** a contact moment on one case
 - **WHEN** a handler tries to unfile it
@@ -666,6 +670,7 @@ remaining members.
 - e2e: `tests/e2e/contact-moment-several-cases.spec.ts`
 
 #### Scenario: Removing the primary requires naming the next one
+@e2e exclude covered by ContactMomentFilingServiceTest::testRemovingThePrimaryRequiresNamingTheNextOne (phpunit): unfiling the primary without a next primary is refused (409, nothing saved); naming case-b succeeds and makes it primary.
 
 - **GIVEN** a contact moment on cases A and B with A as primary
 - **WHEN** a handler unfiles A without naming a new primary
@@ -697,11 +702,13 @@ When an inbound Contactmoment is created on the `telefoon` or `email` channel, t
 **Feature tier**: V1 (notification on inbound interaction)
 
 #### Scenario: Incoming call notifies the agent with an Open-client button
+@e2e exclude covered by OpenClientOnContactMomentTest::testTheRuleFiresOnACreatedTicketOfItsChannel (phpunit): the incomingCall (telefoon) rule fires on a created ticket of that channel as originApp pipelinq on nc-notification and web-push; ::testTheRuleNotifiesTheHandlerAndTheSalesGroup asserts the assignee field and the sales group as recipients and ::testTheRuleOpensTheRelatedClient the single primary 'Open client' / 'Klant openen' action resolved through the client relation.
 
 - **WHEN** a `contactmoment` object is created with `channel == "telefoon"` and a populated `client` relation and `agent` field
 - **THEN** the engine dispatches a notification to the `agent` user and the `sales` group on the `nc-notification` and `web-push` channels, carrying pipelinq's identity (`originApp: "pipelinq"`) and a single primary action labelled "Open client" / "Klant openen" whose `object-detail` target resolves to the related Client object server-side at dispatch
 
 #### Scenario: Incoming email notifies the agent with the same Open-client action
+@e2e exclude covered by OpenClientOnContactMomentTest::testTheRuleFiresOnACreatedTicketOfItsChannel (phpunit): the incomingEmail (email) rule fires on a created ticket of that channel as originApp pipelinq on nc-notification and web-push; ::testTheRuleNotifiesTheHandlerAndTheSalesGroup asserts the assignee field and the sales group as recipients and ::testTheRuleOpensTheRelatedClient the single primary 'Open client' / 'Klant openen' action resolved through the client relation.
 
 - **WHEN** a `contactmoment` object is created with `channel == "email"` and a populated `client` relation and `agent` field
 - **THEN** the engine dispatches the analogous `incomingEmail` notification to the `agent` and the `sales` group with the same "Open client" relation-resolved `object-detail` action
@@ -712,6 +719,7 @@ When an inbound Contactmoment is created on the `telefoon` or `email` channel, t
 - **THEN** the `field: agent` recipient resolves to nobody but the `groups: sales` fallback recipient still receives the notification, so the inbound interaction is not silently dropped
 
 #### Scenario: Contactmoment on a non-inbound channel does not fire
+@e2e exclude covered by OpenClientOnContactMomentTest::testTheRuleFiresOnACreatedTicketOfItsChannel (phpunit): each inbound rule's trigger filter is channel equals telefoon (call) or email, so another channel matches neither rule.
 
 - **WHEN** a `contactmoment` object is created with `channel` set to a value other than `telefoon` or `email` (e.g. `balie`, `chat`, `social`, `brief`)
 - **THEN** neither the `incomingCall` nor the `incomingEmail` rule matches and no notification is dispatched by these rules
@@ -732,11 +740,13 @@ The contact moment page SHALL show a ticket's ISO-8601 `duration` as a clock: `m
 an hour or longer. A duration that is not ISO-8601 SHALL show as stored.
 
 #### Scenario: A four-minute call
+@e2e exclude covered by isoDuration.spec.js 'prints minutes and seconds as a call timer' (vitest): isoDurationClock turns PT4M12S into 04:12.
 - **GIVEN** a contact moment with `duration` `PT4M12S`
 - **WHEN** the agent opens it
 - **THEN** the duration SHALL read `04:12`
 
 #### Scenario: A free-text duration
+@e2e exclude covered by isoDuration.spec.js 'leaves anything else as stored, and empty as empty' (vitest): isoDurationClock leaves '15 minutes' as stored.
 - **GIVEN** a contact moment with `duration` `15 minutes`
 - **THEN** the duration SHALL read `15 minutes`
 
