@@ -605,6 +605,7 @@ An authorized user can export snapshots and apply overrides via a REST API. The 
 - AND omit other reps
 
 #### Scenario: Multiple snapshots per owner per period (REQ-FRC-010-05)
+@e2e exclude covered by ForecastExportServiceTest::testExportSnapshotsSortsAscAndPagesWithServerTotal (phpunit): every snapshot of the period and level is returned sorted by as_of_date, paged with limit and offset, with the server total counting all of them.
 
 - GIVEN period Q2 2026 has 13 Monday snapshots
 - WHEN the user calls the endpoint for all reps
