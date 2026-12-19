@@ -340,7 +340,9 @@ A ticket SHALL keep `handlerName`, the first word of its assignee's display
 name, updated on every save. It SHALL be empty without an assignee, for an
 assignee that is not a Nextcloud user, and when the display name equals the
 user id. The `clientRequests` collection SHALL project `handlerName` and show
-it in the ticket card, and SHALL NOT project `assignee`.
+it in the ticket card and as the tickets table's `Behandelaar` column with
+render `user` (the portal draws the initials beside the name, board
+conduction/PtTickets), and SHALL NOT project `assignee`.
 
 #### Scenario: A handler picks up the ticket
 
