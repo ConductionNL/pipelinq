@@ -84,6 +84,7 @@ of the three answered.
 - **WHEN** the resolver is called
 - **THEN** it answers `en`
 - **AND** it names the fallback as the rule.
+@e2e exclude covered by CorrespondenceLanguageServiceTest::testEnglishIsTheFloor (phpunit)
 
 ### Requirement: The preference is visible wherever the party is (REQ-PCL-004)
 
@@ -132,6 +133,7 @@ one, that value MUST survive.
 - **WHEN** they are merged
 - **THEN** the merge asks which to keep
 - **AND** it does not complete until one is chosen.
+@e2e exclude covered by CorrespondenceLanguageServiceTest::testTwoPreferencesStopTheMerge (phpunit): the resolver answers needsChoice with both options and picks nothing; the merge screen follows that answer
 
 #### Scenario: One preference survives
 
@@ -139,3 +141,5 @@ one, that value MUST survive.
 - **WHEN** they are merged
 - **THEN** the merged party holds `en`
 - **AND** the merge does not ask.
+
+@e2e exclude covered by CorrespondenceLanguageServiceTest::testOnePreferenceSurvives (phpunit): the resolver keeps the one preference, from either side, and does not ask
