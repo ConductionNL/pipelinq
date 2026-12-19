@@ -217,12 +217,15 @@ trait PortalClientCollections {
 			'scopeClaim' => 'clientId',
 			'label' => 'Organisatie',
 			'listable' => true,
-			// The address card only. Account owner, lifecycle, segment, notes,
-			// churn risk and the other back-office fields stay server-side.
+			// The address card and the portal team (board conduction/PtHome
+			// 'Je team bij Conduction'). Account owner, lifecycle, segment,
+			// notes, churn risk and the other back-office fields stay
+			// server-side; `portalTeam` is written for the client on purpose.
 			'fields' => [
 				'name',
 				'address',
 				'email',
+				'portalTeam',
 			],
 		];
 	}//end clientOrganisationCollection()

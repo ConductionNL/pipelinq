@@ -11979,6 +11979,14 @@
         "These products lose their category: {names}.": "Deze producten verliezen hun categorie: {names}.",
         "These child categories become top-level: {names}.": "Deze subcategorieën worden hoofdcategorieën: {names}.",
         "{names} and {count} more": "{names} en {count} meer",
-        "The full name of the reporting contact, only a contact of the ticket's own client. Written by pipelinq on every save; holds no UUID.": "De volledige naam van de melder, alleen een contact van de eigen klant van het ticket. Door pipelinq bij elke opslag geschreven; bevat geen UUID."
+        "The full name of the reporting contact, only a contact of the ticket's own client. Written by pipelinq on every save; holds no UUID.": "De volledige naam van de melder, alleen een contact van de eigen klant van het ticket. Door pipelinq bij elke opslag geschreven; bevat geen UUID.",
+        "Portal team": "Portaalteam",
+        "The people at our side that this client's portal shows, in order: name, role and one action. Shown to the client's own people only.": "De mensen aan onze kant die het portaal van deze klant toont, op volgorde: naam, rol en één actie. Alleen de eigen mensen van de klant zien dit.",
+        "The name the client reads, a person or a desk such as Conduction support.": "De naam die de klant leest, een persoon of een balie zoals Conduction support.",
+        "The role as the client reads it, such as Je consultant.": "De rol zoals de klant die leest, zoals Je consultant.",
+        "Action label": "Tekst van de actie",
+        "The words of the one action beside the person, such as Plan een gesprek.": "De woorden van de ene actie naast de persoon, zoals Plan een gesprek.",
+        "Action link": "Link van de actie",
+        "Where the action goes: a portal path such as /aanvragen, or a mailto:, tel: or https: link.": "Waar de actie naartoe gaat: een portaalpad zoals /aanvragen, of een mailto:-, tel:- of https:-link."
     }
 }

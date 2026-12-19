@@ -217,7 +217,8 @@
                 "fields": [
                     "name",
                     "address",
-                    "email"
+                    "email",
+                    "portalTeam"
                 ]
             },
             {
