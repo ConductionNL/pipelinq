@@ -74,6 +74,7 @@ Deadline computation MUST respect the policy's `holidayCalendar` and `calendar` 
 - **THEN** Koningsdag MUST be skipped, and the deadline MUST shift to Wednesday 2026-04-28 at 10:00
 
 #### Scenario: 24x7 calendar ignores holidays and business hours
+@e2e exclude covered by BusinessHoursCalculatorTest::test24x7IgnoresHolidaysAndTheWorkingWindow (phpunit): addDuration on the 24x7 calendar takes P1D from 2026-04-26 18:00 to exactly 2026-04-27 18:00 while Koningsdag is a holiday.
 
 - **GIVEN** a target with `calendar: 24x7` and `duration: P1D`
 - **WHEN** the engine computes `dueAt` starting at 2026-04-26 at 18:00
@@ -222,6 +223,7 @@ Administrators MUST be able to attach an SLA tier (`bronze` … `platinum`) to a
 - AND the gold-tier SLA targets MUST apply
 
 #### Scenario: Missing tier defaults to bronze
+@e2e exclude covered by SlaPolicyQueryTest::testAnUntieredCustomerIsBronze (phpunit): a customer without slaTier matches a bronze policy and not a gold one, without an error.
 
 - **GIVEN** a customer organisation has no `slaTier` attribute
 - **WHEN** a request is created
@@ -414,11 +416,13 @@ The admin page's Algemeen tab SHALL show a Feestdagenkalender section (board PqA
 Every create or update of an SLA policy through `POST /api/sla/policies` or `PUT /api/sla/policies/{id}` SHALL append one entry to the policy's `history` property: `at` (ISO 8601), `actor` (user id), `actorName` (display name), `justification` and `changes`, a list of what changed: the name (`field: name`), each target duration by its kind (`field: <kind>`, with `from` and `to`), and each escalation step added or removed (`field: escalation`, with `to` or `from` the step's notify and triggerAt). The server SHALL write the entry; a `history` the client sends SHALL NOT be stored. The policy's `justification` keeps the reason of the latest save, as before. Only the newest 50 entries SHALL be kept.
 
 #### Scenario: An update records what changed and why
+@e2e exclude covered by SlaPolicyChangeTest::testASaveAppendsOneServerEntryAndIgnoresAClientHistory (phpunit): saving PT40H -> PT32H with justification 'Nieuwe servicenormen' as Anouk Bakker adds a newest entry with actor, display name, justification and {resolution, PT40H, PT32H}.
 - **GIVEN** policy "Standaard" has a resolution target of `PT40H`
 - **WHEN** Anouk Bakker saves it with a resolution target of `PT32H` and justification "Nieuwe servicenormen"
 - **THEN** the saved policy's newest history entry MUST hold actor and display name of Anouk Bakker, the justification, and the change `{field: resolution, from: PT40H, to: PT32H}`
 
 #### Scenario: A client cannot write the history
+@e2e exclude covered by SlaPolicyChangeTest::testASaveAppendsOneServerEntryAndIgnoresAClientHistory (phpunit): a history list in the payload is dropped; the stored history is the previous one plus the one server-written entry.
 - **WHEN** a save request carries its own `history` list
 - **THEN** the saved history MUST be the previous history plus the one entry the server wrote
 
