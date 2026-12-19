@@ -1325,6 +1325,7 @@ Every property that holds a Nextcloud user id SHALL declare `format: user`. Beca
 The forms SHALL show `correspondenceLanguage` and hide `language`. The repair step `NormalisePartyFormFields` SHALL copy a party's `language` into an empty `correspondenceLanguage` and SHALL never overwrite a set one. `client.industry` SHALL be a list of strings; the same repair step SHALL wrap a stored string into a one-item list. A segment rule `industry equals X` SHALL match a client whose industry list contains X.
 
 #### Scenario: A stated language survives
+@e2e exclude covered by NormalisePartyFormFieldsTest::testAStatedLanguageIsCopied (phpunit): a party with language nl and no correspondenceLanguage is patched with correspondenceLanguage nl; a set correspondence language is never overwritten (testASetCorrespondenceLanguageWins).
 
 - GIVEN a client with `language: nl` and no correspondence language
 - WHEN the repair step runs
@@ -1332,6 +1333,7 @@ The forms SHALL show `correspondenceLanguage` and hide `language`. The repair st
 
 
 #### Scenario: An industry string becomes a list
+@e2e exclude covered by NormalisePartyFormFieldsTest::testAnIndustryStringBecomesAList (phpunit): a client with industry Retail is patched to the list [Retail], an empty string becomes an empty list; the run saves only parties that need it (testTheRunSavesOnlyPartiesThatNeedIt).
 
 - GIVEN a client with `industry: "Retail"`
 - WHEN the repair step runs

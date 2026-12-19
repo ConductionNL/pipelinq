@@ -224,6 +224,7 @@ The grant MUST contain no send tool and no publish tool. An agent drafts and ana
 The step MUST be a no-op when hermiq or OpenRegister is absent, and MUST NOT be a register fragment: seeding into a foreign register needs that register to exist at import time, and a missing one would take pipelinq's own register import down with it.
 
 #### Scenario: The template grants nothing that sends
+@e2e exclude covered by SeedWeeklyReviewAgentTemplateTest::testGrantsOnlyReadOnlyTools (phpunit): on an instance with hermiq installed the Weekly marketing review template is seeded with only read-only tools (none containing send, publish or :write), and a second run writes nothing (testIsIdempotentOnASecondRun).
 
 - **WHEN** the repair step runs on an instance with hermiq installed
 - **THEN** the template is seeded once with a read-only tool grant, and a second run writes nothing
