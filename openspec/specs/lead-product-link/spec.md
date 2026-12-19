@@ -95,12 +95,14 @@ The system MUST auto-calculate a lead's value from its line items, while preserv
 - AND the user MUST be able to click "Use calculated value" to reset to the line item total
 
 #### Scenario: Lead value update on line item change
+@e2e exclude covered by LineTotalMathTest::testALeadValueFollowsTheLinesUntilItIsTypedOver (phpunit): A lead whose value still equals the calculated value gets value and calculatedValue set to the new line sum.
 - GIVEN a lead with line items and no manual override
 - WHEN a line item is added, modified, or removed
 - THEN the lead's value MUST automatically recalculate as the sum of all line item totals
 - AND the updated value MUST be reflected in the lead list and pipeline board
 
 #### Scenario: Auto-update only for zero or unset lead values
+@e2e exclude covered by LineTotalMathTest::testALeadValueFollowsTheLinesUntilItIsTypedOver (phpunit): An unset lead value follows a first 3000 line and keeps following when the lines change to 3200.
 - GIVEN a lead with value EUR 0 or null
 - WHEN the first line item is added with total EUR 3,000
 - THEN the lead's value MUST automatically update to EUR 3,000
@@ -336,12 +338,14 @@ The lead form MUST show the lead's products as a table in the form, where a prod
 When a lead line is created, changed or deleted, the system MUST write the sum of the lead's line totals as its calculated value, and MUST write it as the lead's value too unless the value was typed over the calculated one. A lead without lines MUST keep the value typed by hand. While the value differs from the calculated value, the lead page MUST show the calculated value under it and offer "Use calculated value", which MUST set the value to the calculated value.
 
 #### Scenario: A line is added
+@e2e exclude covered by LineRollUpTest::testALeadLineWritesTheLeadValue (phpunit): A lead line totalling 3000 patches the lead with calculatedValue and value 3000.
 
 - GIVEN a lead with no lines and no value
 - WHEN a line with total 3.000 is added
 - THEN the lead's value and calculated value MUST be 3.000
 
 #### Scenario: A typed value stays
+@e2e exclude covered by LineTotalMathTest::testATypedOverValueStays (phpunit): With value 6000 typed over a 3000 calculation, lines of 3200 patch only calculatedValue 3200.
 
 - GIVEN a lead with lines adding up to 3.000 and a value typed as 6.000
 - WHEN a line changes and the lines add up to 3.200
@@ -359,12 +363,14 @@ When a lead line is created, changed or deleted, the system MUST write the sum o
 When a lead line is created, changed or deleted, the system MUST write the lead's value as the sum of its line totals. A lead without lines MUST keep the value typed by hand.
 
 #### Scenario: A line is added and the server keeps the lead value
+@e2e exclude covered by LineRollUpTest::testALeadLineWritesTheLeadValue (phpunit): A lead line totalling 3000 patches the lead's value to 3000.
 
 - GIVEN a lead with no lines and no value
 - WHEN a line with total 3.000 is added
 - THEN the lead's value MUST be 3.000
 
 #### Scenario: The last line is removed
+@e2e exclude covered by LineRollUpTest::testALeadWithoutLinesKeepsItsTypedValue (phpunit): When the lead has no lines left the lead is not patched, so its value stays.
 
 - GIVEN a lead whose value is 3.000 from its one line
 - WHEN that line is deleted
