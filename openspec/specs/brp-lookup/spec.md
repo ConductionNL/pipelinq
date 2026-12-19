@@ -86,6 +86,7 @@ pipelinq SHALL perform every BRP person lookup through integriq's `brp-haalcentr
 - **WHEN** an agent looks up a person
 - **THEN** the lookup SHALL fail with a message that BRP lookups go through integriq
 - **AND** no direct call to Haal Centraal SHALL be made
+@e2e exclude covered by HaalCentraalClientTest::testLookupFailsWithoutIntegriqAndCallsNothing (phpunit)
 
 ### Requirement: pipelinq does not monitor the BRP connection
 

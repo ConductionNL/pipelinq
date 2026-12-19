@@ -27,6 +27,7 @@ SHALL say why.
 - GIVEN transcription is on but no provider serves speech to text
 - WHEN a recording is attached
 - THEN the contact moment shows transcript status unavailable
+@e2e exclude covered by CallTranscriptionServiceTest::testWithoutAProviderTheStatusIsUnavailable (phpunit): the service saves transcriptStatus unavailable; the contact moment renders that field
 
 ### Requirement: A reviewer scores a call and writes coaching points (REQ-CRV-002)
 
