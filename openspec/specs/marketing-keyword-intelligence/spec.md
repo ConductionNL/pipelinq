@@ -55,11 +55,13 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 `KeywordAnalysisService::cannibalisation()` MUST return the queries where two or more pages carry impressions in the window and the combined click-through is materially below the better page's own rate. "Materially" MUST mean at or below the better page's rate times one minus a margin (default 0.10). A page whose share of the query's impressions is below a minimum (default 20 percent) MUST NOT make a query a finding, so one stray page cannot create one. The query's total impressions MUST reach the same floor the striking-distance derivation uses. Each finding MUST name the query, every contributing page with its clicks, impressions, click-through and position, and which page is the better one. Both guards MUST be arguments with defaults.
 
 #### Scenario: A stray second page is not cannibalisation
+@e2e exclude covered by KeywordAnalysisServiceTest::testASecondPageBelowTheShareFloorIsNotAFinding and ::testASecondPageAtTheShareFloorIsAFinding (phpunit): a 95/5 impression split is no finding, and an 80/20 split at the 0.20 share floor is returned with /a as best page.
 
 - **WHEN** one page holds 95 percent of a query's impressions and a second holds 5 percent
 - **THEN** the query is not returned, and it is returned once the second page reaches the share floor
 
 #### Scenario: An immaterial loss is not a finding
+@e2e exclude covered by KeywordAnalysisServiceTest::testALossInsideTheMarginIsNotAFinding and ::testALossAtTheMarginIsAFinding (phpunit): a combined click-through one percent below the better page is no finding at a 0.10 margin, and one ten percent below is returned.
 
 - **WHEN** the combined click-through is one percent below the better page's rate and the margin is ten percent
 - **THEN** the query is not returned, and it is returned once the loss reaches the margin
