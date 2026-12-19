@@ -93,12 +93,12 @@ class SlaPolicyChangeTest extends TestCase {
 			['kind' => 'resolution', 'duration' => $resolution, 'calendar' => 'business-hours'],
 		];
 		$earlier = ['at' => '2026-06-03T10:00:00+00:00', 'actor' => 'jan', 'actorName' => 'Jan', 'justification' => 'Start', 'changes' => []];
-		$before  = ['name' => 'Standaard', 'targets' => $targets('PT40H'), 'history' => [$earlier]];
+		$before = ['name' => 'Standaard', 'targets' => $targets('PT40H'), 'history' => [$earlier]];
 		$payload = [
-			'name'          => 'Standaard',
-			'targets'       => $targets('PT32H'),
+			'name' => 'Standaard',
+			'targets' => $targets('PT32H'),
 			'justification' => 'Nieuwe servicenormen',
-			'history'       => [['actor' => 'mallory', 'justification' => 'forged']],
+			'history' => [['actor' => 'mallory', 'justification' => 'forged']],
 		];
 
 		$policy = (new SlaPolicyChange(payload: $payload, register: 'r', schema: 's', id: 'p1'))

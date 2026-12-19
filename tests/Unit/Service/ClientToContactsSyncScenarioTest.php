@@ -80,8 +80,8 @@ class ClientToContactsSyncScenarioTest extends TestCase {
 	/**
 	 * Build the sync service with real builder + writer over one addressbook.
 	 *
-	 * @param IAddressBook $book   The user's single addressbook.
-	 * @param array        $client The client object the reader returns.
+	 * @param IAddressBook $book The user's single addressbook.
+	 * @param array $client The client object the reader returns.
 	 *
 	 * @return ContactVcardService
 	 */
@@ -131,8 +131,8 @@ class ClientToContactsSyncScenarioTest extends TestCase {
 	/**
 	 * Whether any value nested in $haystack is an array carrying contactsUid = $uid.
 	 *
-	 * @param mixed  $haystack The saveObject arguments.
-	 * @param string $uid      The expected UID.
+	 * @param mixed $haystack The saveObject arguments.
+	 * @param string $uid The expected UID.
 	 *
 	 * @return bool
 	 */
