@@ -234,6 +234,7 @@ The system MUST exclude companies that are already registered as clients in Pipe
 - AND the name match MUST be case-insensitive and ignore common suffixes (B.V., N.V., B.V, etc.)
 
 #### Scenario: No existing clients
+@e2e exclude covered by ExistingClientNamesTest::testWithoutClientsEveryProspectIsKept (phpunit): with no clients stored, every prospect is returned and none is excluded.
 - GIVEN no clients exist in Pipelinq
 - WHEN the prospect discovery runs
 - THEN all matching prospects MUST be shown (no exclusions)
