@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/crm-setup-set-and-external-key/specs/crm-setup-set/spec.md
+ * @spec openspec/specs/crm-setup-set/spec.md
  */
 
 declare(strict_types=1);
