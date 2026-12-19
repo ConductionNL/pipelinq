@@ -135,6 +135,7 @@ After the cutover, pipelinq MUST decide every SMS, WhatsApp message, blast, jour
 - **AND** the contact is in a suppressing dunning state
 - **WHEN** pipelinq checks the send
 - **THEN** the send is refused with `suppressed_dunning`
+@e2e exclude covered by ComplianceIntegriqTest::testALatePayerIsStillSuppressedAfterIntegriqAllows (phpunit): with integriq allowing the email and the contact overdue, permitsSend answers allowed false with reason suppressed_dunning
 
 ### Requirement: pipelinq writes every wish to integriq (REQ-CII-003)
 

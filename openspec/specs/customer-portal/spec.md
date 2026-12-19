@@ -141,6 +141,7 @@ The portal SHALL let a client submit a request with a subject, description, atta
 - WHEN they submit a request in a category open to clients
 - THEN a request exists with the client as reporter and the portal as its channel
 - AND the portal shows the request with its status
+@e2e exclude covered by PortalRequestControllerTest::testCreateStoresTheRequestAndAnswersCreated (phpunit): a submitted request is stored as a request ticket on channel portal with the account as reporterAccountId and is answered 201 with status new
 
 #### Scenario: Internal notes stay internal
 
@@ -158,6 +159,7 @@ When a request waits for the client, the portal SHALL show a reply field, and a 
 - WHEN the client opens it in the portal, writes a reply and sends it
 - THEN the reply is stored as a note on the request
 - AND the request leaves the awaiting customer status
+@e2e exclude covered by PortalRequestControllerTest::testReplyAppendsTheMessageAndReturnsTheDetail and testReplyUnpausesAnAwaitingCustomerRequest (phpunit): a reply to an awaiting_customer request is appended as a portal reply and the request moves to in_progress
 
 ### Requirement: A client downloads their own documents through a short-lived link
 
@@ -169,12 +171,14 @@ The portal SHALL let a client download their own documents through a signed link
 - WHEN they download it from the portal
 - THEN the file comes from a signed link that holds no storage path
 - AND the download is logged with the client and the document
+@e2e exclude covered by PortalDocumentControllerTest::testDownloadAuditsTheAccess (and testSignIssuesALinkForAnAccessibleDocument) (phpunit): the signed link carries only /portal/api/documents/<token>/download, no storage path, and each served download is logged as document-download for the bound account and the invoice id
 
 #### Scenario: An expired link
 
 - GIVEN a download link issued six minutes ago
 - WHEN it is opened
 - THEN the portal answers that the link has expired and asks the client to download again
+@e2e exclude covered by DocumentSigningServiceTest::testExpiredTokenMarked and PortalDocumentControllerTest::testDownloadReturnsGoneForAnExpiredLink (phpunit): a token past its five minute TTL validates as expired and the download answers 410 linkExpired with the message to download again from the portal
 
 ### Requirement: A client sees their own invoices, contracts, orders and quotes
 
@@ -232,6 +236,7 @@ The portal SHALL let a client close their account after confirming by email, SHA
 - WHEN they ask to close their account and confirm through the email link
 - THEN the account is closed and all its sessions end
 - AND a later login with that account is refused
+@e2e exclude covered by PortalAccountCloseTest::testAValidTokenClosesTheAccount and PortalAuthServiceTest::testClosedAccountRejected (phpunit): a valid close token sets the account closed, revokes its sessions and mails the client, and a later login is refused with accountClosed even with the right password
 
 ### Requirement: A client signs a document from a link
 
@@ -243,6 +248,7 @@ The portal SHALL let a client open a document from a link sent to them and sign 
 - WHEN they open it and confirm their signature
 - THEN the quote is marked signed with the signer and the time
 - AND the signed copy is stored with the record
+@e2e exclude covered by QuoteSigningConcludedListenerTest::testASignatureMarksTheQuoteSigned (phpunit): a signed conclusion marks the quote signed with signedBy, signedAt and stores the signed copy as signedDocument
 
 #### Scenario: Sending a quote for signing
 
@@ -256,3 +262,4 @@ The portal SHALL let a client open a document from a link sent to them and sign 
 - GIVEN a quote sent for signing
 - WHEN filinq reports that the client declined, or that the request expired or was cancelled
 - THEN the quote records that outcome and is not marked signed
+@e2e exclude covered by QuoteSigningConcludedListenerTest::testADeclineRecordsTheOutcomeOnly and testAnExpiredOrCancelledRequestRecordsTheOutcomeOnly (phpunit): a declined, expired or cancelled conclusion stores only the signing status, with no signer, no time and no signed copy

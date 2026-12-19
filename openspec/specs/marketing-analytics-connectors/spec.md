@@ -16,6 +16,7 @@ Reads site analytics into pipelinq through OpenConnector sources: three Matomo r
 #### Scenario: A reference is accepted
 - **WHEN** `matomo.credential_ref` is written with a UUID
 - **THEN** the write succeeds and `GET /api/settings` reports it back, because a reference is not a secret
+@e2e exclude covered by SettingsServiceMatomoReferenceTest::testAReferenceIsAccepted (phpunit): a UUID written to matomo.credential_ref is accepted and updateSettings returns it unchanged, so a reference is not treated as a secret
 
 #### Scenario: An inactive credential is reported, never called
 

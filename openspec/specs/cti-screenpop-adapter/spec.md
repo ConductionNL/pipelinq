@@ -548,6 +548,7 @@ The configured escalation queues (app config `cti_escalation_queues`, each `{ id
 - GIVEN the queues "Vergunningen, tweede lijn" (group `zuiddrecht-tweede-lijn-vergunningen`) and "Belastingen, tweede lijn"
 - WHEN an agent closes a call as Escalated and chooses "Vergunningen, tweede lijn"
 - THEN a `followUpTask` is created with `assigneeGroupId` `zuiddrecht-tweede-lijn-vergunningen`
+@e2e exclude covered by EscalationQueuesTest::testAnEscalatedCallGoesToTheChosenQueuesGroup (phpunit): an escalated call closed with queue vergunningen creates a followUpTask whose assigneeGroupId is zuiddrecht-tweede-lijn-vergunningen
 
 #### Scenario: An unknown queue is refused
 - GIVEN the same queues

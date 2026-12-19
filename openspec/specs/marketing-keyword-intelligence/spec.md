@@ -93,6 +93,7 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 
 - **WHEN** `search.crawl_source` is empty
 - **THEN** the crawler returns no pages with reason `not_configured` and makes no call
+@e2e exclude covered by SiteContentCrawlerTest::testReturnsNotConfiguredWithoutASource (phpunit): with no crawl source configured the crawler returns no pages with failure not_configured and a reason, and never calls readUrl
 
 #### Scenario: The most-seen pages are crawled first and the run is capped
 
@@ -111,6 +112,7 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 #### Scenario: Reading proposals creates nothing
 - **WHEN** `GET /api/marketing/keyword-proposals` is read twice on an instance with no keyword targets
 - **THEN** both responses carry proposals only, and the `keywordTarget` collection is still empty
+@e2e exclude covered by MarketingIntelligenceControllerTest::testReadingProposalsCreatesNothing (phpunit): reading the proposals endpoint twice never calls the target write path, so no keyword target is created
 
 #### Scenario: Confirming a proposal creates one target with its provenance
 - **WHEN** a proposal is confirmed through `POST /api/marketing/keyword-targets` with a term, an intent and a status

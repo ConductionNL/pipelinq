@@ -749,6 +749,7 @@ The system MUST send Nextcloud notifications when requests are created, assigned
 - **WHEN** Jan changes the request status to `completed` himself
 - **THEN** Jan MUST NOT receive a notification about his own action
 - **THEN** the activity event MUST still be published for the activity stream
+@e2e exclude covered by NotificationServiceTest::testASelfStatusChangeNotifiesNobodyWithTheCategoryOn and ObjectEventDispatcherTest::testDispatchStatusChange (phpunit): an assignee who changes the status themselves gets no notification (with a positive control for another author), while the dispatcher still publishes the status-changed activity
 
 ---
 
