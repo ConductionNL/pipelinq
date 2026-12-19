@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: Vandaag eerst</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#21468b}a:hover{color:#c64e0b}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-tf{position:relative;overflow:hidden;box-sizing:border-box;width:100%;container-type:inline-size;background:#21468b;color:#ffffff;border-radius:10px;padding:28px 32px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(360px,1fr);gap:32px;align-items:center;font-family:'Figtree',system-ui,sans-serif}
+.cn-tf-mesh{position:absolute;right:0;top:0;width:720px;height:100%}
+.cn-tf-eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#dce3f0}
+.cn-tf h1{margin:0;font-size:32px;line-height:1.1;letter-spacing:-0.02em;font-weight:700;color:#ffffff}
+.cn-tf-sum{margin:0;font-size:16px;line-height:1.55;color:#dce3f0;max-width:56ch}
+.cn-tf-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:6px;border:1px solid transparent;font:600 15px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box}
+.cn-tf-btn.orange{background:#c64e0b;border-color:#c64e0b;color:#ffffff}
+.cn-tf-btn.orange:hover{background:#833307;border-color:#833307;color:#ffffff}
+.cn-tf-btn.ghost{background:transparent;border-color:#ffffff;color:#ffffff}
+.cn-tf-btn.ghost:hover{background:#1b3a75;color:#ffffff}
+.cn-tf-card{position:relative;background:#ffffff;color:#152d5c;border-radius:10px;padding:16px 20px 6px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
+.cn-tf-card h2{margin:0;display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4}
+.cn-tf-card ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.cn-tf-item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #b6c2dd;text-decoration:none;color:#152d5c}
+.cn-tf-card li:first-child .cn-tf-item{border-top:0}
+.cn-tf-item .n{width:28px;height:32px;font-size:12px;font-weight:700;font-family:'Figtree',system-ui,sans-serif}
+.cn-tf-item .t{font-size:14px;font-weight:600;color:#0a172f;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cn-tf-item .r{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#4d69a4;white-space:nowrap;text-align:right}
+.cn-tf-item:hover .t{color:#21468b}
+.cn-tf-item:hover .r{color:#152d5c}
+@container (max-width:1200px){.cn-tf-item{grid-template-columns:28px minmax(0,1fr);gap:4px 14px;align-items:start}.cn-tf-item .n{grid-row:span 2;margin-top:2px}.cn-tf-item .r{grid-column:2;text-align:left}.cn-tf-item .t{white-space:normal}}
+@media (max-width:720px){.cn-tf{grid-template-columns:1fr;gap:20px;padding:20px}.cn-tf h1{font-size:26px}.cn-tf-mesh{width:100%;height:120px}.cn-tf-card{padding:14px 16px 4px}}
+.cn-tf-solid{transform-box:fill-box;transform-origin:center;animation:cn-tf-drift 9s ease-in-out infinite}
+.cn-tf-solid.b{animation-delay:-3s}.cn-tf-solid.c{animation-delay:-6s}
+@keyframes cn-tf-drift{0%,100%{opacity:1;transform:translateY(0)}50%{opacity:0.45;transform:translateY(-6px)}}
+.cn-tf-item{animation:cn-tf-in 320ms cubic-bezier(0.2,0,0,1) both}
+.cn-tf-card li:nth-child(2) .cn-tf-item{animation-delay:70ms}.cn-tf-card li:nth-child(3) .cn-tf-item{animation-delay:140ms}
+@keyframes cn-tf-in{from{opacity:0;transform:translateY(6px)}}
+.cn-tf-item .n{transition:transform 160ms cubic-bezier(0.2,0,0,1)}.cn-tf-item .t,.cn-tf-item .r{transition:color 160ms cubic-bezier(0.2,0,0,1)}
+.cn-tf-item:hover .n{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.cn-tf-solid,.cn-tf-item{animation:none}.cn-tf-item .n,.cn-tf-item .t,.cn-tf-item .r{transition:none}.cn-tf-item:hover .n{transform:none}}
+</style>
+</helmet>
+<section class="cn-tf" aria-labelledby="cn-tf-title">
+  <svg class="cn-tf-mesh" aria-hidden="true" viewBox="0 0 720 300" preserveAspectRatio="xMaxYMin slice">
+    <defs>
+      <pattern id="cn-mesh-today" x="20" y="6" width="55.43" height="96" patternUnits="userSpaceOnUse">
+        <g fill="none" stroke="#1b3a75" stroke-width="1.5">
+          <polygon points="0,-32 27.71,-16 27.71,16 0,32 -27.71,16 -27.71,-16"></polygon>
+          <polygon points="55.43,-32 83.14,-16 83.14,16 55.43,32 27.71,16 27.71,-16"></polygon>
+          <polygon points="27.71,16 55.43,32 55.43,64 27.71,80 0,64 0,32"></polygon>
+          <polygon points="0,64 27.71,80 27.71,112 0,128 -27.71,112 -27.71,80"></polygon>
+          <polygon points="55.43,64 83.14,80 83.14,112 55.43,128 27.71,112 27.71,80"></polygon>
+        </g>
+      </pattern>
+    </defs>
+    <rect width="720" height="300" fill="url(#cn-mesh-today)"></rect>
+    <polygon class="cn-tf-solid a" points="664.57,6 720,38 720,102 664.57,134 609.14,102 609.14,38" fill="#1b3a75"></polygon>
+    <polygon class="cn-tf-solid b" points="581.43,54 609.14,70 609.14,102 581.43,118 553.72,102 553.72,70" fill="#1b3a75"></polygon>
+    <polygon class="cn-tf-solid c" points="47.71,246 75.42,262 75.42,294 47.71,310 20,294 20,262" fill="#1b3a75"></polygon>
+  </svg>
+  <div style="position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0">
+    <p class="cn-tf-eyebrow"><span class="cn-hex" style="width: 12px; height: 14px; background: #f36c21"></span>{{ date }}</p>
+    <h1 id="cn-tf-title">{{ greeting }}, {{ name }}</h1>
+    <p class="cn-tf-sum">{{ summary }}</p>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px">
+      <a href="{{ primaryHref }}" class="cn-tf-btn orange">{{ primary }}</a>
+      <a href="{{ secondaryHref }}" class="cn-tf-btn ghost">{{ secondary }}</a>
+    </div>
+  </div>
+  <div class="cn-tf-card">
+    <h2 id="cn-tf-first"><span class="cn-hex" style="width: 10px; height: 12px; background: #21468b"></span>{{ label }}</h2>
+    <ol aria-labelledby="cn-tf-first">
+      <sc-for list="{{ items }}" as="i" hint-placeholder-count="3">
+        <li><a href="{{ i.href }}" class="cn-tf-item" aria-label="{{ i.n }}. {{ i.title }}, {{ i.ref }}"><span class="cn-hex n" aria-hidden="true" style="background: {{ i.bg }}; color: {{ i.ink }}">{{ i.n }}</span><span class="t">{{ i.title }}</span><span class="r">{{ i.ref }}</span></a></li>
+      </sc-for>
+    </ol>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"date":{"editor":"text","default":"Vrijdag 12 december · week 50"},"greeting":{"editor":"text","default":"Goedemorgen"},"name-of":{"editor":"text","default":"Noor"},"summary":{"editor":"text","default":"Je hebt vandaag 2 klantgesprekken, 3 tickets die op jou wachten en een installatie bij Gemeente Zuiddrecht."},"primary":{"editor":"text","default":"Naar mijn tickets"},"primary-href":{"editor":"text","default":"Shell.dc.html"},"secondary":{"editor":"text","default":"Mijn agenda"},"secondary-href":{"editor":"text","default":"#"},"label":{"editor":"text","default":"Vandaag eerst"},"items":{"editor":"text","default":""},"$preview":{"width":1440,"height":272}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    // severity -> the hex marker: urgent is the one orange on this cobalt surface, next to the primary button
+    const SEV = { urgent: ['#c64e0b', '#ffffff'], normal: ['#21468b', '#ffffff'], low: ['#dce3f0', '#1b3a75'] };
+    const DEFAULT = [
+      { title: 'Woo-publicatie blijft hangen op indexeren', ref: 'T-2026-0871 · wacht op jou', href: 'Shell.dc.html', severity: 'urgent' },
+      { title: 'Belafspraak Gemeente Delft: SSO-koppeling', ref: '10:30 · Talk', href: '#', severity: 'normal' },
+      { title: 'Installatie Dossiq bij Gemeente Zuiddrecht', ref: '14:00 tot 16:00', href: 'PqCustomer.dc.html', severity: 'normal' }
+    ];
+    const list = (Array.isArray(p.items) && p.items.length ? p.items : DEFAULT).slice(0, 3);
+    const items = list.map((i, k) => ({ n: String(k + 1), title: i.title, ref: i.ref ?? '', href: i.href ?? '#', bg: (SEV[i.severity] ?? SEV.normal)[0], ink: (SEV[i.severity] ?? SEV.normal)[1] }));
+    return {
+      date: p.date ?? 'Vrijdag 12 december · week 50', greeting: p.greeting ?? 'Goedemorgen', name: p.nameOf ?? p['name-of'] ?? 'Noor',
+      summary: p.summary ?? '', primary: p.primary ?? 'Naar mijn tickets', primaryHref: p.primaryHref ?? 'Shell.dc.html',
+      secondary: p.secondary ?? 'Mijn agenda', secondaryHref: p.secondaryHref ?? '#', label: p.label ?? 'Vandaag eerst',
+      items
+    };
+  }
+}
+</script>
+</body>
+</html>

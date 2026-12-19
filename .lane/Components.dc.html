@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: onderdelenblad</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#21468b}a:hover{color:#c64e0b}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:'Figtree',system-ui,sans-serif;color:#0a172f;font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;margin:0}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#4d69a4}
+.cn-sec{display:grid;grid-template-columns:260px 1fr;gap:40px;padding:48px 0;border-top:1px solid #b6c2dd}
+.cn-sec>aside{display:flex;flex-direction:column;gap:10px}
+.cn-sec>aside p{margin:0;font-size:14px;line-height:1.5;color:#4d69a4}
+.cn-spec{display:flex;flex-direction:column;gap:12px}
+.cn-spec>span.l{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#4d69a4}
+.cn-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.cn-btn,.cn-btn-2,.cn-btn-3,.cn-btn-o{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:6px;border:1px solid transparent;font:600 15px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn{background:#21468b;border-color:#21468b;color:#ffffff}.cn-btn:hover{background:#1b3a75;border-color:#1b3a75;color:#ffffff}
+.cn-btn-2{background:#ffffff;border-color:#8095bd;color:#21468b}.cn-btn-2:hover{border-color:#21468b;background:#eef2f8;color:#21468b}
+.cn-btn-3{background:transparent;color:#21468b}.cn-btn-3:hover{background:#eef2f8;color:#21468b}
+.cn-btn-o{background:#c64e0b;border-color:#c64e0b;color:#ffffff}.cn-btn-o:hover{background:#833307;border-color:#833307;color:#ffffff}
+.cn-btn[aria-disabled="true"]{background:#dce3f0;border-color:#dce3f0;color:#4d69a4;cursor:default}
+.cn-btn.sm,.cn-btn-2.sm{height:36px;padding:0 14px;font-size:14px}
+.cn-field{height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #8095bd;border-radius:6px;background:#ffffff;font:400 15px 'Figtree',system-ui,sans-serif;color:#0a172f;width:100%}
+.cn-field::placeholder{color:#4d69a4}
+.cn-field[aria-invalid="true"]{border-color:#ae1c28;box-shadow:inset 0 0 0 1px #ae1c28}
+.cn-label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#0a172f}
+.cn-help{font-size:13px;font-weight:400;color:#4d69a4}
+.cn-err{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#8d1720}
+.cn-check{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:#152d5c}
+.cn-box{width:20px;height:20px;box-sizing:border-box;border:2px solid #8095bd;border-radius:4px;background:#ffffff;display:inline-flex;align-items:center;justify-content:center}
+.cn-box.on{background:#21468b;border-color:#21468b;color:#ffffff}
+.cn-radio{width:20px;height:20px;box-sizing:border-box;border:2px solid #8095bd;border-radius:10px;background:#ffffff;display:inline-flex;align-items:center;justify-content:center}
+.cn-radio.on{border-color:#21468b}.cn-radio.on::after{content:"";width:10px;height:10px;border-radius:5px;background:#21468b}
+.cn-switch{width:44px;height:24px;border-radius:12px;background:#8095bd;position:relative;display:inline-block}
+.cn-switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:9px;background:#ffffff}
+.cn-switch.on{background:#21468b}.cn-switch.on::after{left:23px}
+.cn-card{background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box}
+.cn-card-t{background:#eef2f8;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box}
+.cn-badge{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 10px 0 8px;border-radius:999px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;background:#ffffff;border:1px solid #b6c2dd}
+.cn-badge .cn-hex{width:10px;height:12px}
+.cn-chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:#dce3f0;color:#152d5c;font-size:13px;font-weight:600}
+.cn-alert{display:flex;gap:12px;padding:14px 16px;border-radius:6px;font-size:14px;line-height:1.5;border:1px solid}
+.cn-th{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;text-align:left;padding:12px 16px;border-bottom:1px solid #b6c2dd;white-space:nowrap}
+.cn-td{font-size:15px;padding:13px 16px;border-bottom:1px solid #b6c2dd;color:#152d5c;vertical-align:middle}
+tbody tr:hover>.cn-td{background:#eef2f8}
+tbody tr[aria-selected="true"]>.cn-td{background:#dce3f0}
+tbody tr[aria-selected="true"]>.cn-td:first-child{box-shadow:inset 3px 0 0 #21468b}
+.cn-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.cn-status .cn-hex{width:10px;height:12px}
+.cn-tab{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 4px;margin-right:24px;font-size:15px;font-weight:500;color:#152d5c;text-decoration:none}
+.cn-tab[aria-selected="true"]{color:#21468b;font-weight:700;box-shadow:inset 0 -3px 0 #21468b}
+.cn-crumb{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#4d69a4}
+.cn-crumb a{color:#21468b;text-decoration:none;font-weight:500}
+.cn-page{width:36px;height:36px;border-radius:6px;border:1px solid #b6c2dd;background:#ffffff;color:#152d5c;font:600 14px 'Figtree',system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.cn-page[aria-current="page"]{background:#21468b;border-color:#21468b;color:#ffffff}
+.cn-seg{height:40px;padding:0 16px;border:1px solid #8095bd;background:#ffffff;color:#152d5c;font:600 14px 'Figtree',system-ui,sans-serif;cursor:pointer;margin-left:-1px}
+.cn-seg:first-child{margin-left:0;border-radius:6px 0 0 6px}.cn-seg:last-child{border-radius:0 6px 6px 0}
+.cn-seg[aria-pressed="true"]{background:#21468b;color:#ffffff;border-color:#21468b;position:relative;z-index:1}
+.cn-side{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:6px;color:#152d5c;text-decoration:none;font-size:15px;font-weight:500}
+.cn-side[aria-current="page"]{background:#dce3f0;color:#0a172f;font-weight:700;border-radius:0 6px 6px 0;box-shadow:inset 3px 0 0 #21468b}
+.cn-mv-solid{transform-box:fill-box;transform-origin:center;animation:cn-mv-drift 9s ease-in-out infinite}
+.cn-mv-solid.b{animation-delay:-3s}.cn-mv-solid.c{animation-delay:-6s}
+@keyframes cn-mv-drift{0%,100%{opacity:1;transform:translateY(0)}50%{opacity:0.45;transform:translateY(-6px)}}
+.cn-mv-tile{display:flex;flex-direction:column;gap:6px;width:200px;padding:18px 20px;box-sizing:border-box;background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;text-decoration:none;color:#152d5c;transition:transform 160ms cubic-bezier(0.2,0,0,1),border-color 160ms cubic-bezier(0.2,0,0,1)}
+.cn-mv-tile:hover{transform:translateY(-2px);border-color:#8095bd}
+.cn-mv-tile .v{font-size:26px;font-weight:700;letter-spacing:-0.02em;color:#0a172f;line-height:1.1}
+.cn-mv-item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:14px;align-items:center;width:420px;padding:12px 16px;box-sizing:border-box;background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;text-decoration:none;color:#152d5c}
+.cn-mv-item .n{width:28px;height:32px;font-size:12px;font-weight:700;color:#ffffff;background:#21468b;transition:transform 160ms cubic-bezier(0.2,0,0,1)}
+.cn-mv-item:hover .n{transform:translateY(-2px)}
+.cn-mv-in{animation:cn-mv-enter 320ms cubic-bezier(0.2,0,0,1) both}
+.cn-mv-in:nth-child(2){animation-delay:50ms}.cn-mv-in:nth-child(3){animation-delay:100ms}.cn-mv-in:nth-child(4){animation-delay:150ms}
+@keyframes cn-mv-enter{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.cn-mv-solid,.cn-mv-in{animation:none}.cn-mv-tile,.cn-mv-item .n{transition:none}.cn-mv-tile:hover,.cn-mv-item:hover .n{transform:none}}
+.cn-sw{display:flex;flex-direction:column;gap:8px}
+.cn-sw .c{height:64px;border-radius:6px;display:flex;align-items:flex-end;padding:8px 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;box-sizing:border-box}
+.cn-sw .n{font-size:13px;font-weight:600;color:#0a172f}
+.cn-sw .r{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#4d69a4}
+.cn-div{display:flex;align-items:center;gap:10px}
+.cn-div>span.ln{flex:1;height:1px;background:#b6c2dd}
+</style>
+</helmet>
+<div style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #ffffff; min-height: 100%">
+  <div style="position: relative; overflow: hidden; background: #21468b; color: #ffffff">
+    <svg aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="cn-mesh-sheet" x="20" y="10" width="55.43" height="96" patternUnits="userSpaceOnUse">
+          <g fill="none" stroke="#1b3a75" stroke-width="1.5">
+            <polygon points="0,-32 27.71,-16 27.71,16 0,32 -27.71,16 -27.71,-16"></polygon>
+            <polygon points="55.43,-32 83.14,-16 83.14,16 55.43,32 27.71,16 27.71,-16"></polygon>
+            <polygon points="27.71,16 55.43,32 55.43,64 27.71,80 0,64 0,32"></polygon>
+            <polygon points="0,64 27.71,80 27.71,112 0,128 -27.71,112 -27.71,80"></polygon>
+            <polygon points="55.43,64 83.14,80 83.14,112 55.43,128 27.71,112 27.71,80"></polygon>
+          </g>
+        </pattern>
+      </defs>
+      <rect x="820" width="620" height="260" fill="url(#cn-mesh-sheet)"></rect>
+      <polygon points="1230,36 1285.43,68 1285.43,132 1230,164 1174.57,132 1174.57,68" fill="#1b3a75"></polygon>
+      <polygon points="1340.86,100 1368.57,116 1368.57,148 1340.86,164 1313.15,148 1313.15,116" fill="#1b3a75"></polygon>
+      <polygon points="1119.14,164 1146.85,180 1146.85,212 1119.14,228 1091.43,212 1091.43,180" fill="#1b3a75"></polygon>
+    </svg>
+    <div style="position: relative; max-width: 1344px; margin: 0 auto; padding: 56px 48px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <img src="/_blob/cn-emblem-wit" data-sc-logo="emblem-wit" alt="" style="height: 44px; width: 38px; display: block">
+        <img src="/_blob/cn-logo-wit" data-sc-logo="logo-wit" alt="Conduction" style="height: 30px; width: auto; display: block">
+      </div>
+      <p class="cn-eyebrow" style="color: #dce3f0"><span class="cn-hex" style="width: 12px; height: 14px; background: #f36c21"></span>Onderdelenblad · conduction</p>
+      <h1 class="cn-h" style="font-size: 44px; color: #ffffff; max-width: 20ch">Eén hex, één kobalt, één oranje per onderdeel.</h1>
+      <p style="margin: 0; font-size: 17px; line-height: 1.55; color: #dce3f0; max-width: 62ch">De vaste onderdelen van elk Conduction-scherm. Kobalt is wat je kunt doen, het tekstveilige oranje laat zien waar je bent, de zeshoek met de punt omhoog is het merk. Figtree draagt de tekst, IBM Plex Mono de labels.</p>
+    </div>
+  </div>
+
+  <div style="max-width: 1344px; margin: 0 auto; padding: 0 48px 64px; box-sizing: border-box">
+
+    <section class="cn-sec" style="border-top: 0" aria-labelledby="h-kleur">
+      <aside><p class="cn-eyebrow">01</p><h2 id="h-kleur" class="cn-h" style="font-size: 24px">Kleur</h2><p>De kobaltreeks draagt elke neutrale tint. Oranje is één accent per onderdeel: #c64e0b voor tekst en knoppen, KNVB-oranje #f36c21 alleen als vlak.</p></aside>
+      <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px">
+        <sc-for list="{{ swatches }}" as="s" hint-placeholder-count="12">
+          <div class="cn-sw"><div class="c" style="background: {{ s.hex }}; color: {{ s.ink }}; border: 1px solid {{ s.edge }}">{{ s.hex }}</div><span class="n">{{ s.name }}</span><span class="r">{{ s.role }}</span></div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section class="cn-sec" aria-labelledby="h-letter">
+      <aside><p class="cn-eyebrow">02</p><h2 id="h-letter" class="cn-h" style="font-size: 24px">Letter</h2><p>Figtree 700 voor koppen met −0,02 em tracking, 400 voor tekst. IBM Plex Mono 500 voor eyebrows, labels en kengetallen, altijd in kapitalen via CSS.</p></aside>
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: end">
+          <div><p class="cn-h" style="font-size: 48px">Tech in dienst van mensen.</p><span class="cn-mono">Figtree 700 · 48/52 · −0,02 em</span></div>
+          <div><p class="cn-h" style="font-size: 30px">Vraag een parkeervergunning aan</p><span class="cn-mono">Figtree 700 · 30/36</span></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px">
+          <div><p style="margin: 0 0 6px; font-size: 17px; line-height: 1.55">Je ziet hier wat je nog moet doen en hoe ver je aanvraag is. Elke zin één bewering, nooit langer dan zestien woorden.</p><span class="cn-mono">Figtree 400 · 17/26 · cobalt-700</span></div>
+          <div><p class="cn-eyebrow" style="margin-bottom: 8px"><span class="cn-hex" style="width: 12px; height: 14px; background: #f36c21"></span>Eyebrow met hex-bullet</p><p class="cn-mono" style="margin: 0 0 6px; color: #152d5c">Z-2026-0412 · v3.1 · 21.744</p><span class="cn-mono">IBM Plex Mono 500 · 12 · 0,08 em</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cn-sec" aria-labelledby="h-hex">
+      <aside><p class="cn-eyebrow">03</p><h2 id="h-hex" class="cn-h" style="font-size: 24px">Het hexmotief</h2><p>Altijd met de punt omhoog, nooit gedraaid. Een achtergrond is een raster van zeshoeken, getekend als polygonen. Hoogte is breedte gedeeld door 0,866.</p></aside>
+      <div style="display: flex; flex-direction: column; gap: 28px">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px">
+          <div style="position: relative; overflow: hidden; height: 180px; border-radius: 10px; background: #21468b">
+            <svg aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><defs><pattern id="cn-mesh-a" x="0" y="0" width="41.57" height="72" patternUnits="userSpaceOnUse"><g fill="none" stroke="#1b3a75" stroke-width="1.5"><polygon points="0,-24 20.78,-12 20.78,12 0,24 -20.78,12 -20.78,-12"></polygon><polygon points="41.57,-24 62.35,-12 62.35,12 41.57,24 20.78,12 20.78,-12"></polygon><polygon points="20.78,12 41.57,24 41.57,48 20.78,60 0,48 0,24"></polygon><polygon points="0,48 20.78,60 20.78,84 0,96 -20.78,84 -20.78,60"></polygon><polygon points="41.57,48 62.35,60 62.35,84 41.57,96 20.78,84 20.78,60"></polygon></g></pattern></defs><rect width="100%" height="100%" fill="url(#cn-mesh-a)"></rect></svg>
+            <span style="position: absolute; left: 20px; bottom: 16px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #dce3f0">Hexraster op kobalt · cobalt-600 lijnen</span>
+          </div>
+          <div style="position: relative; overflow: hidden; height: 180px; border-radius: 10px; background: #ffffff; border: 1px solid #b6c2dd">
+            <svg aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><defs><pattern id="cn-mesh-b" x="0" y="0" width="41.57" height="72" patternUnits="userSpaceOnUse"><g fill="none" stroke="#b6c2dd" stroke-width="1.2"><polygon points="0,-24 20.78,-12 20.78,12 0,24 -20.78,12 -20.78,-12"></polygon><polygon points="41.57,-24 62.35,-12 62.35,12 41.57,24 20.78,12 20.78,-12"></polygon><polygon points="20.78,12 41.57,24 41.57,48 20.78,60 0,48 0,24"></polygon><polygon points="0,48 20.78,60 20.78,84 0,96 -20.78,84 -20.78,60"></polygon><polygon points="41.57,48 62.35,60 62.35,84 41.57,96 20.78,84 20.78,60"></polygon></g></pattern></defs><rect width="100%" height="100%" fill="url(#cn-mesh-b)"></rect><polygon points="420,40 440.78,52 440.78,76 420,88 399.22,76 399.22,52" fill="#21468b"></polygon><polygon points="461.57,112 482.35,124 482.35,148 461.57,160 440.78,148 440.78,124" fill="#dce3f0"></polygon></svg>
+            <span style="position: absolute; left: 20px; bottom: 16px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #4d69a4">Hexraster op wit · cobalt-100 lijnen</span>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px">
+          <div class="cn-spec"><span class="l">Hex-avatar · 28, 36, 48</span><div class="cn-row"><span class="cn-hex" style="width: 28px; height: 32px; background: #dce3f0; color: #1b3a75; font-size: 11px; font-weight: 700">NV</span><span class="cn-hex" style="width: 36px; height: 41px; background: #dce3f0; color: #1b3a75; font-size: 13px; font-weight: 700">JB</span><span class="cn-hex" style="width: 48px; height: 55px; background: #21468b; color: #ffffff; font-size: 16px; font-weight: 700">SP</span><span class="cn-hex" style="width: 48px; height: 55px; background: #eef2f8; color: #4d69a4"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"></path></svg></span></div></div>
+          <div class="cn-spec"><span class="l">Hex-appicoon · 48, open app oranje</span><div class="cn-row" style="gap: 8px; flex-wrap: nowrap"><span class="cn-hex" style="width: 48px; height: 55px; background: #21468b; color: #ffffff"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5,3H19A2,2,0,0,1,21,5V19A2,2,0,0,1,19,21H5A2,2,0,0,1,3,19V5A2,2,0,0,1,5,3M5,5V9H19V5H5M5,11V19H9V11H5M11,11V19H19V11H11"></path></svg></span><span class="cn-hex" style="width: 48px; height: 55px; background: #c64e0b; color: #ffffff"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6,2c-1.1,0-2,.9-2,2v16c0,1.1.9,2,2,2h12c1.1,0,2-.9,2-2v-12l-6-6H6M6,4h7v5h5v11H6V4M8,12v2h8v-2h-8M8,16v2h5v-2h-5Z"></path></svg></span><span class="cn-hex" style="width: 48px; height: 55px; background: #0082c9; color: #ffffff"><img src="/_blob/cn-nextcloud-wit" alt="" style="width: 28px; height: 28px"></span><span class="cn-hex" style="width: 48px; height: 55px; background: #f6ad00; color: #0a172f"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 20.66 7v10L12 22 3.34 17V7L12 2Zm0 3.2L6.1 8.6v6.8L12 18.8l5.9-3.4V8.6L12 5.2Zm0 3.3 3.1 1.8v3.4L12 15.5l-3.1-1.8v-3.4L12 8.5Z"></path></svg></span></div></div>
+          <div class="cn-spec"><span class="l">Hex-statusbadge</span><div class="cn-row" style="gap: 8px"><span class="cn-badge" style="color: #2c5a2a"><span class="cn-hex" style="background: #3d7c3a"></span>Stabiel</span><span class="cn-badge" style="color: #1b3a75"><span class="cn-hex" style="background: #21468b"></span>Beta</span><span class="cn-badge" style="color: #152d5c"><span class="cn-hex" style="background: #8095bd"></span>Binnenkort</span></div></div>
+          <div class="cn-spec"><span class="l">Hex-bullet · 12 × 14</span><ul style="margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15px"><li style="display: flex; align-items: center; gap: 10px"><span class="cn-hex" style="width: 12px; height: 14px; background: #f36c21"></span>Open by default</li><li style="display: flex; align-items: center; gap: 10px"><span class="cn-hex" style="width: 12px; height: 14px; background: #21468b"></span>Twee minuten tot werkend</li><li style="display: flex; align-items: center; gap: 10px"><span class="cn-hex" style="width: 12px; height: 14px; background: #8095bd"></span>Compliance ingebouwd</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cn-sec" aria-labelledby="h-merk">
+      <aside><p class="cn-eyebrow">04</p><h2 id="h-merk" class="cn-h" style="font-size: 24px">Merkkop en scheiders</h2><p>Het merkblok: embleem, woordmerk en één regel. Een sectiescheider is een lijn met één zeshoek, of drie zeshoeken in de kobaltreeks. Een gekleurde zijrand is 3 px recht, nooit afgerond.</p></aside>
+      <div style="display: flex; flex-direction: column; gap: 24px">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px">
+          <div class="cn-card" style="padding: 28px; display: flex; align-items: center; gap: 18px"><img src="/_blob/cn-emblem" data-sc-logo="emblem" alt="" style="height: 56px; width: 48px"><span style="display: flex; flex-direction: column; gap: 6px"><img src="/_blob/cn-logo" data-sc-logo="logo" alt="Conduction" style="height: 30px; width: auto; align-self: flex-start"><span class="cn-mono" style="letter-spacing: 0.08em; text-transform: uppercase; color: #c64e0b">Tech in dienst van mensen</span></span></div>
+          <div style="padding: 28px; border-radius: 10px; background: #0a172f; display: flex; align-items: center; gap: 18px"><img src="/_blob/cn-emblem-wit" data-sc-logo="emblem-wit" alt="" style="height: 56px; width: 48px"><span style="display: flex; flex-direction: column; gap: 6px"><img src="/_blob/cn-logo-wit" data-sc-logo="logo-wit" alt="Conduction" style="height: 30px; width: auto; align-self: flex-start"><span class="cn-mono" style="letter-spacing: 0.08em; text-transform: uppercase; color: #b6c2dd">Open-source apps voor Nextcloud</span></span></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; align-items: center">
+          <div class="cn-div"><span class="ln"></span><span class="cn-hex" style="width: 10px; height: 12px; background: #21468b"></span><span class="ln"></span></div>
+          <div class="cn-div"><span class="ln"></span><span class="cn-hex" style="width: 10px; height: 12px; background: #8095bd"></span><span class="cn-hex" style="width: 12px; height: 14px; background: #21468b"></span><span class="cn-hex" style="width: 10px; height: 12px; background: #8095bd"></span><span class="ln"></span></div>
+          <div class="cn-div"><span class="ln"></span><span class="cn-eyebrow"><span class="cn-hex" style="width: 12px; height: 14px; background: #f36c21"></span>Volgende stap</span><span class="ln"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cn-sec" aria-labelledby="h-knoppen">
+      <aside><p class="cn-eyebrow">05</p><h2 id="h-knoppen" class="cn-h" style="font-size: 24px">Knoppen</h2><p>Kobalt doet iets. De oranje knop bestaat alleen op een kobalt vlak, waar hij samen met het hex-icoon oranje mag zijn. Hoogte 44, radius 6, label 600.</p></aside>
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <div class="cn-row"><a href="#" class="cn-btn">Primair</a><a href="#" class="cn-btn-2">Secundair</a><a href="#" class="cn-btn-3">Tertiair</a><a href="#" class="cn-btn" aria-disabled="true">Uitgeschakeld</a><a href="#" class="cn-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Met icoon</a><a href="#" class="cn-btn sm">Klein</a><a href="#" class="cn-btn-2 sm">Klein</a></div>
+        <div style="display: flex; align-items: center; gap: 14px; padding: 24px 28px; border-radius: 10px; background: #21468b">
+          <span class="cn-hex" style="width: 48px; height: 55px; background: #c64e0b; color: #ffffff"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5,3H19A2,2,0,0,1,21,5V19A2,2,0,0,1,19,21H5A2,2,0,0,1,3,19V5A2,2,0,0,1,5,3M5,5V9H19V5H5M5,11V19H9V11H5M11,11V19H19V11H11"></path></svg></span>
+          <span style="color: #ffffff; font-size: 16px; font-weight: 600; margin-right: auto">Op kobalt: icoonhex en primaire knop allebei oranje</span>
+          <a href="#" class="cn-btn-o">Installeer</a><a href="#" class="cn-btn-2" style="background: transparent; border-color: #ffffff; color: #ffffff">Meer lezen</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="cn-sec" aria-labelledby="h-velden">
+      <aside><p class="cn-eyebrow">06</p><h2 id="h-velden" class="cn-h" style="font-size: 24px">Velden</h2><p>Een rand van cobalt-300 (3,0 : 1 op wit), radius 6, label 600 erboven, hulptekst eronder. Een fout is vermiljoen met een woord erbij, nooit alleen kleur.</p></aside>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px">
+        <label class="cn-label">Organisatie<input class="cn-field" type="text" value="Gemeente Zuiddrecht"><span class="cn-help">Zoals ingeschreven bij de KVK.</span></label>
+        <label class="cn-label">E-mailadres<input class="cn-field" type="email" value="noor@zuiddrecht" aria-invalid="true" aria-describedby="e1"><span id="e1" class="cn-err"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg>Vul een volledig e-mailadres in.</span></label>
+        <label class="cn-label">Zaaktype<span style="position: relative; display: block"><select class="cn-field" style="appearance: none; padding-right: 40px"><option>Woo-verzoek</option></select><svg width="18" height="18" viewBox="0 0 24 24" fill="#21468b" style="position: absolute; right: 12px; top: 13px; pointer-events: none" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></span><span class="cn-help">Kies uit de zaaktypen van je organisatie.</span></label>
+        <label class="cn-label" style="position: relative"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Zoeken</span><svg width="18" height="18" viewBox="0 0 24 24" fill="#4d69a4" style="position: absolute; left: 14px; top: 13px" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg><input class="cn-field" type="search" placeholder="Zoek op zaaknummer of naam" style="padding-left: 42px"></label>
+        <div class="cn-label" style="gap: 10px">Keuzes<span class="cn-check"><span class="cn-box on"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>Houd me op de hoogte</span><span class="cn-check"><span class="cn-box"></span>Deel met het team</span><span class="cn-check"><span class="cn-radio on"></span>Per e-mail</span><span class="cn-check"><span class="cn-radio"></span>In de werkplek</span></div>
+        <div class="cn-label" style="gap: 10px">Schakelaars<span class="cn-check"><span class="cn-switch on"></span>Meldingen aan</span><span class="cn-check"><span class="cn-switch"></span>Wekelijks overzicht</span><label class="cn-label" style="margin-top: 4px">Toelichting<textarea class="cn-field" rows="2" style="height: 72px; padding: 10px 14px; resize: none">Graag de stukken van 2026.</textarea></label></div>
+      </div>
+    </section>
+
+    <section class="cn-sec" aria-labelledby="h-kaarten">
+      <aside><p class="cn-eyebrow">07</p><h2 id="h-kaarten" class="cn-h" style="font-size: 24px">Kaarten en badges</h2><p>Op wit is een kaart cobalt-50 met een cobalt-100 rand; in de werkplek is een kaart wit op cobalt-50. Radius 10. De hexkaart draagt zijn icoon half over de hoek.</p></aside>
+      <div style="display: flex; flex-direction: column; gap: 24px">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding-top: 28px">
+          <div class="cn-card-t" style="position: relative; padding: 28px 28px 24px 40px; display: flex; flex-direction: column; gap: 10px">
+            <span class="cn-hex" style="position: absolute; left: -24px; top: -28px; width: 52px; height: 60px; background: #0a172f; color: #ffffff"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"></path></svg></span>
+            <p class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: #f36c21"></span>Leer het zelf</p>
+            <strong class="cn-h" style="font-size: 20px">Academy</strong>
+            <p style="margin: 0; font-size: 15px; line-height: 1.5">Korte lessen per app. Van installeren tot je eerste register, in een middag.</p>
+            <a href="#" style="font-size: 15px; font-weight: 600; text-decoration: none; margin-top: 4px">Begin met les 1</a>
+          </div>
+          <div class="cn-card" style="padding: 24px; display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; align-items: center; justify-content: space-between"><p class="cn-eyebrow">Open zaken</p><span class="cn-chip">Deze week</span></div>
+            <span class="cn-h" style="font-size: 44px; color: #21468b">23</span>
+            <span style="font-size: 14px; color: #4d69a4">5 met een termijn, 1 wacht op de aanvrager</span>
+            <div style="height: 6px; background: #dce3f0; display: flex"><span style="width: 62%; background: #21468b"></span></div>
+          </div>
+          <div class="cn-card" style="padding: 24px; display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; align-items: center; gap: 12px"><span class="cn-hex" style="width: 40px; height: 46px; background: #21468b; color: #ffffff"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6,2c-1.1,0-2,.9-2,2v16c0,1.1.9,2,2,2h12c1.1,0,2-.9,2-2v-12l-6-6H6M6,4h7v5h5v11H6V4M8,12v2h8v-2h-8M8,16v2h5v-2h-5Z"></path></svg></span><span style="display: flex; flex-direction: column"><strong style="font-size: 16px; color: #0a172f">Filinq</strong><span class="cn-mono">v1.8 · documenten</span></span><span class="cn-badge" style="margin-left: auto; color: #2c5a2a"><span class="cn-hex" style="background: #3d7c3a"></span>Stabiel</span></div>
+            <p style="margin: 0; font-size: 15px; line-height: 1.5">Genereer documenten en e-mails uit sjablonen, direct vanuit een zaak.</p>
+            <div class="cn-row" style="gap: 8px"><a href="#" class="cn-btn sm">Installeer</a><a href="#" class="cn-btn-2 sm">Lees meer</a></div>
+          </div>
+        </div>
+        <div class="cn-row" style="gap: 10px">
+          <span class="cn-chip">Woo</span><span class="cn-chip">Zaakgericht werken</span><span class="cn-chip" style="background: #21468b; color: #ffffff">Gekozen filter<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></span>
+          <span class="cn-status" style="color: #1b3a75"><span class="cn-hex" style="background: #21468b"></span>In behandeling</span><span class="cn-status" style="color: #2c5a2a"><span class="cn-hex" style="background: #3d7c3a"></span>Besloten</span><span class="cn-status" style="color: #833307"><span class="cn-hex" style="background: #c64e0b"></span>Wacht op aanvrager</span><span class="cn-status" style="color: #8d1720"><span class="cn-hex" style="background: #ae1c28"></span>Termijn verlopen</span><span class="cn-status" style="color: #152d5c"><span class="cn-hex" style="background: #8095bd"></span>Concept</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px">
+          <div class="cn-alert" style="background: #eef2f8; border-color: #21468b; color: #1b3a75"><svg width="20" height="20" viewBox="0 0 24 24" fill="#21468b" style="flex: none" aria-hidden="true"><path d="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg><span><strong>Info.</strong> Je wijzigingen zijn opgeslagen als concept.</span></div>
+          <div class="cn-alert" style="background: #eef7ee; border-color: #3d7c3a; color: #2c5a2a"><svg width="20" height="20" viewBox="0 0 24 24" fill="#3d7c3a" style="flex: none" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z"></path></svg><span><strong>Gelukt.</strong> De zaak is verstuurd naar de aanvrager.</span></div>
+          <div class="cn-alert" style="background: #fff3ea; border-color: #833307; color: #833307"><svg width="20" height="20" viewBox="0 0 24 24" fill="#833307" style="flex: none" aria-hidden="true"><path d="M13,14H11V9H13M13,18H11V16H13M1,21H23L12,2L1,21Z"></path></svg><span><strong>Let op.</strong> De termijn verloopt over twee dagen.</span></div>
+          <div class="cn-alert" style="background: #fce8ea; border-color: #ae1c28; color: #8d1720"><svg width="20" height="20" viewBox="0 0 24 24" fill="#ae1c28" style="flex: none" aria-hidden="true"><path d="M12,2C17.53,2 22,6.47 22,12C22,17.53 17.53,22 12,22C6.47,22 2,17.53 2,12C2,6.47 6.47,2 12,2M15.59,7L12,10.59L8.41,7L7,8.41L10.59,12L7,15.59L8.41,17L12,13.41L15.59,17L17,15.59L13.41,12L17,8.41L15.59,7Z"></path></svg><span><strong>Fout.</strong> Het document kon niet worden opgeslagen.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cn-sec" aria-labelledby="h-tabel">
+      <aside><p class="cn-eyebrow">08</p><h2 id="h-tabel" class="cn-h" style="font-size: 24px">Tabel</h2><p>Mono-kopjes in kapitalen, rijen van 48 px met een cobalt-100 lijn. De gekozen rij is cobalt-100 met een rechte kobaltrail van 3 px. Status is altijd een hex en een woord.</p></aside>
+      <div class="cn-card" style="overflow: hidden">
+        <table style="width: 100%; border-collapse: collapse">
+          <thead><tr><th class="cn-th" style="width: 44px"><span class="cn-box" aria-label="Alles kiezen" role="checkbox" aria-checked="false"></span></th><th class="cn-th">Zaak</th><th class="cn-th">Aanvrager</th><th class="cn-th">Status</th><th class="cn-th">Termijn</th><th class="cn-th">Behandelaar</th><th class="cn-th" style="text-align: right">Acties</th></tr></thead>
+          <tbody>
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+              <tr aria-selected="{{ r.selected }}">
+                <td class="cn-td"><span class="cn-box {{ r.boxClass }}" role="checkbox" aria-checked="{{ r.selected }}" aria-label="Kies {{ r.id }}"><sc-if value="{{ r.isSelected }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if></span></td>
+                <td class="cn-td"><a href="#" style="color: #0a172f; font-weight: 600; text-decoration: none">{{ r.title }}</a><br><span class="cn-mono">{{ r.id }}</span></td>
+                <td class="cn-td">{{ r.who }}</td>
+                <td class="cn-td"><span class="cn-status" style="color: {{ r.statusInk }}"><span class="cn-hex" style="background: {{ r.statusBg }}"></span>{{ r.status }}</span></td>
+                <td class="cn-td">{{ r.due }}</td>
+                <td class="cn-td"><span style="display: inline-flex; align-items: center; gap: 8px"><span class="cn-hex" style="width: 28px; height: 32px; background: #dce3f0; color: #1b3a75; font-size: 11px; font-weight: 700">{{ r.initials }}</span>{{ r.owner }}</span></td>
+                <td class="cn-td" style="text-align: right"><button type="button" aria-label="Acties voor {{ r.id }}" style="width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: #4d69a4; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; background: #eef2f8">
+          <span style="font-size: 14px; color: #4d69a4">1 tot 4 van 29 zaken</span>
+          <nav aria-label="Paginering" style="display: flex; gap: 6px"><a href="#" class="cn-page" aria-label="Vorige"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z"></path></svg></a><a href="#" class="cn-page" aria-current="page">1</a><a href="#" class="cn-page">2</a><a href="#" class="cn-page">3</a><span class="cn-page" style="border-color: transparent">…</span><a href="#" class="cn-page">8</a><a href="#" class="cn-page" aria-label="Volgende"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a></nav>
+        </div>
+      </div>
+    </section>
+
+    <section class="cn-sec" aria-labelledby="h-nav">
+      <aside><p class="cn-eyebrow">09</p><h2 id="h-nav" class="cn-h" style="font-size: 24px">Navigatie</h2><p>Tabs met een rechte kobaltlijn van 3 px, een kruimelpad met hex-scheiders, een segmentknop en de zijbalkrij met rail.</p></aside>
+      <div style="display: flex; flex-direction: column; gap: 24px">
+        <nav class="cn-crumb" aria-label="Kruimelpad"><a href="#">Dossiq</a><span class="cn-hex" style="width: 8px; height: 9px; background: #8095bd"></span><a href="#">Mijn zaken</a><span class="cn-hex" style="width: 8px; height: 9px; background: #8095bd"></span><span style="color: #0a172f; font-weight: 600">Z-2026-0412</span></nav>
+        <div role="tablist" aria-label="Weergaven" style="display: flex; border-bottom: 1px solid #b6c2dd">
+          <a href="#" role="tab" class="cn-tab" aria-selected="true">Overzicht</a><a href="#" role="tab" class="cn-tab" aria-selected="false">Documenten<span class="cn-chip" style="height: 22px; font-size: 12px">12</span></a><a href="#" role="tab" class="cn-tab" aria-selected="false">Berichten<span class="cn-chip" style="height: 22px; font-size: 12px; background: #21468b; color: #ffffff">2</span></a><a href="#" role="tab" class="cn-tab" aria-selected="false">Taken</a><a href="#" role="tab" class="cn-tab" aria-selected="false">Geschiedenis</a>
+        </div>
+        <div style="display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: start">
+          <div role="group" aria-label="Van wie" style="display: inline-flex"><button type="button" class="cn-seg" aria-pressed="true">Mijn zaken</button><button type="button" class="cn-seg" aria-pressed="false">Team</button><button type="button" class="cn-seg" aria-pressed="false">Alles</button></div>
+          <div style="width: 264px; display: flex; flex-direction: column; gap: 2px; padding: 12px; background: #ffffff; border: 1px solid #b6c2dd; border-radius: 10px">
+            <span class="cn-eyebrow" style="font-size: 11px; padding: 0 12px 8px">Dienstverlening</span>
+            <a href="#" class="cn-side"><svg width="20" height="20" viewBox="0 0 24 24" fill="#4d69a4" aria-hidden="true"><path d="M19,5V7H15V5H19M9,5V11H5V5H9M19,13V19H15V13H19M9,17V19H5V17H9M21,3H13V9H21V3M11,3H3V13H11V3M21,11H13V21H21V11M11,15H3V21H11V15Z"></path></svg>Dashboard</a>
+            <a href="#" class="cn-side" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="#21468b" aria-hidden="true"><path d="M19 3H5A2 2 0 0 0 3 5V19A2 2 0 0 0 5 21H19A2 2 0 0 0 21 19V5A2 2 0 0 0 19 3M5 19V17H8.13A4.13 4.13 0 0 0 9.4 19M19 19H14.6A4.13 4.13 0 0 0 15.87 17H19M19 15H14V16A2 2 0 0 1 10 16V15H5V5H19Z"></path></svg><span style="flex: 1">Mijn zaken</span><span class="cn-chip" style="height: 22px; font-size: 12px; background: #21468b; color: #ffffff">5</span></a>
+            <a href="#" class="cn-side"><svg width="20" height="20" viewBox="0 0 24 24" fill="#4d69a4" aria-hidden="true"><path d="M7,5H21V7H7V5M7,13V11H21V13H7M4,4.5A1.5,1.5 0 0,1 5.5,6A1.5,1.5 0 0,1 4,7.5A1.5,1.5 0 0,1 2.5,6A1.5,1.5 0 0,1 4,4.5M4,10.5A1.5,1.5 0 0,1 5.5,12A1.5,1.5 0 0,1 4,13.5A1.5,1.5 0 0,1 2.5,12A1.5,1.5 0 0,1 4,10.5M7,19V17H21V19H7M4,16.5A1.5,1.5 0 0,1 5.5,18A1.5,1.5 0 0,1 4,19.5A1.5,1.5 0 0,1 2.5,18A1.5,1.5 0 0,1 4,16.5Z"></path></svg><span style="flex: 1">Werkvoorraad team</span><span class="cn-chip" style="height: 22px; font-size: 12px">23</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cn-sec" aria-labelledby="h-leeg">
+      <aside><p class="cn-eyebrow">10</p><h2 id="h-leeg" class="cn-h" style="font-size: 24px">Lege staten</h2><p>Drie zeshoeken: twee open in cobalt-100, één gevuld in kobalt met het icoon. Een kop, één zin en één knop. Nooit een illustratie buiten het merk.</p></aside>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px">
+        <sc-for list="{{ empties }}" as="e" hint-placeholder-count="3">
+          <div class="cn-card" style="padding: 36px 24px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px">
+            <svg width="112" height="72" viewBox="0 0 112 72" aria-hidden="true"><polygon points="30,8 48,18.4 48,39.2 30,49.6 12,39.2 12,18.4" fill="none" stroke="#b6c2dd" stroke-width="2"></polygon><polygon points="82,8 100,18.4 100,39.2 82,49.6 64,39.2 64,18.4" fill="none" stroke="#b6c2dd" stroke-width="2"></polygon><polygon points="56,22 74,32.4 74,53.2 56,63.6 38,53.2 38,32.4" fill="#21468b"></polygon><g transform="translate(46 33)" fill="#ffffff"><path d="{{ e.icon }}" transform="scale(0.83)"></path></g></svg>
+            <h3 class="cn-h" style="font-size: 18px">{{ e.title }}</h3>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #4d69a4">{{ e.text }}</p>
+            <a href="#" class="{{ e.btn }}" style="margin-top: 4px; height: 40px; font-size: 14px">{{ e.cta }}</a>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section class="cn-sec" aria-labelledby="h-portaal">
+      <aside><p class="cn-eyebrow">11</p><h2 id="h-portaal" class="cn-h" style="font-size: 24px">Portaal en werkplek</h2><p>De delen die het klantportaal en de interne borden erbij brachten: kengetal, stappenbalk, afspraakbalk, tijdlijn, gespreksbel, beschikbaarheid per dag en de app-tegel. Elke stap, status en dag is een hex.</p></aside>
+      <div style="display: flex; flex-direction: column; gap: 24px">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px">
+          <div class="cn-card" style="padding: 20px 24px; display: flex; flex-direction: column; gap: 8px">
+            <span style="display: flex; align-items: center; justify-content: space-between"><span class="cn-eyebrow" style="font-size: 11px">Tickets</span><span class="cn-status" style="color: #1b3a75"><span class="cn-hex" style="background: #21468b"></span>Binnen afspraak</span></span>
+            <span class="cn-h" style="font-size: 32px">3 open</span>
+            <span style="font-size: 14px; color: #4d69a4">1 wacht op jouw antwoord</span>
+            <span class="cn-mono" style="margin-top: 6px">kengetal · eyebrow, hex-status, cijfer 32</span>
+          </div>
+          <div class="cn-card" style="padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
+            <span style="display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600; color: #0a172f">Oplossing binnen 2 dagen</span><span class="cn-mono">45%</span></span><span style="height: 6px; background: #dce3f0; display: flex"><span style="width: 45%; background: #21468b"></span></span></span>
+            <span style="display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600; color: #833307">Reactie van jou gevraagd</span><span class="cn-mono">gepauzeerd</span></span><span style="height: 6px; background: #dce3f0; display: flex"><span style="width: 100%; background: #c64e0b"></span></span></span>
+            <span class="cn-mono">afspraakbalk · 6 px, kobalt loopt, oranje wacht op jou</span>
+          </div>
+          <div class="cn-card" style="padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; gap: 3px" role="img" aria-label="Dertig dagen, een dag met een storing"><sc-for list="{{ days }}" as="d" hint-placeholder-count="30"><span style="flex: 1 1 0; height: 28px; background: {{ d }}"></span></sc-for></div>
+            <span style="display: flex; justify-content: space-between" class="cn-mono"><span>13 nov</span><span>99,98%</span><span>12 dec</span></span>
+            <span class="cn-mono">beschikbaarheid · een blok per dag, forest-500, de storing coral-600</span>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px">
+          <div class="cn-card" style="padding: 24px; display: flex; flex-direction: column; gap: 20px">
+            <ol aria-label="Stappen" style="margin: 0; padding: 0; list-style: none; display: flex; align-items: center">
+              <li style="display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; color: #4d69a4"><span class="cn-hex" style="width: 28px; height: 32px; background: #3d7c3a; color: #ffffff"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>Wat wil je</li>
+              <li aria-hidden="true" style="flex: 1; height: 2px; background: #3d7c3a; margin: 0 12px"></li>
+              <li aria-current="step" style="display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; color: #0a172f"><span class="cn-hex" style="width: 28px; height: 32px; background: #21468b; color: #ffffff; font-size: 12px; font-weight: 700">2</span>Details</li>
+              <li aria-hidden="true" style="flex: 1; height: 2px; background: #dce3f0; margin: 0 12px"></li>
+              <li style="display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; color: #4d69a4"><span class="cn-hex" style="width: 28px; height: 32px; background: #dce3f0; color: #1b3a75; font-size: 12px; font-weight: 700">3</span>Bevestig</li>
+            </ol>
+            <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+              <sc-for list="{{ tl }}" as="t" hint-placeholder-count="4">
+                <li style="position: relative; display: grid; grid-template-columns: 20px 1fr; gap: 12px; padding-bottom: 14px"><span aria-hidden="true" style="position: absolute; left: 9px; top: 18px; bottom: 0; width: 2px; background: {{ t.line }}"></span><span class="cn-hex" style="width: 14px; height: 16px; margin: 2px 3px 0; background: {{ t.hex }}"></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; color: {{ t.ink }}; font-weight: {{ t.w }}">{{ t.label }}</strong><span class="cn-mono">{{ t.when }}</span></span></li>
+              </sc-for>
+            </ol>
+            <span class="cn-mono">stappenbalk · gedaan forest, nu kobalt, straks cobalt-100 · tijdlijn · hex 14x16 aan een lijn van 2 px</span>
+          </div>
+          <div class="cn-card" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+            <article style="display: grid; grid-template-columns: 40px 1fr; gap: 14px">
+              <span class="cn-hex" style="width: 40px; height: 46px; background: #dce3f0; color: #1b3a75; font-size: 13px; font-weight: 700">FI</span>
+              <div style="border: 1px solid #b6c2dd; border-radius: 10px; padding: 14px 16px; font-size: 14px; line-height: 1.5; background: #eef2f8; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between"><span><strong style="color: #0a172f">Fatima el Idrissi</strong> <span style="font-size: 13px; color: #4d69a4">Gemeente Zuiddrecht</span></span><span class="cn-mono">9 dec, 11:20</span></span><span>De klant schrijft op cobalt-50, met een cobalt-100 hex-avatar.</span></div>
+            </article>
+            <article style="display: grid; grid-template-columns: 40px 1fr; gap: 14px">
+              <span class="cn-hex" style="width: 40px; height: 46px; background: #21468b; color: #ffffff; font-size: 13px; font-weight: 700">JB</span>
+              <div style="border: 1px solid #b6c2dd; border-radius: 10px; padding: 14px 16px; font-size: 14px; line-height: 1.5; background: #ffffff; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between"><span><strong style="color: #0a172f">Jules Bakker</strong> <span style="font-size: 13px; color: #4d69a4">Conduction support</span></span><span class="cn-mono">9 dec, 12:05</span></span><span>Conduction schrijft op wit, met een kobalt hex-avatar.</span><span class="cn-chip" style="align-self: flex-start">logboek.zip</span></div>
+            </article>
+            <div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: #4d69a4; padding-left: 54px"><span class="cn-hex" style="width: 10px; height: 12px; background: #c64e0b"></span><span>Wacht op jou. De afspraakklok staat stil.</span><span style="flex: 1; height: 1px; background: #b6c2dd"></span></div>
+            <span class="cn-mono">gespreksbel · radius 10, systeemregel met hex en lijn</span>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px">
+          <sc-for list="{{ tiles }}" as="a" hint-placeholder-count="6">
+            <div role="radio" aria-checked="{{ a.on }}" aria-disabled="{{ a.off }}" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 8px 12px; border: 1px solid {{ a.edge }}; box-shadow: {{ a.shadow }}; border-radius: 10px; background: {{ a.bg }}; color: {{ a.ink }}; text-align: center; font-size: 13px; font-weight: 600"><span class="cn-hex" style="width: 48px; height: 55px; background: {{ a.hexBg }}; color: {{ a.hexInk }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"></path></svg></span>{{ a.name }}<span class="cn-mono" style="font-size: 11px">{{ a.note }}</span></div>
+          </sc-for>
+        </div>
+        <span class="cn-mono">app-tegel · kiesbaar kobalt, gekozen oranje op cobalt-50 met kobaltrand, al actief cobalt-100 met cobalt-400</span>
+      </div>
+    </section>
+
+    <section class="cn-sec" aria-labelledby="h-vandaag">
+      <aside><p class="cn-eyebrow">12</p><h2 id="h-vandaag" class="cn-h" style="font-size: 24px">Vandaag eerst</h2><p>De kop van het dashboard: datum, begroeting, de dag in één zin uit tellingen, twee knoppen en rechts de witte kaart met hoogstens drie prioriteiten. Op het kobalt vlak zijn de primaire knop en het dringende hex-nummer samen oranje; de andere nummers kobalt. Kenmerk of tijd staat in mono.</p></aside>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <dc-import name="TodayFirst" hint-size="100%,272px"></dc-import>
+        <span class="cn-mono">vandaag eerst · props: date, greeting, name, summary, primary, secondary, label, items (title, ref, href, severity urgent | normal | low) · onder 720 px één kolom</span>
+      </div>
+    </section>
+
+    <section class="cn-sec" aria-labelledby="h-beweging">
+      <aside><p class="cn-eyebrow">13</p><h2 id="h-beweging" class="cn-h" style="font-size: 24px">Beweging</h2><p>Drie tempo's. Snel, 160 ms, voor hover: een tegel of hex-nummer komt 2 px omhoog, een kleur wisselt. Binnenkomst, 320 ms, voor rijen en tegels die verschijnen: ze komen 8 px omhoog uit onzichtbaar, 50 ms na elkaar. Omgeving, 9 s heen en weer, voor de gevulde zeshoeken in het hexraster: ze dimmen tot 45% en drijven 6 px. Alleen vlakken bewegen, nooit de tekst die iemand leest. Met prefers-reduced-motion staat alles stil.</p></aside>
+      <div style="display: flex; flex-direction: column; gap: 24px">
+        <div class="cn-spec"><span class="l">Omgeving · drie gevulde zeshoeken drijven · 9 s ease-in-out, verzet 3 s en 6 s</span>
+          <div style="position: relative; height: 140px; background: #21468b; border-radius: 10px; overflow: hidden">
+            <svg aria-hidden="true" style="position: absolute; right: 0; top: 0; width: 720px; height: 100%" viewBox="0 0 720 140" preserveAspectRatio="xMaxYMin slice">
+              <defs>
+                <pattern id="cn-mesh-motion" x="20" y="6" width="55.43" height="96" patternUnits="userSpaceOnUse">
+                  <g fill="none" stroke="#1b3a75" stroke-width="1.5">
+                    <polygon points="0,-32 27.71,-16 27.71,16 0,32 -27.71,16 -27.71,-16"></polygon>
+                    <polygon points="55.43,-32 83.14,-16 83.14,16 55.43,32 27.71,16 27.71,-16"></polygon>
+                    <polygon points="27.71,16 55.43,32 55.43,64 27.71,80 0,64 0,32"></polygon>
+                    <polygon points="0,64 27.71,80 27.71,112 0,128 -27.71,112 -27.71,80"></polygon>
+                    <polygon points="55.43,64 83.14,80 83.14,112 55.43,128 27.71,112 27.71,80"></polygon>
+                  </g>
+                </pattern>
+              </defs>
+              <rect width="720" height="140" fill="url(#cn-mesh-motion)"></rect>
+              <polygon class="cn-mv-solid a" points="664.57,6 720,38 720,102 664.57,134 609.14,102 609.14,38" fill="#1b3a75"></polygon>
+              <polygon class="cn-mv-solid b" points="581.43,54 609.14,70 609.14,102 581.43,118 553.72,102 553.72,70" fill="#1b3a75"></polygon>
+              <polygon class="cn-mv-solid c" points="470.57,6 526,38 526,102 470.57,134 415.14,102 415.14,38" fill="#1b3a75"></polygon>
+            </svg>
+            <span style="position: absolute; left: 24px; top: 24px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #dce3f0">opacity 1 → 0,45 → 1 · translateY 0 → −6 px → 0</span>
+          </div>
+        </div>
+        <div class="cn-spec"><span class="l">Hover · 160 ms cubic-bezier(0.2, 0, 0, 1) · tegel 2 px omhoog en rand cobalt-300 · hex-nummer 2 px omhoog</span>
+          <div class="cn-row" style="gap: 20px; align-items: stretch">
+            <a href="#" class="cn-mv-tile"><span class="cn-eyebrow">Mijn zaken</span><span class="v">5 open</span><span style="font-size: 13px; color: #4d69a4">1 met een termijn vandaag</span></a>
+            <a href="#" class="cn-mv-item"><span class="cn-hex n" aria-hidden="true">1</span><span style="font-size: 14px; font-weight: 600; color: #0a172f">Woo-publicatie blijft hangen op indexeren</span><span class="cn-mono">T-2026-0871</span></a>
+          </div>
+        </div>
+        <div class="cn-spec"><span class="l">Binnenkomst · 320 ms cubic-bezier(0.2, 0, 0, 1), 50 ms per tegel · opacity 0 → 1, 8 px omhoog</span>
+          <div class="cn-row" style="gap: 20px">
+            <span class="cn-mv-tile cn-mv-in"><span class="cn-eyebrow">1e · 0 ms</span></span><span class="cn-mv-tile cn-mv-in"><span class="cn-eyebrow">2e · 50 ms</span></span><span class="cn-mv-tile cn-mv-in"><span class="cn-eyebrow">3e · 100 ms</span></span><span class="cn-mv-tile cn-mv-in"><span class="cn-eyebrow">4e · 150 ms</span></span>
+          </div>
+        </div>
+        <span class="cn-mono">tokens · motion-fast 160 ms · motion-enter 320 ms · motion-stagger 50 ms (rijen in de kaart Vandaag eerst 70 ms) · motion-ambient 9 s · easing cubic-bezier(0.2, 0, 0, 1), omgeving ease-in-out · prefers-reduced-motion: animation none, transition none</span>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sw = ([name, hex, role, ink, edge]) => ({ name, hex, role, ink: ink ?? '#ffffff', edge: edge ?? hex });
+    const S = { open: ['In behandeling', '#21468b', '#1b3a75'], wait: ['Wacht op aanvrager', '#c64e0b', '#833307'], done: ['Besloten', '#3d7c3a', '#2c5a2a'], new: ['Nieuw', '#8095bd', '#152d5c'] };
+    const row = ([title, id, who, st, due, owner, initials, selected]) => ({
+      title, id, who, status: S[st][0], statusBg: S[st][1], statusInk: S[st][2], due, owner, initials,
+      selected: selected ? 'true' : 'false', isSelected: !!selected, boxClass: selected ? 'on' : ''
+    });
+    return {
+      swatches: [
+        ['Kobalt', '#21468b', 'primary · knop, link'], ['Kobalt diep', '#1b3a75', 'primary-deep · hover'], ['Kobalt 900', '#0a172f', 'work-ink · kop'],
+        ['Kobalt 700', '#152d5c', 'work-text · tekst'], ['Kobalt 400', '#4d69a4', 'work-muted · 5,4 : 1'], ['Kobalt 300', '#8095bd', 'work-field · veldrand', '#0a172f'],
+        ['Kobalt 100', '#dce3f0', 'primary-light · gekozen rij', '#0a172f'], ['Kobalt 50', '#eef2f8', 'work-ground · grond, kaart', '#0a172f', '#b6c2dd'], ['Oranje tekst', '#c64e0b', 'accent · 4,67 : 1 op wit'],
+        ['Oranje ink', '#833307', 'accent-deep · op tint'], ['KNVB-oranje', '#f36c21', 'highlight · alleen vlak', '#0a172f'], ['Vermiljoen', '#ae1c28', 'fout · 7,0 : 1']
+      ].map(sw),
+      rows: [
+        ['Woo-verzoek over het parkeerbeleid', 'Z-2026-0412', 'M. Jansen', 'open', 'Vandaag', 'Noor de Vries', 'NV', true],
+        ['Verzoek om inzage persoonsgegevens', 'Z-2026-0398', 'Stichting Buurthuis', 'wait', '18 december', 'Noor de Vries', 'NV'],
+        ['Bezwaar tegen de WOZ-beschikking', 'Z-2026-0377', 'K. Visser', 'new', '8 januari', 'Sam Pieters', 'SP'],
+        ['Subsidie buurtinitiatief 2027', 'Z-2026-0364', 'Buurtvereniging Oost', 'done', 'Afgerond', 'Jules Bakker', 'JB']
+      ].map(row),
+      days: Array.from({ length: 30 }, (_, i) => (i === 13 ? '#c64e0b' : '#3d7c3a')),
+      tl: [
+        ['Ontvangen', '9 dec, 11:20', '#3d7c3a', '#0a172f', '600', '#dce3f0'], ['Oorzaak gevonden', '9 dec, 12:05', '#3d7c3a', '#0a172f', '600', '#dce3f0'],
+        ['Wacht op jouw antwoord', 'Gisteren, 16:12', '#c64e0b', '#833307', '700', '#dce3f0'], ['Oplossing', 'nog niet', '#dce3f0', '#4d69a4', '500', 'transparent']
+      ].map(([label, when, hex, ink, w, line]) => ({ label, when, hex, ink, w, line })),
+      tiles: [
+        ['Learniq', 'kiesbaar', 'idle'], ['Learniq', 'gekozen', 'on'], ['Learniq', 'al actief', 'off'], ['Decidiq', 'kiesbaar', 'idle'], ['Keepiq', 'kiesbaar', 'idle'], ['Planninq', 'kiesbaar', 'idle']
+      ].map(([name, note, st]) => ({
+        name, note, on: st === 'on' ? 'true' : 'false', off: st === 'off' ? 'true' : 'false',
+        edge: st === 'on' ? '#21468b' : '#b6c2dd', shadow: st === 'on' ? 'inset 0 0 0 1px #21468b' : 'none', bg: st === 'on' ? '#eef2f8' : '#ffffff',
+        ink: st === 'off' ? '#4d69a4' : st === 'on' ? '#0a172f' : '#152d5c', hexBg: st === 'on' ? '#c64e0b' : st === 'off' ? '#dce3f0' : '#21468b', hexInk: st === 'off' ? '#4d69a4' : '#ffffff'
+      })),
+      empties: [
+        { title: 'Nog geen zaken', text: 'Maak je eerste zaak aan of importeer ze uit je oude systeem.', cta: 'Nieuwe zaak', btn: 'cn-btn', icon: 'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z' },
+        { title: 'Geen resultaten', text: 'Niets gevonden voor "parkeren 2025". Probeer een ander woord of minder filters.', cta: 'Wis de filters', btn: 'cn-btn-2', icon: 'M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z' },
+        { title: 'Je bent bij', text: 'Alle berichten zijn gelezen. Nieuwe berichten verschijnen hier.', cta: 'Naar het overzicht', btn: 'cn-btn-2', icon: 'M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
