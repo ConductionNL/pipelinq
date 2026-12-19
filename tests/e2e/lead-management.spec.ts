@@ -737,6 +737,48 @@ test.describe('lead management', () => {
 	})
 
 	/*
+	 * @e2e lead-management::a-user-edits-a-lead
+	 * @e2e lead-management::editing-keeps-a-stored-probability
+	 */
+	test('the edit form has no score or probability input, and saving keeps the stored probability', async ({
+		page,
+	}) => {
+		const id = await seedLead({
+			title: 'Keeps its chance',
+			value: 8000,
+			currency: 'EUR',
+			probability: 40,
+			qualificationScore: 65,
+		})
+		expect(Number((await readLead(id))!.probability)).toBe(40)
+		await openLead(page, id)
+		await page.getByTestId('cn-detail-page-edit').click()
+		const dialog = page.getByRole('dialog').last()
+		await expect(dialog).toBeVisible({ timeout: 20_000 })
+		await expect(dialog.getByLabel('Title')).toHaveValue(
+			`${RUN} Keeps its chance`,
+		)
+
+		await expect(dialog.getByLabel(/score/i)).toHaveCount(0)
+		await expect(dialog.getByLabel(/probability|win chance/i)).toHaveCount(0)
+		await expect(dialog).not.toContainText(/qualification score/i)
+
+		await dialog.locator('input[type="number"]').first().fill('9000')
+		await dialog.getByRole('button', { name: 'Save' }).click()
+		await expect(dialog).toBeHidden({ timeout: 20_000 })
+
+		await expect
+			.poll(
+				async () => {
+					const lead = await readLead(id)
+					return [Number(lead!.value), Number(lead!.probability)]
+				},
+				{ timeout: 15_000 },
+			)
+			.toEqual([9000, 40])
+	})
+
+	/*
 	 * @e2e lead-management::33-move-lead-to-won-stage
 	 */
 	test('closing a lead as won after confirming marks it won', async ({ page }) => {
