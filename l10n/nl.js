@@ -11547,7 +11547,8 @@ OC.L10N.register(
         "No parent (top level)": "Geen (hoofdcategorie)",
         "These products lose their category: {names}.": "Deze producten verliezen hun categorie: {names}.",
         "These child categories become top-level: {names}.": "Deze subcategorieën worden hoofdcategorieën: {names}.",
-        "{names} and {count} more": "{names} en {count} meer"
+        "{names} and {count} more": "{names} en {count} meer",
+        "The full name of the reporting contact, only a contact of the ticket's own client. Written by pipelinq on every save; holds no UUID.": "De volledige naam van de melder, alleen een contact van de eigen klant van het ticket. Door pipelinq bij elke opslag geschreven; bevat geen UUID."
     },
     "nplurals=2; plural=(n != 1);"
 )
