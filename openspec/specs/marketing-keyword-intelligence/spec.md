@@ -19,6 +19,7 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 
 - **WHEN** a row carries zero impressions
 - **THEN** its query appears in no bucket and the bucket counts do not include it
+@e2e exclude covered by KeywordAnalysisServiceTest::testAQueryWithNoImpressionsIsInNoBucket (phpunit)
 
 #### Scenario: The buckets are shown on the Keywords page
 - **WHEN** the Keywords page is opened on an instance with no imported rows
@@ -93,6 +94,7 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 
 - **WHEN** `search.crawl_source` is empty
 - **THEN** the crawler returns no pages with reason `not_configured` and makes no call
+@e2e exclude covered by SiteContentCrawlerTest::testReturnsNotConfiguredWithoutASource (phpunit)
 
 #### Scenario: The most-seen pages are crawled first and the run is capped
 
