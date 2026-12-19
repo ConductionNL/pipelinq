@@ -2,7 +2,7 @@
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V.",
-    "description": "Website forms that submit into the object they name (decision 179, change website-forms-submit-into-tickets). A webForm names its own destination (a ticket, a lead, a contact or any other pipelinq object), with no fixed default (decision 181, Q4). Publishing one is checked against the destination schema by OpenRegister's FormDestinationValidator and refused on any finding (Q9). The ticket gains the reporter fields a website visitor types, so a website ticket can be answered. Three seed forms keep conduction-website's three existing forms working; an admin may point each at another destination."
+    "description": "Website forms that submit into the object they name (decision 179, change website-forms-submit-into-tickets). A webForm names its own destination (a ticket, a lead, a contact or any other pipelinq object), with no fixed default (decision 181, Q4). Publishing one is checked against the destination schema by OpenRegister's FormDestinationValidator and refused on any finding (Q9). The ticket gains the reporter fields a website visitor types, so a website ticket can be answered. Three seed forms keep conduction-website's three existing forms working; an admin may point each at another destination. Ruben, 18 December 2026: the contact and partner forms create a lead with its contact and client (the pipeline is the default lead pipeline unless the form fixes one); the support form stays a ticket."
   },
   "components": {
     "registers": {
@@ -283,7 +283,7 @@
         "audience": "public",
         "destination": {
           "register": "pipelinq",
-          "schema": "ticket"
+          "schema": "lead"
         },
         "mapping": {
           "fields": [
@@ -302,39 +302,31 @@
             },
             {
               "field": "contactName",
-              "property": "reporterName",
+              "property": "submitterName",
               "type": "text",
               "maxLength": 255
             },
             {
               "field": "contactEmail",
-              "property": "reporterEmail",
+              "property": "submitterEmail",
               "type": "email",
               "maxLength": 255
             },
             {
               "field": "contactPhone",
-              "property": "reporterPhone",
+              "property": "submitterPhone",
               "type": "tel",
               "maxLength": 64
             },
             {
               "field": "organisation",
-              "property": "reporterOrganisation",
+              "property": "submitterOrganisation",
               "type": "text",
               "maxLength": 255
-            },
-            {
-              "field": "pageUrl",
-              "property": "sourceUrl",
-              "type": "text",
-              "maxLength": 2048
             }
           ],
           "fixed": {
-            "ticketType": "request",
-            "channel": "website",
-            "status": "new",
+            "status": "open",
             "source": "website-partner"
           }
         },
@@ -362,7 +354,7 @@
         "audience": "public",
         "destination": {
           "register": "pipelinq",
-          "schema": "ticket"
+          "schema": "lead"
         },
         "mapping": {
           "fields": [
@@ -381,39 +373,31 @@
             },
             {
               "field": "contactName",
-              "property": "reporterName",
+              "property": "submitterName",
               "type": "text",
               "maxLength": 255
             },
             {
               "field": "contactEmail",
-              "property": "reporterEmail",
+              "property": "submitterEmail",
               "type": "email",
               "maxLength": 255
             },
             {
               "field": "contactPhone",
-              "property": "reporterPhone",
+              "property": "submitterPhone",
               "type": "tel",
               "maxLength": 64
             },
             {
               "field": "organisation",
-              "property": "reporterOrganisation",
+              "property": "submitterOrganisation",
               "type": "text",
               "maxLength": 255
-            },
-            {
-              "field": "pageUrl",
-              "property": "sourceUrl",
-              "type": "text",
-              "maxLength": 2048
             }
           ],
           "fixed": {
-            "ticketType": "request",
-            "channel": "website",
-            "status": "new",
+            "status": "open",
             "source": "website-contact"
           }
         },

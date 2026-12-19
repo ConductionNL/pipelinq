@@ -2425,6 +2425,26 @@
 							"field": "@self.frozen",
 							"op": "notEmpty"
 						}
+					},
+					{
+						"id": "export-vcard",
+						"label": "Export as vCard",
+						"icon": "AccountBoxOutline",
+						"type": "api-call",
+						"method": "GET",
+						"url": "/apps/pipelinq/api/clients/@objectId/vcard",
+						"download": true,
+						"filename": "client.vcf",
+						"errorMessage": "Could not export this client."
+					},
+					{
+						"id": "delete-client",
+						"label": "Delete",
+						"icon": "TrashCanOutline",
+						"type": "open-modal",
+						"target": "DeleteClientDialog",
+						"props": { "clientId": "@objectId" },
+						"visibleWhen": { "field": "@self.frozen", "op": "empty" }
 					}
 				],
 				"quickActions": ["log-contact", "new-request"],
@@ -2574,6 +2594,36 @@
 						}
 					},
 					{
+						"id": "client-summary-open-lead-count",
+						"type": "stat",
+						"content": {
+							"label": "Open lead count",
+							"icon": "TrendingUp",
+							"format": { "style": "number", "decimals": 0 },
+							"source": { "register": "pipelinq", "schema": "lead", "metric": "count", "filter": { "client": "@objectId", "status": "open" } }
+						}
+					},
+					{
+						"id": "client-summary-won-leads",
+						"type": "stat",
+						"content": {
+							"label": "Won leads",
+							"icon": "TrophyOutline",
+							"format": { "style": "currency", "currency": "EUR", "decimals": 0 },
+							"source": { "register": "pipelinq", "schema": "lead", "metric": "sum", "field": "value", "filter": { "client": "@objectId", "status": "won" } }
+						}
+					},
+					{
+						"id": "client-summary-won-lead-count",
+						"type": "stat",
+						"content": {
+							"label": "Won lead count",
+							"icon": "TrophyOutline",
+							"format": { "style": "number", "decimals": 0 },
+							"source": { "register": "pipelinq", "schema": "lead", "metric": "count", "filter": { "client": "@objectId", "status": "won" } }
+						}
+					},
+					{
 						"id": "client-summary-last-activity",
 						"type": "stat",
 						"content": {
@@ -2629,6 +2679,10 @@
 							],
 							"limit": 50,
 							"rowRoute": "ContactDetail",
+							"_rowActionsNote": "client-portal-account (REQ-CPA-002): Create portal account per contact, drawn only when the client names a portal (client.portal) that portaliq answers open to this clerk; the dialog shows the account state and sends the invitation again.",
+							"rowActions": [
+								{ "label": "Create portal account", "icon": "AccountKey", "type": "open-modal", "target": "PortalAccountDialog", "gate": "portal-account", "props": { "contactId": "@row.id", "email": "@row.email", "clientId": "@row.client" } }
+							],
 							"allowCreate": true,
 							"addLabel": "Add contact person",
 							"emptyText": "No contact persons yet. Add one to get started."
@@ -4105,7 +4159,10 @@
 					{ "widgetId": "client-summary-sla-breached", "span": 2 },
 					{ "widgetId": "client-summary-sla-at-risk", "span": 2 },
 					{ "widgetId": "client-summary-open-leads", "span": 2 },
-					{ "widgetId": "client-summary-last-activity", "span": 2 }
+					{ "widgetId": "client-summary-last-activity", "span": 2 },
+					{ "widgetId": "client-summary-open-lead-count", "span": 4 },
+					{ "widgetId": "client-summary-won-leads", "span": 4 },
+					{ "widgetId": "client-summary-won-lead-count", "span": 4 }
 				],
 				"layout": [
 					{
@@ -4786,7 +4843,7 @@
 					},
 					"variant": "purple"
 				},
-				"headerMeta": "{address}",
+				"headerMeta": "Client since {@self.created|date} · {address}",
 				"_headerFieldsNote": "clients-preferred-name: the name a person asks to be called by sits under the full name. An empty value shows no chip, so an organisation and a person without one show nothing.",
 				"headerFields": [
 					"preferredName"
@@ -6966,6 +7023,14 @@
 							"emptyText": "No products quoted on this deal yet. Add a line to build the quote.",
 							"addLabel": "Add product",
 							"addVariant": "tonal",
+							"totals": [
+								{
+									"label": "Total",
+									"path": "value",
+									"format": "currency",
+									"emphasis": true
+								}
+							],
 							"footerNote": "The value of the lead follows the line totals. Change a line and the value changes with it.",
 							"rowTitle": "text",
 							"filterable": true,

@@ -114,6 +114,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 	 * @param SystemServiceAccount         $account   The account every submit is written as.
 	 * @param LoggerInterface              $logger    Logger. Submitted personal data MUST NOT be written here.
 	 * @param SubmitFollowUps|null         $followUps The stored submit's campaign touch and its count for the Intake forms list.
+	 * @param LeadFormWrites|null          $leads     Readies the writes of a form that creates a lead.
 	 *
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
@@ -123,6 +124,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 		private readonly SystemServiceAccount $account,
 		private readonly LoggerInterface $logger,
 		private readonly ?SubmitFollowUps $followUps=null,
+		private readonly ?LeadFormWrites $leads=null,
 	) {
 
 	}//end __construct()
@@ -256,7 +258,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 			throw new WebFormSubmitException(message: self::TRY_LATER, status: 503);
 		}
 
-		return $writes;
+		return ($this->leads?->prepared(writes: $writes) ?? $writes);
 
 	}//end destinationWrites()
 
