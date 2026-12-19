@@ -135,6 +135,27 @@ class NotifierAssignmentMessageTest extends TestCase {
 	}//end testNoDeadlineNoMessage()
 
 	/**
+	 * A notification links to the detail view of its own entity type, in the
+	 * form `#/{objectType}s/{objectId}`.
+	 *
+	 * @spec openspec/specs/notifications-activity/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheLinkOpensTheDetailViewOfTheEntityType(): void {
+		$cases = [
+			['lead_assigned', 'lead', 'leads'],
+			['request_assigned', 'request', 'requests'],
+			['note_added', 'client', 'clients'],
+			['note_added', 'contact', 'contacts'],
+		];
+		foreach ($cases as [$subject, $type, $path]) {
+			$calls = $this->prepare(subject: $subject, params: ['title' => 'Acme', 'entityType' => $type], objectType: $type, objectId: 'obj-1');
+			$this->assertSame(expected: ['https://cloud/apps/pipelinq/#/'.$path.'/obj-1'], actual: $calls['setLink'], message: $subject.' for '.$type);
+		}
+	}//end testTheLinkOpensTheDetailViewOfTheEntityType()
+
+	/**
 	 * A completed task carries its result as the message, an expired one its deadline.
 	 *
 	 * @return void
