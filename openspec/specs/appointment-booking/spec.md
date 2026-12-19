@@ -160,6 +160,7 @@ rescheduled and creating a new Booking, preserving the audit trail.
 **Feature tier**: V1
 
 #### Scenario: Customer reschedules to new time
+@e2e exclude covered by BookingServiceTest::testRescheduleBookingPreservesOriginalAndCreatesNew (phpunit): the original becomes rescheduled (history kept), a new booking carries previousBookingId and the new time.
 
 - **GIVEN** a Booking is rescheduled to a new date/time
 - **WHEN** the reschedule completes
@@ -181,12 +182,14 @@ always-charge, or no-charge. Late cancellations trigger optional payment charges
 **Feature tier**: V1
 
 #### Scenario: Free cancellation within policy window
+@e2e exclude covered by BookingServiceTest::testCancelBookingFreePolicyDoesNotChargeWithinWindow (phpunit): a booking 48 hours out under the free policy becomes cancelled-by-customer and queues no charge.
 
 - **GIVEN** a Service with `cancellationPolicy: "free-until-24-hours-before"` and a Booking starting in 48 hours
 - **WHEN** the booking is cancelled
 - **THEN** the Booking MUST transition to `cancelled-by-customer` and NO charge MUST be applied
 
 #### Scenario: Late cancellation triggers charge
+@e2e exclude covered by BookingServiceTest::testCancelBookingTriggersChargeWhenInsidePolicyWindow (phpunit): a booking 18 hours out with price 50.00 queues one 50.0 charge for that booking.
 
 - **GIVEN** a Service with `cancellationPolicy: "free-until-24-hours-before"`, `price: 50.00`, and a Booking starting in 18 hours
 - **WHEN** the booking is cancelled
@@ -961,6 +964,7 @@ The reschedule dialog MUST show the current slot and the new slot, just as long,
 The system SHALL give a user a shareable booking link whose page offers only the slots that are free in that user's calendar and books the chosen slot into it.
 
 #### Scenario: A busy hour is not offered
+@e2e exclude covered by BookingLinkServiceTest::testABusyHourIsNotOfferedAndABookingLandsInTheCalendar (phpunit): the 11:00 and 11:30 slots are not offered, 10:00 is, and the booked slot lands in the owner's calendar with the booker's name.
 
 - GIVEN a user with a meeting on Tuesday at 11:00
 - WHEN the recipient of their booking link opens it
