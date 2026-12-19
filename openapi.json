@@ -109,11 +109,15 @@
         },
         {
             "name": "client-vcard",
-            "description": "One client as a vCard download."
+            "description": "A client as a vCard file."
         },
         {
             "name": "client-case",
             "description": "Answers a client's cases."
+        },
+        {
+            "name": "client-vcard",
+            "description": "A client downloaded as a vCard file."
         },
         {
             "name": "competitor-watch",
@@ -3166,8 +3170,8 @@
         "/clients/{id}/vcard": {
             "get": {
                 "operationId": "client-vcard-export",
-                "summary": "One client as an RFC 6350 vCard download",
-                "description": "One client as a vCard file (text/vcard), named after the client. The client is read with the caller's rights, so a client the caller may not read answers 404. Needs a signed-in Nextcloud user.",
+                "summary": "One client as a vCard file",
+                "description": "Downloads one client as a vCard (text/vcard), named after the client. The client is read with the caller's rights, so a client the caller may not read answers 404. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "client-vcard"
                 ],
@@ -3184,7 +3188,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "The vCard of the client.",
+                        "description": "The vCard file.",
                         "headers": {
                             "API-Version": {
                                 "$ref": "#/components/headers/API-Version"
@@ -21105,6 +21109,50 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/clients/{id}/vcard": {
+            "get": {
+                "operationId": "client-vcard-export",
+                "summary": "Download one client as a vCard",
+                "description": "Download one client as a vCard (.vcf) file. The client is read with the caller's rights, so a client the caller may not read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "client-vcard"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The client UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The vCard file.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "text/vcard": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
