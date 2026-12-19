@@ -154,6 +154,7 @@ The system MUST define its register and schemas in a JSON configuration file fol
 - AND it MUST include `@type` annotation: `schema:Product`
 
 #### Scenario: ProductCategory schema defines hierarchical grouping
+@e2e exclude covered by OpenRegisterIntegrationRegisterShapeTest::testProductCategorySchemaDefinesHierarchicalGrouping (phpunit): asserts name/description/parent(uuid, self-$ref)/order(default 0) and the schema:DefinedTermSet annotation (stored as x-schema-org).
 
 - GIVEN the `productCategory` schema in `pipelinq_register.json`
 - THEN it MUST define:
@@ -205,6 +206,7 @@ The register JSON file MUST comply with the OpenRegister `importFromApp()` contr
 **Feature tier**: MVP
 
 #### Scenario: x-openregister metadata block is present
+@e2e exclude covered by OpenRegisterIntegrationRegisterShapeTest::testXOpenregisterMetadataBlockIsPresent (phpunit): asserts type application, app pipelinq, a ^version constraint and a non-empty description.
 
 - GIVEN the configuration file `lib/Settings/pipelinq_register.json`
 - THEN the root MUST contain an `x-openregister` object with:
@@ -233,6 +235,7 @@ The register JSON file MUST comply with the OpenRegister `importFromApp()` contr
 - AND properties with constraints MUST include: `maxLength`, `minLength`, `minimum`, `maximum`, `enum`, `format`, `default` as appropriate
 
 #### Scenario: View definitions are under components.views (when present)
+@e2e exclude covered by OpenRegisterIntegrationRegisterShapeTest::testViewDefinitionsAreUnderComponentsViews (phpunit): asserts every components.views entry has slug, name, description, query registers/schemas, and exactly one isDefault.
 
 - GIVEN the configuration file includes views
 - THEN views MUST be defined under a `views` key within the `x-openregister` block or `components`
@@ -240,6 +243,7 @@ The register JSON file MUST comply with the OpenRegister `importFromApp()` contr
 - AND one view SHOULD be marked with `"isDefault": true`
 
 #### Scenario: ConfigFileLoaderService validates JSON parsing
+@e2e exclude covered by ConfigFileLoaderParsingContractTest::testTheParsedFileIsReturnedFromTheAppPath (phpunit): asserts the file is resolved via getAppPath('pipelinq') and parsed, with sibling tests refusing a missing file and invalid JSON with RuntimeException.
 
 - GIVEN the `ConfigFileLoaderService` loads the configuration file
 - WHEN the file is read from `lib/Settings/pipelinq_register.json`
@@ -250,6 +254,7 @@ The register JSON file MUST comply with the OpenRegister `importFromApp()` contr
 - AND it MUST return the parsed array on success
 
 #### Scenario: ConfigFileLoaderService ensures sourceType metadata
+@e2e exclude covered by ConfigFileLoaderServiceTest::testEnsureSourceTypeAddsIfMissing (phpunit): asserts sourceType local is added, with testEnsureSourceTypePreservesExisting asserting an existing value is kept.
 
 - GIVEN configuration data loaded from the JSON file
 - WHEN `ensureSourceType()` is called
@@ -385,6 +390,7 @@ After importing the register configuration, the system MUST map imported schema 
 - AND it MUST return a map of `{slug: id}` for all schemas
 
 #### Scenario: SettingsMapBuilder extracts register ID by slug
+@e2e exclude covered by SettingsMapBuilderTest::testFindRegisterIdBySlugMatch (phpunit): asserts the pipelinq register's id is returned, with testFindRegisterIdBySlugNoMatch asserting null when absent.
 
 - GIVEN the import result contains registers
 - WHEN `SettingsMapBuilder::findRegisterIdBySlug()` is called
@@ -1129,6 +1135,7 @@ The default pipeline creation MUST produce complete, consistent pipeline objects
 **Feature tier**: MVP
 
 #### Scenario: Sales pipeline has correct stage structure
+@e2e exclude covered by DefaultSalesPipelineStageTableTest::testSalesPipelineHasTheDocumentedStageTable (phpunit): asserts all 7 stages' name/order/probability/isClosed/isWon/color, isDefault true and totalsLabel EUR.
 
 - GIVEN the `DefaultPipelineService` creates the Sales Pipeline
 - THEN it MUST contain exactly 7 stages with these properties:
