@@ -477,6 +477,7 @@ The system MUST sync client data with Nextcloud's built-in Contacts app via `OCP
 - AND the user SHOULD be able to import contact data from the match
 
 #### Scenario: Create Nextcloud contact from client
+@e2e exclude covered by ClientToContactsSyncScenarioTest::testClientSyncCreatesVcardAndStoresUidOnClient (phpunit): syncToContacts sends FN, EMAIL and TEL to IAddressBook::createOrUpdate() and saves the returned UID as contactsUid on the client; testLinkedClientUpdatePropagatesToItsCard updates the linked card by UID and URI.
 
 - GIVEN a Pipelinq client "Gemeente Utrecht" with email "info@utrecht.nl" and telephone "+31 30 286 0000" and no linked Nextcloud contact
 - WHEN the user chooses to sync the client to Nextcloud Contacts
