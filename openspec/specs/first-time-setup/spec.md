@@ -197,6 +197,7 @@ The manifest SHALL declare `setup.dismissAction: dismiss-setup`. The `dismiss-se
 
 
 #### Scenario: Closing overwrites no choice
+@e2e exclude covered by SetupControllerDismissTest::testClosingTheWizardOverwritesNoChoice (phpunit): dismiss-setup writes only setup_dismissed_version, leaves the stored dataset and currency as they were and the organisation step still reports done false.
 
 - GIVEN a dataset and a currency are stored and the organisation step is open
 - WHEN `dismiss-setup` runs

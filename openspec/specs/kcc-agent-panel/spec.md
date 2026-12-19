@@ -131,6 +131,7 @@ the administration overview SHALL warn while there is none.
   that names the reason and the group
 
 #### Scenario: A refused write is not retried without access checks
+@e2e exclude covered by CallMirrorTest::testARefusedWriteIsNotRetriedWithoutAccessChecks (phpunit): when the schema grants somebody else the mirror returns null, writes no row and makes no saveObject call, and every call it did make ran with access checks on (turning them off fails it).
 
 - GIVEN OpenRegister refuses the service account's write
 - WHEN a `CallEvent` is mirrored
@@ -173,6 +174,7 @@ ticket.
   coming from the mirror, and no name, case, client or ticket
 
 #### Scenario: A colleague's call is never handed over
+@e2e exclude covered by MirroredCallReaderTest::testAColleaguesCallIsNeverHandedOver (phpunit): a ringing call for henk gives noor null, also when the store ignores its filters, while henk gets it; dropping the agent re-check fails it.
 
 - GIVEN a `ringing` `mirroredCall` for agent `henk`
 - WHEN `noor`'s card asks for the incoming call
