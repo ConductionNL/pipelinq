@@ -108,6 +108,7 @@ Cashiers can initiate a payment from a POS transaction for one of the configured
 - AND no manual "Capture" button click is required by the cashier
 
 #### Scenario: Invalid provider returns 422
+@e2e exclude covered by PosPaymentScenarioTest::testAnUnknownProviderIsRefusedWith422AndTheTransactionStaysConfirmed (phpunit): initiate with providerName fake_provider answers 422 'Provider fake_provider is not configured', saves nothing and leaves the transaction confirmed.
 
 - GIVEN a cashier attempts to pay via a provider that is not configured or disabled
 - WHEN they call `POST /api/pos-payments/{id}/initiate` with `providerName="fake_provider"`

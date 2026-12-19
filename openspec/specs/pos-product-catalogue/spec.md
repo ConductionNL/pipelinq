@@ -105,6 +105,7 @@ The system MUST allow defining price tiers so that the unit price automatically 
 - AND the line total MUST be 6 × €4.75 = €28.50
 
 #### Scenario: Tier falls back to base price
+@e2e exclude covered by ProductCatalogServiceTest::testResolveEffectivePriceFallsBackToBase (phpunit): with tiers from 1 and 5, quantity 2 resolves unitPrice 5.49 from the qty>=1 tier; testResolveTierSelectsCorrectTier picks the qty>=1 tier for quantity 2 among three tiers.
 
 - GIVEN the same product with three tiers
 - WHEN the quantity is 2

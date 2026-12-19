@@ -33,6 +33,7 @@ Admins MUST be able to configure dispatch rules — trigger (entity type + termi
 - THEN the rule MUST be persisted in app configuration and listed as enabled
 
 #### Scenario: Disabled rule is inert
+@e2e exclude covered by SurveyDispatchServiceTest::testADisabledRuleIsInert (phpunit): a disabled rule matches no completed contactmoment, so no invitation is created for it.
 
 - GIVEN a dispatch rule that is disabled
 - WHEN a matching interaction completes
@@ -86,6 +87,7 @@ The public survey endpoint MUST accept per-invitation tokens: render the survey 
 - e2e: `tests/e2e/customer-satisfaction.spec.ts`
 
 #### Scenario: Expired token
+@e2e exclude covered by SurveyResponseServiceTest::testAnExpiredTokenOpensAClosedPage (phpunit): a token past its expiresAt answers 410 with state expired, the closed page instead of the form.
 
 - GIVEN an invitation whose `expiresAt` is in the past
 - WHEN the link is opened
@@ -100,6 +102,7 @@ The system MUST suppress dispatch when the contact was sent any survey invitatio
 **Feature tier**: MVP
 
 #### Scenario: Cooldown suppression across surveys
+@e2e exclude covered by SurveyDispatchServiceTest::testTheCooldownCountsAcrossSurveys (phpunit): an invitation from another survey inside the 30-day cooldown persists the new one as suppressed with suppressionReason cooldown.
 
 - GIVEN a contact who received any survey invitation 5 days ago
 - AND a matching rule with `cooldownDays = 30`
@@ -108,6 +111,7 @@ The system MUST suppress dispatch when the contact was sent any survey invitatio
 - AND an invitation MUST be persisted with `status = suppressed` and `suppressionReason = cooldown`
 
 #### Scenario: Permanent opt-out
+@e2e exclude covered by SurveyDispatchServiceTest::testAnOptedOutContactIsSuppressed (phpunit): a contact with surveyOptOut gets a suppressed invitation with reason opt-out.
 
 - GIVEN a contact with `surveyOptOut = true`
 - WHEN any dispatch rule matches an interaction for that contact
@@ -128,6 +132,7 @@ The survey analytics view MUST report invitations sent, responses received, and 
 **Feature tier**: MVP
 
 #### Scenario: Response rate computed from invitations
+@e2e exclude covered by SurveyDispatchServiceTest::testTheResponseRateExcludesSuppressedAndFailed (phpunit): 40 sent, 10 responded, 5 suppressed and 1 failed give delivered 50, rate 20% and suppressed 5 and failed 1 counted apart.
 
 - GIVEN a survey with 40 invitations of status `sent`, 10 `responded`, 5 `suppressed`, 1 `failed`
 - WHEN the analytics view loads
@@ -144,6 +149,7 @@ When a `surveyResponse` contains an NPS answer of 6 or lower, or a 1–5 rating 
 **Feature tier**: MVP
 
 #### Scenario: Detractor response creates a follow-up task
+@e2e exclude covered by DetractorFollowUpServiceTest::testADetractorRaisesATaskForTheOwner (phpunit): an NPS 3 response for a client owned by maria writes a follow-up task assigned to maria for the client carrying the verbatim answer; testNoNotificationIsDispatchedImperatively shows the notification is left to the OR engine.
 
 - GIVEN a client owned by user `maria`
 - WHEN a response linked to that client is submitted with NPS answer 3
@@ -151,11 +157,13 @@ When a `surveyResponse` contains an NPS answer of 6 or lower, or a 1–5 rating 
 - AND `maria` MUST receive a Nextcloud notification produced by the OR notification engine
 
 #### Scenario: Promoter response stays silent
+@e2e exclude covered by DetractorFollowUpServiceTest::testAPromoterStaysSilent (phpunit): an NPS 9 response with high ratings creates no follow-up task.
 
 - WHEN a response is submitted with NPS answer 9 and all ratings above threshold
 - THEN no follow-up task and no detractor notification MUST be created
 
 #### Scenario: Ownerless client falls back to default assignee
+@e2e exclude covered by DetractorFollowUpServiceTest::testAnOwnerlessClientFallsBackToTheDefaultAssignee (phpunit): a detractor for a client without owner assigns the task to the configured default assignee.
 
 - GIVEN a detractor response linked to a client without an owner
 - AND a configured default assignee `jan`
