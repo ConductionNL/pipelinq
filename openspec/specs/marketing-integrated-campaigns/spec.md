@@ -84,6 +84,7 @@ This rule is not defensive tidiness. `SegmentService`'s numeric comparison retur
 
 - **WHEN** shillinq is absent and a segment's rule is `shillinqValueTier isNull`
 - **THEN** every customer matches
+@e2e exclude covered by SegmentServiceTest::testIsNullMatchesAnUnresolvedSignal (phpunit): a rule on an unresolved signal with operator isNull matches the customer
 
 ### Requirement: Four standard audiences ship as segments a marketer copies
 
