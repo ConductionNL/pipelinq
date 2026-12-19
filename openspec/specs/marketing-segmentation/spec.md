@@ -157,6 +157,7 @@ NOT rewrite the stored segment. The validator SHALL refuse a tree deeper than
 - **THEN** the count equals that of `{type: "AND", children: [that leaf]}`
 
 #### Scenario: A list of leaves is one AND group
+@e2e exclude covered by SegmentServiceTest::testLeafListRulesReadAsOneAndGroup (phpunit): a JSON list of two leaves validates and evaluates as an AND of both (matches only when both hold).
 
 - **GIVEN** a preview request with `rules` = a JSON list of two leaves
 - **WHEN** it is validated

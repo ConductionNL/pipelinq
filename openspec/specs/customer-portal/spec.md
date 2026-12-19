@@ -99,6 +99,7 @@ The portal MUST resolve the tenant of every request from server-trusted signals 
 - AND a request to `https://zuid.portal.example` serves tenant `zuid`
 
 #### Scenario: A tenant id in the query string is ignored
+@e2e exclude covered by PortalRequestGuardTest::testATenantIdInTheQueryOrBodyIsIgnored (phpunit): the tenant is resolved from the host alone and no query or body parameter is read.
 - GIVEN a request to the host of tenant `noord` with `?tenantId=zuid`
 - WHEN the portal resolves the tenant
 - THEN it serves tenant `noord`

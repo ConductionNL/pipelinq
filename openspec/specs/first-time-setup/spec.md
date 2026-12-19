@@ -46,6 +46,7 @@ pipelinq SHALL offer an optional `organisation` setup step (`config-fields`) tha
 @e2e exclude the order is the `order` value on each field of the manifest step; the rendering is nextcloud-vue's.
 
 #### Scenario: The receipt address follows the organisation step
+@e2e exclude covered by ReceiptCompanyAddressTest::testTheOrganisationStepFieldsComposeTheAddress (phpunit): street, postcode, city and country compose the receipt header address 'Lauriergracht 14h, 1016 RL Amsterdam, Netherlands'.
 
 - GIVEN the administrator filled in street, postcode, city and country and no one-line address
 - WHEN a receipt is printed
