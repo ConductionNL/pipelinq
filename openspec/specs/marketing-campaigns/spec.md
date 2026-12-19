@@ -115,11 +115,13 @@ A form made before forms named a destination SHALL get `lead` as its destination
 A lead with exactly one touchpoint MUST report the same value under all three models.
 
 #### Scenario: The three models divide one lead's value differently
+@e2e exclude covered by CampaignAttributionServiceTest::testFirstTouchGivesTheEarliestTouchpointTheWholeValue, testLastTouchGivesTheLatestTouchpointTheWholeValue and testLinearSplitsEvenlyOverDistinctTouchpoints (phpunit): a won lead worth 3000 with three touchpoints gives 3000 to the first, 3000 to the last, and 1000 to each under linear.
 
 - **WHEN** a lead worth 3000 has an email click, a site visit and a form submit
 - **THEN** first touch gives 3000 to the click, last touch gives 3000 to the submit, and linear gives 1000 to each
 
 #### Scenario: One touchpoint means the models agree
+@e2e exclude covered by CampaignAttributionServiceTest::testASingleTouchpointMakesTheThreeModelsAgree (phpunit): with one touchpoint first, last and linear all attribute the lead's whole value to it.
 
 - **WHEN** a lead has one touchpoint
 - **THEN** all three models attribute its whole value to that touchpoint
@@ -137,16 +139,19 @@ An AR invoice MUST count at most once per report, whichever lead reaches it. Two
 The report MUST name the basis per lead and MUST total per basis, so a reader can see how much of the attributed value is booked money and how much is a forecast. Pipelinq reads shillinq's register through OpenRegister and writes nothing: the ledger is shillinq's (ADR-107).
 
 #### Scenario: A paid invoice closes the lead
+@e2e exclude covered by CampaignAttributionServiceTest::testAPaidInvoiceClosesTheLead (phpunit): a lead whose client maps to a shillinq customer with a paid invoice of 4840 gets attributed value 4840 with basis paid_invoice.
 
 - **WHEN** the lead's client maps to a shillinq customer with a paid AR invoice of 4840 in the window
 - **THEN** the lead's attributed value is 4840 and its basis is `paid_invoice`
 
 #### Scenario: A won lead closes it when there is no invoice
+@e2e exclude covered by CampaignAttributionServiceTest::testAWonLeadClosesWhenThereIsNoInvoice and testShillinqAbsentFallsBackToTheWonLead (phpunit): without a shillinq mapping or without shillinq installed a won lead is attributed its own value with basis won_lead.
 
 - **WHEN** the client has no shillinq mapping, or shillinq is not installed, and the lead is won
 - **THEN** the lead's attributed value is the lead's own value and its basis is `won_lead`
 
 #### Scenario: One invoice counts once across two leads
+@e2e exclude covered by CampaignAttributionServiceTest::testAnInvoiceCountsOnceAcrossTwoLeadsOfTheSameClient (phpunit): two leads of one client resolving to the same paid invoice count 4840 once in the campaign total.
 
 - **WHEN** two leads of the same client both resolve to the same paid invoice
 - **THEN** the campaign's attributed value counts that invoice once
@@ -162,6 +167,7 @@ The report MUST be reachable as a card on the Reports page and MUST NOT have a n
 - **THEN** reach, clicks, submissions, leads, attributed value and cost are shown, and no request was made per lead
 
 #### Scenario: The model choice changes the split, not the total
+@e2e exclude covered by CampaignReportServiceTest::testTheTotalIsTheSameUnderEveryModel (phpunit): first, last and linear all total 3000 and the per-touchpoint split of first differs from linear.
 
 - **WHEN** the model is switched from first touch to linear
 - **THEN** the attributed total is unchanged and the per-touchpoint split differs
