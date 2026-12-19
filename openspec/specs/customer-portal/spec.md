@@ -234,6 +234,7 @@ The portal SHALL let a client close their account after confirming by email, SHA
 - WHEN they ask to close their account and confirm through the email link
 - THEN the account is closed and all its sessions end
 - AND a later login with that account is refused
+@e2e exclude covered by PortalAccountCloseTest::testAValidTokenClosesTheAccount and PortalAuthServiceTest::testClosedAccountRejected (phpunit): a valid close token sets the account closed, revokes its sessions and mails the client, and a later login is refused with accountClosed even with the right password
 
 ### Requirement: A client signs a document from a link
 
@@ -245,6 +246,7 @@ The portal SHALL let a client open a document from a link sent to them and sign 
 - WHEN they open it and confirm their signature
 - THEN the quote is marked signed with the signer and the time
 - AND the signed copy is stored with the record
+@e2e exclude covered by QuoteSigningConcludedListenerTest::testASignatureMarksTheQuoteSigned (phpunit): a signed conclusion marks the quote signed with signedBy, signedAt and stores the signed copy as signedDocument
 
 #### Scenario: Sending a quote for signing
 
@@ -258,3 +260,4 @@ The portal SHALL let a client open a document from a link sent to them and sign 
 - GIVEN a quote sent for signing
 - WHEN filinq reports that the client declined, or that the request expired or was cancelled
 - THEN the quote records that outcome and is not marked signed
+@e2e exclude covered by QuoteSigningConcludedListenerTest::testADeclineRecordsTheOutcomeOnly and testAnExpiredOrCancelledRequestRecordsTheOutcomeOnly (phpunit): a declined, expired or cancelled conclusion stores only the signing status, with no signer, no time and no signed copy
