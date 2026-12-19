@@ -73,6 +73,10 @@ trait PortalClientCollections {
 				['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
 				// How far the agreed term has run, as a bar (portaliq render 'meter', board conduction/PtTickets).
 				['field' => 'agreement', 'label' => 'Afspraak', 'render' => 'meter'],
+				// When the ticket last changed, "Vandaag 09:40" (portaliq render 'recent', board conduction/PtTickets).
+				['field' => '@self.updated', 'label' => 'Laatste update', 'render' => 'recent'],
+				// The handler's first name (board conduction/PtTickets and PtHome 'Behandelaar').
+				['field' => 'handlerName', 'label' => 'Behandelaar'],
 			],
 			'detail' => [
 				'layout' => 'card',
@@ -146,6 +150,9 @@ trait PortalClientCollections {
 			'followerNames',
 			// What the ticket belongs to, as words (client-request-relations); `environment` and `contract` stay back.
 			'relations',
+			// When the ticket last changed (board conduction/PtTickets 'Laatste update'); portaliq keeps only
+			// this member of the envelope beside the identifiers, owner and organisation stay back.
+			'@self.updated',
 		];
 	}//end clientRequestFields()
 

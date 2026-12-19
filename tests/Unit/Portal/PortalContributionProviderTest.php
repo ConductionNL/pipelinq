@@ -1326,6 +1326,16 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertContains(['field' => 'agreement', 'label' => 'Afspraak', 'render' => 'meter'], $requests['columns']);
 		$this->assertContains('agreement', $requests['detail']['fields']);
 
+		// Board conduction/PtTickets: 'Laatste update' and 'Behandelaar' after 'Afspraak'; of the
+		// envelope only the update moment is asked for, never `@self` whole.
+		$this->assertContains('@self.updated', $requests['fields']);
+		$this->assertNotContains('@self', $requests['fields']);
+		$this->assertSame(
+			['agreement', '@self.updated', 'handlerName'],
+			array_slice(array_column($requests['columns'], 'field'), -3)
+		);
+		$this->assertContains(['field' => '@self.updated', 'label' => 'Laatste update', 'render' => 'recent'], $requests['columns']);
+
 		$customer = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
 		$this->assertIsArray($customer);
 		foreach ([$client, $customer] as $manifest) {
