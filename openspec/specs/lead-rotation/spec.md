@@ -27,6 +27,7 @@ they are under their 30-day cap. The lead SHALL record why it was assigned.
 - GIVEN Anna has reached her cap of 10 leads in 30 days and Bram has 4
 - WHEN a new Solar lead arrives
 - THEN it is assigned to Bram
+@e2e exclude covered by LeadRotationServiceTest::testACappedColleagueIsPassedOver (phpunit)
 
 #### Scenario: A lead made with an assignee is left alone
 

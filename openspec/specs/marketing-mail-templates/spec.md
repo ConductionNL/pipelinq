@@ -33,11 +33,13 @@ A mailing SHALL reference its template by `templateId`. On send, the system SHAL
 - GIVEN a template body "Dear {{preferredName}}," and a recipient with preferred name Anna
 - WHEN the mailing is sent
 - THEN Anna's mail reads "Dear Anna,"
+@e2e exclude covered by TemplateRendererTest::testPersonalisedGreetingUsesThePreferredName (phpunit)
 
 #### Scenario: A value with markup
 - GIVEN a recipient whose organisation name is `<b>Acme</b>`
 - WHEN a template with `{{organisation}}` is rendered
 - THEN the mail shows the text `<b>Acme</b>` and not bold text
+@e2e exclude covered by TemplateRendererTest::testMarkupInAValueIsEscapedUnlessTripleBraced (phpunit)
 
 #### Scenario: Missing values are shown before sending
 - GIVEN a template using `{{city}}` and 12 recipients without a city
