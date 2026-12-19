@@ -99,6 +99,10 @@
                         "field": "agreement",
                         "label": "Afspraak",
                         "render": "meter"
+                    },
+                    {
+                        "field": "handlerName",
+                        "label": "Behandelaar"
                     }
                 ],
                 "detail": {
