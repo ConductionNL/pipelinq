@@ -28,6 +28,7 @@ A daily job SHALL read the numbers for every published publication and store the
 
 
 #### Scenario: One failing pull does not stop the rest
+@e2e exclude covered by SocialMetricsServiceTest::testOneFailingPullDoesNotStopTheRest (phpunit): the good publication gets fresh likes, the failing one keeps its previous numbers and its account is marked as needing a relink
 
 - **GIVEN** three published publications, one of whose accounts needs a reconnect
 - **WHEN** the daily metrics job runs
@@ -36,6 +37,7 @@ A daily job SHALL read the numbers for every published publication and store the
 
 
 #### Scenario: Follower counts are refreshed per account
+@e2e exclude covered by SocialMetricsServiceTest::testFollowerCountsAreRefreshedPerAccount (phpunit): the account carries its follower count and a non-empty followerCountAt after the refresh
 
 - **WHEN** the daily metrics job runs
 - **THEN** each connected account SHALL carry its follower count and the moment it was read

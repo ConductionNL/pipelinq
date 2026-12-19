@@ -147,6 +147,7 @@ taiga: RolePoints per role per record. The lane's clause: a bezwaar costs juridi
 time and vakafdeling time and today both are one number.
 
 #### Scenario: Two roles, two numbers, one total
+@e2e exclude covered by ProgrammePortfolioServiceTest::testTwoRolesTwoNumbersOneTotal (phpunit): 5 juridisch and 3 vakafdeling report both roles and a total of 8
 - **GIVEN** a work item estimated at 5 juridisch and 3 vakafdeling
 - **WHEN** the estimate is read
 - **THEN** both roles are reported and the total reads 8
@@ -174,6 +175,7 @@ plane: `cycle.py:74 progress_snapshot` and `:80 version`.
   report the new state separately
 
 #### Scenario: Each close gets its own version
+@e2e exclude covered by ProgrammePortfolioServiceTest::testEachCloseGetsItsOwnVersion (phpunit): close, reopen and close again leaves two snapshots with versions 1 and 2
 - **GIVEN** a cycle closed, reopened and closed again
 - **WHEN** the snapshots are read
 - **THEN** two snapshots exist, each with its own version

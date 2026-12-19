@@ -93,6 +93,7 @@ Where no acceptance is declared for a record type, no kind SHALL be refused for 
 - e2e: `tests/e2e/party-kinds.spec.ts`
 
 #### Scenario: An import is judged by the same rule
+@e2e exclude covered by PartyKindRegistryServiceTest::testAnImportIsJudgedByTheSameRule (phpunit): the unaccepted kind row is refused with a reason naming the kind and the two accepted rows land
 - **GIVEN** the same record type and a bulk import containing an unaccepted kind
 - **WHEN** the import runs
 - **THEN** that row is refused with the same message, and the accepted rows land

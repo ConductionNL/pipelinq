@@ -153,6 +153,7 @@ The three forms conduction-website ships (`website-support`, `website-partner`, 
 - **THEN** a lead exists before the response returns and no ticket or enquiry is written
 
 #### Scenario: A filled honeypot stores nothing
+@e2e exclude covered by WebFormIntakeServiceTest::testFilledHoneypotStoresNothing (phpunit): a submit with the honeypot field filled is refused with 400 and the submitter is never called, so nothing is stored
 - **GIVEN** a submit with the honeypot field filled
 - **WHEN** it arrives
 - **THEN** no object exists and the answer carries no reference
