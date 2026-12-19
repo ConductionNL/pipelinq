@@ -308,8 +308,10 @@ the label "Volgers", and SHALL NOT project `followers` or `contact`.
 ### Requirement: An organisation reads who reported its request
 
 A ticket SHALL keep `reporterName`, the full name of its reporting `contact`,
-updated on every save. It SHALL be empty without a client, without a contact,
-and when the contact's `client` is not the ticket's own `client`. The
+updated on every save. It SHALL be empty without a client, and when the
+contact's `client` is not the ticket's own `client`. A ticket without a
+`contact` SHALL keep the `reporterName` it was given (a team or a submitter
+not on file, as an example set or a web form writes it). The
 `clientRequests` collection SHALL project `reporterName` and show it in the
 ticket card with the label "Gemeld door", and SHALL NOT project `contact`.
 
@@ -325,6 +327,12 @@ ticket card with the label "Gemeld door", and SHALL NOT project `contact`.
 - **GIVEN** a request ticket of organisation `org-1` whose `contact` belongs to `org-2`
 - **WHEN** the ticket is saved
 - **THEN** its `reporterName` is empty
+
+#### Scenario: A reporter not on file is kept
+
+- **GIVEN** a request ticket of organisation `org-1` without a `contact`, created with `reporterName` "Team Communicatie"
+- **WHEN** the ticket is saved, and saved again later
+- **THEN** its `reporterName` is still "Team Communicatie"
 
 ### Requirement: An organisation reads who handles its request, by first name
 
