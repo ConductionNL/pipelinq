@@ -169,12 +169,14 @@ The portal SHALL let a client download their own documents through a signed link
 - WHEN they download it from the portal
 - THEN the file comes from a signed link that holds no storage path
 - AND the download is logged with the client and the document
+@e2e exclude covered by PortalDocumentControllerTest::testDownloadAuditsTheAccess (and testSignIssuesALinkForAnAccessibleDocument) (phpunit): the signed link carries only /portal/api/documents/<token>/download, no storage path, and each served download is logged as document-download for the bound account and the invoice id
 
 #### Scenario: An expired link
 
 - GIVEN a download link issued six minutes ago
 - WHEN it is opened
 - THEN the portal answers that the link has expired and asks the client to download again
+@e2e exclude covered by DocumentSigningServiceTest::testExpiredTokenMarked and PortalDocumentControllerTest::testDownloadReturnsGoneForAnExpiredLink (phpunit): a token past its five minute TTL validates as expired and the download answers 410 linkExpired with the message to download again from the portal
 
 ### Requirement: A client sees their own invoices, contracts, orders and quotes
 
