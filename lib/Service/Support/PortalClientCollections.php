@@ -113,15 +113,21 @@ trait PortalClientCollections {
 	}//end clientRequestsCollection()
 
 	/**
+	 * The statuses of a ticket that is still open for the organisation.
+	 */
+	private const OPEN_STATUSES = ['new', 'open', 'in_progress', 'awaiting_customer'];
+
+	/**
 	 * The sentences that lead the organisation's tickets table: how many are
-	 * open, and how many wait on the organisation's answer.
+	 * open, how many wait on the organisation's answer, and whether every open
+	 * one is within its agreed term.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
 	private static function clientRequestLead(): array {
 		return [
 			[
-				'where' => ['field' => 'status', 'values' => ['new', 'open', 'in_progress', 'awaiting_customer']],
+				'where' => ['field' => 'status', 'values' => self::OPEN_STATUSES],
 				'one'   => '1 open.',
 				'many'  => '{count} open.',
 			],
@@ -129,6 +135,16 @@ trait PortalClientCollections {
 				'where' => ['field' => 'status', 'values' => ['awaiting_customer']],
 				'one'   => '1 wacht op je antwoord.',
 				'many'  => '{count} wachten op je antwoord.',
+			],
+			// An open ticket past its agreed term (the `agreement` summary's state).
+			[
+				'where' => [
+					['field' => 'status', 'values' => self::OPEN_STATUSES],
+					['field' => 'agreement.state', 'values' => ['breached']],
+				],
+				'none'  => 'Alles binnen de afgesproken tijd.',
+				'one'   => '1 ticket buiten de afgesproken tijd.',
+				'many'  => '{count} tickets buiten de afgesproken tijd.',
 			],
 		];
 	}//end clientRequestLead()

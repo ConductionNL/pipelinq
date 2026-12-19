@@ -363,13 +363,16 @@ The `clientRequests` collection SHALL declare a `lead` of two sentences (portali
 `lead` list, board conduction/PtTickets): "{count} open." (or "1 open.") over the
 tickets in `new`, `open`, `in_progress` or `awaiting_customer`, and "1 wacht op je
 antwoord." / "{count} wachten op je antwoord." over those in `awaiting_customer`.
-A sentence without a ticket to count is left out by the portal.
+A third sentence covers the open tickets whose `agreement.state` is `breached`:
+"Alles binnen de afgesproken tijd." when there are tickets and none has, else
+"1 ticket buiten de afgesproken tijd." / "{count} tickets buiten de afgesproken
+tijd.". A sentence without a ticket to count is left out by the portal.
 
 #### Scenario: Three open, one waits
 
 - **GIVEN** organisation `org-1` with tickets in `new`, `in_progress` and `awaiting_customer`, and one `resolved`
 - **WHEN** a contact of `org-1` opens Tickets
-- **THEN** above the table they read "3 open. 1 wacht op je antwoord."
+- **THEN** above the table they read "3 open. 1 wacht op je antwoord. Alles binnen de afgesproken tijd." while no open ticket breached its term
 
 ### Requirement: A client reads the status timeline of one organisation ticket
 
