@@ -24,8 +24,10 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Access;
 
 use OCA\Pipelinq\Service\Access\StaleAuthenticatedGrants;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
+use OCA\Pipelinq\Service\ConfigFragmentValue;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -35,6 +37,8 @@ use RuntimeException;
  * The stale grant cleanup over blocks, doubles and the real shipped register.
  */
 #[CoversClass(StaleAuthenticatedGrants::class)]
+#[UsesClass(ConfigFileLoaderService::class)]
+#[UsesClass(ConfigFragmentValue::class)]
 class StaleAuthenticatedGrantsTest extends TestCase {
 
 	private const STAFF = ['sales', 'user:pipelinq-system'];

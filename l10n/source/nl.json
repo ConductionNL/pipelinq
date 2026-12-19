@@ -11926,6 +11926,8 @@
         "Whether the recipient is a single Nextcloud user or a whole group.": "Of de ontvanger één Nextcloud-gebruiker of een hele groep is.",
         "Which agreed term this is: resolution, firstResponse or acknowledgement.": "Welke afgesproken termijn dit is: oplossing, eerste reactie of ontvangstbevestiging.",
         "Why the reviewer gave this score.": "Waarom de beoordelaar deze score gaf.",
+        "Submitter phone": "Telefoon inzender",
+        "The phone number the visitor typed. A contact made from this lead keeps it.": "Het telefoonnummer dat de bezoeker intypte. Een contactpersoon die je van deze lead maakt, houdt het.",
         "The portal this client's people sign in to, such as mijn-conduction. Leave empty when the client has no portal.": "Het portaal waarop de mensen van deze klant inloggen, zoals mijn-conduction. Laat leeg als de klant geen portaal heeft.",
         "You may not create portal accounts. Ask an administrator for this right.": "Je mag geen portaalaccounts aanmaken. Vraag een beheerder om dit recht.",
         "The invitation could not be sent, so no account was made. Try again.": "De uitnodiging kon niet worden verstuurd, dus er is geen account gemaakt. Probeer het opnieuw.",
@@ -11976,6 +11978,7 @@
         "No parent (top level)": "Geen (hoofdcategorie)",
         "These products lose their category: {names}.": "Deze producten verliezen hun categorie: {names}.",
         "These child categories become top-level: {names}.": "Deze subcategorieën worden hoofdcategorieën: {names}.",
-        "{names} and {count} more": "{names} en {count} meer"
+        "{names} and {count} more": "{names} en {count} meer",
+        "The full name of the reporting contact, only a contact of the ticket's own client. Written by pipelinq on every save; holds no UUID.": "De volledige naam van de melder, alleen een contact van de eigen klant van het ticket. Door pipelinq bij elke opslag geschreven; bevat geen UUID."
     }
 }
