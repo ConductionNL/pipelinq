@@ -350,6 +350,7 @@ run for every way the status changes.
 - **THEN** `wonAt` and `closedAt` are empty
 
 #### Scenario: a lead closed before the stamps existed
+@e2e exclude covered by BackfillLeadCloseDatesTest::testNothingSetIsOverwrittenAndOpenLeadsAreSkipped (phpunit): the repair step fills a missing wonAt or closedAt from stageEnteredAt (or the last update when that is unknown), leaves a date that is already set as it is, and skips open leads.
 
 - **GIVEN** a won or lost lead without `closedAt` (or a won lead without `wonAt`)
 - **WHEN** the app's repair steps run
