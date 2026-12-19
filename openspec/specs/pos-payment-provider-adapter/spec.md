@@ -13,6 +13,7 @@ The system MUST provide a pluggable adapter interface that all payment providers
 **Feature tier**: MVP
 
 #### Scenario: MollieAdapter implements PaymentProviderInterface
+@e2e exclude covered by MollieAdapterTest::testInitiateSendsCorrectMolliePayload (phpunit): initiate POSTs to Mollie /v2/payments and returns sessionId tr_..., the checkout redirectUrl and status pending
 
 - GIVEN the `MollieAdapter` class exists
 - WHEN a developer instantiates it and calls `initiate($transactionData, €50.00, "ideal")`
@@ -20,6 +21,7 @@ The system MUST provide a pluggable adapter interface that all payment providers
 - AND the redirectUrl MUST be valid for the configured Mollie account
 
 #### Scenario: CcvAdapter initiates PIN terminal payment
+@e2e exclude covered by CcvAdapterTest::testInitiateSendsCorrectCcvPayload (phpunit): initiate sends terminalId kassa-01 and returns the CCV reference as sessionId, redirectUrl null and status pending
 
 - GIVEN a CCV terminal with ID "kassa-01" is configured
 - WHEN `CcvAdapter::initiate($transactionData, €45.99, "card")` is called
@@ -27,6 +29,7 @@ The system MUST provide a pluggable adapter interface that all payment providers
 - AND the sessionId MUST contain the CCV transaction reference for webhook matching
 
 #### Scenario: AdyenAdapter routes to Adyen API
+@e2e exclude covered by PaymentAdapterScenarioTest::testAdyenInitiateCallsThePaymentsEndpointWithTheMerchantAccount (phpunit): initiate POSTs to the sandbox Checkout /payments endpoint with the configured merchantAccount and returns Adyen's pspReference as sessionId
 
 - GIVEN Adyen credentials are configured in sandbox mode
 - WHEN `AdyenAdapter::initiate($transactionData, €99.99, "card")` is called
@@ -41,6 +44,7 @@ The system MUST provide a pluggable adapter interface that all payment providers
 - AND return the `client_secret` as the sessionId for frontend wallet payments
 
 #### Scenario: Refund calls provider-specific refund endpoint
+@e2e exclude covered by PaymentAdapterScenarioTest::testStripeRefundCallsTheRefundsEndpointAndAnswersTheRefund (phpunit): refund POSTs to Stripe /v1/refunds for pi_123 and returns sessionId pi_123, refundId re_456 and status refunded
 
 - GIVEN a settled transaction with `paymentSessionId="pi_123"` and `paymentProvider="stripe"`
 - WHEN `StripeAdapter::refund("pi_123", "Artikel defect")` is called
@@ -134,6 +138,7 @@ Payments that authorize but do not immediately settle MUST be captured to finali
 - AND on failure, the error MUST be shown and status MUST remain `pending`
 
 #### Scenario: Mollie payment webhook auto-settles
+@e2e exclude covered by PosPaymentScenarioTest::testASignedMolliePaidWebhookSettlesTheTransactionDirectly (phpunit): a correctly signed Mollie paid webhook through handleWebhook saves the pending transaction straight to paymentStatus settled
 
 - GIVEN a Mollie iDEAL payment is initiated and customer completes payment
 - WHEN Mollie webhook arrives at `POST /webhook/mollie` with signature validation
@@ -174,6 +179,7 @@ Settled payments can be refunded. Refund requires manager permission.
 - AND status MUST remain unchanged
 
 #### Scenario: Mollie refund via webhook
+@e2e exclude covered by PosPaymentScenarioTest::testASignedMollieRefundedWebhookMarksTheTransactionRefunded (phpunit): a signed Mollie refunded webhook saves the transaction as paymentStatus refunded with refundedAt
 
 - GIVEN a transaction has been refunded via Mollie dashboard
 - WHEN Mollie sends a settlement webhook indicating a refund
@@ -197,6 +203,7 @@ Payment providers POST settlement webhooks to the app. Webhooks MUST be validate
 - AND if invalid, HTTP 401 MUST be returned and the transaction MUST NOT be updated
 
 #### Scenario: CCV webhook signature validation
+@e2e exclude covered by CcvAdapterTest::testValidateWebhookUsesHmacSha512WithMerchantConcat and PosPaymentScenarioTest::testAWronglySignedWebhookChangesNothing (phpunit): CCV accepts only HMAC-SHA512 over merchantId+payload, and a delivery that fails validation saves nothing
 
 - GIVEN CCV sends a webhook with `X-CCV-Signature` header
 - WHEN the webhook handler validates the signature
@@ -204,6 +211,7 @@ Payment providers POST settlement webhooks to the app. Webhooks MUST be validate
 - AND only update the transaction if the signature validates
 
 #### Scenario: Webhook payload parsing by provider
+@e2e exclude covered by PosPaymentScenarioTest::testASignedMolliePaidWebhookSettlesTheTransactionDirectly and PosPaymentServiceTest::testSessionLookupQueriesWithContextInsideFiltersOnly (phpunit): the Mollie id is looked up as paymentSessionId and the matched transaction's paymentStatus is set from the mapped webhook status
 
 - GIVEN a Mollie webhook payload with order ID `tr_WDqYK6vllg`
 - WHEN the webhook is validated and routed to settlement handling
@@ -221,6 +229,7 @@ Payment providers POST settlement webhooks to the app. Webhooks MUST be validate
 - AND no transaction MUST be created or modified
 
 #### Scenario: Duplicate webhook idempotency
+@e2e exclude covered by PosPaymentServiceTest::testHandleSettlementIsIdempotentOnSameEventId and PosPaymentControllerTest::testWebhookReplayIsReportedAsDuplicateNotAsFreshSettlement (phpunit): a repeated event id saves nothing and answers duplicate, and both deliveries get HTTP 200
 
 - GIVEN a settlement webhook has already been processed
 - WHEN the same webhook is received again (same provider event ID)
@@ -369,6 +378,7 @@ Payment failures and invalid transitions MUST show clear user-facing error messa
 - AND the transaction MUST remain `confirmed` (not refunded, allowing retry)
 
 #### Scenario: Mollie order expired
+@e2e exclude covered by PosPaymentScenarioTest::testASignedMollieExpiredWebhookFailsThePaymentOnly (phpunit): a signed Mollie expired webhook saves paymentStatus failed and leaves the transaction status confirmed
 
 - GIVEN a Mollie iDEAL payment session was initiated but the customer did not complete payment within 15 minutes
 - WHEN Mollie sends a webhook with status "expired"
@@ -382,6 +392,7 @@ When a payment is settled, a CloudEvent MUST be emitted for Shillinq accounting.
 **Feature tier**: MVP
 
 #### Scenario: CloudEvent emitted on settlement
+@e2e exclude covered by PosPaymentScenarioTest::testASignedMolliePaidWebhookSettlesTheTransactionDirectly (phpunit): settling dispatches pipelinq.PosPayment.settled with specversion, source, datacontenttype and the transactionId/reference/provider/method/session/total/settledAt data
 
 - GIVEN a posTransaction reaches `paymentStatus = "settled"`
 - WHEN the settlement event is processed
@@ -408,6 +419,7 @@ When a payment is settled, a CloudEvent MUST be emitted for Shillinq accounting.
 - AND Shillinq MUST subscribe to `pipelinq.PosPayment.settled` to draft journal entries
 
 #### Scenario: Refund event emitted to Shillinq
+@e2e exclude covered by PosPaymentScenarioTest::testASignedMollieRefundedWebhookMarksTheTransactionRefunded and PosPaymentServiceTest::testARefundSettlementStampsRefundedAtAndEmitsTheRefund (phpunit): a refund dispatches pipelinq.PosPayment.refunded carrying the refund reason and the transaction total
 
 - GIVEN a transaction is refunded
 - THEN a CloudEvent with type `pipelinq.PosPayment.refunded` MUST be emitted with the refund reason and amount
@@ -438,24 +450,28 @@ key is not stored anywhere. The credential-picker UI is covered by the settings 
 run.
 
 #### Scenario: A provider without a credential cannot take a payment
+@e2e exclude covered by PosPaymentScenarioTest::testAProviderWithoutACredentialCannotTakeAPayment and BrokerHttpTransportTest::testItFailsClosedWithoutACredential (phpunit): initiatePayment refuses with 'Payment provider mollie has no credential' without resolving the broker, and the transport answers no response
 
 - **WHEN** an operator initiates a payment on a provider with no `credentialId`
 - **THEN** the provider fails closed with a message naming the missing credential
 - **AND** no outbound call to the PSP is made
 
 #### Scenario: The adapter's auth header never reaches the PSP
+@e2e exclude covered by BrokerHttpTransportTest::testTheBrokerIsResolvedFromTheInjectedContainer and testAuthHeadersAreStripped (phpunit): the broker is called with only Content-Type; Authorization, X-API-Key and apikey are dropped
 
 - **WHEN** an adapter builds an `Authorization` header and calls through the broker transport
 - **THEN** that header is stripped before the broker call
 - **AND** the broker injects the real secret server-side
 
 #### Scenario: A request routed around the broker is refused, not sent
+@e2e exclude covered by BrokerHttpTransportTest::testCurlTransportRefusesToSendTheBrokerManagedPlaceholder (phpunit): the cURL transport answers status 0 for a request carrying the placeholder and logs one error
 
 - **WHEN** a request still carrying the broker-managed placeholder reaches the direct cURL transport
 - **THEN** the request is NOT sent
 - **AND** the failure is logged at error level
 
 #### Scenario: A submitted API key is not persisted
+@e2e exclude covered by PosPaymentServiceTest::testUpdateProviderRefusesTheRetiredApiKeyAndStoresTheCredentialReference and PosPaymentScenarioTest::testASubmittedApiKeyIsLoggedAsIgnored (phpunit): the apiKey appears nowhere in app config and a warning names the ignored field
 
 - **WHEN** a client POSTs an `apiKey` to the provider-update endpoint
 - **THEN** the key is not written to app config, encrypted or otherwise
@@ -471,6 +487,7 @@ broker gains a sign/verify capability.
 `PosPaymentServiceTest`.
 
 #### Scenario: The webhook secret survives the migration
+@e2e exclude covered by RemoveLegacyPspKeysWebhookSecretTest::testTheWebhookSecretIsLeftUntouched and PosPaymentScenarioTest::testASignedMolliePaidWebhookSettlesTheTransactionDirectly (phpunit): the repair step deletes only apiKey/apiSecret rows, and a webhook signed with the stored secret still verifies and settles
 
 - **WHEN** the PSP keys are removed from app config
 - **THEN** the stored `webhookSecret` is left untouched
