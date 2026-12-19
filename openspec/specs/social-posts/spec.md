@@ -39,6 +39,7 @@ A post that belongs to a campaign SHALL publish a link decorated with that campa
 @e2e exclude the decoration happens on the way into an adapter request, which no browser run reaches. Asserted by tests/Unit/Service/SocialPostServiceTest.php (testACampaignPostPublishesADecoratedLinkAndStoresACleanOne).
 
 #### Scenario: A post with no campaign publishes the link unchanged
+@e2e exclude covered by SocialPostServiceTest::testAPostWithoutACampaignPublishesTheLinkUnchanged (phpunit): a post without a campaign reaches the mastodon adapter with its stored link exactly.
 
 - **GIVEN** a post with a link and no campaign
 - **WHEN** it is published
@@ -146,6 +147,7 @@ An account whose publish mode is `share` SHALL NOT be posted to. Its publication
 
 
 #### Scenario: Confirming the share records it
+@e2e exclude covered by SocialAdvocacyServiceTest::testConfirmingAShareRecordsItAgainstTheOwner (phpunit): confirming an awaiting_share publication sets it shared with the given Instagram url and a publishedAt moment.
 
 - **GIVEN** a publication in `awaiting_share`
 - **WHEN** its owner confirms they posted it, naming the address it landed on

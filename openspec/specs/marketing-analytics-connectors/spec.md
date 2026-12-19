@@ -32,6 +32,7 @@ Reads site analytics into pipelinq through OpenConnector sources: three Matomo r
 - **THEN** the row carries that campaign's id and name, and a row matching nothing is returned with `matched: false`
 
 #### Scenario: Every request is a read
+@e2e exclude covered by MatomoReportServiceTest::testEveryRequestIsAGetWithAReadMethod and ::testRequestsCarryFormatJsonAndTheConfiguredSite (phpunit): the three report requests are GETs with module=API, a .get read method, format=JSON and the configured idSite.
 
 - **WHEN** the three reports are read
 - **THEN** each request is a GET carrying `module=API`, `format=JSON`, the configured `idSite` and a Matomo API method that only reads

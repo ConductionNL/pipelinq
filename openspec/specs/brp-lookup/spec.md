@@ -65,6 +65,7 @@ When the source answers several people, the lookup MUST read the person whose `b
 - THEN it reads the second person
 
 #### Scenario: The Dutch shape
+@e2e exclude covered by HaalCentraalClientTest::testLookupReadsTheDutchNameShape (phpunit): a person with naam.voornamen/voorvoegsel/geslachtsnaam and no name reads as givenNames Sanne, namePrefix de, surname Vries.
 - GIVEN a HaalCentraal answer whose person carries `naam.voornamen` and `naam.geslachtsnaam` and no `name`
 - WHEN the lookup reads the answer
 - THEN it reads the given names and surname from `naam`

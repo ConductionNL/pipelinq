@@ -227,6 +227,7 @@ Operations for skill-routing suggestion panel MUST tolerate missing, empty, or m
 - THEN the row reads "Fatma Yildiz"
 
 #### Scenario: Two profiles for one colleague
+@e2e exclude covered by TeamLoadServiceTest::testOneRowPerColleague (phpunit): two agent profiles for fatma give one team-load row, carrying the first profile's maxConcurrent 6.
 - GIVEN two agent profiles with user id `fatma`
 - WHEN the team load is read
 - THEN it holds one row for `fatma`, from the first profile

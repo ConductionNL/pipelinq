@@ -31,6 +31,7 @@ Competitor watches MUST be driven by an OpenRegister flow: a `openregister.trigg
 A `competitorWatch.kind` MUST be one of `rss`, `sitemap`, `page`, `fediverse` or `search`. LinkedIn and Meta post data MUST NOT be read by any watch: no legitimate machine access to another organisation's posts exists on either network, and the exclusion is part of this specification rather than an unfilled gap. `search` MUST run through hermiq's web search and MUST return nothing, without failing the run, when hermiq is absent or its search provider is unconfigured.
 
 #### Scenario: The schema admits exactly the five kinds
+@e2e exclude covered by CompetitorWatchFlowTest::testTheKindEnumIsExactlyTheFiveSupportedKinds (phpunit): the competitorWatch kind enum is exactly rss, sitemap, page, fediverse, search and names none of linkedin, facebook, instagram, threads, meta.
 
 - **WHEN** the `competitorWatch` schema is read
 - **THEN** its `kind` enum is exactly `rss`, `sitemap`, `page`, `fediverse` and `search`, and names no network whose data cannot be obtained legitimately

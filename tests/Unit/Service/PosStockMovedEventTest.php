@@ -346,6 +346,7 @@ class PosStockMovedEventTest extends TestCase {
 		$refs = array_column($payload['data']['lines'], 'productRef');
 		$this->assertContains('SKU-1001', $refs);
 		$this->assertContains('SKU-2002', $refs);
+		$this->assertEquals(['SKU-1001' => 3, 'SKU-2002' => 1], array_column($payload['data']['lines'], 'qty', 'productRef'));
 	}//end testEmitStockMovedEventMapsAllSoldLinesToSku()
 
 	/**

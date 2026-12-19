@@ -49,6 +49,7 @@ Both fields MUST resolve on every instance, because both read collections pipeli
 - **THEN** `pipelinqContractRenewalDays` is 45
 
 #### Scenario: A customer with no dated lead resolves to nothing
+@e2e exclude covered by SegmentSignalServiceTest::testStalledDaysIsNullWithoutADatedOpenLead (phpunit): a client whose only lead is closed-won gets pipelinqStalledLeadDays null, not zero.
 
 - **WHEN** a customer's only lead is closed
 - **THEN** `pipelinqStalledLeadDays` resolves to nothing, and not to zero
@@ -285,6 +286,7 @@ The customer audience of the segment builder MUST offer the field as "Last conta
 - **THEN** `pipelinqLastContactAt` is the 2 September moment
 
 #### Scenario: A customer never contacted resolves to nothing
+@e2e exclude covered by SegmentSignalServiceTest::testLastContactIsNullWithoutAContactMoment (phpunit): a client without a dated contact moment gets pipelinqLastContactAt null, not a date; defaulting it to a date fails it.
 
 - **WHEN** a customer has no contact moment
 - **THEN** `pipelinqLastContactAt` resolves to nothing, and not to a date

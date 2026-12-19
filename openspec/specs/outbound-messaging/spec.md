@@ -87,6 +87,7 @@ The system MUST expose an authenticated send endpoint (`messaging#send`, POST `/
 - **THEN** the response MUST be the `consent-missing` outcome and no dispatch MUST occur
 
 #### Scenario: Unauthorized caller is rejected
+@e2e exclude covered by MessagingControllerTest::testSendUnauthorizedContactRejectedBeforeDispatch (phpunit): a contact the caller cannot load answers 404 and MessagingService::send is never called.
 
 - **WHEN** a user without access to the contact's register objects calls the send endpoint
 - **THEN** the request MUST be rejected before any adapter is invoked

@@ -1445,6 +1445,7 @@ A user with the CRM capability MUST be able to select organisations and get, per
 - AND "5 velden invullen" writes only the ticked fields
 
 #### Scenario: an organisation the KvK does not know
+@e2e exclude covered by OrganisationEnrichmentServiceTest::testAnOrganisationWithoutAnExactMatchIsNotFound (phpunit): a client name with no exact KvK match yields no proposal and is listed in notFound; dropping the notFound entry fails it.
 
 - WHEN the KvK has no company with that exact name
 - THEN the dialog names it as not found and proposes nothing for it

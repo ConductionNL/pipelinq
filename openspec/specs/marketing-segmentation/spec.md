@@ -126,6 +126,7 @@ A rule leaf's `field` MAY be a dotted path `arrayProp.subProp`, naming a sub-pro
 - **THEN** validation SHALL succeed
 
 #### Scenario: Evaluation matches when any array element satisfies the leaf
+@e2e exclude covered by SegmentServiceTest::testEvaluateRulesDottedArrayFieldMatchesAnyElement (phpunit): phones.kind equals mobile matches a contact with a work and a mobile phone and not one without a mobile phone.
 
 - **GIVEN** a contact entity with `phones: [{kind: "work", value: "+3161..."}, {kind: "mobile", value: "+3162..."}]`
 - **WHEN** the rule `{field: "phones.kind", operator: "equals", value: "mobile"}` is evaluated against it
