@@ -11,6 +11,7 @@ WhatsApp and SMS as channels for the contact centre: template and session messag
 The adapter MUST be able to send an approved WhatsApp HSM (Highly Structured Message) to a recipient regardless of session state, populating placeholder variables from a parameter array.
 
 #### Scenario: WhatsApp template message send, case 1
+@e2e exclude covered by WhatsAppAdapterSendGoldenTest::testGolden (phpunit): the case 'success, no audit service' calls WhatsAppProviderClient::sendTemplate and saves a channelMessage with templateId, externalMessageId and deliveryStatus queued
 
 - GIVEN an approved template `afspraak_bevestiging_nl` with body "Beste {{1}}, uw afspraak op {{2}} om {{3}} is bevestigd"
 - WHEN the adapter is called with parameters `["Jan", "vrijdag 5 juli", "14:00"]`
@@ -23,6 +24,7 @@ The adapter MUST be able to send an approved WhatsApp HSM (Highly Structured Mes
 - THEN the API MUST return a 422 with `templateNotApproved` and no provider call MUST be made.
 
 #### Scenario: WhatsApp template message send, case 3
+@e2e exclude covered by WhatsAppAdapterTest::testSendTemplateWithMismatchedParameters (phpunit): a 3-placeholder template sent with 2 parameters answers templateParameterMismatch with expected 3 and given 2
 
 - GIVEN the number of provided parameters does not match the placeholder count in the template body
 - WHEN the send is attempted
@@ -45,6 +47,7 @@ The adapter MUST track the WhatsApp 24-hour customer-service window per contact 
 - THEN the API MUST return a 409 with `sessionWindowExpired` and suggest sending a template; the agent UI MUST surface a one-click "open with template" flow.
 
 #### Scenario: 24-hour session-message window enforcement, case 3
+@e2e exclude covered by WhatsAppAdapterTest::testSendFreeFormNoSessionRefused and MessagingServiceTest::testSendWhatsAppSessionExpiredMapsTemplateRequired (phpunit): a free-form send to a contact with no inbound is refused as sessionWindowExpired, which the send API answers as template-required
 
 - GIVEN the contact has no inbound messages on record at all
 - WHEN the first outbound is attempted
@@ -77,6 +80,7 @@ Provider webhooks (Meta `messages` event, Twilio inbound SMS, MessageBird inboun
 The SMS adapter MUST accept a single `send(to, body, providerHint?)` interface and resolve the actual provider via the tenant's active `channel_provider` rows, with failover to lower-priority providers on transient errors.
 
 #### Scenario: SMS provider abstraction, case 1
+@e2e exclude covered by SmsAdapterTest::testSendFailsOverOnTransient (phpunit): a transient error from the first provider fails over to the second within the same send, which answers sent with the second provider's vendor and message id
 
 - GIVEN a tenant has MessageBird (priority 1) and Twilio (priority 2) configured
 - WHEN MessageBird returns a 5xx
@@ -89,6 +93,7 @@ The SMS adapter MUST accept a single `send(to, body, providerHint?)` interface a
 - THEN the `message` row MUST be persisted with `deliveryStatus: failed`, the conversation MUST get a system note "SMS-verzending mislukt op alle providers", and a notification MUST go to the tenant administrator.
 
 #### Scenario: SMS provider abstraction, case 3
+@e2e exclude covered by SmsAdapterTest::testSendProviderHintIsPinned (phpunit): a cm-com provider hint creates a client for that provider only and sends through it
 
 - GIVEN the caller specifies `providerHint: 'cm-com'` and that provider is configured
 - WHEN the send runs
@@ -105,12 +110,14 @@ The adapter MUST refuse to send WhatsApp or SMS to a contact whose `consent_reco
 - THEN the API MUST return a 403 with `consentMissing` and no provider call MUST be made.
 
 #### Scenario: Opt-in and opt-out compliance, case 2
+@e2e exclude covered by WhatsAppAdapterTest::testAStopFromAKnownContactIsRecordedOnTheContact and WhatsAppAdapterTest::testTheOptOutAcknowledgementGoesToTheSender (phpunit): an inbound STOP records an opt-out with source keyword-stop and sends the acknowledgement to the sender
 
 - GIVEN an inbound WhatsApp message body is exactly "STOP" (case-insensitive)
 - WHEN the adapter processes it
 - THEN a `consent_record` MUST be written with `state: opted-out, source: keyword-stop` and an automatic acknowledgement template MUST be sent confirming the opt-out (this last template send is permitted under utility category).
 
 #### Scenario: Opt-in and opt-out compliance, case 3
+@e2e exclude covered by WhatsAppAdapterTest::testAnOptInFromAKnownContactIsRecorded and ConsentServiceTest::testOptInAfterOptOutKeepsHistory (phpunit): an opt-in reply records an opt-in with source chat-reply, and the earlier opt-out record stays in the store
 
 - GIVEN an opted-out contact replies "JA" to the system's opt-in template
 - WHEN the adapter processes it
@@ -127,12 +134,14 @@ Each provider MUST be capped by a per-tenant `message_send_budget`. Sends that w
 - THEN the first one (the 5.000th) MUST succeed and the second MUST be refused with `budgetExceeded` plus an admin notification.
 
 #### Scenario: Send-budget enforcement per month, case 2
+@e2e exclude covered by BudgetServiceTest::testRecordSendFiresAlertOncePerPeriod (phpunit): crossing the 0.8 threshold sends one notification, and further sends in the same period send none
 
 - GIVEN a budget with `alertThresholdPct: 0.8` and 800 of 1.000 sent
 - WHEN the 800th message goes through
 - THEN an alert MUST fire exactly once for the period; subsequent sends in the same period MUST NOT re-alert.
 
 #### Scenario: Send-budget enforcement per month, case 3
+@e2e exclude covered by BudgetServiceTest::testResetPeriodsRollsExpiredBudget (phpunit): a budget past its periodResetAt gets currentPeriodMessages and currentPeriodCostEur 0 and a new periodResetAt
 
 - GIVEN the period boundary is crossed (new month begins)
 - WHEN the next send is attempted
