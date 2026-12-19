@@ -124,6 +124,7 @@ Every compilation outcome MUST be recorded on the journey as `flowStatus`, one o
 - **THEN** the document carries `openregister.trigger-object` on `lead`, `openregister.wait` for five days, an `openregister.switch` whose `match` exit holds the JSONLogic and whose `skip` exit reaches the end, and `pipelinq.journey-action`
 
 #### Scenario: A bookkeeping-signal journey compiles to a schedule with an identity
+@e2e exclude covered by JourneyFlowCompilerTest::testABookkeepingSignalCompilesToAScheduleWithARunAs (phpunit): a shillinqSignal journey compiles to openregister.trigger-schedule with the five-field cron 0 7 * * * and runAs admin.
 
 - **WHEN** a journey triggers on a bookkeeping signal
 - **THEN** the document carries `openregister.trigger-schedule` with a five-field cron and a non-empty `runAs`
@@ -216,6 +217,7 @@ Nothing in pipelinq MUST write that mark today, and a review pipelinq composed M
 When the writer lands it MUST stamp both properties itself and MUST ignore any such value arriving in a request body, because a mark a client can set is not a mark.
 
 #### Scenario: A composed review claims no author
+@e2e exclude covered by WeeklyReviewServiceTest::testAComposedReviewCarriesNoAgentMark (phpunit): a review pipelinq generates carries neither agentAuthored nor agentAuthoredBy, so there is no author for the page to show.
 
 - **WHEN** pipelinq composes a review
 - **THEN** it carries neither `agentAuthored` nor `agentAuthoredBy`, and the page shows no author line
