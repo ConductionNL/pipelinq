@@ -182,6 +182,7 @@ The manifest `dependencies` SHALL list `openregister` as the only required app; 
 The manifest SHALL declare `setup.dismissAction: dismiss-setup`. The `dismiss-setup` setup action (admin-only) SHALL store the current setup version in the app-config key `setup_dismissed_version` and SHALL write no other key. `GET /apps/pipelinq/api/setup/status` SHALL return `dismissed`: the stored version as a number, or `false` when none is stored or the stored value is not a number. The admin settings card "Run the setup wizard again" SHALL open the wizard whatever the status or the browser reports about a close.
 
 #### Scenario: Closing the wizard is recorded on the server
+@e2e exclude covered by SetupControllerDismissTest::testTheManifestDismissActionIsAnActionTheControllerAnswers and ::testClosingTheWizardIsRecordedAndReportedAtTheSetupVersion (phpunit): the manifest's setup.dismissAction is answered 200 by the controller, and after dismiss-setup the status reports dismissed equal to version.
 
 - GIVEN an administrator with an open optional setup step
 - WHEN they close or finish the setup wizard
@@ -246,6 +247,7 @@ pipelinq SHALL source the dashboard/report currency from the `currency` app-conf
 pipelinq SHALL expose `GET /apps/pipelinq/api/setup/status` returning `{ version, completed, steps }` where `currency.done` reflects the `currency` key being set, and SHALL write `setup_completed_version` once the required step is done.
 
 #### Scenario: Completion after currency chosen
+@e2e exclude covered by SetupControllerCurrencyTest::testChoosingACurrencyCompletesTheWizard (phpunit): after the currency is saved the status answers completed true with currency done and stores setup_completed_version.
 
 - **GIVEN** `currency` is set
 - **WHEN** the wizard re-queries status
