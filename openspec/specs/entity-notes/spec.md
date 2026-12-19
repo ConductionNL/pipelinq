@@ -323,22 +323,26 @@ Users MUST be able to mark notes as private (visible only to the author) or shar
 Note creation MUST be published to the Nextcloud Activity stream and trigger notifications for relevant users (e.g., the entity assignee).
 
 #### Scenario: Note creation publishes activity
+@e2e exclude covered by NoteEventServiceTest::testANoteOnAnAssignedLeadPublishesActivityAndNotifiesTheAssignee (phpunit): triggering the note events for a lead assigned to sales-rep-1 publishes the note-added activity once with the entity type, title, object id and the assignee as affected user.
 - **GIVEN** a user creates a note on a lead assigned to another user
 - **WHEN** the note is saved and `NoteEventService::triggerNoteEvents()` is called
 - **THEN** an activity event MUST be published via `ActivityService::publishNoteAdded()` with the entity type, title, and object ID
 - **AND** the affected user (assignee) MUST see the activity in their Nextcloud activity stream
 
 #### Scenario: Assignee receives notification
+@e2e exclude covered by NoteEventServiceTest::testANoteOnAnAssignedLeadPublishesActivityAndNotifiesTheAssignee (phpunit): the assignee is notified once through notifyNoteAdded with the entity type, title, assignee user id, object id and the note author.
 - **GIVEN** a lead has an `assignee` field set to user `sales-rep-1`
 - **WHEN** another user creates a note on that lead
 - **THEN** `sales-rep-1` MUST receive a Nextcloud notification via `NotificationService::notifyNoteAdded()` with the entity type, title, assignee user ID, object ID, and note author
 
 #### Scenario: No notification for self-authored notes on own entities
+@e2e exclude covered by NotificationServiceTest::testNotifyNoteAddedSkipsSelf (phpunit): when the author is the assignee, no notification is created.
 - **GIVEN** user `sales-rep-1` is the assignee of a lead
 - **WHEN** `sales-rep-1` creates a note on their own lead
 - **THEN** a notification SHOULD NOT be sent to `sales-rep-1` (they are already aware of their own action)
 
 #### Scenario: Note event failure is non-blocking
+@e2e exclude covered by NoteEventServiceCoverageTest::testFailureIsLoggedAndSwallowed (phpunit): a settings failure while triggering note events is caught and logged as a warning, nothing is published, and no exception reaches the caller.
 - **GIVEN** the `NoteEventService` encounters an exception while fetching entity data or publishing events
 - **WHEN** a note is created
 - **THEN** the exception MUST be caught and logged as a warning

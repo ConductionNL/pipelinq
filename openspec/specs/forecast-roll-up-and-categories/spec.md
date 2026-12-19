@@ -66,6 +66,7 @@ Once a deal is marked `closed_won` or `closed_lost`, the forecast_category is lo
 **Files**: `lib/Listener/DealUpdatedListener.php`
 
 #### Scenario: Reject category change on closed deal (REQ-FRC-002-01)
+@e2e exclude covered by ForecastDealServiceTest::testValidateTransitionRejectsClosedToOpen (phpunit): moving a closed_won deal to commit is refused with forecast.error.closed_deal_locked, so nothing is saved.
 
 - GIVEN a deal has forecast_category = "closed_won"
 - WHEN any user attempts to change the category to "commit" (or any other open category)
@@ -125,6 +126,7 @@ For deals with `forecast_category = "commit"` and value exceeding the org-config
 - THEN the justification MUST appear in the deal detail or in a "rep notes" column in the forecast view
 
 #### Scenario: Justification not required below threshold (REQ-FRC-003-04)
+@e2e exclude covered by ForecastDealServiceTest::testValidateTransitionAllowsSmallCommit (phpunit): setting a 45000 deal to commit under the 50000 threshold passes validation without a justification.
 
 - GIVEN a deal has value €45,000 and commit threshold is €50,000
 - WHEN the rep sets forecast_category to "commit"
@@ -603,6 +605,7 @@ An authorized user can export snapshots and apply overrides via a REST API. The 
 - AND omit other reps
 
 #### Scenario: Multiple snapshots per owner per period (REQ-FRC-010-05)
+@e2e exclude covered by ForecastExportServiceTest::testExportSnapshotsSortsAscAndPagesWithServerTotal (phpunit): every snapshot of the period and level is returned sorted by as_of_date, paged with limit and offset, with the server total counting all of them.
 
 - GIVEN period Q2 2026 has 13 Monday snapshots
 - WHEN the user calls the endpoint for all reps
@@ -653,6 +656,7 @@ The system SHALL ask for a slip reason when an open deal in the `commit` or `bes
 - AND once given, the deal MUST store the reason, `slipped_from = 2026-06-20` and the time of the change
 
 #### Scenario: The API refuses a slip without a reason (REQ-FRC-012-02)
+@e2e exclude covered by ForecastDealServiceTest::testASlippedCommitDealNeedsAReason (phpunit): a commit or best_case deal whose close date moves to the next quarter is refused with forecast.error.slip_reason_required without a long enough slip_reason, and accepted with one.
 
 - GIVEN an open deal in `best_case` with a close date in Q2-2026
 - WHEN a client updates the expected close date to a day in Q3-2026 without a `slip_reason`
