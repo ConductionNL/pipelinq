@@ -1090,18 +1090,21 @@ created: the form, the API, flows and imports. A repair step SHALL place the
 stored leads that have no stage, with their creation time as entry time.
 
 #### Scenario: A website enquiry becomes a lead in the first stage
+@e2e exclude covered by LeadStageCreatingListenerTest::testEnquiryLeadIsPlacedInTheFirstOpenStage (phpunit): a lead created with a pipeline and no stage is given stage New, stageOrder 1 and stageEnteredAt.
 
 - GIVEN the default sales pipeline has the stages New, Contacted and Won
 - WHEN the enquiry flow creates a lead with that pipeline and no stage
 - THEN the lead is stored in stage New with stage order 1
 
 #### Scenario: Stored leads without a stage are repaired
+@e2e exclude covered by BackfillLeadRelationsTest::testPlacesAStagelessLeadInTheFirstOpenStage (phpunit): the repair step saves a stageless lead in stage New with its creation time as stageEnteredAt.
 
 - GIVEN a stored lead on the sales pipeline without a stage, created on 1 September
 - WHEN the administrator runs the maintenance repair
 - THEN the lead is in stage New, entered on 1 September
 
 #### Scenario: A lead keeps the stage it was given
+@e2e exclude covered by LeadStagePlacerTest::testExistingStageIsKeptAndItsOrderFilled (phpunit): a lead created in Contacted keeps it and only gets stageOrder 2.
 
 - GIVEN a new lead created in stage Contacted
 - WHEN it is saved
@@ -1129,12 +1132,14 @@ when nobody is signed in, with OpenRegister's access checks on. When no
 pipeline can be read, the step SHALL move nothing.
 
 #### Scenario: An open lead on a deleted pipeline
+@e2e exclude covered by LeadStagePlacerTest::testOpenLeadOnADeletedPipelineMovesToTheFirstOpenStage (phpunit): an open orphaned lead moves to the default pipeline's first open stage.
 
 - GIVEN an open lead on a pipeline that was deleted
 - WHEN the maintenance repair runs
 - THEN the lead is on the default pipeline in its first open stage
 
 #### Scenario: A won lead stays won
+@e2e exclude covered by LeadStagePlacerTest::testWonLeadOnADeletedPipelineMovesToTheWonStage (phpunit): a won orphaned lead moves to the default pipeline's Won stage.
 
 - GIVEN a won lead on a pipeline that was deleted
 - WHEN the maintenance repair runs
@@ -1238,6 +1243,7 @@ The lead page MUST show a Signalen card (board zuidwaard/PqLead) with what the a
 - THEN the Related card starts with "Prospect data from the KVK", then "2 earlier deals, both won" and the 6 hours, above the related objects
 
 #### Scenario: Nothing to say, or no access
+@e2e exclude covered by LeadRelatedSummaryNothingToSayTest::testNoEarlierDealsAndNoHoursAnswerEmptyFields (phpunit): the endpoint answers empty earlier and hours; testACallerWhoMayNotReadTheLeadGetsNoAnswer in the same class asserts 403 for a non-reader.
 - GIVEN a lead whose client has no other closed deals and no hours written
 - WHEN `GET /api/leads/{id}/related-summary` is called by a user who may read the lead
 - THEN `earlier` and `hours` are empty

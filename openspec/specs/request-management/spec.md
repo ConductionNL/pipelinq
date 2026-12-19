@@ -73,11 +73,13 @@ The system MUST support creating, reading, updating, and deleting request record
 - **THEN** the request MUST appear in the client's detail view under "Requests"
 
 #### Scenario: Create a request with all optional fields
+@e2e exclude covered by RequestTicketSchemaValidationTest::testARequestWithAllOptionalFieldsIsStoredWithEveryField (phpunit): a request with description, priority high, category and channel email validates against the shipped ticket schema with every field declared, so it is stored.
 - **WHEN** user creates a request with title "Website redesign inquiry", description "Client wants a full redesign", priority `high`, category "IT Services", and channel "email"
 - **THEN** the system MUST store all provided fields on the OpenRegister object including channel
 - **THEN** all fields MUST be retrievable via the API
 
 #### Scenario: Validation - title is required
+@e2e exclude covered by RequestTicketSchemaValidationTest::testARequestWithoutATitleIsRefusedNamingTheTitle (phpunit): the ticket schema requires title and a request without one is refused with an error naming title.
 - **WHEN** user submits a request without a `title` (empty string or missing)
 - **THEN** the system MUST reject the creation with a validation error
 - **THEN** the error message MUST indicate that `title` is required
@@ -105,14 +107,17 @@ The system MUST support creating, reading, updating, and deleting request record
 The system MUST enforce allowed status transitions as defined in the transition table. The frontend MUST present only valid transitions for the current status.
 
 #### Scenario: Valid transition from new to in_progress
+@e2e exclude covered by TicketLifecycleMatchesSpecTest::testTheTableTransitionsOfARequestInProgressStay (phpunit): the composed ticket lifecycle has a transition from new to in_progress.
 - **WHEN** user changes a request's status from `new` to `in_progress`
 - **THEN** the system MUST update the status
 
 #### Scenario: Valid transition from in_progress to completed
+@e2e exclude covered by TicketLifecycleMatchesSpecTest::testTheTableTransitionsOfARequestInProgressStay (phpunit): the composed ticket lifecycle has a transition from in_progress to completed.
 - **WHEN** user changes a request's status from `in_progress` to `completed`
 - **THEN** the system MUST update the status to `completed` (terminal)
 
 #### Scenario: Valid transition from in_progress to rejected
+@e2e exclude covered by TicketLifecycleMatchesSpecTest::testTheTableTransitionsOfARequestInProgressStay (phpunit): the composed ticket lifecycle has a transition from in_progress to rejected.
 - **WHEN** user changes a request's status from `in_progress` to `rejected`
 - **THEN** the system MUST update the status to `rejected` (terminal)
 
@@ -303,6 +308,7 @@ The system MUST support converting a request into a case via OpenRegister's sema
 - **AND** the status MUST show as "Converted to case"
 
 #### Scenario: Convert from invalid status
+@e2e exclude covered by SemanticHandoffControllerTest::testConvertInvalidStatus (phpunit): converting a request with status new answers 409 invalid-status and never calls the handoff.
 
 - **WHEN** user attempts to convert a request with status `new`
 - **THEN** the system MUST prevent the action indicating conversion is only available from `in_progress`
@@ -340,6 +346,7 @@ A request MAY optionally be placed on a pipeline. When on a pipeline, the reques
 The system MUST enforce validation rules for request data integrity.
 
 #### Scenario: Title must not be empty
+@e2e exclude covered by RequestTicketSchemaValidationTest::testAnEmptyTitleIsRefused (phpunit): an empty title fails the ticket schema (minLength 1) while a one-character title passes.
 - **WHEN** a request create or update has an empty title
 - **THEN** the system MUST reject with a validation error
 
@@ -348,6 +355,7 @@ The system MUST enforce validation rules for request data integrity.
 - **THEN** the system MUST reject with specific error listing allowed transitions, such as "Van Opgelost naar Nieuw mag niet. Toegestaan vanuit Opgelost: Heropend, Gesloten."
 
 #### Scenario: Priority must be a valid value
+@e2e exclude covered by RequestTicketSchemaValidationTest::testAPriorityOutsideTheFourLevelsIsRefused (phpunit): low/normal/high/urgent validate and priority critical is refused by the ticket schema.
 - **WHEN** priority is not one of `low`, `normal`, `high`, `urgent`
 - **THEN** the system MUST reject with a validation error
 
@@ -371,6 +379,7 @@ is no queue record to point at and no queue column to render.
 - **AND** it appears on no agent's `/my-work`
 
 #### Scenario: A request functions with no queue field at all
+@e2e exclude covered by RequestTicketSchemaValidationTest::testARequestCarriesNoQueueProperty (phpunit): the ticket schema declares no queue property and a request without one validates.
 
 - **WHEN** a request is created
 - **THEN** it carries no `queue` property
@@ -806,6 +815,7 @@ The system MUST display all contactmomenten linked to a request on the request d
 When a request is converted with `informCustomer`, the request MUST get an answer to the customer that names the new case's number, and its handler when known. The answer MUST be appended to `portalAnswers` like any other answer.
 
 #### Scenario: Sanne hears her request is now a case
+@e2e exclude covered by SemanticHandoffControllerTest::testConvertCanInformTheCustomerOfTheCaseNumber (phpunit): converting with informCustomer appends an answer naming case 2026-4890 to the request's portalAnswers.
 - GIVEN Sanne's request is converted to case 2026-4890 with "Klant informeren in Mijn Zuiddrecht" ticked
 - THEN her request reads "Uw verzoek is nu zaak 2026-4890. U kunt de zaak volgen op uw persoonlijke pagina." in Mijn Zuiddrecht
 
