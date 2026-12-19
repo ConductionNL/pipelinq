@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\MailIntake;
 
 use OCA\Pipelinq\Service\EmailMatchService;
-use OCA\Pipelinq\Service\MailMessageKey;
+use OCA\Pipelinq\Service\FetchedMailMessage;
 use OCA\Pipelinq\Service\Support\TicketSenderParties;
 
 /**
@@ -71,43 +71,78 @@ class MailIntakeSender {
 	 * @spec openspec/changes/ticket-links-known-sender/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client
 	 */
 	public function partiesOf(string $sender, string $domain): array {
-		$party = [];
-		if ($this->senders !== null) {
-			$party = $this->senders->partiesFor(address: $sender);
-		}
-
-		$matches = $this->matcher->matchEmailToEntities(address: $sender);
-		foreach ($matches as $match) {
-			$type = $match['entityType'];
-			$own  = ($type === 'client' || ($type === 'contact' && $this->senders === null));
-			if ($own === true && isset($party[$type]) === false) {
-				$party[$type] = (string) $match['entityId'];
-			}
-		}
-
-		if (isset($party['client']) === false && $domain !== '') {
-			$organisation = $this->matcher->matchDomainToOrganization(domain: $domain);
-			if ($organisation !== null) {
-				$party['client'] = (string) $organisation['entityId'];
-			}
+		$party = ($this->senders?->partiesFor(address: $sender) ?? []);
+		$party += $this->matchedParty(sender: $sender);
+		if (isset($party['client']) === false) {
+			$party += $this->domainClient(domain: $domain);
 		}
 
 		return $party;
 	}//end partiesOf()
 
 	/**
+	 * The client whose own address is the sender's and, without the exact
+	 * contact lookup, the contact with that address.
+	 *
+	 * @param string $sender The sender's address.
+	 *
+	 * @return array<string, string> `client` and/or `contact`.
+	 */
+	private function matchedParty(string $sender): array {
+		$party = [];
+		foreach ($this->matcher->matchEmailToEntities(address: $sender) as $match) {
+			$type = $match['entityType'];
+			if ($this->takes(type: $type) === true && isset($party[$type]) === false) {
+				$party[$type] = (string) $match['entityId'];
+			}
+		}
+
+		return $party;
+	}//end matchedParty()
+
+	/**
+	 * Whether an address match of this entity type names the ticket's party.
+	 *
+	 * @param string $type The matched entity type.
+	 *
+	 * @return bool
+	 */
+	private function takes(string $type): bool {
+		return $type === 'client' || ($type === 'contact' && $this->senders === null);
+	}//end takes()
+
+	/**
+	 * The organisation client of the sender's corporate domain.
+	 *
+	 * @param string $domain The sender's domain.
+	 *
+	 * @return array<string, string> `client`, or nothing.
+	 */
+	private function domainClient(string $domain): array {
+		if ($domain === '') {
+			return [];
+		}
+
+		$organisation = $this->matcher->matchDomainToOrganization(domain: $domain);
+		if ($organisation === null) {
+			return [];
+		}
+
+		return ['client' => (string) $organisation['entityId']];
+	}//end domainClient()
+
+	/**
 	 * Link a Mail message to the ticket it landed on.
 	 *
-	 * @param MailMessageKey $message The message.
-	 * @param string         $uid     The message's IMAP uid.
-	 * @param string         $ticket  The ticket id.
+	 * @param FetchedMailMessage $message The message and its IMAP uid.
+	 * @param string             $ticket  The ticket id.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
 	 */
-	public function linkToTicket(MailMessageKey $message, string $uid, string $ticket): void {
-		$this->matcher->linkMessageTo(message: $message, uid: $uid, objectId: $ticket, schemaKey: 'ticket_schema');
+	public function linkToTicket(FetchedMailMessage $message, string $ticket): void {
+		$this->matcher->linkMessageTo(message: $message->key, uid: $message->uid, objectId: $ticket, schemaKey: 'ticket_schema');
 
 	}//end linkToTicket()
 }//end class

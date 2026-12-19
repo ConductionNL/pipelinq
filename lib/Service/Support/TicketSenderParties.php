@@ -68,6 +68,39 @@ class TicketSenderParties {
 	}//end __construct()
 
 	/**
+	 * The parties a new ticket from a web form gets: the reporter's contact
+	 * and client, leaving out a value the ticket already names.
+	 *
+	 * Never throws: a ticket must be stored whatever the lookup does.
+	 *
+	 * @param array<string, mixed> $ticket The ticket as it is about to be stored.
+	 *
+	 * @return array<string, string> `contact` and/or `client` to set; empty when there is nothing to add.
+	 *
+	 * @spec openspec/changes/ticket-links-known-sender/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client
+	 */
+	public function patchFor(array $ticket): array {
+		$email = trim((string)($ticket['reporterEmail'] ?? ''));
+		if ($email === '') {
+			return [];
+		}
+
+		try {
+			$parties = $this->partiesFor(address: $email);
+		} catch (Throwable $e) {
+			$this->logger->warning('Pipelinq: a submitted ticket could not get its contact or client', ['reason' => $e->getMessage()]);
+			return [];
+		}
+
+		return array_filter(
+			$parties,
+			static fn (string $value, string $key): bool => trim((string)($ticket[$key] ?? '')) === '',
+			ARRAY_FILTER_USE_BOTH
+		);
+
+	}//end patchFor()
+
+	/**
 	 * The `contact` and `client` of the one contact with this address.
 	 *
 	 * The address is looked up lower-cased and as given, because OpenRegister's
@@ -81,34 +114,44 @@ class TicketSenderParties {
 	 * @spec openspec/changes/ticket-links-known-sender/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client
 	 */
 	public function partiesFor(string $address): array {
-		$given = trim($address);
-		$email = strtolower($given);
-		if ($email === '' || str_contains($email, '@') === false) {
+		$email = strtolower(trim($address));
+		if (str_contains($email, '@') === false) {
 			return [];
 		}
 
-		$contacts = $this->contactsWith(email: $email, candidates: array_unique([$email, $given]));
+		$contacts = $this->contactsWith(email: $email, candidates: array_unique([$email, trim($address)]));
+		if (count($contacts) > 1) {
+			$this->logger->warning(
+				'Pipelinq: a ticket sender matches more than one contact, the ticket is not linked',
+				['contacts' => array_keys($contacts)]
+			);
+		}
+
 		if (count($contacts) !== 1) {
-			if (count($contacts) > 1) {
-				$this->logger->warning(
-					'Pipelinq: a ticket sender matches more than one contact, the ticket is not linked',
-					['contacts' => array_keys($contacts)]
-				);
-			}
-
 			return [];
 		}
 
-		$id = (string)array_key_first($contacts);
-		$parties = ['contact' => $id];
-		$client = trim((string)($contacts[$id]['client'] ?? ''));
-		if ($client !== '') {
-			$parties['client'] = $client;
-		}
-
-		return $parties;
+		return $this->partiesOf(contactId: (string)array_key_first($contacts), contact: reset($contacts));
 
 	}//end partiesFor()
+
+	/**
+	 * The contact and, when it has one, its client.
+	 *
+	 * @param string               $contactId The contact's id.
+	 * @param array<string, mixed> $contact   The contact.
+	 *
+	 * @return array<string, string>
+	 */
+	private function partiesOf(string $contactId, array $contact): array {
+		$client = trim((string)($contact['client'] ?? ''));
+		if ($client === '') {
+			return ['contact' => $contactId];
+		}
+
+		return ['contact' => $contactId, 'client' => $client];
+
+	}//end partiesOf()
 
 	/**
 	 * The contacts whose address equals the sender's, by id.

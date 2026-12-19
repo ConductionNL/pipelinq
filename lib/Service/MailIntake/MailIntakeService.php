@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\MailIntake;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Service\FetchedMailMessage;
 use OCA\Pipelinq\Service\InboundTicketService;
 use OCA\Pipelinq\Service\MailMessageKey;
 use OCP\IAppConfig;
@@ -151,7 +152,7 @@ class MailIntakeService {
 			return false;
 		}
 
-		$this->sender->linkToTicket(message: $key, uid: $row['uid'], ticket: $ticket);
+		$this->sender->linkToTicket(message: new FetchedMailMessage(key: $key, uid: $row['uid']), ticket: $ticket);
 
 		return true;
 	}//end takeIn()

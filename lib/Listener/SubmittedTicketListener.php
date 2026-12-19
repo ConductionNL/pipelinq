@@ -40,7 +40,6 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use Override;
-use Psr\Log\LoggerInterface;
 
 /**
  * A new ticket with a reporter address: its contact and client before the save.
@@ -56,14 +55,12 @@ class SubmittedTicketListener implements IEventListener {
 	 *
 	 * @param IAppConfig          $appConfig App config, source of the ticket schema id.
 	 * @param TicketSenderParties $senders   The one contact with the reporter's address, and its client.
-	 * @param LoggerInterface     $logger    PSR logger.
 	 *
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly TicketSenderParties $senders,
-		private readonly LoggerInterface $logger,
 	) {
 
 	}//end __construct()
@@ -83,54 +80,29 @@ class SubmittedTicketListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatingEvent) === false) {
+		if (($event instanceof ObjectCreatingEvent) === false || $this->isTicket(event: $event) === false) {
 			return;
 		}
 
-		$ticketSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
-		$entity = $event->getObject();
-		if ($ticketSchema === '' || (string)$entity->getSchema() !== $ticketSchema) {
-			return;
-		}
-
-		$ticket = array_merge($entity->getObject(), $event->getModifiedData());
-		$email = trim((string)($ticket['reporterEmail'] ?? ''));
-		if ($email === '') {
-			return;
-		}
-
-		try {
-			$patch = $this->patchFor(ticket: $ticket, parties: $this->senders->partiesFor(address: $email));
-			if ($patch !== []) {
-				// Merge, never replace: another listener may already have modified the data.
-				$event->setModifiedData(array_merge($event->getModifiedData(), $patch));
-			}
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq: a submitted ticket could not get its contact or client',
-				['ticket' => (string)$entity->getUuid(), 'reason' => $e->getMessage()]
-			);
+		$patch = $this->senders->patchFor(ticket: array_merge($event->getObject()->getObject(), $event->getModifiedData()));
+		if ($patch !== []) {
+			// Merge, never replace: another listener may already have modified the data.
+			$event->setModifiedData(array_merge($event->getModifiedData(), $patch));
 		}
 
 	}//end handle()
 
 	/**
-	 * The parties the ticket does not name yet.
+	 * Whether the object being created is a ticket.
 	 *
-	 * @param array<string, mixed>  $ticket  The ticket as it is about to be stored.
-	 * @param array<string, string> $parties The sender's contact and client.
+	 * @param ObjectCreatingEvent $event The event.
 	 *
-	 * @return array<string, string> The properties to set.
+	 * @return bool
 	 */
-	private function patchFor(array $ticket, array $parties): array {
-		$patch = [];
-		foreach ($parties as $key => $value) {
-			if (trim((string)($ticket[$key] ?? '')) === '') {
-				$patch[$key] = $value;
-			}
-		}
+	private function isTicket(ObjectCreatingEvent $event): bool {
+		$ticketSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
 
-		return $patch;
+		return $ticketSchema !== '' && (string)$event->getObject()->getSchema() === $ticketSchema;
 
-	}//end patchFor()
+	}//end isTicket()
 }//end class

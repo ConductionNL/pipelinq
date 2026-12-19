@@ -46,7 +46,7 @@ class SubmittedTicketListenerTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'ticket_schema') ? '40' : $default
 		);
 		$logger = ($logger ?? $this->createMock(LoggerInterface::class));
-		return new SubmittedTicketListener($config, new TicketSenderParties($this->store, $logger), $logger);
+		return new SubmittedTicketListener($config, new TicketSenderParties($this->store, $logger));
 	}//end listener()
 
 	/**

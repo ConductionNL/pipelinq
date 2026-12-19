@@ -9,10 +9,12 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
+use OCA\Pipelinq\Kernel\Contracts\SystemObjectStoreInterface;
 use OCA\Pipelinq\Service\Support\TicketSenderParties;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 require_once __DIR__ . '/../../Support/InMemoryListObjectStore.php';
 
@@ -78,5 +80,21 @@ class TicketSenderPartiesTest extends TestCase {
 
 	public function testNoAddressNamesNothing(): void {
 		$this->assertSame([], $this->parties([['uuid' => 'c-1', 'email' => '', 'client' => 'k-1']])->partiesFor(address: '  '));
+	}
+	public function testATicketGetsOnlyThePartiesItDoesNotNameYet(): void {
+		$parties = $this->parties([['uuid' => 'c-1', 'email' => 'jan@klant.nl', 'client' => 'k-1']]);
+
+		$this->assertSame(['contact' => 'c-1'], $parties->patchFor(ticket: ['reporterEmail' => 'jan@klant.nl', 'client' => 'k-9']));
+		$this->assertSame([], $parties->patchFor(ticket: ['title' => 'Intern']));
+	}
+
+	public function testAFailingLookupNeverBlocksTheTicket(): void {
+		$store = $this->createMock(SystemObjectStoreInterface::class);
+		$store->method('findAll')->willReturn([['email' => 'jan@klant.nl']]);
+		$store->method('idOf')->willThrowException(new RuntimeException('broken'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('Pipelinq: a submitted ticket could not get its contact or client', ['reason' => 'broken']);
+
+		$this->assertSame([], (new TicketSenderParties($store, $logger))->patchFor(ticket: ['reporterEmail' => 'jan@klant.nl']));
 	}
 }//end class
