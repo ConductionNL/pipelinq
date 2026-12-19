@@ -34,7 +34,8 @@
                     "firstResponseAt",
                     "satisfaction",
                     "followerNames",
-                    "relations"
+                    "relations",
+                    "@self.updated"
                 ],
                 "columns": [
                     {
@@ -99,6 +100,11 @@
                         "field": "agreement",
                         "label": "Afspraak",
                         "render": "meter"
+                    },
+                    {
+                        "field": "@self.updated",
+                        "label": "Laatste update",
+                        "render": "recent"
                     },
                     {
                         "field": "handlerName",
@@ -221,7 +227,8 @@
                 "fields": [
                     "name",
                     "address",
-                    "email"
+                    "email",
+                    "portalTeam"
                 ]
             },
             {

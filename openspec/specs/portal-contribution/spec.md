@@ -542,3 +542,17 @@ The `clientRequests` collection SHALL project `relations` with the label
 - **GIVEN** a request ticket of `org-1` with relations
 - **WHEN** a contact of `org-1` opens it in the portal
 - **THEN** they read the relations under "Hoort bij" and no uuid
+
+### Requirement: An organisation reads its team at the supplier
+
+The `clientOrganisation` collection SHALL project `portalTeam`, the client-safe list of people
+the client's portal shows (board conduction/PtHome "Je team bij Conduction"): each entry a
+`name`, a `role` as the client reads it and one action (`actionLabel`, `actionHref`). It
+SHALL NOT project `accountOwner` or any other back-office field.
+
+#### Scenario: A contact opens the overview
+
+- **GIVEN** client `org-1` whose `portalTeam` names Noor de Vries (Je consultant, "Plan een gesprek")
+- **WHEN** a contact of `org-1` reads the `clientOrganisation` collection
+- **THEN** they read the team entry with its name, role and action
+- **AND** they do not read the client's `accountOwner`
