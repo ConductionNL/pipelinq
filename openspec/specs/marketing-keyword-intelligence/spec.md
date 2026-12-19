@@ -53,11 +53,13 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 `KeywordAnalysisService::cannibalisation()` MUST return the queries where two or more pages carry impressions in the window and the combined click-through is materially below the better page's own rate. "Materially" MUST mean at or below the better page's rate times one minus a margin (default 0.10). A page whose share of the query's impressions is below a minimum (default 20 percent) MUST NOT make a query a finding, so one stray page cannot create one. The query's total impressions MUST reach the same floor the striking-distance derivation uses. Each finding MUST name the query, every contributing page with its clicks, impressions, click-through and position, and which page is the better one. Both guards MUST be arguments with defaults.
 
 #### Scenario: A stray second page is not cannibalisation
+@e2e exclude covered by KeywordAnalysisServiceTest::testASecondPageBelowTheShareFloorIsNotAFinding + KeywordAnalysisServiceTest::testASecondPageAtTheShareFloorIsAFinding (phpunit): a 95/5 split is not returned under a 20 percent share floor (materiality 0, so only the floor decides) and is returned once the floor is at its share; an 80/20 split at a 20 percent floor is returned.
 
 - **WHEN** one page holds 95 percent of a query's impressions and a second holds 5 percent
 - **THEN** the query is not returned, and it is returned once the second page reaches the share floor
 
 #### Scenario: An immaterial loss is not a finding
+@e2e exclude covered by KeywordAnalysisServiceTest::testALossInsideTheMarginIsNotAFinding + KeywordAnalysisServiceTest::testALossAtTheMarginIsAFinding (phpunit): a combined rate one percent below the better page (0.099 vs 0.1) with a ten percent margin is not returned; at ten percent below (0.09 vs 0.1) it is.
 
 - **WHEN** the combined click-through is one percent below the better page's rate and the margin is ten percent
 - **THEN** the query is not returned, and it is returned once the loss reaches the margin
