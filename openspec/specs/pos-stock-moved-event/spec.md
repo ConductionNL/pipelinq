@@ -32,3 +32,4 @@ MUST NOT abort or roll back the settle transition.
 - **GIVEN** a sold line whose `product` ref does not resolve to a product with a non-empty `sku`
 - **WHEN** the transaction is settled
 - **THEN** the line still appears in the `PosStockMovedEvent` payload with an empty `productRef` — pipelinq never silently drops a line, leaving product-matching (and the audit surface) to the shillinq consumer
+@e2e exclude covered by PosStockMovedEventTest::testUnresolvableProductSkuIsCarriedNotDropped (phpunit)

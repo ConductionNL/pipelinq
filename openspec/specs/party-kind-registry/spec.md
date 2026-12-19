@@ -90,6 +90,7 @@ Where no acceptance is declared for a record type, no kind SHALL be refused for 
 - **GIVEN** a record type accepting only `aanvrager` and `gemachtigde`
 - **WHEN** a `vergunninghouder` link is written through the API
 - **THEN** the write is refused, naming `vergunninghouder` and the record type
+@e2e exclude covered by PartyKindRegistryServiceTest::testAnUnacceptedKindIsRefusedOnTheApi (phpunit): 409, both names in the message, nothing written
 - e2e: `tests/e2e/party-kinds.spec.ts`
 
 #### Scenario: An import is judged by the same rule

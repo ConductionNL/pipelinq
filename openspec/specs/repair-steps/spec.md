@@ -85,6 +85,7 @@ already has a name MUST NOT be saved.
 - **GIVEN** a task whose name is not empty and not its uuid
 - **WHEN** the repair step runs
 - **THEN** the task MUST NOT be saved
+@e2e exclude covered by TaskNameBackfillServiceTest::testATaskWithANameIsLeftAlone (phpunit)
 
 #### Scenario: Nobody is told
 - **GIVEN** a task without a name, assigned to a user
@@ -99,6 +100,7 @@ already has a name MUST NOT be saved.
 - **WHEN** the repair step runs
 - **THEN** no task MUST be saved
 - **AND** the step MUST say why
+@e2e exclude covered by TaskNameBackfillServiceTest::testNoSilentPathMeansNoWrite (phpunit): both cases write nothing and answer no-silent-path or scope-inactive
 
 #### Scenario: A second run changes nothing
 - **GIVEN** the repair step has named every task

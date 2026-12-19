@@ -110,6 +110,7 @@ driven passers openproject (`/admin/settings/progress_tracking`) and vikunja.
 - **GIVEN** a project in `fromEffort` mode on an instance without humaniq
 - **WHEN** the project is read
 - **THEN** it reports that progress cannot be computed, and no percentage is shown
+@e2e exclude covered by ProgrammePortfolioServiceTest::testAnUncomputableProgressIsSaid (phpunit)
 
 ### Requirement: An estimation scale SHALL be administered, with one active set per scope (REQ-PRJ-004)
 
