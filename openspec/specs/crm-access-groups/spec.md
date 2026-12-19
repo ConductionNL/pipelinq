@@ -51,6 +51,7 @@ Describes, after the fact (spec round of 2026-10-07), how pipelinq decides who m
 - THEN the system MUST allow the transition
 
 #### Scenario: A refund without a manager group configured
+@e2e exclude covered by PosTransactionAccessRefundGuardTest::testRefundGuardWithoutManagerGroupAdmitsOnlyAdmins (phpunit): with no manager group configured the refund guard refuses a non-admin pos member and admits only an admin.
 - WHEN `pos_manager_group` is empty and a member of `pos` who is not an admin asks to refund a transaction
 - THEN the system MUST refuse the refund
 

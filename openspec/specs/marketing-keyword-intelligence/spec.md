@@ -40,6 +40,7 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 - **THEN** the ones at 8.0 and 20.0 are returned and the ones at 7.9 and 20.1 are not
 
 #### Scenario: A query already earning its position is not a finding
+@e2e exclude covered by KeywordAnalysisServiceTest::testAQueryAtOrAboveTheExpectedRateIsNotAFinding (phpunit): a position-10 query at the curve's rate is not returned and one with a lower click-through at position 10 is returned with a positive shortfall.
 
 - **WHEN** a query at position 10 has a click-through at or above the curve's value for position 10
 - **THEN** it is not returned, and one with a lower click-through at the same position is

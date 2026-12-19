@@ -173,6 +173,7 @@ Every network SHALL have an adapter that shapes the request its own API document
 
 
 #### Scenario: Instagram publishes in two steps and never in one
+@e2e exclude covered by SocialAdapterRequestShapeTest::testInstagramCreatesAContainerThenPublishesIt and ::testInstagramDoesNotPublishWhenTheContainerFails (phpunit): the adapter calls /media then /media_publish with the container id, and makes no publish call when the container step fails.
 
 - **GIVEN** a post with an image for an Instagram business account
 - **WHEN** it is published

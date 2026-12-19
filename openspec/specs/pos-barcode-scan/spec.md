@@ -193,6 +193,7 @@ When a direct product-level barcode match fails, the lookup MUST search `product
   (Inactive variants MUST NOT appear in scan results to avoid selling discontinued items)
 
 #### Scenario: Top-level barcode is checked before variant scan
+@e2e exclude covered by ProductCatalogServiceTest::testMatchProductByBarcodeTopLevelTakesPriorityOverVariant (phpunit): with product A's top-level barcode equal to a variant barcode of product B, product A is returned with no variant index.
 
 - GIVEN a `product` A has `barcode: "8714100247021"` (top-level)
 - AND a different `product` B has a variant with `barcode: "8714100247021"`

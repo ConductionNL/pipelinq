@@ -113,6 +113,7 @@ request/response shape is unchanged)
 - **AND** the resolved credentials map SHALL include the `apikey` value
 
 #### Scenario: A missing or unresolvable source fails closed
+@e2e exclude covered by ExportDestinationServiceTest::testTestConnectionFailsClosedWhenSourceLookupThrows and ::testTestConnectionFailsClosedWhenSourceNotFound (phpunit): a throwing or missing source gives the sink an empty credentials map and no exception reaches the caller.
 
 - **GIVEN** an export destination whose `connectorSourceId` does not resolve
   to any OpenConnector source, or OpenRegister is unavailable

@@ -222,6 +222,7 @@ Operations for skill-routing suggestion panel MUST tolerate missing, empty, or m
 `GET /api/routing/team-load` MUST return one row per agent profile user id, the first profile read when there are more. A row's `displayName` MUST be the profile's `displayName`, else the Nextcloud user's display name, else the user id.
 
 #### Scenario: A profile without a display name
+@e2e exclude covered by TeamLoadServiceTest::testNameFromTheNextcloudUser (phpunit): a profile for fatma.yildiz without displayName reads as Fatma Yildiz from the Nextcloud user.
 - GIVEN an agent profile for user `fatma.yildiz` without `displayName`, and that Nextcloud user is named "Fatma Yildiz"
 - WHEN the queue's Team today card reads the team load
 - THEN the row reads "Fatma Yildiz"

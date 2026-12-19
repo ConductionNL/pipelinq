@@ -43,6 +43,7 @@ Reads site analytics into pipelinq through OpenConnector sources: three Matomo r
 This change MUST NOT add a Google Analytics 4 connector and MUST NOT add a Bing Webmaster Tools connector. Both are optional per the programme's decisions, and a half-built optional connector costs a full review while shipping a surface nobody has credentials for. The Matomo adapter is the shape to copy when a tenant asks for one. DataForSEO stays out for the same reason plus one more: it is a bring-your-own-key source, and the fields it would fill (`keywordTarget.volume`, `keywordTarget.difficulty`) MUST be left unset rather than defaulted, because a zero would read as a measurement.
 
 #### Scenario: No connector ships for a source that is out of scope
+@e2e exclude covered by MatomoReportServiceTest::testNoGa4OrBingOrDataForSeoConnectorShips (phpunit): no PHP file under lib/Service names GA4, Bing Webmaster Tools or DataForSEO.
 
 - **WHEN** the services this change adds are enumerated
 - **THEN** none of them names GA4, Bing Webmaster Tools or DataForSEO

@@ -103,6 +103,7 @@ compliance footer required by marketing-compliance.
 - **THEN** each outbound link is rewritten to a signed click-redirect and a signed open pixel is appended, while `{{unsubscribe_link}}` and the physical-address block are left intact
 
 #### Scenario: Flag off preserves current behaviour
+@e2e exclude covered by BlastServiceTest::testSendOneDeliveryDoesNotInjectTrackingWhenFlagOff (phpunit): with first-party tracking off the delivery is sent with its rendered body unchanged and TrackingLinkService is never resolved.
 - **WHEN** `blast.first_party_tracking` is disabled
 - **THEN** the rendered email is unchanged from today and open/click telemetry continues to arrive only via provider webhooks
 
