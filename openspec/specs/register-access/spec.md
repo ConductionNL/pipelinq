@@ -43,6 +43,7 @@ When the app config `crm_group` names a group, pipelinq SHALL grant it on every 
 When the app config `crm_read_group` names a group, pipelinq SHALL grant it `read` and `export`, and never create, update or delete, on exactly the schemas other apps read as the signed-in user for the party panel and the contact moments: client, contact, ticket and partyIndicatorValue. A group the setting no longer names SHALL be taken out, however the setting changed (the settings screen, an example set, `occ config:app:set`). A setting naming `authenticated`, `public`, `admin`, `sales` or nothing SHALL grant nothing. The Zuiddrecht example set SHALL set it to `dossiq-medewerkers`. The kvk example set SHALL set it to the cast's staff group (`{{cast:medewerkers.gid}}`).
 
 #### Scenario: A case handler reads a party and cannot change it
+@e2e exclude covered by RegisterAccessSyncTest::testAReadGroupMemberReadsAClientAndCannotUpdateIt (phpunit): after the sync with crm_read_group dossiq-medewerkers, the handler's read of a client is permitted and create, update and delete are refused.
 - **GIVEN** `crm_read_group` = `dossiq-medewerkers` and a handler in that group only
 - **WHEN** the registers are synced and the handler reads a client, then tries to update it
 - **THEN** OpenRegister's permission check grants the read and refuses the update, create and delete

@@ -60,6 +60,7 @@ A BRP lookup with `verifiedClient` that finds the person MUST record on that cli
 When the source answers several people, the lookup MUST read the person whose `burgerservicenummer` is the BSN asked for, and the first person when none of them carries it. It MUST read the name from both the English shape (`name`) and HaalCentraal's Dutch shape (`naam`).
 
 #### Scenario: The source answers several people
+@e2e exclude covered by HaalCentraalClientTest::testLookupReadsThePersonWhoseBsnItAskedFor (phpunit): of two persons in the answer the lookup reads the second, whose burgerservicenummer is the one asked for.
 - GIVEN a BRP answer with two persons, the second carrying `burgerservicenummer` 999993653, the BSN asked for
 - WHEN the lookup reads the answer
 - THEN it reads the second person

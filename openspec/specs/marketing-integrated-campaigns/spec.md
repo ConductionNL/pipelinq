@@ -25,6 +25,7 @@ The dunning state MUST be the worst state across that customer's invoices, in th
 - **THEN** `shillinqRecognisedRevenue` is 28000 and `shillinqValueTier` is `top`
 
 #### Scenario: A draft invoice does not count as contact
+@e2e exclude covered by SegmentSignalServiceTest::testDraftInvoicesAreNotContact (phpunit): with a draft invoice in 2026-09 and a paid one in 2025-07, shillinqMonthsSinceLastInvoice is 14.
 
 - **WHEN** a customer's only recent invoice is a draft and the last sent one is fourteen months old
 - **THEN** `shillinqMonthsSinceLastInvoice` is 14

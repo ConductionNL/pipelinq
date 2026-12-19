@@ -66,6 +66,7 @@ A `competitorWatch.kind` MUST be one of `rss`, `sitemap`, `page`, `fediverse` or
 - **THEN** the first is reported as new, the second as changed, and the untouched ones as neither
 
 #### Scenario: A sitemap without dates does not re-report itself
+@e2e exclude covered by SitemapWatchReaderTest::testALocationWithoutLastmodIsUnchangedOnceSeen (phpunit): diffing a dateless sitemap against itself reports nothing new and nothing changed.
 
 - **WHEN** the same dateless sitemap is read twice
 - **THEN** the second read reports nothing

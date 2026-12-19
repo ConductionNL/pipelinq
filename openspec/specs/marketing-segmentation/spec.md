@@ -163,6 +163,7 @@ NOT rewrite the stored segment. The validator SHALL refuse a tree deeper than
 - **THEN** it passes and is counted as an AND of the two
 
 #### Scenario: A tree past the depth cap is refused
+@e2e exclude covered by SegmentRuleTreeTest::testThePathPastTheCapNamesTheSixthGroup (phpunit): five nested groups pass, and a tree six groups deep answers the JSON path of the sixth group.
 
 - **WHEN** a tree six groups deep is validated
 - **THEN** validation fails with the path of the sixth group

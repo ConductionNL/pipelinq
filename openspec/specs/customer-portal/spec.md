@@ -143,6 +143,7 @@ The portal SHALL let a client submit a request with a subject, description, atta
 - AND the portal shows the request with its status
 
 #### Scenario: Internal notes stay internal
+@e2e exclude covered by PortalRequestServiceTest::testEveryAnswerToTheClientIsShownAndTheInternalNoteIsNot (phpunit): the portal detail lists exactly the two non-empty answers to the client and not the internal note.
 
 - GIVEN a request with two notes for the client and one internal note
 - WHEN the client opens the request in the portal

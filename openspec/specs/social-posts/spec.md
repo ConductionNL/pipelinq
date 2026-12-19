@@ -67,6 +67,7 @@ A post SHALL reach `scheduled` only after a person has approved it, and the appr
 
 
 #### Scenario: A rejected post goes back to the marketer
+@e2e exclude covered by SocialPostServiceTest::testARejectionReturnsThePostToDraft (phpunit): rejecting with note 'Te lang' puts the post back to draft with a rejected approval carrying that note, and no publication exists; dropping the note fails it.
 
 - **GIVEN** a post waiting for approval
 - **WHEN** a reviewer rejects it with a note

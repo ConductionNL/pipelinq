@@ -58,6 +58,7 @@ This change MUST NOT add a Google Analytics 4 connector and MUST NOT add a Bing 
 - **THEN** both directions are `unknown` and the row names why, and neither direction is `false`
 
 #### Scenario: A hidden Mastodon list is unknown, not false
+@e2e exclude covered by ConnectionAuditServiceTest::testAHiddenMastodonListIsUnknownWithItsOwnReason (phpunit): a 401 from the Mastodon instance makes weFollowThem unknown with a reason naming that instance.
 
 - **WHEN** a Mastodon instance refuses the following list
 - **THEN** that row is `unknown` with the instance's refusal as its reason, and other rows are unaffected
