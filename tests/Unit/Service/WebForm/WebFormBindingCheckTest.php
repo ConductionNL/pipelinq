@@ -189,7 +189,8 @@ class WebFormBindingCheckTest extends TestCase {
 		$stored = [['@self' => ['id' => 'f-other'], 'key' => 'website-support', 'status' => 'published']];
 		$unmapped = ['property' => 'title', 'code' => 'required-unmapped', 'message' => '"title" is required'];
 
-		$findings = $this->check(findings: ['ticket' => [$unmapped]], storedForms: $stored)->findings(form: $this->form(overrides: ['mapping' => ['fields' => []]]));
+		$check = $this->check(findings: ['ticket' => [$unmapped]], storedForms: $stored);
+		$findings = $check->findings(form: $this->form(overrides: ['mapping' => ['fields' => []]]));
 
 		$codes = array_column($findings, 'code');
 		sort($codes);
