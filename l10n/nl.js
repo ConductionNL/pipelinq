@@ -11560,7 +11560,9 @@ OC.L10N.register(
         "External key": "Externe sleutel",
         "External system": "Extern systeem",
         "The name of the tool the record was imported from. Empty for a record made in Pipelinq.": "De naam van de tool waaruit het record is geïmporteerd. Leeg voor een record dat in Pipelinq is gemaakt.",
-        "The record's key in the tool it was imported from, such as SALES-12. Together with the external system it identifies the source record, so a repeated import updates instead of duplicating.": "De sleutel van het record in de tool waaruit het is geïmporteerd, zoals SALES-12. Samen met het externe systeem identificeert deze het bronrecord, zodat een herhaalde import bijwerkt in plaats van dubbel aan te maken."
+        "The record's key in the tool it was imported from, such as SALES-12. Together with the external system it identifies the source record, so a repeated import updates instead of duplicating.": "De sleutel van het record in de tool waaruit het is geïmporteerd, zoals SALES-12. Samen met het externe systeem identificeert deze het bronrecord, zodat een herhaalde import bijwerkt in plaats van dubbel aan te maken.",
+        "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "De datum waarop deze organisatie klant werd. Een klantportaal schrijft het als \"klant sinds 2024\".",
+        "Client since": "Klant sinds"
     },
     "nplurals=2; plural=(n != 1);"
 )
