@@ -135,6 +135,7 @@ After the cutover, pipelinq MUST decide every SMS, WhatsApp message, blast, jour
 - **AND** the contact is in a suppressing dunning state
 - **WHEN** pipelinq checks the send
 - **THEN** the send is refused with `suppressed_dunning`
+@e2e exclude covered by ComplianceIntegriqTest::testALatePayerIsStillSuppressedAfterIntegriqAllows (phpunit)
 
 ### Requirement: pipelinq writes every wish to integriq (REQ-CII-003)
 
@@ -168,6 +169,7 @@ A segment blast, an appointment mail and a fallback mail MUST carry integriq's u
 
 - **WHEN** pipelinq sends a segment blast email
 - **THEN** `{{unsubscribe_link}}` resolves to integriq's link and is not empty
+@e2e exclude covered by SegmentBlastUnsubscribeTest::testASegmentBlastHasIntegriqsLinkInTheBodyAndTheHeaders (phpunit): the member of the blast carries integriq's unsubscribe URL (mutation-checked on BlastService)
 
 #### Scenario: An answer in the contact's own conversation is sent
 @e2e exclude covered by MessagingOptOutWiringTest::testAWhatsAppAnswerInsideTheSessionIsSentAsReply (phpunit): with a whatsapp channel opt-out and an inbound message inside the session, the agent's answer is sent with category reply.
