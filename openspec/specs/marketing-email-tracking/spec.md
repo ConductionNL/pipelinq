@@ -35,6 +35,7 @@ an absent, malformed, or expired token still returns the pixel (so the email ren
 but records nothing.
 
 #### Scenario: Valid pixel hit records the open
+@e2e exclude covered by BlastTrackingControllerTest::testOpenWithValidTokenRecordsAndReturnsPixel (phpunit): a valid token records the open through TrackingLinkService::recordOpen and answers 200 with a non-empty image/gif body; TrackingLinkServiceTest::testRecordOpenSetsOpenedAtAndUpdatesTotals and ::testRecordOpenIsIdempotent assert openedAt is set only once, status becomes opened and the blast totals are refreshed.
 
 - **WHEN** a recipient's mail client loads the pixel with a valid token for a delivered `blastDelivery`
 - **THEN** the endpoint returns a 1×1 GIF and sets `openedAt` (only if unset) and transitions the delivery `status` to `opened`
@@ -58,6 +59,7 @@ carried by the token. On an invalid token the endpoint SHALL NOT redirect to an
 attacker-supplied location — it SHALL return a 4xx.
 
 #### Scenario: Valid click records and redirects
+@e2e exclude covered by BlastTrackingControllerTest::testClickWithValidTokenRedirectsAndRecords (phpunit): a valid token records the click for the delivery and URL through TrackingLinkService::recordClick and 302-redirects to the decoded target, utm_campaign kept; TrackingLinkServiceTest::testRecordClickDelegatesToAttributionServiceAndUpdatesTotals asserts recordClick goes through AttributionService::recordClick and refreshes the blast totals.
 
 - **WHEN** a recipient clicks a tracked link with a valid token
 - **THEN** the endpoint records the click (sets `firstClickAt` if unset, appends the URL to `clickedUrls`, bumps `status` toward `clicked`) and 302-redirects to the decoded target URL

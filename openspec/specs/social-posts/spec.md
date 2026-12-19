@@ -87,6 +87,7 @@ Publishing SHALL run on a `TimedJob` (ADR-069) that picks up scheduled posts who
 @e2e exclude publishing calls out to a network the CI instance is not connected to. Asserted by tests/Unit/Service/SocialPostServiceTest.php (testAScheduledPostPublishesToEveryNamedAccount).
 
 #### Scenario: One failing account does not stop the others
+@e2e exclude covered by SocialPostServiceTest::testOneFailingAccountDoesNotStopTheOthers (phpunit): with mastodon accepted and linkedin refused, mastodon is published, linkedin failed with its code, and the post is failed with a reason naming linkedin.
 
 - **GIVEN** an approved post naming three accounts, one of which the network refuses
 - **WHEN** the publishing job runs

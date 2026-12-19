@@ -141,6 +141,7 @@ A campaign template SHALL be able to name articles, in the order the marketer ch
 - **AND** when the same article carries a `portalPageRef`, both bodies SHALL carry a read-more link to it
 
 #### Scenario: A template naming no articles renders unchanged
+@e2e exclude covered by ArticleServiceTest::testTemplateNamingNoArticlesRendersAnEmptyBlock (phpunit): a body with {{articles}} and no named articles renders with the marker removed and no article markup added.
 
 
 - **GIVEN** a template whose body carries `{{articles}}` but which names no articles

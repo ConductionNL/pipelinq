@@ -70,6 +70,7 @@ and reset the count.
 - AND its Next run cell shows "Niet ingepland"
 
 #### Scenario: Switching the job back on starts over
+@e2e exclude covered by ExportJobSwitchOffTest::testSwitchingOnStartsOver (phpunit): enabling a switched-off job with a valid destination sets enabled, a failure count of 0, no paused reason and a next run time.
 
 - GIVEN a switched-off job whose destination was fixed
 - WHEN an administrator switches it on

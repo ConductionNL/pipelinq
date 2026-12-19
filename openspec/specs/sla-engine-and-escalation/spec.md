@@ -450,6 +450,7 @@ The set of recognised holiday calendars MUST be configurable without code change
 
 
 #### Scenario: Composite calendar (NL + BE)
+@e2e exclude covered by HolidayCalendarServiceTest::testCompositeCalendarUnion (phpunit): with nl-feestdagen-rijksoverheid,be-feestdagen the Belgian national day 21 July counts as a holiday, so the calendars are combined as a union.
 
 - **GIVEN** a tenant operates in both NL and BE and configures `holidayCalendar: "nl-feestdagen-rijksoverheid,be-feestdagen"`
 - **WHEN** the engine computes a deadline

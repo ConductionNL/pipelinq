@@ -10,6 +10,7 @@ Lets a marketer watch competitor feeds, sitemaps and pages without pipelinq runn
 Competitor watches MUST be driven by an OpenRegister flow: a `openregister.trigger-schedule` node into `pipelinq.competitor-watch-run` into `openregister.end`, shipped declaratively as `x-openregister-flows` on the `competitorWatch` schema. This change MUST add no `TimedJob` and no `QueuedJob` for watching. The flow MUST arrive disabled, per the engine's adoption contract, and its schedule node MUST carry an explicit `runAs`, because `TriggerScheduleNode` resolves that against the user manager and offers no owner fallback. `competitorWatch.schedule` stays on the object and decides which watches are due on a given firing, so one flow drives watches of different cadences.
 
 #### Scenario: The shipped flow is a schedule into our node
+@e2e exclude covered by CompetitorWatchFlowTest::testTheShippedFlowTriggersOnAScheduleAndCallsOurNode, ::testTheScheduleNodeCarriesAnExplicitRunAs and ::testTheFlowArrivesDisabled (phpunit): the one competitorWatch flow starts on openregister.trigger-schedule with a non-empty runAs, its next node is pipelinq.competitor-watch-run, and enabled is false.
 
 - **WHEN** the `competitorWatch` schema fragment is read
 - **THEN** it declares one flow whose trigger is `openregister.trigger-schedule` with a `runAs`, whose next node is `pipelinq.competitor-watch-run`, and whose `enabled` is false
@@ -49,6 +50,7 @@ A `competitorWatch.kind` MUST be one of `rss`, `sitemap`, `page`, `fediverse` or
 - **THEN** both yield two entries carrying title, link and published instant
 
 #### Scenario: A non-XML body is unparsable, not empty
+@e2e exclude covered by FeedWatchReaderTest::testANonXmlBodyIsUnparsable (phpunit): an HTML 404 page and an empty body parse to null (unparsable), not an empty entry list; returning [] for unloadable XML fails it.
 
 - **WHEN** an HTML error page is parsed as a feed
 - **THEN** the result is `unparsable` and no entries are claimed

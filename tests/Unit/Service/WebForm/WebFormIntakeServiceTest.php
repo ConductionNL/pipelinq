@@ -199,7 +199,7 @@ class WebFormIntakeServiceTest extends TestCase {
 		$this->assertSame('2026-10-11T09:00:00+00:00', $answer['receivedAt']);
 		$this->assertCount(1, $this->submitter->calls);
 		$call = $this->submitter->calls[0];
-		$this->assertSame('ticket', $call['writes'][0]['schema']);
+		$this->assertSame(['ticket'], array_column($call['writes'], 'schema'), 'Only a ticket is written: no enquiry object');
 		$this->assertSame('website', $call['writes'][0]['mapping']['fixed']['channel']);
 		$this->assertSame('request', $call['writes'][0]['mapping']['fixed']['ticketType']);
 		$this->assertSame('jane@example.com', $call['payload']['contactEmail']);

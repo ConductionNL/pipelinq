@@ -35,6 +35,7 @@ When OpenRegister moves a contact or client into the trash, pipelinq MUST run th
 - **AND** pipelinq's consent history for the contact is deleted
 
 #### Scenario: The purge after a soft delete changes nothing more
+@e2e exclude covered by ContactErasedOnSoftDeleteTest::testThePurgeAfterASoftDeleteChangesNothingMore (phpunit): after a soft delete the purge event leaves the integriq rows and the consent history records unchanged.
 
 - **GIVEN** a contact that was soft deleted and erased
 - **WHEN** the trash is purged
