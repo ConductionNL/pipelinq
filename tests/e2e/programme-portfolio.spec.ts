@@ -190,6 +190,7 @@ test.describe('the programme above the cases', () => {
 		expect(rows[0].domainObjectType).toBe('anapp:thatisnotinstalled')
 	})
 
+	// @e2e project-portfolio::the-reader-can-tell-a-typed-number-from-a-derived-one
 	test('a progress figure always names the mode that produced it', async ({
 		page,
 	}) => {
