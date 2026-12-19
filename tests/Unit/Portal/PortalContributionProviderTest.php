@@ -514,6 +514,28 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testClientComplaintsAreFieldProjected()
 
 	/**
+	 * Scenario: a contact reads the organisation's team at the supplier.
+	 *
+	 * The clientOrganisation collection carries the portal team (board
+	 * conduction/PtHome 'Je team bij Conduction'), written for the client on
+	 * purpose, and still keeps the back-office account owner behind.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-its-team-at-the-supplier
+	 */
+	public function testClientOrganisationCarriesThePortalTeam(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$organisation = $this->indexById($manifest['collections'])['clientOrganisation'];
+		$this->assertSame(['name', 'address', 'email', 'portalTeam'], $organisation['fields']);
+		foreach (['accountOwner', 'lifecycleStage', 'segment', 'notes', 'churnRisk'] as $field) {
+			$this->assertNotContains($field, $organisation['fields'], "Projection must never expose '{$field}'");
+		}
+	}//end testClientOrganisationCarriesThePortalTeam()
+
+	/**
 	 * Scenario: the resident reads the handler's message on a request or complaint.
 	 *
 	 * A handler writes `customerMessage` on a ticket for the resident to read,
