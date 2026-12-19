@@ -51,6 +51,9 @@ class IntakeListenerRegistrar {
 		// the lead itself, so nothing relays it afterwards).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: SubmittedLeadListener::class);
 		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: SubmittedLeadListener::class);
+		// A ticket a web form created names the contact and client its reporter
+		// already is, so the client's portal shows it (ticket-links-known-sender).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: SubmittedTicketListener::class);
 		// A published website form is checked against its destination on every
 		// save, and refused on any finding (website-forms-submit-into-tickets,
 		// decisions 179 and 181 Q9).
