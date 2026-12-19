@@ -66,6 +66,7 @@ export const SHIPPED_CLIENT_PROPERTIES = [
 	'phone',
 	'phones',
 	'portal',
+	'portalTeam',
 	'place',
 	'preferredChannel',
 	'preferredContactTime',
