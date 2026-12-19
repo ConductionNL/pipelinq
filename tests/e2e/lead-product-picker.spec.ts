@@ -141,7 +141,9 @@ test.describe('product picker on a lead', () => {
 		await api.dispose()
 	})
 
-	test('typing part of a name, in any case, finds the product', async ({ page }) => {
+	test('typing part of a name, in any case, finds the product', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		await openLines(page)
 		const { pick } = await openPicker(page)
