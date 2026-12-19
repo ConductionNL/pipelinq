@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\EmailMatchService;
 use OCA\Pipelinq\Service\InboundTicketService;
 use OCA\Pipelinq\Service\MailMessageKey;
+use OCA\Pipelinq\Service\Support\TicketSenderParties;
 use OCP\IAppConfig;
 
 /**
@@ -64,6 +65,7 @@ class MailIntakeService {
 	 * @param EmailMatchService    $matcher   Matches the sender and links the mail.
 	 * @param InboundTicketService $intake    Opens or continues the ticket.
 	 * @param IAppConfig           $appConfig Holds the cursors.
+	 * @param TicketSenderParties|null $senders The one contact with the sender's address, and its client.
 	 */
 	public function __construct(
 		private readonly MailIntakeAccounts $accounts,
@@ -71,6 +73,7 @@ class MailIntakeService {
 		private readonly EmailMatchService $matcher,
 		private readonly InboundTicketService $intake,
 		private readonly IAppConfig $appConfig,
+		private readonly ?TicketSenderParties $senders=null,
 	) {
 	}//end __construct()
 
@@ -189,16 +192,31 @@ class MailIntakeService {
 	/**
 	 * The client and contact the sender's address, or else its domain, names.
 	 *
+	 * The one contact with exactly this address (case-insensitive) names the
+	 * contact and that contact's client (ticket-links-known-sender). An address
+	 * two contacts share links no contact. Without a client from the contact,
+	 * a client whose own address is the sender's, or else whose domain is the
+	 * sender's corporate domain, names the client (REQ-ITQ-003).
+	 *
 	 * @param string $sender The sender's address.
 	 * @param string $domain The sender's domain.
 	 *
 	 * @return array<string, string> `client` and/or `contact`; empty when nothing matched.
+	 *
+	 * @spec openspec/changes/ticket-links-known-sender/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client
 	 */
 	private function party(string $sender, string $domain): array {
 		$party = [];
-		foreach ($this->matcher->matchEmailToEntities(address: $sender) as $match) {
-			if (isset($party[$match['entityType']]) === false && in_array($match['entityType'], ['client', 'contact'], true) === true) {
-				$party[$match['entityType']] = (string) $match['entityId'];
+		if ($this->senders !== null) {
+			$party = $this->senders->partiesFor(address: $sender);
+		}
+
+		$matches = $this->matcher->matchEmailToEntities(address: $sender);
+		foreach ($matches as $match) {
+			$type = $match['entityType'];
+			$own  = ($type === 'client' || ($type === 'contact' && $this->senders === null));
+			if ($own === true && isset($party[$type]) === false) {
+				$party[$type] = (string) $match['entityId'];
 			}
 		}
 

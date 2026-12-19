@@ -19,9 +19,14 @@ use OCA\Pipelinq\Service\MailIntake\MailIntakeAccounts;
 use OCA\Pipelinq\Service\MailIntake\MailIntakeReader;
 use OCA\Pipelinq\Service\MailIntake\MailIntakeService;
 use OCA\Pipelinq\Service\MailMessageKey;
+use OCA\Pipelinq\Service\Support\TicketSenderParties;
+use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
+use Psr\Log\LoggerInterface;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+
+require_once __DIR__ . '/../../Support/InMemoryListObjectStore.php';
 
 /**
  * Tests for {@see MailIntakeService}.
@@ -227,6 +232,87 @@ final class MailIntakeServiceTest extends TestCase {
 			matcher: $this->matcher,
 			intake: $this->intake,
 			appConfig: $this->config
+		);
+	}
+
+	/**
+	 * Mail from a known contact names that contact and the contact's own client, not the domain's.
+	 *
+	 * @return void
+	 */
+	public function testMailFromAKnownContactNamesTheContactAndItsClient(): void {
+		$this->reader->method('inboxSince')->willReturn([self::row(id: 51, thread: 'z', subject: 'Storing')]);
+		$this->reader->method('senderOf')->willReturn('jan@klant.nl');
+		$this->matcher->method('matchEmailToEntities')->willReturn([['entityType' => 'contact', 'entityId' => 'c-1']]);
+		$this->matcher->expects($this->never())->method('matchDomainToOrganization');
+
+		$this->withSenders(contacts: [['uuid' => 'c-1', 'email' => 'jan@klant.nl', 'client' => 'k-1']])->run();
+
+		$this->assertSame(expected: 'c-1', actual: $this->received[0]['contact']);
+		$this->assertSame(expected: 'k-1', actual: $this->received[0]['client']);
+	}
+
+	/**
+	 * Mail from an address two contacts share links no contact, and no client through them.
+	 *
+	 * @return void
+	 */
+	public function testMailFromAnAddressTwoContactsShareLinksNoContact(): void {
+		$this->reader->method('inboxSince')->willReturn([self::row(id: 52, thread: 'z', subject: 'Vraag')]);
+		$this->reader->method('senderOf')->willReturn('info@gmail.com');
+		$this->matcher->method('matchEmailToEntities')->willReturn(
+			[['entityType' => 'contact', 'entityId' => 'c-1'], ['entityType' => 'contact', 'entityId' => 'c-2']]
+		);
+		$this->matcher->method('matchDomainToOrganization')->willReturn(null);
+
+		$this->withSenders(
+			contacts: [
+				['uuid' => 'c-1', 'email' => 'info@gmail.com', 'client' => 'k-1'],
+				['uuid' => 'c-2', 'email' => 'info@gmail.com', 'client' => 'k-2'],
+			]
+		)->run();
+
+		$this->assertArrayNotHasKey(key: 'contact', array: $this->received[0]);
+		$this->assertArrayNotHasKey(key: 'client', array: $this->received[0]);
+	}
+
+	/**
+	 * Mail from an unknown sender links nothing and creates no contact.
+	 *
+	 * @return void
+	 */
+	public function testMailFromAnUnknownSenderLinksNothingAndCreatesNoContact(): void {
+		$this->reader->method('inboxSince')->willReturn([self::row(id: 53, thread: 'z', subject: 'Vraag')]);
+		$this->reader->method('senderOf')->willReturn('nieuw@gmail.com');
+		$this->matcher->method('matchEmailToEntities')->willReturn([]);
+		$this->matcher->method('matchDomainToOrganization')->willReturn(null);
+		$store = new InMemoryListObjectStore(['contact' => []]);
+
+		$this->withSenders(contacts: [], store: $store)->run();
+
+		$this->assertArrayNotHasKey(key: 'contact', array: $this->received[0]);
+		$this->assertArrayNotHasKey(key: 'client', array: $this->received[0]);
+		$this->assertSame(expected: [], actual: $store->writes);
+	}
+
+	/**
+	 * The service with the sender lookup over these contacts.
+	 *
+	 * @param array<int, array<string, mixed>> $contacts The contacts.
+	 * @param InMemoryListObjectStore|null     $store    The store, when the test reads it.
+	 *
+	 * @return MailIntakeService
+	 */
+	private function withSenders(array $contacts, ?InMemoryListObjectStore $store = null): MailIntakeService {
+		$store = ($store ?? new InMemoryListObjectStore(['contact' => $contacts]));
+
+		return new MailIntakeService(
+			accounts: $this->accounts,
+			reader: $this->reader,
+			matcher: $this->matcher,
+			intake: $this->intake,
+			appConfig: $this->config,
+			senders: new TicketSenderParties($store, $this->createMock(LoggerInterface::class))
 		);
 	}
 }
