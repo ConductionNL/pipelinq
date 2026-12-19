@@ -65,6 +65,7 @@ Leads that have not been modified for 14 or more days MUST be visually flagged a
 - THEN no stale indicator MUST be shown
 
 #### Scenario: Only leads can be stale
+@e2e exclude covered by pipelineAging.spec.js 'only ages leads' (vitest): isStale is true for an old lead and false for an equally old request.
 - GIVEN a request has not been modified for 14+ days
 - THEN no stale badge MUST be shown (stale detection is lead-only, enforced by `isStale()` in `pipelineUtils.js`)
 
@@ -93,6 +94,7 @@ Pipeline cards MUST show how many days the item has been in its current stage (a
 - AND the column MUST be sortable
 
 #### Scenario: Aging color coding
+@e2e exclude covered by pipelineAging.spec.js 'escalates at one and two weeks' (vitest): getAgingClass returns no class below 7 days, aging-warning from 7 days and aging-alert from 14 days.
 - GIVEN an item has been in stage for 7+ days
 - THEN the aging indicator MUST use the `aging-warning` class (amber styling)
 - AND items in stage for 14+ days MUST use the `aging-alert` class (red styling)
