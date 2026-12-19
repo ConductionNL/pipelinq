@@ -73,6 +73,8 @@ trait PortalClientCollections {
 				'priority',
 				// The handler's first name only (client-request-handler); the uid in `assignee` stays back.
 				'handlerName',
+				// The reporting contact's full name (client-request-reporter); the UUID in `contact` stays back.
+				'reporterName',
 				// How far the agreed term has run, as a summary only (client-request-agreement); slaStatus stays back.
 				'agreement',
 				// When the organisation first answered (client-request-first-response); a moment, no actor.
@@ -105,6 +107,7 @@ trait PortalClientCollections {
 					'priority',
 					'status',
 					'handlerName',
+					'reporterName',
 					'description',
 					'occurredAt',
 					'firstResponseAt',
@@ -120,6 +123,7 @@ trait PortalClientCollections {
 				'reference'       => ['label' => 'Nummer'],
 				'category'        => ['label' => 'Categorie', 'valueLabels' => self::CATEGORY_LABELS],
 				'handlerName'     => ['label' => 'Behandelaar'],
+				'reporterName'    => ['label' => 'Gemeld door'],
 				'firstResponseAt' => ['label' => 'Eerste antwoord', 'format' => 'date'],
 				'followerNames'   => ['label' => 'Volgers'],
 				// Rows of a title over one line (portaliq detail-link-rows); the portal routes each kind.

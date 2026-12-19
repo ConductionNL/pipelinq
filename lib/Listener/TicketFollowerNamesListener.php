@@ -42,13 +42,15 @@ use Throwable;
 /**
  * Writes `followerNames` on every ticket save, in memory before the save (like
  * TicketHandlerNameListener): the full names of the reporting `contact` and of
- * the `followers`, reporter first, each name once. Only a contact whose
+ * the `followers`, reporter first, each name once; and `reporterName`, the
+ * reporting contact's full name alone (client-request-reporter). Only a contact whose
  * `client` is the ticket's own `client` counts, so a ticket never names
  * someone of another organisation. A ticket without a client names nobody.
  *
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-reported-its-request
  */
 class TicketFollowerNamesListener implements IEventListener {
 
@@ -58,6 +60,14 @@ class TicketFollowerNamesListener implements IEventListener {
 	 * @var string
 	 */
 	public const FIELD = 'followerNames';
+
+	/**
+	 * The ticket property that holds the reporting contact's full name
+	 * (client-request-reporter, board conduction/PtTicket 'Gemeld door').
+	 *
+	 * @var string
+	 */
+	public const REPORTER_FIELD = 'reporterName';
 
 	/**
 	 * At most this many contacts are read for one ticket.
@@ -115,16 +125,55 @@ class TicketFollowerNamesListener implements IEventListener {
 			return;
 		}
 
-		$ticket = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
-		$names  = $this->names(ticket: $ticket);
-		$stored = $ticket[self::FIELD] ?? [];
-		if (is_array($stored) === true && array_values($stored) === $names) {
+		$ticket  = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
+		$changes = $this->changes(ticket: $ticket);
+		if ($changes === []) {
 			return;
 		}
 
 		// Merge, never replace: another listener may already have modified the data.
-		$event->setModifiedData(array_merge((array)$event->getModifiedData(), [self::FIELD => $names]));
+		$event->setModifiedData(array_merge((array)$event->getModifiedData(), $changes));
 	}//end record()
+
+	/**
+	 * The name fields that differ from what the ticket holds.
+	 *
+	 * @param array<string, mixed> $ticket The ticket as it will be saved.
+	 *
+	 * @return array<string, mixed> The fields to write, empty when both hold.
+	 */
+	private function changes(array $ticket): array {
+		$changes = [];
+		$names   = $this->names(ticket: $ticket);
+		$stored  = $ticket[self::FIELD] ?? [];
+		if (is_array($stored) === false || array_values($stored) !== $names) {
+			$changes[self::FIELD] = $names;
+		}
+
+		$reporter = $this->reporterName(ticket: $ticket);
+		if (($ticket[self::REPORTER_FIELD] ?? '') !== $reporter) {
+			$changes[self::REPORTER_FIELD] = $reporter;
+		}
+
+		return $changes;
+	}//end changes()
+
+	/**
+	 * The reporting contact's full name when it belongs to the ticket's client, else ''.
+	 *
+	 * @param array<string, mixed> $ticket The ticket as it will be saved.
+	 *
+	 * @return string The name.
+	 */
+	private function reporterName(array $ticket): string {
+		$client  = $ticket['client'] ?? null;
+		$contact = $ticket['contact'] ?? null;
+		if (is_string($client) === false || trim($client) === '' || is_string($contact) === false || trim($contact) === '') {
+			return '';
+		}
+
+		return $this->nameOf(id: trim($contact), client: trim($client));
+	}//end reporterName()
 
 	/**
 	 * The names of the reporter and the followers of the ticket's own client.
