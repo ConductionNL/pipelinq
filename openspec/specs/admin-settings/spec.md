@@ -170,6 +170,7 @@ The admin settings page MUST display version information about the Pipelinq inst
   - A support footer with links to `support@conduction.nl` and `sales@conduction.nl` for SLA inquiries
 
 #### Scenario: Version passed from backend
+@e2e exclude covered by AdminSettingsFormTest::testTheFormProvidesVersionMenuAndDetectedIntegrations (phpunit): getForm reads the version from IAppManager::getAppVersion('pipelinq') and provides it as initial state (3.4.5 in the test).
 - GIVEN `AdminSettings::getForm()` is called
 - THEN the TemplateResponse MUST include the app version via `$this->appManager->getAppVersion(Application::APP_ID)`
 - AND the version MUST be available to the Vue component as a data attribute on the `#pipelinq-settings` element
@@ -264,6 +265,7 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 - AND the pipeline list MUST refresh via `objectStore.fetchCollection('pipeline', { _limit: 100 })`
 
 #### Scenario: Create pipeline -- title required
+@e2e exclude covered by pipelineFormDialogFields.spec.js 'shows the missing title on the field and refuses to save' (vitest): a blank title shows 'Pipeline title is required' on the field and disables Save; pipelineAndCampaignForms.spec.js also asserts errors and isValid.
 - GIVEN the admin is creating a new pipeline
 - WHEN they attempt to save without entering a title
 - THEN the PipelineForm MUST display a validation error: "Pipeline title is required" via the `errors.title` computed property
@@ -292,6 +294,7 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 - AND upon confirmation, the pipeline MUST be deleted via `objectStore.deleteObject('pipeline', id)` and the list MUST refresh
 
 #### Scenario: Delete default pipeline -- prevented
+@e2e exclude covered by pipelineManagerRules.spec.js 'refuses to delete the default pipeline' (vitest): deleting the default shows 'Cannot delete the default pipeline. Set another pipeline as default first.' and opens no dialog.
 - GIVEN the "Sales Pipeline" is marked as default
 - WHEN the admin attempts to delete it
 - THEN the system MUST prevent deletion immediately (before showing the dialog)
@@ -348,12 +351,14 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 - AND `recomputeOrders()` MUST re-number remaining stages to: New (0), Qualified (1)
 
 #### Scenario: Stage validation -- at least one non-closed stage
+@e2e exclude covered by pipelineFormDialogFields.spec.js 'removes a stage and refuses a pipeline whose stages are all closed' (vitest): with only closed stages left the form shows 'Pipeline must have at least one non-closed stage' and disables Save.
 - GIVEN a pipeline with stages: "Active" (isClosed=false) and "Done" (isClosed=true)
 - WHEN the admin sets "Active" to isClosed=true
 - THEN the `errors.stages` computed MUST produce: "Pipeline must have at least one non-closed stage"
 - AND the Save button MUST be disabled
 
 #### Scenario: Stage validation -- isWon requires isClosed
+@e2e exclude covered by pipelineStageErrors.spec.js 'names what is wrong with each stage, and null for a stage that is fine' (vitest): a Won stage that is not closed gets 'A Won stage must also be marked as Closed', a closed one gets none.
 - GIVEN a stage with `isClosed=false`
 - WHEN the admin attempts to set `isWon=true`
 - THEN the isWon switch MUST be disabled (`:disabled="!stage.isClosed"`)
@@ -393,6 +398,7 @@ The PipelineForm MUST allow administrators to configure property mappings that d
 The admin settings MUST allow selecting one pipeline as the default. The default pipeline is used when creating new leads or requests that are not explicitly assigned to a pipeline.
 
 #### Scenario: Set default pipeline
+@e2e exclude covered by pipelineManagerRules.spec.js 'moves the default to the saved pipeline, turning the others off' (vitest): saving p2 as default first saves p1 with isDefault false, then p2 with isDefault true.
 - GIVEN pipelines "Sales Pipeline" (default) and "Service Pipeline" exist
 - WHEN the admin edits "Service Pipeline" and sets `isDefault=true`
 - THEN `PipelineManager.onSave()` MUST iterate all other pipelines that have `isDefault=true` and save them with `isDefault: false` via `objectStore.saveObject()`
@@ -405,11 +411,13 @@ The admin settings MUST allow selecting one pipeline as the default. The default
 - AND other pipelines MUST NOT display this indicator
 
 #### Scenario: First pipeline auto-becomes default
+@e2e exclude covered by pipelineManagerRules.spec.js 'makes the first pipeline the default' (vitest): saving a pipeline when none exist stores it with isDefault true.
 - GIVEN no pipelines exist (or only one which is being created)
 - WHEN the admin creates the first pipeline
 - THEN `PipelineManager.onSave()` MUST automatically set `isDefault: true` on the new pipeline
 
 #### Scenario: Cannot unset default without replacement
+@e2e exclude covered by pipelineManagerRules.spec.js 'keeps the only default a default, and says why' (vitest): unchecking the only default is re-saved as isDefault true with the error 'At least one pipeline must be set as default'.
 - GIVEN "Sales Pipeline" is the only default pipeline
 - WHEN the admin edits it and unchecks the "Default pipeline" switch
 - THEN `PipelineManager.onSave()` MUST detect no other defaults exist
