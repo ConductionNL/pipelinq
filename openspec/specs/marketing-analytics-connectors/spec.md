@@ -12,6 +12,7 @@ Reads site analytics into pipelinq through OpenConnector sources: three Matomo r
 #### Scenario: A pasted token is refused at the settings write
 - **WHEN** `matomo.credential_ref` is written with a 32-character hexadecimal value through `PUT /api/settings`
 - **THEN** the write is refused with a message naming the credential broker, and the stored value does not change
+@e2e exclude covered by SettingsServiceMatomoReferenceTest::testARawTokenIsRefusedWithAMessageNamingTheBroker (phpunit): a 32-character hexadecimal value written to matomo.credential_ref is refused with a message naming the credential broker and the stored reference is unchanged (mutation-checked on the token guard); the test drives the settings service, the PUT endpoint passes its exception on
 
 #### Scenario: A reference is accepted
 - **WHEN** `matomo.credential_ref` is written with a UUID
