@@ -151,10 +151,8 @@ class QuoteSigningConcludedListener implements IEventListener {
 				signedDocumentRef: $fields['getSignedDocumentRef']
 			);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'Pipelinq: a signing outcome could not be recorded on the quote',
-				['quote' => $fields['getSubjectId'], 'exception' => $e->getMessage()]
-			);
+			$context = ['quote' => $fields['getSubjectId'], 'exception' => $e->getMessage()];
+			$this->logger->error('Pipelinq: a signing outcome could not be recorded on the quote', $context);
 		}
 	}//end recordLogged()
 
