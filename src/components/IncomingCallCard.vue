@@ -273,18 +273,28 @@ export function factsFrom(summary) {
 			: {}
 	const open = Object.entries(byType)
 		.filter(([type]) => type !== 'interaction')
-		.reduce((total, [, count]) => total + (Number(count) || 0), 0)
+		.reduce((total, [, count]) => total + countOf(count), 0)
 	return {
 		open,
 		byType: {
-			request: Number(byType.request) || 0,
-			complaint: Number(byType.complaint) || 0,
-			melding: Number(byType.melding) || 0,
+			request: countOf(byType.request),
+			complaint: countOf(byType.complaint),
+			melding: countOf(byType.melding),
 		},
 		lastContactAt:
 			typeof summary.lastActivityAt === 'string' ? summary.lastActivityAt : '',
-		waiting: Number(summary.awaitingCustomerCount) || 0,
+		waiting: countOf(summary.awaitingCustomerCount),
 	}
+}
+
+/**
+ * A count from the summary, 0 when it is missing or not a number.
+ *
+ * @param {number|string|null|undefined} value The count.
+ * @return {number} The count.
+ */
+function countOf(value) {
+	return Number(value) || 0
 }
 
 /**
