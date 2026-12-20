@@ -318,8 +318,10 @@ the label "Volgers", and SHALL NOT project `followers` or `contact`.
 ### Requirement: An organisation reads who reported its request
 
 A ticket SHALL keep `reporterName`, the full name of its reporting `contact`,
-updated on every save. It SHALL be empty without a client, without a contact,
-and when the contact's `client` is not the ticket's own `client`. The
+updated on every save. It SHALL be empty without a client, and when the
+contact's `client` is not the ticket's own `client`. A ticket without a
+`contact` SHALL keep the `reporterName` it was given (a team or a submitter
+not on file, as an example set or a web form writes it). The
 `clientRequests` collection SHALL project `reporterName` and show it in the
 ticket card with the label "Gemeld door", and SHALL NOT project `contact`.
 
@@ -338,13 +340,21 @@ ticket card with the label "Gemeld door", and SHALL NOT project `contact`.
 - **WHEN** the ticket is saved
 - **THEN** its `reporterName` is empty
 
+#### Scenario: A reporter not on file is kept
+
+- **GIVEN** a request ticket of organisation `org-1` without a `contact`, created with `reporterName` "Team Communicatie"
+- **WHEN** the ticket is saved, and saved again later
+- **THEN** its `reporterName` is still "Team Communicatie"
+
 ### Requirement: An organisation reads who handles its request, by first name
 
 A ticket SHALL keep `handlerName`, the first word of its assignee's display
 name, updated on every save. It SHALL be empty without an assignee, for an
 assignee that is not a Nextcloud user, and when the display name equals the
 user id. The `clientRequests` collection SHALL project `handlerName` and show
-it in the ticket card, and SHALL NOT project `assignee`.
+it in the ticket card and as the tickets table's `Behandelaar` column with
+render `user` (the portal draws the initials beside the name, board
+conduction/PtTickets), and SHALL NOT project `assignee`.
 
 #### Scenario: A handler picks up the ticket
 @e2e exclude covered by TicketHandlerNameListenerTest::testAnAssignedTicketKeepsTheFirstName (phpunit): assigning noor (Noor de Vries) stores handlerName Noor.
@@ -360,6 +370,23 @@ it in the ticket card, and SHALL NOT project `assignee`.
 - **GIVEN** user `bram` whose display name is `bram`
 - **WHEN** a ticket is assigned to `bram`
 - **THEN** its `handlerName` is empty
+
+### Requirement: The organisation's tickets table leads with what is open and what waits
+
+The `clientRequests` collection SHALL declare a `lead` of two sentences (portaliq
+`lead` list, board conduction/PtTickets): "{count} open." (or "1 open.") over the
+tickets in `new`, `open`, `in_progress` or `awaiting_customer`, and "1 wacht op je
+antwoord." / "{count} wachten op je antwoord." over those in `awaiting_customer`.
+A third sentence covers the open tickets whose `agreement.state` is `breached`:
+"Alles binnen de afgesproken tijd." when there are tickets and none has, else
+"1 ticket buiten de afgesproken tijd." / "{count} tickets buiten de afgesproken
+tijd.". A sentence without a ticket to count is left out by the portal.
+
+#### Scenario: Three open, one waits
+
+- **GIVEN** organisation `org-1` with tickets in `new`, `in_progress` and `awaiting_customer`, and one `resolved`
+- **WHEN** a contact of `org-1` opens Tickets
+- **THEN** above the table they read "3 open. 1 wacht op je antwoord. Alles binnen de afgesproken tijd." while no open ticket breached its term
 
 ### Requirement: A client reads the status timeline of one organisation ticket
 
@@ -544,3 +571,17 @@ The `clientRequests` collection SHALL project `relations` with the label
 - **GIVEN** a request ticket of `org-1` with relations
 - **WHEN** a contact of `org-1` opens it in the portal
 - **THEN** they read the relations under "Hoort bij" and no uuid
+
+### Requirement: An organisation reads its team at the supplier
+
+The `clientOrganisation` collection SHALL project `portalTeam`, the client-safe list of people
+the client's portal shows (board conduction/PtHome "Je team bij Conduction"): each entry a
+`name`, a `role` as the client reads it and one action (`actionLabel`, `actionHref`). It
+SHALL NOT project `accountOwner` or any other back-office field.
+
+#### Scenario: A contact opens the overview
+
+- **GIVEN** client `org-1` whose `portalTeam` names Noor de Vries (Je consultant, "Plan een gesprek")
+- **WHEN** a contact of `org-1` reads the `clientOrganisation` collection
+- **THEN** they read the team entry with its name, role and action
+- **AND** they do not read the client's `accountOwner`

@@ -1,0 +1,43 @@
+{
+  "$comment": "crm-setup-set-and-external-key: externalKey and externalSystem on lead and ticket, so an import from another tool can be repeated without duplicates and a record is found by its old key. Optional and additive. Named to merge after the ticket-reporter and lead-closed-at fragments so its versions win: ticket 1.26.0 -> 1.27.0, lead 1.18.0 -> 1.19.0.",
+  "components": {
+    "schemas": {
+      "lead": {
+        "slug": "lead",
+        "version": "1.19.0",
+        "properties": {
+          "externalKey": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "External key",
+            "description": "The record's key in the tool it was imported from, such as SALES-12. Together with the external system it identifies the source record, so a repeated import updates instead of duplicating."
+          },
+          "externalSystem": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "External system",
+            "description": "The name of the tool the record was imported from. Empty for a record made in Pipelinq."
+          }
+        }
+      },
+      "ticket": {
+        "slug": "ticket",
+        "version": "1.27.0",
+        "properties": {
+          "externalKey": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "External key",
+            "description": "The record's key in the tool it was imported from, such as SALES-12. Together with the external system it identifies the source record, so a repeated import updates instead of duplicating."
+          },
+          "externalSystem": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "External system",
+            "description": "The name of the tool the record was imported from. Empty for a record made in Pipelinq."
+          }
+        }
+      }
+    }
+  }
+}

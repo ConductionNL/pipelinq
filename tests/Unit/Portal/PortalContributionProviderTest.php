@@ -514,6 +514,28 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testClientComplaintsAreFieldProjected()
 
 	/**
+	 * Scenario: a contact reads the organisation's team at the supplier.
+	 *
+	 * The clientOrganisation collection carries the portal team (board
+	 * conduction/PtHome 'Je team bij Conduction'), written for the client on
+	 * purpose, and still keeps the back-office account owner behind.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-its-team-at-the-supplier
+	 */
+	public function testClientOrganisationCarriesThePortalTeam(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$organisation = $this->indexById($manifest['collections'])['clientOrganisation'];
+		$this->assertSame(['name', 'address', 'email', 'portalTeam'], $organisation['fields']);
+		foreach (['accountOwner', 'lifecycleStage', 'segment', 'notes', 'churnRisk'] as $field) {
+			$this->assertNotContains($field, $organisation['fields'], "Projection must never expose '{$field}'");
+		}
+	}//end testClientOrganisationCarriesThePortalTeam()
+
+	/**
 	 * Scenario: the resident reads the handler's message on a request or complaint.
 	 *
 	 * A handler writes `customerMessage` on a ticket for the resident to read,
@@ -612,9 +634,10 @@ final class PortalContributionProviderTest extends TestCase {
 
 				// Field-projected collections: every whitelisted read field must
 				// exist on the schema, else projection silently drops a column.
+				// The two envelope moments portaliq keeps on request are no schema property.
 				foreach (($collection['fields'] ?? []) as $field) {
 					$this->assertContains($field,
-						$schemaProperties[$schema],
+						[...$schemaProperties[$schema], '@self.updated', '@self.created'],
 						"Projected field '{$field}' must exist on schema '{$schema}'"
 					);
 				}
@@ -1314,6 +1337,13 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertContains('handlerName', $requests['fields']);
 		$this->assertContains('handlerName', $requests['detail']['fields']);
 		$this->assertSame(['label' => 'Behandelaar'], $requests['fieldConfigs']['handlerName']);
+		$this->assertContains(['field' => 'handlerName', 'label' => 'Behandelaar', 'render' => 'user'], $requests['columns']);
+
+		// The counted sentences above the tickets table (board conduction/PtTickets).
+		$this->assertSame(expected: '{count} open.', actual: $requests['lead'][0]['many']);
+		$this->assertSame(expected: ['awaiting_customer'], actual: $requests['lead'][1]['where']['values']);
+		$this->assertSame(expected: 'Alles binnen de afgesproken tijd.', actual: $requests['lead'][2]['none']);
+		$this->assertSame(expected: 'agreement.state', actual: $requests['lead'][2]['where'][1]['field']);
 
 		// The ticket number the organisation quotes (client-request-reference), first in the card.
 		$this->assertContains(needle: 'reference', haystack: $requests['fields']);
@@ -1325,6 +1355,16 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertNotContains('slaStatus', $requests['fields']);
 		$this->assertContains(['field' => 'agreement', 'label' => 'Afspraak', 'render' => 'meter'], $requests['columns']);
 		$this->assertContains('agreement', $requests['detail']['fields']);
+
+		// Board conduction/PtTickets: 'Laatste update' and 'Behandelaar' after 'Afspraak'; of the
+		// envelope only the update moment is asked for, never `@self` whole.
+		$this->assertContains('@self.updated', $requests['fields']);
+		$this->assertNotContains('@self', $requests['fields']);
+		$this->assertSame(
+			['agreement', '@self.updated', 'handlerName'],
+			array_slice(array_column($requests['columns'], 'field'), -3)
+		);
+		$this->assertContains(['field' => '@self.updated', 'label' => 'Laatste update', 'render' => 'recent'], $requests['columns']);
 
 		$customer = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
 		$this->assertIsArray($customer);
