@@ -208,7 +208,7 @@ function button(wrapper, text) {
 describe('LeadCreateDialog', () => {
 	it('enables Create once the form is valid, saves the lead and opens it', async () => {
 		const { wrapper, router } = mountWithRouter(dialogs.LeadCreateDialog)
-		expect(wrapper.find('.dialog').attributes('data-name')).toBe('New Lead')
+		expect(wrapper.find('.dialog').attributes('data-name')).toBe('New lead')
 		expect(button(wrapper, 'Create').attributes('disabled')).toBeDefined()
 		const leadForm = wrapper.findComponent({ name: 'LeadForm' })
 		leadForm.vm.$emit('update:valid', true)

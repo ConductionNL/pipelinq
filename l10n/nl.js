@@ -2470,7 +2470,6 @@ OC.L10N.register(
         "New": "Nieuw",
         "New AVG request": "Nieuw AVG-verzoek",
         "New Client": "Nieuwe klant",
-        "New Lead": "Nieuwe lead",
         "New PIN (optional, 4–6 digits)": "Nieuwe PIN (optioneel, 4–6 cijfers)",
         "New POS role": "Nieuwe POS-rol",
         "New POS staff member": "Nieuwe POS-medewerker",
