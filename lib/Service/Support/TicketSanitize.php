@@ -24,8 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Support;
 
-use DateTimeImmutable;
-use Exception;
+use OCA\Pipelinq\Util\IsoDateTimes;
 
 /**
  * Repairs OpenRegister's read-side date-time artefacts before a ticket write.
@@ -33,6 +32,8 @@ use Exception;
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
 trait TicketSanitize {
+
+	use IsoDateTimes;
 
 	/**
 	 * Repair OpenRegister's read-side artefacts before a write.
@@ -54,20 +55,6 @@ trait TicketSanitize {
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
 	 */
 	public function sanitizeForSave(array $payload): array {
-		foreach (self::DATE_TIME_FIELDS as $field) {
-			$value = ($payload[$field] ?? null);
-			if (is_string($value) === false || $value === '') {
-				continue;
-			}
-
-			try {
-				$payload[$field] = (new DateTimeImmutable($value))->format('c');
-			} catch (Exception $e) {
-				// Not an instant — leave it for schema validation to reject.
-				continue;
-			}
-		}
-
-		return $payload;
+		return self::isoDateTimes(payload: $payload, fields: self::DATE_TIME_FIELDS);
 	}//end sanitizeForSave()
 }//end trait

@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Util\FirstAdminUser;
+use OCA\Pipelinq\Util\JsonSerializableToArray;
 use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -43,6 +44,8 @@ use Throwable;
  * @spec openspec/changes/requests-municipality-per-contact/specs/served-municipality/spec.md
  */
 class TicketMunicipalityBackfillService {
+
+	use JsonSerializableToArray;
 	use FirstAdminUser;
 
 
@@ -183,7 +186,7 @@ class TicketMunicipalityBackfillService {
 
 		$objects = [];
 		foreach ($rows as $row) {
-			$objects[] = self::toArray(row: $row);
+			$objects[] = ($this->toArray(row: $row) ?? []);
 		}
 
 		return $objects;
@@ -239,25 +242,4 @@ class TicketMunicipalityBackfillService {
 		return '';
 	}//end reference()
 
-	/**
-	 * A found object as an array.
-	 *
-	 * @param mixed $row The object.
-	 *
-	 * @return array<string, mixed> Its data.
-	 */
-	private static function toArray(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		if (($row instanceof \JsonSerializable) === true) {
-			$data = $row->jsonSerialize();
-			if (is_array($data) === true) {
-				return $data;
-			}
-		}
-
-		return [];
-	}//end toArray()
 }//end class

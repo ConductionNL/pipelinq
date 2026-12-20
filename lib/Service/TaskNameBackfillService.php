@@ -26,12 +26,12 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use DateTimeImmutable;
-use Exception;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\TaskNameBackfillServiceInterface;
 use OCA\Pipelinq\Util\FirstAdminUser;
+use OCA\Pipelinq\Util\IsoDateTimes;
+use OCA\Pipelinq\Util\JsonSerializableToArray;
 use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -55,6 +55,10 @@ use Throwable;
  * @spec openspec/specs/repair-steps/spec.md#requirement-existing-tasks-are-named-after-their-subject-without-telling-anyone
  */
 class TaskNameBackfillService implements TaskNameBackfillServiceInterface {
+
+	use JsonSerializableToArray;
+
+	use IsoDateTimes;
 	use FirstAdminUser;
 
 	/**
@@ -207,7 +211,7 @@ class TaskNameBackfillService implements TaskNameBackfillServiceInterface {
 	 * @return string 'named', 'skipped', 'failed' or 'scope-inactive'.
 	 */
 	private function nameTask(mixed $row, array $target): string {
-		$task = $this->toArray(row: $row);
+		$task = ($this->toArray(row: $row) ?? []);
 		$uuid = (string)($task['@self']['id'] ?? $task['id'] ?? '');
 		if ($uuid === '' || $this->needsName(task: $task, uuid: $uuid) === false) {
 			return 'skipped';
@@ -234,7 +238,7 @@ class TaskNameBackfillService implements TaskNameBackfillServiceInterface {
 		$uuid = (string)($task['@self']['id'] ?? $task['id'] ?? '');
 		$payload = $task;
 		unset($payload['@self']);
-		$payload = $this->normaliseDateTimes(payload: $payload);
+		$payload = self::isoDateTimes(payload: $payload, fields: self::DATE_TIME_FIELDS);
 
 		try {
 			$this->objectService->saveObject(
@@ -283,52 +287,4 @@ class TaskNameBackfillService implements TaskNameBackfillServiceInterface {
 		return trim($name) === '' || $name === $uuid;
 	}//end needsName()
 
-	/**
-	 * Put the date-time properties back into ISO 8601.
-	 *
-	 * Only reshapes a value that parses as an instant; anything else is left
-	 * for schema validation, so a genuinely bad value still fails.
-	 *
-	 * @param array<string, mixed> $payload The task fields.
-	 *
-	 * @return array<string, mixed> The fields with ISO date-times.
-	 */
-	private function normaliseDateTimes(array $payload): array {
-		foreach (self::DATE_TIME_FIELDS as $field) {
-			$value = ($payload[$field] ?? null);
-			if (is_string($value) === false || $value === '') {
-				continue;
-			}
-
-			try {
-				$payload[$field] = (new DateTimeImmutable($value))->format('c');
-			} catch (Exception $e) {
-				continue;
-			}
-		}
-
-		return $payload;
-	}//end normaliseDateTimes()
-
-	/**
-	 * Coerce an OpenRegister row into a plain array.
-	 *
-	 * @param mixed $row The row as returned by the object service.
-	 *
-	 * @return array<string, mixed> The row data, empty when unusable.
-	 */
-	private function toArray(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		if (($row instanceof \JsonSerializable) === true) {
-			$data = $row->jsonSerialize();
-			if (is_array($data) === true) {
-				return $data;
-			}
-		}
-
-		return [];
-	}//end toArray()
 }//end class
