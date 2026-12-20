@@ -22,6 +22,7 @@ A `campaign` object MUST carry a name, a goal, a `utmCampaign` slug, a `utmSourc
 #### Scenario: A source outside the vocabulary is refused
 - **WHEN** a campaign is saved with `utmSource` `Beurs`
 - **THEN** the write is refused with `unknown_utm_source`, and the response names `Beurs` and the configured vocabulary
+@e2e exclude covered by CampaignServiceTest::testRefusesASourceOutsideTheVocabulary (phpunit): the save answers unknown_utm_source with the value Beurs and the allowed list, returns no campaign and writes none (mutation-checked on the vocabulary check)
 
 #### Scenario: The Campaigns page lists the seeded campaign
 - **WHEN** a marketer opens the Campaigns page under Marketing
