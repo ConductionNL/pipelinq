@@ -20,6 +20,7 @@ A `campaign` object MUST carry a name, a goal, a `utmCampaign` slug, a `utmSourc
 - **THEN** its `utmCampaign` is `webinar-ai-voor-gemeenten` both times
 
 #### Scenario: A source outside the vocabulary is refused
+@e2e exclude covered by CampaignServiceTest::testRefusesASourceOutsideTheVocabulary and CampaignControllerTest::testAnUnknownSourceIsRefusedWithTheValueAndTheAllowedList (phpunit): saving utmSource 'Beurs' answers unknown_utm_source with the value and the configured sources and stores no campaign; the endpoint answers 422 carrying error, value and allowed
 - **WHEN** a campaign is saved with `utmSource` `Beurs`
 - **THEN** the write is refused with `unknown_utm_source`, and the response names `Beurs` and the configured vocabulary
 @e2e exclude covered by CampaignServiceTest::testRefusesASourceOutsideTheVocabulary (phpunit): saving utmSource Beurs is refused with unknown_utm_source, names Beurs and the allowed vocabulary, and stores no campaign

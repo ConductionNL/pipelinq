@@ -18,6 +18,7 @@ A post SHALL have one body that applies everywhere and an optional variant per n
 
 
 #### Scenario: A variant longer than its network allows is refused before approval
+@e2e exclude covered by SocialPostServiceTest::testAVariantOverTheNetworkLimitIsRefusedAtApproval (phpunit): submitting a post whose x variant is 400 characters answers 'The text for x is 400 characters and x accepts 280.' and the post stays a draft
 
 - **GIVEN** a post whose `x` variant is longer than X accepts
 - **WHEN** the marketer submits it for approval

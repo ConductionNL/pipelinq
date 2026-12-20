@@ -64,6 +64,7 @@ The customer portal admin tab MUST list every stored portal tenant with its name
 - AND the first portal's form is open below the list
 
 #### Scenario: A non-admin asks for the list
+@e2e exclude covered by PortalAdminControllerTest::testTenantsRefusesANonAdmin (phpunit): a non-admin's GET of the tenant list answers 403 and the body carries no tenants
 - GIVEN a logged-in user who is not an administrator
 - WHEN they request `GET /portal/api/admin/tenants`
 - THEN the answer is 403 and lists nothing

@@ -66,5 +66,6 @@ Describes, after the fact (spec round of 2026-10-07), how pipelinq decides who m
 
 #### Scenario: Nobody but admins before a group is set
 @e2e exclude covered by ExportAnalystAccessScenarioTest::testNobodyButAdminsBeforeAGroupIsSet (phpunit): with export_analyst_group empty a non-admin gets 403 from ExportRunController::listRuns and the runs are never read; an admin gets the history
+@e2e exclude covered by ExportAccessPolicyTest::testWithoutAnAnalystGroupOnlyAdminsAreAllowed and ExportRunControllerTest::testListRunsForbiddenForNonAdmin (phpunit): with export_analyst_group unset a non-admin is not an export admin and no group lookup happens; the run history endpoint answers such a caller 403
 - WHEN `export_analyst_group` is empty and an authenticated user who is not an admin opens the export run history
 - THEN the system MUST refuse the request
