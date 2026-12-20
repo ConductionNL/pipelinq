@@ -148,14 +148,7 @@ export function defaultCriteriaSet() {
  * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
  */
 export function criteriaSetFrom(stored) {
-	let data = stored
-	if (typeof stored === 'string') {
-		try {
-			data = JSON.parse(stored)
-		} catch {
-			data = null
-		}
-	}
+	const data = parseStoredSet(stored)
 	const defaults = defaultCriteriaSet()
 	if (!data || typeof data !== 'object' || !Array.isArray(data.criteria)) {
 		return defaults
@@ -168,10 +161,7 @@ export function criteriaSetFrom(stored) {
 	return {
 		criteria: defaults.criteria.map((d) => ({
 			id: d.id,
-			enabled:
-				typeof given[d.id]?.enabled === 'boolean'
-					? given[d.id].enabled
-					: d.enabled,
+			enabled: booleanOr(given[d.id]?.enabled, d.enabled),
 			points: Number.isInteger(given[d.id]?.points)
 				? given[d.id].points
 				: d.points,
@@ -185,6 +175,34 @@ export function criteriaSetFrom(stored) {
 			? data.qualifiedFrom
 			: defaults.qualifiedFrom,
 	}
+}
+
+/**
+ * Parse a stored criteria set that may still be JSON text.
+ *
+ * @param {(string|object|null|undefined)} stored The stored value.
+ * @return {(object|null|undefined)} The parsed value, or null when the text is not JSON.
+ */
+function parseStoredSet(stored) {
+	if (typeof stored !== 'string') {
+		return stored
+	}
+	try {
+		return JSON.parse(stored)
+	} catch {
+		return null
+	}
+}
+
+/**
+ * A boolean as given, otherwise the fallback.
+ *
+ * @param {(boolean|undefined|null|string|number)} value The stored value.
+ * @param {boolean} fallback The default.
+ * @return {boolean} The answer.
+ */
+function booleanOr(value, fallback) {
+	return typeof value === 'boolean' ? value : fallback
 }
 
 /**
@@ -209,23 +227,8 @@ function isWholeUpTo(value, max) {
  * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
  */
 export function criteriaSetProblems(form) {
-	let criteria = ''
-	if (form.criteria.some((c) => !isWholeUpTo(c.points, 100))) {
-		criteria = 'Points are a whole number from 0 to 100.'
-	} else if (
-		form.criteria
-			.filter((c) => c.enabled)
-			.reduce((sum, c) => sum + Number(c.points), 0) > 100
-	) {
-		criteria = 'The criteria that are on add more than 100 points together.'
-	}
-	const threshold = String(form.valueThreshold ?? '').trim()
-	const valueThreshold =
-		threshold !== ''
-		&& Number.isFinite(Number(threshold))
-		&& Number(threshold) >= 0
-			? ''
-			: 'The value threshold is an amount of 0 or more.'
+	const criteria = criteriaProblem(form.criteria)
+	const valueThreshold = thresholdProblem(form.valueThreshold)
 	const qualifiedFrom = isWholeUpTo(form.qualifiedFrom, 100)
 		? ''
 		: 'Qualified from is a whole number from 0 to 100.'
@@ -234,6 +237,39 @@ export function criteriaSetProblems(form) {
 		qualifiedFrom,
 		first: criteria || valueThreshold || qualifiedFrom,
 	}
+}
+
+/**
+ * The first problem in the criteria rows, or an empty string.
+ *
+ * @param {Array<{enabled: boolean, points: (string|number)}>} criteria The rows.
+ * @return {string} The message, or ''.
+ */
+function criteriaProblem(criteria) {
+	if (criteria.some((c) => !isWholeUpTo(c.points, 100))) {
+		return 'Points are a whole number from 0 to 100.'
+	}
+	const total = criteria
+		.filter((c) => c.enabled)
+		.reduce((sum, c) => sum + Number(c.points), 0)
+	return total > 100
+		? 'The criteria that are on add more than 100 points together.'
+		: ''
+}
+
+/**
+ * The problem with the typed value threshold, or an empty string.
+ *
+ * @param {(string|number|null|undefined)} value The typed text.
+ * @return {string} The message, or ''.
+ */
+function thresholdProblem(value) {
+	const threshold = String(value ?? '').trim()
+	const valid =
+		threshold !== ''
+		&& Number.isFinite(Number(threshold))
+		&& Number(threshold) >= 0
+	return valid ? '' : 'The value threshold is an amount of 0 or more.'
 }
 
 /**
