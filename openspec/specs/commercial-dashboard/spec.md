@@ -75,6 +75,7 @@ user, returning a static error envelope (never the raw exception)
 on invalid period (400) or OpenRegister outage (500).
 
 #### Scenario: Endpoint returns the commercial overview
+@e2e exclude covered by tests/Unit/Service/CommercialAnalyticsServiceTest.php::testCommercialOverviewComputesFigures (phpunit)
 
 - **GIVEN** an authenticated user
 - **WHEN** they GET `/api/analytics/commercial?period=month`
