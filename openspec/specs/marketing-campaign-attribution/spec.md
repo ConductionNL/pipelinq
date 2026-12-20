@@ -82,6 +82,7 @@ A daily `SearchConsoleImportJob` MUST pull the last three days of `searchanalyti
 #### Scenario: The key is never echoed back
 - **WHEN** an admin saves a service account key through `PUT /api/settings`
 - **THEN** the response and every later `GET /api/settings` carry `search.gsc.service_account_key_set` = `true` and no `search.gsc.service_account_key`
+@e2e exclude covered by SettingsServiceSecretsTest::testAKeyIsStoredSensitiveAndNeverEchoedBack (phpunit): the settings service answers the PUT and every GET with the _set flag and without the key (mutation-checked)
 
 ### Requirement: Marketing traffic settings
 

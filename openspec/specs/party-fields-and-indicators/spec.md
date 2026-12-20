@@ -60,6 +60,7 @@ passers dimpact-zac (Betrokkenen, `docs/user-manual-features.md`) and itop.
   "agressie-registratie" value set by a KCC supervisor
 - **WHEN** both are read
 - **THEN** each names the source that set it
+@e2e exclude covered by PartyIndicatorServiceTest::testTheSourceOfAFlagIsRecorded (phpunit)
 
 #### Scenario: A lifted indicator stops applying on its own date
 - **GIVEN** an indicator value with a `validUntil` of yesterday

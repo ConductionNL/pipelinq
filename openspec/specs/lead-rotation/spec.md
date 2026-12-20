@@ -27,13 +27,14 @@ they are under their 30-day cap. The lead SHALL record why it was assigned.
 - GIVEN Anna has reached her cap of 10 leads in 30 days and Bram has 4
 - WHEN a new Solar lead arrives
 - THEN it is assigned to Bram
+@e2e exclude covered by LeadRotationServiceTest::testACappedColleagueIsPassedOver (phpunit)
 
 #### Scenario: A lead made with an assignee is left alone
 
 - GIVEN a sales rep creates a lead and assigns it to themselves
 - WHEN the lead is saved
 - THEN its assignee is still that sales rep
-@e2e exclude covered by LeadRotationServiceTest::testALeadWithAnAssigneeIsLeftAlone (phpunit): a lead that already has an assignee is not reassigned and no routing lookup is made
+@e2e exclude covered by LeadRotationServiceTest::testALeadWithAnAssigneeIsLeftAlone (phpunit): the rotation answers null and asks the routing for nobody, so the rep stays
 
 ### Requirement: A colleague can pause their share (REQ-LRT-002)
 

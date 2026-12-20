@@ -289,6 +289,7 @@ The system MUST provide predefined note templates for common CRM interaction pat
 #### Scenario: Shipped templates
 - **GIVEN** no admin has saved note templates
 - **THEN** Eerste contact (all, call), Terugbelgesprek (all, call), Klachtafhandeling (client, note), Kwalificatiegesprek (lead, call) and Voorstel verstuurd (lead, email) MUST be available
+@e2e exclude covered by tests/vitest/noteTemplates.spec.js 'gives the shipped templates while nothing is configured' (vitest): the five names with their audience and kind
 
 #### Scenario: Custom templates managed by admin
 - **GIVEN** an admin user opens the Algemeen tab of the Pipelinq admin page

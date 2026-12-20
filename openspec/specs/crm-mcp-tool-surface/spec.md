@@ -270,6 +270,7 @@ discipline). A denied write SHALL return `forbidden`, an invalid call
   `ticketType=contactmoment` via `TicketService::save()`, so date-time fields are
   normalised and the discriminator is forced
 - **AND** returns the created ticket UUID
+@e2e exclude covered by TicketServiceTest::testLogContactmomentWritesTicketAndReturnsUuid (phpunit)
 
 #### Scenario: Write denied by RBAC
 

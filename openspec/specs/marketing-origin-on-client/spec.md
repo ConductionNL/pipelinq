@@ -25,6 +25,7 @@ new submission. ContactDetail and ClientDetail SHALL show both.
 - GIVEN a contact whose first touch is campaign voorjaar
 - WHEN the contact submits another form from campaign najaar
 - THEN the first touch still says voorjaar and the last touch says najaar
+@e2e exclude covered by SubmissionTouchRecorderTest::testALaterSubmitChangesOnlyTheLastTouch (phpunit)
 
 ### Requirement: Every submission is listed on the record (REQ-MOC-002)
 

@@ -203,6 +203,7 @@ The manifest SHALL declare `setup.dismissAction: dismiss-setup`. The `dismiss-se
 - THEN only `setup_dismissed_version` SHALL be written
 - AND the organisation step SHALL still report `done: false`
 
+@e2e exclude covered by SetupControllerDismissTest::testClosingTheWizardOverwritesNoChoice (phpunit)
 
 #### Scenario: The admin card still opens the wizard
 

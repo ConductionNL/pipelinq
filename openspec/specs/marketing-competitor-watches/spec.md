@@ -52,6 +52,7 @@ A `competitorWatch.kind` MUST be one of `rss`, `sitemap`, `page`, `fediverse` or
 
 - **WHEN** an HTML error page is parsed as a feed
 - **THEN** the result is `unparsable` and no entries are claimed
+@e2e exclude covered by FeedWatchReaderTest::testANonXmlBodyIsUnparsable (phpunit): parse() answers null, not an empty list
 
 ### Requirement: A sitemap watch reports new and changed locations
 

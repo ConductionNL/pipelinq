@@ -20,6 +20,7 @@ SHALL leave the count unchanged.
 - WHEN its third run in a row ends as failed
 - THEN the job is no longer enabled
 - AND the job records the reason "Switched off after 3 failed runs in a row" and the time
+@e2e exclude covered by ExportJobSwitchOffTest::testTheThirdFailureSwitchesTheJobOffAndNotifiesOnce (phpunit)
 
 #### Scenario: A successful run resets the count
 
@@ -27,12 +28,14 @@ SHALL leave the count unchanged.
 - WHEN its next run succeeds
 - THEN the job's failure count is 0
 - AND the job stays enabled
+@e2e exclude covered by ExportJobSwitchOffTest::testTheRunOutcomeSetsTheCount with data set 'succeeded resets' (phpunit)
 
 #### Scenario: A partial run neither counts nor resets
 
 - GIVEN an export job whose last two runs failed
 - WHEN its next run ends as partial
 - THEN the job's failure count is still 2
+@e2e exclude covered by ExportJobSwitchOffTest::testTheRunOutcomeSetsTheCount with data set 'partial leaves it' and ExportJobSwitchOffTest::testAPartialRunAtTheThresholdLeavesTheJobOn (phpunit)
 
 ### Requirement: Administrators are told once when a job is switched off (REQ-EFS-002)
 
@@ -47,6 +50,7 @@ failed runs and the last error message.
 - THEN one notification reads that "Leads and pipeline value" was switched off after 3 failed runs
 - AND it shows the last error "connection refused"
 - AND it links to the BI export page
+@e2e exclude covered by NotifierExportSwitchOffTest::testTheNotificationNamesTheJobTheFailuresAndTheError (phpunit)
 
 #### Scenario: No repeat while the job is off
 
@@ -75,6 +79,7 @@ and reset the count.
 - WHEN an administrator switches it on
 - THEN the job is enabled with a failure count of 0 and no reason
 - AND the scheduler enqueues its next run when it is due
+@e2e exclude covered by ExportJobSwitchOffTest::testSwitchingOnStartsOver (phpunit): the scheduler's next run is the job's nextRunAt, which is set
 
 ### Requirement: An administrator sets the threshold (REQ-EFS-004)
 
@@ -87,6 +92,7 @@ and the default SHALL be 3.
 - GIVEN an administrator sets the threshold to 1
 - WHEN an enabled job's next run fails
 - THEN the job is switched off after that one run
+@e2e exclude covered by ExportJobSwitchOffTest::testAStricterThresholdSwitchesOffAfterOneFailure (phpunit)
 
 #### Scenario: An out-of-range value is refused
 
@@ -94,3 +100,5 @@ and the default SHALL be 3.
 - WHEN an administrator enters 0 and saves
 - THEN the value is refused with "Enter a number from 1 to 10"
 - AND the threshold stays as it was
+
+@e2e exclude covered by SettingsServiceExportThresholdTest::testAValueOutOfRangeIsRefused (phpunit): the refusal is 'Enter a number from 1 to 10' and the stored threshold stays

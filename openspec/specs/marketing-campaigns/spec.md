@@ -46,6 +46,7 @@ A blast that belongs to no campaign MUST be decorated exactly as it is today. Re
 
 - **WHEN** the campaign sets `utmSource` and nothing else
 - **THEN** `utm_source` is the campaign's, and `utm_medium` and `utm_campaign` keep their per-blast values
+@e2e exclude covered by CampaignLinkDecoratorTest::testAPartialCampaignFallsBackPerParameter (phpunit)
 
 #### Scenario: A blast without a campaign is unchanged
 
