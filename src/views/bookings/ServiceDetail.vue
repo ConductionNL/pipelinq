@@ -324,18 +324,17 @@ import {
 	CnStatusBadge,
 	CnTab,
 	CnTabs,
-	useObjectSubscription,
 } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
-import { computed } from 'vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
 import PencilOutline from 'vue-material-design-icons/PencilOutline.vue'
 import ServiceStepsEditor from '../../components/bookings/ServiceStepsEditor.vue'
 import DeleteServiceDialog from '../../dialogs/DeleteServiceDialog.vue'
 import ServiceForm from './ServiceForm.vue'
 import { bookingCurrency } from '../../components/bookings/bookingFormat.js'
+import { useLiveDetailObject } from '../../composables/useLiveDetailObject.js'
 import { stepAmount } from '../../services/serviceSteps.js'
 import { useObjectStore } from '../../store/modules/object.js'
 import {
@@ -469,29 +468,17 @@ export default {
 	},
 
 	/**
-	 * Live updates for the viewed service (or-object-{uuid} via the
-	 * nc-vue liveUpdatesPlugin, default-on since beta.212). Events are
-	 * refetch hints — the plugin re-runs fetchObject('appointmentService', id)
-	 * into the same store cache serviceData renders from. Re-scopes on
-	 * id change, releases on unmount, skips the create archetype.
+	 * Live updates for the viewed service; see useLiveDetailObject.
 	 *
 	 * @param {object} props Component props
 	 * @return {object} Empty — the subscription is side-effect only
 	 * @spec openspec/specs/realtime-updates-ui/spec.md
 	 */
 	setup(props) {
-		const objectStore = useObjectStore()
-		const liveObjectId = computed(() =>
-			props.id && props.id !== 'new' ? props.id : null,
-		)
-		useObjectSubscription(objectStore, 'appointmentService', liveObjectId, {
-			enabled: computed(() =>
-				Boolean(
-					liveObjectId.value && objectStore.objectTypeRegistry?.service,
-				),
-			),
+		return useLiveDetailObject(props, {
+			objectType: 'appointmentService',
+			registryKey: 'service',
 		})
-		return {}
 	},
 
 	data() {
