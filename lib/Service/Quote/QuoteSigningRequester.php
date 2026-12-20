@@ -304,9 +304,9 @@ class QuoteSigningRequester {
 	 *
 	 * @param string $quoteId The quote.
 	 *
-	 * @return object|null
+	 * @return object
 	 */
-	private function provenanceOf(string $quoteId): ?object {
+	private function provenanceOf(string $quoteId): object {
 		return self::instantiate(
 			class: self::PROVENANCE,
 			args: [

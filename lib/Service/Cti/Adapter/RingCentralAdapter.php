@@ -49,7 +49,7 @@ class RingCentralAdapter implements CtiAdapterInterface, PresenceSubscribingInte
 	 *
 	 * @var string
 	 */
-	private const LABEL = 'RingCentral';
+	protected const LABEL = 'RingCentral';
 
 	/**
 	 * Normalised event type per party status code (lower-cased).

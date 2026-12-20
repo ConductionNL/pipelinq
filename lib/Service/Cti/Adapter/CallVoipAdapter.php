@@ -48,7 +48,7 @@ class CallVoipAdapter implements CtiAdapterInterface {
 	 *
 	 * @var string
 	 */
-	private const LABEL = 'CallVoip';
+	protected const LABEL = 'CallVoip';
 
 
 	/**

@@ -48,7 +48,7 @@ class AsteriskAdapter implements CtiAdapterInterface {
 	 *
 	 * @var string
 	 */
-	private const LABEL = 'Asterisk';
+	protected const LABEL = 'Asterisk';
 
 	/**
 	 * Presence value per Asterisk device state.

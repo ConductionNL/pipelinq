@@ -128,7 +128,7 @@ class QuoteSigningConcludedListener implements IEventListener {
 	private static function fieldsOf(Event $event): array {
 		$fields = [];
 		foreach (self::GETTERS as $method) {
-			$fields[$method] = (string) ($event->{$method}() ?? '');
+			$fields[$method] = (string) (call_user_func([$event, $method]) ?? '');
 		}
 
 		return $fields;
