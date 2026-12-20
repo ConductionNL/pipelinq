@@ -39,7 +39,6 @@ use OCA\Pipelinq\Kernel\Contracts\WooRequestConversionServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCP\IL10N;
 use OCP\IURLGenerator;
-use OCP\WorkflowEngine\IManager;
 use Override;
 use RuntimeException;
 
@@ -49,6 +48,8 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
  */
 class ConvertTicketToRequestNode implements ICallFlowNode {
+
+	use HandoverNodeShell;
 
 	/**
 	 * The node type.
@@ -79,16 +80,6 @@ class ConvertTicketToRequestNode implements ICallFlowNode {
 	}//end __construct()
 
 	/**
-	 * The node type.
-	 *
-	 * @return string
-	 */
-	#[Override]
-	public function getId(): string {
-		return self::TYPE;
-	}//end getId()
-
-	/**
 	 * The palette name.
 	 *
 	 * @return string
@@ -107,41 +98,6 @@ class ConvertTicketToRequestNode implements ICallFlowNode {
 	public function getDescription(): string {
 		return $this->l10n->t('Start a Woo request in the case app for a question about a dossier, and mark the question converted.');
 	}//end getDescription()
-
-	/**
-	 * The palette icon.
-	 *
-	 * @return string
-	 */
-	#[Override]
-	public function getIcon(): string {
-		return $this->urls->imagePath('core', 'actions/external.svg');
-	}//end getIcon()
-
-	/**
-	 * Available in admin and personal flows; a run acts for the person who started it.
-	 *
-	 * @param int $scope The workflow scope.
-	 *
-	 * @return bool
-	 */
-	#[Override]
-	public function isAvailableForScope(int $scope): bool {
-		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
-	}//end isAvailableForScope()
-
-	/**
-	 * The node takes no configuration.
-	 *
-	 * @param array $config The step's configuration.
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) — $config required by ICallFlowNode; this node takes no configuration
-	 */
-	#[Override]
-	public function validateConfig(array $config): void {
-	}//end validateConfig()
 
 	/**
 	 * Convert each item's ticket; each item leaves with its `caseReference`.

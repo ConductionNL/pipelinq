@@ -39,7 +39,6 @@ use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Service\Handover\SemanticHandover;
 use OCP\IL10N;
 use OCP\IURLGenerator;
-use OCP\WorkflowEngine\IManager;
 use Override;
 use RuntimeException;
 
@@ -49,6 +48,8 @@ use RuntimeException;
  * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-contract-to-invoicing-handoff-emit
  */
 class SendContractToInvoicingNode implements ICallFlowNode {
+
+	use HandoverNodeShell;
 
 	/**
 	 * The node type.
@@ -72,16 +73,6 @@ class SendContractToInvoicingNode implements ICallFlowNode {
 	}//end __construct()
 
 	/**
-	 * The node type.
-	 *
-	 * @return string
-	 */
-	#[Override]
-	public function getId(): string {
-		return self::TYPE;
-	}//end getId()
-
-	/**
 	 * The palette name.
 	 *
 	 * @return string
@@ -100,41 +91,6 @@ class SendContractToInvoicingNode implements ICallFlowNode {
 	public function getDescription(): string {
 		return $this->l10n->t('Hand a running contract over to the invoicing app, and note the invoice on the contract.');
 	}//end getDescription()
-
-	/**
-	 * The palette icon.
-	 *
-	 * @return string
-	 */
-	#[Override]
-	public function getIcon(): string {
-		return $this->urls->imagePath('core', 'actions/external.svg');
-	}//end getIcon()
-
-	/**
-	 * Available in admin and personal flows; a run acts for the person who started it.
-	 *
-	 * @param int $scope The workflow scope.
-	 *
-	 * @return bool
-	 */
-	#[Override]
-	public function isAvailableForScope(int $scope): bool {
-		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
-	}//end isAvailableForScope()
-
-	/**
-	 * The node takes no configuration.
-	 *
-	 * @param array $config The step's configuration.
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) — $config required by ICallFlowNode; this node takes no configuration
-	 */
-	#[Override]
-	public function validateConfig(array $config): void {
-	}//end validateConfig()
 
 	/**
 	 * Send each item's contract; each item leaves with its `invoiceReference`.

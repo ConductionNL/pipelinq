@@ -39,7 +39,6 @@ use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Service\Handover\SemanticHandover;
 use OCP\IL10N;
 use OCP\IURLGenerator;
-use OCP\WorkflowEngine\IManager;
 use Override;
 use RuntimeException;
 
@@ -49,6 +48,8 @@ use RuntimeException;
  * @spec openspec/specs/request-management/spec.md#requirement-request-to-case-conversion-v1
  */
 class ConvertRequestToCaseNode implements ICallFlowNode {
+
+	use HandoverNodeShell;
 
 	/**
 	 * The node type.
@@ -72,16 +73,6 @@ class ConvertRequestToCaseNode implements ICallFlowNode {
 	}//end __construct()
 
 	/**
-	 * The node type.
-	 *
-	 * @return string
-	 */
-	#[Override]
-	public function getId(): string {
-		return self::TYPE;
-	}//end getId()
-
-	/**
 	 * The palette name.
 	 *
 	 * @return string
@@ -100,41 +91,6 @@ class ConvertRequestToCaseNode implements ICallFlowNode {
 	public function getDescription(): string {
 		return $this->l10n->t('Hand a request over to the case app as a new case, and note the case on the request.');
 	}//end getDescription()
-
-	/**
-	 * The palette icon.
-	 *
-	 * @return string
-	 */
-	#[Override]
-	public function getIcon(): string {
-		return $this->urls->imagePath('core', 'actions/external.svg');
-	}//end getIcon()
-
-	/**
-	 * Available in admin and personal flows; a run acts for the person who started it.
-	 *
-	 * @param int $scope The workflow scope.
-	 *
-	 * @return bool
-	 */
-	#[Override]
-	public function isAvailableForScope(int $scope): bool {
-		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
-	}//end isAvailableForScope()
-
-	/**
-	 * The node takes no configuration.
-	 *
-	 * @param array $config The step's configuration.
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) — $config required by ICallFlowNode; this node takes no configuration
-	 */
-	#[Override]
-	public function validateConfig(array $config): void {
-	}//end validateConfig()
 
 	/**
 	 * Convert each item's request; each item leaves with its `caseReference`.
