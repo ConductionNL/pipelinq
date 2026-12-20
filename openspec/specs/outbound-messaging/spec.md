@@ -90,6 +90,7 @@ The system MUST expose an authenticated send endpoint (`messaging#send`, POST `/
 
 - **WHEN** a user without access to the contact's register objects calls the send endpoint
 - **THEN** the request MUST be rejected before any adapter is invoked
+@e2e exclude covered by MessagingControllerTest::testSendUnauthorizedContactRejectedBeforeDispatch (phpunit): a caller who cannot load the contact through the register gets 404 not-found and MessagingService::send is never called (mutation-checked on the guard)
 
 
 ### Requirement: REQ-OM-005 — Consent gating and recording
