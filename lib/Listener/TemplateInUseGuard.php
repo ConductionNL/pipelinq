@@ -135,7 +135,7 @@ class TemplateInUseGuard implements IEventListener {
 	private function scheduledMailingUsing(string $templateId): ?string {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'blast_schema', '');
-		if ($templateId === '' || $register === '' || $schema === '') {
+		if (in_array('', [$templateId, $register, $schema], true) === true) {
 			return null;
 		}
 
