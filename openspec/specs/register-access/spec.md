@@ -46,6 +46,7 @@ When the app config `crm_read_group` names a group, pipelinq SHALL grant it `rea
 - **GIVEN** `crm_read_group` = `dossiq-medewerkers` and a handler in that group only
 - **WHEN** the registers are synced and the handler reads a client, then tries to update it
 - **THEN** OpenRegister's permission check grants the read and refuses the update, create and delete
+@e2e exclude covered by RegisterAccessSyncTest::testAReadGroupMemberReadsAClientAndCannotUpdateIt (phpunit): with crm_read_group set and the registers synced, a handler in that group only is permitted to read the client and refused create, update and delete, a schema following the register stays closed, and the staff still write (mutation-checked on the read verbs)
 
 #### Scenario: The read group reaches only the party and contact-moment schemas
 - **GIVEN** the same setting

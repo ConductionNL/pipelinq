@@ -244,3 +244,4 @@ Pipelinq MUST list the local configuration objects a marketplace item of a kind 
 - GIVEN a user who is not an administrator
 - WHEN they publish
 - THEN the answer is 403 and nothing is sent
+@e2e exclude covered by StoreControllerTest::testPublishRefusesAUserWhoMayNotPublish (phpunit): a user the publish groups do not admit gets 403 and the store is never asked to publish (mutation-checked on the publish guard)
