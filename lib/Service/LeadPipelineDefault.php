@@ -103,17 +103,28 @@ class LeadPipelineDefault {
 			return [];
 		}
 
-		$pipelines = [];
-		foreach (($rows ?? []) as $row) {
+		return $this->arrayRows(rows: ($rows ?? []));
+	}//end pipelines()
+
+	/**
+	 * The rows as arrays: entities serialised, anything without an array shape dropped.
+	 *
+	 * @param iterable<mixed> $rows The findAll rows.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function arrayRows(iterable $rows): array {
+		$arrays = [];
+		foreach ($rows as $row) {
 			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
 				$row = $row->jsonSerialize();
 			}
 
 			if (is_array($row) === true) {
-				$pipelines[] = $row;
+				$arrays[] = $row;
 			}
 		}
 
-		return $pipelines;
-	}//end pipelines()
+		return $arrays;
+	}//end arrayRows()
 }//end class
