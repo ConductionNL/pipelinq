@@ -1194,9 +1194,6 @@
     </UnusedReturnValue>
   </file>
   <file src="lib/Service/BookingFiguresService.php">
-    <InvalidOperand>
-      <code><![CDATA[($booked / $bookable) * 100]]></code>
-    </InvalidOperand>
     <MissingOverrideAttribute>
       <code><![CDATA[public function resourceFigures(string $resourceId): array {]]></code>
       <code><![CDATA[public function serviceFigures(string $serviceId): array {]]></code>

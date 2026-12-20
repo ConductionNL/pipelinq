@@ -232,22 +232,6 @@ class BookingFiguresService implements BookingFiguresServiceInterface {
 	}//end resourceBookings()
 
 	/**
-	 * Booked over bookable minutes as a whole percentage; null without bookable time.
-	 *
-	 * @param int $booked   The booked minutes.
-	 * @param int $bookable The bookable minutes.
-	 *
-	 * @return int|null The share.
-	 */
-	private static function share(int $booked, int $bookable): int|null {
-		if ($bookable <= 0) {
-			return null;
-		}
-
-		return (int)round(($booked / $bookable) * 100);
-	}//end share()
-
-	/**
 	 * A date-time value as a moment, in the server's time zone when it names none.
 	 *
 	 * @param mixed $value An ISO 8601 date-time.

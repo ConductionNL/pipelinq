@@ -199,4 +199,20 @@ trait BookingMinutes {
 	private function takesPlace(array $booking): bool {
 		return in_array(($booking['status'] ?? null), self::NOT_TAKING_PLACE, true) === false;
 	}//end takesPlace()
+
+	/**
+	 * Booked over bookable minutes as a whole percentage; null without bookable time.
+	 *
+	 * @param int $booked   The booked minutes.
+	 * @param int $bookable The bookable minutes.
+	 *
+	 * @return int|null The share.
+	 */
+	private static function share(int $booked, int $bookable): int|null {
+		if ($bookable <= 0) {
+			return null;
+		}
+
+		return (int) round((float) $booked / (float) $bookable * 100.0);
+	}//end share()
 }//end trait
