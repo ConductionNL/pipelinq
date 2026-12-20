@@ -772,6 +772,7 @@ No admin settings or diagnostics component SHALL be mounted by the app's vue-rou
 Deleting a skill or an agent profile SHALL ask in CnDeleteDialog, which names the row, and SHALL say in the dialog whether the delete worked. The page SHALL NOT use the browser's `confirm()`.
 
 #### Scenario: Deleting a skill
+@e2e exclude covered by tests/vitest/adminDeleteDialog.spec.js 'asks in a dialog before deleting a skill, and deletes on its confirm' (vitest): Delete on 'Parking' opens a CnDeleteDialog naming it, no window.confirm, and only the dialog's confirm calls deleteSkill('s1')
 
 - WHEN the administrator presses Delete on the skill "Parking"
 - THEN a dialog asks to delete "Parking", and only its confirm button deletes it
