@@ -124,23 +124,23 @@ trait ChannelAdapterLookups {
 	 * Look up the open conversation for (contact, provider, channel)
 	 * or open a new one.
 	 *
-	 * @param string $contactId Contact UUID.
-	 * @param string $providerId Provider UUID.
-	 * @param string $channel Channel.
-	 * @param array<string, bool> $scope OpenRegister access scope for the lookup (LOOKUP_SCOPE from the webhook); the open runs as the caller.
+	 * @param array{contactId: string, providerId: string, channel: string} $identity The contact, provider and channel.
+	 * @param array<string, bool>                                         $scope    OpenRegister access scope for the lookup
+	 *                                                                              (LOOKUP_SCOPE from the webhook); the open
+	 *                                                                              runs as the caller.
 	 *
 	 * @return string Conversation UUID.
 	 *
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
-	private function findOrOpenConversation(string $contactId, string $providerId, string $channel, array $scope = []): string {
+	private function findOrOpenConversation(array $identity, array $scope = []): string {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
 			return '';
 		}
 
 		$schema = $this->resolveSchemaSlug(key: 'conversation_schema', default: self::DEFAULT_CONVERSATION_SCHEMA_SLUG);
-		$conversation = ['contactId' => $contactId, 'providerId' => $providerId, 'channel' => $channel, 'status' => 'open'];
+		$conversation = $identity + ['status' => 'open'];
 		$filters = $conversation + ['register' => $this->getRegisterSlug(), 'schema' => $schema];
 		$existingId = $this->findOpenConversation(objectService: $objectService, lookup: ['filters' => $filters, 'scope' => $scope]);
 		if ($existingId !== null) {
@@ -162,6 +162,26 @@ trait ChannelAdapterLookups {
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
 	private function findOpenConversation(object $objectService, array $lookup): string|null {
+		$rows = $this->openConversationRows(objectService: $objectService, lookup: $lookup);
+		if (is_array($rows) === true && $rows !== []) {
+			return $this->extractId(payload: $this->toArray(value: $rows[0]));
+		}
+
+		return null;
+	}//end findOpenConversation()
+
+	/**
+	 * The open conversations matching the lookup; none when the read fails (logged).
+	 *
+	 * @param object $objectService The OpenRegister ObjectService.
+	 * @param array{filters: array<string, string>, scope: array<string, bool>} $lookup The conversation
+	 *                                                                                  filters and the OpenRegister access scope.
+	 *
+	 * @return mixed The matching rows as ObjectService returns them; [] when the read fails.
+	 *
+	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
+	 */
+	private function openConversationRows(object $objectService, array $lookup): mixed {
 		try {
 			$rows = $objectService->findAll(
 				config: ['filters' => $lookup['filters']],
@@ -170,15 +190,11 @@ trait ChannelAdapterLookups {
 			);
 		} catch (Throwable $e) {
 			$this->warnAdapterStep(step: 'findOrOpenConversation: findAll failed', error: $e);
-			return null;
+			return [];
 		}
 
-		if (is_array($rows) === true && $rows !== []) {
-			return $this->extractId(payload: $this->toArray(value: $rows[0]));
-		}
-
-		return null;
-	}//end findOpenConversation()
+		return $rows;
+	}//end openConversationRows()
 
 	/**
 	 * Log a failed step as a warning, prefixed with the adapter's short class name.

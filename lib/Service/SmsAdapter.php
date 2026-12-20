@@ -482,9 +482,7 @@ class SmsAdapter implements SmsAdapterInterface {
 		$conversationId = '';
 		if ($unknownSender === false) {
 			$conversationId = $this->findOrOpenConversation(
-				contactId: $contactId,
-				providerId: $providerId,
-				channel: 'sms',
+				identity: ['contactId' => $contactId, 'providerId' => $providerId, 'channel' => 'sms'],
 				scope: self::LOOKUP_SCOPE,
 			);
 		}
@@ -644,9 +642,7 @@ class SmsAdapter implements SmsAdapterInterface {
 	 */
 	private function failedMessagePayload(SmsSendFailure $failure): array {
 		$conversationId = $this->findOrOpenConversation(
-			contactId: $failure->message->contactId,
-			providerId: $failure->providerId,
-			channel: 'sms',
+			identity: ['contactId' => $failure->message->contactId, 'providerId' => $failure->providerId, 'channel' => 'sms'],
 		);
 
 		return ['contactId' => $failure->message->contactId, 'conversationId' => $conversationId]
@@ -719,9 +715,7 @@ class SmsAdapter implements SmsAdapterInterface {
 	private function persistOutbound(SmsProviderAttempt $attempt, string $externalMessageId): ?array {
 		$contactId = $attempt->run->message->contactId;
 		$conversationId = $this->findOrOpenConversation(
-			contactId: $contactId,
-			providerId: $attempt->providerId,
-			channel: 'sms',
+			identity: ['contactId' => $contactId, 'providerId' => $attempt->providerId, 'channel' => 'sms'],
 		);
 
 		return $this->persistMessage(

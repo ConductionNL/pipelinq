@@ -939,9 +939,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 		$conversationId = '';
 		if ($contactId !== '') {
 			$conversationId = $this->findOrOpenConversation(
-				contactId: $contactId,
-				providerId: $providerId,
-				channel: 'whatsapp',
+				identity: ['contactId' => $contactId, 'providerId' => $providerId, 'channel' => 'whatsapp'],
 				scope: self::LOOKUP_SCOPE,
 			);
 		}
@@ -1239,9 +1237,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 */
 	private function failedMessagePayload(WhatsAppSendRun $run, WhatsAppSendFailure $failure): array {
 		$conversationId = $this->findOrOpenConversation(
-			contactId: $run->message->contactId,
-			providerId: $failure->providerId,
-			channel: 'whatsapp',
+			identity: ['contactId' => $run->message->contactId, 'providerId' => $failure->providerId, 'channel' => 'whatsapp'],
 		);
 
 		return ['contactId' => $run->message->contactId, 'conversationId' => $conversationId]
@@ -1320,9 +1316,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 */
 	private function persistOutbound(WhatsAppProviderAttempt $attempt, string $externalMessageId): ?array {
 		$conversationId = $this->findOrOpenConversation(
-			contactId: $attempt->run->message->contactId,
-			providerId: $attempt->providerId,
-			channel: 'whatsapp',
+			identity: ['contactId' => $attempt->run->message->contactId, 'providerId' => $attempt->providerId, 'channel' => 'whatsapp'],
 		);
 
 		return $this->persistMessage(
