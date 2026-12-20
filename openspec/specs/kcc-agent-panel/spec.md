@@ -177,6 +177,7 @@ ticket.
 - GIVEN a `ringing` `mirroredCall` for agent `henk`
 - WHEN `noor`'s card asks for the incoming call
 - THEN the answer carries no call
+@e2e exclude covered by MirroredCallReaderTest::testAColleaguesCallIsNeverHandedOver (phpunit): noor's card gets no call for henk's ringing row, even from a store that ignores the agent filter, and henk gets it as the control (mutation-checked on the agent re-check)
 
 #### Scenario: An ended call is not incoming
 
