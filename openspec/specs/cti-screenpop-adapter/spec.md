@@ -553,6 +553,7 @@ The configured escalation queues (app config `cti_escalation_queues`, each `{ id
 - GIVEN the same queues
 - WHEN a disposition arrives with outcome `escalated` and queue `nope`
 - THEN the endpoint answers 400 and creates no task
+@e2e exclude covered by CtiDispositionServiceCoverageTest::testAnUnknownEscalationQueueIsRefused and CtiControllerTest::testDispositionMapsInvalidArgumentTo400 (phpunit): an escalation to queue nope throws 'Unknown escalation queue: nope' before the ticket service or any save is touched, and the controller answers that exception with 400 and its message (each mutation-checked); the two are separate tests, not one chain
 
 #### Scenario: The dialog lists the queues
 - GIVEN the queues above
