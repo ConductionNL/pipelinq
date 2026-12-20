@@ -876,6 +876,7 @@ The Convert to a case dialog MUST open with a status strip on the success tint, 
 The request form MUST offer the tenant's active `ticketCategory` objects as a select, show each by its name and store its key in the ticket's `category`. When the tenant has no active category, the form MUST keep a free-text category field. A stored category that is not in the list MUST stay selectable, so saving the form never drops it.
 
 #### Scenario: a tenant with categories
+@e2e exclude covered by tests/vitest/requestCategoryVocabulary.spec.js 'is a select over the categories, and saves the picked key' (vitest): RequestForm offers the active categories by name and the save emits the picked key vergunningen
 
 
 - GIVEN the tenant has the active categories "Vergunningen" (key `vergunningen`) and "Afval" (key `afval`)
@@ -883,6 +884,7 @@ The request form MUST offer the tenant's active `ticketCategory` objects as a se
 - THEN the ticket is saved with category `vergunningen`
 
 #### Scenario: a tenant without categories
+@e2e exclude covered by tests/vitest/requestCategoryVocabulary.spec.js 'stays a text field for a tenant without categories' (vitest): with no ticketCategory objects RequestForm shows Category as a text field, and the typed text is what the save emits as category
 
 
 - GIVEN the tenant has no active category

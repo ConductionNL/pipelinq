@@ -24,6 +24,7 @@ POS amounts SHALL be formatted in the setup currency and the user's own locale. 
 
 
 #### Scenario: Tender type by name
+@e2e exclude covered by tests/vitest/posDisplay.spec.js 'shows the tender type name, never its uuid' (vitest): a tender whose type is not in the active list is shown by the name read by id, never by the uuid
 
 - GIVEN a tender whose type is not in the active tender type list
 - WHEN the POS transaction detail shows its tenders
