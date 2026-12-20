@@ -520,31 +520,39 @@ final class ConnectorSourceTransport implements TransportInterface {
 	 * @param mixed $result Decoded response body.
 	 *
 	 * @return string|null
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Flat fallback chain over candidate
-	 *  id keys across the array/object result shapes; each branch is an early return.
 	 */
 	private function extractProviderId(mixed $result): ?string {
-		if (is_array($result) === true) {
-			foreach (['providerId', 'messageId', 'id', 'MessageID'] as $key) {
-				if (isset($result[$key]) === true && is_scalar($result[$key]) === true && (string)$result[$key] !== '') {
-					return (string)$result[$key];
-				}
-			}
-		}
-
-		if (is_object($result) === true) {
-			foreach (['providerId', 'messageId', 'id', 'MessageID'] as $key) {
-				if (isset($result->{$key}) === true && is_scalar($result->{$key}) === true && (string)$result->{$key} !== '') {
-					return (string)$result->{$key};
-				}
-			}
-		}
-
 		if (is_string($result) === true && $result !== '') {
 			return $result;
 		}
 
+		$fields = $this->resultFields(result: $result);
+		foreach (['providerId', 'messageId', 'id', 'MessageID'] as $key) {
+			$value = $fields[$key] ?? null;
+			if (is_scalar($value) === true && (string)$value !== '') {
+				return (string)$value;
+			}
+		}
+
 		return null;
 	}//end extractProviderId()
+
+	/**
+	 * The fields of a decoded connector result: an array as is, an object's public properties, else none.
+	 *
+	 * @param mixed $result Decoded response body.
+	 *
+	 * @return array<array-key, mixed>
+	 */
+	private function resultFields(mixed $result): array {
+		if (is_array($result) === true) {
+			return $result;
+		}
+
+		if (is_object($result) === true) {
+			return get_object_vars($result);
+		}
+
+		return [];
+	}//end resultFields()
 }//end class
