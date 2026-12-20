@@ -207,6 +207,26 @@ class BackfillTicketReferencesTest extends TestCase {
 	}//end testTheSecondRunChangesNothing()
 
 	/**
+	 * A stored value that is no ticket row is skipped, and the saved ticket is
+	 * sanitized first (its moments normalised).
+	 *
+	 * @return void
+	 */
+	public function testSkipsNonRowsAndSavesTheSanitizedTicket(): void {
+		$this->store = [
+			'junk' => 'not a row',
+			't-1'  => ['id' => 't-1', 'ticketType' => 'request', 'occurredAt' => '2026-01-02 10:00:00+00:00'],
+		];
+		$lines = [];
+
+		$this->step(admin: $this->createMock(originalClassName: IUser::class))->run(output: $this->collectingOutput(lines: $lines));
+
+		$this->assertSame(expected: ['t-1'], actual: array_column($this->saved, 1));
+		$this->assertSame(expected: '2026-01-02T10:00:00+00:00', actual: $this->saved[0][0]['occurredAt']);
+		$this->assertSame(expected: ['Ticket references: 1 numbered, 0 unchanged, 0 failed.'], actual: $lines);
+	}//end testSkipsNonRowsAndSavesTheSanitizedTicket()
+
+	/**
 	 * The tickets are read in batches until a batch comes back short.
 	 *
 	 * @return void
