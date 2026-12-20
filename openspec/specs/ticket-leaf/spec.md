@@ -19,6 +19,7 @@ The ticket leaf MUST return, for every master entity it is asked about, the open
 - THEN neither is returned
 
 #### Scenario: too many references
+@e2e exclude covered by TicketLeafProviderTest::testTooManyReferencesAreRefused (phpunit): 201 master references are answered with status 400; lifting the cap fails it.
 - WHEN a host app asks for more than 200 master entities
 - THEN the leaf answers 400
 

@@ -152,6 +152,7 @@ An account whose publish mode is `share` SHALL NOT be posted to. Its publication
 
 
 #### Scenario: Only the owner may confirm a share
+@e2e exclude covered by SocialAdvocacyServiceTest::testOnlyTheOwnerMayConfirmAShare (phpunit): a non-admin who does not own the account gets an error and the publication stays awaiting_share; dropping the ownership check fails it.
 
 - **GIVEN** a publication in `awaiting_share` owned by `ruben`
 - **WHEN** `marieke`, who is not an administrator, confirms it

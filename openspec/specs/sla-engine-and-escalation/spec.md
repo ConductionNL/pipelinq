@@ -396,6 +396,7 @@ Every change to an `sla_policy` (create, update, deactivate, target-edit) MUST b
 The admin page's Algemeen tab SHALL show a Feestdagenkalender section (board PqAdmin) with the instance's default holiday calendar (`sla_default_holiday_calendar`: the Dutch national calendar or none), the holidays and closing days of the coming twelve months, each marked national or own, and a way to add and remove own closing days. An own closing day SHALL be stored in `sla_tenant_holiday_overrides` under the key `*`, and every holiday calendar except `none` SHALL skip it, as it skips the weekend. A national holiday SHALL NOT be removable there. The list SHALL be read from `GET /api/settings/holidays`, which only an admin of the app may call.
 
 #### Scenario: An own closing day is skipped by every calendar
+@e2e exclude covered by HolidayCalendarServiceTest::testAnOwnClosingDayAppliesToEveryCalendarButNone (phpunit): the own closing day 14 May 2027 is a holiday for the NL, the BE and the combined calendar, not for none, and the day before is not one; ignoring the tenant overrides fails it.
 - **GIVEN** an admin adds the closing day "Zuiddrechtse Dag" on 14 May 2027
 - **WHEN** a deadline under a policy with `holidayCalendar: nl-feestdagen-rijksoverheid` or `be-feestdagen` would fall on that day
 - **THEN** the day MUST be skipped

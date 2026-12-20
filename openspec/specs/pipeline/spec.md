@@ -1222,6 +1222,7 @@ be the reporting currency.
 - THEN OpenRegister accepts the Sales Pipeline and the Service Requests pipeline
 
 #### Scenario: A pipeline without a totals property saves
+@e2e exclude covered by PipelineStageDataTest::testDefaultPipelinesSatisfyThePipelineSchema (phpunit): a mapping that leaves the totals property out validates against the shipped pipeline schema, and a null totals property fails the same test, so the pipeline is stored.
 
 - GIVEN an admin adds a mapping and leaves the totals property empty
 - WHEN they save the pipeline

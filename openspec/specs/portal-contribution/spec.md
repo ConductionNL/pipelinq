@@ -108,6 +108,7 @@ For a subject with `audience = 'client'`, `getContribution()` MUST return a mani
 For a subject with `audience = 'customer'`, `getContribution()` MUST return a manifest whose collections include `booking` from the `pipelinq` register, scoped by `customerId` via `scopeClaim: "customerUid"` (the Nextcloud addressbook contact-UID identity space, NOT the pipelinq `contact` object UUID), gated at `minTrust: "substantial"`, with a `fields` whitelist of exactly `serviceId`, `startAt`, `endAt`, `status`, `notes`, `depositAmount`, `depositPaidAt`. The whitelist MUST NOT include `internalNotes`, `statusHistory`, `resourceAssignments`, cancellation-actor fields, or provenance/ops timestamps.
 
 #### Scenario: Customer booking is field-projected and trust-gated
+@e2e exclude covered by PortalContributionProviderTest::testCustomerBookingIsFieldProjected (phpunit): the customerBookings collection scopes on customerId and the customerUid claim, needs trust substantial, lists exactly the seven customer-facing fields and none of the staff-only ones; adding a staff field to the whitelist fails it.
 
 - **GIVEN** a resolved subject with `audience = 'customer'`
 - **WHEN** `getContribution($subject)` is called

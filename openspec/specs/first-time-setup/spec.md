@@ -95,6 +95,7 @@ The register descriptor (`pipelinq_register.json` and `register.d/*.json`) SHALL
 
 
 #### Scenario: A failed load leaves the step open
+@e2e exclude covered by SetupControllerDemoDataTest::testAFailedCardLoadLeavesTheStepOpen (phpunit): when the seed fails the response reports success false with the reason and no configuration value is written; ignoring the failure fails it.
 
 - GIVEN the seed fails
 - WHEN the administrator clicks Load
@@ -197,6 +198,7 @@ The manifest SHALL declare `setup.dismissAction: dismiss-setup`. The `dismiss-se
 
 
 #### Scenario: Closing overwrites no choice
+@e2e exclude covered by SetupControllerDismissTest::testClosingTheWizardOverwritesNoChoice (phpunit): dismiss-setup writes only setup_dismissed_version, leaves the stored dataset and currency as they were and the organisation step still reports done false.
 
 - GIVEN a dataset and a currency are stored and the organisation step is open
 - WHEN `dismiss-setup` runs

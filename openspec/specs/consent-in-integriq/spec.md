@@ -184,6 +184,7 @@ A segment blast, an appointment mail and a fallback mail MUST carry integriq's u
 When a contact is erased, pipelinq MUST dispatch `OptOutChangeRequestedEvent` with state `erase-contact` and the contact UUID. pipelinq MUST NOT ask integriq to delete the opt-out. integriq keeps the address and the state and drops the contact link and the evidence. Approved by Ruben on 2026-10-05.
 
 #### Scenario: An erased contact is still not mailed
+@e2e exclude covered by ClientManagementIntegrationTest::testAnErasedContactIsStillNotMailed (phpunit): after the contact is erased the opt-out stays on its address, and a new contact with the same address gets a refused service mail with code opted-out; skipping the erasure handler fails it.
 
 - **GIVEN** a contact who opted out of email and is then erased
 - **WHEN** a new contact is created later with the same email address
