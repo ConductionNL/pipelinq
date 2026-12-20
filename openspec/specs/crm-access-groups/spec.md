@@ -51,6 +51,7 @@ Describes, after the fact (spec round of 2026-10-07), how pipelinq decides who m
 - THEN the system MUST allow the transition
 
 #### Scenario: A refund without a manager group configured
+@e2e exclude covered by PosTransactionAccessRefundGuardTest::testRefundGuardWithoutManagerGroupAdmitsOnlyAdmins (phpunit): with pos_manager_group unset the refund guard refuses a non-admin pos member and admits only the admin
 - WHEN `pos_manager_group` is empty and a member of `pos` who is not an admin asks to refund a transaction
 - THEN the system MUST refuse the refund
 
@@ -63,5 +64,6 @@ Describes, after the fact (spec round of 2026-10-07), how pipelinq decides who m
 - THEN the system MUST accept it
 
 #### Scenario: Nobody but admins before a group is set
+@e2e exclude covered by ExportAccessPolicyTest::testWithoutAnAnalystGroupOnlyAdminsAreAllowed and ExportRunControllerTest::testListRunsForbiddenForNonAdmin (phpunit): with export_analyst_group unset a non-admin is not an export admin and no group lookup happens; the run history endpoint answers such a caller 403
 - WHEN `export_analyst_group` is empty and an authenticated user who is not an admin opens the export run history
 - THEN the system MUST refuse the request
