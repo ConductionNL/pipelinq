@@ -236,7 +236,7 @@ final class PosSchemaReadJobsTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableRegisterGivesNoRows(): void {
-		$this->assertSame([], $this->call($this->job(GenerateZReportJob::class, [], null), 'transactionRows', []));
-		$this->assertSame([], $this->call($this->job(PosRetryBackoffJob::class, [], null), 'zReportRows', []));
+		$this->assertSame([], $this->call($this->job(GenerateZReportJob::class, ['register' => 'r-1', 'posTransaction_schema' => 's-tx'], null), 'transactionRows', []));
+		$this->assertSame([], $this->call($this->job(PosRetryBackoffJob::class, ['register' => 'r-1', 'posZReport_schema' => 's-z'], null), 'zReportRows', []));
 	}//end testUnreadableRegisterGivesNoRows()
 }//end class
