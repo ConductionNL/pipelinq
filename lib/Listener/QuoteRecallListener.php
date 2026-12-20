@@ -64,7 +64,7 @@ class QuoteRecallListener implements IEventListener {
 	#[Override]
 	public function handle(Event $event): void {
 		$save = ObjectSave::from(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', ''));
-		if ($save?->moves(field: 'status', from: 'sent', to: 'draft') !== true) {
+		if ($save?->statusMoves(from: 'sent', to: 'draft') !== true) {
 			return;
 		}
 

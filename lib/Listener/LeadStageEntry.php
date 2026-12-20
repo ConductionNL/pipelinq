@@ -70,12 +70,10 @@ class LeadStageEntry {
 	 * @return array{save: ObjectSave, stage: array<string, mixed>}|null The save and the stage row.
 	 *
 	 * @spec openspec/specs/pipeline/spec.md#requirement-stage-probability-mapping-v1
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::from is the pure reader of the object a save carries.
 	 */
 	public function entered(Event $event): ?array {
-		$save = ObjectSave::from(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', ''));
-		if (($event instanceof ObjectUpdatingEvent) === false || $save === null) {
+		$save = $this->leadUpdate(event: $event);
+		if ($save === null) {
 			return null;
 		}
 
@@ -91,6 +89,23 @@ class LeadStageEntry {
 
 		return ['save' => $save, 'stage' => $stage];
 	}//end entered()
+
+	/**
+	 * The lead an updating event writes, or null for another event or schema.
+	 *
+	 * @param Event $event The event a listener received.
+	 *
+	 * @return ObjectSave|null The lead save.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::from is the pure reader of the object a save carries.
+	 */
+	private function leadUpdate(Event $event): ?ObjectSave {
+		if (($event instanceof ObjectUpdatingEvent) === false) {
+			return null;
+		}
+
+		return ObjectSave::from(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', ''));
+	}//end leadUpdate()
 
 	/**
 	 * Whether the write moves the lead to another stage.
