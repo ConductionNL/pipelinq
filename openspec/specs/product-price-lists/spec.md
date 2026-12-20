@@ -34,6 +34,7 @@ count. The line SHALL show which list priced it.
 - WHEN a salesperson adds Licentie to a lead of Gemeente Zeist, segment public-sector
 - THEN the line's unit price is 95
 - AND the line says the price comes from list Overheid 2027
+@e2e exclude covered by ProductCatalogServicePriceListTest::testAPublicSectorClientGetsTheListPrice (phpunit): the line is priced 95 from the list Overheid 2027 with source price-list and the list id and title on the answer (mutation-checked on the source)
 
 #### Scenario: A client's own list wins
 
