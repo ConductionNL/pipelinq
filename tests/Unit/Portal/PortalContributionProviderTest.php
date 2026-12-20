@@ -529,7 +529,7 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertIsArray($manifest);
 
 		$organisation = $this->indexById($manifest['collections'])['clientOrganisation'];
-		$this->assertSame(['name', 'address', 'email', 'portalTeam'], $organisation['fields']);
+		$this->assertSame(['name', 'address', 'email', 'website', 'portalTeam'], $organisation['fields']);
 		foreach (['accountOwner', 'lifecycleStage', 'segment', 'notes', 'churnRisk'] as $field) {
 			$this->assertNotContains($field, $organisation['fields'], "Projection must never expose '{$field}'");
 		}

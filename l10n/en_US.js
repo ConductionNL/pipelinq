@@ -283,7 +283,6 @@ OC.L10N.register(
         "New Client": "New Client",
         "New client": "New client",
         "New contact": "New contact",
-        "New Lead": "New Lead",
         "New lead": "New lead",
         "New pipeline": "New pipeline",
         "New Product": "New Product",
@@ -693,7 +692,8 @@ OC.L10N.register(
         "{email} is invited and has not set a password yet.": "{email} is invited and has not set a password yet.",
         "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address.": "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address.",
         "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".",
-        "Client since": "Client since"
+        "Client since": "Client since",
+        "New customer ticket": "New customer ticket"
     },
     "nplurals=2; plural=(n != 1);"
 )
