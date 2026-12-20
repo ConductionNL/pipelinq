@@ -120,20 +120,35 @@ class ConvertTicketToRequestNode implements ICallFlowNode {
 
 		$out = [];
 		foreach ($call->items as $item) {
-			$id     = HandoverNodeItems::itemId(item: $item);
-			$ticket = $this->tickets->findAsCaller(schemaKey: 'ticket', id: $id);
-			if ($ticket === null) {
-				throw new RuntimeException('not-found');
-			}
-
-			$result = $this->conversion->convert(ticketId: $id, ticket: $ticket);
-			if (in_array($result['status'], self::CONVERTED, true) === false) {
-				throw new RuntimeException((string)$result['status']);
-			}
-
-			$out[] = HandoverNodeItems::with(item: $item, fields: ['caseReference' => (string)($result['caseReference'] ?? '')]);
+			$out[] = $this->convertItem(item: $item);
 		}
 
 		return $out;
 	}//end execute()
+
+	/**
+	 * Convert one item's ticket and return the item with its `caseReference`.
+	 *
+	 * @param mixed $item The flow item.
+	 *
+	 * @return array The item carrying `caseReference`.
+	 *
+	 * @throws RuntimeException With the reason the ticket was not converted.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HandoverNodeItems is the shared, pure item reader of the handover nodes.
+	 */
+	private function convertItem(mixed $item): array {
+		$id     = HandoverNodeItems::itemId(item: $item);
+		$ticket = $this->tickets->findAsCaller(schemaKey: 'ticket', id: $id);
+		if ($ticket === null) {
+			throw new RuntimeException('not-found');
+		}
+
+		$result = $this->conversion->convert(ticketId: $id, ticket: $ticket);
+		if (in_array($result['status'], self::CONVERTED, true) === false) {
+			throw new RuntimeException((string)$result['status']);
+		}
+
+		return HandoverNodeItems::with(item: $item, fields: ['caseReference' => (string)($result['caseReference'] ?? '')]);
+	}//end convertItem()
 }//end class
