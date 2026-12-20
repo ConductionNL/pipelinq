@@ -308,11 +308,13 @@ The Intake forms list SHALL show, for each published form, how many submits it t
 - **THEN** its row reads "126 this month"
 
 #### Scenario: A binding whose question is gone needs a check
+@e2e exclude covered by tests/vitest/intakeForms.spec.js 'shows each published form's submits this month, and "Published, needs a check" for a form that would be refused now' (vitest): a published binding the overview flags needsCheck reads 'Published, needs a check'
 - **GIVEN** the published binding "Melding openbare ruimte" maps the question "Kenteken", which is no longer on its Nextcloud Forms form
 - **WHEN** an admin opens the Intake forms list
 - **THEN** its status reads "Published, needs a check"
 
 #### Scenario: A draft has no count
+@e2e exclude covered by tests/vitest/intakeForms.spec.js 'says a draft is not yet published and an unpublished form is not published, without a count' (vitest): a draft form's submits read 'not yet published'
 - **GIVEN** the draft form "Contactformulier website"
 - **WHEN** an admin opens the Intake forms list
 - **THEN** its submits read "not yet published"

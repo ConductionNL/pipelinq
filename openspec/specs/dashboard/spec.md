@@ -668,6 +668,7 @@ The sales overview SHALL draw the pipeline cover as a multiple, won against open
 the two best matching prospects with their fit and a link to the prospects page.
 
 #### Scenario: No pipeline target
+@e2e exclude covered by tests/vitest/salesOverviewBoardFigures.spec.js 'draws the pipeline cover as a multiple of what is still to come in' (vitest): the pipeline cover card's empty text is 'Set a pipeline target' (nl 'Stel een pijplijndoel in')
 
 - **WHEN** no pipeline target is set
 - **THEN** the pipeline cover card reads "Stel een pijplijndoel in"

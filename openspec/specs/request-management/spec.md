@@ -850,6 +850,7 @@ While a request has no `caseReference`, the Gekoppelde zaak card MUST offer "Bes
 - AND the request keeps its status
 
 #### Scenario: Without a case app there is nothing to link
+@e2e exclude covered by tests/vitest/ticketSideCardsBoard.spec.js 'draws Gekoppelde zaak as the case by name, or that none is linked' (vitest): the Gekoppelde zaak card shows 'Nog geen zaak gekoppeld.' when no case is linked
 - GIVEN no case app answers the case search
 - THEN the Gekoppelde zaak card shows "Nog geen zaak gekoppeld." without the link
 
