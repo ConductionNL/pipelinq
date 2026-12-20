@@ -640,10 +640,15 @@ class CashShiftServiceTest extends TestCase {
 		$this->asAdmin();
 		$this->seedShift(100.00, 500.00);
 
+		$this->assertSame('open', $this->objects->store['cashShift_schema']['shift-1']['status']);
+
 		$result = $this->service->recordCount('shift-1', 600.00, 'boss');
 
 		$this->assertSame('closed', $result['shift']['status']);
 		$this->assertSame(600.00, $result['count']['amount']);
+		$this->assertSame('boss', $result['count']['countedBy']);
+		$this->assertNotEmpty($result['count']['countedAt']);
+		$this->assertSame('shift-1', $result['count']['shift']);
 		$this->assertSame(0.0, $result['diff']['diffAmount']);
 		$this->assertSame('pending', $result['diff']['status']);
 	}//end testRecordCountClosesShiftAndCreatesDiff()
