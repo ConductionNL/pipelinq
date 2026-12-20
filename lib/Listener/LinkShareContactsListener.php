@@ -107,35 +107,83 @@ class LinkShareContactsListener implements IEventListener
      */
     private function contacts(string $search, string $asker): array
     {
-        // OpenRegister applies the SESSION user's rights; a question for anyone else gets no rows.
-        $user = $this->userSession->getUser();
-        if ($user === null || $user->getUID() !== $asker || trim($search) === '') {
+        if ($this->mayAsk(search: $search, asker: $asker) === false) {
             return [];
         }
 
-        $register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-        $schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
-        if ($register === '' || $schema === '') {
+        return $this->rowsOf(found: $this->find(search: $search));
+
+    }//end contacts()
+
+    /**
+     * Whether the question can be answered: a search text, asked by the session user.
+     *
+     * @param string $search The search text.
+     * @param string $asker  The uid keepiq asks for.
+     *
+     * @return bool True when the contacts may be read.
+     */
+    private function mayAsk(string $search, string $asker): bool
+    {
+        // OpenRegister applies the SESSION user's rights; a question for anyone else gets no rows.
+        $user = $this->userSession->getUser();
+        return $user !== null && $user->getUID() === $asker && trim($search) !== '';
+
+    }//end mayAsk()
+
+    /**
+     * The contact persons OpenRegister finds for the search, with the session user's rights.
+     *
+     * @param string $search The search text.
+     *
+     * @return array<mixed> The found objects; none without a configured schema or when the read fails.
+     */
+    private function find(string $search): array
+    {
+        $filters = $this->contactSchema();
+        if ($filters === null) {
             return [];
         }
 
         try {
-            $found = $this->container->get('OCA\OpenRegister\Service\ObjectService')->findAll(
-                config: [
-                    'filters' => ['register' => $register, 'schema' => $schema],
-                    'search'  => $search,
-                    'limit'   => self::LIMIT,
-                ],
-                _rbac: true,
-                _multitenancy: true
-            );
+            $config = ['filters' => $filters, 'search' => $search, 'limit' => self::LIMIT];
+            $objects = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+            return (array) $objects->findAll(config: $config, _rbac: true, _multitenancy: true);
         } catch (Throwable $e) {
             $this->logger->warning('Pipelinq could not answer the link share contact search: '.$e->getMessage(), ['app' => AppIdentity::APP_ID]);
             return [];
         }
 
+    }//end find()
+
+    /**
+     * The register and contact schema filter, or null when either is not configured.
+     *
+     * @return array{register: string, schema: string}|null The filter.
+     */
+    private function contactSchema(): array|null
+    {
+        $register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+        $schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
+        if ($register === '' || $schema === '') {
+            return null;
+        }
+
+        return ['register' => $register, 'schema' => $schema];
+
+    }//end contactSchema()
+
+    /**
+     * The found objects as answer rows, leaving out those without a name or e-mail address.
+     *
+     * @param array<mixed> $found The found objects.
+     *
+     * @return list<array<string, string>>
+     */
+    private function rowsOf(array $found): array
+    {
         $rows = [];
-        foreach ((array) $found as $object) {
+        foreach ($found as $object) {
             $row = $this->row(data: self::data(object: $object));
             if ($row !== null) {
                 $rows[] = $row;
@@ -144,7 +192,7 @@ class LinkShareContactsListener implements IEventListener
 
         return $rows;
 
-    }//end contacts()
+    }//end rowsOf()
 
     /**
      * A contact as an answer row, or null without a name or e-mail address.
