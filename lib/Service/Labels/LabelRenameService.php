@@ -385,7 +385,6 @@ class LabelRenameService implements LabelRenameServiceInterface {
 	 */
 	private function rewriteOne(array $rename, array $item): bool {
 		['schema' => $schema, 'field' => $field, 'row' => $row] = $item;
-		['from' => $from, 'to' => $to] = $rename;
 		$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
 		// A locked item refuses every write: it keeps the old name, and the
 		// rename goes on with the rest (platform-record-lock 1.3).
@@ -394,11 +393,24 @@ class LabelRenameService implements LabelRenameServiceInterface {
 			return false;
 		}
 
+		$row[$field] = self::renamed(values: (array)($row[$field] ?? []), rename: $rename);
+		return $this->saveRenamed(objects: $rename['objects'], item: ['schema' => $schema, 'id' => $id, 'row' => $row]);
+	}//end rewriteOne()
+
+	/**
+	 * The names with the old one replaced by the new one, each name once.
+	 *
+	 * @param array<int|string, mixed>       $values The item's names.
+	 * @param array{from: string, to: string} $rename The old and the new name.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function renamed(array $values, array $rename): array {
 		$names = [];
-		foreach ((array)($row[$field] ?? []) as $value) {
+		foreach ($values as $value) {
 			$value = (string)$value;
-			if ($value === $from) {
-				$value = $to;
+			if ($value === $rename['from']) {
+				$value = $rename['to'];
 			}
 
 			if (in_array($value, $names, true) === false) {
@@ -406,22 +418,33 @@ class LabelRenameService implements LabelRenameServiceInterface {
 			}
 		}
 
-		$row[$field] = $names;
+		return $names;
+	}//end renamed()
+
+	/**
+	 * Save one renamed item; a failed save is logged and the rename goes on.
+	 *
+	 * @param object                                                         $objects The ObjectService.
+	 * @param array{schema: string, id: string, row: array<string, mixed>} $item    The item's schema slug, id and new data.
+	 *
+	 * @return boolean True when the item was written.
+	 */
+	private function saveRenamed(object $objects, array $item): bool {
 		try {
-			$rename['objects']->saveObject(
-				object: $row,
-				options: (new RegisterOptions(register: self::REGISTER))->saveOptions(schema: $schema, uuid: $id)
+			$objects->saveObject(
+				object: $item['row'],
+				options: (new RegisterOptions(register: self::REGISTER))->saveOptions(schema: $item['schema'], uuid: $item['id'])
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'LabelRenameService: an item kept the old label',
-				['schema' => $schema, 'id' => $id, 'exception' => $e->getMessage()]
+				['schema' => $item['schema'], 'id' => $item['id'], 'exception' => $e->getMessage()]
 			);
 			return false;
 		}
 
 		return true;
-	}//end rewriteOne()
+	}//end saveRenamed()
 
 	/**
 	 * Whether any item still carries a name.
