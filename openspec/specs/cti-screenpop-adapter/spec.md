@@ -550,6 +550,7 @@ The configured escalation queues (app config `cti_escalation_queues`, each `{ id
 - THEN a `followUpTask` is created with `assigneeGroupId` `zuiddrecht-tweede-lijn-vergunningen`
 
 #### Scenario: An unknown queue is refused
+@e2e exclude covered by EscalationQueuesTest::testAnUnknownQueueIsRefused (phpunit): an escalated disposition with queue nope throws InvalidArgumentException before any task is saved; CtiControllerTest::testDispositionMapsInvalidArgumentTo400 asserts the controller turns that into a 400 with the message
 - GIVEN the same queues
 - WHEN a disposition arrives with outcome `escalated` and queue `nope`
 - THEN the endpoint answers 400 and creates no task

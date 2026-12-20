@@ -58,6 +58,7 @@ A `person` account SHALL record the Nextcloud user who connected it in `ownerUse
 
 
 #### Scenario: An administrator may act on any account
+@e2e exclude covered by SocialAccountServiceTest::testAnAdministratorMayActOnAnyAccount (phpunit): mayActOn answers true for an admin on a personal account owned by someone else
 
 - **GIVEN** a personal account owned by `ruben`
 - **WHEN** an administrator revokes it

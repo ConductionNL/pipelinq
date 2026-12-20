@@ -239,6 +239,7 @@ Pipelinq MUST list the local configuration objects a marketplace item of a kind 
 - THEN the registry holds a commercial-template "Pipeline voor Woo-vragen" whose one component is the pipeline without its id or owner
 
 #### Scenario: someone who may not publish
+@e2e exclude covered by StoreControllerTest::testPublishRefusesAUserWhoMayNotPublish (phpunit): when canPublish is false publish() answers 403 and GenericStoreService::publish is never called
 
 
 - GIVEN a user who is not an administrator

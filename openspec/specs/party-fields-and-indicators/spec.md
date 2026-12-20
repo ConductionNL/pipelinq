@@ -156,6 +156,7 @@ carrying parent, path and cycle and depth guards, and `HasObjectManagerAttribute
 - e2e: `tests/e2e/party-fields-and-indicators.spec.ts`
 
 #### Scenario: Moving a node moves its subtree
+@e2e exclude covered by PartyOrganisationTreeServiceTest::testMovingANodeMovesItsSubtree (phpunit): setParent writes the node and its descendant in one move (moved 2) with the new paths /other/child and /other/child/grandchild
 - **GIVEN** a node with two descendants
 - **WHEN** the node is given a new parent
 - **THEN** all three paths are updated in one act, and no descendant points at a
