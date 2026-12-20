@@ -175,17 +175,27 @@ class TemplateInUseGuard implements IEventListener {
 	 */
 	private static function blockingMailingName(iterable $rows, string $templateId): ?string {
 		foreach ($rows as $row) {
-			$data = self::rowData(row: $row);
-			if ($data !== null
-				&& (string)($data['templateId'] ?? '') === $templateId
-				&& (string)($data['status'] ?? '') === self::BLOCKING_STATUS
-			) {
+			$data = (self::rowData(row: $row) ?? []);
+			if (self::blocks(data: $data, templateId: $templateId) === true) {
 				return (string)($data['name'] ?? '');
 			}
 		}
 
 		return null;
 	}//end blockingMailingName()
+
+	/**
+	 * Whether a mailing's data is a scheduled send of the template.
+	 *
+	 * @param array<string, mixed> $data       The mailing's data.
+	 * @param string               $templateId The template UUID.
+	 *
+	 * @return bool
+	 */
+	private static function blocks(array $data, string $templateId): bool {
+		return (string)($data['templateId'] ?? '') === $templateId
+			&& (string)($data['status'] ?? '') === self::BLOCKING_STATUS;
+	}//end blocks()
 
 	/**
 	 * A mailing row's data, whether it came as an entity or an array; null otherwise.
