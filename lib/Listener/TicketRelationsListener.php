@@ -145,14 +145,8 @@ class TicketRelationsListener extends TicketSaveListener {
 	 * @return array{kind: string, title: string, detail: string}|null The relation.
 	 */
 	private function environmentRelation(array $ticket): ?array {
-		$client = $ticket['client'] ?? null;
-		$id     = $ticket['environment'] ?? null;
-		if (is_string($client) === false || trim($client) === '' || is_string($id) === false || trim($id) === '') {
-			return null;
-		}
-
-		$environment = $this->read(id: trim($id), register: self::ENVIRONMENT_REGISTER, schema: self::ENVIRONMENT_SCHEMA);
-		if ($environment === null || ($environment['client'] ?? null) !== trim($client)) {
+		$environment = $this->clientEnvironment(ticket: $ticket);
+		if ($environment === null) {
 			return null;
 		}
 
@@ -167,6 +161,28 @@ class TicketRelationsListener extends TicketSaveListener {
 		}
 
 		return ['kind' => 'environment', 'title' => $title, 'detail' => $host];
+	}//end environmentRelation()
+
+	/**
+	 * The ticket's environment when it belongs to the ticket's own client; null otherwise.
+	 *
+	 * @param array<string, mixed> $ticket The ticket as it will be saved.
+	 *
+	 * @return array<string, mixed>|null The environment.
+	 */
+	private function clientEnvironment(array $ticket): ?array {
+		$client = $this->text(value: ($ticket['client'] ?? null));
+		$id     = $this->text(value: ($ticket['environment'] ?? null));
+		if ($client === '' || $id === '') {
+			return null;
+		}
+
+		$environment = $this->read(id: $id, register: self::ENVIRONMENT_REGISTER, schema: self::ENVIRONMENT_SCHEMA);
+		if ($environment === null || ($environment['client'] ?? null) !== $client) {
+			return null;
+		}
+
+		return $environment;
 	}//end environmentRelation()
 
 	/**
