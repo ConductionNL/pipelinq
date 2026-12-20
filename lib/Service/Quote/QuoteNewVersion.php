@@ -29,6 +29,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Util\StoredObjectData;
 use OCP\IAppConfig;
 use RuntimeException;
 
@@ -43,6 +44,8 @@ use RuntimeException;
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-lifecycle-management-enterprise
  */
 class QuoteNewVersion {
+	use StoredObjectData;
+
 	/**
 	 * The quote fields a new version takes over.
 	 *
@@ -190,24 +193,4 @@ class QuoteNewVersion {
 			'lines'   => count($rows),
 		];
 	}//end create()
-
-	/**
-	 * An object's data, whether OpenRegister returned an array or an entity.
-	 *
-	 * @param mixed $row The object.
-	 *
-	 * @return array<string, mixed> Its data.
-	 */
-	private static function dataOf(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		$data = (array) $row->getObject();
-		if (isset($data['id']) === false && method_exists($row, 'getUuid') === true) {
-			$data['id'] = $row->getUuid();
-		}
-
-		return $data;
-	}//end dataOf()
 }//end class

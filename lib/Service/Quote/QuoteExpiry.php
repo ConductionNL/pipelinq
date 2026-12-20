@@ -17,6 +17,8 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
+use OCA\Pipelinq\Util\StoredObjectData;
+use OCA\Pipelinq\Util\StoredReference;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -33,6 +35,9 @@ use Throwable;
  * @spec openspec/specs/product-catalog-quoting/spec.md#scenario-quote-expiry-warning
  */
 class QuoteExpiry {
+	use StoredObjectData;
+	use StoredReference;
+
 	/**
 	 * Days before the expiry date the assignee is warned.
 	 */
@@ -234,45 +239,4 @@ class QuoteExpiry {
 			objectId: (string) ($quote['id'] ?? '')
 		);
 	}//end notify()
-
-	/**
-	 * The data of a found row, with its id.
-	 *
-	 * @param mixed $row An entity or an array.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function dataOf(mixed $row): array
-	{
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		$data = (array) $row->getObject();
-		if (isset($data['id']) === false && method_exists($row, 'getUuid') === true) {
-			$data['id'] = $row->getUuid();
-		}
-
-		return $data;
-	}//end dataOf()
-
-	/**
-	 * A user reference as a plain id.
-	 *
-	 * @param mixed $value A string or an object with an id.
-	 *
-	 * @return string
-	 */
-	private static function reference(mixed $value): string
-	{
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? $value['uuid'] ?? '');
-		}
-
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end reference()
 }//end class

@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Service\ActivityService;
+use OCA\Pipelinq\Util\StoredReference;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -49,6 +50,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-notifications-and-activity-enterprise
  */
 class QuoteNotificationListener implements IEventListener {
+	use StoredReference;
+
 	use ConfiguredSchemaObjectRead;
 
 	/**
@@ -169,23 +172,4 @@ class QuoteNotificationListener implements IEventListener {
 			$this->activity->publishQuoteChange(subject: 'quote_'.$now, parameters: $params, objectId: $quoteId, affectedUser: $author);
 		}
 	}//end handle()
-
-	/**
-	 * A reference's id or user id: a string as is, an object's id or uuid.
-	 *
-	 * @param mixed $value The reference.
-	 *
-	 * @return string The id, empty when there is none.
-	 */
-	private static function reference(mixed $value): string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? $value['uuid'] ?? '');
-		}
-
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end reference()
 }//end class

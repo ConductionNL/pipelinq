@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite;
+use OCA\Pipelinq\Util\StoredReference;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -45,6 +46,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-lifecycle-management-enterprise
  */
 class QuoteAcceptedLeadValueListener implements IEventListener {
+	use StoredReference;
+
 	use ConfiguredSchemaObjectRead;
 	use ConfiguredSchemaObjectWrite;
 
@@ -147,23 +150,4 @@ class QuoteAcceptedLeadValueListener implements IEventListener {
 		$lead['value'] = $value;
 		$this->persist(uuid: $leadId, data: $lead);
 	}//end handle()
-
-	/**
-	 * The uuid of a reference: a plain id or an object carrying one.
-	 *
-	 * @param mixed $value The stored reference.
-	 *
-	 * @return string The uuid, or ''.
-	 */
-	private static function reference(mixed $value): string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? $value['uuid'] ?? '');
-		}
-
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end reference()
 }//end class
