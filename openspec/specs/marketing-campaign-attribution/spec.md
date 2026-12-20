@@ -15,6 +15,7 @@ Every `<a href>` in a blast body MUST be decorated with `utm_source=email`, `utm
 - **THEN** the sent link carries `utm_source=email`, `utm_medium=email`, `utm_campaign=<slug>` and `utm_content=<blast id>`
 
 #### Scenario: Author-written parameters are kept
+@e2e exclude covered by CampaignLinkDecoratorTest::testKeepsParametersTheAuthorWrote (phpunit): a link carrying utm_campaign=spring and utm_source=partner keeps both and only utm_medium and utm_content are appended.
 
 - **WHEN** a link already carries `utm_campaign=spring`
 - **THEN** `utm_campaign` stays `spring` and only the missing parameters are appended

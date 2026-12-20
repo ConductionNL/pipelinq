@@ -14,6 +14,7 @@ why and when. A succeeded run SHALL reset the count to zero. A partial run
 SHALL leave the count unchanged.
 
 #### Scenario: A job that fails three nights in a row is switched off
+@e2e exclude covered by ExportJobSwitchOffTest::testTheThirdFailureSwitchesTheJobOffAndNotifiesOnce (phpunit): after two failures a third 'connection refused' run disables the job with 'Switched off after 3 failed runs in a row' and a pausedAt timestamp.
 
 - GIVEN an enabled export job with the default threshold of 3
 - AND its last two runs failed with "connection refused"
@@ -75,6 +76,7 @@ and reset the count.
 - AND its Next run cell shows "Niet ingepland"
 
 #### Scenario: Switching the job back on starts over
+@e2e exclude covered by ExportJobSwitchOffTest::testSwitchingOnStartsOver (phpunit): enabling a switched-off job with a valid destination sets enabled, a failure count of 0, no paused reason and a next run time.
 
 - GIVEN a switched-off job whose destination was fixed
 - WHEN an administrator switches it on
@@ -89,6 +91,7 @@ an export job is switched off. The value MUST be a whole number from 1 to 10,
 and the default SHALL be 3.
 
 #### Scenario: A stricter threshold
+@e2e exclude covered by ExportJobSwitchOffTest::testAStricterThresholdSwitchesOffAfterOneFailure (phpunit): with the threshold at 1 one failed run switches the job off with 'Switched off after 1 failed runs in a row' and notifies once.
 
 - GIVEN an administrator sets the threshold to 1
 - WHEN an enabled job's next run fails
@@ -96,6 +99,7 @@ and the default SHALL be 3.
 @e2e exclude covered by ExportJobSwitchOffTest::testAStricterThresholdSwitchesOffAfterOneFailure (phpunit)
 
 #### Scenario: An out-of-range value is refused
+@e2e exclude covered by SettingsServiceExportThresholdTest::testAValueOutOfRangeIsRefused (phpunit): saving export_failure_threshold out of 1-10 throws 'Enter a number from 1 to 10' and the stored threshold stays 5.
 
 - GIVEN the admin settings page
 - WHEN an administrator enters 0 and saves

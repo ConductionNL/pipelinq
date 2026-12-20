@@ -26,6 +26,7 @@ passers opencase and xxllnc-zaken; xxllnc's evidence: Case type, Relaties
 - **THEN** it exists in pipelinq, and no consuming app declares one
 
 #### Scenario: A kind that needs no account is expressible
+@e2e exclude covered by SeedPartyKindsTest::testAKindThatNeedsNoAccountIsSeeded (phpunit): the seeded melder kind carries identity shape none.
 - **GIVEN** a kind `melder` declared with identity shape `none`
 - **WHEN** it is read
 - **THEN** it states that a party of this kind needs no account of any kind

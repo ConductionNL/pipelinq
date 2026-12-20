@@ -127,6 +127,7 @@ driven passer plane: `db/models/estimate.py:18`, `EstimatePoint` at `:43`, prese
 ladders at `estimates/create/stage-one.tsx:95-111`.
 
 #### Scenario: One scale, one meaning
+@e2e exclude covered by ProgrammePortfolioServiceTest::testASecondActiveScaleInOneScopeIsRefused (phpunit): activating a second scale on unit-1 while Fibonacci is active is refused with a reason naming Fibonacci.
 - **GIVEN** an org unit with an active scale of 1, 2, 3, 5, 8
 - **WHEN** a second scale is activated for the same unit
 - **THEN** the activation is refused

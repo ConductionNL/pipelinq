@@ -28,6 +28,7 @@ pipelinq MUST ask integriq with `probe: true` when it only shows a consent state
 When OpenRegister moves a contact or client into the trash, pipelinq MUST run the erasure of REQ-CII-005 at that moment, not only when the trash is purged. OpenRegister reports the soft delete as an `ObjectUpdatedEvent` whose new object carries deletion metadata and whose old object does not. The purge MUST still run the erasure and MUST change nothing more when the soft delete already did. An ordinary edit, a restore and an edit inside the trash MUST NOT erase. A restore does not bring back the contact link or the evidence. Approved by Ruben on 2026-10-07.
 
 #### Scenario: A soft delete erases the contact link and the evidence
+@e2e exclude covered by ContactErasedOnSoftDeleteTest::testASoftDeleteErasesTheContactAndKeepsTheOptOut (phpunit): a soft delete sends erase-contact to integriq, the row stays opted-out with contactRef and evidence cleared, and pipelinq's consent history for the contact is deleted.
 
 - **GIVEN** a contact who opted out of email, with a contact link and evidence in integriq
 - **WHEN** the contact is deleted through the OpenRegister API
@@ -35,6 +36,7 @@ When OpenRegister moves a contact or client into the trash, pipelinq MUST run th
 - **AND** pipelinq's consent history for the contact is deleted
 
 #### Scenario: The purge after a soft delete changes nothing more
+@e2e exclude covered by ContactErasedOnSoftDeleteTest::testThePurgeAfterASoftDeleteChangesNothingMore (phpunit): after a soft delete the purge event leaves the integriq rows and the consent history records unchanged.
 
 - **GIVEN** a contact that was soft deleted and erased
 - **WHEN** the trash is purged

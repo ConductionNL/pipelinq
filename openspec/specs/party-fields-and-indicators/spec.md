@@ -56,6 +56,7 @@ Candidate C-parties-and-contacts-9 (`parties-and-contacts.tsv:8`), relevance `mu
 passers dimpact-zac (Betrokkenen, `docs/user-manual-features.md`) and itop.
 
 #### Scenario: The source of a flag is recorded
+@e2e exclude covered by PartyIndicatorServiceTest::testTheSourceOfAFlagIsRecorded (phpunit): an overleden value from brp-lookup and an agressie-registratie value from kcc-supervisor each resolve with their own source.
 - **GIVEN** an "overleden" value set from a BRP lookup and an
   "agressie-registratie" value set by a KCC supervisor
 - **WHEN** both are read

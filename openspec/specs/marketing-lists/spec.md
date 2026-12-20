@@ -68,6 +68,7 @@ A public subscribe SHALL create a subscription in state `pending`, never `confir
 Confirmation SHALL require a token whose signature verifies and whose nonce matches the digest stored on the subscription. The subscription SHALL store only the digest, never the token. A token that is malformed, expired, wrongly signed or already used SHALL leave the subscription untouched. On success the subscription SHALL move to `confirmed`, the stored digest SHALL be cleared so the link cannot be replayed, and a consent record SHALL be written for that contact, channel and list.
 
 #### Scenario: A valid token confirms the subscription and writes consent
+@e2e exclude covered by SubscriptionServiceTest::testConfirmMovesToConfirmedAndWritesConsent and ListPublicControllerTest::testSuccessfulConfirmIsNotCounted (phpunit): confirming a pending subscription's token sets it confirmed with confirmedAt and writes one list consent with lawful basis consent and source double-opt-in; the confirm page answers 200 naming the list Nieuwsbrief.
 
 
 - **GIVEN** a subscription in state `pending` whose confirmation link has not been used

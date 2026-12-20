@@ -262,6 +262,7 @@ discipline). A denied write SHALL return `forbidden`, an invalid call
   writes nothing
 
 #### Scenario: Log contactmoment as a ticket
+@e2e exclude covered by TicketServiceTest::testLogContactmomentWritesTicketAndReturnsUuid (phpunit): logContactmoment saves a ticket with ticketType contactmoment, the client, channel, title, outcome and notes, and returns the saved ticket's uuid as ticketId.
 
 
 - **WHEN** the assistant invokes `pipelinq.logContactmoment` with a `client`, `channel`,

@@ -65,6 +65,7 @@ their own Mail account only. When filing fails the connection SHALL stay and the
 failure SHALL be logged.
 
 #### Scenario: The mail and its attachment land on a new ticket
+@e2e exclude covered by ConnectedMailFilerTest::testFilesTheMessageAndItsAttachments (phpunit): filing the mail 'Vraag over mijn factuur' with factuur-2026-114.pdf adds 'Vraag over mijn factuur.eml' and the PDF to the object's files; renaming the .eml fails it.
 - **GIVEN** a mail with subject "Vraag over mijn factuur" and attachment `factuur-2026-114.pdf`
 - **WHEN** a ticket is created from it in pipelinq's dialog
 - **THEN** the ticket's files MUST hold `Vraag over mijn factuur.eml` and `factuur-2026-114.pdf`
