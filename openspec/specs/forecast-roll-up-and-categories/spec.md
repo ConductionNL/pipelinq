@@ -650,6 +650,7 @@ The system SHALL ask for a slip reason when an open deal in the `commit` or `bes
 
 #### Scenario: A commit deal slips to the next quarter (REQ-FRC-012-01)
 
+@e2e exclude covered by tests/vitest/forecastSlipReasonDialog.spec.js 'a commit deal moved into the next quarter slips (REQ-FRC-012-01)', 'keeps Save disabled until the reason has ten characters, then hands it back trimmed' and 'stops a slip for a reason, then saves it with the reason' (vitest) and ForecastDealServiceTest::testAValidSlipIsRecordedOnce (phpunit): the 2026-06-20 -> 2026-07-15 save waits for a reason of at least 10 characters, then stores slip_reason, slipped_from and slipped_at
 - GIVEN an open deal in `commit` with expected close date 2026-06-20, in period Q2-2026
 - WHEN the seller changes the expected close date to 2026-07-15 and saves
 - THEN the save MUST NOT complete until the seller gives a slip reason of at least 10 characters
