@@ -90,6 +90,7 @@ The endpoint SHALL refuse a submit whose key names no published form, with HTTP 
 - **GIVEN** a submit with `source: "website-partner"`, a published form
 - **WHEN** it is posted
 - **THEN** the response SHALL be HTTP 201
+@e2e exclude covered by WebFormControllerTest::testSubmitBySourceCreatesAndAnswers201 (phpunit): a submit for a published form answers 201 with id, reference and receivedAt (mutation-checked on the status); the form key in the test is website-support
 
 
 ### Requirement: An empty submission is refused

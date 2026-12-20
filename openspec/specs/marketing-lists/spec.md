@@ -91,6 +91,7 @@ Confirmation SHALL require a token whose signature verifies and whose nonce matc
 - **GIVEN** a subscription already confirmed through its link
 - **WHEN** the same link is opened again
 - **THEN** the response SHALL be 410 and nothing about the subscription SHALL change
+@e2e exclude covered by SubscriptionServiceTest::testConfirmationLinkCannotBeSpentTwice and ListPublicControllerTest::testConfirmRejectedTokenRegistersAttempt (phpunit): the second use of a spent link answers invalid and writes no second consent, and the endpoint answers an invalid link with 410 (mutation-checked: removing both the digest and the state guards turns the first red, the 410 mapping turns the second red)
 
 ### Requirement: A Pending Subscription Never Receives a Blast
 
@@ -103,6 +104,7 @@ When a blast names a mailing list as its audience, the recipients SHALL be exact
 - **WHEN** a blast targeting that list is sent
 - **THEN** exactly one delivery SHALL be queued, for the confirmed subscriber
 - **AND** the send summary SHALL report the other two as skipped for want of consent
+@e2e exclude covered by SubscriptionServiceTest::testOnlyConfirmedMembersReachABlast (phpunit): of one confirmed, one pending, one unsubscribed and one bounced membership only the confirmed contact is in the blast audience and the other three are listed as skipped (mutation-checked on the state filter); the test reads the audience, not the queued deliveries, and has a bounced row the scenario does not
 
 ### Requirement: Unsubscribe Is First Party and Takes One Click
 

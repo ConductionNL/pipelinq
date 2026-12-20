@@ -102,6 +102,7 @@ already has a name MUST NOT be saved.
 - **WHEN** the repair step runs
 - **THEN** no task MUST be saved
 - **AND** the step MUST say why
+@e2e exclude covered by TaskNameBackfillServiceTest::testNoSilentPathMeansNoWrite and testTheStepSaysWhyItWroteNothing (phpunit): an unsupported silent path answers no-silent-path and an inactive scope answers scope-inactive, with no write and the stored name unchanged (mutation-checked on both guards)
 
 #### Scenario: A second run changes nothing
 @e2e exclude covered by TaskNameBackfillServiceTest::testASecondRunChangesNothing (phpunit): after the first run names one task, the second run reports 0 named and 2 skipped and the write count does not grow.

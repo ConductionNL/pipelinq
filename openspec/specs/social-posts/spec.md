@@ -15,6 +15,7 @@ A post SHALL have one body that applies everywhere and an optional variant per n
 - **WHEN** the post is resolved for `x` and for `mastodon`
 - **THEN** `x` SHALL get the variant's body with the post's own link and media
 - **AND** `mastodon` SHALL get the post's own body, link and media
+@e2e exclude covered by SocialPostServiceTest::testAVariantMergesOntoThePostRatherThanReplacingIt (phpunit): x gets the short body with the post's link and media, mastodon gets all three of the post's own (mutation-checked: a variant that replaces instead of merging turns it red)
 
 
 #### Scenario: A variant longer than its network allows is refused before approval
@@ -147,6 +148,7 @@ An account whose publish mode is `share` SHALL NOT be posted to. Its publication
 - **THEN** the publication SHALL be `awaiting_share` with the moment the owner was asked
 - **AND** the owner SHALL have a Nextcloud notification carrying the prepared text
 - **AND** nothing SHALL have been sent to Instagram
+@e2e exclude covered by SocialAdvocacyServiceTest::testAShareModeAccountNotifiesItsOwnerAndCallsNothing and SocialPostServiceTest::testAShareModeAccountGoesToTheAdvocacyPathAndNotToAnAdapter (phpunit): the publication is awaiting_share with sharePromptedAt set, the owner gets exactly one notification whose body is the prepared text, and the publish job records no request (the first mutation-checked on the prompt moment)
 
 
 #### Scenario: Confirming the share records it

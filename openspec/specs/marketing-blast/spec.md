@@ -59,6 +59,7 @@ source — and SHALL NOT embed provider credentials in Pipelinq code.
 - **WHEN** the Blast is sent
 - **THEN** the send SHALL dispatch through the Nextcloud instance mail
   server and SHALL NOT require any `connectorSourceId` to be configured
+@e2e exclude covered by MailTransportServiceTest::testSendOneDeliveryDispatchesToInstanceMailerTransport (phpunit): a transport of kind instance with no connectorSourceId is sent through the instance mailer exactly once (mutation-checked on the kind dispatch)
 
 ### Requirement: Throttle Respects Provider Rate Limits
 
@@ -131,6 +132,7 @@ A campaign template SHALL be able to name articles, in the order the marketer ch
 - **GIVEN** a campaign template whose plain-text body carries `{{articles}}` and which names one article
 - **WHEN** a delivery is rendered from that template
 - **THEN** the text body SHALL carry the article's title and summary as plain text with no HTML tags
+@e2e exclude covered by ArticleServiceTest::testTextBlockRendersTitleAndSummary (phpunit): title and summary are in the text body and it holds no '<' (mutation-checked)
 
 #### Scenario: An article without a portal page renders no read-more link
 
@@ -139,6 +141,7 @@ A campaign template SHALL be able to name articles, in the order the marketer ch
 - **WHEN** a delivery is rendered from that template
 - **THEN** neither body SHALL carry a read-more link for that article
 - **AND** when the same article carries a `portalPageRef`, both bodies SHALL carry a read-more link to it
+@e2e exclude covered by ArticleServiceTest::testArticleWithoutPortalPageRefRendersNoLink and testArticleWithPortalPageRefRendersReadMoreLink (phpunit): no anchor in the HTML and no 'Lees verder' in the text without a ref; with one, the HTML carries the href and the text carries 'Lees verder: <url>' (both mutation-checked)
 
 #### Scenario: A template naming no articles renders unchanged
 @e2e exclude covered by ArticleServiceTest::testTemplateNamingNoArticlesRendersAnEmptyBlock (phpunit): a body with {{articles}} and no named articles renders with the marker removed and no article markup added.

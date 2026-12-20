@@ -99,6 +99,7 @@ After the cutover, pipelinq MUST decide every SMS, WhatsApp message, blast, jour
 - **AND** the contact has a marketing consent in integriq
 - **WHEN** pipelinq resolves a blast audience that includes the contact
 - **THEN** the contact is not in the audience
+@e2e exclude covered by ComplianceIntegriqTest::testABlastSkipsAContactWhoStoppedEverythingElsewhere (phpunit): with an instance-wide opt-out held in integriq the segment check lists that contact as missing consent and keeps the other one with an unsubscribe link, so the blast leaves the first out (mutation-checked on the decision test); the dossiq source of the opt-out is a seeded row in the test
 
 #### Scenario: An appointment reminder to an opted-out contact is not sent
 

@@ -73,6 +73,7 @@ disappears and a project with no links must not look the same.
 - **GIVEN** a case already linked to project A
 - **WHEN** it is linked to project B
 - **THEN** the write is refused and the refusal names project A
+@e2e exclude covered by ProgrammePortfolioServiceTest::testACaseCannotBeInTwoProgrammes and ProgrammePortfolioServiceCoverageTest::testLinkWorkConflict (phpunit): linking a case held by programme-a to programme-b is refused naming programme-a, and the 409 never reaches saveObject (mutation-checked on the named holder); the browser check below still exists
 - e2e: `tests/e2e/programme-portfolio.spec.ts`
 
 #### Scenario: An unresolvable reference is shown, not swallowed
@@ -80,6 +81,7 @@ disappears and a project with no links must not look the same.
 - **WHEN** the project is read
 - **THEN** the item is listed as unresolved with its type and id
 - e2e: `tests/e2e/programme-portfolio.spec.ts`
+@e2e exclude covered by ProgrammePortfolioServiceTest::testAnUnresolvableReferenceIsShownNotSwallowed (phpunit): a dossiq:zaak item with dossiq not installed is listed unresolved with its app, ref and stored title (mutation-checked on the resolved flag); the browser check below still exists
 
 ### Requirement: Progress SHALL declare which mode produced it (REQ-PRJ-003)
 
@@ -275,6 +277,7 @@ routes SHALL be for administrators only.
 #### Scenario: A new set starts not active
 - **WHEN** the administrator adds "T-shirt" for Projecten with values "S, M, XL"
 - **THEN** the set is stored with points S (1), M (2), XL (3) and not active
+@e2e exclude covered by EstimationScaleAdminTest::testANewSetStartsOff (phpunit): ' T-shirt ' with values 'S, M,, XL' is written once with points S 1, M 2, XL 3 and active false, answering 201 (mutation-checked on the active flag)
 
 #### Scenario: Only administrators reach the routes
 - **WHEN** a user who is not an administrator calls `/api/settings/estimation-scales`

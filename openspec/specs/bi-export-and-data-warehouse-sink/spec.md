@@ -42,6 +42,7 @@ Connection MUST be tested before saving.
 - **GIVEN** a destination with `validationStatus = "invalid"`
 - **WHEN** an admin attempts to enable an export job using this destination
 - **THEN** the system MUST prevent job enablement
+@e2e exclude covered by ExportJobServiceTest::testEnableJobRefusesInvalidDestination (phpunit): enabling a job whose destination is not valid answers 'Destination is invalid. Test connection first.' and saves nothing (mutation-checked on the guard)
 
 #### Scenario: Support all destination types
 

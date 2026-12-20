@@ -306,6 +306,7 @@ class WebFormIntakeServiceTest extends TestCase {
 				$this->fail(message: 'A submit with nothing to act on must be refused');
 			} catch (WebFormSubmitException $e) {
 				$this->assertSame(expected: 400, actual: $e->getStatus());
+				$this->assertSame(expected: WebFormIntakeService::REFUSED, actual: $e->getMessage());
 			}
 		}
 

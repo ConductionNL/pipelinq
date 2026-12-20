@@ -80,6 +80,7 @@ carry a heading of its own, so the page shows one heading.
 - **WHEN** the site builds the menu
 - **THEN** "Mijn verzoeken", "Mijn klachten" and "Mijn vragen" MUST sit under "Vragen en contact"
 - **AND** the dossier page MUST offer "Stel een vraag over dit dossier"
+@e2e exclude covered by PortalContributionProviderTest::testTheResidentReadsTheQuestionPagesInDutchUnderOneGroup (phpunit): the resident's portal manifest carries the requests, complaints and questions pages under 'Vragen en contact' labelled Mijn verzoeken, Mijn klachten and Mijn vragen, and the dossier action reads 'Stel een vraag over dit dossier' (mutation-checked on the group and on the action label); the menu itself is built by the portal runtime from this manifest
 
 ### Requirement: A status reads in words
 Every portal column that shows a ticket `status` MUST declare `valueLabels` for every status the ticket schema

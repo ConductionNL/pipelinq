@@ -60,3 +60,4 @@ read, and SHALL answer not found otherwise.
 - GIVEN a ticket the calling user may not read
 - WHEN they request `GET /apps/pipelinq/api/tickets/{id}/resident-view`
 - THEN the response is 404 and carries no ticket data
+@e2e exclude covered by ResidentViewControllerTest::testAnUnreadableTicketIsNotFound (phpunit): a ticket the caller cannot read (the register read throws) answers 404 with only the error 'Ticket not found' and no ticket data (mutation-checked on the status)
