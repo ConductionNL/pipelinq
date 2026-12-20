@@ -81,11 +81,13 @@ The endpoint SHALL refuse a submit whose key names no published form, with HTTP 
 - **GIVEN** a submit with `source: "not-a-real-form"`
 - **WHEN** it is posted
 - **THEN** the response SHALL be HTTP 400 and nothing SHALL be stored
+@e2e exclude covered by WebFormIntakeServiceTest::testUnknownOrDraftKeyIsRefused (phpunit): an unknown key, a draft form and an empty key are each refused with status 400 and the shared refusal message, and the submitter is never called (mutation-checked on the status)
 
 #### Scenario: A known source is accepted
 - **GIVEN** a submit with `source: "website-partner"`, a published form
 - **WHEN** it is posted
 - **THEN** the response SHALL be HTTP 201
+@e2e exclude covered by WebFormControllerTest::testSubmitBySourceCreatesAndAnswers201 (phpunit): a submit for a published form answers 201 with id, reference and receivedAt (mutation-checked on the status); the form key in the test is website-support
 
 
 ### Requirement: An empty submission is refused
@@ -96,6 +98,7 @@ The endpoint SHALL refuse a submit that fills none of the fields its form lists 
 - **GIVEN** a submit with only `contactName` and `source`
 - **WHEN** it is posted
 - **THEN** the response SHALL be HTTP 400 and nothing SHALL be stored
+@e2e exclude covered by WebFormIntakeServiceTest::testEmptySubmitIsRefused (phpunit): a name with a blank message is refused 400 and the submitter is never called (mutation-checked on the refusal)
 
 
 ### Requirement: A filled honeypot is refused
@@ -106,6 +109,7 @@ The endpoint SHALL accept optional fields a human never fills (`website`, and Op
 - **GIVEN** a submit with the honeypot field set to any non-empty value
 - **WHEN** it is posted
 - **THEN** the response SHALL be HTTP 400 and nothing SHALL be stored
+@e2e exclude covered by WebFormIntakeServiceTest::testFilledHoneypotStoresNothing (phpunit): a filled honeypot is refused 400 and nothing is stored, with an empty honeypot accepted as the control (mutation-checked on the honeypot test)
 
 #### Scenario: A honeypot sent as an array is refused, not read as empty
 - **GIVEN** a submit with the honeypot field sent as `["x"]`
@@ -161,6 +165,7 @@ The three forms conduction-website ships (`website-support`, `website-partner`, 
 - **GIVEN** a submit whose email address the destination's `format: email` refuses
 - **WHEN** it arrives
 - **THEN** the response is HTTP 422 with OpenRegister's findings, and nothing is stored
+@e2e exclude covered by WebFormIntakeServiceTest::testRefusedPayloadKeepsItsFindings and WebFormControllerTest::testRefusalsKeepTheirStatusAndFindings (phpunit): the 422 and the findings list reach the response unchanged (mutation-checked on the findings)
 
 #### Scenario: A destination that is down answers try again later
 - **GIVEN** the destination cannot be written

@@ -296,12 +296,15 @@ class WebFormIntakeServiceTest extends TestCase {
 	 */
 	public function testEmptySubmitIsRefused(): void {
 		$service = $this->service();
-		$this->expectException(WebFormSubmitException::class);
 		try {
 			$service->submitByKey(key: 'website-support', payload: ['contactName' => 'Jane', 'message' => '   ']);
-		} finally {
-			$this->assertSame([], $this->submitter->calls);
+			$this->fail('A submit with nothing to act on must be refused');
+		} catch (WebFormSubmitException $e) {
+			$this->assertSame(400, $e->getStatus());
+			$this->assertSame(WebFormIntakeService::REFUSED, $e->getMessage());
 		}
+
+		$this->assertSame([], $this->submitter->calls);
 	}//end testEmptySubmitIsRefused()
 
 	/**
