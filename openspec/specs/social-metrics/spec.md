@@ -33,6 +33,7 @@ A daily job SHALL read the numbers for every published publication and store the
 - **WHEN** the daily metrics job runs
 - **THEN** the other two SHALL have fresh numbers
 - **AND** the third SHALL keep its previous numbers and its account SHALL be marked as needing a reconnect
+@e2e exclude covered by SocialMetricsServiceTest::testOneFailingPullDoesNotStopTheRest (phpunit): with the refused LinkedIn publication seeded before the Mastodon one, the Mastodon one still gets fresh likes (12), the refused one keeps its previous likes (7) and its account is marked relink_needed (mutation-checked: stopping at the first failure turns it red). The test has two publications, not three
 
 
 #### Scenario: Follower counts are refreshed per account
