@@ -303,7 +303,8 @@ class WebChatService {
 	 * @return void
 	 */
 	private function visitorTurn(array $channel, array $conversation, string $conversationId, array $turn): void {
-		$conversation = $this->recordVisitorText(conversation: $conversation, conversationId: $conversationId, turn: $turn);
+		$this->storeInbound(conversationId: $conversationId, text: $turn['text']);
+		$conversation = $this->stamped(conversation: $conversation, hasText: $turn['text'] !== '');
 		$ticketId     = (string)($conversation['ticket'] ?? '');
 		if ($ticketId !== '') {
 			$this->handover->followUp(conversationId: $conversationId, ticketId: $ticketId, text: $turn['text'], email: $turn['email']);
@@ -311,65 +312,112 @@ class WebChatService {
 			return;
 		}
 
-		$conversation = $this->answerOrHandOver(channel: $channel, conversation: $conversation, conversationId: $conversationId, turn: $turn);
+		$visit        = ['channel' => $channel, 'conversationId' => $conversationId, 'turn' => $turn];
+		$conversation = $this->answerOrHandOver(visit: $visit, conversation: $conversation);
 		$this->records->store->saveConversation(conversation: $conversation, id: $conversationId);
 	}//end visitorTurn()
 
 	/**
-	 * Store the visitor's text as an inbound message and stamp the conversation's times.
+	 * Store the visitor's text as an inbound message; nothing for an empty text.
 	 *
-	 * @param array<string, mixed> $conversation   The conversation.
-	 * @param string               $conversationId Its id.
-	 * @param array<string, mixed> $turn           The visitor turn.
+	 * @param string $conversationId Its conversation.
+	 * @param string $text           The visitor's text.
 	 *
-	 * @return array<string, mixed> The conversation with its times stamped.
+	 * @return void
 	 */
-	private function recordVisitorText(array $conversation, string $conversationId, array $turn): array {
+	private function storeInbound(string $conversationId, string $text): void {
+		if ($text === '') {
+			return;
+		}
+
+		$this->records->store->addMessage(
+			message: $this->records->messages->row(
+				conversationId: $conversationId,
+				direction: 'inbound',
+				body: $text,
+				metadata: ['author' => 'visitor']
+			)
+		);
+	}//end storeInbound()
+
+	/**
+	 * Stamp the conversation's last-message time, and its last-inbound time when the visitor wrote.
+	 *
+	 * @param array<string, mixed> $conversation The conversation.
+	 * @param bool                 $hasText      Whether the visitor wrote text.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function stamped(array $conversation, bool $hasText): array {
 		$now = $this->records->messages->now();
-		if ($turn['text'] !== '') {
-			$this->records->store->addMessage(
-				message: $this->records->messages->row(
-					conversationId: $conversationId,
-					direction: 'inbound',
-					body: $turn['text'],
-					metadata: ['author' => 'visitor']
-				)
-			);
+		if ($hasText === true) {
 			$conversation['lastInboundAt'] = $now;
 		}
 
 		$conversation['lastMessageAt'] = $now;
 
 		return $conversation;
-	}//end recordVisitorText()
+	}//end stamped()
 
 	/**
 	 * Let the assistant answer a turn without a ticket, or hand the conversation to a person.
 	 *
-	 * @param array<string, mixed> $channel        The channel.
-	 * @param array<string, mixed> $conversation   The conversation.
-	 * @param string               $conversationId Its id.
-	 * @param array<string, mixed> $turn           The visitor turn.
+	 * @param array<string, mixed> $visit        `channel`, `conversationId` and the visitor `turn`.
+	 * @param array<string, mixed> $conversation The conversation.
 	 *
 	 * @return array<string, mixed> The conversation after the answer or the hand-over.
 	 */
-	private function answerOrHandOver(array $channel, array $conversation, string $conversationId, array $turn): array {
-		$toPerson = $turn['handover'] === true || $turn['email'] !== '' || $this->turns->answersFor(channel: $channel) === false;
-		if ($toPerson === false && $turn['text'] !== '') {
-			$conversation = $this->turns->answer(
-				channel: $channel,
-				conversation: $conversation,
-				conversationId: $conversationId,
-				question: ['text' => $turn['text'], 'locale' => $turn['locale']]
-			);
-			$toPerson     = (int)($conversation['unsourcedAnswers'] ?? 0) >= self::UNSOURCED_LIMIT || ($conversation['assistantFailed'] ?? false) === true;
+	private function answerOrHandOver(array $visit, array $conversation): array {
+		$toPerson = $this->wantsPerson(visit: $visit);
+		if ($toPerson === false && $visit['turn']['text'] !== '') {
+			$conversation = $this->answerFor(visit: $visit, conversation: $conversation);
+			$toPerson     = $this->unanswered(conversation: $conversation);
 			unset($conversation['assistantFailed']);
 		}
 
 		if ($toPerson === true) {
-			$conversation = $this->handover->handOver(conversation: $conversation, conversationId: $conversationId, email: $turn['email']);
+			$conversation = $this->handover->handOver(conversation: $conversation, conversationId: $visit['conversationId'], email: $visit['turn']['email']);
 		}
 
 		return $conversation;
 	}//end answerOrHandOver()
+
+	/**
+	 * Whether the visitor asked for a person, left an email, or the channel has no assistant.
+	 *
+	 * @param array<string, mixed> $visit The visit.
+	 *
+	 * @return bool
+	 */
+	private function wantsPerson(array $visit): bool {
+		return $visit['turn']['handover'] === true || $visit['turn']['email'] !== '' || $this->turns->answersFor(channel: $visit['channel']) === false;
+	}//end wantsPerson()
+
+	/**
+	 * Let the assistant answer the visitor's text.
+	 *
+	 * @param array<string, mixed> $visit        The visit.
+	 * @param array<string, mixed> $conversation The conversation.
+	 *
+	 * @return array<string, mixed> The conversation with the answer.
+	 */
+	private function answerFor(array $visit, array $conversation): array {
+		return $this->turns->answer(
+			channel: $visit['channel'],
+			conversation: $conversation,
+			conversationId: $visit['conversationId'],
+			question: ['text' => $visit['turn']['text'], 'locale' => $visit['turn']['locale']]
+		);
+	}//end answerFor()
+
+	/**
+	 * Whether the assistant's answers ran out of sources or the assistant failed.
+	 *
+	 * @param array<string, mixed> $conversation The conversation after an answer.
+	 *
+	 * @return bool
+	 */
+	private function unanswered(array $conversation): bool {
+		return (int)($conversation['unsourcedAnswers'] ?? 0) >= self::UNSOURCED_LIMIT || ($conversation['assistantFailed'] ?? false) === true;
+	}//end unanswered()
 }//end class

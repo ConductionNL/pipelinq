@@ -135,21 +135,30 @@ class RelationshipTypes {
 			return null;
 		}
 
+		return [$value, self::typeRow(entry: $entry, value: $value)];
+	}//end rowOf()
+
+	/**
+	 * The [inverse, category, from, to] row of one entry; the inverse defaults to the value.
+	 *
+	 * @param array<string, mixed> $entry The decoded entry.
+	 * @param string               $value Its trimmed value.
+	 *
+	 * @return array{0: string, 1: string, 2: string, 3: string}
+	 */
+	private static function typeRow(array $entry, string $value): array {
 		$inverse = trim((string) ($entry['inverse'] ?? ''));
 		if ($inverse === '') {
 			$inverse = $value;
 		}
 
 		return [
-			$value,
-			[
-				$inverse,
-				(string) ($entry['category'] ?? ''),
-				self::kindOf(value: $entry['from'] ?? ''),
-				self::kindOf(value: $entry['to'] ?? ''),
-			],
+			$inverse,
+			(string) ($entry['category'] ?? ''),
+			self::kindOf(value: $entry['from'] ?? ''),
+			self::kindOf(value: $entry['to'] ?? ''),
 		];
-	}//end rowOf()
+	}//end typeRow()
 
 	/**
 	 * Whether a value may be stored under CONFIG_KEY: empty, or a well-formed list.

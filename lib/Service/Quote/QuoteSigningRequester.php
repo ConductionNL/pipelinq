@@ -246,7 +246,7 @@ class QuoteSigningRequester {
 	 * @throws QuoteRefusedException When filinq did not take the request.
 	 */
 	private function raise(string $quoteId, string $label, string $fileId, array $signer, string $level): string {
-		$event     = $this->dispatchRequest(quoteId: $quoteId, label: $label, fileId: $fileId, signer: $signer, level: $level);
+		$event     = $this->dispatchRequest(request: compact('quoteId', 'label', 'fileId', 'signer', 'level'));
 		$requestId = $this->handledRequestId(event: $event);
 		if ($requestId === '') {
 			$this->logger->warning('Pipelinq: filinq did not take the signing request for a quote', ['quote' => $quoteId, 'signingLevel' => $level]);
@@ -262,47 +262,62 @@ class QuoteSigningRequester {
 	/**
 	 * Build and dispatch filinq's signing-request event; null when it could not be raised.
 	 *
-	 * @param string                             $quoteId The quote.
-	 * @param string                             $label   A name for the document.
-	 * @param string                             $fileId  The PDF in the sender's Files.
-	 * @param array{name: string, email: string} $signer  Who signs.
-	 * @param string                             $level   The signature level.
+	 * @param array{quoteId: string, label: string, fileId: string, signer: array{name: string, email: string}, level: string} $request The request.
 	 *
 	 * @return object|null The dispatched event.
 	 */
-	private function dispatchRequest(string $quoteId, string $label, string $fileId, array $signer, string $level): ?object {
+	private function dispatchRequest(array $request): ?object {
 		try {
-			$event = self::instantiate(
-				class: self::REQUESTED_EVENT,
-				args: [
-					'provenance' => self::instantiate(
-						class: self::PROVENANCE,
-						args: [
-							'sourceApp' => AppIdentity::APP_ID,
-							'subjectRegister' => $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
-							'subjectSchema' => self::SUBJECT_SCHEMA,
-							'subjectId' => $quoteId,
-							'externalReference' => $quoteId,
-							'correlationId' => bin2hex(random_bytes(16)),
-						]
-					),
-					'subjectLabel' => $label,
-					'documentReference' => $fileId,
-					'signers' => [$this->signerEntry(signer: $signer)],
-					'signatureLevel' => $level,
-				]
-			);
+			$event = self::instantiate(class: self::REQUESTED_EVENT, args: $this->eventArgs(request: $request));
 			if ($event instanceof Event) {
 				$this->dispatcher->dispatchTyped($event);
 			}
 
 			return $event;
 		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: the signing request for a quote could not be raised', ['quote' => $quoteId, 'exception' => $e->getMessage()]);
+			$this->logger->warning('Pipelinq: the signing request for a quote could not be raised', ['quote' => $request['quoteId'], 'exception' => $e->getMessage()]);
 
 			return null;
 		}
 	}//end dispatchRequest()
+
+	/**
+	 * The constructor arguments of filinq's signing-request event.
+	 *
+	 * @param array{quoteId: string, label: string, fileId: string, signer: array{name: string, email: string}, level: string} $request The request.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function eventArgs(array $request): array {
+		return [
+			'provenance' => $this->provenanceOf(quoteId: $request['quoteId']),
+			'subjectLabel' => $request['label'],
+			'documentReference' => $request['fileId'],
+			'signers' => [$this->signerEntry(signer: $request['signer'])],
+			'signatureLevel' => $request['level'],
+		];
+	}//end eventArgs()
+
+	/**
+	 * Filinq's provenance record for a quote.
+	 *
+	 * @param string $quoteId The quote.
+	 *
+	 * @return object|null
+	 */
+	private function provenanceOf(string $quoteId): ?object {
+		return self::instantiate(
+			class: self::PROVENANCE,
+			args: [
+				'sourceApp' => AppIdentity::APP_ID,
+				'subjectRegister' => $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
+				'subjectSchema' => self::SUBJECT_SCHEMA,
+				'subjectId' => $quoteId,
+				'externalReference' => $quoteId,
+				'correlationId' => bin2hex(random_bytes(16)),
+			]
+		);
+	}//end provenanceOf()
 
 	/**
 	 * The signing request id filinq set on a handled event, or an empty string.
@@ -312,15 +327,15 @@ class QuoteSigningRequester {
 	 * @return string
 	 */
 	private function handledRequestId(?object $event): string {
-		if ($event !== null
-			&& method_exists($event, 'isHandled') === true
-			&& method_exists($event, 'getSigningRequestId') === true
-			&& $event->isHandled() === true
-		) {
-			return (string) ($event->getSigningRequestId() ?? '');
+		if ($event === null || method_exists($event, 'isHandled') === false || method_exists($event, 'getSigningRequestId') === false) {
+			return '';
 		}
 
-		return '';
+		if ($event->isHandled() === false) {
+			return '';
+		}
+
+		return (string) ($event->getSigningRequestId() ?? '');
 	}//end handledRequestId()
 
 	/**

@@ -72,25 +72,43 @@ final class PaymentInstalments {
 	 * @return list<array{percent: float, moment: string, amount: float}>
 	 */
 	private static function shares(array $parts, int $totalCents): array {
-		$left   = $totalCents;
-		$last   = (count($parts) - 1);
+		$cents  = self::centsOf(parts: $parts, totalCents: $totalCents);
 		$result = [];
 		foreach ($parts as $index => $part) {
-			$cents = $left;
-			if ($index !== $last) {
-				$cents = (int) round($totalCents * $part['hundredths'] / 10000, 0, PHP_ROUND_HALF_UP);
-				$left -= $cents;
-			}
-
 			$result[] = [
 				'percent' => ((float) $part['hundredths'] / 100.0),
 				'moment'  => $part['moment'],
-				'amount'  => ((float) $cents / 100.0),
+				'amount'  => ((float) $cents[$index] / 100.0),
 			];
 		}
 
 		return $result;
 	}//end shares()
+
+	/**
+	 * The cents of each part; the last part takes the rounding remainder.
+	 *
+	 * @param list<array{hundredths: int, moment: string}> $parts      The parts.
+	 * @param int                                          $totalCents The total in cents.
+	 *
+	 * @return list<int>
+	 */
+	private static function centsOf(array $parts, int $totalCents): array {
+		$left  = $totalCents;
+		$last  = (count($parts) - 1);
+		$cents = [];
+		foreach ($parts as $index => $part) {
+			$own = $left;
+			if ($index !== $last) {
+				$own   = (int) round($totalCents * $part['hundredths'] / 10000, 0, PHP_ROUND_HALF_UP);
+				$left -= $own;
+			}
+
+			$cents[] = $own;
+		}
+
+		return $cents;
+	}//end centsOf()
 
 	/**
 	 * The term split into its parts; empty when one part is not "N% moment" or there are fewer than one.
