@@ -440,6 +440,11 @@ class SubscriptionServiceTest extends TestCase {
 		$this->seedSubscription(listId: 'list-news', contactId: 'contact-3', email: 'c@a.nl', state: 'unsubscribed');
 		$this->seedSubscription(listId: 'list-news', contactId: 'contact-4', email: 'd@a.nl', state: 'bounced');
 
+		// The ledger holds the list open for every contact, so only the membership state can keep the others out.
+		foreach (['contact-1', 'contact-2', 'contact-3', 'contact-4'] as $contact) {
+			$this->listConsent[$contact . '|list-news'] = true;
+		}
+
 		$audience = $this->queries->getBlastAudienceForList(listId: 'list-news');
 
 		$this->assertCount(1, $audience['members']);
