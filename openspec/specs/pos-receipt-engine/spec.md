@@ -63,6 +63,7 @@ When a user triggers "Print Receipt" on a transaction detail view and selects a 
 When a user triggers "Email Receipt" on a transaction and provides a customer email address, the system MUST render the receipt, format it for email delivery, and submit to Pipelinq Mail queue.
 
 #### Scenario: Email receipt successful
+@e2e exclude covered by ReceiptDeliveryServiceCoverageTest::testEmailReceiptSendsToTheCustomerAndLogsIt (phpunit): the receipt is rendered and handed to the mailer with the customer as the only recipient, subject, plain and HTML body, and one receiptPrintLog with action email, the recipient, status success and the rendered text; the 'Receipt sent successfully' toast is UI text not asserted here
 
 - GIVEN a transaction with €45.50 total and "Standard Receipt" template
 - WHEN the user clicks "Email Receipt" → enters "klant@example.nl" → confirms
@@ -74,6 +75,7 @@ When a user triggers "Email Receipt" on a transaction and provides a customer em
   - Create a receiptPrintLog with action=email, emailRecipient="klant@example.nl", status=success
 
 #### Scenario: Email fails with invalid recipient
+@e2e exclude covered by ReceiptDeliveryServiceCoverageTest::testAnInvalidCustomerEmailIsRefused (phpunit): an address the mailer rejects is refused with the invalid-address error, no message is made or sent and no receiptPrintLog entry is saved; the client-side check before submit is not asserted here
 
 - GIVEN a transaction and email form
 - WHEN the user enters an invalid email "not-an-email"
@@ -485,6 +487,7 @@ The print and email dialogs of a sale MUST show the receipt preview as the recei
 - THEN the preview MUST show the receipt lines in a fixed-width font with their spacing kept
 
 #### Scenario: No preview yet
+@e2e exclude covered by tests/vitest/receiptPreviewPane.spec.js 'says there is no preview when the text is empty' (vitest): an empty preview renders 'No preview available'
 
 - GIVEN the preview endpoint returns no text
 - WHEN the cashier opens Email receipt

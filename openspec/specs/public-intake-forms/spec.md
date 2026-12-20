@@ -308,11 +308,13 @@ The Intake forms list SHALL show, for each published form, how many submits it t
 - **THEN** its row reads "126 this month"
 
 #### Scenario: A binding whose question is gone needs a check
+@e2e exclude covered by tests/vitest/intakeForms.spec.js 'shows each published form's submits this month, and "Published, needs a check" for a form that would be refused now' (vitest): a published binding the overview flags needsCheck reads 'Published, needs a check'
 - **GIVEN** the published binding "Melding openbare ruimte" maps the question "Kenteken", which is no longer on its Nextcloud Forms form
 - **WHEN** an admin opens the Intake forms list
 - **THEN** its status reads "Published, needs a check"
 
 #### Scenario: A draft has no count
+@e2e exclude covered by tests/vitest/intakeForms.spec.js 'says a draft is not yet published and an unpublished form is not published, without a count' (vitest): a draft form's submits read 'not yet published'
 - **GIVEN** the draft form "Contactformulier website"
 - **WHEN** an admin opens the Intake forms list
 - **THEN** its submits read "not yet published"
@@ -329,6 +331,7 @@ The Intake forms list SHALL show, for each published form, how many submits it t
 Each website form SHALL have its own page in the admin settings, reached from the Intake forms list. A form that is not published SHALL offer Publish, which SHALL show where its questions live, what a submit becomes, the fields it takes (the required ones marked) and its key, SHALL run the publish check without saving (`POST /api/web-forms/check`) and list each finding, and SHALL keep Publish unavailable while there is a finding (board PqIntakeForm, "Publiceren controleert de sleutel en de verplichte velden en weigert bij een fout"). Publishing SHALL save the form with status `published`, so the server checks it again on save; a refusal SHALL be shown and nothing SHALL change.
 
 #### Scenario: A form with findings cannot be published
+@e2e exclude covered by WebFormBindingCheckTest::testAKeyConflictAndAnUnmappedRequiredPropertyAreBothListed (phpunit): a form whose key another published form uses and whose required title no field fills gets both findings (key-taken and required-unmapped) from one check; the Publish button state is the UI of that list.
 - **GIVEN** the draft form "Contactformulier website" whose key another published form uses and whose required `title` no field fills
 - **WHEN** an admin opens Publish on its page
 - **THEN** both findings are listed and Publish is unavailable
@@ -374,6 +377,7 @@ The Intake forms list SHALL offer "Link a form from Nextcloud Forms" (board PqIn
 - **THEN** a draft website form "Melding openbare ruimte" with key `melding-openbare-ruimte`, `formsFormId` 5, ticket type melding and channel website is saved, and its page opens
 
 #### Scenario: No form to link
+@e2e exclude covered by tests/vitest/webFormLink.spec.js 'says so when there is no Forms form to link' (vitest): with no Forms form owned or shared the Link a form dialog says there is no Nextcloud Forms form to link
 - **GIVEN** the admin has no Nextcloud Forms form, owned or shared
 - **WHEN** they open Link a form from Nextcloud Forms
 - **THEN** the dialog says there is no form to link

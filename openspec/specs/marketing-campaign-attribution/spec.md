@@ -15,11 +15,13 @@ Every `<a href>` in a blast body MUST be decorated with `utm_source=email`, `utm
 - **THEN** the sent link carries `utm_source=email`, `utm_medium=email`, `utm_campaign=<slug>` and `utm_content=<blast id>`
 
 #### Scenario: Author-written parameters are kept
+@e2e exclude covered by CampaignLinkDecoratorTest::testKeepsParametersTheAuthorWrote (phpunit): a link carrying utm_campaign=spring and utm_source=partner keeps both and only utm_medium and utm_content are appended.
 
 - **WHEN** a link already carries `utm_campaign=spring`
 - **THEN** `utm_campaign` stays `spring` and only the missing parameters are appended
 
 #### Scenario: Unsubscribe, merge-tag, anchor and mailto links are untouched
+@e2e exclude covered by tests/Unit/Service/CampaignLinkDecoratorTest.php::testLeavesUnsubscribeMergeTagUntouched (phpunit)
 
 - **WHEN** the body contains `{{unsubscribe_link}}`, `href="#top"`, `href="mailto:..."` or `href="tel:..."`
 - **THEN** those anchors are returned byte for byte
@@ -80,6 +82,7 @@ A daily `SearchConsoleImportJob` MUST pull the last three days of `searchanalyti
 - **THEN** no HTTP request is made and the result reports zero properties
 
 #### Scenario: The key is never echoed back
+@e2e exclude covered by SettingsServiceSecretsTest::testAKeyIsStoredSensitiveAndNeverEchoedBack (phpunit): after saving the service account key the update response and every later read carry the _set flag true and no key; the key is stored as sensitive.
 - **WHEN** an admin saves a service account key through `PUT /api/settings`
 - **THEN** the response and every later `GET /api/settings` carry `search.gsc.service_account_key_set` = `true` and no `search.gsc.service_account_key`
 @e2e exclude covered by SettingsServiceSecretsTest::testAKeyIsStoredSensitiveAndNeverEchoedBack (phpunit): the settings service answers the PUT and every GET with the _set flag and without the key (mutation-checked)

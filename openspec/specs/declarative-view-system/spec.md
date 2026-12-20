@@ -282,6 +282,7 @@ buildiq (or its old app id openbuild) is enabled for the current user. Without
 it, pipelinq MUST use the bundled manifest and MUST NOT send the request.
 
 #### Scenario: buildiq is not installed
+@e2e exclude covered by tests/vitest/persistedOverrides.spec.js 'makes no request when buildiq is not installed' (vitest): with neither buildiq nor openbuild enabled loadPersistedOverrides makes no request to /apps/buildiq/api/app-overrides/pipelinq and returns the bundled manifest unchanged
 - **GIVEN** an instance where buildiq and openbuild are not enabled
 - **WHEN** a user opens any pipelinq page
 - **THEN** no request MUST go to `/apps/buildiq/api/app-overrides/pipelinq`
@@ -309,6 +310,7 @@ number, Legal form, Place, Open cases, Open tickets and Last contact.
 - **THEN** the table shows 5 rows and the pager offers a second page
 
 #### Scenario: A cash shift row has its actions button
+@e2e exclude covered by tests/vitest/listPageSizes.spec.js 'gives every cash shift a row actions button that opens it' (vitest): the CashShifts list declares one row action View that navigates to CashShiftDetail
 
 - **GIVEN** the cash drawer list
 - **WHEN** a user opens it

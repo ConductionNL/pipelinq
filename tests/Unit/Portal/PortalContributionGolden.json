@@ -34,7 +34,8 @@
                     "firstResponseAt",
                     "satisfaction",
                     "followerNames",
-                    "relations"
+                    "relations",
+                    "@self.updated"
                 ],
                 "columns": [
                     {
@@ -99,6 +100,16 @@
                         "field": "agreement",
                         "label": "Afspraak",
                         "render": "meter"
+                    },
+                    {
+                        "field": "@self.updated",
+                        "label": "Laatste update",
+                        "render": "recent"
+                    },
+                    {
+                        "field": "handlerName",
+                        "label": "Behandelaar",
+                        "render": "user"
                     }
                 ],
                 "detail": {
@@ -124,6 +135,53 @@
                     "field": "occurredAt",
                     "direction": "desc"
                 },
+                "lead": [
+                    {
+                        "where": {
+                            "field": "status",
+                            "values": [
+                                "new",
+                                "open",
+                                "in_progress",
+                                "awaiting_customer"
+                            ]
+                        },
+                        "one": "1 open.",
+                        "many": "{count} open."
+                    },
+                    {
+                        "where": {
+                            "field": "status",
+                            "values": [
+                                "awaiting_customer"
+                            ]
+                        },
+                        "one": "1 wacht op je antwoord.",
+                        "many": "{count} wachten op je antwoord."
+                    },
+                    {
+                        "where": [
+                            {
+                                "field": "status",
+                                "values": [
+                                    "new",
+                                    "open",
+                                    "in_progress",
+                                    "awaiting_customer"
+                                ]
+                            },
+                            {
+                                "field": "agreement.state",
+                                "values": [
+                                    "breached"
+                                ]
+                            }
+                        ],
+                        "none": "Alles binnen de afgesproken tijd.",
+                        "one": "1 ticket buiten de afgesproken tijd.",
+                        "many": "{count} tickets buiten de afgesproken tijd."
+                    }
+                ],
                 "fieldConfigs": {
                     "reference": {
                         "label": "Nummer"
@@ -156,9 +214,15 @@
                     "reporterName": {
                         "label": "Gemeld door"
                     },
+                    "description": {
+                        "label": "Omschrijving"
+                    },
                     "firstResponseAt": {
                         "label": "Eerste antwoord",
                         "format": "date"
+                    },
+                    "customerMessage": {
+                        "label": "Bericht aan de klant"
                     },
                     "followerNames": {
                         "label": "Volgers"
@@ -217,7 +281,8 @@
                 "fields": [
                     "name",
                     "address",
-                    "email"
+                    "email",
+                    "portalTeam"
                 ]
             },
             {

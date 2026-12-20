@@ -411,6 +411,7 @@ class SocialPostServiceTest extends TestCase {
 
 		$this->assertSame(SocialPostService::STATUS_DRAFT, $result['post']['status']);
 		$this->assertSame('rejected', $result['post']['approvals'][0]['decision']);
+		$this->assertSame(expected: 'Te lang', actual: $result['post']['approvals'][0]['note']);
 		$this->assertSame([], $this->publications->forPost(postId: $postId));
 	}
 

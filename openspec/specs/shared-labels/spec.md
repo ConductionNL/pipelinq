@@ -25,6 +25,7 @@ The Labels card MUST list the labels, add one, rename one on double-click, and d
 - **AND** the three articles still show "parkeren"
 
 #### Scenario: A renamed label follows its items
+@e2e exclude covered by LabelRenameServiceTest::testARenamedLabelFollowsItsItems (phpunit): renaming the label rewrites it on the five leads (and the client carrying it) while an unrelated lead keeps its labels; skipping the rewrite fails it and four sibling tests.
 - **GIVEN** five leads labelled "ondernemers"
 - **WHEN** the administrator renames it to "ondernemers centrum"
 - **THEN** the five leads carry "ondernemers centrum"

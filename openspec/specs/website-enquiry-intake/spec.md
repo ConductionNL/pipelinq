@@ -147,6 +147,7 @@ Each published website form SHALL name its destination: a `ticket`, a `lead`, a 
 The three forms conduction-website ships (`website-support`, `website-partner`, `website-contact`) SHALL be seeded as published forms into `ticket`, with `ticketType: request`, `channel: website`, `status: new` and the form's key as `source`. An admin MAY point each one at another destination; a re-import does not overwrite that choice.
 
 #### Scenario: The support form creates a ticket
+@e2e exclude covered by WebFormIntakeServiceTest::testSupportFormCreatesATicket (phpunit): the website-support submit writes only a ticket (channel website, no enquiry) and answers its reference TICKET-1.
 @e2e exclude covered by WebFormIntakeServiceTest::testSupportFormCreatesATicket and WebFormIntakeServiceTest::testNoEnquiryIsWritten (phpunit): the support form submits one ticket write with channel website and ticketType request and answers its reference TICKET-1; no write targets enquiry
 - **GIVEN** the support form on the website, whose destination is `ticket`
 - **WHEN** a visitor submits a message with an email address
@@ -155,18 +156,19 @@ The three forms conduction-website ships (`website-support`, `website-partner`, 
 - **AND** no `enquiry` object is written
 
 #### Scenario: The partner form creates a lead
-@e2e exclude covered by WebFormIntakeServiceTest::testLeadFormCreatesALead (phpunit): a form whose destination is lead submits exactly one write, to lead, and answers LEAD-1
+@e2e exclude covered by WebFormIntakeServiceTest::testLeadFormCreatesALead (phpunit): the partner-programme submit writes only a lead and answers its reference LEAD-1.
 - **GIVEN** a website form whose destination is `lead`
 - **WHEN** a visitor submits it
 - **THEN** a lead exists before the response returns and no ticket or enquiry is written
 
 #### Scenario: A filled honeypot stores nothing
-@e2e exclude covered by WebFormIntakeServiceTest::testFilledHoneypotStoresNothing (phpunit): a filled honeypot throws the refusal (no answer, so no reference) and nothing is submitted
+@e2e exclude covered by WebFormIntakeServiceTest::testFilledHoneypotStoresNothing (phpunit): a submit with the honeypot field filled is refused with 400 and the submitter is never called, so nothing is stored
 - **GIVEN** a submit with the honeypot field filled
 - **WHEN** it arrives
 - **THEN** no object exists and the answer carries no reference
 
 #### Scenario: A refused payload names each property
+@e2e exclude covered by WebFormIntakeServiceTest::testRefusedPayloadKeepsItsFindings (phpunit): an OpenRegister refusal of the email format surfaces as a 422 WebFormSubmitException carrying the per-property findings.
 @e2e exclude covered by WebFormIntakeServiceTest::testRefusedPayloadKeepsItsFindings and WebFormControllerTest::testRefusalsKeepTheirStatusAndFindings (phpunit): an email the destination refuses surfaces as 422 with OpenRegister's per-property findings, and the endpoint answers 422 with those findings
 - **GIVEN** a submit whose email address the destination's `format: email` refuses
 - **WHEN** it arrives

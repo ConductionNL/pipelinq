@@ -24,6 +24,7 @@ cross rate through the euro.
 - AND the forecast shows source ECB via shillinq and today's date
 
 #### Scenario: No rate store is available
+@e2e exclude covered by ExchangeRateServiceTest::testTableUsedWithoutARateStore (phpunit): without a fleet rate store the typed GBP rate from Forecast settings is used, with source manual and the date it was typed
 
 - GIVEN neither shillinq nor an integriq ECB source is installed
 - WHEN the forecast converts a GBP deal
@@ -35,6 +36,7 @@ A rate older than the configured number of days SHALL still convert the deal
 and SHALL be marked stale with its date on LeadDetail and in the forecast.
 
 #### Scenario: A rate from last month
+@e2e exclude covered by tests/vitest/dealExchangeRates.spec.js 'shows the converted value, the rate line and the stale flag' (vitest): LeadExchangeRate shows the converted value with the rate, its date, and 'Older than 7 days' when the converter marks the rate stale
 
 - GIVEN the newest USD rate is 20 days old and the limit is 7 days
 - WHEN a sales rep opens LeadDetail of a USD deal

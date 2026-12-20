@@ -68,6 +68,7 @@ A public subscribe SHALL create a subscription in state `pending`, never `confir
 Confirmation SHALL require a token whose signature verifies and whose nonce matches the digest stored on the subscription. The subscription SHALL store only the digest, never the token. A token that is malformed, expired, wrongly signed or already used SHALL leave the subscription untouched. On success the subscription SHALL move to `confirmed`, the stored digest SHALL be cleared so the link cannot be replayed, and a consent record SHALL be written for that contact, channel and list.
 
 #### Scenario: A valid token confirms the subscription and writes consent
+@e2e exclude covered by SubscriptionServiceTest::testConfirmMovesToConfirmedAndWritesConsent and ListPublicControllerTest::testSuccessfulConfirmIsNotCounted (phpunit): confirming a pending subscription's token sets it confirmed with confirmedAt and writes one list consent with lawful basis consent and source double-opt-in; the confirm page answers 200 naming the list Nieuwsbrief.
 
 
 - **GIVEN** a subscription in state `pending` whose confirmation link has not been used
@@ -84,7 +85,7 @@ Confirmation SHALL require a token whose signature verifies and whose nonce matc
 - **AND** the rejected attempt SHALL be registered with the throttler
 
 #### Scenario: A confirmation link cannot be used twice
-@e2e exclude covered by SubscriptionServiceTest::testConfirmationLinkCannotBeSpentTwice and ListPublicControllerTest::testConfirmRejectedTokenRegistersAttempt (phpunit): the second confirm of the same link answers 'invalid', writes no second consent and leaves the confirmed subscription unchanged; the confirm endpoint answers 'invalid' with 410
+@e2e exclude covered by SubscriptionServiceTest::testConfirmationLinkCannotBeSpentTwice (phpunit): the second use of the same token answers invalid and only one consent record is ever written; ListPublicControllerTest::testConfirmRejectedTokenRegistersAttempt asserts an invalid answer is page status 410
 
 
 - **GIVEN** a subscription already confirmed through its link
@@ -256,6 +257,7 @@ The mailing list page's header line SHALL read the count of confirmed subscriber
 The mailing list page's Overview tab SHALL head the list details with their title, "Lijstgegevens" in Dutch.
 
 #### Scenario: Board PqMailingList details card title
+@e2e exclude covered by tests/vitest/mailingListPage.spec.js 'heads the Overview tab with the Lijstgegevens title' (vitest): the mailing list's Overview tab shows the 'List details' card title (nl 'Lijstgegevens')
 
 - **WHEN** a user opens a mailing list
 - **THEN** the Overview tab reads "Lijstgegevens" above the sender, reply and sign-up fields

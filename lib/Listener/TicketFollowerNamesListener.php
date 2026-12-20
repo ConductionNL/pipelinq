@@ -46,6 +46,8 @@ use Throwable;
  * reporting contact's full name alone (client-request-reporter). Only a contact whose
  * `client` is the ticket's own `client` counts, so a ticket never names
  * someone of another organisation. A ticket without a client names nobody.
+ * A ticket without a reporting contact keeps the `reporterName` it was given
+ * (a team or a submitter not on file).
  *
  * @template-implements IEventListener<Event>
  *
@@ -150,13 +152,47 @@ class TicketFollowerNamesListener implements IEventListener {
 			$changes[self::FIELD] = $names;
 		}
 
-		$reporter = $this->reporterName(ticket: $ticket);
-		if (($ticket[self::REPORTER_FIELD] ?? '') !== $reporter) {
-			$changes[self::REPORTER_FIELD] = $reporter;
+		return array_merge($changes, $this->reporterChange(ticket: $ticket));
+	}//end changes()
+
+	/**
+	 * The `reporterName` to write, empty when it holds. A ticket without a
+	 * reporting contact keeps the reporter it was given (a team or a submitter
+	 * not on file, as an example set or a web form writes it); only a contact's
+	 * name is derived.
+	 *
+	 * @param array<string, mixed> $ticket The ticket as it will be saved.
+	 *
+	 * @return array<string, string> The field to write, or nothing.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-reported-its-request
+	 */
+	private function reporterChange(array $ticket): array {
+		if ($this->hasContact(ticket: $ticket) === false) {
+			return [];
 		}
 
-		return $changes;
-	}//end changes()
+		$reporter = $this->reporterName(ticket: $ticket);
+		if (($ticket[self::REPORTER_FIELD] ?? '') === $reporter) {
+			return [];
+		}
+
+		return [self::REPORTER_FIELD => $reporter];
+	}//end reporterChange()
+
+	/**
+	 * Whether the ticket names a reporting contact.
+	 *
+	 * @param array<string, mixed> $ticket The ticket as it will be saved.
+	 *
+	 * @return bool True when `contact` is a non-empty id.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-reported-its-request
+	 */
+	private function hasContact(array $ticket): bool {
+		$contact = $ticket['contact'] ?? null;
+		return is_string($contact) === true && trim($contact) !== '';
+	}//end hasContact()
 
 	/**
 	 * The reporting contact's full name when it belongs to the ticket's client, else ''.
@@ -166,11 +202,12 @@ class TicketFollowerNamesListener implements IEventListener {
 	 * @return string The name.
 	 */
 	private function reporterName(array $ticket): string {
-		$client  = $ticket['client'] ?? null;
-		$contact = $ticket['contact'] ?? null;
-		if (is_string($client) === false || trim($client) === '' || is_string($contact) === false || trim($contact) === '') {
+		$client = $ticket['client'] ?? null;
+		if (is_string($client) === false || trim($client) === '') {
 			return '';
 		}
+
+		$contact = (string)$ticket['contact'];
 
 		return $this->nameOf(id: trim($contact), client: trim($client));
 	}//end reporterName()
