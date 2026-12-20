@@ -46,6 +46,7 @@ message SHALL open a new ticket.
 - AND the reply is linked to that ticket
 
 #### Scenario: A reply to a question moves the ticket back to work
+@e2e exclude covered by InboundTicketServiceTest::testAFollowUpStaysOnItsTicketAndMovesItBackToWork (phpunit): a message on the same conversation as a ticket awaiting the customer lands on that ticket and sets it in_progress (the intake is the same for every messaging channel)
 
 - GIVEN a WhatsApp ticket in status awaiting customer
 - WHEN the contact answers on the same conversation
@@ -67,6 +68,7 @@ SHALL NOT open a ticket. Only an administrator SHALL change the list.
 - THEN within five minutes the Queue shows a request ticket with channel email linked to that client
 
 #### Scenario: A colleague cannot change the ticket mailboxes
+@e2e exclude covered by MailIntakeAdminControllerTest::testANonAdminIsRefusedBothCalls (phpunit): a non-admin's read and save of the ticket mailbox accounts both answer 403 and the account list is never read or changed
 
 - GIVEN a user without administrator rights
 - WHEN they call the ticket mailbox account list

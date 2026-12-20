@@ -145,6 +145,7 @@ The dashboard MUST display a "Top Products by Pipeline Value" widget showing the
 - AND products with higher total value MUST appear first
 
 #### Scenario: No products in pipeline
+@e2e exclude covered by tests/vitest/productRevenueMount.spec.js 'says there is no product data yet when no lead has a line item, and shows no error' and 'says there is no product data yet, without a request, when the line item schemas are not configured' (vitest): the mounted Top Products card reads 'No product data yet' in both cases
 - GIVEN no leads have `LeadProduct` line items, or `leadProduct`/`product` schemas are not configured
 - WHEN the user views the dashboard
 - THEN the "Top Products" widget MUST display "No product data yet"
@@ -668,6 +669,7 @@ The sales overview SHALL draw the pipeline cover as a multiple, won against open
 the two best matching prospects with their fit and a link to the prospects page.
 
 #### Scenario: No pipeline target
+@e2e exclude covered by tests/vitest/salesOverviewBoardFigures.spec.js 'draws the pipeline cover as a multiple of what is still to come in' (vitest): the pipeline cover card's empty text is 'Set a pipeline target' (nl 'Stel een pijplijndoel in')
 
 - **WHEN** no pipeline target is set
 - **THEN** the pipeline cover card reads "Stel een pijplijndoel in"
@@ -730,6 +732,7 @@ The system SHALL offer a find-client search outside the client list that matches
 Pipelinq MUST offer two Nextcloud Dashboard widgets that read the same source as My work (GET /api/worklist/items, sorted by deadline), as board PqDashboardWidgets draws them. "My requests" MUST list at most five open requests the signed-in user handles, each with its title, number, client and how its deadline stands (overdue by days, due today, or days left); a request converted to a case MUST say so and that it lives in dossiq. "Open tasks" MUST list at most five of the user's open tasks that have a deadline, overdue first, each with how its deadline stands (hours overdue within a day, days overdue after it, today with its time, or its date); a task without a deadline MUST NOT be listed. A row MUST open the request or task, and the line at the bottom MUST open the user's full list (My work, the task list).
 
 #### Scenario: Pieter sees his requests by deadline
+@e2e exclude covered by dashboardWidgetsRequestsTasksFigures.spec.js "MyRequestsWidget reads My work's tickets by deadline and lists the requests with number, client and deadline" (vitest): the widget reads the tickets lens sorted by deadline, lists number, client and deadline words, and links the row to the ticket.
 
 - GIVEN request PQ-2026-0417 of Sanne de Vries is due today and assigned to Pieter
 - WHEN Pieter opens the Nextcloud Dashboard with "My requests" chosen under Customize
@@ -737,6 +740,7 @@ Pipelinq MUST offer two Nextcloud Dashboard widgets that read the same source as
 - AND clicking it opens the ticket
 
 #### Scenario: A task without a deadline is not listed
+@e2e exclude covered by dashboardWidgetsRequestsTasksFigures.spec.js "OpenTasksWidget reads My work's tasks by deadline and leaves out tasks without one" (vitest): the undated task is dropped and the dated one reads 'overdue'.
 
 - GIVEN Pieter has one open task due an hour ago and one without a deadline
 - WHEN the "Open tasks" widget reads his work
@@ -747,12 +751,14 @@ Pipelinq MUST offer two Nextcloud Dashboard widgets that read the same source as
 Pipelinq MUST offer a "CRM figures" Nextcloud Dashboard widget with four figures, as board PqDashboardWidgets draws them: clients (with the number added this month), open leads (with the number new this week), pipeline value (with the weighted forecast) and conversion over the quarter (with its change in whole points against the quarter before). The figures MUST come from the same analytics the pipelinq dashboard reads; a figure that cannot be read MUST show a dash, never a zero. The widget MUST be offered only to a user the analytics endpoints answer (CRM privilege): for anyone else it is not listed under Customize. Its bottom line MUST open the pipelinq dashboard.
 
 #### Scenario: A sales manager sees the figures
+@e2e exclude covered by dashboardWidgetsRequestsTasksFigures.spec.js 'CrmFiguresWidget shows clients, open leads, pipeline value and conversion with their notes' (vitest): the four figures render with their notes, and 'says the quarter without a comparison, and a fall as negative points' covers the conversion note.
 
 - GIVEN 412 clients of which 18 were added this month, 11 open leads worth € 286.000 (weighted € 142.900), and a conversion of 28% this quarter against 23% the quarter before
 - WHEN a user with CRM privilege opens the widget
 - THEN it shows Clients 412 "+18 this month", Open leads 11, Pipeline value € 286.000 "weighted € 142.900" and Conversion 28% "quarter, +4 points"
 
 #### Scenario: A colleague without CRM privilege is not offered the widget
+@e2e exclude covered by CrmFiguresWidgetTest::testAUserWithoutPrivilegeIsNotOfferedTheWidget (phpunit): a 403 or 401 from the analytics privilege check makes the widget disabled, so Customize does not list it.
 
 - GIVEN a KCC agent without CRM privilege
 - WHEN they open Customize on the Nextcloud Dashboard

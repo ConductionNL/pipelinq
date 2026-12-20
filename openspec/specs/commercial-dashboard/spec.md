@@ -22,6 +22,7 @@ figures for the preceding equal-length window. An unknown period
 SHALL raise `InvalidArgumentException`.
 
 #### Scenario: Commercial overview computes the six figures
+@e2e exclude covered by CommercialAnalyticsServiceTest::testCommercialOverviewComputesFigures (phpunit): revenue 4400, wonValue 4000, winRate 66.7, avgDealSize 2000, weightedForecast 2750 and openPipelineValue 7000 are returned with a previousPeriod block.
 
 - **GIVEN** leads with mixed status/value/probability and settled
   POS transactions in the window
@@ -30,6 +31,7 @@ SHALL raise `InvalidArgumentException`.
   weightedForecast and openPipelineValue plus a previousPeriod block
 
 #### Scenario: Unknown period rejected
+@e2e exclude covered by CommercialAnalyticsServiceTest::testCommercialOverviewRejectsUnknownPeriod (phpunit): getCommercialOverview('decade') raises InvalidArgumentException.
 
 - **GIVEN** an unsupported period string
 - **WHEN** `getCommercialOverview('decade')` is called
@@ -49,6 +51,7 @@ eight by value). Each SHALL return the established
 breakdown metrics carry the label in `date`.
 
 #### Scenario: Pipeline-by-stage sums open-lead value per stage
+@e2e exclude covered by CommercialAnalyticsServiceTest::testPipelineByStageSumsOpenValueOrdered (phpunit): the pipeline-by-stage series has one entry per stage with the summed open value, in stage order.
 
 - **GIVEN** open leads across several pipeline stages
 - **WHEN** `getTrends('pipeline-by-stage', 'quarter')` is called
@@ -56,6 +59,7 @@ breakdown metrics carry the label in `date`.
   value, ordered by stage order
 
 #### Scenario: Revenue-by-category buckets unresolved lines under Other
+@e2e exclude covered by CommercialAnalyticsServiceTest::testRevenueByCategoryBucketsOther (phpunit): the line with no resolvable category is summed under Other (50) next to Drinks and Food.
 
 - **GIVEN** POS lines, some linked to categorised products and some
   with no resolvable category
@@ -71,6 +75,7 @@ user, returning a static error envelope (never the raw exception)
 on invalid period (400) or OpenRegister outage (500).
 
 #### Scenario: Endpoint returns the commercial overview
+@e2e exclude covered by tests/Unit/Service/CommercialAnalyticsServiceTest.php::testCommercialOverviewComputesFigures (phpunit)
 
 - **GIVEN** an authenticated user
 - **WHEN** they GET `/api/analytics/commercial?period=month`
@@ -213,12 +218,14 @@ value in the reports SHALL use the same win chance. Lists that show a lead's
 chance SHALL label it "Win chance".
 
 #### Scenario: A scored tender adds to the forecast
+@e2e exclude covered by CommercialAnalyticsServiceTest::testWeightedForecastUsesQualificationScoreNotProbability (phpunit): an open lead worth 250000 with qualification score 65 and no probability adds 162500 to the weighted forecast.
 
 - GIVEN an open lead worth 250000 with qualification score 65 and no probability
 - WHEN the sales manager opens the dashboard
 - THEN the weighted forecast includes 162500 for that lead
 
 #### Scenario: A stray probability does not count
+@e2e exclude covered by CommercialAnalyticsServiceTest::testWeightedForecastUsesQualificationScoreNotProbability (phpunit): an open lead worth 1000 with probability 90 and no qualification score adds 0 to the weighted forecast.
 
 - GIVEN an open lead worth 1000 with probability 90 and no qualification score
 - WHEN the forecast is computed
@@ -289,6 +296,7 @@ The commercial overview SHALL return `wonCount` and `lostCount` for the window (
 the open value (null when nothing is open).
 
 #### Scenario: Two won, one lost, four open of which three scored
+@e2e exclude covered by CommercialAnalyticsServiceTest::testCommercialOverviewCountsTheDealsBehindItsFigures (phpunit): the overview returns wonCount 2, lostCount 1, openCount 4 and scoredOpenCount 3.
 
 - **WHEN** the window holds two won deals and one lost deal, and four leads are open, three with a qualification score
 - **THEN** the overview returns `wonCount` 2, `lostCount` 1, `openCount` 4 and `scoredOpenCount` 3
@@ -300,6 +308,7 @@ With a pipeline target set, the overview SHALL return `targetRemaining`, the tar
 null; with the target met `pipelineCover` SHALL be null.
 
 #### Scenario: Target 9000, won 4000, open 7000
+@e2e exclude covered by CommercialAnalyticsServiceTest::testCommercialOverviewGivesThePipelineCover (phpunit): with target 9000, won 4000 and open 7000, targetRemaining is 5000 and pipelineCover is 1.4.
 
 - **WHEN** the target is 9000, the window's won value 4000 and the open value 7000
 - **THEN** `targetRemaining` is 5000 and `pipelineCover` is 1.4
@@ -342,6 +351,7 @@ run for every way the status changes.
 - **THEN** `wonAt` and `closedAt` are empty
 
 #### Scenario: a lead closed before the stamps existed
+@e2e exclude covered by BackfillLeadCloseDatesTest::testNothingSetIsOverwrittenAndOpenLeadsAreSkipped (phpunit): the repair step fills a missing wonAt or closedAt from stageEnteredAt (or the last update when that is unknown), leaves a date that is already set as it is, and skips open leads.
 
 - **GIVEN** a won or lost lead without `closedAt` (or a won lead without `wonAt`)
 - **WHEN** the app's repair steps run

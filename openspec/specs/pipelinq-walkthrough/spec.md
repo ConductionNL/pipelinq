@@ -102,6 +102,7 @@ its own. The setting SHALL NOT write any per-user value, and a user-initiated re
 - **THEN** the answer SHALL be null and the first-visit tour SHALL start
 
 #### Scenario: A stored seen version wins
+@e2e exclude covered by PreferencesControllerTest::testAutostartOffLeavesStoredAndOtherKeysAlone (phpunit): with autostart false and a stored seen version 1.0.0, walkthrough_seen_version answers 1.0.0.
 - **GIVEN** `walkthrough_autostart` is `false` and the user stored seen version `1.0.0`
 - **WHEN** the shell reads `walkthrough_seen_version`
 - **THEN** the answer SHALL be `1.0.0`

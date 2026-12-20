@@ -61,6 +61,7 @@ removable, so a template saved in Blocks mode passes the compliance check.
 - THEN the stored `bodyHtml` shows that text as text and contains no script element
 
 #### Scenario: A blocks template passes compliance
+@e2e exclude covered by TemplateControllerTest::testABlocksTemplateIsRenderedOnSaveAndPassesCompliance (phpunit): a blocks template with a heading and a footer is saved (201) and the stored bodyHtml carries the unsubscribe link token; removing the token from the renderer fails it.
 
 
 - GIVEN a new template in Blocks mode with only a heading and the footer

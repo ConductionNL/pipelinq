@@ -54,6 +54,7 @@ journal; pipelinq SHALL NOT pre-build GL-balanced ledger lines.
 - **AND** MUST NOT include pre-mapped debit/credit GL lines in the payload
 
 #### Scenario: Idempotency key is preserved across re-raises
+@e2e exclude covered by PosBookkeepingServiceTest::testReRaisePreservesIdempotencyKey (phpunit): raising the same Z-report twice sends two journal-raise events with the identical idempotency key and resolves to the same journal entry id.
 
 - **GIVEN** a `posZReport` whose journal raise previously dispatched with idempotency key `SHA256(zReport.uuid + reportDate)`
 - **WHEN** the same Z-report is raised again (retry or repair re-run)

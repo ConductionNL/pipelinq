@@ -186,6 +186,7 @@ When a direct product-level barcode match fails, the lookup MUST search `product
 - THEN the lookup MUST return `{ product: <Haargel Flex Hold>, variant: { sku: "HAR-GEL-002-75", ... }, variantIndex: 0, status: 'found' }`
 
 #### Scenario: Inactive variant is excluded from lookup
+@e2e exclude covered by ProductCatalogServiceTest::testMatchProductByBarcodeExcludesInactiveVariant (phpunit): a barcode that only an inactive variant carries matches nothing.
 
 - GIVEN a variant exists with `barcode: "8714100247045"` and `status: "inactive"`
 - WHEN `lookupByBarcode("8714100247045")` is called
@@ -193,6 +194,7 @@ When a direct product-level barcode match fails, the lookup MUST search `product
   (Inactive variants MUST NOT appear in scan results to avoid selling discontinued items)
 
 #### Scenario: Top-level barcode is checked before variant scan
+@e2e exclude covered by ProductCatalogServiceTest::testMatchProductByBarcodeTopLevelTakesPriorityOverVariant (phpunit): with product A's top-level barcode equal to a variant barcode of product B, product A is returned with no variant index.
 
 - GIVEN a `product` A has `barcode: "8714100247021"` (top-level)
 - AND a different `product` B has a variant with `barcode: "8714100247021"`

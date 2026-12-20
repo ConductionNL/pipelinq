@@ -35,10 +35,12 @@ an absent, malformed, or expired token still returns the pixel (so the email ren
 but records nothing.
 
 #### Scenario: Valid pixel hit records the open
+@e2e exclude covered by BlastTrackingControllerTest::testOpenWithValidTokenRecordsAndReturnsPixel (phpunit): a valid token records the open through TrackingLinkService::recordOpen and answers 200 with a non-empty image/gif body; TrackingLinkServiceTest::testRecordOpenSetsOpenedAtAndUpdatesTotals and ::testRecordOpenIsIdempotent assert openedAt is set only once, status becomes opened and the blast totals are refreshed.
 
 - **WHEN** a recipient's mail client loads the pixel with a valid token for a delivered `blastDelivery`
 - **THEN** the endpoint returns a 1×1 GIF and sets `openedAt` (only if unset) and transitions the delivery `status` to `opened`
 - **AND** the per-blast `totals.opened` is refreshed via `updateBlastTotals()`
+@e2e exclude covered by BlastTrackingControllerTest::testOpenWithValidTokenRecordsAndReturnsPixel and TrackingLinkServiceTest::testRecordOpenSetsOpenedAtAndUpdatesTotals and testRecordOpenIsIdempotent (phpunit): a valid token answers 200 with a non-empty image/gif and no-store and records the open; the service sets openedAt only when unset, moves the delivery to opened and refreshes the blast totals once (each mutation-checked); the controller and the service are separate tests, not one chain
 
 #### Scenario: Repeated opens do not double-count the first open
 
@@ -58,6 +60,7 @@ carried by the token. On an invalid token the endpoint SHALL NOT redirect to an
 attacker-supplied location — it SHALL return a 4xx.
 
 #### Scenario: Valid click records and redirects
+@e2e exclude covered by BlastTrackingControllerTest::testClickWithValidTokenRedirectsAndRecords (phpunit): a valid token records the click for the delivery and URL through TrackingLinkService::recordClick and 302-redirects to the decoded target, utm_campaign kept; TrackingLinkServiceTest::testRecordClickDelegatesToAttributionServiceAndUpdatesTotals asserts recordClick goes through AttributionService::recordClick and refreshes the blast totals.
 
 - **WHEN** a recipient clicks a tracked link with a valid token
 - **THEN** the endpoint records the click (sets `firstClickAt` if unset, appends the URL to `clickedUrls`, bumps `status` toward `clicked`) and 302-redirects to the decoded target URL
@@ -101,6 +104,7 @@ compliance footer required by marketing-compliance.
 - **THEN** each outbound link is rewritten to a signed click-redirect and a signed open pixel is appended, while `{{unsubscribe_link}}` and the physical-address block are left intact
 
 #### Scenario: Flag off preserves current behaviour
+@e2e exclude covered by BlastServiceTest::testSendOneDeliveryDoesNotInjectTrackingWhenFlagOff (phpunit): with first-party tracking off the delivery is sent with its rendered body unchanged and TrackingLinkService is never resolved.
 - **WHEN** `blast.first_party_tracking` is disabled
 - **THEN** the rendered email is unchanged from today and open/click telemetry continues to arrive only via provider webhooks
 

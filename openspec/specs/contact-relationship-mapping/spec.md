@@ -115,6 +115,8 @@ The system MUST provide configurable relationship types with defined inverse lab
 - AND a type with existing relationships MUST NOT be deletable (the section says how many relationships use it)
 
 #### Scenario: A malformed list is refused
+@e2e exclude covered by SettingsServiceRelationshipTypesTest::testAMalformedListIsRefused (phpunit): a relationship_types list whose entry has no value is refused and the stored list stays as it was.
+@e2e exclude covered by SettingsServiceRelationshipTypesTest::testAMalformedListIsRefused and SettingsControllerUserTest::testARefusedAdminValueIsABadRequest (phpunit): a relationship_types list without a value throws UnexpectedValueException and the stored list stays as it was; the settings endpoint answers that refusal with 400
 - WHEN an admin saves a `relationship_types` value that is not a JSON list of types with a `value`
 - THEN the save MUST be refused with HTTP 400 and the stored list stays as it was
 
@@ -141,6 +143,7 @@ A relationship SHALL NOT point a party at itself, and a shipped relationship typ
 - THEN Pieter reads "ouder" with Sophie, and Sophie reads "kind" with Pieter
 
 #### Scenario: An ended relationship stops being current
+@e2e exclude covered by PartyRelationshipReaderTest::testAnEndedRelationshipIsHistory (phpunit): a relationship whose endDate has passed is read under history, not current.
 - GIVEN a relationship whose endDate has passed
 - WHEN the party's relationships are read
 - THEN it is under `history`, not under `current`

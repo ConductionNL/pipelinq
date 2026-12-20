@@ -21,6 +21,7 @@ instance mail server without any admin configuration.
   transport
 - **THEN** the send resolves to the seeded `kind = instance` transport and
   dispatches through the Nextcloud instance mail server
+@e2e exclude covered by MailTransportServiceTest::testResolveTransportFallsBackToDefaultTransport and testSendOneDeliveryDispatchesToInstanceMailerTransport (phpunit): a blast naming no transport resolves to the active default kind=instance transport, and a kind=instance transport sends once through the instance mailer (the first mutation-checked on the kind dispatch)
 
 ### Requirement: A blast selects its transport, falling back to the default
 
@@ -29,16 +30,19 @@ named by `blast.transportId` when set and active, otherwise the transport
 marked `default = true`.
 
 #### Scenario: Blast names an explicit transport
+@e2e exclude covered by MailTransportServiceTest::testResolveTransportPrefersNamedTransport (phpunit): a blast naming an active transport resolves to it, not to the default.
 
 - **WHEN** `blast.transportId` names an active `mailTransport`
 - **THEN** the send resolves to that transport
 
 #### Scenario: Blast names no transport
+@e2e exclude covered by MailTransportServiceTest::testResolveTransportFallsBackToDefaultTransport (phpunit): a blast without transportId resolves to the transport marked default.
 
 - **WHEN** `blast.transportId` is empty
 - **THEN** the send resolves to the `mailTransport` marked `default = true`
 
 #### Scenario: Blast names a transport that no longer exists or is inactive
+@e2e exclude covered by MailTransportServiceTest::testResolveTransportFallsBackToDefaultWhenNamedTransportInactive (phpunit): a named transport with active false resolves to the default transport instead of failing.
 
 - **WHEN** `blast.transportId` names a transport that has been deleted or set
   `active = false`
@@ -59,6 +63,7 @@ non-fatal failure when it is not.
   delivery is recorded as sent
 
 #### Scenario: Mail app is not installed
+@e2e exclude covered by MailTransportServiceTest::testSendOneDeliveryDispatchesToMailAccountTransportDegradesSoftWhenMailAppAbsent (phpunit): without the Mail app the delivery is stored failed and sendOneDelivery returns false without throwing.
 
 - **GIVEN** a `mailAccount` transport, and the Mail app is not installed on
   the instance
@@ -80,6 +85,7 @@ credential on the `mailTransport` object itself.
   provider credential is read from or written to the `mailTransport` object
 
 #### Scenario: Existing SendGrid sends keep working
+@e2e exclude covered by ConnectorSourceTransportTest::testSendGridBodyIsUnchangedFromBeforeThisChange (phpunit): a connectorSourceId blast sends the SendGrid source the same request body as before the change.
 
 - **GIVEN** a blast configured exactly as it was before this change
   (`connectorSourceId` set, no `transportId`)
@@ -94,12 +100,14 @@ A `mailTransport` with `dailyLimit > 0` SHALL refuse further sends once
 calendar day, independently of any per-OpenConnector-source rate limit.
 
 #### Scenario: Transport under its daily limit sends normally
+@e2e exclude covered by MailTransportServiceTest::testSendOneDeliveryAdvancesSentTodayOnSuccess (phpunit): under its daily limit the delivery is sent, stored sent, and sentToday goes up by one.
 
 - **GIVEN** a transport with `dailyLimit = 100` and `sentToday = 40`
 - **WHEN** a delivery is dispatched through it
 - **THEN** the send proceeds and `sentToday` becomes 41
 
 #### Scenario: Transport at its daily limit refuses further sends
+@e2e exclude covered by MailTransportServiceTest::testATransportAtItsLimitFailsTheDeliveryAndKeepsItsCount (phpunit): at 100 of 100 nothing is sent, the delivery is stored failed with the limit-reached reason logged, and sentToday stays 100.
 
 - **GIVEN** a transport with `dailyLimit = 100` and `sentToday = 100`
 - **WHEN** a delivery is dispatched through it
@@ -107,6 +115,7 @@ calendar day, independently of any per-OpenConnector-source rate limit.
   limit-reached reason, and `sentToday` is not incremented further
 
 #### Scenario: Daily limit resets on a new calendar day
+@e2e exclude covered by MailTransportServiceTest::testSendOneDeliveryRollsDailyLimitOnNewDay (phpunit): a transport at its cap with yesterday's reset date rolls sentToday to 0 before the limit check and sends.
 
 - **GIVEN** a transport with `sentToday = 100` and `dailyLimitResetAt` set to
   yesterday
@@ -121,6 +130,7 @@ SHALL set them via the guarded private-API path when available, and SHALL
 send the message without them, logging the omission, when it is not.
 
 #### Scenario: Header path available
+@e2e exclude covered by InstanceMailerTransportTest::testHeaderInjectionUsesGetSymfonyEmailWhenAvailable (phpunit): with the guarded header method present the extra header is on the sent message.
 
 - **GIVEN** the runtime `IMailer` message implementation exposes the guarded
   header-setting method
@@ -169,6 +179,7 @@ DKIM and DMARC verdict from a cached DNS lookup.
   senders to Gmail are rejected without it"
 
 #### Scenario: DNS lookup failure degrades soft
+@e2e exclude covered by DeliverabilityCheckServiceTest::testDnsFailureDegradesSoftToUnknown (phpunit): a failing DNS lookup gives an unknown DMARC verdict instead of an error.
 
 - **GIVEN** a sender domain whose DNS lookup fails or times out
 - **WHEN** the panel checks that domain

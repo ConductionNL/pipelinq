@@ -81,6 +81,7 @@ intersecting working hours, vacations, booked times, and calendar-synced blocks.
 **Feature tier**: V1
 
 #### Scenario: Slots computed from working hours and existing bookings
+@e2e exclude covered by AvailabilityServiceTest::testComputeAvailabilityExcludesBookedTimes (phpunit): A 09:00-17:30 resource with a 10:00-10:30 booking offers 09:00 and 10:30 for 45 minutes but not 09:45, 10:00 or 10:15.
 
 - **GIVEN** a Resource works 09:00-17:30 and has a 30-minute booking 10:00-10:30
 - **WHEN** availability is computed for that date with a 45-minute Service
@@ -93,6 +94,7 @@ intersecting working hours, vacations, booked times, and calendar-synced blocks.
 - **THEN** available start times MUST be `09:00, 09:15, 09:30, 09:45, 10:00, 10:15, 10:30, 10:45, 11:15` (only 15-minute boundaries where the full 45 minutes fit)
 
 #### Scenario: Buffers are applied
+@e2e exclude covered by AvailabilityServiceTest::testBuffersAreAppliedAroundBookings (phpunit): With 10/5-minute buffers a 09:30-10:00 booking blocks every 30-minute start from 09:00 to 10:00 and frees 10:15 onwards.
 
 - **GIVEN** a Service has `bufferBeforeMinutes: 10, bufferAfterMinutes: 5`, requires 30 minutes, and a Resource is available 09:00-12:00
 - **WHEN** availability is computed
@@ -129,18 +131,21 @@ Service, then intersect with availability.
 **Feature tier**: V1
 
 #### Scenario: Service requires skill, only eligible resources shown
+@e2e exclude covered by EligibilityServiceTest::testEligibleResourcesExcludesUncertifiedForSkillRequiredService (phpunit): A color-certified service returns exactly the two certified stylists and never the uncertified one.
 
 - **GIVEN** a Service requires `requiredSkills: ["color-certified"]` and the tenant has three stylists (two with that skill, one without)
 - **WHEN** eligible resources are computed for that Service
 - **THEN** the result MUST only include the two certified stylists, never the uncertified one
 
 #### Scenario: Resource with no skills is eligible for no-skill services
+@e2e exclude covered by EligibilityServiceTest::testResourceWithNoSkillsIsEligibleForNoSkillService (phpunit): A service without required skills returns the skill-less resource as eligible.
 
 - **GIVEN** a Service has empty `requiredSkills` and a Resource has no skills
 - **WHEN** eligibility is computed
 - **THEN** the Resource MUST be eligible
 
 #### Scenario: Multi-step service with varying skill requirements
+@e2e exclude covered by EligibilityServiceTest::testMultiStepServiceAppliesStepSpecificSkillFilters (phpunit): Step 1 lists only certified stylists, the gap step lists no resource, and step 3 accepts all three stylists.
 
 - **GIVEN** a Service has `multiStep: [{step 1, color-certified}, {step 2, gap}, {step 3, any-stylist}]`
 - **WHEN** eligibility is computed per step
@@ -155,12 +160,14 @@ rescheduled and creating a new Booking, preserving the audit trail.
 **Feature tier**: V1
 
 #### Scenario: Customer reschedules to new time
+@e2e exclude covered by BookingServiceTest::testRescheduleBookingPreservesOriginalAndCreatesNew (phpunit): the original becomes rescheduled (history kept), a new booking carries previousBookingId and the new time.
 
 - **GIVEN** a Booking is rescheduled to a new date/time
 - **WHEN** the reschedule completes
 - **THEN** the original Booking MUST transition to `status: "rescheduled"`, a new Booking MUST be created for the new time with `previousBookingId` pointing at the original, and the old time slot MUST be freed
 
 #### Scenario: Rescheduled booking inherits customer and service
+@e2e exclude covered by BookingServiceTest::testRescheduleBookingPreservesOriginalAndCreatesNew (phpunit): The new booking is saved with the original customerId and serviceId and the new startAt.
 
 - **GIVEN** the new Booking is created during reschedule
 - **WHEN** it is saved
@@ -175,18 +182,21 @@ always-charge, or no-charge. Late cancellations trigger optional payment charges
 **Feature tier**: V1
 
 #### Scenario: Free cancellation within policy window
+@e2e exclude covered by BookingServiceTest::testCancelBookingFreePolicyDoesNotChargeWithinWindow (phpunit): a booking 48 hours out under the free policy becomes cancelled-by-customer and queues no charge.
 
 - **GIVEN** a Service with `cancellationPolicy: "free-until-24-hours-before"` and a Booking starting in 48 hours
 - **WHEN** the booking is cancelled
 - **THEN** the Booking MUST transition to `cancelled-by-customer` and NO charge MUST be applied
 
 #### Scenario: Late cancellation triggers charge
+@e2e exclude covered by BookingServiceTest::testCancelBookingTriggersChargeWhenInsidePolicyWindow (phpunit): a booking 18 hours out with price 50.00 queues one 50.0 charge for that booking.
 
 - **GIVEN** a Service with `cancellationPolicy: "free-until-24-hours-before"`, `price: 50.00`, and a Booking starting in 18 hours
 - **WHEN** the booking is cancelled
 - **THEN** a 50 EUR charge MUST be queued (via the payment seam, member 08)
 
 #### Scenario: Staff can cancel anytime
+@e2e exclude covered by BookingServiceTest::testStaffCancellationSkipsChargeRegardlessOfPolicy (phpunit): A staff cancellation one hour before start saves cancelled-by-business and queues no charge.
 
 - **GIVEN** a confirmed Booking
 - **WHEN** a staff member cancels it
@@ -201,6 +211,7 @@ The system MUST track no-shows and increment customer lifetime no-show count.
 **Feature tier**: V1
 
 #### Scenario: Staff marks booking as no-show
+@e2e exclude covered by BookingServiceTest::testMarkNoShowIncrementsCustomerNoShowCount (phpunit): MarkNoShow saves status no-show and raises the customer's noShowCount from 2 to 3.
 
 - **GIVEN** a confirmed Booking with `startAt` 30 minutes in the past
 - **WHEN** staff marks it as no-show
@@ -222,12 +233,14 @@ The system MUST enforce a valid status transition flow: pending-deposit → conf
 **Feature tier**: V1
 
 #### Scenario: Status transitions are validated
+@e2e exclude covered by BookingServiceTest::testInvalidStatusTransitionIsRejected (phpunit): Confirmed to pending-deposit throws InvalidArgumentException and nothing is saved.
 
 - **GIVEN** a Booking with `status: "confirmed"`
 - **WHEN** an attempt is made to transition directly to `"pending-deposit"`
 - **THEN** the system MUST reject the transition (invalid direction)
 
 #### Scenario: Rescheduled bookings preserve original
+@e2e exclude covered by BookingServiceTest::testRescheduleBookingPreservesOriginalAndCreatesNew (phpunit): The original booking is updated in place to status rescheduled with its history kept, not deleted.
 
 - **GIVEN** a Booking with `status: "confirmed"` is rescheduled
 - **WHEN** the reschedule completes
@@ -250,6 +263,7 @@ links.
 **Feature tier**: V1
 
 #### Scenario: List bookable services without auth
+@e2e exclude covered by PortalControllerTest::testServicesReturnsBookableList (phpunit): The public services endpoint answers 200 with the bookable service list.
 
 - **GIVEN** Services with `bookableOnline: true` exist
 - **WHEN** `GET /portal/services` is called without authentication
@@ -262,18 +276,21 @@ links.
 - **THEN** a Booking MUST be created with `status: pending-deposit` (if deposit required) or `status: confirmed` (if no deposit), `source: "portal"`, and the customer's email/phone linked
 
 #### Scenario: Invalid email is rejected
+@e2e exclude covered by PortalControllerTest::testBookRejectsInvalidEmail (phpunit): A malformed email gets 400 with the static message 'Invalid email' and no booking is created.
 
 - **GIVEN** a booking payload with a malformed email
 - **WHEN** `POST /portal/book` is called
 - **THEN** the response MUST be 400 with a static validation message (never a stack trace)
 
 #### Scenario: Reschedule requires a valid signed link
+@e2e exclude covered by PortalControllerTest::testRescheduleRejectsInvalidSignature (phpunit): A bad HMAC signature gets 410 and the booking is not rescheduled.
 
 - **GIVEN** a reschedule request with an expired or invalid HMAC signature
 - **WHEN** `POST /portal/reschedule` is called
 - **THEN** the response MUST be 410 (link expired/invalid)
 
 #### Scenario: Signed links are generated with expiry
+@e2e exclude covered by AppointmentEmailSignedLinksTest::testConfirmationLinksAreHmacSignedAndExpireAfterThirtyDays (phpunit): Both mailed deep links carry an HMAC-SHA256 signature over bookingId.action.expiry that expires 30 days after sending.
 
 - **GIVEN** a confirmed Booking
 - **WHEN** reschedule/cancel deep-links are generated
@@ -315,6 +332,7 @@ links.
 **Feature tier**: V1
 
 #### Scenario: Confirmation email sent on booking creation
+@e2e exclude covered by AppointmentEmailServiceCoverageTest::testConfirmationComposesBodyIcsAndStampsBooking (phpunit): SendConfirmation dispatches a mail naming service, date/time, resource, price and the signed reschedule link, and stamps confirmationSentAt.
 
 - **GIVEN** a Booking is created with `status: "confirmed"`
 - **WHEN** the create action completes
@@ -323,6 +341,7 @@ links.
 - **AND** the email MUST include service name, date/time, resource name, price, and signed deep-links for reschedule and cancel
 
 #### Scenario: Email includes `.ics` attachment
+@e2e exclude covered by AppointmentEmailServiceCoverageTest::testConfirmationComposesBodyIcsAndStampsBooking (phpunit): The confirmation attaches appointment.ics as text/calendar with a CRLF VCALENDAR/VEVENT carrying UID, DTSTART, DTEND and SUMMARY.
 
 - **GIVEN** the confirmation email is being composed
 - **WHEN** the content is built
@@ -346,6 +365,7 @@ appointment.
 - **AND** if SMS is configured, an SMS reminder MUST also be sent
 
 #### Scenario: Reminder includes reschedule/cancel links
+@e2e exclude covered by AppointmentEmailSignedLinksTest::testReminderCarriesTheSameSignedLinksAsTheConfirmation (phpunit): The reminder body carries the same validly signed reschedule and cancel links as the confirmation.
 
 - **GIVEN** the reminder is being composed
 - **WHEN** the content is built
@@ -374,6 +394,7 @@ timeout then releases the slot — losing both the booking and the deposit.
 - **THEN** a Booking MUST be created with `status: "pending-deposit"`, the slot MUST be held for 15 minutes, and a payment session MUST be initiated via openconnector
 
 #### Scenario: Customer is forwarded to the hosted checkout
+@e2e exclude covered by PortalControllerTest::testBookDepositServiceOpensPaymentSession (phpunit): A 20.00 deposit opens the session with 2000 cents and returns its checkout URL as paymentRedirect.
 
 - **GIVEN** a Service with `requiresDeposit: true`, `depositAmount: 20.00`
 - **WHEN** a customer submits the booking form
@@ -382,6 +403,7 @@ timeout then releases the slot — losing both the booking and the deposit.
 - AND the response MUST NOT return a null `paymentRedirect` while a deposit is due and payable
 
 #### Scenario: No redirect when no charge is due
+@e2e exclude covered by PortalControllerTest::testBookNonDepositReturnsNullPaymentRedirect (phpunit): A service without deposit opens no payment session and returns a null paymentRedirect.
 
 - **GIVEN** a Service with `requiresDeposit: false` (or a deposit amount of 0)
 - **WHEN** a customer submits the booking form
@@ -397,12 +419,14 @@ timeout then releases the slot — losing both the booking and the deposit.
 - AND the failure MUST be logged, leaving the 15-minute timeout job to release the slot
 
 #### Scenario: Slot released on payment timeout
+@e2e exclude covered by AppointmentDepositServiceTest::testReleaseExpiredDepositCancelsAsSystem (phpunit): An expired deposit cancels the booking as the system actor, which cancelBooking stores as cancelled-by-business.
 
 - **GIVEN** a Booking with `status: "pending-deposit"` and payment not completed within 15 minutes
 - **WHEN** 15 minutes elapse
 - **THEN** the Booking MUST transition to `cancelled-by-business` and the slot MUST be released
 
 #### Scenario: Status transitions to confirmed on payment success
+@e2e exclude covered by AppointmentDepositServiceEdgesTest::testAPaidCallbackStampsTheBooking (phpunit): A paid callback calls confirmBooking (which fires the confirmation email seam) and saves depositPaidAt.
 
 - **GIVEN** a Booking with `status: "pending-deposit"` and the customer completes PSD2-compliant payment
 - **WHEN** openconnector confirms payment
@@ -417,18 +441,21 @@ payment method is on file.
 **Feature tier**: V1
 
 #### Scenario: No-show fee is charged if configured
+@e2e exclude covered by AppointmentPaymentProviderTest::testChargeNoShowFeeQueuesChargeWhenPaymentMethodOnFile (phpunit): A 25.00 EUR no-show charge is sent to the payment source and noShowFeeChargedAt is saved.
 
 - **GIVEN** a Service with `noShowFee: 25.00` and a Booking marked no-show with a payment method on file
 - **WHEN** the no-show status is set
 - **THEN** a 25 EUR charge MUST be queued via openconnector with `noShowFeeChargedAt` set on success
 
 #### Scenario: No-show without payment method is logged but not charged
+@e2e exclude covered by AppointmentPaymentProviderTest::testChargeNoShowFeeSkippedWhenNoPaymentMethod (phpunit): Without a payment method token no charge call is made and nothing is saved.
 
 - **GIVEN** a Booking is marked no-show and the customer has no payment method on file
 - **WHEN** the status is set
 - **THEN** no charge MUST be attempted (the no-show is still recorded by member 04)
 
 #### Scenario: Late cancellation fee is charged
+@e2e exclude covered by AppointmentPaymentProviderTest::testChargeCancellationFeeStampsCancellationField (phpunit): A 50.00 late-cancellation charge is sent to the payment source and cancellationFeeChargedAt is saved.
 
 - **GIVEN** a late cancellation that member 04 has determined is chargeable (50 EUR)
 - **WHEN** the cancellation completes
@@ -457,12 +484,14 @@ scheduled and unscheduled service.
 - **THEN** the WalkInQueueRebalanceJob MUST recalculate `estimatedReadyAt` for all waiting tickets
 
 #### Scenario: Staff calls next customer from queue
+@e2e exclude covered by WalkInQueueServiceTest::testCallNextPicksOldestWaitingAndAssignsResource (phpunit): CallNext saves the oldest waiting ticket with status called.
 
 - **GIVEN** the WalkInQueuePanel is displayed with a "Call next" button
 - **WHEN** staff clicks "Call next"
 - **THEN** the first waiting WalkInTicket MUST transition to `status: "called"`
 
 #### Scenario: Serving and abandoning tickets
+@e2e exclude covered by WalkInQueueServiceTest::testServeTicketStampsActualServedAt (phpunit): Serving saves status served with actualServedAt set; abandoning is asserted by testAbandonTicketTransitionsToAbandoned.
 
 - **GIVEN** a called WalkInTicket
 - **WHEN** staff clicks "Serve" (or "Abandon")
@@ -485,12 +514,14 @@ calendars by creating VEVENTs through the leaf.
 - **THEN** within 5 minutes the AvailabilityCache MUST be invalidated, and no customer can book that staff member 12:00-13:00
 
 #### Scenario: Booking is pushed to staff calendar via the leaf
+@e2e exclude covered by AppointmentCalendarLeafProviderTest::testPushBookingEventCreatesVeventViaLeaf (phpunit): One event is created through the calendar leaf with customer and service in the title and the booking deep link in the description.
 
 - **GIVEN** a Booking is created for staff member X on 2026-05-25 14:00
 - **WHEN** the Booking is confirmed
 - **THEN** a VEVENT MUST be created in X's calendar **through the `calendar` leaf's create API** (not a pipelinq-local CalDAV write) with customer name, service, and a deep-link back to the Booking
 
 #### Scenario: AvailabilityCache is refreshed hourly
+@e2e exclude covered by AvailabilityCacheRefreshJobTest::testJobInvalidatesEveryResourceAcrossHorizon (phpunit): Run() invalidates every resource for today plus 30 days; per-resource errors are logged and skipped in testJobContinuesPastPerResourceErrors.
 
 - **GIVEN** the AvailabilityCacheRefreshJob runs
 - **WHEN** `run()` executes
@@ -690,12 +721,14 @@ names none. This SHALL hold for every writer (the pages, the API, an import, a s
 the request. The pages SHALL NOT delete cache rows themselves.
 
 #### Scenario: Working hours change through the API
+@e2e exclude covered by AvailabilityCacheInvalidationListenerTest::testAChangedResourceExpiresItsOwnCache (phpunit): An updated resource object queues a deferred job that calls invalidateResource for that resource.
 
 - GIVEN a resource with cached availability for the next week
 - WHEN its working hours are changed through the OpenRegister API
 - THEN the cached days of that resource are deleted and the next slot search computes them again
 
 #### Scenario: A service needs another resource type
+@e2e exclude covered by AvailabilityCacheInvalidationListenerTest::testAChangedServiceExpiresTheResourcesOfItsOldAndNewTypes (phpunit): A service going from room to room and staff invalidates the cache for both resource types.
 
 - GIVEN a service that needed rooms and now needs rooms and advisers
 - WHEN the service is saved
@@ -716,6 +749,7 @@ with when it was paid, and a link to the booking it was rescheduled from when th
 A walk-in ticket MAY name the desk the customer is called to. The Left action MUST set the status to abandoned and record the moment in `leftAt`.
 
 #### Scenario: a customer leaves the queue
+@e2e exclude covered by walkInQueue.spec.js::Left marks the ticket abandoned and stamps when the customer left (vitest): the Left action puts status abandoned and leftAt 09:55 on the ticket.
 
 - GIVEN Joke Smit is waiting in the walk-in queue
 - WHEN the employee chooses Left on her row at 09:55
@@ -805,6 +839,7 @@ The resource page SHALL show a This week figure with the number of bookings assi
 - THEN the figure reads 22 with "bookings, 74% of the bookable time"
 
 #### Scenario: On holiday all week
+@e2e exclude covered by BookingFiguresServiceTest::testAResourceOnVacationAllWeekHasNoShare (phpunit): a resource on vacation the whole week reports its booking count (1) with zero bookable minutes and a null share, so the page has no percentage to show.
 - GIVEN a resource on vacation for the whole week
 - WHEN its page opens
 - THEN the figure shows the count and no percentage
@@ -922,6 +957,7 @@ The appointment page MUST show Confirm deposit, Mark completed, Mark no-show, Re
 The reschedule dialog MUST show the current slot and the new slot, just as long, and say the customer gets a new confirmation. The cancel dialog MUST name the appointment, the cancellation charge rule, the refunded deposit when one was paid, and that the booking stays in the list as cancelled.
 
 #### Scenario: Rescheduling keeps the length
+@e2e exclude covered by tests/vitest/rescheduleBookingDialogEdges.spec.js 'keeps the slot length when the end is after the start' (vitest): the reschedule dialog shows the new slot with the booking's own length, 'same length'
 - **GIVEN** a booking from 14:00 to 15:00
 - **WHEN** the employee picks 10:00 on another day
 - **THEN** the dialog MUST show the new slot as 10:00 to 11:00, same length
@@ -931,6 +967,7 @@ The reschedule dialog MUST show the current slot and the new slot, just as long,
 The system SHALL give a user a shareable booking link whose page offers only the slots that are free in that user's calendar and books the chosen slot into it.
 
 #### Scenario: A busy hour is not offered
+@e2e exclude covered by BookingLinkServiceTest::testABusyHourIsNotOfferedAndABookingLandsInTheCalendar (phpunit): the 11:00 and 11:30 slots are not offered, 10:00 is, and the booked slot lands in the owner's calendar with the booker's name.
 
 - GIVEN a user with a meeting on Tuesday at 11:00
 - WHEN the recipient of their booking link opens it

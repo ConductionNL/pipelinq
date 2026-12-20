@@ -24,6 +24,7 @@ reason, which reopens the shift for a recount.
 and the open shift's primary button SHALL be Close and count shift, asking for the amount and optional notes.
 
 #### Scenario: No amount
+@e2e exclude covered by CashShiftControllerTest::testCountWithoutAnAmountIsRefused (phpunit): a count without an amount answers 422 'Enter the counted amount.' and recordCount is never called, so the shift stays open.
 
 - GIVEN an open shift
 - WHEN a count is sent without an amount
@@ -47,6 +48,7 @@ last), the margin of that difference and an outcome word: `open` for an open shi
 `rejected`, `approved` for an approved exact count, else `within the margin` or `outside the margin`.
 
 #### Scenario: A shortage outside the margin
+@e2e exclude covered by CashShiftServiceTest::testSummariseCountsDropsAndReadsTheDifference (phpunit): a closed shift with drops of 200 and 50 and a pending -12.40 difference outside a 2% margin summarises as dropCount 2 and outcome 'outside the margin'.
 
 - **GIVEN** a closed shift with two drops of € 200 and € 50 and a pending difference of -12,40 outside a 2% margin
 - **WHEN** the shifts list asks for the outcome and the drops
@@ -58,6 +60,7 @@ The shift summary SHALL list the sales booked in the shift and the Z reports who
 the shift's day.
 
 #### Scenario: Balie 3 on 6 October
+@e2e exclude covered by CashShiftServiceTest::testShiftSummaryNamesItsSalesAndZReport (phpunit): a shift on drawer 'Balie 3, stadskantoor' lists the Z report of till 'Balie 3' on the shift's day and not another till's or day's.
 
 - **GIVEN** a shift on drawer "Balie 3, stadskantoor" opened 6 October and a Z report for till "Balie 3" on 6 October
 - **WHEN** the shift page reads its summary
@@ -68,6 +71,7 @@ the shift's day.
 The system MUST allow a POS operator to declare a starting cash amount at the beginning of a shift.
 
 #### Scenario: Open a new shift with float
+@e2e exclude covered by CashShiftServiceTest::testOpenShiftSetsServerFields (phpunit): openShift stores status open, floatAmount 100.00, a floatAt timestamp and the acting user as operator.
 
 - GIVEN the cashier arrives at the start of a shift
 - WHEN the cashier taps "Dienst openen", enters €100.00 as the opening float and chooses "Openen"
@@ -86,6 +90,7 @@ The system MUST allow a POS operator to declare a starting cash amount at the be
 The system MUST allow recording cash removals during a shift (e.g., deposit with manager, bank run).
 
 #### Scenario: Record a mid-shift drop
+@e2e exclude covered by CashShiftServiceTest::testEveryDropIsLinkedToTheShiftAndSummedInTheDiff (phpunit): recordDrop stores a cashDrop linked to the shift and the next count's expected amount subtracts it.
 
 - GIVEN a shift is open with €100.00 float and €500.00 in sales
 - WHEN the cashier taps "Afstorting toevoegen", enters €250.00, selects reason "manager-deposit", and chooses "Registreren"
@@ -94,6 +99,7 @@ The system MUST allow recording cash removals during a shift (e.g., deposit with
 - AND future diff calculations MUST account for this drop
 
 #### Scenario: Multiple drops in a shift
+@e2e exclude covered by CashShiftServiceTest::testEveryDropIsLinkedToTheShiftAndSummedInTheDiff (phpunit): drops of 250 and 150 are both stored against the shift and the diff subtracts 400.
 
 - GIVEN a shift with one €250.00 drop at 13:00
 - WHEN a second €150.00 drop is recorded at 18:00
@@ -101,6 +107,7 @@ The system MUST allow recording cash removals during a shift (e.g., deposit with
 - AND the diff calculation MUST sum both drops: `dropsTotal = €250.00 + €150.00`
 
 #### Scenario: Drop amount validation
+@e2e exclude covered by CashShiftServiceTest::testADropAboveFloatPlusSalesIsAllowed (phpunit): a 500 drop on a 100 float with no sales is stored, not refused.
 
 - GIVEN a shift with €100.00 float and no drops yet
 - WHEN the cashier tries to record a €500.00 drop
@@ -130,6 +137,7 @@ The system MUST allow recording a physical count of cash in the drawer without p
 - AND if a manual total is also entered, the system MUST validate they match
 
 #### Scenario: Count rejected by manager
+@e2e exclude covered by CashShiftServiceTest::testRejectDiffReopensShiftAndCreatesTask (phpunit): rejectDiff marks the diff rejected and sets the shift back to open for a recount.
 
 - GIVEN a count of €625.50 has been recorded
 - WHEN a manager reviews the variance and finds it unacceptable (outside tolerance)
@@ -147,6 +155,7 @@ The system MUST automatically calculate the difference between expected cash (fl
 - AND the diff panel MUST display all calculated values
 
 #### Scenario: Variance calculation with drops
+@e2e exclude covered by CashShiftServiceTest::testVarianceWithADropIsExactAndPending (phpunit): float 100 + sales 800 - drop 250 gives expected 650, a 650 count diff 0.00 and status pending.
 
 - GIVEN a shift with €100.00 float, €800.00 in sales, €250.00 dropped, and count of €650.00
 - WHEN the count is recorded
@@ -170,6 +179,7 @@ The system MUST automatically calculate the difference between expected cash (fl
 - AND require explicit manager approval before posting to Shillinq
 
 #### Scenario: Division by zero in variance calculation
+@e2e exclude covered by CashShiftServiceTest::testCalculateDiffDivisionByZero (phpunit): an expected amount of 0 gives diffPercentage null and withinTolerance false, without an error.
 
 - GIVEN a shift with €0.00 float (anomalous but possible)
 - WHEN the count is recorded
@@ -189,6 +199,7 @@ The system MUST allow shift managers to review and approve cash variances, and r
 - OR the system MUST provide an "Goedkeuren" button for explicit approval
 
 #### Scenario: Manager approves variance outside tolerance
+@e2e exclude covered by CashShiftServiceTest::testApproveDiffReconcilesAndEmitsEvent (phpunit): approving a 2.5% difference sets status approved, approvedBy and approvedAt, reconciles the shift and dispatches pipelinq.CashDiff.confirmed.
 
 - GIVEN a variance of €10.00 (2.5% shortage) is outside tolerance
 - WHEN the manager taps "Goedkeuren" after investigation
@@ -197,6 +208,7 @@ The system MUST allow shift managers to review and approve cash variances, and r
 - AND the shift closes with reconciliation complete
 
 #### Scenario: Manager rejects variance and reopens shift
+@e2e exclude covered by CashShiftServiceTest::testRejectDiffReopensShiftAndCreatesTask (phpunit): rejectDiff with a reason sets status rejected, reopens the shift and creates a recount task for the cashier.
 
 - GIVEN a variance showing €50.00 overage (10%), suspected data error
 - WHEN the manager taps "Afwijzen" and enters reason "Recount required; possible scanner error"
@@ -210,6 +222,7 @@ The system MUST allow shift managers to review and approve cash variances, and r
 The system MUST emit a structured CloudEvent when a variance is approved so that Shillinq can post an accounting adjustment.
 
 #### Scenario: CloudEvent published on approval
+@e2e exclude covered by CashShiftServiceTest::testTheConfirmedEventCarriesEveryField (phpunit): the dispatched event has type pipelinq.CashDiff.confirmed, source pipelinq/cashShift, the shift reference as subject and all eight data fields.
 
 - GIVEN a variance of €3.25 is approved by manager1 at 2026-05-21T22:00:00Z
 - WHEN the manager taps "Goedkeuren"

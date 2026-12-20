@@ -124,8 +124,10 @@ A rule leaf's `field` MAY be a dotted path `arrayProp.subProp`, naming a sub-pro
 - **GIVEN** the `contact` schema declares `phones` as an array of objects with an item property `kind` of type `string`
 - **WHEN** a rule leaf `{field: "phones.kind", operator: "equals", value: "mobile"}` is validated
 - **THEN** validation SHALL succeed
+@e2e exclude covered by SegmentServiceTest::testValidateRulesAcceptsDottedArrayItemField (phpunit): phones.kind equals mobile validates null-error against the items sub-schema (mutation-checked: no item properties turns it red)
 
 #### Scenario: Evaluation matches when any array element satisfies the leaf
+@e2e exclude covered by SegmentServiceTest::testEvaluateRulesDottedArrayFieldMatchesAnyElement (phpunit): phones.kind equals mobile matches a contact with a work and a mobile phone and not one without a mobile phone.
 
 - **GIVEN** a contact entity with `phones: [{kind: "work", value: "+3161..."}, {kind: "mobile", value: "+3162..."}]`
 - **WHEN** the rule `{field: "phones.kind", operator: "equals", value: "mobile"}` is evaluated against it
@@ -156,15 +158,18 @@ NOT rewrite the stored segment. The validator SHALL refuse a tree deeper than
 - **THEN** the count equals that of `{type: "AND", children: [that leaf]}`
 
 #### Scenario: A list of leaves is one AND group
+@e2e exclude covered by SegmentServiceTest::testLeafListRulesReadAsOneAndGroup (phpunit): a JSON list of two leaves validates and evaluates as an AND of both (matches only when both hold).
 
 - **GIVEN** a preview request with `rules` = a JSON list of two leaves
 - **WHEN** it is validated
 - **THEN** it passes and is counted as an AND of the two
 
 #### Scenario: A tree past the depth cap is refused
+@e2e exclude covered by SegmentRuleTreeTest::testThePathPastTheCapNamesTheSixthGroup (phpunit): five nested groups pass, and a tree six groups deep answers the JSON path of the sixth group.
 
 - **WHEN** a tree six groups deep is validated
 - **THEN** validation fails with the path of the sixth group
+@e2e exclude covered by SegmentServiceTest::testTreeDeeperThanFiveGroupsIsRefused (phpunit): five deep passes, six deep names the path of the sixth group (mutation-checked on the depth cap)
 
 ### Requirement: Only privileged users create or change a segment
 

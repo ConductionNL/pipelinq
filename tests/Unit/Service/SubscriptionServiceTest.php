@@ -255,7 +255,9 @@ class SubscriptionServiceTest extends TestCase {
 		$this->assertNotSame('', (string)$row['confirmedAt']);
 		$this->assertCount(1, $this->consentWrites);
 		$this->assertSame('consent', $this->consentWrites[0]['lawfulBasis']);
+		$this->assertSame('double-opt-in', $this->consentWrites[0]['consentSource']);
 		$this->assertSame('list-news', $this->consentWrites[0]['listId']);
+		$this->assertSame(expected: 'double-opt-in', actual: $this->consentWrites[0]['consentSource']);
 	}//end testConfirmMovesToConfirmedAndWritesConsent()
 
 	/**
@@ -268,8 +270,13 @@ class SubscriptionServiceTest extends TestCase {
 		$token = $this->tokenFromLastMail();
 
 		$this->assertSame('confirmed', $this->service->confirm(token: $token)['status']);
+		$before = $this->store->findAll(schemaSlug: 'subscription', filters: ['listId' => 'list-news'])[0];
+
 		$this->assertSame('invalid', $this->service->confirm(token: $token)['status']);
 		$this->assertCount(1, $this->consentWrites);
+		$after = $this->store->findAll(schemaSlug: 'subscription', filters: ['listId' => 'list-news'])[0];
+		$this->assertSame(expected: 'confirmed', actual: $after['state']);
+		$this->assertSame(expected: $before, actual: $after);
 	}//end testConfirmationLinkCannotBeSpentTwice()
 
 	/**
@@ -438,6 +445,11 @@ class SubscriptionServiceTest extends TestCase {
 		$this->seedSubscription(listId: 'list-news', contactId: 'contact-2', email: 'b@a.nl', state: 'pending');
 		$this->seedSubscription(listId: 'list-news', contactId: 'contact-3', email: 'c@a.nl', state: 'unsubscribed');
 		$this->seedSubscription(listId: 'list-news', contactId: 'contact-4', email: 'd@a.nl', state: 'bounced');
+
+		// The ledger holds the list open for every contact, so only the membership state can keep the others out.
+		foreach (['contact-1', 'contact-2', 'contact-3', 'contact-4'] as $contact) {
+			$this->listConsent[$contact . '|list-news'] = true;
+		}
 
 		$audience = $this->queries->getBlastAudienceForList(listId: 'list-news');
 

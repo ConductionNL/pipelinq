@@ -750,10 +750,17 @@ class ReceiptDeliveryServiceCoverageTest extends TestCase {
 	 */
 	public function testAnInvalidCustomerEmailIsRefused(): void {
 		$this->mailer->method('validateMailAddress')->with('klant@example.nl')->willReturn(false);
+		$this->mailer->expects($this->never())->method('createMessage');
+		$this->mailer->expects($this->never())->method('send');
 
-		$this->expectException(exception: OCSBadRequestException::class);
-		$this->expectExceptionMessage(message: "The customer's email address is not valid.");
-		$this->service->emailReceipt(transactionId: 'tx-1', templateId: null, requestedRecipient: null, userId: 'pieter');
+		try {
+			$this->service->emailReceipt(transactionId: 'tx-1', templateId: null, requestedRecipient: null, userId: 'pieter');
+			$this->fail(message: 'An invalid recipient must be refused.');
+		} catch (OCSBadRequestException $e) {
+			$this->assertSame(expected: "The customer's email address is not valid.", actual: $e->getMessage());
+		}
+
+		$this->assertSame(expected: [], actual: $this->savedTo(schema: 's-log'), message: 'a refused recipient leaves no receiptPrintLog entry');
 	}//end testAnInvalidCustomerEmailIsRefused()
 
 	/**

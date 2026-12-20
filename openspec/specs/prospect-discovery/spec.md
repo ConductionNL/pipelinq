@@ -54,6 +54,7 @@ The system MUST provide an admin-configurable Ideal Customer Profile (ICP) that 
 - AND exclusion MUST take precedence over inclusion (e.g., include "64" but exclude "6420" removes holding companies)
 
 #### Scenario: Empty ICP configuration
+@e2e exclude covered by ProspectDiscoveryServiceTest::testWithoutAnIcpNoRegistryIsAsked (phpunit) and tests/vitest/prospectWidgetCard.spec.js 'asks for an ICP, shows other errors with a retry, and says when nothing matched' (vitest): without an ICP the service asks neither KVK nor OpenCorporates and answers no_icp_configured with the configure message, and the widget shows the configure-your-ICP setup note
 - GIVEN no ICP criteria are configured
 - WHEN the prospect discovery widget attempts to search
 - THEN the system MUST display a message: "Configure your Ideal Customer Profile in admin settings to discover prospects"
@@ -145,6 +146,7 @@ The system MUST integrate with the OpenCorporates API as a supplementary data so
 - AND results MUST be merged with KVK results (deduplicated by KVK number where possible)
 
 #### Scenario: OpenCorporates disabled
+@e2e exclude covered by ProspectCacheAndSourcesScenarioTest::testOpenCorporatesDisabledUsesKvkResultsOnlyWithoutError (phpunit): with OpenCorporates off or unset, fetch returns exactly the KVK rows, never calls OpenCorporates and logs no error or warning.
 - GIVEN OpenCorporates is not configured
 - WHEN the prospect discovery service executes
 - THEN the system MUST use KVK results only
@@ -173,16 +175,19 @@ Scoring rules:
 The total is capped at 100.
 
 #### Scenario: High-fit prospect
+@e2e exclude covered by ProspectFitScenarioTest::testHighFitProspectScoresHundred (phpunit): scores the spec's 6201/45/Noord-Holland/BV prospect 30+25+20+15+10 = 100.
 - GIVEN ICP criteria: SBI "62", employees 10-100, province "Noord-Holland", legal form "BV"
 - WHEN a company matches: SBI "6201", 45 employees, Amsterdam (Noord-Holland), BV
 - THEN the fit score MUST be: 30 (SBI exact) + 25 (employees) + 20 (location) + 15 (legal form) + 10 (active) = 100
 
 #### Scenario: Partial-fit prospect
+@e2e exclude covered by ProspectFitScenarioTest::testPartialFitProspectScoresFiftyFive (phpunit): scores the spec's 6209/200/Utrecht/BV prospect 30+0+0+15+10 = 55.
 - GIVEN the same ICP criteria
 - WHEN a company matches: SBI "6209", 200 employees, Utrecht, BV
 - THEN the fit score MUST be: 30 (SBI exact) + 0 (employees out of range) + 0 (wrong province) + 15 (legal form) + 10 (active) = 55
 
 #### Scenario: Low-fit prospect
+@e2e exclude covered by ProspectFitScenarioTest::testLowFitProspectScoresTen (phpunit): scores the spec's 4711/5/Groningen/Eenmanszaak prospect 0+0+0+0+10 = 10.
 - GIVEN the same ICP criteria
 - WHEN a company matches: SBI "4711" (retail), 5 employees, Groningen, Eenmanszaak
 - THEN the fit score MUST be: 0 (SBI mismatch) + 0 (employees below min) + 0 (wrong province) + 0 (wrong legal form) + 10 (active) = 10
@@ -230,6 +235,7 @@ The system MUST exclude companies that are already registered as clients in Pipe
 - AND the name match MUST be case-insensitive and ignore common suffixes (B.V., N.V., B.V, etc.)
 
 #### Scenario: No existing clients
+@e2e exclude covered by ExistingClientNamesTest::testWithoutClientsEveryProspectIsKept (phpunit): with no clients stored, every prospect is returned and none is excluded.
 - GIVEN no clients exist in Pipelinq
 - WHEN the prospect discovery runs
 - THEN all matching prospects MUST be shown (no exclusions)
@@ -322,11 +328,13 @@ The system MUST cache prospect search results to minimize API calls and improve 
 - AND a "Last updated: X minutes ago" indicator MUST be shown
 
 #### Scenario: Cache invalidation on ICP change
+@e2e exclude covered by ProspectCacheAndSourcesScenarioTest::testChangedIcpDiscardsTheOldCacheAndFetchesFreshResults (phpunit): an unchanged ICP hash is served from cache, a changed hash searches again and returns the fresh list.
 - GIVEN the admin changes ICP criteria
 - WHEN the prospect widget next loads
 - THEN the system MUST discard the old cache and fetch fresh results
 
 #### Scenario: Configurable cache TTL
+@e2e exclude covered by ProspectCacheAndSourcesScenarioTest::testCacheTtlUsesTheConfiguredValueAndDefaultsToOneHour (phpunit): the APCu entry's TTL equals the configured 900/14400/86400 seconds, and 3600 when none is configured.
 - GIVEN the admin settings page
 - WHEN the admin sets a custom cache duration (options: 15 minutes, 1 hour, 4 hours, 24 hours)
 - THEN the APCu cache TTL MUST use the configured value

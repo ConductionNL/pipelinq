@@ -15,6 +15,7 @@ Campaign events: registration, reminders to everyone with a confirmed place, che
 - THEN two mails go out, one registration is reported as skipped, and the event has reminderSentAt
 
 #### Scenario: a colleague who may only read the event
+@e2e exclude covered by EventReminderServiceTest::testNoMailGoesOutWhenTheEventMayNotBeChanged (phpunit): when saving the event is refused the reminder throws event_not_saved, reads no recipients and sends no mail.
 - GIVEN a user who may read the event but not change it
 - WHEN that user sends the reminder
 - THEN the request is refused and no mail goes out

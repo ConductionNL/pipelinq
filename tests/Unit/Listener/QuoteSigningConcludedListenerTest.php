@@ -165,6 +165,26 @@ class QuoteSigningConcludedListenerTest extends TestCase {
 	}//end testADeclineRecordsTheOutcomeOnly()
 
 	/**
+	 * A request that expired or was cancelled records its outcome only, like a decline.
+	 *
+	 * @return void
+	 */
+	public function testAnExpiredOrCancelledRequestRecordsTheOutcomeOnly(): void {
+		$this->document->expects($this->never())->method('storeSigned');
+
+		foreach (['expired', 'cancelled'] as $status) {
+			$this->saved = [];
+			$this->listener()->handle(event: self::conclusion(status: $status));
+
+			$this->assertCount(expectedCount: 1, haystack: $this->saved);
+			$this->assertSame(expected: $status, actual: $this->saved[0]['signingStatus']);
+			$this->assertArrayNotHasKey(key: 'signedAt', array: $this->saved[0]);
+			$this->assertArrayNotHasKey(key: 'signedBy', array: $this->saved[0]);
+			$this->assertArrayNotHasKey(key: 'signedDocument', array: $this->saved[0]);
+		}
+	}//end testAnExpiredOrCancelledRequestRecordsTheOutcomeOnly()
+
+	/**
 	 * Another app's conclusion, another schema's, another request's or an unknown event changes nothing.
 	 *
 	 * @return void

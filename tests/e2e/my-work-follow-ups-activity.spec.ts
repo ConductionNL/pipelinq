@@ -53,6 +53,7 @@ const TITLE = {
 	inThree: `Offerte nabellen ${RUN}`,
 	missed: `Klant terugbellen over de aanslag ${RUN}`,
 	lead: `Schoonmaakcontract stadskantoor ${RUN}`,
+	ticket: `Vraag over de afvalpas ${RUN}`,
 }
 
 const ids: Array<{ schema: string; id: string }> = []
@@ -238,6 +239,19 @@ test.beforeAll(async () => {
 		data: { stage: 'Voorstel' },
 	})
 	expect(moved.ok(), `moving the lead: ${moved.status()}`).toBeTruthy()
+
+	// A colleague takes a ticket of Noor's into progress: a status change.
+	const ticketId = await make('ticket', {
+		ticketType: 'request',
+		title: TITLE.ticket,
+		status: 'new',
+		priority: 'normal',
+		assignee: NOOR.id,
+	})
+	const started = await admin.patch(`${OBJECTS}/ticket/${ticketId}`, {
+		data: { status: 'in_progress' },
+	})
+	expect(started.ok(), `starting the ticket: ${started.status()}`).toBeTruthy()
 })
 
 test.afterAll(async () => {
@@ -332,6 +346,33 @@ test('a Recent activity entry for a lead opens the lead', async ({ page }) => {
 	await expect(
 		page.getByText(TITLE.lead).locator('visible=true').first(),
 	).toBeVisible({ timeout: 30_000 })
+})
+
+/**
+ * @e2e my-work::changes-on-my-items-since-yesterday
+ *
+ * The scenario's change is two hours old; the run's change is seconds old, so
+ * the relative time reads "just now" rather than "2 h ago". What is asserted
+ * is the shape: the ticket, a relative time, who changed it and that the
+ * status changed.
+ */
+test("a colleague's status change on a ticket of the handler is listed under Recent activity", async ({
+	page,
+}) => {
+	await openMyWork(page, NOOR)
+	const activity = widget(page, 'my-activity')
+	await expect(
+		activity.getByRole('heading', { name: 'Recent activity' }),
+	).toBeVisible()
+	const entry = activity
+		.getByTestId('cn-record-list-item')
+		.filter({ hasText: TITLE.ticket })
+		.first()
+	await expect(entry).toBeVisible({ timeout: 15_000 })
+	await expect(entry.locator('.cn-status-badge')).toHaveText('Request')
+	await expect(entry.locator('.cn-record-list__meta')).toHaveText(
+		/^(just now|\d+ (min|h) ago) · admin · status\b/,
+	)
 })
 
 /**

@@ -30,14 +30,18 @@ The system SHALL store a mail template as a `campaignTemplate` object with a nam
 A mailing SHALL reference its template by `templateId`. On send, the system SHALL render the template for each recipient, replacing `{{variable}}` with the recipient's value HTML-escaped and `{{{variable}}}` unescaped, and `{{preferredName}}` with the preferred name or else the full name. A variable without a value SHALL render empty, and the mailing's preview SHALL list the recipients for whom a used variable is empty before sending.
 
 #### Scenario: Personalised greeting
+@e2e exclude covered by TemplateRendererTest::testPersonalisedGreetingUsesThePreferredName (phpunit): 'Dear {{preferredName}},' renders as 'Dear Anna,' for preferred name Anna.
 - GIVEN a template body "Dear {{preferredName}}," and a recipient with preferred name Anna
 - WHEN the mailing is sent
 - THEN Anna's mail reads "Dear Anna,"
+@e2e exclude covered by TemplateRendererTest::testPersonalisedGreetingUsesThePreferredName (phpunit)
 
 #### Scenario: A value with markup
+@e2e exclude covered by TemplateRendererTest::testMarkupInAValueIsEscapedUnlessTripleBraced (phpunit): an organisation value <b>Acme</b> renders escaped as text through {{organisation}}.
 - GIVEN a recipient whose organisation name is `<b>Acme</b>`
 - WHEN a template with `{{organisation}}` is rendered
 - THEN the mail shows the text `<b>Acme</b>` and not bold text
+@e2e exclude covered by TemplateRendererTest::testMarkupInAValueIsEscapedUnlessTripleBraced (phpunit)
 
 #### Scenario: Missing values are shown before sending
 - GIVEN a template using `{{city}}` and 12 recipients without a city
