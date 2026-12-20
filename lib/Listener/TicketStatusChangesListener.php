@@ -28,10 +28,7 @@ namespace OCA\Pipelinq\Listener;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\EventDispatcher\Event;
-use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use Override;
 
@@ -48,11 +45,9 @@ use Override;
  * An entry is added only when the status differs from the last recorded one,
  * so a save that repeats the status adds nothing.
  *
- * @template-implements IEventListener<Event>
- *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
  */
-class TicketStatusChangesListener implements IEventListener {
+class TicketStatusChangesListener extends TicketSaveListener {
 
 	/**
 	 * The property that holds the history.
@@ -74,32 +69,14 @@ class TicketStatusChangesListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Handle an object-creating or object-updating event.
-	 *
-	 * @param Event $event The dispatched event.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::from is the pure reader of the object a save carries.
-	 */
-	#[Override]
-	public function handle(Event $event): void {
-		$save = ObjectSave::from(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', ''));
-		if ($save !== null) {
-			$this->record(save: $save);
-		}
-	}//end handle()
-
-	/**
 	 * Append the new status to the history on the event when it changed.
 	 *
 	 * @param ObjectSave $save The ticket being saved.
 	 *
 	 * @return void
 	 */
-	private function record(ObjectSave $save): void {
+	#[Override]
+	protected function record(ObjectSave $save): void {
 		$ticket = $save->object;
 		$status = $this->text(value: ($ticket['status'] ?? null));
 		if ($status === '') {
@@ -161,4 +138,14 @@ class TicketStatusChangesListener implements IEventListener {
 
 		return trim((string)$value);
 	}//end text()
+
+	/**
+	 * The app configuration that names the ticket schema.
+	 *
+	 * @return IAppConfig The app configuration.
+	 */
+	#[Override]
+	protected function config(): IAppConfig {
+		return $this->appConfig;
+	}//end config()
 }//end class

@@ -28,9 +28,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
-use OCA\Pipelinq\Kernel\AppIdentity;
-use OCP\EventDispatcher\Event;
-use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use OCP\IUserManager;
 use Override;
@@ -41,11 +38,9 @@ use Override;
  * An assignee that is no Nextcloud user (an agent), or no assignee, leaves it
  * empty. The user id itself is never copied.
  *
- * @template-implements IEventListener<Event>
- *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-handles-its-request-by-first-name
  */
-class TicketHandlerNameListener implements IEventListener {
+class TicketHandlerNameListener extends TicketSaveListener {
 
 	/**
 	 * The ticket property that holds the handler's first name.
@@ -67,32 +62,14 @@ class TicketHandlerNameListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Handle a ticket that is about to be created or updated.
-	 *
-	 * @param Event $event The event.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-handles-its-request-by-first-name
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::from is the pure reader of the object a save carries.
-	 */
-	#[Override]
-	public function handle(Event $event): void {
-		$save = ObjectSave::from(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', ''));
-		if ($save !== null) {
-			$this->record(save: $save);
-		}
-	}//end handle()
-
-	/**
 	 * Set `handlerName` when it differs from what the ticket holds.
 	 *
 	 * @param ObjectSave $save The ticket being saved.
 	 *
 	 * @return void
 	 */
-	private function record(ObjectSave $save): void {
+	#[Override]
+	protected function record(ObjectSave $save): void {
 		$ticket = $save->object;
 		$name   = $this->firstName(assignee: ($ticket['assignee'] ?? null));
 		$stored = '';
@@ -137,4 +114,14 @@ class TicketHandlerNameListener implements IEventListener {
 
 		return $words[0];
 	}//end firstName()
+
+	/**
+	 * The app configuration that names the ticket schema.
+	 *
+	 * @return IAppConfig The app configuration.
+	 */
+	#[Override]
+	protected function config(): IAppConfig {
+		return $this->appConfig;
+	}//end config()
 }//end class

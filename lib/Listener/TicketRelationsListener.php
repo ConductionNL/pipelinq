@@ -30,9 +30,6 @@ namespace OCA\Pipelinq\Listener;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\Pipelinq\Kernel\AppIdentity;
-use OCP\EventDispatcher\Event;
-use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -48,11 +45,9 @@ use Throwable;
  * `agreement` comes from the shillinq contract in `contract`: its title over
  * its number, only a customer contract that is neither a draft nor terminated. No uuid is written.
  *
- * @template-implements IEventListener<Event>
- *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-what-it-belongs-to-without-uuids
  */
-class TicketRelationsListener implements IEventListener {
+class TicketRelationsListener extends TicketSaveListener {
 
 	/**
 	 * The ticket property that holds the relations.
@@ -118,32 +113,14 @@ class TicketRelationsListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Handle a ticket that is about to be created or updated.
-	 *
-	 * @param Event $event The event.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-what-it-belongs-to-without-uuids
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::from is the pure reader of the object a save carries.
-	 */
-	#[Override]
-	public function handle(Event $event): void {
-		$save = ObjectSave::from(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', ''));
-		if ($save !== null) {
-			$this->record(save: $save);
-		}
-	}//end handle()
-
-	/**
 	 * Set `relations` when it differs from what the ticket holds.
 	 *
 	 * @param ObjectSave $save The ticket being saved.
 	 *
 	 * @return void
 	 */
-	private function record(ObjectSave $save): void {
+	#[Override]
+	protected function record(ObjectSave $save): void {
 		$ticket    = $save->object;
 		$relations = [];
 		foreach ([$this->environmentRelation(ticket: $ticket), $this->agreementRelation(ticket: $ticket)] as $found) {
@@ -342,4 +319,14 @@ class TicketRelationsListener implements IEventListener {
 
 		return trim($value);
 	}//end text()
+
+	/**
+	 * The app configuration that names the ticket schema.
+	 *
+	 * @return IAppConfig The app configuration.
+	 */
+	#[Override]
+	protected function config(): IAppConfig {
+		return $this->appConfig;
+	}//end config()
 }//end class

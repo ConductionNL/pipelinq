@@ -30,8 +30,6 @@ namespace OCA\Pipelinq\Listener;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCP\EventDispatcher\Event;
-use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -47,12 +45,10 @@ use Throwable;
  * A ticket without a reporting contact keeps the `reporterName` it was given
  * (a team or a submitter not on file).
  *
- * @template-implements IEventListener<Event>
- *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-reported-its-request
  */
-class TicketFollowerNamesListener implements IEventListener {
+class TicketFollowerNamesListener extends TicketSaveListener {
 
 	/**
 	 * The ticket property that holds the followers' names.
@@ -91,32 +87,14 @@ class TicketFollowerNamesListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Handle a ticket that is about to be created or updated.
-	 *
-	 * @param Event $event The event.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::from is the pure reader of the object a save carries.
-	 */
-	#[Override]
-	public function handle(Event $event): void {
-		$save = ObjectSave::from(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', ''));
-		if ($save !== null) {
-			$this->record(save: $save);
-		}
-	}//end handle()
-
-	/**
 	 * Set `followerNames` when it differs from what the ticket holds.
 	 *
 	 * @param ObjectSave $save The ticket being saved.
 	 *
 	 * @return void
 	 */
-	private function record(ObjectSave $save): void {
+	#[Override]
+	protected function record(ObjectSave $save): void {
 		$ticket  = $save->object;
 		$changes = $this->changes(ticket: $ticket);
 		if ($changes === []) {
@@ -291,4 +269,14 @@ class TicketFollowerNamesListener implements IEventListener {
 
 		return trim($data['name']);
 	}//end nameOf()
+
+	/**
+	 * The app configuration that names the ticket schema.
+	 *
+	 * @return IAppConfig The app configuration.
+	 */
+	#[Override]
+	protected function config(): IAppConfig {
+		return $this->appConfig;
+	}//end config()
 }//end class
