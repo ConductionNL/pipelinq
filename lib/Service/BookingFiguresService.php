@@ -109,33 +109,56 @@ class BookingFiguresService implements BookingFiguresServiceInterface {
 	 * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-a-service-page-shows-how-busy-the-service-is-req-srg-003
 	 */
 	public function serviceFigures(string $serviceId): array {
-		[$weekStart, $weekEnd] = $this->week();
+		$week       = $this->week();
 		$monthStart = $this->now()->modify('first day of this month')->setTime(0, 0);
-		$monthEnd = $monthStart->modify('+1 month');
+		$month      = [$monthStart, $monthStart->modify('+1 month')];
 
 		$thisWeek = 0;
-		$noShows = 0;
-		foreach ($this->bookings(filters: ['serviceId' => $serviceId]) as $booking) {
-			if ((string)($booking['serviceId'] ?? '') !== $serviceId || $this->takesPlace(booking: $booking) === false) {
-				continue;
-			}
-
-			$startAt = $this->moment(value: ($booking['startAt'] ?? null));
-			if ($startAt === null) {
-				continue;
-			}
-
-			if ($startAt >= $weekStart && $startAt < $weekEnd) {
+		$noShows  = 0;
+		foreach ($this->placedBookings(serviceId: $serviceId) as [$booking, $startAt]) {
+			if ($this->within(at: $startAt, range: $week) === true) {
 				$thisWeek++;
 			}
 
-			if (($booking['status'] ?? null) === 'no-show' && $startAt >= $monthStart && $startAt < $monthEnd) {
+			if (($booking['status'] ?? null) === 'no-show' && $this->within(at: $startAt, range: $month) === true) {
 				$noShows++;
 			}
 		}
 
 		return ['bookingsThisWeek' => $thisWeek, 'noShowsThisMonth' => $noShows];
 	}//end serviceFigures()
+
+	/**
+	 * The service's bookings that take place and have a start, each with that start.
+	 *
+	 * @param string $serviceId The service id.
+	 *
+	 * @return iterable<int, array{0: array<string, mixed>, 1: DateTimeImmutable}>
+	 */
+	private function placedBookings(string $serviceId): iterable {
+		foreach ($this->bookings(filters: ['serviceId' => $serviceId]) as $booking) {
+			if ((string)($booking['serviceId'] ?? '') !== $serviceId || $this->takesPlace(booking: $booking) === false) {
+				continue;
+			}
+
+			$startAt = $this->moment(value: ($booking['startAt'] ?? null));
+			if ($startAt !== null) {
+				yield [$booking, $startAt];
+			}
+		}
+	}//end placedBookings()
+
+	/**
+	 * Whether a moment lies in a half-open range.
+	 *
+	 * @param DateTimeImmutable                       $at    The moment.
+	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable} $range From (inclusive) and to (exclusive).
+	 *
+	 * @return bool
+	 */
+	private function within(DateTimeImmutable $at, array $range): bool {
+		return $at >= $range[0] && $at < $range[1];
+	}//end within()
 
 	/**
 	 * A resource's bookings this week and the share of its bookable time they fill.
