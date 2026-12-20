@@ -66,22 +66,13 @@
 			</div>
 
 			<template #actions>
-				<NcButton
-					v-if="isEdit"
-					variant="tertiary"
-					:disabled="busy"
-					@click="testConnection">
-					{{ t('pipelinq', 'Test connection') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					:disabled="busy || !model.name"
-					@click="save">
-					{{ t('pipelinq', 'Save') }}
-				</NcButton>
-				<NcButton variant="secondary" @click="goBack">
-					{{ t('pipelinq', 'Cancel') }}
-				</NcButton>
+				<ExportFormActions
+					:testLabel="isEdit ? t('pipelinq', 'Test connection') : ''"
+					:busy="busy"
+					:missingRequired="!model.name"
+					@test="testConnection"
+					@save="save"
+					@cancel="goBack" />
 			</template>
 		</CnDetailCard>
 	</CnDetailPage>
@@ -90,12 +81,8 @@
 <script>
 import { CnDetailCard, CnDetailPage } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import {
-	NcButton,
-	NcCheckboxRadioSwitch,
-	NcSelect,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
+import ExportFormActions from '../../components/export/ExportFormActions.vue'
 import { exportApi } from '../../services/exportApi.js'
 import { useObjectStore } from '../../store/modules/object.js'
 
@@ -114,12 +101,12 @@ const COMPRESSIONS = ['none', 'gzip', 'snappy', 'zstd']
 export default {
 	name: 'ExportDestinationForm',
 	components: {
-		NcButton,
 		NcTextField,
 		NcSelect,
 		NcCheckboxRadioSwitch,
 		CnDetailPage,
 		CnDetailCard,
+		ExportFormActions,
 	},
 
 	props: {
