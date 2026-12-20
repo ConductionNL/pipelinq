@@ -40,27 +40,47 @@ class ClientVcardBuilder {
 	 * @spec openspec/specs/client-management/spec.md#requirement-client-export
 	 */
 	public function build(array $client): string {
+		$lines = array_merge(
+			['BEGIN:VCARD', 'VERSION:4.0'],
+			$this->identityLines(client: $client),
+			$this->contactLines(client: $client),
+			['END:VCARD']
+		);
+
+		return implode("\r\n", $lines)."\r\n";
+	}//end build()
+
+	/**
+	 * KIND and FN, and for an organisation ORG: a person is an individual,
+	 * everything else an organisation.
+	 *
+	 * @param array<string, mixed> $client The client.
+	 *
+	 * @return array<int, string>
+	 */
+	private function identityLines(array $client): array {
 		$name = $this->text(value: $client['name'] ?? '');
-		$isPerson = ($client['type'] ?? '') === 'person';
-		$lines = ['BEGIN:VCARD', 'VERSION:4.0', 'KIND:org', 'FN:'.$name];
-		if ($isPerson === true) {
-			$lines[2] = 'KIND:individual';
+		if (($client['type'] ?? '') === 'person') {
+			return ['KIND:individual', 'FN:'.$name];
 		}
 
-		if ($isPerson === false) {
-			$lines[] = 'ORG:'.$name;
-		}
+		return ['KIND:org', 'FN:'.$name, 'ORG:'.$name];
+	}//end identityLines()
 
-		foreach (['email' => 'EMAIL', 'phone' => 'TEL'] as $field => $property) {
+	/**
+	 * EMAIL, TEL, ADR and URL, each only when the client has it.
+	 *
+	 * @param array<string, mixed> $client The client.
+	 *
+	 * @return array<int, string>
+	 */
+	private function contactLines(array $client): array {
+		$lines = [];
+		foreach (['email' => 'EMAIL:%s', 'phone' => 'TEL:%s', 'address' => 'ADR:;;%s;;;;'] as $field => $format) {
 			$value = $this->text(value: $client[$field] ?? '');
 			if ($value !== '') {
-				$lines[] = $property.':'.$value;
+				$lines[] = sprintf($format, $value);
 			}
-		}
-
-		$address = $this->text(value: $client['address'] ?? '');
-		if ($address !== '') {
-			$lines[] = 'ADR:;;'.$address.';;;;';
 		}
 
 		$website = trim((string)($client['website'] ?? ''));
@@ -68,10 +88,8 @@ class ClientVcardBuilder {
 			$lines[] = 'URL:'.str_replace(["\r", "\n"], '', $website);
 		}
 
-		$lines[] = 'END:VCARD';
-
-		return implode("\r\n", $lines)."\r\n";
-	}//end build()
+		return $lines;
+	}//end contactLines()
 
 	/**
 	 * A value escaped for a vCard text property.
