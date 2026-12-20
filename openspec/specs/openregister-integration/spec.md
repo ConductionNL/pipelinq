@@ -1524,6 +1524,7 @@ MUST NOT change.
 **Feature tier**: MVP
 
 #### Scenario: Confirmed-sales total is summed server-side over a date window
+@e2e exclude covered by CashShiftServiceTest::testTheSalesTotalIsOneServerSideSumOverTheShiftWindow (phpunit): the shift's sales total is one runAdhocByRef SUM over total with status IN (confirmed, settled) and confirmedAt gte the shift's float time and lte its close, giving the same 500.00 the rows hold, and no posTransaction row is listed into PHP
 
 - GIVEN POS transactions with mixed statuses and confirmation timestamps
 - WHEN `CashShiftService::sumConfirmedSales(from, to)` computes the in-window sales total
