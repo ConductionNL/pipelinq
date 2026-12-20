@@ -378,44 +378,59 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 			return false;
 		}
 
+		$eta = $this->etaOf(ticket: $ticket, uuid: $uuid);
+		if ($eta === '' || $eta === (string)($ticket['estimatedReadyAt'] ?? '')) {
+			return false;
+		}
+
+		$ticket['estimatedReadyAt'] = $eta;
+		return $this->saveRebalanced(ticket: $ticket, uuid: $uuid);
+	}//end rebalanceTicket()
+
+	/**
+	 * The ticket's estimatedReadyAt as its service's schedule gives it now, or
+	 * '' when it has no service or the estimate failed.
+	 *
+	 * @param array<string, mixed> $ticket The ticket.
+	 * @param string               $uuid   Its id, for the log.
+	 *
+	 * @return string The new estimate.
+	 */
+	private function etaOf(array $ticket, string $uuid): string {
 		$serviceId = (string)($ticket['serviceId'] ?? '');
 		if ($serviceId === '') {
 			// No service link — no schedule-derived ETA possible.
-			return false;
+			return '';
 		}
 
 		try {
 			$eta = $this->computeEstimatedReadyAt(serviceId: $serviceId);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq: walk-in rebalance ETA failed',
-				['ticket' => $uuid, 'service' => $serviceId]
-			);
-			return false;
+			$this->logger->warning('Pipelinq: walk-in rebalance ETA failed', ['ticket' => $uuid, 'service' => $serviceId]);
+			return '';
 		}
 
-		if ($eta === '') {
-			return false;
-		}
+		return $eta;
+	}//end etaOf()
 
-		if ((string)($ticket['estimatedReadyAt'] ?? '') === $eta) {
-			return false;
-		}
-
-		$ticket['estimatedReadyAt'] = $eta;
-
+	/**
+	 * Save a rebalanced ticket.
+	 *
+	 * @param array<string, mixed> $ticket The ticket with its new estimate.
+	 * @param string               $uuid   Its id.
+	 *
+	 * @return bool True when saved, false (logged) when the save failed.
+	 */
+	private function saveRebalanced(array $ticket, string $uuid): bool {
 		try {
 			$this->saveTicket(payload: $this->stripSelf(payload: $ticket), uuid: $uuid);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq: walk-in rebalance save failed',
-				['ticket' => $uuid]
-			);
+			$this->logger->warning('Pipelinq: walk-in rebalance save failed', ['ticket' => $uuid]);
 			return false;
 		}
 
 		return true;
-	}//end rebalanceTicket()
+	}//end saveRebalanced()
 
 	/**
 	 * Assert that a ticket status transition is permitted.
@@ -562,29 +577,46 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function listByStatus(string $status): array {
+		return ($this->ticketRows(
+			query: ['filters' => ['status' => $status]],
+			onFailure: fn () => $this->logger->warning('Pipelinq: walk-in queue lookup failed', ['status' => $status])
+		) ?? []);
+	}//end listByStatus()
+
+	/**
+	 * The tickets a query finds (at most QUEUE_PAGE_SIZE), as arrays.
+	 *
+	 * @param array<string, mixed>     $query     `filters`, and optionally `order`.
+	 * @param callable(\Throwable):void $onFailure Logs a failed read.
+	 *
+	 * @return list<array<string, mixed>>|null The tickets; null when the register or schema is not configured or the read failed.
+	 */
+	private function ticketRows(array $query, callable $onFailure): array|null {
 		$register = $this->registerId();
 		$schema = $this->schemaId(key: self::TICKET_SCHEMA_KEY);
 		if ($register === '' || $schema === '') {
-			return [];
+			return null;
 		}
 
+		$config = ['filters' => $query['filters'], 'register' => $register, 'schema' => $schema, 'limit' => self::QUEUE_PAGE_SIZE] + $query;
 		try {
-			$rows = $this->getObjectService()->findAll(
-				config: [
-					'filters' => ['status' => $status],
-					'register' => $register,
-					'schema' => $schema,
-					'limit' => self::QUEUE_PAGE_SIZE,
-				]
-			);
+			$rows = $this->getObjectService()->findAll(config: $config);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq: walk-in queue lookup failed',
-				['status' => $status]
-			);
-			return [];
+			$onFailure($e);
+			return null;
 		}
 
+		return $this->arraysOf(rows: $rows);
+	}//end ticketRows()
+
+	/**
+	 * The rows that read as arrays; none when the answer is no list.
+	 *
+	 * @param mixed $rows What findAll answered.
+	 *
+	 * @return list<array<string, mixed>> The rows.
+	 */
+	private function arraysOf(mixed $rows): array {
 		if (is_array($rows) === false) {
 			return [];
 		}
@@ -598,7 +630,7 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 		}
 
 		return $out;
-	}//end listByStatus()
+	}//end arraysOf()
 
 	/**
 	 * The next queue number of the day: one more than the highest number a
@@ -611,45 +643,33 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	 * @spec openspec/specs/appointment-booking/spec.md#requirement-a-walk-in-visitor-gets-a-queue-number
 	 */
 	private function nextQueueNumber(string $today): int {
-		$register = $this->registerId();
-		$schema = $this->schemaId(key: self::TICKET_SCHEMA_KEY);
-		if ($register === '' || $schema === '') {
-			return 1;
-		}
+		$tickets = $this->ticketRows(
+			query: ['filters' => ['arrivedAt' => ['gte' => $today . 'T00:00:00+00:00']], 'order' => ['arrivedAt' => 'DESC']],
+			onFailure: fn (\Throwable $e) => $this->logger->warning('Pipelinq: walk-in queue number lookup failed', ['exception' => $e->getMessage()])
+		);
+		return (self::highestNumber(tickets: ($tickets ?? []), today: $today) + 1);
+	}//end nextQueueNumber()
 
-		try {
-			$rows = $this->getObjectService()->findAll(
-				config: [
-					'filters' => ['arrivedAt' => ['gte' => $today . 'T00:00:00+00:00']],
-					'register' => $register,
-					'schema' => $schema,
-					'limit' => self::QUEUE_PAGE_SIZE,
-					'order' => ['arrivedAt' => 'DESC'],
-				]
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning('Pipelinq: walk-in queue number lookup failed', ['exception' => $e->getMessage()]);
-			return 1;
-		}
-
-		if (is_array($rows) === false) {
-			return 1;
-		}
-
+	/**
+	 * The highest queue number among the tickets that arrived on a day; 0 for none.
+	 *
+	 * @param list<array<string, mixed>> $tickets The tickets.
+	 * @param string                     $today   The day, `Y-m-d`.
+	 *
+	 * @return int The highest number.
+	 */
+	private static function highestNumber(array $tickets, string $today): int {
 		$highest = 0;
-		foreach ($rows as $row) {
-			$ticket = $this->toArray(object: $row);
+		foreach ($tickets as $ticket) {
 			// The day is checked here too: a backend that ignores the filter
 			// must not carry yesterday's numbers into today.
-			if ($ticket === null || substr((string)($ticket['arrivedAt'] ?? ''), 0, 10) !== $today) {
-				continue;
+			if (substr((string)($ticket['arrivedAt'] ?? ''), 0, 10) === $today) {
+				$highest = max($highest, (int)($ticket['queueNumber'] ?? 0));
 			}
-
-			$highest = max($highest, (int)($ticket['queueNumber'] ?? 0));
 		}
 
-		return ($highest + 1);
-	}//end nextQueueNumber()
+		return $highest;
+	}//end highestNumber()
 
 	/**
 	 * Load a WalkInTicket by id, throwing when not found.
