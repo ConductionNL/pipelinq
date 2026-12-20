@@ -64,6 +64,7 @@ The schema MUST win a name collision: the signal catalogue is merged **under** t
 #### Scenario: A rule on a signal validates
 - **WHEN** a marketer saves a customer segment whose rule is `shillinqMonthsSinceLastInvoice >= 12`
 - **THEN** the segment is accepted, and a rule of `shillinqPurchasedServices > 50` is refused because a list cannot be greater than a number
+@e2e exclude covered by SegmentServiceTest::testASignalFieldValidatesAgainstItsDeclaredType (phpunit): shillinqMonthsSinceLastInvoice gte 12 validates, and shillinqPurchasedServices greaterThan 50 is refused (mutation-checked: dropping the signal properties from the schema turns it red)
 
 #### Scenario: The signals endpoint says whether shillinq can be read
 - **WHEN** a marketer opens the signals endpoint on an instance without shillinq
