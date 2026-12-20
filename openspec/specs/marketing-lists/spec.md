@@ -84,6 +84,7 @@ Confirmation SHALL require a token whose signature verifies and whose nonce matc
 - **AND** the rejected attempt SHALL be registered with the throttler
 
 #### Scenario: A confirmation link cannot be used twice
+@e2e exclude covered by SubscriptionServiceTest::testConfirmationLinkCannotBeSpentTwice and ListPublicControllerTest::testConfirmRejectedTokenRegistersAttempt (phpunit): the second confirm of the same link answers 'invalid', writes no second consent and leaves the confirmed subscription unchanged; the confirm endpoint answers 'invalid' with 410
 
 
 - **GIVEN** a subscription already confirmed through its link
