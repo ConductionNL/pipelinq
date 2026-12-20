@@ -122,19 +122,37 @@ export function templateProblem(form, fields) {
 		return 'Give the template a name of at most 255 characters.'
 	}
 	for (const field of fields) {
-		const value = String(form?.[field.key] ?? '').trim()
-		if (field.max && value.length > field.max) {
-			return field.tooLong
-		}
-		if (field.allowed && value !== '' && !field.allowed.includes(value)) {
-			return field.notAllowed
-		}
-		if (field.pattern && value !== '' && !field.pattern.test(value)) {
-			return field.invalid
+		const problem = fieldProblem(String(form?.[field.key] ?? '').trim(), field)
+		if (problem !== '') {
+			return problem
 		}
 	}
 	if (Object.keys(valuesOf(form, fields)).length === 0) {
 		return 'A template fills in at least one field.'
+	}
+	return ''
+}
+
+/**
+ * The problem with one field's value, untranslated ('' when it is fine): over
+ * its length, outside its list, or not matching its pattern.
+ *
+ * @param {string} value The trimmed value.
+ * @param {object} field The field.
+ * @return {string} The problem.
+ */
+function fieldProblem(value, field) {
+	if (field.max && value.length > field.max) {
+		return field.tooLong
+	}
+	if (value === '') {
+		return ''
+	}
+	if (field.allowed && !field.allowed.includes(value)) {
+		return field.notAllowed
+	}
+	if (field.pattern && !field.pattern.test(value)) {
+		return field.invalid
 	}
 	return ''
 }
