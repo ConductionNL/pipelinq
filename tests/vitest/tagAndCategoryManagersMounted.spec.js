@@ -208,6 +208,7 @@ describe('TagManager', () => {
 		expect(wrapper.find('.note').text()).toBe(
 			'An item with the name "Cold" already exists.',
 		)
+		expect(onRename).not.toHaveBeenCalled()
 
 		await input.setValue('HOT')
 		await input.trigger('keyup.enter')
