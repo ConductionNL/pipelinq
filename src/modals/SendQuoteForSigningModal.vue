@@ -16,17 +16,10 @@
 		data-testid="signing-dialog"
 		@closing="$emit('close')">
 		<div class="signing-modal">
-			<p v-if="loading">
-				{{ t('pipelinq', 'Loading the quote') }}
-			</p>
-			<p v-else-if="!quote" data-testid="signing-no-quote">
-				{{
-					t(
-						'pipelinq',
-						'This lead has no sent quote that waits for the client.',
-					)
-				}}
-			</p>
+			<WaitingQuoteNotice
+				v-if="loading || !quote"
+				:loading="loading"
+				testidPrefix="signing" />
 			<template v-else-if="!result">
 				<p v-if="recipient" data-testid="signing-recipient">
 					{{
@@ -77,30 +70,28 @@
 			</p>
 		</div>
 		<template #actions>
-			<NcButton @click="$emit('close')">
-				{{ result ? t('pipelinq', 'Close') : t('pipelinq', 'Cancel') }}
-			</NcButton>
-			<NcButton
-				v-if="quote && recipient && !result"
-				variant="primary"
-				:disabled="sending"
-				data-testid="signing-send"
-				@click="send">
-				{{ t('pipelinq', 'Send for signing') }}
-			</NcButton>
+			<WaitingQuoteSendActions
+				:sent="Boolean(result)"
+				:canSend="Boolean(quote && recipient && !result)"
+				:sending="sending"
+				:label="t('pipelinq', 'Send for signing')"
+				testid="signing-send"
+				@close="$emit('close')"
+				@send="send" />
 		</template>
 	</CnDialog>
 </template>
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import { NcButton } from '@nextcloud/vue'
+import WaitingQuoteNotice from '../components/WaitingQuoteNotice.vue'
+import WaitingQuoteSendActions from '../components/WaitingQuoteSendActions.vue'
 import waitingQuoteSendMixin from '../mixins/waitingQuoteSendMixin.js'
 import { sendQuoteForSigning } from '../services/quotes.js'
 
 export default {
 	name: 'SendQuoteForSigningModal',
-	components: { CnDialog, NcButton },
+	components: { CnDialog, WaitingQuoteNotice, WaitingQuoteSendActions },
 	mixins: [waitingQuoteSendMixin],
 	emits: ['close'],
 
