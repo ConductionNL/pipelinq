@@ -97,6 +97,21 @@ final class ObjectSave {
 	}//end old()
 
 	/**
+	 * Whether the save moves a field from one value to another (never for a creation).
+	 *
+	 * @param string $field The property.
+	 * @param string $from  The value it has now.
+	 * @param string $to    The value it will be stored with.
+	 *
+	 * @return bool True for that move.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-lifecycle-management-enterprise
+	 */
+	public function moves(string $field, string $from, string $to): bool {
+		return (string)($this->old()[$field] ?? '') === $from && (string)($this->object[$field] ?? '') === $to;
+	}//end moves()
+
+	/**
 	 * Write properties on the save. Merge, never replace: another listener
 	 * may already have modified the data.
 	 *

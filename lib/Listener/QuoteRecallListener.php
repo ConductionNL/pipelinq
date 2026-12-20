@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -59,28 +58,16 @@ class QuoteRecallListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-lifecycle-management-enterprise
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::from is the pure reader of the object a save carries.
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectUpdatingEvent) === false) {
+		$save = ObjectSave::from(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', ''));
+		if ($save?->moves(field: 'status', from: 'sent', to: 'draft') !== true) {
 			return;
 		}
 
-		$entity = $event->getNewObject();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
-		if ($schema === '' || (string)$entity->getSchema() !== $schema) {
-			return;
-		}
-
-		$data = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
-		$old  = (array)($event->getOldObject()?->getObject() ?? []);
-		if ((string)($old['status'] ?? '') !== 'sent' || (string)($data['status'] ?? '') !== 'draft') {
-			return;
-		}
-
-		// Merge, never replace: another listener may already have modified the data.
-		$event->setModifiedData(
-			array_merge((array)$event->getModifiedData(), ['sentAt' => null, 'expiresAt' => null])
-		);
+		$save->merge(fields: ['sentAt' => null, 'expiresAt' => null]);
 	}//end handle()
 }//end class
