@@ -297,18 +297,49 @@ function fieldLabel(field) {
  */
 export function changeLabel(change, calendar) {
 	if (change.field === 'name') {
-		// A policy saved for the first time has no previous name: it was created.
-		return change.from
-			? t('pipelinq', 'renamed from {from}', { from: change.from })
-			: t('pipelinq', 'created')
+		return nameChangeLabel(change)
 	}
 	if (change.field === 'escalation') {
-		const [notify, triggerAt] = String(change.to || change.from).split('@')
-		const step = stepLabel(notify, triggerAt)
-		return change.to
-			? t('pipelinq', 'escalation to {step} added', { step })
-			: t('pipelinq', 'escalation to {step} removed', { step })
+		return escalationChangeLabel(change)
 	}
+	return durationChangeLabel(change, calendar)
+}
+
+/**
+ * A change of the policy's name in words. A policy saved for the first time
+ * has no previous name: it was created.
+ *
+ * @param {{from: string, to: string}} change The change.
+ * @return {string} The words.
+ */
+function nameChangeLabel(change) {
+	return change.from
+		? t('pipelinq', 'renamed from {from}', { from: change.from })
+		: t('pipelinq', 'created')
+}
+
+/**
+ * An escalation step added or removed, in words.
+ *
+ * @param {{from: string, to: string}} change The change.
+ * @return {string} The words.
+ */
+function escalationChangeLabel(change) {
+	const [notify, triggerAt] = String(change.to || change.from).split('@')
+	const step = stepLabel(notify, triggerAt)
+	return change.to
+		? t('pipelinq', 'escalation to {step} added', { step })
+		: t('pipelinq', 'escalation to {step} removed', { step })
+}
+
+/**
+ * A target's duration set, removed or changed, in words.
+ *
+ * @param {{field: string, from: string, to: string}} change The change.
+ * @param {string} calendar The calendar its durations count in.
+ * @return {string} The words.
+ */
+function durationChangeLabel(change, calendar) {
 	const what = fieldLabel(change.field)
 	if (!change.from) {
 		return t('pipelinq', '{what} set to {to}', {
@@ -319,17 +350,28 @@ export function changeLabel(change, calendar) {
 	if (!change.to) {
 		return t('pipelinq', '{what} removed', { what })
 	}
-	// Two durations in the same unit name it once: "from 40 to 32 working hours" (board PqAdmin).
-	const before = parseDuration(change.from)
-	const after = parseDuration(change.to)
-	const sameUnit = before !== null && after !== null && before.unit === after.unit
 	return t('pipelinq', '{what} from {from} to {to}', {
 		what,
-		from: sameUnit
-			? String(before.amount)
-			: durationLabel(change.from, calendar),
+		from: fromAmount(change, calendar),
 		to: durationLabel(change.to, calendar),
 	})
+}
+
+/**
+ * The old duration of a change. Two durations in the same unit name it once:
+ * "from 40 to 32 working hours" (board PqAdmin).
+ *
+ * @param {{from: string, to: string}} change The change.
+ * @param {string} calendar The calendar its durations count in.
+ * @return {string} The old duration.
+ */
+function fromAmount(change, calendar) {
+	const before = parseDuration(change.from)
+	const after = parseDuration(change.to)
+	if (before !== null && after !== null && before.unit === after.unit) {
+		return String(before.amount)
+	}
+	return durationLabel(change.from, calendar)
 }
 
 /**
