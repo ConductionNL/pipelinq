@@ -71,6 +71,65 @@ class ObjectEventSilenceTest extends TestCase {
 		);
 		$this->assertFalse($silence->isActive());
 	}//end testWithTheGateTheScopeDecides()
+	/**
+	 * With the contract in the container, the contract's scope decides.
+	 *
+	 * @return void
+	 */
+	public function testTheContractFromTheContainerDecides(): void {
+		$scope = new class implements \OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface {
+			public bool $active = false;
+
+			public function run(callable $operation) {
+				return $operation();
+			}
+
+			public function suspend(callable $operation) {
+				return $operation();
+			}
+
+			public function assertSystem(string $what, callable $operation) {
+				return $operation();
+			}
+
+			public function isActive(): bool {
+				return $this->active;
+			}
+		};
+
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->method('get')->willReturn($scope);
+
+		$silence = new ObjectEventSilence(container: $container);
+		(new ReflectionProperty(ObjectEventSilence::class, 'mapperClass'))->setValue($silence, GatedMapperStandIn::class);
+
+		$this->assertTrue($silence->isSupported());
+		$this->assertFalse($silence->isActive());
+
+		$scope->active = true;
+		$this->assertTrue($silence->isActive());
+	}//end testTheContractFromTheContainerDecides()
+
+	/**
+	 * A container that cannot resolve the contract falls back to the pre-contract class.
+	 *
+	 * @return void
+	 */
+	public function testAContainerWithoutTheContractFallsBackToThePreContractScope(): void {
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->method('get')->willThrowException(new class extends \RuntimeException implements \Psr\Container\NotFoundExceptionInterface {
+		});
+
+		$silence = new ObjectEventSilence(container: $container);
+		(new ReflectionProperty(ObjectEventSilence::class, 'mapperClass'))->setValue($silence, GatedMapperStandIn::class);
+
+		$this->assertFalse($silence->isActive());
+		SystemOperationContext::run(
+			function () use ($silence): void {
+				$this->assertTrue($silence->isActive());
+			}
+		);
+	}//end testAContainerWithoutTheContractFallsBackToThePreContractScope()
 }//end class
 
 /**
@@ -125,5 +184,25 @@ if (class_exists(SystemOperationContext::class) === false) {
 				self::$active = $before;
 			}
 		}
+	}
+}
+
+namespace OCA\OpenRegister\Kernel\Contracts;
+
+if (interface_exists(SystemOperationContextInterface::class) === false) {
+	/**
+	 * Stand-in for OpenRegister's system-scope contract (the part pipelinq reads).
+	 */
+	interface SystemOperationContextInterface {
+		public function run(callable $operation);
+
+		public function suspend(callable $operation);
+
+		public function assertSystem(string $what, callable $operation);
+
+		/**
+		 * @return bool Whether a system scope is active.
+		 */
+		public function isActive(): bool;
 	}
 }
