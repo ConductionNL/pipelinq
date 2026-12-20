@@ -13,14 +13,17 @@ Describes, after the fact (spec round of 2026-10-07), how pipelinq decides who m
 `ObjectOwnerAccessPolicy::isPrivileged()` SHALL answer true for a member of the built-in groups `admin` or `sales`, or of the group named in the app config key `crm_group` (`ObjectOwnerAccessPolicy::CRM_GROUP_KEY`, default empty, so it adds nothing until set; default declared in `lib/Service/SettingsService.php:309`). Controllers that serve company-wide CRM data or configuration SHALL refuse a caller who is not privileged with HTTP 403, among them `AnalyticsController`, `ReportingController`, `SegmentController`, `BlastController`, `LoyaltyController`, `TemplateController` and the contract summary and renewal metrics on `ContractController` (`lib/Controller/ContractController.php:206`, `:232`).
 
 #### Scenario: A sales colleague opens the analytics
+@e2e exclude covered by CrmAccessGroupsScenarioTest::testASalesColleagueOpensTheAnalytics (phpunit): the real AnalyticsController + CrmPrivilegeCheck + ObjectOwnerAccessPolicy answer a sales member 200 with the overview
 - WHEN a member of the `sales` group requests the CRM analytics overview
 - THEN the system MUST return the overview
 
 #### Scenario: A colleague outside the CRM groups is refused
+@e2e exclude covered by CrmAccessGroupsScenarioTest::testAColleagueOutsideTheCrmGroupsIsRefused (phpunit): a finance-only colleague, with crm_group klantcontact, gets 403 and the figures are never read
 - WHEN an authenticated user in neither `admin`, `sales` nor the configured `crm_group` requests the CRM analytics overview
 - THEN the system MUST answer HTTP 403
 
 #### Scenario: A deployment names its own CRM group
+@e2e exclude covered by CrmAccessGroupsScenarioTest::testADeploymentNamesItsOwnCrmGroup (phpunit): with crm_group klantcontact, members of klantcontact, admin and sales each get 200
 - WHEN an administrator sets `crm_group` to `klantcontact` and a member of `klantcontact` requests the analytics overview
 - THEN the system MUST return the overview
 - AND members of `admin` and `sales` MUST still be let in
