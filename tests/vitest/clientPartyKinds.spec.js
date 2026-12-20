@@ -90,3 +90,21 @@ describe('partyKindsForType', () => {
 		).toEqual(['Burger', 'Bedrijf', 'Overig'])
 	})
 })
+
+describe('kindOptions', () => {
+	it('reads the id from id, uuid or @self, and labels a kind by label, code or id', () => {
+		expect(
+			kindOptions([
+				{ uuid: 'k-1', code: 'stichting' },
+				{ '@self': { id: 'k-2' } },
+				{ id: 'k-3', label: 'Vereniging', code: 'vereniging' },
+				{ code: 'no-id' },
+				null,
+			]),
+		).toEqual([
+			{ id: 'k-1', label: 'stichting', shapes: [] },
+			{ id: 'k-2', label: 'k-2', shapes: [] },
+			{ id: 'k-3', label: 'Vereniging', shapes: [] },
+		])
+	})
+})
