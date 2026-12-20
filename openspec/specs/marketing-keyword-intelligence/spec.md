@@ -66,6 +66,7 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 
 - **WHEN** every row for a query names the same page
 - **THEN** the query is not returned whatever its click-through
+@e2e exclude covered by KeywordAnalysisServiceTest::testASinglePageQueryIsNeverAFinding (phpunit): two rows naming one page return no finding (mutation-checked on the two-page minimum); the test uses zero clicks, not several click-through rates
 
 ### Requirement: A content gap is a query no page of ours answers
 

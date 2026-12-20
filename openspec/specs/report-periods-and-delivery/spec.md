@@ -39,6 +39,7 @@ An export job SHALL support a `mail` delivery next to its warehouse destinations
 - GIVEN a recipient who may only read tickets of their own team
 - WHEN the report is sent
 - THEN that recipient's attachment holds only their team's tickets
+@e2e exclude covered by ReportMailRunTest::testEachRecipientGetsTheRowsTheyMayRead (phpunit): the report is read as each recipient in turn and each attachment holds the rows that recipient reads, with the acting user restored (mutation-checked on reading as the recipient)
 
 #### Scenario: Mail is not configured
 - GIVEN the instance has no working mail server
