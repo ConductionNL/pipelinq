@@ -156,20 +156,48 @@ class WorkClientNames {
 			return null;
 		}
 
+		return $this->namesByWantedId(results: $results, clientIds: $clientIds);
+	}//end namesInOneQuery()
+
+	/**
+	 * The names of the read clients, by each of their ids that was asked for.
+	 *
+	 * @param iterable<mixed>    $results   The clients read.
+	 * @param array<int, string> $clientIds The client ids asked for.
+	 *
+	 * @return array<string, string> The names by client id.
+	 */
+	private function namesByWantedId(iterable $results, array $clientIds): array {
 		$wanted = array_flip($clientIds);
 		$names  = [];
 		foreach ($results as $result) {
 			$client = $this->toArray(value: $result);
 			$name   = (string)($client['name'] ?? ($client['title'] ?? ''));
-			foreach ([($client['uuid'] ?? null), ($client['id'] ?? null), ($client['@self']['id'] ?? null)] as $key) {
-				if (is_scalar($key) === true && array_key_exists((string)$key, $wanted) === true) {
-					$names[(string)$key] = $name;
-				}
+			foreach (array_keys(array_intersect_key(self::idsOf(client: $client), $wanted)) as $key) {
+				$names[(string)$key] = $name;
 			}
 		}
 
 		return $names;
-	}//end namesInOneQuery()
+	}//end namesByWantedId()
+
+	/**
+	 * Every id a client can be known by (uuid, id, @self.id), as array keys.
+	 *
+	 * @param array<string, mixed> $client The client.
+	 *
+	 * @return array<string, true> The ids.
+	 */
+	private static function idsOf(array $client): array {
+		$ids = [];
+		foreach ([($client['uuid'] ?? null), ($client['id'] ?? null), ($client['@self']['id'] ?? null)] as $key) {
+			if (is_scalar($key) === true) {
+				$ids[(string)$key] = true;
+			}
+		}
+
+		return $ids;
+	}//end idsOf()
 
 	/**
 	 * One client's name, or '' when it cannot be read.
