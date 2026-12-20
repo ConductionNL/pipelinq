@@ -141,7 +141,8 @@ trait ChannelAdapterLookups {
 
 		$schema = $this->resolveSchemaSlug(key: 'conversation_schema', default: self::DEFAULT_CONVERSATION_SCHEMA_SLUG);
 		$conversation = ['contactId' => $contactId, 'providerId' => $providerId, 'channel' => $channel, 'status' => 'open'];
-		$existingId = $this->findOpenConversation(objectService: $objectService, conversation: $conversation, schema: $schema, scope: $scope);
+		$filters = $conversation + ['register' => $this->getRegisterSlug(), 'schema' => $schema];
+		$existingId = $this->findOpenConversation(objectService: $objectService, lookup: ['filters' => $filters, 'scope' => $scope]);
 		if ($existingId !== null) {
 			return $existingId;
 		}
@@ -153,27 +154,23 @@ trait ChannelAdapterLookups {
 	 * The id of the first open conversation matching the identity, or null when there is none.
 	 *
 	 * @param object $objectService The OpenRegister ObjectService.
-	 * @param array<string, string> $conversation The contact, provider, channel and open status.
-	 * @param string $schema The conversation schema slug.
-	 * @param array<string, bool> $scope OpenRegister access scope for the lookup.
+	 * @param array{filters: array<string, string>, scope: array<string, bool>} $lookup The conversation
+	 *                                                                                  filters and the OpenRegister access scope.
 	 *
 	 * @return string|null The conversation id, or null when none is open.
 	 *
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
-	private function findOpenConversation(object $objectService, array $conversation, string $schema, array $scope): string|null {
+	private function findOpenConversation(object $objectService, array $lookup): string|null {
 		try {
 			$rows = $objectService->findAll(
-				config: ['filters' => $conversation + ['register' => $this->getRegisterSlug(), 'schema' => $schema]],
-				_rbac: ($scope['_rbac'] ?? true),
-				_multitenancy: ($scope['_multitenancy'] ?? true),
+				config: ['filters' => $lookup['filters']],
+				_rbac: ($lookup['scope']['_rbac'] ?? true),
+				_multitenancy: ($lookup['scope']['_multitenancy'] ?? true),
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				substr(strrchr(self::class, '\\'), 1).'.findOrOpenConversation: findAll failed',
-				['exception' => $e->getMessage()]
-			);
-			$rows = [];
+			$this->warnAdapterStep(step: 'findOrOpenConversation: findAll failed', error: $e);
+			return null;
 		}
 
 		if (is_array($rows) === true && $rows !== []) {
@@ -182,4 +179,18 @@ trait ChannelAdapterLookups {
 
 		return null;
 	}//end findOpenConversation()
+
+	/**
+	 * Log a failed step as a warning, prefixed with the adapter's short class name.
+	 *
+	 * @param string    $step  The method and what failed, e.g. "persistMessage: save failed".
+	 * @param Throwable $error The failure.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
+	 */
+	private function warnAdapterStep(string $step, Throwable $error): void {
+		$this->logger->warning(substr(strrchr(self::class, '\\'), 1).'.'.$step, ['exception' => $error->getMessage()]);
+	}//end warnAdapterStep()
 }//end trait
