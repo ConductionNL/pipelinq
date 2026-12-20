@@ -111,6 +111,26 @@ class ObjectEventSilenceTest extends TestCase {
 	}//end testTheContractFromTheContainerDecides()
 
 	/**
+	 * An object from the container that is not the contract is not asked.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectThatIsNotTheContractIsIgnored(): void {
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->method('get')->willReturn(new \stdClass());
+
+		$silence = new ObjectEventSilence(container: $container);
+		(new ReflectionProperty(ObjectEventSilence::class, 'mapperClass'))->setValue($silence, GatedMapperStandIn::class);
+
+		$this->assertFalse($silence->isActive());
+		SystemOperationContext::run(
+			function () use ($silence): void {
+				$this->assertTrue($silence->isActive(), 'the pre-contract scope answered instead');
+			}
+		);
+	}//end testAnObjectThatIsNotTheContractIsIgnored()
+
+	/**
 	 * A container that cannot resolve the contract falls back to the pre-contract class.
 	 *
 	 * @return void

@@ -130,11 +130,12 @@ class ObjectEventSilence {
 		// build where it is an instance method this is not callable, and the
 		// contract above is the only answer.
 		$legacy = [self::CONTEXT_CLASS, 'isActive'];
-		if (class_exists(self::CONTEXT_CLASS) === true && is_callable($legacy) === true) {
-			return $legacy;
-		}
+		$usable = class_exists(self::CONTEXT_CLASS) === true && is_callable($legacy) === true;
 
-		return null;
+		return match ($usable) {
+			true => $legacy,
+			false => null,
+		};
 	}//end scopeCheck()
 
 	/**
@@ -153,10 +154,9 @@ class ObjectEventSilence {
 			return null;
 		}
 
-		if (is_object($context) === false || is_a($context, self::CONTRACT) === false) {
-			return null;
-		}
-
-		return $context;
+		return match (is_a($context, self::CONTRACT)) {
+			true => $context,
+			false => null,
+		};
 	}//end contract()
 }//end class
