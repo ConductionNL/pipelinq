@@ -53,26 +53,8 @@ trait TicketBackfillRows {
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
 	private function batch(int $offset): array {
-		try {
-			$rows = $this->ticketService->getObjectService()->findAll(
-				config: [
-					'filters' => [
-						'register' => $this->ticketService->getRegisterId(),
-						'schema' => $this->ticketService->getSchemaId(),
-					],
-					'limit' => self::BATCH_SIZE,
-					'offset' => $offset,
-				],
-				_rbac: false,
-				_multitenancy: false,
-			);
-		} catch (Throwable $e) {
-			$this->logger->error('Ticket backfill: reading tickets failed', ['step' => self::class, 'exception' => $e->getMessage()]);
-			return [];
-		}
-
 		$batch = [];
-		foreach ($rows as $row) {
+		foreach ($this->readTickets(offset: $offset) as $row) {
 			$data = $this->toArray(row: $row);
 			if ($data !== null) {
 				$batch[] = $data;
@@ -81,6 +63,27 @@ trait TicketBackfillRows {
 
 		return $batch;
 	}//end batch()
+
+	/**
+	 * One batch of tickets as the register returns them; an unreadable batch is logged and empty.
+	 *
+	 * @param int $offset Rows to skip.
+	 *
+	 * @return array<int, mixed> The rows.
+	 */
+	private function readTickets(int $offset): array {
+		$filters = ['register' => $this->ticketService->getRegisterId(), 'schema' => $this->ticketService->getSchemaId()];
+		try {
+			return $this->ticketService->getObjectService()->findAll(
+				config: ['filters' => $filters, 'limit' => self::BATCH_SIZE, 'offset' => $offset],
+				_rbac: false,
+				_multitenancy: false,
+			);
+		} catch (Throwable $e) {
+			$this->logger->error('Ticket backfill: reading tickets failed', ['step' => self::class, 'exception' => $e->getMessage()]);
+			return [];
+		}
+	}//end readTickets()
 
 	/**
 	 * Save one ticket as the first admin.
