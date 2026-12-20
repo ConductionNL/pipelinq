@@ -60,6 +60,7 @@ structure MUST keep the ticket page as it was.
 - **AND** closing it MUST make the page read the ticket again
 
 #### Scenario: A finished ticket
+@e2e exclude covered by tests/vitest/simpleTicketPage.spec.js 'names the next step from the status' and 'offer each ticket type its own way to finish' (vitest): on every final status of the ticket lifecycle the built simple page has no primary action and no visible status transition
 - **GIVEN** the simple structure and a ticket in a final status
 - **WHEN** a handler opens the ticket
 - **THEN** the page MUST show no primary button and no status action
@@ -86,6 +87,7 @@ and the employee's answers as one thread, oldest first, without a reply box. A
 contact moment MUST show no thread.
 
 #### Scenario: Replies and answers in one thread
+@e2e exclude covered by tests/vitest/simpleTicketPage.spec.js 'puts replies and answers in one thread, oldest first' and 'draws the thread from the ticket the page holds, and nothing for a contact moment' (vitest): ticketConversation orders reply, answer, reply by moment, and the mounted TicketConversationSection renders the thread with no textarea
 - **GIVEN** a request with two portal replies and one answer between them
 - **WHEN** a handler opens the ticket in the simple structure
 - **THEN** the thread MUST show reply, answer, reply in that order
