@@ -145,16 +145,10 @@ class ConsentService implements ConsentServiceInterface {
 		}
 
 		if ($this->integriq->isCutover() === true) {
-			$category = IntegriqConsentClient::CATEGORY_SERVICE;
-			if ($inReplyTo !== null && $inReplyTo !== '') {
-				$category = IntegriqConsentClient::CATEGORY_REPLY;
-			}
-
-			$subject = new ConsentSubject(contactId: $contactId, channel: $channel, address: $address);
-			return $this->integriq->decideOne(
-				ask: $subject->askFor(category: $category, requiresConsent: false),
-				recipient: $this->recipientFor(subject: $subject, inReplyTo: $inReplyTo)
-			)['send'];
+			return $this->integriqAllows(
+				subject: new ConsentSubject(contactId: $contactId, channel: $channel, address: $address),
+				inReplyTo: $inReplyTo
+			);
 		}
 
 		$latest = $this->loadLatestRecord(contactId: $contactId, channel: $channel);
@@ -167,6 +161,28 @@ class ConsentService implements ConsentServiceInterface {
 		$state = (string)($latest['state'] ?? 'unknown');
 		return ($state !== 'opted-out');
 	}//end canSend()
+
+	/**
+	 * Whether integriq lets this message go, asked as `reply` when it answers an inbound message, else as `service`.
+	 *
+	 * @param ConsentSubject $subject   The contact, channel and address.
+	 * @param string|null    $inReplyTo The inbound message this send answers, verified by the caller.
+	 *
+	 * @return bool True if sending is allowed.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 */
+	private function integriqAllows(ConsentSubject $subject, ?string $inReplyTo): bool {
+		$category = IntegriqConsentClient::CATEGORY_SERVICE;
+		if ($inReplyTo !== null && $inReplyTo !== '') {
+			$category = IntegriqConsentClient::CATEGORY_REPLY;
+		}
+
+		return $this->integriq->decideOne(
+			ask: $subject->askFor(category: $category, requiresConsent: false),
+			recipient: $this->recipientFor(subject: $subject, inReplyTo: $inReplyTo)
+		)['send'];
+	}//end integriqAllows()
 
 	/**
 	 * Whether a business-initiated message may be sent on the channel.
