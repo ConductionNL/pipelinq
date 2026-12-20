@@ -374,6 +374,7 @@ The Intake forms list SHALL offer "Link a form from Nextcloud Forms" (board PqIn
 - **THEN** a draft website form "Melding openbare ruimte" with key `melding-openbare-ruimte`, `formsFormId` 5, ticket type melding and channel website is saved, and its page opens
 
 #### Scenario: No form to link
+@e2e exclude covered by tests/vitest/webFormLink.spec.js 'says so when there is no Forms form to link' (vitest): with no Forms form owned or shared the Link a form dialog says there is no Nextcloud Forms form to link
 - **GIVEN** the admin has no Nextcloud Forms form, owned or shared
 - **WHEN** they open Link a form from Nextcloud Forms
 - **THEN** the dialog says there is no form to link
