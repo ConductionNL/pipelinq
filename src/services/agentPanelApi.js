@@ -37,51 +37,75 @@ export function panelItems(call) {
 	if (!call || typeof call !== 'object') {
 		return []
 	}
-	const items = []
-	for (const match of Array.isArray(call.inPipelinq) ? call.inPipelinq : []) {
-		for (const ticket of Array.isArray(match.openTickets)
-			? match.openTickets
-			: []) {
-			if (!ticket || !ticket.id) {
-				continue
-			}
-			items.push({
-				key: `ticket:${ticket.id}`,
-				kind: 'ticket',
-				title: ticket.title || ticket.id,
-				source: 'pipelinq',
-				to: { name: 'TicketDetail', params: { id: ticket.id } },
-				href: '',
-			})
-		}
-	}
-	for (const openCase of Array.isArray(call.openCases) ? call.openCases : []) {
-		if (!openCase || !openCase.reference) {
-			continue
-		}
-		items.push({
+	return [...ticketItems(call), ...caseItems(call), ...elsewhereItems(call)]
+}
+
+/**
+ * A list field of the panel's answer, or [] when it is missing or not a list.
+ *
+ * @param {Array|null|undefined} value The field.
+ * @return {Array} The list.
+ */
+function listOf(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * The open tickets of the caller's pipelinq records, as panel items.
+ *
+ * @param {object} call The focused call.
+ * @return {Array<object>} The items.
+ */
+function ticketItems(call) {
+	return listOf(call.inPipelinq)
+		.flatMap((match) => listOf(match.openTickets))
+		.filter((ticket) => ticket && ticket.id)
+		.map((ticket) => ({
+			key: `ticket:${ticket.id}`,
+			kind: 'ticket',
+			title: ticket.title || ticket.id,
+			source: 'pipelinq',
+			to: { name: 'TicketDetail', params: { id: ticket.id } },
+			href: '',
+		}))
+}
+
+/**
+ * The case references the telephony source carried, as panel items.
+ *
+ * @param {object} call The focused call.
+ * @return {Array<object>} The items.
+ */
+function caseItems(call) {
+	return listOf(call.openCases)
+		.filter((openCase) => openCase && openCase.reference)
+		.map((openCase) => ({
 			key: `case:${openCase.source || ''}:${openCase.reference}`,
 			kind: 'case',
 			title: openCase.reference,
 			source: openCase.source || '',
 			to: null,
 			href: '',
-		})
-	}
-	for (const match of Array.isArray(call.elsewhere) ? call.elsewhere : []) {
-		if (!match || !match.app || !match.id) {
-			continue
-		}
-		items.push({
+		}))
+}
+
+/**
+ * The caller's records in other apps, as panel items.
+ *
+ * @param {object} call The focused call.
+ * @return {Array<object>} The items.
+ */
+function elsewhereItems(call) {
+	return listOf(call.elsewhere)
+		.filter((match) => match && match.app && match.id)
+		.map((match) => ({
 			key: `elsewhere:${match.app}:${match.id}`,
 			kind: 'elsewhere',
 			title: match.name || match.id,
 			source: match.app,
 			to: null,
 			href: elsewhereUrl(match),
-		})
-	}
-	return items
+		}))
 }
 
 /**
