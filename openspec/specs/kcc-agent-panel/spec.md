@@ -236,6 +236,7 @@ errored section.
 - THEN the panel shows it without the agent reloading the page
 
 #### Scenario: `callId` focuses one call
+@e2e exclude covered by tests/Unit/Service/Calls/AgentPanelReaderTest.php::testACallIdFocusesThatCall (phpunit)
 
 - GIVEN two active `mirroredCall` records
 - WHEN the panel is opened with `?callId=<id>` naming one of them

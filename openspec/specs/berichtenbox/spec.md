@@ -346,6 +346,7 @@ The system SHALL let an administrator manage message templates per zaaktype and 
 The system SHALL include a deep link to the resident's case in the burgerportaal in each message.
 
 #### Scenario: Deep-Link to Burgerportaal
+@e2e exclude covered by tests/Unit/Service/TemplateRendererTest.php::testBuildDeepLink (phpunit)
 
 **GIVEN** a template has `requiresDeepLink: true`
 

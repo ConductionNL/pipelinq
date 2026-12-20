@@ -29,6 +29,7 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 `KeywordAnalysisService::strikingDistance()` MUST return the queries whose impressions over the window are at or above a floor (default 100), whose impressions-weighted position lies between 8.0 and 20.0 inclusive, and whose click-through rate is strictly below the rate that position normally earns. The expected rate MUST come from `ExpectedCtrCurve`, a documented constant of click-through by integer position, linearly interpolated between two integer positions and flat beyond position 20. Each result MUST carry the query, its clicks, impressions, click-through, position, the expected click-through and the shortfall between them, ordered by impressions descending. The floor MUST be an argument with a default, so a small site can lower it.
 
 #### Scenario: A query at the impression floor qualifies and one below it does not
+@e2e exclude covered by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php::testAQueryAtTheImpressionFloorQualifies (phpunit)
 
 - **WHEN** two queries sit at position 12 with the same click-through, one with exactly the floor in impressions and one with one impression fewer
 - **THEN** the first is returned and the second is not
@@ -90,6 +91,7 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 `SiteContentCrawler` MUST fetch the pages that appear in the window's `searchQueryDaily` rows, through the OpenConnector source named by `search.crawl_source`, and MUST keep each page's `<title>` and its `h1` to `h3` headings. It MUST construct no HTTP client of its own. It MUST cap the number of pages it fetches per run (default 50, highest impressions first) so a large property cannot make one request unbounded. When no source is configured, when OpenConnector is absent, or when the source refuses, the crawler MUST return no pages together with the reason, and MUST NOT report that as a successful empty crawl.
 
 #### Scenario: Nothing is fetched without a configured source
+@e2e exclude covered by tests/Unit/Service/Search/SiteContentCrawlerTest.php::testReturnsNotConfiguredWithoutASource (phpunit)
 
 - **WHEN** `search.crawl_source` is empty
 - **THEN** the crawler returns no pages with reason `not_configured` and makes no call
