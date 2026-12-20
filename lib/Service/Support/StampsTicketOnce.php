@@ -35,7 +35,9 @@ use Throwable;
 /**
  * Reads the ticket, keeps it as it is when the host's alreadyStamped() says
  * the field is set, else writes the host's FIELD. A failure is logged, never
- * thrown: deferred work must not break the save that queued it.
+ * thrown: deferred work must not break the save that queued it. The host
+ * answers alreadyStamped(['current' => ..., 'value' => ...]): true to leave
+ * the ticket as it is.
  *
  * @property-read \OCA\OpenRegister\Contract\ObjectServiceInterface $objectService
  * @property-read \Psr\Log\LoggerInterface                          $logger
@@ -44,15 +46,6 @@ use Throwable;
  * @spec exclude shared plumbing of the deferred ticket stamps, no spec surface of its own.
  */
 trait StampsTicketOnce {
-	/**
-	 * Whether the ticket already carries the stamp, so nothing is written.
-	 *
-	 * @param array{current: mixed, value: mixed} $stamp The field's current value and the new one.
-	 *
-	 * @return bool True to leave the ticket as it is.
-	 */
-	abstract private function alreadyStamped(array $stamp): bool;
-
 	/**
 	 * Write the value as the ticket's FIELD, unless it already carries it.
 	 *
