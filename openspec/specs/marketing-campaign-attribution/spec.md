@@ -13,16 +13,19 @@ Every `<a href>` in a blast body MUST be decorated with `utm_source=email`, `utm
 
 - **WHEN** a blast body link has no `utm_*` parameters
 - **THEN** the sent link carries `utm_source=email`, `utm_medium=email`, `utm_campaign=<slug>` and `utm_content=<blast id>`
+@e2e exclude covered by CampaignLinkDecoratorTest::testAddsAllFourParametersToABareLink (phpunit): the decorator output is asserted whole, all four parameters in order
 
 #### Scenario: Author-written parameters are kept
 
 - **WHEN** a link already carries `utm_campaign=spring`
 - **THEN** `utm_campaign` stays `spring` and only the missing parameters are appended
+@e2e exclude covered by CampaignLinkDecoratorTest::testKeepsParametersTheAuthorWrote (phpunit): the author's utm_campaign and utm_source stay, utm_medium and utm_content are added (mutation-checked)
 
 #### Scenario: Unsubscribe, merge-tag, anchor and mailto links are untouched
 
 - **WHEN** the body contains `{{unsubscribe_link}}`, `href="#top"`, `href="mailto:..."` or `href="tel:..."`
 - **THEN** those anchors are returned byte for byte
+@e2e exclude covered by CampaignLinkDecoratorTest::testLeavesUnsubscribeMergeTagUntouched and testSkipsMailtoTelAndAnchors (phpunit): the body is asserted identical (mutation-checked)
 
 #### Scenario: Parameters precede the click redirect
 
@@ -34,6 +37,7 @@ Every `<a href>` in a blast body MUST be decorated with `utm_source=email`, `utm
 
 - **WHEN** `blast.utm_auto` is `false`
 - **THEN** the body is returned unchanged
+@e2e exclude covered by CampaignLinkDecoratorTest::testDoesNothingWhenTheSettingIsOff (phpunit): 'false' and '0' both return the body unchanged (mutation-checked)
 
 #### Scenario: The campaign value derives from the blast name
 - **WHEN** a blast named "Spring newsletter 2026" is read through `GET /api/blasts/{id}/performance`
