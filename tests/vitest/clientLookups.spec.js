@@ -151,6 +151,31 @@ describe('matchingClient', () => {
 		).toBeNull()
 	})
 
+	it('finds no company when the lookup carries no KVK number', () => {
+		expect(
+			lookups.matchingClient(
+				[{ id: 'c-1', name: 'Bakkerij De Graaf', type: 'organization' }],
+				{ name: 'Bakkerij De Graaf', type: 'organization' },
+			),
+		).toBeNull()
+	})
+
+	it("compares a resident's name and address without case or outer spaces", () => {
+		const same = {
+			id: 'c-3',
+			name: ' sanne DE VRIES ',
+			type: 'person',
+			address: 'lindelaan 14, dorp',
+		}
+		expect(
+			lookups.matchingClient([same], {
+				name: 'Sanne de Vries',
+				type: 'person',
+				address: 'Lindelaan 14, Dorp ',
+			}),
+		).toBe(same)
+	})
+
 	it('finds a resident by name and address, not by name alone', () => {
 		const fields = {
 			name: 'Sanne de Vries',
