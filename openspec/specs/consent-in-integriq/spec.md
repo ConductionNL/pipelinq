@@ -97,6 +97,7 @@ After the cutover, pipelinq MUST decide every SMS, WhatsApp message, blast, jour
 - **AND** the contact has a marketing consent in integriq
 - **WHEN** pipelinq resolves a blast audience that includes the contact
 - **THEN** the contact is not in the audience
+@e2e exclude covered by ComplianceIntegriqTest::testABlastSkipsAContactWhoStoppedEverythingElsewhere (phpunit): with an instance-wide opt-out held in integriq the segment check lists that contact as missing consent and keeps the other one with an unsubscribe link, so the blast leaves the first out (mutation-checked on the decision test); the dossiq source of the opt-out is a seeded row in the test
 
 #### Scenario: An appointment reminder to an opted-out contact is not sent
 
@@ -152,6 +153,7 @@ After the cutover, every opt-out and consent pipelinq records MUST go to integri
 
 - **WHEN** a mail provider posts to pipelinq's list unsubscribe URL
 - **THEN** integriq holds an `opted-out` row with scope `list` for that address and list
+@e2e exclude covered by ComplianceIntegriqTest::testAListUnsubscribeReachesIntegriqAsAListOptOut (phpunit): the withdrawal for list nieuws leaves one integriq row opted-out with scope list and that list, and no consentRecord in pipelinq (mutation-checked on the scope); ListPublicControllerTest::testOneClickUnsubscribeAnswersTwoHundred covers the 200 of the endpoint, the two are not chained in one test
 
 #### Scenario: A STOP is not lost when integriq refuses
 @e2e exclude covered by ConsentServiceTest::testARefusedStopIsKeptAndReplayed (phpunit): a STOP integriq refuses is stored opted-out in pipelinq and replayPending later hands it to integriq.
