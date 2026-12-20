@@ -14,32 +14,37 @@
 import { translate as t } from '@nextcloud/l10n'
 
 /**
+ * The phrase per channel, built at call time so it follows the user's language.
+ */
+const PHRASES = new Map([
+	['phone', () => t('pipelinq', 'by phone')],
+	['email', () => t('pipelinq', 'by e-mail')],
+	['web', () => t('pipelinq', 'via the website')],
+	['portal', () => t('pipelinq', 'online')],
+	['counter', () => t('pipelinq', 'at the counter')],
+	['letter', () => t('pipelinq', 'by letter')],
+])
+
+/**
+ * The other spellings of a channel, mapped to the code in PHRASES.
+ */
+const ALIASES = new Map([
+	['telefoon', 'phone'],
+	['e-mail', 'email'],
+	['web-form', 'web'],
+	['website', 'web'],
+	['balie', 'counter'],
+	['visit', 'counter'],
+	['brief', 'letter'],
+	['post', 'letter'],
+])
+
+/**
  * @param {string|null|undefined} channel The stored channel code.
  * @return {string} The translated adverb, or '' when the channel is unknown.
  */
 export function channelAdverb(channel) {
-	switch (String(channel || '').toLowerCase()) {
-		case 'phone':
-		case 'telefoon':
-			return t('pipelinq', 'by phone')
-		case 'email':
-		case 'e-mail':
-			return t('pipelinq', 'by e-mail')
-		case 'web':
-		case 'web-form':
-		case 'website':
-			return t('pipelinq', 'via the website')
-		case 'portal':
-			return t('pipelinq', 'online')
-		case 'balie':
-		case 'counter':
-		case 'visit':
-			return t('pipelinq', 'at the counter')
-		case 'brief':
-		case 'letter':
-		case 'post':
-			return t('pipelinq', 'by letter')
-		default:
-			return ''
-	}
+	const code = String(channel || '').toLowerCase()
+	const phrase = PHRASES.get(ALIASES.get(code) || code)
+	return phrase ? phrase() : ''
 }
