@@ -12,6 +12,7 @@ Meta and LinkedIn withdrew reach and impressions in June 2026. A report built on
 A daily job SHALL read the numbers for every published publication and store them as views, likes, comments, shares and clicks, whatever the network called them. The provider's own payload SHALL be kept untouched alongside, so a later normalisation can be recomputed without a second pull. A number the network does not report SHALL stay zero rather than be guessed. The moment of the pull SHALL be recorded on the publication. A pull that fails for one publication SHALL NOT stop the rest.
 
 #### Scenario: Five numbers are stored whatever the network reported
+@e2e exclude covered by SocialMetricsServiceTest::testEachNetworkPayloadNormalisesToTheSameFiveNumbers (phpunit): a Mastodon and a LinkedIn publication each store views, likes, comments, shares and clicks after a pull, and a number the network does not report is 0; the X payload is normalised in BlueskyAndXAdapterTest::testXMetricsAndFollowers
 
 - **GIVEN** publications on Mastodon, LinkedIn and X
 - **WHEN** the daily metrics job runs
@@ -21,6 +22,7 @@ A daily job SHALL read the numbers for every published publication and store the
 
 
 #### Scenario: The provider's own payload is kept alongside
+@e2e exclude covered by SocialMetricsServiceTest::testTheRawPayloadIsKeptBesideTheNormalisedNumbers (phpunit): a field the normalisation ignores stays in rawMetrics while the normalised likes are stored in metrics beside it
 
 - **WHEN** a network's payload carries fields the normalisation does not use
 - **THEN** the untouched payload SHALL be stored on the publication
@@ -48,6 +50,7 @@ A daily job SHALL read the numbers for every published publication and store the
 The social performance page SHALL rank publications by engagement rate within each network, where engagement is likes, comments and shares together and the rate is that total against the account's follower count at the time of the pull. Comparing a company page with 900 followers against a spokesperson with 4,000 on raw counts answers the wrong question. An account with no followers recorded SHALL show no rate rather than an error, and a publication with no numbers yet SHALL sort last rather than be dropped. The page SHALL render its rows before any per-publication lookup, never after one.
 
 #### Scenario: The ranking divides engagement by followers
+@e2e exclude covered by SocialMetricsServiceTest::testTheRankingUsesEngagementRateNotRawCounts (phpunit): 30 engagements on 1,000 followers get a higher engagementRate than 40 on 4,000; the ranking sorts on that rate, highest first (the order itself is asserted in testAPublicationWithNoNumbersSortsLastRatherThanVanishing)
 
 - **GIVEN** two publications, one with 30 engagements on an account with 1,000 followers and one with 40 on an account with 4,000
 - **WHEN** the ranking is computed
@@ -55,6 +58,7 @@ The social performance page SHALL rank publications by engagement rate within ea
 
 
 #### Scenario: An account with no followers is not divided by zero
+@e2e exclude covered by SocialMetricsServiceTest::testAnAccountWithNoFollowersYieldsNoRate (phpunit): with no follower count the row's engagementRate is null and its engagement is still 5, without an error or infinity
 
 - **GIVEN** a publication whose account has no follower count recorded
 - **WHEN** the ranking is computed
