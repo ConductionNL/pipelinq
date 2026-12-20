@@ -152,27 +152,40 @@ export function callerOf(call) {
 	if (!call || typeof call !== 'object') {
 		return null
 	}
-	const matches = Array.isArray(call.inPipelinq) ? call.inPipelinq : []
+	const matches = listOf(call.inPipelinq)
 	const only = matches.length === 1 ? matches[0] : null
-	const to = only
-		? {
-				name: only.type === 'contact' ? 'ContactDetail' : 'ClientDetail',
-				params: { id: only.id },
-			}
-		: null
 	if (call.callerName) {
 		return {
 			name: call.callerName,
 			type: only ? only.type : '',
-			to,
+			to: recordRoute(only),
 			several: false,
 		}
 	}
 	if (only && only.name) {
-		return { name: only.name, type: only.type, to, several: false }
+		return {
+			name: only.name,
+			type: only.type,
+			to: recordRoute(only),
+			several: false,
+		}
 	}
 	if (matches.length > 1) {
 		return { name: '', type: '', to: null, several: true }
 	}
 	return null
+}
+
+/**
+ * The page of the one pipelinq record a number matches.
+ *
+ * @param {object|null} match The only match, or null.
+ * @return {object|null} The route, or null without a single match.
+ */
+function recordRoute(match) {
+	if (!match) {
+		return null
+	}
+	const name = match.type === 'contact' ? 'ContactDetail' : 'ClientDetail'
+	return { name, params: { id: match.id } }
 }

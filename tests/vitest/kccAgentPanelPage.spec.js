@@ -272,6 +272,21 @@ describe('the panel helpers', () => {
 		expect(callerOf(null)).toBeNull()
 	})
 
+	it('opens a matched contact on its contact page and keeps its type beside a resolved name', () => {
+		const contact = {
+			...SANNE,
+			callerName: 'S. de Vries',
+			inPipelinq: [{ type: 'contact', id: 'ct-1', name: '', openTickets: [] }],
+		}
+		expect(callerOf(contact)).toEqual({
+			name: 'S. de Vries',
+			type: 'contact',
+			to: { name: 'ContactDetail', params: { id: 'ct-1' } },
+			several: false,
+		})
+		expect(callerOf({ ...contact, callerName: '' })).toBeNull()
+	})
+
 	it('drops items that cannot be shown and links elsewhere only where the row lives', () => {
 		expect(
 			panelItems({
