@@ -51,6 +51,7 @@ available.
 - THEN the summary does not mention that complaint
 
 #### Scenario: Without hermiq the card says summarising is not available
+@e2e exclude covered by tests/vitest/clientSectionsRendered.spec.js 'says summarising needs hermiq when it is not available' (vitest): when the availability check says no, the History summary card shows the not-available line and no Summarise button
 
 - GIVEN a Nextcloud where hermiq is not installed
 - WHEN an account manager opens ClientDetail

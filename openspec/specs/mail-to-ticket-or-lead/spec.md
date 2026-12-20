@@ -77,6 +77,7 @@ failure SHALL be logged.
 - **AND** the panel MUST list the lead as connected
 
 #### Scenario: Another person's mail is not filed
+@e2e exclude covered by ConnectedMailReaderCoverageTest::testReadReturnsNullWhenMessageBelongsToAnotherAccount and ConnectedMailFilerTest::testFilesNothingItCannotRead (phpunit): a message outside the named account reads as null, and the filer files nothing for a mail it cannot read
 - **GIVEN** a mail link that names a Mail account of another user
 - **WHEN** it is added to a ticket
 - **THEN** nothing MUST be filed

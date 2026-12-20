@@ -62,6 +62,7 @@ read access to shillinq's stock SHALL see "No access to stock in shillinq"
 instead of a number.
 
 #### Scenario: A user without access
+@e2e exclude covered by tests/vitest/productSupplyWidget.spec.js 'says there is no access instead of a number' (vitest): with stock state no-access the Stock tracked line reads 'No access to stock in shillinq' and holds no number
 
 - GIVEN a user who may read pipelinq products but not shillinq's stock
 - WHEN they open a tracked product

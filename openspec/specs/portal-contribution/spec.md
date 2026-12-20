@@ -27,6 +27,7 @@ schema→scopeField→claim scoping map, and the internal-data exclusions
 pipelinq MUST expose exactly one portal contribution class at the convention FQCN `OCA\Pipelinq\Portal\PortalContributionProvider`. The class MUST be plain and dependency-free: no portaliq imports, no `implements` clause, no info.xml dependency, no constructor dependencies — portaliq duck-types it via `method_exists()`, and without portaliq installed the class MUST be inert (pipelinq behaves exactly as before). It MUST implement both `getAudiences(): array` (contract v2) and `getAudience(): string` (contract v1 fallback returning the primary audience).
 
 #### Scenario: Provider is discoverable and inert without portaliq
+@e2e exclude covered by PortalContributionProviderTest::testProviderIsPlainAndDependencyFree (phpunit): the provider sits at the convention FQCN, implements and extends nothing, builds without arguments and names no portaliq symbol
 
 - **WHEN** the class `OCA\Pipelinq\Portal\PortalContributionProvider` is constructed directly (no container, no portaliq)
 - **THEN** construction MUST succeed without any portaliq class being loadable

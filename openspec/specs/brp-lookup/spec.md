@@ -36,6 +36,7 @@ When the OR leaf is not usable — it responds 503 with `details.cause` (`openco
 - **THEN** `HaalCentraalClient` falls back to the existing OAuth2 + mTLS direct HaalCentraal path with the configured `brp.*` credentials and certificate, derives the correlation id + duration + status from the direct response, and the audit record is unchanged from before the re-point
 
 #### Scenario: OR-200 with no person is treated as not-found without a legacy call
+@e2e exclude covered by HaalCentraalClientTest::testLookupOpenRegisterLeafEmptyResultsIsNotFound (phpunit): a 200 with empty results from the OR leaf makes lookupPersoon return null through the empty sentinel, not the legacy path
 
 - **WHEN** the OR leaf returns HTTP 200 with an empty `results` array
 - **THEN** `HaalCentraalClient::lookupPersoon` returns null (not-found) and does NOT fall through to the legacy direct path

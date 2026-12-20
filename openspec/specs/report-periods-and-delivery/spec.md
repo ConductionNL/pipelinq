@@ -21,6 +21,7 @@ For every KPI on the commercial and operational overviews, the system SHALL comp
 - THEN the tile shows a decrease of 20%, marked as good
 
 #### Scenario: No earlier data
+@e2e exclude covered by tests/vitest/commercialTilesComparison.spec.js 'declare a good direction and the no-earlier-period text' (vitest): every commercial tile declares 'No earlier period to compare with' for a period without an earlier one
 - GIVEN an instance that started using pipelinq two weeks ago
 - WHEN a user picks period Month
 - THEN each tile shows its value and the line "No earlier period to compare with"

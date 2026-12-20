@@ -261,6 +261,7 @@ The weekly review MUST store, for each highlight line, whether its figure rose, 
 - AND the What moved card shows a red down arrow before the mail line and a green up arrow before the social line
 
 #### Scenario: a review stored before directions existed
+@e2e exclude covered by tests/vitest/weeklyReviewDirection.spec.js 'gives a line without a known direction none, as a review stored before directions existed' (vitest): highlightLines gives every line of a review without directions an empty direction, and the What moved card draws an arrow only for up or down
 
 
 - GIVEN a stored review with highlights and no directions

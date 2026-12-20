@@ -76,6 +76,7 @@ Once a deal is marked `closed_won` or `closed_lost`, the forecast_category is lo
 - AND no change MUST be persisted
 
 #### Scenario: Closed deal selector is disabled (REQ-FRC-002-02)
+@e2e exclude covered by tests/vitest/forecastMenuLoyaltyAndAnswer.spec.js 'draws the selector of a closed deal disabled, with a lock that says how to change it' (vitest): for closed_won and closed_lost the mounted LeadForecastTab disables the category select and shows the lock with the title 'Reopen the deal to change the forecast category'; an open deal has neither
 
 - GIVEN a deal is closed_won or closed_lost
 - WHEN the deal detail view is rendered

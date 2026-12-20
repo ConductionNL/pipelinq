@@ -60,9 +60,11 @@ Describes, after the fact (spec round of 2026-10-07), how pipelinq decides who m
 `ExportAccessPolicy::isExportAdmin()` SHALL let a Nextcloud admin, or a member of the group in app config `export_analyst_group` (default empty, so admins only), configure BI export jobs (`lib/Controller/ExportJobController.php`) and read their run history (`lib/Controller/ExportRunController.php`). The export surface itself is the `bi-export-and-data-warehouse-sink` spec.
 
 #### Scenario: An analyst configures an export
+@e2e exclude covered by ExportAnalystAccessScenarioTest::testAnAnalystConfiguresAnExport (phpunit): the real ExportJobController, ExportAdminGate and ExportAccessPolicy accept a non-admin member of bi with export_analyst_group bi and save the job; testAMemberOfAnUnnamedGroupCannotConfigureAnExport is the control (same member, no group set, 403)
 - WHEN an administrator has set `export_analyst_group` to `bi` and a member of `bi` saves an export job
 - THEN the system MUST accept it
 
 #### Scenario: Nobody but admins before a group is set
+@e2e exclude covered by ExportAnalystAccessScenarioTest::testNobodyButAdminsBeforeAGroupIsSet (phpunit): with export_analyst_group empty a non-admin gets 403 from ExportRunController::listRuns and the runs are never read; an admin gets the history
 - WHEN `export_analyst_group` is empty and an authenticated user who is not an admin opens the export run history
 - THEN the system MUST refuse the request

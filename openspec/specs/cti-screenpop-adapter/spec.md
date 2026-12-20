@@ -142,6 +142,7 @@ Phone number fields throughout Pipelinq MUST support one-click call initiation.
 - AND the agent sees a confirmation message: "Call initiated — your extension will ring momentarily"
 
 #### Scenario: Click-to-dial forbidden if agent is on a call
+@e2e exclude covered by tests/vitest/clickToDialBesidePhone.spec.js 'is disabled while the agent is on a call and places none' (vitest): with the line busy the click-to-dial button is disabled, labelled 'Cannot initiate call while on another call', and dial() places no call
 
 - GIVEN the agent's presence state in `cti_agent_presence` is `on-call` or `wrap-up`
 - WHEN the agent clicks the phone icon

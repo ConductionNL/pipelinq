@@ -53,6 +53,7 @@ configured template and filinq can render it, and `{ available: false, reason }`
 only when it works.
 
 #### Scenario: Without filinq
+@e2e exclude covered by RecordDocumentControllerTest::testTemplateUnavailableReasons (phpunit) and tests/vitest/quotesBoardLook.spec.js 'offers "Voorbeeld pdf" beside the header actions while a template can make it' (vitest): without filinq the template endpoint answers available false (filinq_not_installed), and the quote page's Voorbeeld pdf action shows only when that endpoint says available true
 
 - **GIVEN** filinq is not installed
 - **WHEN** the quote page asks whether a quote has a document

@@ -188,6 +188,7 @@ schema (one sign-up with its status: confirmed, waiting list or cancelled). The 
 campaign's events, each opening its event page.
 
 #### Scenario: The events of a campaign
+@e2e exclude covered by tests/vitest/campaignEvents.spec.js "lists a campaign's events on its Overview tab" (vitest): CampaignDetail's Overview tab holds the campaign-events card filtered on this campaign, each row shows the event title with its date and venue, and a row opens CampaignEventDetail
 
 - **GIVEN** the campaign Warmtenet Oost 2026 holds the event Informatieavond warmtenet Oost
 - **WHEN** the marketer opens the campaign
@@ -242,6 +243,7 @@ On a campaign's page the campaign report SHALL render as a card of its own, with
 its padding. A tile SHALL widen to fit its figure rather than clip it.
 
 #### Scenario: A campaign without recorded costs
+@e2e exclude covered by tests/vitest/campaignReportEmbedded.spec.js 'reads the Cost tile as not recorded, in full, when the campaign records no costs' (vitest): the mounted campaign report's Kosten tile reads 'Niet vastgelegd', never an amount of zero
 
 - **GIVEN** a campaign with no recorded costs
 - **WHEN** the reader opens the campaign

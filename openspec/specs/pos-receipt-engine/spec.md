@@ -487,6 +487,7 @@ The print and email dialogs of a sale MUST show the receipt preview as the recei
 - THEN the preview MUST show the receipt lines in a fixed-width font with their spacing kept
 
 #### Scenario: No preview yet
+@e2e exclude covered by tests/vitest/receiptPreviewPane.spec.js 'says there is no preview when the text is empty' (vitest): an empty preview renders 'No preview available'
 
 - GIVEN the preview endpoint returns no text
 - WHEN the cashier opens Email receipt

@@ -74,6 +74,7 @@ part of the declaration and SHALL NOT be re-sorted for display.
 - e2e: `tests/e2e/party-kinds.spec.ts`
 
 #### Scenario: An undeclared record type still works
+@e2e exclude covered by PartyKindRegistryServiceTest::testAnUndeclaredRecordTypeOffersEveryActiveKind (phpunit): kindsFor on a record type with no acceptance offers every active kind and leaves the inactive one out
 - **GIVEN** a record type with no acceptance declared
 - **WHEN** the picker opens on it
 - **THEN** every active kind is offered

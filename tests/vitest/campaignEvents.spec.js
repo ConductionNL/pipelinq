@@ -283,6 +283,9 @@ describe('the lists', () => {
 		const card = widget(detail, 'campaign-events')
 		expect(card.content.filter).toEqual({ campaign: '@objectId' })
 		expect(card.content.rowRoute).toBe('CampaignEventDetail')
+		// Each row names the event, with its date and venue under it.
+		expect(card.content.title).toBe('{title}')
+		expect(card.content.meta).toBe('{startAt|date} · {venue}')
 	})
 })
 

@@ -851,6 +851,7 @@ While a request has no `caseReference`, the Gekoppelde zaak card MUST offer "Bes
 - AND the request keeps its status
 
 #### Scenario: Without a case app there is nothing to link
+@e2e exclude covered by tests/vitest/ticketSideCardsBoard.spec.js 'draws Gekoppelde zaak as the case by name, or that none is linked' (vitest): the Gekoppelde zaak card shows 'Nog geen zaak gekoppeld.' when no case is linked
 - GIVEN no case app answers the case search
 - THEN the Gekoppelde zaak card shows "Nog geen zaak gekoppeld." without the link
 
@@ -877,6 +878,7 @@ The Convert to a case dialog MUST open with a status strip on the success tint, 
 The request form MUST offer the tenant's active `ticketCategory` objects as a select, show each by its name and store its key in the ticket's `category`. When the tenant has no active category, the form MUST keep a free-text category field. A stored category that is not in the list MUST stay selectable, so saving the form never drops it.
 
 #### Scenario: a tenant with categories
+@e2e exclude covered by tests/vitest/requestCategoryVocabulary.spec.js 'is a select over the categories, and saves the picked key' (vitest): RequestForm offers the active categories by name and the save emits the picked key vergunningen
 
 
 - GIVEN the tenant has the active categories "Vergunningen" (key `vergunningen`) and "Afval" (key `afval`)
@@ -884,6 +886,7 @@ The request form MUST offer the tenant's active `ticketCategory` objects as a se
 - THEN the ticket is saved with category `vergunningen`
 
 #### Scenario: a tenant without categories
+@e2e exclude covered by tests/vitest/requestCategoryVocabulary.spec.js 'stays a text field for a tenant without categories' (vitest): with no ticketCategory objects RequestForm shows Category as a text field, and the typed text is what the save emits as category
 
 
 - GIVEN the tenant has no active category
@@ -1073,6 +1076,7 @@ The Edit ticket form MUST offer Fase (`stage`) as a select of the stages of the 
 - **THEN** the ticket stores stage `In behandeling` and stageOrder `2`
 
 #### Scenario: The stage list follows the chosen pipeline
+@e2e exclude covered by tests/vitest/editTicketSelects.spec.js 'offers the chosen pipeline's stages in their order and writes the order beside the stage' and 'follows another pipeline when the form picks one' (vitest): PipelineStageField offers the stages of the pipeline the form holds and switches when another is picked
 
 - **GIVEN** an agent on Edit ticket
 - **WHEN** the agent picks another pipeline

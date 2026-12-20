@@ -389,6 +389,7 @@ The system MUST provide reporting on product performance to help sales teams und
 - AND each entry MUST show: product name, number of leads, total value in EUR
 
 #### Scenario: Product revenue with no data
+@e2e exclude covered by tests/vitest/productRevenueMount.spec.js 'says there is no product data yet when no lead has a line item, and shows no error' (vitest): with no LeadProduct line items the mounted ProductRevenue card reads 'No product data yet', lists nothing and shows no error
 - GIVEN no LeadProduct line items exist
 - WHEN the ProductRevenue widget loads
 - THEN the system MUST display "No product data yet"

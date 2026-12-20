@@ -957,6 +957,7 @@ The appointment page MUST show Confirm deposit, Mark completed, Mark no-show, Re
 The reschedule dialog MUST show the current slot and the new slot, just as long, and say the customer gets a new confirmation. The cancel dialog MUST name the appointment, the cancellation charge rule, the refunded deposit when one was paid, and that the booking stays in the list as cancelled.
 
 #### Scenario: Rescheduling keeps the length
+@e2e exclude covered by tests/vitest/rescheduleBookingDialogEdges.spec.js 'keeps the slot length when the end is after the start' (vitest): the reschedule dialog shows the new slot with the booking's own length, 'same length'
 - **GIVEN** a booking from 14:00 to 15:00
 - **WHEN** the employee picks 10:00 on another day
 - **THEN** the dialog MUST show the new slot as 10:00 to 11:00, same length

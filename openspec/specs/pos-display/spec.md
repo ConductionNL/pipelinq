@@ -10,6 +10,7 @@ Makes the point of sale read in the user's own terms: amounts in the setup curre
 POS amounts SHALL be formatted in the setup currency and the user's own locale. The VAT rate names on screen SHALL be translated (English "Standard rate (21%)", Dutch "Standaardtarief (21%)"); the Dutch GL descriptions stored for bookkeeping stay as they are. The POS menu and page titles SHALL read in the user's language. A tender SHALL show its tender type's name, never its uuid. A product's unit price and cost SHALL show with a currency, and the product's Used on deals table SHALL name the lead.
 
 #### Scenario: VAT split in English
+@e2e exclude covered by tests/vitest/posTotals.spec.js 'names the VAT rates in English, not in Dutch' (vitest): rateLabel(21) reads 'Standard rate (21%)' through the catalogue, not the Dutch source
 
 - GIVEN a user whose language is English
 - WHEN the user opens a POS transaction with a 21% line
@@ -24,6 +25,7 @@ POS amounts SHALL be formatted in the setup currency and the user's own locale. 
 
 
 #### Scenario: Tender type by name
+@e2e exclude covered by tests/vitest/posDisplay.spec.js 'shows the tender type name, never its uuid' (vitest): a tender whose type is not in the active list is shown by the name read by id, never by the uuid
 
 - GIVEN a tender whose type is not in the active tender type list
 - WHEN the POS transaction detail shows its tenders
