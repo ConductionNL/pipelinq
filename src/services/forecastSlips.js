@@ -75,13 +75,21 @@ export function slippedDealRows(leads, periodId) {
  */
 function slipRow(lead) {
 	return {
-		id: String(lead?.id || lead?.['@self']?.id || lead?.uuid || ''),
-		title: String(lead?.title || ''),
-		slippedFrom: String(lead?.slipped_from || '').slice(0, 10),
-		closeDate: String(lead?.expectedCloseDate || '').slice(0, 10),
-		reason: String(lead?.slip_reason || '').trim(),
-		slippedAt: String(lead?.slipped_at || ''),
+		id: textOf(lead?.id || lead?.['@self']?.id || lead?.uuid),
+		title: textOf(lead?.title),
+		slippedFrom: textOf(lead?.slipped_from).slice(0, 10),
+		closeDate: textOf(lead?.expectedCloseDate).slice(0, 10),
+		reason: textOf(lead?.slip_reason).trim(),
+		slippedAt: textOf(lead?.slipped_at),
 	}
+}
+
+/**
+ * @param {unknown} value A field of the lead.
+ * @return {string} The value as text; '' when it is empty.
+ */
+function textOf(value) {
+	return String(value || '')
 }
 
 /**

@@ -48,17 +48,44 @@ export function channelDeltas(row, previous) {
 	}
 	const deltas = {}
 	if (previous.total > 0) {
-		const pct = Math.round(((row.total - previous.total) / previous.total) * 100)
-		deltas.total = delta(pct, Math.abs(pct) + '%', null)
+		deltas.total = totalDelta(row, previous)
 	}
-	const handling =
-		(row.avgHandlingSeconds ?? 0) - (previous.avgHandlingSeconds ?? 0)
-	deltas.handling = delta(handling, clock(handling), handling < 0)
-	const fcr = Math.round((row.fcrRate ?? 0) - (previous.fcrRate ?? 0))
-	deltas.fcr = delta(fcr, Math.abs(fcr) + '%', fcr > 0)
-	const sla = Math.round((row.slaCompliance ?? 0) - (previous.slaCompliance ?? 0))
-	deltas.sla = delta(sla, Math.abs(sla) + '%', sla > 0)
+	deltas.handling = handlingDelta(row, previous)
+	deltas.fcr = pointDelta(row, previous, 'fcrRate')
+	deltas.sla = pointDelta(row, previous, 'slaCompliance')
 	return deltas
+}
+
+/**
+ * @param {object} row The channel's figures.
+ * @param {object} previous The same figures for the period before, with a total above 0.
+ * @return {object} The change in the number of contacts, in percent.
+ */
+function totalDelta(row, previous) {
+	const pct = Math.round(((row.total - previous.total) / previous.total) * 100)
+	return delta(pct, Math.abs(pct) + '%', null)
+}
+
+/**
+ * @param {object} row The channel's figures.
+ * @param {object} previous The same figures for the period before.
+ * @return {object} The change in the average handling time; down is good.
+ */
+function handlingDelta(row, previous) {
+	const seconds =
+		(row.avgHandlingSeconds ?? 0) - (previous.avgHandlingSeconds ?? 0)
+	return delta(seconds, clock(seconds), seconds < 0)
+}
+
+/**
+ * @param {object} row The channel's figures.
+ * @param {object} previous The same figures for the period before.
+ * @param {string} key The percentage to compare.
+ * @return {object} The change in percentage points; up is good.
+ */
+function pointDelta(row, previous, key) {
+	const points = Math.round((row[key] ?? 0) - (previous[key] ?? 0))
+	return delta(points, Math.abs(points) + '%', points > 0)
 }
 
 /**
