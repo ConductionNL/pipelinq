@@ -132,8 +132,6 @@ class ConnectedMailFiler {
 	 *
 	 * @throws Throwable When Mail or OpenRegister fails.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) PortalRequestAttachments::freeName is a pure stateless helper.
-	 *
 	 * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
 	 */
 	public function file(string $objectId, string $register, string $link, string $userId): array {
@@ -148,35 +146,79 @@ class ConnectedMailFiler {
 			return ['filed' => false, 'reason' => 'the mail is not readable for this user', 'files' => []];
 		}
 
-		$files = $this->container->get(self::FILE_SERVICE);
-		$taken = self::names(files: $files->getFiles($objectId));
-		$items = array_merge(
+		$items  = self::itemsOf(message: $message, messageId: $messageId);
+		$stored = $this->store(record: ['id' => $objectId, 'register' => $register], items: $items);
+		return ['filed' => true, 'reason' => '', 'files' => $stored];
+	}//end file()
+
+	/**
+	 * What a mail files: the whole mail as an .eml first, then its attachments.
+	 *
+	 * @param array{subject: string, source: string, attachments: array<int, array{name: string, content: string}>} $message   The mail as Mail reads it.
+	 * @param int                                                                                                 $messageId The mail's id.
+	 *
+	 * @return array<int, array{name: string, content: string}>
+	 */
+	private static function itemsOf(array $message, int $messageId): array {
+		return array_merge(
 			[['name' => self::emlName(subject: $message['subject'], messageId: $messageId), 'content' => $message['source']]],
 			$message['attachments']
 		);
+	}//end itemsOf()
 
-		$stored = [];
+	/**
+	 * Add the mail's files to the record, each under a name that is free there.
+	 *
+	 * @param array{id: string, register: string}                 $record The ticket or lead and its register.
+	 * @param array<int, array{name: string, content: string}> $items  The .eml and the attachments.
+	 *
+	 * @return array<int, string> The names the files were stored under.
+	 *
+	 * @throws Throwable When OpenRegister fails.
+	 */
+	private function store(array $record, array $items): array {
+		$files = $this->container->get(self::FILE_SERVICE);
+		$names = self::freeNames(items: $items, taken: self::names(files: $files->getFiles($record['id'])));
+		foreach ($items as $index => $item) {
+			$files->addFile(
+				objectEntity: $record['id'],
+				registerId: $record['register'],
+				fileName: $names[$index],
+				content: $item['content'],
+				share: false,
+				tags: []
+			);
+		}
+
+		return $names;
+	}//end store()
+
+	/**
+	 * A free name for every item, in order: its own name (or `attachment-<n>`
+	 * when it has none), made unique against the record and the items before it.
+	 *
+	 * @param array<int, array{name: string, content: string}> $items The items.
+	 * @param array<int, string>                               $taken The names already on the record.
+	 *
+	 * @return array<int|string, string> The names, keyed like the items.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalRequestAttachments::freeName is a pure stateless helper.
+	 */
+	private static function freeNames(array $items, array $taken): array {
+		$names = [];
 		foreach ($items as $index => $item) {
 			$name = $item['name'];
 			if ($name === '') {
 				$name = 'attachment-'.$index;
 			}
 
-			$name = PortalRequestAttachments::freeName(name: $name, taken: $taken);
-			$files->addFile(
-				objectEntity: $objectId,
-				registerId: $register,
-				fileName: $name,
-				content: $item['content'],
-				share: false,
-				tags: []
-			);
-			$taken[]  = $name;
-			$stored[] = $name;
+			$name          = PortalRequestAttachments::freeName(name: $name, taken: $taken);
+			$taken[]       = $name;
+			$names[$index] = $name;
 		}
 
-		return ['filed' => true, 'reason' => '', 'files' => $stored];
-	}//end file()
+		return $names;
+	}//end freeNames()
 
 	/**
 	 * The names of the files already on the record.

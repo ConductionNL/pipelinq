@@ -194,6 +194,32 @@ class ConnectedMailFilerTest extends TestCase {
 	}//end testNamesDoNotCollide()
 
 	/**
+	 * Two attachments with one name are both kept, and each file is stored
+	 * under the name the outcome reports, unshared and untagged.
+	 *
+	 * @return void
+	 */
+	public function testEachFileIsStoredUnderItsFreeName(): void {
+		$files   = self::files();
+		$message = [
+			'subject' => 'Offerte',
+			'source' => 'x',
+			'attachments' => [
+				['name' => 'bijlage.pdf', 'mimeType' => 'application/pdf', 'content' => 'a'],
+				['name' => 'bijlage.pdf', 'mimeType' => 'application/pdf', 'content' => 'b'],
+			],
+		];
+
+		$outcome = $this->filer(message: $message, files: $files)->file(objectId: 'u-1', register: '27', link: '1/3', userId: 'anna');
+
+		$this->assertSame(['Offerte.eml', 'bijlage.pdf', 'bijlage (2).pdf'], $outcome['files']);
+		$this->assertSame($outcome['files'], array_column($files->added, 'fileName'));
+		$this->assertSame(['x', 'a', 'b'], array_column($files->added, 'content'));
+		$this->assertSame([false, false, false], array_column($files->added, 'share'));
+		$this->assertSame([[], [], []], array_column($files->added, 'tags'));
+	}//end testEachFileIsStoredUnderItsFreeName()
+
+	/**
 	 * Nothing is filed for a link that is not Mail's, or a mail the person cannot read.
 	 *
 	 * @return void
