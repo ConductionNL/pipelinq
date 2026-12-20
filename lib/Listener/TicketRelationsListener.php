@@ -29,10 +29,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Listener;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -130,31 +127,21 @@ class TicketRelationsListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectCreatingEvent) {
-			$this->record(event: $event, entity: $event->getObject());
-			return;
-		}
-
-		if ($event instanceof ObjectUpdatingEvent) {
-			$this->record(event: $event, entity: $event->getNewObject());
+		$save = TicketSave::from(event: $event, appConfig: $this->appConfig);
+		if ($save !== null) {
+			$this->record(save: $save);
 		}
 	}//end handle()
 
 	/**
 	 * Set `relations` when it differs from what the ticket holds.
 	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The event.
-	 * @param mixed                                   $entity The object entity being saved.
+	 * @param TicketSave $save The ticket being saved.
 	 *
 	 * @return void
 	 */
-	private function record(ObjectCreatingEvent|ObjectUpdatingEvent $event, $entity): void {
-		$ticketSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
-		if ($ticketSchema === '' || (string)$entity->getSchema() !== $ticketSchema) {
-			return;
-		}
-
-		$ticket    = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
+	private function record(TicketSave $save): void {
+		$ticket    = $save->ticket;
 		$relations = [];
 		foreach ([$this->environmentRelation(ticket: $ticket), $this->agreementRelation(ticket: $ticket)] as $found) {
 			if ($found !== null) {
@@ -167,8 +154,7 @@ class TicketRelationsListener implements IEventListener {
 			return;
 		}
 
-		// Merge, never replace: another listener may already have modified the data.
-		$event->setModifiedData(array_merge((array)$event->getModifiedData(), [self::FIELD => $relations]));
+		$save->merge(fields: [self::FIELD => $relations]);
 	}//end record()
 
 	/**

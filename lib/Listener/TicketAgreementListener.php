@@ -29,9 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Sla\SlaTerm;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -86,31 +83,21 @@ class TicketAgreementListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectCreatingEvent) {
-			$this->record(event: $event, entity: $event->getObject());
-			return;
-		}
-
-		if ($event instanceof ObjectUpdatingEvent) {
-			$this->record(event: $event, entity: $event->getNewObject());
+		$save = TicketSave::from(event: $event, appConfig: $this->appConfig);
+		if ($save !== null) {
+			$this->record(save: $save);
 		}
 	}//end handle()
 
 	/**
 	 * Set `agreement` when it differs from what the ticket holds.
 	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The event.
-	 * @param mixed                                   $entity The object entity being saved.
+	 * @param TicketSave $save The ticket being saved.
 	 *
 	 * @return void
 	 */
-	private function record(ObjectCreatingEvent|ObjectUpdatingEvent $event, $entity): void {
-		$ticketSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
-		if ($ticketSchema === '' || (string)$entity->getSchema() !== $ticketSchema) {
-			return;
-		}
-
-		$ticket  = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
+	private function record(TicketSave $save): void {
+		$ticket  = $save->ticket;
 		$summary = self::summaryOf(slaStatus: ($ticket['slaStatus'] ?? null));
 		$stored  = [];
 		if (is_array($ticket[self::FIELD] ?? null) === true) {
@@ -121,8 +108,7 @@ class TicketAgreementListener implements IEventListener {
 			return;
 		}
 
-		// Merge, never replace: another listener may already have modified the data.
-		$event->setModifiedData(array_merge((array)$event->getModifiedData(), [self::FIELD => $summary]));
+		$save->merge(fields: [self::FIELD => $summary]);
 	}//end record()
 
 	/**

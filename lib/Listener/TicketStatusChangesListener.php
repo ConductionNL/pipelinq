@@ -28,9 +28,6 @@ namespace OCA\Pipelinq\Listener;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -86,31 +83,21 @@ class TicketStatusChangesListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectCreatingEvent) {
-			$this->record(event: $event, entity: $event->getObject());
-			return;
-		}
-
-		if ($event instanceof ObjectUpdatingEvent) {
-			$this->record(event: $event, entity: $event->getNewObject());
+		$save = TicketSave::from(event: $event, appConfig: $this->appConfig);
+		if ($save !== null) {
+			$this->record(save: $save);
 		}
 	}//end handle()
 
 	/**
 	 * Append the new status to the history on the event when it changed.
 	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The creating or updating event.
-	 * @param mixed                                   $entity The object being created, or the new object being updated.
+	 * @param TicketSave $save The ticket being saved.
 	 *
 	 * @return void
 	 */
-	private function record(ObjectCreatingEvent|ObjectUpdatingEvent $event, $entity): void {
-		$ticketSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
-		if ($ticketSchema === '' || (string)$entity->getSchema() !== $ticketSchema) {
-			return;
-		}
-
-		$ticket = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
+	private function record(TicketSave $save): void {
+		$ticket = $save->ticket;
 		$status = $this->text(value: ($ticket['status'] ?? null));
 		if ($status === '') {
 			return;
@@ -127,8 +114,7 @@ class TicketStatusChangesListener implements IEventListener {
 			'at'     => (new DateTimeImmutable('@'.$this->time->getTime()))->format(DateTimeInterface::ATOM),
 		];
 
-		// Merge, never replace: another listener may already have modified the data.
-		$event->setModifiedData(array_merge((array)$event->getModifiedData(), [self::FIELD => $changes]));
+		$save->merge(fields: [self::FIELD => $changes]);
 	}//end record()
 
 	/**
