@@ -33,17 +33,14 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\BackgroundJob;
 
 use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\BackgroundJob\TimedJob;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Daily 5-working-day fallback email job.
  *
  * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
  */
-class FallbackEmailJob extends TimedJob {
+class FallbackEmailJob extends BerichtenboxTimedJob {
 	/**
 	 * Job interval in seconds (24 hours).
 	 *
@@ -52,41 +49,28 @@ class FallbackEmailJob extends TimedJob {
 	public const INTERVAL_SECONDS = 86400;
 
 	/**
-	 * Constructor.
+	 * How often the job runs.
 	 *
-	 * @param ITimeFactory $time Time factory.
-	 * @param ContainerInterface $container DI container.
-	 * @param LoggerInterface $logger Logger.
+	 * @return int The interval in seconds.
 	 */
-	public function __construct(
-		ITimeFactory $time,
-		private ContainerInterface $container,
-		private LoggerInterface $logger,
-	) {
-		parent::__construct(time: $time);
-		$this->setInterval(seconds: self::INTERVAL_SECONDS);
-	}//end __construct()
+	#[Override]
+	protected function intervalSeconds(): int {
+		return self::INTERVAL_SECONDS;
+	}//end intervalSeconds()
 
 	/**
 	 * Run the daily fallback pass.
 	 *
-	 * @param mixed $argument Job argument (unused).
+	 * @param BerichtenboxServiceInterface $service The Berichtenbox service.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is required by TimedJob::run().
 	 */
-	protected function run(mixed $argument): void {
-		$pass = new BerichtenboxJobPass(container: $this->container, logger: $this->logger);
-		$pass->run(
-			job: 'FallbackEmailJob',
-			work: function (BerichtenboxServiceInterface $service): void {
-				$sent = $service->processFallbackQueue();
-				$this->logger->info(
-					'FallbackEmailJob: processed fallbacks.',
-					['sent' => $sent]
-				);
-			}
+	#[Override]
+	protected function work(BerichtenboxServiceInterface $service): void {
+		$sent = $service->processFallbackQueue();
+		$this->logger->info(
+			'FallbackEmailJob: processed fallbacks.',
+			['sent' => $sent]
 		);
-	}//end run()
+	}//end work()
 }//end class
