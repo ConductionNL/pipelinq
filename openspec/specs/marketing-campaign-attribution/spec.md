@@ -21,6 +21,7 @@ Every `<a href>` in a blast body MUST be decorated with `utm_source=email`, `utm
 - **THEN** `utm_campaign` stays `spring` and only the missing parameters are appended
 
 #### Scenario: Unsubscribe, merge-tag, anchor and mailto links are untouched
+@e2e exclude covered by tests/Unit/Service/CampaignLinkDecoratorTest.php::testLeavesUnsubscribeMergeTagUntouched (phpunit)
 
 - **WHEN** the body contains `{{unsubscribe_link}}`, `href="#top"`, `href="mailto:..."` or `href="tel:..."`
 - **THEN** those anchors are returned byte for byte

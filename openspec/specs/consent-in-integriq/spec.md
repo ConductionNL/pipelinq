@@ -151,6 +151,7 @@ After the cutover, every opt-out and consent pipelinq records MUST go to integri
 - **AND** pipelinq wrote no `messagingConsentRecord`
 
 #### Scenario: A one-click list unsubscribe reaches integriq
+@e2e exclude covered by tests/Unit/Service/ComplianceIntegriqTest.php::testAListUnsubscribeReachesIntegriqAsAListOptOut (phpunit)
 
 - **WHEN** a mail provider posts to pipelinq's list unsubscribe URL
 - **THEN** integriq holds an `opted-out` row with scope `list` for that address and list

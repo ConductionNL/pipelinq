@@ -502,6 +502,7 @@ The customer 360 client view MUST include a satisfaction panel showing the clien
 - THEN the satisfaction panel MUST show the client-level NPS, average rating, response count of 6, a trend indicator, and up to 3 recent verbatims
 
 #### Scenario: Empty state without responses
+@e2e exclude covered by tests/Unit/Service/DetractorFollowUpServiceTest.php::testAClientWithNoResponsesGetsAnEmptyState (phpunit)
 
 - GIVEN a client with no linked survey responses
 - WHEN the client view is opened

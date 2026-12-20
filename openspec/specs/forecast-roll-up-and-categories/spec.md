@@ -399,6 +399,7 @@ Once a fiscal period closes, the system computes a `forecast_accuracy_score` for
 - AND color band MUST be green
 
 #### Scenario: Trailing four quarters average (REQ-FRC-007-05)
+@e2e exclude covered by tests/Unit/Service/ForecastServiceTest.php::testTrailingQuartersAverage (phpunit)
 
 - GIVEN a rep has accuracy scores for last 4 closed periods:
   - Q1 2026: 0.92
