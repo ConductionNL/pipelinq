@@ -400,14 +400,12 @@ export default {
 		 * @spec openspec/specs/commercial-dashboard/spec.md
 		 */
 		tiles() {
-			const gapPercent =
-				this.summary.quota > 0
-					? 100
-						- attainmentPercent(
-							this.summary.projected,
-							this.summary.quota,
-						)
-					: 0
+			const quota = this.summary.quota
+			const attained = attainmentPercent(this.summary.projected, quota)
+			const gapPercent = quota > 0 ? 100 - attained : 0
+			const gapCaption = t('pipelinq', '{percent}% below quota', {
+				percent: gapPercent,
+			})
 			return [
 				{
 					id: 'quota',
@@ -429,12 +427,7 @@ export default {
 					label: t('pipelinq', 'Still to get'),
 					value: this.formatMoney(this.summary.gap),
 					warn: this.summary.gap > 0,
-					caption:
-						gapPercent > 0
-							? t('pipelinq', '{percent}% below quota', {
-									percent: gapPercent,
-								})
-							: '',
+					caption: gapPercent > 0 ? gapCaption : '',
 				},
 			]
 		},
