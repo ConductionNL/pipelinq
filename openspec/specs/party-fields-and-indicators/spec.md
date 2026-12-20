@@ -114,6 +114,7 @@ address protection, which is why the sweep marks the candidate a matrix hole.
 - **GIVEN** a party carrying an indicator asserting `blocksOutbound`
 - **WHEN** a consuming app asks whether it may send to that party
 - **THEN** the answer is blocked, and it names the indicator and its label
+@e2e exclude covered by PartyIndicatorServiceTest::testASendToADeceasedPartyIsBlockedWithAReason (phpunit): a party with an applying overleden indicator that blocks outbound answers blocked, naming the code, the label Overleden and the severity (mutation-checked on the blocked flag and on the send-to-effect mapping)
 - e2e: `tests/e2e/party-fields-and-indicators.spec.ts`
 
 #### Scenario: Publication is answered separately from sending
