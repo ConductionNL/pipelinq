@@ -142,18 +142,15 @@
 			</div>
 		</div>
 
-		<ClientCreateDialog
-			v-if="clientDialogOpen"
-			:name="pendingName"
-			stayOnPage
-			@created="onClientCreated"
-			@close="closeClientDialog" />
-		<ContactCreateDialog
-			v-if="contactDialogOpen"
+		<LinkedPartyCreateDialogs
+			:clientOpen="clientDialogOpen"
+			:contactOpen="contactDialogOpen"
 			:client="form.client"
 			:name="pendingName"
-			@created="onContactCreated"
-			@close="closeContactDialog" />
+			@clientCreated="onClientCreated"
+			@clientClose="closeClientDialog"
+			@contactCreated="onContactCreated"
+			@contactClose="closeContactDialog" />
 
 		<!-- Request → ticket.parentTicket (a request-type ticket) -->
 		<div class="form-group">
@@ -230,8 +227,7 @@ import {
 	NcTextArea,
 	NcTextField,
 } from '@nextcloud/vue'
-import ClientCreateDialog from '../dialogs/ClientCreateDialog.vue'
-import ContactCreateDialog from '../dialogs/ContactCreateDialog.vue'
+import LinkedPartyCreateDialogs from './LinkedPartyCreateDialogs.vue'
 import contactMomentDraftMixin from '../mixins/contactMomentDraftMixin.js'
 import linkedPartyCascadeMixin from '../mixins/linkedPartyCascadeMixin.js'
 import { buildContactMoment } from '../services/contactMomentDraft.js'
@@ -241,10 +237,9 @@ import { useObjectStore } from '../store/modules/object.js'
 export default {
 	name: 'ContactmomentQuickLog',
 	components: {
-		ClientCreateDialog,
+		LinkedPartyCreateDialogs,
 		CnDurationField,
 		CnResourceSelect,
-		ContactCreateDialog,
 		NcButton,
 		NcNoteCard,
 		NcSelect,

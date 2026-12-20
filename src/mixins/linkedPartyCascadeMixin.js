@@ -20,11 +20,12 @@
  * The mixin reads and writes both by name. A form whose fields are called
  * something else must map them, not rename the mixin's.
  *
- * The consumer supplies the TEMPLATE and registers the two dialogs itself.
- * The mixin deliberately does NOT register them: components reached through a
- * mixin are invisible to `vue/no-undef-components`, so the linter can no longer
- * tell a real missing registration from this one, and a reader of the template
- * has nothing to follow to find them.
+ * The consumer supplies the TEMPLATE: the two pickers and
+ * LinkedPartyCreateDialogs, which it registers itself and wires to this
+ * mixin's handlers. The mixin deliberately does NOT register components:
+ * components reached through a mixin are invisible to `vue/no-undef-components`,
+ * so the linter can no longer tell a real missing registration from this one,
+ * and a reader of the template has nothing to follow to find them.
  *
  * @spec openspec/specs/lead-management/spec.md#requirement-linked-party-selection-on-the-create-form-mvp
  */

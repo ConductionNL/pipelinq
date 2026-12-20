@@ -135,18 +135,15 @@
 			</div>
 		</div>
 
-		<ClientCreateDialog
-			v-if="clientDialogOpen"
-			:name="pendingName"
-			stayOnPage
-			@created="onClientCreated"
-			@close="closeClientDialog" />
-		<ContactCreateDialog
-			v-if="contactDialogOpen"
+		<LinkedPartyCreateDialogs
+			:clientOpen="clientDialogOpen"
+			:contactOpen="contactDialogOpen"
 			:client="form.client"
 			:name="pendingName"
-			@created="onContactCreated"
-			@close="closeContactDialog" />
+			@clientCreated="onClientCreated"
+			@clientClose="closeClientDialog"
+			@contactCreated="onContactCreated"
+			@contactClose="closeContactDialog" />
 
 		<!-- Pipeline + Stage row -->
 		<div class="form-row">
@@ -189,9 +186,8 @@ import {
 	NcTextField,
 } from '@nextcloud/vue'
 import LabelSelect from '../../components/LabelSelect.vue'
+import LinkedPartyCreateDialogs from '../../components/LinkedPartyCreateDialogs.vue'
 import PipelineStageFields from '../../components/PipelineStageFields.vue'
-import ClientCreateDialog from '../../dialogs/ClientCreateDialog.vue'
-import ContactCreateDialog from '../../dialogs/ContactCreateDialog.vue'
 import hostedFormMixin from '../../mixins/hostedFormMixin.js'
 import linkedPartyCascadeMixin from '../../mixins/linkedPartyCascadeMixin.js'
 import pipelineStageMixin from '../../mixins/pipelineStageMixin.js'
@@ -212,9 +208,8 @@ import { fieldsOr, withoutEmptyFields } from '../../utils/formFields.js'
 export default {
 	name: 'LeadForm',
 	components: {
-		ClientCreateDialog,
+		LinkedPartyCreateDialogs,
 		CnResourceSelect,
-		ContactCreateDialog,
 		LabelSelect,
 		NcButton,
 		NcDateTimePickerNative,

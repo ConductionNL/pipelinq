@@ -269,18 +269,15 @@
 			v-if="kvkDialogOpen"
 			@picked="onKvkCompanyPicked"
 			@close="kvkDialogOpen = false" />
-		<ClientCreateDialog
-			v-if="clientDialogOpen"
-			:name="pendingName"
-			stayOnPage
-			@created="onClientCreated"
-			@close="closeClientDialog" />
-		<ContactCreateDialog
-			v-if="contactDialogOpen"
+		<LinkedPartyCreateDialogs
+			:clientOpen="clientDialogOpen"
+			:contactOpen="contactDialogOpen"
 			:client="form.client"
 			:name="pendingName"
-			@created="onContactCreated"
-			@close="closeContactDialog" />
+			@clientCreated="onClientCreated"
+			@clientClose="closeClientDialog"
+			@contactCreated="onContactCreated"
+			@contactClose="closeContactDialog" />
 
 		<!-- Pipeline + Stage row -->
 		<div v-if="!boardLayout || showMore" class="form-row rf-more">
@@ -356,11 +353,10 @@ import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
 import DomainIcon from 'vue-material-design-icons/Domain.vue'
 import MessageTextOutline from 'vue-material-design-icons/MessageTextOutline.vue'
 import PhoneOutline from 'vue-material-design-icons/PhoneOutline.vue'
+import LinkedPartyCreateDialogs from '../../components/LinkedPartyCreateDialogs.vue'
 import PipelineStageFields from '../../components/PipelineStageFields.vue'
 import ClientBrpLookupDialog from '../../dialogs/ClientBrpLookupDialog.vue'
-import ClientCreateDialog from '../../dialogs/ClientCreateDialog.vue'
 import ClientKvkLookupDialog from '../../dialogs/ClientKvkLookupDialog.vue'
-import ContactCreateDialog from '../../dialogs/ContactCreateDialog.vue'
 import hostedFormMixin from '../../mixins/hostedFormMixin.js'
 import linkedPartyCascadeMixin from '../../mixins/linkedPartyCascadeMixin.js'
 import pipelineStageMixin from '../../mixins/pipelineStageMixin.js'
@@ -429,13 +425,12 @@ export default {
 		AccountPlusOutline,
 		CardAccountDetailsOutline,
 		ClientBrpLookupDialog,
-		ClientCreateDialog,
+		LinkedPartyCreateDialogs,
 		ClientKvkLookupDialog,
 		DomainIcon,
 		ClockOutline,
 		CnResourceSelect,
 		CnSearchSelect,
-		ContactCreateDialog,
 		NcButton,
 		NcCheckboxRadioSwitch,
 		NcDateTimePickerNative,
