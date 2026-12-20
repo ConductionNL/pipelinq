@@ -26,16 +26,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IAppConfig;
 use Override;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Stage probability mapping (pipeline scenarios 43-45). The lead's stored
@@ -53,16 +46,12 @@ class LeadStageProbabilityListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectServiceInterface $objectService Reads the pipeline.
-	 * @param IAppConfig             $appConfig     The register and schema ids.
-	 * @param LoggerInterface        $logger        For an unreadable pipeline.
+	 * @param LeadStageEntry $stageEntry The stage a lead update enters.
 	 *
 	 * @spec openspec/specs/pipeline/spec.md#requirement-stage-probability-mapping-v1
 	 */
 	public function __construct(
-		private readonly ObjectServiceInterface $objectService,
-		private readonly IAppConfig $appConfig,
-		private readonly LoggerInterface $logger,
+		private readonly LeadStageEntry $stageEntry,
 	) {
 	}//end __construct()
 
@@ -74,113 +63,33 @@ class LeadStageProbabilityListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/pipeline/spec.md#requirement-stage-probability-mapping-v1
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::from is the pure reader of the object a save carries.
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		$save = ObjectSave::from(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', ''));
-		if (($event instanceof ObjectUpdatingEvent) === false || $save === null) {
+		$entered     = $this->stageEntry->entered(event: $event);
+		$probability = $this->stageProbability(stage: $entered['stage'] ?? []);
+		if ($entered === null || $probability === null || ($entered['save']->object['probability'] ?? null) === $probability) {
 			return;
 		}
 
-		$data = $save->object;
-		$old  = $save->old();
-		$stageName = $this->enteredStage(data: $data, old: $old);
-		if ($stageName === '') {
-			return;
-		}
-
-		$probability = $this->stageProbability(
-			pipeline: $this->pipeline(pipelineId: (string)$data['pipeline']),
-			stageName: $stageName
-		);
-		if ($probability === null || ($data['probability'] ?? null) === $probability) {
-			return;
-		}
-
-		$save->merge(fields: ['probability' => $probability]);
+		$entered['save']->merge(fields: ['probability' => $probability]);
 	}//end handle()
 
 	/**
-	 * The stage the write moves the lead into, or '' when it stays put.
+	 * The probability a stage carries, when it is a valid one.
 	 *
-	 * @param array<string, mixed> $data The lead as it will be stored.
-	 * @param array<string, mixed> $old  The lead as it was.
-	 *
-	 * @return string The stage's name.
-	 *
-	 * @spec openspec/specs/pipeline/spec.md#requirement-stage-probability-mapping-v1
-	 */
-	private function enteredStage(array $data, array $old): string {
-		$stageName = (string)($data['stage'] ?? '');
-		$pipelineId = (string)($data['pipeline'] ?? '');
-		if ($stageName === '' || $pipelineId === '') {
-			return '';
-		}
-
-		$samePipeline = (string)($old['pipeline'] ?? '') === $pipelineId;
-		if ($samePipeline === true && (string)($old['stage'] ?? '') === $stageName) {
-			return '';
-		}
-
-		return $stageName;
-	}//end enteredStage()
-
-	/**
-	 * The probability of the named stage, when it carries a valid one.
-	 *
-	 * @param array<string, mixed> $pipeline  The pipeline.
-	 * @param string               $stageName The stage's name.
+	 * @param array<string, mixed> $stage The pipeline's stage row.
 	 *
 	 * @return int|null The probability (0-100), or null.
 	 *
 	 * @spec openspec/specs/pipeline/spec.md#requirement-stage-probability-mapping-v1
 	 */
-	private function stageProbability(array $pipeline, string $stageName): ?int {
-		foreach ((array)($pipeline['stages'] ?? []) as $stage) {
-			if (is_array($stage) === false || (string)($stage['name'] ?? '') !== $stageName) {
-				continue;
-			}
-
-			$value = $stage['probability'] ?? null;
-			if (is_numeric($value) === false || (float)$value < 0 || (float)$value > 100) {
-				return null;
-			}
-
-			return (int)round((float)$value);
+	private function stageProbability(array $stage): ?int {
+		$value = $stage['probability'] ?? null;
+		if (is_numeric($value) === false || (float)$value < 0 || (float)$value > 100) {
+			return null;
 		}
 
-		return null;
+		return (int)round((float)$value);
 	}//end stageProbability()
-
-	/**
-	 * Read the pipeline the lead sits in.
-	 *
-	 * @param string $pipelineId The pipeline uuid.
-	 *
-	 * @return array<string, mixed> The pipeline, or empty when it cannot be read.
-	 *
-	 * @spec openspec/specs/pipeline/spec.md#requirement-stage-probability-mapping-v1
-	 */
-	private function pipeline(string $pipelineId): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pipeline_schema', '');
-		if ($register === '' || $schema === '') {
-			return [];
-		}
-
-		try {
-			$entity = $this->objectService->find(id: $pipelineId, options: new ObjectFindOptions(register: $register, schema: $schema));
-		} catch (Throwable $e) {
-			$this->logger->warning('LeadStageProbabilityListener: pipeline not readable', ['pipeline' => $pipelineId, 'exception' => $e->getMessage()]);
-			return [];
-		}
-
-		if ($entity === null) {
-			return [];
-		}
-
-		return (array)$entity->getObject();
-	}//end pipeline()
 }//end class

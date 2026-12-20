@@ -26,16 +26,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IAppConfig;
 use Override;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Lead lifecycle via pipeline stages (lead-management scenarios 33-36). The
@@ -55,16 +48,12 @@ class LeadStageStatusListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectServiceInterface $objectService Reads the pipeline.
-	 * @param IAppConfig             $appConfig     The register and schema ids.
-	 * @param LoggerInterface        $logger        For an unreadable pipeline.
+	 * @param LeadStageEntry $entry The stage a lead update enters.
 	 *
 	 * @spec openspec/specs/lead-management/spec.md#requirement-lead-lifecycle-via-pipeline-stages-mvp
 	 */
 	public function __construct(
-		private readonly ObjectServiceInterface $objectService,
-		private readonly IAppConfig $appConfig,
-		private readonly LoggerInterface $logger,
+		private readonly LeadStageEntry $entry,
 	) {
 	}//end __construct()
 
@@ -76,33 +65,20 @@ class LeadStageStatusListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/lead-management/spec.md#requirement-lead-lifecycle-via-pipeline-stages-mvp
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::from is the pure reader of the object a save carries.
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		$save = ObjectSave::from(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', ''));
-		if (($event instanceof ObjectUpdatingEvent) === false || $save === null) {
+		$moved = $this->entry->entered(event: $event);
+		if ($moved === null) {
 			return;
 		}
 
-		$data = $save->object;
-		$old  = $save->old();
-		if ($this->stageChanged(data: $data, old: $old) === false) {
+		$status = $this->statusFor(stage: $moved['stage']);
+		if ($status === (string)($moved['save']->object['status'] ?? '')) {
 			return;
 		}
 
-		$stage = $this->stage(pipelineId: (string)$data['pipeline'], stageName: (string)$data['stage']);
-		if ($stage === null) {
-			return;
-		}
-
-		$status = $this->statusFor(stage: $stage);
-		if ($status === (string)($data['status'] ?? '')) {
-			return;
-		}
-
-		$save->merge(fields: ['status' => $status]);
+		$moved['save']->merge(fields: ['status' => $status]);
 	}//end handle()
 
 	/**
@@ -126,57 +102,4 @@ class LeadStageStatusListener implements IEventListener {
 		// Every other closed stage ends the deal unsuccessfully.
 		return 'lost';
 	}//end statusFor()
-
-	/**
-	 * Whether the write moves the lead to another stage.
-	 *
-	 * @param array<string, mixed> $data The lead as it will be stored.
-	 * @param array<string, mixed> $old  The lead as it is stored now.
-	 *
-	 * @return bool True when it lands on another stage of a pipeline.
-	 *
-	 * @spec openspec/specs/lead-management/spec.md#requirement-lead-lifecycle-via-pipeline-stages-mvp
-	 */
-	private function stageChanged(array $data, array $old): bool {
-		$stageName  = (string)($data['stage'] ?? '');
-		$pipelineId = (string)($data['pipeline'] ?? '');
-		if ($stageName === '' || $pipelineId === '') {
-			return false;
-		}
-
-		return (string)($old['pipeline'] ?? '') !== $pipelineId || (string)($old['stage'] ?? '') !== $stageName;
-	}//end stageChanged()
-
-	/**
-	 * The stage row of a pipeline, by name.
-	 *
-	 * @param string $pipelineId The pipeline's id.
-	 * @param string $stageName  The stage's name.
-	 *
-	 * @return array<string, mixed>|null The stage, or null when the pipeline or the stage is not there.
-	 *
-	 * @spec openspec/specs/lead-management/spec.md#requirement-lead-lifecycle-via-pipeline-stages-mvp
-	 */
-	private function stage(string $pipelineId, string $stageName): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pipeline_schema', '');
-		if ($register === '' || $schema === '') {
-			return null;
-		}
-
-		try {
-			$entity = $this->objectService->find(id: $pipelineId, options: new ObjectFindOptions(register: $register, schema: $schema));
-		} catch (Throwable $e) {
-			$this->logger->warning('LeadStageStatusListener: pipeline not readable', ['pipeline' => $pipelineId, 'exception' => $e->getMessage()]);
-			return null;
-		}
-
-		foreach ((array)($entity?->getObject()['stages'] ?? []) as $stage) {
-			if (is_array($stage) === true && (string)($stage['name'] ?? '') === $stageName) {
-				return $stage;
-			}
-		}
-
-		return null;
-	}//end stage()
 }//end class
