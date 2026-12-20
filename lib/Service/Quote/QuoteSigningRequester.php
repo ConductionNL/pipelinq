@@ -275,7 +275,8 @@ class QuoteSigningRequester {
 
 			return $event;
 		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: the signing request for a quote could not be raised', ['quote' => $request['quoteId'], 'exception' => $e->getMessage()]);
+			$context = ['quote' => $request['quoteId'], 'exception' => $e->getMessage()];
+			$this->logger->warning('Pipelinq: the signing request for a quote could not be raised', $context);
 
 			return null;
 		}
@@ -335,7 +336,7 @@ class QuoteSigningRequester {
 			return '';
 		}
 
-		return (string) ($event->getSigningRequestId() ?? '');
+		return (string) $event->getSigningRequestId();
 	}//end handledRequestId()
 
 	/**
