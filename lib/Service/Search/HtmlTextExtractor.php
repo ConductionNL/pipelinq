@@ -211,30 +211,50 @@ class HtmlTextExtractor {
 	 */
 	private function textOf(mixed $node): string {
 		if ($node instanceof DOMElement === false) {
-			if (is_object($node) === true && property_exists($node, 'textContent') === true) {
-				return $this->collapse(value: (string)$node->textContent);
-			}
-
-			return '';
+			return $this->plainText(node: $node);
 		}
 
 		$clone = $node->cloneNode(true);
 		if ($clone instanceof DOMElement === true) {
-			foreach (self::IGNORED as $tag) {
-				$found = $clone->getElementsByTagName($tag);
-				for ($index = ($found->length - 1); $index >= 0; $index--) {
-					$unwanted = $found->item($index);
-					if ($unwanted !== null && $unwanted->parentNode !== null) {
-						$unwanted->parentNode->removeChild($unwanted);
-					}
-				}
-			}
-
-			return $this->collapse(value: (string)$clone->textContent);
+			$this->dropIgnored(element: $clone);
 		}
 
-		return $this->collapse(value: (string)$node->textContent);
+		return $this->collapse(value: (string)$clone->textContent);
 	}//end textOf()
+
+	/**
+	 * The collapsed text content of a node that is not an element, or an empty string.
+	 *
+	 * @param mixed $node The node.
+	 *
+	 * @return string
+	 */
+	private function plainText(mixed $node): string {
+		if (is_object($node) === true && property_exists($node, 'textContent') === true) {
+			return $this->collapse(value: (string)$node->textContent);
+		}
+
+		return '';
+	}//end plainText()
+
+	/**
+	 * Remove every script and style (the IGNORED tags) from an element, in place.
+	 *
+	 * @param DOMElement $element The element, a clone of the node being read.
+	 *
+	 * @return void
+	 */
+	private function dropIgnored(DOMElement $element): void {
+		foreach (self::IGNORED as $tag) {
+			$found = $element->getElementsByTagName($tag);
+			for ($index = ($found->length - 1); $index >= 0; $index--) {
+				$unwanted = $found->item($index);
+				if ($unwanted !== null && $unwanted->parentNode !== null) {
+					$unwanted->parentNode->removeChild($unwanted);
+				}
+			}
+		}
+	}//end dropIgnored()
 
 	/**
 	 * Collapse whitespace and trim.
