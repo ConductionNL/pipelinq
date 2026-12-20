@@ -229,6 +229,7 @@ The system MUST provide a "Send to invoicing" action on a running contract (stat
 - GIVEN a draft contract
 - WHEN "Send to invoicing" is called
 - THEN it is refused with invalid-status and nothing is handed off
+@e2e exclude covered by SemanticHandoffControllerTest::testSendContractInvalidStatus (phpunit): a draft contract answers 409 invalid-status and handoff() is never called (mutation-checked on the status guard)
 
 #### Scenario: Hidden without an invoice implementer
 - GIVEN no installed app implements `ns#Invoice`

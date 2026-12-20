@@ -67,6 +67,7 @@ The customer portal admin tab MUST list every stored portal tenant with its name
 - GIVEN a logged-in user who is not an administrator
 - WHEN they request `GET /portal/api/admin/tenants`
 - THEN the answer is 403 and lists nothing
+@e2e exclude covered by PortalAdminControllerTest::testTenantsRefusesANonAdmin (phpunit): a non-admin gets 403 and the answer carries no tenants key even with a stored portal (mutation-checked on the admin guard)
 
 ### Requirement: A portal can be prepared before it goes live
 
