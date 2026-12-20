@@ -67,7 +67,7 @@ final class TicketSave {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
 	 */
 	public static function from(Event $event, IAppConfig $appConfig): ?self {
-		if (($event instanceof ObjectCreatingEvent) === false && ($event instanceof ObjectUpdatingEvent) === false) {
+		if (self::isSave(event: $event) === false) {
 			return null;
 		}
 
@@ -96,6 +96,19 @@ final class TicketSave {
 	public function merge(array $fields): void {
 		$this->event->setModifiedData(array_merge((array)$this->event->getModifiedData(), $fields));
 	}//end merge()
+
+	/**
+	 * Whether the event creates or updates an object.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return bool True for a creating or updating event.
+	 *
+	 * @psalm-assert-if-true ObjectCreatingEvent|ObjectUpdatingEvent $event
+	 */
+	private static function isSave(Event $event): bool {
+		return $event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent;
+	}//end isSave()
 
 	/**
 	 * The object a creating event creates or an updating event writes.
