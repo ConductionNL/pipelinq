@@ -75,28 +75,48 @@ class WorkClientNames {
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
 	 */
 	public function named(array $items): array {
-		$clientIds = [];
-		foreach ($items as $item) {
-			$clientId = $this->clientIdOf(record: $item['record']);
-			if ($clientId !== '') {
-				$clientIds[$clientId] = true;
-			}
-		}
-
-		$names   = $this->namesInOneQuery(clientIds: array_map('strval', array_keys($clientIds)));
-		$batched = ($names !== null);
-		$names ??= [];
+		$clientIds = $this->clientIdsOf(items: $items);
+		$names     = ($this->namesInOneQuery(clientIds: $clientIds) ?? $this->namesOneByOne(clientIds: $clientIds));
 		foreach ($items as $index => $item) {
-			$clientId = $this->clientIdOf(record: $item['record']);
-			if ($batched === false && $clientId !== '' && array_key_exists($clientId, $names) === false) {
-				$names[$clientId] = $this->nameOf(clientId: $clientId);
-			}
-
-			$items[$index]['clientName'] = ($names[$clientId] ?? '');
+			$items[$index]['clientName'] = ($names[$this->clientIdOf(record: $item['record'])] ?? '');
 		}
 
 		return $items;
 	}//end named()
+
+	/**
+	 * The distinct client ids the items point at.
+	 *
+	 * @param array<int, array<string, mixed>> $items The items, each with its `record`.
+	 *
+	 * @return array<int, string> The client ids.
+	 */
+	private function clientIdsOf(array $items): array {
+		$clientIds = [];
+		foreach ($items as $item) {
+			$clientIds[$this->clientIdOf(record: $item['record'])] = true;
+		}
+
+		unset($clientIds['']);
+
+		return array_map('strval', array_keys($clientIds));
+	}//end clientIdsOf()
+
+	/**
+	 * The names of the given clients, each read on its own (when the one query cannot run).
+	 *
+	 * @param array<int, string> $clientIds The client ids.
+	 *
+	 * @return array<string, string> The names by client id.
+	 */
+	private function namesOneByOne(array $clientIds): array {
+		$names = [];
+		foreach ($clientIds as $clientId) {
+			$names[$clientId] = $this->nameOf(clientId: $clientId);
+		}
+
+		return $names;
+	}//end namesOneByOne()
 
 	/**
 	 * The client id a work record points at, '' when it has none.
