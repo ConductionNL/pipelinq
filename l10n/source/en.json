@@ -11973,6 +11973,7 @@
         "Open lead count": "Open lead count",
         "Won lead count": "Won lead count",
         "Client since {@self.created|date} · {address}": "Client since {@self.created|date} · {address}",
+        "Client since {customerSince|longdate:year} · {address}": "Client since {customerSince|longdate:year} · {address}",
         "Parent category": "Parent category",
         "No parent (top level)": "No parent (top level)",
         "These products lose their category: {names}.": "These products lose their category: {names}.",

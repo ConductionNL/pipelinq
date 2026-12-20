@@ -11543,6 +11543,7 @@ OC.L10N.register(
         "Open lead count": "Aantal open leads",
         "Won lead count": "Aantal gewonnen leads",
         "Client since {@self.created|date} · {address}": "Klant sinds {@self.created|date} · {address}",
+        "Client since {customerSince|longdate:year} · {address}": "Klant sinds {customerSince|longdate:year} · {address}",
         "Parent category": "Bovenliggende categorie",
         "No parent (top level)": "Geen (hoofdcategorie)",
         "These products lose their category: {names}.": "Deze producten verliezen hun categorie: {names}.",

@@ -4856,6 +4856,16 @@
 					"variant": "purple"
 				},
 				"headerMeta": "Client since {@self.created|date} · {address}",
+				"_headerMetaWhenNote": "Board conduction/PqCustomer reads 'Klant sinds maart 2024': the date the organisation became a client (customerSince, register.d/21-client-since.json), not the day its record was made. A client without that date keeps the record's creation date.",
+				"headerMetaWhen": [
+					{
+						"when": {
+							"field": "customerSince",
+							"op": "notEmpty"
+						},
+						"text": "Client since {customerSince|longdate:year} · {address}"
+					}
+				],
 				"_headerFieldsNote": "clients-preferred-name: the name a person asks to be called by sits under the full name. An empty value shows no chip, so an organisation and a person without one show nothing.",
 				"headerFields": [
 					"preferredName"
