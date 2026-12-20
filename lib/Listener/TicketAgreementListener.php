@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
+use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Sla\SlaTerm;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -81,11 +82,11 @@ class TicketAgreementListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TicketSave::from is the pure reader of the ticket a save carries.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::of is the pure reader of the object a save carries.
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		$save = TicketSave::from(event: $event, appConfig: $this->appConfig);
+		$save = ObjectSave::of(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', ''));
 		if ($save !== null) {
 			$this->record(save: $save);
 		}
@@ -94,12 +95,12 @@ class TicketAgreementListener implements IEventListener {
 	/**
 	 * Set `agreement` when it differs from what the ticket holds.
 	 *
-	 * @param TicketSave $save The ticket being saved.
+	 * @param ObjectSave $save The ticket being saved.
 	 *
 	 * @return void
 	 */
-	private function record(TicketSave $save): void {
-		$ticket  = $save->ticket;
+	private function record(ObjectSave $save): void {
+		$ticket  = $save->object;
 		$summary = self::summaryOf(slaStatus: ($ticket['slaStatus'] ?? null));
 		$stored  = [];
 		if (is_array($ticket[self::FIELD] ?? null) === true) {

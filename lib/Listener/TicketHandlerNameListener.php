@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
+use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -74,11 +75,11 @@ class TicketHandlerNameListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-handles-its-request-by-first-name
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TicketSave::from is the pure reader of the ticket a save carries.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::of is the pure reader of the object a save carries.
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		$save = TicketSave::from(event: $event, appConfig: $this->appConfig);
+		$save = ObjectSave::of(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', ''));
 		if ($save !== null) {
 			$this->record(save: $save);
 		}
@@ -87,12 +88,12 @@ class TicketHandlerNameListener implements IEventListener {
 	/**
 	 * Set `handlerName` when it differs from what the ticket holds.
 	 *
-	 * @param TicketSave $save The ticket being saved.
+	 * @param ObjectSave $save The ticket being saved.
 	 *
 	 * @return void
 	 */
-	private function record(TicketSave $save): void {
-		$ticket = $save->ticket;
+	private function record(ObjectSave $save): void {
+		$ticket = $save->object;
 		$name   = $this->firstName(assignee: ($ticket['assignee'] ?? null));
 		$stored = '';
 		if (is_string($ticket[self::FIELD] ?? null) === true) {

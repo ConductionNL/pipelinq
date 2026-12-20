@@ -74,21 +74,18 @@ class LeadStageProbabilityListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/pipeline/spec.md#requirement-stage-probability-mapping-v1
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::of is the pure reader of the object a save carries.
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectUpdatingEvent) === false) {
+		$save = ObjectSave::of(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', ''));
+		if (($event instanceof ObjectUpdatingEvent) === false || $save === null) {
 			return;
 		}
 
-		$entity = $event->getNewObject();
-		$leadSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
-		if ($leadSchema === '' || (string)$entity->getSchema() !== $leadSchema) {
-			return;
-		}
-
-		$data = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
-		$old = (array)($event->getOldObject()?->getObject() ?? []);
+		$data = $save->object;
+		$old  = $save->old();
 		$stageName = $this->enteredStage(data: $data, old: $old);
 		if ($stageName === '') {
 			return;
@@ -102,8 +99,7 @@ class LeadStageProbabilityListener implements IEventListener {
 			return;
 		}
 
-		// Merge, never replace: another listener may already have modified the data.
-		$event->setModifiedData(array_merge((array)$event->getModifiedData(), ['probability' => $probability]));
+		$save->merge(fields: ['probability' => $probability]);
 	}//end handle()
 
 	/**

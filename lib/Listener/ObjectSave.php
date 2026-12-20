@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Pipelinq TicketSave.
+ * Pipelinq ObjectSave.
  *
- * One ticket on its way into the store, as the ticket listeners that derive
- * a property in memory before the save see it.
+ * One object of a configured schema on its way into the store, as the
+ * listeners that derive a property in memory before the save see it.
  *
  * @category Listener
  * @package  OCA\Pipelinq\Listener
@@ -29,59 +29,72 @@ namespace OCA\Pipelinq\Listener;
 
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\EventDispatcher\Event;
-use OCP\IAppConfig;
 
 /**
- * A ticket being created or updated: the event and the ticket as it will be
+ * An object being created or updated: the event and the object as it will be
  * stored (the object merged with what other listeners already modified).
- * TicketStatusChangesListener, TicketHandlerNameListener,
- * TicketAgreementListener, TicketRelationsListener and
- * TicketFollowerNamesListener read it and write their own property back.
+ * The ticket listeners (status changes, handler name, agreement, relations,
+ * follower names) and the lead stage listeners (probability, status) read it
+ * and write their own property back.
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
  */
-final class TicketSave {
+final class ObjectSave {
 
 	/**
 	 * Constructor.
 	 *
 	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The creating or updating event.
-	 * @param array<string, mixed>                    $ticket The ticket as it will be stored.
+	 * @param array<string, mixed>                    $object The object as it will be stored.
 	 */
 	private function __construct(
 		private readonly ObjectCreatingEvent|ObjectUpdatingEvent $event,
-		public readonly array $ticket,
+		public readonly array $object,
 	) {
 	}//end __construct()
 
 	/**
-	 * The ticket an event saves, or null for another event or another schema.
+	 * The object of the schema an event saves, or null for another event or
+	 * another schema.
 	 *
-	 * @param Event      $event     The dispatched event.
-	 * @param IAppConfig $appConfig App config, source of the ticket schema id.
+	 * @param Event  $event    The dispatched event.
+	 * @param string $schemaId The schema id ('' when not configured: never a match).
 	 *
-	 * @return self|null The ticket save, or null.
+	 * @return self|null The save, or null.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
 	 */
-	public static function from(Event $event, IAppConfig $appConfig): ?self {
+	public static function of(Event $event, string $schemaId): ?self {
 		if (self::isSave(event: $event) === false) {
 			return null;
 		}
 
-		$entity       = self::entityOf(event: $event);
-		$ticketSchema = $appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
-		if ($ticketSchema === '' || (string)$entity->getSchema() !== $ticketSchema) {
+		$entity = self::entityOf(event: $event);
+		if ($schemaId === '' || (string)$entity->getSchema() !== $schemaId) {
 			return null;
 		}
 
 		return new self(
 			event: $event,
-			ticket: array_merge((array)$entity->getObject(), (array)$event->getModifiedData())
+			object: array_merge((array)$entity->getObject(), (array)$event->getModifiedData())
 		);
-	}//end from()
+	}//end of()
+
+	/**
+	 * The object as it is stored now: empty for a creation.
+	 *
+	 * @return array<string, mixed> The stored object.
+	 *
+	 * @spec openspec/specs/pipeline/spec.md#requirement-stage-probability-mapping-v1
+	 */
+	public function old(): array {
+		if ($this->event instanceof ObjectCreatingEvent) {
+			return [];
+		}
+
+		return (array)($this->event->getOldObject()?->getObject() ?? []);
+	}//end old()
 
 	/**
 	 * Write properties on the save. Merge, never replace: another listener
