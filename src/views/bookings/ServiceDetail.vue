@@ -978,6 +978,8 @@ export default {
 }
 </script>
 
+<style scoped src="../../components/bookings/bookingTable.css"></style>
+
 <style scoped>
 .service-detail__header {
 	display: flex;
@@ -1026,30 +1028,10 @@ export default {
 	margin-top: 16px;
 }
 
+/* The table itself is bookingTable.css; this page draws it flat. */
 .viewTableContainer {
-	background: var(--color-main-background);
 	border-radius: 8px;
-	overflow: hidden;
 	box-shadow: none;
-	border: 1px solid var(--color-border);
-}
-
-.viewTable {
-	width: 100%;
-	border-collapse: collapse;
-}
-
-.viewTable th,
-.viewTable td {
-	padding: 12px;
-	text-align: start;
-	border-bottom: 1px solid var(--color-border);
-}
-
-.viewTable th {
-	background-color: var(--color-background-dark);
-	font-weight: 500;
-	color: var(--color-text-maxcontrast);
 }
 
 .section-empty {
