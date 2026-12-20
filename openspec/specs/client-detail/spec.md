@@ -17,6 +17,7 @@ The client page's side column SHALL show, after Relations, a resident's coming a
 GET /api/clients/{id}/business SHALL read the client with the caller's rights and answer sentences for its open leads, running contracts, projects in planninq and invoices in shillinq, leaving out the sentence of an app that is not installed, and the address of shillinq when it is. The invoice sentence SHALL read shillinq's invoices with the caller's rights. A caller who may not read shillinq's invoices gets no invoice sentence.
 
 #### Scenario: A resident with a planned project and no invoices
+@e2e exclude covered by ClientBusinessReaderTest::testAResidentReadsProjectsAndInvoices (phpunit): the business card answer reads '1 project: <title>, planned.' and 'No invoices for this resident.' with the Shillinq link
 - GIVEN a resident with one planned project and no invoices in shillinq
 - WHEN the business card loads
 - THEN it reads "1 project: <title>, planned. No invoices for this resident." with a link Further in Shillinq

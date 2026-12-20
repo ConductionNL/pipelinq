@@ -1074,6 +1074,7 @@ The Edit ticket form MUST offer Fase (`stage`) as a select of the stages of the 
 - **THEN** the ticket stores stage `In behandeling` and stageOrder `2`
 
 #### Scenario: The stage list follows the chosen pipeline
+@e2e exclude covered by tests/vitest/editTicketSelects.spec.js 'offers the chosen pipeline's stages in their order and writes the order beside the stage' and 'follows another pipeline when the form picks one' (vitest): PipelineStageField offers the stages of the pipeline the form holds and switches when another is picked
 
 - **GIVEN** an agent on Edit ticket
 - **WHEN** the agent picks another pipeline
