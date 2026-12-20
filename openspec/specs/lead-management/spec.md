@@ -1047,6 +1047,7 @@ The Leads list MUST have a sortable "Score" column showing the stored qualificat
 - **THEN** the leads appear in the order 85, 40, 10 and the labels read High, Medium, Low
 
 #### Scenario: Old lead without a score
+@e2e exclude covered by tests/vitest/leadScoreBadge.spec.js 'shows a dash for a lead saved before the score existed' (vitest): the Leads list's Score cell shows a dash and no badge button for a lead without a stored score
 
 
 - **GIVEN** a lead saved before the score existed has no stored score

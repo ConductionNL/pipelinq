@@ -36,6 +36,7 @@ A rate older than the configured number of days SHALL still convert the deal
 and SHALL be marked stale with its date on LeadDetail and in the forecast.
 
 #### Scenario: A rate from last month
+@e2e exclude covered by tests/vitest/dealExchangeRates.spec.js 'shows the converted value, the rate line and the stale flag' (vitest): LeadExchangeRate shows the converted value with the rate, its date, and 'Older than 7 days' when the converter marks the rate stale
 
 - GIVEN the newest USD rate is 20 days old and the limit is 7 days
 - WHEN a sales rep opens LeadDetail of a USD deal

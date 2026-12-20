@@ -105,6 +105,7 @@ Publishing SHALL run on a `TimedJob` (ADR-069) that picks up scheduled posts who
 
 
 #### Scenario: A failure shows its reason and can be retried
+@e2e exclude covered by tests/vitest/socialPublicationsMounted.spec.js 'shows a row per account, a link to what went out, the reason, and Retry only where it can help' (vitest): a publication that failed for a retryable reason shows its account row, the reason and a Retry action
 
 - **WHEN** a marketer opens a post whose publication failed for a reason a retry can fix
 - **THEN** the page SHALL show the account, the reason and a Retry action
