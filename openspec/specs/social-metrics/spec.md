@@ -39,6 +39,7 @@ A daily job SHALL read the numbers for every published publication and store the
 
 - **WHEN** the daily metrics job runs
 - **THEN** each connected account SHALL carry its follower count and the moment it was read
+@e2e exclude covered by SocialMetricsServiceTest::testFollowerCountsAreRefreshedPerAccount (phpunit): the mastodon account carries followerCount 1234 and a followerCountAt stamp (mutation-checked on both)
 
 
 ### Requirement: Posts Are Ranked by Engagement Rate Per Network
