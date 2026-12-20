@@ -176,16 +176,29 @@ class HtmlTextExtractor {
 			$test = strtolower($tag);
 		}
 
+		return $test . $this->predicates(id: $id, classes: $classes);
+	}//end step()
+
+	/**
+	 * The XPath predicates for a step's `#id` and `.class` parts.
+	 *
+	 * @param string $id      The `#id` part, or ''.
+	 * @param string $classes The `.a.b` classes part, or ''.
+	 *
+	 * @return string The predicates, '' when the step has neither.
+	 */
+	private function predicates(string $id, string $classes): string {
+		$predicates = '';
 		if ($id !== '') {
-			$test .= ('[@id=' . $this->literal(value: substr($id, 1)) . ']');
+			$predicates .= ('[@id=' . $this->literal(value: substr($id, 1)) . ']');
 		}
 
 		foreach (array_filter(explode('.', ltrim($classes, '.'))) as $class) {
-			$test .= ('[contains(concat(" ", normalize-space(@class), " "), ' . $this->literal(value: (' ' . $class . ' ')) . ')]');
+			$predicates .= ('[contains(concat(" ", normalize-space(@class), " "), ' . $this->literal(value: (' ' . $class . ' ')) . ')]');
 		}
 
-		return $test;
-	}//end step()
+		return $predicates;
+	}//end predicates()
 
 	/**
 	 * An XPath string literal that survives a quote in the value.
