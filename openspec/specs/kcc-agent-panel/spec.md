@@ -45,18 +45,21 @@ empty; of an open case only its reference and its source are kept, and at
 most 20 of them. One event SHALL write at most one record.
 
 #### Scenario: A ringing call is mirrored once
+@e2e exclude covered by CallEventListenerTest::testARingingEventIsHandedToTheMirror and CallMirrorTest::testARingingCallIsMirroredWithTheCallerResolved (phpunit): integriq's ringing CallEvent for callId 42 is handed to the mirror once, and the mirror writes one row with callId 42 and kind ringing
 
 - GIVEN a `ringing` `CallEvent` for `callId = "42"`
 - WHEN integriq dispatches the event
 - THEN one `mirroredCall` record exists for `callId = "42"`, `kind = "ringing"`
 
 #### Scenario: A repeated delivery does not duplicate the record
+@e2e exclude covered by CallMirrorTest::testARepeatedDeliveryWritesNothing (phpunit): the same event mirrored again answers the first row's id and keeps its mirroredAt; another kind or source writes its own row, so three events leave three rows
 
 - GIVEN the `mirroredCall` record from the scenario above already exists
 - WHEN the same event is dispatched again
 - THEN no second `mirroredCall` record is created for that `callId`/`kind` pair
 
 #### Scenario: A caller matching a pipelinq client resolves its open tickets
+@e2e exclude covered by CallMirrorTest::testARingingCallIsMirroredWithTheCallerResolved (phpunit): a caller whose E.164 number is client Sanne de Vries's stores that client with its two open tickets under inPipelinq
 
 - GIVEN a pipelinq `client` with phone number `+31201234567` and one open
   `ticket`
@@ -73,12 +76,14 @@ most 20 of them. One event SHALL write at most one record.
   source app and id
 
 #### Scenario: Retention drops old calls
+@e2e exclude covered by CallMirrorTest::testRetentionRemovesOnlyWhatIsPastThirtyDays and CallMirrorRetentionJobTest::testARunPurgesTheMirror (phpunit): the purge deletes the 31-day-old row only (the 30-day, recent, undated and ticket rows stay), and the scheduled job runs that purge
 
 - GIVEN a `mirroredCall` record older than 30 days
 - WHEN the retention job runs
 - THEN the record no longer exists
 
 #### Scenario: A hostile event stays inside the schema
+@e2e exclude covered by CallMirrorTest::testAHostileEventStaysInsideTheRealSchema (phpunit): for control characters in the name, a non-E.164 number, 200 cases and parties inside the cases, one row is written that the real mirroredCall schema accepts, with at most 20 cases of only reference and source
 
 - GIVEN a `CallEvent` whose caller name carries control characters, whose
   number is not E.164, and whose 200 open cases each carry a party beside
