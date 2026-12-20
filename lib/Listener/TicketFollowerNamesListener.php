@@ -99,11 +99,11 @@ class TicketFollowerNamesListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::of is the pure reader of the object a save carries.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::from is the pure reader of the object a save carries.
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		$save = ObjectSave::of(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', ''));
+		$save = ObjectSave::from(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', ''));
 		if ($save !== null) {
 			$this->record(save: $save);
 		}

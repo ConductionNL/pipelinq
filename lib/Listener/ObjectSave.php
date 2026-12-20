@@ -65,7 +65,7 @@ final class ObjectSave {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
 	 */
-	public static function of(Event $event, string $schemaId): ?self {
+	public static function from(Event $event, string $schemaId): ?self {
 		if (self::isSave(event: $event) === false) {
 			return null;
 		}
@@ -79,7 +79,7 @@ final class ObjectSave {
 			event: $event,
 			object: array_merge((array)$entity->getObject(), (array)$event->getModifiedData())
 		);
-	}//end of()
+	}//end from()
 
 	/**
 	 * The object as it is stored now: empty for a creation.

@@ -52,7 +52,7 @@ class ObjectSaveTest extends TestCase {
 		$event = new ObjectCreatingEvent($this->entity('40', ['status' => 'new', 'title' => 'Vraag']));
 		$event->setModifiedData(['status' => 'open']);
 
-		$save = ObjectSave::of(event: $event, schemaId: '40');
+		$save = ObjectSave::from(event: $event, schemaId: '40');
 
 		$this->assertNotNull($save);
 		$this->assertSame(['id' => 't-1', 'status' => 'open', 'title' => 'Vraag'], $save->object);
@@ -66,7 +66,7 @@ class ObjectSaveTest extends TestCase {
 	public function testAnUpdatingTicketIsTheNewObject(): void {
 		$event = new ObjectUpdatingEvent($this->entity('40', ['status' => 'closed']), $this->entity('40', ['status' => 'open']));
 
-		$save = ObjectSave::of(event: $event, schemaId: '40');
+		$save = ObjectSave::from(event: $event, schemaId: '40');
 
 		$this->assertSame(['id' => 't-1', 'status' => 'closed'], $save?->object);
 	}//end testAnUpdatingTicketIsTheNewObject()
@@ -77,10 +77,10 @@ class ObjectSaveTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyATicketBeingSavedCounts(): void {
-		$this->assertNull(ObjectSave::of(event: new ObjectCreatingEvent($this->entity('41', [])), schemaId: '40'));
-		$this->assertNull(ObjectSave::of(event: new ObjectCreatingEvent($this->entity('', [])), schemaId: ''));
-		$this->assertNull(ObjectSave::of(event: new ObjectCreatedEvent($this->entity('40', [])), schemaId: '40'));
-		$this->assertNull(ObjectSave::of(event: new Event(), schemaId: '40'));
+		$this->assertNull(ObjectSave::from(event: new ObjectCreatingEvent($this->entity('41', [])), schemaId: '40'));
+		$this->assertNull(ObjectSave::from(event: new ObjectCreatingEvent($this->entity('', [])), schemaId: ''));
+		$this->assertNull(ObjectSave::from(event: new ObjectCreatedEvent($this->entity('40', [])), schemaId: '40'));
+		$this->assertNull(ObjectSave::from(event: new Event(), schemaId: '40'));
 	}//end testOnlyATicketBeingSavedCounts()
 
 	/**
@@ -92,8 +92,8 @@ class ObjectSaveTest extends TestCase {
 		$update = new ObjectUpdatingEvent($this->entity('40', ['stage' => 'Won']), $this->entity('40', ['stage' => 'New']));
 		$create = new ObjectCreatingEvent($this->entity('40', ['stage' => 'New']));
 
-		$this->assertSame(['id' => 't-1', 'stage' => 'New'], ObjectSave::of(event: $update, schemaId: '40')?->old());
-		$this->assertSame([], ObjectSave::of(event: $create, schemaId: '40')?->old());
+		$this->assertSame(['id' => 't-1', 'stage' => 'New'], ObjectSave::from(event: $update, schemaId: '40')?->old());
+		$this->assertSame([], ObjectSave::from(event: $create, schemaId: '40')?->old());
 	}//end testOldIsTheStoredObject()
 
 	/**
@@ -105,7 +105,7 @@ class ObjectSaveTest extends TestCase {
 		$event = new ObjectCreatingEvent($this->entity('40', ['status' => 'new']));
 		$event->setModifiedData(['reference' => 'PQ-1', 'handlerName' => 'Old']);
 
-		ObjectSave::of(event: $event, schemaId: '40')?->merge(fields: ['handlerName' => 'Noor', 'agreement' => []]);
+		ObjectSave::from(event: $event, schemaId: '40')?->merge(fields: ['handlerName' => 'Noor', 'agreement' => []]);
 
 		$this->assertSame(['reference' => 'PQ-1', 'handlerName' => 'Noor', 'agreement' => []], $event->getModifiedData());
 	}//end testMergeKeepsOtherModifications()

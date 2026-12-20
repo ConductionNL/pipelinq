@@ -77,11 +77,11 @@ class LeadStageStatusListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/lead-management/spec.md#requirement-lead-lifecycle-via-pipeline-stages-mvp
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::of is the pure reader of the object a save carries.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::from is the pure reader of the object a save carries.
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		$save = ObjectSave::of(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', ''));
+		$save = ObjectSave::from(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', ''));
 		if (($event instanceof ObjectUpdatingEvent) === false || $save === null) {
 			return;
 		}
