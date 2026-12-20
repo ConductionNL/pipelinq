@@ -24,12 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Support;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use Override;
-use Throwable;
 
 /**
  * The deferred satisfaction-survey write of a closed ticket.
@@ -37,6 +33,7 @@ use Throwable;
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
 trait TicketSatisfactionWork {
+	use StampsTicketOnce;
 
 	/**
 	 * Write the rating as the ticket's `satisfaction` when it differs.
@@ -57,31 +54,21 @@ trait TicketSatisfactionWork {
 			return;
 		}
 
-		try {
-			// Only a ticket is stamped: a response about another record finds nothing here.
-			$ticket = $this->objectService->find(id: $uuid, options: new ObjectFindOptions(register: $register, schema: $schema));
-			if ($ticket === null) {
-				return;
-			}
-
-			$data   = (array)$ticket->getObject();
-			$rating = round((float)$rating, 1);
-			if (is_numeric($data[self::FIELD] ?? null) === true && (float)$data[self::FIELD] === $rating) {
-				return;
-			}
-
-			$data[self::FIELD] = $rating;
-			$this->objectService->saveObject(
-				object: $data,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $uuid)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'TicketSatisfactionListener: the rating could not be written on the ticket',
-				['uuid' => $uuid, 'exception' => $e->getMessage()]
-			);
-		}//end try
+		// Only a ticket is stamped: a response about another record finds nothing here.
+		$failure = 'TicketSatisfactionListener: the rating could not be written on the ticket';
+		$this->stampTicket(target: ['uuid' => $uuid, 'register' => $register, 'schema' => $schema, 'failure' => $failure], value: round((float)$rating, 1));
 	}//end runDeferredWork()
+
+	/**
+	 * The ticket already has this rating.
+	 *
+	 * @param array{current: mixed, value: mixed} $stamp The stored and the new rating.
+	 *
+	 * @return bool
+	 */
+	private function alreadyStamped(array $stamp): bool {
+		return is_numeric($stamp['current']) === true && (float)$stamp['current'] === $stamp['value'];
+	}//end alreadyStamped()
 
 	/**
 	 * The deferral entry for a created survey response with a rating, or null.
