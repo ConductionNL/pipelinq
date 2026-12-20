@@ -29,7 +29,6 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
 use OCP\INavigationManager;
 use OCP\IURLGenerator;
-use OCP\IUserSession;
 use Override;
 
 /**
@@ -74,8 +73,7 @@ class AppMenuCreateActionListener implements IEventListener {
 	 *
 	 * @param INavigationManager $navigationManager Where the actions are added.
 	 * @param IURLGenerator      $urlGenerator      Builds the page links and the icon path.
-	 * @param IUserSession       $userSession       Who is signed in.
-	 * @param IAppManager        $appManager        Whether pipelinq is enabled for that user.
+	 * @param IAppManager        $appManager        Whether pipelinq is enabled for the signed-in user.
 	 * @param IL10N              $l10n              Pipelinq's translations, for the labels.
 	 *
 	 * @spec openspec/specs/pipelinq-navigation/spec.md
@@ -83,7 +81,6 @@ class AppMenuCreateActionListener implements IEventListener {
 	public function __construct(
 		private readonly INavigationManager $navigationManager,
 		private readonly IURLGenerator $urlGenerator,
-		private readonly IUserSession $userSession,
 		private readonly IAppManager $appManager,
 		private readonly IL10N $l10n,
 	) {
@@ -104,8 +101,9 @@ class AppMenuCreateActionListener implements IEventListener {
 			return;
 		}
 
-		$user = $this->userSession->getUser();
-		if ($user === null || $this->appManager->isEnabledForUser(AppIdentity::APP_ID, $user) === false) {
+		// Core reads the actions only on a signed-in page (TemplateLayout's user
+		// layout); the app manager checks the session user's groups itself.
+		if ($this->appManager->isEnabledForUser(AppIdentity::APP_ID) === false) {
 			return;
 		}
 
