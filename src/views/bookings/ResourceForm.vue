@@ -20,19 +20,11 @@
 	<div class="resource-form" data-testid="resource-form">
 		<div class="form-row">
 			<div class="form-group">
-				<NcTextField
+				<RequiredNameField
 					id="resource-name"
-					:label="t('pipelinq', 'Name') + ' *'"
-					:modelValue="form.name"
-					:error="!!errors.name"
-					:helperText="errors.name"
-					:maxlength="255"
-					@update:modelValue="
-						(v) => {
-							form.name = v
-							validateField('name')
-						}
-					" />
+					v-model="form.name"
+					:error="errors.name"
+					@validate="validateField('name')" />
 			</div>
 			<div class="form-group">
 				<label for="resource-type">{{ t('pipelinq', 'Type') }} *</label>
@@ -132,9 +124,10 @@
 
 <script>
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
+import RequiredNameField from '../../components/bookings/RequiredNameField.vue'
 import ResourceHoursEditor from '../../components/bookings/ResourceHoursEditor.vue'
 import ResourceVacationsEditor from '../../components/bookings/ResourceVacationsEditor.vue'
-import { populateFormWatcher } from '../../utils/formFields.js'
+import { commaList, populateFormWatcher } from '../../utils/formFields.js'
 import { vacationsError, workingHoursError } from '../../utils/resourceValidation.js'
 
 export default {
@@ -143,6 +136,7 @@ export default {
 		NcButton,
 		NcSelect,
 		NcTextField,
+		RequiredNameField,
 		ResourceHoursEditor,
 		ResourceVacationsEditor,
 	},
@@ -266,10 +260,7 @@ export default {
 		},
 
 		onSkillsInput(value) {
-			this.form.skills = (value || '')
-				.split(',')
-				.map((s) => s.trim())
-				.filter((s) => s.length > 0)
+			this.form.skills = commaList(value)
 		},
 
 		onSave() {
