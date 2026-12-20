@@ -186,19 +186,12 @@
 		</div>
 
 		<template #actions>
-			<NcButton @click="close()">
-				{{ t('pipelinq', 'Cancel') }}
-			</NcButton>
-			<NcButton
-				variant="primary"
-				data-testid="journey-form-save"
-				:disabled="saving || loading || !form.name"
-				@click="save">
-				<template v-if="saving" #icon>
-					<NcLoadingIcon :size="20" />
-				</template>
-				{{ t('pipelinq', 'Save') }}
-			</NcButton>
+			<DialogSaveActions
+				saveTestid="journey-form-save"
+				:saving="saving"
+				:blocked="loading || !form.name"
+				@cancel="close()"
+				@save="save" />
 		</template>
 	</CnDialog>
 </template>
@@ -207,13 +200,8 @@
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { showWarning } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcSelect,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcLoadingIcon, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
+import DialogSaveActions from '../components/DialogSaveActions.vue'
 import { flowStatusMessage } from '../services/journeyLabels.js'
 import { fetchJourney, saveJourney } from '../services/journeysApi.js'
 import hostedFormDialogMixin from './hostedFormDialogMixin.js'
@@ -249,12 +237,12 @@ function blankState() {
 export default {
 	name: 'JourneyFormDialog',
 	components: {
-		NcButton,
 		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcSelect,
 		NcTextField,
+		DialogSaveActions,
 	},
 
 	mixins: [hostedFormDialogMixin],
