@@ -79,6 +79,31 @@ import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
 
+/**
+ * Why the BRP found nobody: its own message, else a plain one.
+ *
+ * @param {object|null} data The BRP's answer.
+ * @return {string} The message.
+ */
+function notFoundMessage(data) {
+	return data?.errorMessage || t('pipelinq', 'The BRP did not find this person.')
+}
+
+/**
+ * Why the BRP could not be asked: the server's message, else a plain one.
+ *
+ * @param {object} err A caught axios error.
+ * @return {string} The message.
+ */
+function failureMessage(err) {
+	const data = err?.response?.data || {}
+	return (
+		data.errorMessage
+		|| data.error
+		|| t('pipelinq', 'The BRP could not be asked. Try again.')
+	)
+}
+
 export default {
 	name: 'ClientBrpLookupDialog',
 	components: { CnDialog, NcButton },
@@ -174,20 +199,14 @@ export default {
 					},
 				)
 				this.bsn = ''
-				const person = data && data.persoon
+				const person = data?.persoon
 				if (!person || typeof person !== 'object') {
-					this.error =
-						(data && data.errorMessage)
-						|| t('pipelinq', 'The BRP did not find this person.')
+					this.error = notFoundMessage(data)
 					return
 				}
 				this.$emit('found', person)
 			} catch (err) {
-				const data = err?.response?.data || {}
-				this.error =
-					data.errorMessage
-					|| data.error
-					|| t('pipelinq', 'The BRP could not be asked. Try again.')
+				this.error = failureMessage(err)
 			} finally {
 				this.busy = false
 			}
