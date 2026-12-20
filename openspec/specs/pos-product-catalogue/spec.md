@@ -139,6 +139,7 @@ The system MUST allow assigning an explicit Dutch BTW class to each product and 
 - AND the taxRate field MUST be read-only when a btwClass is selected
 
 #### Scenario: BTW class enum values
+@e2e exclude covered by ProductCatalogServiceTest::testBtwClassToRateMapsAllClasses, testBtwClassToRateFailsClosedToHigh and testIsValidBtwClass (phpunit): exactly four classes map to 21, 9, 0 and 0, and an empty or unknown class fails closed to 21; the classes are named high, low, zero and exempt in the app, not hoog, laag, nul and vrijgesteld
 
 - The `btwClass` field MUST accept exactly four values:
   - `hoog` → taxRate 21 (standaard BTW-tarief)
