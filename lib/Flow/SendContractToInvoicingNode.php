@@ -114,21 +114,37 @@ class SendContractToInvoicingNode implements ICallFlowNode {
 
 		$out = [];
 		foreach ($call->items as $item) {
-			$id       = HandoverNodeItems::itemId(item: $item);
-			$contract = $this->handover->loadContract(id: $id);
-			if ($contract === null) {
-				throw new RuntimeException('not-found');
-			}
-
-			// Authorise before the status gate, as the route does.
-			if ($this->handover->mayActOnContract(uid: $uid, contract: $contract) === false) {
-				throw new RuntimeException('forbidden');
-			}
-
-			$body  = HandoverNodeItems::succeeded(result: $this->handover->invoice(id: $id, uid: $uid, contract: $contract));
-			$out[] = HandoverNodeItems::with(item: $item, fields: ['invoiceReference' => (string)($body['invoiceReference'] ?? '')]);
+			$out[] = $this->sendItem(item: $item, uid: $uid);
 		}
 
 		return $out;
 	}//end execute()
+
+	/**
+	 * Send one item's contract and return the item with its `invoiceReference`.
+	 *
+	 * @param mixed  $item The flow item.
+	 * @param string $uid  The acting user.
+	 *
+	 * @return array The item carrying `invoiceReference`.
+	 *
+	 * @throws RuntimeException With the reason the contract was not sent.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HandoverNodeItems is the shared, pure item reader of the handover nodes.
+	 */
+	private function sendItem(mixed $item, string $uid): array {
+		$id       = HandoverNodeItems::itemId(item: $item);
+		$contract = $this->handover->loadContract(id: $id);
+		if ($contract === null) {
+			throw new RuntimeException('not-found');
+		}
+
+		// Authorise before the status gate, as the route does.
+		if ($this->handover->mayActOnContract(uid: $uid, contract: $contract) === false) {
+			throw new RuntimeException('forbidden');
+		}
+
+		$body = HandoverNodeItems::succeeded(result: $this->handover->invoice(id: $id, uid: $uid, contract: $contract));
+		return HandoverNodeItems::with(item: $item, fields: ['invoiceReference' => (string)($body['invoiceReference'] ?? '')]);
+	}//end sendItem()
 }//end class

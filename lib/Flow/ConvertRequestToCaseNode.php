@@ -114,24 +114,51 @@ class ConvertRequestToCaseNode implements ICallFlowNode {
 		$inputs = (array)($call->context['inputs'] ?? []);
 		$out    = [];
 		foreach ($call->items as $item) {
-			$id      = HandoverNodeItems::itemId(item: $item);
-			$request = $this->handover->loadRequestTicket(id: $id);
-			if ($request === null) {
-				throw new RuntimeException('not-found');
-			}
-
-			$body  = HandoverNodeItems::succeeded(
-				result: $this->handover->convert(
-					id: $id,
-					request: $request,
-					caseType: (string)($inputs['caseType'] ?? ''),
-					keepOpen: filter_var(($inputs['keepOpen'] ?? false), FILTER_VALIDATE_BOOLEAN),
-					informCustomer: filter_var(($inputs['informCustomer'] ?? false), FILTER_VALIDATE_BOOLEAN)
-				)
-			);
-			$out[] = HandoverNodeItems::with(item: $item, fields: ['caseReference' => (string)($body['caseReference'] ?? '')]);
+			$out[] = $this->convertItem(item: $item, inputs: $inputs);
 		}
 
 		return $out;
 	}//end execute()
+
+	/**
+	 * Convert one item's request and return the item with its `caseReference`.
+	 *
+	 * @param mixed $item   The flow item.
+	 * @param array $inputs The action's inputs.
+	 *
+	 * @return array The item carrying `caseReference`.
+	 *
+	 * @throws RuntimeException With the reason the request was not converted.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HandoverNodeItems is the shared, pure item reader of the handover nodes.
+	 */
+	private function convertItem(mixed $item, array $inputs): array {
+		$id      = HandoverNodeItems::itemId(item: $item);
+		$request = $this->handover->loadRequestTicket(id: $id);
+		if ($request === null) {
+			throw new RuntimeException('not-found');
+		}
+
+		$body = HandoverNodeItems::succeeded(result: $this->handover->convert(...$this->options(inputs: $inputs, id: $id, request: $request)));
+		return HandoverNodeItems::with(item: $item, fields: ['caseReference' => (string)($body['caseReference'] ?? '')]);
+	}//end convertItem()
+
+	/**
+	 * The handover call's named arguments: the request and the options the inputs name.
+	 *
+	 * @param array  $inputs  The action's inputs.
+	 * @param string $id      The request id.
+	 * @param array  $request The loaded request ticket.
+	 *
+	 * @return array The named arguments of the handover call.
+	 */
+	private function options(array $inputs, string $id, array $request): array {
+		return [
+			'id'             => $id,
+			'request'        => $request,
+			'caseType'       => (string)($inputs['caseType'] ?? ''),
+			'keepOpen'       => filter_var(($inputs['keepOpen'] ?? false), FILTER_VALIDATE_BOOLEAN),
+			'informCustomer' => filter_var(($inputs['informCustomer'] ?? false), FILTER_VALIDATE_BOOLEAN),
+		];
+	}//end options()
 }//end class
