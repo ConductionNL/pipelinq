@@ -361,10 +361,7 @@ class ContractService implements ContractServiceInterface {
 			return null;
 		}
 
-		// Keep the portal-readable `value` alias in sync with valuePerInterval.
-		if (isset($data['valuePerInterval']) === true) {
-			$data['value'] = $data['valuePerInterval'];
-		}
+		$data = $this->withValueAlias(data: $data);
 
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
@@ -372,16 +369,46 @@ class ContractService implements ContractServiceInterface {
 				$data,
 				new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerId, schema: $schemaId), uuid: $uuid)
 			);
-			if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
-				return $saved->jsonSerialize();
-			}
-
-			return (array)$saved;
+			return $this->savedArray(saved: $saved);
 		} catch (Throwable $e) {
 			$this->logger->error('ContractService: save failed', ['error' => $e->getMessage()]);
 			return null;
 		}//end try
 	}//end save()
+
+	/**
+	 * The payload with the portal-readable `value` alias kept in sync with `valuePerInterval`.
+	 *
+	 * @param array<string,mixed> $data The contract payload.
+	 *
+	 * @return array<string,mixed> The payload, `value` copied from `valuePerInterval` when that is set.
+	 *
+	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-contract-lifecycle-management
+	 */
+	private function withValueAlias(array $data): array {
+		if (isset($data['valuePerInterval']) === true) {
+			$data['value'] = $data['valuePerInterval'];
+		}
+
+		return $data;
+	}//end withValueAlias()
+
+	/**
+	 * A saved contract as an array: an entity serialised, anything else cast.
+	 *
+	 * @param mixed $saved What saveObject returned.
+	 *
+	 * @return array<string,mixed> The saved contract.
+	 *
+	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-contract-lifecycle-management
+	 */
+	private function savedArray(mixed $saved): array {
+		if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
+			return $saved->jsonSerialize();
+		}
+
+		return (array)$saved;
+	}//end savedArray()
 
 	/**
 	 * Load all contracts from OpenRegister ([] on failure).
