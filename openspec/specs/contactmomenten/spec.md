@@ -270,6 +270,7 @@ The system MUST provide a `ContactmomentService` PHP service that handles permis
 - AND return success
 
 #### Scenario: Delete by non-creator non-admin rejected
+@e2e exclude covered by ContactmomentServiceCoverageTest::testANonCreatorNonAdminIsRefused and ContactmomentControllerTest::testDestroyReturns403WhenForbidden (phpunit): a user who is neither createdBy nor admin gets NotPermittedException with deleteObject never called, and the controller answers it with 403
 
 - **WHEN** a user who is not the creating agent and not an admin requests deletion
 - **THEN** the service MUST throw an exception with HTTP 403

@@ -102,6 +102,7 @@ The system SHALL support assigning skills to Nextcloud users. An agent's skill p
 The system SHALL suggest agents for assignment based on skill match and current workload when a request or lead is created or its category changes. Routing is advisory (suggestions) rather than mandatory (auto-assignment).
 
 #### Scenario: Suggest agents based on category match
+@e2e exclude covered by RoutingSuggestionScenarioTest::testSuggestAgentsBasedOnCategoryMatch (phpunit) and tests/vitest/routingSuggestionPanel.spec.js 'asks for suggestions for this request and lists them' (vitest): only colleagues holding a skill whose categories include vergunningen are suggested, ordered by workload (1 before 3), and the panel lists them
 - **WHEN** request "Aanvraag parkeervergunning" with category "vergunningen" is created
 - **THEN** the system SHALL display a "Suggested agents" list
 - **THEN** agents whose skills include a skill with "vergunningen" in its categories SHALL appear in the list
@@ -114,12 +115,14 @@ The system SHALL suggest agents for assignment based on skill match and current 
 
 #### Scenario: Agent at capacity excluded
 @e2e exclude covered by RoutingControllerTest::testGetSuggestionsExcludesAgentsAtCapacity (phpunit): bob at his maxConcurrent is left out of the suggestions and atCapacity answers 1 for the note.
+@e2e exclude covered by RoutingSuggestionScenarioTest::testAnAgentAtCapacityIsExcludedAndCounted (phpunit) and tests/vitest/routingSuggestionPanelStates.spec.js 'marks workload at 80% and 50% of capacity, defaulting capacity to 10' (vitest): jan.devries with 5 open items and maxConcurrent 5 is left out and atCapacity is 1; the panel renders the 'matching agent(s) at capacity' note from that count
 - **WHEN** agent "jan.devries" has maxConcurrent 5 and currently has 5 open assigned items
 - **THEN** "jan.devries" SHALL NOT appear in routing suggestions
 - **THEN** a note SHALL indicate "1 matching agent at capacity"
 
 #### Scenario: Unavailable agent excluded
 @e2e exclude covered by RoutingControllerTest::testGetSuggestionsExcludesUnavailableAgents (phpunit): with bob's profile isAvailable false the suggestions hold only alice.
+@e2e exclude covered by RoutingSuggestionScenarioTest::testAnUnavailableAgentIsExcluded (phpunit): a profile with isAvailable false is never suggested
 - **WHEN** agent "jan.devries" has isAvailable set to false
 - **THEN** "jan.devries" SHALL NOT appear in routing suggestions
 
@@ -140,10 +143,12 @@ The system SHALL suggest agents for assignment based on skill match and current 
 The system SHALL calculate an agent's current workload as the count of open items (requests with non-terminal status + leads in non-closed stages) assigned to them. This count is used for routing suggestions.
 
 #### Scenario: Count open items for agent
+@e2e exclude covered by RoutingServiceWorkloadTest::testGetAgentWorkloadSumsRequestsAndLeads (phpunit): open requests (new, in_progress) plus open leads count; the terminal request and the won lead do not
 - **WHEN** "jan.devries" has 3 requests (status: new, in_progress, completed) and 2 leads (stages: Contacted, Won)
 - **THEN** the workload count SHALL be 3 (2 open requests + 1 open lead; completed request and Won lead are excluded)
 
 #### Scenario: Workload displayed in routing suggestions
+@e2e exclude covered by tests/vitest/routingSuggestionPanelStates.spec.js 'marks workload at 80% and 50% of capacity, defaulting capacity to 10' (vitest): each suggested colleague shows workload/maxConcurrent, e.g. 5/10 items
 - **WHEN** routing suggestions are shown for a request
 - **THEN** each suggested agent SHALL display their current workload count (e.g., "3/10 items")
 
@@ -241,16 +246,19 @@ Operations for skill-routing suggestion panel MUST tolerate missing, empty, or m
 The ticket page SHALL show the suggested agents section for a ticket that can be routed, and SHALL NOT show it for a contact moment (ticketType `interaction`). A colleague whom the suggestions API refuses (403) SHALL see no suggestions rather than an error.
 
 #### Scenario: A contact moment shows no suggested agents
+@e2e exclude covered by tests/vitest/routingSuggestionsVisibility.spec.js 'hides on a contact moment and shows on a request' (vitest): the manifest's routing-suggestions section is not visible for ticketType interaction
 - GIVEN a ticket with ticketType `interaction`
 - WHEN its page opens
 - THEN the Suggested agents section is not rendered
 
 #### Scenario: A request still shows suggested agents
+@e2e exclude covered by tests/vitest/routingSuggestionsVisibility.spec.js 'hides on a contact moment and shows on a request' (vitest): the routing-suggestions section is visible for ticketType request
 - GIVEN a ticket with ticketType `request`
 - WHEN its page opens
 - THEN the Suggested agents section is rendered
 
 #### Scenario: A refused colleague sees no error
+@e2e exclude covered by tests/vitest/routingSuggestionPanelStates.spec.js 'stays quiet when the colleague may not read the team workload' (vitest): a 403 from the suggestions API shows no alert and the empty state
 - GIVEN the suggestions API answers 403
 - WHEN the panel loads
 - THEN no alert is shown and the panel shows its empty state

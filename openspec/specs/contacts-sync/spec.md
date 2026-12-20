@@ -503,6 +503,7 @@ MUST stay saved.
 
 #### Scenario: The server refuses the write-back
 
+@e2e exclude covered by tests/vitest/contactWriteBackFailure.spec.js 'tells the user when the server refuses the write-back' and 'carries the Dutch failure text in the frontend catalogue' (vitest): a failed POST /api/contacts-sync/write-back shows exactly the English text, and l10n/nl.js carries the Dutch one
 - GIVEN the user saved a change to a client's name, email or phone
 - WHEN `POST /api/contacts-sync/write-back` fails
 - THEN an error toast reads "Your changes are saved here, but not in Nextcloud Contacts. The contact there still has the old details."
