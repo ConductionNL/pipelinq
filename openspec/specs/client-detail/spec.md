@@ -51,6 +51,7 @@ The client overview SHALL end with an "Activity" card, the library's timeline ov
 The contact strip SHALL end with "Send a message". It opens the Messages section's composer for that client. A sent message SHALL make the client's activity card read again.
 
 #### Scenario: Send a message
+@e2e exclude covered by tests/vitest/partyContactStrip.spec.js 'ends with Send a message, which asks the page to open the message composer for this client' (vitest): pressing Send a message on the party strip emits pipelinq:messaging:compose for that party's id
 - **WHEN** the user presses "Send a message" on Anna de Vries's page
 - **THEN** the message composer opens for her contact
 

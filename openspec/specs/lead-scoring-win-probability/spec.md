@@ -78,6 +78,7 @@ The win probability SHALL be visible to a salesperson on the `Leads` index, on t
 - **THEN** its card shows a win chance of 30%
 
 #### Scenario: The lead score is not called win chance
+@e2e exclude covered by tests/vitest/leadWinProbabilitySurfaces.spec.js 'does not call the lead score win chance' (vitest): the Leads index labels qualificationScore Score, and any Win chance column reads winProbability
 - **WHEN** a user views the `Leads` index
 - **THEN** no column labelled "Win chance" shows `qualificationScore`
 
