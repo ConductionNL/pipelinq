@@ -80,9 +80,6 @@ import { translate as ncT } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { computed, defineAsyncComponent, reactive } from 'vue'
 import IncomingCallCard from './components/IncomingCallCard.vue'
-import ContactsSyncSettingsSection from './components/settings/ContactsSyncSettingsSection.vue'
-import EmailCalendarSettingsSection from './components/settings/EmailCalendarSettingsSection.vue'
-import TimerSettingsSection from './components/settings/TimerSettingsSection.vue'
 import LeadCloseDateCell from './views/leads/cells/LeadCloseDateCell.vue'
 import LeadProbabilityCell from './views/leads/cells/LeadProbabilityCell.vue'
 import LeadScoreCell from './views/leads/cells/LeadScoreCell.vue'
@@ -97,6 +94,19 @@ import { notificationLabels as buildNotificationLabels } from './services/notifi
 import { createTicketHandlers } from './services/ticketAssign.js'
 import { createWalkInHandlers } from './services/walkInQueue.js'
 import { useObjectStore } from './store/modules/object.js'
+
+// The app's user-settings sections render only inside the open settings
+// dialog (NcDialog draws nothing while closed), so their code loads when a
+// user first opens it instead of with every page (PERF-HANDOFF).
+const ContactsSyncSettingsSection = defineAsyncComponent(
+	() => import('./components/settings/ContactsSyncSettingsSection.vue'),
+)
+const EmailCalendarSettingsSection = defineAsyncComponent(
+	() => import('./components/settings/EmailCalendarSettingsSection.vue'),
+)
+const TimerSettingsSection = defineAsyncComponent(
+	() => import('./components/settings/TimerSettingsSection.vue'),
+)
 
 /**
  * The object sidebar, loaded the first time a detail page opens it.
