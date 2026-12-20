@@ -119,12 +119,7 @@ function elsewhereItems(call) {
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
  */
 export function elsewhereUrl(match) {
-	if (
-		match
-		&& typeof match.url === 'string'
-		&& /^\/[^/\\]/.test(match.url)
-		&& !/[\s{}]/.test(match.url)
-	) {
+	if (isLocalPath(match)) {
 		return generateUrl(match.url)
 	}
 	if (!match || !match.register || !match.schema || !match.id) {
@@ -135,6 +130,21 @@ export function elsewhereUrl(match) {
 		schema: match.schema,
 		id: match.id,
 	})
+}
+
+/**
+ * Whether a match carries a safe same-site path of its own.
+ *
+ * @param {object|null|undefined} match The match.
+ * @return {boolean} True for a "/path" without whitespace, braces or a second leading slash.
+ */
+function isLocalPath(match) {
+	return Boolean(
+		match
+		&& typeof match.url === 'string'
+		&& /^\/[^/\\]/.test(match.url)
+		&& !/[\s{}]/.test(match.url),
+	)
 }
 
 /**
@@ -155,25 +165,31 @@ export function callerOf(call) {
 	const matches = listOf(call.inPipelinq)
 	const only = matches.length === 1 ? matches[0] : null
 	if (call.callerName) {
-		return {
-			name: call.callerName,
-			type: only ? only.type : '',
-			to: recordRoute(only),
-			several: false,
-		}
+		return knownCaller(call.callerName, only)
 	}
 	if (only && only.name) {
-		return {
-			name: only.name,
-			type: only.type,
-			to: recordRoute(only),
-			several: false,
-		}
+		return knownCaller(only.name, only)
 	}
 	if (matches.length > 1) {
 		return { name: '', type: '', to: null, several: true }
 	}
 	return null
+}
+
+/**
+ * A caller with a name, linked to the one record that matches the number.
+ *
+ * @param {string} name The caller's name.
+ * @param {object|null} only The single matching record, or null.
+ * @return {{name: string, type: string, to: (object|null), several: boolean}} The caller.
+ */
+function knownCaller(name, only) {
+	return {
+		name,
+		type: only ? only.type : '',
+		to: recordRoute(only),
+		several: false,
+	}
 }
 
 /**

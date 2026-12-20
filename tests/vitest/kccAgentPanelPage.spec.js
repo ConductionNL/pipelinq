@@ -299,6 +299,34 @@ describe('the panel helpers', () => {
 		expect(panelItems(null)).toEqual([])
 	})
 
+	it('keeps a resolved name without a record when no single record matches', () => {
+		const none = { callerName: 'S. de Vries' }
+		const expected = { name: 'S. de Vries', type: '', to: null, several: false }
+		expect(callerOf(none)).toEqual(expected)
+		expect(callerOf({ ...none, inPipelinq: [] })).toEqual(expected)
+		expect(
+			callerOf({
+				...none,
+				inPipelinq: [
+					{ type: 'client', id: 'a', name: 'A' },
+					{ type: 'contact', id: 'b', name: 'B' },
+				],
+			}),
+		).toEqual(expected)
+	})
+
+	it('needs a register, a schema and an id for the OpenRegister link', () => {
+		const full = { register: 'r', schema: 's', id: 'i' }
+		expect(elsewhereUrl(full)).toContain('/apps/openregister/objects/r/s/i')
+		expect(elsewhereUrl({ ...full, url: ['/apps/x/y'] })).toContain(
+			'/apps/openregister/objects/r/s/i',
+		)
+		for (const key of ['register', 'schema', 'id']) {
+			expect(elsewhereUrl({ ...full, [key]: '' })).toBe('')
+		}
+		expect(elsewhereUrl(null)).toBe('')
+	})
+
 	it("opens the owning app's own page for a match elsewhere when OpenRegister answered one", () => {
 		expect(
 			elsewhereUrl({
