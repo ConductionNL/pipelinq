@@ -106,21 +106,9 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   audit are all unspecified
 	 */
 	public function resolveTenantId(?string $host, ?string $widgetTenant): string {
-		$host = strtolower(trim((string)$host));
-
-		if ($host !== '') {
-			$byDomain = $this->repository->findOneBy(self::SCHEMA, ['customDomain' => $host]);
-			if ($byDomain !== null) {
-				return (string)($byDomain['tenantId'] ?? self::DEFAULT_TENANT);
-			}
-
-			$subdomain = explode('.', $host)[0];
-			if ($subdomain !== '' && $subdomain !== $host) {
-				$bySubdomain = $this->repository->findOneBy(self::SCHEMA, ['subdomain' => $subdomain]);
-				if ($bySubdomain !== null) {
-					return (string)($bySubdomain['tenantId'] ?? self::DEFAULT_TENANT);
-				}
-			}
+		$byHost = $this->tenantByHost(host: strtolower(trim((string)$host)));
+		if ($byHost !== null) {
+			return $byHost;
 		}
 
 		if ($widgetTenant !== null && trim($widgetTenant) !== '') {
@@ -129,6 +117,32 @@ class PortalTenantService implements PortalTenantServiceInterface {
 
 		return self::DEFAULT_TENANT;
 	}//end resolveTenantId()
+
+	/**
+	 * The tenant id a hostname resolves to, by custom domain first and subdomain second, or null.
+	 *
+	 * @param string $host The lower-cased, trimmed request hostname.
+	 *
+	 * @return string|null The tenant id, or null when the host matches no tenant.
+	 * @spec exclude the portal backend has no owning requirement (see resolveTenantId)
+	 */
+	private function tenantByHost(string $host): ?string {
+		if ($host === '') {
+			return null;
+		}
+
+		$tenant = $this->repository->findOneBy(self::SCHEMA, ['customDomain' => $host]);
+		$subdomain = explode('.', $host)[0];
+		if ($tenant === null && $subdomain !== '' && $subdomain !== $host) {
+			$tenant = $this->repository->findOneBy(self::SCHEMA, ['subdomain' => $subdomain]);
+		}
+
+		if ($tenant === null) {
+			return null;
+		}
+
+		return (string)($tenant['tenantId'] ?? self::DEFAULT_TENANT);
+	}//end tenantByHost()
 
 	/**
 	 * Load a tenant's full config record, or null when it does not exist.

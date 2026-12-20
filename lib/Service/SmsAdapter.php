@@ -786,16 +786,28 @@ class SmsAdapter implements SmsAdapterInterface {
 			return null;
 		}
 
-		$row = $this->toArray(value: $found);
-		$isOwnInbound = ((string)($row['contactId'] ?? '') === $contactId
-			&& (string)($row['channel'] ?? '') === 'sms'
-			&& (string)($row['direction'] ?? '') === 'inbound');
-		if ($isOwnInbound === false) {
+		if ($this->isOwnInbound(row: $this->toArray(value: $found), contactId: $contactId) === false) {
 			return null;
 		}
 
 		return $messageId;
 	}//end verifiedInbound()
+
+	/**
+	 * Whether a stored message is an inbound SMS of this contact.
+	 *
+	 * @param array<string, mixed> $row       The stored message.
+	 * @param string               $contactId Contact UUID.
+	 *
+	 * @return bool True for this contact's own inbound SMS.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
+	 */
+	private function isOwnInbound(array $row, string $contactId): bool {
+		return (string)($row['contactId'] ?? '') === $contactId
+			&& (string)($row['channel'] ?? '') === 'sms'
+			&& (string)($row['direction'] ?? '') === 'inbound';
+	}//end isOwnInbound()
 
 	/**
 	 * Open a new conversation stamped with the inbound time, returning its id or '' when the save fails.

@@ -1381,26 +1381,37 @@ class PosTenderService implements PosTenderServiceInterface {
 			return $object;
 		}
 
-		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
+		if (is_object($object) === false) {
+			return [];
+		}
+
+		return ($this->objectPayload(object: $object) ?? (array)$object);
+	}//end toArray()
+
+	/**
+	 * An OR entity's payload: its jsonSerialize() array, else its getObject() array, else null.
+	 *
+	 * @param object $object The OR object.
+	 *
+	 * @return array<string, mixed>|null The payload, or null when it offers none.
+	 */
+	private function objectPayload(object $object): ?array {
+		if (method_exists($object, 'jsonSerialize') === true) {
 			$serialised = $object->jsonSerialize();
 			if (is_array($serialised) === true) {
 				return $serialised;
 			}
 		}
 
-		if (is_object($object) === true && method_exists($object, 'getObject') === true) {
+		if (method_exists($object, 'getObject') === true) {
 			$data = $object->getObject();
 			if (is_array($data) === true) {
 				return $data;
 			}
 		}
 
-		if (is_object($object) === true) {
-			return (array)$object;
-		}
-
-		return [];
-	}//end toArray()
+		return null;
+	}//end objectPayload()
 
 	/**
 	 * Extract the canonical UUID from an OR object envelope.

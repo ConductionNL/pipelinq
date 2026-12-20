@@ -137,23 +137,42 @@ class CallerResolver {
 				continue;
 			}
 
-			foreach ($this->read(register: $register, schema: $schema, filters: [], limit: self::SCAN_LIMIT, access: $access) as $row) {
-				$id = (string)($row['id'] ?? ($row['uuid'] ?? ''));
-				if ($id === '' || $this->hasNumber(row: $row, e164: $e164) === false) {
-					continue;
-				}
-
-				$matches[] = [
-					'type' => $type,
-					'id' => $id,
-					'name' => (string)($row['name'] ?? ''),
-					'openTickets' => $this->openTickets(register: $register, type: $type, id: $id, access: $access),
-				];
-			}
-		}//end foreach
+			$matches = array_merge(
+				$matches,
+				$this->matchesOfType(e164: $e164, read: ['register' => $register, 'schema' => $schema, 'type' => $type], access: $access)
+			);
+		}
 
 		return $matches;
 	}//end matches()
+
+	/**
+	 * The rows of one schema (clients or contacts) that have this number, each with its open tickets.
+	 *
+	 * @param string                                          $e164   The caller's number in E.164.
+	 * @param array{register: string, schema: string, type: string} $read   The register, the schema and its type.
+	 * @param array{rbac: bool, multitenancy: bool}           $access OpenRegister's access flags for every read.
+	 *
+	 * @return array<int, array{type: string, id: string, name: string, openTickets: array<int, array{id: string, title: string, status: string}>}>
+	 */
+	private function matchesOfType(string $e164, array $read, array $access): array {
+		$matches = [];
+		foreach ($this->read(register: $read['register'], schema: $read['schema'], filters: [], limit: self::SCAN_LIMIT, access: $access) as $row) {
+			$id = (string)($row['id'] ?? ($row['uuid'] ?? ''));
+			if ($id === '' || $this->hasNumber(row: $row, e164: $e164) === false) {
+				continue;
+			}
+
+			$matches[] = [
+				'type' => $read['type'],
+				'id' => $id,
+				'name' => (string)($row['name'] ?? ''),
+				'openTickets' => $this->openTickets(register: $read['register'], type: $read['type'], id: $id, access: $access),
+			];
+		}
+
+		return $matches;
+	}//end matchesOfType()
 
 	/**
 	 * The rows of other apps that carry the caller's phone number or one of their BSN/KVK numbers.

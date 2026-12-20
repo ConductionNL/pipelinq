@@ -476,6 +476,24 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 			return null;
 		}
 
+		$result = $this->acceptedTypes(rawTypes: $rawTypes);
+		if ($result === []) {
+			return null;
+		}
+
+		return array_values(array_unique($result));
+	}//end normaliseTypes()
+
+	/**
+	 * The accepted activity types a non-empty `types` parameter names, lower-cased, unknown ones dropped.
+	 *
+	 * @param mixed $rawTypes An array of types or a comma-separated string.
+	 *
+	 * @return array<int,string> The accepted types, possibly with repeats.
+	 *
+	 * @spec openspec/changes/archive/retrofit-2026-05-24-activity-timeline/tasks.md#task-1
+	 */
+	private function acceptedTypes(mixed $rawTypes): array {
 		if (is_array($rawTypes) === false) {
 			$rawTypes = explode(',', (string)$rawTypes);
 		}
@@ -489,12 +507,8 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 			}
 		}
 
-		if ($result === []) {
-			return null;
-		}
-
-		return array_values(array_unique($result));
-	}//end normaliseTypes()
+		return $result;
+	}//end acceptedTypes()
 
 	/**
 	 * Apply optional date range filtering to a normalised item.

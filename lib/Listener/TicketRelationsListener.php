@@ -209,11 +209,7 @@ class TicketRelationsListener extends TicketSaveListener {
 		}
 
 		$contract = $this->read(id: $id, register: self::CONTRACT_REGISTER, schema: self::CONTRACT_SCHEMA);
-		if ($contract === null
-			|| ($contract['direction'] ?? null) !== 'outbound'
-			|| in_array(($contract['status'] ?? 'draft'), ['draft', 'terminated'], true) === true
-			|| $this->isClientsCounterparty(client: $client, reference: ($contract['counterpartyReference'] ?? null)) === false
-		) {
+		if ($contract === null || $this->bindsClient(contract: $contract, client: $client) === false) {
 			return null;
 		}
 
@@ -224,6 +220,24 @@ class TicketRelationsListener extends TicketSaveListener {
 
 		return ['kind' => 'agreement', 'title' => $title, 'detail' => $this->text(value: ($contract['contractNumber'] ?? null))];
 	}//end agreementRelation()
+
+	/**
+	 * Whether a contract is a live customer contract (outbound, not draft or terminated) with this client.
+	 *
+	 * @param array<string, mixed> $contract The shillinq contract.
+	 * @param string               $client   The ticket's client uuid.
+	 *
+	 * @return bool True when the contract governs the client's tickets.
+	 */
+	private function bindsClient(array $contract, string $client): bool {
+		if (($contract['direction'] ?? null) !== 'outbound'
+			|| in_array(($contract['status'] ?? 'draft'), ['draft', 'terminated'], true) === true
+		) {
+			return false;
+		}
+
+		return $this->isClientsCounterparty(client: $client, reference: ($contract['counterpartyReference'] ?? null));
+	}//end bindsClient()
 
 	/**
 	 * Whether an address book reference names the ticket's own client.

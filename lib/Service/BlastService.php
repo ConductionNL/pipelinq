@@ -865,6 +865,20 @@ class BlastService implements BlastServiceInterface {
 			return 'Choose a segment or a mailing list';
 		}
 
+		return $this->audienceExistsRefusal(segmentId: $segmentId, listId: $listId);
+	}//end validateAudience()
+
+	/**
+	 * The refusal when the one named audience (a mailing list, else a segment) does not exist, or null.
+	 *
+	 * @param string $segmentId The trimmed segment id, '' when a list is named.
+	 * @param string $listId    The trimmed mailing list id, '' when a segment is named.
+	 *
+	 * @return string|null Error message, or null when the audience exists.
+	 *
+	 * @spec openspec/specs/marketing-blast/spec.md#requirement-a-blast-may-target-a-mailing-list
+	 */
+	private function audienceExistsRefusal(string $segmentId, string $listId): ?string {
 		if ($listId !== '') {
 			if ($this->loadOne(id: $listId, schemaSlug: $this->getMailingListSchemaSlug()) === null) {
 				return 'Invalid mailing list';
@@ -878,7 +892,7 @@ class BlastService implements BlastServiceInterface {
 		}
 
 		return null;
-	}//end validateAudience()
+	}//end audienceExistsRefusal()
 
 	/**
 	 * Resolve the MailingList schema slug from app config.

@@ -99,20 +99,37 @@ class RapportageService implements RapportageServiceInterface {
 				continue;
 			}
 
-			if (isset($buckets[$stage]) === false) {
-				$buckets[$stage] = ['stage' => $stage, 'count' => 0, 'totalValue' => 0.0, 'weightedValue' => 0.0];
-			}
-
-			$buckets[$stage]['count']++;
-			$buckets[$stage]['totalValue'] += (float)($lead['value'] ?? 0);
-			$buckets[$stage]['weightedValue'] += $this->winChanceWeightedValue(
+			$buckets[$stage] = $this->withLead(
+				bucket: ($buckets[$stage] ?? ['stage' => $stage, 'count' => 0, 'totalValue' => 0.0, 'weightedValue' => 0.0]),
 				lead: $lead,
-				stageChance: $this->stageChanceOf(lead: $lead, chances: $chances)
+				chances: $chances
 			);
 		}
 
 		return array_values($buckets);
 	}//end getStageValues()
+
+	/**
+	 * A stage bucket with one more lead counted: its value and its win-chance weighted value added.
+	 *
+	 * @param array{stage: string, count: int, totalValue: float, weightedValue: float} $bucket  The stage's bucket so far.
+	 * @param array<string, mixed>                                                     $lead    The lead in that stage.
+	 * @param array<string, array<string, float>>                                      $chances The chances from stageChances().
+	 *
+	 * @return array{stage: string, count: int, totalValue: float, weightedValue: float} The bucket.
+	 *
+	 * @spec openspec/specs/commercial-dashboard/spec.md
+	 */
+	private function withLead(array $bucket, array $lead, array $chances): array {
+		$bucket['count']++;
+		$bucket['totalValue'] += (float)($lead['value'] ?? 0);
+		$bucket['weightedValue'] += $this->winChanceWeightedValue(
+			lead: $lead,
+			stageChance: $this->stageChanceOf(lead: $lead, chances: $chances)
+		);
+
+		return $bucket;
+	}//end withLead()
 
 	/**
 	 * Source performance: total / won / conversion / avg-won-value per source.

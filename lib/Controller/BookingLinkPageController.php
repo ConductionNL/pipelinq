@@ -135,10 +135,7 @@ class BookingLinkPageController extends Controller {
 	#[BruteForceProtection(action: PublicBookingLinkController::THROTTLE_ACTION)]
 	public function book(string $token): TemplateResponse {
 		$start = (string)$this->request->getParam('start', '');
-		$booker = [];
-		foreach (['name', 'email', 'subject', 'channel'] as $field) {
-			$booker[$field] = (string)$this->request->getParam($field, '');
-		}
+		$booker = $this->bookerFields();
 
 		$chosen = $this->bookings->offered(token: $token, start: $start);
 		$outcome = $this->bookings->book(token: $token, start: $start, booker: $booker);
@@ -151,34 +148,61 @@ class BookingLinkPageController extends Controller {
 			return $this->invalid();
 		}
 
+		[$state, $extra] = $this->outcomeView(outcome: $outcome, chosen: $chosen, zone: $calendar['zone'], booker: $booker);
+		return $this->page(state: $state, token: $token, calendar: $calendar, extra: $extra);
+	}//end book()
+
+	/**
+	 * What the booker filled in on the form: `name`, `email`, `subject` and `channel`.
+	 *
+	 * @return array<string, string> The fields, '' for one left empty.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
+	 */
+	private function bookerFields(): array {
+		$booker = [];
+		foreach (['name', 'email', 'subject', 'channel'] as $field) {
+			$booker[$field] = (string)$this->request->getParam($field, '');
+		}
+
+		return $booker;
+	}//end bookerFields()
+
+	/**
+	 * The page state and extras a booking outcome shows: done, the form again, or the week with a notice.
+	 *
+	 * @param string                    $outcome The BookingLinkService outcome.
+	 * @param array<string, mixed>|null $chosen  The offered slot that was chosen, or null.
+	 * @param string                    $zone    The week's time zone.
+	 * @param array<string, string>     $booker  What the booker entered.
+	 *
+	 * @return array{0: string, 1: array<string, mixed>} The state and the extras for page().
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
+	 */
+	private function outcomeView(string $outcome, ?array $chosen, string $zone, array $booker): array {
 		if ($outcome === BookingLinkService::BOOKED && $chosen !== null) {
-			$view = ['slot' => $this->text->slot(slot: $chosen, zone: $calendar['zone'])];
-			return $this->page(state: 'done', token: $token, calendar: $calendar, extra: $view);
+			return ['done', ['slot' => $this->text->slot(slot: $chosen, zone: $zone)]];
 		}
 
 		if ($outcome === BookingLinkService::INVALID && $chosen !== null) {
-			return $this->page(
-				state: 'form',
-				token: $token,
-				calendar: $calendar,
-				extra: [
-					'slot' => $this->text->slot(slot: $chosen, zone: $calendar['zone']),
+			return [
+				'form',
+				[
+					'slot' => $this->text->slot(slot: $chosen, zone: $zone),
 					'notice' => $this->text->notice(key: BookingLinkText::INCOMPLETE),
 					'entered' => $booker,
 					'status' => Http::STATUS_BAD_REQUEST,
-				]
-			);
+				],
+			];
 		}
 
-		$notice = $this->text->notice(key: BookingLinkText::TAKEN);
-		$status = Http::STATUS_CONFLICT;
 		if ($outcome === BookingLinkService::NO_CALENDAR) {
-			$notice = $this->text->notice(key: BookingLinkText::UNAVAILABLE);
-			$status = Http::STATUS_SERVICE_UNAVAILABLE;
+			return ['week', ['notice' => $this->text->notice(key: BookingLinkText::UNAVAILABLE), 'status' => Http::STATUS_SERVICE_UNAVAILABLE]];
 		}
 
-		return $this->page(state: 'week', token: $token, calendar: $calendar, extra: ['notice' => $notice, 'status' => $status]);
-	}//end book()
+		return ['week', ['notice' => $this->text->notice(key: BookingLinkText::TAKEN), 'status' => Http::STATUS_CONFLICT]];
+	}//end outcomeView()
 
 	/**
 	 * The page for a link nobody holds; counts towards brute-force throttling.
