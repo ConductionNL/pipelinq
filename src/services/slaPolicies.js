@@ -251,23 +251,46 @@ export function policyChanges(before, after) {
 	}
 	const old = comparable(before)
 	const now = comparable(after)
-	for (const kind of new Set([
-		...Object.keys(old.targets),
-		...Object.keys(now.targets),
-	])) {
-		const from = old.targets[kind] ?? ''
-		const to = now.targets[kind] ?? ''
-		if (from !== to) {
-			changes.push({ field: kind, from, to })
-		}
-	}
-	for (const step of old.steps.filter((s) => !now.steps.includes(s))) {
-		changes.push({ field: 'escalation', from: step, to: '' })
-	}
-	for (const step of now.steps.filter((s) => !old.steps.includes(s))) {
-		changes.push({ field: 'escalation', from: '', to: step })
-	}
-	return changes
+	return [
+		...changes,
+		...targetChanges(old.targets, now.targets),
+		...stepChanges(old.steps, now.steps),
+	]
+}
+
+/**
+ * Each target kind whose duration differs between two versions.
+ *
+ * @param {object} oldTargets Duration per kind, before.
+ * @param {object} newTargets Duration per kind, after.
+ * @return {Array<{field: string, from: string, to: string}>} The changes.
+ */
+function targetChanges(oldTargets, newTargets) {
+	const kinds = new Set([...Object.keys(oldTargets), ...Object.keys(newTargets)])
+	return [...kinds]
+		.map((kind) => ({
+			field: kind,
+			from: oldTargets[kind] ?? '',
+			to: newTargets[kind] ?? '',
+		}))
+		.filter((change) => change.from !== change.to)
+}
+
+/**
+ * The escalation steps removed, then the ones added.
+ *
+ * @param {Array<string>} oldSteps The steps before.
+ * @param {Array<string>} newSteps The steps after.
+ * @return {Array<{field: string, from: string, to: string}>} The changes.
+ */
+function stepChanges(oldSteps, newSteps) {
+	const removed = oldSteps
+		.filter((step) => !newSteps.includes(step))
+		.map((step) => ({ field: 'escalation', from: step, to: '' }))
+	const added = newSteps
+		.filter((step) => !oldSteps.includes(step))
+		.map((step) => ({ field: 'escalation', from: '', to: step }))
+	return [...removed, ...added]
 }
 
 /**
