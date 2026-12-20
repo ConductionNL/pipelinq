@@ -943,30 +943,32 @@ class ComplianceService implements ComplianceServiceInterface {
 	 * @param array<string, mixed> $payload Entity payload.
 	 *
 	 * @return string Identifier or empty string.
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Ordered fallback lookup over id keys; extraction adds no clarity.
 	 */
 	private function extractObjectId(array $payload): string {
-		foreach (['id', 'uuid', 'slug'] as $key) {
-			if (isset($payload[$key]) === true && is_scalar($payload[$key]) === true) {
-				$value = (string)$payload[$key];
-				if ($value !== '') {
-					return $value;
-				}
-			}
+		$own = $this->firstFilled(fields: $payload, keys: ['id', 'uuid', 'slug']);
+		if ($own !== '' || is_array($payload['@self'] ?? null) === false) {
+			return $own;
 		}
 
-		if (isset($payload['@self']) === true && is_array($payload['@self']) === true) {
-			foreach (['uuid', 'id', 'slug'] as $key) {
-				if (isset($payload['@self'][$key]) === true && is_scalar($payload['@self'][$key]) === true) {
-					$value = (string)$payload['@self'][$key];
-					if ($value !== '') {
-						return $value;
-					}
-				}
+		return $this->firstFilled(fields: $payload['@self'], keys: ['uuid', 'id', 'slug']);
+	}//end extractObjectId()
+
+	/**
+	 * The first of the keys whose value is a non-empty scalar, as a string.
+	 *
+	 * @param array<array-key, mixed> $fields The fields.
+	 * @param list<string>            $keys   The keys, in order.
+	 *
+	 * @return string The value, or '' when none holds one.
+	 */
+	private function firstFilled(array $fields, array $keys): string {
+		foreach ($keys as $key) {
+			$value = $fields[$key] ?? null;
+			if (is_scalar($value) === true && (string)$value !== '') {
+				return (string)$value;
 			}
 		}
 
 		return '';
-	}//end extractObjectId()
+	}//end firstFilled()
 }//end class
