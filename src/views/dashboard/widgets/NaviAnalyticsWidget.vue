@@ -19,7 +19,10 @@
 -->
 <template>
 	<div class="navi-widget">
-		<div v-if="messages.length || loading || error" class="navi-widget__history" aria-live="polite">
+		<div
+			v-if="messages.length || loading || error"
+			class="navi-widget__history"
+			aria-live="polite">
 			<div
 				v-for="(msg, idx) in messages"
 				:key="idx"
@@ -82,7 +85,12 @@
 				v-model="query"
 				type="text"
 				class="navi-widget__input"
-				:placeholder="t('pipelinq', 'Which category took longest to resolve this month?')">
+				:placeholder="
+					t(
+						'pipelinq',
+						'Which category took longest to resolve this month?',
+					)
+				" />
 			<NcButton
 				variant="tertiary"
 				type="submit"

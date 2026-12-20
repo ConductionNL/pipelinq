@@ -27,7 +27,16 @@ function stub(name) {
 	return {
 		name,
 		inheritAttrs: false,
-		props: ['modelValue', 'options', 'disabled', 'error', 'helperText', 'name', 'label', 'inputLabel'],
+		props: [
+			'modelValue',
+			'options',
+			'disabled',
+			'error',
+			'helperText',
+			'name',
+			'label',
+			'inputLabel',
+		],
 		emits: ['update:modelValue', 'click', 'closing'],
 		render() {
 			return h('div', { 'data-stub': name }, [
@@ -59,10 +68,14 @@ vi.mock('@nextcloud/vue', () => ({
 const t = (app, text) => text
 globalThis.t = t
 
-const { default: CashShiftDropDialog } = await import('../../src/modals/CashShiftDropDialog.vue')
-const { default: CommitJustificationModal } = await import('../../src/modals/CommitJustificationModal.vue')
-const { default: BrpDoelbindingModal } = await import('../../src/modals/BrpDoelbindingModal.vue')
-const { default: KeywordTargetConfirmModal } = await import('../../src/modals/KeywordTargetConfirmModal.vue')
+const { default: CashShiftDropDialog } =
+	await import('../../src/modals/CashShiftDropDialog.vue')
+const { default: CommitJustificationModal } =
+	await import('../../src/modals/CommitJustificationModal.vue')
+const { default: BrpDoelbindingModal } =
+	await import('../../src/modals/BrpDoelbindingModal.vue')
+const { default: KeywordTargetConfirmModal } =
+	await import('../../src/modals/KeywordTargetConfirmModal.vue')
 
 /**
  * Mount with the translation helper.
@@ -91,28 +104,40 @@ beforeEach(() => {
 })
 
 describe('CashShiftDropDialog', () => {
-	it.each(['', 'abc', '0', '-5'])('refuses the amount %p and says why', async (amount) => {
-		const w = mountIt(CashShiftDropDialog)
-		await all(w, 'NcTextField')[0].vm.$emit('update:modelValue', amount)
+	it.each(['', 'abc', '0', '-5'])(
+		'refuses the amount %p and says why',
+		async (amount) => {
+			const w = mountIt(CashShiftDropDialog)
+			await all(w, 'NcTextField')[0].vm.$emit('update:modelValue', amount)
 
-		await all(w, 'NcButton')[1].vm.$emit('click')
+			await all(w, 'NcButton')[1].vm.$emit('click')
 
-		expect(w.emitted('confirm')).toBeUndefined()
-		const field = all(w, 'NcTextField')[0]
-		expect(field.props('error')).toBe(true)
-		expect(field.props('helperText')).toBe('Enter an amount greater than zero')
-	})
+			expect(w.emitted('confirm')).toBeUndefined()
+			const field = all(w, 'NcTextField')[0]
+			expect(field.props('error')).toBe(true)
+			expect(field.props('helperText')).toBe(
+				'Enter an amount greater than zero',
+			)
+		},
+	)
 
 	it('records the amount and the chosen reason', async () => {
 		const w = mountIt(CashShiftDropDialog)
 		const select = all(w, 'NcSelect')[0]
-		expect(select.props('options').map((o) => o.id)).toEqual(['manager-deposit', 'bank-run', 'security-removal', 'other'])
+		expect(select.props('options').map((o) => o.id)).toEqual([
+			'manager-deposit',
+			'bank-run',
+			'security-removal',
+			'other',
+		])
 
 		await all(w, 'NcTextField')[0].vm.$emit('update:modelValue', '125.50')
 		await select.vm.$emit('update:modelValue', select.props('options')[1])
 		await all(w, 'NcButton')[1].vm.$emit('click')
 
-		expect(w.emitted('confirm')).toEqual([[{ amount: 125.5, reason: 'bank-run' }]])
+		expect(w.emitted('confirm')).toEqual([
+			[{ amount: 125.5, reason: 'bank-run' }],
+		])
 		expect(all(w, 'NcTextField')[0].props('helperText')).toBe('')
 	})
 
@@ -141,9 +166,14 @@ describe('CommitJustificationModal', () => {
 		await save().vm.$emit('click')
 		expect(w.emitted('save')).toBeUndefined()
 		expect(all(w, 'NcTextArea')[0].props('error')).toBe(true)
-		expect(all(w, 'NcTextArea')[0].props('helperText')).toBe('Please enter at least 10 characters.')
+		expect(all(w, 'NcTextArea')[0].props('helperText')).toBe(
+			'Please enter at least 10 characters.',
+		)
 
-		await all(w, 'NcTextArea')[0].vm.$emit('update:modelValue', '  Contract draft signed  ')
+		await all(w, 'NcTextArea')[0].vm.$emit(
+			'update:modelValue',
+			'  Contract draft signed  ',
+		)
 		expect(save().props('disabled')).toBe(false)
 		expect(all(w, 'NcTextArea')[0].props('error')).toBe(false)
 		await save().vm.$emit('click')
@@ -186,7 +216,10 @@ describe('BrpDoelbindingModal', () => {
 
 		await all(w, 'NcSelect')[0].vm.$emit('update:modelValue', 'VOG-screening')
 		expect(retrieve().props('disabled')).toBe(true)
-		await all(w, 'NcSelect')[1].vm.$emit('update:modelValue', 'Rechtmatig belang')
+		await all(w, 'NcSelect')[1].vm.$emit(
+			'update:modelValue',
+			'Rechtmatig belang',
+		)
 		expect(retrieve().props('disabled')).toBe(false)
 	})
 
@@ -207,23 +240,32 @@ describe('BrpDoelbindingModal', () => {
 			'Rechtmatig belang',
 			'Overig',
 		])
-		expect(bindings.props('options')[1].label).toBe('GDPR art. 6(1)(e) (public task)')
+		expect(bindings.props('options')[1].label).toBe(
+			'GDPR art. 6(1)(e) (public task)',
+		)
 	})
 
 	it('adds a note of twenty characters or more to the reason, and the VOG flag', async () => {
 		const w = mountIt(BrpDoelbindingModal)
 		await choose(w, 'Overig', 'AVG art. 6 lid 1 sub e')
-		await all(w, 'NcTextArea')[0].vm.$emit('update:modelValue', 'Inzage gevraagd door betrokkene')
+		await all(w, 'NcTextArea')[0].vm.$emit(
+			'update:modelValue',
+			'Inzage gevraagd door betrokkene',
+		)
 		await all(w, 'NcCheckboxRadioSwitch')[0].vm.$emit('update:modelValue', true)
 
 		await w.find('form').trigger('submit')
 
-		expect(w.emitted('submit')).toEqual([[{
-			verzoekreden: 'Overig — Inzage gevraagd door betrokkene',
-			purposeBinding: 'AVG art. 6 lid 1 sub e',
-			basis: 'AVG art. 6 lid 1 sub e',
-			vogScreening: true,
-		}]])
+		expect(w.emitted('submit')).toEqual([
+			[
+				{
+					verzoekreden: 'Overig — Inzage gevraagd door betrokkene',
+					purposeBinding: 'AVG art. 6 lid 1 sub e',
+					basis: 'AVG art. 6 lid 1 sub e',
+					vogScreening: true,
+				},
+			],
+		])
 	})
 
 	it('leaves a shorter note out of the reason', async () => {
@@ -248,29 +290,37 @@ describe('KeywordTargetConfirmModal', () => {
 	it('starts on use more with the proposal top page, and confirms the choice', async () => {
 		axiosMock.post.mockResolvedValue({ data: {} })
 		const w = mountIt(KeywordTargetConfirmModal, {
-			proposal: { query: '  woo verzoek  ', topPage: 'https://gemeente.nl/woo' },
+			proposal: {
+				query: '  woo verzoek  ',
+				topPage: 'https://gemeente.nl/woo',
+			},
 			kind: 'striking-distance',
 		})
 
 		expect(w.find('.keyword-confirm__term').text()).toBe('woo verzoek')
 		const [status, intent] = all(w, 'NcSelect')
 		expect(status.props('modelValue').id).toBe('use-more')
-		expect(all(w, 'NcTextField')[0].props('modelValue')).toBe('https://gemeente.nl/woo')
+		expect(all(w, 'NcTextField')[0].props('modelValue')).toBe(
+			'https://gemeente.nl/woo',
+		)
 
 		await intent.vm.$emit('update:modelValue', intent.props('options')[3])
 		await all(w, 'NcTextArea')[0].vm.$emit('update:modelValue', 'Top 3 halen')
 		await all(w, 'NcButton')[1].vm.$emit('click')
 		await flushPromises()
 
-		expect(axiosMock.post).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/marketing/keyword-targets', {
-			term: 'woo verzoek',
-			status: 'use-more',
-			proposalKind: 'striking-distance',
-			intent: 'transactional',
-			targetPageRef: 'https://gemeente.nl/woo',
-			property: '',
-			notes: 'Top 3 halen',
-		})
+		expect(axiosMock.post).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/marketing/keyword-targets',
+			{
+				term: 'woo verzoek',
+				status: 'use-more',
+				proposalKind: 'striking-distance',
+				intent: 'transactional',
+				targetPageRef: 'https://gemeente.nl/woo',
+				property: '',
+				notes: 'Top 3 halen',
+			},
+		)
 		expect(w.emitted('confirmed')).toEqual([['woo verzoek']])
 	})
 
@@ -282,7 +332,9 @@ describe('KeywordTargetConfirmModal', () => {
 	})
 
 	it('shows the server error, or a general one, and stays open', async () => {
-		axiosMock.post.mockRejectedValueOnce({ response: { data: { error: 'Target exists' } } })
+		axiosMock.post.mockRejectedValueOnce({
+			response: { data: { error: 'Target exists' } },
+		})
 		axiosMock.post.mockRejectedValueOnce(new Error('offline'))
 		const w = mountIt(KeywordTargetConfirmModal, { proposal: { term: 'afval' } })
 
@@ -292,7 +344,9 @@ describe('KeywordTargetConfirmModal', () => {
 
 		await all(w, 'NcButton')[1].vm.$emit('click')
 		await flushPromises()
-		expect(w.find('[role="alert"]').text()).toBe('The keyword target could not be added.')
+		expect(w.find('[role="alert"]').text()).toBe(
+			'The keyword target could not be added.',
+		)
 		expect(w.emitted('confirmed')).toBeUndefined()
 		expect(all(w, 'NcButton')[1].props('disabled')).toBe(false)
 

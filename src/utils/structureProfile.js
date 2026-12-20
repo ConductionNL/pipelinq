@@ -349,39 +349,9 @@ export function buildProfiledManifest(
 	context = {},
 ) {
 	const file = profileFile || {}
-	const layout = {}
-	for (const key of LAYOUT_KEYS) {
-		if (file[key] !== undefined) {
-			layout[key] = file[key]
-		}
-	}
-
-	const profileMenu = Array.isArray(file.menu) ? file.menu : []
-	const profiledBase =
-		profileMenu.length > 0
-			? {
-					...base,
-					// Copies, because buildManifest merges into the entries it is
-					// given and the profile file is a shared module object.
-					menu: [
-						...profileMenu.map((entry) => ({ ...entry })),
-						...(base.menu || []),
-					],
-				}
-			: base
-
-	const builtPages = buildManifest(profiledBase, fragments, layout)
-	const built =
-		file.nav && typeof file.nav === 'object'
-			? {
-					...builtPages,
-					nav: {
-						...(builtPages.nav || {}),
-						...resolveNavPlaceholders(file.nav, context.theming ?? null),
-					},
-				}
-			: builtPages
-
+	const profiledBase = withProfileMenu(base, file)
+	const builtPages = buildManifest(profiledBase, fragments, profileLayout(file))
+	const built = withProfileNav(builtPages, file, context)
 	const withDefaults = applyPageDefaults(
 		applyProfileTours(built, file.tours),
 		file.pageDefaults,
@@ -390,7 +360,79 @@ export function buildProfiledManifest(
 	if (overlays.length === 0) {
 		return withDefaults
 	}
-	const pages = [...(withDefaults.pages || [])]
+	return {
+		...withDefaults,
+		pages: applyOverlays(withDefaults.pages || [], overlays),
+	}
+}
+
+/**
+ * The layout keys a profile file sets.
+ *
+ * @param {object} file The profile's layout file.
+ * @return {object} The layout passed to `buildManifest`.
+ */
+function profileLayout(file) {
+	const layout = {}
+	for (const key of LAYOUT_KEYS) {
+		if (file[key] !== undefined) {
+			layout[key] = file[key]
+		}
+	}
+	return layout
+}
+
+/**
+ * Put a profile's own menu entries before the bundled menu.
+ *
+ * Entries are copied, because buildManifest merges into the entries it is
+ * given and the profile file is a shared module object.
+ *
+ * @param {object} base The bundled manifest.
+ * @param {object} file The profile's layout file.
+ * @return {object} `base` itself when the profile has no menu.
+ */
+function withProfileMenu(base, file) {
+	const profileMenu = Array.isArray(file.menu) ? file.menu : []
+	if (profileMenu.length === 0) {
+		return base
+	}
+	return {
+		...base,
+		menu: [...profileMenu.map((entry) => ({ ...entry })), ...(base.menu || [])],
+	}
+}
+
+/**
+ * Merge a profile's `nav` block over the built manifest's nav.
+ *
+ * @param {object} builtPages The built manifest.
+ * @param {object} file The profile's layout file.
+ * @param {object} context `{ theming }` for the nav placeholders.
+ * @return {object} `builtPages` itself when the profile has no nav object.
+ */
+function withProfileNav(builtPages, file, context) {
+	if (!file.nav || typeof file.nav !== 'object') {
+		return builtPages
+	}
+	return {
+		...builtPages,
+		nav: {
+			...(builtPages.nav || {}),
+			...resolveNavPlaceholders(file.nav, context.theming ?? null),
+		},
+	}
+}
+
+/**
+ * Apply page overlays in order, skipping and reporting unknown pages.
+ *
+ * @param {Array<object>} manifestPages The built manifest's pages.
+ * @param {Array<object>} overlays The profile's page overlays.
+ * @return {Array<object>} A new pages array.
+ */
+function applyOverlays(manifestPages, overlays) {
+	const pages = [...manifestPages]
 	for (const overlay of overlays) {
 		const at = pages.findIndex((page) => page.id === overlay?.id)
 		if (at === -1) {
@@ -402,7 +444,7 @@ export function buildProfiledManifest(
 		}
 		pages[at] = applyPageOverlay(pages[at], overlay)
 	}
-	return { ...withDefaults, pages }
+	return pages
 }
 
 /**
@@ -454,7 +496,11 @@ export function applyProfileTours(built, tours) {
  * @spec openspec/specs/navigation-ia/spec.md#REQ-NIA-101
  */
 function defaultFor(key, value, config) {
-	if (key === 'headerButtons' && config.showAdd === false && Array.isArray(value)) {
+	if (
+		key === 'headerButtons'
+		&& config.showAdd === false
+		&& Array.isArray(value)
+	) {
 		return value.filter((button) => button?.action !== 'add')
 	}
 	return value

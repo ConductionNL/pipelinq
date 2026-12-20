@@ -51,7 +51,14 @@ export function ticketBody(ticket, values) {
  * @return {Record<string, (scope?: {item?: object}) => Promise<boolean>>} The handlers.
  * @spec openspec/changes/screens-inloop-resource-board/specs/appointment-booking/spec.md
  */
-export function createWalkInHandlers({ generateUrl, http, showSuccess, showError, translate, now = () => new Date() }) {
+export function createWalkInHandlers({
+	generateUrl,
+	http,
+	showSuccess,
+	showError,
+	translate,
+	now = () => new Date(),
+}) {
 	/**
 	 * Write new values onto a ticket.
 	 *
@@ -68,7 +75,12 @@ export function createWalkInHandlers({ generateUrl, http, showSuccess, showError
 		try {
 			await http.put(generateUrl(walkInPath(id)), ticketBody(ticket, values))
 		} catch {
-			showError(translate('pipelinq', 'Could not update the ticket. Please try again.'))
+			showError(
+				translate(
+					'pipelinq',
+					'Could not update the ticket. Please try again.',
+				),
+			)
 			return false
 		}
 		showSuccess(done)
@@ -76,22 +88,33 @@ export function createWalkInHandlers({ generateUrl, http, showSuccess, showError
 	}
 
 	return {
-		walkInCall: (scope = {}) => update(scope.item, { status: 'called' }, translate('pipelinq', 'Customer called.')),
-		walkInServe: (scope = {}) => update(
-			scope.item,
-			{ status: 'served', actualServedAt: now().toISOString() },
-			translate('pipelinq', 'Customer helped.'),
-		),
-		walkInAbandon: (scope = {}) => update(
-			scope.item,
-			{ status: 'abandoned', leftAt: now().toISOString() },
-			translate('pipelinq', 'Marked as left.'),
-		),
+		walkInCall: (scope = {}) =>
+			update(
+				scope.item,
+				{ status: 'called' },
+				translate('pipelinq', 'Customer called.'),
+			),
+		walkInServe: (scope = {}) =>
+			update(
+				scope.item,
+				{ status: 'served', actualServedAt: now().toISOString() },
+				translate('pipelinq', 'Customer helped.'),
+			),
+		walkInAbandon: (scope = {}) =>
+			update(
+				scope.item,
+				{ status: 'abandoned', leftAt: now().toISOString() },
+				translate('pipelinq', 'Marked as left.'),
+			),
 		walkInCallNext: async () => {
 			let next
 			try {
 				const response = await http.get(generateUrl(walkInPath()), {
-					params: { status: 'waiting', _order: { arrivedAt: 'asc' }, _limit: 1 },
+					params: {
+						status: 'waiting',
+						_order: { arrivedAt: 'asc' },
+						_limit: 1,
+					},
 				})
 				next = response?.data?.results?.[0] || null
 			} catch {
@@ -103,9 +126,10 @@ export function createWalkInHandlers({ generateUrl, http, showSuccess, showError
 				return false
 			}
 			const number = Number(next.queueNumber) || 0
-			const done = number > 0
-				? translate('pipelinq', 'Number {number} called.', { number })
-				: translate('pipelinq', 'Customer called.')
+			const done =
+				number > 0
+					? translate('pipelinq', 'Number {number} called.', { number })
+					: translate('pipelinq', 'Customer called.')
 			return update(next, { status: 'called' }, done)
 		},
 	}

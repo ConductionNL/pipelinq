@@ -20,7 +20,13 @@ export const FLOW_NAME = 'Route incoming tickets'
 export const FLOW_APP = 'pipelinq'
 export const TABLE_NODE_TYPE = 'openregister.decision-table'
 export const CATCH_ALL_ID = 'everything-else'
-export const INPUTS = ['channel', 'fromAddress', 'fromDomain', 'mailbox', 'clientSegment']
+export const INPUTS = [
+	'channel',
+	'fromAddress',
+	'fromDomain',
+	'mailbox',
+	'clientSegment',
+]
 export const OUTPUTS = ['category', 'priority']
 export const CHANNELS = ['email', 'whatsapp', 'sms', 'facebook', 'instagram']
 export const PRIORITIES = ['low', 'normal', 'high', 'urgent']
@@ -92,7 +98,9 @@ export function valueFromCell(cell) {
  * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 export function cellFromValue(name, value) {
-	let text = String(value ?? '').trim().replaceAll('"', '')
+	let text = String(value ?? '')
+		.trim()
+		.replaceAll('"', '')
 	if (LOWER_CASE.includes(name)) {
 		text = text.toLowerCase()
 	}
@@ -108,8 +116,12 @@ export function cellFromValue(name, value) {
  * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 export function rowsFromTable(table) {
-	const inputs = Array.isArray(table?.inputs) ? table.inputs.map((input) => input?.name) : INPUTS
-	const outputs = Array.isArray(table?.outputs) ? table.outputs.map((output) => output?.name) : OUTPUTS
+	const inputs = Array.isArray(table?.inputs)
+		? table.inputs.map((input) => input?.name)
+		: INPUTS
+	const outputs = Array.isArray(table?.outputs)
+		? table.outputs.map((output) => output?.name)
+		: OUTPUTS
 	const rules = Array.isArray(table?.rules) ? table.rules : []
 
 	return rules
@@ -155,7 +167,10 @@ export function tableFromRows(rows, base = {}) {
 		return {
 			id,
 			inputEntries: INPUTS.map((name) => cellFromValue(name, row[name])),
-			outputEntries: [String(row.category ?? '').trim(), PRIORITIES.includes(row.priority) ? row.priority : 'normal'],
+			outputEntries: [
+				String(row.category ?? '').trim(),
+				PRIORITIES.includes(row.priority) ? row.priority : 'normal',
+			],
 		}
 	})
 
@@ -201,7 +216,11 @@ export function rowProblems(rows) {
  * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 export function findRoutingFlow(flows) {
-	return (Array.isArray(flows) ? flows : []).find((flow) => flow?.name === FLOW_NAME && flow?.app === FLOW_APP) ?? null
+	return (
+		(Array.isArray(flows) ? flows : []).find(
+			(flow) => flow?.name === FLOW_NAME && flow?.app === FLOW_APP,
+		) ?? null
+	)
 }
 
 /**
@@ -213,7 +232,9 @@ export function findRoutingFlow(flows) {
  * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 export function tableOf(flow) {
-	const node = (Array.isArray(flow?.nodes) ? flow.nodes : []).find((candidate) => candidate?.type === TABLE_NODE_TYPE)
+	const node = (Array.isArray(flow?.nodes) ? flow.nodes : []).find(
+		(candidate) => candidate?.type === TABLE_NODE_TYPE,
+	)
 	return node?.config?.table ?? null
 }
 
@@ -231,7 +252,13 @@ export function nodesWithRows(flow, rows) {
 		if (node?.type !== TABLE_NODE_TYPE) {
 			return node
 		}
-		return { ...node, config: { ...node.config, table: tableFromRows(rows, node.config?.table ?? {}) } }
+		return {
+			...node,
+			config: {
+				...node.config,
+				table: tableFromRows(rows, node.config?.table ?? {}),
+			},
+		}
 	})
 }
 

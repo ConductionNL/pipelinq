@@ -92,7 +92,9 @@ export function composeUrl(email, mail) {
 	if (!mail.enabled) {
 		return mailto
 	}
-	return mail.generateUrl('/apps/mail/compose') + '?uri=' + encodeURIComponent(mailto)
+	return (
+		mail.generateUrl('/apps/mail/compose') + '?uri=' + encodeURIComponent(mailto)
+	)
 }
 
 /**
@@ -107,7 +109,9 @@ function mailtoUrl(email) {
 	if (email.body) {
 		query.push('body=' + encodeURIComponent(email.body))
 	}
-	return 'mailto:'
+	return (
+		'mailto:'
 		+ encodeURIComponent(email.address || '').replace(/%40/g, '@')
 		+ (query.length ? '?' + query.join('&') : '')
+	)
 }

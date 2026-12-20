@@ -33,7 +33,9 @@ describe('getStaleThreshold', () => {
 		expect(utils.getStaleThreshold({})).toBe(14)
 		expect(utils.getStaleThreshold({ lead_stale_threshold_days: '0' })).toBe(14)
 		expect(utils.getStaleThreshold({ lead_stale_threshold_days: -3 })).toBe(14)
-		expect(utils.getStaleThreshold({ lead_stale_threshold_days: 'soon' })).toBe(14)
+		expect(utils.getStaleThreshold({ lead_stale_threshold_days: 'soon' })).toBe(
+			14,
+		)
 	})
 })
 
@@ -54,18 +56,32 @@ describe('isStale', () => {
 
 describe('getOverdueDays', () => {
 	it('counts whole days past the expected close date', () => {
-		expect(utils.getOverdueDays({ expectedCloseDate: '2026-06-10T00:00:00Z', stage: 'open' })).toBe(5)
+		expect(
+			utils.getOverdueDays({
+				expectedCloseDate: '2026-06-10T00:00:00Z',
+				stage: 'open',
+			}),
+		).toBe(5)
 	})
 
 	it('is zero for a lead that is not overdue', () => {
 		expect(utils.getOverdueDays({ expectedCloseDate: '2026-07-01' })).toBe(0)
-		expect(utils.getOverdueDays({ expectedCloseDate: '2026-06-01', status: 'won' })).toBe(0)
-		expect(utils.getOverdueDays({ expectedCloseDate: '2026-06-01', stage: 'Done' }, [{ name: 'Done', isClosed: true }])).toBe(0)
+		expect(
+			utils.getOverdueDays({ expectedCloseDate: '2026-06-01', status: 'won' }),
+		).toBe(0)
+		expect(
+			utils.getOverdueDays(
+				{ expectedCloseDate: '2026-06-01', stage: 'Done' },
+				[{ name: 'Done', isClosed: true }],
+			),
+		).toBe(0)
 		expect(utils.getOverdueDays(null)).toBe(0)
 	})
 
 	it('is zero when less than a day has passed', () => {
-		expect(utils.getOverdueDays({ expectedCloseDate: '2026-06-15T06:00:00Z' })).toBe(0)
+		expect(
+			utils.getOverdueDays({ expectedCloseDate: '2026-06-15T06:00:00Z' }),
+		).toBe(0)
 	})
 })
 
@@ -81,5 +97,39 @@ describe('getAgingClass and formatAge', () => {
 		expect(utils.formatAge(0)).toBe('tr:Today')
 		expect(utils.formatAge(1)).toBe('1d')
 		expect(utils.formatAge(12)).toBe('12d')
+	})
+})
+
+describe('getDaysInStage', () => {
+	it('counts from the moment the lead entered its stage', () => {
+		expect(
+			utils.getDaysInStage({ stageEnteredAt: '2026-06-10T12:00:00Z' }),
+		).toBe(5)
+	})
+
+	it('prefers the stage stamp over the last modification', () => {
+		expect(
+			utils.getDaysInStage({
+				stageEnteredAt: '2026-06-13T12:00:00Z',
+				_dateModified: '2026-06-01T12:00:00Z',
+			}),
+		).toBe(2)
+	})
+
+	it('falls back to the last modification, then to the object update stamp', () => {
+		expect(utils.getDaysInStage({ _dateModified: '2026-06-12T12:00:00Z' })).toBe(
+			3,
+		)
+		expect(
+			utils.getDaysInStage({ '@self': { updated: '2026-06-11T12:00:00Z' } }),
+		).toBe(4)
+	})
+
+	it('is 0 without a stamp, with an unreadable one, and for a future one', () => {
+		expect(utils.getDaysInStage({})).toBe(0)
+		expect(utils.getDaysInStage({ stageEnteredAt: 'not a date' })).toBe(0)
+		expect(
+			utils.getDaysInStage({ stageEnteredAt: '2026-06-20T12:00:00Z' }),
+		).toBe(0)
 	})
 })

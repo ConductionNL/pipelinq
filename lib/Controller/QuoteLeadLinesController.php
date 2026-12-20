@@ -120,6 +120,8 @@ class QuoteLeadLinesController extends Controller {
 	 * @param string $id The quote.
 	 *
 	 * @return array<string, mixed>|JSONResponse The quote, or 401/404.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) QuoteLeadLines is the shared, pure quote-line mapper.
 	 */
 	private function readable(string $id): array|JSONResponse {
 		$user = $this->userSession->getUser();

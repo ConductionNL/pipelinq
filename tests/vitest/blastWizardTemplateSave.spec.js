@@ -14,14 +14,23 @@ import { flushPromises, shallowMount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
-	globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
-	globalThis.n = (app, one, many, count, vars = {}) => globalThis.t(app, count === 1 ? one : many, vars).replace('%n', String(count))
+	globalThis.t = (app, text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
+	globalThis.n = (app, one, many, count, vars = {}) =>
+		globalThis
+			.t(app, count === 1 ? one : many, vars)
+			.replace('%n', String(count))
 })
 
 const stub = (name) => ({ name, render: () => null })
 const successes = []
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: stub('CnDialog'), CnStepper: stub('CnStepper') }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: stub('CnDialog'),
+	CnStepper: stub('CnStepper'),
+}))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: stub('NcButton'),
 	NcCheckboxRadioSwitch: stub('NcCheckboxRadioSwitch'),
@@ -31,15 +40,29 @@ vi.mock('@nextcloud/vue', () => ({
 	NcSelect: stub('NcSelect'),
 	NcTextField: stub('NcTextField'),
 }))
-vi.mock('@nextcloud/dialogs', () => ({ showInfo: () => {}, showSuccess: (m) => successes.push(m) }))
-vi.mock('../../src/modals/MissingConsentModal.vue', () => ({ default: stub('MissingConsentModal') }))
-vi.mock('../../src/services/templatePreviewApi.js', () => ({ previewTemplate: vi.fn(async () => null), emptyVariables: vi.fn(async () => []) }))
+vi.mock('@nextcloud/dialogs', () => ({
+	showInfo: () => {},
+	showSuccess: (m) => successes.push(m),
+}))
+vi.mock('../../src/modals/MissingConsentModal.vue', () => ({
+	default: stub('MissingConsentModal'),
+}))
+vi.mock('../../src/services/templatePreviewApi.js', () => ({
+	previewTemplate: vi.fn(async () => null),
+	emptyVariables: vi.fn(async () => []),
+}))
 
-const { templateCopyPayload, saveAsTemplate } = await import('../../src/services/templateFromWizard.js')
-const { default: BlastWizardDialog } = await import('../../src/dialogs/BlastWizardDialog.vue')
+const { templateCopyPayload, saveAsTemplate } =
+	await import('../../src/services/templateFromWizard.js')
+const { default: BlastWizardDialog } =
+	await import('../../src/dialogs/BlastWizardDialog.vue')
 
-const t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
-const n = (app, one, many, count, vars = {}) => t(app, count === 1 ? one : many, vars).replace('%n', String(count))
+function t(app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+}
+function n(app, one, many, count, vars = {}) {
+	return t(app, count === 1 ? one : many, vars).replace('%n', String(count))
+}
 
 const monthly = {
 	id: 'tpl1',
@@ -69,7 +92,14 @@ beforeEach(() => {
 			return { data: monthly }
 		}
 		if (url.endsWith('/api/templates')) {
-			return { data: { results: [{ id: 'tpl1', name: 'Monthly newsletter', channel: 'email' }, sms] } }
+			return {
+				data: {
+					results: [
+						{ id: 'tpl1', name: 'Monthly newsletter', channel: 'email' },
+						sms,
+					],
+				},
+			}
 		}
 		return { data: { results: [] } }
 	})
@@ -113,7 +143,10 @@ describe('templateCopyPayload', () => {
 
 describe('saveAsTemplate', () => {
 	it('reads the template in full and posts the copy', async () => {
-		const created = await saveAsTemplate({ id: 'tpl1', name: 'Monthly newsletter' }, 'Event invitation')
+		const created = await saveAsTemplate(
+			{ id: 'tpl1', name: 'Monthly newsletter' },
+			'Event invitation',
+		)
 		expect(posts).toHaveLength(1)
 		expect(posts[0].url).toContain('/apps/pipelinq/api/templates')
 		expect(posts[0].body.name).toBe('Event invitation')
@@ -123,7 +156,9 @@ describe('saveAsTemplate', () => {
 	})
 
 	it('refuses an empty name without calling the server', async () => {
-		await expect(saveAsTemplate({ id: 'tpl1' }, '   ')).rejects.toThrow('Give the template a name')
+		await expect(saveAsTemplate({ id: 'tpl1' }, '   ')).rejects.toThrow(
+			'Give the template a name',
+		)
 		expect(posts).toHaveLength(0)
 	})
 })
@@ -133,7 +168,13 @@ describe('BlastWizardDialog templates', () => {
 	 * @return {Promise<object>} The wizard, open and loaded.
 	 */
 	async function openWizard() {
-		const w = shallowMount(BlastWizardDialog, { props: { show: true }, global: { renderStubDefaultSlot: true, mocks: { t, n, $router: { push: vi.fn() } } } })
+		const w = shallowMount(BlastWizardDialog, {
+			props: { show: true },
+			global: {
+				renderStubDefaultSlot: true,
+				mocks: { t, n, $router: { push: vi.fn() } },
+			},
+		})
 		await flushPromises()
 		return w
 	}
@@ -167,7 +208,11 @@ describe('BlastWizardDialog templates', () => {
 
 	it('saves the content as a new template and uses the copy', async () => {
 		const w = await openWizard()
-		w.vm.selectedTemplate = { id: 'tpl1', name: 'Monthly newsletter', channel: 'email' }
+		w.vm.selectedTemplate = {
+			id: 'tpl1',
+			name: 'Monthly newsletter',
+			channel: 'email',
+		}
 		w.vm.currentStep = 2
 		await flushPromises()
 		expect(w.find('[data-testid="blast-save-template"]').exists()).toBe(true)
@@ -187,12 +232,18 @@ describe('BlastWizardDialog templates', () => {
 
 	it('shows why a save failed and keeps the template in use', async () => {
 		const w = await openWizard()
-		w.vm.selectedTemplate = { id: 'tpl1', name: 'Monthly newsletter', channel: 'email' }
+		w.vm.selectedTemplate = {
+			id: 'tpl1',
+			name: 'Monthly newsletter',
+			channel: 'email',
+		}
 		await flushPromises()
 		axios.post.mockImplementation(async (url) => {
 			if (url.endsWith('/api/templates')) {
 				const error = new Error('Request failed')
-				error.response = { data: { message: 'The template has no unsubscribe link' } }
+				error.response = {
+					data: { message: 'The template has no unsubscribe link' },
+				}
 				throw error
 			}
 			return { data: { valid: true } }
@@ -206,7 +257,11 @@ describe('BlastWizardDialog templates', () => {
 
 	it('an empty name is refused before any request', async () => {
 		const w = await openWizard()
-		w.vm.selectedTemplate = { id: 'tpl1', name: 'Monthly newsletter', channel: 'email' }
+		w.vm.selectedTemplate = {
+			id: 'tpl1',
+			name: 'Monthly newsletter',
+			channel: 'email',
+		}
 		await flushPromises()
 		w.vm.saveTemplateName = ''
 		await w.vm.saveContentAsTemplate()

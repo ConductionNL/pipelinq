@@ -1,0 +1,151 @@
+<?php
+
+/**
+ * Pipelinq TicketStatusChangesListener.
+ *
+ * Records every status a ticket takes, with the moment, on the ticket itself.
+ *
+ * @category Listener
+ * @package  OCA\Pipelinq\Listener
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Listener;
+
+use DateTimeImmutable;
+use DateTimeInterface;
+use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IAppConfig;
+use Override;
+
+/**
+ * Appends `{status, at}` to a ticket's `statusChanges` when its status changes.
+ *
+ * A ticket keeps no history of its own, so a timeline of it (board
+ * conduction/PtTicket 'Tijdlijn') had no source. This listener writes one on
+ * the save itself, before the ticket is stored: in memory, no reads, so every
+ * writer (the back office, the API, a lifecycle transition) is covered and the
+ * save costs nothing extra (ADR-078). An entry holds the status and the moment
+ * only, never who changed it, so the list is safe to show the client.
+ *
+ * An entry is added only when the status differs from the last recorded one,
+ * so a save that repeats the status adds nothing.
+ *
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+ */
+class TicketStatusChangesListener extends TicketSaveListener {
+
+	/**
+	 * The property that holds the history.
+	 *
+	 * @var string
+	 */
+	public const FIELD = 'statusChanges';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IAppConfig   $appConfig App config, source of the ticket schema id.
+	 * @param ITimeFactory $time      The clock.
+	 */
+	public function __construct(
+		private readonly IAppConfig $appConfig,
+		private readonly ITimeFactory $time,
+	) {
+	}//end __construct()
+
+	/**
+	 * Append the new status to the history on the event when it changed.
+	 *
+	 * @param ObjectSave $save The ticket being saved.
+	 *
+	 * @return void
+	 */
+	#[Override]
+	protected function record(ObjectSave $save): void {
+		$ticket = $save->object;
+		$status = $this->text(value: ($ticket['status'] ?? null));
+		if ($status === '') {
+			return;
+		}
+
+		$changes = $this->changes(value: ($ticket[self::FIELD] ?? null));
+		$last    = end($changes);
+		if (is_array($last) === true && $this->text(value: ($last['status'] ?? null)) === $status) {
+			return;
+		}
+
+		$changes[] = [
+			'status' => $status,
+			'at'     => (new DateTimeImmutable('@'.$this->time->getTime()))->format(DateTimeInterface::ATOM),
+		];
+
+		$save->merge(fields: [self::FIELD => $changes]);
+	}//end record()
+
+	/**
+	 * The stored history, keeping only well-formed `{status, at}` entries.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return array<int, array{status: string, at: string}>
+	 */
+	private function changes(mixed $value): array {
+		if (is_array($value) === false) {
+			return [];
+		}
+
+		$changes = [];
+		foreach ($value as $entry) {
+			if (is_array($entry) === false || $this->text(value: ($entry['status'] ?? null)) === '') {
+				continue;
+			}
+
+			$changes[] = [
+				'status' => $this->text(value: $entry['status']),
+				'at'     => $this->text(value: ($entry['at'] ?? null)),
+			];
+		}
+
+		return $changes;
+	}//end changes()
+
+	/**
+	 * A trimmed string, '' for anything that is not a scalar.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string
+	 */
+	private function text(mixed $value): string {
+		if (is_scalar($value) === false) {
+			return '';
+		}
+
+		return trim((string)$value);
+	}//end text()
+
+	/**
+	 * The app configuration that names the ticket schema.
+	 *
+	 * @return IAppConfig The app configuration.
+	 */
+	#[Override]
+	protected function config(): IAppConfig {
+		return $this->appConfig;
+	}//end config()
+}//end class

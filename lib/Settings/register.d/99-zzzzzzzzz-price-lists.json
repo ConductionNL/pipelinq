@@ -101,7 +101,8 @@
                   "type": "string",
                   "title": "Product",
                   "format": "uuid",
-                  "$ref": "product"
+                  "$ref": "product",
+                  "description": "The product this price is for."
                 },
                 "variantSku": {
                   "type": "string",
@@ -112,12 +113,14 @@
                   "type": "number",
                   "title": "From quantity",
                   "minimum": 0,
-                  "default": 1
+                  "default": 1,
+                  "description": "The smallest quantity from which this price applies."
                 },
                 "unitPrice": {
                   "type": "number",
                   "title": "Unit price",
-                  "minimum": 0
+                  "minimum": 0,
+                  "description": "The price of one unit of the product, in the currency of the list."
                 }
               }
             }

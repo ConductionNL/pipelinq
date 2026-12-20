@@ -36,6 +36,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -47,6 +48,8 @@ use Psr\Log\LoggerInterface;
  * A reassignment is told by the reassign endpoint itself (task_reassigned).
  *
  * @implements IEventListener<Event>
+ *
+ * @spec openspec/specs/callback-management/spec.md#requirement-task-notification-integration
  */
 class TaskAssignedListener implements IEventListener {
 	use SerialisedToArray;
@@ -75,35 +78,87 @@ class TaskAssignedListener implements IEventListener {
 	 * @param Event $event The event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/callback-management/spec.md#requirement-task-notification-integration
 	 */
+	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatedEvent) === false) {
+		$task = $this->assignedTask(event: $event);
+		if ($task === null) {
 			return;
+		}
+
+		$this->notifications->notifyTaskAssigned(
+			task: $this->summaryOf(data: $task['data']),
+			assigneeUserId: $task['assignee'],
+			objectId: $task['id'],
+			author: (string)($this->userSession->getUser()?->getUID() ?? '')
+		);
+	}//end handle()
+
+	/**
+	 * The task a created event carries, when it is assigned to someone; else
+	 * null (another event or schema, the task schema not set up, no assignee).
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return array{data: array<string, mixed>, assignee: string, id: string}|null
+	 */
+	private function assignedTask(Event $event): ?array {
+		$entity = $this->taskOf(event: $event);
+		if ($entity === null) {
+			return null;
+		}
+
+		$data     = (array)$entity->getObject();
+		$assignee = ($data['assigneeUserId'] ?? '');
+		if (is_string($assignee) === false || $assignee === '') {
+			return null;
+		}
+
+		return ['data' => $data, 'assignee' => $assignee, 'id' => (string)($entity->getUuid() ?? $entity->getId())];
+	}//end assignedTask()
+
+	/**
+	 * The created task's entity, or null for another event or schema.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return object|null
+	 */
+	private function taskOf(Event $event): object|null {
+		if (($event instanceof ObjectCreatedEvent) === false) {
+			return null;
 		}
 
 		$entity     = $event->getObject();
 		$taskSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'task_schema', '');
 		if ($taskSchema === '' || (string)$entity->getSchema() !== $taskSchema) {
-			return;
+			return null;
 		}
 
-		$data     = (array)$entity->getObject();
-		$assignee = $data['assigneeUserId'] ?? '';
-		if (is_string($assignee) === false || $assignee === '') {
-			return;
+		return $entity;
+	}//end taskOf()
+
+	/**
+	 * What the notification says about the task: its title, deadline and client.
+	 *
+	 * @param array<string, mixed> $data The task's data.
+	 *
+	 * @return array{title: string, deadline: string, client: string}
+	 */
+	private function summaryOf(array $data): array {
+		$deadline = '';
+		if (is_string($data['deadline'] ?? null) === true) {
+			$deadline = $data['deadline'];
 		}
 
-		$this->notifications->notifyTaskAssigned(
-			task: [
-				'title'    => $this->text(value: $data['subject'] ?? ''),
-				'deadline' => is_string($data['deadline'] ?? null) === true ? $data['deadline'] : '',
-				'client'   => $this->clientName(clientId: $data['clientId'] ?? ''),
-			],
-			assigneeUserId: $assignee,
-			objectId: (string)($entity->getUuid() ?? $entity->getId()),
-			author: (string)($this->userSession->getUser()?->getUID() ?? '')
-		);
-	}//end handle()
+		return [
+			'title'    => $this->text(value: $data['subject'] ?? ''),
+			'deadline' => $deadline,
+			'client'   => $this->clientName(clientId: $data['clientId'] ?? ''),
+		];
+	}//end summaryOf()
 
 	/**
 	 * A text field as one string: a translatable field arrives as a map per
@@ -124,7 +179,11 @@ class TaskAssignedListener implements IEventListener {
 			$value = array_values(array_filter($value, 'is_scalar'))[0] ?? '';
 		}
 
-		return is_scalar($value) === true ? (string)$value : '';
+		if (is_scalar($value) === true) {
+			return (string)$value;
+		}
+
+		return '';
 	}//end text()
 
 	/**

@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Pipelinq",
-        "version": "0.6.0-beta.1",
+        "version": "0.6.0-beta.8",
         "description": "The JSON API of Pipelinq, the customer relations app for Nextcloud: contacts and organisations, contact moments, tickets and callbacks, campaigns and mailings, the point of sale, loyalty, social publishing and the settings behind them. The records themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Pipelinq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -108,8 +108,16 @@
             "description": "The written history summary of a client, generated on request."
         },
         {
+            "name": "client-vcard",
+            "description": "A client as a vCard file."
+        },
+        {
             "name": "client-case",
             "description": "Answers a client's cases."
+        },
+        {
+            "name": "client-vcard",
+            "description": "A client downloaded as a vCard file."
         },
         {
             "name": "competitor-watch",
@@ -338,6 +346,10 @@
         {
             "name": "portal-quote",
             "description": "The client accepts their own quote in the customer portal."
+        },
+        {
+            "name": "portal-ticket-resolve",
+            "description": "The organisation resolves its own open request in the client portal."
         },
         {
             "name": "pos-bookkeeping",
@@ -3151,6 +3163,50 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/clients/{id}/vcard": {
+            "get": {
+                "operationId": "client-vcard-export",
+                "summary": "One client as a vCard file",
+                "description": "Downloads one client as a vCard (text/vcard), named after the client. The client is read with the caller's rights, so a client the caller may not read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "client-vcard"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The client UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The vCard file.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "text/vcard": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
@@ -10887,6 +10943,41 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
+        "/portal/requests/resolve": {
+            "post": {
+                "operationId": "portal-ticket-resolve-resolve",
+                "summary": "`resolveRequest`: the organisation resolves its own open request",
+                "description": "`resolveRequest`: a contact marks one of the organisation's own requests that is being handled as resolved, through the ticket lifecycle. Public: it needs no login; the organisation comes from the portal assertion.",
+                "tags": [
+                    "portal-ticket-resolve"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
                     }
                 }
             }
@@ -19822,6 +19913,152 @@
                 }
             }
         },
+        "/quotes/{id}/lead-lines": {
+            "get": {
+                "operationId": "quote-lead-lines-offer",
+                "summary": "GET /api/quotes/{id}/lead-lines: whether the lead's products are on offer for this quote",
+                "description": "GET /api/quotes/{id}/lead-lines: whether a quote made from a lead may take over the lead's product lines, and how many there are. A register that is not set up answers `available: false` with a message instead of an error. Refuses: no user (401), a quote or lead the caller may not read (404). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "quote"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quote id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`{available, count}`, with `message` when the offer cannot be made.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "quote-lead-lines-copy",
+                "summary": "POST /api/quotes/{id}/lead-lines: copy the lead's products onto the quote",
+                "description": "POST /api/quotes/{id}/lead-lines: copy the lead's product lines onto the quote. Refuses, in this order: no user (401), a quote or lead the caller may not read (404), a quote that is not a draft, has no lead products or already has lines (409), a register that is not set up (500). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "quote"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quote id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "`{lines}`: the lines copied onto the quote.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/quotes/{id}/request": {
+            "post": {
+                "operationId": "quote-request-create",
+                "summary": "POST /api/quotes/{id}/request: make a request from an accepted quote",
+                "description": "POST /api/quotes/{id}/request: make a request (a ticket of type request) from an accepted quote. A quote converted before answers 409 with the existing request and its page, unless `force` is true (the user confirmed a duplicate). Refuses, in this order: no user (401), a quote or lead the caller may not read (404), a quote that is not accepted or ordered, or already converted without `force` (409), a register that is not set up (500). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "quote"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quote id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "force",
+                        "in": "query",
+                        "required": false,
+                        "description": "Make another request although one exists.",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The new request: `{id, title, url}`.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
         "/booking-link": {
             "get": {
                 "operationId": "booking-link-show",
@@ -20872,6 +21109,50 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/clients/{id}/vcard": {
+            "get": {
+                "operationId": "client-vcard-export",
+                "summary": "Download one client as a vCard",
+                "description": "Download one client as a vCard (.vcf) file. The client is read with the caller's rights, so a client the caller may not read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "client-vcard"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The client UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The vCard file.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "text/vcard": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }

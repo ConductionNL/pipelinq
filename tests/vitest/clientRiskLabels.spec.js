@@ -20,7 +20,9 @@ import { describe, expect, it } from 'vitest'
 
 const root = resolve(__dirname, '../..')
 const manifest = JSON.parse(readFileSync(resolve(root, 'src/manifest.json'), 'utf8'))
-const nl = JSON.parse(readFileSync(resolve(root, 'l10n/source/nl.json'), 'utf8')).translations
+const nl = JSON.parse(
+	readFileSync(resolve(root, 'l10n/source/nl.json'), 'utf8'),
+).translations
 
 /**
  * The churn-risk column of the clients index page.
@@ -29,7 +31,9 @@ const nl = JSON.parse(readFileSync(resolve(root, 'l10n/source/nl.json'), 'utf8')
  */
 function riskColumn() {
 	for (const page of manifest.pages) {
-		const col = (page.config?.columns || []).find((c) => typeof c === 'object' && c.key === 'churnRisk.level')
+		const col = (page.config?.columns || []).find(
+			(c) => typeof c === 'object' && c.key === 'churnRisk.level',
+		)
 		if (col) {
 			return col
 		}

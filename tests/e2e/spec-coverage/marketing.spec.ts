@@ -190,12 +190,7 @@ test.describe('Blast performance dashboard', () => {
 		// click handler — that is what "sortable columns" means here.
 		const headers = dash.locator('.performance-dashboard__table thead th')
 		await expect(headers).toHaveCount(7, { timeout: 20000 })
-		for (const label of [
-			'Sent',
-			'Open rate',
-			'Click rate',
-			'Unsubscribed',
-		]) {
+		for (const label of ['Sent', 'Open rate', 'Click rate', 'Unsubscribed']) {
 			await expect(headers.filter({ hasText: label }).first()).toBeVisible()
 		}
 		await expect(headers.first()).toHaveAttribute(
@@ -509,14 +504,16 @@ test.describe('Blast performance dashboard', () => {
 				totals: totals(600, 60),
 			})
 			ids.push(olderId)
-			ids.push(await mintBlast(page, {
-				...base,
-				templateId,
-				name: `E2E gate19 A/B older variant ${stamp}`,
-				abVariantOf: olderId,
-				sentAt: isoHoursAgo(60),
-				totals: totals(600, 12),
-			}))
+			ids.push(
+				await mintBlast(page, {
+					...base,
+					templateId,
+					name: `E2E gate19 A/B older variant ${stamp}`,
+					abVariantOf: olderId,
+					sentAt: isoHoursAgo(60),
+					totals: totals(600, 12),
+				}),
+			)
 			const newerId = await mintBlast(page, {
 				...base,
 				// No template with this id exists: A's subject cannot be read.
@@ -526,14 +523,16 @@ test.describe('Blast performance dashboard', () => {
 				totals: totals(600, 30),
 			})
 			ids.push(newerId)
-			ids.push(await mintBlast(page, {
-				...base,
-				templateId,
-				name: `E2E gate19 A/B newer variant ${stamp}`,
-				abVariantOf: newerId,
-				sentAt: isoHoursAgo(26),
-				totals: totals(600, 36),
-			}))
+			ids.push(
+				await mintBlast(page, {
+					...base,
+					templateId,
+					name: `E2E gate19 A/B newer variant ${stamp}`,
+					abVariantOf: newerId,
+					sentAt: isoHoursAgo(26),
+					totals: totals(600, 36),
+				}),
+			)
 
 			await gotoAppRoute(page, '/blasts/performance')
 			const dash = page.locator('.performance-dashboard')
@@ -547,7 +546,9 @@ test.describe('Blast performance dashboard', () => {
 				.locator('article.performance-dashboard__ab-card')
 				.filter({ hasText: newerName })
 			await expect(full).toBeVisible({ timeout: 20000 })
-			await expect(full.locator('.performance-dashboard__ab-variant')).toHaveCount(2)
+			await expect(
+				full.locator('.performance-dashboard__ab-variant'),
+			).toHaveCount(2)
 
 			// Each variant card shows the subject its template carries; A's
 			// template cannot be read, so A shows no subject line.
@@ -557,23 +558,35 @@ test.describe('Blast performance dashboard', () => {
 			const variantB = full
 				.locator('.performance-dashboard__ab-variant')
 				.filter({ has: page.getByRole('heading', { name: 'Variant B' }) })
-			await expect(variantB.locator('.performance-dashboard__ab-subject')).toHaveText(
-				new RegExp(`(Subject|Onderwerp): ${subject.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
+			await expect(
+				variantB.locator('.performance-dashboard__ab-subject'),
+			).toHaveText(
+				new RegExp(
+					`(Subject|Onderwerp): ${subject.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
+				),
 			)
-			await expect(variantA.locator('.performance-dashboard__ab-subject')).toHaveCount(0)
+			await expect(
+				variantA.locator('.performance-dashboard__ab-subject'),
+			).toHaveCount(0)
 
 			// The older test is one line: its name, both click rates, the verdict.
 			const line = dash
 				.locator('.performance-dashboard__ab-summary')
 				.filter({ hasText: olderName })
 			await expect(line).toBeVisible()
-			await expect(line.locator('.performance-dashboard__ab-variant')).toHaveCount(0)
-			await expect(line).toContainText(/Variant A 10(\.0)?\s?% click rate, variant B 2(\.0)?\s?% click rate/)
-			await expect(line.locator('.performance-dashboard__ab-verdict')).toContainText(
-				/significantly higher|Not significant/i,
+			await expect(
+				line.locator('.performance-dashboard__ab-variant'),
+			).toHaveCount(0)
+			await expect(line).toContainText(
+				/Variant A 10(\.0)?\s?% click rate, variant B 2(\.0)?\s?% click rate/,
 			)
 			await expect(
-				dash.locator('article.performance-dashboard__ab-card').filter({ hasText: olderName }),
+				line.locator('.performance-dashboard__ab-verdict'),
+			).toContainText(/significantly higher|Not significant/i)
+			await expect(
+				dash
+					.locator('article.performance-dashboard__ab-card')
+					.filter({ hasText: olderName }),
 			).toHaveCount(0)
 
 			await assertNoHardError(page)
@@ -791,10 +804,14 @@ test.describe('Blasts ledger and wizard', () => {
 		// Both halves of the seeded pair are rendered, and both are `sent`. Each
 		// row names its blast twice (link and summary line), so the link counts.
 		await expect(
-			content.getByRole('link', { name: 'Q4 Gemeente Outreach - Variant A' }).first(),
+			content
+				.getByRole('link', { name: 'Q4 Gemeente Outreach - Variant A' })
+				.first(),
 		).toBeVisible({ timeout: 20000 })
 		await expect(
-			content.getByRole('link', { name: 'Q4 Gemeente Outreach - Variant B' }).first(),
+			content
+				.getByRole('link', { name: 'Q4 Gemeente Outreach - Variant B' })
+				.first(),
 		).toBeVisible()
 
 		await assertNoHardError(page)
@@ -898,15 +915,15 @@ test.describe('Segments', () => {
 		// A condition with no field yet is unfinished: Save stays disabled and
 		// the footer says why, with no error on the row.
 		await builder.getByRole('button', { name: 'Add condition' }).click()
-		await expect(dialog).toContainText(
-			'Complete every condition, or remove it.',
-		)
+		await expect(dialog).toContainText('Complete every condition, or remove it.')
 		await expect(builder.locator('.cn-condition-row__error')).toHaveCount(0)
 		await expect(saveButton).toBeDisabled()
 
 		// NcSelect (vue-select) appends its dropdown to <body>, so the option
 		// is matched page-wide.
-		await builder.locator('.cn-condition-row__field .vs__dropdown-toggle').click()
+		await builder
+			.locator('.cn-condition-row__field .vs__dropdown-toggle')
+			.click()
 		await page
 			.locator('li[role="option"], .vs__dropdown-option')
 			.filter({ hasText: 'Marketing consent' })
@@ -952,7 +969,9 @@ test.describe('Segments', () => {
 		await expect(inner).toHaveCount(1)
 		await expect(inner.locator('.cn-condition-row')).toHaveCount(1)
 		await expect(inner.getByText('How the conditions combine')).toBeVisible()
-		await expect(inner.getByRole('button', { name: 'Remove group' })).toBeVisible()
+		await expect(
+			inner.getByRole('button', { name: 'Remove group' }),
+		).toBeVisible()
 		await expect(inner.getByRole('button', { name: 'Add group' })).toHaveCount(0)
 		await expect(dialog.locator('.segment-estimate__note')).toContainText(
 			'Complete every condition to see the estimate.',
@@ -961,9 +980,13 @@ test.describe('Segments', () => {
 		// Match any condition: the caption before the group reads "one of these"
 		// and the group's second row reads "or".
 		await inner.getByText('Match any condition').click()
-		await expect(builder.locator('.cn-condition-group__caption')).toHaveText('one of these')
+		await expect(builder.locator('.cn-condition-group__caption')).toHaveText(
+			'one of these',
+		)
 		await inner.getByRole('button', { name: 'Add condition' }).click()
-		await expect(inner.locator('.cn-condition-group__connector').nth(1)).toHaveText('or')
+		await expect(
+			inner.locator('.cn-condition-group__connector').nth(1),
+		).toHaveText('or')
 
 		// Remove a condition, then the group.
 		await inner.getByRole('button', { name: 'Remove condition' }).nth(1).click()
@@ -1107,9 +1130,7 @@ test.describe('Marketing API contract', () => {
 				'failed',
 			)
 		}
-		expect(failed.json.pagination.total).toBeLessThan(
-			all.json.pagination.total,
-		)
+		expect(failed.json.pagination.total).toBeLessThan(all.json.pagination.total)
 
 		// The seeded deliveries carry the realistic mixed event sequence.
 		const first = sent.json.data[0]
@@ -1491,7 +1512,7 @@ test.describe('Marketing API contract', () => {
 	 * OpenRegister's `SchemaMapper::find()` no longer HAS a `$published`
 	 * parameter — commit ea99a5004 ("refactor!: remove deprecated SOLR search
 	 * index and Register/Schema publishing", 2026-06-25, on origin/development,
-	 * which is the ref .github/workflows/code-quality.yml installs) dropped it.
+	 * which is the ref .github/workflow-sync.yml installs) dropped it.
 	 * PHP raises `Error: Unknown named parameter $published`, the method's own
 	 * `catch (Throwable)` swallows it into an info log, and the caller reports
 	 * "no schema mapping configured". Segment creation is broken app-wide, not

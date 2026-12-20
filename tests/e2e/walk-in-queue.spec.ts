@@ -9,12 +9,12 @@
  * waiting list; Help serves the called ticket; Left marks a waiting one as
  * abandoned. Each change is read back through the OpenRegister object API.
  *
- * Written from the change's scenario; not yet run (it needs a seeded
- * instance).
- *
  * @e2e walk-in-queue-page/appointment-booking::the-operator-calls-the-next-walk-in
+ * @e2e openspec/specs/appointment-booking/spec.md#call-next
+ * @e2e openspec/specs/appointment-booking/spec.md#help-a-called-customer
+ * @e2e openspec/specs/appointment-booking/spec.md#the-operator-calls-the-next-walk-in
  */
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { gotoAppRoute, openApp } from './helpers/pipelinq.ts'
@@ -45,7 +45,9 @@ async function api(
 				headers: {
 					'Content-Type': 'application/json',
 					requesttoken:
-						document.querySelector('head[data-requesttoken]')?.getAttribute('data-requesttoken') ?? '',
+						document
+							.querySelector('head[data-requesttoken]')
+							?.getAttribute('data-requesttoken') ?? '',
 				},
 				body: body === undefined ? undefined : JSON.stringify(body),
 			})
@@ -84,9 +86,20 @@ function todayAt(seconds: number): string {
  *
  * @return The created id.
  */
-async function seedTicket(page: Page, name: string, seconds: number): Promise<string> {
-	const res = await api(page, 'POST', OBJECTS, { displayName: name, arrivedAt: todayAt(seconds), status: 'waiting' })
-	expect(res.status, `could not seed a walk-in ticket: ${JSON.stringify(res.body).slice(0, 300)}`).toBeLessThan(400)
+async function seedTicket(
+	page: Page,
+	name: string,
+	seconds: number,
+): Promise<string> {
+	const res = await api(page, 'POST', OBJECTS, {
+		displayName: name,
+		arrivedAt: todayAt(seconds),
+		status: 'waiting',
+	})
+	expect(
+		res.status,
+		`could not seed a walk-in ticket: ${JSON.stringify(res.body).slice(0, 300)}`,
+	).toBeLessThan(400)
 	const created = res.body as { id?: string; '@self'?: { id?: string } }
 	return String(created.id ?? created['@self']?.id ?? '')
 }
@@ -103,6 +116,27 @@ async function statusOf(page: Page, id: string): Promise<string> {
 	const res = await api(page, 'GET', `${OBJECTS}/${id}`)
 	expect(res.status).toBe(200)
 	return String(res.body.status ?? '')
+}
+
+/**
+ * Click an action and wait for the ticket write it makes. A click on a row
+ * the table is about to re-render is lost, so the click is retried until the
+ * write goes out.
+ *
+ * @param page   The page to run in.
+ * @param button The action button to click.
+ */
+async function clickAndSave(page: Page, button: Locator): Promise<void> {
+	await expect(async () => {
+		const saved = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'PUT'
+				&& res.url().includes('/walkInTicket/'),
+			{ timeout: 5000 },
+		)
+		await button.click({ timeout: 5000 })
+		expect((await saved).status()).toBe(200)
+	}).toPass({ timeout: 30000 })
 }
 
 test.describe('the walk-in queue', () => {
@@ -130,43 +164,54 @@ test.describe('the walk-in queue', () => {
 		await page.close()
 	})
 
-	test('the operator calls the next walk-in, helps them, and marks one as left', async ({ page }) => {
+	test('the operator calls the next walk-in, helps them, and marks one as left', async ({
+		page,
+	}) => {
 		await gotoAppRoute(page, '/walk-in')
 		const content = page.locator('#content-vue')
-		await expect(content.getByText('In the queue').first()).toBeVisible({ timeout: 15000 })
+		await expect(content.getByText('In the queue').first()).toBeVisible({
+			timeout: 15000,
+		})
 		for (const which of ['first', 'second', 'third']) {
-			await expect(page.getByRole('row').filter({ hasText: `${STAMP} ${which}` })).toHaveCount(1)
+			await expect(
+				page.getByRole('row').filter({ hasText: `${STAMP} ${which}` }),
+			).toHaveCount(1)
 		}
 
 		// Call next calls whoever has waited longest: the first of the three.
-		await content.getByRole('button', { name: 'Call next' }).first().click()
-		await expect.poll(() => statusOf(page, ids.first), { timeout: 15000 }).toBe('called')
+		await clickAndSave(
+			page,
+			content.getByRole('button', { name: 'Call next' }).first(),
+		)
+		await expect
+			.poll(() => statusOf(page, ids.first), { timeout: 15000 })
+			.toBe('called')
 		expect(await statusOf(page, ids.second)).toBe('waiting')
 		expect(await statusOf(page, ids.third)).toBe('waiting')
 
 		// The called ticket offers Help, which serves it.
 		await gotoAppRoute(page, '/walk-in')
 		const firstRow = page.getByRole('row').filter({ hasText: `${STAMP} first` })
-		await firstRow.getByRole('button', { name: 'Help' }).first().click()
-		await expect.poll(() => statusOf(page, ids.first), { timeout: 15000 }).toBe('served')
+		await clickAndSave(
+			page,
+			firstRow.getByRole('button', { name: 'Help' }).first(),
+		)
+		await expect
+			.poll(() => statusOf(page, ids.first), { timeout: 15000 })
+			.toBe('served')
 
 		// A waiting customer who walked out is marked Left.
 		await gotoAppRoute(page, '/walk-in')
 		const thirdRow = page.getByRole('row').filter({ hasText: `${STAMP} third` })
 		const left = thirdRow.getByRole('button', { name: 'Left' }).first()
-		const overflow = thirdRow.getByRole('button', { name: /actions/i }).first()
 		// Wait for the row to render first: right after the page load the
-		// table is still empty, so an immediate isVisible() reads false and the
-		// test went looking for an overflow menu the row does not have.
-		await expect(left.or(overflow)).toBeVisible({ timeout: 15000 })
-		if (!(await left.isVisible())) {
-			// Past the inline actions, Left sits in the row's overflow menu.
-			await overflow.click()
-		}
-		await page.getByRole('menuitem', { name: 'Left' }).first()
-			.or(thirdRow.getByRole('button', { name: 'Left' }).first())
-			.click()
-		await expect.poll(() => statusOf(page, ids.third), { timeout: 15000 }).toBe('abandoned')
+		// table is still empty, and a click on a row that is about to be
+		// re-rendered is lost.
+		await expect(left).toBeVisible({ timeout: 15000 })
+		await clickAndSave(page, left)
+		await expect
+			.poll(() => statusOf(page, ids.third), { timeout: 15000 })
+			.toBe('abandoned')
 		expect(await statusOf(page, ids.second)).toBe('waiting')
 	})
 })

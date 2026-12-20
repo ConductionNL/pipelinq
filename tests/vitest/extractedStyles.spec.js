@@ -12,6 +12,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const webpackConfig = fs.readFileSync(path.join(ROOT, 'webpack.config.js'), 'utf8')
@@ -24,24 +25,33 @@ describe('component styles are linked sheets', () => {
 	})
 
 	it('fails the build when a linked sheet is not emitted', () => {
-		expect(webpackConfig).toMatch(/LINKED_STYLES = \['main', 'adminSettings', 'portal', 'mailAddIn', 'shared-nc-vue'\]/)
+		expect(fold(webpackConfig)).toMatch(
+			/LINKED_STYLES = \['main', 'adminSettings', 'portal', 'mailAddIn', 'shared-nc-vue'\]/,
+		)
 	})
 
 	it.each([
 		['templates/index.php', 'main'],
 		['templates/portal.php', 'portal'],
 		['templates/settings/admin.php', 'adminSettings'],
-	])('%s links the shared chunk sheet and the %s sheet after nextcloud-vue', (template, entry) => {
-		const source = read(template)
-		const library = source.indexOf("addStyle($appId, 'nextcloud-vue')")
-		const shared = source.indexOf("addStyle($appId, $appId . '-shared-nc-vue')")
-		const own = source.indexOf(`addStyle($appId, $appId . '-${entry}')`)
-		expect(library).toBeGreaterThan(-1)
-		expect(shared).toBeGreaterThan(library)
-		expect(own).toBeGreaterThan(shared)
-	})
+	])(
+		'%s links the shared chunk sheet and the %s sheet after nextcloud-vue',
+		(template, entry) => {
+			const source = read(template)
+			const library = source.indexOf("addStyle($appId, 'nextcloud-vue')")
+			const shared = source.indexOf(
+				"addStyle($appId, $appId . '-shared-nc-vue')",
+			)
+			const own = source.indexOf(`addStyle($appId, $appId . '-${entry}')`)
+			expect(library).toBeGreaterThan(-1)
+			expect(shared).toBeGreaterThan(library)
+			expect(own).toBeGreaterThan(shared)
+		},
+	)
 
 	it('the Outlook add-in page links its own sheet', () => {
-		expect(read('templates/mail-add-in.php')).toContain("addStyle($appId, $appId . '-mailAddIn')")
+		expect(read('templates/mail-add-in.php')).toContain(
+			"addStyle($appId, $appId . '-mailAddIn')",
+		)
 	})
 })

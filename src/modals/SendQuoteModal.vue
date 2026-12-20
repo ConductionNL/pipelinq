@@ -23,15 +23,29 @@
 				{{ t('pipelinq', 'Loading templates') }}
 			</p>
 			<p v-else-if="!available" class="quote-modal__error" role="alert">
-				{{ t('pipelinq', 'Quotes are made by filinq, and filinq is not available.') }}
+				{{
+					t(
+						'pipelinq',
+						'Quotes are made by filinq, and filinq is not available.',
+					)
+				}}
 			</p>
 			<template v-else-if="!result">
 				<p v-if="templates.length === 0">
-					{{ t('pipelinq', 'There are no quote templates yet. An administrator adds them in filinq with the namespace pipelinq.') }}
+					{{
+						t(
+							'pipelinq',
+							'There are no quote templates yet. An administrator adds them in filinq with the namespace pipelinq.',
+						)
+					}}
 				</p>
 				<div v-else class="quote-modal__fields">
 					<div class="quote-modal__field">
-						<label for="quote-modal-template" class="quote-modal__label">{{ t('pipelinq', 'Template') }}</label>
+						<label
+							for="quote-modal-template"
+							class="quote-modal__label"
+							>{{ t('pipelinq', 'Template') }}</label
+						>
 						<NcSelect
 							v-model="templateId"
 							inputId="quote-modal-template"
@@ -53,29 +67,60 @@
 					</div>
 				</div>
 				<p
-v-if="recipient"
+					v-if="recipient"
 					class="quote-modal__recipient"
 					role="status"
 					data-testid="quote-recipient">
-					{{ t('pipelinq', 'The quote goes to {name} ({email}).', { name: recipient.name || recipient.email, email: recipient.email }) }}
+					{{
+						t('pipelinq', 'The quote goes to {name} ({email}).', {
+							name: recipient.name || recipient.email,
+							email: recipient.email,
+						})
+					}}
 				</p>
 				<p
-v-else
+					v-else
 					class="quote-modal__error"
 					role="alert"
 					data-testid="quote-no-recipient">
-					{{ t('pipelinq', 'This lead has no contact or client with an email address. Add one, then send the quote.') }}
+					{{
+						t(
+							'pipelinq',
+							'This lead has no contact or client with an email address. Add one, then send the quote.',
+						)
+					}}
 				</p>
 			</template>
-			<div v-else class="quote-modal__result" data-testid="quote-result" role="status">
+			<div
+				v-else
+				class="quote-modal__result"
+				data-testid="quote-result"
+				role="status">
 				<p>
-					{{ t('pipelinq', 'Quote {number} was sent to {email}.', { number: result.number, email: result.recipient.email }) }}
+					{{
+						t('pipelinq', 'Quote {number} was sent to {email}.', {
+							number: result.number,
+							email: result.recipient.email,
+						})
+					}}
 				</p>
 				<p v-if="result.path" class="quote-modal__hint">
-					{{ t('pipelinq', 'A copy is filed at {path}.', { path: result.path }) }}
+					{{
+						t('pipelinq', 'A copy is filed at {path}.', {
+							path: result.path,
+						})
+					}}
 				</p>
-				<p v-if="!result.contactMomentId" class="quote-modal__error" role="alert">
-					{{ t('pipelinq', 'The quote was sent, but it could not be logged as a contact moment.') }}
+				<p
+					v-if="!result.contactMomentId"
+					class="quote-modal__error"
+					role="alert">
+					{{
+						t(
+							'pipelinq',
+							'The quote was sent, but it could not be logged as a contact moment.',
+						)
+					}}
 				</p>
 			</div>
 			<p v-if="error" class="quote-modal__error" role="alert">
@@ -95,7 +140,11 @@ v-else
 				<template #icon>
 					<FileSendOutline :size="20" />
 				</template>
-				{{ sending ? t('pipelinq', 'Sending quote') : t('pipelinq', 'Send quote') }}
+				{{
+					sending
+						? t('pipelinq', 'Sending quote')
+						: t('pipelinq', 'Send quote')
+				}}
 			</NcButton>
 		</template>
 	</CnDialog>
@@ -105,9 +154,18 @@ v-else
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { NcButton, NcDateTimePickerNative, NcSelect } from '@nextcloud/vue'
 import FileSendOutline from 'vue-material-design-icons/FileSendOutline.vue'
+import leadModalMixin from '../mixins/leadModalMixin.js'
 import { fetchLetterTemplates } from '../services/letters.js'
-import { defaultValidUntil, fetchQuoteRecipient, isoDate, sendQuote } from '../services/quotes.js'
-import { preselectedQuoteTemplate, quoteValidDays } from '../services/quoteSettings.js'
+import {
+	defaultValidUntil,
+	fetchQuoteRecipient,
+	isoDate,
+	sendQuote,
+} from '../services/quotes.js'
+import {
+	preselectedQuoteTemplate,
+	quoteValidDays,
+} from '../services/quoteSettings.js'
 import { useSettingsStore } from '../store/modules/settings.js'
 
 /**
@@ -143,14 +201,7 @@ export default {
 		NcDateTimePickerNative,
 		NcSelect,
 	},
-
-	props: {
-		/** The lead; read from the route on a lead page when not given. */
-		leadId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [leadModalMixin],
 
 	emits: ['close'],
 
@@ -170,18 +221,6 @@ export default {
 
 	computed: {
 		/**
-		 * @return {string} The lead: the prop, else the route's id on a lead page.
-		 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
-		 */
-		resolvedLeadId() {
-			if (this.leadId) {
-				return this.leadId
-			}
-			const path = this.$route?.path || ''
-			return path.startsWith('/leads/') ? (this.$route?.params?.id || '') : ''
-		},
-
-		/**
 		 * @return {Array<{value: string, label: string}>} The templates as select options.
 		 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
 		 */
@@ -194,7 +233,13 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
 		 */
 		canSend() {
-			return this.available && !this.sending && !!this.templateId && !!this.validUntil && !!this.recipient
+			return (
+				this.available
+				&& !this.sending
+				&& !!this.templateId
+				&& !!this.validUntil
+				&& !!this.recipient
+			)
 		},
 	},
 
@@ -219,9 +264,14 @@ export default {
 				this.available = templates.available
 				this.templates = templates.templates
 				this.recipient = recipient
-				this.templateId = preselectedQuoteTemplate(this.templates, configuredSettings())
+				this.templateId = preselectedQuoteTemplate(
+					this.templates,
+					configuredSettings(),
+				)
 			} catch (e) {
-				this.error = e?.response?.data?.message || t('pipelinq', 'The quote could not be prepared.')
+				this.error =
+					e?.response?.data?.message
+					|| t('pipelinq', 'The quote could not be prepared.')
 			} finally {
 				this.loading = false
 			}
@@ -244,7 +294,9 @@ export default {
 					validUntil: isoDate(this.validUntil),
 				})
 			} catch (e) {
-				this.error = e?.response?.data?.message || t('pipelinq', 'The quote could not be sent.')
+				this.error =
+					e?.response?.data?.message
+					|| t('pipelinq', 'The quote could not be sent.')
 			} finally {
 				this.sending = false
 			}

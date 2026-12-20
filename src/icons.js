@@ -44,6 +44,7 @@ import BellRing from 'vue-material-design-icons/BellRing.vue'
 import BellRingOutline from 'vue-material-design-icons/BellRingOutline.vue'
 import BookOpenPageVariant from 'vue-material-design-icons/BookOpenPageVariant.vue'
 import BookOpenVariantOutline from 'vue-material-design-icons/BookOpenVariantOutline.vue'
+import BriefcaseArrowLeftRightOutline from 'vue-material-design-icons/BriefcaseArrowLeftRightOutline.vue'
 import BriefcaseOutline from 'vue-material-design-icons/BriefcaseOutline.vue'
 import BulletinBoard from 'vue-material-design-icons/BulletinBoard.vue'
 import BullhornOutline from 'vue-material-design-icons/BullhornOutline.vue'
@@ -121,6 +122,7 @@ import EyeOff from 'vue-material-design-icons/EyeOff.vue'
 import EyeOutline from 'vue-material-design-icons/EyeOutline.vue'
 import FileChart from 'vue-material-design-icons/FileChart.vue'
 import FileDocument from 'vue-material-design-icons/FileDocument.vue'
+import FileDocumentArrowRightOutline from 'vue-material-design-icons/FileDocumentArrowRightOutline.vue'
 import FileDocumentCheck from 'vue-material-design-icons/FileDocumentCheck.vue'
 import FileDocumentEditOutline from 'vue-material-design-icons/FileDocumentEditOutline.vue'
 import FileDocumentMultiple from 'vue-material-design-icons/FileDocumentMultiple.vue'
@@ -275,6 +277,7 @@ export default {
 	BellRingOutline,
 	BookOpenPageVariant,
 	BookOpenVariantOutline,
+	BriefcaseArrowLeftRightOutline,
 	BriefcaseOutline,
 	BulletinBoard,
 	BullhornOutline,
@@ -351,6 +354,7 @@ export default {
 	EyeOutline,
 	FileChart,
 	FileDocument,
+	FileDocumentArrowRightOutline,
 	FileDocumentCheck,
 	FileDocumentEditOutline,
 	FileDocumentMultiple,

@@ -53,11 +53,11 @@ const RECENT_QUERIES = [
  * @return {Array<Promise<Array<object>>>} The requests.
  */
 function recentActivityRequests(config) {
-	return RECENT_QUERIES
-		.filter((query) => config[query.type])
-		.map((query) => fetchRegisteredObjects(config, query).then((items) =>
+	return RECENT_QUERIES.filter((query) => config[query.type]).map((query) =>
+		fetchRegisteredObjects(config, query).then((items) =>
 			items.map((item) => asActivity(item, query.entityType)),
-		))
+		),
+	)
 }
 
 /**
@@ -69,10 +69,7 @@ function asActivity(item, entityType) {
 	return {
 		...item,
 		entityType,
-		modified:
-			item.updated
-			|| item.dateModified
-			|| item.created,
+		modified: item.updated || item.dateModified || item.created,
 	}
 }
 
@@ -111,7 +108,10 @@ export default {
 		 */
 		items() {
 			return this.activities.map((activity) => {
-				const typeLabel = activity.entityType === 'lead' ? t('pipelinq', 'Lead') : t('pipelinq', 'Request')
+				const typeLabel =
+					activity.entityType === 'lead'
+						? t('pipelinq', 'Lead')
+						: t('pipelinq', 'Request')
 				const timeAgo = this.formatTimeAgo(activity.modified)
 
 				return {
@@ -180,7 +180,6 @@ export default {
 				this.activities = newestFirst(results.flat()).slice(0, 15)
 			})
 		},
-
 	},
 }
 </script>

@@ -53,3 +53,17 @@ export function populateFormWatcher() {
 		},
 	}
 }
+
+/**
+ * Parse a comma-separated list into its trimmed, non-empty parts (the skills
+ * of a resource or service).
+ *
+ * @param {string|null} value The raw input.
+ * @return {string[]} The parts.
+ */
+export function commaList(value) {
+	return (value || '')
+		.split(',')
+		.map((s) => s.trim())
+		.filter((s) => s.length > 0)
+}

@@ -19,7 +19,11 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -29,7 +33,8 @@ const ADMIN = {
 	password: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
 }
 const HEADERS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
-const LOCKED = 'This quote is sent and cannot be edited. Create a new version to make changes.'
+const LOCKED =
+	'This quote is sent and cannot be edited. Create a new version to make changes.'
 
 let api: APIRequestContext
 const made: Array<{ schema: string; id: string }> = []
@@ -41,7 +46,9 @@ const made: Array<{ schema: string; id: string }> = []
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid)
+	return String(
+		row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid,
+	)
 }
 
 /**
@@ -51,9 +58,15 @@ function idOf(row: Record<string, unknown>): string {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	made.push({ schema, id })
 	return id
@@ -79,8 +92,14 @@ async function createLead(title: string): Promise<string> {
  * @param action The transition, e.g. send.
  */
 async function transition(id: string, action: string): Promise<void> {
-	const response = await api.post(`/index.php/apps/openregister/api/objects/${id}/transition`, { data: { action } })
-	expect(response.ok(), `${action} on the quote: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	const response = await api.post(
+		`/index.php/apps/openregister/api/objects/${id}/transition`,
+		{ data: { action } },
+	)
+	expect(
+		response.ok(),
+		`${action} on the quote: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 }
 
 /**
@@ -107,13 +126,19 @@ async function openLines(page: Page, quoteId: string): Promise<Locator> {
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
 	const main = page.locator('main')
-	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({ timeout: 60_000 })
+	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({
+		timeout: 60_000,
+	})
 	return main
 }
 
-test.describe('a sent quote\'s lines', () => {
+test.describe("a sent quote's lines", () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -123,34 +148,75 @@ test.describe('a sent quote\'s lines', () => {
 		await api.dispose()
 	})
 
-	test('a sent quote shows its lines read-only, without the add buttons, under the locked note; a draft one does not', async ({ page }) => {
+	test('a sent quote shows its lines read-only, without the add buttons, under the locked note; a draft one does not', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const leadId = await createLead(`E2E-QLOCK-${RUN}`)
-		const sent = await create('salesQuote', { title: `E2E locked ${RUN}`, lead: leadId, vatRate: 21 })
-		await create('salesQuoteLine', { quote: sent, kind: 'own', description: `Verzonden regel ${RUN}`, quantity: 1, unitPrice: 40 })
-		await expect.poll(async () => {
-			const response = await api.get(`${OR}/salesQuote/${sent}`)
-			return Number((await response.json()).lineCount ?? 0)
-		}, { timeout: 15_000 }).toBe(1)
+		const sent = await create('salesQuote', {
+			title: `E2E locked ${RUN}`,
+			lead: leadId,
+			vatRate: 21,
+		})
+		await create('salesQuoteLine', {
+			quote: sent,
+			kind: 'own',
+			description: `Verzonden regel ${RUN}`,
+			quantity: 1,
+			unitPrice: 40,
+		})
+		await expect
+			.poll(
+				async () => {
+					const response = await api.get(`${OR}/salesQuote/${sent}`)
+					return Number((await response.json()).lineCount ?? 0)
+				},
+				{ timeout: 15_000 },
+			)
+			.toBe(1)
 		await transition(sent, 'send')
 		await expect.poll(() => statusOf(sent), { timeout: 15_000 }).toBe('sent')
-		const draft = await create('salesQuote', { title: `E2E open ${RUN}`, lead: leadId, vatRate: 21, })
-		await create('salesQuoteLine', { quote: draft, kind: 'own', description: `Open regel ${RUN}`, quantity: 1, unitPrice: 40 })
+		const draft = await create('salesQuote', {
+			title: `E2E open ${RUN}`,
+			lead: leadId,
+			vatRate: 21,
+		})
+		await create('salesQuoteLine', {
+			quote: draft,
+			kind: 'own',
+			description: `Open regel ${RUN}`,
+			quantity: 1,
+			unitPrice: 40,
+		})
 
 		// The draft: the add buttons are there and the note is not.
 		let main = await openLines(page, draft)
-		await expect(main.getByRole('row').filter({ hasText: `Open regel ${RUN}` })).toBeVisible({ timeout: 30_000 })
-		await expect(main.getByRole('button', { name: 'Add own line' })).toBeVisible()
+		await expect(
+			main.getByRole('row').filter({ hasText: `Open regel ${RUN}` }),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			main.getByRole('button', { name: 'Add own line' }),
+		).toBeVisible()
 		await expect(main.getByText(LOCKED)).toHaveCount(0)
 
 		// The sent quote: the line is shown, the add buttons are gone, the note says why.
 		main = await openLines(page, sent)
-		await expect(main.getByRole('row').filter({ hasText: `Verzonden regel ${RUN}` })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			main.getByRole('row').filter({ hasText: `Verzonden regel ${RUN}` }),
+		).toBeVisible({ timeout: 30_000 })
 		await expect(main.getByText(LOCKED)).toBeVisible()
-		await expect(main.getByRole('button', { name: 'Add product' })).toHaveCount(0)
-		await expect(main.getByRole('button', { name: 'Add own line' })).toHaveCount(0)
+		await expect(main.getByRole('button', { name: 'Add product' })).toHaveCount(
+			0,
+		)
+		await expect(main.getByRole('button', { name: 'Add own line' })).toHaveCount(
+			0,
+		)
 		// No row offers an edit.
-		const row = main.getByRole('row').filter({ hasText: `Verzonden regel ${RUN}` })
-		await expect(row.getByRole('button', { name: /^(Edit|Actions)/ })).toHaveCount(0)
+		const row = main
+			.getByRole('row')
+			.filter({ hasText: `Verzonden regel ${RUN}` })
+		await expect(
+			row.getByRole('button', { name: /^(Edit|Actions)/ }),
+		).toHaveCount(0)
 	})
 })

@@ -18,7 +18,9 @@
 			label="label"
 			:disabled="disabled"
 			:clearable="true"
-			@update:modelValue="(option) => $emit('update:modelValue', option ? option.value : '')" />
+			@update:modelValue="
+				(option) => $emit('update:modelValue', option ? option.value : '')
+			" />
 		<NcTextField
 			v-else
 			:id="inputId"
@@ -73,7 +75,11 @@ export default {
 		 */
 		options() {
 			const current = this.modelValue || ''
-			if (this.choices.length === 0 || current === '' || this.choices.some((choice) => choice.value === current)) {
+			if (
+				this.choices.length === 0
+				|| current === ''
+				|| this.choices.some((choice) => choice.value === current)
+			) {
 				return this.choices
 			}
 			return [...this.choices, { value: current, label: current }]
@@ -84,7 +90,10 @@ export default {
 		 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
 		 */
 		selected() {
-			return this.options.find((option) => option.value === this.modelValue) || null
+			return (
+				this.options.find((option) => option.value === this.modelValue)
+				|| null
+			)
 		},
 	},
 }

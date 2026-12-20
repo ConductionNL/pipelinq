@@ -40,7 +40,9 @@ const made: Array<{ schema: string; id: string }> = []
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid)
+	return String(
+		row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid,
+	)
 }
 
 /**
@@ -50,9 +52,15 @@ function idOf(row: Record<string, unknown>): string {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	made.push({ schema, id })
 	return id
@@ -65,8 +73,14 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  * @param action The transition, e.g. send.
  */
 async function transition(id: string, action: string): Promise<void> {
-	const response = await api.post(`/index.php/apps/openregister/api/objects/${id}/transition`, { data: { action } })
-	expect(response.ok(), `${action}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	const response = await api.post(
+		`/index.php/apps/openregister/api/objects/${id}/transition`,
+		{ data: { action } },
+	)
+	expect(
+		response.ok(),
+		`${action}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 }
 
 /**
@@ -87,7 +101,9 @@ function rows(page: Page): Locator {
  * @return The titles in list order.
  */
 async function order(page: Page, titles: string[]): Promise<string[]> {
-	return (await rows(page).allInnerTexts()).map((text) => titles.find((title) => text.includes(title)) ?? text)
+	return (await rows(page).allInnerTexts()).map(
+		(text) => titles.find((title) => text.includes(title)) ?? text,
+	)
 }
 
 /**
@@ -98,7 +114,10 @@ async function order(page: Page, titles: string[]): Promise<string[]> {
  * @return The filter button.
  */
 async function statusFilter(page: Page, label: string): Promise<Locator> {
-	const button = page.locator('#content-vue').getByRole('group', { name: 'Quick filters' }).getByRole('button', { name: new RegExp(`^${label}( \\d+)?$`) })
+	const button = page
+		.locator('#content-vue')
+		.getByRole('group', { name: 'Quick filters' })
+		.getByRole('button', { name: new RegExp(`^${label}( \\d+)?$`) })
 	await button.click()
 	await expect(button).toHaveAttribute('aria-pressed', 'true', { timeout: 10_000 })
 	return button
@@ -106,7 +125,11 @@ async function statusFilter(page: Page, label: string): Promise<Locator> {
 
 test.describe('the Quotes list', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -116,28 +139,65 @@ test.describe('the Quotes list', () => {
 		await api.dispose()
 	})
 
-	test('shows the quote columns, filters on status, sorts both ways and searches number and title', async ({ page }) => {
+	test('shows the quote columns, filters on status, sorts both ways and searches number and title', async ({
+		page,
+	}) => {
 		test.setTimeout(240_000)
-		const clientId = await create('client', { name: `${RUN} Gemeente ABC`, type: 'organization', contactsUid: `e2e-ql-${RUN}` })
-		const pipelines = await api.get(`${OR}/pipeline`, { params: { _limit: '1' } })
+		const clientId = await create('client', {
+			name: `${RUN} Gemeente ABC`,
+			type: 'organization',
+			contactsUid: `e2e-ql-${RUN}`,
+		})
+		const pipelines = await api.get(`${OR}/pipeline`, {
+			params: { _limit: '1' },
+		})
 		const pipeline = ((await pipelines.json()).results ?? [])[0]
-		expect(pipeline, 'the instance has a pipeline to put the lead on').toBeTruthy()
-		const leadId = await create('lead', { title: `${RUN} portal`, status: 'open', pipeline: idOf(pipeline), client: clientId })
+		expect(
+			pipeline,
+			'the instance has a pipeline to put the lead on',
+		).toBeTruthy()
+		const leadId = await create('lead', {
+			title: `${RUN} portal`,
+			status: 'open',
+			pipeline: idOf(pipeline),
+			client: clientId,
+		})
 		const titles = [`${RUN} Alpha`, `${RUN} Bravo`, `${RUN} Charlie`]
 		const ids: string[] = []
 		for (const [i, title] of titles.entries()) {
-			ids.push(await create('salesQuote', { title, lead: leadId, client: clientId, vatRate: 21, subtotal: 1000 * (i + 1), vatAmount: 210 * (i + 1), total: 1210 * (i + 1) }))
+			ids.push(
+				await create('salesQuote', {
+					title,
+					lead: leadId,
+					client: clientId,
+					vatRate: 21,
+					subtotal: 1000 * (i + 1),
+					vatAmount: 210 * (i + 1),
+					total: 1210 * (i + 1),
+				}),
+			)
 		}
 		await transition(ids[1], 'send')
 		await transition(ids[2], 'send')
 		await transition(ids[2], 'reject')
-		const number = String((await (await api.get(`${OR}/salesQuote/${ids[0]}`)).json()).number)
+		const number = String(
+			(await (await api.get(`${OR}/salesQuote/${ids[0]}`)).json()).number,
+		)
 
 		await page.goto(`${BASE_URL}/index.php/apps/pipelinq/`)
 		await navClick(page, 'Quotes', /\/quotes(\?|$)/)
 		const table = page.locator('#content-vue table').first()
 		await expect(table).toBeVisible({ timeout: 60_000 })
-		await expect(table.getByRole('columnheader')).toContainText(['Number', 'Title', 'Client', 'Subtotal', 'Total', 'Status', 'Sent on', 'Expires on'])
+		await expect(table.getByRole('columnheader')).toContainText([
+			'Number',
+			'Title',
+			'Client',
+			'Subtotal',
+			'Total',
+			'Status',
+			'Sent on',
+			'Expires on',
+		])
 
 		// Search on the title, then on the quote number.
 		const field = await openIndexSearch(page)
@@ -155,25 +215,42 @@ test.describe('the Quotes list', () => {
 
 		// Sorting on Title, both ways.
 		const header = table.getByRole('columnheader', { name: /^Title/ }).first()
-		for (const [direction, expected] of [['ascending', titles], ['descending', [...titles].reverse()]] as const) {
+		for (const [direction, expected] of [
+			['ascending', titles],
+			['descending', [...titles].reverse()],
+		] as const) {
 			await expect(async () => {
 				if ((await header.getAttribute('aria-sort')) !== direction) {
-					await header.getByRole('button', { name: 'Title', exact: true }).click()
+					await header
+						.getByRole('button', { name: 'Title', exact: true })
+						.click()
 				}
-				await expect(header).toHaveAttribute('aria-sort', direction, { timeout: 3_000 })
+				await expect(header).toHaveAttribute('aria-sort', direction, {
+					timeout: 3_000,
+				})
 			}).toPass({ timeout: 30_000 })
-			await expect.poll(() => order(page, titles), { timeout: 30_000 }).toEqual(expected)
+			await expect
+				.poll(() => order(page, titles), { timeout: 30_000 })
+				.toEqual(expected)
 		}
 
 		// A filter per status.
-		for (const [label, title] of [['Draft', titles[0]], ['Sent', titles[1]], ['Rejected', titles[2]]] as const) {
-			await expect(await statusFilter(page, label)).toHaveText(new RegExp(`^${label}\\s*1$`))
+		for (const [label, title] of [
+			['Draft', titles[0]],
+			['Sent', titles[1]],
+			['Rejected', titles[2]],
+		] as const) {
+			await expect(await statusFilter(page, label)).toHaveText(
+				new RegExp(`^${label}\\s*1$`),
+			)
 			await expect(rows(page)).toHaveCount(1, { timeout: 30_000 })
 			await expect(rows(page).first()).toContainText(title)
 		}
 		for (const label of ['Accepted', 'Expired']) {
 			await statusFilter(page, label)
-			await expect(rows(page).filter({ hasText: RUN })).toHaveCount(0, { timeout: 30_000 })
+			await expect(rows(page).filter({ hasText: RUN })).toHaveCount(0, {
+				timeout: 30_000,
+			})
 		}
 	})
 })

@@ -22,6 +22,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\CallReview\CallSummaryWriter;
+use OCA\Pipelinq\Service\CallReview\CallAudioTranscriber;
 use OCA\Pipelinq\Service\CallReview\CallTranscriptionService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\Files\File;
@@ -47,6 +48,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/changes/contact-moments-call-review/tasks.md#task-1.3
+ * @uses \OCA\Pipelinq\Service\CallReview\CallAudioTranscriber
  */
 class CallTranscriptionServiceTest extends TestCase {
 
@@ -162,7 +164,7 @@ class CallTranscriptionServiceTest extends TestCase {
 		$writer = $this->createMock(CallSummaryWriter::class);
 		$writer->method('summarise')->willReturn($summary);
 
-		return new CallTranscriptionService($tickets, $clients, $root, $manager, $writer, $this->createMock(LoggerInterface::class));
+		return new CallTranscriptionService($tickets, new CallAudioTranscriber($clients, $root, $manager, $log = $this->createMock(LoggerInterface::class)), $writer, $log);
 	}//end service()
 
 	/**
@@ -362,7 +364,7 @@ class CallTranscriptionServiceTest extends TestCase {
 		$writer = $this->createMock(CallSummaryWriter::class);
 		$writer->method('summarise')->willReturn('Samenvatting.');
 
-		return new CallTranscriptionService($tickets, $clients, $root, $manager, $writer, ($logger ?? $this->createMock(LoggerInterface::class)));
+		return new CallTranscriptionService($tickets, new CallAudioTranscriber($clients, $root, $manager, ($log = ($logger ?? $this->createMock(LoggerInterface::class)))), $writer, $log);
 	}//end build()
 
 	/**

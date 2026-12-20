@@ -349,8 +349,10 @@ The system MUST support bulk import and export of products via CSV to facilitate
 - GIVEN the user is on the product list page
 - WHEN they click an "Exporteren" (Export) action
 - THEN the system MUST generate a CSV file containing all products (respecting current filters)
-- AND the CSV MUST include columns: name, sku, type, unitPrice, cost, category (name), status, unit, taxRate, description
-- AND the file MUST be downloadable with a filename like `pipelinq-products-YYYY-MM-DD.csv`
+- AND the CSV MUST contain the product schema's columns (name, sku, type, unitPrice, cost, category, status, unit, taxRate, description among them), as produced by OpenRegister's export
+- AND the file MUST be downloadable with OpenRegister's export file name, `<register>_<schema>_<date>_<time>.csv` (for example `pipelinq_product_2026-12-18_101500.csv`)
+
+> Decision (coordinator, delegated by Ruben, 18 Dec 2026): the export is OpenRegister's (ADR-022). A pipelinq-only exporter would duplicate it, and a per-schema file name and column list would be new OpenRegister surface for one spec line, so the spec follows the platform export.
 
 #### Scenario: Import products from CSV
 - GIVEN the user has a CSV file with product data

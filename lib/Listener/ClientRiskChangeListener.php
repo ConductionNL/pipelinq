@@ -79,10 +79,14 @@ class ClientRiskChangeListener implements IEventListener {
 		if ($event instanceof ObjectUpdatedEvent) {
 			$entity = $event->getNewObject();
 			$before = ($event->getOldObject()?->getObject() ?? []);
-		} else if ($event instanceof ObjectCreatedEvent) {
+		}
+
+		if ($event instanceof ObjectCreatedEvent) {
 			$entity = $event->getObject();
 			$before = [];
-		} else {
+		}
+
+		if (isset($entity) === false || isset($before) === false) {
 			return;
 		}
 

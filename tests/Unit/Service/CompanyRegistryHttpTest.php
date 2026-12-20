@@ -27,7 +27,6 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -47,11 +46,10 @@ class CompanyRegistryHttpTest extends TestCase {
 	 *
 	 * @param int         $status The status.
 	 * @param string|null $body   The body, or null to throw.
-	 * @param LoggerInterface|null $logger The logger.
 	 *
 	 * @return CompanyRegistryHttp
 	 */
-	private function http(int $status, ?string $body, ?LoggerInterface $logger=null): CompanyRegistryHttp {
+	private function http(int $status, ?string $body): CompanyRegistryHttp {
 		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn($status);
 		$response->method('getBody')->willReturn((string)$body);
@@ -70,7 +68,7 @@ class CompanyRegistryHttpTest extends TestCase {
 		$clients = $this->createMock(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
 
-		return new CompanyRegistryHttp(clientService: $clients, logger: ($logger ?? $this->createMock(LoggerInterface::class)));
+		return new CompanyRegistryHttp(clientService: $clients);
 	}//end http()
 
 	/**

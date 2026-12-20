@@ -8,7 +8,12 @@
 			{{ t('pipelinq', 'Retention review') }}
 		</h2>
 		<p class="retention-review__intro">
-			{{ t('pipelinq', 'Clients and contact persons whose retention term has passed. Nothing is destroyed until you approve a list.') }}
+			{{
+				t(
+					'pipelinq',
+					'Clients and contact persons whose retention term has passed. Nothing is destroyed until you approve a list.',
+				)
+			}}
 		</p>
 
 		<NcLoadingIcon v-if="loading" :size="32" />
@@ -20,12 +25,22 @@
 		<NcEmptyContent
 			v-else-if="!configured"
 			:name="t('pipelinq', 'Destruction lists are not set up')"
-			:description="t('pipelinq', 'OpenRegister has no register for destruction lists yet. Ask an administrator to set it up.')" />
+			:description="
+				t(
+					'pipelinq',
+					'OpenRegister has no register for destruction lists yet. Ask an administrator to set it up.',
+				)
+			" />
 
 		<NcEmptyContent
 			v-else-if="lists.length === 0"
 			:name="t('pipelinq', 'Nothing to review')"
-			:description="t('pipelinq', 'No destruction list holds clients or contact persons.')" />
+			:description="
+				t(
+					'pipelinq',
+					'No destruction list holds clients or contact persons.',
+				)
+			" />
 
 		<section
 			v-for="list in lists"
@@ -34,24 +49,41 @@
 			class="retention-review__list"
 			:data-list="list.uuid">
 			<header class="retention-review__list-header">
-				<h3>{{ t('pipelinq', 'Destruction list of {date}', { date: formatDate(list.createdAt) }) }}</h3>
-				<span class="retention-review__status">{{ statusLabel(list.status) }}</span>
+				<h3>
+					{{
+						t('pipelinq', 'Destruction list of {date}', {
+							date: formatDate(list.createdAt),
+						})
+					}}
+				</h3>
+				<span class="retention-review__status">{{
+					statusLabel(list.status)
+				}}</span>
 			</header>
 
 			<table class="retention-review__table">
 				<thead>
 					<tr>
-						<th>{{ t('pipelinq', 'Name') }}</th>
-						<th>{{ t('pipelinq', 'Type') }}</th>
-						<th>{{ t('pipelinq', 'Destruction date') }}</th>
-						<th>{{ t('pipelinq', 'Tickets') }}</th>
-						<th>{{ t('pipelinq', 'Leads') }}</th>
+						<th scope="col">{{ t('pipelinq', 'Name') }}</th>
+						<th scope="col">{{ t('pipelinq', 'Type') }}</th>
+						<th scope="col">{{ t('pipelinq', 'Destruction date') }}</th>
+						<th scope="col">{{ t('pipelinq', 'Tickets') }}</th>
+						<th scope="col">{{ t('pipelinq', 'Leads') }}</th>
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="entry in list.entries" :key="entry.uuid" :data-entry="entry.uuid">
+					<tr
+						v-for="entry in list.entries"
+						:key="entry.uuid"
+						:data-entry="entry.uuid">
 						<td>{{ entry.title || entry.uuid }}</td>
-						<td>{{ entry.kind === 'client' ? t('pipelinq', 'Client') : t('pipelinq', 'Contact person') }}</td>
+						<td>
+							{{
+								entry.kind === 'client'
+									? t('pipelinq', 'Client')
+									: t('pipelinq', 'Contact person')
+							}}
+						</td>
 						<td>{{ formatDate(entry.archiefactiedatum) }}</td>
 						<td>{{ entry.kind === 'client' ? entry.tickets : '' }}</td>
 						<td>{{ entry.kind === 'client' ? entry.leads : '' }}</td>
@@ -100,10 +132,18 @@ const OPEN_STATUSES = ['in_review', 'awaiting_second_approval']
  * @return {Promise<object>} The answer.
  */
 async function requestJson(path, init = {}) {
-	const response = await fetch(generateUrl(path), { ...init, headers: jsonRequestHeaders() })
+	const response = await fetch(generateUrl(path), {
+		...init,
+		headers: jsonRequestHeaders(),
+	})
 	const data = await response.json().catch(() => ({}))
 	if (!response.ok) {
-		throw new Error(data.error || data.message || response.statusText || String(response.status))
+		throw new Error(
+			data.error
+				|| data.message
+				|| response.statusText
+				|| String(response.status),
+		)
 	}
 
 	return data
@@ -118,7 +158,9 @@ async function requestJson(path, init = {}) {
  */
 async function countReferences(schema, clientId) {
 	try {
-		const data = await requestJson(`/apps/openregister/api/objects/pipelinq/${schema}?client=${encodeURIComponent(clientId)}&_limit=1`)
+		const data = await requestJson(
+			`/apps/openregister/api/objects/pipelinq/${schema}?client=${encodeURIComponent(clientId)}&_limit=1`,
+		)
 		return Number(data.total) || 0
 	} catch {
 		return 0
@@ -135,7 +177,12 @@ async function countReferences(schema, clientId) {
  */
 export default {
 	name: 'RetentionReview',
-	components: { DestructionListDecisionModal, NcButton, NcEmptyContent, NcLoadingIcon },
+	components: {
+		DestructionListDecisionModal,
+		NcButton,
+		NcEmptyContent,
+		NcLoadingIcon,
+	},
 
 	data() {
 		return {
@@ -168,8 +215,14 @@ export default {
 				// Settings unreadable: match on slug only.
 			}
 
-			const ids = (key, slug) => [slug, config[key]].filter((v) => v !== undefined && v !== null && v !== '').map(String)
-			return { client: ids('client_schema', 'client'), contact: ids('contact_schema', 'contact') }
+			const ids = (key, slug) =>
+				[slug, config[key]]
+					.filter((v) => v !== undefined && v !== null && v !== '')
+					.map(String)
+			return {
+				client: ids('client_schema', 'client'),
+				contact: ids('contact_schema', 'contact'),
+			}
 		},
 
 		/**
@@ -186,18 +239,29 @@ export default {
 				this.configured = summary.configured !== false
 				const kinds = await this.schemaKinds()
 				const lists = []
-				for (const item of (summary.results || [])) {
-					const detail = await requestJson(`${LISTS_PATH}/${encodeURIComponent(item.uuid)}`)
+				for (const item of summary.results || []) {
+					const detail = await requestJson(
+						`${LISTS_PATH}/${encodeURIComponent(item.uuid)}`,
+					)
 					const entries = this.relevantEntries(detail.objects || [], kinds)
 					if (entries.length === 0) {
 						continue
 					}
 					await this.countLinks(entries)
-					lists.push({ uuid: item.uuid, status: detail.status || item.status, createdAt: item.createdAt, entries })
+					lists.push({
+						uuid: item.uuid,
+						status: detail.status || item.status,
+						createdAt: item.createdAt,
+						entries,
+					})
 				}
 				this.lists = lists
 			} catch (e) {
-				this.error = t('pipelinq', 'The destruction lists could not be loaded: {reason}', { reason: e.message })
+				this.error = t(
+					'pipelinq',
+					'The destruction lists could not be loaded: {reason}',
+					{ reason: e.message },
+				)
 			} finally {
 				this.loading = false
 			}
@@ -214,7 +278,9 @@ export default {
 			return entries
 				.map((entry) => {
 					const schema = String(entry.schema ?? '')
-					const kind = ['client', 'contact'].find((k) => kinds[k].includes(schema))
+					const kind = ['client', 'contact'].find((k) =>
+						kinds[k].includes(schema),
+					)
 					return kind ? { ...entry, kind, tickets: 0, leads: 0 } : null
 				})
 				.filter(Boolean)
@@ -255,7 +321,11 @@ export default {
 		statusLabel(status) {
 			const labels = {
 				in_review: t('pipelinq', 'In review'),
-				awaiting_second_approval: t('pipelinq', 'Awaiting a second approval'),
+				awaiting_second_approval: t(
+					'pipelinq',
+					'Awaiting a second approval',
+				),
+
 				approved: t('pipelinq', 'Approved'),
 				rejected: t('pipelinq', 'Rejected'),
 				completed: t('pipelinq', 'Completed'),
@@ -274,7 +344,9 @@ export default {
 				return '-'
 			}
 			const date = new Date(value)
-			return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString()
+			return Number.isNaN(date.getTime())
+				? String(value)
+				: date.toLocaleDateString()
 		},
 
 		/**
@@ -297,18 +369,32 @@ export default {
 		 */
 		async submit(payload = {}) {
 			const { list, decision } = this.pending
-			const body = decision === 'approve' ? { action: 'approve_all' } : { reason: payload.reason }
+			const body =
+				decision === 'approve'
+					? { action: 'approve_all' }
+					: { reason: payload.reason }
 			this.saving = true
 			try {
-				await requestJson(`${LISTS_PATH}/${encodeURIComponent(list.uuid)}/${decision}`, {
-					method: 'POST',
-					body: JSON.stringify(body),
-				})
-				showSuccess(decision === 'approve' ? t('pipelinq', 'Destruction list approved') : t('pipelinq', 'Destruction list rejected'))
+				await requestJson(
+					`${LISTS_PATH}/${encodeURIComponent(list.uuid)}/${decision}`,
+					{
+						method: 'POST',
+						body: JSON.stringify(body),
+					},
+				)
+				showSuccess(
+					decision === 'approve'
+						? t('pipelinq', 'Destruction list approved')
+						: t('pipelinq', 'Destruction list rejected'),
+				)
 				this.pending = null
 				await this.load()
 			} catch (e) {
-				showError(t('pipelinq', 'The decision could not be saved: {reason}', { reason: e.message }))
+				showError(
+					t('pipelinq', 'The decision could not be saved: {reason}', {
+						reason: e.message,
+					}),
+				)
 			} finally {
 				this.saving = false
 			}

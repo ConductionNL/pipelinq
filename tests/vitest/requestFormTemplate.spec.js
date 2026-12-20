@@ -51,12 +51,23 @@ vi.mock('../../src/services/requestTemplateAdmin.js', async (importOriginal) => 
 	...(await importOriginal()),
 	fetchRequestTemplates: templatesMock,
 }))
-vi.mock('../../src/services/clientLookupsApi.js', () => ({ createLookedUpClient: async () => null, fetchBrpAccess: async () => false, lookupFailed: () => {} }))
+vi.mock('../../src/services/clientLookupsApi.js', () => ({
+	createLookedUpClient: async () => null,
+	fetchBrpAccess: async () => false,
+	lookupFailed: () => {},
+}))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnResourceSelect: { name: 'CnResourceSelect', render: () => null },
 	CnSearchSelect: {
 		name: 'CnSearchSelect',
-		props: ['modelValue', 'options', 'loading', 'filterable', 'inputLabel', 'placeholder'],
+		props: [
+			'modelValue',
+			'options',
+			'loading',
+			'filterable',
+			'inputLabel',
+			'placeholder',
+		],
 		emits: ['search', 'update:modelValue'],
 		render: () => null,
 	},
@@ -64,7 +75,15 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 vi.mock('@nextcloud/vue', () => {
 	const field = (name) => ({
 		name,
-		props: ['label', 'modelValue', 'ariaLabelCombobox', 'options', 'error', 'helperText', 'getOptionLabel'],
+		props: [
+			'label',
+			'modelValue',
+			'ariaLabelCombobox',
+			'options',
+			'error',
+			'helperText',
+			'getOptionLabel',
+		],
 		emits: ['update:modelValue'],
 		render() {
 			return h('label', { 'data-label': this.ariaLabelCombobox || this.label })
@@ -105,14 +124,26 @@ vi.mock('@nextcloud/vue', () => {
 	}
 })
 
-vi.mock('vue-material-design-icons/MessageTextOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'request' }) } }))
-vi.mock('vue-material-design-icons/AlertOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'melding' }) } }))
-vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'complaint' }) } }))
-vi.mock('vue-material-design-icons/PhoneOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'interaction' }) } }))
-vi.mock('vue-material-design-icons/ClockOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'clock' }) } }))
+vi.mock('vue-material-design-icons/MessageTextOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'request' }) },
+}))
+vi.mock('vue-material-design-icons/AlertOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'melding' }) },
+}))
+vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'complaint' }) },
+}))
+vi.mock('vue-material-design-icons/PhoneOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'interaction' }) },
+}))
+vi.mock('vue-material-design-icons/ClockOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'clock' }) },
+}))
 
 globalThis.t = (_app, text, vars) =>
-	String(text).replace(/\{(\w+)\}/g, (whole, key) => (vars && key in vars ? String(vars[key]) : whole))
+	String(text).replace(/\{(\w+)\}/g, (whole, key) =>
+		vars && key in vars ? String(vars[key]) : whole,
+	)
 
 const { default: RequestForm } =
 	await import('../../src/views/requests/RequestForm.vue')
@@ -131,14 +162,21 @@ const MELDING = {
 	name: 'Melding openbare ruimte',
 	register: 'pipelinq',
 	schema: 'ticket',
-	values: { title: 'Melding: {locatie}', category: 'openbare-ruimte', priority: 'high', channel: 'Website' },
+	values: {
+		title: 'Melding: {locatie}',
+		category: 'openbare-ruimte',
+		priority: 'high',
+		channel: 'Website',
+	},
 }
 
 describe('RequestForm Sjabloon (board PqNewRequest)', () => {
 	it('offers no select without templates', async () => {
 		templatesMock.mockResolvedValueOnce([])
 		const wrapper = await mountForm({ boardLayout: true })
-		expect(wrapper.find('[data-testid="request-form-template"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="request-form-template"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('does not read templates for the edit form', async () => {
@@ -150,8 +188,13 @@ describe('RequestForm Sjabloon (board PqNewRequest)', () => {
 	it('offers No template first, then the templates', async () => {
 		templatesMock.mockResolvedValueOnce([MELDING])
 		const wrapper = await mountForm({ boardLayout: true })
-		expect(wrapper.find('[data-testid="request-form-template"]').exists()).toBe(true)
-		expect(wrapper.vm.templateChoices.map((choice) => choice.name)).toEqual(['No template', 'Melding openbare ruimte'])
+		expect(wrapper.find('[data-testid="request-form-template"]').exists()).toBe(
+			true,
+		)
+		expect(wrapper.vm.templateChoices.map((choice) => choice.name)).toEqual([
+			'No template',
+			'Melding openbare ruimte',
+		])
 	})
 
 	it('fills what the agent did not change and keeps what they did', async () => {
@@ -165,7 +208,9 @@ describe('RequestForm Sjabloon (board PqNewRequest)', () => {
 		expect(wrapper.vm.form.category).toBe('openbare-ruimte')
 		expect(wrapper.vm.form.priority).toBe('high')
 		expect(wrapper.vm.form.channel).toBe('Telefoon')
-		expect(wrapper.find('[data-testid="request-form-template-hint"]').text()).toBe(
+		expect(
+			wrapper.find('[data-testid="request-form-template-hint"]').text(),
+		).toBe(
 			'Fills in category and priority in advance; what you filled in yourself stays. The title becomes "Melding: {locatie}", fill in the locatie.',
 		)
 	})
@@ -176,6 +221,8 @@ describe('RequestForm Sjabloon (board PqNewRequest)', () => {
 		wrapper.vm.chooseTemplate({ uuid: '', name: 'No template' })
 		await flushPromises()
 		expect(wrapper.vm.form.title).toBe('')
-		expect(wrapper.find('[data-testid="request-form-template-hint"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-testid="request-form-template-hint"]').exists(),
+		).toBe(false)
 	})
 })

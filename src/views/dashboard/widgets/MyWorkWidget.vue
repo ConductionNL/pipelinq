@@ -22,7 +22,10 @@
 		<ul v-else class="my-work__list">
 			<li v-for="item in items" :key="item.entityType + item.id">
 				<router-link class="my-work__row" :to="itemRoute(item)">
-					<span class="my-work__icon" :class="'my-work__icon--' + item.entityType" aria-hidden="true">
+					<span
+						class="my-work__icon"
+						:class="'my-work__icon--' + item.entityType"
+						aria-hidden="true">
 						<CashMultiple v-if="item.entityType === 'lead'" :size="18" />
 						<FileOutline v-else :size="18" />
 					</span>
@@ -114,7 +117,10 @@ export default {
 		 * @spec openspec/specs/dashboard/spec.md#requirement-my-work-widget
 		 */
 		metaLine(item) {
-			const kind = item.entityType === 'lead' ? this.t('pipelinq', 'Lead') : this.t('pipelinq', 'Request')
+			const kind =
+				item.entityType === 'lead'
+					? this.t('pipelinq', 'Lead')
+					: this.t('pipelinq', 'Request')
 			const due = dueState(item.dueDate)
 			if (due.state === null) {
 				return item.stageOrStatus ? kind + ' · ' + item.stageOrStatus : kind
@@ -133,7 +139,12 @@ export default {
 		 */
 		dueText(item, due) {
 			if (due.state === 'overdue') {
-				return this.n('pipelinq', '%n day late', '%n days late', due.daysLate)
+				return this.n(
+					'pipelinq',
+					'%n day late',
+					'%n days late',
+					due.daysLate,
+				)
 			}
 			if (due.state === 'today') {
 				return this.t('pipelinq', 'today')

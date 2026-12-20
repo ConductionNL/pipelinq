@@ -97,11 +97,23 @@ describe('ticket type melding', () => {
 	})
 
 	it('has a label and a colour wherever a ticket-type pill or badge maps the others', () => {
-		const maps = collect([manifest, simple], (node) => (node.labels && node.labels.complaint) || (node.colorMap && node.colorMap.complaint && node.colorMap.request))
+		const maps = collect(
+			[manifest, simple],
+			(node) =>
+				(node.labels && node.labels.complaint)
+				|| (node.colorMap
+					&& node.colorMap.complaint
+					&& node.colorMap.request),
+		)
 		expect(maps.length).toBeGreaterThan(0)
 		for (const map of maps) {
-			if (map.labels && map.labels.complaint) expect(map.labels.melding, JSON.stringify(map.labels)).toBeTruthy()
-			if (map.colorMap && map.colorMap.complaint) expect(map.colorMap.melding, JSON.stringify(map.colorMap)).toBeTruthy()
+			if (map.labels && map.labels.complaint)
+				expect(map.labels.melding, JSON.stringify(map.labels)).toBeTruthy()
+			if (map.colorMap && map.colorMap.complaint)
+				expect(
+					map.colorMap.melding,
+					JSON.stringify(map.colorMap),
+				).toBeTruthy()
 		}
 	})
 })

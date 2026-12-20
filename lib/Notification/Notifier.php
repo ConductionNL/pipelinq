@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Notification;
 
+use DateTime;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -293,12 +294,16 @@ class Notifier implements INotifier {
 	private function readableDeadline(IL10N $l, string $deadline): string {
 		try {
 			// Nextcloud formats a \DateTime; anything else is read as a timestamp (0 for an object).
-			$formatted = $l->l('datetime', new \DateTime($deadline), ['width' => 'short']);
+			$formatted = $l->l('datetime', new DateTime($deadline), ['width' => 'short']);
 		} catch (\Exception $e) {
 			return $deadline;
 		}
 
-		return is_string($formatted) === true ? $formatted : $deadline;
+		if (is_string($formatted) === true) {
+			return $formatted;
+		}
+
+		return $deadline;
 	}//end readableDeadline()
 
 	/**
@@ -440,44 +445,63 @@ class Notifier implements INotifier {
 	 * @return void
 	 */
 	private function applySystemSubject(INotification $notification, array $context): void {
+		match ($notification->getSubject()) {
+			'forecast_snapshot_partial_failure' => $this->applyForecastPartialFailureSubject(notification: $notification, context: $context),
+			'wip_sync_failed' => $this->applyWipSyncFailedSubject(notification: $notification, context: $context),
+			'export_job_switched_off' => $this->applyExportSwitchOffSubject(notification: $notification, context: $context),
+			'export_mail_delivery_failed' => $this->applyExportMailFailedSubject(notification: $notification, context: $context),
+			'pipeline_value_drop' => $this->applyPipelineValueDropSubject(notification: $notification, context: $context),
+			default => $this->applyBillingHandoffFailedSubject(notification: $notification, context: $context),
+		};
+	}//end applySystemSubject()
+
+	/**
+	 * Some forecast snapshots could not be generated for a period.
+	 *
+	 * @param INotification        $notification The notification.
+	 * @param array<string, mixed> $context      The translator (`l`) and the parameters.
+	 *
+	 * @return void
+	 */
+	private function applyForecastPartialFailureSubject(INotification $notification, array $context): void {
+		['l' => $l, 'params' => $params] = $context;
+		$notification->setParsedSubject($l->t('Forecast snapshot job: partial failure for %1$s', [(string)($params['period'] ?? '')]));
+		$notification->setParsedMessage($l->t('Some forecast snapshots could not be generated: %1$s', [(string)($params['errors'] ?? '')]));
+	}//end applyForecastPartialFailureSubject()
+
+	/**
+	 * A time entry could not be synced to shillinq's WIP.
+	 *
+	 * @param INotification        $notification The notification.
+	 * @param array<string, mixed> $context      The translator (`l`) and the parameters.
+	 *
+	 * @return void
+	 */
+	private function applyWipSyncFailedSubject(INotification $notification, array $context): void {
+		['l' => $l, 'params' => $params] = $context;
+		$title = (string)($params['title'] ?? '');
+		$notification->setParsedSubject($l->t('WIP sync failed for time entry %1$s', [$title]));
+		$richParams = $this->buildRichParams(notification: $notification, title: $title);
+		$notification->setRichSubject($l->t('WIP sync failed for time entry {title}'), $richParams);
+	}//end applyWipSyncFailedSubject()
+
+	/**
+	 * A shillinq time-intake batch could not be delivered (every other system subject).
+	 *
+	 * @param INotification        $notification The notification.
+	 * @param array<string, mixed> $context      The translator (`l`), the parameters, the title and the rich parameters.
+	 *
+	 * @return void
+	 */
+	private function applyBillingHandoffFailedSubject(INotification $notification, array $context): void {
 		['l' => $l, 'params' => $params, 'title' => $title] = $context;
-		$subject = $notification->getSubject();
-		if ($subject === 'forecast_snapshot_partial_failure') {
-			$notification->setParsedSubject($l->t('Forecast snapshot job: partial failure for %1$s', [(string)($params['period'] ?? '')]));
-			$notification->setParsedMessage($l->t('Some forecast snapshots could not be generated: %1$s', [(string)($params['errors'] ?? '')]));
-			return;
-		}
-
-		if ($subject === 'wip_sync_failed') {
-			$title = (string)($params['title'] ?? '');
-			$notification->setParsedSubject($l->t('WIP sync failed for time entry %1$s', [$title]));
-			$richParams = $this->buildRichParams(notification: $notification, title: $title);
-			$notification->setRichSubject($l->t('WIP sync failed for time entry {title}'), $richParams);
-			return;
-		}
-
-		if ($subject === 'export_job_switched_off') {
-			$this->applyExportSwitchOffSubject(notification: $notification, context: $context);
-			return;
-		}
-
-		if ($subject === 'export_mail_delivery_failed') {
-			$this->applyExportMailFailedSubject(notification: $notification, context: $context);
-			return;
-		}
-
-		if ($subject === 'pipeline_value_drop') {
-			$this->applyPipelineValueDropSubject(notification: $notification, context: $context);
-			return;
-		}
-
 		$batchId = (string)($params['batchId'] ?? '');
 		$notification->setParsedSubject($l->t('Billing handoff failed for %1$s', [$title]));
 		$notification->setParsedMessage(
 			$l->t('The shillinq time-intake batch %1$s could not be delivered. Re-send it from the client\'s billing section.', [$batchId])
 		);
 		$notification->setRichSubject($l->t('Billing handoff failed for {title}'), $context['richParams']);
-	}//end applySystemSubject()
+	}//end applyBillingHandoffFailedSubject()
 
 	/**
 	 * The open pipeline value fell by the threshold or more since yesterday:

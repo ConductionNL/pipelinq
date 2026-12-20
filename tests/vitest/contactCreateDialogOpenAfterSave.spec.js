@@ -17,12 +17,26 @@ import { h } from 'vue'
 
 const mocks = vi.hoisted(() => ({ createWithContact: vi.fn(), showError: vi.fn() }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: (...a) => mocks.showError(...a) }))
-vi.mock('../../src/services/contactSyncApi.js', () => ({ createWithContact: (...a) => mocks.createWithContact(...a) }))
+vi.mock('../../src/services/contactSyncApi.js', () => ({
+	createWithContact: (...a) => mocks.createWithContact(...a),
+}))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDialog: { name: 'CnDialog', props: ['name'], emits: ['closing'], render() { return h('div', this.$slots.default?.()) } },
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name'],
+		emits: ['closing'],
+		render() {
+			return h('div', this.$slots.default?.())
+		},
+	},
 }))
 vi.mock('../../src/views/contacts/ContactForm.vue', () => ({
-	default: { name: 'ContactForm', props: ['contact', 'preSelectedClient'], emits: ['save', 'cancel'], render: () => h('form') },
+	default: {
+		name: 'ContactForm',
+		props: ['contact', 'preSelectedClient'],
+		emits: ['save', 'cancel'],
+		render: () => h('form'),
+	},
 }))
 
 globalThis.t = (app, text) => text
@@ -36,7 +50,12 @@ const { default: Dialog } = await import('../../src/dialogs/ContactCreateDialog.
  * @return {object} The wrapper.
  */
 function open(props, router) {
-	return mount(Dialog, { props, global: { mocks: { t: globalThis.t, ...(router ? { $router: router } : {}) } } })
+	return mount(Dialog, {
+		props,
+		global: {
+			mocks: { t: globalThis.t, ...(router ? { $router: router } : {}) },
+		},
+	})
 }
 
 beforeEach(() => {
@@ -46,13 +65,32 @@ beforeEach(() => {
 
 describe('ContactCreateDialog with proposed values', () => {
 	it('seeds only the non-blank text fields it knows', () => {
-		const w = open({ values: { name: 'Ann Smit', role: '  ', email: 'ann@example.org', phone: 612345678, notes: 'ignored' } })
-		expect(w.findComponent({ name: 'ContactForm' }).props('contact')).toEqual({ name: 'Ann Smit', email: 'ann@example.org' })
+		const w = open({
+			values: {
+				name: 'Ann Smit',
+				role: '  ',
+				email: 'ann@example.org',
+				phone: 612345678,
+				notes: 'ignored',
+			},
+		})
+		expect(w.findComponent({ name: 'ContactForm' }).props('contact')).toEqual({
+			name: 'Ann Smit',
+			email: 'ann@example.org',
+		})
 	})
 
 	it('lets the typed name and the parent client win over the proposal', () => {
-		const w = open({ values: { name: 'Proposed', phone: '0201234567' }, name: 'Typed', client: 'client-2' })
-		expect(w.findComponent({ name: 'ContactForm' }).props('contact')).toEqual({ name: 'Typed', phone: '0201234567', client: 'client-2' })
+		const w = open({
+			values: { name: 'Proposed', phone: '0201234567' },
+			name: 'Typed',
+			client: 'client-2',
+		})
+		expect(w.findComponent({ name: 'ContactForm' }).props('contact')).toEqual({
+			name: 'Typed',
+			phone: '0201234567',
+			client: 'client-2',
+		})
 	})
 
 	it('closes and opens the new contact after saving', async () => {
@@ -63,7 +101,10 @@ describe('ContactCreateDialog with proposed values', () => {
 		await flushPromises()
 		expect(w.emitted('created')).toEqual([[{ id: 'c-42', name: 'Ann' }]])
 		expect(w.emitted('close')).toHaveLength(1)
-		expect(router.push).toHaveBeenCalledWith({ name: 'ContactDetail', params: { id: 'c-42' } })
+		expect(router.push).toHaveBeenCalledWith({
+			name: 'ContactDetail',
+			params: { id: 'c-42' },
+		})
 		expect(mocks.showError).not.toHaveBeenCalled()
 	})
 
@@ -73,7 +114,10 @@ describe('ContactCreateDialog with proposed values', () => {
 		const w = open({ values: {} }, router)
 		await w.vm.onSave({})
 		await flushPromises()
-		expect(router.push).toHaveBeenCalledWith({ name: 'ContactDetail', params: { id: 'c-7' } })
+		expect(router.push).toHaveBeenCalledWith({
+			name: 'ContactDetail',
+			params: { id: 'c-7' },
+		})
 		expect(w.emitted('close')).toHaveLength(1)
 		expect(mocks.showError).not.toHaveBeenCalled()
 	})
@@ -93,7 +137,10 @@ describe('ContactCreateDialog with proposed values', () => {
 		await flushPromises()
 		expect(w.emitted('created')).toHaveLength(1)
 		expect(w.emitted('close')).toHaveLength(1)
-		expect(router.push).toHaveBeenCalledWith({ name: 'ContactDetail', params: { id: 'c-10' } })
+		expect(router.push).toHaveBeenCalledWith({
+			name: 'ContactDetail',
+			params: { id: 'c-10' },
+		})
 	})
 
 	it('neither closes nor navigates when opened from a picker', async () => {

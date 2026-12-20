@@ -17,7 +17,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-trigger-conditions
+ * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-crm-objects-expose-the-flow-leaf
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Service\ObjectEventHandlerService
  * @covers \OCA\Pipelinq\Service\ObjectUpdateDiffService
  *
- * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-trigger-conditions
+ * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-crm-objects-expose-the-flow-leaf
  */
 class ObjectUpdateEventsGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/ObjectUpdateEventsGolden.json';

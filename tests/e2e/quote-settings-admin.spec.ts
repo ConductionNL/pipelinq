@@ -52,7 +52,9 @@ const previous: Record<string, string | null> = {}
  * @return The value, or null when none is stored.
  */
 async function readValue(key: string): Promise<string | null> {
-	const response = await api.get(`${CONFIG}/${key}?format=json`, { headers: HEADERS })
+	const response = await api.get(`${CONFIG}/${key}?format=json`, {
+		headers: HEADERS,
+	})
 	if (!response.ok()) {
 		return null
 	}
@@ -67,9 +69,13 @@ async function readValue(key: string): Promise<string | null> {
  * @param value The value.
  */
 async function writeValue(key: string, value: string | null): Promise<void> {
-	const response = value === null
-		? await api.delete(`${CONFIG}/${key}`, { headers: HEADERS })
-		: await api.post(`${CONFIG}/${key}`, { headers: HEADERS, form: { value } })
+	const response =
+		value === null
+			? await api.delete(`${CONFIG}/${key}`, { headers: HEADERS })
+			: await api.post(`${CONFIG}/${key}`, {
+					headers: HEADERS,
+					form: { value },
+				})
 	expect(response.ok(), `${key} could be written`).toBe(true)
 }
 
@@ -95,7 +101,10 @@ async function openQuotes(page: Page) {
 
 test.describe('the Quotes section of the admin page', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, ignoreHTTPSErrors: true })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			ignoreHTTPSErrors: true,
+		})
 		for (const key of KEYS) {
 			previous[key] = await readValue(key)
 		}
@@ -112,21 +121,35 @@ test.describe('the Quotes section of the admin page', () => {
 		await api.dispose()
 	})
 
-	test('the next number is shown under the format and follows what the admin types', async ({ page }) => {
+	test('the next number is shown under the format and follows what the admin types', async ({
+		page,
+	}) => {
 		const quotes = await openQuotes(page)
 		await expect(quotes.formatInput).toHaveValue('OFF-{jaar}-{volgnummer:4}')
-		await expect(quotes.section.getByText(`Next: OFF-${YEAR}-0142`)).toBeVisible()
+		await expect(
+			quotes.section.getByText(`Next: OFF-${YEAR}-0142`),
+		).toBeVisible()
 
 		await quotes.formatInput.fill('Q-{jaar}-{volgnummer:6}')
-		await expect(quotes.section.getByText(`Next: Q-${YEAR}-000142`)).toBeVisible()
-		await expect(quotes.section.getByText(`Next: OFF-${YEAR}-0142`)).toHaveCount(0)
+		await expect(
+			quotes.section.getByText(`Next: Q-${YEAR}-000142`),
+		).toBeVisible()
+		await expect(quotes.section.getByText(`Next: OFF-${YEAR}-0142`)).toHaveCount(
+			0,
+		)
 	})
 
-	test('a format without the year is named under the field and not saved', async ({ page }) => {
+	test('a format without the year is named under the field and not saved', async ({
+		page,
+	}) => {
 		const quotes = await openQuotes(page)
 		await quotes.formatInput.fill('OFF-{volgnummer}')
 
-		await expect(quotes.section.getByText('The number format holds {jaar} and {volgnummer} once each')).toBeVisible()
+		await expect(
+			quotes.section.getByText(
+				'The number format holds {jaar} and {volgnummer} once each',
+			),
+		).toBeVisible()
 		await expect(quotes.section.getByText(/^Next: /)).toHaveCount(0)
 		await expect(quotes.save).toBeDisabled()
 
@@ -140,19 +163,32 @@ test.describe('the Quotes section of the admin page', () => {
 		expect(await readValue('quote_number_format')).toBeNull()
 
 		await page.reload()
-		await expect(page.getByTestId('quote-settings-format')).toHaveValue('OFF-{jaar}-{volgnummer:4}', { timeout: 60000 })
+		await expect(page.getByTestId('quote-settings-format')).toHaveValue(
+			'OFF-{jaar}-{volgnummer:4}',
+			{ timeout: 60000 },
+		)
 	})
 
-	test('a folder outside Files is named under the field and not saved', async ({ page }) => {
+	test('a folder outside Files is named under the field and not saved', async ({
+		page,
+	}) => {
 		const quotes = await openQuotes(page)
 		await quotes.folderInput.fill('Pipelinq/../elders')
 
-		await expect(quotes.section.getByText('The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}')).toBeVisible()
+		await expect(
+			quotes.section.getByText(
+				'The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}',
+			),
+		).toBeVisible()
 		await expect(quotes.save).toBeDisabled()
 
 		// A folder in Files is accepted again, and the problem goes.
 		await quotes.folderInput.fill('/Pipelinq/Offertes/{jaar}')
-		await expect(quotes.section.getByText('The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}')).toHaveCount(0)
+		await expect(
+			quotes.section.getByText(
+				'The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}',
+			),
+		).toHaveCount(0)
 		await expect(quotes.save).toBeEnabled()
 		expect(await readValue('quote_pdf_folder')).toBeNull()
 	})

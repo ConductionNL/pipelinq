@@ -19,7 +19,11 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -40,7 +44,9 @@ const made: Array<{ schema: string; id: string }> = []
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid)
+	return String(
+		row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid,
+	)
 }
 
 /**
@@ -50,9 +56,15 @@ function idOf(row: Record<string, unknown>): string {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	made.push({ schema, id })
 	return id
@@ -78,9 +90,13 @@ async function createLead(title: string): Promise<string> {
  * @return The lines.
  */
 async function linesOf(leadId: string): Promise<Array<Record<string, unknown>>> {
-	const response = await api.get(`${OR}/leadProduct`, { params: { lead: leadId, _limit: '20' } })
+	const response = await api.get(`${OR}/leadProduct`, {
+		params: { lead: leadId, _limit: '20' },
+	})
 	expect(response.ok()).toBeTruthy()
-	const rows = ((await response.json()).results ?? []) as Array<Record<string, unknown>>
+	const rows = ((await response.json()).results ?? []) as Array<
+		Record<string, unknown>
+	>
 	for (const row of rows) {
 		if (!made.some((m) => m.id === idOf(row))) {
 			made.push({ schema: 'leadProduct', id: idOf(row) })
@@ -100,7 +116,9 @@ async function openLeadLines(page: Page, leadId: string): Promise<Locator> {
 	await gotoAppRoute(page, `/leads/${leadId}`)
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
-	const lines = page.locator('main').getByRole('region', { name: 'Products on this lead' })
+	const lines = page
+		.locator('main')
+		.getByRole('region', { name: 'Products on this lead' })
 	await expect(lines).toBeVisible({ timeout: 60_000 })
 	return lines
 }
@@ -110,7 +128,11 @@ test.describe('a negotiated price on a lead line', () => {
 	let leadId = ''
 
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 		await create('product', {
 			name: product,
 			unitPrice: 12,
@@ -129,36 +151,56 @@ test.describe('a negotiated price on a lead line', () => {
 		await api.dispose()
 	})
 
-	test('a typed unit price of 9 stays and the tier label goes', async ({ page }) => {
+	test('a typed unit price of 9 stays and the tier label goes', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const lines = await openLeadLines(page, leadId)
-		await page.locator('main').getByRole('button', { name: 'Add product' }).click()
-		const dialog = page.getByRole('dialog').filter({ hasText: 'Create Lead Product' })
+		await page
+			.locator('main')
+			.getByRole('button', { name: 'Add product' })
+			.click()
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ hasText: 'Create Lead Product' })
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
 		const pick = dialog.getByRole('combobox', { name: 'Product', exact: true })
 		await pick.click()
 		await pick.pressSequentially(product)
-		await page.getByRole('option').filter({ hasText: product }).filter({ hasNotText: /create|new|nieuw/i }).first().click()
+		await page
+			.getByRole('option')
+			.filter({ hasText: product })
+			.filter({ hasNotText: /create|new|nieuw/i })
+			.first()
+			.click()
 		await dialog.getByRole('spinbutton', { name: 'Quantity' }).fill('25')
 		await dialog.getByRole('button', { name: 'Create' }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 30_000 })
 
 		const row = lines.getByRole('row', { name: new RegExp(product) })
-		await expect(row.getByRole('cell', { name: 'Quantity price' })).toBeVisible({ timeout: 30_000 })
+		await expect(row.getByRole('cell', { name: 'Quantity price' })).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(row.getByRole('cell', { name: '€10.00' })).toBeVisible()
 
 		// The row's Edit, then a negotiated unit price of 9.
 		await row.getByRole('button', { name: /actions/i }).click()
 		await page.getByRole('menuitem', { name: 'Edit' }).click()
-		const edit = page.getByRole('dialog').filter({ has: page.getByRole('spinbutton', { name: 'Unit price' }) })
+		const edit = page
+			.getByRole('dialog')
+			.filter({ has: page.getByRole('spinbutton', { name: 'Unit price' }) })
 		await expect(edit).toBeVisible({ timeout: 30_000 })
 		await edit.getByRole('spinbutton', { name: 'Unit price' }).fill('9')
 		await edit.getByRole('button', { name: /^(Save|Update)$/ }).click()
 		await expect(edit).toHaveCount(0, { timeout: 30_000 })
 
-		await expect(row.getByRole('cell', { name: '€9.00' })).toBeVisible({ timeout: 30_000 })
+		await expect(row.getByRole('cell', { name: '€9.00' })).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(row.getByRole('cell', { name: 'Set by hand' })).toBeVisible()
-		await expect(row.getByRole('cell', { name: 'Quantity price' })).toHaveCount(0)
+		await expect(row.getByRole('cell', { name: 'Quantity price' })).toHaveCount(
+			0,
+		)
 		const stored = await linesOf(leadId)
 		expect(stored).toHaveLength(1)
 		expect(Number(stored[0].unitPrice)).toBe(9)
@@ -166,8 +208,14 @@ test.describe('a negotiated price on a lead line', () => {
 
 		// It stays after a reload: nothing re-prices it at the tier.
 		await page.reload()
-		const again = (await openLeadLines(page, leadId)).getByRole('row', { name: new RegExp(product) })
-		await expect(again.getByRole('cell', { name: '€9.00' })).toBeVisible({ timeout: 30_000 })
-		await expect(again.getByRole('cell', { name: 'Quantity price' })).toHaveCount(0)
+		const again = (await openLeadLines(page, leadId)).getByRole('row', {
+			name: new RegExp(product),
+		})
+		await expect(again.getByRole('cell', { name: '€9.00' })).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(
+			again.getByRole('cell', { name: 'Quantity price' }),
+		).toHaveCount(0)
 	})
 })

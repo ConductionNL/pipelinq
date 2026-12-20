@@ -282,6 +282,6 @@ class KvkApiClient implements KvkApiClientInterface {
 	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 	 */
 	private function http(): CompanyRegistryHttp {
-		return new CompanyRegistryHttp(clientService: $this->clientService, logger: $this->logger);
+		return new CompanyRegistryHttp(clientService: $this->clientService);
 	}//end http()
 }//end class

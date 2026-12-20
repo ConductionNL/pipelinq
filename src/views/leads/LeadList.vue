@@ -45,11 +45,11 @@
 				'Win chance is the chance of the stage, lower when a lead stands still. A lead without a step in {days} days is called stale.',
 				{ days: staleThreshold },
 			)
-				+ ' '
-				+ t(
-					'pipelinq',
-					'Score is the stored qualification score with the band High, Medium or Low; Call first puts open leads on score, highest first. A lead from before the score shows a dash.',
-				)
+			+ ' '
+			+ t(
+				'pipelinq',
+				'Score is the stored qualification score with the band High, Medium or Low; Call first puts open leads on score, highest first. A lead from before the score shows a dash.',
+			)
 		"
 		createModal="LeadCreateDialog"
 		rowClickToView
@@ -165,6 +165,8 @@ export default {
 					widget: 'avatar',
 					// The Pq boards draw the owner as a 28px grey chip.
 					widgetProps: { user: true, tone: 'neutral', size: 28 },
+					// lead-management 16: the header filter also offers the leads nobody owns (assignee[isnull]=true).
+					filterEmpty: t('pipelinq', 'Unassigned'),
 				},
 			],
 
@@ -183,8 +185,17 @@ export default {
 			// The open pipeline's value and its win-chance weighted forecast,
 			// both under the list's filters.
 			countValues: {
-				pipeline: { metric: 'sum', field: 'value', filter: { status: 'open' } },
-				weighted: { endpoint: '/apps/pipelinq/api/analytics/commercial', path: 'weightedForecast', followFilters: true },
+				pipeline: {
+					metric: 'sum',
+					field: 'value',
+					filter: { status: 'open' },
+				},
+
+				weighted: {
+					endpoint: '/apps/pipelinq/api/analytics/commercial',
+					path: 'weightedForecast',
+					followFilters: true,
+				},
 			},
 		}
 	},
@@ -307,7 +318,9 @@ export default {
 		 * @spec openspec/specs/leads-list-board-line/spec.md#requirement-the-leads-list-is-the-board
 		 */
 		appConfig() {
-			return this.defaultPipelineId ? { defaultPipeline: this.defaultPipelineId } : {}
+			return this.defaultPipelineId
+				? { defaultPipeline: this.defaultPipelineId }
+				: {}
 		},
 
 		/**
@@ -433,8 +446,9 @@ export default {
 		 */
 		async openingPipeline(pipelines) {
 			const fallback = defaultPipelineFor(pipelines, 'lead')
-			const leadPipelines = (Array.isArray(pipelines) ? pipelines : [])
-				.filter((p) => p && p.id && pipelineAppliesTo(p, 'lead'))
+			const leadPipelines = (Array.isArray(pipelines) ? pipelines : []).filter(
+				(p) => p && p.id && pipelineAppliesTo(p, 'lead'),
+			)
 			if (leadPipelines.length < 2) return fallback
 			const leads = await this.fetchOpenLeadPipelines()
 			const id = choosePipeline(leadPipelines, leads)

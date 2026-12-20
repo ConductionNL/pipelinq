@@ -14,8 +14,14 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 describe('the library CSS', () => {
-	it.each(['index.php', 'settings/admin.php'])('is linked by templates/%s', (template) => {
-		const source = readFileSync(resolve(__dirname, '../../templates', template), 'utf8')
-		expect(source).toMatch(/addStyle\(\$appId, 'nextcloud-vue'\)/)
-	})
+	it.each(['index.php', 'settings/admin.php'])(
+		'is linked by templates/%s',
+		(template) => {
+			const source = readFileSync(
+				resolve(__dirname, '../../templates', template),
+				'utf8',
+			)
+			expect(source).toMatch(/addStyle\(\$appId, 'nextcloud-vue'\)/)
+		},
+	)
 })

@@ -12,26 +12,40 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const get = vi.fn()
 const channels = vi.hoisted(() => ({ subscribed: [], unsubscribed: [] }))
-vi.mock('@nextcloud/axios', () => ({ default: { get: (...args) => get(...args), interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } } } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: {
+		get: (...args) => get(...args),
+		interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } },
+	},
+}))
 vi.mock('@nextcloud/event-bus', () => ({
 	subscribe: (channel) => channels.subscribed.push(channel),
 	unsubscribe: (channel) => channels.unsubscribed.push(channel),
 }))
 vi.mock('@nextcloud/router', async (importOriginal) => ({
 	...(await importOriginal()),
-	generateUrl: (p, params = {}) => '/index.php' + p.replace(/\{(\w+)\}/g, (_m, k) => params[k]),
+	generateUrl: (p, params = {}) =>
+		'/index.php' + p.replace(/\{(\w+)\}/g, (_m, k) => params[k]),
 }))
 
 globalThis.t = (_app, text) => text
 
-const { default: ResidentViewSection } = await import('../../src/components/ResidentViewSection.vue')
+const { default: ResidentViewSection } =
+	await import('../../src/components/ResidentViewSection.vue')
 
-const VIEW = { bespoke: { number: 'REQ-1', subject: 'Bin', assignee: 'Anna de Boer' }, portaliq: null, internalFields: [] }
+const VIEW = {
+	bespoke: { number: 'REQ-1', subject: 'Bin', assignee: 'Anna de Boer' },
+	portaliq: null,
+	internalFields: [],
+}
 
 function mountSection(props = {}) {
 	return mount(ResidentViewSection, {
 		props: { ticketId: 't-1', ticketType: 'request', ...props },
-		global: { mocks: { t: (_app, text) => text }, stubs: { NcLoadingIcon: true } },
+		global: {
+			mocks: { t: (_app, text) => text },
+			stubs: { NcLoadingIcon: true },
+		},
 	})
 }
 
@@ -59,7 +73,9 @@ describe('ResidentViewSection after its first render', () => {
 
 		await wrapper.setProps({ ticketId: 't-2' })
 		await flushPromises()
-		expect(get).toHaveBeenLastCalledWith('/index.php/apps/pipelinq/api/tickets/t-2/resident-view')
+		expect(get).toHaveBeenLastCalledWith(
+			'/index.php/apps/pipelinq/api/tickets/t-2/resident-view',
+		)
 
 		await wrapper.setProps({ customerMessage: 'We are on it' })
 		await flushPromises()
@@ -85,7 +101,9 @@ describe('ResidentViewSection after its first render', () => {
 		const wrapper = mountSection()
 		await flushPromises()
 
-		expect(wrapper.text()).toContain('What the resident sees could not be loaded.')
+		expect(wrapper.text()).toContain(
+			'What the resident sees could not be loaded.',
+		)
 	})
 
 	it('loads nothing for a ticket that is not a request', async () => {

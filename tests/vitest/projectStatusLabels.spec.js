@@ -60,7 +60,11 @@ const schemas = mergedRegister().components.schemas
 
 describe('project task and cycle status', () => {
 	const expected = {
-		programmeTask: { open: 'Niet gestart', inProgress: 'In behandeling', closed: 'Klaar' },
+		programmeTask: {
+			open: 'Niet gestart',
+			inProgress: 'In behandeling',
+			closed: 'Klaar',
+		},
 		programmeCycle: { open: 'Open', closed: 'Gesloten' },
 	}
 	for (const [schema, words] of Object.entries(expected)) {

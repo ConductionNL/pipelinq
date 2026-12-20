@@ -97,47 +97,102 @@ class QuoteLeadLines {
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-line-items-enterprise
 	 */
 	public static function quoteLine(array $line, string $quoteId, int $sortOrder): array {
-		$quantity  = self::number(value: ($line['quantity'] ?? 1), fallback: 1.0);
-		$unitPrice = self::number(value: ($line['unitPrice'] ?? 0), fallback: 0.0);
-		$discount  = self::number(value: ($line['discount'] ?? 0), fallback: 0.0);
-		$gross     = ($quantity * $unitPrice);
-		if (($line['discountType'] ?? 'percent') === 'amount') {
-			$discount = 0.0;
-			if ($gross > 0) {
-				$discount = (self::number(value: ($line['discount'] ?? 0), fallback: 0.0) / $gross * 100);
-			}
-		}
-
-		$discount = round(max(0.0, min(100.0, $discount)), 2);
-		$product  = $line['product'] ?? '';
-		if (is_array($product) === true) {
-			$product = ($product['id'] ?? ($product['uuid'] ?? ''));
-		}
-
 		$copy = [
 			'quote'     => $quoteId,
 			'kind'      => 'own',
-			'quantity'  => $quantity,
-			'unitPrice' => $unitPrice,
-			'discount'  => $discount,
-			'total'     => round($gross * (1 - ($discount / 100)), 2),
+			...self::amounts(line: $line),
 			'sortOrder' => $sortOrder,
 		];
-		if (is_string($product) === true && $product !== '') {
+		$product = self::productId(line: $line);
+		if ($product !== '') {
 			$copy['kind']    = 'catalogue';
 			$copy['product'] = $product;
 		}
 
+		return ($copy + self::texts(line: $line));
+	}//end quoteLine()
+
+	/**
+	 * The quantity, unit price, discount in percent and total of a lead product line.
+	 *
+	 * @param array<string, mixed> $line The lead product line.
+	 *
+	 * @return array{quantity: float, unitPrice: float, discount: float, total: float} The amounts.
+	 */
+	private static function amounts(array $line): array {
+		$quantity  = self::number(value: ($line['quantity'] ?? 1), fallback: 1.0);
+		$unitPrice = self::number(value: ($line['unitPrice'] ?? 0), fallback: 0.0);
+		$gross     = ($quantity * $unitPrice);
+		$discount  = self::discountPercent(line: $line, gross: $gross);
+		return [
+			'quantity'  => $quantity,
+			'unitPrice' => $unitPrice,
+			'discount'  => $discount,
+			'total'     => round($gross * (1.0 - ($discount / 100.0)), 2),
+		];
+	}//end amounts()
+
+	/**
+	 * The line's discount in percent, between 0 and 100, two decimals: a flat
+	 * amount becomes the share of the gross it takes off.
+	 *
+	 * @param array<string, mixed> $line  The lead product line.
+	 * @param float                $gross Quantity times unit price.
+	 *
+	 * @return float The percentage.
+	 */
+	private static function discountPercent(array $line, float $gross): float {
+		$discount = self::number(value: ($line['discount'] ?? 0), fallback: 0.0);
+		if (($line['discountType'] ?? 'percent') === 'amount') {
+			$discount = 0.0;
+			if ($gross > 0) {
+				$discount = (self::number(value: ($line['discount'] ?? 0), fallback: 0.0) / $gross * 100.0);
+			}
+		}
+
+		return round(max(0.0, min(100.0, $discount)), 2);
+	}//end discountPercent()
+
+	/**
+	 * The catalogue product a line names (its id, or an expanded product's id or uuid); '' for none.
+	 *
+	 * @param array<string, mixed> $line The lead product line.
+	 *
+	 * @return string The product id.
+	 */
+	private static function productId(array $line): string {
+		$product = $line['product'] ?? '';
+		if (is_array($product) === true) {
+			$product = ($product['id'] ?? ($product['uuid'] ?? ''));
+		}
+
+		if (is_string($product) === false) {
+			return '';
+		}
+
+		return $product;
+	}//end productId()
+
+	/**
+	 * The line's name and variant SKU when they are non-empty strings, and a
+	 * description: the notes, else the name, else 'Product'.
+	 *
+	 * @param array<string, mixed> $line The lead product line.
+	 *
+	 * @return array<string, string> The texts.
+	 */
+	private static function texts(array $line): array {
+		$texts = [];
 		foreach (['name' => 'name', 'variantSku' => 'variantSku', 'notes' => 'description'] as $from => $to) {
 			if (is_string($line[$from] ?? null) === true && $line[$from] !== '') {
-				$copy[$to] = $line[$from];
+				$texts[$to] = $line[$from];
 			}
 		}
 
 		// A quote line needs a description: the lead line's notes, else its product name.
-		$copy['description'] = ($copy['description'] ?? ($copy['name'] ?? 'Product'));
-		return $copy;
-	}//end quoteLine()
+		$texts['description'] = ($texts['description'] ?? ($texts['name'] ?? 'Product'));
+		return $texts;
+	}//end texts()
 
 	/**
 	 * Whether the lead's lines are on offer for this quote, and how many there are.

@@ -189,10 +189,7 @@ export default {
 		reportNotCreated() {
 			try {
 				showError(
-					this.t(
-						'pipelinq',
-						'Could not create task. Please try again.',
-					),
+					this.t('pipelinq', 'Could not create task. Please try again.'),
 				)
 			} catch {
 				/* no-op */

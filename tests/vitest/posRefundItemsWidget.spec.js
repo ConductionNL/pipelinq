@@ -14,13 +14,19 @@ const fetchOriginalLines = vi.hoisted(() => vi.fn())
 const showError = vi.hoisted(() => vi.fn())
 const subscribe = vi.hoisted(() => vi.fn())
 const unsubscribe = vi.hoisted(() => vi.fn())
-const store = vi.hoisted(() => ({ fetchCollection: vi.fn(), getCollection: vi.fn() }))
+const store = vi.hoisted(() => ({
+	fetchCollection: vi.fn(),
+	getCollection: vi.fn(),
+}))
 
 vi.mock('@conduction/nextcloud-vue', () => ({ CnIcon: {}, CnWidgetWrapper: {} }))
 vi.mock('@nextcloud/vue', () => ({ NcLoadingIcon: {} }))
 vi.mock('@nextcloud/dialogs', () => ({ showError }))
 vi.mock('@nextcloud/event-bus', () => ({ subscribe, unsubscribe }))
-vi.mock('../../src/services/posRefundLines.js', () => ({ fetchRefundLines, fetchOriginalLines }))
+vi.mock('../../src/services/posRefundLines.js', () => ({
+	fetchRefundLines,
+	fetchOriginalLines,
+}))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
 
 globalThis.t = (_app, text) => text
@@ -46,23 +52,63 @@ async function widget(props) {
 beforeEach(() => {
 	vi.clearAllMocks()
 	fetchRefundLines.mockResolvedValue([
-		{ id: 'r1', originalLine: 'o1', returnedQuantity: 1, returnReason: 'broken', restock: false, lineTotal: 5 },
-		{ id: 'r2', originalLine: 'o-missing', returnedQuantity: 2, returnReason: 'other' },
+		{
+			id: 'r1',
+			originalLine: 'o1',
+			returnedQuantity: 1,
+			returnReason: 'broken',
+			restock: false,
+			lineTotal: 5,
+		},
+		{
+			id: 'r2',
+			originalLine: 'o-missing',
+			returnedQuantity: 2,
+			returnReason: 'other',
+		},
 	])
-	fetchOriginalLines.mockResolvedValue([{ id: 'o1', description: 'Mok', quantity: 3 }])
-	store.getCollection.mockReturnValue({ results: [{ id: 'broken', label: 'Kapot' }, { id: 'other', code: 'OTH' }] })
+	fetchOriginalLines.mockResolvedValue([
+		{ id: 'o1', description: 'Mok', quantity: 3 },
+	])
+	store.getCollection.mockReturnValue({
+		results: [
+			{ id: 'broken', label: 'Kapot' },
+			{ id: 'other', code: 'OTH' },
+		],
+	})
 })
 
 describe('PosRefundItemsWidget', () => {
 	it('joins each returned line to its original sale line', async () => {
-		const wrapper = await widget({ objectId: 'ref-1', objectData: { originalTransaction: 'tx-9' } })
+		const wrapper = await widget({
+			objectId: 'ref-1',
+			objectData: { originalTransaction: 'tx-9' },
+		})
 
 		expect(fetchRefundLines).toHaveBeenCalledWith(store, 'ref-1')
-		expect(store.fetchCollection).toHaveBeenCalledWith('refundReason', { _limit: 100 })
+		expect(store.fetchCollection).toHaveBeenCalledWith('refundReason', {
+			_limit: 100,
+		})
 		expect(fetchOriginalLines).toHaveBeenCalledWith(store, 'tx-9')
 		expect(wrapper.vm.lineRows).toEqual([
-			{ id: 'r1', description: 'Mok', originalQuantity: 3, returnedQuantity: 1, returnReason: 'broken', restock: false, lineTotal: 5 },
-			{ id: 'r2', description: '-', originalQuantity: '-', returnedQuantity: 2, returnReason: 'other', restock: true, lineTotal: 0 },
+			{
+				id: 'r1',
+				description: 'Mok',
+				originalQuantity: 3,
+				returnedQuantity: 1,
+				returnReason: 'broken',
+				restock: false,
+				lineTotal: 5,
+			},
+			{
+				id: 'r2',
+				description: '-',
+				originalQuantity: '-',
+				returnedQuantity: 2,
+				returnReason: 'other',
+				restock: true,
+				lineTotal: 0,
+			},
 		])
 		expect(wrapper.vm.loading).toBe(false)
 	})
@@ -85,7 +131,11 @@ describe('PosRefundItemsWidget', () => {
 	})
 
 	it('reports a failed load with the server error or a default', async () => {
-		fetchRefundLines.mockRejectedValueOnce(Object.assign(new Error('x'), { response: { data: { error: 'No access' } } }))
+		fetchRefundLines.mockRejectedValueOnce(
+			Object.assign(new Error('x'), {
+				response: { data: { error: 'No access' } },
+			}),
+		)
 		const wrapper = await widget({ objectId: 'ref-1' })
 		expect(showError).toHaveBeenCalledWith('No access')
 		expect(wrapper.vm.loading).toBe(false)
@@ -97,7 +147,10 @@ describe('PosRefundItemsWidget', () => {
 
 	it('reloads quietly on a page refresh and when the original transaction arrives', async () => {
 		const wrapper = await widget({ objectId: 'ref-1', objectData: {} })
-		expect(subscribe).toHaveBeenCalledWith('cn:page:refresh', wrapper.vm.onPageRefresh)
+		expect(subscribe).toHaveBeenCalledWith(
+			'cn:page:refresh',
+			wrapper.vm.onPageRefresh,
+		)
 
 		const waitUntil = vi.fn()
 		wrapper.vm.onPageRefresh({ waitUntil })
@@ -111,6 +164,9 @@ describe('PosRefundItemsWidget', () => {
 		expect(fetchOriginalLines).toHaveBeenCalledWith(store, 'tx-late')
 
 		wrapper.unmount()
-		expect(unsubscribe).toHaveBeenCalledWith('cn:page:refresh', expect.any(Function))
+		expect(unsubscribe).toHaveBeenCalledWith(
+			'cn:page:refresh',
+			expect.any(Function),
+		)
 	})
 })

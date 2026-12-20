@@ -32,12 +32,17 @@ server on save (ClientIdentifierFormatGuard); a refusal is shown here as it come
 							{{ t('pipelinq', 'Checked at') }}
 						</th>
 						<th scope="col">
-							<span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span>
+							<span class="hidden-visually">{{
+								t('pipelinq', 'Actions')
+							}}</span>
 						</th>
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="(row, index) in rows" :key="row.scheme + ':' + row.value" data-testid="client-identifier-row">
+					<tr
+						v-for="(row, index) in rows"
+						:key="row.scheme + ':' + row.value"
+						data-testid="client-identifier-row">
 						<td>{{ schemeLabel(row.scheme) }}</td>
 						<td class="client-identifiers__value">
 							{{ row.value }}
@@ -45,11 +50,15 @@ server on save (ClientIdentifierFormatGuard); a refusal is shown here as it come
 						<td>
 							<span
 								class="client-identifiers__status"
-								:class="'client-identifiers__status--' + statusOf(row)"
+								:class="
+									'client-identifiers__status--' + statusOf(row)
+								"
 								data-testid="client-identifier-status">
 								{{ statusLabel(statusOf(row)) }}
 							</span>
-							<span v-if="sourceNote(row)" class="client-identifiers__source">
+							<span
+								v-if="sourceNote(row)"
+								class="client-identifiers__source">
 								{{ sourceNote(row) }}
 							</span>
 						</td>
@@ -60,7 +69,11 @@ server on save (ClientIdentifierFormatGuard); a refusal is shown here as it come
 									v-if="isCheckable(row)"
 									variant="tertiary"
 									:disabled="busy"
-									:aria-label="t('pipelinq', 'Check {number}', { number: row.value })"
+									:aria-label="
+										t('pipelinq', 'Check {number}', {
+											number: row.value,
+										})
+									"
 									data-testid="client-identifier-check"
 									@click="check(row)">
 									{{ t('pipelinq', 'Check') }}
@@ -68,7 +81,11 @@ server on save (ClientIdentifierFormatGuard); a refusal is shown here as it come
 								<NcButton
 									variant="tertiary"
 									:disabled="busy"
-									:aria-label="t('pipelinq', 'Remove {number}', { number: row.value })"
+									:aria-label="
+										t('pipelinq', 'Remove {number}', {
+											number: row.value,
+										})
+									"
 									@click="remove(index)">
 									{{ t('pipelinq', 'Remove') }}
 								</NcButton>
@@ -79,7 +96,10 @@ server on save (ClientIdentifierFormatGuard); a refusal is shown here as it come
 			</table>
 		</div>
 
-		<form class="client-identifiers__add" data-testid="client-identifier-add" @submit.prevent="add">
+		<form
+			class="client-identifiers__add"
+			data-testid="client-identifier-add"
+			@submit.prevent="add">
 			<NcSelect
 				v-model="newScheme"
 				class="client-identifiers__scheme"
@@ -92,7 +112,10 @@ server on save (ClientIdentifierFormatGuard); a refusal is shown here as it come
 				class="client-identifiers__number"
 				:label="t('pipelinq', 'Number')"
 				:disabled="busy" />
-			<NcButton type="submit" variant="secondary" :disabled="busy || newValue.trim() === ''">
+			<NcButton
+				type="submit"
+				variant="secondary"
+				:disabled="busy || newValue.trim() === ''">
 				<template #icon>
 					<NcLoadingIcon v-if="busy" :size="18" />
 				</template>
@@ -109,7 +132,11 @@ server on save (ClientIdentifierFormatGuard); a refusal is shown here as it come
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon, NcSelect, NcTextField } from '@nextcloud/vue'
-import { checkableScheme, normaliseNumber, refusalMessage } from '../../utils/clientIdentifiers.js'
+import {
+	checkableScheme,
+	normaliseNumber,
+	refusalMessage,
+} from '../../utils/clientIdentifiers.js'
 
 export default {
 	name: 'ClientIdentifiersSection',
@@ -146,7 +173,10 @@ export default {
 
 	data() {
 		return {
-			rows: Array.isArray(this.identifiers) ? this.identifiers.map((row) => ({ ...row })) : [],
+			rows: Array.isArray(this.identifiers)
+				? this.identifiers.map((row) => ({ ...row }))
+				: [],
+
 			newScheme: null,
 			newValue: '',
 			busy: false,
@@ -162,7 +192,10 @@ export default {
 		 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-3.1
 		 */
 		schemeOptions() {
-			return ['kvk', 'rsin', 'vat', 'duns', 'oin'].map((id) => ({ id, label: this.schemeLabel(id) }))
+			return ['kvk', 'rsin', 'vat', 'duns', 'oin'].map((id) => ({
+				id,
+				label: this.schemeLabel(id),
+			}))
 		},
 	},
 
@@ -191,13 +224,15 @@ export default {
 		 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-3.1
 		 */
 		schemeLabel(scheme) {
-			return {
-				kvk: this.t('pipelinq', 'KvK number'),
-				rsin: this.t('pipelinq', 'RSIN'),
-				vat: this.t('pipelinq', 'VAT number'),
-				duns: this.t('pipelinq', 'DUNS number'),
-				oin: this.t('pipelinq', 'OIN'),
-			}[scheme] || scheme
+			return (
+				{
+					kvk: this.t('pipelinq', 'KvK number'),
+					rsin: this.t('pipelinq', 'RSIN'),
+					vat: this.t('pipelinq', 'VAT number'),
+					duns: this.t('pipelinq', 'DUNS number'),
+					oin: this.t('pipelinq', 'OIN'),
+				}[scheme] || scheme
+			)
 		},
 
 		/**
@@ -208,7 +243,9 @@ export default {
 		 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-3.1
 		 */
 		statusOf(row) {
-			return ['valid', 'invalid', 'unavailable'].includes(row.checkStatus) ? row.checkStatus : 'unchecked'
+			return ['valid', 'invalid', 'unavailable'].includes(row.checkStatus)
+				? row.checkStatus
+				: 'unchecked'
 		},
 
 		/**
@@ -236,9 +273,16 @@ export default {
 		 */
 		sourceNote(row) {
 			if (row.checkSource === 'shillinq not installed') {
-				return this.t('pipelinq', 'VAT numbers are checked when shillinq is installed.')
+				return this.t(
+					'pipelinq',
+					'VAT numbers are checked when shillinq is installed.',
+				)
 			}
-			return row.checkSource ? this.t('pipelinq', 'Checked with {source}', { source: row.checkSource }) : ''
+			return row.checkSource
+				? this.t('pipelinq', 'Checked with {source}', {
+						source: row.checkSource,
+					})
+				: ''
 		},
 
 		/**
@@ -275,7 +319,10 @@ export default {
 			const scheme = this.newScheme ? this.newScheme.id : 'kvk'
 			const value = normaliseNumber(scheme, this.newValue)
 			if (value === '') return
-			const saved = await this.save([...this.rows, { scheme, value, checkStatus: 'unchecked' }])
+			const saved = await this.save([
+				...this.rows,
+				{ scheme, value, checkStatus: 'unchecked' },
+			])
 			if (saved) this.newValue = ''
 		},
 
@@ -302,14 +349,19 @@ export default {
 			this.error = ''
 			try {
 				await axios.patch(
-					generateUrl(`/apps/openregister/api/objects/${this.register}/${this.schema}/${encodeURIComponent(this.clientId)}`),
+					generateUrl(
+						`/apps/openregister/api/objects/${this.register}/${this.schema}/${encodeURIComponent(this.clientId)}`,
+					),
 					{ identifiers: list },
 				)
 				this.rows = list
 				this.$emit('saved', list)
 				return true
 			} catch (error) {
-				this.error = refusalMessage(error, this.t('pipelinq', 'The number could not be saved.'))
+				this.error = refusalMessage(
+					error,
+					this.t('pipelinq', 'The number could not be saved.'),
+				)
 				return false
 			} finally {
 				this.busy = false
@@ -328,15 +380,22 @@ export default {
 			this.error = ''
 			try {
 				const { data } = await axios.post(
-					generateUrl(`/apps/pipelinq/api/clients/${encodeURIComponent(this.clientId)}/identifiers/check`),
+					generateUrl(
+						`/apps/pipelinq/api/clients/${encodeURIComponent(this.clientId)}/identifiers/check`,
+					),
 					{ scheme: row.scheme, value: row.value },
 				)
 				const checked = data && data.identifier ? data.identifier : null
 				if (checked) {
-					this.rows = this.rows.map((item) => (item === row ? { ...item, ...checked } : item))
+					this.rows = this.rows.map((item) =>
+						item === row ? { ...item, ...checked } : item,
+					)
 				}
 			} catch (error) {
-				this.error = refusalMessage(error, this.t('pipelinq', 'The number could not be checked.'))
+				this.error = refusalMessage(
+					error,
+					this.t('pipelinq', 'The number could not be checked.'),
+				)
 			} finally {
 				this.busy = false
 			}

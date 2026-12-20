@@ -66,7 +66,7 @@
 				"
 				defaultGroup="pipelinq-messaging-service" />
 
-			<hr class="messaging-settings__hair">
+			<hr class="messaging-settings__hair" />
 			<div class="messaging-settings__head">
 				<div class="messaging-settings__head-text">
 					<h3>{{ t('pipelinq', 'Providers') }}</h3>
@@ -125,17 +125,27 @@
 						v-for="provider in providers"
 						:key="provider.id"
 						data-testid="messaging-provider">
-						<td><strong>{{ provider.displayName }}</strong></td>
+						<td>
+							<strong>{{ provider.displayName }}</strong>
+						</td>
 						<td>{{ kindLabel(provider.kind) }}</td>
 						<td>{{ vendorLabel(provider.vendor) }}</td>
-						<td><code>{{ provider.sourceId || '—' }}</code></td>
-						<td class="messaging-settings__nowrap">{{ provider.phoneNumber || '—' }}</td>
+						<td>
+							<code>{{ provider.sourceId || '—' }}</code>
+						</td>
+						<td class="messaging-settings__nowrap">
+							{{ provider.phoneNumber || '—' }}
+						</td>
 						<td>{{ provider.priority ?? 10 }}</td>
 						<td>
 							<span class="messaging-settings__status">
 								<span
 									class="cn-status-badge"
-									:class="provider.active ? 'cn-status-badge--success' : 'cn-status-badge--default'">
+									:class="
+										provider.active
+											? 'cn-status-badge--success'
+											: 'cn-status-badge--default'
+									">
 									{{
 										provider.active
 											? t('pipelinq', 'Active')
@@ -150,7 +160,11 @@
 								<span
 									v-if="testResults[provider.id]"
 									class="messaging-settings__test-result"
-									:class="testResults[provider.id].reachable ? 'messaging-settings__test-result--ok' : 'messaging-settings__test-result--error'">
+									:class="
+										testResults[provider.id].reachable
+											? 'messaging-settings__test-result--ok'
+											: 'messaging-settings__test-result--error'
+									">
 									{{ testResultLabel(testResults[provider.id]) }}
 								</span>
 							</span>
@@ -158,7 +172,9 @@
 						<td>
 							<code
 								class="messaging-settings__webhook-url"
-								:title="webhookUrl(provider)">{{ shortWebhookUrl(provider) }}</code>
+								:title="webhookUrl(provider)"
+								>{{ shortWebhookUrl(provider) }}</code
+							>
 						</td>
 						<td class="messaging-settings__row-actions">
 							<NcButton
@@ -178,7 +194,9 @@
 										: t('pipelinq', 'Test connection')
 								}}
 							</NcButton>
-							<NcButton variant="tertiary" @click="editProvider(provider)">
+							<NcButton
+								variant="tertiary"
+								@click="editProvider(provider)">
 								{{ t('pipelinq', 'Edit') }}
 							</NcButton>
 							<NcButton
@@ -270,7 +288,7 @@
 				</div>
 			</div>
 
-			<hr class="messaging-settings__hair">
+			<hr class="messaging-settings__hair" />
 			<div class="messaging-settings__head">
 				<div class="messaging-settings__head-text">
 					<h3>{{ t('pipelinq', 'Send budgets') }}</h3>
@@ -318,7 +336,9 @@
 						<th scope="col">{{ t('pipelinq', 'Period') }}</th>
 						<th scope="col">{{ t('pipelinq', 'Max messages') }}</th>
 						<th scope="col">{{ t('pipelinq', 'Max cost (EUR)') }}</th>
-						<th scope="col">{{ t('pipelinq', 'Alert threshold (0-1)') }}</th>
+						<th scope="col">
+							{{ t('pipelinq', 'Alert threshold (0-1)') }}
+						</th>
 						<th scope="col">{{ t('pipelinq', 'Hard stop') }}</th>
 						<th scope="col">{{ t('pipelinq', 'Used this period') }}</th>
 						<th scope="col">{{ t('pipelinq', 'Actions') }}</th>
@@ -329,7 +349,11 @@
 						v-for="budget in budgets"
 						:key="budget.id"
 						data-testid="messaging-budget">
-						<td><strong>{{ providerDisplayName(budget.providerId) }}</strong></td>
+						<td>
+							<strong>{{
+								providerDisplayName(budget.providerId)
+							}}</strong>
+						</td>
 						<td class="messaging-settings__period">
 							<NcSelect
 								v-model="budget.period"
@@ -345,7 +369,7 @@
 								class="messaging-settings__cell-input"
 								type="number"
 								min="0"
-								:aria-label="t('pipelinq', 'Max messages')">
+								:aria-label="t('pipelinq', 'Max messages')" />
 						</td>
 						<td>
 							<input
@@ -354,7 +378,7 @@
 								type="number"
 								min="0"
 								step="0.01"
-								:aria-label="t('pipelinq', 'Max cost (EUR)')">
+								:aria-label="t('pipelinq', 'Max cost (EUR)')" />
 						</td>
 						<td>
 							<input
@@ -364,7 +388,9 @@
 								min="0"
 								max="1"
 								step="0.05"
-								:aria-label="t('pipelinq', 'Alert threshold (0-1)')">
+								:aria-label="
+									t('pipelinq', 'Alert threshold (0-1)')
+								" />
 						</td>
 						<td>
 							<NcCheckboxRadioSwitch
@@ -380,11 +406,22 @@
 										(budget.currentPeriodCostEur || 0).toFixed(2)
 									}}
 								</span>
-								<span class="messaging-settings__bar" aria-hidden="true">
+								<span
+									class="messaging-settings__bar"
+									aria-hidden="true">
 									<span
 										class="messaging-settings__bar-fill"
-										:class="{ 'messaging-settings__bar-fill--alert': budgetUsageShare(budget) >= (budget.alertThresholdPct || 1) }"
-										:style="{ width: Math.round(budgetUsageShare(budget) * 100) + '%' }" />
+										:class="{
+											'messaging-settings__bar-fill--alert':
+												budgetUsageShare(budget)
+												>= (budget.alertThresholdPct || 1),
+										}"
+										:style="{
+											width:
+												Math.round(
+													budgetUsageShare(budget) * 100,
+												) + '%',
+										}" />
 								</span>
 							</span>
 						</td>
@@ -461,7 +498,7 @@
 				</div>
 			</div>
 
-			<hr class="messaging-settings__hair">
+			<hr class="messaging-settings__hair" />
 			<div class="messaging-settings__head">
 				<div class="messaging-settings__head-text">
 					<h3>{{ t('pipelinq', 'Templates') }}</h3>
@@ -509,14 +546,20 @@
 						:key="template.id"
 						data-testid="messaging-template">
 						<td>{{ providerDisplayName(template.providerId) }}</td>
-						<td><code>{{ template.externalId }}</code></td>
+						<td>
+							<code>{{ template.externalId }}</code>
+						</td>
 						<td>{{ template.language }}</td>
 						<td>
-							<span class="cn-status-badge" :class="templateStatusClass(template.status)">
+							<span
+								class="cn-status-badge"
+								:class="templateStatusClass(template.status)">
 								{{ templateStatusLabel(template.status) }}
 							</span>
 						</td>
-						<td class="messaging-settings__muted">{{ formatDate(template.lastSyncedAt) }}</td>
+						<td class="messaging-settings__muted">
+							{{ formatDate(template.lastSyncedAt) }}
+						</td>
 					</tr>
 				</tbody>
 			</table>
@@ -770,9 +813,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-07-06-outbound-messaging-provider-wiring/tasks.md#task-4.1
 		 */
 		templateStatusClass(status) {
-			return (
-				TEMPLATE_STATUS_CLASSES[status] || 'cn-status-badge--default'
-			)
+			return TEMPLATE_STATUS_CLASSES[status] || 'cn-status-badge--default'
 		},
 
 		/**

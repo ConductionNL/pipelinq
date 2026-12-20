@@ -31,7 +31,10 @@ export async function ticketPhoneSearch(term) {
 	if (!looksLikePhoneNumber(term)) {
 		return null
 	}
-	const { data } = await axios.get(generateUrl('/apps/pipelinq/api/tickets/by-phone'), { params: { number: String(term).trim() } })
+	const { data } = await axios.get(
+		generateUrl('/apps/pipelinq/api/tickets/by-phone'),
+		{ params: { number: String(term).trim() } },
+	)
 	if (!data?.number) {
 		return null
 	}

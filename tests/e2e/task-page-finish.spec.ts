@@ -54,7 +54,10 @@ const made: string[] = []
  */
 async function makeTask(data: Record<string, unknown>): Promise<string> {
 	const response = await api.post(TASKS, { data })
-	expect(response.ok(), `creating a task: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a task: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id ?? body.uuid)
 	made.push(id)
@@ -67,8 +70,14 @@ async function makeTask(data: Record<string, unknown>): Promise<string> {
  * @param id The task's id.
  */
 async function claim(id: string): Promise<void> {
-	const response = await api.post(`/index.php/apps/openregister/api/objects/${id}/transition`, { data: { action: 'claim' } })
-	expect(response.ok(), `claiming task ${id}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	const response = await api.post(
+		`/index.php/apps/openregister/api/objects/${id}/transition`,
+		{ data: { action: 'claim' } },
+	)
+	expect(
+		response.ok(),
+		`claiming task ${id}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 }
 
 /**
@@ -89,7 +98,9 @@ async function readTask(id: string): Promise<Record<string, any>> {
  * @param page The page.
  */
 function finishCard(page: Page) {
-	return page.getByRole('region', { name: /^(Finish this task|Deze taak afronden)$/ })
+	return page.getByRole('region', {
+		name: /^(Finish this task|Deze taak afronden)$/,
+	})
 }
 
 /**
@@ -99,8 +110,13 @@ function finishCard(page: Page) {
  */
 async function speak(value: 'nl' | 'en'): Promise<void> {
 	// One call each way: Nextcloud rate-limits edits of a user's settings.
-	const response = await api.put(`/ocs/v2.php/cloud/users/${ADMIN.username}`, { form: { key: 'language', value } })
-	expect(response.ok(), `setting the language to ${value}: ${response.status()}`).toBeTruthy()
+	const response = await api.put(`/ocs/v2.php/cloud/users/${ADMIN.username}`, {
+		form: { key: 'language', value },
+	})
+	expect(
+		response.ok(),
+		`setting the language to ${value}: ${response.status()}`,
+	).toBeTruthy()
 }
 
 test.beforeAll(async () => {
@@ -118,26 +134,50 @@ test.afterAll(async () => {
 	await api.dispose()
 })
 
-test('an attempt without an answer is added to the attempt log and the card says so', async ({ page }) => {
-	const id = await makeTask({ type: 'callbackRequest', subject: `Geen gehoor ${RUN}`, status: 'open', priority: 'normal', callbackPhoneNumber: '+31 6 12345678' })
+test('an attempt without an answer is added to the attempt log and the card says so', async ({
+	page,
+}) => {
+	const id = await makeTask({
+		type: 'callbackRequest',
+		subject: `Geen gehoor ${RUN}`,
+		status: 'open',
+		priority: 'normal',
+		callbackPhoneNumber: '+31 6 12345678',
+	})
 
 	await gotoAppRoute(page, `/tasks/${id}`)
 	const card = finishCard(page)
 	await expect(card).toBeVisible({ timeout: 20000 })
 	await card.getByRole('textbox').fill('Geen gehoor, voicemail ingesproken')
-	await card.getByRole('button', { name: /^(Log attempt|Poging vastleggen)$/ }).click()
-	await expect(card).toContainText(/Attempt logged\.|Poging vastgelegd\./, { timeout: 20000 })
+	await card
+		.getByRole('button', { name: /^(Log attempt|Poging vastleggen)$/ })
+		.click()
+	await expect(card).toContainText(/Attempt logged\.|Poging vastgelegd\./, {
+		timeout: 20000,
+	})
 
 	const task = await readTask(id)
-	expect(Array.isArray(task.attempts), JSON.stringify(task).slice(0, 400)).toBeTruthy()
+	expect(
+		Array.isArray(task.attempts),
+		JSON.stringify(task).slice(0, 400),
+	).toBeTruthy()
 	expect(task.attempts).toHaveLength(1)
-	expect(JSON.stringify(task.attempts[0])).toContain('Geen gehoor, voicemail ingesproken')
+	expect(JSON.stringify(task.attempts[0])).toContain(
+		'Geen gehoor, voicemail ingesproken',
+	)
 	// An attempt does not finish the task.
 	expect(task.status).not.toBe('completed')
 })
 
-test('finishing an open task claims and completes it with the result in one click', async ({ page }) => {
-	const id = await makeTask({ type: 'callbackRequest', subject: `Open afronden ${RUN}`, status: 'open', priority: 'normal' })
+test('finishing an open task claims and completes it with the result in one click', async ({
+	page,
+}) => {
+	const id = await makeTask({
+		type: 'callbackRequest',
+		subject: `Open afronden ${RUN}`,
+		status: 'open',
+		priority: 'normal',
+	})
 
 	await gotoAppRoute(page, `/tasks/${id}`)
 	const card = finishCard(page)
@@ -145,14 +185,23 @@ test('finishing an open task claims and completes it with the result in one clic
 	await card.getByRole('textbox').fill('Burger geinformeerd over doorlooptijd')
 	await card.getByRole('button', { name: /^(Finish|Afronden)$/ }).click()
 
-	await expect.poll(async () => (await readTask(id)).status, { timeout: 20000 }).toBe('completed')
+	await expect
+		.poll(async () => (await readTask(id)).status, { timeout: 20000 })
+		.toBe('completed')
 	const task = await readTask(id)
 	expect(task.resultText).toBe('Burger geinformeerd over doorlooptijd')
 	expect(task.completedAt).toBeTruthy()
 })
 
-test('finishing a task in progress completes it and the card leaves the page', async ({ page }) => {
-	const id = await makeTask({ type: 'callbackRequest', subject: `Bezig afronden ${RUN}`, status: 'open', priority: 'high' })
+test('finishing a task in progress completes it and the card leaves the page', async ({
+	page,
+}) => {
+	const id = await makeTask({
+		type: 'callbackRequest',
+		subject: `Bezig afronden ${RUN}`,
+		status: 'open',
+		priority: 'high',
+	})
 	await claim(id)
 	expect((await readTask(id)).status).toBe('in_progress')
 
@@ -162,7 +211,11 @@ test('finishing a task in progress completes it and the card leaves the page', a
 	await card.getByRole('textbox').fill('Teruggebeld, vraag beantwoord')
 	await card.getByRole('button', { name: /^(Finish|Afronden)$/ }).click()
 
-	await expect(page.getByRole('heading', { name: /^(Finish this task|Deze taak afronden)$/ })).toHaveCount(0, { timeout: 20000 })
+	await expect(
+		page.getByRole('heading', {
+			name: /^(Finish this task|Deze taak afronden)$/,
+		}),
+	).toHaveCount(0, { timeout: 20000 })
 	const task = await readTask(id)
 	expect(task.status).toBe('completed')
 	expect(task.resultText).toBe('Teruggebeld, vraag beantwoord')
@@ -170,9 +223,13 @@ test('finishing a task in progress completes it and the card leaves the page', a
 	await expect(page.getByRole('main')).toContainText(/Completed|Afgerond/)
 })
 
-test('Plan a callback names the task kinds in words and keeps the callback number the task page offers', async ({ page }) => {
+test('Plan a callback names the task kinds in words and keeps the callback number the task page offers', async ({
+	page,
+}) => {
 	await gotoAppRoute(page, '/tasks')
-	await page.getByRole('button', { name: /Plan a callback|Terugbelverzoek plannen/ }).click()
+	await page
+		.getByRole('button', { name: /Plan a callback|Terugbelverzoek plannen/ })
+		.click()
 	const dialog = page.getByRole('dialog')
 	await expect(dialog).toBeVisible({ timeout: 20000 })
 
@@ -181,21 +238,42 @@ test('Plan a callback names the task kinds in words and keeps the callback numbe
 	await expect(type).toBeVisible()
 	await type.click()
 	const options = page.getByRole('option')
-	await expect(options.filter({ hasText: /^\s*(Callback request|Terugbelverzoek)\s*$/ })).toHaveCount(1)
-	await expect(options.filter({ hasText: /^\s*(Follow-up task|Opvolgtaak)\s*$/ })).toHaveCount(1)
-	await expect(options.filter({ hasText: /^\s*(Information request|Informatievraag)\s*$/ })).toHaveCount(1)
-	await expect(page.getByRole('listbox')).not.toContainText(/callbackRequest|followUpTask|informationRequest/)
+	await expect(
+		options.filter({ hasText: /^\s*(Callback request|Terugbelverzoek)\s*$/ }),
+	).toHaveCount(1)
+	await expect(
+		options.filter({ hasText: /^\s*(Follow-up task|Opvolgtaak)\s*$/ }),
+	).toHaveCount(1)
+	await expect(
+		options.filter({ hasText: /^\s*(Information request|Informatievraag)\s*$/ }),
+	).toHaveCount(1)
+	await expect(page.getByRole('listbox')).not.toContainText(
+		/callbackRequest|followUpTask|informationRequest/,
+	)
 	await page.keyboard.press('Escape')
 
 	// A callback number different from any client's.
 	const subject = `Terugbellen over status vergunning ${RUN}`
-	await dialog.getByLabel(/^(Subject|Onderwerp)/).first().fill(subject)
-	await dialog.getByLabel(/^(Callback number|Callback phone number|Terugbelnummer)/i).first().fill('+31 6 98765432')
-	await dialog.getByRole('button', { name: /^(Create|Save|Aanmaken|Opslaan|Plan)/ }).last().click()
+	await dialog
+		.getByLabel(/^(Subject|Onderwerp)/)
+		.first()
+		.fill(subject)
+	await dialog
+		.getByLabel(/^(Callback number|Callback phone number|Terugbelnummer)/i)
+		.first()
+		.fill('+31 6 98765432')
+	await dialog
+		.getByRole('button', { name: /^(Create|Save|Aanmaken|Opslaan|Plan)/ })
+		.last()
+		.click()
 	await expect(dialog).toHaveCount(0, { timeout: 20000 })
 
-	const found = await api.get(`${TASKS}?subject=${encodeURIComponent(subject)}&_limit=5`)
-	const task = ((await found.json()).results ?? []).find((row: any) => row.subject === subject)
+	const found = await api.get(
+		`${TASKS}?subject=${encodeURIComponent(subject)}&_limit=5`,
+	)
+	const task = ((await found.json()).results ?? []).find(
+		(row: any) => row.subject === subject,
+	)
 	expect(task, 'the planned callback is kept').toBeTruthy()
 	const id = String(task.id ?? task['@self']?.id ?? task.uuid)
 	made.push(id)
@@ -205,7 +283,12 @@ test('Plan a callback names the task kinds in words and keeps the callback numbe
 
 	// The backoffice agent sees that number up front, as the call to make.
 	await gotoAppRoute(page, `/tasks/${id}`)
-	await expect(page.getByRole('main').getByText(/(Call|Bel) \+31 6 98765432/).first()).toBeVisible({ timeout: 20000 })
+	await expect(
+		page
+			.getByRole('main')
+			.getByText(/(Call|Bel) \+31 6 98765432/)
+			.first(),
+	).toBeVisible({ timeout: 20000 })
 })
 
 /**
@@ -216,10 +299,15 @@ test('Plan a callback names the task kinds in words and keeps the callback numbe
  */
 async function planDialog(page: Page, subject: string) {
 	await gotoAppRoute(page, '/tasks')
-	await page.getByRole('button', { name: /Plan a callback|Terugbelafspraak plannen/ }).click()
+	await page
+		.getByRole('button', { name: /Plan a callback|Terugbelafspraak plannen/ })
+		.click()
 	const dialog = page.getByRole('dialog')
 	await expect(dialog).toBeVisible({ timeout: 20000 })
-	await dialog.getByLabel(/^(Subject|Onderwerp)/).first().fill(subject)
+	await dialog
+		.getByLabel(/^(Subject|Onderwerp)/)
+		.first()
+		.fill(subject)
 	return dialog
 }
 
@@ -232,7 +320,13 @@ async function planDialog(page: Page, subject: string) {
  * @param option The option's text.
  * @param search Text to type first, for a select that searches.
  */
-async function pick(page: Page, dialog: ReturnType<Page['getByRole']>, label: RegExp, option: RegExp, search?: string): Promise<void> {
+async function pick(
+	page: Page,
+	dialog: ReturnType<Page['getByRole']>,
+	label: RegExp,
+	option: RegExp,
+	search?: string,
+): Promise<void> {
 	const select = dialog.getByRole('combobox', { name: label })
 	await select.click()
 	if (search) {
@@ -249,11 +343,19 @@ async function pick(page: Page, dialog: ReturnType<Page['getByRole']>, label: Re
  * @param subject The task's subject.
  * @return The kept task.
  */
-async function saveAndRead(page: Page, dialog: ReturnType<Page['getByRole']>, subject: string): Promise<Record<string, any>> {
+async function saveAndRead(
+	page: Page,
+	dialog: ReturnType<Page['getByRole']>,
+	subject: string,
+): Promise<Record<string, any>> {
 	await dialog.getByRole('button', { name: /^(Create|Aanmaken)$/ }).click()
 	await expect(dialog).toHaveCount(0, { timeout: 20000 })
-	const found = await api.get(`${TASKS}?subject=${encodeURIComponent(subject)}&_limit=5`)
-	const task = ((await found.json()).results ?? []).find((row: any) => row.subject === subject)
+	const found = await api.get(
+		`${TASKS}?subject=${encodeURIComponent(subject)}&_limit=5`,
+	)
+	const task = ((await found.json()).results ?? []).find(
+		(row: any) => row.subject === subject,
+	)
 	expect(task, `the task "${subject}" is kept`).toBeTruthy()
 	made.push(String(task.id ?? task['@self']?.id ?? task.uuid))
 	return task
@@ -268,7 +370,9 @@ test('a follow-up task without a client is planned', async ({ page }) => {
 	expect(task.clientId ?? null).toBeNull()
 })
 
-test('a callback assigned to a group keeps the group and no colleague, and shows under Team', async ({ page }) => {
+test('a callback assigned to a group keeps the group and no colleague, and shows under Team', async ({
+	page,
+}) => {
 	const subject = `Terugbellen voor de afdeling ${RUN}`
 	const dialog = await planDialog(page, subject)
 	await pick(page, dialog, /^(Group|Groep)/, /sales/i, 'sales')
@@ -278,30 +382,57 @@ test('a callback assigned to a group keeps the group and no colleague, and shows
 
 	// The team inbox: the Team lens lists it.
 	await gotoAppRoute(page, '/tasks')
-	await page.getByRole('group', { name: /Quick filters|Snelfilters/ }).getByRole('button', { name: /^(Team|Team)\b/ }).click()
-	await page.getByPlaceholder(/^(Search this list|Zoek in deze lijst)$/).fill(subject)
-	await expect(page.locator('tbody tr', { hasText: subject })).toBeVisible({ timeout: 20000 })
+	await page
+		.getByRole('group', { name: /Quick filters|Snelfilters/ })
+		.getByRole('button', { name: /^(Team|Team)\b/ })
+		.click()
+	await page
+		.getByPlaceholder(/^(Search this list|Zoek in deze lijst)$/)
+		.fill(subject)
+	await expect(page.locator('tbody tr', { hasText: subject })).toBeVisible({
+		timeout: 20000,
+	})
 })
 
-test('a task assigned to a colleague keeps the colleague and no group', async ({ page }) => {
+test('a task assigned to a colleague keeps the colleague and no group', async ({
+	page,
+}) => {
 	const subject = `Terugbellen door een collega ${RUN}`
 	const dialog = await planDialog(page, subject)
-	await pick(page, dialog, /^(Assignee|Behandelaar|Toegewezen aan)/, /admin/i, 'admin')
+	await pick(
+		page,
+		dialog,
+		/^(Assignee|Behandelaar|Toegewezen aan)/,
+		/admin/i,
+		'admin',
+	)
 	const task = await saveAndRead(page, dialog, subject)
 	expect(task.assigneeUserId).toBe(ADMIN.username)
 	expect(task.assigneeGroupId ?? null).toBeNull()
 })
 
-test('claiming a group task makes it the claimer\'s and moves it to their own list', async ({ page }) => {
+test("claiming a group task makes it the claimer's and moves it to their own list", async ({
+	page,
+}) => {
 	// The admin is a member of the group "admin".
 	const subject = `Oppakken uit de groep ${RUN}`
-	const id = await makeTask({ type: 'callbackRequest', subject, status: 'open', priority: 'normal', assigneeGroupId: 'admin' })
+	const id = await makeTask({
+		type: 'callbackRequest',
+		subject,
+		status: 'open',
+		priority: 'normal',
+		assigneeGroupId: 'admin',
+	})
 
 	await gotoAppRoute(page, `/tasks/${id}`)
 	await page.getByRole('button', { name: /^(More|Meer)$/ }).click()
-	await page.getByRole('menuitem', { name: /^(Claim|Oppakken|In behandeling nemen)$/ }).click()
+	await page
+		.getByRole('menuitem', { name: /^(Claim|Oppakken|In behandeling nemen)$/ })
+		.click()
 
-	await expect.poll(async () => (await readTask(id)).status, { timeout: 20000 }).toBe('in_progress')
+	await expect
+		.poll(async () => (await readTask(id)).status, { timeout: 20000 })
+		.toBe('in_progress')
 	const task = await readTask(id)
 	expect(task.assigneeUserId).toBe(ADMIN.username)
 	expect(task.assigneeGroupId ?? null).toBeNull()
@@ -310,18 +441,43 @@ test('claiming a group task makes it the claimer\'s and moves it to their own li
 	await gotoAppRoute(page, '/tasks')
 	const lenses = page.getByRole('group', { name: /Quick filters|Snelfilters/ })
 	await lenses.getByRole('button', { name: /^(Mine|Mijn)\b/ }).click()
-	await page.getByPlaceholder(/^(Search this list|Zoek in deze lijst)$/).fill(subject)
-	await expect(page.locator('tbody tr', { hasText: subject })).toBeVisible({ timeout: 20000 })
-	await lenses.getByRole('button', { name: /^(Unassigned|Niet toegewezen)\b/ }).click()
-	await expect(page.locator('tbody tr', { hasText: subject })).toHaveCount(0, { timeout: 20000 })
+	await page
+		.getByPlaceholder(/^(Search this list|Zoek in deze lijst)$/)
+		.fill(subject)
+	await expect(page.locator('tbody tr', { hasText: subject })).toBeVisible({
+		timeout: 20000,
+	})
+	await lenses
+		.getByRole('button', { name: /^(Unassigned|Niet toegewezen)\b/ })
+		.click()
+	await expect(page.locator('tbody tr', { hasText: subject })).toHaveCount(0, {
+		timeout: 20000,
+	})
 })
 
-test('the Attempts tab lists the logged attempts in order with their number', async ({ page }) => {
-	const id = await makeTask({ type: 'callbackRequest', subject: `Pogingen ${RUN}`, status: 'open', priority: 'normal', callbackPhoneNumber: '+31 6 22223333' })
+test('the Attempts tab lists the logged attempts in order with their number', async ({
+	page,
+}) => {
+	const id = await makeTask({
+		type: 'callbackRequest',
+		subject: `Pogingen ${RUN}`,
+		status: 'open',
+		priority: 'normal',
+		callbackPhoneNumber: '+31 6 22223333',
+	})
 	// Two attempts were logged earlier, the second with a note.
-	for (const attempt of [{ result: 'Geen gehoor' }, { result: 'Voicemail ingesproken', notes: 'Na 17:00 nog eens proberen' }]) {
-		const logged = await api.post(`/index.php/apps/pipelinq/api/callbacks/${id}/attempts`, { data: attempt })
-		expect(logged.ok(), `logging an attempt: ${logged.status()} ${(await logged.text()).slice(0, 200)}`).toBeTruthy()
+	for (const attempt of [
+		{ result: 'Geen gehoor' },
+		{ result: 'Voicemail ingesproken', notes: 'Na 17:00 nog eens proberen' },
+	]) {
+		const logged = await api.post(
+			`/index.php/apps/pipelinq/api/callbacks/${id}/attempts`,
+			{ data: attempt },
+		)
+		expect(
+			logged.ok(),
+			`logging an attempt: ${logged.status()} ${(await logged.text()).slice(0, 200)}`,
+		).toBeTruthy()
 	}
 
 	await gotoAppRoute(page, `/tasks/${id}`)
@@ -341,22 +497,37 @@ test('the Attempts tab lists the logged attempts in order with their number', as
 	await page.getByRole('tab', { name: /^(Overview|Overzicht)/ }).click()
 	const card = finishCard(page)
 	await card.getByRole('textbox').fill('Weer geen gehoor')
-	await card.getByRole('button', { name: /^(Log attempt|Poging vastleggen)$/ }).click()
-	await expect(card).toContainText(/Attempt logged\.|Poging vastgelegd\./, { timeout: 20000 })
+	await card
+		.getByRole('button', { name: /^(Log attempt|Poging vastleggen)$/ })
+		.click()
+	await expect(card).toContainText(/Attempt logged\.|Poging vastgelegd\./, {
+		timeout: 20000,
+	})
 	await page.reload()
-	await expect(page.getByRole('tab', { name: /^(Attempts|Pogingen)\s*3$/ })).toBeVisible({ timeout: 20000 })
+	await expect(
+		page.getByRole('tab', { name: /^(Attempts|Pogingen)\s*3$/ }),
+	).toBeVisible({ timeout: 20000 })
 })
 
 test('a Dutch reader sees the task list in words', async ({ page }) => {
 	test.setTimeout(90000)
 	const subject = `Lijstwoorden ${RUN}`
-	await claim(await makeTask({ type: 'callbackRequest', subject, status: 'open', priority: 'normal' }))
+	await claim(
+		await makeTask({
+			type: 'callbackRequest',
+			subject,
+			status: 'open',
+			priority: 'normal',
+		}),
+	)
 
 	await speak('nl')
 	try {
 		await gotoAppRoute(page, '/tasks')
 		// Narrow the list to this run's task, so a full list cannot page it away.
-		await page.getByPlaceholder(/^(Search this list|Zoek in deze lijst)$/).fill(subject)
+		await page
+			.getByPlaceholder(/^(Search this list|Zoek in deze lijst)$/)
+			.fill(subject)
 		const row = page.locator('tbody tr', { hasText: subject })
 		await expect(row).toBeVisible({ timeout: 30000 })
 		await expect(row).toContainText('Terugbelverzoek')

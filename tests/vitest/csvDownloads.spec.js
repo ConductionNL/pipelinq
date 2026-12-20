@@ -11,9 +11,23 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { downloadCsv, toCsv } from '../../src/services/csvExport.js'
 
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcEmptyContent: {}, NcLoadingIcon: {} }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcEmptyContent: {},
+	NcLoadingIcon: {},
+}))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnActionsMenu: {}, CnBuildiqEditButton: {}, CnDataTable: {}, CnPageHeader: {}, CnSegmentedControl: {}, CnStatusBadge: {}, CnTab: {}, CnTabs: {}, useLook: () => ({ isBoard: false, lookClass: '' }) }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnActionsMenu: {},
+	CnBuildiqEditButton: {},
+	CnDataTable: {},
+	CnPageHeader: {},
+	CnSegmentedControl: {},
+	CnStatusBadge: {},
+	CnTab: {},
+	CnTabs: {},
+	useLook: () => ({ isBoard: false, lookClass: '' }),
+}))
 vi.mock('../../src/views/marketing/CompetitorWatches.vue', () => ({ default: {} }))
 vi.mock('../../src/views/marketing/KeywordIntelligence.vue', () => ({ default: {} }))
 
@@ -23,18 +37,23 @@ let searchQueries
 
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
-	blastResults = (await import('../../src/views/blasts/PerformanceDashboard.vue')).default
-	searchQueries = (await import('../../src/views/marketing/SearchQueries.vue')).default
+	blastResults = (await import('../../src/views/blasts/PerformanceDashboard.vue'))
+		.default
+	searchQueries = (await import('../../src/views/marketing/SearchQueries.vue'))
+		.default
 }, 60000)
 
 beforeEach(() => {
 	saved = { parts: null, options: null, link: null }
-	vi.stubGlobal('Blob', class {
-		constructor(parts, options) {
-			saved.parts = parts
-			saved.options = options
-		}
-	})
+	vi.stubGlobal(
+		'Blob',
+		class {
+			constructor(parts, options) {
+				saved.parts = parts
+				saved.options = options
+			}
+		},
+	)
 	vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:csv')
 	vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
 	const create = document.createElement.bind(document)
@@ -57,7 +76,8 @@ const rows = [
 	{ a: 0, b: false, c: 12.5 },
 ]
 
-const expected = 'a;b;c\nplain;"semi;colon";"line\nbreak"\n"say ""hi""";;\n0;false;12.5'
+const expected =
+	'a;b;c\nplain;"semi;colon";"line\nbreak"\n"say ""hi""";;\n0;false;12.5'
 
 describe('toCsv', () => {
 	it('quotes cells holding a quote, a semicolon or a newline, and leaves empty values empty', () => {
@@ -84,9 +104,21 @@ describe('downloadCsv', () => {
 describe('the pages that download CSV', () => {
 	it('blast results: the overview columns as blast-performance.csv', () => {
 		const view = blastResults
-		const sortedOverviewRows = [{ name: 'May "news"', segmentName: 'All', status: 'sent', sent: 10, openRate: 0.5, clickRate: null, unsubscribed: 1 }]
+		const sortedOverviewRows = [
+			{
+				name: 'May "news"',
+				segmentName: 'All',
+				status: 'sent',
+				sent: 10,
+				openRate: 0.5,
+				clickRate: null,
+				unsubscribed: 1,
+			},
+		]
 		view.methods.downloadOverview.call({ sortedOverviewRows })
-		expect(saved.parts).toEqual(['﻿name;segmentName;status;sent;openRate;clickRate;unsubscribed\n"May ""news""";All;sent;10;0.5;;1'])
+		expect(saved.parts).toEqual([
+			'﻿name;segmentName;status;sent;openRate;clickRate;unsubscribed\n"May ""news""";All;sent;10;0.5;;1',
+		])
 		expect(saved.options).toEqual({ type: 'text/csv;charset=utf-8' })
 		expect(saved.link.download).toBe('blast-performance.csv')
 		expect(saved.link.click).toHaveBeenCalledTimes(1)
@@ -94,9 +126,20 @@ describe('the pages that download CSV', () => {
 
 	it('search queries: the query columns as search-queries.csv', () => {
 		const view = searchQueries
-		const sortedRows = [{ query: 'a;b', clicks: 3, impressions: 40, ctr: 0.075, position: 2.1, pages: 'p\nq' }]
+		const sortedRows = [
+			{
+				query: 'a;b',
+				clicks: 3,
+				impressions: 40,
+				ctr: 0.075,
+				position: 2.1,
+				pages: 'p\nq',
+			},
+		]
 		view.methods.download.call({ sortedRows })
-		expect(saved.parts).toEqual(['﻿query;clicks;impressions;ctr;position;pages\n"a;b";3;40;0.075;2.1;"p\nq"'])
+		expect(saved.parts).toEqual([
+			'﻿query;clicks;impressions;ctr;position;pages\n"a;b";3;40;0.075;2.1;"p\nq"',
+		])
 		expect(saved.options).toEqual({ type: 'text/csv;charset=utf-8' })
 		expect(saved.link.download).toBe('search-queries.csv')
 		expect(saved.link.click).toHaveBeenCalledTimes(1)

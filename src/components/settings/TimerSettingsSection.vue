@@ -10,20 +10,32 @@
   - @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.4
   -->
 <template>
-	<NcAppSettingsSection
-		id="pipelinq-timer"
-		:name="t('pipelinq', 'Timer')">
+	<NcAppSettingsSection id="pipelinq-timer" :name="t('pipelinq', 'Timer')">
 		<NcCheckboxRadioSwitch
 			:modelValue="on"
 			type="switch"
 			data-testid="timer-location-switch"
 			@update:modelValue="setOn">
-			{{ t('pipelinq', 'Add my location to the time I write down on this device') }}
+			{{
+				t(
+					'pipelinq',
+					'Add my location to the time I write down on this device',
+				)
+			}}
 		</NcCheckboxRadioSwitch>
 		<p class="timer-settings__hint">
-			{{ t('pipelinq', 'Your browser asks once whether Pipelinq may read your location. The coordinates go into the entry\'s note.') }}
+			{{
+				t(
+					'pipelinq',
+					"Your browser asks once whether Pipelinq may read your location. The coordinates go into the entry's note.",
+				)
+			}}
 		</p>
-		<p v-if="notKept" class="timer-settings__hint" role="status" data-testid="timer-location-not-kept">
+		<p
+			v-if="notKept"
+			class="timer-settings__hint"
+			role="status"
+			data-testid="timer-location-not-kept">
 			{{ t('pipelinq', 'This browser does not keep the choice.') }}
 		</p>
 	</NcAppSettingsSection>

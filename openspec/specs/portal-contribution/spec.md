@@ -251,3 +251,308 @@ transport exists (Ruben, 5 Dec 2026: build only what sends; the board's SMS row 
 - GIVEN a client who never switched news on
 - WHEN Zuidwaard sends news to them
 - THEN the news is in their inbox and no e-mail is sent
+
+### Requirement: An organisation reads its request's ticket number
+
+The `clientRequests` collection SHALL project the ticket's `reference` and
+SHALL show it as the first field of the ticket card, labelled "Nummer".
+
+#### Scenario: A contact opens a ticket
+
+- **GIVEN** a request ticket of organisation `org-1` with reference `T-2026-0871`
+- **WHEN** a contact of `org-1` opens the ticket in the portal
+- **THEN** the card's first field reads "Nummer" with `T-2026-0871`
+
+### Requirement: An organisation reads the priority of its own requests
+
+The `clientRequests` collection SHALL project `priority` and SHALL show it as a
+column and in the ticket card, labelled Laag, Normaal, Hoog or Urgent. No
+other client or customer collection SHALL project `priority`, and no client
+action SHALL accept it as a field.
+
+#### Scenario: A contact opens the organisation's tickets
+
+- **GIVEN** a request ticket of organisation `org-1` with priority `high`
+- **WHEN** a contact of `org-1` lists the organisation's tickets
+- **THEN** the row carries priority `high`, shown as "Hoog"
+- **AND** the row carries no `assignee`, `pipeline`, `stage`, `contact` or `notes`
+
+#### Scenario: A complaint keeps its priority back
+
+- **GIVEN** a complaint ticket of organisation `org-1` with priority `urgent`
+- **WHEN** a contact of `org-1` lists the organisation's complaints
+- **THEN** the row carries no `priority`
+
+### Requirement: An organisation reads who follows its request
+
+A ticket SHALL keep `followerNames`, the full names of its reporting `contact`
+and of the contacts in `followers`, reporter first and each name once, updated
+on every save. A contact SHALL count only when its `client` is the ticket's own
+`client`; a ticket without a client SHALL name nobody. The `clientRequests`
+collection SHALL project `followerNames` and show it in the ticket card with
+the label "Volgers", and SHALL NOT project `followers` or `contact`.
+
+#### Scenario: Two people of the organisation follow a ticket
+
+- **GIVEN** a request ticket of organisation `org-1` reported by contact "Fatima el Idrissi" of `org-1`
+- **WHEN** staff add contact "Bram Kok" of `org-1` to its followers
+- **THEN** its `followerNames` are "Fatima el Idrissi", "Bram Kok"
+- **AND** a contact of `org-1` who opens the ticket reads both names and no contact id
+
+#### Scenario: A contact of another organisation is never named
+
+- **GIVEN** a request ticket of organisation `org-1`
+- **WHEN** a contact of `org-2` is added to its followers
+- **THEN** its `followerNames` do not hold that contact's name
+
+### Requirement: An organisation reads who reported its request
+
+A ticket SHALL keep `reporterName`, the full name of its reporting `contact`,
+updated on every save. It SHALL be empty without a client, and when the
+contact's `client` is not the ticket's own `client`. A ticket without a
+`contact` SHALL keep the `reporterName` it was given (a team or a submitter
+not on file, as an example set or a web form writes it). The
+`clientRequests` collection SHALL project `reporterName` and show it in the
+ticket card with the label "Gemeld door", and SHALL NOT project `contact`.
+
+#### Scenario: The ticket names who reported it
+
+- **GIVEN** a request ticket of organisation `org-1` reported by contact "Fatima el Idrissi" of `org-1`
+- **WHEN** the ticket is saved
+- **THEN** its `reporterName` is "Fatima el Idrissi"
+- **AND** a contact of `org-1` who opens the ticket reads "Gemeld door" with that name and no contact id
+
+#### Scenario: A reporter of another organisation is never named
+
+- **GIVEN** a request ticket of organisation `org-1` whose `contact` belongs to `org-2`
+- **WHEN** the ticket is saved
+- **THEN** its `reporterName` is empty
+
+#### Scenario: A reporter not on file is kept
+
+- **GIVEN** a request ticket of organisation `org-1` without a `contact`, created with `reporterName` "Team Communicatie"
+- **WHEN** the ticket is saved, and saved again later
+- **THEN** its `reporterName` is still "Team Communicatie"
+
+### Requirement: An organisation reads who handles its request, by first name
+
+A ticket SHALL keep `handlerName`, the first word of its assignee's display
+name, updated on every save. It SHALL be empty without an assignee, for an
+assignee that is not a Nextcloud user, and when the display name equals the
+user id. The `clientRequests` collection SHALL project `handlerName` and show
+it in the ticket card and as the tickets table's `Behandelaar` column with
+render `user` (the portal draws the initials beside the name, board
+conduction/PtTickets), and SHALL NOT project `assignee`.
+
+#### Scenario: A handler picks up the ticket
+
+- **GIVEN** a request ticket of organisation `org-1` without an assignee
+- **WHEN** it is assigned to user `noor` with display name "Noor de Vries"
+- **THEN** its `handlerName` is "Noor"
+- **AND** a contact of `org-1` who opens the ticket reads "Noor" and never `noor`
+
+#### Scenario: A display name that is only the user id
+
+- **GIVEN** user `bram` whose display name is `bram`
+- **WHEN** a ticket is assigned to `bram`
+- **THEN** its `handlerName` is empty
+
+### Requirement: The organisation's tickets table leads with what is open and what waits
+
+The `clientRequests` collection SHALL declare a `lead` of two sentences (portaliq
+`lead` list, board conduction/PtTickets): "{count} open." (or "1 open.") over the
+tickets in `new`, `open`, `in_progress` or `awaiting_customer`, and "1 wacht op je
+antwoord." / "{count} wachten op je antwoord." over those in `awaiting_customer`.
+A third sentence covers the open tickets whose `agreement.state` is `breached`:
+"Alles binnen de afgesproken tijd." when there are tickets and none has, else
+"1 ticket buiten de afgesproken tijd." / "{count} tickets buiten de afgesproken
+tijd.". A sentence without a ticket to count is left out by the portal.
+
+#### Scenario: Three open, one waits
+
+- **GIVEN** organisation `org-1` with tickets in `new`, `in_progress` and `awaiting_customer`, and one `resolved`
+- **WHEN** a contact of `org-1` opens Tickets
+- **THEN** above the table they read "3 open. 1 wacht op je antwoord. Alles binnen de afgesproken tijd." while no open ticket breached its term
+
+### Requirement: A client reads the status timeline of one organisation ticket
+
+A ticket SHALL record each status it takes, with the moment and without who
+changed it, in `statusChanges`, on every save that changes the status. The
+`clientRequests` collection SHALL declare a `timeline` provider that returns
+the opened request's `statusChanges` as timeline entries, and SHALL NOT
+project `statusChanges`, `assignee` or `notes` (`priority` is projected on purpose: change client-request-priority).
+
+#### Scenario: A handler picks up an organisation's ticket
+
+- **GIVEN** a request ticket of organisation `org-1` stored with status `new`
+- **WHEN** a handler sets its status to `in_progress`
+- **THEN** its `statusChanges` hold `new` and `in_progress`, each with its moment and no actor
+- **AND** a contact of `org-1` who opens the ticket reads "Ontvangen" and "In behandeling" in its timeline
+
+#### Scenario: A save that keeps the status
+
+- **GIVEN** a request ticket with status `in_progress` as its last recorded status
+- **WHEN** the ticket is saved with another title
+- **THEN** no entry is added to `statusChanges`
+
+### Requirement: A client reads and answers the conversation on one organisation ticket
+
+The `clientRequests` collection SHALL declare a `messages` provider that
+returns the opened request's portal interactions from the request's own
+`client` only. A `replyToRequest` create action SHALL preset `parentTicket` to
+the opened request, stamp kind, channel and direction server-side and stamp
+`client` from the `clientId` claim. `organisationRequests` SHALL end with a
+`messages` block that asks with `replyToRequest`.
+
+#### Scenario: A client answers their organisation's ticket
+
+- **GIVEN** a request ticket of organisation `org-1` with a message from the handler
+- **WHEN** a contact of `org-1` opens the ticket and sends "Het werkt nog niet."
+- **THEN** an interaction with `parentTicket` the request and `client` `org-1` is stored
+- **AND** the conversation lists the handler's message and the reply
+
+#### Scenario: A reply aimed at another organisation's ticket
+
+- **GIVEN** a contact of `org-2` files a reply naming `org-1`'s request as `parentTicket`
+- **WHEN** a contact of `org-1` opens that request
+- **THEN** the reply of `org-2` is not in its conversation
+
+### Requirement: An organisation reads how far the agreed term of its request has run
+
+A ticket SHALL keep `agreement`, a summary of the SLA target that answers the
+customer (resolution first, then first response, then acknowledgement, else the
+first target with a due date): `kind`, `duration`, `progress` (whole percent,
+0 to 100), `paused` and `state`, updated on every save. It SHALL be empty
+without an SLA policy or a dated target. The `clientRequests` collection SHALL
+project `agreement` and SHALL NOT project `slaStatus`.
+
+#### Scenario: The ticket waits on the customer
+
+- **GIVEN** a request ticket of organisation `org-1` under a policy with a resolution target of `P2D`, 55% consumed
+- **WHEN** it is paused because it waits on the customer and is saved
+- **THEN** its `agreement` is {kind resolution, duration P2D, progress 55, paused true, state on-track}
+- **AND** a contact of `org-1` reads that summary and never the policy id or breach events
+
+#### Scenario: No policy applies
+
+- **GIVEN** a request ticket without an SLA policy
+- **WHEN** it is saved
+- **THEN** its `agreement` is empty
+
+### Requirement: An organisation marks its own request as resolved
+
+The client manifest SHALL declare an action `resolveRequest` on rows of
+`clientRequests` whose status is `in_progress` or `awaiting_customer`. Its
+endpoint SHALL resolve the request through the ticket lifecycle only when the
+request is a `request` ticket of the caller's `clientId` and is in one of those
+statuses. It SHALL answer 404 for a request of another organisation, or one
+that does not exist, and 409 for a request in any other status, and SHALL
+write no ticket field the client sends.
+
+#### Scenario: A contact resolves a ticket that is being handled
+
+- **GIVEN** a request ticket of organisation `org-1` with status `in_progress`
+- **WHEN** a contact of `org-1` presses "Zet op opgelost"
+- **THEN** the ticket moves through the `resolve` transition to `resolved`
+
+#### Scenario: A ticket waiting for the customer
+
+- **GIVEN** a request ticket of organisation `org-1` with status `awaiting_customer`
+- **WHEN** a contact of `org-1` resolves it
+- **THEN** the ticket moves through `resume` and then `resolve`
+
+#### Scenario: Another organisation's ticket
+
+- **GIVEN** a request ticket of organisation `org-2`
+- **WHEN** a contact of `org-1` resolves it
+- **THEN** the answer is 404 and no transition runs
+
+### Requirement: A ticket keeps the customer's rating of it
+
+A ticket SHALL keep `satisfaction`, the `averageRating` (1 to 5) of the latest
+survey response whose `linkedEntityId` is the ticket. It SHALL copy no answers,
+NPS score, verbatim or contact. The `clientRequests` collection SHALL project it.
+
+#### Scenario: The customer rates a resolved ticket
+
+- **GIVEN** resolved ticket `t-1` without `satisfaction`
+- **WHEN** a survey response with `linkedEntityId` `t-1` and `averageRating` 4.8 is created
+- **THEN** `t-1`'s `satisfaction` is 4.8
+
+#### Scenario: A response without a rating changes nothing
+
+- **GIVEN** ticket `t-1` with `satisfaction` 4
+- **WHEN** a survey response about `t-1` with only a verbatim answer is created
+- **THEN** `t-1`'s `satisfaction` stays 4
+
+### Requirement: A ticket keeps what it belongs to without uuids
+
+A ticket SHALL keep `relations`, at most two entries `{kind, title, detail}`
+updated on every save: kind `environment` from the stackiq environment in
+`environment` (title the app and its version, detail the host), only an
+environment of the ticket's own `client`. `relations` SHALL hold no uuid.
+
+#### Scenario: A ticket about an app in the client's environment
+
+- **GIVEN** a request ticket of organisation `org-1` in category "OpenCatalogi"
+- **AND** its environment is `org-1`'s environment on host "zuiddrecht.conduction.cloud" with OpenCatalogi 2.4.0 installed
+- **WHEN** the ticket is saved
+- **THEN** its `relations` hold kind `environment`, title "OpenCatalogi 2.4.0", detail "zuiddrecht.conduction.cloud"
+
+#### Scenario: An environment of another organisation is never named
+
+- **GIVEN** a request ticket of organisation `org-1`
+- **WHEN** its environment is set to an environment of `org-2`
+- **THEN** its `relations` hold no entry of kind `environment`
+
+### Requirement: A ticket names the customer contract that governs it
+
+Kind `agreement` SHALL come from the shillinq contract in `contract` (title
+the contract's title, detail its number), only on a ticket with a client and
+only for a customer contract (`direction` outbound) that is neither a draft
+nor terminated, and only when the contract's counterparty is the ticket's own
+client: its `counterpartyReference` is the client's `contactsUid` or an
+address book URI ending in it.
+
+#### Scenario: The ticket's agreement
+
+- **GIVEN** a request ticket of organisation `org-1` governed by the active customer contract "SLA Plus 2026", number C-2026-007
+- **WHEN** the ticket is saved
+- **THEN** its `relations` hold kind `agreement`, title "SLA Plus 2026", detail "C-2026-007"
+
+#### Scenario: A supplier's contract is never named
+
+- **GIVEN** a request ticket whose `contract` is an inbound contract
+- **WHEN** the ticket is saved
+- **THEN** its `relations` hold no entry of kind `agreement`
+
+#### Scenario: Another organisation's contract is never named
+
+- **GIVEN** a request ticket of organisation `org-1`
+- **WHEN** its `contract` is a customer contract whose counterparty is `org-2`'s address book contact
+- **THEN** its `relations` hold no entry of kind `agreement`
+
+### Requirement: An organisation reads what its request belongs to
+
+The `clientRequests` collection SHALL project `relations` with the label
+"Hoort bij", and SHALL NOT project `environment` or `contract`.
+
+#### Scenario: The client opens the ticket
+
+- **GIVEN** a request ticket of `org-1` with relations
+- **WHEN** a contact of `org-1` opens it in the portal
+- **THEN** they read the relations under "Hoort bij" and no uuid
+
+### Requirement: An organisation reads its team at the supplier
+
+The `clientOrganisation` collection SHALL project `portalTeam`, the client-safe list of people
+the client's portal shows (board conduction/PtHome "Je team bij Conduction"): each entry a
+`name`, a `role` as the client reads it and one action (`actionLabel`, `actionHref`). It
+SHALL NOT project `accountOwner` or any other back-office field.
+
+#### Scenario: A contact opens the overview
+
+- **GIVEN** client `org-1` whose `portalTeam` names Noor de Vries (Je consultant, "Plan een gesprek")
+- **WHEN** a contact of `org-1` reads the `clientOrganisation` collection
+- **THEN** they read the team entry with its name, role and action
+- **AND** they do not read the client's `accountOwner`

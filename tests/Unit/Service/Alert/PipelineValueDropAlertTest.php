@@ -191,6 +191,23 @@ class PipelineValueDropAlertTest extends TestCase {
 	}//end testASmallerDropNotifiesNobody()
 
 	/**
+	 * A stored threshold that is no valid threshold (0, or not a number) counts as none.
+	 *
+	 * @return void
+	 */
+	public function testAnInvalidStoredThresholdDoesNothing(): void {
+		foreach (['0', 'abc'] as $threshold) {
+			$this->store[PipelineValueDropAlert::CONFIG_KEY] = $threshold;
+			$this->store[PipelineValueDropAlert::SNAPSHOT_KEY] = '{"date":"2026-12-06","value":500000}';
+			$this->current = 1.0;
+
+			$this->assertFalse(condition: $this->alert()->check(today: new DateTimeImmutable('2026-12-07 07:00')), message: $threshold);
+			$this->assertSame(expected: 0, actual: $this->reads, message: $threshold);
+			$this->assertSame(expected: [], actual: $this->sent, message: $threshold);
+		}
+	}//end testAnInvalidStoredThresholdDoesNothing()
+
+	/**
 	 * Without a threshold nothing is read, kept or sent.
 	 *
 	 * @return void

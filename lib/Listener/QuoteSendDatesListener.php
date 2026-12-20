@@ -28,13 +28,13 @@ namespace OCA\Pipelinq\Listener;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Quote\QuoteSettings;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Stamps sentAt and expiresAt when a quote moves from draft to sent.
@@ -66,24 +66,17 @@ class QuoteSendDatesListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-lifecycle-management-enterprise
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::from is the pure reader of the object a save carries.
 	 */
+	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectUpdatingEvent) === false) {
+		$save = ObjectSave::from(event: $event, schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', ''));
+		if ($save?->statusMoves(from: 'draft', to: 'sent') !== true) {
 			return;
 		}
 
-		$entity = $event->getNewObject();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
-		if ($schema === '' || (string)$entity->getSchema() !== $schema) {
-			return;
-		}
-
-		$data = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
-		$old  = (array)($event->getOldObject()?->getObject() ?? []);
-		if ((string)($old['status'] ?? '') !== 'draft' || (string)($data['status'] ?? '') !== 'sent') {
-			return;
-		}
-
+		$data   = $save->object;
 		$dates  = [];
 		$sentAt = self::day(value: $data['sentAt'] ?? null);
 		if ($sentAt === null) {
@@ -101,8 +94,7 @@ class QuoteSendDatesListener implements IEventListener {
 			return;
 		}
 
-		// Merge, never replace: another listener may already have modified the data.
-		$event->setModifiedData(array_merge((array)$event->getModifiedData(), $dates));
+		$save->merge(fields: $dates);
 	}//end handle()
 
 	/**
@@ -111,6 +103,8 @@ class QuoteSendDatesListener implements IEventListener {
 	 * @param mixed $value The stored value.
 	 *
 	 * @return DateTimeImmutable|null The day at midnight, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DateTimeImmutable's factories are stdlib value-object constructors, not collaborators to inject.
 	 */
 	private static function day(mixed $value): ?DateTimeImmutable {
 		if (is_string($value) === false || preg_match('/^\d{4}-\d{2}-\d{2}/', $value) !== 1) {

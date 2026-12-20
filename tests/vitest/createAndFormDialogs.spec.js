@@ -8,8 +8,6 @@
  * created event, navigation or toast, error text, saving state), the contact
  * create with its seed and error paths, the add-contact-role form guard and
  * the log-visit form guard.
- *
- * @spec openspec/specs/fe-dialogs/spec.md
  */
 import { config, flushPromises, mount } from '@vue/test-utils'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -26,9 +24,15 @@ vi.mock('@nextcloud/dialogs', () => ({
 	showError: (...args) => mocks.showError(...args),
 	showSuccess: (...args) => mocks.showSuccess(...args),
 }))
-vi.mock('@nextcloud/event-bus', () => ({ emit: (...args) => mocks.busEmit(...args) }))
-vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => mocks.store }))
-vi.mock('../../src/services/contactSyncApi.js', () => ({ createWithContact: (...args) => mocks.createWithContact(...args) }))
+vi.mock('@nextcloud/event-bus', () => ({
+	emit: (...args) => mocks.busEmit(...args),
+}))
+vi.mock('../../src/store/modules/object.js', () => ({
+	useObjectStore: () => mocks.store,
+}))
+vi.mock('../../src/services/contactSyncApi.js', () => ({
+	createWithContact: (...args) => mocks.createWithContact(...args),
+}))
 vi.mock('@conduction/nextcloud-vue', async () => {
 	const { defineComponent, h } = await import('vue')
 	return {
@@ -37,20 +41,43 @@ vi.mock('@conduction/nextcloud-vue', async () => {
 			props: { name: { type: String, default: '' } },
 			emits: ['closing'],
 			setup(props, { slots }) {
-				return () => h('div', { class: 'dialog', 'data-name': props.name }, [
-					h('div', { class: 'body' }, slots.default ? slots.default() : []),
-					h('div', { class: 'actions' }, slots.actions ? slots.actions() : []),
-				])
+				return () =>
+					h('div', { class: 'dialog', 'data-name': props.name }, [
+						h(
+							'div',
+							{ class: 'body' },
+							slots.default ? slots.default() : [],
+						),
+						h(
+							'div',
+							{ class: 'actions' },
+							slots.actions ? slots.actions() : [],
+						),
+					])
 			},
 		}),
 		CnFormDialog: defineComponent({
 			name: 'CnFormDialog',
-			props: { dialogTitle: { type: String, default: '' }, excludeFields: { type: Array, default: () => [] }, item: { type: Object, default: null } },
+			props: {
+				dialogTitle: { type: String, default: '' },
+				excludeFields: { type: Array, default: () => [] },
+				item: { type: Object, default: null },
+			},
 			emits: ['confirm', 'close'],
-			methods: { setResult(result) { this.lastResult = result } },
+			methods: {
+				setResult(result) {
+					this.lastResult = result
+				},
+			},
 			data: () => ({ lastResult: null }),
 			render() {
-				return h('div', { class: 'form-dialog' }, this.$slots['before-fields'] ? this.$slots['before-fields']() : [])
+				return h(
+					'div',
+					{ class: 'form-dialog' },
+					this.$slots['before-fields']
+						? this.$slots['before-fields']()
+						: [],
+				)
 			},
 		}),
 	}
@@ -60,14 +87,26 @@ vi.mock('@nextcloud/vue', async () => {
 	return {
 		NcButton: defineComponent({
 			name: 'NcButton',
-			props: { variant: { type: String, default: 'secondary' }, disabled: { type: Boolean, default: false } },
+			props: {
+				variant: { type: String, default: 'secondary' },
+				disabled: { type: Boolean, default: false },
+			},
 			setup(props, { slots }) {
-				return () => h('button', { disabled: props.disabled }, slots.default ? slots.default() : [])
+				return () =>
+					h(
+						'button',
+						{ disabled: props.disabled },
+						slots.default ? slots.default() : [],
+					)
 			},
 		}),
 		NcSelect: defineComponent({
 			name: 'NcSelect',
-			props: { modelValue: { type: [String, Object], default: null }, options: { type: Array, default: () => [] }, reduce: { type: Function, default: null } },
+			props: {
+				modelValue: { type: [String, Object], default: null },
+				options: { type: Array, default: () => [] },
+				reduce: { type: Function, default: null },
+			},
 			emits: ['update:modelValue', 'search'],
 			setup: () => () => h('div', { class: 'select' }),
 		}),
@@ -91,7 +130,11 @@ async function form(name) {
 	return {
 		default: defineComponent({
 			name,
-			props: { preLinkedClient: { type: String, default: null }, contact: { type: Object, default: null }, preSelectedClient: { type: String, default: null } },
+			props: {
+				preLinkedClient: { type: String, default: null },
+				contact: { type: Object, default: null },
+				preSelectedClient: { type: String, default: null },
+			},
 			emits: ['save', 'update:valid', 'cancel'],
 			data: () => ({ payload: {} }),
 			methods: {
@@ -113,13 +156,22 @@ const dialogs = {}
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
 	config.global.mocks.t = globalThis.t
-	for (const name of ['LeadCreateDialog', 'RequestCreateDialog', 'ContactCreateDialog', 'AddContactRoleDialog', 'LogVisitDialog']) {
+	for (const name of [
+		'LeadCreateDialog',
+		'RequestCreateDialog',
+		'ContactCreateDialog',
+		'AddContactRoleDialog',
+		'LogVisitDialog',
+	]) {
 		dialogs[name] = (await import(`../../src/dialogs/${name}.vue`)).default
 	}
 }, 60000)
 
 beforeEach(() => {
-	mocks.store = { saveObject: vi.fn(async () => ({ id: 'new-1' })), getError: vi.fn(() => null) }
+	mocks.store = {
+		saveObject: vi.fn(async () => ({ id: 'new-1' })),
+		getError: vi.fn(() => null),
+	}
 	mocks.showError = vi.fn()
 	mocks.showSuccess = vi.fn()
 	mocks.createWithContact = vi.fn()
@@ -135,7 +187,10 @@ beforeEach(() => {
  */
 function mountWithRouter(component, props = {}) {
 	const router = { push: vi.fn(() => Promise.resolve()) }
-	const wrapper = mount(component, { props, global: { mocks: { $router: router } } })
+	const wrapper = mount(component, {
+		props,
+		global: { mocks: { $router: router } },
+	})
 	return { wrapper, router }
 }
 
@@ -161,10 +216,15 @@ describe('LeadCreateDialog', () => {
 		await wrapper.vm.$nextTick()
 		await button(wrapper, 'Create').trigger('click')
 		await flushPromises()
-		expect(mocks.store.saveObject).toHaveBeenCalledWith('lead', { title: 'Big deal' })
+		expect(mocks.store.saveObject).toHaveBeenCalledWith('lead', {
+			title: 'Big deal',
+		})
 		expect(wrapper.emitted('created')).toEqual([['new-1']])
 		expect(wrapper.emitted('close')).toHaveLength(1)
-		expect(router.push).toHaveBeenCalledWith({ name: 'LeadDetail', params: { id: 'new-1' } })
+		expect(router.push).toHaveBeenCalledWith({
+			name: 'LeadDetail',
+			params: { id: 'new-1' },
+		})
 		expect(wrapper.vm.saving).toBe(false)
 	})
 
@@ -176,7 +236,10 @@ describe('LeadCreateDialog', () => {
 		mocks.store.getError = vi.fn(() => null)
 		await wrapper.vm.onSave({})
 		expect(mocks.store.getError).toHaveBeenCalledWith('lead')
-		expect(mocks.showError.mock.calls).toEqual([['Title is required'], ['Failed to create lead.']])
+		expect(mocks.showError.mock.calls).toEqual([
+			['Title is required'],
+			['Failed to create lead.'],
+		])
 		expect(wrapper.emitted('created')).toBeUndefined()
 		expect(router.push).not.toHaveBeenCalled()
 		expect(wrapper.vm.saving).toBe(false)
@@ -197,18 +260,29 @@ describe('RequestCreateDialog', () => {
 	it('saves a request ticket and opens it by default', async () => {
 		const { wrapper, router } = mountWithRouter(dialogs.RequestCreateDialog)
 		await wrapper.vm.onSave({ title: 'Question' })
-		expect(mocks.store.saveObject).toHaveBeenCalledWith('ticket', { title: 'Question', ticketType: 'request' })
+		expect(mocks.store.saveObject).toHaveBeenCalledWith('ticket', {
+			title: 'Question',
+			ticketType: 'request',
+		})
 		expect(wrapper.emitted('created')).toEqual([['new-1']])
-		expect(router.push).toHaveBeenCalledWith({ name: 'TicketDetail', params: { id: 'new-1' } })
+		expect(router.push).toHaveBeenCalledWith({
+			name: 'TicketDetail',
+			params: { id: 'new-1' },
+		})
 		expect(mocks.showSuccess).not.toHaveBeenCalled()
 	})
 
 	it('keeps a given ticket type, and toasts and closes instead when not opening after', async () => {
 		const { wrapper, router } = mountWithRouter(dialogs.RequestCreateDialog)
-		wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', false)
+		wrapper
+			.findComponent({ name: 'NcCheckboxRadioSwitch' })
+			.vm.$emit('update:modelValue', false)
 		await wrapper.vm.$nextTick()
 		await wrapper.vm.onSave({ title: 'Complaint', ticketType: 'complaint' })
-		expect(mocks.store.saveObject).toHaveBeenCalledWith('ticket', { title: 'Complaint', ticketType: 'complaint' })
+		expect(mocks.store.saveObject).toHaveBeenCalledWith('ticket', {
+			title: 'Complaint',
+			ticketType: 'complaint',
+		})
 		expect(mocks.showSuccess).toHaveBeenCalledWith('The ticket is created.')
 		expect(wrapper.emitted('close')).toHaveLength(1)
 		expect(router.push).not.toHaveBeenCalled()
@@ -235,11 +309,20 @@ describe('RequestCreateDialog', () => {
 
 describe('ContactCreateDialog', () => {
 	it('seeds the form with the given name and client', () => {
-		const wrapper = mount(dialogs.ContactCreateDialog, { props: { name: 'Ann', client: 'client-1' } })
+		const wrapper = mount(dialogs.ContactCreateDialog, {
+			props: { name: 'Ann', client: 'client-1' },
+		})
 		const contactForm = wrapper.findComponent({ name: 'ContactForm' })
-		expect(contactForm.props('contact')).toEqual({ name: 'Ann', client: 'client-1' })
+		expect(contactForm.props('contact')).toEqual({
+			name: 'Ann',
+			client: 'client-1',
+		})
 		expect(contactForm.props('preSelectedClient')).toBe('client-1')
-		expect(mount(dialogs.ContactCreateDialog).findComponent({ name: 'ContactForm' }).props('contact')).toEqual({})
+		expect(
+			mount(dialogs.ContactCreateDialog)
+				.findComponent({ name: 'ContactForm' })
+				.props('contact'),
+		).toEqual({})
 	})
 
 	it('emits the created contact', async () => {
@@ -247,7 +330,9 @@ describe('ContactCreateDialog', () => {
 		mocks.createWithContact = vi.fn(async () => created)
 		const wrapper = mount(dialogs.ContactCreateDialog)
 		await wrapper.vm.onSave({ name: 'Ann' })
-		expect(mocks.createWithContact).toHaveBeenCalledWith('contact', { name: 'Ann' })
+		expect(mocks.createWithContact).toHaveBeenCalledWith('contact', {
+			name: 'Ann',
+		})
 		expect(wrapper.emitted('created')).toEqual([[created]])
 		expect(mocks.showError).not.toHaveBeenCalled()
 	})
@@ -257,14 +342,20 @@ describe('ContactCreateDialog', () => {
 		mocks.createWithContact = vi.fn(async () => ({}))
 		await wrapper.vm.onSave({})
 		mocks.createWithContact = vi.fn(async () => {
-			throw Object.assign(new Error('x'), { response: { data: { error: 'Duplicate email' } } })
+			throw Object.assign(new Error('x'), {
+				response: { data: { error: 'Duplicate email' } },
+			})
 		})
 		await wrapper.vm.onSave({})
 		mocks.createWithContact = vi.fn(async () => {
 			throw new Error('network')
 		})
 		await wrapper.vm.onSave({})
-		expect(mocks.showError.mock.calls).toEqual([['Failed to create contact.'], ['Duplicate email'], ['Failed to create contact.']])
+		expect(mocks.showError.mock.calls).toEqual([
+			['Failed to create contact.'],
+			['Duplicate email'],
+			['Failed to create contact.'],
+		])
 		expect(wrapper.emitted('created')).toBeUndefined()
 	})
 
@@ -278,12 +369,21 @@ describe('ContactCreateDialog', () => {
 
 describe('AddContactRoleDialog', () => {
 	it('submits a copy of the form once contact and role are picked', async () => {
-		const wrapper = mount(dialogs.AddContactRoleDialog, { props: { contactOptions: [{ id: 'c-1', name: 'Ann' }], roleOptions: [{ value: 'owner', label: 'Owner' }] } })
-		expect(wrapper.find('.dialog').attributes('data-name')).toBe('Add contact role')
+		const wrapper = mount(dialogs.AddContactRoleDialog, {
+			props: {
+				contactOptions: [{ id: 'c-1', name: 'Ann' }],
+				roleOptions: [{ value: 'owner', label: 'Owner' }],
+			},
+		})
+		expect(wrapper.find('.dialog').attributes('data-name')).toBe(
+			'Add contact role',
+		)
 		expect(button(wrapper, 'Add').attributes('disabled')).toBeDefined()
 		const [contact, role] = wrapper.findAllComponents({ name: 'NcSelect' })
 		expect(contact.props('reduce')({ id: 'c-1', name: 'Ann' })).toBe('c-1')
-		expect(role.props('reduce')({ value: 'owner', label: 'Owner' })).toBe('owner')
+		expect(role.props('reduce')({ value: 'owner', label: 'Owner' })).toBe(
+			'owner',
+		)
 		contact.vm.$emit('update:modelValue', 'c-1')
 		await wrapper.vm.$nextTick()
 		expect(button(wrapper, 'Add').attributes('disabled')).toBeDefined()
@@ -292,7 +392,11 @@ describe('AddContactRoleDialog', () => {
 		expect(button(wrapper, 'Add').attributes('disabled')).toBeUndefined()
 		await button(wrapper, 'Add').trigger('click')
 		const [[submitted]] = wrapper.emitted('submit')
-		expect(submitted).toEqual({ toContact: 'c-1', type: 'owner', notes: 'Decision maker' })
+		expect(submitted).toEqual({
+			toContact: 'c-1',
+			type: 'owner',
+			notes: 'Decision maker',
+		})
 		expect(submitted).not.toBe(wrapper.vm.form)
 	})
 
@@ -322,7 +426,9 @@ describe('LogVisitDialog', () => {
 	})
 
 	it('refuses a blank note or a save in progress and shows the error', async () => {
-		const wrapper = mount(dialogs.LogVisitDialog, { props: { error: 'Could not save' } })
+		const wrapper = mount(dialogs.LogVisitDialog, {
+			props: { error: 'Could not save' },
+		})
 		await wrapper.find('textarea').setValue('   ')
 		await wrapper.find('form').trigger('submit')
 		await wrapper.setProps({ saving: true })

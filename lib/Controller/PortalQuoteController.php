@@ -24,9 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Controller\Support\VerifiesPortalAssertion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
-use OCA\Pipelinq\Portal\PortalQuotes;
 use OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -48,6 +48,8 @@ use Throwable;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
  */
 class PortalQuoteController extends Controller {
+	use VerifiesPortalAssertion;
+	use \OCA\Pipelinq\Service\Support\PortalQuoteTicks;
 	/**
 	 * The portal audience that may accept a quote.
 	 *
@@ -111,14 +113,9 @@ class PortalQuoteController extends Controller {
 	#[AnonRateLimit(limit: 20, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function accept(): JSONResponse {
-		$claims = $this->verifier->verify((string)$this->request->getHeader(PortalAssertionVerifierInterface::HEADER));
-		if ($claims === null) {
-			$this->registerRejected();
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if (in_array((string)($claims['audience'] ?? ''), self::AUDIENCES, true) === false) {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		$claims = $this->requirePortalClaims();
+		if ($claims instanceof JSONResponse) {
+			return $claims;
 		}
 
 		try {
@@ -144,50 +141,4 @@ class PortalQuoteController extends Controller {
 
 		return new JSONResponse($result, Http::STATUS_OK);
 	}//end accept()
-
-	/**
-	 * The statement fields the client ticked: a true or 'true' answer.
-	 *
-	 * @return array<int, string>
-	 */
-	private function ticked(): array {
-		$ticked = [];
-		foreach (array_keys(PortalQuotes::STATEMENTS) as $field) {
-			$value = $this->request->getParam($field);
-			if ($value === true || $value === 'true') {
-				$ticked[] = $field;
-			}
-		}
-
-		return $ticked;
-	}//end ticked()
-
-	/**
-	 * A trimmed string parameter, or '' when absent or not a string.
-	 *
-	 * @param string $name The parameter name.
-	 *
-	 * @return string
-	 */
-	private function text(string $name): string {
-		$value = $this->request->getParam($name);
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end text()
-
-	/**
-	 * Count a rejected call for brute-force protection.
-	 *
-	 * @return void
-	 */
-	private function registerRejected(): void {
-		try {
-			$this->throttler->registerAttempt(action: self::THROTTLE_ACTION, ip: (string)$this->request->getRemoteAddress());
-		} catch (Throwable) {
-			// Throttling is best effort.
-		}
-	}//end registerRejected()
 }//end class

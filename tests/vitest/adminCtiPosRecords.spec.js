@@ -23,7 +23,9 @@ const axiosMock = vi.hoisted(() => ({ get: vi.fn(), delete: vi.fn() }))
 const ctiMock = vi.hoisted(() => ({ getEventLog: vi.fn() }))
 
 vi.mock('@nextcloud/axios', () => ({ default: axiosMock }))
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDataTable: (await import('./support/cnDataTableStub.js')).CnDataTableStub }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDataTable: (await import('./support/cnDataTableStub.js')).CnDataTableStub,
+}))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
 vi.mock('../../src/services/ctiApi.js', () => ctiMock)
@@ -152,7 +154,12 @@ describe('POS tender types', () => {
 		expect(table.attributes('data-local-headers')).toBe('true')
 		const type = wrapper.get('.pos-tender-type-list__row')
 		expect(type.element.tagName).toBe('TR')
-		expect(type.findAll('td').map((c) => c.text()).slice(0, 5)).toEqual(['Pin', 'PIN', '1100', 'PIN', 'Active'])
+		expect(
+			type
+				.findAll('td')
+				.map((c) => c.text())
+				.slice(0, 5),
+		).toEqual(['Pin', 'PIN', '1100', 'PIN', 'Active'])
 		const actions = type
 			.findAll('.pos-tender-type-list__row-actions button')
 			.map((b) => b.text())
@@ -166,14 +173,23 @@ describe('POS roles and staff', () => {
 			resolve(__dirname, '../../src/views/pos/PosRoleList.vue'),
 			'utf8',
 		)
-		expect(source).toContain('<table v-else-if="objects.length" class="pos-role-list__table">')
+		expect(source).toContain(
+			'<table v-else-if="objects.length" class="pos-role-list__table">',
+		)
 		expect(source).toContain("t('pipelinq', 'May open the drawer')")
 		expect(source).not.toContain('CnIndexPage')
 	})
 
 	it('adds a tender type, role or staff member from the section title row', () => {
-		for (const file of ['PosTenderTypeManager', 'PosRoleManager', 'PosStaffManager']) {
-			const source = readFileSync(resolve(__dirname, `../../src/views/settings/${file}.vue`), 'utf8')
+		for (const file of [
+			'PosTenderTypeManager',
+			'PosRoleManager',
+			'PosStaffManager',
+		]) {
+			const source = readFileSync(
+				resolve(__dirname, `../../src/views/settings/${file}.vue`),
+				'utf8',
+			)
 			expect(source).toContain('<template #actions>')
 			expect(source).toContain('<CnSettingsSection')
 		}

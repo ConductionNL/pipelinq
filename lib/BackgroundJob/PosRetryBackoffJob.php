@@ -34,20 +34,14 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\BackgroundJob;
 
-use OCA\Pipelinq\Kernel\Contracts\PosBookkeepingServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
-use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\BackgroundJob\TimedJob;
-use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * Periodic re-raise job for pending POS-day journal entries.
  *
  * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-001
  */
-class PosRetryBackoffJob extends TimedJob {
+class PosRetryBackoffJob extends PosBookkeepingTimedJob {
 	use CastingPayloadToArray;
 
 	/**
@@ -55,27 +49,7 @@ class PosRetryBackoffJob extends TimedJob {
 	 *
 	 * @var int
 	 */
-	private const INTERVAL = 900;
-
-	/**
-	 * Constructor.
-	 *
-	 * @param ITimeFactory $time The time factory.
-	 * @param IAppConfig $appConfig The app config.
-	 * @param PosBookkeepingServiceInterface $service The bookkeeping service.
-	 * @param ContainerInterface $container The DI container (OR ObjectService).
-	 * @param LoggerInterface $logger The logger.
-	 */
-	public function __construct(
-		ITimeFactory $time,
-		private IAppConfig $appConfig,
-		private PosBookkeepingServiceInterface $service,
-		private ContainerInterface $container,
-		private LoggerInterface $logger,
-	) {
-		parent::__construct(time: $time);
-		$this->setInterval(seconds: self::INTERVAL);
-	}//end __construct()
+	protected const INTERVAL = 900;
 
 	/**
 	 * Re-raise every posZReport still pending its shillinq journal entry.
@@ -145,18 +119,10 @@ class PosRetryBackoffJob extends TimedJob {
 	 * @return iterable<mixed> The Z-reports.
 	 */
 	private function zReportRows(): iterable {
-		try {
-			$rows = (new ConfiguredSchemaRows(container: $this->container, appConfig: $this->appConfig))
-				->rows(schemaKey: 'posZReport_schema');
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'PosRetryBackoffJob: failed to read pending Z-reports',
-				['exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		return ($rows ?? []);
+		return $this->schemaRows(
+			schemaKey: 'posZReport_schema',
+			failure: 'PosRetryBackoffJob: failed to read pending Z-reports'
+		);
 	}//end zReportRows()
 
 	/**

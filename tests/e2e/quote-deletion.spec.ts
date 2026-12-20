@@ -12,13 +12,17 @@
  * The lead, the quotes and their lines are made through OpenRegister's object
  * API; the delete is chosen and confirmed on the page.
  *
- * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-permissions-and-access-control
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-permissions-and-audit-enterprise
  */
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -28,7 +32,8 @@ const ADMIN = {
 	password: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
 }
 const HEADERS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
-const ACCEPTED_WARNING = 'This quote has been accepted. Deleting it will not affect the linked lead value.'
+const ACCEPTED_WARNING =
+	'This quote has been accepted. Deleting it will not affect the linked lead value.'
 
 let api: APIRequestContext
 const made: Array<{ schema: string; id: string }> = []
@@ -40,7 +45,9 @@ const made: Array<{ schema: string; id: string }> = []
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid)
+	return String(
+		row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid,
+	)
 }
 
 /**
@@ -50,9 +57,15 @@ function idOf(row: Record<string, unknown>): string {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	made.push({ schema, id })
 	return id
@@ -78,8 +91,14 @@ async function createLead(title: string): Promise<string> {
  * @param action The transition, e.g. send.
  */
 async function transition(id: string, action: string): Promise<void> {
-	const response = await api.post(`/index.php/apps/openregister/api/objects/${id}/transition`, { data: { action } })
-	expect(response.ok(), `${action} on the quote: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	const response = await api.post(
+		`/index.php/apps/openregister/api/objects/${id}/transition`,
+		{ data: { action } },
+	)
+	expect(
+		response.ok(),
+		`${action} on the quote: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 }
 
 /**
@@ -94,7 +113,9 @@ async function openQuote(page: Page, quoteId: string): Promise<Locator> {
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
 	const main = page.locator('main')
-	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({ timeout: 60_000 })
+	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({
+		timeout: 60_000,
+	})
 	return main
 }
 
@@ -104,14 +125,27 @@ async function openQuote(page: Page, quoteId: string): Promise<Locator> {
  * @param title The quote's title.
  * @return The quote, its lead and its line.
  */
-async function quoteWithLine(title: string): Promise<{ id: string; leadId: string; lineId: string }> {
+async function quoteWithLine(
+	title: string,
+): Promise<{ id: string; leadId: string; lineId: string }> {
 	const leadId = await createLead(`E2E-QDELETE-${title}`)
 	const id = await create('salesQuote', { title, lead: leadId, vatRate: 21 })
-	const lineId = await create('salesQuoteLine', { quote: id, kind: 'own', description: `Regel ${title}`, quantity: 1, unitPrice: 100 })
-	await expect.poll(async () => {
-		const response = await api.get(`${OR}/salesQuote/${id}`)
-		return Number((await response.json()).lineCount ?? 0)
-	}, { timeout: 15_000 }).toBe(1)
+	const lineId = await create('salesQuoteLine', {
+		quote: id,
+		kind: 'own',
+		description: `Regel ${title}`,
+		quantity: 1,
+		unitPrice: 100,
+	})
+	await expect
+		.poll(
+			async () => {
+				const response = await api.get(`${OR}/salesQuote/${id}`)
+				return Number((await response.json()).lineCount ?? 0)
+			},
+			{ timeout: 15_000 },
+		)
+		.toBe(1)
 	return { id, leadId, lineId }
 }
 
@@ -142,7 +176,11 @@ async function askDelete(page: Page): Promise<Locator> {
 
 test.describe('deleting a quote', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -152,13 +190,19 @@ test.describe('deleting a quote', () => {
 		await api.dispose()
 	})
 
-	test('Delete asks first, then removes the quote and its lines and returns to the Quotes list', async ({ page }) => {
+	test('Delete asks first, then removes the quote and its lines and returns to the Quotes list', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const { id, lineId } = await quoteWithLine(`E2E delete ${RUN}`)
 
 		await openQuote(page, id)
 		let dialog = await askDelete(page)
-		await expect(dialog.getByText('The quote and its lines are deleted.', { exact: false })).toBeVisible()
+		await expect(
+			dialog.getByText('The quote and its lines are deleted.', {
+				exact: false,
+			}),
+		).toBeVisible()
 		await expect(dialog.getByText(ACCEPTED_WARNING)).toHaveCount(0)
 		// Cancelling keeps the quote.
 		await dialog.getByRole('button', { name: 'Cancel' }).click()
@@ -168,25 +212,40 @@ test.describe('deleting a quote', () => {
 		dialog = await askDelete(page)
 		await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
 		await expect(page).toHaveURL(/\/quotes\/?(\?.*)?$/, { timeout: 30_000 })
-		await expect.poll(() => statusCode('salesQuote', id), { timeout: 30_000 }).toBe(404)
+		await expect
+			.poll(() => statusCode('salesQuote', id), { timeout: 30_000 })
+			.toBe(404)
 		// The cascade took the line with it.
-		await expect.poll(() => statusCode('salesQuoteLine', lineId), { timeout: 30_000 }).toBe(404)
+		await expect
+			.poll(() => statusCode('salesQuoteLine', lineId), { timeout: 30_000 })
+			.toBe(404)
 	})
 
-	test('an accepted quote warns that the lead value stays, and deleting it leaves the lead value as it was', async ({ page }) => {
+	test('an accepted quote warns that the lead value stays, and deleting it leaves the lead value as it was', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
-		const { id, leadId, lineId } = await quoteWithLine(`E2E delete accepted ${RUN}`)
+		const { id, leadId, lineId } = await quoteWithLine(
+			`E2E delete accepted ${RUN}`,
+		)
 		await transition(id, 'send')
 		await transition(id, 'accept')
-		const valueBefore = (await (await api.get(`${OR}/lead/${leadId}`)).json()).value ?? null
+		const valueBefore =
+			(await (await api.get(`${OR}/lead/${leadId}`)).json()).value ?? null
 
 		await openQuote(page, id)
 		const dialog = await askDelete(page)
-		await expect(dialog.getByText(ACCEPTED_WARNING, { exact: false })).toBeVisible()
+		await expect(
+			dialog.getByText(ACCEPTED_WARNING, { exact: false }),
+		).toBeVisible()
 		await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
 
-		await expect.poll(() => statusCode('salesQuote', id), { timeout: 30_000 }).toBe(404)
-		await expect.poll(() => statusCode('salesQuoteLine', lineId), { timeout: 30_000 }).toBe(404)
+		await expect
+			.poll(() => statusCode('salesQuote', id), { timeout: 30_000 })
+			.toBe(404)
+		await expect
+			.poll(() => statusCode('salesQuoteLine', lineId), { timeout: 30_000 })
+			.toBe(404)
 		const lead = await (await api.get(`${OR}/lead/${leadId}`)).json()
 		expect(lead.value ?? null).toEqual(valueBefore)
 	})

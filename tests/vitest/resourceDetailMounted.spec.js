@@ -20,9 +20,17 @@ const toasts = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/dialogs', () => toasts)
-vi.mock('@nextcloud/router', () => ({ generateUrl: (path, params = {}) => path.replace(/\{(\w+)\}/g, (m, k) => params[k] ?? m) }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (w, k) => vars[k] ?? w) }))
-vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store.value }))
+vi.mock('@nextcloud/router', () => ({
+	generateUrl: (path, params = {}) =>
+		path.replace(/\{(\w+)\}/g, (m, k) => params[k] ?? m),
+}))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (w, k) => vars[k] ?? w),
+}))
+vi.mock('../../src/store/modules/object.js', () => ({
+	useObjectStore: () => store.value,
+}))
 
 const named = vi.hoisted(() => (name, tag = 'div') => async () => {
 	const { h } = await import('vue')
@@ -30,16 +38,39 @@ const named = vi.hoisted(() => (name, tag = 'div') => async () => {
 		default: {
 			name,
 			inheritAttrs: false,
-			props: ['modelValue', 'error', 'name', 'resource', 'title', 'label', 'value', 'caption'],
+			props: [
+				'modelValue',
+				'error',
+				'name',
+				'resource',
+				'title',
+				'label',
+				'value',
+				'caption',
+			],
 			emits: ['update:modelValue', 'confirm', 'cancel', 'save'],
 			render() {
-				return h(tag, { 'data-stub': name, 'data-name': this.name, 'data-rows': Array.isArray(this.modelValue) ? this.modelValue.length : undefined, 'data-value': this.value, 'data-caption': this.caption })
+				return h(tag, {
+					'data-stub': name,
+					'data-name': this.name,
+					'data-rows': Array.isArray(this.modelValue)
+						? this.modelValue.length
+						: undefined,
+					'data-value': this.value,
+					'data-caption': this.caption,
+				})
 			},
 		},
 	}
 })
-vi.mock('../../src/components/bookings/ResourceHoursEditor.vue', named('ResourceHoursEditor'))
-vi.mock('../../src/components/bookings/ResourceVacationsEditor.vue', named('ResourceVacationsEditor'))
+vi.mock(
+	'../../src/components/bookings/ResourceHoursEditor.vue',
+	named('ResourceHoursEditor'),
+)
+vi.mock(
+	'../../src/components/bookings/ResourceVacationsEditor.vue',
+	named('ResourceVacationsEditor'),
+)
 vi.mock('../../src/components/KpiFigure.vue', named('KpiFigure'))
 vi.mock('../../src/dialogs/DeleteResourceDialog.vue', named('DeleteResourceDialog'))
 vi.mock('../../src/views/bookings/ResourceForm.vue', named('ResourceForm', 'form'))
@@ -47,7 +78,18 @@ vi.mock('vue-material-design-icons/Pencil.vue', named('Pencil', 'i'))
 
 vi.mock('@nextcloud/vue', async () => {
 	const { h } = await import('vue')
-	return { NcButton: { name: 'NcButton', emits: ['click'], render() { return h('button', { onClick: () => this.$emit('click') }, [this.$slots.icon?.(), this.$slots.default?.()]) } } }
+	return {
+		NcButton: {
+			name: 'NcButton',
+			emits: ['click'],
+			render() {
+				return h('button', { onClick: () => this.$emit('click') }, [
+					this.$slots.icon?.(),
+					this.$slots.default?.(),
+				])
+			},
+		},
+	}
 })
 vi.mock('@conduction/nextcloud-vue', async () => {
 	const { h } = await import('vue')
@@ -58,21 +100,47 @@ vi.mock('@conduction/nextcloud-vue', async () => {
 		props: ['title', 'label', 'item'],
 		emits: ['confirm', 'close'],
 		render() {
-			return h('div', { 'data-part': name, 'data-title': this.title }, Object.entries(this.$slots).map(([slot, fn]) => h('div', { 'data-slot': slot }, fn({
-				value: slot === 'field-workingHours' ? this.item?.workingHours : undefined,
-				error: slot === 'field-vacations' ? 'bad' : '',
-				updateField: vi.fn(),
-			}))))
+			return h(
+				'div',
+				{ 'data-part': name, 'data-title': this.title },
+				Object.entries(this.$slots).map(([slot, fn]) =>
+					h(
+						'div',
+						{ 'data-slot': slot },
+						fn({
+							value:
+								slot === 'field-workingHours'
+									? this.item?.workingHours
+									: undefined,
+							error: slot === 'field-vacations' ? 'bad' : '',
+							updateField: vi.fn(),
+						}),
+					),
+				),
+			)
 		},
 	})
 	return {
-		...Object.fromEntries(['CnAuditTrailCard', 'CnDetailCard', 'CnDetailPage', 'CnFormDialog', 'CnStatusBadge', 'CnTab', 'CnTabs'].map((n) => [n, part(n)])),
+		...Object.fromEntries(
+			[
+				'CnAuditTrailCard',
+				'CnDetailCard',
+				'CnDetailPage',
+				'CnFormDialog',
+				'CnStatusBadge',
+				'CnTab',
+				'CnTabs',
+			].map((n) => [n, part(n)]),
+		),
 		useObjectSubscription: () => {},
 	}
 })
 
-const translate = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (w, k) => vars[k] ?? w)
-const { default: ResourceDetail } = await import('../../src/views/bookings/ResourceDetail.vue')
+function translate(app, text, vars = {}) {
+	return String(text).replace(/\{(\w+)\}/g, (w, k) => vars[k] ?? w)
+}
+const { default: ResourceDetail } =
+	await import('../../src/views/bookings/ResourceDetail.vue')
 
 /**
  * A store holding one resource.
@@ -83,7 +151,9 @@ const { default: ResourceDetail } = await import('../../src/views/bookings/Resou
  */
 function objectStore(resource, schema = null) {
 	return {
-		objectTypeRegistry: { resource: { register: 'pipelinq', schema: 'appointmentResource' } },
+		objectTypeRegistry: {
+			resource: { register: 'pipelinq', schema: 'appointmentResource' },
+		},
 		loading: {},
 		getObject: vi.fn(() => resource),
 		fetchObject: vi.fn(async () => resource),
@@ -99,7 +169,10 @@ function objectStore(resource, schema = null) {
  * @return {Promise<object>} The wrapper.
  */
 async function page(id) {
-	const wrapper = mount(ResourceDetail, { props: { id }, global: { mocks: { t: translate } } })
+	const wrapper = mount(ResourceDetail, {
+		props: { id },
+		global: { mocks: { t: translate } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -113,8 +186,14 @@ const RESOURCE = {
 	skills: ['woo', 'bezwaar'],
 	userId: 'ann',
 	calendarSyncId: 'cal-1',
-	workingHours: [{ day: 'monday', openTime: '09:00', closeTime: '17:00' }, { day: '', openTime: '', closeTime: '' }],
-	vacations: [{ startDate: '2026-12-24', endDate: 'soon', label: 'Christmas' }, { startDate: '', endDate: '', label: '' }],
+	workingHours: [
+		{ day: 'monday', openTime: '09:00', closeTime: '17:00' },
+		{ day: '', openTime: '', closeTime: '' },
+	],
+	vacations: [
+		{ startDate: '2026-12-24', endDate: 'soon', label: 'Christmas' },
+		{ startDate: '', endDate: '', label: '' },
+	],
 }
 
 beforeEach(() => {
@@ -136,22 +215,44 @@ describe('the resource page, mounted', () => {
 
 	it('draws the facts, the hours and the vacations of a stored resource', async () => {
 		store.value = objectStore(RESOURCE)
-		http.get.mockImplementation(async (url) => (url.includes('/profile')
-			? { data: { function: 'Adviseur', department: 'Woo' } }
-			: { data: { bookingsThisWeek: 4, bookedShare: 0.5 } }))
+		http.get.mockImplementation(async (url) =>
+			url.includes('/profile')
+				? { data: { function: 'Adviseur', department: 'Woo' } }
+				: { data: { bookingsThisWeek: 4, bookedShare: 0.5 } },
+		)
 
 		const wrapper = await page('r-1')
 
 		const facts = wrapper.findAll('.resource-facts__value').map((v) => v.text())
-		expect(facts).toEqual(['Desk 1', 'Staff', '', 'Yes', '2', 'woo, bezwaar', 'ann', 'cal-1'])
+		expect(facts).toEqual([
+			'Desk 1',
+			'Staff',
+			'',
+			'Yes',
+			'2',
+			'woo, bezwaar',
+			'ann',
+			'cal-1',
+		])
 		const tables = wrapper.findAll('table.viewTable')
 		expect(tables).toHaveLength(2)
-		expect(tables[0].findAll('tbody tr').map((tr) => tr.findAll('td').map((td) => td.text()))).toEqual([['Monday', '09:00', '17:00'], ['-', '-', '-']])
-		const vacationRows = tables[1].findAll('tbody tr').map((tr) => tr.findAll('td').map((td) => td.text()))
+		expect(
+			tables[0]
+				.findAll('tbody tr')
+				.map((tr) => tr.findAll('td').map((td) => td.text())),
+		).toEqual([
+			['Monday', '09:00', '17:00'],
+			['-', '-', '-'],
+		])
+		const vacationRows = tables[1]
+			.findAll('tbody tr')
+			.map((tr) => tr.findAll('td').map((td) => td.text()))
 		expect(vacationRows[0][1]).toBe('soon')
 		expect(vacationRows[0][2]).toBe('Christmas')
 		expect(vacationRows[1]).toEqual(['-', '-', '-'])
-		expect(wrapper.find('[data-stub="KpiFigure"]').attributes('data-value')).toBe('4')
+		expect(
+			wrapper.find('[data-stub="KpiFigure"]').attributes('data-value'),
+		).toBe('4')
 	})
 
 	it('says when a resource has no hours or vacations, and draws its defaults', async () => {
@@ -161,7 +262,10 @@ describe('the resource page, mounted', () => {
 		const wrapper = await page('r-2')
 
 		const empty = wrapper.findAll('.section-empty').map((e) => e.text())
-		expect(empty).toEqual(['No working hours configured.', 'No vacations recorded.'])
+		expect(empty).toEqual([
+			'No working hours configured.',
+			'No vacations recorded.',
+		])
 		const facts = wrapper.findAll('.resource-facts__value').map((v) => v.text())
 		expect(facts).toEqual(['-', '-', '', 'No', '1', '-', '-', '-'])
 		expect(wrapper.find('table').exists()).toBe(false)
@@ -172,12 +276,18 @@ describe('the resource page, mounted', () => {
 		http.get.mockResolvedValue({ data: {} })
 
 		const wrapper = await page('r-1')
-		expect(wrapper.find('[data-stub="DeleteResourceDialog"]').exists()).toBe(false)
+		expect(wrapper.find('[data-stub="DeleteResourceDialog"]').exists()).toBe(
+			false,
+		)
 
 		wrapper.vm.headerActions[0].onSelect()
 		await flushPromises()
 
-		expect(wrapper.find('[data-stub="DeleteResourceDialog"]').attributes('data-name')).toBe('Desk 1')
+		expect(
+			wrapper
+				.find('[data-stub="DeleteResourceDialog"]')
+				.attributes('data-name'),
+		).toBe('Desk 1')
 	})
 
 	it('opens the edit dialog with the hours and vacation editors once the schema loads', async () => {
@@ -190,8 +300,16 @@ describe('the resource page, mounted', () => {
 
 		expect(store.value.fetchSchema).toHaveBeenCalledWith('appointmentResource')
 		expect(wrapper.find('[data-part="CnFormDialog"]').exists()).toBe(true)
-		expect(wrapper.find('[data-stub="ResourceHoursEditor"]').attributes('data-rows')).toBe('2')
-		expect(wrapper.find('[data-stub="ResourceVacationsEditor"]').attributes('data-rows')).toBe('0')
+		expect(
+			wrapper
+				.find('[data-stub="ResourceHoursEditor"]')
+				.attributes('data-rows'),
+		).toBe('2')
+		expect(
+			wrapper
+				.find('[data-stub="ResourceVacationsEditor"]')
+				.attributes('data-rows'),
+		).toBe('0')
 	})
 
 	it('opens no edit dialog and says so when the schema cannot be loaded', async () => {
@@ -202,7 +320,9 @@ describe('the resource page, mounted', () => {
 		await wrapper.find('button').trigger('click')
 		await flushPromises()
 
-		expect(toasts.showError).toHaveBeenCalledWith('Could not load the resource form.')
+		expect(toasts.showError).toHaveBeenCalledWith(
+			'Could not load the resource form.',
+		)
 		expect(wrapper.find('[data-part="CnFormDialog"]').exists()).toBe(false)
 	})
 })

@@ -86,9 +86,14 @@ describe('registry section widgets: id-only mappings', () => {
 		['BookingAssignmentsWidget', { bookingId: 'L1' }],
 	]
 
-	it.each(cases)('%s binds the page id to the section prop it reads', (key, expected) => {
-		expect(propsOf(key, 'L1', { name: 'ignored' }, { entityType: 'ignored' })).toEqual(expected)
-	})
+	it.each(cases)(
+		'%s binds the page id to the section prop it reads',
+		(key, expected) => {
+			expect(
+				propsOf(key, 'L1', { name: 'ignored' }, { entityType: 'ignored' }),
+			).toEqual(expected)
+		},
+	)
 
 	it('the ticket conversation reads its record from the section context, not props', () => {
 		expect(propsOf('TicketConversationWidget', 'T1', { id: 'T1' })).toEqual({})
@@ -97,7 +102,10 @@ describe('registry section widgets: id-only mappings', () => {
 
 describe('registry section widgets: social posts', () => {
 	it('passes the post id as a string and hides the approvals on the variants tab', () => {
-		expect(propsOf('SocialPostVariantsWidget', 42)).toEqual({ postId: '42', hideApprovals: true })
+		expect(propsOf('SocialPostVariantsWidget', 42)).toEqual({
+			postId: '42',
+			hideApprovals: true,
+		})
 		expect(propsOf('SocialPublicationsWidget', 42)).toEqual({ postId: '42' })
 	})
 
@@ -109,67 +117,181 @@ describe('registry section widgets: social posts', () => {
 
 describe('registry section widgets: mappings that read the object and content', () => {
 	it('fills the contact strip from the party record, empty strings when absent', () => {
-		expect(propsOf('PartyContactStripWidget', 'P1', {
-			type: 'organisation', phone: '010', email: 'a@b.nl', address: 'Straat 1',
-		})).toEqual({ partyId: 'P1', partyKind: 'organisation', phone: '010', email: 'a@b.nl', address: 'Straat 1' })
+		expect(
+			propsOf('PartyContactStripWidget', 'P1', {
+				type: 'organisation',
+				phone: '010',
+				email: 'a@b.nl',
+				address: 'Straat 1',
+			}),
+		).toEqual({
+			partyId: 'P1',
+			partyKind: 'organisation',
+			phone: '010',
+			email: 'a@b.nl',
+			address: 'Straat 1',
+		})
 		expect(propsOf('PartyContactStripWidget', 'P1')).toEqual({
-			partyId: 'P1', partyKind: '', phone: '', email: '', address: '',
+			partyId: 'P1',
+			partyKind: '',
+			phone: '',
+			email: '',
+			address: '',
 		})
 	})
 
 	it('binds relationships to a contact unless the content names another type', () => {
-		expect(propsOf('ContactRelationshipsWidget', 'C1', { name: 'Ada' })).toEqual({
-			entityId: 'C1', entityType: 'contact', entityName: 'Ada', compact: false,
-		})
-		expect(propsOf('ContactRelationshipsWidget', 'C1', {}, { entityType: 'client', compact: true })).toEqual({
-			entityId: 'C1', entityType: 'client', entityName: '', compact: true,
+		expect(propsOf('ContactRelationshipsWidget', 'C1', { name: 'Ada' })).toEqual(
+			{
+				entityId: 'C1',
+				entityType: 'contact',
+				entityName: 'Ada',
+				compact: false,
+			},
+		)
+		expect(
+			propsOf(
+				'ContactRelationshipsWidget',
+				'C1',
+				{},
+				{ entityType: 'client', compact: true },
+			),
+		).toEqual({
+			entityId: 'C1',
+			entityType: 'client',
+			entityName: '',
+			compact: true,
 		})
 		// Only a literal true makes it compact.
-		expect(propsOf('ContactRelationshipsWidget', 'C1', {}, { compact: 'yes' }).compact).toBe(false)
+		expect(
+			propsOf('ContactRelationshipsWidget', 'C1', {}, { compact: 'yes' })
+				.compact,
+		).toBe(false)
 	})
 
 	it('reads the lead value and currency, zero and empty when absent', () => {
-		expect(propsOf('LeadExchangeRateWidget', 'L1', { value: 1250, currency: 'USD' })).toEqual({ value: 1250, currency: 'USD' })
-		expect(propsOf('LeadExchangeRateWidget', 'L1')).toEqual({ value: 0, currency: '' })
+		expect(
+			propsOf('LeadExchangeRateWidget', 'L1', {
+				value: 1250,
+				currency: 'USD',
+			}),
+		).toEqual({ value: 1250, currency: 'USD' })
+		expect(propsOf('LeadExchangeRateWidget', 'L1')).toEqual({
+			value: 0,
+			currency: '',
+		})
 		// `??` keeps a real zero rather than replacing it.
 		expect(propsOf('LeadExchangeRateWidget', 'L1', { value: 0 }).value).toBe(0)
 	})
 
 	it('hides the convert route only when the content switches it off', () => {
-		expect(propsOf('TicketDecisionRoutesWidget', 'T1')).toEqual({ ticketId: 'T1', hideConvert: false })
-		expect(propsOf('TicketDecisionRoutesWidget', 'T1', {}, { convert: false })).toEqual({ ticketId: 'T1', hideConvert: true })
-		expect(propsOf('TicketDecisionRoutesWidget', 'T1', {}, { convert: true }).hideConvert).toBe(false)
+		expect(propsOf('TicketDecisionRoutesWidget', 'T1')).toEqual({
+			ticketId: 'T1',
+			hideConvert: false,
+		})
+		expect(
+			propsOf('TicketDecisionRoutesWidget', 'T1', {}, { convert: false }),
+		).toEqual({ ticketId: 'T1', hideConvert: true })
+		expect(
+			propsOf('TicketDecisionRoutesWidget', 'T1', {}, { convert: true })
+				.hideConvert,
+		).toBe(false)
 	})
 
 	it('passes the ticket fields the resident view reads', () => {
-		expect(propsOf('ResidentViewWidget', 'T1', {
-			ticketType: 'request', customerMessage: 'Hallo', status: 'open',
-		})).toEqual({ ticketId: 'T1', ticketType: 'request', customerMessage: 'Hallo', status: 'open' })
-		expect(propsOf('ResidentViewWidget', 'T1')).toEqual({ ticketId: 'T1', ticketType: '', customerMessage: '', status: '' })
+		expect(
+			propsOf('ResidentViewWidget', 'T1', {
+				ticketType: 'request',
+				customerMessage: 'Hallo',
+				status: 'open',
+			}),
+		).toEqual({
+			ticketId: 'T1',
+			ticketType: 'request',
+			customerMessage: 'Hallo',
+			status: 'open',
+		})
+		expect(propsOf('ResidentViewWidget', 'T1')).toEqual({
+			ticketId: 'T1',
+			ticketType: '',
+			customerMessage: '',
+			status: '',
+		})
 	})
 
 	it('binds the contacts sync section to the linked contact uid', () => {
-		expect(propsOf('ContactsSyncWidget', 'C1', { contactsUid: 'uid-1' }, { entityType: 'client' })).toEqual({
-			entityId: 'C1', entityType: 'client', contactsUid: 'uid-1',
+		expect(
+			propsOf(
+				'ContactsSyncWidget',
+				'C1',
+				{ contactsUid: 'uid-1' },
+				{ entityType: 'client' },
+			),
+		).toEqual({
+			entityId: 'C1',
+			entityType: 'client',
+			contactsUid: 'uid-1',
 		})
-		expect(propsOf('ContactsSyncWidget', 'C1')).toEqual({ entityId: 'C1', entityType: 'contact', contactsUid: '' })
+		expect(propsOf('ContactsSyncWidget', 'C1')).toEqual({
+			entityId: 'C1',
+			entityType: 'contact',
+			contactsUid: '',
+		})
 	})
 
 	it('binds channels and messaging to a contact by default', () => {
-		expect(propsOf('ContactChannelsWidget', 'C1')).toEqual({ entityId: 'C1', entityType: 'contact', compact: false })
-		expect(propsOf('ContactChannelsWidget', 'C1', {}, { entityType: 'client', compact: true })).toEqual({
-			entityId: 'C1', entityType: 'client', compact: true,
+		expect(propsOf('ContactChannelsWidget', 'C1')).toEqual({
+			entityId: 'C1',
+			entityType: 'contact',
+			compact: false,
 		})
-		expect(propsOf('MessagingConversationWidget', 'C1')).toEqual({ entityId: 'C1', entityType: 'contact' })
-		expect(propsOf('MessagingConversationWidget', 'C1', {}, { entityType: 'client' })).toEqual({ entityId: 'C1', entityType: 'client' })
+		expect(
+			propsOf(
+				'ContactChannelsWidget',
+				'C1',
+				{},
+				{ entityType: 'client', compact: true },
+			),
+		).toEqual({
+			entityId: 'C1',
+			entityType: 'client',
+			compact: true,
+		})
+		expect(propsOf('MessagingConversationWidget', 'C1')).toEqual({
+			entityId: 'C1',
+			entityType: 'contact',
+		})
+		expect(
+			propsOf(
+				'MessagingConversationWidget',
+				'C1',
+				{},
+				{ entityType: 'client' },
+			),
+		).toEqual({ entityId: 'C1', entityType: 'client' })
 	})
 
 	it('routes a lead suggestion from its category and assignee, request/ticket by default', () => {
 		expect(propsOf('RoutingSuggestionWidget', 'R1')).toEqual({
-			objectId: 'R1', category: '', entityType: 'request', objectType: 'ticket', assignee: '',
+			objectId: 'R1',
+			category: '',
+			entityType: 'request',
+			objectType: 'ticket',
+			assignee: '',
 		})
-		expect(propsOf('RoutingSuggestionWidget', 'R1', { category: 'sales', assignee: 'ada' }, { entityType: 'lead', objectType: 'lead' })).toEqual({
-			objectId: 'R1', category: 'sales', entityType: 'lead', objectType: 'lead', assignee: 'ada',
+		expect(
+			propsOf(
+				'RoutingSuggestionWidget',
+				'R1',
+				{ category: 'sales', assignee: 'ada' },
+				{ entityType: 'lead', objectType: 'lead' },
+			),
+		).toEqual({
+			objectId: 'R1',
+			category: 'sales',
+			entityType: 'lead',
+			objectType: 'lead',
+			assignee: 'ada',
 		})
 	})
 })
@@ -180,27 +302,41 @@ describe('registry contact-aware create overrides', () => {
 	})
 
 	it('creates a client through the contacts-sync endpoint and returns the saved object', async () => {
-		http.post.mockResolvedValue({ data: { object: { id: 'c-1', contactsUid: 'uid-1' } } })
-		const result = await registry.createClientContactAware.handler({ name: 'Ada' })
-		expect(http.post).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/contacts-sync/create', {
-			objectType: 'client',
-			object: { name: 'Ada' },
+		http.post.mockResolvedValue({
+			data: { object: { id: 'c-1', contactsUid: 'uid-1' } },
 		})
+		const result = await registry.createClientContactAware.handler({
+			name: 'Ada',
+		})
+		expect(http.post).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/contacts-sync/create',
+			{
+				objectType: 'client',
+				object: { name: 'Ada' },
+			},
+		)
 		expect(result).toEqual({ id: 'c-1', contactsUid: 'uid-1' })
 	})
 
 	it('creates a contact the same way with its own object type', async () => {
 		http.post.mockResolvedValue({ data: { object: { id: 'p-1' } } })
-		const result = await registry.createContactContactAware.handler({ email: 'a@b.nl' })
-		expect(http.post).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/contacts-sync/create', {
-			objectType: 'contact',
-			object: { email: 'a@b.nl' },
+		const result = await registry.createContactContactAware.handler({
+			email: 'a@b.nl',
 		})
+		expect(http.post).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/contacts-sync/create',
+			{
+				objectType: 'contact',
+				object: { email: 'a@b.nl' },
+			},
+		)
 		expect(result).toEqual({ id: 'p-1' })
 	})
 
 	it('lets a failed create reach the caller', async () => {
 		http.post.mockRejectedValue(new Error('400'))
-		await expect(registry.createClientContactAware.handler({})).rejects.toThrow('400')
+		await expect(registry.createClientContactAware.handler({})).rejects.toThrow(
+			'400',
+		)
 	})
 })

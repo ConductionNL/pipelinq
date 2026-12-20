@@ -39,12 +39,23 @@ vi.mock('@nextcloud/axios', () => ({ default: axiosMock }))
 vi.mock('@nextcloud/dialogs', () => dialogs)
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
 vi.mock('@nextcloud/vue', () => ({
-	NcLoadingIcon: { name: 'NcLoadingIcon', render: () => h('div', { class: 'loading-stub' }) },
+	NcLoadingIcon: {
+		name: 'NcLoadingIcon',
+		render: () => h('div', { class: 'loading-stub' }),
+	},
 }))
-vi.mock('../../src/views/rapportage/LeadAgingWidget.vue', () => widget('LeadAgingWidget'))
-vi.mock('../../src/views/rapportage/PipelineFunnelWidget.vue', () => widget('PipelineFunnelWidget'))
-vi.mock('../../src/views/rapportage/SourcePerformanceWidget.vue', () => widget('SourcePerformanceWidget'))
-vi.mock('../../src/views/rapportage/WinLossWidget.vue', () => widget('WinLossWidget'))
+vi.mock('../../src/views/rapportage/LeadAgingWidget.vue', () =>
+	widget('LeadAgingWidget'),
+)
+vi.mock('../../src/views/rapportage/PipelineFunnelWidget.vue', () =>
+	widget('PipelineFunnelWidget'),
+)
+vi.mock('../../src/views/rapportage/SourcePerformanceWidget.vue', () =>
+	widget('SourcePerformanceWidget'),
+)
+vi.mock('../../src/views/rapportage/WinLossWidget.vue', () =>
+	widget('WinLossWidget'),
+)
 
 globalThis.t = (app, text) => text
 const mountOptions = { global: { mocks: { t: globalThis.t } } }
@@ -62,7 +73,12 @@ const URL = '/index.php/apps/pipelinq/api/rapportage/pipeline-stats'
  */
 function widgetData(wrapper) {
 	const out = {}
-	for (const name of ['PipelineFunnelWidget', 'SourcePerformanceWidget', 'LeadAgingWidget', 'WinLossWidget']) {
+	for (const name of [
+		'PipelineFunnelWidget',
+		'SourcePerformanceWidget',
+		'LeadAgingWidget',
+		'WinLossWidget',
+	]) {
 		out[name] = wrapper.findComponent({ name }).props('data')
 	}
 	return out
@@ -76,7 +92,11 @@ beforeEach(() => {
 describe('LeadAnalyticsSection', () => {
 	it('shows a loader during the single stats fetch', async () => {
 		let resolve
-		axiosMock.get.mockReturnValueOnce(new Promise((r) => { resolve = r }))
+		axiosMock.get.mockReturnValueOnce(
+			new Promise((r) => {
+				resolve = r
+			}),
+		)
 		const wrapper = mount(LeadAnalyticsSection, mountOptions)
 		await wrapper.vm.$nextTick()
 
@@ -87,8 +107,12 @@ describe('LeadAnalyticsSection', () => {
 		resolve({ data: {} })
 		await flushPromises()
 		expect(wrapper.find('.loading-stub').exists()).toBe(false)
-		expect(wrapper.findAll('h3').map((h3) => h3.text()))
-			.toEqual(['Pipeline funnel', 'Source performance', 'Lead aging', 'Win/loss'])
+		expect(wrapper.findAll('h3').map((h3) => h3.text())).toEqual([
+			'Pipeline funnel',
+			'Source performance',
+			'Lead aging',
+			'Win/loss',
+		])
 	})
 
 	it('hands each widget its slice of the stats', async () => {
@@ -129,11 +153,18 @@ describe('LeadAnalyticsSection', () => {
 		const wrapper = mount(LeadAnalyticsSection, mountOptions)
 		await flushPromises()
 
-		wrapper.findComponent({ name: 'WinLossWidget' }).vm.$emit('rangeChange', { from: '2026-01-01', to: '2026-03-31' })
+		wrapper
+			.findComponent({ name: 'WinLossWidget' })
+			.vm.$emit('rangeChange', { from: '2026-01-01', to: '2026-03-31' })
 		await flushPromises()
 
-		expect(wrapper.vm.dateRange).toEqual({ from: '2026-01-01', to: '2026-03-31' })
-		expect(axiosMock.get).toHaveBeenLastCalledWith(URL, { params: { dateFrom: '2026-01-01', dateTo: '2026-03-31' } })
+		expect(wrapper.vm.dateRange).toEqual({
+			from: '2026-01-01',
+			to: '2026-03-31',
+		})
+		expect(axiosMock.get).toHaveBeenLastCalledWith(URL, {
+			params: { dateFrom: '2026-01-01', dateTo: '2026-03-31' },
+		})
 	})
 
 	it('sends only the ends of the range that are set, and none for a cleared range', async () => {
@@ -143,11 +174,15 @@ describe('LeadAnalyticsSection', () => {
 
 		wrapper.vm.onRangeChange({ from: '2026-02-01' })
 		await flushPromises()
-		expect(axiosMock.get).toHaveBeenLastCalledWith(URL, { params: { dateFrom: '2026-02-01' } })
+		expect(axiosMock.get).toHaveBeenLastCalledWith(URL, {
+			params: { dateFrom: '2026-02-01' },
+		})
 
 		wrapper.vm.onRangeChange({ to: '2026-02-28' })
 		await flushPromises()
-		expect(axiosMock.get).toHaveBeenLastCalledWith(URL, { params: { dateTo: '2026-02-28' } })
+		expect(axiosMock.get).toHaveBeenLastCalledWith(URL, {
+			params: { dateTo: '2026-02-28' },
+		})
 
 		wrapper.vm.onRangeChange(null)
 		await flushPromises()
@@ -163,7 +198,9 @@ describe('LeadAnalyticsSection', () => {
 		wrapper.vm.onRangeChange(null)
 		await flushPromises()
 
-		expect(dialogs.showError).toHaveBeenCalledWith('Failed to load lead analytics. Please try again.')
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'Failed to load lead analytics. Please try again.',
+		)
 		expect(wrapper.vm.stats).toEqual({})
 		expect(wrapper.vm.loading).toBe(false)
 	})

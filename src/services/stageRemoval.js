@@ -22,11 +22,19 @@ import { jsonRequestHeaders } from './requestHeaders.js'
  * @spec openspec/specs/pipeline/spec.md
  */
 export function stageMappings(pipeline) {
-	const mappings = (pipeline?.propertyMappings || []).filter((m) => m && m.schemaSlug)
+	const mappings = (pipeline?.propertyMappings || []).filter(
+		(m) => m && m.schemaSlug,
+	)
 	if (mappings.length === 0) {
-		return [{ schemaSlug: 'lead', columnProperty: 'stage' }, { schemaSlug: 'request', columnProperty: 'stage' }]
+		return [
+			{ schemaSlug: 'lead', columnProperty: 'stage' },
+			{ schemaSlug: 'request', columnProperty: 'stage' },
+		]
 	}
-	return mappings.map((m) => ({ schemaSlug: m.schemaSlug, columnProperty: m.columnProperty || 'stage' }))
+	return mappings.map((m) => ({
+		schemaSlug: m.schemaSlug,
+		columnProperty: m.columnProperty || 'stage',
+	}))
 }
 
 /**
@@ -56,25 +64,18 @@ export function stageToMoveTo(stages, index) {
  */
 export async function itemsInStage(objectStore, pipeline, stageName) {
 	const found = []
-	for (const { schemaSlug, columnProperty } of stageMappings(pipeline)) {
-		const { objectType, ticketType } = resolveObjectType(schemaSlug)
+	for (const mapping of stageMappings(pipeline)) {
+		const { objectType, ticketType } = resolveObjectType(mapping.schemaSlug)
 		const config = objectStore.objectTypeRegistry?.[objectType]
 		if (!config) {
 			continue
 		}
-		const query = new URLSearchParams({ pipeline: pipeline.id, [columnProperty]: stageName, _limit: '500' })
-		if (ticketType) {
-			query.set('ticketType', ticketType)
-		}
-		const response = await fetch(
-			generateUrl(`/apps/openregister/api/objects/${config.register}/${config.schema}?${query}`),
-			{ headers: jsonRequestHeaders() },
+		const { columnProperty } = mapping
+		const rows = await fetchStageRows(
+			config,
+			stageQuery(pipeline, columnProperty, stageName, ticketType),
+			stageName,
 		)
-		if (!response.ok) {
-			throw new Error(`items of stage ${stageName}: ${response.status}`)
-		}
-		const data = await response.json()
-		const rows = Array.isArray(data?.results) ? data.results : []
 		for (const item of rows) {
 			if (item && item[columnProperty] === stageName) {
 				found.push({ objectType, columnProperty, item })
@@ -82,6 +83,49 @@ export async function itemsInStage(objectStore, pipeline, stageName) {
 		}
 	}
 	return found
+}
+
+/**
+ * The query that lists the objects of one stage.
+ *
+ * @param {object} pipeline The pipeline.
+ * @param {string} columnProperty The property that holds the stage name.
+ * @param {string} stageName The stage.
+ * @param {(string|undefined)} ticketType The ticket type to narrow to, if any.
+ * @return {URLSearchParams} The query.
+ */
+function stageQuery(pipeline, columnProperty, stageName, ticketType) {
+	const query = new URLSearchParams({
+		pipeline: pipeline.id,
+		[columnProperty]: stageName,
+		_limit: '500',
+	})
+	if (ticketType) {
+		query.set('ticketType', ticketType)
+	}
+	return query
+}
+
+/**
+ * Fetch the rows of one object type for a stage; throws when refused.
+ *
+ * @param {{register: string, schema: string}} config The object type's register and schema.
+ * @param {URLSearchParams} query The stage query.
+ * @param {string} stageName The stage, for the error message.
+ * @return {Promise<Array<object>>} The rows.
+ */
+async function fetchStageRows(config, query, stageName) {
+	const response = await fetch(
+		generateUrl(
+			`/apps/openregister/api/objects/${config.register}/${config.schema}?${query}`,
+		),
+		{ headers: jsonRequestHeaders() },
+	)
+	if (!response.ok) {
+		throw new Error(`items of stage ${stageName}: ${response.status}`)
+	}
+	const data = await response.json()
+	return Array.isArray(data?.results) ? data.results : []
 }
 
 /**

@@ -314,7 +314,12 @@ final class QuoteDocumentData {
 	private static function addressLines(mixed $value): array {
 		if (is_string($value) === true) {
 			$parts = preg_split('/\s*(?:,|\R)\s*/u', trim($value));
-			return array_values(array_filter((array) $parts, static fn (string $part): bool => $part !== ''));
+			if ($parts === false) {
+				// Not valid UTF-8: preg_split fails rather than splitting.
+				return [];
+			}
+
+			return array_values(array_filter($parts, static fn (string $part): bool => $part !== ''));
 		}
 
 		if (is_array($value) === false) {

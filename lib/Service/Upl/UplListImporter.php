@@ -177,6 +177,11 @@ class UplListImporter implements UplListImporterInterface {
 	 * @throws RuntimeException When OpenRegister is not available.
 	 */
 	private function uplObjectService(): object {
+		// Checked first so the occ command reports a missing OpenRegister plainly.
+		if (class_exists('OCA\\OpenRegister\\Service\\ObjectService') === false) {
+			throw new RuntimeException('OpenRegister is not installed.');
+		}
+
 		try {
 			return $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
 		} catch (Throwable $e) {

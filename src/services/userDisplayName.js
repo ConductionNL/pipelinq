@@ -71,16 +71,19 @@ function signedInUser(getCurrentUser) {
  */
 async function autocompleteName(http, uid) {
 	try {
-		const response = await http.axios.get(http.generateOcsUrl('core/autocomplete/get'), {
-			headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
-			params: {
-				search: uid,
-				itemType: ' ',
-				itemId: ' ',
-				'shareTypes[]': 0,
-				limit: 10,
+		const response = await http.axios.get(
+			http.generateOcsUrl('core/autocomplete/get'),
+			{
+				headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+				params: {
+					search: uid,
+					itemType: ' ',
+					itemId: ' ',
+					'shareTypes[]': 0,
+					limit: 10,
+				},
 			},
-		})
+		)
 		return matchingLabel(response?.data?.ocs?.data, uid)
 	} catch {
 		return uid
@@ -168,7 +171,10 @@ export function listAssignableUserIds(limit = 200) {
 		])
 			.then(([{ default: axios }, { generateOcsUrl }]) =>
 				axios.get(generateOcsUrl('core/autocomplete/get'), {
-					headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+					headers: {
+						'OCS-APIRequest': 'true',
+						Accept: 'application/json',
+					},
 					params: {
 						search: '',
 						itemType: ' ',
@@ -217,7 +223,10 @@ export function cachedUserDisplayName(uid) {
 		return Promise.resolve('')
 	}
 	if (!displayNames.has(key)) {
-		displayNames.set(key, fetchUserDisplayName(key).catch(() => key))
+		displayNames.set(
+			key,
+			fetchUserDisplayName(key).catch(() => key),
+		)
 	}
 	return displayNames.get(key)
 }
@@ -231,7 +240,10 @@ export function cachedUserDisplayName(uid) {
  * @spec openspec/specs/pipeline/spec.md
  */
 export function initialsOf(name) {
-	const words = String(name || '').trim().split(/[\s._-]+/).filter(Boolean)
+	const words = String(name || '')
+		.trim()
+		.split(/[\s._-]+/)
+		.filter(Boolean)
 	if (words.length === 0) {
 		return ''
 	}

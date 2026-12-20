@@ -19,7 +19,11 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -40,7 +44,9 @@ const made: Array<{ schema: string; id: string }> = []
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid)
+	return String(
+		row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid,
+	)
 }
 
 /**
@@ -50,9 +56,15 @@ function idOf(row: Record<string, unknown>): string {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	made.push({ schema, id })
 	return id
@@ -78,9 +90,13 @@ async function createLead(title: string): Promise<string> {
  * @return The lines.
  */
 async function linesOf(quoteId: string): Promise<Array<Record<string, unknown>>> {
-	const response = await api.get(`${OR}/salesQuoteLine`, { params: { quote: quoteId, _limit: '20' } })
+	const response = await api.get(`${OR}/salesQuoteLine`, {
+		params: { quote: quoteId, _limit: '20' },
+	})
 	expect(response.ok()).toBeTruthy()
-	const rows = ((await response.json()).results ?? []) as Array<Record<string, unknown>>
+	const rows = ((await response.json()).results ?? []) as Array<
+		Record<string, unknown>
+	>
 	for (const row of rows) {
 		if (!made.some((m) => m.id === idOf(row))) {
 			made.push({ schema: 'salesQuoteLine', id: idOf(row) })
@@ -101,14 +117,19 @@ async function openLines(page: Page, quoteId: string): Promise<Locator> {
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
 	const main = page.locator('main')
-	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({ timeout: 60_000 })
+	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({
+		timeout: 60_000,
+	})
 	return main
 }
 
-
 test.describe('a product line on a draft quote', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -118,12 +139,22 @@ test.describe('a product line on a draft quote', () => {
 		await api.dispose()
 	})
 
-	test('picking a product on "Add product" pre-fills the line from the product and stores it with quantity 1 and no discount', async ({ page }) => {
+	test('picking a product on "Add product" pre-fills the line from the product and stores it with quantity 1 and no discount', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const product = `Zaaksysteem licentie ${RUN}`
-		const productId = await create('product', { name: product, type: 'product', unitPrice: 1250 })
+		const productId = await create('product', {
+			name: product,
+			type: 'product',
+			unitPrice: 1250,
+		})
 		const leadId = await createLead(`E2E-QPROD-${RUN}`)
-		const quoteId = await create('salesQuote', { title: `E2E product line ${RUN}`, lead: leadId, vatRate: 21 })
+		const quoteId = await create('salesQuote', {
+			title: `E2E product line ${RUN}`,
+			lead: leadId,
+			vatRate: 21,
+		})
 		const main = await openLines(page, quoteId)
 		await expect(main.getByText('No lines yet.', { exact: false })).toBeVisible()
 
@@ -134,18 +165,32 @@ test.describe('a product line on a draft quote', () => {
 		await pick.click()
 		await pick.pressSequentially(product)
 		// The existing product, not the picker's offer to create one by that name.
-		await page.getByRole('option').filter({ hasText: product }).filter({ hasNotText: /create|new|nieuw/i }).first().click()
+		await page
+			.getByRole('option')
+			.filter({ hasText: product })
+			.filter({ hasNotText: /create|new|nieuw/i })
+			.first()
+			.click()
 
 		// The line is pre-filled from the product before it is saved.
-		await expect(dialog.getByLabel(/^Description/).first()).toHaveValue(product, { timeout: 15_000 })
-		await expect(dialog.getByLabel(/^(Unit price|Price per unit)/).first()).toHaveValue(/^1250(\.0+)?$/)
+		await expect(dialog.getByLabel(/^Description/).first()).toHaveValue(
+			product,
+			{ timeout: 15_000 },
+		)
+		await expect(
+			dialog.getByLabel(/^(Unit price|Price per unit)/).first(),
+		).toHaveValue(/^1250(\.0+)?$/)
 		await expect(dialog.getByLabel(/^Quantity/).first()).toHaveValue('1')
 		await dialog.getByRole('button', { name: /^(Save|Create|Add)$/ }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 30_000 })
 
 		// The row is in the Lines table, and stored as a catalogue line on the product.
-		await expect(main.getByRole('row').filter({ hasText: product }).first()).toBeVisible({ timeout: 30_000 })
-		await expect.poll(async () => (await linesOf(quoteId)).length, { timeout: 15_000 }).toBe(1)
+		await expect(
+			main.getByRole('row').filter({ hasText: product }).first(),
+		).toBeVisible({ timeout: 30_000 })
+		await expect
+			.poll(async () => (await linesOf(quoteId)).length, { timeout: 15_000 })
+			.toBe(1)
 		const [line] = await linesOf(quoteId)
 		expect(line.product).toBe(productId)
 		expect(line.kind).toBe('catalogue')

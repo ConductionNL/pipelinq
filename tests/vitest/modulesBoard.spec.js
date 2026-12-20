@@ -24,8 +24,13 @@ import { menuRuntime, seedMenuRuntime } from '../../src/utils/menuRuntime.js'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
-const fragments = fs.readdirSync(path.join(ROOT, 'src', 'manifest.d')).filter((name) => name.endsWith('.json')).sort()
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
+const fragments = fs
+	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
+	.filter((name) => name.endsWith('.json'))
+	.sort()
 	.map((name) => readJson('src', 'manifest.d', name))
 const simpleFile = readJson('src', 'menu-layout.simple.json')
 
@@ -37,10 +42,24 @@ const simpleFile = readJson('src', 'menu-layout.simple.json')
  */
 function manifestWith(enabled) {
 	const { manifest } = applyHomePage(
-		buildProfiledManifest(buildManifest, readJson('src', 'manifest.json'), fragments, applyMenuModules(simpleFile, enabled)),
+		buildProfiledManifest(
+			buildManifest,
+			readJson('src', 'manifest.json'),
+			fragments,
+			applyMenuModules(simpleFile, enabled),
+		),
 		simpleFile.home,
 	)
-	return seedMenuRuntime(manifest, menuRuntime({ profile: 'simple', profileFile: simpleFile, enabled, manifest, translate: (t) => t }))
+	return seedMenuRuntime(
+		manifest,
+		menuRuntime({
+			profile: 'simple',
+			profileFile: simpleFile,
+			enabled,
+			manifest,
+			translate: (t) => t,
+		}),
+	)
 }
 
 /**
@@ -52,13 +71,27 @@ function manifestWith(enabled) {
 async function open(manifest) {
 	const router = createRouter({
 		history: createMemoryHistory('/apps/pipelinq'),
-		routes: manifest.pages.map((item) => ({ name: item.id, path: item.route, component: CnPageRenderer })),
+		routes: manifest.pages.map((item) => ({
+			name: item.id,
+			path: item.route,
+			component: CnPageRenderer,
+		})),
 	})
 	router.push('/modules')
 	await router.isReady()
-	const wrapper = mount({ template: '<router-view />' }, {
-		global: { plugins: [router], provide: { cnManifest: manifest, cnTranslate: (t) => t, cnPageTypes: { links: CnLinkCardsPage } } },
-	})
+	const wrapper = mount(
+		{ template: '<router-view />' },
+		{
+			global: {
+				plugins: [router],
+				provide: {
+					cnManifest: manifest,
+					cnTranslate: (t) => t,
+					cnPageTypes: { links: CnLinkCardsPage },
+				},
+			},
+		},
+	)
 	await flushPromises()
 	return wrapper
 }
@@ -67,18 +100,38 @@ describe('the Modules page as board PqModules', () => {
 	const page = manifestWith([]).pages.find((item) => item.id === 'Modules')
 
 	it('declares the six modules in the board order, each with its pages', () => {
-		expect(page.config.modules.map((module) => module.id)).toEqual(['sales', 'marketing', 'products', 'pos', 'contracts', 'loyalty'])
-		expect(page.config.modules.find((module) => module.id === 'marketing').pages).toHaveLength(14)
-		expect(page.config.modules.find((module) => module.id === 'pos').pages).toHaveLength(4)
+		expect(page.config.modules.map((module) => module.id)).toEqual([
+			'sales',
+			'marketing',
+			'products',
+			'pos',
+			'contracts',
+			'loyalty',
+		])
+		expect(
+			page.config.modules.find((module) => module.id === 'marketing').pages,
+		).toHaveLength(14)
+		expect(
+			page.config.modules.find((module) => module.id === 'pos').pages,
+		).toHaveLength(4)
 	})
 
 	it('draws a card per module, says which are in the menu, and the rest as two list cards', async () => {
 		const wrapper = await open(manifestWith(['sales', 'marketing', 'products']))
-		expect(wrapper.findAll('[data-testid="cn-link-cards-modules"]')).toHaveLength(1)
+		expect(
+			wrapper.findAll('[data-testid="cn-link-cards-modules"]'),
+		).toHaveLength(1)
 		expect(wrapper.text()).toContain('3 of 6')
 		const groups = wrapper.findAll('[data-testid="cn-link-cards-group"]')
-		expect(groups.map((group) => group.attributes('data-group'))).toEqual(['other', 'more'])
-		expect(groups.every((group) => group.classes().includes('cn-link-cards-page__group--list'))).toBe(true)
+		expect(groups.map((group) => group.attributes('data-group'))).toEqual([
+			'other',
+			'more',
+		])
+		expect(
+			groups.every((group) =>
+				group.classes().includes('cn-link-cards-page__group--list'),
+			),
+		).toBe(true)
 	})
 
 	it('keeps every page reachable: each module page and each list row resolves', async () => {
@@ -86,7 +139,10 @@ describe('the Modules page as board PqModules', () => {
 		const routes = new Set(manifest.pages.map((item) => item.id))
 		for (const module of page.config.modules) {
 			for (const target of module.pages) {
-				expect(routes.has(target.route), `${module.id} ${target.route}`).toBe(true)
+				expect(
+					routes.has(target.route),
+					`${module.id} ${target.route}`,
+				).toBe(true)
 			}
 		}
 		for (const card of page.config.cards.filter((item) => item.route)) {

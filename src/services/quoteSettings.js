@@ -41,7 +41,9 @@ const MAX_LENGTH = 120
 export function formatQuoteNumber(format, year, number) {
 	return String(format)
 		.replace(YEAR, String(year).padStart(4, '0'))
-		.replace(NUMBER, (match, width) => String(number).padStart(Number(width || 1), '0'))
+		.replace(NUMBER, (match, width) =>
+			String(number).padStart(Number(width || 1), '0'),
+		)
 }
 
 /**
@@ -56,13 +58,20 @@ export function formatProblem(format) {
 	if (value === '' || value.length > MAX_LENGTH) {
 		return 'Enter a number format'
 	}
+	return holdsEachOnce(value)
+		? ''
+		: 'The number format holds {jaar} and {volgnummer} once each'
+}
+
+/**
+ * @param {string} value A trimmed number format.
+ * @return {boolean} Whether it holds the year and the sequence number once each, and no other braces or slashes.
+ */
+function holdsEachOnce(value) {
 	const years = (value.match(YEAR) || []).length
 	const numbers = (value.match(NUMBER) || []).length
 	const rest = value.replace(YEAR, '').replace(NUMBER, '')
-	if (years !== 1 || numbers !== 1 || /[{}/\\]/.test(rest)) {
-		return 'The number format holds {jaar} and {volgnummer} once each'
-	}
-	return ''
+	return years === 1 && numbers === 1 && !/[{}/\\]/.test(rest)
 }
 
 /**
@@ -92,12 +101,21 @@ export function folderProblem(folder) {
 	if (value === '') {
 		return ''
 	}
-	const problem = 'The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}'
+	const problem =
+		'The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}'
 	if (value.length > MAX_LENGTH) {
 		return problem
 	}
 	const resolved = value.replace(YEAR, '2000').replace(/^\/+|\/+$/g, '')
-	const bad = resolved.split('/').some((segment) => segment === '' || segment === '.' || segment === '..' || !SEGMENT.test(segment))
+	const bad = resolved
+		.split('/')
+		.some(
+			(segment) =>
+				segment === ''
+				|| segment === '.'
+				|| segment === '..'
+				|| !SEGMENT.test(segment),
+		)
 	return bad ? problem : ''
 }
 
@@ -118,7 +136,9 @@ export function quoteSettingsOf(config) {
 	return {
 		format: read(FORMAT_KEY) || DEFAULTS[FORMAT_KEY],
 		days: read(VALID_DAYS_KEY) || DEFAULTS[VALID_DAYS_KEY],
-		vatClass: VAT_CLASSES.includes(vatClass) ? vatClass : DEFAULTS[VAT_CLASS_KEY],
+		vatClass: VAT_CLASSES.includes(vatClass)
+			? vatClass
+			: DEFAULTS[VAT_CLASS_KEY],
 		folder: read(FOLDER_KEY),
 		nextSequence: Number.isFinite(next) && next > 0 ? next : 1,
 	}
@@ -151,6 +171,7 @@ export function preselectedQuoteTemplate(templates, config) {
 		return list[0].id
 	}
 	const slug = String(config?.[DEFAULT_TEMPLATE_KEY] ?? '').trim()
-	const match = slug === '' ? null : list.find((template) => template.slug === slug)
+	const match =
+		slug === '' ? null : list.find((template) => template.slug === slug)
 	return match ? match.id : null
 }

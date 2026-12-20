@@ -78,37 +78,61 @@ class MailConnectedListener implements IEventListener {
 			return;
 		}
 
-		$new   = $event->getNewObject();
-		$added = ConnectedMailFiler::addedLinks(old: $event->getOldObject(), new: $new);
-		$user  = $this->userSession->getUser();
-		if ($added === [] || $user === null || $this->isTicketOrLead(schema: (string)$new->getSchema()) === false) {
+		$new    = $event->getNewObject();
+		$added  = ConnectedMailFiler::addedLinks(old: $event->getOldObject(), new: $new);
+		$userId = $this->fileAs(new: $new, added: $added);
+		if ($userId === null) {
 			return;
 		}
 
 		foreach ($added as $link) {
-			try {
-				$outcome = $this->filer->file(
-					objectId: (string)$new->getUuid(),
-					register: (string)$new->getRegister(),
-					link: $link,
-					userId: $user->getUID()
-				);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'Pipelinq: filing a connected mail failed; the connection itself is saved',
-					['object' => $new->getUuid(), 'mail' => $link, 'error' => $e->getMessage()]
-				);
-				continue;
-			}
-
-			if ($outcome['filed'] === false) {
-				$this->logger->info(
-					'Pipelinq: a connected mail was not filed',
-					['object' => $new->getUuid(), 'mail' => $link, 'reason' => $outcome['reason']]
-				);
-			}
-		}//end foreach
+			$this->fileOne(target: ['object' => $new, 'userId' => $userId], link: $link);
+		}
 	}//end handle()
+
+	/**
+	 * Who the added mails are filed as: the signed-in user, when mails were
+	 * added to a pipelinq ticket or lead; else null and nothing is filed.
+	 *
+	 * @param object             $new   The saved object.
+	 * @param array<int, string> $added The mail links added by this save.
+	 *
+	 * @return string|null The user id.
+	 */
+	private function fileAs(object $new, array $added): string|null {
+		$user = $this->userSession->getUser();
+		if ($added === [] || $user === null || $this->isTicketOrLead(schema: (string)$new->getSchema()) === false) {
+			return null;
+		}
+
+		return $user->getUID();
+	}//end fileAs()
+
+	/**
+	 * File one connected mail on the record; a failure is logged, never thrown,
+	 * because the connection itself is already saved.
+	 *
+	 * @param array{object: object, userId: string} $target The ticket or lead, and who connected the mail.
+	 * @param string                                $link   The mail link, `<accountId>/<messageId>`.
+	 *
+	 * @return void
+	 */
+	private function fileOne(array $target, string $link): void {
+		$new = $target['object'];
+		try {
+			$outcome = $this->filer->file(objectId: (string)$new->getUuid(), register: (string)$new->getRegister(), link: $link, userId: $target['userId']);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Pipelinq: filing a connected mail failed; the connection itself is saved',
+				['object' => $new->getUuid(), 'mail' => $link, 'error' => $e->getMessage()]
+			);
+			return;
+		}
+
+		if ($outcome['filed'] === false) {
+			$this->logger->info('Pipelinq: a connected mail was not filed', ['object' => $new->getUuid(), 'mail' => $link, 'reason' => $outcome['reason']]);
+		}
+	}//end fileOne()
 
 	/**
 	 * Whether a schema id is pipelinq's ticket or lead schema.

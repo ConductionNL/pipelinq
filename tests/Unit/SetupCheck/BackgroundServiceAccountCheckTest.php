@@ -42,6 +42,17 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Pipelinq\Service\AppointmentServiceFactories
  * @uses   \OCA\Pipelinq\Service\ContractBindings
  * @uses   \OCA\Pipelinq\Service\ServiceRegistrar
+ * @uses \OCA\Pipelinq\Listener\ErasureAndMergeListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\FollowUpListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\IntakeListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\IntegrationListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\LinePricingListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\QuoteAndClientListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\QuoteLifecycleListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\RecordListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\StandaloneListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\TicketListenerRegistrar
+ * @uses \OCA\Pipelinq\Service\GdprSeamProviders
  */
 class BackgroundServiceAccountCheckTest extends TestCase {
 	/**

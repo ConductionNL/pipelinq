@@ -112,11 +112,14 @@ async function readPortalPayload(response) {
 export async function portalFetch(request) {
 	const body = request.body ?? null
 	const isForm = typeof FormData !== 'undefined' && body instanceof FormData
-	const response = await fetch(generateUrl('/apps/pipelinq/portal/api' + request.path), {
-		method: request.method,
-		headers: portalHeaders(body !== null && !isForm),
-		body: body === null ? undefined : (isForm ? body : JSON.stringify(body)),
-	})
+	const response = await fetch(
+		generateUrl('/apps/pipelinq/portal/api' + request.path),
+		{
+			method: request.method,
+			headers: portalHeaders(body !== null && !isForm),
+			body: body === null ? undefined : isForm ? body : JSON.stringify(body),
+		},
+	)
 
 	const payload = await readPortalPayload(response)
 
@@ -158,14 +161,14 @@ export const portalApi = {
 		}),
 	logout: () => post('/auth/logout'),
 	extendSession: () => post('/auth/extend-session'),
-	passwordResetRequest: (email) =>
-		post('/auth/password-reset-request', { email }),
+	passwordResetRequest: (email) => post('/auth/password-reset-request', { email }),
 	passwordReset: (token, password) =>
 		post('/auth/password-reset', { token, password }),
 	mfaEnroll: () => post('/auth/mfa-enroll'),
 	mfaVerify: (code) => post('/auth/mfa-verify', { code }),
 	profile: () => get('/accounts/profile'),
-	updateProfile: (changes) => portalFetch({ method: 'PUT', path: '/accounts/profile', body: changes }),
+	updateProfile: (changes) =>
+		portalFetch({ method: 'PUT', path: '/accounts/profile', body: changes }),
 	invoices: (page = 1) => get(`/invoices?page=${page}`),
 	contracts: (page = 1) => get(`/contracts?page=${page}`),
 	orders: (page = 1) => get(`/orders?page=${page}`),
@@ -195,7 +198,10 @@ export const portalApi = {
 	delegations: () => get('/delegations'),
 	grantDelegation: (payload) => post('/delegations', payload),
 	revokeDelegation: (id) =>
-		portalFetch({ method: 'DELETE', path: `/delegations/${encodeURIComponent(id)}` }),
+		portalFetch({
+			method: 'DELETE',
+			path: `/delegations/${encodeURIComponent(id)}`,
+		}),
 	requestExport: () => post('/exports'),
 	requestClose: () => post('/accounts/close'),
 	confirmClose: (token) => post('/accounts/close/confirm', { token }),

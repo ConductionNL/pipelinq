@@ -28,9 +28,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use DateTimeImmutable;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ConsentServiceInterface;
 use OCA\Pipelinq\Service\Consent\ConsentSubject;
@@ -38,6 +35,7 @@ use OCA\Pipelinq\Service\Consent\ConsentWish;
 use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
 use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\RegisterOptions;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCA\Pipelinq\Service\Support\SchemaRowArrays;
 use OCP\IAppConfig;
@@ -449,7 +447,7 @@ class ConsentService implements ConsentServiceInterface {
 	private function deleteRecord(object $objectService, string $id, array $target, string $contactId): int {
 		try {
 			if (method_exists($objectService, 'deleteObject') === true) {
-				$objectService->deleteObject(new ObjectDeletion(uuid: $id, target: new ObjectFindTarget(register: $target[0], schema: $target[1])));
+				$objectService->deleteObject((new RegisterOptions(register: $target[0]))->deletion(uuid: $id, schema: $target[1]));
 				return 1;
 			}
 		} catch (Throwable $e) {
@@ -826,7 +824,7 @@ class ConsentService implements ConsentServiceInterface {
 		try {
 			$saved = $objectService->saveObject(
 				object: $payload,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: $this->getSchemaSlug()))
+				options: (new RegisterOptions(register: $this->getRegisterSlug()))->saveOptions(schema: $this->getSchemaSlug())
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(

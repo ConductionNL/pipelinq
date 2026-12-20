@@ -47,6 +47,7 @@ require_once __DIR__ . '/FakeObjectStore.php';
  * @uses   \OCA\Pipelinq\Service\Calls\ElsewhereResolver
  *
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+ * @uses \OCA\Pipelinq\Util\RegisterOptions
  */
 class CallMirrorTest extends TestCase {
 	/**
@@ -536,6 +537,20 @@ class CallMirrorTest extends TestCase {
 
 		$this->assertStringNotContainsString('123456782', (string)json_encode($row), 'No citizen service number is stored.');
 	}//end testAHostileEventStaysInsideTheRealSchema()
+
+	/**
+	 * A moment shaped like ISO 8601 that is no real moment is stored as no moment.
+	 *
+	 * @return void
+	 */
+	public function testAnUnrealMomentIsStoredEmpty(): void {
+		$this->seedParties();
+
+		$id = $this->mirror()->mirror(call: $this->call(['at' => '2026-13-45T99:99:99Z']), now: self::NOW);
+
+		$this->assertIsString($id);
+		$this->assertSame('', $this->store->rows[$id]['at']);
+	}//end testAnUnrealMomentIsStoredEmpty()
 
 	/**
 	 * The mirror's own bounds are the schema's: a change on one side turns this red.

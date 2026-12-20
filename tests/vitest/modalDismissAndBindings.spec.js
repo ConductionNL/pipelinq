@@ -33,13 +33,24 @@ function stub(name) {
 	return {
 		name,
 		inheritAttrs: false,
-		props: ['modelValue', 'options', 'label', 'inputLabel', 'disabled', 'variant', 'type', 'name', 'value'],
+		props: [
+			'modelValue',
+			'options',
+			'label',
+			'inputLabel',
+			'disabled',
+			'variant',
+			'type',
+			'name',
+			'value',
+		],
 		emits: ['update:modelValue', 'click', 'closing', 'blur'],
 		render() {
-			return h('div', { 'data-stub': name, 'data-testid': this.$attrs['data-testid'] }, [
-				this.$slots.default?.(),
-				this.$slots.actions?.(),
-			])
+			return h(
+				'div',
+				{ 'data-stub': name, 'data-testid': this.$attrs['data-testid'] },
+				[this.$slots.default?.(), this.$slots.actions?.()],
+			)
 		},
 	}
 }
@@ -64,7 +75,9 @@ vi.mock('@nextcloud/vue', () => ({
  * @return {string} The text.
  */
 function t(app, text, vars = {}) {
-	return text.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match))
+	return text.replace(/\{(\w+)\}/g, (match, key) =>
+		key in vars ? String(vars[key]) : match,
+	)
 }
 
 /**
@@ -82,10 +95,14 @@ function n(app, one, many, count) {
 globalThis.t = t
 globalThis.n = n
 
-const { default: DestructionListDecisionModal } = await import('../../src/modals/DestructionListDecisionModal.vue')
-const { default: ContactSocialProfileModal } = await import('../../src/modals/ContactSocialProfileModal.vue')
-const { default: CtiDispositionModal } = await import('../../src/modals/CtiDispositionModal.vue')
-const { default: SocialPostComposeModal } = await import('../../src/modals/SocialPostComposeModal.vue')
+const { default: DestructionListDecisionModal } =
+	await import('../../src/modals/DestructionListDecisionModal.vue')
+const { default: ContactSocialProfileModal } =
+	await import('../../src/modals/ContactSocialProfileModal.vue')
+const { default: CtiDispositionModal } =
+	await import('../../src/modals/CtiDispositionModal.vue')
+const { default: SocialPostComposeModal } =
+	await import('../../src/modals/SocialPostComposeModal.vue')
 
 /**
  * Mount a dialog with the translation helpers.
@@ -106,7 +123,9 @@ function open(component, props = {}) {
  * @return {object} The stub.
  */
 function button(wrapper, text) {
-	return wrapper.findAllComponents({ name: 'NcButton' }).find((b) => b.text() === text)
+	return wrapper
+		.findAllComponents({ name: 'NcButton' })
+		.find((b) => b.text() === text)
 }
 
 /**
@@ -122,10 +141,17 @@ async function dismissAndCancel(wrapper) {
 
 describe('the destruction list decision', () => {
 	it('approves with an empty payload and counts the records in the sentence', async () => {
-		const wrapper = open(DestructionListDecisionModal, { decision: 'approve', entryCount: 3 })
+		const wrapper = open(DestructionListDecisionModal, {
+			decision: 'approve',
+			entryCount: 3,
+		})
 
-		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('Approve destruction list')
-		expect(wrapper.text()).toContain('Approving lets OpenRegister destroy 3 records on this list.')
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe(
+			'Approve destruction list',
+		)
+		expect(wrapper.text()).toContain(
+			'Approving lets OpenRegister destroy 3 records on this list.',
+		)
 		expect(button(wrapper, 'Approve').props('variant')).toBe('error')
 		await button(wrapper, 'Approve').vm.$emit('click')
 
@@ -134,15 +160,21 @@ describe('the destruction list decision', () => {
 
 	it('only rejects with a reason, sent trimmed', async () => {
 		const wrapper = open(DestructionListDecisionModal, { decision: 'reject' })
-		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('Reject destruction list')
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe(
+			'Reject destruction list',
+		)
 		expect(button(wrapper, 'Reject').props('disabled')).toBe(true)
 
 		wrapper.vm.confirm()
-		await wrapper.findComponent({ name: 'NcTextArea' }).vm.$emit('update:modelValue', '   ')
+		await wrapper
+			.findComponent({ name: 'NcTextArea' })
+			.vm.$emit('update:modelValue', '   ')
 		wrapper.vm.confirm()
 		expect(wrapper.emitted('confirm')).toBeUndefined()
 
-		await wrapper.findComponent({ name: 'NcTextArea' }).vm.$emit('update:modelValue', '  Still in use  ')
+		await wrapper
+			.findComponent({ name: 'NcTextArea' })
+			.vm.$emit('update:modelValue', '  Still in use  ')
 		expect(button(wrapper, 'Reject').props('disabled')).toBe(false)
 		await button(wrapper, 'Reject').vm.$emit('click')
 
@@ -150,7 +182,10 @@ describe('the destruction list decision', () => {
 	})
 
 	it('cannot be confirmed while busy, and closes when dismissed or cancelled', async () => {
-		const wrapper = open(DestructionListDecisionModal, { decision: 'approve', busy: true })
+		const wrapper = open(DestructionListDecisionModal, {
+			decision: 'approve',
+			busy: true,
+		})
 		expect(button(wrapper, 'Approve').props('disabled')).toBe(true)
 
 		await dismissAndCancel(wrapper)
@@ -167,18 +202,24 @@ describe('the social profile dialog', () => {
 		const switches = wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
 		await switches[1].vm.$emit('update:modelValue', true)
 		await switches[2].vm.$emit('update:modelValue', true)
-		await wrapper.findAllComponents({ name: 'NcTextField' })[0].vm.$emit('update:modelValue', ' @anna ')
+		await wrapper
+			.findAllComponents({ name: 'NcTextField' })[0]
+			.vm.$emit('update:modelValue', ' @anna ')
 
 		await button(wrapper, 'Save').vm.$emit('click')
 
-		expect(wrapper.emitted('save')).toEqual([[{
-			network: 'mastodon',
-			handle: '@anna',
-			url: '',
-			verified: false,
-			followedByUs: true,
-			followsUs: true,
-		}]])
+		expect(wrapper.emitted('save')).toEqual([
+			[
+				{
+					network: 'mastodon',
+					handle: '@anna',
+					url: '',
+					verified: false,
+					followedByUs: true,
+					followsUs: true,
+				},
+			],
+		])
 	})
 
 	it('closes when dismissed or cancelled', async () => {
@@ -196,25 +237,45 @@ describe('the call disposition dialog', () => {
 
 	it('offers the escalation queue only for an escalation, and sends the chosen queue', async () => {
 		const wrapper = open(CtiDispositionModal, { queueOptions: queues })
-		expect(wrapper.find('[data-testid="cti-disposition-queue"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="cti-disposition-queue"]').exists()).toBe(
+			false,
+		)
 
-		await wrapper.findComponent({ name: 'NcTextField' }).vm.$emit('update:modelValue', 'Invoice question')
-		await wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })[0].vm.$emit('update:modelValue', 'escalated')
-		const queue = wrapper.findAllComponents({ name: 'NcSelect' }).find((s) => s.attributes('data-testid') === 'cti-disposition-queue')
+		await wrapper
+			.findComponent({ name: 'NcTextField' })
+			.vm.$emit('update:modelValue', 'Invoice question')
+		await wrapper
+			.findAllComponents({ name: 'NcCheckboxRadioSwitch' })[0]
+			.vm.$emit('update:modelValue', 'escalated')
+		const queue = wrapper
+			.findAllComponents({ name: 'NcSelect' })
+			.find((s) => s.attributes('data-testid') === 'cti-disposition-queue')
 		expect(queue.props('options')).toEqual(queues)
 		expect(queue.vm.$attrs.reduce(queues[0])).toBe('queue-2')
 		await queue.vm.$emit('update:modelValue', 'queue-2')
 
 		wrapper.vm.submit()
 
-		expect(wrapper.emitted('submit')).toEqual([[{ subject: 'Invoice question', outcome: 'escalated', notes: '', queue: 'queue-2' }]])
+		expect(wrapper.emitted('submit')).toEqual([
+			[
+				{
+					subject: 'Invoice question',
+					outcome: 'escalated',
+					notes: '',
+					queue: 'queue-2',
+				},
+			],
+		])
 	})
 
 	it('closes when dismissed or cancelled', async () => {
 		const wrapper = open(CtiDispositionModal)
 
 		await wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
-		await wrapper.findAllComponents({ name: 'NcButton' }).find((b) => b.attributes('data-testid') === 'cti-disposition-cancel').vm.$emit('click')
+		await wrapper
+			.findAllComponents({ name: 'NcButton' })
+			.find((b) => b.attributes('data-testid') === 'cti-disposition-cancel')
+			.vm.$emit('click')
 
 		expect(wrapper.emitted('close')).toHaveLength(2)
 		expect(wrapper.emitted('submit')).toBeUndefined()
@@ -227,18 +288,33 @@ describe('the social post composer', () => {
 	})
 
 	it('keeps the typed link and schedule, picks accounts by value, and lists only active accounts', async () => {
-		socialApi.fetchAccounts.mockResolvedValue({ data: [{ id: 'a1', active: true }, { id: 'a2', active: false }, { id: 'a3' }] })
+		socialApi.fetchAccounts.mockResolvedValue({
+			data: [
+				{ id: 'a1', active: true },
+				{ id: 'a2', active: false },
+				{ id: 'a3' },
+			],
+		})
 		const wrapper = open(SocialPostComposeModal)
 		await flushPromises()
 
-		expect(wrapper.vm.accounts.map((account) => account.id)).toEqual(['a1', 'a3'])
-		await wrapper.find('#social-compose-link').setValue('https://voorbeeld.nl/nieuws')
+		expect(wrapper.vm.accounts.map((account) => account.id)).toEqual([
+			'a1',
+			'a3',
+		])
+		await wrapper
+			.find('#social-compose-link')
+			.setValue('https://voorbeeld.nl/nieuws')
 		await wrapper.find('#social-compose-schedule').setValue('2026-12-01T09:30')
 		expect(wrapper.vm.model.link).toBe('https://voorbeeld.nl/nieuws')
 		expect(wrapper.vm.model.scheduledFor).toBe('2026-12-01T09:30')
 
-		const accounts = wrapper.findAllComponents({ name: 'NcSelect' }).find((s) => s.props('inputLabel') === 'Accounts')
-		expect(accounts.vm.$attrs.reduce({ label: 'Mastodon', value: 'a1' })).toBe('a1')
+		const accounts = wrapper
+			.findAllComponents({ name: 'NcSelect' })
+			.find((s) => s.props('inputLabel') === 'Accounts')
+		expect(accounts.vm.$attrs.reduce({ label: 'Mastodon', value: 'a1' })).toBe(
+			'a1',
+		)
 	})
 
 	it('says so when the accounts cannot be loaded, and closes when dismissed', async () => {

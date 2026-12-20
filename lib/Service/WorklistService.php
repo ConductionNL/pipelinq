@@ -587,7 +587,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @param string $userId The Nextcloud UID.
 	 * @param string $scope  `mine`, `team` or `organisation`.
 	 *
-	 * @return array<string, mixed> The figures (see WeekStats::of()) and the scope.
+	 * @return array<string, mixed> The figures (see WeekStats::compute()) and the scope.
 	 *
 	 * @throws InvalidArgumentException For a scope the user may not choose.
 	 *
@@ -601,7 +601,7 @@ class WorklistService implements WorklistServiceInterface {
 			$tickets = array_merge($tickets, ...array_values($grouped));
 		}
 
-		return (new WeekStats())->of(tickets: $tickets, now: new DateTimeImmutable()) + ['scope' => $scope];
+		return (new WeekStats())->compute(tickets: $tickets, now: new DateTimeImmutable()) + ['scope' => $scope];
 	}//end getWeekStats()
 
 	/**

@@ -12,17 +12,26 @@
 
 import { describe, expect, it } from 'vitest'
 
-const { default: ContactChannelsSection } = await import('../../src/components/ContactChannelsSection.vue')
+const { default: ContactChannelsSection } =
+	await import('../../src/components/ContactChannelsSection.vue')
 
 describe('compact channel rows', () => {
 	it('reads as the board draws them', () => {
 		const ctx = {
 			t: (_a, s) => s,
-			kindLabel: (kind) => ({ work: 'Work', home: 'Home' }[kind] || kind),
-			networkLabel: (network) => ({ mastodon: 'Mastodon' }[network] || network),
-			emails: [{ value: 'j.smit@sportcentrum-zd.nl', kind: 'work', primary: true }],
-			phones: [{ value: '078 612 55 20', kind: 'work' }, { value: '06 18 22 40 91', kind: 'mobile' }],
-			socialProfiles: [{ network: 'mastodon', handle: '@jokesmit@mastodon.nl' }],
+			kindLabel: (kind) => ({ work: 'Work', home: 'Home' })[kind] || kind,
+			networkLabel: (network) =>
+				({ mastodon: 'Mastodon' })[network] || network,
+			emails: [
+				{ value: 'j.smit@sportcentrum-zd.nl', kind: 'work', primary: true },
+			],
+			phones: [
+				{ value: '078 612 55 20', kind: 'work' },
+				{ value: '06 18 22 40 91', kind: 'mobile' },
+			],
+			socialProfiles: [
+				{ network: 'mastodon', handle: '@jokesmit@mastodon.nl' },
+			],
 		}
 		const rows = ContactChannelsSection.computed.compactRows.call(ctx)
 		expect(rows.map((r) => [r.label, r.text])).toEqual([

@@ -15,12 +15,16 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '..', '..')
-const simple = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8'))
+const simple = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8'),
+)
 
 describe('ticket import', () => {
 	it('offers Import in the ticket list Actions menu', () => {
 		const tickets = simple.pages.find((p) => p.id === 'Tickets')
-		const menu = tickets.config.headerButtons.find((b) => b.action === 'actions-menu')
+		const menu = tickets.config.headerButtons.find(
+			(b) => b.action === 'actions-menu',
+		)
 		expect(menu.items).toContain('import')
 		expect(tickets.config.showMassImport).not.toBe(false)
 	})

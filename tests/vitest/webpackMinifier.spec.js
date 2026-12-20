@@ -37,14 +37,17 @@ describe('webpack production minifier', () => {
 		const config = productionConfig()
 		const [minimizer] = config.optimization.minimizer
 		expect(minimizer).toBeInstanceOf(TerserPlugin)
-		expect(minimizer.options.minimizer.implementation).toBe(TerserPlugin.swcMinify)
+		expect(minimizer.options.minimizer.implementation).toBe(
+			TerserPlugin.swcMinify,
+		)
 		expect(minimizer.options.extractComments).toBe(false)
 		expect(minimizer.options.minimizer.options.format.comments).toBe('some')
 	})
 
 	it('drops an unused declaration where esbuild keeps it', async () => {
 		const { minify } = require('@swc/core')
-		const src = '(function(){var used="KEEP_ME";var unused="DROP_ME";console.log(used)})()'
+		const src =
+			'(function(){var used="KEEP_ME";var unused="DROP_ME";console.log(used)})()'
 		const { code } = await minify(src, { compress: true, mangle: true })
 		expect(code).toContain('KEEP_ME')
 		expect(code).not.toContain('DROP_ME')

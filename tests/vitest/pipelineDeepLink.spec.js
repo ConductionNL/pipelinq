@@ -11,7 +11,10 @@
 import fs from 'fs'
 import path from 'path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { findLinkedPipeline, pipelineSlug } from '../../src/services/pipelineDeepLink.js'
+import {
+	findLinkedPipeline,
+	pipelineSlug,
+} from '../../src/services/pipelineDeepLink.js'
 
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn() }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
@@ -51,7 +54,9 @@ const pipelines = [
 
 describe('pipelineSlug', () => {
 	it('lowers, drops accents and joins words with one hyphen', () => {
-		expect(pipelineSlug('Uitbreidingen bij klanten')).toBe('uitbreidingen-bij-klanten')
+		expect(pipelineSlug('Uitbreidingen bij klanten')).toBe(
+			'uitbreidingen-bij-klanten',
+		)
 		expect(pipelineSlug('  Coöperatie   één!  ')).toBe('cooperatie-een')
 		expect(pipelineSlug('')).toBe('')
 		expect(pipelineSlug(null)).toBe('')
@@ -60,21 +65,27 @@ describe('pipelineSlug', () => {
 
 describe('findLinkedPipeline', () => {
 	it('matches the id first', () => {
-		expect(findLinkedPipeline(pipelines, 'p-uitbreidingen')).toBe('p-uitbreidingen')
+		expect(findLinkedPipeline(pipelines, 'p-uitbreidingen')).toBe(
+			'p-uitbreidingen',
+		)
 	})
 
 	it('matches the title as a slug', () => {
-		expect(findLinkedPipeline(pipelines, 'uitbreidingen-bij-klanten')).toBe('p-uitbreidingen')
+		expect(findLinkedPipeline(pipelines, 'uitbreidingen-bij-klanten')).toBe(
+			'p-uitbreidingen',
+		)
 		expect(findLinkedPipeline(pipelines, 'cooperatie-een')).toBe('p-accent')
 	})
 
-	it('matches the object\'s own slug and its metadata slug', () => {
+	it("matches the object's own slug and its metadata slug", () => {
 		expect(findLinkedPipeline(pipelines, 'partners')).toBe('p-eigen')
 		expect(findLinkedPipeline(pipelines, 'via-metadata')).toBe('p-meta')
 	})
 
 	it('reads the first value of a repeated query parameter', () => {
-		expect(findLinkedPipeline(pipelines, ['sales-pipeline', 'p-eigen'])).toBe('p-sales')
+		expect(findLinkedPipeline(pipelines, ['sales-pipeline', 'p-eigen'])).toBe(
+			'p-sales',
+		)
 	})
 
 	it('answers null without a value or a match, so the board opens as it does by itself', () => {
@@ -109,7 +120,11 @@ describe('PipelineBoard with ?pipeline=', () => {
 			allLeads: [],
 			$route: { query },
 			objectStore: { fetchCollection: vi.fn() },
-			fetchAllLeads: vi.fn().mockResolvedValue([{ id: 'l1', pipeline: 'p-sales', stage: 'New', status: 'open' }]),
+			fetchAllLeads: vi
+				.fn()
+				.mockResolvedValue([
+					{ id: 'l1', pipeline: 'p-sales', stage: 'New', status: 'open' },
+				]),
 			fetchPipelineItems: vi.fn(),
 			syncLiveSubscriptions: vi.fn(),
 		}
@@ -131,27 +146,40 @@ describe('PipelineBoard with ?pipeline=', () => {
 	})
 })
 
-describe('the Conduction example set\'s pipeline Uitbreidingen bij klanten', () => {
+describe("the Conduction example set's pipeline Uitbreidingen bij klanten", () => {
 	const ROOT = path.resolve(__dirname, '../..')
 	const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 	const set = read('lib/Settings/example-sets/conduction.json')
 	const entry = set.objects.find((o) => o.key === 'cd-pipeline-uitbreidingen')
 
-	it('carries the stable slug the dashboard\'s Mijn leads card links to', () => {
+	it("carries the stable slug the dashboard's Mijn leads card links to", () => {
 		expect(entry.data.slug).toBe('uitbreidingen-bij-klanten')
 		const created = { id: 'uuid-made-on-install', ...entry.data }
-		expect(findLinkedPipeline([created], 'uitbreidingen-bij-klanten')).toBe('uuid-made-on-install')
+		expect(findLinkedPipeline([created], 'uitbreidingen-bij-klanten')).toBe(
+			'uuid-made-on-install',
+		)
 	})
 
 	it('keeps the link working when the title changes', () => {
-		const renamed = { id: 'uuid-made-on-install', ...entry.data, title: 'Uitbreidingen 2027' }
-		expect(findLinkedPipeline([renamed], 'uitbreidingen-bij-klanten')).toBe('uuid-made-on-install')
+		const renamed = {
+			id: 'uuid-made-on-install',
+			...entry.data,
+			title: 'Uitbreidingen 2027',
+		}
+		expect(findLinkedPipeline([renamed], 'uitbreidingen-bij-klanten')).toBe(
+			'uuid-made-on-install',
+		)
 	})
 
 	it('is a field the pipeline schema declares', () => {
-		const file = fs.readdirSync(path.join(ROOT, 'lib/Settings/register.d')).find((f) => f.endsWith('-pipeline-slug.json'))
-		const schema = read('lib/Settings/register.d/' + file).components.schemas.pipeline
+		const file = fs
+			.readdirSync(path.join(ROOT, 'lib/Settings/register.d'))
+			.find((f) => f.endsWith('-pipeline-slug.json'))
+		const schema = read('lib/Settings/register.d/' + file).components.schemas
+			.pipeline
 		expect(schema.properties.slug.type).toBe('string')
-		expect(new RegExp(schema.properties.slug.pattern).test(entry.data.slug)).toBe(true)
+		expect(
+			new RegExp(schema.properties.slug.pattern).test(entry.data.slug),
+		).toBe(true)
 	})
 })

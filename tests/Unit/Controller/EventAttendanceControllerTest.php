@@ -67,10 +67,11 @@ class EventAttendanceControllerTest extends TestCase {
 	 * @param bool               $signedIn Whether there is a user.
 	 * @param array<int, string> $readable The ids the caller may read.
 	 * @param string             $status   The event's registration status.
+	 * @param mixed              $attended The `attended` request parameter.
 	 *
 	 * @return EventAttendanceController
 	 */
-	private function controller(bool $signedIn = true, array $readable = ['ev-1', 'r-1'], string $status = 'open'): EventAttendanceController {
+	private function controller(bool $signedIn = true, array $readable = ['ev-1', 'r-1'], string $status = 'open', mixed $attended = true): EventAttendanceController {
 		$this->store = new InMemoryListObjectStore(
 			[
 				'campaignEvent' => [['uuid' => 'ev-1', 'campaign' => 'camp-1', 'signupStatus' => $status, 'capacity' => 10]],
@@ -87,8 +88,10 @@ class EventAttendanceControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(($signedIn === true ? $this->createMock(IUser::class) : null));
 
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturn($attended);
 		return new EventAttendanceController(
-			$this->createMock(IRequest::class),
+			$request,
 			new EventRegistrationService($this->store, new TouchpointService($this->store), $time),
 			$this->mails,
 			$reader,
@@ -130,14 +133,14 @@ class EventAttendanceControllerTest extends TestCase {
 	public function testMarkingAttendance(): void {
 		$controller = $this->controller();
 
-		$response = $controller->attendance(id: 'r-1', attended: true);
+		$response = $controller->attendance(id: 'r-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame('attended', $response->getData()['attendance']);
 		$this->assertCount(1, $this->store->rows['touchpoint']);
 
-		$this->assertSame('no-show', $controller->attendance(id: 'r-1', attended: false)->getData()['attendance']);
-		$this->assertCount(1, $this->store->rows['touchpoint']);
+		$this->assertSame('no-show', $this->controller(attended: 'false')->attendance(id: 'r-1')->getData()['attendance']);
+		$this->assertSame([], ($this->store->rows['touchpoint'] ?? []));
 	}//end testMarkingAttendance()
 
 	/**

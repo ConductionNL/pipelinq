@@ -16,7 +16,9 @@ test('pipeline value KPI tile visible on dashboard', async ({ page }) => {
 	// only in the Weighted forecast caption.
 	await page.goto('/apps/pipelinq/operational')
 	await expect(
-		page.locator('#content-vue').getByRole('region', { name: 'Value of the pipeline', exact: true }),
+		page
+			.locator('#content-vue')
+			.getByRole('region', { name: 'Value of the pipeline', exact: true }),
 	).toContainText('€', { timeout: 20000 })
 })
 
@@ -28,7 +30,6 @@ test('pipeline page renders without error', async ({ page }) => {
 	})
 })
 
-// @e2e openspec/specs/pipeline-insights/spec.md#stage-header-shows-total-value
 test('pipeline page main content accessible', async ({ page }) => {
 	await page.goto('/apps/pipelinq/pipeline')
 	await expect(

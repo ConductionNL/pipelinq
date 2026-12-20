@@ -38,16 +38,10 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\BackgroundJob;
 
+use OCA\Pipelinq\Util\CastingPayloadToArray;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Kernel\Contracts\PosBookkeepingServiceInterface;
-use OCA\Pipelinq\Util\CastingPayloadToArray;
-use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\BackgroundJob\TimedJob;
-use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * Daily Z-report generation job.
@@ -65,7 +59,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-06-14-pos-end-of-day-bookkeeping-post/tasks.md#3.1
  */
-class GenerateZReportJob extends TimedJob {
+class GenerateZReportJob extends PosBookkeepingTimedJob {
 	use CastingPayloadToArray;
 
 	/**
@@ -73,27 +67,7 @@ class GenerateZReportJob extends TimedJob {
 	 *
 	 * @var int
 	 */
-	private const INTERVAL = 3600;
-
-	/**
-	 * Constructor.
-	 *
-	 * @param ITimeFactory $time The time factory.
-	 * @param IAppConfig $appConfig The app config.
-	 * @param PosBookkeepingServiceInterface $service The bookkeeping service.
-	 * @param ContainerInterface $container The DI container (for OR ObjectService).
-	 * @param LoggerInterface $logger The logger.
-	 */
-	public function __construct(
-		ITimeFactory $time,
-		private IAppConfig $appConfig,
-		private PosBookkeepingServiceInterface $service,
-		private ContainerInterface $container,
-		private LoggerInterface $logger,
-	) {
-		parent::__construct(time: $time);
-		$this->setInterval(seconds: self::INTERVAL);
-	}//end __construct()
+	protected const INTERVAL = 3600;
 
 	/**
 	 * Run the daily Z-report generation when the configured HH:MM is reached.
@@ -192,18 +166,10 @@ class GenerateZReportJob extends TimedJob {
 	 * @return iterable<mixed> The transactions.
 	 */
 	private function transactionRows(): iterable {
-		try {
-			$rows = (new ConfiguredSchemaRows(container: $this->container, appConfig: $this->appConfig))
-				->rows(schemaKey: 'posTransaction_schema');
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'GenerateZReportJob: failed to enumerate terminals',
-				['exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		return ($rows ?? []);
+		return $this->schemaRows(
+			schemaKey: 'posTransaction_schema',
+			failure: 'GenerateZReportJob: failed to enumerate terminals'
+		);
 	}//end transactionRows()
 
 	/**

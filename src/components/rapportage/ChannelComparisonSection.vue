@@ -20,24 +20,26 @@
 			<thead>
 				<tr>
 					<th
-v-for="column in columns"
+						v-for="column in columns"
 						:key="column.key"
 						scope="col"
 						:aria-sort="ariaSort(column.key)">
 						<button
-type="button"
+							type="button"
 							class="channel-comparison__sort"
 							:data-testid="'channel-sort-' + column.key"
 							@click="sortOn(column.key)">
 							{{ column.label }}
-							<span v-if="sortKey === column.key" aria-hidden="true">{{ sortDescending ? '▼' : '▲' }}</span>
+							<span v-if="sortKey === column.key" aria-hidden="true">{{
+								sortDescending ? '▼' : '▲'
+							}}</span>
 						</button>
 					</th>
 				</tr>
 			</thead>
 			<tbody>
 				<tr
-v-for="row in sortedRows"
+					v-for="row in sortedRows"
 					:key="row.channel"
 					:class="{ 'channel-comparison__row--shifted': row.shifted }"
 					:data-testid="'channel-row-' + row.channel">
@@ -49,26 +51,47 @@ v-for="row in sortedRows"
 					</td>
 					<td>
 						{{ row.total }}
-						<span v-if="row.deltas.total" :class="deltaClass(row.deltas.total)">{{ row.deltas.total.text }}</span>
+						<span
+							v-if="row.deltas.total"
+							:class="deltaClass(row.deltas.total)"
+							>{{ row.deltas.total.text }}</span
+						>
 					</td>
 					<td>
 						{{ row.avgHandlingTime }}
-						<span v-if="row.deltas.handling" :class="deltaClass(row.deltas.handling)">{{ row.deltas.handling.text }}</span>
+						<span
+							v-if="row.deltas.handling"
+							:class="deltaClass(row.deltas.handling)"
+							>{{ row.deltas.handling.text }}</span
+						>
 					</td>
 					<td>
 						{{ row.fcrRate }}%
-						<span v-if="row.deltas.fcr" :class="deltaClass(row.deltas.fcr)">{{ row.deltas.fcr.text }}</span>
+						<span
+							v-if="row.deltas.fcr"
+							:class="deltaClass(row.deltas.fcr)"
+							>{{ row.deltas.fcr.text }}</span
+						>
 					</td>
 					<td :class="'channel-comparison__sla--' + row.slaStatus">
 						{{ row.slaCompliance }}%
-						<span v-if="row.deltas.sla" :class="deltaClass(row.deltas.sla)">{{ row.deltas.sla.text }}</span>
+						<span
+							v-if="row.deltas.sla"
+							:class="deltaClass(row.deltas.sla)"
+							>{{ row.deltas.sla.text }}</span
+						>
 					</td>
 					<td>{{ row.shareText }}</td>
 				</tr>
 			</tbody>
 		</table>
 		<p v-if="channelRows.length > 0" class="channel-comparison__foot">
-			{{ t('pipelinq', 'Every column sorts. A channel whose share moved more than 5 percentage points is highlighted.') }}
+			{{
+				t(
+					'pipelinq',
+					'Every column sorts. A channel whose share moved more than 5 percentage points is highlighted.',
+				)
+			}}
 		</p>
 	</section>
 </template>
@@ -125,9 +148,13 @@ export default {
 				return comparisonRows(data.perChannel ?? {}, {
 					label: channelLabel,
 					color: channelColor,
-					shareText: (share, previous) => previous === null
-						? share + '%'
-						: t('pipelinq', '{share}%, was {previous}%', { share, previous }),
+					shareText: (share, previous) =>
+						previous === null
+							? share + '%'
+							: t('pipelinq', '{share}%, was {previous}%', {
+									share,
+									previous,
+								}),
 				})
 			})
 		},
@@ -163,7 +190,10 @@ export default {
 			if (delta.better === null) {
 				return 'channel-comparison__delta'
 			}
-			return 'channel-comparison__delta channel-comparison__delta--' + (delta.better ? 'better' : 'worse')
+			return (
+				'channel-comparison__delta channel-comparison__delta--'
+				+ (delta.better ? 'better' : 'worse')
+			)
 		},
 	},
 }

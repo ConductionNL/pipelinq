@@ -255,8 +255,12 @@ function routesFromManifest(manifest) {
 	}))
 	// An index page declaring `splitView` opens a row beside the list at a
 	// second address (`<route>/split/:id`); the library builds that record.
-	routes.push(...buildManifestRoutes(manifest, { component: RoutePageRenderer, props: true })
-		.filter((record) => record.meta?.cnSplitOf))
+	routes.push(
+		...buildManifestRoutes(manifest, {
+			component: RoutePageRenderer,
+			props: true,
+		}).filter((record) => record.meta?.cnSplitOf),
+	)
 	// vue-router matches in declaration order, so a param route like `/pos/:id`
 	// would otherwise swallow a static sibling like `/pos/tender-types` on a
 	// direct (non-SPA) load. Manifest page order isn't guaranteed — manifest.d
@@ -273,7 +277,10 @@ function routesFromManifest(manifest) {
 	}
 	// The cash register audit log moved from /kassakoppeling/audit; old links still land.
 	routes.push({ path: '/kassakoppeling/audit', redirect: '/cash-register-audit' })
-	routes.push({ path: '/kassakoppeling/audit/:id', redirect: (to) => `/cash-register-audit/${encodeURIComponent(to.params.id)}` })
+	routes.push({
+		path: '/kassakoppeling/audit/:id',
+		redirect: (to) => `/cash-register-audit/${encodeURIComponent(to.params.id)}`,
+	})
 	// Marketing articles moved to portaliq (marketing-articles-move-to-portaliq):
 	// an old article address opens the article there when portaliq is enabled,
 	// and the dashboard otherwise.
@@ -385,7 +392,12 @@ function mountApp(manifest) {
 Promise.all([
 	initializeStores().catch(() => {}),
 	// The install's own delta (app setting `manifest_delta`) first, then Buildiq's.
-	loadPersistedOverrides(applyInstanceDelta(mergedManifest, loadState('pipelinq', 'manifest_delta', {}))),
+	loadPersistedOverrides(
+		applyInstanceDelta(
+			mergedManifest,
+			loadState('pipelinq', 'manifest_delta', {}),
+		),
+	),
 ]).then(([, manifest]) => {
 	mountApp(manifest)
 })

@@ -228,13 +228,18 @@ export default {
 		 */
 		questionLabel() {
 			const ticket = this.ticket || {}
-			const date = ticket.occurredAt ? formatDate(ticket.occurredAt, { month: 'long', day: 'numeric' }) : ''
+			const date = ticket.occurredAt
+				? formatDate(ticket.occurredAt, { month: 'long', day: 'numeric' })
+				: ''
 			if (!date) {
 				return t('pipelinq', 'The question')
 			}
 			const how = channelAdverb(ticket.channel)
 			return how
-				? t('pipelinq', 'The question, {date} {channel}', { date, channel: how })
+				? t('pipelinq', 'The question, {date} {channel}', {
+						date,
+						channel: how,
+					})
 				: t('pipelinq', 'The question, {date}', { date })
 		},
 
@@ -356,7 +361,10 @@ export default {
 				const current = await store.fetchObject('ticket', this.objectId)
 				// A ticket that is gone is not saved again.
 				const saved = current
-					? await store.saveObject('ticket', this.answeredTicket(current, wait))
+					? await store.saveObject(
+							'ticket',
+							this.answeredTicket(current, wait),
+						)
 					: null
 				if (!saved) {
 					this.fail()

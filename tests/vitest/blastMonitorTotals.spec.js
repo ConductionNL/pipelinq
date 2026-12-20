@@ -12,7 +12,10 @@ import { readFileSync } from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const source = readFileSync(path.resolve(__dirname, '../../src/views/blasts/BlastMonitor.vue'), 'utf8')
+const source = readFileSync(
+	path.resolve(__dirname, '../../src/views/blasts/BlastMonitor.vue'),
+	'utf8',
+)
 
 /**
  * @param {string} selector A selector as written in the style block.
@@ -26,7 +29,9 @@ function rule(selector) {
 
 describe('send monitor totals as stat tiles', () => {
 	it('insets a total 16px 18px', () => {
-		expect(rule('.blast-monitor__card.blast-monitor__total')).toMatch(/padding: 16px 18px;/)
+		expect(rule('.blast-monitor__card.blast-monitor__total')).toMatch(
+			/padding: 16px 18px;/,
+		)
 	})
 
 	it('keeps the cards at 20px 22px', () => {

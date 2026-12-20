@@ -114,6 +114,46 @@ final class QuoteExpiryTest extends TestCase {
 	}//end testRunExpiresAndWarnsOnce()
 
 	/**
+	 * A quote whose check throws is logged and counts for nothing; the next quote is still handled.
+	 *
+	 * @return void
+	 */
+	public function testAFailingCheckIsLoggedAndTheNextQuoteStillRuns(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default=''): string => match ($key) {
+				'register' => 'reg',
+				'salesQuote_schema' => 'quote',
+				default => $default,
+			}
+		);
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('findAll')->willReturn(
+			[
+				['id' => 'q1', 'status' => 'sent', 'number' => 'OFF-1', 'assignee' => 'sanne', 'expiresAt' => '2026-12-10'],
+				['id' => 'q2', 'status' => 'sent', 'number' => 'OFF-2', 'assignee' => 'joost', 'expiresAt' => '2026-12-09'],
+			]
+		);
+
+		$lifecycle = $this->createMock(TransitionEngine::class);
+		$lifecycle->method('transitionAsSystem')->willReturnCallback(
+			static function (string $id): ObjectEntity {
+				if ($id === 'q1') {
+					throw new \RuntimeException('lifecycle down');
+				}
+
+				return new ObjectEntity();
+			}
+		);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('Pipelinq: quote expiry check failed', $this->callback(static fn (array $c): bool => $c['quote'] === 'q1'));
+
+		$expiry = new QuoteExpiry($objects, $config, $this->createMock(NotificationServiceInterface::class), $logger, $lifecycle);
+		$this->assertSame(['expired' => 1, 'warned' => 0], $expiry->run(today: new DateTimeImmutable('2026-12-13')));
+	}//end testAFailingCheckIsLoggedAndTheNextQuoteStillRuns()
+
+	/**
 	 * Without a configured register nothing is read.
 	 *
 	 * @return void

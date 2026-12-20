@@ -26,7 +26,10 @@
 		class="subscriptions-section"
 		:class="{ 'subscriptions-section--card': card }">
 		<template v-if="card" #actions>
-			<NcButton variant="secondary" data-testid="subscriptions-refresh" @click="load">
+			<NcButton
+				variant="secondary"
+				data-testid="subscriptions-refresh"
+				@click="load">
 				<template #icon>
 					<Refresh :size="18" />
 				</template>
@@ -78,7 +81,13 @@
 							v-for="column in columns"
 							:key="column.key"
 							scope="col"
-							:aria-sort="sortKey === column.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'">
+							:aria-sort="
+								sortKey === column.key
+									? sortDir === 'asc'
+										? 'ascending'
+										: 'descending'
+									: 'none'
+							">
 							<span class="subscriptions-section__th">
 								<button
 									type="button"
@@ -86,11 +95,20 @@
 									:data-testid="`subscriptions-sort-${column.key}`"
 									@click="sortBy(column.key)">
 									{{ column.label }}
-									<MenuUp v-if="sortKey === column.key && sortDir === 'desc'" :size="16" />
+									<MenuUp
+										v-if="
+											sortKey === column.key
+											&& sortDir === 'desc'
+										"
+										:size="16" />
 									<MenuDown v-else :size="16" />
 								</button>
 								<NcActions
-									:aria-label="t('pipelinq', 'Filter on {column}', { column: column.label })"
+									:aria-label="
+										t('pipelinq', 'Filter on {column}', {
+											column: column.label,
+										})
+									"
 									:data-testid="`subscriptions-filter-${column.key}`">
 									<template #icon>
 										<FilterOutline :size="16" />
@@ -99,7 +117,9 @@
 										v-for="option in filterOptions(column)"
 										:key="option"
 										:modelValue="isFiltered(column.key, option)"
-										@update:modelValue="toggleFilter(column.key, option, $event)">
+										@update:modelValue="
+											toggleFilter(column.key, option, $event)
+										">
 										{{ option }}
 									</NcActionCheckbox>
 								</NcActions>
@@ -110,8 +130,14 @@
 				<tbody>
 					<tr v-for="row in shownRows" :key="rowKey(row)">
 						<td>
-							<strong class="subscriptions-section__who">{{ subscriberLabel(row) }}</strong>
-							<span v-if="listId && row.name && row.email" class="subscriptions-section__email">{{ row.email }}</span>
+							<strong class="subscriptions-section__who">{{
+								subscriberLabel(row)
+							}}</strong>
+							<span
+								v-if="listId && row.name && row.email"
+								class="subscriptions-section__email"
+								>{{ row.email }}</span
+							>
 						</td>
 						<td>
 							<CnStatusBadge
@@ -121,15 +147,27 @@
 						</td>
 						<td>{{ row.source || '—' }}</td>
 						<td>{{ groundLabel(row.lawfulBasis) }}</td>
-						<td :class="{ 'subscriptions-section__muted': !row.confirmedAt }">
-							{{ row.confirmedAt ? formatDate(row.confirmedAt) : t('pipelinq', 'not yet') }}
+						<td
+							:class="{
+								'subscriptions-section__muted': !row.confirmedAt,
+							}">
+							{{
+								row.confirmedAt
+									? formatDate(row.confirmedAt)
+									: t('pipelinq', 'not yet')
+							}}
 						</td>
 					</tr>
 				</tbody>
 			</table>
 
 			<NcNoteCard v-if="listId" type="info">
-				{{ t('pipelinq', 'An unconfirmed sign-up never gets a blast. The person is only added after opening the confirmation link.') }}
+				{{
+					t(
+						'pipelinq',
+						'An unconfirmed sign-up never gets a blast. The person is only added after opening the confirmation link.',
+					)
+				}}
 			</NcNoteCard>
 
 			<div v-if="contactId" class="subscriptions-section__actions">
@@ -164,7 +202,13 @@
 <script>
 import { CnDetailCard, CnStatusBadge } from '@conduction/nextcloud-vue'
 import { getLanguage } from '@nextcloud/l10n'
-import { NcActionCheckbox, NcActions, NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import {
+	NcActionCheckbox,
+	NcActions,
+	NcButton,
+	NcLoadingIcon,
+	NcNoteCard,
+} from '@nextcloud/vue'
 import AccountGroup from 'vue-material-design-icons/AccountGroup.vue'
 import FilterOutline from 'vue-material-design-icons/FilterOutline.vue'
 import MenuDown from 'vue-material-design-icons/MenuDown.vue'
@@ -176,10 +220,7 @@ import {
 	fetchContactSubscriptions,
 	fetchListSubscriptions,
 } from '../../services/mailingListApi.js'
-import {
-	chipForState,
-	countByState,
-} from '../../services/subscriptionState.js'
+import { chipForState, countByState } from '../../services/subscriptionState.js'
 
 export default {
 	name: 'SubscriptionsSection',
@@ -252,11 +293,40 @@ export default {
 		 */
 		columns() {
 			return [
-				{ key: 'subscriber', label: this.t('pipelinq', 'Subscriber'), text: (row) => this.subscriberLabel(row), sort: (row) => this.subscriberLabel(row).toLowerCase() },
-				{ key: 'state', label: this.t('pipelinq', 'Status'), text: (row) => this.stateLabel(row.state), sort: (row) => this.stateLabel(row.state) },
-				{ key: 'source', label: this.t('pipelinq', 'Source'), text: (row) => row.source || '—', sort: (row) => row.source || '' },
-				{ key: 'ground', label: this.t('pipelinq', 'Ground'), text: (row) => this.groundLabel(row.lawfulBasis), sort: (row) => this.groundLabel(row.lawfulBasis) },
-				{ key: 'confirmed', label: this.t('pipelinq', 'Confirmed'), text: (row) => (row.confirmedAt ? this.formatDate(row.confirmedAt) : this.t('pipelinq', 'not yet')), sort: (row) => row.confirmedAt || '' },
+				{
+					key: 'subscriber',
+					label: this.t('pipelinq', 'Subscriber'),
+					text: (row) => this.subscriberLabel(row),
+					sort: (row) => this.subscriberLabel(row).toLowerCase(),
+				},
+				{
+					key: 'state',
+					label: this.t('pipelinq', 'Status'),
+					text: (row) => this.stateLabel(row.state),
+					sort: (row) => this.stateLabel(row.state),
+				},
+				{
+					key: 'source',
+					label: this.t('pipelinq', 'Source'),
+					text: (row) => row.source || '—',
+					sort: (row) => row.source || '',
+				},
+				{
+					key: 'ground',
+					label: this.t('pipelinq', 'Ground'),
+					text: (row) => this.groundLabel(row.lawfulBasis),
+					sort: (row) => this.groundLabel(row.lawfulBasis),
+				},
+				{
+					key: 'confirmed',
+					label: this.t('pipelinq', 'Confirmed'),
+					text: (row) =>
+						row.confirmedAt
+							? this.formatDate(row.confirmedAt)
+							: this.t('pipelinq', 'not yet'),
+
+					sort: (row) => row.confirmedAt || '',
+				},
 			]
 		},
 
@@ -269,14 +339,24 @@ export default {
 		 */
 		shownRows() {
 			const columns = this.columns
-			let out = this.rows.filter((row) => columns.every((column) => {
-				const chosen = this.filters[column.key]
-				return !chosen || chosen.length === 0 || chosen.includes(column.text(row))
-			}))
+			let out = this.rows.filter((row) =>
+				columns.every((column) => {
+					const chosen = this.filters[column.key]
+					return (
+						!chosen
+						|| chosen.length === 0
+						|| chosen.includes(column.text(row))
+					)
+				}),
+			)
 			const column = columns.find((c) => c.key === this.sortKey)
 			if (column) {
 				const dir = this.sortDir === 'desc' ? -1 : 1
-				out = [...out].sort((a, b) => String(column.sort(a)).localeCompare(String(column.sort(b))) * dir)
+				out = [...out].sort(
+					(a, b) =>
+						String(column.sort(a)).localeCompare(String(column.sort(b)))
+						* dir,
+				)
 			}
 			return out
 		},
@@ -293,7 +373,9 @@ export default {
 			}
 			return {
 				title: this.t('pipelinq', 'Subscribers'),
-				subtitle: this.listId ? this.t('pipelinq', 'Subscribers on this list') : '',
+				subtitle: this.listId
+					? this.t('pipelinq', 'Subscribers on this list')
+					: '',
 			}
 		},
 
@@ -342,7 +424,9 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				await (listId ? this.loadListRows(listId) : this.loadContactRows(contactId))
+				await (listId
+					? this.loadListRows(listId)
+					: this.loadContactRows(contactId))
 			} catch {
 				this.error = this.t(
 					'pipelinq',
@@ -510,7 +594,14 @@ export default {
 		 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-pending-subscription-never-receives-a-blast
 		 */
 		stateVariant(state) {
-			return { pending: 'warning', confirmed: 'success', unsubscribed: 'default', bounced: 'error' }[state] || 'default'
+			return (
+				{
+					pending: 'warning',
+					confirmed: 'success',
+					unsubscribed: 'default',
+					bounced: 'error',
+				}[state] || 'default'
+			)
 		},
 
 		/**
@@ -572,7 +663,11 @@ export default {
 			if (Number.isNaN(date.getTime())) {
 				return String(value).slice(0, 10)
 			}
-			return date.toLocaleDateString(getLanguage(), { day: 'numeric', month: 'short', year: 'numeric' })
+			return date.toLocaleDateString(getLanguage(), {
+				day: 'numeric',
+				month: 'short',
+				year: 'numeric',
+			})
 		},
 	},
 }

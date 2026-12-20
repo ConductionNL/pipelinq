@@ -174,11 +174,18 @@ test.describe('bulk change a field on clients and undo it', () => {
 		await expect(rows).toHaveCount(3, { timeout: 20_000 })
 
 		for (let i = 0; i < 3; i++) {
-			await rows.nth(i).getByRole('checkbox', { name: /select row/i }).check({ force: true })
+			await rows
+				.nth(i)
+				.getByRole('checkbox', { name: /select row/i })
+				.check({ force: true })
 		}
 		// The board look draws the selection as its own bulk band (cn-bulk-band);
 		// the plain look keeps the inline selection strip.
-		await expect(page.getByTestId('cn-selection-strip').or(page.getByTestId('cn-bulk-band'))).toBeVisible()
+		await expect(
+			page
+				.getByTestId('cn-selection-strip')
+				.or(page.getByTestId('cn-bulk-band')),
+		).toBeVisible()
 		await page.getByTestId('cn-bulk-action-change-field').click()
 
 		// The dialog: pick Industry, type Healthcare, preview, confirm.
@@ -189,10 +196,16 @@ test.describe('bulk change a field on clients and undo it', () => {
 		await field.fill('Industry')
 		await page.getByRole('option', { name: 'Industry', exact: true }).click()
 		// NcTextField puts the test id on the <input> itself.
-		await dialog.locator('input[data-testid="bulk-change-value-text"], [data-testid="bulk-change-value-text"] input').fill(NEW_INDUSTRY)
+		await dialog
+			.locator(
+				'input[data-testid="bulk-change-value-text"], [data-testid="bulk-change-value-text"] input',
+			)
+			.fill(NEW_INDUSTRY)
 
 		await dialog.getByTestId('bulk-change-preview').click()
-		await expect(dialog.getByTestId('bulk-change-summary')).toBeVisible({ timeout: 20_000 })
+		await expect(dialog.getByTestId('bulk-change-summary')).toBeVisible({
+			timeout: 20_000,
+		})
 		await expect(dialog.getByTestId('bulk-change-refusal')).toHaveCount(0)
 
 		// Preview writes nothing.
@@ -206,7 +219,9 @@ test.describe('bulk change a field on clients and undo it', () => {
 
 		// The table reads the new value, and so does the register.
 		for (let i = 0; i < 3; i++) {
-			await expect(rows.nth(i)).toContainText(NEW_INDUSTRY, { timeout: 20_000 })
+			await expect(rows.nth(i)).toContainText(NEW_INDUSTRY, {
+				timeout: 20_000,
+			})
 		}
 		for (const id of ids) {
 			expect(await industryOf(page, id)).toEqual([NEW_INDUSTRY])
@@ -214,10 +229,14 @@ test.describe('bulk change a field on clients and undo it', () => {
 
 		// Bulk changes lists the job, newest first, with its field and count.
 		await gotoAppRoute(page, '/bulk-changes')
-		await expect(page.getByRole('heading', { name: 'Bulk changes' })).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: 'Bulk changes' }),
+		).toBeVisible()
 		const listed = page
 			.locator('tr[data-job]')
-			.filter({ has: page.getByRole('cell', { name: 'industry', exact: true }) })
+			.filter({
+				has: page.getByRole('cell', { name: 'industry', exact: true }),
+			})
 			.filter({ has: page.getByRole('cell', { name: '3', exact: true }) })
 			.first()
 		await expect(listed).toBeVisible({ timeout: 20_000 })

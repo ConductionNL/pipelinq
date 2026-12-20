@@ -20,7 +20,16 @@ vi.mock('@nextcloud/vue', () => ({
 		props: { disabled: { type: Boolean, default: false } },
 		emits: ['click'],
 		setup(props, { slots, emit, attrs }) {
-			return () => h('button', { 'data-testid': attrs['data-testid'], disabled: props.disabled, onClick: () => emit('click') }, slots.default?.())
+			return () =>
+				h(
+					'button',
+					{
+						'data-testid': attrs['data-testid'],
+						disabled: props.disabled,
+						onClick: () => emit('click'),
+					},
+					slots.default?.(),
+				)
 		},
 	}),
 }))
@@ -29,16 +38,25 @@ let AdminDeleteConfirm
 
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
-	AdminDeleteConfirm = (await import('../../src/components/admin/AdminDeleteConfirm.vue')).default
+	AdminDeleteConfirm = (
+		await import('../../src/components/admin/AdminDeleteConfirm.vue')
+	).default
 })
 
-function mountIt (props) {
-	return mount(AdminDeleteConfirm, { props, global: { mocks: { t: globalThis.t } } })
+function mountIt(props) {
+	return mount(AdminDeleteConfirm, {
+		props,
+		global: { mocks: { t: globalThis.t } },
+	})
 }
 
 describe('AdminDeleteConfirm', () => {
 	it('names what is deleted and answers Delete or Cancel', async () => {
-		const w = mountIt({ title: 'Delete template', question: 'Delete template "Afspraak"?', confirmTestid: 'x-confirm' })
+		const w = mountIt({
+			title: 'Delete template',
+			question: 'Delete template "Afspraak"?',
+			confirmTestid: 'x-confirm',
+		})
 		const dialog = w.find('[role="alertdialog"]')
 		expect(dialog.attributes('aria-label')).toBe('Delete template')
 		expect(w.text()).toContain('Delete template "Afspraak"?')
@@ -49,8 +67,14 @@ describe('AdminDeleteConfirm', () => {
 	})
 
 	it('cannot be answered while busy', () => {
-		const w = mountIt({ title: 'Delete field', question: 'Counting…', busy: true })
-		expect(w.findAll('button').every((button) => button.element.disabled)).toBe(true)
+		const w = mountIt({
+			title: 'Delete field',
+			question: 'Counting…',
+			busy: true,
+		})
+		expect(w.findAll('button').every((button) => button.element.disabled)).toBe(
+			true,
+		)
 		expect(w.find('[data-testid="admin-confirm-delete"]').exists()).toBe(true)
 	})
 })

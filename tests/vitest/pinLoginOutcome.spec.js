@@ -17,7 +17,9 @@ vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: {} }))
 vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcSelect: {}, NcTextField: {} }))
-vi.mock('../../src/store/modules/posSessionStore.js', () => ({ usePosSessionStore: () => session }))
+vi.mock('../../src/store/modules/posSessionStore.js', () => ({
+	usePosSessionStore: () => session,
+}))
 
 let modal
 
@@ -51,16 +53,27 @@ function ctx(state = {}) {
 
 describe('PinLoginModal.submit lets in', () => {
 	it('a staff member the server opened a session for', async () => {
-		http.post.mockResolvedValue({ data: { session: { staffId: 's1', role: 'cashier' } } })
+		http.post.mockResolvedValue({
+			data: { session: { staffId: 's1', role: 'cashier' } },
+		})
 		const c = ctx()
 		const pending = modal.methods.submit.call(c)
 		expect(c.submitting).toBe(true)
 		expect(c.errorMessage).toBe('')
 		expect(c.lockedUntil).toBe('')
 		await pending
-		expect(http.post).toHaveBeenCalledWith('/apps/pipelinq/api/pos/staff/auth', { staffId: 's1', pin: '1234' })
-		expect(session.openSession).toHaveBeenCalledWith({ staffId: 's1', role: 'cashier' })
-		expect(c.$emit.mock.calls).toEqual([['loginSuccess', { staffId: 's1', role: 'cashier' }], ['close']])
+		expect(http.post).toHaveBeenCalledWith('/apps/pipelinq/api/pos/staff/auth', {
+			staffId: 's1',
+			pin: '1234',
+		})
+		expect(session.openSession).toHaveBeenCalledWith({
+			staffId: 's1',
+			role: 'cashier',
+		})
+		expect(c.$emit.mock.calls).toEqual([
+			['loginSuccess', { staffId: 's1', role: 'cashier' }],
+			['close'],
+		])
 		expect(c.pin).toBe('1234')
 		expect(c.submitting).toBe(false)
 	})
@@ -78,7 +91,12 @@ describe('PinLoginModal.submit refuses', () => {
 	}
 
 	it('an answer without a staff session', async () => {
-		for (const data of [{}, { session: null }, { session: { role: 'x' } }, null]) {
+		for (const data of [
+			{},
+			{ session: null },
+			{ session: { role: 'x' } },
+			null,
+		]) {
 			http.post.mockResolvedValue({ data })
 			const c = ctx()
 			await modal.methods.submit.call(c)
@@ -88,8 +106,10 @@ describe('PinLoginModal.submit refuses', () => {
 		}
 	})
 
-	it('a wrong PIN, with the server\'s message or a general one', async () => {
-		http.post.mockRejectedValue({ response: { status: 403, data: { error: 'PIN onjuist' } } })
+	it("a wrong PIN, with the server's message or a general one", async () => {
+		http.post.mockRejectedValue({
+			response: { status: 403, data: { error: 'PIN onjuist' } },
+		})
 		let c = ctx()
 		await modal.methods.submit.call(c)
 		expect(c.errorMessage).toBe('PIN onjuist')
@@ -103,8 +123,13 @@ describe('PinLoginModal.submit refuses', () => {
 	})
 
 	it('a locked account, in Dutch or English', async () => {
-		for (const error of ['Account geblokkeerd tot 12:00', 'Account LOCKED until noon']) {
-			http.post.mockRejectedValue({ response: { status: 403, data: { error } } })
+		for (const error of [
+			'Account geblokkeerd tot 12:00',
+			'Account LOCKED until noon',
+		]) {
+			http.post.mockRejectedValue({
+				response: { status: 403, data: { error } },
+			})
 			const c = ctx()
 			await modal.methods.submit.call(c)
 			expect(c.lockedUntil).toBe(error)
@@ -113,8 +138,10 @@ describe('PinLoginModal.submit refuses', () => {
 		}
 	})
 
-	it('any other failure, with the server\'s message or a general one', async () => {
-		http.post.mockRejectedValue({ response: { status: 500, data: { error: 'Down' } } })
+	it("any other failure, with the server's message or a general one", async () => {
+		http.post.mockRejectedValue({
+			response: { status: 500, data: { error: 'Down' } },
+		})
 		let c = ctx()
 		await modal.methods.submit.call(c)
 		expect(c.errorMessage).toBe('Down')

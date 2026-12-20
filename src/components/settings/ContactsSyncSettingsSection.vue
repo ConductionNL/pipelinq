@@ -14,7 +14,12 @@
 		id="pipelinq-contacts-sync"
 		:name="t('pipelinq', 'Contacts')">
 		<p class="contacts-sync__description">
-			{{ t('pipelinq', 'Your records in Pipelinq and your Nextcloud addressbook.') }}
+			{{
+				t(
+					'pipelinq',
+					'Your records in Pipelinq and your Nextcloud addressbook.',
+				)
+			}}
 		</p>
 
 		<NcLoadingIcon v-if="loading" :size="24" />
@@ -22,16 +27,42 @@
 		<div v-else class="contacts-sync">
 			<dl class="contacts-sync__facts" data-testid="contacts-sync-status">
 				<dt>{{ t('pipelinq', 'Status') }}</dt>
-				<dd>{{ status.lastRun ? t('pipelinq', 'Synced') : t('pipelinq', 'Not synced yet') }}</dd>
+				<dd>
+					{{
+						status.lastRun
+							? t('pipelinq', 'Synced')
+							: t('pipelinq', 'Not synced yet')
+					}}
+				</dd>
 				<dt>{{ t('pipelinq', 'Linked') }}</dt>
-				<dd>{{ n('pipelinq', '{count} resident, business or contact', '{count} residents, businesses and contacts', status.linked || 0, { count: status.linked }) }}</dd>
+				<dd>
+					{{
+						n(
+							'pipelinq',
+							'{count} resident, business or contact',
+							'{count} residents, businesses and contacts',
+							status.linked || 0,
+							{ count: status.linked },
+						)
+					}}
+				</dd>
 				<dt>{{ t('pipelinq', 'Last time') }}</dt>
 				<dd>{{ lastRunText }}</dd>
 				<dt>{{ t('pipelinq', 'Addressbook') }}</dt>
-				<dd>{{ status.addressBook || t('pipelinq', 'No addressbook to write to') }}</dd>
+				<dd>
+					{{
+						status.addressBook
+						|| t('pipelinq', 'No addressbook to write to')
+					}}
+				</dd>
 			</dl>
 			<p class="contacts-sync__hint">
-				{{ t('pipelinq', 'New cards go here. Other addressbooks are only read.') }}
+				{{
+					t(
+						'pipelinq',
+						'New cards go here. Other addressbooks are only read.',
+					)
+				}}
 			</p>
 
 			<NcCheckboxRadioSwitch
@@ -43,14 +74,23 @@
 				{{ t('pipelinq', 'Write changes back to Nextcloud Contacts') }}
 			</NcCheckboxRadioSwitch>
 			<p class="contacts-sync__hint">
-				{{ t('pipelinq', 'When you save a resident, business or contact, the card gets the change too.') }}
+				{{
+					t(
+						'pipelinq',
+						'When you save a resident, business or contact, the card gets the change too.',
+					)
+				}}
 			</p>
 
 			<NcNoteCard
 				v-if="failedNames.length"
 				type="warning"
 				data-testid="contacts-sync-failed">
-				{{ t('pipelinq', 'Could not be written: {names}', { names: failedNames.join(', ') }) }}
+				{{
+					t('pipelinq', 'Could not be written: {names}', {
+						names: failedNames.join(', '),
+					})
+				}}
 			</NcNoteCard>
 
 			<div class="contacts-sync__actions">
@@ -129,9 +169,18 @@ export default {
 			const when = new Date(run.at)
 			const shown = Number.isNaN(when.getTime())
 				? run.at
-				: when.toLocaleString(getLanguage(), { dateStyle: 'medium', timeStyle: 'short' })
+				: when.toLocaleString(getLanguage(), {
+						dateStyle: 'medium',
+						timeStyle: 'short',
+					})
 			const updated = Number(run.updated) || 0
-			return this.n('pipelinq', '{when}, {count} card updated', '{when}, {count} cards updated', updated, { when: shown, count: updated })
+			return this.n(
+				'pipelinq',
+				'{when}, {count} card updated',
+				'{when}, {count} cards updated',
+				updated,
+				{ when: shown, count: updated },
+			)
 		},
 
 		/**
@@ -141,7 +190,10 @@ export default {
 		 * @spec openspec/specs/contacts-sync/spec.md
 		 */
 		failedNames() {
-			const failed = this.status.lastRun && Array.isArray(this.status.lastRun.failed) ? this.status.lastRun.failed : []
+			const failed =
+				this.status.lastRun && Array.isArray(this.status.lastRun.failed)
+					? this.status.lastRun.failed
+					: []
 			return failed.map((entry) => entry && entry.name).filter((name) => name)
 		},
 	},
@@ -163,7 +215,9 @@ export default {
 				const response = await axios.get(generateUrl(`${BASE}/settings`))
 				this.applyStatus(response.data)
 			} catch {
-				showError(this.t('pipelinq', 'Could not load the contacts settings.'))
+				showError(
+					this.t('pipelinq', 'Could not load the contacts settings.'),
+				)
 			} finally {
 				this.loading = false
 			}
@@ -193,10 +247,14 @@ export default {
 		async setWriteBack(value) {
 			this.saving = true
 			try {
-				const response = await axios.put(generateUrl(`${BASE}/settings`), { writeBack: value === true })
+				const response = await axios.put(generateUrl(`${BASE}/settings`), {
+					writeBack: value === true,
+				})
 				this.applyStatus(response.data)
 			} catch {
-				showError(this.t('pipelinq', 'Could not save the contacts settings.'))
+				showError(
+					this.t('pipelinq', 'Could not save the contacts settings.'),
+				)
 			} finally {
 				this.saving = false
 			}

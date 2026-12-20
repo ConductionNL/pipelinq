@@ -170,7 +170,10 @@ import { lazyComponent } from '@conduction/nextcloud-vue'
 //     kind — same self-fetching-by-props pattern as the sections above. ---
 // --- Store — REMOTE objects, which the object-backed index renderer
 //     cannot address (ADR-080). ---
-import { ProductSupplyCard, ProductTariffsCard } from './components/products/productCards.js'
+import {
+	ProductSupplyCard,
+	ProductTariffsCard,
+} from './components/products/productCards.js'
 import ContactAwareObjectListWidget from './components/widgets/ContactAwareObjectListWidget.js'
 import { sectionWidget } from './components/widgets/sectionWidget.js'
 // --- KCC Werkplek (pipelinq-werkplek-declarative): unified KCC agent workspace
@@ -180,151 +183,579 @@ import { sectionWidget } from './components/widgets/sectionWidget.js'
 //     + single scroll region). One small host widget remains: the header
 //     agent-availability toggle. ---
 import { createWithContact } from './services/contactSyncApi.js'
-import { segmentConditionFields, segmentConditionOperators } from './services/segmentForm.js'
+import {
+	segmentConditionFields,
+	segmentConditionOperators,
+} from './services/segmentForm.js'
 import { moveTicketStatus, ticketStatusTargets } from './utils/ticketBoardMoves.js'
 import { ticketPhoneSearch } from './utils/ticketPhoneSearch.js'
 
 // Every component here loads with the page, widget or dialog that uses it, not
 // with the app: the entry bundle holds the registry, not the components (as dossiq).
-const ClientBillingHandoffSection = lazyComponent(() => import('./components/billing/ClientBillingHandoffSection.vue'), 'ClientBillingHandoffSection')
-const BookingAssignments = lazyComponent(() => import('./components/bookings/BookingAssignments.vue'), 'BookingAssignments')
-const BookingDetailSection = lazyComponent(() => import('./components/bookings/BookingDetailSection.vue'), 'BookingDetailSection')
-const BookingHeaderActions = lazyComponent(() => import('./components/bookings/BookingHeaderActions.vue'), 'BookingHeaderActions')
-const BookingsCard = lazyComponent(() => import('./components/bookings/BookingsCard.vue'), 'BookingsCard')
-const BrpContactPanel = lazyComponent(() => import('./components/BrpContactPanel.vue'), 'BrpContactPanel')
-const ClientOtherDetails = lazyComponent(() => import('./components/ClientOtherDetails.vue'), 'ClientOtherDetails')
-const ClientHistorySummarySection = lazyComponent(() => import('./components/clients/ClientHistorySummarySection.vue'), 'ClientHistorySummarySection')
-const ClientIdentifiersSection = lazyComponent(() => import('./components/clients/ClientIdentifiersSection.vue'), 'ClientIdentifiersSection')
-const ClientRiskSection = lazyComponent(() => import('./components/clients/ClientRiskSection.vue'), 'ClientRiskSection')
-const CommunicationHistory = lazyComponent(() => import('./components/CommunicationHistory.vue'), 'CommunicationHistory')
-const ContactChannelsSection = lazyComponent(() => import('./components/ContactChannelsSection.vue'), 'ContactChannelsSection')
-const ContactLinks = lazyComponent(() => import('./components/ContactLinks.vue'), 'ContactLinks')
-const ContactmomentQuickLog = lazyComponent(() => import('./components/ContactmomentQuickLog.vue'), 'ContactmomentQuickLog')
-const ContactRelationships = lazyComponent(() => import('./components/ContactRelationships.vue'), 'ContactRelationships')
-const ContactsSyncSection = lazyComponent(() => import('./components/ContactsSyncSection.vue'), 'ContactsSyncSection')
-const CustomerReplySection = lazyComponent(() => import('./components/CustomerReplySection.vue'), 'CustomerReplySection')
-const BillingCategoryWidget = lazyComponent(() => import('./components/dashboard/BillingCategoryWidget.vue'), 'BillingCategoryWidget')
-const DossierSnapshotSection = lazyComponent(() => import('./components/DossierSnapshotSection.vue'), 'DossierSnapshotSection')
-const LeadContactRoles = lazyComponent(() => import('./components/LeadContactRoles.vue'), 'LeadContactRoles')
-const LeadExchangeRate = lazyComponent(() => import('./components/leads/LeadExchangeRate.vue'), 'LeadExchangeRate')
-const LogVisitAction = lazyComponent(() => import('./components/LogVisitAction.vue'), 'LogVisitAction')
-const CampaignLandingPageSection = lazyComponent(() => import('./components/marketing/CampaignLandingPageSection.vue'), 'CampaignLandingPageSection')
-const JourneyRunsSection = lazyComponent(() => import('./components/marketing/JourneyRunsSection.vue'), 'JourneyRunsSection')
-const ListSignupFormSection = lazyComponent(() => import('./components/marketing/ListSignupFormSection.vue'), 'ListSignupFormSection')
-const ListSubscriberViewSection = lazyComponent(() => import('./components/marketing/ListSubscriberViewSection.vue'), 'ListSubscriberViewSection')
-const ListPublicPagesSection = lazyComponent(() => import('./components/marketing/ListPublicPagesSection.vue'), 'ListPublicPagesSection')
-const EventParticipantViewSection = lazyComponent(() => import('./components/marketing/EventParticipantViewSection.vue'), 'EventParticipantViewSection')
-const SocialPostHeaderActions = lazyComponent(() => import('./components/marketing/SocialPostHeaderActions.vue'), 'SocialPostHeaderActions')
-const SocialPostVariantsSection = lazyComponent(() => import('./components/marketing/SocialPostVariantsSection.vue'), 'SocialPostVariantsSection')
-const SocialPublicationsSection = lazyComponent(() => import('./components/marketing/SocialPublicationsSection.vue'), 'SocialPublicationsSection')
-const SubscriptionsSection = lazyComponent(() => import('./components/marketing/SubscriptionsSection.vue'), 'SubscriptionsSection')
-const RecordMergesSection = lazyComponent(() => import('./components/merge/RecordMergesSection.vue'), 'RecordMergesSection')
-const PartyContactStrip = lazyComponent(() => import('./components/PartyContactStrip.vue'), 'PartyContactStrip')
-const PartyIndicatorPanel = lazyComponent(() => import('./components/PartyIndicatorPanel.vue'), 'PartyIndicatorPanel')
-const CashShiftDropsWidget = lazyComponent(() => import('./components/pos/CashShiftDropsWidget.vue'), 'CashShiftDropsWidget')
-const PosRefundItemsWidget = lazyComponent(() => import('./components/pos/PosRefundItemsWidget.vue'), 'PosRefundItemsWidget')
-const PosTransactionPaymentWidget = lazyComponent(() => import('./components/pos/PosTransactionPaymentWidget.vue'), 'PosTransactionPaymentWidget')
-const PosTransactionTotalsWidget = lazyComponent(() => import('./components/pos/PosTransactionTotalsWidget.vue'), 'PosTransactionTotalsWidget')
-const ZReportBookkeepingWidget = lazyComponent(() => import('./components/pos/ZReportBookkeepingWidget.vue'), 'ZReportBookkeepingWidget')
-const AgentPerformanceSection = lazyComponent(() => import('./components/rapportage/AgentPerformanceSection.vue'), 'AgentPerformanceSection')
-const ChannelComparisonSection = lazyComponent(() => import('./components/rapportage/ChannelComparisonSection.vue'), 'ChannelComparisonSection')
-const ChannelTrendSection = lazyComponent(() => import('./components/rapportage/ChannelTrendSection.vue'), 'ChannelTrendSection')
-const ChannelDistributionSection = lazyComponent(() => import('./components/rapportage/ChannelDistributionSection.vue'), 'ChannelDistributionSection')
-const LeadAnalyticsSection = lazyComponent(() => import('./components/rapportage/LeadAnalyticsSection.vue'), 'LeadAnalyticsSection')
-const ResidentViewSection = lazyComponent(() => import('./components/ResidentViewSection.vue'), 'ResidentViewSection')
-const RoutingSuggestionSection = lazyComponent(() => import('./components/RoutingSuggestionSection.vue'), 'RoutingSuggestionSection')
-const LeadSignalsSection = lazyComponent(() => import('./components/LeadSignalsSection.vue'), 'LeadSignalsSection')
-const ClientSatisfactionSection = lazyComponent(() => import('./components/satisfaction/ClientSatisfactionSection.vue'), 'ClientSatisfactionSection')
-const SurveyResponseRateWidget = lazyComponent(() => import('./components/satisfaction/SurveyResponseRateWidget.vue'), 'SurveyResponseRateWidget')
-const SegmentEstimate = lazyComponent(() => import('./components/SegmentEstimate.vue'), 'SegmentEstimate')
-const SlaAttainmentBreakdownSection = lazyComponent(() => import('./components/sla/SlaAttainmentBreakdownSection.vue'), 'SlaAttainmentBreakdownSection')
-const TicketConversationSection = lazyComponent(() => import('./components/TicketConversationSection.vue'), 'TicketConversationSection')
-const TicketDecisionRoutes = lazyComponent(() => import('./components/tickets/TicketDecisionRoutes.vue'), 'TicketDecisionRoutes')
-const WooConversionSection = lazyComponent(() => import('./components/WooConversionSection.vue'), 'WooConversionSection')
-const XWikiArticleViewer = lazyComponent(() => import('./components/xwiki/XWikiArticleViewer.vue'), 'XWikiArticleViewer')
-const XWikiSidebarTabComponent = lazyComponent(() => import('./components/xwiki/XWikiSidebarTab.vue'), 'XWikiSidebarTabComponent')
-const XWikiWidgetComponent = lazyComponent(() => import('./components/xwiki/XWikiWidget.vue'), 'XWikiWidgetComponent')
-const BlastWizardDialog = lazyComponent(() => import('./dialogs/BlastWizardDialog.vue'), 'BlastWizardDialog')
-const BrpClientCheckDialog = lazyComponent(() => import('./dialogs/BrpClientCheckDialog.vue'), 'BrpClientCheckDialog')
-const CampaignFormDialog = lazyComponent(() => import('./dialogs/CampaignFormDialog.vue'), 'CampaignFormDialog')
-const ClientCreateDialog = lazyComponent(() => import('./dialogs/ClientCreateDialog.vue'), 'ClientCreateDialog')
-const ContactCreateDialog = lazyComponent(() => import('./dialogs/ContactCreateDialog.vue'), 'ContactCreateDialog')
-const ContactImportDialog = lazyComponent(() => import('./dialogs/ContactImportDialog.vue'), 'ContactImportDialog')
-const ContactLogDialog = lazyComponent(() => import('./dialogs/ContactLogDialog.vue'), 'ContactLogDialog')
-const JourneyFormDialog = lazyComponent(() => import('./dialogs/JourneyFormDialog.vue'), 'JourneyFormDialog')
-const LeadCreateDialog = lazyComponent(() => import('./dialogs/LeadCreateDialog.vue'), 'LeadCreateDialog')
-const LeadEditDialog = lazyComponent(() => import('./dialogs/LeadEditDialog.vue'), 'LeadEditDialog')
-const OrganisationEnrichDialog = lazyComponent(() => import('./dialogs/OrganisationEnrichDialog.vue'), 'OrganisationEnrichDialog')
-const RequestCreateDialog = lazyComponent(() => import('./dialogs/RequestCreateDialog.vue'), 'RequestCreateDialog')
-const TaxAuthorityExportDialog = lazyComponent(() => import('./dialogs/TaxAuthorityExportDialog.vue'), 'TaxAuthorityExportDialog')
-const TemplateFormDialog = lazyComponent(() => import('./dialogs/TemplateFormDialog.vue'), 'TemplateFormDialog')
-const TicketAnswerDialog = lazyComponent(() => import('./dialogs/TicketAnswerDialog.vue'), 'TicketAnswerDialog')
-const TicketCategoryField = lazyComponent(() => import('./components/fields/TicketCategoryField.vue'), 'TicketCategoryField')
-const SkillField = lazyComponent(() => import('./components/fields/SkillField.vue'), 'SkillField')
-const PipelineStageField = lazyComponent(() => import('./components/fields/PipelineStageField.vue'), 'PipelineStageField')
-const BulkChangeFieldModal = lazyComponent(() => import('./modals/BulkChangeFieldModal.vue'), 'BulkChangeFieldModal')
-const BulkFillFromKvkModal = lazyComponent(() => import('./modals/BulkFillFromKvkModal.vue'), 'BulkFillFromKvkModal')
-const ContactCaptureModal = lazyComponent(() => import('./modals/ContactCaptureModal.vue'), 'ContactCaptureModal')
-const EmailReceiptModal = lazyComponent(() => import('./modals/EmailReceiptModal.vue'), 'EmailReceiptModal')
-const LetterFromTemplateModal = lazyComponent(() => import('./modals/LetterFromTemplateModal.vue'), 'LetterFromTemplateModal')
-const LinkSubmissionToClientModal = lazyComponent(() => import('./modals/LinkSubmissionToClientModal.vue'), 'LinkSubmissionToClientModal')
-const PrintReceiptModal = lazyComponent(() => import('./modals/PrintReceiptModal.vue'), 'PrintReceiptModal')
-const SendQuoteModal = lazyComponent(() => import('./modals/SendQuoteModal.vue'), 'SendQuoteModal')
-const RecordAcceptanceModal = lazyComponent(() => import('./modals/RecordAcceptanceModal.vue'), 'RecordAcceptanceModal')
-const LogVisitModal = lazyComponent(() => import('./modals/LogVisitModal.vue'), 'LogVisitModal')
-const SendQuoteReminderModal = lazyComponent(() => import('./modals/SendQuoteReminderModal.vue'), 'SendQuoteReminderModal')
-const SendQuoteForSigningModal = lazyComponent(() => import('./modals/SendQuoteForSigningModal.vue'), 'SendQuoteForSigningModal')
-const WebFormBindingModal = lazyComponent(() => import('./modals/WebFormBindingModal.vue'), 'WebFormBindingModal')
-const WebFormLinkFormsModal = lazyComponent(() => import('./modals/WebFormLinkFormsModal.vue'), 'WebFormLinkFormsModal')
-const WebFormPublishModal = lazyComponent(() => import('./modals/WebFormPublishModal.vue'), 'WebFormPublishModal')
-const PosCustomerSettingsView = lazyComponent(() => import('./views/admin/PosCustomerSettings.vue'), 'PosCustomerSettingsView')
-const BlastMonitorView = lazyComponent(() => import('./views/blasts/BlastMonitor.vue'), 'BlastMonitorView')
-const BlastPerformanceDashboardView = lazyComponent(() => import('./views/blasts/PerformanceDashboard.vue'), 'BlastPerformanceDashboardView')
-const MyBookingLinkView = lazyComponent(() => import('./views/bookings/MyBookingLink.vue'), 'MyBookingLinkView')
-const ResourceDetailView = lazyComponent(() => import('./views/bookings/ResourceDetail.vue'), 'ResourceDetailView')
-const ServiceDetailView = lazyComponent(() => import('./views/bookings/ServiceDetail.vue'), 'ServiceDetailView')
-const BulkChangesView = lazyComponent(() => import('./views/bulk/BulkChanges.vue'), 'BulkChangesView')
-const KccAgentPanelView = lazyComponent(() => import('./views/kcc/KccAgentPanel.vue'), 'KccAgentPanelView')
-const ContractInvoicingSection = lazyComponent(() => import('./views/contracts/ContractInvoicingSection.vue'), 'ContractInvoicingSection')
-const MyWorkWidget = lazyComponent(() => import('./views/dashboard/widgets/MyWorkWidget.vue'), 'MyWorkWidget')
-const NaviAnalyticsWidget = lazyComponent(() => import('./views/dashboard/widgets/NaviAnalyticsWidget.vue'), 'NaviAnalyticsWidget')
-const ReportExportPanel = lazyComponent(() => import('./views/dashboard/widgets/ReportExportPanel.vue'), 'ReportExportPanel')
-const XWikiDashboardWidget = lazyComponent(() => import('./views/dashboard/widgets/XWikiDashboardWidget.vue'), 'XWikiDashboardWidget')
-const ExportDestinationFormView = lazyComponent(() => import('./views/export/ExportDestinationForm.vue'), 'ExportDestinationFormView')
-const ExportDestinationsView = lazyComponent(() => import('./views/export/ExportDestinations.vue'), 'ExportDestinationsView')
-const ExportJobFormView = lazyComponent(() => import('./views/export/ExportJobForm.vue'), 'ExportJobFormView')
-const ExportJobsView = lazyComponent(() => import('./views/export/ExportJobs.vue'), 'ExportJobsView')
-const ExportRunDetailView = lazyComponent(() => import('./views/export/ExportRunDetail.vue'), 'ExportRunDetailView')
-const ExportRunsView = lazyComponent(() => import('./views/export/ExportRuns.vue'), 'ExportRunsView')
-const FeaturesRoadmapView = lazyComponent(() => import('./views/FeaturesRoadmapView.vue'), 'FeaturesRoadmapView')
-const FlowDetailSidebar = lazyComponent(() => import('./views/flows/FlowDetailSidebar.vue'), 'FlowDetailSidebar')
-const ForecastDashboardView = lazyComponent(() => import('./views/forecast/ForecastDashboard.vue'), 'ForecastDashboardView')
-const ForecastTrendView = lazyComponent(() => import('./views/forecast/ForecastTrend.vue'), 'ForecastTrendView')
-const LeadForecastTab = lazyComponent(() => import('./views/leads/LeadForecastTab.vue'), 'LeadForecastTab')
-const LeadListView = lazyComponent(() => import('./views/leads/LeadList.vue'), 'LeadListView')
-const LoyaltyAccountCreationView = lazyComponent(() => import('./views/loyalty/LoyaltyAccountCreation.vue'), 'LoyaltyAccountCreationView')
-const CampaignReportView = lazyComponent(() => import('./views/marketing/CampaignReport.vue'), 'CampaignReportView')
-const CompetitorWatchesView = lazyComponent(() => import('./views/marketing/CompetitorWatches.vue'), 'CompetitorWatchesView')
-const KeywordIntelligenceView = lazyComponent(() => import('./views/marketing/KeywordIntelligence.vue'), 'KeywordIntelligenceView')
-const SearchQueriesView = lazyComponent(() => import('./views/marketing/SearchQueries.vue'), 'SearchQueriesView')
-const WeeklyReviewView = lazyComponent(() => import('./views/marketing/WeeklyReview.vue'), 'WeeklyReviewView')
-const MessagingConversationSection = lazyComponent(() => import('./views/messaging/MessagingConversationSection.vue'), 'MessagingConversationSection')
-const PipelineBoardView = lazyComponent(() => import('./views/pipeline/PipelineBoard.vue'), 'PipelineBoardView')
-const PosRefundFormView = lazyComponent(() => import('./views/pos/PosRefundForm.vue'), 'PosRefundFormView')
-const PosTransactionFormView = lazyComponent(() => import('./views/pos/PosTransactionForm.vue'), 'PosTransactionFormView')
-const ProspectsView = lazyComponent(() => import('./views/prospects/ProspectsView.vue'), 'ProspectsView')
-const LeadAgingWidget = lazyComponent(() => import('./views/rapportage/LeadAgingWidget.vue'), 'LeadAgingWidget')
-const PipelineFunnelWidget = lazyComponent(() => import('./views/rapportage/PipelineFunnelWidget.vue'), 'PipelineFunnelWidget')
-const SourcePerformanceWidget = lazyComponent(() => import('./views/rapportage/SourcePerformanceWidget.vue'), 'SourcePerformanceWidget')
-const WinLossWidget = lazyComponent(() => import('./views/rapportage/WinLossWidget.vue'), 'WinLossWidget')
-const RequestConversionSection = lazyComponent(() => import('./views/requests/RequestConversionSection.vue'), 'RequestConversionSection')
-const RetentionReviewView = lazyComponent(() => import('./views/settings/RetentionReview.vue'), 'RetentionReviewView')
-const SocialAccountsView = lazyComponent(() => import('./views/social/SocialAccountsView.vue'), 'SocialAccountsView')
-const SocialPerformanceView = lazyComponent(() => import('./views/social/SocialPerformanceView.vue'), 'SocialPerformanceView')
-const SocialPostFormView = lazyComponent(() => import('./views/social/SocialPostFormView.vue'), 'SocialPostFormView')
-const MobileTimerView = lazyComponent(() => import('./views/timer/MobileTimer.vue'), 'MobileTimerView')
-const WerkplekClientSelect = lazyComponent(() => import('./views/werkplek/widgets/WerkplekClientSelect.vue'), 'WerkplekClientSelect')
-const WerkplekHeaderActions = lazyComponent(() => import('./views/werkplek/widgets/WerkplekHeaderActions.vue'), 'WerkplekHeaderActions')
+const ClientBillingHandoffSection = lazyComponent(
+	() => import('./components/billing/ClientBillingHandoffSection.vue'),
+	'ClientBillingHandoffSection',
+)
+const BookingAssignments = lazyComponent(
+	() => import('./components/bookings/BookingAssignments.vue'),
+	'BookingAssignments',
+)
+const BookingDetailSection = lazyComponent(
+	() => import('./components/bookings/BookingDetailSection.vue'),
+	'BookingDetailSection',
+)
+const BookingHeaderActions = lazyComponent(
+	() => import('./components/bookings/BookingHeaderActions.vue'),
+	'BookingHeaderActions',
+)
+const BookingsCard = lazyComponent(
+	() => import('./components/bookings/BookingsCard.vue'),
+	'BookingsCard',
+)
+const BrpContactPanel = lazyComponent(
+	() => import('./components/BrpContactPanel.vue'),
+	'BrpContactPanel',
+)
+const ClientOtherDetails = lazyComponent(
+	() => import('./components/ClientOtherDetails.vue'),
+	'ClientOtherDetails',
+)
+const ClientHistorySummarySection = lazyComponent(
+	() => import('./components/clients/ClientHistorySummarySection.vue'),
+	'ClientHistorySummarySection',
+)
+const ClientIdentifiersSection = lazyComponent(
+	() => import('./components/clients/ClientIdentifiersSection.vue'),
+	'ClientIdentifiersSection',
+)
+const ClientRiskSection = lazyComponent(
+	() => import('./components/clients/ClientRiskSection.vue'),
+	'ClientRiskSection',
+)
+const CommunicationHistory = lazyComponent(
+	() => import('./components/CommunicationHistory.vue'),
+	'CommunicationHistory',
+)
+const ContactChannelsSection = lazyComponent(
+	() => import('./components/ContactChannelsSection.vue'),
+	'ContactChannelsSection',
+)
+const ContactLinks = lazyComponent(
+	() => import('./components/ContactLinks.vue'),
+	'ContactLinks',
+)
+const ContactmomentQuickLog = lazyComponent(
+	() => import('./components/ContactmomentQuickLog.vue'),
+	'ContactmomentQuickLog',
+)
+const ContactRelationships = lazyComponent(
+	() => import('./components/ContactRelationships.vue'),
+	'ContactRelationships',
+)
+const ContactsSyncSection = lazyComponent(
+	() => import('./components/ContactsSyncSection.vue'),
+	'ContactsSyncSection',
+)
+const CustomerReplySection = lazyComponent(
+	() => import('./components/CustomerReplySection.vue'),
+	'CustomerReplySection',
+)
+const BillingCategoryWidget = lazyComponent(
+	() => import('./components/dashboard/BillingCategoryWidget.vue'),
+	'BillingCategoryWidget',
+)
+const DossierSnapshotSection = lazyComponent(
+	() => import('./components/DossierSnapshotSection.vue'),
+	'DossierSnapshotSection',
+)
+const LeadContactRoles = lazyComponent(
+	() => import('./components/LeadContactRoles.vue'),
+	'LeadContactRoles',
+)
+const LeadExchangeRate = lazyComponent(
+	() => import('./components/leads/LeadExchangeRate.vue'),
+	'LeadExchangeRate',
+)
+const LogVisitAction = lazyComponent(
+	() => import('./components/LogVisitAction.vue'),
+	'LogVisitAction',
+)
+const CampaignLandingPageSection = lazyComponent(
+	() => import('./components/marketing/CampaignLandingPageSection.vue'),
+	'CampaignLandingPageSection',
+)
+const JourneyRunsSection = lazyComponent(
+	() => import('./components/marketing/JourneyRunsSection.vue'),
+	'JourneyRunsSection',
+)
+const ListSignupFormSection = lazyComponent(
+	() => import('./components/marketing/ListSignupFormSection.vue'),
+	'ListSignupFormSection',
+)
+const ListSubscriberViewSection = lazyComponent(
+	() => import('./components/marketing/ListSubscriberViewSection.vue'),
+	'ListSubscriberViewSection',
+)
+const ListPublicPagesSection = lazyComponent(
+	() => import('./components/marketing/ListPublicPagesSection.vue'),
+	'ListPublicPagesSection',
+)
+const EventParticipantViewSection = lazyComponent(
+	() => import('./components/marketing/EventParticipantViewSection.vue'),
+	'EventParticipantViewSection',
+)
+const SocialPostHeaderActions = lazyComponent(
+	() => import('./components/marketing/SocialPostHeaderActions.vue'),
+	'SocialPostHeaderActions',
+)
+const SocialPostVariantsSection = lazyComponent(
+	() => import('./components/marketing/SocialPostVariantsSection.vue'),
+	'SocialPostVariantsSection',
+)
+const SocialPublicationsSection = lazyComponent(
+	() => import('./components/marketing/SocialPublicationsSection.vue'),
+	'SocialPublicationsSection',
+)
+const SubscriptionsSection = lazyComponent(
+	() => import('./components/marketing/SubscriptionsSection.vue'),
+	'SubscriptionsSection',
+)
+const RecordMergesSection = lazyComponent(
+	() => import('./components/merge/RecordMergesSection.vue'),
+	'RecordMergesSection',
+)
+const PartyContactStrip = lazyComponent(
+	() => import('./components/PartyContactStrip.vue'),
+	'PartyContactStrip',
+)
+const PartyIndicatorPanel = lazyComponent(
+	() => import('./components/PartyIndicatorPanel.vue'),
+	'PartyIndicatorPanel',
+)
+const CashShiftDropsWidget = lazyComponent(
+	() => import('./components/pos/CashShiftDropsWidget.vue'),
+	'CashShiftDropsWidget',
+)
+const PosRefundItemsWidget = lazyComponent(
+	() => import('./components/pos/PosRefundItemsWidget.vue'),
+	'PosRefundItemsWidget',
+)
+const PosTransactionPaymentWidget = lazyComponent(
+	() => import('./components/pos/PosTransactionPaymentWidget.vue'),
+	'PosTransactionPaymentWidget',
+)
+const PosTransactionTotalsWidget = lazyComponent(
+	() => import('./components/pos/PosTransactionTotalsWidget.vue'),
+	'PosTransactionTotalsWidget',
+)
+const ZReportBookkeepingWidget = lazyComponent(
+	() => import('./components/pos/ZReportBookkeepingWidget.vue'),
+	'ZReportBookkeepingWidget',
+)
+const AgentPerformanceSection = lazyComponent(
+	() => import('./components/rapportage/AgentPerformanceSection.vue'),
+	'AgentPerformanceSection',
+)
+const ChannelComparisonSection = lazyComponent(
+	() => import('./components/rapportage/ChannelComparisonSection.vue'),
+	'ChannelComparisonSection',
+)
+const ChannelTrendSection = lazyComponent(
+	() => import('./components/rapportage/ChannelTrendSection.vue'),
+	'ChannelTrendSection',
+)
+const ChannelDistributionSection = lazyComponent(
+	() => import('./components/rapportage/ChannelDistributionSection.vue'),
+	'ChannelDistributionSection',
+)
+const LeadAnalyticsSection = lazyComponent(
+	() => import('./components/rapportage/LeadAnalyticsSection.vue'),
+	'LeadAnalyticsSection',
+)
+const ResidentViewSection = lazyComponent(
+	() => import('./components/ResidentViewSection.vue'),
+	'ResidentViewSection',
+)
+const RoutingSuggestionSection = lazyComponent(
+	() => import('./components/RoutingSuggestionSection.vue'),
+	'RoutingSuggestionSection',
+)
+const LeadSignalsSection = lazyComponent(
+	() => import('./components/LeadSignalsSection.vue'),
+	'LeadSignalsSection',
+)
+const ClientSatisfactionSection = lazyComponent(
+	() => import('./components/satisfaction/ClientSatisfactionSection.vue'),
+	'ClientSatisfactionSection',
+)
+const SurveyResponseRateWidget = lazyComponent(
+	() => import('./components/satisfaction/SurveyResponseRateWidget.vue'),
+	'SurveyResponseRateWidget',
+)
+const SegmentEstimate = lazyComponent(
+	() => import('./components/SegmentEstimate.vue'),
+	'SegmentEstimate',
+)
+const SlaAttainmentBreakdownSection = lazyComponent(
+	() => import('./components/sla/SlaAttainmentBreakdownSection.vue'),
+	'SlaAttainmentBreakdownSection',
+)
+const TicketConversationSection = lazyComponent(
+	() => import('./components/TicketConversationSection.vue'),
+	'TicketConversationSection',
+)
+const TicketDecisionRoutes = lazyComponent(
+	() => import('./components/tickets/TicketDecisionRoutes.vue'),
+	'TicketDecisionRoutes',
+)
+const QuestionConversionSection = lazyComponent(
+	() => import('./components/QuestionConversionSection.vue'),
+	'QuestionConversionSection',
+)
+const XWikiArticleViewer = lazyComponent(
+	() => import('./components/xwiki/XWikiArticleViewer.vue'),
+	'XWikiArticleViewer',
+)
+const XWikiSidebarTabComponent = lazyComponent(
+	() => import('./components/xwiki/XWikiSidebarTab.vue'),
+	'XWikiSidebarTabComponent',
+)
+const XWikiWidgetComponent = lazyComponent(
+	() => import('./components/xwiki/XWikiWidget.vue'),
+	'XWikiWidgetComponent',
+)
+const BlastWizardDialog = lazyComponent(
+	() => import('./dialogs/BlastWizardDialog.vue'),
+	'BlastWizardDialog',
+)
+const BrpClientCheckDialog = lazyComponent(
+	() => import('./dialogs/BrpClientCheckDialog.vue'),
+	'BrpClientCheckDialog',
+)
+const CampaignFormDialog = lazyComponent(
+	() => import('./dialogs/CampaignFormDialog.vue'),
+	'CampaignFormDialog',
+)
+const ClientCreateDialog = lazyComponent(
+	() => import('./dialogs/ClientCreateDialog.vue'),
+	'ClientCreateDialog',
+)
+const ContactCreateDialog = lazyComponent(
+	() => import('./dialogs/ContactCreateDialog.vue'),
+	'ContactCreateDialog',
+)
+const ContactImportDialog = lazyComponent(
+	() => import('./dialogs/ContactImportDialog.vue'),
+	'ContactImportDialog',
+)
+const ContactLogDialog = lazyComponent(
+	() => import('./dialogs/ContactLogDialog.vue'),
+	'ContactLogDialog',
+)
+const JourneyFormDialog = lazyComponent(
+	() => import('./dialogs/JourneyFormDialog.vue'),
+	'JourneyFormDialog',
+)
+const LeadCreateDialog = lazyComponent(
+	() => import('./dialogs/LeadCreateDialog.vue'),
+	'LeadCreateDialog',
+)
+const LeadEditDialog = lazyComponent(
+	() => import('./dialogs/LeadEditDialog.vue'),
+	'LeadEditDialog',
+)
+const OrganisationEnrichDialog = lazyComponent(
+	() => import('./dialogs/OrganisationEnrichDialog.vue'),
+	'OrganisationEnrichDialog',
+)
+const PortalAccountDialog = lazyComponent(
+	() => import('./dialogs/PortalAccountDialog.vue'),
+	'PortalAccountDialog',
+)
+const DeleteClientDialog = lazyComponent(
+	() => import('./dialogs/DeleteClientDialog.vue'),
+	'DeleteClientDialog',
+)
+const RequestCreateDialog = lazyComponent(
+	() => import('./dialogs/RequestCreateDialog.vue'),
+	'RequestCreateDialog',
+)
+const TaxAuthorityExportDialog = lazyComponent(
+	() => import('./dialogs/TaxAuthorityExportDialog.vue'),
+	'TaxAuthorityExportDialog',
+)
+const TemplateFormDialog = lazyComponent(
+	() => import('./dialogs/TemplateFormDialog.vue'),
+	'TemplateFormDialog',
+)
+const TicketAnswerDialog = lazyComponent(
+	() => import('./dialogs/TicketAnswerDialog.vue'),
+	'TicketAnswerDialog',
+)
+const TicketCategoryField = lazyComponent(
+	() => import('./components/fields/TicketCategoryField.vue'),
+	'TicketCategoryField',
+)
+const SkillField = lazyComponent(
+	() => import('./components/fields/SkillField.vue'),
+	'SkillField',
+)
+const PipelineStageField = lazyComponent(
+	() => import('./components/fields/PipelineStageField.vue'),
+	'PipelineStageField',
+)
+const BulkChangeFieldModal = lazyComponent(
+	() => import('./modals/BulkChangeFieldModal.vue'),
+	'BulkChangeFieldModal',
+)
+const BulkFillFromKvkModal = lazyComponent(
+	() => import('./modals/BulkFillFromKvkModal.vue'),
+	'BulkFillFromKvkModal',
+)
+const ContactCaptureModal = lazyComponent(
+	() => import('./modals/ContactCaptureModal.vue'),
+	'ContactCaptureModal',
+)
+const EmailReceiptModal = lazyComponent(
+	() => import('./modals/EmailReceiptModal.vue'),
+	'EmailReceiptModal',
+)
+const LetterFromTemplateModal = lazyComponent(
+	() => import('./modals/LetterFromTemplateModal.vue'),
+	'LetterFromTemplateModal',
+)
+const LinkSubmissionToClientModal = lazyComponent(
+	() => import('./modals/LinkSubmissionToClientModal.vue'),
+	'LinkSubmissionToClientModal',
+)
+const PrintReceiptModal = lazyComponent(
+	() => import('./modals/PrintReceiptModal.vue'),
+	'PrintReceiptModal',
+)
+const SendQuoteModal = lazyComponent(
+	() => import('./modals/SendQuoteModal.vue'),
+	'SendQuoteModal',
+)
+const RecordAcceptanceModal = lazyComponent(
+	() => import('./modals/RecordAcceptanceModal.vue'),
+	'RecordAcceptanceModal',
+)
+const LogVisitModal = lazyComponent(
+	() => import('./modals/LogVisitModal.vue'),
+	'LogVisitModal',
+)
+const SendQuoteReminderModal = lazyComponent(
+	() => import('./modals/SendQuoteReminderModal.vue'),
+	'SendQuoteReminderModal',
+)
+const SendQuoteForSigningModal = lazyComponent(
+	() => import('./modals/SendQuoteForSigningModal.vue'),
+	'SendQuoteForSigningModal',
+)
+const WebFormBindingModal = lazyComponent(
+	() => import('./modals/WebFormBindingModal.vue'),
+	'WebFormBindingModal',
+)
+const WebFormLinkFormsModal = lazyComponent(
+	() => import('./modals/WebFormLinkFormsModal.vue'),
+	'WebFormLinkFormsModal',
+)
+const WebFormPublishModal = lazyComponent(
+	() => import('./modals/WebFormPublishModal.vue'),
+	'WebFormPublishModal',
+)
+const PosCustomerSettingsView = lazyComponent(
+	() => import('./views/admin/PosCustomerSettings.vue'),
+	'PosCustomerSettingsView',
+)
+const BlastMonitorView = lazyComponent(
+	() => import('./views/blasts/BlastMonitor.vue'),
+	'BlastMonitorView',
+)
+const BlastPerformanceDashboardView = lazyComponent(
+	() => import('./views/blasts/PerformanceDashboard.vue'),
+	'BlastPerformanceDashboardView',
+)
+const MyBookingLinkView = lazyComponent(
+	() => import('./views/bookings/MyBookingLink.vue'),
+	'MyBookingLinkView',
+)
+const ResourceDetailView = lazyComponent(
+	() => import('./views/bookings/ResourceDetail.vue'),
+	'ResourceDetailView',
+)
+const ServiceDetailView = lazyComponent(
+	() => import('./views/bookings/ServiceDetail.vue'),
+	'ServiceDetailView',
+)
+const BulkChangesView = lazyComponent(
+	() => import('./views/bulk/BulkChanges.vue'),
+	'BulkChangesView',
+)
+const KccAgentPanelView = lazyComponent(
+	() => import('./views/kcc/KccAgentPanel.vue'),
+	'KccAgentPanelView',
+)
+const ContractInvoicingSection = lazyComponent(
+	() => import('./views/contracts/ContractInvoicingSection.vue'),
+	'ContractInvoicingSection',
+)
+const MyWorkWidget = lazyComponent(
+	() => import('./views/dashboard/widgets/MyWorkWidget.vue'),
+	'MyWorkWidget',
+)
+const NaviAnalyticsWidget = lazyComponent(
+	() => import('./views/dashboard/widgets/NaviAnalyticsWidget.vue'),
+	'NaviAnalyticsWidget',
+)
+const ReportExportPanel = lazyComponent(
+	() => import('./views/dashboard/widgets/ReportExportPanel.vue'),
+	'ReportExportPanel',
+)
+const XWikiDashboardWidget = lazyComponent(
+	() => import('./views/dashboard/widgets/XWikiDashboardWidget.vue'),
+	'XWikiDashboardWidget',
+)
+const ExportDestinationFormView = lazyComponent(
+	() => import('./views/export/ExportDestinationForm.vue'),
+	'ExportDestinationFormView',
+)
+const ExportDestinationsView = lazyComponent(
+	() => import('./views/export/ExportDestinations.vue'),
+	'ExportDestinationsView',
+)
+const ExportJobFormView = lazyComponent(
+	() => import('./views/export/ExportJobForm.vue'),
+	'ExportJobFormView',
+)
+const ExportJobsView = lazyComponent(
+	() => import('./views/export/ExportJobs.vue'),
+	'ExportJobsView',
+)
+const ExportRunDetailView = lazyComponent(
+	() => import('./views/export/ExportRunDetail.vue'),
+	'ExportRunDetailView',
+)
+const ExportRunsView = lazyComponent(
+	() => import('./views/export/ExportRuns.vue'),
+	'ExportRunsView',
+)
+const FeaturesRoadmapView = lazyComponent(
+	() => import('./views/FeaturesRoadmapView.vue'),
+	'FeaturesRoadmapView',
+)
+const FlowDetailSidebar = lazyComponent(
+	() => import('./views/flows/FlowDetailSidebar.vue'),
+	'FlowDetailSidebar',
+)
+const ForecastDashboardView = lazyComponent(
+	() => import('./views/forecast/ForecastDashboard.vue'),
+	'ForecastDashboardView',
+)
+const ForecastTrendView = lazyComponent(
+	() => import('./views/forecast/ForecastTrend.vue'),
+	'ForecastTrendView',
+)
+const LeadForecastTab = lazyComponent(
+	() => import('./views/leads/LeadForecastTab.vue'),
+	'LeadForecastTab',
+)
+const LeadListView = lazyComponent(
+	() => import('./views/leads/LeadList.vue'),
+	'LeadListView',
+)
+const LoyaltyAccountCreationView = lazyComponent(
+	() => import('./views/loyalty/LoyaltyAccountCreation.vue'),
+	'LoyaltyAccountCreationView',
+)
+const CampaignReportView = lazyComponent(
+	() => import('./views/marketing/CampaignReport.vue'),
+	'CampaignReportView',
+)
+const CompetitorWatchesView = lazyComponent(
+	() => import('./views/marketing/CompetitorWatches.vue'),
+	'CompetitorWatchesView',
+)
+const KeywordIntelligenceView = lazyComponent(
+	() => import('./views/marketing/KeywordIntelligence.vue'),
+	'KeywordIntelligenceView',
+)
+const SearchQueriesView = lazyComponent(
+	() => import('./views/marketing/SearchQueries.vue'),
+	'SearchQueriesView',
+)
+const WeeklyReviewView = lazyComponent(
+	() => import('./views/marketing/WeeklyReview.vue'),
+	'WeeklyReviewView',
+)
+const MessagingConversationSection = lazyComponent(
+	() => import('./views/messaging/MessagingConversationSection.vue'),
+	'MessagingConversationSection',
+)
+const PipelineBoardView = lazyComponent(
+	() => import('./views/pipeline/PipelineBoard.vue'),
+	'PipelineBoardView',
+)
+const PosRefundFormView = lazyComponent(
+	() => import('./views/pos/PosRefundForm.vue'),
+	'PosRefundFormView',
+)
+const PosTransactionFormView = lazyComponent(
+	() => import('./views/pos/PosTransactionForm.vue'),
+	'PosTransactionFormView',
+)
+const ProspectsView = lazyComponent(
+	() => import('./views/prospects/ProspectsView.vue'),
+	'ProspectsView',
+)
+const LeadAgingWidget = lazyComponent(
+	() => import('./views/rapportage/LeadAgingWidget.vue'),
+	'LeadAgingWidget',
+)
+const PipelineFunnelWidget = lazyComponent(
+	() => import('./views/rapportage/PipelineFunnelWidget.vue'),
+	'PipelineFunnelWidget',
+)
+const SourcePerformanceWidget = lazyComponent(
+	() => import('./views/rapportage/SourcePerformanceWidget.vue'),
+	'SourcePerformanceWidget',
+)
+const WinLossWidget = lazyComponent(
+	() => import('./views/rapportage/WinLossWidget.vue'),
+	'WinLossWidget',
+)
+const RequestConversionSection = lazyComponent(
+	() => import('./views/requests/RequestConversionSection.vue'),
+	'RequestConversionSection',
+)
+const RetentionReviewView = lazyComponent(
+	() => import('./views/settings/RetentionReview.vue'),
+	'RetentionReviewView',
+)
+const SocialAccountsView = lazyComponent(
+	() => import('./views/social/SocialAccountsView.vue'),
+	'SocialAccountsView',
+)
+const SocialPerformanceView = lazyComponent(
+	() => import('./views/social/SocialPerformanceView.vue'),
+	'SocialPerformanceView',
+)
+const SocialPostFormView = lazyComponent(
+	() => import('./views/social/SocialPostFormView.vue'),
+	'SocialPostFormView',
+)
+const MobileTimerView = lazyComponent(
+	() => import('./views/timer/MobileTimer.vue'),
+	'MobileTimerView',
+)
+const WerkplekClientSelect = lazyComponent(
+	() => import('./views/werkplek/widgets/WerkplekClientSelect.vue'),
+	'WerkplekClientSelect',
+)
+const WerkplekHeaderActions = lazyComponent(
+	() => import('./views/werkplek/widgets/WerkplekHeaderActions.vue'),
+	'WerkplekHeaderActions',
+)
 
 /*
  * Grid metadata required for every kind:"widget" entry by the ADR-036
@@ -414,7 +845,7 @@ const registry = {
 	ChannelComparisonSection: {
 		kind: 'section',
 		component: ChannelComparisonSection,
-		_note: "In-body per-channel comparison table for the declarative ChannelAnalyticsView dashboard (no headline KPIs): contacts, handling time, resolved first time, SLA met and share, each against the period before. Reads @workspace.period and self-fetches the perChannel of /api/rapportage/channels.",
+		_note: 'In-body per-channel comparison table for the declarative ChannelAnalyticsView dashboard (no headline KPIs): contacts, handling time, resolved first time, SLA met and share, each against the period before. Reads @workspace.period and self-fetches the perChannel of /api/rapportage/channels.',
 	},
 	ChannelTrendSection: {
 		kind: 'section',
@@ -563,7 +994,7 @@ const registry = {
 		kind: 'widget',
 		component: ZReportBookkeepingWidget,
 		...PANEL_WIDGET_META,
-		_note: 'ZReportDetail grid widget, board PqZReport\'s Boekhouding card: the shillinq bookkeeping status and journal entry id, the manager-gated, idempotent pass-on-again action (POST /api/pos-bookkeeping/post) and the VAT and payment-method breakdowns (arrays on the Z-report, not child records). The GL journal itself is owned by shillinq (pipelinq-bookkeeping-to-shillinq).',
+		_note: "ZReportDetail grid widget, board PqZReport's Boekhouding card: the shillinq bookkeeping status and journal entry id, the manager-gated, idempotent pass-on-again action (POST /api/pos-bookkeeping/post) and the VAT and payment-method breakdowns (arrays on the Z-report, not child records). The GL journal itself is owned by shillinq (pipelinq-bookkeeping-to-shillinq).",
 	},
 	PosCustomerSettingsView: {
 		kind: 'page',
@@ -622,25 +1053,45 @@ const registry = {
 	},
 	ListSignupFormWidget: {
 		kind: 'widget',
-		component: sectionWidget('ListSignupFormWidget', ListSignupFormSection, ({ objectId }) => ({ listId: objectId }), { card: true }),
+		component: sectionWidget(
+			'ListSignupFormWidget',
+			ListSignupFormSection,
+			({ objectId }) => ({ listId: objectId }),
+			{ card: true },
+		),
 		...PANEL_WIDGET_META,
 		_note: 'The embed code of a mailing list sign-up form, posting to the public subscribe endpoint, with a copy button. Side card on MailingListDetail (PqMailingList).',
 	},
 	ListSubscriberViewWidget: {
 		kind: 'widget',
-		component: sectionWidget('ListSubscriberViewWidget', ListSubscriberViewSection, ({ objectId }) => ({ listId: objectId }), { card: true }),
+		component: sectionWidget(
+			'ListSubscriberViewWidget',
+			ListSubscriberViewSection,
+			({ objectId }) => ({ listId: objectId }),
+			{ card: true },
+		),
 		...PANEL_WIDGET_META,
 		_note: 'A still preview of the preference centre a subscriber reaches from every message, with the published lists. Side card on MailingListDetail (PqMailingList).',
 	},
 	EventParticipantViewWidget: {
 		kind: 'widget',
-		component: sectionWidget('EventParticipantViewWidget', EventParticipantViewSection, ({ objectData }) => ({ event: objectData }), { card: false }),
+		component: sectionWidget(
+			'EventParticipantViewWidget',
+			EventParticipantViewSection,
+			({ objectData }) => ({ event: objectData }),
+			{ card: false },
+		),
 		...PANEL_WIDGET_META,
 		_note: 'What an attendee of a campaign event gets: the confirmation mail, when the reminder follows and the page the cancel link opens. Full-width note above the figures on CampaignEventDetail (PqEvent).',
 	},
 	ListPublicPagesWidget: {
 		kind: 'widget',
-		component: sectionWidget('ListPublicPagesWidget', ListPublicPagesSection, ({ objectData }) => ({ listName: String(objectData?.name ?? '') }), { card: true }),
+		component: sectionWidget(
+			'ListPublicPagesWidget',
+			ListPublicPagesSection,
+			({ objectData }) => ({ listName: String(objectData?.name ?? '') }),
+			{ card: true },
+		),
 		...PANEL_WIDGET_META,
 		_note: 'Still previews of the four public pages of a mailing list (check your mail, confirmed, unsubscribe, link expired), reached without signing in through the links in the mails. Side card on MailingListDetail (PqMailingList).',
 	},
@@ -670,7 +1121,10 @@ const registry = {
 		component: sectionWidget(
 			'SocialPostVariantsWidget',
 			SocialPostVariantsSection,
-			({ objectId }) => ({ postId: String(objectId || ''), hideApprovals: true }),
+			({ objectId }) => ({
+				postId: String(objectId || ''),
+				hideApprovals: true,
+			}),
 			{ card: true },
 		),
 		...PANEL_WIDGET_META,
@@ -826,7 +1280,7 @@ const registry = {
 			{ card: true },
 		),
 		...PANEL_WIDGET_META,
-		_note: 'The deal value in the client\'s currency, the converted value and the rate with its source and date (PqLead, pipeline-live-exchange-rates). The server resolves the rate: override, shillinq, then the hand-kept table.',
+		_note: "The deal value in the client's currency, the converted value and the rate with its source and date (PqLead, pipeline-live-exchange-rates). The server resolves the rate: override, shillinq, then the hand-kept table.",
 	},
 	TicketDecisionRoutesWidget: {
 		kind: 'widget',
@@ -870,11 +1324,11 @@ const registry = {
 		kind: 'widget',
 		component: sectionWidget(
 			'WooConversionWidget',
-			WooConversionSection,
+			QuestionConversionSection,
 			({ objectId }) => ({ objectId }),
 		),
 		...PANEL_WIDGET_META,
-		_note: 'WooConversionSection as a tab widget.',
+		_note: 'QuestionConversionSection as a tab widget.',
 	},
 	RequestConversionWidget: {
 		kind: 'widget',
@@ -915,7 +1369,7 @@ const registry = {
 			{ card: true },
 		),
 		...PANEL_WIDGET_META,
-		_note: 'The record\'s card in Nextcloud Contacts: synced or not, its address book, its last change, and Update in Contacts (write-back). Side card on ContactDetail (PqContactPerson).',
+		_note: "The record's card in Nextcloud Contacts: synced or not, its address book, its last change, and Update in Contacts (write-back). Side card on ContactDetail (PqContactPerson).",
 	},
 	ContactChannelsWidget: {
 		kind: 'widget',
@@ -995,12 +1449,12 @@ const registry = {
 	ClientIdentifiersSection: {
 		kind: 'section',
 		component: ClientIdentifiersSection,
-		_note: 'The organisation\'s official numbers (clients-registry-numbers-and-enrichment, D5): KvK, RSIN, VAT, DUNS and OIN with the status, date and source of the last register check, an Add form and Check on a KvK or VAT number (POST /api/clients/{id}/identifiers/check). Reads `identifiers` off the client (`@object.identifiers`) and saves the list through OpenRegister, which refuses a malformed number (ClientIdentifierFormatGuard).',
+		_note: "The organisation's official numbers (clients-registry-numbers-and-enrichment, D5): KvK, RSIN, VAT, DUNS and OIN with the status, date and source of the last register check, an Add form and Check on a KvK or VAT number (POST /api/clients/{id}/identifiers/check). Reads `identifiers` off the client (`@object.identifiers`) and saves the list through OpenRegister, which refuses a malformed number (ClientIdentifierFormatGuard).",
 	},
 	ClientRiskSection: {
 		kind: 'section',
 		component: ClientRiskSection,
-		_note: 'The client\'s churn risk (clients-history-summary-and-risk, D4): the level as a badge with every reason behind it, its points and links to the records it names. Reads `churnRisk` off the client (`@object.churnRisk`); ClientRiskService writes it.',
+		_note: "The client's churn risk (clients-history-summary-and-risk, D4): the level as a badge with every reason behind it, its points and links to the records it names. Reads `churnRisk` off the client (`@object.churnRisk`); ClientRiskService writes it.",
 	},
 	ClientHistorySummarySection: {
 		kind: 'section',
@@ -1043,9 +1497,9 @@ const registry = {
 		component: CustomerReplySection,
 		_note: "Answer the customer on a request or complaint (questions-about-a-citizen-dossier REQ-QCD-007, messaging-saved-replies-and-resend D5): portal replies oldest first, a text area bound to customerMessage, a saved reply picker (messaging-saved-replies-and-resend) and Send answer with a waiting-for-the-customer checkbox (status awaiting_customer, PqTicketReply board). Writes through the object store, so portaliq's change rule pipelinq.question.answered hears the change.",
 	},
-	WooConversionSection: {
+	QuestionConversionSection: {
 		kind: 'section',
-		component: WooConversionSection,
+		component: QuestionConversionSection,
 		_note: '"Convert to Woo request" on TicketDetail (questions-about-a-citizen-dossier REQ-QCD-008, hydra woo-citizen-journey C5): self-fetches GET /api/tickets/{id}/woo-request/availability and renders only when dossiq\'s WooRequestIntake answers and the ticket is an unconverted question about a dossier.',
 	},
 	ResidentViewSection: {
@@ -1065,7 +1519,7 @@ const registry = {
 			}),
 		),
 		...PANEL_WIDGET_META,
-		_note: 'The Signalen card of board PqLead as a side-column card: an opened, not accepted quote and an open portal question derived, then the lead\'s own signals. Draws its own card and nothing when there is no line; content.portalName names the portal in the quote line.',
+		_note: "The Signalen card of board PqLead as a side-column card: an opened, not accepted quote and an open portal question derived, then the lead's own signals. Draws its own card and nothing when there is no line; content.portalName names the portal in the quote line.",
 	},
 	RoutingSuggestionWidget: {
 		kind: 'widget',
@@ -1105,7 +1559,7 @@ const registry = {
 	RetentionReviewView: {
 		kind: 'page',
 		component: RetentionReviewView,
-		_note: 'Destruction lists holding clients or contact persons, read from OpenRegister\'s archival API, with Approve and Reject on each list; the lists live in OpenRegister, not in a pipelinq schema, so no index page can render them.',
+		_note: "Destruction lists holding clients or contact persons, read from OpenRegister's archival API, with Approve and Reject on each list; the lists live in OpenRegister, not in a pipelinq schema, so no index page can render them.",
 	},
 	ExportJobFormView: {
 		kind: 'page',
@@ -1125,7 +1579,7 @@ const registry = {
 	KccAgentPanelView: {
 		kind: 'page',
 		component: KccAgentPanelView,
-		_note: 'The contact-centre agent panel during a call: who is on the line and their open items in pipelinq and other apps, from the agent\'s own mirrored call (kcc-agent-panel task 2).',
+		_note: "The contact-centre agent panel during a call: who is on the line and their open items in pipelinq and other apps, from the agent's own mirrored call (kcc-agent-panel task 2).",
 	},
 	BulkChangesView: {
 		kind: 'page',
@@ -1185,22 +1639,35 @@ const registry = {
 	},
 	CampaignLandingPageWidget: {
 		kind: 'widget',
-		component: sectionWidget('CampaignLandingPageWidget', CampaignLandingPageSection, ({ objectId }) => ({ campaignId: objectId }), { card: true }),
+		component: sectionWidget(
+			'CampaignLandingPageWidget',
+			CampaignLandingPageSection,
+			({ objectId }) => ({ campaignId: objectId }),
+			{ card: true },
+		),
 		...PANEL_WIDGET_META,
-		_note: 'CampaignLandingPageSection as a card of the campaign page\'s Overview tab (PqCampaign).',
+		_note: "CampaignLandingPageSection as a card of the campaign page's Overview tab (PqCampaign).",
 	},
 	CampaignReportWidget: {
 		kind: 'widget',
-		component: sectionWidget('CampaignReportWidget', CampaignReportView, ({ objectId }) => ({ campaignId: objectId })),
+		component: sectionWidget(
+			'CampaignReportWidget',
+			CampaignReportView,
+			({ objectId }) => ({ campaignId: objectId }),
+		),
 		...PANEL_WIDGET_META,
-		_note: 'The campaign report as a card of the campaign page\'s Overview tab (PqCampaign): one GET /api/campaigns/{id}/report.',
+		_note: "The campaign report as a card of the campaign page's Overview tab (PqCampaign): one GET /api/campaigns/{id}/report.",
 	},
 	JourneyRunsWidget: {
 		kind: 'widget',
-		component: sectionWidget('JourneyRunsWidget', JourneyRunsSection, ({ objectId }) => ({ journeyId: objectId, showSubtitle: false })),
+		component: sectionWidget(
+			'JourneyRunsWidget',
+			JourneyRunsSection,
+			({ objectId }) => ({ journeyId: objectId, showSubtitle: false }),
+		),
 		...PANEL_WIDGET_META,
 		chrome: 'card',
-		_note: 'JourneyRunsSection as a card of the journey page\'s Overview tab (PqJourney). `chrome: card` makes the library draw the titled card with the manifest subtitle, so the section leaves its own line out.',
+		_note: "JourneyRunsSection as a card of the journey page's Overview tab (PqJourney). `chrome: card` makes the library draw the titled card with the manifest subtitle, so the section leaves its own line out.",
 	},
 	CampaignReportSection: {
 		kind: 'section',
@@ -1239,7 +1706,7 @@ const registry = {
 	MyBookingLinkView: {
 		kind: 'page',
 		component: MyBookingLinkView,
-		_note: 'The signed-in user\'s booking link with copy, send by email and switch off; the recipient opens the public /book/{token} page.',
+		_note: "The signed-in user's booking link with copy, send by email and switch off; the recipient opens the public /book/{token} page.",
 	},
 
 	// --- Appointment booking — admin views (appointment-booking 11 of 12). ---
@@ -1395,7 +1862,13 @@ const registry = {
 	// PqOrganisation): the library's Mail picker plus the link to the record.
 	// Registered when the library ships it.
 	...(NextcloudVue.CnEmailLinkDialog
-		? { EmailLinkDialog: { kind: 'modal', component: NextcloudVue.CnEmailLinkDialog, propsSchema: null } }
+		? {
+				EmailLinkDialog: {
+					kind: 'modal',
+					component: NextcloudVue.CnEmailLinkDialog,
+					propsSchema: null,
+				},
+			}
 		: {}),
 	// Link to a client on the ticket page (PqConvertRequest, decision 179).
 	LinkSubmissionToClientModal: {
@@ -1446,35 +1919,35 @@ const registry = {
 		kind: 'modal',
 		component: LogVisitModal,
 		propsSchema: null,
-		_note: 'Log a visit from the lead page\'s More menu (board zuidwaard/PqLead keeps three buttons): LogVisitDialog, a visit contact moment on the lead and its client, an optional follow-up task. Target of the log-visit header action on LeadDetail; reads the lead id from the route.',
+		_note: "Log a visit from the lead page's More menu (board zuidwaard/PqLead keeps three buttons): LogVisitDialog, a visit contact moment on the lead and its client, an optional follow-up task. Target of the log-visit header action on LeadDetail; reads the lead id from the route.",
 	},
 
 	RecordAcceptanceModal: {
 		kind: 'modal',
 		component: RecordAcceptanceModal,
 		propsSchema: null,
-		_note: 'Record that the client accepted the lead\'s sent quote (board zuidwaard/PqLead, Akkoord vastleggen): the name and moment on the quote, then its accept transition, as the user. Target of the record-acceptance header action on LeadDetail; reads the lead id from the route.',
+		_note: "Record that the client accepted the lead's sent quote (board zuidwaard/PqLead, Akkoord vastleggen): the name and moment on the quote, then its accept transition, as the user. Target of the record-acceptance header action on LeadDetail; reads the lead id from the route.",
 	},
 
 	SendQuoteReminderModal: {
 		kind: 'modal',
 		component: SendQuoteReminderModal,
 		propsSchema: null,
-		_note: 'Remind the client of the lead\'s sent quote that waits for them (board zuidwaard/PqLead, Herinnering sturen): a mail to the lead\'s recipient and an outbound contact moment, through POST /api/leads/{id}/quotes/reminder. Target of the send-reminder header action on LeadDetail; reads the lead id from the route.',
+		_note: "Remind the client of the lead's sent quote that waits for them (board zuidwaard/PqLead, Herinnering sturen): a mail to the lead's recipient and an outbound contact moment, through POST /api/leads/{id}/quotes/reminder. Target of the send-reminder header action on LeadDetail; reads the lead id from the route.",
 	},
 
 	SendQuoteForSigningModal: {
 		kind: 'modal',
 		component: SendQuoteForSigningModal,
 		propsSchema: null,
-		_note: 'Send the lead\'s sent quote that waits for the client to them to sign (capability row portal-sign): filinq mails the lead\'s recipient a signing link for the quote\'s PDF and the client signs in the portal, through POST /api/leads/{id}/quotes/signing. Target of the send-for-signing header action on LeadDetail, shown only while filinq is there; reads the lead id from the route.',
+		_note: "Send the lead's sent quote that waits for the client to them to sign (capability row portal-sign): filinq mails the lead's recipient a signing link for the quote's PDF and the client signs in the portal, through POST /api/leads/{id}/quotes/signing. Target of the send-for-signing header action on LeadDetail, shown only while filinq is there; reads the lead id from the route.",
 	},
 
 	SendQuoteModal: {
 		kind: 'modal',
 		component: SendQuoteModal,
 		propsSchema: null,
-		_note: 'Send a quote from the lead\'s lines (products-quote-from-lead). Target of the send-quote header action on LeadDetail, shown only while filinq is there; reads the lead id from the route.',
+		_note: "Send a quote from the lead's lines (products-quote-from-lead). Target of the send-quote header action on LeadDetail, shown only while filinq is there; reads the lead id from the route.",
 	},
 
 	LeadCreateDialog: {
@@ -1529,7 +2002,21 @@ const registry = {
 		component: PipelineStageField,
 		appliesTo: ['ticket.stage', 'lead.stage'],
 		propsSchema: null,
-		_note: 'A ticket or lead stage picked by name from the chosen pipeline\'s stages; writes stageOrder beside it, and a newly chosen pipeline puts the record on its first open stage.',
+		_note: "A ticket or lead stage picked by name from the chosen pipeline's stages; writes stageOrder beside it, and a newly chosen pipeline puts the record on its first open stage.",
+	},
+
+	PortalAccountDialog: {
+		kind: 'modal',
+		component: PortalAccountDialog,
+		propsSchema: null,
+		_note: "client-portal-account: a contact's portal account on the client's portal (create, state, send the invitation again). Opened from the contacts list on the client page; staff never see a password.",
+	},
+
+	DeleteClientDialog: {
+		kind: 'modal',
+		component: DeleteClientDialog,
+		propsSchema: null,
+		_note: 'Delete a client; names its linked contact persons, open leads and open requests first (client-management: Client Deletion).',
 	},
 
 	RequestCreateDialog: {
@@ -1635,12 +2122,12 @@ const registry = {
 	moveTicketStatus: {
 		kind: 'handler',
 		handler: moveTicketStatus,
-		_note: 'The Tickets board view\'s `board.moveHandler`: checks the move against requestStatus.js and writes the status, or refuses with a sentence.',
+		_note: "The Tickets board view's `board.moveHandler`: checks the move against requestStatus.js and writes the status, or refuses with a sentence.",
 	},
 	ticketStatusTargets: {
 		kind: 'handler',
 		handler: ticketStatusTargets,
-		_note: 'The Tickets board view\'s `board.moveTargetsHandler`: the statuses the lifecycle allows from the ticket\'s own.',
+		_note: "The Tickets board view's `board.moveTargetsHandler`: the statuses the lifecycle allows from the ticket's own.",
 	},
 	SegmentEstimate: {
 		kind: 'section',
@@ -1651,17 +2138,17 @@ const registry = {
 	segmentConditionFields: {
 		kind: 'handler',
 		handler: segmentConditionFields,
-		_note: 'The fields a segment condition may name, for the form\'s audience (`conditionGroup.fields` of the Segments form).',
+		_note: "The fields a segment condition may name, for the form's audience (`conditionGroup.fields` of the Segments form).",
 	},
 	segmentConditionOperators: {
 		kind: 'handler',
 		handler: segmentConditionOperators,
-		_note: 'The operators a segment condition offers per field, SegmentService\'s own names (`conditionGroup.operators` of the Segments form).',
+		_note: "The operators a segment condition offers per field, SegmentService's own names (`conditionGroup.operators` of the Segments form).",
 	},
 	ticketPhoneSearch: {
 		kind: 'handler',
 		handler: ticketPhoneSearch,
-		_note: 'The Tickets list\'s `searchHandler`: a phone number is searched as a phoneE164 filter, normalised by GET /api/tickets/by-phone, with the line Searching by phone number.',
+		_note: "The Tickets list's `searchHandler`: a phone number is searched as a phoneE164 filter, normalised by GET /api/tickets/by-phone, with the line Searching by phone number.",
 	},
 }
 

@@ -12,13 +12,19 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
 const tickets = manifest.pages.find((page) => page.id === 'Tickets')
-const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
+const nl = JSON.parse(
+	readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
+).translations
 const icons = readFileSync(resolve(__dirname, '../../src/icons.js'), 'utf8')
 
 describe('the tickets bulk assign', () => {
-	const assign = (tickets.config.bulkActions || []).find((entry) => entry.id === 'assign')
+	const assign = (tickets.config.bulkActions || []).find(
+		(entry) => entry.id === 'assign',
+	)
 
 	it('offers "Assign to" first in the bulk band, with the board icon', () => {
 		expect(tickets.config.bulkActions[0]).toBe(assign)
@@ -35,7 +41,13 @@ describe('the tickets bulk assign', () => {
 		expect(config.bulkJob).toEqual({ register: 'pipelinq', schema: 'ticket' })
 		expect(config.assignee).toMatchObject({ kinds: ['user'], field: 'assignee' })
 		expect(config.note).not.toBe(false)
-		for (const text of [config.title, config.assignee.label, config.assignee.placeholder, config.note.label, config.confirm.label]) {
+		for (const text of [
+			config.title,
+			config.assignee.label,
+			config.assignee.placeholder,
+			config.note.label,
+			config.confirm.label,
+		]) {
 			expect(nl[text], text).toBeTruthy()
 		}
 	})

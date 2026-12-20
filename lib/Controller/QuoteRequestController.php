@@ -24,9 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Controller\Support\ReadsCallerQuote;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
-use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Service\Quote\QuoteLeadAccess;
 use OCA\Pipelinq\Service\Quote\QuoteRequestConversion;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -43,13 +44,15 @@ use RuntimeException;
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
  */
 class QuoteRequestController extends Controller {
+	use ReadsCallerQuote;
+
 	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                    $request      The request.
 	 * @param IUserSession                $userSession  The acting user.
 	 * @param CallerObjectReaderInterface $reader       Reads the quote and lead as the caller.
-	 * @param ObjectOwnerAccessPolicy     $accessPolicy Who may act on a lead.
+	 * @param QuoteLeadAccess             $leadAccess   Who may act on the quote's lead.
 	 * @param QuoteRequestConversion      $conversion   Makes the request.
 	 * @param IURLGenerator               $urls         Builds the request's page address.
 	 */
@@ -57,7 +60,7 @@ class QuoteRequestController extends Controller {
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly CallerObjectReaderInterface $reader,
-		private readonly ObjectOwnerAccessPolicy $accessPolicy,
+		private readonly QuoteLeadAccess $leadAccess,
 		private readonly QuoteRequestConversion $conversion,
 		private readonly IURLGenerator $urls,
 	) {
@@ -72,23 +75,19 @@ class QuoteRequestController extends Controller {
 	 * Refuses: no user (401), a quote or lead the caller may not read (404),
 	 * a quote that is not accepted or ordered (409), a register that is not set up (500).
 	 *
-	 * @param string $id    The quote.
-	 * @param bool   $force Make another request although one exists.
+	 * @param string $id The quote.
 	 *
 	 * @return JSONResponse `{id, title, url}` of the new request, or the refusal.
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) QuoteRequestConversion holds the pure quote-to-request rules.
 	 */
 	#[NoAdminRequired]
-	public function create(string $id, bool $force=false): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		$quote = $this->reader->read(id: $id, schemaKey: 'salesQuote_schema');
-		if ($quote === null || $this->mayUseLead(uid: $user->getUID(), quote: $quote) === false) {
-			return new JSONResponse(['message' => 'Quote not found'], Http::STATUS_NOT_FOUND);
+	public function create(string $id): JSONResponse {
+		$quote = $this->requireCallerQuote(id: $id);
+		if ($quote instanceof JSONResponse) {
+			return $quote;
 		}
 
 		if (QuoteRequestConversion::allowed(quote: $quote) === false) {
@@ -96,7 +95,8 @@ class QuoteRequestController extends Controller {
 		}
 
 		$existing = QuoteRequestConversion::existingRequest(quote: $quote);
-		if ($existing !== '' && $force === false) {
+		$force = filter_var($this->request->getParam('force', false), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+		if ($existing !== '' && $force !== true) {
 			return new JSONResponse(
 				[
 					'message' => 'This quote has already been converted',
@@ -128,30 +128,4 @@ class QuoteRequestController extends Controller {
 		return $this->urls->linkToRoute('pipelinq.dashboard.page', ['path' => 'tickets/'.$requestId]);
 	}//end requestUrl()
 
-	/**
-	 * Whether the caller may act on the quote's lead (a quote without a lead is open to every user).
-	 *
-	 * @param string               $uid   The caller.
-	 * @param array<string, mixed> $quote The quote.
-	 *
-	 * @return bool True when allowed.
-	 */
-	private function mayUseLead(string $uid, array $quote): bool {
-		$leadId = $quote['lead'] ?? '';
-		if (is_array($leadId) === true) {
-			$leadId = ($leadId['id'] ?? ($leadId['uuid'] ?? ''));
-		}
-
-		if (is_string($leadId) === false || $leadId === '') {
-			return true;
-		}
-
-		$lead = $this->reader->read(id: $leadId, schemaKey: 'lead_schema');
-		if ($lead === null) {
-			return false;
-		}
-
-		$lead['id'] = ($lead['id'] ?? $leadId);
-		return $this->accessPolicy->mayAccess(uid: $uid, object: $lead, ownerField: 'assignee');
-	}//end mayUseLead()
 }//end class

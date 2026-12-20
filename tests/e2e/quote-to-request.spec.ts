@@ -24,7 +24,11 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -45,7 +49,9 @@ const made: Array<{ schema: string; id: string }> = []
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid)
+	return String(
+		row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid,
+	)
 }
 
 /**
@@ -55,9 +61,15 @@ function idOf(row: Record<string, unknown>): string {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	made.push({ schema, id })
 	return id
@@ -70,8 +82,14 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  * @param action The transition, e.g. send.
  */
 async function transition(id: string, action: string): Promise<void> {
-	const response = await api.post(`/index.php/apps/openregister/api/objects/${id}/transition`, { data: { action } })
-	expect(response.ok(), `${action} on the quote: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	const response = await api.post(
+		`/index.php/apps/openregister/api/objects/${id}/transition`,
+		{ data: { action } },
+	)
+	expect(
+		response.ok(),
+		`${action} on the quote: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 }
 
 /**
@@ -86,7 +104,9 @@ async function openQuote(page: Page, quoteId: string): Promise<Locator> {
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
 	const main = page.locator('main')
-	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({ timeout: 60_000 })
+	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({
+		timeout: 60_000,
+	})
 	return main
 }
 
@@ -99,7 +119,10 @@ async function openQuote(page: Page, quoteId: string): Promise<Locator> {
  */
 async function read(schema: string, id: string): Promise<Record<string, unknown>> {
 	const response = await api.get(`${OR}/${schema}/${id}`)
-	expect(response.ok(), `reading ${schema} ${id}: ${response.status()}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`reading ${schema} ${id}: ${response.status()}`,
+	).toBeTruthy()
 	return response.json()
 }
 
@@ -110,16 +133,49 @@ async function read(schema: string, id: string): Promise<Record<string, unknown>
  * @param accept Whether to accept it (otherwise it stays sent).
  * @return The quote and the parties it carries.
  */
-async function acceptedQuote(title: string, accept = true): Promise<{ id: string; leadId: string; clientId: string; contactId: string }> {
-	const clientId = await create('client', { name: `${RUN} ${title} BV`, type: 'organization', contactsUid: `e2e-qr-${RUN}-${made.length}` })
-	const contactId = await create('contact', { name: `${RUN} Petra Jansen`, client: clientId, contactsUid: `e2e-qr-${RUN}-c${made.length}` })
+async function acceptedQuote(
+	title: string,
+	accept = true,
+): Promise<{ id: string; leadId: string; clientId: string; contactId: string }> {
+	const clientId = await create('client', {
+		name: `${RUN} ${title} BV`,
+		type: 'organization',
+		contactsUid: `e2e-qr-${RUN}-${made.length}`,
+	})
+	const contactId = await create('contact', {
+		name: `${RUN} Petra Jansen`,
+		client: clientId,
+		contactsUid: `e2e-qr-${RUN}-c${made.length}`,
+	})
 	const pipelines = await api.get(`${OR}/pipeline`, { params: { _limit: '1' } })
 	const pipeline = ((await pipelines.json()).results ?? [])[0]
 	expect(pipeline, 'the instance has a pipeline to put the lead on').toBeTruthy()
-	const leadId = await create('lead', { title: `E2E-QREQUEST-${title}`, status: 'open', pipeline: idOf(pipeline), client: clientId, contact: contactId })
-	const id = await create('salesQuote', { title, lead: leadId, client: clientId, contact: contactId, vatRate: 21 })
-	await create('salesQuoteLine', { quote: id, kind: 'own', description: `Inrichting ${title}`, quantity: 2, unitPrice: 150 })
-	await expect.poll(async () => Number((await read('salesQuote', id)).lineCount ?? 0), { timeout: 15_000 }).toBe(1)
+	const leadId = await create('lead', {
+		title: `E2E-QREQUEST-${title}`,
+		status: 'open',
+		pipeline: idOf(pipeline),
+		client: clientId,
+		contact: contactId,
+	})
+	const id = await create('salesQuote', {
+		title,
+		lead: leadId,
+		client: clientId,
+		contact: contactId,
+		vatRate: 21,
+	})
+	await create('salesQuoteLine', {
+		quote: id,
+		kind: 'own',
+		description: `Inrichting ${title}`,
+		quantity: 2,
+		unitPrice: 150,
+	})
+	await expect
+		.poll(async () => Number((await read('salesQuote', id)).lineCount ?? 0), {
+			timeout: 15_000,
+		})
+		.toBe(1)
 	await transition(id, 'send')
 	if (accept) {
 		await transition(id, 'accept')
@@ -134,8 +190,11 @@ async function acceptedQuote(title: string, accept = true): Promise<{ id: string
  * @return The requests.
  */
 async function requestsOf(quoteId: string): Promise<Array<Record<string, unknown>>> {
-	const response = await api.get(`${OR}/ticket`, { params: { quote: quoteId, _limit: '20' } })
-	const rows: Array<Record<string, unknown>> = (await response.json()).results ?? []
+	const response = await api.get(`${OR}/ticket`, {
+		params: { quote: quoteId, _limit: '20' },
+	})
+	const rows: Array<Record<string, unknown>> =
+		(await response.json()).results ?? []
 	for (const row of rows) {
 		if (!made.some((m) => m.id === idOf(row))) {
 			made.push({ schema: 'ticket', id: idOf(row) })
@@ -156,7 +215,11 @@ function orderCard(page: Page): Locator {
 
 test.describe('converting an accepted quote to an order and a request', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -166,7 +229,9 @@ test.describe('converting an accepted quote to an order and a request', () => {
 		await api.dispose()
 	})
 
-	test('"Convert to order" makes a request with client, contact, lead, quote and lines, and the quote links to it', async ({ page }) => {
+	test('"Convert to order" makes a request with client, contact, lead, quote and lines, and the quote links to it', async ({
+		page,
+	}) => {
 		test.setTimeout(240_000)
 		const title = `E2E order ${RUN}`
 		const { id, leadId, clientId, contactId } = await acceptedQuote(title)
@@ -174,59 +239,106 @@ test.describe('converting an accepted quote to an order and a request', () => {
 
 		await openQuote(page, id)
 		const card = orderCard(page)
-		await expect(card.getByRole('link', { name: 'Open the request' })).toHaveCount(0)
-		await card.getByRole('button', { name: 'Convert to order', exact: true }).click()
-		await expect(page.getByText('The quote is now an order. A request was made for it.', { exact: true })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			card.getByRole('link', { name: 'Open the request' }),
+		).toHaveCount(0)
+		await card
+			.getByRole('button', { name: 'Convert to order', exact: true })
+			.click()
+		await expect(
+			page.getByText('The quote is now an order. A request was made for it.', {
+				exact: true,
+			}),
+		).toBeVisible({ timeout: 30_000 })
 
-		await expect.poll(async () => (await requestsOf(id)).length, { timeout: 30_000 }).toBe(1)
+		await expect
+			.poll(async () => (await requestsOf(id)).length, { timeout: 30_000 })
+			.toBe(1)
 		const [made1] = await requestsOf(id)
 		expect(made1.ticketType).toBe('request')
 		expect(made1.status).toBe('new')
-		expect(made1.client, 'the request carries the quote\'s client').toBe(clientId)
-		expect(made1.contact, 'the request carries the quote\'s contact').toBe(contactId)
+		expect(made1.client, "the request carries the quote's client").toBe(clientId)
+		expect(made1.contact, "the request carries the quote's contact").toBe(
+			contactId,
+		)
 		expect(made1.lead, 'the request is linked to the original lead').toBe(leadId)
 		expect(made1.title).toBe(`${title} (${quote.number})`)
-		expect(String(made1.description)).toBe(`${title}\n- 2 x Inrichting ${title}: EUR 300,00`)
-		await expect.poll(async () => (await read('salesQuote', id)).request, { timeout: 30_000 }).toBe(idOf(made1))
-		expect((await read('salesQuote', id)).status, 'the accepted quote is now an order').toBe('ordered')
+		expect(String(made1.description)).toBe(
+			`${title}\n- 2 x Inrichting ${title}: EUR 300,00`,
+		)
+		await expect
+			.poll(async () => (await read('salesQuote', id)).request, {
+				timeout: 30_000,
+			})
+			.toBe(idOf(made1))
+		expect(
+			(await read('salesQuote', id)).status,
+			'the accepted quote is now an order',
+		).toBe('ordered')
 
 		// The quote page links to the request it made.
-		await expect(page.getByText('Ordered').first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText('Ordered').first()).toBeVisible({
+			timeout: 30_000,
+		})
 		await card.getByRole('link', { name: 'Open the request' }).click()
-		await expect(page).toHaveURL(new RegExp(`/tickets/${idOf(made1)}`), { timeout: 30_000 })
-		await expect(page.getByText(`${title} (${quote.number})`).first()).toBeVisible({ timeout: 60_000 })
+		await expect(page).toHaveURL(new RegExp(`/tickets/${idOf(made1)}`), {
+			timeout: 30_000,
+		})
+		await expect(
+			page.getByText(`${title} (${quote.number})`).first(),
+		).toBeVisible({ timeout: 60_000 })
 	})
 
-	test('converting again warns, links the existing request and only makes a second one when confirmed', async ({ page }) => {
+	test('converting again warns, links the existing request and only makes a second one when confirmed', async ({
+		page,
+	}) => {
 		test.setTimeout(240_000)
 		const title = `E2E order twice ${RUN}`
 		const { id } = await acceptedQuote(title)
 		await openQuote(page, id)
-		await orderCard(page).getByRole('button', { name: 'Convert to order', exact: true }).click()
-		await expect.poll(async () => (await requestsOf(id)).length, { timeout: 30_000 }).toBe(1)
+		await orderCard(page)
+			.getByRole('button', { name: 'Convert to order', exact: true })
+			.click()
+		await expect
+			.poll(async () => (await requestsOf(id)).length, { timeout: 30_000 })
+			.toBe(1)
 		const first = idOf((await requestsOf(id))[0])
-		await expect.poll(async () => (await read('salesQuote', id)).request, { timeout: 30_000 }).toBe(first)
+		await expect
+			.poll(async () => (await read('salesQuote', id)).request, {
+				timeout: 30_000,
+			})
+			.toBe(first)
 
 		await page.reload()
 		await openQuote(page, id)
 		const card = orderCard(page)
-		await expect(card.getByRole('button', { name: 'Convert to order', exact: true })).toHaveCount(0)
+		await expect(
+			card.getByRole('button', { name: 'Convert to order', exact: true }),
+		).toHaveCount(0)
 		await card.getByRole('button', { name: 'Convert again' }).click()
-		const dialog = page.getByRole('dialog').filter({ hasText: 'This quote has already been converted' })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ hasText: 'This quote has already been converted' })
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
-		await expect(dialog.getByText('Open the request', { exact: false })).toBeVisible()
+		await expect(
+			dialog.getByText('Open the request', { exact: false }),
+		).toBeVisible()
 		// Cancelling makes nothing.
 		await dialog.getByRole('button', { name: 'Cancel' }).click()
 		await expect(dialog).toBeHidden()
 		expect((await requestsOf(id)).length).toBe(1)
 		// The existing request is one click away.
-		await expect(card.getByRole('link', { name: 'Open the request' })).toBeVisible()
+		await expect(
+			card.getByRole('link', { name: 'Open the request' }),
+		).toBeVisible()
 
 		// Confirming makes a second request.
 		await card.getByRole('button', { name: 'Convert again' }).click()
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
 		await dialog.getByRole('button', { name: 'Make another request' }).click()
-		await expect.poll(async () => (await requestsOf(id)).length, { timeout: 30_000 }).toBe(2)
+		await expect
+			.poll(async () => (await requestsOf(id)).length, { timeout: 30_000 })
+			.toBe(2)
 	})
 
 	test('a quote that is not accepted offers no conversion', async ({ page }) => {
@@ -234,10 +346,21 @@ test.describe('converting an accepted quote to an order and a request', () => {
 		const { id } = await acceptedQuote(`E2E order sent ${RUN}`, false)
 		await openQuote(page, id)
 		const card = orderCard(page)
-		await expect(card.getByText('Convert to order is available once the client accepts the quote.')).toBeVisible({ timeout: 30_000 })
-		await expect(card.getByRole('button', { name: 'Convert to order', exact: true })).toHaveCount(0)
-		await expect(card.getByRole('button', { name: 'Convert again' })).toHaveCount(0)
-		const refused = await api.post(`/index.php/apps/pipelinq/api/quotes/${id}/request`, { data: {} })
+		await expect(
+			card.getByText(
+				'Convert to order is available once the client accepts the quote.',
+			),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			card.getByRole('button', { name: 'Convert to order', exact: true }),
+		).toHaveCount(0)
+		await expect(
+			card.getByRole('button', { name: 'Convert again' }),
+		).toHaveCount(0)
+		const refused = await api.post(
+			`/index.php/apps/pipelinq/api/quotes/${id}/request`,
+			{ data: {} },
+		)
 		expect(refused.status()).toBe(409)
 		expect((await requestsOf(id)).length).toBe(0)
 	})

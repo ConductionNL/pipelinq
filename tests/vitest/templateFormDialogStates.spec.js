@@ -199,17 +199,33 @@ describe('TemplateFormDialog states', () => {
 			bodyHtml: '<html><BODY><p>Hi</p></BODY></html>',
 			footerOverride: 'Main St 1',
 		})
-		expect(previewBody(withBody)).toBe('<html><BODY><p>Hi</p><p>Main St 1</p></BODY></html>')
+		expect(previewBody(withBody)).toBe(
+			'<html><BODY><p>Hi</p><p>Main St 1</p></BODY></html>',
+		)
 
-		const fragment = await mountStored({ name: 'N', channel: 'email', bodyHtml: '<p>Hi</p>', footerOverride: 'Main St 1' })
+		const fragment = await mountStored({
+			name: 'N',
+			channel: 'email',
+			bodyHtml: '<p>Hi</p>',
+			footerOverride: 'Main St 1',
+		})
 		expect(previewBody(fragment)).toBe('<p>Hi</p><p>Main St 1</p>')
 
-		const noAddress = await mountStored({ name: 'N', channel: 'email', bodyHtml: '<p>Hi</p>', footerOverride: '  ' })
+		const noAddress = await mountStored({
+			name: 'N',
+			channel: 'email',
+			bodyHtml: '<p>Hi</p>',
+			footerOverride: '  ',
+		})
 		expect(previewBody(noAddress)).toBe('<p>Hi</p>')
 	})
 
 	it('asks for a name, then a body, before it can save', async () => {
-		const wrapper = await mountStored({ name: '', channel: 'email', bodyHtml: '' })
+		const wrapper = await mountStored({
+			name: '',
+			channel: 'email',
+			bodyHtml: '',
+		})
 
 		expect(wrapper.vm.canSave).toBe(false)
 		expect(wrapper.vm.saveHint).toBe('Give the template a name.')
@@ -224,7 +240,11 @@ describe('TemplateFormDialog states', () => {
 	})
 
 	it('does not save while it cannot', async () => {
-		const wrapper = await mountStored({ name: '', channel: 'email', bodyHtml: compliantBody })
+		const wrapper = await mountStored({
+			name: '',
+			channel: 'email',
+			bodyHtml: compliantBody,
+		})
 
 		await wrapper.vm.save()
 
@@ -235,19 +255,27 @@ describe('TemplateFormDialog states', () => {
 	it('routes a refused save to the field it names, and closes the preview for the body', async () => {
 		const close = vi.fn()
 		const refresh = vi.fn()
-		const wrapper = await mountStored({ name: 'N', channel: 'email', bodyHtml: compliantBody }, { close, refresh })
-		const refuse = (error) => axiosMock.patch.mockRejectedValueOnce({ response: { data: { error } } })
+		const wrapper = await mountStored(
+			{ name: 'N', channel: 'email', bodyHtml: compliantBody },
+			{ close, refresh },
+		)
+		const refuse = (error) =>
+			axiosMock.patch.mockRejectedValueOnce({ response: { data: { error } } })
 
 		wrapper.vm.previewing = true
 		refuse('The body needs an Unsubscribe link.')
 		await wrapper.vm.save()
-		expect(wrapper.vm.fieldErrors).toEqual({ bodyHtml: 'The body needs an Unsubscribe link.' })
+		expect(wrapper.vm.fieldErrors).toEqual({
+			bodyHtml: 'The body needs an Unsubscribe link.',
+		})
 		expect(wrapper.vm.previewing).toBe(false)
 		expect(wrapper.vm.saveError).toBe('')
 
 		refuse('A physical address is required.')
 		await wrapper.vm.save()
-		expect(wrapper.vm.fieldErrors).toEqual({ footerOverride: 'A physical address is required.' })
+		expect(wrapper.vm.fieldErrors).toEqual({
+			footerOverride: 'A physical address is required.',
+		})
 
 		refuse('Subject is too long.')
 		await wrapper.vm.save()
@@ -267,12 +295,19 @@ describe('TemplateFormDialog states', () => {
 	})
 
 	it('clears a field error once that field is edited', async () => {
-		const wrapper = await mountStored({ name: 'N', channel: 'email', bodyHtml: compliantBody })
+		const wrapper = await mountStored({
+			name: 'N',
+			channel: 'email',
+			bodyHtml: compliantBody,
+		})
 		wrapper.vm.fieldErrors = { subject: 'x', footerOverride: 'y', bodyHtml: 'z' }
 
 		wrapper.vm.model.subject = 'New subject'
 		await flushPromises()
-		expect(wrapper.vm.fieldErrors).toEqual({ footerOverride: 'y', bodyHtml: 'z' })
+		expect(wrapper.vm.fieldErrors).toEqual({
+			footerOverride: 'y',
+			bodyHtml: 'z',
+		})
 
 		wrapper.vm.model.footerOverride = 'Main St 2'
 		wrapper.vm.model.bodyHtml = compliantBody + ' '
@@ -283,7 +318,10 @@ describe('TemplateFormDialog states', () => {
 	it('a saved template refreshes the list and closes the dialog', async () => {
 		const close = vi.fn()
 		const refresh = vi.fn()
-		const wrapper = await mountStored({ name: 'N', channel: 'email', bodyHtml: compliantBody }, { close, refresh })
+		const wrapper = await mountStored(
+			{ name: 'N', channel: 'email', bodyHtml: compliantBody },
+			{ close, refresh },
+		)
 
 		await wrapper.vm.save()
 
@@ -292,7 +330,9 @@ describe('TemplateFormDialog states', () => {
 	})
 
 	it('says why a template could not be loaded', async () => {
-		axiosMock.get.mockRejectedValueOnce({ response: { data: { error: 'Template not found.' } } })
+		axiosMock.get.mockRejectedValueOnce({
+			response: { data: { error: 'Template not found.' } },
+		})
 		const missing = await mountForm({ id: 't-9' })
 		expect(missing.vm.loadError).toBe('Template not found.')
 		expect(missing.vm.loading).toBe(false)
@@ -300,7 +340,9 @@ describe('TemplateFormDialog states', () => {
 
 		axiosMock.get.mockRejectedValueOnce(new Error('network'))
 		const offline = await mountForm({ '@self': { id: 't-8' } })
-		expect(axiosMock.get.mock.calls.at(-1)[0]).toBe('/index.php/apps/pipelinq/api/templates/t-8')
+		expect(axiosMock.get.mock.calls.at(-1)[0]).toBe(
+			'/index.php/apps/pipelinq/api/templates/t-8',
+		)
 		expect(offline.vm.loadError).toBe('Could not load this template.')
 	})
 
@@ -309,7 +351,10 @@ describe('TemplateFormDialog states', () => {
 			name: 'N',
 			channel: 'email',
 			editorMode: 'blocks',
-			blocks: [{ type: 'footer', id: 'f' }, { type: 'text', id: 'a' }],
+			blocks: [
+				{ type: 'footer', id: 'f' },
+				{ type: 'text', id: 'a' },
+			],
 		})
 
 		expect(wrapper.vm.isBlocks).toBe(true)
@@ -335,7 +380,11 @@ describe('TemplateFormDialog states', () => {
 	})
 
 	it('switches to Blocks only from an empty HTML body', async () => {
-		const wrapper = await mountStored({ name: 'N', channel: 'email', bodyHtml: '<p>kept</p>' })
+		const wrapper = await mountStored({
+			name: 'N',
+			channel: 'email',
+			bodyHtml: '<p>kept</p>',
+		})
 
 		wrapper.vm.switchToBlocks()
 		expect(wrapper.vm.isBlocks).toBe(false)
@@ -343,7 +392,11 @@ describe('TemplateFormDialog states', () => {
 		wrapper.vm.model.bodyHtml = ' '
 		wrapper.vm.switchToBlocks()
 		expect(wrapper.vm.isBlocks).toBe(true)
-		expect(wrapper.vm.model.blocks.map((b) => b.type)).toEqual(['heading', 'text', 'footer'])
+		expect(wrapper.vm.model.blocks.map((b) => b.type)).toEqual([
+			'heading',
+			'text',
+			'footer',
+		])
 	})
 
 	it('keeps the blocks when they cannot be turned into HTML', async () => {
@@ -356,12 +409,16 @@ describe('TemplateFormDialog states', () => {
 
 		expect(wrapper.vm.isBlocks).toBe(true)
 		expect(wrapper.vm.confirmingHtml).toBe(true)
-		expect(wrapper.vm.saveError).toBe('The blocks could not be turned into HTML. Nothing was changed.')
+		expect(wrapper.vm.saveError).toBe(
+			'The blocks could not be turned into HTML. Nothing was changed.',
+		)
 	})
 
 	it('renders the block preview half a second after the last change, and blanks it on failure', async () => {
 		vi.useFakeTimers()
-		axiosMock.post.mockResolvedValueOnce({ data: { bodyHtml: '<table>preview</table>' } })
+		axiosMock.post.mockResolvedValueOnce({
+			data: { bodyHtml: '<table>preview</table>' },
+		})
 		const wrapper = await mountForm()
 
 		wrapper.vm.previewing = true
@@ -371,7 +428,9 @@ describe('TemplateFormDialog states', () => {
 		await flushPromises()
 
 		expect(axiosMock.post).toHaveBeenCalledTimes(1)
-		expect(axiosMock.post.mock.calls[0][0]).toBe('/index.php/apps/pipelinq/api/templates/render')
+		expect(axiosMock.post.mock.calls[0][0]).toBe(
+			'/index.php/apps/pipelinq/api/templates/render',
+		)
 		expect(axiosMock.post.mock.calls[0][1].footerOverride).toBe('')
 		expect(previewBody(wrapper)).toBe('<table>preview</table>')
 

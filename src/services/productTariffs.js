@@ -21,7 +21,10 @@
 export function currentTariffs(tariffs, today) {
 	const byLabel = new Map()
 	for (const tariff of Array.isArray(tariffs) ? tariffs : []) {
-		if (isInForce(tariff, today) && replaces(tariff, byLabel.get(tariff.label))) {
+		if (
+			isInForce(tariff, today)
+			&& replaces(tariff, byLabel.get(tariff.label))
+		) {
 			byLabel.set(tariff.label, tariff)
 		}
 	}
@@ -89,7 +92,9 @@ export function productWeight(product) {
 	const locale = userLocale()
 	const number = (value) =>
 		new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format(value)
-	return grams < 1000 ? `${number(Math.round(grams))} g` : `${number(grams / 1000)} kg`
+	return grams < 1000
+		? `${number(Math.round(grams))} g`
+		: `${number(grams / 1000)} kg`
 }
 
 /**

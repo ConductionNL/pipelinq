@@ -18,7 +18,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
 const registrySource = fs.readFileSync(path.join(ROOT, 'src/registry.js'), 'utf8')
 const config = manifest.pages.find((page) => page.id === 'ClientDetail').config
 const widget = (id) => config.widgets.find((entry) => entry.id === id)
@@ -27,7 +29,10 @@ const tabs = widget('client-panels').content.tabs
 describe('ClientDetail quick log on the Contact moments tab', () => {
 	it('stacks the quick log above the contact moment list in the Contact moments tab', () => {
 		const tab = tabs.find((entry) => entry.label === 'Contact moments')
-		expect(tab.widgetIds).toEqual(['client-contactmoment-quick-log', 'client-contactmoments'])
+		expect(tab.widgetIds).toEqual([
+			'client-contactmoment-quick-log',
+			'client-contactmoments',
+		])
 		// The tab still counts the list, not the form.
 		expect(tab.countFrom).toBe('widget')
 		expect(widget('client-contactmoments').content.schema).toBe('ticket')
@@ -40,7 +45,9 @@ describe('ClientDetail quick log on the Contact moments tab', () => {
 	})
 
 	it('keeps the quick log out of layout, so the grid does not render it a second time', () => {
-		expect(config.layout.map((item) => item.widgetId)).not.toContain('client-contactmoment-quick-log')
+		expect(config.layout.map((item) => item.widgetId)).not.toContain(
+			'client-contactmoment-quick-log',
+		)
 	})
 
 	it('mounts no quick log as a body section any more', () => {
@@ -49,7 +56,9 @@ describe('ClientDetail quick log on the Contact moments tab', () => {
 	})
 
 	it('registers the widget around the quick log, bound to the page client in inline mode', () => {
-		expect(registrySource).toMatch(/ContactmomentQuickLogWidget:\s*\{\s*kind: 'widget'/)
+		expect(registrySource).toMatch(
+			/ContactmomentQuickLogWidget:\s*\{\s*kind: 'widget'/,
+		)
 		expect(registrySource).toMatch(
 			/sectionWidget\(\s*'ContactmomentQuickLogWidget',\s*ContactmomentQuickLog,\s*\(\{ objectId \}\) => \(\{ clientId: objectId, inline: true \}\),\s*\{ card: true \},\s*\)/,
 		)

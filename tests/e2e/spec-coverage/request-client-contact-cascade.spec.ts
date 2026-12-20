@@ -68,7 +68,9 @@ function clientSearch(dialog: ReturnType<Page['locator']>) {
 }
 
 // @e2e openspec/specs/lead-management/spec.md#requirement-linked-party-selection-on-the-create-form-mvp
-test('the request client search finds a client and offers New client for a name it does not know', async ({ page }) => {
+test('the request client search finds a client and offers New client for a name it does not know', async ({
+	page,
+}) => {
 	const dialog = await openNewRequestDialog(page)
 	const search = clientSearch(dialog)
 	await search.click()
@@ -80,7 +82,9 @@ test('the request client search finds a client and offers New client for a name 
 
 	await search.fill('')
 	await search.pressSequentially('Zzz Onbekend Bedrijf')
-	await expect(page.getByText('No results').first()).toBeVisible({ timeout: 15000 })
+	await expect(page.getByText('No results').first()).toBeVisible({
+		timeout: 15000,
+	})
 
 	await dialog.getByRole('button', { name: 'New client' }).click()
 	await expect(

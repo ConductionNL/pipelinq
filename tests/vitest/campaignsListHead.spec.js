@@ -15,7 +15,9 @@ import { describe, expect, it } from 'vitest'
 import campaigns from '../../src/manifest.d/78-marketing-campaigns.json'
 
 const config = campaigns.pages.find((p) => p.id === 'Campaigns').config
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
+const nl = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
+).translations
 
 describe('the campaigns list head (board PqCampaigns)', () => {
 	it('shows the title without an icon', () => {
@@ -24,8 +26,16 @@ describe('the campaigns list head (board PqCampaigns)', () => {
 	})
 
 	it('has the board buttons in the board order, New campaign primary with a plus', () => {
-		expect(config.headerButtons.map((b) => nl[b.label])).toEqual(['Downloaden', 'Campagnerapport', 'Nieuwe campagne'])
-		expect(config.headerButtons[2]).toMatchObject({ action: 'add', variant: 'primary', icon: 'Plus' })
+		expect(config.headerButtons.map((b) => nl[b.label])).toEqual([
+			'Downloaden',
+			'Campagnerapport',
+			'Nieuwe campagne',
+		])
+		expect(config.headerButtons[2]).toMatchObject({
+			action: 'add',
+			variant: 'primary',
+			icon: 'Plus',
+		})
 		expect(config.headerButtons.slice(0, 2).every((b) => b.icon)).toBe(true)
 	})
 })

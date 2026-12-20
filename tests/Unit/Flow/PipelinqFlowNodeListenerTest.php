@@ -23,7 +23,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCA\Pipelinq\Flow\CompetitorWatchRunNode;
 use OCA\Pipelinq\Flow\ConvertRequestToCaseNode;
-use OCA\Pipelinq\Flow\ConvertTicketToWooRequestNode;
+use OCA\Pipelinq\Flow\ConvertTicketToRequestNode;
 use OCA\Pipelinq\Flow\JourneyActionNode;
 use OCA\Pipelinq\Flow\PipelinqFlowNodeListener;
 use OCA\Pipelinq\Flow\ProvisionContactIdentityNode;
@@ -78,7 +78,7 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 				ProvisionContactIdentityNode::class,
 				ConvertRequestToCaseNode::class,
 				SendContractToInvoicingNode::class,
-				ConvertTicketToWooRequestNode::class,
+				ConvertTicketToRequestNode::class,
 			],
 			PipelinqFlowNodeListener::nodeClasses()
 		);

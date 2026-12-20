@@ -19,14 +19,22 @@ const http = vi.hoisted(() => ({ post: vi.fn() }))
 const toasts = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 
 vi.hoisted(() => {
-	globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+	globalThis.t = (app, text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
 })
 
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/dialogs', () => toasts)
-vi.mock('@nextcloud/router', () => ({ generateUrl: (path, vars = {}) => '/index.php' + path.replace(/\{(\w+)\}/g, (m, k) => vars[k]) }))
+vi.mock('@nextcloud/router', () => ({
+	generateUrl: (path, vars = {}) =>
+		'/index.php' + path.replace(/\{(\w+)\}/g, (m, k) => vars[k]),
+}))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
-vi.mock('vue-material-design-icons/Refresh.vue', () => ({ default: { name: 'Refresh', render: () => null } }))
+vi.mock('vue-material-design-icons/Refresh.vue', () => ({
+	default: { name: 'Refresh', render: () => null },
+}))
 
 /**
  * A stub that renders its slots.
@@ -42,11 +50,15 @@ function stub(name, tag = 'div') {
 		props: ['modelValue', 'name', 'description', 'disabled', 'type'],
 		emits: ['update:modelValue', 'click'],
 		render() {
-			return h(tag, { 'data-stub': name, onClick: () => this.$emit('click') }, [
-				this.description ? h('p', this.description) : null,
-				this.$slots.actions?.(),
-				this.$slots.default?.(),
-			])
+			return h(
+				tag,
+				{ 'data-stub': name, onClick: () => this.$emit('click') },
+				[
+					this.description ? h('p', this.description) : null,
+					this.$slots.actions?.(),
+					this.$slots.default?.(),
+				],
+			)
 		},
 	}
 }
@@ -62,15 +74,40 @@ vi.mock('@nextcloud/vue', () => ({
 	NcLoadingIcon: stub('NcLoadingIcon'),
 }))
 
-const { default: DeliverabilitySettings } = await import('../../src/views/settings/DeliverabilitySettings.vue')
+const { default: DeliverabilitySettings } =
+	await import('../../src/views/settings/DeliverabilitySettings.vue')
 const mountOptions = { global: { mocks: { t: globalThis.t } } }
 
-function transports () {
-  return [
-	{ id: 'a', displayName: 'Instance', kind: 'instance', senderDomain: 'example.org', dkimVerified: true, dmarcStatus: 'found', default: true, active: true },
-	{ id: 'b', displayName: 'Bulk', kind: 'provider', senderDomain: 'mail.example.org', dkimVerified: false, dmarcStatus: 'missing', default: false, active: false },
-	{ id: 'c', displayName: 'Box', kind: 'mailAccount', default: false, active: true },
-]
+function transports() {
+	return [
+		{
+			id: 'a',
+			displayName: 'Instance',
+			kind: 'instance',
+			senderDomain: 'example.org',
+			dkimVerified: true,
+			dmarcStatus: 'found',
+			default: true,
+			active: true,
+		},
+		{
+			id: 'b',
+			displayName: 'Bulk',
+			kind: 'provider',
+			senderDomain: 'mail.example.org',
+			dkimVerified: false,
+			dmarcStatus: 'missing',
+			default: false,
+			active: false,
+		},
+		{
+			id: 'c',
+			displayName: 'Box',
+			kind: 'mailAccount',
+			default: false,
+			active: true,
+		},
+	]
 }
 
 /**
@@ -99,8 +136,12 @@ beforeEach(() => {
 describe('DeliverabilitySettings', () => {
 	it('says no transport is configured on an empty list', async () => {
 		const wrapper = await mounted([])
-		expect(store.fetchCollection).toHaveBeenCalledWith('mailTransport', { _limit: 200 })
-		expect(wrapper.find('[data-stub="NcEmptyContent"]').text()).toBe('No mail transports configured yet.')
+		expect(store.fetchCollection).toHaveBeenCalledWith('mailTransport', {
+			_limit: 200,
+		})
+		expect(wrapper.find('[data-stub="NcEmptyContent"]').text()).toBe(
+			'No mail transports configured yet.',
+		)
 		expect(wrapper.find('table').exists()).toBe(false)
 	})
 
@@ -108,7 +149,9 @@ describe('DeliverabilitySettings', () => {
 		store.fetchCollection.mockRejectedValue(new Error('down'))
 		const wrapper = mount(DeliverabilitySettings, mountOptions)
 		await flushPromises()
-		expect(toasts.showError).toHaveBeenCalledWith('Failed to load mail transports.')
+		expect(toasts.showError).toHaveBeenCalledWith(
+			'Failed to load mail transports.',
+		)
 		expect(wrapper.vm.transports).toEqual([])
 		expect(wrapper.vm.loading).toBe(false)
 	})
@@ -116,7 +159,11 @@ describe('DeliverabilitySettings', () => {
 	it('shows each transport with its kind and deliverability verdict', async () => {
 		const wrapper = await mounted()
 		const rows = wrapper.findAll('tbody tr')
-		expect(rows.map((r) => r.findAll('td')[1].text())).toEqual(['Instance mail server', 'Bulk provider', 'Mail account'])
+		expect(rows.map((r) => r.findAll('td')[1].text())).toEqual([
+			'Instance mail server',
+			'Bulk provider',
+			'Mail account',
+		])
 		const first = rows[0].findAll('.cn-status-badge')
 		expect(first.map((b) => [b.text(), b.classes().slice(1)])).toEqual([
 			['DKIM found', ['cn-status-badge--success']],
@@ -124,11 +171,19 @@ describe('DeliverabilitySettings', () => {
 			['Default', ['cn-status-badge--primary']],
 		])
 		const second = rows[1].findAll('.cn-status-badge')
-		expect(second.map((b) => b.text())).toEqual(['DKIM missing', 'DMARC missing: bulk senders to Gmail are rejected without it'])
+		expect(second.map((b) => b.text())).toEqual([
+			'DKIM missing',
+			'DMARC missing: bulk senders to Gmail are rejected without it',
+		])
 		expect(second[0].classes()).toContain('cn-status-badge--error')
 		expect(rows[2].find('.cn-status-badge').text()).toBe('No sender domain')
-		expect(wrapper.vm.tableRows[2]).toMatchObject({ senderDomain: '—', deliverability: 'No sender domain' })
-		expect(wrapper.vm.tableRows[0].deliverability).toBe('DKIM found, DMARC found')
+		expect(wrapper.vm.tableRows[2]).toMatchObject({
+			senderDomain: '—',
+			deliverability: 'No sender domain',
+		})
+		expect(wrapper.vm.tableRows[0].deliverability).toBe(
+			'DKIM found, DMARC found',
+		)
 	})
 
 	it('moves the default: clears the old one, sets the new one, reloads', async () => {
@@ -148,30 +203,57 @@ describe('DeliverabilitySettings', () => {
 		store.saveObject.mockRejectedValueOnce(new Error(''))
 		await button(wrapper, 'Make default', 2).trigger('click')
 		await flushPromises()
-		expect(toasts.showError).toHaveBeenCalledWith('Failed to set the default transport.')
+		expect(toasts.showError).toHaveBeenCalledWith(
+			'Failed to set the default transport.',
+		)
 		expect(toasts.showSuccess).not.toHaveBeenCalled()
 	})
 
 	it('switches a transport on or off', async () => {
 		const wrapper = await mounted()
-		wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })[1].vm.$emit('update:modelValue', true)
+		wrapper
+			.findAllComponents({ name: 'NcCheckboxRadioSwitch' })[1]
+			.vm.$emit('update:modelValue', true)
 		await flushPromises()
-		expect(store.saveObject).toHaveBeenCalledWith('mailTransport', expect.objectContaining({ id: 'b', active: true }))
+		expect(store.saveObject).toHaveBeenCalledWith(
+			'mailTransport',
+			expect.objectContaining({ id: 'b', active: true }),
+		)
 		expect(toasts.showSuccess).toHaveBeenCalledWith('Transport updated.')
 		store.saveObject.mockRejectedValueOnce(new Error('Locked'))
-		wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })[0].vm.$emit('update:modelValue', false)
+		wrapper
+			.findAllComponents({ name: 'NcCheckboxRadioSwitch' })[0]
+			.vm.$emit('update:modelValue', false)
 		await flushPromises()
 		expect(toasts.showError).toHaveBeenCalledWith('Locked')
 	})
 
 	it('checks a transport now and shows the new verdict in its row', async () => {
-		http.post.mockResolvedValueOnce({ data: { dkimVerified: true, dmarcStatus: 'invalid', checkedAt: '2026-11-12' } })
+		http.post.mockResolvedValueOnce({
+			data: {
+				dkimVerified: true,
+				dmarcStatus: 'invalid',
+				checkedAt: '2026-11-12',
+			},
+		})
 		const wrapper = await mounted()
 		await button(wrapper, 'Check now', 1).trigger('click')
 		await flushPromises()
-		expect(http.post).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/mail-transports/b/check-deliverability', { refresh: true })
-		expect(wrapper.vm.transports[1]).toMatchObject({ dkimVerified: true, dmarcStatus: 'invalid', deliverabilityCheckedAt: '2026-11-12' })
-		expect(wrapper.findAll('tbody tr')[1].findAll('.cn-status-badge').map((b) => b.text())).toEqual(['DKIM found', 'DMARC record present but malformed'])
+		expect(http.post).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/mail-transports/b/check-deliverability',
+			{ refresh: true },
+		)
+		expect(wrapper.vm.transports[1]).toMatchObject({
+			dkimVerified: true,
+			dmarcStatus: 'invalid',
+			deliverabilityCheckedAt: '2026-11-12',
+		})
+		expect(
+			wrapper
+				.findAll('tbody tr')[1]
+				.findAll('.cn-status-badge')
+				.map((b) => b.text()),
+		).toEqual(['DKIM found', 'DMARC record present but malformed'])
 		expect(wrapper.vm.checkingId).toBeNull()
 	})
 
@@ -180,7 +262,9 @@ describe('DeliverabilitySettings', () => {
 		const wrapper = await mounted()
 		await button(wrapper, 'Check now', 0).trigger('click')
 		await flushPromises()
-		expect(toasts.showError).toHaveBeenCalledWith('Failed to check deliverability.')
+		expect(toasts.showError).toHaveBeenCalledWith(
+			'Failed to check deliverability.',
+		)
 		expect(wrapper.vm.checkingId).toBeNull()
 	})
 

@@ -40,6 +40,7 @@ use UnexpectedValueException;
  * @uses   \OCA\Pipelinq\Service\Export\ExportJobService
  * @uses   \OCA\Pipelinq\Service\Matomo\MatomoReportService
  * @uses   \OCA\Pipelinq\Service\Iban
+ * @uses \OCA\Pipelinq\Service\Quote\QuoteSettings
  */
 class SettingsValueGuardTest extends TestCase {
 

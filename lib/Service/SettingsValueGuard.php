@@ -27,15 +27,20 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use OCA\Pipelinq\Service\Alert\PipelineValueDropAlert;
 use OCA\Pipelinq\Service\Export\ExportJobService;
 use OCA\Pipelinq\Service\Matomo\MatomoReportService;
+use OCA\Pipelinq\Service\Note\NoteTemplates;
+use OCA\Pipelinq\Service\Quote\QuoteSettings;
+use OCA\Pipelinq\Service\Relationship\RelationshipTypes;
 use UnexpectedValueException;
 
 /**
  * Refuses settings values that must never be stored.
  *
  * @SuppressWarnings(PHPMD.StaticAccess) `MatomoReportService::looksLikeAToken()`,
- *  `ExportJobService::isValidThreshold()` and `Iban::isValid()` are pure predicates over a
+ *  `ExportJobService::isValidThreshold()`, `RelationshipTypes::isStorable()`,
+ *  `QuoteSettings::refusal()`, `PipelineValueDropAlert::isValidThreshold()` and `Iban::isValid()` are pure predicates over a
  *  string; keeping them on the classes that depend on them means the rule and
  *  its user cannot drift, and there is no state an injected instance could hold.
  */
@@ -63,6 +68,10 @@ class SettingsValueGuard {
 		$this->refuseAMatomoToken(data: $data);
 		$this->refuseAnExportThresholdOutOfRange(data: $data);
 		$this->refuseAnInvalidIban(data: $data);
+		$this->refuseMalformedRelationshipTypes(data: $data);
+		$this->refuseMalformedNoteTemplates(data: $data);
+		$this->refuseBrokenQuoteSettings(data: $data);
+		$this->refuseADropThresholdOutOfRange(data: $data);
 	}//end refuse()
 
 	/**
@@ -143,4 +152,99 @@ class SettingsValueGuard {
 
 		throw new UnexpectedValueException('This IBAN is not valid. Check the number and try again.');
 	}//end refuseAnInvalidIban()
+
+	/**
+	 * Refuse a relationship-type list that is not a JSON list of types with a
+	 * value, so the stored list stays as it was.
+	 *
+	 * @param array $data The settings data being written.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the list is malformed.
+	 *
+	 * @spec openspec/specs/contact-relationship-mapping/spec.md#requirement-relationship-types-v1
+	 */
+	private function refuseMalformedRelationshipTypes(array $data): void {
+		if (isset($data[RelationshipTypes::CONFIG_KEY]) === false) {
+			return;
+		}
+
+		if (RelationshipTypes::isStorable(raw: (string) $data[RelationshipTypes::CONFIG_KEY]) === true) {
+			return;
+		}
+
+		throw new UnexpectedValueException('The relationship types are not a list of types with a value');
+	}//end refuseMalformedRelationshipTypes()
+
+	/**
+	 * Refuse a note-template list that is not a JSON list of complete templates,
+	 * so the stored list stays as it was. An empty value (the shipped list) passes.
+	 *
+	 * @param array $data The settings data being written.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the list is malformed.
+	 *
+	 * @spec openspec/specs/entity-notes/spec.md#requirement-note-templates-enterprise
+	 */
+	private function refuseMalformedNoteTemplates(array $data): void {
+		if (isset($data[NoteTemplates::CONFIG_KEY]) === false || trim((string) $data[NoteTemplates::CONFIG_KEY]) === '') {
+			return;
+		}
+
+		if (NoteTemplates::isStorable(raw: (string) $data[NoteTemplates::CONFIG_KEY]) === true) {
+			return;
+		}
+
+		throw new UnexpectedValueException('The note templates are not a list of templates with a name, a text and a known kind');
+	}//end refuseMalformedNoteTemplates()
+
+	/**
+	 * Refuse quote settings that would break quotes (a number format without
+	 * the year and counter once each, days outside 1 to 365, an unknown VAT
+	 * class, a folder that is not a folder in Files), so the stored value
+	 * stays as it was.
+	 *
+	 * @param array $data The settings data being written.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When a quote setting cannot be stored.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-setting-that-would-break-quotes-is-refused-req-qset-002
+	 */
+	private function refuseBrokenQuoteSettings(array $data): void {
+		$reason = QuoteSettings::refusal(data: $data);
+		if ($reason === null) {
+			return;
+		}
+
+		throw new UnexpectedValueException($reason);
+	}//end refuseBrokenQuoteSettings()
+
+	/**
+	 * Refuse a pipeline value drop threshold that is not empty and not a whole
+	 * number from 1 to 100, so the stored threshold stays as it was.
+	 *
+	 * @param array $data The settings data being written.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the threshold is out of range.
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-alerting-threshold-configuration
+	 */
+	private function refuseADropThresholdOutOfRange(array $data): void {
+		if (isset($data[PipelineValueDropAlert::CONFIG_KEY]) === false) {
+			return;
+		}
+
+		if (PipelineValueDropAlert::isValidThreshold(value: (string) $data[PipelineValueDropAlert::CONFIG_KEY]) === true) {
+			return;
+		}
+
+		throw new UnexpectedValueException('Enter a number from 1 to 100, or leave it empty');
+	}//end refuseADropThresholdOutOfRange()
 }//end class

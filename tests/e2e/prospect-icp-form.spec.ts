@@ -19,8 +19,30 @@ import { expect, test } from '@playwright/test'
 const MARKETING = '/index.php/settings/admin/pipelinq#marketing'
 const SETTINGS = /\/apps\/pipelinq\/api\/prospect-settings$/
 
-const PROVINCES = ['Drenthe', 'Flevoland', 'Friesland', 'Gelderland', 'Groningen', 'Limburg', 'Noord-Brabant', 'Noord-Holland', 'Overijssel', 'Utrecht', 'Zeeland', 'Zuid-Holland']
-const LEGAL_FORMS = ['BV', 'NV', 'VOF', 'Eenmanszaak', 'Stichting', 'Vereniging', 'CV', 'Maatschap']
+const PROVINCES = [
+	'Drenthe',
+	'Flevoland',
+	'Friesland',
+	'Gelderland',
+	'Groningen',
+	'Limburg',
+	'Noord-Brabant',
+	'Noord-Holland',
+	'Overijssel',
+	'Utrecht',
+	'Zeeland',
+	'Zuid-Holland',
+]
+const LEGAL_FORMS = [
+	'BV',
+	'NV',
+	'VOF',
+	'Eenmanszaak',
+	'Stichting',
+	'Vereniging',
+	'CV',
+	'Maatschap',
+]
 
 const SAVED = {
 	sbiCodes: ['62', '72'],
@@ -41,15 +63,26 @@ const SAVED = {
  * @param stored The settings the GET answers.
  * @return The PUT bodies, in order.
  */
-async function serveSettings(page: Page, stored: object): Promise<Array<Record<string, unknown>>> {
+async function serveSettings(
+	page: Page,
+	stored: object,
+): Promise<Array<Record<string, unknown>>> {
 	const puts: Array<Record<string, unknown>> = []
 	await page.route(SETTINGS, async (route) => {
 		if (route.request().method() === 'PUT') {
 			puts.push(route.request().postDataJSON())
-			await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true }) })
+			await route.fulfill({
+				status: 200,
+				contentType: 'application/json',
+				body: JSON.stringify({ success: true }),
+			})
 			return
 		}
-		await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(stored) })
+		await route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify(stored),
+		})
 	})
 	return puts
 }
@@ -70,7 +103,10 @@ const clean = (text: string): string => text.replace(/[\s\u00ad]+/g, ' ').trim()
  * @return The chosen values.
  */
 async function chosen(page: Page, name: string): Promise<string[]> {
-	const select = page.locator('.v-select').filter({ has: page.getByRole('combobox', { name }) }).first()
+	const select = page
+		.locator('.v-select')
+		.filter({ has: page.getByRole('combobox', { name }) })
+		.first()
 	return (await select.locator('.vs__selected').allTextContents()).map(clean)
 }
 
@@ -95,18 +131,31 @@ test.describe('Find prospects admin section', () => {
 		await serveSettings(page, {})
 		await page.goto(MARKETING)
 
-		await expect(page.locator('#prospect-sbi-codes')).toBeVisible({ timeout: 30000 })
-		await expect(page.locator('#prospect-employee-count-min')).toHaveAttribute('type', 'number')
-		await expect(page.locator('#prospect-employee-count-max')).toHaveAttribute('type', 'number')
+		await expect(page.locator('#prospect-sbi-codes')).toBeVisible({
+			timeout: 30000,
+		})
+		await expect(page.locator('#prospect-employee-count-min')).toHaveAttribute(
+			'type',
+			'number',
+		)
+		await expect(page.locator('#prospect-employee-count-max')).toHaveAttribute(
+			'type',
+			'number',
+		)
 		await expect(page.locator('#prospect-keywords')).toBeVisible()
-		await expect(page.locator('#prospect-kvk-api-key')).toHaveAttribute('type', 'password')
+		await expect(page.locator('#prospect-kvk-api-key')).toHaveAttribute(
+			'type',
+			'password',
+		)
 		await expect(page.locator('#exclude-inactive')).toBeChecked()
 		await expect(page.locator('#oc-enabled')).not.toBeChecked()
 		expect(await optionsOf(page, 'Provinces')).toEqual(PROVINCES)
 		expect(await optionsOf(page, 'Legal Forms')).toEqual(LEGAL_FORMS)
 	})
 
-	test('loads a saved profile into the form and shows the KVK key only as configured', async ({ page }) => {
+	test('loads a saved profile into the form and shows the KVK key only as configured', async ({
+		page,
+	}) => {
 		const gets: string[] = []
 		page.on('request', (r) => {
 			if (SETTINGS.test(r.url()) && r.method() === 'GET') gets.push(r.url())
@@ -114,28 +163,40 @@ test.describe('Find prospects admin section', () => {
 		await serveSettings(page, SAVED)
 		await page.goto(MARKETING)
 
-		await expect(page.locator('#prospect-sbi-codes')).toHaveValue('62, 72', { timeout: 30000 })
+		await expect(page.locator('#prospect-sbi-codes')).toHaveValue('62, 72', {
+			timeout: 30000,
+		})
 		expect(gets.length).toBeGreaterThan(0)
 		await expect(page.locator('#prospect-employee-count-min')).toHaveValue('10')
 		await expect(page.locator('#prospect-employee-count-max')).toHaveValue('250')
-		await expect(page.locator('#prospect-keywords')).toHaveValue('software, cloud')
-		await expect(page.locator('#prospect-kvk-api-key')).toHaveValue('***configured***')
+		await expect(page.locator('#prospect-keywords')).toHaveValue(
+			'software, cloud',
+		)
+		await expect(page.locator('#prospect-kvk-api-key')).toHaveValue(
+			'***configured***',
+		)
 		await expect(page.locator('#exclude-inactive')).not.toBeChecked()
 		await expect(page.locator('#oc-enabled')).toBeChecked()
 		expect(await chosen(page, 'Provinces')).toEqual(['Utrecht', 'Gelderland'])
 		expect(await chosen(page, 'Legal Forms')).toEqual(['BV'])
 	})
 
-	test('saving sends the lists as arrays, leaves the masked key out and says it saved', async ({ page }) => {
+	test('saving sends the lists as arrays, leaves the masked key out and says it saved', async ({
+		page,
+	}) => {
 		const puts = await serveSettings(page, SAVED)
 		await page.goto(MARKETING)
-		await expect(page.locator('#prospect-sbi-codes')).toHaveValue('62, 72', { timeout: 30000 })
+		await expect(page.locator('#prospect-sbi-codes')).toHaveValue('62, 72', {
+			timeout: 30000,
+		})
 
 		await page.locator('#prospect-sbi-codes').fill(' 62 , 6201,, 72 ')
 		await page.locator('#prospect-keywords').fill('horeca, retail ,')
 		await page.getByRole('button', { name: 'Save ICP Settings' }).click()
 
-		await expect(page.getByText('ICP settings saved successfully')).toBeVisible({ timeout: 15000 })
+		await expect(page.getByText('ICP settings saved successfully')).toBeVisible({
+			timeout: 15000,
+		})
 		expect(puts).toHaveLength(1)
 		expect(puts[0].sbiCodes).toEqual(['62', '6201', '72'])
 		expect(puts[0].keywords).toEqual(['horeca', 'retail'])

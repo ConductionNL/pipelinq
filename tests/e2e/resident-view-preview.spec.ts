@@ -94,6 +94,8 @@ test.describe('what the resident sees', () => {
 		await expect(page.getByText(`E2E complaint ${STAMP}`).first()).toBeVisible({
 			timeout: 30000,
 		})
-		await expect(page.getByTestId('cn-body-section-component-resident-view')).toHaveCount(0)
+		await expect(
+			page.getByTestId('cn-body-section-component-resident-view'),
+		).toHaveCount(0)
 	})
 })

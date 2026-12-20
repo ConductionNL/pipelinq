@@ -35,7 +35,10 @@ export function parseOrigins(text) {
 	const origins = []
 	for (const part of String(text || '').split(/[\s,]+/)) {
 		const candidate = part.trim().replace(/\/+$/, '').toLowerCase()
-		if (/^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/.test(candidate) && !origins.includes(candidate)) {
+		if (
+			/^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/.test(candidate)
+			&& !origins.includes(candidate)
+		) {
 			origins.push(candidate)
 		}
 	}
@@ -53,7 +56,9 @@ export function parseOrigins(text) {
  */
 export function embedLine(origin, scriptPath, windowPath) {
 	const chat = encodeURIComponent(origin + windowPath)
-	return '<script src="' + origin + scriptPath + '?chat=' + chat + '" async></script>'
+	return (
+		'<script src="' + origin + scriptPath + '?chat=' + chat + '" async></script>'
+	)
 }
 
 /**
@@ -78,7 +83,9 @@ export function channelEmbedLine(channel) {
  * @spec openspec/changes/archive/2026-11-25-requests-web-chat-and-bot/tasks.md#task-1.2
  */
 export async function fetchChannels() {
-	const { data } = await axios.get(generateUrl(CHANNELS), { params: { _limit: 100 } })
+	const { data } = await axios.get(generateUrl(CHANNELS), {
+		params: { _limit: 100 },
+	})
 	return Array.isArray(data?.results) ? data.results : []
 }
 
@@ -95,7 +102,13 @@ export async function saveChannel(channel) {
 	delete body['@self']
 	delete body.id
 	if (id === '') {
-		const { data } = await axios.post(generateUrl(CHANNELS), { assistantEnabled: false, waitSeconds: 180, ...body, active: false, channelToken: newChannelToken() })
+		const { data } = await axios.post(generateUrl(CHANNELS), {
+			assistantEnabled: false,
+			waitSeconds: 180,
+			...body,
+			active: false,
+			channelToken: newChannelToken(),
+		})
 		return data
 	}
 	const { data } = await axios.put(generateUrl(CHANNELS + '/{id}', { id }), body)

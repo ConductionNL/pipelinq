@@ -183,6 +183,8 @@ class UnifyClientContactIdentity implements IRepairStep {
 	 *
 	 * @spec openspec/specs/unify-client-contact/spec.md
 	 * @spec openspec/specs/unify-client-contact/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) IdentityKind's named constructors are the only way to build one.
 	 */
 	public function migrate(object $objectService, string $register): array {
 		$clientSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');

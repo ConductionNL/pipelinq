@@ -111,7 +111,13 @@ export default {
 	},
 
 	data() {
-		return { activeTab: 'invoices', rows: [], loading: false, error: '', tenantFeatures: null }
+		return {
+			activeTab: 'invoices',
+			rows: [],
+			loading: false,
+			error: '',
+			tenantFeatures: null,
+		}
 	},
 
 	computed: {

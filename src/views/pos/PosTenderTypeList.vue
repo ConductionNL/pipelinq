@@ -26,8 +26,18 @@
 			filterable
 			localHeaders>
 			<template #column-isActive="{ row }">
-				<span class="cn-status-badge" :class="row.isActive ? 'cn-status-badge--success' : 'cn-status-badge--default'">
-					{{ row.isActive ? t('pipelinq', 'Active') : t('pipelinq', 'Inactive') }}
+				<span
+					class="cn-status-badge"
+					:class="
+						row.isActive
+							? 'cn-status-badge--success'
+							: 'cn-status-badge--default'
+					">
+					{{
+						row.isActive
+							? t('pipelinq', 'Active')
+							: t('pipelinq', 'Inactive')
+					}}
 				</span>
 			</template>
 			<template #actions-header>
@@ -193,7 +203,9 @@ export default {
 				type.allowsChange ? t('pipelinq', 'Change') : '',
 				type.requiresReference ? t('pipelinq', 'Ref') : '',
 				type.requiresPin ? t('pipelinq', 'PIN') : '',
-			].filter(Boolean).join(', ')
+			]
+				.filter(Boolean)
+				.join(', ')
 		},
 
 		async refresh() {
