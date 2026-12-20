@@ -78,19 +78,10 @@ trait TicketSatisfactionWork {
 	 * @return array<string, mixed>|null The entry (handler, uuid, rating).
 	 */
 	private function entryFor(mixed $entity): ?array {
-		$responseSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyResponse_schema', '');
-		if ($responseSchema === '' || (string)$entity->getSchema() !== $responseSchema) {
-			return null;
-		}
-
-		$response = (array)$entity->getObject();
-		$record   = $response['linkedEntityId'] ?? null;
-		$rating   = $response['averageRating'] ?? null;
-		if (is_string($record) === false || trim($record) === '' || is_numeric($rating) === false) {
-			return null;
-		}
-
-		if ((float)$rating < 1 || (float)$rating > 5) {
+		$response = $this->dataOfConfiguredSchema(entity: $entity, schemaKey: 'surveyResponse_schema');
+		$record   = ($response['linkedEntityId'] ?? null);
+		$rating   = ($response['averageRating'] ?? null);
+		if ($response === null || is_string($record) === false || trim($record) === '' || self::isRating(value: $rating) === false) {
 			return null;
 		}
 
@@ -100,4 +91,15 @@ trait TicketSatisfactionWork {
 			'rating'  => (float)$rating,
 		];
 	}//end entryFor()
+
+	/**
+	 * Whether a value is a rating on the 1 to 5 scale.
+	 *
+	 * @param mixed $value The response's average rating.
+	 *
+	 * @return bool
+	 */
+	private static function isRating(mixed $value): bool {
+		return is_numeric($value) === true && (float)$value >= 1 && (float)$value <= 5;
+	}//end isRating()
 }//end trait

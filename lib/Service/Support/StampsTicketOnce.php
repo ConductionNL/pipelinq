@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Service\Support;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Pipelinq\Kernel\AppIdentity;
 use Throwable;
 
 /**
@@ -38,6 +39,7 @@ use Throwable;
  *
  * @property-read \OCA\OpenRegister\Contract\ObjectServiceInterface $objectService
  * @property-read \Psr\Log\LoggerInterface                          $logger
+ * @property-read \OCP\IAppConfig                                   $appConfig
  *
  * @spec exclude shared plumbing of the deferred ticket stamps, no spec surface of its own.
  */
@@ -92,4 +94,22 @@ trait StampsTicketOnce {
 
 		return (array)$ticket->getObject();
 	}//end ticketData()
+
+	/**
+	 * The data of a created object, when it is of the schema the app config
+	 * names under the key; else null (that schema not set up, or another one).
+	 *
+	 * @param mixed  $entity    The created object entity.
+	 * @param string $schemaKey The app config key of the schema.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function dataOfConfiguredSchema(mixed $entity, string $schemaKey): ?array {
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
+		if ($schema === '' || (string)$entity->getSchema() !== $schema) {
+			return null;
+		}
+
+		return (array)$entity->getObject();
+	}//end dataOfConfiguredSchema()
 }//end trait

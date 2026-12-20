@@ -81,31 +81,33 @@ trait TicketFirstResponseWork {
 	 * @return array<string, string>|null The entry (handler, uuid, schema, at).
 	 */
 	private function entryFor(mixed $entity): ?array {
-		$ticketSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
-		if ($ticketSchema === '' || (string)$entity->getSchema() !== $ticketSchema) {
-			return null;
-		}
-
-		$reply  = (array)$entity->getObject();
-		$parent = $reply['parentTicket'] ?? null;
-		if (is_string($parent) === false || trim($parent) === '') {
-			return null;
-		}
-
-		if (($reply['ticketType'] ?? null) !== 'interaction'
-			|| ($reply['channel'] ?? null) !== 'portal'
-			|| ($reply['direction'] ?? null) === 'inbound'
-		) {
+		$reply  = $this->dataOfConfiguredSchema(entity: $entity, schemaKey: 'ticket_schema');
+		$parent = ($reply['parentTicket'] ?? null);
+		if ($reply === null || is_string($parent) === false || trim($parent) === '' || self::isPortalAnswer(reply: $reply) === false) {
 			return null;
 		}
 
 		return [
 			'handler' => self::HANDLER_KEY,
 			'uuid'    => trim($parent),
-			'schema'  => $ticketSchema,
+			'schema'  => (string)$entity->getSchema(),
 			'at'      => $this->momentOf(),
 		];
 	}//end entryFor()
+
+	/**
+	 * Whether a reply is staff's answer in the portal: an interaction on the
+	 * portal channel that is not the customer's own (inbound) message.
+	 *
+	 * @param array<string, mixed> $reply The reply's data.
+	 *
+	 * @return bool
+	 */
+	private static function isPortalAnswer(array $reply): bool {
+		return ($reply['ticketType'] ?? null) === 'interaction'
+			&& ($reply['channel'] ?? null) === 'portal'
+			&& ($reply['direction'] ?? null) !== 'inbound';
+	}//end isPortalAnswer()
 
 	/**
 	 * The reply's moment: now, since ObjectCreatedEvent fires right after the
