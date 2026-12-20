@@ -160,33 +160,69 @@ class QuoteSigningConcludedListener implements IEventListener {
 			return false;
 		}
 
-		$quote = $this->quotes->find(schemaKey: QuoteSigningRequester::SUBJECT_SCHEMA, id: $quoteId);
-		if ($quote === null || (string) ($quote['signingRequestId'] ?? '') !== $requestId) {
-			$this->logger->info(
-				'Pipelinq: a signing outcome for a request no quote waits on was ignored',
-				['quote' => $quoteId, 'signingRequest' => $requestId]
-			);
-
+		$quote = $this->waitingQuote(quoteId: $quoteId, requestId: $requestId);
+		if ($quote === null) {
 			return false;
 		}
 
 		$quote['signingStatus'] = $status;
 		if ($status === 'signed') {
-			$quote['signedAt'] = self::moment(value: $signedAt);
-			$quote['signedBy'] = (string) ($quote['signingSigner']['name'] ?? ($quote['signingSigner']['email'] ?? ''));
-			if ($signedDocumentRef !== null && $signedDocumentRef !== '') {
-				$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-				$stored   = $this->document->storeSigned(quoteId: $quoteId, registerId: $register, fileRef: $signedDocumentRef);
-				if ($stored !== '') {
-					$quote['signedDocument'] = $stored;
-				}
-			}
+			$quote = $this->stampSigned(
+				quote: $quote,
+				outcome: ['quoteId' => $quoteId, 'signedAt' => $signedAt, 'documentRef' => (string) $signedDocumentRef]
+			);
 		}
 
 		$this->quotes->save(schemaKey: QuoteSigningRequester::SUBJECT_SCHEMA, data: $quote, id: $quoteId);
 
 		return true;
 	}//end record()
+
+	/**
+	 * The quote that waits on this signing request; null (logged) when none does.
+	 *
+	 * @param string $quoteId   The quote.
+	 * @param string $requestId filinq's signing request.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function waitingQuote(string $quoteId, string $requestId): ?array {
+		$quote = $this->quotes->find(schemaKey: QuoteSigningRequester::SUBJECT_SCHEMA, id: $quoteId);
+		if ($quote !== null && (string) ($quote['signingRequestId'] ?? '') === $requestId) {
+			return $quote;
+		}
+
+		$this->logger->info(
+			'Pipelinq: a signing outcome for a request no quote waits on was ignored',
+			['quote' => $quoteId, 'signingRequest' => $requestId]
+		);
+
+		return null;
+	}//end waitingQuote()
+
+	/**
+	 * A signed quote with its moment, its signer and, when filinq sent one, the signed document.
+	 *
+	 * @param array<string, mixed>                                            $quote   The quote.
+	 * @param array{quoteId: string, signedAt: ?string, documentRef: string} $outcome The quote's id, filinq's signedAt and signed-document reference.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function stampSigned(array $quote, array $outcome): array {
+		$quote['signedAt'] = self::moment(value: $outcome['signedAt']);
+		$quote['signedBy'] = (string) ($quote['signingSigner']['name'] ?? ($quote['signingSigner']['email'] ?? ''));
+		if ($outcome['documentRef'] === '') {
+			return $quote;
+		}
+
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$stored   = $this->document->storeSigned(quoteId: $outcome['quoteId'], registerId: $register, fileRef: $outcome['documentRef']);
+		if ($stored !== '') {
+			$quote['signedDocument'] = $stored;
+		}
+
+		return $quote;
+	}//end stampSigned()
 
 	/**
 	 * The signing moment as an ATOM date-time; now when filinq gave none or an unreadable one.
