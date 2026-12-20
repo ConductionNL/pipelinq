@@ -183,32 +183,42 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	 */
 	private function stringifyTitle(mixed $title): string {
 		if (is_array($title) === true) {
-			// Prefer a conventional language key, else the first scalar value.
-			foreach (['en', 'en_GB', 'en_US', 'nl', 'nl_NL'] as $lang) {
-				if (isset($title[$lang]) === true && is_scalar($title[$lang]) === true) {
-					return (string)$title[$lang];
-				}
-			}
-
-			foreach ($title as $value) {
-				if (is_scalar($value) === true) {
-					return (string)$value;
-				}
-			}
-
-			// No usable scalar member: fall back to a compact JSON encoding so
-			// the activity/notification still carries something meaningful
-			// rather than throwing.
-			$encoded = json_encode($title);
-			if ($encoded !== false) {
-				return $encoded;
-			}
-
-			return '';
-		}//end if
+			return $this->stringifyTitleMap(title: $title);
+		}
 
 		return $this->stringifyScalar(value: $title);
 	}//end stringifyTitle()
+
+	/**
+	 * A translatable title map as one string: a conventional language first, else the first scalar, else its JSON.
+	 *
+	 * @param array<mixed> $title The title map.
+	 *
+	 * @return string The title, '' when it cannot be encoded.
+	 */
+	private function stringifyTitleMap(array $title): string {
+		foreach (['en', 'en_GB', 'en_US', 'nl', 'nl_NL'] as $lang) {
+			if (isset($title[$lang]) === true && is_scalar($title[$lang]) === true) {
+				return (string)$title[$lang];
+			}
+		}
+
+		foreach ($title as $value) {
+			if (is_scalar($value) === true) {
+				return (string)$value;
+			}
+		}
+
+		// No usable scalar member: fall back to a compact JSON encoding so
+		// the activity/notification still carries something meaningful
+		// rather than throwing.
+		$encoded = json_encode($title);
+		if ($encoded !== false) {
+			return $encoded;
+		}
+
+		return '';
+	}//end stringifyTitleMap()
 
 	/**
 	 * Coerce a scalar-ish value to string, mapping arrays/objects/null to ''.
