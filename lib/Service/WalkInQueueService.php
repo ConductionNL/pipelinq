@@ -554,20 +554,30 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 				continue;
 			}
 
-			foreach ($slots as $slot) {
-				$startTime = $slot['startTime'];
-				if ($startTime === '') {
-					continue;
-				}
-
-				if ($earliest === null || strcmp($startTime, $earliest) < 0) {
-					$earliest = $startTime;
-				}
-			}
+			$earliest = $this->earlierStart(slots: $slots, earliest: $earliest);
 		}//end foreach
 
 		return $earliest;
 	}//end findEarliestSlotStart()
+
+	/**
+	 * The earliest non-empty slot start among these slots and the earliest found so far.
+	 *
+	 * @param array<int, array{startTime: string, endTime: string, durationMinutes: int}> $slots    One resource's free slots.
+	 * @param string|null                          $earliest The earliest HH:MM start so far, or null.
+	 *
+	 * @return string|null The earliest HH:MM start, or null when none is known.
+	 */
+	private function earlierStart(array $slots, ?string $earliest): ?string {
+		foreach ($slots as $slot) {
+			$startTime = $slot['startTime'];
+			if ($startTime !== '' && ($earliest === null || strcmp($startTime, $earliest) < 0)) {
+				$earliest = $startTime;
+			}
+		}
+
+		return $earliest;
+	}//end earlierStart()
 
 	/**
 	 * Read all tickets with a given status (best-effort, capped by QUEUE_PAGE_SIZE).

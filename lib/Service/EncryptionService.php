@@ -268,31 +268,49 @@ class EncryptionService {
 	 * @return array<int, string> Raw 32-byte keys to try in order.
 	 */
 	private function getDecryptionKeys(string $tenantId): array {
-		$keys = [];
-		if ($this->vaultProvider !== null && method_exists($this->vaultProvider, 'getDecryptionKeys') === true) {
-			try {
-				$vaultKeys = $this->vaultProvider->getDecryptionKeys($tenantId);
-				if (is_array($vaultKeys) === true) {
-					foreach ($vaultKeys as $vaultKey) {
-						if (is_string($vaultKey) === true && strlen($vaultKey) === self::KEY_BYTES) {
-							$keys[] = $vaultKey;
-						}
-					}
-				}
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					'Berichtenbox vault decryption-keys lookup failed; falling back to derived key.',
-					['exception' => $e->getMessage()]
-				);
-			}
-		}
-
+		$keys = $this->vaultDecryptionKeys(tenantId: $tenantId);
 		$keys[] = $this->deriveKey(tenantId: $tenantId, purpose: 'enc.active');
 		// Allow a previous-generation derived key (in case the system secret rotated).
 		$keys[] = $this->deriveKey(tenantId: $tenantId, purpose: 'enc.previous');
 
 		return $keys;
 	}//end getDecryptionKeys()
+
+	/**
+	 * The vault's decryption keys of the right length, or none when there is no vault or its lookup fails (logged).
+	 *
+	 * @param string $tenantId Tenant identifier.
+	 *
+	 * @return array<int, string> Raw 32-byte keys from the vault.
+	 */
+	private function vaultDecryptionKeys(string $tenantId): array {
+		if ($this->vaultProvider === null || method_exists($this->vaultProvider, 'getDecryptionKeys') === false) {
+			return [];
+		}
+
+		try {
+			$vaultKeys = $this->vaultProvider->getDecryptionKeys($tenantId);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'Berichtenbox vault decryption-keys lookup failed; falling back to derived key.',
+				['exception' => $e->getMessage()]
+			);
+			return [];
+		}
+
+		if (is_array($vaultKeys) === false) {
+			return [];
+		}
+
+		$keys = [];
+		foreach ($vaultKeys as $vaultKey) {
+			if (is_string($vaultKey) === true && strlen($vaultKey) === self::KEY_BYTES) {
+				$keys[] = $vaultKey;
+			}
+		}
+
+		return $keys;
+	}//end vaultDecryptionKeys()
 
 	/**
 	 * Resolve the HMAC key for index hashing.

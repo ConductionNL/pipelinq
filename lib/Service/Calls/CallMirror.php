@@ -111,22 +111,7 @@ class CallMirror implements CallMirrorInterface {
 		try {
 			// The account is asked for first: without one nothing is read either.
 			return $this->account->runAs(
-				operation: function () use ($call, $key, $register, $schema, $now): string {
-					$objects = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-					$existing = $this->existingId(objects: $objects, register: $register, schema: $schema, key: $key);
-					if ($existing !== null) {
-						return $existing;
-					}
-
-					$saved = $objects->saveObject(
-						object: $this->payload(call: $call, now: ($now ?? time())),
-						options: (new RegisterOptions(register: $register))->saveOptions(schema: $schema),
-						_rbac: true,
-						_multitenancy: false
-					);
-					$data = $this->toArray(row: $saved);
-					return (string)($data['id'] ?? ($data['uuid'] ?? ''));
-				}
+				operation: fn (): string => $this->writeOnce(call: $call, key: $key, location: [$register, $schema], now: ($now ?? time()))
 			);
 		} catch (ServiceAccountUnavailableException $e) {
 			// BackgroundServiceAccount::refuse() has logged why. Nothing was read or written.
@@ -136,6 +121,36 @@ class CallMirror implements CallMirrorInterface {
 			return null;
 		}//end try
 	}//end mirror()
+
+	/**
+	 * Write the call event's row, or answer the id of the row already written for it.
+	 *
+	 * @param array<string, mixed>  $call     The event.
+	 * @param array<string, string> $key      The call id, kind and source that make the event unique.
+	 * @param array{0: string, 1: string} $location The register and schema.
+	 * @param int                   $now      Unix time the row is stamped with.
+	 *
+	 * @return string The row's id.
+	 *
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 */
+	private function writeOnce(array $call, array $key, array $location, int $now): string {
+		[$register, $schema] = $location;
+		$objects = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+		$existing = $this->existingId(objects: $objects, register: $register, schema: $schema, key: $key);
+		if ($existing !== null) {
+			return $existing;
+		}
+
+		$saved = $objects->saveObject(
+			object: $this->payload(call: $call, now: $now),
+			options: (new RegisterOptions(register: $register))->saveOptions(schema: $schema),
+			_rbac: true,
+			_multitenancy: false
+		);
+		$data = $this->toArray(row: $saved);
+		return (string)($data['id'] ?? ($data['uuid'] ?? ''));
+	}//end writeOnce()
 
 	/**
 	 * The id of the row already written for this call event, if there is one.

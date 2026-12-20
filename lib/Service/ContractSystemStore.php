@@ -84,20 +84,33 @@ class ContractSystemStore {
 			return null;
 		}
 
-		try {
-			$saved = $objects->saveObject(
-				$data,
-				new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerId, schema: $schemaId), uuid: $uuid),
-				_rbac: false,
-				_multitenancy: false
-			);
+		return $this->saveAsSystem(
+			objects: $objects,
+			data: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerId, schema: $schemaId), uuid: $uuid)
+		);
+	}//end save()
 
+	/**
+	 * Write a contract with RBAC and multitenancy off; a failing write is logged and answers null.
+	 *
+	 * @param object              $objects OpenRegister's ObjectService.
+	 * @param array<string,mixed> $data    The contract payload.
+	 * @param ObjectSaveOptions   $options The register, schema and uuid.
+	 *
+	 * @return array<string,mixed>|null The saved contract, or null on failure.
+	 *
+	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-lead-automation
+	 */
+	private function saveAsSystem(object $objects, array $data, ObjectSaveOptions $options): ?array {
+		try {
+			$saved = $objects->saveObject($data, $options, _rbac: false, _multitenancy: false);
 			return $this->asArray(row: $saved);
 		} catch (Throwable $e) {
 			$this->logger->error('ContractSystemStore: save failed', ['error' => $e->getMessage()]);
 			return null;
-		}//end try
-	}//end save()
+		}
+	}//end saveAsSystem()
 
 	/**
 	 * Whether any contract names this one as its predecessor, across every owner.

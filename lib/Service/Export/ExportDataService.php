@@ -55,6 +55,14 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
  * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-005
  */
 class ExportDataService extends AbstractExportService {
+
+	/**
+	 * The compressors that need a PHP extension, by algorithm; the payload goes uncompressed when it is not loaded.
+	 *
+	 * @var array<string, string>
+	 */
+	private const EXTENSION_COMPRESSORS = ['zstd' => 'zstd_compress', 'snappy' => 'snappy_compress'];
+
 	/**
 	 * Known-sensitive column names that trigger a PII warning when present in
 	 * an export but absent from the column allowlist (GDPR minimisation).
@@ -403,27 +411,21 @@ class ExportDataService extends AbstractExportService {
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-007-04
 	 */
 	public function compress(string $contents, string $compression): string {
-		switch ($compression) {
-			case 'gzip':
-				$gz = gzencode($contents, 6);
-				if ($gz === false) {
-					return $contents;
-				}
-				return $gz;
-			case 'zstd':
-				if (function_exists('zstd_compress') === true) {
-					return (string)zstd_compress($contents);
-				}
+		if ($compression === 'gzip') {
+			$gz = gzencode($contents, 6);
+			if ($gz === false) {
 				return $contents;
-			case 'snappy':
-				if (function_exists('snappy_compress') === true) {
-					return (string)snappy_compress($contents);
-				}
-				return $contents;
-			case 'none':
-			default:
-				return $contents;
-		}//end switch
+			}
+
+			return $gz;
+		}
+
+		$function = (self::EXTENSION_COMPRESSORS[$compression] ?? '');
+		if ($function === '' || function_exists($function) === false) {
+			return $contents;
+		}
+
+		return (string)$function($contents);
 	}//end compress()
 
 	/**
