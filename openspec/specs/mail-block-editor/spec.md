@@ -67,6 +67,7 @@ removable, so a template saved in Blocks mode passes the compliance check.
 - WHEN the marketer saves it
 - THEN the save succeeds
 - AND the stored `bodyHtml` contains the unsubscribe link token
+@e2e exclude covered by TemplateControllerTest::testABlocksTemplateIsRenderedOnSaveAndPassesCompliance (phpunit): a blocks template with a heading and the footer saves with 201 and the stored bodyHtml carries the unsubscribe token, with a script in the heading escaped (mutation-checked on the token)
 
 ### Requirement: HTML templates keep working (REQ-MBE-004)
 
