@@ -102,6 +102,7 @@ the ticket has (`assignee`, `client`, `slaDeadline`, `portalReplies`); an item i
 done when its field holds a value. A finished ticket MUST show no card.
 
 #### Scenario: A new ticket without a handler
+@e2e exclude covered by tests/vitest/simpleTicketPage.spec.js 'ticks what the ticket already holds and leaves the rest to the button' (vitest): a new request with a client and no assignee gets the 'What now? Step 1: new' card with 'The customer is known' done, 'A handler is assigned' open, and Take on (ticket-start) as its button
 - **GIVEN** a new request with a customer and no handler
 - **WHEN** a handler opens it in the simple structure
 - **THEN** the card MUST be titled for step 1

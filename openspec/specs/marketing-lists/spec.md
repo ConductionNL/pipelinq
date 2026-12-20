@@ -255,6 +255,7 @@ The mailing list page's header line SHALL read the count of confirmed subscriber
 The mailing list page's Overview tab SHALL head the list details with their title, "Lijstgegevens" in Dutch.
 
 #### Scenario: Board PqMailingList details card title
+@e2e exclude covered by tests/vitest/mailingListPage.spec.js 'heads the Overview tab with the Lijstgegevens title' (vitest): the mailing list's Overview tab shows the 'List details' card title (nl 'Lijstgegevens')
 
 - **WHEN** a user opens a mailing list
 - **THEN** the Overview tab reads "Lijstgegevens" above the sender, reply and sign-up fields
