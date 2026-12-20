@@ -773,6 +773,7 @@ class SocialPostServiceTest extends TestCase {
 		$row = $this->publications->forPost(postId: $postId)[0];
 		$this->assertSame(SocialPublicationStore::FAILED, $row['status']);
 		$this->assertSame(SocialGatewayResult::NOT_CONFIGURED, $row['failureCode']);
+		$this->assertNotSame('', trim((string)($row['failureReason'] ?? '')));
 		$this->assertSame([], $this->requests);
 	}
 
