@@ -114,6 +114,7 @@
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { NcLoadingIcon, NcSelect } from '@nextcloud/vue'
+import webFormModalMixin from '../mixins/webFormModalMixin.js'
 import {
 	bindingMapping,
 	bindingRows,
@@ -121,38 +122,23 @@ import {
 	propertyOptions,
 	saveBinding,
 } from '../utils/webFormBinding.js'
-import { readWebForm, refusalText } from '../utils/webFormPublish.js'
 
 export default {
 	name: 'WebFormBindingModal',
 	components: { CnDialog, NcLoadingIcon, NcSelect },
-	props: {
-		/** The webForm whose binding is edited. */
-		formId: {
-			type: String,
-			required: true,
-		},
-	},
-
+	mixins: [webFormModalMixin],
 	emits: ['close'],
+
 	data() {
 		return {
-			loading: true,
-			form: null,
 			formsAvailable: false,
 			rows: [],
 			options: [],
 			saving: false,
-			error: '',
 		}
 	},
 
 	computed: {
-		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination */
-		formTitle() {
-			return String(this.form?.title || '')
-		},
-
 		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination */
 		unreadText() {
 			return this.form
@@ -174,32 +160,19 @@ export default {
 		},
 	},
 
-	async mounted() {
-		await this.load()
-	},
-
 	methods: {
 		/**
-		 * Read the form, its questions and its destination's fields.
+		 * Read the form's questions and its destination's fields.
 		 *
 		 * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+		 * @param {object} form The webForm.
 		 * @return {Promise<void>}
 		 */
-		async load() {
-			this.loading = true
-			this.form = await readWebForm(this.formId)
-			try {
-				if (this.form) {
-					const offered = await loadBindingOptions(this.form)
-					this.formsAvailable = offered.formsAvailable
-					this.rows = bindingRows(offered.questions, this.form.mapping)
-					this.options = propertyOptions(offered.properties)
-				}
-			} catch (error) {
-				this.error = refusalText(error)
-			} finally {
-				this.loading = false
-			}
+		async readFormDetails(form) {
+			const offered = await loadBindingOptions(form)
+			this.formsAvailable = offered.formsAvailable
+			this.rows = bindingRows(offered.questions, form.mapping)
+			this.options = propertyOptions(offered.properties)
 		},
 
 		/**
@@ -253,20 +226,12 @@ export default {
 			if (!this.canSave) {
 				return
 			}
-			this.error = ''
-			this.saving = true
-			try {
-				await saveBinding(
+			await this.writeAndReload('saving', () =>
+				saveBinding(
 					this.formId,
 					bindingMapping(this.rows, this.form.mapping),
-				)
-				this.$emit('close')
-				window.location.reload()
-			} catch (error) {
-				this.error = refusalText(error)
-			} finally {
-				this.saving = false
-			}
+				),
+			)
 		},
 	},
 }
