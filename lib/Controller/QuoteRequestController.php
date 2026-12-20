@@ -26,7 +26,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
-use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Service\Quote\QuoteLeadAccess;
 use OCA\Pipelinq\Service\Quote\QuoteRequestConversion;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -49,7 +49,7 @@ class QuoteRequestController extends Controller {
 	 * @param IRequest                    $request      The request.
 	 * @param IUserSession                $userSession  The acting user.
 	 * @param CallerObjectReaderInterface $reader       Reads the quote and lead as the caller.
-	 * @param ObjectOwnerAccessPolicy     $accessPolicy Who may act on a lead.
+	 * @param QuoteLeadAccess             $leadAccess   Who may act on the quote's lead.
 	 * @param QuoteRequestConversion      $conversion   Makes the request.
 	 * @param IURLGenerator               $urls         Builds the request's page address.
 	 */
@@ -57,7 +57,7 @@ class QuoteRequestController extends Controller {
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly CallerObjectReaderInterface $reader,
-		private readonly ObjectOwnerAccessPolicy $accessPolicy,
+		private readonly QuoteLeadAccess $leadAccess,
 		private readonly QuoteRequestConversion $conversion,
 		private readonly IURLGenerator $urls,
 	) {
@@ -139,21 +139,6 @@ class QuoteRequestController extends Controller {
 	 * @return bool True when allowed.
 	 */
 	private function mayUseLead(string $uid, array $quote): bool {
-		$leadId = $quote['lead'] ?? '';
-		if (is_array($leadId) === true) {
-			$leadId = ($leadId['id'] ?? ($leadId['uuid'] ?? ''));
-		}
-
-		if (is_string($leadId) === false || $leadId === '') {
-			return true;
-		}
-
-		$lead = $this->reader->read(id: $leadId, schemaKey: 'lead_schema');
-		if ($lead === null) {
-			return false;
-		}
-
-		$lead['id'] = ($lead['id'] ?? $leadId);
-		return $this->accessPolicy->mayAccess(uid: $uid, object: $lead, ownerField: 'assignee');
+		return $this->leadAccess->mayUseLead(uid: $uid, quote: $quote);
 	}//end mayUseLead()
 }//end class
