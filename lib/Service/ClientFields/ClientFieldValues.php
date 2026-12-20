@@ -75,7 +75,8 @@ class ClientFieldValues {
 			$before = count($state['seen']);
 			$state  = $this->takePage(rows: $rows, state: $state);
 			$offset += self::PAGE;
-		} while (count($state['seen']) > $before && count($rows) >= self::PAGE);
+			$more    = (count($state['seen']) > $before && count($rows) >= self::PAGE);
+		} while ($more === true);
 
 		return $state['found'];
 	}//end carriers()
