@@ -58,6 +58,7 @@ Only the fields the form maps SHALL reach the destination object, and the form's
 - **THEN** the created object SHALL have no `assignee` set
 
 #### Scenario: A field sent as an array is treated as absent
+@e2e exclude covered by WebFormIntakeServiceTest::testFallbackFillsTheTitleAndNestedShapesAreDropped (phpunit): a submit with contactPhone as a nested shape is accepted and the payload handed to the destination carries no contactPhone
 - **GIVEN** a submit carrying `contactPhone` as a nested shape
 - **WHEN** it is accepted
 - **THEN** the created object SHALL have no phone set, and the request SHALL NOT error
@@ -183,11 +184,13 @@ The three forms conduction-website ships (`website-support`, `website-partner`, 
 `occ pipelinq:enquiry:drain` SHALL submit every open `enquiry` (status `new`) into the destination of the published website form whose key equals the enquiry's `source`, through the same intake a visitor's submit uses, and SHALL report each one as delivered (with the destination's reference), refused (with the finding codes) or unmapped (no published form for its source). An unmapped enquiry SHALL NOT be guessed into a destination. Without `--apply` the command SHALL write nothing. With `--apply` a delivered enquiry SHALL be deleted once its destination exists. The command SHALL exit 0 only when nothing is pending. `--include-intake-submissions` SHALL drain legacy `intakeSubmission` objects the same way, by their `source`.
 
 #### Scenario: An enquiry from the support form becomes a ticket
+@e2e exclude covered by HeldObjectDrainTest::testApplyDeliversAndRemoves and EnquiryDrainCommandTest::testApplyAtZeroPendingExitsZero (phpunit): with apply, the website-support enquiry is submitted with the form's fixed channel website, deleted afterwards, and reported with reference TICKET-1; the command prints 'delivered e-1 (website-support) into ticket T-1'
 - **GIVEN** an open enquiry with `source: website-support`
 - **WHEN** `occ pipelinq:enquiry:drain --apply` runs
 - **THEN** a ticket with channel `website` exists, the enquiry is deleted, and the report names the ticket's reference
 
 #### Scenario: An enquiry whose source has no form is reported, not guessed
+@e2e exclude covered by HeldObjectDrainTest::testDryRunWritesNothing, HeldObjectDrainTest::testApplyDeliversAndRemoves and EnquiryDrainCommandTest::testDefaultRunIsReadOnlyAndReports (phpunit): the website-careers enquiry is reported unmapped and stays pending after an apply, and the command names it and exits 1 while anything is pending
 - **GIVEN** an open enquiry with `source: website-careers` and no published form with that key
 - **WHEN** the drain runs
 - **THEN** it is reported unmapped, stays held, and the command exits 1
