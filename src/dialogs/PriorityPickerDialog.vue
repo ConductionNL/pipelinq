@@ -9,32 +9,20 @@
   - inside its parent (ADR-004); it was extracted out of PipelineCard.vue.
   -->
 <template>
-	<CnDialog
-		width="form"
-		:name="t('pipelinq', 'Set priority')"
-		@closing="$emit('close')">
-		<div class="dialog-list">
-			<NcButton
-				v-for="p in options"
-				:key="p.value"
-				:variant="current === p.value ? 'primary' : 'secondary'"
-				class="dialog-list__item"
-				@click="$emit('select', p.value)">
-				{{ p.label }}
-			</NcButton>
-		</div>
-	</CnDialog>
+	<ListPickerDialog
+		:title="t('pipelinq', 'Set priority')"
+		:choices="choices"
+		@close="$emit('close')"
+		@select="$emit('select', $event)" />
 </template>
 
 <script>
-import { CnDialog } from '@conduction/nextcloud-vue'
-import { NcButton } from '@nextcloud/vue'
+import ListPickerDialog from './ListPickerDialog.vue'
 
 export default {
 	name: 'PriorityPickerDialog',
 	components: {
-		NcButton,
-		CnDialog,
+		ListPickerDialog,
 	},
 
 	props: {
@@ -56,19 +44,16 @@ export default {
 	},
 
 	emits: ['close', 'select'],
+
+	computed: {
+		choices() {
+			return this.options.map((p) => ({
+				key: p.value,
+				label: p.label,
+				value: p.value,
+				active: this.current === p.value,
+			}))
+		},
+	},
 }
 </script>
-
-<style scoped>
-.dialog-list {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	padding: 12px;
-}
-
-.dialog-list__item {
-	width: 100%;
-	justify-content: flex-start;
-}
-</style>
