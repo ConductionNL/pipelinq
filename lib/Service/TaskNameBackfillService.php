@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\TaskNameBackfillServiceInterface;
+use OCA\Pipelinq\Service\Support\SilentSystemBackfill;
 use OCA\Pipelinq\Util\FirstAdminUser;
 use OCA\Pipelinq\Util\IsoDateTimes;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
@@ -56,10 +57,10 @@ use Throwable;
  */
 class TaskNameBackfillService implements TaskNameBackfillServiceInterface {
 
-	use JsonSerializableToArray;
-
-	use IsoDateTimes;
 	use FirstAdminUser;
+	use IsoDateTimes;
+	use JsonSerializableToArray;
+	use SilentSystemBackfill;
 
 	/**
 	 * Upper bound on the tasks read in one run.
@@ -116,23 +117,11 @@ class TaskNameBackfillService implements TaskNameBackfillServiceInterface {
 			return $counts;
 		}
 
-		// An OpenRegister without the event gate would send "Task changed" to
-		// every assignee. Write nothing; the next upgrade tries again.
-		if ($this->silence->isSupported() === false) {
-			$counts['status'] = 'no-silent-path';
-			return $counts;
-		}
-
-		$result = $this->objectService->runAsSystem(
-			fn (): array => $this->backfillInScope(where: ['register' => $register, 'schema' => $schema], counts: $counts)
+		// Without the event gate every assignee would get "Task changed".
+		return $this->runSilentlyAsSystem(
+			counts: $counts,
+			work: fn (): array => $this->backfillInScope(where: ['register' => $register, 'schema' => $schema], counts: $counts)
 		);
-
-		if (is_array($result) === false) {
-			$counts['status'] = 'scope-inactive';
-			return $counts;
-		}
-
-		return $result;
 	}//end backfill()
 
 	/**

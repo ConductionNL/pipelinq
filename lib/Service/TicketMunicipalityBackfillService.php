@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Service\Support\SilentSystemBackfill;
 use OCA\Pipelinq\Util\FirstAdminUser;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
 use OCA\Pipelinq\Util\RegisterOptions;
@@ -45,8 +46,9 @@ use Throwable;
  */
 class TicketMunicipalityBackfillService {
 
-	use JsonSerializableToArray;
 	use FirstAdminUser;
+	use JsonSerializableToArray;
+	use SilentSystemBackfill;
 
 
 	/**
@@ -89,20 +91,10 @@ class TicketMunicipalityBackfillService {
 			return $counts;
 		}
 
-		if ($this->silence->isSupported() === false) {
-			$counts['status'] = 'no-silent-path';
-			return $counts;
-		}
-
-		$result = $this->objectService->runAsSystem(
-			fn (): array => $this->backfillInScope(register: $register, clients: $clients, tickets: $tickets, counts: $counts)
+		return $this->runSilentlyAsSystem(
+			counts: $counts,
+			work: fn (): array => $this->backfillInScope(register: $register, clients: $clients, tickets: $tickets, counts: $counts)
 		);
-		if (is_array($result) === false) {
-			$counts['status'] = 'scope-inactive';
-			return $counts;
-		}
-
-		return $result;
 	}//end backfill()
 
 	/**
