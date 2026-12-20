@@ -19,6 +19,7 @@ Describes, after the fact (spec round of 2026-10-07), how pipelinq decides who m
 #### Scenario: A colleague outside the CRM groups is refused
 - WHEN an authenticated user in neither `admin`, `sales` nor the configured `crm_group` requests the CRM analytics overview
 - THEN the system MUST answer HTTP 403
+@e2e exclude covered by AnalyticsControllerTest::testAColleagueOutsideTheCrmGroupsIsRefusedWith403 and ObjectOwnerAccessPolicyTest::testBuiltInPrivilegedGroups (phpunit): a user outside admin, sales and the CRM group is answered 403 Forbidden on overview, trends and funnels and the analytics service is never asked (mutation-checked on the privilege refusal)
 
 #### Scenario: A deployment names its own CRM group
 - WHEN an administrator sets `crm_group` to `klantcontact` and a member of `klantcontact` requests the analytics overview
