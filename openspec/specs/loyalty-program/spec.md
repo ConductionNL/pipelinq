@@ -176,6 +176,7 @@ completion (used, expired, cancelled).
 - AND currentBalance MUST not change
 
 #### Scenario: Redemption code marks as used on POS transaction (REQ-LOY-004-03)
+@e2e exclude covered by tests/Unit/Controller/LoyaltyControllerTest.php::testUseRedemptionCodeMarksTheCodeUsed (phpunit)
 
 - GIVEN a redemption "€5 Discount" with code "RDM-ABC123" and status "gereserveerd"
 - WHEN the code is scanned at POS and the transaction completes

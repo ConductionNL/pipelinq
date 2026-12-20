@@ -28,6 +28,7 @@ pipelinq MUST ask integriq with `probe: true` when it only shows a consent state
 When OpenRegister moves a contact or client into the trash, pipelinq MUST run the erasure of REQ-CII-005 at that moment, not only when the trash is purged. OpenRegister reports the soft delete as an `ObjectUpdatedEvent` whose new object carries deletion metadata and whose old object does not. The purge MUST still run the erasure and MUST change nothing more when the soft delete already did. An ordinary edit, a restore and an edit inside the trash MUST NOT erase. A restore does not bring back the contact link or the evidence. Approved by Ruben on 2026-10-07.
 
 #### Scenario: A soft delete erases the contact link and the evidence
+@e2e exclude covered by ContactErasedOnSoftDeleteTest::testASoftDeleteErasesTheContactAndKeepsTheOptOut (phpunit): a soft delete sends erase-contact to integriq, the row stays opted-out with contactRef and evidence cleared, and pipelinq's consent history for the contact is deleted.
 
 - **GIVEN** a contact who opted out of email, with a contact link and evidence in integriq
 - **WHEN** the contact is deleted through the OpenRegister API
@@ -35,6 +36,7 @@ When OpenRegister moves a contact or client into the trash, pipelinq MUST run th
 - **AND** pipelinq's consent history for the contact is deleted
 
 #### Scenario: The purge after a soft delete changes nothing more
+@e2e exclude covered by ContactErasedOnSoftDeleteTest::testThePurgeAfterASoftDeleteChangesNothingMore (phpunit): after a soft delete the purge event leaves the integriq rows and the consent history records unchanged.
 
 - **GIVEN** a contact that was soft deleted and erased
 - **WHEN** the trash is purged
@@ -97,6 +99,7 @@ After the cutover, pipelinq MUST decide every SMS, WhatsApp message, blast, jour
 - **AND** the contact has a marketing consent in integriq
 - **WHEN** pipelinq resolves a blast audience that includes the contact
 - **THEN** the contact is not in the audience
+@e2e exclude covered by ComplianceIntegriqTest::testABlastSkipsAContactWhoStoppedEverythingElsewhere (phpunit): with an instance-wide opt-out held in integriq the segment check lists that contact as missing consent and keeps the other one with an unsubscribe link, so the blast leaves the first out (mutation-checked on the decision test); the dossiq source of the opt-out is a seeded row in the test
 
 #### Scenario: An appointment reminder to an opted-out contact is not sent
 
@@ -149,6 +152,7 @@ After the cutover, every opt-out and consent pipelinq records MUST go to integri
 - **AND** pipelinq wrote no `messagingConsentRecord`
 
 #### Scenario: A one-click list unsubscribe reaches integriq
+@e2e exclude covered by tests/Unit/Service/ComplianceIntegriqTest.php::testAListUnsubscribeReachesIntegriqAsAListOptOut (phpunit)
 
 - **WHEN** a mail provider posts to pipelinq's list unsubscribe URL
 - **THEN** integriq holds an `opted-out` row with scope `list` for that address and list
@@ -184,6 +188,7 @@ A segment blast, an appointment mail and a fallback mail MUST carry integriq's u
 When a contact is erased, pipelinq MUST dispatch `OptOutChangeRequestedEvent` with state `erase-contact` and the contact UUID. pipelinq MUST NOT ask integriq to delete the opt-out. integriq keeps the address and the state and drops the contact link and the evidence. Approved by Ruben on 2026-10-05.
 
 #### Scenario: An erased contact is still not mailed
+@e2e exclude covered by ClientManagementIntegrationTest::testAnErasedContactIsStillNotMailed (phpunit): after the contact is erased the opt-out stays on its address, and a new contact with the same address gets a refused service mail with code opted-out; skipping the erasure handler fails it.
 
 - **GIVEN** a contact who opted out of email and is then erased
 - **WHEN** a new contact is created later with the same email address

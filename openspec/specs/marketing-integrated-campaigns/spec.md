@@ -25,6 +25,7 @@ The dunning state MUST be the worst state across that customer's invoices, in th
 - **THEN** `shillinqRecognisedRevenue` is 28000 and `shillinqValueTier` is `top`
 
 #### Scenario: A draft invoice does not count as contact
+@e2e exclude covered by SegmentSignalServiceTest::testDraftInvoicesAreNotContact (phpunit): with a draft invoice in 2026-09 and a paid one in 2025-07, shillinqMonthsSinceLastInvoice is 14.
 
 - **WHEN** a customer's only recent invoice is a draft and the last sent one is fourteen months old
 - **THEN** `shillinqMonthsSinceLastInvoice` is 14
@@ -49,6 +50,7 @@ Both fields MUST resolve on every instance, because both read collections pipeli
 - **THEN** `pipelinqContractRenewalDays` is 45
 
 #### Scenario: A customer with no dated lead resolves to nothing
+@e2e exclude covered by SegmentSignalServiceTest::testStalledDaysIsNullWithoutADatedOpenLead (phpunit): a client whose only lead is closed-won gets pipelinqStalledLeadDays null, not zero.
 
 - **WHEN** a customer's only lead is closed
 - **THEN** `pipelinqStalledLeadDays` resolves to nothing, and not to zero
@@ -64,6 +66,7 @@ The schema MUST win a name collision: the signal catalogue is merged **under** t
 #### Scenario: A rule on a signal validates
 - **WHEN** a marketer saves a customer segment whose rule is `shillinqMonthsSinceLastInvoice >= 12`
 - **THEN** the segment is accepted, and a rule of `shillinqPurchasedServices > 50` is refused because a list cannot be greater than a number
+@e2e exclude covered by SegmentServiceTest::testASignalFieldValidatesAgainstItsDeclaredType (phpunit): shillinqMonthsSinceLastInvoice gte 12 validates, and shillinqPurchasedServices greaterThan 50 is refused (mutation-checked: dropping the signal properties from the schema turns it red)
 
 #### Scenario: The signals endpoint says whether shillinq can be read
 - **WHEN** a marketer opens the signals endpoint on an instance without shillinq
@@ -84,6 +87,7 @@ This rule is not defensive tidiness. `SegmentService`'s numeric comparison retur
 
 - **WHEN** shillinq is absent and a segment's rule is `shillinqValueTier isNull`
 - **THEN** every customer matches
+@e2e exclude covered by SegmentServiceTest::testIsNullMatchesAnUnresolvedSignal (phpunit): a rule on an unresolved signal with operator isNull matches the customer
 
 ### Requirement: Four standard audiences ship as segments a marketer copies
 
@@ -98,6 +102,7 @@ Each description MUST say whether the audience reads shillinq, and therefore whe
 - **THEN** the four seeded audiences are listed, and the two that read shillinq say so in their description
 
 #### Scenario: The two pipelinq audiences resolve against the demo data
+@e2e exclude covered by StandardAudiencesTest::testRenewalAudienceMatchesTheDemoContract (phpunit): segment-renewing-within-ninety-days matches the demo customer bakkerij and not gemeente.
 
 - **WHEN** the renewing-within-ninety-days audience is evaluated against the demo customer holding a contract that ends in 45 days
 - **THEN** that customer matches, and the customer whose contract ends in 245 days does not
@@ -115,11 +120,13 @@ The action MUST compile to `pipelinq.journey-action`, a node type pipelinq contr
 Every compilation outcome MUST be recorded on the journey as `flowStatus`, one of `compiled`, `engine_missing`, `refused` or `not_compiled`, with the engine's own words in `flowError`. A journey that could not be compiled MUST stay inert and MUST NOT fall back to a pipelinq-side loop.
 
 #### Scenario: A journey compiles to a trigger, a wait, a switch and the action node
+@e2e exclude covered by JourneyFlowCompilerTest::testCompilesTriggerWaitSwitchAndAction, ::testTheConditionLivesOnTheSwitchExitsNotTheEdge and ::testASkipExitAlwaysReachesTheEnd (phpunit): the document has openregister.trigger-object on lead, openregister.wait for 5 days, an openregister.switch whose match exit holds the status==open JSONLogic and whose skip exit reaches openregister.end, and pipelinq.journey-action.
 
 - **WHEN** a journey waits five days after a lead stage change and acts when `status` is `open`
 - **THEN** the document carries `openregister.trigger-object` on `lead`, `openregister.wait` for five days, an `openregister.switch` whose `match` exit holds the JSONLogic and whose `skip` exit reaches the end, and `pipelinq.journey-action`
 
 #### Scenario: A bookkeeping-signal journey compiles to a schedule with an identity
+@e2e exclude covered by JourneyFlowCompilerTest::testABookkeepingSignalCompilesToAScheduleWithARunAs (phpunit): a shillinqSignal journey compiles to openregister.trigger-schedule with the five-field cron 0 7 * * * and runAs admin.
 
 - **WHEN** a journey triggers on a bookkeeping signal
 - **THEN** the document carries `openregister.trigger-schedule` with a five-field cron and a non-empty `runAs`
@@ -175,6 +182,7 @@ A dunning state that cannot be read MUST NOT suppress. Refusing to mail everybod
 - **THEN** a promotional send is refused with `suppressed_dunning`, and a service message is allowed
 
 #### Scenario: Compliance separates suppressed from unlawful
+@e2e exclude covered by ComplianceServiceTest::testSuppressedContactsAreReportedSeparatelyFromMissingConsent (phpunit): a segment with one contact without consent and one suppressed (dunning) contact reports them in missingConsent and suppressed respectively, compliant false.
 
 - **WHEN** a segment holds one contact without consent and one suppressed contact
 - **THEN** `missingConsent` names the first, `suppressed` names the second, and `compliant` is false only because of the first
@@ -211,6 +219,7 @@ Nothing in pipelinq MUST write that mark today, and a review pipelinq composed M
 When the writer lands it MUST stamp both properties itself and MUST ignore any such value arriving in a request body, because a mark a client can set is not a mark.
 
 #### Scenario: A composed review claims no author
+@e2e exclude covered by WeeklyReviewServiceTest::testAComposedReviewCarriesNoAgentMark (phpunit): a review pipelinq generates carries neither agentAuthored nor agentAuthoredBy, so there is no author for the page to show.
 
 - **WHEN** pipelinq composes a review
 - **THEN** it carries neither `agentAuthored` nor `agentAuthoredBy`, and the page shows no author line
@@ -253,6 +262,7 @@ The weekly review MUST store, for each highlight line, whether its figure rose, 
 - AND the What moved card shows a red down arrow before the mail line and a green up arrow before the social line
 
 #### Scenario: a review stored before directions existed
+@e2e exclude covered by tests/vitest/weeklyReviewDirection.spec.js 'gives a line without a known direction none, as a review stored before directions existed' (vitest): highlightLines gives every line of a review without directions an empty direction, and the What moved card draws an arrow only for up or down
 
 
 - GIVEN a stored review with highlights and no directions
@@ -284,6 +294,7 @@ The customer audience of the segment builder MUST offer the field as "Last conta
 - **THEN** `pipelinqLastContactAt` is the 2 September moment
 
 #### Scenario: A customer never contacted resolves to nothing
+@e2e exclude covered by SegmentSignalServiceTest::testLastContactIsNullWithoutAContactMoment (phpunit): a client without a dated contact moment gets pipelinqLastContactAt null, not a date; defaulting it to a date fails it.
 
 - **WHEN** a customer has no contact moment
 - **THEN** `pipelinqLastContactAt` resolves to nothing, and not to a date

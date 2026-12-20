@@ -238,6 +238,26 @@ class BookingLinkAppointmentPageControllerTest extends TestCase {
 	}//end testAnUnknownActionOnAnUnknownAppointmentIsInvalid()
 
 	/**
+	 * A lookup or cancel that fails answers the error page (500), on the page and on a change.
+	 *
+	 * @return void
+	 */
+	public function testAFailureShowsTheErrorPage(): void {
+		$controller = $this->controller();
+		$this->appointments->method('lookup')->willThrowException(new \RuntimeException('storage down'));
+		$this->appointments->method('cancel')->willThrowException(new \RuntimeException('storage down'));
+
+		$opened = $controller->show(token: 'good', ref: self::REF);
+		$this->posted = ['do' => 'cancel'];
+		$changed = $controller->change(token: 'good', ref: self::REF);
+
+		foreach ([$opened, $changed] as $response) {
+			$this->assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $response->getStatus());
+			$this->assertSame(expected: 'error', actual: $response->getParams()['state']);
+		}
+	}//end testAFailureShowsTheErrorPage()
+
+	/**
 	 * Both steps are public, rate limited and brute-force protected.
 	 *
 	 * @return void

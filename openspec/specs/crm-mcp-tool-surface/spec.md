@@ -262,6 +262,7 @@ discipline). A denied write SHALL return `forbidden`, an invalid call
   writes nothing
 
 #### Scenario: Log contactmoment as a ticket
+@e2e exclude covered by TicketServiceTest::testLogContactmomentWritesTicketAndReturnsUuid (phpunit): logContactmoment saves a ticket with ticketType contactmoment, the client, channel, title, outcome and notes, and returns the saved ticket's uuid as ticketId.
 
 
 - **WHEN** the assistant invokes `pipelinq.logContactmoment` with a `client`, `channel`,
@@ -293,6 +294,7 @@ grant alone can never mutate CRM state.
 **Feature tier**: V1
 
 #### Scenario: Declarations match the read/write split
+@e2e exclude covered by tests/Unit/Mcp/McpSurfaceConformanceTest.php::testDerivedToolsFollowTheReadWriteSplit (phpunit)
 
 
 - **WHEN** the conformance test enumerates every `x-openregister-mcp` tool entry and every `#[McpTool]` attribute

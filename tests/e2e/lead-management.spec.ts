@@ -565,6 +565,87 @@ test.describe('lead management', () => {
 	})
 
 	/*
+	 * @e2e lead-management::auto-calculate-qualification-score-on-lead-save
+	 */
+	test('saving a lead stores the score its fields add up to, and an update recalculates it', async () => {
+		const clients = await api.get(`${OR}/client`, { params: { _limit: '1' } })
+		expect(clients.ok()).toBeTruthy()
+		const client = ((await clients.json()).results ?? [])[0]
+		test.skip(!client, 'the instance has no client to link')
+		const inFifteenDays = new Date(Date.now() + 15 * 86_400_000)
+			.toISOString()
+			.slice(0, 10)
+		const id = await seedLead({
+			title: 'Gemeente XYZ digitalisering',
+			value: 50000,
+			currency: 'EUR',
+			client: String(client.id ?? client['@self']?.id),
+			source: 'referral',
+			priority: 'high',
+			expectedCloseDate: inFifteenDays,
+		})
+		// 10 value + 20 above the threshold + 15 client + 15 referral
+		// + 10 close date + 10 high priority.
+		expect(Number((await readLead(id))!.qualificationScore)).toBe(80)
+
+		const lead = (await readLead(id))!
+		const updated = await api.put(`${OR}/lead/${id}`, {
+			data: { ...lead, priority: 'normal' },
+		})
+		expect(updated.ok(), `updating: ${updated.status()}`).toBeTruthy()
+		expect(Number((await readLead(id))!.qualificationScore)).toBe(70)
+	})
+
+	/*
+	 * @e2e lead-management::sort-leads-by-qualification-score
+	 */
+	test('sorting on score puts the highest score first', async ({ page }) => {
+		// The score is calculated on save from the lead's fields. The titles
+		// sort differently by name, so a sort on another column cannot pass.
+		const high = await seedLead({
+			title: 'score zulu',
+			value: 20000,
+			source: 'referral',
+			priority: 'high',
+		})
+		const low = await seedLead({ title: 'score alpha', value: 500 })
+		const none = await seedLead({ title: 'score mike' })
+		const scores = await Promise.all(
+			[high, low, none].map(async (id) =>
+				Number((await readLead(id))!.qualificationScore ?? 0),
+			),
+		)
+		expect(scores[0]).toBeGreaterThan(scores[1])
+		expect(scores[1]).toBeGreaterThan(scores[2])
+
+		await openLeadList(page, `${RUN} score`)
+		await expect(page.getByTestId('cn-object-row')).toHaveCount(3, {
+			timeout: 20_000,
+		})
+		const header = page
+			.getByRole('columnheader', { name: /Score/ })
+			.getByTestId('cn-table-header-sort')
+		const order = async () =>
+			(await page.getByTestId('cn-object-row').allInnerTexts()).map(
+				(t) => (t.match(/score (zulu|alpha|mike)/) ?? [])[1],
+			)
+		// Click the Score head until it reports descending, then read the rows:
+		// the order must come from that column, not from a list default.
+		const scoreHead = page.getByRole('columnheader', { name: /Score/ })
+		for (let click = 0; click < 3; click++) {
+			if ((await scoreHead.getAttribute('aria-sort')) === 'descending') {
+				break
+			}
+			await header.click()
+			await page.waitForTimeout(500)
+		}
+		await expect(scoreHead).toHaveAttribute('aria-sort', 'descending')
+		await expect
+			.poll(order, { timeout: 15_000 })
+			.toEqual(['zulu', 'alpha', 'mike'])
+	})
+
+	/*
 	 * @e2e lead-management::21-view-lead-detail-core-information
 	 * @e2e lead-management::37-display-value-with-currency
 	 */
@@ -734,6 +815,48 @@ test.describe('lead management', () => {
 			timeout: 20_000,
 		})
 		await expect(row(page, `${RUN} Update me`)).toContainText('High')
+	})
+
+	/*
+	 * @e2e lead-management::a-user-edits-a-lead
+	 * @e2e lead-management::editing-keeps-a-stored-probability
+	 */
+	test('the edit form has no score or probability input, and saving keeps the stored probability', async ({
+		page,
+	}) => {
+		const id = await seedLead({
+			title: 'Keeps its chance',
+			value: 8000,
+			currency: 'EUR',
+			probability: 40,
+			qualificationScore: 65,
+		})
+		expect(Number((await readLead(id))!.probability)).toBe(40)
+		await openLead(page, id)
+		await page.getByTestId('cn-detail-page-edit').click()
+		const dialog = page.getByRole('dialog').last()
+		await expect(dialog).toBeVisible({ timeout: 20_000 })
+		await expect(dialog.getByLabel('Title')).toHaveValue(
+			`${RUN} Keeps its chance`,
+		)
+
+		await expect(dialog.getByLabel(/score/i)).toHaveCount(0)
+		await expect(dialog.getByLabel(/probability|win chance/i)).toHaveCount(0)
+		await expect(dialog).not.toContainText(/qualification score/i)
+
+		await dialog.locator('input[type="number"]').first().fill('9000')
+		await dialog.getByRole('button', { name: 'Save' }).click()
+		await expect(dialog).toBeHidden({ timeout: 20_000 })
+
+		await expect
+			.poll(
+				async () => {
+					const lead = await readLead(id)
+					return [Number(lead!.value), Number(lead!.probability)]
+				},
+				{ timeout: 15_000 },
+			)
+			.toEqual([9000, 40])
 	})
 
 	/*

@@ -21,6 +21,7 @@ instance mail server without any admin configuration.
   transport
 - **THEN** the send resolves to the seeded `kind = instance` transport and
   dispatches through the Nextcloud instance mail server
+@e2e exclude covered by MailTransportServiceTest::testResolveTransportFallsBackToDefaultTransport and testSendOneDeliveryDispatchesToInstanceMailerTransport (phpunit): a blast naming no transport resolves to the active default kind=instance transport, and a kind=instance transport sends once through the instance mailer (the first mutation-checked on the kind dispatch)
 
 ### Requirement: A blast selects its transport, falling back to the default
 

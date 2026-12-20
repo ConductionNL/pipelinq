@@ -13,16 +13,20 @@ Every `<a href>` in a blast body MUST be decorated with `utm_source=email`, `utm
 
 - **WHEN** a blast body link has no `utm_*` parameters
 - **THEN** the sent link carries `utm_source=email`, `utm_medium=email`, `utm_campaign=<slug>` and `utm_content=<blast id>`
+@e2e exclude covered by CampaignLinkDecoratorTest::testAddsAllFourParametersToABareLink (phpunit): the decorator output is asserted whole, all four parameters in order
 
 #### Scenario: Author-written parameters are kept
+@e2e exclude covered by CampaignLinkDecoratorTest::testKeepsParametersTheAuthorWrote (phpunit): a link carrying utm_campaign=spring and utm_source=partner keeps both and only utm_medium and utm_content are appended.
 
 - **WHEN** a link already carries `utm_campaign=spring`
 - **THEN** `utm_campaign` stays `spring` and only the missing parameters are appended
 
 #### Scenario: Unsubscribe, merge-tag, anchor and mailto links are untouched
+@e2e exclude covered by tests/Unit/Service/CampaignLinkDecoratorTest.php::testLeavesUnsubscribeMergeTagUntouched (phpunit)
 
 - **WHEN** the body contains `{{unsubscribe_link}}`, `href="#top"`, `href="mailto:..."` or `href="tel:..."`
 - **THEN** those anchors are returned byte for byte
+@e2e exclude covered by CampaignLinkDecoratorTest::testLeavesUnsubscribeMergeTagUntouched and testSkipsMailtoTelAndAnchors (phpunit): the body is asserted identical (mutation-checked)
 
 #### Scenario: Parameters precede the click redirect
 
@@ -34,10 +38,12 @@ Every `<a href>` in a blast body MUST be decorated with `utm_source=email`, `utm
 
 - **WHEN** `blast.utm_auto` is `false`
 - **THEN** the body is returned unchanged
+@e2e exclude covered by CampaignLinkDecoratorTest::testDoesNothingWhenTheSettingIsOff (phpunit): 'false' and '0' both return the body unchanged (mutation-checked)
 
 #### Scenario: The campaign value derives from the blast name
 - **WHEN** a blast named "Spring newsletter 2026" is read through `GET /api/blasts/{id}/performance`
 - **THEN** the response's `campaign` is `spring-newsletter-2026`
+@e2e exclude covered by CampaignPerformanceServiceTest::testReportsNoPortalAndStillCarriesTheMailboxNumbers (phpunit): the record the endpoint returns carries campaign spring-newsletter-2026 for the blast named Spring newsletter 2026 (mutation-checked on the slug)
 
 ### Requirement: Campaign performance joins site sessions to a blast
 
@@ -67,6 +73,7 @@ A daily `SearchConsoleImportJob` MUST pull the last three days of `searchanalyti
 
 - **WHEN** an assertion is built for a key at time `t`
 - **THEN** its header is `{alg: RS256, typ: JWT}`, its claims are `iss`, `scope`, `aud`, `iat` = `t`, `exp` = `t` + 3600, and the signature verifies with the key's public half
+@e2e exclude covered by GoogleServiceAccountAuthTest::testAssertionCarriesTheClaimsAndVerifiesWithThePublicKey (phpunit): header, the five claims with exp = iat + 3600, and openssl_verify against the public key (mutation-checked on the TTL)
 
 #### Scenario: Rows are upserted per property, date, query and page
 
@@ -78,8 +85,10 @@ A daily `SearchConsoleImportJob` MUST pull the last three days of `searchanalyti
 
 - **WHEN** the key or the property list is empty
 - **THEN** no HTTP request is made and the result reports zero properties
+@e2e exclude covered by SearchConsoleImportServiceTest::testSkipsWithoutAKey and testSkipsWithoutProperties (phpunit): no POST is made and the result is zero properties, zero rows (mutation-checked on the guard)
 
 #### Scenario: The key is never echoed back
+@e2e exclude covered by SettingsServiceSecretsTest::testAKeyIsStoredSensitiveAndNeverEchoedBack (phpunit): after saving the service account key the update response and every later read carry the _set flag true and no key; the key is stored as sensitive.
 - **WHEN** an admin saves a service account key through `PUT /api/settings`
 - **THEN** the response and every later `GET /api/settings` carry `search.gsc.service_account_key_set` = `true` and no `search.gsc.service_account_key`
 @e2e exclude covered by SettingsServiceSecretsTest::testAKeyIsStoredSensitiveAndNeverEchoedBack (phpunit): the settings service answers the PUT and every GET with the _set flag and without the key (mutation-checked)

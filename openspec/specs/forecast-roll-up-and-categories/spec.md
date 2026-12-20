@@ -76,6 +76,7 @@ Once a deal is marked `closed_won` or `closed_lost`, the forecast_category is lo
 - AND no change MUST be persisted
 
 #### Scenario: Closed deal selector is disabled (REQ-FRC-002-02)
+@e2e exclude covered by tests/vitest/forecastMenuLoyaltyAndAnswer.spec.js 'draws the selector of a closed deal disabled, with a lock that says how to change it' (vitest): for closed_won and closed_lost the mounted LeadForecastTab disables the category select and shows the lock with the title 'Reopen the deal to change the forecast category'; an open deal has neither
 
 - GIVEN a deal is closed_won or closed_lost
 - WHEN the deal detail view is rendered
@@ -398,6 +399,7 @@ Once a fiscal period closes, the system computes a `forecast_accuracy_score` for
 - AND color band MUST be green
 
 #### Scenario: Trailing four quarters average (REQ-FRC-007-05)
+@e2e exclude covered by tests/Unit/Service/ForecastServiceTest.php::testTrailingQuartersAverage (phpunit)
 
 - GIVEN a rep has accuracy scores for last 4 closed periods:
   - Q1 2026: 0.92

@@ -20,8 +20,10 @@ A `campaign` object MUST carry a name, a goal, a `utmCampaign` slug, a `utmSourc
 - **THEN** its `utmCampaign` is `webinar-ai-voor-gemeenten` both times
 
 #### Scenario: A source outside the vocabulary is refused
+@e2e exclude covered by CampaignServiceTest::testRefusesASourceOutsideTheVocabulary and CampaignControllerTest::testAnUnknownSourceIsRefusedWithTheValueAndTheAllowedList (phpunit): saving utmSource 'Beurs' answers unknown_utm_source with the value and the configured sources and stores no campaign; the endpoint answers 422 carrying error, value and allowed
 - **WHEN** a campaign is saved with `utmSource` `Beurs`
 - **THEN** the write is refused with `unknown_utm_source`, and the response names `Beurs` and the configured vocabulary
+@e2e exclude covered by CampaignServiceTest::testRefusesASourceOutsideTheVocabulary (phpunit): saving utmSource Beurs is refused with unknown_utm_source, names Beurs and the allowed vocabulary, and stores no campaign
 
 #### Scenario: The Campaigns page lists the seeded campaign
 - **WHEN** a marketer opens the Campaigns page under Marketing
@@ -42,12 +44,14 @@ A blast that belongs to no campaign MUST be decorated exactly as it is today. Re
 - **THEN** its links carry `utm_source=nieuwsbrief`, `utm_medium=email`, `utm_campaign=webinar-ai-voor-gemeenten` and `utm_content=<blast id>`
 
 #### Scenario: A partial campaign falls back per parameter
+@e2e exclude covered by CampaignLinkDecoratorTest::testAPartialCampaignFallsBackPerParameter (phpunit): a campaign with only utmSource gives utm_source linkedin while utm_medium email and utm_campaign keep their per-blast values.
 
 - **WHEN** the campaign sets `utmSource` and nothing else
 - **THEN** `utm_source` is the campaign's, and `utm_medium` and `utm_campaign` keep their per-blast values
 @e2e exclude covered by CampaignLinkDecoratorTest::testAPartialCampaignFallsBackPerParameter (phpunit)
 
 #### Scenario: A blast without a campaign is unchanged
+@e2e exclude covered by CampaignLinkDecoratorTest::testABlastWithoutACampaignIsUnchanged and ::testAddsAllFourParametersToABareLink (phpunit): without a campaign the decorated link is the same as before, with utm_source email, utm_medium email, the blast slug as utm_campaign and the blast id as utm_content.
 
 - **WHEN** a blast has no `campaignId`
 - **THEN** the four parameters are `email`, `email`, the blast slug and the blast id, as before this change
@@ -92,6 +96,7 @@ A form made before forms named a destination SHALL get `lead` as its destination
 - **THEN** that contact is reused and only a lead and a touchpoint are written
 
 #### Scenario: A new landing page names its destination
+@e2e exclude covered by LandingPageProvisioningServiceTest::testTheRequestNamesTheLeadASubmitCreates (phpunit): the landing-page request's form destination is register pipelinq, schema lead, with the campaign fixed and a destination property for every form field.
 - **WHEN** a campaign asks for its landing page
 - **THEN** the request's form carries `destination` with register `pipelinq`, schema `lead`, a property for every form field, and the campaign as a fixed value
 
@@ -184,6 +189,7 @@ schema (one sign-up with its status: confirmed, waiting list or cancelled). The 
 campaign's events, each opening its event page.
 
 #### Scenario: The events of a campaign
+@e2e exclude covered by tests/vitest/campaignEvents.spec.js "lists a campaign's events on its Overview tab" (vitest): CampaignDetail's Overview tab holds the campaign-events card filtered on this campaign, each row shows the event title with its date and venue, and a row opens CampaignEventDetail
 
 - **GIVEN** the campaign Warmtenet Oost 2026 holds the event Informatieavond warmtenet Oost
 - **WHEN** the marketer opens the campaign
@@ -238,6 +244,7 @@ On a campaign's page the campaign report SHALL render as a card of its own, with
 its padding. A tile SHALL widen to fit its figure rather than clip it.
 
 #### Scenario: A campaign without recorded costs
+@e2e exclude covered by tests/vitest/campaignReportEmbedded.spec.js 'reads the Cost tile as not recorded, in full, when the campaign records no costs' (vitest): the mounted campaign report's Kosten tile reads 'Niet vastgelegd', never an amount of zero
 
 - **GIVEN** a campaign with no recorded costs
 - **WHEN** the reader opens the campaign

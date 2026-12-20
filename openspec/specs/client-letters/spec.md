@@ -76,6 +76,7 @@ The dialog SHALL offer "Pdf downloaden". It SHALL return the letter as a PDF wit
 - GIVEN a chosen template
 - WHEN the user chooses "Pdf downloaden"
 - THEN the PDF downloads, and nothing is filed or logged
+@e2e exclude covered by LetterControllerTest::testADownloadOnlyLetterIsNotFiledOrLogged (phpunit): with downloadOnly the letter is rendered for return, the PDF comes back, and no ticket is saved, so nothing is filed or logged
 
 ### Requirement: A person carries the salutation they asked for
 
@@ -106,3 +107,4 @@ The letter endpoints SHALL take an optional `appointmentId` and pass that appoin
 - GIVEN an appointment of another client that is not on the chosen ticket
 - WHEN a letter is asked for with its id
 - THEN the answer is 404 and filinq is not called
+@e2e exclude covered by LetterControllerTest::testAnAppointmentOfAnotherClientIs404 (phpunit): an appointment of another client answers 404 for create and preview, never calls the letter renderer, and stays refused on another ticket

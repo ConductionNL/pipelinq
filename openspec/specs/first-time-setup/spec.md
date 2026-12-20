@@ -46,6 +46,7 @@ pipelinq SHALL offer an optional `organisation` setup step (`config-fields`) tha
 @e2e exclude the order is the `order` value on each field of the manifest step; the rendering is nextcloud-vue's.
 
 #### Scenario: The receipt address follows the organisation step
+@e2e exclude covered by ReceiptCompanyAddressTest::testTheOrganisationStepFieldsComposeTheAddress (phpunit): street, postcode, city and country compose the receipt header address 'Lauriergracht 14h, 1016 RL Amsterdam, Netherlands'.
 
 - GIVEN the administrator filled in street, postcode, city and country and no one-line address
 - WHEN a receipt is printed
@@ -63,6 +64,7 @@ pipelinq SHALL offer an optional `organisation` setup step (`config-fields`) tha
 `GET /apps/pipelinq/api/setup/status` SHALL report a `done` flag for exactly the step ids the manifest declares: `welcome`, `demo-data`, `currency`, `organisation` and `done`. Only the `currency` step SHALL determine `completed` and the writing of `setup_completed_version`.
 
 #### Scenario: Status and manifest agree
+@e2e exclude covered by SetupControllerStatusContractTest::testStatusReportsExactlyTheManifestSteps (phpunit): the step ids SetupController::status reports equal src/manifest.json's setup step ids
 
 - GIVEN the pipelinq manifest
 - WHEN status is requested
@@ -95,6 +97,7 @@ The register descriptor (`pipelinq_register.json` and `register.d/*.json`) SHALL
 
 
 #### Scenario: A failed load leaves the step open
+@e2e exclude covered by SetupControllerDemoDataTest::testAFailedCardLoadLeavesTheStepOpen (phpunit): when the seed fails the response reports success false with the reason and no configuration value is written; ignoring the failure fails it.
 
 - GIVEN the seed fails
 - WHEN the administrator clicks Load
@@ -182,6 +185,7 @@ The manifest `dependencies` SHALL list `openregister` as the only required app; 
 The manifest SHALL declare `setup.dismissAction: dismiss-setup`. The `dismiss-setup` setup action (admin-only) SHALL store the current setup version in the app-config key `setup_dismissed_version` and SHALL write no other key. `GET /apps/pipelinq/api/setup/status` SHALL return `dismissed`: the stored version as a number, or `false` when none is stored or the stored value is not a number. The admin settings card "Run the setup wizard again" SHALL open the wizard whatever the status or the browser reports about a close.
 
 #### Scenario: Closing the wizard is recorded on the server
+@e2e exclude covered by SetupControllerDismissTest::testTheManifestDismissActionIsAnActionTheControllerAnswers and ::testClosingTheWizardIsRecordedAndReportedAtTheSetupVersion (phpunit): the manifest's setup.dismissAction is answered 200 by the controller, and after dismiss-setup the status reports dismissed equal to version.
 
 - GIVEN an administrator with an open optional setup step
 - WHEN they close or finish the setup wizard
@@ -197,6 +201,7 @@ The manifest SHALL declare `setup.dismissAction: dismiss-setup`. The `dismiss-se
 
 
 #### Scenario: Closing overwrites no choice
+@e2e exclude covered by SetupControllerDismissTest::testClosingTheWizardOverwritesNoChoice (phpunit): dismiss-setup writes only setup_dismissed_version, leaves the stored dataset and currency as they were and the organisation step still reports done false.
 
 - GIVEN a dataset and a currency are stored and the organisation step is open
 - WHEN `dismiss-setup` runs
@@ -247,6 +252,7 @@ pipelinq SHALL source the dashboard/report currency from the `currency` app-conf
 pipelinq SHALL expose `GET /apps/pipelinq/api/setup/status` returning `{ version, completed, steps }` where `currency.done` reflects the `currency` key being set, and SHALL write `setup_completed_version` once the required step is done.
 
 #### Scenario: Completion after currency chosen
+@e2e exclude covered by SetupControllerCurrencyTest::testChoosingACurrencyCompletesTheWizard (phpunit): after the currency is saved the status answers completed true with currency done and stores setup_completed_version.
 
 - **GIVEN** `currency` is set
 - **WHEN** the wizard re-queries status

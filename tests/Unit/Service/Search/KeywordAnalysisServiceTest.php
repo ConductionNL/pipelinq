@@ -269,7 +269,11 @@ class KeywordAnalysisServiceTest extends TestCase {
 			$this->row('woo', '/b', 0, 50, 30.0),
 		];
 
-		$this->assertSame([], $this->analysis->cannibalisation(rows: $rows, minImpressions: 100, minPageShare: 0.20));
+		// Materiality 0: the 5 percent page costs a little click-through, so
+		// only the share floor keeps this query out.
+		$this->assertSame(expected: [], actual: $this->analysis->cannibalisation(rows: $rows, minImpressions: 100, minPageShare: 0.20, materiality: 0.0));
+		$atItsShare = $this->analysis->cannibalisation(rows: $rows, minImpressions: 100, minPageShare: 0.05, materiality: 0.0);
+		$this->assertCount(expectedCount: 1, haystack: $atItsShare);
 	}//end testASecondPageBelowTheShareFloorIsNotAFinding()
 
 	/**
