@@ -50,10 +50,12 @@ Describes, after the fact (spec round of 2026-10-07), how pipelinq decides who m
 
 
 #### Scenario: A cashier settles their own sale
+@e2e exclude covered by PosAccessPolicyTest::testOwningCashierAllowed and PosTransactionAccessRefundGuardTest::testAccessGuardAdmitsCashierAdminAndPosGroup (phpunit): the transaction's own cashier passes the policy and the cashier-level transition guard
 - WHEN the user named as `cashier` on a POS transaction settles it
 - THEN the system MUST allow the transition
 
 #### Scenario: A refund without a manager group configured
+@e2e exclude covered by PosAccessPolicyTest::testAPosMemberIsNoManagerWithoutAManagerGroup (phpunit): with pos_manager_group empty, a non-admin member of pos is a POS user but no manager, and PosTransactionRefundGuard denies the refund
 - WHEN `pos_manager_group` is empty and a member of `pos` who is not an admin asks to refund a transaction
 - THEN the system MUST refuse the refund
 
