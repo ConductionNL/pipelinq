@@ -28,6 +28,7 @@ When adding a new tag via `TagManager.saveNew()` (REQ-ASDP-001), the system MUST
 - **WHEN** the user types `"WEBSITE"` and confirms
 - **THEN** `TagManager.saveNew()` MUST NOT emit the `add` event
 - **AND** the error message MUST be shown with the name interpolated as entered: `'An item with the name "WEBSITE" already exists.'`
+@e2e exclude covered by tests/vitest/tagAndCategoryManagersMounted.spec.js 'refuses a taken name in any case, ignores a blank one and shows a failed add' (vitest): HOT against the existing hot gives the message with HOT as typed and the add listener is never called (mutation-checked on the case-insensitive compare and on the guard); the spec's names are Website and WEBSITE, the test's are hot and HOT
 
 #### Scenario: Unique name is accepted
 
@@ -42,6 +43,7 @@ When adding a new tag via `TagManager.saveNew()` (REQ-ASDP-001), the system MUST
 - **WHEN** the user types `"  website  "` (with leading/trailing spaces) and confirms
 - **THEN** the trimmed value `"website"` MUST be used for duplicate comparison
 - **AND** the add MUST be rejected with the error message
+@e2e exclude covered by tests/vitest/tagAndCategoryManagersMounted.spec.js 'refuses a taken name in any case, ignores a blank one and shows a failed add' (vitest): '  hot  ' is refused with the trimmed name in the message and the add listener is not called (mutation-checked on the trim)
 
 ### Requirement: Duplicate detection on rename [MVP]
 
@@ -53,6 +55,7 @@ When renaming an existing tag via `TagManager.saveRename()` (REQ-ASDP-002), the 
 - **WHEN** the user renames tag `2` to `"website"`
 - **THEN** `TagManager.saveRename()` MUST NOT emit the `rename` event
 - **AND** the error MUST display `'An item with the name "website" already exists.'`
+@e2e exclude covered by tests/vitest/tagAndCategoryManagersMounted.spec.js 'renames on double-click, letting a tag keep its own name but not take another' (vitest): renaming tag 1 to Cold shows the message and onRename is not called, while keeping its own name goes through (mutation-checked on the other-tags filter)
 
 #### Scenario: Rename to same name with different casing is allowed
 

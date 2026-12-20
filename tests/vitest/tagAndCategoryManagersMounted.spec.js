@@ -168,6 +168,16 @@ describe('TagManager', () => {
 		)
 		expect(onAdd).not.toHaveBeenCalled()
 
+		// Surrounding spaces do not hide a taken name: the trimmed value is compared.
+		await input.setValue('  hot  ')
+		await wrapper
+			.find('.tag-chip--adding .tag-chip__action--save')
+			.trigger('click')
+		expect(wrapper.find('.note').text()).toBe(
+			'An item with the name "hot" already exists.',
+		)
+		expect(onAdd).not.toHaveBeenCalled()
+
 		await input.setValue('mild')
 		await input.trigger('keyup.enter')
 		await flushPromises()
