@@ -170,4 +170,41 @@ class TicketFollowerNamesListenerTest extends TestCase {
 
 		$this->assertSame([], $event->getModifiedData());
 	}//end testAReporterOfAnotherClientIsNotNamed()
+
+	/**
+	 * A ticket seeded with a reporter not on file (no contact) keeps it, on
+	 * create and on a later save: the example set's "Gemeld door" survives.
+	 *
+	 * @return void
+	 */
+	public function testASeededReporterWithoutContactIsKept(): void {
+		$seeded = ['client' => 'org-1', 'reporterName' => 'Team Communicatie'];
+		$create = new ObjectCreatingEvent($this->entity('40', $seeded));
+
+		$this->listener()->handle($create);
+
+		$this->assertArrayNotHasKey('reporterName', $create->getModifiedData());
+
+		$update = new ObjectUpdatingEvent($this->entity('40', array_merge($seeded, ['title' => 'x'])), $this->entity('40', $seeded));
+
+		$this->listener()->handle($update);
+
+		$saved = array_merge($seeded, $update->getModifiedData());
+		$this->assertSame('Team Communicatie', $saved['reporterName']);
+	}//end testASeededReporterWithoutContactIsKept()
+
+	/**
+	 * With a reporting contact the name is derived, over any value given.
+	 *
+	 * @return void
+	 */
+	public function testAContactsNameReplacesAGivenReporter(): void {
+		$event = new ObjectCreatingEvent(
+			$this->entity('40', ['client' => 'org-1', 'contact' => 'c-bram', 'reporterName' => 'Team Communicatie'])
+		);
+
+		$this->listener()->handle($event);
+
+		$this->assertSame('Bram Kok', $event->getModifiedData()['reporterName']);
+	}//end testAContactsNameReplacesAGivenReporter()
 }//end class

@@ -56,6 +56,7 @@ Candidate C-parties-and-contacts-9 (`parties-and-contacts.tsv:8`), relevance `mu
 passers dimpact-zac (Betrokkenen, `docs/user-manual-features.md`) and itop.
 
 #### Scenario: The source of a flag is recorded
+@e2e exclude covered by PartyIndicatorServiceTest::testTheSourceOfAFlagIsRecorded (phpunit): an overleden value from brp-lookup and an agressie-registratie value from kcc-supervisor each resolve with their own source.
 - **GIVEN** an "overleden" value set from a BRP lookup and an
   "agressie-registratie" value set by a KCC supervisor
 - **WHEN** both are read
@@ -159,6 +160,7 @@ carrying parent, path and cycle and depth guards, and `HasObjectManagerAttribute
 @e2e exclude covered by PartyOrganisationTreeServiceTest::testACycleIsRefusedOnTheWrite (phpunit): giving the root its own child as parent answers 409 naming the cycle and writes nothing (mutation-checked on the cycle guard)
 
 #### Scenario: Moving a node moves its subtree
+@e2e exclude covered by PartyOrganisationTreeServiceTest::testMovingANodeMovesItsSubtree (phpunit): setParent writes the node and its descendant in one move (moved 2) with the new paths /other/child and /other/child/grandchild
 - **GIVEN** a node with two descendants
 - **WHEN** the node is given a new parent
 - **THEN** all three paths are updated in one act, and no descendant points at a

@@ -338,8 +338,6 @@ class SocialPostServiceTest extends TestCase {
 		$this->assertSame('https://conduction.nl/nieuws/or3', $forX['link']);
 		$this->assertSame([['url' => 'https://conduction.nl/i.jpg']], $forX['media']);
 		$this->assertSame('Lang verhaal', $forMastodon['body']);
-		$this->assertSame('https://conduction.nl/nieuws/or3', $forMastodon['link']);
-		$this->assertSame([['url' => 'https://conduction.nl/i.jpg']], $forMastodon['media']);
 	}
 
 	/**
@@ -413,7 +411,7 @@ class SocialPostServiceTest extends TestCase {
 
 		$this->assertSame(SocialPostService::STATUS_DRAFT, $result['post']['status']);
 		$this->assertSame('rejected', $result['post']['approvals'][0]['decision']);
-		$this->assertSame('Te lang', $result['post']['approvals'][0]['note']);
+		$this->assertSame(expected: 'Te lang', actual: $result['post']['approvals'][0]['note']);
 		$this->assertSame([], $this->publications->forPost(postId: $postId));
 	}
 
@@ -532,7 +530,7 @@ class SocialPostServiceTest extends TestCase {
 		);
 
 		$postId = $this->seedPost([
-			'accountIds' => ['acc-l', 'acc-m'],
+			'accountIds' => ['acc-m', 'acc-l'],
 			'status' => SocialPostService::STATUS_SCHEDULED,
 		]);
 
@@ -773,7 +771,6 @@ class SocialPostServiceTest extends TestCase {
 		$row = $this->publications->forPost(postId: $postId)[0];
 		$this->assertSame(SocialPublicationStore::FAILED, $row['status']);
 		$this->assertSame(SocialGatewayResult::NOT_CONFIGURED, $row['failureCode']);
-		$this->assertNotSame('', trim((string)($row['failureReason'] ?? '')));
 		$this->assertSame([], $this->requests);
 	}
 

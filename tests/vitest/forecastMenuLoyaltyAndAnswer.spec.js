@@ -152,6 +152,42 @@ describe('LeadForecastTab', () => {
 		])
 	})
 
+	it('draws the selector of a closed deal disabled, with a lock that says how to change it', async () => {
+		const { h } = await import('vue')
+		const { mount } = await import('@vue/test-utils')
+		const NcSelect = {
+			name: 'NcSelect',
+			props: ['disabled', 'modelValue', 'options'],
+			render() {
+				return h('div', {
+					class: 'select',
+					'data-disabled': String(this.disabled),
+				})
+			},
+		}
+		const draw = (category) =>
+			mount(LeadForecastTab, {
+				props: { objectData: { forecast_category: category } },
+				global: { stubs: { NcSelect }, mocks: { t: globalThis.t } },
+			})
+
+		for (const category of ['closed_won', 'closed_lost']) {
+			const wrapper = draw(category)
+			expect(
+				wrapper.find('.select').attributes('data-disabled'),
+				category,
+			).toBe('true')
+			const lock = wrapper.find('.lead-forecast-tab__lock')
+			expect(lock.exists(), category).toBe(true)
+			expect(lock.attributes('title')).toBe(
+				'Reopen the deal to change the forecast category',
+			)
+		}
+		const open = draw('commit')
+		expect(open.find('.select').attributes('data-disabled')).toBe('false')
+		expect(open.find('.lead-forecast-tab__lock').exists()).toBe(false)
+	})
+
 	it('saves a change at once unless a large deal is committed without a reason', () => {
 		const small = tab({ value: 50000 })
 		small.onChange({ id: 'commit' })

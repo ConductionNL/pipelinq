@@ -21,6 +21,7 @@ new submission. ContactDetail and ClientDetail SHALL show both.
 - THEN How they found us shows first touch campaign webinar-ai-voor-gemeenten, source linkedin, with the landing page and the date
 
 #### Scenario: A later submission changes only the last touch
+@e2e exclude covered by SubmissionTouchRecorderTest::testALaterSubmitChangesOnlyTheLastTouch (phpunit): after submits from voorjaar then najaar the contact's firstTouch stays voorjaar and lastTouch becomes najaar.
 
 - GIVEN a contact whose first touch is campaign voorjaar
 - WHEN the contact submits another form from campaign najaar

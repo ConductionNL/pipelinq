@@ -48,6 +48,7 @@ leadWon, newEnquiry, newTicket) MUST be a group this step creates.
 - **THEN** the group, its display name and its members MUST stay as they were
 
 #### Scenario: A rule addresses a group nobody creates
+@e2e exclude covered by CreateSalesGroupTest::testEveryAddressedGroupIsCreated (phpunit): it reads every x-openregister-notifications rule in the register files and fails for any recipient group the repair step does not create.
 - **GIVEN** a developer adds a notification rule addressed to another group
 - **WHEN** the unit tests run
 - **THEN** they MUST fail until that group is created too

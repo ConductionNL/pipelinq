@@ -1222,6 +1222,7 @@ be the reporting currency.
 - THEN OpenRegister accepts the Sales Pipeline and the Service Requests pipeline
 
 #### Scenario: A pipeline without a totals property saves
+@e2e exclude covered by PipelineStageDataTest::testDefaultPipelinesSatisfyThePipelineSchema (phpunit): a mapping that leaves the totals property out validates against the shipped pipeline schema, and a null totals property fails the same test, so the pipeline is stored.
 
 - GIVEN an admin adds a mapping and leaves the totals property empty
 - WHEN they save the pipeline
@@ -1373,6 +1374,7 @@ The repair step SHALL create the shipped default pipelines only when the registe
 - **THEN** it is left alone
 
 #### Scenario: The seeded Sales pipeline goes when unused
+@e2e exclude covered by MockPipelineCleanupServiceTest::testTheSeededDefaultSalesPipelineIsAMock and LeadStagePlacerTest::testLeadWithoutPipelineGoesOnTheDefaultLeadPipeline (phpunit): the unused seeded Sales pipeline is deleted and Verkoop is the only default left (a used one is kept), and a new lead without a pipeline is placed on the default lead pipeline at its first stage.
 - **GIVEN** the register seed's default "Sales" pipeline with nothing on it, and Verkoop marked default
 - **WHEN** the command runs
 - **THEN** "Sales" is removed, Verkoop is the only default left, and a new lead without a pipeline lands on Verkoop

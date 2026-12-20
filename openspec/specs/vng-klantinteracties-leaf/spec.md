@@ -137,6 +137,7 @@ medewerker, geautomatiseerdeActor and organisatorischeEenheid, so that VNG
 The system SHALL serve stored contact moments through the VNG Klantinteracties klantcontacten endpoint, mapped from the contact moment fields.
 
 #### Scenario: Reading a logged contact moment as a klantcontact
+@e2e exclude covered by CustomerContactsQueryListenerTest::testALoggedContactMomentIsReadAsAKlantcontact (phpunit): a logged contact moment comes back as a klantcontact with onderwerp, kanaal and plaatsgevondenOp from the moment.
 
 - GIVEN a contact moment logged in pipelinq with a subject, channel and time
 - WHEN it is requested through the klantcontacten endpoint

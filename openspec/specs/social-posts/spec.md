@@ -19,12 +19,12 @@ A post SHALL have one body that applies everywhere and an optional variant per n
 
 
 #### Scenario: A variant longer than its network allows is refused before approval
+@e2e exclude covered by SocialPostServiceTest::testAVariantOverTheNetworkLimitIsRefusedAtApproval (phpunit): submitting a post whose x variant is 400 characters answers 'The text for x is 400 characters and x accepts 280.' and the post stays a draft
 
 - **GIVEN** a post whose `x` variant is longer than X accepts
 - **WHEN** the marketer submits it for approval
 - **THEN** the submission SHALL be refused naming the network and the limit
 - **AND** the post SHALL still be a draft
-@e2e exclude covered by SocialPostServiceTest::testAVariantOverTheNetworkLimitIsRefusedAtApproval (phpunit): the error reads 'The text for x is 400 characters and x accepts 280.' and the stored post stays draft (mutation-checked on the length check)
 
 
 ### Requirement: A Post's Link Carries Its Campaign
@@ -41,11 +41,11 @@ A post that belongs to a campaign SHALL publish a link decorated with that campa
 @e2e exclude the decoration happens on the way into an adapter request, which no browser run reaches. Asserted by tests/Unit/Service/SocialPostServiceTest.php (testACampaignPostPublishesADecoratedLinkAndStoresACleanOne).
 
 #### Scenario: A post with no campaign publishes the link unchanged
+@e2e exclude covered by SocialPostServiceTest::testAPostWithoutACampaignPublishesTheLinkUnchanged (phpunit): a post without a campaign reaches the mastodon adapter with its stored link exactly.
 
 - **GIVEN** a post with a link and no campaign
 - **WHEN** it is published
 - **THEN** the published link SHALL be byte-identical to the stored one
-@e2e exclude covered by SocialPostServiceTest::testAPostWithoutACampaignPublishesTheLinkUnchanged (phpunit): the request carries the stored link as is (mutation-checked: any change to the undecorated link turns it red)
 
 
 ### Requirement: Nothing Leaves the Instance Without a Human Approval
@@ -69,11 +69,11 @@ A post SHALL reach `scheduled` only after a person has approved it, and the appr
 
 
 #### Scenario: A rejected post goes back to the marketer
+@e2e exclude covered by SocialPostServiceTest::testARejectionReturnsThePostToDraft (phpunit): rejecting with note 'Te lang' puts the post back to draft with a rejected approval carrying that note, and no publication exists; dropping the note fails it.
 
 - **GIVEN** a post waiting for approval
 - **WHEN** a reviewer rejects it with a note
 - **THEN** the post SHALL be `draft` with the rejection and its note recorded
-@e2e exclude covered by SocialPostServiceTest::testARejectionReturnsThePostToDraft (phpunit): the post is draft, the approval entry says rejected with the note 'Te lang' and nothing is published (mutation-checked on the note)
 - **AND** nothing SHALL have been sent
 
 
@@ -91,13 +91,13 @@ Publishing SHALL run on a `TimedJob` (ADR-069) that picks up scheduled posts who
 @e2e exclude publishing calls out to a network the CI instance is not connected to. Asserted by tests/Unit/Service/SocialPostServiceTest.php (testAScheduledPostPublishesToEveryNamedAccount).
 
 #### Scenario: One failing account does not stop the others
+@e2e exclude covered by SocialPostServiceTest::testOneFailingAccountDoesNotStopTheOthers (phpunit): with mastodon accepted and linkedin refused, mastodon is published, linkedin failed with its code, and the post is failed with a reason naming linkedin.
 
 - **GIVEN** an approved post naming three accounts, one of which the network refuses
 - **WHEN** the publishing job runs
 - **THEN** the two that succeeded SHALL be `published` with their ids
 - **AND** the third SHALL be `failed` with its reason
 - **AND** the post SHALL be `failed` with a reason naming that one account
-@e2e exclude covered by SocialPostServiceTest::testOneFailingAccountDoesNotStopTheOthers (phpunit): the refused account is listed first so a loop that stops at the first failure turns it red; the other is published, the refused one failed with its code, the post failed naming linkedin (mutation-checked). The test uses two accounts, not three
 
 
 #### Scenario: A dead grant asks for a reconnect instead of retrying
@@ -110,6 +110,7 @@ Publishing SHALL run on a `TimedJob` (ADR-069) that picks up scheduled posts who
 
 
 #### Scenario: A failure shows its reason and can be retried
+@e2e exclude covered by tests/vitest/socialPublicationsMounted.spec.js 'shows a row per account, a link to what went out, the reason, and Retry only where it can help' (vitest): a publication that failed for a retryable reason shows its account row, the reason and a Retry action
 
 - **WHEN** a marketer opens a post whose publication failed for a reason a retry can fix
 - **THEN** the page SHALL show the account, the reason and a Retry action
@@ -151,19 +152,19 @@ An account whose publish mode is `share` SHALL NOT be posted to. Its publication
 
 
 #### Scenario: Confirming the share records it
+@e2e exclude covered by SocialAdvocacyServiceTest::testConfirmingAShareRecordsItAgainstTheOwner (phpunit): confirming an awaiting_share publication sets it shared with the given Instagram url and a publishedAt moment.
 
 - **GIVEN** a publication in `awaiting_share`
 - **WHEN** its owner confirms they posted it, naming the address it landed on
 - **THEN** the publication SHALL be `shared` with that address and the moment they confirmed
-@e2e exclude covered by SocialAdvocacyServiceTest::testConfirmingAShareRecordsItAgainstTheOwner (phpunit): status shared, the instagram url stored and publishedAt set (mutation-checked on the status and on the url)
 
 
 #### Scenario: Only the owner may confirm a share
+@e2e exclude covered by SocialAdvocacyServiceTest::testOnlyTheOwnerMayConfirmAShare (phpunit): a non-admin who does not own the account gets an error and the publication stays awaiting_share; dropping the ownership check fails it.
 
 - **GIVEN** a publication in `awaiting_share` owned by `ruben`
 - **WHEN** `marieke`, who is not an administrator, confirms it
 - **THEN** the confirmation SHALL be refused and the publication SHALL still be `awaiting_share`
-@e2e exclude covered by SocialAdvocacyServiceTest::testOnlyTheOwnerMayConfirmAShare (phpunit): marieke gets an error and the stored publication is still awaiting_share (mutation-checked on the owner check)
 
 
 ### Requirement: Each Network's Request Is Shaped as That Network Documents It
@@ -178,6 +179,7 @@ Every network SHALL have an adapter that shapes the request its own API document
 
 
 #### Scenario: Instagram publishes in two steps and never in one
+@e2e exclude covered by SocialAdapterRequestShapeTest::testInstagramCreatesAContainerThenPublishesIt and ::testInstagramDoesNotPublishWhenTheContainerFails (phpunit): the adapter calls /media then /media_publish with the container id, and makes no publish call when the container step fails.
 
 - **GIVEN** a post with an image for an Instagram business account
 - **WHEN** it is published

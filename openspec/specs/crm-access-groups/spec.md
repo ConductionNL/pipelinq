@@ -52,18 +52,21 @@ Describes, after the fact (spec round of 2026-10-07), how pipelinq decides who m
 - THEN the system MUST allow the transition
 
 #### Scenario: A refund without a manager group configured
+@e2e exclude covered by PosTransactionAccessRefundGuardTest::testRefundGuardWithoutManagerGroupAdmitsOnlyAdmins (phpunit): with no manager group configured the refund guard refuses a non-admin pos member and admits only an admin.
 - WHEN `pos_manager_group` is empty and a member of `pos` who is not an admin asks to refund a transaction
 - THEN the system MUST refuse the refund
-@e2e exclude covered by PosTransactionAccessRefundGuardTest::testRefundGuardWithoutManagerGroupAdmitsOnlyAdmins (phpunit): with no manager group a non-admin colleague (in pos-managers in the test, not pos) is refused and an admin is allowed (mutation-checked on the manager check)
 
 ### Requirement: Export configuration SHALL be limited to export analysts
 
 `ExportAccessPolicy::isExportAdmin()` SHALL let a Nextcloud admin, or a member of the group in app config `export_analyst_group` (default empty, so admins only), configure BI export jobs (`lib/Controller/ExportJobController.php`) and read their run history (`lib/Controller/ExportRunController.php`). The export surface itself is the `bi-export-and-data-warehouse-sink` spec.
 
 #### Scenario: An analyst configures an export
+@e2e exclude covered by ExportAnalystAccessScenarioTest::testAnAnalystConfiguresAnExport (phpunit): the real ExportJobController, ExportAdminGate and ExportAccessPolicy accept a non-admin member of bi with export_analyst_group bi and save the job; testAMemberOfAnUnnamedGroupCannotConfigureAnExport is the control (same member, no group set, 403)
 - WHEN an administrator has set `export_analyst_group` to `bi` and a member of `bi` saves an export job
 - THEN the system MUST accept it
 
 #### Scenario: Nobody but admins before a group is set
+@e2e exclude covered by ExportAnalystAccessScenarioTest::testNobodyButAdminsBeforeAGroupIsSet (phpunit): with export_analyst_group empty a non-admin gets 403 from ExportRunController::listRuns and the runs are never read; an admin gets the history
+@e2e exclude covered by ExportAccessPolicyTest::testWithoutAnAnalystGroupOnlyAdminsAreAllowed and ExportRunControllerTest::testListRunsForbiddenForNonAdmin (phpunit): with export_analyst_group unset a non-admin is not an export admin and no group lookup happens; the run history endpoint answers such a caller 403
 - WHEN `export_analyst_group` is empty and an authenticated user who is not an admin opens the export run history
 - THEN the system MUST refuse the request

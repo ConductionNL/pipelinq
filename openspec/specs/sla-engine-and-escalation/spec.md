@@ -396,11 +396,11 @@ Every change to an `sla_policy` (create, update, deactivate, target-edit) MUST b
 The admin page's Algemeen tab SHALL show a Feestdagenkalender section (board PqAdmin) with the instance's default holiday calendar (`sla_default_holiday_calendar`: the Dutch national calendar or none), the holidays and closing days of the coming twelve months, each marked national or own, and a way to add and remove own closing days. An own closing day SHALL be stored in `sla_tenant_holiday_overrides` under the key `*`, and every holiday calendar except `none` SHALL skip it, as it skips the weekend. A national holiday SHALL NOT be removable there. The list SHALL be read from `GET /api/settings/holidays`, which only an admin of the app may call.
 
 #### Scenario: An own closing day is skipped by every calendar
+@e2e exclude covered by HolidayCalendarServiceTest::testAnOwnClosingDayAppliesToEveryCalendarButNone (phpunit): the own closing day 14 May 2027 is a holiday for the NL, the BE and the combined calendar, not for none, and the day before is not one; ignoring the tenant overrides fails it.
 - **GIVEN** an admin adds the closing day "Zuiddrechtse Dag" on 14 May 2027
 - **WHEN** a deadline under a policy with `holidayCalendar: nl-feestdagen-rijksoverheid` or `be-feestdagen` would fall on that day
 - **THEN** the day MUST be skipped
 - **AND** a policy with `holidayCalendar: none` MUST NOT skip it
-@e2e exclude covered by HolidayCalendarServiceTest::testAnOwnClosingDayAppliesToEveryCalendarButNone (phpunit): the closing day 2027-05-14 is a holiday under nl-feestdagen-rijksoverheid, be-feestdagen and the composite, not under none, and the day before is not (mutation-checked on the tenant overrides); the deadline walk asks this same predicate
 
 #### Scenario: The coming days are listed with their kind
 - **GIVEN** the default calendar is the Dutch national calendar and one own closing day is set
@@ -409,6 +409,7 @@ The admin page's Algemeen tab SHALL show a Feestdagenkalender section (board PqA
 - **AND** only the own day MUST offer Verwijderen
 
 #### Scenario: Choosing no national calendar
+@e2e exclude covered by HolidayListingTest::testNoNationalCalendarListsOnlyOwnDays (phpunit): with sla_default_holiday_calendar none the listing reports calendar none and only the tenant's own closing day.
 - **WHEN** the admin sets Nationale kalender to Geen
 - **THEN** `sla_default_holiday_calendar` MUST be `none` and the list MUST show only the own closing days
 
@@ -432,11 +433,13 @@ Every create or update of an SLA policy through `POST /api/sla/policies` or `PUT
 The admin page's Algemeen tab SHALL show an SLA-beleid section (board PqAdmin), between Schattingsschalen and Feestdagenkalender, listing the active policies with name, reaction time (the first-response target, else the acknowledgement target), resolution time and escalation chain in words: a duration under a business-hours calendar in working hours or days, otherwise in hours, days or weeks; an escalation step as who is told and at which share of the target ("teamleider bij 80%"). Bewerken SHALL open a form for the reaction and resolution time that names the change before it is saved ("Je wijzigt Standaard: oplossing van 40 naar 32 werkuren.") and SHALL NOT save without a reason ("Een reden is verplicht om het SLA-beleid te wijzigen"). The section SHALL list the history of all policies below the table, newest first, as date, who, policy and change, and the reason.
 
 #### Scenario: The policies are listed in words
+@e2e exclude covered by tests/vitest/slaPolicySettings.spec.js 'lists the active policies in words, by priority' (vitest): the mounted SlaPolicySettings row for Urgent reads Urgent, 1 working hour, 8 working hours, team lead at 50%, manager at 80% (nl through the catalogue)
 - **GIVEN** policy "Urgent" has a first-response target `PT1H` and a resolution target `PT8H` on business hours, and escalation steps team-lead at 0.5 and manager at 0.8
 - **WHEN** the admin opens the Algemeen tab
 - **THEN** the row MUST read Urgent, 1 werkuur, 8 werkuren, teamleider bij 50%, manager bij 80%
 
 #### Scenario: A reason is required to save
+@e2e exclude covered by tests/vitest/slaPolicySettings.spec.js 'names the change and refuses to save without a reason' (vitest): changing Standaard's resolution 40 to 32 and saving without a reason sends no PUT and shows 'A reason is required to change the SLA policy' (nl 'Een reden is verplicht om het SLA-beleid te wijzigen')
 - **GIVEN** the admin changed the resolution time of "Standaard" from 40 to 32 hours
 - **WHEN** they press Opslaan without a reason
 - **THEN** nothing MUST be sent and the form MUST say "Een reden is verplicht om het SLA-beleid te wijzigen"
@@ -451,6 +454,7 @@ The set of recognised holiday calendars MUST be configurable without code change
 
 
 #### Scenario: Composite calendar (NL + BE)
+@e2e exclude covered by HolidayCalendarServiceTest::testCompositeCalendarUnion (phpunit): with nl-feestdagen-rijksoverheid,be-feestdagen the Belgian national day 21 July counts as a holiday, so the calendars are combined as a union.
 
 - **GIVEN** a tenant operates in both NL and BE and configures `holidayCalendar: "nl-feestdagen-rijksoverheid,be-feestdagen"`
 - **WHEN** the engine computes a deadline

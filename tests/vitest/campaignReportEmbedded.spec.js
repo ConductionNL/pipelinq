@@ -152,6 +152,23 @@ describe('the campaign page channel table', () => {
 		expect(mastodon[2]).toBe('Niet vastgelegd')
 	})
 
+	it('reads the Cost tile as not recorded, in full, when the campaign records no costs', async () => {
+		axiosGet.mockResolvedValue({
+			data: { ...REPORT, cost: { totalEur: null } },
+		})
+		const wrapper = mount(CampaignReport, {
+			props: { campaignId: 'camp-1' },
+			global: { mocks: { t: translate } },
+		})
+		await flushPromises()
+		const tiles = wrapper
+			.findAll('[data-testid="campaign-report-tiles"] li')
+			.map((tile) => tile.findAll('span').map((span) => span.text()))
+
+		expect(tiles).toContainEqual(['Kosten', 'Niet vastgelegd'])
+		expect(tiles.flat()).not.toContain('€ 0')
+	})
+
 	it('right-aligns every figure column by a class the table rule cannot override', () => {
 		const source = fs.readFileSync(
 			path.join(ROOT, 'src', 'views', 'marketing', 'CampaignReport.vue'),

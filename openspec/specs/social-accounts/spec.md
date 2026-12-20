@@ -60,11 +60,11 @@ A `person` account SHALL record the Nextcloud user who connected it in `ownerUse
 
 
 #### Scenario: An administrator may act on any account
+@e2e exclude covered by SocialAccountServiceTest::testAnAdministratorMayActOnAnyAccount (phpunit): mayActOn answers true for an admin on a personal account owned by someone else
 
 - **GIVEN** a personal account owned by `ruben`
 - **WHEN** an administrator revokes it
 - **THEN** the revoke SHALL be allowed
-@e2e exclude covered by SocialAccountServiceTest::testAnAdministratorMayActOnAnyAccount (phpunit): an admin may act on ruben's personal account and the revoke runs through to disabled (mutation-checked on the admin branch)
 
 
 #### Scenario: The publishing job acts as the account's owner
@@ -81,12 +81,12 @@ A `person` account SHALL record the Nextcloud user who connected it in `ownerUse
 Each network SHALL declare its own readiness. A network whose developer application has not been filed, or whose account has no credential reference, SHALL report `not_configured` with a reason naming what is missing. Connecting such a network SHALL be refused with that reason, and publishing to it SHALL record a publication whose failure code is `not_configured`. A network the broker ships as a preview SHALL report `preview`, SHALL still be publishable, and SHALL carry a reason saying what is incomplete upstream.
 
 #### Scenario: An unconfigured network refuses the connect with a named reason
+@e2e exclude covered by SocialAccountServiceTest::testAnUnfiledNetworkRefusesTheConnectWithAReason (phpunit): connecting a threads account answers an error naming Threads and leaves the account not_configured, not pending.
 
 - **WHEN** a marketer tries to connect an account on a network with no developer application filed
 - **THEN** the connect SHALL be refused
 - **AND** the refusal SHALL name the network and say that a developer application has to be filed first
 - **AND** no account SHALL be left in status `pending` as if a connection were under way
-@e2e exclude covered by SocialAccountServiceTest::testAnUnfiledNetworkRefusesTheConnectWithAReason (phpunit): the refusal names Threads and the developer application, no connect block is returned and the account reads not_configured, not pending (mutation-checked on the reason)
 
 
 #### Scenario: Publishing to an unconfigured network records a typed failure

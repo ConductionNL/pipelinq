@@ -127,11 +127,11 @@ A rule leaf's `field` MAY be a dotted path `arrayProp.subProp`, naming a sub-pro
 @e2e exclude covered by SegmentServiceTest::testValidateRulesAcceptsDottedArrayItemField (phpunit): phones.kind equals mobile validates null-error against the items sub-schema (mutation-checked: no item properties turns it red)
 
 #### Scenario: Evaluation matches when any array element satisfies the leaf
+@e2e exclude covered by SegmentServiceTest::testEvaluateRulesDottedArrayFieldMatchesAnyElement (phpunit): phones.kind equals mobile matches a contact with a work and a mobile phone and not one without a mobile phone.
 
 - **GIVEN** a contact entity with `phones: [{kind: "work", value: "+3161..."}, {kind: "mobile", value: "+3162..."}]`
 - **WHEN** the rule `{field: "phones.kind", operator: "equals", value: "mobile"}` is evaluated against it
 - **THEN** the rule SHALL match, because at least one `phones` entry has `kind: "mobile"`
-@e2e exclude covered by SegmentServiceTest::testEvaluateRulesDottedArrayFieldMatchesAnyElement (phpunit): the entity with one mobile entry matches, the one without does not (mutation-checked: inverting the element match turns it red)
 
 #### Scenario: A dotted field on a non-array or unknown parent is rejected
 
@@ -158,13 +158,14 @@ NOT rewrite the stored segment. The validator SHALL refuse a tree deeper than
 - **THEN** the count equals that of `{type: "AND", children: [that leaf]}`
 
 #### Scenario: A list of leaves is one AND group
+@e2e exclude covered by SegmentServiceTest::testLeafListRulesReadAsOneAndGroup (phpunit): a JSON list of two leaves validates and evaluates as an AND of both (matches only when both hold).
 
 - **GIVEN** a preview request with `rules` = a JSON list of two leaves
 - **WHEN** it is validated
 - **THEN** it passes and is counted as an AND of the two
-@e2e exclude covered by SegmentServiceTest::testLeafListRulesReadAsOneAndGroup (phpunit): the list validates, matches only when both leaves hold, and a bad second leaf is named $.children[1] (mutation-checked: not reading a list as a group turns it red)
 
 #### Scenario: A tree past the depth cap is refused
+@e2e exclude covered by SegmentRuleTreeTest::testThePathPastTheCapNamesTheSixthGroup (phpunit): five nested groups pass, and a tree six groups deep answers the JSON path of the sixth group.
 
 - **WHEN** a tree six groups deep is validated
 - **THEN** validation fails with the path of the sixth group

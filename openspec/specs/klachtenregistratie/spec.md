@@ -152,6 +152,7 @@ A complaint SHALL appear on the client page as a ticket of kind Klacht in the Ti
 The admin settings MUST allow configuring SLA response times per complaint category.
 
 #### Scenario: Configure SLA per category
+@e2e exclude covered by ComplaintAnswerTermCreatingListenerTest::testAShorterCategoryTermWinsAndALongerOneDoesNot and ComplaintSlaServiceTest::testA48HourServiceTermGivesADeadline48HoursOn (phpunit): a 48-hour category term stamps a new complaint's slaDeadline 48 hours after receipt
 
 - GIVEN the admin settings page
 - WHEN the admin sets SLA for category "service" to 48 hours

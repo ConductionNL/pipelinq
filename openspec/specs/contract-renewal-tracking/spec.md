@@ -226,6 +226,7 @@ The system MUST provide a "Send to invoicing" action on a running contract (stat
 - AND the contract records the invoice reference, invoicedAt and invoicedBy
 
 #### Scenario: A draft contract is not sent
+@e2e exclude covered by SemanticHandoverCoverageTest::testADraftContractIsNotSent (phpunit): a draft contract answers 409 invalid-status, handoff() is never called and nothing is saved; dropping the status check fails it.
 - GIVEN a draft contract
 - WHEN "Send to invoicing" is called
 - THEN it is refused with invalid-status and nothing is handed off
@@ -238,6 +239,7 @@ The system MUST provide a "Send to invoicing" action on a running contract (stat
 - AND a direct endpoint call MUST be refused with a not-available error
 
 #### Scenario: Failed handoff leaves the contract untouched
+@e2e exclude covered by SemanticHandoverCoverageTest::testInvoiceHandoffFailureIsBadGatewayAndSavesNothing (phpunit): when the invoice implementer's handoff fails, invoice() answers 502 handoff-failed with the reason and saves nothing on the contract.
 - GIVEN an implementer whose target creation fails
 - WHEN the handoff is triggered
 - THEN the contract MUST remain unchanged and the failure MUST be reported to the user

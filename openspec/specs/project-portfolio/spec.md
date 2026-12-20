@@ -109,10 +109,10 @@ driven passers openproject (`/admin/settings/progress_tracking`) and vikunja.
 - e2e: `tests/e2e/programme-portfolio.spec.ts`
 
 #### Scenario: An uncomputable progress is said, not shown as zero
+@e2e exclude covered by ProgrammePortfolioServiceTest::testAnUncomputableProgressIsSaid (phpunit): fromEffort without hours answers computable false, a null progress (no percentage) and a reason saying it cannot be computed.
 - **GIVEN** a project in `fromEffort` mode on an instance without humaniq
 - **WHEN** the project is read
 - **THEN** it reports that progress cannot be computed, and no percentage is shown
-@e2e exclude covered by ProgrammePortfolioServiceTest::testAnUncomputableProgressIsSaid (phpunit): fromEffort without hours answers progress null, computable false and a reason saying progress cannot be computed (mutation-checked on the reason)
 
 ### Requirement: An estimation scale SHALL be administered, with one active set per scope (REQ-PRJ-004)
 
@@ -129,10 +129,10 @@ driven passer plane: `db/models/estimate.py:18`, `EstimatePoint` at `:43`, prese
 ladders at `estimates/create/stage-one.tsx:95-111`.
 
 #### Scenario: One scale, one meaning
+@e2e exclude covered by ProgrammePortfolioServiceTest::testASecondActiveScaleInOneScopeIsRefused (phpunit): activating a second scale on unit-1 while Fibonacci is active is refused with a reason naming Fibonacci.
 - **GIVEN** an org unit with an active scale of 1, 2, 3, 5, 8
 - **WHEN** a second scale is activated for the same unit
 - **THEN** the activation is refused
-@e2e exclude covered by ProgrammePortfolioServiceTest::testASecondActiveScaleInOneScopeIsRefused (phpunit): a second active scale in the same scope is refused and the reason names the first (mutation-checked on the rule); testAnotherScopeIsAllowed is the control
 
 #### Scenario: A retired scale keeps old estimates readable
 - **GIVEN** estimates written on a scale later set inactive
@@ -151,15 +151,16 @@ taiga: RolePoints per role per record. The lane's clause: a bezwaar costs juridi
 time and vakafdeling time and today both are one number.
 
 #### Scenario: Two roles, two numbers, one total
+@e2e exclude covered by ProgrammePortfolioServiceTest::testTwoRolesTwoNumbersOneTotal (phpunit): 5 juridisch and 3 vakafdeling report both roles and a total of 8
 - **GIVEN** a work item estimated at 5 juridisch and 3 vakafdeling
 - **WHEN** the estimate is read
 - **THEN** both roles are reported and the total reads 8
-@e2e exclude covered by ProgrammePortfolioServiceTest::testTwoRolesTwoNumbersOneTotal (phpunit): per-role 5 and 3, total 8, and a changed role moves the total to 11 (mutation-checked on the sum)
 
 #### Scenario: The total cannot drift from its parts
 - **GIVEN** the same work item
 - **WHEN** the juridisch estimate changes to 8
 - **THEN** the next read reports a total of 11, with nothing recomputed on write
+@e2e exclude covered by ProgrammePortfolioServiceTest::testTwoRolesTwoNumbersOneTotal (phpunit): the second half of the test re-reads with juridisch 8 and gets 11; the total is derived, never stored
 
 ### Requirement: A cycle SHALL snapshot its progress when it closes (REQ-PRJ-006)
 
@@ -179,10 +180,10 @@ plane: `cycle.py:74 progress_snapshot` and `:80 version`.
   report the new state separately
 
 #### Scenario: Each close gets its own version
+@e2e exclude covered by ProgrammePortfolioServiceTest::testEachCloseGetsItsOwnVersion (phpunit): close, reopen and close again leaves two snapshots with versions 1 and 2
 - **GIVEN** a cycle closed, reopened and closed again
 - **WHEN** the snapshots are read
 - **THEN** two snapshots exist, each with its own version
-@e2e exclude covered by ProgrammePortfolioServiceTest::testEachCloseGetsItsOwnVersion (phpunit): a cycle closed, reopened and closed again holds two snapshots with versions 1 and 2 (mutation-checked on the version)
 
 ### Requirement: Unfinished work SHALL be carried into the next cycle in one act (REQ-PRJ-007)
 

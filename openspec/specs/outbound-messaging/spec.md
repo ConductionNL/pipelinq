@@ -87,10 +87,10 @@ The system MUST expose an authenticated send endpoint (`messaging#send`, POST `/
 - **THEN** the response MUST be the `consent-missing` outcome and no dispatch MUST occur
 
 #### Scenario: Unauthorized caller is rejected
+@e2e exclude covered by MessagingControllerTest::testSendUnauthorizedContactRejectedBeforeDispatch (phpunit): a contact the caller cannot load answers 404 and MessagingService::send is never called.
 
 - **WHEN** a user without access to the contact's register objects calls the send endpoint
 - **THEN** the request MUST be rejected before any adapter is invoked
-@e2e exclude covered by MessagingControllerTest::testSendUnauthorizedContactRejectedBeforeDispatch (phpunit): a caller who cannot load the contact through the register gets 404 not-found and MessagingService::send is never called (mutation-checked on the guard)
 
 
 ### Requirement: REQ-OM-005 — Consent gating and recording
@@ -182,6 +182,7 @@ Every outbound call to a provider that charges per use (messaging providers such
 - THEN the send is refused with `budget_exhausted` and the provider is not called
 
 #### Scenario: An alert-only budget crosses its threshold
+@e2e exclude covered by BudgetServiceEdgesTest::testCrossingTheCostThresholdAlerts (phpunit): a send that takes the period's cost over the alert threshold is recorded and sends exactly one messaging_budget_threshold notification to the admins, stamping alertedAtPeriodStart.
 - GIVEN a WhatsApp budget of 200 euros a month, alert-only, threshold 80%
 - WHEN a send brings this month's cost to 162 euros
 - THEN the send goes out and the administrators get one notification for this period

@@ -144,9 +144,9 @@ A campaign template SHALL be able to name articles, in the order the marketer ch
 @e2e exclude covered by ArticleServiceTest::testArticleWithoutPortalPageRefRendersNoLink and testArticleWithPortalPageRefRendersReadMoreLink (phpunit): no anchor in the HTML and no 'Lees verder' in the text without a ref; with one, the HTML carries the href and the text carries 'Lees verder: <url>' (both mutation-checked)
 
 #### Scenario: A template naming no articles renders unchanged
+@e2e exclude covered by ArticleServiceTest::testTemplateNamingNoArticlesRendersAnEmptyBlock (phpunit): a body with {{articles}} and no named articles renders with the marker removed and no article markup added.
 
 
 - **GIVEN** a template whose body carries `{{articles}}` but which names no articles
 - **WHEN** a delivery is rendered from that template
 - **THEN** the marker SHALL be removed and no article markup SHALL be added
-@e2e exclude covered by ArticleServiceTest::testTemplateNamingNoArticlesRendersAnEmptyBlock (phpunit): '<p>Hallo</p>{{articles}}<p>Groet</p>' renders as '<p>Hallo</p><p>Groet</p>' (mutation-checked)

@@ -147,6 +147,7 @@ describe('LogVisitAction', () => {
 			type: 'followUpTask',
 			clientId: 'client-1',
 			assigneeUserId: 'pieter',
+			contactMoment: 'saved',
 		})
 		expect(dialogs.showSuccess).toHaveBeenCalled()
 		expect(w.emitted('saved')).toBeTruthy()

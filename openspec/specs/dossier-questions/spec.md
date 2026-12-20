@@ -326,6 +326,7 @@ title and description, `origin` `pipelinq` and the ticket id as
 - AND the ticket's status is converted and it references the returned case
 
 #### Scenario: dossiq is not installed
+@e2e exclude covered by WooRequestConversionServiceTest::testWithoutDossiqNothingIsOfferedOrWritten and TicketWooRequestControllerTest::testTheConversionAnswerMapsToHttp (phpunit), with tests/vitest/dossierQuestionSections.spec.js 'is hidden when dossiq cannot take the ticket (REQ-QCD-008)': without dossiq availability says canConvert false so no button renders, convert answers not-available and saves nothing, and the controller maps not-available to 409
 
 - GIVEN pipelinq without dossiq
 - WHEN a KCC employee opens a question about a dossier

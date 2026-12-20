@@ -28,19 +28,19 @@ A daily job SHALL read the numbers for every published publication and store the
 
 
 #### Scenario: One failing pull does not stop the rest
+@e2e exclude covered by SocialMetricsServiceTest::testOneFailingPullDoesNotStopTheRest (phpunit): the good publication gets fresh likes, the failing one keeps its previous numbers and its account is marked as needing a relink
 
 - **GIVEN** three published publications, one of whose accounts needs a reconnect
 - **WHEN** the daily metrics job runs
 - **THEN** the other two SHALL have fresh numbers
 - **AND** the third SHALL keep its previous numbers and its account SHALL be marked as needing a reconnect
-@e2e exclude covered by SocialMetricsServiceTest::testOneFailingPullDoesNotStopTheRest (phpunit): with the refused LinkedIn publication seeded before the Mastodon one, the Mastodon one still gets fresh likes (12), the refused one keeps its previous likes (7) and its account is marked relink_needed (mutation-checked: stopping at the first failure turns it red). The test has two publications, not three
 
 
 #### Scenario: Follower counts are refreshed per account
+@e2e exclude covered by SocialMetricsServiceTest::testFollowerCountsAreRefreshedPerAccount (phpunit): the account carries its follower count and a non-empty followerCountAt after the refresh
 
 - **WHEN** the daily metrics job runs
 - **THEN** each connected account SHALL carry its follower count and the moment it was read
-@e2e exclude covered by SocialMetricsServiceTest::testFollowerCountsAreRefreshedPerAccount (phpunit): the mastodon account carries followerCount 1234 and a followerCountAt stamp (mutation-checked on both)
 
 
 ### Requirement: Posts Are Ranked by Engagement Rate Per Network
@@ -71,6 +71,7 @@ The social performance page SHALL rank publications by engagement rate within ea
 The app SHALL answer one row per network that published in the last N days (default 30): the number of publications, the summed views, likes, comments and shares, the follower count of that network's accounts, and the interaction rate as likes, comments and shares over views in percent, rounded to one decimal. A network with no views SHALL show no rate. The read SHALL refuse a user without marketing access, like the per-publication ranking.
 
 #### Scenario: Two publications on one network add up
+@e2e exclude covered by SocialMetricsServiceTest::testNetworkTotalsAddUpThePeriodPerNetwork (phpunit): two recent Mastodon publications are counted and summed, the 45-day-old one is left out, and the row carries the account's 2140 followers.
 
 - **GIVEN** two Mastodon publications in the last 30 days, one older publication, and a Mastodon account with 2,140 followers
 - **WHEN** the per-network totals are read

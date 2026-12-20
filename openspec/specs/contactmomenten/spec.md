@@ -274,6 +274,7 @@ The system MUST provide a `ContactmomentService` PHP service that handles permis
 - **WHEN** a user who is not the creating agent and not an admin requests deletion
 - **THEN** the service MUST throw an exception with HTTP 403
 - AND the contactmoment MUST NOT be deleted
+@e2e exclude covered by ContactmomentServiceTest::testDeleteByANonCreatorNonAdminIsRefusedAndNothingIsDeleted (phpunit): a user who is neither the creating agent nor an admin gets NotPermittedException (the controller answers 403) and deleteObject is never called
 @e2e exclude covered by ContactmomentServiceTest::testNonCreatorNonAdminIdentified and ContactmomentControllerTest::testDestroyReturns403WhenForbidden (phpunit): the service throws NotPermittedException for a user who neither created the contactmoment nor is an admin and never calls deleteObject, and the controller answers that with 403 (mutation-checked on the guard). The earlier tests of this name only asserted a mock and were replaced
 
 ---

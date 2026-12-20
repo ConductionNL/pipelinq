@@ -56,6 +56,7 @@ The system SHALL support defining skills as OpenRegister objects. Skills represe
 - **THEN** existing agent-skill assignments SHALL remain valid
 
 #### Scenario: Deactivate a skill
+@e2e exclude covered by RoutingServiceTest::testADeactivatedSkillIsNotUsedForRouting (phpunit): RoutingService reads skills with an isActive filter, so a deactivated Vergunningen skill routes nobody (noMatch) while the agent profile keeps the skill in its list
 - **WHEN** an admin sets skill "Vergunningen" isActive to false
 - **THEN** the skill SHALL no longer be used for routing suggestions
 - **THEN** existing agent-skill assignments SHALL be preserved but inactive
@@ -112,11 +113,13 @@ The system SHALL suggest agents for assignment based on skill match and current 
 - **THEN** the system SHALL still allow manual assignment to any agent
 
 #### Scenario: Agent at capacity excluded
+@e2e exclude covered by RoutingControllerTest::testGetSuggestionsExcludesAgentsAtCapacity (phpunit): bob at his maxConcurrent is left out of the suggestions and atCapacity answers 1 for the note.
 - **WHEN** agent "jan.devries" has maxConcurrent 5 and currently has 5 open assigned items
 - **THEN** "jan.devries" SHALL NOT appear in routing suggestions
 - **THEN** a note SHALL indicate "1 matching agent at capacity"
 
 #### Scenario: Unavailable agent excluded
+@e2e exclude covered by RoutingControllerTest::testGetSuggestionsExcludesUnavailableAgents (phpunit): with bob's profile isAvailable false the suggestions hold only alice.
 - **WHEN** agent "jan.devries" has isAvailable set to false
 - **THEN** "jan.devries" SHALL NOT appear in routing suggestions
 
@@ -223,11 +226,13 @@ Operations for skill-routing suggestion panel MUST tolerate missing, empty, or m
 `GET /api/routing/team-load` MUST return one row per agent profile user id, the first profile read when there are more. A row's `displayName` MUST be the profile's `displayName`, else the Nextcloud user's display name, else the user id.
 
 #### Scenario: A profile without a display name
+@e2e exclude covered by TeamLoadServiceTest::testNameFromTheNextcloudUser (phpunit): a profile for fatma.yildiz without displayName reads as Fatma Yildiz from the Nextcloud user.
 - GIVEN an agent profile for user `fatma.yildiz` without `displayName`, and that Nextcloud user is named "Fatma Yildiz"
 - WHEN the queue's Team today card reads the team load
 - THEN the row reads "Fatma Yildiz"
 
 #### Scenario: Two profiles for one colleague
+@e2e exclude covered by TeamLoadServiceTest::testOneRowPerColleague (phpunit): two agent profiles for fatma give one team-load row, carrying the first profile's maxConcurrent 6.
 - GIVEN two agent profiles with user id `fatma`
 - WHEN the team load is read
 - THEN it holds one row for `fatma`, from the first profile
