@@ -94,101 +94,38 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import { emit } from '@nextcloud/event-bus'
 import { NcButton } from '@nextcloud/vue'
-import { fetchWaitingQuote, rowId } from '../services/quoteAcceptance.js'
-import { fetchQuoteRecipient, sendQuoteForSigning } from '../services/quotes.js'
+import waitingQuoteSendMixin from '../mixins/waitingQuoteSendMixin.js'
+import { sendQuoteForSigning } from '../services/quotes.js'
 
 export default {
 	name: 'SendQuoteForSigningModal',
 	components: { CnDialog, NcButton },
-
-	props: {
-		/** The lead; read from the route on a lead page when not given. */
-		leadId: {
-			type: String,
-			default: '',
-		},
-	},
-
+	mixins: [waitingQuoteSendMixin],
 	emits: ['close'],
 
-	data() {
-		return {
-			loading: true,
-			quote: null,
-			recipient: null,
-			sending: false,
-			result: null,
-			error: '',
-		}
-	},
-
-	computed: {
-		/**
-		 * @return {string} The lead: the prop, else the route's id on a lead page.
-		 */
-		resolvedLeadId() {
-			if (this.leadId) {
-				return this.leadId
-			}
-			const path = this.$route?.path || ''
-			return path.startsWith('/leads/') ? this.$route?.params?.id || '' : ''
-		},
-
-		/**
-		 * @return {string} The quote's number, or its title without one.
-		 */
-		quoteNumber() {
-			return this.quote?.number || this.quote?.title || ''
-		},
-	},
-
-	async mounted() {
-		try {
-			const [quote, recipient] = await Promise.all([
-				fetchWaitingQuote(this.resolvedLeadId),
-				fetchQuoteRecipient(this.resolvedLeadId),
-			])
-			this.quote = quote
-			this.recipient = recipient
-		} catch {
-			this.error = t('pipelinq', 'The quote could not be read.')
-		} finally {
-			this.loading = false
-		}
-	},
-
 	methods: {
-		/** Send the quote for signing and refresh the page, so the quote shows the request. */
-		async send() {
-			this.sending = true
-			this.error = ''
-			try {
-				this.result = await sendQuoteForSigning(
-					this.resolvedLeadId,
-					rowId(this.quote),
-				)
-				emit('cn:page:refresh', {})
-			} catch (e) {
-				const status = e?.response?.status
-				const message = e?.response?.data?.message
-				if (status === 409) {
-					this.error = t(
-						'pipelinq',
-						'This lead has no sent quote that waits for the client.',
-					)
-				} else if ((status === 422 || status === 503) && message) {
-					this.error = message
-				} else {
-					this.error = t(
-						'pipelinq',
-						'The quote could not be sent for signing.',
-					)
-				}
-			} finally {
-				this.sending = false
+		/**
+		 * Send the quote for signing; the quote then shows the request.
+		 *
+		 * @param {string} leadId The lead.
+		 * @param {string} quoteId The waiting quote.
+		 * @return {Promise<object>} What went out.
+		 */
+		sendRequest(leadId, quoteId) {
+			return sendQuoteForSigning(leadId, quoteId)
+		},
+
+		/**
+		 * @param {number|undefined} status The answer's HTTP status (not 409).
+		 * @param {string|undefined} message The server's own message.
+		 * @return {string} The line shown when the send failed.
+		 */
+		sendErrorText(status, message) {
+			if ((status === 422 || status === 503) && message) {
+				return message
 			}
+			return t('pipelinq', 'The quote could not be sent for signing.')
 		},
 	},
 }

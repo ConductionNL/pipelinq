@@ -154,6 +154,7 @@
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { NcButton, NcDateTimePickerNative, NcSelect } from '@nextcloud/vue'
 import FileSendOutline from 'vue-material-design-icons/FileSendOutline.vue'
+import leadModalMixin from '../mixins/leadModalMixin.js'
 import { fetchLetterTemplates } from '../services/letters.js'
 import {
 	defaultValidUntil,
@@ -200,14 +201,7 @@ export default {
 		NcDateTimePickerNative,
 		NcSelect,
 	},
-
-	props: {
-		/** The lead; read from the route on a lead page when not given. */
-		leadId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [leadModalMixin],
 
 	emits: ['close'],
 
@@ -226,18 +220,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * @return {string} The lead: the prop, else the route's id on a lead page.
-		 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
-		 */
-		resolvedLeadId() {
-			if (this.leadId) {
-				return this.leadId
-			}
-			const path = this.$route?.path || ''
-			return path.startsWith('/leads/') ? this.$route?.params?.id || '' : ''
-		},
-
 		/**
 		 * @return {Array<{value: string, label: string}>} The templates as select options.
 		 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
