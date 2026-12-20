@@ -15,6 +15,7 @@ Gives an anonymous website visitor a way to reach the CRM that cannot be used to
 - **THEN** it SHALL contain `webForm` and `enquiry`
 
 #### Scenario: The schema id reaches app config
+@e2e exclude covered by SchemaConfigKeysAreWrittenTest::testEveryKeyAServiceReadsIsWrittenByTheInstallOrListedWithAReason (phpunit): WebFormFinder reads webForm_schema, and the test fails unless SettingsLoadService::SCHEMA_SLUGS lists webForm so the import writes that key (removing webForm from the list turns it red)
 - **GIVEN** `SettingsLoadService::SCHEMA_SLUGS`
 - **WHEN** it is read
 - **THEN** it SHALL contain `webForm`, whose id the import writes to `webForm_schema`

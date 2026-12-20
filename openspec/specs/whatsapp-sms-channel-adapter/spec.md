@@ -18,6 +18,7 @@ The adapter MUST be able to send an approved WhatsApp HSM (Highly Structured Mes
 - THEN the message MUST be sent via the configured provider and a `message` record MUST be created with `templateId`, `externalMessageId`, and `deliveryStatus: queued`.
 
 #### Scenario: WhatsApp template message send, case 2
+@e2e exclude covered by WhatsAppAdapterTest::testSendRefusesPendingTemplate (phpunit): a pending and a rejected template are refused with templateNotApproved and the provider client's sendTemplate and sendFreeForm are never called; MessagingService answers that as template-invalid with the reason, the HTTP 422 mapping is not asserted here
 
 - GIVEN a template with status `pending` or `rejected`
 - WHEN the adapter is asked to send it

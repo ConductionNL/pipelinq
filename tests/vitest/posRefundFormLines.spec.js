@@ -205,6 +205,28 @@ describe('PosRefundForm lines', () => {
 		expect(loadClientName).toHaveBeenCalled()
 	})
 
+	// Scenario 30 (pos-refund-return): the refund takes the method and the
+	// reference the sale was paid with, so the reversal can name them.
+	it('takes the payment method and reference of a card sale', async () => {
+		const ctx = context({
+			loadOriginalLines: vi.fn(),
+			loadClientName: vi.fn(),
+			refund: {},
+		})
+		ctx.transaction = {
+			paymentMethod: 'card_visa',
+			paymentReference: 'VISA-5678',
+		}
+
+		await ctx.onTransactionSelect({ id: 'tx-9' })
+
+		expect(ctx.refund).toEqual({
+			originalTransaction: 'tx-9',
+			paymentMethod: 'card_visa',
+			paymentReference: 'VISA-5678',
+		})
+	})
+
 	it('clearing the sale keeps the payment details and loads no lines', async () => {
 		const loadOriginalLines = vi.fn()
 		const ctx = context({

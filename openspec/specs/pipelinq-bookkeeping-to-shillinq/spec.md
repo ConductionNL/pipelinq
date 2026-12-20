@@ -18,6 +18,7 @@ When a raise of the POS-day journal entry does not reach shillinq, the Z-report 
 - AND the Boekhouding card reads "Mislukt: shillinq reageerde niet om 23:00"
 
 #### Scenario: a later pass-on succeeds
+@e2e exclude covered by PosBookkeepingServiceTest::testFailedDispatchStoresTheReasonAndARaiseClearsIt (phpunit): a failed raise stores bookkeepingFailureReason unreachable and bookkeepingFailedAt; a later accepted raise sets raised and clears both to null
 
 
 - GIVEN a Z-report with a stored failure
@@ -45,6 +46,7 @@ Z-report business facts (date, totals, `taxBreakdown`) so shillinq builds the
 journal; pipelinq SHALL NOT pre-build GL-balanced ledger lines.
 
 #### Scenario: Ready Z-report raises a registry-mediated journal entry
+@e2e exclude covered by PosBookkeepingServiceTest::testRaiseDispatchesRegistryMessageAndProjectsRaised (phpunit): a ready Z-report dispatches the journal-raise registry message carrying the report date, subtotal, totalTax, total and the taxBreakdown, with no ledgerLineItems or lines; the dispatch goes through OpenRegister's webhook registry, not a hard-coded URL
 
 - **GIVEN** a `posZReport` has reached the ready-to-book state and the shillinq integration is configured in the registry
 - **WHEN** the bookkeeping consequence is triggered
@@ -62,6 +64,7 @@ journal; pipelinq SHALL NOT pre-build GL-balanced ledger lines.
 - **AND** shillinq MUST resolve the re-raise to the same journal entry (no duplicate booking)
 
 #### Scenario: shillinq unavailable does not block the POS day
+@e2e exclude covered by PosBookkeepingServiceTest::testTransientDispatchFailureStaysPending and testUnconfiguredIntegrationLeavesPending (phpunit): a failing or unconfigured shillinq leaves bookkeepingStatus pending with the attempt counted for retry, and the raise returns the Z-report instead of failing
 
 - **GIVEN** the shillinq integration is unreachable when a Z-report is ready to book
 - **WHEN** the journal raise is attempted
@@ -77,6 +80,7 @@ project the shillinq journal outcome, so operators can see whether a POS day is
 booked without pipelinq re-owning the ledger.
 
 #### Scenario: Successful raise records the shillinq journal id
+@e2e exclude covered by PosBookkeepingServiceTest::testRaiseDispatchesRegistryMessageAndProjectsRaised (phpunit): an accepted raise sets bookkeepingStatus raised and shillinqJournalEntryId; the id recorded is the deterministic idempotency key the raise carried, not a separate id returned by shillinq
 
 - **GIVEN** a `shillinq.JournalEntry.raise` message is accepted by shillinq returning a journal id
 - **WHEN** the outcome is received
@@ -84,6 +88,7 @@ booked without pipelinq re-owning the ledger.
 - **AND** `shillinqJournalEntryId` MUST be set to the shillinq journal id
 
 #### Scenario: Permanent failure surfaces on the Z-report
+@e2e exclude covered by PosBookkeepingServiceTest::testMaxAttemptsBecomesFailedWithAlert (phpunit): the fifth failed attempt sets bookkeepingStatus failed, leaves shillinqJournalEntryId empty and mails the configured accounting alert address
 
 - **GIVEN** the journal raise has exhausted its retries
 - **WHEN** the final attempt fails
@@ -152,6 +157,7 @@ this change (no data loss); they become inert once the delegated path is live.
 - **AND** pre-existing `glAccountMapping` / `posJournalEntryOutbound` objects MUST NOT be deleted
 
 #### Scenario: In-flight outbound entries are migrated idempotently
+@e2e exclude covered by MigratePosBookkeepingToShillinqTest::testInFlightOutboundsAreReRaisedWithTheirKey, testAPostedOutboundIsProjectedOntoItsZReport and testAlreadyRaisedAndOrphanedOutboundsAreSkipped (phpunit): pending and failed outbounds are re-raised with their original idempotency key, a posted one projects shillinqJournalEntryId and raised onto its Z-report, an already raised report is not raised again, and a raise that stays pending does not fail the step; the staged status is not exercised
 
 - **GIVEN** `posJournalEntryOutbound` records exist in status `pending`, `failed`, or `staged`
 - **WHEN** the `MigratePosBookkeepingToShillinq` repair step runs

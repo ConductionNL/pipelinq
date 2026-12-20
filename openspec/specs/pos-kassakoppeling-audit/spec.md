@@ -85,6 +85,7 @@ Audit entries MUST be signed using HMAC-SHA256. The signature MUST be verifiable
 **Standards**: HMAC-SHA256, SHA-256 (hash chain)
 
 #### Scenario: Signature verification passes for valid entry (REQ-AUDIT-002-01)
+@e2e exclude covered by KassakoppelingAuditServiceTest::testVerifyEntryMarksValidEntryAsVerified and KassakoppelingSignatureServiceTest::testGenerateSignatureReturnsHmacSha256Hex (phpunit): the stored entry is re-signed with HMAC-SHA256 over its fields and compared, giving verified, signatureValid and hashValid true; KassakoppelingAuditControllerTest::testVerifyReturnsServiceResult returns that result as JSON; the 'Signature valid' message text is not asserted
 
 - GIVEN an audit entry:
   ```
@@ -105,6 +106,7 @@ Audit entries MUST be signed using HMAC-SHA256. The signature MUST be verifiable
   - Return JSON: `{ "verified": true, "timestamp": "...", "message": "Signature valid" }`
 
 #### Scenario: Signature verification fails for tampered entry (REQ-AUDIT-002-02)
+@e2e exclude covered by KassakoppelingAuditServiceTest::testVerifyEntryDetectsTampering and KassakoppelingSignatureServiceTest::testVerifySignatureFailsWhenAmountTampered (phpunit): an amount changed after signing makes the computed signature differ, so verified and signatureValid are false; the mismatch message text is not asserted
 
 - GIVEN an entry with tampered `amount` field (changed from 4950 to 5000 after signing)
 - WHEN verification runs
@@ -127,6 +129,7 @@ Audit entries MUST be signed using HMAC-SHA256. The signature MUST be verifiable
 - AND the response MUST include `{ "chainValid": true, "unbrokenLinks": 3 }`
 
 #### Scenario: Hash chain break detected (REQ-AUDIT-002-04)
+@e2e exclude covered by KassakoppelingSignatureServiceTest::testVerifyHashChainDetectsBreak (phpunit): entry 2 whose previousHash does not match entry 1's currentHash gives chainValid false and brokenAt 2 with one unbroken link; the message text is not asserted
 
 - GIVEN Entry 2's `previousHash` does NOT match Entry 1's `currentHash` (due to tampering or missing entry)
 - WHEN verification runs
