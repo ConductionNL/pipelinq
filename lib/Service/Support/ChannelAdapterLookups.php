@@ -35,8 +35,9 @@ use Throwable;
  * Contact-moment service, phone, tenant and schema-slug reads and the message
  * save of a channel adapter. The host class provides IAppConfig `$appConfig`,
  * ContainerInterface `$container` and LoggerInterface `$logger` properties,
- * getObjectService(), getRegisterSlug() and toArray() steps and a
- * DEFAULT_MESSAGE_SCHEMA_SLUG constant.
+ * getObjectService(), getRegisterSlug(), toArray(), extractId() and
+ * openConversation() steps and DEFAULT_MESSAGE_SCHEMA_SLUG and
+ * DEFAULT_CONVERSATION_SCHEMA_SLUG constants.
  *
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
@@ -118,4 +119,67 @@ trait ChannelAdapterLookups {
 
 		return $this->toArray(value: $saved);
 	}//end persistMessage()
+
+	/**
+	 * Look up the open conversation for (contact, provider, channel)
+	 * or open a new one.
+	 *
+	 * @param string $contactId Contact UUID.
+	 * @param string $providerId Provider UUID.
+	 * @param string $channel Channel.
+	 * @param array<string, bool> $scope OpenRegister access scope for the lookup (LOOKUP_SCOPE from the webhook); the open runs as the caller.
+	 *
+	 * @return string Conversation UUID.
+	 *
+	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
+	 */
+	private function findOrOpenConversation(string $contactId, string $providerId, string $channel, array $scope = []): string {
+		$objectService = $this->getObjectService();
+		if ($objectService === null) {
+			return '';
+		}
+
+		$schema = $this->resolveSchemaSlug(key: 'conversation_schema', default: self::DEFAULT_CONVERSATION_SCHEMA_SLUG);
+		$conversation = ['contactId' => $contactId, 'providerId' => $providerId, 'channel' => $channel, 'status' => 'open'];
+		$existingId = $this->findOpenConversation(objectService: $objectService, conversation: $conversation, schema: $schema, scope: $scope);
+		if ($existingId !== null) {
+			return $existingId;
+		}
+
+		return $this->openConversation(objectService: $objectService, conversation: $conversation, schema: $schema);
+	}//end findOrOpenConversation()
+
+	/**
+	 * The id of the first open conversation matching the identity, or null when there is none.
+	 *
+	 * @param object $objectService The OpenRegister ObjectService.
+	 * @param array<string, string> $conversation The contact, provider, channel and open status.
+	 * @param string $schema The conversation schema slug.
+	 * @param array<string, bool> $scope OpenRegister access scope for the lookup.
+	 *
+	 * @return string|null The conversation id, or null when none is open.
+	 *
+	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
+	 */
+	private function findOpenConversation(object $objectService, array $conversation, string $schema, array $scope): string|null {
+		try {
+			$rows = $objectService->findAll(
+				config: ['filters' => $conversation + ['register' => $this->getRegisterSlug(), 'schema' => $schema]],
+				_rbac: ($scope['_rbac'] ?? true),
+				_multitenancy: ($scope['_multitenancy'] ?? true),
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				substr(strrchr(self::class, '\\'), 1).'.findOrOpenConversation: findAll failed',
+				['exception' => $e->getMessage()]
+			);
+			$rows = [];
+		}
+
+		if (is_array($rows) === true && $rows !== []) {
+			return $this->extractId(payload: $this->toArray(value: $rows[0]));
+		}
+
+		return null;
+	}//end findOpenConversation()
 }//end trait

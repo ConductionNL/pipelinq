@@ -1224,6 +1224,7 @@ class WhatsAppAdapterTest extends TestCase {
 		$this->assertCount(1, $opened);
 		$this->assertSame('c-gert', $opened[0]['contactId']);
 		$this->assertContains('WhatsAppAdapter.touchConversationWindow: save failed', $warnings);
+		$this->assertContains('WhatsAppAdapter.findOrOpenConversation: findAll failed', $warnings);
 	}//end testAFailingConversationLookupOpensANewOne()
 
 	/**
