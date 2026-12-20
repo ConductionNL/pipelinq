@@ -25,6 +25,7 @@ Gives an anonymous website visitor a way to reach the CRM that cannot be used to
 `POST /api/enquiry` (the address conduction-website posts to, its `source` being the form's key) and `POST /api/web-forms/{key}/submit` SHALL be reachable without authentication, without a CSRF token, and SHALL be rate-limited per anonymous caller. They SHALL accept `application/x-www-form-urlencoded` so a cross-origin browser POST is a CORS simple request and needs no preflight, and SHALL reflect the request Origin on the response so the submitting page can read the result. An `Idempotency-Key` header SHALL make a repeated submit answer the first one.
 
 #### Scenario: An anonymous visitor can submit an enquiry
+@e2e exclude covered by WebFormControllerTest::testActionsArePublicAndRateLimited, WebFormControllerTest::testSubmitBySourceCreatesAndAnswers201 and WebFormIntakeServiceTest::testNoEnquiryIsWritten (phpunit): both submit actions are public, CSRF-free and rate-limited; a POST with source website-support and a message answers 201 with id, reference and receivedAt; no write targets the enquiry schema
 - **GIVEN** no authenticated session
 - **WHEN** `POST /api/enquiry` is called with a `message` and `source: "website-support"`
 - **THEN** the response SHALL be HTTP 201 with the destination's `id`, `reference` and `receivedAt`
@@ -78,11 +79,13 @@ Only the fields the form maps SHALL reach the destination object, and the form's
 The endpoint SHALL refuse a submit whose key names no published form, with HTTP 400 and nothing stored. A draft or unpublished form SHALL NOT take submits. Adding a form is an admin publishing a `webForm`, checked against its destination, not a code change.
 
 #### Scenario: An unknown source is refused
+@e2e exclude covered by WebFormIntakeServiceTest::testUnknownOrDraftKeyIsRefused and WebFormControllerTest::testRefusalsKeepTheirStatusAndFindings (phpunit): an unpublished, draft or empty key throws a 400 refusal and nothing is submitted; the endpoint answers it with 400
 - **GIVEN** a submit with `source: "not-a-real-form"`
 - **WHEN** it is posted
 - **THEN** the response SHALL be HTTP 400 and nothing SHALL be stored
 
 #### Scenario: A known source is accepted
+@e2e exclude covered by WebFormControllerTest::testSubmitTakesTheKeyFromTheRoute and WebFormIntakeServiceTest::testLeadFormCreatesALead (phpunit): a submit for website-partner answers 201, and a published partner form is submitted into its destination
 - **GIVEN** a submit with `source: "website-partner"`, a published form
 - **WHEN** it is posted
 - **THEN** the response SHALL be HTTP 201
@@ -93,6 +96,7 @@ The endpoint SHALL refuse a submit whose key names no published form, with HTTP 
 The endpoint SHALL refuse a submit that fills none of the fields its form lists in `requireAnyOf` (the seeded website forms: `message` or `contactEmail`), or, without that list, none of its mapped fields, with HTTP 400 and nothing stored. An answer longer than 20,000 characters SHALL be refused whole, never cut.
 
 #### Scenario: A submission with nothing to act on is refused
+@e2e exclude covered by WebFormIntakeServiceTest::testEmptySubmitIsRefused (phpunit): a submit with only contactName and source (and one with a blank message) is refused with 400 and nothing is submitted
 - **GIVEN** a submit with only `contactName` and `source`
 - **WHEN** it is posted
 - **THEN** the response SHALL be HTTP 400 and nothing SHALL be stored
@@ -103,6 +107,7 @@ The endpoint SHALL refuse a submit that fills none of the fields its form lists 
 The endpoint SHALL accept optional fields a human never fills (`website`, and OpenRegister's `_hp`). When one arrives non-empty, or as a list, the submit SHALL be refused with HTTP 400 and nothing stored.
 
 #### Scenario: A bot that fills every field is refused
+@e2e exclude covered by WebFormIntakeServiceTest::testFilledHoneypotStoresNothing (phpunit): a filled website honeypot is refused with 400 and nothing is submitted
 - **GIVEN** a submit with the honeypot field set to any non-empty value
 - **WHEN** it is posted
 - **THEN** the response SHALL be HTTP 400 and nothing SHALL be stored
@@ -141,6 +146,7 @@ Each published website form SHALL name its destination: a `ticket`, a `lead`, a 
 The three forms conduction-website ships (`website-support`, `website-partner`, `website-contact`) SHALL be seeded as published forms into `ticket`, with `ticketType: request`, `channel: website`, `status: new` and the form's key as `source`. An admin MAY point each one at another destination; a re-import does not overwrite that choice.
 
 #### Scenario: The support form creates a ticket
+@e2e exclude covered by WebFormIntakeServiceTest::testSupportFormCreatesATicket and WebFormIntakeServiceTest::testNoEnquiryIsWritten (phpunit): the support form submits one ticket write with channel website and ticketType request and answers its reference TICKET-1; no write targets enquiry
 - **GIVEN** the support form on the website, whose destination is `ticket`
 - **WHEN** a visitor submits a message with an email address
 - **THEN** a ticket with channel `website` exists before the response returns
@@ -148,16 +154,19 @@ The three forms conduction-website ships (`website-support`, `website-partner`, 
 - **AND** no `enquiry` object is written
 
 #### Scenario: The partner form creates a lead
+@e2e exclude covered by WebFormIntakeServiceTest::testLeadFormCreatesALead (phpunit): a form whose destination is lead submits exactly one write, to lead, and answers LEAD-1
 - **GIVEN** a website form whose destination is `lead`
 - **WHEN** a visitor submits it
 - **THEN** a lead exists before the response returns and no ticket or enquiry is written
 
 #### Scenario: A filled honeypot stores nothing
+@e2e exclude covered by WebFormIntakeServiceTest::testFilledHoneypotStoresNothing (phpunit): a filled honeypot throws the refusal (no answer, so no reference) and nothing is submitted
 - **GIVEN** a submit with the honeypot field filled
 - **WHEN** it arrives
 - **THEN** no object exists and the answer carries no reference
 
 #### Scenario: A refused payload names each property
+@e2e exclude covered by WebFormIntakeServiceTest::testRefusedPayloadKeepsItsFindings and WebFormControllerTest::testRefusalsKeepTheirStatusAndFindings (phpunit): an email the destination refuses surfaces as 422 with OpenRegister's per-property findings, and the endpoint answers 422 with those findings
 - **GIVEN** a submit whose email address the destination's `format: email` refuses
 - **WHEN** it arrives
 - **THEN** the response is HTTP 422 with OpenRegister's findings, and nothing is stored
