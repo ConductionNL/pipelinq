@@ -107,30 +107,49 @@ class RelationshipTypes {
 
 		$types = [];
 		foreach ($list as $entry) {
-			if (is_array($entry) === false) {
+			$row = self::rowOf(entry: $entry);
+			if ($row === null) {
 				return null;
 			}
 
-			$value = trim((string) ($entry['value'] ?? ''));
-			if ($value === '') {
-				return null;
-			}
-
-			$inverse = trim((string) ($entry['inverse'] ?? ''));
-			if ($inverse === '') {
-				$inverse = $value;
-			}
-
-			$types[$value] = [
-				$inverse,
-				(string) ($entry['category'] ?? ''),
-				self::kindOf(value: $entry['from'] ?? ''),
-				self::kindOf(value: $entry['to'] ?? ''),
-			];
+			$types[$row[0]] = $row[1];
 		}
 
 		return $types;
 	}//end parse()
+
+	/**
+	 * Read one stored entry into its value and its [inverse, category, from, to] row.
+	 *
+	 * @param mixed $entry One decoded list entry.
+	 *
+	 * @return array{0: string, 1: array{0: string, 1: string, 2: string, 3: string}}|null Null when malformed.
+	 */
+	private static function rowOf(mixed $entry): ?array {
+		if (is_array($entry) === false) {
+			return null;
+		}
+
+		$value = trim((string) ($entry['value'] ?? ''));
+		if ($value === '') {
+			return null;
+		}
+
+		$inverse = trim((string) ($entry['inverse'] ?? ''));
+		if ($inverse === '') {
+			$inverse = $value;
+		}
+
+		return [
+			$value,
+			[
+				$inverse,
+				(string) ($entry['category'] ?? ''),
+				self::kindOf(value: $entry['from'] ?? ''),
+				self::kindOf(value: $entry['to'] ?? ''),
+			],
+		];
+	}//end rowOf()
 
 	/**
 	 * Whether a value may be stored under CONFIG_KEY: empty, or a well-formed list.

@@ -151,11 +151,8 @@ class QuoteSigningDocument {
 	 * @return File|null
 	 */
 	private function findPdf(string $objectId, string $number, bool $anyPdf): ?File {
-		try {
-			$files = (array) $this->container->get(self::FILE_SERVICE)->getFiles($objectId);
-		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: the files of a record could not be read for signing', ['object' => $objectId, 'exception' => $e->getMessage()]);
-
+		$files = $this->filesOf(objectId: $objectId);
+		if ($files === null) {
 			return null;
 		}
 
@@ -171,12 +168,29 @@ class QuoteSigningDocument {
 			}
 		}
 
-		if ($anyPdf === true && $pdfs !== []) {
-			return $pdfs[0];
+		if ($anyPdf === true) {
+			return ($pdfs[0] ?? null);
 		}
 
 		return null;
 	}//end findPdf()
+
+	/**
+	 * The files attached to a record, or null when they could not be read.
+	 *
+	 * @param string $objectId The record.
+	 *
+	 * @return array<int|string, mixed>|null
+	 */
+	private function filesOf(string $objectId): ?array {
+		try {
+			return (array) $this->container->get(self::FILE_SERVICE)->getFiles($objectId);
+		} catch (Throwable $e) {
+			$this->logger->warning('Pipelinq: the files of a record could not be read for signing', ['object' => $objectId, 'exception' => $e->getMessage()]);
+
+			return null;
+		}
+	}//end filesOf()
 
 	/**
 	 * The user's signing folder, made when it is not there yet.

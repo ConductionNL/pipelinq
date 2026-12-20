@@ -246,7 +246,31 @@ class QuoteSigningRequester {
 	 * @throws QuoteRefusedException When filinq did not take the request.
 	 */
 	private function raise(string $quoteId, string $label, string $fileId, array $signer, string $level): string {
-		$event = null;
+		$event     = $this->dispatchRequest(quoteId: $quoteId, label: $label, fileId: $fileId, signer: $signer, level: $level);
+		$requestId = $this->handledRequestId(event: $event);
+		if ($requestId === '') {
+			$this->logger->warning('Pipelinq: filinq did not take the signing request for a quote', ['quote' => $quoteId, 'signingLevel' => $level]);
+			throw new QuoteRefusedException(
+				message: $this->l10n->t('filinq did not take the signing request.'),
+				status: Http::STATUS_BAD_GATEWAY
+			);
+		}
+
+		return $requestId;
+	}//end raise()
+
+	/**
+	 * Build and dispatch filinq's signing-request event; null when it could not be raised.
+	 *
+	 * @param string                             $quoteId The quote.
+	 * @param string                             $label   A name for the document.
+	 * @param string                             $fileId  The PDF in the sender's Files.
+	 * @param array{name: string, email: string} $signer  Who signs.
+	 * @param string                             $level   The signature level.
+	 *
+	 * @return object|null The dispatched event.
+	 */
+	private function dispatchRequest(string $quoteId, string $label, string $fileId, array $signer, string $level): ?object {
 		try {
 			$event = self::instantiate(
 				class: self::REQUESTED_EVENT,
@@ -271,29 +295,33 @@ class QuoteSigningRequester {
 			if ($event instanceof Event) {
 				$this->dispatcher->dispatchTyped($event);
 			}
+
+			return $event;
 		} catch (Throwable $e) {
 			$this->logger->warning('Pipelinq: the signing request for a quote could not be raised', ['quote' => $quoteId, 'exception' => $e->getMessage()]);
-		}
 
-		$requestId = '';
-		if (is_object($event) === true
+			return null;
+		}
+	}//end dispatchRequest()
+
+	/**
+	 * The signing request id filinq set on a handled event, or an empty string.
+	 *
+	 * @param object|null $event The dispatched event.
+	 *
+	 * @return string
+	 */
+	private function handledRequestId(?object $event): string {
+		if ($event !== null
 			&& method_exists($event, 'isHandled') === true
 			&& method_exists($event, 'getSigningRequestId') === true
 			&& $event->isHandled() === true
 		) {
-			$requestId = (string) ($event->getSigningRequestId() ?? '');
+			return (string) ($event->getSigningRequestId() ?? '');
 		}
 
-		if ($requestId === '') {
-			$this->logger->warning('Pipelinq: filinq did not take the signing request for a quote', ['quote' => $quoteId, 'signingLevel' => $level]);
-			throw new QuoteRefusedException(
-				message: $this->l10n->t('filinq did not take the signing request.'),
-				status: Http::STATUS_BAD_GATEWAY
-			);
-		}
-
-		return $requestId;
-	}//end raise()
+		return '';
+	}//end handledRequestId()
 
 	/**
 	 * The signer as filinq takes it, with the portal page when one is configured.

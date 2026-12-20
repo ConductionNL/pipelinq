@@ -303,6 +303,28 @@ class WebChatService {
 	 * @return void
 	 */
 	private function visitorTurn(array $channel, array $conversation, string $conversationId, array $turn): void {
+		$conversation = $this->recordVisitorText(conversation: $conversation, conversationId: $conversationId, turn: $turn);
+		$ticketId     = (string)($conversation['ticket'] ?? '');
+		if ($ticketId !== '') {
+			$this->handover->followUp(conversationId: $conversationId, ticketId: $ticketId, text: $turn['text'], email: $turn['email']);
+			$this->records->store->saveConversation(conversation: $conversation, id: $conversationId);
+			return;
+		}
+
+		$conversation = $this->answerOrHandOver(channel: $channel, conversation: $conversation, conversationId: $conversationId, turn: $turn);
+		$this->records->store->saveConversation(conversation: $conversation, id: $conversationId);
+	}//end visitorTurn()
+
+	/**
+	 * Store the visitor's text as an inbound message and stamp the conversation's times.
+	 *
+	 * @param array<string, mixed> $conversation   The conversation.
+	 * @param string               $conversationId Its id.
+	 * @param array<string, mixed> $turn           The visitor turn.
+	 *
+	 * @return array<string, mixed> The conversation with its times stamped.
+	 */
+	private function recordVisitorText(array $conversation, string $conversationId, array $turn): array {
 		$now = $this->records->messages->now();
 		if ($turn['text'] !== '') {
 			$this->records->store->addMessage(
@@ -317,13 +339,21 @@ class WebChatService {
 		}
 
 		$conversation['lastMessageAt'] = $now;
-		$ticketId = (string)($conversation['ticket'] ?? '');
-		if ($ticketId !== '') {
-			$this->handover->followUp(conversationId: $conversationId, ticketId: $ticketId, text: $turn['text'], email: $turn['email']);
-			$this->records->store->saveConversation(conversation: $conversation, id: $conversationId);
-			return;
-		}
 
+		return $conversation;
+	}//end recordVisitorText()
+
+	/**
+	 * Let the assistant answer a turn without a ticket, or hand the conversation to a person.
+	 *
+	 * @param array<string, mixed> $channel        The channel.
+	 * @param array<string, mixed> $conversation   The conversation.
+	 * @param string               $conversationId Its id.
+	 * @param array<string, mixed> $turn           The visitor turn.
+	 *
+	 * @return array<string, mixed> The conversation after the answer or the hand-over.
+	 */
+	private function answerOrHandOver(array $channel, array $conversation, string $conversationId, array $turn): array {
 		$toPerson = $turn['handover'] === true || $turn['email'] !== '' || $this->turns->answersFor(channel: $channel) === false;
 		if ($toPerson === false && $turn['text'] !== '') {
 			$conversation = $this->turns->answer(
@@ -340,6 +370,6 @@ class WebChatService {
 			$conversation = $this->handover->handOver(conversation: $conversation, conversationId: $conversationId, email: $turn['email']);
 		}
 
-		$this->records->store->saveConversation(conversation: $conversation, id: $conversationId);
-	}//end visitorTurn()
+		return $conversation;
+	}//end answerOrHandOver()
 }//end class
