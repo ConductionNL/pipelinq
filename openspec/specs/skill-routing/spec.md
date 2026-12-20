@@ -56,6 +56,7 @@ The system SHALL support defining skills as OpenRegister objects. Skills represe
 - **THEN** existing agent-skill assignments SHALL remain valid
 
 #### Scenario: Deactivate a skill
+@e2e exclude covered by RoutingServiceTest::testADeactivatedSkillIsNotUsedForRouting (phpunit): RoutingService reads skills with an isActive filter, so a deactivated Vergunningen skill routes nobody (noMatch) while the agent profile keeps the skill in its list
 - **WHEN** an admin sets skill "Vergunningen" isActive to false
 - **THEN** the skill SHALL no longer be used for routing suggestions
 - **THEN** existing agent-skill assignments SHALL be preserved but inactive
