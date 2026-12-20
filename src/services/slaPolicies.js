@@ -52,6 +52,23 @@ export function toDuration(amount, unit) {
 	)
 }
 
+// A duration's words per unit under a business calendar.
+const WORKING_DURATION_WORDS = new Map([
+	[
+		'hours',
+		(amount) => n('pipelinq', '%n working hour', '%n working hours', amount),
+	],
+	['days', (amount) => n('pipelinq', '%n working day', '%n working days', amount)],
+])
+
+// A duration's words per unit otherwise.
+const DURATION_WORDS = new Map([
+	['hours', (amount) => n('pipelinq', '%n hour', '%n hours', amount)],
+	['days', (amount) => n('pipelinq', '%n day', '%n days', amount)],
+	['weeks', (amount) => n('pipelinq', '%n week', '%n weeks', amount)],
+	['minutes', (amount) => n('pipelinq', '%n minute', '%n minutes', amount)],
+])
+
 /**
  * A duration in words: working hours or days under a business calendar,
  * otherwise hours, days, weeks or minutes. A duration that is not one unit
@@ -70,24 +87,13 @@ export function durationLabel(iso, calendar) {
 	if (parts === null) {
 		return String(iso)
 	}
-	const working = BUSINESS_CALENDARS.includes(calendar)
 	const { amount, unit } = parts
-	if (unit === 'hours' && working) {
-		return n('pipelinq', '%n working hour', '%n working hours', amount)
-	}
-	if (unit === 'days' && working) {
-		return n('pipelinq', '%n working day', '%n working days', amount)
-	}
-	if (unit === 'hours') {
-		return n('pipelinq', '%n hour', '%n hours', amount)
-	}
-	if (unit === 'days') {
-		return n('pipelinq', '%n day', '%n days', amount)
-	}
-	if (unit === 'weeks') {
-		return n('pipelinq', '%n week', '%n weeks', amount)
-	}
-	return n('pipelinq', '%n minute', '%n minutes', amount)
+	const working = BUSINESS_CALENDARS.includes(calendar)
+	const words =
+		(working && WORKING_DURATION_WORDS.get(unit))
+		|| DURATION_WORDS.get(unit)
+		|| DURATION_WORDS.get('minutes')
+	return words(amount)
 }
 
 /**
