@@ -628,19 +628,9 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 			return;
 		}
 
-		$deadlineRaw = $task['deadline'] ?? '';
-		if ($deadlineRaw === '') {
-			return;
-		}
-
-		try {
-			$deadline = new DateTimeImmutable((string)$deadlineRaw);
-		} catch (Throwable $e) {
-			return;
-		}
-
-		if ($deadline > $tick['now']) {
-			// Not due yet.
+		$deadline = $this->deadlineOf(task: $task);
+		if ($deadline === null || $deadline > $tick['now']) {
+			// No deadline, or not due yet.
 			return;
 		}
 
@@ -653,6 +643,26 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 
 		$this->persistProcessedTask(task: $task, tick: $tick);
 	}//end processSingleTask()
+
+	/**
+	 * A task's deadline, or null when it has none or it does not parse.
+	 *
+	 * @param array<string,mixed> $task The candidate task.
+	 *
+	 * @return DateTimeImmutable|null The deadline.
+	 */
+	private function deadlineOf(array $task): ?DateTimeImmutable {
+		$deadlineRaw = ($task['deadline'] ?? '');
+		if ($deadlineRaw === '') {
+			return null;
+		}
+
+		try {
+			return new DateTimeImmutable((string)$deadlineRaw);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end deadlineOf()
 
 	/**
 	 * Compute the new status + appended attempt for a due task.
