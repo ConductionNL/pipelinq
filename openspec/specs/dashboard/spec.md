@@ -145,6 +145,7 @@ The dashboard MUST display a "Top Products by Pipeline Value" widget showing the
 - AND products with higher total value MUST appear first
 
 #### Scenario: No products in pipeline
+@e2e exclude covered by tests/vitest/productRevenueMount.spec.js 'says there is no product data yet when no lead has a line item, and shows no error' and 'says there is no product data yet, without a request, when the line item schemas are not configured' (vitest): the mounted Top Products card reads 'No product data yet' in both cases
 - GIVEN no leads have `LeadProduct` line items, or `leadProduct`/`product` schemas are not configured
 - WHEN the user views the dashboard
 - THEN the "Top Products" widget MUST display "No product data yet"
