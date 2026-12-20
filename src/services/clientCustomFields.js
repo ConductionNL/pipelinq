@@ -28,6 +28,7 @@ export const SHIPPED_CLIENT_PROPERTIES = [
 	'correspondenceLanguage',
 	'country',
 	'customerNumber',
+	'customerSince',
 	'deregisteredOn',
 	'description',
 	'email',
