@@ -62,12 +62,14 @@ that names such a record SHALL answer not found. Add as contact SHALL ask the
 right the Contacts page asks.
 
 #### Scenario: Another site cannot ride a colleague's session
+@e2e exclude covered by MailAddInControllerTest::testACallWithoutItsOwnCredentialsDoesNothing (phpunit): lookup, contact and log on a signed-in session without an Authorization header each answer 403 and OpenMailService is never called, so no contact moment is written
 
 - GIVEN a colleague is signed in to Nextcloud in their browser
 - WHEN a page on another site posts to the log call without an `Authorization` header
 - THEN the call answers 403 and no contact moment exists
 
 #### Scenario: A record the colleague may not read takes no contact moment
+@e2e exclude covered by OpenMailServiceEdgeCasesTest::testEachRefusalSaysWhatIsWrongAndWritesNothing ('log on an unreadable record') and MailAddInControllerTest::testLoggingAMailAnswersAndRefuses (phpunit): logging a mail on a record the reader cannot return throws OutOfBoundsException and saves nothing; the log endpoint answers that refusal with 404
 
 - GIVEN a contact the colleague may not read
 - WHEN the pane logs a mail on that contact
