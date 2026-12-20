@@ -37,6 +37,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\BookingLink;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 
@@ -167,41 +168,125 @@ class BookingLinkService {
 			return self::UNKNOWN_LINK;
 		}
 
-		$name = trim((string)($booker['name'] ?? ''));
-		$email = trim((string)($booker['email'] ?? ''));
+		$who = self::bookerOf(booker: $booker);
 		$moment = $this->parseStart(start: $start, owner: $owner);
-		if ($name === '' || mb_strlen($name) > self::NAME_MAX || filter_var($email, FILTER_VALIDATE_EMAIL) === false || $moment === null) {
+		if ($who === null || $moment === null) {
 			return self::INVALID;
 		}
 
-		$offered = array_column($this->freeSlots(owner: $owner, date: $moment->format('Y-m-d')), 'start');
-		if (in_array($moment->format(DATE_ATOM), $offered, true) === false) {
+		if ($this->isFree(owner: $owner, moment: $moment) === false) {
 			return self::NOT_FREE;
 		}
 
-		$choices = $this->owners->choices(owner: $owner);
-		$channel = (string)($booker['channel'] ?? '');
-		if ($choices['how'] !== 'phone-or-video') {
-			$channel = $choices['how'];
+		return $this->writeBooking(owner: $owner, booking: ['moment' => $moment, 'booker' => $who + $booker, 'token' => $token]);
+	}//end book()
+
+	/**
+	 * Whether a moment is one of the free slots the owner offers that day.
+	 *
+	 * @param string            $owner  The owner's uid.
+	 * @param DateTimeImmutable $moment The asked start, in the owner's zone.
+	 *
+	 * @return bool True when the slot is free.
+	 */
+	private function isFree(string $owner, DateTimeImmutable $moment): bool {
+		$offered = array_column($this->freeSlots(owner: $owner, date: $moment->format('Y-m-d')), 'start');
+		return in_array($moment->format(DATE_ATOM), $offered, true);
+	}//end isFree()
+
+	/**
+	 * The booker's trimmed name and email, or null when the name is empty or
+	 * too long or the email is no email address.
+	 *
+	 * @param array<string, string> $booker The booker as the form sent it.
+	 *
+	 * @return array{name: string, email: string}|null The booker.
+	 */
+	private static function bookerOf(array $booker): array|null {
+		$name = trim((string)($booker['name'] ?? ''));
+		$email = trim((string)($booker['email'] ?? ''));
+		if ($name === '' || mb_strlen($name) > self::NAME_MAX || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			return null;
 		}
 
-		$l10n = $this->owners->translations(owner: $owner);
+		return ['name' => $name, 'email' => $email];
+	}//end bookerOf()
+
+	/**
+	 * Write a checked booking into the owner's calendar, in the owner's way of
+	 * meeting unless the owner lets the booker choose.
+	 *
+	 * @param string               $owner   The owner's uid.
+	 * @param array<string, mixed> $booking `moment`, `booker` (name and email checked) and `token`.
+	 *
+	 * @return string BOOKED, or NO_CALENDAR when the owner has no calendar to write to.
+	 */
+	private function writeBooking(string $owner, array $booking): string {
+		$choices = $this->owners->choices(owner: $owner);
+		$booking['booker']['channel'] = self::channelOf(booker: $booking['booker'], how: $choices['how']);
 		$written = $this->calendar->book(
 			userId: $owner,
-			start: $moment,
-			end: $moment->modify('+' . $choices['duration'] . ' minutes'),
-			text: [
-				'summary' => $l10n->t('Meeting with %s', [$name]),
-				'description' => self::description(l10n: $l10n, booker: ['name' => $name, 'email' => $email, 'channel' => $channel] + $booker),
-				'listed' => ['name' => $name, 'email' => $email, 'channel' => $channel, 'subject' => (string)($booker['subject'] ?? ''), 'token' => $token],
-			]
+			start: $booking['moment'],
+			end: $booking['moment']->modify('+' . $choices['duration'] . ' minutes'),
+			text: self::eventText(l10n: $this->owners->translations(owner: $owner), booking: $booking)
 		);
 		if ($written === false) {
 			return self::NO_CALENDAR;
 		}
 
 		return self::BOOKED;
-	}//end book()
+	}//end writeBooking()
+
+	/**
+	 * The calendar event's summary, description and listed fields, in the owner's language.
+	 *
+	 * @param IL10N                $l10n    The owner's translations.
+	 * @param array<string, mixed> $booking `booker` (with its channel) and `token`.
+	 *
+	 * @return array{summary: string, description: string, listed: array<string, string>} The text.
+	 */
+	private static function eventText(IL10N $l10n, array $booking): array {
+		$booker = $booking['booker'];
+		return [
+			'summary' => $l10n->t('Meeting with %s', [$booker['name']]),
+			'description' => self::description(l10n: $l10n, booker: $booker),
+			'listed' => self::listedOf(booker: $booker, token: $booking['token']),
+		];
+	}//end eventText()
+
+	/**
+	 * What the calendar event lists about the booking, for the owner's bookings view.
+	 *
+	 * @param array<string, string> $booker The booker, with name, email and channel.
+	 * @param string                $token  The link's token.
+	 *
+	 * @return array{name: string, email: string, channel: string, subject: string, token: string} The listed fields.
+	 */
+	private static function listedOf(array $booker, string $token): array {
+		return [
+			'name' => $booker['name'],
+			'email' => $booker['email'],
+			'channel' => $booker['channel'],
+			'subject' => (string)($booker['subject'] ?? ''),
+			'token' => $token,
+		];
+	}//end listedOf()
+
+	/**
+	 * The way of meeting written: the booker's choice only when the owner offers phone or video.
+	 *
+	 * @param array<string, string> $booker The booker.
+	 * @param string                $how    The owner's way of meeting.
+	 *
+	 * @return string The channel.
+	 */
+	private static function channelOf(array $booker, string $how): string {
+		if ($how !== 'phone-or-video') {
+			return $how;
+		}
+
+		return (string)($booker['channel'] ?? '');
+	}//end channelOf()
 
 	/**
 	 * The owner behind a link, or null for a link nobody holds.
@@ -249,45 +334,95 @@ class BookingLinkService {
 			return null;
 		}
 
+		$window = $this->window(owner: $owner);
+		$monday = self::mondayAsked(date: $date, window: $window);
+		$choices = $this->owners->choices(owner: $owner);
+		return [
+			'owner' => $this->owners->displayName(owner: $owner),
+			'zone' => $window['zone']->getName(),
+			'slotMinutes' => $choices['duration'],
+			'how' => $choices['how'],
+			'monday' => $monday->format('Y-m-d'),
+			...self::neighbours(monday: $monday, window: $window),
+			'days' => $this->daysOf(owner: $owner, week: ['monday' => $monday, 'count' => $choices['lastWeekday']]),
+		];
+	}//end week()
+
+	/**
+	 * The weeks that can be booked behind a link: from this week's Monday to the
+	 * Monday of the week the booking horizon ends in, in the owner's zone.
+	 *
+	 * @param string $owner The owner's uid.
+	 *
+	 * @return array{zone: DateTimeZone, first: DateTimeImmutable, last: DateTimeImmutable} The window.
+	 */
+	private function window(string $owner): array {
 		$zone = $this->owners->zone(owner: $owner);
 		$today = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone($zone)->setTime(0, 0);
-		$first = self::mondayOf(day: $today);
-		$last = self::mondayOf(day: $today->modify('+' . self::DAYS_AHEAD . ' days'));
+		return [
+			'zone' => $zone,
+			'first' => self::mondayOf(day: $today),
+			'last' => self::mondayOf(day: $today->modify('+' . self::DAYS_AHEAD . ' days')),
+		];
+	}//end window()
 
-		$asked = date_create_immutable_from_format('!Y-m-d', $date, $zone);
-		$monday = $first;
-		if ($asked !== false && $asked->format('Y-m-d') === $date) {
-			$monday = min(max(self::mondayOf(day: $asked), $first), $last);
+	/**
+	 * The Monday of the asked day's week, kept inside the window; the first
+	 * week for a malformed day.
+	 *
+	 * @param string                                                                     $date   The asked day, `YYYY-MM-DD`.
+	 * @param array{zone: DateTimeZone, first: DateTimeImmutable, last: DateTimeImmutable} $window The bookable weeks.
+	 *
+	 * @return DateTimeImmutable The Monday.
+	 */
+	private static function mondayAsked(string $date, array $window): DateTimeImmutable {
+		$asked = date_create_immutable_from_format('!Y-m-d', $date, $window['zone']);
+		if ($asked === false || $asked->format('Y-m-d') !== $date) {
+			return $window['first'];
 		}
 
-		$choices = $this->owners->choices(owner: $owner);
-		$days = [];
-		for ($offset = 0; $offset < $choices['lastWeekday']; $offset++) {
-			$day = $monday->modify('+' . $offset . ' days')->format('Y-m-d');
-			$days[] = ['date' => $day, 'slots' => $this->freeSlots(owner: $owner, date: $day)];
-		}
+		return min(max(self::mondayOf(day: $asked), $window['first']), $window['last']);
+	}//end mondayAsked()
 
+	/**
+	 * The Mondays of the weeks before and after, null past the window's edges.
+	 *
+	 * @param DateTimeImmutable                                                          $monday The shown week's Monday.
+	 * @param array{zone: DateTimeZone, first: DateTimeImmutable, last: DateTimeImmutable} $window The bookable weeks.
+	 *
+	 * @return array{previous: string|null, next: string|null} The neighbours.
+	 */
+	private static function neighbours(DateTimeImmutable $monday, array $window): array {
 		$previous = null;
-		if ($monday > $first) {
+		if ($monday > $window['first']) {
 			$previous = $monday->modify('-7 days')->format('Y-m-d');
 		}
 
 		$next = null;
-		if ($monday < $last) {
+		if ($monday < $window['last']) {
 			$next = $monday->modify('+7 days')->format('Y-m-d');
 		}
 
-		return [
-			'owner' => $this->owners->displayName(owner: $owner),
-			'zone' => $zone->getName(),
-			'slotMinutes' => $choices['duration'],
-			'how' => $choices['how'],
-			'monday' => $monday->format('Y-m-d'),
-			'previous' => $previous,
-			'next' => $next,
-			'days' => $days,
-		];
-	}//end week()
+		return ['previous' => $previous, 'next' => $next];
+	}//end neighbours()
+
+	/**
+	 * The working days of a week with their free slots.
+	 *
+	 * @param string                                          $owner The owner's uid.
+	 * @param array{monday: DateTimeImmutable, count: int} $week  The Monday and how many weekdays the owner works.
+	 *
+	 * @return list<array{date: string, slots: array}> The days.
+	 */
+	private function daysOf(string $owner, array $week): array {
+		$days = [];
+		for ($offset = 0; $offset < $week['count']; $offset++) {
+			$day = $week['monday']->modify('+' . $offset . ' days')->format('Y-m-d');
+			$days[] = ['date' => $day, 'slots' => $this->freeSlots(owner: $owner, date: $day)];
+		}
+
+		return $days;
+	}//end daysOf()
 
 	/**
 	 * The slot a start names when it is still offered behind a link, else null.
