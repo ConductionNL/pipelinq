@@ -339,10 +339,15 @@ describe('PipelineFormDialog stages', () => {
 	it('starts a new pipeline without stages and adds one with its button', async () => {
 		const wrapper = await mountForm()
 		expect(wrapper.text()).toContain('No stages yet. Add at least one stage.')
+		await fields(wrapper, 'Title')[0].setValue('Support')
+		// A titled pipeline without a stage cannot be created.
+		expect(button(wrapper, 'Create').attributes('disabled')).toBeDefined()
 
 		await button(wrapper, 'Add stage').trigger('click')
+		// Nor with a stage that has no name.
+		expect(button(wrapper, 'Create').attributes('disabled')).toBeDefined()
 		await fields(wrapper, 'Stage name')[0].setValue('New')
-		await fields(wrapper, 'Title')[0].setValue('Support')
+		expect(button(wrapper, 'Create').attributes('disabled')).toBeUndefined()
 
 		await button(wrapper, 'Create').trigger('click')
 		expect(wrapper.emitted('save')[0][0].stages.map((s) => s.name)).toEqual([

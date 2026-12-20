@@ -273,6 +273,7 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 - AND the pipeline MUST NOT be created
 
 #### Scenario: Create pipeline -- at least one stage required
+@e2e exclude covered by tests/vitest/pipelineFormDialogFields.spec.js 'starts a new pipeline without stages and adds one with its button' (vitest): a new pipeline shows 'No stages yet. Add at least one stage.' and Create stays disabled until a named stage is added
 - GIVEN the admin is creating a new pipeline with no stages added
 - WHEN they attempt to save
 - THEN the Save/Create button MUST be disabled because `isValid` requires `form.stages.length > 0`
@@ -326,6 +327,7 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 - THEN a new stage MUST be appended with `order` set to `maxOrder + 1`, empty name, null probability, `isClosed: false`, `isWon: false`, and no color
 
 #### Scenario: Add stage -- name required
+@e2e exclude covered by tests/vitest/pipelineStageErrors.spec.js 'names what is wrong with each stage, and null for a stage that is fine' and tests/vitest/pipelineFormDialogFields.spec.js 'starts a new pipeline without stages and adds one with its button' (vitest): stageErrors gives name 'Stage name is required' for an empty or blank stage name, and Create stays disabled while a stage has no name
 - GIVEN the admin has added a stage with an empty name
 - WHEN they attempt to save the pipeline
 - THEN the `stageErrors` computed MUST produce `name: "Stage name is required"` for that stage
