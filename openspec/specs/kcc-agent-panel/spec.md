@@ -138,6 +138,7 @@ the administration overview SHALL warn while there is none.
   checks
 
 #### Scenario: Only an admin picks the account
+@e2e exclude covered by BackgroundServiceAccountControllerTest::testANonAdminIsRefused (phpunit): a non-admin's GET and PUT of the background service account both answer 403 and the account is never read or assigned
 
 - GIVEN a user who is not an admin
 - WHEN they read or save the background service account

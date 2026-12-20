@@ -67,6 +67,7 @@ SHALL NOT open a ticket. Only an administrator SHALL change the list.
 - THEN within five minutes the Queue shows a request ticket with channel email linked to that client
 
 #### Scenario: A colleague cannot change the ticket mailboxes
+@e2e exclude covered by MailIntakeAdminControllerTest::testANonAdminIsRefusedBothCalls (phpunit): a non-admin's read and save of the ticket mailbox accounts both answer 403 and the account list is never read or changed
 
 - GIVEN a user without administrator rights
 - WHEN they call the ticket mailbox account list

@@ -117,6 +117,7 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 - **THEN** one `keywordTarget` exists carrying that term, the status, the proposal kind that produced it, and no `volume` or `difficulty`
 
 #### Scenario: An unprivileged session is refused
+@e2e exclude covered by MarketingIntelligenceControllerTest::testAnUnprivilegedCallerIsForbiddenAndCreatesNothing (phpunit): a caller without the CRM privilege posting a keyword target gets 403 and KeywordTargetService::confirm is never called
 - **WHEN** a session without the CRM privilege posts a keyword target
 - **THEN** the response is 403 and no object is created
 
