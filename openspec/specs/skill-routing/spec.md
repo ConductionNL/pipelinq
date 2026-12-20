@@ -163,6 +163,7 @@ The system SHALL create default skills during the repair step to provide an out-
 #### Scenario: Default skills not duplicated
 - **WHEN** the repair step runs and skills already exist
 - **THEN** the system SHALL NOT create duplicate skills
+@e2e exclude covered by DefaultSkillServiceTest::testExistingSkillsAreNotSeededAgain (phpunit): with a skill already in the register saveObject is never called and the skip is logged (mutation-checked on the guard)
 
 ---
 
