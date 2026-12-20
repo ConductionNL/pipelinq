@@ -78,7 +78,9 @@ trait PortalClientCollections {
 				'category'        => ['label' => 'Categorie', 'valueLabels' => self::CATEGORY_LABELS],
 				'handlerName'     => ['label' => 'Behandelaar'],
 				'reporterName'    => ['label' => 'Gemeld door'],
+				'description'     => ['label' => 'Omschrijving'],
 				'firstResponseAt' => ['label' => 'Eerste antwoord', 'format' => 'date'],
+				'customerMessage' => ['label' => 'Bericht aan de klant'],
 				'followerNames'   => ['label' => 'Volgers'],
 				// Rows of a title over one line (portaliq detail-link-rows); the portal routes each kind.
 				'relations'       => ['label' => 'Hoort bij', 'format' => 'links'],
