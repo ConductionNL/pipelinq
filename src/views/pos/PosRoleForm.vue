@@ -61,19 +61,9 @@
 			</div>
 
 			<div class="pos-role-form__actions">
-				<NcButton
-					variant="primary"
-					:disabled="saving || !canSave"
-					@click="save">
-					{{ saving ? t('pipelinq', 'Saving…') : t('pipelinq', 'Save') }}
-				</NcButton>
-				<NcButton
-					v-if="!isNew"
-					:disabled="saving"
-					variant="error"
-					@click="confirmDelete">
-					{{ t('pipelinq', 'Delete') }}
-				</NcButton>
+				<PosRecordFormActions
+					v-bind="recordActionProps"
+					v-on="recordActionListeners" />
 			</div>
 		</template>
 		<ConfirmDialog
@@ -98,6 +88,7 @@ import {
 	NcLoadingIcon,
 	NcTextField,
 } from '@nextcloud/vue'
+import PosRecordFormActions from '../../components/pos/PosRecordFormActions.vue'
 import ConfirmDialog from '../../dialogs/ConfirmDialog.vue'
 import posRecordFormMixin from './posRecordFormMixin.js'
 
@@ -109,6 +100,7 @@ export default {
 		NcCheckboxRadioSwitch,
 		NcLoadingIcon,
 		NcTextField,
+		PosRecordFormActions,
 	},
 
 	mixins: [posRecordFormMixin],
