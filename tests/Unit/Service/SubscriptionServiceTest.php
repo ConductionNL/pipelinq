@@ -255,6 +255,7 @@ class SubscriptionServiceTest extends TestCase {
 		$this->assertNotSame('', (string)$row['confirmedAt']);
 		$this->assertCount(1, $this->consentWrites);
 		$this->assertSame('consent', $this->consentWrites[0]['lawfulBasis']);
+		$this->assertSame('double-opt-in', $this->consentWrites[0]['consentSource']);
 		$this->assertSame('list-news', $this->consentWrites[0]['listId']);
 	}//end testConfirmMovesToConfirmedAndWritesConsent()
 
