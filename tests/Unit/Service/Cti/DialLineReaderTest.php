@@ -221,6 +221,10 @@ class DialLineReaderTest extends TestCase {
 		$this->assertFalse(condition: $this->reader()->forAgent(userId: 'noor')['enabled']);
 		$this->appValues['ctiAgentPresence_schema'] = 'sch-presence';
 
+		$this->appValues['register'] = '';
+		$this->assertFalse(condition: $this->reader()->forAgent(userId: 'noor')['enabled'], message: 'Without the register no presence is read.');
+		$this->appValues['register'] = 'reg-1';
+
 		$this->store->acting = static fn (): ?string => 'someone-else';
 		$this->assertFalse(condition: $this->reader()->forAgent(userId: 'noor')['enabled'], message: 'A refused read is logged, not thrown.');
 

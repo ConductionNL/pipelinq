@@ -68,28 +68,69 @@ class AgentPresenceReader {
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-click-to-dial-outbound-req-cti-003
 	 */
 	public function presenceOf(string $userId): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ctiAgentPresence_schema', '');
-		if ($register === '' || $schema === '' || $this->account->status()['usable'] !== true) {
+		$target = $this->presenceTarget();
+		if ($target === null) {
 			return [];
 		}
 
 		try {
-			$rows = $this->account->runAs(
-				operation: fn (): array => (array)$this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
-					config: [
-						'filters' => ['register' => $register, 'schema' => $schema, 'user_id' => $userId],
-						'limit' => 1,
-					],
-					_rbac: true,
-					_multitenancy: false,
-				)
-			);
+			$rows = $this->readRows(target: $target, userId: $userId);
 		} catch (\Throwable $e) {
 			$this->logger->warning('DialLineReader: the agent presence could not be read', ['exception' => $e->getMessage()]);
 			return [];
 		}
 
+		return $this->ownRow(rows: $rows, userId: $userId);
+	}//end presenceOf()
+
+	/**
+	 * Where presence rows live, or null while that is not set up or the
+	 * background service account cannot be used.
+	 *
+	 * @return array{register: string, schema: string}|null
+	 */
+	private function presenceTarget(): array|null {
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ctiAgentPresence_schema', '');
+		if ($register === '' || $schema === '' || $this->account->status()['usable'] !== true) {
+			return null;
+		}
+
+		return ['register' => $register, 'schema' => $schema];
+	}//end presenceTarget()
+
+	/**
+	 * The agent's presence rows, read as the background service account.
+	 *
+	 * @param array{register: string, schema: string} $target Where presence rows live.
+	 * @param string                                  $userId The agent's Nextcloud uid.
+	 *
+	 * @return array<int, mixed>
+	 *
+	 * @throws \Throwable When the account or OpenRegister fails.
+	 */
+	private function readRows(array $target, string $userId): array {
+		return $this->account->runAs(
+			operation: fn (): array => (array)$this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
+				config: [
+					'filters' => ['register' => $target['register'], 'schema' => $target['schema'], 'user_id' => $userId],
+					'limit' => 1,
+				],
+				_rbac: true,
+				_multitenancy: false,
+			)
+		);
+	}//end readRows()
+
+	/**
+	 * The row that is this agent's own, or an empty array.
+	 *
+	 * @param array<int, mixed> $rows   The rows read.
+	 * @param string            $userId The agent's Nextcloud uid.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function ownRow(array $rows, string $userId): array {
 		foreach ($rows as $row) {
 			$data = $this->toArray(value: $row);
 			// Compared again: a store that ignored the filter must not hand an agent a colleague's extension.
@@ -99,5 +140,5 @@ class AgentPresenceReader {
 		}
 
 		return [];
-	}//end presenceOf()
+	}//end ownRow()
 }//end class
