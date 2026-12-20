@@ -24,6 +24,7 @@ cross rate through the euro.
 - AND the forecast shows source ECB via shillinq and today's date
 
 #### Scenario: No rate store is available
+@e2e exclude covered by ExchangeRateServiceTest::testTableUsedWithoutARateStore (phpunit): without a fleet rate store the typed GBP rate from Forecast settings is used, with source manual and the date it was typed
 
 - GIVEN neither shillinq nor an integriq ECB source is installed
 - WHEN the forecast converts a GBP deal

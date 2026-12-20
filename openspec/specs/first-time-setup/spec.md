@@ -63,6 +63,7 @@ pipelinq SHALL offer an optional `organisation` setup step (`config-fields`) tha
 `GET /apps/pipelinq/api/setup/status` SHALL report a `done` flag for exactly the step ids the manifest declares: `welcome`, `demo-data`, `currency`, `organisation` and `done`. Only the `currency` step SHALL determine `completed` and the writing of `setup_completed_version`.
 
 #### Scenario: Status and manifest agree
+@e2e exclude covered by SetupControllerStatusContractTest::testStatusReportsExactlyTheManifestSteps (phpunit): the step ids SetupController::status reports equal src/manifest.json's setup step ids
 
 - GIVEN the pipelinq manifest
 - WHEN status is requested
