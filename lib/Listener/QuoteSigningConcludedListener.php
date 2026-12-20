@@ -65,6 +65,21 @@ class QuoteSigningConcludedListener implements IEventListener {
 	public const OUTCOMES = ['signed', 'declined', 'expired', 'cancelled'];
 
 	/**
+	 * The getters of filinq's conclusion this listener reads.
+	 *
+	 * @var array<int, string>
+	 */
+	private const GETTERS = [
+		'getSourceApp',
+		'getSubjectSchema',
+		'getSubjectId',
+		'getSigningRequestId',
+		'getStatus',
+		'getSignedAt',
+		'getSignedDocumentRef',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param MainRegisterReader   $quotes    Reads and writes the quote, unscoped (the client signs without a Nextcloud user).
@@ -95,28 +110,53 @@ class QuoteSigningConcludedListener implements IEventListener {
 			return;
 		}
 
-		$read   = static fn (string $method): string => (string) ($event->{$method}() ?? '');
-		$app    = $read('getSourceApp');
-		$schema = $read('getSubjectSchema');
-		if ($app !== AppIdentity::APP_ID || $schema !== QuoteSigningRequester::SUBJECT_SCHEMA) {
+		$fields = self::fieldsOf(event: $event);
+		if ($fields['getSourceApp'] !== AppIdentity::APP_ID || $fields['getSubjectSchema'] !== QuoteSigningRequester::SUBJECT_SCHEMA) {
 			return;
 		}
 
+		$this->recordLogged(fields: $fields);
+	}//end handle()
+
+	/**
+	 * Each getter's value on the conclusion, as a string ('' for none).
+	 *
+	 * @param Event $event filinq's conclusion (isConclusion holds).
+	 *
+	 * @return array<string, string> The values by getter.
+	 */
+	private static function fieldsOf(Event $event): array {
+		$fields = [];
+		foreach (self::GETTERS as $method) {
+			$fields[$method] = (string) ($event->{$method}() ?? '');
+		}
+
+		return $fields;
+	}//end fieldsOf()
+
+	/**
+	 * Record the conclusion on the quote; a failure is logged, never thrown into filinq's dispatch.
+	 *
+	 * @param array<string, string> $fields The conclusion's values by getter.
+	 *
+	 * @return void
+	 */
+	private function recordLogged(array $fields): void {
 		try {
 			$this->record(
-				quoteId: $read('getSubjectId'),
-				requestId: $read('getSigningRequestId'),
-				status: $read('getStatus'),
-				signedAt: $read('getSignedAt'),
-				signedDocumentRef: $read('getSignedDocumentRef')
+				quoteId: $fields['getSubjectId'],
+				requestId: $fields['getSigningRequestId'],
+				status: $fields['getStatus'],
+				signedAt: $fields['getSignedAt'],
+				signedDocumentRef: $fields['getSignedDocumentRef']
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Pipelinq: a signing outcome could not be recorded on the quote',
-				['quote' => $read('getSubjectId'), 'exception' => $e->getMessage()]
+				['quote' => $fields['getSubjectId'], 'exception' => $e->getMessage()]
 			);
 		}
-	}//end handle()
+	}//end recordLogged()
 
 	/**
 	 * Whether the event is filinq's conclusion, with the getters this listener reads.
@@ -132,8 +172,7 @@ class QuoteSigningConcludedListener implements IEventListener {
 			return false;
 		}
 
-		$getters = ['getSourceApp', 'getSubjectSchema', 'getSubjectId', 'getSigningRequestId', 'getStatus', 'getSignedAt', 'getSignedDocumentRef'];
-		foreach ($getters as $method) {
+		foreach (self::GETTERS as $method) {
 			if (method_exists($event, $method) === false) {
 				return false;
 			}
