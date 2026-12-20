@@ -9,6 +9,7 @@ The POS sale: the new-sale page with its lines, the customer and a receipt previ
 The new-sale page SHALL be a record page with a Draft pill, the Transactions breadcrumb and "<register> · cashier <name>", the cards Lines, Transaction and (with a customer) Purchase history, and beside them Totals, Customer and Preview of the receipt. A scanned or typed barcode SHALL add the product the barcode lookup finds, or one more of it.
 
 #### Scenario: A barcode adds a product
+@e2e exclude covered by tests/vitest/posSaleBoardLook.spec.js 'adds the product a barcode finds, and one more of it on a second scan' (vitest): scanning 8712345000124 twice asks the barcode lookup and leaves one line for that product with quantity 2
 - GIVEN a product with barcode 8712345000124
 - WHEN the cashier scans it twice
 - THEN the sale has one line for that product with quantity 2
@@ -26,6 +27,7 @@ Checking out SHALL open the Payment received dialog, which splits the total over
 POST /api/loyalty/accounts/{accountId}/pay SHALL debit the points against the sale and return their amount at the programme's point value, and SHALL refuse more points than the account holds or a programme without a point value.
 
 #### Scenario: Spending points
+@e2e exclude covered by LoyaltyPaymentServiceTest::testPayWithPointsDebitsAndReturnsTheAmount (phpunit): with 340 points at 0.05 a point, spending 200 on tx-1 debits 200 points with tx-1 as the source and answers amount 10.0 and currentBalance 140
 - GIVEN an account with 340 points in a programme where a point is worth € 0,05
 - WHEN 200 points are spent on sale tx-1
 - THEN 200 points are debited with tx-1 as the source and the answer is € 10,00 with 140 points left
