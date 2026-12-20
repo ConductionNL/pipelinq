@@ -170,6 +170,21 @@ class StaleAuthenticatedGrantsTest extends TestCase {
 	}//end testTheRepairWritesOnlyTheBlockAndIsIdempotent()
 
 	/**
+	 * A schema that cannot be written is not counted, and the others are still repaired.
+	 *
+	 * @return void
+	 */
+	public function testAFailedWriteIsNotCounted(): void {
+		$broken  = $this->schema('broken', ['read' => [...self::STAFF, 'authenticated']], ['title']);
+		$enquiry = $this->schema('enquiry', ['read' => ['authenticated'], 'export' => ['sales', 'authenticated']], ['subject']);
+		$grants  = $this->grants([1 => $broken, 2 => $enquiry]);
+
+		$this->assertSame(1, $grants->drop());
+		$this->assertArrayNotHasKey('broken', $this->written);
+		$this->assertCount(1, $this->written['enquiry']);
+	}//end testAFailedWriteIsNotCounted()
+
+	/**
 	 * A fresh install, holding exactly the shipped blocks, is written nothing.
 	 *
 	 * @return void
@@ -318,6 +333,10 @@ class StaleAuthenticatedGrantsTest extends TestCase {
 			}
 
 			public function update(object $schema): object {
+				if ($schema->getSlug() === 'broken') {
+					throw new RuntimeException('database down');
+				}
+
 				$this->test->written[$schema->getSlug()][] = $schema->authorization;
 				return $schema;
 			}
