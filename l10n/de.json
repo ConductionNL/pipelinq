@@ -70,6 +70,7 @@
         "My Leads": "Meine Leads",
         "Name is required": "Name ist erforderlich",
         "New": "Neu",
+        "New lead": "Neuer Lead",
         "Notes & comments": "Notizen & Kommentare",
         "Omschrijving": "Beschreibung",
         "Ongeldig BSN.": "Ungültige BSN.",
@@ -193,7 +194,8 @@
         "Colleague": "Kollege/Kollegin",
         "Deadline: %s": "Frist: %s",
         "Result: %s": "Ergebnis: %s",
-        "Client: %s": "Kunde: %s"
+        "Client: %s": "Kunde: %s",
+        "New customer ticket": "Neues Kundenticket"
     },
     "plurals": null
 }

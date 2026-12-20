@@ -11993,6 +11993,7 @@
         "The name of the tool the record was imported from. Empty for a record made in Pipelinq.": "The name of the tool the record was imported from. Empty for a record made in Pipelinq.",
         "The record's key in the tool it was imported from, such as SALES-12. Together with the external system it identifies the source record, so a repeated import updates instead of duplicating.": "The record's key in the tool it was imported from, such as SALES-12. Together with the external system it identifies the source record, so a repeated import updates instead of duplicating.",
         "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".",
-        "Client since": "Client since"
+        "Client since": "Client since",
+        "New customer ticket": "New customer ticket"
     }
 }

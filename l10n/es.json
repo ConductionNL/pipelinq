@@ -73,6 +73,7 @@
         "Name": "Nombre",
         "Name is required": "El nombre es obligatorio",
         "New": "Nuevo",
+        "New lead": "Nuevo cliente potencial",
         "Notes & comments": "Notas y comentarios",
         "Omschrijving": "Descripción",
         "Ongeldig BSN.": "BSN no válido.",
@@ -196,7 +197,8 @@
         "Colleague": "Compañero",
         "Deadline: %s": "Plazo: %s",
         "Result: %s": "Resultado: %s",
-        "Client: %s": "Cliente: %s"
+        "Client: %s": "Cliente: %s",
+        "New customer ticket": "Nuevo ticket de cliente"
     },
     "plurals": null
 }

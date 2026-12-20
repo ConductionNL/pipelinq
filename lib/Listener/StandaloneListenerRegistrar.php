@@ -54,5 +54,7 @@ class StandaloneListenerRegistrar {
 		$context->registerEventListener(event: ArticleUsageListener::EVENT, listener: ArticleUsageListener::class);
 		$context->registerEventListener(event: QuoteSigningConcludedListener::EVENT, listener: QuoteSigningConcludedListener::class);
 		$context->registerEventListener(event: SchemaUpdatedEvent::class, listener: SchemaChangeListener::class);
+		// New lead and New customer ticket as Nextcloud 35 app-menu actions, read by the app menu and a theme's New button.
+		$context->registerEventListener(event: AppMenuCreateActionListener::EVENT, listener: AppMenuCreateActionListener::class);
 	}//end register()
 }//end class
