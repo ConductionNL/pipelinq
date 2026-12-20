@@ -63,10 +63,7 @@ final class PortalTicketResolution {
 		}
 
 		$ticket = $this->tickets->find(schemaKey: 'ticket', id: $requestId);
-		if ($ticket === null
-			|| (string)($ticket['ticketType'] ?? '') !== 'request'
-			|| (string)($ticket['client'] ?? '') !== $clientId
-		) {
+		if ($ticket === null || $this->isClientsRequest(ticket: $ticket, clientId: $clientId) === false) {
 			return ['status' => 'not_found'];
 		}
 
@@ -83,4 +80,18 @@ final class PortalTicketResolution {
 
 		return ['status' => 'resolved', 'id' => $requestId];
 	}//end resolve()
+
+	/**
+	 * Whether a ticket is a request of this client.
+	 *
+	 * @param array<string, mixed> $ticket   The ticket.
+	 * @param string               $clientId The caller's client id (portal claim).
+	 *
+	 * @return bool True for the client's own request.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
+	 */
+	private function isClientsRequest(array $ticket, string $clientId): bool {
+		return (string)($ticket['ticketType'] ?? '') === 'request' && (string)($ticket['client'] ?? '') === $clientId;
+	}//end isClientsRequest()
 }//end class
