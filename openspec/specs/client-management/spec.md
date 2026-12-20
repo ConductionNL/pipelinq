@@ -1314,6 +1314,7 @@ Every property that holds a Nextcloud user id SHALL declare `format: user`. Beca
 - THEN a searchable list of Nextcloud users SHALL open instead of a text box
 
 #### Scenario: A new client is written to in my language
+@e2e exclude covered by tests/vitest/clientFormBehaviour.spec.js 'loads the languages and preselects the user language for a new client' (vitest): ClientForm for a new client preselects the user's language from the correspondence languages; 'does not preselect a language for an existing client' is the control
 
 - GIVEN a user whose language is Dutch on an instance that writes Dutch
 - WHEN the user opens Create client

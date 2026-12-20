@@ -431,11 +431,13 @@ Every create or update of an SLA policy through `POST /api/sla/policies` or `PUT
 The admin page's Algemeen tab SHALL show an SLA-beleid section (board PqAdmin), between Schattingsschalen and Feestdagenkalender, listing the active policies with name, reaction time (the first-response target, else the acknowledgement target), resolution time and escalation chain in words: a duration under a business-hours calendar in working hours or days, otherwise in hours, days or weeks; an escalation step as who is told and at which share of the target ("teamleider bij 80%"). Bewerken SHALL open a form for the reaction and resolution time that names the change before it is saved ("Je wijzigt Standaard: oplossing van 40 naar 32 werkuren.") and SHALL NOT save without a reason ("Een reden is verplicht om het SLA-beleid te wijzigen"). The section SHALL list the history of all policies below the table, newest first, as date, who, policy and change, and the reason.
 
 #### Scenario: The policies are listed in words
+@e2e exclude covered by tests/vitest/slaPolicySettings.spec.js 'lists the active policies in words, by priority' (vitest): the mounted SlaPolicySettings row for Urgent reads Urgent, 1 working hour, 8 working hours, team lead at 50%, manager at 80% (nl through the catalogue)
 - **GIVEN** policy "Urgent" has a first-response target `PT1H` and a resolution target `PT8H` on business hours, and escalation steps team-lead at 0.5 and manager at 0.8
 - **WHEN** the admin opens the Algemeen tab
 - **THEN** the row MUST read Urgent, 1 werkuur, 8 werkuren, teamleider bij 50%, manager bij 80%
 
 #### Scenario: A reason is required to save
+@e2e exclude covered by tests/vitest/slaPolicySettings.spec.js 'names the change and refuses to save without a reason' (vitest): changing Standaard's resolution 40 to 32 and saving without a reason sends no PUT and shows 'A reason is required to change the SLA policy' (nl 'Een reden is verplicht om het SLA-beleid te wijzigen')
 - **GIVEN** the admin changed the resolution time of "Standaard" from 40 to 32 hours
 - **WHEN** they press Opslaan without a reason
 - **THEN** nothing MUST be sent and the form MUST say "Een reden is verplicht om het SLA-beleid te wijzigen"
