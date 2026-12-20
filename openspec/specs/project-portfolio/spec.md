@@ -81,6 +81,7 @@ disappears and a project with no links must not look the same.
 - **WHEN** the project is read
 - **THEN** the item is listed as unresolved with its type and id
 - e2e: `tests/e2e/programme-portfolio.spec.ts`
+@e2e exclude covered by ProgrammePortfolioServiceTest::testAnUnresolvableReferenceIsShownNotSwallowed (phpunit): a dossiq:zaak item with dossiq not installed is listed unresolved with its app, ref and stored title (mutation-checked on the resolved flag); the browser check below still exists
 
 ### Requirement: Progress SHALL declare which mode produced it (REQ-PRJ-003)
 
@@ -153,6 +154,7 @@ time and vakafdeling time and today both are one number.
 - **GIVEN** a work item estimated at 5 juridisch and 3 vakafdeling
 - **WHEN** the estimate is read
 - **THEN** both roles are reported and the total reads 8
+@e2e exclude covered by ProgrammePortfolioServiceTest::testTwoRolesTwoNumbersOneTotal (phpunit): per-role 5 and 3, total 8, and a changed role moves the total to 11 (mutation-checked on the sum)
 
 #### Scenario: The total cannot drift from its parts
 - **GIVEN** the same work item
@@ -180,6 +182,7 @@ plane: `cycle.py:74 progress_snapshot` and `:80 version`.
 - **GIVEN** a cycle closed, reopened and closed again
 - **WHEN** the snapshots are read
 - **THEN** two snapshots exist, each with its own version
+@e2e exclude covered by ProgrammePortfolioServiceTest::testEachCloseGetsItsOwnVersion (phpunit): a cycle closed, reopened and closed again holds two snapshots with versions 1 and 2 (mutation-checked on the version)
 
 ### Requirement: Unfinished work SHALL be carried into the next cycle in one act (REQ-PRJ-007)
 
