@@ -147,6 +147,7 @@ An account whose publish mode is `share` SHALL NOT be posted to. Its publication
 - **THEN** the publication SHALL be `awaiting_share` with the moment the owner was asked
 - **AND** the owner SHALL have a Nextcloud notification carrying the prepared text
 - **AND** nothing SHALL have been sent to Instagram
+@e2e exclude covered by SocialAdvocacyServiceTest::testAShareModeAccountNotifiesItsOwnerAndCallsNothing and SocialPostServiceTest::testAShareModeAccountGoesToTheAdvocacyPathAndNotToAnAdapter (phpunit): the publication is awaiting_share with sharePromptedAt set, the owner gets exactly one notification whose body is the prepared text, and the publish job records no request (the first mutation-checked on the prompt moment)
 
 
 #### Scenario: Confirming the share records it
@@ -154,6 +155,7 @@ An account whose publish mode is `share` SHALL NOT be posted to. Its publication
 - **GIVEN** a publication in `awaiting_share`
 - **WHEN** its owner confirms they posted it, naming the address it landed on
 - **THEN** the publication SHALL be `shared` with that address and the moment they confirmed
+@e2e exclude covered by SocialAdvocacyServiceTest::testConfirmingAShareRecordsItAgainstTheOwner (phpunit): status shared, the instagram url stored and publishedAt set (mutation-checked on the status and on the url)
 
 
 #### Scenario: Only the owner may confirm a share
@@ -161,6 +163,7 @@ An account whose publish mode is `share` SHALL NOT be posted to. Its publication
 - **GIVEN** a publication in `awaiting_share` owned by `ruben`
 - **WHEN** `marieke`, who is not an administrator, confirms it
 - **THEN** the confirmation SHALL be refused and the publication SHALL still be `awaiting_share`
+@e2e exclude covered by SocialAdvocacyServiceTest::testOnlyTheOwnerMayConfirmAShare (phpunit): marieke gets an error and the stored publication is still awaiting_share (mutation-checked on the owner check)
 
 
 ### Requirement: Each Network's Request Is Shaped as That Network Documents It
