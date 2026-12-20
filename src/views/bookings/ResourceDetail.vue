@@ -483,9 +483,8 @@ export default {
 				inactive: t('pipelinq', 'Inactive'),
 				archived: t('pipelinq', 'Archived'),
 			}
-			return (
-				labels[this.resourceData.status] || this.resourceData.status || '-'
-			)
+			const status = this.resourceData.status
+			return labels[status] || status || '-'
 		},
 
 		/**
