@@ -327,7 +327,7 @@ class QuoteSigningRequester {
 	 *
 	 * @return string
 	 */
-	private function handledRequestId(?object $event): string {
+	private function handledRequestId(object|null $event): string {
 		if ($event === null || method_exists($event, 'isHandled') === false || method_exists($event, 'getSigningRequestId') === false) {
 			return '';
 		}
