@@ -73,6 +73,7 @@ disappears and a project with no links must not look the same.
 - **GIVEN** a case already linked to project A
 - **WHEN** it is linked to project B
 - **THEN** the write is refused and the refusal names project A
+@e2e exclude covered by ProgrammePortfolioServiceTest::testACaseCannotBeInTwoProgrammes and ProgrammePortfolioServiceCoverageTest::testLinkWorkConflict (phpunit): linking a case held by programme-a to programme-b is refused naming programme-a, and the 409 never reaches saveObject (mutation-checked on the named holder); the browser check below still exists
 - e2e: `tests/e2e/programme-portfolio.spec.ts`
 
 #### Scenario: An unresolvable reference is shown, not swallowed
@@ -110,6 +111,7 @@ driven passers openproject (`/admin/settings/progress_tracking`) and vikunja.
 - **GIVEN** a project in `fromEffort` mode on an instance without humaniq
 - **WHEN** the project is read
 - **THEN** it reports that progress cannot be computed, and no percentage is shown
+@e2e exclude covered by ProgrammePortfolioServiceTest::testAnUncomputableProgressIsSaid (phpunit): fromEffort without hours answers progress null, computable false and a reason saying progress cannot be computed (mutation-checked on the reason)
 
 ### Requirement: An estimation scale SHALL be administered, with one active set per scope (REQ-PRJ-004)
 
@@ -129,6 +131,7 @@ ladders at `estimates/create/stage-one.tsx:95-111`.
 - **GIVEN** an org unit with an active scale of 1, 2, 3, 5, 8
 - **WHEN** a second scale is activated for the same unit
 - **THEN** the activation is refused
+@e2e exclude covered by ProgrammePortfolioServiceTest::testASecondActiveScaleInOneScopeIsRefused (phpunit): a second active scale in the same scope is refused and the reason names the first (mutation-checked on the rule); testAnotherScopeIsAllowed is the control
 
 #### Scenario: A retired scale keeps old estimates readable
 - **GIVEN** estimates written on a scale later set inactive
