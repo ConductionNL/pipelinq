@@ -158,6 +158,7 @@ time and vakafdeling time and today both are one number.
 - **GIVEN** the same work item
 - **WHEN** the juridisch estimate changes to 8
 - **THEN** the next read reports a total of 11, with nothing recomputed on write
+@e2e exclude covered by ProgrammePortfolioServiceTest::testTwoRolesTwoNumbersOneTotal (phpunit): the second half of the test re-reads with juridisch 8 and gets 11; the total is derived, never stored
 
 ### Requirement: A cycle SHALL snapshot its progress when it closes (REQ-PRJ-006)
 
