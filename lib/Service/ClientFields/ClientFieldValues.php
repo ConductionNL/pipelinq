@@ -68,38 +68,61 @@ class ClientFieldValues {
 	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function carriers(object $objects, string $key): array {
-		$found = [];
-		$seen = [];
+		$state  = ['key' => $key, 'seen' => [], 'found' => []];
 		$offset = 0;
 		do {
-			$rows = $objects->findAll(
-				config: [
-					'limit'   => self::PAGE,
-					'offset'  => $offset,
-					'filters' => ['register' => ClientCustomFieldService::REGISTER, 'schema' => ClientCustomFieldService::SCHEMA],
-				]
-			);
-			$fresh = 0;
-			foreach ($rows as $row) {
-				$payload = $this->toArray(value: $row);
-				$id = (string) ($payload['id'] ?? ($payload['@self']['id'] ?? ''));
-				if ($id === '' || isset($seen[$id]) === true) {
-					continue;
-				}
+			$rows   = $this->page(objects: $objects, offset: $offset);
+			$before = count($state['seen']);
+			$state  = $this->takePage(rows: $rows, state: $state);
+			$offset += self::PAGE;
+		} while (count($state['seen']) > $before && count($rows) >= self::PAGE);
 
-				$seen[$id] = true;
-				$fresh++;
-				if ($this->hasValue(value: ($payload[$key] ?? null)) === true) {
-					$found[$id] = $payload;
-				}
+		return $state['found'];
+	}//end carriers()
+
+	/**
+	 * One page of client rows.
+	 *
+	 * @param object $objects The ObjectService.
+	 * @param int    $offset  The first row of the page.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function page(object $objects, int $offset): array {
+		return $objects->findAll(
+			config: [
+				'limit'   => self::PAGE,
+				'offset'  => $offset,
+				'filters' => ['register' => ClientCustomFieldService::REGISTER, 'schema' => ClientCustomFieldService::SCHEMA],
+			]
+		);
+	}//end page()
+
+	/**
+	 * Take in one page: every client not seen before is marked seen, and kept
+	 * when it has a value in the field.
+	 *
+	 * @param array<int, mixed>                                $rows  The page.
+	 * @param array{key: string, seen: array, found: array} $state The field's key, the ids seen and the clients found so far.
+	 *
+	 * @return array{key: string, seen: array<string, true>, found: array<string, array<string, mixed>>}
+	 */
+	private function takePage(array $rows, array $state): array {
+		foreach ($rows as $row) {
+			$payload = $this->toArray(value: $row);
+			$id      = (string) ($payload['id'] ?? ($payload['@self']['id'] ?? ''));
+			if ($id === '' || isset($state['seen'][$id]) === true) {
+				continue;
 			}
 
-			$offset += self::PAGE;
-			$full = (count($rows) >= self::PAGE);
-		} while ($fresh > 0 && $full === true);
+			$state['seen'][$id] = true;
+			if ($this->hasValue(value: ($payload[$state['key']] ?? null)) === true) {
+				$state['found'][$id] = $payload;
+			}
+		}
 
-		return $found;
-	}//end carriers()
+		return $state;
+	}//end takePage()
 
 	/**
 	 * Whether a stored value counts as filled in.
