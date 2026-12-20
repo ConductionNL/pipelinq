@@ -273,8 +273,8 @@ class SubscriptionServiceTest extends TestCase {
 		$this->assertSame('invalid', $this->service->confirm(token: $token)['status']);
 		$this->assertCount(1, $this->consentWrites);
 		$after = $this->store->findAll(schemaSlug: 'subscription', filters: ['listId' => 'list-news'])[0];
-		$this->assertSame('confirmed', $after['state']);
-		$this->assertSame($before, $after);
+		$this->assertSame(expected: 'confirmed', actual: $after['state']);
+		$this->assertSame(expected: $before, actual: $after);
 	}//end testConfirmationLinkCannotBeSpentTwice()
 
 	/**
