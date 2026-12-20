@@ -547,8 +547,10 @@ The `clientRequests` collection SHALL project `relations` with the label
 
 The `clientOrganisation` collection SHALL project `portalTeam`, the client-safe list of people
 the client's portal shows (board conduction/PtHome "Je team bij Conduction"): each entry a
-`name`, a `role` as the client reads it and one action (`actionLabel`, `actionHref`). It
-SHALL NOT project `accountOwner` or any other back-office field.
+`name`, a `role` as the client reads it and one action (`actionLabel`, `actionHref`). Beside
+`name`, `address` and `email` it SHALL project `website`, the client's own domain (board
+conduction/PtTeam "Organisatie" card). It SHALL NOT project `accountOwner` or any other
+back-office field.
 
 #### Scenario: A contact opens the overview
 
