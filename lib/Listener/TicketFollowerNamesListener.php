@@ -98,6 +98,8 @@ class TicketFollowerNamesListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) TicketSave::from is the pure reader of the ticket a save carries.
 	 */
 	#[Override]
 	public function handle(Event $event): void {
