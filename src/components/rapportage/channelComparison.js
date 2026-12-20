@@ -70,30 +70,51 @@ export function channelDeltas(row, previous) {
  */
 export function comparisonRows(perChannel, format) {
 	return Object.entries(perChannel || {})
-		.map(([channel, row]) => {
-			const previous = row.previous ?? null
-			const share = Math.round(row.share ?? 0)
-			const previousShare = previous ? Math.round(previous.share ?? 0) : null
-			const shifted =
-				previousShare !== null
-				&& Math.abs(share - previousShare) > SHIFT_POINTS
-			return {
-				channel,
-				label: format.label(channel),
-				color: format.color(channel),
-				total: row.total ?? 0,
-				share,
-				shareText: format.shareText(share, shifted ? previousShare : null),
-				shifted,
-				fcrRate: row.fcrRate ?? 0,
-				avgHandlingTime: row.avgHandlingTime ?? '0:00',
-				avgHandlingSeconds: row.avgHandlingSeconds ?? 0,
-				slaCompliance: row.slaCompliance ?? 0,
-				slaStatus: row.slaStatus ?? 'green',
-				deltas: channelDeltas(row, previous),
-			}
-		})
+		.map(([channel, row]) => comparisonRow(channel, row, format))
 		.sort((a, b) => b.total - a.total)
+}
+
+/**
+ * One channel's table row.
+ *
+ * @param {string} channel The channel.
+ * @param {object} row The endpoint's figures for the channel.
+ * @param {object} format How to name, colour and word a row (see comparisonRows).
+ * @return {object} The row.
+ */
+function comparisonRow(channel, row, format) {
+	const previous = row.previous ?? null
+	const share = Math.round(row.share ?? 0)
+	const previousShare = previous ? Math.round(previous.share ?? 0) : null
+	const shifted =
+		previousShare !== null && Math.abs(share - previousShare) > SHIFT_POINTS
+	return {
+		channel,
+		label: format.label(channel),
+		color: format.color(channel),
+		share,
+		shareText: format.shareText(share, shifted ? previousShare : null),
+		shifted,
+		...figuresOf(row),
+		deltas: channelDeltas(row, previous),
+	}
+}
+
+/**
+ * A channel's own figures, with the value the table shows when one is missing.
+ *
+ * @param {object} row The endpoint's figures for the channel.
+ * @return {{total: number, fcrRate: number, avgHandlingTime: string, avgHandlingSeconds: number, slaCompliance: number, slaStatus: string}} The figures.
+ */
+function figuresOf(row) {
+	return {
+		total: row.total ?? 0,
+		fcrRate: row.fcrRate ?? 0,
+		avgHandlingTime: row.avgHandlingTime ?? '0:00',
+		avgHandlingSeconds: row.avgHandlingSeconds ?? 0,
+		slaCompliance: row.slaCompliance ?? 0,
+		slaStatus: row.slaStatus ?? 'green',
+	}
 }
 
 /**
