@@ -103,6 +103,7 @@ The portal MUST resolve the tenant of every request from server-trusted signals 
 - GIVEN a request to the host of tenant `noord` with `?tenantId=zuid`
 - WHEN the portal resolves the tenant
 - THEN it serves tenant `noord`
+@e2e exclude covered by PortalRequestGuardTest::testATenantIdInTheQueryOrBodyIsIgnored (phpunit): the tenant is resolved from the host alone and the request's parameters are never read (mutation-checked: reading a tenantId parameter turns it red)
 
 ### Requirement: A client logs in to the portal with an account of their own
 

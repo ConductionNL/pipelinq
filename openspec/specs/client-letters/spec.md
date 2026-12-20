@@ -106,3 +106,4 @@ The letter endpoints SHALL take an optional `appointmentId` and pass that appoin
 - GIVEN an appointment of another client that is not on the chosen ticket
 - WHEN a letter is asked for with its id
 - THEN the answer is 404 and filinq is not called
+@e2e exclude covered by LetterControllerTest::testAnAppointmentOfAnotherClientIs404 (phpunit): create and preview answer 404 'Appointment not found' for another client's appointment and for one on another ticket, and the letter service is never asked to render or preview (mutation-checked on the ownership check)

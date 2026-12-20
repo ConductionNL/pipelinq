@@ -276,6 +276,7 @@ routes SHALL be for administrators only.
 #### Scenario: A new set starts not active
 - **WHEN** the administrator adds "T-shirt" for Projecten with values "S, M, XL"
 - **THEN** the set is stored with points S (1), M (2), XL (3) and not active
+@e2e exclude covered by EstimationScaleAdminTest::testANewSetStartsOff (phpunit): ' T-shirt ' with values 'S, M,, XL' is written once with points S 1, M 2, XL 3 and active false, answering 201 (mutation-checked on the active flag)
 
 #### Scenario: Only administrators reach the routes
 - **WHEN** a user who is not an administrator calls `/api/settings/estimation-scales`
