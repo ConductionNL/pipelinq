@@ -56,16 +56,30 @@ trait FollowUpReminders {
 				continue;
 			}
 
-			foreach ($this->linkedEvents(leaf: $leaf, leadId: $leadId) as $event) {
-				if ($this->inWindow(moment: ($event['dtstart'] ?? null), now: $sweep->now, windowEnd: $sweep->windowEnd) === true) {
-					$this->remindEvent(
-						event: $event,
-						lead: ['id' => $leadId, 'title' => (string)($lead['title'] ?? ''), 'assignee' => $assignee]
-					);
-				}
-			}
+			$this->remindLeadEvents(
+				leaf: $leaf,
+				lead: ['id' => $leadId, 'title' => (string)($lead['title'] ?? ''), 'assignee' => $assignee],
+				sweep: $sweep
+			);
 		}
 	}//end remindLeads()
+
+	/**
+	 * Remind one open lead's assignee of each linked event starting inside the window.
+	 *
+	 * @param object                $leaf  The calendar leaf service.
+	 * @param array<string, string> $lead  The lead: id, title and assignee.
+	 * @param FollowUpSweep         $sweep The object service, register and window.
+	 *
+	 * @return void
+	 */
+	private function remindLeadEvents(object $leaf, array $lead, FollowUpSweep $sweep): void {
+		foreach ($this->linkedEvents(leaf: $leaf, leadId: $lead['id']) as $event) {
+			if ($this->inWindow(moment: ($event['dtstart'] ?? null), now: $sweep->now, windowEnd: $sweep->windowEnd) === true) {
+				$this->remindEvent(event: $event, lead: $lead);
+			}
+		}
+	}//end remindLeadEvents()
 
 	/**
 	 * Remind one lead's assignee of one linked event inside the window, once per occurrence.
