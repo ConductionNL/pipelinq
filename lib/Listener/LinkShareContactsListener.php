@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
+use OCA\Pipelinq\Service\Support\ObjectEntityData;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -45,6 +46,8 @@ use Throwable;
  */
 class LinkShareContactsListener implements IEventListener
 {
+
+    use ObjectEntityData;
 
     /**
      * The keepiq event this listener answers.
@@ -133,7 +136,7 @@ class LinkShareContactsListener implements IEventListener
 
         $rows = [];
         foreach ((array) $found as $object) {
-            $row = $this->row(data: $this->data(object: $object));
+            $row = $this->row(data: self::data(object: $object));
             if ($row !== null) {
                 $rows[] = $row;
             }
@@ -167,29 +170,4 @@ class LinkShareContactsListener implements IEventListener
         return $row;
 
     }//end row()
-
-    /**
-     * An object's data as an array.
-     *
-     * @param mixed $object The object as OpenRegister returns it.
-     *
-     * @return array<string, mixed>
-     */
-    private function data(mixed $object): array
-    {
-        if (is_array($object) === true) {
-            return $object;
-        }
-
-        if (is_object($object) === true && method_exists($object, 'getObject') === true) {
-            return (array) $object->getObject();
-        }
-
-        if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-            return (array) $object->jsonSerialize();
-        }
-
-        return [];
-
-    }//end data()
 }//end class
