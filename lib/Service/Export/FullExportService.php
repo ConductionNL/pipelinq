@@ -194,8 +194,7 @@ class FullExportService implements FullExportServiceInterface {
 			$entries[] = $this->addSchema(job: $job, slug: $slug);
 		}
 
-		$manifest = self::manifestOf(exportedAt: $exportedAt, parts: ['attachedFilesIncluded' => $job['reader'] !== null, 'schemas' => $entries]);
-		return self::finishArchive(job: $job, manifest: $manifest);
+		return self::finishArchive(job: $job + ['exportedAt' => $exportedAt], entries: $entries);
 	}//end writeArchive()
 
 	/**
@@ -259,33 +258,23 @@ class FullExportService implements FullExportServiceInterface {
 	}//end addDataFiles()
 
 	/**
-	 * The archive's manifest.
-	 *
-	 * @param string               $exportedAt When the export ran.
-	 * @param array<string, mixed> $parts      `attachedFilesIncluded` and the `schemas` entries, in that order.
-	 *
-	 * @return array<string, mixed> The manifest.
-	 */
-	private static function manifestOf(string $exportedAt, array $parts): array {
-		return [
-			'app'        => AppIdentity::APP_ID,
-			'exportedAt' => $exportedAt,
-			'formats'    => array_values(self::FORMATS),
-			...$parts,
-		];
-	}//end manifestOf()
-
-	/**
 	 * Write the manifest into the archive and close it.
 	 *
-	 * @param array<string, mixed> $job      `zip`.
-	 * @param array<string, mixed> $manifest The manifest.
+	 * @param array<string, mixed>       $job     `zip`, the object file `reader` (null without one) and `exportedAt`.
+	 * @param list<array<string, mixed>> $entries One manifest entry per schema.
 	 *
 	 * @return array<string, mixed> The manifest.
 	 *
 	 * @throws RuntimeException When the archive cannot be written.
 	 */
-	private static function finishArchive(array $job, array $manifest): array {
+	private static function finishArchive(array $job, array $entries): array {
+		$manifest = [
+			'app'        => AppIdentity::APP_ID,
+			'exportedAt' => $job['exportedAt'],
+			'formats'    => array_values(self::FORMATS),
+			'attachedFilesIncluded' => $job['reader'] !== null,
+			'schemas'    => $entries,
+		];
 		$job['zip']->addFromString('manifest.json', (string) json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
 		if ($job['zip']->close() !== true) {
 			throw new RuntimeException('The export archive could not be written.');

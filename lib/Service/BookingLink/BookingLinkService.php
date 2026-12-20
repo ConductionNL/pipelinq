@@ -98,20 +98,6 @@ class BookingLinkService {
 	private const DAYS_AHEAD = 60;
 
 	/**
-	 * The longest name a booker can give.
-	 *
-	 * @var int
-	 */
-	private const NAME_MAX = 120;
-
-	/**
-	 * The longest subject a booking keeps.
-	 *
-	 * @var int
-	 */
-	private const SUBJECT_MAX = 500;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param BookingLinkTokens $tokens   Finds the user behind a link.
@@ -168,7 +154,7 @@ class BookingLinkService {
 			return self::UNKNOWN_LINK;
 		}
 
-		$who = self::bookerOf(booker: $booker);
+		$who = (new BookingLinkBooking())->booker(booker: $booker);
 		$moment = $this->parseStart(start: $start, owner: $owner);
 		if ($who === null || $moment === null) {
 			return self::INVALID;
@@ -195,24 +181,6 @@ class BookingLinkService {
 	}//end isFree()
 
 	/**
-	 * The booker's trimmed name and email, or null when the name is empty or
-	 * too long or the email is no email address.
-	 *
-	 * @param array<string, string> $booker The booker as the form sent it.
-	 *
-	 * @return array{name: string, email: string}|null The booker.
-	 */
-	private static function bookerOf(array $booker): array|null {
-		$name = trim((string)($booker['name'] ?? ''));
-		$email = trim((string)($booker['email'] ?? ''));
-		if ($name === '' || mb_strlen($name) > self::NAME_MAX || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-			return null;
-		}
-
-		return ['name' => $name, 'email' => $email];
-	}//end bookerOf()
-
-	/**
 	 * Write a checked booking into the owner's calendar, in the owner's way of
 	 * meeting unless the owner lets the booker choose.
 	 *
@@ -223,12 +191,12 @@ class BookingLinkService {
 	 */
 	private function writeBooking(string $owner, array $booking): string {
 		$choices = $this->owners->choices(owner: $owner);
-		$booking['booker']['channel'] = self::channelOf(booker: $booking['booker'], how: $choices['how']);
+		$booking['booker']['channel'] = (new BookingLinkBooking())->channel(booker: $booking['booker'], how: $choices['how']);
 		$written = $this->calendar->book(
 			userId: $owner,
 			start: $booking['moment'],
 			end: $booking['moment']->modify('+' . $choices['duration'] . ' minutes'),
-			text: self::eventText(l10n: $this->owners->translations(owner: $owner), booking: $booking)
+			text: (new BookingLinkBooking())->eventText(l10n: $this->owners->translations(owner: $owner), booking: $booking)
 		);
 		if ($written === false) {
 			return self::NO_CALENDAR;
@@ -236,57 +204,6 @@ class BookingLinkService {
 
 		return self::BOOKED;
 	}//end writeBooking()
-
-	/**
-	 * The calendar event's summary, description and listed fields, in the owner's language.
-	 *
-	 * @param IL10N                $l10n    The owner's translations.
-	 * @param array<string, mixed> $booking `booker` (with its channel) and `token`.
-	 *
-	 * @return array{summary: string, description: string, listed: array<string, string>} The text.
-	 */
-	private static function eventText(IL10N $l10n, array $booking): array {
-		$booker = $booking['booker'];
-		return [
-			'summary' => $l10n->t('Meeting with %s', [$booker['name']]),
-			'description' => self::description(l10n: $l10n, booker: $booker),
-			'listed' => self::listedOf(booker: $booker, token: $booking['token']),
-		];
-	}//end eventText()
-
-	/**
-	 * What the calendar event lists about the booking, for the owner's bookings view.
-	 *
-	 * @param array<string, string> $booker The booker, with name, email and channel.
-	 * @param string                $token  The link's token.
-	 *
-	 * @return array{name: string, email: string, channel: string, subject: string, token: string} The listed fields.
-	 */
-	private static function listedOf(array $booker, string $token): array {
-		return [
-			'name' => $booker['name'],
-			'email' => $booker['email'],
-			'channel' => $booker['channel'],
-			'subject' => (string)($booker['subject'] ?? ''),
-			'token' => $token,
-		];
-	}//end listedOf()
-
-	/**
-	 * The way of meeting written: the booker's choice only when the owner offers phone or video.
-	 *
-	 * @param array<string, string> $booker The booker.
-	 * @param string                $how    The owner's way of meeting.
-	 *
-	 * @return string The channel.
-	 */
-	private static function channelOf(array $booker, string $how): string {
-		if ($how !== 'phone-or-video') {
-			return $how;
-		}
-
-		return (string)($booker['channel'] ?? '');
-	}//end channelOf()
 
 	/**
 	 * The owner behind a link, or null for a link nobody holds.
@@ -453,32 +370,6 @@ class BookingLinkService {
 
 		return null;
 	}//end offered()
-
-	/**
-	 * The text the booking carries in the owner's calendar.
-	 *
-	 * @param IL10N                 $l10n   The owner's translations.
-	 * @param array<string, string> $booker `name`, `email`, and optionally `subject` and `channel`
-	 *                                      (`phone`, `video`, `desk` or anything else for not said).
-	 *
-	 * @return string The description.
-	 *
-	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
-	 */
-	private static function description(IL10N $l10n, array $booker): string {
-		$lines = [$l10n->t('Booked through your booking link by %1$s (%2$s).', [$booker['name'], $booker['email']])];
-		$subject = mb_substr(trim((string)($booker['subject'] ?? '')), 0, self::SUBJECT_MAX);
-		if ($subject !== '') {
-			$lines[] = $l10n->t('About: %s', [$subject]);
-		}
-
-		$how = (new BookingLinkText(l10n: $l10n))->how(channel: (string)($booker['channel'] ?? ''));
-		if ($how !== '') {
-			$lines[] = $how;
-		}
-
-		return implode("\n", $lines);
-	}//end description()
 
 	/**
 	 * Midnight of the Monday of a day's week.
