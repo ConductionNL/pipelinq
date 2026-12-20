@@ -39,6 +39,7 @@ but records nothing.
 - **WHEN** a recipient's mail client loads the pixel with a valid token for a delivered `blastDelivery`
 - **THEN** the endpoint returns a 1×1 GIF and sets `openedAt` (only if unset) and transitions the delivery `status` to `opened`
 - **AND** the per-blast `totals.opened` is refreshed via `updateBlastTotals()`
+@e2e exclude covered by BlastTrackingControllerTest::testOpenWithValidTokenRecordsAndReturnsPixel and TrackingLinkServiceTest::testRecordOpenSetsOpenedAtAndUpdatesTotals and testRecordOpenIsIdempotent (phpunit): a valid token answers 200 with a non-empty image/gif and no-store and records the open; the service sets openedAt only when unset, moves the delivery to opened and refreshes the blast totals once (each mutation-checked); the controller and the service are separate tests, not one chain
 
 #### Scenario: Repeated opens do not double-count the first open
 
