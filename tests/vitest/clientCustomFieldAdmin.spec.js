@@ -67,6 +67,12 @@ describe('clientCustomFieldAdmin', () => {
 		expect(
 			fieldProblem({ label: 'A', type: 'text', maxLength: '5.5' }),
 		).toContain('1 to 1000')
+		expect(fieldProblem({ label: 'A', type: 'text', maxLength: ' 1000 ' })).toBe(
+			'',
+		)
+		expect(
+			fieldProblem({ label: 'A', type: 'text', maxLength: '1001' }),
+		).toContain('1 to 1000')
 		expect(
 			fieldProblem({ label: 'A', type: 'choice', options: 'Een' }),
 		).toContain('2 to 50')

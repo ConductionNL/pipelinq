@@ -78,18 +78,26 @@ export function fieldProblem(form) {
 		return 'Choose a type: text, choice, date or number.'
 	}
 	if (form.type === 'text') {
-		const max = String(form.maxLength ?? '').trim()
-		if (
-			max !== ''
-			&& (!/^\d+$/.test(max) || Number(max) < 1 || Number(max) > 1000)
-		) {
-			return 'The maximum length is a whole number from 1 to 1000.'
-		}
+		return maxLengthProblem(String(form.maxLength ?? '').trim())
 	}
 	if (form.type === 'choice') {
 		return optionsProblem(optionsOf(form.options))
 	}
 	return ''
+}
+
+/**
+ * @param {string} max The trimmed maximum length of a text field; '' for none.
+ * @return {string} The problem, or ''.
+ */
+function maxLengthProblem(max) {
+	if (
+		max === ''
+		|| (/^\d+$/.test(max) && Number(max) >= 1 && Number(max) <= 1000)
+	) {
+		return ''
+	}
+	return 'The maximum length is a whole number from 1 to 1000.'
 }
 
 /**
