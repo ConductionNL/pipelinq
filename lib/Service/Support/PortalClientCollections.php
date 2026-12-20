@@ -73,18 +73,7 @@ trait PortalClientCollections {
 			// with nothing to count is left out.
 			'lead' => self::CLIENT_REQUEST_LEAD,
 			// The words the ticket card shows for a field without a column.
-			'fieldConfigs' => [
-				'reference'       => ['label' => 'Nummer'],
-				'category'        => ['label' => 'Categorie', 'valueLabels' => self::CATEGORY_LABELS],
-				'handlerName'     => ['label' => 'Behandelaar'],
-				'reporterName'    => ['label' => 'Gemeld door'],
-				'description'     => ['label' => 'Omschrijving'],
-				'firstResponseAt' => ['label' => 'Eerste antwoord', 'format' => 'date'],
-				'customerMessage' => ['label' => 'Bericht aan de klant'],
-				'followerNames'   => ['label' => 'Volgers'],
-				// Rows of a title over one line (portaliq detail-link-rows); the portal routes each kind.
-				'relations'       => ['label' => 'Hoort bij', 'format' => 'links'],
-			],
+			'fieldConfigs' => self::CLIENT_REQUEST_FIELD_CONFIGS,
 			// The conversation on one ticket (board conduction/PtTicket):
 			// read only after the ticket is proven to be the organisation's.
 			'messages' => ['label' => 'Gesprek', 'provider' => 'requestMessages'],
@@ -95,6 +84,22 @@ trait PortalClientCollections {
 			'timeline' => ['label' => 'Tijdlijn', 'provider' => 'requestTimeline'],
 		];
 	}//end clientRequestsCollection()
+
+	/**
+	 * The words the ticket card shows for a field without a column (board conduction/PtTicket).
+	 */
+	private const CLIENT_REQUEST_FIELD_CONFIGS = [
+		'reference'       => ['label' => 'Nummer'],
+		'category'        => ['label' => 'Categorie', 'valueLabels' => self::CATEGORY_LABELS],
+		'handlerName'     => ['label' => 'Behandelaar'],
+		'reporterName'    => ['label' => 'Gemeld door'],
+		'description'     => ['label' => 'Omschrijving'],
+		'firstResponseAt' => ['label' => 'Eerste antwoord', 'format' => 'date'],
+		'customerMessage' => ['label' => 'Bericht aan de klant'],
+		'followerNames'   => ['label' => 'Volgers'],
+		// Rows of a title over one line (portaliq detail-link-rows); the portal routes each kind.
+		'relations'       => ['label' => 'Hoort bij', 'format' => 'links'],
+	];
 
 	/**
 	 * The fields of one ticket's card, in order (board conduction/PtTicket).
