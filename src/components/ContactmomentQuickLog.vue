@@ -143,14 +143,8 @@
 		</div>
 
 		<LinkedPartyCreateDialogs
-			:clientOpen="clientDialogOpen"
-			:contactOpen="contactDialogOpen"
-			:client="form.client"
-			:name="pendingName"
-			@clientCreated="onClientCreated"
-			@clientClose="closeClientDialog"
-			@contactCreated="onContactCreated"
-			@contactClose="closeContactDialog" />
+			v-bind="partyDialogProps"
+			v-on="partyDialogListeners" />
 
 		<!-- Request → ticket.parentTicket (a request-type ticket) -->
 		<div class="form-group">

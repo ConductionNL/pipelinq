@@ -270,14 +270,8 @@
 			@picked="onKvkCompanyPicked"
 			@close="kvkDialogOpen = false" />
 		<LinkedPartyCreateDialogs
-			:clientOpen="clientDialogOpen"
-			:contactOpen="contactDialogOpen"
-			:client="form.client"
-			:name="pendingName"
-			@clientCreated="onClientCreated"
-			@clientClose="closeClientDialog"
-			@contactCreated="onContactCreated"
-			@contactClose="closeContactDialog" />
+			v-bind="partyDialogProps"
+			v-on="partyDialogListeners" />
 
 		<!-- Pipeline + Stage row -->
 		<div v-if="!boardLayout || showMore" class="form-row rf-more">
