@@ -113,53 +113,125 @@ class TicketMunicipalityBackfillService {
 			return $counts;
 		}
 
-		try {
-			$municipalities = $this->municipalitiesByClient(rows: $this->read(register: $register, schema: $clients));
-			$rows           = $this->read(register: $register, schema: $tickets);
-		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: could not read clients or tickets for the municipality backfill', ['exception' => $e->getMessage()]);
+		$job = $this->readJob(scope: ['register' => $register, 'clients' => $clients, 'tickets' => $tickets]);
+		if ($job === null) {
 			$counts['status'] = 'read-failed';
 			return $counts;
 		}
 
-		$actingAdmin = $this->actingAdmin();
-		foreach ($rows as $ticket) {
-			$uuid         = self::idOf(row: $ticket);
-			$municipality = ($municipalities[self::reference(value: ($ticket['client'] ?? null))] ?? '');
-			if ($uuid === '' || $municipality === '' || self::reference(value: ($ticket['municipality'] ?? null)) !== '') {
-				$counts['skipped']++;
-				continue;
-			}
+		return $this->fillAll(job: $job, counts: $counts);
+	}//end backfillInScope()
 
-			// Checked at every write: a scope that ended part-way would let the rest be heard.
-			if ($this->silence->isActive() === false) {
+	/**
+	 * Read the clients' municipalities and the tickets, and find the admin the writes act as.
+	 *
+	 * @param array{register: string, clients: string, tickets: string} $scope The register and schemas.
+	 *
+	 * @return array<string, mixed>|null The scope with `municipalities`, `rows` and `admin`; null when a read failed.
+	 */
+	private function readJob(array $scope): array|null {
+		try {
+			$scope['municipalities'] = $this->municipalitiesByClient(rows: $this->read(register: $scope['register'], schema: $scope['clients']));
+			$scope['rows']           = $this->read(register: $scope['register'], schema: $scope['tickets']);
+		} catch (Throwable $e) {
+			$this->logger->warning('Pipelinq: could not read clients or tickets for the municipality backfill', ['exception' => $e->getMessage()]);
+			return null;
+		}
+
+		$scope['admin'] = $this->actingAdmin();
+		return $scope;
+	}//end readJob()
+
+	/**
+	 * Fill in every ticket of the job, stopping when the silent scope ends.
+	 *
+	 * @param array<string, mixed>                                          $job    The job readJob() made.
+	 * @param array{status: string, filled: int, skipped: int, failed: int} $counts The counts so far.
+	 *
+	 * @return array{status: string, filled: int, skipped: int, failed: int} The counts.
+	 */
+	private function fillAll(array $job, array $counts): array {
+		foreach ($job['rows'] as $ticket) {
+			$outcome = $this->fillOne(job: $job, ticket: $ticket);
+			if ($outcome === 'scope-inactive') {
 				$counts['status'] = 'scope-inactive';
 				break;
 			}
 
-			$payload = $ticket;
-			unset($payload['@self']);
-			$payload['municipality'] = $municipality;
-			try {
-				$this->objectService->saveObject(
-					object: $payload,
-					options: (new RegisterOptions(register: $register))->silentUpdate(
-						schema: $tickets,
-						uuid: $uuid,
-						actor: $actingAdmin
-					),
-					_rbac: false,
-					_multitenancy: false
-				);
-				$counts['filled']++;
-			} catch (Throwable $e) {
-				$counts['failed']++;
-				$this->logger->error('Pipelinq: could not fill in the municipality of a ticket', ['uuid' => $uuid, 'exception' => $e->getMessage()]);
-			}
-		}//end foreach
+			$counts[$outcome]++;
+		}
 
 		return $counts;
-	}//end backfillInScope()
+	}//end fillAll()
+
+	/**
+	 * Fill in one ticket's municipality from its client.
+	 *
+	 * @param array<string, mixed> $job    The job readJob() made.
+	 * @param array<string, mixed> $ticket The ticket.
+	 *
+	 * @return string 'filled', 'skipped', 'failed' or 'scope-inactive'.
+	 *
+	 * @psalm-return 'filled'|'skipped'|'failed'|'scope-inactive'
+	 */
+	private function fillOne(array $job, array $ticket): string {
+		$uuid         = self::idOf(row: $ticket);
+		$municipality = self::municipalityToFill(ticket: $ticket, municipalities: $job['municipalities']);
+		if ($uuid === '' || $municipality === '') {
+			return 'skipped';
+		}
+
+		// Checked at every write: a scope that ended part-way would let the rest be heard.
+		if ($this->silence->isActive() === false) {
+			return 'scope-inactive';
+		}
+
+		$payload = $ticket;
+		unset($payload['@self']);
+		$payload['municipality'] = $municipality;
+		return $this->saveTicket(job: $job, write: ['uuid' => $uuid, 'object' => $payload]);
+	}//end fillOne()
+
+	/**
+	 * Save one ticket silently, without access checks, as the acting admin.
+	 *
+	 * @param array<string, mixed>                               $job   The job readJob() made.
+	 * @param array{uuid: string, object: array<string, mixed>} $write The ticket's id and its new body.
+	 *
+	 * @return string 'filled' when saved, 'failed' when the save threw.
+	 *
+	 * @psalm-return 'filled'|'failed'
+	 */
+	private function saveTicket(array $job, array $write): string {
+		try {
+			$this->objectService->saveObject(
+				object: $write['object'],
+				options: (new RegisterOptions(register: $job['register']))->silentUpdate(schema: $job['tickets'], uuid: $write['uuid'], actor: $job['admin']),
+				_rbac: false,
+				_multitenancy: false
+			);
+			return 'filled';
+		} catch (Throwable $e) {
+			$this->logger->error('Pipelinq: could not fill in the municipality of a ticket', ['uuid' => $write['uuid'], 'exception' => $e->getMessage()]);
+			return 'failed';
+		}
+	}//end saveTicket()
+
+	/**
+	 * The municipality a ticket should get: its client's, unless the ticket already has one.
+	 *
+	 * @param array<string, mixed>  $ticket         The ticket.
+	 * @param array<string, string> $municipalities The municipality ids by client id.
+	 *
+	 * @return string The municipality id; empty when there is nothing to fill in.
+	 */
+	private static function municipalityToFill(array $ticket, array $municipalities): string {
+		if (self::reference(value: ($ticket['municipality'] ?? null)) !== '') {
+			return '';
+		}
+
+		return ($municipalities[self::reference(value: ($ticket['client'] ?? null))] ?? '');
+	}//end municipalityToFill()
 
 	/**
 	 * Every object of a schema, as arrays.
