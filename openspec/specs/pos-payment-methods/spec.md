@@ -46,6 +46,7 @@ this endpoint, and SHALL word its hint by the provider's type.
 provider is asked, because the reason is written to the reversal and read back in the tax audit trail.
 
 #### Scenario: No reason
+@e2e exclude covered by PosPaymentServiceTest::testRefundRequiresAReason and PosPaymentControllerTest::testRefundWithoutAReasonMaps422 (phpunit): a blank reason is refused with 'A reason is required to reverse a payment' before the transaction is even read, so nothing is reversed, and the controller answers that as 422 with the sentence
 
 - GIVEN a manager reverses a settled payment
 - WHEN the reason is empty
