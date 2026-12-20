@@ -226,6 +226,7 @@ After an install that wrote every component, pipelinq MUST record the item's slu
 - GIVEN a marketplace item whose only component is a lead
 - WHEN an administrator installs it
 - THEN nothing is written and the item is not recorded as installed
+@e2e exclude covered by StoreControllerTest::testARefusedInstallIsNotRecorded (phpunit): an install of a lead-only item reports success false and the install ledger is never asked to record it
 
 ### Requirement: An administrator publishes a template from local configuration
 
