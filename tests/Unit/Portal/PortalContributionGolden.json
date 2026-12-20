@@ -214,9 +214,15 @@
                     "reporterName": {
                         "label": "Gemeld door"
                     },
+                    "description": {
+                        "label": "Omschrijving"
+                    },
                     "firstResponseAt": {
                         "label": "Eerste antwoord",
                         "format": "date"
+                    },
+                    "customerMessage": {
+                        "label": "Bericht aan de klant"
                     },
                     "followerNames": {
                         "label": "Volgers"
