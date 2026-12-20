@@ -44,9 +44,11 @@ const CRITERIA = [
  * @spec openspec/specs/prospect-discovery/spec.md
  */
 function criteriaFacts(icp) {
-	return CRITERIA
-		.map((criterion) => ({ key: criterion.key, label: criterion.label, value: criterion.read(icp[criterion.key]) }))
-		.filter((fact) => fact.value !== '')
+	return CRITERIA.map((criterion) => ({
+		key: criterion.key,
+		label: criterion.label,
+		value: criterion.read(icp[criterion.key]),
+	})).filter((fact) => fact.value !== '')
 }
 
 /**
@@ -67,7 +69,11 @@ function trailingFacts(icp) {
 		})
 	}
 	if (joinedList(icp.keywords) !== '') {
-		facts.push({ key: 'keywords', label: 'Keywords', value: joinedList(icp.keywords) })
+		facts.push({
+			key: 'keywords',
+			label: 'Keywords',
+			value: joinedList(icp.keywords),
+		})
 	}
 	return facts
 }

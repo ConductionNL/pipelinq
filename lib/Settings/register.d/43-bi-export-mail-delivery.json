@@ -20,8 +20,8 @@
             "items": {
               "type": "object",
               "properties": {
-                "type": {"type": "string", "enum": ["user", "group"]},
-                "id": {"type": "string", "maxLength": 255}
+                "type": {"type": "string", "title": "Recipient type", "description": "Whether the recipient is a single Nextcloud user or a whole group.", "enum": ["user", "group"]},
+                "id": {"type": "string", "title": "Recipient", "description": "The Nextcloud user id or group id the mailed report goes to.", "maxLength": 255}
               },
               "required": ["type", "id"]
             }

@@ -20,18 +20,31 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const PAGES = {
-	'src/manifest.json': ['TicketDetail', 'ContactDetail', 'LeadDetail', 'TaskDetail', 'CashShiftDetail', 'ZReportDetail', 'PosTransactionDetail'],
+	'src/manifest.json': [
+		'TicketDetail',
+		'ContactDetail',
+		'LeadDetail',
+		'TaskDetail',
+		'CashShiftDetail',
+		'ZReportDetail',
+		'PosTransactionDetail',
+	],
 	'src/manifest.d/78-social-publishing.json': ['SocialPostDetail'],
 	'src/manifest.d/80-appointment-booking-admin.json': ['BookingDetail'],
 	'src/manifest.d/83-programmes.json': ['ProgrammeDetail'],
 	'src/manifest.d/96-contracts.json': ['ContractDetail'],
 }
-const cases = Object.entries(PAGES).flatMap(([file, ids]) => ids.map((id) => [id, read(file).pages.find((page) => page.id === id).config]))
+const cases = Object.entries(PAGES).flatMap(([file, ids]) =>
+	ids.map((id) => [id, read(file).pages.find((page) => page.id === id).config]),
+)
 
 describe('detail page grid cells fit their content', () => {
-	it.each(cases)('%s sizes every grid cell to its content on 1px rows', (_id, config) => {
-		expect(config.gridFloat).toBe(false)
-		expect(config.layout.length).toBeGreaterThan(0)
-		config.layout.forEach((item) => expect(item.sizeToContent).toBe(true))
-	})
+	it.each(cases)(
+		'%s sizes every grid cell to its content on 1px rows',
+		(_id, config) => {
+			expect(config.gridFloat).toBe(false)
+			expect(config.layout.length).toBeGreaterThan(0)
+			config.layout.forEach((item) => expect(item.sizeToContent).toBe(true))
+		},
+	)
 })

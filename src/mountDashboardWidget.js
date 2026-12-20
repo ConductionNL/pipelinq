@@ -32,7 +32,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
 
-import { catalogueUrl as catalogueUrlNextTo, onDemandCatalogue } from './l10nOnDemand.js'
+import {
+	catalogueUrl as catalogueUrlNextTo,
+	onDemandCatalogue,
+} from './l10nOnDemand.js'
 
 /**
  * The `v` cache key the entry script was served with, for the stylesheet link.
@@ -82,13 +85,28 @@ export const loadTranslations = onDemandCatalogue('pipelinq', ownScript)
  */
 export function registerDashboardWidget(widgetId, loadComponent) {
 	OCA.Dashboard.register(widgetId, (el, { widget }) => {
-		const component = typeof loadComponent === 'function'
-			? Promise.resolve(loadComponent()).then((module) => (module && module.default) || module)
-			: Promise.resolve(loadComponent)
-		return Promise.all([import(/* webpackChunkName: "dashboard-widget-app" */ './dashboardWidgetApp.js'), component, loadTranslations()])
-			.then(([app, Component]) => app.mountWidget(el, Component, widget.title, version))
+		const component =
+			typeof loadComponent === 'function'
+				? Promise.resolve(loadComponent()).then(
+						(module) => (module && module.default) || module,
+					)
+				: Promise.resolve(loadComponent)
+		return Promise.all([
+			import(
+				/* webpackChunkName: "dashboard-widget-app" */ './dashboardWidgetApp.js'
+			),
+			component,
+			loadTranslations(),
+		])
+			.then(([app, Component]) =>
+				app.mountWidget(el, Component, widget.title, version),
+			)
 			.catch((error) => {
-				console.error('[pipelinq] dashboard widget failed to load', widgetId, error)
+				console.error(
+					'[pipelinq] dashboard widget failed to load',
+					widgetId,
+					error,
+				)
 			})
 	})
 }

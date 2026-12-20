@@ -19,11 +19,30 @@ beforeEach(() => {
 describe('settings store plain getters', () => {
 	it('mirror the state', () => {
 		const store = useSettingsStore()
-		expect([store.isLoading, store.getError, store.isInitialized, store.getConfig, store.hasOpenRegisters, store.getIsAdmin])
-			.toEqual([false, null, false, null, false, false])
-		store.$patch({ loading: true, error: 'boom', initialized: true, config: { a: 1 }, openRegisters: true, isAdmin: true })
-		expect([store.isLoading, store.getError, store.isInitialized, store.getConfig, store.hasOpenRegisters, store.getIsAdmin])
-			.toEqual([true, 'boom', true, { a: 1 }, true, true])
+		expect([
+			store.isLoading,
+			store.getError,
+			store.isInitialized,
+			store.getConfig,
+			store.hasOpenRegisters,
+			store.getIsAdmin,
+		]).toEqual([false, null, false, null, false, false])
+		store.$patch({
+			loading: true,
+			error: 'boom',
+			initialized: true,
+			config: { a: 1 },
+			openRegisters: true,
+			isAdmin: true,
+		})
+		expect([
+			store.isLoading,
+			store.getError,
+			store.isInitialized,
+			store.getConfig,
+			store.hasOpenRegisters,
+			store.getIsAdmin,
+		]).toEqual([true, 'boom', true, { a: 1 }, true, true])
 	})
 })
 
@@ -34,7 +53,11 @@ describe('getComplaintSlaHours', () => {
 
 	it('reads complaint_sla_<category> as whole hours', () => {
 		const store = useSettingsStore()
-		store.config = { complaint_sla_service: '48', complaint_sla_billing: 12, complaint_sla_delivery: '7.9h' }
+		store.config = {
+			complaint_sla_service: '48',
+			complaint_sla_billing: 12,
+			complaint_sla_delivery: '7.9h',
+		}
 		expect(store.getComplaintSlaHours('service')).toBe(48)
 		expect(store.getComplaintSlaHours('billing')).toBe(12)
 		expect(store.getComplaintSlaHours('delivery')).toBe(7)
@@ -61,9 +84,12 @@ describe('getLeadStaleThresholdDays', () => {
 		expect(store.getLeadStaleThresholdDays).toBe(1)
 	})
 
-	it.each([['0'], ['-3'], ['never'], [undefined], [null]])('falls back to 14 for %s', (value) => {
-		const store = useSettingsStore()
-		store.config = { lead_stale_threshold_days: value }
-		expect(store.getLeadStaleThresholdDays).toBe(14)
-	})
+	it.each([['0'], ['-3'], ['never'], [undefined], [null]])(
+		'falls back to 14 for %s',
+		(value) => {
+			const store = useSettingsStore()
+			store.config = { lead_stale_threshold_days: value }
+			expect(store.getLeadStaleThresholdDays).toBe(14)
+		},
+	)
 })

@@ -8,7 +8,10 @@
  * @spec openspec/changes/archive/2026-11-28-contact-moments-keep-draft/tasks.md#task-1.2
  */
 import { describe, expect, it } from 'vitest'
-import { isDraftFormEmpty, pickDraft } from '../../src/services/contactMomentDraft.js'
+import {
+	isDraftFormEmpty,
+	pickDraft,
+} from '../../src/services/contactMomentDraft.js'
 
 describe('isDraftFormEmpty', () => {
 	it('calls no form empty', () => {
@@ -27,9 +30,15 @@ describe('isDraftFormEmpty', () => {
 	it('counts a pick that differs from its preset', () => {
 		for (const key of ['channel', 'direction', 'outcome', 'contact']) {
 			expect(isDraftFormEmpty({ [key]: 'a' })).toBe(false)
-			expect(isDraftFormEmpty({ [key]: 'a' }, { defaults: { [key]: 'a' } })).toBe(true)
-			expect(isDraftFormEmpty({ [key]: 'a' }, { defaults: { [key]: 'b' } })).toBe(false)
-			expect(isDraftFormEmpty({ [key]: '' }, { defaults: { [key]: 'b' } })).toBe(true)
+			expect(
+				isDraftFormEmpty({ [key]: 'a' }, { defaults: { [key]: 'a' } }),
+			).toBe(true)
+			expect(
+				isDraftFormEmpty({ [key]: 'a' }, { defaults: { [key]: 'b' } }),
+			).toBe(false)
+			expect(
+				isDraftFormEmpty({ [key]: '' }, { defaults: { [key]: 'b' } }),
+			).toBe(true)
 		}
 	})
 
@@ -38,9 +47,18 @@ describe('isDraftFormEmpty', () => {
 		expect(isDraftFormEmpty({ client: 'c' }, { clientId: 'c' })).toBe(true)
 		expect(isDraftFormEmpty({ client: 'd' }, { clientId: 'c' })).toBe(false)
 		expect(isDraftFormEmpty({ parentTicket: 'r' })).toBe(false)
-		expect(isDraftFormEmpty({ parentTicket: 'r' }, { requestId: 'r' })).toBe(true)
-		expect(isDraftFormEmpty({ parentTicket: 'q' }, { requestId: 'r' })).toBe(false)
-		expect(isDraftFormEmpty({ client: '', parentTicket: null }, { clientId: 'c', requestId: 'r' })).toBe(true)
+		expect(isDraftFormEmpty({ parentTicket: 'r' }, { requestId: 'r' })).toBe(
+			true,
+		)
+		expect(isDraftFormEmpty({ parentTicket: 'q' }, { requestId: 'r' })).toBe(
+			false,
+		)
+		expect(
+			isDraftFormEmpty(
+				{ client: '', parentTicket: null },
+				{ clientId: 'c', requestId: 'r' },
+			),
+		).toBe(true)
 	})
 })
 
@@ -51,16 +69,25 @@ describe('pickDraft', () => {
 		ticketType: 'interaction',
 		client: 'c',
 		parentTicket: null,
-		'@self': { status: 'draft', owner: 'me', updated: '2026-11-09T12:00:00Z', ...self },
+		'@self': {
+			status: 'draft',
+			owner: 'me',
+			updated: '2026-11-09T12:00:00Z',
+			...self,
+		},
 		...extra,
 	})
 
 	it('reads no drafts as none', () => {
-		expect(pickDraft(null, { author: 'me', clientId: 'c', requestId: null, now })).toBe(null)
-		expect(pickDraft([], { author: 'me', clientId: 'c', requestId: null, now })).toBe(null)
+		expect(
+			pickDraft(null, { author: 'me', clientId: 'c', requestId: null, now }),
+		).toBe(null)
+		expect(
+			pickDraft([], { author: 'me', clientId: 'c', requestId: null, now }),
+		).toBe(null)
 	})
 
-	it('skips what is not the author\'s own contact moment draft', () => {
+	it("skips what is not the author's own contact moment draft", () => {
 		const drafts = [
 			null,
 			{ id: 'no-self', ticketType: 'interaction', client: 'c' },
@@ -68,7 +95,9 @@ describe('pickDraft', () => {
 			draft('colleague', {}, { owner: 'you' }),
 			draft('request', { ticketType: 'request' }),
 		]
-		expect(pickDraft(drafts, { author: 'me', clientId: 'c', requestId: null, now })).toBe(null)
+		expect(
+			pickDraft(drafts, { author: 'me', clientId: 'c', requestId: null, now }),
+		).toBe(null)
 	})
 
 	it('skips drafts without a readable date or older than seven days, and falls back to the created date', () => {
@@ -78,7 +107,10 @@ describe('pickDraft', () => {
 			draft('old', {}, { updated: '2026-11-02T11:59:00Z' }),
 			draft('created', {}, { updated: '', created: '2026-11-03T12:00:00Z' }),
 		]
-		expect(pickDraft(drafts, { author: 'me', clientId: 'c', requestId: null, now })?.id).toBe('created')
+		expect(
+			pickDraft(drafts, { author: 'me', clientId: 'c', requestId: null, now })
+				?.id,
+		).toBe('created')
 	})
 
 	it('matches on client and request, and on the request alone without a client in the context', () => {
@@ -87,11 +119,33 @@ describe('pickDraft', () => {
 			draft('no-client', { client: undefined }),
 			draft('on-request', { parentTicket: 'r' }),
 		]
-		expect(pickDraft(drafts, { author: 'me', clientId: 'c', requestId: null, now })).toBe(null)
-		expect(pickDraft(drafts, { author: 'me', clientId: null, requestId: null, now })?.id).toBe('no-client')
-		expect(pickDraft(drafts, { author: 'me', clientId: '', requestId: null, now })?.id).toBe('no-client')
-		expect(pickDraft(drafts, { author: 'me', clientId: undefined, requestId: 'r', now })?.id).toBe('on-request')
-		expect(pickDraft(drafts, { author: 'me', clientId: undefined, requestId: undefined, now })?.id).toBe('other-client')
+		expect(
+			pickDraft(drafts, { author: 'me', clientId: 'c', requestId: null, now }),
+		).toBe(null)
+		expect(
+			pickDraft(drafts, { author: 'me', clientId: null, requestId: null, now })
+				?.id,
+		).toBe('no-client')
+		expect(
+			pickDraft(drafts, { author: 'me', clientId: '', requestId: null, now })
+				?.id,
+		).toBe('no-client')
+		expect(
+			pickDraft(drafts, {
+				author: 'me',
+				clientId: undefined,
+				requestId: 'r',
+				now,
+			})?.id,
+		).toBe('on-request')
+		expect(
+			pickDraft(drafts, {
+				author: 'me',
+				clientId: undefined,
+				requestId: undefined,
+				now,
+			})?.id,
+		).toBe('other-client')
 	})
 
 	it('offers the newest match', () => {
@@ -100,11 +154,16 @@ describe('pickDraft', () => {
 			draft('newest', {}, { updated: '2026-11-10T11:00:00Z' }),
 			draft('middle', {}, { updated: '2026-11-09T12:00:00Z' }),
 		]
-		expect(pickDraft(drafts, { author: 'me', clientId: 'c', requestId: null, now })?.id).toBe('newest')
+		expect(
+			pickDraft(drafts, { author: 'me', clientId: 'c', requestId: null, now })
+				?.id,
+		).toBe('newest')
 	})
 
 	it('measures the age from the current time without a now', () => {
 		const fresh = draft('fresh', {}, { updated: new Date().toISOString() })
-		expect(pickDraft([fresh], { author: 'me', clientId: 'c', requestId: null })?.id).toBe('fresh')
+		expect(
+			pickDraft([fresh], { author: 'me', clientId: 'c', requestId: null })?.id,
+		).toBe('fresh')
 	})
 })

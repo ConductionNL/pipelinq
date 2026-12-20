@@ -36,6 +36,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -76,6 +77,7 @@ class TaskAssignedListener implements IEventListener {
 	 *
 	 * @return void
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false) {
 			return;
@@ -93,10 +95,15 @@ class TaskAssignedListener implements IEventListener {
 			return;
 		}
 
+		$deadline = '';
+		if (is_string($data['deadline'] ?? null) === true) {
+			$deadline = $data['deadline'];
+		}
+
 		$this->notifications->notifyTaskAssigned(
 			task: [
 				'title'    => $this->text(value: $data['subject'] ?? ''),
-				'deadline' => is_string($data['deadline'] ?? null) === true ? $data['deadline'] : '',
+				'deadline' => $deadline,
 				'client'   => $this->clientName(clientId: $data['clientId'] ?? ''),
 			],
 			assigneeUserId: $assignee,
@@ -124,7 +131,11 @@ class TaskAssignedListener implements IEventListener {
 			$value = array_values(array_filter($value, 'is_scalar'))[0] ?? '';
 		}
 
-		return is_scalar($value) === true ? (string)$value : '';
+		if (is_scalar($value) === true) {
+			return (string)$value;
+		}
+
+		return '';
 	}//end text()
 
 	/**

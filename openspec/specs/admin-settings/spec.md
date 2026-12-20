@@ -45,6 +45,7 @@ The system MUST register a settings page in the Nextcloud admin panel under "Adm
 - AND sections 3-7 MUST only render when the register is configured (`config.register` is non-empty)
 
 #### Scenario: Non-admin user can read settings via API
+@e2e exclude covered by SettingsReadContractTest::testANonAdminReadsTheConfigAndIsToldItIsNoAdmin (phpunit): index() carries #[NoAdminRequired] and answers a non-admin the config with isAdmin false and openRegisters true/false.
 - GIVEN a regular (non-admin) Nextcloud user
 - WHEN they call `GET /api/settings`
 - THEN the system MUST return the current config (register IDs, schema IDs) because the endpoint is annotated `@NoAdminRequired`
@@ -118,6 +119,7 @@ persist a per-schema allowed-groups map (`objecten_access_*`) or MCP server cred
 - AND MCP server access MUST be configured in OpenRegister
 
 #### Scenario: Settings read payload excludes the removed maps
+@e2e exclude covered by SettingsReadContractTest::testTheReadCarriesNoneOfTheRemovedMaps (phpunit): the admin's GET /api/settings answer has no objectenAccess, mcpConfig, apiTokens or oauthConfig key.
 - GIVEN an admin user calls `GET /api/settings`
 - THEN the response MUST NOT include an `objectenAccess` key
 - AND the response MUST NOT include an `mcpConfig` key
@@ -125,6 +127,7 @@ persist a per-schema allowed-groups map (`objecten_access_*`) or MCP server cred
 - AND the response MUST NOT include an `oauthConfig` key
 
 #### Scenario: Removed endpoints are not routed
+@e2e exclude covered by SettingsReadContractTest::testTheObjectenAccessAndMcpEndpointsAreGone (phpunit): the evaluated route table has no settings#getObjectenAccess/saveObjectenAccess/saveMcp and SettingsController defines none of them.
 - GIVEN the Pipelinq routing table
 - THEN there MUST be no route named `settings#getObjectenAccess`, `settings#saveObjectenAccess`, or `settings#saveMcp`
 - AND `SettingsController` MUST NOT define `getObjectenAccess`, `saveObjectenAccess`, or `saveMcp`
@@ -148,6 +151,7 @@ as Pipelinq application config. The `ApiAuthService` class MUST NOT exist.
 - AND API consumer credentials MUST be managed in OpenRegister via `/api/consumers`
 
 #### Scenario: Removed token + OAuth endpoints are not routed
+@e2e exclude covered by SettingsReadContractTest::testTheTokenAndOauthEndpointsAreGone (phpunit): no listTokens/generateToken/revokeToken/saveOAuth route or controller method, and ApiAuthService does not exist.
 - GIVEN the Pipelinq routing table
 - THEN there MUST be no route named `settings#listTokens`, `settings#generateToken`, `settings#revokeToken`, or `settings#saveOAuth`
 - AND `SettingsController` MUST NOT define `listTokens`, `generateToken`, `revokeToken`, or `saveOAuth`
@@ -166,6 +170,7 @@ The admin settings page MUST display version information about the Pipelinq inst
   - A support footer with links to `support@conduction.nl` and `sales@conduction.nl` for SLA inquiries
 
 #### Scenario: Version passed from backend
+@e2e exclude covered by AdminSettingsFormTest::testTheFormProvidesVersionMenuAndDetectedIntegrations (phpunit): getForm reads the version from IAppManager::getAppVersion('pipelinq') and provides it as initial state (3.4.5 in the test).
 - GIVEN `AdminSettings::getForm()` is called
 - THEN the TemplateResponse MUST include the app version via `$this->appManager->getAppVersion(Application::APP_ID)`
 - AND the version MUST be available to the Vue component as a data attribute on the `#pipelinq-settings` element
@@ -260,6 +265,7 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 - AND the pipeline list MUST refresh via `objectStore.fetchCollection('pipeline', { _limit: 100 })`
 
 #### Scenario: Create pipeline -- title required
+@e2e exclude covered by pipelineFormDialogFields.spec.js 'shows the missing title on the field and refuses to save' (vitest): a blank title shows 'Pipeline title is required' on the field and disables Save; pipelineAndCampaignForms.spec.js also asserts errors and isValid.
 - GIVEN the admin is creating a new pipeline
 - WHEN they attempt to save without entering a title
 - THEN the PipelineForm MUST display a validation error: "Pipeline title is required" via the `errors.title` computed property
@@ -267,6 +273,7 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 - AND the pipeline MUST NOT be created
 
 #### Scenario: Create pipeline -- at least one stage required
+@e2e exclude covered by tests/vitest/pipelineFormDialogFields.spec.js 'starts a new pipeline without stages and adds one with its button' (vitest): a new pipeline shows 'No stages yet. Add at least one stage.' and Create stays disabled until a named stage is added
 - GIVEN the admin is creating a new pipeline with no stages added
 - WHEN they attempt to save
 - THEN the Save/Create button MUST be disabled because `isValid` requires `form.stages.length > 0`
@@ -288,6 +295,7 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 - AND upon confirmation, the pipeline MUST be deleted via `objectStore.deleteObject('pipeline', id)` and the list MUST refresh
 
 #### Scenario: Delete default pipeline -- prevented
+@e2e exclude covered by pipelineManagerRules.spec.js 'refuses to delete the default pipeline' (vitest): deleting the default shows 'Cannot delete the default pipeline. Set another pipeline as default first.' and opens no dialog.
 - GIVEN the "Sales Pipeline" is marked as default
 - WHEN the admin attempts to delete it
 - THEN the system MUST prevent deletion immediately (before showing the dialog)
@@ -319,6 +327,7 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 - THEN a new stage MUST be appended with `order` set to `maxOrder + 1`, empty name, null probability, `isClosed: false`, `isWon: false`, and no color
 
 #### Scenario: Add stage -- name required
+@e2e exclude covered by tests/vitest/pipelineStageErrors.spec.js 'names what is wrong with each stage, and null for a stage that is fine' and tests/vitest/pipelineFormDialogFields.spec.js 'starts a new pipeline without stages and adds one with its button' (vitest): stageErrors gives name 'Stage name is required' for an empty or blank stage name, and Create stays disabled while a stage has no name
 - GIVEN the admin has added a stage with an empty name
 - WHEN they attempt to save the pipeline
 - THEN the `stageErrors` computed MUST produce `name: "Stage name is required"` for that stage
@@ -344,12 +353,14 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 - AND `recomputeOrders()` MUST re-number remaining stages to: New (0), Qualified (1)
 
 #### Scenario: Stage validation -- at least one non-closed stage
+@e2e exclude covered by pipelineFormDialogFields.spec.js 'removes a stage and refuses a pipeline whose stages are all closed' (vitest): with only closed stages left the form shows 'Pipeline must have at least one non-closed stage' and disables Save.
 - GIVEN a pipeline with stages: "Active" (isClosed=false) and "Done" (isClosed=true)
 - WHEN the admin sets "Active" to isClosed=true
 - THEN the `errors.stages` computed MUST produce: "Pipeline must have at least one non-closed stage"
 - AND the Save button MUST be disabled
 
 #### Scenario: Stage validation -- isWon requires isClosed
+@e2e exclude covered by pipelineStageErrors.spec.js 'names what is wrong with each stage, and null for a stage that is fine' (vitest): a Won stage that is not closed gets 'A Won stage must also be marked as Closed', a closed one gets none.
 - GIVEN a stage with `isClosed=false`
 - WHEN the admin attempts to set `isWon=true`
 - THEN the isWon switch MUST be disabled (`:disabled="!stage.isClosed"`)
@@ -389,6 +400,7 @@ The PipelineForm MUST allow administrators to configure property mappings that d
 The admin settings MUST allow selecting one pipeline as the default. The default pipeline is used when creating new leads or requests that are not explicitly assigned to a pipeline.
 
 #### Scenario: Set default pipeline
+@e2e exclude covered by pipelineManagerRules.spec.js 'moves the default to the saved pipeline, turning the others off' (vitest): saving p2 as default first saves p1 with isDefault false, then p2 with isDefault true.
 - GIVEN pipelines "Sales Pipeline" (default) and "Service Pipeline" exist
 - WHEN the admin edits "Service Pipeline" and sets `isDefault=true`
 - THEN `PipelineManager.onSave()` MUST iterate all other pipelines that have `isDefault=true` and save them with `isDefault: false` via `objectStore.saveObject()`
@@ -401,11 +413,13 @@ The admin settings MUST allow selecting one pipeline as the default. The default
 - AND other pipelines MUST NOT display this indicator
 
 #### Scenario: First pipeline auto-becomes default
+@e2e exclude covered by pipelineManagerRules.spec.js 'makes the first pipeline the default' (vitest): saving a pipeline when none exist stores it with isDefault true.
 - GIVEN no pipelines exist (or only one which is being created)
 - WHEN the admin creates the first pipeline
 - THEN `PipelineManager.onSave()` MUST automatically set `isDefault: true` on the new pipeline
 
 #### Scenario: Cannot unset default without replacement
+@e2e exclude covered by pipelineManagerRules.spec.js 'keeps the only default a default, and says why' (vitest): unchecking the only default is re-saved as isDefault true with the error 'At least one pipeline must be set as default'.
 - GIVEN "Sales Pipeline" is the only default pipeline
 - WHEN the admin edits it and unchecks the "Default pipeline" switch
 - THEN `PipelineManager.onSave()` MUST detect no other defaults exist
@@ -574,6 +588,7 @@ When Pipelinq is installed for the first time, the system MUST create default pi
 - AND existing pipelines and stages MUST NOT be modified
 
 #### Scenario: Repair step handles missing OpenRegister
+@e2e exclude covered by InitializeSettingsTest::testWithoutOpenRegister (phpunit): without openregister the step outputs the skipping-import warning, advances the counter and finishes.
 - GIVEN OpenRegister is not installed
 - WHEN the repair step runs
 - THEN `InitializeSettings::run()` MUST output a warning: "OpenRegister app is not installed -- skipping configuration import"
@@ -604,6 +619,7 @@ Each user MUST be able to configure their notification preferences via a per-use
 - AND the toggle MUST show a loading state while saving
 
 #### Scenario: User settings persist per user
+@e2e exclude covered by SettingsServiceConfigScopeTest::testUserSettingsAreKeptPerUser (phpunit): user A's notify_assignments false reads back false for A while user B reads the default true.
 - GIVEN user A has `notify_assignments: false` and user B has the default `notify_assignments: true`
 - WHEN each user fetches their settings via `GET /apps/pipelinq/api/user/settings`
 - THEN user A MUST receive `notify_assignments: false`
@@ -632,6 +648,7 @@ All admin settings MUST be persisted via `OCP\IAppConfig` and survive app update
 - AND the repair step MUST only ensure defaults exist without overwriting customs
 
 #### Scenario: User settings persist via IConfig
+@e2e exclude covered by SettingsServiceConfigScopeTest::testUserSettingsLiveInTheUserConfig (phpunit): a preference is written via IConfig::setUserValue under pipelinq and a fresh service reads it back via getUserValue.
 - GIVEN a user has modified notification preferences
 - WHEN the server restarts
 - THEN user preferences MUST be preserved via `IConfig::getUserValue()` / `IConfig::setUserValue()`
@@ -685,6 +702,7 @@ The admin settings page MUST comply with WCAG AA accessibility standards for all
 Pipelinq SHALL hand approved hours (WIP), approved expenses (AP) and the till's day totals (the POS-day journal raise) to Shillinq only when the Shillinq app is installed on the same server, and SHALL reach it internally through OpenRegister. The admin settings page and the setup wizard SHALL NOT ask for a Shillinq webhook URL. The Shillinq options section SHALL only show when Shillinq is installed; otherwise the Detected integrations card SHALL say Shillinq is not installed.
 
 #### Scenario: Shillinq installed, no address typed
+@e2e exclude covered by ShillinqWipServiceTest::testDispatchesWhenShillinqIsInstalled (phpunit): with Shillinq installed and no URL configured an approved time entry dispatches the time-approved event.
 
 - GIVEN the Shillinq app is installed
 - WHEN a time entry or an expense is approved
@@ -756,6 +774,7 @@ No admin settings or diagnostics component SHALL be mounted by the app's vue-rou
 Deleting a skill or an agent profile SHALL ask in CnDeleteDialog, which names the row, and SHALL say in the dialog whether the delete worked. The page SHALL NOT use the browser's `confirm()`.
 
 #### Scenario: Deleting a skill
+@e2e exclude covered by tests/vitest/adminDeleteDialog.spec.js 'asks in a dialog before deleting a skill, and deletes on its confirm' (vitest): Delete on 'Parking' opens a CnDeleteDialog naming it, no window.confirm, and only the dialog's confirm calls deleteSkill('s1')
 
 - WHEN the administrator presses Delete on the skill "Parking"
 - THEN a dialog asks to delete "Parking", and only its confirm button deletes it
@@ -844,6 +863,7 @@ no other entry SHALL be.
 - **AND** it SHALL read Not configured with the message to pick a platform and test it
 
 #### Scenario: Every settings link lands on something that exists
+@e2e exclude covered by ConnectionsDeclarationTest::testEverySettingsLinkLandsOnSomethingThatExists (phpunit): every settingsUrl in connections.json resolves to an existing section id or a declared manifest route.
 
 - **GIVEN** the declaration
 - **WHEN** a row carries a `settingsUrl`
@@ -922,6 +942,7 @@ it, whether integriq is absent or its listener throws. Pipelinq SHALL NOT write
 - **AND** a network the broker ships as a preview SHALL read Limited
 
 #### Scenario: A preview network reports Limited, not Not available
+@e2e exclude covered by ConnectionReportServiceTest::testAPreviewNetworkReportsLimitedWithWhatWorksAndWhatDoesNot (phpunit): a Bluesky preview sends one social-bluesky report with status limited and a message that an account connects and a post may still be refused.
 
 - **GIVEN** the credential broker ships Bluesky as a preview
 - **WHEN** the Social accounts list loads
@@ -929,6 +950,7 @@ it, whether integriq is absent or its listener throws. Pipelinq SHALL NOT write
 - **AND** its message SHALL say an account connects and the network may still refuse a post
 
 #### Scenario: Without integriq nothing is sent and nothing breaks
+@e2e exclude covered by ConnectionReportServiceTest::testWithoutIntegriqNothingIsSentOrLogged (phpunit): without the integriq event class no event is dispatched, no warning is logged and the CTI report returns false without throwing.
 
 - **GIVEN** integriq is not installed
 - **WHEN** the admin runs the CTI Test connection
@@ -1060,28 +1082,33 @@ The following REQ was drafted via `/opsx-reverse-spec` from observed behavior of
 `SettingsService` MUST expose a pair of generic accessors — `getConfigValue(key, default='')` and `setConfigValue(key, value)` — that wrap `IAppConfig::getValueString()` / `setValueString()` scoped to `Application::APP_ID` (`pipelinq`). All other Pipelinq services (e.g. `ProspectDiscoveryService`) MUST read and write app-scoped configuration through these accessors rather than calling `IAppConfig` directly with a hardcoded app id, so that the app-id binding has a single source of truth.
 
 #### Scenario: Get returns the stored value
+@e2e exclude covered by SettingsServiceConfigScopeTest::testGetReturnsTheStoredValue (phpunit): getConfigValue('register') returns the stored 42 and reads only under app id pipelinq.
 - GIVEN the key `register` has been previously written with value `"42"`
 - WHEN a caller invokes `getConfigValue(key: 'register')`
 - THEN the returned value MUST be `"42"`
 - AND `IAppConfig::getValueString()` MUST have been called with app id `pipelinq`
 
 #### Scenario: Get returns the supplied default when key is unset
+@e2e exclude covered by SettingsServiceConfigScopeTest::testAnUnsetKeyAnswersTheDefault (phpunit): an unset client_schema answers the supplied default fallback.
 - GIVEN no value has been stored for the key `client_schema`
 - WHEN a caller invokes `getConfigValue(key: 'client_schema', default: 'fallback')`
 - THEN the returned value MUST be `"fallback"`
 
 #### Scenario: Get returns empty string when default omitted and key is unset
+@e2e exclude covered by SettingsServiceConfigScopeTest::testAnUnsetKeyAnswersTheDefault (phpunit): an unset key without a default answers the empty string.
 - GIVEN no value has been stored for the key `unknown_key`
 - WHEN a caller invokes `getConfigValue(key: 'unknown_key')`
 - THEN the returned value MUST be `""` (empty string — the default-default)
 
 #### Scenario: Set persists the value scoped to APP_ID
+@e2e exclude covered by SettingsServiceConfigScopeTest::testSetPersistsUnderThePipelinqAppId (phpunit): setConfigValue stores lead_schema under app id pipelinq only and getConfigValue reads lead-42 back.
 - GIVEN a caller invokes `setConfigValue(key: 'lead_schema', value: 'lead-42')`
 - WHEN a subsequent reader invokes `getConfigValue(key: 'lead_schema')`
 - THEN the returned value MUST be `"lead-42"`
 - AND `IAppConfig::setValueString()` MUST have been called with app id `pipelinq`
 
 #### Scenario: Other apps' config is not affected
+@e2e exclude covered by SettingsServiceConfigScopeTest::testAnotherAppsKeyIsNotTouched (phpunit): setting register for pipelinq leaves another app's register at 77.
 - GIVEN another Nextcloud app has a key `register` with value `"77"` set under its own app id
 - WHEN a Pipelinq caller invokes `setConfigValue(key: 'register', value: 'new-value')`
 - THEN only the Pipelinq-scoped `register` MUST change

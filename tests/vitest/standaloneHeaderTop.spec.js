@@ -18,12 +18,15 @@ const views = {
 	'.forecast-dashboard': 'src/views/forecast/ForecastDashboard.vue',
 }
 
-describe('a custom view\'s page header top', () => {
-	it.each(Object.entries(views))('%s starts its header 28px down, 28px in', (selector, file) => {
-		const source = readFileSync(resolve(__dirname, '../..', file), 'utf8')
-		const style = source.slice(source.indexOf('<style'))
-		const at = style.indexOf(`${selector} {`)
-		const rule = style.slice(at, style.indexOf('}', at))
-		expect(rule).toContain('padding: 28px 28px 24px')
-	})
+describe("a custom view's page header top", () => {
+	it.each(Object.entries(views))(
+		'%s starts its header 28px down, 28px in',
+		(selector, file) => {
+			const source = readFileSync(resolve(__dirname, '../..', file), 'utf8')
+			const style = source.slice(source.indexOf('<style'))
+			const at = style.indexOf(`${selector} {`)
+			const rule = style.slice(at, style.indexOf('}', at))
+			expect(rule).toContain('padding: 28px 28px 24px')
+		},
+	)
 })

@@ -50,7 +50,9 @@ function el(tag, props = {}, children = []) {
  * @return {string}
  */
 export function initialsOf(name) {
-	const words = String(name ?? '').split(/\s+/).filter((word) => /^\p{L}/u.test(word))
+	const words = String(name ?? '')
+		.split(/\s+/)
+		.filter((word) => /^\p{L}/u.test(word))
 	if (words.length === 0) {
 		return '?'
 	}
@@ -83,7 +85,13 @@ export function recordUrl(appUrl, record) {
  * @param {(ms: number) => Promise<void>} [options.wait] Resolves after the given ms (the login flow's poll pause).
  * @return {{start: () => Promise<void>}}
  */
-export function createPane({ root, office, fetch, urls, wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)) }) {
+export function createPane({
+	root,
+	office,
+	fetch,
+	urls,
+	wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+}) {
 	const settings = office.context.roamingSettings
 	let mail = null
 	let api = null
@@ -100,8 +108,15 @@ export function createPane({ root, office, fetch, urls, wait = (ms) => new Promi
 			? t('pipelinq', 'Signed in as {name}', { name: signedInAs })
 			: t('pipelinq', 'Not signed in')
 		const bar = el('header', { className: 'pq-mail-pane__bar' }, [
-			el('span', { className: 'pq-mail-pane__logo', textContent: 'Pq', 'aria-hidden': 'true' }),
-			el('h2', { className: 'pq-mail-pane__title', textContent: t('pipelinq', 'Pipelinq') }),
+			el('span', {
+				className: 'pq-mail-pane__logo',
+				textContent: 'Pq',
+				'aria-hidden': 'true',
+			}),
+			el('h2', {
+				className: 'pq-mail-pane__title',
+				textContent: t('pipelinq', 'Pipelinq'),
+			}),
 			el('span', { className: 'pq-mail-pane__state', textContent: state }),
 		])
 		// A null part (an optional message) is left out: replaceChildren
@@ -127,7 +142,12 @@ export function createPane({ root, office, fetch, urls, wait = (ms) => new Promi
 	 * @return {HTMLElement}
 	 */
 	function note(text, alert = false) {
-		const props = { className: alert ? 'pq-mail-pane__note pq-mail-pane__note--alert' : 'pq-mail-pane__note', textContent: text }
+		const props = {
+			className: alert
+				? 'pq-mail-pane__note pq-mail-pane__note--alert'
+				: 'pq-mail-pane__note',
+			textContent: text,
+		}
 		if (alert) {
 			props.role = 'alert'
 		}
@@ -141,13 +161,27 @@ export function createPane({ root, office, fetch, urls, wait = (ms) => new Promi
 	 * @return {void}
 	 */
 	function showSignedOut(message = '') {
-		const button = el('button', { type: 'button', className: 'pq-mail-pane__primary pq-mail-pane__wide', textContent: t('pipelinq', 'Sign in with Nextcloud') })
+		const button = el('button', {
+			type: 'button',
+			className: 'pq-mail-pane__primary pq-mail-pane__wide',
+			textContent: t('pipelinq', 'Sign in with Nextcloud'),
+		})
 		button.addEventListener('click', () => startSignIn())
 		show(
 			message ? note(message, true) : null,
-			note(t('pipelinq', 'Sign in to Nextcloud to look up the sender and log mails.')),
+			note(
+				t(
+					'pipelinq',
+					'Sign in to Nextcloud to look up the sender and log mails.',
+				),
+			),
 			button,
-			hint(t('pipelinq', 'You are sent to Nextcloud once. The add-in remembers the sign-in on this device.')),
+			hint(
+				t(
+					'pipelinq',
+					'You are sent to Nextcloud once. The add-in remembers the sign-in on this device.',
+				),
+			),
 		)
 	}
 
@@ -203,9 +237,16 @@ export function createPane({ root, office, fetch, urls, wait = (ms) => new Promi
 			signedInAs = ''
 			return clearCredentials(settings)
 				.catch(() => {})
-				.then(() => showSignedOut(t('pipelinq', 'Your sign-in has ended. Sign in again.')))
+				.then(() =>
+					showSignedOut(
+						t('pipelinq', 'Your sign-in has ended. Sign in again.'),
+					),
+				)
 		}
-		show(note(error?.message || t('pipelinq', 'Something went wrong.'), true), signOutButton())
+		show(
+			note(error?.message || t('pipelinq', 'Something went wrong.'), true),
+			signOutButton(),
+		)
 	}
 
 	/**
@@ -214,7 +255,11 @@ export function createPane({ root, office, fetch, urls, wait = (ms) => new Promi
 	 * @return {HTMLElement}
 	 */
 	function signOutButton() {
-		const button = el('button', { type: 'button', className: 'pq-mail-pane__secondary', textContent: t('pipelinq', 'Sign out') })
+		const button = el('button', {
+			type: 'button',
+			className: 'pq-mail-pane__secondary',
+			textContent: t('pipelinq', 'Sign out'),
+		})
 		button.addEventListener('click', () => signOut())
 		return el('footer', { className: 'pq-mail-pane__footer' }, [button])
 	}
@@ -226,8 +271,15 @@ export function createPane({ root, office, fetch, urls, wait = (ms) => new Promi
 	 * @return {HTMLElement}
 	 */
 	function recordItem(record) {
-		const status = el('p', { className: 'pq-mail-pane__status', 'aria-live': 'polite' })
-		const log = el('button', { type: 'button', className: 'pq-mail-pane__primary', textContent: t('pipelinq', 'Log as contact moment') })
+		const status = el('p', {
+			className: 'pq-mail-pane__status',
+			'aria-live': 'polite',
+		})
+		const log = el('button', {
+			type: 'button',
+			className: 'pq-mail-pane__primary',
+			textContent: t('pipelinq', 'Log as contact moment'),
+		})
 		log.addEventListener('click', async () => {
 			log.disabled = true
 			try {
@@ -251,21 +303,44 @@ export function createPane({ root, office, fetch, urls, wait = (ms) => new Promi
 			className: 'pq-mail-pane__button-link',
 			textContent: t('pipelinq', 'Open in pipelinq'),
 		})
-		const kind = record.entityType === 'client' ? t('pipelinq', 'Client') : t('pipelinq', 'Contact')
+		const kind =
+			record.entityType === 'client'
+				? t('pipelinq', 'Client')
+				: t('pipelinq', 'Contact')
 		const name = record.name || record.email
 		const found = record.email || mail.email
-		return el('li', { className: 'pq-mail-pane__record', 'data-entity-id': record.entityId }, [
-			el('div', { className: 'pq-mail-pane__who' }, [
-				el('span', { className: 'pq-mail-pane__avatar', textContent: initialsOf(name), 'aria-hidden': 'true' }),
-				el('div', { className: 'pq-mail-pane__names' }, [
-					el('strong', { textContent: name }),
-					el('span', { className: 'pq-mail-pane__meta', textContent: t('pipelinq', '{email} · found on the email address', { email: found }) }),
-					el('span', { className: 'pq-mail-pane__meta', textContent: record.clientName ? `${kind} · ${record.clientName}` : kind }),
+		return el(
+			'li',
+			{ className: 'pq-mail-pane__record', 'data-entity-id': record.entityId },
+			[
+				el('div', { className: 'pq-mail-pane__who' }, [
+					el('span', {
+						className: 'pq-mail-pane__avatar',
+						textContent: initialsOf(name),
+						'aria-hidden': 'true',
+					}),
+					el('div', { className: 'pq-mail-pane__names' }, [
+						el('strong', { textContent: name }),
+						el('span', {
+							className: 'pq-mail-pane__meta',
+							textContent: t(
+								'pipelinq',
+								'{email} · found on the email address',
+								{ email: found },
+							),
+						}),
+						el('span', {
+							className: 'pq-mail-pane__meta',
+							textContent: record.clientName
+								? `${kind} · ${record.clientName}`
+								: kind,
+						}),
+					]),
 				]),
-			]),
-			el('div', { className: 'pq-mail-pane__actions' }, [log, open]),
-			status,
-		])
+				el('div', { className: 'pq-mail-pane__actions' }, [log, open]),
+				status,
+			],
+		)
 	}
 
 	/**
@@ -275,26 +350,60 @@ export function createPane({ root, office, fetch, urls, wait = (ms) => new Promi
 	 * @return {HTMLElement}
 	 */
 	function addContactForm(organisation) {
-		const name = el('input', { type: 'text', id: 'pq-mail-name', value: mail.name, required: true })
-		const email = el('input', { type: 'email', id: 'pq-mail-email', value: mail.email, required: true })
+		const name = el('input', {
+			type: 'text',
+			id: 'pq-mail-name',
+			value: mail.name,
+			required: true,
+		})
+		const email = el('input', {
+			type: 'email',
+			id: 'pq-mail-email',
+			value: mail.email,
+			required: true,
+		})
 		const link = organisation
-			? el('input', { type: 'checkbox', id: 'pq-mail-organisation', checked: true })
+			? el('input', {
+					type: 'checkbox',
+					id: 'pq-mail-organisation',
+					checked: true,
+				})
 			: null
-		const submit = el('button', { type: 'submit', className: 'pq-mail-pane__primary pq-mail-pane__wide', textContent: t('pipelinq', 'Add as contact') })
+		const submit = el('button', {
+			type: 'submit',
+			className: 'pq-mail-pane__primary pq-mail-pane__wide',
+			textContent: t('pipelinq', 'Add as contact'),
+		})
 		const form = el('form', { className: 'pq-mail-pane__form' }, [
-			el('label', { htmlFor: 'pq-mail-name', textContent: t('pipelinq', 'Name') }),
+			el('label', {
+				htmlFor: 'pq-mail-name',
+				textContent: t('pipelinq', 'Name'),
+			}),
 			name,
 			hint(t('pipelinq', 'from the sender line of the mail')),
-			el('label', { htmlFor: 'pq-mail-email', textContent: t('pipelinq', 'Email address') }),
+			el('label', {
+				htmlFor: 'pq-mail-email',
+				textContent: t('pipelinq', 'Email address'),
+			}),
 			email,
 			link
 				? el('div', { className: 'pq-mail-pane__check' }, [
-					link,
-					el('label', { htmlFor: 'pq-mail-organisation', textContent: t('pipelinq', 'Link to {organisation}', { organisation: organisation.name }) }),
-				])
+						link,
+						el('label', {
+							htmlFor: 'pq-mail-organisation',
+							textContent: t('pipelinq', 'Link to {organisation}', {
+								organisation: organisation.name,
+							}),
+						}),
+					])
 				: null,
 			submit,
-			hint(t('pipelinq', 'Afterwards you can log this mail as a contact moment straight away.')),
+			hint(
+				t(
+					'pipelinq',
+					'Afterwards you can log this mail as a contact moment straight away.',
+				),
+			),
 		])
 		form.addEventListener('submit', async (event) => {
 			event.preventDefault()
@@ -331,7 +440,11 @@ export function createPane({ root, office, fetch, urls, wait = (ms) => new Promi
 	function showRecords(records, message = '') {
 		show(
 			message ? note(message) : null,
-			el('ul', { className: 'pq-mail-pane__records' }, records.map(recordItem)),
+			el(
+				'ul',
+				{ className: 'pq-mail-pane__records' },
+				records.map(recordItem),
+			),
 			signOutButton(),
 		)
 	}
@@ -343,7 +456,10 @@ export function createPane({ root, office, fetch, urls, wait = (ms) => new Promi
 	 */
 	async function showSender() {
 		if (!mail.email) {
-			show(note(t('pipelinq', 'This mail has no sender address.')), signOutButton())
+			show(
+				note(t('pipelinq', 'This mail has no sender address.')),
+				signOutButton(),
+			)
 			return
 		}
 		show(note(t('pipelinq', 'Looking up {email}…', { email: mail.email })))
@@ -361,10 +477,21 @@ export function createPane({ root, office, fetch, urls, wait = (ms) => new Promi
 		}
 		show(
 			el('div', { className: 'pq-mail-pane__who' }, [
-				el('span', { className: 'pq-mail-pane__avatar', textContent: '?', 'aria-hidden': 'true' }),
+				el('span', {
+					className: 'pq-mail-pane__avatar',
+					textContent: '?',
+					'aria-hidden': 'true',
+				}),
 				el('div', { className: 'pq-mail-pane__names' }, [
 					el('strong', { textContent: t('pipelinq', 'Unknown sender') }),
-					el('span', { className: 'pq-mail-pane__meta', textContent: t('pipelinq', '{email} is not in Pipelinq yet.', { email: mail.email }) }),
+					el('span', {
+						className: 'pq-mail-pane__meta',
+						textContent: t(
+							'pipelinq',
+							'{email} is not in Pipelinq yet.',
+							{ email: mail.email },
+						),
+					}),
 				]),
 			]),
 			addContactForm(result?.organisation ?? null),

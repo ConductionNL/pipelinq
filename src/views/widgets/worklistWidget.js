@@ -31,7 +31,10 @@ const HOUR_MS = 3600000
  */
 export async function readWorklist(lens) {
 	const response = await fetch(
-		generateUrl('/apps/pipelinq/api/worklist/items') + '?lens=' + encodeURIComponent(lens) + '&sort=deadline',
+		generateUrl('/apps/pipelinq/api/worklist/items')
+			+ '?lens='
+			+ encodeURIComponent(lens)
+			+ '&sort=deadline',
 		{
 			headers: {
 				'Content-Type': 'application/json',
@@ -108,7 +111,8 @@ export function taskDueText(dueAt, now = new Date()) {
 
 	if (isDateOnly(dueAt)) {
 		// A deadline of a whole day is due until that day ends.
-		if (days < 0) return n('pipelinq', '%n day overdue', '%n days overdue', -days)
+		if (days < 0)
+			return n('pipelinq', '%n day overdue', '%n days overdue', -days)
 		if (days === 0) return t('pipelinq', 'today')
 		return formatDate(dueAt)
 	}
@@ -116,12 +120,25 @@ export function taskDueText(dueAt, now = new Date()) {
 	const late = now.getTime() - due.getTime()
 	if (late > 0) {
 		if (late < DAY_MS) {
-			return n('pipelinq', '%n hour overdue', '%n hours overdue', Math.max(1, Math.floor(late / HOUR_MS)))
+			return n(
+				'pipelinq',
+				'%n hour overdue',
+				'%n hours overdue',
+				Math.max(1, Math.floor(late / HOUR_MS)),
+			)
 		}
-		return n('pipelinq', '%n day overdue', '%n days overdue', Math.floor(late / DAY_MS))
+		return n(
+			'pipelinq',
+			'%n day overdue',
+			'%n days overdue',
+			Math.floor(late / DAY_MS),
+		)
 	}
 	if (days === 0) {
-		const time = due.toLocaleTimeString(getUserLocale(), { hour: '2-digit', minute: '2-digit' })
+		const time = due.toLocaleTimeString(getUserLocale(), {
+			hour: '2-digit',
+			minute: '2-digit',
+		})
 		return t('pipelinq', 'today {time}', { time })
 	}
 	return formatDate(dueAt)

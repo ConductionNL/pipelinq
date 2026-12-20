@@ -848,7 +848,7 @@ class CtiService implements CtiServiceInterface {
 		}
 
 		try {
-			return $this->writeConfig(target: $target, config: $config);
+			return $this->writeConfig(objectService: $this->container->get('OCA\\OpenRegister\\Service\\ObjectService'), target: $target, config: $config);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'CTI saveConfig failed',
@@ -861,6 +861,7 @@ class CtiService implements CtiServiceInterface {
 	/**
 	 * Create or update the CTI config record.
 	 *
+	 * @param object $objectService OpenRegister's object service.
 	 * @param array{0: string, 1: string} $target The register and config schema.
 	 * @param array<string, mixed> $config The config payload.
 	 *
@@ -868,9 +869,8 @@ class CtiService implements CtiServiceInterface {
 	 *
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	private function writeConfig(array $target, array $config): array {
+	private function writeConfig(object $objectService, array $target, array $config): array {
 		[$register, $schema] = $target;
-		$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
 		$uuid = $this->firstId(objectService: $objectService, filters: ['register' => $register, 'schema' => $schema]);
 
 		$saved = $objectService->saveObject(
@@ -990,7 +990,7 @@ class CtiService implements CtiServiceInterface {
 		$cutoff = gmdate('Y-m-d\TH:i:s\Z', (time() - (30 * 86400)));
 
 		try {
-			return $this->purgeBefore(target: $target, cutoff: $cutoff);
+			return $this->purgeBefore(objectService: $this->container->get('OCA\\OpenRegister\\Service\\ObjectService'), target: $target, cutoff: $cutoff);
 		} catch (\Throwable $e) {
 			$this->logger->warning('CTI purgeOldEventLog failed', ['exception' => $e->getMessage()]);
 			return 0;
@@ -1000,6 +1000,7 @@ class CtiService implements CtiServiceInterface {
 	/**
 	 * Delete the event-log entries received before the cutoff.
 	 *
+	 * @param object $objectService OpenRegister's object service.
 	 * @param array{0: string, 1: string} $target The register and event-log schema.
 	 * @param string $cutoff The ISO-8601 cutoff.
 	 *
@@ -1007,9 +1008,8 @@ class CtiService implements CtiServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-2.1
 	 */
-	private function purgeBefore(array $target, string $cutoff): int {
+	private function purgeBefore(object $objectService, array $target, string $cutoff): int {
 		[$register, $schema] = $target;
-		$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
 		$oldEntries = $objectService->findAll(['filters' => ['register' => $register, 'schema' => $schema], 'limit' => 1000]);
 
 		if (is_array($oldEntries) === false) {

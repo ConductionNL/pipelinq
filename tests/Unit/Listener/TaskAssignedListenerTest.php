@@ -26,6 +26,8 @@ use Psr\Log\LoggerInterface;
  * A task planned for a colleague notifies them with subject, deadline and client.
  *
  * @covers \OCA\Pipelinq\Listener\TaskAssignedListener
+ * @uses   \OCA\Pipelinq\Service\Support\CastingSerialisedToArray
+ * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
 class TaskAssignedListenerTest extends TestCase {
 

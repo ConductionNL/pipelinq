@@ -16,7 +16,10 @@ Undo. A record that never survived a merge shows nothing but a sentence.
 		<p v-else-if="error" class="record-merges__error" role="alert">
 			{{ error }}
 		</p>
-		<p v-else-if="merges.length === 0" class="record-merges__empty" data-testid="record-merges-empty">
+		<p
+			v-else-if="merges.length === 0"
+			class="record-merges__empty"
+			data-testid="record-merges-empty">
 			{{ t('pipelinq', 'No other record was merged into this one.') }}
 		</p>
 		<ul v-else class="record-merges__list">
@@ -63,7 +66,13 @@ Undo. A record that never survived a merge shows nothing but a sentence.
 <script>
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import { formatDateFull } from '../../services/localeUtils.js'
-import { fetchMergesInto, mergedAwayName, mergeFinalAt, mergeState, reverseMergeOperation } from '../../services/mergeOperations.js'
+import {
+	fetchMergesInto,
+	mergedAwayName,
+	mergeFinalAt,
+	mergeState,
+	reverseMergeOperation,
+} from '../../services/mergeOperations.js'
 import { sectionObjectId } from '../../utils/sectionContext.js'
 
 export default {
@@ -120,15 +129,27 @@ export default {
 		 */
 		rows() {
 			return this.merges.map((operation) => {
-				const state = mergeState(operation, this.reversalWindowDays, this.now)
+				const state = mergeState(
+					operation,
+					this.reversalWindowDays,
+					this.now,
+				)
 				const name = mergedAwayName(operation)
 				const mergedOn = formatDateFull(operation.mergedAt)
 				return {
 					id: operation.id || operation.uuid,
 					state,
 					label: name
-						? this.t('pipelinq', '{name} merged into this record on {date}', { name, date: mergedOn })
-						: this.t('pipelinq', 'A record merged into this one on {date}', { date: mergedOn }),
+						? this.t(
+								'pipelinq',
+								'{name} merged into this record on {date}',
+								{ name, date: mergedOn },
+							)
+						: this.t(
+								'pipelinq',
+								'A record merged into this one on {date}',
+								{ date: mergedOn },
+							),
 					status: this.statusText(operation, state),
 				}
 			})
@@ -159,7 +180,9 @@ export default {
 		 */
 		statusText(operation, state) {
 			if (state === 'reversed') {
-				return this.t('pipelinq', 'Undone on {date}', { date: formatDateFull(operation.reversedAt) })
+				return this.t('pipelinq', 'Undone on {date}', {
+					date: formatDateFull(operation.reversedAt),
+				})
 			}
 			const finalAt = mergeFinalAt(operation.mergedAt, this.reversalWindowDays)
 			const date = finalAt ? formatDateFull(finalAt.toISOString()) : ''
@@ -189,7 +212,10 @@ export default {
 				this.now = new Date()
 			} catch {
 				this.merges = []
-				this.error = this.t('pipelinq', 'The merges of this record could not be loaded.')
+				this.error = this.t(
+					'pipelinq',
+					'The merges of this record could not be loaded.',
+				)
 			} finally {
 				this.loading = false
 			}
@@ -207,10 +233,16 @@ export default {
 			this.notice = ''
 			try {
 				await reverseMergeOperation(operationId)
-				this.notice = this.t('pipelinq', 'The merge was undone. Both records exist again with their own links.')
+				this.notice = this.t(
+					'pipelinq',
+					'The merge was undone. Both records exist again with their own links.',
+				)
 				this.$emit('reversed', operationId)
 			} catch {
-				this.notice = this.t('pipelinq', 'The merge could not be undone. The reversal window may have passed.')
+				this.notice = this.t(
+					'pipelinq',
+					'The merge could not be undone. The reversal window may have passed.',
+				)
 			} finally {
 				this.busy = false
 				this.confirming = ''

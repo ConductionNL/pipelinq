@@ -48,6 +48,7 @@ The contact dialog on a ticket SHALL keep what the agent types as a private draf
 - AND Save makes the draft the contact moment under the same id
 
 #### Scenario: Discard starts from an empty form
+@e2e exclude covered by tests/vitest/contactMomentDraft.spec.js 'discards the draft ticket and starts from an empty form' (vitest): Discard deletes the draft ticket, hides the offer and leaves the form empty with no draft id
 
 - GIVEN the dialog offers a draft
 - WHEN the agent presses Discard

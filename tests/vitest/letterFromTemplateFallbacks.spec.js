@@ -133,7 +133,6 @@ function mountOn(path, id) {
 	})
 }
 
-
 const FUTURE = '2999-01-01T10:00:00Z'
 
 /**
@@ -171,13 +170,17 @@ describe('the letter dialog when the client context cannot be read', () => {
 		expect(w.vm.appointmentId).toBeNull()
 		expect(w.vm.contacts).toEqual([{ id: 'contact-1', name: 'Anna de Jong' }])
 		expect(w.find('[role="alert"]').exists()).toBe(false)
-		expect(w.find('[data-testid="letter-make"]').attributes('disabled')).toBeUndefined()
+		expect(
+			w.find('[data-testid="letter-make"]').attributes('disabled'),
+		).toBeUndefined()
 	})
 
 	it('keeps the client appointment when the ticket appointments cannot be read', async () => {
 		api.fetchLetterTemplates.mockResolvedValue(ONE)
 		storeMock.fetchObject.mockImplementation(async (type, id) =>
-			type === 'ticket' ? { id, client: CLIENT } : { id, name: 'Gemeente Zoetermeer' },
+			type === 'ticket'
+				? { id, client: CLIENT }
+				: { id, name: 'Gemeente Zoetermeer' },
 		)
 		storeMock.fetchCollection.mockImplementation(async (type, params) => {
 			if (type === 'appointmentBooking' && params.ticket) {
@@ -193,7 +196,10 @@ describe('the letter dialog when the client context cannot be read', () => {
 		await flushPromises()
 
 		expect(w.vm.appointmentId).toBe('booking-1')
-		expect(storeMock.fetchCollection).toHaveBeenCalledWith('appointmentBooking', { ticket: TICKET, _limit: 50 })
+		expect(storeMock.fetchCollection).toHaveBeenCalledWith(
+			'appointmentBooking',
+			{ ticket: TICKET, _limit: 50 },
+		)
 	})
 })
 
@@ -209,13 +215,23 @@ describe('a preview answered after a newer one was asked for', () => {
 		const w = await openWithTemplate()
 		const older = deferred()
 		const newer = deferred()
-		api.previewLetter.mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise)
+		api.previewLetter
+			.mockReturnValueOnce(older.promise)
+			.mockReturnValueOnce(newer.promise)
 
 		const first = w.vm.loadPreview()
 		const second = w.vm.loadPreview()
-		newer.resolve({ html: '<p>new</p>', fields: [{ value: 'new', source: '', filled: true }], complete: true })
+		newer.resolve({
+			html: '<p>new</p>',
+			fields: [{ value: 'new', source: '', filled: true }],
+			complete: true,
+		})
 		await second
-		older.resolve({ html: '<p>old</p>', fields: [{ value: 'old', source: '', filled: true }], complete: false })
+		older.resolve({
+			html: '<p>old</p>',
+			fields: [{ value: 'old', source: '', filled: true }],
+			complete: false,
+		})
 		await first
 
 		expect(w.vm.previewHtml).toBe('<p>new</p>')
@@ -228,7 +244,9 @@ describe('a preview answered after a newer one was asked for', () => {
 		const w = await openWithTemplate()
 		const older = deferred()
 		const newer = deferred()
-		api.previewLetter.mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise)
+		api.previewLetter
+			.mockReturnValueOnce(older.promise)
+			.mockReturnValueOnce(newer.promise)
 
 		const first = w.vm.loadPreview()
 		const second = w.vm.loadPreview()

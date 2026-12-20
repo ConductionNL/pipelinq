@@ -280,6 +280,10 @@ class FakeRefundTransitionEngine extends TransitionEngine {
 	 * before test 1, printing no tally — the same shape this docblock already
 	 * describes for the earlier `: array` mismatch.
 	 *
+	 * The fourth parameter, `?IUser $actor`, arrived upstream later; it is
+	 * accepted and ignored for the same reason, and an optional extra
+	 * parameter keeps the override compatible with older declarations too.
+	 *
 	 * `$data` is accepted and ignored: nothing in these tests exercises
 	 * declared inputs, and pretending to honour them would assert behaviour
 	 * this double does not have.
@@ -298,7 +302,7 @@ class FakeRefundTransitionEngine extends TransitionEngine {
 	 *
 	 * @return ObjectEntity The saved object after the transition.
 	 */
-	public function transition(string $objectId, string $action, array $data = []): ObjectEntity {
+	public function transition(string $objectId, string $action, array $data = [], ?IUser $actor = null): ObjectEntity {
 		$refund = $this->objects->store['posRefund_schema'][$objectId] ?? null;
 		if ($refund === null) {
 			throw new \RuntimeException(sprintf('Object "%s" not found.', $objectId));
@@ -814,4 +818,91 @@ class PosRefundServiceTest extends TestCase {
 		$this->assertTrue(GuardResult::allow()->isAllowed());
 		$this->assertFalse(GuardResult::deny('no')->isAllowed());
 	}//end testManagerGuardDirectVerdict()
+	/**
+	 * Scenario "28 Full refund calculation": refunding both lines of the
+	 * worked sale (2 x 10 and 1 x 50 at 21%) gives 70.00 excl. and 14.70 VAT.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-refund-return/spec.md
+	 */
+	public function testAFullRefundOfTheWorkedSaleGives70And1470(): void {
+		$this->seed([], ['returnedQuantity' => 2], ['quantity' => 2, 'taxAmount' => 4.20, 'lineTotal' => 24.20], ['total' => 84.70]);
+		$this->objects->store['posTransactionLine_schema']['line-2'] = [
+			'id' => 'line-2',
+			'quantity' => 1,
+			'taxAmount' => 10.50,
+			'lineTotal' => 60.50,
+			'product' => 'prod-2',
+		];
+		$this->objects->store['posRefundLine_schema']['rl-2'] = [
+			'id' => 'rl-2',
+			'refund' => 'ref-1',
+			'originalLine' => 'line-2',
+			'returnedQuantity' => 1,
+			'restock' => true,
+		];
+
+		$refund = $this->service->recalculateTotals('ref-1');
+
+		$this->assertSame(70.00, $refund['refundAmount']);
+		$this->assertSame(14.70, $refund['totalTax']);
+		$this->assertSame(84.70, round($refund['refundAmount'] + $refund['totalTax'], 2));
+	}//end testAFullRefundOfTheWorkedSaleGives70And1470()
+
+	/**
+	 * Scenario "17 Stock movement event structure": the event names its type,
+	 * the refund_return transaction type, refund, product, a positive
+	 * quantity, the unit and the original transaction in its notes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-refund-return/spec.md
+	 */
+	public function testTheStockMovementEventCarriesEveryField(): void {
+		$this->seed([], ['returnedQuantity' => 1, 'restock' => true]);
+		$this->groupManager->method('isAdmin')->willReturn(true);
+
+		$this->service->confirmRefund('ref-1', 'boss');
+
+		$movements = array_values(array_filter($this->webhooks->events,
+			fn (array $e): bool => $e['eventName'] === PosRefundService::EVENT_STOCK_MOVEMENT
+		));
+		$this->assertCount(1, $movements);
+		$this->assertSame('shillinq.StockMovement', $movements[0]['payload']['type']);
+		$this->assertSame(
+			[
+				'transactionType' => 'refund_return',
+				'refundId' => 'ref-1',
+				'productId' => 'prod-1',
+				'quantity' => 1.0,
+				'unit' => 'piece',
+				'notes' => 'Return from transaction txn-1',
+			],
+			$movements[0]['payload']['data']
+		);
+	}//end testTheStockMovementEventCarriesEveryField()
+
+	/**
+	 * Scenario "33 Confirm refund when original transaction not found": the
+	 * refusal names the missing receipt and the refund stays pending.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-refund-return/spec.md
+	 */
+	public function testAnOrphanRefundIsRefusedWithItsMessageAndStaysPending(): void {
+		$this->seed(['originalTransaction' => 'missing-txn']);
+		$this->groupManager->method('isAdmin')->willReturn(true);
+
+		try {
+			$this->service->confirmRefund('ref-1', 'boss');
+			$this->fail('An orphan refund was confirmed');
+		} catch (\OCP\AppFramework\OCS\OCSNotFoundException $e) {
+			$this->assertSame('Originele kassabon niet gevonden. Kan refund niet verwerken.', $e->getMessage());
+		}
+
+		$this->assertSame('pending', $this->objects->store['posRefund_schema']['ref-1']['status']);
+		$this->assertSame([], $this->webhooks->events);
+	}//end testAnOrphanRefundIsRefusedWithItsMessageAndStaysPending()
 }//end class

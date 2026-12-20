@@ -73,10 +73,12 @@ function decimalsOf(opts) {
  * @return {(string|undefined)} A BCP 47 tag.
  */
 function readerLocale(opts) {
-	return opts.locale
+	return (
+		opts.locale
 		|| (typeof OC !== 'undefined' && OC.getLocale
 			? OC.getLocale().replace('_', '-')
 			: undefined)
+	)
 }
 
 /**
@@ -168,7 +170,8 @@ export function yesNo(value) {
 /**
  * An ISO 8601 duration of days, hours, minutes and seconds.
  */
-const ISO_DURATION = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/
+const ISO_DURATION =
+	/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/
 
 /**
  * Print an ISO 8601 duration ("PT6M", "PT1H5M", "PT45S") the way the lists
@@ -208,7 +211,11 @@ export function isoDurationClock(value) {
 		return String(value)
 	}
 	const [, days, hours, minutes, seconds] = match
-	const total = (Number(days || 0) * 86400) + (Number(hours || 0) * 3600) + (Number(minutes || 0) * 60) + Math.round(Number(seconds || 0))
+	const total =
+		Number(days || 0) * 86400
+		+ Number(hours || 0) * 3600
+		+ Number(minutes || 0) * 60
+		+ Math.round(Number(seconds || 0))
 	const two = (n) => String(n).padStart(2, '0')
 	const h = Math.floor(total / 3600)
 	const m = Math.floor((total % 3600) / 60)
@@ -224,7 +231,9 @@ function durationWords(match) {
 	const parts = dayAndTimeWords(match)
 	const seconds = match[4]
 	if (seconds && parts.length === 0) {
-		parts.push(t('pipelinq', '{count} s', { count: Math.round(Number(seconds)) }))
+		parts.push(
+			t('pipelinq', '{count} s', { count: Math.round(Number(seconds)) }),
+		)
 	}
 	return parts
 }
@@ -274,7 +283,12 @@ export function bookingWhen(value, row) {
  * @spec openspec/specs/pos-transaction-core/spec.md
  */
 export function transactionMoment(_value, row, _property, options) {
-	return momentInYear(row?.confirmedAt || row?.parkedAt || row?.['@self']?.created, row, _property, options)
+	return momentInYear(
+		row?.confirmedAt || row?.parkedAt || row?.['@self']?.created,
+		row,
+		_property,
+		options,
+	)
 }
 
 /**
@@ -304,8 +318,13 @@ export function momentInYear(value, _row, _property, options) {
 	if (date.getFullYear() !== now.getFullYear()) {
 		day.year = 'numeric'
 	}
-	const dayText = new Intl.DateTimeFormat(locale, day).format(date).replace('.', '')
-	const timeText = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(date)
+	const dayText = new Intl.DateTimeFormat(locale, day)
+		.format(date)
+		.replace('.', '')
+	const timeText = new Intl.DateTimeFormat(locale, {
+		hour: '2-digit',
+		minute: '2-digit',
+	}).format(date)
 	return dayText + ', ' + timeText
 }
 
@@ -317,7 +336,7 @@ export function momentInYear(value, _row, _property, options) {
  * @spec openspec/specs/product-catalog/spec.md
  */
 export function languageCodes(value) {
-	const list = Array.isArray(value) ? value : (value ? [value] : [])
+	const list = Array.isArray(value) ? value : value ? [value] : []
 	return list.map((code) => String(code).toUpperCase()).join(', ')
 }
 
@@ -334,11 +353,13 @@ export function languageCodes(value) {
  * @spec openspec/specs/product-catalog/spec.md
  */
 export function labelList(value, _row, property) {
-	const list = Array.isArray(value) ? value : (value ? [value] : [])
+	const list = Array.isArray(value) ? value : value ? [value] : []
 	return list
 		.map((item, index) => {
 			const label = enumLabel(item, null, property)
-			return index === 0 || label === String(item) ? label : label.toLowerCase()
+			return index === 0 || label === String(item)
+				? label
+				: label.toLowerCase()
 		})
 		.join(', ')
 }
@@ -363,7 +384,11 @@ export function longDate(value) {
 		typeof OC !== 'undefined' && OC.getLocale
 			? OC.getLocale().replace('_', '-')
 			: undefined
-	return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(date)
+	return new Intl.DateTimeFormat(locale, {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+	}).format(date)
 }
 
 /**
@@ -390,8 +415,17 @@ export function shortDateTime(value, _row, _property, options) {
 		|| (typeof OC !== 'undefined' && OC.getLocale
 			? OC.getLocale().replace('_', '-')
 			: undefined)
-	const dayText = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(date).replace('.', '')
-	const timeText = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(date)
+	const dayText = new Intl.DateTimeFormat(locale, {
+		day: 'numeric',
+		month: 'short',
+		year: 'numeric',
+	})
+		.format(date)
+		.replace('.', '')
+	const timeText = new Intl.DateTimeFormat(locale, {
+		hour: '2-digit',
+		minute: '2-digit',
+	}).format(date)
 	return dayText + ', ' + timeText
 }
 
@@ -419,8 +453,15 @@ export function longDateTime(value, _row, _property, options) {
 		|| (typeof OC !== 'undefined' && OC.getLocale
 			? OC.getLocale().replace('_', '-')
 			: undefined)
-	const dayText = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(date)
-	const timeText = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(date)
+	const dayText = new Intl.DateTimeFormat(locale, {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+	}).format(date)
+	const timeText = new Intl.DateTimeFormat(locale, {
+		hour: '2-digit',
+		minute: '2-digit',
+	}).format(date)
 	return dayText + ', ' + timeText
 }
 
@@ -448,7 +489,10 @@ export function timeOfDay(value, _row, _property, options) {
 		|| (typeof OC !== 'undefined' && OC.getLocale
 			? OC.getLocale().replace('_', '-')
 			: undefined)
-	return new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(date)
+	return new Intl.DateTimeFormat(locale, {
+		hour: '2-digit',
+		minute: '2-digit',
+	}).format(date)
 }
 
 /** The registry handed to CnAppRoot. */
@@ -552,7 +596,7 @@ export function objectName(value) {
  *
  * @param {unknown} value The tag.
  * @return {string} The name, the tag, or ''.
- * @spec openspec/specs/contacts/spec.md
+ * @spec openspec/specs/contacts-sync/spec.md
  */
 export function languageName(value) {
 	if (value === null || value === undefined || value === '') {
@@ -560,7 +604,10 @@ export function languageName(value) {
 	}
 	const tag = String(value)
 	try {
-		const name = new Intl.DisplayNames([getLanguage() || 'en'], { type: 'language', fallback: 'none' }).of(tag)
+		const name = new Intl.DisplayNames([getLanguage() || 'en'], {
+			type: 'language',
+			fallback: 'none',
+		}).of(tag)
 		return name ? name.charAt(0).toUpperCase() + name.slice(1) : tag
 	} catch {
 		return tag

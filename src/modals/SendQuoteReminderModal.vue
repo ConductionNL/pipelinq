@@ -20,22 +20,60 @@
 				{{ t('pipelinq', 'Loading the quote') }}
 			</p>
 			<p v-else-if="!quote" data-testid="reminder-no-quote">
-				{{ t('pipelinq', 'This lead has no sent quote that waits for the client.') }}
+				{{
+					t(
+						'pipelinq',
+						'This lead has no sent quote that waits for the client.',
+					)
+				}}
 			</p>
 			<template v-else-if="!result">
 				<p v-if="recipient" data-testid="reminder-recipient">
-					{{ t('pipelinq', 'A reminder about quote {number} goes to {name} ({email}).', { number: quoteNumber, name: recipient.name || recipient.email, email: recipient.email }) }}
+					{{
+						t(
+							'pipelinq',
+							'A reminder about quote {number} goes to {name} ({email}).',
+							{
+								number: quoteNumber,
+								name: recipient.name || recipient.email,
+								email: recipient.email,
+							},
+						)
+					}}
 				</p>
-				<p v-else class="reminder-modal__error" role="alert" data-testid="reminder-no-recipient">
-					{{ t('pipelinq', 'This lead has no contact or client with an email address. Add one, then send the reminder.') }}
+				<p
+					v-else
+					class="reminder-modal__error"
+					role="alert"
+					data-testid="reminder-no-recipient">
+					{{
+						t(
+							'pipelinq',
+							'This lead has no contact or client with an email address. Add one, then send the reminder.',
+						)
+					}}
 				</p>
 			</template>
 			<template v-else>
 				<p role="status" data-testid="reminder-done">
-					{{ t('pipelinq', 'A reminder about quote {number} was sent to {email}.', { number: result.number, email: result.recipient.email }) }}
+					{{
+						t(
+							'pipelinq',
+							'A reminder about quote {number} was sent to {email}.',
+							{ number: result.number, email: result.recipient.email },
+						)
+					}}
 				</p>
-				<p v-if="!result.contactMomentId" class="reminder-modal__error" role="alert">
-					{{ t('pipelinq', 'The reminder was sent, but it could not be logged as a contact moment.') }}
+				<p
+					v-if="!result.contactMomentId"
+					class="reminder-modal__error"
+					role="alert">
+					{{
+						t(
+							'pipelinq',
+							'The reminder was sent, but it could not be logged as a contact moment.',
+						)
+					}}
 				</p>
 			</template>
 			<p v-if="error" class="reminder-modal__error" role="alert">
@@ -99,7 +137,7 @@ export default {
 				return this.leadId
 			}
 			const path = this.$route?.path || ''
-			return path.startsWith('/leads/') ? (this.$route?.params?.id || '') : ''
+			return path.startsWith('/leads/') ? this.$route?.params?.id || '' : ''
 		},
 
 		/**
@@ -131,14 +169,23 @@ export default {
 			this.sending = true
 			this.error = ''
 			try {
-				this.result = await sendQuoteReminder(this.resolvedLeadId, rowId(this.quote))
+				this.result = await sendQuoteReminder(
+					this.resolvedLeadId,
+					rowId(this.quote),
+				)
 				emit('cn:page:refresh', {})
 			} catch (e) {
 				const status = e?.response?.status
 				if (status === 409) {
-					this.error = t('pipelinq', 'This lead has no sent quote that waits for the client.')
+					this.error = t(
+						'pipelinq',
+						'This lead has no sent quote that waits for the client.',
+					)
 				} else if (status === 422) {
-					this.error = t('pipelinq', 'This lead has no contact or client with an email address. Add one, then send the reminder.')
+					this.error = t(
+						'pipelinq',
+						'This lead has no contact or client with an email address. Add one, then send the reminder.',
+					)
 				} else {
 					this.error = t('pipelinq', 'The reminder could not be sent.')
 				}

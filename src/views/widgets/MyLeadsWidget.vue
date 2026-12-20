@@ -57,7 +57,9 @@ export default {
 				// the stored priority code ("normal") is not shown.
 				const subParts = [
 					toText(lead.stage),
-					lead.value ? formatMoney(lead.value, lead.currency || undefined) : '',
+					lead.value
+						? formatMoney(lead.value, lead.currency || undefined)
+						: '',
 					dueStr ? (isOverdue ? '⚠ ' + dueStr : dueStr) : '',
 				].filter(Boolean)
 
@@ -98,7 +100,6 @@ export default {
 				}
 			})
 		},
-
 	},
 }
 </script>

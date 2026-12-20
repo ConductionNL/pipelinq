@@ -304,12 +304,14 @@ The system MUST provide a `CallbackController` with endpoints for callback-speci
 **VNG mapping**: InterneTaak (gevraagdeHandeling, status, toegewezenAanMedewerker)
 
 #### Scenario: Log callback attempt via API
+@e2e exclude covered by CallbackControllerAccessGoldenTest::testAllowedActions (phpunit): attempt() appends via addAttempt(result, notes), saves the task and answers 200 with the task and attemptCount.
 
 - **WHEN** an agent POSTs to `/api/callbacks/{id}/attempts` with result "niet_bereikbaar" and optional notes
 - **THEN** the controller MUST append an attempt entry to the task's `attempts` array with timestamp, result, and notes
 - AND the response MUST include the updated task object with the new attempt count
 
 #### Scenario: Claim group task via API
+@e2e exclude covered by CallbackServiceTest::testApplyClaimSetsUserAndStatus (phpunit): a claim sets assigneeUserId to the current user, clears assigneeGroupId and moves the task to in progress; CallbackControllerTest::testClaimReturnsSuccessWhenEligible asserts the 200 answer.
 
 - **WHEN** an agent POSTs to `/api/callbacks/{id}/claim`
 - **THEN** the controller MUST set `assigneeUserId` to the current user and clear `assigneeGroupId`
@@ -317,12 +319,14 @@ The system MUST provide a `CallbackController` with endpoints for callback-speci
 - AND the response MUST return the updated task
 
 #### Scenario: Complete callback via API
+@e2e exclude covered by CallbackControllerTest::testCompleteStoresTheResultAndNotifiesTheCreator and CallbackServiceTest::testApplyCompletionSetsStatusAndTimestamp (phpunit): complete() applies the completion with the resultText, saves the task, and notifies the task's createdBy user with the subject and result; applyCompletion sets the status and the completion time
 
 - **WHEN** an agent POSTs to `/api/callbacks/{id}/complete` with a `resultText` body
 - **THEN** the controller MUST set status to "afgerond", `completedAt` to current timestamp, and store the `resultText`
 - AND the controller MUST trigger a notification to the `createdBy` user via NotificationService
 
 #### Scenario: Reassign task via API
+@e2e exclude covered by CallbackControllerTest::testReassignRecordsTheAttemptAndNotifiesTheNewAssignee (phpunit): reassign() applies the new user assignee, records a hertoegewezen attempt, saves the task and notifies the new assignee
 
 - **WHEN** an agent POSTs to `/api/callbacks/{id}/reassign` with `assignee` and `assigneeType` ("user" or "group")
 - **THEN** the controller MUST update the assignment fields and record a "hertoegewezen" attempt entry
@@ -337,24 +341,28 @@ The system MUST provide a `CallbackService` that encapsulates callback business 
 **Feature tier**: MVP
 
 #### Scenario: Add attempt to callback
+@e2e exclude covered by CallbackAttemptThresholdTest::testAnAttemptIsAppendedWithItsFourKeys (phpunit): addAttempt appends {timestamp (ATOM), result, notes, agentUserId}, keeps earlier entries and returns the task array.
 
 - **WHEN** `addAttempt()` is called with a task data array, result string, and optional notes
 - **THEN** the service MUST append an entry to the `attempts` array with keys: `timestamp` (ISO 8601), `result`, `notes`, `agentUserId`
 - AND the service MUST return the modified task data array
 
 #### Scenario: Check attempt threshold
+@e2e exclude covered by CallbackAttemptThresholdTest::testTheThirdUnsuccessfulAttemptSuggestsClosing (phpunit): with the real CallbackService the third unsuccessful attempt answers suggestClose true, fewer answer false.
 
 - **WHEN** `isAttemptThresholdReached()` is called with a task that has 3 or more unsuccessful attempts
 - **THEN** the service MUST return true
 - AND the controller layer MUST include a `suggestClose: true` flag in the API response
 
 #### Scenario: Validate claim eligibility
+@e2e exclude covered by CallbackServiceTest::testClaimAnswersExactly (phpunit): validateClaim asks IGroupManager::isInGroup and answers eligible true for a member, false with a reason otherwise.
 
 - **WHEN** `validateClaim()` is called for a task assigned to a group
 - **THEN** the service MUST verify the current user belongs to the assigned group via IGroupManager
 - AND return `{eligible: true}` if the user is a member, or `{eligible: false, reason: "..."}` otherwise
 
 #### Scenario: Validate status transition
+@e2e exclude covered by CallbackServiceTest::testExactlyTheDocumentedTransitionsAreAllowed (phpunit): of the sixteen status pairs only open to in progress, in progress to completed or expired, and the reopen from completed or expired are valid; testValidateStatusTransitionInvalid asserts open to completed is refused as not allowed.
 
 - **WHEN** `validateStatusTransition()` is called with current status "open" and target "afgerond"
 - **THEN** the service MUST reject the transition (open cannot skip to afgerond)

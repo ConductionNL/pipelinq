@@ -440,7 +440,10 @@ export default {
 }
 
 .tag-chip__action--save {
-	background-color: var(--cn-board-success-tint, var(--color-success-light, #e7f3ea));
+	background-color: var(
+		--cn-board-success-tint,
+		var(--color-success-light, #e7f3ea)
+	);
 	color: var(--color-success-text, var(--color-success));
 }
 

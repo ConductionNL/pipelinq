@@ -24,7 +24,11 @@ import type { APIRequestContext, Browser, Page } from '@playwright/test'
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
 import { login } from './helpers/auth.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -47,9 +51,15 @@ const made: Array<{ schema: string; id: string }> = []
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id ?? body.uuid)
 	made.push({ schema, id })
@@ -63,7 +73,10 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  * @return The page.
  */
 async function salesPage(browser: Browser): Promise<Page> {
-	const context = await browser.newContext({ baseURL: BASE_URL, storageState: { cookies: [], origins: [] } })
+	const context = await browser.newContext({
+		baseURL: BASE_URL,
+		storageState: { cookies: [], origins: [] },
+	})
 	const page = await context.newPage()
 	await login(page, SALES_USER, SALES_PASS)
 	return page
@@ -91,7 +104,9 @@ async function openQuote(page: Page, id: string): Promise<void> {
 	await gotoAppRoute(page, `/quotes/${id}`)
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
-	await expect(page.locator('main').getByRole('heading', { name: 'Lines' })).toBeVisible({ timeout: 60_000 })
+	await expect(
+		page.locator('main').getByRole('heading', { name: 'Lines' }),
+	).toBeVisible({ timeout: 60_000 })
 }
 
 /**
@@ -101,23 +116,53 @@ async function openQuote(page: Page, id: string): Promise<void> {
  * @param text The notification's text.
  */
 async function expectNotification(page: Page, text: string): Promise<void> {
-	await expect.poll(async () => {
-		await page.reload()
-		await page.getByRole('button', { name: /Notifications/ }).first().click()
-		const found = await page.getByText(text, { exact: false }).first().isVisible({ timeout: 5_000 }).catch(() => false)
-		await page.keyboard.press('Escape')
-		return found
-	}, { timeout: 60_000, intervals: [2_000, 5_000] }).toBe(true)
+	await expect
+		.poll(
+			async () => {
+				await page.reload()
+				await page
+					.getByRole('button', { name: /Notifications/ })
+					.first()
+					.click()
+				const found = await page
+					.getByText(text, { exact: false })
+					.first()
+					.isVisible({ timeout: 5_000 })
+					.catch(() => false)
+				await page.keyboard.press('Escape')
+				return found
+			},
+			{ timeout: 60_000, intervals: [2_000, 5_000] },
+		)
+		.toBe(true)
 }
 
 test.describe('quote notifications and activity', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 		// OCS answers 102 for an account or group that already exists.
-		await api.post('/ocs/v2.php/cloud/users?format=json', { form: { userid: SALES_USER, password: SALES_PASS, displayName: SALES_USER } })
-		await api.post('/ocs/v2.php/cloud/groups?format=json', { form: { groupid: 'sales' } })
-		const joined = await api.post(`/ocs/v2.php/cloud/users/${encodeURIComponent(SALES_USER)}/groups?format=json`, { form: { groupid: 'sales' } })
-		expect(joined.ok(), `add ${SALES_USER} to sales: ${await joined.text()}`).toBeTruthy()
+		await api.post('/ocs/v2.php/cloud/users?format=json', {
+			form: {
+				userid: SALES_USER,
+				password: SALES_PASS,
+				displayName: SALES_USER,
+			},
+		})
+		await api.post('/ocs/v2.php/cloud/groups?format=json', {
+			form: { groupid: 'sales' },
+		})
+		const joined = await api.post(
+			`/ocs/v2.php/cloud/users/${encodeURIComponent(SALES_USER)}/groups?format=json`,
+			{ form: { groupid: 'sales' } },
+		)
+		expect(
+			joined.ok(),
+			`add ${SALES_USER} to sales: ${await joined.text()}`,
+		).toBeTruthy()
 	})
 
 	test.afterAll(async () => {
@@ -127,16 +172,44 @@ test.describe('quote notifications and activity', () => {
 		await api.dispose()
 	})
 
-	test('sending notifies the lead\'s assignee, accepting notifies the quote\'s assignee, both in the activity stream', async ({ browser, page }) => {
+	test("sending notifies the lead's assignee, accepting notifies the quote's assignee, both in the activity stream", async ({
+		browser,
+		page,
+	}) => {
 		test.setTimeout(300_000)
-		const pipelines = await api.get(`${OR}/pipeline`, { params: { _limit: '1' } })
+		const pipelines = await api.get(`${OR}/pipeline`, {
+			params: { _limit: '1' },
+		})
 		const pipeline = ((await pipelines.json()).results ?? [])[0]
-		expect(pipeline, 'the instance has a pipeline to put the lead on').toBeTruthy()
+		expect(
+			pipeline,
+			'the instance has a pipeline to put the lead on',
+		).toBeTruthy()
 		const leadTitle = `E2E-QNOTE-${RUN}`
-		const leadId = await create('lead', { title: leadTitle, status: 'open', pipeline: String(pipeline.id ?? pipeline['@self']?.id), assignee: ADMIN.username })
-		const quoteId = await create('salesQuote', { title: `E2E notify ${RUN}`, lead: leadId, assignee: SALES_USER, vatRate: 21 })
-		await create('salesQuoteLine', { quote: quoteId, kind: 'own', description: `Regel ${RUN}`, quantity: 1, unitPrice: 100 })
-		await expect.poll(async () => Number((await quoteOf(quoteId)).lineCount ?? 0), { timeout: 15_000 }).toBe(1)
+		const leadId = await create('lead', {
+			title: leadTitle,
+			status: 'open',
+			pipeline: String(pipeline.id ?? pipeline['@self']?.id),
+			assignee: ADMIN.username,
+		})
+		const quoteId = await create('salesQuote', {
+			title: `E2E notify ${RUN}`,
+			lead: leadId,
+			assignee: SALES_USER,
+			vatRate: 21,
+		})
+		await create('salesQuoteLine', {
+			quote: quoteId,
+			kind: 'own',
+			description: `Regel ${RUN}`,
+			quantity: 1,
+			unitPrice: 100,
+		})
+		await expect
+			.poll(async () => Number((await quoteOf(quoteId)).lineCount ?? 0), {
+				timeout: 15_000,
+			})
+			.toBe(1)
 		const number = String((await quoteOf(quoteId)).number ?? '')
 		expect(number, 'the quote has a number').not.toBe('')
 
@@ -146,8 +219,14 @@ test.describe('quote notifications and activity', () => {
 		await sales.getByRole('button', { name: 'Send to client' }).click()
 		const confirm = sales.getByRole('dialog').last()
 		await expect(confirm).toBeVisible({ timeout: 15_000 })
-		await confirm.getByRole('button', { name: /^(Send to client|Confirm|OK|Yes|Continue)$/ }).click()
-		await expect.poll(async () => (await quoteOf(quoteId)).status, { timeout: 30_000 }).toBe('sent')
+		await confirm
+			.getByRole('button', {
+				name: /^(Send to client|Confirm|OK|Yes|Continue)$/,
+			})
+			.click()
+		await expect
+			.poll(async () => (await quoteOf(quoteId)).status, { timeout: 30_000 })
+			.toBe('sent')
 
 		// The administrator, the lead's assignee, is told, in notifications and activity.
 		await gotoAppRoute(page, '/')
@@ -155,10 +234,21 @@ test.describe('quote notifications and activity', () => {
 		await dismissSupportDialog(page)
 		await expectNotification(page, `Quote ${number} sent for ${leadTitle}`)
 		// The Activity app's page does not render behind php -S here, so its feed is read.
-		await expect.poll(async () => {
-			const feed = await api.get('/ocs/v2.php/apps/activity/api/v2/activity/all', { params: { format: 'json', limit: '50' } })
-			return ((await feed.json()).ocs?.data ?? []).map((item: Record<string, unknown>) => String(item.subject ?? ''))
-		}, { timeout: 30_000 }).toContain(`Quote ${number} sent for ${leadTitle}`)
+		await expect
+			.poll(
+				async () => {
+					const feed = await api.get(
+						'/ocs/v2.php/apps/activity/api/v2/activity/all',
+						{ params: { format: 'json', limit: '50' } },
+					)
+					return ((await feed.json()).ocs?.data ?? []).map(
+						(item: Record<string, unknown>) =>
+							String(item.subject ?? ''),
+					)
+				},
+				{ timeout: 30_000 },
+			)
+			.toContain(`Quote ${number} sent for ${leadTitle}`)
 
 		// The administrator accepts it; the salesperson, the quote's assignee, is told.
 		await openQuote(page, quoteId)
@@ -166,15 +256,23 @@ test.describe('quote notifications and activity', () => {
 		await page.getByRole('menuitem', { name: 'Accept', exact: true }).click()
 		const accept = page.getByRole('dialog').last()
 		if (await accept.isVisible({ timeout: 3_000 }).catch(() => false)) {
-			await accept.getByRole('button', { name: /^(Accept|Confirm|OK|Yes|Continue)$/ }).last().click()
+			await accept
+				.getByRole('button', { name: /^(Accept|Confirm|OK|Yes|Continue)$/ })
+				.last()
+				.click()
 		}
-		await expect.poll(async () => (await quoteOf(quoteId)).status, { timeout: 30_000 }).toBe('accepted')
+		await expect
+			.poll(async () => (await quoteOf(quoteId)).status, { timeout: 30_000 })
+			.toBe('accepted')
 		await gotoAppRoute(sales, '/')
 		await expectNotification(sales, `Quote ${number} accepted for ${leadTitle}`)
 
 		// The Activity settings carry a Quotes category of its own.
 		await page.goto(`${BASE_URL}/index.php/settings/user/notifications`)
-		const row = page.getByRole('row').filter({ hasText: /^\s*Quotes/ }).first()
+		const row = page
+			.getByRole('row')
+			.filter({ hasText: /^\s*Quotes/ })
+			.first()
 		await expect(row).toBeVisible({ timeout: 60_000 })
 		// Its own toggles, apart from the other categories: mail (off until the
 		// user turns it on) and push. Nextcloud's Activity always shows the stream.

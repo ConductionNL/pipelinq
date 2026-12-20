@@ -13,13 +13,24 @@ import { mount } from '@vue/test-utils'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
-vi.mock('@nextcloud/initial-state', () => ({ loadState: () => ({ currency: 'usd' }) }))
-vi.mock('../../src/components/bookings/ServiceStepsEditor.vue', () => ({ default: { name: 'ServiceStepsEditor', render: () => null } }))
+vi.mock('@nextcloud/initial-state', () => ({
+	loadState: () => ({ currency: 'usd' }),
+}))
+vi.mock('../../src/components/bookings/ServiceStepsEditor.vue', () => ({
+	default: { name: 'ServiceStepsEditor', render: () => null },
+}))
 vi.mock('@nextcloud/vue', () => {
-	const stub = (name) => ({ name, render() {
-		return h('div', this.$slots.default?.())
-	} })
-	return { NcButton: stub('NcButton'), NcSelect: stub('NcSelect'), NcTextField: stub('NcTextField') }
+	const stub = (name) => ({
+		name,
+		render() {
+			return h('div', this.$slots.default?.())
+		},
+	})
+	return {
+		NcButton: stub('NcButton'),
+		NcSelect: stub('NcSelect'),
+		NcTextField: stub('NcTextField'),
+	}
 })
 
 let ServiceForm
@@ -36,22 +47,45 @@ beforeAll(async () => {
  * @return {object} The wrapper.
  */
 function form(service) {
-	return mount(ServiceForm, { props: service === undefined ? {} : { service }, global: { mocks: { t: globalThis.t } } })
+	return mount(ServiceForm, {
+		props: service === undefined ? {} : { service },
+		global: { mocks: { t: globalThis.t } },
+	})
 }
 
 describe('ServiceForm editing', () => {
 	it('starts a new service from the defaults in the reporting currency', () => {
 		const w = form()
-		expect(w.vm.form).toMatchObject({ name: '', durationMinutes: 30, currency: 'USD', status: 'active', cancellationPolicy: 'free', requiredSkills: [], multiStep: [] })
+		expect(w.vm.form).toMatchObject({
+			name: '',
+			durationMinutes: 30,
+			currency: 'USD',
+			status: 'active',
+			cancellationPolicy: 'free',
+			requiredSkills: [],
+			multiStep: [],
+		})
 		expect(w.vm.isValid).toBe(false)
 	})
 
 	it('fills in an existing service over the defaults, copying its lists', () => {
 		const steps = [{ durationMinutes: 15 }]
 		const skills = ['knippen']
-		const w = form({ id: 's-1', name: 'Knippen', durationMinutes: 45, multiStep: steps, requiredSkills: skills })
+		const w = form({
+			id: 's-1',
+			name: 'Knippen',
+			durationMinutes: 45,
+			multiStep: steps,
+			requiredSkills: skills,
+		})
 
-		expect(w.vm.form).toMatchObject({ id: 's-1', name: 'Knippen', durationMinutes: 45, bufferAfterMinutes: 0, status: 'active' })
+		expect(w.vm.form).toMatchObject({
+			id: 's-1',
+			name: 'Knippen',
+			durationMinutes: 45,
+			bufferAfterMinutes: 0,
+			status: 'active',
+		})
 		expect(w.vm.form.multiStep).toEqual(steps)
 		expect(w.vm.form.multiStep[0]).not.toBe(steps[0])
 		expect(w.vm.form.requiredSkills).toEqual(skills)
@@ -62,7 +96,9 @@ describe('ServiceForm editing', () => {
 	it('reads lists that are not arrays as empty, and clears earlier errors', async () => {
 		const w = form()
 		w.vm.errors.name = 'Name is required'
-		await w.setProps({ service: { name: 'Föhnen', multiStep: 'none', requiredSkills: 'all' } })
+		await w.setProps({
+			service: { name: 'Föhnen', multiStep: 'none', requiredSkills: 'all' },
+		})
 
 		expect(w.vm.form.multiStep).toEqual([])
 		expect(w.vm.form.requiredSkills).toEqual([])
@@ -86,7 +122,12 @@ describe('ServiceForm editing', () => {
 		w.vm.validateField('name')
 		expect(w.vm.errors.name).toBe('')
 
-		for (const [minutes, error] of [[0, 'Duration must be a positive whole number'], [12.5, 'Duration must be a positive whole number'], [1441, 'Duration cannot exceed 24 hours'], [1440, '']]) {
+		for (const [minutes, error] of [
+			[0, 'Duration must be a positive whole number'],
+			[12.5, 'Duration must be a positive whole number'],
+			[1441, 'Duration cannot exceed 24 hours'],
+			[1440, ''],
+		]) {
 			w.vm.form.durationMinutes = minutes
 			w.vm.validateField('durationMinutes')
 			expect(w.vm.errors.durationMinutes).toBe(error)
@@ -98,16 +139,29 @@ describe('ServiceForm editing', () => {
 		fresh.vm.onSave()
 		expect(fresh.emitted('save')).toBeUndefined()
 
-		const w = form({ id: 's-1', name: 'Knippen', durationMinutes: 45, requiredSkills: ['knippen'], multiStep: [{ durationMinutes: '10', resourceType: 'room' }] })
+		const w = form({
+			id: 's-1',
+			name: 'Knippen',
+			durationMinutes: 45,
+			requiredSkills: ['knippen'],
+			multiStep: [{ durationMinutes: '10', resourceType: 'room' }],
+		})
 		w.vm.onSave()
 
 		const [saved] = w.emitted('save')[0]
 		expect(saved.id).toBe('s-1')
 		expect(saved.requiredSkills).toEqual(['knippen'])
-		expect(saved.multiStep[0]).toMatchObject({ durationMinutes: 10, resourceType: 'room' })
+		expect(saved.multiStep[0]).toMatchObject({
+			durationMinutes: 10,
+			resourceType: 'room',
+		})
 	})
 
 	it('offers the three statuses', () => {
-		expect(form().vm.statusOptions.map((o) => o.value)).toEqual(['draft', 'active', 'archived'])
+		expect(form().vm.statusOptions.map((o) => o.value)).toEqual([
+			'draft',
+			'active',
+			'archived',
+		])
 	})
 })

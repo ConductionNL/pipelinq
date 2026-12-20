@@ -15,7 +15,9 @@ vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcCheckboxRadioSwitch: {} }))
 vi.mock('../../src/views/clients/ClientForm.vue', () => ({ default: {} }))
 vi.mock('../../src/views/leads/LeadForm.vue', () => ({ default: {} }))
 vi.mock('../../src/views/requests/RequestForm.vue', () => ({ default: {} }))
-vi.mock('../../src/services/contactSyncApi.js', () => ({ createWithContact: vi.fn() }))
+vi.mock('../../src/services/contactSyncApi.js', () => ({
+	createWithContact: vi.fn(),
+}))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
 
 let dialogs
@@ -46,14 +48,26 @@ function componentCtx(component) {
  * @return {string[]} The events it declares.
  */
 function emitsOf(component) {
-	return [...(component.mixins || []), component].flatMap((part) => part.emits || [])
+	return [...(component.mixins || []), component].flatMap(
+		(part) => part.emits || [],
+	)
 }
 
 describe('the create dialogs', () => {
 	it('start invalid and not saving, and declare created and close', () => {
-		expect(componentCtx(dialogs.client)).toMatchObject({ valid: false, saving: false })
-		expect(componentCtx(dialogs.lead)).toMatchObject({ valid: false, saving: false })
-		expect(componentCtx(dialogs.request)).toMatchObject({ valid: false, saving: false, openAfter: true })
+		expect(componentCtx(dialogs.client)).toMatchObject({
+			valid: false,
+			saving: false,
+		})
+		expect(componentCtx(dialogs.lead)).toMatchObject({
+			valid: false,
+			saving: false,
+		})
+		expect(componentCtx(dialogs.request)).toMatchObject({
+			valid: false,
+			saving: false,
+			openAfter: true,
+		})
 		for (const dialog of Object.values(dialogs)) {
 			expect(new Set(emitsOf(dialog))).toEqual(new Set(['created', 'close']))
 		}
@@ -75,13 +89,24 @@ describe('the create dialogs', () => {
 				order.push('push')
 				return Promise.reject(new Error('dup'))
 			})
-			const ctx = { ...componentCtx(dialog), $emit: (name) => order.push(name), $router: { push } }
+			const ctx = {
+				...componentCtx(dialog),
+				$emit: (name) => order.push(name),
+				$router: { push },
+			}
 			ctx.goToDetail('LeadDetail', 'l1')
 			expect(order).toEqual(['close', 'push'])
-			expect(push).toHaveBeenCalledWith({ name: 'LeadDetail', params: { id: 'l1' } })
+			expect(push).toHaveBeenCalledWith({
+				name: 'LeadDetail',
+				params: { id: 'l1' },
+			})
 			ctx.goToDetail('LeadDetail', '')
 			expect(push).toHaveBeenCalledTimes(1)
-			const bare = { ...componentCtx(dialog), $emit: vi.fn(), $router: undefined }
+			const bare = {
+				...componentCtx(dialog),
+				$emit: vi.fn(),
+				$router: undefined,
+			}
 			bare.goToDetail('LeadDetail', 'l1')
 			expect(bare.$emit).toHaveBeenCalledWith('close')
 		}

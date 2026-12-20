@@ -96,6 +96,8 @@ class TicketAssigneeGuard implements LifecycleTransitionGuardInterface {
 	 * @return GuardResult Allow for a staff member; deny otherwise.
 	 *
 	 * @spec openspec/specs/request-management/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) — $object and $action required by LifecycleGuardInterface; the payload's assignee is not trusted
 	 */
 	public function check(array $object, string $action, string $userId): GuardResult {
 		return $this->result(object: [], userId: $userId);

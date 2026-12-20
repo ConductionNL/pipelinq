@@ -54,7 +54,9 @@ async function api(
 
 /** The signed-in user's uid, as the page knows it. */
 async function currentUid(page: Page): Promise<string> {
-	return await page.evaluate(() => (window as any).OC?.getCurrentUser?.()?.uid ?? '')
+	return await page.evaluate(
+		() => (window as any).OC?.getCurrentUser?.()?.uid ?? '',
+	)
 }
 
 /**
@@ -142,7 +144,9 @@ test.describe('My Work and the queue', () => {
 		await expect(rows.getByText(NOBODYS).first()).toBeVisible({ timeout: 30000 })
 
 		// The agent picks it up.
-		const picked = await api(page, 'PATCH', `${OBJECTS}/${nobodysId}`, { assignee: me })
+		const picked = await api(page, 'PATCH', `${OBJECTS}/${nobodysId}`, {
+			assignee: me,
+		})
 		expect(picked.status, `assigned: ${picked.text}`).toBeLessThan(300)
 
 		// It left the queue ...

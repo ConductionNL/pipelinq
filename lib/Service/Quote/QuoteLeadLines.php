@@ -104,7 +104,7 @@ class QuoteLeadLines {
 		if (($line['discountType'] ?? 'percent') === 'amount') {
 			$discount = 0.0;
 			if ($gross > 0) {
-				$discount = (self::number(value: ($line['discount'] ?? 0), fallback: 0.0) / $gross * 100);
+				$discount = (self::number(value: ($line['discount'] ?? 0), fallback: 0.0) / $gross * 100.0);
 			}
 		}
 
@@ -120,7 +120,7 @@ class QuoteLeadLines {
 			'quantity'  => $quantity,
 			'unitPrice' => $unitPrice,
 			'discount'  => $discount,
-			'total'     => round($gross * (1 - ($discount / 100)), 2),
+			'total'     => round($gross * (1.0 - ($discount / 100.0)), 2),
 			'sortOrder' => $sortOrder,
 		];
 		if (is_string($product) === true && $product !== '') {

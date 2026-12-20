@@ -57,6 +57,7 @@ introduced.
 - **THEN** its `winProbability` reads 20 (25% band)
 
 #### Scenario: Zero probability stays zero
+@e2e exclude covered by tests/vitest/leadWinProbabilityBands.spec.js 'keeps a zero probability at zero however old the lead is' (vitest): the register's winProbability expression gives 0 for probability 0 at 0 and at 90 days
 - **WHEN** a lead has `probability: 0`
 - **THEN** `winProbability` reads 0 regardless of age
 
@@ -78,6 +79,7 @@ The win probability SHALL be visible to a salesperson on the `Leads` index, on t
 - **THEN** its card shows a win chance of 30%
 
 #### Scenario: The lead score is not called win chance
+@e2e exclude covered by tests/vitest/leadWinProbabilitySurfaces.spec.js 'does not call the lead score win chance' (vitest): the Leads index labels qualificationScore Score, and any Win chance column reads winProbability
 - **WHEN** a user views the `Leads` index
 - **THEN** no column labelled "Win chance" shows `qualificationScore`
 

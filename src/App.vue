@@ -69,10 +69,7 @@
 </template>
 
 <script>
-import {
-	builtinIntegrations,
-	CnAppRoot,
-} from '@conduction/nextcloud-vue'
+import { builtinIntegrations, CnAppRoot } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { loadState } from '@nextcloud/initial-state'
@@ -120,9 +117,10 @@ const TimerSettingsSection = defineAsyncComponent(
  *
  * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-app-shell/tasks.md#task-3
  */
-const CnObjectSidebar = defineAsyncComponent(
-	() => import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js')
-		.then((m) => m.default),
+const CnObjectSidebar = defineAsyncComponent(() =>
+	import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js').then(
+		(m) => m.default,
+	),
 )
 
 export default {
@@ -152,7 +150,9 @@ export default {
 			// The manifest's look for what renders beside CnAppRoot (the
 			// incoming-call card and its dialogs); CnAppRoot provides its own
 			// to everything inside it.
-			cnLook: computed(() => (this.manifest?.look === 'board' ? 'board' : 'nextcloud')),
+			cnLook: computed(() =>
+				this.manifest?.look === 'board' ? 'board' : 'nextcloud',
+			),
 		}
 	},
 
@@ -195,7 +195,9 @@ export default {
 			// The first-open support note ("Steun Pipelinq"): off for the whole
 			// install when the app setting `show_support_note` is `false`
 			// (DashboardController), as a demo or a paying customer sets it.
-			supportDialog: loadState('pipelinq', 'show_support_note', true) !== false,
+			supportDialog:
+				loadState('pipelinq', 'show_support_note', true) !== false,
+
 			objectSidebarState: reactive({
 				active: false,
 				open: true,
@@ -234,7 +236,14 @@ export default {
 		 * @spec openspec/specs/email-calendar-sync/spec.md
 		 */
 		userSettingsSections() {
-			return ['notifications', 'app', 'credentials', 'walkthrough', 'views', 'integrations']
+			return [
+				'notifications',
+				'app',
+				'credentials',
+				'walkthrough',
+				'views',
+				'integrations',
+			]
 		},
 
 		/**
@@ -255,7 +264,10 @@ export default {
 		 */
 		cellFormatters() {
 			// `auditVerdict` prints the connection audit's follow answers.
-			const formatters = { ...createAppFormatters(useObjectStore()), auditVerdict }
+			const formatters = {
+				...createAppFormatters(useObjectStore()),
+				auditVerdict,
+			}
 			// The services list's match line (services-and-resources-at-a-glance).
 			formatters.serviceMatchLine = createMatchLineFormatter()
 			return formatters

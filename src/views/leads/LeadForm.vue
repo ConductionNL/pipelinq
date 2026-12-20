@@ -214,7 +214,10 @@ import touchedErrorsMixin from '../../mixins/touchedErrorsMixin.js'
 import { isCurrencyCode, normaliseCurrency } from '../../services/leadCurrency.js'
 import { leadSourceLabel } from '../../services/leadSourceLabels.js'
 import { toDateInputString, toDateObject } from '../../services/localeUtils.js'
-import { defaultPipelineFor, pipelineAppliesTo } from '../../services/pipelineUtils.js'
+import {
+	defaultPipelineFor,
+	pipelineAppliesTo,
+} from '../../services/pipelineUtils.js'
 import { reportingCurrency } from '../../services/reportingCurrency.js'
 import { useLeadSourcesStore } from '../../store/modules/leadSources.js'
 import { useObjectStore } from '../../store/modules/object.js'
@@ -234,7 +237,12 @@ export default {
 		NcTextField,
 	},
 
-	mixins: [hostedFormMixin, linkedPartyCascadeMixin, pipelineStageMixin, touchedErrorsMixin],
+	mixins: [
+		hostedFormMixin,
+		linkedPartyCascadeMixin,
+		pipelineStageMixin,
+		touchedErrorsMixin,
+	],
 
 	props: {
 		lead: {
@@ -406,7 +414,15 @@ export default {
 				currency: this.lead.currency || reportingCurrency(),
 				// Not editable any more; carried so a full save keeps the stored value.
 				probability: this.lead.probability ?? null,
-				...fieldsOr(this.lead, { source: null, priority: 'normal', expectedCloseDate: null, client: null, contact: null, pipeline: null, stage: null }),
+				...fieldsOr(this.lead, {
+					source: null,
+					priority: 'normal',
+					expectedCloseDate: null,
+					client: null,
+					contact: null,
+					pipeline: null,
+					stage: null,
+				}),
 			}
 		},
 
@@ -471,7 +487,16 @@ export default {
 			// Clean null values
 			if (data.value === null) delete data.value
 			if (data.probability === null) delete data.probability
-			withoutEmptyFields(data, ['currency', 'source', 'category', 'expectedCloseDate', 'client', 'contact', 'pipeline', 'stage'])
+			withoutEmptyFields(data, [
+				'currency',
+				'source',
+				'category',
+				'expectedCloseDate',
+				'client',
+				'contact',
+				'pipeline',
+				'stage',
+			])
 			Object.assign(data, this.stagePlacement(data.stage))
 
 			this.$emit('save', data)

@@ -19,7 +19,8 @@ const { dueState } = await import('../../src/utils/dueState.js')
 const { rangeToPeriod } = await import('../../src/services/analyticsPeriod.js')
 const { confirmPayload } = await import('../../src/services/keywordIntel.js')
 const { fetchResponseRate } = await import('../../src/services/satisfactionApi.js')
-const { formatComparedOn, labelFor } = await import('../../src/utils/capabilityComparison.js')
+const { formatComparedOn, labelFor } =
+	await import('../../src/utils/capabilityComparison.js')
 const { writeBack } = await import('../../src/services/contactSyncApi.js')
 
 beforeEach(() => {
@@ -35,12 +36,27 @@ describe('dueState', () => {
 		expect(dueState(null, now)).toEqual({ state: null, daysLate: 0 })
 		expect(dueState('', now)).toEqual({ state: null, daysLate: 0 })
 		expect(dueState('nope', now)).toEqual({ state: null, daysLate: 0 })
-		expect(dueState(new Date(2026, 5, 7, 23, 0), now)).toEqual({ state: 'overdue', daysLate: 3 })
-		expect(dueState(new Date(2026, 5, 10, 8, 0), now)).toEqual({ state: 'today', daysLate: 0 })
-		expect(dueState(new Date(2026, 5, 14, 20, 0), now)).toEqual({ state: 'week', daysLate: 0 })
-		expect(dueState(new Date(2026, 5, 15, 1, 0), now)).toEqual({ state: 'later', daysLate: 0 })
+		expect(dueState(new Date(2026, 5, 7, 23, 0), now)).toEqual({
+			state: 'overdue',
+			daysLate: 3,
+		})
+		expect(dueState(new Date(2026, 5, 10, 8, 0), now)).toEqual({
+			state: 'today',
+			daysLate: 0,
+		})
+		expect(dueState(new Date(2026, 5, 14, 20, 0), now)).toEqual({
+			state: 'week',
+			daysLate: 0,
+		})
+		expect(dueState(new Date(2026, 5, 15, 1, 0), now)).toEqual({
+			state: 'later',
+			daysLate: 0,
+		})
 		const sunday = new Date(2026, 5, 14, 12, 0, 0)
-		expect(dueState(new Date(2026, 5, 15, 9, 0), sunday)).toEqual({ state: 'later', daysLate: 0 })
+		expect(dueState(new Date(2026, 5, 15, 9, 0), sunday)).toEqual({
+			state: 'later',
+			daysLate: 0,
+		})
 	})
 })
 
@@ -50,47 +66,104 @@ describe('rangeToPeriod', () => {
 		for (const preset of ['week', 'month', 'quarter', 'year']) {
 			expect(rangeToPeriod({ preset })).toBe(preset)
 		}
-		expect(rangeToPeriod({ preset: 'custom', from: 'x', to: '2026-01-02' })).toBe('month')
+		expect(
+			rangeToPeriod({ preset: 'custom', from: 'x', to: '2026-01-02' }),
+		).toBe('month')
 		expect(rangeToPeriod({ from: '2026-01-01', to: 'x' })).toBe('month')
 		expect(rangeToPeriod({ from: '2026-01-02', to: '2026-01-01' })).toBe('month')
 		expect(rangeToPeriod({ from: '2026-01-01', to: '2026-01-01' })).toBe('month')
 		expect(rangeToPeriod({ from: '2026-01-01', to: '2026-01-11' })).toBe('week')
 		expect(rangeToPeriod({ from: '2026-01-01', to: '2026-01-12' })).toBe('month')
 		expect(rangeToPeriod({ from: '2026-01-01', to: '2026-02-15' })).toBe('month')
-		expect(rangeToPeriod({ from: '2026-01-01', to: '2026-02-16' })).toBe('quarter')
-		expect(rangeToPeriod({ from: '2026-01-01', to: '2026-06-30' })).toBe('quarter')
+		expect(rangeToPeriod({ from: '2026-01-01', to: '2026-02-16' })).toBe(
+			'quarter',
+		)
+		expect(rangeToPeriod({ from: '2026-01-01', to: '2026-06-30' })).toBe(
+			'quarter',
+		)
 		expect(rangeToPeriod({ from: '2026-01-01', to: '2026-07-01' })).toBe('year')
 	})
 })
 
 describe('confirmPayload', () => {
 	it('builds the body with known values and fallbacks', () => {
-		expect(confirmPayload(
-			{ query: ' crm ', term: 'x', topPage: '/a' },
-			{ status: 'use-more', intent: 'buy', targetPageRef: '/b', property: 'site', notes: 'n' },
-			'striking-distance',
-		)).toEqual({
-			term: 'crm', status: 'use-more', proposalKind: 'striking-distance', intent: 'buy', targetPageRef: '/b', property: 'site', notes: 'n',
+		expect(
+			confirmPayload(
+				{ query: ' crm ', term: 'x', topPage: '/a' },
+				{
+					status: 'use-more',
+					intent: 'buy',
+					targetPageRef: '/b',
+					property: 'site',
+					notes: 'n',
+				},
+				'striking-distance',
+			),
+		).toEqual({
+			term: 'crm',
+			status: 'use-more',
+			proposalKind: 'striking-distance',
+			intent: 'buy',
+			targetPageRef: '/b',
+			property: 'site',
+			notes: 'n',
 		})
-		expect(confirmPayload({ term: 'erp', topPage: '/a' }, { status: 'drop' }, 'odd')).toEqual({
-			term: 'erp', status: 'watch', proposalKind: 'manual', intent: '', targetPageRef: '/a', property: '', notes: '',
+		expect(
+			confirmPayload(
+				{ term: 'erp', topPage: '/a' },
+				{ status: 'drop' },
+				'odd',
+			),
+		).toEqual({
+			term: 'erp',
+			status: 'watch',
+			proposalKind: 'manual',
+			intent: '',
+			targetPageRef: '/a',
+			property: '',
+			notes: '',
 		})
 		expect(confirmPayload(null, null, undefined)).toEqual({
-			term: '', status: 'watch', proposalKind: 'manual', intent: '', targetPageRef: '', property: '', notes: '',
+			term: '',
+			status: 'watch',
+			proposalKind: 'manual',
+			intent: '',
+			targetPageRef: '',
+			property: '',
+			notes: '',
 		})
-		expect(Object.keys(confirmPayload({}, {}, 'manual'))).toEqual(['term', 'status', 'proposalKind', 'intent', 'targetPageRef', 'property', 'notes'])
+		expect(Object.keys(confirmPayload({}, {}, 'manual'))).toEqual([
+			'term',
+			'status',
+			'proposalKind',
+			'intent',
+			'targetPageRef',
+			'property',
+			'notes',
+		])
 	})
 })
 
 describe('fetchResponseRate', () => {
 	it('asks with the filters given and reads an object answer', async () => {
 		http.get.mockResolvedValue({ data: { rate: 0.4 } })
-		expect(await fetchResponseRate({ days: 30, surveyId: 's1' })).toEqual({ rate: 0.4 })
-		expect(http.get).toHaveBeenCalledWith('/apps/pipelinq/api/satisfaction/response-rate', { params: { days: 30, surveyId: 's1' } })
+		expect(await fetchResponseRate({ days: 30, surveyId: 's1' })).toEqual({
+			rate: 0.4,
+		})
+		expect(http.get).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/satisfaction/response-rate',
+			{ params: { days: 30, surveyId: 's1' } },
+		)
 		await fetchResponseRate()
-		expect(http.get).toHaveBeenLastCalledWith('/apps/pipelinq/api/satisfaction/response-rate', { params: {} })
+		expect(http.get).toHaveBeenLastCalledWith(
+			'/apps/pipelinq/api/satisfaction/response-rate',
+			{ params: {} },
+		)
 		await fetchResponseRate({ days: -1, surveyId: '' })
-		expect(http.get).toHaveBeenLastCalledWith('/apps/pipelinq/api/satisfaction/response-rate', { params: {} })
+		expect(http.get).toHaveBeenLastCalledWith(
+			'/apps/pipelinq/api/satisfaction/response-rate',
+			{ params: {} },
+		)
 		http.get.mockResolvedValue({ data: 'x' })
 		expect(await fetchResponseRate({})).toEqual({})
 		http.get.mockResolvedValue({ data: null })
@@ -128,7 +201,10 @@ describe('writeBack', () => {
 		const notify = vi.fn()
 		http.post.mockResolvedValue({ data: { contactsUid: 'u1' } })
 		expect(await writeBack('client', 'c1', notify)).toBe('u1')
-		expect(http.post).toHaveBeenCalledWith('/apps/pipelinq/api/contacts-sync/write-back', { objectType: 'client', objectId: 'c1' })
+		expect(http.post).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/contacts-sync/write-back',
+			{ objectType: 'client', objectId: 'c1' },
+		)
 		expect(notify).not.toHaveBeenCalled()
 
 		http.post.mockResolvedValue({ data: { skipped: true } })
@@ -137,7 +213,9 @@ describe('writeBack', () => {
 
 		http.post.mockResolvedValue({ data: {} })
 		expect(await writeBack('contact', 'k1', notify)).toBeNull()
-		expect(notify).toHaveBeenCalledWith('Your changes are saved here, but not in Nextcloud Contacts. The contact there still has the old details.')
+		expect(notify).toHaveBeenCalledWith(
+			'Your changes are saved here, but not in Nextcloud Contacts. The contact there still has the old details.',
+		)
 
 		http.post.mockRejectedValue(new Error('500'))
 		expect(await writeBack('contact', 'k1', notify)).toBeNull()

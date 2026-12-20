@@ -35,6 +35,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Stamps sentAt and expiresAt when a quote moves from draft to sent.
@@ -67,6 +68,7 @@ class QuoteSendDatesListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-lifecycle-management-enterprise
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatingEvent) === false) {
 			return;
@@ -111,6 +113,8 @@ class QuoteSendDatesListener implements IEventListener {
 	 * @param mixed $value The stored value.
 	 *
 	 * @return DateTimeImmutable|null The day at midnight, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DateTimeImmutable's factories are stdlib value-object constructors, not collaborators to inject.
 	 */
 	private static function day(mixed $value): ?DateTimeImmutable {
 		if (is_string($value) === false || preg_match('/^\d{4}-\d{2}-\d{2}/', $value) !== 1) {

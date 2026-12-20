@@ -25,17 +25,30 @@
 					{{ t('pipelinq', 'Estimated members:') }}
 					<strong>{{ estimatedSize }}</strong>
 				</span>
-				<span>{{ t('pipelinq', 'Updates as the data changes. A segment is a living rule, not a fixed list.') }}</span>
+				<span>{{
+					t(
+						'pipelinq',
+						'Updates as the data changes. A segment is a living rule, not a fixed list.',
+					)
+				}}</span>
 			</template>
 			<span v-else-if="status === 'incomplete'">
 				{{ t('pipelinq', 'Complete every condition to see the estimate.') }}
 			</span>
 			<span v-else>
-				{{ t('pipelinq', 'No conditions yet. Add a condition to decide who belongs to this segment.') }}
+				{{
+					t(
+						'pipelinq',
+						'No conditions yet. Add a condition to decide who belongs to this segment.',
+					)
+				}}
 			</span>
 		</div>
 
-		<NcNoteCard v-if="generalError && Object.keys(nodeErrors).length === 0" type="error" class="segment-estimate__error">
+		<NcNoteCard
+			v-if="generalError && Object.keys(nodeErrors).length === 0"
+			type="error"
+			class="segment-estimate__error">
 			{{ generalError }}
 		</NcNoteCard>
 	</div>
@@ -129,7 +142,9 @@ export default {
 			handler(next) {
 				const holds = {
 					checking: this.t('pipelinq', 'Checking rules…'),
-					invalid: this.generalError || this.t('pipelinq', 'Invalid rules.'),
+					invalid:
+						this.generalError || this.t('pipelinq', 'Invalid rules.'),
+
 					failed: this.t('pipelinq', 'Could not validate rules.'),
 				}
 				this.$emit('invalid', holds[next] ?? null)

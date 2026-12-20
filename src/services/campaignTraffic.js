@@ -57,7 +57,10 @@ export function trafficOutcome({ asked, answered }) {
 export async function readTrafficRows(blasts, read, concurrency) {
 	const run = {
 		queue: blasts
-			.map((blast) => ({ id: blast.id || blast.uuid || blast.slug, name: blast.name }))
+			.map((blast) => ({
+				id: blast.id || blast.uuid || blast.slug,
+				name: blast.name,
+			}))
 			.filter((entry) => Boolean(entry.id)),
 		read,
 		found: new Map(),
@@ -78,7 +81,9 @@ export async function readTrafficRows(blasts, read, concurrency) {
 	}
 
 	const order = run.queue.map((entry) => entry.id)
-	await Promise.all(Array.from({ length: Math.min(concurrency, run.queue.length) }, worker))
+	await Promise.all(
+		Array.from({ length: Math.min(concurrency, run.queue.length) }, worker),
+	)
 
 	return {
 		rows: order.map((id) => run.found.get(id)).filter(Boolean),

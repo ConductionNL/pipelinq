@@ -11,7 +11,12 @@
   -->
 <template>
 	<CnDetailPage
-		:title="transaction.reference || (isOpenSale ? t('pipelinq', 'New transaction') : t('pipelinq', 'Transaction'))"
+		:title="
+			transaction.reference
+			|| (isOpenSale
+				? t('pipelinq', 'New transaction')
+				: t('pipelinq', 'Transaction'))
+		"
 		:object="headerRecord"
 		:typePill="statusPill"
 		:breadcrumb="breadcrumb"
@@ -36,7 +41,9 @@
 		<div class="pos-form__layout">
 			<div class="pos-form__main">
 				<CnDetailCard :title="t('pipelinq', 'Lines')">
-					<label for="pos-form-barcode" class="pos-form__label">{{ t('pipelinq', 'Scan or type a barcode') }}</label>
+					<label for="pos-form-barcode" class="pos-form__label">{{
+						t('pipelinq', 'Scan or type a barcode')
+					}}</label>
 					<form class="pos-form__scan" @submit.prevent="addFromBarcode">
 						<NcTextField
 							id="pos-form-barcode"
@@ -61,14 +68,28 @@
 						<table class="pos-form__lines" data-testid="pos-lines">
 							<thead>
 								<tr>
-									<th scope="col">{{ t('pipelinq', 'Product') }}</th>
-									<th scope="col" class="num">{{ t('pipelinq', 'Qty') }}</th>
-									<th scope="col" class="num">{{ t('pipelinq', 'Unit price') }}</th>
-									<th scope="col" class="num">{{ t('pipelinq', 'Discount %') }}</th>
-									<th scope="col" class="num">{{ t('pipelinq', 'VAT') }}</th>
-									<th scope="col" class="num">{{ t('pipelinq', 'Line total') }}</th>
 									<th scope="col">
-										<span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span>
+										{{ t('pipelinq', 'Product') }}
+									</th>
+									<th scope="col" class="num">
+										{{ t('pipelinq', 'Qty') }}
+									</th>
+									<th scope="col" class="num">
+										{{ t('pipelinq', 'Unit price') }}
+									</th>
+									<th scope="col" class="num">
+										{{ t('pipelinq', 'Discount %') }}
+									</th>
+									<th scope="col" class="num">
+										{{ t('pipelinq', 'VAT') }}
+									</th>
+									<th scope="col" class="num">
+										{{ t('pipelinq', 'Line total') }}
+									</th>
+									<th scope="col">
+										<span class="hidden-visually">{{
+											t('pipelinq', 'Actions')
+										}}</span>
 									</th>
 								</tr>
 							</thead>
@@ -94,7 +115,9 @@
 				<CnDetailCard :title="t('pipelinq', 'Transaction')">
 					<div class="pos-form__fields">
 						<div class="pos-form__field">
-							<label for="pos-form-register" class="pos-form__label">{{ t('pipelinq', 'Register') }}</label>
+							<label for="pos-form-register" class="pos-form__label">{{
+								t('pipelinq', 'Register')
+							}}</label>
 							<NcTextField
 								id="pos-form-register"
 								v-model="transaction.terminalId"
@@ -129,7 +152,11 @@
 						:preload="true"
 						data-testid="pos-form-client"
 						@update:modelValue="onClientSelect" />
-					<label for="pos-form-notes" class="pos-form__label pos-form__notes">{{ t('pipelinq', 'Notes') }}</label>
+					<label
+						for="pos-form-notes"
+						class="pos-form__label pos-form__notes"
+						>{{ t('pipelinq', 'Notes') }}</label
+					>
 					<NcTextField
 						id="pos-form-notes"
 						v-model="transaction.notes"
@@ -146,7 +173,18 @@
 				<CnDetailCard
 					v-if="selectedCustomer"
 					:title="t('pipelinq', 'Purchase history')"
-					:subtitle="n('pipelinq', '{name}, latest {count} transaction', '{name}, latest {count} transactions', recentHistory.length, { name: selectedCustomer.name, count: recentHistory.length })">
+					:subtitle="
+						n(
+							'pipelinq',
+							'{name}, latest {count} transaction',
+							'{name}, latest {count} transactions',
+							recentHistory.length,
+							{
+								name: selectedCustomer.name,
+								count: recentHistory.length,
+							},
+						)
+					">
 					<CnDataTable
 						v-if="recentHistory.length"
 						framed
@@ -182,7 +220,10 @@
 							<dt>{{ t('pipelinq', 'Discount') }}</dt>
 							<dd>− {{ formatEur(totals.discountTotal) }}</dd>
 						</div>
-						<div v-for="rate in vatRows" :key="rate.key" class="pos-totals__row">
+						<div
+							v-for="rate in vatRows"
+							:key="rate.key"
+							class="pos-totals__row">
 							<dt>{{ rate.label }}</dt>
 							<dd>{{ formatEur(rate.tax) }}</dd>
 						</div>
@@ -218,17 +259,25 @@
 						<template #icon>
 							<CashRegister :size="18" />
 						</template>
-						{{ t('pipelinq', 'Check out {amount}', { amount: formatEur(totals.total) }) }}
+						{{
+							t('pipelinq', 'Check out {amount}', {
+								amount: formatEur(totals.total),
+							})
+						}}
 					</NcButton>
 					<div class="pos-form__secondary">
-						<NcButton :disabled="saving || lines.length === 0" @click="park">
+						<NcButton
+							:disabled="saving || lines.length === 0"
+							@click="park">
 							<template #icon>
 								<PauseCircleOutline :size="16" />
 							</template>
 							{{ t('pipelinq', 'Park') }}
 						</NcButton>
 						<NcButton
-							:disabled="saving || !checkoutAllowed || lines.length === 0"
+							:disabled="
+								saving || !checkoutAllowed || lines.length === 0
+							"
 							data-testid="confirm-sale"
 							@click="save">
 							<template #icon>
@@ -240,11 +289,20 @@
 				</CnDetailCard>
 
 				<CnDetailCard :title="t('pipelinq', 'Customer')">
-					<div v-if="selectedCustomer" class="pos-form__customer" data-testid="selected-customer">
-						<span class="pos-form__avatar" aria-hidden="true">{{ initials(selectedCustomer.name) }}</span>
+					<div
+						v-if="selectedCustomer"
+						class="pos-form__customer"
+						data-testid="selected-customer">
+						<span class="pos-form__avatar" aria-hidden="true">{{
+							initials(selectedCustomer.name)
+						}}</span>
 						<div class="pos-form__customer-text">
 							<strong>{{ selectedCustomer.name }}</strong>
-							<span v-if="customerMeta" class="pos-form__customer-meta">{{ customerMeta }}</span>
+							<span
+								v-if="customerMeta"
+								class="pos-form__customer-meta"
+								>{{ customerMeta }}</span
+							>
 						</div>
 						<NcButton
 							variant="tertiary"
@@ -259,31 +317,47 @@
 						</NcButton>
 					</div>
 					<div v-else class="pos-form__customer-empty">
-						<NcButton data-testid="add-customer" :disabled="saving" @click="openCustomerLookup">
+						<NcButton
+							data-testid="add-customer"
+							:disabled="saving"
+							@click="openCustomerLookup">
 							<template #icon>
 								<AccountPlus :size="16" />
 							</template>
 							{{ t('pipelinq', 'Add customer') }}
 						</NcButton>
-						<span v-if="onAccountError" class="pos-form__error" role="alert">
+						<span
+							v-if="onAccountError"
+							class="pos-form__error"
+							role="alert">
 							{{ onAccountError }}
 						</span>
 					</div>
 					<NcCheckboxRadioSwitch
 						:modelValue="!!transaction.marketingConsent"
-						:disabled="!selectedCustomer || selectedCustomer.doNotContact"
+						:disabled="
+							!selectedCustomer || selectedCustomer.doNotContact
+						"
 						class="pos-form__consent"
 						data-testid="marketing-consent"
 						@update:modelValue="transaction.marketingConsent = $event">
 						{{ t('pipelinq', 'I want to receive offers and news.') }}
 					</NcCheckboxRadioSwitch>
 					<p class="pos-form__consent-hint">
-						{{ t('pipelinq', 'Asked at the register. Ticked, it goes along to the contact.') }}
+						{{
+							t(
+								'pipelinq',
+								'Asked at the register. Ticked, it goes along to the contact.',
+							)
+						}}
 					</p>
 				</CnDetailCard>
 
 				<CnDetailCard :title="t('pipelinq', 'Preview of the receipt')">
-					<pre class="pos-form__receipt" data-testid="pos-receipt-preview">{{ receiptText }}</pre>
+					<pre
+						class="pos-form__receipt"
+						data-testid="pos-receipt-preview"
+						>{{ receiptText }}</pre>
 				</CnDetailCard>
 			</div>
 		</div>
@@ -308,11 +382,22 @@
 </template>
 
 <script>
-import { CnDataTable, CnDetailCard, CnDetailPage, CnResourceSelect } from '@conduction/nextcloud-vue'
+import {
+	CnDataTable,
+	CnDetailCard,
+	CnDetailPage,
+	CnResourceSelect,
+} from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess, showWarning } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcCheckboxRadioSwitch, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcNoteCard,
+	NcSelect,
+	NcTextField,
+} from '@nextcloud/vue'
 import AccountPlus from 'vue-material-design-icons/AccountPlus.vue'
 import Barcode from 'vue-material-design-icons/Barcode.vue'
 import CashRegister from 'vue-material-design-icons/CashRegister.vue'
@@ -326,7 +411,15 @@ import PosPaymentDialog from '../../dialogs/PosPaymentDialog.vue'
 import CustomerLookupModal from '../../modals/CustomerLookupModal.vue'
 import { collectionRows } from '../../services/collectionRows.js'
 import { formatDate, getUserLocale } from '../../services/localeUtils.js'
-import { headerPayload, isStorable, linePayload, recalculateSale, SERVER_TOTALS, storedTotals, withServerFigures } from '../../services/posCart.js'
+import {
+	headerPayload,
+	isStorable,
+	linePayload,
+	recalculateSale,
+	SERVER_TOTALS,
+	storedTotals,
+	withServerFigures,
+} from '../../services/posCart.js'
 import {
 	attachCustomer as apiAttachCustomer,
 	detachCustomer as apiDetachCustomer,
@@ -433,7 +526,12 @@ export default {
 		},
 
 		transactionId() {
-			return this.createdId || this.posTransactionId || this.$route.params.id || null
+			return (
+				this.createdId
+				|| this.posTransactionId
+				|| this.$route.params.id
+				|| null
+			)
 		},
 
 		isNew() {
@@ -452,24 +550,37 @@ export default {
 		},
 
 		selectedPriceMode() {
-			return this.priceModeOptions.find((o) => o.id === this.priceMode) || this.priceModeOptions[0]
+			return (
+				this.priceModeOptions.find((o) => o.id === this.priceMode)
+				|| this.priceModeOptions[0]
+			)
 		},
 
 		tenderOptions() {
-			return Object.entries(TENDER_LABELS).map(([id, label]) => ({ id, label: t('pipelinq', label) }))
+			return Object.entries(TENDER_LABELS).map(([id, label]) => ({
+				id,
+				label: t('pipelinq', label),
+			}))
 		},
 
 		selectedTender() {
 			const id = this.transaction.tenderType || 'cash'
-			return this.tenderOptions.find((o) => o.id === id) || this.tenderOptions[0]
+			return (
+				this.tenderOptions.find((o) => o.id === id) || this.tenderOptions[0]
+			)
 		},
 
 		checkoutAllowed() {
-			return this.transaction.tenderType !== 'onAccount' || !!this.selectedCustomer
+			return (
+				this.transaction.tenderType !== 'onAccount'
+				|| !!this.selectedCustomer
+			)
 		},
 
 		onAccountError() {
-			return this.checkoutAllowed ? '' : t('pipelinq', 'Customer is required for on-account transactions.')
+			return this.checkoutAllowed
+				? ''
+				: t('pipelinq', 'Customer is required for on-account transactions.')
 		},
 
 		cashierName() {
@@ -484,8 +595,15 @@ export default {
 		 */
 		headerRecord() {
 			const user = window.OC?.getCurrentUser?.()
-			const cashier = !this.transaction.cashier || this.transaction.cashier === user?.uid ? this.cashierName : this.transaction.cashier
-			return { ...this.transaction, cashierName: cashier, shiftSince: this.shiftSince }
+			const cashier =
+				!this.transaction.cashier || this.transaction.cashier === user?.uid
+					? this.cashierName
+					: this.transaction.cashier
+			return {
+				...this.transaction,
+				cashierName: cashier,
+				shiftSince: this.shiftSince,
+			}
 		},
 
 		/**
@@ -494,7 +612,9 @@ export default {
 		 * @return {boolean}
 		 */
 		isOpenSale() {
-			return this.isNew || ['draft', 'parked'].includes(this.transaction.status)
+			return (
+				this.isNew || ['draft', 'parked'].includes(this.transaction.status)
+			)
 		},
 
 		statusPill() {
@@ -512,7 +632,11 @@ export default {
 		},
 
 		breadcrumb() {
-			return { label: 'Transactions', route: 'PosTransactions', separator: '/' }
+			return {
+				label: 'Transactions',
+				route: 'PosTransactions',
+				separator: '/',
+			}
 		},
 
 		/**
@@ -527,7 +651,10 @@ export default {
 		},
 
 		headerMeta() {
-			return t('pipelinq', '{terminalId} · cashier {cashierName} · shift open since {shiftSince}')
+			return t(
+				'pipelinq',
+				'{terminalId} · cashier {cashierName} · shift open since {shiftSince}',
+			)
 		},
 
 		/**
@@ -549,9 +676,26 @@ export default {
 			const breakdown = this.totals.taxBreakdown
 			if (breakdown.length <= 1) {
 				const rate = breakdown[0]?.rate
-				return [{ key: 'vat', label: rate !== undefined ? t('pipelinq', 'VAT {rate}%', { rate }) : t('pipelinq', 'VAT'), tax: this.totals.totalTax }]
+				return [
+					{
+						key: 'vat',
+						label:
+							rate !== undefined
+								? t('pipelinq', 'VAT {rate}%', { rate })
+								: t('pipelinq', 'VAT'),
+
+						tax: this.totals.totalTax,
+					},
+				]
 			}
-			return breakdown.map((entry) => ({ key: String(entry.rate), label: t('pipelinq', 'VAT {rate}% (base {base})', { rate: entry.rate, base: formatEur(entry.base) }), tax: entry.tax }))
+			return breakdown.map((entry) => ({
+				key: String(entry.rate),
+				label: t('pipelinq', 'VAT {rate}% (base {base})', {
+					rate: entry.rate,
+					base: formatEur(entry.base),
+				}),
+				tax: entry.tax,
+			}))
 		},
 
 		/**
@@ -563,18 +707,37 @@ export default {
 		paymentColumns() {
 			return [
 				{ key: 'label', label: t('pipelinq', 'Tender'), sortable: true },
-				{ key: 'amount', label: t('pipelinq', 'Amount'), class: 'num', cellClass: 'num', sortable: true },
+				{
+					key: 'amount',
+					label: t('pipelinq', 'Amount'),
+					class: 'num',
+					cellClass: 'num',
+					sortable: true,
+				},
 			]
 		},
 
 		paymentRows() {
-			return [{ key: 'rest', label: this.selectedTender.label, amount: this.totals.total }]
+			return [
+				{
+					key: 'rest',
+					label: this.selectedTender.label,
+					amount: this.totals.total,
+				},
+			]
 		},
 
 		linesHint() {
-			const mode = this.priceMode === 'incl'
-				? t('pipelinq', 'Price display incl. VAT: unit prices include VAT.')
-				: t('pipelinq', 'Price display excl. VAT: VAT is added to the unit prices.')
+			const mode =
+				this.priceMode === 'incl'
+					? t(
+							'pipelinq',
+							'Price display incl. VAT: unit prices include VAT.',
+						)
+					: t(
+							'pipelinq',
+							'Price display excl. VAT: VAT is added to the unit prices.',
+						)
 			return [mode, this.scanMessage].filter(Boolean).join(' ')
 		},
 
@@ -591,10 +754,30 @@ export default {
 		historyColumns() {
 			return [
 				{ key: 'createdAt', label: t('pipelinq', 'Date'), sortable: true },
-				{ key: 'reference', label: t('pipelinq', 'Reference number'), sortable: true },
-				{ key: 'itemCount', label: t('pipelinq', 'Items'), class: 'num', cellClass: 'num', sortable: true },
-				{ key: 'total', label: t('pipelinq', 'Total'), class: 'num', cellClass: 'num', sortable: true },
-				{ key: 'tenderType', label: t('pipelinq', 'Tender'), sortable: true },
+				{
+					key: 'reference',
+					label: t('pipelinq', 'Reference number'),
+					sortable: true,
+				},
+				{
+					key: 'itemCount',
+					label: t('pipelinq', 'Items'),
+					class: 'num',
+					cellClass: 'num',
+					sortable: true,
+				},
+				{
+					key: 'total',
+					label: t('pipelinq', 'Total'),
+					class: 'num',
+					cellClass: 'num',
+					sortable: true,
+				},
+				{
+					key: 'tenderType',
+					label: t('pipelinq', 'Tender'),
+					sortable: true,
+				},
 			]
 		},
 
@@ -604,18 +787,34 @@ export default {
 				parts.push(this.selectedCustomer.email)
 			}
 			if (this.loyalty) {
-				parts.push(n('pipelinq', 'loyalty {points} point', 'loyalty {points} points', this.loyalty.balance, { points: this.loyalty.balance }))
+				parts.push(
+					n(
+						'pipelinq',
+						'loyalty {points} point',
+						'loyalty {points} points',
+						this.loyalty.balance,
+						{ points: this.loyalty.balance },
+					),
+				)
 			}
 			return parts.join(' · ')
 		},
 
 		paymentEyebrow() {
-			return [t('pipelinq', 'Check out'), this.transaction.terminalId, this.selectedCustomer?.name].filter(Boolean).join(' · ')
+			return [
+				t('pipelinq', 'Check out'),
+				this.transaction.terminalId,
+				this.selectedCustomer?.name,
+			]
+				.filter(Boolean)
+				.join(' · ')
 		},
 
 		restHint() {
 			return this.transaction.terminalId
-				? t('pipelinq', 'The rest, at {register}', { register: this.transaction.terminalId })
+				? t('pipelinq', 'The rest, at {register}', {
+						register: this.transaction.terminalId,
+					})
 				: t('pipelinq', 'The rest')
 		},
 
@@ -636,7 +835,9 @@ export default {
 				rule,
 				`${t('pipelinq', 'Total incl. VAT')} ${formatEur(this.totals.total)}`,
 				`${this.selectedTender.label} ${formatEur(this.totals.total)}`,
-				[this.transaction.terminalId, this.cashierName].filter(Boolean).join(' · '),
+				[this.transaction.terminalId, this.cashierName]
+					.filter(Boolean)
+					.join(' · '),
 			].join('\n')
 		},
 	},
@@ -664,22 +865,34 @@ export default {
 		formatEur,
 
 		formatDay(value) {
-			return formatDate(value, { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '')
+			return formatDate(value, {
+				day: 'numeric',
+				month: 'short',
+				year: 'numeric',
+			}).replace('.', '')
 		},
 
 		tenderLabel(id) {
-			return TENDER_LABELS[id] ? t('pipelinq', TENDER_LABELS[id]) : (id || '—')
+			return TENDER_LABELS[id] ? t('pipelinq', TENDER_LABELS[id]) : id || '—'
 		},
 
 		initials(name) {
-			const words = String(name || '').trim().split(/\s+/).filter(Boolean)
-			return ((words[0]?.[0] || '') + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase()
+			const words = String(name || '')
+				.trim()
+				.split(/\s+/)
+				.filter(Boolean)
+			return (
+				(words[0]?.[0] || '')
+				+ (words.length > 1 ? words[words.length - 1][0] : '')
+			).toUpperCase()
 		},
 
 		async loadProducts() {
 			try {
 				await this.objectStore.fetchCollection('product', { _limit: 500 })
-				this.products = collectionRows(this.objectStore.getCollection('product'))
+				this.products = collectionRows(
+					this.objectStore.getCollection('product'),
+				)
 			} catch {
 				this.products = []
 			}
@@ -691,16 +904,35 @@ export default {
 		 * @spec openspec/specs/pos-transactions/spec.md#requirement-the-sale-lines-read-as-a-table-and-stay-editable
 		 */
 		async loadTransaction() {
-			const tx = await this.objectStore.fetchObject('posTransaction', this.transactionId)
-			this.transaction = { tenderType: 'cash', marketingConsent: false, customer: null, ...tx }
-			await this.objectStore.fetchCollection('posTransactionLine', { transaction: this.transactionId, _limit: 500 })
-			this.lines = collectionRows(this.objectStore.getCollection('posTransactionLine'))
+			const tx = await this.objectStore.fetchObject(
+				'posTransaction',
+				this.transactionId,
+			)
+			this.transaction = {
+				tenderType: 'cash',
+				marketingConsent: false,
+				customer: null,
+				...tx,
+			}
+			await this.objectStore.fetchCollection('posTransactionLine', {
+				transaction: this.transactionId,
+				_limit: 500,
+			})
+			this.lines = collectionRows(
+				this.objectStore.getCollection('posTransactionLine'),
+			)
 				.filter((l) => l.transaction === this.transactionId)
 				.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
 				.map((l) => ({ ...l, _key: this.nextKey() }))
 			if (this.transaction.customer) {
-				const name = tx.customerName || await this.contactName(this.transaction.customer)
-				this.selectedCustomer = { id: this.transaction.customer, name: name || this.transaction.customer, doNotContact: false }
+				const name =
+					tx.customerName
+					|| (await this.contactName(this.transaction.customer))
+				this.selectedCustomer = {
+					id: this.transaction.customer,
+					name: name || this.transaction.customer,
+					doNotContact: false,
+				}
 				await this.loadCustomerFacts(this.transaction.customer)
 			} else if (this.transaction.client) {
 				await this.loadClientAsCustomer(this.transaction.client)
@@ -710,7 +942,9 @@ export default {
 			const method = tx?.paymentMethod || 'cash'
 			this.paymentProvider = provider
 			this.paymentMethod = method
-			this.paymentSelection = ['cash', 'voucher', 'account'].includes(provider) ? provider : provider + ':' + method
+			this.paymentSelection = ['cash', 'voucher', 'account'].includes(provider)
+				? provider
+				: provider + ':' + method
 		},
 
 		nextKey() {
@@ -731,13 +965,24 @@ export default {
 				return
 			}
 			try {
-				const { data } = await axios.post(generateUrl('/apps/pipelinq/api/products/barcode-lookup'), { barcode: code })
+				const { data } = await axios.post(
+					generateUrl('/apps/pipelinq/api/products/barcode-lookup'),
+					{ barcode: code },
+				)
 				this.addProductLine(data?.product || {})
-				this.scanMessage = t('pipelinq', 'The barcode found {name} in Products.', { name: data?.product?.name || code })
+				this.scanMessage = t(
+					'pipelinq',
+					'The barcode found {name} in Products.',
+					{ name: data?.product?.name || code },
+				)
 				this.barcode = ''
 			} catch {
 				this.scanMessage = ''
-				showError(t('pipelinq', 'No product found for barcode {barcode}', { barcode: code }))
+				showError(
+					t('pipelinq', 'No product found for barcode {barcode}', {
+						barcode: code,
+					}),
+				)
 			}
 		},
 
@@ -748,10 +993,15 @@ export default {
 		 */
 		addProductLine(product) {
 			const id = uuidOf(product)
-			const index = this.lines.findIndex((line) => id !== '' && line.product === id)
+			const index = this.lines.findIndex(
+				(line) => id !== '' && line.product === id,
+			)
 			if (index !== -1) {
 				const line = this.lines[index]
-				this.updateLine(index, { ...line, quantity: (Number(line.quantity) || 0) + 1 })
+				this.updateLine(index, {
+					...line,
+					quantity: (Number(line.quantity) || 0) + 1,
+				})
 				return
 			}
 			this.lines.push({
@@ -774,7 +1024,16 @@ export default {
 		 */
 		addLine() {
 			const key = this.nextKey()
-			this.lines.push({ _key: key, _dirty: true, description: '', quantity: 1, unitPrice: 0, discount: 0, taxRate: 21, product: null })
+			this.lines.push({
+				_key: key,
+				_dirty: true,
+				description: '',
+				quantity: 1,
+				unitPrice: 0,
+				discount: 0,
+				taxRate: 21,
+				product: null,
+			})
 			this.editingKey = key
 		},
 
@@ -785,7 +1044,17 @@ export default {
 		 * @param {{amount: number}} giftCard The amount loaded on the card.
 		 */
 		addGiftCardLine({ amount }) {
-			this.lines.push({ _key: this.nextKey(), _dirty: true, _giftCard: true, description: t('pipelinq', 'Gift card'), quantity: 1, unitPrice: Number(amount) || 0, discount: 0, taxRate: 0, product: null })
+			this.lines.push({
+				_key: this.nextKey(),
+				_dirty: true,
+				_giftCard: true,
+				description: t('pipelinq', 'Gift card'),
+				quantity: 1,
+				unitPrice: Number(amount) || 0,
+				discount: 0,
+				taxRate: 0,
+				product: null,
+			})
 			this.scheduleSync(0)
 		},
 
@@ -797,7 +1066,12 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-12-till-server-priced-lines/tasks.md#task-3
 		 */
 		updateLine(index, line) {
-			this.lines.splice(index, 1, { ...line, _key: this.lines[index]._key, _giftCard: this.lines[index]._giftCard, _dirty: true })
+			this.lines.splice(index, 1, {
+				...line,
+				_key: this.lines[index]._key,
+				_giftCard: this.lines[index]._giftCard,
+				_dirty: true,
+			})
 			this.scheduleSync()
 		},
 
@@ -825,7 +1099,8 @@ export default {
 			this.paymentMethod = paymentMethod || providerName || 'cash'
 			this.transaction.paymentProvider = this.paymentProvider
 			this.transaction.paymentMethod = this.paymentMethod
-			this.transaction.paymentStatus = this.paymentProvider === 'cash' ? 'settled' : 'pending'
+			this.transaction.paymentStatus =
+				this.paymentProvider === 'cash' ? 'settled' : 'pending'
 		},
 
 		/**
@@ -863,10 +1138,14 @@ export default {
 		 */
 		syncCart({ header = false } = {}) {
 			clearTimeout(this.syncTimer)
-			this.syncQueue = this.syncQueue.then(() => this.runSync(header)).catch(() => {
-				showError(t('pipelinq', 'The sale could not be priced. Try again.'))
-				return null
-			})
+			this.syncQueue = this.syncQueue
+				.then(() => this.runSync(header))
+				.catch(() => {
+					showError(
+						t('pipelinq', 'The sale could not be priced. Try again.'),
+					)
+					return null
+				})
 			return this.syncQueue
 		},
 
@@ -912,12 +1191,17 @@ export default {
 				...this.transaction,
 				status: this.transaction.status || 'draft',
 				// `cashier` is schema-required; default it to the signed-in user.
-				cashier: this.transaction.cashier || (window.OC?.getCurrentUser?.()?.uid ?? ''),
+				cashier:
+					this.transaction.cashier
+					|| (window.OC?.getCurrentUser?.()?.uid ?? ''),
 			})
 			if (!this.isNew) {
 				payload.id = this.transactionId
 			}
-			const saved = await this.objectStore.saveObject('posTransaction', payload)
+			const saved = await this.objectStore.saveObject(
+				'posTransaction',
+				payload,
+			)
 			if (!saved) {
 				showError(t('pipelinq', 'Failed to save transaction.'))
 				return null
@@ -939,7 +1223,13 @@ export default {
 			}
 			for (const [index, line] of this.lines.entries()) {
 				if (line._dirty && isStorable(line)) {
-					const saved = await this.objectStore.saveObject('posTransactionLine', linePayload(line, { transactionId: txId, sortOrder: index + 1 }))
+					const saved = await this.objectStore.saveObject(
+						'posTransactionLine',
+						linePayload(line, {
+							transactionId: txId,
+							sortOrder: index + 1,
+						}),
+					)
 					this.markStored(line, saved)
 				}
 			}
@@ -957,7 +1247,11 @@ export default {
 				return
 			}
 			const current = this.lines[index]
-			this.lines.splice(index, 1, { ...current, id: saved.id, _dirty: current !== line })
+			this.lines.splice(index, 1, {
+				...current,
+				id: saved.id,
+				_dirty: current !== line,
+			})
 		},
 
 		/**
@@ -968,7 +1262,12 @@ export default {
 		 */
 		async applyServerPrices(txId) {
 			const { transaction, lines } = await recalculateSale(txId)
-			const totals = Object.fromEntries(SERVER_TOTALS.filter((key) => key in transaction).map((key) => [key, transaction[key]]))
+			const totals = Object.fromEntries(
+				SERVER_TOTALS.filter((key) => key in transaction).map((key) => [
+					key,
+					transaction[key],
+				]),
+			)
 			this.transaction = { ...this.transaction, ...totals }
 			this.lines = withServerFigures(this.lines, lines)
 		},
@@ -983,7 +1282,6 @@ export default {
 				await this.syncCart()
 			}
 		},
-
 
 		/**
 		 * Store the sale: the header, the customer link and the lines, and
@@ -1002,9 +1300,20 @@ export default {
 				// The confirm transition computes the server-authoritative totals
 				// from the stored lines and moves the sale out of draft.
 				try {
-					await axios.post(generateUrl('/apps/pipelinq/api/pos-transactions/' + encodeURIComponent(txId) + '/confirm'))
+					await axios.post(
+						generateUrl(
+							'/apps/pipelinq/api/pos-transactions/'
+								+ encodeURIComponent(txId)
+								+ '/confirm',
+						),
+					)
 				} catch {
-					showError(t('pipelinq', 'Transaction saved but could not be completed.'))
+					showError(
+						t(
+							'pipelinq',
+							'Transaction saved but could not be completed.',
+						),
+					)
 				}
 			}
 			return txId
@@ -1026,7 +1335,10 @@ export default {
 				if (txId) {
 					await this.issueSoldGiftCards(txId)
 					showSuccess(t('pipelinq', 'Transaction saved.'))
-					this.$router.push({ name: 'PosTransactionDetail', params: { id: txId } })
+					this.$router.push({
+						name: 'PosTransactionDetail',
+						params: { id: txId },
+					})
 				}
 			} catch {
 				showError(t('pipelinq', 'Failed to save transaction.'))
@@ -1054,7 +1366,10 @@ export default {
 				await this.issueSoldGiftCards(txId)
 				this.showPayment = false
 				showSuccess(t('pipelinq', 'Transaction saved.'))
-				this.$router.push({ name: 'PosTransactionDetail', params: { id: txId } })
+				this.$router.push({
+					name: 'PosTransactionDetail',
+					params: { id: txId },
+				})
 			} catch {
 				showError(t('pipelinq', 'Failed to save transaction.'))
 			} finally {
@@ -1073,22 +1388,59 @@ export default {
 			const parts = []
 			if (split.points > 0 && this.loyalty) {
 				try {
-					await axios.post(generateUrl(`/apps/pipelinq/api/loyalty/accounts/${encodeURIComponent(this.loyalty.accountId)}/pay`), { points: split.points, posTransactionId: txId })
-					parts.push({ kind: 'points', amount: split.pointsValue, reference: n('pipelinq', '{points} point', '{points} points', split.points, { points: split.points }) })
+					await axios.post(
+						generateUrl(
+							`/apps/pipelinq/api/loyalty/accounts/${encodeURIComponent(this.loyalty.accountId)}/pay`,
+						),
+						{ points: split.points, posTransactionId: txId },
+					)
+					parts.push({
+						kind: 'points',
+						amount: split.pointsValue,
+						reference: n(
+							'pipelinq',
+							'{points} point',
+							'{points} points',
+							split.points,
+							{ points: split.points },
+						),
+					})
 				} catch {
-					showError(t('pipelinq', 'The loyalty points could not be spent.'))
+					showError(
+						t('pipelinq', 'The loyalty points could not be spent.'),
+					)
 				}
 			}
 			for (const card of split.giftCards) {
 				try {
-					await axios.post(generateUrl('/apps/pipelinq/api/loyalty/gift-card/redeem'), { giftCardId: card.giftCardId, pin: card.pin, amount: card.amount, posTransactionId: txId })
-					parts.push({ kind: 'giftCard', amount: card.amount, reference: card.serial })
+					await axios.post(
+						generateUrl('/apps/pipelinq/api/loyalty/gift-card/redeem'),
+						{
+							giftCardId: card.giftCardId,
+							pin: card.pin,
+							amount: card.amount,
+							posTransactionId: txId,
+						},
+					)
+					parts.push({
+						kind: 'giftCard',
+						amount: card.amount,
+						reference: card.serial,
+					})
 				} catch {
-					showError(t('pipelinq', 'Gift card {serial} could not be redeemed.', { serial: card.serial }))
+					showError(
+						t('pipelinq', 'Gift card {serial} could not be redeemed.', {
+							serial: card.serial,
+						}),
+					)
 				}
 			}
 			if (split.rest > 0) {
-				parts.push({ kind: this.transaction.tenderType || 'cash', amount: split.rest, reference: this.transaction.reference || txId })
+				parts.push({
+					kind: this.transaction.tenderType || 'cash',
+					amount: split.rest,
+					reference: this.transaction.reference || txId,
+				})
 			}
 			await this.bookTenders(txId, parts)
 		},
@@ -1104,7 +1456,10 @@ export default {
 		async bookTenders(txId, parts) {
 			let types
 			try {
-				const { data } = await axios.get(generateUrl('/apps/pipelinq/api/pos/tender-types'), { params: { activeOnly: '1' } })
+				const { data } = await axios.get(
+					generateUrl('/apps/pipelinq/api/pos/tender-types'),
+					{ params: { activeOnly: '1' } },
+				)
 				types = data?.results || []
 			} catch {
 				return
@@ -1115,7 +1470,16 @@ export default {
 					continue
 				}
 				try {
-					await axios.post(generateUrl(`/apps/pipelinq/api/pos-transactions/${encodeURIComponent(txId)}/tenders`), { tenderType: uuidOf(type), amount: part.amount, reference: part.reference })
+					await axios.post(
+						generateUrl(
+							`/apps/pipelinq/api/pos-transactions/${encodeURIComponent(txId)}/tenders`,
+						),
+						{
+							tenderType: uuidOf(type),
+							amount: part.amount,
+							reference: part.reference,
+						},
+					)
 				} catch {
 					showError(t('pipelinq', 'A payment part could not be booked.'))
 				}
@@ -1131,12 +1495,28 @@ export default {
 		async issueSoldGiftCards(txId) {
 			for (const line of this.lines.filter((l) => l._giftCard)) {
 				try {
-					const { data } = await axios.post(generateUrl('/apps/pipelinq/api/loyalty/gift-card/issue'), { initialBalance: Number(line.lineTotal) || 0, channel: 'purchased', issuedIn: txId })
+					const { data } = await axios.post(
+						generateUrl('/apps/pipelinq/api/loyalty/gift-card/issue'),
+						{
+							initialBalance: Number(line.lineTotal) || 0,
+							channel: 'purchased',
+							issuedIn: txId,
+						},
+					)
 					const id = uuidOf(data?.card)
 					if (id) {
-						await axios.post(generateUrl(`/apps/pipelinq/api/loyalty/gift-card/activate/${encodeURIComponent(id)}`), { posTransactionId: txId })
+						await axios.post(
+							generateUrl(
+								`/apps/pipelinq/api/loyalty/gift-card/activate/${encodeURIComponent(id)}`,
+							),
+							{ posTransactionId: txId },
+						)
 					}
-					showSuccess(t('pipelinq', 'Gift card {serial} sold.', { serial: data?.card?.serial || '' }))
+					showSuccess(
+						t('pipelinq', 'Gift card {serial} sold.', {
+							serial: data?.card?.serial || '',
+						}),
+					)
 				} catch {
 					showError(t('pipelinq', 'The gift card could not be issued.'))
 				}
@@ -1153,7 +1533,13 @@ export default {
 			try {
 				const txId = await this.persistSale(false)
 				if (txId) {
-					await axios.post(generateUrl('/apps/pipelinq/api/pos-transactions/' + encodeURIComponent(txId) + '/park'))
+					await axios.post(
+						generateUrl(
+							'/apps/pipelinq/api/pos-transactions/'
+								+ encodeURIComponent(txId)
+								+ '/park',
+						),
+					)
 					showSuccess(t('pipelinq', 'Transaction parked.'))
 					this.$router.push({ name: 'PosTransactions' })
 				}
@@ -1197,7 +1583,9 @@ export default {
 			this.transaction.customer = row.id
 			if (row.doNotContact) {
 				this.transaction.marketingConsent = false
-				showWarning(t('pipelinq', 'This customer does not wish to be contacted.'))
+				showWarning(
+					t('pipelinq', 'This customer does not wish to be contacted.'),
+				)
 			}
 			this.showCustomerModal = false
 			await this.loadCustomerFacts(row.id)
@@ -1246,7 +1634,10 @@ export default {
 		 */
 		async contactName(contactId) {
 			try {
-				const contact = await this.objectStore.fetchObject('contact', contactId)
+				const contact = await this.objectStore.fetchObject(
+					'contact',
+					contactId,
+				)
 				return contact?.name || ''
 			} catch {
 				return ''
@@ -1267,13 +1658,41 @@ export default {
 			} catch {
 				client = null
 			}
-			this.selectedCustomer = { id: clientId, name: client?.name || clientId, email: client?.email || '', doNotContact: false, isClient: true }
+			this.selectedCustomer = {
+				id: clientId,
+				name: client?.name || clientId,
+				email: client?.email || '',
+				doNotContact: false,
+				isClient: true,
+			}
 			try {
-				await this.objectStore.fetchCollection('posTransaction', { client: clientId, _limit: 50 })
-				this.history = collectionRows(this.objectStore.getCollection('posTransaction'))
-					.filter((tx) => tx.client === clientId && uuidOf(tx) !== this.transactionId && ['confirmed', 'settled', 'refunded'].includes(tx.status))
-					.map((tx) => ({ id: uuidOf(tx), createdAt: tx.confirmedAt || tx.settledAt, reference: tx.reference, total: tx.total, tenderType: tx.tenderType }))
-					.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+				await this.objectStore.fetchCollection('posTransaction', {
+					client: clientId,
+					_limit: 50,
+				})
+				this.history = collectionRows(
+					this.objectStore.getCollection('posTransaction'),
+				)
+					.filter(
+						(tx) =>
+							tx.client === clientId
+							&& uuidOf(tx) !== this.transactionId
+							&& ['confirmed', 'settled', 'refunded'].includes(
+								tx.status,
+							),
+					)
+					.map((tx) => ({
+						id: uuidOf(tx),
+						createdAt: tx.confirmedAt || tx.settledAt,
+						reference: tx.reference,
+						total: tx.total,
+						tenderType: tx.tenderType,
+					}))
+					.sort((a, b) =>
+						String(b.createdAt || '').localeCompare(
+							String(a.createdAt || ''),
+						),
+					)
 				await this.countHistoryLines()
 			} catch {
 				this.history = []
@@ -1290,8 +1709,13 @@ export default {
 			const shown = this.history.slice(0, 5)
 			for (const row of shown) {
 				try {
-					await this.objectStore.fetchCollection('posTransactionLine', { transaction: row.id, _limit: 500 })
-					row.itemCount = collectionRows(this.objectStore.getCollection('posTransactionLine')).filter((line) => line.transaction === row.id).length
+					await this.objectStore.fetchCollection('posTransactionLine', {
+						transaction: row.id,
+						_limit: 500,
+					})
+					row.itemCount = collectionRows(
+						this.objectStore.getCollection('posTransactionLine'),
+					).filter((line) => line.transaction === row.id).length
 				} catch {
 					row.itemCount = 0
 				}
@@ -1309,11 +1733,22 @@ export default {
 				return
 			}
 			try {
-				await this.objectStore.fetchCollection('cashShift', { status: 'open', _limit: 50 })
-				const shift = collectionRows(this.objectStore.getCollection('cashShift'))
-					.find((row) => row.status === 'open' && row.drawer === this.transaction.terminalId)
+				await this.objectStore.fetchCollection('cashShift', {
+					status: 'open',
+					_limit: 50,
+				})
+				const shift = collectionRows(
+					this.objectStore.getCollection('cashShift'),
+				).find(
+					(row) =>
+						row.status === 'open'
+						&& row.drawer === this.transaction.terminalId,
+				)
 				this.shiftSince = shift?.floatAt
-					? new Date(shift.floatAt).toLocaleTimeString(getUserLocale(), { hour: '2-digit', minute: '2-digit' })
+					? new Date(shift.floatAt).toLocaleTimeString(getUserLocale(), {
+							hour: '2-digit',
+							minute: '2-digit',
+						})
 					: ''
 			} catch {
 				this.shiftSince = ''
@@ -1328,14 +1763,29 @@ export default {
 		 */
 		async loadLoyalty(customerId) {
 			try {
-				const { data } = await axios.get(generateUrl('/apps/openregister/api/objects/pipelinq/customerLoyaltyAccount'), { params: { customerId, _limit: 1 } })
+				const { data } = await axios.get(
+					generateUrl(
+						'/apps/openregister/api/objects/pipelinq/customerLoyaltyAccount',
+					),
+					{ params: { customerId, _limit: 1 } },
+				)
 				const account = (data?.results || [])[0]
 				if (!account || account.status === 'disabled') {
 					return null
 				}
-				const { data: programme } = await axios.get(generateUrl(`/apps/openregister/api/objects/pipelinq/loyaltyProgramme/${encodeURIComponent(account.programmeId)}`))
+				const { data: programme } = await axios.get(
+					generateUrl(
+						`/apps/openregister/api/objects/pipelinq/loyaltyProgramme/${encodeURIComponent(account.programmeId)}`,
+					),
+				)
 				const pointValue = Number(programme?.pointValue) || 0
-				return pointValue > 0 ? { accountId: uuidOf(account), balance: Number(account.currentBalance) || 0, pointValue } : null
+				return pointValue > 0
+					? {
+							accountId: uuidOf(account),
+							balance: Number(account.currentBalance) || 0,
+							pointValue,
+						}
+					: null
 			} catch {
 				return null
 			}
@@ -1346,9 +1796,15 @@ export default {
 				return
 			}
 			try {
-				await apiAttachCustomer(txId, this.selectedCustomer.id, !!this.transaction.marketingConsent)
+				await apiAttachCustomer(
+					txId,
+					this.selectedCustomer.id,
+					!!this.transaction.marketingConsent,
+				)
 			} catch {
-				showError(t('pipelinq', 'Could not link customer to the transaction.'))
+				showError(
+					t('pipelinq', 'Could not link customer to the transaction.'),
+				)
 			}
 		},
 	},

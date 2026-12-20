@@ -20,7 +20,9 @@ const profileFile = {
 
 describe('menuRuntime edge cases', () => {
 	it('answers an empty menu without a profile file', () => {
-		expect(menuRuntime({ profile: 'simple', enabled: ['leads'], translate })).toEqual({
+		expect(
+			menuRuntime({ profile: 'simple', enabled: ['leads'], translate }),
+		).toEqual({
 			profile: 'simple',
 			modulesOn: '',
 			modulesOff: '',
@@ -32,7 +34,12 @@ describe('menuRuntime edge cases', () => {
 	})
 
 	it('treats a non-array enabled list as nothing enabled', () => {
-		const runtime = menuRuntime({ profile: 'simple', profileFile, enabled: 'leads', translate })
+		const runtime = menuRuntime({
+			profile: 'simple',
+			profileFile,
+			enabled: 'leads',
+			translate,
+		})
 		expect(runtime.modulesOn).toBe('')
 		expect(runtime.modulesOff).toBe('T(Leads), T(Tickets), T(Point of sale)')
 		expect(runtime.modulesOnCount).toBe(0)
@@ -40,7 +47,12 @@ describe('menuRuntime edge cases', () => {
 	})
 
 	it('enables every module outside the simple profile, whatever the list says', () => {
-		const runtime = menuRuntime({ profile: 'full', profileFile, enabled: ['tickets'], translate })
+		const runtime = menuRuntime({
+			profile: 'full',
+			profileFile,
+			enabled: ['tickets'],
+			translate,
+		})
 		expect(runtime.enabled).toEqual({ leads: true, tickets: true, pos: true })
 		expect(runtime.modulesOn).toBe('T(Tickets)')
 		expect(runtime.modulesOnCount).toBe(1)
@@ -48,10 +60,19 @@ describe('menuRuntime edge cases', () => {
 	})
 
 	it('counts the Reports cards only when the page has a card list', () => {
-		const withCards = { pages: [{ id: 'Reports', config: { cards: [{}, {}, {}] } }] }
+		const withCards = {
+			pages: [{ id: 'Reports', config: { cards: [{}, {}, {}] } }],
+		}
 		const withoutCards = { pages: [{ id: 'Reports', config: {} }] }
 		const otherPage = { pages: [{ id: 'Dashboard', config: { cards: [{}] } }] }
-		const run = (manifest) => menuRuntime({ profile: 'simple', profileFile, enabled: [], manifest, translate }).reports
+		const run = (manifest) =>
+			menuRuntime({
+				profile: 'simple',
+				profileFile,
+				enabled: [],
+				manifest,
+				translate,
+			}).reports
 		expect(run(withCards)).toBe(3)
 		expect(run(withoutCards)).toBe(0)
 		expect(run(otherPage)).toBe(0)

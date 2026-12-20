@@ -3,6 +3,9 @@
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
 
 declare(strict_types=1);
@@ -99,6 +102,8 @@ class QuoteExpiry {
 	 * @return DateTimeImmutable|null Midnight of that day, or null.
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-lifecycle-management
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DateTimeImmutable's factories are stdlib value-object constructors, not collaborators to inject.
 	 */
 	public static function day(mixed $value): ?DateTimeImmutable
 	{

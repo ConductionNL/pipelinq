@@ -30,7 +30,12 @@ const stamp = `rq${Date.now().toString(36)}`
 const made: string[] = []
 
 /** One JSON call issued from inside the logged-in page. */
-async function api(page: Page, method: string, path: string, body?: unknown): Promise<{ status: number; json: any; text: string }> {
+async function api(
+	page: Page,
+	method: string,
+	path: string,
+	body?: unknown,
+): Promise<{ status: number; json: any; text: string }> {
 	return await page.evaluate(
 		async ({ method, path, body }) => {
 			const res = await fetch(path, {
@@ -59,14 +64,21 @@ async function api(page: Page, method: string, path: string, body?: unknown): Pr
 const REQUESTS: Record<string, Record<string, unknown>> = {
 	A: { status: 'new', priority: 'urgent', channel: 'email', assignee: 'admin' },
 	B: { status: 'in_progress', priority: 'high', channel: 'phone' },
-	C: { status: 'in_progress', priority: 'normal', channel: 'email', description: `Jaarlijks ONDERHOUD${stamp} van de speeltoestellen` },
+	C: {
+		status: 'in_progress',
+		priority: 'normal',
+		channel: 'email',
+		description: `Jaarlijks ONDERHOUD${stamp} van de speeltoestellen`,
+	},
 	D: { status: 'new', priority: 'high', channel: 'phone', assignee: 'admin' },
 	E: { status: 'in_progress', priority: 'high', channel: 'email' },
 }
 
 /** The visible title of one of the run's requests. */
 function titleOf(key: string): string {
-	return key === 'D' ? `Onderhoud${stamp} straatverlichting D` : `Verzoek ${stamp} ${key}`
+	return key === 'D'
+		? `Onderhoud${stamp} straatverlichting D`
+		: `Verzoek ${stamp} ${key}`
 }
 
 test.beforeAll(async ({ browser }) => {
@@ -76,7 +88,11 @@ test.beforeAll(async ({ browser }) => {
 		// A ticket starts in "new" (the lifecycle refuses another first
 		// status), so a request in progress is created and then moved.
 		const { status, ...rest } = fields
-		const res = await api(page, 'POST', `${OR}/ticket`, { title: titleOf(key), ticketType: 'request', ...rest })
+		const res = await api(page, 'POST', `${OR}/ticket`, {
+			title: titleOf(key),
+			ticketType: 'request',
+			...rest,
+		})
 		expect(res.status, res.text).toBeLessThan(300)
 		const id = String(res.json?.id || res.json?.['@self']?.id || res.json?.uuid)
 		made.push(id)
@@ -104,13 +120,18 @@ async function openRequestFilters(page: Page): Promise<Locator> {
 	await clickQuickFilter(page, 'Requests')
 	await page.getByRole('button', { name: 'Filter', exact: true }).click()
 	const panel = page.locator('.app-sidebar').first()
-	await expect(panel.getByText('Filters', { exact: true })).toBeVisible({ timeout: 15000 })
+	await expect(panel.getByText('Filters', { exact: true })).toBeVisible({
+		timeout: 15000,
+	})
 	return panel
 }
 
 /** The list's rows that belong to this run. */
 function ownRows(page: Page): Locator {
-	return page.locator('#content-vue').locator('tbody tr, .cn-data-table__row, .cn-card-grid__card').filter({ hasText: stamp })
+	return page
+		.locator('#content-vue')
+		.locator('tbody tr, .cn-data-table__row, .cn-card-grid__card')
+		.filter({ hasText: stamp })
 }
 
 /** Expect exactly these of the run's requests in the list. */
@@ -123,25 +144,39 @@ async function expectShown(page: Page, keys: string[]): Promise<void> {
 
 /** Type in the list's search field. */
 async function search(page: Page, text: string): Promise<void> {
-	const field = page.locator('#content-vue input.cn-actions-bar__search-input').first()
+	const field = page
+		.locator('#content-vue input.cn-actions-bar__search-input')
+		.first()
 	await field.fill(text)
 }
 
 /** One facet's option rows in the filter panel. */
 function facetRows(page: Page, field: string): Locator {
-	return page.getByTestId(`cn-index-sidebar-checklist-${field}`).getByTestId('cn-index-sidebar-checklist-row')
+	return page
+		.getByTestId(`cn-index-sidebar-checklist-${field}`)
+		.getByTestId('cn-index-sidebar-checklist-row')
 }
 
 /** One facet option's row, found by its label. */
 function option(page: Page, field: string, label: RegExp): Locator {
-	return facetRows(page, field).filter({ has: page.locator('.cn-index-sidebar__checklist-label', { hasText: label }) })
+	return facetRows(page, field).filter({
+		has: page.locator('.cn-index-sidebar__checklist-label', { hasText: label }),
+	})
 }
 
 /** Expect a facet to count exactly these options (label -> count). */
-async function expectCounts(page: Page, field: string, counts: Array<[RegExp, number]>): Promise<void> {
-	await expect(facetRows(page, field)).toHaveCount(counts.length, { timeout: 20000 })
+async function expectCounts(
+	page: Page,
+	field: string,
+	counts: Array<[RegExp, number]>,
+): Promise<void> {
+	await expect(facetRows(page, field)).toHaveCount(counts.length, {
+		timeout: 20000,
+	})
 	for (const [label, count] of counts) {
-		await expect(option(page, field, label).locator('.cn-index-sidebar__checklist-count')).toHaveText(String(count), { timeout: 20000 })
+		await expect(
+			option(page, field, label).locator('.cn-index-sidebar__checklist-count'),
+		).toHaveText(String(count), { timeout: 20000 })
 	}
 }
 
@@ -159,23 +194,41 @@ const EMAIL = /^(email|Email|E-mail)$/
 const PHONE = /^(phone|Phone|Telefoon)$/
 const ADMIN = /^admin$/
 
-test('the filter panel counts the run\'s requests per value and narrows the list by each facet', async ({ page }) => {
+test("the filter panel counts the run's requests per value and narrows the list by each facet", async ({
+	page,
+}) => {
 	await openRequestFilters(page)
 	await search(page, stamp)
 	await expectShown(page, ['A', 'B', 'C', 'D', 'E'])
 
 	// faceted-filter-counts: every facet counts the matching requests.
-	await expectCounts(page, 'status', [[NEW, 2], [IN_PROGRESS, 3]])
-	await expectCounts(page, 'priority', [[HIGH, 3], [NORMAL, 1], [URGENT, 1]])
-	await expectCounts(page, 'channel', [[EMAIL, 3], [PHONE, 2]])
+	await expectCounts(page, 'status', [
+		[NEW, 2],
+		[IN_PROGRESS, 3],
+	])
+	await expectCounts(page, 'priority', [
+		[HIGH, 3],
+		[NORMAL, 1],
+		[URGENT, 1],
+	])
+	await expectCounts(page, 'channel', [
+		[EMAIL, 3],
+		[PHONE, 2],
+	])
 	await expectCounts(page, 'assignee', [[ADMIN, 2]])
 
 	// filter-by-status, and facet-selection-narrows-results-and-updates-counts:
 	// the other facets now count only the new requests.
 	await toggle(page, 'status', NEW)
 	await expectShown(page, ['A', 'D'])
-	await expectCounts(page, 'priority', [[HIGH, 1], [URGENT, 1]])
-	await expectCounts(page, 'channel', [[EMAIL, 1], [PHONE, 1]])
+	await expectCounts(page, 'priority', [
+		[HIGH, 1],
+		[URGENT, 1],
+	])
+	await expectCounts(page, 'channel', [
+		[EMAIL, 1],
+		[PHONE, 1],
+	])
 	await toggle(page, 'status', NEW)
 	await expectShown(page, ['A', 'B', 'C', 'D', 'E'])
 
@@ -199,9 +252,15 @@ test('the filter panel counts the run\'s requests per value and narrows the list
 	await expectShown(page, ['B', 'C', 'E'])
 	await toggle(page, 'priority', HIGH)
 	await expectShown(page, ['B', 'E'])
+	// The final slice, asserted in the test itself: only B and E remain.
+	await expect(ownRows(page)).toHaveCount(2, { timeout: 20000 })
+	await expect(ownRows(page).filter({ hasText: titleOf('B') })).toHaveCount(1)
+	await expect(ownRows(page).filter({ hasText: titleOf('E') })).toHaveCount(1)
 })
 
-test('the search matches title and description regardless of case, and combines with a facet', async ({ page }) => {
+test('the search matches title and description regardless of case, and combines with a facet', async ({
+	page,
+}) => {
 	await openRequestFilters(page)
 
 	// search-requests-by-keyword: one request carries the word in its title
@@ -212,8 +271,14 @@ test('the search matches title and description regardless of case, and combines 
 
 	// full-text-search-combined-with-facets: the facets count the search's
 	// results, and a facet narrows them further.
-	await expectCounts(page, 'priority', [[HIGH, 1], [NORMAL, 1]])
+	await expectCounts(page, 'priority', [
+		[HIGH, 1],
+		[NORMAL, 1],
+	])
 	await toggle(page, 'priority', HIGH)
 	await expectShown(page, ['D'])
 	await expectCounts(page, 'channel', [[PHONE, 1]])
+	// The final slice, asserted in the test itself: only D remains.
+	await expect(ownRows(page)).toHaveCount(1, { timeout: 20000 })
+	await expect(ownRows(page).filter({ hasText: titleOf('D') })).toHaveCount(1)
 })

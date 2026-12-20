@@ -61,7 +61,9 @@ export function requirementText(service) {
 		parts.push(t('pipelinq', 'Skills {skills}', { skills: skills.join(', ') }))
 	}
 	for (const type of stringsOf(service?.requiredResourceTypes)) {
-		parts.push(RESOURCE_TYPE_PHRASES[type] ? RESOURCE_TYPE_PHRASES[type]() : type)
+		parts.push(
+			RESOURCE_TYPE_PHRASES[type] ? RESOURCE_TYPE_PHRASES[type]() : type,
+		)
 	}
 	return parts.join(', ')
 }
@@ -77,9 +79,10 @@ export function requirementText(service) {
  * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-each-service-shows-the-resources-that-match-it-req-srg-002
  */
 export function matchLine(service, count) {
-	const matches = count > 0
-		? n('pipelinq', '%n resource matches', '%n resources match', count)
-		: t('pipelinq', 'No resource matches')
+	const matches =
+		count > 0
+			? n('pipelinq', '%n resource matches', '%n resources match', count)
+			: t('pipelinq', 'No resource matches')
 	const requirement = requirementText(service)
 	return requirement === '' ? matches : `${requirement} · ${matches}`
 }
@@ -97,7 +100,11 @@ export function matchLine(service, count) {
  * @return {(value: unknown, row?: object) => string} The formatter.
  * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-each-service-shows-the-resources-that-match-it-req-srg-002
  */
-export function createMatchLineFormatter({ fetchCounts = fetchMatchCounts, maxAgeMs = 60000, clock = Date.now } = {}) {
+export function createMatchLineFormatter({
+	fetchCounts = fetchMatchCounts,
+	maxAgeMs = 60000,
+	clock = Date.now,
+} = {}) {
 	const state = reactive({ counts: null, readAt: 0, reading: false })
 
 	const read = () => {
@@ -116,7 +123,10 @@ export function createMatchLineFormatter({ fetchCounts = fetchMatchCounts, maxAg
 	}
 
 	return (_value, row) => {
-		if (!state.reading && (state.counts === null || clock() - state.readAt > maxAgeMs)) {
+		if (
+			!state.reading
+			&& (state.counts === null || clock() - state.readAt > maxAgeMs)
+		) {
 			read()
 		}
 		if (state.counts === null) {
@@ -133,7 +143,9 @@ export function createMatchLineFormatter({ fetchCounts = fetchMatchCounts, maxAg
  * @return {Promise<Record<string, number>>} The count per service id.
  */
 export async function fetchMatchCounts() {
-	const { data } = await axios.get(generateUrl('/apps/pipelinq/api/appointment-services/eligible-resources'))
+	const { data } = await axios.get(
+		generateUrl('/apps/pipelinq/api/appointment-services/eligible-resources'),
+	)
 	return data?.counts || {}
 }
 
@@ -153,5 +165,7 @@ function stringsOf(value) {
 	if (!Array.isArray(value)) {
 		return []
 	}
-	return value.filter((entry) => typeof entry === 'string' && entry.trim() !== '').map((entry) => entry.trim())
+	return value
+		.filter((entry) => typeof entry === 'string' && entry.trim() !== '')
+		.map((entry) => entry.trim())
 }

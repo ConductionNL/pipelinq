@@ -1450,6 +1450,7 @@
             "format": "uuid",
             "$ref": "product",
             "x-allow-create": true,
+            "x-relation-filter": { "status": "active" },
             "x-fill-from": {
               "unitPrice": "unitPrice",
               "unit": "unit"

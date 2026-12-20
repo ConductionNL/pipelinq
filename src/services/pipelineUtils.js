@@ -118,8 +118,16 @@ export function pipelineOptionLabel(pipeline) {
 	const title = pipeline?.title || ''
 	const slugs = pipelineEntitySlugs(pipeline)
 	if (!slugs) return title
-	const types = [...new Set(slugs)].map((slug) => ENTITY_TYPE_LABELS[slug]?.() ?? slug)
-	return t('pipelinq', '{pipeline} ({types})', { pipeline: title, types: types.join(', ') }, undefined, { escape: false })
+	const types = [...new Set(slugs)].map(
+		(slug) => ENTITY_TYPE_LABELS[slug]?.() ?? slug,
+	)
+	return t(
+		'pipelinq',
+		'{pipeline} ({types})',
+		{ pipeline: title, types: types.join(', ') },
+		undefined,
+		{ escape: false },
+	)
 }
 
 /**
@@ -134,6 +142,31 @@ export function getDaysAge(item) {
 	return Math.floor(
 		(Date.now() - new Date(item._dateModified).getTime()) / 86400000,
 	)
+}
+
+/**
+ * Days an item has been in its current stage, from the moment it entered it
+ * (`stageEnteredAt`, written on every stage change). Falls back to the last
+ * modification for items that predate that stamp; 0 when neither exists.
+ *
+ * @param {object} item The lead or request.
+ * @return {number} Whole days elapsed.
+ * @spec openspec/specs/lead-management/spec.md
+ */
+export function getDaysInStage(item) {
+	const since = item.stageEnteredAt || item._dateModified || item['@self']?.updated
+	return since ? wholeDaysSince(since) : 0
+}
+
+/**
+ * Whole days from a timestamp until now; 0 for an unreadable or future one.
+ *
+ * @param {string} stamp An ISO timestamp.
+ * @return {number} Whole days elapsed.
+ */
+function wholeDaysSince(stamp) {
+	const days = Math.floor((Date.now() - new Date(stamp).getTime()) / 86400000)
+	return days > 0 ? days : 0
 }
 
 /**

@@ -86,6 +86,7 @@ class RapportageService implements RapportageServiceInterface {
 	 */
 	public function getStageValues(?string $pipelineId = null): array {
 		$leads = $this->fetchLeads();
+		$chances = $this->stageChances(pipelines: $this->fetchLeads(schemaKey: 'pipeline_schema'));
 		$buckets = [];
 
 		foreach ($leads as $lead) {
@@ -104,7 +105,10 @@ class RapportageService implements RapportageServiceInterface {
 
 			$buckets[$stage]['count']++;
 			$buckets[$stage]['totalValue'] += (float)($lead['value'] ?? 0);
-			$buckets[$stage]['weightedValue'] += $this->winChanceWeightedValue(lead: $lead);
+			$buckets[$stage]['weightedValue'] += $this->winChanceWeightedValue(
+				lead: $lead,
+				stageChance: $this->stageChanceOf(lead: $lead, chances: $chances)
+			);
 		}
 
 		return array_values($buckets);
@@ -510,14 +514,18 @@ class RapportageService implements RapportageServiceInterface {
 	}//end extractTimestamp()
 
 	/**
-	 * Fetch all lead objects via OpenRegister ObjectService. Returns an
-	 * empty list when OpenRegister is unavailable (no exception leakage).
+	 * Fetch all lead objects (or the objects of another schema the app
+	 * config names, such as the pipelines) via OpenRegister ObjectService.
+	 * Returns an empty list when OpenRegister is unavailable (no exception
+	 * leakage).
+	 *
+	 * @param string $schemaKey The app-config key holding the schema ID.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function fetchLeads(): array {
+	private function fetchLeads(string $schemaKey = 'lead_schema'): array {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			return [];
 		}

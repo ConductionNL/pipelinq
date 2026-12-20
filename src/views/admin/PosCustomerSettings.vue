@@ -25,7 +25,9 @@
 					class="pos-customer-settings__group"
 					role="group"
 					aria-labelledby="pos-lookup-fields">
-					<span id="pos-lookup-fields" class="pos-customer-settings__label">
+					<span
+						id="pos-lookup-fields"
+						class="pos-customer-settings__label">
 						{{ t('pipelinq', 'Search fields') }}
 					</span>
 					<NcCheckboxRadioSwitch
@@ -33,7 +35,9 @@
 						:key="field.id"
 						:modelValue="form.customerSearchFields.includes(field.id)"
 						:data-testid="`customer-settings-field-${field.id}`"
-						@update:modelValue="(checked) => toggleField(field.id, checked)">
+						@update:modelValue="
+							(checked) => toggleField(field.id, checked)
+						">
 						{{ field.label }}
 					</NcCheckboxRadioSwitch>
 					<p class="pos-customer-settings__hint">
@@ -66,7 +70,8 @@
 							)
 						}}
 					</NcCheckboxRadioSwitch>
-					<NcCheckboxRadioSwitch v-model="form.requireCustomerForOnAccount">
+					<NcCheckboxRadioSwitch
+						v-model="form.requireCustomerForOnAccount">
 						{{
 							t(
 								'pipelinq',
@@ -87,7 +92,9 @@
 					<p
 						v-if="statusMessage"
 						class="pos-customer-settings__status"
-						:class="{ 'pos-customer-settings__status--error': statusError }"
+						:class="{
+							'pos-customer-settings__status--error': statusError,
+						}"
 						role="status">
 						{{ statusMessage }}
 					</p>
@@ -145,8 +152,7 @@ function settingsForm(settings) {
 		customerHistoryDepth: historyDepthOf(settings),
 
 		enablePipelinqSync: settings.enablePipelinqSync !== false,
-		requireCustomerForOnAccount:
-			settings.requireCustomerForOnAccount !== false,
+		requireCustomerForOnAccount: settings.requireCustomerForOnAccount !== false,
 	}
 }
 
@@ -218,7 +224,10 @@ export default {
 		 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-006
 		 */
 		depthOptions() {
-			return ALL_DEPTHS.map((n) => ({ value: n, label: t('pipelinq', 'Last {n} transactions', { n }) }))
+			return ALL_DEPTHS.map((n) => ({
+				value: n,
+				label: t('pipelinq', 'Last {n} transactions', { n }),
+			}))
 		},
 
 		/**

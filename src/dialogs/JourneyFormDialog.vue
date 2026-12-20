@@ -311,7 +311,10 @@ export default {
 				},
 				{
 					value: 'addressChanged',
-					label: this.t('pipelinq', 'A resident or business got a new address'),
+					label: this.t(
+						'pipelinq',
+						'A resident or business got a new address',
+					),
 				},
 				{
 					value: 'ticketClosed',

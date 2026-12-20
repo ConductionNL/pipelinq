@@ -14,7 +14,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
-	globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+	globalThis.t = (app, text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
 })
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
@@ -33,14 +36,22 @@ const portalApi = vi.hoisted(() => ({
 }))
 const tokens = vi.hoisted(() => ({ setToken: vi.fn(), getToken: vi.fn() }))
 vi.mock('../../src/portal/portalApi.js', () => ({ portalApi, ...tokens }))
-vi.mock('../../src/portal/views/PortalDashboard.vue', () => ({ default: { name: 'PortalDashboard', render: () => null } }))
+vi.mock('../../src/portal/views/PortalDashboard.vue', () => ({
+	default: { name: 'PortalDashboard', render: () => null },
+}))
 
-const { default: PortalLogin } = await import('../../src/portal/views/PortalLogin.vue')
-const { default: PortalPasswordReset } = await import('../../src/portal/views/PortalPasswordReset.vue')
-const { default: PortalExport } = await import('../../src/portal/views/PortalExport.vue')
-const { default: PortalDelegations } = await import('../../src/portal/views/PortalDelegations.vue')
-const { default: PortalProfile } = await import('../../src/portal/views/PortalProfile.vue')
-const { default: PortalWidget } = await import('../../src/portal/views/PortalWidget.vue')
+const { default: PortalLogin } =
+	await import('../../src/portal/views/PortalLogin.vue')
+const { default: PortalPasswordReset } =
+	await import('../../src/portal/views/PortalPasswordReset.vue')
+const { default: PortalExport } =
+	await import('../../src/portal/views/PortalExport.vue')
+const { default: PortalDelegations } =
+	await import('../../src/portal/views/PortalDelegations.vue')
+const { default: PortalProfile } =
+	await import('../../src/portal/views/PortalProfile.vue')
+const { default: PortalWidget } =
+	await import('../../src/portal/views/PortalWidget.vue')
 
 /**
  * A component's `this`: its data, bound methods and computed getters.
@@ -56,22 +67,34 @@ function context(comp, extra = {}) {
 	}
 	Object.assign(ctx, comp.data ? comp.data.call(ctx) : {})
 	for (const [name, def] of Object.entries(comp.computed || {})) {
-		Object.defineProperty(ctx, name, { get: () => def.call(ctx), configurable: true })
+		Object.defineProperty(ctx, name, {
+			get: () => def.call(ctx),
+			configurable: true,
+		})
 	}
 	return ctx
 }
 
 beforeEach(() => {
-	for (const fn of [...Object.values(portalApi), ...Object.values(tokens)]) fn.mockReset()
+	for (const fn of [...Object.values(portalApi), ...Object.values(tokens)])
+		fn.mockReset()
 })
 
 describe('PortalLogin', () => {
 	it('stores the token and opens the dashboard once authenticated', async () => {
-		portalApi.login.mockResolvedValue({ status: 'authenticated', token: 'tok', expiresAt: '2026-12-01T00:00:00Z' })
+		portalApi.login.mockResolvedValue({
+			status: 'authenticated',
+			token: 'tok',
+			expiresAt: '2026-12-01T00:00:00Z',
+		})
 		const vm = context(PortalLogin)
 		Object.assign(vm, { email: 'a@b.nl', password: 'secret' })
 		await vm.onSubmit()
-		expect(portalApi.login).toHaveBeenCalledWith({ email: 'a@b.nl', password: 'secret', totpCode: null })
+		expect(portalApi.login).toHaveBeenCalledWith({
+			email: 'a@b.nl',
+			password: 'secret',
+			totpCode: null,
+		})
 		expect(tokens.setToken).toHaveBeenCalledWith('tok', '2026-12-01T00:00:00Z')
 		expect(vm.$router.push).toHaveBeenCalledWith('/dashboard')
 		expect(vm.loading).toBe(false)
@@ -79,13 +102,19 @@ describe('PortalLogin', () => {
 
 	it('asks for the verification code, or for two-factor setup', async () => {
 		const vm = context(PortalLogin)
-		portalApi.login.mockResolvedValue({ status: 'mfa-required', mfaRequired: true })
+		portalApi.login.mockResolvedValue({
+			status: 'mfa-required',
+			mfaRequired: true,
+		})
 		await vm.onSubmit()
 		expect(vm.mfaRequired).toBe(true)
 		expect(vm.error).toBe('Enter your verification code.')
 
 		vm.totpCode = '123456'
-		portalApi.login.mockResolvedValue({ status: 'mfa-enrollment-required', mfaRequired: true })
+		portalApi.login.mockResolvedValue({
+			status: 'mfa-enrollment-required',
+			mfaRequired: true,
+		})
 		await vm.onSubmit()
 		expect(portalApi.login.mock.calls[1][0].totpCode).toBe('123456')
 		expect(vm.error).toBe('Two-factor authentication setup is required.')
@@ -101,13 +130,15 @@ describe('PortalLogin', () => {
 			status: 'mfa-enrollment-required',
 			mfaRequired: true,
 			mfaSecret: 'JBSWY3DPEHPK3PXP',
-			otpauthUri: 'otpauth://totp/Pipelinq:jan@example.nl?secret=JBSWY3DPEHPK3PXP',
+			otpauthUri:
+				'otpauth://totp/Pipelinq:jan@example.nl?secret=JBSWY3DPEHPK3PXP',
 		})
 		await vm.onSubmit()
 		expect(vm.mfaRequired).toBe(true)
 		expect(vm.enrolment).toEqual({
 			secret: 'JBSWY3DPEHPK3PXP',
-			otpauthUri: 'otpauth://totp/Pipelinq:jan@example.nl?secret=JBSWY3DPEHPK3PXP',
+			otpauthUri:
+				'otpauth://totp/Pipelinq:jan@example.nl?secret=JBSWY3DPEHPK3PXP',
 		})
 		expect(tokens.setToken).not.toHaveBeenCalled()
 	})
@@ -152,9 +183,13 @@ describe('PortalPasswordReset', () => {
 		vm.email = 'a@b.nl'
 		await vm.requestReset()
 		expect(portalApi.passwordResetRequest).toHaveBeenCalledWith('a@b.nl')
-		expect(vm.message).toBe('If that email address exists, a reset link has been sent.')
+		expect(vm.message).toBe(
+			'If that email address exists, a reset link has been sent.',
+		)
 
-		portalApi.passwordResetRequest.mockRejectedValue(new Error('Too many requests.'))
+		portalApi.passwordResetRequest.mockRejectedValue(
+			new Error('Too many requests.'),
+		)
 		await vm.requestReset()
 		expect(vm.message).toBe('')
 		expect(vm.error).toBe('Too many requests.')
@@ -188,7 +223,9 @@ describe('PortalPasswordReset', () => {
 
 describe('PortalExport', () => {
 	it('links the export under the app', async () => {
-		portalApi.requestExport.mockResolvedValue({ downloadUrl: '/portal/api/export/x1' })
+		portalApi.requestExport.mockResolvedValue({
+			downloadUrl: '/portal/api/export/x1',
+		})
 		const vm = context(PortalExport)
 		await vm.requestExport()
 		expect(vm.exportLink).toBe('/index.php/apps/pipelinq/portal/api/export/x1')
@@ -209,7 +246,9 @@ describe('PortalExport', () => {
 		vm.confirming = true
 		await vm.requestClose()
 		expect(vm.confirming).toBe(false)
-		expect(vm.closeMessage).toBe('Check your email to confirm closing your account.')
+		expect(vm.closeMessage).toBe(
+			'Check your email to confirm closing your account.',
+		)
 
 		portalApi.requestClose.mockRejectedValue(new Error('Open requests remain.'))
 		vm.confirming = true
@@ -242,7 +281,11 @@ describe('PortalDelegations', () => {
 		const vm = context(PortalDelegations)
 		vm.form = { granteeEmail: 'b@c.nl', scopes: ['requests'], validUntil: '' }
 		await vm.grant()
-		expect(portalApi.grantDelegation).toHaveBeenCalledWith({ granteeEmail: 'b@c.nl', scopes: ['requests'], validUntil: null })
+		expect(portalApi.grantDelegation).toHaveBeenCalledWith({
+			granteeEmail: 'b@c.nl',
+			scopes: ['requests'],
+			validUntil: null,
+		})
 		expect(vm.message).toBe('Access has been granted.')
 		expect(vm.form).toEqual({ granteeEmail: '', scopes: [], validUntil: '' })
 		expect(vm.delegations).toEqual([{ id: 'd2' }])
@@ -253,7 +296,9 @@ describe('PortalDelegations', () => {
 		const vm = context(PortalDelegations)
 		vm.form = { granteeEmail: 'b@c.nl', scopes: [], validUntil: '2027-01-01' }
 		await vm.grant()
-		expect(portalApi.grantDelegation.mock.calls[0][0].validUntil).toBe('2027-01-01')
+		expect(portalApi.grantDelegation.mock.calls[0][0].validUntil).toBe(
+			'2027-01-01',
+		)
 		expect(vm.error).toBe('Could not grant access.')
 		expect(vm.form.granteeEmail).toBe('b@c.nl')
 		expect(portalApi.delegations).not.toHaveBeenCalled()
@@ -275,10 +320,22 @@ describe('PortalDelegations', () => {
 
 describe('PortalProfile', () => {
 	it('loads the profile with defaults for what is missing', async () => {
-		portalApi.profile.mockResolvedValue({ displayName: 'Anna', email: 'a@b.nl', pendingEmail: 'new@b.nl' })
+		portalApi.profile.mockResolvedValue({
+			displayName: 'Anna',
+			email: 'a@b.nl',
+			pendingEmail: 'new@b.nl',
+		})
 		const vm = context(PortalProfile)
 		await vm.load()
-		expect(vm.form).toEqual({ displayName: 'Anna', phone: '', address: '', jobTitle: '', locale: 'nl', email: 'a@b.nl', accountType: 'b2c' })
+		expect(vm.form).toEqual({
+			displayName: 'Anna',
+			phone: '',
+			address: '',
+			jobTitle: '',
+			locale: 'nl',
+			email: 'a@b.nl',
+			accountType: 'b2c',
+		})
 		expect(vm.pendingEmail).toBe('new@b.nl')
 		portalApi.profile.mockRejectedValue(new Error('Session expired.'))
 		await vm.load()
@@ -322,7 +379,9 @@ describe('PortalWidget', () => {
 	})
 
 	it('posts its height and the logout to the host page only when embedded', () => {
-		const post = vi.spyOn(window.parent, 'postMessage').mockImplementation(() => {})
+		const post = vi
+			.spyOn(window.parent, 'postMessage')
+			.mockImplementation(() => {})
 		const vm = context(PortalWidget, { $refs: { root: { scrollHeight: 420 } } })
 		expect(vm.isEmbedded).toBe(false)
 		vm.postResize()
@@ -340,7 +399,9 @@ describe('PortalWidget', () => {
 	})
 
 	it('an embedded widget without its root posts no height', () => {
-		const post = vi.spyOn(window.parent, 'postMessage').mockImplementation(() => {})
+		const post = vi
+			.spyOn(window.parent, 'postMessage')
+			.mockImplementation(() => {})
 		Object.defineProperty(window, 'top', { value: {}, configurable: true })
 		context(PortalWidget, { $refs: {} }).postResize()
 		expect(post).not.toHaveBeenCalled()
@@ -349,11 +410,22 @@ describe('PortalWidget', () => {
 	it('follows its own size once mounted and stops when unmounted', () => {
 		const observed = []
 		const disconnect = vi.fn()
-		vi.stubGlobal('ResizeObserver', class {
-			constructor(callback) { this.callback = callback }
-			observe(el) { observed.push(el) }
-			disconnect() { disconnect() }
-		})
+		vi.stubGlobal(
+			'ResizeObserver',
+			class {
+				constructor(callback) {
+					this.callback = callback
+				}
+
+				observe(el) {
+					observed.push(el)
+				}
+
+				disconnect() {
+					disconnect()
+				}
+			},
+		)
 		const root = { scrollHeight: 10 }
 		const vm = context(PortalWidget, { $refs: { root } })
 		PortalWidget.mounted.call(vm)

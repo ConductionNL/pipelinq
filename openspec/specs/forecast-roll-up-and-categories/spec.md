@@ -17,6 +17,7 @@ The `deal` entity gains a `forecast_category` field with six allowed values. The
 **Files**: `lib/Settings/pipelinq_register.json`, `lib/Listener/DealCreatedListener.php`
 
 #### Scenario: New deal defaults to pipeline category (REQ-FRC-001-01)
+@e2e exclude covered by DealCreatedListenerForecastDefaultTest::testANewDealIsSavedWithThePipelineCategory (phpunit): a created deal queues DealCreatedListener, whose pass (real ForecastDealService) saves it with forecast_category "pipeline".
 
 - GIVEN a user creates a new deal "ABC Corp License Renewal"
 - WHEN the deal is saved to OpenRegister for the first time
@@ -65,6 +66,7 @@ Once a deal is marked `closed_won` or `closed_lost`, the forecast_category is lo
 **Files**: `lib/Listener/DealUpdatedListener.php`
 
 #### Scenario: Reject category change on closed deal (REQ-FRC-002-01)
+@e2e exclude covered by ForecastDealServiceTest::testValidateTransitionRejectsClosedToOpen (phpunit): moving a closed_won deal to commit is refused with forecast.error.closed_deal_locked, so nothing is saved.
 
 - GIVEN a deal has forecast_category = "closed_won"
 - WHEN any user attempts to change the category to "commit" (or any other open category)
@@ -74,6 +76,7 @@ Once a deal is marked `closed_won` or `closed_lost`, the forecast_category is lo
 - AND no change MUST be persisted
 
 #### Scenario: Closed deal selector is disabled (REQ-FRC-002-02)
+@e2e exclude covered by tests/vitest/forecastMenuLoyaltyAndAnswer.spec.js 'draws the selector of a closed deal disabled, with a lock that says how to change it' (vitest): for closed_won and closed_lost the mounted LeadForecastTab disables the category select and shows the lock with the title 'Reopen the deal to change the forecast category'; an open deal has neither
 
 - GIVEN a deal is closed_won or closed_lost
 - WHEN the deal detail view is rendered
@@ -124,6 +127,7 @@ For deals with `forecast_category = "commit"` and value exceeding the org-config
 - THEN the justification MUST appear in the deal detail or in a "rep notes" column in the forecast view
 
 #### Scenario: Justification not required below threshold (REQ-FRC-003-04)
+@e2e exclude covered by ForecastDealServiceTest::testValidateTransitionAllowsSmallCommit (phpunit): setting a 45000 deal to commit under the 50000 threshold passes validation without a justification.
 
 - GIVEN a deal has value €45,000 and commit threshold is €50,000
 - WHEN the rep sets forecast_category to "commit"
@@ -174,6 +178,7 @@ Every Monday at 06:00 UTC (org-configurable), an automated job generates immutab
   - `deal_snapshot_ids = [deal-A-uuid, deal-B-uuid, deal-C-uuid]`
 
 #### Scenario: Closed deals excluded, omitted deals excluded (REQ-FRC-004-03)
+@e2e exclude covered by ForecastRollupServiceTest::testBucketDealsByCategory (phpunit): closed_won counts only toward closed_won_amount and omitted/closed_lost deals count toward no amount.
 
 - GIVEN a rep has 4 deals:
   - Deal A: forecast_category = "commit", value = €50K
@@ -188,6 +193,7 @@ Every Monday at 06:00 UTC (org-configurable), an automated job generates immutab
   - Deal D (pipeline): counted toward pipeline_amount
 
 #### Scenario: Team snapshot sums rep snapshots (REQ-FRC-004-04)
+@e2e exclude covered by SnapshotGenerationServiceTest::testBuildSnapshotsRollUp (phpunit): rep commits of 200K and 150K give a team commit_amount of 350K.
 
 - GIVEN team "Sales East" has 2 reps:
   - Rep 1 commit_amount = €100K
@@ -239,6 +245,7 @@ Team snapshots sum rep snapshots; division snapshots sum team snapshots; company
 **Files**: `lib/Job/ForecastSnapshotJob.php`, `lib/Service/ForecastService.php`
 
 #### Scenario: Team commit equals sum of rep commits (REQ-FRC-005-01)
+@e2e exclude covered by SnapshotBuildGoldenTest::testGolden (phpunit): the pinned team snapshot carries the per-category sums (commit, best_case, pipeline, closed_won) of its reps.
 
 - GIVEN team "Sales East" has 2 reps:
   - Rep A: commit = €200K, best_case = €300K, pipeline = €400K, closed_won = €50K
@@ -251,6 +258,7 @@ Team snapshots sum rep snapshots; division snapshots sum team snapshots; company
   - team.closed_won_amount = 150K (50 + 100)
 
 #### Scenario: Division roll-up same rule (REQ-FRC-005-02)
+@e2e exclude covered by SnapshotBuildGoldenTest::testGolden (phpunit): the pinned division snapshot carries the per-category sums of its teams.
 
 - GIVEN division "North" has 2 teams:
   - Team 1: commit = €400K
@@ -259,6 +267,7 @@ Team snapshots sum rep snapshots; division snapshots sum team snapshots; company
 - THEN division.commit_amount = 750K (400 + 350)
 
 #### Scenario: Company roll-up same rule (REQ-FRC-005-03)
+@e2e exclude covered by SnapshotBuildGoldenTest::testGolden (phpunit): the pinned company snapshot carries the per-category sums of its divisions.
 
 - GIVEN company has 2 divisions:
   - Division A: commit = €750K
@@ -267,6 +276,7 @@ Team snapshots sum rep snapshots; division snapshots sum team snapshots; company
 - THEN company.commit_amount = 1,350K (750 + 600)
 
 #### Scenario: Missing lower-level snapshot marks partial (REQ-FRC-005-04)
+@e2e exclude covered by SnapshotGenerationServiceTest::testMissingTeamMarksDivisionPartial (phpunit): a division with a missing team is partial, lists that team in missing_reps and sums only the present team.
 
 - GIVEN division "North" has 2 teams (Team A, Team B)
 - AND Team B's snapshot failed to generate
@@ -362,6 +372,7 @@ Once a fiscal period closes, the system computes a `forecast_accuracy_score` for
 - AND color band MUST be green (> 0.90)
 
 #### Scenario: Low accuracy scored red (REQ-FRC-007-02)
+@e2e exclude covered by ForecastServiceTest::testAccuracyRed (phpunit): commit 100K vs closed_won 60K scores 0.333 in the red band.
 
 - GIVEN week-1 commit = €100K, actual closed_won = €60K
 - WHEN accuracy is computed
@@ -388,6 +399,7 @@ Once a fiscal period closes, the system computes a `forecast_accuracy_score` for
 - AND color band MUST be green
 
 #### Scenario: Trailing four quarters average (REQ-FRC-007-05)
+@e2e exclude covered by tests/Unit/Service/ForecastServiceTest.php::testTrailingQuartersAverage (phpunit)
 
 - GIVEN a rep has accuracy scores for last 4 closed periods:
   - Q1 2026: 0.92
@@ -595,6 +607,7 @@ An authorized user can export snapshots and apply overrides via a REST API. The 
 - AND omit other reps
 
 #### Scenario: Multiple snapshots per owner per period (REQ-FRC-010-05)
+@e2e exclude covered by ForecastExportServiceTest::testExportSnapshotsSortsAscAndPagesWithServerTotal (phpunit): every snapshot of the period and level is returned sorted by as_of_date, paged with limit and offset, with the server total counting all of them.
 
 - GIVEN period Q2 2026 has 13 Monday snapshots
 - WHEN the user calls the endpoint for all reps
@@ -639,12 +652,14 @@ The system SHALL ask for a slip reason when an open deal in the `commit` or `bes
 
 #### Scenario: A commit deal slips to the next quarter (REQ-FRC-012-01)
 
+@e2e exclude covered by tests/vitest/forecastSlipReasonDialog.spec.js 'a commit deal moved into the next quarter slips (REQ-FRC-012-01)', 'keeps Save disabled until the reason has ten characters, then hands it back trimmed' and 'stops a slip for a reason, then saves it with the reason' (vitest) and ForecastDealServiceTest::testAValidSlipIsRecordedOnce (phpunit): the 2026-06-20 -> 2026-07-15 save waits for a reason of at least 10 characters, then stores slip_reason, slipped_from and slipped_at
 - GIVEN an open deal in `commit` with expected close date 2026-06-20, in period Q2-2026
 - WHEN the seller changes the expected close date to 2026-07-15 and saves
 - THEN the save MUST NOT complete until the seller gives a slip reason of at least 10 characters
 - AND once given, the deal MUST store the reason, `slipped_from = 2026-06-20` and the time of the change
 
 #### Scenario: The API refuses a slip without a reason (REQ-FRC-012-02)
+@e2e exclude covered by ForecastDealServiceTest::testASlippedCommitDealNeedsAReason (phpunit): a commit or best_case deal whose close date moves to the next quarter is refused with forecast.error.slip_reason_required without a long enough slip_reason, and accepted with one.
 
 - GIVEN an open deal in `best_case` with a close date in Q2-2026
 - WHEN a client updates the expected close date to a day in Q3-2026 without a `slip_reason`
@@ -652,12 +667,14 @@ The system SHALL ask for a slip reason when an open deal in the `commit` or `bes
 - AND the stored close date MUST be unchanged
 
 #### Scenario: A move within the period needs no reason (REQ-FRC-012-03)
+@e2e exclude covered by ForecastDealServiceTest::testOtherCloseDateChangesNeedNoReason (phpunit): a commit deal moved within its quarter passes validation without a slip reason.
 
 - GIVEN an open deal in `commit` with expected close date 2026-05-10, in Q2-2026
 - WHEN the seller changes the close date to 2026-06-25
 - THEN the change MUST save without asking for a reason
 
 #### Scenario: A pipeline deal slips without a reason (REQ-FRC-012-04)
+@e2e exclude covered by ForecastDealServiceTest::testOtherCloseDateChangesNeedNoReason (phpunit): a pipeline deal moved into a later quarter passes validation without a slip reason.
 
 - GIVEN an open deal in `pipeline` with a close date in Q2-2026
 - WHEN the seller moves the close date into Q3-2026

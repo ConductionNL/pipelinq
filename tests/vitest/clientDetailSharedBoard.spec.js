@@ -16,7 +16,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
 const registrySource = fs.readFileSync(path.join(ROOT, 'src/registry.js'), 'utf8')
 const config = manifest.pages.find((page) => page.id === 'ClientDetail').config
 const widget = (id) => config.widgets.find((entry) => entry.id === id)
@@ -39,16 +41,38 @@ describe('ClientDetail parts both client boards share', () => {
 	})
 
 	it('draws the contact strip and the six figures across the page, above the tabs and the side column', () => {
-		expect(config.band[0]).toEqual({ widgetId: 'client-contact-strip', span: 12, chrome: 'bare' })
+		expect(config.band[0]).toEqual({
+			widgetId: 'client-contact-strip',
+			span: 12,
+			chrome: 'bare',
+		})
 		// The merged-into line (decision 288) shows only on a merged-away client, under the strip.
-		expect(config.band[1]).toEqual({ widgetId: 'client-merged-away', span: 12, chrome: 'bare' })
+		expect(config.band[1]).toEqual({
+			widgetId: 'client-merged-away',
+			span: 12,
+			chrome: 'bare',
+		})
 		// The locked line (platform-record-lock) shows only on a locked client, under that.
-		expect(config.band[2]).toEqual({ widgetId: 'client-locked', span: 12, chrome: 'bare' })
-		expect(config.band.slice(3)).toEqual(FIGURES.map((widgetId) => ({ widgetId, span: 2 })))
+		expect(config.band[2]).toEqual({
+			widgetId: 'client-locked',
+			span: 12,
+			chrome: 'bare',
+		})
+		expect(config.band.slice(3, 3 + FIGURES.length)).toEqual(
+			FIGURES.map((widgetId) => ({ widgetId, span: 2 })),
+		)
+		// The lead figures from the spec (open lead count, won leads, their count) sit on a second row.
+		expect(config.band.slice(3 + FIGURES.length)).toEqual([
+			{ widgetId: 'client-summary-open-lead-count', span: 4 },
+			{ widgetId: 'client-summary-won-leads', span: 4 },
+			{ widgetId: 'client-summary-won-lead-count', span: 4 },
+		])
 		expect(widget('client-contact-strip').type).toBe('PartyContactStripWidget')
 		expect(config.layout.map((item) => item.widgetId)).toEqual(['client-panels'])
 		expect(config.layout[0].gridY).toBe(0)
-		expect((config.bodyWidgets || []).map((entry) => entry.component)).not.toContain('PartyContactStrip')
+		expect(
+			(config.bodyWidgets || []).map((entry) => entry.component),
+		).not.toContain('PartyContactStrip')
 	})
 
 	it('prints each figure once: the tile draws its label, so the card carries no title', () => {
@@ -59,17 +83,31 @@ describe('ClientDetail parts both client boards share', () => {
 	})
 
 	it('registers the contact strip as a widget the band can place', () => {
-		expect(registrySource).toMatch(/PartyContactStripWidget:\s*\{\s*kind: 'widget'/)
+		expect(registrySource).toMatch(
+			/PartyContactStripWidget:\s*\{\s*kind: 'widget'/,
+		)
 	})
 
 	it('draws the resident pill in teal, as the boards do', () => {
-		expect(config.typePill.colorMap).toMatchObject({ person: 'teal', organization: 'teal' })
-		expect(new Set(Object.values(config.typePill.colorMap))).toEqual(new Set(['teal']))
+		expect(config.typePill.colorMap).toMatchObject({
+			person: 'teal',
+			organization: 'teal',
+		})
+		expect(new Set(Object.values(config.typePill.colorMap))).toEqual(
+			new Set(['teal']),
+		)
 	})
 
 	it('names an organisation by its legal form, else by its type (PqOrganisation "Vereniging", PqCustomer "Inwoner")', () => {
-		expect(config.typePill).toMatchObject({ field: 'legalForm', fallbackField: 'type' })
-		expect(config.typePill.labels).toMatchObject({ vereniging: 'Association', person: 'Resident', organization: 'Organisation' })
+		expect(config.typePill).toMatchObject({
+			field: 'legalForm',
+			fallbackField: 'type',
+		})
+		expect(config.typePill.labels).toMatchObject({
+			vereniging: 'Association',
+			person: 'Resident',
+			organization: 'Organisation',
+		})
 	})
 
 	it('lists the contact channels and relations compactly in the side column', () => {
@@ -83,7 +121,16 @@ describe('ClientDetail parts both client boards share', () => {
 describe('ClientDetail side column order', () => {
 	it('ends as the boards do: history, e-mails, meetings, notes, the knowledge base, then related', () => {
 		expect(config.sideColumnOrder).toBe('declared')
-		const ids = config.sideColumn.map((entry) => (typeof entry === 'string' ? entry : entry.id))
-		expect(ids.slice(-6)).toEqual(['side-history', 'client-email', 'client-calendar', 'client-notes', 'side-knowledge', 'client-related'])
+		const ids = config.sideColumn.map((entry) =>
+			typeof entry === 'string' ? entry : entry.id,
+		)
+		expect(ids.slice(-6)).toEqual([
+			'side-history',
+			'client-email',
+			'client-calendar',
+			'client-notes',
+			'side-knowledge',
+			'client-related',
+		])
 	})
 })

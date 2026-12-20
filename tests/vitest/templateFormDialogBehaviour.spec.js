@@ -137,7 +137,6 @@ async function mountForm(item = null) {
 	return wrapper
 }
 
-
 /**
  * The body part of the preview document.
  *
@@ -189,9 +188,14 @@ describe('TemplateFormDialog preview of the postal address', () => {
 	})
 
 	it('adds the address before the closing body tag when no token marks it', async () => {
-		const wrapper = await htmlForm('<html><body><p>Hi</p></BODY></html>', 'Straat 1')
+		const wrapper = await htmlForm(
+			'<html><body><p>Hi</p></BODY></html>',
+			'Straat 1',
+		)
 
-		expect(previewBody(wrapper)).toBe('<html><body><p>Hi</p><p>Straat 1</p></BODY></html>')
+		expect(previewBody(wrapper)).toBe(
+			'<html><body><p>Hi</p><p>Straat 1</p></BODY></html>',
+		)
 	})
 
 	it('adds the address at the end of a fragment', async () => {
@@ -220,7 +224,9 @@ describe('TemplateFormDialog switching editors', () => {
 		const wrapper = await mountForm()
 		wrapper.vm.askSwitchToHtml()
 		expect(wrapper.vm.confirmingHtml).toBe(true)
-		axiosMock.post.mockResolvedValue({ data: { renderedHtml: '<p>Hi</p>', renderedText: 'Hi' } })
+		axiosMock.post.mockResolvedValue({
+			data: { renderedHtml: '<p>Hi</p>', renderedText: 'Hi' },
+		})
 
 		await wrapper.vm.switchToHtml()
 
@@ -244,7 +250,9 @@ describe('TemplateFormDialog switching editors', () => {
 
 		expect(wrapper.vm.model.editorMode).toBe('blocks')
 		expect(wrapper.vm.model.blocks).toEqual(blocks)
-		expect(wrapper.vm.saveError).toBe('The blocks could not be turned into HTML. Nothing was changed.')
+		expect(wrapper.vm.saveError).toBe(
+			'The blocks could not be turned into HTML. Nothing was changed.',
+		)
 	})
 
 	it('offers blocks again only for an empty HTML body', async () => {
@@ -319,12 +327,19 @@ describe('TemplateFormDialog blocks preview', () => {
 describe('TemplateFormDialog loading a stored template', () => {
 	it('keeps a blocks template in Blocks mode', async () => {
 		axiosMock.get.mockResolvedValue({
-			data: { name: 'News', channel: 'email', editorMode: 'blocks', blocks: [{ type: 'text', text: 'Hi' }] },
+			data: {
+				name: 'News',
+				channel: 'email',
+				editorMode: 'blocks',
+				blocks: [{ type: 'text', text: 'Hi' }],
+			},
 		})
 
 		const wrapper = await mountForm({ id: 't-9' })
 
-		expect(axiosMock.get).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/templates/t-9')
+		expect(axiosMock.get).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/templates/t-9',
+		)
 		expect(wrapper.vm.model.editorMode).toBe('blocks')
 		expect(wrapper.vm.model.blocks.length).toBeGreaterThan(0)
 		expect(wrapper.vm.model.subject).toBe('')
@@ -332,7 +347,14 @@ describe('TemplateFormDialog loading a stored template', () => {
 	})
 
 	it('opens a template saved before blocks existed as HTML', async () => {
-		axiosMock.get.mockResolvedValue({ data: { name: 'Old', bodyHtml: '<p>Old</p>', editorMode: 'blocks', blocks: [] } })
+		axiosMock.get.mockResolvedValue({
+			data: {
+				name: 'Old',
+				bodyHtml: '<p>Old</p>',
+				editorMode: 'blocks',
+				blocks: [],
+			},
+		})
 
 		const wrapper = await mountForm({ id: 't-9' })
 
@@ -341,8 +363,10 @@ describe('TemplateFormDialog loading a stored template', () => {
 		expect(wrapper.vm.model.bodyHtml).toBe('<p>Old</p>')
 	})
 
-	it('shows the server\'s reason when the template cannot be loaded', async () => {
-		axiosMock.get.mockRejectedValue({ response: { data: { error: 'Template not found' } } })
+	it("shows the server's reason when the template cannot be loaded", async () => {
+		axiosMock.get.mockRejectedValue({
+			response: { data: { error: 'Template not found' } },
+		})
 
 		const wrapper = await mountForm({ id: 't-9' })
 

@@ -42,6 +42,7 @@ Connection MUST be tested before saving.
 - **GIVEN** a destination with `validationStatus = "invalid"`
 - **WHEN** an admin attempts to enable an export job using this destination
 - **THEN** the system MUST prevent job enablement
+@e2e exclude covered by ExportJobServiceTest::testEnableJobRefusesInvalidDestination (phpunit): enabling a job whose destination is not valid answers 'Destination is invalid. Test connection first.' and saves nothing (mutation-checked on the guard)
 
 #### Scenario: Support all destination types
 
@@ -113,6 +114,7 @@ request/response shape is unchanged)
 - **AND** the resolved credentials map SHALL include the `apikey` value
 
 #### Scenario: A missing or unresolvable source fails closed
+@e2e exclude covered by ExportDestinationServiceTest::testTestConnectionFailsClosedWhenSourceLookupThrows and ::testTestConnectionFailsClosedWhenSourceNotFound (phpunit): a throwing or missing source gives the sink an empty credentials map and no exception reaches the caller.
 
 - **GIVEN** an export destination whose `connectorSourceId` does not resolve
   to any OpenConnector source, or OpenRegister is unavailable
@@ -172,6 +174,7 @@ The system SHALL compare each source schema with the previous run, export an add
 - WHEN the field phone is added and the export runs
 - THEN phone is exported with the other fields
 - AND the run records added: phone
+@e2e exclude covered by ExportSchemaFieldsTest::testAnExtractEmptiesAndReportsARemovedFieldAndReportsAnAddedOne (phpunit): a field added to the schema is exported with its values and the snapshot comparison records added: phone
 
 #### Scenario: A field is removed
 
@@ -179,3 +182,4 @@ The system SHALL compare each source schema with the previous run, export an add
 - WHEN legacy_field is removed and the export runs
 - THEN legacy_field is exported as empty
 - AND the run records removed: legacy_field with a warning
+@e2e exclude covered by ExportSchemaFieldsTest::testAnExtractEmptiesAndReportsARemovedFieldAndReportsAnAddedOne (phpunit): a field gone from the schema is exported empty and the run snapshot comparison records removed: legacy_field

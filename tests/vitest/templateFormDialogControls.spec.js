@@ -25,7 +25,8 @@ vi.mock('@nextcloud/axios', () => ({ default: axiosMock }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn() }))
 vi.mock('../../src/services/portaliqArticles.js', () => ({
-	fetchPortaliqArticles: () => Promise.resolve({ available: articles.available, data: articles.list }),
+	fetchPortaliqArticles: () =>
+		Promise.resolve({ available: articles.available, data: articles.list }),
 	portaliqArticleUrl: (id) => '/index.php/apps/portaliq/articles/' + id,
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
@@ -33,7 +34,10 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'CnDialog',
 		emits: ['closing'],
 		render() {
-			return h('div', { class: 'nc-dialog' }, [this.$slots.default?.(), this.$slots.actions?.()])
+			return h('div', { class: 'nc-dialog' }, [
+				this.$slots.default?.(),
+				this.$slots.actions?.(),
+			])
 		},
 	},
 	CnMarkdownEditor: { render: () => null },
@@ -44,7 +48,10 @@ vi.mock('../../src/components/templates/MailBlockEditor.vue', () => ({
 		props: ['modelValue'],
 		emits: ['update:modelValue'],
 		render() {
-			return h('div', { 'data-stub': 'block-editor', 'data-count': String((this.modelValue || []).length) })
+			return h('div', {
+				'data-stub': 'block-editor',
+				'data-count': String((this.modelValue || []).length),
+			})
 		},
 	},
 }))
@@ -54,7 +61,15 @@ vi.mock('@nextcloud/vue', () => ({
 		props: ['variant', 'disabled', 'pressed'],
 		emits: ['click'],
 		render() {
-			return h('button', { 'data-testid': this.$attrs['data-testid'], disabled: this.disabled, onClick: () => this.$emit('click') }, this.$slots.default?.())
+			return h(
+				'button',
+				{
+					'data-testid': this.$attrs['data-testid'],
+					disabled: this.disabled,
+					onClick: () => this.$emit('click'),
+				},
+				this.$slots.default?.(),
+			)
 		},
 	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', render: () => h('span') },
@@ -95,13 +110,15 @@ function textInput(tag) {
 				'data-label': this.label,
 				'data-helper': this.helperText,
 				value: this.modelValue,
-				onInput: (event) => this.$emit('update:modelValue', event.target.value),
+				onInput: (event) =>
+					this.$emit('update:modelValue', event.target.value),
 			})
 		},
 	}
 }
 
-const { default: TemplateFormDialog } = await import('../../src/dialogs/TemplateFormDialog.vue')
+const { default: TemplateFormDialog } =
+	await import('../../src/dialogs/TemplateFormDialog.vue')
 
 /**
  * Mount the dialog open.
@@ -111,7 +128,10 @@ const { default: TemplateFormDialog } = await import('../../src/dialogs/Template
  * @return {Promise<object>} The wrapper.
  */
 async function mountForm(item = null, props = {}) {
-	const wrapper = mount(TemplateFormDialog, { props: { show: true, item, ...props }, global: { mocks: { t: (app, text) => text } } })
+	const wrapper = mount(TemplateFormDialog, {
+		props: { show: true, item, ...props },
+		global: { mocks: { t: (app, text) => text } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -119,7 +139,11 @@ async function mountForm(item = null, props = {}) {
 const field = (w, label) => w.find(`[data-label="${label}"]`)
 const button = (w, text) => w.findAll('button').find((b) => b.text() === text)
 const byTestId = (w, id) => w.find(`[data-testid="${id}"]`)
-const select = (w, label) => w.findAllComponents({ name: 'NcSelect' }).find((s) => s.props('inputLabel') === label)
+function select(w, label) {
+	return w
+		.findAllComponents({ name: 'NcSelect' })
+		.find((s) => s.props('inputLabel') === label)
+}
 
 beforeEach(() => {
 	axiosMock.get.mockReset()
@@ -135,7 +159,13 @@ afterEach(() => {
 
 describe('TemplateFormDialog controls', () => {
 	it('writes the sender, subject, plain-text and address fields of an HTML template and saves them', async () => {
-		axiosMock.get.mockResolvedValue({ data: { name: 'Renewal', channel: 'email', bodyHtml: '<p>Hi {{unsubscribe_link}}</p>' } })
+		axiosMock.get.mockResolvedValue({
+			data: {
+				name: 'Renewal',
+				channel: 'email',
+				bodyHtml: '<p>Hi {{unsubscribe_link}}</p>',
+			},
+		})
 		axiosMock.patch.mockResolvedValue({ data: {} })
 		const refresh = vi.fn()
 		const w = await mountForm({ id: 't-1' }, { refresh })
@@ -149,26 +179,37 @@ describe('TemplateFormDialog controls', () => {
 		await button(w, 'Save changes').trigger('click')
 		await flushPromises()
 
-		expect(axiosMock.patch).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/templates/t-1', expect.objectContaining({
-			senderName: 'Gemeente',
-			senderEmail: 'info@example.nl',
-			subject: 'Your renewal',
-			bodyText: 'Hi',
-			footerOverride: 'Main 1',
-			bodyHtml: '<p>Hello {{unsubscribe_link}}</p>',
-			editorMode: 'html',
-			blocks: [],
-		}))
+		expect(axiosMock.patch).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/templates/t-1',
+			expect.objectContaining({
+				senderName: 'Gemeente',
+				senderEmail: 'info@example.nl',
+				subject: 'Your renewal',
+				bodyText: 'Hi',
+				footerOverride: 'Main 1',
+				bodyHtml: '<p>Hello {{unsubscribe_link}}</p>',
+				editorMode: 'html',
+				blocks: [],
+			}),
+		)
 		expect(refresh).toHaveBeenCalledTimes(1)
 	})
 
 	it('previews the HTML with the address appended, and hides the editor while previewing', async () => {
-		axiosMock.get.mockResolvedValue({ data: { name: 'N', bodyHtml: '<html><body><p>Hi</p></body></html>', footerOverride: 'Main 1\nTown' } })
+		axiosMock.get.mockResolvedValue({
+			data: {
+				name: 'N',
+				bodyHtml: '<html><body><p>Hi</p></body></html>',
+				footerOverride: 'Main 1\nTown',
+			},
+		})
 		const w = await mountForm({ id: 't-1' })
 
 		await button(w, 'Preview').trigger('click')
 		const frame = w.find('iframe')
-		expect(frame.attributes('srcdoc')).toContain('<p>Hi</p><p>Main 1<br>\nTown</p></body>')
+		expect(frame.attributes('srcdoc')).toContain(
+			'<p>Hi</p><p>Main 1<br>\nTown</p></body>',
+		)
 		expect(field(w, 'HTML body').exists()).toBe(false)
 
 		await button(w, 'Edit HTML').trigger('click')
@@ -184,7 +225,10 @@ describe('TemplateFormDialog controls', () => {
 		await button(w, 'Preview').trigger('click')
 		await vi.advanceTimersByTimeAsync(600)
 		await flushPromises()
-		expect(axiosMock.post).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/templates/render', expect.objectContaining({ articleIds: [], footerOverride: '' }))
+		expect(axiosMock.post).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/templates/render',
+			expect.objectContaining({ articleIds: [], footerOverride: '' }),
+		)
 		expect(w.find('iframe').attributes('srcdoc')).toContain('<p>Rendered</p>')
 
 		await button(w, 'Phone').trigger('click')
@@ -195,7 +239,12 @@ describe('TemplateFormDialog controls', () => {
 	})
 
 	it('switches blocks to HTML only after confirming, keeping the rendered message', async () => {
-		axiosMock.post.mockResolvedValue({ data: { renderedHtml: '<p>From blocks</p>', renderedText: 'From blocks' } })
+		axiosMock.post.mockResolvedValue({
+			data: {
+				renderedHtml: '<p>From blocks</p>',
+				renderedText: 'From blocks',
+			},
+		})
 		const w = await mountForm()
 
 		await byTestId(w, 'template-mode-html').trigger('click')
@@ -208,7 +257,9 @@ describe('TemplateFormDialog controls', () => {
 
 		expect(field(w, 'HTML body').element.value).toBe('<p>From blocks</p>')
 		expect(field(w, 'Plain-text body').element.value).toBe('From blocks')
-		expect(byTestId(w, 'template-mode-blocks').attributes('disabled')).toBeDefined()
+		expect(
+			byTestId(w, 'template-mode-blocks').attributes('disabled'),
+		).toBeDefined()
 		expect(w.text()).toContain('Blocks are offered for an empty message body.')
 	})
 
@@ -220,7 +271,9 @@ describe('TemplateFormDialog controls', () => {
 		await byTestId(w, 'template-mode-html-confirm').trigger('click')
 		await flushPromises()
 
-		expect(w.find('.note-error').text()).toBe('The blocks could not be turned into HTML. Nothing was changed.')
+		expect(w.find('.note-error').text()).toBe(
+			'The blocks could not be turned into HTML. Nothing was changed.',
+		)
 		expect(byTestId(w, 'template-block-editor').exists()).toBe(true)
 	})
 
@@ -231,7 +284,9 @@ describe('TemplateFormDialog controls', () => {
 
 		await byTestId(w, 'template-mode-blocks').trigger('click')
 
-		expect(byTestId(w, 'template-block-editor').attributes('data-count')).not.toBe('0')
+		expect(
+			byTestId(w, 'template-block-editor').attributes('data-count'),
+		).not.toBe('0')
 	})
 
 	it('drops the email-only fields and the blocks for an SMS template', async () => {
@@ -250,40 +305,58 @@ describe('TemplateFormDialog controls', () => {
 
 	it('embeds picked published articles and warns while the body has no articles marker', async () => {
 		articles.list = [{ id: 'a1', title: 'News', status: 'published' }]
-		axiosMock.get.mockResolvedValue({ data: { name: 'N', bodyHtml: '<p>x</p>' } })
+		axiosMock.get.mockResolvedValue({
+			data: { name: 'N', bodyHtml: '<p>x</p>' },
+		})
 		const w = await mountForm({ id: 't-1' })
 
 		select(w, 'Articles').vm.pick([{ id: 'a1', title: 'News' }])
 		await flushPromises()
 
 		expect(w.vm.model.articleIds).toEqual(['a1'])
-		expect(w.find('.note-warning').text()).toContain('The body has no {{articles}} marker')
-		const links = w.find('[data-testid="template-form-article-links"]').findAll('a')
-		expect(links.map((link) => [link.text(), link.attributes('href')])).toEqual([['News', '/index.php/apps/portaliq/articles/a1']])
+		expect(w.find('.note-warning').text()).toContain(
+			'The body has no {{articles}} marker',
+		)
+		const links = w
+			.find('[data-testid="template-form-article-links"]')
+			.findAll('a')
+		expect(links.map((link) => [link.text(), link.attributes('href')])).toEqual([
+			['News', '/index.php/apps/portaliq/articles/a1'],
+		])
 	})
 
 	it('says articles are written in PortaliQ and offers no picker without it', async () => {
 		articles.available = false
-		axiosMock.get.mockResolvedValue({ data: { name: 'N', bodyHtml: '<p>x</p>' } })
+		axiosMock.get.mockResolvedValue({
+			data: { name: 'N', bodyHtml: '<p>x</p>' },
+		})
 		const w = await mountForm({ id: 't-1' })
 
-		expect(w.find('[data-testid="template-form-articles-unavailable"]').text()).toContain('Articles are written in PortaliQ')
+		expect(
+			w.find('[data-testid="template-form-articles-unavailable"]').text(),
+		).toContain('Articles are written in PortaliQ')
 		expect(select(w, 'Articles')).toBeUndefined()
 	})
 
 	it('shows a load refusal, puts a save refusal on its field, and closes from Cancel and the dialog', async () => {
-		axiosMock.get.mockRejectedValueOnce({ response: { data: { error: 'Not yours' } } })
+		axiosMock.get.mockRejectedValueOnce({
+			response: { data: { error: 'Not yours' } },
+		})
 		const close = vi.fn()
 		const broken = await mountForm({ id: 't-9' }, { close })
 		expect(broken.find('.note-error').text()).toBe('Not yours')
 
-		axiosMock.post.mockRejectedValue({ response: { data: { error: 'The subject is required' } } })
+		axiosMock.post.mockRejectedValue({
+			response: { data: { error: 'The subject is required' } },
+		})
 		const w = await mountForm(null, { close })
 		expect(w.text()).toContain('Give the template a name.')
 		await field(w, 'Template name').setValue('Welcome')
 		await button(w, 'Create template').trigger('click')
 		await flushPromises()
-		expect(field(w, 'Subject').attributes('data-helper')).toBe('The subject is required')
+		expect(field(w, 'Subject').attributes('data-helper')).toBe(
+			'The subject is required',
+		)
 		await field(w, 'Subject').setValue('Hello')
 		expect(field(w, 'Subject').attributes('data-helper')).toBe('')
 

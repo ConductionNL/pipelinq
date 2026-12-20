@@ -17,8 +17,10 @@ vi.mock('../../src/store/store.js', () => ({ initializeStores: vi.fn() }))
 let methods
 
 beforeAll(async () => {
-	globalThis.t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, k) => vars[k])
-	methods = (await import('../../src/views/widgets/RecentActivitiesWidget.vue')).default.methods
+	globalThis.t = (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k])
+	methods = (await import('../../src/views/widgets/RecentActivitiesWidget.vue'))
+		.default.methods
 }, 60000)
 
 afterEach(() => {
@@ -36,7 +38,26 @@ describe('RecentActivitiesWidget.formatTimeAgo', () => {
 		expect(methods.formatTimeAgo('2026-11-13T11:15:00Z')).toBe('45m ago')
 		expect(methods.formatTimeAgo('2026-11-13T09:00:00Z')).toBe('3h ago')
 		expect(methods.formatTimeAgo('2026-11-11T12:00:00Z')).toBe('2d ago')
-		expect(methods.formatTimeAgo('2026-11-01T12:00:00Z')).toBe('d:2026-11-01T12:00:00Z')
+		expect(methods.formatTimeAgo('2026-11-01T12:00:00Z')).toBe(
+			'd:2026-11-01T12:00:00Z',
+		)
+	})
+
+	it('has a Dutch counterpart for every relative time it writes', async () => {
+		const { readFileSync } = await import('node:fs')
+		const { resolve } = await import('node:path')
+		const nl = JSON.parse(
+			readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
+		).translations
+		const source = readFileSync(
+			resolve(__dirname, '../../src/views/widgets/RecentActivitiesWidget.vue'),
+			'utf8',
+		)
+		for (const key of ['{days}d ago', '{hours}h ago', '{minutes}m ago']) {
+			expect(source, key).toContain(`'${key}'`)
+			expect(nl[key], key).toMatch(/geleden$/)
+		}
+		expect(nl['{minutes}m ago']).toBe('{minutes}m geleden')
 	})
 
 	it('hands an unreadable date to the date formatter unchanged', () => {

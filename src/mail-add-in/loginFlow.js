@@ -27,11 +27,15 @@ export const POLL_ATTEMPTS = 300
  */
 export function openOfficeDialog(office, url) {
 	let dialog = null
-	office.context.ui.displayDialogAsync(url, { height: 70, width: 40 }, (result) => {
-		if (result?.status === 'succeeded') {
-			dialog = result.value
-		}
-	})
+	office.context.ui.displayDialogAsync(
+		url,
+		{ height: 70, width: 40 },
+		(result) => {
+			if (result?.status === 'succeeded') {
+				dialog = result.value
+			}
+		},
+	)
 	return () => {
 		try {
 			dialog?.close()
@@ -52,8 +56,17 @@ export function openOfficeDialog(office, url) {
  * @param {number}   [options.attempts]   Polls before giving up.
  * @return {Promise<{loginName: string, appPassword: string}>}
  */
-export async function signIn({ fetch, loginFlowUrl, openLogin, wait, attempts = POLL_ATTEMPTS }) {
-	const started = await fetch(loginFlowUrl, { method: 'POST', headers: { Accept: 'application/json' } })
+export async function signIn({
+	fetch,
+	loginFlowUrl,
+	openLogin,
+	wait,
+	attempts = POLL_ATTEMPTS,
+}) {
+	const started = await fetch(loginFlowUrl, {
+		method: 'POST',
+		headers: { Accept: 'application/json' },
+	})
 	if (!started.ok) {
 		throw new Error(`login flow did not start (${started.status})`)
 	}
@@ -68,7 +81,10 @@ export async function signIn({ fetch, loginFlowUrl, openLogin, wait, attempts = 
 			await wait(POLL_INTERVAL)
 			const answer = await fetch(poll.endpoint, {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded',
+					Accept: 'application/json',
+				},
 				body: 'token=' + encodeURIComponent(poll.token),
 			})
 			if (answer.status === 200) {
@@ -76,7 +92,10 @@ export async function signIn({ fetch, loginFlowUrl, openLogin, wait, attempts = 
 				if (!granted?.loginName || !granted?.appPassword) {
 					throw new Error('login flow answered without an app password')
 				}
-				return { loginName: granted.loginName, appPassword: granted.appPassword }
+				return {
+					loginName: granted.loginName,
+					appPassword: granted.appPassword,
+				}
 			}
 			if (answer.status !== 404) {
 				throw new Error(`login flow poll failed (${answer.status})`)

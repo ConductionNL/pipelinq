@@ -242,6 +242,70 @@ class CallbackControllerTest extends TestCase {
 	}//end testCompleteReturns400ForInvalidTransition()
 
 	/**
+	 * Completing a callback stores the completion and notifies the agent who
+	 * created the task, with the result text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/callback-management/spec.md
+	 */
+	public function testCompleteStoresTheResultAndNotifiesTheCreator(): void {
+		$this->request->method('getParam')->willReturnMap([['resultText', '', 'Burger teruggebeld, vraag beantwoord']]);
+		$task = [
+			'id'             => 'task-123',
+			'status'         => 'in_behandeling',
+			'assigneeUserId' => 'test-agent',
+			'subject'        => 'Terugbellen over vergunning',
+			'createdBy'      => 'anouk',
+		];
+		$completed = ['status' => 'afgerond', 'completedAt' => '2026-12-20T10:00:00+00:00', 'resultText' => 'Burger teruggebeld, vraag beantwoord'] + $task;
+		$this->scheduledTaskService->method('getScheduledTask')->willReturn($task);
+		$this->callbackService->method('validateStatusTransition')->willReturn(['valid' => true]);
+		$this->callbackService->expects($this->once())->method('applyCompletion')
+			->with($task, 'Burger teruggebeld, vraag beantwoord')
+			->willReturn($completed);
+		$this->scheduledTaskService->expects($this->once())->method('updateScheduledTask')
+			->with('task-123', $completed)
+			->willReturn($completed);
+		$this->notificationService->expects($this->once())->method('notifyTaskCompleted')
+			->with('Terugbellen over vergunning', 'Burger teruggebeld, vraag beantwoord', 'anouk', 'task-123', 'test-agent');
+
+		$response = $this->controller->complete('task-123');
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['task' => $completed], actual: $response->getData());
+	}//end testCompleteStoresTheResultAndNotifiesTheCreator()
+
+	/**
+	 * Reassigning to a colleague records a "hertoegewezen" attempt and
+	 * notifies the new assignee.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/callback-management/spec.md
+	 */
+	public function testReassignRecordsTheAttemptAndNotifiesTheNewAssignee(): void {
+		$this->request->method('getParam')->willReturnMap([
+			['assignee', '', 'mark'],
+			['assigneeType', '', 'user'],
+		]);
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$task = ['id' => 'task-123', 'status' => 'open', 'subject' => 'Terugbellen', 'deadline' => '2026-12-21T12:00:00+00:00'];
+		$reassigned = ['assigneeUserId' => 'mark'] + $task;
+		$logged = ['attempts' => [['result' => 'hertoegewezen']]] + $reassigned;
+		$this->scheduledTaskService->method('getScheduledTask')->willReturn($task);
+		$this->callbackService->expects($this->once())->method('applyReassignment')->with($task, 'mark', 'user')->willReturn($reassigned);
+		$this->callbackService->expects($this->once())->method('addAttempt')->with($reassigned, 'hertoegewezen', '')->willReturn($logged);
+		$this->scheduledTaskService->expects($this->once())->method('updateScheduledTask')->with('task-123', $logged)->willReturn($logged);
+		$this->notificationService->expects($this->once())->method('notifyTaskReassigned')
+			->with('Terugbellen', 'mark', 'task-123', 'test-agent', '2026-12-21T12:00:00+00:00');
+
+		$response = $this->controller->reassign('task-123');
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+	}//end testReassignRecordsTheAttemptAndNotifiesTheNewAssignee()
+
+	/**
 	 * Test reassign returns 400 when assignee is missing.
 	 *
 	 * @return void

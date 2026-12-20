@@ -13,44 +13,94 @@
 -->
 <template>
 	<div class="kcc-agent-panel">
-		<section class="kcc-agent-panel__card" :aria-label="t('pipelinq', 'Call panel')">
+		<section
+			class="kcc-agent-panel__card"
+			:aria-label="t('pipelinq', 'Call panel')">
 			<h2 class="kcc-agent-panel__title">
 				{{ t('pipelinq', 'Call panel') }}
 			</h2>
-			<span class="kcc-agent-panel__muted">{{ t('pipelinq', 'during the call, next to the workspace') }}</span>
+			<span class="kcc-agent-panel__muted">{{
+				t('pipelinq', 'during the call, next to the workspace')
+			}}</span>
 
 			<NcLoadingIcon v-if="loading" />
 			<p v-else-if="loadError" class="kcc-agent-panel__error" role="alert">
 				{{ t('pipelinq', 'The call panel could not be loaded.') }}
 			</p>
-			<p v-else-if="!enabled" class="kcc-agent-panel__muted" data-test="panel-off">
-				{{ t('pipelinq', 'Calls are not mirrored on this instance, so there is no call to show.') }}
+			<p
+				v-else-if="!enabled"
+				class="kcc-agent-panel__muted"
+				data-test="panel-off">
+				{{
+					t(
+						'pipelinq',
+						'Calls are not mirrored on this instance, so there is no call to show.',
+					)
+				}}
 			</p>
-			<p v-else-if="!call" class="kcc-agent-panel__muted" data-test="panel-no-call">
-				{{ t('pipelinq', 'No active call. The panel shows the next call as soon as it rings.') }}
+			<p
+				v-else-if="!call"
+				class="kcc-agent-panel__muted"
+				data-test="panel-no-call">
+				{{
+					t(
+						'pipelinq',
+						'No active call. The panel shows the next call as soon as it rings.',
+					)
+				}}
 			</p>
 			<template v-else>
 				<div class="kcc-agent-panel__caller" :data-call="call.callId">
-					<router-link v-if="caller && caller.to" :to="caller.to" class="kcc-agent-panel__name" data-test="caller-name">
+					<router-link
+						v-if="caller && caller.to"
+						:to="caller.to"
+						class="kcc-agent-panel__name"
+						data-test="caller-name">
 						{{ caller.name }}
 					</router-link>
-					<strong v-else class="kcc-agent-panel__name" data-test="caller-name">
+					<strong
+						v-else
+						class="kcc-agent-panel__name"
+						data-test="caller-name">
 						{{ callerName }}
 					</strong>
-					<span class="kcc-agent-panel__muted" data-test="caller-line">{{ callerLine }}</span>
+					<span class="kcc-agent-panel__muted" data-test="caller-line">{{
+						callerLine
+					}}</span>
 				</div>
 
 				<h3 class="kcc-agent-panel__subtitle">
 					{{ t('pipelinq', 'Open items') }}
 				</h3>
-				<ul v-if="items.length > 0" class="kcc-agent-panel__items" data-test="items">
-					<li v-for="item in items" :key="item.key" class="kcc-agent-panel__item" :data-kind="item.kind">
-						<span class="kcc-agent-panel__badge" :class="['kcc-agent-panel__badge--' + item.kind]">{{ kindLabel(item.kind) }}</span>
-						<router-link v-if="item.to" :to="item.to" class="kcc-agent-panel__item-title">
+				<ul
+					v-if="items.length > 0"
+					class="kcc-agent-panel__items"
+					data-test="items">
+					<li
+						v-for="item in items"
+						:key="item.key"
+						class="kcc-agent-panel__item"
+						:data-kind="item.kind">
+						<span
+							class="kcc-agent-panel__badge"
+							:class="['kcc-agent-panel__badge--' + item.kind]"
+							>{{ kindLabel(item.kind) }}</span
+						>
+						<router-link
+							v-if="item.to"
+							:to="item.to"
+							class="kcc-agent-panel__item-title">
 							{{ item.title }}
 						</router-link>
-						<a v-else-if="item.href" :href="item.href" class="kcc-agent-panel__item-title">{{ item.title }}</a>
-						<span v-else class="kcc-agent-panel__item-title">{{ item.title }}</span>
+						<a
+							v-else-if="item.href"
+							:href="item.href"
+							class="kcc-agent-panel__item-title"
+							>{{ item.title }}</a
+						>
+						<span v-else class="kcc-agent-panel__item-title">{{
+							item.title
+						}}</span>
 						<span class="kcc-agent-panel__muted">{{ item.source }}</span>
 					</li>
 				</ul>

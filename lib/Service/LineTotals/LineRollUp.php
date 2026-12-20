@@ -154,7 +154,9 @@ class LineRollUp implements LineRollUpInterface {
 	 *
 	 * @param LineParent $parent The parent.
 	 *
-	 * @return array<string, float|int|string> The totals (a quote also its lineCount, vatLabel and vatBreakdown), or nothing for a lead without lines.
+	 * @return array<string, float|int|string|array<int, array<string, float>>> The totals (a quote also its lineCount,
+	 *                                                                         vatLabel and vatBreakdown), or nothing
+	 *                                                                         for a lead without lines.
 	 */
 	private function patchFor(LineParent $parent): array {
 		$lines = $this->linesOf(parent: $parent);

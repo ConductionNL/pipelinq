@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\Pipelinq\Service\Marketing\SegmentSettings;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
@@ -231,10 +232,10 @@ class SegmentControllerTest extends TestCase {
 			$cacheFactory->method('createLocal')->willReturn($cache);
 		}
 
-		$service = new SegmentService($container,
-			$appConfig,
+		$service = new SegmentService(
+			$container,
+			new SegmentSettings($appConfig, $cacheFactory, $this->createMock(LoggerInterface::class)),
 			$this->createMock(SchemaMapService::class),
-			$cacheFactory,
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(SegmentSignalService::class)
 		);
@@ -765,10 +766,10 @@ class SegmentControllerTest extends TestCase {
 		$cacheFactory->method('isAvailable')->willReturn(false);
 		$cacheFactory->method('createLocal')->willThrowException(new \RuntimeException('no cache'));
 
-		return new SegmentService($container,
-			$appConfig,
+		return new SegmentService(
+			$container,
+			new SegmentSettings($appConfig, $cacheFactory, $this->createMock(LoggerInterface::class)),
 			$this->createMock(SchemaMapService::class),
-			$cacheFactory,
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(SegmentSignalService::class)
 		);

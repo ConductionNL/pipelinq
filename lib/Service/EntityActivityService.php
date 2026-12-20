@@ -182,11 +182,16 @@ class EntityActivityService implements EntityActivityServiceInterface {
 	 * @return string
 	 */
 	private function registerId(): string {
-		return $this->appConfig->getValueString(
+		$register = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
 			'register',
 			''
 		);
+		if ($register === '') {
+			$this->logger->debug('Pipelinq: no register configured, entity activity stays empty');
+		}
+
+		return $register;
 	}//end registerId()
 
 	/**

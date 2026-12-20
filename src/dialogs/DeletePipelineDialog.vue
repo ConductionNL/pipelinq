@@ -1,5 +1,8 @@
 <template>
-	<CnDialog width="confirm" :name="t('pipelinq', 'Delete pipeline')" @closing="$emit('cancel')">
+	<CnDialog
+		width="confirm"
+		:name="t('pipelinq', 'Delete pipeline')"
+		@closing="$emit('cancel')">
 		<p>
 			{{
 				t('pipelinq', 'Are you sure you want to delete "{title}"?', {

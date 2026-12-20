@@ -23,17 +23,27 @@ ClientRiskService; this panel only reads `churnRisk` off the client.
 					{{ levelLabel }}
 				</span>
 				<span class="client-risk__meta">
-					{{ t('pipelinq', 'Score {score}, computed {date}', { score: risk.score || 0, date: computedLabel }) }}
+					{{
+						t('pipelinq', 'Score {score}, computed {date}', {
+							score: risk.score || 0,
+							date: computedLabel,
+						})
+					}}
 				</span>
 			</p>
 			<p v-if="reasons.length === 0" class="client-risk__empty">
 				{{ t('pipelinq', 'No warning signals.') }}
 			</p>
 			<ul v-else class="client-risk__reasons">
-				<li v-for="(reason, index) in reasons" :key="index" data-testid="client-risk-reason">
+				<li
+					v-for="(reason, index) in reasons"
+					:key="index"
+					data-testid="client-risk-reason">
 					<span>{{ signalLabel(reason.signal) }}</span>
 					<span class="client-risk__points">+{{ reason.points }}</span>
-					<span v-if="recordLinks(reason).length > 0" class="client-risk__records">
+					<span
+						v-if="recordLinks(reason).length > 0"
+						class="client-risk__records">
 						<router-link
 							v-for="link in recordLinks(reason)"
 							:key="link.id"
@@ -77,7 +87,9 @@ export default {
 		 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.4
 		 */
 		hasRisk() {
-			return Boolean(this.risk && ['low', 'medium', 'high'].includes(this.risk.level))
+			return Boolean(
+				this.risk && ['low', 'medium', 'high'].includes(this.risk.level),
+			)
 		},
 
 		/**
@@ -97,11 +109,13 @@ export default {
 		 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.4
 		 */
 		levelLabel() {
-			return {
-				low: this.t('pipelinq', 'Low risk'),
-				medium: this.t('pipelinq', 'Medium risk'),
-				high: this.t('pipelinq', 'High risk'),
-			}[this.level] || ''
+			return (
+				{
+					low: this.t('pipelinq', 'Low risk'),
+					medium: this.t('pipelinq', 'Medium risk'),
+					high: this.t('pipelinq', 'High risk'),
+				}[this.level] || ''
+			)
 		},
 
 		/**
@@ -111,8 +125,13 @@ export default {
 		 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.4
 		 */
 		reasons() {
-			const list = this.hasRisk && Array.isArray(this.risk.reasons) ? this.risk.reasons : []
-			return [...list].sort((left, right) => (right.points || 0) - (left.points || 0))
+			const list =
+				this.hasRisk && Array.isArray(this.risk.reasons)
+					? this.risk.reasons
+					: []
+			return [...list].sort(
+				(left, right) => (right.points || 0) - (left.points || 0),
+			)
 		},
 
 		/**
@@ -136,14 +155,16 @@ export default {
 		 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.4
 		 */
 		signalLabel(signal) {
-			return {
-				'contract-expiring': this.t('pipelinq', 'Contract expiring'),
-				'contract-churned': this.t('pipelinq', 'Churned contract'),
-				detractor: this.t('pipelinq', 'Unhappy survey answer'),
-				'open-complaints': this.t('pipelinq', 'Open complaints'),
-				'sla-breached': this.t('pipelinq', 'Term passed'),
-				'no-recent-contact': this.t('pipelinq', 'No recent contact'),
-			}[signal] || signal
+			return (
+				{
+					'contract-expiring': this.t('pipelinq', 'Contract expiring'),
+					'contract-churned': this.t('pipelinq', 'Churned contract'),
+					detractor: this.t('pipelinq', 'Unhappy survey answer'),
+					'open-complaints': this.t('pipelinq', 'Open complaints'),
+					'sla-breached': this.t('pipelinq', 'Term passed'),
+					'no-recent-contact': this.t('pipelinq', 'No recent contact'),
+				}[signal] || signal
+			)
 		},
 
 		/**

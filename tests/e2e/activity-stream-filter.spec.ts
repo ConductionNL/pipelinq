@@ -32,7 +32,11 @@ let leadId = ''
 
 test.describe('the Pipelinq filter of the activity stream', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -42,21 +46,35 @@ test.describe('the Pipelinq filter of the activity stream', () => {
 		await api.dispose()
 	})
 
-	test('keeps the events of Pipelinq and drops those of other apps', async ({ page }) => {
+	test('keeps the events of Pipelinq and drops those of other apps', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		const pipelines = await (await api.get(`${OR}/pipeline?_limit=1`)).json()
 		const pipeline = pipelines.results[0]
-		const [first, second] = pipeline.stages.map((stage: { name: string }) => stage.name)
+		const [first, second] = pipeline.stages.map(
+			(stage: { name: string }) => stage.name,
+		)
 		const title = `${RUN} Enterprise deal`
-		const data = { title, pipeline: pipeline.id, stage: first, value: 5000, assignee: ADMIN.username }
+		const data = {
+			title,
+			pipeline: pipeline.id,
+			stage: first,
+			value: 5000,
+			assignee: ADMIN.username,
+		}
 		const created = await api.post(`${OR}/lead`, { data })
 		expect(created.ok(), `creating the lead: ${created.status()}`).toBeTruthy()
 		leadId = String((await created.json()).id)
-		const moved = await api.put(`${OR}/lead/${leadId}`, { data: { ...data, stage: second } })
+		const moved = await api.put(`${OR}/lead/${leadId}`, {
+			data: { ...data, stage: second },
+		})
 		expect(moved.ok(), `moving the lead: ${moved.status()}`).toBeTruthy()
 
 		await page.goto('/apps/activity/', { waitUntil: 'domcontentloaded' })
-		await expect(page.getByText(`Lead created: ${title}`)).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByText(`Lead created: ${title}`)).toBeVisible({
+			timeout: 60_000,
+		})
 		await expect(page.getByText(`${title} moved to ${second}`)).toBeVisible()
 		await expect(page.getByText(`Lead ${title} created`)).toBeVisible()
 		await expect(page.getByText(`Lead ${title} updated`)).toBeVisible()
@@ -64,7 +82,9 @@ test.describe('the Pipelinq filter of the activity stream', () => {
 		await page.getByRole('link', { name: 'Pipelinq', exact: true }).click()
 		await expect(page).toHaveURL(/\/apps\/activity\/pipelinq/)
 
-		await expect(page.getByText(`Lead created: ${title}`)).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByText(`Lead created: ${title}`)).toBeVisible({
+			timeout: 60_000,
+		})
 		await expect(page.getByText(`${title} moved to ${second}`)).toBeVisible()
 		await expect(page.getByText(`Lead ${title} created`)).toHaveCount(0)
 		await expect(page.getByText(`Lead ${title} updated`)).toHaveCount(0)

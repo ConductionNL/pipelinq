@@ -40,7 +40,10 @@ const made: Array<{ schema: string; id: string }> = []
  */
 async function seed(schema: string, data: Record<string, unknown>): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `seeding a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`seeding a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id)
 	made.push({ schema, id })
@@ -71,11 +74,21 @@ test.describe('the roles on a lead', () => {
 		api = await request.newContext({
 			baseURL: BASE_URL,
 			httpCredentials: ADMIN,
-			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
 		})
-		const response = await api.get(`${OR}/pipeline`, { params: { _limit: '50' } })
-		expect(response.ok(), `reading the pipelines: ${response.status()}`).toBeTruthy()
-		const pipeline = ((await response.json()).results ?? []).find((p: { stages?: unknown[] }) => (p.stages ?? []).length > 0)
+		const response = await api.get(`${OR}/pipeline`, {
+			params: { _limit: '50' },
+		})
+		expect(
+			response.ok(),
+			`reading the pipelines: ${response.status()}`,
+		).toBeTruthy()
+		const pipeline = ((await response.json()).results ?? []).find(
+			(p: { stages?: unknown[] }) => (p.stages ?? []).length > 0,
+		)
 		expect(pipeline, 'the instance has a pipeline with stages').toBeTruthy()
 		const stage = pipeline.stages[0]
 
@@ -86,12 +99,24 @@ test.describe('the roles on a lead', () => {
 			stageOrder: 0,
 			status: 'open',
 		})
-		contacts.Hendriks = await seed('contact', { name: `${RUN} M. Hendriks`, contactsUid: `${RUN}-hendriks` })
-		contacts.Lam = await seed('contact', { name: `${RUN} Peter Lam`, contactsUid: `${RUN}-lam` })
-		contacts.Visser = await seed('contact', { name: `${RUN} Sanne Visser`, contactsUid: `${RUN}-visser` })
+		contacts.Hendriks = await seed('contact', {
+			name: `${RUN} M. Hendriks`,
+			contactsUid: `${RUN}-hendriks`,
+		})
+		contacts.Lam = await seed('contact', {
+			name: `${RUN} Peter Lam`,
+			contactsUid: `${RUN}-lam`,
+		})
+		contacts.Visser = await seed('contact', {
+			name: `${RUN} Sanne Visser`,
+			contactsUid: `${RUN}-visser`,
+		})
 
 		// The gatekeeper is stored first, so the order on screen is the role order, not the save order.
-		for (const [contact, type] of [[contacts.Lam, 'gatekeeper'], [contacts.Hendriks, 'beslisser']]) {
+		for (const [contact, type] of [
+			[contacts.Lam, 'gatekeeper'],
+			[contacts.Hendriks, 'beslisser'],
+		]) {
 			await seed('relationship', {
 				fromContact: leadId,
 				toContact: contact,
@@ -128,9 +153,13 @@ test.describe('the roles on a lead', () => {
 	/*
 	 * @e2e lead-management::the-roles-on-a-lead
 	 */
-	test('the card lists the decision maker before the gatekeeper, and Add contact role stores a role from the lead', async ({ page }) => {
+	test('the card lists the decision maker before the gatekeeper, and Add contact role stores a role from the lead', async ({
+		page,
+	}) => {
 		await gotoAppRoute(page, `/leads/${leadId}`)
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
+			timeout: 30_000,
+		})
 
 		const card = page.getByTestId('cn-tabs-widget-stack-lead-contacts')
 		await expect(card).toBeVisible({ timeout: 20_000 })
@@ -142,7 +171,9 @@ test.describe('the roles on a lead', () => {
 		await expect(rows.nth(1)).toContainText('Gatekeeper')
 
 		await card.getByRole('button', { name: 'Add contact role' }).click()
-		const dialog = page.getByRole('dialog').filter({ hasText: 'Add contact role' })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ hasText: 'Add contact role' })
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
 		const add = dialog.getByRole('button', { name: 'Add', exact: true })
 		await expect(add).toBeDisabled()
@@ -170,7 +201,9 @@ test.describe('the roles on a lead', () => {
 		await expect(rows.nth(2)).toContainText('Gatekeeper')
 
 		// What was stored is a relationship from the lead to the contact.
-		const stored = (await rolesOf(leadId)).find((r) => r.toContact === contacts.Visser)
+		const stored = (await rolesOf(leadId)).find(
+			(r) => r.toContact === contacts.Visser,
+		)
 		expect(stored, 'the new role is stored').toBeTruthy()
 		expect(stored?.fromType).toBe('lead')
 		expect(stored?.toType).toBe('contact')

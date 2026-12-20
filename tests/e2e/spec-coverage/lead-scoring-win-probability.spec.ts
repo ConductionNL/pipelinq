@@ -114,7 +114,9 @@ test('the Leads index shows the served win chance in the Win chance column', asy
 	const expected = await servedWinChance(page)
 	await gotoAppRoute(page, '/leads')
 
-	await expect(page.locator('thead th', { hasText: 'Win chance' }).first()).toBeVisible({ timeout: 20000 })
+	await expect(
+		page.locator('thead th', { hasText: 'Win chance' }).first(),
+	).toBeVisible({ timeout: 20000 })
 	const headers = await page.locator('thead th').allInnerTexts()
 	const column = headers.findIndex((text) => text.includes('Win chance'))
 	expect(column).toBeGreaterThanOrEqual(0)
@@ -124,8 +126,11 @@ test('the Leads index shows the served win chance in the Win chance column', asy
 	// the API returns, which mid-suite was another one, so the row was missing
 	// although it passed alone. Drop the pipeline chip and search for the lead.
 	const chips = page.getByTestId('cn-actions-bar-filter-chip')
-	await page.getByTestId('cn-actions-bar-active-label').waitFor({ state: 'visible', timeout: 10000 }).catch(() => {})
-	while (await chips.count() > 0) {
+	await page
+		.getByTestId('cn-actions-bar-active-label')
+		.waitFor({ state: 'visible', timeout: 10000 })
+		.catch(() => {})
+	while ((await chips.count()) > 0) {
 		const before = await chips.count()
 		await chips.first().locator('.cn-actions-bar__filter-chip-remove').click()
 		await expect(chips).toHaveCount(before - 1)
@@ -134,7 +139,9 @@ test('the Leads index shows the served win chance in the Win chance column', asy
 
 	const row = page.locator('tbody tr', { hasText: RUN }).first()
 	await expect(row).toBeVisible({ timeout: 20000 })
-	await expect(row.locator('td').nth(column)).toContainText(expected, { timeout: 15000 })
+	await expect(row.locator('td').nth(column)).toContainText(expected, {
+		timeout: 15000,
+	})
 })
 
 // @e2e lead-scoring-win-probability::deal-page
@@ -144,6 +151,10 @@ test('the lead page shows the served win chance', async ({ page }) => {
 	const expected = await servedWinChance(page)
 
 	await gotoAppRoute(page, `/leads/${leadId}`)
-	await expect(page.getByText('Win chance').first()).toBeVisible({ timeout: 20000 })
-	await expect(page.getByText(`${expected}%`).first()).toBeVisible({ timeout: 15000 })
+	await expect(page.getByText('Win chance').first()).toBeVisible({
+		timeout: 20000,
+	})
+	await expect(page.getByText(`${expected}%`).first()).toBeVisible({
+		timeout: 15000,
+	})
 })

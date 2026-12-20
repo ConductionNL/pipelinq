@@ -23,7 +23,11 @@ describe('share formatter', () => {
 
 	it('is empty without a base, or with a base of zero', () => {
 		expect(share(5, row, null, {})).toBe('')
-		expect(share(5, { totals: { delivered: 0 } }, null, { over: 'totals.delivered' })).toBe('')
+		expect(
+			share(5, { totals: { delivered: 0 } }, null, {
+				over: 'totals.delivered',
+			}),
+		).toBe('')
 	})
 
 	it('is empty without a count', () => {

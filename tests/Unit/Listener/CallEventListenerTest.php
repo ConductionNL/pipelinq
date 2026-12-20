@@ -47,6 +47,17 @@ require_once __DIR__ . '/../../Stubs/Integriq/Event/CallEvent.php';
  * @uses   \OCA\Pipelinq\Service\AppointmentServiceFactories
  *
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+ * @uses \OCA\Pipelinq\Listener\ErasureAndMergeListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\FollowUpListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\IntakeListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\IntegrationListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\LinePricingListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\QuoteAndClientListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\QuoteLifecycleListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\RecordListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\StandaloneListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\TicketListenerRegistrar
+ * @uses \OCA\Pipelinq\Service\GdprSeamProviders
  */
 class CallEventListenerTest extends TestCase {
 	/**

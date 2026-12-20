@@ -17,7 +17,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
 vi.hoisted(() => {
-	globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+	globalThis.t = (app, text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
 })
 
 /**
@@ -31,11 +34,27 @@ function passthrough(name, tag = 'div') {
 	return {
 		name,
 		inheritAttrs: false,
-		props: ['name', 'label', 'inputLabel', 'modelValue', 'type', 'variant', 'disabled', 'entityType', 'fieldOptions'],
+		props: [
+			'name',
+			'label',
+			'inputLabel',
+			'modelValue',
+			'type',
+			'variant',
+			'disabled',
+			'entityType',
+			'fieldOptions',
+		],
 		emits: ['click', 'update:modelValue', 'closing', 'statusChange'],
 		render() {
-			const slots = Object.entries(this.$slots).map(([key, fn]) => h('div', { 'data-slot': key }, fn?.()))
-			return h(tag, { 'data-stub': name, 'data-testid': this.$attrs['data-testid'] }, slots)
+			const slots = Object.entries(this.$slots).map(([key, fn]) =>
+				h('div', { 'data-slot': key }, fn?.()),
+			)
+			return h(
+				tag,
+				{ 'data-stub': name, 'data-testid': this.$attrs['data-testid'] },
+				slots,
+			)
 		},
 	}
 }
@@ -54,11 +73,19 @@ vi.mock('@nextcloud/vue', () => ({
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: (m) => toasts.push(m) }))
-vi.mock('@nextcloud/event-bus', () => ({ emit: (name, payload) => bus.push([name, payload]), subscribe: vi.fn(), unsubscribe: vi.fn() }))
-vi.mock('../../src/services/campaignsApi.js', () => ({ fetchCampaignVocabularies: vi.fn(), saveCampaign: vi.fn() }))
+vi.mock('@nextcloud/event-bus', () => ({
+	emit: (name, payload) => bus.push([name, payload]),
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
+vi.mock('../../src/services/campaignsApi.js', () => ({
+	fetchCampaignVocabularies: vi.fn(),
+	saveCampaign: vi.fn(),
+}))
 
 const campaigns = await import('../../src/services/campaignsApi.js')
-const { default: CampaignFormDialog } = await import('../../src/dialogs/CampaignFormDialog.vue')
+const { default: CampaignFormDialog } =
+	await import('../../src/dialogs/CampaignFormDialog.vue')
 
 /**
  * Mount a hosted dialog, open, and let it load.
@@ -69,7 +96,10 @@ const { default: CampaignFormDialog } = await import('../../src/dialogs/Campaign
  * @return {Promise<object>} The wrapper.
  */
 async function openDialog(component, props = {}, mocks = {}) {
-	const w = mount(component, { props: { show: true, ...props }, global: { mocks: { t: globalThis.t, ...mocks } } })
+	const w = mount(component, {
+		props: { show: true, ...props },
+		global: { mocks: { t: globalThis.t, ...mocks } },
+	})
 	await flushPromises()
 	return w
 }
@@ -83,7 +113,9 @@ async function openDialog(component, props = {}, mocks = {}) {
  * @return {object} The component.
  */
 function field(w, name, label) {
-	const found = w.findAllComponents({ name }).find((c) => c.props('label') === label || c.props('inputLabel') === label)
+	const found = w
+		.findAllComponents({ name })
+		.find((c) => c.props('label') === label || c.props('inputLabel') === label)
 	if (!found) {
 		throw new Error(`No ${name} labelled "${label}"`)
 	}
@@ -98,7 +130,9 @@ function field(w, name, label) {
  * @return {object} The button.
  */
 function button(w, text) {
-	const found = w.findAllComponents({ name: 'NcButton' }).find((c) => c.text().trim() === text)
+	const found = w
+		.findAllComponents({ name: 'NcButton' })
+		.find((c) => c.text().trim() === text)
 	if (!found) {
 		throw new Error(`No button "${text}"`)
 	}
@@ -112,14 +146,21 @@ beforeEach(() => {
 	axios.get = vi.fn()
 	axios.post = vi.fn()
 	axios.patch = vi.fn()
-	campaigns.fetchCampaignVocabularies.mockResolvedValue({ sources: ['newsletter', 'linkedin'], mediums: ['email', 'social'] })
+	campaigns.fetchCampaignVocabularies.mockResolvedValue({
+		sources: ['newsletter', 'linkedin'],
+		mediums: ['email', 'social'],
+	})
 })
 
 describe('CampaignFormDialog, filled in on screen', () => {
 	it('saves what every field on screen holds, then opens the new campaign', async () => {
 		const close = vi.fn()
 		const router = { push: vi.fn() }
-		const w = await openDialog(CampaignFormDialog, { close }, { $router: router })
+		const w = await openDialog(
+			CampaignFormDialog,
+			{ close },
+			{ $router: router },
+		)
 		expect(button(w, 'Save').props('disabled')).toBe(true)
 
 		field(w, 'NcTextField', 'Name').vm.$emit('update:modelValue', 'Spring')
@@ -127,38 +168,65 @@ describe('CampaignFormDialog, filled in on screen', () => {
 		field(w, 'NcSelect', 'Source').vm.$emit('update:modelValue', 'linkedin')
 		field(w, 'NcSelect', 'Medium').vm.$emit('update:modelValue', 'social')
 		field(w, 'NcSelect', 'Status').vm.$emit('update:modelValue', 'running')
-		field(w, 'NcTextField', 'Budget in euro').vm.$emit('update:modelValue', '750')
-		field(w, 'NcDateTimePickerNative', 'Starts at').vm.$emit('update:modelValue', new Date('2026-04-01T10:00:00Z'))
-		field(w, 'NcDateTimePickerNative', 'Ends at').vm.$emit('update:modelValue', new Date('2026-05-31T10:00:00Z'))
-		field(w, 'NcTextArea', 'Page summary').vm.$emit('update:modelValue', 'Spring offer')
+		field(w, 'NcTextField', 'Budget in euro').vm.$emit(
+			'update:modelValue',
+			'750',
+		)
+		field(w, 'NcDateTimePickerNative', 'Starts at').vm.$emit(
+			'update:modelValue',
+			new Date('2026-04-01T10:00:00Z'),
+		)
+		field(w, 'NcDateTimePickerNative', 'Ends at').vm.$emit(
+			'update:modelValue',
+			new Date('2026-05-31T10:00:00Z'),
+		)
+		field(w, 'NcTextArea', 'Page summary').vm.$emit(
+			'update:modelValue',
+			'Spring offer',
+		)
 		field(w, 'NcTextArea', 'Page body').vm.$emit('update:modelValue', '# Spring')
 		await flushPromises()
 		expect(button(w, 'Save').props('disabled')).toBe(false)
 
-		campaigns.saveCampaign.mockResolvedValueOnce({ campaign: { '@self': { id: 'c7' } } })
+		campaigns.saveCampaign.mockResolvedValueOnce({
+			campaign: { '@self': { id: 'c7' } },
+		})
 		button(w, 'Save').vm.$emit('click')
 		await flushPromises()
-		expect(campaigns.saveCampaign).toHaveBeenCalledWith({
-			name: 'Spring',
-			goal: 'More leads',
-			status: 'running',
-			utmSource: 'linkedin',
-			utmMedium: 'social',
-			startsAt: '2026-04-01',
-			endsAt: '2026-05-31',
-			articleSummary: 'Spring offer',
-			articleBody: '# Spring',
-			budgetEur: 750,
-		}, '')
+		expect(campaigns.saveCampaign).toHaveBeenCalledWith(
+			{
+				name: 'Spring',
+				goal: 'More leads',
+				status: 'running',
+				utmSource: 'linkedin',
+				utmMedium: 'social',
+				startsAt: '2026-04-01',
+				endsAt: '2026-05-31',
+				articleSummary: 'Spring offer',
+				articleBody: '# Spring',
+				budgetEur: 750,
+			},
+			'',
+		)
 		expect(close).toHaveBeenCalledTimes(1)
-		expect(router.push).toHaveBeenCalledWith({ name: 'CampaignDetail', params: { id: 'c7' } })
+		expect(router.push).toHaveBeenCalledWith({
+			name: 'CampaignDetail',
+			params: { id: 'c7' },
+		})
 	})
 
 	it('shows the minted campaign value of an existing campaign, and refreshes the page after saving it', async () => {
-		axios.get.mockResolvedValueOnce({ data: { name: 'Spring', utmCampaign: 'spring-2026' } })
+		axios.get.mockResolvedValueOnce({
+			data: { name: 'Spring', utmCampaign: 'spring-2026' },
+		})
 		const close = vi.fn()
-		const w = await openDialog(CampaignFormDialog, { close, item: { uuid: 'c1' } })
-		expect(w.find('.campaign-form__minted').text()).toBe('Campaign value: spring-2026. It was minted from the name and does not change when you rename the campaign.')
+		const w = await openDialog(CampaignFormDialog, {
+			close,
+			item: { uuid: 'c1' },
+		})
+		expect(w.find('.campaign-form__minted').text()).toBe(
+			'Campaign value: spring-2026. It was minted from the name and does not change when you rename the campaign.',
+		)
 		campaigns.saveCampaign.mockResolvedValueOnce({ campaign: { id: 'c1' } })
 		await w.vm.save()
 		expect(campaigns.saveCampaign.mock.calls[0][1]).toBe('c1')
@@ -169,10 +237,16 @@ describe('CampaignFormDialog, filled in on screen', () => {
 	it('names the refused value and the allowed list, and shows a failed save', async () => {
 		const w = await openDialog(CampaignFormDialog)
 		w.vm.form.name = 'Spring'
-		campaigns.saveCampaign.mockResolvedValueOnce({ error: 'unknown_utm_medium', value: 'fax', allowed: ['email', 'social'] })
+		campaigns.saveCampaign.mockResolvedValueOnce({
+			error: 'unknown_utm_medium',
+			value: 'fax',
+			allowed: ['email', 'social'],
+		})
 		await w.vm.save()
 		await flushPromises()
-		expect(w.findComponent({ name: 'NcNoteCard' }).text()).toBe('fax is not one of the allowed mediums: email, social')
+		expect(w.findComponent({ name: 'NcNoteCard' }).text()).toBe(
+			'fax is not one of the allowed mediums: email, social',
+		)
 		campaigns.saveCampaign.mockRejectedValueOnce({})
 		await w.vm.save()
 		expect(w.vm.error).toBe('Could not save the campaign.')

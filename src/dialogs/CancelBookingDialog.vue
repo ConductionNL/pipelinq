@@ -26,7 +26,12 @@
 			</div>
 			<CnNoteCard type="warning" :text="chargeNote" />
 			<p class="cancel-form__after">
-				{{ t('pipelinq', 'The customer gets a cancellation message. The booking stays in the list with a cancelled status.') }}
+				{{
+					t(
+						'pipelinq',
+						'The customer gets a cancellation message. The booking stays in the list with a cancelled status.',
+					)
+				}}
 			</p>
 		</div>
 		<template #actions>
@@ -70,7 +75,9 @@ export default {
 		 * @return {string}
 		 */
 		eyebrow() {
-			return [t('pipelinq', 'Booking'), this.booking?.subject].filter(Boolean).join(' · ')
+			return [t('pipelinq', 'Booking'), this.booking?.subject]
+				.filter(Boolean)
+				.join(' · ')
 		},
 
 		/**
@@ -89,14 +96,25 @@ export default {
 		 * @return {string}
 		 */
 		chargeNote() {
-			const rule = t('pipelinq', 'Staff cancellations always skip the cancellation charge.')
+			const rule = t(
+				'pipelinq',
+				'Staff cancellations always skip the cancellation charge.',
+			)
 			const amount = Number(this.booking?.depositAmount)
-			if (!this.booking?.depositPaidAt || !Number.isFinite(amount) || amount <= 0) {
+			if (
+				!this.booking?.depositPaidAt
+				|| !Number.isFinite(amount)
+				|| amount <= 0
+			) {
 				return rule
 			}
-			return rule + ' ' + t('pipelinq', 'The deposit of {amount} is refunded.', {
-				amount: objectCurrency(amount, this.booking),
-			})
+			return (
+				rule
+				+ ' '
+				+ t('pipelinq', 'The deposit of {amount} is refunded.', {
+					amount: objectCurrency(amount, this.booking),
+				})
+			)
 		},
 	},
 }

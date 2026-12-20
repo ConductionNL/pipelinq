@@ -36,7 +36,11 @@ export function agentPanelUrl(callId = null, options = undefined) {
 	if (id === null) {
 		return generateUrl(AGENT_PANEL_ROUTE, {}, options)
 	}
-	return generateUrl(AGENT_PANEL_ROUTE + '?callId={callId}', { callId: id }, options)
+	return generateUrl(
+		AGENT_PANEL_ROUTE + '?callId={callId}',
+		{ callId: id },
+		options,
+	)
 }
 
 /**
@@ -49,7 +53,10 @@ export function agentPanelUrl(callId = null, options = undefined) {
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-another-app-links-in-with-a-plain-url
  */
 export function focusedCallId(search) {
-	const params = search instanceof URLSearchParams ? search : new URLSearchParams(String(search ?? ''))
+	const params =
+		search instanceof URLSearchParams
+			? search
+			: new URLSearchParams(String(search ?? ''))
 	return normaliseCallId(params.get('callId'))
 }
 

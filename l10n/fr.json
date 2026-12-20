@@ -68,6 +68,7 @@
         "Name": "Nom",
         "Name is required": "Le nom est obligatoire",
         "New": "Nouveau",
+        "New lead": "Nouvelle piste",
         "Notes & comments": "Notes et commentaires",
         "Omschrijving": "Description",
         "Ongeldig BSN.": "BSN invalide.",
@@ -87,6 +88,7 @@
         "Rejected": "Rejeté",
         "Request": "Demande",
         "Requests": "Demandes",
+        "Something went wrong. Please try again.": "Une erreur s'est produite. Veuillez réessayer.",
         "Status": "Statut",
         "Subject": "Objet",
         "Subtotaal": "Sous-total",
@@ -186,7 +188,8 @@
         "Colleague": "Collègue",
         "Deadline: %s": "Échéance : %s",
         "Result: %s": "Résultat : %s",
-        "Client: %s": "Client : %s"
+        "Client: %s": "Client : %s",
+        "New customer ticket": "Nouveau ticket client"
     },
     "plurals": null
 }

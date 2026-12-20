@@ -72,6 +72,7 @@
         "Name": "Nome",
         "Name is required": "Il nome è obbligatorio",
         "New": "Nuovo",
+        "New lead": "Nuovo lead",
         "Notes & comments": "Note e commenti",
         "Omschrijving": "Descrizione",
         "Ongeldig BSN.": "BSN non valido.",
@@ -91,6 +92,7 @@
         "Rejected": "Rifiutato",
         "Request": "Richiesta",
         "Requests": "Richieste",
+        "Something went wrong. Please try again.": "Qualcosa è andato storto. Riprovi.",
         "Status": "Stato",
         "Subject": "Oggetto",
         "Subtotaal": "Subtotale",
@@ -112,6 +114,7 @@
         "You are not authorised for this lookup.": "Non è autorizzato a questa ricerca.",
         "Unassigned": "Non assegnato",
         "Unknown": "Sconosciuto",
+        "Urgent": "Urgente",
         "User is not a member of the assigned group": "L'utente non è membro del gruppo assegnato",
         "Uw afspraak is bevestigd.": "Il Suo appuntamento è confermato.",
         "Uw afspraak is bevestigd: %1$s, %2$s": "Il Suo appuntamento è confermato: %1$s, %2$s",
@@ -195,7 +198,8 @@
         "Colleague": "Collega",
         "Deadline: %s": "Scadenza: %s",
         "Result: %s": "Esito: %s",
-        "Client: %s": "Cliente: %s"
+        "Client: %s": "Cliente: %s",
+        "New customer ticket": "Nuovo ticket cliente"
     },
     "plurals": null
 }

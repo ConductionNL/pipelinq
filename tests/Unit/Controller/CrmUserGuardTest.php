@@ -131,15 +131,15 @@ class CrmUserGuardTest extends TestCase {
 	public function testTheCallerGate(): void {
 		$privileged = new CrmCallerGate(userSession: $this->session('anna'), policy: $this->policy(['anna']));
 		self::assertSame('anna', $privileged->userId());
-		self::assertSame('anna', $privileged->privilegedUserId());
+		self::assertSame('anna', $privileged->requirePrivilegedUserId());
 
-		$plain = (new CrmCallerGate(userSession: $this->session('bram'), policy: $this->policy(['anna'])))->privilegedUserId();
+		$plain = (new CrmCallerGate(userSession: $this->session('bram'), policy: $this->policy(['anna'])))->requirePrivilegedUserId();
 		self::assertInstanceOf(JSONResponse::class, $plain);
 		self::assertSame(Http::STATUS_FORBIDDEN, $plain->getStatus());
 
 		$anonymous = new CrmCallerGate(userSession: $this->session(null), policy: $this->policy(['anna']));
 		self::assertNull($anonymous->userId());
-		$refusal = $anonymous->privilegedUserId();
+		$refusal = $anonymous->requirePrivilegedUserId();
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $refusal->getStatus());
 		self::assertSame(['error' => 'Authentication required'], $refusal->getData());
 	}//end testTheCallerGate()

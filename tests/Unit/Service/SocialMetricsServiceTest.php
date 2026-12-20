@@ -315,8 +315,9 @@ class SocialMetricsServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testOneFailingPullDoesNotStopTheRest(): void {
-		$goodId = $this->seedPublished(network: 'mastodon', externalId: '109');
+		// The failing publication is seeded first: a pull that stopped at the first failure would never reach the good one.
 		$badId = $this->seedPublished(network: 'linkedin', externalId: 'urn:li:share:7');
+		$goodId = $this->seedPublished(network: 'mastodon', externalId: '109');
 
 		$stale = $this->publications->find(publicationId: $badId);
 		$stale['metrics'] = ['views' => 0, 'likes' => 7, 'comments' => 0, 'shares' => 0, 'clicks' => 0];

@@ -52,10 +52,17 @@ export function templateId(template) {
  * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export function templatesOf(data, source) {
-	const rows = Array.isArray(data) ? data : (Array.isArray(data?.results) ? data.results : [])
+	const rows = Array.isArray(data)
+		? data
+		: Array.isArray(data?.results)
+			? data.results
+			: []
 	return rows
 		.filter((row) => row && typeof row === 'object' && templateId(row) !== '')
-		.filter((row) => row.register === source.register && row.schema === source.schema)
+		.filter(
+			(row) =>
+				row.register === source.register && row.schema === source.schema,
+		)
 		.slice()
 		.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')))
 }
@@ -69,7 +76,10 @@ export function templatesOf(data, source) {
  * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export function formOf(template, fields) {
-	const values = (template && typeof template.values === 'object' && template.values !== null) ? template.values : {}
+	const values =
+		template && typeof template.values === 'object' && template.values !== null
+			? template.values
+			: {}
 	const form = { name: String(template?.name ?? '') }
 	for (const field of fields) {
 		const value = typeof values[field.key] === 'string' ? values[field.key] : ''

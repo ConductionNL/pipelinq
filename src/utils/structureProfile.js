@@ -454,7 +454,11 @@ export function applyProfileTours(built, tours) {
  * @spec openspec/specs/navigation-ia/spec.md#REQ-NIA-101
  */
 function defaultFor(key, value, config) {
-	if (key === 'headerButtons' && config.showAdd === false && Array.isArray(value)) {
+	if (
+		key === 'headerButtons'
+		&& config.showAdd === false
+		&& Array.isArray(value)
+	) {
 		return value.filter((button) => button?.action !== 'add')
 	}
 	return value

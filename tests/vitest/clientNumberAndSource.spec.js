@@ -12,19 +12,27 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const read = (path) => JSON.parse(readFileSync(resolve(__dirname, '../..', path), 'utf8'))
+function read(path) {
+	return JSON.parse(readFileSync(resolve(__dirname, '../..', path), 'utf8'))
+}
 
 describe('client number and source', () => {
 	it('declares both on the client', () => {
-		const schema = read('lib/Settings/register.d/94-client-number-and-source.json').components.schemas.client
+		const schema = read(
+			'lib/Settings/register.d/94-client-number-and-source.json',
+		).components.schemas.client
 		expect(schema.version).toBe('1.3.0')
 		expect(schema.properties.customerNumber.type).toBe('string')
 		expect(schema.properties.source.type).toBe('string')
 	})
 
 	it('shows both in the side column', () => {
-		const page = read('src/manifest.json').pages.find((p) => p.id === 'ClientDetail')
-		const paths = page.config.sideColumn.flatMap((card) => (card.content?.fields || []).map((field) => field.path))
+		const page = read('src/manifest.json').pages.find(
+			(p) => p.id === 'ClientDetail',
+		)
+		const paths = page.config.sideColumn.flatMap((card) =>
+			(card.content?.fields || []).map((field) => field.path),
+		)
 		expect(paths).toEqual(expect.arrayContaining(['customerNumber', 'source']))
 	})
 })

@@ -48,7 +48,7 @@ class WeekStatsBoundariesTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function stats(array $tickets): array {
-		return (new WeekStats())->of(tickets: $tickets, now: new DateTimeImmutable(self::NOW));
+		return (new WeekStats())->compute(tickets: $tickets, now: new DateTimeImmutable(self::NOW));
 	}//end stats()
 
 	/**

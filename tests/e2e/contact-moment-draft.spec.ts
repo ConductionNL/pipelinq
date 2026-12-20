@@ -102,7 +102,10 @@ async function contactMomentsFor(
  * @param page The page on a client.
  */
 async function openContactMomentsTab(page: Page): Promise<void> {
-	await openDetailTab(page.locator('#content-vue'), /^(Contact moments|Contactmomenten)/)
+	await openDetailTab(
+		page.locator('#content-vue'),
+		/^(Contact moments|Contactmomenten)/,
+	)
 }
 
 /** The client this test seeded, removed again with its contact moments. */

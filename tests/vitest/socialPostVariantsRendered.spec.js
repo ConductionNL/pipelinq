@@ -19,14 +19,21 @@ const api = vi.hoisted(() => ({
 vi.mock('@nextcloud/event-bus', () => ({ subscribe: vi.fn(), unsubscribe: vi.fn() }))
 vi.mock('@nextcloud/vue', () => ({
 	NcLoadingIcon: { template: '<span class="loading" />' },
-	NcNoteCard: { props: ['type'], template: '<div class="note" :data-type="type"><slot /></div>' },
+	NcNoteCard: {
+		props: ['type'],
+		template: '<div class="note" :data-type="type"><slot /></div>',
+	},
 }))
 vi.mock('../../src/services/socialApi.js', () => api)
-vi.mock('../../src/services/socialNetworkIcons.js', () => ({ networkIcon: () => ({ template: '<i />' }) }))
+vi.mock('../../src/services/socialNetworkIcons.js', () => ({
+	networkIcon: () => ({ template: '<i />' }),
+}))
 
-globalThis.t = (_app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
+globalThis.t = (_app, text, vars = {}) =>
+	String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
 
-const { default: SocialPostVariantsSection } = await import('../../src/components/marketing/SocialPostVariantsSection.vue')
+const { default: SocialPostVariantsSection } =
+	await import('../../src/components/marketing/SocialPostVariantsSection.vue')
 
 /**
  * Mount the section for post p1.
@@ -69,18 +76,23 @@ describe('the social post variants section', () => {
 
 		expect(cards).toHaveLength(2)
 		expect(wrapper.vm.networks).toEqual(['mastodon', 'linkedin'])
-		expect(cards.map((card) => card.find('.social-variants__body').text())).toEqual([
-			'Algemene tekst',
-			'Tekst voor LinkedIn',
-		])
+		expect(
+			cards.map((card) => card.find('.social-variants__body').text()),
+		).toEqual(['Algemene tekst', 'Tekst voor LinkedIn'])
 	})
 
 	it('says who wrote an agent-authored post', async () => {
-		api.fetchPost.mockResolvedValue({ body: 'x', agentAuthored: true, agentAuthoredBy: 'Hermiq' })
+		api.fetchPost.mockResolvedValue({
+			body: 'x',
+			agentAuthored: true,
+			agentAuthoredBy: 'Hermiq',
+		})
 
 		const wrapper = await mountSection()
 
-		expect(wrapper.find('.social-variants__agent').text()).toBe('Written by an agent: Hermiq')
+		expect(wrapper.find('.social-variants__agent').text()).toBe(
+			'Written by an agent: Hermiq',
+		)
 		expect(wrapper.text()).toContain('This post names no accounts yet.')
 	})
 
@@ -88,7 +100,12 @@ describe('the social post variants section', () => {
 		api.fetchPost.mockResolvedValue({
 			body: 'x',
 			approvals: [
-				{ decision: 'approved', userId: 'anna', decidedAt: '2026-11-13T09:00:00Z', note: 'Prima' },
+				{
+					decision: 'approved',
+					userId: 'anna',
+					decidedAt: '2026-11-13T09:00:00Z',
+					note: 'Prima',
+				},
 				{ decision: 'rejected', userId: 'bert', decidedAt: 'not a date' },
 				{ decision: 'deferred', userId: 'carla', decidedAt: '' },
 			],
@@ -97,15 +114,28 @@ describe('the social post variants section', () => {
 		const wrapper = await mountSection()
 		const entries = wrapper.findAll('.social-variants__approval')
 
-		expect(entries.map((entry) => entry.find('.social-variants__decision').text())).toEqual(['Approved', 'Rejected', 'deferred'])
-		expect(entries[0].find('.social-variants__approval-note').text()).toBe('Prima')
-		expect(entries[1].find('.social-variants__approval-meta').text()).toBe('bert · not a date')
-		expect(entries[2].find('.social-variants__approval-meta').text()).toBe('carla ·')
-		expect(entries[1].find('.social-variants__approval-note').exists()).toBe(false)
+		expect(
+			entries.map((entry) => entry.find('.social-variants__decision').text()),
+		).toEqual(['Approved', 'Rejected', 'deferred'])
+		expect(entries[0].find('.social-variants__approval-note').text()).toBe(
+			'Prima',
+		)
+		expect(entries[1].find('.social-variants__approval-meta').text()).toBe(
+			'bert · not a date',
+		)
+		expect(entries[2].find('.social-variants__approval-meta').text()).toBe(
+			'carla ·',
+		)
+		expect(entries[1].find('.social-variants__approval-note').exists()).toBe(
+			false,
+		)
 	})
 
 	it('hides the approvals when asked', async () => {
-		api.fetchPost.mockResolvedValue({ body: 'x', approvals: [{ decision: 'approved', userId: 'anna', decidedAt: '' }] })
+		api.fetchPost.mockResolvedValue({
+			body: 'x',
+			approvals: [{ decision: 'approved', userId: 'anna', decidedAt: '' }],
+		})
 
 		const wrapper = await mountSection({ hideApprovals: true })
 
@@ -117,7 +147,9 @@ describe('the social post variants section', () => {
 
 		const wrapper = await mountSection()
 
-		expect(wrapper.find('.note[data-type="error"]').text()).toBe('The post could not be loaded.')
+		expect(wrapper.find('.note[data-type="error"]').text()).toBe(
+			'The post could not be loaded.',
+		)
 		expect(wrapper.vm.loading).toBe(false)
 	})
 })

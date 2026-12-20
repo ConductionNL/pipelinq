@@ -17,7 +17,10 @@ const icons = fs.readFileSync(path.join(ROOT, 'src', 'icons.js'), 'utf8')
 const fragmentDir = path.join(ROOT, 'src', 'manifest.d')
 const manifests = [
 	['src/manifest.json', path.join(ROOT, 'src', 'manifest.json')],
-	...fs.readdirSync(fragmentDir).filter((name) => name.endsWith('.json')).sort()
+	...fs
+		.readdirSync(fragmentDir)
+		.filter((name) => name.endsWith('.json'))
+		.sort()
 		.map((name) => [`src/manifest.d/${name}`, path.join(fragmentDir, name)]),
 ]
 
@@ -26,7 +29,11 @@ function iconNames(node, out = new Set()) {
 		node.forEach((item) => iconNames(item, out))
 	} else if (node && typeof node === 'object') {
 		for (const [key, value] of Object.entries(node)) {
-			if (key === 'icon' && typeof value === 'string' && /^[A-Z][A-Za-z0-9]+$/.test(value)) {
+			if (
+				key === 'icon'
+				&& typeof value === 'string'
+				&& /^[A-Z][A-Za-z0-9]+$/.test(value)
+			) {
 				out.add(value)
 			} else if (!key.startsWith('_')) {
 				iconNames(value, out)

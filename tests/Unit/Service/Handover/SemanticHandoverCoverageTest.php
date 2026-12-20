@@ -122,6 +122,22 @@ class SemanticHandoverCoverageTest extends TestCase {
 		$this->assertSame(['status' => 'not-available'], $out['body']);
 	}
 
+	/**
+	 * A draft contract is refused with invalid-status before anything is handed off.
+	 *
+	 * @spec openspec/specs/contract-renewal-tracking/spec.md#scenario-a-draft-contract-is-not-sent
+	 *
+	 * @return void
+	 */
+	public function testADraftContractIsNotSent(): void {
+		$this->handoff->method('hasImplementer')->willReturn(true);
+		$this->handoff->expects($this->never())->method('handoff');
+		$out = $this->make()->invoice(id: 'c1', uid: 'u', contract: ['status' => 'draft']);
+		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $out['status']);
+		$this->assertSame(expected: 'invalid-status', actual: $out['body']['status']);
+		$this->assertSame(expected: [], actual: $this->store->saves);
+	}//end testADraftContractIsNotSent()
+
 	public function testInvoiceHandoffFailureIsBadGatewayAndSavesNothing(): void {
 		$this->handoff->method('hasImplementer')->willReturn(true);
 		$this->handoff->method('handoff')->willReturn(['ok' => false, 'reason' => 'down']);

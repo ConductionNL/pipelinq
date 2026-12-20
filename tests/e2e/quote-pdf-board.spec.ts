@@ -36,7 +36,12 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { resolveBaseUrl } from './base-url.ts'
-import { clickHeaderAction, dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	clickHeaderAction,
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -85,9 +90,15 @@ function hasPdftotext(): boolean {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id ?? body.uuid)
 	made.push({ schema, id })
@@ -99,14 +110,18 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  *
  * @return The template's id and name.
  */
-async function defaultTemplate(): Promise<{ id: string, name: string } | null> {
+async function defaultTemplate(): Promise<{ id: string; name: string } | null> {
 	const response = await api.get(`${API}/letters/templates`)
 	if (!response.ok()) {
 		return null
 	}
 	const body = await response.json()
-	const template = (body.templates ?? []).find((row: { slug?: string }) => row.slug === 'quote-default')
-	return body.available === true && template ? { id: String(template.id), name: String(template.name) } : null
+	const template = (body.templates ?? []).find(
+		(row: { slug?: string }) => row.slug === 'quote-default',
+	)
+	return body.available === true && template
+		? { id: String(template.id), name: String(template.name) }
+		: null
 }
 
 /**
@@ -116,7 +131,10 @@ async function defaultTemplate(): Promise<{ id: string, name: string } | null> {
  */
 async function setSettings(values: Record<string, string>): Promise<void> {
 	const response = await api.put(`${API}/settings`, { data: values })
-	expect(response.ok(), `saving the settings: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`saving the settings: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 }
 
 /**
@@ -127,7 +145,11 @@ async function setSettings(values: Record<string, string>): Promise<void> {
  * @param templateName The template to pick in the dialog.
  * @return The quote number and the pdf's text.
  */
-async function sendAndRead(page: Page, leadId: string, templateName: string): Promise<{ number: string, text: string }> {
+async function sendAndRead(
+	page: Page,
+	leadId: string,
+	templateName: string,
+): Promise<{ number: string; text: string }> {
 	await gotoAppRoute(page, `/leads/${leadId}`)
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
@@ -138,7 +160,10 @@ async function sendAndRead(page: Page, leadId: string, templateName: string): Pr
 	await expect(select).toBeVisible()
 	if (!((await select.textContent()) ?? '').includes(templateName)) {
 		await select.locator('.vs__dropdown-toggle').click()
-		await page.getByRole('option', { name: templateName, exact: true }).first().click()
+		await page
+			.getByRole('option', { name: templateName, exact: true })
+			.first()
+			.click()
 	}
 	await page.getByTestId('quote-send').click()
 
@@ -158,24 +183,41 @@ async function sendAndRead(page: Page, leadId: string, templateName: string): Pr
 	const dir = mkdtempSync(join(tmpdir(), 'quote-pdf-'))
 	const pdf = join(dir, 'quote.pdf')
 	writeFileSync(pdf, await file.body())
-	const pages = execFileSync('pdfinfo', [pdf]).toString().match(/Pages:\s+(\d+)/)?.[1]
+	const pages = execFileSync('pdfinfo', [pdf])
+		.toString()
+		.match(/Pages:\s+(\d+)/)?.[1]
 	expect(pages, 'the quote has two pages').toBe('2')
-	const moments = await api.get(`${OR}/ticket`, { params: { lead: leadId, channel: 'quote', _limit: '20' } })
-	for (const row of ((await moments.json()).results ?? []) as Array<Record<string, unknown>>) {
+	const moments = await api.get(`${OR}/ticket`, {
+		params: { lead: leadId, channel: 'quote', _limit: '20' },
+	})
+	for (const row of ((await moments.json()).results ?? []) as Array<
+		Record<string, unknown>
+	>) {
 		if (row.title === `Quote ${number}`) {
-			made.push({ schema: 'ticket', id: String(row.id ?? (row['@self'] as Record<string, unknown>)?.id) })
+			made.push({
+				schema: 'ticket',
+				id: String(row.id ?? (row['@self'] as Record<string, unknown>)?.id),
+			})
 		}
 	}
 
-	return { number, text: execFileSync('pdftotext', ['-layout', pdf, '-']).toString() }
+	return {
+		number,
+		text: execFileSync('pdftotext', ['-layout', pdf, '-']).toString(),
+	}
 }
 
 test.describe('the quote pdf follows board DocOfferte', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			extraHTTPHeaders: HEADERS,
+		})
 		const settings = await api.get(`${API}/settings`)
 		const config = settings.ok() ? ((await settings.json()).config ?? {}) : {}
-		previous = Object.fromEntries(Object.keys(SENDER).map((key) => [key, String(config[key] ?? '')]))
+		previous = Object.fromEntries(
+			Object.keys(SENDER).map((key) => [key, String(config[key] ?? '')]),
+		)
 	})
 
 	test.afterAll(async () => {
@@ -186,24 +228,86 @@ test.describe('the quote pdf follows board DocOfferte', () => {
 		await api.dispose()
 	})
 
-	test('the pdf carries the quote, its instalments and the sender; no IBAN, no label', async ({ page }) => {
+	test('the pdf carries the quote, its instalments and the sender; no IBAN, no label', async ({
+		page,
+	}) => {
 		test.setTimeout(240_000)
-		test.skip(!hasPdftotext(), 'poppler pdftotext is not installed on this machine')
+		test.skip(
+			!hasPdftotext(),
+			'poppler pdftotext is not installed on this machine',
+		)
 		const template = await defaultTemplate()
-		test.skip(template === null, 'filinq or pipelinq\'s quote-default template is not on this instance')
+		test.skip(
+			template === null,
+			"filinq or pipelinq's quote-default template is not on this instance",
+		)
 
-		const pipelines = await api.get(`${OR}/pipeline`, { params: { _limit: '1' } })
+		const pipelines = await api.get(`${OR}/pipeline`, {
+			params: { _limit: '1' },
+		})
 		const pipeline = ((await pipelines.json()).results ?? [])[0]
-		const clientId = await create('client', { name: `E2E Quote pdf ${RUN}`, type: 'person', contactsUid: `e2e-quote-pdf-${RUN}`, email: EMAIL })
-		const leadId = await create('lead', { title: `E2E-QPDF-${RUN}`, client: clientId, status: 'open', pipeline: String(pipeline.id ?? pipeline['@self']?.id), assignee: ADMIN.username })
-		const panelId = await create('product', { name: `E2E paneel ${RUN}`, type: 'product', status: 'active', unit: 'piece', unitPrice: 215 })
-		const inverterId = await create('product', { name: `E2E omvormer ${RUN}`, type: 'product', status: 'active', unit: 'piece', unitPrice: 1150 })
-		await create('leadProduct', { lead: leadId, product: panelId, name: `E2E paneel ${RUN}`, notes: 'zwart paneel', quantity: 12, unit: 'piece', unitPrice: 215, vatRate: 0 })
-		await create('leadProduct', { lead: leadId, product: inverterId, name: `E2E omvormer ${RUN}`, quantity: 1, unit: 'piece', unitPrice: 1150, vatRate: 0 })
-		const quoteId = await create('salesQuote', { title: `twaalf panelen ${RUN}`, lead: leadId, client: clientId, status: 'draft', version: 2, assignee: ADMIN.username, paymentTerm: '30% bij opdracht, 70% na oplevering' })
+		const clientId = await create('client', {
+			name: `E2E Quote pdf ${RUN}`,
+			type: 'person',
+			contactsUid: `e2e-quote-pdf-${RUN}`,
+			email: EMAIL,
+		})
+		const leadId = await create('lead', {
+			title: `E2E-QPDF-${RUN}`,
+			client: clientId,
+			status: 'open',
+			pipeline: String(pipeline.id ?? pipeline['@self']?.id),
+			assignee: ADMIN.username,
+		})
+		const panelId = await create('product', {
+			name: `E2E paneel ${RUN}`,
+			type: 'product',
+			status: 'active',
+			unit: 'piece',
+			unitPrice: 215,
+		})
+		const inverterId = await create('product', {
+			name: `E2E omvormer ${RUN}`,
+			type: 'product',
+			status: 'active',
+			unit: 'piece',
+			unitPrice: 1150,
+		})
+		await create('leadProduct', {
+			lead: leadId,
+			product: panelId,
+			name: `E2E paneel ${RUN}`,
+			notes: 'zwart paneel',
+			quantity: 12,
+			unit: 'piece',
+			unitPrice: 215,
+			vatRate: 0,
+		})
+		await create('leadProduct', {
+			lead: leadId,
+			product: inverterId,
+			name: `E2E omvormer ${RUN}`,
+			quantity: 1,
+			unit: 'piece',
+			unitPrice: 1150,
+			vatRate: 0,
+		})
+		const quoteId = await create('salesQuote', {
+			title: `twaalf panelen ${RUN}`,
+			lead: leadId,
+			client: clientId,
+			status: 'draft',
+			version: 2,
+			assignee: ADMIN.username,
+			paymentTerm: '30% bij opdracht, 70% na oplevering',
+		})
 
 		await setSettings(SENDER)
-		const { number, text } = await sendAndRead(page, leadId, String(template?.name))
+		const { number, text } = await sendAndRead(
+			page,
+			leadId,
+			String(template?.name),
+		)
 
 		expect(text).toContain(number)
 		expect(text).toContain(`Quote: twaalf panelen ${RUN}`)
@@ -228,10 +332,14 @@ test.describe('the quote pdf follows board DocOfferte', () => {
 		expect(withoutIban.text).toContain('Chamber of Commerce 90614233')
 		expect(withoutIban.text).not.toContain('IBAN')
 
-		const term = await api.patch(`${OR}/salesQuote/${quoteId}`, { data: { paymentTerm: 'binnen 14 dagen na oplevering' } })
+		const term = await api.patch(`${OR}/salesQuote/${quoteId}`, {
+			data: { paymentTerm: 'binnen 14 dagen na oplevering' },
+		})
 		expect(term.ok(), `changing the payment term: ${term.status()}`).toBeTruthy()
 		const inWords = await sendAndRead(page, leadId, String(template?.name))
-		expect(inWords.text.replace(/\s+/g, ' ').toLowerCase()).toContain('binnen 14 dagen na oplevering')
+		expect(inWords.text.replace(/\s+/g, ' ').toLowerCase()).toContain(
+			'binnen 14 dagen na oplevering',
+		)
 		expect(inWords.text).not.toContain('BIJ OPDRACHT')
 		expect(inWords.text).not.toContain('1,119.00')
 		expect(inWords.text).not.toContain('2,611.00')
@@ -240,11 +348,15 @@ test.describe('the quote pdf follows board DocOfferte', () => {
 
 	test('an IBAN that fails the mod-97 check is refused and the stored one stays', async () => {
 		await setSettings({ receipt_company_iban: SENDER.receipt_company_iban })
-		const refused = await api.put(`${API}/settings`, { data: { receipt_company_iban: 'NL92 ABNA 0417 1643 00' } })
+		const refused = await api.put(`${API}/settings`, {
+			data: { receipt_company_iban: 'NL92 ABNA 0417 1643 00' },
+		})
 		expect(refused.status()).toBe(400)
 		expect((await refused.json()).error).toContain('This IBAN is not valid')
 
 		const settings = await api.get(`${API}/settings`)
-		expect((await settings.json()).config.receipt_company_iban).toBe(SENDER.receipt_company_iban)
+		expect((await settings.json()).config.receipt_company_iban).toBe(
+			SENDER.receipt_company_iban,
+		)
 	})
 })

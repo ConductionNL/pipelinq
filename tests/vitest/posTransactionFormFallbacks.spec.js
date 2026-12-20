@@ -10,18 +10,47 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
-const dialogs = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn(), showWarning: vi.fn() }))
-const customers = vi.hoisted(() => ({ attachCustomer: vi.fn(), detachCustomer: vi.fn(), getCustomerHistory: vi.fn() }))
+const dialogs = vi.hoisted(() => ({
+	showError: vi.fn(),
+	showSuccess: vi.fn(),
+	showWarning: vi.fn(),
+}))
+const customers = vi.hoisted(() => ({
+	attachCustomer: vi.fn(),
+	detachCustomer: vi.fn(),
+	getCustomerHistory: vi.fn(),
+}))
 
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/dialogs', () => dialogs)
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnDataTable: {}, CnDetailCard: {}, CnDetailPage: {}, CnResourceSelect: {} }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcCheckboxRadioSwitch: {}, NcNoteCard: {}, NcSelect: {}, NcTextField: {} }))
-for (const icon of ['AccountPlus', 'Barcode', 'CashRegister', 'Check', 'Close', 'PauseCircleOutline', 'Plus']) {
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDataTable: {},
+	CnDetailCard: {},
+	CnDetailPage: {},
+	CnResourceSelect: {},
+}))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcCheckboxRadioSwitch: {},
+	NcNoteCard: {},
+	NcSelect: {},
+	NcTextField: {},
+}))
+for (const icon of [
+	'AccountPlus',
+	'Barcode',
+	'CashRegister',
+	'Check',
+	'Close',
+	'PauseCircleOutline',
+	'Plus',
+]) {
 	vi.doMock(`vue-material-design-icons/${icon}.vue`, () => ({ default: {} }))
 }
-vi.mock('../../src/components/pos/PaymentMethodSelector.vue', () => ({ default: {} }))
+vi.mock('../../src/components/pos/PaymentMethodSelector.vue', () => ({
+	default: {},
+}))
 vi.mock('../../src/components/pos/PosLineItemRow.vue', () => ({ default: {} }))
 vi.mock('../../src/dialogs/PosPaymentDialog.vue', () => ({ default: {} }))
 vi.mock('../../src/modals/CustomerLookupModal.vue', () => ({ default: {} }))
@@ -31,7 +60,8 @@ vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({})
 let form
 
 beforeAll(async () => {
-	globalThis.t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match))
+	globalThis.t = (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match))
 	form = (await import('../../src/views/pos/PosTransactionForm.vue')).default
 }, 60000)
 
@@ -43,7 +73,13 @@ beforeAll(async () => {
  */
 function context(state = {}) {
 	const ctx = {
-		transaction: { client: null, customer: null, marketingConsent: true, tenderType: 'cash', priceMode: 'excl' },
+		transaction: {
+			client: null,
+			customer: null,
+			marketingConsent: true,
+			tenderType: 'cash',
+			priceMode: 'excl',
+		},
 		lines: [],
 		history: [],
 		...state,
@@ -91,7 +127,9 @@ beforeEach(() => {
 
 describe('PosTransactionForm customer lookups', () => {
 	it('reads a contact name, and falls back to empty', async () => {
-		const ctx = context({ objectStore: store({}, { 'contact/c-1': { name: 'Anja' } }) })
+		const ctx = context({
+			objectStore: store({}, { 'contact/c-1': { name: 'Anja' } }),
+		})
 		expect(await ctx.contactName('c-1')).toBe('Anja')
 		expect(await ctx.contactName('c-2')).toBe('')
 
@@ -101,11 +139,21 @@ describe('PosTransactionForm customer lookups', () => {
 
 	it('shows an unreadable client by its id with no history', async () => {
 		const loadLoyalty = vi.fn().mockResolvedValue(null)
-		const ctx = context({ objectStore: store({}, {}, ['client', 'posTransaction']), loadLoyalty, history: [{ id: 'old' }] })
+		const ctx = context({
+			objectStore: store({}, {}, ['client', 'posTransaction']),
+			loadLoyalty,
+			history: [{ id: 'old' }],
+		})
 
 		await ctx.loadClientAsCustomer('cl-1')
 
-		expect(ctx.selectedCustomer).toEqual({ id: 'cl-1', name: 'cl-1', email: '', doNotContact: false, isClient: true })
+		expect(ctx.selectedCustomer).toEqual({
+			id: 'cl-1',
+			name: 'cl-1',
+			email: '',
+			doNotContact: false,
+			isClient: true,
+		})
 		expect(ctx.history).toEqual([])
 		expect(loadLoyalty).toHaveBeenCalledWith('cl-1')
 		expect(ctx.loyalty).toBeNull()
@@ -118,29 +166,82 @@ describe('PosTransactionForm customer lookups', () => {
 			objectStore: store(
 				{
 					posTransaction: [
-						{ id: 'tx-a', client: 'cl-1', status: 'confirmed', confirmedAt: '2026-01-01', reference: 'A', total: 10, tenderType: 'cash' },
-						{ id: 'tx-b', client: 'cl-1', status: 'settled', settledAt: '2026-03-01', reference: 'B', total: 20, tenderType: 'card' },
-						{ id: 'tx-now', client: 'cl-1', status: 'confirmed', confirmedAt: '2026-04-01' },
+						{
+							id: 'tx-a',
+							client: 'cl-1',
+							status: 'confirmed',
+							confirmedAt: '2026-01-01',
+							reference: 'A',
+							total: 10,
+							tenderType: 'cash',
+						},
+						{
+							id: 'tx-b',
+							client: 'cl-1',
+							status: 'settled',
+							settledAt: '2026-03-01',
+							reference: 'B',
+							total: 20,
+							tenderType: 'card',
+						},
+						{
+							id: 'tx-now',
+							client: 'cl-1',
+							status: 'confirmed',
+							confirmedAt: '2026-04-01',
+						},
 						{ id: 'tx-c', client: 'cl-1', status: 'parked' },
 						{ id: 'tx-d', client: 'cl-2', status: 'confirmed' },
 					],
-					posTransactionLine: [{ transaction: 'tx-a' }, { transaction: 'tx-a' }, { transaction: 'tx-b' }],
+					posTransactionLine: [
+						{ transaction: 'tx-a' },
+						{ transaction: 'tx-a' },
+						{ transaction: 'tx-b' },
+					],
 				},
-				{ 'client/cl-1': { name: 'Bakkerij Jansen', email: 'info@jansen.example' } },
+				{
+					'client/cl-1': {
+						name: 'Bakkerij Jansen',
+						email: 'info@jansen.example',
+					},
+				},
 			),
 		})
 
 		await ctx.loadClientAsCustomer('cl-1')
 
-		expect(ctx.selectedCustomer).toEqual({ id: 'cl-1', name: 'Bakkerij Jansen', email: 'info@jansen.example', doNotContact: false, isClient: true })
+		expect(ctx.selectedCustomer).toEqual({
+			id: 'cl-1',
+			name: 'Bakkerij Jansen',
+			email: 'info@jansen.example',
+			doNotContact: false,
+			isClient: true,
+		})
 		expect(ctx.history).toEqual([
-			{ id: 'tx-b', createdAt: '2026-03-01', reference: 'B', total: 20, tenderType: 'card', itemCount: 1 },
-			{ id: 'tx-a', createdAt: '2026-01-01', reference: 'A', total: 10, tenderType: 'cash', itemCount: 2 },
+			{
+				id: 'tx-b',
+				createdAt: '2026-03-01',
+				reference: 'B',
+				total: 20,
+				tenderType: 'card',
+				itemCount: 1,
+			},
+			{
+				id: 'tx-a',
+				createdAt: '2026-01-01',
+				reference: 'A',
+				total: 10,
+				tenderType: 'cash',
+				itemCount: 2,
+			},
 		])
 	})
 
 	it('counts zero lines for a sale whose lines cannot be read', async () => {
-		const ctx = context({ history: [{ id: 'tx-a' }], objectStore: store({}, {}, ['posTransactionLine']) })
+		const ctx = context({
+			history: [{ id: 'tx-a' }],
+			objectStore: store({}, {}, ['posTransactionLine']),
+		})
 
 		await ctx.countHistoryLines()
 
@@ -163,12 +264,29 @@ describe('PosTransactionForm loadShift', () => {
 		const ctx = context({
 			transaction: { terminalId: 'drawer-1' },
 			shiftSince: 'old',
-			objectStore: store({ cashShift: [{ status: 'open', drawer: 'drawer-2', floatAt: '2026-11-13T08:00:00Z' }, { status: 'closed', drawer: 'drawer-1', floatAt: '2026-11-13T07:00:00Z' }] }),
+			objectStore: store({
+				cashShift: [
+					{
+						status: 'open',
+						drawer: 'drawer-2',
+						floatAt: '2026-11-13T08:00:00Z',
+					},
+					{
+						status: 'closed',
+						drawer: 'drawer-1',
+						floatAt: '2026-11-13T07:00:00Z',
+					},
+				],
+			}),
 		})
 		await ctx.loadShift()
 		expect(ctx.shiftSince).toBe('')
 
-		const failing = context({ transaction: { terminalId: 'drawer-1' }, shiftSince: 'old', objectStore: store({}, {}, ['cashShift']) })
+		const failing = context({
+			transaction: { terminalId: 'drawer-1' },
+			shiftSince: 'old',
+			objectStore: store({}, {}, ['cashShift']),
+		})
 		await failing.loadShift()
 		expect(failing.shiftSince).toBe('')
 	})
@@ -176,7 +294,15 @@ describe('PosTransactionForm loadShift', () => {
 	it('shows when the open shift at this register started', async () => {
 		const ctx = context({
 			transaction: { terminalId: 'drawer-1' },
-			objectStore: store({ cashShift: [{ status: 'open', drawer: 'drawer-1', floatAt: '2026-11-13T08:00:00Z' }] }),
+			objectStore: store({
+				cashShift: [
+					{
+						status: 'open',
+						drawer: 'drawer-1',
+						floatAt: '2026-11-13T08:00:00Z',
+					},
+				],
+			}),
 		})
 
 		await ctx.loadShift()
@@ -190,24 +316,50 @@ describe('PosTransactionForm loadLoyalty', () => {
 	it('answers the account with what a point is worth', async () => {
 		http.get.mockImplementation(async (url) => {
 			if (url.endsWith('/customerLoyaltyAccount')) {
-				return { data: { results: [{ id: 'la-1', programmeId: 'prog 1', currentBalance: '120', status: 'active' }] } }
+				return {
+					data: {
+						results: [
+							{
+								id: 'la-1',
+								programmeId: 'prog 1',
+								currentBalance: '120',
+								status: 'active',
+							},
+						],
+					},
+				}
 			}
 			return { data: { pointValue: '0.05' } }
 		})
 
-		expect(await context().loadLoyalty('c-1')).toEqual({ accountId: 'la-1', balance: 120, pointValue: 0.05 })
-		expect(http.get).toHaveBeenCalledWith('/apps/openregister/api/objects/pipelinq/customerLoyaltyAccount', { params: { customerId: 'c-1', _limit: 1 } })
-		expect(http.get).toHaveBeenCalledWith('/apps/openregister/api/objects/pipelinq/loyaltyProgramme/prog%201')
+		expect(await context().loadLoyalty('c-1')).toEqual({
+			accountId: 'la-1',
+			balance: 120,
+			pointValue: 0.05,
+		})
+		expect(http.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/pipelinq/customerLoyaltyAccount',
+			{ params: { customerId: 'c-1', _limit: 1 } },
+		)
+		expect(http.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/pipelinq/loyaltyProgramme/prog%201',
+		)
 	})
 
 	it('answers null without an account, for a disabled one, a worthless point, or a failed read', async () => {
 		http.get.mockResolvedValueOnce({ data: { results: [] } })
 		expect(await context().loadLoyalty('c-1')).toBeNull()
 
-		http.get.mockResolvedValueOnce({ data: { results: [{ id: 'la-1', status: 'disabled' }] } })
+		http.get.mockResolvedValueOnce({
+			data: { results: [{ id: 'la-1', status: 'disabled' }] },
+		})
 		expect(await context().loadLoyalty('c-1')).toBeNull()
 
-		http.get.mockResolvedValueOnce({ data: { results: [{ id: 'la-1', programmeId: 'p' }] } }).mockResolvedValueOnce({ data: { pointValue: 0 } })
+		http.get
+			.mockResolvedValueOnce({
+				data: { results: [{ id: 'la-1', programmeId: 'p' }] },
+			})
+			.mockResolvedValueOnce({ data: { pointValue: 0 } })
 		expect(await context().loadLoyalty('c-1')).toBeNull()
 
 		http.get.mockRejectedValueOnce(new Error('offline'))
@@ -219,8 +371,13 @@ describe('PosTransactionForm syncCustomerAttachment', () => {
 	it('links a chosen contact with the consent given, and not a client or nobody', async () => {
 		customers.attachCustomer.mockResolvedValue({})
 
-		await context({ selectedCustomer: { id: 'c-1' }, transaction: { marketingConsent: 0 } }).syncCustomerAttachment('tx-1')
-		await context({ selectedCustomer: { id: 'cl-1', isClient: true } }).syncCustomerAttachment('tx-1')
+		await context({
+			selectedCustomer: { id: 'c-1' },
+			transaction: { marketingConsent: 0 },
+		}).syncCustomerAttachment('tx-1')
+		await context({
+			selectedCustomer: { id: 'cl-1', isClient: true },
+		}).syncCustomerAttachment('tx-1')
 		await context({ selectedCustomer: null }).syncCustomerAttachment('tx-1')
 		await context({ selectedCustomer: { id: 'c-1' } }).syncCustomerAttachment('')
 
@@ -230,8 +387,12 @@ describe('PosTransactionForm syncCustomerAttachment', () => {
 	it('reports a link that fails', async () => {
 		customers.attachCustomer.mockRejectedValue(new Error('refused'))
 
-		await context({ selectedCustomer: { id: 'c-1' } }).syncCustomerAttachment('tx-1')
+		await context({ selectedCustomer: { id: 'c-1' } }).syncCustomerAttachment(
+			'tx-1',
+		)
 
-		expect(dialogs.showError).toHaveBeenCalledWith('Could not link customer to the transaction.')
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'Could not link customer to the transaction.',
+		)
 	})
 })

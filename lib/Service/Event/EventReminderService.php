@@ -30,7 +30,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Event;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -127,9 +126,13 @@ class EventReminderService implements EventReminderServiceInterface
     {
         $register = $this->reader->register();
         $schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'campaignEvent_schema', '');
+        if ($register === '' || $schema === '') {
+            throw new RuntimeException('event_not_saved: the register or the campaign event schema is not configured');
+        }
+
         try {
             $this->objectService->saveObject(
-                object: array_merge($event, ['reminderSentAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM)]),
+                object: array_merge($event, ['reminderSentAt' => (new DateTimeImmutable())->format(DATE_ATOM)]),
                 options: new ObjectSaveOptions(
                 	target: new ObjectFindTarget(
 	                		register: $register,

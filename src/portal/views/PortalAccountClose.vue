@@ -7,17 +7,24 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 		<h1>{{ t('pipelinq', 'Close your portal account') }}</h1>
 
 		<p v-if="!token" role="alert" class="portal-error">
-			{{ t('pipelinq', 'This confirmation link is incomplete. Open the link from the email again.') }}
+			{{
+				t(
+					'pipelinq',
+					'This confirmation link is incomplete. Open the link from the email again.',
+				)
+			}}
 		</p>
 
 		<template v-else-if="!closed">
 			<p>
-				{{ t('pipelinq', 'After closing you can no longer sign in, and every open session ends. Records the law requires us to keep are kept.') }}
+				{{
+					t(
+						'pipelinq',
+						'After closing you can no longer sign in, and every open session ends. Records the law requires us to keep are kept.',
+					)
+				}}
 			</p>
-			<button
-				class="portal-button-danger"
-				:disabled="busy"
-				@click="confirm">
+			<button class="portal-button-danger" :disabled="busy" @click="confirm">
 				{{ t('pipelinq', 'Close my account for good') }}
 			</button>
 		</template>
@@ -68,7 +75,8 @@ export default {
 				clearToken()
 				this.closed = true
 			} catch (e) {
-				this.error = e.message || t('pipelinq', 'Could not close your account.')
+				this.error =
+					e.message || t('pipelinq', 'Could not close your account.')
 			} finally {
 				this.busy = false
 			}

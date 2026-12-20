@@ -32,6 +32,7 @@ namespace OCA\Pipelinq\Service\Marketing;
 use OCA\Pipelinq\Kernel\Contracts\SystemObjectStoreInterface;
 use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -68,6 +69,7 @@ class SystemAccountObjectStore extends ListObjectStore implements SystemObjectSt
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-2.7
 	 */
+	#[Override]
 	protected function rbac(): bool {
 		return true;
 	}//end rbac()
@@ -81,6 +83,7 @@ class SystemAccountObjectStore extends ListObjectStore implements SystemObjectSt
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-2.7
 	 */
+	#[Override]
 	protected function guarded(callable $call): mixed {
 		return $this->account->runAsSystem(operation: $call);
 	}//end guarded()

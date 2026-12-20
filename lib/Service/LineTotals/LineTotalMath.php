@@ -136,7 +136,7 @@ class LineTotalMath {
 
 		$groups = [];
 		foreach ($nets as $key => $net) {
-			$groups[(string) $key] = ['net' => round($net, 2), 'vat' => round($net * (float) $key / 100, 2)];
+			$groups[(string) $key] = ['net' => round($net, 2), 'vat' => round($net * (float) $key / 100.0, 2)];
 		}
 
 		return $groups;

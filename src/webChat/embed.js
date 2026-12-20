@@ -47,11 +47,13 @@ export function mountChatButton(doc, chatUrl, label) {
 	button.type = 'button'
 	button.textContent = label
 	button.setAttribute('aria-expanded', 'false')
-	button.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:12px 18px;border:0;border-radius:24px;background:var(--color-primary-element,#00679e);color:var(--color-primary-element-text,#fff);font:inherit;cursor:pointer'
+	button.style.cssText =
+		'position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:12px 18px;border:0;border-radius:24px;background:var(--color-primary-element,#00679e);color:var(--color-primary-element-text,#fff);font:inherit;cursor:pointer'
 	const frame = doc.createElement('iframe')
 	frame.title = label
 	frame.hidden = true
-	frame.style.cssText = 'position:fixed;right:16px;bottom:72px;z-index:2147483000;width:min(380px,calc(100vw - 32px));height:min(560px,calc(100vh - 96px));border:1px solid var(--color-border,#ccc);border-radius:12px;background:var(--color-main-background,#fff)'
+	frame.style.cssText =
+		'position:fixed;right:16px;bottom:72px;z-index:2147483000;width:min(380px,calc(100vw - 32px));height:min(560px,calc(100vh - 96px));border:1px solid var(--color-border,#ccc);border-radius:12px;background:var(--color-main-background,#fff)'
 	button.addEventListener('click', () => {
 		if (frame.src === '') {
 			frame.src = chatUrl
@@ -67,7 +69,13 @@ const script = typeof document !== 'undefined' ? document.currentScript : null
 if (script !== null && script.src) {
 	const chatUrl = chatUrlOf(script.src)
 	if (chatUrl !== null) {
-		const lang = (document.documentElement.lang || 'nl').slice(0, 2).toLowerCase()
-		mountChatButton(document, chatUrl, lang === 'en' ? 'Chat with us' : 'Chat met ons')
+		const lang = (document.documentElement.lang || 'nl')
+			.slice(0, 2)
+			.toLowerCase()
+		mountChatButton(
+			document,
+			chatUrl,
+			lang === 'en' ? 'Chat with us' : 'Chat met ons',
+		)
 	}
 }

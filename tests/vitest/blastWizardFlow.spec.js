@@ -15,13 +15,22 @@ import { flushPromises, shallowMount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
-	globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
-	globalThis.n = (app, one, many, count, vars = {}) => globalThis.t(app, count === 1 ? one : many, vars).replace('%n', String(count))
+	globalThis.t = (app, text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
+	globalThis.n = (app, one, many, count, vars = {}) =>
+		globalThis
+			.t(app, count === 1 ? one : many, vars)
+			.replace('%n', String(count))
 })
 
 const stub = (name) => ({ name, render: () => null })
 const infos = []
-vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: stub('CnDialog'), CnStepper: stub('CnStepper') }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: stub('CnDialog'),
+	CnStepper: stub('CnStepper'),
+}))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: stub('NcButton'),
 	NcCheckboxRadioSwitch: stub('NcCheckboxRadioSwitch'),
@@ -32,11 +41,17 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextField: stub('NcTextField'),
 }))
 vi.mock('@nextcloud/dialogs', () => ({ showInfo: (m) => infos.push(m) }))
-vi.mock('../../src/modals/MissingConsentModal.vue', () => ({ default: stub('MissingConsentModal') }))
-vi.mock('../../src/services/templatePreviewApi.js', () => ({ previewTemplate: vi.fn(), emptyVariables: vi.fn(async () => []) }))
+vi.mock('../../src/modals/MissingConsentModal.vue', () => ({
+	default: stub('MissingConsentModal'),
+}))
+vi.mock('../../src/services/templatePreviewApi.js', () => ({
+	previewTemplate: vi.fn(),
+	emptyVariables: vi.fn(async () => []),
+}))
 
 const articles = await import('../../src/services/templatePreviewApi.js')
-const { default: BlastWizardDialog } = await import('../../src/dialogs/BlastWizardDialog.vue')
+const { default: BlastWizardDialog } =
+	await import('../../src/dialogs/BlastWizardDialog.vue')
 
 /**
  * Translate as the identity, filling {placeholders}.
@@ -46,8 +61,12 @@ const { default: BlastWizardDialog } = await import('../../src/dialogs/BlastWiza
  * @param {object} vars The placeholders.
  * @return {string} The filled text.
  */
-const t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
-const n = (app, one, many, count, vars = {}) => t(app, count === 1 ? one : many, vars).replace('%n', String(count))
+function t(app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+}
+function n(app, one, many, count, vars = {}) {
+	return t(app, count === 1 ? one : many, vars).replace('%n', String(count))
+}
 
 let gets
 let compliance
@@ -60,7 +79,10 @@ let compliance
  */
 async function openWizard(props = {}) {
 	const router = { push: vi.fn() }
-	const w = shallowMount(BlastWizardDialog, { props: { show: true, ...props }, global: { mocks: { t, n, $router: router } } })
+	const w = shallowMount(BlastWizardDialog, {
+		props: { show: true, ...props },
+		global: { mocks: { t, n, $router: router } },
+	})
 	await flushPromises()
 	return { w, router }
 }
@@ -84,9 +106,17 @@ beforeEach(() => {
 	gets = {
 		'/api/segments': { data: [{ id: 'seg1', name: 'Customers' }] },
 		'/api/mailing-lists': { results: [{ id: 'l1' }] },
-		'/api/templates': [{ id: 'tpl1', channel: 'email' }, { id: 'tpl2', channel: 'sms' }],
+		'/api/templates': [
+			{ id: 'tpl1', channel: 'email' },
+			{ id: 'tpl2', channel: 'sms' },
+		],
 		'/openconnector/source': { results: [{ uuid: 'src1', title: 'Mailer' }] },
-		'/pipelinq/mailTransport': { results: [{ id: 'tr1', displayName: 'SMTP', default: true }, { id: 'tr2' }] },
+		'/pipelinq/mailTransport': {
+			results: [
+				{ id: 'tr1', displayName: 'SMTP', default: true },
+				{ id: 'tr2' },
+			],
+		},
 	}
 	axios.get = vi.fn(async (url) => {
 		if (url.includes('/compliance')) {
@@ -116,8 +146,14 @@ describe('opening', () => {
 		expect(w.vm.segments).toEqual([{ id: 'seg1', name: 'Customers' }])
 		expect(w.vm.templates).toHaveLength(2)
 		expect(w.vm.connectorSources).toEqual([{ id: 'src1', label: 'Mailer' }])
-		expect(w.vm.transports).toEqual([{ id: 'tr1', label: 'SMTP', default: true }, { id: 'tr2', label: 'tr2', default: false }])
-		expect([w.vm.selectedTransport.id, w.vm.model.transportId]).toEqual(['tr1', 'tr1'])
+		expect(w.vm.transports).toEqual([
+			{ id: 'tr1', label: 'SMTP', default: true },
+			{ id: 'tr2', label: 'tr2', default: false },
+		])
+		expect([w.vm.selectedTransport.id, w.vm.model.transportId]).toEqual([
+			'tr1',
+			'tr1',
+		])
 		expect(w.vm.filteredTemplates.map((x) => x.id)).toEqual(['tpl1'])
 		expect(w.vm.step).toBe('basics')
 		expect(w.vm.stepSubtitle).toBe('Step 1 of 6: Basics')
@@ -130,8 +166,15 @@ describe('opening', () => {
 		gets['/api/segments'] = new Error('x')
 		gets['/api/templates'] = new Error('x')
 		const { w } = await openWizard()
-		expect([w.vm.segments, w.vm.templates, w.vm.connectorSources, w.vm.transports]).toEqual([[], [], [], []])
-		expect(w.vm.connectorSourcesError).toContain('Could not load connector sources')
+		expect([
+			w.vm.segments,
+			w.vm.templates,
+			w.vm.connectorSources,
+			w.vm.transports,
+		]).toEqual([[], [], [], []])
+		expect(w.vm.connectorSourcesError).toContain(
+			'Could not load connector sources',
+		)
 		expect(w.vm.transportsError).toContain('Could not load mail transports')
 	})
 })
@@ -150,7 +193,10 @@ describe('steps', () => {
 		expect([w.vm.canSubmit, w.vm.reachableStep]).toEqual([true, 5])
 		w.vm.goTo(5)
 		await flushPromises()
-		expect([w.vm.isLastStep, w.vm.stepSubtitle]).toEqual([true, 'Step 6 of 6: check everything before the blast is created'])
+		expect([w.vm.isLastStep, w.vm.stepSubtitle]).toEqual([
+			true,
+			'Step 6 of 6: check everything before the blast is created',
+		])
 		w.vm.next()
 		expect(w.vm.currentStep).toBe(5)
 		w.vm.prev()
@@ -167,14 +213,20 @@ describe('steps', () => {
 		await flushPromises()
 		expect(w.vm.stepValid('delivery')).toBe(false)
 		w.vm.setScheduledFor(new Date(2026, 4, 3, 9, 5))
-		expect([w.vm.model.scheduledFor, w.vm.stepValid('delivery')]).toEqual(['2026-05-03T09:05', true])
+		expect([w.vm.model.scheduledFor, w.vm.stepValid('delivery')]).toEqual([
+			'2026-05-03T09:05',
+			true,
+		])
 		expect(w.vm.reviewWhen()).toBe(new Date('2026-05-03T09:05').toLocaleString())
 		w.vm.setScheduledFor(new Date('nope'))
 		expect(w.vm.model.scheduledFor).toBe('')
 		w.vm.model.scheduledFor = '2026-05-03T09:05'
 		w.vm.scheduleMode = 'now'
 		await flushPromises()
-		expect([w.vm.model.scheduledFor, w.vm.reviewWhen()]).toEqual(['', 'As soon as the blast is created'])
+		expect([w.vm.model.scheduledFor, w.vm.reviewWhen()]).toEqual([
+			'',
+			'As soon as the blast is created',
+		])
 	})
 
 	it('switches between a segment and a mailing list audience', async () => {
@@ -184,12 +236,21 @@ describe('steps', () => {
 		expect(w.vm.model.segmentId).toBe('seg1')
 		w.vm.audienceKind = 'list'
 		await flushPromises()
-		expect([w.vm.selectedSegment, w.vm.model.segmentId, w.vm.mailingLists, w.vm.hasAudience]).toEqual([null, '', [{ id: 'l1' }], false])
+		expect([
+			w.vm.selectedSegment,
+			w.vm.model.segmentId,
+			w.vm.mailingLists,
+			w.vm.hasAudience,
+		]).toEqual([null, '', [{ id: 'l1' }], false])
 		w.vm.selectedList = { id: 'l1', name: 'Members' }
 		await flushPromises()
-		expect([w.vm.model.listId, w.vm.hasAudience, w.vm.reviewAudience()]).toEqual(['l1', true, 'Mailing list: Members'])
+		expect([w.vm.model.listId, w.vm.hasAudience, w.vm.reviewAudience()]).toEqual(
+			['l1', true, 'Mailing list: Members'],
+		)
 		await w.vm.loadMailingLists()
-		expect(axios.get.mock.calls.filter((c) => c[0].includes('mailing-lists'))).toHaveLength(1)
+		expect(
+			axios.get.mock.calls.filter((c) => c[0].includes('mailing-lists')),
+		).toHaveLength(1)
 		w.vm.audienceKind = 'segment'
 		await flushPromises()
 		expect([w.vm.selectedList, w.vm.model.listId]).toEqual([null, ''])
@@ -200,7 +261,10 @@ describe('steps', () => {
 		w.vm.model.abSplitPercent = 100
 		w.vm.abEnabled = true
 		await flushPromises()
-		expect([w.vm.model.abSplitPercent, w.vm.reviewAb()]).toEqual([50, 'Variant A 50%, variant B 50%'])
+		expect([w.vm.model.abSplitPercent, w.vm.reviewAb()]).toEqual([
+			50,
+			'Variant A 50%, variant B 50%',
+		])
 		w.vm.abEnabled = false
 		await flushPromises()
 		expect(w.vm.reviewAb()).toBe('Off')
@@ -212,8 +276,17 @@ describe('content', () => {
 		const { w } = await openWizard()
 		w.vm.selectedTemplate = { id: 'tpl1', channel: 'email' }
 		await flushPromises()
-		expect(axios.post).toHaveBeenCalledWith(expect.stringMatching(/\/apps\/pipelinq\/api\/templates\/tpl1\/validate$/), { channel: 'email' })
-		expect([w.vm.templateValidationError, w.vm.templateChecked, w.vm.stepValid('content')]).toEqual(['', true, true])
+		expect(axios.post).toHaveBeenCalledWith(
+			expect.stringMatching(
+				/\/apps\/pipelinq\/api\/templates\/tpl1\/validate$/,
+			),
+			{ channel: 'email' },
+		)
+		expect([
+			w.vm.templateValidationError,
+			w.vm.templateChecked,
+			w.vm.stepValid('content'),
+		]).toEqual(['', true, true])
 		expect(w.vm.previewDocument).toContain("default-src 'none'")
 		expect(w.vm.previewDocument).toContain('<body><p>Hi</p></body>')
 	})
@@ -223,9 +296,13 @@ describe('content', () => {
 		const { w } = await openWizard()
 		w.vm.selectedTemplate = { id: 'tpl1', channel: 'email' }
 		await flushPromises()
-		expect(w.vm.templateValidationError).toBe('Template is missing the unsubscribe token or physical address.')
+		expect(w.vm.templateValidationError).toBe(
+			'Template is missing the unsubscribe token or physical address.',
+		)
 		expect(w.vm.stepValid('content')).toBe(false)
-		axios.post.mockRejectedValueOnce({ response: { data: { error: 'Broken template' } } })
+		axios.post.mockRejectedValueOnce({
+			response: { data: { error: 'Broken template' } },
+		})
 		await w.vm.validateTemplate()
 		expect(w.vm.templateValidationError).toBe('Broken template')
 		axios.post.mockRejectedValueOnce({})
@@ -241,28 +318,54 @@ describe('content', () => {
 		expect(w.vm.preview).toBeNull()
 		w.vm.selectedChannel = 'sms'
 		await flushPromises()
-		expect([w.vm.selectedTemplate, w.vm.model.channel, w.vm.filteredTemplates.map((x) => x.id)]).toEqual([null, 'sms', ['tpl2']])
+		expect([
+			w.vm.selectedTemplate,
+			w.vm.model.channel,
+			w.vm.filteredTemplates.map((x) => x.id),
+		]).toEqual([null, 'sms', ['tpl2']])
 		axios.post.mockClear()
 		w.vm.selectedTemplate = { id: 'tpl2', channel: 'sms' }
 		await flushPromises()
-		expect([axios.post.mock.calls.length, w.vm.templateChecked, w.vm.reviewChannel()]).toEqual([0, false, 'SMS'])
+		expect([
+			axios.post.mock.calls.length,
+			w.vm.templateChecked,
+			w.vm.reviewChannel(),
+		]).toEqual([0, false, 'SMS'])
 	})
 })
 
 describe('review and consent', () => {
 	it('lists what the blast will do, and counts the contacts without consent', async () => {
-		compliance = { missingConsent: [{ name: 'Ann' }, { email: 'b@x' }, { name: 'Carl' }, { name: 'Dee' }, {}] }
+		compliance = {
+			missingConsent: [
+				{ name: 'Ann' },
+				{ email: 'b@x' },
+				{ name: 'Carl' },
+				{ name: 'Dee' },
+				{},
+			],
+		}
 		const { w } = await openWizard()
 		await fillSteps(w)
 		w.vm.selectedConnectorSource = { id: 'src1', label: 'Mailer' }
 		w.vm.goTo(5)
 		await flushPromises()
 		expect(w.vm.reviewMissing).toHaveLength(5)
-		expect(w.vm.reviewConsentLine).toBe('5 contacts in this segment have no consent for email. Choose how to continue.')
+		expect(w.vm.reviewConsentLine).toBe(
+			'5 contacts in this segment have no consent for email. Choose how to continue.',
+		)
 		expect(w.vm.reviewMissingNames).toBe('Ann, b@x, Carl and 1 other')
-		expect(Object.fromEntries(w.vm.reviewRows.map((r) => [r.key, r.value]))).toEqual({
-			name: 'Spring', channel: 'Email', audience: 'Segment: Customers', template: 'Newsletter',
-			transport: 'SMTP', source: 'Mailer', when: 'As soon as the blast is created', ab: 'Off',
+		expect(
+			Object.fromEntries(w.vm.reviewRows.map((r) => [r.key, r.value])),
+		).toEqual({
+			name: 'Spring',
+			channel: 'Email',
+			audience: 'Segment: Customers',
+			template: 'Newsletter',
+			transport: 'SMTP',
+			source: 'Mailer',
+			when: 'As soon as the blast is created',
+			ab: 'Off',
 		})
 		compliance = new Error('x')
 		await w.vm.loadReviewConsent()
@@ -276,9 +379,15 @@ describe('review and consent', () => {
 		const { w } = await openWizard()
 		w.vm.reviewMissing = [{ name: 'Ann' }]
 		w.vm.selectedTransport = null
-		expect(w.vm.reviewConsentLine).toBe('1 contact in this segment has no consent for email. Choose how to continue.')
+		expect(w.vm.reviewConsentLine).toBe(
+			'1 contact in this segment has no consent for email. Choose how to continue.',
+		)
 		const rows = Object.fromEntries(w.vm.reviewRows.map((r) => [r.key, r.value]))
-		expect([rows.template, rows.transport, rows.source]).toEqual(['None', 'Default transport', 'None'])
+		expect([rows.template, rows.transport, rows.source]).toEqual([
+			'None',
+			'Default transport',
+			'None',
+		])
 	})
 })
 
@@ -291,9 +400,22 @@ describe('submit', () => {
 		await w.vm.submit()
 		const [url, payload] = axios.post.mock.calls.at(-1)
 		expect(url).toMatch(/\/apps\/pipelinq\/api\/blasts$/)
-		expect(payload).toEqual({ name: 'Spring', segmentId: 'seg1', listId: '', templateId: 'tpl1', channel: 'email', connectorSourceId: '', transportId: 'tr1', scheduledFor: null, abSplitPercent: 100 })
+		expect(payload).toEqual({
+			name: 'Spring',
+			segmentId: 'seg1',
+			listId: '',
+			templateId: 'tpl1',
+			channel: 'email',
+			connectorSourceId: '',
+			transportId: 'tr1',
+			scheduledFor: null,
+			abSplitPercent: 100,
+		})
 		expect(close).toHaveBeenCalled()
-		expect(router.push).toHaveBeenCalledWith({ name: 'BlastMonitor', params: { id: 'b1' } })
+		expect(router.push).toHaveBeenCalledWith({
+			name: 'BlastMonitor',
+			params: { id: 'b1' },
+		})
 	})
 
 	it('asks how to continue when contacts lack consent, and sends only after skipping them', async () => {
@@ -302,12 +424,18 @@ describe('submit', () => {
 		await fillSteps(w)
 		const sending = w.vm.submit()
 		await flushPromises()
-		expect([w.vm.showConsentModal, w.vm.missingConsentContacts]).toEqual([true, [{ name: 'Ann' }]])
+		expect([w.vm.showConsentModal, w.vm.missingConsentContacts]).toEqual([
+			true,
+			[{ name: 'Ann' }],
+		])
 		w.vm.onConsentSkip()
 		axios.post.mockResolvedValueOnce({ data: { id: 'b2' } })
 		await sending
 		expect(w.vm.showConsentModal).toBe(false)
-		expect(router.push).toHaveBeenCalledWith({ name: 'BlastMonitor', params: { id: 'b2' } })
+		expect(router.push).toHaveBeenCalledWith({
+			name: 'BlastMonitor',
+			params: { id: 'b2' },
+		})
 	})
 
 	it('creates nothing when the sender cancels or asks for consent first', async () => {
@@ -322,8 +450,12 @@ describe('submit', () => {
 		await flushPromises()
 		w.vm.onConsentRequest()
 		await requested
-		expect(axios.post.mock.calls.some((c) => c[0].endsWith('/api/blasts'))).toBe(false)
-		expect(infos).toEqual(['A consent-request flow will be opened for the listed contacts.'])
+		expect(axios.post.mock.calls.some((c) => c[0].endsWith('/api/blasts'))).toBe(
+			false,
+		)
+		expect(infos).toEqual([
+			'A consent-request flow will be opened for the listed contacts.',
+		])
 		expect(w.vm.submitting).toBe(false)
 	})
 
@@ -334,12 +466,17 @@ describe('submit', () => {
 		await w.vm.submit()
 		expect(w.vm.submitError).toBe('Could not run pre-send compliance check.')
 		w.vm.consentChoice = 'skip'
-		axios.post.mockRejectedValueOnce({ response: { data: { error: 'Quota reached' } } })
+		axios.post.mockRejectedValueOnce({
+			response: { data: { error: 'Quota reached' } },
+		})
 		await w.vm.submit()
 		expect(w.vm.submitError).toBe('Quota reached')
 		axios.post.mockRejectedValueOnce({})
 		await w.vm.submit()
-		expect([w.vm.submitError, w.vm.submitting]).toEqual(['Failed to create blast.', false])
+		expect([w.vm.submitError, w.vm.submitting]).toEqual([
+			'Failed to create blast.',
+			false,
+		])
 	})
 })
 
@@ -351,7 +488,10 @@ describe('recipients without a value', () => {
 		articles.emptyVariables.mockResolvedValue([{ variable: 'city', count: 12 }])
 		const { w } = await openWizard()
 		await fillSteps(w)
-		expect(articles.emptyVariables).toHaveBeenCalledWith('tpl1', { segmentId: 'seg1', listId: '' })
+		expect(articles.emptyVariables).toHaveBeenCalledWith('tpl1', {
+			segmentId: 'seg1',
+			listId: '',
+		})
 		expect(w.vm.emptyVariableGaps).toEqual([{ variable: 'city', count: 12 }])
 
 		articles.emptyVariables.mockClear()

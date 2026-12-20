@@ -22,7 +22,11 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from '../helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from '../helpers/pipelinq.ts'
 
 /** Distinctive enough that finding a row proves this run made it. */
 const STAMP = Date.now()
@@ -54,7 +58,9 @@ async function api(
 					'Content-Type': 'application/json',
 					'OCS-APIRequest': 'true',
 					requesttoken:
-						document.querySelector('head[data-requesttoken]')?.getAttribute('data-requesttoken') ?? '',
+						document
+							.querySelector('head[data-requesttoken]')
+							?.getAttribute('data-requesttoken') ?? '',
 				},
 				body: body === undefined ? undefined : JSON.stringify(body),
 			})
@@ -79,10 +85,20 @@ async function api(
  *
  * @return The id.
  */
-function idOf(res: { status: number; body: Record<string, unknown> }, what: string): string {
-	expect(res.status, `${what}: ${JSON.stringify(res.body).slice(0, 300)}`).toBeLessThan(300)
-	const body = (res.body.segment ?? res.body.blast ?? res.body.template ?? res.body) as Record<string, unknown>
-	const id = (body.id ?? (body['@self'] as Record<string, unknown> | undefined)?.id) as string
+function idOf(
+	res: { status: number; body: Record<string, unknown> },
+	what: string,
+): string {
+	expect(
+		res.status,
+		`${what}: ${JSON.stringify(res.body).slice(0, 300)}`,
+	).toBeLessThan(300)
+	const body = (res.body.segment
+		?? res.body.blast
+		?? res.body.template
+		?? res.body) as Record<string, unknown>
+	const id = (body.id
+		?? (body['@self'] as Record<string, unknown> | undefined)?.id) as string
 	expect(id, `${what} returned no id`).toBeTruthy()
 	return id
 }
@@ -96,14 +112,20 @@ function idOf(res: { status: number; body: Record<string, unknown> }, what: stri
  *
  * @return The template id.
  */
-async function makeTemplate(page: Page, name: string, subject: string): Promise<string> {
+async function makeTemplate(
+	page: Page,
+	name: string,
+	subject: string,
+): Promise<string> {
 	return idOf(
 		await api(page, 'POST', `${APP}/api/templates`, {
 			name,
 			channel: 'email',
 			subject,
-			bodyHtml: '<p>Dear {{preferredName}},</p><p>{{unsubscribe_link}}</p><p>{{physical_address}}</p>',
-			bodyText: 'Dear {{preferredName}}, {{unsubscribe_link}} {{physical_address}}',
+			bodyHtml:
+				'<p>Dear {{preferredName}},</p><p>{{unsubscribe_link}}</p><p>{{physical_address}}</p>',
+			bodyText:
+				'Dear {{preferredName}}, {{unsubscribe_link}} {{physical_address}}',
 			senderEmail: 'news@example.test',
 			senderName: 'E2E newsletter',
 			footerOverride: 'Example B.V., Voorbeeldstraat 1, 1234 AB Voorbeeld',
@@ -120,7 +142,10 @@ async function makeTemplate(page: Page, name: string, subject: string): Promise<
  *
  * @return The mailing row, or undefined.
  */
-async function mailing(page: Page, id: string): Promise<Record<string, unknown> | undefined> {
+async function mailing(
+	page: Page,
+	id: string,
+): Promise<Record<string, unknown> | undefined> {
 	const res = await api(page, 'GET', `${APP}/api/blasts?limit=200`)
 	expect(res.status).toBe(200)
 	const rows = (res.body.data ?? []) as Array<Record<string, unknown>>
@@ -146,13 +171,24 @@ test.describe('marketing-mail-templates', () => {
 	})
 
 	// @e2e marketing-mail-templates::a-template-in-use
-	test('a template a scheduled mailing uses cannot be deleted, and the refusal names the mailing', async ({ page }) => {
+	test('a template a scheduled mailing uses cannot be deleted, and the refusal names the mailing', async ({
+		page,
+	}) => {
 		const templateId = await makeTemplate(page, `E2E In use ${STAMP}`, 'Kept')
 		const segmentId = idOf(
 			await api(page, 'POST', `${APP}/api/segments`, {
 				name: `E2E Nobody ${STAMP}`,
 				entityType: 'contact',
-				rules: { type: 'AND', children: [{ field: 'email', operator: 'contains', value: `nobody-${STAMP}` }] },
+				rules: {
+					type: 'AND',
+					children: [
+						{
+							field: 'email',
+							operator: 'contains',
+							value: `nobody-${STAMP}`,
+						},
+					],
+				},
 			}),
 			'segment',
 		)
@@ -167,22 +203,41 @@ test.describe('marketing-mail-templates', () => {
 			}),
 			'mailing',
 		)
-		const scheduled = await api(page, 'PATCH', `${OBJECTS}/blast/${blastId}`, { status: 'scheduled' })
-		expect(scheduled.status, JSON.stringify(scheduled.body).slice(0, 300)).toBeLessThan(300)
+		const scheduled = await api(page, 'PATCH', `${OBJECTS}/blast/${blastId}`, {
+			status: 'scheduled',
+		})
+		expect(
+			scheduled.status,
+			JSON.stringify(scheduled.body).slice(0, 300),
+		).toBeLessThan(300)
 
-		const refused = await api(page, 'DELETE', `${OBJECTS}/campaignTemplate/${templateId}`)
+		const refused = await api(
+			page,
+			'DELETE',
+			`${OBJECTS}/campaignTemplate/${templateId}`,
+		)
 		expect(refused.status).toBeGreaterThanOrEqual(400)
 		expect(JSON.stringify(refused.body)).toContain(mailingName)
 
-		const still = await api(page, 'GET', `${OBJECTS}/campaignTemplate/${templateId}`)
+		const still = await api(
+			page,
+			'GET',
+			`${OBJECTS}/campaignTemplate/${templateId}`,
+		)
 		expect(still.status).toBe(200)
 	})
 
 	// @e2e marketing-mail-templates::the-template-changes-after-a-send
-	test('a sent mailing keeps the subject it was sent with when the template changes', async ({ page }) => {
+	test('a sent mailing keeps the subject it was sent with when the template changes', async ({
+		page,
+	}) => {
 		const email = `e2e-reader-${STAMP}@example.test`
 		const contactId = idOf(
-			await api(page, 'POST', `${OBJECTS}/contact`, { name: `E2E Reader ${STAMP}`, email, contactsUid: `e2e-reader-${STAMP}` }),
+			await api(page, 'POST', `${OBJECTS}/contact`, {
+				name: `E2E Reader ${STAMP}`,
+				email,
+				contactsUid: `e2e-reader-${STAMP}`,
+			}),
 			'contact',
 		)
 		idOf(
@@ -200,11 +255,18 @@ test.describe('marketing-mail-templates', () => {
 			await api(page, 'POST', `${APP}/api/segments`, {
 				name: `E2E Readers ${STAMP}`,
 				entityType: 'contact',
-				rules: { type: 'AND', children: [{ field: 'email', operator: 'equals', value: email }] },
+				rules: {
+					type: 'AND',
+					children: [{ field: 'email', operator: 'equals', value: email }],
+				},
 			}),
 			'segment',
 		)
-		const templateId = await makeTemplate(page, `E2E Monthly ${STAMP}`, 'October news')
+		const templateId = await makeTemplate(
+			page,
+			`E2E Monthly ${STAMP}`,
+			'October news',
+		)
 		const blastId = idOf(
 			await api(page, 'POST', `${APP}/api/blasts`, {
 				name: `E2E October newsletter ${STAMP}`,
@@ -216,10 +278,17 @@ test.describe('marketing-mail-templates', () => {
 		)
 
 		const sent = await api(page, 'POST', `${APP}/api/blasts/${blastId}/send`)
-		expect(sent.status, JSON.stringify(sent.body).slice(0, 300)).toBeLessThan(300)
+		expect(sent.status, JSON.stringify(sent.body).slice(0, 300)).toBeLessThan(
+			300,
+		)
 		expect(sent.body.queued).toBe(1)
 
-		const changed = await api(page, 'PATCH', `${APP}/api/templates/${templateId}`, { subject: 'November news' })
+		const changed = await api(
+			page,
+			'PATCH',
+			`${APP}/api/templates/${templateId}`,
+			{ subject: 'November news' },
+		)
 		expect(changed.status).toBeLessThan(300)
 
 		const row = await mailing(page, blastId)

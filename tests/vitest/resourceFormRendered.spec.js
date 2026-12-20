@@ -19,33 +19,52 @@ const TextField = defineComponent({
 	props: ['id', 'modelValue', 'error', 'helperText'],
 	emits: ['update:modelValue'],
 	setup(props, { emit }) {
-		return () => h('input', {
-			id: props.id,
-			value: props.modelValue,
-			'data-error': props.error ? 'yes' : 'no',
-			onInput: (event) => emit('update:modelValue', event.target.value),
-		})
+		return () =>
+			h('input', {
+				id: props.id,
+				value: props.modelValue,
+				'data-error': props.error ? 'yes' : 'no',
+				onInput: (event) => emit('update:modelValue', event.target.value),
+			})
 	},
 })
 
 vi.mock('@nextcloud/vue', () => ({
 	NcTextField: TextField,
-	NcSelect: defineComponent({ name: 'NcSelect', props: ['modelValue'], setup: () => () => h('div') }),
+	NcSelect: defineComponent({
+		name: 'NcSelect',
+		props: ['modelValue'],
+		setup: () => () => h('div'),
+	}),
 	NcButton: defineComponent({
 		name: 'NcButton',
 		props: ['disabled'],
 		emits: ['click'],
 		setup(props, { emit, slots, attrs }) {
-			return () => h('button', { disabled: props.disabled, 'data-testid': attrs['data-testid'], onClick: () => emit('click') }, slots.default?.())
+			return () =>
+				h(
+					'button',
+					{
+						disabled: props.disabled,
+						'data-testid': attrs['data-testid'],
+						onClick: () => emit('click'),
+					},
+					slots.default?.(),
+				)
 		},
 	}),
 }))
-vi.mock('../../src/components/bookings/ResourceHoursEditor.vue', () => ({ default: { name: 'ResourceHoursEditor', render: () => null } }))
-vi.mock('../../src/components/bookings/ResourceVacationsEditor.vue', () => ({ default: { name: 'ResourceVacationsEditor', render: () => null } }))
+vi.mock('../../src/components/bookings/ResourceHoursEditor.vue', () => ({
+	default: { name: 'ResourceHoursEditor', render: () => null },
+}))
+vi.mock('../../src/components/bookings/ResourceVacationsEditor.vue', () => ({
+	default: { name: 'ResourceVacationsEditor', render: () => null },
+}))
 
 globalThis.t = (_app, text) => text
 
-const { default: ResourceForm } = await import('../../src/views/bookings/ResourceForm.vue')
+const { default: ResourceForm } =
+	await import('../../src/views/bookings/ResourceForm.vue')
 
 /**
  * Mount the form.
@@ -62,7 +81,16 @@ function render(resource = {}) {
 
 describe('ResourceForm rendered', () => {
 	it('shows the resource in its fields', () => {
-		const wrapper = render({ id: 'r1', name: 'Room A', type: 'room', skills: ['wifi', 'beamer'], maxConcurrent: 4, userId: 'ann', calendarSyncId: 'cal-1', bookable: false })
+		const wrapper = render({
+			id: 'r1',
+			name: 'Room A',
+			type: 'room',
+			skills: ['wifi', 'beamer'],
+			maxConcurrent: 4,
+			userId: 'ann',
+			calendarSyncId: 'cal-1',
+			bookable: false,
+		})
 
 		expect(wrapper.find('#resource-name').element.value).toBe('Room A')
 		expect(wrapper.find('#resource-max-concurrent').element.value).toBe('4')
@@ -108,7 +136,12 @@ describe('ResourceForm rendered', () => {
 		await wrapper.find('#resource-calendar-sync').setValue('cal-9')
 		await wrapper.find('#resource-bookable').setValue(false)
 
-		expect(wrapper.vm.form).toMatchObject({ skills: ['Dutch', 'first aid'], userId: 'ann', calendarSyncId: 'cal-9', bookable: false })
+		expect(wrapper.vm.form).toMatchObject({
+			skills: ['Dutch', 'first aid'],
+			userId: 'ann',
+			calendarSyncId: 'cal-9',
+			bookable: false,
+		})
 	})
 
 	it('saves the edited resource from the button, and cancels', async () => {
@@ -118,7 +151,13 @@ describe('ResourceForm rendered', () => {
 		await wrapper.find('[data-testid="resource-form-save"]').trigger('click')
 		await wrapper.find('[data-testid="resource-form-cancel"]').trigger('click')
 
-		expect(wrapper.emitted('save')[0][0]).toMatchObject({ id: 'r1', name: 'Ann B', type: 'staff', maxConcurrent: 1, bookable: true })
+		expect(wrapper.emitted('save')[0][0]).toMatchObject({
+			id: 'r1',
+			name: 'Ann B',
+			type: 'staff',
+			maxConcurrent: 1,
+			bookable: true,
+		})
 		expect(wrapper.emitted('cancel')).toHaveLength(1)
 	})
 })

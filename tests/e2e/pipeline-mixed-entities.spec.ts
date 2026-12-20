@@ -48,7 +48,10 @@ function idOf(body: Record<string, unknown>): string {
  */
 async function seed(schema: string, data: Record<string, unknown>): Promise<void> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `seeding a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`seeding a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	made.push([schema, idOf(await response.json())])
 }
 
@@ -60,9 +63,11 @@ async function seed(schema: string, data: Record<string, unknown>): Promise<void
  * @return The column.
  */
 function column(page: Page, stage: string): Locator {
-	return page
-		.locator('.kanban-column')
-		.filter({ has: page.locator('.column-title', { hasText: new RegExp(`^\\s*${stage}\\s*$`, 'i') }) })
+	return page.locator('.kanban-column').filter({
+		has: page.locator('.column-title', {
+			hasText: new RegExp(`^\\s*${stage}\\s*$`, 'i'),
+		}),
+	})
 }
 
 test.beforeAll(async () => {
@@ -76,23 +81,53 @@ test.beforeAll(async () => {
 			title: `${RUN} mixed`,
 			totalsLabel: 'EUR',
 			propertyMappings: [
-				{ schemaSlug: 'lead', columnProperty: 'stage', totalsProperty: 'value' },
+				{
+					schemaSlug: 'lead',
+					columnProperty: 'stage',
+					totalsProperty: 'value',
+				},
 				{ schemaSlug: 'request', columnProperty: 'status' },
 			],
 			stages: [
 				{ name: 'new', order: 0, probability: 10 },
 				{ name: 'in_progress', order: 1, probability: 50 },
-				{ name: 'closed', order: 2, probability: 100, isClosed: true, isWon: true },
+				{
+					name: 'closed',
+					order: 2,
+					probability: 100,
+					isClosed: true,
+					isWon: true,
+				},
 			],
 		},
 	})
 	expect(pipeline.ok(), `seeding the pipeline: ${pipeline.status()}`).toBeTruthy()
 	pipelineId = idOf(await pipeline.json())
-	for (const [title, value] of [['lead a', 20000], ['lead b', 18000], ['lead c', 15000]] as const) {
-		await seed('lead', { title: `${RUN} ${title}`, pipeline: pipelineId, stage: 'new', status: 'open', priority: 'normal', value })
+	for (const [title, value] of [
+		['lead a', 20000],
+		['lead b', 18000],
+		['lead c', 15000],
+	] as const) {
+		await seed('lead', {
+			title: `${RUN} ${title}`,
+			pipeline: pipelineId,
+			stage: 'new',
+			status: 'open',
+			priority: 'normal',
+			value,
+		})
 	}
-	for (const [title, priority] of [['request a', 'urgent'], ['request b', 'normal']] as const) {
-		await seed('ticket', { title: `${RUN} ${title}`, ticketType: 'request', pipeline: pipelineId, status: 'new', priority })
+	for (const [title, priority] of [
+		['request a', 'urgent'],
+		['request b', 'normal'],
+	] as const) {
+		await seed('ticket', {
+			title: `${RUN} ${title}`,
+			ticketType: 'request',
+			pipeline: pipelineId,
+			status: 'new',
+			priority,
+		})
 	}
 })
 
@@ -110,19 +145,29 @@ test.afterAll(async () => {
 test.describe('a pipeline of leads and requests', () => {
 	test.describe.configure({ timeout: 120_000 })
 
-	test('one column holds both kinds, counts all five and sums only the leads, and the type filter narrows it', async ({ page }) => {
+	test('one column holds both kinds, counts all five and sums only the leads, and the type filter narrows it', async ({
+		page,
+	}) => {
 		await gotoAppRoute(page, '/pipeline')
 		const select = page.getByTestId('pipeline-select').locator('select')
 		await expect(select).toBeVisible({ timeout: 30_000 })
 		await select.selectOption(pipelineId)
 
 		const newColumn = column(page, 'new')
-		await expect(newColumn.locator('.pipeline-card')).toHaveCount(5, { timeout: 30_000 })
+		await expect(newColumn.locator('.pipeline-card')).toHaveCount(5, {
+			timeout: 30_000,
+		})
 		await expect(newColumn.getByTestId('column-count')).toHaveText('5')
 		// 20,000 + 18,000 + 15,000: the two requests add nothing to the value.
-		await expect(newColumn.locator('.column-value')).toHaveText(/^(EUR\s*)?53[,.]000$/)
-		await expect(newColumn.locator('.pipeline-card', { hasText: `${RUN} request a` })).toBeVisible()
-		await expect(newColumn.locator('.pipeline-card', { hasText: `${RUN} lead a` })).toBeVisible()
+		await expect(newColumn.locator('.column-value')).toHaveText(
+			/^(EUR\s*)?53[,.]000$/,
+		)
+		await expect(
+			newColumn.locator('.pipeline-card', { hasText: `${RUN} request a` }),
+		).toBeVisible()
+		await expect(
+			newColumn.locator('.pipeline-card', { hasText: `${RUN} lead a` }),
+		).toBeVisible()
 
 		const open = page.getByTestId('pipeline-filter-menu')
 		// The menu may stay open after a choice, so it is opened only when the option is not showing.
@@ -135,11 +180,15 @@ test.describe('a pipeline of leads and requests', () => {
 		}
 		await choose('Leads')
 		await expect(newColumn.locator('.pipeline-card')).toHaveCount(3)
-		await expect(newColumn.locator('.pipeline-card', { hasText: `${RUN} request` })).toHaveCount(0)
+		await expect(
+			newColumn.locator('.pipeline-card', { hasText: `${RUN} request` }),
+		).toHaveCount(0)
 
 		await choose('Requests')
 		await expect(newColumn.locator('.pipeline-card')).toHaveCount(2)
-		await expect(newColumn.locator('.pipeline-card', { hasText: `${RUN} lead` })).toHaveCount(0)
+		await expect(
+			newColumn.locator('.pipeline-card', { hasText: `${RUN} lead` }),
+		).toHaveCount(0)
 
 		await choose('All')
 		await expect(newColumn.locator('.pipeline-card')).toHaveCount(5)

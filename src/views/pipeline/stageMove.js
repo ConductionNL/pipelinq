@@ -44,11 +44,9 @@ export function stagePayload(current, move) {
 		id: item.id,
 		[columnProp]: item[columnProp],
 	}
-	if (item.stageOrder !== previous.stageOrder)
-		payload.stageOrder = item.stageOrder
-	if (ticketType && !payload.ticketType)
-		payload.ticketType = ticketType
-	return payload
+	if (item.stageOrder !== previous.stageOrder) payload.stageOrder = item.stageOrder
+	if (ticketType && !payload.ticketType) payload.ticketType = ticketType
+	return withEntryStamp(payload, move)
 }
 
 /**
@@ -59,7 +57,22 @@ export function stagePayload(current, move) {
  * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-pipeline-ui/tasks.md#task-17
  */
 export function validationMessage(refusal) {
-	return refusal?.isValidation && refusal.message
-		? refusal.message
-		: null
+	return refusal?.isValidation && refusal.message ? refusal.message : null
+}
+
+/**
+ * A lead that changes stage starts its time in stage again.
+ *
+ * @param {object} payload The object to save.
+ * @param {{item: object, columnProp: string, previous: object}} move The move.
+ * @return {object} The payload, stamped when a lead changed stage.
+ * @spec openspec/specs/lead-management/spec.md
+ */
+function withEntryStamp(payload, move) {
+	const { item, columnProp, previous } = move
+	const changed =
+		item._schemaSlug === 'lead' && item[columnProp] !== previous[columnProp]
+	return changed
+		? { ...payload, stageEnteredAt: new Date().toISOString() }
+		: payload
 }

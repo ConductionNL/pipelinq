@@ -63,6 +63,10 @@ class LineBulkWriteEventsTest extends TestCase {
 		// LineRollUp patches the lead's calculatedValue; OpenRegister refuses a readOnly property in a patch.
 		$this->assertFalse(condition: (bool)($schemas['lead']['properties']['calculatedValue']['readOnly'] ?? false));
 		$this->assertSame(expected: 'number', actual: $schemas['lead']['properties']['calculatedValue']['type'] ?? null);
-		$this->assertSame(expected: '1.16.0', actual: $schemas['lead']['version'] ?? null);
+		// A floor, not a pin: a later lead fragment (lead-closed-at, 1.17.0) raises it again.
+		$this->assertTrue(
+			condition: version_compare((string) ($schemas['lead']['version'] ?? '0'), '1.16.0', '>='),
+			message: 'lead must stay at 1.16.0 or later so an upgrade re-imports the line events'
+		);
 	}//end testBothLineSchemasFireTheirEventsOnABulkWrite()
 }//end class

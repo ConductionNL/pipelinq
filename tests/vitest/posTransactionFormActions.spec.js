@@ -9,18 +9,47 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
-const dialogs = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn(), showWarning: vi.fn() }))
-const customers = vi.hoisted(() => ({ attachCustomer: vi.fn(), detachCustomer: vi.fn(), getCustomerHistory: vi.fn() }))
+const dialogs = vi.hoisted(() => ({
+	showError: vi.fn(),
+	showSuccess: vi.fn(),
+	showWarning: vi.fn(),
+}))
+const customers = vi.hoisted(() => ({
+	attachCustomer: vi.fn(),
+	detachCustomer: vi.fn(),
+	getCustomerHistory: vi.fn(),
+}))
 
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/dialogs', () => dialogs)
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnDataTable: {}, CnDetailCard: {}, CnDetailPage: {}, CnResourceSelect: {} }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcCheckboxRadioSwitch: {}, NcNoteCard: {}, NcSelect: {}, NcTextField: {} }))
-for (const icon of ['AccountPlus', 'Barcode', 'CashRegister', 'Check', 'Close', 'PauseCircleOutline', 'Plus']) {
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDataTable: {},
+	CnDetailCard: {},
+	CnDetailPage: {},
+	CnResourceSelect: {},
+}))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcCheckboxRadioSwitch: {},
+	NcNoteCard: {},
+	NcSelect: {},
+	NcTextField: {},
+}))
+for (const icon of [
+	'AccountPlus',
+	'Barcode',
+	'CashRegister',
+	'Check',
+	'Close',
+	'PauseCircleOutline',
+	'Plus',
+]) {
 	vi.doMock(`vue-material-design-icons/${icon}.vue`, () => ({ default: {} }))
 }
-vi.mock('../../src/components/pos/PaymentMethodSelector.vue', () => ({ default: {} }))
+vi.mock('../../src/components/pos/PaymentMethodSelector.vue', () => ({
+	default: {},
+}))
 vi.mock('../../src/components/pos/PosLineItemRow.vue', () => ({ default: {} }))
 vi.mock('../../src/dialogs/PosPaymentDialog.vue', () => ({ default: {} }))
 vi.mock('../../src/modals/CustomerLookupModal.vue', () => ({ default: {} }))
@@ -30,7 +59,8 @@ vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({})
 let form
 
 beforeAll(async () => {
-	globalThis.t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match))
+	globalThis.t = (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match))
 	form = (await import('../../src/views/pos/PosTransactionForm.vue')).default
 }, 60000)
 
@@ -42,7 +72,13 @@ beforeAll(async () => {
  */
 function context(state = {}) {
 	const ctx = {
-		transaction: { client: null, customer: null, marketingConsent: true, tenderType: 'cash', priceMode: 'excl' },
+		transaction: {
+			client: null,
+			customer: null,
+			marketingConsent: true,
+			tenderType: 'cash',
+			priceMode: 'excl',
+		},
 		$router: { push: vi.fn() },
 		...state,
 	}
@@ -64,30 +100,47 @@ beforeEach(() => {
 describe('PosTransactionForm save', () => {
 	it('refuses a checkout that is not allowed, with the reason', async () => {
 		const persistSale = vi.fn()
-		const ctx = context({ checkoutAllowed: false, onAccountError: 'This customer may not buy on account.', persistSale })
+		const ctx = context({
+			checkoutAllowed: false,
+			onAccountError: 'This customer may not buy on account.',
+			persistSale,
+		})
 
 		await ctx.save()
 
-		expect(dialogs.showError).toHaveBeenCalledWith('This customer may not buy on account.')
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'This customer may not buy on account.',
+		)
 		expect(persistSale).not.toHaveBeenCalled()
 	})
 
 	it('confirms the sale, issues sold gift cards and opens the stored sale', async () => {
 		const persistSale = vi.fn().mockResolvedValue('tx 1')
 		const issueSoldGiftCards = vi.fn().mockResolvedValue()
-		const ctx = context({ checkoutAllowed: true, persistSale, issueSoldGiftCards })
+		const ctx = context({
+			checkoutAllowed: true,
+			persistSale,
+			issueSoldGiftCards,
+		})
 
 		await ctx.save()
 
 		expect(persistSale).toHaveBeenCalledWith(true)
 		expect(issueSoldGiftCards).toHaveBeenCalledWith('tx 1')
 		expect(dialogs.showSuccess).toHaveBeenCalledWith('Transaction saved.')
-		expect(ctx.$router.push).toHaveBeenCalledWith({ name: 'PosTransactionDetail', params: { id: 'tx 1' } })
+		expect(ctx.$router.push).toHaveBeenCalledWith({
+			name: 'PosTransactionDetail',
+			params: { id: 'tx 1' },
+		})
 		expect(ctx.saving).toBe(false)
 	})
 
 	it('stays when nothing was stored, and reports a failure', async () => {
-		const ctx = context({ checkoutAllowed: true, persistSale: vi.fn().mockResolvedValue(null), issueSoldGiftCards: vi.fn() })
+		const ctx = context({
+			checkoutAllowed: true,
+			persistSale: vi.fn().mockResolvedValue(null),
+			issueSoldGiftCards: vi.fn(),
+		})
 		await ctx.save()
 		expect(ctx.$router.push).not.toHaveBeenCalled()
 		expect(ctx.issueSoldGiftCards).not.toHaveBeenCalled()
@@ -108,7 +161,9 @@ describe('PosTransactionForm park', () => {
 		await ctx.park()
 
 		expect(persistSale).toHaveBeenCalledWith(false)
-		expect(http.post).toHaveBeenCalledWith('/apps/pipelinq/api/pos-transactions/tx%201/park')
+		expect(http.post).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/pos-transactions/tx%201/park',
+		)
 		expect(dialogs.showSuccess).toHaveBeenCalledWith('Transaction parked.')
 		expect(ctx.$router.push).toHaveBeenCalledWith({ name: 'PosTransactions' })
 		expect(ctx.saving).toBe(false)
@@ -122,7 +177,9 @@ describe('PosTransactionForm park', () => {
 		ctx.persistSale = vi.fn().mockResolvedValue('tx-1')
 		http.post.mockImplementationOnce(() => Promise.reject(new Error('locked')))
 		await ctx.park()
-		expect(dialogs.showError).toHaveBeenCalledWith('The transaction could not be parked.')
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'The transaction could not be parked.',
+		)
 		expect(ctx.$router.push).not.toHaveBeenCalled()
 		expect(ctx.saving).toBe(false)
 	})
@@ -153,14 +210,25 @@ describe('PosTransactionForm selectors', () => {
 
 	it('settles cash at once and leaves other providers pending', () => {
 		const ctx = context()
-		ctx.onPaymentSelectionChange({ providerName: 'mollie', paymentMethod: 'ideal' })
-		expect(ctx.transaction).toMatchObject({ paymentProvider: 'mollie', paymentMethod: 'ideal', paymentStatus: 'pending' })
+		ctx.onPaymentSelectionChange({
+			providerName: 'mollie',
+			paymentMethod: 'ideal',
+		})
+		expect(ctx.transaction).toMatchObject({
+			paymentProvider: 'mollie',
+			paymentMethod: 'ideal',
+			paymentStatus: 'pending',
+		})
 
 		ctx.onPaymentSelectionChange({ providerName: 'adyen' })
 		expect(ctx.transaction.paymentMethod).toBe('adyen')
 
 		ctx.onPaymentSelectionChange({})
-		expect(ctx.transaction).toMatchObject({ paymentProvider: 'cash', paymentMethod: 'cash', paymentStatus: 'settled' })
+		expect(ctx.transaction).toMatchObject({
+			paymentProvider: 'cash',
+			paymentMethod: 'cash',
+			paymentStatus: 'settled',
+		})
 	})
 })
 
@@ -182,7 +250,9 @@ describe('PosTransactionForm customer', () => {
 		expect(ctx.selectedCustomer).toEqual({ id: 'p-1', doNotContact: true })
 		expect(ctx.transaction.customer).toBe('p-1')
 		expect(ctx.transaction.marketingConsent).toBe(false)
-		expect(dialogs.showWarning).toHaveBeenCalledWith('This customer does not wish to be contacted.')
+		expect(dialogs.showWarning).toHaveBeenCalledWith(
+			'This customer does not wish to be contacted.',
+		)
 		expect(ctx.showCustomerModal).toBe(false)
 		expect(loadCustomerFacts).toHaveBeenCalledWith('p-1')
 	})
@@ -196,13 +266,23 @@ describe('PosTransactionForm customer', () => {
 
 	it('clears the customer, the client too when the customer was one, and detaches a stored sale', async () => {
 		customers.detachCustomer.mockResolvedValue({})
-		const ctx = context({ isNew: false, transactionId: 'tx-1', selectedCustomer: { id: 'c-1', isClient: true }, history: [1], loyalty: {} })
+		const ctx = context({
+			isNew: false,
+			transactionId: 'tx-1',
+			selectedCustomer: { id: 'c-1', isClient: true },
+			history: [1],
+			loyalty: {},
+		})
 		ctx.transaction.client = 'c-1'
 		ctx.transaction.customer = 'c-1'
 
 		await ctx.clearCustomer()
 
-		expect(ctx.transaction).toMatchObject({ client: null, customer: null, marketingConsent: false })
+		expect(ctx.transaction).toMatchObject({
+			client: null,
+			customer: null,
+			marketingConsent: false,
+		})
 		expect(ctx.selectedCustomer).toBeNull()
 		expect(ctx.history).toEqual([])
 		expect(ctx.loyalty).toBeNull()
@@ -216,8 +296,14 @@ describe('PosTransactionForm customer', () => {
 		expect(fresh.transaction.client).toBe('c-9')
 		expect(customers.detachCustomer).not.toHaveBeenCalled()
 
-		customers.detachCustomer.mockImplementationOnce(() => Promise.reject(new Error('gone')))
-		const stored = context({ isNew: false, transactionId: 'tx-1', selectedCustomer: null })
+		customers.detachCustomer.mockImplementationOnce(() =>
+			Promise.reject(new Error('gone')),
+		)
+		const stored = context({
+			isNew: false,
+			transactionId: 'tx-1',
+			selectedCustomer: null,
+		})
 		await expect(stored.clearCustomer()).resolves.toBeUndefined()
 		expect(stored.transaction.customer).toBeNull()
 	})
@@ -232,7 +318,9 @@ describe('PosTransactionForm customer', () => {
 		expect(ctx.history).toEqual([{ id: 'tx-0' }])
 		expect(ctx.loyalty).toEqual({ accountId: 'l-1' })
 
-		customers.getCustomerHistory.mockImplementationOnce(() => Promise.reject(new Error('down')))
+		customers.getCustomerHistory.mockImplementationOnce(() =>
+			Promise.reject(new Error('down')),
+		)
 		await ctx.loadCustomerFacts('p-1')
 		expect(ctx.history).toEqual([])
 	})

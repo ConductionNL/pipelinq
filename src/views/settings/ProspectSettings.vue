@@ -177,13 +177,10 @@ const MASKED_KEY = '***configured***'
  * @return {Promise<Response>} The response.
  */
 function settingsRequest(init) {
-	return fetch(
-		generateUrl('/apps/pipelinq/api/prospect-settings'),
-		{
-			...init,
-			headers: jsonRequestHeaders(),
-		},
-	)
+	return fetch(generateUrl('/apps/pipelinq/api/prospect-settings'), {
+		...init,
+		headers: jsonRequestHeaders(),
+	})
 }
 
 /**
@@ -196,10 +193,7 @@ function icpForm(data) {
 	return {
 		...icpFilters(data),
 		excludeInactive: data.excludeInactive !== false,
-		kvkApiKey:
-			data.kvkApiKey === MASKED_KEY
-				? MASKED_KEY
-				: '',
+		kvkApiKey: data.kvkApiKey === MASKED_KEY ? MASKED_KEY : '',
 
 		openCorporatesEnabled: data.openCorporatesEnabled || false,
 	}

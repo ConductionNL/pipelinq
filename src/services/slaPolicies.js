@@ -45,7 +45,11 @@ export function parseDuration(iso) {
  */
 export function toDuration(amount, unit) {
 	const n = Math.round(Number(amount))
-	return { weeks: `P${n}W`, days: `P${n}D`, hours: `PT${n}H`, minutes: `PT${n}M` }[unit] || `PT${n}H`
+	return (
+		{ weeks: `P${n}W`, days: `P${n}D`, hours: `PT${n}H`, minutes: `PT${n}M` }[
+			unit
+		] || `PT${n}H`
+	)
 }
 
 /**
@@ -189,7 +193,9 @@ export function escalationLabel(chain) {
 export function withDurations(policy, durations) {
 	const copy = JSON.parse(JSON.stringify(policy || {}))
 	copy.targets = Array.isArray(copy.targets) ? copy.targets : []
-	const calendar = (reactionTarget(copy) || resolutionTarget(copy))?.calendar || 'business-hours'
+	const calendar =
+		(reactionTarget(copy) || resolutionTarget(copy))?.calendar
+		|| 'business-hours'
 	const set = (target, kind, duration) => {
 		if (!duration) {
 			return
@@ -218,7 +224,9 @@ function comparable(policy) {
 			targets[target.kind] = String(target.duration ?? '')
 		}
 	}
-	const steps = (Array.isArray(policy?.escalationChain) ? policy.escalationChain : [])
+	const steps = (
+		Array.isArray(policy?.escalationChain) ? policy.escalationChain : []
+	)
 		.filter((step) => step?.notify)
 		.map((step) => `${step.notify}@${step.triggerAt ?? ''}`)
 	return { targets, steps }
@@ -243,7 +251,10 @@ export function policyChanges(before, after) {
 	}
 	const old = comparable(before)
 	const now = comparable(after)
-	for (const kind of new Set([...Object.keys(old.targets), ...Object.keys(now.targets)])) {
+	for (const kind of new Set([
+		...Object.keys(old.targets),
+		...Object.keys(now.targets),
+	])) {
 		const from = old.targets[kind] ?? ''
 		const to = now.targets[kind] ?? ''
 		if (from !== to) {
@@ -300,7 +311,10 @@ export function changeLabel(change, calendar) {
 	}
 	const what = fieldLabel(change.field)
 	if (!change.from) {
-		return t('pipelinq', '{what} set to {to}', { what, to: durationLabel(change.to, calendar) })
+		return t('pipelinq', '{what} set to {to}', {
+			what,
+			to: durationLabel(change.to, calendar),
+		})
 	}
 	if (!change.to) {
 		return t('pipelinq', '{what} removed', { what })
@@ -311,7 +325,9 @@ export function changeLabel(change, calendar) {
 	const sameUnit = before !== null && after !== null && before.unit === after.unit
 	return t('pipelinq', '{what} from {from} to {to}', {
 		what,
-		from: sameUnit ? String(before.amount) : durationLabel(change.from, calendar),
+		from: sameUnit
+			? String(before.amount)
+			: durationLabel(change.from, calendar),
 		to: durationLabel(change.to, calendar),
 	})
 }
@@ -327,7 +343,9 @@ export function changeLabel(change, calendar) {
  * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 export function changeSummary(name, changes, calendar) {
-	const words = (Array.isArray(changes) ? changes : []).map((change) => changeLabel(change, calendar))
+	const words = (Array.isArray(changes) ? changes : []).map((change) =>
+		changeLabel(change, calendar),
+	)
 	if (words.length === 0) {
 		return t('pipelinq', '{name}: saved without changes', { name })
 	}
@@ -344,7 +362,8 @@ export function changeSummary(name, changes, calendar) {
 export function historyEntries(policies) {
 	const entries = []
 	for (const policy of Array.isArray(policies) ? policies : []) {
-		const calendar = (resolutionTarget(policy) || reactionTarget(policy))?.calendar || ''
+		const calendar =
+			(resolutionTarget(policy) || reactionTarget(policy))?.calendar || ''
 		const history = Array.isArray(policy?.history) ? policy.history : []
 		history.forEach((entry, index) => {
 			if (!entry || typeof entry !== 'object') {
@@ -355,7 +374,11 @@ export function historyEntries(policies) {
 				at: String(entry.at || ''),
 				actorName: String(entry.actorName || entry.actor || ''),
 				justification: String(entry.justification || ''),
-				summary: changeSummary(String(policy.name || ''), entry.changes, calendar),
+				summary: changeSummary(
+					String(policy.name || ''),
+					entry.changes,
+					calendar,
+				),
 			})
 		})
 	}

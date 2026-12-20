@@ -18,7 +18,10 @@
 	<component
 		:is="compact ? 'div' : 'CnDetailCard'"
 		:title="compact ? undefined : t('pipelinq', 'Warnings')"
-		:class="{ 'party-indicators--compact': compact, 'party-indicators--framed': compact && framed }">
+		:class="{
+			'party-indicators--compact': compact,
+			'party-indicators--framed': compact && framed,
+		}">
 		<div v-if="loading" class="party-indicators__state">
 			<NcLoadingIcon :size="24" />
 		</div>
@@ -27,7 +30,9 @@
 			class="party-indicators__state party-indicators__state--error">
 			{{ error }}
 		</p>
-		<p v-else-if="!indicators.length && compact" class="party-indicators__state party-indicators__none">
+		<p
+			v-else-if="!indicators.length && compact"
+			class="party-indicators__state party-indicators__none">
 			<ShieldCheckOutline :size="18" class="party-indicators__none-icon" />
 			<span>{{ noneText }}</span>
 			<button
@@ -86,10 +91,15 @@
 			</li>
 		</ul>
 
-		<NcButton v-if="!adding && !(compact && !indicators.length)" @click="openForm">
+		<NcButton
+			v-if="!adding && !(compact && !indicators.length)"
+			@click="openForm">
 			{{ t('pipelinq', 'Add a warning') }}
 		</NcButton>
-		<form v-else-if="adding" class="party-indicators__form" @submit.prevent="save">
+		<form
+			v-else-if="adding"
+			class="party-indicators__form"
+			@submit.prevent="save">
 			<NcSelect
 				v-model="form.indicator"
 				:options="vocabulary"
@@ -149,7 +159,15 @@ import {
 
 export default {
 	name: 'PartyIndicatorPanel',
-	components: { CnDetailCard, NcButton, NcLoadingIcon, NcSelect, NcTextField, ShieldCheckOutline },
+	components: {
+		CnDetailCard,
+		NcButton,
+		NcLoadingIcon,
+		NcSelect,
+		NcTextField,
+		ShieldCheckOutline,
+	},
+
 	props: {
 		partyId: { type: String, required: true },
 		/**

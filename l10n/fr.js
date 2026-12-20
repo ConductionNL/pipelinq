@@ -2593,7 +2593,17 @@ OC.L10N.register(
         "Of which {vatBreakdown.1.rate}%": "Dont {vatBreakdown.1.rate}%",
         "Of which {vatBreakdown.2.rate}%": "Dont {vatBreakdown.2.rate}%",
         "VAT per rate": "TVA par taux",
-        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "La TVA par taux, du plus bas au plus haut, lorsque les lignes sont taxées à plusieurs taux. Mise à jour à partir des lignes."
+        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "La TVA par taux, du plus bas au plus haut, lorsque les lignes sont taxées à plusieurs taux. Mise à jour à partir des lignes.",
+        "Timing": "Calendrier",
+        "No budget": "Pas de budget",
+        "No decision": "Pas de décision",
+        "Requirements not met": "Exigences non satisfaites",
+        "Why was the lead lost?": "Pourquoi le lead a-t-il été perdu ?",
+        "Competitor": "Concurrent",
+        "Note": "Remarque",
+        "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "La date à laquelle cette organisation est devenue cliente. Un portail client l'affiche comme \"klant sinds 2024\".",
+        "Client since": "Client depuis",
+        "New customer ticket": "Nouveau ticket client"
     },
     "nplurals=2; plural=(n != 1);"
 )

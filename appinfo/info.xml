@@ -52,7 +52,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl. Voor een Service Level Agreement (SLA), neem contact op via sales@conduction.nl.
     ]]></description>
-    <version>0.6.0-beta.1</version>
+    <version>0.6.0-beta.10</version>
     <!-- @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001, #REQ-PLAT-002 -->
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
@@ -74,7 +74,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
     <screenshot>https://raw.githubusercontent.com/ConductionNL/pipelinq/development/img/screenshot-clients.png</screenshot>
 
     <dependencies>
-        <php min-version="8.3"/>
+        <php min-version="8.4"/>
         <!--
         min-version is 32, NOT 28, because the OpenRegister dependency noted below is
         HARD (src/manifest.json lists "openregister" as a required dependency; the
@@ -181,6 +181,13 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <step>OCA\Pipelinq\Repair\RenameCollidingSchemaSlugs</step>
             <step>OCA\Pipelinq\Repair\InitializeSettings</step>
             <!--
+                After the import (which also re-applies the CRM groups): the
+                import never removes a rule the shipped block no longer has, so
+                plain `authenticated` grants an older version wrote are taken
+                out here, and the CRM groups are written again.
+            -->
+            <step>OCA\Pipelinq\Repair\DropStaleAuthenticatedGrants</step>
+            <!--
                 Right after the import that turns client.industry into a list:
                 every later step that saves a client would otherwise fail
                 validation on a client still holding an industry string.
@@ -207,6 +214,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <step>OCA\Pipelinq\Repair\BackfillLeadRelations</step>
             <!-- After the backfill: a lead on a deleted pipeline goes to the default pipeline (review F1). -->
             <step>OCA\Pipelinq\Repair\RelinkOrphanedLeads</step>
+            <!-- After BackfillLeadRelations, which fills stageEnteredAt: closed leads get wonAt / closedAt (commercial-dashboard-data). -->
+            <step>OCA\Pipelinq\Repair\BackfillLeadCloseDates</step>
             <step>OCA\Pipelinq\Repair\NormaliseCtiPhoneNumbers</step>
             <step>OCA\Pipelinq\Repair\NormaliseTicketTitle</step>
             <!-- After InitializeSettings, which imports the ticket phoneE164 property it fills (contact-moments-phone-lookup). -->
@@ -247,6 +256,17 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 that already names one is left alone.
             -->
             <step>OCA\Pipelinq\Repair\NameFormDestinations</step>
+            <!--
+                After the import: the shipped contact and partner website forms create
+                a lead instead of a ticket, only while they still equal the shipped
+                ticket defaults. A form an admin changed is left alone.
+            -->
+            <step>OCA\Pipelinq\Repair\MoveWebsiteFormsToLeads</step>
+            <!--
+                The contact a website lead brings is written to an address book of the
+                account the submit runs as; the disabled system account has none yet.
+            -->
+            <step>OCA\Pipelinq\Repair\EnsureSystemAccountAddressBook</step>
             <!--
                 Billing lines name the humaniq booking of their hours: humaniq books
                 each line once (TimeEntryRequestedEvent) and the line keeps its own
@@ -379,6 +399,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <step>OCA\Pipelinq\Repair\CreateMessagingServiceGroup</step>
             <step>OCA\Pipelinq\Repair\CreateBackgroundServiceGroup</step>
             <step>OCA\Pipelinq\Repair\CreateSalesGroup</step>
+            <step>OCA\Pipelinq\Repair\EnsureSystemAccountAddressBook</step>
         </install>
     </repair-steps>
 

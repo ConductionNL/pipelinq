@@ -16,8 +16,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
 vi.hoisted(() => {
-	globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
-	globalThis.n = (app, one, many, count, vars = {}) => globalThis.t(app, count === 1 ? one : many, vars).replace('%n', String(count))
+	globalThis.t = (app, text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
+	globalThis.n = (app, one, many, count, vars = {}) =>
+		globalThis
+			.t(app, count === 1 ? one : many, vars)
+			.replace('%n', String(count))
 })
 
 /**
@@ -31,17 +37,37 @@ function passthrough(name, tag = 'div') {
 	return {
 		name,
 		inheritAttrs: false,
-		props: ['name', 'label', 'inputLabel', 'modelValue', 'value', 'type', 'variant', 'disabled', 'steps', 'currentIndex'],
+		props: [
+			'name',
+			'label',
+			'inputLabel',
+			'modelValue',
+			'value',
+			'type',
+			'variant',
+			'disabled',
+			'steps',
+			'currentIndex',
+		],
 		emits: ['click', 'update:modelValue', 'closing', 'jump'],
 		render() {
-			const slots = Object.entries(this.$slots).map(([key, fn]) => h('div', { 'data-slot': key }, fn?.()))
-			return h(tag, { 'data-stub': name, 'data-testid': this.$attrs['data-testid'] }, slots)
+			const slots = Object.entries(this.$slots).map(([key, fn]) =>
+				h('div', { 'data-slot': key }, fn?.()),
+			)
+			return h(
+				tag,
+				{ 'data-stub': name, 'data-testid': this.$attrs['data-testid'] },
+				slots,
+			)
 		},
 	}
 }
 
 const infos = []
-vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: passthrough('CnDialog'), CnStepper: passthrough('CnStepper') }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: passthrough('CnDialog'),
+	CnStepper: passthrough('CnStepper'),
+}))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: passthrough('NcButton', 'button'),
 	NcCheckboxRadioSwitch: passthrough('NcCheckboxRadioSwitch'),
@@ -53,11 +79,17 @@ vi.mock('@nextcloud/vue', () => ({
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 vi.mock('@nextcloud/dialogs', () => ({ showInfo: (m) => infos.push(m) }))
-vi.mock('../../src/modals/MissingConsentModal.vue', () => ({ default: { name: 'MissingConsentModal', render: () => null } }))
-vi.mock('../../src/services/templatePreviewApi.js', () => ({ previewTemplate: vi.fn(), emptyVariables: vi.fn(async () => []) }))
+vi.mock('../../src/modals/MissingConsentModal.vue', () => ({
+	default: { name: 'MissingConsentModal', render: () => null },
+}))
+vi.mock('../../src/services/templatePreviewApi.js', () => ({
+	previewTemplate: vi.fn(),
+	emptyVariables: vi.fn(async () => []),
+}))
 
 const articles = await import('../../src/services/templatePreviewApi.js')
-const { default: BlastWizardDialog } = await import('../../src/dialogs/BlastWizardDialog.vue')
+const { default: BlastWizardDialog } =
+	await import('../../src/dialogs/BlastWizardDialog.vue')
 
 let compliance
 
@@ -69,7 +101,10 @@ let compliance
  */
 async function openWizard(props = {}) {
 	const router = { push: vi.fn() }
-	const w = mount(BlastWizardDialog, { props: { show: true, ...props }, global: { mocks: { t: globalThis.t, n: globalThis.n, $router: router } } })
+	const w = mount(BlastWizardDialog, {
+		props: { show: true, ...props },
+		global: { mocks: { t: globalThis.t, n: globalThis.n, $router: router } },
+	})
 	await flushPromises()
 	return { w, router }
 }
@@ -83,7 +118,14 @@ async function openWizard(props = {}) {
  * @return {object} The component.
  */
 function control(w, name, text) {
-	const found = w.findAllComponents({ name }).find((c) => c.props('label') === text || c.props('inputLabel') === text || c.text().trim() === text)
+	const found = w
+		.findAllComponents({ name })
+		.find(
+			(c) =>
+				c.props('label') === text
+				|| c.props('inputLabel') === text
+				|| c.text().trim() === text,
+		)
 	if (!found) {
 		throw new Error(`No ${name} "${text}"`)
 	}
@@ -121,11 +163,18 @@ beforeEach(() => {
 	vi.clearAllMocks()
 	compliance = { missingConsent: [] }
 	const gets = {
-		'/api/segments': { data: [{ id: 'seg1', name: 'Customers', estimatedSize: 42 }] },
+		'/api/segments': {
+			data: [{ id: 'seg1', name: 'Customers', estimatedSize: 42 }],
+		},
 		'/api/mailing-lists': { results: [{ id: 'l1', name: 'Newsletter list' }] },
 		'/api/templates': [{ id: 'tpl1', name: 'Spring mail', channel: 'email' }],
 		'/openconnector/source': { results: [{ uuid: 'src1', title: 'Mailer' }] },
-		'/pipelinq/mailTransport': { results: [{ id: 'tr1', displayName: 'SMTP', default: true }, { id: 'tr2', displayName: 'Bulk' }] },
+		'/pipelinq/mailTransport': {
+			results: [
+				{ id: 'tr1', displayName: 'SMTP', default: true },
+				{ id: 'tr2', displayName: 'Bulk' },
+			],
+		},
 	}
 	axios.get = vi.fn(async (url) => {
 		if (url.includes('/compliance')) {
@@ -148,21 +197,46 @@ describe('the blast wizard, driven on screen', () => {
 		await press(w, 'Next')
 
 		await pick(w, 'NcCheckboxRadioSwitch', 'A mailing list', 'list')
-		await pick(w, 'NcSelect', 'Mailing list', { id: 'l1', name: 'Newsletter list' })
+		await pick(w, 'NcSelect', 'Mailing list', {
+			id: 'l1',
+			name: 'Newsletter list',
+		})
 		expect(w.text()).toContain('Only confirmed subscribers receive this.')
 		await pick(w, 'NcCheckboxRadioSwitch', 'A segment', 'segment')
-		await pick(w, 'NcSelect', 'Segment', { id: 'seg1', name: 'Customers', estimatedSize: 42 })
-		expect(w.find('.blast-wizard__audience-hint').text()).toBe('Estimated audience: 42')
+		await pick(w, 'NcSelect', 'Segment', {
+			id: 'seg1',
+			name: 'Customers',
+			estimatedSize: 42,
+		})
+		expect(w.find('.blast-wizard__audience-hint').text()).toBe(
+			'Estimated audience: 42',
+		)
 		await press(w, 'Next')
 
-		await pick(w, 'NcSelect', 'Template', { id: 'tpl1', name: 'Spring mail', channel: 'email' })
+		await pick(w, 'NcSelect', 'Template', {
+			id: 'tpl1',
+			name: 'Spring mail',
+			channel: 'email',
+		})
 		expect(w.vm.selectedTemplate.id).toBe('tpl1')
 		await press(w, 'Next')
 
-		await pick(w, 'NcSelect', 'Send through', { id: 'tr2', label: 'Bulk', default: false })
-		await pick(w, 'NcSelect', 'Connector source', { id: 'src1', label: 'Mailer' })
+		await pick(w, 'NcSelect', 'Send through', {
+			id: 'tr2',
+			label: 'Bulk',
+			default: false,
+		})
+		await pick(w, 'NcSelect', 'Connector source', {
+			id: 'src1',
+			label: 'Mailer',
+		})
 		await pick(w, 'NcCheckboxRadioSwitch', 'Schedule for later', 'later')
-		await pick(w, 'NcDateTimePickerNative', 'Send at', new Date(2027, 2, 1, 9, 30))
+		await pick(
+			w,
+			'NcDateTimePickerNative',
+			'Send at',
+			new Date(2027, 2, 1, 9, 30),
+		)
 		expect(w.vm.model.scheduledFor).toBe('2027-03-01T09:30')
 		await press(w, 'Next')
 
@@ -189,7 +263,10 @@ describe('the blast wizard, driven on screen', () => {
 			abSplitPercent: 70,
 		})
 		expect(close).toHaveBeenCalledTimes(1)
-		expect(router.push).toHaveBeenCalledWith({ name: 'BlastMonitor', params: { id: 'b9' } })
+		expect(router.push).toHaveBeenCalledWith({
+			name: 'BlastMonitor',
+			params: { id: 'b9' },
+		})
 	})
 
 	it('goes back with Back, the stepper and the review Edit buttons, and sends now again', async () => {
@@ -198,11 +275,22 @@ describe('the blast wizard, driven on screen', () => {
 		await press(w, 'Next')
 		await pick(w, 'NcSelect', 'Segment', { id: 'seg1', name: 'Customers' })
 		await press(w, 'Next')
-		await pick(w, 'NcSelect', 'Template', { id: 'tpl1', name: 'Spring mail', channel: 'email' })
+		await pick(w, 'NcSelect', 'Template', {
+			id: 'tpl1',
+			name: 'Spring mail',
+			channel: 'email',
+		})
 		await press(w, 'Next')
 		await pick(w, 'NcCheckboxRadioSwitch', 'Schedule for later', 'later')
-		await pick(w, 'NcCheckboxRadioSwitch', 'Send as soon as the blast is created', 'now')
-		expect(w.findComponent({ name: 'NcDateTimePickerNative' }).exists()).toBe(false)
+		await pick(
+			w,
+			'NcCheckboxRadioSwitch',
+			'Send as soon as the blast is created',
+			'now',
+		)
+		expect(w.findComponent({ name: 'NcDateTimePickerNative' }).exists()).toBe(
+			false,
+		)
 		await press(w, 'Back')
 		expect(w.vm.step).toBe('content')
 		w.findComponent({ name: 'CnStepper' }).vm.$emit('jump', 'basics')
@@ -210,7 +298,9 @@ describe('the blast wizard, driven on screen', () => {
 		expect(w.vm.step).toBe('basics')
 		w.vm.goTo(5)
 		await flushPromises()
-		const edits = w.findAllComponents({ name: 'NcButton' }).filter((c) => c.text().trim() === 'Edit')
+		const edits = w
+			.findAllComponents({ name: 'NcButton' })
+			.filter((c) => c.text().trim() === 'Edit')
 		expect(edits.length).toBeGreaterThan(0)
 		edits[0].vm.$emit('click')
 		await flushPromises()
@@ -226,9 +316,13 @@ describe('the blast wizard, driven on screen', () => {
 		await flushPromises()
 		w.vm.goTo(5)
 		await flushPromises()
-		expect(w.find('[data-testid="blast-review-consent"]').text()).toContain('Ann')
+		expect(w.find('[data-testid="blast-review-consent"]').text()).toContain(
+			'Ann',
+		)
 		await press(w, 'Request consent')
-		expect(infos).toEqual(['A consent-request flow will be opened for the listed contacts.'])
+		expect(infos).toEqual([
+			'A consent-request flow will be opened for the listed contacts.',
+		])
 		await press(w, 'Skip and send')
 		expect(w.vm.consentChoice).toBe('skip')
 	})
@@ -242,9 +336,13 @@ describe('the blast wizard, driven on screen', () => {
 		await flushPromises()
 		w.vm.goTo(5)
 		await flushPromises()
-		axios.post.mockRejectedValueOnce({ response: { data: { error: 'Quota reached' } } })
+		axios.post.mockRejectedValueOnce({
+			response: { data: { error: 'Quota reached' } },
+		})
 		await press(w, 'Create blast')
-		expect(w.findAllComponents({ name: 'NcNoteCard' }).map((c) => c.text())).toContain('Quota reached')
+		expect(
+			w.findAllComponents({ name: 'NcNoteCard' }).map((c) => c.text()),
+		).toContain('Quota reached')
 		expect(close).not.toHaveBeenCalled()
 		await press(w, 'Cancel')
 		w.findComponent({ name: 'CnDialog' }).vm.$emit('closing')

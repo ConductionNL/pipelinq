@@ -22,7 +22,14 @@ const ADMIN = {
 	password: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
 }
 
-type Stage = { name: string; order: number; probability?: number | null; color?: string | null; isClosed?: boolean; isWon?: boolean }
+type Stage = {
+	name: string
+	order: number
+	probability?: number | null
+	color?: string | null
+	isClosed?: boolean
+	isWon?: boolean
+}
 
 let api: APIRequestContext
 const leads = new Set<string>()
@@ -51,11 +58,20 @@ async function seedPipeline(title: string, stages: Stage[]): Promise<string> {
 		data: {
 			title: `${RUN} ${title}`,
 			totalsLabel: 'EUR',
-			propertyMappings: [{ schemaSlug: 'lead', columnProperty: 'stage', totalsProperty: 'value' }],
+			propertyMappings: [
+				{
+					schemaSlug: 'lead',
+					columnProperty: 'stage',
+					totalsProperty: 'value',
+				},
+			],
 			stages,
 		},
 	})
-	expect(response.ok(), `seeding a pipeline: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`seeding a pipeline: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	pipelines.add(id)
 	return id
@@ -69,11 +85,27 @@ async function seedPipeline(title: string, stages: Stage[]): Promise<string> {
  * @param stage Its stage.
  * @return Its id.
  */
-async function seedLead(title: string, pipeline: string, stage: string, extra: Record<string, unknown> = {}): Promise<string> {
+async function seedLead(
+	title: string,
+	pipeline: string,
+	stage: string,
+	extra: Record<string, unknown> = {},
+): Promise<string> {
 	const response = await api.post(`${OR}/lead`, {
-		data: { title: `${RUN} ${title}`, pipeline, stage, status: 'open', priority: 'normal', value: 1000, ...extra },
+		data: {
+			title: `${RUN} ${title}`,
+			pipeline,
+			stage,
+			status: 'open',
+			priority: 'normal',
+			value: 1000,
+			...extra,
+		},
 	})
-	expect(response.ok(), `seeding a lead: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`seeding a lead: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	leads.add(id)
 	return id
@@ -100,9 +132,11 @@ async function read(type: string, id: string): Promise<Record<string, unknown>> 
  * @return The column.
  */
 function column(page: Page, stage: string): Locator {
-	return page
-		.locator('.kanban-column')
-		.filter({ has: page.locator('.column-title', { hasText: new RegExp(`^\\s*${stage}\\s*$`) }) })
+	return page.locator('.kanban-column').filter({
+		has: page.locator('.column-title', {
+			hasText: new RegExp(`^\\s*${stage}\\s*$`),
+		}),
+	})
 }
 
 /**
@@ -115,9 +149,13 @@ async function openBoard(page: Page, id: string): Promise<void> {
 	await gotoAppRoute(page, '/pipeline')
 	const select = page.getByTestId('pipeline-select').locator('select')
 	await expect(select).toBeVisible({ timeout: 30_000 })
-	await expect(select.locator(`option[value="${id}"]`)).toHaveCount(1, { timeout: 30_000 })
+	await expect(select.locator(`option[value="${id}"]`)).toHaveCount(1, {
+		timeout: 30_000,
+	})
 	await select.selectOption(id)
-	await expect(page.locator('.kanban-column').first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('.kanban-column').first()).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 test.beforeAll(async () => {
@@ -142,7 +180,9 @@ test.afterAll(async () => {
 test.describe('pipeline board values', () => {
 	test.describe.configure({ timeout: 150_000 })
 
-	test('a column header shows the summed value of its leads, per column', async ({ page }) => {
+	test('a column header shows the summed value of its leads, per column', async ({
+		page,
+	}) => {
 		const id = await seedPipeline('totals', [
 			{ name: 'Qualified', order: 0, probability: 40 },
 			{ name: 'Proposal', order: 1, probability: 60 },
@@ -155,13 +195,18 @@ test.describe('pipeline board values', () => {
 		await seedLead('w0', id, 'Won', { value: 50000 })
 
 		await openBoard(page, id)
-		const total = (stage: string): Locator => column(page, stage).locator('.column-value')
-		await expect(column(page, 'Qualified').getByTestId('column-count')).toHaveText(/3/, { timeout: 20_000 })
+		const total = (stage: string): Locator =>
+			column(page, stage).locator('.column-value')
+		await expect(
+			column(page, 'Qualified').getByTestId('column-count'),
+		).toHaveText(/3/, { timeout: 20_000 })
 		await expect(total('Qualified')).toHaveText('53,000')
 		await expect(total('Proposal')).toHaveText('7,500')
 	})
 
-	test('moving a lead to a stage without a probability leaves its probability alone', async ({ page }) => {
+	test('moving a lead to a stage without a probability leaves its probability alone', async ({
+		page,
+	}) => {
 		const id = await seedPipeline('keepprob', [
 			{ name: 'Fresh', order: 0, probability: 20 },
 			{ name: 'Custom Review', order: 1 },
@@ -172,14 +217,24 @@ test.describe('pipeline board values', () => {
 
 		await openBoard(page, id)
 		const card = page.locator('.pipeline-card', { hasText: title })
-		await expect(column(page, 'Fresh').locator('.pipeline-card', { hasText: title })).toHaveCount(1, { timeout: 20_000 })
+		await expect(
+			column(page, 'Fresh').locator('.pipeline-card', { hasText: title }),
+		).toHaveCount(1, { timeout: 20_000 })
 		await card.getByRole('button', { name: 'Card actions' }).click()
 		await page.getByRole('menuitem', { name: 'Move to stage' }).click()
 		const picker = page.getByRole('dialog').filter({ hasText: 'Move to stage' })
-		await picker.getByRole('button', { name: 'Custom Review', exact: true }).click()
+		await picker
+			.getByRole('button', { name: 'Custom Review', exact: true })
+			.click()
 
-		await expect(column(page, 'Custom Review').locator('.pipeline-card', { hasText: title })).toHaveCount(1, { timeout: 20_000 })
-		await expect.poll(async () => (await read('lead', lead)).stage, { timeout: 20_000 }).toBe('Custom Review')
+		await expect(
+			column(page, 'Custom Review').locator('.pipeline-card', {
+				hasText: title,
+			}),
+		).toHaveCount(1, { timeout: 20_000 })
+		await expect
+			.poll(async () => (await read('lead', lead)).stage, { timeout: 20_000 })
+			.toBe('Custom Review')
 		expect((await read('lead', lead)).probability).toBe(60)
 	})
 })

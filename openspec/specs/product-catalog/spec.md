@@ -349,8 +349,10 @@ The system MUST support bulk import and export of products via CSV to facilitate
 - GIVEN the user is on the product list page
 - WHEN they click an "Exporteren" (Export) action
 - THEN the system MUST generate a CSV file containing all products (respecting current filters)
-- AND the CSV MUST include columns: name, sku, type, unitPrice, cost, category (name), status, unit, taxRate, description
-- AND the file MUST be downloadable with a filename like `pipelinq-products-YYYY-MM-DD.csv`
+- AND the CSV MUST contain the product schema's columns (name, sku, type, unitPrice, cost, category, status, unit, taxRate, description among them), as produced by OpenRegister's export
+- AND the file MUST be downloadable with OpenRegister's export file name, `<register>_<schema>_<date>_<time>.csv` (for example `pipelinq_product_2026-12-18_101500.csv`)
+
+> Decision (coordinator, delegated by Ruben, 18 Dec 2026): the export is OpenRegister's (ADR-022). A pipelinq-only exporter would duplicate it, and a per-schema file name and column list would be new OpenRegister surface for one spec line, so the spec follows the platform export.
 
 #### Scenario: Import products from CSV
 - GIVEN the user has a CSV file with product data
@@ -387,6 +389,7 @@ The system MUST provide reporting on product performance to help sales teams und
 - AND each entry MUST show: product name, number of leads, total value in EUR
 
 #### Scenario: Product revenue with no data
+@e2e exclude covered by tests/vitest/productRevenueMount.spec.js 'says there is no product data yet when no lead has a line item, and shows no error' (vitest): with no LeadProduct line items the mounted ProductRevenue card reads 'No product data yet', lists nothing and shows no error
 - GIVEN no LeadProduct line items exist
 - WHEN the ProductRevenue widget loads
 - THEN the system MUST display "No product data yet"
@@ -576,6 +579,7 @@ retained so existing relocations and links keep resolving.
 English text SHALL say VAT, never BTW. The `vatClass` options SHALL show the rate after the class name ("High (21%)", "Low (9%)", "Zero (0%)", "Exempt"). An administrator SHALL set the rate per class on the pipelinq admin settings page, stored as the `vat_rates` setting. The POS catalogue SHALL price with the configured rate, and the product form labels SHALL follow it. Price descriptions SHALL refer to the reporting currency instead of naming EUR.
 
 #### Scenario: A changed rate reaches the catalogue
+@e2e exclude covered by VatRatesTest::testTheCatalogueUsesTheConfiguredRate (phpunit): with vat_rates high 19 stored, btwClassToRate('high') answers 19.
 
 - GIVEN an administrator set the high rate to 19
 - WHEN the catalogue resolves a product of class high
@@ -702,6 +706,7 @@ Rows: shillinq `inv-catalog` (provider row: a product catalogue with attributes 
 - THEN the product page lists both variants, S at 25.00 and M at 27.50
 
 #### Scenario: The same combination twice is refused
+@e2e exclude covered by ProductVariantGuardTest::testASecondSizeSIsRefusedNamingIt (phpunit): an update adding a second Maat S variant stops the save with the message naming Maat S.
 - GIVEN the variant "Maat S" exists on "Werkshirt"
 - WHEN the user adds another variant for size S
 - THEN the save is refused with a message naming "Maat S" and no second variant is stored

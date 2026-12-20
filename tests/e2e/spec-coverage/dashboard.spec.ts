@@ -240,12 +240,39 @@ test('KPI cards show empty state when no data', async ({ page }) => {
 })
 
 // @e2e openspec/specs/dashboard/spec.md#manual-refresh-button
-test('dashboard has refresh button', async ({ page }) => {
-	await page.goto('/apps/pipelinq/')
-	// Header renders without error (landing = Sales overview).
-	await expect(
-		page.getByRole('heading', { name: 'Sales overview' }).first(),
-	).toBeVisible({ timeout: 15000 })
+test('the refresh button reads the dashboard data again', async ({ page }) => {
+	// Let the first load finish, so a read after the click can only come from it.
+	// Wait for its own responses: the SPA keeps background XHR alive, so a
+	// load-state wait for an idle network never settles (ADR-074 rule 4).
+	const firstLoad = [
+		/\/apps\/pipelinq\/api\/worklist\/mine/,
+		/\/apps\/pipelinq\/api\/analytics\/overview/,
+	].map((pattern) =>
+		page.waitForResponse((response) => pattern.test(response.url()), {
+			timeout: 30000,
+		}),
+	)
+	await gotoOperational(page)
+	const refresh = page
+		.locator('#content-vue')
+		.getByRole('button', { name: 'Refresh', exact: true })
+	await expect(refresh).toBeVisible({ timeout: 30000 })
+	await Promise.all(firstLoad)
+
+	// The assigned items, the analytics and the OpenRegister counts and lists
+	// are the data the cards and panels show; each must be asked for again.
+	const reads = [
+		/\/apps\/pipelinq\/api\/worklist\/mine/,
+		/\/apps\/pipelinq\/api\/analytics\/overview/,
+		/\/apps\/openregister\/api\/v1\/objects\/counts/,
+		/\/apps\/openregister\/api\/v1\/objects\/pipelinq\//,
+	].map((pattern) =>
+		page.waitForRequest((request) => pattern.test(request.url()), {
+			timeout: 15000,
+		}),
+	)
+	await refresh.click()
+	await Promise.all(reads)
 })
 
 // @e2e openspec/specs/dashboard/spec.md#widget-placement-in-dashboard-layout
@@ -272,7 +299,10 @@ test('dashboard shows no-requests empty state', async ({ page }) => {
 	// Inside the app content: page-wide, the "0" matched the first hidden
 	// header notification ("10 minutes ago") whenever the user had one.
 	await expect(
-		page.locator('#content-vue').getByText(/No requests yet|No items found|0/).first(),
+		page
+			.locator('#content-vue')
+			.getByText(/No requests yet|No items found|0/)
+			.first(),
 	).toBeVisible({ timeout: 15000 })
 })
 
@@ -311,7 +341,9 @@ test('dashboard client overview links to all clients', async ({ page }) => {
 	await gotoOperational(page)
 	const overview = page.getByRole('group', { name: 'client-overview' })
 	await expect(overview).toBeVisible({ timeout: 15000 })
-	await expect(overview.getByText('View all clients').first()).toBeVisible({ timeout: 15000 })
+	await expect(overview.getByText('View all clients').first()).toBeVisible({
+		timeout: 15000,
+	})
 })
 
 // @e2e openspec/specs/dashboard/spec.md#interactive-element-accessibility
@@ -335,18 +367,51 @@ test('dashboard loads without unhandled errors', async ({ page }) => {
 })
 
 // @e2e openspec/specs/dashboard/spec.md#widget-grid-responsiveness
+test('at a narrow width the widgets stack and nothing runs off the page', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 480, height: 900 })
+	await gotoOperational(page)
+	const content = page.locator('#content-vue')
+	const headings = ['Requests by Status', 'My Work', 'Client Overview'].map(
+		(name) => content.getByRole('heading', { name }).first(),
+	)
+	for (const heading of headings) {
+		await expect(heading).toBeVisible({ timeout: 15000 })
+	}
+
+	// Stacked: each widget heading sits below the previous one, none beside it.
+	const boxes = []
+	for (const heading of headings) {
+		boxes.push(await heading.boundingBox())
+	}
+	for (let i = 1; i < boxes.length; i++) {
+		expect(
+			boxes[i].y,
+			`widget ${i} starts below widget ${i - 1}`,
+		).toBeGreaterThan(boxes[i - 1].y + boxes[i - 1].height)
+	}
+
+	// Readable: no widget heading is pushed past the right edge of the viewport,
+	// and the page itself does not scroll sideways.
+	for (const box of boxes) {
+		expect(box.x + box.width).toBeLessThanOrEqual(480)
+	}
+	const overflow = await page.evaluate(
+		() =>
+			document.documentElement.scrollWidth
+			- document.documentElement.clientWidth,
+	)
+	expect(overflow).toBeLessThanOrEqual(0)
+})
+
 test('dashboard navigation items visible', async ({ page }) => {
 	await page.goto('/apps/pipelinq/')
 	const nav = page.locator('#app-navigation-vue')
 	await expect(nav).toBeVisible({ timeout: 15000 })
-	// After the IA restructure the landing dashboards are split into two
-	// top-level entries (the generic "Dashboard" entry was removed). The
-	// commercial one is labelled "Sales" — see the relabel recorded in
-	// src/menu-layout.json#_removalsNote. Assert both are present as nav
-	// entries.
-	// Since #1684 the shell routes on history, so these leaves render path
-	// hrefs (`/apps/pipelinq/`, `/apps/pipelinq/operational`) rather than hash
-	// ones.
+	// The landing dashboards are two top-level entries, "Sales" (commercial,
+	// src/menu-layout.json#_removalsNote) and "Operational". The shell routes
+	// on history, so the leaves render path hrefs.
 	await expect(
 		nav
 			.locator('a.app-navigation-entry-link[href$="/apps/pipelinq/"]')
@@ -593,7 +658,10 @@ test.describe('Navi widget', () => {
 
 		// The widget's manifest title is the chrome the grid paints around it.
 		await expect(
-			page.locator('#content-vue').getByText(/^(Ask Navi|Vraag het Navi)$/).first(),
+			page
+				.locator('#content-vue')
+				.getByText(/^(Ask Navi|Vraag het Navi)$/)
+				.first(),
 		).toBeVisible({ timeout: 20000 })
 	})
 
@@ -725,7 +793,9 @@ test('Analytics: the cross-module KPIs are fetched from /api/analytics/overview 
 	await expect(content.getByText('Lead conversion').first()).toBeVisible({
 		timeout: 20000,
 	})
-	await expect(content.getByText('Average request turnaround').first()).toBeVisible()
+	await expect(
+		content.getByText('Average request turnaround').first(),
+	).toBeVisible()
 	await expect(content.getByRole('region', { name: 'Contacts' })).toBeVisible()
 
 	// POPULATED, not merely labelled: CnStatWidget swaps the value for
@@ -981,9 +1051,9 @@ test('Report Export: the card shows one line and a CSV and a PDF button', async 
 	await openOperationalInteractive(page)
 	const panel = await reportExportPanel(page)
 
-	await expect(
-		panel.locator('.report-export__text'),
-	).toHaveText(/Export these figures for the chosen period\.|Exporteer deze cijfers voor de gekozen periode\./)
+	await expect(panel.locator('.report-export__text')).toHaveText(
+		/Export these figures for the chosen period\.|Exporteer deze cijfers voor de gekozen periode\./,
+	)
 	const buttons = panel.locator('.report-export__buttons').getByRole('button')
 	await expect(buttons).toHaveCount(2)
 	await expect(buttons.nth(0)).toHaveText(/CSV/)
@@ -1000,7 +1070,9 @@ test('Report Export: CSV downloads the overview figures for the chosen period', 
 	const panel = await reportExportPanel(page)
 
 	const overview = page.waitForResponse(
-		(res) => res.url().includes('/apps/pipelinq/api/analytics/overview') && res.request().method() === 'GET',
+		(res) =>
+			res.url().includes('/apps/pipelinq/api/analytics/overview')
+			&& res.request().method() === 'GET',
 	)
 	const [download] = await Promise.all([
 		page.waitForEvent('download', { timeout: 20000 }),
@@ -1029,13 +1101,19 @@ test('Report Export: PDF opens the browser print dialog', async ({ page }) => {
 	const panel = await reportExportPanel(page)
 
 	await page.evaluate(() => {
-		const w = window as unknown as { __printed: number, print: () => void }
+		const w = window as unknown as { __printed: number; print: () => void }
 		w.__printed = 0
-		w.print = () => { w.__printed += 1 }
+		w.print = () => {
+			w.__printed += 1
+		}
 	})
 	await panel.getByRole('button', { name: /PDF/ }).click()
 	await expect
-		.poll(() => page.evaluate(() => (window as unknown as { __printed: number }).__printed))
+		.poll(() =>
+			page.evaluate(
+				() => (window as unknown as { __printed: number }).__printed,
+			),
+		)
 		.toBe(1)
 	// The export is the browser's own: no export route of the app is called.
 	expect(
@@ -1085,9 +1163,11 @@ test('Report Export: both exports are reached and used from the keyboard', async
 	const pdf = panel.getByRole('button', { name: /PDF/ })
 
 	await page.evaluate(() => {
-		const w = window as unknown as { __printed: number, print: () => void }
+		const w = window as unknown as { __printed: number; print: () => void }
 		w.__printed = 0
-		w.print = () => { w.__printed += 1 }
+		w.print = () => {
+			w.__printed += 1
+		}
 	})
 
 	// Tab goes from CSV to PDF and on out of the card: focus is not trapped.
@@ -1109,7 +1189,11 @@ test('Report Export: both exports are reached and used from the keyboard', async
 	await pdf.focus()
 	await page.keyboard.press('Space')
 	await expect
-		.poll(() => page.evaluate(() => (window as unknown as { __printed: number }).__printed))
+		.poll(() =>
+			page.evaluate(
+				() => (window as unknown as { __printed: number }).__printed,
+			),
+		)
 		.toBe(1)
 })
 

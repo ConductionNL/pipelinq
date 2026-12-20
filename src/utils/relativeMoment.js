@@ -22,8 +22,12 @@ export function relativeMoment(value, now = new Date()) {
 		return String(value)
 	}
 	const language = getLanguage() || undefined
-	const time = date.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' })
-	const startOf = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+	const time = date.toLocaleTimeString(language, {
+		hour: '2-digit',
+		minute: '2-digit',
+	})
+	const startOf = (d) =>
+		new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
 	const days = Math.round((startOf(now) - startOf(date)) / 86400000)
 	if (days === 0) {
 		return t('pipelinq', 'today {time}', { time })
@@ -31,5 +35,15 @@ export function relativeMoment(value, now = new Date()) {
 	if (days === 1) {
 		return t('pipelinq', 'yesterday {time}', { time })
 	}
-	return date.toLocaleDateString(language, { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '') + ', ' + time
+	return (
+		date
+			.toLocaleDateString(language, {
+				day: 'numeric',
+				month: 'short',
+				year: 'numeric',
+			})
+			.replace('.', '')
+		+ ', '
+		+ time
+	)
 }

@@ -92,7 +92,8 @@ export default {
 			const seed = {}
 			for (const field of ['name', 'role', 'email', 'phone']) {
 				const value = this.values?.[field]
-				if (typeof value === 'string' && value.trim() !== '') seed[field] = value
+				if (typeof value === 'string' && value.trim() !== '')
+					seed[field] = value
 			}
 			if (this.name) seed.name = this.name
 			if (this.client) seed.client = this.client
@@ -119,7 +120,9 @@ export default {
 					if (this.values || this.openAfterCreate) {
 						// Opened on its own (Paste or scan, or a page header): no form waits for it.
 						this.$emit('close')
-						this.$router?.push({ name: 'ContactDetail', params: { id } })?.catch?.(() => {})
+						this.$router
+							?.push({ name: 'ContactDetail', params: { id } })
+							?.catch?.(() => {})
 					}
 					return
 				}

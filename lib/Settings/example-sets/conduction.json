@@ -1,6 +1,6 @@
 {
 	"set": "conduction",
-	"$comment": "pipelinq's part of the Conduction example set: Conduction's clients for the dashboard on cloud.conduction.nl (board conduction/LpToday) and the two client portals that share this one client list, Mijn Conduction (boards conduction/Pt*) and Mijn commonground.nu (boards commonground/Pt*). Nine organisations from OpenRegister's cast are clients, each with its segment as the boards print it (Gemeente Zuiddrecht: Common Ground+ · SLA Plus; Gemeente Delft: Common Ground+ · SLA Basis; Hoeksche Waard: ConNext · support; Veldhuis Engineering: ConNext · Support light; Gemeente Noorderwaard: commonground.nu · pakket Gemeente), with their contact persons (Zuiddrecht's six, Fatima el Idrissi the main contact; Bram Koster at Veldhuis; Sanne de Vries at Noorderwaard). Consultant Noor de Vries owns Zuiddrecht, Delft and Hoeksche Waard, account manager Fenna Smit the others, Joris Bakker Noorderwaard. Contracts and service levels: CON-2024-031 for Zuiddrecht (4.840 euro a month to 31 December 2027) under SLA Plus; Delft under SLA Basis; Veldhuis on Support light (390 euro a month, eight hours); Noorderwaard on pakket Gemeente (420 licences at 3 euro plus 2 TB storage, 1.340 euro a month). Tickets carry the boards' references: Zuiddrecht has three open (T-2026-0871 waits on the client, T-2026-0866 is in progress, T-2026-0859 is new) of 44, the other 41 resolved (the drawn four here, 37 earlier ones in conduction.d); Veldhuis has two open, Noorderwaard four open and one closed. Contact moments: Zuiddrecht's 42 (the four PqCustomer draws, the seven messages of PtMessages, 31 earlier ones in conduction.d). LpToday's Mijn leads are Noor's four open leads in the pipeline Uitbreidingen bij klanten, each with its next step as a task: Uitbreiding met Decidiq (Zuiddrecht, Offerte, 24.000 euro; PqCustomer's Traject card, with Noor's task to send the quote by Monday), Learniq voor 640 medewerkers (Delft, Intake, 18.500 euro), Filinq naast OpenCatalogi (Hoeksche Waard, Aanvraag ontvangen, 9.800 euro) and Dossiq naar 120 gebruikers (Veldhuis, Akkoord en inrichting, 6.400 euro): 58.700 euro open, 24.290 weighted by the stage probabilities. Ticket categories are the apps a client reports on, open to clients in the portal. appConfig makes Team Dienstverlening the CRM group and keeps the setup wizard, the tour and the support note (show_support_note false) out of the way. manifest_delta gives a services company its own words instead of the municipal ones (boards conduction/Shell and PqCustomer): Tickets for Vragen en meldingen, Klanten for Inwoners en bedrijven, Organisaties, Contactpersonen in the menu, and the client list without the Gemeente column. Days are offsets from the boards' day.",
+	"$comment": "pipelinq's part of the Conduction example set: Conduction's clients for the dashboard on cloud.conduction.nl (board conduction/LpToday) and the two client portals that share this one client list, Mijn Conduction (boards conduction/Pt*) and Mijn commonground.nu (boards commonground/Pt*). Nine organisations from OpenRegister's cast are clients, each with its segment as the boards print it (Gemeente Zuiddrecht: Common Ground+ · SLA Plus; Gemeente Delft: Common Ground+ · SLA Basis; Hoeksche Waard: ConNext · support; Veldhuis Engineering: ConNext · Support light; Gemeente Noorderwaard: commonground.nu · pakket Gemeente), with their contact persons (Zuiddrecht's six, Fatima el Idrissi the main contact; Bram Koster at Veldhuis; Sanne de Vries at Noorderwaard). Consultant Noor de Vries owns Zuiddrecht, Delft and Hoeksche Waard, account manager Fenna Smit the others, Joris Bakker Noorderwaard. Contracts and service levels: CON-2024-031 for Zuiddrecht (4.840 euro a month to 31 December 2027) under SLA Plus; Delft under SLA Basis; Veldhuis on Support light (390 euro a month, eight hours); Noorderwaard on pakket Gemeente (420 licences at 3 euro plus 2 TB storage, 1.340 euro a month). Tickets carry the boards' references: Zuiddrecht has three open (T-2026-0871 waits on the client, T-2026-0866 is in progress, T-2026-0859 is new) of 44, the other 41 resolved (the drawn four here, 37 earlier ones in conduction.d); Veldhuis has two open, Noorderwaard four open and one closed. Contact moments: Zuiddrecht's 42 (the four PqCustomer draws, the seven messages of PtMessages, 31 earlier ones in conduction.d). LpToday's Mijn leads are Noor's four open leads in the pipeline Uitbreidingen bij klanten, each with its next step as a task: Uitbreiding met Decidiq (Zuiddrecht, Offerte, 24.000 euro; PqCustomer's Traject card, with Noor's task to send the quote by Monday), Learniq voor 640 medewerkers (Delft, Intake, 18.500 euro), Filinq naast OpenCatalogi (Hoeksche Waard, Aanvraag ontvangen, 9.800 euro) and Dossiq naar 120 gebruikers (Veldhuis, Akkoord en inrichting, 6.400 euro): 58.700 euro open, 24.290 weighted by the stage probabilities. Ticket categories are the apps a client reports on, open to clients in the portal. appConfig makes Team Dienstverlening the CRM group and keeps the setup wizard, the tour and the support note (show_support_note false) out of the way. manifest_delta gives a services company its own words instead of the municipal ones (boards conduction/Shell and PqCustomer): Tickets for Vragen en meldingen, Klanten for Inwoners en bedrijven, Organisaties, Contactpersonen in the menu, and the client list without the Gemeente column. Each portal client carries its portal team (portalTeam, board conduction/PtHome 'Je team bij Conduction'): Noor's clients read Noor de Vries (je consultant), Fenna Smit (accountmanager) and Conduction support, Fenna's clients Fenna Smit and Conduction support. Days are offsets from the boards' day.",
 	"appConfig": [
 		{
 			"key": "crm_group",
@@ -186,6 +186,7 @@
 				"type": "organization",
 				"legalForm": "overheid",
 				"customerNumber": "{{cast:zuiddrecht.identifier}}",
+				"customerSince": "{{cast:zuiddrecht.relationSince}}",
 				"email": "{{cast:zuiddrecht.email}}",
 				"website": "https://{{cast:zuiddrecht.website}}",
 				"address": "{{cast:zuiddrecht.address.street}} {{cast:zuiddrecht.address.number}}, {{cast:zuiddrecht.address.postcode}} {{cast:zuiddrecht.address.city}}",
@@ -196,12 +197,33 @@
 				"lifecycleStage": "customer",
 				"accountStatus": "active",
 				"segment": "Common Ground+ · SLA Plus",
+				"portal": "mijn-conduction",
 				"preferredChannel": "email",
 				"language": "nl",
 				"correspondenceLanguage": "nl",
 				"description": "Gemeente met 92.000 inwoners. Omgeving zuiddrecht.conduction.cloud met zeven apps van Conduction, gehost door Conduction.",
 				"industry": [
 					"Overheid"
+				],
+				"portalTeam": [
+					{
+						"name": "Noor de Vries",
+						"role": "Je consultant",
+						"actionLabel": "Plan een gesprek",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Fenna Smit",
+						"role": "Accountmanager",
+						"actionLabel": "Stuur een bericht",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Conduction support",
+						"role": "Eerste lijn",
+						"actionLabel": "Nieuw ticket",
+						"actionHref": "/aanvragen"
+					}
 				]
 			}
 		},
@@ -215,6 +237,7 @@
 				"type": "organization",
 				"legalForm": "overheid",
 				"customerNumber": "{{cast:delft.identifier}}",
+				"customerSince": "{{cast:delft.relationSince}}",
 				"email": "{{cast:delft.email}}",
 				"website": "https://{{cast:delft.website}}",
 				"address": "{{cast:delft.address.street}} {{cast:delft.address.number}}, {{cast:delft.address.postcode}} {{cast:delft.address.city}}",
@@ -225,12 +248,33 @@
 				"lifecycleStage": "customer",
 				"accountStatus": "active",
 				"segment": "Common Ground+ · SLA Basis",
+				"portal": "mijn-conduction",
 				"preferredChannel": "email",
 				"language": "nl",
 				"correspondenceLanguage": "nl",
 				"description": "Gemeente. Omgeving gehost door Conduction.",
 				"industry": [
 					"Overheid"
+				],
+				"portalTeam": [
+					{
+						"name": "Noor de Vries",
+						"role": "Je consultant",
+						"actionLabel": "Plan een gesprek",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Fenna Smit",
+						"role": "Accountmanager",
+						"actionLabel": "Stuur een bericht",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Conduction support",
+						"role": "Eerste lijn",
+						"actionLabel": "Nieuw ticket",
+						"actionHref": "/aanvragen"
+					}
 				]
 			}
 		},
@@ -244,6 +288,7 @@
 				"type": "organization",
 				"legalForm": "overheid",
 				"customerNumber": "{{cast:hoekschewaard.identifier}}",
+				"customerSince": "{{cast:hoekschewaard.relationSince}}",
 				"email": "{{cast:hoekschewaard.email}}",
 				"website": "https://{{cast:hoekschewaard.website}}",
 				"address": "{{cast:hoekschewaard.address.street}} {{cast:hoekschewaard.address.number}}, {{cast:hoekschewaard.address.postcode}} {{cast:hoekschewaard.address.city}}",
@@ -254,12 +299,33 @@
 				"lifecycleStage": "customer",
 				"accountStatus": "active",
 				"segment": "ConNext · support",
+				"portal": "mijn-conduction",
 				"preferredChannel": "email",
 				"language": "nl",
 				"correspondenceLanguage": "nl",
 				"description": "Gemeente. Gebruikt ConNext met support van Conduction.",
 				"industry": [
 					"Overheid"
+				],
+				"portalTeam": [
+					{
+						"name": "Noor de Vries",
+						"role": "Je consultant",
+						"actionLabel": "Plan een gesprek",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Fenna Smit",
+						"role": "Accountmanager",
+						"actionLabel": "Stuur een bericht",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Conduction support",
+						"role": "Eerste lijn",
+						"actionLabel": "Nieuw ticket",
+						"actionHref": "/aanvragen"
+					}
 				]
 			}
 		},
@@ -273,6 +339,7 @@
 				"type": "organization",
 				"legalForm": "bv",
 				"customerNumber": "{{cast:veldhuis.identifier}}",
+				"customerSince": "{{cast:veldhuis.relationSince}}",
 				"email": "{{cast:veldhuis.email}}",
 				"website": "https://{{cast:veldhuis.website}}",
 				"address": "{{cast:veldhuis.address.street}} {{cast:veldhuis.address.number}}, {{cast:veldhuis.address.postcode}} {{cast:veldhuis.address.city}}",
@@ -283,6 +350,7 @@
 				"lifecycleStage": "customer",
 				"accountStatus": "active",
 				"segment": "ConNext · Support light",
+				"portal": "mijn-conduction",
 				"preferredChannel": "email",
 				"language": "nl",
 				"correspondenceLanguage": "nl",
@@ -291,7 +359,21 @@
 				"industry": [
 					"Techniek"
 				],
-				"source": "app store"
+				"source": "app store",
+				"portalTeam": [
+					{
+						"name": "Fenna Smit",
+						"role": "Je accountmanager",
+						"actionLabel": "Stuur een bericht",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Conduction support",
+						"role": "Eerste lijn",
+						"actionLabel": "Nieuw ticket",
+						"actionHref": "/aanvragen"
+					}
+				]
 			}
 		},
 		{
@@ -304,6 +386,7 @@
 				"type": "organization",
 				"legalForm": "overheid",
 				"customerNumber": "{{cast:westerhaven.identifier}}",
+				"customerSince": "{{cast:westerhaven.relationSince}}",
 				"email": "{{cast:westerhaven.email}}",
 				"website": "https://{{cast:westerhaven.website}}",
 				"address": "{{cast:westerhaven.address.street}} {{cast:westerhaven.address.number}}, {{cast:westerhaven.address.postcode}} {{cast:westerhaven.address.city}}",
@@ -314,12 +397,27 @@
 				"lifecycleStage": "customer",
 				"accountStatus": "active",
 				"segment": "Common Ground+ · SLA Basis",
+				"portal": "mijn-conduction",
 				"preferredChannel": "email",
 				"language": "nl",
 				"correspondenceLanguage": "nl",
 				"description": "Gemeente. Omgeving westerhaven.conduction.cloud.",
 				"industry": [
 					"Overheid"
+				],
+				"portalTeam": [
+					{
+						"name": "Fenna Smit",
+						"role": "Je accountmanager",
+						"actionLabel": "Stuur een bericht",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Conduction support",
+						"role": "Eerste lijn",
+						"actionLabel": "Nieuw ticket",
+						"actionHref": "/aanvragen"
+					}
 				]
 			}
 		},
@@ -333,6 +431,7 @@
 				"type": "organization",
 				"legalForm": "overheid",
 				"customerNumber": "{{cast:rijnmonden.identifier}}",
+				"customerSince": "{{cast:rijnmonden.relationSince}}",
 				"email": "{{cast:rijnmonden.email}}",
 				"website": "https://{{cast:rijnmonden.website}}",
 				"address": "{{cast:rijnmonden.address.street}} {{cast:rijnmonden.address.number}}, {{cast:rijnmonden.address.postcode}} {{cast:rijnmonden.address.city}}",
@@ -343,12 +442,27 @@
 				"lifecycleStage": "customer",
 				"accountStatus": "active",
 				"segment": "Common Ground+ · SLA Basis",
+				"portal": "mijn-conduction",
 				"preferredChannel": "email",
 				"language": "nl",
 				"correspondenceLanguage": "nl",
 				"description": "Waterschap. Omgeving rijnmonden.conduction.cloud met een testomgeving.",
 				"industry": [
 					"Overheid"
+				],
+				"portalTeam": [
+					{
+						"name": "Fenna Smit",
+						"role": "Je accountmanager",
+						"actionLabel": "Stuur een bericht",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Conduction support",
+						"role": "Eerste lijn",
+						"actionLabel": "Nieuw ticket",
+						"actionHref": "/aanvragen"
+					}
 				]
 			}
 		},
@@ -362,6 +476,7 @@
 				"type": "organization",
 				"legalForm": "overheid",
 				"customerNumber": "{{cast:zuidrand.identifier}}",
+				"customerSince": "{{cast:zuidrand.relationSince}}",
 				"email": "{{cast:zuidrand.email}}",
 				"website": "https://{{cast:zuidrand.website}}",
 				"address": "{{cast:zuidrand.address.street}} {{cast:zuidrand.address.number}}, {{cast:zuidrand.address.postcode}} {{cast:zuidrand.address.city}}",
@@ -372,12 +487,27 @@
 				"lifecycleStage": "customer",
 				"accountStatus": "active",
 				"segment": "Common Ground+ · SLA Basis",
+				"portal": "mijn-conduction",
 				"preferredChannel": "email",
 				"language": "nl",
 				"correspondenceLanguage": "nl",
 				"description": "Omgevingsdienst. Omgeving odzuidrand.conduction.cloud.",
 				"industry": [
 					"Overheid"
+				],
+				"portalTeam": [
+					{
+						"name": "Fenna Smit",
+						"role": "Je accountmanager",
+						"actionLabel": "Stuur een bericht",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Conduction support",
+						"role": "Eerste lijn",
+						"actionLabel": "Nieuw ticket",
+						"actionHref": "/aanvragen"
+					}
 				]
 			}
 		},
@@ -391,6 +521,7 @@
 				"type": "organization",
 				"legalForm": "overheid",
 				"customerNumber": "{{cast:dedelta.identifier}}",
+				"customerSince": "{{cast:dedelta.relationSince}}",
 				"email": "{{cast:dedelta.email}}",
 				"website": "https://{{cast:dedelta.website}}",
 				"address": "{{cast:dedelta.address.street}} {{cast:dedelta.address.number}}, {{cast:dedelta.address.postcode}} {{cast:dedelta.address.city}}",
@@ -401,12 +532,27 @@
 				"lifecycleStage": "customer",
 				"accountStatus": "active",
 				"segment": "Common Ground+ · SLA Basis",
+				"portal": "mijn-conduction",
 				"preferredChannel": "email",
 				"language": "nl",
 				"correspondenceLanguage": "nl",
 				"description": "Gemeente. Omgeving dedelta.conduction.cloud.",
 				"industry": [
 					"Overheid"
+				],
+				"portalTeam": [
+					{
+						"name": "Fenna Smit",
+						"role": "Je accountmanager",
+						"actionLabel": "Stuur een bericht",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Conduction support",
+						"role": "Eerste lijn",
+						"actionLabel": "Nieuw ticket",
+						"actionHref": "/aanvragen"
+					}
 				]
 			}
 		},
@@ -420,6 +566,7 @@
 				"type": "organization",
 				"legalForm": "overheid",
 				"customerNumber": "{{cast:noorderwaard.identifier}}",
+				"customerSince": "{{cast:noorderwaard.relationSince}}",
 				"email": "{{cast:noorderwaard.email}}",
 				"website": "https://{{cast:noorderwaard.website}}",
 				"address": "{{cast:noorderwaard.address.street}} {{cast:noorderwaard.address.number}}, {{cast:noorderwaard.address.postcode}} {{cast:noorderwaard.address.city}}",
@@ -430,6 +577,7 @@
 				"lifecycleStage": "customer",
 				"accountStatus": "active",
 				"segment": "commonground.nu · pakket Gemeente",
+				"portal": "mijn-commonground",
 				"preferredChannel": "email",
 				"language": "nl",
 				"correspondenceLanguage": "nl",
@@ -1139,6 +1287,7 @@
 				"channel": "portal",
 				"client": "{{object:cd-client-zuiddrecht.id}}",
 				"occurredAt": "{{datetime:-3 11:20}}",
+				"firstResponseAt": "{{datetime:-3 12:05}}",
 				"description": "Sinds vanochtend blijven nieuwe Woo-besluiten op \"indexeren\" staan. Publiceren lukt, maar ze verschijnen niet in de zoekresultaten. Het gaat om zeven documenten.",
 				"contact": "{{object:cd-contact-fatima.id}}",
 				"assignee": "{{cast:jules.uid}}",
@@ -1156,7 +1305,42 @@
 						"createdAt": "{{datetime:-1 16:12}}"
 					}
 				],
-				"customerMessage": "Klopt het dat de PDF van 410 MB nieuw is en gescand? Dan maken we er een doorzoekbare versie van voordat hij de index in gaat. Dat kost een paar minuten per bestand. Als je akkoord bent, zet ik dat als vaste stap aan voor alle scans."
+				"customerMessage": "Klopt het dat de PDF van 410 MB nieuw is en gescand? Dan maken we er een doorzoekbare versie van voordat hij de index in gaat. Dat kost een paar minuten per bestand. Als je akkoord bent, zet ik dat als vaste stap aan voor alle scans.",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-plus.id}}",
+					"startedAt": "{{datetime:-3 11:20}}",
+					"pausedAt": "{{datetime:-1 09:00}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-3 15:20}}",
+							"startedAt": "{{datetime:-3 11:20}}",
+							"status": "met",
+							"consumedPercentage": 40
+						},
+						{
+							"kind": "resolution",
+							"duration": "P2D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:1 11:20}}",
+							"startedAt": "{{datetime:-3 11:20}}",
+							"status": "on-track",
+							"consumedPercentage": 60
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "resolution",
+					"duration": "P2D",
+					"progress": 60,
+					"paused": true,
+					"state": "on-track"
+				}
 			}
 		},
 		{
@@ -1173,6 +1357,7 @@
 				"channel": "portal",
 				"client": "{{object:cd-client-zuiddrecht.id}}",
 				"occurredAt": "{{datetime:-1 14:30}}",
+				"firstResponseAt": "{{datetime:-1 14:55}}",
 				"description": "Sinds gisteren middag geeft de koppeling met het zaaksysteem af en toe een 502. Nieuwe zaken komen dan niet door.",
 				"contact": "{{object:cd-contact-bramkok.id}}",
 				"assignee": "{{cast:sam.uid}}",
@@ -1183,7 +1368,41 @@
 						"createdAt": "{{datetime:0 09:40}}"
 					}
 				],
-				"customerMessage": "We zien de 502 bij drukte op de koppeling. Ik test vandaag een ruimere time-out op acceptatie en laat je morgen weten of het werkt."
+				"customerMessage": "We zien de 502 bij drukte op de koppeling. Ik test vandaag een ruimere time-out op acceptatie en laat je morgen weten of het werkt.",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-plus.id}}",
+					"startedAt": "{{datetime:-1 14:30}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-1 18:30}}",
+							"startedAt": "{{datetime:-1 14:30}}",
+							"status": "met",
+							"consumedPercentage": 35
+						},
+						{
+							"kind": "resolution",
+							"duration": "P2D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:1 14:30}}",
+							"startedAt": "{{datetime:-1 14:30}}",
+							"status": "at-risk",
+							"consumedPercentage": 75
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "resolution",
+					"duration": "P2D",
+					"progress": 75,
+					"paused": false,
+					"state": "at-risk"
+				}
 			}
 		},
 		{
@@ -1202,7 +1421,41 @@
 				"occurredAt": "{{datetime:0 08:55}}",
 				"description": "Het documentenregister groeit sneller dan gedacht. Kunnen we 250 GB extra opslag krijgen, en wat kost dat?",
 				"contact": "{{object:cd-contact-fatima.id}}",
-				"slaDeadline": "{{datetime:0 12:55}}"
+				"slaDeadline": "{{datetime:0 12:55}}",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-plus.id}}",
+					"startedAt": "{{datetime:0 08:55}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:0 12:55}}",
+							"startedAt": "{{datetime:0 08:55}}",
+							"status": "on-track",
+							"consumedPercentage": 30
+						},
+						{
+							"kind": "resolution",
+							"duration": "P2D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:2 08:55}}",
+							"startedAt": "{{datetime:0 08:55}}",
+							"status": "on-track",
+							"consumedPercentage": 5
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "resolution",
+					"duration": "P2D",
+					"progress": 5,
+					"paused": false,
+					"state": "on-track"
+				}
 			}
 		},
 		{
@@ -1219,6 +1472,8 @@
 				"channel": "portal",
 				"client": "{{object:cd-client-zuiddrecht.id}}",
 				"occurredAt": "{{datetime:-4 09:10}}",
+				"firstResponseAt": "{{datetime:-4 09:40}}",
+				"satisfaction": 5,
 				"description": "Een nieuwe collega van Burgerzaken ziet geen zaken. Haar account staat wel in de groep.",
 				"contact": "{{object:cd-contact-bramkok.id}}",
 				"assignee": "{{cast:jules.uid}}",
@@ -1246,6 +1501,8 @@
 				"channel": "portal",
 				"client": "{{object:cd-client-zuiddrecht.id}}",
 				"occurredAt": "{{datetime:-9 10:00}}",
+				"firstResponseAt": "{{datetime:-9 10:45}}",
+				"satisfaction": 4,
 				"description": "Voor het jaarverslag willen we alle Woo-besluiten van 2025 in één bestand.",
 				"contact": "{{object:cd-contact-fatima.id}}",
 				"assignee": "{{cast:noor.uid}}",
@@ -1273,6 +1530,8 @@
 				"channel": "portal",
 				"client": "{{object:cd-client-zuiddrecht.id}}",
 				"occurredAt": "{{datetime:-10 08:40}}",
+				"firstResponseAt": "{{datetime:-10 09:20}}",
+				"satisfaction": 4,
 				"description": "Na de update van gisteravond staat het oude logo weer op de inlogpagina.",
 				"contact": "{{object:cd-contact-jorissmit.id}}",
 				"assignee": "{{cast:sam.uid}}",
@@ -1337,7 +1596,42 @@
 						"createdAt": "{{datetime:-2 15:20}}"
 					}
 				],
-				"customerMessage": "Kun je de groep van Stadsontwikkeling in Entra ID aan de app-registratie toevoegen? Daarna zetten we de koppeling aan. We bellen er maandag over."
+				"customerMessage": "Kun je de groep van Stadsontwikkeling in Entra ID aan de app-registratie toevoegen? Daarna zetten we de koppeling aan. We bellen er maandag over.",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-basis.id}}",
+					"startedAt": "{{datetime:-6 10:15}}",
+					"pausedAt": "{{datetime:-2 16:00}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "P1D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-5 10:15}}",
+							"startedAt": "{{datetime:-6 10:15}}",
+							"status": "met",
+							"consumedPercentage": 50
+						},
+						{
+							"kind": "resolution",
+							"duration": "P5D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:3 10:15}}",
+							"startedAt": "{{datetime:-6 10:15}}",
+							"status": "on-track",
+							"consumedPercentage": 55
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "resolution",
+					"duration": "P5D",
+					"progress": 55,
+					"paused": true,
+					"state": "on-track"
+				}
 			}
 		},
 		{
@@ -1384,7 +1678,32 @@
 						"createdAt": "{{datetime:0 09:20}}"
 					}
 				],
-				"customerMessage": "Hoi Bram, de regels zonder KVK-nummer vallen weg. Morgen staat er een fix in de app store."
+				"customerMessage": "Hoi Bram, de regels zonder KVK-nummer vallen weg. Morgen staat er een fix in de app store.",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-light.id}}",
+					"startedAt": "{{datetime:-1 10:05}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "P1D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:0 10:05}}",
+							"startedAt": "{{datetime:-1 10:05}}",
+							"status": "met",
+							"consumedPercentage": 70
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "P1D",
+					"progress": 70,
+					"paused": false,
+					"state": "met"
+				}
 			}
 		},
 		{
@@ -1403,7 +1722,32 @@
 				"occurredAt": "{{datetime:0 11:40}}",
 				"description": "Begint de factuurnummering op 1 januari opnieuw bij 1, of loopt hij door? Onze accountant wil dat het jaartal erin staat.",
 				"contact": "{{object:cd-contact-bramkoster.id}}",
-				"slaDeadline": "{{datetime:1 12:00}}"
+				"slaDeadline": "{{datetime:1 12:00}}",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-light.id}}",
+					"startedAt": "{{datetime:0 11:40}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "P1D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:1 11:40}}",
+							"startedAt": "{{datetime:0 11:40}}",
+							"status": "on-track",
+							"consumedPercentage": 15
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "P1D",
+					"progress": 15,
+					"paused": false,
+					"state": "on-track"
+				}
 			}
 		},
 		{
@@ -1434,7 +1778,33 @@
 						"createdAt": "{{datetime:-1 09:15}}"
 					}
 				],
-				"customerMessage": "Ter info: 0,6 TB van je opslag is oude bestandsversies ouder dan een jaar. Met een bewaartermijn van 12 maanden win je die terug. Zeg het maar, dan zet ik dat ook aan."
+				"customerMessage": "Ter info: 0,6 TB van je opslag is oude bestandsversies ouder dan een jaar. Met een bewaartermijn van 12 maanden win je die terug. Zeg het maar, dan zet ik dat ook aan.",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-gemeente.id}}",
+					"startedAt": "{{datetime:-2 14:02}}",
+					"pausedAt": "{{datetime:-1 10:00}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-2 18:02}}",
+							"startedAt": "{{datetime:-2 14:02}}",
+							"status": "met",
+							"consumedPercentage": 50
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "PT4H",
+					"progress": 50,
+					"paused": true,
+					"state": "met"
+				}
 			}
 		},
 		{
@@ -1454,7 +1824,32 @@
 				"description": "De groepen uit Entra ID komen niet allemaal mee. Griffie en raad ontbreekt.",
 				"contact": "{{object:cd-contact-tom.id}}",
 				"assignee": "{{cast:joris.uid}}",
-				"slaDeadline": "{{datetime:0 17:00}}"
+				"slaDeadline": "{{datetime:0 17:00}}",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-gemeente.id}}",
+					"startedAt": "{{datetime:-3 09:30}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-3 13:30}}",
+							"startedAt": "{{datetime:-3 09:30}}",
+							"status": "met",
+							"consumedPercentage": 80
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "PT4H",
+					"progress": 80,
+					"paused": false,
+					"state": "met"
+				}
 			}
 		},
 		{
@@ -1474,7 +1869,32 @@
 				"description": "Team Communicatie wil opnames van gesprekken in Vergaderen kunnen bewaren in Bestanden.",
 				"reporterName": "Team Communicatie",
 				"assignee": "{{cast:joris.uid}}",
-				"slaDeadline": "{{datetime:2 11:00}}"
+				"slaDeadline": "{{datetime:2 11:00}}",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-gemeente.id}}",
+					"startedAt": "{{datetime:-2 11:00}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-2 15:00}}",
+							"startedAt": "{{datetime:-2 11:00}}",
+							"status": "met",
+							"consumedPercentage": 45
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "PT4H",
+					"progress": 45,
+					"paused": false,
+					"state": "met"
+				}
 			}
 		},
 		{
@@ -1494,7 +1914,32 @@
 				"description": "In het formulier voor een paspoortaanvraag staan drie velden in het Engels.",
 				"contact": "{{object:cd-contact-lottejansen.id}}",
 				"assignee": "{{cast:joris.uid}}",
-				"slaDeadline": "{{datetime:4 16:20}}"
+				"slaDeadline": "{{datetime:4 16:20}}",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-gemeente.id}}",
+					"startedAt": "{{datetime:-3 16:20}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-2 12:20}}",
+							"startedAt": "{{datetime:-3 16:20}}",
+							"status": "breached",
+							"consumedPercentage": 100
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "PT4H",
+					"progress": 100,
+					"paused": false,
+					"state": "breached"
+				}
 			}
 		},
 		{

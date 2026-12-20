@@ -276,6 +276,33 @@ class CallbackServiceTest extends TestCase {
 	}//end testValidateStatusTransitionReopen()
 
 	/**
+	 * Exactly five moves are allowed: open to in progress, in progress to completed
+	 * or expired, and a reopen from completed or expired; every other pair is refused.
+	 *
+	 * @return void
+	 */
+	public function testExactlyTheDocumentedTransitionsAreAllowed(): void {
+		$allowed  = [
+			'open>in_progress',
+			'in_progress>completed',
+			'in_progress>expired',
+			'completed>open',
+			'expired>open',
+		];
+		$statuses = ['open', 'in_progress', 'completed', 'expired'];
+		$accepted = [];
+		foreach ($statuses as $from) {
+			foreach ($statuses as $to) {
+				if ($this->service->validateStatusTransition($from, $to)['valid'] === true) {
+					$accepted[] = $from.'>'.$to;
+				}
+			}
+		}
+
+		$this->assertSame(expected: $allowed, actual: $accepted);
+	}//end testExactlyTheDocumentedTransitionsAreAllowed()
+
+	/**
 	 * The allowed-transition set is sourced from the Task schema's
 	 * x-openregister-lifecycle declaration (ADR-031), not a duplicate PHP map.
 	 *

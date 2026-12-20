@@ -17,7 +17,11 @@
 import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn(), subscribe: vi.fn(), unsubscribe: vi.fn() }))
+vi.mock('@nextcloud/event-bus', () => ({
+	emit: vi.fn(),
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
 const posted = vi.hoisted(() => ({ postAction: vi.fn() }))
 vi.mock('../../src/services/postedAction.js', () => posted)
 vi.mock('@nextcloud/router', async (importOriginal) => ({
@@ -46,7 +50,10 @@ function enabled(booking) {
 	})
 	return ACTIONS.filter((action) => {
 		const button = wrapper.find(`[data-testid="booking-action-${action}"]`)
-		return button.attributes('disabled') === undefined || button.attributes('disabled') === 'false'
+		return (
+			button.attributes('disabled') === undefined
+			|| button.attributes('disabled') === 'false'
+		)
 	})
 }
 
@@ -55,17 +62,28 @@ const future = () => new Date(Date.now() + HOUR).toISOString()
 
 describe('BookingHeaderActions availability', () => {
 	it('lets a confirmed booking still ahead be rescheduled or cancelled', () => {
-		expect(enabled({ status: 'confirmed', endAt: future() })).toEqual(['reschedule', 'cancel'])
+		expect(enabled({ status: 'confirmed', endAt: future() })).toEqual([
+			'reschedule',
+			'cancel',
+		])
 	})
 
 	it('lets a confirmed booking that has ended be completed or marked no-show', () => {
-		expect(enabled({ status: 'confirmed', endAt: past() })).toEqual(['complete', 'no-show'])
+		expect(enabled({ status: 'confirmed', endAt: past() })).toEqual([
+			'complete',
+			'no-show',
+		])
 	})
 
 	it('lets a booking awaiting its deposit be confirmed, and still moved while ahead', () => {
-		expect(enabled({ status: 'pending-deposit', endAt: future() }))
-			.toEqual(['confirm-deposit', 'reschedule', 'cancel'])
-		expect(enabled({ status: 'pending-deposit', endAt: past() })).toEqual(['confirm-deposit'])
+		expect(enabled({ status: 'pending-deposit', endAt: future() })).toEqual([
+			'confirm-deposit',
+			'reschedule',
+			'cancel',
+		])
+		expect(enabled({ status: 'pending-deposit', endAt: past() })).toEqual([
+			'confirm-deposit',
+		])
 	})
 
 	it('enables nothing for a closed booking', () => {
@@ -95,7 +113,8 @@ const stubs = {
 	NcButton: {
 		props: ['disabled'],
 		emits: ['click'],
-		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot name="icon" /><slot /></button>',
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot name="icon" /><slot /></button>',
 	},
 	RescheduleBookingDialog: {
 		name: 'RescheduleBookingDialog',
@@ -137,7 +156,9 @@ describe('BookingHeaderActions actions', () => {
 	])('posts %s for this booking', async (action, status, end, message) => {
 		const wrapper = mountHeader({ status, endAt: end() })
 
-		await wrapper.find(`[data-testid="booking-action-${action}"]`).trigger('click')
+		await wrapper
+			.find(`[data-testid="booking-action-${action}"]`)
+			.trigger('click')
 		await flushPromises()
 
 		expect(posted.postAction).toHaveBeenCalledTimes(1)
@@ -149,29 +170,49 @@ describe('BookingHeaderActions actions', () => {
 
 	it('opens the reschedule dialog with the booking times and posts the new start', async () => {
 		const endAt = future()
-		const wrapper = mountHeader({ status: 'confirmed', startAt: '2030-01-01T10:00', endAt, subject: 'Intake' })
+		const wrapper = mountHeader({
+			status: 'confirmed',
+			startAt: '2030-01-01T10:00',
+			endAt,
+			subject: 'Intake',
+		})
 
-		await wrapper.find('[data-testid="booking-action-reschedule"]').trigger('click')
+		await wrapper
+			.find('[data-testid="booking-action-reschedule"]')
+			.trigger('click')
 		const dialog = wrapper.findComponent({ name: 'RescheduleBookingDialog' })
-		expect(dialog.props()).toEqual({ currentStartAt: '2030-01-01T10:00', currentEndAt: endAt, subject: 'Intake' })
+		expect(dialog.props()).toEqual({
+			currentStartAt: '2030-01-01T10:00',
+			currentEndAt: endAt,
+			subject: 'Intake',
+		})
 
 		dialog.vm.$emit('confirm', '2030-01-02T10:00')
 		await flushPromises()
 
-		expect(wrapper.findComponent({ name: 'RescheduleBookingDialog' }).exists()).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'RescheduleBookingDialog' }).exists(),
+		).toBe(false)
 		const [url, options] = posted.postAction.mock.calls[0]
 		expect(url).toBe('/index.php/apps/pipelinq/api/bookings/b1/reschedule')
-		expect(options).toMatchObject({ body: { newStartAt: '2030-01-02T10:00' }, successMessage: 'Booking rescheduled.' })
+		expect(options).toMatchObject({
+			body: { newStartAt: '2030-01-02T10:00' },
+			successMessage: 'Booking rescheduled.',
+		})
 	})
 
 	it('closes the reschedule dialog on cancel without posting', async () => {
 		const wrapper = mountHeader({ status: 'confirmed', endAt: future() })
 
-		await wrapper.find('[data-testid="booking-action-reschedule"]').trigger('click')
+		await wrapper
+			.find('[data-testid="booking-action-reschedule"]')
+			.trigger('click')
 		wrapper.findComponent({ name: 'RescheduleBookingDialog' }).vm.$emit('cancel')
 		await flushPromises()
 
-		expect(wrapper.findComponent({ name: 'RescheduleBookingDialog' }).exists()).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'RescheduleBookingDialog' }).exists(),
+		).toBe(false)
 		expect(posted.postAction).not.toHaveBeenCalled()
 	})
 
@@ -179,8 +220,16 @@ describe('BookingHeaderActions actions', () => {
 		const wrapper = mountHeader({ status: 'confirmed', endAt: future() })
 		await wrapper.setData({ showReschedule: true })
 
-		expect(wrapper.findComponent({ name: 'RescheduleBookingDialog' }).props('currentStartAt')).toBe('')
-		expect(wrapper.findComponent({ name: 'RescheduleBookingDialog' }).props('subject')).toBe('')
+		expect(
+			wrapper
+				.findComponent({ name: 'RescheduleBookingDialog' })
+				.props('currentStartAt'),
+		).toBe('')
+		expect(
+			wrapper
+				.findComponent({ name: 'RescheduleBookingDialog' })
+				.props('subject'),
+		).toBe('')
 	})
 
 	it('posts a cancellation with the reason, or an empty one', async () => {
@@ -188,16 +237,26 @@ describe('BookingHeaderActions actions', () => {
 
 		await wrapper.find('[data-testid="booking-action-cancel"]').trigger('click')
 		const dialog = wrapper.findComponent({ name: 'CancelBookingDialog' })
-		expect(dialog.props('booking')).toMatchObject({ id: 'b1', status: 'confirmed' })
+		expect(dialog.props('booking')).toMatchObject({
+			id: 'b1',
+			status: 'confirmed',
+		})
 		dialog.vm.$emit('confirm', 'Client ill')
 		await flushPromises()
 
 		await wrapper.find('[data-testid="booking-action-cancel"]').trigger('click')
-		wrapper.findComponent({ name: 'CancelBookingDialog' }).vm.$emit('confirm', undefined)
+		wrapper
+			.findComponent({ name: 'CancelBookingDialog' })
+			.vm.$emit('confirm', undefined)
 		await flushPromises()
 
-		expect(posted.postAction.mock.calls.map(([, o]) => o.body)).toEqual([{ reason: 'Client ill' }, { reason: '' }])
-		expect(posted.postAction.mock.calls[0][1].successMessage).toBe('Booking cancelled.')
+		expect(posted.postAction.mock.calls.map(([, o]) => o.body)).toEqual([
+			{ reason: 'Client ill' },
+			{ reason: '' },
+		])
+		expect(posted.postAction.mock.calls[0][1].successMessage).toBe(
+			'Booking cancelled.',
+		)
 	})
 
 	it('closes the cancel dialog on cancel without posting', async () => {
@@ -207,14 +266,19 @@ describe('BookingHeaderActions actions', () => {
 		wrapper.findComponent({ name: 'CancelBookingDialog' }).vm.$emit('cancel')
 		await flushPromises()
 
-		expect(wrapper.findComponent({ name: 'CancelBookingDialog' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'CancelBookingDialog' }).exists()).toBe(
+			false,
+		)
 		expect(posted.postAction).not.toHaveBeenCalled()
 	})
 
 	it('renders nothing without a booking id', () => {
-		const wrapper = mount(BookingHeaderActions, { global: { stubs, mocks: { t: globalThis.t } } })
+		const wrapper = mount(BookingHeaderActions, {
+			global: { stubs, mocks: { t: globalThis.t } },
+		})
 
-		expect(wrapper.find('[data-testid="booking-header-actions"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="booking-header-actions"]').exists()).toBe(
+			false,
+		)
 	})
 })
-

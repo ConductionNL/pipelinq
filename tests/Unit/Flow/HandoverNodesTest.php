@@ -15,7 +15,7 @@ namespace OCA\Pipelinq\Tests\Unit\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\Pipelinq\Flow\ConvertRequestToCaseNode;
-use OCA\Pipelinq\Flow\ConvertTicketToWooRequestNode;
+use OCA\Pipelinq\Flow\ConvertTicketToRequestNode;
 use OCA\Pipelinq\Flow\SendContractToInvoicingNode;
 use OCA\Pipelinq\Kernel\Contracts\MainRegisterReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\WooRequestConversionServiceInterface;
@@ -181,14 +181,14 @@ class HandoverNodesTest extends TestCase {
 		);
 		$l10n = $this->createMock(IL10N::class);
 		$urls = $this->createMock(IURLGenerator::class);
-		$node = new ConvertTicketToWooRequestNode($conversion, $tickets, $this->privilege(), $l10n, $urls);
+		$node = new ConvertTicketToRequestNode($conversion, $tickets, $this->privilege(), $l10n, $urls);
 		$call = new FlowNodeCall(items: [['json' => ['@self' => ['id' => 'tic-1']]]]);
 
 		self::assertSame('woo-7', $node->execute($call)[0]['json']['caseReference']);
 		self::assertSame('not-available', $this->failure(fn () => $node->execute($call)));
 		self::assertSame('not-found', $this->failure(fn () => $node->execute(new FlowNodeCall(items: [['json' => ['@self' => ['id' => 'other']]]]))));
 
-		$refused = new ConvertTicketToWooRequestNode($conversion, $tickets, $this->privilege(privileged: false), $l10n, $urls);
+		$refused = new ConvertTicketToRequestNode($conversion, $tickets, $this->privilege(privileged: false), $l10n, $urls);
 		self::assertSame('Only a CRM colleague can turn a question into a Woo request.', $this->failure(fn () => $refused->execute($call)));
 	}//end testWooRequestConvertsAndFailsWithTheStatus()
 	/**
@@ -202,7 +202,7 @@ class HandoverNodesTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('imagePath')->with('core', 'actions/external.svg')->willReturn('/core/img/actions/external.svg');
-		$node = new ConvertTicketToWooRequestNode(
+		$node = new ConvertTicketToRequestNode(
 			$this->createMock(WooRequestConversionServiceInterface::class),
 			$this->createMock(MainRegisterReaderInterface::class),
 			$this->privilege(),

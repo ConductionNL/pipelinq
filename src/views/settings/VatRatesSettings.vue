@@ -170,7 +170,10 @@ export default {
 			this.message = ''
 			const out = checkedRates(this.rates)
 			if (out === null) {
-				this.showMessage(t('pipelinq', 'Each rate must be a number from 0 to 100.'), 'error')
+				this.showMessage(
+					t('pipelinq', 'Each rate must be a number from 0 to 100.'),
+					'error',
+				)
 				return
 			}
 			this.saving = true
@@ -178,9 +181,18 @@ export default {
 				await axios.post(generateUrl('/apps/pipelinq/api/settings'), {
 					vat_rates: JSON.stringify(out),
 				})
-				this.showMessage(t('pipelinq', 'VAT rates saved. Reload the app to see the new labels.'), 'success')
+				this.showMessage(
+					t(
+						'pipelinq',
+						'VAT rates saved. Reload the app to see the new labels.',
+					),
+					'success',
+				)
 			} catch {
-				this.showMessage(t('pipelinq', 'Could not save the VAT rates.'), 'error')
+				this.showMessage(
+					t('pipelinq', 'Could not save the VAT rates.'),
+					'error',
+				)
 			} finally {
 				this.saving = false
 			}

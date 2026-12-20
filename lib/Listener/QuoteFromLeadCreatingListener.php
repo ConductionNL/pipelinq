@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\Contracts\MainRegisterReaderInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -68,6 +69,25 @@ class QuoteFromLeadCreatingListener implements IEventListener {
 	}//end __construct()
 
 	/**
+	 * The data of the quote this event creates, or null for any other event.
+	 *
+	 * @param ObjectCreatingEvent $event The event.
+	 *
+	 * @return array|null The quote's data with the data other listeners modified.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-enterprise
+	 */
+	private function creatingQuote(ObjectCreatingEvent $event): ?array {
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
+		$entity = $event->getObject();
+		if ($schema === '' || (string)$entity->getSchema() !== $schema) {
+			return null;
+		}
+
+		return array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
+	}//end creatingQuote()
+
+	/**
 	 * Fill the client and contact of a quote that is being created on a lead.
 	 *
 	 * @param Event $event The event.
@@ -76,49 +96,69 @@ class QuoteFromLeadCreatingListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-enterprise
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatingEvent) === false) {
 			return;
 		}
 
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
-		$entity = $event->getObject();
-		if ($schema === '' || (string)$entity->getSchema() !== $schema) {
+		$quote = $this->creatingQuote(event: $event);
+		if ($quote === null) {
 			return;
 		}
 
-		$quote   = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
-		$missing = array_values(
-			array_filter(self::INHERITED, static fn (string $field): bool => self::isEmpty(value: $quote[$field] ?? null))
-		);
-		$leadId  = '';
-		if (is_string($quote['lead'] ?? null) === true) {
-			$leadId = trim($quote['lead']);
-		}
-
-		if ($missing === [] || $leadId === '') {
-			return;
-		}
-
-		// Reads the lead as the user who makes the quote.
-		$leads = $this->container->get(MainRegisterReaderInterface::class);
-		$lead  = $leads->findAsCaller(schemaKey: 'lead', id: $leadId);
-		if ($lead === null) {
-			return;
-		}
-
-		$fill = [];
-		foreach ($missing as $field) {
-			if (self::isEmpty(value: $lead[$field] ?? null) === false) {
-				$fill[$field] = $lead[$field];
-			}
-		}
-
+		$fill = $this->fillFromLead(quote: $quote);
 		if ($fill !== []) {
 			// Merge, never replace: another listener may already have modified the data.
 			$event->setModifiedData(array_merge((array)$event->getModifiedData(), $fill));
 		}
 	}//end handle()
+
+	/**
+	 * The fields of the quote's lead that fill what the quote leaves empty.
+	 *
+	 * @param array $quote The quote's data.
+	 *
+	 * @return array The field values to add, empty when nothing is to fill.
+	 */
+	private function fillFromLead(array $quote): array {
+		$missing = array_values(
+			array_filter(self::INHERITED, static fn (string $field): bool => self::isEmpty(value: $quote[$field] ?? null))
+		);
+		$leadId  = trim((string)($quote['lead'] ?? ''));
+		if ($missing === [] || $leadId === '' || is_string($quote['lead']) === false) {
+			return [];
+		}
+
+		// Reads the lead as the user who makes the quote.
+		$leads = $this->container->get(MainRegisterReaderInterface::class);
+		$lead  = $leads->findAsCaller(schemaKey: 'lead', id: $leadId);
+
+		if ($lead === null) {
+			return [];
+		}
+
+		return self::pick(lead: $lead, fields: $missing);
+	}//end fillFromLead()
+
+	/**
+	 * The non-empty values of the given fields of a lead.
+	 *
+	 * @param array $lead   The lead's data.
+	 * @param array $fields The fields to take.
+	 *
+	 * @return array The field values.
+	 */
+	private static function pick(array $lead, array $fields): array {
+		$fill = [];
+		foreach ($fields as $field) {
+			if (self::isEmpty(value: $lead[$field] ?? null) === false) {
+				$fill[$field] = $lead[$field];
+			}
+		}
+
+		return $fill;
+	}//end pick()
 
 	/**
 	 * Whether a reference is unset.

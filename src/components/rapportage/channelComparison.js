@@ -28,7 +28,11 @@ function clock(seconds) {
  * @return {{diff: number, text: string, better: boolean|null}} The delta.
  */
 function delta(diff, text, better) {
-	return { diff, text: (diff < 0 ? '▼ ' : '▲ ') + text, better: diff === 0 ? null : better }
+	return {
+		diff,
+		text: (diff < 0 ? '▼ ' : '▲ ') + text,
+		better: diff === 0 ? null : better,
+	}
 }
 
 /**
@@ -47,7 +51,8 @@ export function channelDeltas(row, previous) {
 		const pct = Math.round(((row.total - previous.total) / previous.total) * 100)
 		deltas.total = delta(pct, Math.abs(pct) + '%', null)
 	}
-	const handling = (row.avgHandlingSeconds ?? 0) - (previous.avgHandlingSeconds ?? 0)
+	const handling =
+		(row.avgHandlingSeconds ?? 0) - (previous.avgHandlingSeconds ?? 0)
 	deltas.handling = delta(handling, clock(handling), handling < 0)
 	const fcr = Math.round((row.fcrRate ?? 0) - (previous.fcrRate ?? 0))
 	deltas.fcr = delta(fcr, Math.abs(fcr) + '%', fcr > 0)
@@ -69,7 +74,9 @@ export function comparisonRows(perChannel, format) {
 			const previous = row.previous ?? null
 			const share = Math.round(row.share ?? 0)
 			const previousShare = previous ? Math.round(previous.share ?? 0) : null
-			const shifted = previousShare !== null && Math.abs(share - previousShare) > SHIFT_POINTS
+			const shifted =
+				previousShare !== null
+				&& Math.abs(share - previousShare) > SHIFT_POINTS
 			return {
 				channel,
 				label: format.label(channel),

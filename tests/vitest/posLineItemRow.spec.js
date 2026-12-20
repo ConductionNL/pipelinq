@@ -10,7 +10,9 @@
 import { shallowMount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../src/services/localeUtils.js', () => ({ getUserLocale: () => 'en-US' }))
+vi.mock('../../src/services/localeUtils.js', () => ({
+	getUserLocale: () => 'en-US',
+}))
 
 globalThis.t = (_app, text) => text
 
@@ -40,13 +42,17 @@ describe('PosLineItemRow', () => {
 	it('names the line after its product, by id or by @self id', () => {
 		expect(row({ product: 'p1' }).vm.productName).toBe('Koffie')
 		expect(row({ product: 'p2' }).vm.productName).toBe('Thee')
-		expect(row({ description: 'Losse verkoop' }).vm.productName).toBe('Losse verkoop')
+		expect(row({ description: 'Losse verkoop' }).vm.productName).toBe(
+			'Losse verkoop',
+		)
 		expect(row({}).vm.productName).toBe('Item')
 	})
 
 	it('shows the description as a note only when it differs from the name', () => {
 		expect(row({ product: 'p1', description: 'Koffie' }).vm.lineNote).toBe('')
-		expect(row({ product: 'p1', description: ' extra shot ' }).vm.lineNote).toBe('extra shot')
+		expect(row({ product: 'p1', description: ' extra shot ' }).vm.lineNote).toBe(
+			'extra shot',
+		)
 		expect(row({ description: 'Losse verkoop' }).vm.lineNote).toBe('')
 	})
 
@@ -58,13 +64,25 @@ describe('PosLineItemRow', () => {
 	})
 
 	it('starts editing from the line, with defaults for what is missing', () => {
-		expect(row({}).vm.local).toEqual({ description: '', quantity: 1, unitPrice: 0, discount: 0, taxRate: 21, product: null })
-		expect(row({ quantity: 0, unitPrice: 3, taxRate: 0, product: 'p1' }).vm.local).toMatchObject({ quantity: 0, unitPrice: 3, taxRate: 0, product: 'p1' })
+		expect(row({}).vm.local).toEqual({
+			description: '',
+			quantity: 1,
+			unitPrice: 0,
+			discount: 0,
+			taxRate: 21,
+			product: null,
+		})
+		expect(
+			row({ quantity: 0, unitPrice: 3, taxRate: 0, product: 'p1' }).vm.local,
+		).toMatchObject({ quantity: 0, unitPrice: 3, taxRate: 0, product: 'p1' })
 	})
 
-	it('labels products with their sku and picks the line\'s product and tax rate', () => {
+	it("labels products with their sku and picks the line's product and tax rate", () => {
 		const wrapper = row({ product: 'p1', taxRate: 9 })
-		expect(wrapper.vm.productOptions.map((o) => o.label)).toEqual(['Koffie (KOF)', 'Thee'])
+		expect(wrapper.vm.productOptions.map((o) => o.label)).toEqual([
+			'Koffie (KOF)',
+			'Thee',
+		])
 		expect(wrapper.vm.selectedProduct.id).toBe('p1')
 		expect(wrapper.vm.selectedTaxRate.label).toBe('9%')
 		expect(row({ taxRate: 6 }).vm.selectedTaxRate.label).toBe('21%')
@@ -74,14 +92,27 @@ describe('PosLineItemRow', () => {
 		const wrapper = row({ id: 'l1', quantity: 2, unitPrice: 1 })
 		wrapper.vm.onProductSelect(wrapper.vm.productOptions[0])
 		expect(wrapper.emitted('update:line')[0][0]).toEqual({
-			id: 'l1', description: 'Koffie', quantity: 2, unitPrice: 2.5, discount: 0, taxRate: 9, product: 'p1',
+			id: 'l1',
+			description: 'Koffie',
+			quantity: 2,
+			unitPrice: 2.5,
+			discount: 0,
+			taxRate: 9,
+			product: 'p1',
 		})
 
 		wrapper.vm.onProductSelect(wrapper.vm.productOptions[1])
-		expect(wrapper.emitted('update:line')[1][0]).toMatchObject({ product: 'p2-local', unitPrice: 2, taxRate: 21 })
+		expect(wrapper.emitted('update:line')[1][0]).toMatchObject({
+			product: 'p2-local',
+			unitPrice: 2,
+			taxRate: 21,
+		})
 
 		wrapper.vm.onProductSelect(null)
-		expect(wrapper.emitted('update:line')[2][0]).toMatchObject({ product: null, description: 'Thee' })
+		expect(wrapper.emitted('update:line')[2][0]).toMatchObject({
+			product: null,
+			description: 'Thee',
+		})
 	})
 
 	it('picking a tax rate emits it, clearing it falls back to 21%', () => {

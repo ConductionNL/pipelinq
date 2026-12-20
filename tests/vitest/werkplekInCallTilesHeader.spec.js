@@ -15,9 +15,15 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const simple = JSON.parse(readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
-const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
-const en = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/en.json'), 'utf8')).translations
+const simple = JSON.parse(
+	readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
+).translations
+const en = JSON.parse(
+	readFileSync(resolve(__dirname, '../../l10n/source/en.json'), 'utf8'),
+).translations
 const page = simple.pages.find((p) => p.id === 'KccWerkplek')
 const inCall = page.config.layoutWhen[0].layout
 const callActive = { workspace: 'callActive', op: 'eq', value: true }
@@ -25,36 +31,60 @@ const callActive = { workspace: 'callActive', op: 'eq', value: true }
 describe('werkplek in-call tiles (PqWorkspaceCustomer)', () => {
 	const tiles = page.configAppend.widgets.find((w) => w.type === 'action-tiles')
 
-	it('shows six tiles in the board\'s order, only in a call', () => {
+	it("shows six tiles in the board's order, only in a call", () => {
 		expect(tiles.visibleWhen).toEqual(callActive)
 		expect(tiles.content.tiles.map((tile) => nl[tile.label])).toEqual([
-			'Nieuw verzoek', 'Terugbellen', 'Afspraak boeken', 'Naar backoffice', 'Klacht registreren', 'Ander kanaal',
+			'Nieuw verzoek',
+			'Terugbellen',
+			'Afspraak boeken',
+			'Naar backoffice',
+			'Klacht registreren',
+			'Ander kanaal',
 		])
 	})
 
 	it('opens every step for the client on the line', () => {
 		for (const tile of tiles.content.tiles) {
-			expect(JSON.stringify(tile.action), tile.label).toContain('@workspace.selectedClient')
-			expect(['open-form', 'open-modal'], tile.label).toContain(tile.action.type)
+			expect(JSON.stringify(tile.action), tile.label).toContain(
+				'@workspace.selectedClient',
+			)
+			expect(['open-form', 'open-modal'], tile.label).toContain(
+				tile.action.type,
+			)
 			expect(tile.icon, tile.label).toBeTruthy()
 		}
 	})
 
 	it('draws the row across the top of the call, as a bare row, with the cards under it', () => {
 		const row = inCall.find((item) => item.widgetId === tiles.id)
-		expect(row).toMatchObject({ gridX: 0, gridY: 0, gridWidth: 12, showTitle: false, borderless: true })
+		expect(row).toMatchObject({
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 12,
+			showTitle: false,
+			borderless: true,
+		})
 		for (const item of inCall.filter((i) => i !== row)) {
-			expect(item.gridY, item.widgetId).toBeGreaterThanOrEqual(row.gridY + row.gridHeight)
+			expect(item.gridY, item.widgetId).toBeGreaterThanOrEqual(
+				row.gridY + row.gridHeight,
+			)
 		}
 	})
 })
 
 describe('werkplek in-call header (PqWorkspaceCustomer)', () => {
-	it('opens the line under the title with the call\'s pills', () => {
+	it("opens the line under the title with the call's pills", () => {
 		const pills = page.config.headerPills
-		expect(pills.map((pill) => nl[pill.label])).toEqual(['Telefoon, inkomend', 'Geïdentificeerd'])
+		expect(pills.map((pill) => nl[pill.label])).toEqual([
+			'Telefoon, inkomend',
+			'Geïdentificeerd',
+		])
 		expect(pills[0].when).toEqual(callActive)
-		expect(pills[1].when).toEqual({ workspace: 'callIdentified', op: 'eq', value: true })
+		expect(pills[1].when).toEqual({
+			workspace: 'callIdentified',
+			op: 'eq',
+			value: true,
+		})
 	})
 })
 
@@ -70,9 +100,13 @@ describe('werkplek in-call card titles (PqWorkspaceCustomer)', () => {
 	})
 
 	it('has an English source and a Dutch text for every new string', () => {
-		const tiles = page.configAppend.widgets.find((w) => w.type === 'action-tiles')
+		const tiles = page.configAppend.widgets.find(
+			(w) => w.type === 'action-tiles',
+		)
 		const strings = [
-			...tiles.content.tiles.flatMap((tile) => [tile.label, tile.action.formTitle].filter(Boolean)),
+			...tiles.content.tiles.flatMap((tile) =>
+				[tile.label, tile.action.formTitle].filter(Boolean),
+			),
 			...page.config.headerPills.map((pill) => pill.label),
 			...inCall.map((item) => item.title).filter(Boolean),
 		]

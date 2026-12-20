@@ -8205,6 +8205,1023 @@
         "showAgentFirstName": true,
         "active": false,
         "channelToken": "DemoChannelWerkportaal03"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "callReview",
+          "slug": "callreview-callreview-1-1"
+        },
+        "contactMoment": "00000000-0000-4000-8000-000000000000",
+        "scorecard": "00000000-0000-4000-8000-000000000000",
+        "agent": "Voorbeeld Agent 1",
+        "reviewer": "Voorbeeld Reviewer 1",
+        "scores": [
+          {
+            "key": "Voorbeeld Key 1",
+            "score": 1,
+            "remark": "Voorbeeld Remark 1"
+          }
+        ],
+        "total": 1.0,
+        "coachingPoints": [
+          {
+            "text": "Voorbeeld Text 1",
+            "agreedAt": "2026-03-01T09:00:00+00:00"
+          }
+        ],
+        "status": "draft"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "callReview",
+          "slug": "callreview-callreview-2-2"
+        },
+        "contactMoment": "00000000-0000-4000-8000-000000000001",
+        "scorecard": "00000000-0000-4000-8000-000000000001",
+        "agent": "Voorbeeld Agent 2",
+        "reviewer": "Voorbeeld Reviewer 2",
+        "scores": [
+          {
+            "key": "Voorbeeld Key 2",
+            "score": 2,
+            "remark": "Voorbeeld Remark 2"
+          }
+        ],
+        "total": 2.0,
+        "coachingPoints": [
+          {
+            "text": "Voorbeeld Text 2",
+            "agreedAt": "2026-03-02T09:00:00+00:00"
+          }
+        ],
+        "status": "shared"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "callReview",
+          "slug": "callreview-callreview-3-3"
+        },
+        "contactMoment": "00000000-0000-4000-8000-000000000002",
+        "scorecard": "00000000-0000-4000-8000-000000000002",
+        "agent": "Voorbeeld Agent 3",
+        "reviewer": "Voorbeeld Reviewer 3",
+        "scores": [
+          {
+            "key": "Voorbeeld Key 3",
+            "score": 3,
+            "remark": "Voorbeeld Remark 3"
+          }
+        ],
+        "total": 3.0,
+        "coachingPoints": [
+          {
+            "text": "Voorbeeld Text 3",
+            "agreedAt": "2026-03-03T09:00:00+00:00"
+          }
+        ],
+        "status": "agreed"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "callScorecard",
+          "slug": "callscorecard-voorbeeld-title-1-1"
+        },
+        "title": "Voorbeeld Title 1",
+        "criteria": [
+          {
+            "key": "Voorbeeld Key 1",
+            "label": "Voorbeeld Label 1",
+            "weight": 1,
+            "scale": 5
+          }
+        ],
+        "isActive": true
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "callScorecard",
+          "slug": "callscorecard-voorbeeld-title-2-2"
+        },
+        "title": "Voorbeeld Title 2",
+        "criteria": [
+          {
+            "key": "Voorbeeld Key 2",
+            "label": "Voorbeeld Label 2",
+            "weight": 1,
+            "scale": 5
+          }
+        ],
+        "isActive": true
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "callScorecard",
+          "slug": "callscorecard-voorbeeld-title-3-3"
+        },
+        "title": "Voorbeeld Title 3",
+        "criteria": [
+          {
+            "key": "Voorbeeld Key 3",
+            "label": "Voorbeeld Label 3",
+            "weight": 1,
+            "scale": 5
+          }
+        ],
+        "isActive": true
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "deliveryProgramme",
+          "slug": "deliveryprogramme-voorbeeld-name-1-1"
+        },
+        "name": "Voorbeeld Name 1",
+        "description": "Voorbeeld Description 1",
+        "client": "00000000-0000-4000-8000-000000000000",
+        "orgUnit": "Voorbeeld Orgunit 1",
+        "owner": "Voorbeeld Owner 1",
+        "startDate": "2026-03-01",
+        "endDate": "2026-03-01",
+        "status": "planned",
+        "progressMode": "manual",
+        "manualProgress": 1
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "deliveryProgramme",
+          "slug": "deliveryprogramme-voorbeeld-name-2-2"
+        },
+        "name": "Voorbeeld Name 2",
+        "description": "Voorbeeld Description 2",
+        "client": "00000000-0000-4000-8000-000000000001",
+        "orgUnit": "Voorbeeld Orgunit 2",
+        "owner": "Voorbeeld Owner 2",
+        "startDate": "2026-03-02",
+        "endDate": "2026-03-02",
+        "status": "active",
+        "progressMode": "fromTasks",
+        "manualProgress": 2
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "deliveryProgramme",
+          "slug": "deliveryprogramme-voorbeeld-name-3-3"
+        },
+        "name": "Voorbeeld Name 3",
+        "description": "Voorbeeld Description 3",
+        "client": "00000000-0000-4000-8000-000000000002",
+        "orgUnit": "Voorbeeld Orgunit 3",
+        "owner": "Voorbeeld Owner 3",
+        "startDate": "2026-03-03",
+        "endDate": "2026-03-03",
+        "status": "onHold",
+        "progressMode": "fromEffort",
+        "manualProgress": 3
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "estimationScale",
+          "slug": "estimationscale-voorbeeld-name-1-1"
+        },
+        "name": "Voorbeeld Name 1",
+        "scope": "Voorbeeld Scope 1",
+        "points": [
+          {
+            "label": "Voorbeeld Label 1",
+            "weight": 1.0
+          }
+        ],
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "estimationScale",
+          "slug": "estimationscale-voorbeeld-name-2-2"
+        },
+        "name": "Voorbeeld Name 2",
+        "scope": "Voorbeeld Scope 2",
+        "points": [
+          {
+            "label": "Voorbeeld Label 2",
+            "weight": 2.0
+          }
+        ],
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "estimationScale",
+          "slug": "estimationscale-voorbeeld-name-3-3"
+        },
+        "name": "Voorbeeld Name 3",
+        "scope": "Voorbeeld Scope 3",
+        "points": [
+          {
+            "label": "Voorbeeld Label 3",
+            "weight": 3.0
+          }
+        ],
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyFieldSet",
+          "slug": "partyfieldset-partyfieldset-1-1"
+        },
+        "partyKind": "Voorbeeld Partykind 1",
+        "key": "Voorbeeld Key 1",
+        "label": "Voorbeeld Label 1",
+        "fieldKind": "text",
+        "choices": [
+          "Voorbeeld Choices 1"
+        ],
+        "required": false,
+        "order": 0
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyFieldSet",
+          "slug": "partyfieldset-partyfieldset-2-2"
+        },
+        "partyKind": "Voorbeeld Partykind 2",
+        "key": "Voorbeeld Key 2",
+        "label": "Voorbeeld Label 2",
+        "fieldKind": "number",
+        "choices": [
+          "Voorbeeld Choices 2"
+        ],
+        "required": false,
+        "order": 0
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyFieldSet",
+          "slug": "partyfieldset-partyfieldset-3-3"
+        },
+        "partyKind": "Voorbeeld Partykind 3",
+        "key": "Voorbeeld Key 3",
+        "label": "Voorbeeld Label 3",
+        "fieldKind": "date",
+        "choices": [
+          "Voorbeeld Choices 3"
+        ],
+        "required": false,
+        "order": 0
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyIndicator",
+          "slug": "partyindicator-partyindicator-1-1"
+        },
+        "code": "Voorbeeld Code 1",
+        "label": "Voorbeeld Label 1",
+        "severity": "info",
+        "description": "Voorbeeld Description 1",
+        "blocksOutbound": false,
+        "blocksAddressPublication": false,
+        "requiresAcknowledgement": false,
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyIndicator",
+          "slug": "partyindicator-partyindicator-2-2"
+        },
+        "code": "Voorbeeld Code 2",
+        "label": "Voorbeeld Label 2",
+        "severity": "warning",
+        "description": "Voorbeeld Description 2",
+        "blocksOutbound": false,
+        "blocksAddressPublication": false,
+        "requiresAcknowledgement": false,
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyIndicator",
+          "slug": "partyindicator-partyindicator-3-3"
+        },
+        "code": "Voorbeeld Code 3",
+        "label": "Voorbeeld Label 3",
+        "severity": "critical",
+        "description": "Voorbeeld Description 3",
+        "blocksOutbound": false,
+        "blocksAddressPublication": false,
+        "requiresAcknowledgement": false,
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyIndicatorValue",
+          "slug": "partyindicatorvalue-partyindicatorvalue-1-1"
+        },
+        "party": "00000000-0000-4000-8000-000000000000",
+        "indicator": "Voorbeeld Indicator 1",
+        "validFrom": "2026-03-01",
+        "validUntil": "2026-03-01",
+        "source": "Voorbeeld Source 1",
+        "acknowledgedBy": "Voorbeeld Acknowledgedby 1",
+        "acknowledgedAt": "2026-03-01T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyIndicatorValue",
+          "slug": "partyindicatorvalue-partyindicatorvalue-2-2"
+        },
+        "party": "00000000-0000-4000-8000-000000000001",
+        "indicator": "Voorbeeld Indicator 2",
+        "validFrom": "2026-03-02",
+        "validUntil": "2026-03-02",
+        "source": "Voorbeeld Source 2",
+        "acknowledgedBy": "Voorbeeld Acknowledgedby 2",
+        "acknowledgedAt": "2026-03-02T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyIndicatorValue",
+          "slug": "partyindicatorvalue-partyindicatorvalue-3-3"
+        },
+        "party": "00000000-0000-4000-8000-000000000002",
+        "indicator": "Voorbeeld Indicator 3",
+        "validFrom": "2026-03-03",
+        "validUntil": "2026-03-03",
+        "source": "Voorbeeld Source 3",
+        "acknowledgedBy": "Voorbeeld Acknowledgedby 3",
+        "acknowledgedAt": "2026-03-03T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyKind",
+          "slug": "partykind-partykind-1-1"
+        },
+        "code": "Voorbeeld Code 1",
+        "label": "Voorbeeld Label 1",
+        "description": "Voorbeeld Description 1",
+        "identityShapes": [
+          "naturalPerson"
+        ],
+        "fieldSet": "Voorbeeld Fieldset 1",
+        "maxPerRecord": 0,
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyKind",
+          "slug": "partykind-partykind-2-2"
+        },
+        "code": "Voorbeeld Code 2",
+        "label": "Voorbeeld Label 2",
+        "description": "Voorbeeld Description 2",
+        "identityShapes": [
+          "organization"
+        ],
+        "fieldSet": "Voorbeeld Fieldset 2",
+        "maxPerRecord": 0,
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyKind",
+          "slug": "partykind-partykind-3-3"
+        },
+        "code": "Voorbeeld Code 3",
+        "label": "Voorbeeld Label 3",
+        "description": "Voorbeeld Description 3",
+        "identityShapes": [
+          "none"
+        ],
+        "fieldSet": "Voorbeeld Fieldset 3",
+        "maxPerRecord": 0,
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyKindAcceptance",
+          "slug": "partykindacceptance-partykindacceptance-1-1"
+        },
+        "recordType": "Voorbeeld Recordtype 1",
+        "kinds": [
+          "Voorbeeld Kinds 1"
+        ]
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyKindAcceptance",
+          "slug": "partykindacceptance-partykindacceptance-2-2"
+        },
+        "recordType": "Voorbeeld Recordtype 2",
+        "kinds": [
+          "Voorbeeld Kinds 2"
+        ]
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyKindAcceptance",
+          "slug": "partykindacceptance-partykindacceptance-3-3"
+        },
+        "recordType": "Voorbeeld Recordtype 3",
+        "kinds": [
+          "Voorbeeld Kinds 3"
+        ]
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyLink",
+          "slug": "partylink-partylink-1-1"
+        },
+        "party": "00000000-0000-4000-8000-000000000000",
+        "kind": "Voorbeeld Kind 1",
+        "recordType": "Voorbeeld Recordtype 1",
+        "recordId": "00000000-0000-4000-8000-000000000000",
+        "validFrom": "2026-03-01",
+        "validUntil": "2026-03-01"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyLink",
+          "slug": "partylink-partylink-2-2"
+        },
+        "party": "00000000-0000-4000-8000-000000000001",
+        "kind": "Voorbeeld Kind 2",
+        "recordType": "Voorbeeld Recordtype 2",
+        "recordId": "00000000-0000-4000-8000-000000000001",
+        "validFrom": "2026-03-02",
+        "validUntil": "2026-03-02"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "partyLink",
+          "slug": "partylink-partylink-3-3"
+        },
+        "party": "00000000-0000-4000-8000-000000000002",
+        "kind": "Voorbeeld Kind 3",
+        "recordType": "Voorbeeld Recordtype 3",
+        "recordId": "00000000-0000-4000-8000-000000000002",
+        "validFrom": "2026-03-03",
+        "validUntil": "2026-03-03"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "programmeCycle",
+          "slug": "programmecycle-voorbeeld-name-1-1"
+        },
+        "programme": "00000000-0000-4000-8000-000000000000",
+        "name": "Voorbeeld Name 1",
+        "startDate": "2026-03-01",
+        "endDate": "2026-03-01",
+        "status": "open",
+        "snapshots": [
+          {
+            "version": 1,
+            "closedAt": "2026-03-01T09:00:00+00:00",
+            "closedBy": "Voorbeeld Closedby 1",
+            "done": 1,
+            "total": 1
+          }
+        ]
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "programmeCycle",
+          "slug": "programmecycle-voorbeeld-name-2-2"
+        },
+        "programme": "00000000-0000-4000-8000-000000000001",
+        "name": "Voorbeeld Name 2",
+        "startDate": "2026-03-02",
+        "endDate": "2026-03-02",
+        "status": "closed",
+        "snapshots": [
+          {
+            "version": 2,
+            "closedAt": "2026-03-02T09:00:00+00:00",
+            "closedBy": "Voorbeeld Closedby 2",
+            "done": 2,
+            "total": 2
+          }
+        ]
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "programmeCycle",
+          "slug": "programmecycle-voorbeeld-name-3-3"
+        },
+        "programme": "00000000-0000-4000-8000-000000000002",
+        "name": "Voorbeeld Name 3",
+        "startDate": "2026-03-03",
+        "endDate": "2026-03-03",
+        "status": "open",
+        "snapshots": [
+          {
+            "version": 3,
+            "closedAt": "2026-03-03T09:00:00+00:00",
+            "closedBy": "Voorbeeld Closedby 3",
+            "done": 3,
+            "total": 3
+          }
+        ]
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "programmeEstimate",
+          "slug": "programmeestimate-programmeestimate-1-1"
+        },
+        "workItem": "00000000-0000-4000-8000-000000000000",
+        "role": "Voorbeeld Role 1",
+        "point": "Voorbeeld Point 1",
+        "scale": "00000000-0000-4000-8000-000000000000"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "programmeEstimate",
+          "slug": "programmeestimate-programmeestimate-2-2"
+        },
+        "workItem": "00000000-0000-4000-8000-000000000001",
+        "role": "Voorbeeld Role 2",
+        "point": "Voorbeeld Point 2",
+        "scale": "00000000-0000-4000-8000-000000000001"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "programmeEstimate",
+          "slug": "programmeestimate-programmeestimate-3-3"
+        },
+        "workItem": "00000000-0000-4000-8000-000000000002",
+        "role": "Voorbeeld Role 3",
+        "point": "Voorbeeld Point 3",
+        "scale": "00000000-0000-4000-8000-000000000002"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "programmeTask",
+          "slug": "programmetask-voorbeeld-title-1-1"
+        },
+        "programme": "00000000-0000-4000-8000-000000000000",
+        "title": "Voorbeeld Title 1",
+        "status": "open",
+        "assignee": "Voorbeeld Assignee 1",
+        "dueDate": "2026-03-01",
+        "cycle": "00000000-0000-4000-8000-000000000000"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "programmeTask",
+          "slug": "programmetask-voorbeeld-title-2-2"
+        },
+        "programme": "00000000-0000-4000-8000-000000000001",
+        "title": "Voorbeeld Title 2",
+        "status": "inProgress",
+        "assignee": "Voorbeeld Assignee 2",
+        "dueDate": "2026-03-02",
+        "cycle": "00000000-0000-4000-8000-000000000001"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "programmeTask",
+          "slug": "programmetask-voorbeeld-title-3-3"
+        },
+        "programme": "00000000-0000-4000-8000-000000000002",
+        "title": "Voorbeeld Title 3",
+        "status": "closed",
+        "assignee": "Voorbeeld Assignee 3",
+        "dueDate": "2026-03-03",
+        "cycle": "00000000-0000-4000-8000-000000000002"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "programmeTeamMember",
+          "slug": "programmeteammember-programmeteammember-1-1"
+        },
+        "programme": "00000000-0000-4000-8000-000000000000",
+        "user": "Voorbeeld User 1",
+        "role": "Voorbeeld Role 1"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "programmeTeamMember",
+          "slug": "programmeteammember-programmeteammember-2-2"
+        },
+        "programme": "00000000-0000-4000-8000-000000000001",
+        "user": "Voorbeeld User 2",
+        "role": "Voorbeeld Role 2"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "programmeTeamMember",
+          "slug": "programmeteammember-programmeteammember-3-3"
+        },
+        "programme": "00000000-0000-4000-8000-000000000002",
+        "user": "Voorbeeld User 3",
+        "role": "Voorbeeld Role 3"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "programmeWorkItem",
+          "slug": "programmeworkitem-voorbeeld-title-1-1"
+        },
+        "programme": "00000000-0000-4000-8000-000000000000",
+        "domainObjectType": "Voorbeeld Domainobjecttype 1",
+        "domainObjectRef": "00000000-0000-4000-8000-000000000000",
+        "title": "Voorbeeld Title 1"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "programmeWorkItem",
+          "slug": "programmeworkitem-voorbeeld-title-2-2"
+        },
+        "programme": "00000000-0000-4000-8000-000000000001",
+        "domainObjectType": "Voorbeeld Domainobjecttype 2",
+        "domainObjectRef": "00000000-0000-4000-8000-000000000001",
+        "title": "Voorbeeld Title 2"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "programmeWorkItem",
+          "slug": "programmeworkitem-voorbeeld-title-3-3"
+        },
+        "programme": "00000000-0000-4000-8000-000000000002",
+        "domainObjectType": "Voorbeeld Domainobjecttype 3",
+        "domainObjectRef": "00000000-0000-4000-8000-000000000002",
+        "title": "Voorbeeld Title 3"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "salesContract",
+          "slug": "salescontract-voorbeeld-title-1-1"
+        },
+        "title": "Voorbeeld Title 1",
+        "clientRef": "00000000-0000-4000-8000-000000000000",
+        "billingInterval": "monthly",
+        "valuePerInterval": 0.0,
+        "startDate": "2026-03-01",
+        "contract": "00000000-0000-4000-8000-000000000000",
+        "contractNumber": "Voorbeeld Contractnumber 1",
+        "lineItems": [
+          {
+            "productRef": "Voorbeeld Productref 1",
+            "description": "Voorbeeld Description 1",
+            "quantity": 1,
+            "unitValue": 0.0
+          }
+        ],
+        "value": 1.0,
+        "currency": "EUR",
+        "endDate": "2026-03-01",
+        "autoRenew": false,
+        "noticePeriodDays": 0,
+        "status": "draft",
+        "ownerId": "Voorbeeld user 0",
+        "renewalLeadRef": "00000000-0000-4000-8000-000000000000",
+        "predecessorContractRef": "00000000-0000-4000-8000-000000000000",
+        "invoiceReference": "Voorbeeld Invoicereference 1",
+        "cancellationReason": "Voorbeeld Cancellationreason 1",
+        "renewalLeadOutcome": "",
+        "noticeReminderSent": false,
+        "notes": "Voorbeeld Notes 1",
+        "invoicedAt": "2026-03-01T09:00:00+00:00",
+        "invoicedBy": "Voorbeeld user 0"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "salesContract",
+          "slug": "salescontract-voorbeeld-title-2-2"
+        },
+        "title": "Voorbeeld Title 2",
+        "clientRef": "00000000-0000-4000-8000-000000000001",
+        "billingInterval": "quarterly",
+        "valuePerInterval": 1.0,
+        "startDate": "2026-03-02",
+        "contract": "00000000-0000-4000-8000-000000000001",
+        "contractNumber": "Voorbeeld Contractnumber 2",
+        "lineItems": [
+          {
+            "productRef": "Voorbeeld Productref 2",
+            "description": "Voorbeeld Description 2",
+            "quantity": 1,
+            "unitValue": 1.0
+          }
+        ],
+        "value": 2.0,
+        "currency": "EUR",
+        "endDate": "2026-03-02",
+        "autoRenew": false,
+        "noticePeriodDays": 0,
+        "status": "active",
+        "ownerId": "Voorbeeld user 1",
+        "renewalLeadRef": "00000000-0000-4000-8000-000000000001",
+        "predecessorContractRef": "00000000-0000-4000-8000-000000000001",
+        "invoiceReference": "Voorbeeld Invoicereference 2",
+        "cancellationReason": "Voorbeeld Cancellationreason 2",
+        "renewalLeadOutcome": "won",
+        "noticeReminderSent": false,
+        "notes": "Voorbeeld Notes 2",
+        "invoicedAt": "2026-03-02T09:00:00+00:00",
+        "invoicedBy": "Voorbeeld user 1"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "salesContract",
+          "slug": "salescontract-voorbeeld-title-3-3"
+        },
+        "title": "Voorbeeld Title 3",
+        "clientRef": "00000000-0000-4000-8000-000000000002",
+        "billingInterval": "annual",
+        "valuePerInterval": 2.0,
+        "startDate": "2026-03-03",
+        "contract": "00000000-0000-4000-8000-000000000002",
+        "contractNumber": "Voorbeeld Contractnumber 3",
+        "lineItems": [
+          {
+            "productRef": "Voorbeeld Productref 3",
+            "description": "Voorbeeld Description 3",
+            "quantity": 1,
+            "unitValue": 2.0
+          }
+        ],
+        "value": 3.0,
+        "currency": "EUR",
+        "endDate": "2026-03-03",
+        "autoRenew": false,
+        "noticePeriodDays": 0,
+        "status": "expiring",
+        "ownerId": "Voorbeeld user 2",
+        "renewalLeadRef": "00000000-0000-4000-8000-000000000002",
+        "predecessorContractRef": "00000000-0000-4000-8000-000000000002",
+        "invoiceReference": "Voorbeeld Invoicereference 3",
+        "cancellationReason": "Voorbeeld Cancellationreason 3",
+        "renewalLeadOutcome": "lost",
+        "noticeReminderSent": false,
+        "notes": "Voorbeeld Notes 3",
+        "invoicedAt": "2026-03-03T09:00:00+00:00",
+        "invoicedBy": "Voorbeeld user 2"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "satisfactionSurvey",
+          "slug": "satisfactionsurvey-voorbeeld-title-1-1"
+        },
+        "title": "Voorbeeld Title 1",
+        "description": "Voorbeeld Description 1",
+        "questions": [
+          {
+            "key": "Voorbeeld Key 1",
+            "label": "Voorbeeld Label 1",
+            "kind": "nps",
+            "required": false
+          }
+        ],
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "satisfactionSurvey",
+          "slug": "satisfactionsurvey-voorbeeld-title-2-2"
+        },
+        "title": "Voorbeeld Title 2",
+        "description": "Voorbeeld Description 2",
+        "questions": [
+          {
+            "key": "Voorbeeld Key 2",
+            "label": "Voorbeeld Label 2",
+            "kind": "rating",
+            "required": false
+          }
+        ],
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "satisfactionSurvey",
+          "slug": "satisfactionsurvey-voorbeeld-title-3-3"
+        },
+        "title": "Voorbeeld Title 3",
+        "description": "Voorbeeld Description 3",
+        "questions": [
+          {
+            "key": "Voorbeeld Key 3",
+            "label": "Voorbeeld Label 3",
+            "kind": "text",
+            "required": false
+          }
+        ],
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "satisfactionSurveyInvitation",
+          "slug": "satisfactionsurveyinvitation-satisfactionsurveyinvitation-1-1"
+        },
+        "token": "Voorbeeld Token 1",
+        "surveyRef": "00000000-0000-4000-8000-000000000000",
+        "status": "scheduled",
+        "contactRef": "Voorbeeld Contactref 1",
+        "clientRef": "00000000-0000-4000-8000-000000000000",
+        "linkedEntityType": "Voorbeeld Linkedentitytype 1",
+        "linkedEntityId": "Voorbeeld Linkedentityid 1",
+        "channel": "email",
+        "suppressionReason": "cooldown",
+        "dispatchRuleId": "Voorbeeld Dispatchruleid 1",
+        "scheduledFor": "2026-03-01T09:00:00+00:00",
+        "sentAt": "2026-03-01T09:00:00+00:00",
+        "respondedAt": "2026-03-01T09:00:00+00:00",
+        "responseRef": "00000000-0000-4000-8000-000000000000",
+        "expiresAt": "2026-03-01T09:00:00+00:00",
+        "deliveryAddress": "Voorbeeld Deliveryaddress 1"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "satisfactionSurveyInvitation",
+          "slug": "satisfactionsurveyinvitation-satisfactionsurveyinvitation-2-2"
+        },
+        "token": "Voorbeeld Token 2",
+        "surveyRef": "00000000-0000-4000-8000-000000000001",
+        "status": "sent",
+        "contactRef": "Voorbeeld Contactref 2",
+        "clientRef": "00000000-0000-4000-8000-000000000001",
+        "linkedEntityType": "Voorbeeld Linkedentitytype 2",
+        "linkedEntityId": "Voorbeeld Linkedentityid 2",
+        "channel": "sms",
+        "suppressionReason": "opt-out",
+        "dispatchRuleId": "Voorbeeld Dispatchruleid 2",
+        "scheduledFor": "2026-03-02T09:00:00+00:00",
+        "sentAt": "2026-03-02T09:00:00+00:00",
+        "respondedAt": "2026-03-02T09:00:00+00:00",
+        "responseRef": "00000000-0000-4000-8000-000000000001",
+        "expiresAt": "2026-03-02T09:00:00+00:00",
+        "deliveryAddress": "Voorbeeld Deliveryaddress 2"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "satisfactionSurveyInvitation",
+          "slug": "satisfactionsurveyinvitation-satisfactionsurveyinvitation-3-3"
+        },
+        "token": "Voorbeeld Token 3",
+        "surveyRef": "00000000-0000-4000-8000-000000000002",
+        "status": "responded",
+        "contactRef": "Voorbeeld Contactref 3",
+        "clientRef": "00000000-0000-4000-8000-000000000002",
+        "linkedEntityType": "Voorbeeld Linkedentitytype 3",
+        "linkedEntityId": "Voorbeeld Linkedentityid 3",
+        "channel": "whatsapp",
+        "suppressionReason": "no-channel-address",
+        "dispatchRuleId": "Voorbeeld Dispatchruleid 3",
+        "scheduledFor": "2026-03-03T09:00:00+00:00",
+        "sentAt": "2026-03-03T09:00:00+00:00",
+        "respondedAt": "2026-03-03T09:00:00+00:00",
+        "responseRef": "00000000-0000-4000-8000-000000000002",
+        "expiresAt": "2026-03-03T09:00:00+00:00",
+        "deliveryAddress": "Voorbeeld Deliveryaddress 3"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "surveyResponse",
+          "slug": "surveyresponse-surveyresponse-1-1"
+        },
+        "surveyRef": "00000000-0000-4000-8000-000000000000",
+        "invitationRef": "00000000-0000-4000-8000-000000000000",
+        "clientRef": "00000000-0000-4000-8000-000000000000",
+        "contactRef": "Voorbeeld Contactref 1",
+        "linkedEntityType": "Voorbeeld Linkedentitytype 1",
+        "linkedEntityId": "Voorbeeld Linkedentityid 1",
+        "answers": {},
+        "npsScore": 1,
+        "averageRating": 1.0,
+        "verbatim": "Voorbeeld Verbatim 1",
+        "classification": "detractor",
+        "followUpTaskRef": "00000000-0000-4000-8000-000000000000",
+        "submittedAt": "2026-03-01T09:00:00+00:00",
+        "followUpAssignee": "Voorbeeld Followupassignee 1"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "surveyResponse",
+          "slug": "surveyresponse-surveyresponse-2-2"
+        },
+        "surveyRef": "00000000-0000-4000-8000-000000000001",
+        "invitationRef": "00000000-0000-4000-8000-000000000001",
+        "clientRef": "00000000-0000-4000-8000-000000000001",
+        "contactRef": "Voorbeeld Contactref 2",
+        "linkedEntityType": "Voorbeeld Linkedentitytype 2",
+        "linkedEntityId": "Voorbeeld Linkedentityid 2",
+        "answers": {},
+        "npsScore": 2,
+        "averageRating": 2.0,
+        "verbatim": "Voorbeeld Verbatim 2",
+        "classification": "passive",
+        "followUpTaskRef": "00000000-0000-4000-8000-000000000001",
+        "submittedAt": "2026-03-02T09:00:00+00:00",
+        "followUpAssignee": "Voorbeeld Followupassignee 2"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "surveyResponse",
+          "slug": "surveyresponse-surveyresponse-3-3"
+        },
+        "surveyRef": "00000000-0000-4000-8000-000000000002",
+        "invitationRef": "00000000-0000-4000-8000-000000000002",
+        "clientRef": "00000000-0000-4000-8000-000000000002",
+        "contactRef": "Voorbeeld Contactref 3",
+        "linkedEntityType": "Voorbeeld Linkedentitytype 3",
+        "linkedEntityId": "Voorbeeld Linkedentityid 3",
+        "answers": {},
+        "npsScore": 3,
+        "averageRating": 3.0,
+        "verbatim": "Voorbeeld Verbatim 3",
+        "classification": "promoter",
+        "followUpTaskRef": "00000000-0000-4000-8000-000000000002",
+        "submittedAt": "2026-03-03T09:00:00+00:00",
+        "followUpAssignee": "Voorbeeld Followupassignee 3"
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "uplProduct",
+          "slug": "uplproduct-voorbeeld-name-1-1"
+        },
+        "name": "Voorbeeld Name 1",
+        "uri": "Voorbeeld Uri 1",
+        "audience": [
+          "resident"
+        ]
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "uplProduct",
+          "slug": "uplproduct-voorbeeld-name-2-2"
+        },
+        "name": "Voorbeeld Name 2",
+        "uri": "Voorbeeld Uri 2",
+        "audience": [
+          "business"
+        ]
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "uplProduct",
+          "slug": "uplproduct-voorbeeld-name-3-3"
+        },
+        "name": "Voorbeeld Name 3",
+        "uri": "Voorbeeld Uri 3",
+        "audience": [
+          "resident"
+        ]
       }
     ]
   }

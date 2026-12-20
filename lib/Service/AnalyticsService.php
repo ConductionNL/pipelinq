@@ -720,7 +720,10 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		$current = $this->aggregateCommercialWindow(window: $windows['current'], records: $records);
 		$previous = $this->aggregateCommercialWindow(window: $windows['previous'], records: $records);
 
-		$forecast = $this->aggregateOpenPipeline(leads: $this->leadsMatching(leads: $leads, filter: $leadFilter));
+		$forecast = $this->aggregateOpenPipeline(
+			leads: $this->leadsMatching(leads: $leads, filter: $leadFilter),
+			chances: $this->stageChances(pipelines: $this->findObjects(schemaKey: 'pipeline_schema'))
+		);
 		$cover = $this->pipelineCover(openValue: $forecast['openPipelineValue'], wonValue: $current['wonValue']);
 
 		return [
@@ -902,7 +905,8 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	/**
 	 * Forward-looking open-pipeline figures (current state, not windowed).
 	 *
-	 * @param array<int, array<string, mixed>> $leads Lead rows.
+	 * @param array<int, array<string, mixed>>    $leads   Lead rows.
+	 * @param array<string, array<string, float>> $chances Win chance per pipeline and stage (stageChances()).
 	 *
 	 * @return array{weightedForecast: float, openPipelineValue: float, openCount: int, scoredOpenCount: int}
 	 *
@@ -910,7 +914,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 * @spec openspec/specs/commercial-dashboard/spec.md
 	 * @spec openspec/specs/commercial-dashboard/spec.md#requirement-the-commercial-overview-counts-the-deals-behind-its-figures
 	 */
-	private function aggregateOpenPipeline(array $leads): array {
+	private function aggregateOpenPipeline(array $leads, array $chances = []): array {
 		$weightedForecast = 0.0;
 		$openPipelineValue = 0.0;
 		$openCount = 0;
@@ -926,7 +930,10 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			}
 
 			$openPipelineValue += (float)($lead['value'] ?? 0);
-			$weightedForecast += $this->winChanceWeightedValue(lead: $lead);
+			$weightedForecast += $this->winChanceWeightedValue(
+				lead: $lead,
+				stageChance: $this->stageChanceOf(lead: $lead, chances: $chances)
+			);
 		}
 
 		return [

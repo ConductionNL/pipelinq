@@ -216,6 +216,7 @@ Pipelinq SHALL NOT ship an in-app form builder or store form responses. Form aut
 - **AND** public submission SHALL use that app's public link or embed, which reaches pipelinq only through a checked binding
 
 #### Scenario: A Nextcloud Forms response creates its destination
+@e2e exclude covered by FormsSubmissionListenerTest::testBoundAnswerCreatesItsDestination (phpunit): a submit of a form a published webForm names is submitted into that binding's destination.
 - **GIVEN** a CRM intake form is needed in Nextcloud Forms
 - **WHEN** it is bound to pipelinq
 - **THEN** a published `webForm` names it and its destination, and each response creates that destination
@@ -255,16 +256,19 @@ A public form that feeds pipelinq SHALL declare its own pipelinq destination (`t
 Every submit is written by pipelinq's system account, a signed-in subject, so the check asks whether the destination grants create to signed-in users, whatever the form's own audience.
 
 #### Scenario: A form into a lead without a title is refused
+@e2e exclude covered by WebFormBindingListenerTest::testCreatingAPublishedFormWithFindingsIsRefused (phpunit): saving a published lead form stops with the required-unmapped finding on title.
 - **GIVEN** a form into `lead` that maps no field and no fixed value to the required `title`
 - **WHEN** its author publishes it
 - **THEN** the publish is refused with `required-unmapped` on `title`
 
 #### Scenario: A draft is saved half made
+@e2e exclude covered by WebFormBindingListenerTest::testDraftsAndOtherSchemasPass (phpunit): a draft form with findings is saved unchecked.
 - **GIVEN** a form with status `draft` and no destination yet
 - **WHEN** its author saves it
 - **THEN** it is saved, and takes no submits
 
 #### Scenario: Two published forms cannot share a key
+@e2e exclude covered by WebFormBindingCheckTest::testKeyTakenByAnotherPublishedForm (phpunit): a published form on a key another published form uses gets the key-taken finding.
 - **GIVEN** a published form with key `website-support`
 - **WHEN** a second form with that key is published
 - **THEN** the publish is refused with `key-taken`
@@ -276,16 +280,19 @@ Every submit is written by pipelinq's system account, a signed-in subject, so th
 A Nextcloud Forms form SHALL feed pipelinq only through a published `webForm` that names it (`formsFormId`) and maps its question ids onto the destination's properties (decision 181, Q6). When the binding is saved, each mapped question SHALL be judged with its real type and options as Nextcloud Forms holds them now, not as the binding claims; a question that is not on the form, or a binding on an instance without Nextcloud Forms, SHALL refuse the publish. When Nextcloud Forms reports a submit, pipelinq SHALL create the destination from that submit's answers in the same event, idempotent on the submission id. The answers stay in Nextcloud Forms as that app's own record. A refused submit SHALL be logged with the form id, submission id and finding codes, never the answers.
 
 #### Scenario: A bound answer creates its ticket
+@e2e exclude covered by FormsSubmissionListenerTest::testBoundAnswerCreatesItsDestination (phpunit): a submit of form 5 is written into ticket with the answers keyed by question id.
 - **GIVEN** a published binding of Nextcloud Forms form 5 into `ticket`
 - **WHEN** someone submits form 5
 - **THEN** a ticket exists, made from the mapped answers
 
 #### Scenario: A binding to a question that is not on the form is refused
+@e2e exclude covered by WebFormBindingCheckTest::testFormsBindingTakesTypesFromTheQuestions (phpunit): a mapping on question 99 that form 5 lacks gives the question-unknown finding.
 - **GIVEN** a binding that maps question 99, which form 5 does not have
 - **WHEN** its author publishes it
 - **THEN** the publish is refused with `question-unknown`
 
 #### Scenario: An answer on an unbound form creates nothing
+@e2e exclude covered by FormsSubmissionListenerTest::testUnboundFormCreatesNothing (phpunit): a submit of form 6, which no binding names, submits nothing.
 - **GIVEN** Nextcloud Forms form 6, which no published binding names
 - **WHEN** someone submits it
 - **THEN** nothing is created in pipelinq
@@ -301,16 +308,19 @@ The Intake forms list SHALL show, for each published form, how many submits it t
 - **THEN** its row reads "126 this month"
 
 #### Scenario: A binding whose question is gone needs a check
+@e2e exclude covered by tests/vitest/intakeForms.spec.js 'shows each published form's submits this month, and "Published, needs a check" for a form that would be refused now' (vitest): a published binding the overview flags needsCheck reads 'Published, needs a check'
 - **GIVEN** the published binding "Melding openbare ruimte" maps the question "Kenteken", which is no longer on its Nextcloud Forms form
 - **WHEN** an admin opens the Intake forms list
 - **THEN** its status reads "Published, needs a check"
 
 #### Scenario: A draft has no count
+@e2e exclude covered by tests/vitest/intakeForms.spec.js 'says a draft is not yet published and an unpublished form is not published, without a count' (vitest): a draft form's submits read 'not yet published'
 - **GIVEN** the draft form "Contactformulier website"
 - **WHEN** an admin opens the Intake forms list
 - **THEN** its submits read "not yet published"
 
 #### Scenario: The first submit of a month starts the count again
+@e2e exclude covered by WebFormSubmissionCountTest::testANewMonthStartsAgain (phpunit): after November's submits the count on 1 December reads 0, then 1 after one submit.
 - **GIVEN** a form took 41 submits in November
 - **WHEN** it takes its first submit on 1 December
 - **THEN** its count this month is 1
@@ -321,6 +331,7 @@ The Intake forms list SHALL show, for each published form, how many submits it t
 Each website form SHALL have its own page in the admin settings, reached from the Intake forms list. A form that is not published SHALL offer Publish, which SHALL show where its questions live, what a submit becomes, the fields it takes (the required ones marked) and its key, SHALL run the publish check without saving (`POST /api/web-forms/check`) and list each finding, and SHALL keep Publish unavailable while there is a finding (board PqIntakeForm, "Publiceren controleert de sleutel en de verplichte velden en weigert bij een fout"). Publishing SHALL save the form with status `published`, so the server checks it again on save; a refusal SHALL be shown and nothing SHALL change.
 
 #### Scenario: A form with findings cannot be published
+@e2e exclude covered by WebFormBindingCheckTest::testAKeyConflictAndAnUnmappedRequiredPropertyAreBothListed (phpunit): a form whose key another published form uses and whose required title no field fills gets both findings (key-taken and required-unmapped) from one check; the Publish button state is the UI of that list.
 - **GIVEN** the draft form "Contactformulier website" whose key another published form uses and whose required `title` no field fills
 - **WHEN** an admin opens Publish on its page
 - **THEN** both findings are listed and Publish is unavailable
@@ -366,6 +377,7 @@ The Intake forms list SHALL offer "Link a form from Nextcloud Forms" (board PqIn
 - **THEN** a draft website form "Melding openbare ruimte" with key `melding-openbare-ruimte`, `formsFormId` 5, ticket type melding and channel website is saved, and its page opens
 
 #### Scenario: No form to link
+@e2e exclude covered by tests/vitest/webFormLink.spec.js 'says so when there is no Forms form to link' (vitest): with no Forms form owned or shared the Link a form dialog says there is no Nextcloud Forms form to link
 - **GIVEN** the admin has no Nextcloud Forms form, owned or shared
 - **WHEN** they open Link a form from Nextcloud Forms
 - **THEN** the dialog says there is no form to link

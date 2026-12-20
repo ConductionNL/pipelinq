@@ -6,14 +6,16 @@
  * (nc-vue CnFlowBoard `layout: "canvas"`), mounts no app sidebar, and names
  * when the version was saved on its path line.
  *
- * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-automation-builder-ui
+ * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-automation-management
  */
 
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
 const page = manifest.pages.find((p) => p.id === 'FlowDetail')
 
 describe('the flow page', () => {
@@ -26,7 +28,12 @@ describe('the flow page', () => {
 	})
 
 	it('names the trigger, the steps and when the version was saved', () => {
-		expect(page.config.metaParts).toEqual(['trigger', 'steps', 'version', 'saved'])
+		expect(page.config.metaParts).toEqual([
+			'trigger',
+			'steps',
+			'version',
+			'saved',
+		])
 	})
 
 	it('keeps editing a published flow in place', () => {

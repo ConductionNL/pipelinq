@@ -17,7 +17,11 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { dismissSupportDialog, dismissWalkthrough, openDetailTab } from '../helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	openDetailTab,
+} from '../helpers/pipelinq.ts'
 
 // The Client detail page loads a header, several object lists, a bookings
 // timeline and this form before the pickers are usable. Reaching it and then
