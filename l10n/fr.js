@@ -2602,7 +2602,8 @@ OC.L10N.register(
         "Competitor": "Concurrent",
         "Note": "Remarque",
         "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "La date à laquelle cette organisation est devenue cliente. Un portail client l'affiche comme \"klant sinds 2024\".",
-        "Client since": "Client depuis"
+        "Client since": "Client depuis",
+        "New customer ticket": "Nouveau ticket client"
     },
     "nplurals=2; plural=(n != 1);"
 )
