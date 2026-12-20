@@ -47,6 +47,7 @@ At phone width the My work page MUST show one column with today's calls and foll
 A follow-up task created while logging a visit MUST reference the saved visit (a ticket of type interaction) in `contactMoment`.
 
 #### Scenario: a visit with a follow-up day
+@e2e exclude covered by tests/vitest/phoneOnTheRoad.spec.js 'saves a visit contact moment and a follow-up task on the picked day' (vitest) and tests/vitest/visitLog.spec.js 'links the follow-up task to the visit it came from': the mounted LogVisitAction saves the visit, then the crmTask with contactMoment set to the saved visit's id
 
 - GIVEN an employee logs a visit on a client with a follow-up day
 - WHEN the visit is saved
