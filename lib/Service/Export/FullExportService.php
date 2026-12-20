@@ -394,15 +394,7 @@ class FullExportService implements FullExportServiceInterface {
 			}
 
 			try {
-				foreach ($reader->getObjectFiles(objectUuid: $objectId) as $file) {
-					$name = basename(str_replace('\\', '/', (string) $file->getName()));
-					if ($name === '' || $name === '.' || $name === '..') {
-						continue;
-					}
-
-					$zip->addFromString('files/' . $objectId . '/' . $name, (string) $file->getContent());
-					$count++;
-				}
+				$count += $this->addObjectFiles(zip: $zip, files: $reader->getObjectFiles(objectUuid: $objectId), objectId: $objectId);
 			} catch (Throwable $e) {
 				throw new RuntimeException('The attached files of ' . $slug . ' object ' . $objectId . ' could not be read: ' . $e->getMessage(), 0, $e);
 			}
@@ -410,6 +402,30 @@ class FullExportService implements FullExportServiceInterface {
 
 		return $count;
 	}//end addAttachedFiles()
+
+	/**
+	 * Add one object's files under `files/<id>/`, by base name; a name that is empty or a dot path is skipped.
+	 *
+	 * @param ZipArchive      $zip      The archive.
+	 * @param iterable<mixed> $files    The object's files (name and content).
+	 * @param string          $objectId The object's identifier, safe as a directory name.
+	 *
+	 * @return int The number of files added.
+	 */
+	private function addObjectFiles(ZipArchive $zip, iterable $files, string $objectId): int {
+		$count = 0;
+		foreach ($files as $file) {
+			$name = basename(str_replace('\\', '/', (string) $file->getName()));
+			if ($name === '' || $name === '.' || $name === '..') {
+				continue;
+			}
+
+			$zip->addFromString('files/' . $objectId . '/' . $name, (string) $file->getContent());
+			$count++;
+		}
+
+		return $count;
+	}//end addObjectFiles()
 
 	/**
 	 * An object's identifier as OpenRegister serialises it, safe as a directory name.
