@@ -7,24 +7,22 @@
   - The parent owns what each button does; this component only emits.
   -->
 <template>
-	<div class="export-form-actions">
-		<NcButton
-			v-if="testLabel"
-			variant="tertiary"
-			:disabled="busy"
-			@click="$emit('test')">
-			{{ testLabel }}
-		</NcButton>
-		<NcButton
-			variant="primary"
-			:disabled="busy || missingRequired"
-			@click="$emit('save')">
-			{{ t('pipelinq', 'Save') }}
-		</NcButton>
-		<NcButton variant="secondary" @click="$emit('cancel')">
-			{{ t('pipelinq', 'Cancel') }}
-		</NcButton>
-	</div>
+	<NcButton
+		v-if="testLabel"
+		variant="tertiary"
+		:disabled="busy"
+		@click="$emit('test')">
+		{{ testLabel }}
+	</NcButton>
+	<NcButton
+		variant="primary"
+		:disabled="busy || missingRequired"
+		@click="$emit('save')">
+		{{ t('pipelinq', 'Save') }}
+	</NcButton>
+	<NcButton variant="secondary" @click="$emit('cancel')">
+		{{ t('pipelinq', 'Cancel') }}
+	</NcButton>
 </template>
 
 <script>
@@ -65,9 +63,3 @@ export default {
 	emits: ['test', 'save', 'cancel'],
 }
 </script>
-
-<style scoped>
-.export-form-actions {
-	display: contents;
-}
-</style>
