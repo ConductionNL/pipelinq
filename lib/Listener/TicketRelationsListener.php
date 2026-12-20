@@ -173,12 +173,13 @@ class TicketRelationsListener extends TicketSaveListener {
 	private function clientEnvironment(array $ticket): ?array {
 		$client = $this->text(value: ($ticket['client'] ?? null));
 		$id     = $this->text(value: ($ticket['environment'] ?? null));
-		if ($client === '' || $id === '') {
+		if (in_array('', [$client, $id], true) === true) {
 			return null;
 		}
 
+		// A missing environment reads as one without a client, so it is left out too.
 		$environment = $this->read(id: $id, register: self::ENVIRONMENT_REGISTER, schema: self::ENVIRONMENT_SCHEMA);
-		if ($environment === null || ($environment['client'] ?? null) !== $client) {
+		if (($environment['client'] ?? null) !== $client) {
 			return null;
 		}
 
