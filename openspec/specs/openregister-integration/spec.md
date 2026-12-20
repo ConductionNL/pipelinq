@@ -1368,6 +1368,7 @@ simple filter call path. Such a leg MUST carry an inline comment stating why it 
 - AND a staff row with a missing `isActive` field MUST still count as active (the `isActive` default stays in PHP)
 
 #### Scenario: Latest forecast snapshot is selected by server-side sort + limit
+@e2e exclude covered by ForecastRollUpGoldenTest::testRollUp (phpunit): the roll-up reads the latest snapshot with exactly one OpenRegister query for the owner, period and level, sorted by as_of_date DESC with limit 1, and the recorded calls hold no other snapshot read
 
 - GIVEN multiple forecast snapshots for an owner / period / level
 - WHEN `ForecastService::latestSnapshot()` resolves the most recent snapshot
