@@ -345,17 +345,30 @@ class PosPaymentService implements PosPaymentServiceInterface {
 			$this->writeBool(setting: $this->settingKey(name: $name, key: 'testMode'), value: (bool)$data['testMode']);
 		}
 
+		$this->writeReferenceFields(name: $name, data: $data);
+	}//end writeNonSensitiveFields()
+
+	/**
+	 * Store the `config` object and the broker `credentialId` of a provider update.
+	 *
+	 * The broker credential UUID is a REFERENCE, not a secret: the key behind it
+	 * lives in the vault and is injected server-side, so this app cannot read it.
+	 * It is therefore stored and returned in the clear, and is not masked.
+	 *
+	 * @param string               $name The provider name.
+	 * @param array<string, mixed> $data The form payload.
+	 *
+	 * @return void
+	 */
+	private function writeReferenceFields(string $name, array $data): void {
 		if (array_key_exists('config', $data) === true && is_array($data['config']) === true) {
 			$this->writeObject(setting: $this->settingKey(name: $name, key: 'config'), value: $data['config']);
 		}
 
-		// The broker credential UUID is a REFERENCE, not a secret: the key behind it
-		// lives in the vault and is injected server-side, so this app cannot read it.
-		// It is therefore stored and returned in the clear, and is not masked.
 		if (array_key_exists('credentialId', $data) === true) {
 			$this->writeString(setting: $this->settingKey(name: $name, key: 'credentialId'), value: (string)$data['credentialId']);
 		}
-	}//end writeNonSensitiveFields()
+	}//end writeReferenceFields()
 
 	/**
 	 * Encrypt + store the sensitive credential fields of a provider update.
