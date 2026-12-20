@@ -15,6 +15,7 @@ A post SHALL have one body that applies everywhere and an optional variant per n
 - **WHEN** the post is resolved for `x` and for `mastodon`
 - **THEN** `x` SHALL get the variant's body with the post's own link and media
 - **AND** `mastodon` SHALL get the post's own body, link and media
+@e2e exclude covered by SocialPostServiceTest::testAVariantMergesOntoThePostRatherThanReplacingIt (phpunit): x gets the short body with the post's link and media, mastodon gets all three of the post's own (mutation-checked: a variant that replaces instead of merging turns it red)
 
 
 #### Scenario: A variant longer than its network allows is refused before approval
@@ -23,6 +24,7 @@ A post SHALL have one body that applies everywhere and an optional variant per n
 - **WHEN** the marketer submits it for approval
 - **THEN** the submission SHALL be refused naming the network and the limit
 - **AND** the post SHALL still be a draft
+@e2e exclude covered by SocialPostServiceTest::testAVariantOverTheNetworkLimitIsRefusedAtApproval (phpunit): the error reads 'The text for x is 400 characters and x accepts 280.' and the stored post stays draft (mutation-checked on the length check)
 
 
 ### Requirement: A Post's Link Carries Its Campaign
@@ -43,6 +45,7 @@ A post that belongs to a campaign SHALL publish a link decorated with that campa
 - **GIVEN** a post with a link and no campaign
 - **WHEN** it is published
 - **THEN** the published link SHALL be byte-identical to the stored one
+@e2e exclude covered by SocialPostServiceTest::testAPostWithoutACampaignPublishesTheLinkUnchanged (phpunit): the request carries the stored link as is (mutation-checked: any change to the undecorated link turns it red)
 
 
 ### Requirement: Nothing Leaves the Instance Without a Human Approval
@@ -70,6 +73,7 @@ A post SHALL reach `scheduled` only after a person has approved it, and the appr
 - **GIVEN** a post waiting for approval
 - **WHEN** a reviewer rejects it with a note
 - **THEN** the post SHALL be `draft` with the rejection and its note recorded
+@e2e exclude covered by SocialPostServiceTest::testARejectionReturnsThePostToDraft (phpunit): the post is draft, the approval entry says rejected with the note 'Te lang' and nothing is published (mutation-checked on the note)
 - **AND** nothing SHALL have been sent
 
 
@@ -93,6 +97,7 @@ Publishing SHALL run on a `TimedJob` (ADR-069) that picks up scheduled posts who
 - **THEN** the two that succeeded SHALL be `published` with their ids
 - **AND** the third SHALL be `failed` with its reason
 - **AND** the post SHALL be `failed` with a reason naming that one account
+@e2e exclude covered by SocialPostServiceTest::testOneFailingAccountDoesNotStopTheOthers (phpunit): the refused account is listed first so a loop that stops at the first failure turns it red; the other is published, the refused one failed with its code, the post failed naming linkedin (mutation-checked). The test uses two accounts, not three
 
 
 #### Scenario: A dead grant asks for a reconnect instead of retrying

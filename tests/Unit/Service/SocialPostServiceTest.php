@@ -338,6 +338,8 @@ class SocialPostServiceTest extends TestCase {
 		$this->assertSame('https://conduction.nl/nieuws/or3', $forX['link']);
 		$this->assertSame([['url' => 'https://conduction.nl/i.jpg']], $forX['media']);
 		$this->assertSame('Lang verhaal', $forMastodon['body']);
+		$this->assertSame('https://conduction.nl/nieuws/or3', $forMastodon['link']);
+		$this->assertSame([['url' => 'https://conduction.nl/i.jpg']], $forMastodon['media']);
 	}
 
 	/**
@@ -356,7 +358,7 @@ class SocialPostServiceTest extends TestCase {
 		$result = $this->service()->submitForApproval(postId: $postId);
 
 		$this->assertArrayHasKey('error', $result);
-		$this->assertStringContainsString('280', $result['error']);
+		$this->assertStringContainsString('The text for x is 400 characters and x accepts 280.', $result['error']);
 		$this->assertSame(
 			SocialPostService::STATUS_DRAFT,
 			$this->store->find(SocialPostService::SCHEMA, $postId)['status'],
@@ -411,6 +413,7 @@ class SocialPostServiceTest extends TestCase {
 
 		$this->assertSame(SocialPostService::STATUS_DRAFT, $result['post']['status']);
 		$this->assertSame('rejected', $result['post']['approvals'][0]['decision']);
+		$this->assertSame('Te lang', $result['post']['approvals'][0]['note']);
 		$this->assertSame([], $this->publications->forPost(postId: $postId));
 	}
 
@@ -529,7 +532,7 @@ class SocialPostServiceTest extends TestCase {
 		);
 
 		$postId = $this->seedPost([
-			'accountIds' => ['acc-m', 'acc-l'],
+			'accountIds' => ['acc-l', 'acc-m'],
 			'status' => SocialPostService::STATUS_SCHEDULED,
 		]);
 
