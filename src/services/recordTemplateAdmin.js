@@ -145,9 +145,17 @@ function fieldProblem(value, field) {
 	if (field.max && value.length > field.max) {
 		return field.tooLong
 	}
-	if (value === '') {
-		return ''
-	}
+	return value === '' ? '' : valueProblem(value, field)
+}
+
+/**
+ * The problem with a filled-in value: not an allowed one, or not the right shape.
+ *
+ * @param {string} value The typed value; not empty.
+ * @param {object} field The field.
+ * @return {string} The problem, or ''.
+ */
+function valueProblem(value, field) {
 	if (field.allowed && !field.allowed.includes(value)) {
 		return field.notAllowed
 	}
