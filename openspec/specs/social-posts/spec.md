@@ -18,6 +18,7 @@ A post SHALL have one body that applies everywhere and an optional variant per n
 
 
 #### Scenario: A variant longer than its network allows is refused before approval
+@e2e exclude covered by SocialPostServiceTest::testAVariantOverTheNetworkLimitIsRefusedAtApproval (phpunit): submitting a post whose x variant is 400 characters answers 'The text for x is 400 characters and x accepts 280.' and the post stays a draft
 
 - **GIVEN** a post whose `x` variant is longer than X accepts
 - **WHEN** the marketer submits it for approval
@@ -152,6 +153,7 @@ An account whose publish mode is `share` SHALL NOT be posted to. Its publication
 
 
 #### Scenario: Only the owner may confirm a share
+@e2e exclude covered by SocialAdvocacyServiceTest::testOnlyTheOwnerMayConfirmAShare (phpunit): a non-admin who does not own the account confirming the share gets an error and the publication stays awaiting_share
 
 - **GIVEN** a publication in `awaiting_share` owned by `ruben`
 - **WHEN** `marieke`, who is not an administrator, confirms it

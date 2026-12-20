@@ -356,7 +356,7 @@ class SocialPostServiceTest extends TestCase {
 		$result = $this->service()->submitForApproval(postId: $postId);
 
 		$this->assertArrayHasKey('error', $result);
-		$this->assertStringContainsString('280', $result['error']);
+		$this->assertStringContainsString('The text for x is 400 characters and x accepts 280.', $result['error']);
 		$this->assertSame(
 			SocialPostService::STATUS_DRAFT,
 			$this->store->find(SocialPostService::SCHEMA, $postId)['status'],
