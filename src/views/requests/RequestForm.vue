@@ -284,34 +284,19 @@
 
 		<!-- Pipeline + Stage row -->
 		<div v-if="!boardLayout || showMore" class="form-row rf-more">
-			<div class="form-group" data-testid="request-form-pipeline">
-				<label>{{ t('pipelinq', 'Pipeline') }}</label>
-				<NcSelect
-					v-model="form.pipeline"
-					:options="pipelineOptions"
-					:aria-label-combobox="t('pipelinq', 'Pipeline')"
-					labelOutside
-					:clearable="true"
-					label="label"
-					:reduce="(o) => o.value"
-					:placeholder="t('pipelinq', 'Select pipeline')"
-					@update:modelValue="onPipelineChange" />
-			</div>
-			<div class="form-group" data-testid="request-form-stage">
-				<label>{{ t('pipelinq', 'Stage') }}</label>
-				<NcSelect
-					v-model="form.stage"
-					:options="stageOptions"
-					:aria-label-combobox="t('pipelinq', 'Stage')"
-					labelOutside
-					:clearable="true"
-					:disabled="!form.pipeline"
-					:placeholder="
-						form.pipeline
-							? t('pipelinq', 'Select stage')
-							: t('pipelinq', 'Select pipeline first')
-					" />
-			</div>
+			<PipelineStageFields
+				:pipeline="form.pipeline"
+				:stage="form.stage"
+				:pipelineOptions="pipelineOptions"
+				:stageOptions="stageOptions"
+				testidPrefix="request-form"
+				@update:pipeline="
+					(v) => {
+						form.pipeline = v
+						onPipelineChange()
+					}
+				"
+				@update:stage="(v) => (form.stage = v)" />
 		</div>
 
 		<p v-if="boardLayout" class="rf-note" data-testid="request-form-term">
@@ -371,6 +356,7 @@ import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
 import DomainIcon from 'vue-material-design-icons/Domain.vue'
 import MessageTextOutline from 'vue-material-design-icons/MessageTextOutline.vue'
 import PhoneOutline from 'vue-material-design-icons/PhoneOutline.vue'
+import PipelineStageFields from '../../components/PipelineStageFields.vue'
 import ClientBrpLookupDialog from '../../dialogs/ClientBrpLookupDialog.vue'
 import ClientCreateDialog from '../../dialogs/ClientCreateDialog.vue'
 import ClientKvkLookupDialog from '../../dialogs/ClientKvkLookupDialog.vue'
@@ -456,6 +442,7 @@ export default {
 		NcSelect,
 		NcTextArea,
 		NcTextField,
+		PipelineStageFields,
 	},
 
 	mixins: [hostedFormMixin, linkedPartyCascadeMixin, pipelineStageMixin],

@@ -224,6 +224,12 @@ describe('LeadForm field events', () => {
 		expect(wrapper.find('.field-error').text()).toBe('Pipeline is required')
 	})
 
+	it('writes the chosen stage back into the form', async () => {
+		const wrapper = await mountForm()
+		byLabel(wrapper, 'NcSelect', 'Stage').vm.$emit('update:modelValue', 'Won')
+		expect(wrapper.vm.form.stage).toBe('Won')
+	})
+
 	it('labels the save button by whether the lead exists', async () => {
 		const created = await mountForm()
 		expect(created.findAll('button').map((b) => b.text())).toEqual([
