@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Controller\Support\VerifiesPortalAssertion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\PortalTicketResolution;
@@ -49,6 +50,7 @@ use Throwable;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
  */
 class PortalTicketResolveController extends Controller {
+	use VerifiesPortalAssertion;
 
 	/**
 	 * The claim that names the caller's organisation.
@@ -63,6 +65,13 @@ class PortalTicketResolveController extends Controller {
 	 * @var string
 	 */
 	private const THROTTLE_ACTION = 'pipelinq_portal_request_resolve';
+
+	/**
+	 * The portal audience that may resolve a request.
+	 *
+	 * @var array<int, string>
+	 */
+	private const AUDIENCES = ['client'];
 
 	/**
 	 * Refusals and their status codes.
@@ -106,14 +115,9 @@ class PortalTicketResolveController extends Controller {
 	#[AnonRateLimit(limit: 20, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function resolve(): JSONResponse {
-		$claims = $this->verifier->verify((string)$this->request->getHeader(PortalAssertionVerifierInterface::HEADER));
-		if ($claims === null) {
-			$this->registerRejected();
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ((string)($claims['audience'] ?? '') !== 'client') {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		$claims = $this->requirePortalClaims();
+		if ($claims instanceof JSONResponse) {
+			return $claims;
 		}
 
 		$requestId = '';
