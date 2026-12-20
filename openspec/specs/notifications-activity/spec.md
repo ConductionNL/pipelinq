@@ -123,6 +123,7 @@ Users MUST be able to configure which types of CRM notifications they receive vi
 - THEN they MUST NOT receive a notification for the assignment
 - AND the `NotificationService.send()` method MUST check the user's `notify_assignments` config key
 - BUT the activity event MUST still be published (visible if they re-enable)
+@e2e exclude covered by NotificationServiceTest::testSwitchedOffAssignmentsAreReadFromNotifyAssignments and testNotificationSuppressedByUserSetting, with ObjectEventDispatcherTest::testDispatchStatusChange for the activity side (phpunit): a user who switched off assignment notifications is looked up under notify_assignments and gets no notification for a lead or request, while the dispatcher publishes the activity event independently of the notification preference
 
 #### Scenario: Default notification settings
 - GIVEN a new user has not changed any Activity settings

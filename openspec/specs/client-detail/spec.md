@@ -17,6 +17,7 @@ The client page's side column SHALL show, after Relations, a resident's coming a
 GET /api/clients/{id}/business SHALL read the client with the caller's rights and answer sentences for its open leads, running contracts, projects in planninq and invoices in shillinq, leaving out the sentence of an app that is not installed, and the address of shillinq when it is. The invoice sentence SHALL read shillinq's invoices with the caller's rights. A caller who may not read shillinq's invoices gets no invoice sentence.
 
 #### Scenario: A resident with a planned project and no invoices
+@e2e exclude covered by ClientBusinessReaderTest::testAResidentReadsProjectsAndInvoices (phpunit): the business card answer reads '1 project: <title>, planned.' and 'No invoices for this resident.' with the Shillinq link
 - GIVEN a resident with one planned project and no invoices in shillinq
 - WHEN the business card loads
 - THEN it reads "1 project: <title>, planned. No invoices for this resident." with a link Further in Shillinq
@@ -51,6 +52,7 @@ The client overview SHALL end with an "Activity" card, the library's timeline ov
 The contact strip SHALL end with "Send a message". It opens the Messages section's composer for that client. A sent message SHALL make the client's activity card read again.
 
 #### Scenario: Send a message
+@e2e exclude covered by tests/vitest/partyContactStrip.spec.js 'ends with Send a message, which asks the page to open the message composer for this client' (vitest): pressing Send a message on the party strip emits pipelinq:messaging:compose for that party's id
 - **WHEN** the user presses "Send a message" on Anna de Vries's page
 - **THEN** the message composer opens for her contact
 

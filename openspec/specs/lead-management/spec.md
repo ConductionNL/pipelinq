@@ -173,6 +173,7 @@ The system MUST enforce validation rules on lead properties to maintain data int
 - AND the field MUST be highlighted as invalid
 
 #### Scenario 9: Reject out-of-range probability
+@e2e exclude covered by LeadSchemaConstraintsTest::testProbabilityIsBoundedToAPercentage (phpunit): the lead schema OpenRegister receives declares probability as an integer with minimum 0 and maximum 100, which is the rule that refuses 150 on save.
 
 - GIVEN a user creating or editing a lead
 - WHEN they enter probability of 150
@@ -186,6 +187,7 @@ The system MUST enforce validation rules on lead properties to maintain data int
 - BUT the system MUST still allow saving (existing leads may legitimately have past dates after import)
 
 #### Scenario 11: Reject assignment to non-existent user
+@e2e exclude covered by LeadSchemaConstraintsTest::testAssigneeMustBeANextcloudUser (phpunit): the lead schema declares assignee as a string of format user, which OpenRegister validates against Nextcloud users on save.
 
 - GIVEN a user editing a lead
 - WHEN they attempt to assign the lead to user UID "nonexistent_user"
@@ -1047,6 +1049,7 @@ The Leads list MUST have a sortable "Score" column showing the stored qualificat
 - **THEN** the leads appear in the order 85, 40, 10 and the labels read High, Medium, Low
 
 #### Scenario: Old lead without a score
+@e2e exclude covered by tests/vitest/leadScoreBadge.spec.js 'shows a dash for a lead saved before the score existed' (vitest): the Leads list's Score cell shows a dash and no badge button for a lead without a stored score
 
 
 - **GIVEN** a lead saved before the score existed has no stored score

@@ -1314,6 +1314,7 @@ Every property that holds a Nextcloud user id SHALL declare `format: user`. Beca
 - THEN a searchable list of Nextcloud users SHALL open instead of a text box
 
 #### Scenario: A new client is written to in my language
+@e2e exclude covered by tests/vitest/clientFormBehaviour.spec.js 'loads the languages and preselects the user language for a new client' (vitest): ClientForm for a new client preselects the user's language from the correspondence languages; 'does not preselect a language for an existing client' is the control
 
 - GIVEN a user whose language is Dutch on an instance that writes Dutch
 - WHEN the user opens Create client
@@ -1445,6 +1446,7 @@ A user with the CRM capability MUST be able to select organisations and get, per
 - AND "5 velden invullen" writes only the ticked fields
 
 #### Scenario: an organisation the KvK does not know
+@e2e exclude covered by OrganisationEnrichmentServiceTest::testAnOrganisationWithoutAnExactMatchIsNotFound (phpunit): a client name with no exact KvK match yields no proposal and is listed in notFound; dropping the notFound entry fails it.
 
 - WHEN the KvK has no company with that exact name
 - THEN the dialog names it as not found and proposes nothing for it

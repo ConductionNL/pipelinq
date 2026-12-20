@@ -319,12 +319,14 @@ The system MUST provide a `CallbackController` with endpoints for callback-speci
 - AND the response MUST return the updated task
 
 #### Scenario: Complete callback via API
+@e2e exclude covered by CallbackControllerTest::testCompleteStoresTheResultAndNotifiesTheCreator and CallbackServiceTest::testApplyCompletionSetsStatusAndTimestamp (phpunit): complete() applies the completion with the resultText, saves the task, and notifies the task's createdBy user with the subject and result; applyCompletion sets the status and the completion time
 
 - **WHEN** an agent POSTs to `/api/callbacks/{id}/complete` with a `resultText` body
 - **THEN** the controller MUST set status to "afgerond", `completedAt` to current timestamp, and store the `resultText`
 - AND the controller MUST trigger a notification to the `createdBy` user via NotificationService
 
 #### Scenario: Reassign task via API
+@e2e exclude covered by CallbackControllerTest::testReassignRecordsTheAttemptAndNotifiesTheNewAssignee (phpunit): reassign() applies the new user assignee, records a hertoegewezen attempt, saves the task and notifies the new assignee
 
 - **WHEN** an agent POSTs to `/api/callbacks/{id}/reassign` with `assignee` and `assigneeType` ("user" or "group")
 - **THEN** the controller MUST update the assignment fields and record a "hertoegewezen" attempt entry

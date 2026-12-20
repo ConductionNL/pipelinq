@@ -749,6 +749,7 @@ with when it was paid, and a link to the booking it was rescheduled from when th
 A walk-in ticket MAY name the desk the customer is called to. The Left action MUST set the status to abandoned and record the moment in `leftAt`.
 
 #### Scenario: a customer leaves the queue
+@e2e exclude covered by walkInQueue.spec.js::Left marks the ticket abandoned and stamps when the customer left (vitest): the Left action puts status abandoned and leftAt 09:55 on the ticket.
 
 - GIVEN Joke Smit is waiting in the walk-in queue
 - WHEN the employee chooses Left on her row at 09:55
@@ -838,6 +839,7 @@ The resource page SHALL show a This week figure with the number of bookings assi
 - THEN the figure reads 22 with "bookings, 74% of the bookable time"
 
 #### Scenario: On holiday all week
+@e2e exclude covered by BookingFiguresServiceTest::testAResourceOnVacationAllWeekHasNoShare (phpunit): a resource on vacation the whole week reports its booking count (1) with zero bookable minutes and a null share, so the page has no percentage to show.
 - GIVEN a resource on vacation for the whole week
 - WHEN its page opens
 - THEN the figure shows the count and no percentage
@@ -955,6 +957,7 @@ The appointment page MUST show Confirm deposit, Mark completed, Mark no-show, Re
 The reschedule dialog MUST show the current slot and the new slot, just as long, and say the customer gets a new confirmation. The cancel dialog MUST name the appointment, the cancellation charge rule, the refunded deposit when one was paid, and that the booking stays in the list as cancelled.
 
 #### Scenario: Rescheduling keeps the length
+@e2e exclude covered by tests/vitest/rescheduleBookingDialogEdges.spec.js 'keeps the slot length when the end is after the start' (vitest): the reschedule dialog shows the new slot with the booking's own length, 'same length'
 - **GIVEN** a booking from 14:00 to 15:00
 - **WHEN** the employee picks 10:00 on another day
 - **THEN** the dialog MUST show the new slot as 10:00 to 11:00, same length

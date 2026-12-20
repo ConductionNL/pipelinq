@@ -29,6 +29,7 @@ product's own tiers and base price. Only lists in the lead's currency SHALL
 count. The line SHALL show which list priced it.
 
 #### Scenario: A public sector client gets the list price
+@e2e exclude covered by ProductCatalogServicePriceListTest::testAPublicSectorClientGetsTheListPrice (phpunit): a public-sector client gets unit price 95 from source price-list with priceListTitle Overheid 2027.
 
 - GIVEN product Licentie with base price 120 and list Overheid 2027 pricing it at 95 for segment public-sector
 - WHEN a salesperson adds Licentie to a lead of Gemeente Zeist, segment public-sector

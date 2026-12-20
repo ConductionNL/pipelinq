@@ -46,6 +46,7 @@ message SHALL open a new ticket.
 - AND the reply is linked to that ticket
 
 #### Scenario: A reply to a question moves the ticket back to work
+@e2e exclude covered by InboundTicketServiceTest::testAFollowUpStaysOnItsTicketAndMovesItBackToWork (phpunit): a message on the same conversation as a ticket awaiting the customer lands on that ticket and sets it in_progress (the intake is the same for every messaging channel)
 
 - GIVEN a WhatsApp ticket in status awaiting customer
 - WHEN the contact answers on the same conversation

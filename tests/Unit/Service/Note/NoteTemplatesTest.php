@@ -83,6 +83,29 @@ class NoteTemplatesTest extends TestCase {
 	}//end testARecordKindGetsItsOwnAndTheGenericTemplates()
 
 	/**
+	 * The five shipped templates carry the record kind and note kind the spec names.
+	 *
+	 * @return void
+	 */
+	public function testTheShippedTemplatesCarryTheirScopeAndKind(): void {
+		$shipped = [];
+		foreach ($this->templates(stored: '')->forScope(scope: '') as $template) {
+			$shipped[$template['name']] = [$template['for'], $template['kind']];
+		}
+
+		$this->assertSame(
+			[
+				'Eerste contact' => ['all', 'call'],
+				'Terugbelgesprek' => ['all', 'call'],
+				'Klachtafhandeling' => ['client', 'note'],
+				'Kwalificatiegesprek' => ['lead', 'call'],
+				'Voorstel verstuurd' => ['lead', 'email'],
+			],
+			$shipped
+		);
+	}//end testTheShippedTemplatesCarryTheirScopeAndKind()
+
+	/**
 	 * A configured list replaces the shipped one; an empty list means no templates.
 	 *
 	 * @return void

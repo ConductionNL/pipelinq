@@ -145,6 +145,7 @@ The dashboard MUST display a "Top Products by Pipeline Value" widget showing the
 - AND products with higher total value MUST appear first
 
 #### Scenario: No products in pipeline
+@e2e exclude covered by tests/vitest/productRevenueMount.spec.js 'says there is no product data yet when no lead has a line item, and shows no error' and 'says there is no product data yet, without a request, when the line item schemas are not configured' (vitest): the mounted Top Products card reads 'No product data yet' in both cases
 - GIVEN no leads have `LeadProduct` line items, or `leadProduct`/`product` schemas are not configured
 - WHEN the user views the dashboard
 - THEN the "Top Products" widget MUST display "No product data yet"
@@ -668,6 +669,7 @@ The sales overview SHALL draw the pipeline cover as a multiple, won against open
 the two best matching prospects with their fit and a link to the prospects page.
 
 #### Scenario: No pipeline target
+@e2e exclude covered by tests/vitest/salesOverviewBoardFigures.spec.js 'draws the pipeline cover as a multiple of what is still to come in' (vitest): the pipeline cover card's empty text is 'Set a pipeline target' (nl 'Stel een pijplijndoel in')
 
 - **WHEN** no pipeline target is set
 - **THEN** the pipeline cover card reads "Stel een pijplijndoel in"

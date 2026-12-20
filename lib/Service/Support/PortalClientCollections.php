@@ -65,46 +65,15 @@ trait PortalClientCollections {
 			// Contribution-manifest-v3 UI (ADR-063), presentation-only:
 			// a column set, a detail layout, and a newest-first sort,
 			// over the projected fields above.
-			'columns' => [
-				['field' => 'title', 'label' => 'Onderwerp'],
-				['field' => 'category', 'label' => 'Categorie', 'valueLabels' => self::CATEGORY_LABELS],
-				['field' => 'priority', 'label' => 'Prioriteit', 'render' => 'badge', 'valueLabels' => self::PRIORITY_LABELS],
-				['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
-				['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
-				// How far the agreed term has run, as a bar (portaliq render 'meter', board conduction/PtTickets).
-				['field' => 'agreement', 'label' => 'Afspraak', 'render' => 'meter'],
-			],
-			'detail' => [
-				'layout' => 'card',
-				'fields' => [
-					'reference',
-					'title',
-					'category',
-					'priority',
-					'status',
-					'handlerName',
-					'reporterName',
-					'description',
-					'occurredAt',
-					'firstResponseAt',
-					'customerMessage',
-					'agreement',
-					'followerNames',
-					'relations',
-				],
-			],
+			'columns' => $this->clientRequestColumns(),
+			'detail' => ['layout' => 'card', 'fields' => self::CLIENT_REQUEST_DETAIL_FIELDS],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
+			// The counted sentences above the tickets table (portaliq `lead`, board
+			// conduction/PtTickets: "3 open. 1 wacht op je antwoord."). A sentence
+			// with nothing to count is left out.
+			'lead' => self::CLIENT_REQUEST_LEAD,
 			// The words the ticket card shows for a field without a column.
-			'fieldConfigs' => [
-				'reference'       => ['label' => 'Nummer'],
-				'category'        => ['label' => 'Categorie', 'valueLabels' => self::CATEGORY_LABELS],
-				'handlerName'     => ['label' => 'Behandelaar'],
-				'reporterName'    => ['label' => 'Gemeld door'],
-				'firstResponseAt' => ['label' => 'Eerste antwoord', 'format' => 'date'],
-				'followerNames'   => ['label' => 'Volgers'],
-				// Rows of a title over one line (portaliq detail-link-rows); the portal routes each kind.
-				'relations'       => ['label' => 'Hoort bij', 'format' => 'links'],
-			],
+			'fieldConfigs' => self::CLIENT_REQUEST_FIELD_CONFIGS,
 			// The conversation on one ticket (board conduction/PtTicket):
 			// read only after the ticket is proven to be the organisation's.
 			'messages' => ['label' => 'Gesprek', 'provider' => 'requestMessages'],
@@ -117,36 +86,138 @@ trait PortalClientCollections {
 	}//end clientRequestsCollection()
 
 	/**
+	 * The words the ticket card shows for a field without a column (board conduction/PtTicket).
+	 */
+	private const CLIENT_REQUEST_FIELD_CONFIGS = [
+		'reference'       => ['label' => 'Nummer'],
+		'category'        => ['label' => 'Categorie', 'valueLabels' => self::CATEGORY_LABELS],
+		'handlerName'     => ['label' => 'Behandelaar'],
+		'reporterName'    => ['label' => 'Gemeld door'],
+		'description'     => ['label' => 'Omschrijving'],
+		'firstResponseAt' => ['label' => 'Eerste antwoord', 'format' => 'date'],
+		'customerMessage' => ['label' => 'Bericht aan de klant'],
+		'followerNames'   => ['label' => 'Volgers'],
+		// Rows of a title over one line (portaliq detail-link-rows); the portal routes each kind.
+		'relations'       => ['label' => 'Hoort bij', 'format' => 'links'],
+	];
+
+	/**
+	 * The fields of one ticket's card, in order (board conduction/PtTicket).
+	 */
+	private const CLIENT_REQUEST_DETAIL_FIELDS = [
+		'reference',
+		'title',
+		'category',
+		'priority',
+		'status',
+		'handlerName',
+		'reporterName',
+		'description',
+		'occurredAt',
+		'firstResponseAt',
+		'customerMessage',
+		'agreement',
+		'followerNames',
+		'relations',
+	];
+
+	/**
+	 * The statuses of a ticket that is still open for the organisation.
+	 */
+	private const OPEN_STATUSES = ['new', 'open', 'in_progress', 'awaiting_customer'];
+
+	/**
+	 * The sentences that lead the organisation's tickets table: how many are
+	 * open, how many wait on the organisation's answer, and whether every open
+	 * one is within its agreed term.
+	 */
+	private const CLIENT_REQUEST_LEAD = [
+		[
+			'where' => ['field' => 'status', 'values' => self::OPEN_STATUSES],
+			'one'   => '1 open.',
+			'many'  => '{count} open.',
+		],
+		[
+			'where' => ['field' => 'status', 'values' => ['awaiting_customer']],
+			'one'   => '1 wacht op je antwoord.',
+			'many'  => '{count} wachten op je antwoord.',
+		],
+		// An open ticket past its agreed term (the `agreement` summary's state).
+		[
+			'where' => [
+				['field' => 'status', 'values' => self::OPEN_STATUSES],
+				['field' => 'agreement.state', 'values' => ['breached']],
+			],
+			'none'  => 'Alles binnen de afgesproken tijd.',
+			'one'   => '1 ticket buiten de afgesproken tijd.',
+			'many'  => '{count} tickets buiten de afgesproken tijd.',
+		],
+	];
+
+	/**
+	 * The columns of the organisation's requests, as the tickets table and the
+	 * overview's "Open tickets" draw them (boards conduction/PtTickets, PtHome).
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function clientRequestColumns(): array {
+		return [
+			['field' => 'title', 'label' => 'Onderwerp'],
+			['field' => 'category', 'label' => 'Categorie', 'valueLabels' => self::CATEGORY_LABELS],
+			['field' => 'priority', 'label' => 'Prioriteit', 'render' => 'badge', 'valueLabels' => self::PRIORITY_LABELS],
+			['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
+			['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
+			// How far the agreed term has run, as a bar (portaliq render 'meter', board conduction/PtTickets).
+			['field' => 'agreement', 'label' => 'Afspraak', 'render' => 'meter'],
+			// When the ticket last changed, "Vandaag 09:40" (portaliq render 'recent', board conduction/PtTickets).
+			['field' => '@self.updated', 'label' => 'Laatste update', 'render' => 'recent'],
+			// Who handles it, by first name (boards conduction/PtTickets and PtHome 'Behandelaar').
+			// render 'user': portaliq draws the initials beside the name (board 'JB Jules Bakker').
+			['field' => 'handlerName', 'label' => 'Behandelaar', 'render' => 'user'],
+		];
+	}//end clientRequestColumns()
+
+	/**
+	 * The client-safe fields of a request ticket that leave the server.
+	 *
+	 * @var list<string>
+	 */
+	private const CLIENT_REQUEST_FIELDS = [
+		// The ticket number the organisation quotes (client-request-reference, board conduction/PtTicket 'Nummer').
+		'reference',
+		'title',
+		'category',
+		'status',
+		'description',
+		'occurredAt',
+		'customerMessage',
+		'priority',
+		// The handler's first name only (client-request-handler); the uid in `assignee` stays back.
+		'handlerName',
+		// The reporting contact's full name (client-request-reporter); the UUID in `contact` stays back.
+		'reporterName',
+		// How far the agreed term has run, as a summary only (client-request-agreement); slaStatus stays back.
+		'agreement',
+		// When the organisation first answered (client-request-first-response); a moment, no actor.
+		'firstResponseAt',
+		// The customer's own 1-5 rating from the survey about this ticket (client-request-satisfaction).
+		'satisfaction',
+		// The names of the client's contacts who follow the ticket (client-request-followers); contact UUIDs and `followers` stay back.
+		'followerNames',
+		// What the ticket belongs to, as words (client-request-relations); `environment` and `contract` stay back.
+		'relations',
+		// When the ticket last changed (board conduction/PtTickets 'Laatste update'); portaliq keeps only
+		// this member of the envelope beside the identifiers, owner and organisation stay back.
+		'@self.updated',
+	];
+
+	/**
 	 * The client-safe fields of a request ticket that leave the server.
 	 *
 	 * @return list<string> The projected field names.
 	 */
 	private static function clientRequestFields(): array {
-		return [
-			// The ticket number the organisation quotes (client-request-reference, board conduction/PtTicket 'Nummer').
-			'reference',
-			'title',
-			'category',
-			'status',
-			'description',
-			'occurredAt',
-			'customerMessage',
-			'priority',
-			// The handler's first name only (client-request-handler); the uid in `assignee` stays back.
-			'handlerName',
-			// The reporting contact's full name (client-request-reporter); the UUID in `contact` stays back.
-			'reporterName',
-			// How far the agreed term has run, as a summary only (client-request-agreement); slaStatus stays back.
-			'agreement',
-			// When the organisation first answered (client-request-first-response); a moment, no actor.
-			'firstResponseAt',
-			// The customer's own 1-5 rating from the survey about this ticket (client-request-satisfaction).
-			'satisfaction',
-			// The names of the client's contacts who follow the ticket (client-request-followers); contact UUIDs and `followers` stay back.
-			'followerNames',
-			// What the ticket belongs to, as words (client-request-relations); `environment` and `contract` stay back.
-			'relations',
-		];
+		return self::CLIENT_REQUEST_FIELDS;
 	}//end clientRequestFields()
 
 	/**
@@ -217,13 +288,11 @@ trait PortalClientCollections {
 			'scopeClaim' => 'clientId',
 			'label' => 'Organisatie',
 			'listable' => true,
-			// The address card only. Account owner, lifecycle, segment, notes,
-			// churn risk and the other back-office fields stay server-side.
-			'fields' => [
-				'name',
-				'address',
-				'email',
-			],
+			// The address card and the portal team (board conduction/PtHome
+			// 'Je team bij Conduction'). Account owner, lifecycle, segment,
+			// notes, churn risk and the other back-office fields stay
+			// server-side; `portalTeam` is written for the client on purpose.
+			'fields' => ['name', 'address', 'email', 'portalTeam'],
 		];
 	}//end clientOrganisationCollection()
 
