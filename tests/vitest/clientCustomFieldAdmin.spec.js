@@ -33,6 +33,20 @@ describe('clientCustomFieldAdmin', () => {
 		expect(keyOf('!!!')).toBe('')
 	})
 
+	it('pins the label length, the label-before-type order and the other types', () => {
+		const long = (n) => 'a'.repeat(n)
+		expect(fieldProblem({ label: long(80), type: 'date' })).toBe('')
+		expect(fieldProblem({ label: long(81), type: 'date' })).toContain('label')
+		expect(fieldProblem({ label: '  ', type: 'file' })).toContain('label')
+		expect(fieldProblem({ label: ' A ', type: 'number' })).toBe('')
+		expect(fieldProblem({ label: ' ' + long(80), type: 'date' })).toBe('')
+		expect(fieldProblem({ label: 'A', type: 'date', options: 'x' })).toBe('')
+		expect(fieldProblem({ label: 'A', type: 'number', options: 'x' })).toBe('')
+		expect(fieldProblem({ label: 'A', type: 'choice', options: 'x' })).toContain(
+			'2 to 50',
+		)
+	})
+
 	it('names the first problem', () => {
 		expect(
 			fieldProblem({
