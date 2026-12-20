@@ -179,6 +179,25 @@ class WebFormBindingCheckTest extends TestCase {
 	}//end testKeyTakenByAnotherPublishedForm()
 
 	/**
+	 * A form whose key another published form uses and whose required title no field fills gets both findings at once.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/public-intake-forms/spec.md
+	 */
+	public function testAKeyConflictAndAnUnmappedRequiredPropertyAreBothListed(): void {
+		$stored = [['@self' => ['id' => 'f-other'], 'key' => 'website-support', 'status' => 'published']];
+		$unmapped = ['property' => 'title', 'code' => 'required-unmapped', 'message' => '"title" is required'];
+
+		$check = $this->check(findings: ['ticket' => [$unmapped]], storedForms: $stored);
+		$findings = $check->findings(form: $this->form(overrides: ['mapping' => ['fields' => []]]));
+
+		$codes = array_column($findings, 'code');
+		sort($codes);
+		$this->assertSame(expected: [WebFormBindingCheck::KEY_TAKEN, 'required-unmapped'], actual: $codes);
+	}//end testAKeyConflictAndAnUnmappedRequiredPropertyAreBothListed()
+
+	/**
 	 * Several writes are each checked and each finding names its write.
 	 *
 	 * @return void

@@ -23,6 +23,7 @@ they are under their 30-day cap. The lead SHALL record why it was assigned.
 - AND each lead shows on LeadDetail why it went to that person
 
 #### Scenario: A capped colleague is passed over
+@e2e exclude covered by LeadRotationServiceTest::testACappedColleagueIsPassedOver (phpunit): anna at her 30-day cap is skipped and the lead goes to bram with the rotation reason; dropping the cap check fails it.
 
 - GIVEN Anna has reached her cap of 10 leads in 30 days and Bram has 4
 - WHEN a new Solar lead arrives

@@ -280,6 +280,7 @@ The system MUST provide predefined note templates for common CRM interaction pat
 - **AND** selecting a template MUST fill the empty note with the template text including its placeholder markers (e.g., `[naam]`, `[omschrijving van de klacht]`)
 
 #### Scenario: Template content varies by entity type
+@e2e exclude covered by NoteTemplatesTest::testARecordKindGetsItsOwnAndTheGenericTemplates (phpunit): a lead gets the generic and lead templates (eerste-contact, terugbelgesprek, kwalificatiegesprek, voorstel-verstuurd) and not the client template klachtafhandeling.
 - **GIVEN** the user is on a lead detail page
 - **WHEN** the user opens the templates list
 - **THEN** lead templates MUST be shown (Kwalificatiegesprek, Voorstel verstuurd)
@@ -287,6 +288,7 @@ The system MUST provide predefined note templates for common CRM interaction pat
 - **AND** client templates (Klachtafhandeling) MUST NOT be shown
 
 #### Scenario: Shipped templates
+@e2e exclude covered by NoteTemplatesTest::testTheShippedTemplatesCarryTheirScopeAndKind (phpunit): with nothing stored the five shipped templates carry exactly the record kind and note kind the spec lists.
 - **GIVEN** no admin has saved note templates
 - **THEN** Eerste contact (all, call), Terugbelgesprek (all, call), Klachtafhandeling (client, note), Kwalificatiegesprek (lead, call) and Voorstel verstuurd (lead, email) MUST be available
 @e2e exclude covered by tests/vitest/noteTemplates.spec.js 'gives the shipped templates while nothing is configured' (vitest): the five names with their audience and kind
@@ -354,6 +356,7 @@ Note creation MUST be published to the Nextcloud Activity stream and trigger not
 The notes system MUST use Nextcloud's `ICommentsManager` as its storage backend, ensuring compatibility with Nextcloud's native comments ecosystem and future UI components.
 
 #### Scenario: Object type registration for Pipelinq entities
+@e2e exclude covered by NotesControllerTest::testListReturns400ForInvalidType (phpunit): NotesService::VALID_TYPES holds exactly the four pipelinq types and the controller answers 400 for any other object type before any operation.
 - **GIVEN** Pipelinq uses object types `pipelinq_client`, `pipelinq_contact`, `pipelinq_lead`, and `pipelinq_request`
 - **WHEN** notes are created or queried
 - **THEN** only these four object types MUST be accepted by the `NotesService`

@@ -50,11 +50,11 @@ fallback, from the `fullName` or `name` its caller supplies.
 - @e2e exclude the list of matched callers has no page that opens it yet; covered by Vitest on `ScreenPopModal` (`tests/vitest/preferredName.spec.js`)
 
 #### Scenario: A template falls back to the full name
+@e2e exclude covered by TemplateRendererTest::testPreferredNameFallsBackToTheFullName (phpunit): Beste {{preferredName}} renders the preferred name when set, and the full name (fullName, then name) when it is missing or blank.
 
 - GIVEN a mail template starting with Beste {{preferredName}}
 - WHEN it is sent to a contact without a preferred name
 - THEN the mail starts with Beste and the contact's full name
-@e2e exclude covered by TemplateRendererTest::testPreferredNameFallsBackToTheFullName (phpunit)
 
 #### Scenario: A mailing greets Jan by his preferred name
 

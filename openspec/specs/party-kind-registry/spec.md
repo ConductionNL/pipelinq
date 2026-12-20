@@ -26,6 +26,7 @@ passers opencase and xxllnc-zaken; xxllnc's evidence: Case type, Relaties
 - **THEN** it exists in pipelinq, and no consuming app declares one
 
 #### Scenario: A kind that needs no account is expressible
+@e2e exclude covered by SeedPartyKindsTest::testAKindThatNeedsNoAccountIsSeeded (phpunit): the seeded melder kind carries identity shape none.
 - **GIVEN** a kind `melder` declared with identity shape `none`
 - **WHEN** it is read
 - **THEN** it states that a party of this kind needs no account of any kind
@@ -73,6 +74,7 @@ part of the declaration and SHALL NOT be re-sorted for display.
 - e2e: `tests/e2e/party-kinds.spec.ts`
 
 #### Scenario: An undeclared record type still works
+@e2e exclude covered by PartyKindRegistryServiceTest::testAnUndeclaredRecordTypeOffersEveryActiveKind (phpunit): kindsFor on a record type with no acceptance offers every active kind and leaves the inactive one out
 - **GIVEN** a record type with no acceptance declared
 - **WHEN** the picker opens on it
 - **THEN** every active kind is offered
@@ -94,10 +96,10 @@ Where no acceptance is declared for a record type, no kind SHALL be refused for 
 - e2e: `tests/e2e/party-kinds.spec.ts`
 
 #### Scenario: An import is judged by the same rule
+@e2e exclude covered by PartyKindRegistryServiceTest::testAnImportIsJudgedByTheSameRule (phpunit): the unaccepted kind row is refused with a reason naming the kind and the two accepted rows land
 - **GIVEN** the same record type and a bulk import containing an unaccepted kind
 - **WHEN** the import runs
 - **THEN** that row is refused with the same message, and the accepted rows land
-@e2e exclude covered by PartyKindRegistryServiceTest::testAnImportIsJudgedByTheSameRule (phpunit)
 
 ### Requirement: A kind declared single SHALL refuse a second holder on one record (REQ-PKR-005)
 

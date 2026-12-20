@@ -11978,6 +11978,20 @@
         "These products lose their category: {names}.": "These products lose their category: {names}.",
         "These child categories become top-level: {names}.": "These child categories become top-level: {names}.",
         "{names} and {count} more": "{names} and {count} more",
-        "The full name of the reporting contact, only a contact of the ticket's own client. Written by pipelinq on every save; holds no UUID.": "The full name of the reporting contact, only a contact of the ticket's own client. Written by pipelinq on every save; holds no UUID."
+        "The full name of the reporting contact, only a contact of the ticket's own client. Written by pipelinq on every save; holds no UUID.": "The full name of the reporting contact, only a contact of the ticket's own client. Written by pipelinq on every save; holds no UUID.",
+        "Portal team": "Portal team",
+        "The people at our side that this client's portal shows, in order: name, role and one action. Shown to the client's own people only.": "The people at our side that this client's portal shows, in order: name, role and one action. Shown to the client's own people only.",
+        "The name the client reads, a person or a desk such as Conduction support.": "The name the client reads, a person or a desk such as Conduction support.",
+        "The role as the client reads it, such as Je consultant.": "The role as the client reads it, such as Je consultant.",
+        "Action label": "Action label",
+        "The words of the one action beside the person, such as Plan een gesprek.": "The words of the one action beside the person, such as Plan een gesprek.",
+        "Action link": "Action link",
+        "Where the action goes: a portal path such as /aanvragen, or a mailto:, tel: or https: link.": "Where the action goes: a portal path such as /aanvragen, or a mailto:, tel: or https: link.",
+        "External key": "External key",
+        "External system": "External system",
+        "The name of the tool the record was imported from. Empty for a record made in Pipelinq.": "The name of the tool the record was imported from. Empty for a record made in Pipelinq.",
+        "The record's key in the tool it was imported from, such as SALES-12. Together with the external system it identifies the source record, so a repeated import updates instead of duplicating.": "The record's key in the tool it was imported from, such as SALES-12. Together with the external system it identifies the source record, so a repeated import updates instead of duplicating.",
+        "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".",
+        "Client since": "Client since"
     }
 }

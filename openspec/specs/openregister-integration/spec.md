@@ -1151,6 +1151,7 @@ The default pipeline creation MUST produce complete, consistent pipeline objects
 - AND `totalsLabel` MUST be `"EUR"`
 
 #### Scenario: Sales pipeline includes property mappings
+@e2e exclude covered by PipelineStageDefaultsTest::testTheSalesPipelineCarriesExactlyTwoPropertyMappings (phpunit): exactly two mappings, lead by stage totalled on value and request by stage with no total (the key is left out, not null, as the schema types it a string).
 
 - GIVEN the Sales Pipeline is created
 - THEN `propertyMappings` MUST contain exactly 2 entries:
@@ -1159,6 +1160,7 @@ The default pipeline creation MUST produce complete, consistent pipeline objects
 - AND these mappings define how leads and requests are placed in pipeline columns
 
 #### Scenario: Service Requests pipeline has correct stage structure
+@e2e exclude covered by PipelineStageDefaultsTest::testTheServiceRequestsPipelineHasTheFiveStagesInOrder (phpunit): five stages in order with the closed and won flags and colours, isDefault false, and the single request/status mapping.
 
 - GIVEN the `DefaultPipelineService` creates the Service Requests pipeline
 - THEN it MUST contain exactly 5 stages:
@@ -1831,6 +1833,7 @@ The config key SHALL remain `booking_schema`.
 - **THEN** the row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: The email template context is untouched
+@e2e exclude covered by AppointmentEmailServiceCoverageTest::testConfirmationComposesBodyIcsAndStampsBooking (phpunit): the confirmation subject and body render the start and end time of the booking row (06-10-2026 11:00 tot 11:30); renaming the context key to anything but booking fails it and two sibling tests.
 
 - **WHEN** an appointment email is rendered
 - **THEN** it still reads `$context['booking']['startAt']`.
@@ -1862,6 +1865,7 @@ The config key SHALL remain `resource_schema`.
 - **THEN** the row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: The NRC notification field is untouched
+@e2e exclude covered by NrcNotificationListenerCreatedTest::testAnUnmappedCaseIsReportedByItsResourceUrl (phpunit): routing a notification reads its resource field under that name; renaming the key in the listener fails four tests of that class.
 
 - **WHEN** an NRC notification is handled
 - **THEN** its `resource` field is still read under that name.
@@ -1891,6 +1895,7 @@ The config key SHALL remain `service_schema`.
 - **THEN** the row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: A product typed as a service is untouched
+@e2e exclude covered by SegmentSignalServiceTest::testOnlyCatalogueItemsAreClassified (phpunit): catalogue rows of type service are still recognised and classified; changing the type test fails it and the blank-name edge test.
 
 - **WHEN** catalogue items are classified by type
 - **THEN** a product of type `service` is still recognised.
@@ -1922,6 +1927,7 @@ to this app's own rows.
 - **THEN** the row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: The sibling slugs are untouched
+@e2e exclude covered by NamespacedSlugSiblingsTest::testTheSiblingSlugsAreStillInTheObjectTypeMap (phpunit): asserts messageTemplate and messageSendBudget (and channelMessage) are in the object-type map and no prefixed spelling or bare message is; the shipped fragment test pins the same slugs.
 
 - **WHEN** the object-type map is read
 - **THEN** `messageTemplate` and `messageSendBudget` still carry their slugs.
@@ -1962,18 +1968,21 @@ persisted state.
 - **THEN** each row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: An already-namespaced install is untouched
+@e2e exclude covered by RenameCollidingSchemaSlugsTest::testIsANoOpWhenTheOldSlugsAreAbsent (phpunit): with posCashCount and channelConversation present (and the other namespaced slugs) the step runs and the database never receives a statement.
 
 - **GIVEN** an install already on `posCashCount` and `channelConversation`
 - **WHEN** the step runs
 - **THEN** it writes nothing.
 
 #### Scenario: An ambiguous pair is refused
+@e2e exclude covered by RenameCollidingSchemaSlugsTest::testRefusesWhenBothSlugsOfAPairExist (phpunit): with cashCount and posCashCount both present the step emits exactly one warning and writes nothing.
 
 - **GIVEN** both `cashCount` and `posCashCount` exist
 - **WHEN** the step runs
 - **THEN** it warns and renames neither of that pair.
 
 #### Scenario: A refusal does not block the other slug
+@e2e exclude covered by RenameCollidingSchemaSlugsTest::testARefusalOnOneSlugDoesNotStopTheOther (phpunit): cashCount (ambiguous) is refused with one warning while conversation is renamed to channelConversation, the only statement written.
 
 - **GIVEN** `cashCount` is ambiguous and `conversation` is not
 - **WHEN** the step runs
@@ -2107,6 +2116,7 @@ record claims.
 - **THEN** the row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: The lawful basis is untouched
+@e2e exclude covered by LawfulBasisContractTest::testEveryLawfulBasisEnumStillOffersContract (phpunit): reads every register.d fragment, asserts at least three lawfulBasis/legalBasis enums and that each still lists contract and none lists salesContract.
 
 - **WHEN** the register fragments are read after the rename
 - **THEN** every `lawfulBasis` and `legalBasis` enum still offers `contract`.

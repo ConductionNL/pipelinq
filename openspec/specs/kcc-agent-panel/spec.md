@@ -79,6 +79,7 @@ most 20 of them. One event SHALL write at most one record.
 - THEN the record no longer exists
 
 #### Scenario: A hostile event stays inside the schema
+@e2e exclude covered by CallMirrorTest::testAHostileEventStaysInsideTheRealSchema (phpunit): for hostile events (control characters, a non E.164 number, 200 open cases) one row is written that the real mirroredCall schema validates, with at most 20 open cases that carry only reference and source; lifting the case cap fails it.
 
 - GIVEN a `CallEvent` whose caller name carries control characters, whose
   number is not E.164, and whose 200 open cases each carry a party beside
@@ -124,6 +125,7 @@ the administration overview SHALL warn while there is none.
   acting user, and nobody is the acting user afterwards
 
 #### Scenario: Without a service account nothing is mirrored
+@e2e exclude covered by CallMirrorTest::testWithoutAServiceAccountTheMirrorDoesNothingAndSaysSo (phpunit): without the background service account a ringing call mirrors nothing, the purge removes nothing, no OpenRegister call is made and two warnings are logged.
 
 - GIVEN no background service account is picked
 - WHEN a `ringing` `CallEvent` is mirrored and the retention job runs
@@ -131,6 +133,7 @@ the administration overview SHALL warn while there is none.
   that names the reason and the group
 
 #### Scenario: A refused write is not retried without access checks
+@e2e exclude covered by CallMirrorTest::testARefusedWriteIsNotRetriedWithoutAccessChecks (phpunit): when the schema grants somebody else the mirror returns null, writes no row and makes no saveObject call, and every call it did make ran with access checks on (turning them off fails it).
 
 - GIVEN OpenRegister refuses the service account's write
 - WHEN a `CallEvent` is mirrored
@@ -138,6 +141,7 @@ the administration overview SHALL warn while there is none.
   checks
 
 #### Scenario: Only an admin picks the account
+@e2e exclude covered by BackgroundServiceAccountControllerTest::testANonAdminIsRefused (phpunit): a non-admin reading (show) or saving (save) gets 403 and the account service assign() and status() are never called, so nothing changes
 
 - GIVEN a user who is not an admin
 - WHEN they read or save the background service account
@@ -173,18 +177,18 @@ ticket.
   coming from the mirror, and no name, case, client or ticket
 
 #### Scenario: A colleague's call is never handed over
+@e2e exclude covered by MirroredCallReaderTest::testAColleaguesCallIsNeverHandedOver (phpunit): a ringing call for henk gives noor null, also when the store ignores its filters, while henk gets it; dropping the agent re-check fails it.
 
 - GIVEN a `ringing` `mirroredCall` for agent `henk`
 - WHEN `noor`'s card asks for the incoming call
 - THEN the answer carries no call
-@e2e exclude covered by MirroredCallReaderTest::testAColleaguesCallIsNeverHandedOver (phpunit)
 
 #### Scenario: An ended call is not incoming
+@e2e exclude covered by IncomingCallFinderTest::testEndedStaleAndForeignCallsAreNotIncoming (phpunit): an ended call (and stale, foreign, outbound or non-phone ones) gives an incoming-call answer with no call.
 
 - GIVEN a `ringing` and an `ended` `mirroredCall` of the same call
 - WHEN the agent's card asks for the incoming call
 - THEN the answer carries no call
-@e2e exclude covered by IncomingCallFinderTest::testEndedStaleAndForeignCallsAreNotIncoming (phpunit): a row with ended_at set is never answered as incoming
 
 #### Scenario: Opening a record from a mirrored call writes no ticket
 
@@ -238,6 +242,7 @@ errored section.
 - THEN the panel shows it without the agent reloading the page
 
 #### Scenario: `callId` focuses one call
+@e2e exclude covered by tests/Unit/Service/Calls/AgentPanelReaderTest.php::testACallIdFocusesThatCall (phpunit)
 
 - GIVEN two active `mirroredCall` records
 - WHEN the panel is opened with `?callId=<id>` naming one of them

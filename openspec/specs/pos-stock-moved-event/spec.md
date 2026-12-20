@@ -16,6 +16,7 @@ The event MUST be dispatched from the same commit path as
 MUST NOT abort or roll back the settle transition.
 
 #### Scenario: Settling a transaction emits one stock-moved event with all sold lines
+@e2e exclude covered by PosStockMovedEventTest::testEmitStockMovedEventMapsAllSoldLinesToSku (phpunit): settling tx-1 emits one nl.pipelinq.pos.stock.moved event whose lines are SKU-1001 qty 3 and SKU-2002 qty 1, with posTxnId tx-1 and administrationId admin-42.
 
 - **GIVEN** a confirmed `posTransaction` with two sold lines referencing products with SKUs `SKU-1001` (qty 3) and `SKU-2002` (qty 1)
 - **WHEN** the transaction is settled
@@ -28,8 +29,8 @@ MUST NOT abort or roll back the settle transition.
 - **THEN** `settleTransaction()` still returns the settled transaction, and the failure is logged, not propagated
 
 #### Scenario: A line whose product has no resolvable SKU is still carried, not dropped
+@e2e exclude covered by PosStockMovedEventTest::testUnresolvableProductSkuIsCarriedNotDropped (phpunit): a line on an unknown product is still in the event payload with an empty productRef and its quantity.
 
 - **GIVEN** a sold line whose `product` ref does not resolve to a product with a non-empty `sku`
 - **WHEN** the transaction is settled
 - **THEN** the line still appears in the `PosStockMovedEvent` payload with an empty `productRef` — pipelinq never silently drops a line, leaving product-matching (and the audit surface) to the shillinq consumer
-@e2e exclude covered by PosStockMovedEventTest::testUnresolvableProductSkuIsCarriedNotDropped (phpunit)

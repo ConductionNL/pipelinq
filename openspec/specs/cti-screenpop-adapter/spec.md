@@ -142,6 +142,7 @@ Phone number fields throughout Pipelinq MUST support one-click call initiation.
 - AND the agent sees a confirmation message: "Call initiated — your extension will ring momentarily"
 
 #### Scenario: Click-to-dial forbidden if agent is on a call
+@e2e exclude covered by tests/vitest/clickToDialBesidePhone.spec.js 'is disabled while the agent is on a call and places none' (vitest): with the line busy the click-to-dial button is disabled, labelled 'Cannot initiate call while on another call', and dial() places no call
 
 - GIVEN the agent's presence state in `cti_agent_presence` is `on-call` or `wrap-up`
 - WHEN the agent clicks the phone icon
@@ -548,8 +549,10 @@ The configured escalation queues (app config `cti_escalation_queues`, each `{ id
 - GIVEN the queues "Vergunningen, tweede lijn" (group `zuiddrecht-tweede-lijn-vergunningen`) and "Belastingen, tweede lijn"
 - WHEN an agent closes a call as Escalated and chooses "Vergunningen, tweede lijn"
 - THEN a `followUpTask` is created with `assigneeGroupId` `zuiddrecht-tweede-lijn-vergunningen`
+@e2e exclude covered by EscalationQueuesTest::testAnEscalatedCallGoesToTheChosenQueuesGroup (phpunit): an escalated call closed with queue vergunningen creates a followUpTask whose assigneeGroupId is zuiddrecht-tweede-lijn-vergunningen
 
 #### Scenario: An unknown queue is refused
+@e2e exclude covered by EscalationQueuesTest::testAnUnknownQueueIsRefused (phpunit): an escalated disposition with queue nope throws InvalidArgumentException before any task is saved; CtiControllerTest::testDispositionMapsInvalidArgumentTo400 asserts the controller turns that into a 400 with the message
 - GIVEN the same queues
 - WHEN a disposition arrives with outcome `escalated` and queue `nope`
 - THEN the endpoint answers 400 and creates no task

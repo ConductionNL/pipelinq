@@ -242,6 +242,7 @@ All date displays, number formatting, and currency values in Pipelinq MUST respe
 - **AND** when displayed to an English-locale user, it SHALL be `"03/20/2026"` or `"March 20, 2026"`
 
 #### Scenario: Relative time formatting
+@e2e exclude covered by tests/vitest/recentActivitiesTimeAgo.spec.js 'humanises the time since a change by its largest unit under a week' and 'has a Dutch counterpart for every relative time it writes' (vitest): the activity feed writes '{minutes}m ago', '{hours}h ago' and '{days}d ago', and each has a Dutch value ending in 'geleden' ('{minutes}m geleden')
 - **GIVEN** activity timestamps like "5 minutes ago"
 - **WHEN** displayed in the activity feed
 - **THEN** the translation SHALL use locale-appropriate strings: `"{minutes}m geleden"` (Dutch) vs `"{minutes}m ago"` (English)

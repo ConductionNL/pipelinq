@@ -54,6 +54,7 @@ The system MUST provide an admin-configurable Ideal Customer Profile (ICP) that 
 - AND exclusion MUST take precedence over inclusion (e.g., include "64" but exclude "6420" removes holding companies)
 
 #### Scenario: Empty ICP configuration
+@e2e exclude covered by ProspectDiscoveryServiceTest::testWithoutAnIcpNoRegistryIsAsked (phpunit) and tests/vitest/prospectWidgetCard.spec.js 'asks for an ICP, shows other errors with a retry, and says when nothing matched' (vitest): without an ICP the service asks neither KVK nor OpenCorporates and answers no_icp_configured with the configure message, and the widget shows the configure-your-ICP setup note
 - GIVEN no ICP criteria are configured
 - WHEN the prospect discovery widget attempts to search
 - THEN the system MUST display a message: "Configure your Ideal Customer Profile in admin settings to discover prospects"

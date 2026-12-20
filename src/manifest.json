@@ -2226,7 +2226,13 @@
 							"where": {
 								"client": "@self.id",
 								"status": {
-									"ne": "closed"
+									"notIn": [
+										"resolved",
+										"completed",
+										"rejected",
+										"converted",
+										"closed"
+									]
 								}
 							}
 						},
@@ -4833,7 +4839,13 @@
 						"filter": {
 							"client": "@objectId",
 							"status": {
-								"ne": "closed"
+								"notIn": [
+									"resolved",
+									"completed",
+									"rejected",
+									"converted",
+									"closed"
+								]
 							}
 						}
 					},

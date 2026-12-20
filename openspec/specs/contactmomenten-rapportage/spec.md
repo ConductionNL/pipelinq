@@ -94,6 +94,7 @@ The system MUST provide detailed analytics per contact channel, enabling manager
 - AND the chart MUST use the ApexCharts library from `@conduction/nextcloud-vue`
 
 #### Scenario: Channel comparison table
+@e2e exclude covered by tests/Unit/Service/ReportingServiceTest.php::testChannelComparisonCarriesThePreviousWindow (phpunit)
 
 - GIVEN contactmomenten data for the current month
 - WHEN the manager views the channel comparison

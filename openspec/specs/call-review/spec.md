@@ -23,11 +23,11 @@ SHALL say why.
 - AND no audio file exists in Nextcloud Files or OpenRegister for that call
 
 #### Scenario: No speech-to-text provider
+@e2e exclude covered by CallTranscriptionServiceTest::testWithoutAProviderTheStatusIsUnavailable (phpunit): with no speech-to-text task type the contact moment is saved with transcriptStatus unavailable and nothing is written or deleted.
 
 - GIVEN transcription is on but no provider serves speech to text
 - WHEN a recording is attached
 - THEN the contact moment shows transcript status unavailable
-@e2e exclude covered by CallTranscriptionServiceTest::testWithoutAProviderTheStatusIsUnavailable (phpunit): the service saves transcriptStatus unavailable; the contact moment renders that field
 
 ### Requirement: A reviewer scores a call and writes coaching points (REQ-CRV-002)
 

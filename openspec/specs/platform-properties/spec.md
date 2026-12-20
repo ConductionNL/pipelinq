@@ -25,6 +25,7 @@ pipelinq SHALL install and run as a Nextcloud app on a server the customer opera
 The repository SHALL carry the EUPL-1.2 licence text in `LICENSE`, `appinfo/info.xml` SHALL declare `<licence>EUPL-1.2</licence>`, and every PHP file under `lib/` SHALL carry an SPDX licence identifier. No part of the app needed to run it SHALL be shipped only in compiled or obfuscated form.
 
 #### Scenario: The licence is declared consistently
+@e2e exclude covered by AppInfoPropertiesTest::testTheLicenceIsTheEuplInBothPlaces (phpunit): appinfo/info.xml declares EUPL-1.2 and LICENSE starts with the EUPL v. 1.2 text.
 - GIVEN the repository at any release tag
 - WHEN `LICENSE` and `appinfo/info.xml` are read
 - THEN both name the EUPL-1.2
