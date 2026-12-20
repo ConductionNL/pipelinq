@@ -103,6 +103,7 @@ The letter endpoints SHALL take an optional `appointmentId` and pass that appoin
 - THEN filinq receives the appointment beside the client and the ticket, and Afspraak is filled
 
 #### Scenario: another client's appointment is refused
+@e2e exclude covered by LetterControllerTest::testAnAppointmentOfAnotherClientIs404 (phpunit): an appointment of another client, also on another ticket than the letter's, makes create and preview answer 404 'Appointment not found' and filinq's render and preview are never called
 - GIVEN an appointment of another client that is not on the chosen ticket
 - WHEN a letter is asked for with its id
 - THEN the answer is 404 and filinq is not called
