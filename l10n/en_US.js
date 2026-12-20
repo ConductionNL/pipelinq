@@ -283,7 +283,6 @@ OC.L10N.register(
         "New Client": "New Client",
         "New client": "New client",
         "New contact": "New contact",
-        "New Lead": "New Lead",
         "New lead": "New lead",
         "New pipeline": "New pipeline",
         "New Product": "New Product",
