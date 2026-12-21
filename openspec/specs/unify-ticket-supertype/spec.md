@@ -141,6 +141,7 @@ The ticket's Contact moments tab SHALL draw a title row with the title, the line
 - **GIVEN** a ticket with two contact moments
 - **WHEN** the user opens the Contactmomenten tab
 - **THEN** the panel reads "Contactmomenten", "2 bij dit ticket, nieuwste eerst" and "Contact vastleggen" in its title row, and no button follows the table
+@e2e exclude covered by tests/vitest/ticketContactsTitleRow.spec.js 'puts Log contact in the title row with the phone icon' and 'says how many are on the ticket under the title, which the tab shows' (vitest): the tab shows its title, the subtitle reads '{total} bij dit ticket, nieuwste eerst' sorted on occurredAt desc, and Contact vastleggen sits in the header, so no button follows the table
 
 ### Requirement: The tickets list assigns a selection to one handler
 

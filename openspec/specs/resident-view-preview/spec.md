@@ -27,6 +27,7 @@ SHALL NOT appear on complaint or interaction tickets.
 - GIVEN a portal whose settings do not show the handler's name
 - WHEN a KCC employee opens What the resident sees on a request ticket assigned to them
 - THEN the section does not show their name
+@e2e exclude covered by ResidentViewControllerTest::testARequestTicketAnswersTheResidentsView and ::testTheHandlersNameFollowsThePortalSetting (phpunit): with the portal setting off the resident's view carries no assignee; with it on it carries m.bakker
 
 #### Scenario: A complaint ticket has no preview
 

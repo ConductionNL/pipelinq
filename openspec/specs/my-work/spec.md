@@ -392,11 +392,13 @@ My work SHOULD show an "Upcoming meetings" section with the current user's calen
 - **GIVEN** a colleague has a linked event in their own calendar
 - **WHEN** the agent opens My work
 - **THEN** that event is not listed
+@e2e exclude covered by MyWorkCalendarServiceTest::testAnotherUsersCalendarStaysOut (phpunit): only the user's own calendars are searched; an event found only in a calendar shared by a colleague is not listed
 
 #### Scenario: No Calendar app
 - **GIVEN** the Nextcloud Calendar app is not installed
 - **WHEN** the agent opens My work
 - **THEN** "Upcoming meetings" is not shown and no error appears
+@e2e exclude covered by MyWorkCalendarServiceTest::testNoCalendarAppGivesNoMeetings (phpunit) and tests/vitest/myWorkMeetings.spec.js 'is hidden when there are no meetings' (vitest): without calendars the meetings route answers an empty list without an error, and the Upcoming meetings widget is only visible when items is not empty
 
 ### Requirement: Notification summary on My work (REQ-MW-140)
 
