@@ -42,6 +42,7 @@ by unit tests exercising both their success and failure branches, so a future re
 query or the retry-reset logic cannot silently regress without a failing test.
 
 #### Scenario: stats() success and failure are both asserted
+@e2e exclude covered by BerichtenboxAdminControllerTest::testStatsTalliesOneShortPage and BerichtenboxAdminControllerTest::testStatsQueryFailureIsA500 (phpunit): the success case asserts the per-status tally, the failure case a 500 with ['error' => 'Stats query failed: db down']
 
 - **GIVEN** the `BerichtenboxAdminControllerTest` suite
 - **WHEN** it runs against a stubbed `ObjectService` returning rows, and separately against one
@@ -52,6 +53,7 @@ query or the retry-reset logic cannot silently regress without a failing test.
 UI surface; see tasks.md 2.2-2.4.
 
 #### Scenario: retry() success and failure are both asserted
+@e2e exclude covered by BerichtenboxAdminControllerTest::testRetryRequeuesTheMessage and BerichtenboxAdminControllerTest::testRetrySaveFailureIsA500 (phpunit): the success case saves deliveryStatus queued, retryCount 0 and nextRetryAt cleared, the failure case answers 500 with ['error' => 'Save failed: locked']
 
 - **GIVEN** the `BerichtenboxAdminControllerTest` suite
 - **WHEN** `retry()` is called for a message id, and separately when the underlying `saveObject`
