@@ -469,6 +469,9 @@ class PortalContributionProvider {
 		return [
 			[
 				'id' => 'organisationRequests',
+				// One ticket opens as its own page with its title, a way back and the
+				// conversation (board conduction/PtTicket), as a quote does.
+				'record' => ['collection' => 'clientRequests', 'titleFields' => ['title'], 'heading' => 'record'],
 				'label' => 'Verzoeken van je organisatie',
 				'group' => self::GROUP_ORGANISATION,
 				'icon' => 'OfficeBuilding',

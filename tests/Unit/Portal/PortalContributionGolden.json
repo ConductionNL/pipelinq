@@ -919,6 +919,13 @@
             },
             {
                 "id": "organisationRequests",
+                "record": {
+                    "collection": "clientRequests",
+                    "titleFields": [
+                        "title"
+                    ],
+                    "heading": "record"
+                },
                 "label": "Verzoeken van je organisatie",
                 "group": "Namens je organisatie",
                 "icon": "OfficeBuilding",
