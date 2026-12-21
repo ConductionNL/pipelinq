@@ -38,6 +38,8 @@ that permits a send.
 - **THEN** lawful-basis "imported" SHALL NOT satisfy consent gating
 - **AND** the audit log SHALL note that "imported" does not permit marketing sends
 
+@e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testAnImportedBasisIsRefusedAndTheBlockIsLogged (phpunit): an "imported" ConsentRecord gives no consent and the audit log line says "imported" does not permit marketing sends; testCheckSegmentComplianceMissingContacts reports the imported contact as missing consent
+
 #### Scenario: A list-scoped record does not open the channel
 
 @e2e exclude both halves are return values of `hasConsentForChannel()` and `hasConsentForList()` against a ConsentRecord read straight out of the register; no pipelinq screen renders either answer. Asserted by tests/Unit/Service/ComplianceServiceTest.php (testListScopeAndChannelScopeDoNotLeakIntoEachOther, testHasConsentForListConfirmedSubscription).
@@ -67,11 +69,15 @@ shows what sends.
 - **WHEN** `ComplianceService.validateTemplate()` runs
 - **THEN** it SHALL return an error requiring the `{{unsubscribe_link}}` token and the template SHALL NOT be persisted
 
+@e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testValidateTemplateRejectsEmailWithoutUnsubscribeToken (phpunit): validateTemplate() names the {{unsubscribe_link}} token; tests/Unit/Service/ComplianceTemplatesTest.php::testCreateTemplateRefusesInvalidInput asserts the create is refused with that error and nothing is saved
+
 #### Scenario: Save rejected if physical address missing
 
 - **GIVEN** a CampaignTemplate with channel = "email" containing `{{unsubscribe_link}}` but an empty `footerOverride`, with or without an address token in the body
 - **WHEN** `validateTemplate()` runs
 - **THEN** it SHALL return a CAN-SPAM physical-address error
+
+@e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testValidateTemplateRejectsEmailWithoutAddress (phpunit): unsubscribe token present, empty footerOverride, no address token gives the physical-address error; testValidateTemplateRejectsAddressTokenWithoutFooter covers the address-token-in-body case
 
 #### Scenario: The physical address renders where the template marks it
 
@@ -103,11 +109,15 @@ for that contact to be skipped.
 - **THEN** the ConsentRecord SHALL have `withdrawnAt` set and `withdrawnReason = "user-unsubscribed"`
 - **AND** queued BlastDelivery rows for that Contact SHALL be transitioned to "unsubscribed-before-send"
 
+@e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testRecordConsentWithdrawalUpdatesRecordAndTransitionsDeliveries (phpunit): the ConsentRecord gets withdrawnAt and withdrawnReason user-unsubscribed, and the contact's queued BlastDelivery becomes unsubscribed-before-send (sent rows and other contacts untouched)
+
 #### Scenario: hasConsentForChannel reflects withdrawal
 
 - **GIVEN** a Contact whose email ConsentRecord has `withdrawnAt` set
 - **WHEN** `hasConsentForChannel(contactId, "email")` is called
 - **THEN** it SHALL return false
+
+@e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testHasConsentForChannelWithdrawnConsent (phpunit): an email ConsentRecord with withdrawnAt set makes hasConsentForChannel() return false
 
 ### Requirement: Soft Opt-In Is Only Consent With the Objection Recorded
 
@@ -121,9 +131,13 @@ A ConsentRecord with lawful basis `soft-opt-in` SHALL carry evidence stating tha
 - **THEN** it SHALL return false
 - **AND** the audit log SHALL note that soft opt-in needs the objection recorded
 
+@e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testASoftOptInWithoutTheObjectionIsRefusedAndLogged (phpunit): a soft-opt-in record without evidence.objectionOffered gives no list consent and the audit log line says soft opt-in needs the objection recorded
+
 #### Scenario: Soft opt-in with evidence permits a send
 
 
 - **GIVEN** a ConsentRecord with lawful basis `soft-opt-in` whose evidence records the objection offered and its date
 - **WHEN** consent is checked for that contact and list
 - **THEN** it SHALL return true
+
+@e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testSoftOptInBasisSatisfiesConsentOnlyWithEvidence (phpunit): a soft-opt-in record whose evidence records objectionOffered and its date gives list consent (true)
