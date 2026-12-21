@@ -306,6 +306,19 @@ class Application extends App implements IBootstrap {
 			return;
 		}
 
+		$this->provideInitialStates(context: $context);
+
+		$this->bootNonPageSurfaces(server: $server);
+	}//end boot()
+
+	/**
+	 * Provide the SPA's initial state: features roadmap, dependency statuses and config.
+	 *
+	 * @param IBootContext $context The boot context.
+	 *
+	 * @return void
+	 */
+	private function provideInitialStates(IBootContext $context): void {
 		try {
 			$initialState = $this->getContainer()->get(IInitialState::class);
 			$roadmap = $this->getContainer()->get(RoadmapFeatureCatalogInterface::class);
@@ -333,8 +346,7 @@ class Application extends App implements IBootstrap {
 			// Initial state unavailable — Features tab will fall back to [].
 		}//end try
 
-		$this->bootNonPageSurfaces(server: $server);
-	}//end boot()
+	}//end provideInitialStates()
 
 	/**
 	 * Whether this request will render a page that can read initial state.
