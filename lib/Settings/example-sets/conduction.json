@@ -2081,6 +2081,7 @@
 				"outcome": "handled",
 				"status": "closed",
 				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"parentTicket": "{{object:cd-ticket-0871.id}}",
 				"assignee": "{{cast:jules.uid}}",
 				"occurredAt": "{{datetime:-1 16:12}}",
 				"description": "We zien dat de indexering stopt bij een PDF van 410 MB. Klopt het dat dit bestand nieuw is?",
