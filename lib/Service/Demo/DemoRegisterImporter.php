@@ -107,11 +107,8 @@ class DemoRegisterImporter implements DemoRegisterImporterInterface {
 			return $summary;
 		}
 
-		$version = $this->descriptor->appVersion();
-		$result  = (new OpenRegisterAppImport())->run(
-			importer: $this->configurationService,
-			import: ['appId' => self::CONFIG_APP_ID, 'data' => $data, 'version' => $version, 'force' => true]
-		);
+		$import  = ['appId' => self::CONFIG_APP_ID, 'data' => $data, 'version' => $this->descriptor->appVersion(), 'force' => true];
+		$result  = (new OpenRegisterAppImport())->run(importer: $this->configurationService, import: $import);
 		$skipped = (array) ($result['skipped'] ?? []);
 		$summary = [
 			'imported' => count((array) ($result['objects'] ?? [])),
