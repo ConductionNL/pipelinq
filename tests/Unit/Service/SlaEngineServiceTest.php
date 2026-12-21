@@ -149,6 +149,53 @@ class SlaEngineServiceTest extends TestCase {
 	}//end testPauseResumeRoundtrip()
 
 	/**
+	 * Entering a pause status stamps pausedAt and lastEvaluatedAt with the current time
+	 * and leaves every target's dueAt alone.
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#scenario-timer-paused-on-entering-pause-condition-status
+	 *
+	 * @return void
+	 */
+	public function testPausingStampsTheTimeAndKeepsTheDeadlines(): void {
+		$policy = [
+			'id' => 'p1',
+			'targets' => [['kind' => 'resolution', 'duration' => 'PT4H', 'calendar' => '24x7']],
+			'holidayCalendar' => 'none',
+		];
+		$status = $this->engine->initialiseStatus($policy, new DateTimeImmutable('2026-05-15T09:00:00Z'));
+
+		$paused = $this->engine->pauseTimer($status, new DateTimeImmutable('2026-05-15T12:00:00Z'));
+
+		$this->assertSame('2026-05-15 12:00', (new DateTimeImmutable($paused['pausedAt']))->format('Y-m-d H:i'));
+		$this->assertSame($paused['pausedAt'], $paused['lastEvaluatedAt']);
+		$this->assertSame($status['targets'][0]['dueAt'], $paused['targets'][0]['dueAt']);
+	}//end testPausingStampsTheTimeAndKeepsTheDeadlines()
+
+	/**
+	 * Resuming after two hours clears pausedAt, adds 7200000 ms to totalPausedMs and
+	 * moves each deadline out by the two hours.
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#scenario-timer-resumed-and-deadline-extended
+	 *
+	 * @return void
+	 */
+	public function testResumingAfterTwoHoursExtendsTheDeadlineByTwoHours(): void {
+		$policy = [
+			'id' => 'p1',
+			'targets' => [['kind' => 'resolution', 'duration' => 'PT8H', 'calendar' => '24x7']],
+			'holidayCalendar' => 'none',
+		];
+		$status = $this->engine->initialiseStatus($policy, new DateTimeImmutable('2026-05-15T09:00:00Z'));
+		$paused = $this->engine->pauseTimer($status, new DateTimeImmutable('2026-05-15T12:00:00Z'));
+
+		$resumed = $this->engine->resumeTimer($paused, $policy, new DateTimeImmutable('2026-05-15T14:00:00Z'));
+
+		$this->assertNull($resumed['pausedAt']);
+		$this->assertSame(7200000, (int)$resumed['totalPausedMs']);
+		$this->assertSame('2026-05-15 19:00', (new DateTimeImmutable($resumed['targets'][0]['dueAt']))->format('Y-m-d H:i'));
+	}//end testResumingAfterTwoHoursExtendsTheDeadlineByTwoHours()
+
+	/**
 	 * A business-hours pause from 12:00 to 14:00 adds two hours to the paused
 	 * total and moves a 4-business-hour acknowledgement from 13:00 to 15:00.
 	 *
