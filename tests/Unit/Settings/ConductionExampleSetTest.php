@@ -169,6 +169,16 @@ class ConductionExampleSetTest extends TestCase {
 	}//end testEveryPortalClientNamesItsPortalTeam()
 
 	/**
+	 * Noorderwaard's contract records the signed processing agreement (board commonground/PtStart, Verwerkersovereenkomst).
+	 *
+	 * @return void
+	 */
+	public function testNoorderwaardsContractRecordsTheProcessingAgreement(): void {
+		$contracts = array_column($this->rows(schema: 'salesContract'), 'processingAgreementSignedOn', 'contractNumber');
+		$this->assertSame(expected: '{{date:-293}}', actual: ($contracts['CON-2026-063'] ?? null));
+	}//end testNoorderwaardsContractRecordsTheProcessingAgreement()
+
+	/**
 	 * PtTickets and PqCustomer: 44 tickets, three open, one waiting on the client, 41 resolved, 42 contact moments, six contacts.
 	 *
 	 * @return void
