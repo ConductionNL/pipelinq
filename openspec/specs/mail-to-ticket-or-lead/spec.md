@@ -83,6 +83,7 @@ failure SHALL be logged.
 - **THEN** nothing MUST be filed
 
 #### Scenario: Filing fails
+@e2e exclude covered by MailConnectedListenerTest::testAFailureDoesNotThrow and MailConnectedListenerTest::testANotFiledMailIsLoggedWithItsReason (phpunit): the listener runs after the ticket is saved; a filer that throws (mail unreadable, store refusing) or declines is logged and never thrown, so the saved mail connection stays
 - **GIVEN** Mail cannot be read or the file store refuses the file
 - **WHEN** a mail is connected to a ticket
 - **THEN** the ticket MUST stay connected to the mail

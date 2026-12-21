@@ -137,9 +137,15 @@ class MailConnectedListenerTest extends TestCase {
 	public function testAFailureDoesNotThrow(): void {
 		$filer = $this->createMock(ConnectedMailFiler::class);
 		$filer->method('file')->willThrowException(new RuntimeException('IMAP down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Pipelinq: filing a connected mail failed; the connection itself is saved',
+			['object' => 'u-1', 'mail' => '1/3', 'error' => 'IMAP down']
+		);
 
-		$this->listener(filer: $filer)->handle(event: new ObjectUpdatedEvent(newObject: self::object(schema: '68', links: ['1/3']), oldObject: null));
-		$this->addToAssertionCount(count: 1);
+		$this->listener(filer: $filer, logger: $logger)->handle(
+			event: new ObjectUpdatedEvent(newObject: self::object(schema: '68', links: ['1/3']), oldObject: null)
+		);
 	}//end testAFailureDoesNotThrow()
 
 	/**
