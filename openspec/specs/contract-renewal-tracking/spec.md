@@ -271,6 +271,7 @@ The contract's Overview SHALL show the billing fields (period, value per period,
 The system SHALL let a user create a contract from a won lead, carrying over the lead's client and value and giving the contract a contract number of its own.
 
 #### Scenario: Creating a contract from a won deal
+@e2e exclude covered by ContractControllerTest::testCreateFromAWonLeadFillsTheTermAndNamesTheLead (phpunit): creating from a won lead saves a draft with the lead's clientRef and value, a contract number that is not the existing one, and sourceLeadRef naming the lead
 
 - GIVEN a lead in a won stage
 - WHEN a user chooses Create contract on it
@@ -282,6 +283,7 @@ The system SHALL let a user create a contract from a won lead, carrying over the
 When a user moves a contract to `renewed`, the system SHALL draft the successor contract in the same step. The draft SHALL have the same client, lines, interval and value, start the day after the current contract ends, and point back to it.
 
 #### Scenario: Renewing a yearly contract
+@e2e exclude covered by ContractServiceTest::testRenewingAYearlyContractCopiesItsTerms and ContractSuccessorDrafterTest::testTheSuccessorIsSavedOrTheRefusalThrown (phpunit): the successor of C-2026-004 (Acme, ends 2026-12-31) is a draft for Acme from 2027-01-01 with the same lineItems, billingInterval and value and predecessorContractRef C-2026-004, and the drafter saves it
 - GIVEN contract C-2026-004 for client Acme ends on 31 December 2026
 - WHEN the account manager moves it to Renewed
 - THEN a draft contract for Acme exists that starts on 1 January 2027
