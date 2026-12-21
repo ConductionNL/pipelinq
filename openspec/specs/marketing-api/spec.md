@@ -29,12 +29,14 @@ SHALL be derived from `IUserSession`, never trusted from the frontend.
 - **THEN** the response SHALL be HTTP 201 with a new Blast object in draft status
 
 #### Scenario: Error responses use generic messages
+@e2e exclude covered by BlastControllerTest::testCreateWithAnInvalidSegmentIsAGeneric400 (phpunit): an unknown segmentId answers HTTP 400 with exactly {error: 'Invalid segment'} and the object store is unchanged.
 
 - **GIVEN** an invalid segmentId in the POST body
 - **WHEN** POST `/api/blasts`
 - **THEN** the response SHALL be HTTP 400 with a generic message ("Invalid segment") that does NOT expose internal details
 
 #### Scenario: User identity from IUserSession only
+@e2e exclude covered by BlastControllerTest::testCreateAnswers201WithADraftBlastStampedWithTheSessionUser (phpunit): a body carrying createdBy 'admin-user-id' yields a Blast whose createdBy is the signed-in user's uid.
 
 - **GIVEN** a POST that includes `"createdBy": "admin-user-id"` in the body
 - **WHEN** the controller processes the request
@@ -82,6 +84,7 @@ call the segment form's live-validation and debounced size-estimate need before
 a Segment has an id to call `POST /api/segments/{id}/size` against.
 
 #### Scenario: PATCH updates a Segment after re-validation
+@e2e exclude covered by SegmentControllerTest::testUpdateRecomputesEstimatedSizeThroughRealService (phpunit): HTTP 200 with the updated Segment and a recomputed, persisted estimatedSize; testUpdateReturns400ForInvalidRuleTree asserts the 400, and SegmentServiceTest::testUpdateSegmentRejectsInvalidRuleTree that an invalid tree is refused before any write.
 
 - **GIVEN** an existing Segment and an edited rule tree
 - **WHEN** PATCH `/api/segments/{id}` is called with the edited tree
@@ -89,12 +92,14 @@ a Segment has an id to call `POST /api/segments/{id}/size` against.
 - **AND** an invalid edited tree SHALL be rejected with HTTP 400 and the existing Segment SHALL remain unchanged
 
 #### Scenario: PATCH on an unknown Segment id is a generic 404
+@e2e exclude covered by SegmentControllerTest::testUpdateReturns404ForUnknownSegment (phpunit): HTTP 404 with only the generic {error: 'Segment not found'} body.
 
 - **GIVEN** a Segment id that does not exist
 - **WHEN** PATCH `/api/segments/{id}` is called
 - **THEN** the response SHALL be HTTP 404 with a generic message
 
 #### Scenario: POST /api/segments/preview validates and estimates an unsaved tree
+@e2e exclude covered by SegmentControllerTest::testPreviewReturnsServiceResult (phpunit): HTTP 200 with {valid, error, estimatedSize}, createSegment and updateSegment never called; SegmentServiceCoverageTest::testPreviewRulePayload asserts an invalid tree reports valid false with estimatedSize 0 and a valid one counts its matches.
 
 - **GIVEN** an entityType and a rule tree that has not been saved
 - **WHEN** POST `/api/segments/preview` is called

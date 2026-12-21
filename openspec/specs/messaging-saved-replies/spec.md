@@ -107,6 +107,7 @@ a message that is not failed or expired, on an inbound message and on a message
 that was already sent again.
 
 #### Scenario: An agent sends a failed SMS again
+@e2e exclude covered by MessagingControllerResendTest::testAFailedSmsIsSentAgainAndLinked (phpunit): resend sends the same text to the same contact as a new outbound SMS (msg-2), the failed message keeps deliveryStatus failed, and the two are linked by resentAs / resendOf.
 
 - GIVEN an outbound SMS to a contact with delivery status failed
 - WHEN an agent presses Send again on that message
@@ -121,6 +122,7 @@ that was already sent again.
 - AND no message is sent
 
 #### Scenario: A message cannot be sent again twice
+@e2e exclude covered by MessagingControllerResendTest::testAMessageAlreadySentAgainIsAConflict (phpunit): a failed SMS that already carries resentAs answers HTTP 409 and the SMS adapter is never called.
 
 - GIVEN a failed SMS that was already sent again
 - WHEN a client calls the resend endpoint for it

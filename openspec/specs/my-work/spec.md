@@ -78,6 +78,7 @@ Items MUST be organised into three groups, top to bottom, by what the user has t
 - THEN it MUST appear in "Wacht op de klant", under the hint "niets te doen tot ze reageren"
 
 #### Scenario: An item without a term
+@e2e exclude covered by WorkBucketsTest::testAnItemWithoutATermWaitsOnMe (phpunit): a request in progress, an open lead and a task with an empty deadline all land in the waiting-on-me bucket ('Wacht op mij').
 - WHEN an item has no term and is not waiting for the customer
 - THEN it MUST appear in "Wacht op mij"
 
@@ -384,6 +385,7 @@ A follow-up is a `crmTask` assigned to the current user; My work already lists t
 My work SHOULD show an "Upcoming meetings" section with the current user's calendar events of the next 7 days that are linked to a Pipelinq client, contact or lead, read through `OCP\Calendar\IManager` from the user's own calendars only. Each entry MUST show the title, the date and time, and the linked record's name. When the Calendar app is not installed, or no linked event falls in the window, the section MUST be hidden without an error. No board draws this section yet.
 
 #### Scenario: A meeting with a client this week
+@e2e exclude covered by MyWorkCalendarServiceTest::testAMeetingWithAClientThisWeek (phpunit): an event whose description links the client is returned by upcoming() with its title, start and end time and recordName 'Bakkerij De Jong', read from the coming week only.
 - **GIVEN** the agent has a calendar event on Thursday whose description links client "Bakkerij De Jong"
 - **WHEN** the agent opens My work
 - **THEN** "Upcoming meetings" lists the event with its date, time and "Bakkerij De Jong"
