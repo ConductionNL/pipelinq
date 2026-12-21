@@ -82,6 +82,40 @@ final class PortalQuotes {
 	];
 
 	/**
+	 * The fields the quote's detail card shows, in order.
+	 *
+	 * @var array<int, string>
+	 */
+	private const DETAIL_FIELDS = [
+		'number',
+		'title',
+		'version',
+		'sentAt',
+		'expiresAt',
+		'paymentTerm',
+		'subtotal',
+		'vatAmount',
+		'total',
+		'status',
+		'acceptedAt',
+		'acceptedName',
+	];
+
+	/**
+	 * What the client reads for each quote status.
+	 *
+	 * @var array<string, string>
+	 */
+	private const STATUS_LABELS = [
+		'draft' => 'In voorbereiding',
+		'sent' => 'Wacht op jouw akkoord',
+		'accepted' => 'Akkoord gegeven',
+		'rejected' => 'Afgewezen',
+		'expired' => 'Verlopen',
+		'ordered' => 'In opdracht',
+	];
+
+	/**
 	 * The client's quotes.
 	 *
 	 * @return array<string, mixed> The collection declaration.
@@ -146,20 +180,7 @@ final class PortalQuotes {
 	private static function detail(): array {
 		return [
 			'layout' => 'card',
-			'fields' => [
-				'number',
-				'title',
-				'version',
-				'sentAt',
-				'expiresAt',
-				'paymentTerm',
-				'subtotal',
-				'vatAmount',
-				'total',
-				'status',
-				'acceptedAt',
-				'acceptedName',
-			],
+			'fields' => self::DETAIL_FIELDS,
 		];
 	}//end detail()
 
@@ -171,14 +192,7 @@ final class PortalQuotes {
 	private static function fieldConfigs(): array {
 		return [
 			'status' => [
-				'valueLabels' => [
-					'draft' => 'In voorbereiding',
-					'sent' => 'Wacht op jouw akkoord',
-					'accepted' => 'Akkoord gegeven',
-					'rejected' => 'Afgewezen',
-					'expired' => 'Verlopen',
-					'ordered' => 'In opdracht',
-				],
+				'valueLabels' => self::STATUS_LABELS,
 			],
 			'version' => ['label' => 'Versie'],
 			'paymentTerm' => ['label' => 'Betaling'],
