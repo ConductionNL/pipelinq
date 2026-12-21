@@ -23,13 +23,16 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Sla;
 
 use OCA\Pipelinq\Service\Sla\SlaPolicyChange;
+use OCA\Pipelinq\Service\Sla\SlaPolicyHistory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The operation and justification of an SLA policy write.
  */
 #[CoversClass(SlaPolicyChange::class)]
+#[UsesClass(SlaPolicyHistory::class)]
 class SlaPolicyChangeTest extends TestCase {
 
 	/**

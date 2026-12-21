@@ -37,6 +37,8 @@ use ReflectionMethod;
  * GET /api/settings answers a non-admin, and the removed admin maps and endpoints stay gone.
  *
  * @covers \OCA\Pipelinq\Controller\SettingsController
+ * @uses \OCA\Pipelinq\Middleware\Support\ApiPathAliases
+ * @uses \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
  */
 class SettingsReadContractTest extends TestCase {
 	/**
