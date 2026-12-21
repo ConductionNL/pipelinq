@@ -121,6 +121,8 @@ class QuoteNotificationListenerTest extends TestCase {
 		$this->listener(me: 'manager')->handle(self::change(from: 'sent', to: 'accepted'));
 		$this->assertSame(['quote-owner', 'lead-owner'], array_column($this->notified, 0));
 		$this->assertSame(['quote_accepted', 'quote_accepted'], array_column($this->notified, 1));
+		$this->assertNotSame([], $this->published, 'an accepted quote publishes an activity event');
+		$this->assertSame(['quote_accepted'], array_values(array_unique(array_column($this->published, 0))));
 	}
 
 	public function testNothingHappensWithoutASendOrAcceptance(): void {

@@ -363,12 +363,14 @@ The system MUST enforce appropriate access controls and maintain an audit trail 
 The system MUST publish CRM notifications and activity events for all significant quote lifecycle events, following the same patterns as lead and request notifications.
 
 #### Scenario: Quote sent notification
+@e2e exclude covered by QuoteNotificationListenerTest::testASentQuoteNotifiesTheLeadsAssignee (phpunit): draft -> sent notifies the lead's assignee with quote_sent (quote number and lead title) and publishes the quote_sent activity; testTheAssigneeWhoSendsIsNotNotified asserts the sender who is the assignee gets no notification.
 - GIVEN a quote is sent (status -> "verzonden")
 - WHEN the sending user is different from the lead's assignee
 - THEN the lead's assignee MUST receive a notification: "Quote {quoteNumber} sent for {leadTitle}"
 - AND an activity event MUST be published visible to all CRM users
 
 #### Scenario: Quote accepted notification
+@e2e exclude covered by QuoteNotificationListenerTest::testAnAcceptedQuoteNotifiesTheQuotesAndTheLeadsAssignee (phpunit): sent -> accepted notifies the quote's assignee and the lead's assignee with quote_accepted and publishes a quote_accepted activity event.
 - GIVEN a quote is accepted (status -> "geaccepteerd")
 - THEN the quote's assignee (and lead's assignee if different) MUST receive a notification
 - AND an activity event MUST be published
@@ -552,6 +554,7 @@ Adding a line to a lead MUST let the user pick a product and MUST fill the unit 
 The quote MUST show, for each VAT rate present on the lines, the net amount, the VAT and the gross amount, and the totals excluding and including VAT.
 
 #### Scenario: Two rates
+@e2e exclude covered by LineTotalMathTest::testTheVatIsBrokenDownPerRateLowestFirst (phpunit): 1000 at 21% and 500 at 9% break down to VAT 45.00 and 210.00 with subtotal 1500.00 and total 1755.00, the figures LineRollUp writes on the quote for its rendering.
 
 - **GIVEN** a lead has one line of 1000 euro at 21 percent and one of 500 euro at 9 percent
 - **WHEN** the quote is rendered
