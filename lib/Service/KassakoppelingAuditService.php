@@ -179,6 +179,38 @@ class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface 
 	 * @spec openspec/specs/pos-kassakoppeling-audit/spec.md
 	 */
 	public function listEntries(array $filters = []): array {
+		$filtered = array_values(
+			array_filter(
+				$this->applyFilters(entries: $this->auditRows(), filters: $filters),
+				fn (array $entry): bool => $this->matchesState(entry: $entry, filters: $filters)
+			)
+		);
+
+		return $this->orderedByTimestamp(entries: $filtered, filters: $filters);
+	}//end listEntries()
+
+	/**
+	 * Every audit entry, each with its verification state as true, false or pending.
+	 *
+	 * @return array<int, array<string, mixed>> The entries.
+	 */
+	private function auditRows(): array {
+		$rows = [];
+		foreach ($this->auditResults() as $result) {
+			$row = $this->toArray(object: $result);
+			$row['verification'] = $this->verificationState(row: $row);
+			$rows[]              = $row;
+		}
+
+		return $rows;
+	}//end auditRows()
+
+	/**
+	 * The stored audit objects; a listing that fails is logged and answers none.
+	 *
+	 * @return iterable<mixed> The objects.
+	 */
+	private function auditResults(): iterable {
 		[$register, $schema] = $this->config();
 
 		try {
@@ -198,37 +230,47 @@ class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface 
 			return [];
 		}
 
-		$rows = [];
-		foreach (($results ?? []) as $result) {
-			$row = $this->toArray(object: $result);
-			$row['verification'] = match ($row['verified'] ?? null) {
-				true => 'true',
-				false => 'false',
-				default => 'pending',
-			};
-			$rows[] = $row;
-		}
+		return ($results ?? []);
+	}//end auditResults()
 
-		$filtered = array_values(
-			array_filter(
-				$this->applyFilters(entries: $rows, filters: $filters),
-				fn (array $entry): bool => $this->matchesState(entry: $entry, filters: $filters)
-			)
-		);
+	/**
+	 * The verification state of an audit row: true, false or pending.
+	 *
+	 * @param array<string, mixed> $row The audit row.
+	 *
+	 * @return string The state.
+	 */
+	private function verificationState(array $row): string {
+		return match ($row['verified'] ?? null) {
+			true => 'true',
+			false => 'false',
+			default => 'pending',
+		};
+	}//end verificationState()
 
+	/**
+	 * Entries ordered by timestamp: ascending unless the `order` filter is desc.
+	 *
+	 * @param array<int, array<string, mixed>> $entries The entries.
+	 * @param array<string, mixed>             $filters The filters.
+	 *
+	 * @return array<int, array<string, mixed>> The ordered entries.
+	 */
+	private function orderedByTimestamp(array $entries, array $filters): array {
 		$direction = 1;
 		if (($filters['order'] ?? '') === 'desc') {
 			$direction = -1;
 		}
+
 		usort(
-			$filtered,
+			$entries,
 			function (array $left, array $right) use ($direction): int {
 				return $direction * strcmp((string)($left['timestamp'] ?? ''), (string)($right['timestamp'] ?? ''));
 			}
 		);
 
-		return $filtered;
-	}//end listEntries()
+		return $entries;
+	}//end orderedByTimestamp()
 
 	/**
 	 * Fetch a single audit entry by id.
