@@ -66,7 +66,6 @@ A POS state transition MUST be denied for a caller who is neither the
 transaction's cashier, nor a member of the POS group, nor a Nextcloud admin.
 
 #### Scenario: Non-owner is denied confirm
-@e2e exclude covered by PosTransactionGuardsTest::testConfirmGuardDeniesNonOwner (phpunit): the confirm guard denies a user who is not the cashier, not in the POS group and not an admin; testAccessGuardDeniesNonOwner asserts the same for the settle/park/resume access guard.
 
 - GIVEN transaction T owned by cashier A (`cashier = "A"`)
 - AND a different user B who is not in the POS group and not an admin
@@ -75,7 +74,6 @@ transaction's cashier, nor a member of the POS group, nor a Nextcloud admin.
 - AND the transition MUST NOT be applied (HTTP 403)
 
 #### Scenario: POS-group member is allowed
-@e2e exclude covered by PosTransactionAccessRefundGuardTest::testAccessGuardAdmitsCashierAdminAndPosGroup (phpunit): the access guard allows a member of the configured POS group on another cashier's transaction, besides the cashier and an admin.
 
 - GIVEN transaction T owned by cashier A
 - AND a user C who is a member of the configured POS group
@@ -91,14 +89,12 @@ caller too, unless the refund's gross is at or below the configured refund
 limit (REQ-PLG-007); with no limit set it is always denied.
 
 #### Scenario: Non-manager is denied refund
-@e2e exclude covered by PosTransactionAccessRefundGuardTest::testRefundGuardRefusesNonManagers (phpunit): the refund guard denies a POS user who is the cashier but not in the manager group, with its refusal message.
 
 - GIVEN a non-manager, non-admin user
 - WHEN they invoke refund on a confirmed transaction
 - THEN the refund guard MUST deny the transition (HTTP 403)
 
 #### Scenario: Over-refund cap preserved
-@e2e exclude covered by PosRefundManagerGuardTest::testRefundsAboveTheOriginalTotalAreDenied (phpunit): a manager completing a refund whose gross plus the earlier completed refunds exceeds the original total is denied ('Retourvolume ... overschrijdt originele totaal').
 
 - GIVEN a posRefund whose gross plus all prior completed refunds for the same
   original transaction would exceed the original total
