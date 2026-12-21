@@ -16,6 +16,7 @@ and the union of fields from the former `request`, `complaint` and
 **Feature tier**: MVP
 
 #### Scenario: Schema registration
+@e2e exclude covered by TicketSchemaRegistrationTest (phpunit): the merged register the import reads holds a ticket schema in the pipelinq register with ticketType required and the request, contact-moment and complaint fields on it; SettingsLoadService writes its id under ticket_schema and SchemaMapService resolves that id to ticket
 
 - WHEN the register import runs
 - THEN the `ticket` schema MUST exist with `ticketType` and the unioned fields

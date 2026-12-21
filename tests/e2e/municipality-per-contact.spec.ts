@@ -6,9 +6,9 @@
  * task 3.1): the Clients list names a client's municipality, and the Tickets
  * and Queue lists narrow to one municipality.
  *
- *   @e2e requests-municipality-per-contact::a-kcc-employee-sees-whose-resident-is-calling
- *   @e2e requests-municipality-per-contact::a-team-lead-looks-at-one-municipality-s-queue
- *   @e2e requests-municipality-per-contact::a-handler-corrects-the-municipality
+ *   @e2e served-municipality::a-kcc-employee-sees-whose-resident-is-calling
+ *   @e2e served-municipality::a-team-lead-looks-at-one-municipalitys-queue
+ *   @e2e served-municipality::a-handler-corrects-the-municipality
  *   @e2e requests-municipality-per-contact::a-ticket-follows-its-client
  *   @e2e requests-municipality-per-contact::a-resident-submits-a-request-on-the-goes-portal
  *

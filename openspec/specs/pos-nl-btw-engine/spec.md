@@ -136,6 +136,7 @@ The system MUST support labeling transactions as tax-inclusive or tax-exclusive 
 - AND all **internal calculations** MUST remain unchanged (always use tax-exclusive amounts)
 
 #### Scenario: Default to tax-exclusive display
+@e2e exclude covered by tests/vitest/posTotalsSummary.spec.js 'reads a sale without a price mode as excl. VAT, and an incl. sale as incl. VAT' (vitest): the detail view's totals card of a sale without priceMode is labelled 'Prices excl. VAT' and its total carries 'excl. VAT' (nl: 'Prijzen excl. BTW', 'excl. BTW'); only priceMode incl reads incl. VAT
 
 - GIVEN a transaction with no `priceMode` set
 - WHEN the detail view is rendered
@@ -165,6 +166,7 @@ The system MUST render the tax breakdown prominently on the transaction detail v
 - AND columns MUST include: Rate, Base, Tax, Description (from `invoiceBreakdown`)
 
 #### Scenario: Empty breakdown on draft with no lines
+@e2e exclude covered by tests/vitest/posTotalsSummary.spec.js 'shows No items and zero amounts for a draft without lines' (vitest): the totals card of a draft without lines shows 'No items' (nl: 'Geen artikelen') in the tax table and 0,00 for every amount
 
 - GIVEN a transaction in `draft` status with zero line items
 - WHEN the detail or form view is displayed
@@ -240,6 +242,7 @@ When a posTransactionLine is created or changed, the system MUST write its `taxA
 `POST /api/pos-transactions/{id}/recalculate` MUST store the server's figures on every line of a draft or parked sale whose stored figures differ (the price display changed), store the sale's totals and VAT per rate, and return the sale and its lines. It MUST refuse a user who is not the sale's cashier, in the POS group or an admin (403), and a sale that is no longer draft or parked (422).
 
 #### Scenario: The price display is switched
+@e2e exclude covered by tests/vitest/posTransactionFormCart.spec.js 'stores the switched price display, then shows the figures the server priced' (vitest) and PosSaleGoldenTest::testSwitchingThePriceDisplayRepricesTheStoredLines (phpunit): switching a draft sale with a 1 x 12.10 line at 21% (line total 14.64) to incl stores the sale with priceMode incl, calls recalculate, and the till then shows line total 12.10 and sale total 12.10; the server side reprices every stored line to the golden figures of the switched mode
 
 - GIVEN a draft sale with price display excl. VAT and a line of 1 x 12,10 at 21% (line total 14,64)
 - WHEN the cashier switches the price display to incl. VAT
