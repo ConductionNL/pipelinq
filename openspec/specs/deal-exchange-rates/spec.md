@@ -48,6 +48,7 @@ Forecast settings SHALL show each currency's current source and date, and SHALL
 let an administrator set an override with a reason that wins over every source.
 
 #### Scenario: A fixed contract rate
+@e2e exclude covered by ExchangeRateServiceTest::testOverrideWinsOverEverySource (phpunit): a 0.92 USD override with reason 'contract rate 2026' converts 1000 to 920 with source override, ahead of shillinq and the table; testOverridesValidatedAndDated covers the save.
 
 - GIVEN an administrator on Forecast settings
 - WHEN they set an override of 0.92 for USD with reason contract rate 2026
