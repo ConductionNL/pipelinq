@@ -94,6 +94,7 @@ The system MUST allow users to find specific interactions quickly through filter
 - THEN only entries containing "offerte" in their description or content MUST be shown
 
 #### Scenario: Date range filter
+@e2e exclude covered by ActivityTimelineRulesTest::testEntriesOutsideTheRangeAreDropped (phpunit): with a from and to bound only the entry inside the range stays, an entry two years old and one a second before the lower bound or on the day after the upper bound drop; removing either bound check fails it.
 - GIVEN a contact has timeline entries spanning 2 years
 - WHEN a user filters to "last 30 days"
 - THEN only entries from the last 30 days MUST be shown
