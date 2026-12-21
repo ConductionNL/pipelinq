@@ -174,6 +174,7 @@ reachable. The type and channel columns SHALL be read-only.
 - **THEN** its status is written as `in_progress`
 
 #### Scenario: A finished ticket cannot go back
+@e2e exclude covered by tests/vitest/ticketsBoardView.spec.js 'refuses a move the lifecycle does not allow and writes nothing' (vitest): moving a completed ticket to new throws "You cannot move this ticket from Completed to New." (the board puts the card back on a thrown move) and no PATCH is sent.
 
 - **GIVEN** a ticket in status `completed`
 - **WHEN** the agent drops it on New
@@ -185,6 +186,7 @@ The tickets index SHALL offer the lenses All open (new, in progress, waiting for
 Unassigned, Waiting for customer and Past the deadline, followed by the ticket type lenses.
 
 #### Scenario: Unassigned work
+@e2e exclude covered by tests/vitest/ticketsBoardView.spec.js 'reads unassigned as no assignee and past the deadline as a deadline before now' (vitest): the Unassigned lens filters assignee IS NULL and the open statuses new, in_progress and awaiting_customer.
 
 - **WHEN** the agent picks Unassigned
 - **THEN** the list shows open tickets without an assignee

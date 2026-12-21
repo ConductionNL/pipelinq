@@ -152,6 +152,7 @@ icon in the navigation rather than a fallback glyph, so the entry would ship
 blank.
 
 #### Scenario: The entry carries the Tier A glyph
+@e2e exclude covered by tests/vitest/storeSurfaceGlyph.spec.js 'declares the StoreOutline glyph in the footer, between Documentation and Reports' (vitest): the Marketplace menu entry has icon StoreOutline, section footer and an order above Documentation's and below Reports'.
 
 - **GIVEN** the pipelinq manifest
 - **THEN** the entry labelled `Marketplace` MUST declare `icon: "StoreOutline"`
@@ -159,6 +160,7 @@ blank.
   Documentation and Reports
 
 #### Scenario: The glyph resolves
+@e2e exclude covered by tests/vitest/storeSurfaceGlyph.spec.js 'resolves the glyph from src/icons.js' (vitest): src/icons.js imports StoreOutline from vue-material-design-icons and exports it in its icon map.
 
 - **GIVEN** `src/icons.js`
 - **THEN** it MUST export `StoreOutline`
