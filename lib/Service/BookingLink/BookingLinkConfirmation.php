@@ -187,11 +187,12 @@ class BookingLinkConfirmation {
 	 */
 	private function bookerLines(array $ctx): array {
 		$l10n = $ctx['l10n'];
+		$details = (array)$ctx['details'];
 
 		return [
 			$l10n->t('Your appointment with %s is booked.', [$ctx['ownerName']]),
 			'',
-			...$ctx['details'],
+			...$details,
 			'',
 			$l10n->t('The invitation is attached, so you can add the appointment to your calendar.'),
 			...$this->manageLines(l10n: $l10n, booking: $ctx['booking']),
@@ -207,11 +208,12 @@ class BookingLinkConfirmation {
 	 */
 	private function ownerLines(array $ctx): array {
 		$l10n = $ctx['l10n'];
+		$details = (array)$ctx['details'];
 
 		return [
 			$l10n->t('%1$s (%2$s) booked an appointment through your booking link.', [$ctx['name'], $ctx['email']]),
 			'',
-			...$ctx['details'],
+			...$details,
 			'',
 			$l10n->t('It is in your calendar.'),
 		];

@@ -377,7 +377,7 @@ class BrpController extends Controller {
 		$query = $run->query;
 
 		// 4) Persist the lookup verzoek (audit trail) and back-fill its id on a fresh person.
-		$requestSaved = $this->saveLookupRequest(request: $this->lookupRequestRecord(actor: $actor, run: $run));
+		$requestSaved = $this->saveLookupRequest(request: $run->record(actor: $actor));
 		$requestUuid = (string)($requestSaved['@self']['id'] ?? $requestSaved['id'] ?? '');
 		$fetch = $this->backfillLookupRequest(fetch: $run->fetch, requestUuid: $requestUuid);
 
@@ -397,44 +397,6 @@ class BrpController extends Controller {
 
 		return $this->lookupResponse(fetch: $fetch, requestUuid: $requestUuid);
 	}//end completeLookup()
-
-	/**
-	 * The brpLookupVerzoek record of a lookup, without null fields.
-	 *
-	 * @param string    $actor The session user who looked up.
-	 * @param LookupRun $run   The lookup.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::hash() is a pure static hashing utility.
-	 */
-	private function lookupRequestRecord(string $actor, LookupRun $run): array {
-		$fetch = $run->fetch;
-		$contactId = null;
-		if ($run->query->links->contactId !== '') {
-			$contactId = $run->query->links->contactId;
-		}
-
-		$record = [
-			'bsnHash' => BsnValidationService::hash($run->query->rawBsn),
-			'verzoekreden' => $run->query->reason->verzoekreden,
-			'purposeBinding' => $run->query->reason->purposeBinding,
-			'basis' => $run->query->basis,
-			'requestedBy' => $actor,
-			'requestedOnBehalfOf' => $run->actorRole,
-			'requestMoment' => $run->requestedAt->format(DATE_ATOM),
-			'linkedRequest' => $run->query->reason->linkedRequest,
-			'gekoppeldContact' => $contactId,
-			'responseStatus' => $fetch->result->outcome,
-			'responseMoment' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DATE_ATOM),
-			'responseDurationMs' => $fetch->durationMs,
-			'haalcentraalCorrelationId' => $fetch->result->correlationId,
-			'responseContainsSecrecy' => $fetch->isSecret(),
-			'responseInCache' => $fetch->fromCache,
-			'cacheExpiresOn' => ($fetch->person['retentionTo'] ?? null),
-		];
-		return array_filter($record, static fn ($v) => $v !== null);
-	}//end lookupRequestRecord()
 
 	/**
 	 * Store the saved verzoek's id on a person fetched from the BRP.

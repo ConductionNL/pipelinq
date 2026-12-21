@@ -201,6 +201,7 @@ export default {
 		NcDateTimePickerNative,
 		NcSelect,
 	},
+
 	mixins: [leadModalMixin],
 
 	emits: ['close'],
