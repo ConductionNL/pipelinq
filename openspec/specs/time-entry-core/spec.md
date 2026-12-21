@@ -188,6 +188,7 @@ alone, and humaniq books once per line. A line humaniq refuses SHALL keep its ow
 again on the next run.
 
 #### Scenario: A line without a booking gets one
+@e2e exclude covered by BillingLineBookingBackfillTest::testALineWithoutABookingGetsOne (phpunit): the repair asks humaniq to book the 4-hour line and saves the line with the returned timeEntry te-9, keeping its 4 hours.
 
 - **GIVEN** a billing line of 4 hours with no `timeEntry`
 - **WHEN** the repair step runs
@@ -195,12 +196,14 @@ again on the next run.
   humaniq answers with.
 
 #### Scenario: A second run changes nothing
+@e2e exclude covered by BillingLineBookingBackfillTest::testASecondRunChangesNothing (phpunit): after one run a second run asks no booking (bookingFor called once in total) and saves nothing more.
 
 - **GIVEN** the repair step ran once
 - **WHEN** it runs again
 - **THEN** no booking is asked for and no line changes.
 
 #### Scenario: A refused line keeps its hours
+@e2e exclude covered by BillingLineBookingBackfillTest::testARefusedLineKeepsItsHours (phpunit): a refused booking is counted as refused, nothing is saved and the line names no timeEntry.
 
 - **GIVEN** a billing line whose user has no humaniq employee
 - **WHEN** the repair step runs

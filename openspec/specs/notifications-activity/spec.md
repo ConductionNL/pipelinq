@@ -36,12 +36,14 @@ Users MUST receive Nextcloud notifications when CRM actions directly affect them
 - AND the notification MUST link to the request detail view
 
 #### Scenario: Note added notification
+@e2e exclude covered by NotificationServiceTest::testNotifyNoteAddedNotifiesTheAssigneeAboutTheEntity (phpunit): the assignee gets one note_added notification on the entity carrying its type and title; testNotifyNoteAddedSkipsSelf asserts the author is not notified, and NotifierSubjectGoldenTest renders it as 'New note on lead: Acme'.
 - GIVEN a user adds a note to an entity (lead, request, client, contact)
 - WHEN the note is created via `NotesController`
 - THEN the entity's assignee MUST receive a notification (if different from note author)
 - AND the notification subject MUST be "New note on {entityType}: {title}"
 
 #### Scenario: Stage change notification
+@e2e exclude covered by NotificationServiceTest::testNotifyStageChangeNotifiesTheAssigneeWithTheNewStage (phpunit): the assignee gets one lead_stage_changed notification carrying the new stage; testNotifyStageChangeSkipsSelf asserts the user making the change is not notified, and NotifierSubjectGoldenTest renders 'Lead Acme moved to Proposal'.
 - GIVEN a lead's pipeline stage changes (detected by `ObjectEventHandlerService`)
 - WHEN the lead is saved with a new stage value
 - THEN the lead's assignee MUST receive a notification (if different from the user making the change)
@@ -171,6 +173,7 @@ Notifications MUST be properly localized and formatted for display in the Nextcl
 The system MUST send celebratory notifications when leads reach the "Won" stage.
 
 #### Scenario: Deal won notification to team
+@e2e exclude covered by NotificationServiceTest::testNotifyDealWonNotifiesTheAssigneeWithTitleAndValue (phpunit): the assignee gets one lead_won notification with title and 'EUR 50.000', which NotifierSubjectGoldenTest renders as 'Deal won: {title} (EUR {value})'; notifying pipeline team members is a SHOULD and is not covered.
 - GIVEN a lead with value EUR 50,000 is moved to the "Won" stage
 - WHEN the stage change is detected
 - THEN the lead's assignee MUST receive a notification: "Deal won: {title} (EUR 50.000)"
