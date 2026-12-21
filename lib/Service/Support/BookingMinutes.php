@@ -104,20 +104,31 @@ trait BookingMinutes {
 				continue;
 			}
 
-			$start = substr((string)($vacation['startDate'] ?? ''), 0, 10);
-			$end = substr((string)($vacation['endDate'] ?? ''), 0, 10);
-			if ($end === '') {
-				// A vacation without an end covers its start day.
-				$end = $start;
-			}
-
-			if ($start !== '' && $date >= $start && $date <= $end) {
+			if ($this->vacationCovers(vacation: $vacation, date: $date) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end isOnVacation()
+
+	/**
+	 * Whether one vacation covers a date; a vacation without an end covers its start day.
+	 *
+	 * @param array<mixed> $vacation The vacation entry.
+	 * @param string       $date     The `Y-m-d` date.
+	 *
+	 * @return bool True when the date falls inside the vacation.
+	 */
+	private function vacationCovers(array $vacation, string $date): bool {
+		$start = substr((string)($vacation['startDate'] ?? ''), 0, 10);
+		$end   = substr((string)($vacation['endDate'] ?? ''), 0, 10);
+		if ($end === '') {
+			$end = $start;
+		}
+
+		return ($start !== '' && $date >= $start && $date <= $end);
+	}//end vacationCovers()
 
 	/**
 	 * Minutes from midnight of a `HH:MM` clock time.

@@ -322,7 +322,7 @@ class TicketRelationsListener extends TicketSaveListener {
 			}
 
 			$name = $this->text(value: ($app['name'] ?? null));
-			if ($wanted !== mb_strtolower($name) && $wanted !== mb_strtolower($this->text(value: ($app['appId'] ?? null)))) {
+			if ($this->isApp(app: $app, name: $name, wanted: $wanted) === false) {
 				continue;
 			}
 
@@ -335,6 +335,19 @@ class TicketRelationsListener extends TicketSaveListener {
 
 		return '';
 	}//end appTitle()
+
+	/**
+	 * Whether an app entry is the wanted one, by its name or its app id.
+	 *
+	 * @param array<mixed> $app    The app entry.
+	 * @param string       $name   The entry's name.
+	 * @param string       $wanted The lower-cased wanted name or id.
+	 *
+	 * @return bool True when the name or the app id matches.
+	 */
+	private function isApp(array $app, string $name, string $wanted): bool {
+		return ($wanted === mb_strtolower($name) || $wanted === mb_strtolower($this->text(value: ($app['appId'] ?? null))));
+	}//end isApp()
 
 	/**
 	 * A trimmed string, or '' for anything else.

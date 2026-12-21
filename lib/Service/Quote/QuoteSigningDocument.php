@@ -151,17 +151,7 @@ class QuoteSigningDocument {
 	 * @return File|null
 	 */
 	private function findPdf(string $objectId, string $number, bool $anyPdf): ?File {
-		$files = $this->filesOf(objectId: $objectId);
-		if ($files === null) {
-			return null;
-		}
-
-		$pdfs = array_values(
-			array_filter(
-				$files,
-				static fn (mixed $file): bool => $file instanceof File && str_ends_with(strtolower($file->getName()), '.pdf')
-			)
-		);
+		$pdfs = $this->pdfsOf(objectId: $objectId);
 		foreach ($pdfs as $pdf) {
 			if ($number !== '' && str_contains($pdf->getName(), $number) === true) {
 				return $pdf;
@@ -174,6 +164,27 @@ class QuoteSigningDocument {
 
 		return null;
 	}//end findPdf()
+
+	/**
+	 * The PDF files attached to a record, none when the files could not be read.
+	 *
+	 * @param string $objectId The record.
+	 *
+	 * @return array<int, File>
+	 */
+	private function pdfsOf(string $objectId): array {
+		$files = $this->filesOf(objectId: $objectId);
+		if ($files === null) {
+			return [];
+		}
+
+		return array_values(
+			array_filter(
+				$files,
+				static fn (mixed $file): bool => $file instanceof File && str_ends_with(strtolower($file->getName()), '.pdf')
+			)
+		);
+	}//end pdfsOf()
 
 	/**
 	 * The files attached to a record, or null when they could not be read.
