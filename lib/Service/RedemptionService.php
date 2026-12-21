@@ -157,8 +157,7 @@ class RedemptionService implements RedemptionServiceInterface {
 				processedBy: 'redemption-service'
 			);
 		} catch (\Throwable $e) {
-			$context = ['accountId' => $reservation['accountId'], 'optionId' => $reservation['optionId'], 'exception' => $e->getMessage()];
-			$this->rollBack(redemptionUuid: $redemptionUuid, context: $context);
+			$this->rollBack(redemptionUuid: $redemptionUuid, context: ($reservation + ['exception' => $e->getMessage()]));
 
 			throw new RuntimeException('Debit failed: ' . $e->getMessage(), 0, $e);
 		}
@@ -168,12 +167,15 @@ class RedemptionService implements RedemptionServiceInterface {
 	 * Roll back the Redemption record after a failed debit.
 	 *
 	 * @param mixed                $redemptionUuid The stored Redemption's uuid, if it has one.
-	 * @param array<string, mixed> $context        What the warning names.
+	 * @param array<string, mixed> $context        The reservation plus the `exception` message the warning names.
 	 *
 	 * @return void
 	 */
 	private function rollBack(mixed $redemptionUuid, array $context): void {
-		$this->logger->warning('Pipelinq: redemption debit failed; rolling back Redemption', $context);
+		$this->logger->warning(
+			'Pipelinq: redemption debit failed; rolling back Redemption',
+			['accountId' => $context['accountId'], 'optionId' => $context['optionId'], 'exception' => $context['exception']]
+		);
 		if ($redemptionUuid !== null) {
 			$this->deleteRedemption(redemptionId: (string)$redemptionUuid);
 		}
