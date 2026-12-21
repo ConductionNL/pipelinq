@@ -513,12 +513,23 @@ class MailTransportService {
 		}
 
 		if ($adapter === null) {
-			$this->logger->error('MailTransportService.dispatchToAdapter: unknown transport kind', ['kind' => $kind]);
-			return new SendResult(accepted: false, error: 'unknown-transport-kind');
+			return $this->unknownKind(kind: $kind);
 		}
 
 		return $adapter;
 	}//end adapterOrFailure()
+
+	/**
+	 * The refusal for a transport kind nobody knows, logged.
+	 *
+	 * @param string $kind The transport kind.
+	 *
+	 * @return SendResult The refusal.
+	 */
+	private function unknownKind(string $kind): SendResult {
+		$this->logger->error('MailTransportService.dispatchToAdapter: unknown transport kind', ['kind' => $kind]);
+		return new SendResult(accepted: false, error: 'unknown-transport-kind');
+	}//end unknownKind()
 
 	/**
 	 * The adapter of a transport kind, null for a kind nobody knows.
