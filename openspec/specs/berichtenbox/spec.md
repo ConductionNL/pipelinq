@@ -169,6 +169,7 @@ The system SHALL turn a resident's reply from the Berichtenbox into a contact mo
 7. A DeliveryAuditLog entry is appended with `event: "reply-received"`
 
 #### Scenario: Inbound Reply
+@e2e exclude covered by BerichtenboxServiceCoverageTest::testHandleInboundReplyRoutesContactmoment (phpunit): handleInboundReply saves the reply with parentMessageId and bodyText, creates a contactmoment with channel berichtenbox on the parent's caseId, hands it to the QueueRoutingService router and calls logReplyReceived
 
 **GIVEN** a burger replies to a delivered message
 

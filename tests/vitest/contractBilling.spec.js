@@ -75,6 +75,13 @@ describe("the contract page's billing", () => {
 		)
 	})
 
+	it('reads the invoicing line in Dutch, as the spec quotes it', () => {
+		const nl = readFileSync(resolve(__dirname, '../../l10n/nl.js'), 'utf8')
+		expect(nl).toContain(
+			'"On {invoicedAt:date-long} sent to invoicing by {invoicedBy:user}": "Op {invoicedAt:date-long} naar facturering gestuurd door {invoicedBy:user}"',
+		)
+	})
+
 	it("lists the line items as a table from the contract's own rows", () => {
 		const lines = widget('contract-lines').content
 		expect(lines.objectRows.path).toBe('lineItems')
