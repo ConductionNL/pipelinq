@@ -325,6 +325,42 @@ class SlaEngineServiceTest extends TestCase {
 	}//end testEscalationIdempotent()
 
 	/**
+	 * Two steps fire in order: step 1 at 80% moves the level to 1, step 2 at 100% moves it to 2,
+	 * and the earlier step does not fire again.
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#scenario-multiple-escalation-steps-fire-in-order
+	 *
+	 * @return void
+	 */
+	public function testTwoEscalationStepsFireInOrderAndOnlyOnce(): void {
+		$policy = [
+			'id' => 'p1',
+			'targets' => [['kind' => 'resolution', 'duration' => 'PT10H', 'calendar' => '24x7']],
+			'holidayCalendar' => 'none',
+			'escalationChain' => [
+				['triggerAt' => 0.8, 'notify' => 'team-lead', 'channel' => 'nextcloud-notification'],
+				['triggerAt' => 1.0, 'notify' => 'manager', 'channel' => 'nextcloud-notification'],
+			],
+		];
+		$status = $this->engine->initialiseStatus($policy, new DateTimeImmutable('2026-05-15T00:00:00Z'));
+
+		// 85% of ten hours: only step 1 is due.
+		$atEighty = $this->engine->evaluateTargets($status['targets'], $policy, new DateTimeImmutable('2026-05-15T08:30:00Z'));
+		$first = $this->engine->executeEscalations($policy, 'request', 'object-1', $atEighty, $atEighty, 0);
+		$this->assertSame(1, $first['level']);
+
+		// Re-sweeping at the same point does not fire step 1 again.
+		$again = $this->engine->executeEscalations($policy, 'request', 'object-1', $atEighty, $atEighty, 1);
+		$this->assertSame(1, $again['level']);
+		$this->assertSame([], $again['eventIds']);
+
+		// Past 100%: step 2 is due, and the level moves on to 2.
+		$atHundred = $this->engine->evaluateTargets($status['targets'], $policy, new DateTimeImmutable('2026-05-15T10:30:00Z'));
+		$second = $this->engine->executeEscalations($policy, 'request', 'object-1', $atHundred, $atHundred, 1);
+		$this->assertSame(2, $second['level']);
+	}//end testTwoEscalationStepsFireInOrderAndOnlyOnce()
+
+	/**
 	 * No escalation fires when consumption is below the first trigger.
 	 *
 	 * @return void
