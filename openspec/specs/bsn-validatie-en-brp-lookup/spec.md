@@ -17,6 +17,7 @@ De 11-proef validatie gebeurt client-side en blokkeert ongeldig BSN onmiddellijk
 **Files**: `lib/Service/BsnValidationService.php`, frontend Contact detail view
 
 #### Scenario: Geldig BSN wordt geaccepteerd (REQ-BSN-001-01)
+@e2e exclude covered by brpContactPanelRendered.spec.js::BrpContactPanel rendered accepts 123456782 by the 11-check alone, enables the lookup and calls nothing (vitest): the field is marked valid, the Ophalen uit BRP button is enabled and no request is sent.
 
 - GIVEN een medewerker voert BSN `123456782` in het Contact-formulier in
 - WHEN de frontend client-side validatie de 11-proef uitvoert
@@ -33,6 +34,7 @@ De 11-proef validatie gebeurt client-side en blokkeert ongeldig BSN onmiddellijk
 - AND geen lookup wordt gestart
 
 #### Scenario: Niet-9-cijferige invoer (REQ-BSN-001-03)
+@e2e exclude covered by brpContactPanelRendered.spec.js::BrpContactPanel rendered names the 9-digit rule for input of the wrong shape and keeps the lookup disabled (vitest): 12345678 and 12345678a show 'A BSN is exactly 9 digits' (nl: Een BSN bestaat uit exact 9 cijfers), the button stays disabled, no request is sent.
 
 - GIVEN een medewerker voert `12345678` (8 cijfers) of `12345678a` (letter) in
 - WHEN de validatie wordt uitgevoerd
