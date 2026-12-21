@@ -505,11 +505,7 @@ class MailTransportService {
 		try {
 			$adapter = $this->adapterFor(kind: $kind, transport: $transport);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'MailTransportService.dispatchToAdapter: adapter construction failed',
-				['kind' => $kind, 'exception' => $e->getMessage()]
-			);
-			return new SendResult(accepted: false, error: 'adapter-construction-failed');
+			return $this->constructionFailed(kind: $kind, failure: $e);
 		}
 
 		if ($adapter === null) {
@@ -518,6 +514,22 @@ class MailTransportService {
 
 		return $adapter;
 	}//end adapterOrFailure()
+
+	/**
+	 * The refusal for an adapter that could not be built, logged.
+	 *
+	 * @param string    $kind    The transport kind.
+	 * @param Throwable $failure What went wrong.
+	 *
+	 * @return SendResult The refusal.
+	 */
+	private function constructionFailed(string $kind, Throwable $failure): SendResult {
+		$this->logger->error(
+			'MailTransportService.dispatchToAdapter: adapter construction failed',
+			['kind' => $kind, 'exception' => $failure->getMessage()]
+		);
+		return new SendResult(accepted: false, error: 'adapter-construction-failed');
+	}//end constructionFailed()
 
 	/**
 	 * The refusal for a transport kind nobody knows, logged.
