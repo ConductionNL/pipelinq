@@ -295,6 +295,10 @@ class PortalContributionProvider {
 	 * @return array<string, mixed> The client manifest.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalMessages is a stateless
+	 *  declaration builder over constants; there is nothing to inject.
 	 */
 	private function clientContribution(): array {
 		return [
@@ -307,6 +311,10 @@ class PortalContributionProvider {
 				$this->clientContactmomentsCollection(),
 				$this->questionsCollection(),
 				...$this->ownTicketCollections(),
+				// The organisation's portal messages land in the portal's own
+				// inbox (board conduction/PtMessages, and Berichten on PtHome),
+				// scoped on the same clientId claim as the requests above.
+				PortalMessages::collection(),
 			],
 			'actions' => [
 				$this->createRequestAction(),
@@ -315,6 +323,8 @@ class PortalContributionProvider {
 				$this->createComplaintAction(),
 				...$this->questionActions(),
 				...$this->ownTicketActions(),
+				// The contact replies to a message, with files (REQ-CMP-003).
+				PortalMessages::replyAction(),
 			],
 			// Contribution-manifest-v3 page composition: one screen per surface,
 			// each block resolved within this contribution. The resident's own

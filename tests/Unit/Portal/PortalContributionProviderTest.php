@@ -162,7 +162,7 @@ final class PortalContributionProviderTest extends TestCase {
 
 		$collections = $this->indexById($manifest['collections']);
 		$this->assertSame(
-			['clientComplaints', 'clientContactmoments', 'clientContracts', 'clientOrganisation', 'clientRequests', 'myQuestions', 'ownComplaints', 'ownRequests'],
+			['clientComplaints', 'clientContactmoments', 'clientContracts', 'clientOrganisation', 'clientRequests', 'myMessages', 'myQuestions', 'ownComplaints', 'ownRequests'],
 			$this->sortedKeys($collections),
 			'Client audience exposes request, complaint, contract, (field-projected) contactmoment, the resident\'s own questions about a dossier, and their own requests and complaints'
 		);
@@ -200,10 +200,12 @@ final class PortalContributionProviderTest extends TestCase {
 		// a client would see other kinds' tickets in the wrong list.
 		// Only the org-scoped ticket collections: `myQuestions` is scoped by the
 		// resident's own subject reference, not by the client organisation, and
-		// has its own test below.
+		// has its own test below. The `myMessages` inbox narrows interactions
+		// further to the portal channel and has its own test too.
 		$ticketTypes = array_column(
 			array_column(
-				array_filter($manifest['collections'], static fn (array $c): bool => $c['schema'] === 'ticket' && ($c['scopeField'] ?? '') === 'client'),
+				array_filter($manifest['collections'], static fn (array $c): bool => $c['schema'] === 'ticket'
+					&& ($c['scopeField'] ?? '') === 'client' && ($c['kind'] ?? '') !== 'inbox'),
 				'filter'
 			),
 			'ticketType'
@@ -314,6 +316,29 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertContains('clientId', $claims);
 		$this->assertSame([], array_values(array_diff(array_unique($claims), ['clientId', 'contactId', 'customerUid'])));
 	}//end testEveryClientScopeReadsTheOneClientClaim()
+
+	/**
+	 * Scenario: the organisation's contact reads and answers its portal
+	 * messages (board conduction/PtMessages). A Mijn Conduction contact signs
+	 * in with the `client` audience, so the inbox has to be in that manifest
+	 * too, not only in the B2C `customer` one: without it Berichten stayed
+	 * empty while the client's messages were there.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
+	 */
+	public function testClientReadsAndAnswersItsPortalMessages(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$inboxes = array_values(array_filter($manifest['collections'], static fn (array $c): bool => ($c['kind'] ?? '') === 'inbox'));
+		$this->assertSame(['myMessages'], array_column($inboxes, 'id'));
+		$this->assertSame('client', $inboxes[0]['scopeField']);
+		$this->assertSame('clientId', $inboxes[0]['scopeClaim']);
+		$this->assertSame(['ticketType' => 'interaction', 'channel' => 'portal'], $inboxes[0]['filter']);
+		$this->assertContains('replyToMessage', array_column($manifest['actions'], 'id'));
+	}//end testClientReadsAndAnswersItsPortalMessages()
 
 	/**
 	 * Scenario: Customer sees own DSAR and loyalty surfaces.
