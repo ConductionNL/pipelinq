@@ -151,19 +151,7 @@ class BookingLinkConfirmation {
 		$message   = $this->mailer->createMessage();
 		$message->setTo([$ctx['email'] => $ctx['name']]);
 		$message->setSubject($l10n->t('Your appointment with %s', [$ownerName]));
-		$message->setPlainBody(
-			implode(
-				"\n",
-				[
-					$l10n->t('Your appointment with %s is booked.', [$ownerName]),
-					'',
-					...$ctx['details'],
-					'',
-					$l10n->t('The invitation is attached, so you can add the appointment to your calendar.'),
-					...$this->manageLines(l10n: $l10n, booking: $ctx['booking']),
-				]
-			)
-		);
+		$message->setPlainBody(implode("\n", $this->bookerLines(ctx: $ctx)));
 		$message->attach($this->mailer->createAttachment($ics, self::INVITATION, 'text/calendar'));
 		if ($ctx['ownerEmail'] !== '') {
 			$message->setReplyTo([$ctx['ownerEmail'] => $ownerName]);
@@ -185,21 +173,49 @@ class BookingLinkConfirmation {
 		$message->setTo([$ctx['ownerEmail'] => $ctx['ownerName']]);
 		$message->setReplyTo([$ctx['email'] => $ctx['name']]);
 		$message->setSubject($l10n->t('%s booked an appointment through your link', [$ctx['name']]));
-		$message->setPlainBody(
-			implode(
-				"\n",
-				[
-					$l10n->t('%1$s (%2$s) booked an appointment through your booking link.', [$ctx['name'], $ctx['email']]),
-					'',
-					...$ctx['details'],
-					'',
-					$l10n->t('It is in your calendar.'),
-				]
-			)
-		);
+		$message->setPlainBody(implode("\n", $this->ownerLines(ctx: $ctx)));
 
 		return $message;
 	}//end ownerMessage()
+
+	/**
+	 * The lines of the booker's mail.
+	 *
+	 * @param array<string, mixed> $ctx What `confirmation()` made.
+	 *
+	 * @return array<int, string> The lines.
+	 */
+	private function bookerLines(array $ctx): array {
+		$l10n = $ctx['l10n'];
+
+		return [
+			$l10n->t('Your appointment with %s is booked.', [$ctx['ownerName']]),
+			'',
+			...$ctx['details'],
+			'',
+			$l10n->t('The invitation is attached, so you can add the appointment to your calendar.'),
+			...$this->manageLines(l10n: $l10n, booking: $ctx['booking']),
+		];
+	}//end bookerLines()
+
+	/**
+	 * The lines of the owner's mail.
+	 *
+	 * @param array<string, mixed> $ctx What `confirmation()` made.
+	 *
+	 * @return array<int, string> The lines.
+	 */
+	private function ownerLines(array $ctx): array {
+		$l10n = $ctx['l10n'];
+
+		return [
+			$l10n->t('%1$s (%2$s) booked an appointment through your booking link.', [$ctx['name'], $ctx['email']]),
+			'',
+			...$ctx['details'],
+			'',
+			$l10n->t('It is in your calendar.'),
+		];
+	}//end ownerLines()
 
 	/**
 	 * Tell the owner that the booker cancelled an appointment booked through the link.
