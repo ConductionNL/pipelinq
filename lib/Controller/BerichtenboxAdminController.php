@@ -85,56 +85,94 @@ class BerichtenboxAdminController extends Controller {
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function retry(string $id): JSONResponse {
-		try {
-			$service = $this->getObjectService();
-			$message = $service->find(
-				id: $id,
-				options: new ObjectFindOptions(
-					register: $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
-					schema: $this->appConfig->getValueString(AppIdentity::APP_ID, 'berichtenboxMessage_schema', '')
-				)
-			);
-		} catch (Throwable $e) {
-			return new JSONResponse(
-				['error' => 'Message not found: ' . $e->getMessage()],
-				Http::STATUS_NOT_FOUND
-			);
+		$data = $this->messageData(id: $id);
+		if ($data instanceof JSONResponse) {
+			return $data;
 		}
 
-		if ($message === null) {
-			return new JSONResponse(['error' => 'Message not found'], Http::STATUS_NOT_FOUND);
-		}
-
-		$data = $this->toArray(object: $message);
-		if ($data === null) {
-			return new JSONResponse(['error' => 'Unreadable message'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		// Reset retryCount + clear nextRetryAt + flip back to queued.
-		$data['retryCount'] = 0;
-		$data['nextRetryAt'] = '';
-		$data['deliveryStatus'] = 'queued';
-		try {
-			$service
-				->saveObject(
-					object: $data,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(
-								register: $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
-								schema: $this->appConfig->getValueString(AppIdentity::APP_ID, 'berichtenboxMessage_schema', '')
-							),
-						uuid: $data['uuid'] ?? $id
-					)
-				);
-		} catch (Throwable $e) {
-			return new JSONResponse(
-				['error' => 'Save failed: ' . $e->getMessage()],
-				Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+		$failure = $this->requeue(data: $data, id: $id);
+		if ($failure !== null) {
+			return $failure;
 		}
 
 		return new JSONResponse(['ok' => true, 'id' => $id, 'status' => 'queued']);
 	}//end retry()
+
+	/**
+	 * The stored message as an array, or the response that says why it cannot be read.
+	 *
+	 * @param string $id BerichtenboxMessage uuid.
+	 *
+	 * @return array<string, mixed>|JSONResponse The message, or a 404 or 500 response.
+	 */
+	private function messageData(string $id): array|JSONResponse {
+		try {
+			$message = $this->getObjectService()->find(
+				id: $id,
+				options: new ObjectFindOptions(register: $this->messageRegister(), schema: $this->messageSchema())
+			);
+		} catch (Throwable $e) {
+			return $this->failure(error: 'Message not found: ' . $e->getMessage(), status: Http::STATUS_NOT_FOUND);
+		}
+
+		if ($message === null) {
+			return $this->failure(error: 'Message not found', status: Http::STATUS_NOT_FOUND);
+		}
+
+		return ($this->toArray(object: $message) ?? $this->failure(error: 'Unreadable message', status: Http::STATUS_INTERNAL_SERVER_ERROR));
+	}//end messageData()
+
+	/**
+	 * Reset retryCount, clear nextRetryAt and flip the message back to queued.
+	 *
+	 * @param array<string, mixed> $data The stored message.
+	 * @param string               $id   BerichtenboxMessage uuid.
+	 *
+	 * @return JSONResponse|null The failure response, or null once it is saved.
+	 */
+	private function requeue(array $data, string $id): ?JSONResponse {
+		$data['retryCount'] = 0;
+		$data['nextRetryAt'] = '';
+		$data['deliveryStatus'] = 'queued';
+		try {
+			$target = new ObjectFindTarget(register: $this->messageRegister(), schema: $this->messageSchema());
+			$this->getObjectService()->saveObject(object: $data, options: new ObjectSaveOptions(target: $target, uuid: ($data['uuid'] ?? $id)));
+		} catch (Throwable $e) {
+			return $this->failure(error: 'Save failed: ' . $e->getMessage(), status: Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+		return null;
+	}//end requeue()
+
+	/**
+	 * An error response.
+	 *
+	 * @param string $error  The message.
+	 * @param int    $status The HTTP status.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private function failure(string $error, int $status): JSONResponse {
+		return new JSONResponse(['error' => $error], $status);
+	}//end failure()
+
+	/**
+	 * The configured register of the Berichtenbox messages.
+	 *
+	 * @return string The register.
+	 */
+	private function messageRegister(): string {
+		return $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+	}//end messageRegister()
+
+	/**
+	 * The configured schema of the Berichtenbox messages.
+	 *
+	 * @return string The schema.
+	 */
+	private function messageSchema(): string {
+		return $this->appConfig->getValueString(AppIdentity::APP_ID, 'berichtenboxMessage_schema', '');
+	}//end messageSchema()
 
 	/**
 	 * GET /api/admin/berichtenbox/stats — aggregate delivery counts.

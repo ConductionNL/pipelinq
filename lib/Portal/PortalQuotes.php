@@ -82,6 +82,40 @@ final class PortalQuotes {
 	];
 
 	/**
+	 * The fields the quote's detail card shows, in order.
+	 *
+	 * @var array<int, string>
+	 */
+	private const DETAIL_FIELDS = [
+		'number',
+		'title',
+		'version',
+		'sentAt',
+		'expiresAt',
+		'paymentTerm',
+		'subtotal',
+		'vatAmount',
+		'total',
+		'status',
+		'acceptedAt',
+		'acceptedName',
+	];
+
+	/**
+	 * What the client reads for each quote status.
+	 *
+	 * @var array<string, string>
+	 */
+	private const STATUS_LABELS = [
+		'draft' => 'In voorbereiding',
+		'sent' => 'Wacht op jouw akkoord',
+		'accepted' => 'Akkoord gegeven',
+		'rejected' => 'Afgewezen',
+		'expired' => 'Verlopen',
+		'ordered' => 'In opdracht',
+	];
+
+	/**
 	 * The client's quotes.
 	 *
 	 * @return array<string, mixed> The collection declaration.
@@ -89,6 +123,20 @@ final class PortalQuotes {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
 	 */
 	public static function collection(): array {
+		return self::identity() + [
+			'columns' => self::columns(),
+			'detail' => self::detail(),
+			'fieldConfigs' => self::fieldConfigs(),
+			'defaultSort' => ['field' => 'sentAt', 'direction' => 'desc'],
+		];
+	}//end collection()
+
+	/**
+	 * What the quotes collection reads and how it is scoped to the client.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function identity(): array {
 		return [
 			'id' => self::COLLECTION,
 			'register' => 'pipelinq',
@@ -105,52 +153,56 @@ final class PortalQuotes {
 			// Portaliq writes the first time the client opens a quote, so
 			// the lead and quote pages read "door de klant geopend op ...".
 			'openedAtField' => 'openedAt',
-			'columns' => [
-				['field' => 'number', 'label' => 'Offerte', 'render' => 'text'],
-				['field' => 'title', 'label' => 'Omschrijving', 'render' => 'text'],
-				['field' => 'sentAt', 'label' => 'Verstuurd', 'render' => 'date'],
-				['field' => 'expiresAt', 'label' => 'Geldig tot', 'render' => 'date'],
-				['field' => 'total', 'label' => 'Totaal', 'render' => 'currency'],
-				['field' => 'status', 'label' => 'Status', 'render' => 'badge'],
-			],
-			'detail' => [
-				'layout' => 'card',
-				'fields' => [
-					'number',
-					'title',
-					'version',
-					'sentAt',
-					'expiresAt',
-					'paymentTerm',
-					'subtotal',
-					'vatAmount',
-					'total',
-					'status',
-					'acceptedAt',
-					'acceptedName',
-				],
-			],
-			'fieldConfigs' => [
-				'status' => [
-					'valueLabels' => [
-						'draft' => 'In voorbereiding',
-						'sent' => 'Wacht op jouw akkoord',
-						'accepted' => 'Akkoord gegeven',
-						'rejected' => 'Afgewezen',
-						'expired' => 'Verlopen',
-						'ordered' => 'In opdracht',
-					],
-				],
-				'version' => ['label' => 'Versie'],
-				'paymentTerm' => ['label' => 'Betaling'],
-				'subtotal' => ['label' => 'Subtotaal', 'format' => 'eur'],
-				'vatAmount' => ['label' => 'Btw', 'format' => 'eur'],
-				'acceptedAt' => ['label' => 'Akkoord gegeven op'],
-				'acceptedName' => ['label' => 'Akkoord gegeven door'],
-			],
-			'defaultSort' => ['field' => 'sentAt', 'direction' => 'desc'],
 		];
-	}//end collection()
+	}//end identity()
+
+	/**
+	 * The table columns.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function columns(): array {
+		return [
+			['field' => 'number', 'label' => 'Offerte', 'render' => 'text'],
+			['field' => 'title', 'label' => 'Omschrijving', 'render' => 'text'],
+			['field' => 'sentAt', 'label' => 'Verstuurd', 'render' => 'date'],
+			['field' => 'expiresAt', 'label' => 'Geldig tot', 'render' => 'date'],
+			['field' => 'total', 'label' => 'Totaal', 'render' => 'currency'],
+			['field' => 'status', 'label' => 'Status', 'render' => 'badge'],
+		];
+	}//end columns()
+
+	/**
+	 * The detail card.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function detail(): array {
+		return [
+			'layout' => 'card',
+			'fields' => self::DETAIL_FIELDS,
+		];
+	}//end detail()
+
+	/**
+	 * Field labels and formats.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function fieldConfigs(): array {
+		return [
+			'status' => [
+				'valueLabels' => self::STATUS_LABELS,
+			],
+			'version' => ['label' => 'Versie'],
+			'paymentTerm' => ['label' => 'Betaling'],
+			'subtotal' => ['label' => 'Subtotaal', 'format' => 'eur'],
+			'vatAmount' => ['label' => 'Btw', 'format' => 'eur'],
+			'acceptedAt' => ['label' => 'Akkoord gegeven op'],
+			'acceptedName' => ['label' => 'Akkoord gegeven door'],
+		];
+	}//end fieldConfigs()
+
 
 	/**
 	 * The lines of the client's quotes, read through their quote's client

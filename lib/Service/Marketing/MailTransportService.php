@@ -298,7 +298,86 @@ class MailTransportService {
 	 * @spec openspec/changes/clients-preferred-name/specs/client-preferred-name/spec.md#requirement-the-preferred-name-is-used-where-a-person-is-addressed-req-cpn-002
 	 */
 	private function buildRenderedMail(array $template, array $delivery): RenderedMail {
-		$tokens = [
+		return new RenderedMail(
+			addressing: new MailAddressing(
+				fromEmail: (string)($template['senderEmail'] ?? ''),
+				fromName: (string)($template['senderName'] ?? ''),
+				replyTo: (string)($template['replyTo'] ?? ''),
+				toEmail: (string)($delivery['email'] ?? ''),
+			),
+			content: $this->contentFor(template: $template, delivery: $delivery),
+			headers: $this->unsubscribeHeaders(delivery: $delivery),
+			deliveryId: $this->extractId(payload: $delivery),
+		);
+	}//end buildRenderedMail()
+
+	/**
+	 * The subject and the HTML and text bodies of one delivery, tokens filled in.
+	 *
+	 * @param array<string, mixed> $template CampaignTemplate row.
+	 * @param array<string, mixed> $delivery BlastDelivery row.
+	 *
+	 * @return MailContent
+	 */
+	private function contentFor(array $template, array $delivery): MailContent {
+		$tokens = $this->tokensFor(delivery: $delivery);
+		$html   = $this->htmlBody(template: $template, tokens: $tokens);
+		if ($this->firstPartyTrackingEnabled() === true) {
+			$html = $this->injectTrackingLinks(html: $html, blastDeliveryId: $this->extractId(payload: $delivery));
+		}
+
+		return new MailContent(
+			subject: strtr((string)($template['subject'] ?? ''), $tokens),
+			html: $html,
+			text: $this->textBody(template: $template, tokens: $tokens),
+		);
+	}//end contentFor()
+
+	/**
+	 * The HTML body of a template: articles expanded, tokens filled in (a name is a person's
+	 * own text, so it is escaped where it lands in HTML) and the sender's physical address
+	 * (CAN-SPAM) set in at its token or at the end, as the preview shows it.
+	 *
+	 * @param array<string, mixed>  $template CampaignTemplate row.
+	 * @param array<string, string> $tokens   The delivery's merge tokens.
+	 *
+	 * @return string
+	 */
+	private function htmlBody(array $template, array $tokens): string {
+		$tokens['{{preferredName}}'] = htmlspecialchars($tokens['{{preferredName}}'], (ENT_QUOTES | ENT_HTML5), 'UTF-8');
+
+		return $this->addressRenderer->render(
+			body: strtr($this->expandArticles(template: $template, format: ArticleService::FORMAT_HTML), $tokens),
+			footerOverride: (string)($template['footerOverride'] ?? ''),
+			format: ArticleService::FORMAT_HTML,
+		);
+	}//end htmlBody()
+
+	/**
+	 * The plain-text body of a template, the same way as the HTML body but without escaping.
+	 *
+	 * @param array<string, mixed>  $template CampaignTemplate row.
+	 * @param array<string, string> $tokens   The delivery's merge tokens.
+	 *
+	 * @return string
+	 */
+	private function textBody(array $template, array $tokens): string {
+		return $this->addressRenderer->render(
+			body: strtr($this->expandArticles(template: $template, format: ArticleService::FORMAT_TEXT), $tokens),
+			footerOverride: (string)($template['footerOverride'] ?? ''),
+			format: ArticleService::FORMAT_TEXT,
+		);
+	}//end textBody()
+
+	/**
+	 * The merge tokens of one delivery.
+	 *
+	 * @param array<string, mixed> $delivery BlastDelivery row.
+	 *
+	 * @return array<string, string>
+	 */
+	private function tokensFor(array $delivery): array {
+		return [
 			'{{email}}' => (string)($delivery['email'] ?? ''),
 			'{{contactId}}' => (string)($delivery['contactId'] ?? ''),
 			// A mailing-list send always carries a per-membership
@@ -314,54 +393,27 @@ class MailTransportService {
 				recipientId: (string)($delivery['contactId'] ?? '')
 			),
 		];
-		// A name is a person's own text: it is escaped where it lands in HTML.
-		$htmlTokens = $tokens;
-		$htmlTokens['{{preferredName}}'] = htmlspecialchars($tokens['{{preferredName}}'], (ENT_QUOTES | ENT_HTML5), 'UTF-8');
+	}//end tokensFor()
 
-		// RFC 8058: the same link as List-Unsubscribe, one-click by POST. Both
-		// pipelinq's list link and integriq's link take that POST.
-		$headers = [];
+	/**
+	 * The RFC 8058 unsubscribe headers: the same link as List-Unsubscribe, one-click by POST.
+	 * Both pipelinq's list link and integriq's link take that POST.
+	 *
+	 * @param array<string, mixed> $delivery BlastDelivery row.
+	 *
+	 * @return array<string, string>
+	 */
+	private function unsubscribeHeaders(array $delivery): array {
 		$unsubscribeUrl = trim((string)($delivery['unsubscribeUrl'] ?? ''));
-		if ($unsubscribeUrl !== '') {
-			$headers = [
-				InstanceMailerTransport::HEADER_UNSUBSCRIBE => '<'.$unsubscribeUrl.'>',
-				InstanceMailerTransport::HEADER_UNSUBSCRIBE_POST => InstanceMailerTransport::ONE_CLICK,
-			];
+		if ($unsubscribeUrl === '') {
+			return [];
 		}
 
-		// The sender's physical address (CAN-SPAM) goes in at its token, or at
-		// the end, the same way the template preview shows it.
-		$footer = (string)($template['footerOverride'] ?? '');
-		$html = $this->addressRenderer->render(
-			body: strtr($this->expandArticles(template: $template, format: ArticleService::FORMAT_HTML), $htmlTokens),
-			footerOverride: $footer,
-			format: ArticleService::FORMAT_HTML,
-		);
-		$deliveryId = $this->extractId(payload: $delivery);
-		if ($this->firstPartyTrackingEnabled() === true) {
-			$html = $this->injectTrackingLinks(html: $html, blastDeliveryId: $deliveryId);
-		}
-
-		return new RenderedMail(
-			addressing: new MailAddressing(
-				fromEmail: (string)($template['senderEmail'] ?? ''),
-				fromName: (string)($template['senderName'] ?? ''),
-				replyTo: (string)($template['replyTo'] ?? ''),
-				toEmail: (string)($delivery['email'] ?? ''),
-			),
-			content: new MailContent(
-				subject: strtr((string)($template['subject'] ?? ''), $tokens),
-				html: $html,
-				text: $this->addressRenderer->render(
-					body: strtr($this->expandArticles(template: $template, format: ArticleService::FORMAT_TEXT), $tokens),
-					footerOverride: $footer,
-					format: ArticleService::FORMAT_TEXT,
-				),
-			),
-			headers: $headers,
-			deliveryId: $deliveryId,
-		);
-	}//end buildRenderedMail()
+		return [
+			InstanceMailerTransport::HEADER_UNSUBSCRIBE => '<'.$unsubscribeUrl.'>',
+			InstanceMailerTransport::HEADER_UNSUBSCRIBE_POST => InstanceMailerTransport::ONE_CLICK,
+		];
+	}//end unsubscribeHeaders()
 
 	/**
 	 * Expand a template's `{{articles}}` marker for one body format.

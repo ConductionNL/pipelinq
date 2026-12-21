@@ -164,52 +164,90 @@ class WebhookProcessorJob extends TimedJob {
 	 * @return void
 	 */
 	private function processRow(object $objectService, mixed $raw): void {
-		$arr = $this->toArray(value: $raw);
-		$channel = (string)($arr['channel'] ?? '');
-		$providerId = (string)($arr['providerId'] ?? '');
-		$signature = (string)($arr['signature'] ?? '');
-		$body = (string)($arr['rawBody'] ?? '');
-		$id = $this->extractId(payload: $arr);
-
-		try {
-			$result = $this->dispatchChannel(
-				channel: $channel,
-				body: $body,
-				signature: $signature,
-				providerId: $providerId
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'WebhookProcessorJob.drain: processing failed',
-				['id' => $id, 'exception' => $e->getMessage()]
-			);
-			$result = ['status' => 'processingFailed', 'error' => $e->getMessage()];
-		}//end try
+		$arr    = $this->toArray(value: $raw);
+		$result = $this->dispatchRow(row: $arr);
 
 		$arr['status'] = (string)$result['status'];
 		$arr['processedAt'] = gmdate('Y-m-d\TH:i:s\Z');
 		$arr['result'] = $result;
 
-		$saveUuid = null;
-		if ($id !== '') {
-			$saveUuid = $id;
-		}
+		$this->saveOutcome(objectService: $objectService, row: $arr);
+	}//end processRow()
 
+	/**
+	 * Dispatch one queued row to its channel adapter; a throwing adapter becomes a processingFailed result.
+	 *
+	 * @param array<string, mixed> $row The queued row.
+	 *
+	 * @return array<string, mixed> The adapter result.
+	 */
+	private function dispatchRow(array $row): array {
 		try {
-			$objectService->saveObject(
-				object: $arr,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: $this->getSchemaSlug()),
-					uuid: $saveUuid
-				)
+			return $this->dispatchChannel(
+				channel: (string)($row['channel'] ?? ''),
+				body: (string)($row['rawBody'] ?? ''),
+				signature: (string)($row['signature'] ?? ''),
+				providerId: (string)($row['providerId'] ?? '')
 			);
+		} catch (Throwable $e) {
+			return $this->dispatchFailed(row: $row, error: $e);
+		}
+	}//end dispatchRow()
+
+	/**
+	 * Log an adapter that threw and answer the processingFailed result.
+	 *
+	 * @param array<string, mixed> $row   The queued row.
+	 * @param Throwable            $error What the adapter threw.
+	 *
+	 * @return array<string, mixed> The result.
+	 */
+	private function dispatchFailed(array $row, Throwable $error): array {
+		$this->logger->warning(
+			'WebhookProcessorJob.drain: processing failed',
+			['id' => $this->extractId(payload: $row), 'exception' => $error->getMessage()]
+		);
+
+		return ['status' => 'processingFailed', 'error' => $error->getMessage()];
+	}//end dispatchFailed()
+
+	/**
+	 * Persist a processed row's outcome.
+	 *
+	 * @param object               $objectService OR ObjectService.
+	 * @param array<string, mixed> $row           The row with its status and result.
+	 *
+	 * @return void
+	 */
+	private function saveOutcome(object $objectService, array $row): void {
+		try {
+			$objectService->saveObject(object: $row, options: $this->saveOptions(row: $row));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'WebhookProcessorJob.drain: save failed',
-				['id' => $id, 'exception' => $e->getMessage()]
+				['id' => $this->extractId(payload: $row), 'exception' => $e->getMessage()]
 			);
 		}
-	}//end processRow()
+	}//end saveOutcome()
+
+	/**
+	 * Save a processed row over its own object: the row's id when it has one.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(array $row): ObjectSaveOptions {
+		$uuid = $this->extractId(payload: $row);
+		if ($uuid === '') {
+			$uuid = null;
+		}
+
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: $this->getSchemaSlug()),
+			uuid: $uuid
+		);
+	}//end saveOptions()
 
 	/**
 	 * Dispatch a webhook to the adapter matching its channel.

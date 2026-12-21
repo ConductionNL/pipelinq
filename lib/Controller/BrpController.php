@@ -490,34 +490,13 @@ class BrpController extends Controller {
 	private function lookupResponse(PersonFetch $fetch, string $requestUuid): JSONResponse {
 		$outcome = $fetch->result->outcome;
 		if ($outcome === 'not-found') {
-			return new JSONResponse(
-				[
-					'errorCode' => 'not-found',
-					'errorMessage' => $this->l10n->t('BSN not found in the BRP; check the input.'),
-					'responseInCache' => false,
-					'lookupRequestId' => $requestUuid,
-				],
-				Http::STATUS_NOT_FOUND
-			);
+			$message = $this->l10n->t('BSN not found in the BRP; check the input.');
+			return $this->lookupError(error: ['code' => 'not-found', 'message' => $message, 'status' => Http::STATUS_NOT_FOUND], requestUuid: $requestUuid);
 		}
 
 		if ($outcome === 'error' || $outcome === 'timeout') {
-			// Without a working integriq source the message names integriq
-			// (brp-monitor-moves-to-integriq); otherwise the BRP is down.
-			$message = $this->l10n->t('The BRP cannot be reached right now; try again in a few minutes.');
-			if ($fetch->result->responseCode === HaalCentraalClientInterface::NO_SOURCE_STATUS) {
-				$message = $this->l10n->t('BRP lookups go through integriq. Ask your administrator to set up the BRP connection there.');
-			}
-
-			return new JSONResponse(
-				[
-					'errorCode' => 'brp-unavailable',
-					'errorMessage' => $message,
-					'responseInCache' => false,
-					'lookupRequestId' => $requestUuid,
-				],
-				Http::STATUS_SERVICE_UNAVAILABLE
-			);
+			$error = ['code' => 'brp-unavailable', 'message' => $this->unavailableMessage(fetch: $fetch), 'status' => Http::STATUS_SERVICE_UNAVAILABLE];
+			return $this->lookupError(error: $error, requestUuid: $requestUuid);
 		}
 
 		$person = $fetch->person;
@@ -531,6 +510,42 @@ class BrpController extends Controller {
 			Http::STATUS_OK
 		);
 	}//end lookupResponse()
+
+	/**
+	 * A failed lookup's answer.
+	 *
+	 * @param array{code: string, message: string, status: int} $error       The error code, message and HTTP status.
+	 * @param string                                            $requestUuid The saved verzoek's id, or ''.
+	 *
+	 * @return JSONResponse
+	 */
+	private function lookupError(array $error, string $requestUuid): JSONResponse {
+		return new JSONResponse(
+			[
+				'errorCode' => $error['code'],
+				'errorMessage' => $error['message'],
+				'responseInCache' => false,
+				'lookupRequestId' => $requestUuid,
+			],
+			$error['status']
+		);
+	}//end lookupError()
+
+	/**
+	 * Why a lookup could not reach the BRP. Without a working integriq source the message names
+	 * integriq (brp-monitor-moves-to-integriq); otherwise the BRP is down.
+	 *
+	 * @param PersonFetch $fetch The fetch.
+	 *
+	 * @return string The message.
+	 */
+	private function unavailableMessage(PersonFetch $fetch): string {
+		if ($fetch->result->responseCode === HaalCentraalClientInterface::NO_SOURCE_STATUS) {
+			return $this->l10n->t('BRP lookups go through integriq. Ask your administrator to set up the BRP connection there.');
+		}
+
+		return $this->l10n->t('The BRP cannot be reached right now; try again in a few minutes.');
+	}//end unavailableMessage()
 
 	/**
 	 * POST /api/brp/contact/{id}/reveal-address — reveal a geheimhouding adres
