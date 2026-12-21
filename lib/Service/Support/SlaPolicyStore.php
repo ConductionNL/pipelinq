@@ -181,11 +181,15 @@ trait SlaPolicyStore {
 
 		if (method_exists($saved, 'jsonSerialize') === true) {
 			$json = $saved->jsonSerialize();
-			return is_array($json) === true ? $json : [];
+			if (is_array($json) === true) {
+				return $json;
+			}
+
+			return [];
 		}
 
 		if (method_exists($saved, 'getObject') === true) {
-			return $this->serialiseEntity($saved);
+			return $this->serialiseEntity(saved: $saved);
 		}
 
 		return [];
