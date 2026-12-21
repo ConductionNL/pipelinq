@@ -43,6 +43,7 @@ use OCA\Pipelinq\Service\Marketing\Transport\MailAddressing;
 use OCA\Pipelinq\Service\Marketing\Transport\MailContent;
 use OCA\Pipelinq\Service\Marketing\Transport\RenderedMail;
 use OCA\Pipelinq\Service\Marketing\Transport\SendResult;
+use OCA\Pipelinq\Service\Marketing\Transport\TransportInterface;
 use OCA\Pipelinq\Service\UnsubscribeMail;
 use OCA\Pipelinq\Service\Support\CastSerialisedToArray;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
@@ -486,23 +487,7 @@ class MailTransportService {
 	private function dispatchToAdapter(RenderedMail $mail, array $transport): SendResult {
 		$kind = (string)($transport['kind'] ?? '');
 		try {
-			$adapter = match ($kind) {
-				'instance' => new InstanceMailerTransport(mailer: $this->mailer, logger: $this->logger, unsubscribeMail: $this->unsubscribeMail()),
-				'mailAccount' => new MailAccountTransport(
-					container: $this->container,
-					logger: $this->logger,
-					mailAccountRef: (string)($transport['mailAccountRef'] ?? ''),
-					mailAccountUserId: (string)($transport['mailAccountUserId'] ?? ''),
-				),
-				'provider' => new ConnectorSourceTransport(
-					container: $this->container,
-					logger: $this->logger,
-					connectorRegister: $this->connectorRegister,
-					connectorSourceId: (string)($transport['connectorSourceId'] ?? ''),
-					provider: (string)($transport['provider'] ?? ''),
-				),
-				default => null,
-			};
+			$adapter = $this->adapterFor(kind: $kind, transport: $transport);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'MailTransportService.dispatchToAdapter: adapter construction failed',
@@ -518,6 +503,34 @@ class MailTransportService {
 
 		return $adapter->send(mail: $mail);
 	}//end dispatchToAdapter()
+
+	/**
+	 * The adapter of a transport kind, null for a kind nobody knows.
+	 *
+	 * @param string               $kind      The transport kind.
+	 * @param array<string, mixed> $transport Resolved transport row.
+	 *
+	 * @return TransportInterface|null The adapter.
+	 */
+	private function adapterFor(string $kind, array $transport): ?TransportInterface {
+		return match ($kind) {
+			'instance' => new InstanceMailerTransport(mailer: $this->mailer, logger: $this->logger, unsubscribeMail: $this->unsubscribeMail()),
+			'mailAccount' => new MailAccountTransport(
+				container: $this->container,
+				logger: $this->logger,
+				mailAccountRef: (string)($transport['mailAccountRef'] ?? ''),
+				mailAccountUserId: (string)($transport['mailAccountUserId'] ?? ''),
+			),
+			'provider' => new ConnectorSourceTransport(
+				container: $this->container,
+				logger: $this->logger,
+				connectorRegister: $this->connectorRegister,
+				connectorSourceId: (string)($transport['connectorSourceId'] ?? ''),
+				provider: (string)($transport['provider'] ?? ''),
+			),
+			default => null,
+		};
+	}//end adapterFor()
 
 	/**
 	 * Whether first-party open/click tracking is enabled.

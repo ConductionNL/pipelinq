@@ -314,27 +314,57 @@ class EventEmailService implements EventEmailServiceInterface {
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
 	public function ics(array $event, array $registration): string {
-		$eventId = (string)($event['uuid'] ?? $event['id'] ?? '');
+		$lines = array_merge(
+			$this->icsHead(event: $event, registration: $registration),
+			$this->icsOptional(event: $event, registration: $registration),
+			['STATUS:CONFIRMED', 'END:VEVENT', 'END:VCALENDAR']
+		);
+
+		return implode("\r\n", $lines) . "\r\n";
+	}//end ics()
+
+	/**
+	 * The calendar header and the identity, time and title of the event.
+	 *
+	 * @param array<string, mixed> $event        The event.
+	 * @param array<string, mixed> $registration The registration.
+	 *
+	 * @return array<int, string> The lines.
+	 */
+	private function icsHead(array $event, array $registration): array {
 		$start = (string)($event['startAt'] ?? '');
-		$end = (string)($event['endAt'] ?? '');
+		$end   = (string)($event['endAt'] ?? '');
 		if ($end === '') {
 			$end = $start;
 		}
 
-		$lines = [
+		$uid   = (string)($event['uuid'] ?? $event['id'] ?? '') . '-' . (string)($registration['uuid'] ?? $registration['id'] ?? '');
+
+		return [
 			'BEGIN:VCALENDAR',
 			'VERSION:2.0',
 			'PRODID:-//Conduction//Pipelinq//EN',
 			'CALSCALE:GREGORIAN',
 			'METHOD:REQUEST',
 			'BEGIN:VEVENT',
-			'UID:event-' . $eventId . '-' . (string)($registration['uuid'] ?? $registration['id'] ?? '') . '@pipelinq',
+			'UID:event-' . $uid . '@pipelinq',
 			'DTSTAMP:' . gmdate('Ymd\THis\Z', $this->time->getTime()),
 			'DTSTART:' . $this->icsTime(iso: $start),
 			'DTEND:' . $this->icsTime(iso: $end),
 			'SUMMARY:' . $this->icsEscape(value: $this->title(event: $event)),
 		];
+	}//end icsHead()
 
+	/**
+	 * The location and the attendee lines, each only when there is something to say.
+	 *
+	 * @param array<string, mixed> $event        The event.
+	 * @param array<string, mixed> $registration The registration.
+	 *
+	 * @return array<int, string> The lines.
+	 */
+	private function icsOptional(array $event, array $registration): array {
+		$lines    = [];
 		$location = $this->location(event: $event);
 		if ($location !== '') {
 			$lines[] = 'LOCATION:' . $this->icsEscape(value: $location);
@@ -345,12 +375,8 @@ class EventEmailService implements EventEmailServiceInterface {
 			$lines[] = 'ATTENDEE;CN=' . $this->icsEscape(value: (string)($registration['name'] ?? '')) . ';RSVP=FALSE:mailto:' . $email;
 		}
 
-		$lines[] = 'STATUS:CONFIRMED';
-		$lines[] = 'END:VEVENT';
-		$lines[] = 'END:VCALENDAR';
-
-		return implode("\r\n", $lines) . "\r\n";
-	}//end ics()
+		return $lines;
+	}//end icsOptional()
 
 	/**
 	 * Add where the event is (or its join link) to a body.
