@@ -149,12 +149,7 @@ class MailTransportService {
 		private PhysicalAddressRenderer $addressRenderer,
 		private RecipientNameReader $recipientNames,
 	) {
-		$this->dispatcher = new TransportDispatcher(
-			container: $container,
-			mailer: $mailer,
-			connectorRegister: $connectorRegister,
-			logger: $logger,
-		);
+		$this->dispatcher = new TransportDispatcher(container: $container, mailer: $mailer, connectorRegister: $connectorRegister, logger: $logger);
 	}//end __construct()
 
 	/**

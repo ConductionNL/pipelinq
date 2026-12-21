@@ -81,11 +81,6 @@ class LookupRun {
 	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::hash() is a pure static hashing utility.
 	 */
 	private function requestFields(string $actor): array {
-		$contactId = null;
-		if ($this->query->links->contactId !== '') {
-			$contactId = $this->query->links->contactId;
-		}
-
 		return [
 			'bsnHash' => BsnValidationService::hash($this->query->rawBsn),
 			'verzoekreden' => $this->query->reason->verzoekreden,
@@ -95,9 +90,22 @@ class LookupRun {
 			'requestedOnBehalfOf' => $this->actorRole,
 			'requestMoment' => $this->requestedAt->format(DATE_ATOM),
 			'linkedRequest' => $this->query->reason->linkedRequest,
-			'gekoppeldContact' => $contactId,
+			'gekoppeldContact' => $this->linkedContact(),
 		];
 	}//end requestFields()
+
+	/**
+	 * The contact the lookup was made for, or null when it was made for none.
+	 *
+	 * @return string|null
+	 */
+	private function linkedContact(): ?string {
+		if ($this->query->links->contactId === '') {
+			return null;
+		}
+
+		return $this->query->links->contactId;
+	}//end linkedContact()
 
 	/**
 	 * What the BRP answered.
