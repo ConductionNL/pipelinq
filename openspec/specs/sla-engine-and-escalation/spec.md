@@ -92,6 +92,7 @@ Deadline computation MUST respect the policy's `holidayCalendar` and `calendar` 
 - (The 3 calendar hours (12:00-15:00 wall-clock) become 2 business hours because Friday 17:00+ is not business-hours)
 
 #### Scenario: Tenant custom holiday override
+@e2e exclude covered by BusinessHoursCalculatorTest::testATenantClosureShiftsTheDeadlinePastItsLastDay (phpunit): with the rijksoverheid calendar and a tenant closure 24 December to 1 January, a 4-hour deadline started 23 December 16:00 skips the 28th and lands Monday 4 January 12:00; ignoring the tenant closures fails it.
 
 - **GIVEN** a tenant configures `holidayCalendar: nl-feestdagen-rijksoverheid` but adds a custom closure "bedrijfssluiting kerst" (Dec 24 – Jan 1)
 - **WHEN** a deadline computation would fall on Dec 28 with `business-hours` calendar
