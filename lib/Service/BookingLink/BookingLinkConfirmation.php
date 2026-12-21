@@ -187,8 +187,7 @@ class BookingLinkConfirmation {
 	 */
 	private function bookerLines(array $ctx): array {
 		$l10n = $ctx['l10n'];
-		/** @var array<int, string> $details */
-		$details = $ctx['details'];
+		$details = (array)$ctx['details'];
 
 		return [
 			$l10n->t('Your appointment with %s is booked.', [$ctx['ownerName']]),
@@ -209,8 +208,7 @@ class BookingLinkConfirmation {
 	 */
 	private function ownerLines(array $ctx): array {
 		$l10n = $ctx['l10n'];
-		/** @var array<int, string> $details */
-		$details = $ctx['details'];
+		$details = (array)$ctx['details'];
 
 		return [
 			$l10n->t('%1$s (%2$s) booked an appointment through your booking link.', [$ctx['name'], $ctx['email']]),
