@@ -458,14 +458,28 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
         try {
             return (array) $service->generateMergePreview($templateId, $dataRefs, []);
         } catch (Throwable $e) {
-            $this->logger->error(
-                'Pipelinq: filinq refused a letter preview',
-                ['app' => AppIdentity::APP_ID, 'templateId' => $templateId, 'exception' => $e->getMessage()]
-            );
-            throw new RuntimeException('filinq_preview_failed: '.$e->getMessage(), 0, $e);
+            throw $this->previewRefused(templateId: $templateId, failure: $e);
         }
 
     }//end mergePreview()
+
+    /**
+     * Log a refused preview and make the exception that names it.
+     *
+     * @param string    $templateId The filinq template id.
+     * @param Throwable $failure    What filinq threw.
+     *
+     * @return RuntimeException The refusal.
+     */
+    private function previewRefused(string $templateId, Throwable $failure): RuntimeException
+    {
+        $this->logger->error(
+            'Pipelinq: filinq refused a letter preview',
+            ['app' => AppIdentity::APP_ID, 'templateId' => $templateId, 'exception' => $failure->getMessage()]
+        );
+        return new RuntimeException('filinq_preview_failed: '.$failure->getMessage(), 0, $failure);
+
+    }//end previewRefused()
 
     /**
      * The merge fields of a preview, each with a label, value, source and whether it was filled.

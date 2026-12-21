@@ -209,7 +209,8 @@ trait ComplianceTemplates {
 			return ['error' => $error];
 		}
 
-		$saved = $this->saveTemplateObject(payload: $this->newTemplateObject(payload: $payload, owner: ['name' => $name, 'channel' => $channel, 'createdBy' => $createdByUid]));
+		$owner = ['name' => $name, 'channel' => $channel, 'createdBy' => $createdByUid];
+		$saved = $this->saveTemplateObject(payload: $this->newTemplateObject(payload: $payload, owner: $owner));
 		if ($saved === null) {
 			return ['error' => 'Could not create template'];
 		}
