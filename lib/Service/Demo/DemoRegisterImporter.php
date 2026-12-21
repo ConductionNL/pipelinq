@@ -39,6 +39,7 @@ namespace OCA\Pipelinq\Service\Demo;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\DemoRegisterImporterInterface;
+use OCA\Pipelinq\Service\OpenRegisterAppImport;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -107,7 +108,10 @@ class DemoRegisterImporter implements DemoRegisterImporterInterface {
 		}
 
 		$version = $this->descriptor->appVersion();
-		$result  = $this->configurationService->importFromApp(appId: self::CONFIG_APP_ID, data: $data, version: $version, force: true);
+		$result  = (new OpenRegisterAppImport())->run(
+			importer: $this->configurationService,
+			import: ['appId' => self::CONFIG_APP_ID, 'data' => $data, 'version' => $version, 'force' => true]
+		);
 		$skipped = (array) ($result['skipped'] ?? []);
 		$summary = [
 			'imported' => count((array) ($result['objects'] ?? [])),
