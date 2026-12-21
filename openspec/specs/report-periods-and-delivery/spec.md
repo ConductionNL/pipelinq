@@ -31,6 +31,7 @@ For every KPI on the commercial and operational overviews, the system SHALL comp
 An export job SHALL support a `mail` delivery next to its warehouse destinations. A job with mail delivery SHALL, each time its cron schedule is due, extract its schemas with the job's filters, format the result in the job's format (CSV or XLSX) and send it as an attachment through `OCP\Mail\IMailer` to the job's recipients. Recipients SHALL be Nextcloud users or groups; each recipient SHALL receive only rows they may read through OpenRegister's access rules. Each send SHALL be recorded as a run of the job with its outcome.
 
 #### Scenario: A weekly report on Monday morning
+@e2e exclude covered by CronExpressionHelperTest::testAWeeklyMondaySevenOClockIsDueOnlyThen and ReportMailRunTest::testEachRecipientGetsTheRowsTheyMayRead (phpunit): schedule 0 7 * * 1 is due on Monday at 07:00 and not at 07:01, on Tuesday or on Sunday; delivering the Open tickets job to the group team-leads mails every member (anna, bram) a 'Report: Open tickets' mail with the CSV attached (text/csv), and the run's status is succeeded
 - GIVEN an export job "Open tickets" with schedule `0 7 * * 1`, format CSV and recipient group "Team leads"
 - WHEN the scheduler runs on Monday at 07:00
 - THEN every member of Team leads receives a mail with the CSV attached

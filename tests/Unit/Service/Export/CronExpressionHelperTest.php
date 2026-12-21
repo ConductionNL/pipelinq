@@ -77,6 +77,22 @@ class CronExpressionHelperTest extends TestCase {
 	}//end testIsDueAtScheduledMinute()
 
 	/**
+	 * `0 7 * * 1` is due on Monday at 07:00 only: not at 07:01, not on Tuesday.
+	 *
+	 * @spec openspec/specs/report-periods-and-delivery/spec.md#requirement-a-scheduled-report-can-be-delivered-by-mail-req-rpd-002
+	 *
+	 * @return void
+	 */
+	public function testAWeeklyMondaySevenOClockIsDueOnlyThen(): void {
+		$expression = '0 7 * * 1';
+
+		$this->assertTrue($this->cron->isDue(expression: $expression, when: new DateTimeImmutable('2026-12-21 07:00:00')));
+		$this->assertFalse($this->cron->isDue(expression: $expression, when: new DateTimeImmutable('2026-12-21 07:01:00')));
+		$this->assertFalse($this->cron->isDue(expression: $expression, when: new DateTimeImmutable('2026-12-22 07:00:00')));
+		$this->assertFalse($this->cron->isDue(expression: $expression, when: new DateTimeImmutable('2026-12-27 07:00:00')));
+	}//end testAWeeklyMondaySevenOClockIsDueOnlyThen()
+
+	/**
 	 * A step expression matches every Nth minute.
 	 *
 	 * @return void
