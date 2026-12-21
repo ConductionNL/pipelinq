@@ -127,7 +127,8 @@ class CampaignEventCreator
             throw new InvalidArgumentException('Give the event a start.');
         }
 
-        $event = $this->basics(input: $input, fixed: ['title' => $title, 'campaign' => $campaignId, 'startAt' => $start->format(DateTimeInterface::ATOM)]);
+        $fixed = ['title' => $title, 'campaign' => $campaignId, 'startAt' => $start->format(DateTimeInterface::ATOM)];
+        $event = $this->basics(input: $input, fixed: $fixed);
         $event += $this->ending(input: $input, start: $start);
         $event += $this->capacityEntry(input: $input);
 
