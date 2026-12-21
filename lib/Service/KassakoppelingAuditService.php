@@ -211,17 +211,8 @@ class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface 
 	 * @return iterable<mixed> The objects.
 	 */
 	private function auditResults(): iterable {
-		[$register, $schema] = $this->config();
-
 		try {
-			$results = $this->getObjectService()->findAll(
-				config: [
-					'filters' => [
-						'register' => $register,
-						'schema' => $schema,
-					],
-				]
-			);
+			$results = $this->getObjectService()->findAll(config: $this->listConfig());
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Pipelinq: kassakoppeling audit listing failed; returning empty',
@@ -232,6 +223,17 @@ class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface 
 
 		return ($results ?? []);
 	}//end auditResults()
+
+	/**
+	 * The findAll config that selects the audit register and schema.
+	 *
+	 * @return array<string, array<string, mixed>> The config.
+	 */
+	private function listConfig(): array {
+		[$register, $schema] = $this->config();
+
+		return ['filters' => ['register' => $register, 'schema' => $schema]];
+	}//end listConfig()
 
 	/**
 	 * The verification state of an audit row: true, false or pending.
