@@ -157,7 +157,8 @@ class RedemptionService implements RedemptionServiceInterface {
 				processedBy: 'redemption-service'
 			);
 		} catch (\Throwable $e) {
-			$this->rollBack(redemptionUuid: $redemptionUuid, context: ['accountId' => $reservation['accountId'], 'optionId' => $reservation['optionId'], 'exception' => $e->getMessage()]);
+			$context = ['accountId' => $reservation['accountId'], 'optionId' => $reservation['optionId'], 'exception' => $e->getMessage()];
+			$this->rollBack(redemptionUuid: $redemptionUuid, context: $context);
 
 			throw new RuntimeException('Debit failed: ' . $e->getMessage(), 0, $e);
 		}
