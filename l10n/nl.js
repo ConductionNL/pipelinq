@@ -11563,7 +11563,9 @@ OC.L10N.register(
         "The record's key in the tool it was imported from, such as SALES-12. Together with the external system it identifies the source record, so a repeated import updates instead of duplicating.": "De sleutel van het record in de tool waaruit het is geïmporteerd, zoals SALES-12. Samen met het externe systeem identificeert deze het bronrecord, zodat een herhaalde import bijwerkt in plaats van dubbel aan te maken.",
         "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "De datum waarop deze organisatie klant werd. Een klantportaal schrijft het als \"klant sinds 2024\".",
         "Client since": "Klant sinds",
-        "New customer ticket": "Nieuw klantticket"
+        "New customer ticket": "Nieuw klantticket",
+        "Processing agreement signed on": "Verwerkersovereenkomst getekend op",
+        "The day the client signed the data processing agreement (verwerkersovereenkomst) for this contract. Empty until it is signed; the client portal shows it beside the contract (board commonground/PtStart).": "De dag waarop de klant de verwerkersovereenkomst voor dit contract heeft getekend. Leeg tot de overeenkomst is getekend; het klantportaal toont de datum naast het contract (board commonground/PtStart)."
     },
     "nplurals=2; plural=(n != 1);"
 )
