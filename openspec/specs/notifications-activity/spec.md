@@ -505,6 +505,7 @@ notification there and not to its generic object view.
 - **GIVEN** a task assigned to a user is changed
 - **WHEN** the user opens the "Task changed" notification
 - **THEN** the link MUST be `/apps/pipelinq/tasks/<uuid>`
+@e2e exclude covered by tests/vitest/round5ContactCreateAndTaskLinks.spec.js 'every schema that sends a notification and has a detail page has a deep link to it' (vitest): the crmTask schema notifies and the manifest deep link for it is /apps/pipelinq/tasks/{uuid}, which OpenRegister fills with the task's uuid as the notification link
 
 ### Requirement: A task is named after its subject
 A task's object name MUST be its subject, so the activity stream and the task
