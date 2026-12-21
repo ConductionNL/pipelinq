@@ -27,6 +27,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\PersonLookup;
 
 use DateTimeImmutable;
+use DateTimeZone;
+use OCA\Pipelinq\Service\BsnValidationService;
 
 /**
  * The query, the acting role, the request moment and the fetch of one lookup.
@@ -51,4 +53,67 @@ class LookupRun {
 		public readonly PersonFetch $fetch,
 	) {
 	}//end __construct()
+
+	/**
+	 * The brpLookupVerzoek record of this lookup, without null fields.
+	 *
+	 * @param string $actor The session user who looked up.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-002-01
+	 */
+	public function record(string $actor): array {
+		$record = [
+			...$this->requestFields(actor: $actor),
+			...$this->responseFields(),
+		];
+		return array_filter($record, static fn ($v) => $v !== null);
+	}//end record()
+
+	/**
+	 * What was asked, by whom and why.
+	 *
+	 * @param string $actor The session user who looked up.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::hash() is a pure static hashing utility.
+	 */
+	private function requestFields(string $actor): array {
+		$contactId = null;
+		if ($this->query->links->contactId !== '') {
+			$contactId = $this->query->links->contactId;
+		}
+
+		return [
+			'bsnHash' => BsnValidationService::hash($this->query->rawBsn),
+			'verzoekreden' => $this->query->reason->verzoekreden,
+			'purposeBinding' => $this->query->reason->purposeBinding,
+			'basis' => $this->query->basis,
+			'requestedBy' => $actor,
+			'requestedOnBehalfOf' => $this->actorRole,
+			'requestMoment' => $this->requestedAt->format(DATE_ATOM),
+			'linkedRequest' => $this->query->reason->linkedRequest,
+			'gekoppeldContact' => $contactId,
+		];
+	}//end requestFields()
+
+	/**
+	 * What the BRP answered.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function responseFields(): array {
+		$fetch = $this->fetch;
+		return [
+			'responseStatus' => $fetch->result->outcome,
+			'responseMoment' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DATE_ATOM),
+			'responseDurationMs' => $fetch->durationMs,
+			'haalcentraalCorrelationId' => $fetch->result->correlationId,
+			'responseContainsSecrecy' => $fetch->isSecret(),
+			'responseInCache' => $fetch->fromCache,
+			'cacheExpiresOn' => ($fetch->person['retentionTo'] ?? null),
+		];
+	}//end responseFields()
 }//end class
