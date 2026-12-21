@@ -1037,7 +1037,7 @@
                 "register": "pipelinq",
                 "schema": "salesQuote",
                 "scopeField": "client",
-                "scopeClaim": "clientRef",
+                "scopeClaim": "clientId",
                 "filter": {
                     "status": [
                         "sent",
@@ -1156,7 +1156,7 @@
                 "register": "pipelinq",
                 "schema": "salesQuoteLine",
                 "scopeField": "quote",
-                "scopeClaim": "clientRef",
+                "scopeClaim": "clientId",
                 "via": {
                     "register": "pipelinq",
                     "schema": "salesQuote",
@@ -1215,7 +1215,7 @@
                 "register": "pipelinq",
                 "schema": "ticket",
                 "scopeField": "client",
-                "scopeClaim": "clientRef",
+                "scopeClaim": "clientId",
                 "filter": {
                     "ticketType": "interaction",
                     "channel": "portal"
@@ -1268,7 +1268,7 @@
                         "sent"
                     ]
                 },
-                "scopeClaim": "clientRef",
+                "scopeClaim": "clientId",
                 "fields": [
                     "quote",
                     "statementRead",
@@ -1323,7 +1323,7 @@
                     "collection": "myMessages"
                 },
                 "rowField": "message",
-                "scopeClaim": "clientRef",
+                "scopeClaim": "clientId",
                 "fields": [
                     "message",
                     "text"

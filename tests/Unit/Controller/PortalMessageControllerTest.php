@@ -113,7 +113,7 @@ class PortalMessageControllerTest extends TestCase {
 		$claims = [
 			'sub'          => 'subj-wilma',
 			'audience'     => $audience,
-			'clientRef'    => 'client-wilma',
+			'clientId'     => 'client-wilma',
 			'organisation' => '',
 			'trust'        => 'substantial',
 			'jti'          => 'jti-1',
@@ -162,7 +162,7 @@ class PortalMessageControllerTest extends TestCase {
 
 		$response = $this->controller(
 			assertion: $this->assertion(),
-			params: ['message' => 'msg-kees', 'text' => ' De meterkast is vrij ', 'clientRef' => 'forged'],
+			params: ['message' => 'msg-kees', 'text' => ' De meterkast is vrij ', 'clientId' => 'forged'],
 			files: $files
 		)->reply();
 

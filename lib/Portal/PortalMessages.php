@@ -29,7 +29,8 @@ namespace OCA\Pipelinq\Portal;
  * customer portal, and the client's own, read in the portal's inbox. A
  * message is a portal interaction (`ticketType` interaction, `channel`
  * portal) on the client's record; the portal reads only those, scoped by the
- * client the portal account names (`clientRef`). Who wrote it, what it is
+ * client the portal account names (`clientId`, the claim portaliq's client link
+ * writes and every pipelinq portal collection scopes on). Who wrote it, what it is
  * about (with a link to that page) and the filter chip it falls under come
  * from the interaction's own portal fields; `portalReadAt` marks it read, so
  * an empty one counts as new in the portal's badge.
@@ -46,6 +47,14 @@ final class PortalMessages {
 	 * @var string
 	 */
 	public const COLLECTION = 'myMessages';
+
+	/**
+	 * The claim the client is read from: pipelinq's one client claim, the
+	 * one portaliq's client link writes (`claims.pipelinq.clientId`).
+	 *
+	 * @var string
+	 */
+	public const CLIENT_CLAIM = 'clientId';
 
 	/**
 	 * The interaction fields the client reads. Assignee, notes, call internals
@@ -81,7 +90,7 @@ final class PortalMessages {
 			'register'         => 'pipelinq',
 			'schema'           => 'ticket',
 			'scopeField'       => 'client',
-			'scopeClaim'       => 'clientRef',
+			'scopeClaim'       => self::CLIENT_CLAIM,
 			// Only the portal's own messages: never a phone call, a visit or an
 			// e-mail note, which are internal contact moments.
 			'filter'           => ['ticketType' => 'interaction', 'channel' => 'portal'],
@@ -138,7 +147,7 @@ final class PortalMessages {
 			'method'         => 'POST',
 			'attachTo'       => ['app' => 'pipelinq', 'schema' => 'ticket', 'collection' => self::COLLECTION],
 			'rowField'       => 'message',
-			'scopeClaim'     => 'clientRef',
+			'scopeClaim'     => self::CLIENT_CLAIM,
 			'fields'         => ['message', 'text'],
 			'requiredFields' => ['text'],
 			'fieldConfigs'   => [
