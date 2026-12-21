@@ -295,37 +295,12 @@ class PortalContributionProvider {
 	 * @return array<string, mixed> The client manifest.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) PortalMessages is a stateless
-	 *  declaration builder over constants; there is nothing to inject.
 	 */
 	private function clientContribution(): array {
 		return [
 			'label' => self::GROUP_CONTACT,
-			'collections' => [
-				$this->clientRequestsCollection(),
-				$this->clientComplaintsCollection(),
-				$this->clientContractsCollection(),
-				$this->clientOrganisationCollection(),
-				$this->clientContactmomentsCollection(),
-				$this->questionsCollection(),
-				...$this->ownTicketCollections(),
-				// The organisation's portal messages land in the portal's own
-				// inbox (board conduction/PtMessages, and Berichten on PtHome),
-				// scoped on the same clientId claim as the requests above.
-				PortalMessages::collection(),
-			],
-			'actions' => [
-				$this->createRequestAction(),
-				PortalTicketReply::ACTION,
-				PortalTicketResolve::ACTION,
-				$this->createComplaintAction(),
-				...$this->questionActions(),
-				...$this->ownTicketActions(),
-				// The contact replies to a message, with files (REQ-CMP-003).
-				PortalMessages::replyAction(),
-			],
+			'collections' => $this->clientCollections(),
+			'actions' => $this->clientActions(),
 			// Contribution-manifest-v3 page composition: one screen per surface,
 			// each block resolved within this contribution. The resident's own
 			// requests and complaints come first: a DigiD resident signs in as
@@ -343,6 +318,56 @@ class PortalContributionProvider {
 			'notifications' => [self::RULE_QUESTION_ANSWERED],
 		];
 	}//end clientContribution()
+
+	/**
+	 * The collections of the client manifest.
+	 *
+	 * The organisation's portal messages land in the portal's own inbox
+	 * (board conduction/PtMessages, and Berichten on PtHome), scoped on the
+	 * same clientId claim as the requests.
+	 *
+	 * @return array<int, array<string, mixed>> The collection declarations.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalMessages is a stateless
+	 *  declaration builder over constants; there is nothing to inject.
+	 */
+	private function clientCollections(): array {
+		return [
+			$this->clientRequestsCollection(),
+			$this->clientComplaintsCollection(),
+			$this->clientContractsCollection(),
+			$this->clientOrganisationCollection(),
+			$this->clientContactmomentsCollection(),
+			$this->questionsCollection(),
+			...$this->ownTicketCollections(),
+			PortalMessages::collection(),
+		];
+	}//end clientCollections()
+
+	/**
+	 * The actions of the client manifest; the contact replies to a portal
+	 * message, with files (REQ-CMP-003).
+	 *
+	 * @return array<int, array<string, mixed>> The action declarations.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalMessages is a stateless
+	 *  declaration builder over constants; there is nothing to inject.
+	 */
+	private function clientActions(): array {
+		return [
+			$this->createRequestAction(),
+			PortalTicketReply::ACTION,
+			PortalTicketResolve::ACTION,
+			$this->createComplaintAction(),
+			...$this->questionActions(),
+			...$this->ownTicketActions(),
+			PortalMessages::replyAction(),
+		];
+	}//end clientActions()
 
 	/**
 	 * Submitting a request for the organisation, with whitelisted intake fields only.
