@@ -204,15 +204,8 @@ class RelationshipEndsGuard implements IEventListener {
 			return null;
 		}
 
-		try {
-			$client = $this->objectService->find(id: $id)?->jsonSerialize();
-		} catch (Throwable $e) {
-			$this->logger->debug('RelationshipEndsGuard: a client end could not be read', ['uuid' => $id, 'exception' => $e->getMessage()]);
-
-			return null;
-		}
-
-		if (is_array($client) === false) {
+		$client = $this->readClient(id: $id);
+		if ($client === null) {
 			return null;
 		}
 
@@ -222,6 +215,25 @@ class RelationshipEndsGuard implements IEventListener {
 
 		return RelationshipTypes::PERSON;
 	}//end kindOf()
+
+	/**
+	 * Read a client end as an array, or null when it cannot be read (logged).
+	 *
+	 * @param string $id The end's uuid.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function readClient(string $id): ?array {
+		try {
+			$client = $this->objectService->find(id: $id)?->jsonSerialize();
+		} catch (Throwable $e) {
+			$this->logger->debug('RelationshipEndsGuard: a client end could not be read', ['uuid' => $id, 'exception' => $e->getMessage()]);
+
+			return null;
+		}
+
+		return (is_array($client) === true) ? $client : null;
+	}//end readClient()
 
 	/**
 	 * A kind as a reader says it.

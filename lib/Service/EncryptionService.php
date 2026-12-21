@@ -298,6 +298,17 @@ class EncryptionService {
 			return [];
 		}
 
+		return $this->rightLengthKeys(vaultKeys: $vaultKeys);
+	}//end vaultDecryptionKeys()
+
+	/**
+	 * Keep only the string keys of exactly the key length.
+	 *
+	 * @param mixed $vaultKeys What the vault returned.
+	 *
+	 * @return array<int, string> The usable raw keys; none when the vault did not return an array.
+	 */
+	private function rightLengthKeys(mixed $vaultKeys): array {
 		if (is_array($vaultKeys) === false) {
 			return [];
 		}
@@ -310,7 +321,7 @@ class EncryptionService {
 		}
 
 		return $keys;
-	}//end vaultDecryptionKeys()
+	}//end rightLengthKeys()
 
 	/**
 	 * Resolve the HMAC key for index hashing.
