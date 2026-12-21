@@ -303,11 +303,9 @@ class SettingsLoadService {
 		$configurationService = $this->getConfigurationService();
 		$currentAppVersion = $this->appManager->getAppVersion(AppIdentity::APP_ID);
 
-		$result = $configurationService->importFromApp(
-			appId: AppIdentity::APP_ID,
-			data: $data,
-			version: $currentAppVersion,
-			force: $force
+		$result = (new OpenRegisterAppImport())->run(
+			importer: $configurationService,
+			import: ['appId' => AppIdentity::APP_ID, 'data' => $data, 'version' => $currentAppVersion, 'force' => $force]
 		);
 
 		$this->updateObjectTypeConfiguration(importResult: $result);

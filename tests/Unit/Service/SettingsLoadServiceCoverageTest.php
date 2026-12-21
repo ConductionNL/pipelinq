@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * Coverage tests for SettingsLoadService.
  *
  * @covers \OCA\Pipelinq\Service\SettingsLoadService
+ * @uses \OCA\Pipelinq\Service\OpenRegisterAppImport
  */
 class SettingsLoadServiceCoverageTest extends TestCase {
 	/**
