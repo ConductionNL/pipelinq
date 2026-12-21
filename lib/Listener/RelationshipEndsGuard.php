@@ -232,7 +232,11 @@ class RelationshipEndsGuard implements IEventListener {
 			return null;
 		}
 
-		return (is_array($client) === true) ? $client : null;
+		if (is_array($client) === false) {
+			return null;
+		}
+
+		return $client;
 	}//end readClient()
 
 	/**
