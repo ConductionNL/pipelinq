@@ -154,23 +154,15 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 * @return array{items: array<int, mixed>, total: int} The page and the total.
 	 */
 	private function readPage(array $filters, array $window): array {
-		$items = [];
-		$total = 0;
+		$found = ['items' => [], 'total' => 0];
 
 		try {
 			// Fetch the total count without pagination so the envelope
 			// reflects the true result-set size, not just the page size.
-			$total = count($this->store->objects()->findAll(['filters' => $filters]));
+			$found['total'] = count($this->store->objects()->findAll(['filters' => $filters]));
 
 			// Fetch the paginated page.
-			$items = $this->store->objects()->findAll(
-				[
-					'filters' => $filters,
-					'limit' => $window['limit'],
-					'offset' => (($window['page'] - 1) * $window['limit']),
-					'order' => ['deadline' => 'ASC'],
-				]
-			);
+			$found['items'] = $this->store->objects()->findAll($this->pageQuery(filters: $filters, window: $window));
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'ScheduledTaskService: findAll failed',
@@ -178,8 +170,25 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 			);
 		}//end try
 
-		return ['items' => $items, 'total' => $total];
+		return $found;
 	}//end readPage()
+
+	/**
+	 * The findAll query for one page, ordered by deadline.
+	 *
+	 * @param array<string, mixed> $filters The OpenRegister filters.
+	 * @param array<string, int>   $window  The `page` and `limit`.
+	 *
+	 * @return array<string, mixed> The query.
+	 */
+	private function pageQuery(array $filters, array $window): array {
+		return [
+			'filters' => $filters,
+			'limit' => $window['limit'],
+			'offset' => (($window['page'] - 1) * $window['limit']),
+			'order' => ['deadline' => 'ASC'],
+		];
+	}//end pageQuery()
 
 	/**
 	 * The list envelope: the page, the total and how many pages there are.
