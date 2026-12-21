@@ -16,6 +16,7 @@ The deleted controllers MUST be `AvgBundleController`, `AvgDenialController`, `A
 - **AND** no route entry MUST target a removed AVG controller (no router 404 / no reflection 500)
 
 #### Scenario: No local AVG case API remains
+@e2e exclude covered by AvgLocalSurfaceRetirementTest::testNoRouteTargetsARetiredAvgCaseController (phpunit): no route name in appinfo/routes.php targets avgVerzoek/avgEvidence/avgDenial/avgBundle/avgRedaction/mdmAvgWorkflow/loyaltyGdpr, and none of those controllers exists.
 - **WHEN** pipelinq's routes are inspected
 - **THEN** no `avgVerzoek`/`avgEvidence`/`avgDenial`/`avgBundle`/`avgRedaction`/`mdmAvgWorkflow` case endpoint MUST be exposed by pipelinq
 - **AND** AVG case operations MUST go to OpenRegister's `/api/gdpr/cases/*` surface instead
@@ -27,6 +28,7 @@ pipelinq SHALL delete every service under `lib/Service/Avg/`, including `OrGdprB
 All fifteen `lib/Service/Avg/*.php` services MUST be removed and no pipelinq service MUST re-implement deadline-tracking, evidence collection, denial, redaction, bundling, or retention for data-subject requests (ADR-047 anti-pattern). The NL jurisdiction values these services used to hold MUST now live only in the `dsarPolicyPack` data (ADR-031).
 
 #### Scenario: The lib/Service/Avg directory is removed
+@e2e exclude covered by AvgLocalSurfaceRetirementTest::testTheAvgServiceDirectoryIsGone (phpunit): lib/Service/Avg and OrGdprBridge are gone and no class under lib/ declares the Service\Avg namespace.
 - **WHEN** pipelinq's `lib/Service/` tree is inspected after this change
 - **THEN** the `Avg/` service directory and all fifteen services (including `OrGdprBridge`) MUST be gone
 - **AND** no remaining pipelinq service MUST implement an AVG case-workflow engine
@@ -59,6 +61,7 @@ pipelinq SHALL delete its AVG views and `avgApi.js`, replace the AVG manifest pa
 The removed frontend MUST be `src/views/avg/AvgDashboard.vue`, `src/views/avg/AvgIntakeView.vue`, `src/views/avg/AvgRequestDetail.vue`, and `src/services/avgApi.js`; `src/manifest.d/40-avg-verzoeken.json` MUST no longer declare the internal `AvgRequests`/`AvgIntake`/`AvgRequestDetail` pages; and the `_settingsSectionNote` in `src/menu-layout.json` MUST be corrected to state that pipelinq now consumes OR's AVG/DSAR surface (removing the stale claim that pipelinq cannot cleanly consume it).
 
 #### Scenario: The AVG views and avgApi are removed
+@e2e exclude covered by AvgLocalSurfaceRetirementTest::testTheAvgViewsAndApiClientAreGone (phpunit): the three AVG views and src/services/avgApi.js are gone and no manifest file declares AvgRequests/AvgIntake/AvgRequestDetail.
 - **WHEN** pipelinq's `src/views/avg/` and `src/services/` are inspected after this change
 - **THEN** the three AVG views and `avgApi.js` MUST be gone
 - **AND** `src/manifest.d/40-avg-verzoeken.json` MUST NOT declare any internal AVG page component
