@@ -136,6 +136,7 @@ The system MUST support labeling transactions as tax-inclusive or tax-exclusive 
 - AND all **internal calculations** MUST remain unchanged (always use tax-exclusive amounts)
 
 #### Scenario: Default to tax-exclusive display
+@e2e exclude covered by tests/vitest/posTotalsSummary.spec.js 'reads a sale without a price mode as excl. VAT, and an incl. sale as incl. VAT' (vitest): the detail view's totals card of a sale without priceMode is labelled 'Prices excl. VAT' and its total carries 'excl. VAT' (nl: 'Prijzen excl. BTW', 'excl. BTW'); only priceMode incl reads incl. VAT
 
 - GIVEN a transaction with no `priceMode` set
 - WHEN the detail view is rendered
@@ -165,6 +166,7 @@ The system MUST render the tax breakdown prominently on the transaction detail v
 - AND columns MUST include: Rate, Base, Tax, Description (from `invoiceBreakdown`)
 
 #### Scenario: Empty breakdown on draft with no lines
+@e2e exclude covered by tests/vitest/posTotalsSummary.spec.js 'shows No items and zero amounts for a draft without lines' (vitest): the totals card of a draft without lines shows 'No items' (nl: 'Geen artikelen') in the tax table and 0,00 for every amount
 
 - GIVEN a transaction in `draft` status with zero line items
 - WHEN the detail or form view is displayed

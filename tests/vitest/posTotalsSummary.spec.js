@@ -140,6 +140,43 @@ describe('PosTransactionTotalsWidget summary layout', () => {
 	})
 })
 
+describe('PosTransactionTotalsWidget full layout', () => {
+	beforeEach(() => {
+		axiosMock.get.mockReset()
+	})
+
+	it('reads a sale without a price mode as excl. VAT, and an incl. sale as incl. VAT', () => {
+		const plain = mount(PosTransactionTotalsWidget, {
+			global,
+			props: { objectData: { ...SALE, priceMode: undefined } },
+		})
+		expect(plain.find('.pos-tx-totals__mode').text()).toBe('Prices excl. VAT')
+		expect(plain.find('.pos-tx-totals__suffix').text()).toBe('excl. VAT')
+
+		const inclusive = mount(PosTransactionTotalsWidget, {
+			global,
+			props: { objectData: SALE },
+		})
+		expect(inclusive.find('.pos-tx-totals__mode').text()).toBe('Prices incl. VAT')
+		expect(inclusive.find('.pos-tx-totals__suffix').text()).toBe('incl. VAT')
+	})
+
+	it('shows No items and zero amounts for a draft without lines', () => {
+		const wrapper = mount(PosTransactionTotalsWidget, {
+			global,
+			props: { objectData: { id: 'tx-2', status: 'draft' } },
+		})
+		expect(wrapper.find('.pos-tx-totals__empty').text()).toBe('No items')
+		const amounts = wrapper
+			.findAll('.pos-tx-totals__summary dd')
+			.map((dd) => dd.text().replace(/\s+/g, ' '))
+		expect(amounts.length).toBeGreaterThan(0)
+		for (const amount of amounts) {
+			expect(amount).toMatch(/0,00/)
+		}
+	})
+})
+
 describe('shortDateTime', () => {
 	it('writes the day, the short month, the year and the time', () => {
 		expect(
