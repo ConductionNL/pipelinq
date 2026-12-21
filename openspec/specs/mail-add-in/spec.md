@@ -47,7 +47,6 @@ channel email on the chosen record, holding the subject, the date and at most
 the first 1,000 characters of the mail.
 
 #### Scenario: Logging a mail on a contact
-@e2e exclude covered by OpenMailServiceTest::testLoggingAMailWritesAnInboundEmailContactMoment (phpunit): logMail on contact Anna saves one contact-moment ticket for Anna and her client with channel email, direction inbound and the mail's subject as title, which the ticket schema accepts.
 
 - GIVEN the pane shows contact Anna
 - WHEN the colleague presses Log this mail

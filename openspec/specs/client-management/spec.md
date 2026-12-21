@@ -1657,7 +1657,6 @@ The admin page MUST offer an "Eigen klantvelden" section after Relatietypen list
 - **AND** the table lists the options and says the field can be filtered and sorted in the client list
 
 #### Scenario: A key the schema already uses is refused
-@e2e exclude covered by ClientCustomFieldServiceTest::testAKeyTheSchemaUsesIsRefused (phpunit): adding a field labelled Email is refused (409) with 'The client schema already has a field with this name.' and no schema update is written.
 
 - **WHEN** an administrator adds a field labelled "Email"
 - **THEN** the save is refused with "The client schema already has a field with this name." and the schema is unchanged

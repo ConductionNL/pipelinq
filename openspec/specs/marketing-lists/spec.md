@@ -26,14 +26,12 @@ A mailing list SHALL carry the sender name, sender address, reply-to address and
 - **AND** its status SHALL be `active` and its subscription counts SHALL be zero
 
 #### Scenario: Public signup is refused on a closed list
-@e2e exclude covered by SubscriptionServiceTest::testClosedListRefusesPublicSignup (phpunit): a list without publicSignup answers not-found and stores no subscription; ListPublicControllerTest::testSubscribeAnswersTheSameForMissingAndClosedLists asserts not-found is answered as HTTP 404.
 
 - **GIVEN** a mailing list with `publicSignup` false
 - **WHEN** the public subscribe endpoint is called for that list
 - **THEN** the response SHALL be 404 and no subscription SHALL be created
 
 #### Scenario: A list without a postal footer cannot be created
-@e2e exclude covered by MailingListServiceCreateTest::testAnInvalidCreateWritesNothing (phpunit): a blank footerAddress is refused with 'A mailing list needs a postal address for the footer' and nothing is written.
 
 - **WHEN** a marketer creates a mailing list with no `footerAddress` and no `senderEmail`
 - **THEN** the request SHALL be refused with a validation error naming the missing field
@@ -187,7 +185,6 @@ Every public list endpoint SHALL be reachable without a session, SHALL carry an 
 - **AND** the response SHALL be 410 with a message that names no list and no address
 
 #### Scenario: A missing list answers like a closed one
-@e2e exclude covered by SubscriptionServiceTest::testAMissingListAnswersLikeAClosedOne (phpunit): an unknown list id answers exactly what a closed list answers (not-found, which the controller sends as the same 404 body) and writes and mails nothing.
 
 - **WHEN** the public subscribe endpoint is called with a list id that does not exist
 - **THEN** the response SHALL be 404 with the same body a list closed to public signup returns
