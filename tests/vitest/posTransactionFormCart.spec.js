@@ -262,6 +262,51 @@ describe('PosTransactionForm sync', () => {
 		expect(ctx.headerDirty).toBe(true)
 	})
 
+	/**
+	 * @spec openspec/specs/pos-nl-btw-engine/spec.md#requirement-the-till-asks-the-server-to-price-the-open-sale
+	 */
+	it('stores the switched price display, then shows the figures the server priced', async () => {
+		const objectStore = { saveObject: vi.fn().mockResolvedValue({ id: 'tx-1' }) }
+		http.post.mockResolvedValue({
+			data: {
+				transaction: { subtotal: 10, totalTax: 2.1, total: 12.1 },
+				lines: [{ '@self': { id: 'l1' }, taxAmount: 2.1, lineTotal: 12.1 }],
+			},
+		})
+		const ctx = context({
+			objectStore,
+			isNew: false,
+			transactionId: 'tx-1',
+			headerDirty: false,
+			transaction: { cashier: 'kim', status: 'draft', priceMode: 'excl', total: 14.64 },
+			lines: [
+				{
+					_key: 1,
+					id: 'l1',
+					description: 'Koffiebonen',
+					quantity: 1,
+					unitPrice: 12.1,
+					taxRate: 21,
+					lineTotal: 14.64,
+				},
+			],
+			scheduleSync: vi.fn(),
+		})
+
+		ctx.onPriceModeSelect({ id: 'incl' })
+		await ctx.runSync(false)
+
+		expect(objectStore.saveObject).toHaveBeenCalledWith(
+			'posTransaction',
+			expect.objectContaining({ id: 'tx-1', priceMode: 'incl' }),
+		)
+		expect(http.post).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/pos-transactions/tx-1/recalculate',
+		)
+		expect(ctx.lines[0].lineTotal).toBe(12.1)
+		expect(ctx.transaction.total).toBe(12.1)
+	})
+
 	it('stores a new sale without an id', async () => {
 		const objectStore = { saveObject: vi.fn().mockResolvedValue({ id: 'tx-1' }) }
 		const ctx = context({
