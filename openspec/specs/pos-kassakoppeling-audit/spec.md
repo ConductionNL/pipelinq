@@ -12,6 +12,7 @@ amounts in money, and its signature and hashes with copy buttons. Verify signatu
 verified. The old `/kassakoppeling/audit` addresses SHALL redirect to the new ones.
 
 #### Scenario: An old link
+@e2e exclude covered by tests/vitest/cashRegisterAudit.spec.js 'sends an old entry link to the same entry under /cash-register-audit' (vitest): main.js's /kassakoppeling/audit/:id redirect sends id a1 to /cash-register-audit/a1, the route of the declared KassakoppelingAuditDetail page that reads entry a1
 
 - GIVEN a bookmark to `/kassakoppeling/audit/a1`
 - WHEN the auditor opens it
@@ -331,6 +332,7 @@ Administrators MUST be able to export audit logs in Kassakoppeling-compliant for
   ```
 
 #### Scenario: Only admin can export (REQ-AUDIT-005-03)
+@e2e exclude covered by tests/vitest/cashRegisterAudit.spec.js 'offers the tax authority export to administrators only' (vitest) and KassakoppelingAuditControllerTest::testExportRejectsNonAdmin (phpunit): the list's (old /kassakoppeling/audit redirects there) export header action is adminOnly, and GET /api/kassakoppeling/audit/export as a non-admin answers 403 without exporting
 
 - GIVEN a non-admin POS operator
 - WHEN the operator visits `/kassakoppeling/audit`
