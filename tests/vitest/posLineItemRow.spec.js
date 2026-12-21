@@ -115,8 +115,29 @@ describe('PosLineItemRow', () => {
 		})
 	})
 
+	it('a free-text line without a product emits its own description and no product', () => {
+		const wrapper = row({ id: 'l1' })
+		wrapper.vm.local.description = 'Kopie uittreksel'
+		wrapper.vm.local.quantity = 2
+		wrapper.vm.local.unitPrice = 7.5
+		wrapper.vm.emitUpdate()
+		expect(wrapper.emitted('update:line')[0][0]).toMatchObject({
+			id: 'l1',
+			description: 'Kopie uittreksel',
+			quantity: 2,
+			unitPrice: 7.5,
+			product: null,
+		})
+	})
+
 	it('picking a tax rate emits it, clearing it falls back to 21%', () => {
 		const wrapper = row({ id: 'l1' })
+		// The cashier overrides from the common Dutch rates.
+		expect(wrapper.vm.taxRateOptions.map((o) => o.label)).toEqual([
+			'0%',
+			'9%',
+			'21%',
+		])
 		wrapper.vm.onTaxRateSelect({ id: 0, label: '0%' })
 		expect(wrapper.emitted('update:line')[0][0].taxRate).toBe(0)
 		wrapper.vm.onTaxRateSelect(null)

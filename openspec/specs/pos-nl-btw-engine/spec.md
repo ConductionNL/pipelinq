@@ -28,6 +28,7 @@ Provide a server-side Dutch BTW (VAT) computation engine on top of pos-transacti
 The system MUST allow each line item on a POS transaction to carry its own tax rate (0%, 9%, or 21%).
 
 #### Scenario: Pre-fill tax rate from product catalog
+@e2e exclude covered by tests/vitest/posLineItemRow.spec.js 'picking a product copies its name, price and tax rate and emits the line' and 'picking a tax rate emits it, clearing it falls back to 21%' (vitest): picking a product with taxRate 9 emits the line with taxRate 9; the rate dropdown offers 0%, 9% and 21% and a picked rate overrides it.
 
 - GIVEN a product in the catalog with `taxRate: 9`
 - WHEN the cashier adds that product to a transaction via the product picker
@@ -99,6 +100,7 @@ The system MUST generate an `invoiceBreakdown` array on `posTransaction` that sh
 to post separate GL journal entries per tax rate.
 
 #### Scenario: Invoice breakdown includes description for GL posting
+@e2e exclude covered by PosTransactionServiceTest::testComputeTotalsBuildsInvoiceBreakdown (phpunit): lines at 9% and 21% give an invoiceBreakdown of two rows, 9% base 50.00 tax 4.50 and 21%, each with its Dutch GL description ('Verlaagd tarief (9%)', 'Standaardtarief (21%)').
 
 - GIVEN a transaction with lines at 9% and 21%
 - WHEN the transaction is confirmed
