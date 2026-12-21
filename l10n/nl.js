@@ -11565,7 +11565,7 @@ OC.L10N.register(
         "Client since": "Klant sinds",
         "New customer ticket": "Nieuw klantticket",
         "Processing agreement signed on": "Verwerkersovereenkomst getekend op",
-        "The day the client signed the data processing agreement (verwerkersovereenkomst) for this contract. Empty until it is signed; the client portal shows it beside the contract (board commonground/PtStart).": "De dag waarop de klant de verwerkersovereenkomst voor dit contract heeft getekend. Leeg tot de overeenkomst is getekend; het klantportaal toont de datum naast het contract (board commonground/PtStart)."
+        "The day the client signed the data processing agreement (verwerkersovereenkomst) for this contract. Empty until it is signed; the client portal shows it beside the contract (board commonground/PtStart).": "De dag waarop de klant de verwerkersovereenkomst voor dit contract heeft ondertekend. Leeg tot die is getekend; het klantportaal toont de datum naast het contract (board commonground/PtStart)."
     },
     "nplurals=2; plural=(n != 1);"
 )
