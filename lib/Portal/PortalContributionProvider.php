@@ -295,6 +295,9 @@ class PortalContributionProvider {
 	 * @return array<string, mixed> The client manifest.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalOrganisationPages is a stateless
+	 *  declaration builder over constants; there is nothing to inject.
 	 */
 	private function clientContribution(): array {
 		return [
@@ -308,7 +311,7 @@ class PortalContributionProvider {
 			// refuse that write. The organisation's pages follow, unchanged.
 			'pages' => [
 				...$this->ownTicketPages(),
-				...$this->organisationPages(),
+				...PortalOrganisationPages::pages(),
 				$this->questionsPage(),
 			],
 			// A declared rule key, not a change rule: pipelinq writes the
@@ -460,124 +463,6 @@ class PortalContributionProvider {
 			],
 		];
 	}//end createComplaintAction()
-
-	/**
-	 * The organisation's own pages: requests, complaints, contracts and contactmomenten.
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function organisationPages(): array {
-		return [
-			$this->organisationRequestsPage(),
-			$this->organisationComplaintsPage(),
-			$this->contractsPage(),
-			$this->contactmomentsPage(),
-		];
-	}//end organisationPages()
-
-	/**
-	 * The organisation's requests page, with one ticket opened as its own page.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function organisationRequestsPage(): array {
-		return [
-			'id' => 'organisationRequests',
-			// One ticket opens as its own page with its title, a way back and the
-			// conversation (board conduction/PtTicket), as a quote does.
-			'record' => ['collection' => 'clientRequests', 'titleFields' => ['title'], 'heading' => 'record'],
-			'label' => 'Verzoeken van je organisatie',
-			'group' => self::GROUP_ORGANISATION,
-			'icon' => 'OfficeBuilding',
-			'blocks' => $this->requestBlocks(),
-		];
-	}//end organisationRequestsPage()
-
-	/**
-	 * The blocks of the organisation's requests page: intro, the intake action, the table,
-	 * the opened ticket and its conversation.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function requestBlocks(): array {
-		return [
-			[
-				'type' => 'richText',
-				'markdown' => 'Dien een verzoek in namens je organisatie of bekijk de status van haar lopende verzoeken.',
-			],
-			['type' => 'action', 'action' => 'createRequest'],
-			['type' => 'collection', 'collection' => 'clientRequests'],
-			// One ticket opened from the table (board conduction/PtTicket):
-			// the card waits quietly until a row is chosen.
-			['type' => 'detail', 'collection' => 'clientRequests'],
-			$this->conversationBlock(),
-		];
-	}//end requestBlocks()
-
-	/**
-	 * The conversation on the opened ticket, with the reply form above it (board conduction/PtTicket).
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function conversationBlock(): array {
-		return [
-			'type' => 'messages',
-			'collection' => 'clientRequests',
-			'askAction' => PortalTicketReply::ID,
-			'askLabel' => 'Reageren',
-		];
-	}//end conversationBlock()
-
-	/**
-	 * The organisation's complaints page.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function organisationComplaintsPage(): array {
-		return [
-			'id' => 'organisationComplaints',
-			'label' => 'Klachten van je organisatie',
-			'group' => self::GROUP_ORGANISATION,
-			'icon' => 'AlertCircle',
-			'blocks' => [
-				['type' => 'action', 'action' => 'createComplaint'],
-				['type' => 'collection', 'collection' => 'clientComplaints'],
-			],
-		];
-	}//end organisationComplaintsPage()
-
-	/**
-	 * The organisation's contracts page.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function contractsPage(): array {
-		return [
-			'id' => 'contracts',
-			'label' => 'Contracten',
-			'group' => self::GROUP_ORGANISATION,
-			'icon' => 'FileDocument',
-			'blocks' => [
-				['type' => 'collection', 'collection' => 'clientContracts'],
-			],
-		];
-	}//end contractsPage()
-
-	/**
-	 * The organisation's contactmomenten page.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function contactmomentsPage(): array {
-		return [
-			'id' => 'contactmoments',
-			'label' => 'Contactmomenten',
-			'group' => self::GROUP_ORGANISATION,
-			'icon' => 'Phone',
-			'blocks' => [
-				['type' => 'collection', 'collection' => 'clientContactmoments'],
-			],
-		];
-	}//end contactmomentsPage()
 
 	/**
 	 * Manifest for the `customer` audience (B2C).
