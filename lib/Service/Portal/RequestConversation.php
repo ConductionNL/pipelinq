@@ -181,6 +181,7 @@ class RequestConversation {
 				'receivedAt' => $this->text(value: ($request['occurredAt'] ?? ($request['@self']['created'] ?? null))),
 				'direction'  => self::FROM_CLIENT,
 				'senderName' => $this->text(value: ($request['reporterName'] ?? null)),
+				'senderOrganisation' => $this->text(value: ($request['reporterOrganisation'] ?? null)),
 				'read'       => true,
 			];
 		}
@@ -242,7 +243,14 @@ class RequestConversation {
 	 * @return array<string, string> The `sender` ('' lets the portal choose).
 	 */
 	private function senderOf(array $request): array {
-		return ['sender' => $this->text(value: ($request['portalSender'] ?? null))];
+		// Who answered: the portal sender the handler chose, else the
+		// handler's first name (TicketHandlerNameListener), never a user id.
+		$sender = $this->text(value: ($request['portalSender'] ?? null));
+		if ($sender === '') {
+			$sender = $this->text(value: ($request['handlerName'] ?? null));
+		}
+
+		return ['sender' => $sender];
 	}//end senderOf()
 
 	/**

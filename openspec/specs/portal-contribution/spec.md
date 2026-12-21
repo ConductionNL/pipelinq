@@ -436,6 +436,14 @@ the opened request, stamp kind, channel and direction server-side and stamp
 - **WHEN** a contact of `org-1` opens that request
 - **THEN** the reply of `org-2` is not in its conversation
 
+#### Scenario: The conversation names who wrote
+@e2e exclude covered by RequestConversationTest::testTheConversationNamesTheReporterOrganisationAndTheHandler (phpunit): the opening carries reporterOrganisation, an answer the handler's first name.
+
+- **GIVEN** request T-2026-0871 of `org-1` reported by Fatima el Idrissi of Gemeente Zuiddrecht and handled by Jules, with an answer and no `portalSender`
+- **WHEN** a contact of `org-1` opens that request
+- **THEN** the opening message carries `senderName` "Fatima el Idrissi" and `senderOrganisation` "Gemeente Zuiddrecht"
+- **AND** the answer carries `senderName` "Jules" (the handler's first name, never a user id); a `portalSender` the handler chose wins over it
+
 ### Requirement: An organisation reads how far the agreed term of its request has run
 
 A ticket SHALL keep `agreement`, a summary of the SLA target that answers the
