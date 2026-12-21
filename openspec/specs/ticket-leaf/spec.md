@@ -38,6 +38,7 @@ read through OpenRegister as the caller. When no such client is readable it SHAL
 list.
 
 #### Scenario: A dossiq contact's tickets
+@e2e exclude covered by TicketLeafProviderTest::testClientIdsOfOneMasterEntity and TicketPartyControllerTest::testOneClientOpensTheListOnThatClient (phpunit): GET /tickets/party/{ref}, the address the host's 'view all tickets' link follows, maps the master entity to the pipelinq client that shares it and redirects to the ticket list filtered on that client (several clients: all of them)
 
 - **GIVEN** Sanne de Vries, whose pipelinq client shares her master entity
 - **WHEN** a handler follows "Alle 2 tickets bekijken" on her dossiq contact page
