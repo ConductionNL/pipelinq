@@ -26,6 +26,7 @@ or a template that is not pipelinq's, SHALL answer 404.
 - **WHEN** the quote's document is asked for
 - **THEN** pipelinq resolves "offerte" through filinq's slug resolver in pipelinq's namespace and renders the template it
   names, with the quote's lines passed as the list `lines`
+@e2e exclude covered by RecordDocumentControllerTest::testSlugTemplateRendersWithTheRecordsLists (phpunit) and FilinqLetterAdapterTest::testFindTemplateResolvesASlugInPipelinqsNamespace (phpunit): 'offerte' is resolved through filinq in pipelinq's namespace and rendered with the quote's salesQuoteLine rows (filter quote, sortOrder ASC) as the list lines
 
 #### Scenario: A schema without a document
 @e2e exclude covered by RecordDocumentControllerTest::testUnconfiguredSchemaHasNoDocument (phpunit): GET document for schema client with no template entry answers 404, and neither the reader nor filinq's render is called.
