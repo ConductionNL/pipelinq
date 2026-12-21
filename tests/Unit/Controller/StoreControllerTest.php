@@ -369,7 +369,14 @@ class StoreControllerTest extends TestCase {
 	 */
 	public function testConfigurationComponentInstalls(): void {
 		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$objectService->expects($this->once())->method('saveObject');
+		// Written through the app's configured register (18) and pipeline schema (51).
+		$objectService->expects($this->once())->method('saveObject')->with(
+			$this->anything(),
+			$this->callback(
+				callback: static fn (\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions $options): bool => (string) $options->target->register === '18'
+					&& (string) $options->target->schema === '51'
+			)
+		);
 
 		$result = $this->callPrivate(
 			controller: $this->controller(objectService: $objectService),
@@ -555,6 +562,25 @@ class StoreControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
 		$this->assertSame(expected: [], actual: $response->getData()['cards']);
 	}//end testAnonymousSearchIsRefused()
+
+	/**
+	 * Install declares the administrator authorization attribute, so Nextcloud
+	 * refuses anyone but an admin of the Pipelinq settings before it runs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pipelinq-store-surface/spec.md#requirement-req-plq-store-005-browsing-is-authenticated-installing-is-administrative
+	 */
+	public function testInstallIsAdminGuarded(): void {
+		$attributes = (new \ReflectionMethod(StoreController::class, 'install'))
+			->getAttributes(\OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting::class);
+
+		$this->assertCount(expectedCount: 1, haystack: $attributes);
+		$this->assertSame(
+			expected: [\OCA\Pipelinq\Settings\AdminSettings::class],
+			actual: $attributes[0]->getArguments()
+		);
+	}//end testInstallIsAdminGuarded()
 
 	/**
 	 * Every allowlisted slug has a config key, so the map lookup cannot be null.
