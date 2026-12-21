@@ -337,6 +337,7 @@ Each website form SHALL have its own page in the admin settings, reached from th
 - **THEN** both findings are listed and Publish is unavailable
 
 #### Scenario: A form without findings is published
+@e2e exclude covered by WebFormCheckControllerTest::testAFormWithoutFindingsIsPublishable (phpunit) and tests/vitest/webFormPublish.spec.js 'publishes a form without findings' and 'publishes by saving status published on the form' (vitest): a form the check finds nothing in answers publishable true, and the panel then saves status published on the form; flipping the publishable flag or the saved status fails them.
 - **GIVEN** a draft form the check finds nothing in
 - **WHEN** an admin publishes it
 - **THEN** the form is saved with status `published`

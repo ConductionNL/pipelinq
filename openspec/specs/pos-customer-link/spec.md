@@ -237,6 +237,7 @@ The system SHALL offer an on-account tender that requires a customer.
 **AND** the dropdown shows the currently selected tender type
 
 #### Scenario: Require Customer for On-Account
+@e2e exclude covered by PosCustomerLinkServiceTest::testOnAccountRequiresCustomer (phpunit) and tests/vitest/posTransactionFormActions.spec.js 'blocks the checkout of an on-account sale until a customer is selected' (vitest): saving an onAccount sale without a customer is refused with the op rekening error (its nl value is the Dutch sentence of the scenario), and the form's checkoutAllowed, which disables Afrekenen, is false until a customer is selected; treating onAccount like any other tender fails the vitest.
 
 **GIVEN** the tender type is set to "Op rekening"  
 **WHEN** the cashier attempts to save without a customer selected  

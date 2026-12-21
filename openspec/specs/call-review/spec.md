@@ -55,6 +55,7 @@ mark each coaching point agreed. When all points are agreed the review SHALL sho
 agreed to the reviewer.
 
 #### Scenario: Sanne agrees both points
+@e2e exclude covered by CoachingPointAgreementTest::testAgreeingBothPointsMakesTheReviewAgreed (phpunit): Sanne may agree each point of her shared review, the review stays shared after the first and becomes agreed after the second, both points carrying their dates; the status rule returning the old status fails it.
 
 - GIVEN a shared review with two coaching points
 - WHEN Sanne presses Agree on both in My Work
