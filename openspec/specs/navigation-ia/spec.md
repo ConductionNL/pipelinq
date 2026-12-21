@@ -168,12 +168,14 @@ opens. Moving an entry MUST NOT change who may open its page.
 - **WHEN** somebody opens Rapportages
 - **THEN** the page MUST offer Reporting, Channel analytics, Agent performance
   and SLA attainment
+@e2e exclude covered by tests/vitest/structureProfile.spec.js 'reaches the four contact centre reports from the one Reports entry' (vitest): the simple structure's Reports page offers cards to Rapportage, ChannelAnalyticsView, AgentPerformanceView and SlaAttainment
 
 #### Scenario: Appointment set-up moves to settings
 - **GIVEN** the simple structure
 - **WHEN** the menu is built
 - **THEN** Services and Resources MUST be in settings
 - **AND** every entry the full structure has in settings MUST still be there
+@e2e exclude covered by tests/vitest/structureProfile.spec.js 'opens appointments on the bookings list and moves their set-up to settings' (vitest): Services and Resources are in the simple menu's settings section and every settings entry of the full structure is still there
 
 #### Scenario: Contact moments and organisations are views of a list
 - **GIVEN** the simple structure

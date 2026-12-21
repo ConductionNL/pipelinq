@@ -904,6 +904,7 @@ The request form MUST offer the tenant's active `ticketCategory` objects as a se
 - WHEN the handler edits the ticket
 - THEN Categorie shows `oud-onderwerp` selected
 - AND saving keeps it
+@e2e exclude covered by tests/vitest/requestCategoryVocabulary.spec.js 'shows a stored category outside the list as selected' (vitest): a request stored with oud-onderwerp opens with oud-onderwerp selected in Categorie and saving emits category oud-onderwerp
 
 ### Requirement: The new request dialog finds the client or looks them up
 

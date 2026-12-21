@@ -415,6 +415,7 @@ The admin page's Algemeen tab SHALL show a Feestdagenkalender section (board PqA
 - **WHEN** the admin opens the Algemeen tab
 - **THEN** the section MUST list the coming twelve months' national holidays by name, marked national, and the own day, marked own, in date order
 - **AND** only the own day MUST offer Verwijderen
+@e2e exclude covered by HolidayListingTest::testTheComingYearInDateOrder (phpunit) and tests/vitest/holidayCalendarSettings.spec.js 'lists the coming days with their kind; only an own day can be removed' (vitest): the coming twelve months come back in date order; the section lists Koningsdag as national and Zuiddrechtse Dag as own closing day, and only the own day has Remove
 
 #### Scenario: Choosing no national calendar
 @e2e exclude covered by HolidayListingTest::testNoNationalCalendarListsOnlyOwnDays (phpunit): with sla_default_holiday_calendar none the listing reports calendar none and only the tenant's own closing day.
