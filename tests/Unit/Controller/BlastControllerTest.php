@@ -835,4 +835,28 @@ class BlastControllerTest extends TestCase {
 		$this->assertSame(expected: ['error' => 'Invalid segment'], actual: $response->getData());
 		$this->assertSame(expected: $before, actual: $this->objects->store);
 	}//end testCreateWithAnInvalidSegmentIsAGeneric400()
+
+	/**
+	 * The list answers `data[]` plus a `pagination` object, and a status filter keeps only matching Blasts.
+	 *
+	 * @spec openspec/specs/marketing-api/spec.md#scenario-get-api-blasts-returns-paginated-list-with-filters
+	 *
+	 * @return void
+	 */
+	public function testIndexFiltersByStatusAndReturnsAPaginatedEnvelope(): void {
+		$this->signIn();
+		$this->objects->seed('blast-1', 'pipelinq', 'blast', ['name' => 'June', 'status' => 'sent']);
+		$this->objects->seed('blast-2', 'pipelinq', 'blast', ['name' => 'July', 'status' => 'draft']);
+		$this->objects->seed('blast-3', 'pipelinq', 'blast', ['name' => 'August', 'status' => 'sent']);
+
+		$response = $this->buildController()->index(status: 'sent', page: 1, limit: 20);
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$envelope = $response->getData();
+		$this->assertArrayHasKey(key: 'pagination', array: $envelope);
+		$names = array_column($envelope['data'], 'name');
+		sort($names);
+		$this->assertSame(expected: ['August', 'June'], actual: $names);
+		$this->assertSame(expected: ['sent'], actual: array_values(array_unique(array_column($envelope['data'], 'status'))));
+	}//end testIndexFiltersByStatusAndReturnsAPaginatedEnvelope()
 }//end class
