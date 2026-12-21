@@ -435,4 +435,37 @@ class NotificationServiceTest extends TestCase {
 			author: 'admin'
 		);
 	}//end testNotifyStageChangeNotifiesTheAssigneeWithTheNewStage()
+
+	/**
+	 * A won deal notifies the assignee with the lead's title and value, linked to the lead.
+	 *
+	 * @spec openspec/specs/notifications-activity/spec.md#scenario-deal-won-notification-to-team
+	 *
+	 * @return void
+	 */
+	public function testNotifyDealWonNotifiesTheAssigneeWithTitleAndValue(): void {
+		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification->method('setApp')->willReturnSelf();
+		$notification->method('setDateTime')->willReturnSelf();
+		$this->config->method('getUserValue')->willReturn('true');
+		$this->notificationManager->method('createNotification')->willReturn($notification);
+		$this->notificationManager->expects($this->once())->method('notify');
+
+		$notification->expects($this->once())->method('setUser')->with('user2')->willReturnSelf();
+		$notification->expects($this->once())->method('setObject')->with('lead', '42')->willReturnSelf();
+		$notification->expects($this->once())->method('setSubject')
+			->with(
+				'lead_won',
+				['title' => 'Acme renewal', 'value' => 'EUR 50.000', 'author' => 'admin']
+			)
+			->willReturnSelf();
+
+		$this->service->notifyDealWon(
+			title: 'Acme renewal',
+			value: 'EUR 50.000',
+			assigneeUserId: 'user2',
+			objectId: '42',
+			author: 'admin'
+		);
+	}//end testNotifyDealWonNotifiesTheAssigneeWithTitleAndValue()
 }//end class
