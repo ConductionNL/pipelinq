@@ -259,6 +259,92 @@ describe('TagManager', () => {
 	})
 })
 
+describe('TagManager duplicate prevention (admin-settings-duplicate-prevention)', () => {
+	it('refuses an exact duplicate with the form left open, then accepts a unique name', async () => {
+		const onAdd = vi.fn(async () => {})
+		const wrapper = tagManager({
+			onAdd,
+			tags: [
+				{ id: '1', name: 'website' },
+				{ id: '2', name: 'telefonisch' },
+				{ id: '3', name: 'e-mail' },
+			],
+		})
+
+		await wrapper.find('header button').trigger('click')
+		const input = wrapper.find('.tag-chip--adding input')
+		await input.setValue('website')
+		await input.trigger('keyup.enter')
+		await flushPromises()
+
+		expect(onAdd).not.toHaveBeenCalled()
+		expect(wrapper.find('.note').text()).toBe(
+			'An item with the name "website" already exists.',
+		)
+		expect(wrapper.find('.tag-chip--adding input').exists()).toBe(true)
+
+		await input.setValue('beurs')
+		await input.trigger('keyup.enter')
+		await flushPromises()
+
+		expect(onAdd).toHaveBeenCalledWith('beurs')
+		expect(wrapper.find('.note').exists()).toBe(false)
+	})
+
+	it('renames to a unique name, and refuses the name of another tag in any case', async () => {
+		const onRename = vi.fn(async () => {})
+		const wrapper = tagManager({
+			onRename,
+			tags: [
+				{ id: '1', name: 'Website' },
+				{ id: '2', name: 'telefonisch' },
+			],
+		})
+
+		await wrapper.findAll('.tag-chip__label')[1].trigger('dblclick')
+		const input = wrapper.find('.tag-chip--editing input')
+		await input.setValue('WEBSITE')
+		await input.trigger('keyup.enter')
+		await flushPromises()
+
+		expect(onRename).not.toHaveBeenCalled()
+		expect(wrapper.find('.note').text()).toBe(
+			'An item with the name "WEBSITE" already exists.',
+		)
+
+		await input.setValue('beurs')
+		await input.trigger('keyup.enter')
+		await flushPromises()
+
+		expect(onRename).toHaveBeenCalledWith('2', 'beurs')
+		expect(wrapper.find('.note').exists()).toBe(false)
+	})
+
+	it('clears a duplicate error when the add or the rename is cancelled', async () => {
+		const wrapper = tagManager()
+
+		await wrapper.find('header button').trigger('click')
+		await wrapper.find('.tag-chip--adding input').setValue('cold')
+		await wrapper.find('.tag-chip--adding input').trigger('keyup.enter')
+		expect(wrapper.find('.note').exists()).toBe(true)
+		await wrapper
+			.find('.tag-chip--adding .tag-chip__action--cancel')
+			.trigger('click')
+		expect(wrapper.vm.error).toBe(null)
+		expect(wrapper.find('.note').exists()).toBe(false)
+
+		await wrapper.findAll('.tag-chip__label')[0].trigger('dblclick')
+		await wrapper.find('.tag-chip--editing input').setValue('cold')
+		await wrapper.find('.tag-chip--editing input').trigger('keyup.enter')
+		expect(wrapper.find('.note').exists()).toBe(true)
+		await wrapper
+			.find('.tag-chip--editing .tag-chip__action--cancel')
+			.trigger('click')
+		expect(wrapper.vm.error).toBe(null)
+		expect(wrapper.find('.note').exists()).toBe(false)
+	})
+})
+
 /**
  * @return {Promise<object>} The mounted category manager after its first load.
  */
