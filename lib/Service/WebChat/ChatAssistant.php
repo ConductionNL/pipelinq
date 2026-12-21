@@ -131,31 +131,72 @@ class ChatAssistant {
 	 * @return array{answer: string, sources: list<array{title: string, url: string}>, token: string, disclosure: string}|null
 	 */
 	private function normalise(mixed $reply, string $token): ?array {
-		if (is_object($reply) === true) {
-			$reply = get_object_vars($reply);
-		}
-
-		if (is_array($reply) === false) {
+		$reply = $this->fieldsOf(value: $reply);
+		if ($reply === null) {
 			return null;
 		}
 
-		$answer = trim((string)($reply['answer'] ?? ''));
+		$answer = $this->textOf(fields: $reply, key: 'answer');
 		if ($answer === '') {
 			return null;
 		}
 
-		$newToken = trim((string)($reply['conversationToken'] ?? ''));
+		return $this->replyOf(fields: $reply, answer: $answer, token: $token);
+	}//end normalise()
+
+	/**
+	 * The reply as this chat keeps it, under the conversation token hermiq returned or else the asked one.
+	 *
+	 * @param array<mixed> $fields The reply's fields.
+	 * @param string       $answer The answer.
+	 * @param string       $token  The token the question was asked under.
+	 *
+	 * @return array{answer: string, sources: list<array{title: string, url: string}>, token: string, disclosure: string}
+	 */
+	private function replyOf(array $fields, string $answer, string $token): array {
+		$newToken = $this->textOf(fields: $fields, key: 'conversationToken');
 		if ($newToken === '') {
 			$newToken = $token;
 		}
 
 		return [
 			'answer'     => $answer,
-			'sources'    => $this->sources(raw: ($reply['sources'] ?? [])),
+			'sources'    => $this->sources(raw: ($fields['sources'] ?? [])),
 			'token'      => $newToken,
-			'disclosure' => trim((string)($reply['disclosure'] ?? '')),
+			'disclosure' => $this->textOf(fields: $fields, key: 'disclosure'),
 		];
-	}//end normalise()
+	}//end replyOf()
+
+	/**
+	 * A field as trimmed text; empty when it is absent.
+	 *
+	 * @param array<mixed> $fields The fields.
+	 * @param string       $key    The field name.
+	 *
+	 * @return string
+	 */
+	private function textOf(array $fields, string $key): string {
+		return trim((string)($fields[$key] ?? ''));
+	}//end textOf()
+
+	/**
+	 * The fields of an array or of an object with public fields; null for anything else.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return array<mixed>|null
+	 */
+	private function fieldsOf(mixed $value): ?array {
+		if (is_object($value) === true) {
+			$value = get_object_vars($value);
+		}
+
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		return $value;
+	}//end fieldsOf()
 
 	/**
 	 * The sources of an answer, each with a title and a link; entries without a link are left out.
@@ -171,29 +212,40 @@ class ChatAssistant {
 
 		$sources = [];
 		foreach ($raw as $source) {
-			if (is_object($source) === true) {
-				$source = get_object_vars($source);
+			$entry = $this->sourceOf(source: $source);
+			if ($entry !== null) {
+				$sources[] = $entry;
 			}
-
-			if (is_array($source) === false) {
-				continue;
-			}
-
-			$url = trim((string)($source['url'] ?? ''));
-			if (preg_match('#^https?://#i', $url) !== 1) {
-				continue;
-			}
-
-			$title = trim((string)($source['title'] ?? ''));
-			if ($title === '') {
-				$title = $url;
-			}
-
-			$sources[] = ['title' => $title, 'url' => $url];
 		}
 
 		return $sources;
 	}//end sources()
+
+	/**
+	 * One source with a title and a link; null when it has no http(s) link.
+	 *
+	 * @param mixed $source The source as hermiq gave it.
+	 *
+	 * @return array{title: string, url: string}|null
+	 */
+	private function sourceOf(mixed $source): ?array {
+		$fields = $this->fieldsOf(value: $source);
+		if ($fields === null) {
+			return null;
+		}
+
+		$url = trim((string)($fields['url'] ?? ''));
+		if (preg_match('#^https?://#i', $url) !== 1) {
+			return null;
+		}
+
+		$title = trim((string)($fields['title'] ?? ''));
+		if ($title === '') {
+			$title = $url;
+		}
+
+		return ['title' => $title, 'url' => $url];
+	}//end sourceOf()
 
 	/**
 	 * hermiq's entry point, or null when hermiq is absent or does not offer it.
