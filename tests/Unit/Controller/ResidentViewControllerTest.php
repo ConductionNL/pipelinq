@@ -195,6 +195,8 @@ class ResidentViewControllerTest extends TestCase {
 
 		$this->assertSame('Answered by mail.', $data['portaliq']['fields']['customerMessage']);
 		$this->assertSame('Invoice question', $data['portaliq']['fields']['title']);
+		// The resident panel beside it carries the same message to the customer.
+		$this->assertSame('Answered by mail.', $data['bespoke']['notes'][0]['message']);
 		// The organisation sees the priority on purpose (client-request-priority); the notes stay back.
 		$this->assertSame('low', $data['portaliq']['fields']['priority']);
 		$this->assertArrayNotHasKey('notes', $data['portaliq']['fields']);

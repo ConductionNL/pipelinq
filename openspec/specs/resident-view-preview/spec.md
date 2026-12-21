@@ -43,6 +43,7 @@ reads in portaliq, built from pipelinq's portal contribution. portaliq SHALL
 show the message to the customer on a request.
 
 #### Scenario: An account manager sees both portals
+@e2e exclude covered by ResidentViewControllerTest::testPortaliqShowsTheOrganisationsView (phpunit): with portaliq installed, the preview of request ticket for client acme answers a bespoke (resident portal) panel and a portaliq (organisation view) panel, and both carry the customer message 'Answered by mail.'
 
 
 - GIVEN portaliq is installed and a request ticket belongs to the client Acme
