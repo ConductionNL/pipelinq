@@ -48,6 +48,7 @@ Users MUST be able to create, view, edit, and transition contracts through guard
 - THEN the transition MUST be rejected with a validation error
 
 #### Scenario: Terminal state is immutable
+@e2e exclude covered by ContractServiceTest::testTerminalStateIsImmutable (phpunit): a churned contract refuses every target status, by a user and by the engine, with 'Contract is in terminal state "churned" and cannot transition.'
 
 - GIVEN a `churned` contract
 - WHEN any status transition is attempted
@@ -89,6 +90,7 @@ On the `active → expiring` transition the system MUST create exactly one renew
 - AND the contract's renewalLeadRef MUST point at that lead
 
 #### Scenario: Won renewal drafts the successor
+@e2e exclude covered by RenewalEngineServiceTest::testReconcileWonDraftsSuccessor (phpunit): an expiring contract ending 2027-06-30 with a won renewal lead is saved renewed, and a successor is saved as draft with startDate 2027-07-01 and predecessorContractRef k-1.
 
 - GIVEN an `expiring` contract ending 2027-06-30 whose renewal lead is moved to won
 - WHEN the engine reconciles
@@ -115,6 +117,7 @@ On the `active → expiring` transition the system MUST create exactly one renew
 - THEN the contract MUST become `churned`
 
 #### Scenario: Silent expiry churns the contract
+@e2e exclude covered by RenewalEngineServiceTest::testSilentExpiryChurns (phpunit): an expiring contract past its endDate with an open renewal lead is saved churned by the nightly processContract().
 
 - GIVEN an `expiring` contract whose endDate has passed with the renewal lead still open
 - WHEN the nightly job runs
@@ -135,6 +138,7 @@ Renewal notifications MUST be declared as schema rules in the x-openregister-not
 - THEN `maria` MUST receive a Nextcloud notification produced by the OpenRegister notification engine from the declared schema rule
 
 #### Scenario: Notice deadline lands in My Work
+@e2e exclude covered by RenewalEngineServiceTest::testNoticeDeadlineMyWorkEntry (phpunit): on the notice deadline an autoRenew contract gets one task for its owner reading 'Contract C-2026-001 renews automatically unless cancelled by the notice deadline'.
 
 - GIVEN an `expiring` autoRenew contract whose notice deadline is today
 - WHEN the nightly job runs
@@ -156,6 +160,7 @@ The system MUST compute recurring-revenue metrics from `active` and `expiring` c
 - AND the one-off contract MUST NOT contribute
 
 #### Scenario: Renewal rate per period
+@e2e exclude covered by RecurringRevenueServiceTest::testRenewalMetricsPerPeriod (phpunit): 4 renewed and 1 churned in the quarter give renewalRate 80.0 and churnedMrr equal to the churned annual contract's monthly value (1200 -> 100); a contract outside the period is ignored.
 
 - GIVEN a quarter in which 4 contracts were renewed and 1 churned
 - WHEN pipeline insights loads that period
