@@ -206,14 +206,8 @@ class IngestProductVendorMaster implements IRepairStep {
 	 * @return array<string, mixed>|null The export.
 	 */
 	private function readExport(IOutput $output): ?array {
-		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
-			$output->warning('OpenRegister not installed — skipping PVM ingest.');
-			return null;
-		}
-
-		$exportJson = $this->appConfig->getValueString(AppIdentity::APP_ID, 'shillinq_pvm_export', '');
-		if ($exportJson === '') {
-			$output->info('No shillinq PVM export found in app-config — skipping ingest (no-op).');
+		$exportJson = $this->exportJson(output: $output);
+		if ($exportJson === null) {
 			return null;
 		}
 
@@ -225,6 +219,28 @@ class IngestProductVendorMaster implements IRepairStep {
 
 		return $export;
 	}//end readExport()
+
+	/**
+	 * The export JSON from app-config, or null (with the reason told to the output) without OpenRegister or an export.
+	 *
+	 * @param IOutput $output The output interface.
+	 *
+	 * @return string|null The JSON.
+	 */
+	private function exportJson(IOutput $output): ?string {
+		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
+			$output->warning('OpenRegister not installed — skipping PVM ingest.');
+			return null;
+		}
+
+		$exportJson = $this->appConfig->getValueString(AppIdentity::APP_ID, 'shillinq_pvm_export', '');
+		if ($exportJson === '') {
+			$output->info('No shillinq PVM export found in app-config — skipping ingest (no-op).');
+			return null;
+		}
+
+		return $exportJson;
+	}//end exportJson()
 
 	/**
 	 * Persist the FK maps so shillinq can pick them up.
