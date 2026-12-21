@@ -485,6 +485,22 @@ class MailTransportService {
 	 * @return SendResult
 	 */
 	private function dispatchToAdapter(RenderedMail $mail, array $transport): SendResult {
+		$adapter = $this->adapterOrFailure(transport: $transport);
+		if ($adapter instanceof SendResult) {
+			return $adapter;
+		}
+
+		return $adapter->send(mail: $mail);
+	}//end dispatchToAdapter()
+
+	/**
+	 * The adapter of the transport, or the failed result that says why there is none.
+	 *
+	 * @param array<string, mixed> $transport Resolved transport row.
+	 *
+	 * @return TransportInterface|SendResult The adapter, or the refusal.
+	 */
+	private function adapterOrFailure(array $transport): TransportInterface|SendResult {
 		$kind = (string)($transport['kind'] ?? '');
 		try {
 			$adapter = $this->adapterFor(kind: $kind, transport: $transport);
@@ -501,8 +517,8 @@ class MailTransportService {
 			return new SendResult(accepted: false, error: 'unknown-transport-kind');
 		}
 
-		return $adapter->send(mail: $mail);
-	}//end dispatchToAdapter()
+		return $adapter;
+	}//end adapterOrFailure()
 
 	/**
 	 * The adapter of a transport kind, null for a kind nobody knows.
@@ -515,22 +531,44 @@ class MailTransportService {
 	private function adapterFor(string $kind, array $transport): ?TransportInterface {
 		return match ($kind) {
 			'instance' => new InstanceMailerTransport(mailer: $this->mailer, logger: $this->logger, unsubscribeMail: $this->unsubscribeMail()),
-			'mailAccount' => new MailAccountTransport(
-				container: $this->container,
-				logger: $this->logger,
-				mailAccountRef: (string)($transport['mailAccountRef'] ?? ''),
-				mailAccountUserId: (string)($transport['mailAccountUserId'] ?? ''),
-			),
-			'provider' => new ConnectorSourceTransport(
-				container: $this->container,
-				logger: $this->logger,
-				connectorRegister: $this->connectorRegister,
-				connectorSourceId: (string)($transport['connectorSourceId'] ?? ''),
-				provider: (string)($transport['provider'] ?? ''),
-			),
+			'mailAccount' => $this->mailAccountTransport(transport: $transport),
+			'provider' => $this->connectorTransport(transport: $transport),
 			default => null,
 		};
 	}//end adapterFor()
+
+	/**
+	 * The adapter that sends through a Mail app account.
+	 *
+	 * @param array<string, mixed> $transport Resolved transport row.
+	 *
+	 * @return MailAccountTransport The adapter.
+	 */
+	private function mailAccountTransport(array $transport): MailAccountTransport {
+		return new MailAccountTransport(
+			container: $this->container,
+			logger: $this->logger,
+			mailAccountRef: (string)($transport['mailAccountRef'] ?? ''),
+			mailAccountUserId: (string)($transport['mailAccountUserId'] ?? ''),
+		);
+	}//end mailAccountTransport()
+
+	/**
+	 * The adapter that sends through a connector source.
+	 *
+	 * @param array<string, mixed> $transport Resolved transport row.
+	 *
+	 * @return ConnectorSourceTransport The adapter.
+	 */
+	private function connectorTransport(array $transport): ConnectorSourceTransport {
+		return new ConnectorSourceTransport(
+			container: $this->container,
+			logger: $this->logger,
+			connectorRegister: $this->connectorRegister,
+			connectorSourceId: (string)($transport['connectorSourceId'] ?? ''),
+			provider: (string)($transport['provider'] ?? ''),
+		);
+	}//end connectorTransport()
 
 	/**
 	 * Whether first-party open/click tracking is enabled.

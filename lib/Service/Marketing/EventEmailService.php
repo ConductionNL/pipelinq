@@ -333,27 +333,36 @@ class EventEmailService implements EventEmailServiceInterface {
 	 */
 	private function icsHead(array $event, array $registration): array {
 		$start = (string)($event['startAt'] ?? '');
-		$end   = (string)($event['endAt'] ?? '');
+		$uid   = (string)($event['uuid'] ?? $event['id'] ?? '') . '-' . (string)($registration['uuid'] ?? $registration['id'] ?? '');
+		$open  = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Conduction//Pipelinq//EN', 'CALSCALE:GREGORIAN', 'METHOD:REQUEST', 'BEGIN:VEVENT'];
+
+		return array_merge(
+			$open,
+			[
+				'UID:event-' . $uid . '@pipelinq',
+				'DTSTAMP:' . gmdate('Ymd\THis\Z', $this->time->getTime()),
+				'DTSTART:' . $this->icsTime(iso: $start),
+				'DTEND:' . $this->icsTime(iso: $this->icsEnd(event: $event)),
+				'SUMMARY:' . $this->icsEscape(value: $this->title(event: $event)),
+			]
+		);
+	}//end icsHead()
+
+	/**
+	 * When the event ends; its start when it has no end.
+	 *
+	 * @param array<string, mixed> $event The event.
+	 *
+	 * @return string The ISO moment.
+	 */
+	private function icsEnd(array $event): string {
+		$end = (string)($event['endAt'] ?? '');
 		if ($end === '') {
-			$end = $start;
+			return (string)($event['startAt'] ?? '');
 		}
 
-		$uid   = (string)($event['uuid'] ?? $event['id'] ?? '') . '-' . (string)($registration['uuid'] ?? $registration['id'] ?? '');
-
-		return [
-			'BEGIN:VCALENDAR',
-			'VERSION:2.0',
-			'PRODID:-//Conduction//Pipelinq//EN',
-			'CALSCALE:GREGORIAN',
-			'METHOD:REQUEST',
-			'BEGIN:VEVENT',
-			'UID:event-' . $uid . '@pipelinq',
-			'DTSTAMP:' . gmdate('Ymd\THis\Z', $this->time->getTime()),
-			'DTSTART:' . $this->icsTime(iso: $start),
-			'DTEND:' . $this->icsTime(iso: $end),
-			'SUMMARY:' . $this->icsEscape(value: $this->title(event: $event)),
-		];
-	}//end icsHead()
+		return $end;
+	}//end icsEnd()
 
 	/**
 	 * The location and the attendee lines, each only when there is something to say.
