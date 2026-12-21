@@ -729,7 +729,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 			return null;
 		}
 
-		$entity = $this->findClientEntity(objectService: $objectService, clientId: $clientId, options: new ObjectFindOptions(register: $register, schema: $schema));
+		$entity = $this->findClientEntity(clientId: $clientId, options: new ObjectFindOptions(register: $register, schema: $schema));
 		if ($entity === null) {
 			return null;
 		}
@@ -740,15 +740,14 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	/**
 	 * Find the client object, treating any lookup failure as "not found".
 	 *
-	 * @param object $objectService The OpenRegister object service
-	 * @param string $clientId      The client id
-	 * @param object $options       The find options (register and schema)
+	 * @param string $clientId The client id
+	 * @param object $options  The find options (register and schema)
 	 *
 	 * @return mixed The entity, or null
 	 */
-	private function findClientEntity(object $objectService, string $clientId, object $options): mixed {
+	private function findClientEntity(string $clientId, object $options): mixed {
 		try {
-			return $objectService->find(id: $clientId, options: $options);
+			return $this->objectService()?->find(id: $clientId, options: $options);
 		} catch (Throwable $e) {
 			return null;
 		}
