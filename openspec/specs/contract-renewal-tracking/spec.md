@@ -186,6 +186,7 @@ is a plain cross-app OpenRegister read.
 **Feature tier**: MVP
 
 #### Scenario: Tile shows the recurring run-rate from shillinq's order lines
+@e2e exclude covered by tests/vitest/recurringRevenueTile.spec.js 'sums monthValue over shillinq's recurring sales order lines' and 'formats the run-rate as currency in the reporting currency (EUR by default)' (vitest): the mrr stat tile requires shillinq and sums monthValue over SalesOrderLine with nature RECURRING in the shillinq register, formatted as currency in the configured reporting currency
 
 - GIVEN shillinq is installed and its register (with recurring `SalesOrderLine` rows) is imported
 - WHEN the commercial dashboard loads
@@ -249,6 +250,7 @@ The system MUST provide a "Send to invoicing" action on a running contract (stat
 The app SHALL answer a contract's figures to a user who may access the contract: the monthly and annual value, the notice date and the days to the end date, and for the current year the amount sent to invoicing, the number of sends and the number of billing periods that start within the year and the contract's term. Every send to invoicing SHALL be added to the contract's invoice history.
 
 #### Scenario: PqContract CON-2026-0031
+@e2e exclude covered by ContractFiguresServiceTest::testContractFigures (phpunit) and tests/vitest/contractBilling.spec.js 'reads the three tiles from the contract's figures, as the board captions them' (vitest): an annual EUR 42,000 contract 1 Jan-31 Dec 2026 with 60 days' notice, invoiced 2 Jan, read on 7 Oct 2026 gives monthlyValue 3500, annualValue 42000, noticeDate 2026-11-01, daysToEnd 85, invoicedThisYear 42000 and 1 of 1 invoices, and the tiles caption exactly those fields
 
 - **GIVEN** an annual contract of € 42.000 from 1 January to 31 December 2026, 60 days' notice, sent to invoicing on 2 January 2026
 - **WHEN** the page is read on 7 October 2026
@@ -259,6 +261,7 @@ The app SHALL answer a contract's figures to a user who may access the contract:
 The contract's Overview SHALL show the billing fields (period, value per period, value, currency), the invoice reference with a copy button and the line "On {date} sent to invoicing by {user}", and the line items as a table of product, description, quantity and unit value.
 
 #### Scenario: a contract that went to invoicing
+@e2e exclude covered by tests/vitest/contractBilling.spec.js 'shows the invoice reference with a copy button, and when and by whom it went' and 'reads the invoicing line in Dutch, as the spec quotes it' (vitest): the Facturering card shows invoiceReference with copy: true and the line 'Op {invoicedAt:date-long} naar facturering gestuurd door {invoicedBy:user}'
 - GIVEN CON-2026-0031 with invoice reference INV-2026-0187, sent on 2 January 2026 by Pieter Jansen
 - WHEN its page opens
 - THEN Facturering shows INV-2026-0187 with a copy button and "Op 2 januari 2026 naar facturering gestuurd door Pieter Jansen"
