@@ -121,6 +121,7 @@ A kind with unbounded cardinality SHALL accept as many as are written.
 - e2e: `tests/e2e/party-kinds.spec.ts`
 
 #### Scenario: Many belanghebbenden
+@e2e exclude covered by PartyKindRegistryServiceTest::testAnUnboundedKindTakesFour (phpunit): four parties linked as belanghebbende (unbounded) to one zaak each answer 201 and all four links are written
 - **GIVEN** a kind `belanghebbende` with unbounded cardinality
 - **WHEN** four are linked to one record
 - **THEN** all four are accepted
