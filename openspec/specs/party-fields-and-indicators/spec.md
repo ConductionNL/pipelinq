@@ -120,7 +120,6 @@ address protection, which is why the sweep marks the candidate a matrix hole.
 - e2e: `tests/e2e/party-fields-and-indicators.spec.ts`
 
 #### Scenario: Publication is answered separately from sending
-@e2e exclude covered by PartyIndicatorServiceTest::testPublicationIsAnsweredSeparatelyFromSending (phpunit): a party carrying only a blocksAddressPublication indicator is not blocked for send and is blocked for publishAddress.
 - **GIVEN** a party carrying only `blocksAddressPublication`
 - **WHEN** a consuming app asks whether it may send to that party
 - **THEN** the answer is not blocked, and a question about publishing the address is

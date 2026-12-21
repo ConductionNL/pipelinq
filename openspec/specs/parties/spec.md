@@ -74,7 +74,6 @@ of the three answered.
 @e2e exclude covered by CorrespondenceLanguageServiceTest::testThePartysOwnPreferenceAnswers (phpunit): a party with correspondenceLanguage en resolves to en with RULE_PARTY as the rule
 
 #### Scenario: The instance default answers, and says so
-@e2e exclude covered by CorrespondenceLanguageServiceTest::testTheInstanceDefaultAnswersAndSaysSo (phpunit): a party without a preference resolves to nl with rule RULE_INSTANCE_DEFAULT and an empty partyPreference.
 
 - **GIVEN** a party with no preference on an instance defaulting to `nl`
 - **WHEN** the resolver is called
