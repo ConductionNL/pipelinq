@@ -25,6 +25,7 @@ their deadline out of all open unassigned tickets, captioned "take the red ones 
 
 - **WHEN** 14 tickets wait and 3 are past their deadline
 - **THEN** the tiles read Niet toegewezen 14, Langst wachtend, Binnen de termijn "11 van 14" with "pak de rode eerst"
+@e2e exclude covered by tests/vitest/queueListCardBoard.spec.js 'reads Unassigned, Longest waiting, Within the deadline' and 'counts the waiting tickets not past their deadline, out of all waiting ones' and 'has its caption in English and Dutch' (vitest): the three tiles in order, Within the deadline computed as waiting minus past slaDeadline shown 'of' all waiting, captioned 'pak de rode eerst' in Dutch
 
 ### Requirement: The queue list picks rows up in the row
 
