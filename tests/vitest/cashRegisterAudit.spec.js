@@ -57,6 +57,23 @@ describe('the cash register audit', () => {
 		expect(main).toContain("path: '/kassakoppeling/audit/:id'")
 	})
 
+	/**
+	 * @spec openspec/specs/pos-kassakoppeling-audit/spec.md
+	 */
+	it("links an entry to the sale it records, by the entry's transactionUuid", () => {
+		const crypto = page('KassakoppelingAuditDetail').config.widgets.find(
+			(w) => w.id === 'audit-crypto',
+		)
+		expect(crypto.content.link).toEqual({
+			label: 'Open the linked transaction',
+			route: {
+				name: 'PosTransactionDetail',
+				params: { id: '@source.transactionUuid' },
+			},
+		})
+		expect(page('PosTransactionDetail')).toBeTruthy()
+	})
+
 	it('sends an old entry link to the same entry under /cash-register-audit', () => {
 		expect(page('KassakoppelingAuditDetail').route).toBe(
 			'/cash-register-audit/:id',

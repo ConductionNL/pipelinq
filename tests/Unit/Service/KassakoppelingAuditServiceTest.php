@@ -317,6 +317,27 @@ class KassakoppelingAuditServiceTest extends TestCase {
 	}//end testCreateEntryPersistsWithSignaturesAndGenesisHash()
 
 	/**
+	 * A refund entry keeps the UUID of the refund transaction it records.
+	 *
+	 * @spec openspec/specs/pos-kassakoppeling-audit/spec.md
+	 *
+	 * @return void
+	 */
+	public function testARefundEntryStoresItsTransactionUuid(): void {
+		$entry = $this->service->createEntry(
+			data: array_merge($this->saleInput(), ['action' => 'refund', 'transactionUuid' => 'uuid-txn-20260520-002'])
+		);
+
+		$this->assertSame('refund', $entry['action']);
+		$this->assertSame('uuid-txn-20260520-002', $entry['transactionUuid']);
+		$this->assertSame(
+			'uuid-txn-20260520-002',
+			$this->service->getEntry(id: (string)$entry['id'])['transactionUuid']
+		);
+
+	}//end testARefundEntryStoresItsTransactionUuid()
+
+	/**
 	 * createEntry() strips client-supplied signature / hash / verified /
 	 * exportedAt fields and recomputes server-side. An attacker pre-signing
 	 * a tampered amount can NOT influence the stored signature.

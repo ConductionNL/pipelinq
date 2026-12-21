@@ -70,6 +70,7 @@ Audit log entries MUST be immutable, append-only records. Once created, an entry
 - AND an error log MUST be recorded (backend only; do not expose to client)
 
 #### Scenario: Refund entry links to transaction UUID (REQ-AUDIT-001-04)
+@e2e exclude covered by KassakoppelingAuditServiceTest::testARefundEntryStoresItsTransactionUuid (phpunit) and tests/vitest/cashRegisterAudit.spec.js "links an entry to the sale it records, by the entry's transactionUuid" (vitest): a refund entry created with transactionUuid uuid-txn-20260520-002 stores and reads back that UUID, and the entry's detail page links 'Open the linked transaction' to PosTransactionDetail with that UUID
 
 - GIVEN a refund transaction in `pos-transaction-core` with UUID "uuid-txn-20260520-002"
 - WHEN an operator creates an audit entry with `transactionUuid: "uuid-txn-20260520-002"`
