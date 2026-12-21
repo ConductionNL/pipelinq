@@ -90,6 +90,7 @@ The system MUST auto-calculate a lead's value from its line items, while preserv
 - AND the user MUST be able to edit the value directly
 
 #### Scenario: Lead value manual override
+@e2e exclude covered by tests/vitest/leadUseCalculatedValue.spec.js (vitest): the lead keeps a typed value next to the read-only calculatedValue with valueOverridden materialised, the Deal card shows calculatedValue under the value only when overridden, and the 'Use calculated value' action PATCHes value to @object.calculatedValue
 - GIVEN a lead with line items totaling EUR 5,000
 - WHEN the user manually sets the lead value to EUR 6,000
 - THEN the system MUST store the override value

@@ -510,6 +510,40 @@ class ActivityTimelineServiceKindsTest extends TestCase {
 	}//end testTimelinePaging()
 
 	/**
+	 * The spec's example: 200 entries, page 1 of 20 holds the 20 newest, with the
+	 * total and the page count.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/activity-timeline/spec.md
+	 */
+	public function testTwoHundredEntriesPageOneHoldsTheTwentyNewest(): void {
+		$rows = [];
+		$start = new \DateTimeImmutable('2026-01-01T09:00:00+00:00');
+		for ($n = 1; $n <= 200; $n++) {
+			$rows[] = [
+				'id' => 't-' . $n,
+				'ticketType' => 'interaction',
+				'channel' => 'worklog',
+				'parentTicket' => 'req-1',
+				'title' => 'Moment ' . $n,
+				'occurredAt' => $start->modify('+' . $n . ' hours')->format(DATE_ATOM),
+			];
+		}
+
+		shuffle($rows);
+		$this->rows['ticket-s'] = $rows;
+
+		$page = $this->makeService()->getTimeline(entityType: 'request', entityId: 'req-1', params: ['_page' => 1, '_limit' => 20]);
+
+		$this->assertSame([200, 1, 10], [$page['total'], $page['page'], $page['pages']]);
+		$this->assertSame(
+			array_map(static fn (int $n): string => 't-' . $n, range(200, 181)),
+			array_column($page['items'], 'id')
+		);
+	}//end testTwoHundredEntriesPageOneHoldsTheTwentyNewest()
+
+	/**
 	 * Without a register the timeline and the worklog are empty and nothing
 	 * is queried.
 	 *

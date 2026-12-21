@@ -45,14 +45,17 @@ per ADR-031 — the stage's base probability is already denormalised onto the
 introduced.
 
 #### Scenario: Fresh lead keeps full probability
+@e2e exclude covered by tests/vitest/leadWinProbabilityBands.spec.js 'reads the spec examples: 60% after 3 days is 60, 60% after 45 days is 30, 80% after 90 days is 20' (vitest): the register's winProbability expression gives 60 for probability 60 untouched 3 days
 - **WHEN** a lead with `probability: 60` was last updated 3 days ago
 - **THEN** its `winProbability` reads 60
 
 #### Scenario: Stalled lead cools
+@e2e exclude covered by tests/vitest/leadWinProbabilityBands.spec.js 'reads the spec examples: 60% after 3 days is 60, 60% after 45 days is 30, 80% after 90 days is 20' (vitest): the register's winProbability expression gives 30 for probability 60 untouched 45 days
 - **WHEN** a lead with `probability: 60` has not been touched for 45 days
 - **THEN** its `winProbability` reads 30 (50% band)
 
 #### Scenario: Long-cold lead reads a quarter
+@e2e exclude covered by tests/vitest/leadWinProbabilityBands.spec.js 'reads the spec examples: 60% after 3 days is 60, 60% after 45 days is 30, 80% after 90 days is 20' (vitest): the register's winProbability expression gives 20 for probability 80 untouched 90 days
 - **WHEN** a lead with `probability: 80` has not been touched for 90 days
 - **THEN** its `winProbability` reads 20 (25% band)
 

@@ -144,4 +144,27 @@ class UpdateNotificationRulesTest extends TestCase {
 			}
 		}
 	}//end testUpdateRulesUseTheCanonicalDialect()
+
+	/**
+	 * Scenarios "A colleague changes a client" and "A lead is reassigned": the
+	 * client rule tells the account owner "Client changed: <name>", the lead
+	 * rule tells the assignee "Lead changed: <title>".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notifications/spec.md
+	 */
+	public function testTheClientAndLeadUpdateSubjectsNameTheRecord(): void {
+		$schemas = $this->schemas();
+		$subjects = [];
+		foreach (['client', 'lead'] as $slug) {
+			foreach ($schemas[$slug]['x-openregister-notifications'] as $rule) {
+				if (($rule['trigger']['type'] ?? null) === 'updated') {
+					$subjects[$slug] = $rule['subject']['en'];
+				}
+			}
+		}
+
+		$this->assertSame(['client' => 'Client changed: {{name}}', 'lead' => 'Lead changed: {{title}}'], $subjects);
+	}//end testTheClientAndLeadUpdateSubjectsNameTheRecord()
 }//end class

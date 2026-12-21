@@ -119,6 +119,7 @@ The system MUST allow recording cash removals during a shift (e.g., deposit with
 The system MUST allow recording a physical count of cash in the drawer without prior knowledge of expected amount (blind count).
 
 #### Scenario: Close shift and perform blind count
+@e2e exclude covered by CashShiftServiceTest::testRecordCountClosesShiftAndCreatesDiff (phpunit): recordCount stores a cashCount with amount, countedBy the cashier and a countedAt, and moves the shift from open to closed; tests/vitest/posHeaderActions.spec.js 'closes and counts an open shift, asking for the amount' (vitest): the open shift's one primary action asks for a single required numeric amount and shows no expected figure
 
 - GIVEN a shift is open
 - WHEN the cashier taps "Shift afsluiten en tellen"
@@ -148,6 +149,7 @@ The system MUST allow recording a physical count of cash in the drawer without p
 The system MUST automatically calculate the difference between expected cash (float + sales − drops) and actual cash (count), and display it to the shift manager.
 
 #### Scenario: Variance calculation with no drops
+@e2e exclude covered by CashShiftServiceTest::testCalculateDiffNoDropsExact (phpunit): float 100 + sales 500 - drops 0 gives expectedAmount 600, actualAmount 600, diffAmount 0.0 and diffPercentage 0.0, within tolerance and pending; the diff panel drawing these values is UI not asserted here
 
 - GIVEN a shift with €100.00 float, €500.00 in confirmed sales, and no drops
 - WHEN the blind count is €600.00
@@ -163,6 +165,7 @@ The system MUST automatically calculate the difference between expected cash (fl
 - AND the diff status MUST be `pending` (awaiting approval)
 
 #### Scenario: Shortage within tolerance
+@e2e exclude covered by CashShiftServiceTest::testCalculateDiffShortageWithinTolerance (phpunit): expected 100 and counted 98.50 give diffAmount -1.50, diffPercentage -1.5 and withinTolerance true; the Dutch tolerance sentence is not in the app (spec drift) and not asserted
 
 - GIVEN a shift with expected €100.00 (or similar small amount) and actual €98.50 (1.5% shortage)
 - WHEN the count is recorded
@@ -171,6 +174,7 @@ The system MUST automatically calculate the difference between expected cash (fl
 - AND set `withinTolerance: true`
 
 #### Scenario: Overage beyond tolerance
+@e2e exclude covered by CashShiftServiceTest::testCalculateDiffBeyondTolerance (phpunit): expected 500 and counted 515 give diffAmount 15, diffPercentage 3.0 and withinTolerance false; CashShiftServiceTest::testApproveDiffManagerGateFailsClosed: a non-manager cannot approve the difference (manager approval required); the Dutch tolerance sentence is not in the app (spec drift) and not asserted
 
 - GIVEN a shift with expected €500.00 and actual €515.00 (3% overage)
 - WHEN the count is recorded

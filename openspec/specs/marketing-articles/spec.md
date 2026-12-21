@@ -16,6 +16,7 @@ pipelinq SHALL NOT store marketing articles. Where pipelinq needs an article (an
 - **THEN** the preview SHALL show the article's title and summary where the marker stood
 
 #### Scenario: Without portaliq the block renders empty and nothing fails
+@e2e exclude covered by ArticleServiceTest::testWithoutPortaliqTheBlockRendersEmptyAndTheReasonIsLogged and MailTransportServiceEdgesTest::testAnArticleListThatIsNotAListEmbedsNoArticles (phpunit): without portaliq loadArticlesByIds answers no articles and {{articles}} expands to nothing ('<p>Hallo</p><p>Groet</p>'), and a delivery with no articles is still sent
 
 
 - **GIVEN** portaliq is not installed

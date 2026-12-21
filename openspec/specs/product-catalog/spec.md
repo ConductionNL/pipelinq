@@ -712,6 +712,7 @@ Rows: shillinq `inv-catalog` (provider row: a product catalogue with attributes 
 - THEN the save is refused with a message naming "Maat S" and no second variant is stored
 
 #### Scenario: A quote line names the variant
+@e2e exclude covered by tests/vitest/quoteLineVariant.spec.js 'posts the picked product, the quantity and the variant code' and 'fills the unit price and leaves the VAT rate to the quote' (vitest) and ProductCatalogServiceTest::testAVariantWithoutAPriceTakesItsProductsPrice (phpunit): a quote line for Werkshirt with variant code WS-M asks the price resolver with variantSku WS-M, the resolver prices WS-M at 27.50 from the variant, and the line takes that unit price
 - GIVEN a quote for a lead
 - WHEN the user adds "Werkshirt" and picks size M
 - THEN the line carries code WS-M and price 27.50

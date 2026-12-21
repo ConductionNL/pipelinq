@@ -151,6 +151,7 @@ A journey's deliveries MUST be written to the `blastDelivery` ledger against a `
 A `createTask` action MUST NOT consult the consent gate: a task is internal work, not a message to the contact.
 
 #### Scenario: A contact without consent is refused by name
+@e2e exclude covered by JourneyStepRunnerTest::testRefusesASendToAContactWithoutConsent (phpunit): with the gate answering no_consent the transport is never called, and a journeyRun is written for contact-1 with state refused and reason no_consent
 
 - **WHEN** a journey's mailing step reaches a contact with no lawful basis on the email channel
 - **THEN** nothing is sent, and a `journeyRun` records that contact with the state `refused` and the reason `no_consent`
@@ -177,6 +178,7 @@ Suppression MUST live inside the consent gate, not beside it. A second rule engi
 A dunning state that cannot be read MUST NOT suppress. Refusing to mail everybody the moment shillinq is uninstalled is worse than mailing a late payer once.
 
 #### Scenario: A promotional blast skips the late payer and a service message does not
+@e2e exclude covered by ComplianceServiceTest::testAPromotionalSendIsSuppressedForAnOverdueCustomer (phpunit): for a contact whose customer is overdue, permitsSend refuses the promotional intent with suppressed_dunning and allows the service intent
 
 - **WHEN** a contact's customer has an overdue invoice
 - **THEN** a promotional send is refused with `suppressed_dunning`, and a service message is allowed

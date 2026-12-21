@@ -1048,4 +1048,31 @@ class SmsAdapterTest extends TestCase {
 		$this->assertSame('received', $absent['status']);
 		$this->assertTrue($absent['unknownSender']);
 	}//end testInboundContactLookupFailuresLeaveTheSenderUnknown()
+
+	/**
+	 * Scenario "A hard-stop budget is reached": a provider whose hard-stop
+	 * budget is spent refuses the send with the budget outcome, and the
+	 * provider client is never built or called.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/outbound-messaging/spec.md
+	 */
+	public function testAnExhaustedHardStopBudgetRefusesTheSendWithoutCallingTheProvider(): void {
+		$provider = ['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'messagebird', 'priority' => 1];
+
+		$this->providerRepo->method('findByVendor')->with('sms', 'messagebird')->willReturn($provider);
+		$this->consentService->method('canSend')->willReturn(true);
+		$this->budgetService->expects($this->once())->method('canSend')->willReturn(false);
+		$this->providerFactory->expects($this->never())->method('create');
+
+		$result = $this->adapter->send(
+			['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'],
+			'Hello',
+			'messagebird',
+		);
+
+		$this->assertSame(SmsAdapter::STATUS_BUDGET_EXCEEDED, $result['status']);
+		$this->assertSame('prov-1', $result['providerId']);
+	}//end testAnExhaustedHardStopBudgetRefusesTheSendWithoutCallingTheProvider()
 }//end class
