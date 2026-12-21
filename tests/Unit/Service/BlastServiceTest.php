@@ -376,6 +376,8 @@ class BlastServiceTest extends TestCase {
 	 * unavailable — fail-closed default (no recipient is treated as
 	 * having lawful basis).
 	 *
+	 * @spec openspec/specs/marketing-compliance/spec.md#scenario-send-blocked-with-missing-consent-list
+	 *
 	 * @return void
 	 */
 	public function testSendBlastFailsClosedWhenComplianceUnavailable(): void {
@@ -398,6 +400,7 @@ class BlastServiceTest extends TestCase {
 		$this->assertSame('skipped-no-consent', $summary['status']);
 		$this->assertSame(0, $summary['queued']);
 		$this->assertSame(1, $summary['skippedNoConsent']);
+		$this->assertSame('draft', $this->objectService->store['blast-1']['status'], 'a blocked send leaves the Blast in draft');
 	}//end testSendBlastFailsClosedWhenComplianceUnavailable()
 
 	/**
