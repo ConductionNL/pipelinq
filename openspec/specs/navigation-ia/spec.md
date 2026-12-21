@@ -180,6 +180,7 @@ opens. Moving an entry MUST NOT change who may open its page.
 - **WHEN** somebody chooses Contactmomenten
 - **THEN** the tickets list MUST open narrowed to ticket type `interaction`
 - **AND** Organisaties MUST open the clients list narrowed to type `organization`
+@e2e exclude covered by tests/vitest/structureProfile.spec.js 'opens contact moments and organisations as views of a list, on values the seeded schema declares' (vitest): Contactmomenten routes to Tickets with ticketType interaction, Organisaties to Clients with type organization, both self-fetching index pages
 
 ### Requirement: An administrator switches a module into the simple menu (REQ-NIA-104)
 Sales, Marketing, Point of sale, Products, Contracts and Loyalty MUST be out of
@@ -275,6 +276,7 @@ as it is.
 - **WHEN** somebody opens pipelinq in the simple structure
 - **THEN** the brand block MUST show the app's name alone
 - **AND** no placeholder text MUST reach the screen
+@e2e exclude covered by tests/vitest/structureProfile.spec.js 'shows the app alone on an instance that answers nothing, and never a placeholder' (vitest): for null, {} and an empty name with a bad logo the brand block resolves to Pipelinq alone, and no @theming placeholder is left in the simple nav
 
 ### Requirement: The user settings show the installed app version (REQ-NIA-108)
 The user settings footer MUST show the version of pipelinq that is installed.
