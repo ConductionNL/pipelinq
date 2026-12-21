@@ -13,6 +13,7 @@ closed-won amount, and closed-won divided by that commit as a percentage. A sell
 first-week commit SHALL have no row.
 
 #### Scenario: Q3 closed
+@e2e exclude covered by tests/vitest/forecastAccuracy.spec.js 'fills the accuracy table from the quarter before, by seller name' (vitest): ForecastTrend reads the quarter before and its accuracy table holds Pieter Jansen with week-one commit 52000, closed-won 49500 and 95%
 
 - **GIVEN** Pieter's Q3 snapshots with a first commit of € 52.000 and a closed-won of € 49.500
 - **WHEN** the forecast opens in Q4
