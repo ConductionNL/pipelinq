@@ -70,6 +70,60 @@ class RequestConversationTest extends TestCase {
 	}//end testTheConversationReadsBothWays()
 
 	/**
+	 * The request opens its own conversation with the client's description,
+	 * then the handler's dated answers; a latest answer not among them follows.
+	 *
+	 * @return void
+	 */
+	public function testTheRequestOpensWithItsDescriptionAndAnswers(): void {
+		$messages = $this->conversation(
+			request: [
+				'ticketType'      => 'request',
+				'client'          => 'org-1',
+				'description'     => 'De index hangt.',
+				'occurredAt'      => '2026-12-09T11:20:00+00:00',
+				'reporterName'    => 'Fatima el Idrissi',
+				'portalAnswers'   => [
+					['message' => 'Ik zie het ook.', 'createdAt' => '2026-12-09T12:05:00+00:00'],
+					['message' => ' '],
+					'geen antwoord',
+				],
+				'customerMessage' => 'Klopt het?',
+				'@self'           => ['updated' => '2026-12-11T16:12:00+00:00'],
+			],
+			rows: []
+		)->messages(requestId: 'req-1');
+
+		$this->assertSame(
+			[
+				['id' => 'req-1-opening', 'subject' => '', 'body' => 'De index hangt.', 'receivedAt' => '2026-12-09T11:20:00+00:00', 'direction' => RequestConversation::FROM_CLIENT, 'senderName' => 'Fatima el Idrissi', 'read' => true],
+				['id' => 'req-1-answer-0', 'subject' => '', 'body' => 'Ik zie het ook.', 'receivedAt' => '2026-12-09T12:05:00+00:00', 'direction' => RequestConversation::TO_CLIENT, 'senderName' => '', 'read' => true],
+				['id' => 'req-1-answer-latest', 'subject' => '', 'body' => 'Klopt het?', 'receivedAt' => '2026-12-11T16:12:00+00:00', 'direction' => RequestConversation::TO_CLIENT, 'senderName' => '', 'read' => true],
+			],
+			$messages
+		);
+	}//end testTheRequestOpensWithItsDescriptionAndAnswers()
+
+	/**
+	 * The latest answer is not repeated when a dated answer already holds it.
+	 *
+	 * @return void
+	 */
+	public function testTheLatestAnswerIsNotRepeated(): void {
+		$messages = $this->conversation(
+			request: [
+				'ticketType'      => 'request',
+				'client'          => 'org-1',
+				'portalAnswers'   => [['message' => 'Klopt het?', 'createdAt' => '2026-12-11T16:12:00+00:00']],
+				'customerMessage' => 'Klopt het?',
+			],
+			rows: []
+		)->messages(requestId: 'req-1');
+
+		$this->assertSame(['req-1-answer-0'], array_column($messages, 'id'));
+	}//end testTheLatestAnswerIsNotRepeated()
+
+	/**
 	 * A reply another organisation filed against this request never shows.
 	 *
 	 * @return void
