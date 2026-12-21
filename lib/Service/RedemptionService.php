@@ -157,18 +157,26 @@ class RedemptionService implements RedemptionServiceInterface {
 				processedBy: 'redemption-service'
 			);
 		} catch (\Throwable $e) {
-			// Roll back the Redemption record on debit failure.
-			$this->logger->warning(
-				'Pipelinq: redemption debit failed; rolling back Redemption',
-				['accountId' => $reservation['accountId'], 'optionId' => $reservation['optionId'], 'exception' => $e->getMessage()]
-			);
-			if ($redemptionUuid !== null) {
-				$this->deleteRedemption(redemptionId: (string)$redemptionUuid);
-			}
+			$this->rollBack(redemptionUuid: $redemptionUuid, context: ['accountId' => $reservation['accountId'], 'optionId' => $reservation['optionId'], 'exception' => $e->getMessage()]);
 
 			throw new RuntimeException('Debit failed: ' . $e->getMessage(), 0, $e);
 		}
 	}//end debitOrRollBack()
+
+	/**
+	 * Roll back the Redemption record after a failed debit.
+	 *
+	 * @param mixed                $redemptionUuid The stored Redemption's uuid, if it has one.
+	 * @param array<string, mixed> $context        What the warning names.
+	 *
+	 * @return void
+	 */
+	private function rollBack(mixed $redemptionUuid, array $context): void {
+		$this->logger->warning('Pipelinq: redemption debit failed; rolling back Redemption', $context);
+		if ($redemptionUuid !== null) {
+			$this->deleteRedemption(redemptionId: (string)$redemptionUuid);
+		}
+	}//end rollBack()
 
 	/**
 	 * Assert an account is eligible to redeem an option and return its cost.
