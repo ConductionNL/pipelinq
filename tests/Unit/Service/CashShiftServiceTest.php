@@ -479,6 +479,27 @@ class CashShiftServiceTest extends TestCase {
 	}//end testCalculateDiffWithDropsOverage()
 
 	/**
+	 * A shortage beyond the tolerance is outside it, and a variance of exactly the tolerance is within it.
+	 *
+	 * @return void
+	 */
+	public function testCalculateDiffToleranceBoundsTheVarianceInBothDirections(): void {
+		$this->seedShift(100.00, 0.00);
+		$this->objects->store['posTransaction_schema']['txn-1']['total'] = 0.00;
+		$shift = $this->objects->store['cashShift_schema']['shift-1'];
+		$shift['closedAt'] = '2026-05-21T22:00:00+02:00';
+
+		$short = $this->service->calculateDiff($shift, ['id' => 'count-1', 'amount' => 95.00]);
+		$this->assertSame(-5.00, $short['diffPercentage']);
+		$this->assertSame(2.0, $short['tolerancePercentage']);
+		$this->assertFalse($short['withinTolerance']);
+
+		$exact = $this->service->calculateDiff($shift, ['id' => 'count-2', 'amount' => 102.00]);
+		$this->assertSame(2.00, $exact['diffPercentage']);
+		$this->assertTrue($exact['withinTolerance']);
+	}//end testCalculateDiffToleranceBoundsTheVarianceInBothDirections()
+
+	/**
 	 * Shortage within tolerance: expected 100, actual 98.50 => -1.5%, within tol.
 	 *
 	 * @return void
