@@ -139,6 +139,7 @@ send the message without them, logging the omission, when it is not.
 - **THEN** those headers are present on the sent message
 
 #### Scenario: Header path unavailable
+@e2e exclude covered by InstanceMailerTransportTest::testHeaderInjectionDegradesSoftWhenGuardUnavailable (phpunit): a mail with List-Unsubscribe on a message without the guarded header path is still accepted and sent once; InstanceMailerTransportTest::testEveryWayASendEnds asserts the missing or failing header path is logged and the mail still goes.
 
 - **GIVEN** the runtime `IMailer` message implementation does not expose the
   guarded header-setting method
@@ -187,6 +188,7 @@ DKIM and DMARC verdict from a cached DNS lookup.
   itself still renders
 
 #### Scenario: DNS results are cached
+@e2e exclude covered by DeliverabilityCheckServiceTest::testFreshCacheIsReturnedWithoutNewDnsLookup (phpunit): a verdict checked now is returned with zero DNS lookups; DeliverabilityCheckServiceEdgesTest::testAForcedRefreshWithoutOpenRegisterStillAnswers asserts a refresh request re-queries DNS despite a fresh cached verdict.
 
 - **GIVEN** a sender domain checked within the last 24 hours
 - **WHEN** the panel is reopened
