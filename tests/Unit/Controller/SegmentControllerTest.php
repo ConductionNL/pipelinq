@@ -535,10 +535,14 @@ class SegmentControllerTest extends TestCase {
 	 * this is the endpoint SegmentEstimate.vue calls before a Segment has an
 	 * id (marketing-segments-ui-repair, pipelinq#773).
 	 *
+	 * @spec openspec/specs/marketing-api/spec.md#scenario-post-api-segments-preview-validates-and-estimates-an-unsaved-tree
+	 *
 	 * @return void
 	 */
 	public function testPreviewReturnsServiceResult(): void {
 		$this->authenticate('marketeer');
+		$this->segmentService->expects($this->never())->method('createSegment');
+		$this->segmentService->expects($this->never())->method('updateSegment');
 		$this->segmentService->expects($this->once())
 			->method('previewRulePayload')
 			->with(rules: self::COUNTRY_RULE, entityType: 'contact')
@@ -612,6 +616,8 @@ class SegmentControllerTest extends TestCase {
 	 * not a 400 — the caller sent a structurally fine request, the resource
 	 * just is not there.
 	 *
+	 * @spec openspec/specs/marketing-api/spec.md#scenario-patch-on-an-unknown-segment-id-is-a-generic-404
+	 *
 	 * @return void
 	 */
 	public function testUpdateReturns404ForUnknownSegment(): void {
@@ -621,6 +627,7 @@ class SegmentControllerTest extends TestCase {
 		$response = $this->controller->update('seg-missing');
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Segment not found'], $response->getData(), 'the 404 body is the generic message and names no internal detail');
 	}//end testUpdateReturns404ForUnknownSegment()
 
 	/**
