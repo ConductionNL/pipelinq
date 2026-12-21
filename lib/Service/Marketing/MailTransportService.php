@@ -36,15 +36,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\ArticleService;
 use OCA\Pipelinq\Service\ConnectorSourceRegister;
-use OCA\Pipelinq\Service\Marketing\Transport\ConnectorSourceTransport;
+use OCA\Pipelinq\Service\Marketing\Transport\ConnectorSourceRateLimit;
 use OCA\Pipelinq\Service\Marketing\Transport\InstanceMailerTransport;
-use OCA\Pipelinq\Service\Marketing\Transport\MailAccountTransport;
 use OCA\Pipelinq\Service\Marketing\Transport\MailAddressing;
 use OCA\Pipelinq\Service\Marketing\Transport\MailContent;
 use OCA\Pipelinq\Service\Marketing\Transport\RenderedMail;
-use OCA\Pipelinq\Service\Marketing\Transport\SendResult;
-use OCA\Pipelinq\Service\Marketing\Transport\TransportInterface;
-use OCA\Pipelinq\Service\UnsubscribeMail;
+use OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher;
 use OCA\Pipelinq\Service\Support\CastSerialisedToArray;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
 use OCA\Pipelinq\Service\Support\ConfiguredMailTransportSchemaSlug;
@@ -124,6 +121,13 @@ class MailTransportService {
 	private array $resolvedArticles = [];
 
 	/**
+	 * Picks a transport's adapter and sends through it.
+	 *
+	 * @var TransportDispatcher
+	 */
+	private TransportDispatcher $dispatcher;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container DI container.
@@ -145,26 +149,13 @@ class MailTransportService {
 		private PhysicalAddressRenderer $addressRenderer,
 		private RecipientNameReader $recipientNames,
 	) {
+		$this->dispatcher = new TransportDispatcher(
+			container: $container,
+			mailer: $mailer,
+			connectorRegister: $connectorRegister,
+			logger: $logger,
+		);
 	}//end __construct()
-
-	/**
-	 * The helper that sets List-Unsubscribe through OpenRegister, or null.
-	 *
-	 * @return UnsubscribeMail|null The helper.
-	 */
-	private function unsubscribeMail(): ?UnsubscribeMail {
-		try {
-			$helper = $this->container->get(UnsubscribeMail::class);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if ($helper instanceof UnsubscribeMail) {
-			return $helper;
-		}
-
-		return null;
-	}//end unsubscribeMail()
 
 	/**
 	 * Resolve the `mailTransport` a Blast sends through.
@@ -257,7 +248,7 @@ class MailTransportService {
 		}
 
 		$mail = $this->buildRenderedMail(template: $template, delivery: $delivery);
-		$result = $this->dispatchToAdapter(mail: $mail, transport: $transport);
+		$result = $this->dispatcher->send(mail: $mail, transport: $transport);
 		if ($result->accepted === false) {
 			$this->logger->warning(
 				'MailTransportService.sendOneDelivery: transport rejected the delivery',
@@ -475,123 +466,6 @@ class MailTransportService {
 
 		return $this->resolvedArticles[$key];
 	}//end resolveTemplateArticles()
-
-	/**
-	 * Pick the adapter matching `transport.kind` and send.
-	 *
-	 * @param RenderedMail $mail The rendered mail.
-	 * @param array<string, mixed> $transport Resolved transport row.
-	 *
-	 * @return SendResult
-	 */
-	private function dispatchToAdapter(RenderedMail $mail, array $transport): SendResult {
-		$adapter = $this->adapterOrFailure(transport: $transport);
-		if ($adapter instanceof SendResult) {
-			return $adapter;
-		}
-
-		return $adapter->send(mail: $mail);
-	}//end dispatchToAdapter()
-
-	/**
-	 * The adapter of the transport, or the failed result that says why there is none.
-	 *
-	 * @param array<string, mixed> $transport Resolved transport row.
-	 *
-	 * @return TransportInterface|SendResult The adapter, or the refusal.
-	 */
-	private function adapterOrFailure(array $transport): TransportInterface|SendResult {
-		$kind = (string)($transport['kind'] ?? '');
-		try {
-			$adapter = $this->adapterFor(kind: $kind, transport: $transport);
-		} catch (Throwable $e) {
-			return $this->constructionFailed(kind: $kind, failure: $e);
-		}
-
-		if ($adapter === null) {
-			return $this->unknownKind(kind: $kind);
-		}
-
-		return $adapter;
-	}//end adapterOrFailure()
-
-	/**
-	 * The refusal for an adapter that could not be built, logged.
-	 *
-	 * @param string    $kind    The transport kind.
-	 * @param Throwable $failure What went wrong.
-	 *
-	 * @return SendResult The refusal.
-	 */
-	private function constructionFailed(string $kind, Throwable $failure): SendResult {
-		$this->logger->error(
-			'MailTransportService.dispatchToAdapter: adapter construction failed',
-			['kind' => $kind, 'exception' => $failure->getMessage()]
-		);
-		return new SendResult(accepted: false, error: 'adapter-construction-failed');
-	}//end constructionFailed()
-
-	/**
-	 * The refusal for a transport kind nobody knows, logged.
-	 *
-	 * @param string $kind The transport kind.
-	 *
-	 * @return SendResult The refusal.
-	 */
-	private function unknownKind(string $kind): SendResult {
-		$this->logger->error('MailTransportService.dispatchToAdapter: unknown transport kind', ['kind' => $kind]);
-		return new SendResult(accepted: false, error: 'unknown-transport-kind');
-	}//end unknownKind()
-
-	/**
-	 * The adapter of a transport kind, null for a kind nobody knows.
-	 *
-	 * @param string               $kind      The transport kind.
-	 * @param array<string, mixed> $transport Resolved transport row.
-	 *
-	 * @return TransportInterface|null The adapter.
-	 */
-	private function adapterFor(string $kind, array $transport): ?TransportInterface {
-		return match ($kind) {
-			'instance' => new InstanceMailerTransport(mailer: $this->mailer, logger: $this->logger, unsubscribeMail: $this->unsubscribeMail()),
-			'mailAccount' => $this->mailAccountTransport(transport: $transport),
-			'provider' => $this->connectorTransport(transport: $transport),
-			default => null,
-		};
-	}//end adapterFor()
-
-	/**
-	 * The adapter that sends through a Mail app account.
-	 *
-	 * @param array<string, mixed> $transport Resolved transport row.
-	 *
-	 * @return MailAccountTransport The adapter.
-	 */
-	private function mailAccountTransport(array $transport): MailAccountTransport {
-		return new MailAccountTransport(
-			container: $this->container,
-			logger: $this->logger,
-			mailAccountRef: (string)($transport['mailAccountRef'] ?? ''),
-			mailAccountUserId: (string)($transport['mailAccountUserId'] ?? ''),
-		);
-	}//end mailAccountTransport()
-
-	/**
-	 * The adapter that sends through a connector source.
-	 *
-	 * @param array<string, mixed> $transport Resolved transport row.
-	 *
-	 * @return ConnectorSourceTransport The adapter.
-	 */
-	private function connectorTransport(array $transport): ConnectorSourceTransport {
-		return new ConnectorSourceTransport(
-			container: $this->container,
-			logger: $this->logger,
-			connectorRegister: $this->connectorRegister,
-			connectorSourceId: (string)($transport['connectorSourceId'] ?? ''),
-			provider: (string)($transport['provider'] ?? ''),
-		);
-	}//end connectorTransport()
 
 	/**
 	 * Whether first-party open/click tracking is enabled.
@@ -840,22 +714,6 @@ class MailTransportService {
 	 * @return int|null Rate limit (messages/second), or null when unset/unresolvable.
 	 */
 	private function readSourceRateLimit(string $connectorSourceId): ?int {
-		$source = $this->readConnectorSource(connectorSourceId: $connectorSourceId);
-		if ($source === null) {
-			return null;
-		}
-
-		return $this->rateLimitOf(source: $source);
-	}//end readSourceRateLimit()
-
-	/**
-	 * Read a `provider`-kind transport's OpenConnector source as an array.
-	 *
-	 * @param string $connectorSourceId The source id.
-	 *
-	 * @return array<string, mixed>|null The source, or null when it cannot be read.
-	 */
-	private function readConnectorSource(string $connectorSourceId): ?array {
 		if ($connectorSourceId === '') {
 			return null;
 		}
@@ -865,80 +723,9 @@ class MailTransportService {
 			return null;
 		}
 
-		$source = $this->findConnectorSource(objectService: $objectService, connectorSourceId: $connectorSourceId);
-		if ($source === null) {
-			return null;
-		}
-
-		return $this->toArray(value: $source);
-	}//end readConnectorSource()
-
-	/**
-	 * Find a connector source in the register the connector declares, or null.
-	 *
-	 * @param object $objectService     The OpenRegister ObjectService.
-	 * @param string $connectorSourceId The source id.
-	 *
-	 * @return mixed The source entity, or null.
-	 */
-	private function findConnectorSource(object $objectService, string $connectorSourceId): mixed {
-		// The register is asked for, never assumed. A null here means the sender
-		// falls back to DEFAULT_RATE_LIMIT_PER_SECOND, which is exactly what an
-		// unread source used to produce silently: reading with a slug this instance
-		// does not carry returns no source and no declared limit, and a blast then
-		// sends at 100/s against a provider that may allow far less.
-		// ConnectorSourceRegister writes the warning that says so.
-		$registerSlug = $this->connectorRegister->slugOrNull(
-			operation: 'MailTransportService.readSourceRateLimit',
-			sourceId: $connectorSourceId
-		);
-		if ($registerSlug === null) {
-			return null;
-		}
-
-		try {
-			return $objectService->find(
-				id: $connectorSourceId,
-				options: new ObjectFindOptions(register: $registerSlug, schema: ConnectorSourceRegister::SOURCE_SCHEMA)
-			);
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end findConnectorSource()
-
-	/**
-	 * The per-second rate a source declares: its limit spread over its window.
-	 *
-	 * A non-positive or unreadable window counts as one second, and the rate
-	 * never drops below 1.
-	 *
-	 * @param array<string, mixed> $source The OpenConnector source.
-	 *
-	 * @return int|null Rate limit (messages/second), or null when no positive limit is declared.
-	 */
-	private function rateLimitOf(array $source): ?int {
-		$limitValue = ($source['rateLimitLimit'] ?? null);
-		if ($limitValue === null || is_numeric($limitValue) === false) {
-			return null;
-		}
-
-		$limit = (int)$limitValue;
-		if ($limit <= 0) {
-			return null;
-		}
-
-		$windowValue = ($source['rateLimitWindow'] ?? null);
-		$window = 1;
-		if ($windowValue !== null && is_numeric($windowValue) === true) {
-			$window = (int)$windowValue;
-		}
-
-		if ($window <= 0) {
-			$window = 1;
-		}
-
-		return max(1, (int)floor($limit / $window));
-	}//end rateLimitOf()
+		$sources = new ConnectorSourceRateLimit(connectorRegister: $this->connectorRegister);
+		return $sources->perSecond(objectService: $objectService, connectorSourceId: $connectorSourceId);
+	}//end readSourceRateLimit()
 
 	/**
 	 * Persist a `mailTransport` row.

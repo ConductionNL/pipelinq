@@ -136,7 +136,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
 
         $templates = [];
         foreach ($rows as $row) {
-            $template = $this->summarise(row: self::rowOf(row: $row));
+            $template = (new FilinqTemplateRows())->summarise(row: (new FilinqTemplateRows())->rowOf(row: $row));
             if ($template !== null) {
                 $templates[] = $template;
             }
@@ -168,7 +168,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
         $service = $this->requireService(service: $this->templateService());
 
         try {
-            $row = self::rowOf(row: $service->getTemplate($templateId));
+            $row = (new FilinqTemplateRows())->rowOf(row: $service->getTemplate($templateId));
         } catch (Throwable $e) {
             // A configured template may name its stable slug ("offerte") rather
             // than this install's id; filinq resolves it in pipelinq's namespace.
@@ -179,7 +179,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
             return null;
         }
 
-        return $this->summarise(row: $row);
+        return (new FilinqTemplateRows())->summarise(row: $row);
 
     }//end findTemplate()
 
@@ -431,7 +431,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
 
         return [
             'html'     => (string) ($result['html'] ?? ''),
-            'fields'   => self::previewFields(result: $result),
+            'fields'   => (new FilinqTemplateRows())->previewFields(result: $result),
             'complete' => (bool) ($result['complete'] ?? false),
             'warnings' => array_values(array_map('strval', (array) ($result['warnings'] ?? []))),
         ];
@@ -480,93 +480,6 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
         return new RuntimeException('filinq_preview_failed: '.$failure->getMessage(), 0, $failure);
 
     }//end previewRefused()
-
-    /**
-     * The merge fields of a preview, each with a label, value, source and whether it was filled.
-     *
-     * @param array<string, mixed> $result What filinq answered.
-     *
-     * @return list<array<string, string|bool>> The fields.
-     */
-    private static function previewFields(array $result): array
-    {
-        $fields = [];
-        foreach ((array) ($result['fields'] ?? []) as $field) {
-            $field    = (array) $field;
-            $fields[] = [
-                'label'  => (string) ($field['label'] ?? ($field['path'] ?? '')),
-                'value'  => (string) ($field['value'] ?? ''),
-                'source' => (string) ($field['source'] ?? ''),
-                'filled' => (bool) ($field['filled'] ?? false),
-            ];
-        }
-
-        return $fields;
-
-    }//end previewFields()
-
-    /**
-     * A template row as an array.
-     *
-     * Filinq answers OpenRegister ObjectEntity objects for a namespace listing.
-     * Cast with (array), such an entity shows its protected properties under
-     * mangled keys, so `id` and `name` read empty and every template was
-     * dropped: the letter dialog said there were no templates while filinq
-     * held two (Zuiddrecht set, board PqComposeLetter). A serialisable row is
-     * read through jsonSerialize().
-     *
-     * @param mixed $row The row filinq answered.
-     *
-     * @return array<string, mixed> The row.
-     *
-     * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
-     */
-    private static function rowOf(mixed $row): array
-    {
-        if ($row instanceof \JsonSerializable) {
-            return (array) $row->jsonSerialize();
-        }
-
-        return (array) $row;
-
-    }//end rowOf()
-
-
-    /**
-     * Reduce a filinq template object to what the dialog shows.
-     *
-     * @param array<string, mixed> $row The template object.
-     *
-     * @return array{id: string, name: string, description: string, slug?: string}|null The summary, or null without an id.
-     */
-    private function summarise(array $row): ?array
-    {
-        $self = (array) ($row['@self'] ?? []);
-        $id   = (string) ($row['id'] ?? ($self['id'] ?? ($row['uuid'] ?? '')));
-        if ($id === '') {
-            return null;
-        }
-
-        $name = trim((string) ($row['name'] ?? ''));
-        if ($name === '') {
-            $name = $id;
-        }
-
-        $summary = [
-            'id'          => $id,
-            'name'        => $name,
-            'description' => (string) ($row['description'] ?? ''),
-        ];
-
-        // The slug lets Send quote pick the configured default template.
-        $slug = trim((string) ($row['slug'] ?? ''));
-        if ($slug !== '') {
-            $summary['slug'] = $slug;
-        }
-
-        return $summary;
-
-    }//end summarise()
 
     /**
      * The `listRefs` render option, or none when there are no lists.
@@ -622,7 +535,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
         }
 
         try {
-            $row = self::rowOf(row: $resolver->resolve(self::TEMPLATE_NAMESPACE, $slug));
+            $row = (new FilinqTemplateRows())->rowOf(row: $resolver->resolve(self::TEMPLATE_NAMESPACE, $slug));
         } catch (Throwable $e) {
             return null;
         }
@@ -631,7 +544,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
             return null;
         }
 
-        return $this->summarise(row: $row);
+        return (new FilinqTemplateRows())->summarise(row: $row);
 
     }//end findTemplateBySlug()
 
