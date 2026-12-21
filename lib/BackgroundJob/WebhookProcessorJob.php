@@ -190,14 +190,26 @@ class WebhookProcessorJob extends TimedJob {
 				providerId: (string)($row['providerId'] ?? '')
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'WebhookProcessorJob.drain: processing failed',
-				['id' => $this->extractId(payload: $row), 'exception' => $e->getMessage()]
-			);
-
-			return ['status' => 'processingFailed', 'error' => $e->getMessage()];
+			return $this->dispatchFailed(row: $row, error: $e);
 		}
 	}//end dispatchRow()
+
+	/**
+	 * Log an adapter that threw and answer the processingFailed result.
+	 *
+	 * @param array<string, mixed> $row   The queued row.
+	 * @param Throwable            $error What the adapter threw.
+	 *
+	 * @return array<string, mixed> The result.
+	 */
+	private function dispatchFailed(array $row, Throwable $error): array {
+		$this->logger->warning(
+			'WebhookProcessorJob.drain: processing failed',
+			['id' => $this->extractId(payload: $row), 'exception' => $error->getMessage()]
+		);
+
+		return ['status' => 'processingFailed', 'error' => $error->getMessage()];
+	}//end dispatchFailed()
 
 	/**
 	 * Persist a processed row's outcome.
@@ -208,27 +220,34 @@ class WebhookProcessorJob extends TimedJob {
 	 * @return void
 	 */
 	private function saveOutcome(object $objectService, array $row): void {
-		$id       = $this->extractId(payload: $row);
-		$saveUuid = null;
-		if ($id !== '') {
-			$saveUuid = $id;
-		}
-
 		try {
-			$objectService->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: $this->getSchemaSlug()),
-					uuid: $saveUuid
-				)
-			);
+			$objectService->saveObject(object: $row, options: $this->saveOptions(row: $row));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'WebhookProcessorJob.drain: save failed',
-				['id' => $id, 'exception' => $e->getMessage()]
+				['id' => $this->extractId(payload: $row), 'exception' => $e->getMessage()]
 			);
 		}
 	}//end saveOutcome()
+
+	/**
+	 * Save a processed row over its own object: the row's id when it has one.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(array $row): ObjectSaveOptions {
+		$uuid = $this->extractId(payload: $row);
+		if ($uuid === '') {
+			$uuid = null;
+		}
+
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: $this->getSchemaSlug()),
+			uuid: $uuid
+		);
+	}//end saveOptions()
 
 	/**
 	 * Dispatch a webhook to the adapter matching its channel.
