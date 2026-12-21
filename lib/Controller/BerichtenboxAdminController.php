@@ -112,22 +112,14 @@ class BerichtenboxAdminController extends Controller {
 				options: new ObjectFindOptions(register: $this->messageRegister(), schema: $this->messageSchema())
 			);
 		} catch (Throwable $e) {
-			return new JSONResponse(
-				['error' => 'Message not found: ' . $e->getMessage()],
-				Http::STATUS_NOT_FOUND
-			);
+			return $this->failure(error: 'Message not found: ' . $e->getMessage(), status: Http::STATUS_NOT_FOUND);
 		}
 
 		if ($message === null) {
-			return new JSONResponse(['error' => 'Message not found'], Http::STATUS_NOT_FOUND);
+			return $this->failure(error: 'Message not found', status: Http::STATUS_NOT_FOUND);
 		}
 
-		$data = $this->toArray(object: $message);
-		if ($data === null) {
-			return new JSONResponse(['error' => 'Unreadable message'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		return $data;
+		return ($this->toArray(object: $message) ?? $this->failure(error: 'Unreadable message', status: Http::STATUS_INTERNAL_SERVER_ERROR));
 	}//end messageData()
 
 	/**
@@ -143,22 +135,26 @@ class BerichtenboxAdminController extends Controller {
 		$data['nextRetryAt'] = '';
 		$data['deliveryStatus'] = 'queued';
 		try {
-			$this->getObjectService()->saveObject(
-				object: $data,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $this->messageRegister(), schema: $this->messageSchema()),
-					uuid: ($data['uuid'] ?? $id)
-				)
-			);
+			$target = new ObjectFindTarget(register: $this->messageRegister(), schema: $this->messageSchema());
+			$this->getObjectService()->saveObject(object: $data, options: new ObjectSaveOptions(target: $target, uuid: ($data['uuid'] ?? $id)));
 		} catch (Throwable $e) {
-			return new JSONResponse(
-				['error' => 'Save failed: ' . $e->getMessage()],
-				Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return $this->failure(error: 'Save failed: ' . $e->getMessage(), status: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return null;
 	}//end requeue()
+
+	/**
+	 * An error response.
+	 *
+	 * @param string $error  The message.
+	 * @param int    $status The HTTP status.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private function failure(string $error, int $status): JSONResponse {
+		return new JSONResponse(['error' => $error], $status);
+	}//end failure()
 
 	/**
 	 * The configured register of the Berichtenbox messages.
