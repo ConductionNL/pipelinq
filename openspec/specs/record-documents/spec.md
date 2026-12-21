@@ -41,6 +41,7 @@ the record's owner (`ownerField`, default `ownerId`) or in a privileged group. O
 record that does not exist.
 
 #### Scenario: Someone else's quote
+@e2e exclude covered by RecordDocumentControllerTest::testNoDocumentForSomeoneElsesRecord (phpunit): when the access policy refuses the caller for the record's owner field, the document answers 404 and filinq's render is never called; the owner-field resolution itself is in ObjectOwnerAccessPolicyTest
 
 - **GIVEN** a quote assigned to Pieter Jansen and `ownerField` `assignee`
 - **WHEN** a user who is not Pieter and not privileged asks for its document
