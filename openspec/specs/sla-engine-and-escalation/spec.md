@@ -68,6 +68,7 @@ Deadline computation MUST respect the policy's `holidayCalendar` and `calendar` 
 - AND the 4 hours counted MUST be: Friday 17:00-17:00 (0h of remaining Fri), Mon 09:00-13:00 (4h)
 
 #### Scenario: Holiday is skipped in deadline calculation
+@e2e exclude covered by BusinessHoursCalendarsTest::testDayAndWeekPartsCountWorkingDays (phpunit): one day on the business-hours calendar from 10:00 the working day before Koningsdag (27 April) skips it and lands on 28 April at 10:00.
 
 - **GIVEN** a 24-hour resolution target begins on Tuesday 2026-04-26 at 10:00, and Koningsdag (April 27) is in the `nl-feestdagen-rijksoverheid` calendar
 - **WHEN** the engine computes `dueAt` with `calendar: business-hours`
@@ -81,6 +82,7 @@ Deadline computation MUST respect the policy's `holidayCalendar` and `calendar` 
 - **THEN** the deadline MUST be exactly 2026-04-27 at 18:00 (wall-clock, ignoring Koningsdag)
 
 #### Scenario: Paused time does not count toward deadline
+@e2e exclude covered by SlaEngineServiceTest::testABusinessHoursPauseExtendsTheDeadlineByThePausedHours (phpunit): a Monday 09:00 4-business-hour acknowledgement is due 13:00; a pause at 12:00 sets pausedAt 12:00; resuming at 14:00 clears pausedAt, adds 2 hours to totalPausedMs and moves dueAt to 15:00.
 
 - **GIVEN** a request is opened on Monday 09:00 with a 4-business-hour acknowledgement target, `business-hours` calendar
 - **WHEN** at 12:00 the status changes to `awaiting-customer` (in `pauseConditions`)
@@ -462,6 +464,7 @@ The set of recognised holiday calendars MUST be configurable without code change
 - (No double-counting; OR logic, not AND)
 
 #### Scenario: Custom year-round Bevrijdingsdag
+@e2e exclude covered by HolidayCalendarServiceTest::testLustrumTenantOverride (phpunit): with the tenant's sla_bevrijdingsdag_yearly setting on, 5 May 2026 (not a lustrum year) is a holiday of nl-feestdagen-rijksoverheid; testBevrijdingsdagLustrum shows it is not without the override.
 
 - **GIVEN** a tenant overrides the Bevrijdingsdag rule (normally only in lustrum years) to be observed every year
 - **WHEN** the deadline computation runs in a non-lustrum year

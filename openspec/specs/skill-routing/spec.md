@@ -222,6 +222,7 @@ Operations for skill-routing suggestion panel MUST tolerate missing, empty, or m
 **Feature tier**: V1
 
 #### Scenario: Missing input does not crash the flow
+@e2e exclude covered by tests/vitest/routingSuggestionPanelStates.spec.js 'says when no colleague matches, also for an answer without a list' and 'treats an answer without a body as no suggestions' (vitest): an answer whose suggestions is not a list, or that has no body, renders the empty state instead of throwing; 'shows an alert when loading fails' covers a failed call.
 
 - GIVEN an operation for skill-routing suggestion panel is called with absent or invalid input
 - WHEN it executes

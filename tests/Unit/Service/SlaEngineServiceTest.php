@@ -149,6 +149,37 @@ class SlaEngineServiceTest extends TestCase {
 	}//end testPauseResumeRoundtrip()
 
 	/**
+	 * A business-hours pause from 12:00 to 14:00 adds two hours to the paused
+	 * total and moves a 4-business-hour acknowledgement from 13:00 to 15:00.
+	 *
+	 * 2026-11-09 is a Monday (not a holiday); the window is 09:00-17:00.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
+	 */
+	public function testABusinessHoursPauseExtendsTheDeadlineByThePausedHours(): void {
+		$policy = [
+			'id'              => 'p-ack',
+			'targets'         => [
+				['kind' => 'acknowledgement', 'duration' => 'PT4H', 'calendar' => 'business-hours'],
+			],
+			'holidayCalendar' => 'nl-feestdagen-rijksoverheid',
+		];
+
+		$status = $this->engine->initialiseStatus($policy, new DateTimeImmutable('2026-11-09T09:00:00Z'));
+		$this->assertSame('2026-11-09 13:00', (new DateTimeImmutable($status['targets'][0]['dueAt']))->format('Y-m-d H:i'));
+
+		$paused = $this->engine->pauseTimer($status, new DateTimeImmutable('2026-11-09T12:00:00Z'));
+		$this->assertSame('2026-11-09 12:00', (new DateTimeImmutable($paused['pausedAt']))->format('Y-m-d H:i'));
+
+		$resumed = $this->engine->resumeTimer($paused, $policy, new DateTimeImmutable('2026-11-09T14:00:00Z'));
+		$this->assertNull($resumed['pausedAt']);
+		$this->assertSame(2 * 3600 * 1000, (int)$resumed['totalPausedMs']);
+		$this->assertSame('2026-11-09 15:00', (new DateTimeImmutable($resumed['targets'][0]['dueAt']))->format('Y-m-d H:i'));
+	}//end testABusinessHoursPauseExtendsTheDeadlineByThePausedHours()
+
+	/**
 	 * evaluateTargets flips status from on-track to at-risk (>=80%) and
 	 * breached (>=100%).
 	 *

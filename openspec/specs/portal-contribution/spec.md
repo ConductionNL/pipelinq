@@ -584,6 +584,7 @@ conduction/PtTeam "Organisatie" card). It SHALL NOT project `accountOwner` or an
 back-office field.
 
 #### Scenario: A contact opens the overview
+@e2e exclude covered by PortalContributionProviderTest::testClientOrganisationCarriesThePortalTeam (phpunit): the client audience's clientOrganisation collection projects exactly name, address, email, website and portalTeam (the team entries with name, role and action), and never accountOwner, lifecycleStage, segment, notes or churnRisk.
 
 - **GIVEN** client `org-1` whose `portalTeam` names Noor de Vries (Je consultant, "Plan een gesprek")
 - **WHEN** a contact of `org-1` reads the `clientOrganisation` collection
