@@ -62,8 +62,16 @@ class ContractServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTerminalStateIsImmutable(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->service->assertTransitionAllowed(['status' => 'churned'], 'active');
+		foreach (ContractService::VALID_STATES as $target) {
+			foreach ([false, true] as $byEngine) {
+				try {
+					$this->service->assertTransitionAllowed(['status' => 'churned'], $target, $byEngine);
+					$this->fail(sprintf('churned -> %s must be refused', $target));
+				} catch (InvalidArgumentException $e) {
+					$this->assertSame('Contract is in terminal state "churned" and cannot transition.', $e->getMessage());
+				}
+			}
+		}
 	}//end testTerminalStateIsImmutable()
 
 	/**
