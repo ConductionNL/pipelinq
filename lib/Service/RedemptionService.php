@@ -100,38 +100,67 @@ class RedemptionService implements RedemptionServiceInterface {
 		}
 
 		$cost = $this->assertRedemptionEligible(account: $account, option: $option, accountId: $accountId, optionId: $optionId);
-
 		$code = $this->generateBeloningCode();
-		$now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('c');
-		$redemption = [
-			'accountId' => $accountId,
-			'customerId' => $account['customerId'] ?? null,
-			'optionId' => $optionId,
-			'programmeId' => $option['programmeId'] ?? null,
-			'costInPoints' => $cost,
-			'rewardCode' => $code,
-			'status' => 'reserved',
-			'initiatedOn' => $now,
-			'validTo' => $this->codeExpiryDefault(),
-		];
 
-		$saved = $this->persist(payload: $redemption, uuid: null);
+		$redemption = $this->redemptionRecord(
+			parties: ['account' => $account, 'option' => $option, 'accountId' => $accountId, 'optionId' => $optionId],
+			reward: ['cost' => $cost, 'code' => $code]
+		);
+		$saved      = $this->persist(payload: $redemption, uuid: null);
 
 		// Debit AFTER the redemption record exists so the brondocument points at the redemption.
+		$this->debitOrRollBack(saved: $saved, reservation: ['accountId' => $accountId, 'optionId' => $optionId, 'cost' => $cost, 'code' => $code]);
+
+		return $saved;
+	}//end initiateRedemption()
+
+	/**
+	 * The Redemption object of a new reservation.
+	 *
+	 * @param array<string, mixed> $parties The `account`, `option`, `accountId` and `optionId`.
+	 * @param array<string, mixed> $reward  The `cost` in points and the reward `code`.
+	 *
+	 * @return array<string, mixed> The object to store.
+	 */
+	private function redemptionRecord(array $parties, array $reward): array {
+		return [
+			'accountId' => $parties['accountId'],
+			'customerId' => ($parties['account']['customerId'] ?? null),
+			'optionId' => $parties['optionId'],
+			'programmeId' => ($parties['option']['programmeId'] ?? null),
+			'costInPoints' => $reward['cost'],
+			'rewardCode' => $reward['code'],
+			'status' => 'reserved',
+			'initiatedOn' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('c'),
+			'validTo' => $this->codeExpiryDefault(),
+		];
+	}//end redemptionRecord()
+
+	/**
+	 * Debit the points of a stored redemption; roll the Redemption back when the debit fails.
+	 *
+	 * @param array<string, mixed> $saved       The stored Redemption.
+	 * @param array<string, mixed> $reservation The `accountId`, `optionId`, `cost` and `code`.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the debit fails.
+	 */
+	private function debitOrRollBack(array $saved, array $reservation): void {
 		$redemptionUuid = $this->extractUuid(object: $saved);
 		try {
 			$this->ledgerService->forOperation(operationId: 'redemption:'.(string)$redemptionUuid)->debitPoints(
-				accountId: $accountId,
-				amount: $cost,
+				accountId: $reservation['accountId'],
+				amount: $reservation['cost'],
 				redemptionId: (string)$redemptionUuid,
-				sourceDocument: ['optionId' => $optionId, 'rewardCode' => $code],
+				sourceDocument: ['optionId' => $reservation['optionId'], 'rewardCode' => $reservation['code']],
 				processedBy: 'redemption-service'
 			);
 		} catch (\Throwable $e) {
 			// Roll back the Redemption record on debit failure.
 			$this->logger->warning(
 				'Pipelinq: redemption debit failed; rolling back Redemption',
-				['accountId' => $accountId, 'optionId' => $optionId, 'exception' => $e->getMessage()]
+				['accountId' => $reservation['accountId'], 'optionId' => $reservation['optionId'], 'exception' => $e->getMessage()]
 			);
 			if ($redemptionUuid !== null) {
 				$this->deleteRedemption(redemptionId: (string)$redemptionUuid);
@@ -139,9 +168,7 @@ class RedemptionService implements RedemptionServiceInterface {
 
 			throw new RuntimeException('Debit failed: ' . $e->getMessage(), 0, $e);
 		}
-
-		return $saved;
-	}//end initiateRedemption()
+	}//end debitOrRollBack()
 
 	/**
 	 * Assert an account is eligible to redeem an option and return its cost.
