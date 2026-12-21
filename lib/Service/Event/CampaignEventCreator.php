@@ -127,34 +127,76 @@ class CampaignEventCreator
             throw new InvalidArgumentException('Give the event a start.');
         }
 
-        $event = [
-            'title'        => $title,
-            'campaign'     => $campaignId,
-            'startAt'      => $start->format(DateTimeInterface::ATOM),
-            'online'       => self::flag(value: ($input['online'] ?? false)),
-            'signupStatus' => 'draft',
-        ];
-        if (self::flag(value: ($input['openNow'] ?? true)) === true) {
-            $event['signupStatus'] = 'open';
-        }
-
-        $end = $this->time(value: ($input['endAt'] ?? ''), label: 'end');
-        if ($end !== null) {
-            if ($end <= $start) {
-                throw new InvalidArgumentException('The event must end after it starts.');
-            }
-
-            $event['endAt'] = $end->format(DateTimeInterface::ATOM);
-        }
-
-        $capacity = self::capacity(value: ($input['capacity'] ?? ''));
-        if ($capacity !== null) {
-            $event['capacity'] = $capacity;
-        }
+        $event = $this->basics(input: $input, fixed: ['title' => $title, 'campaign' => $campaignId, 'startAt' => $start->format(DateTimeInterface::ATOM)]);
+        $event += $this->ending(input: $input, start: $start);
+        $event += $this->capacityEntry(input: $input);
 
         return $event + $this->place(input: $input, online: $event['online']);
 
     }//end payload()
+
+    /**
+     * The title, campaign and start, with whether the event is online and its sign-up status.
+     *
+     * @param array<string, mixed> $input The dialog's fields.
+     * @param array<string, mixed> $fixed The title, campaign and start already read.
+     *
+     * @return array<string, mixed> The first fields of the payload.
+     */
+    private function basics(array $input, array $fixed): array
+    {
+        $fixed['online']       = self::flag(value: ($input['online'] ?? false));
+        $fixed['signupStatus'] = 'draft';
+        if (self::flag(value: ($input['openNow'] ?? true)) === true) {
+            $fixed['signupStatus'] = 'open';
+        }
+
+        return $fixed;
+
+    }//end basics()
+
+    /**
+     * The end of the event, when it has one.
+     *
+     * @param array<string, mixed> $input The dialog's fields.
+     * @param DateTimeImmutable    $start When the event starts.
+     *
+     * @return array<string, string> The `endAt` entry, or nothing.
+     *
+     * @throws InvalidArgumentException When the event ends before it starts.
+     */
+    private function ending(array $input, DateTimeImmutable $start): array
+    {
+        $end = $this->time(value: ($input['endAt'] ?? ''), label: 'end');
+        if ($end === null) {
+            return [];
+        }
+
+        if ($end <= $start) {
+            throw new InvalidArgumentException('The event must end after it starts.');
+        }
+
+        return ['endAt' => $end->format(DateTimeInterface::ATOM)];
+
+    }//end ending()
+
+    /**
+     * The capacity of the event, when the dialog set one.
+     *
+     * @param array<string, mixed> $input The dialog's fields.
+     *
+     * @return array<string, int> The `capacity` entry, or nothing.
+     */
+    private function capacityEntry(array $input): array
+    {
+        $capacity = self::capacity(value: ($input['capacity'] ?? ''));
+        if ($capacity === null) {
+            return [];
+        }
+
+        return ['capacity' => $capacity];
+
+    }//end capacityEntry()
 
     /**
      * Create the campaign's event as the caller.
