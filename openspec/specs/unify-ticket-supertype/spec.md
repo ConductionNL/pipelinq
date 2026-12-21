@@ -167,6 +167,7 @@ nothing SHALL be written. While a card is dragged, columns the lifecycle does no
 reachable. The type and channel columns SHALL be read-only.
 
 #### Scenario: Starting work on a new ticket
+@e2e exclude covered by tests/vitest/ticketsBoardView.spec.js 'writes a move the lifecycle allows' (vitest): dropping a card in status new on In progress patches the ticket with status in_progress
 
 - **GIVEN** a ticket in status `new`
 - **WHEN** the agent drops it on In progress

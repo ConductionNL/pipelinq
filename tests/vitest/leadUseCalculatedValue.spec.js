@@ -47,6 +47,7 @@ describe('the lead page', () => {
 			(entry) => entry.id === 'use-calculated-value',
 		)
 		expect(action).toMatchObject({
+			label: 'Use calculated value',
 			type: 'api-call',
 			method: 'PATCH',
 			payload: { value: '@object.calculatedValue' },

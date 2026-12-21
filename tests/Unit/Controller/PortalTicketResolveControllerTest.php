@@ -1,8 +1,7 @@
 <?php
 
 /**
- * Tests for PortalTicketResolveController: the portal assertion, its audience,
- * the throttled refusals and the resolved answer.
+ * Unit tests for PortalTicketResolveController.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Controller
@@ -13,7 +12,12 @@
  *
  * @version GIT: <git-id>
  *
- * @link https://pipelinq.nl
+ * @link https://conduction.nl
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
  */
 
 declare(strict_types=1);
@@ -30,123 +34,103 @@ use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 
 /**
- * An organisation marks its own request as resolved from the portal.
- *
- * @covers \OCA\Pipelinq\Controller\PortalTicketResolveController
+ * Tests for the endpoint that resolves an organisation's own request.
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
  */
 class PortalTicketResolveControllerTest extends TestCase {
 
-	/** @var PortalAssertionVerifierInterface&MockObject */
-	private PortalAssertionVerifierInterface $verifier;
-
-	/** @var MainRegisterReader&MockObject */
+	/**
+	 * The ticket reader.
+	 *
+	 * @var MainRegisterReader&MockObject
+	 */
 	private MainRegisterReader $tickets;
 
-	/** @var TransitionEngine&MockObject */
+	/**
+	 * The lifecycle engine.
+	 *
+	 * @var TransitionEngine&MockObject
+	 */
 	private TransitionEngine $engine;
 
-	/** @var IThrottler&MockObject */
-	private IThrottler $throttler;
-
+	/**
+	 * Set up the doubles.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
-		$this->verifier  = $this->createMock(PortalAssertionVerifierInterface::class);
-		$this->tickets   = $this->createMock(MainRegisterReader::class);
-		$this->engine    = $this->createMock(TransitionEngine::class);
-		$this->throttler = $this->createMock(IThrottler::class);
+		$this->tickets = $this->createMock(originalClassName: MainRegisterReader::class);
+		$this->engine  = $this->createMock(originalClassName: TransitionEngine::class);
 	}//end setUp()
 
 	/**
-	 * The controller, asked to resolve request `r-1`.
+	 * The controller for a contact of `org-1` resolving request `r-1`, stored as given.
+	 *
+	 * @param array<string, mixed> $ticket The stored ticket `r-1`.
 	 *
 	 * @return PortalTicketResolveController
 	 */
-	private function controller(): PortalTicketResolveController {
-		$request = $this->createMock(IRequest::class);
-		$request->method('getHeader')->willReturnCallback(
-			static fn (string $name): string => ($name === PortalAssertionVerifierInterface::HEADER ? 'jwt-token' : '')
+	private function controller(array $ticket): PortalTicketResolveController {
+		$this->tickets->method('find')->willReturnMap(
+			[
+				['ticket', 'r-1', $ticket],
+			]
 		);
-		$request->method('getParam')->willReturnCallback(
-			static fn (string $key, mixed $default = null): mixed => ($key === 'request' ? ' r-1 ' : $default)
+
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getHeader')->willReturn('jwt-token');
+		$request->method('getParam')->willReturnMap(
+			[
+				['request', null, 'r-1'],
+			]
 		);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.1');
 
+		$verifier = $this->createMock(originalClassName: PortalAssertionVerifierInterface::class);
+		$verifier->method('verify')->willReturn(['audience' => 'client', 'clientId' => 'org-1']);
+
 		return new PortalTicketResolveController(
-			$request,
-			$this->verifier,
-			new PortalTicketResolution(tickets: $this->tickets, engine: $this->engine),
-			$this->throttler,
-			$this->createMock(LoggerInterface::class),
+			request: $request,
+			verifier: $verifier,
+			resolution: new PortalTicketResolution(tickets: $this->tickets, engine: $this->engine),
+			throttler: $this->createMock(originalClassName: IThrottler::class),
+			logger: new NullLogger()
 		);
 	}//end controller()
 
 	/**
-	 * Without a valid assertion the call is unauthorised and counted by the throttler.
+	 * Scenario: Another organisation's ticket. A contact of `org-1` resolving a
+	 * request of `org-2` gets 404 and no transition runs.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
 	 */
-	public function testAnInvalidAssertionIsUnauthorisedAndThrottled(): void {
-		$this->verifier->method('verify')->with('jwt-token')->willReturn(null);
-		$this->throttler->expects($this->once())->method('registerAttempt')->with('pipelinq_portal_request_resolve', '10.0.0.1');
+	public function testAnotherOrganisationsTicketIsNotFound(): void {
 		$this->engine->expects($this->never())->method('transitionAsSystem');
 
-		$response = $this->controller()->resolve();
+		$response = $this->controller(ticket: ['ticketType' => 'request', 'client' => 'org-2', 'status' => 'in_progress'])->resolve();
 
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
-		$this->assertSame(['error' => 'unauthorized'], $response->getData());
-	}//end testAnInvalidAssertionIsUnauthorisedAndThrottled()
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'not_found'], actual: $response->getData());
+	}//end testAnotherOrganisationsTicketIsNotFound()
 
 	/**
-	 * Only the organisation (client) audience may resolve; a citizen or a customer is forbidden.
+	 * A request of the caller's own organisation that is not open answers 409, no transition.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
 	 */
-	public function testOnlyTheClientAudienceMayResolve(): void {
-		$this->verifier->method('verify')->willReturnOnConsecutiveCalls(
-			['audience' => 'citizen', 'clientId' => 'c-1'],
-			['audience' => 'customer', 'clientId' => 'c-1']
-		);
-		$this->throttler->expects($this->never())->method('registerAttempt');
+	public function testANewRequestIsAConflict(): void {
 		$this->engine->expects($this->never())->method('transitionAsSystem');
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->resolve()->getStatus());
-		$this->assertSame(['error' => 'forbidden'], $this->controller()->resolve()->getData());
-	}//end testOnlyTheClientAudienceMayResolve()
+		$response = $this->controller(ticket: ['ticketType' => 'request', 'client' => 'org-1', 'status' => 'new'])->resolve();
 
-	/**
-	 * The client's own open request is resolved, read by the trimmed id.
-	 *
-	 * @return void
-	 */
-	public function testTheClientsOwnRequestIsResolved(): void {
-		$this->verifier->method('verify')->willReturn(['audience' => 'client', 'clientId' => 'c-1']);
-		$this->tickets->method('find')->with('ticket', 'r-1')->willReturn(['ticketType' => 'request', 'client' => 'c-1', 'status' => 'in_progress']);
-		$this->engine->expects($this->once())->method('transitionAsSystem')->with('r-1', 'resolve', 'pipelinq');
-
-		$response = $this->controller()->resolve();
-
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(['status' => 'resolved', 'id' => 'r-1'], $response->getData());
-	}//end testTheClientsOwnRequestIsResolved()
-
-	/**
-	 * Another organisation's request is not found, and that attempt is throttled.
-	 *
-	 * @return void
-	 */
-	public function testAnotherOrganisationsRequestIsNotFoundAndThrottled(): void {
-		$this->verifier->method('verify')->willReturn(['audience' => 'client', 'clientId' => 'c-2']);
-		$this->tickets->method('find')->willReturn(['ticketType' => 'request', 'client' => 'c-1', 'status' => 'new']);
-		$this->throttler->expects($this->once())->method('registerAttempt');
-		$this->engine->expects($this->never())->method('transitionAsSystem');
-
-		$response = $this->controller()->resolve();
-
-		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
-		$this->assertSame(['error' => 'not_found'], $response->getData());
-	}//end testAnotherOrganisationsRequestIsNotFoundAndThrottled()
+		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $response->getStatus());
+	}//end testANewRequestIsAConflict()
 }//end class

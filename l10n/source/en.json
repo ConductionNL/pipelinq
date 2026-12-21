@@ -2534,7 +2534,6 @@
         "New": "New",
         "New AVG request": "New AVG request",
         "New Client": "New Client",
-        "New Lead": "New Lead",
         "New PIN (optional, 4–6 digits)": "New PIN (optional, 4–6 digits)",
         "New POS role": "New POS role",
         "New POS staff member": "New POS staff member",
@@ -11973,6 +11972,7 @@
         "Open lead count": "Open lead count",
         "Won lead count": "Won lead count",
         "Client since {@self.created|date} · {address}": "Client since {@self.created|date} · {address}",
+        "Client since {customerSince|longdate:year} · {address}": "Client since {customerSince|longdate:year} · {address}",
         "Parent category": "Parent category",
         "No parent (top level)": "No parent (top level)",
         "These products lose their category: {names}.": "These products lose their category: {names}.",
@@ -11992,6 +11992,7 @@
         "The name of the tool the record was imported from. Empty for a record made in Pipelinq.": "The name of the tool the record was imported from. Empty for a record made in Pipelinq.",
         "The record's key in the tool it was imported from, such as SALES-12. Together with the external system it identifies the source record, so a repeated import updates instead of duplicating.": "The record's key in the tool it was imported from, such as SALES-12. Together with the external system it identifies the source record, so a repeated import updates instead of duplicating.",
         "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".",
-        "Client since": "Client since"
+        "Client since": "Client since",
+        "New customer ticket": "New customer ticket"
     }
 }

@@ -173,6 +173,32 @@ class NotificationServiceTest extends TestCase {
 	}//end testNotificationSuppressedByUserSetting()
 
 	/**
+	 * Switching off "Lead & request assignments" reads the notify_assignments key for the assignee
+	 * and sends nothing, for a lead and for a request alike.
+	 *
+	 * @return void
+	 */
+	public function testSwitchedOffAssignmentsAreReadFromNotifyAssignments(): void {
+		$keys = [];
+		$this->config->method('getUserValue')->willReturnCallback(
+			static function (string $userId, string $appName, string $key, string $default = '') use (&$keys): string {
+				$keys[] = [$userId, $appName, $key];
+				return 'false';
+			}
+		);
+		$this->notificationManager->expects($this->never())->method('notify');
+
+		foreach (['lead', 'request'] as $type) {
+			$this->service->notifyAssignment(entityType: $type, title: 'Test', assigneeUserId: 'user2', objectId: '123', author: 'admin');
+		}
+
+		$this->assertSame(
+			expected: [['user2', 'pipelinq', 'notify_assignments'], ['user2', 'pipelinq', 'notify_assignments']],
+			actual: $keys
+		);
+	}//end testSwitchedOffAssignmentsAreReadFromNotifyAssignments()
+
+	/**
 	 * Test notifyStageChange skips self-notification.
 	 *
 	 * @return void
@@ -205,6 +231,51 @@ class NotificationServiceTest extends TestCase {
 			author: 'admin'
 		);
 	}//end testNotifyStatusChangeSkipsSelf()
+
+	/**
+	 * A status change the assignee made themselves notifies nobody, even with the category switched on.
+	 *
+	 * @return void
+	 */
+	public function testASelfStatusChangeNotifiesNobodyWithTheCategoryOn(): void {
+		$this->config->method('getUserValue')->willReturn('true');
+		$this->notificationManager->expects($this->never())->method('createNotification');
+		$this->notificationManager->expects($this->never())->method('notify');
+
+		$this->service->notifyStatusChange(
+			title: 'Storing waterleiding',
+			newStatus: 'completed',
+			assigneeUserId: 'jan',
+			objectId: '456',
+			author: 'jan'
+		);
+	}//end testASelfStatusChangeNotifiesNobodyWithTheCategoryOn()
+
+	/**
+	 * Control for the self-action rule: someone else's status change does notify the assignee.
+	 *
+	 * @return void
+	 */
+	public function testAnotherUsersStatusChangeNotifiesTheAssignee(): void {
+		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification->method('setApp')->willReturnSelf();
+		$notification->method('setUser')->willReturnSelf();
+		$notification->method('setDateTime')->willReturnSelf();
+		$notification->method('setObject')->willReturnSelf();
+		$notification->method('setSubject')->willReturnSelf();
+
+		$this->config->method('getUserValue')->willReturn('true');
+		$this->notificationManager->method('createNotification')->willReturn($notification);
+		$this->notificationManager->expects($this->once())->method('notify');
+
+		$this->service->notifyStatusChange(
+			title: 'Storing waterleiding',
+			newStatus: 'completed',
+			assigneeUserId: 'jan',
+			objectId: '456',
+			author: 'piet'
+		);
+	}//end testAnotherUsersStatusChangeNotifiesTheAssignee()
 
 	/**
 	 * Test notifyNoteAdded skips self-notification.
@@ -242,6 +313,7 @@ class NotificationServiceTest extends TestCase {
 		$this->notificationManager->method('createNotification')->willReturn($notification);
 		$this->notificationManager->expects($this->once())->method('notify');
 
+		$notification->expects($this->once())->method('setUser')->with('user2')->willReturnSelf();
 		$notification->expects($this->once())->method('setSubject')
 			->with(
 				'lead_lost',

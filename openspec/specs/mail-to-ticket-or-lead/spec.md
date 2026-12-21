@@ -65,6 +65,7 @@ their own Mail account only. When filing fails the connection SHALL stay and the
 failure SHALL be logged.
 
 #### Scenario: The mail and its attachment land on a new ticket
+@e2e exclude covered by ConnectedMailFilerTest::testFilesTheMessageAndItsAttachments (phpunit): filing the mail 'Vraag over mijn factuur' with factuur-2026-114.pdf adds 'Vraag over mijn factuur.eml' and the PDF to the object's files; renaming the .eml fails it.
 - **GIVEN** a mail with subject "Vraag over mijn factuur" and attachment `factuur-2026-114.pdf`
 - **WHEN** a ticket is created from it in pipelinq's dialog
 - **THEN** the ticket's files MUST hold `Vraag over mijn factuur.eml` and `factuur-2026-114.pdf`
@@ -76,11 +77,13 @@ failure SHALL be logged.
 - **AND** the panel MUST list the lead as connected
 
 #### Scenario: Another person's mail is not filed
+@e2e exclude covered by ConnectedMailReaderCoverageTest::testReadReturnsNullWhenMessageBelongsToAnotherAccount and ConnectedMailFilerTest::testFilesNothingItCannotRead (phpunit): a message outside the named account reads as null, and the filer files nothing for a mail it cannot read
 - **GIVEN** a mail link that names a Mail account of another user
 - **WHEN** it is added to a ticket
 - **THEN** nothing MUST be filed
 
 #### Scenario: Filing fails
+@e2e exclude covered by MailConnectedListenerTest::testAFailureDoesNotThrow and MailConnectedListenerTest::testANotFiledMailIsLoggedWithItsReason (phpunit): the listener runs after the ticket is saved; a filer that throws (mail unreadable, store refusing) or declines is logged and never thrown, so the saved mail connection stays
 - **GIVEN** Mail cannot be read or the file store refuses the file
 - **WHEN** a mail is connected to a ticket
 - **THEN** the ticket MUST stay connected to the mail

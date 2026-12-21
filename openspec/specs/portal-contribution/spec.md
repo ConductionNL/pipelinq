@@ -27,6 +27,7 @@ schema→scopeField→claim scoping map, and the internal-data exclusions
 pipelinq MUST expose exactly one portal contribution class at the convention FQCN `OCA\Pipelinq\Portal\PortalContributionProvider`. The class MUST be plain and dependency-free: no portaliq imports, no `implements` clause, no info.xml dependency, no constructor dependencies — portaliq duck-types it via `method_exists()`, and without portaliq installed the class MUST be inert (pipelinq behaves exactly as before). It MUST implement both `getAudiences(): array` (contract v2) and `getAudience(): string` (contract v1 fallback returning the primary audience).
 
 #### Scenario: Provider is discoverable and inert without portaliq
+@e2e exclude covered by PortalContributionProviderTest::testProviderIsPlainAndDependencyFree (phpunit): the provider sits at the convention FQCN, implements and extends nothing, builds without arguments and names no portaliq symbol
 
 - **WHEN** the class `OCA\Pipelinq\Portal\PortalContributionProvider` is constructed directly (no container, no portaliq)
 - **THEN** construction MUST succeed without any portaliq class being loadable
@@ -81,6 +82,7 @@ For a subject with `audience = 'customer'`, `getContribution()` MUST return a ma
 `getContribution()` MUST return `null` for any subject whose `audience` is not one pipelinq serves (including a missing audience key), and MUST branch only on server-derived subject data (`subjectRef`, `audience`, `organisation`, `trust`) — never on client-supplied input. The manifest MUST NOT contain `endpoint` actions in Wave 1.
 
 #### Scenario: Unknown audience yields null
+@e2e exclude covered by PortalContributionProviderTest::testUnknownAudienceYieldsNull (phpunit): asserts getContribution returns null for audience supplier, an empty subject, no audience key and an empty audience.
 
 - **WHEN** `getContribution()` is called with `audience` `'supplier'`, an empty subject, or no audience key
 - **THEN** it MUST return `null` in every case
@@ -107,6 +109,7 @@ For a subject with `audience = 'client'`, `getContribution()` MUST return a mani
 For a subject with `audience = 'customer'`, `getContribution()` MUST return a manifest whose collections include `booking` from the `pipelinq` register, scoped by `customerId` via `scopeClaim: "customerUid"` (the Nextcloud addressbook contact-UID identity space, NOT the pipelinq `contact` object UUID), gated at `minTrust: "substantial"`, with a `fields` whitelist of exactly `serviceId`, `startAt`, `endAt`, `status`, `notes`, `depositAmount`, `depositPaidAt`. The whitelist MUST NOT include `internalNotes`, `statusHistory`, `resourceAssignments`, cancellation-actor fields, or provenance/ops timestamps.
 
 #### Scenario: Customer booking is field-projected and trust-gated
+@e2e exclude covered by PortalContributionProviderTest::testCustomerBookingIsFieldProjected (phpunit): the customerBookings collection scopes on customerId and the customerUid claim, needs trust substantial, lists exactly the seven customer-facing fields and none of the staff-only ones; adding a staff field to the whitelist fails it.
 
 - **GIVEN** a resolved subject with `audience = 'customer'`
 - **WHEN** `getContribution($subject)` is called
@@ -129,6 +132,7 @@ Every field declared in a collection `fields` whitelist MUST exist as a property
 The app SHALL verify a portal assertion only with portaliq's dedicated `jwt_signing_secret`, read decrypted through `IAppConfig`. It SHALL NOT fall back to the Nextcloud instance `secret` or any other key. When portaliq's secret is empty or shorter than 16 characters, every assertion SHALL be refused.
 
 #### Scenario: Portaliq's secret is missing
+@e2e exclude covered by PortalAssertionVerifierTest::testNoFallbackToTheInstanceSecret (phpunit): with portaliq's secret empty or short, an assertion signed with the instance secret verifies to null.
 - GIVEN portaliq has no dedicated signing secret
 - WHEN a request arrives with an assertion signed with the Nextcloud instance secret
 - THEN the app refuses it as if it carried no assertion
@@ -140,11 +144,13 @@ Pipelinq MUST contribute to the `customer` audience a collection `myQuotes` of t
 The collection MUST declare `openedAtField: openedAt`, so portaliq writes the first moment the client opens a quote (portaliq's portal-contribution-contract requirement "A collection may record when its owner first opened a record") and the lead and quote pages read when the client opened it.
 
 #### Scenario: Ahmed accepts quote OFF-2026-0141 in Mijn Zuidwaard
+@e2e exclude covered by PortalQuoteAcceptanceTest::testTheClientsOwnSentQuoteIsAccepted (phpunit): the sent quote is saved with acceptedName, acceptedAt and the three statements, then the accept transition runs.
 - GIVEN Ahmed Benali's portal account names his client and quote OFF-2026-0141 is sent to him
 - WHEN he opens Offertes, opens the quote, ticks the three statements, types his name and chooses "Akkoord geven op deze offerte"
 - THEN the quote is accepted, with his name, the moment and the three statements, as board zuidwaard/PtQuoteAccept
 
 #### Scenario: Another client's quote stays out of reach
+@e2e exclude covered by PortalQuoteForeignClientTest::testAnotherClientsQuoteIsNotFoundAndNothingIsWritten (phpunit): a quote of another client answers 404 with no save and no transition.
 - GIVEN a quote whose client is someone else
 - WHEN its id is sent to the receiver under Ahmed's assertion
 - THEN the answer is 404 and nothing is written
@@ -200,6 +206,7 @@ a portal request and is stored on the reply; a refused file refuses the whole re
 anything is written.
 
 #### Scenario: Wilma replies to Kees with a photo
+@e2e exclude covered by PortalMessageReplyTest::testWilmaRepliesToKeesWithAPhoto (phpunit): the reply is saved as an inbound portal interaction on her client with her text, parentTicket msg-kees, assignee kees, status new and the photo id.
 
 - GIVEN Wilma Brands signed in to Mijn Zuidwaard and Kees's message about the installation
 - WHEN she replies "De meterkast is vrij" with a photo of the meter cupboard
@@ -207,6 +214,7 @@ anything is written.
 - AND it names Kees's message as its parent ticket, Kees as assignee and status new
 
 #### Scenario: another client's message
+@e2e exclude covered by PortalMessageReplyTest::testAnotherClientsMessageIsNotFound (phpunit): a message of another client answers not_found and nothing is saved or checked.
 
 - GIVEN a portal account whose `clientRef` is not the message's client
 - WHEN it sends a reply to that message
@@ -271,6 +279,7 @@ other client or customer collection SHALL project `priority`, and no client
 action SHALL accept it as a field.
 
 #### Scenario: A contact opens the organisation's tickets
+@e2e exclude covered by PortalContributionProviderTest::testOnlyTheOrganisationsRequestsShowTheirPriority (phpunit): clientRequests projects priority with value label high => Hoog and none of assignee, pipeline, stage, contact, notes.
 
 - **GIVEN** a request ticket of organisation `org-1` with priority `high`
 - **WHEN** a contact of `org-1` lists the organisation's tickets
@@ -278,6 +287,7 @@ action SHALL accept it as a field.
 - **AND** the row carries no `assignee`, `pipeline`, `stage`, `contact` or `notes`
 
 #### Scenario: A complaint keeps its priority back
+@e2e exclude covered by PortalContributionProviderTest::testOnlyTheOrganisationsRequestsShowTheirPriority (phpunit): every collection but clientRequests, clientComplaints included, projects no priority.
 
 - **GIVEN** a complaint ticket of organisation `org-1` with priority `urgent`
 - **WHEN** a contact of `org-1` lists the organisation's complaints
@@ -293,6 +303,7 @@ collection SHALL project `followerNames` and show it in the ticket card with
 the label "Volgers", and SHALL NOT project `followers` or `contact`.
 
 #### Scenario: Two people of the organisation follow a ticket
+@e2e exclude covered by TicketFollowerNamesListenerTest::testTheReporterAndTheFollowersAreNamed (phpunit): followerNames become Fatima el Idrissi then Bram Kok, each once.
 
 - **GIVEN** a request ticket of organisation `org-1` reported by contact "Fatima el Idrissi" of `org-1`
 - **WHEN** staff add contact "Bram Kok" of `org-1` to its followers
@@ -300,6 +311,7 @@ the label "Volgers", and SHALL NOT project `followers` or `contact`.
 - **AND** a contact of `org-1` who opens the ticket reads both names and no contact id
 
 #### Scenario: A contact of another organisation is never named
+@e2e exclude covered by TicketFollowerNamesListenerTest::testOnlyContactsOfTheTicketsOwnClientCount (phpunit): a follower of org-2 is left out of an org-1 ticket's followerNames.
 
 - **GIVEN** a request ticket of organisation `org-1`
 - **WHEN** a contact of `org-2` is added to its followers
@@ -316,6 +328,7 @@ not on file, as an example set or a web form writes it). The
 ticket card with the label "Gemeld door", and SHALL NOT project `contact`.
 
 #### Scenario: The ticket names who reported it
+@e2e exclude covered by TicketFollowerNamesListenerTest::testTheReporterAndTheFollowersAreNamed (phpunit): saving the ticket stores reporterName Fatima el Idrissi.
 
 - **GIVEN** a request ticket of organisation `org-1` reported by contact "Fatima el Idrissi" of `org-1`
 - **WHEN** the ticket is saved
@@ -323,6 +336,7 @@ ticket card with the label "Gemeld door", and SHALL NOT project `contact`.
 - **AND** a contact of `org-1` who opens the ticket reads "Gemeld door" with that name and no contact id
 
 #### Scenario: A reporter of another organisation is never named
+@e2e exclude covered by TicketFollowerNamesListenerTest::testAReporterOfAnotherClientIsNotNamed (phpunit): a reporting contact of another client writes no reporterName.
 
 - **GIVEN** a request ticket of organisation `org-1` whose `contact` belongs to `org-2`
 - **WHEN** the ticket is saved
@@ -345,6 +359,7 @@ render `user` (the portal draws the initials beside the name, board
 conduction/PtTickets), and SHALL NOT project `assignee`.
 
 #### Scenario: A handler picks up the ticket
+@e2e exclude covered by TicketHandlerNameListenerTest::testAnAssignedTicketKeepsTheFirstName (phpunit): assigning noor (Noor de Vries) stores handlerName Noor.
 
 - **GIVEN** a request ticket of organisation `org-1` without an assignee
 - **WHEN** it is assigned to user `noor` with display name "Noor de Vries"
@@ -352,6 +367,7 @@ conduction/PtTickets), and SHALL NOT project `assignee`.
 - **AND** a contact of `org-1` who opens the ticket reads "Noor" and never `noor`
 
 #### Scenario: A display name that is only the user id
+@e2e exclude covered by TicketHandlerNameListenerTest::testNoNameWithoutAPersonsName (phpunit): assignee bram whose display name is bram stores an empty handlerName.
 
 - **GIVEN** user `bram` whose display name is `bram`
 - **WHEN** a ticket is assigned to `bram`
@@ -383,6 +399,7 @@ the opened request's `statusChanges` as timeline entries, and SHALL NOT
 project `statusChanges`, `assignee` or `notes` (`priority` is projected on purpose: change client-request-priority).
 
 #### Scenario: A handler picks up an organisation's ticket
+@e2e exclude covered by TicketStatusChangesListenerTest::testAChangedStatusAppendsOnce (phpunit): new to in_progress leaves statusChanges holding both statuses with a moment and no actor.
 
 - **GIVEN** a request ticket of organisation `org-1` stored with status `new`
 - **WHEN** a handler sets its status to `in_progress`
@@ -390,6 +407,7 @@ project `statusChanges`, `assignee` or `notes` (`priority` is projected on purpo
 - **AND** a contact of `org-1` who opens the ticket reads "Ontvangen" and "In behandeling" in its timeline
 
 #### Scenario: A save that keeps the status
+@e2e exclude covered by TicketStatusChangesListenerTest::testNothingIsAddedWhenTheStatusDidNotChange (phpunit): a save with another title and the same status adds no entry.
 
 - **GIVEN** a request ticket with status `in_progress` as its last recorded status
 - **WHEN** the ticket is saved with another title
@@ -412,10 +430,19 @@ the opened request, stamp kind, channel and direction server-side and stamp
 - **AND** the conversation lists the handler's message and the reply
 
 #### Scenario: A reply aimed at another organisation's ticket
+@e2e exclude covered by RequestConversationTest::testAnotherClientsReplyIsLeftOut (phpunit): a reply of org-2 naming org-1's request as parentTicket is not in its messages.
 
 - **GIVEN** a contact of `org-2` files a reply naming `org-1`'s request as `parentTicket`
 - **WHEN** a contact of `org-1` opens that request
 - **THEN** the reply of `org-2` is not in its conversation
+
+#### Scenario: The conversation names who wrote
+@e2e exclude covered by RequestConversationTest::testTheConversationNamesTheReporterOrganisationAndTheHandler (phpunit): the opening carries reporterOrganisation, an answer the handler's first name.
+
+- **GIVEN** request T-2026-0871 of `org-1` reported by Fatima el Idrissi of Gemeente Zuiddrecht and handled by Jules, with an answer and no `portalSender`
+- **WHEN** a contact of `org-1` opens that request
+- **THEN** the opening message carries `senderName` "Fatima el Idrissi" and `senderOrganisation` "Gemeente Zuiddrecht"
+- **AND** the answer carries `senderName` "Jules" (the handler's first name, never a user id); a `portalSender` the handler chose wins over it
 
 ### Requirement: An organisation reads how far the agreed term of its request has run
 
@@ -427,6 +454,7 @@ without an SLA policy or a dated target. The `clientRequests` collection SHALL
 project `agreement` and SHALL NOT project `slaStatus`.
 
 #### Scenario: The ticket waits on the customer
+@e2e exclude covered by TicketAgreementListenerTest::testAPausedTicketKeepsTheResolutionSummary (phpunit): a paused ticket stores agreement {resolution, P2D, 55, paused true, on-track} without the policy id or breach ids.
 
 - **GIVEN** a request ticket of organisation `org-1` under a policy with a resolution target of `P2D`, 55% consumed
 - **WHEN** it is paused because it waits on the customer and is saved
@@ -434,6 +462,7 @@ project `agreement` and SHALL NOT project `slaStatus`.
 - **AND** a contact of `org-1` reads that summary and never the policy id or breach events
 
 #### Scenario: No policy applies
+@e2e exclude covered by TicketAgreementListenerTest::testLosingThePolicyClearsTheSummary (phpunit): a ticket without an SLA envelope is saved with an empty agreement.
 
 - **GIVEN** a request ticket without an SLA policy
 - **WHEN** it is saved
@@ -450,18 +479,21 @@ that does not exist, and 409 for a request in any other status, and SHALL
 write no ticket field the client sends.
 
 #### Scenario: A contact resolves a ticket that is being handled
+@e2e exclude covered by PortalTicketResolutionTest::testARequestInProgressResolves (phpunit): an in_progress request of the caller runs the resolve transition and reads resolved.
 
 - **GIVEN** a request ticket of organisation `org-1` with status `in_progress`
 - **WHEN** a contact of `org-1` presses "Zet op opgelost"
 - **THEN** the ticket moves through the `resolve` transition to `resolved`
 
 #### Scenario: A ticket waiting for the customer
+@e2e exclude covered by PortalTicketResolutionTest::testARequestWaitingForTheCustomerResumesFirst (phpunit): an awaiting_customer request runs resume, then resolve.
 
 - **GIVEN** a request ticket of organisation `org-1` with status `awaiting_customer`
 - **WHEN** a contact of `org-1` resolves it
 - **THEN** the ticket moves through `resume` and then `resolve`
 
 #### Scenario: Another organisation's ticket
+@e2e exclude covered by PortalTicketResolveControllerTest::testAnotherOrganisationsTicketIsNotFound (phpunit): resolving an org-2 request as org-1 answers 404 and no transition runs.
 
 - **GIVEN** a request ticket of organisation `org-2`
 - **WHEN** a contact of `org-1` resolves it
@@ -474,12 +506,14 @@ survey response whose `linkedEntityId` is the ticket. It SHALL copy no answers,
 NPS score, verbatim or contact. The `clientRequests` collection SHALL project it.
 
 #### Scenario: The customer rates a resolved ticket
+@e2e exclude covered by TicketSatisfactionListenerTest::testTheDeferredWorkWritesTheRatingOnTheTicket (phpunit): the queued rating is saved on the ticket as satisfaction 4.8.
 
 - **GIVEN** resolved ticket `t-1` without `satisfaction`
 - **WHEN** a survey response with `linkedEntityId` `t-1` and `averageRating` 4.8 is created
 - **THEN** `t-1`'s `satisfaction` is 4.8
 
 #### Scenario: A response without a rating changes nothing
+@e2e exclude covered by TicketSatisfactionListenerTest::testAResponseWithoutARatingOrRecordOrOutOfScaleIsLeftAlone (phpunit): a response with only a verbatim answer queues no write to the ticket.
 
 - **GIVEN** ticket `t-1` with `satisfaction` 4
 - **WHEN** a survey response about `t-1` with only a verbatim answer is created
@@ -493,6 +527,7 @@ updated on every save: kind `environment` from the stackiq environment in
 environment of the ticket's own `client`. `relations` SHALL hold no uuid.
 
 #### Scenario: A ticket about an app in the client's environment
+@e2e exclude covered by TicketRelationsListenerTest::testTheAppInTheClientsEnvironmentIsNamed (phpunit): relations hold environment, OpenCatalogi 2.4.0, zuiddrecht.conduction.cloud.
 
 - **GIVEN** a request ticket of organisation `org-1` in category "OpenCatalogi"
 - **AND** its environment is `org-1`'s environment on host "zuiddrecht.conduction.cloud" with OpenCatalogi 2.4.0 installed
@@ -500,6 +535,7 @@ environment of the ticket's own `client`. `relations` SHALL hold no uuid.
 - **THEN** its `relations` hold kind `environment`, title "OpenCatalogi 2.4.0", detail "zuiddrecht.conduction.cloud"
 
 #### Scenario: An environment of another organisation is never named
+@e2e exclude covered by TicketRelationsListenerTest::testOnlyTheTicketsOwnClientsEnvironmentCounts (phpunit): an org-2 environment on an org-1 ticket leaves relations empty.
 
 - **GIVEN** a request ticket of organisation `org-1`
 - **WHEN** its environment is set to an environment of `org-2`
@@ -515,18 +551,21 @@ client: its `counterpartyReference` is the client's `contactsUid` or an
 address book URI ending in it.
 
 #### Scenario: The ticket's agreement
+@e2e exclude covered by TicketRelationsListenerTest::testTheCustomerContractIsTheAgreement (phpunit): relations hold agreement, SLA Plus 2026, C-2026-007.
 
 - **GIVEN** a request ticket of organisation `org-1` governed by the active customer contract "SLA Plus 2026", number C-2026-007
 - **WHEN** the ticket is saved
 - **THEN** its `relations` hold kind `agreement`, title "SLA Plus 2026", detail "C-2026-007"
 
 #### Scenario: A supplier's contract is never named
+@e2e exclude covered by TicketRelationsListenerTest::testOnlyALiveCustomerContractCounts (phpunit): an inbound contract writes no agreement relation.
 
 - **GIVEN** a request ticket whose `contract` is an inbound contract
 - **WHEN** the ticket is saved
 - **THEN** its `relations` hold no entry of kind `agreement`
 
 #### Scenario: Another organisation's contract is never named
+@e2e exclude covered by TicketRelationsListenerTest::testOnlyALiveCustomerContractCounts (phpunit): a customer contract whose counterparty is another client's contact writes no agreement relation.
 
 - **GIVEN** a request ticket of organisation `org-1`
 - **WHEN** its `contract` is a customer contract whose counterparty is `org-2`'s address book contact
@@ -547,8 +586,10 @@ The `clientRequests` collection SHALL project `relations` with the label
 
 The `clientOrganisation` collection SHALL project `portalTeam`, the client-safe list of people
 the client's portal shows (board conduction/PtHome "Je team bij Conduction"): each entry a
-`name`, a `role` as the client reads it and one action (`actionLabel`, `actionHref`). It
-SHALL NOT project `accountOwner` or any other back-office field.
+`name`, a `role` as the client reads it and one action (`actionLabel`, `actionHref`). Beside
+`name`, `address` and `email` it SHALL project `website`, the client's own domain (board
+conduction/PtTeam "Organisatie" card). It SHALL NOT project `accountOwner` or any other
+back-office field.
 
 #### Scenario: A contact opens the overview
 

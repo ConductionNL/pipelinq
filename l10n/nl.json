@@ -115,6 +115,7 @@
         "Name": "Naam",
         "Name is required": "Naam is verplicht",
         "New": "Nieuw",
+        "New lead": "Nieuwe lead",
         "None, I will set this up myself": "Geen, ik richt dit zelf in",
         "Notes & comments": "Notities & opmerkingen",
         "Nothing is seeded. You start with an empty app and add your own data.": "Er wordt niets klaargezet. Je begint met een lege app en voegt zelf gegevens toe.",
@@ -697,6 +698,7 @@
         "Quote %1$s accepted for %2$s": "Offerte %1$s geaccepteerd voor %2$s",
         "Quote {title} accepted for %1$s": "Offerte {title} geaccepteerd voor %1$s",
         "This quote has already been converted": "Deze offerte is al omgezet",
-        "Recipient": "Ontvanger"
+        "Recipient": "Ontvanger",
+        "New customer ticket": "Nieuw klantticket"
     }
 }

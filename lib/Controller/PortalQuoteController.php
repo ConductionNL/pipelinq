@@ -58,11 +58,12 @@ class PortalQuoteController extends Controller {
 	public const AUDIENCES = ['customer', 'client'];
 
 	/**
-	 * The claim portaliq signs the client reference into (the action's `scopeClaim`).
+	 * The claim portaliq signs the client reference into (the action's `scopeClaim`):
+	 * pipelinq's one client claim, the one portaliq's client link writes.
 	 *
 	 * @var string
 	 */
-	public const CLIENT_CLAIM = 'clientRef';
+	public const CLIENT_CLAIM = 'clientId';
 
 	/**
 	 * Brute-force throttler action for rejected assertions and foreign quotes.

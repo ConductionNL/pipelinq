@@ -228,4 +228,28 @@ class BusinessHoursCalculatorTest extends TestCase {
 			$end->format(DateTimeImmutable::ATOM)
 		);
 	}//end testACalendarWithNoOpenDayStopsAtItsBound()
+	/**
+	 * Scenario "24x7 calendar ignores holidays and business hours": P1D from
+	 * 2026-04-26 18:00 ends exactly one day later, Koningsdag notwithstanding.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
+	 */
+	public function test24x7IgnoresHolidaysAndTheWorkingWindow(): void {
+		$holidays = $this->createMock(HolidayCalendarService::class);
+		$holidays->method('isHoliday')->willReturnCallback(
+			static fn (string $cal, $date): bool => $date->format('Y-m-d') === '2026-04-27'
+		);
+		$calc = new BusinessHoursCalculator($holidays, $this->appConfig, $this->createMock(LoggerInterface::class));
+
+		$end = $calc->addDuration(
+			BusinessHoursCalculator::CALENDAR_24X7,
+			new DateTimeImmutable('2026-04-26T18:00:00Z'),
+			new DateInterval('P1D'),
+			'nl-feestdagen-rijksoverheid'
+		);
+
+		$this->assertSame('2026-04-27T18:00:00+00:00', $end->format(DateTimeImmutable::ATOM));
+	}//end test24x7IgnoresHolidaysAndTheWorkingWindow()
 }//end class

@@ -285,4 +285,61 @@ class NoteEventServiceTest extends TestCase {
 		$service = $this->serviceWithResolvedSettings($container, $activityService);
 		$service->triggerNoteEvents(objectType: 'pipelinq_lead', objectId: 'lead-9');
 	}//end testUnnormalisableEntityPublishesNothing()
+
+	/**
+	 * A note on an assigned lead publishes the activity and notifies the assignee.
+	 *
+	 * @return void
+	 */
+	public function testANoteOnAnAssignedLeadPublishesActivityAndNotifiesTheAssignee(): void {
+		$objectService = new class {
+			/**
+			 * Return the lead the note belongs to.
+			 *
+			 * @param string                $id      The object id.
+			 * @param ObjectFindOptions|null $options The find options.
+			 *
+			 * @return array The stub lead.
+			 */
+			public function find(string $id, ?ObjectFindOptions $options = null): array {
+				return ['title' => 'Acme deal', 'assignee' => 'sales-rep-1'];
+			}
+		};
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturn($objectService);
+
+		$activityService = $this->createMock(originalClassName: ActivityService::class);
+		$activityService->expects($this->once())->method('publishNoteAdded')->with(
+			entityType: 'lead',
+			entityTitle: 'Acme deal',
+			objectId: 'lead-7',
+			affectedUser: 'sales-rep-1'
+		);
+
+		$notificationService = $this->createMock(originalClassName: NotificationService::class);
+		$notificationService->expects($this->once())->method('notifyNoteAdded')->with(
+			entityType: 'lead',
+			entityTitle: 'Acme deal',
+			assigneeUserId: 'sales-rep-1',
+			objectId: 'lead-7',
+			author: 'alice'
+		);
+
+		$user = $this->createMock(originalClassName: \OCP\IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession->method('getUser')->willReturn($user);
+		$settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$settingsService->method('getSettings')->willReturn(['register' => 'pipelinq', 'lead_schema' => 'lead']);
+
+		$service = new NoteEventService(
+			notificationService: $notificationService,
+			activityService: $activityService,
+			settingsService: $settingsService,
+			userSession: $userSession,
+			container: $container,
+			logger: $this->logger,
+		);
+		$service->triggerNoteEvents(objectType: 'pipelinq_lead', objectId: 'lead-7');
+	}//end testANoteOnAnAssignedLeadPublishesActivityAndNotifiesTheAssignee()
 }//end class

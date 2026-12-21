@@ -45,18 +45,22 @@ per ADR-031 — the stage's base probability is already denormalised onto the
 introduced.
 
 #### Scenario: Fresh lead keeps full probability
+@e2e exclude covered by tests/vitest/leadWinProbabilityBands.spec.js 'reads the spec examples: 60% after 3 days is 60, 60% after 45 days is 30, 80% after 90 days is 20' (vitest): the register's winProbability expression gives 60 for probability 60 untouched 3 days
 - **WHEN** a lead with `probability: 60` was last updated 3 days ago
 - **THEN** its `winProbability` reads 60
 
 #### Scenario: Stalled lead cools
+@e2e exclude covered by tests/vitest/leadWinProbabilityBands.spec.js 'reads the spec examples: 60% after 3 days is 60, 60% after 45 days is 30, 80% after 90 days is 20' (vitest): the register's winProbability expression gives 30 for probability 60 untouched 45 days
 - **WHEN** a lead with `probability: 60` has not been touched for 45 days
 - **THEN** its `winProbability` reads 30 (50% band)
 
 #### Scenario: Long-cold lead reads a quarter
+@e2e exclude covered by tests/vitest/leadWinProbabilityBands.spec.js 'reads the spec examples: 60% after 3 days is 60, 60% after 45 days is 30, 80% after 90 days is 20' (vitest): the register's winProbability expression gives 20 for probability 80 untouched 90 days
 - **WHEN** a lead with `probability: 80` has not been touched for 90 days
 - **THEN** its `winProbability` reads 20 (25% band)
 
 #### Scenario: Zero probability stays zero
+@e2e exclude covered by tests/vitest/leadWinProbabilityBands.spec.js 'keeps a zero probability at zero however old the lead is' (vitest): the register's winProbability expression gives 0 for probability 0 at 0 and at 90 days
 - **WHEN** a lead has `probability: 0`
 - **THEN** `winProbability` reads 0 regardless of age
 
@@ -78,6 +82,7 @@ The win probability SHALL be visible to a salesperson on the `Leads` index, on t
 - **THEN** its card shows a win chance of 30%
 
 #### Scenario: The lead score is not called win chance
+@e2e exclude covered by tests/vitest/leadWinProbabilitySurfaces.spec.js 'does not call the lead score win chance' (vitest): the Leads index labels qualificationScore Score, and any Win chance column reads winProbability
 - **WHEN** a user views the `Leads` index
 - **THEN** no column labelled "Win chance" shows `qualificationScore`
 

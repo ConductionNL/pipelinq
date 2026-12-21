@@ -21,6 +21,7 @@ For every KPI on the commercial and operational overviews, the system SHALL comp
 - THEN the tile shows a decrease of 20%, marked as good
 
 #### Scenario: No earlier data
+@e2e exclude covered by tests/vitest/commercialTilesComparison.spec.js 'declare a good direction and the no-earlier-period text' (vitest): every commercial tile declares 'No earlier period to compare with' for a period without an earlier one
 - GIVEN an instance that started using pipelinq two weeks ago
 - WHEN a user picks period Month
 - THEN each tile shows its value and the line "No earlier period to compare with"
@@ -36,11 +37,13 @@ An export job SHALL support a `mail` delivery next to its warehouse destinations
 - AND the job's run list shows the run as delivered
 
 #### Scenario: A recipient may read fewer rows
+@e2e exclude covered by ReportMailRunTest::testEachRecipientGetsTheRowsTheyMayRead (phpunit): each recipient's report is read as that user and their mail carries only the rows that user may read, the previous user restored after; not switching to the recipient fails it.
 - GIVEN a recipient who may only read tickets of their own team
 - WHEN the report is sent
 - THEN that recipient's attachment holds only their team's tickets
 
 #### Scenario: Mail is not configured
+@e2e exclude covered by ReportMailRunTest::testARunWithoutASingleSentMailFails (phpunit): when every send is refused the run is recorded as failed with the reason per recipient, and the job's owner gets the export_mail_delivery_failed Nextcloud notification
 - GIVEN the instance has no working mail server
 - WHEN a mail delivery is due
 - THEN the run is recorded as failed with the reason, and the job's owner gets a Nextcloud notification

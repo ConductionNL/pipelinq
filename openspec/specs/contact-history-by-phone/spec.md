@@ -22,6 +22,7 @@ read, newest first, each linking to its record.
 
 #### Scenario: A first-time caller
 
+@e2e exclude covered by tests/vitest/newContactIntakeHistory.spec.js 'says there are no earlier contacts for a first-time caller' (vitest): with no earlier tickets or moments the intake screen reads 'There are no earlier contacts from this number.'
 - GIVEN no ticket or contact moment with the caller's number
 - WHEN the number calls
 - THEN the intake screen says there are no earlier contacts from this number

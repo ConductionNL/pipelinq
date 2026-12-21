@@ -35,6 +35,7 @@ Connecting an account SHALL start OpenRegister's OAuth2 connect flow and SHALL s
 - **WHEN** its owner reconnects it
 - **THEN** the broker SHALL be asked to re-authorise the existing credential id rather than mint a new one
 - **AND** the account's credential reference SHALL be unchanged afterwards
+@e2e exclude covered by SocialAccountServiceTest::testReconnectReauthorisesTheSameCredentialInPlace (phpunit): the connect request carries credentialId cred-9 and the stored credentialRef is still cred-9 (mutation-checked on the id mapping)
 
 
 #### Scenario: Revoking an account keeps what it already published
@@ -43,6 +44,7 @@ Connecting an account SHALL start OpenRegister's OAuth2 connect flow and SHALL s
 - **WHEN** its owner revokes the connection
 - **THEN** the account SHALL be `disabled` with an empty credential reference and SHALL no longer be selectable in the composer
 - **AND** both publications SHALL still exist and still name the account
+@e2e exclude covered by SocialAccountServiceTest::testRevokeClearsTheReferenceAndKeepsThePublications (phpunit): status disabled, empty credentialRef, inactive, and the publication row still names acc-1; the test seeds one publication, not two (mutation-checked on the cleared reference)
 
 
 ### Requirement: A Personal Account Belongs to the Person Who Connected It
@@ -50,6 +52,7 @@ Connecting an account SHALL start OpenRegister's OAuth2 connect flow and SHALL s
 A `person` account SHALL record the Nextcloud user who connected it in `ownerUserId`, stamped from the session and never taken from a request body. Only that user or an administrator SHALL publish as them, ask them to share, reconnect or revoke. An `organisation` account SHALL be reachable by any user who may use the marketing section. The publishing job SHALL assert the account's owner to the broker rather than borrow a session (ADR-099).
 
 #### Scenario: A colleague cannot publish as another colleague
+@e2e exclude covered by SocialAccountServiceTest::testAnotherUserMayNotActOnAPersonalAccount, SocialAccountServiceTest::testEveryConnectRequestShape and SocialPostServiceTest::testARetryIsRefusedWithoutItsPublicationAccountRightsOrPost (phpunit): a non-admin colleague is refused revoking ruben's personal account, connecting or attaching a credential to another's personal account ('You may not connect this account.'), and publishing to it ('You may not publish to this account.') with no network request made
 
 - **GIVEN** a personal account owned by `ruben`
 - **WHEN** `marieke`, who is not an administrator, tries to publish to it, reconnect it or revoke it
@@ -58,6 +61,7 @@ A `person` account SHALL record the Nextcloud user who connected it in `ownerUse
 
 
 #### Scenario: An administrator may act on any account
+@e2e exclude covered by SocialAccountServiceTest::testAnAdministratorMayActOnAnyAccount (phpunit): mayActOn answers true for an admin on a personal account owned by someone else
 
 - **GIVEN** a personal account owned by `ruben`
 - **WHEN** an administrator revokes it
@@ -78,6 +82,7 @@ A `person` account SHALL record the Nextcloud user who connected it in `ownerUse
 Each network SHALL declare its own readiness. A network whose developer application has not been filed, or whose account has no credential reference, SHALL report `not_configured` with a reason naming what is missing. Connecting such a network SHALL be refused with that reason, and publishing to it SHALL record a publication whose failure code is `not_configured`. A network the broker ships as a preview SHALL report `preview`, SHALL still be publishable, and SHALL carry a reason saying what is incomplete upstream.
 
 #### Scenario: An unconfigured network refuses the connect with a named reason
+@e2e exclude covered by SocialAccountServiceTest::testAnUnfiledNetworkRefusesTheConnectWithAReason (phpunit): connecting a threads account answers an error naming Threads and leaves the account not_configured, not pending.
 
 - **WHEN** a marketer tries to connect an account on a network with no developer application filed
 - **THEN** the connect SHALL be refused
@@ -91,6 +96,7 @@ Each network SHALL declare its own readiness. A network whose developer applicat
 - **WHEN** the publishing job runs
 - **THEN** the publication SHALL be `failed` with failure code `not_configured` and a readable reason
 - **AND** no request SHALL have been made to the broker
+@e2e exclude covered by SocialPostServiceTest::testAnUnconfiguredNetworkFailsTypedWithoutCallingTheBroker (phpunit): the publication is failed with code not_configured and a non-empty reason, and no request was recorded (mutation-checked on the reason)
 
 
 #### Scenario: The accounts page shows what each account's status means

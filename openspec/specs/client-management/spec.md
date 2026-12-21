@@ -477,6 +477,7 @@ The system MUST sync client data with Nextcloud's built-in Contacts app via `OCP
 - AND the user SHOULD be able to import contact data from the match
 
 #### Scenario: Create Nextcloud contact from client
+@e2e exclude covered by ClientToContactsSyncScenarioTest::testClientSyncCreatesVcardAndStoresUidOnClient (phpunit): syncToContacts sends FN, EMAIL and TEL to IAddressBook::createOrUpdate() and saves the returned UID as contactsUid on the client; testLinkedClientUpdatePropagatesToItsCard updates the linked card by UID and URI.
 
 - GIVEN a Pipelinq client "Gemeente Utrecht" with email "info@utrecht.nl" and telephone "+31 30 286 0000" and no linked Nextcloud contact
 - WHEN the user chooses to sync the client to Nextcloud Contacts
@@ -1313,6 +1314,7 @@ Every property that holds a Nextcloud user id SHALL declare `format: user`. Beca
 - THEN a searchable list of Nextcloud users SHALL open instead of a text box
 
 #### Scenario: A new client is written to in my language
+@e2e exclude covered by tests/vitest/clientFormBehaviour.spec.js 'loads the languages and preselects the user language for a new client' (vitest): ClientForm for a new client preselects the user's language from the correspondence languages; 'does not preselect a language for an existing client' is the control
 
 - GIVEN a user whose language is Dutch on an instance that writes Dutch
 - WHEN the user opens Create client
@@ -1324,6 +1326,7 @@ Every property that holds a Nextcloud user id SHALL declare `format: user`. Beca
 The forms SHALL show `correspondenceLanguage` and hide `language`. The repair step `NormalisePartyFormFields` SHALL copy a party's `language` into an empty `correspondenceLanguage` and SHALL never overwrite a set one. `client.industry` SHALL be a list of strings; the same repair step SHALL wrap a stored string into a one-item list. A segment rule `industry equals X` SHALL match a client whose industry list contains X.
 
 #### Scenario: A stated language survives
+@e2e exclude covered by NormalisePartyFormFieldsTest::testAStatedLanguageIsCopied (phpunit): a party with language nl and no correspondenceLanguage is patched with correspondenceLanguage nl; a set correspondence language is never overwritten (testASetCorrespondenceLanguageWins).
 
 - GIVEN a client with `language: nl` and no correspondence language
 - WHEN the repair step runs
@@ -1331,6 +1334,7 @@ The forms SHALL show `correspondenceLanguage` and hide `language`. The repair st
 
 
 #### Scenario: An industry string becomes a list
+@e2e exclude covered by NormalisePartyFormFieldsTest::testAnIndustryStringBecomesAList (phpunit): a client with industry Retail is patched to the list [Retail], an empty string becomes an empty list; the run saves only parties that need it (testTheRunSavesOnlyPartiesThatNeedIt).
 
 - GIVEN a client with `industry: "Retail"`
 - WHEN the repair step runs
@@ -1442,6 +1446,7 @@ A user with the CRM capability MUST be able to select organisations and get, per
 - AND "5 velden invullen" writes only the ticked fields
 
 #### Scenario: an organisation the KvK does not know
+@e2e exclude covered by OrganisationEnrichmentServiceTest::testAnOrganisationWithoutAnExactMatchIsNotFound (phpunit): a client name with no exact KvK match yields no proposal and is listed in notFound; dropping the notFound entry fails it.
 
 - WHEN the KvK has no company with that exact name
 - THEN the dialog names it as not found and proposes nothing for it
@@ -1603,6 +1608,7 @@ The system SHALL let a user search an international company register by name and
 - AND Create organisation makes an organisation client with the registered name, address, place, country and registration number, and opens its page, where the user can change them
 
 #### Scenario: A search the register cannot take is refused
+@e2e exclude covered by ProspectAbroadRefusalReasonTest::testARefusedSearchNamesItsReasonAndAsksNothing (phpunit): no name, NL or an uncovered country answers 400 with the reason as message and search() is never called.
 
 - GIVEN a user on the Prospects page
 - WHEN they search without a name, or for a country the search does not cover (the Netherlands is looked up in the KVK)
@@ -1656,6 +1662,7 @@ The admin page MUST offer an "Eigen klantvelden" section after Relatietypen list
 - **THEN** the save is refused with "The client schema already has a field with this name." and the schema is unchanged
 
 #### Scenario: A re-import keeps the fields
+@e2e exclude covered by ConfigFileLoaderServiceTest::testTheStoredClientFieldsSurviveAnImport (phpunit): loading the register config merges the stored contractnummer field into the client schema properties.
 
 - **GIVEN** a stored field "Contractnummer"
 - **WHEN** the register is imported again after an update

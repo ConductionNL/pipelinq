@@ -111,6 +111,7 @@ When an erasure request (AVG art. 17) for a client is carried out, pipelinq SHAL
 - THEN that booking is left untouched and the summary reports it as held
 
 #### Scenario: A dry run
+@e2e exclude covered by tests/Unit/Service/WebForm/HeldObjectDrainTest.php::testDryRunWritesNothing (phpunit)
 - GIVEN an administrator previews the erasure
 - WHEN the dry run completes
 - THEN it reports the number of records it would erase and hold, and nothing has changed

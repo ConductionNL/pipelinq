@@ -2470,7 +2470,6 @@ OC.L10N.register(
         "New": "Nieuw",
         "New AVG request": "Nieuw AVG-verzoek",
         "New Client": "Nieuwe klant",
-        "New Lead": "Nieuwe lead",
         "New PIN (optional, 4–6 digits)": "Nieuwe PIN (optioneel, 4–6 cijfers)",
         "New POS role": "Nieuwe POS-rol",
         "New POS staff member": "Nieuwe POS-medewerker",
@@ -11543,6 +11542,7 @@ OC.L10N.register(
         "Open lead count": "Aantal open leads",
         "Won lead count": "Aantal gewonnen leads",
         "Client since {@self.created|date} · {address}": "Klant sinds {@self.created|date} · {address}",
+        "Client since {customerSince|longdate:year} · {address}": "Klant sinds {customerSince|longdate:year} · {address}",
         "Parent category": "Bovenliggende categorie",
         "No parent (top level)": "Geen (hoofdcategorie)",
         "These products lose their category: {names}.": "Deze producten verliezen hun categorie: {names}.",
@@ -11562,7 +11562,8 @@ OC.L10N.register(
         "The name of the tool the record was imported from. Empty for a record made in Pipelinq.": "De naam van de tool waaruit het record is geïmporteerd. Leeg voor een record dat in Pipelinq is gemaakt.",
         "The record's key in the tool it was imported from, such as SALES-12. Together with the external system it identifies the source record, so a repeated import updates instead of duplicating.": "De sleutel van het record in de tool waaruit het is geïmporteerd, zoals SALES-12. Samen met het externe systeem identificeert deze het bronrecord, zodat een herhaalde import bijwerkt in plaats van dubbel aan te maken.",
         "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "De datum waarop deze organisatie klant werd. Een klantportaal schrijft het als \"klant sinds 2024\".",
-        "Client since": "Klant sinds"
+        "Client since": "Klant sinds",
+        "New customer ticket": "Nieuw klantticket"
     },
     "nplurals=2; plural=(n != 1);"
 )

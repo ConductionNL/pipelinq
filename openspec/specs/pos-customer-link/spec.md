@@ -80,6 +80,7 @@ The system SHALL store the selected customer on the transaction when it is saved
 **Summary**: When a customer is selected, the transaction is linked to that contact's UUID.
 
 #### Scenario: Attach Customer on Save
+@e2e exclude covered by PosCustomerLinkServiceTest::testAttachWritesCustomerAndConsent (phpunit): attachCustomer saves the draft transaction with customer = the picked contact and marketingConsent = the checkbox value, and answers those fields
 
 **GIVEN** a customer has been selected in the checkout modal  
 **WHEN** the transaction is saved (Checkout button clicked)  

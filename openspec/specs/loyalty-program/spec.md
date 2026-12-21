@@ -27,6 +27,7 @@ concept to actief MUST trigger validation of rules and redemption options for co
 - AND MUST write an audit record with activation timestamp and user ID
 
 #### Scenario: Programme with missing rules rejects activation (REQ-LOY-001-02)
+@e2e exclude covered by LoyaltyProgrammeActivationRefusalTest::testAProgrammeWithoutRulesIsRefusedAndStaysDraft (phpunit): activation without points rules throws 'Cannot activate: no points rules configured' and saves nothing
 
 - GIVEN a programme with status "concept"
 - AND no PointsRule defined
@@ -35,6 +36,7 @@ concept to actief MUST trigger validation of rules and redemption options for co
 - AND status MUST remain "concept"
 
 #### Scenario: Programme with invalid date range rejects activation (REQ-LOY-001-03)
+@e2e exclude covered by LoyaltyProgrammeActivationRefusalTest::testAnEndDateBeforeTheStartDateIsRefused (phpunit): an end date before the start date throws 'Cannot activate: einddatum must be after startdatum' and saves nothing
 
 - GIVEN a programme with startdatum "2026-06-01" and einddatum "2026-01-01"
 - WHEN activation is attempted
@@ -50,6 +52,7 @@ highest-priority match wins (non-cumulative). Credits MUST be immutable ledger e
 **Files**: `pipelinq/app/Service/PointsLedgerService.php`, `openconnector/pos-transaction-core` trigger
 
 #### Scenario: Standard purchase awards points (REQ-LOY-002-01)
+@e2e exclude covered by LoyaltyEngineCreditGoldenTest::testGolden, PointsLedgerServiceTest::testACredit and PointsRuleEngineTest::testCalculatePointsPercentageFormula (phpunit): a POS purchase is credited to the ledger and a loyalty.points.credited event is dispatched; the credit entry raises balance and lifetime points under the account lock; 45.50 EUR gives 45 points
 
 - GIVEN a customer "Anna Jansen" with an active account in programme "Premium Rewards"
 - AND the programme has rule "purchase" with formula 1 point per EUR
@@ -60,6 +63,7 @@ highest-priority match wins (non-cumulative). Credits MUST be immutable ledger e
 - AND a CloudEvent MUST be emitted for downstream listeners (notifications, reporting)
 
 #### Scenario: Multiple matching rules — highest priority wins (REQ-LOY-002-02)
+@e2e exclude covered by LoyaltyEngineRuleSelectionTest::testOnlyTheHighestPriorityMatchingRuleIsCredited (phpunit): on a Tuesday a EUR 50 purchase is credited once, 100 points under the priority-2 rule's id
 
 - GIVEN a programme with two rules:
   - Rule 1: "purchase", priority 1, 1 point per EUR
@@ -70,6 +74,7 @@ highest-priority match wins (non-cumulative). Credits MUST be immutable ledger e
 - AND ledger entry regelId MUST reference Rule 2
 
 #### Scenario: Conditional rule filters by category (REQ-LOY-002-03)
+@e2e exclude covered by LoyaltyEngineRuleSelectionTest::testAnExcludedCategoryAwardsNoPoints (phpunit): a gift-card purchase under an excludeCategory rule writes no ledger credit
 
 - GIVEN a rule "Purchase exclusion" with trigger "purchase" and conditie `{ "excludeCategory": ["gift-card"] }`
 - AND customer buys EUR 30 gift card
@@ -77,6 +82,7 @@ highest-priority match wins (non-cumulative). Credits MUST be immutable ledger e
 - THEN points MUST NOT be awarded (rule condition filters out gift cards)
 
 #### Scenario: Max per customer per period enforced (REQ-LOY-002-04)
+@e2e exclude covered by LoyaltyEngineCreditGoldenTest::testGolden (phpunit): the case 'period max reached' writes no credit, logs the max-per-period skip and answers reason 'max reached for this customer this period'
 
 - GIVEN a rule "Double points Tuesday" with maxPerKlantPerPeriode 100
 - AND the customer has already earned 100 points on Tuesday this week
@@ -103,6 +109,7 @@ and downstream integrations.
 **Files**: `pipelinq/app/Service/TierService.php`
 
 #### Scenario: Immediate upgrade on threshold (REQ-LOY-003-01)
+@e2e exclude covered by TierUpdateCharacterisationTest::testScenario (phpunit): the cases 'first tier' and 'upgrade quarter policy' set the new tier with achieved-on now and the policy's valid-to, and dispatch loyalty.tier.changed
 
 - GIVEN a customer "Mario" with lifetimePoints 450 in tier "Zilver" (threshold 0)
 - AND a tier "Goud" with threshold 500 lifetimePoints, upgradeBeleid "immediate"
@@ -122,6 +129,7 @@ and downstream integrations.
 - AND a scheduled task MUST be queued to demote her on 2026-12-31
 
 #### Scenario: Tier benefits applied correctly (REQ-LOY-003-03)
+@e2e exclude covered by LoyaltyEngineRuleSelectionTest::testTheCurrentTiersMultiplierIsApplied (phpunit): with currentTierId gold (pointsMultiplier 1.25) a EUR 100 purchase credits 125 points, and with silver 110
 
 - GIVEN a customer in tier "Goud" with benefits `{ "pointsMultiplier": 1.25 }`
 - AND a purchase rule with formula "1 point per EUR"
@@ -147,6 +155,7 @@ completion (used, expired, cancelled).
 **Files**: `pipelinq/app/Service/RedemptionService.php`
 
 #### Scenario: Valid redemption reserves points (REQ-LOY-004-01)
+@e2e exclude covered by RedemptionServiceCoverageTest::testInitiateSavesReservedRedemptionAndDebits and PointsLedgerServiceTest::testADebit (phpunit): a redemption is saved as reserved with an RDM- code and the option's cost is debited; the debit writes a debit entry and lowers the balance
 
 - GIVEN a customer "Anna" with currentBalance 300 points
 - AND a RedemptionOption "€5 Discount" costing 250 points
@@ -157,6 +166,7 @@ completion (used, expired, cancelled).
 - AND a unique beloningCode MUST be generated and returned to the POS/app
 
 #### Scenario: Insufficient balance rejects redemption (REQ-LOY-004-02)
+@e2e exclude covered by RedemptionServiceCoverageTest::testInitiateRefusesInsufficientBalance (phpunit): a balance below the cost throws 'Insufficient balance.' with no redemption saved and no debit
 
 - GIVEN a customer with currentBalance 100 points
 - AND a redemption option costing 250 points
@@ -166,6 +176,7 @@ completion (used, expired, cancelled).
 - AND currentBalance MUST not change
 
 #### Scenario: Redemption code marks as used on POS transaction (REQ-LOY-004-03)
+@e2e exclude covered by tests/Unit/Controller/LoyaltyControllerTest.php::testUseRedemptionCodeMarksTheCodeUsed (phpunit)
 
 - GIVEN a redemption "€5 Discount" with code "RDM-ABC123" and status "gereserveerd"
 - WHEN the code is scanned at POS and the transaction completes
@@ -174,6 +185,7 @@ completion (used, expired, cancelled).
 - AND the discount MUST be applied to the transaction
 
 #### Scenario: Per-customer limit enforced (REQ-LOY-004-04)
+@e2e exclude covered by RedemptionServiceCoverageTest::testInitiateRefusesWhenPerCustomerLimitReached (phpunit): a reached per-customer limit throws 'Redemption limit reached for this option.'
 
 - GIVEN a RedemptionOption with perKlantLimiet 1
 - AND a customer has already redeemed it once (status "gebruikt")
@@ -181,6 +193,7 @@ completion (used, expired, cancelled).
 - THEN the system MUST reject with error "Redemption limit reached for this option"
 
 #### Scenario: Expired redemption not usable (REQ-LOY-004-05)
+@e2e exclude covered by RedemptionServiceCoverageTest::testValidateCodeExpiredMarksLapsed (phpunit): an expired reserved code answers 'Redemption code expired' and is saved with status lapsed
 
 - GIVEN a Redemption with status "gereserveerd" and geldigTot "2026-05-15"
 - AND today is 2026-05-20
@@ -198,6 +211,7 @@ as immutable ledger entries, never deletion.
 **Files**: `pipelinq/app/Job/PointsExpiryBatchJob.php`, `NotificationService`
 
 #### Scenario: Expiry batch processes eligible accounts (REQ-LOY-005-01)
+@e2e exclude covered by PointsExpiryBatchGoldenTest::testEveryProgrammeAndAccountShape and PointsLedgerServiceTest::testExpiryAdjustmentAndRefund (phpunit): an account inactive past the policy has its whole balance expired; the expiry entry is type expiry and references the expiry policy
 
 - GIVEN a programme with expiry policy "12 months inactivity"
 - AND an account with lastActivityDate "2024-05-01" (13 months ago)
@@ -215,6 +229,7 @@ as immutable ledger entries, never deletion.
 - AND notification MUST state "Your X points will expire on YYYY-MM-DD. Use them now!"
 
 #### Scenario: Recent activity extends expiry (REQ-LOY-005-03)
+@e2e exclude covered by PointsExpiryBatchGoldenTest::testEveryProgrammeAndAccountShape and PointsLedgerGoldenTest::testCreditStampsLastActivityWithTheEntryTimestamp (phpunit): a recently active account is not expired, and a credit stamps lastActivityDate
 
 - GIVEN an account with expiry "12 months inactivity"
 - AND lastActivityDate 12 months ago
@@ -244,6 +259,7 @@ issuance). PCI-DSS compliance MUST be ensured (no clear card numbers stored, onl
 **Files**: `pipelinq/app/Service/GiftCardService.php`
 
 #### Scenario: Gift card issued with unique serial (REQ-LOY-006-01)
+@e2e exclude covered by GiftCardServiceCoverageTest::testIssueSavesCardAndLogsIssueTransaction, testIssueAppliesDefaults and testIssueRetriesOnSerialCollision (phpunit): an issued card gets a GC- serial, a hashed PIN, equal initial and current balance, status issued and a one-year expiry; a taken serial is not reused
 
 - GIVEN an administrator issues a gift card for EUR 50 from programme "Premium Rewards"
 - WHEN the gift card is created
@@ -275,6 +291,7 @@ issuance). PCI-DSS compliance MUST be ensured (no clear card numbers stored, onl
   - posTransactionId: linked to the POS transaction
 
 #### Scenario: PIN hashing prevents plaintext storage (REQ-LOY-006-04)
+@e2e exclude covered by GiftCardLedgerEntryTest::testThePinIsStoredAsABcryptHashOnly and GiftCardServiceRedeemGoldenTest::testWrongPinIsRefused (phpunit): the stored PIN is a $2y$10$ bcrypt hash with no plaintext in the card, and redemption verifies the PIN against it
 
 - GIVEN a gift card with PIN "1234"
 - WHEN the card is stored
@@ -312,6 +329,7 @@ covers the difference. Balance tracking MUST be immutable (ledger entries only).
 - AND status MUST remain "active"
 
 #### Scenario: Full balance not enough — split payment (REQ-LOY-007-03)
+@e2e exclude covered by GiftCardServiceRedeemGoldenTest::testSplitPaymentLeavesTheRestOutstanding (phpunit): a EUR 20 card redeemed for EUR 50 applies 20, saves the card at balance 0 with status depleted, records a partial_redeem transaction and answers changeAmount 30 for the POS to collect otherwise
 
 - GIVEN a gift card with currentBalans EUR 20
 - AND a POS transaction of EUR 50
@@ -323,6 +341,7 @@ covers the difference. Balance tracking MUST be immutable (ledger entries only).
 - AND status MUST change to "depleted"
 
 #### Scenario: Refund creates new gift card entry (REQ-LOY-007-04)
+@e2e exclude covered by GiftCardServiceCoverageTest::testRefundCreditsBalanceAndLogs and GiftCardServiceCoverageTest::testRefundReactivatesDepletedCard (phpunit): a refund raises the balance and records a refund transaction with its amount; a depleted card becomes active
 
 - GIVEN a transaction that was paid partly with a gift card (bedrag EUR 30 consumed)
 - WHEN the transaction is refunded
@@ -409,6 +428,7 @@ yet been redeemed or expired.
 - AND the report MUST be exportable as CSV/PDF for accounting
 
 #### Scenario: Point valuation configurable (REQ-LOY-009-02)
+@e2e exclude covered by LoyaltyReportingControllerTest::testLiabilityReturnsTheSeededOutstandingPointsAndValue (phpunit): with programme pointValue 0.02 the liability of 350 outstanding points is EUR 7.00
 
 - GIVEN a programme manager who wants to track liability at a custom point value
 - WHEN the programme settings are edited
@@ -470,6 +490,7 @@ Two calls with the same operation id that run at the same moment can both write.
 **Files**: `pipelinq/lib/Service/PointsLedgerService.php`
 
 #### Scenario: A retried POS credit is credited once (REQ-LOY-011-01)
+@e2e exclude covered by PointsLedgerOperationIdTest::testARetriedCreditIsCreditedOnce (phpunit): the retry returns the first entry, one entry exists and the balance stays 145
 
 - GIVEN a customer "Anna" with currentBalance 100 points
 - AND a credit of 45 points with operation id "pos:TX-1001" was written
@@ -479,6 +500,7 @@ Two calls with the same operation id that run at the same moment can both write.
 - AND currentBalance MUST stay 145
 
 #### Scenario: A retried debit after the points were spent returns the first entry (REQ-LOY-011-02)
+@e2e exclude covered by PointsLedgerOperationIdTest::testARetriedDebitAfterSpendingReturnsTheFirstEntry (phpunit): the retried debit at balance 0 returns the first entry without an Insufficient balance refusal
 
 - GIVEN a debit of 250 points with operation id "redemption:R-77" was written
 - AND Anna spent her remaining points after that
@@ -487,6 +509,7 @@ Two calls with the same operation id that run at the same moment can both write.
 - AND it MUST NOT answer "Insufficient balance"
 
 #### Scenario: A reused operation id with another amount is refused (REQ-LOY-011-03)
+@e2e exclude covered by PointsLedgerOperationIdTest::testAReusedIdWithAnotherAmountIsRefused (phpunit): a 60-point credit under the id of a 45-point credit throws and writes no second entry
 
 - GIVEN a credit of 45 points with operation id "pos:TX-1001" was written
 - WHEN a credit of 60 points arrives with operation id "pos:TX-1001"
@@ -494,12 +517,14 @@ Two calls with the same operation id that run at the same moment can both write.
 - AND no entry MUST be written
 
 #### Scenario: The same operation id on another account is a new movement (REQ-LOY-011-04)
+@e2e exclude covered by PointsLedgerOperationIdTest::testTheSameIdOnAnotherAccountIsANewMovement (phpunit): the same id on Bram writes a second entry for Bram
 
 - GIVEN a credit with operation id "pos:TX-1001" was written for Anna
 - WHEN a credit with operation id "pos:TX-1001" arrives for Bram
 - THEN a new entry MUST be written for Bram
 
 #### Scenario: A movement without an operation id is always written (REQ-LOY-011-05)
+@e2e exclude covered by PointsLedgerOperationIdTest::testAMovementWithoutAnIdIsAlwaysWritten (phpunit): two credits without an id write two entries
 
 - GIVEN a credit of 45 points without an operation id was written
 - WHEN the same credit arrives again without an operation id

@@ -450,6 +450,7 @@ user, the client accessed, and the timestamp, so the draft's privacy/doelbinding
 requirement is met at MVP level.
 
 #### Scenario: Access is recorded
+@e2e exclude covered by Customer360ControllerTest::testSuccessfulAccessIsLogged (phpunit): a summary request logs "Customer 360 accessed" with actor, clientId and time.
 - **WHEN** a user requests the customer 360 summary for a client
 - **THEN** an access-log entry records the user, client id, and time
 
@@ -501,6 +502,7 @@ The customer 360 client view MUST include a satisfaction panel showing the clien
 - THEN the satisfaction panel MUST show the client-level NPS, average rating, response count of 6, a trend indicator, and up to 3 recent verbatims
 
 #### Scenario: Empty state without responses
+@e2e exclude covered by tests/Unit/Service/DetractorFollowUpServiceTest.php::testAClientWithNoResponsesGetsAnEmptyState (phpunit)
 
 - GIVEN a client with no linked survey responses
 - WHEN the client view is opened

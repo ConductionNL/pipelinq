@@ -154,6 +154,7 @@ The system MUST define its register and schemas in a JSON configuration file fol
 - AND it MUST include `@type` annotation: `schema:Product`
 
 #### Scenario: ProductCategory schema defines hierarchical grouping
+@e2e exclude covered by OpenRegisterIntegrationRegisterShapeTest::testProductCategorySchemaDefinesHierarchicalGrouping (phpunit): asserts name/description/parent(uuid, self-$ref)/order(default 0) and the schema:DefinedTermSet annotation (stored as x-schema-org).
 
 - GIVEN the `productCategory` schema in `pipelinq_register.json`
 - THEN it MUST define:
@@ -205,6 +206,7 @@ The register JSON file MUST comply with the OpenRegister `importFromApp()` contr
 **Feature tier**: MVP
 
 #### Scenario: x-openregister metadata block is present
+@e2e exclude covered by OpenRegisterIntegrationRegisterShapeTest::testXOpenregisterMetadataBlockIsPresent (phpunit): asserts type application, app pipelinq, a ^version constraint and a non-empty description.
 
 - GIVEN the configuration file `lib/Settings/pipelinq_register.json`
 - THEN the root MUST contain an `x-openregister` object with:
@@ -233,6 +235,7 @@ The register JSON file MUST comply with the OpenRegister `importFromApp()` contr
 - AND properties with constraints MUST include: `maxLength`, `minLength`, `minimum`, `maximum`, `enum`, `format`, `default` as appropriate
 
 #### Scenario: View definitions are under components.views (when present)
+@e2e exclude covered by OpenRegisterIntegrationRegisterShapeTest::testViewDefinitionsAreUnderComponentsViews (phpunit): asserts every components.views entry has slug, name, description, query registers/schemas, and exactly one isDefault.
 
 - GIVEN the configuration file includes views
 - THEN views MUST be defined under a `views` key within the `x-openregister` block or `components`
@@ -240,6 +243,7 @@ The register JSON file MUST comply with the OpenRegister `importFromApp()` contr
 - AND one view SHOULD be marked with `"isDefault": true`
 
 #### Scenario: ConfigFileLoaderService validates JSON parsing
+@e2e exclude covered by ConfigFileLoaderParsingContractTest::testTheParsedFileIsReturnedFromTheAppPath (phpunit): asserts the file is resolved via getAppPath('pipelinq') and parsed, with sibling tests refusing a missing file and invalid JSON with RuntimeException.
 
 - GIVEN the `ConfigFileLoaderService` loads the configuration file
 - WHEN the file is read from `lib/Settings/pipelinq_register.json`
@@ -250,6 +254,7 @@ The register JSON file MUST comply with the OpenRegister `importFromApp()` contr
 - AND it MUST return the parsed array on success
 
 #### Scenario: ConfigFileLoaderService ensures sourceType metadata
+@e2e exclude covered by ConfigFileLoaderServiceTest::testEnsureSourceTypeAddsIfMissing (phpunit): asserts sourceType local is added, with testEnsureSourceTypePreservesExisting asserting an existing value is kept.
 
 - GIVEN configuration data loaded from the JSON file
 - WHEN `ensureSourceType()` is called
@@ -385,6 +390,7 @@ After importing the register configuration, the system MUST map imported schema 
 - AND it MUST return a map of `{slug: id}` for all schemas
 
 #### Scenario: SettingsMapBuilder extracts register ID by slug
+@e2e exclude covered by SettingsMapBuilderTest::testFindRegisterIdBySlugMatch (phpunit): asserts the pipelinq register's id is returned, with testFindRegisterIdBySlugNoMatch asserting null when absent.
 
 - GIVEN the import result contains registers
 - WHEN `SettingsMapBuilder::findRegisterIdBySlug()` is called
@@ -944,6 +950,7 @@ The system MUST listen for OpenRegister object events (create, update) and trigg
 - AND if the type is not `"lead"` or `"request"` (e.g., "client"), it MUST return without dispatching
 
 #### Scenario: ObjectEventHandlerService processes updated objects
+@e2e exclude covered by ObjectEventHandlerUpdatedRoutingTest::testLeadUpdateChecksAssigneeAndStage (phpunit): lead runs assignee+stage checks and not status; testRequestUpdateChecksAssigneeAndStatus asserts request runs assignee+status and not stage.
 
 - GIVEN an existing lead object is updated
 - WHEN `handleUpdated()` is called with the new and old object entities
@@ -1129,6 +1136,7 @@ The default pipeline creation MUST produce complete, consistent pipeline objects
 **Feature tier**: MVP
 
 #### Scenario: Sales pipeline has correct stage structure
+@e2e exclude covered by DefaultSalesPipelineStageTableTest::testSalesPipelineHasTheDocumentedStageTable (phpunit): asserts all 7 stages' name/order/probability/isClosed/isWon/color, isDefault true and totalsLabel EUR.
 
 - GIVEN the `DefaultPipelineService` creates the Sales Pipeline
 - THEN it MUST contain exactly 7 stages with these properties:
@@ -1143,6 +1151,7 @@ The default pipeline creation MUST produce complete, consistent pipeline objects
 - AND `totalsLabel` MUST be `"EUR"`
 
 #### Scenario: Sales pipeline includes property mappings
+@e2e exclude covered by PipelineStageDefaultsTest::testTheSalesPipelineCarriesExactlyTwoPropertyMappings (phpunit): exactly two mappings, lead by stage totalled on value and request by stage with no total (the key is left out, not null, as the schema types it a string).
 
 - GIVEN the Sales Pipeline is created
 - THEN `propertyMappings` MUST contain exactly 2 entries:
@@ -1151,6 +1160,7 @@ The default pipeline creation MUST produce complete, consistent pipeline objects
 - AND these mappings define how leads and requests are placed in pipeline columns
 
 #### Scenario: Service Requests pipeline has correct stage structure
+@e2e exclude covered by PipelineStageDefaultsTest::testTheServiceRequestsPipelineHasTheFiveStagesInOrder (phpunit): five stages in order with the closed and won flags and colours, isDefault false, and the single request/status mapping.
 
 - GIVEN the `DefaultPipelineService` creates the Service Requests pipeline
 - THEN it MUST contain exactly 5 stages:
@@ -1349,6 +1359,7 @@ simple filter call path. Such a leg MUST carry an inline comment stating why it 
 **Feature tier**: MVP
 
 #### Scenario: Active-staff-for-role count pushes the role filter down
+@e2e exclude covered by PosRoleCountPushdownTest::testRoleFilterIsPushedDownAndMissingFlagCounts (phpunit): one findAll(config:) carries the posRole filter, only role-1 rows reach PHP, and a row missing isActive still counts.
 
 - GIVEN POS staff rows, some on the target role and some on other roles
 - WHEN `PosRoleService::countActiveStaffForRole()` is called
@@ -1357,6 +1368,7 @@ simple filter call path. Such a leg MUST carry an inline comment stating why it 
 - AND a staff row with a missing `isActive` field MUST still count as active (the `isActive` default stays in PHP)
 
 #### Scenario: Latest forecast snapshot is selected by server-side sort + limit
+@e2e exclude covered by ForecastRollUpGoldenTest::testRollUp (phpunit): the roll-up reads the latest snapshot with exactly one OpenRegister query for the owner, period and level, sorted by as_of_date DESC with limit 1, and the recorded calls hold no other snapshot read
 
 - GIVEN multiple forecast snapshots for an owner / period / level
 - WHEN `ForecastService::latestSnapshot()` resolves the most recent snapshot
@@ -1513,6 +1525,7 @@ MUST NOT change.
 **Feature tier**: MVP
 
 #### Scenario: Confirmed-sales total is summed server-side over a date window
+@e2e exclude covered by CashShiftServiceTest::testTheSalesTotalIsOneServerSideSumOverTheShiftWindow (phpunit): the shift's sales total is one runAdhocByRef SUM over total with status IN (confirmed, settled) and confirmedAt gte the shift's float time and lte its close, giving the same 500.00 the rows hold, and no posTransaction row is listed into PHP
 
 - GIVEN POS transactions with mixed statuses and confirmation timestamps
 - WHEN `CashShiftService::sumConfirmedSales(from, to)` computes the in-window sales total
@@ -1521,6 +1534,7 @@ MUST NOT change.
 - AND the returned total MUST equal the prior PHP window-sum to the cent
 
 #### Scenario: Account balance is summed server-side over the full ledger
+@e2e exclude covered by QueryPushdownBatch2Test::testGetAccountBalanceMatchesPhpSum (phpunit): balance comes from the aggregation runner filtered by accountId and equals the PHP history sum; testGetAccountBalanceEmptyIsZero asserts an empty ledger gives 0.
 
 - GIVEN a points ledger with credit, debit, and expiry entries for an account
 - WHEN `PointsLedgerService::getAccountBalance(accountId)` computes the live balance
@@ -1529,6 +1543,7 @@ MUST NOT change.
 - AND the returned balance MUST equal the prior sum over the full ledger history
 
 #### Scenario: Tier distribution is counted server-side with a default bucket preserved
+@e2e exclude covered by QueryPushdownBatch2Test::testGetTierReportMatchesPhpBuckets (phpunit): grouped runner count per tier equals the PHP bucketing, with missing/empty currentTierId folded into unassigned.
 
 - GIVEN loyalty accounts for a programme, some with no `currentTierId`
 - WHEN `LoyaltyReportingService::getTierReport(programmeId)` builds the per-tier counts
@@ -1537,6 +1552,7 @@ MUST NOT change.
 - AND the per-tier counts MUST equal the prior PHP bucketing
 
 #### Scenario: Per-staff sales reproduce refund netting via a signed split sum
+@e2e exclude covered by QueryPushdownBatch2Test::testStaffSalesReportMatchesPhpReduce (phpunit): runner-backed per-staff count/total/totalTax equal the signed PHP reduce, refunds netted, empty staff id and drafts excluded.
 
 - GIVEN final-status POS transactions (confirmed / settled / refunded) for several staff members
 - WHEN `PosStaffReportService::staffSalesReport()` aggregates per staff member
@@ -1819,6 +1835,7 @@ The config key SHALL remain `booking_schema`.
 - **THEN** the row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: The email template context is untouched
+@e2e exclude covered by AppointmentEmailServiceCoverageTest::testConfirmationComposesBodyIcsAndStampsBooking (phpunit): the confirmation subject and body render the start and end time of the booking row (06-10-2026 11:00 tot 11:30); renaming the context key to anything but booking fails it and two sibling tests.
 
 - **WHEN** an appointment email is rendered
 - **THEN** it still reads `$context['booking']['startAt']`.
@@ -1850,6 +1867,7 @@ The config key SHALL remain `resource_schema`.
 - **THEN** the row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: The NRC notification field is untouched
+@e2e exclude covered by NrcNotificationListenerCreatedTest::testAnUnmappedCaseIsReportedByItsResourceUrl (phpunit): routing a notification reads its resource field under that name; renaming the key in the listener fails four tests of that class.
 
 - **WHEN** an NRC notification is handled
 - **THEN** its `resource` field is still read under that name.
@@ -1879,6 +1897,7 @@ The config key SHALL remain `service_schema`.
 - **THEN** the row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: A product typed as a service is untouched
+@e2e exclude covered by SegmentSignalServiceTest::testOnlyCatalogueItemsAreClassified (phpunit): catalogue rows of type service are still recognised and classified; changing the type test fails it and the blank-name edge test.
 
 - **WHEN** catalogue items are classified by type
 - **THEN** a product of type `service` is still recognised.
@@ -1910,6 +1929,7 @@ to this app's own rows.
 - **THEN** the row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: The sibling slugs are untouched
+@e2e exclude covered by NamespacedSlugSiblingsTest::testTheSiblingSlugsAreStillInTheObjectTypeMap (phpunit): asserts messageTemplate and messageSendBudget (and channelMessage) are in the object-type map and no prefixed spelling or bare message is; the shipped fragment test pins the same slugs.
 
 - **WHEN** the object-type map is read
 - **THEN** `messageTemplate` and `messageSendBudget` still carry their slugs.
@@ -1950,18 +1970,21 @@ persisted state.
 - **THEN** each row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: An already-namespaced install is untouched
+@e2e exclude covered by RenameCollidingSchemaSlugsTest::testIsANoOpWhenTheOldSlugsAreAbsent (phpunit): with posCashCount and channelConversation present (and the other namespaced slugs) the step runs and the database never receives a statement.
 
 - **GIVEN** an install already on `posCashCount` and `channelConversation`
 - **WHEN** the step runs
 - **THEN** it writes nothing.
 
 #### Scenario: An ambiguous pair is refused
+@e2e exclude covered by RenameCollidingSchemaSlugsTest::testRefusesWhenBothSlugsOfAPairExist (phpunit): with cashCount and posCashCount both present the step emits exactly one warning and writes nothing.
 
 - **GIVEN** both `cashCount` and `posCashCount` exist
 - **WHEN** the step runs
 - **THEN** it warns and renames neither of that pair.
 
 #### Scenario: A refusal does not block the other slug
+@e2e exclude covered by RenameCollidingSchemaSlugsTest::testARefusalOnOneSlugDoesNotStopTheOther (phpunit): cashCount (ambiguous) is refused with one warning while conversation is renamed to channelConversation, the only statement written.
 
 - **GIVEN** `cashCount` is ambiguous and `conversation` is not
 - **WHEN** the step runs
@@ -2095,6 +2118,7 @@ record claims.
 - **THEN** the row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: The lawful basis is untouched
+@e2e exclude covered by LawfulBasisContractTest::testEveryLawfulBasisEnumStillOffersContract (phpunit): reads every register.d fragment, asserts at least three lawfulBasis/legalBasis enums and that each still lists contract and none lists salesContract.
 
 - **WHEN** the register fragments are read after the rename
 - **THEN** every `lawfulBasis` and `legalBasis` enum still offers `contract`.

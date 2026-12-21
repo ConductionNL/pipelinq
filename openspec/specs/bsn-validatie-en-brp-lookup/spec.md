@@ -65,6 +65,7 @@ Elke BRP-lookup moet een geldige verzoekreden en doelbinding hebben, vastgelegd 
 - AND geen API-call naar HaalCentraal wordt gedaan
 
 #### Scenario: Doelbinding wordt vastgelegd (REQ-BSN-002-02)
+@e2e exclude covered by BrpLookupGoldenTest (phpunit): the case 'remote hit, basis and links' saves the lookup request with verzoekreden, purposeBinding and basis filled, links it to gekoppeldContact and then calls HaalCentraalClient::lookupPersoon
 
 - GIVEN een medewerker selecteert "Behandeling AVG-verzoek art. 15" als reden en "Publieke taak — Wet BRP art. 3.3" als grondslag
 - WHEN het verzoek wordt verzonden
@@ -107,6 +108,7 @@ De client communiceert secure met HaalCentraal via OAuth2 client-credentials en 
 - AND status badge wordt "⚠️ Expires soon"
 
 #### Scenario: HaalCentraal endpoint niet bereikbaar (REQ-BSN-003-03)
+@e2e exclude covered by BrpLookupGoldenTest (phpunit): the cases 'haalcentraal timeout' and 'haalcentraal error' answer 503 brp-unavailable with the try-again message, keep the correlation id and still write the audit record with the failed outcome
 
 - GIVEN de HaalCentraal-API geeft HTTP 503 of een timeout > 5s
 - WHEN een lookup wordt geprobeerd
@@ -126,6 +128,7 @@ BRP-responses worden gecacht om latency te verminderen, met configureerbare verv
 **Files**: `lib/Service/BrpCacheService.php`
 
 #### Scenario: Cache-hit binnen 24 uur (REQ-BSN-004-01)
+@e2e exclude covered by BrpLookupGoldenTest (phpunit): the case 'cache hit' answers from BrpCacheService with responseInCache true, makes no HaalCentraal call and still writes a BsnAuditRecord
 
 - GIVEN voor BSN `123456782` is een geldige lookup gedaan om 09:23 op dag X
 - WHEN binnen 24 uur (hetzelfde Contact) opnieuw wordt opgevraagd
@@ -135,6 +138,7 @@ BRP-responses worden gecacht om latency te verminderen, met configureerbare verv
 - AND BsnAuditRecord wordt alsnog aangemaakt zodat alle bevragingen herleidbaar blijven
 
 #### Scenario: Cache-expiratie forceert refresh (REQ-BSN-004-02)
+@e2e exclude covered by BrpCacheServiceTest::testGetMissesWhenEveryEntryExpired (phpunit): an entry past its retentionTo is a miss, so the lookup goes to HaalCentraal again
 
 - GIVEN een Persoon-record heeft `opgehaaldOp: 2026-08-14T09:23` en `retentieTot: 2026-08-15T09:23`
 - WHEN nu is `2026-08-15T09:24` en een nieuwe lookup wordt gevraagd
@@ -143,6 +147,7 @@ BRP-responses worden gecacht om latency te verminderen, met configureerbare verv
 - AND het oude Persoon-record wordt overschreven (uuid blijft hetzelfde, data+retentieTot worden ververst)
 
 #### Scenario: Cache-clear bij wijziging in BRP (REQ-BSN-004-03)
+@e2e exclude covered by BrpMutationWebhookListenerTest::testCorrectSignatureInvalidatesCacheAndAudits and BrpMutationWebhookListenerGoldenTest (phpunit): a signed mutation invalidates the cache entries for that BSN
 
 - GIVEN een externe webhook (HaalCentraal Mutaties) signaleert wijziging voor `123456782`
 - WHEN de notificatie binnenkomt op `/api/brp/mutations`
@@ -150,6 +155,7 @@ BRP-responses worden gecacht om latency te verminderen, met configureerbare verv
 - AND de volgende lookup forceert een HaalCentraal-call (cache wordt genegeerd)
 
 #### Scenario: Configureerbare TTL (REQ-BSN-004-04)
+@e2e exclude covered by BrpCacheServiceTest::testSetStampsRetentionWithTheGivenTtl, testSetKeepsFetchedOnAndClampsTheTtl and testConfiguredTtlFallsBackToADay (phpunit): new entries take the configured TTL, clamped to 24 hours
 
 - GIVEN een organisatie wil cache-TTL aanpassen (standaard 24 uur)
 - WHEN de admin de setting "BRP Cache TTL (uren)" aanpast naar bijv. 4 uur
@@ -167,6 +173,7 @@ Elke lookup, ongeacht uitkomst, wordt in een onveranderlijk auditlogboek vastgel
 **Files**: `lib/Service/BsnAuditService.php`
 
 #### Scenario: Succesvolle lookup wordt vastgelegd (REQ-BSN-005-01)
+@e2e exclude covered by BrpLookupGoldenTest and BsnAuditTraceTest (phpunit): a successful lookup writes an audit record with action brp-lookup-executed, the session actor, the purpose binding and the correlation id
 
 - GIVEN een succesvolle BRP-lookup is uitgevoerd
 - WHEN de response is verwerkt
@@ -181,6 +188,7 @@ Elke lookup, ongeacht uitkomst, wordt in een onveranderlijk auditlogboek vastgel
 - AND bewaartot: now + 5 jaren (RvIG-richtlijn)
 
 #### Scenario: Gefaalde lookup wordt ook vastgelegd (REQ-BSN-005-02)
+@e2e exclude covered by BrpLookupGoldenTest (phpunit): the case 'not found' answers 404 not-found with the check-the-input message and writes an audit record with outcome not-found and responseCode 404
 
 - GIVEN een lookup faalt met HTTP 404 (BSN onbekend bij BRP)
 - WHEN het systeem de fout afhandelt
@@ -191,6 +199,7 @@ Elke lookup, ongeacht uitkomst, wordt in een onveranderlijk auditlogboek vastgel
 - AND record is permanent behouden (geen delete)
 
 #### Scenario: Poging zonder rechten (REQ-BSN-005-03)
+@e2e exclude covered by BrpLookupGoldenTest (phpunit): the 'refused without a role' cases answer 403 and write an audit record with outcome refused-unauthorised
 
 - GIVEN een medewerker zonder rol `behandelaar-burgerzaken` of `behandelaar-avg` probeert de lookup-knop te activeren
 - WHEN het verzoek het backend bereikt
@@ -199,6 +208,7 @@ Elke lookup, ongeacht uitkomst, wordt in een onveranderlijk auditlogboek vastgel
 - AND FG (Functionaris Gegevensbescherming) kan optioneel genotificeerd worden bij >3 weigeringen per dag voor dezelfde gebruiker
 
 #### Scenario: BSN-masking in logs (REQ-BSN-005-04)
+@e2e exclude covered by HaalCentraalClientTest::testRawBsnNeverLoggedOnAFailedLookup and BsnValidationServiceTest::testMaskHidesMostDigits (phpunit): a failed lookup logs no raw BSN, and the mask keeps only the outer digits
 
 - GIVEN een exception treedt op tijdens BRP-lookup
 - WHEN de exception in applicatie-logs wordt gelogd
@@ -216,6 +226,7 @@ Burgers met geheimhouding in BRP of lokale opt-out worden herkend en hun data af
 **Files**: `lib/Service/OptOutService.php`, frontend Contact detail
 
 #### Scenario: Indicatie geheim in BRP-response (REQ-BSN-006-01)
+@e2e exclude covered by OptOutServiceBehaviourTest::testRecordFromBrpResponseWritesTheConfidentialityFlag (phpunit): indicatieGeheim 1 writes the municipal confidentiality opt-out flag
 
 - GIVEN de HaalCentraal-response bevat `indicatieGeheim: "1"` (geheimhouding gemeente)
 - WHEN Pipelinq de response verwerkt
@@ -225,6 +236,7 @@ Burgers met geheimhouding in BRP of lokale opt-out worden herkend en hun data af
 - AND alleen via expliciete "toon adres onder verantwoording"-actie zichtbaar (met extra audit-entry)
 
 #### Scenario: Lokale opt-out van Contact-burger (REQ-BSN-006-02)
+@e2e exclude covered by OptOutServiceBehaviourTest::testRecordLocalOptOutWritesTheLocalFlag (phpunit): registering a local opt-out writes the local-contact-opt-out flag
 
 - GIVEN een burger voert formulier in: "Wil niet meer benaderd worden"
 - WHEN de medewerker dit registreert via Contact-interface
@@ -312,6 +324,7 @@ BSN wordt beschermd door masking in logs en nooit in URLs/parameters zichtbaar.
 **Files**: Logging configuratie, frontend URL generation
 
 #### Scenario: Applicatielogging maskeert BSN (REQ-BSN-009-01)
+@e2e exclude covered by HaalCentraalClientTest::testRawBsnNeverLoggedOnOpenRegisterPath, testRawBsnNeverLoggedOnAFailedLookup and BsnValidationServiceTest::testMaskHidesMostDigits (phpunit): no log line carries the raw BSN
 
 - GIVEN een fout treedt op tijdens BRP-lookup
 - WHEN de exception in Nextcloud's applicatie-logs belandt

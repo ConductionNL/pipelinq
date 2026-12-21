@@ -14,6 +14,7 @@ How an organisation brings its CRM into Pipelinq from another tool: a lead and a
 `lead` and `ticket` SHALL carry the optional properties `externalKey` and `externalSystem`. Together they identify one record in a source tool. Searching a list for an external key SHALL find the record that carries it. A record without them SHALL behave as before.
 
 #### Scenario: A repeated import updates instead of duplicating
+@e2e exclude covered by tests/Unit/Service/SearchConsole/SearchConsoleImportServiceTest.php::testARerunUpdatesInsteadOfDuplicating (phpunit)
 - **GIVEN** a lead with `externalSystem` "tracker" and `externalKey` "SALES-12"
 - **WHEN** an import writes a lead with the same external system and key
 - **THEN** the importer finds the existing lead by those two values and updates it, and one lead with that key exists
@@ -33,6 +34,7 @@ Pipelinq SHALL ship the example set `crm-sales-and-service`: a Sales lead pipeli
 - **THEN** the two pipelines exist with their stages, and the lead and ticket lists are still empty
 
 #### Scenario: The set holds configuration only
+@e2e exclude covered by tests/Unit/Settings/CrmSalesAndServiceSetTest.php::testTheSetHoldsConfigurationOnly (phpunit)
 - **GIVEN** the shipped file `lib/Settings/example-sets/crm-sales-and-service.json`
 - **WHEN** a test reads its objects
 - **THEN** every object is a pipeline or a category, and none is a lead, ticket, client or contact

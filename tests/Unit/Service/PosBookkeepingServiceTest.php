@@ -565,6 +565,12 @@ class PosBookkeepingServiceTest extends TestCase {
 		$this->assertSame(PosBookkeepingService::EVENT_JOURNAL_RAISE, $raise['eventName']);
 		$this->assertArrayNotHasKey('ledgerLineItems', $raise['payload']['data']);
 		$this->assertArrayHasKey('taxBreakdown', $raise['payload']['data']);
+		$this->assertSame('2026-05-20', $raise['payload']['data']['postingDate']);
+		$this->assertSame(300.00, $raise['payload']['data']['subtotal']);
+		$this->assertSame(51.00, $raise['payload']['data']['totalTax']);
+		$this->assertSame(351.00, $raise['payload']['data']['total']);
+		$this->assertCount(2, $raise['payload']['data']['taxBreakdown']);
+		$this->assertArrayNotHasKey('lines', $raise['payload']['data']);
 
 		// Idempotency key is the deterministic SHA256(zReport.uuid + reportDate).
 		$expectedKey = $this->service->computeIdempotencyKey(['id' => 'zr-1', 'reportDate' => '2026-05-20']);
@@ -649,6 +655,7 @@ class PosBookkeepingServiceTest extends TestCase {
 
 		$this->assertSame('failed', $result['bookkeepingStatus']);
 		$this->assertSame(5, $result['bookkeepingAttempts']);
+		$this->assertEmpty($result['shillinqJournalEntryId'] ?? null);
 		$this->assertNotEmpty($this->emailsSent, 'alert sent on max-attempts');
 		$this->assertSame('accounting@example.org', $this->emailsSent[0]['to']);
 	}//end testMaxAttemptsBecomesFailedWithAlert()

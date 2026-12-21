@@ -637,6 +637,8 @@ class BerichtenboxServiceCoverageTest extends TestCase {
 		$this->assertCount(1, $router->routed);
 		$this->assertSame('cm-9', $router->routed[0]['id']);
 		$this->assertSame('cm-9', $this->savedFor('sch-reply')[1]['createdInteractionId']);
+		$this->assertSame('p-1', $this->savedFor('sch-reply')[0]['parentMessageId']);
+		$this->assertSame('thanks', $this->savedFor('sch-reply')[0]['bodyText']);
 	}//end testHandleInboundReplyRoutesContactmoment()
 
 	/**
