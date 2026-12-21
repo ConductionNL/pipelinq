@@ -181,11 +181,18 @@ class RequestConversation {
 				'receivedAt' => $this->text(value: ($request['occurredAt'] ?? ($request['@self']['created'] ?? null))),
 				'direction'  => self::FROM_CLIENT,
 				'senderName' => $this->text(value: ($request['reporterName'] ?? null)),
+				'senderOrganisation' => $this->text(value: ($request['reporterOrganisation'] ?? null)),
 				'read'       => true,
 			];
 		}
 
-		$sender  = $this->text(value: ($request['portalSender'] ?? null));
+		// Who answered: the portal sender the handler chose, else the
+		// handler's first name (TicketHandlerNameListener), never a user id.
+		$sender = $this->text(value: ($request['portalSender'] ?? null));
+		if ($sender === '') {
+			$sender = $this->text(value: ($request['handlerName'] ?? null));
+		}
+
 		$answers = ($request['portalAnswers'] ?? null);
 		if (is_array($answers) === false) {
 			$answers = [];
