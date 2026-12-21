@@ -488,27 +488,44 @@ class PortalContributionProvider {
 			'label' => 'Verzoeken van je organisatie',
 			'group' => self::GROUP_ORGANISATION,
 			'icon' => 'OfficeBuilding',
-			'blocks' => [
-				[
-					'type' => 'richText',
-					'markdown' => 'Dien een verzoek in namens je organisatie of bekijk de status van haar lopende verzoeken.',
-				],
-				['type' => 'action', 'action' => 'createRequest'],
-				['type' => 'collection', 'collection' => 'clientRequests'],
-				// One ticket opened from the table (board conduction/PtTicket):
-				// the card waits quietly until a row is chosen.
-				['type' => 'detail', 'collection' => 'clientRequests'],
-				// The conversation on the opened ticket, with the reply
-				// form above it (board conduction/PtTicket).
-				[
-					'type' => 'messages',
-					'collection' => 'clientRequests',
-					'askAction' => PortalTicketReply::ID,
-					'askLabel' => 'Reageren',
-				],
-			],
+			'blocks' => $this->requestBlocks(),
 		];
 	}//end organisationRequestsPage()
+
+	/**
+	 * The blocks of the organisation's requests page: intro, the intake action, the table,
+	 * the opened ticket and its conversation.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function requestBlocks(): array {
+		return [
+			[
+				'type' => 'richText',
+				'markdown' => 'Dien een verzoek in namens je organisatie of bekijk de status van haar lopende verzoeken.',
+			],
+			['type' => 'action', 'action' => 'createRequest'],
+			['type' => 'collection', 'collection' => 'clientRequests'],
+			// One ticket opened from the table (board conduction/PtTicket):
+			// the card waits quietly until a row is chosen.
+			['type' => 'detail', 'collection' => 'clientRequests'],
+			$this->conversationBlock(),
+		];
+	}//end requestBlocks()
+
+	/**
+	 * The conversation on the opened ticket, with the reply form above it (board conduction/PtTicket).
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function conversationBlock(): array {
+		return [
+			'type' => 'messages',
+			'collection' => 'clientRequests',
+			'askAction' => PortalTicketReply::ID,
+			'askLabel' => 'Reageren',
+		];
+	}//end conversationBlock()
 
 	/**
 	 * The organisation's complaints page.
