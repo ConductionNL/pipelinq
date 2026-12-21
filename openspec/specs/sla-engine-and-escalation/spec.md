@@ -172,6 +172,7 @@ When `consumedPercentage` crosses an escalation `triggerAt` threshold, the engin
 - **THEN** the engine MUST load the linked contact and call `WhatsAppAdapter::send()` with the step's `templateId`
 - AND the adapter MUST dispatch through the OpenRegister `MessageDispatchProvider` leaf and persist the outbound `message` row
 - AND `sla_breach_event.notifiedActors` MUST include the contact identifier (never `deferred:`)
+@e2e exclude covered by SlaEscalationGoldenTest::testGolden case 'whatsapp: template step' (phpunit): the engine loads the linked contact, calls WhatsAppAdapter::send with templateId tpl-9 and writes the breach event with notifiedActors ['contact-1']
 
 #### Scenario: Escalation to customer via SMS
 
@@ -180,6 +181,7 @@ When `consumedPercentage` crosses an escalation `triggerAt` threshold, the engin
 - **WHEN** the threshold is crossed
 - **THEN** the engine MUST call `SmsAdapter::send()` with the policy's rendered breach message
 - AND the outbound `message` row MUST be persisted and `notifiedActors` MUST include the contact identifier
+@e2e exclude covered by SlaEscalationGoldenTest::testGolden case 'sms: sent to the linked contact' (phpunit): SmsAdapter::send gets the contact and the policy's rendered breach message, and the breach event carries notifiedActors ['contact-1']
 
 #### Scenario: WhatsApp escalation without consent fails closed
 
@@ -189,6 +191,7 @@ When `consumedPercentage` crosses an escalation `triggerAt` threshold, the engin
 - **THEN** no message MUST be dispatched
 - AND `notifiedActors` MUST include `consent-missing:whatsapp`
 - AND the breach event MUST still be written (audit is never skipped)
+@e2e exclude covered by SlaEscalationGoldenTest::testGolden case 'whatsapp: template, no consent' (phpunit) and WhatsAppAdapterSendGoldenTest case 'consent refused' (phpunit): the adapter answers consentMissing without calling any provider, notifiedActors is ['consent-missing:whatsapp'] and the breach event is still saved
 
 #### Scenario: WhatsApp escalation without a template fails closed
 
@@ -196,6 +199,7 @@ When `consumedPercentage` crosses an escalation `triggerAt` threshold, the engin
 - **WHEN** the threshold is crossed
 - **THEN** no message MUST be dispatched
 - AND `notifiedActors` MUST include `template-missing:whatsapp`
+@e2e exclude covered by SlaEscalationGoldenTest::testGolden case 'whatsapp: no template, out of window' (phpunit): only isWithinSessionWindow is asked, send is never called, notifiedActors is ['template-missing:whatsapp']
 
 #### Scenario: SMS escalation to a non-customer role is unsupported
 
@@ -203,6 +207,7 @@ When `consumedPercentage` crosses an escalation `triggerAt` threshold, the engin
 - **WHEN** the threshold is crossed
 - **THEN** no message MUST be dispatched
 - AND `notifiedActors` MUST include `unsupported:sms:team-lead`
+@e2e exclude covered by SlaEscalationGoldenTest::testGolden case 'sms: not for a team lead' (phpunit): no adapter is resolved or called, notifiedActors is ['unsupported:sms:team-lead']
 
 #### Scenario: Webhook escalation dispatch
 
@@ -359,6 +364,7 @@ A background job MUST run at most every 5 minutes (configurable, min 1, max 30) 
 - **WHEN** the job runs again and re-evaluates the same object
 - **THEN** the escalation MUST NOT fire again (already at `escalationLevel: N`)
 - (No duplicate breach events)
+@e2e exclude covered by SlaEngineServiceTest::testEscalationIdempotent (phpunit): a second executeEscalations with alreadyFired 1 keeps level 1 and returns no new breach event ids
 
 ### Requirement: Audit trail of policy changes
 
