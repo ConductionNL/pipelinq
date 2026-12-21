@@ -110,6 +110,7 @@ act: end the existing link, then write the new one.
 A kind with unbounded cardinality SHALL accept as many as are written.
 
 #### Scenario: One aanvrager
+@e2e exclude covered by PartyKindRegistryServiceTest::testASecondAanvragerIsRefusedNamingTheHolder (phpunit): with party-1 holding the aanvrager slot on the case, linking party-2 as aanvrager is refused with a reason naming party-1
 - **GIVEN** a record already holding an `aanvrager`
 - **WHEN** a second `aanvrager` is linked
 - **THEN** the write is refused and names the party already holding it

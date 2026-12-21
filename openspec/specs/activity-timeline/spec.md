@@ -111,6 +111,7 @@ If a contact has linked Procest cases, case events MUST appear in the contact ti
 The system MUST expose timeline data via API for external systems and dashboards.
 
 #### Scenario: API returns paginated timeline
+@e2e exclude covered by ActivityTimelineServiceKindsTest::testTwoHundredEntriesPageOneHoldsTheTwentyNewest and ActivityTimelineControllerTest::testGetTimelineReturnsOkWithThePaginatedEnvelope (phpunit): 200 shuffled entries read with _page 1 and _limit 20 give the 20 newest in order with total 200, page 1 and pages 10, and the controller answers that envelope with 200 OK
 - GIVEN contact `contact-1` has 200 timeline entries
 - WHEN `GET /api/contacts/{contact-1}/timeline?page=1&limit=20` is called
 - THEN the first 20 entries (newest first) MUST be returned

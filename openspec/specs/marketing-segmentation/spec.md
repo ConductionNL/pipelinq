@@ -134,6 +134,7 @@ A rule leaf's `field` MAY be a dotted path `arrayProp.subProp`, naming a sub-pro
 - **THEN** the rule SHALL match, because at least one `phones` entry has `kind: "mobile"`
 
 #### Scenario: A dotted field on a non-array or unknown parent is rejected
+@e2e exclude covered by SegmentServiceTest::testValidateRulesRejectsDottedFieldOnNonArrayParent (phpunit): industry.kind equals x on the contact schema, where industry is no array, validates to the error 'field "industry.kind" is not declared on the entity schema.'
 
 - **GIVEN** a rule leaf `{field: "industry.kind", operator: "equals", value: "x"}` where `industry` is a plain string property
 - **WHEN** the rule tree is validated

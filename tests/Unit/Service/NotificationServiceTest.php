@@ -313,6 +313,7 @@ class NotificationServiceTest extends TestCase {
 		$this->notificationManager->method('createNotification')->willReturn($notification);
 		$this->notificationManager->expects($this->once())->method('notify');
 
+		$notification->expects($this->once())->method('setUser')->with('user2')->willReturnSelf();
 		$notification->expects($this->once())->method('setSubject')
 			->with(
 				'lead_lost',

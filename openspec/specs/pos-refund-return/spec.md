@@ -405,6 +405,7 @@ The refund MUST capture the original payment method and a payment reference for 
 in reversing the charge to the customer's original tender.
 
 #### Scenario 30: Capture payment method from original transaction
+@e2e exclude covered by tests/vitest/posRefundFormLines.spec.js 'takes the payment method and reference of a card sale' (vitest) and PosRefundServiceTest::testConfirmEmitsReversalEvent (phpunit): choosing the sale card_visa / VISA-5678 fills the refund's paymentMethod and paymentReference, and the confirmed refund's reversal event carries paymentMethod card_visa and paymentReference
 
 - GIVEN a transaction paid with "card_visa" via payment ref "VISA-5678"
 - WHEN a refund is created against this transaction

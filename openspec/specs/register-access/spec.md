@@ -36,6 +36,7 @@ When the app config `crm_group` names a group, pipelinq SHALL grant it on every 
 - **THEN** every verb that grants `sales` also grants `zuiddrecht-kcc`, and the portal schemas, which grant no staff, are untouched
 
 #### Scenario: Changing the group moves the grant
+@e2e exclude covered by RegisterAccessSyncTest::testAChangedSettingReplacesThePreviousGroup (phpunit): with the previous group kcc-oud and the new group kcc-nieuw, every verb loses kcc-oud and gains kcc-nieuw beside sales; the hook that runs the sync when the setting is saved is not exercised here
 - **GIVEN** `crm_group` changes from `kcc-oud` to `kcc-nieuw`
 - **WHEN** the setting is saved
 - **THEN** `kcc-oud` is taken out and `kcc-nieuw` granted

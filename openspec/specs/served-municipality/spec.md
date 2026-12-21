@@ -40,6 +40,7 @@ unless the handler picks another one.
 - THEN the new ticket shows Municipality Goes on TicketDetail
 
 #### Scenario: A ticket follows its client
+@e2e exclude covered by TicketServiceMunicipalityTest::testANewTicketTakesItsClientsMunicipality (phpunit): a new request saved for a client whose municipality is set, without a municipality of its own, is stored with the client's municipality
 
 - GIVEN a client whose municipality is Borsele
 - WHEN a KCC employee logs a new request for that client without choosing a municipality

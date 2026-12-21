@@ -184,6 +184,7 @@ The system MUST send celebratory notifications when leads reach the "Won" stage.
 - AND the activity text MUST include the deal value
 
 #### Scenario: Deal lost notification
+@e2e exclude covered by ObjectEventDispatcherTest::testDispatchDealLost, NotificationServiceTest::testNotifyDealLostSendsNotification and NotifierSubjectGoldenTest::testGolden (phpunit): a lead moved to lost calls notifyDealLost, which notifies the assignee (setUser user2) with subject lead_lost and the lead's title, and the Notifier renders it as 'Deal lost: Acme'
 - GIVEN a lead is moved to the "Lost" stage
 - WHEN the stage change is detected
 - THEN the lead's assignee MUST receive a notification: "Deal lost: {title}"

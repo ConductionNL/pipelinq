@@ -280,5 +280,6 @@ routes SHALL be for administrators only.
 @e2e exclude covered by EstimationScaleAdminTest::testANewSetStartsOff (phpunit): ' T-shirt ' with values 'S, M,, XL' is written once with points S 1, M 2, XL 3 and active false, answering 201 (mutation-checked on the active flag)
 
 #### Scenario: Only administrators reach the routes
+@e2e exclude covered by EstimationScaleControllerAccessTest::testOnlyAdministratorsReachTheRoutes (phpunit): the index, create and setActive routes on /api/settings/estimation-scales carry #[AuthorizedAdminSetting(settings: AdminSettings::class)] and neither NoAdminRequired nor PublicPage, so Nextcloud refuses a non-administrator
 - **WHEN** a user who is not an administrator calls `/api/settings/estimation-scales`
 - **THEN** Nextcloud refuses the call

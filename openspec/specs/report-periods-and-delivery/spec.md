@@ -43,6 +43,7 @@ An export job SHALL support a `mail` delivery next to its warehouse destinations
 - THEN that recipient's attachment holds only their team's tickets
 
 #### Scenario: Mail is not configured
+@e2e exclude covered by ReportMailRunTest::testARunWithoutASingleSentMailFails (phpunit): when every send is refused the run is recorded as failed with the reason per recipient, and the job's owner gets the export_mail_delivery_failed Nextcloud notification
 - GIVEN the instance has no working mail server
 - WHEN a mail delivery is due
 - THEN the run is recorded as failed with the reason, and the job's owner gets a Nextcloud notification

@@ -177,6 +177,7 @@ The `omnichannel-registratie` overlay entry (`openspec/features.overlay.json`) M
 Every outbound call to a provider that charges per use (messaging providers such as WhatsApp and SMS gateways, paid social network APIs, and any later paid integration) SHALL ask `BudgetService::canSend()` for that tenant and provider before the call, and SHALL record the realised message and cost through `BudgetService::recordSend()` after it. A budget SHALL have a period, a maximum number of messages and/or a maximum cost, a hard-stop or alert-only mode and an alert threshold. With hard stop on and the maximum reached, the call SHALL be refused before the provider is contacted. Crossing the alert threshold SHALL notify the administrators once per period. `BudgetPeriodResetJob` SHALL start a new period when the old one has passed. A provider without a budget SHALL be allowed.
 
 #### Scenario: A hard-stop budget is reached
+@e2e exclude covered by SmsAdapterTest::testAnExhaustedHardStopBudgetRefusesTheSendWithoutCallingTheProvider and BudgetServiceTest::testCanSendBlocksOnHardStopMessageCap (phpunit): a hard-stop budget at its cap answers canSend false, and the send is refused with the budgetExceeded outcome without the provider client being built; the outcome is named budgetExceeded in the app, not budget_exhausted
 - GIVEN an SMS provider budget of 500 messages a month with hard stop, and 500 sent this month
 - WHEN an agent sends another SMS
 - THEN the send is refused with `budget_exhausted` and the provider is not called
@@ -188,6 +189,7 @@ Every outbound call to a provider that charges per use (messaging providers such
 - THEN the send goes out and the administrators get one notification for this period
 
 #### Scenario: A new month
+@e2e exclude covered by BudgetServiceTest::testResetPeriodsRollsExpiredBudget (phpunit): the reset job sets currentPeriodMessages and currentPeriodCostEur to 0, clears the alert stamp and moves periodResetAt on, so canSend passes again
 - GIVEN last month's SMS budget was exhausted
 - WHEN the reset job runs on the first day of the new month
 - THEN the counters start at zero and sends are allowed again

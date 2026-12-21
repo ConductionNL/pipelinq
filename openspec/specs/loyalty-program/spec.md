@@ -329,6 +329,7 @@ covers the difference. Balance tracking MUST be immutable (ledger entries only).
 - AND status MUST remain "active"
 
 #### Scenario: Full balance not enough — split payment (REQ-LOY-007-03)
+@e2e exclude covered by GiftCardServiceRedeemGoldenTest::testSplitPaymentLeavesTheRestOutstanding (phpunit): a EUR 20 card redeemed for EUR 50 applies 20, saves the card at balance 0 with status depleted, records a partial_redeem transaction and answers changeAmount 30 for the POS to collect otherwise
 
 - GIVEN a gift card with currentBalans EUR 20
 - AND a POS transaction of EUR 50
