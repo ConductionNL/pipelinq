@@ -30,7 +30,7 @@ class PortalMessagesTest extends TestCase {
 		$this->assertSame(expected: 'inbox', actual: $collection['kind']);
 		$this->assertSame(expected: 'ticket', actual: $collection['schema']);
 		$this->assertSame(expected: 'client', actual: $collection['scopeField']);
-		$this->assertSame(expected: 'clientRef', actual: $collection['scopeClaim']);
+		$this->assertSame(expected: 'clientId', actual: $collection['scopeClaim']);
 		$this->assertSame(expected: ['ticketType' => 'interaction', 'channel' => 'portal'], actual: $collection['filter']);
 	}//end testTheClientReadsOnlyTheirOwnPortalInteractions()
 
@@ -80,7 +80,7 @@ class PortalMessagesTest extends TestCase {
 			actual: $action['attachTo']
 		);
 		$this->assertSame(expected: 'message', actual: $action['rowField']);
-		$this->assertSame(expected: 'clientRef', actual: $action['scopeClaim']);
+		$this->assertSame(expected: 'clientId', actual: $action['scopeClaim']);
 		$this->assertSame(expected: ['text'], actual: $action['requiredFields']);
 		$this->assertSame(expected: 'files', actual: $action['files']['field']);
 		$this->assertSame(expected: 5, actual: $action['files']['max']);

@@ -289,6 +289,33 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testClientActionsAreConservativeWhitelists()
 
 	/**
+	 * Every collection and action that scopes on the client reads the one
+	 * client claim portaliq's client link writes (`clientId`). A second name
+	 * (`clientRef`) left Berichten empty on Mijn Conduction although messages
+	 * were seeded: the inbox scoped on a claim no account carried.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/one-portal-client-claim/specs/portal-contribution/spec.md#requirement-every-pipelinq-portal-declaration-reads-the-client-from-the-one-client-claim
+	 */
+	public function testEveryClientScopeReadsTheOneClientClaim(): void {
+		$claims = [];
+		foreach ([self::CLIENT_SUBJECT, self::CUSTOMER_SUBJECT] as $subject) {
+			$manifest = $this->provider->getContribution($subject);
+			$this->assertIsArray($manifest);
+			foreach ([...$manifest['collections'], ...($manifest['actions'] ?? [])] as $declaration) {
+				if (isset($declaration['scopeClaim']) === true) {
+					$claims[] = $declaration['scopeClaim'];
+				}
+			}
+		}
+
+		$this->assertNotContains('clientRef', $claims);
+		$this->assertContains('clientId', $claims);
+		$this->assertSame([], array_values(array_diff(array_unique($claims), ['clientId', 'contactId', 'customerUid'])));
+	}//end testEveryClientScopeReadsTheOneClientClaim()
+
+	/**
 	 * Scenario: Customer sees own DSAR and loyalty surfaces.
 	 *
 	 * @return void
@@ -306,9 +333,9 @@ final class PortalContributionProviderTest extends TestCase {
 		// ticket: the client's portal messages (board zuidwaard/PtMessages).
 		$this->assertSame(['customerBookings', 'customerLoyalty', 'myMessages', 'myQuoteLines', 'myQuotes'], $this->sortedKeys($collections));
 		$this->assertSame('inbox', $collections['myMessages']['kind']);
-		$this->assertSame('clientRef', $collections['myMessages']['scopeClaim']);
+		$this->assertSame('clientId', $collections['myMessages']['scopeClaim']);
 		$this->assertSame('client', $collections['myQuotes']['scopeField']);
-		$this->assertSame('clientRef', $collections['myQuotes']['scopeClaim']);
+		$this->assertSame('clientId', $collections['myQuotes']['scopeClaim']);
 
 		$loyalty = $collections['customerLoyalty'];
 		$this->assertSame('pipelinq', $loyalty['register']);

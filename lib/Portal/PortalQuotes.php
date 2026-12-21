@@ -28,7 +28,7 @@ namespace OCA\Pipelinq\Portal;
  * Board zuidwaard/PtQuoteAccept: the quotes a client was sent, read in the
  * portal, and `acceptQuote` on a sent one: three statements ticked and the
  * client's name as a signature. Scoped by the client the portal account
- * names (`clientRef`), so a client reads and accepts only their own quotes;
+ * names (`clientId`), so a client reads and accepts only their own quotes;
  * pipelinq's receiver checks that again from the signed assertion.
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
@@ -94,7 +94,7 @@ final class PortalQuotes {
 			'register' => 'pipelinq',
 			'schema' => 'salesQuote',
 			'scopeField' => 'client',
-			'scopeClaim' => 'clientRef',
+			'scopeClaim' => 'clientId',
 			// A quote reaches the client once it is sent: never a draft
 			// (portaliq reads a list filter as one of its values, as OpenRegister does).
 			'filter' => ['status' => ['sent', 'accepted', 'rejected', 'expired', 'ordered']],
@@ -166,7 +166,7 @@ final class PortalQuotes {
 			'register' => 'pipelinq',
 			'schema' => 'salesQuoteLine',
 			'scopeField' => 'quote',
-			'scopeClaim' => 'clientRef',
+			'scopeClaim' => 'clientId',
 			'via' => [
 				'register' => 'pipelinq',
 				'schema' => 'salesQuote',
@@ -263,7 +263,7 @@ final class PortalQuotes {
 			'rowField' => 'quote',
 			// Only a quote that waits for the client; portaliq refuses it elsewhere.
 			'rowWhen' => ['field' => 'status', 'in' => ['sent']],
-			'scopeClaim' => 'clientRef',
+			'scopeClaim' => 'clientId',
 			'fields' => ['quote', ...array_keys(self::STATEMENTS), 'acceptedName'],
 			'requiredFields' => [...array_keys(self::STATEMENTS), 'acceptedName'],
 			'fieldConfigs' => $fieldConfigs,
