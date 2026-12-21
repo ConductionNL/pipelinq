@@ -164,32 +164,51 @@ class WebhookProcessorJob extends TimedJob {
 	 * @return void
 	 */
 	private function processRow(object $objectService, mixed $raw): void {
-		$arr = $this->toArray(value: $raw);
-		$channel = (string)($arr['channel'] ?? '');
-		$providerId = (string)($arr['providerId'] ?? '');
-		$signature = (string)($arr['signature'] ?? '');
-		$body = (string)($arr['rawBody'] ?? '');
-		$id = $this->extractId(payload: $arr);
-
-		try {
-			$result = $this->dispatchChannel(
-				channel: $channel,
-				body: $body,
-				signature: $signature,
-				providerId: $providerId
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'WebhookProcessorJob.drain: processing failed',
-				['id' => $id, 'exception' => $e->getMessage()]
-			);
-			$result = ['status' => 'processingFailed', 'error' => $e->getMessage()];
-		}//end try
+		$arr    = $this->toArray(value: $raw);
+		$result = $this->dispatchRow(row: $arr);
 
 		$arr['status'] = (string)$result['status'];
 		$arr['processedAt'] = gmdate('Y-m-d\TH:i:s\Z');
 		$arr['result'] = $result;
 
+		$this->saveOutcome(objectService: $objectService, row: $arr);
+	}//end processRow()
+
+	/**
+	 * Dispatch one queued row to its channel adapter; a throwing adapter becomes a processingFailed result.
+	 *
+	 * @param array<string, mixed> $row The queued row.
+	 *
+	 * @return array<string, mixed> The adapter result.
+	 */
+	private function dispatchRow(array $row): array {
+		try {
+			return $this->dispatchChannel(
+				channel: (string)($row['channel'] ?? ''),
+				body: (string)($row['rawBody'] ?? ''),
+				signature: (string)($row['signature'] ?? ''),
+				providerId: (string)($row['providerId'] ?? '')
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'WebhookProcessorJob.drain: processing failed',
+				['id' => $this->extractId(payload: $row), 'exception' => $e->getMessage()]
+			);
+
+			return ['status' => 'processingFailed', 'error' => $e->getMessage()];
+		}
+	}//end dispatchRow()
+
+	/**
+	 * Persist a processed row's outcome.
+	 *
+	 * @param object               $objectService OR ObjectService.
+	 * @param array<string, mixed> $row           The row with its status and result.
+	 *
+	 * @return void
+	 */
+	private function saveOutcome(object $objectService, array $row): void {
+		$id       = $this->extractId(payload: $row);
 		$saveUuid = null;
 		if ($id !== '') {
 			$saveUuid = $id;
@@ -197,7 +216,7 @@ class WebhookProcessorJob extends TimedJob {
 
 		try {
 			$objectService->saveObject(
-				object: $arr,
+				object: $row,
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: $this->getSchemaSlug()),
 					uuid: $saveUuid
@@ -209,7 +228,7 @@ class WebhookProcessorJob extends TimedJob {
 				['id' => $id, 'exception' => $e->getMessage()]
 			);
 		}
-	}//end processRow()
+	}//end saveOutcome()
 
 	/**
 	 * Dispatch a webhook to the adapter matching its channel.
