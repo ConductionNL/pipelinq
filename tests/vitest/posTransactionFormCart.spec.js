@@ -278,7 +278,12 @@ describe('PosTransactionForm sync', () => {
 			isNew: false,
 			transactionId: 'tx-1',
 			headerDirty: false,
-			transaction: { cashier: 'kim', status: 'draft', priceMode: 'excl', total: 14.64 },
+			transaction: {
+				cashier: 'kim',
+				status: 'draft',
+				priceMode: 'excl',
+				total: 14.64,
+			},
 			lines: [
 				{
 					_key: 1,

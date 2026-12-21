@@ -97,7 +97,13 @@ class TicketSchemaRegistrationTest extends TestCase {
 
 		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => ($key === 'ticket_schema' ? '417' : $default)
+			static function (string $app, string $key, string $default = ''): string {
+				if ($key === 'ticket_schema') {
+					return '417';
+				}
+
+				return $default;
+			}
 		);
 		$map = new SchemaMapService(appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class));
 

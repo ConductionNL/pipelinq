@@ -157,7 +157,9 @@ describe('PosTransactionTotalsWidget full layout', () => {
 			global,
 			props: { objectData: SALE },
 		})
-		expect(inclusive.find('.pos-tx-totals__mode').text()).toBe('Prices incl. VAT')
+		expect(inclusive.find('.pos-tx-totals__mode').text()).toBe(
+			'Prices incl. VAT',
+		)
 		expect(inclusive.find('.pos-tx-totals__suffix').text()).toBe('incl. VAT')
 	})
 
