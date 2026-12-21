@@ -240,19 +240,7 @@ class WebChatStore {
 			return null;
 		}
 
-		try {
-			$found = $this->objects()->find(
-				id: $id,
-				options: new ObjectFindOptions(register: $this->register(), schema: $schema),
-				_rbac: $rbac,
-				_multitenancy: $rbac
-			);
-		} catch (RuntimeException $e) {
-			throw $e;
-		} catch (Throwable) {
-			return null;
-		}
-
+		$found = $this->findObject(id: $id, schema: $schema, rbac: $rbac);
 		if ($found === null) {
 			return null;
 		}
@@ -264,6 +252,32 @@ class WebChatStore {
 
 		return $row;
 	}//end one()
+
+	/**
+	 * The object OpenRegister finds for an id; null when it is absent or the read fails.
+	 *
+	 * @param string $id     The id.
+	 * @param string $schema The schema slug.
+	 * @param bool   $rbac   Whether OpenRegister's checks apply.
+	 *
+	 * @return mixed
+	 *
+	 * @throws RuntimeException When OpenRegister is absent.
+	 */
+	private function findObject(string $id, string $schema, bool $rbac): mixed {
+		try {
+			return $this->objects()->find(
+				id: $id,
+				options: new ObjectFindOptions(register: $this->register(), schema: $schema),
+				_rbac: $rbac,
+				_multitenancy: $rbac
+			);
+		} catch (RuntimeException $e) {
+			throw $e;
+		} catch (Throwable) {
+			return null;
+		}
+	}//end findObject()
 
 	/**
 	 * The rows of a schema that match the filters, read past RBAC.
