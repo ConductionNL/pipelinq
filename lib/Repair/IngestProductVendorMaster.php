@@ -176,20 +176,8 @@ class IngestProductVendorMaster implements IRepairStep {
 	 * @spec openspec/specs/product-vendor-master/spec.md
 	 */
 	public function run(IOutput $output): void {
-		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
-			$output->warning('OpenRegister not installed — skipping PVM ingest.');
-			return;
-		}
-
-		$exportJson = $this->appConfig->getValueString(AppIdentity::APP_ID, 'shillinq_pvm_export', '');
-		if ($exportJson === '') {
-			$output->info('No shillinq PVM export found in app-config — skipping ingest (no-op).');
-			return;
-		}
-
-		$export = json_decode($exportJson, true);
-		if (is_array($export) === false) {
-			$output->warning('shillinq PVM export is not valid JSON — skipping ingest.');
+		$export = $this->readExport(output: $output);
+		if ($export === null) {
 			return;
 		}
 
@@ -203,22 +191,52 @@ class IngestProductVendorMaster implements IRepairStep {
 				)
 			);
 
-			// Persist the FK maps so shillinq can pick them up.
-			$this->appConfig->setValueString(
-				AppIdentity::APP_ID,
-				'shillinq_pvm_product_map',
-				json_encode($maps['products'])
-			);
-			$this->appConfig->setValueString(
-				AppIdentity::APP_ID,
-				'shillinq_pvm_vendor_map',
-				json_encode($maps['vendors'])
-			);
+			$this->persistMaps(maps: $maps);
 		} catch (\Throwable $e) {
 			$output->warning('PVM ingest failed: ' . $e->getMessage());
 			$this->logger->error('PVM ingest failed', ['exception' => $e->getMessage()]);
 		}//end try
 	}//end run()
+
+	/**
+	 * The shillinq export from app-config, or null (with the reason told to the output) when there is nothing to ingest.
+	 *
+	 * @param IOutput $output The output interface.
+	 *
+	 * @return array<string, mixed>|null The export.
+	 */
+	private function readExport(IOutput $output): ?array {
+		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
+			$output->warning('OpenRegister not installed — skipping PVM ingest.');
+			return null;
+		}
+
+		$exportJson = $this->appConfig->getValueString(AppIdentity::APP_ID, 'shillinq_pvm_export', '');
+		if ($exportJson === '') {
+			$output->info('No shillinq PVM export found in app-config — skipping ingest (no-op).');
+			return null;
+		}
+
+		$export = json_decode($exportJson, true);
+		if (is_array($export) === false) {
+			$output->warning('shillinq PVM export is not valid JSON — skipping ingest.');
+			return null;
+		}
+
+		return $export;
+	}//end readExport()
+
+	/**
+	 * Persist the FK maps so shillinq can pick them up.
+	 *
+	 * @param array{products: array<string,string>, vendors: array<string,string>} $maps The FK maps.
+	 *
+	 * @return void
+	 */
+	private function persistMaps(array $maps): void {
+		$this->appConfig->setValueString(AppIdentity::APP_ID, 'shillinq_pvm_product_map', json_encode($maps['products']));
+		$this->appConfig->setValueString(AppIdentity::APP_ID, 'shillinq_pvm_vendor_map', json_encode($maps['vendors']));
+	}//end persistMaps()
 
 	/**
 	 * Perform the full ingest of the shillinq export.
