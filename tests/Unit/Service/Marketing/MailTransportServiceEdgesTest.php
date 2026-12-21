@@ -397,6 +397,12 @@ class MailTransportServiceEdgesTest extends TestCase {
 			'MailTransportService.dispatchToAdapter: unknown transport kind',
 			['kind' => 'pigeon']
 		);
+		$warnings = [];
+		$this->logger->method('warning')->willReturnCallback(
+			function (string $message, array $context) use (&$warnings): void {
+				$warnings[] = [$message, $context];
+			}
+		);
 
 		$sent = $this->service()->sendOneDelivery(
 			delivery: ['@self' => ['uuid' => '', 'id' => 'd-7'], 'email' => 'a@example.org'],
@@ -409,6 +415,10 @@ class MailTransportServiceEdgesTest extends TestCase {
 		$this->assertCount(1, $save);
 		$this->assertSame(['pipelinq', 'blastDelivery', 'd-7'], [$save[0][2], $save[0][3], $save[0][4]]);
 		$this->assertSame('failed', $save[0][1]['status']);
+		$this->assertSame(
+			[['MailTransportService.sendOneDelivery: transport rejected the delivery', ['deliveryId' => 'd-7', 'reason' => 'unknown-transport-kind']]],
+			$warnings
+		);
 	}//end testAnUnknownTransportKindFailsTheDelivery()
 
 	/**

@@ -427,21 +427,69 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      */
     public function preview(string $templateId, array $dataRefs): array
     {
+        $result = $this->mergePreview(templateId: $templateId, dataRefs: $dataRefs);
+
+        return [
+            'html'     => (string) ($result['html'] ?? ''),
+            'fields'   => self::previewFields(result: $result),
+            'complete' => (bool) ($result['complete'] ?? false),
+            'warnings' => array_values(array_map('strval', (array) ($result['warnings'] ?? []))),
+        ];
+
+    }//end preview()
+
+    /**
+     * Ask filinq for the merge preview, refusing in the adapter's own words when it cannot.
+     *
+     * @param string                                                    $templateId The filinq template id.
+     * @param list<array{register: string, schema: string, id: string}> $dataRefs   The records the letter reads.
+     *
+     * @return array<string, mixed> What filinq answered.
+     *
+     * @throws RuntimeException When filinq is absent, cannot preview, or the preview fails.
+     */
+    private function mergePreview(string $templateId, array $dataRefs): array
+    {
         $service = $this->requireService(service: $this->documentService());
         if (method_exists($service, 'generateMergePreview') === false) {
             throw new RuntimeException('filinq_preview_unsupported: this filinq has no merge preview');
         }
 
         try {
-            $result = (array) $service->generateMergePreview($templateId, $dataRefs, []);
+            return (array) $service->generateMergePreview($templateId, $dataRefs, []);
         } catch (Throwable $e) {
-            $this->logger->error(
-                'Pipelinq: filinq refused a letter preview',
-                ['app' => AppIdentity::APP_ID, 'templateId' => $templateId, 'exception' => $e->getMessage()]
-            );
-            throw new RuntimeException('filinq_preview_failed: '.$e->getMessage(), 0, $e);
+            throw $this->previewRefused(templateId: $templateId, failure: $e);
         }
 
+    }//end mergePreview()
+
+    /**
+     * Log a refused preview and make the exception that names it.
+     *
+     * @param string    $templateId The filinq template id.
+     * @param Throwable $failure    What filinq threw.
+     *
+     * @return RuntimeException The refusal.
+     */
+    private function previewRefused(string $templateId, Throwable $failure): RuntimeException
+    {
+        $this->logger->error(
+            'Pipelinq: filinq refused a letter preview',
+            ['app' => AppIdentity::APP_ID, 'templateId' => $templateId, 'exception' => $failure->getMessage()]
+        );
+        return new RuntimeException('filinq_preview_failed: '.$failure->getMessage(), 0, $failure);
+
+    }//end previewRefused()
+
+    /**
+     * The merge fields of a preview, each with a label, value, source and whether it was filled.
+     *
+     * @param array<string, mixed> $result What filinq answered.
+     *
+     * @return list<array<string, string|bool>> The fields.
+     */
+    private static function previewFields(array $result): array
+    {
         $fields = [];
         foreach ((array) ($result['fields'] ?? []) as $field) {
             $field    = (array) $field;
@@ -453,14 +501,9 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
             ];
         }
 
-        return [
-            'html'     => (string) ($result['html'] ?? ''),
-            'fields'   => $fields,
-            'complete' => (bool) ($result['complete'] ?? false),
-            'warnings' => array_values(array_map('strval', (array) ($result['warnings'] ?? []))),
-        ];
+        return $fields;
 
-    }//end preview()
+    }//end previewFields()
 
     /**
      * A template row as an array.

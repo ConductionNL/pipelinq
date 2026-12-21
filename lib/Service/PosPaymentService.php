@@ -452,10 +452,39 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 */
 	public function getPaymentProvider(string $name): PaymentProviderInterface {
 		$this->assertKnownProvider(name: $name);
+		$credentialId = $this->requireCredentialId(name: $name);
 
-		// Fail closed on both halves. Without the broker, or without a credential, there
-		// is no key to call the PSP with — and deliberately no app-held fallback to reach
-		// for, because that fallback is the thing this change removes.
+		// The adapter is handed NO apiKey. `webhookSecret` still comes through because it
+		// verifies inbound webhook HMACs locally — the broker cannot do a verify op.
+		$credentials = $this->resolveDecryptedCredentials(name: $name);
+
+		$adapter = $this->instantiateAdapter(name: $name, credentials: $credentials, config: $this->providerSettings(name: $name));
+		$adapter->setHttpTransport(
+			new BrokerHttpTransport(
+				credentialId: $credentialId,
+				logger: $this->logger,
+				container: $this->container,
+				actingUserId: $this->currentUid()
+			)
+		);
+
+		return $adapter;
+	}//end getPaymentProvider()
+
+	/**
+	 * The broker credential of a provider, refused when the broker or the credential is missing.
+	 *
+	 * Fail closed on both halves. Without the broker, or without a credential, there
+	 * is no key to call the PSP with, and deliberately no app-held fallback to reach
+	 * for, because that fallback is the thing this change removes.
+	 *
+	 * @param string $name The provider name.
+	 *
+	 * @return string The credential id.
+	 *
+	 * @throws OCSNotFoundException When the broker is not available or no credential is selected.
+	 */
+	private function requireCredentialId(string $name): string {
 		if (BrokerHttpTransport::isAvailable() === false) {
 			throw new OCSNotFoundException(
 				'Payment provider ' . $name . ' cannot be used: the OpenRegister credential broker is not available.'
@@ -470,34 +499,30 @@ class PosPaymentService implements PosPaymentServiceInterface {
 			);
 		}
 
-		// The adapter is handed NO apiKey. `webhookSecret` still comes through because it
-		// verifies inbound webhook HMACs locally — the broker cannot do a verify op.
-		$credentials = $this->resolveDecryptedCredentials(name: $name);
+		return $credentialId;
+	}//end requireCredentialId()
 
+	/**
+	 * The adapter settings of a provider: environment and test mode, then its own config entries.
+	 *
+	 * @param string $name The provider name.
+	 *
+	 * @return array<string, mixed> The settings.
+	 */
+	private function providerSettings(string $name): array {
 		$config = [
 			'environment' => $this->readString(setting: $this->settingKey(name: $name, key: 'environment'), default: 'sandbox'),
 			'testMode' => $this->readBool(setting: $this->settingKey(name: $name, key: 'testMode'), default: true),
 		];
 
-		$providerConfig = $this->readObject(name: $name, key: 'config');
-		foreach ($providerConfig as $key => $value) {
+		foreach ($this->readObject(name: $name, key: 'config') as $key => $value) {
 			if (is_string($key) === true) {
 				$config[$key] = $value;
 			}
 		}
 
-		$adapter = $this->instantiateAdapter(name: $name, credentials: $credentials, config: $config);
-		$adapter->setHttpTransport(
-			new BrokerHttpTransport(
-				credentialId: $credentialId,
-				logger: $this->logger,
-				container: $this->container,
-				actingUserId: $this->currentUid()
-			)
-		);
-
-		return $adapter;
-	}//end getPaymentProvider()
+		return $config;
+	}//end providerSettings()
 
 	/**
 	 * The calling user's UID, when there is a session.

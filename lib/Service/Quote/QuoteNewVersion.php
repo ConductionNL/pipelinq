@@ -158,39 +158,92 @@ class QuoteNewVersion {
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-lifecycle-management-enterprise
 	 */
 	public function create(string $quoteId, array $quote): array {
-		$register   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$quoteType  = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
-		$lineSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuoteLine_schema', '');
-		if ($register === '' || $quoteType === '' || $lineSchema === '') {
-			throw new RuntimeException('The pipelinq register is not configured.');
-		}
-
-		$saved = $this->objects->saveObject(
-			object: self::versionFrom(quote: $quote),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $quoteType))
-		);
-		$data  = self::dataOf(row: $saved);
-		$newId = (string) ($data['id'] ?? $saved->getUuid());
-
-		$lines = $this->objects->findAll(
-			config: ['filters' => ['register' => $register, 'schema' => $lineSchema, 'quote' => $quoteId], 'limit' => self::LINE_LIMIT],
-			_rbac: false,
-			_multitenancy: false
-		);
-		$rows  = array_map(static fn ($row): array => self::dataOf(row: $row), $lines);
-		usort($rows, static fn (array $a, array $b): int => ((int) ($a['sortOrder'] ?? 0)) <=> ((int) ($b['sortOrder'] ?? 0)));
-		foreach ($rows as $row) {
-			$this->objects->saveObject(
-				object: self::lineCopy(line: $row, quoteId: $newId),
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $lineSchema))
-			);
-		}
+		$config = $this->registerConfig();
+		$saved  = $this->saveVersion(config: $config, quote: $quote);
+		$data   = self::dataOf(row: $saved);
+		$newId  = (string) ($data['id'] ?? $saved->getUuid());
+		$copied = $this->copyLines(config: $config, ids: ['from' => $quoteId, 'to' => $newId]);
 
 		return [
 			'id'      => $newId,
 			'number'  => (string) ($data['number'] ?? ''),
 			'version' => (int) ($data['version'] ?? self::versionFrom(quote: $quote)['version']),
-			'lines'   => count($rows),
+			'lines'   => $copied,
 		];
 	}//end create()
+
+	/**
+	 * The register and the quote and line schemas, refused when one is not configured.
+	 *
+	 * @return array{register: string, quote: string, line: string} The ids.
+	 *
+	 * @throws RuntimeException When the register was never imported.
+	 */
+	private function registerConfig(): array {
+		$config = [
+			'register' => $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
+			'quote'    => $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', ''),
+			'line'     => $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuoteLine_schema', ''),
+		];
+		if (in_array('', $config, true) === true) {
+			throw new RuntimeException('The pipelinq register is not configured.');
+		}
+
+		return $config;
+	}//end registerConfig()
+
+	/**
+	 * Save the next version of the quote.
+	 *
+	 * @param array{register: string, quote: string, line: string} $config The ids.
+	 * @param array<string, mixed>                                 $quote  The original quote.
+	 *
+	 * @return mixed The saved object.
+	 */
+	private function saveVersion(array $config, array $quote): mixed {
+		return $this->objects->saveObject(
+			object: self::versionFrom(quote: $quote),
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $config['register'], schema: $config['quote']))
+		);
+	}//end saveVersion()
+
+	/**
+	 * Copy the original's lines, in their order, onto the new version.
+	 *
+	 * @param array{register: string, quote: string, line: string} $config The ids.
+	 * @param array{from: string, to: string}                      $ids    The original and the new quote id.
+	 *
+	 * @return int How many lines were copied.
+	 */
+	private function copyLines(array $config, array $ids): int {
+		$rows = $this->orderedLines(config: $config, quoteId: $ids['from']);
+		foreach ($rows as $row) {
+			$this->objects->saveObject(
+				object: self::lineCopy(line: $row, quoteId: $ids['to']),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $config['register'], schema: $config['line']))
+			);
+		}
+
+		return count($rows);
+	}//end copyLines()
+
+	/**
+	 * The lines of a quote, read without RBAC, in their sort order.
+	 *
+	 * @param array{register: string, quote: string, line: string} $config  The ids.
+	 * @param string                                               $quoteId The quote.
+	 *
+	 * @return array<int, array<string, mixed>> The line data.
+	 */
+	private function orderedLines(array $config, string $quoteId): array {
+		$lines = $this->objects->findAll(
+			config: ['filters' => ['register' => $config['register'], 'schema' => $config['line'], 'quote' => $quoteId], 'limit' => self::LINE_LIMIT],
+			_rbac: false,
+			_multitenancy: false
+		);
+		$rows  = array_map(static fn ($row): array => self::dataOf(row: $row), $lines);
+		usort($rows, static fn (array $a, array $b): int => ((int) ($a['sortOrder'] ?? 0)) <=> ((int) ($b['sortOrder'] ?? 0)));
+
+		return $rows;
+	}//end orderedLines()
 }//end class
