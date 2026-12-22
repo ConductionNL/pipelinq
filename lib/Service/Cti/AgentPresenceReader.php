@@ -48,9 +48,9 @@ class AgentPresenceReader {
 	 *
 	 * @param BackgroundServiceAccount $account The account the read runs as.
 	 * @param LoggerInterface $logger Logger.
-	 * @param IAppManager $appManager Tells whether OpenRegister is installed.
 	 * @param IAppConfig $appConfig Reads which register and schema hold the presence rows.
 	 * @param ContainerInterface $container Finds OpenRegister's object service at run time.
+	 * @param IAppManager $appManager Tells whether OpenRegister is installed.
 	 */
 	public function __construct(
 		private BackgroundServiceAccount $account,
