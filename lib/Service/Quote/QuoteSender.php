@@ -206,31 +206,10 @@ class QuoteSender {
 	 */
 	public function remind(string $leadId, array $lead, array $quote): array {
 		$parties   = $this->parties(lead: $lead);
-		$recipient = $this->quotes->recipient(contact: $parties['contact'], client: $parties['client']);
-		if ($recipient === null) {
-			throw new QuoteRefusedException(
-				message: $this->l10n->t('Add an email address to the contact or the client of this lead, then send the reminder.'),
-				status: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
-		}
+		$recipient = $this->reminderRecipient(parties: $parties);
+		$number    = self::reminderNumber(quote: $quote);
 
-		$number = trim((string) ($quote['number'] ?? ''));
-		if ($number === '') {
-			$number = trim((string) ($quote['title'] ?? ''));
-		}
-
-		$sent = $this->mailer->sendReminder(
-			recipient: $recipient,
-			number: $number,
-			sentAt: self::day(value: $quote['sentAt'] ?? ''),
-			validUntil: self::day(value: $quote['expiresAt'] ?? '')
-		);
-		if ($sent === false) {
-			throw new QuoteRefusedException(
-				message: $this->l10n->t('The reminder could not be sent.'),
-				status: Http::STATUS_BAD_GATEWAY
-			);
-		}
+		$this->mailReminder(recipient: $recipient, quote: $quote);
 
 		$payload = $this->reminderPayload(
 			leadId: $leadId,
@@ -246,6 +225,68 @@ class QuoteSender {
 			'contactMomentId' => $this->log(payload: $payload, number: $number),
 		];
 	}//end remind()
+
+	/**
+	 * Who a reminder goes to: the lead's contact, else its client.
+	 *
+	 * @param array{contactId: string|null, clientId: string|null} $parties The lead's readable contact and client ids.
+	 *
+	 * @return array{email: string, name: string, source: string} The recipient.
+	 *
+	 * @throws QuoteRefusedException When there is no address.
+	 */
+	private function reminderRecipient(array $parties): array {
+		$recipient = $this->quotes->recipient(contact: $parties['contact'], client: $parties['client']);
+		if ($recipient === null) {
+			throw new QuoteRefusedException(
+				message: $this->l10n->t('Add an email address to the contact or the client of this lead, then send the reminder.'),
+				status: Http::STATUS_UNPROCESSABLE_ENTITY
+			);
+		}
+
+		return $recipient;
+	}//end reminderRecipient()
+
+	/**
+	 * The number a reminder names: the quote number, else its title.
+	 *
+	 * @param array<string, mixed> $quote The quote.
+	 *
+	 * @return string The number.
+	 */
+	private static function reminderNumber(array $quote): string {
+		$number = trim((string) ($quote['number'] ?? ''));
+		if ($number === '') {
+			$number = trim((string) ($quote['title'] ?? ''));
+		}
+
+		return $number;
+	}//end reminderNumber()
+
+	/**
+	 * Mail the reminder.
+	 *
+	 * @param array{email: string, name: string, source: string} $recipient Who it goes to.
+	 * @param array<string, mixed>                               $quote     The quote.
+	 *
+	 * @return void
+	 *
+	 * @throws QuoteRefusedException When the mail fails.
+	 */
+	private function mailReminder(array $recipient, array $quote): void {
+		$sent = $this->mailer->sendReminder(
+			recipient: $recipient,
+			number: self::reminderNumber(quote: $quote),
+			sentAt: self::day(value: $quote['sentAt'] ?? ''),
+			validUntil: self::day(value: $quote['expiresAt'] ?? '')
+		);
+		if ($sent === false) {
+			throw new QuoteRefusedException(
+				message: $this->l10n->t('The reminder could not be sent.'),
+				status: Http::STATUS_BAD_GATEWAY
+			);
+		}
+	}//end mailReminder()
 
 	/**
 	 * The outbound contact moment of a quote reminder, on the lead, its client and contact.
