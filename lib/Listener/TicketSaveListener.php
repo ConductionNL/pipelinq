@@ -68,6 +68,8 @@ abstract class TicketSaveListener implements IEventListener {
 	 * @param ObjectSave $save The ticket being saved.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
 	 */
 	abstract protected function record(ObjectSave $save): void;
 
@@ -75,6 +77,8 @@ abstract class TicketSaveListener implements IEventListener {
 	 * The app configuration that names the ticket schema.
 	 *
 	 * @return IAppConfig The app configuration.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
 	 */
 	abstract protected function config(): IAppConfig;
 }//end class

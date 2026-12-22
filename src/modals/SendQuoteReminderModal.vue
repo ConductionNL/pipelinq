@@ -106,6 +106,8 @@ export default {
 		 * @param {string} leadId The lead.
 		 * @param {string} quoteId The waiting quote.
 		 * @return {Promise<object>} What went out.
+		 *
+		 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
 		 */
 		sendRequest(leadId, quoteId) {
 			return sendQuoteReminder(leadId, quoteId)
@@ -114,6 +116,8 @@ export default {
 		/**
 		 * @param {number|undefined} status The answer's HTTP status (not 409).
 		 * @return {string} The line shown when the send failed.
+		 *
+		 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
 		 */
 		sendErrorText(status) {
 			if (status === 422) {

@@ -73,6 +73,8 @@ abstract class PosBookkeepingTimedJob extends TimedJob {
 	 * @param string $failure   The log line when reading fails.
 	 *
 	 * @return iterable<mixed> The rows.
+	 *
+	 * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-001
 	 */
 	protected function schemaRows(string $schemaKey, string $failure): iterable {
 		try {

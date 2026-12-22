@@ -40,6 +40,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 
@@ -160,18 +161,32 @@ class BerichtenboxAdminController extends Controller {
 	 * The configured register of the Berichtenbox messages.
 	 *
 	 * @return string The register.
+	 *
+	 * @throws RuntimeException When no register is configured (fails closed, callers answer 404).
 	 */
 	private function messageRegister(): string {
-		return $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$value = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		if ($value === '') {
+			throw new RuntimeException('The Berichtenbox message register is not configured');
+		}
+
+		return $value;
 	}//end messageRegister()
 
 	/**
 	 * The configured schema of the Berichtenbox messages.
 	 *
 	 * @return string The schema.
+	 *
+	 * @throws RuntimeException When no schema is configured (fails closed, callers answer 404).
 	 */
 	private function messageSchema(): string {
-		return $this->appConfig->getValueString(AppIdentity::APP_ID, 'berichtenboxMessage_schema', '');
+		$value = $this->appConfig->getValueString(AppIdentity::APP_ID, 'berichtenboxMessage_schema', '');
+		if ($value === '') {
+			throw new RuntimeException('The Berichtenbox message schema is not configured');
+		}
+
+		return $value;
 	}//end messageSchema()
 
 	/**

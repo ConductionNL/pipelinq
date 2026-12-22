@@ -46,6 +46,11 @@ export default {
 	emits: ['close', 'select'],
 
 	computed: {
+		/**
+		 * Part of the capability named by the file's spec.
+		 *
+		 * @spec openspec/specs/lead-management/spec.md
+		 */
 		choices() {
 			return this.options.map((p) => ({
 				key: p.value,

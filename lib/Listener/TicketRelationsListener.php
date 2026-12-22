@@ -118,6 +118,8 @@ class TicketRelationsListener extends TicketSaveListener {
 	 * @param ObjectSave $save The ticket being saved.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-what-it-belongs-to-without-uuids
 	 */
 	#[Override]
 	protected function record(ObjectSave $save): void {
@@ -368,6 +370,8 @@ class TicketRelationsListener extends TicketSaveListener {
 	 * The app configuration that names the ticket schema.
 	 *
 	 * @return IAppConfig The app configuration.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-what-it-belongs-to-without-uuids
 	 */
 	#[Override]
 	protected function config(): IAppConfig {

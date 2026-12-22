@@ -52,6 +52,8 @@ class FallbackEmailJob extends BerichtenboxTimedJob {
 	 * How often the job runs.
 	 *
 	 * @return int The interval in seconds.
+	 *
+	 * @spec openspec/specs/berichtenbox/spec.md#REQ-FALLBACK-004
 	 */
 	#[Override]
 	protected function intervalSeconds(): int {
@@ -64,6 +66,8 @@ class FallbackEmailJob extends BerichtenboxTimedJob {
 	 * @param BerichtenboxServiceInterface $service The Berichtenbox service.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/berichtenbox/spec.md#REQ-FALLBACK-004
 	 */
 	#[Override]
 	protected function work(BerichtenboxServiceInterface $service): void {

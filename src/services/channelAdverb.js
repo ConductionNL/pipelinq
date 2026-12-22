@@ -42,6 +42,8 @@ const ALIASES = new Map([
 /**
  * @param {string|null|undefined} channel The stored channel code.
  * @return {string} The translated adverb, or '' when the channel is unknown.
+ *
+ * @spec openspec/specs/ticket-detail-page/spec.md#REQ-TDP-001
  */
 export function channelAdverb(channel) {
 	const code = String(channel || '').toLowerCase()

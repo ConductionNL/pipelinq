@@ -1417,6 +1417,8 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 * @param string $schema The conversation schema slug.
 	 *
 	 * @return string The new conversation id.
+	 *
+	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
 	protected function openConversation(object $objectService, array $conversation, string $schema): string {
 		try {

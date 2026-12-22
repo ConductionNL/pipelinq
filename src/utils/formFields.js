@@ -60,6 +60,8 @@ export function populateFormWatcher() {
  *
  * @param {string|null} value The raw input.
  * @return {string[]} The parts.
+ *
+ * @spec exclude form-filling plumbing shared by the record forms, no behaviour of its own
  */
 export function commaList(value) {
 	return (value || '')
