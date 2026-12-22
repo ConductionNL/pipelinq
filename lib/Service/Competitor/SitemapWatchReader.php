@@ -146,17 +146,27 @@ class SitemapWatchReader {
 				continue;
 			}
 
-			$before = trim((string)$previous[$loc]);
-			$after = trim((string)$stamp);
-			if ($before === '' || $after === '' || $before === $after) {
-				continue;
+			if ($this->stampMoved(before: (string)$previous[$loc], after: (string)$stamp) === true) {
+				$changed[$loc] = $stamp;
 			}
-
-			$changed[$loc] = $stamp;
 		}
 
 		return ['new' => $new, 'changed' => $changed];
 	}//end diff()
+
+	/**
+	 * Whether a location's stamp differs, ignoring a missing stamp on either side.
+	 *
+	 * @param string $before The stamp as last seen.
+	 * @param string $after  The stamp as read now.
+	 *
+	 * @return bool
+	 */
+	private function stampMoved(string $before, string $after): bool {
+		$before = trim($before);
+		$after = trim($after);
+		return $before !== '' && $after !== '' && $before !== $after;
+	}//end stampMoved()
 
 	/**
 	 * Parse one sitemap document.
@@ -174,11 +184,7 @@ class SitemapWatchReader {
 		}
 
 		$isIndex = (isset($xml->sitemap) === true);
-		$children = ($xml->url ?? null);
-		if ($isIndex === true) {
-			$children = $xml->sitemap;
-		}
-
+		$children = ($isIndex === true) ? $xml->sitemap : ($xml->url ?? null);
 		if ($children === null) {
 			return null;
 		}
@@ -233,17 +239,9 @@ class SitemapWatchReader {
 	 * @return array<string, string>|WatchOutcome The locations, or the failure.
 	 */
 	private function collect(string $url, SitemapHop $hop): array|WatchOutcome {
-		$result = $this->egress->readUrl(configKey: CompetitorWatchService::SOURCE_KEY, url: $url, sourceId: $hop->sourceId);
-		if ($result->succeeded === false) {
-			return WatchOutcome::failed(outcome: (string)$result->failure, reason: $result->reason);
-		}
-
-		$parsed = $this->parse(document: $result->body);
-		if ($parsed === null) {
-			return WatchOutcome::failed(
-				outcome: EgressResult::UNPARSABLE,
-				reason: 'The answer from ' . $url . ' is not a sitemap.'
-			);
+		$parsed = $this->fetchParsed(url: $url, hop: $hop);
+		if ($parsed instanceof WatchOutcome) {
+			return $parsed;
 		}
 
 		if ($parsed['index'] === false) {
@@ -259,6 +257,26 @@ class SitemapWatchReader {
 
 		return $this->collectIndex(children: array_keys($parsed['locations']), hop: $hop->deeper());
 	}//end collect()
+
+	/**
+	 * Fetch one sitemap document and parse it.
+	 *
+	 * @param string     $url The sitemap URL.
+	 * @param SitemapHop $hop The source and how deep we already are.
+	 *
+	 * @return array{index: bool, locations: array<string, string>}|WatchOutcome The parsed state, or the failure.
+	 */
+	private function fetchParsed(string $url, SitemapHop $hop): array|WatchOutcome {
+		$result = $this->egress->readUrl(configKey: CompetitorWatchService::SOURCE_KEY, url: $url, sourceId: $hop->sourceId);
+		if ($result->succeeded === false) {
+			return WatchOutcome::failed(outcome: (string)$result->failure, reason: $result->reason);
+		}
+
+		return ($this->parse(document: $result->body) ?? WatchOutcome::failed(
+			outcome: EgressResult::UNPARSABLE,
+			reason: 'The answer from ' . $url . ' is not a sitemap.'
+		));
+	}//end fetchParsed()
 
 	/**
 	 * The locations of an index's child sitemaps, in order; a failing child is skipped.
