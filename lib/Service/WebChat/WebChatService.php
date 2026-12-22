@@ -153,16 +153,31 @@ class WebChatService {
 		$text     = mb_substr(trim((string)($turn['text'] ?? '')), 0, self::TEXT_LIMIT, 'UTF-8');
 		$email    = trim((string)($turn['email'] ?? ''));
 		$handover = (($turn['handover'] ?? false) === true);
+		$this->refuseUnusableTurn(text: $text, email: $email, handover: $handover);
+
+		return ['text' => $text, 'email' => $email, 'handover' => $handover, 'locale' => (string)($turn['locale'] ?? 'nl')];
+	}//end validTurn()
+
+	/**
+	 * Refuse a turn with an invalid address or nothing in it.
+	 *
+	 * @param string $text     The cleaned text.
+	 * @param string $email    The visitor's address, '' for none.
+	 * @param bool   $handover Whether the visitor asks for a colleague.
+	 *
+	 * @return void
+	 *
+	 * @throws WebChatRefusal When the address is invalid or the turn is empty.
+	 */
+	private function refuseUnusableTurn(string $text, string $email, bool $handover): void {
 		if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
 			throw new WebChatRefusal(message: 'This email address is not valid.', status: 400);
 		}
 
-		if ($text === '' && $email === '' && $handover === false) {
+		if ($text.$email === '' && $handover === false) {
 			throw new WebChatRefusal(message: 'Type a message first.', status: 400);
 		}
-
-		return ['text' => $text, 'email' => $email, 'handover' => $handover, 'locale' => (string)($turn['locale'] ?? 'nl')];
-	}//end validTurn()
+	}//end refuseUnusableTurn()
 
 	/**
 	 * The messages after a time and the state of the chat, for the visitor's window.
