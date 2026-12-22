@@ -98,6 +98,7 @@ class AddInManifestTest extends TestCase {
 		$this->assertSame('https://cloud.example.nl/apps/pipelinq/', $xpath->evaluate('string(//o:SupportUrl/@DefaultValue)'));
 		$this->assertSame('ReadItem', $xpath->evaluate('string(//o:Permissions)'));
 		$this->assertSame('Mailbox', $xpath->evaluate('string(//o:Hosts/o:Host/@Name)'));
+		$this->assertSame('450', $xpath->evaluate('string(//o:FormSettings//o:RequestedHeight)'));
 		$this->assertSame('Message', $xpath->evaluate('string(//o:Rule[@xsi:type="ItemIs"]/@ItemType)'));
 		$this->assertSame('Read', $xpath->evaluate('string(//o:Rule[@xsi:type="ItemIs"]/@FormType)'));
 	}//end testTheManifestPointsAtThisInstance()
