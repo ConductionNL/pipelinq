@@ -32,6 +32,7 @@
                     "reporterName",
                     "agreement",
                     "firstResponseAt",
+                    "resolvedAt",
                     "satisfaction",
                     "followerNames",
                     "relations",
@@ -219,6 +220,10 @@
                     },
                     "firstResponseAt": {
                         "label": "Eerste antwoord",
+                        "format": "date"
+                    },
+                    "resolvedAt": {
+                        "label": "Opgelost",
                         "format": "date"
                     },
                     "customerMessage": {

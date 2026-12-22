@@ -392,6 +392,28 @@ tijd.". A sentence without a ticket to count is left out by the portal.
 - **WHEN** a contact of `org-1` opens Tickets
 - **THEN** above the table they read "3 open. 1 wacht op je antwoord. Alles binnen de afgesproken tijd." while no open ticket breached its term
 
+### Requirement: A ticket records when it was resolved
+
+A ticket SHALL record the moment its status becomes `completed` or `resolved`
+in `resolvedAt`, on that save, without who resolved it, and SHALL keep a
+moment already stored. The `clientRequests` collection SHALL project
+`resolvedAt`, so a portal can measure the agreed resolution times (board
+conduction/PtTickets "Je afspraken": "Oplossing P1 < 8 uur").
+
+#### Scenario: A handler completes a request
+@e2e exclude covered by TicketResolvedAtListenerTest::testACompletedTicketRecordsTheMoment (phpunit): in_progress to completed writes resolvedAt with the moment of the save.
+
+- **GIVEN** a request ticket stored with status `in_progress` and no `resolvedAt`
+- **WHEN** a handler sets its status to `completed`
+- **THEN** its `resolvedAt` holds the moment of that save
+
+#### Scenario: A resolved ticket is saved again
+@e2e exclude covered by TicketResolvedAtListenerTest::testAStoredMomentIsKept (phpunit): a later save of a completed ticket leaves resolvedAt as it was.
+
+- **GIVEN** a completed request ticket with `resolvedAt` 2026-12-14T09:00:00+00:00
+- **WHEN** the ticket is saved with another title
+- **THEN** its `resolvedAt` is still 2026-12-14T09:00:00+00:00
+
 ### Requirement: A client reads the status timeline of one organisation ticket
 
 A ticket SHALL record each status it takes, with the moment and without who
