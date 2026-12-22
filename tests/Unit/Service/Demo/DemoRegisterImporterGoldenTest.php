@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * rewrite the golden file.
  *
  * @covers \OCA\Pipelinq\Service\Demo\DemoRegisterImporter
+ * @uses \OCA\Pipelinq\Service\OpenRegisterAppImport
  * @covers \OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor
  * @covers \OCA\Pipelinq\Service\Demo\DemoRecordSweeper
  */

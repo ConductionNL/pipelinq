@@ -118,9 +118,18 @@ class ProspectCacheAndSourcesScenarioTest extends TestCase {
 	 */
 	public function testCacheTtlUsesTheConfiguredValueAndDefaultsToOneHour(): void {
 		$real = extension_loaded(extension: 'apcu') === true && apcu_enabled() === true;
-		if ($real === false && function_exists(function: 'apcu_store') === false) {
+		// Without a usable APCu the store is recorded instead: globally when the
+		// extension is absent, and in the service's namespace when it is loaded but
+		// disabled for the CLI (apc.enable_cli=0, as on CI), where the real
+		// apcu_store() would silently store nothing.
+		$namespace = 'namespace';
+		if ($real === false && function_exists(function: 'apcu_store') === true) {
+			$namespace = 'namespace OCA\\Pipelinq\\Service';
+		}
+
+		if ($real === false) {
 			eval(
-				'namespace { $GLOBALS["pcsApcu"] = [];'
+				$namespace.' { $GLOBALS["pcsApcu"] = [];'
 				.' function apcu_fetch($key, &$success = null) { $success = false; return false; }'
 				.' function apcu_store($key, $var, $ttl = 0) { $GLOBALS["pcsApcu"][$key] = $ttl; return true; } }'
 			);

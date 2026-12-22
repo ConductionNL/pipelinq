@@ -148,6 +148,37 @@ class ConductionExampleSetTest extends TestCase {
 	}//end testTheClientsCarryTheBoardsSegments()
 
 	/**
+	 * Every portal client names its portal team; Noorderwaard reads Joris Bakker (board commonground/PtStart, Je aanspreekpunt).
+	 *
+	 * @return void
+	 */
+	public function testEveryPortalClientNamesItsPortalTeam(): void {
+		foreach ($this->rows(schema: 'client') as $client) {
+			if (($client['portal'] ?? '') === '') {
+				continue;
+			}
+
+			$this->assertNotEmpty(actual: ($client['portalTeam'] ?? []), message: $client['name'].' has no portal team');
+		}
+
+		$teams = array_column($this->rows(schema: 'client'), 'portalTeam', 'name');
+		$this->assertSame(
+			expected: [['name' => 'Joris Bakker', 'role' => 'Je aanspreekpunt']],
+			actual: $teams['{{cast:noorderwaard.name}}']
+		);
+	}//end testEveryPortalClientNamesItsPortalTeam()
+
+	/**
+	 * Noorderwaard's contract records the signed processing agreement (board commonground/PtStart, Verwerkersovereenkomst).
+	 *
+	 * @return void
+	 */
+	public function testNoorderwaardsContractRecordsTheProcessingAgreement(): void {
+		$contracts = array_column($this->rows(schema: 'salesContract'), 'processingAgreementSignedOn', 'contractNumber');
+		$this->assertSame(expected: '{{date:-293}}', actual: ($contracts['CON-2026-063'] ?? null));
+	}//end testNoorderwaardsContractRecordsTheProcessingAgreement()
+
+	/**
 	 * PtTickets and PqCustomer: 44 tickets, three open, one waiting on the client, 41 resolved, 42 contact moments, six contacts.
 	 *
 	 * @return void

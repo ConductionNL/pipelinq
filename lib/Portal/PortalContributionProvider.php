@@ -295,27 +295,15 @@ class PortalContributionProvider {
 	 * @return array<string, mixed> The client manifest.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalOrganisationPages is a stateless
+	 *  declaration builder over constants; there is nothing to inject.
 	 */
 	private function clientContribution(): array {
 		return [
 			'label' => self::GROUP_CONTACT,
-			'collections' => [
-				$this->clientRequestsCollection(),
-				$this->clientComplaintsCollection(),
-				$this->clientContractsCollection(),
-				$this->clientOrganisationCollection(),
-				$this->clientContactmomentsCollection(),
-				$this->questionsCollection(),
-				...$this->ownTicketCollections(),
-			],
-			'actions' => [
-				$this->createRequestAction(),
-				PortalTicketReply::ACTION,
-				PortalTicketResolve::ACTION,
-				$this->createComplaintAction(),
-				...$this->questionActions(),
-				...$this->ownTicketActions(),
-			],
+			'collections' => $this->clientCollections(),
+			'actions' => $this->clientActions(),
 			// Contribution-manifest-v3 page composition: one screen per surface,
 			// each block resolved within this contribution. The resident's own
 			// requests and complaints come first: a DigiD resident signs in as
@@ -323,7 +311,7 @@ class PortalContributionProvider {
 			// refuse that write. The organisation's pages follow, unchanged.
 			'pages' => [
 				...$this->ownTicketPages(),
-				...$this->organisationPages(),
+				...PortalOrganisationPages::pages(),
 				$this->questionsPage(),
 			],
 			// A declared rule key, not a change rule: pipelinq writes the
@@ -333,6 +321,56 @@ class PortalContributionProvider {
 			'notifications' => [self::RULE_QUESTION_ANSWERED],
 		];
 	}//end clientContribution()
+
+	/**
+	 * The collections of the client manifest.
+	 *
+	 * The organisation's portal messages land in the portal's own inbox
+	 * (board conduction/PtMessages, and Berichten on PtHome), scoped on the
+	 * same clientId claim as the requests.
+	 *
+	 * @return array<int, array<string, mixed>> The collection declarations.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalMessages is a stateless
+	 *  declaration builder over constants; there is nothing to inject.
+	 */
+	private function clientCollections(): array {
+		return [
+			$this->clientRequestsCollection(),
+			$this->clientComplaintsCollection(),
+			$this->clientContractsCollection(),
+			$this->clientOrganisationCollection(),
+			$this->clientContactmomentsCollection(),
+			$this->questionsCollection(),
+			...$this->ownTicketCollections(),
+			PortalMessages::collection(),
+		];
+	}//end clientCollections()
+
+	/**
+	 * The actions of the client manifest; the contact replies to a portal
+	 * message, with files (REQ-CMP-003).
+	 *
+	 * @return array<int, array<string, mixed>> The action declarations.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalMessages is a stateless
+	 *  declaration builder over constants; there is nothing to inject.
+	 */
+	private function clientActions(): array {
+		return [
+			$this->createRequestAction(),
+			PortalTicketReply::ACTION,
+			PortalTicketResolve::ACTION,
+			$this->createComplaintAction(),
+			...$this->questionActions(),
+			...$this->ownTicketActions(),
+			PortalMessages::replyAction(),
+		];
+	}//end clientActions()
 
 	/**
 	 * Submitting a request for the organisation, with whitelisted intake fields only.
@@ -425,68 +463,6 @@ class PortalContributionProvider {
 			],
 		];
 	}//end createComplaintAction()
-
-	/**
-	 * The organisation's own pages: requests, complaints, contracts and contactmomenten.
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function organisationPages(): array {
-		return [
-			[
-				'id' => 'organisationRequests',
-				'label' => 'Verzoeken van je organisatie',
-				'group' => self::GROUP_ORGANISATION,
-				'icon' => 'OfficeBuilding',
-				'blocks' => [
-					[
-						'type' => 'richText',
-						'markdown' => 'Dien een verzoek in namens je organisatie of bekijk de status van haar lopende verzoeken.',
-					],
-					['type' => 'action', 'action' => 'createRequest'],
-					['type' => 'collection', 'collection' => 'clientRequests'],
-					// One ticket opened from the table (board conduction/PtTicket):
-					// the card waits quietly until a row is chosen.
-					['type' => 'detail', 'collection' => 'clientRequests'],
-					// The conversation on the opened ticket, with the reply
-					// form above it (board conduction/PtTicket).
-					[
-						'type' => 'messages',
-						'collection' => 'clientRequests',
-						'askAction' => PortalTicketReply::ID,
-						'askLabel' => 'Reageren',
-					],
-				],
-			],
-			[
-				'id' => 'organisationComplaints',
-				'label' => 'Klachten van je organisatie',
-				'group' => self::GROUP_ORGANISATION,
-				'icon' => 'AlertCircle',
-				'blocks' => [
-					['type' => 'action', 'action' => 'createComplaint'],
-					['type' => 'collection', 'collection' => 'clientComplaints'],
-				],
-			],
-			[
-				'id' => 'contracts',
-				'label' => 'Contracten',
-				'group' => self::GROUP_ORGANISATION,
-				'icon' => 'FileDocument',
-				'blocks' => [
-					['type' => 'collection', 'collection' => 'clientContracts'],
-				],
-			],
-			[
-				'id' => 'contactmoments',
-				'label' => 'Contactmomenten',
-				'group' => self::GROUP_ORGANISATION,
-				'icon' => 'Phone',
-				'blocks' => [
-					['type' => 'collection', 'collection' => 'clientContactmoments'],
-				],
-			],
-		];
-	}//end organisationPages()
 
 	/**
 	 * Manifest for the `customer` audience (B2C).

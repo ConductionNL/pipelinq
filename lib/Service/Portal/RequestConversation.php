@@ -95,7 +95,7 @@ class RequestConversation {
 			filters: ['parentTicket' => $requestId, 'ticketType' => 'interaction', 'channel' => 'portal']
 		);
 
-		$entries = [];
+		$entries = $this->ownEntries(request: $request, requestId: $requestId);
 		foreach ($rows as $row) {
 			// The filter is a narrowing hint; the client check is the guard.
 			if ($this->text(value: ($row['client'] ?? null)) !== $client
@@ -154,6 +154,124 @@ class RequestConversation {
 
 		return $entries;
 	}//end timeline()
+
+	/**
+	 * What the request itself says, as the conversation's first entries (board
+	 * conduction/PtTicket): the client's own description as the opening
+	 * message, then every answer the handler sent on the ticket
+	 * (`portalAnswers`, else the latest `customerMessage`). These live on the
+	 * request, not as interactions, so without them a ticket with answers
+	 * reads 'no messages yet'.
+	 *
+	 * @param array<string, mixed> $request   The request ticket.
+	 * @param string               $requestId The request ticket id.
+	 *
+	 * @return array<int, array<string, mixed>> The message entries.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
+	 */
+	private function ownEntries(array $request, string $requestId): array {
+		$entries = [];
+		$opening = $this->text(value: ($request['description'] ?? null));
+		if ($opening !== '') {
+			$entries[] = [
+				'id'         => $requestId.'-opening',
+				'subject'    => '',
+				'body'       => $opening,
+				'receivedAt' => $this->text(value: ($request['occurredAt'] ?? ($request['@self']['created'] ?? null))),
+				'direction'  => self::FROM_CLIENT,
+				'senderName' => $this->text(value: ($request['reporterName'] ?? null)),
+				'senderOrganisation' => $this->text(value: ($request['reporterOrganisation'] ?? null)),
+				'read'       => true,
+			];
+		}
+
+		return array_merge($entries, $this->answerEntries(request: $request, requestId: $requestId));
+	}//end ownEntries()
+
+	/**
+	 * The handler's answers kept on the request: every `portalAnswers` entry
+	 * with a message, then the latest `customerMessage` unless it is one of them.
+	 *
+	 * @param array<string, mixed> $request   The request ticket.
+	 * @param string               $requestId The request ticket id.
+	 *
+	 * @return array<int, array<string, mixed>> The answer entries.
+	 */
+	private function answerEntries(array $request, string $requestId): array {
+		$entries = $this->datedAnswers(request: $request, requestId: $requestId);
+		$latest  = $this->text(value: ($request['customerMessage'] ?? null));
+		if ($latest !== '' && in_array($latest, array_column($entries, 'body'), true) === false) {
+			$said      = ['message' => $latest, 'sentAt' => $this->text(value: ($request['@self']['updated'] ?? null))];
+			$entries[] = $this->answer(id: $requestId.'-answer-latest', said: ($said + $this->senderOf(request: $request)));
+		}
+
+		return $entries;
+	}//end answerEntries()
+
+	/**
+	 * The `portalAnswers` of a request that carry a message, as case message entries.
+	 *
+	 * @param array<string, mixed> $request   The request ticket.
+	 * @param string               $requestId The request ticket id.
+	 *
+	 * @return array<int, array<string, mixed>> The answer entries.
+	 */
+	private function datedAnswers(array $request, string $requestId): array {
+		$answers = ($request['portalAnswers'] ?? null);
+		if (is_array($answers) === false) {
+			return [];
+		}
+
+		$entries = [];
+		foreach (array_filter(array_values($answers), 'is_array') as $index => $answer) {
+			$message = $this->text(value: ($answer['message'] ?? null));
+			if ($message !== '') {
+				$said      = ['message' => $message, 'sentAt' => $this->text(value: ($answer['createdAt'] ?? null))];
+				$entries[] = $this->answer(id: $requestId.'-answer-'.$index, said: ($said + $this->senderOf(request: $request)));
+			}
+		}
+
+		return $entries;
+	}//end datedAnswers()
+
+	/**
+	 * Who the portal names as the sender of the handler's answers on a request.
+	 *
+	 * @param array<string, mixed> $request The request ticket.
+	 *
+	 * @return array<string, string> The `sender` ('' lets the portal choose).
+	 */
+	private function senderOf(array $request): array {
+		// Who answered: the portal sender the handler chose, else the
+		// handler's first name (TicketHandlerNameListener), never a user id.
+		$sender = $this->text(value: ($request['portalSender'] ?? null));
+		if ($sender === '') {
+			$sender = $this->text(value: ($request['handlerName'] ?? null));
+		}
+
+		return ['sender' => $sender];
+	}//end senderOf()
+
+	/**
+	 * One handler answer kept on the request, as a case message entry.
+	 *
+	 * @param string                $id   The entry id.
+	 * @param array<string, string> $said The answer: `message`, `sentAt` and `sender` ('' lets the portal choose).
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function answer(string $id, array $said): array {
+		return [
+			'id'         => $id,
+			'subject'    => '',
+			'body'       => $said['message'],
+			'receivedAt' => $said['sentAt'],
+			'direction'  => self::TO_CLIENT,
+			'senderName' => $said['sender'],
+			'read'       => true,
+		];
+	}//end answer()
 
 	/**
 	 * One message as portaliq's case message entry.

@@ -491,6 +491,46 @@
                     "field": "occurredAt",
                     "direction": "desc"
                 }
+            },
+            {
+                "id": "myMessages",
+                "kind": "inbox",
+                "register": "pipelinq",
+                "schema": "ticket",
+                "scopeField": "client",
+                "scopeClaim": "clientId",
+                "filter": {
+                    "ticketType": "interaction",
+                    "channel": "portal"
+                },
+                "label": "Berichten",
+                "fields": [
+                    "title",
+                    "description",
+                    "occurredAt",
+                    "direction",
+                    "portalSender",
+                    "portalAbout",
+                    "portalAboutLink",
+                    "portalTab",
+                    "portalReadAt",
+                    "parentTicket"
+                ],
+                "messageFields": {
+                    "subject": "title",
+                    "body": "description",
+                    "receivedAt": "occurredAt",
+                    "readAt": "portalReadAt"
+                },
+                "senderRoleField": "portalSender",
+                "aboutField": "portalAbout",
+                "aboutLinkField": "portalAboutLink",
+                "tabField": "portalTab",
+                "threadField": "parentTicket",
+                "defaultSort": {
+                    "field": "occurredAt",
+                    "direction": "desc"
+                }
             }
         ],
         "actions": [
@@ -796,6 +836,44 @@
                 },
                 "submitLabel": "Klacht indienen",
                 "successMessage": "Je klacht is ingediend"
+            },
+            {
+                "id": "replyToMessage",
+                "label": "Reageren",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/messages/reply",
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "ticket",
+                    "collection": "myMessages"
+                },
+                "rowField": "message",
+                "scopeClaim": "clientId",
+                "fields": [
+                    "message",
+                    "text"
+                ],
+                "requiredFields": [
+                    "text"
+                ],
+                "fieldConfigs": {
+                    "message": {
+                        "visible": false,
+                        "required": true
+                    },
+                    "text": {
+                        "label": "Je reactie",
+                        "required": true,
+                        "size": "full"
+                    }
+                },
+                "files": {
+                    "field": "files",
+                    "max": 5,
+                    "label": "Foto of bestand toevoegen"
+                },
+                "submitLabel": "Reactie versturen",
+                "successMessage": "Je reactie is verstuurd."
             }
         ],
         "pages": [
@@ -841,6 +919,13 @@
             },
             {
                 "id": "organisationRequests",
+                "record": {
+                    "collection": "clientRequests",
+                    "titleFields": [
+                        "title"
+                    ],
+                    "heading": "record"
+                },
                 "label": "Verzoeken van je organisatie",
                 "group": "Namens je organisatie",
                 "icon": "OfficeBuilding",

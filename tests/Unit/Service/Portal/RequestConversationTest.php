@@ -70,6 +70,98 @@ class RequestConversationTest extends TestCase {
 	}//end testTheConversationReadsBothWays()
 
 	/**
+	 * The request opens its own conversation with the client's description,
+	 * then the handler's dated answers; a latest answer not among them follows.
+	 *
+	 * @return void
+	 */
+	public function testTheRequestOpensWithItsDescriptionAndAnswers(): void {
+		$messages = $this->conversation(
+			request: [
+				'ticketType'      => 'request',
+				'client'          => 'org-1',
+				'description'     => 'De index hangt.',
+				'occurredAt'      => '2026-12-09T11:20:00+00:00',
+				'reporterName'    => 'Fatima el Idrissi',
+				'portalAnswers'   => [
+					['message' => 'Ik zie het ook.', 'createdAt' => '2026-12-09T12:05:00+00:00'],
+					['message' => ' '],
+					'geen antwoord',
+				],
+				'customerMessage' => 'Klopt het?',
+				'@self'           => ['updated' => '2026-12-11T16:12:00+00:00'],
+			],
+			rows: []
+		)->messages(requestId: 'req-1');
+
+		$this->assertSame(
+			[
+				['id' => 'req-1-opening', 'subject' => '', 'body' => 'De index hangt.', 'receivedAt' => '2026-12-09T11:20:00+00:00', 'direction' => RequestConversation::FROM_CLIENT, 'senderName' => 'Fatima el Idrissi', 'senderOrganisation' => '', 'read' => true],
+				['id' => 'req-1-answer-0', 'subject' => '', 'body' => 'Ik zie het ook.', 'receivedAt' => '2026-12-09T12:05:00+00:00', 'direction' => RequestConversation::TO_CLIENT, 'senderName' => '', 'read' => true],
+				['id' => 'req-1-answer-latest', 'subject' => '', 'body' => 'Klopt het?', 'receivedAt' => '2026-12-11T16:12:00+00:00', 'direction' => RequestConversation::TO_CLIENT, 'senderName' => '', 'read' => true],
+			],
+			$messages
+		);
+	}//end testTheRequestOpensWithItsDescriptionAndAnswers()
+
+	/**
+	 * The conversation names who wrote (board conduction/PtTicket): the
+	 * opening with the reporter's organisation, an answer by the handler's
+	 * first name when the handler chose no portal sender.
+	 *
+	 * @return void
+	 */
+	public function testTheConversationNamesTheReporterOrganisationAndTheHandler(): void {
+		$messages = $this->conversation(
+			request: [
+				'ticketType'           => 'request',
+				'client'               => 'org-1',
+				'description'          => 'De index hangt.',
+				'reporterName'         => 'Fatima el Idrissi',
+				'reporterOrganisation' => 'Gemeente Zuiddrecht',
+				'handlerName'          => 'Jules',
+				'portalAnswers'        => [['message' => 'Ik zie het ook.', 'createdAt' => '2026-12-09T12:05:00+00:00']],
+			],
+			rows: []
+		)->messages(requestId: 'req-1');
+
+		$this->assertSame('Gemeente Zuiddrecht', $messages[0]['senderOrganisation']);
+		$this->assertSame('Jules', $messages[1]['senderName']);
+
+		$chosen = $this->conversation(
+			request: [
+				'ticketType'    => 'request',
+				'client'        => 'org-1',
+				'handlerName'   => 'Jules',
+				'portalSender'  => 'Conduction support',
+				'portalAnswers' => [['message' => 'Opgelost.']],
+			],
+			rows: []
+		)->messages(requestId: 'req-1');
+
+		$this->assertSame('Conduction support', $chosen[0]['senderName'], 'a chosen portal sender wins over the handler');
+	}//end testTheConversationNamesTheReporterOrganisationAndTheHandler()
+
+	/**
+	 * The latest answer is not repeated when a dated answer already holds it.
+	 *
+	 * @return void
+	 */
+	public function testTheLatestAnswerIsNotRepeated(): void {
+		$messages = $this->conversation(
+			request: [
+				'ticketType'      => 'request',
+				'client'          => 'org-1',
+				'portalAnswers'   => [['message' => 'Klopt het?', 'createdAt' => '2026-12-11T16:12:00+00:00']],
+				'customerMessage' => 'Klopt het?',
+			],
+			rows: []
+		)->messages(requestId: 'req-1');
+
+		$this->assertSame(['req-1-answer-0'], array_column($messages, 'id'));
+	}//end testTheLatestAnswerIsNotRepeated()
+
+	/**
 	 * A reply another organisation filed against this request never shows.
 	 *
 	 * @return void
