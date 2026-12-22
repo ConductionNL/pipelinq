@@ -43,6 +43,7 @@ The system MUST provide a LeadProduct entity (line item) stored as an OpenRegist
 - AND the line item MUST appear in the lead's product list
 
 #### Scenario: Override unit price on line item
+@e2e exclude covered by LeadProductLineScenariosTest::testATypedLinePriceIsKeptAndTheTotalFollowsItWhileTheProductKeepsItsPrice (phpunit): a typed unit price of 90 is saved as typed (no unitPrice in the server figures, priceSource manual), the total becomes 5 * 90 * (1 - 10/100) = 405, and the catalogue product keeps its own price.
 - GIVEN a LeadProduct line item
 - WHEN the user changes the unitPrice field
 - THEN the new price MUST be saved on the line item
@@ -292,6 +293,7 @@ The system MUST handle edge cases around product deletion and data consistency.
 - AND the line item MUST still be editable and removable
 
 #### Scenario: Product price drift tracking
+@e2e exclude covered by LeadProductLineScenariosTest::testALineKeepsItsOriginalPriceWhenTheCatalogPriceChanges (phpunit): with the catalogue price at 600 a re-save of a 500 line asks the catalogue nothing and changes no figure, so the line total stays 500.
 - GIVEN a LeadProduct was created with unitPrice EUR 500 from the catalog
 - WHEN the catalog product's price later changes to EUR 600
 - THEN the line item MUST retain the original EUR 500 price
