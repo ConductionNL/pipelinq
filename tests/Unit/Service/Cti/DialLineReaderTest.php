@@ -86,6 +86,13 @@ class DialLineReaderTest extends TestCase {
 	 *
 	 * @return DialLineReader The reader.
 	 */
+	private function installedApps(): \OCP\App\IAppManager {
+		$apps = $this->createMock(\OCP\App\IAppManager::class);
+		$apps->method('isInstalled')->willReturn(true);
+
+		return $apps;
+	}//end installedApps()
+
 	private function reader(): DialLineReader {
 		$cti = $this->createMock(originalClassName: CtiService::class);
 		$cti->method('loadConfig')->willReturnCallback(fn (): array => $this->cti);
@@ -99,7 +106,7 @@ class DialLineReaderTest extends TestCase {
 
 		return new DialLineReader(
 			ctiService: $cti,
-			presence: new AgentPresenceReader(appConfig: $appConfig, container: $container, account: $this->world->account, logger: new NullLogger()),
+			presence: new AgentPresenceReader(appConfig: $appConfig, container: $container, account: $this->world->account, logger: new NullLogger(), appManager: $this->installedApps()),
 		);
 	}//end reader()
 

@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Service\Cti;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\Util\SerialisedToArray;
+use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -47,6 +48,7 @@ class AgentPresenceReader {
 	 *
 	 * @param BackgroundServiceAccount $account The account the read runs as.
 	 * @param LoggerInterface $logger Logger.
+	 * @param IAppManager $appManager Tells whether OpenRegister is installed.
 	 * @param IAppConfig $appConfig Reads which register and schema hold the presence rows.
 	 * @param ContainerInterface $container Finds OpenRegister's object service at run time.
 	 */
@@ -55,6 +57,7 @@ class AgentPresenceReader {
 		private LoggerInterface $logger,
 		private IAppConfig $appConfig,
 		private ContainerInterface $container,
+		private IAppManager $appManager,
 	) {
 	}//end __construct()
 
@@ -110,6 +113,10 @@ class AgentPresenceReader {
 	 * @throws \Throwable When the account or OpenRegister fails.
 	 */
 	private function readRows(array $target, string $userId): array {
+		if ($this->appManager->isInstalled('openregister') === false) {
+			throw new \RuntimeException('OpenRegister is not installed.');
+		}
+
 		return $this->account->runAs(
 			operation: fn (): array => (array)$this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
 				config: [

@@ -28,6 +28,7 @@ use OCA\Pipelinq\Kernel\Contracts\CallMirrorInterface;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\Service\ServiceAccountUnavailableException;
 use OCA\Pipelinq\Util\RegisterOptions;
+use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -79,6 +80,7 @@ class CallMirror implements CallMirrorInterface {
 	 * @param MirroredCallRow $row Brings an event's fields inside the schema's bounds.
 	 * @param BackgroundServiceAccount $account The account every write and removal runs as.
 	 * @param LoggerInterface $logger Logger. A caller's number MUST NOT be written here.
+	 * @param IAppManager $appManager Tells whether OpenRegister is installed.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -87,6 +89,7 @@ class CallMirror implements CallMirrorInterface {
 		private MirroredCallRow $row,
 		private BackgroundServiceAccount $account,
 		private LoggerInterface $logger,
+		private IAppManager $appManager,
 	) {
 	}//end __construct()
 
@@ -136,6 +139,10 @@ class CallMirror implements CallMirrorInterface {
 	 */
 	private function writeOnce(array $call, array $key, array $location, int $now): string {
 		[$register, $schema] = $location;
+		if ($this->appManager->isInstalled('openregister') === false) {
+			throw new \RuntimeException('OpenRegister is not installed.');
+		}
+
 		$objects = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
 		$existing = $this->existingId(objects: $objects, register: $register, schema: $schema, key: $key);
 		if ($existing !== null) {
