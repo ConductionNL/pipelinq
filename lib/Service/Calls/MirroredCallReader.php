@@ -202,16 +202,7 @@ class MirroredCallReader {
 
 			$open[] = [
 				'started' => $started,
-				'call' => [
-					'id' => $id,
-					'callId' => (string)($ringing['callId'] ?? ''),
-					'fromNumber' => (string)($ringing['callerNumber'] ?? ''),
-					'callerName' => (string)($ringing['callerName'] ?? ''),
-					'startedAt' => (string)$ringing['mirroredAt'],
-					'answeredAt' => (string)($events['answered']['mirroredAt'] ?? ''),
-					'openCases' => self::openCasesOf(value: ($ringing['openCases'] ?? [])),
-					'elsewhere' => self::elsewhereOf(value: ($ringing['elsewhere'] ?? [])),
-				],
+				'call' => $this->callOf(events: $events, id: $id),
 			];
 		}//end foreach
 
@@ -219,6 +210,29 @@ class MirroredCallReader {
 
 		return array_map(static fn (array $entry): array => $entry['call'], $open);
 	}//end openCalls()
+
+	/**
+	 * One open call as the agent panel gets it.
+	 *
+	 * @param array<string, mixed> $events The call's ringing and answered events.
+	 * @param string $id The ringing event's id.
+	 *
+	 * @return array<string, mixed> The call, see {@see self::openCallsFor()}.
+	 */
+	private function callOf(array $events, string $id): array {
+		$ringing = $events['ringing'];
+
+		return [
+			'id' => $id,
+			'callId' => (string)($ringing['callId'] ?? ''),
+			'fromNumber' => (string)($ringing['callerNumber'] ?? ''),
+			'callerName' => (string)($ringing['callerName'] ?? ''),
+			'startedAt' => (string)$ringing['mirroredAt'],
+			'answeredAt' => (string)($events['answered']['mirroredAt'] ?? ''),
+			'openCases' => self::openCasesOf(value: ($ringing['openCases'] ?? [])),
+			'elsewhere' => self::elsewhereOf(value: ($ringing['elsewhere'] ?? [])),
+		];
+	}//end callOf()
 
 	/**
 	 * The case references of a row, as reference and source only.
