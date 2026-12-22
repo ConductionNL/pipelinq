@@ -186,6 +186,63 @@ class RequestConversation {
 			];
 		}
 
+		return array_merge($entries, $this->answerEntries(request: $request, requestId: $requestId));
+	}//end ownEntries()
+
+	/**
+	 * The handler's answers kept on the request: every `portalAnswers` entry
+	 * with a message, then the latest `customerMessage` unless it is one of them.
+	 *
+	 * @param array<string, mixed> $request   The request ticket.
+	 * @param string               $requestId The request ticket id.
+	 *
+	 * @return array<int, array<string, mixed>> The answer entries.
+	 */
+	private function answerEntries(array $request, string $requestId): array {
+		$entries = $this->datedAnswers(request: $request, requestId: $requestId);
+		$latest  = $this->text(value: ($request['customerMessage'] ?? null));
+		if ($latest !== '' && in_array($latest, array_column($entries, 'body'), true) === false) {
+			$said      = ['message' => $latest, 'sentAt' => $this->text(value: ($request['@self']['updated'] ?? null))];
+			$entries[] = $this->answer(id: $requestId.'-answer-latest', said: ($said + $this->senderOf(request: $request)));
+		}
+
+		return $entries;
+	}//end answerEntries()
+
+	/**
+	 * The `portalAnswers` of a request that carry a message, as case message entries.
+	 *
+	 * @param array<string, mixed> $request   The request ticket.
+	 * @param string               $requestId The request ticket id.
+	 *
+	 * @return array<int, array<string, mixed>> The answer entries.
+	 */
+	private function datedAnswers(array $request, string $requestId): array {
+		$answers = ($request['portalAnswers'] ?? null);
+		if (is_array($answers) === false) {
+			return [];
+		}
+
+		$entries = [];
+		foreach (array_filter(array_values($answers), 'is_array') as $index => $answer) {
+			$message = $this->text(value: ($answer['message'] ?? null));
+			if ($message !== '') {
+				$said      = ['message' => $message, 'sentAt' => $this->text(value: ($answer['createdAt'] ?? null))];
+				$entries[] = $this->answer(id: $requestId.'-answer-'.$index, said: ($said + $this->senderOf(request: $request)));
+			}
+		}
+
+		return $entries;
+	}//end datedAnswers()
+
+	/**
+	 * Who the portal names as the sender of the handler's answers on a request.
+	 *
+	 * @param array<string, mixed> $request The request ticket.
+	 *
+	 * @return array<string, string> The `sender` ('' lets the portal choose).
+	 */
+	private function senderOf(array $request): array {
 		// Who answered: the portal sender the handler chose, else the
 		// handler's first name (TicketHandlerNameListener), never a user id.
 		$sender = $this->text(value: ($request['portalSender'] ?? null));
@@ -193,62 +250,25 @@ class RequestConversation {
 			$sender = $this->text(value: ($request['handlerName'] ?? null));
 		}
 
-		$answers = ($request['portalAnswers'] ?? null);
-		if (is_array($answers) === false) {
-			$answers = [];
-		}
-
-		$said = [];
-		foreach (array_values($answers) as $index => $answer) {
-			if (is_array($answer) === false) {
-				continue;
-			}
-
-			$message = $this->text(value: ($answer['message'] ?? null));
-			if ($message === '') {
-				continue;
-			}
-
-			$said[]    = $message;
-			$entries[] = $this->answer(
-				id: $requestId.'-answer-'.$index,
-				message: $message,
-				sentAt: $this->text(value: ($answer['createdAt'] ?? null)),
-				sender: $sender
-			);
-		}
-
-		$latest = $this->text(value: ($request['customerMessage'] ?? null));
-		if ($latest !== '' && in_array($latest, $said, true) === false) {
-			$entries[] = $this->answer(
-				id: $requestId.'-answer-latest',
-				message: $latest,
-				sentAt: $this->text(value: ($request['@self']['updated'] ?? null)),
-				sender: $sender
-			);
-		}
-
-		return $entries;
-	}//end ownEntries()
+		return ['sender' => $sender];
+	}//end senderOf()
 
 	/**
 	 * One handler answer kept on the request, as a case message entry.
 	 *
-	 * @param string $id      The entry id.
-	 * @param string $message The answer.
-	 * @param string $sentAt  When it was sent.
-	 * @param string $sender  Who the portal names as its sender ('' lets the portal choose).
+	 * @param string                $id   The entry id.
+	 * @param array<string, string> $said The answer: `message`, `sentAt` and `sender` ('' lets the portal choose).
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function answer(string $id, string $message, string $sentAt, string $sender): array {
+	private function answer(string $id, array $said): array {
 		return [
 			'id'         => $id,
 			'subject'    => '',
-			'body'       => $message,
-			'receivedAt' => $sentAt,
+			'body'       => $said['message'],
+			'receivedAt' => $said['sentAt'],
 			'direction'  => self::TO_CLIENT,
-			'senderName' => $sender,
+			'senderName' => $said['sender'],
 			'read'       => true,
 		];
 	}//end answer()

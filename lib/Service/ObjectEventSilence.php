@@ -71,6 +71,13 @@ class ObjectEventSilence {
 	private string $mapperClass = 'OCA\OpenRegister\Db\MagicMapper';
 
 	/**
+	 * The pre-contract scope class; a property for the same reason as the mapper.
+	 *
+	 * @var string
+	 */
+	private string $contextClass = self::CONTEXT_CLASS;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface|null $container Resolves OpenRegister's scope contract lazily; null leaves only the
@@ -129,8 +136,8 @@ class ObjectEventSilence {
 		// OpenRegister from before the contract: isActive() is static there. On a
 		// build where it is an instance method this is not callable, and the
 		// contract above is the only answer.
-		$legacy = [self::CONTEXT_CLASS, 'isActive'];
-		$usable = class_exists(self::CONTEXT_CLASS) === true && is_callable($legacy) === true;
+		$legacy = [$this->contextClass, 'isActive'];
+		$usable = class_exists($this->contextClass) === true && is_callable($legacy) === true;
 
 		return match ($usable) {
 			true => $legacy,
