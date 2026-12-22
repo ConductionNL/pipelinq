@@ -66,40 +66,63 @@ class DemoSearchSeeder {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
 	public function seed(array $search): array {
-		$counts = ['rows' => 0, 'targets' => 0, 'skipped' => 0];
-		$property = (string)($search['property'] ?? '');
-		$source = (string)($search['source'] ?? '');
-		if ($property === '' || $source === '') {
-			return $counts;
+		$marker = ['property' => (string) ($search['property'] ?? ''), 'source' => (string) ($search['source'] ?? '')];
+		if ($marker['property'] === '' || $marker['source'] === '') {
+			return ['rows' => 0, 'targets' => 0, 'skipped' => 0];
 		}
 
+		return $this->seedMarked(search: $search, marker: $marker);
+	}//end seed()
+
+	/**
+	 * Seed the rows and the targets of one marked demo set.
+	 *
+	 * @param array<string, mixed> $search The seed file's `search` section.
+	 * @param array<string,string> $marker The demo marker (property and source).
+	 *
+	 * @return array{rows: int, targets: int, skipped: int} Counts.
+	 */
+	private function seedMarked(array $search, array $marker): array {
 		[$rowSchema, $targetSchema] = $this->schemas();
-		$now = gmdate('Y-m-d\TH:i:s\Z');
+		$now    = gmdate('Y-m-d\TH:i:s\Z');
+		$seeded = $this->seedRows(rows: ($search['rows'] ?? []), schemaSlug: $rowSchema, marker: $marker, now: $now);
+		$target = $this->seedTargets(
+			definitions: ($search['targets'] ?? []),
+			destination: ['schemaSlug' => $targetSchema, 'property' => $marker['property'], 'createdAt' => $now],
+		);
 
-		$marker = ['property' => $property, 'source' => $source];
-		$rowsSeeded = ($this->demoRows(schemaSlug: $rowSchema, marker: $marker) !== []);
-		if ($rowsSeeded === true) {
-			$counts['skipped']++;
+		return [
+			'rows'    => $seeded['rows'],
+			'targets' => $target['created'],
+			'skipped' => ($seeded['skipped'] + $target['skipped']),
+		];
+	}//end seedMarked()
+
+	/**
+	 * Seed the demo rows unless a demo row already exists.
+	 *
+	 * @param array<int, mixed>    $rows       The seed rows.
+	 * @param string               $schemaSlug The row schema.
+	 * @param array<string,string> $marker     The demo marker (property and source).
+	 * @param string               $now        The import timestamp.
+	 *
+	 * @return array{rows: int, skipped: int} Rows written and the skip count.
+	 */
+	private function seedRows(array $rows, string $schemaSlug, array $marker, string $now): array {
+		if ($this->demoRows(schemaSlug: $schemaSlug, marker: $marker) !== []) {
+			return ['rows' => 0, 'skipped' => 1];
 		}
 
-		if ($rowsSeeded === false) {
-			foreach (($search['rows'] ?? []) as $row) {
-				$payload = $this->rowPayload(row: $row, stamp: $marker + ['importedAt' => $now]);
-				if ($this->store->save(schemaSlug: $rowSchema, payload: $payload) !== null) {
-					$counts['rows']++;
-				}
+		$written = 0;
+		foreach ($rows as $row) {
+			$payload = $this->rowPayload(row: $row, stamp: ($marker + ['importedAt' => $now]));
+			if ($this->store->save(schemaSlug: $schemaSlug, payload: $payload) !== null) {
+				$written++;
 			}
 		}
 
-		$targets = $this->seedTargets(
-			definitions: ($search['targets'] ?? []),
-			destination: ['schemaSlug' => $targetSchema, 'property' => $property, 'createdAt' => $now],
-		);
-		$counts['targets'] = $targets['created'];
-		$counts['skipped'] += $targets['skipped'];
-
-		return $counts;
-	}//end seed()
+		return ['rows' => $written, 'skipped' => 0];
+	}//end seedRows()
 
 	/**
 	 * Remove the demo Search Console rows and keyword targets.
