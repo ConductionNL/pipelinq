@@ -949,6 +949,11 @@
                     },
                     {
                         "type": "detail",
+                        "collection": "clientRequests",
+                        "timeline": false
+                    },
+                    {
+                        "type": "timeline",
                         "collection": "clientRequests"
                     },
                     {
