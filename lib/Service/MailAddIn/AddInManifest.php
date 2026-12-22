@@ -191,15 +191,7 @@ XML;
       <Set Name="Mailbox" MinVersion="1.3"/>
     </Sets>
   </Requirements>
-  <FormSettings>
-    <Form xsi:type="ItemRead">
-      <DesktopSettings>
-        <SourceLocation DefaultValue="{$v['source']}"/>
-        <RequestedHeight>450</RequestedHeight>
-      </DesktopSettings>
-    </Form>
-  </FormSettings>
-  <Permissions>ReadItem</Permissions>
+{$this->formSettingsXml(v: $v)}  <Permissions>ReadItem</Permissions>
   <Rule xsi:type="RuleCollection" Mode="Or">
     <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
   </Rule>
@@ -208,6 +200,27 @@ XML;
 
 XML;
 	}//end requirementsXml()
+
+	/**
+	 * The form settings block of the manifest.
+	 *
+	 * @param array<string, string> $v The XML-escaped values.
+	 *
+	 * @return string
+	 */
+	private function formSettingsXml(array $v): string {
+		return <<<XML
+  <FormSettings>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="{$v['source']}"/>
+        <RequestedHeight>450</RequestedHeight>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+
+XML;
+	}//end formSettingsXml()
 
 	/**
 	 * The absolute URL of one of the app's images.
