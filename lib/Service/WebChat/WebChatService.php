@@ -82,21 +82,8 @@ class WebChatService {
 	public function start(string $token): array {
 		$channel = $this->records->access->channelOrRefuse(token: $token);
 		$secret  = $this->records->access->newSecret();
-		$now     = $this->records->messages->now();
 
-		$conversation = $this->writes->run(
-			writes: fn (): array => $this->records->store->saveConversation(
-				conversation: [
-					'channel'           => 'chat',
-					'status'            => 'open',
-					'webChatChannel'    => $this->records->store->idOf(row: $channel),
-					'visitorSecretHash' => $this->records->access->hashOf(secret: $secret),
-					'lastMessageAt'     => $now,
-					'lastInboundAt'     => $now,
-					'unsourcedAnswers'  => 0,
-				]
-			)
-		);
+		$conversation = $this->writes->run(writes: fn (): array => $this->openConversation(channel: $channel, secret: $secret));
 
 		return [
 			'conversation' => $this->records->store->idOf(row: $conversation),
@@ -106,6 +93,30 @@ class WebChatService {
 			'offlineText'  => (string)($channel['offlineText'] ?? ''),
 		];
 	}//end start()
+
+	/**
+	 * Store a new open chat conversation on a channel.
+	 *
+	 * @param array<string, mixed> $channel The active channel.
+	 * @param string               $secret  The visitor's new chat secret.
+	 *
+	 * @return array<string, mixed> The stored conversation.
+	 */
+	private function openConversation(array $channel, string $secret): array {
+		$now = $this->records->messages->now();
+
+		return $this->records->store->saveConversation(
+			conversation: [
+				'channel'           => 'chat',
+				'status'            => 'open',
+				'webChatChannel'    => $this->records->store->idOf(row: $channel),
+				'visitorSecretHash' => $this->records->access->hashOf(secret: $secret),
+				'lastMessageAt'     => $now,
+				'lastInboundAt'     => $now,
+				'unsourcedAnswers'  => 0,
+			]
+		);
+	}//end openConversation()
 
 	/**
 	 * A visitor's message, a request for a person, or an address to be answered at.

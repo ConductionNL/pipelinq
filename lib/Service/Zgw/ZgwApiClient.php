@@ -48,6 +48,7 @@ namespace OCA\Pipelinq\Service\Zgw;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ZgwApiClientInterface;
 use OCP\Http\Client\IClientService;
+use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -237,36 +238,65 @@ class ZgwApiClient implements ZgwApiClientInterface {
 	 */
 	private function send(string $method, array $request): array {
 		$url = $request['url'];
-		$options = $request['options'];
-		$nextcloudClient = $this->clientService->newClient();
 
 		try {
-			$response = match (strtoupper($method)) {
-				'GET' => $nextcloudClient->get($url, $options),
-				'POST' => $nextcloudClient->post($url, $options),
-				'PUT' => $nextcloudClient->put($url, $options),
-				'PATCH' => $nextcloudClient->request('PATCH', $url, $options),
-				'DELETE' => $nextcloudClient->delete($url, $options),
-				default => throw new ZgwException('ZGW: unsupported HTTP method "' . $method . '"'),
-			};
+			$response = $this->dispatch(method: $method, url: $url, options: $request['options']);
 		} catch (Throwable $e) {
 			$this->translateTransportError(error: $e, call: ['method' => $method, 'url' => $url]);
 			// TranslateTransportError always throws; this is unreachable but keeps static analysis happy.
 			throw new ZgwException('ZGW: transport error', 0, $e);
 		}
 
-		$rawBody = (string)$response->getBody();
-		$decoded = [];
-		if ($rawBody !== '') {
-			$decoded = json_decode($rawBody, true);
-		}
-
-		if (is_array($decoded) === false) {
-			$decoded = ['raw' => $rawBody];
-		}
-
-		return ['status' => (int)$response->getStatusCode(), 'body' => $decoded, 'headers' => self::normaliseHeaders(headers: $response->getHeaders())];
+		return [
+			'status'  => (int)$response->getStatusCode(),
+			'body'    => $this->decodeBody(raw: (string)$response->getBody()),
+			'headers' => self::normaliseHeaders(headers: $response->getHeaders()),
+		];
 	}//end send()
+
+	/**
+	 * Issue the HTTP request with the verb the caller asked for.
+	 *
+	 * @param string               $method  HTTP method.
+	 * @param string               $url     Target URL.
+	 * @param array<string, mixed> $options Client options.
+	 *
+	 * @return IResponse
+	 *
+	 * @throws ZgwException On an unsupported verb.
+	 */
+	private function dispatch(string $method, string $url, array $options): IResponse {
+		$client = $this->clientService->newClient();
+
+		return match (strtoupper($method)) {
+			'GET' => $client->get($url, $options),
+			'POST' => $client->post($url, $options),
+			'PUT' => $client->put($url, $options),
+			'PATCH' => $client->request('PATCH', $url, $options),
+			'DELETE' => $client->delete($url, $options),
+			default => throw new ZgwException('ZGW: unsupported HTTP method "' . $method . '"'),
+		};
+	}//end dispatch()
+
+	/**
+	 * Decode a JSON body; a non-JSON or empty body comes back as `['raw' => body]` or `[]`.
+	 *
+	 * @param string $raw The response body.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function decodeBody(string $raw): array {
+		if ($raw === '') {
+			return [];
+		}
+
+		$decoded = json_decode($raw, true);
+		if (is_array($decoded) === false) {
+			return ['raw' => $raw];
+		}
+
+		return $decoded;
+	}//end decodeBody()
 
 	/**
 	 * Resolve a vault reference (`vault://...`) to a raw secret string.
@@ -324,26 +354,41 @@ class ZgwApiClient implements ZgwApiClientInterface {
 
 		$this->throwIfClockSkew(status: $status, context: ['body' => $body, 'message' => $message, 'url' => $url]);
 
+		throw $this->errorForStatus(status: $status, call: $call, error: $error);
+	}//end translateTransportError()
+
+	/**
+	 * The domain exception for a failed call's HTTP status.
+	 *
+	 * @param int                                $status The HTTP status (0 when none).
+	 * @param array{method: string, url: string} $call   HTTP method and target URL.
+	 * @param Throwable                          $error  The underlying exception.
+	 *
+	 * @return ZgwException
+	 */
+	private function errorForStatus(int $status, array $call, Throwable $error): ZgwException {
+		['method' => $method, 'url' => $url] = $call;
+
 		if ($status === 404) {
-			throw new ZgwResourceNotFoundException($url);
+			return new ZgwResourceNotFoundException($url);
 		}
 
 		if ($status === 412) {
 			// The resource client (e.g. ZrcClient) handles the fresh-fetch step;
 			// surface a bare OptimisticLockException with empty payloads.
-			throw new OptimisticLockException(
+			return new OptimisticLockException(
 				sprintf('ZGW: 412 Precondition Failed on %s %s', $method, $url),
 				staleRepresentation: [],
 				freshRepresentation: []
 			);
 		}
 
-		throw new ZgwException(
-			sprintf('ZGW: %s %s failed (status %d): %s', $method, $url, $status, $message),
+		return new ZgwException(
+			sprintf('ZGW: %s %s failed (status %d): %s', $method, $url, $status, $error->getMessage()),
 			$status,
 			$error
 		);
-	}//end translateTransportError()
+	}//end errorForStatus()
 
 	/**
 	 * Throw a ClockSkewException for a 401/403 whose body or message reads as a JWT clock-skew rejection.
