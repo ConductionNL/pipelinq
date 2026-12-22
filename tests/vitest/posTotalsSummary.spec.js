@@ -168,7 +168,7 @@ describe('PosTransactionTotalsWidget full layout', () => {
 			global,
 			props: { objectData: { id: 'tx-2', status: 'draft' } },
 		})
-		expect(wrapper.find('.pos-tx-totals__empty').text()).toBe('No items')
+		expect(wrapper.find('.pos-vat-table__empty').text()).toBe('No items')
 		const amounts = wrapper
 			.findAll('.pos-tx-totals__summary dd')
 			.map((dd) => dd.text().replace(/\s+/g, ' '))

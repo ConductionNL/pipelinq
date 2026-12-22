@@ -21,17 +21,22 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\ClientFields;
 
 use OCA\Pipelinq\Service\ClientFields\ClientFieldValues;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Paging of the clients that carry a custom field.
  *
- * @covers \OCA\Pipelinq\Service\ClientFields\ClientFieldValues
- * @uses   \OCA\Pipelinq\Service\BookingFiguresService
  *
  * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
  */
+#[CoversClass(\OCA\Pipelinq\Service\ClientFields\ClientFieldValues::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BookingFiguresService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class ClientFieldValuesPagingTest extends TestCase {
 	/**
 	 * A store that answers each findAll from a callback and counts the calls.

@@ -28,6 +28,8 @@ use RuntimeException;
  * to a readable 503 when the engine is absent.
  *
  * @covers \OCA\Pipelinq\Controller\MetricsController
+ * @uses   \OCA\Pipelinq\Middleware\Support\ApiPathAliases
+ * @uses   \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
  */
 class MetricsControllerTest extends TestCase {
 

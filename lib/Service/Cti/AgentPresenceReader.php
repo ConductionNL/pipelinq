@@ -30,6 +30,7 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * One agent's own `ctiAgentPresence` row.
@@ -114,7 +115,7 @@ class AgentPresenceReader {
 	 */
 	private function readRows(array $target, string $userId): array {
 		if ($this->appManager->isInstalled('openregister') === false) {
-			throw new \RuntimeException('OpenRegister is not installed.');
+			throw new RuntimeException('OpenRegister is not installed.');
 		}
 
 		return $this->account->runAs(

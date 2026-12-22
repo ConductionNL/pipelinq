@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * Who may agree a coaching point, and what agreeing it stores.
  *
  * @covers \OCA\Pipelinq\Service\CallReview\CoachingPointAgreement
+ * @uses   \OCA\Pipelinq\Service\CallReview\CallReviewTotal
  */
 class CoachingPointAgreementTest extends TestCase {
 
