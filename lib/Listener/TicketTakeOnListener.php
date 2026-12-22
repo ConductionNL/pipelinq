@@ -87,6 +87,8 @@ class TicketTakeOnListener extends TicketSaveListener {
 	 * The app configuration that names the ticket schema.
 	 *
 	 * @return IAppConfig
+	 *
+	 * @spec openspec/specs/mail-to-ticket-or-lead/spec.md#requirement-taking-a-ticket-on-assigns-it-req-mtl-006
 	 */
 	#[Override]
 	protected function config(): IAppConfig {

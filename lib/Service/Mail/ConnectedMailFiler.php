@@ -133,6 +133,8 @@ class ConnectedMailFiler {
 	 *
 	 * @throws Throwable When Mail or OpenRegister fails.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectedMailReader::sentAt is a pure stateless header reader.
+	 *
 	 * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
 	 */
 	public function file(string $objectId, string $register, string $link, string $userId): array {

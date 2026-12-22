@@ -194,7 +194,7 @@ class MailConnectedListenerTest extends TestCase {
 		$filer->method('file')->willReturn(['filed' => true, 'reason' => '', 'files' => ['a.eml'], 'subject' => 'Beveiligingsmelding', 'sentAt' => '2026-12-22T09:08:00+00:00']);
 		$moment = $this->createMock(ConnectedMailContactmoment::class);
 		$moment->expects($this->once())->method('record')->with(
-			['id' => 'u-1', 'data' => []],
+			['id' => 'u-1', 'data' => ['id' => 'u-1']],
 			'1/3',
 			['subject' => 'Beveiligingsmelding', 'sentAt' => '2026-12-22T09:08:00+00:00']
 		)->willReturn('cm-1');
@@ -214,7 +214,7 @@ class MailConnectedListenerTest extends TestCase {
 		$filer->method('file')->willThrowException(new RuntimeException('IMAP down'));
 		$moment = $this->createMock(ConnectedMailContactmoment::class);
 		$moment->expects($this->once())->method('record')
-			->with(['id' => 'u-1', 'data' => []], '1/3', ['subject' => '', 'sentAt' => ''])
+			->with(['id' => 'u-1', 'data' => ['id' => 'u-1']], '1/3', ['subject' => '', 'sentAt' => ''])
 			->willThrowException(new RuntimeException('store refused'));
 		$logger   = $this->createMock(LoggerInterface::class);
 		$messages = [];

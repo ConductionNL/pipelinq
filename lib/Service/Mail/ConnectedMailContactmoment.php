@@ -103,6 +103,8 @@ class ConnectedMailContactmoment {
 	 * @param string $link The mail link.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/mail-to-ticket-or-lead/spec.md#requirement-a-connected-mail-is-a-contactmoment-on-the-ticket-req-mtl-005
 	 */
 	public function externalKey(string $link): string {
 		return self::EXTERNAL_SYSTEM.':'.trim($link);
@@ -123,13 +125,17 @@ class ConnectedMailContactmoment {
 			$title = trim((string)($ticket['data']['title'] ?? ''));
 		}
 
+		if ($title === '') {
+			$title = 'E-mail';
+		}
+
 		$moment = [
 			'ticketType'     => 'interaction',
 			'channel'        => 'email',
 			'direction'      => 'inbound',
 			'status'         => 'completed',
 			'parentTicket'   => $ticket['id'],
-			'title'          => mb_substr($title === '' ? 'E-mail' : $title, 0, self::MAX_TITLE),
+			'title'          => mb_substr($title, 0, self::MAX_TITLE),
 			'occurredAt'     => $this->occurredAt(sentAt: (string)($mail['sentAt'] ?? '')),
 			'externalKey'    => $key,
 			'externalSystem' => self::EXTERNAL_SYSTEM,
