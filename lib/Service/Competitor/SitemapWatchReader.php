@@ -184,11 +184,7 @@ class SitemapWatchReader {
 		}
 
 		$isIndex = (isset($xml->sitemap) === true);
-		$children = ($xml->url ?? null);
-		if ($isIndex === true) {
-			$children = $xml->sitemap;
-		}
-
+		$children = ($isIndex === true) ? $xml->sitemap : ($xml->url ?? null);
 		if ($children === null) {
 			return null;
 		}
@@ -243,17 +239,9 @@ class SitemapWatchReader {
 	 * @return array<string, string>|WatchOutcome The locations, or the failure.
 	 */
 	private function collect(string $url, SitemapHop $hop): array|WatchOutcome {
-		$result = $this->egress->readUrl(configKey: CompetitorWatchService::SOURCE_KEY, url: $url, sourceId: $hop->sourceId);
-		if ($result->succeeded === false) {
-			return WatchOutcome::failed(outcome: (string)$result->failure, reason: $result->reason);
-		}
-
-		$parsed = $this->parse(document: $result->body);
-		if ($parsed === null) {
-			return WatchOutcome::failed(
-				outcome: EgressResult::UNPARSABLE,
-				reason: 'The answer from ' . $url . ' is not a sitemap.'
-			);
+		$parsed = $this->fetchParsed(url: $url, hop: $hop);
+		if ($parsed instanceof WatchOutcome) {
+			return $parsed;
 		}
 
 		if ($parsed['index'] === false) {
@@ -269,6 +257,26 @@ class SitemapWatchReader {
 
 		return $this->collectIndex(children: array_keys($parsed['locations']), hop: $hop->deeper());
 	}//end collect()
+
+	/**
+	 * Fetch one sitemap document and parse it.
+	 *
+	 * @param string     $url The sitemap URL.
+	 * @param SitemapHop $hop The source and how deep we already are.
+	 *
+	 * @return array{index: bool, locations: array<string, string>}|WatchOutcome The parsed state, or the failure.
+	 */
+	private function fetchParsed(string $url, SitemapHop $hop): array|WatchOutcome {
+		$result = $this->egress->readUrl(configKey: CompetitorWatchService::SOURCE_KEY, url: $url, sourceId: $hop->sourceId);
+		if ($result->succeeded === false) {
+			return WatchOutcome::failed(outcome: (string)$result->failure, reason: $result->reason);
+		}
+
+		return ($this->parse(document: $result->body) ?? WatchOutcome::failed(
+			outcome: EgressResult::UNPARSABLE,
+			reason: 'The answer from ' . $url . ' is not a sitemap.'
+		));
+	}//end fetchParsed()
 
 	/**
 	 * The locations of an index's child sitemaps, in order; a failing child is skipped.
