@@ -102,6 +102,8 @@ export default {
 		 * @param {string} leadId The lead.
 		 * @param {string} quoteId The waiting quote.
 		 * @return {Promise<object>} What went out.
+		 *
+		 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 		 */
 		sendRequest(leadId, quoteId) {
 			return sendQuoteForSigning(leadId, quoteId)
@@ -111,6 +113,8 @@ export default {
 		 * @param {number|undefined} status The answer's HTTP status (not 409).
 		 * @param {string|undefined} message The server's own message.
 		 * @return {string} The line shown when the send failed.
+		 *
+		 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 		 */
 		sendErrorText(status, message) {
 			if ((status === 422 || status === 503) && message) {

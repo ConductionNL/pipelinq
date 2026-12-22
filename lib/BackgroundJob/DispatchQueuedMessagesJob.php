@@ -57,6 +57,8 @@ class DispatchQueuedMessagesJob extends BerichtenboxTimedJob {
 	 * How often the job runs.
 	 *
 	 * @return int The interval in seconds.
+	 *
+	 * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
 	 */
 	#[Override]
 	protected function intervalSeconds(): int {
@@ -69,6 +71,8 @@ class DispatchQueuedMessagesJob extends BerichtenboxTimedJob {
 	 * @param BerichtenboxServiceInterface $service The Berichtenbox service.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
 	 */
 	#[Override]
 	protected function work(BerichtenboxServiceInterface $service): void {

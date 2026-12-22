@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Pipelinq\Controller\PortalQuoteController
  * @uses   \OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance
+ * @uses   \OCA\Pipelinq\Controller\Support\PortalAssertionGate
  */
 class PortalQuoteControllerCoverageTest extends TestCase {
 

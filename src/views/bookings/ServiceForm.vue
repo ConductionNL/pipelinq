@@ -366,6 +366,8 @@ export default {
 		 * Parse a comma-separated skill list into the array form.
 		 *
 		 * @param {string} value The raw input.
+		 *
+		 * @spec openspec/specs/appointment-booking/spec.md
 		 */
 		onSkillsInput(value) {
 			this.form.requiredSkills = commaList(value)

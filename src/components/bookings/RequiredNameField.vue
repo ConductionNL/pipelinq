@@ -45,6 +45,8 @@ export default {
 		 * Hand the typed name up, then ask the parent to validate it.
 		 *
 		 * @param {string} value The name.
+		 *
+		 * @spec openspec/specs/appointment-booking/spec.md
 		 */
 		onInput(value) {
 			this.$emit('update:modelValue', value)

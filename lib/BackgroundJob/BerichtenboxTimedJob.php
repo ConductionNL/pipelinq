@@ -66,6 +66,8 @@ abstract class BerichtenboxTimedJob extends TimedJob {
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is required by TimedJob::run().
+	 *
+	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
 	#[Override]
 	final protected function run(mixed $argument): void {
@@ -84,6 +86,8 @@ abstract class BerichtenboxTimedJob extends TimedJob {
 	 * @param BerichtenboxServiceInterface $service The Berichtenbox service.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
 	abstract protected function work(BerichtenboxServiceInterface $service): void;
 
@@ -91,6 +95,8 @@ abstract class BerichtenboxTimedJob extends TimedJob {
 	 * How often the job runs.
 	 *
 	 * @return int The interval in seconds.
+	 *
+	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
 	abstract protected function intervalSeconds(): int;
 }//end class

@@ -83,6 +83,8 @@ export function openQuestion(tickets) {
  * @param {Date} [input.now] Now.
  * @param {string} [input.locale] The reader's locale.
  * @return {Array<{text: string, tone: string}>} The lines.
+ *
+ * @spec openspec/specs/lead-management/spec.md#requirement-the-lead-page-shows-signals-before-the-next-contact-req-lead-signals-001
  */
 export function signalLines({
 	quote,

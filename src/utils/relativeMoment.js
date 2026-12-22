@@ -12,6 +12,8 @@ import { getLanguage, translate as t } from '@nextcloud/l10n'
  * @param {unknown} value The moment, ISO.
  * @param {Date} [now] The reference moment (tests).
  * @return {string}
+ *
+ * @spec exclude date wording shared by the marketing boards, no behaviour of its own
  */
 export function relativeMoment(value, now = new Date()) {
 	if (value === null || value === undefined || value === '') {

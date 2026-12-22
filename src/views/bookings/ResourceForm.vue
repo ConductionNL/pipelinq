@@ -259,6 +259,11 @@ export default {
 			return this.isValid
 		},
 
+		/**
+		 * Part of the capability named by the file's spec.
+		 *
+		 * @spec openspec/specs/appointment-booking/spec.md
+		 */
 		onSkillsInput(value) {
 			this.form.skills = commaList(value)
 		},

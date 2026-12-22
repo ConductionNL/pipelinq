@@ -38,6 +38,11 @@ export default {
 	emits: ['close', 'select'],
 
 	computed: {
+		/**
+		 * Part of the capability named by the file's spec.
+		 *
+		 * @spec openspec/specs/pipeline/spec.md
+		 */
 		choices() {
 			return this.stages.map((stage) => ({
 				key: stage.name,

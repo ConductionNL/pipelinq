@@ -46,6 +46,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Service\Marketing\Transport\MailAddressing
  * @uses   \OCA\Pipelinq\Service\Marketing\Transport\MailContent
  * @uses   \OCA\Pipelinq\Service\Marketing\Transport\SendResult
+ * @uses   \OCA\Pipelinq\Service\Marketing\Transport\ConnectorSourceRateLimit
+ * @uses   \OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher
  */
 class MailTransportServiceEdgesTest extends TestCase {
 

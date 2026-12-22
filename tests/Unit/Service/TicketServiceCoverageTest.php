@@ -38,6 +38,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\TicketService
  * @uses   \OCA\Pipelinq\Mcp\McpAnswer
+ * @uses   \OCA\Pipelinq\Service\TaskNameBackfillService
  */
 class TicketServiceCoverageTest extends TestCase {
 
