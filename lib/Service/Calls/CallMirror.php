@@ -140,7 +140,7 @@ class CallMirror implements CallMirrorInterface {
 	private function writeOnce(array $call, array $key, array $location, int $now): string {
 		[$register, $schema] = $location;
 		if ($this->appManager->isInstalled('openregister') === false) {
-			throw new \RuntimeException('OpenRegister is not installed.');
+			throw new ServiceAccountUnavailableException(message: 'OpenRegister is not installed.');
 		}
 
 		$objects = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');

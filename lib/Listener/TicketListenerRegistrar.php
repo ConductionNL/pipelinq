@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
-use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -56,18 +55,6 @@ class TicketListenerRegistrar {
 		// A ticket records each status it takes, with the moment, for the client's timeline (organisation-ticket-timeline).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketStatusChangesListener::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketStatusChangesListener::class);
-		// A ticket records when it was resolved, for the client's agreed resolution times (board conduction/PtTickets).
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketResolvedAtListener::class);
-		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketResolvedAtListener::class);
-		// Taking a ticket on unassigned puts the person who takes it on it, before its handler name is read (mail-to-ticket-links).
-		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketTakeOnListener::class);
-		// A ticket keeps its handler's first name, never the uid, for the client portal (client-request-handler).
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketHandlerNameListener::class);
-		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketHandlerNameListener::class);
-		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: TicketFirstResponseListener::class);
-		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: TicketSatisfactionListener::class);
-		// A ticket keeps a client-safe summary of its agreed term, for the client portal (client-request-agreement).
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketAgreementListener::class);
-		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketAgreementListener::class);
+		(new TicketHandlingListenerRegistrar())->register(context: $context);
 	}//end register()
 }//end class
