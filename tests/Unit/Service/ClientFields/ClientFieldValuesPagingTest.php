@@ -28,6 +28,7 @@ use Psr\Log\NullLogger;
  * Paging of the clients that carry a custom field.
  *
  * @covers \OCA\Pipelinq\Service\ClientFields\ClientFieldValues
+ * @uses   \OCA\Pipelinq\Service\BookingFiguresService
  *
  * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
  */
