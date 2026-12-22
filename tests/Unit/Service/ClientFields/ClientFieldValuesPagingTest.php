@@ -29,6 +29,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\Pipelinq\Service\ClientFields\ClientFieldValues
  * @uses   \OCA\Pipelinq\Service\BookingFiguresService
+ * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
  *
  * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
  */
