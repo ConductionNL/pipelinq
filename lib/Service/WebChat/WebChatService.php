@@ -125,25 +125,11 @@ class WebChatService {
 	 */
 	public function send(string $token, string $conversationId, string $secret, array $turn): array {
 		[$channel, $conversation] = $this->records->access->chatOrRefuse(token: $token, conversationId: $conversationId, secret: $secret);
-		$text     = (string)($turn['text'] ?? '');
-		$email    = (string)($turn['email'] ?? '');
-		$handover = (($turn['handover'] ?? false) === true);
-		$locale   = (string)($turn['locale'] ?? 'nl');
 		if (($conversation['status'] ?? 'open') === 'closed') {
 			throw new WebChatRefusal(message: 'This chat has ended.', status: 409);
 		}
 
-		$text  = mb_substr(trim($text), 0, self::TEXT_LIMIT, 'UTF-8');
-		$email = trim($email);
-		if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-			throw new WebChatRefusal(message: 'This email address is not valid.', status: 400);
-		}
-
-		if ($text === '' && $email === '' && $handover === false) {
-			throw new WebChatRefusal(message: 'Type a message first.', status: 400);
-		}
-
-		$turn = ['text' => $text, 'email' => $email, 'handover' => $handover, 'locale' => $locale];
+		$turn = $this->validTurn(turn: $turn);
 		$this->writes->run(
 			writes: function () use ($channel, $conversation, $conversationId, $turn): array {
 				$this->visitorTurn(channel: $channel, conversation: $conversation, conversationId: $conversationId, turn: $turn);
@@ -153,6 +139,30 @@ class WebChatService {
 
 		return $this->records->window->visitorView(channel: $channel, conversationId: $conversationId, since: '');
 	}//end send()
+
+	/**
+	 * Clean a visitor's turn and refuse an invalid or empty one.
+	 *
+	 * @param array<string, mixed> $turn The turn as sent: `text`, `email`, `handover`, `locale`.
+	 *
+	 * @return array{text: string, email: string, handover: bool, locale: string} The cleaned turn.
+	 *
+	 * @throws WebChatRefusal When the address is invalid or the turn is empty.
+	 */
+	private function validTurn(array $turn): array {
+		$text     = mb_substr(trim((string)($turn['text'] ?? '')), 0, self::TEXT_LIMIT, 'UTF-8');
+		$email    = trim((string)($turn['email'] ?? ''));
+		$handover = (($turn['handover'] ?? false) === true);
+		if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			throw new WebChatRefusal(message: 'This email address is not valid.', status: 400);
+		}
+
+		if ($text === '' && $email === '' && $handover === false) {
+			throw new WebChatRefusal(message: 'Type a message first.', status: 400);
+		}
+
+		return ['text' => $text, 'email' => $email, 'handover' => $handover, 'locale' => (string)($turn['locale'] ?? 'nl')];
+	}//end validTurn()
 
 	/**
 	 * The messages after a time and the state of the chat, for the visitor's window.
