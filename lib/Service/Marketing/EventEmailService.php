@@ -257,27 +257,40 @@ class EventEmailService implements EventEmailServiceInterface {
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
 	public function verifyCancelToken(string $token): ?string {
-		$parts = explode('.', trim($token));
-		if (count($parts) !== 4) {
+		$parts = $this->cancelTokenParts(token: $token);
+		if ($parts === null) {
 			return null;
 		}
 
 		[$id, $action, $expiresAt, $signature] = $parts;
-		if ($id === '' || $action !== self::CANCEL_ACTION || ctype_digit($expiresAt) === false) {
-			return null;
-		}
-
 		$expected = hash_hmac('sha256', $id . '.' . $action . '.' . $expiresAt, $this->secret());
-		if (hash_equals($expected, $signature) === false) {
-			return null;
-		}
-
-		if ((int)$expiresAt <= $this->time->getTime()) {
+		if (hash_equals($expected, $signature) === false || (int)$expiresAt <= $this->time->getTime()) {
 			return null;
 		}
 
 		return $id;
 	}//end verifyCancelToken()
+
+	/**
+	 * The four fields of a well-formed cancel token.
+	 *
+	 * @param string $token The token.
+	 *
+	 * @return array<int, string>|null Id, action, expiry and signature, or null when malformed.
+	 */
+	private function cancelTokenParts(string $token): ?array {
+		$parts = explode('.', trim($token));
+		if (count($parts) !== 4) {
+			return null;
+		}
+
+		[$id, $action, $expiresAt] = $parts;
+		if ($id === '' || $action !== self::CANCEL_ACTION || ctype_digit($expiresAt) === false) {
+			return null;
+		}
+
+		return $parts;
+	}//end cancelTokenParts()
 
 	/**
 	 * The absolute cancel link of a registration, valid until the event starts.
