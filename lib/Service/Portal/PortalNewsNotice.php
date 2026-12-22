@@ -114,10 +114,7 @@ class PortalNewsNotice implements PortalNewsNoticeInterface {
 			// creation event, and portaliq mails the message from that event.
 			$this->objectService->saveObject(
 				object: $message,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(
-						register: QuestionAnsweredNotice::PORTAL_MESSAGE_REGISTER,
-						schema: QuestionAnsweredNotice::PORTAL_MESSAGE_SCHEMA
-					)),
+				options: self::messageOptions(),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -128,4 +125,18 @@ class PortalNewsNotice implements PortalNewsNoticeInterface {
 
 		return true;
 	}//end write()
+
+	/**
+	 * Save options aimed at the portal message schema.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private static function messageOptions(): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(
+				register: QuestionAnsweredNotice::PORTAL_MESSAGE_REGISTER,
+				schema: QuestionAnsweredNotice::PORTAL_MESSAGE_SCHEMA
+			)
+		);
+	}//end messageOptions()
 }//end class
