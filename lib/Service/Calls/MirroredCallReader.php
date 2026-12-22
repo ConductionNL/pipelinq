@@ -149,21 +149,7 @@ class MirroredCallReader {
 		}
 
 		try {
-			$rows = $this->account->runAs(
-				operation: fn (): array => (array)$this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
-					config: [
-						'filters' => [
-							'register' => $this->appConfig->getValueString(Application::APP_ID, 'register', ''),
-							'schema' => $this->appConfig->getValueString(Application::APP_ID, 'mirroredCall_schema', ''),
-							'agentId' => $agentId,
-						],
-						'limit' => self::LOOKBACK,
-						'sort' => ['mirroredAt' => 'desc'],
-					],
-					_rbac: true,
-					_multitenancy: false,
-				)
-			);
+			$rows = $this->account->runAs(operation: fn (): array => $this->mirrorRows(agentId: $agentId));
 		} catch (Throwable $e) {
 			$this->logger->warning('MirroredCallReader: the mirror could not be read', ['exception' => $e->getMessage()]);
 			return [];
@@ -171,6 +157,29 @@ class MirroredCallReader {
 
 		return $this->openCalls(rows: $rows, agentId: $agentId, now: ($now ?? time()));
 	}//end openCallsFor()
+
+	/**
+	 * The agent's newest call events from the mirror, read as the user.
+	 *
+	 * @param string $agentId The agent's user id.
+	 *
+	 * @return array<int, mixed> The call events.
+	 */
+	private function mirrorRows(string $agentId): array {
+		return (array)$this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
+			config: [
+				'filters' => [
+					'register' => $this->appConfig->getValueString(Application::APP_ID, 'register', ''),
+					'schema' => $this->appConfig->getValueString(Application::APP_ID, 'mirroredCall_schema', ''),
+					'agentId' => $agentId,
+				],
+				'limit' => self::LOOKBACK,
+				'sort' => ['mirroredAt' => 'desc'],
+			],
+			_rbac: true,
+			_multitenancy: false,
+		);
+	}//end mirrorRows()
 
 	/**
 	 * The open calls of this agent that rang less than two hours ago, newest first.
@@ -193,16 +202,7 @@ class MirroredCallReader {
 
 			$open[] = [
 				'started' => $started,
-				'call' => [
-					'id' => $id,
-					'callId' => (string)($ringing['callId'] ?? ''),
-					'fromNumber' => (string)($ringing['callerNumber'] ?? ''),
-					'callerName' => (string)($ringing['callerName'] ?? ''),
-					'startedAt' => (string)$ringing['mirroredAt'],
-					'answeredAt' => (string)($events['answered']['mirroredAt'] ?? ''),
-					'openCases' => self::openCasesOf(value: ($ringing['openCases'] ?? [])),
-					'elsewhere' => self::elsewhereOf(value: ($ringing['elsewhere'] ?? [])),
-				],
+				'call' => $this->callOf(events: $events, id: $id),
 			];
 		}//end foreach
 
@@ -210,6 +210,29 @@ class MirroredCallReader {
 
 		return array_map(static fn (array $entry): array => $entry['call'], $open);
 	}//end openCalls()
+
+	/**
+	 * One open call as the agent panel gets it.
+	 *
+	 * @param array<string, mixed> $events The call's ringing and answered events.
+	 * @param string $id The ringing event's id.
+	 *
+	 * @return array<string, mixed> The call, see {@see self::openCallsFor()}.
+	 */
+	private function callOf(array $events, string $id): array {
+		$ringing = $events['ringing'];
+
+		return [
+			'id' => $id,
+			'callId' => (string)($ringing['callId'] ?? ''),
+			'fromNumber' => (string)($ringing['callerNumber'] ?? ''),
+			'callerName' => (string)($ringing['callerName'] ?? ''),
+			'startedAt' => (string)$ringing['mirroredAt'],
+			'answeredAt' => (string)($events['answered']['mirroredAt'] ?? ''),
+			'openCases' => self::openCasesOf(value: ($ringing['openCases'] ?? [])),
+			'elsewhere' => self::elsewhereOf(value: ($ringing['elsewhere'] ?? [])),
+		];
+	}//end callOf()
 
 	/**
 	 * The case references of a row, as reference and source only.

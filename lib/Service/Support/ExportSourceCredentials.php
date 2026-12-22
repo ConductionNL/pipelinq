@@ -109,8 +109,25 @@ trait ExportSourceCredentials {
 			return [];
 		}
 
+		$source = $this->findConnectorSource(sourceId: $sourceId, registerSlug: $registerSlug);
+		if ($source === null) {
+			return [];
+		}
+
+		return $this->extractSourceCredentials(source: $this->toArray(object: $source));
+	}//end resolveCredentials()
+
+	/**
+	 * Read the connector source, null when it is missing or the read fails.
+	 *
+	 * @param string $sourceId     The connector source id.
+	 * @param string $registerSlug The register that carries the sources.
+	 *
+	 * @return mixed The source, or null.
+	 */
+	private function findConnectorSource(string $sourceId, string $registerSlug): mixed {
 		try {
-			$source = $this->getObjectService()->find(
+			return $this->getObjectService()->find(
 				id: $sourceId,
 				options: new ObjectFindOptions(
 					register: $registerSlug,
@@ -123,13 +140,7 @@ trait ExportSourceCredentials {
 				self::CREDENTIALS_FAILURE_MESSAGE,
 				['sourceId' => $sourceId, 'error' => $e->getMessage()]
 			);
-			return [];
+			return null;
 		}
-
-		if ($source === null) {
-			return [];
-		}
-
-		return $this->extractSourceCredentials(source: $this->toArray(object: $source));
-	}//end resolveCredentials()
+	}//end findConnectorSource()
 }//end trait
