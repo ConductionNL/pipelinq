@@ -209,7 +209,7 @@ class QuoteSender {
 		$recipient = $this->reminderRecipient(parties: $parties);
 		$number    = self::reminderNumber(quote: $quote);
 
-		$this->mailReminder(recipient: $recipient, number: $number, quote: $quote);
+		$this->mailReminder(recipient: $recipient, quote: $quote);
 
 		$payload = $this->reminderPayload(
 			leadId: $leadId,
@@ -267,17 +267,16 @@ class QuoteSender {
 	 * Mail the reminder.
 	 *
 	 * @param array{email: string, name: string, source: string} $recipient Who it goes to.
-	 * @param string                                             $number    The quote number.
 	 * @param array<string, mixed>                               $quote     The quote.
 	 *
 	 * @return void
 	 *
 	 * @throws QuoteRefusedException When the mail fails.
 	 */
-	private function mailReminder(array $recipient, string $number, array $quote): void {
+	private function mailReminder(array $recipient, array $quote): void {
 		$sent = $this->mailer->sendReminder(
 			recipient: $recipient,
-			number: $number,
+			number: self::reminderNumber(quote: $quote),
 			sentAt: self::day(value: $quote['sentAt'] ?? ''),
 			validUntil: self::day(value: $quote['expiresAt'] ?? '')
 		);
