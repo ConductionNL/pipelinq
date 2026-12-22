@@ -70,7 +70,7 @@ final class PortalOrganisationPages {
 
 	/**
 	 * The blocks of the organisation's requests page: intro, the intake action, the table,
-	 * the opened ticket and its conversation.
+	 * the opened ticket, its conversation and its timeline.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
@@ -83,8 +83,11 @@ final class PortalOrganisationPages {
 			['type' => 'action', 'action' => 'createRequest'],
 			['type' => 'collection', 'collection' => 'clientRequests'],
 			// One ticket opened from the table (board conduction/PtTicket):
-			// the card waits quietly until a row is chosen.
-			['type' => 'detail', 'collection' => 'clientRequests'],
+			// the card waits quietly until a row is chosen. Its status history
+			// is the timeline block below, so the card does not repeat it.
+			['type' => 'detail', 'collection' => 'clientRequests', 'timeline' => false],
+			// The ticket's lifecycle (Ontvangen .. Gesloten), placed by the site.
+			['type' => 'timeline', 'collection' => 'clientRequests'],
 			self::conversationBlock(),
 		];
 	}//end requestBlocks()
