@@ -85,7 +85,10 @@ class DemoSearchSeeder {
 	private function seedMarked(array $search, array $marker): array {
 		[$rowSchema, $targetSchema] = $this->schemas();
 		$now    = gmdate('Y-m-d\TH:i:s\Z');
-		$seeded = $this->seedRows(rows: ($search['rows'] ?? []), schemaSlug: $rowSchema, marker: $marker, now: $now);
+		$seeded = $this->seedRows(
+			rows: ($search['rows'] ?? []),
+			stamp: ($marker + ['importedAt' => $now, 'schemaSlug' => $rowSchema])
+		);
 		$target = $this->seedTargets(
 			definitions: ($search['targets'] ?? []),
 			destination: ['schemaSlug' => $targetSchema, 'property' => $marker['property'], 'createdAt' => $now],
@@ -101,21 +104,20 @@ class DemoSearchSeeder {
 	/**
 	 * Seed the demo rows unless a demo row already exists.
 	 *
-	 * @param array<int, mixed>    $rows       The seed rows.
-	 * @param string               $schemaSlug The row schema.
-	 * @param array<string,string> $marker     The demo marker (property and source).
-	 * @param string               $now        The import timestamp.
+	 * @param array<int, mixed>    $rows  The seed rows.
+	 * @param array<string,string> $stamp The demo property and source, the import timestamp and the row schema slug.
 	 *
 	 * @return array{rows: int, skipped: int} Rows written and the skip count.
 	 */
-	private function seedRows(array $rows, string $schemaSlug, array $marker, string $now): array {
-		if ($this->demoRows(schemaSlug: $schemaSlug, marker: $marker) !== []) {
+	private function seedRows(array $rows, array $stamp): array {
+		$schemaSlug = $stamp['schemaSlug'];
+		if ($this->demoRows(schemaSlug: $schemaSlug, marker: ['property' => $stamp['property'], 'source' => $stamp['source']]) !== []) {
 			return ['rows' => 0, 'skipped' => 1];
 		}
 
 		$written = 0;
 		foreach ($rows as $row) {
-			$payload = $this->rowPayload(row: $row, stamp: ($marker + ['importedAt' => $now]));
+			$payload = $this->rowPayload(row: $row, stamp: $stamp);
 			if ($this->store->save(schemaSlug: $schemaSlug, payload: $payload) !== null) {
 				$written++;
 			}
