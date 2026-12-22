@@ -94,6 +94,7 @@ The system MUST support creating, reading, updating, and deleting request record
 - **THEN** a request leaves the register only through its retention term (ArchivalRetentionTask), whatever its status, `converted` with a `caseReference` included
 
 #### Scenario: A delete through the API is refused
+@e2e exclude covered by RegisterSchemaPostureTest::testTheTicketSchemaIsArchivalSoADeleteIsRefused (phpunit): the ticket schema ships archiving on with a retention block, the condition under which OpenRegister refuses a DELETE with SCHEMA_ARCHIVAL_IMMUTABLE
 - **WHEN** a client sends a DELETE for a ticket to OpenRegister's objects API
 - **THEN** OpenRegister MUST refuse it with `SCHEMA_ARCHIVAL_IMMUTABLE`
 - **THEN** the ticket MUST stay unchanged
