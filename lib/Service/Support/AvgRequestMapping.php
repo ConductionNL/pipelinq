@@ -44,24 +44,41 @@ trait AvgRequestMapping {
 	 */
 	private function mapRequest(array $request, array $satellites): array {
 		$requestId = (string)($request['id'] ?? ($request['uuid'] ?? ''));
-		$article = (string)($request['artikel'] ?? '');
-
-		$evidence = (array)(($satellites['bewijs'][$requestId] ?? []));
+		$evidence  = (array)(($satellites['bewijs'][$requestId] ?? []));
 		$weigering = (array)(($satellites['weigering'][$requestId] ?? []));
-		$redactie = $this->redactionsOf(evidence: $evidence, satellites: $satellites);
+		$redactie  = $this->redactionsOf(evidence: $evidence, satellites: $satellites);
 
+		$case = $this->baseCase(request: $request, weigering: $weigering);
+
+		$this->applyExtension(case: $case, request: $request);
+
+		$case = $this->copyOptionalFields(case: $case, request: $request);
+		$case = $this->applyGround(case: $case, weigering: $weigering);
+		$case = $this->applyCollection(case: $case, key: 'evidence', records: $this->mapEvidence(items: $evidence));
+		$case = $this->applyCollection(case: $case, key: 'redactions', records: $this->mapRedactions(redactie: $redactie));
+
+		return $case;
+	}//end mapRequest()
+
+	/**
+	 * The fixed fields of a DSAR case: subject, type, status, dates, handler and notes.
+	 *
+	 * @param array<string, mixed> $request   The source object.
+	 * @param array<string, mixed> $weigering The refusal satellites of the request.
+	 *
+	 * @return array<string, mixed> The case without extension, optional fields, ground or collections.
+	 */
+	private function baseCase(array $request, array $weigering): array {
 		$dueAt = (string)($request['wettelijkeTermijnVerloopt'] ?? '');
 
 		// Guaranteed present: migrateRequest() refuses an unmappable article before
 		// we get here, rather than defaulting it to 'access' and filing an
 		// erasure request as an access request.
-		$type = self::ARTICLE_TYPE[$article];
-
 		$case = [
 			'subjectId' => $this->subjectIdOf(request: $request),
 			'subjectType' => $this->subjectTypeOf(request: $request),
 			'jurisdiction' => 'NL',
-			'type' => $type,
+			'type' => self::ARTICLE_TYPE[(string)($request['artikel'] ?? '')],
 			'status' => $this->mapStatus(request: $request),
 			'receivedAt' => (string)($request['ingediendOp'] ?? ''),
 			'handler' => (string)($request['behandelaar'] ?? ''),
@@ -73,15 +90,8 @@ trait AvgRequestMapping {
 			$case['dueAt'] = $dueAt;
 		}
 
-		$this->applyExtension(case: $case, request: $request);
-
-		$case = $this->copyOptionalFields(case: $case, request: $request);
-		$case = $this->applyGround(case: $case, weigering: $weigering);
-		$case = $this->applyCollection(case: $case, key: 'evidence', records: $this->mapEvidence(items: $evidence));
-		$case = $this->applyCollection(case: $case, key: 'redactions', records: $this->mapRedactions(redactie: $redactie));
-
 		return $case;
-	}//end mapVerzoek()
+	}//end baseCase()
 
 	/**
 	 * The data subject of a verzoek: its contact, else its BSN, else its name.

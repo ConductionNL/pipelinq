@@ -145,10 +145,8 @@ class QuoteSender {
 			templateId: $templateId,
 			dataRefs: $this->dataRefs(leadId: $leadId, parties: $parties),
 			adHocData: self::templateData(
-				number: $number,
-				validUntil: $validUntil,
-				totals: $totals,
-				lines: $lines,
+				quote: ['number' => $number, 'validUntil' => $validUntil],
+				priced: ['totals' => $totals, 'lines' => $lines],
 				recipient: $recipient,
 				document: $this->document(leadId: $leadId, lead: $lead, parties: $parties)
 			),
@@ -157,8 +155,7 @@ class QuoteSender {
 
 		$this->deliver(quote: $quote, recipient: $recipient);
 		$payload = $this->contactMomentPayload(
-			leadId: $leadId,
-			parties: $parties,
+			target: $parties + ['leadId' => $leadId],
 			quote: $quote,
 			recipient: $recipient,
 			occurredAt: new DateTimeImmutable()
@@ -241,8 +238,7 @@ class QuoteSender {
 		$this->mailReminder(recipient: $recipient, quote: $quote);
 
 		$payload = $this->reminderPayload(
-			leadId: $leadId,
-			parties: $parties,
+			target: $parties + ['leadId' => $leadId],
 			number: $number,
 			recipient: $recipient,
 			occurredAt: new DateTimeImmutable()
@@ -322,8 +318,7 @@ class QuoteSender {
 	 *
 	 * It is logged on the email channel, not the quote channel: quote numbers are counted on that one.
 	 *
-	 * @param string                                             $leadId     The lead id.
-	 * @param array{contactId: string|null, clientId: string|null} $parties    The lead's readable contact and client ids.
+	 * @param array{leadId: string, contactId: string|null, clientId: string|null} $target The lead id and its readable contact and client ids.
 	 * @param string                                             $number     The quote number.
 	 * @param array{email: string, name: string, source: string} $recipient  Who it went to.
 	 * @param DateTimeImmutable                                  $occurredAt When it was sent.
@@ -332,9 +327,9 @@ class QuoteSender {
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
 	 */
-	public function reminderPayload(string $leadId, array $parties, string $number, array $recipient, DateTimeImmutable $occurredAt): array {
+	public function reminderPayload(array $target, string $number, array $recipient, DateTimeImmutable $occurredAt): array {
 		$payload = [
-			'lead'        => $leadId,
+			'lead'        => $target['leadId'],
 			'title'       => mb_substr($this->l10n->t('Reminder for quote %s', [$number]), 0, 255),
 			'direction'   => 'outbound',
 			'channel'     => self::REMINDER_CHANNEL,
@@ -342,12 +337,12 @@ class QuoteSender {
 			'description' => $this->l10n->t('Reminder for quote %1$s sent to %2$s.', [$number, $recipient['email']]),
 			'occurredAt'  => $occurredAt->format('c'),
 		];
-		if ($parties['clientId'] !== null) {
-			$payload['client'] = $parties['clientId'];
+		if ($target['clientId'] !== null) {
+			$payload['client'] = $target['clientId'];
 		}
 
-		if ($parties['contactId'] !== null) {
-			$payload['contact'] = $parties['contactId'];
+		if ($target['contactId'] !== null) {
+			$payload['contact'] = $target['contactId'];
 		}
 
 		return $payload;
@@ -372,8 +367,7 @@ class QuoteSender {
 	 * The outbound contact moment of a sent quote: on the lead, its client and
 	 * contact, with the number, total and the copy in Files.
 	 *
-	 * @param string                                             $leadId     The lead id.
-	 * @param array{contactId: string|null, clientId: string|null} $parties    The lead's readable contact and client ids.
+	 * @param array{leadId: string, contactId: string|null, clientId: string|null} $target The lead id and its readable contact and client ids.
 	 * @param SentQuote                                          $quote      The sent quote.
 	 * @param array{email: string, name: string, source: string} $recipient  Who it went to.
 	 * @param DateTimeImmutable                                  $occurredAt When it was sent.
@@ -382,7 +376,7 @@ class QuoteSender {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
 	 */
-	public function contactMomentPayload(string $leadId, array $parties, SentQuote $quote, array $recipient, DateTimeImmutable $occurredAt): array {
+	public function contactMomentPayload(array $target, SentQuote $quote, array $recipient, DateTimeImmutable $occurredAt): array {
 		$description = $this->l10n->t(
 			'Quote %1$s sent to %2$s, total EUR %3$s including VAT, valid until %4$s.',
 			[$quote->number, $recipient['email'], number_format($quote->totalInclVat, 2, '.', ''), $quote->validUntil]
@@ -392,7 +386,7 @@ class QuoteSender {
 		}
 
 		$payload = [
-			'lead'        => $leadId,
+			'lead'        => $target['leadId'],
 			'title'       => mb_substr($this->l10n->t('Quote %s', [$quote->number]), 0, 255),
 			'direction'   => 'outbound',
 			'channel'     => self::QUOTE_CHANNEL,
@@ -400,12 +394,12 @@ class QuoteSender {
 			'description' => $description,
 			'occurredAt'  => $occurredAt->format('c'),
 		];
-		if ($parties['clientId'] !== null) {
-			$payload['client'] = $parties['clientId'];
+		if ($target['clientId'] !== null) {
+			$payload['client'] = $target['clientId'];
 		}
 
-		if ($parties['contactId'] !== null) {
-			$payload['contact'] = $parties['contactId'];
+		if ($target['contactId'] !== null) {
+			$payload['contact'] = $target['contactId'];
 		}
 
 		return $payload;
@@ -419,10 +413,8 @@ class QuoteSender {
 	 * `recipient.salutationName`, `recipient.address`, `paymentTermText` and `sender`. A payment term in
 	 * percentages becomes `instalments` adding up to the total; any other term gives none.
 	 *
-	 * @param string                                             $number     The quote number.
-	 * @param string                                             $validUntil The last day it holds.
-	 * @param array<string, mixed>                               $totals     The totals per VAT rate.
-	 * @param list<array<string, mixed>>                         $lines      The lines.
+	 * @param array{number: string, validUntil: string}         $quote     The quote number and the last day it holds.
+	 * @param array{totals: array<string, mixed>, lines: list<array<string, mixed>>} $priced The totals per VAT rate and the lines.
 	 * @param array{email: string, name: string, source: string} $recipient  Who it goes to.
 	 * @param array<string, mixed>                               $document   Title, version, adviser, payment term, salutation name, address and sender.
 	 *
@@ -433,13 +425,15 @@ class QuoteSender {
 	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-a-payment-term-in-percentages-is-printed-as-instalments-req-qpdf-002
 	 */
 	public static function templateData(
-		string $number,
-		string $validUntil,
-		array $totals,
-		array $lines,
+		array $quote,
+		array $priced,
 		array $recipient,
 		array $document=[]
 	): array {
+		$number     = $quote['number'];
+		$validUntil = $quote['validUntil'];
+		$totals     = $priced['totals'];
+		$lines      = $priced['lines'];
 		$term = trim((string) ($document['paymentTerm'] ?? ''));
 		$data = new QuoteDocumentData();
 
