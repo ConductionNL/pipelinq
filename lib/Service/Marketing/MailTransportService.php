@@ -540,9 +540,22 @@ class MailTransportService {
 	 * @return array<string, mixed>|null
 	 */
 	private function loadDefaultTransport(): ?array {
+		foreach ($this->findDefaultRows() as $row) {
+			return $this->toArray(value: $row);
+		}
+
+		return null;
+	}//end loadDefaultTransport()
+
+	/**
+	 * Query the transport rows flagged as default; empty when the query cannot run.
+	 *
+	 * @return iterable<mixed>
+	 */
+	private function findDefaultRows(): iterable {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
-			return null;
+			return [];
 		}
 
 		try {
@@ -558,15 +571,11 @@ class MailTransportService {
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('MailTransportService.loadDefaultTransport: findAll failed', ['exception' => $e->getMessage()]);
-			return null;
+			return [];
 		}
 
-		foreach (($rows ?? []) as $row) {
-			return $this->toArray(value: $row);
-		}
-
-		return null;
-	}//end loadDefaultTransport()
+		return ($rows ?? []);
+	}//end findDefaultRows()
 
 	/**
 	 * Load one `mailTransport` by id.
@@ -580,13 +589,29 @@ class MailTransportService {
 			return null;
 		}
 
+		$found = $this->findTransport(id: $id);
+		if ($found === null) {
+			return null;
+		}
+
+		return $this->toArray(value: $found);
+	}//end loadOne()
+
+	/**
+	 * Look a transport up by id; null when the store is missing or the lookup fails.
+	 *
+	 * @param string $id MailTransport UUID or slug.
+	 *
+	 * @return mixed The raw stored object, or null.
+	 */
+	private function findTransport(string $id): mixed {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
 			return null;
 		}
 
 		try {
-			$found = $objectService->find(
+			return $objectService->find(
 				id: $id,
 				options: new ObjectFindOptions(
 					register: $this->getRegisterSlug(),
@@ -597,13 +622,7 @@ class MailTransportService {
 			$this->logger->info('MailTransportService.loadOne: not found', ['id' => $id, 'exception' => $e->getMessage()]);
 			return null;
 		}
-
-		if ($found === null) {
-			return null;
-		}
-
-		return $this->toArray(value: $found);
-	}//end loadOne()
+	}//end findTransport()
 
 	/**
 	 * Whether a transport is still under its `dailyLimit`.
