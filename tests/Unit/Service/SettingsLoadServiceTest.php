@@ -53,9 +53,12 @@ class SettingsLoadServiceTest extends TestCase {
 		// dependency (ADR-083) rather than a container lookup, so the in-test
 		// anonymous class this used to pass no longer satisfies the type-hint.
 		$configService = $this->createMock(ConfigurationService::class);
-		$configService->method('importFromApp')->willReturn(
-			['registers' => [], 'schemas' => [], 'views' => []]
-		);
+		$imported = ['registers' => [], 'schemas' => [], 'views' => []];
+		$configService->method('importFromApp')->willReturn($imported);
+		// OpenRegister builds since importApp(AppImport) route the import there.
+		if (method_exists(ConfigurationService::class, 'importApp') === true) {
+			$configService->method('importApp')->willReturn($imported);
+		}
 
 		$appConfig->method('setValueString');
 
