@@ -422,7 +422,7 @@
           "mailObjectTemplate": {
             "title": "{{subject}}",
             "source": "email",
-            "notes": "From: {{senderName}} <{{sender}}>\nReceived: {{date}}\nMail: {{mailRef}}\n\n{{preview}}"
+            "notes": "{{preview}}"
           },
           "x-openregister-mcp": {
             "enabled": true,

@@ -121,3 +121,43 @@ export async function defaultLeadPipeline() {
 		return {}
 	}
 }
+
+/**
+ * A message body as plain text with its paragraphs kept: an HTML body loses
+ * its markup but keeps a line per break and a blank line per block.
+ *
+ * @param {{body?: string, hasHtmlBody?: boolean}} envelope Mail's message body.
+ * @return {string} The text, '' when there is none.
+ */
+export function plainBody(envelope) {
+	let text = String(envelope?.body || '')
+	if (envelope?.hasHtmlBody) {
+		const marked = text
+			.replace(/<br\s*\/?>/gi, '\n')
+			.replace(/<\/(p|div|li|h[1-6]|tr|blockquote|pre)>/gi, '\n\n')
+		text =
+			new DOMParser().parseFromString(marked, 'text/html').body.textContent
+			|| ''
+	}
+	return text
+		.replace(/\r\n?/g, '\n')
+		.split('\n')
+		.map((line) => line.replace(/[ \t\u00a0]+/g, ' ').trim())
+		.join('\n')
+		.replace(/\n{3,}/g, '\n\n')
+		.trim()
+}
+
+/**
+ * The body of a message as Nextcloud Mail gives it, read as the signed-in user.
+ *
+ * @param {number|string} messageId Mail's id of the message.
+ * @return {Promise<object>} The body (`body`, `hasHtmlBody`).
+ */
+export async function readBody(messageId) {
+	const { data } = await axios.get(
+		generateUrl('/apps/mail/api/messages/{id}/body', { id: messageId }),
+		{ timeout: 10000 },
+	)
+	return data?.data || data || {}
+}

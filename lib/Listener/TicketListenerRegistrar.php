@@ -56,6 +56,8 @@ class TicketListenerRegistrar {
 		// A ticket records each status it takes, with the moment, for the client's timeline (organisation-ticket-timeline).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketStatusChangesListener::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketStatusChangesListener::class);
+		// Taking a ticket on unassigned puts the person who takes it on it, before its handler name is read (mail-to-ticket-links).
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketTakeOnListener::class);
 		// A ticket keeps its handler's first name, never the uid, for the client portal (client-request-handler).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketHandlerNameListener::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketHandlerNameListener::class);
