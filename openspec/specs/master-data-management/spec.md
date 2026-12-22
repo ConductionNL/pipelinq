@@ -50,6 +50,7 @@ nested dot-paths directly.
 **Handoff**: Consumes OpenRegister `duplicate-detection` (nested paths).
 
 #### Scenario: App-side dedup engine and match projections are gone
+@e2e exclude covered by MdmLocalSurfaceRetirementTest::testTheDedupEngineAndMatchProjectionsAreGone (phpunit): no DuplicateDetectionService.php or StringSimilarity.php under lib/, and masterEntity in register.d/90-master-data-management.json declares none of matchName, matchEmail, matchKvkNumber, matchPhone (mutation-checked).
 
 - WHEN the pipelinq `lib/` tree and the `masterEntity` schema configuration are inspected
 - THEN `DuplicateDetectionService` and `StringSimilarity` MUST NOT exist
@@ -339,6 +340,7 @@ app-local MDM dashboard, list, merge wizard or conflict-resolution modal may rem
 - AND the record SHALL be read-only, with "Open het samengevoegde record"
 
 #### Scenario: App-local MDM views are removed
+@e2e exclude covered by MdmLocalSurfaceRetirementTest::testTheAppLocalMdmViewsAreGone (phpunit): none of the seven retired Mdm* views exists as a .vue/.js file under src/ and src/registry.js names none of them (mutation-checked); the build half is the frontend build job.
 
 - WHEN the pipelinq `src/` tree is inspected after this change
 - THEN none of `MdmMasterEntityListView`, `MdmDuplicateCandidatesDashboard`, `MdmSyncQueueAdmin`, `MdmDataQualitySection`, `MdmGoldenRecordSection`, `MdmConflictResolutionModal` or `MdmMergeWizardModal` MUST exist as a file or be imported / registered in `src/registry.js`

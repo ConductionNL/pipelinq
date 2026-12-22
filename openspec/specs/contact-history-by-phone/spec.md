@@ -42,6 +42,7 @@ searched by phone number.
 - AND the page says it is searching by phone number
 
 #### Scenario: A web enquiry number typed with dashes is found
+@e2e exclude covered by TicketPhoneE164ListenerTest::testAnEnquiryTicketGetsTheTypedNumber and PhoneHistoryServiceTest::testAnOlderTicketIsAPossibleMatchInDateOrder (phpunit): a web enquiry typed 06-12345678 is stored with phoneE164 +31612345678, and a search for '+31 6 12345678' filters on that number and lists the ticket; PhoneHistoryServiceTest::testEveryWayOfTypingFindsTheTicket covers the dashed typing.
 
 - GIVEN a ticket created from a web enquiry where the resident typed 06-12345678
 - WHEN an agent searches +31 6 12345678

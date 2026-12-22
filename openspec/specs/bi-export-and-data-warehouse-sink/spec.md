@@ -105,6 +105,7 @@ difference (the connectivity-test/upload endpoints already existed and their
 request/response shape is unchanged)
 
 #### Scenario: Legacy inline credentials resolve from a raw source read
+@e2e exclude covered by ExportSourceCredentialsScenarioTest::testALegacyApikeyResolvesFromARawSourceRead (phpunit): a source with apikey set resolves to a map with that apikey, read with the resolved openconnector register, schema source and render false (mutation-checked on render); the register slug comes from ConnectorSourceRegister rather than a literal.
 
 - **GIVEN** an export destination referencing an OpenConnector source that
   has `apikey` set (a legacy inline credential field)
@@ -123,6 +124,7 @@ request/response shape is unchanged)
 - **AND** SHALL NOT throw an exception to the caller
 
 #### Scenario: A broker-vaulted source yields no directly extractable secret
+@e2e exclude covered by ExportSourceCredentialsScenarioTest::testABrokerVaultedSourceYieldsNoRawSecret (phpunit): a source whose only authentication is configuration.authentication.credentialRef resolves to the non-secret authentication block alone, with none of the legacy secret fields (mutation-checked).
 
 - **GIVEN** an export destination referencing a source whose only
   authentication is `configuration.authentication.credentialRef` (no legacy

@@ -33,6 +33,7 @@ records on every page load and MUST NOT store a copy.
 - WHEN a user opens the product
 - THEN the line shows 70
 - AND the tooltip on the number shows 100 on hand and 30 reserved
+@e2e exclude covered by ShillinqStockReaderTest::testAvailableFallsBackToOnHandMinusReserved (phpunit) and tests/vitest/productSupplyWidget.spec.js 'shows the available sum with the unit, the locations and the tooltip' (vitest): available is on hand minus reserved, the line shows the available number and its tooltip reads '<on hand> on hand, <reserved> reserved'
 
 ### Requirement: Untracked products and missing stock read plainly (REQ-PST-002)
 

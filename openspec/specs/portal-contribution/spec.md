@@ -266,6 +266,7 @@ The `clientRequests` collection SHALL project the ticket's `reference` and
 SHALL show it as the first field of the ticket card, labelled "Nummer".
 
 #### Scenario: A contact opens a ticket
+@e2e exclude covered by PortalContributionProviderTest::testOnlyTheOrganisationsRequestsShowTheirPriority (phpunit): clientRequests projects reference, the detail card's first field is reference and its label is Nummer, so the card opens on 'Nummer T-2026-0871'
 
 - **GIVEN** a request ticket of organisation `org-1` with reference `T-2026-0871`
 - **WHEN** a contact of `org-1` opens the ticket in the portal
@@ -385,6 +386,7 @@ A third sentence covers the open tickets whose `agreement.state` is `breached`:
 tijd.". A sentence without a ticket to count is left out by the portal.
 
 #### Scenario: Three open, one waits
+@e2e exclude covered by PortalContributionProviderTest::testOnlyTheOrganisationsRequestsShowTheirPriority (phpunit): clientRequests declares the lead sentences '{count} open.', the waiting sentence over awaiting_customer and 'Alles binnen de afgesproken tijd.' keyed on agreement.state, which the portal draws above the tickets table
 
 - **GIVEN** organisation `org-1` with tickets in `new`, `in_progress` and `awaiting_customer`, and one `resolved`
 - **WHEN** a contact of `org-1` opens Tickets
@@ -423,6 +425,7 @@ the opened request, stamp kind, channel and direction server-side and stamp
 `messages` block that asks with `replyToRequest`.
 
 #### Scenario: A client answers their organisation's ticket
+@e2e exclude covered by PortalContributionProviderTest::testAnOrganisationTicketCarriesItsConversation and RequestConversationTest::testTheConversationReadsBothWays (phpunit): the reply action creates an inbound portal interaction with parentTicket the request, scoped on client from the clientId claim; the conversation of req-1 lists the client's 'Het werkt nog niet.' and the handler's 'We kijken ernaar.' in order
 
 - **GIVEN** a request ticket of organisation `org-1` with a message from the handler
 - **WHEN** a contact of `org-1` opens the ticket and sends "Het werkt nog niet."
@@ -577,6 +580,7 @@ The `clientRequests` collection SHALL project `relations` with the label
 "Hoort bij", and SHALL NOT project `environment` or `contract`.
 
 #### Scenario: The client opens the ticket
+@e2e exclude covered by TicketRelationsListenerTest::testTheAppInTheClientsEnvironmentIsNamed and PortalContributionGoldenTest::testGolden (phpunit): a request of org-1 in env-zd gets relations [{kind environment, title 'OpenCatalogi 2.4.0', detail the host}] with no uuid, and clientRequests shows relations under the label 'Hoort bij' as links
 
 - **GIVEN** a request ticket of `org-1` with relations
 - **WHEN** a contact of `org-1` opens it in the portal
@@ -592,6 +596,7 @@ conduction/PtTeam "Organisatie" card). It SHALL NOT project `accountOwner` or an
 back-office field.
 
 #### Scenario: A contact opens the overview
+@e2e exclude covered by PortalContributionProviderTest::testClientOrganisationCarriesThePortalTeam (phpunit): the client audience's clientOrganisation collection projects exactly name, address, email, website and portalTeam (the team entries with name, role and action), and never accountOwner, lifecycleStage, segment, notes or churnRisk.
 
 - **GIVEN** client `org-1` whose `portalTeam` names Noor de Vries (Je consultant, "Plan een gesprek")
 - **WHEN** a contact of `org-1` reads the `clientOrganisation` collection

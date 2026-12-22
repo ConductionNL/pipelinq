@@ -226,6 +226,7 @@ have a Remove condition button. The editor SHALL be nc-vue's
 - **THEN** one `POST /api/segments/preview` carries the whole tree
 - **AND** the note shows "Estimated members: N" with the count the server returns
 - **AND** while any condition or group is unfinished, no preview is sent
+@e2e exclude covered by tests/vitest/segmentEstimate.spec.js 'sends one preview with the audience and the whole tree, and shows the count' and 'asks nothing while a condition or a group is unfinished' (vitest): after 400 ms one POST /api/segments/preview carries the whole tree and the note shows 'Estimated members:' with 12; an unfinished condition or group sends nothing
 
 #### Scenario: Saving keeps the groups
 

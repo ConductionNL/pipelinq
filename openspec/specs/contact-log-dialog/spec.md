@@ -58,6 +58,7 @@ The contact dialog on a ticket SHALL keep what the agent types as a private draf
 
 - GIVEN the agent opens the contact dialog and changes nothing
 - THEN no draft is written
+@e2e exclude covered by tests/vitest/contactLogDialogDraft.spec.js 'writes nothing for a dialog nobody typed in, and one draft once the agent types' (vitest): mounted and left alone for 3 s, the dialog never calls saveObject
 
 ### Requirement: The ticket's contact dialog records the result and a transfer
 

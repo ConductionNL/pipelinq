@@ -41,11 +41,12 @@ class NotifierPipelineValueDropTest extends TestCase {
 	/**
 	 * Prepare the drop notification in a language.
 	 *
-	 * @param string $language The translator's language code.
+	 * @param string                $language  The translator's language code.
+	 * @param array<string, string> $catalogue Translations the translator looks up first.
 	 *
 	 * @return void
 	 */
-	private function prepare(string $language): void {
+	private function prepare(string $language, array $catalogue = []): void {
 		$this->calls = [];
 		$notification = $this->createMock(originalClassName: INotification::class);
 		$notification->method('getApp')->willReturn('pipelinq');
@@ -65,7 +66,7 @@ class NotifierPipelineValueDropTest extends TestCase {
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn($language);
 		$l10n->method('t')->willReturnCallback(
-			callback: static fn (string $text, array|string $parameters = []): string => vsprintf($text, (array) $parameters)
+			callback: static fn (string $text, array|string $parameters = []): string => vsprintf(($catalogue[$text] ?? $text), (array) $parameters)
 		);
 		$factory = $this->createMock(originalClassName: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
@@ -102,4 +103,27 @@ class NotifierPipelineValueDropTest extends TestCase {
 
 		$this->assertStringContainsString(needle: '(from 412.000 to 317.000 euro)', haystack: $this->calls['setParsedSubject'][0]);
 	}//end testDutchGroupsThousandsWithADot()
+
+	/**
+	 * With the shipped Dutch catalogue the notification reads word for word as the board's sample.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-alerting-threshold-configuration
+	 */
+	public function testDutchReadsAsTheBoardsSample(): void {
+		$nl = json_decode(
+			(string) file_get_contents(__DIR__ . '/../../../l10n/nl.json'),
+			true,
+			512,
+			JSON_THROW_ON_ERROR
+		);
+		$this->prepare(language: 'nl', catalogue: $nl['translations']);
+
+		$this->assertSame(
+			expected: ['Pipelinq: de pijplijnwaarde daalde 23% ten opzichte van gisteren (van 412.000 naar 317.000 euro).'],
+			actual: $this->calls['setParsedSubject']
+		);
+		$this->assertSame(expected: ['https://cloud/apps/pipelinq/pipeline'], actual: $this->calls['setLink']);
+	}//end testDutchReadsAsTheBoardsSample()
 }//end class

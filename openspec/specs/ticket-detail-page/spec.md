@@ -30,6 +30,7 @@ The ticket's edit dialog MUST draw Description as a three-line text field and th
 - GIVEN ticket PQ-2026-0417 with a two-sentence description
 - WHEN Pieter opens Edit
 - THEN Title spans the dialog, the whole description shows in a three-line field under it, and "Message to the customer" is a two-line field
+@e2e exclude covered by tests/vitest/ticketEditTextFields.spec.js 'keeps the title a single line across both columns, above the description' and 'draws Omschrijving three lines and Bericht aan de klant two lines high' (vitest): title is full width and ordered above the description, description has 3 rows and customerMessage 2
 
 ### Requirement: The ticket edit dialog names the ticket
 

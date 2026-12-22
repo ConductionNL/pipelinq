@@ -284,6 +284,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 			$this->fail(message: 'A taken key must be refused.');
 		} catch (ClientCustomFieldException $e) {
 			$this->assertSame(expected: 409, actual: $e->httpStatus);
+			$this->assertSame(expected: 'The client schema already has a field with this name.', actual: $e->getMessage());
 		}
 
 		$this->assertSame(expected: 0, actual: $this->updates);

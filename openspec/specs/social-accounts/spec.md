@@ -104,3 +104,4 @@ Each network SHALL declare its own readiness. A network whose developer applicat
 - **WHEN** a marketer opens the Social accounts page
 - **THEN** the seeded accounts SHALL be listed with their network and their status
 - **AND** an account that needs a developer application SHALL say so rather than offer a Connect button that cannot work
+@e2e exclude covered by tests/vitest/socialAccountsRows.spec.js 'shows a loader, then one row per account', 'shows the status chip and the network reason where there is one' and 'offers only the buttons that can work' (vitest): one row per account with its network and status chip; bluesky without a filed app reads 'No app filed' and offers no button, so no Connect that cannot work

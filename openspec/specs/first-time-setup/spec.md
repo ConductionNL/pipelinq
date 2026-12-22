@@ -27,6 +27,7 @@ pipelinq SHALL expose a `provision-register` setup action (`POST /apps/pipelinq/
 - AND the app SHALL remain usable, because provisioning gates nothing
 
 #### Scenario: The wizard does not offer provisioning
+@e2e exclude covered by setupWizardGating.spec.js::the setup wizard gating offers no step that runs provision-register (vitest): no setup step or setup key names provision-register.
 
 - GIVEN the pipelinq manifest
 - WHEN the setup wizard lists its steps
@@ -231,6 +232,7 @@ The first-time setup SHALL run Welcome, Example data, Currency, Organisation, Ti
 pipelinq SHALL declare a `setup` block whose `currency` step is `required: true` and writes an ISO-4217 `currency` app-config key (default `EUR`); all other steps (`register-mapping`, optional actions) SHALL be optional and non-gating.
 
 #### Scenario: App is gated only on currency
+@e2e exclude covered by setupWizardGating.spec.js::the setup wizard gating requires the currency step and no other (vitest): currency is the only required step; the other steps are optional.
 
 - **GIVEN** pipelinq is enabled with no `currency` configured
 - **WHEN** an admin opens the app

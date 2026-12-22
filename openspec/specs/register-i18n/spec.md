@@ -122,6 +122,7 @@ Pipelinq's CRM domain terminology MUST follow a consistent Dutch translation glo
   - "Probability" -> "Waarschijnlijkheid"
 
 #### Scenario: VNG-aligned government terminology
+@e2e exclude covered by dutchTerminology.spec.js::keeps the VNG and Common Ground terms (vitest): the five terms read from l10n/source/nl.json as listed.
 - **GIVEN** Pipelinq is used in Dutch government (gemeente) contexts
 - **WHEN** CRM concepts overlap with VNG/Common Ground terminology
 - **THEN** the following alignments SHALL be maintained:
@@ -132,6 +133,7 @@ Pipelinq's CRM domain terminology MUST follow a consistent Dutch translation glo
   - "KVK" -> "KVK" (Kamer van Koophandel, no translation needed)
 
 #### Scenario: Action verb translations are consistent
+@e2e exclude covered by dutchTerminology.spec.js::translates the action verbs as the spec lists them (vitest): all eleven verbs read from l10n/source/nl.json as listed.
 - **GIVEN** action buttons and menu items in the Pipelinq UI
 - **WHEN** they appear in Dutch
 - **THEN** the following verb translations SHALL be applied consistently:
@@ -208,6 +210,7 @@ Translation keys in `l10n/en.json` and `l10n/nl.json` MUST follow Nextcloud's tr
 Translation strings involving counts MUST use Nextcloud's plural translation function (`n()` in Vue, `$this->l->n()` in PHP) to handle language-specific plural rules. Dutch and English both use two plural forms (singular for 1, plural for other counts), but the translated strings may differ structurally.
 
 #### Scenario: Plural form for lead count
+@e2e exclude covered by dutchTerminology.spec.js::gives the lead count a Dutch singular and plural (vitest): "1 lead" and "5 leads" from the plural key the product revenue list asks for.
 - **GIVEN** a dashboard widget showing lead count
 - **WHEN** the count is 1
 - **THEN** the UI SHALL display the singular form via `n('pipelinq', '{count} lead', '{count} leads', count, { count })`

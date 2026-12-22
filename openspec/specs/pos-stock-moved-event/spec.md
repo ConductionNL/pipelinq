@@ -23,6 +23,7 @@ MUST NOT abort or roll back the settle transition.
 - **THEN** pipelinq dispatches one `PosStockMovedEvent` whose CloudEvent payload's `lines` array contains both `{productRef: "SKU-1001", qty: 3}` and `{productRef: "SKU-2002", qty: 1}`, plus the transaction's `posTxnId` and `administrationId`
 
 #### Scenario: A dispatch failure never blocks settlement
+@e2e exclude covered by PosStockMovedEventTest::testTypedDispatchFailureFallsBackToWebhook (phpunit): a dispatcher that throws on PosStockMovedEvent still yields an event id, the failure is logged once at info and not propagated; PosTransactionServiceCoverageTest::testSettleSurvivesFailingTenderAndStockEmission shows settleTransaction() still returns the settled transaction and logs the failed stock emission.
 
 - **GIVEN** the event dispatcher throws on `PosStockMovedEvent` emission (e.g. no listener registered)
 - **WHEN** the transaction is settled
