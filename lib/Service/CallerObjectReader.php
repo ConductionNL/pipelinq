@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use OCA\Pipelinq\Service\Support\ObjectEntityData;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
@@ -44,6 +45,8 @@ use Throwable;
  */
 class CallerObjectReader implements CallerObjectReaderInterface
 {
+
+    use ObjectEntityData;
 
     /**
      * Constructor.
@@ -124,30 +127,5 @@ class CallerObjectReader implements CallerObjectReaderInterface
         return self::data(object: $object);
 
     }//end readFromSchema()
-
-    /**
-     * The data of an OpenRegister object, whether it came back as an entity or an array.
-     *
-     * @param mixed $object The object.
-     *
-     * @return array<string, mixed> Its data.
-     */
-    private static function data(mixed $object): array
-    {
-        if (is_array($object) === true) {
-            return $object;
-        }
-
-        if (is_object($object) === true && method_exists($object, 'getObject') === true) {
-            return (array) $object->getObject();
-        }
-
-        if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-            return (array) $object->jsonSerialize();
-        }
-
-        return [];
-
-    }//end data()
 
 }//end class

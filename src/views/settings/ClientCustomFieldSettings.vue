@@ -51,18 +51,10 @@
 						<!-- The flex box sits inside the cell: a flex td drops out of
 						     the table layout and its border floats mid-row. -->
 						<div class="client-fields__actions">
-							<NcButton
-								variant="tertiary"
+							<RowEditDeleteButtons
 								:disabled="saving"
-								@click="startEdit(field)">
-								{{ t('pipelinq', 'Edit') }}
-							</NcButton>
-							<NcButton
-								variant="tertiary"
-								:disabled="saving"
-								@click="askRemove(field)">
-								{{ t('pipelinq', 'Delete') }}
-							</NcButton>
+								@edit="startEdit(field)"
+								@delete="askRemove(field)" />
 						</div>
 					</td>
 				</tr>
@@ -160,6 +152,7 @@ import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { NcButton, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
 import AdminDeleteConfirm from '../../components/admin/AdminDeleteConfirm.vue'
+import RowEditDeleteButtons from '../../components/admin/RowEditDeleteButtons.vue'
 import {
 	FIELD_TYPES,
 	fieldProblem,
@@ -184,6 +177,7 @@ export default {
 		NcNoteCard,
 		NcSelect,
 		NcTextField,
+		RowEditDeleteButtons,
 	},
 
 	data() {

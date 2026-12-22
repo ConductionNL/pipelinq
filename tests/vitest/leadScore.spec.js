@@ -296,6 +296,28 @@ describe('the admin form checks', () => {
 		).not.toBe('')
 	})
 
+	it('takes exactly 100 points together and points of exactly 100 or 0', () => {
+		const f = form()
+		f.criteria[0].points = '30'
+		expect(criteriaSetProblems(f).first).toBe('')
+		f.criteria[0].points = '100'
+		f.criteria.slice(1).forEach((c) => {
+			c.enabled = false
+		})
+		expect(criteriaSetProblems(f).first).toBe('')
+		f.criteria[0].points = '0'
+		expect(criteriaSetProblems(f).first).toBe('')
+	})
+
+	it('takes a threshold of exactly 0 and refuses an empty one', () => {
+		expect(
+			criteriaSetProblems(form({ valueThreshold: '0' })).valueThreshold,
+		).toBe('')
+		expect(
+			criteriaSetProblems(form({ valueThreshold: '  ' })).valueThreshold,
+		).toBe('The value threshold is an amount of 0 or more.')
+	})
+
 	it('sends numbers', () => {
 		const body = criteriaSetToSave(form())
 		expect(body.criteria[0]).toEqual({ id: 'value', enabled: true, points: 10 })

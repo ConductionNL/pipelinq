@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\QuoteRequestController;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Service\Quote\QuoteLeadAccess;
 use OCA\Pipelinq\Service\Quote\QuoteRequestConversion;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -69,7 +70,7 @@ class QuoteRequestControllerTest extends TestCase {
 			$request,
 			$session,
 			$reader,
-			$this->createMock(ObjectOwnerAccessPolicy::class),
+			new QuoteLeadAccess($reader, $this->createMock(ObjectOwnerAccessPolicy::class)),
 			$conversion,
 			$urls
 		);

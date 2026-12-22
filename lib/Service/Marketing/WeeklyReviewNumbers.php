@@ -95,20 +95,8 @@ class WeeklyReviewNumbers {
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 	 */
 	public function mail(string $from, string $to): array {
-		$sent = 0;
-		foreach ($this->rowsOf(schemaSlug: $this->store->schemaSlug('blast_schema', 'blast')) as $blast) {
-			if ($this->inWeek(value: ($blast['sentAt'] ?? ''), week: [$from, $to]) === true) {
-				$sent++;
-			}
-		}
-
-		$clicks = 0;
-		foreach ($this->rowsOf(schemaSlug: $this->store->schemaSlug('touchpoint_schema', 'touchpoint')) as $touchpoint) {
-			$isClick = ((string)($touchpoint['kind'] ?? '') === 'click');
-			if ($isClick === true && $this->inWeek(value: ($touchpoint['occurredAt'] ?? ''), week: [$from, $to]) === true) {
-				$clicks++;
-			}
-		}
+		$sent   = $this->sentBlasts(week: [$from, $to]);
+		$clicks = $this->clickCount(week: [$from, $to]);
 
 		$highlights = [];
 		if ($sent > 0 || $clicks > 0) {
@@ -117,6 +105,43 @@ class WeeklyReviewNumbers {
 
 		return ['sent' => $sent, 'clicks' => $clicks, 'highlights' => $highlights];
 	}//end mail()
+
+	/**
+	 * How many mailings went out in the week.
+	 *
+	 * @param array<int, string> $week Week start and end, inclusive.
+	 *
+	 * @return int The count.
+	 */
+	private function sentBlasts(array $week): int {
+		$sent = 0;
+		foreach ($this->rowsOf(schemaSlug: $this->store->schemaSlug('blast_schema', 'blast')) as $blast) {
+			if ($this->inWeek(value: ($blast['sentAt'] ?? ''), week: $week) === true) {
+				$sent++;
+			}
+		}
+
+		return $sent;
+	}//end sentBlasts()
+
+	/**
+	 * How many click touchpoints fell in the week.
+	 *
+	 * @param array<int, string> $week Week start and end, inclusive.
+	 *
+	 * @return int The count.
+	 */
+	private function clickCount(array $week): int {
+		$clicks = 0;
+		foreach ($this->rowsOf(schemaSlug: $this->store->schemaSlug('touchpoint_schema', 'touchpoint')) as $touchpoint) {
+			$isClick = ((string)($touchpoint['kind'] ?? '') === 'click');
+			if ($isClick === true && $this->inWeek(value: ($touchpoint['occurredAt'] ?? ''), week: $week) === true) {
+				$clicks++;
+			}
+		}
+
+		return $clicks;
+	}//end clickCount()
 
 	/**
 	 * What the social posts did.

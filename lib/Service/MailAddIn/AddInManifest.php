@@ -141,6 +141,17 @@ class AddInManifest {
 		];
 		$v = array_map(static fn (string $value): string => htmlspecialchars($value, (ENT_XML1 | ENT_QUOTES), 'UTF-8'), $values);
 
+		return $this->identityXml(v: $v).$this->requirementsXml(v: $v);
+	}//end xml()
+
+	/**
+	 * The first half of the manifest: the add-in's identity, name, icons and support link.
+	 *
+	 * @param array<string, string> $v The XML-escaped values.
+	 *
+	 * @return string
+	 */
+	private function identityXml(array $v): string {
 		return <<<XML
 <?xml version="1.0" encoding="UTF-8"?>
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
@@ -156,6 +167,19 @@ class AddInManifest {
   <IconUrl DefaultValue="{$v['icon']}"/>
   <HighResolutionIconUrl DefaultValue="{$v['iconHigh']}"/>
   <SupportUrl DefaultValue="{$v['support']}"/>
+
+XML;
+	}//end identityXml()
+
+	/**
+	 * The second half of the manifest: domains, hosts, requirements, the form, permissions and rules.
+	 *
+	 * @param array<string, string> $v The XML-escaped values.
+	 *
+	 * @return string
+	 */
+	private function requirementsXml(array $v): string {
+		return <<<XML
   <AppDomains>
     <AppDomain>{$v['origin']}</AppDomain>
   </AppDomains>
@@ -167,6 +191,25 @@ class AddInManifest {
       <Set Name="Mailbox" MinVersion="1.3"/>
     </Sets>
   </Requirements>
+{$this->formSettingsXml(v: $v)}  <Permissions>ReadItem</Permissions>
+  <Rule xsi:type="RuleCollection" Mode="Or">
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
+  </Rule>
+  <DisableEntityHighlighting>false</DisableEntityHighlighting>
+</OfficeApp>
+
+XML;
+	}//end requirementsXml()
+
+	/**
+	 * The form settings block of the manifest.
+	 *
+	 * @param array<string, string> $v The XML-escaped values.
+	 *
+	 * @return string
+	 */
+	private function formSettingsXml(array $v): string {
+		return <<<XML
   <FormSettings>
     <Form xsi:type="ItemRead">
       <DesktopSettings>
@@ -175,15 +218,9 @@ class AddInManifest {
       </DesktopSettings>
     </Form>
   </FormSettings>
-  <Permissions>ReadItem</Permissions>
-  <Rule xsi:type="RuleCollection" Mode="Or">
-    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
-  </Rule>
-  <DisableEntityHighlighting>false</DisableEntityHighlighting>
-</OfficeApp>
 
 XML;
-	}//end xml()
+	}//end formSettingsXml()
 
 	/**
 	 * The absolute URL of one of the app's images.

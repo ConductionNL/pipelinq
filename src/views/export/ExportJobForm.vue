@@ -106,22 +106,13 @@
 			</div>
 
 			<template #actions>
-				<NcButton
-					v-if="isEdit"
-					variant="tertiary"
-					:disabled="busy"
-					@click="openTestRunModal">
-					{{ t('pipelinq', 'Test run') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					:disabled="busy || !model.name"
-					@click="save">
-					{{ t('pipelinq', 'Save') }}
-				</NcButton>
-				<NcButton variant="secondary" @click="goBack">
-					{{ t('pipelinq', 'Cancel') }}
-				</NcButton>
+				<ExportFormActions
+					:testLabel="isEdit ? t('pipelinq', 'Test run') : ''"
+					:busy="busy"
+					:missingRequired="!model.name"
+					@test="openTestRunModal"
+					@save="save"
+					@cancel="goBack" />
 			</template>
 		</CnDetailCard>
 		<ExportTestRunModal
@@ -134,7 +125,8 @@
 <script>
 import { CnDetailCard, CnDetailPage } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcSelect, NcTextField } from '@nextcloud/vue'
+import ExportFormActions from '../../components/export/ExportFormActions.vue'
 import ExportTestRunModal from '../../modals/ExportTestRunModal.vue'
 import { collectionRows } from '../../services/collectionRows.js'
 import { exportApi } from '../../services/exportApi.js'
@@ -164,11 +156,11 @@ const DESCRIBE_DELAY_MS = 300
 export default {
 	name: 'ExportJobForm',
 	components: {
-		NcButton,
 		NcTextField,
 		NcSelect,
 		CnDetailPage,
 		CnDetailCard,
+		ExportFormActions,
 		ExportTestRunModal,
 	},
 

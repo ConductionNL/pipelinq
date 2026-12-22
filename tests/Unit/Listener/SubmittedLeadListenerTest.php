@@ -237,4 +237,58 @@ class SubmittedLeadListenerTest extends TestCase {
 			);
 		}
 	}//end testTheListenerIsRegisteredForBothEvents()
+
+	/**
+	 * The listener over a stub intake and an event sign-up double.
+	 *
+	 * @param SubmittedLeadIntakeInterface $intake  The intake.
+	 * @param SubmittedLeadEventSignup     $signups The event sign-up.
+	 * @param LoggerInterface|null         $logger  The logger.
+	 *
+	 * @return SubmittedLeadListener
+	 */
+	private function stubbed(SubmittedLeadIntakeInterface $intake, SubmittedLeadEventSignup $signups, ?LoggerInterface $logger = null): SubmittedLeadListener {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($key === 'lead_schema') ? '30' : $default
+		);
+		return new SubmittedLeadListener($config, self::services(intake: $intake, signups: $signups), ($logger ?? $this->createMock(LoggerInterface::class)));
+	}//end stubbed()
+
+	/**
+	 * Only a touchpoint that is new registers the sign-up; a lead being created
+	 * gets its parties and no touchpoint at all.
+	 *
+	 * @return void
+	 */
+	public function testOnlyANewTouchpointRegistersTheSignup(): void {
+		$intake = $this->createMock(SubmittedLeadIntakeInterface::class);
+		$intake->method('partiesFor')->willReturn([]);
+		$intake->expects($this->exactly(2))->method('recordTouchpoint')->willReturnOnConsecutiveCalls(false, true);
+		$signups = $this->createMock(SubmittedLeadEventSignup::class);
+		$signups->expects($this->once())->method('registerFor')->with('lead-1', $this->callback(static fn (array $lead): bool => $lead['nonce'] === 'n-2'));
+
+		$listener = $this->stubbed(intake: $intake, signups: $signups);
+		$listener->handle(new ObjectCreatingEvent(self::entity('30', ['nonce' => 'n-0'])));
+		$listener->handle(new ObjectCreatedEvent(self::entity('30', ['nonce' => 'n-1'])));
+		$listener->handle(new ObjectCreatedEvent(self::entity('30', ['nonce' => 'n-2'])));
+	}//end testOnlyANewTouchpointRegistersTheSignup()
+
+	/**
+	 * A failing intake is logged as a warning that names the lead, never thrown.
+	 *
+	 * @return void
+	 */
+	public function testAFailingIntakeIsLogged(): void {
+		$intake = $this->createMock(SubmittedLeadIntakeInterface::class);
+		$intake->method('recordTouchpoint')->willThrowException(new RuntimeException('store down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Pipelinq: a submitted lead could not get its contact or touchpoint',
+			['lead' => 'lead-1', 'reason' => 'store down']
+		);
+
+		$this->stubbed(intake: $intake, signups: $this->createMock(SubmittedLeadEventSignup::class), logger: $logger)
+			->handle(new ObjectCreatedEvent(self::entity('30', ['nonce' => 'n-1'])));
+	}//end testAFailingIntakeIsLogged()
 }//end class

@@ -29,12 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Sla\SlaTerm;
-use OCP\EventDispatcher\Event;
-use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use Override;
 
@@ -45,11 +40,9 @@ use Override;
  * acknowledgement), as {kind, duration, progress, paused, state}. Without a
  * policy or a dated target it writes an empty array.
  *
- * @template-implements IEventListener<Event>
- *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
  */
-class TicketAgreementListener implements IEventListener {
+class TicketAgreementListener extends TicketSaveListener {
 
 	/**
 	 * The ticket property that holds the agreement summary.
@@ -76,41 +69,17 @@ class TicketAgreementListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Handle a ticket that is about to be created or updated.
+	 * Set `agreement` when it differs from what the ticket holds.
 	 *
-	 * @param Event $event The event.
+	 * @param ObjectSave $save The ticket being saved.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
 	 */
 	#[Override]
-	public function handle(Event $event): void {
-		if ($event instanceof ObjectCreatingEvent) {
-			$this->record(event: $event, entity: $event->getObject());
-			return;
-		}
-
-		if ($event instanceof ObjectUpdatingEvent) {
-			$this->record(event: $event, entity: $event->getNewObject());
-		}
-	}//end handle()
-
-	/**
-	 * Set `agreement` when it differs from what the ticket holds.
-	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The event.
-	 * @param mixed                                   $entity The object entity being saved.
-	 *
-	 * @return void
-	 */
-	private function record(ObjectCreatingEvent|ObjectUpdatingEvent $event, $entity): void {
-		$ticketSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
-		if ($ticketSchema === '' || (string)$entity->getSchema() !== $ticketSchema) {
-			return;
-		}
-
-		$ticket  = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
+	protected function record(ObjectSave $save): void {
+		$ticket  = $save->object;
 		$summary = self::summaryOf(slaStatus: ($ticket['slaStatus'] ?? null));
 		$stored  = [];
 		if (is_array($ticket[self::FIELD] ?? null) === true) {
@@ -121,8 +90,7 @@ class TicketAgreementListener implements IEventListener {
 			return;
 		}
 
-		// Merge, never replace: another listener may already have modified the data.
-		$event->setModifiedData(array_merge((array)$event->getModifiedData(), [self::FIELD => $summary]));
+		$save->merge(fields: [self::FIELD => $summary]);
 	}//end record()
 
 	/**
@@ -183,4 +151,16 @@ class TicketAgreementListener implements IEventListener {
 
 		return ($dated[0] ?? null);
 	}//end answerTarget()
+
+	/**
+	 * The app configuration that names the ticket schema.
+	 *
+	 * @return IAppConfig The app configuration.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
+	 */
+	#[Override]
+	protected function config(): IAppConfig {
+		return $this->appConfig;
+	}//end config()
 }//end class

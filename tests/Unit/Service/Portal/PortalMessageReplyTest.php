@@ -175,7 +175,7 @@ class PortalMessageReplyTest extends TestCase {
 			'ticket',
 			$this->callback(callback: static fn (array $data): bool => $data['parentTicket'] === 'msg-first'),
 			null,
-			null
+			$this->identicalTo(value: null)
 		)->willReturn(['id' => 'reply-2']);
 
 		$result = $this->service()->reply(clientRef: 'client-wilma', messageId: 'msg-kees', text: 'Dank je', uploads: []);

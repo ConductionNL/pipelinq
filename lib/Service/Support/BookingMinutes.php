@@ -104,20 +104,31 @@ trait BookingMinutes {
 				continue;
 			}
 
-			$start = substr((string)($vacation['startDate'] ?? ''), 0, 10);
-			$end = substr((string)($vacation['endDate'] ?? ''), 0, 10);
-			if ($end === '') {
-				// A vacation without an end covers its start day.
-				$end = $start;
-			}
-
-			if ($start !== '' && $date >= $start && $date <= $end) {
+			if ($this->vacationCovers(vacation: $vacation, date: $date) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end isOnVacation()
+
+	/**
+	 * Whether one vacation covers a date; a vacation without an end covers its start day.
+	 *
+	 * @param array<mixed> $vacation The vacation entry.
+	 * @param string       $date     The `Y-m-d` date.
+	 *
+	 * @return bool True when the date falls inside the vacation.
+	 */
+	private function vacationCovers(array $vacation, string $date): bool {
+		$start = substr((string)($vacation['startDate'] ?? ''), 0, 10);
+		$end   = substr((string)($vacation['endDate'] ?? ''), 0, 10);
+		if ($end === '') {
+			$end = $start;
+		}
+
+		return ($start !== '' && $date >= $start && $date <= $end);
+	}//end vacationCovers()
 
 	/**
 	 * Minutes from midnight of a `HH:MM` clock time.
@@ -199,4 +210,20 @@ trait BookingMinutes {
 	private function takesPlace(array $booking): bool {
 		return in_array(($booking['status'] ?? null), self::NOT_TAKING_PLACE, true) === false;
 	}//end takesPlace()
+
+	/**
+	 * Booked over bookable minutes as a whole percentage; null without bookable time.
+	 *
+	 * @param int $booked   The booked minutes.
+	 * @param int $bookable The bookable minutes.
+	 *
+	 * @return int|null The share.
+	 */
+	private static function share(int $booked, int $bookable): int|null {
+		if ($bookable <= 0) {
+			return null;
+		}
+
+		return (int) round((float) $booked / (float) $bookable * 100.0);
+	}//end share()
 }//end trait

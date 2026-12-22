@@ -29,12 +29,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Listener;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\Pipelinq\Kernel\AppIdentity;
-use OCP\EventDispatcher\Event;
-use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -50,11 +45,9 @@ use Throwable;
  * `agreement` comes from the shillinq contract in `contract`: its title over
  * its number, only a customer contract that is neither a draft nor terminated. No uuid is written.
  *
- * @template-implements IEventListener<Event>
- *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-what-it-belongs-to-without-uuids
  */
-class TicketRelationsListener implements IEventListener {
+class TicketRelationsListener extends TicketSaveListener {
 
 	/**
 	 * The ticket property that holds the relations.
@@ -120,41 +113,17 @@ class TicketRelationsListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Handle a ticket that is about to be created or updated.
+	 * Set `relations` when it differs from what the ticket holds.
 	 *
-	 * @param Event $event The event.
+	 * @param ObjectSave $save The ticket being saved.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-what-it-belongs-to-without-uuids
 	 */
 	#[Override]
-	public function handle(Event $event): void {
-		if ($event instanceof ObjectCreatingEvent) {
-			$this->record(event: $event, entity: $event->getObject());
-			return;
-		}
-
-		if ($event instanceof ObjectUpdatingEvent) {
-			$this->record(event: $event, entity: $event->getNewObject());
-		}
-	}//end handle()
-
-	/**
-	 * Set `relations` when it differs from what the ticket holds.
-	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The event.
-	 * @param mixed                                   $entity The object entity being saved.
-	 *
-	 * @return void
-	 */
-	private function record(ObjectCreatingEvent|ObjectUpdatingEvent $event, $entity): void {
-		$ticketSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
-		if ($ticketSchema === '' || (string)$entity->getSchema() !== $ticketSchema) {
-			return;
-		}
-
-		$ticket    = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
+	protected function record(ObjectSave $save): void {
+		$ticket    = $save->object;
 		$relations = [];
 		foreach ([$this->environmentRelation(ticket: $ticket), $this->agreementRelation(ticket: $ticket)] as $found) {
 			if ($found !== null) {
@@ -167,8 +136,7 @@ class TicketRelationsListener implements IEventListener {
 			return;
 		}
 
-		// Merge, never replace: another listener may already have modified the data.
-		$event->setModifiedData(array_merge((array)$event->getModifiedData(), [self::FIELD => $relations]));
+		$save->merge(fields: [self::FIELD => $relations]);
 	}//end record()
 
 	/**
@@ -179,14 +147,8 @@ class TicketRelationsListener implements IEventListener {
 	 * @return array{kind: string, title: string, detail: string}|null The relation.
 	 */
 	private function environmentRelation(array $ticket): ?array {
-		$client = $ticket['client'] ?? null;
-		$id     = $ticket['environment'] ?? null;
-		if (is_string($client) === false || trim($client) === '' || is_string($id) === false || trim($id) === '') {
-			return null;
-		}
-
-		$environment = $this->read(id: trim($id), register: self::ENVIRONMENT_REGISTER, schema: self::ENVIRONMENT_SCHEMA);
-		if ($environment === null || ($environment['client'] ?? null) !== trim($client)) {
+		$environment = $this->clientEnvironment(ticket: $ticket);
+		if ($environment === null) {
 			return null;
 		}
 
@@ -201,6 +163,29 @@ class TicketRelationsListener implements IEventListener {
 		}
 
 		return ['kind' => 'environment', 'title' => $title, 'detail' => $host];
+	}//end environmentRelation()
+
+	/**
+	 * The ticket's environment when it belongs to the ticket's own client; null otherwise.
+	 *
+	 * @param array<string, mixed> $ticket The ticket as it will be saved.
+	 *
+	 * @return array<string, mixed>|null The environment.
+	 */
+	private function clientEnvironment(array $ticket): ?array {
+		$client = $this->text(value: ($ticket['client'] ?? null));
+		$id     = $this->text(value: ($ticket['environment'] ?? null));
+		if (in_array('', [$client, $id], true) === true) {
+			return null;
+		}
+
+		// A missing environment reads as one without a client, so it is left out too.
+		$environment = $this->read(id: $id, register: self::ENVIRONMENT_REGISTER, schema: self::ENVIRONMENT_SCHEMA);
+		if (($environment['client'] ?? null) !== $client) {
+			return null;
+		}
+
+		return $environment;
 	}//end environmentRelation()
 
 	/**
@@ -226,11 +211,7 @@ class TicketRelationsListener implements IEventListener {
 		}
 
 		$contract = $this->read(id: $id, register: self::CONTRACT_REGISTER, schema: self::CONTRACT_SCHEMA);
-		if ($contract === null
-			|| ($contract['direction'] ?? null) !== 'outbound'
-			|| in_array(($contract['status'] ?? 'draft'), ['draft', 'terminated'], true) === true
-			|| $this->isClientsCounterparty(client: $client, reference: ($contract['counterpartyReference'] ?? null)) === false
-		) {
+		if ($contract === null || $this->bindsClient(contract: $contract, client: $client) === false) {
 			return null;
 		}
 
@@ -241,6 +222,24 @@ class TicketRelationsListener implements IEventListener {
 
 		return ['kind' => 'agreement', 'title' => $title, 'detail' => $this->text(value: ($contract['contractNumber'] ?? null))];
 	}//end agreementRelation()
+
+	/**
+	 * Whether a contract is a live customer contract (outbound, not draft or terminated) with this client.
+	 *
+	 * @param array<string, mixed> $contract The shillinq contract.
+	 * @param string               $client   The ticket's client uuid.
+	 *
+	 * @return bool True when the contract governs the client's tickets.
+	 */
+	private function bindsClient(array $contract, string $client): bool {
+		if (($contract['direction'] ?? null) !== 'outbound'
+			|| in_array(($contract['status'] ?? 'draft'), ['draft', 'terminated'], true) === true
+		) {
+			return false;
+		}
+
+		return $this->isClientsCounterparty(client: $client, reference: ($contract['counterpartyReference'] ?? null));
+	}//end bindsClient()
 
 	/**
 	 * Whether an address book reference names the ticket's own client.
@@ -325,7 +324,7 @@ class TicketRelationsListener implements IEventListener {
 			}
 
 			$name = $this->text(value: ($app['name'] ?? null));
-			if ($wanted !== mb_strtolower($name) && $wanted !== mb_strtolower($this->text(value: ($app['appId'] ?? null)))) {
+			if ($this->isApp(app: $app, name: $name, wanted: $wanted) === false) {
 				continue;
 			}
 
@@ -338,6 +337,19 @@ class TicketRelationsListener implements IEventListener {
 
 		return '';
 	}//end appTitle()
+
+	/**
+	 * Whether an app entry is the wanted one, by its name or its app id.
+	 *
+	 * @param array<mixed> $app    The app entry.
+	 * @param string       $name   The entry's name.
+	 * @param string       $wanted The lower-cased wanted name or id.
+	 *
+	 * @return bool True when the name or the app id matches.
+	 */
+	private function isApp(array $app, string $name, string $wanted): bool {
+		return ($wanted === mb_strtolower($name) || $wanted === mb_strtolower($this->text(value: ($app['appId'] ?? null))));
+	}//end isApp()
 
 	/**
 	 * A trimmed string, or '' for anything else.
@@ -353,4 +365,16 @@ class TicketRelationsListener implements IEventListener {
 
 		return trim($value);
 	}//end text()
+
+	/**
+	 * The app configuration that names the ticket schema.
+	 *
+	 * @return IAppConfig The app configuration.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-what-it-belongs-to-without-uuids
+	 */
+	#[Override]
+	protected function config(): IAppConfig {
+		return $this->appConfig;
+	}//end config()
 }//end class

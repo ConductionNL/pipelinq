@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Pipelinq\Listener\LeadStageEntry;
 use OCA\Pipelinq\Listener\LeadStageStatusListener;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -80,7 +81,7 @@ class LeadStageStatusListenerTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		return new LeadStageStatusListener($objects, $config, $this->createMock(LoggerInterface::class));
+		return new LeadStageStatusListener(new LeadStageEntry($objects, $config, $this->createMock(LoggerInterface::class)));
 	}//end listener()
 
 	/**

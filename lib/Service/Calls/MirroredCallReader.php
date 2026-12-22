@@ -253,24 +253,35 @@ class MirroredCallReader {
 				continue;
 			}
 
-			$entry = [
-				'app' => (string)$match['app'],
-				'register' => (string)($match['register'] ?? ''),
-				'schema' => (string)($match['schema'] ?? ''),
-				'id' => (string)$match['id'],
-				'name' => (string)($match['name'] ?? ''),
-			];
-			// The owning app's page, as the mirror kept it (a path on this instance).
-			$url = (string)($match['url'] ?? '');
-			if (str_starts_with($url, '/') === true && str_starts_with($url, '//') === false) {
-				$entry['url'] = $url;
-			}
-
-			$matches[] = $entry;
+			$matches[] = self::elsewhereEntry(match: $match);
 		}
 
 		return $matches;
 	}//end elsewhereOf()
+
+	/**
+	 * One match elsewhere as the panel shows it, with the owning app's page only when it is a path on this instance.
+	 *
+	 * @param array<string, mixed> $match The stored match (`app` and `id` present).
+	 *
+	 * @return array{app: string, register: string, schema: string, id: string, name: string, url?: string}
+	 */
+	private static function elsewhereEntry(array $match): array {
+		$entry = [
+			'app' => (string)$match['app'],
+			'register' => (string)($match['register'] ?? ''),
+			'schema' => (string)($match['schema'] ?? ''),
+			'id' => (string)$match['id'],
+			'name' => (string)($match['name'] ?? ''),
+		];
+		// The owning app's page, as the mirror kept it (a path on this instance).
+		$url = (string)($match['url'] ?? '');
+		if (str_starts_with($url, '/') === true && str_starts_with($url, '//') === false) {
+			$entry['url'] = $url;
+		}
+
+		return $entry;
+	}//end elsewhereEntry()
 
 	/**
 	 * The agent's call events per call, without the calls a later event closed or that never rang.

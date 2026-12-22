@@ -41,6 +41,15 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-1.2
  */
 class CallVoipAdapter implements CtiAdapterInterface {
+	use PlacesCalls;
+
+	/**
+	 * The platform's name in call results and log lines.
+	 *
+	 * @var string
+	 */
+	protected const LABEL = 'CallVoip';
+
 
 	/**
 	 * Sliding-window timestamps of recent originateCall invocations (microsecond precision).
@@ -179,28 +188,6 @@ class CallVoipAdapter implements CtiAdapterInterface {
 		$endpoint = new OriginateEndpoint(url: rtrim($baseUrl, '/') . '/calls', callIdKeys: ['callId']);
 		return $this->originate(endpoint: $endpoint, options: (new BearerJsonPost(token: $apiKey))->options(body: $call));
 	}//end dial()
-
-	/**
-	 * Place the call and report the outcome under this platform's name.
-	 *
-	 * @param OriginateEndpoint   $endpoint Where the call is placed.
-	 * @param array<string,mixed> $options  The HTTP client options.
-	 *
-	 * @return CtiCallResult The outcome.
-	 */
-	private function originate(OriginateEndpoint $endpoint, array $options): CtiCallResult {
-		$originator = new CallOriginator(clientService: $this->clientService, logger: $this->logger);
-		return $originator->place(request: $endpoint->request(options: $options), platform: $this->platform());
-	}//end originate()
-
-	/**
-	 * This adapter's platform, for its call results and log lines.
-	 *
-	 * @return CtiPlatform The platform.
-	 */
-	private function platform(): CtiPlatform {
-		return new CtiPlatform(platform: $this->getPlatform(), label: 'CallVoip');
-	}//end platform()
 
 	/**
 	 * {@inheritDoc}

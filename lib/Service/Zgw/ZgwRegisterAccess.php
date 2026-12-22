@@ -292,23 +292,29 @@ class ZgwRegisterAccess implements ZgwRegisterAccessInterface {
 		}
 
 		if (is_object($candidate) === true) {
-			if (method_exists($candidate, 'jsonSerialize') === true) {
-				$serialised = $candidate->jsonSerialize();
-				if (is_array($serialised) === true) {
-					return $serialised;
-				}
-			}
-
-			if (method_exists($candidate, 'toArray') === true) {
-				$arr = $candidate->toArray();
-				if (is_array($arr) === true) {
-					return $arr;
-				}
-			}
-
-			return (array)$candidate;
+			return $this->objectToArray(candidate: $candidate);
 		}
 
 		return null;
 	}//end toArray()
+
+	/**
+	 * Convert an object via jsonSerialize(), then toArray(), else a plain cast.
+	 *
+	 * @param object $candidate The OR-returned object.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function objectToArray(object $candidate): array {
+		foreach (['jsonSerialize', 'toArray'] as $method) {
+			if (method_exists($candidate, $method) === true) {
+				$converted = $candidate->$method();
+				if (is_array($converted) === true) {
+					return $converted;
+				}
+			}
+		}
+
+		return (array)$candidate;
+	}//end objectToArray()
 }//end class

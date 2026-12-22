@@ -220,27 +220,52 @@ class ForecastDealService implements ForecastDealServiceInterface {
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-002-01, REQ-FRC-003-01
 	 */
 	public function validateTransition(array $oldData, array $newData): ?string {
-		$oldCategory = $oldData['forecast_category'] ?? null;
-		$newCategory = $newData['forecast_category'] ?? null;
-
-		if (is_string($oldCategory) === true
-			&& is_string($newCategory) === true
-			&& $oldCategory !== $newCategory
-			&& $this->isClosedCategory(category: $oldCategory) === true
-			&& in_array($newCategory, $this->openCategories(), true) === true
-		) {
+		if ($this->reopensClosedDeal(oldData: $oldData, newData: $newData) === true) {
 			return 'forecast.error.closed_deal_locked';
 		}
 
-		if ($newCategory === 'commit' && $this->requiresJustification(data: $newData) === true) {
-			$justification = trim((string)($newData['commit_justification'] ?? ''));
-			if (mb_strlen($justification) < self::JUSTIFICATION_MIN_LENGTH) {
-				return 'forecast.error.justification_required';
-			}
+		if ($this->lacksCommitJustification(newData: $newData) === true) {
+			return 'forecast.error.justification_required';
 		}
 
 		return $this->slipError(oldData: $oldData, newData: $newData);
 	}//end validateTransition()
+
+	/**
+	 * Whether the update moves a closed deal back to an open forecast category.
+	 *
+	 * @param array<string, mixed> $oldData The deal before the update.
+	 * @param array<string, mixed> $newData The deal after the update.
+	 *
+	 * @return bool
+	 */
+	private function reopensClosedDeal(array $oldData, array $newData): bool {
+		$oldCategory = $oldData['forecast_category'] ?? null;
+		$newCategory = $newData['forecast_category'] ?? null;
+
+		return is_string($oldCategory) === true
+			&& is_string($newCategory) === true
+			&& $oldCategory !== $newCategory
+			&& $this->isClosedCategory(category: $oldCategory) === true
+			&& in_array($newCategory, $this->openCategories(), true) === true;
+	}//end reopensClosedDeal()
+
+	/**
+	 * Whether the deal is committed but its justification is missing or too short.
+	 *
+	 * @param array<string, mixed> $newData The deal after the update.
+	 *
+	 * @return bool
+	 */
+	private function lacksCommitJustification(array $newData): bool {
+		if (($newData['forecast_category'] ?? null) !== 'commit' || $this->requiresJustification(data: $newData) === false) {
+			return false;
+		}
+
+		$justification = trim((string)($newData['commit_justification'] ?? ''));
+
+		return mb_strlen($justification) < self::JUSTIFICATION_MIN_LENGTH;
+	}//end lacksCommitJustification()
 
 	/**
 	 * The refusal of a slip without a reason (REQ-FRC-012).

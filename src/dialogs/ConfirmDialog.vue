@@ -17,9 +17,11 @@
 -->
 <template>
 	<CnDialog width="confirm" :name="name" @closing="$emit('cancel')">
-		<p class="confirm-dialog__message">
-			{{ message }}
-		</p>
+		<slot>
+			<p class="confirm-dialog__message">
+				{{ message }}
+			</p>
+		</slot>
 		<template #actions>
 			<NcButton @click="$emit('cancel')">
 				{{ t('pipelinq', 'Cancel') }}
@@ -41,8 +43,8 @@ export default {
 	props: {
 		/** Dialog title. */
 		name: { type: String, required: true },
-		/** Body text explaining what is about to happen. */
-		message: { type: String, required: true },
+		/** Body text explaining what is about to happen; the default slot replaces it. */
+		message: { type: String, default: '' },
 		/** Label for the confirming button; defaults to "Confirm". */
 		confirmLabel: { type: String, default: '' },
 		/** NcButton variant for the confirming button. */

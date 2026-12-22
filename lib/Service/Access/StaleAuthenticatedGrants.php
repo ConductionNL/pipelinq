@@ -124,36 +124,62 @@ class StaleAuthenticatedGrants {
 			return 0;
 		}
 
-		$slug    = (string)$schema->getSlug();
 		$current = $schema->getAuthorization();
 		if (is_array($current) === false || $current === []) {
 			return 0;
 		}
 
-		$next = self::repaired(
-			installed: $current,
-			shipped: (array)($shipped[$slug]['authorization'] ?? []),
-			fallback: $fallback
-		);
-		if ($next === $current) {
+		$own  = (array)($shipped[(string)$schema->getSlug()]['authorization'] ?? []);
+		$next = self::repaired(installed: $current, shipped: $own, fallback: $fallback);
+		return $this->writeRepaired(schemas: $schemas, change: ['schema' => $schema, 'before' => $current, 'after' => $next]);
+	}//end repairSchema()
+
+	/**
+	 * Write a repaired block to its schema, when the repair changed anything.
+	 *
+	 * @param object                                                             $schemas The schema mapper.
+	 * @param array{schema: object, before: array<string, mixed>, after: array<string, mixed>} $change  The schema, its installed and its repaired block.
+	 *
+	 * @return int 1 when written, else 0.
+	 */
+	private function writeRepaired(object $schemas, array $change): int {
+		['schema' => $schema, 'before' => $before, 'after' => $after] = $change;
+		if ($after === $before) {
 			return 0;
 		}
 
-		try {
-			$schema->setAuthorization($next);
-			$schemas->update($schema);
-		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: stale access rules could not be written', ['schema' => $slug, 'error' => $e->getMessage()]);
+		$slug = (string)$schema->getSlug();
+		if ($this->saveBlock(schemas: $schemas, change: $change) === false) {
 			return 0;
 		}
 
 		$this->logger->info(
 			'Pipelinq: took the plain authenticated grant out of schema '.$slug,
-			['schema' => $slug, 'verbs' => self::changedVerbs(before: $current, after: $next)]
+			['schema' => $slug, 'verbs' => self::changedVerbs(before: $before, after: $after)]
 		);
-
 		return 1;
-	}//end repairSchema()
+	}//end writeRepaired()
+
+	/**
+	 * Save the repaired block on its schema; a failed save is logged.
+	 *
+	 * @param object                                         $schemas The schema mapper.
+	 * @param array{schema: object, after: array<string, mixed>} $change  The schema and its repaired block.
+	 *
+	 * @return bool True when saved.
+	 */
+	private function saveBlock(object $schemas, array $change): bool {
+		$schema = $change['schema'];
+		try {
+			$schema->setAuthorization($change['after']);
+			$schemas->update($schema);
+		} catch (Throwable $e) {
+			$this->logger->warning('Pipelinq: stale access rules could not be written', ['schema' => (string)$schema->getSlug(), 'error' => $e->getMessage()]);
+			return false;
+		}
+
+		return true;
+	}//end saveBlock()
 
 	/**
 	 * The installed block with every stale plain `authenticated` taken out.

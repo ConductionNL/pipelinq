@@ -60,44 +60,29 @@ import { CnDialog } from '@conduction/nextcloud-vue'
 import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { NcLoadingIcon } from '@nextcloud/vue'
+import webFormModalMixin from '../mixins/webFormModalMixin.js'
 import {
 	checkForm,
 	findingLines,
 	publishFacts,
 	publishForm,
-	readWebForm,
-	refusalText,
 } from '../utils/webFormPublish.js'
 
 export default {
 	name: 'WebFormPublishModal',
 	components: { CnDialog, NcLoadingIcon },
-	props: {
-		/** The webForm to publish. */
-		formId: {
-			type: String,
-			required: true,
-		},
-	},
-
+	mixins: [webFormModalMixin],
 	emits: ['close'],
+
 	data() {
 		return {
-			loading: true,
-			form: null,
 			findings: [],
 			checked: false,
 			publishing: false,
-			error: '',
 		}
 	},
 
 	computed: {
-		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check */
-		formTitle() {
-			return String(this.form?.title || '')
-		},
-
 		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check */
 		facts() {
 			return publishFacts(this.form)
@@ -114,32 +99,17 @@ export default {
 		},
 	},
 
-	async mounted() {
-		await this.load()
-	},
-
 	methods: {
 		/**
-		 * Read the form and run the check.
+		 * Run the check on the form.
 		 *
 		 * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
+		 * @param {object} form The webForm.
 		 * @return {Promise<void>}
 		 */
-		async load() {
-			this.loading = true
-			this.form = await readWebForm(this.formId)
-			try {
-				if (this.form) {
-					this.findings = findingLines(
-						(await checkForm(this.form)).findings,
-					)
-					this.checked = true
-				}
-			} catch (error) {
-				this.error = refusalText(error)
-			} finally {
-				this.loading = false
-			}
+		async readFormDetails(form) {
+			this.findings = findingLines((await checkForm(form)).findings)
+			this.checked = true
 		},
 
 		/**
@@ -152,9 +122,7 @@ export default {
 			if (!this.canPublish) {
 				return
 			}
-			this.error = ''
-			this.publishing = true
-			try {
+			await this.writeAndReload('publishing', async () => {
 				await publishForm(this.formId)
 				showSuccess(
 					t(
@@ -162,13 +130,7 @@ export default {
 						'Published. Submits of this form now become what it names.',
 					),
 				)
-				this.$emit('close')
-				window.location.reload()
-			} catch (error) {
-				this.error = refusalText(error)
-			} finally {
-				this.publishing = false
-			}
+			})
 		},
 	},
 }

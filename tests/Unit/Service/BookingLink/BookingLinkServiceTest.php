@@ -67,6 +67,7 @@ interface BookableTestCalendar extends ICreateFromString, ICalendarIsShared, ICa
 #[CoversClass(BookingLinkChoices::class)]
 #[CoversClass(BookingLinkLog::class)]
 #[UsesClass(\OCA\Pipelinq\Service\BookingLink\BookingLinkText::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BookingLink\BookingLinkBooking::class)]
 class BookingLinkServiceTest extends TestCase {
 
 	/**

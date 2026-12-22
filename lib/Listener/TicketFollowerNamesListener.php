@@ -28,12 +28,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Listener;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCP\EventDispatcher\Event;
-use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -49,12 +45,10 @@ use Throwable;
  * A ticket without a reporting contact keeps the `reporterName` it was given
  * (a team or a submitter not on file).
  *
- * @template-implements IEventListener<Event>
- *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-reported-its-request
  */
-class TicketFollowerNamesListener implements IEventListener {
+class TicketFollowerNamesListener extends TicketSaveListener {
 
 	/**
 	 * The ticket property that holds the followers' names.
@@ -93,48 +87,23 @@ class TicketFollowerNamesListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Handle a ticket that is about to be created or updated.
+	 * Set `followerNames` when it differs from what the ticket holds.
 	 *
-	 * @param Event $event The event.
+	 * @param ObjectSave $save The ticket being saved.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
 	 */
 	#[Override]
-	public function handle(Event $event): void {
-		if ($event instanceof ObjectCreatingEvent) {
-			$this->record(event: $event, entity: $event->getObject());
-			return;
-		}
-
-		if ($event instanceof ObjectUpdatingEvent) {
-			$this->record(event: $event, entity: $event->getNewObject());
-		}
-	}//end handle()
-
-	/**
-	 * Set `followerNames` when it differs from what the ticket holds.
-	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The event.
-	 * @param mixed                                   $entity The object entity being saved.
-	 *
-	 * @return void
-	 */
-	private function record(ObjectCreatingEvent|ObjectUpdatingEvent $event, $entity): void {
-		$ticketSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
-		if ($ticketSchema === '' || (string)$entity->getSchema() !== $ticketSchema) {
-			return;
-		}
-
-		$ticket  = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
+	protected function record(ObjectSave $save): void {
+		$ticket  = $save->object;
 		$changes = $this->changes(ticket: $ticket);
 		if ($changes === []) {
 			return;
 		}
 
-		// Merge, never replace: another listener may already have modified the data.
-		$event->setModifiedData(array_merge((array)$event->getModifiedData(), $changes));
+		$save->merge(fields: $changes);
 	}//end record()
 
 	/**
@@ -302,4 +271,16 @@ class TicketFollowerNamesListener implements IEventListener {
 
 		return trim($data['name']);
 	}//end nameOf()
+
+	/**
+	 * The app configuration that names the ticket schema.
+	 *
+	 * @return IAppConfig The app configuration.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
+	 */
+	#[Override]
+	protected function config(): IAppConfig {
+		return $this->appConfig;
+	}//end config()
 }//end class

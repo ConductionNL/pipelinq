@@ -43,6 +43,7 @@ namespace OCA\Pipelinq\Repair;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Repair\Support\ReadsSchemaRows;
+use OCA\Pipelinq\Repair\Support\ResolvesObjectService;
 use OCA\Pipelinq\Repair\Support\SchemaWriteTarget;
 use OCA\Pipelinq\Service\LeadStagePlacer;
 use OCA\Pipelinq\Util\FirstAdminUser;
@@ -62,6 +63,7 @@ use Throwable;
 class BackfillLeadRelations implements IRepairStep {
 	use \OCA\Pipelinq\Service\Support\LeadBackfillSave;
 	use ReadsSchemaRows;
+	use ResolvesObjectService;
 	use FirstAdminUser;
 
 	/**
@@ -192,22 +194,6 @@ class BackfillLeadRelations implements IRepairStep {
 		$context = ['register' => $register, 'schema' => $leadSchema];
 		$this->backfillAll(objectService: $objectService, output: $output, context: $context, pipelineSchema: $pipelineSchema);
 	}//end run()
-
-	/**
-	 * The OpenRegister ObjectService, or null (warned) when it is unavailable.
-	 *
-	 * @param IOutput $output Output.
-	 *
-	 * @return object|null
-	 */
-	private function objectServiceFor(IOutput $output): object|null {
-		try {
-			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (Throwable $e) {
-			$output->warning('BackfillLeadRelations: OpenRegister ObjectService unavailable, skipping (' . $e->getMessage() . ')');
-			return null;
-		}
-	}//end objectServiceFor()
 
 	/**
 	 * Backfill every stored lead and report the tallies.

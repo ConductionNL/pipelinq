@@ -25,12 +25,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Support;
 
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use Override;
-use Throwable;
 
 /**
  * The deferred first-response write of a new ticket.
@@ -38,6 +34,7 @@ use Throwable;
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
 trait TicketFirstResponseWork {
+	use StampsTicketOnce;
 
 	/**
 	 * Write `firstResponseAt` on the answered ticket when it has none.
@@ -61,29 +58,20 @@ trait TicketFirstResponseWork {
 			return;
 		}
 
-		try {
-			$ticket = $this->objectService->find(id: $uuid, options: new ObjectFindOptions(register: $register, schema: $schema));
-			if ($ticket === null) {
-				return;
-			}
-
-			$data = (array)$ticket->getObject();
-			if (is_string($data[self::FIELD] ?? null) === true && trim($data[self::FIELD]) !== '') {
-				return;
-			}
-
-			$data[self::FIELD] = $at;
-			$this->objectService->saveObject(
-				object: $data,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $uuid)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'TicketFirstResponseListener: the first answer could not be written on the ticket',
-				['uuid' => $uuid, 'exception' => $e->getMessage()]
-			);
-		}//end try
+		$failure = 'TicketFirstResponseListener: the first answer could not be written on the ticket';
+		$this->stampTicket(target: ['uuid' => $uuid, 'register' => $register, 'schema' => $schema, 'failure' => $failure], value: $at);
 	}//end runDeferredWork()
+
+	/**
+	 * The ticket already has its first answer: the first one stays.
+	 *
+	 * @param array{current: mixed, value: mixed} $stamp The stored moment and the new one.
+	 *
+	 * @return bool
+	 */
+	private function alreadyStamped(array $stamp): bool {
+		return is_string($stamp['current']) === true && trim($stamp['current']) !== '';
+	}//end alreadyStamped()
 
 	/**
 	 * The deferral entry for a created object that answers a ticket, or null.
@@ -93,31 +81,33 @@ trait TicketFirstResponseWork {
 	 * @return array<string, string>|null The entry (handler, uuid, schema, at).
 	 */
 	private function entryFor(mixed $entity): ?array {
-		$ticketSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
-		if ($ticketSchema === '' || (string)$entity->getSchema() !== $ticketSchema) {
-			return null;
-		}
-
-		$reply  = (array)$entity->getObject();
-		$parent = $reply['parentTicket'] ?? null;
-		if (is_string($parent) === false || trim($parent) === '') {
-			return null;
-		}
-
-		if (($reply['ticketType'] ?? null) !== 'interaction'
-			|| ($reply['channel'] ?? null) !== 'portal'
-			|| ($reply['direction'] ?? null) === 'inbound'
-		) {
+		$reply  = $this->dataOfConfiguredSchema(entity: $entity, schemaKey: 'ticket_schema');
+		$parent = ($reply['parentTicket'] ?? null);
+		if ($reply === null || is_string($parent) === false || trim($parent) === '' || self::isPortalAnswer(reply: $reply) === false) {
 			return null;
 		}
 
 		return [
 			'handler' => self::HANDLER_KEY,
 			'uuid'    => trim($parent),
-			'schema'  => $ticketSchema,
+			'schema'  => (string)$entity->getSchema(),
 			'at'      => $this->momentOf(),
 		];
 	}//end entryFor()
+
+	/**
+	 * Whether a reply is staff's answer in the portal: an interaction on the
+	 * portal channel that is not the customer's own (inbound) message.
+	 *
+	 * @param array<string, mixed> $reply The reply's data.
+	 *
+	 * @return bool
+	 */
+	private static function isPortalAnswer(array $reply): bool {
+		return ($reply['ticketType'] ?? null) === 'interaction'
+			&& ($reply['channel'] ?? null) === 'portal'
+			&& ($reply['direction'] ?? null) !== 'inbound';
+	}//end isPortalAnswer()
 
 	/**
 	 * The reply's moment: now, since ObjectCreatedEvent fires right after the
