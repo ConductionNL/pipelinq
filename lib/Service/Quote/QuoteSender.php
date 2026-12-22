@@ -137,18 +137,11 @@ class QuoteSender {
 	 */
 	public function send(string $leadId, array $lead, string $templateId, string $validUntil): array {
 		$parties   = $this->parties(lead: $lead);
-		$recipient = $this->quotes->recipient(contact: $parties['contact'], client: $parties['client']);
-		if ($recipient === null) {
-			throw new QuoteRefusedException(
-				message: $this->l10n->t('Add an email address to the contact or the client of this lead, then send the quote.'),
-				status: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
-		}
-
-		$lines  = $this->linesOf(leadId: $leadId);
-		$totals = $this->quotes->vatTotals(lines: $lines);
-		$number = $this->quotes->nextNumber();
-		$quote  = $this->render(
+		$recipient = $this->requireRecipient(parties: $parties);
+		$lines     = $this->linesOf(leadId: $leadId);
+		$totals    = $this->quotes->vatTotals(lines: $lines);
+		$number    = $this->quotes->nextNumber();
+		$quote     = $this->render(
 			templateId: $templateId,
 			dataRefs: $this->dataRefs(leadId: $leadId, parties: $parties),
 			adHocData: self::templateData(
@@ -162,14 +155,7 @@ class QuoteSender {
 			filename: self::filename(number: $number, title: (string) ($lead['title'] ?? ''))
 		);
 
-		if ($this->mailer->send(recipient: $recipient, quote: $quote) === false) {
-			throw new QuoteRefusedException(
-				message: $this->l10n->t('The quote was made and filed, but the mail could not be sent.'),
-				status: Http::STATUS_BAD_GATEWAY,
-				details: ['number' => $quote->number, 'fileId' => $quote->fileId, 'path' => $quote->path]
-			);
-		}
-
+		$this->deliver(quote: $quote, recipient: $recipient);
 		$payload = $this->contactMomentPayload(
 			leadId: $leadId,
 			parties: $parties,
@@ -188,6 +174,49 @@ class QuoteSender {
 			'contactMomentId' => $this->log(payload: $payload, number: $quote->number),
 		];
 	}//end send()
+
+	/**
+	 * The address a quote goes to, or a refusal that tells the user what to add.
+	 *
+	 * @param array<string, mixed> $parties The lead's contact and client.
+	 *
+	 * @return array{email: string, name: string, source: string} The recipient.
+	 *
+	 * @throws QuoteRefusedException When neither the contact nor the client has an address.
+	 */
+	private function requireRecipient(array $parties): array {
+		$recipient = $this->quotes->recipient(contact: $parties['contact'], client: $parties['client']);
+		if ($recipient === null) {
+			throw new QuoteRefusedException(
+				message: $this->l10n->t('Add an email address to the contact or the client of this lead, then send the quote.'),
+				status: Http::STATUS_UNPROCESSABLE_ENTITY
+			);
+		}
+
+		return $recipient;
+	}//end requireRecipient()
+
+	/**
+	 * Mail the filed quote, or refuse with where the copy is when the mail fails.
+	 *
+	 * @param SentQuote            $quote     The rendered and filed quote.
+	 * @param array<string, mixed> $recipient The address and name it goes to.
+	 *
+	 * @return void
+	 *
+	 * @throws QuoteRefusedException When the mail could not be sent.
+	 */
+	private function deliver(SentQuote $quote, array $recipient): void {
+		if ($this->mailer->send(recipient: $recipient, quote: $quote) !== false) {
+			return;
+		}
+
+		throw new QuoteRefusedException(
+			message: $this->l10n->t('The quote was made and filed, but the mail could not be sent.'),
+			status: Http::STATUS_BAD_GATEWAY,
+			details: ['number' => $quote->number, 'fileId' => $quote->fileId, 'path' => $quote->path]
+		);
+	}//end deliver()
 
 	/**
 	 * Mail the client a reminder about a sent quote that waits for them, and
