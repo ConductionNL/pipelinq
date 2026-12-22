@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Listener;
 
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Service\Mail\ConnectedMailContactmoment;
 use OCA\Pipelinq\Service\Mail\ConnectedMailFiler;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -38,8 +39,9 @@ use Override;
  *
  * OpenRegister's Mail panel connects a mail through `_linked/mail`, which saves
  * the object and dispatches ObjectUpdatedEvent with the stored object as the
- * old one, so the added links are exactly the new ones. A failure is logged and
- * never undoes the connection.
+ * old one, so the added links are exactly the new ones. On a request or
+ * complaint each added mail is also recorded as its inbound e-mail
+ * contactmoment. A failure is logged and never undoes the connection.
  *
  * @template-implements IEventListener<Event>
  *
@@ -48,16 +50,18 @@ use Override;
 class MailConnectedListener implements IEventListener {
 
 	/**
-	 * @param ConnectedMailFiler $filer       Files the mail.
-	 * @param IAppConfig         $appConfig   Pipelinq's schema ids.
-	 * @param IUserSession       $userSession The person who connected the mail.
-	 * @param LoggerInterface    $logger      The logger.
+	 * @param ConnectedMailFiler         $filer        Files the mail.
+	 * @param IAppConfig                 $appConfig    Pipelinq's schema ids.
+	 * @param IUserSession               $userSession  The person who connected the mail.
+	 * @param LoggerInterface            $logger       The logger.
+	 * @param ConnectedMailContactmoment $contactmoment Records the mail as the ticket's contactmoment.
 	 */
 	public function __construct(
 		private readonly ConnectedMailFiler $filer,
 		private readonly IAppConfig $appConfig,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
+		private readonly ConnectedMailContactmoment $contactmoment,
 	) {
 	}//end __construct()
 
@@ -126,13 +130,42 @@ class MailConnectedListener implements IEventListener {
 				'Pipelinq: filing a connected mail failed; the connection itself is saved',
 				['object' => $new->getUuid(), 'mail' => $link, 'error' => $e->getMessage()]
 			);
-			return;
+			$outcome = ['filed' => false, 'reason' => $e->getMessage()];
 		}
 
 		if ($outcome['filed'] === false) {
 			$this->logger->info('Pipelinq: a connected mail was not filed', ['object' => $new->getUuid(), 'mail' => $link, 'reason' => $outcome['reason']]);
 		}
+
+		$this->recordContactmoment(object: $new, link: $link, mail: $outcome);
 	}//end fileOne()
+
+	/**
+	 * Record the mail as the ticket's contactmoment; a failure is logged, never
+	 * thrown, because the connection itself is already saved.
+	 *
+	 * @param object               $object The ticket.
+	 * @param string               $link   The mail link.
+	 * @param array<string, mixed> $mail   The filing outcome, with the mail's subject and date when it was read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mail-to-ticket-or-lead/spec.md#requirement-a-connected-mail-is-a-contactmoment-on-the-ticket-req-mtl-005
+	 */
+	private function recordContactmoment(object $object, string $link, array $mail): void {
+		try {
+			$this->contactmoment->record(
+				ticket: ['id' => (string)$object->getUuid(), 'data' => (array)$object->getObject()],
+				link: $link,
+				mail: ['subject' => (string)($mail['subject'] ?? ''), 'sentAt' => (string)($mail['sentAt'] ?? '')]
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Pipelinq: a connected mail could not be recorded as a contactmoment',
+				['object' => $object->getUuid(), 'mail' => $link, 'error' => $e->getMessage()]
+			);
+		}
+	}//end recordContactmoment()
 
 	/**
 	 * Whether a schema id is pipelinq's ticket or lead schema.

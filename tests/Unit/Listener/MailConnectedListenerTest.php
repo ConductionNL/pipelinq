@@ -12,6 +12,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Listener\MailConnectedListener;
+use OCA\Pipelinq\Service\Mail\ConnectedMailContactmoment;
 use OCA\Pipelinq\Service\Mail\ConnectedMailFiler;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
@@ -66,6 +67,7 @@ class MailConnectedListenerTest extends TestCase {
 	 * @param string|null           $uid     The signed-in user, or null.
 	 * @param LoggerInterface|null  $logger  The logger, or a mock.
 	 * @param array<string, string> $schemas The configured schema ids.
+	 * @param ConnectedMailContactmoment|null $contactmoment Records the contactmoment, or a mock.
 	 *
 	 * @return MailConnectedListener
 	 */
@@ -74,6 +76,7 @@ class MailConnectedListenerTest extends TestCase {
 		?string $uid = 'anna',
 		?LoggerInterface $logger = null,
 		array $schemas = ['ticket_schema' => '68', 'lead_schema' => '44'],
+		?ConnectedMailContactmoment $contactmoment = null,
 	): MailConnectedListener {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
@@ -92,7 +95,8 @@ class MailConnectedListenerTest extends TestCase {
 			filer: $filer,
 			appConfig: $config,
 			userSession: $session,
-			logger: $logger ?? $this->createMock(LoggerInterface::class)
+			logger: $logger ?? $this->createMock(LoggerInterface::class),
+			contactmoment: $contactmoment ?? $this->createMock(ConnectedMailContactmoment::class)
 		);
 	}//end listener()
 
@@ -180,4 +184,56 @@ class MailConnectedListenerTest extends TestCase {
 			event: new ObjectUpdatedEvent(newObject: self::object(schema: '', links: ['1/3']), oldObject: null)
 		);
 	}//end testAnObjectWithoutASchemaIsNotFiled()
+	/**
+	 * The added mail becomes the ticket's contactmoment, with its subject and date.
+	 *
+	 * @return void
+	 */
+	public function testTheAddedMailIsRecordedAsAContactmoment(): void {
+		$filer = $this->createMock(ConnectedMailFiler::class);
+		$filer->method('file')->willReturn(['filed' => true, 'reason' => '', 'files' => ['a.eml'], 'subject' => 'Beveiligingsmelding', 'sentAt' => '2026-12-22T09:08:00+00:00']);
+		$moment = $this->createMock(ConnectedMailContactmoment::class);
+		$moment->expects($this->once())->method('record')->with(
+			['id' => 'u-1', 'data' => []],
+			'1/3',
+			['subject' => 'Beveiligingsmelding', 'sentAt' => '2026-12-22T09:08:00+00:00']
+		)->willReturn('cm-1');
+
+		$this->listener(filer: $filer, contactmoment: $moment)->handle(
+			event: new ObjectUpdatedEvent(newObject: self::object(schema: '68', links: ['1/3']), oldObject: null)
+		);
+	}//end testTheAddedMailIsRecordedAsAContactmoment()
+
+	/**
+	 * A mail that could not be filed still becomes a contactmoment, and a failing record is logged, never thrown.
+	 *
+	 * @return void
+	 */
+	public function testAContactmomentFailureDoesNotThrow(): void {
+		$filer = $this->createMock(ConnectedMailFiler::class);
+		$filer->method('file')->willThrowException(new RuntimeException('IMAP down'));
+		$moment = $this->createMock(ConnectedMailContactmoment::class);
+		$moment->expects($this->once())->method('record')
+			->with(['id' => 'u-1', 'data' => []], '1/3', ['subject' => '', 'sentAt' => ''])
+			->willThrowException(new RuntimeException('store refused'));
+		$logger   = $this->createMock(LoggerInterface::class);
+		$messages = [];
+		$logger->method('warning')->willReturnCallback(
+			static function (string $message) use (&$messages): void {
+				$messages[] = $message;
+			}
+		);
+
+		$this->listener(filer: $filer, logger: $logger, contactmoment: $moment)->handle(
+			event: new ObjectUpdatedEvent(newObject: self::object(schema: '68', links: ['1/3']), oldObject: null)
+		);
+
+		$this->assertSame(
+			[
+				'Pipelinq: filing a connected mail failed; the connection itself is saved',
+				'Pipelinq: a connected mail could not be recorded as a contactmoment',
+			],
+			$messages
+		);
+	}//end testAContactmomentFailureDoesNotThrow()
 }//end class

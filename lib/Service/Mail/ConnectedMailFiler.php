@@ -128,7 +128,8 @@ class ConnectedMailFiler {
 	 * @param string $link     The mail link, `<accountId>/<messageId>`.
 	 * @param string $userId   The person who connected it.
 	 *
-	 * @return array{filed: bool, reason: string, files: array<int, string>}
+	 * @return array{filed: bool, reason: string, files: array<int, string>, subject?: string, sentAt?: string}
+	 *         With the mail's subject and sending moment when it was read.
 	 *
 	 * @throws Throwable When Mail or OpenRegister fails.
 	 *
@@ -148,7 +149,13 @@ class ConnectedMailFiler {
 
 		$items  = self::itemsOf(message: $message, messageId: $messageId);
 		$stored = $this->store(record: ['id' => $objectId, 'register' => $register], items: $items);
-		return ['filed' => true, 'reason' => '', 'files' => $stored];
+		return [
+			'filed'   => true,
+			'reason'  => '',
+			'files'   => $stored,
+			'subject' => $message['subject'],
+			'sentAt'  => ConnectedMailReader::sentAt(source: $message['source']),
+		];
 	}//end file()
 
 	/**
