@@ -95,6 +95,7 @@ trait PortalClientCollections {
 		'reporterName'    => ['label' => 'Gemeld door'],
 		'description'     => ['label' => 'Omschrijving'],
 		'firstResponseAt' => ['label' => 'Eerste antwoord', 'format' => 'date'],
+		'resolvedAt'      => ['label' => 'Opgelost', 'format' => 'date'],
 		'customerMessage' => ['label' => 'Bericht aan de klant'],
 		'followerNames'   => ['label' => 'Volgers'],
 		// Rows of a title over one line (portaliq detail-link-rows); the portal routes each kind.
@@ -200,6 +201,9 @@ trait PortalClientCollections {
 		'agreement',
 		// When the organisation first answered (client-request-first-response); a moment, no actor.
 		'firstResponseAt',
+		// When the ticket was resolved (TicketResolvedAtListener); a moment, no actor. The portal
+		// measures the agreed resolution times with it (board conduction/PtTickets 'Oplossing P1').
+		'resolvedAt',
 		// The customer's own 1-5 rating from the survey about this ticket (client-request-satisfaction).
 		'satisfaction',
 		// The names of the client's contacts who follow the ticket (client-request-followers); contact UUIDs and `followers` stay back.
