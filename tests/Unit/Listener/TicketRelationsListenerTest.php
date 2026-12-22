@@ -68,9 +68,14 @@ class TicketRelationsListenerTest extends TestCase {
 		$environments = array_merge($environments, $contracts, $clients);
 		$objects      = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
-			function (int|string $id) use ($environments): ?ObjectEntity {
+			function (int|string $id, mixed $options=null) use ($environments): ?ObjectEntity {
 				if ($id === 'env-broken') {
 					throw new RuntimeException('down');
+				}
+
+				// An environment is only found under stackiq's own schema slug.
+				if (str_starts_with((string)$id, 'env-') === true && ($options?->schema ?? null) !== 'clientEnvironment') {
+					return null;
 				}
 
 				if (isset($environments[$id]) === false) {
