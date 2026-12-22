@@ -149,21 +149,7 @@ class MirroredCallReader {
 		}
 
 		try {
-			$rows = $this->account->runAs(
-				operation: fn (): array => (array)$this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
-					config: [
-						'filters' => [
-							'register' => $this->appConfig->getValueString(Application::APP_ID, 'register', ''),
-							'schema' => $this->appConfig->getValueString(Application::APP_ID, 'mirroredCall_schema', ''),
-							'agentId' => $agentId,
-						],
-						'limit' => self::LOOKBACK,
-						'sort' => ['mirroredAt' => 'desc'],
-					],
-					_rbac: true,
-					_multitenancy: false,
-				)
-			);
+			$rows = $this->account->runAs(operation: fn (): array => $this->mirrorRows(agentId: $agentId));
 		} catch (Throwable $e) {
 			$this->logger->warning('MirroredCallReader: the mirror could not be read', ['exception' => $e->getMessage()]);
 			return [];
@@ -171,6 +157,29 @@ class MirroredCallReader {
 
 		return $this->openCalls(rows: $rows, agentId: $agentId, now: ($now ?? time()));
 	}//end openCallsFor()
+
+	/**
+	 * The agent's newest call events from the mirror, read as the user.
+	 *
+	 * @param string $agentId The agent's user id.
+	 *
+	 * @return array<int, mixed> The call events.
+	 */
+	private function mirrorRows(string $agentId): array {
+		return (array)$this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
+			config: [
+				'filters' => [
+					'register' => $this->appConfig->getValueString(Application::APP_ID, 'register', ''),
+					'schema' => $this->appConfig->getValueString(Application::APP_ID, 'mirroredCall_schema', ''),
+					'agentId' => $agentId,
+				],
+				'limit' => self::LOOKBACK,
+				'sort' => ['mirroredAt' => 'desc'],
+			],
+			_rbac: true,
+			_multitenancy: false,
+		);
+	}//end mirrorRows()
 
 	/**
 	 * The open calls of this agent that rang less than two hours ago, newest first.
