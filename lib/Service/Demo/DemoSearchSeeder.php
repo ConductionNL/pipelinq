@@ -85,14 +85,10 @@ class DemoSearchSeeder {
 	private function seedMarked(array $search, array $marker): array {
 		[$rowSchema, $targetSchema] = $this->schemas();
 		$now    = gmdate('Y-m-d\TH:i:s\Z');
-		$seeded = $this->seedRows(
-			rows: ($search['rows'] ?? []),
-			stamp: ($marker + ['importedAt' => $now, 'schemaSlug' => $rowSchema])
-		);
-		$target = $this->seedTargets(
-			definitions: ($search['targets'] ?? []),
-			destination: ['schemaSlug' => $targetSchema, 'property' => $marker['property'], 'createdAt' => $now],
-		);
+		$stamp  = ($marker + ['importedAt' => $now, 'schemaSlug' => $rowSchema]);
+		$seeded = $this->seedRows(rows: ($search['rows'] ?? []), stamp: $stamp);
+		$where  = ['schemaSlug' => $targetSchema, 'property' => $marker['property'], 'createdAt' => $now];
+		$target = $this->seedTargets(definitions: ($search['targets'] ?? []), destination: $where);
 
 		return [
 			'rows'    => $seeded['rows'],
