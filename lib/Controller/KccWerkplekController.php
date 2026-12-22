@@ -229,12 +229,12 @@ class KccWerkplekController extends Controller {
 			return $param;
 		}
 
-		if (is_string($param) === true && in_array(strtolower($param), ['true', 'false', '1', '0'], true) === true) {
-			return in_array(strtolower($param), ['true', '1'], true);
+		if (is_string($param) === true) {
+			return ['true' => true, '1' => true, 'false' => false, '0' => false][strtolower($param)] ?? null;
 		}
 
-		if (is_int($param) === true && ($param === 0 || $param === 1)) {
-			return ($param === 1);
+		if (is_int($param) === true) {
+			return [0 => false, 1 => true][$param] ?? null;
 		}
 
 		return null;
