@@ -146,17 +146,27 @@ class SitemapWatchReader {
 				continue;
 			}
 
-			$before = trim((string)$previous[$loc]);
-			$after = trim((string)$stamp);
-			if ($before === '' || $after === '' || $before === $after) {
-				continue;
+			if ($this->stampMoved(before: (string)$previous[$loc], after: (string)$stamp) === true) {
+				$changed[$loc] = $stamp;
 			}
-
-			$changed[$loc] = $stamp;
 		}
 
 		return ['new' => $new, 'changed' => $changed];
 	}//end diff()
+
+	/**
+	 * Whether a location's stamp differs, ignoring a missing stamp on either side.
+	 *
+	 * @param string $before The stamp as last seen.
+	 * @param string $after  The stamp as read now.
+	 *
+	 * @return bool
+	 */
+	private function stampMoved(string $before, string $after): bool {
+		$before = trim($before);
+		$after = trim($after);
+		return $before !== '' && $after !== '' && $before !== $after;
+	}//end stampMoved()
 
 	/**
 	 * Parse one sitemap document.

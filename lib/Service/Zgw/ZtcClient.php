@@ -245,20 +245,28 @@ class ZtcClient implements ZtcClientInterface {
 			return null;
 		}
 
+		return $this->getBody(ztcUrl: $ztcUrl, path: substr($statustypeUrl, strlen($ztcUrl)), client: $client);
+	}//end fetchStatustype()
+
+	/**
+	 * GET a path on the ZTC and return the decoded body; null (logged) when the call fails.
+	 *
+	 * @param string               $ztcUrl ZTC base URL.
+	 * @param string               $path   Path below the base URL.
+	 * @param array<string, mixed> $client Resolved client config.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function getBody(string $ztcUrl, string $path, array $client): ?array {
 		try {
-			$response = $this->api->callComponent(
-				componentUrl: $ztcUrl,
-				method: 'GET',
-				path: substr($statustypeUrl, strlen($ztcUrl)),
-				client: $client
-			);
+			$response = $this->api->callComponent(componentUrl: $ztcUrl, method: 'GET', path: $path, client: $client);
 		} catch (Throwable $e) {
 			$this->logger->warning('ZGW ZTC: resolveOmschrijvingFromUrl failed', ['err' => $e->getMessage()]);
 			return null;
 		}
 
 		return $response['body'];
-	}//end fetchStatustype()
+	}//end getBody()
 
 	/**
 	 * The value when it is a string, otherwise null.
