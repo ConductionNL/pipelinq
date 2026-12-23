@@ -149,11 +149,15 @@ class RequestConversation {
 			return [];
 		}
 
-		$statusWords   = static fn (string $status): string => ($labels[$status] ?? $status);
-		$assignedWords = static fn (string $name): string => sprintf(self::ASSIGNED, $name);
-		$entries       = array_merge(
-			$this->moments(history: $request['statusChanges'], key: 'status', words: $statusWords),
-			$this->moments(history: ($request['assignments'] ?? null), key: 'name', words: $assignedWords)
+		$entries = array_merge(
+			array_map(
+				static fn (array $entry): array => array_merge($entry, ['message' => ($labels[$entry['message']] ?? $entry['message'])]),
+				$this->moments(history: $request['statusChanges'], key: 'status')
+			),
+			array_map(
+				static fn (array $entry): array => array_merge($entry, ['message' => sprintf(self::ASSIGNED, $entry['message'])]),
+				$this->moments(history: ($request['assignments'] ?? null), key: 'name')
+			)
 		);
 
 		// Oldest first; entries of one moment keep their order (status before assignment).
@@ -164,28 +168,24 @@ class RequestConversation {
 	}//end timeline()
 
 	/**
-	 * Timeline entries from one `{<key>, at}` history on the ticket; the id is
-	 * the key's prefix (MOMENT_IDS) and the entry's index in the history.
+	 * Timeline entries from one `{<key>, at}` history on the ticket, with what
+	 * happened as the message; the id is the key's prefix (MOMENT_IDS) and the
+	 * entry's index in the history.
 	 *
-	 * @param mixed    $history The stored history.
-	 * @param string   $key     The entry field that holds what happened: status or name.
-	 * @param callable $words   Turns what happened into the words the client reads.
+	 * @param mixed  $history The stored history.
+	 * @param string $key     The entry field that holds what happened: status or name.
 	 *
 	 * @return array<int, array{id: string, occurredAt: string, message: string}>
 	 */
-	private function moments(mixed $history, string $key, callable $words): array {
-		if (is_array($history) === false) {
-			return [];
-		}
-
+	private function moments(mixed $history, string $key): array {
 		$entries = [];
-		foreach (array_values($history) as $index => $change) {
+		foreach (array_values((array) $history) as $index => $change) {
 			$what = $this->fieldOf(entry: $change, key: $key);
 			if ($what !== '') {
 				$entries[] = [
 					'id'         => self::MOMENT_IDS[$key].$index,
 					'occurredAt' => $this->fieldOf(entry: $change, key: 'at'),
-					'message'    => $words($what),
+					'message'    => $what,
 				];
 			}
 		}
