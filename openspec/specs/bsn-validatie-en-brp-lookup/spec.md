@@ -29,9 +29,11 @@ De 11-proef validatie gebeurt client-side en blokkeert ongeldig BSN onmiddellijk
 
 - GIVEN een medewerker voert BSN `123456789` in (faalt de 11-proef)
 - WHEN de validatie wordt uitgevoerd
-- THEN wordt de invoer geweigerd met de melding "Dit BSN voldoet niet aan de 11-proef (controlesom fout)"
+- THEN wordt de invoer geweigerd met de melding "Dit BSN voldoet niet aan de 11-proef" (en: "This BSN does not pass the 11-check")
 - AND de "Ophalen uit BRP"-knop blijft disabled
 - AND geen lookup wordt gestart
+
+@e2e exclude covered by brpContactPanelRendered.spec.js::BrpContactPanel rendered refuses 123456789 on the 11-check, keeps the lookup disabled and calls nothing (vitest): the field shows the 11-check error, the button stays disabled, no request is sent.
 
 #### Scenario: Niet-9-cijferige invoer (REQ-BSN-001-03)
 @e2e exclude covered by brpContactPanelRendered.spec.js::BrpContactPanel rendered names the 9-digit rule for input of the wrong shape and keeps the lookup disabled (vitest): 12345678 and 12345678a show 'A BSN is exactly 9 digits' (nl: Een BSN bestaat uit exact 9 cijfers), the button stays disabled, no request is sent.
@@ -47,6 +49,8 @@ De 11-proef validatie gebeurt client-side en blokkeert ongeldig BSN onmiddellijk
 - WHEN de 11-proef wordt gecontroleerd
 - THEN gebeurt dit geheel client-side (geen verzoek naar /api/brp/validate)
 - AND de response is onmiddellijk (<100ms)
+
+@e2e exclude covered by brpContactPanelRendered.spec.js::BrpContactPanel rendered accepts 123456782 by the 11-check alone, enables the lookup and calls nothing (vitest): the verdict is set synchronously on input, before any await of a request, and no request is sent.
 
 ### Requirement: BRP-lookup vereist expliciete verzoekreden en doelbinding (REQ-BSN-002)
 

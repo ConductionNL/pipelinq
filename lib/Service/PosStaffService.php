@@ -234,28 +234,37 @@ class PosStaffService implements PosStaffServiceInterface {
 	 */
 	private function resolvePinHash(array $data, bool $isUpdate, ?array $existing): string {
 		$pin = (string)($data['pin'] ?? '');
-		$hash = '';
-		if ($isUpdate === true && $existing !== null) {
-			$hash = (string)($existing['pinHash'] ?? '');
-		}
-
 		if ($pin !== '') {
-			if ($this->isValidPinFormat(pin: $pin) === false) {
-				throw new OCSBadRequestException('PIN moet 4 tot 6 cijfers bevatten.');
-			}
-
-			// Password_hash with PASSWORD_BCRYPT always returns a non-empty
-			// string on PHP 8 (the deprecated false-on-failure return is
-			// gone), so no fallback is needed at this layer.
-			$hash = password_hash($pin, PASSWORD_BCRYPT, ['cost' => self::BCRYPT_COST]);
+			return $this->hashPin(pin: $pin);
 		}
 
-		if ($isUpdate === false && $hash === '') {
+		$hash = ($isUpdate === true) ? (string)($existing['pinHash'] ?? '') : '';
+		if ($hash === '' && $isUpdate === false) {
 			throw new OCSBadRequestException('PIN is verplicht bij het aanmaken van een medewerker.');
 		}
 
 		return $hash;
 	}//end resolvePinHash()
+
+	/**
+	 * Hash a presented PIN with bcrypt.
+	 *
+	 * @param string $pin The plain PIN.
+	 *
+	 * @return string The bcrypt hash.
+	 *
+	 * @throws OCSBadRequestException If the PIN format is invalid.
+	 */
+	private function hashPin(string $pin): string {
+		if ($this->isValidPinFormat(pin: $pin) === false) {
+			throw new OCSBadRequestException('PIN moet 4 tot 6 cijfers bevatten.');
+		}
+
+		// Password_hash with PASSWORD_BCRYPT always returns a non-empty
+		// string on PHP 8 (the deprecated false-on-failure return is
+		// gone), so no fallback is needed at this layer.
+		return password_hash($pin, PASSWORD_BCRYPT, ['cost' => self::BCRYPT_COST]);
+	}//end hashPin()
 
 	/**
 	 * Build the persisted payload for a saveStaff() call.

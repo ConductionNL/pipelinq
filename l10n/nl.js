@@ -11593,7 +11593,15 @@ OC.L10N.register(
         "The sum of the quote's lines billed once, such as the implementation.": "De som van de offerteregels die eenmalig worden gefactureerd, zoals de implementatie.",
         "True when the client archived the message in the portal. It then shows under Gearchiveerd only.": "Waar als de klant het bericht in het portaal heeft gearchiveerd. Het staat dan alleen onder Gearchiveerd.",
         "What the line is: a catalogue product or a line of its own, or how it is billed (monthly, once, or as a bundle of hours).": "Wat de regel is: een product uit de catalogus of een eigen regel, of hoe hij wordt gefactureerd (maandelijks, eenmalig of als urenbundel).",
-        "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "Wanneer het antwoord uiterlijk moet komen: de SLA-deadline van het ticket, alleen een tijdstip. Leeg als het ticket geen deadline heeft."
+        "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "Wanneer het antwoord uiterlijk moet komen: de SLA-deadline van het ticket, alleen een tijdstip. Leeg als het ticket geen deadline heeft.",
+        "Request type": "Soort verzoek",
+        "The kind of request a client filed in the portal: bug, storing, vraag or aanvraag. Decides which of affectedApp, topic and appToInstall apply.": "Het soort verzoek dat een klant in het portaal indiende: bug, storing, vraag of aanvraag. Bepaalt welke van affectedApp, topic en appToInstall gelden.",
+        "Affected app": "Getroffen app",
+        "For a bug or an outage: the app that does not work as it should, or anders / nvt.": "Bij een bug of storing: de app die niet goed werkt, of anders / nvt.",
+        "Question topic": "Onderwerp van de vraag",
+        "For a question: what it is about, or anders / nvt.": "Bij een vraag: waar die over gaat, of anders / nvt.",
+        "App to install": "Te installeren app",
+        "For a request for an app or an environment: the app the client wants installed, or anders / nvt.": "Bij een aanvraag van een app of omgeving: de app die de klant geïnstalleerd wil hebben, of anders / nvt."
     },
     "nplurals=2; plural=(n != 1);"
 )

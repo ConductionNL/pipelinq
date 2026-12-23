@@ -366,6 +366,44 @@ class WhatsAppAdapterTest extends TestCase {
 	}//end testSendRefusesPendingTemplate()
 
 	/**
+	 * A template send to a contact without an opted-in record is refused
+	 * before any provider is tried, even when a reply would be allowed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/outbound-messaging/spec.md#scenario-send-api-refuses-a-business-initiated-whatsapp-without-opt-in
+	 */
+	public function testATemplateSendWithoutOptInIsRefusedBeforeAnyProvider(): void {
+		$this->objectService->saveObject(
+			[
+				'uuid' => 'tpl-4',
+				'providerId' => 'prov-1',
+				'status' => 'approved',
+				'externalId' => 'welcome',
+				'language' => 'nl',
+				'body' => 'hi {{1}}',
+			]
+		);
+
+		$this->consentService->method('canSend')->willReturn(true);
+		$this->consentService->expects($this->once())
+			->method('canSendBusinessInitiated')
+			->with('contact-1', 'whatsapp', '+31611111111')
+			->willReturn(false);
+		$this->providerClient->expects($this->never())->method('sendTemplate');
+		$this->providerClient->expects($this->never())->method('sendFreeForm');
+
+		$result = $this->adapter->send(
+			['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'],
+			'',
+			'tpl-4',
+			['Jan'],
+		);
+
+		$this->assertSame(['status' => 'consentMissing'], $result);
+	}//end testATemplateSendWithoutOptInIsRefusedBeforeAnyProvider()
+
+	/**
 	 * An unknown template is refused before any provider is tried.
 	 *
 	 * @return void
