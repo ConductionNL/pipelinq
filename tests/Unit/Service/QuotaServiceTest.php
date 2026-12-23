@@ -104,4 +104,17 @@ class QuotaServiceTest extends TestCase {
 	public function testNoWarningWhenNoQuota(): void {
 		$this->assertFalse($this->service->isAtRisk(130000.0, 0.0, 10));
 	}//end testNoWarningWhenNoQuota()
+
+	/**
+	 * Closed won 50K, commit 75K and best case 25K against a 150K quota project to 137.5K, which is 91.7% and raises no warning.
+	 *
+	 * @return void
+	 */
+	public function testAProjectionAboveTheThresholdRaisesNoWarning(): void {
+		$projected = $this->service->projectedAttainment(50000.0, 75000.0, 25000.0);
+
+		$this->assertSame(expected: 137500.0, actual: $projected);
+		$this->assertEqualsWithDelta(expected: 91.7, actual: (($projected / 150000.0) * 100), delta: 0.05);
+		$this->assertFalse(condition: $this->service->isAtRisk($projected, 150000.0, 20));
+	}//end testAProjectionAboveTheThresholdRaisesNoWarning()
 }//end class

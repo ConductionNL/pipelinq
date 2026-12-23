@@ -245,20 +245,28 @@ class ZtcClient implements ZtcClientInterface {
 			return null;
 		}
 
+		return $this->getBody(ztcUrl: $ztcUrl, path: substr($statustypeUrl, strlen($ztcUrl)), client: $client);
+	}//end fetchStatustype()
+
+	/**
+	 * GET a path on the ZTC and return the decoded body; null (logged) when the call fails.
+	 *
+	 * @param string               $ztcUrl ZTC base URL.
+	 * @param string               $path   Path below the base URL.
+	 * @param array<string, mixed> $client Resolved client config.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function getBody(string $ztcUrl, string $path, array $client): ?array {
 		try {
-			$response = $this->api->callComponent(
-				componentUrl: $ztcUrl,
-				method: 'GET',
-				path: substr($statustypeUrl, strlen($ztcUrl)),
-				client: $client
-			);
+			$response = $this->api->callComponent(componentUrl: $ztcUrl, method: 'GET', path: $path, client: $client);
 		} catch (Throwable $e) {
 			$this->logger->warning('ZGW ZTC: resolveOmschrijvingFromUrl failed', ['err' => $e->getMessage()]);
 			return null;
 		}
 
 		return $response['body'];
-	}//end fetchStatustype()
+	}//end getBody()
 
 	/**
 	 * The value when it is a string, otherwise null.
@@ -392,21 +400,10 @@ class ZtcClient implements ZtcClientInterface {
 	 */
 	private static function firstEntry(array $body): ?array {
 		$results = $body['results'] ?? $body;
-		if (is_array($results) === false || $results === []) {
-			return null;
-		}
+		$entry = is_array($results) === true ? ($results[0] ?? null) : null;
+		$url = is_array($entry) === true ? (string)($entry['url'] ?? '') : '';
 
-		$entry = $results[0] ?? null;
-		if (is_array($entry) === false) {
-			return null;
-		}
-
-		$url = (string)($entry['url'] ?? '');
-		if ($url === '') {
-			return null;
-		}
-
-		return ['url' => $url, 'data' => $entry];
+		return $url === '' ? null : ['url' => $url, 'data' => $entry];
 	}//end firstEntry()
 
 	/**

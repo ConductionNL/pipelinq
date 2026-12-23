@@ -34,6 +34,19 @@ use PHPUnit\Framework\TestCase;
 class QuoteDocumentDataTest extends TestCase {
 
 	/**
+	 * Two drafts of the same version: the one listed last is the open quote.
+	 *
+	 * @return void
+	 */
+	public function testTheLastListedQuoteWinsAVersionTie(): void {
+		$quotes = [
+			['title' => 'first', 'status' => 'draft', 'version' => 3],
+			['title' => 'second', 'status' => 'draft', 'version' => 3],
+		];
+		$this->assertSame(expected: 'second', actual: (new QuoteDocumentData())->openQuote(quotes: $quotes)['title']);
+	}//end testTheLastListedQuoteWinsAVersionTie()
+
+	/**
 	 * A draft wins over a sent quote, the highest version wins, closed ones never count.
 	 *
 	 * @return void

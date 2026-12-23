@@ -151,12 +151,24 @@ class LeadStageEntry {
 			return null;
 		}
 
-		foreach ((array)($entity?->getObject()['stages'] ?? []) as $stage) {
+		return $this->stageNamed(stages: (array)($entity?->getObject()['stages'] ?? []), stageName: $stageName);
+	}//end stage()
+
+	/**
+	 * The stage with a given name in a pipeline's stages.
+	 *
+	 * @param array<mixed> $stages    The pipeline's stages.
+	 * @param string       $stageName The stage's name.
+	 *
+	 * @return array<string, mixed>|null The stage, or null when none carries the name.
+	 */
+	private function stageNamed(array $stages, string $stageName): ?array {
+		foreach ($stages as $stage) {
 			if (is_array($stage) === true && (string)($stage['name'] ?? '') === $stageName) {
 				return $stage;
 			}
 		}
 
 		return null;
-	}//end stage()
+	}//end stageNamed()
 }//end class

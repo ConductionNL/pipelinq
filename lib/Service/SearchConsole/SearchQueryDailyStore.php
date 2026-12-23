@@ -154,12 +154,8 @@ class SearchQueryDailyStore {
 	 * @return string|null The uuid/id, or null.
 	 */
 	private function idOf(mixed $value): ?string {
-		$row = $value;
-		if (is_object($value) === true && method_exists($value, 'jsonSerialize') === true) {
-			$row = $value->jsonSerialize();
-		}
-
-		if (is_array($row) === false) {
+		$row = $this->rowOf(value: $value);
+		if ($row === null) {
 			return null;
 		}
 
@@ -172,6 +168,21 @@ class SearchQueryDailyStore {
 
 		return null;
 	}//end idOf()
+
+	/**
+	 * An OpenRegister entity or array as an array.
+	 *
+	 * @param mixed $value Entity or array.
+	 *
+	 * @return array<mixed>|null The row, or null when it is neither.
+	 */
+	private function rowOf(mixed $value): ?array {
+		if (is_object($value) === true && method_exists($value, 'jsonSerialize') === true) {
+			$value = $value->jsonSerialize();
+		}
+
+		return is_array($value) === true ? $value : null;
+	}//end rowOf()
 
 	/**
 	 * Resolve the OpenRegister ObjectService lazily.

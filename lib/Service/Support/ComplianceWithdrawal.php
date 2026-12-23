@@ -440,17 +440,26 @@ trait ComplianceWithdrawal {
 			return false;
 		}
 
-		if ($sourceBlastId !== null && $sourceBlastId !== '') {
-			$rowBlast = (string)($delivery['blastId'] ?? '');
-			if ($rowBlast !== '' && $rowBlast !== $sourceBlastId) {
-				// Sourcing blast pinned and delivery belongs to a
-				// different blast — leave it alone.
-				return false;
-			}
+		// A delivery of a different blast than the sourcing one is left alone.
+		return $this->isOtherBlast(delivery: $delivery, sourceBlastId: $sourceBlastId) === false;
+	}//end isTransitionable()
+
+	/**
+	 * Whether a sourcing blast is pinned and the delivery belongs to a different one.
+	 *
+	 * @param array<string, mixed> $delivery      The delivery payload.
+	 * @param string|null          $sourceBlastId Blast UUID that triggered the withdrawal.
+	 *
+	 * @return bool True when the delivery is another blast's.
+	 */
+	private function isOtherBlast(array $delivery, ?string $sourceBlastId): bool {
+		if ($sourceBlastId === null || $sourceBlastId === '') {
+			return false;
 		}
 
-		return true;
-	}//end isTransitionable()
+		$rowBlast = (string)($delivery['blastId'] ?? '');
+		return $rowBlast !== '' && $rowBlast !== $sourceBlastId;
+	}//end isOtherBlast()
 
 	/**
 	 * Move one delivery to unsubscribed-before-send; a delivery without an

@@ -173,6 +173,7 @@ Pipeline names, stage names, product names, and product category names/descripti
 - **AND** the product's `price`, `sku`, and `taxRate` SHALL remain language-independent
 
 #### Scenario: Client and contact data is NOT translatable
+@e2e exclude covered by RegisterSchemaPostureTest::testClientAndContactPropertiesAreNotTranslatable (phpunit)
 - **GIVEN** a client object with properties `tradeName`, `address`, `phone`, `email`
 - **WHEN** these properties are inspected for `translatable` flag
 - **THEN** all client/contact properties SHALL have `translatable: false` (or unset)
