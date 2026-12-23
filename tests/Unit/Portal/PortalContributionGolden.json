@@ -766,11 +766,35 @@
                     },
                     "environment": {
                         "label": "Omgeving",
-                        "help": "Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat."
+                        "help": "Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat.",
+                        "optionsFrom": {
+                            "app": "stackiq",
+                            "collection": "clientEnvironments",
+                            "value": "id",
+                            "label": "host"
+                        }
                     },
                     "affectedApp": {
                         "label": "App",
                         "help": "Bij een bug of storing: de app die het niet goed doet.",
+                        "optionsFrom": {
+                            "app": "stackiq",
+                            "collection": "clientEnvironments",
+                            "value": "name",
+                            "label": "name",
+                            "list": "apps",
+                            "dependsOn": "environment",
+                            "extra": [
+                                {
+                                    "value": "anders",
+                                    "label": "Anders"
+                                },
+                                {
+                                    "value": "nvt",
+                                    "label": "N.v.t."
+                                }
+                            ]
+                        },
                         "visibleWhen": {
                             "field": "requestType",
                             "op": "in",

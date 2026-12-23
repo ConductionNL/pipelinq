@@ -72,6 +72,16 @@ final class PortalRequestTypes {
 	];
 
 	/**
+	 * The app and collection that offer a client its own environments.
+	 */
+	public const ENVIRONMENTS_APP = 'stackiq';
+
+	/**
+	 * The stackiq collection of the signed-in client's environments.
+	 */
+	public const ENVIRONMENTS_COLLECTION = 'clientEnvironments';
+
+	/**
 	 * The two answers every choice list offers last.
 	 *
 	 * @var array<string, string>
@@ -93,6 +103,52 @@ final class PortalRequestTypes {
 	}//end fields()
 
 	/**
+	 * Where the environment choices come from: the client's own environments
+	 * in stackiq (`clientEnvironments`, scoped to the signed-in client by
+	 * portaliq), valued by object id and named by host. No escapes: the
+	 * ticket's `environment` is a uuid reference to a stackiq object, so an
+	 * unknown or unrelated environment is left empty.
+	 *
+	 * @return array<string, string> The `optionsFrom` declaration.
+	 *
+	 * @spec openspec/changes/portal-request-options-from-environments/specs/portal-contribution/spec.md#requirement-the-environment-and-app-of-a-request-come-from-the-clients-own-environments
+	 */
+	public static function environmentOptions(): array {
+		return [
+			'app' => self::ENVIRONMENTS_APP,
+			'collection' => self::ENVIRONMENTS_COLLECTION,
+			'value' => 'id',
+			'label' => 'host',
+		];
+	}//end environmentOptions()
+
+	/**
+	 * Where the app choices come from: the apps installed on the environment
+	 * the client chose, then anders and nvt. Without a readable collection
+	 * portaliq drops this and the static app list stays the fallback.
+	 *
+	 * @return array<string, mixed> The `optionsFrom` declaration.
+	 *
+	 * @spec openspec/changes/portal-request-options-from-environments/specs/portal-contribution/spec.md#requirement-the-environment-and-app-of-a-request-come-from-the-clients-own-environments
+	 */
+	public static function environmentAppOptions(): array {
+		$extra = [];
+		foreach (self::ESCAPES as $value => $label) {
+			$extra[] = ['value' => $value, 'label' => $label];
+		}
+
+		return [
+			'app' => self::ENVIRONMENTS_APP,
+			'collection' => self::ENVIRONMENTS_COLLECTION,
+			'value' => 'name',
+			'label' => 'name',
+			'list' => 'apps',
+			'dependsOn' => 'environment',
+			'extra' => $extra,
+		];
+	}//end environmentAppOptions()
+
+	/**
 	 * The form configuration of those fields. A field that only some types
 	 * ask for shows only once one of those types is chosen (`visibleWhen`).
 	 *
@@ -103,8 +159,16 @@ final class PortalRequestTypes {
 	public static function fieldConfigs(): array {
 		return self::withTypeConditions(configs: [
 			'requestType' => ['label' => 'Soort verzoek'],
-			'environment' => ['label' => 'Omgeving', 'help' => 'Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat.'],
-			'affectedApp' => ['label' => 'App', 'help' => 'Bij een bug of storing: de app die het niet goed doet.'],
+			'environment' => [
+				'label' => 'Omgeving',
+				'help' => 'Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat.',
+				'optionsFrom' => self::environmentOptions(),
+			],
+			'affectedApp' => [
+				'label' => 'App',
+				'help' => 'Bij een bug of storing: de app die het niet goed doet.',
+				'optionsFrom' => self::environmentAppOptions(),
+			],
 			'topic' => ['label' => 'Onderwerp van je vraag', 'help' => 'Bij een vraag.'],
 			'appToInstall' => ['label' => 'App die je wilt laten installeren', 'help' => 'Bij een aanvraag.'],
 		]);
