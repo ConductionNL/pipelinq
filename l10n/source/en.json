@@ -12000,6 +12000,11 @@
         "Assignments": "Assignments",
         "Every handler the ticket was given, oldest first, by display name with the moment. Appended on each save that gives the ticket another handler; never holds the user id.": "Every handler the ticket was given, oldest first, by display name with the moment. Appended on each save that gives the ticket another handler; never holds the user id.",
         "The display name of the handler the ticket was given.": "The display name of the handler the ticket was given.",
-        "When the ticket was given that handler.": "When the ticket was given that handler."
+        "When the ticket was given that handler.": "When the ticket was given that handler.",
+        "Archived by the client": "Archived by the client",
+        "True when the client archived the message in the portal. It then shows under Gearchiveerd only.": "True when the client archived the message in the portal. It then shows under Gearchiveerd only.",
+        "Due at": "Due at",
+        "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.",
+        "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still), state (on-track, at-risk, breached, met) and dueAt (when the answer is due). Empty without an SLA policy.": "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still), state (on-track, at-risk, breached, met) and dueAt (when the answer is due). Empty without an SLA policy."
     }
 }
