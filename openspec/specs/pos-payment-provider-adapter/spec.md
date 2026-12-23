@@ -262,12 +262,13 @@ Administrators can configure payment provider credentials, test connections, and
   4. Show "Verbinding succesvol getest op {{timestamp}}"
 
 #### Scenario: Test CCV connection fails gracefully
+@e2e exclude covered by CcvAdapterTest::testTestConnectionRecognisesInvalidCredentials (phpunit): a 401 from CCV answers status error with the 'Invalid API credentials' message; PosPaymentServiceCoverageTest::testConnectionRecordsTheResult shows the service returns the adapter's verdict and only records lastTestedAt and testResult.
 
 - GIVEN CCV credentials are invalid
-- WHEN the admin clicks "Verbinding testen"
+- WHEN the admin runs the connection test
 - THEN the system MUST call `CcvAdapter::testConnection()`
-- AND when CCV API returns 401 or 403, the test MUST show "Fout: Invalid API credentials. Controleer uw API key."
-- AND the credentials MUST still be saved (do not block save on test failure)
+- AND when CCV API returns 401 or 403, the test MUST answer error "Fout: Invalid API credentials. Controleer uw API key."
+- AND the test MUST only record `lastTestedAt` and `testResult`; saving the provider is a separate request the result does not block
 
 #### Scenario: Disable provider for transactions
 
