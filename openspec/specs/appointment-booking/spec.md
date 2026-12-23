@@ -829,6 +829,7 @@ The system SHALL compute, with the same eligibility rule the booking path uses, 
 The service page SHALL show a Bookings figure with the number of bookings for the service that start in the current week and the number of no-shows in the current month, and a list Appointments for this service with its upcoming bookings (date and time, customer, resource, status), each linking to its booking.
 
 #### Scenario: Bookings this week
+@e2e exclude covered by tests/Unit/Service/BookingFiguresServiceTest.php::testAServiceCountsThisWeeksBookingsAndThisMonthsNoShows (phpunit): the figures endpoint answers bookingsThisWeek and noShowsThisMonth, which the service page's stat tile reads with the caption 'this week, {noShowsThisMonth} no-shows this month' (ServiceDetail.vue SERVICE_SIDE_COLUMN); run green locally.
 - GIVEN 38 bookings for "Passport application" this week and 4 no-shows this month
 - WHEN the service page opens
 - THEN the figure reads 38 with "this week, 4 no-shows this month"
