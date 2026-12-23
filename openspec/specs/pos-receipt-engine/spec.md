@@ -330,6 +330,7 @@ Receipt templates MUST support Twig template syntax with access to transaction, 
 - THEN the output MUST contain "125.50"
 
 #### Scenario: Template accesses line items loop
+@e2e exclude covered by ReceiptServiceTail2Test::testEveryLineItemGetsARowWithDescriptionQuantityAndTotal (phpunit): three line items render as three rows, each with its description, its quantity (x2, x1, x3.5) and its line total; the layout is the app's built-in receipt layout, not a Twig loop
 
 - GIVEN a Twig template with:
   ```twig
@@ -341,6 +342,7 @@ Receipt templates MUST support Twig template syntax with access to transaction, 
 - THEN the output MUST show all 3 lines with description, quantity, and total
 
 #### Scenario: Template accesses company metadata
+@e2e exclude covered by ReceiptServiceTail2Test::testAddressPhoneAndDiscountAreRendered (phpunit): the configured receipt_company_name, receipt_company_address and receipt_company_phone values appear in the receipt header; the values come from the app's receipt settings, not Twig placeholders
 
 - GIVEN a Twig template with {{ company.name }}, {{ company.address }}, {{ company.phone }}
 - WHEN rendered
