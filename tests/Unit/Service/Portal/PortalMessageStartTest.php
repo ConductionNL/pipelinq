@@ -143,4 +143,34 @@ class PortalMessageStartTest extends TestCase {
 		$this->assertSame(['status' => 'incomplete'], $service->start(clientRef: 'client-zuiddrecht', message: ['subject' => str_repeat('a', 256), 'text' => 'Tekst'], uploads: []));
 		$this->assertSame(['status' => 'too_many_files'], $service->start(clientRef: 'client-zuiddrecht', message: ['subject' => 'Vraag', 'text' => 'Tekst'], uploads: array_fill(0, 6, ['name' => 'a.pdf'])));
 	}//end testAnIncompleteMessageWritesNothing()
+
+	/**
+	 * A file is checked before the save and stored on the saved message; a
+	 * client without an organisation saves without one.
+	 *
+	 * @return void
+	 */
+	public function testAFileIsStoredOnTheNewMessage(): void {
+		$this->reader->method('find')->willReturn(['id' => 'client-zuiddrecht']);
+		$this->attachments->expects($this->once())->method('checkedFile')->willReturn(['plan.pdf', 'pdf-bytes']);
+		$this->attachments->expects($this->once())->method('storeOn')
+			->with('msg-2', '7', 'plan.pdf', 'pdf-bytes')
+			->willReturn(['file-3', 'plan.pdf']);
+		$organisations = [];
+		$this->reader->method('save')->willReturnCallback(
+			static function (string $schema, array $data, ?string $id = null, ?string $organisation = null) use (&$organisations): array {
+				$organisations[] = $organisation;
+				return ['id' => 'msg-2', '@self' => ['register' => '7']] + $data;
+			}
+		);
+
+		$result = $this->service()->start(
+			clientRef: 'client-zuiddrecht',
+			message: ['subject' => 'Plan', 'text' => 'Zie bijlage'],
+			uploads: [['name' => 'plan.pdf', 'tmp_name' => '/tmp/u1', 'error' => 0, 'size' => 10]]
+		);
+
+		$this->assertSame(['status' => 'sent', 'id' => 'msg-2', 'attachmentCount' => 1], $result);
+		$this->assertSame([null, null], $organisations);
+	}//end testAFileIsStoredOnTheNewMessage()
 }//end class

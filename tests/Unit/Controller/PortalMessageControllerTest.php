@@ -51,6 +51,9 @@ class PortalMessageControllerTest extends TestCase {
 	/** @var PortalMessageReply&MockObject */
 	private PortalMessageReply $replies;
 
+	/** @var PortalMessageStart&MockObject */
+	private PortalMessageStart $starts;
+
 	/** @var IThrottler&MockObject */
 	private IThrottler $throttler;
 
@@ -62,6 +65,7 @@ class PortalMessageControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->replies   = $this->createMock(originalClassName: PortalMessageReply::class);
+		$this->starts    = $this->createMock(originalClassName: PortalMessageStart::class);
 		$this->throttler = $this->createMock(originalClassName: IThrottler::class);
 	}//end setUp()
 
@@ -98,7 +102,7 @@ class PortalMessageControllerTest extends TestCase {
 			gate: new PortalAssertionGate(verifier: new PortalAssertionVerifier(secretOverride: self::SECRET), throttler: $this->throttler),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			replies: $this->replies,
-			starts: $this->createMock(originalClassName: PortalMessageStart::class)
+			starts: $this->starts
 		);
 	}//end controller()
 
@@ -242,6 +246,67 @@ class PortalMessageControllerTest extends TestCase {
 			actual: $statuses
 		);
 	}//end testRefusalsKeepTheirStatus()
+
+	/**
+	 * A new message is written for the client in the assertion, never for a
+	 * client the body names; its refusals keep their status.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-message-start/tasks.md#task-1
+	 */
+	public function testANewMessageIsWrittenForTheClientInTheAssertion(): void {
+		$outcomes = [
+			['status' => 'sent', 'id' => 'msg-1', 'attachmentCount' => 0],
+			['status' => 'not_found'],
+			['status' => 'incomplete'],
+			new RuntimeException('store down'),
+		];
+		$this->starts->expects($this->exactly(4))->method('start')->willReturnCallback(
+			function (string $clientRef, array $message, array $uploads) use (&$outcomes): array {
+				$this->assertSame(expected: 'client-wilma', actual: $clientRef);
+				$this->assertSame(expected: ['subject' => 'Vraag', 'text' => 'Kan het?'], actual: $message);
+				$this->assertSame(expected: [], actual: $uploads);
+				$outcome = array_shift($outcomes);
+				if ($outcome instanceof \Throwable) {
+					throw $outcome;
+				}
+
+				return $outcome;
+			}
+		);
+
+		$statuses = [];
+		for ($i = 0; $i < 4; $i++) {
+			$statuses[] = $this->controller(
+				assertion: $this->assertion(),
+				params: ['subject' => 'Vraag', 'text' => 'Kan het?', 'clientId' => 'forged']
+			)->send()->getStatus();
+		}
+
+		$this->assertSame(
+			expected: [
+				Http::STATUS_CREATED,
+				Http::STATUS_NOT_FOUND,
+				Http::STATUS_UNPROCESSABLE_ENTITY,
+				Http::STATUS_SERVICE_UNAVAILABLE,
+			],
+			actual: $statuses
+		);
+	}//end testANewMessageIsWrittenForTheClientInTheAssertion()
+
+	/**
+	 * A forged assertion writes no new message.
+	 *
+	 * @return void
+	 */
+	public function testANewMessageNeedsAVerifiedAssertion(): void {
+		$this->starts->expects($this->never())->method('start');
+
+		$response = $this->controller(assertion: $this->assertion(secret: 'wrong-secret-0123456789abcdef'), params: [])->send();
+
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
+	}//end testANewMessageNeedsAVerifiedAssertion()
 
 	/**
 	 * A forged or missing assertion is 401; a citizen is 403; nothing is written.
