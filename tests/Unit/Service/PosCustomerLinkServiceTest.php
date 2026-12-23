@@ -438,6 +438,55 @@ class PosCustomerLinkServiceTest extends TestCase {
 	}//end testHistoryDepthBounds()
 
 	/**
+	 * An admin history depth of 20 makes a lookup that names no limit return
+	 * twenty sales instead of the default ten.
+	 *
+	 * @return void
+	 */
+	public function testAnAdminHistoryDepthOfTwentyReturnsTwentySales(): void {
+		$this->stubAppConfig(overrides: ['customerHistoryDepth' => '20']);
+		$rows = [];
+		for ($i = 1; $i <= 25; $i++) {
+			$rows[] = ['id' => 't' . $i, 'status' => 'settled', 'confirmedAt' => sprintf('2026-05-%02dT10:00:00Z', $i), 'total' => $i];
+		}
+
+		$this->objectService->method('findAll')->willReturn($rows);
+
+		$history = $this->service->getCustomerHistory(contactUuid: 'c1', limit: 0);
+
+		$this->assertCount(expectedCount: 20, haystack: $history);
+		// The newest sale leads, the twenty-first newest is cut off.
+		$this->assertSame(expected: 't25', actual: $history[0]['id']);
+		$this->assertSame(expected: 't6', actual: $history[19]['id']);
+
+	}//end testAnAdminHistoryDepthOfTwentyReturnsTwentySales()
+
+	/**
+	 * With the email field unchecked a lookup matches the name and the phone
+	 * number, and an address typed in finds nothing.
+	 *
+	 * @return void
+	 */
+	public function testALookupIgnoresTheEmailWhenTheAdminUnchecksIt(): void {
+		$this->stubAppConfig(overrides: ['customerSearchFields' => 'name,phone']);
+		$this->objectService->method('findAll')->willReturn(
+			[
+				['id' => 'c1', 'name' => 'Maria García', 'email' => 'maria@example.nl', 'phone' => '+31 6 1234 5678'],
+				['id' => 'c2', 'name' => 'Henk de Vries', 'email' => 'henk@example.nl', 'phone' => '+31 6 8765 4321'],
+			]
+		);
+
+		$this->assertSame(expected: [], actual: $this->service->searchCustomers(query: 'henk@example'));
+
+		$byName = $this->service->searchCustomers(query: 'henk');
+		$this->assertSame(expected: ['c2'], actual: array_column($byName, 'id'));
+
+		$byPhone = $this->service->searchCustomers(query: '8765');
+		$this->assertSame(expected: ['c2'], actual: array_column($byPhone, 'id'));
+
+	}//end testALookupIgnoresTheEmailWhenTheAdminUnchecksIt()
+
+	/**
 	 * IsSyncEnabled defaults to true; 'false' string disables.
 	 *
 	 * @return void
