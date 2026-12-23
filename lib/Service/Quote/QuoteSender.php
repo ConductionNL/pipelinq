@@ -254,7 +254,7 @@ class QuoteSender {
 	/**
 	 * Who a reminder goes to: the lead's contact, else its client.
 	 *
-	 * @param array{contactId: string|null, clientId: string|null} $parties The lead's readable contact and client ids.
+	 * @param array<string, mixed> $parties The lead's contact and client, with their readable ids.
 	 *
 	 * @return array{email: string, name: string, source: string} The recipient.
 	 *
