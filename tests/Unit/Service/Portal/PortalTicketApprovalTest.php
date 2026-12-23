@@ -85,12 +85,12 @@ class PortalTicketApprovalTest extends TestCase {
 				$this->assertSame('org-uuid', $organisation);
 				$this->assertSame(
 					[
+						'parentTicket' => 'r-1',
 						'ticketType'   => 'interaction',
 						'channel'      => 'portal',
 						'direction'    => 'inbound',
 						'status'       => 'new',
 						'client'       => 'org-1',
-						'parentTicket' => 'r-1',
 						'title'        => 'Akkoord: Opslag uitbreiden naar 4 TB',
 						'description'  => 'Akkoord gegeven.',
 						'occurredAt'   => '2026-12-11T09:30:00+00:00',
