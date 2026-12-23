@@ -103,11 +103,11 @@ class PosCustomerLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	private function stubAppConfig(): void {
+	private function stubAppConfig(array $overrides = []): void {
 		$this->appConfig->method('getValueString')
 			->willReturnCallback(
-				static function (string $app, string $key, string $default = '') {
-					$values = [
+				static function (string $app, string $key, string $default = '') use ($overrides) {
+					$values = $overrides + [
 						'register' => 'reg-1',
 						'contact_schema' => 'contact',
 						'posTransaction_schema' => 'posTransaction',
@@ -608,4 +608,69 @@ class PosCustomerLinkServiceTest extends TestCase {
 		$this->assertSame(expected: 'success', actual: $saved['consentSyncStatus']);
 
 	}//end testAttachWritesCustomerAndConsent()
+
+	/**
+	 * Attach with the consent box unchecked and with the sync switched off.
+	 *
+	 * @param bool                  $consent   Whether the cashier ticked the consent box.
+	 * @param array<string, string> $overrides App config values replacing the defaults.
+	 *
+	 * @return array{saved: array<string, mixed>, writes: list<array<string, mixed>>}
+	 */
+	private function attachWith(bool $consent, array $overrides = []): array {
+		$this->stubAppConfig(overrides: $overrides);
+		$this->objectService->method('find')->willReturnCallback(
+			static function (int|string $id) {
+				if ($id === 'c1') {
+					return self::entity(['id' => 'c1', 'name' => 'Maria', 'doNotContact' => false]);
+				}
+
+				return self::entity(['id' => 't1', 'status' => 'draft']);
+			}
+		);
+		$writes = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			static function (array $object) use (&$writes) {
+				$writes[] = $object;
+				return self::entity($object);
+			}
+		);
+
+		$saved = $this->service->attachCustomer(transactionId: 't1', contactUuid: 'c1', marketingConsent: $consent);
+
+		return ['saved' => $saved, 'writes' => $writes];
+	}//end attachWith()
+
+	/**
+	 * An unchecked consent box saves marketingConsent false and writes nothing to the contact.
+	 *
+	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-004
+	 *
+	 * @return void
+	 */
+	public function testUncheckedConsentWritesOnlyTheTransaction(): void {
+		$result = $this->attachWith(consent: false);
+
+		$this->assertFalse(condition: $result['saved']['marketingConsent']);
+		$this->assertSame(expected: '', actual: $result['saved']['consentSyncStatus']);
+		$this->assertCount(expectedCount: 1, haystack: $result['writes']);
+		$this->assertSame(expected: 't1', actual: $result['writes'][0]['id']);
+	}//end testUncheckedConsentWritesOnlyTheTransaction()
+
+	/**
+	 * With the Pipelinq sync switched off a ticked consent stays on the
+	 * transaction and is not written to the contact.
+	 *
+	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-004
+	 *
+	 * @return void
+	 */
+	public function testSyncSwitchedOffKeepsConsentOnTheTransactionOnly(): void {
+		$result = $this->attachWith(consent: true, overrides: ['enablePipelinqSync' => 'false']);
+
+		$this->assertTrue(condition: $result['saved']['marketingConsent']);
+		$this->assertSame(expected: '', actual: $result['saved']['consentSyncStatus']);
+		$this->assertCount(expectedCount: 1, haystack: $result['writes']);
+		$this->assertSame(expected: 't1', actual: $result['writes'][0]['id']);
+	}//end testSyncSwitchedOffKeepsConsentOnTheTransactionOnly()
 }//end class

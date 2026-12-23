@@ -98,6 +98,7 @@ The system SHALL store the selected customer on the transaction when it is saved
 **AND** the transaction is saved successfully (customer is optional)
 
 #### Scenario: Clear Customer Selection
+@e2e exclude covered by PosCustomerLinkServiceCoverageTest::testDetachClearsTheCustomer (phpunit): detaching saves the transaction with customer null; hiding the display and the history panel follows from that empty field in the checkout form
 
 **GIVEN** a customer has been selected and is displayed in the checkout form  
 **WHEN** the cashier clicks the "X" button next to the customer name  
@@ -200,6 +201,7 @@ The point of sale SHALL capture marketing consent at checkout and record it only
 **AND** the response confirms the contact is updated
 
 #### Scenario: No Consent Sync if Unchecked
+@e2e exclude covered by PosCustomerLinkServiceTest::testUncheckedConsentWritesOnlyTheTransaction (phpunit): attachCustomer with the box unchecked saves marketingConsent false and writes only the transaction, never the contact
 
 **GIVEN** a customer is selected  
 **AND** the consent checkbox is **not** checked  
@@ -301,6 +303,7 @@ An administrator SHALL be able to configure the customer lookup's search fields,
 **AND** subsequent customer lookups fetch 20 transactions instead of 10
 
 #### Scenario: Toggle Pipelinq Sync
+@e2e exclude covered by PosCustomerLinkServiceTest::testSyncEnabledTogglesOnFalseString and PosCustomerLinkServiceTest::testSyncSwitchedOffKeepsConsentOnTheTransactionOnly (phpunit): enablePipelinqSync 'false' switches the sync off, and a ticked consent then stays on the transaction with no write to the contact; saving the setting is the settings form's
 
 **GIVEN** the Customer Settings panel is open  
 **WHEN** the admin unchecks "Automatische synchronisatie met Pipelinq" (Automatic Pipelinq sync)  
