@@ -180,6 +180,7 @@ The `useBarcodeProductLookup` composable MUST resolve a scanned barcode string t
 When a direct product-level barcode match fails, the lookup MUST search `product.variants[].barcode` and return the parent product, the matched variant object, and its zero-based `variantIndex`. This resolution is performed server-side by `ProductCatalogService::matchProductByBarcode`.
 
 #### Scenario: Variant barcode resolves to parent product and variant
+@e2e exclude covered by ProductCatalogServiceTest::testMatchProductByBarcodeVariantResolvesParentAndIndex (phpunit): a variant barcode matches its parent product and the variant index, and the controller returns that index (ProductCatalogControllerTest::testLookupBarcodeSurfacesMatchedVariantIndex).
 
 - GIVEN a `product` "Haargel Flex Hold" with variant index 0 `{ sku: "HAR-GEL-002-75", barcode: "8714100247038", name: "75 ml" }`
 - WHEN `lookupByBarcode("8714100247038")` is called

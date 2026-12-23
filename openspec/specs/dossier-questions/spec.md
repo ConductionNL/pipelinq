@@ -127,6 +127,7 @@ The `askQuestion` action SHALL name its subject and its question in `requiredFie
 - **THEN** "Uw vraag" carries no "niet verplicht" mark and an empty question is refused
 
 #### Scenario: The question is dated
+@e2e exclude covered by PortalContributionProviderTest::testAContactQuestionNeedsItsTextAndIsDated (phpunit): the askQuestion action stamps occurredAt on the server and the myQuestions collection's 'Gesteld' column reads that field as a date.
 - **GIVEN** a resident sends a question from the contact page
 - **WHEN** she opens Mijn vragen
 - **THEN** "Gesteld" shows the day she asked it
