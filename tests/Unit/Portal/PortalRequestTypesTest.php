@@ -1,0 +1,80 @@
+<?php
+
+/**
+ * Tests for PortalRequestTypes.
+ *
+ * @category Test
+ * @package  OCA\Pipelinq\Tests\Unit\Portal
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Tests\Unit\Portal;
+
+use OCA\Pipelinq\Portal\PortalRequestTypes;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The request types and their choice lists.
+ */
+class PortalRequestTypesTest extends TestCase {
+	/**
+	 * The request type field offers the four standard types, without escapes.
+	 *
+	 * @return void
+	 */
+	public function testTheRequestActionOffersTheFourTypes(): void {
+		$this->assertContains(needle: 'requestType', haystack: PortalRequestTypes::fields());
+
+		$values = array_column(array: PortalRequestTypes::optionsProviders()['requestType']['options'], column_key: 'value');
+		$this->assertSame(expected: ['bug', 'storing', 'vraag', 'aanvraag'], actual: $values);
+	}//end testTheRequestActionOffersTheFourTypes()
+
+	/**
+	 * Every per-type choice list ends with Anders and N.v.t.
+	 *
+	 * @return void
+	 */
+	public function testEveryChoiceListEndsWithAndersAndNvt(): void {
+		$providers = PortalRequestTypes::optionsProviders();
+		foreach (['affectedApp', 'topic', 'appToInstall'] as $field) {
+			$this->assertSame(expected: 'static', actual: $providers[$field]['type']);
+			$last = array_slice(array: $providers[$field]['options'], offset: -2);
+			$this->assertSame(
+				expected: [['value' => 'anders', 'label' => 'Anders'], ['value' => 'nvt', 'label' => 'N.v.t.']],
+				actual: $last,
+				message: "{$field} ends with Anders and N.v.t."
+			);
+		}
+
+		$apps = array_column(array: $providers['affectedApp']['options'], column_key: 'value');
+		$this->assertContains(needle: 'opencatalogi', haystack: $apps);
+		$this->assertNotContains(needle: 'werkplek', haystack: $apps);
+	}//end testEveryChoiceListEndsWithAndersAndNvt()
+
+	/**
+	 * Every field a type asks for is a field of the action, with a label.
+	 *
+	 * @return void
+	 */
+	public function testEveryTypeFieldIsWhitelistedAndLabelled(): void {
+		$configs = PortalRequestTypes::fieldConfigs();
+		foreach (PortalRequestTypes::TYPE_FIELDS as $type => $fields) {
+			$this->assertArrayHasKey(key: $type, array: PortalRequestTypes::TYPES);
+			foreach ($fields as $field) {
+				$this->assertContains(needle: $field, haystack: PortalRequestTypes::fields());
+				$this->assertArrayHasKey(key: 'label', array: $configs[$field]);
+			}
+		}
+	}//end testEveryTypeFieldIsWhitelistedAndLabelled()
+}//end class

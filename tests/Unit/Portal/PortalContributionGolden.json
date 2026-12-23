@@ -560,7 +560,12 @@
                 "fields": [
                     "title",
                     "description",
-                    "category"
+                    "category",
+                    "requestType",
+                    "environment",
+                    "affectedApp",
+                    "topic",
+                    "appToInstall"
                 ],
                 "fieldConfigs": {
                     "title": {
@@ -577,9 +582,220 @@
                     },
                     "category": {
                         "label": "Categorie"
+                    },
+                    "requestType": {
+                        "label": "Soort verzoek"
+                    },
+                    "environment": {
+                        "label": "Omgeving",
+                        "help": "Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat."
+                    },
+                    "affectedApp": {
+                        "label": "App",
+                        "help": "Bij een bug of storing: de app die het niet goed doet."
+                    },
+                    "topic": {
+                        "label": "Onderwerp van je vraag",
+                        "help": "Bij een vraag."
+                    },
+                    "appToInstall": {
+                        "label": "App die je wilt laten installeren",
+                        "help": "Bij een aanvraag."
                     }
                 },
                 "optionsProviders": {
+                    "requestType": {
+                        "type": "static",
+                        "options": [
+                            {
+                                "value": "bug",
+                                "label": "Bug"
+                            },
+                            {
+                                "value": "storing",
+                                "label": "Storing"
+                            },
+                            {
+                                "value": "vraag",
+                                "label": "Vraag"
+                            },
+                            {
+                                "value": "aanvraag",
+                                "label": "App of omgeving aanvragen"
+                            }
+                        ]
+                    },
+                    "affectedApp": {
+                        "type": "static",
+                        "options": [
+                            {
+                                "value": "integriq",
+                                "label": "IntegrIQ"
+                            },
+                            {
+                                "value": "opencatalogi",
+                                "label": "OpenCatalogi"
+                            },
+                            {
+                                "value": "dossiq",
+                                "label": "DossIQ"
+                            },
+                            {
+                                "value": "openregister",
+                                "label": "OpenRegister"
+                            },
+                            {
+                                "value": "pipelinq",
+                                "label": "Pipelinq"
+                            },
+                            {
+                                "value": "shillinq",
+                                "label": "Shillinq"
+                            },
+                            {
+                                "value": "stackiq",
+                                "label": "StackIQ"
+                            },
+                            {
+                                "value": "keepiq",
+                                "label": "KeepIQ"
+                            },
+                            {
+                                "value": "learniq",
+                                "label": "LearnIQ"
+                            },
+                            {
+                                "value": "humaniq",
+                                "label": "HumanIQ"
+                            },
+                            {
+                                "value": "thematiq",
+                                "label": "ThematIQ"
+                            },
+                            {
+                                "value": "filinq",
+                                "label": "Filinq"
+                            },
+                            {
+                                "value": "decidiq",
+                                "label": "DecidIQ"
+                            },
+                            {
+                                "value": "launchpad",
+                                "label": "Launchpad"
+                            },
+                            {
+                                "value": "anders",
+                                "label": "Anders"
+                            },
+                            {
+                                "value": "nvt",
+                                "label": "N.v.t."
+                            }
+                        ]
+                    },
+                    "topic": {
+                        "type": "static",
+                        "options": [
+                            {
+                                "value": "gebruik",
+                                "label": "Gebruik van een app"
+                            },
+                            {
+                                "value": "account",
+                                "label": "Account en toegang"
+                            },
+                            {
+                                "value": "facturatie",
+                                "label": "Facturatie"
+                            },
+                            {
+                                "value": "contract",
+                                "label": "Contract"
+                            },
+                            {
+                                "value": "koppeling",
+                                "label": "Koppeling"
+                            },
+                            {
+                                "value": "anders",
+                                "label": "Anders"
+                            },
+                            {
+                                "value": "nvt",
+                                "label": "N.v.t."
+                            }
+                        ]
+                    },
+                    "appToInstall": {
+                        "type": "static",
+                        "options": [
+                            {
+                                "value": "integriq",
+                                "label": "IntegrIQ"
+                            },
+                            {
+                                "value": "opencatalogi",
+                                "label": "OpenCatalogi"
+                            },
+                            {
+                                "value": "dossiq",
+                                "label": "DossIQ"
+                            },
+                            {
+                                "value": "openregister",
+                                "label": "OpenRegister"
+                            },
+                            {
+                                "value": "pipelinq",
+                                "label": "Pipelinq"
+                            },
+                            {
+                                "value": "shillinq",
+                                "label": "Shillinq"
+                            },
+                            {
+                                "value": "stackiq",
+                                "label": "StackIQ"
+                            },
+                            {
+                                "value": "keepiq",
+                                "label": "KeepIQ"
+                            },
+                            {
+                                "value": "learniq",
+                                "label": "LearnIQ"
+                            },
+                            {
+                                "value": "humaniq",
+                                "label": "HumanIQ"
+                            },
+                            {
+                                "value": "thematiq",
+                                "label": "ThematIQ"
+                            },
+                            {
+                                "value": "filinq",
+                                "label": "Filinq"
+                            },
+                            {
+                                "value": "decidiq",
+                                "label": "DecidIQ"
+                            },
+                            {
+                                "value": "launchpad",
+                                "label": "Launchpad"
+                            },
+                            {
+                                "value": "anders",
+                                "label": "Anders"
+                            },
+                            {
+                                "value": "nvt",
+                                "label": "N.v.t."
+                            }
+                        ]
+                    },
                     "category": {
                         "type": "static",
                         "options": [
