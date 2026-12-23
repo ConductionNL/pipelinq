@@ -61,6 +61,13 @@ class RequestConversation {
 	public const TO_CLIENT = 'handler_to_citizen';
 
 	/**
+	 * The timeline words for a handler the ticket was given (board conduction/PtTicket).
+	 *
+	 * @var string
+	 */
+	public const ASSIGNED = 'Toegewezen aan %s';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param MainRegisterReader $tickets Reads the request and its messages.
@@ -116,7 +123,8 @@ class RequestConversation {
 	 *
 	 * Read from the ticket's own `statusChanges` (TicketStatusChangesListener),
 	 * which holds a status and a moment only, so nothing about who changed it
-	 * reaches the client. The entries are portaliq's timeline shape, like the
+	 * reaches the client, merged with its `assignments`
+	 * (TicketAssignmentsListener), each read as 'Toegewezen aan <name>'. The entries are portaliq's timeline shape, like the
 	 * question timeline: id, occurredAt, message.
 	 *
 	 * @param string                $requestId The request ticket id, already proven to be the subject's.
@@ -134,26 +142,55 @@ class RequestConversation {
 			return [];
 		}
 
+		$statusWords   = static fn (string $status): string => ($labels[$status] ?? $status);
+		$assignedWords = static fn (string $name): string => sprintf(self::ASSIGNED, $name);
+		$entries       = array_merge(
+			$this->moments(history: $request['statusChanges'], key: 'status', idPrefix: 'status-', words: $statusWords),
+			$this->moments(history: ($request['assignments'] ?? null), key: 'name', idPrefix: 'assigned-', words: $assignedWords)
+		);
+
+		// Oldest first; entries of one moment keep their order (status before assignment).
+		$order = array_keys($entries);
+		array_multisort(array_column($entries, 'occurredAt'), SORT_STRING, $order, SORT_NUMERIC, $entries);
+
+		return $entries;
+	}//end timeline()
+
+	/**
+	 * Timeline entries from one `{<key>, at}` history on the ticket.
+	 *
+	 * @param mixed    $history  The stored history.
+	 * @param string   $key      The entry field that holds what happened.
+	 * @param string   $idPrefix The entry id prefix, before the history index.
+	 * @param callable $words    Turns what happened into the words the client reads.
+	 *
+	 * @return array<int, array{id: string, occurredAt: string, message: string}>
+	 */
+	private function moments(mixed $history, string $key, string $idPrefix, callable $words): array {
+		if (is_array($history) === false) {
+			return [];
+		}
+
 		$entries = [];
-		foreach (array_values($request['statusChanges']) as $index => $change) {
-			if (is_array($change) === false) {
-				continue;
+		foreach (array_values($history) as $index => $change) {
+			$what = '';
+			if (is_array($change) === true) {
+				$what = $this->text(value: ($change[$key] ?? null));
 			}
 
-			$status = $this->text(value: ($change['status'] ?? null));
-			if ($status === '') {
+			if ($what === '') {
 				continue;
 			}
 
 			$entries[] = [
-				'id'         => 'status-'.$index,
+				'id'         => $idPrefix.$index,
 				'occurredAt' => $this->text(value: ($change['at'] ?? null)),
-				'message'    => ($labels[$status] ?? $status),
+				'message'    => $words($what),
 			];
 		}
 
 		return $entries;
-	}//end timeline()
+	}//end moments()
 
 	/**
 	 * What the request itself says, as the conversation's first entries (board
