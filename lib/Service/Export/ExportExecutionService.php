@@ -146,13 +146,11 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 		if (($destination['type'] ?? '') === ExportDestinationService::TYPE_MAIL && $this->mailRun !== null) {
 			// A mailed report is read once per recipient, as that recipient,
 			// and every send is recorded on this run (REQ-RPD-002).
-			$completed = $this->runs->completeRun(
-				runId: $pending->runId(),
+			return $this->completeOnJob(
+				pending: $pending,
 				outcome: $this->mailRun->deliver(job: $job, destination: $destination)
 			);
-			return $this->recordOnJob(jobId: $pending->jobId(), run: $completed);
 		}
-
 
 		// Thread the destination compression onto the job for extraction.
 		$extraction = new ExportExtraction(
@@ -166,13 +164,25 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 			files: $extraction->files,
 			context: self::uploadContext(pending: $pending, job: $job)
 		);
-		$completed = $this->runs->completeRun(
-			runId: $pending->runId(),
+		return $this->completeOnJob(
+			pending: $pending,
 			outcome: $this->outcomeOf(extraction: $extraction, upload: $upload)
 		);
+	}//end runLocked()
+
+	/**
+	 * Complete the run with its outcome and record it on the job.
+	 *
+	 * @param PendingExportRun     $pending The pending run.
+	 * @param array<string, mixed> $outcome The run's outcome.
+	 *
+	 * @return array<string, mixed> The completed run.
+	 */
+	private function completeOnJob(PendingExportRun $pending, array $outcome): array {
+		$completed = $this->runs->completeRun(runId: $pending->runId(), outcome: $outcome);
 
 		return $this->recordOnJob(jobId: $pending->jobId(), run: $completed);
-	}//end runLocked()
+	}//end completeOnJob()
 
 	/**
 	 * The job's destination, with its compression defaulted to 'none'.

@@ -241,15 +241,7 @@ class BelastingdienstExportService {
 		}
 
 		$payload = [
-			'exportMetadata' => [
-				'exportDate' => (string)$manifest['exportDate'],
-				'entryCount' => (int)$manifest['entryCount'],
-				'dateRange' => $manifest['dateRange'],
-				'registerList' => array_values((array)($manifest['registerList'] ?? [])),
-				'chainIntegrity' => (string)$manifest['chainIntegrity'],
-				'chainStatus' => (string)($manifest['chainStatus'] ?? ''),
-				'signatureAlgorithm' => self::SIGNATURE_ALGORITHM,
-			],
+			'exportMetadata' => $this->exportMetadata(manifest: $manifest),
 			'entries' => $entriesPayload,
 		];
 
@@ -260,6 +252,25 @@ class BelastingdienstExportService {
 
 		return $encoded;
 	}//end exportAsJson()
+
+	/**
+	 * The metadata block of the JSON export.
+	 *
+	 * @param array<string, mixed> $manifest The export manifest.
+	 *
+	 * @return array<string, mixed> The block.
+	 */
+	private function exportMetadata(array $manifest): array {
+		return [
+			'exportDate' => (string)$manifest['exportDate'],
+			'entryCount' => (int)$manifest['entryCount'],
+			'dateRange' => $manifest['dateRange'],
+			'registerList' => array_values((array)($manifest['registerList'] ?? [])),
+			'chainIntegrity' => (string)$manifest['chainIntegrity'],
+			'chainStatus' => (string)($manifest['chainStatus'] ?? ''),
+			'signatureAlgorithm' => self::SIGNATURE_ALGORITHM,
+		];
+	}//end exportMetadata()
 
 	/**
 	 * Build the export-manifest metadata.
