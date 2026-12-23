@@ -16,6 +16,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Pipelinq\Listener\AssigneeNames;
 use OCA\Pipelinq\Listener\TicketHandlerNameListener;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
@@ -53,7 +54,7 @@ class TicketHandlerNameListenerTest extends TestCase {
 			}
 		);
 
-		return new TicketHandlerNameListener($config, $users);
+		return new TicketHandlerNameListener($config, new AssigneeNames($users));
 	}//end listener()
 
 	/**

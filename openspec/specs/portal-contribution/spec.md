@@ -433,6 +433,9 @@ changed it, in `statusChanges`, on every save that changes the status. The
 `clientRequests` collection SHALL declare a `timeline` provider that returns
 the opened request's `statusChanges` as timeline entries, and SHALL NOT
 project `statusChanges`, `assignee` or `notes` (`priority` is projected on purpose: change client-request-priority).
+A ticket SHALL also record each handler it is given, by display name with the
+moment and never the user id, in `assignments`; the timeline SHALL merge those
+as "Toegewezen aan <name>", oldest first (board conduction/PtTicket).
 
 #### Scenario: A handler picks up an organisation's ticket
 @e2e exclude covered by TicketStatusChangesListenerTest::testAChangedStatusAppendsOnce (phpunit): new to in_progress leaves statusChanges holding both statuses with a moment and no actor.
@@ -448,6 +451,14 @@ project `statusChanges`, `assignee` or `notes` (`priority` is projected on purpo
 - **GIVEN** a request ticket with status `in_progress` as its last recorded status
 - **WHEN** the ticket is saved with another title
 - **THEN** no entry is added to `statusChanges`
+
+#### Scenario: A handler is given an organisation's ticket
+@e2e exclude covered by TicketAssignmentsListenerTest::testANewTicketRecordsItsHandler and RequestConversationTest::testTheTimelineNamesEachHandlerBetweenTheStatuses (phpunit): assignee jules (display name Jules Bakker) stores {name: Jules Bakker, at} without the uid; the timeline reads Ontvangen, Toegewezen aan Jules Bakker, In behandeling in moment order.
+
+- **GIVEN** a request ticket of organisation `org-1` received at 11:20
+- **WHEN** it is assigned to `jules` (display name "Jules Bakker") at 11:34 and set to `in_progress` at 12:05
+- **THEN** its `assignments` hold "Jules Bakker" with the moment and not the user id
+- **AND** a contact of `org-1` reads "Ontvangen", "Toegewezen aan Jules Bakker" and "In behandeling" in that order in its timeline
 
 ### Requirement: A client reads and answers the conversation on one organisation ticket
 

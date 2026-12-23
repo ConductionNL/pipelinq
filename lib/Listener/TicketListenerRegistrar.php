@@ -55,6 +55,9 @@ class TicketListenerRegistrar {
 		// A ticket records each status it takes, with the moment, for the client's timeline (organisation-ticket-timeline).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketStatusChangesListener::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketStatusChangesListener::class);
+		// ... and each handler it is given, by display name, for the same timeline.
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketAssignmentsListener::class);
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketAssignmentsListener::class);
 		(new TicketHandlingListenerRegistrar())->register(context: $context);
 	}//end register()
 }//end class
