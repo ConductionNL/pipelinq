@@ -82,6 +82,22 @@ final class PortalRequestTypes {
 	public const ENVIRONMENTS_COLLECTION = 'clientEnvironments';
 
 	/**
+	 * Per field the way the portal draws its choices: the type as a radio
+	 * card group (`choices`), the per-type lists as choice pills (`pills`).
+	 * A portal that does not know a widget drops it and keeps its default
+	 * select, so declaring one is safe before the portal ships it.
+	 *
+	 * @var array<string, string>
+	 */
+	public const WIDGETS = [
+		'requestType' => 'choices',
+		'environment' => 'pills',
+		'affectedApp' => 'pills',
+		'topic' => 'pills',
+		'appToInstall' => 'pills',
+	];
+
+	/**
 	 * The two answers every choice list offers last.
 	 *
 	 * @var array<string, string>
@@ -183,16 +199,21 @@ final class PortalRequestTypes {
 	}//end fieldConfigs()
 
 	/**
-	 * Give each field that only some types ask for a `visibleWhen` on those types.
+	 * Give each field its widget (WIDGETS), and each field that only some
+	 * types ask for a `visibleWhen` on those types.
 	 *
 	 * @param array<string, array<string, mixed>> $configs Per field its label and help.
 	 *
-	 * @return array<string, array<string, mixed>> The configs with their conditions.
+	 * @return array<string, array<string, mixed>> The configs with their widgets and conditions.
 	 *
 	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
 	 */
 	private static function withTypeConditions(array $configs): array {
 		foreach (array_keys($configs) as $field) {
+			if (isset(self::WIDGETS[$field]) === true) {
+				$configs[$field]['widget'] = self::WIDGETS[$field];
+			}
+
 			$types = self::typesAsking(field: $field);
 			if ($types !== [] && count($types) < count(self::TYPES)) {
 				$configs[$field]['visibleWhen'] = ['field' => 'requestType', 'op' => 'in', 'value' => $types];

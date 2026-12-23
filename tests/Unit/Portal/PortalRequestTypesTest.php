@@ -98,6 +98,20 @@ class PortalRequestTypesTest extends TestCase {
 	}//end testATypeFieldShowsOnlyForItsTypes()
 
 	/**
+	 * The type is drawn as a radio card group, the per-type lists as choice pills.
+	 *
+	 * @return void
+	 */
+	public function testTheTypeIsACardGroupAndTheListsArePills(): void {
+		$configs = PortalRequestTypes::fieldConfigs();
+
+		$this->assertSame(expected: 'choices', actual: $configs['requestType']['widget']);
+		foreach (['environment', 'affectedApp', 'topic', 'appToInstall'] as $field) {
+			$this->assertSame(expected: 'pills', actual: $configs[$field]['widget'], message: $field);
+		}
+	}//end testTheTypeIsACardGroupAndTheListsArePills()
+
+	/**
 	 * The environment is one of the client's own stackiq environments, with no escapes.
 	 *
 	 * @return void

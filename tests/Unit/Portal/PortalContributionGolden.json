@@ -762,11 +762,13 @@
                         "label": "Categorie"
                     },
                     "requestType": {
-                        "label": "Soort verzoek"
+                        "label": "Soort verzoek",
+                        "widget": "choices"
                     },
                     "environment": {
                         "label": "Omgeving",
                         "help": "Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat.",
+                        "widget": "pills",
                         "optionsFrom": {
                             "app": "stackiq",
                             "collection": "clientEnvironments",
@@ -777,6 +779,7 @@
                     "affectedApp": {
                         "label": "App",
                         "help": "Bij een bug of storing: de app die het niet goed doet.",
+                        "widget": "pills",
                         "visibleWhen": {
                             "field": "requestType",
                             "op": "in",
@@ -807,6 +810,7 @@
                     "topic": {
                         "label": "Onderwerp van je vraag",
                         "help": "Bij een vraag.",
+                        "widget": "pills",
                         "visibleWhen": {
                             "field": "requestType",
                             "op": "in",
@@ -818,6 +822,7 @@
                     "appToInstall": {
                         "label": "App die je wilt laten installeren",
                         "help": "Bij een aanvraag.",
+                        "widget": "pills",
                         "visibleWhen": {
                             "field": "requestType",
                             "op": "in",

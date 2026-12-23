@@ -6,3 +6,4 @@
 - [x] 1.4 PHPUnit for the action declaration.
 - [x] 2.1 portaliq: an action field condition so the form shows only the chosen type's fields (portaliq#4975), declared here as `visibleWhen` per type field.
 - [x] 2.2 Environment and app lists from the client's stackiq environments (change portal-request-options-from-environments).
+- [x] 2.3 The type as a radio card group (`widget: choices`) and the per-type lists as choice pills (`widget: pills`, portaliq#5032), board conduction/PtTicketNew.

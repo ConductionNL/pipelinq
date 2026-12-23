@@ -25,3 +25,11 @@ The client `createRequest` action SHALL let a client name the request type: `bug
 - **WHEN** the portal reads the field configs of `affectedApp`, `topic` and `appToInstall`
 - **THEN** each declares `visibleWhen` `{field: requestType, op: in, value: [...]}` with the types that ask for it (`affectedApp`: bug and storing; `topic`: vraag; `appToInstall`: aanvraag)
 - **AND** `environment`, which every type asks for, has no condition and always shows
+
+#### Scenario: The type is a card group and the per-type lists are pills
+@e2e exclude covered by PortalRequestTypesTest::testTheTypeIsACardGroupAndTheListsArePills (phpunit): requestType declares widget choices; environment, affectedApp, topic and appToInstall declare widget pills
+
+- **GIVEN** the client `createRequest` action
+- **WHEN** the portal reads the field configs of the request type fields
+- **THEN** `requestType` declares `widget: choices` (a radio card group)
+- **AND** `environment`, `affectedApp`, `topic` and `appToInstall` declare `widget: pills` (choice pills), which a portal without that widget drops for its default select
