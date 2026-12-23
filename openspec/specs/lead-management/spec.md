@@ -1243,6 +1243,7 @@ The lead page MUST show a Signalen card (board zuidwaard/PqLead) with what the a
 `GET /api/leads/{id}/related-summary` MUST answer `earlier`, which counts the client's other closed deals and says how they ended ("2 earlier deals, both won"), and `hours`, the hours written on the lead. Each MUST be empty when there is nothing to say. Only a caller who may read the lead MUST get an answer. The lead page's Related card MUST start with "Prospect data from the KVK", the earlier deals and the hours, above the related objects.
 
 #### Scenario: A client with earlier deals
+@e2e exclude covered by LeadRelatedSummaryTest::testNamesEarlierDealsAndHours (phpunit) and leadPageBoard.spec.js "starts the Related card with the board's three link rows, keeping the related objects" (vitest): two other won deals and 14.5 written hours answer '2 earlier deals, both won' and the hours, and the Related card lists the KVK row, the {earlier} row and the hours row in that order.
 - GIVEN a lead whose client has two other closed deals, both won, and 6 hours written on the lead
 - WHEN a user who may read the lead opens its page
 - THEN the Related card starts with "Prospect data from the KVK", then "2 earlier deals, both won" and the 6 hours, above the related objects
