@@ -248,34 +248,43 @@ class BookingLinkConfirmation {
 		$message = $this->mailer->createMessage();
 		$message->setTo([$ownerEmail => $ownerName]);
 		$message->setSubject($l10n->t('%s cancelled the appointment booked through your link', [$name]));
-		$message->setPlainBody(
-			implode(
-				"\n",
-				[
-					$l10n->t('%s cancelled the appointment booked through your booking link.', [$name]),
-					'',
-					...$this->details(owner: $owner, l10n: $l10n, booking: $booking),
-					'',
-					$l10n->t('The appointment is still in your calendar: remove it from your calendar.'),
-				]
-			)
-		);
+		$message->setPlainBody($this->cancellationBody(owner: $owner, l10n: $l10n, booking: $booking));
 		$uid = trim((string)($booking['uid'] ?? ''));
 		if ($uid !== '') {
-			$ics = self::cancellationIcs(
-				event: [
-					'uid' => $uid,
-					'start' => new DateTimeImmutable((string)$booking['start']),
-					'end' => new DateTimeImmutable((string)$booking['end']),
-					'summary' => $l10n->t('Meeting with %s', [$name]),
-				],
-				stamp: $stamp
-			);
+			$event = [
+				'uid' => $uid,
+				'start' => new DateTimeImmutable((string)$booking['start']),
+				'end' => new DateTimeImmutable((string)$booking['end']),
+				'summary' => $l10n->t('Meeting with %s', [$name]),
+			];
+			$ics = self::cancellationIcs(event: $event, stamp: $stamp);
 			$message->attach($this->mailer->createAttachment($ics, self::CANCELLATION, 'text/calendar; method=CANCEL'));
 		}
 
 		return $this->send(message: $message, to: 'owner');
 	}//end cancelled()
+
+	/**
+	 * The plain body of the cancellation mail to the owner.
+	 *
+	 * @param string               $owner   The owner's uid.
+	 * @param IL10N                $l10n    The owner's translations.
+	 * @param array<string, mixed> $booking The booking as `BookingLinkLog::find()` gives it.
+	 *
+	 * @return string The body.
+	 */
+	private function cancellationBody(string $owner, IL10N $l10n, array $booking): string {
+		return implode(
+			"\n",
+			[
+				$l10n->t('%s cancelled the appointment booked through your booking link.', [(string)$booking['name']]),
+				'',
+				...$this->details(owner: $owner, l10n: $l10n, booking: $booking),
+				'',
+				$l10n->t('The appointment is still in your calendar: remove it from your calendar.'),
+			]
+		);
+	}//end cancellationBody()
 
 	/**
 	 * The iCalendar METHOD:CANCEL for one event.
