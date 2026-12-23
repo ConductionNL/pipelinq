@@ -106,6 +106,7 @@ The system SHALL store the selected customer on the transaction when it is saved
 **AND** the purchase history panel (if visible) disappears
 
 #### Scenario: Validation: On-Account Requires Customer
+@e2e exclude covered by PosCustomerLinkServiceTest::testOnAccountRequiresCustomer (phpunit) and tests/vitest/posTransactionFormActions.spec.js 'blocks the checkout of an on-account sale until a customer is selected' (vitest): an onAccount sale without a customer is refused with the op rekening error, and checkoutAllowed (which disables Afrekenen) stays false until a customer is selected
 
 **GIVEN** a cashier selects tender type "Op rekening" (On account)  
 **WHEN** they attempt to save the transaction without a customer selected  
@@ -121,6 +122,7 @@ The point of sale SHALL show the selected customer's recent purchases, to a conf
 **Summary**: When a customer is selected, their last N transactions are displayed.
 
 #### Scenario: Fetch History on Selection
+@e2e exclude covered by PosCustomerLinkServiceTest::testGetCustomerHistoryFiltersDraftsAndSorts (phpunit): getCustomerHistory for the contact answers its settled transactions newest first within the limit, drafts left out
 
 **GIVEN** a customer is selected  
 **WHEN** the selection is confirmed in the modal  
@@ -185,6 +187,7 @@ The point of sale SHALL capture marketing consent at checkout and record it only
 **AND** it appears in the final checkout step (before "Afrekenen" button)
 
 #### Scenario: Capture Consent on Save
+@e2e exclude covered by PosCustomerLinkServiceTest::testAttachWritesCustomerAndConsent and PosCustomerLinkServiceTest::testSyncConsentWritesContact (phpunit): the transaction is saved with marketingConsent true, and syncConsent writes marketingConsent onto the stored contact
 
 **GIVEN** a customer is selected  
 **AND** the consent checkbox is checked  
@@ -212,6 +215,7 @@ The point of sale SHALL capture marketing consent at checkout and record it only
 **AND** a tooltip appears: "Selecteer eerst een klant" (Select a customer first)
 
 #### Scenario: Sync Error Handling
+@e2e exclude covered by PosCustomerLinkServiceTest::testSyncConsentReturnsFailedOnError (phpunit): a failing contact write makes syncConsent answer 'failed' instead of throwing, so the already saved transaction stands and the caller can warn
 
 **GIVEN** a transaction is being saved with consent = true  
 **WHEN** the PATCH to Pipelinq fails (e.g., 500, network error)  
@@ -311,6 +315,7 @@ The customer search SHALL respect a person's privacy flag and audit each lookup.
 **Summary**: Customer lookup respects Pipelinq privacy settings and compliance flags.
 
 #### Scenario: Privacy Flag Respected in Search
+@e2e exclude covered by PosCustomerLinkServiceTest::testSearchSurfacesDoNotContactFlag (phpunit): a do-not-contact contact that matches stays in the results, carrying doNotContact true and the 'Niet benaderen' badge the result row shows
 
 **GIVEN** a Pipelinq contact has a privacy flag (e.g., "do not contact")  
 **WHEN** a cashier searches and the contact matches  
