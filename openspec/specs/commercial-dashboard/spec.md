@@ -188,6 +188,7 @@ resolver) are out of scope and MUST NOT carry an unresolved `@config.*` token.
 **Feature tier**: MVP
 
 #### Scenario: USD-configured instance formats KPIs as dollars
+@e2e exclude covered by reportingCurrency.spec.js::formatEur uses the reporting currency, not EUR (vitest): with USD configured the KPI formatter writes dollars and no euro amount.
 
 - **GIVEN** the reporting currency app-config key is `USD`
 - **WHEN** the user opens the Commercial overview dashboard
@@ -196,12 +197,14 @@ resolver) are out of scope and MUST NOT carry an unresolved `@config.*` token.
 - **AND** no figure renders with `€`
 
 #### Scenario: EUR-configured instance formats KPIs as euros
+@e2e exclude covered by reportingCurrency.spec.js::writes euros for an EUR-configured instance (vitest): the KPI formatter writes euros.
 
 - **GIVEN** the reporting currency app-config key is `EUR`
 - **WHEN** the user opens the Commercial overview dashboard
 - **THEN** the same KPIs render with the `€` / EUR currency symbol
 
 #### Scenario: Unconfigured instance falls back to EUR
+@e2e exclude covered by reportingCurrency.spec.js::falls back to euros when unset and never prints the config placeholder (vitest): an unset or placeholder currency reads as euros.
 
 - **GIVEN** the reporting currency app-config key is unset (the setup wizard has not run)
 - **WHEN** the user opens any dashboard with currency KPIs
@@ -271,6 +274,7 @@ currency when the object has none. No money display in the CRM, forecast or
 booking surfaces SHALL hardcode EUR.
 
 #### Scenario: My Work shows a lead value in the chosen currency
+@e2e exclude covered by reportingCurrency.spec.js::shows a lead without a currency of its own in the chosen currency (vitest): formatMoney writes USD when setup chose USD.
 
 - GIVEN setup chose USD as the currency
 - AND a lead worth 1000 without a currency of its own
@@ -278,6 +282,7 @@ booking surfaces SHALL hardcode EUR.
 - THEN the lead shows its value as a USD amount
 
 #### Scenario: A service keeps its own currency
+@e2e exclude covered by reportingCurrency.spec.js::objectCurrency uses the row currency, else the reporting currency (vitest): the services price column formats with the row's own GBP.
 
 - GIVEN a service priced 25 in GBP
 - WHEN the user opens the services list
