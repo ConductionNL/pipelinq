@@ -68,6 +68,27 @@ class RequestConversation {
 	public const ASSIGNED = 'Toegewezen aan %s';
 
 	/**
+	 * The conversation's system line for a moment the ticket started waiting on the client.
+	 *
+	 * @var string
+	 */
+	public const WAITS_ON_CLIENT = 'Wacht op jou.';
+
+	/**
+	 * Added to that line when the ticket runs under an agreed term, which pauses while it waits.
+	 *
+	 * @var string
+	 */
+	public const CLOCK_STOPPED = 'De afspraakklok staat stil.';
+
+	/**
+	 * The status a ticket has while it waits on the client.
+	 *
+	 * @var string
+	 */
+	private const AWAITING_CLIENT = 'awaiting_customer';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param MainRegisterReader $tickets Reads the request and its messages.
@@ -114,8 +135,67 @@ class RequestConversation {
 			$entries[] = $this->entry(row: $row);
 		}
 
-		return $entries;
+		return array_merge($entries, $this->systemEntries(request: $request, requestId: $requestId));
 	}//end messages()
+
+	/**
+	 * What happened on the request, as system lines between the messages (board
+	 * conduction/PtTicket 'Gesprek'): every handler it was given ('Toegewezen
+	 * aan <name>', from `assignments`) and every moment it started waiting on
+	 * the client ('Wacht op jou.', from `statusChanges`, tone attention), with
+	 * 'De afspraakklok staat stil.' when an agreed term runs on it. Portaliq
+	 * draws an entry of kind system as a line, not as a message.
+	 *
+	 * @param array<string, mixed> $request   The request ticket.
+	 * @param string               $requestId The request ticket id.
+	 *
+	 * @return array<int, array<string, mixed>> The system entries.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-conversation-on-an-organisation-ticket-shows-what-happened-as-system-lines
+	 */
+	private function systemEntries(array $request, string $requestId): array {
+		$waiting = self::WAITS_ON_CLIENT;
+		if (is_array($request['agreement'] ?? null) === true && $this->text(value: ($request['agreement']['kind'] ?? null)) !== '') {
+			$waiting .= ' '.self::CLOCK_STOPPED;
+		}
+
+		$assigned = static fn (string $name): string => sprintf(self::ASSIGNED, $name);
+		$entries  = [];
+		foreach ($this->moments(history: ($request['assignments'] ?? null), key: 'name', idPrefix: $requestId.'-assigned-', words: $assigned) as $moment) {
+			$entries[] = $this->systemEntry(moment: $moment, tone: '');
+		}
+
+		$waits = static fn (string $status): string => $status;
+		foreach ($this->moments(history: ($request['statusChanges'] ?? null), key: 'status', idPrefix: $requestId.'-status-', words: $waits) as $moment) {
+			if ($moment['message'] === self::AWAITING_CLIENT) {
+				$entries[] = $this->systemEntry(moment: (['message' => $waiting] + $moment), tone: 'attention');
+			}
+		}
+
+		return $entries;
+	}//end systemEntries()
+
+	/**
+	 * One moment as a case message entry of kind system.
+	 *
+	 * @param array{id: string, occurredAt: string, message: string} $moment The moment.
+	 * @param string                                                 $tone   'attention' for a line that waits on the client, else ''.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function systemEntry(array $moment, string $tone): array {
+		return [
+			'id'         => $moment['id'],
+			'subject'    => '',
+			'body'       => $moment['message'],
+			'receivedAt' => $moment['occurredAt'],
+			'direction'  => self::TO_CLIENT,
+			'senderName' => '',
+			'read'       => true,
+			'kind'       => 'system',
+			'tone'       => $tone,
+		];
+	}//end systemEntry()
 
 	/**
 	 * The status timeline of one request ticket, oldest first (board
