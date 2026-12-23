@@ -18,28 +18,29 @@ The system MUST register a `task` schema in the pipelinq OpenRegister register w
 **Schema.org**: schema:Action, schema:ScheduleAction
 
 #### Scenario: Task schema exists in register configuration
+@e2e exclude covered by CrmTaskSchemaTest::testTheTaskSchemaIsRegisteredWithItsCoreFields (phpunit): lib/Settings/pipelinq_register.json (OpenAPI 3.0.0) lists crmTask in the pipelinq register, requires subject and type, and declares the enums, defaults and formats below.
 
 - **WHEN** the pipelinq register is imported via the repair step
-- **THEN** the register MUST contain a `task` schema with the following properties:
-  - `type` (string, enum: terugbelverzoek/opvolgtaak/informatievraag, required)
+- **THEN** the register MUST contain a `crmTask` schema (title "Task") with the following properties:
+  - `type` (string, enum: callbackRequest/followUpTask/informationRequest, required)
   - `subject` (string, required) — maps to VNG `gevraagdeHandeling`
   - `description` (string) — maps to VNG `toelichting`
-  - `status` (string, enum: open/in_behandeling/afgerond/verlopen, default: open) — maps to VNG `status`
-  - `priority` (string, enum: hoog/normaal/laag, default: normaal)
-  - `deadline` (datetime)
-  - `assigneeUserId` (string, nullable) — maps to VNG `toegewezenAanMedewerker`
-  - `assigneeGroupId` (string, nullable)
-  - `clientId` (string, nullable) — UUID reference to client object
-  - `requestId` (string, nullable) — UUID reference to request object
+  - `status` (string, enum: open/in_progress/completed/expired, default: open) — maps to VNG `status`
+  - `priority` (string, enum: low/normal/high, default: normal)
+  - `deadline` (date-time)
+  - `assigneeUserId` (string, format user) — maps to VNG `toegewezenAanMedewerker`
+  - `assigneeGroupId` (string)
+  - `clientId` (string, format uuid) — reference to the client object
+  - `requestId` (string, format uuid) — reference to the request object
   - `contactMomentSummary` (string) — context from the originating contact
-  - `callbackPhoneNumber` (string, nullable) — override phone number for callback
-  - `preferredTimeSlot` (string, nullable) — e.g., "Dinsdag 14:00 - 16:00"
-  - `createdBy` (string) — Nextcloud user UID of creating agent
-  - `completedAt` (datetime, nullable)
-  - `resultText` (string, nullable) — completion summary
+  - `callbackPhoneNumber` (string) — override phone number for callback
+  - `preferredTimeSlot` (string) — e.g., "Dinsdag 14:00 - 16:00"
+  - `createdBy` (string, format user) — Nextcloud user UID of creating agent
+  - `completedAt` (date-time)
+  - `resultText` (string) — completion summary
   - `attempts` (array) — callback attempt log entries
-- AND at least one of `assigneeUserId` or `assigneeGroupId` MUST be set (validated in frontend)
-- AND the schema MUST be added to `lib/Settings/pipelinq_register.json` in OpenAPI 3.0.0 format
+- AND the schema MUST be declared in `lib/Settings/pipelinq_register.json` in OpenAPI 3.0.0 format
+- (The rule that a user or a group is assigned is a form rule, not a schema rule: see "Validate required fields on creation".)
 
 ---
 
@@ -398,9 +399,10 @@ The system MUST ensure the `task` schema in `pipelinq_register.json` includes al
 **Feature tier**: MVP
 
 #### Scenario: Task schema includes callback fields
+@e2e exclude covered by CrmTaskSchemaTest::testTheTaskSchemaCarriesTheCallbackFields (phpunit), with testTheTaskSchemaIsRegisteredWithItsCoreFields for the existing properties: crmTask declares callbackPhoneNumber and preferredTimeSlot as strings, attempts as an array, completedAt as a date-time and resultText as a string.
 
 - **WHEN** the pipelinq register is imported
-- **THEN** the `task` schema MUST include properties: `callbackPhoneNumber` (string, nullable), `preferredTimeSlot` (string, nullable), `attempts` (array, default []), `completedAt` (datetime, nullable), `resultText` (string, nullable)
+- **THEN** the `crmTask` schema MUST include properties: `callbackPhoneNumber` (string), `preferredTimeSlot` (string), `attempts` (array), `completedAt` (date-time), `resultText` (string)
 - AND existing properties (`type`, `subject`, `status`, `priority`, `deadline`, `assigneeUserId`, `assigneeGroupId`, `clientId`, `requestId`, `contactMomentSummary`, `createdBy`) MUST remain unchanged
 
 ---
