@@ -497,7 +497,9 @@ the opened request, stamp kind, channel and direction server-side and stamp
 A ticket SHALL keep `agreement`, a summary of the SLA target that answers the
 customer (resolution first, then first response, then acknowledgement, else the
 first target with a due date): `kind`, `duration`, `progress` (whole percent,
-0 to 100), `paused` and `state`, updated on every save. It SHALL be empty
+0 to 100), `paused` and `state`, updated on every save. When the ticket has an
+`slaDeadline` the summary SHALL also hold `dueAt`, that moment, so the portal
+can say when the answer is due; it holds no actor. It SHALL be empty
 without an SLA policy or a dated target. The `clientRequests` collection SHALL
 project `agreement` and SHALL NOT project `slaStatus`.
 
@@ -508,6 +510,14 @@ project `agreement` and SHALL NOT project `slaStatus`.
 - **WHEN** it is paused because it waits on the customer and is saved
 - **THEN** its `agreement` is {kind resolution, duration P2D, progress 55, paused true, state on-track}
 - **AND** a contact of `org-1` reads that summary and never the policy id or breach events
+
+#### Scenario: The answer is due today
+@e2e exclude covered by TicketAgreementListenerTest::testTheSummaryNamesWhenTheAnswerIsDue (phpunit): a ticket with an slaDeadline stores it as agreement.dueAt, trimmed, and a ticket without one has no dueAt.
+
+- **GIVEN** a request ticket under a policy whose `slaDeadline` is today at 17:00
+- **WHEN** it is saved
+- **THEN** its `agreement` holds `dueAt` with today at 17:00
+- **AND** a ticket without an `slaDeadline` has no `dueAt` in its `agreement`
 
 #### Scenario: No policy applies
 @e2e exclude covered by TicketAgreementListenerTest::testLosingThePolicyClearsTheSummary (phpunit): a ticket without an SLA envelope is saved with an empty agreement.

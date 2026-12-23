@@ -1346,7 +1346,8 @@
 					"duration": "P2D",
 					"progress": 60,
 					"paused": true,
-					"state": "on-track"
+					"state": "on-track",
+					"dueAt": "{{datetime:1 11:20}}"
 				},
 				"statusChanges": [
 					{
@@ -1428,7 +1429,8 @@
 					"duration": "P2D",
 					"progress": 75,
 					"paused": false,
-					"state": "at-risk"
+					"state": "at-risk",
+					"dueAt": "{{datetime:1 14:30}}"
 				},
 				"statusChanges": [
 					{
@@ -1491,7 +1493,8 @@
 					"duration": "P2D",
 					"progress": 5,
 					"paused": false,
-					"state": "on-track"
+					"state": "on-track",
+					"dueAt": "{{datetime:0 12:55}}"
 				},
 				"statusChanges": [
 					{
@@ -1673,7 +1676,8 @@
 					"duration": "P5D",
 					"progress": 55,
 					"paused": true,
-					"state": "on-track"
+					"state": "on-track",
+					"dueAt": "{{datetime:3 10:15}}"
 				}
 			}
 		},
@@ -1745,7 +1749,8 @@
 					"duration": "P1D",
 					"progress": 70,
 					"paused": false,
-					"state": "met"
+					"state": "met",
+					"dueAt": "{{datetime:0 17:00}}"
 				}
 			}
 		},
@@ -1789,7 +1794,8 @@
 					"duration": "P1D",
 					"progress": 15,
 					"paused": false,
-					"state": "on-track"
+					"state": "on-track",
+					"dueAt": "{{datetime:1 12:00}}"
 				}
 			}
 		},
@@ -1846,7 +1852,8 @@
 					"duration": "PT4H",
 					"progress": 50,
 					"paused": true,
-					"state": "met"
+					"state": "met",
+					"dueAt": "{{datetime:1 14:02}}"
 				}
 			}
 		},
@@ -1891,7 +1898,8 @@
 					"duration": "PT4H",
 					"progress": 80,
 					"paused": false,
-					"state": "met"
+					"state": "met",
+					"dueAt": "{{datetime:0 17:00}}"
 				}
 			}
 		},
@@ -1936,7 +1944,8 @@
 					"duration": "PT4H",
 					"progress": 45,
 					"paused": false,
-					"state": "met"
+					"state": "met",
+					"dueAt": "{{datetime:2 11:00}}"
 				}
 			}
 		},
@@ -1981,7 +1990,8 @@
 					"duration": "PT4H",
 					"progress": 100,
 					"paused": false,
-					"state": "breached"
+					"state": "breached",
+					"dueAt": "{{datetime:4 16:20}}"
 				}
 			}
 		},
