@@ -225,6 +225,33 @@ trait PortalClientCollections {
 	];
 
 	/**
+	 * The contract fields a client reads.
+	 *
+	 * What the client's contract pages read (Mijn Conduction documents,
+	 * Mijn commonground.nu contract card). The owner, renewal lead,
+	 * predecessor, invoice reference and cancel reason are back-office
+	 * fields and stay server-side.
+	 *
+	 * @var list<string>
+	 */
+	private const CLIENT_CONTRACT_FIELDS = [
+		'contractNumber',
+		'title',
+		'status',
+		'lineItems',
+		'billingInterval',
+		'valuePerInterval',
+		'value',
+		'currency',
+		'startDate',
+		'endDate',
+		'autoRenew',
+		'noticePeriodDays',
+		'purchaseOrderNumber',
+		'processingAgreementSignedOn',
+	];
+
+	/**
 	 * The client-safe fields of a request ticket that leave the server.
 	 *
 	 * @return list<string> The projected field names.
@@ -280,26 +307,7 @@ trait PortalClientCollections {
 			'scopeClaim' => 'clientId',
 			'label' => 'Contracten',
 			'listable' => true,
-			// What the client's contract pages read (Mijn Conduction documents,
-			// Mijn commonground.nu contract card). The owner, renewal lead,
-			// predecessor, invoice reference and cancel reason are back-office
-			// fields and stay server-side.
-			'fields' => [
-				'contractNumber',
-				'title',
-				'status',
-				'lineItems',
-				'billingInterval',
-				'valuePerInterval',
-				'value',
-				'currency',
-				'startDate',
-				'endDate',
-				'autoRenew',
-				'noticePeriodDays',
-				'purchaseOrderNumber',
-				'processingAgreementSignedOn',
-			],
+			'fields' => self::CLIENT_CONTRACT_FIELDS,
 		];
 	}//end clientContractsCollection()
 
