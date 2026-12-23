@@ -289,6 +289,7 @@ booking surfaces SHALL hardcode EUR.
 - THEN the price shows as a GBP amount
 
 #### Scenario: Blast attribution follows the deal
+@e2e exclude covered by AttributionServiceTest::testAttributionCurrencyFollowsTheDealOrTheReportingCurrency (phpunit): with USD chosen in setup, a deal without a currency is attributed in USD, a deal with its own currency in that one (GBP), and the summary reads USD.
 
 - GIVEN setup chose USD and a won deal without a currency
 - WHEN a blast is linked to the deal

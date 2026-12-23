@@ -383,9 +383,10 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 The PipelineForm MUST allow administrators to configure property mappings that define which schemas participate in the pipeline and how objects are placed into columns.
 
 #### Scenario: Add a property mapping
+@e2e exclude covered by pipelineFormDialogFields.spec.js 'adds a row with a schema slug, a column property defaulting to stage and an optional totals property' (vitest): Add mapping appends a row with the three fields, the column property starts as stage and the totals property is empty and optional.
 - GIVEN the admin is editing a pipeline
 - WHEN they click "Add mapping"
-- THEN a new mapping row MUST appear with fields: Schema slug (text, placeholder "e.g. lead, request"), Column property (text, defaulting to "stage"), and Totals property (text, optional, placeholder "e.g. value")
+- THEN a new mapping row MUST appear with fields: Schema slug (text, placeholder "e.g. lead, request"), Column property (text, defaulting to "stage"), and Totals property (text, optional, placeholder "e.g. value (optional)")
 
 #### Scenario: Configure multiple schema mappings
 @e2e exclude covered by tests/vitest/pipelineAndCampaignForms.spec.js 'saves a lead mapping with its totals property and a request mapping without one' and tests/vitest/pipelineManagerRules.spec.js 'names the schemas, counts the stages and previews them in order' (vitest, run green locally; mutation-checked)

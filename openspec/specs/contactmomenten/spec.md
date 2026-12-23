@@ -94,6 +94,7 @@ The system MUST allow updating and deleting contactmomenten. Only the creating a
 - AND the modification timestamp MUST be updated
 
 #### Scenario: Delete a contactmoment
+@e2e exclude covered by ContactmomentServiceCoverageTest::testTheCreatorMayDelete (phpunit): the creating agent's delete removes the contactmoment object from its register and schema through ObjectService, and an admin may delete any (testAnAdminMayDeleteAnyContactmoment).
 
 - **WHEN** the agent who created a contactmoment deletes it
 - **THEN** the contactmoment MUST be removed from OpenRegister
