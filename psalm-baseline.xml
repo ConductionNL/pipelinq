@@ -1091,8 +1091,6 @@
   </file>
   <file src="lib/Service/AnalyticsService.php">
     <InvalidOperand>
-      <code><![CDATA[$buckets[$key] += (float)($lead['value'] ?? 0)]]></code>
-      <code><![CDATA[$buckets[$key] += 1]]></code>
       <code><![CDATA[$closed['wonCount'] * 100.0]]></code>
       <code><![CDATA[$closed['wonValue'] / $closed['wonCount']]]></code>
       <code><![CDATA[$part * 100.0]]></code>

@@ -478,36 +478,42 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 */
 	private function buildTimeBucketSeries(string $metric, string $period): array {
 		$leads = $this->findObjects(schemaKey: 'lead_schema');
-		$days = self::PERIOD_DAYS[$period];
 		$now = new DateTimeImmutable();
-		$start = $now->modify(sprintf('-%d days', $days));
-		$startTs = $start->getTimestamp();
-		$nowTs = $now->getTimestamp();
-
-		$bucketSize = $this->bucketSizeForPeriod(period: $period);
+		$window = [
+			$now->modify(sprintf('-%d days', self::PERIOD_DAYS[$period]))->getTimestamp(),
+			$now->getTimestamp(),
+			$this->bucketSizeForPeriod(period: $period),
+		];
 
 		$buckets = [];
 		foreach ($leads as $lead) {
 			$timestamp = $this->extractTimestamp(row: $lead, fields: ['createdAt', 'created', 'expectedCloseDate']);
-			$key = $this->bucketKey(timestamp: $timestamp, window: [$startTs, $nowTs, $bucketSize]);
+			$key = $this->bucketKey(timestamp: $timestamp, window: $window);
 			if ($key === null) {
 				continue;
 			}
 
-			if (isset($buckets[$key]) === false) {
-				$buckets[$key] = 0;
-			}
-
-			if ($metric === 'leads') {
-				$buckets[$key] += 1;
-				continue;
-			}
-
-			$buckets[$key] += (float)($lead['value'] ?? 0);
+			$buckets[$key] = ((float)($buckets[$key] ?? 0) + $this->bucketAmount(metric: $metric, lead: $lead));
 		}
 
 		return ['metric' => $metric, 'period' => $period, 'series' => self::bucketSeries(buckets: $buckets, metric: $metric)];
 	}//end buildTimeBucketSeries()
+
+	/**
+	 * What one lead adds to its time bucket: one for the leads metric, else its value.
+	 *
+	 * @param string               $metric The series metric.
+	 * @param array<string, mixed> $lead   The lead.
+	 *
+	 * @return float The amount.
+	 */
+	private function bucketAmount(string $metric, array $lead): float {
+		if ($metric === 'leads') {
+			return 1.0;
+		}
+
+		return (float)($lead['value'] ?? 0);
+	}//end bucketAmount()
 
 	/**
 	 * The buckets as a dated series in date order: whole counts for leads, cents for any other metric.
@@ -919,11 +925,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		$openPipelineValue = 0.0;
 		$openCount = 0;
 		$scoredOpenCount = 0;
-		foreach ($leads as $lead) {
-			if (((string)($lead['status'] ?? '')) !== 'open') {
-				continue;
-			}
-
+		foreach ($this->openLeads(leads: $leads) as $lead) {
 			$openCount++;
 			if (is_numeric($lead['qualificationScore'] ?? null) === true) {
 				$scoredOpenCount++;
@@ -943,6 +945,20 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			'scoredOpenCount' => $scoredOpenCount,
 		];
 	}//end aggregateOpenPipeline()
+
+	/**
+	 * The leads that are still open.
+	 *
+	 * @param array<int, array<string, mixed>> $leads The leads.
+	 *
+	 * @return array<int, array<string, mixed>> The open ones.
+	 */
+	private function openLeads(array $leads): array {
+		return array_filter(
+			$leads,
+			static fn (array $lead): bool => ((string)($lead['status'] ?? '')) === 'open'
+		);
+	}//end openLeads()
 
 	/**
 	 * The open pipeline over what is still to come in against the pipeline
