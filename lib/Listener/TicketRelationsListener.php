@@ -138,18 +138,7 @@ class TicketRelationsListener extends TicketSaveListener {
 	protected function record(ObjectSave $save): void {
 		$ticket      = $save->object;
 		$environment = $this->clientEnvironment(ticket: $ticket);
-		$relations   = [];
-		foreach ([$this->environmentRelation(ticket: $ticket, environment: $environment), $this->agreementRelation(ticket: $ticket)] as $found) {
-			if ($found !== null) {
-				$relations[] = $found;
-			}
-		}
-
-		$fields = [];
-		$stored = $ticket[self::FIELD] ?? [];
-		if (is_array($stored) === false || array_values($stored) !== $relations) {
-			$fields[self::FIELD] = $relations;
-		}
+		$fields      = $this->changedRelations(ticket: $ticket, environment: $environment);
 
 		$appName = $this->appName(ticket: $ticket, environment: $environment);
 		if ($appName !== $this->text(value: ($ticket[self::APP_FIELD] ?? null))) {
@@ -160,6 +149,30 @@ class TicketRelationsListener extends TicketSaveListener {
 			$save->merge(fields: $fields);
 		}
 	}//end record()
+
+	/**
+	 * The relations as a field to write, or nothing when the ticket already holds them.
+	 *
+	 * @param array<string, mixed>      $ticket      The ticket as it will be saved.
+	 * @param array<string, mixed>|null $environment The ticket's environment, null without one of its client.
+	 *
+	 * @return array<string, list<array{kind: string, title: string, detail: string}>> The field, or [].
+	 */
+	private function changedRelations(array $ticket, ?array $environment): array {
+		$relations = array_values(
+			array_filter(
+				[$this->environmentRelation(ticket: $ticket, environment: $environment), $this->agreementRelation(ticket: $ticket)],
+				static fn (?array $found): bool => $found !== null
+			)
+		);
+
+		$stored = $ticket[self::FIELD] ?? [];
+		if (is_array($stored) === true && array_values($stored) === $relations) {
+			return [];
+		}
+
+		return [self::FIELD => $relations];
+	}//end changedRelations()
 
 	/**
 	 * The environment relation, or null without an environment of the ticket's client.
