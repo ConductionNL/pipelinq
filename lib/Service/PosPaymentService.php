@@ -651,9 +651,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 			throw new OCSBadRequestException('No payment session to capture');
 		}
 
-		$provider = $this->getPaymentProvider(name: $providerName);
-		$result = $provider->capture(sessionId: $sessionId);
-
+		$result = $this->getPaymentProvider(name: $providerName)->capture(sessionId: $sessionId);
 		if ($result['status'] === 'failed') {
 			return [
 				'transaction' => $transaction,
@@ -661,6 +659,18 @@ class PosPaymentService implements PosPaymentServiceInterface {
 			];
 		}
 
+		return $this->settleCaptured(transactionId: $transactionId, result: $result);
+	}//end capturePayment()
+
+	/**
+	 * Store the captured payment status on the transaction and announce a settlement.
+	 *
+	 * @param string               $transactionId The transaction id.
+	 * @param array<string, mixed> $result        The provider's capture result.
+	 *
+	 * @return array<string, mixed> The updated transaction and the payment.
+	 */
+	private function settleCaptured(string $transactionId, array $result): array {
 		$newStatus = $result['status'];
 		$updated = $this->saveTransaction(
 			id: $transactionId,
@@ -675,7 +685,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 			'transaction' => $updated,
 			'payment' => $result,
 		];
-	}//end capturePayment()
+	}//end settleCaptured()
 
 	/**
 	 * Refund a settled (or captured) payment — manager only.
@@ -1196,28 +1206,39 @@ class PosPaymentService implements PosPaymentServiceInterface {
 		}
 
 		foreach (self::SENSITIVE_FIELDS as $field) {
-			$encrypted = $this->readString(setting: $this->settingKey(name: $name, key: $field), default: '');
-			if ($encrypted === '') {
-				$out[$field] = '';
-				continue;
-			}
-
-			try {
-				$out[$field] = $this->crypto->decrypt($encrypted);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'Pipelinq POS payment: failed to decrypt credential',
-					[
-						'provider' => $name,
-						'field' => $field,
-					]
-				);
-				$out[$field] = '';
-			}//end try
+			$out[$field] = $this->decryptedSetting(name: $name, field: $field);
 		}
 
 		return $out;
 	}//end resolveDecryptedCredentials()
+
+	/**
+	 * One stored credential decrypted; '' when it is not stored or cannot be decrypted.
+	 *
+	 * @param string $name  The provider name.
+	 * @param string $field The sensitive field.
+	 *
+	 * @return string The credential.
+	 */
+	private function decryptedSetting(string $name, string $field): string {
+		$encrypted = $this->readString(setting: $this->settingKey(name: $name, key: $field), default: '');
+		if ($encrypted === '') {
+			return '';
+		}
+
+		try {
+			return $this->crypto->decrypt($encrypted);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Pipelinq POS payment: failed to decrypt credential',
+				[
+					'provider' => $name,
+					'field' => $field,
+				]
+			);
+			return '';
+		}
+	}//end decryptedSetting()
 
 	/**
 	 * Human-readable display name for a provider.
