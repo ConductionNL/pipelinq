@@ -97,7 +97,9 @@ class SearchQueryDailyStore {
 		$existingId = $this->findExistingId(objectService: $objectService, filters: (['register' => $register, 'schema' => $schema] + $identity));
 		$payload = ($identity + $row + ['source' => 'gsc', 'importedAt' => $importedAt]);
 
-		return $this->save(objectService: $objectService, payload: $payload, target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $existingId);
+		$target = new ObjectFindTarget(register: $register, schema: $schema);
+
+		return $this->save(objectService: $objectService, payload: $payload, target: $target, uuid: $existingId);
 	}//end upsert()
 
 	/**
