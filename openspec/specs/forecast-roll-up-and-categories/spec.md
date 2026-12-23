@@ -447,7 +447,6 @@ The forecast view displays quota, closed_won, commit, gap-to-close, and a stacke
   - Label: "125K of 150K on track (83%)"
 
 #### Scenario: Projected attainment calculation (REQ-FRC-008-03)
-@e2e exclude covered by QuotaServiceTest::testAProjectionAboveTheThresholdRaisesNoWarning (phpunit): 50K + 75K + 0.5 x 25K projects 137.5K, 91.7% of the 150K quota, and isAtRisk answers false.
 
 - GIVEN:
   - Closed won: €50K
@@ -471,14 +470,12 @@ The forecast view displays quota, closed_won, commit, gap-to-close, and a stacke
   - Icon: exclamation mark
 
 #### Scenario: No warning if quota exceeded (REQ-FRC-008-05)
-@e2e exclude covered by QuotaServiceTest::testNoWarningWhenQuotaExceeded (phpunit): a projection of 160K against a 150K quota with 20 days left is not at risk.
 
 - GIVEN projected attainment = €160K (above quota)
 - WHEN the forecast view is rendered
 - THEN NO warning MUST appear (even if days remaining < 30)
 
 #### Scenario: No warning if days remaining >= 30 (REQ-FRC-008-06)
-@e2e exclude covered by QuotaServiceTest::testNoWarningWhenAmpleTime (phpunit): a projection of 130K against a 150K quota with 35 days left is not at risk.
 
 - GIVEN projected attainment = €130K (below 90%)
 - AND days remaining = 35 (above 30-day threshold)
