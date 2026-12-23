@@ -248,34 +248,61 @@ class BookingLinkConfirmation {
 		$message = $this->mailer->createMessage();
 		$message->setTo([$ownerEmail => $ownerName]);
 		$message->setSubject($l10n->t('%s cancelled the appointment booked through your link', [$name]));
-		$message->setPlainBody(
-			implode(
-				"\n",
-				[
-					$l10n->t('%s cancelled the appointment booked through your booking link.', [$name]),
-					'',
-					...$this->details(owner: $owner, l10n: $l10n, booking: $booking),
-					'',
-					$l10n->t('The appointment is still in your calendar: remove it from your calendar.'),
-				]
-			)
-		);
-		$uid = trim((string)($booking['uid'] ?? ''));
-		if ($uid !== '') {
-			$ics = self::cancellationIcs(
-				event: [
-					'uid' => $uid,
-					'start' => new DateTimeImmutable((string)$booking['start']),
-					'end' => new DateTimeImmutable((string)$booking['end']),
-					'summary' => $l10n->t('Meeting with %s', [$name]),
-				],
-				stamp: $stamp
-			);
-			$message->attach($this->mailer->createAttachment($ics, self::CANCELLATION, 'text/calendar; method=CANCEL'));
-		}
+		$message->setPlainBody($this->cancellationBody(owner: $owner, l10n: $l10n, booking: $booking));
+		$this->attachCancellation(message: $message, l10n: $l10n, booking: $booking, stamp: $stamp);
 
 		return $this->send(message: $message, to: 'owner');
 	}//end cancelled()
+
+	/**
+	 * The plain-text body of the cancellation mail to the owner.
+	 *
+	 * @param string               $owner   The owner's user id.
+	 * @param IL10N                $l10n    The owner's translations.
+	 * @param array<string, mixed> $booking The booking.
+	 *
+	 * @return string The body.
+	 */
+	private function cancellationBody(string $owner, IL10N $l10n, array $booking): string {
+		return implode(
+			"\n",
+			[
+				$l10n->t('%s cancelled the appointment booked through your booking link.', [(string)$booking['name']]),
+				'',
+				...$this->details(owner: $owner, l10n: $l10n, booking: $booking),
+				'',
+				$l10n->t('The appointment is still in your calendar: remove it from your calendar.'),
+			]
+		);
+	}//end cancellationBody()
+
+	/**
+	 * Attach the iCalendar METHOD:CANCEL to the message when the booking has an event uid.
+	 *
+	 * @param IMessage             $message The message.
+	 * @param IL10N                $l10n    The owner's translations.
+	 * @param array<string, mixed> $booking The booking.
+	 * @param DateTimeImmutable    $stamp   The moment of cancelling.
+	 *
+	 * @return void
+	 */
+	private function attachCancellation(IMessage $message, IL10N $l10n, array $booking, DateTimeImmutable $stamp): void {
+		$uid = trim((string)($booking['uid'] ?? ''));
+		if ($uid === '') {
+			return;
+		}
+
+		$ics = self::cancellationIcs(
+			event: [
+				'uid' => $uid,
+				'start' => new DateTimeImmutable((string)$booking['start']),
+				'end' => new DateTimeImmutable((string)$booking['end']),
+				'summary' => $l10n->t('Meeting with %s', [(string)$booking['name']]),
+			],
+			stamp: $stamp
+		);
+		$message->attach($this->mailer->createAttachment($ics, self::CANCELLATION, 'text/calendar; method=CANCEL'));
+	}//end attachCancellation()
 
 	/**
 	 * The iCalendar METHOD:CANCEL for one event.

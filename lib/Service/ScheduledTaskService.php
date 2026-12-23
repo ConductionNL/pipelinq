@@ -458,14 +458,32 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 			return [];
 		}
 
+		$items = $this->overdueItems(location: [$registerId, $schemaId]);
+
+		$normalised = [];
+		foreach ($items as $item) {
+			$normalised[] = $this->normalizeToArray(object: $item);
+		}
+
+		return $normalised;
+	}//end getOverdueTasks()
+
+	/**
+	 * The open or in-progress tasks whose deadline has passed, oldest deadline first; none when the read fails.
+	 *
+	 * @param array{0: string, 1: string} $location The register and schema ids.
+	 *
+	 * @return iterable<mixed> The tasks as the store returns them.
+	 */
+	private function overdueItems(array $location): iterable {
 		$now = new DateTimeImmutable('now');
 
 		try {
-			$items = $this->store->objects()->findAll(
+			return $this->store->objects()->findAll(
 				[
 					'filters' => [
-						'register' => $registerId,
-						'schema' => $schemaId,
+						'register' => $location[0],
+						'schema' => $location[1],
 						'status' => ['open', 'in_progress'],
 						'deadline' => [
 							'<' => $now->format(DateTimeInterface::ATOM),
@@ -482,14 +500,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 			);
 			return [];
 		}//end try
-
-		$normalised = [];
-		foreach ($items as $item) {
-			$normalised[] = $this->normalizeToArray(object: $item);
-		}
-
-		return $normalised;
-	}//end getOverdueTasks()
+	}//end overdueItems()
 
 	/**
 	 * Find open tasks with a deadline inside the next `$windowMinutes`.
