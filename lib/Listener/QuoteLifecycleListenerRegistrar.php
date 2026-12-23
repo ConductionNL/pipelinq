@@ -51,8 +51,6 @@ class QuoteLifecycleListenerRegistrar {
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: QuoteRecallListener::class);
 		// A quote the client accepted sets its lead's value to the quote subtotal (product-catalog-quoting, Accept quote updates lead).
 		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: QuoteAcceptedLeadValueListener::class);
-		// A quote the client accepted is the contract: it makes the salesContract once (contract-flow).
-		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: QuoteAcceptedContractListener::class);
 		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: QuoteNotificationListener::class);
 		// A quote sent to the client is dated: sent today, expiring after the admin's quote days (product-catalog-quoting, Send quote to client).
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: QuoteSendDatesListener::class);
