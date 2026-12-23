@@ -435,5 +435,9 @@ class ConductionExampleSetTest extends TestCase {
 		);
 		$this->assertSame(expected: '{{datetime:-1 16:12}}', actual: end($byRef['T-2026-0871']['portalAnswers'])['createdAt']);
 		$this->assertSame(expected: '{{datetime:-1 16:12}}', actual: end($byRef['T-2026-0871']['statusChanges'])['at']);
+		$this->assertSame(
+			expected: [['name' => '{{cast:jules.displayName}}', 'at' => '{{datetime:-3 11:34}}']],
+			actual: $byRef['T-2026-0871']['assignments']
+		);
 	}//end testOpenTicketsCarryTheirStatusHistory()
 }//end class

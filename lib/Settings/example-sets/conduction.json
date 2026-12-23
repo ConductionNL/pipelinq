@@ -1361,6 +1361,12 @@
 						"status": "awaiting_customer",
 						"at": "{{datetime:-1 16:12}}"
 					}
+				],
+				"assignments": [
+					{
+						"name": "{{cast:jules.displayName}}",
+						"at": "{{datetime:-3 11:34}}"
+					}
 				]
 			}
 		},
