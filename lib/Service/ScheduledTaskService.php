@@ -717,10 +717,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 		$deadline = $due['deadline'];
 		$expiryCut = $due['expiryCut'];
 		$timestamp = $due['now']->format(DateTimeInterface::ATOM);
-		$attempts = $task['attempts'] ?? [];
-		if (is_array($attempts) === false) {
-			$attempts = [];
-		}
+		$attempts = self::attemptsOf(task: $task);
 
 		if ($deadline < $expiryCut) {
 			$task['status'] = 'expired';
@@ -746,6 +743,22 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 
 		return $task;
 	}//end applyDeadlineTransition()
+
+	/**
+	 * The attempts already logged on a task, [] when the field is missing or not a list.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 *
+	 * @return array<int, mixed> The attempts.
+	 */
+	private static function attemptsOf(array $task): array {
+		$attempts = ($task['attempts'] ?? []);
+		if (is_array($attempts) === false) {
+			return [];
+		}
+
+		return $attempts;
+	}//end attemptsOf()
 
 	/**
 	 * Persist a processed task, logging and swallowing save failures.
