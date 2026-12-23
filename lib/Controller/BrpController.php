@@ -291,27 +291,47 @@ class BrpController extends Controller {
 			$basis = $purposeBinding;
 		}
 
+		return new LookupQuery(
+			rawBsn: (string)$this->request->getParam('bsn', ''),
+			reason: $this->lookupReason(purposeBinding: $purposeBinding),
+			basis: $basis,
+			links: $this->lookupLinks(),
+		);
+	}//end lookupQuery()
+
+	/**
+	 * The reason for the lookup, from the request body.
+	 *
+	 * @param string $purposeBinding The purpose the lookup is bound to.
+	 *
+	 * @return LookupReason
+	 */
+	private function lookupReason(string $purposeBinding): LookupReason {
 		$linkedRequest = (string)$this->request->getParam('linkedRequest', '');
 		if ($linkedRequest === '') {
 			$linkedRequest = null;
 		}
 
-		return new LookupQuery(
-			rawBsn: (string)$this->request->getParam('bsn', ''),
-			reason: new LookupReason(
-				verzoekreden: trim((string)$this->request->getParam('verzoekreden', '')),
-				purposeBinding: $purposeBinding,
-				linkedRequest: $linkedRequest,
-				vogScreening: (bool)$this->request->getParam('vogScreening', false),
-			),
-			basis: $basis,
-			links: new LookupLinks(
-				contactId: (string)$this->request->getParam('gekoppeldContact', ''),
-				clientId: (string)$this->request->getParam('verifiedClient', ''),
-				identityCheck: trim((string)$this->request->getParam('identityCheck', '')),
-			),
+		return new LookupReason(
+			verzoekreden: trim((string)$this->request->getParam('verzoekreden', '')),
+			purposeBinding: $purposeBinding,
+			linkedRequest: $linkedRequest,
+			vogScreening: (bool)$this->request->getParam('vogScreening', false),
 		);
-	}//end lookupQuery()
+	}//end lookupReason()
+
+	/**
+	 * The records the lookup is linked to, from the request body.
+	 *
+	 * @return LookupLinks
+	 */
+	private function lookupLinks(): LookupLinks {
+		return new LookupLinks(
+			contactId: (string)$this->request->getParam('gekoppeldContact', ''),
+			clientId: (string)$this->request->getParam('verifiedClient', ''),
+			identityCheck: trim((string)$this->request->getParam('identityCheck', '')),
+		);
+	}//end lookupLinks()
 
 	/**
 	 * Refuse a lookup by a user without a BRP role, and audit the refusal.

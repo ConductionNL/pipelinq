@@ -478,13 +478,31 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 */
 	private function buildTimeBucketSeries(string $metric, string $period): array {
 		$leads = $this->findObjects(schemaKey: 'lead_schema');
+		$days = self::PERIOD_DAYS[$period];
 		$now = new DateTimeImmutable();
-		$window = [
-			$now->modify(sprintf('-%d days', self::PERIOD_DAYS[$period]))->getTimestamp(),
-			$now->getTimestamp(),
-			$this->bucketSizeForPeriod(period: $period),
-		];
+		$start = $now->modify(sprintf('-%d days', $days));
+		$startTs = $start->getTimestamp();
+		$nowTs = $now->getTimestamp();
 
+		$buckets = $this->leadBuckets(
+			leads: $leads,
+			metric: $metric,
+			window: [$startTs, $nowTs, $this->bucketSizeForPeriod(period: $period)]
+		);
+
+		return ['metric' => $metric, 'period' => $period, 'series' => self::bucketSeries(buckets: $buckets, metric: $metric)];
+	}//end buildTimeBucketSeries()
+
+	/**
+	 * The leads' counts or values summed per time bucket.
+	 *
+	 * @param array<int, array<string, mixed>> $leads  The lead rows.
+	 * @param string                           $metric `leads` counts, any other metric sums the lead value.
+	 * @param array{0: int, 1: int, 2: int}    $window Window start and end timestamps and the bucket size in seconds.
+	 *
+	 * @return array<string, int|float> The totals by bucket key.
+	 */
+	private function leadBuckets(array $leads, string $metric, array $window): array {
 		$buckets = [];
 		foreach ($leads as $lead) {
 			$timestamp = $this->extractTimestamp(row: $lead, fields: ['createdAt', 'created', 'expectedCloseDate']);
@@ -493,27 +511,20 @@ class AnalyticsService implements AnalyticsServiceInterface {
 				continue;
 			}
 
-			$buckets[$key] = ((float)($buckets[$key] ?? 0) + $this->bucketAmount(metric: $metric, lead: $lead));
+			if (isset($buckets[$key]) === false) {
+				$buckets[$key] = 0;
+			}
+
+			if ($metric === 'leads') {
+				$buckets[$key] += 1;
+				continue;
+			}
+
+			$buckets[$key] += (float)($lead['value'] ?? 0);
 		}
 
-		return ['metric' => $metric, 'period' => $period, 'series' => self::bucketSeries(buckets: $buckets, metric: $metric)];
-	}//end buildTimeBucketSeries()
-
-	/**
-	 * What one lead adds to its time bucket: one for the leads metric, else its value.
-	 *
-	 * @param string               $metric The series metric.
-	 * @param array<string, mixed> $lead   The lead.
-	 *
-	 * @return float The amount.
-	 */
-	private function bucketAmount(string $metric, array $lead): float {
-		if ($metric === 'leads') {
-			return 1.0;
-		}
-
-		return (float)($lead['value'] ?? 0);
-	}//end bucketAmount()
+		return $buckets;
+	}//end leadBuckets()
 
 	/**
 	 * The buckets as a dated series in date order: whole counts for leads, cents for any other metric.
@@ -925,7 +936,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		$openPipelineValue = 0.0;
 		$openCount = 0;
 		$scoredOpenCount = 0;
-		foreach ($this->openLeads(leads: $leads) as $lead) {
+		foreach (self::openLeads(leads: $leads) as $lead) {
 			$openCount++;
 			if (is_numeric($lead['qualificationScore'] ?? null) === true) {
 				$scoredOpenCount++;
@@ -949,15 +960,12 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	/**
 	 * The leads that are still open.
 	 *
-	 * @param array<int, array<string, mixed>> $leads The leads.
+	 * @param array<int, array<string, mixed>> $leads The lead rows.
 	 *
-	 * @return array<int, array<string, mixed>> The open ones.
+	 * @return array<int, array<string, mixed>> The open leads.
 	 */
-	private function openLeads(array $leads): array {
-		return array_filter(
-			$leads,
-			static fn (array $lead): bool => ((string)($lead['status'] ?? '')) === 'open'
-		);
+	private static function openLeads(array $leads): array {
+		return array_filter($leads, static fn (mixed $lead): bool => ((string)($lead['status'] ?? '')) === 'open');
 	}//end openLeads()
 
 	/**

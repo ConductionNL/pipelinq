@@ -214,9 +214,7 @@ class EventReminderService implements EventReminderServiceInterface
         }
 
         $title = (string) ($event['title'] ?? '');
-        $when  = $this->when(event: $event);
-        $where = trim((string) ($event['venue'] ?? ''));
-        $body  = $this->l10n->t('You are registered for %1$s on %2$s at %3$s. We look forward to seeing you.', [$title, $when, $where]);
+        $body  = $this->reminderBody(event: $event, title: $title);
 
         return $this->deliver(address: $address, title: $title, body: $body);
 
@@ -250,6 +248,23 @@ class EventReminderService implements EventReminderServiceInterface
         }
 
     }//end deliver()
+
+    /**
+     * The reminder text: the event, when and where.
+     *
+     * @param array<string, mixed> $event The event.
+     * @param string               $title The event's title.
+     *
+     * @return string The plain-text body.
+     */
+    private function reminderBody(array $event, string $title): string
+    {
+        $when  = $this->when(event: $event);
+        $where = trim((string) ($event['venue'] ?? ''));
+
+        return $this->l10n->t('You are registered for %1$s on %2$s at %3$s. We look forward to seeing you.', [$title, $when, $where]);
+
+    }//end reminderBody()
 
     /**
      * The event's start in the user's language, or '' without one.

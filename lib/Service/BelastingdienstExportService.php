@@ -254,11 +254,11 @@ class BelastingdienstExportService {
 	}//end exportAsJson()
 
 	/**
-	 * The metadata block of the JSON export.
+	 * The export's metadata block, from its manifest.
 	 *
 	 * @param array<string, mixed> $manifest The export manifest.
 	 *
-	 * @return array<string, mixed> The block.
+	 * @return array<string, mixed> The metadata.
 	 */
 	private function exportMetadata(array $manifest): array {
 		return [

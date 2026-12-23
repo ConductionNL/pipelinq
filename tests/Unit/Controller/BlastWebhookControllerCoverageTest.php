@@ -145,6 +145,32 @@ class BlastWebhookControllerCoverageTest extends TestCase {
 		$this->assertSame('subscriptionchange', $this->enqueued[1][1]['eventType']);
 	}
 
+	public function testEachProviderMapsItsEventNamesAndDatesToOurs(): void {
+		$this->captureEnqueues();
+		$this->controller('[{"event":"hard_bounce","time":1},{"event":"spam"},{"event":"unsubscribed"}]', 'brevo')->brevo();
+		$this->controller('[{"event":"sent","time":86400},{"event":"unsub","time":"2026-01-02T03:04:05Z"}]', 'mailjet')->mailjet();
+		$this->controller('{"event-data":{"event":"failed","timestamp":1500000000.5}}', 'mailgun')->mailgun();
+		$this->controller('{"event-data":{"event":"complained"}}', 'mailgun')->mailgun();
+		$this->controller('{"RecordType":"SpamComplaint"}', 'postmark')->postmark();
+		$this->controller('{"RecordType":"Delivery"}', 'postmark')->postmark();
+
+		$seen = array_map(static fn (array $e): array => [$e[0], $e[1]['eventType'], $e[1]['timestamp']], $this->enqueued);
+		$this->assertSame(
+			[
+				['brevo', 'bounce', ''],
+				['brevo', 'complaint', ''],
+				['brevo', 'unsubscribe', ''],
+				['mailjet', 'delivered', '1970-01-02T00:00:00Z'],
+				['mailjet', 'unsubscribe', '2026-01-02T03:04:05Z'],
+				['mailgun', 'bounce', '2017-07-14T02:40:00Z'],
+				['mailgun', 'complaint', ''],
+				['postmark', 'complaint', ''],
+				['postmark', 'delivered', ''],
+			],
+			$seen
+		);
+	}
+
 	public function testSesEnvelopeWithUndecodableMessageIsNormalisedAsIs(): void {
 		$this->captureEnqueues();
 		$response = $this->controller('{"Message":"not json","eventType":"Bounce"}', 'ses')->ses();

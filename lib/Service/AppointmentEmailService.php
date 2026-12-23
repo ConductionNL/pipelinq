@@ -187,21 +187,12 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 			return false;
 		}
 
-		$startLocal = $this->formatLocal(iso: (string)($context['booking']['startAt'] ?? ''), pattern: 'd-m-Y H:i');
-		$subject = $this->l10n->t(
-			'Uw afspraak is bevestigd: %1$s, %2$s',
-			[(string)($context['service']['name'] ?? ''), $startLocal]
-		);
-
 		$decision = $this->askIntegriq(context: $context);
 		if ($decision['send'] === false) {
 			return false;
 		}
 
-		$body = $this->unsubscribeMail->appendLine(body: $this->composeConfirmationBody(context: $context), unsubscribe: $decision['unsubscribe']);
-		$ics = $this->buildIcs(context: $context);
-
-		$mail = new AppointmentMail(recipient: (string)$context['recipientEmail'], subject: $subject, body: $body, icsContent: $ics);
+		$mail = $this->confirmationMail(context: $context, unsubscribe: $decision['unsubscribe']);
 		$accepted = $this->dispatch(mail: $mail, unsubscribe: $decision['unsubscribe']);
 		if ($accepted === true) {
 			$this->stamp(bookingId: $bookingId, field: 'confirmationSentAt');
@@ -209,6 +200,30 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 
 		return $accepted;
 	}//end sendConfirmation()
+
+	/**
+	 * The confirmation mail of a booking: subject with the service and local start, body and calendar file.
+	 *
+	 * @param array<string, mixed> $context     The booking context.
+	 * @param array<string, mixed>|null $unsubscribe Integriq's unsubscribe material.
+	 *
+	 * @return AppointmentMail The mail.
+	 */
+	private function confirmationMail(array $context, ?array $unsubscribe): AppointmentMail {
+		$startLocal = $this->formatLocal(iso: (string)($context['booking']['startAt'] ?? ''), pattern: 'd-m-Y H:i');
+		$subject = $this->l10n->t(
+			'Uw afspraak is bevestigd: %1$s, %2$s',
+			[(string)($context['service']['name'] ?? ''), $startLocal]
+		);
+		$body = $this->unsubscribeMail->appendLine(body: $this->composeConfirmationBody(context: $context), unsubscribe: $unsubscribe);
+
+		return new AppointmentMail(
+			recipient: (string)$context['recipientEmail'],
+			subject: $subject,
+			body: $body,
+			icsContent: $this->buildIcs(context: $context)
+		);
+	}//end confirmationMail()
 
 	/**
 	 * Send the 24-hour reminder for a booking (called by ReminderDispatchJob).

@@ -458,22 +458,9 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 			return [];
 		}
 
-		$now = new DateTimeImmutable('now');
-
 		try {
 			$items = $this->store->objects()->findAll(
-				[
-					'filters' => [
-						'register' => $registerId,
-						'schema' => $schemaId,
-						'status' => ['open', 'in_progress'],
-						'deadline' => [
-							'<' => $now->format(DateTimeInterface::ATOM),
-						],
-					],
-					'limit' => 100,
-					'order' => ['deadline' => 'ASC'],
-				]
+				$this->overdueQuery(registerId: $registerId, schemaId: $schemaId)
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(
@@ -490,6 +477,33 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 
 		return $normalised;
 	}//end getOverdueTasks()
+
+	/**
+	 * The store query for open tasks whose deadline has passed, oldest first.
+	 *
+	 * @param string $registerId The tasks register.
+	 * @param string $schemaId   The tasks schema.
+	 *
+	 * @return array<string, mixed> The findAll query.
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
+	 */
+	private function overdueQuery(string $registerId, string $schemaId): array {
+		$now = new DateTimeImmutable('now');
+
+		return [
+			'filters' => [
+				'register' => $registerId,
+				'schema' => $schemaId,
+				'status' => ['open', 'in_progress'],
+				'deadline' => [
+					'<' => $now->format(DateTimeInterface::ATOM),
+				],
+			],
+			'limit' => 100,
+			'order' => ['deadline' => 'ASC'],
+		];
+	}//end overdueQuery()
 
 	/**
 	 * Find open tasks with a deadline inside the next `$windowMinutes`.
