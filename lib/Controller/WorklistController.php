@@ -29,7 +29,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use DateTimeImmutable;
 use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Service\Worklist\WeekStats;
 use OCA\Pipelinq\Service\WorklistService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -54,12 +56,14 @@ class WorklistController extends Controller {
 	 * @param WorklistService $worklistService Worklist union service.
 	 * @param IUserSession $userSession Active user session.
 	 * @param LoggerInterface $logger Logger.
+	 * @param WeekStats $weekStats The week figures of My work.
 	 */
 	public function __construct(
 		IRequest $request,
 		private WorklistService $worklistService,
 		private IUserSession $userSession,
 		private LoggerInterface $logger,
+		private WeekStats $weekStats,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
@@ -180,6 +184,33 @@ class WorklistController extends Controller {
 			return new JSONResponse(['message' => 'Worklist unavailable'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end summary()
+
+	/**
+	 * GET /api/worklist/week-stats: the session user's figures for My work's
+	 * "Your week so far" card (answered, within the deadline, average answer
+	 * time, converted to a case), with the note under each tile.
+	 *
+	 * @return JSONResponse The figures, or an error envelope.
+	 *
+	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-kpi-summary-tiles-on-my-work-req-mw-090
+	 */
+	#[NoAdminRequired]
+	public function weekStats(): JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		try {
+			return new JSONResponse($this->weekStats->forUser(userId: $user->getUID(), now: new DateTimeImmutable()));
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[WorklistController] week stats failed',
+				context: ['error' => $e->getMessage()]
+			);
+			return new JSONResponse(['message' => 'Worklist unavailable'], Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+	}//end weekStats()
 
 	/**
 	 * The items as CSV: kind, title, priority, due date, list.

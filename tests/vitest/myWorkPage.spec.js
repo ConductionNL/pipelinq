@@ -132,9 +132,22 @@ describe('the My work page', () => {
 		expect(week.type).toBe('stats-block')
 		expect(week.content.layout).toBe('grid')
 		for (const stat of week.content.stats) {
-			expect(stat.source.filter.assignee, stat.label).toBe('@me')
+			expect(stat.endpointSource.url, stat.label).toBe('/apps/pipelinq/api/worklist/week-stats')
 		}
-		expect(week.content.stats.map((s) => s.source.kind)).toContain('elapsed')
+	})
+
+	// REQ-MW-090: the four tiles of PqMijnWerk, each with its note.
+	it('shows the four week tiles with their notes, whatever the type filter', () => {
+		const week = widget('my-week')
+		expect(week.content.stats.map((s) => [s.label, s.valueField, s.caption])).toEqual([
+			['Answered', 'answered', '{notes.answered}'],
+			['Within the deadline', 'withinDeadline', '{notes.withinDeadline}'],
+			['Average answer time', 'averageAnswerDays', 'agreement: 2 working days'],
+			['Turned into a case', 'converted', '{notes.converted}'],
+		])
+		expect(week.content.stats[1].format.style).toBe('percent')
+		// The week describes the week, not the list: no lens hides it.
+		expect(week.visibleWhen).toBeUndefined()
 	})
 
 	it('says what each list shows when it is empty, and labels the channel', () => {

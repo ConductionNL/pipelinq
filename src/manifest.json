@@ -9738,40 +9738,34 @@
 						"type": "stats-block",
 						"title": "Your week so far",
 						"showTitle": true,
-						"visibleWhen": {
-							"workspace": "lens",
-							"op": "in",
-							"value": [
-								"all",
-								"tickets"
-							]
-						},
+						"_note": "REQ-MW-090: the session user's own tickets closed this calendar week (Monday on), from GET /api/worklist/week-stats. Always shown: a type filter narrows the list, not the week. The notes come with the figures (answered today, the team's share within the deadline, where converted tickets went); an average or share with nothing to measure is null and shows a dash.",
 						"content": {
 							"layout": "grid",
 							"columns": 2,
 							"stats": [
 								{
 									"label": "Answered",
-									"caption": "this week",
+									"caption": "{notes.answered}",
 									"format": {
 										"style": "number",
 										"decimals": 0
 									},
-									"source": {
-										"register": "pipelinq",
-										"schema": "ticket",
-										"metric": "count",
-										"filter": {
-											"assignee": "@me",
-											"status": {
-												"in": [
-													"resolved",
-													"completed"
-												]
-											},
-											"resolvedAt[gte]": "@today-7d"
-										}
-									}
+									"endpointSource": {
+										"url": "/apps/pipelinq/api/worklist/week-stats"
+									},
+									"valueField": "answered"
+								},
+								{
+									"label": "Within the deadline",
+									"caption": "{notes.withinDeadline}",
+									"format": {
+										"style": "percent",
+										"decimals": 0
+									},
+									"endpointSource": {
+										"url": "/apps/pipelinq/api/worklist/week-stats"
+									},
+									"valueField": "withinDeadline"
 								},
 								{
 									"label": "Average answer time",
@@ -9781,42 +9775,22 @@
 										"decimals": 1,
 										"suffix": " days"
 									},
-									"source": {
-										"kind": "elapsed",
-										"register": "pipelinq",
-										"schema": "ticket",
-										"from": "occurredAt",
-										"to": "resolvedAt",
-										"unit": "days",
-										"filter": {
-											"assignee": "@me",
-											"status": {
-												"in": [
-													"resolved",
-													"completed"
-												]
-											},
-											"resolvedAt[gte]": "@today-30d"
-										}
-									}
+									"endpointSource": {
+										"url": "/apps/pipelinq/api/worklist/week-stats"
+									},
+									"valueField": "averageAnswerDays"
 								},
 								{
 									"label": "Turned into a case",
-									"caption": "converted in 7 days",
+									"caption": "{notes.converted}",
 									"format": {
 										"style": "number",
 										"decimals": 0
 									},
-									"source": {
-										"register": "pipelinq",
-										"schema": "ticket",
-										"metric": "count",
-										"filter": {
-											"assignee": "@me",
-											"status": "converted",
-											"resolvedAt[gte]": "@today-7d"
-										}
-									}
+									"endpointSource": {
+										"url": "/apps/pipelinq/api/worklist/week-stats"
+									},
+									"valueField": "converted"
 								}
 							]
 						}

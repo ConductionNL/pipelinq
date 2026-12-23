@@ -4180,12 +4180,12 @@
 			"odoo-crm": "unknown",
 			"kiss": "unknown",
 			"provider": "pipelinq",
-			"providerHow": "read in src/views/MyWork.vue and openspec/changes/my-work-roadmap",
+			"providerHow": "read in src/manifest.json (MyWork page) and openspec/changes/my-work-roadmap",
 			"feature": "my-work",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
-				"evidence": "src/views/MyWork.vue has no tiles; REQ-MW-090",
+				"state": "built",
+				"evidence": "lib/Service/Worklist/WeekStats.php (answered, within the deadline with the team share, average answer time, converted, this calendar week) via GET /api/worklist/week-stats; lib/Listener/TicketResolvedAtListener.php stamps resolvedAt on close; the my-week card in src/manifest.json (MyWork page); REQ-MW-090",
 				"owner": "ConductionNL/pipelinq",
 				"change": "my-work-roadmap"
 			},

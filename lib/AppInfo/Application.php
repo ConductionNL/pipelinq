@@ -73,6 +73,7 @@ use OCA\Pipelinq\Listener\SlaObjectUpdatedListener;
 use OCA\Pipelinq\Listener\SurveyDispatchListener;
 use OCA\Pipelinq\Listener\TaskCreatedByCreatingListener;
 use OCA\Pipelinq\Listener\TicketReferenceCreatingListener;
+use OCA\Pipelinq\Listener\TicketResolvedAtListener;
 use OCA\Pipelinq\Listener\TimeApprovalListener;
 use OCA\Pipelinq\Mcp\PipelinqScannableServices;
 use OCA\Pipelinq\Service\AppointmentCalendarLeafProvider;
@@ -261,6 +262,16 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(
 			event: ObjectUpdatingEvent::class,
 			listener: StageLimitGuard::class
+		);
+		// A ticket that reaches a closed status gets the time it was answered
+		// (my-work-roadmap, the week figures on My work).
+		$context->registerEventListener(
+			event: ObjectCreatingEvent::class,
+			listener: TicketResolvedAtListener::class
+		);
+		$context->registerEventListener(
+			event: ObjectUpdatingEvent::class,
+			listener: TicketResolvedAtListener::class
 		);
 		// A Nextcloud Forms answer creates the object its binding names (Q6).
 		// Forms is optional; a `::class` string does not autoload, and the guard

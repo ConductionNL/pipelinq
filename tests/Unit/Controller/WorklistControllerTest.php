@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\WorklistController;
+use OCA\Pipelinq\Service\Worklist\WeekStats;
 use OCA\Pipelinq\Service\WorklistService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -69,6 +70,13 @@ class WorklistControllerTest extends TestCase {
 	private LoggerInterface $logger;
 
 	/**
+	 * Mock week figures.
+	 *
+	 * @var WeekStats&MockObject
+	 */
+	private WeekStats $weekStats;
+
+	/**
 	 * Set up the test fixtures.
 	 *
 	 * @return void
@@ -78,6 +86,7 @@ class WorklistControllerTest extends TestCase {
 		$this->service = $this->createMock(WorklistService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->weekStats = $this->createMock(WeekStats::class);
 	}
 
 	/**
@@ -91,6 +100,7 @@ class WorklistControllerTest extends TestCase {
 			worklistService: $this->service,
 			userSession: $this->userSession,
 			logger: $this->logger,
+			weekStats: $this->weekStats,
 		);
 	}
 
@@ -261,4 +271,40 @@ class WorklistControllerTest extends TestCase {
 		$params['bucket'] = 'nope';
 		self::assertSame(400, $this->buildController()->items()->getStatus());
 	}//end testItemsForwardsListAndLensAndDownloads()
+
+	/**
+	 * The week figures are the session user's own, and a failure is a 500
+	 * with a static message.
+	 *
+	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-kpi-summary-tiles-on-my-work-req-mw-090
+	 *
+	 * @return void
+	 */
+	public function testWeekStatsReadsTheSessionUser(): void {
+		$this->authenticateAs('pieter');
+		$this->weekStats->expects($this->exactly(2))->method('forUser')
+			->with('pieter', $this->isInstanceOf(\DateTimeImmutable::class))
+			->willReturnOnConsecutiveCalls(['answered' => 14], $this->throwException(new \RuntimeException('boom')));
+
+		$ok = $this->buildController()->weekStats();
+		self::assertSame(200, $ok->getStatus());
+		self::assertSame(14, $ok->getData()['answered']);
+
+		$failed = $this->buildController()->weekStats();
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $failed->getStatus());
+		self::assertSame('Worklist unavailable', $failed->getData()['message']);
+	}//end testWeekStatsReadsTheSessionUser()
+
+	/**
+	 * Without a session the week figures are refused.
+	 *
+	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-kpi-summary-tiles-on-my-work-req-mw-090
+	 *
+	 * @return void
+	 */
+	public function testWeekStatsRefusesWithoutSession(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->weekStats->expects($this->never())->method('forUser');
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->buildController()->weekStats()->getStatus());
+	}//end testWeekStatsRefusesWithoutSession()
 }

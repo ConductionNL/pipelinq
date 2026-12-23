@@ -4,9 +4,9 @@ Each block is one requirement and can ship on its own. Every block ends with a V
 
 ## 1. KPI tiles (REQ-MW-090)
 
-- [ ] 1.1 `lib/Service/WorklistService.php`: `getWeekStats(string $userId, string $scope = 'mine'): array` with answered (week and today), within-deadline percentage (user and team), average answer time, converted to a case.
-- [ ] 1.2 Route `GET /api/my-work/week-stats` on a `MyWorkController` with `#[NoAdminRequired]`, scoped to the signed-in user; unit test in `tests/Unit/Service/WorklistServiceTest.php`.
-- [ ] 1.3 `src/components/myWork/MyWeekTiles.vue`, four tiles with notes, placed as on `PqMijnWerk`; a dash, not 0, for an average with no data.
+- [x] 1.1 `lib/Service/WorklistService.php`: `getWeekStats(string $userId, string $scope = 'mine'): array` with answered (week and today), within-deadline percentage (user and team), average answer time, converted to a case. Built as `lib/Service/Worklist/WeekStats.php` (`forUser`), since WorklistService is near its size limit. Answered = resolved, completed, closed or rejected since Monday; within the deadline = `resolvedAt` on or before `slaDeadline`. `lib/Listener/TicketResolvedAtListener.php` now stamps `resolvedAt` when a ticket closes, which nothing wrote before. The team share reads every ticket the user may read until block 10 defines a team; the `scope` argument comes with block 10.
+- [x] 1.2 Route `GET /api/my-work/week-stats` on a `MyWorkController` with `#[NoAdminRequired]`, scoped to the signed-in user; unit test in `tests/Unit/Service/WorklistServiceTest.php`. Built as `GET /api/worklist/week-stats` on `WorklistController`, next to the page's other endpoints; tests in `tests/Unit/Service/Worklist/WeekStatsTest.php`, `tests/Unit/Controller/WorklistControllerTest.php` and `tests/Unit/Listener/TicketResolvedAtListenerTest.php`.
+- [x] 1.3 `src/components/myWork/MyWeekTiles.vue`, four tiles with notes, placed as on `PqMijnWerk`; a dash, not 0, for an average with no data. Built as manifest config: the `my-week` stats-block on the MyWork page reads the endpoint per tile (`endpointSource`, `valueField`, caption tokens for the notes), with no component. My work is a manifest page now; `src/views/MyWork.vue` is gone.
 
 ## 2. Quick actions (REQ-MW-100)
 
