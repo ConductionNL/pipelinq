@@ -1,4 +1,4 @@
-/**
+/*!
  * The add-in's sign-in, kept in Outlook's roaming settings
  * (contact-moments-mail-add-in, D2).
  *

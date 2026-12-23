@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  */
+
 import { getLanguage, translate as t } from '@nextcloud/l10n'
 
 /**

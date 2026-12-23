@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The recent activities widget: how long ago each change happened, and where
  * a row opens.
  */
+
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 const openRowTarget = vi.hoisted(() => vi.fn())

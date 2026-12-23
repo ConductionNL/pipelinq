@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  * @e2e inbound-ticket-intake::mail-from-a-partner-domain-goes-to-its-team
  * @e2e inbound-ticket-intake::a-team-opens-its-part-of-the-queue
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

@@ -1,4 +1,4 @@
-/**
+/*!
  * Outlook add-in task pane entrypoint (contact-moments-mail-add-in).
  *
  * Served by MailAddInController::taskpane() inside Outlook, outside the

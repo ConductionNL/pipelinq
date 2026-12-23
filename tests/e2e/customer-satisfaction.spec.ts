@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  *   client page's satisfaction panel and the Operational overview's
  *   response-rate widget
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

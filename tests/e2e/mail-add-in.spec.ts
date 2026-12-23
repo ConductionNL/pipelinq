@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,6 +22,7 @@
  * @e2e mail-add-in::an-unknown-sender-from-a-known-organisation
  * @e2e mail-add-in::logging-a-mail-on-a-contact
  */
+
 import type {
 	APIRequestContext,
 	Browser,

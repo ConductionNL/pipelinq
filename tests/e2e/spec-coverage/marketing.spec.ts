@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -26,6 +26,7 @@
  * asserted below (segment names, template names/channels, blast names, the
  * delivery status mix) was read out of that file, not guessed.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

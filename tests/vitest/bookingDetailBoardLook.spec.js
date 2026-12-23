@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/specs/appointment-booking/spec.md
  */
+
 import { describe, expect, it } from 'vitest'
 import fragment from '../../src/manifest.d/80-appointment-booking-admin.json'
 
