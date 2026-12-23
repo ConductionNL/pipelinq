@@ -58,6 +58,7 @@ For a subject with `audience = 'client'`, `getContribution()` MUST return a mani
 - **WHEN** `getContribution($subject)` is called
 - **THEN** the manifest's `create` actions MUST include `create request` (fields `title`, `description`, `category`) and `create complaint` (fields `title`, `description`, `complaintCategory`), each stamping its `ticketType` from `defaults` and never accepting it as a field
 - **AND** no action field list may include `status`, `assignee`, `assignedTo`, `priority`, `pipeline`, `queue`, `stage`, `slaDeadline`, `slaStatus`, `client`, `contact`, `resolution`, `resolvedAt`
+#### Scenario: Client create actions are the named set
 @e2e exclude covered by PortalContributionProviderTest::testClientActionsAreConservativeWhitelists (phpunit): the create actions are the six named, createRequest and createComplaint carry exactly their whitelisted fields and server-side ticketType default, and no action exposes a forbidden field.
 
 - **GIVEN** a resolved subject with `audience = 'client'`
