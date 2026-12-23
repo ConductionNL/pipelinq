@@ -163,6 +163,7 @@ Every Monday at 06:00 UTC (org-configurable), an automated job generates immutab
 - AND it MUST complete within 5 minutes for typical org size (< 500 deals)
 
 #### Scenario: Rep-level snapshot captures deal state (REQ-FRC-004-02)
+@e2e exclude covered by SnapshotGenerationServiceTest::testARepSnapshotCapturesTheDealState (phpunit): a rep with commit 75000, best case 25000 and pipeline 12000 gets a rep-level snapshot with owner, period, date, those amounts and the three deal ids; the scheduled job that persists it is ForecastSnapshotJob's
 
 - GIVEN rep "john.doe" has 3 deals:
   - Deal A: forecast_category = "commit", value = €75K
@@ -205,6 +206,7 @@ Every Monday at 06:00 UTC (org-configurable), an automated job generates immutab
 - THEN snapshot.commit_amount MUST = 250,000 (sum of reps)
 
 #### Scenario: Currency normalization in roll-up (REQ-FRC-004-05)
+@e2e exclude covered by SnapshotGenerationServiceTest::testPoundDealsRollUpInTheReportingCurrency (phpunit): a rep's 50000 pound deals count as 60000 euro at the configured 1.2, the team sums the converted figures and every snapshot's currency is the reporting currency; the rate source order is ExchangeRateService's
 
 - GIVEN rep 1 has deals in EUR, rep 2 has deals in GBP
 - WHEN the team snapshot is generated
