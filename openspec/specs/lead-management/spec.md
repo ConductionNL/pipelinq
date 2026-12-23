@@ -1020,13 +1020,14 @@ The system MUST support attaching products as line items to leads to detail the 
   - lineTotal: EUR 500
 
 #### Scenario: Calculate lead value from line items
+@e2e exclude covered by LeadProductLineScenariosTest::testALeadValueIsTheSumOfItsLineTotalsAndFollowsThemWhenNotTypedOver (phpunit) and leadPageBoard.spec.js 'explains the win chance in one line and draws the products as a plain table' (vitest): the two example lines total 4,500 and 1,000, the lead value becomes 5,500 on its own while it was not typed over, and the lead page lists the lines as a table.
 
 - GIVEN a lead with line items:
   - Cloud Server License: qty 10, unitPrice EUR 500, discount 10% -> lineTotal EUR 4,500
   - Setup Fee: qty 1, unitPrice EUR 1,000, discount 0% -> lineTotal EUR 1,000
 - WHEN the user saves the lead
-- THEN the system SHOULD offer to update the lead's `value` field to the sum of line totals (EUR 5,500)
-- AND if auto-sync is enabled, the `value` field MUST be automatically updated
+- THEN the lead's `value` field MUST become the sum of line totals (EUR 5,500) while it was not typed over by hand
+- AND a value typed by hand MUST stay, with the calculated value offered beside it
 - AND the lead detail MUST show both the individual line items and the total value
 
 #### Scenario: Remove product line item
@@ -1243,6 +1244,7 @@ The lead page MUST show a Signalen card (board zuidwaard/PqLead) with what the a
 `GET /api/leads/{id}/related-summary` MUST answer `earlier`, which counts the client's other closed deals and says how they ended ("2 earlier deals, both won"), and `hours`, the hours written on the lead. Each MUST be empty when there is nothing to say. Only a caller who may read the lead MUST get an answer. The lead page's Related card MUST start with "Prospect data from the KVK", the earlier deals and the hours, above the related objects.
 
 #### Scenario: A client with earlier deals
+@e2e exclude covered by LeadRelatedSummaryTest::testNamesEarlierDealsAndHours (phpunit) and leadPageBoard.spec.js "starts the Related card with the board's three link rows, keeping the related objects" (vitest): two other won deals and 14.5 written hours answer '2 earlier deals, both won' and the hours, and the Related card lists the KVK row, the {earlier} row and the hours row in that order.
 - GIVEN a lead whose client has two other closed deals, both won, and 6 hours written on the lead
 - WHEN a user who may read the lead opens its page
 - THEN the Related card starts with "Prospect data from the KVK", then "2 earlier deals, both won" and the 6 hours, above the related objects

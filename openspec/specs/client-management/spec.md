@@ -789,6 +789,7 @@ The system MUST handle BSN (Burgerservicenummer) data in compliance with Dutch p
 Merging two clients SHALL happen in OpenRegister (REQ-MDM-013), with its field-by-field preview and its reversal. Pipelinq SHALL NOT offer a merge screen of its own; the client page SHALL show one line that the record was merged into another, with a link to that record, and SHALL be read-only from then on. Board: pipelinq/PqCustomer (decision 288).
 
 #### Scenario: A merged client is read on its page
+@e2e exclude covered by mergedAwayRecordLine.spec.js (vitest): the ClientDetail manifest shows a banner only while mergedInto is set, naming the surviving record and the merge date with a link that opens the merged record, and ClientDetail is read-only while mergedInto is set.
 - GIVEN client K-2019-01184 was merged into Sanne J. de Vries in OpenRegister
 - WHEN a user opens the merged client
 - THEN the page shows "Samengevoegd met Sanne J. de Vries (K-2019-01184) op 2 oktober 2026" with Open het samengevoegde record

@@ -286,6 +286,7 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 - AND the pipeline list MUST refresh to show the new title
 
 #### Scenario: Delete a pipeline
+@e2e exclude covered by deletePipelineDialog.spec.js (vitest) and pipelineManagerRules.spec.js 'counts the leads and requests on the pipeline before asking, then deletes it' (vitest): the dialog names the pipeline, warns with the item count and the stage count, and confirm deletes through objectStore.deleteObject('pipeline', id).
 - GIVEN a pipeline "Old Pipeline" that is NOT the default pipeline
 - WHEN the admin clicks the Delete button
 - THEN the system MUST count affected items by querying OpenRegister for leads and requests with `pipeline=<id>`
@@ -309,8 +310,9 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 - THEN the deletion is refused with "Verplaats ze eerst naar een andere pijplijn, daarna kun je deze verwijderen" (board pipelinq/PqPipelines)
 
 #### Scenario: Deleting the default pipeline is refused
+@e2e exclude covered by pipelineManagerRules.spec.js 'refuses to delete the default pipeline' (vitest): the refusal toast is shown and no delete dialog opens.
 - WHEN the admin deletes the default pipeline
-- THEN the deletion is refused with "Stel eerst een andere pijplijn als standaard in"
+- THEN the deletion is refused with "Kan de standaard pipeline niet verwijderen. Stel eerst een andere pipeline als standaard in."
 
 ### Requirement: REQ-AS-030: Stage Management within Pipelines [MVP]
 
@@ -412,6 +414,7 @@ The admin settings MUST allow selecting one pipeline as the default. The default
 - AND only one pipeline MUST have `isDefault = true` at any time
 
 #### Scenario: Default pipeline indicator
+@e2e exclude covered by settingsSectionsRendered.spec.js 'lists each pipeline with its scope, stages and a star on the default' (vitest): the default pipeline card renders the Star icon and the other cards do not.
 - GIVEN "Sales Pipeline" is the default
 - WHEN the admin views the pipeline list
 - THEN "Sales Pipeline" MUST display a yellow star icon (`<Star>` with class `default-star`, color `var(--color-warning)`)

@@ -46,6 +46,7 @@ available.
 - AND it says it read 14 records and the time it was written
 
 #### Scenario: Records the viewer cannot read stay out
+@e2e exclude covered by ClientHistorySummaryServiceTest::testRecordsAreReadAsTheViewer (phpunit): the ticket and lead reads of the summary run with rbac and multitenancy on, as the viewer, so a record the viewer may not read never reaches the summary.
 
 - GIVEN a complaint ticket on the client that the viewer is not allowed to read
 - WHEN the viewer presses Summarise

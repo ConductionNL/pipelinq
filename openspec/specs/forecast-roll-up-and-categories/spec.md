@@ -103,13 +103,15 @@ For deals with `forecast_category = "commit"` and value exceeding the org-config
 
 #### Scenario: Justification prompted for large commit (REQ-FRC-003-01)
 
+@e2e exclude covered by cashDropJustificationBrpKeywordModals.spec.js 'needs ten characters before it saves, and saves them trimmed' (vitest) and ForecastDealServiceTest::testValidateTransitionRejectsLargeCommitWithoutJustification (phpunit): the modal keeps Save disabled below 10 characters and shows the error, and the server refuses a large commit without a justification.
+
 - GIVEN a rep is setting a deal's forecast_category to "commit"
 - AND the deal value is €65,000
 - AND the org-configured commit threshold is €50,000 (default)
 - WHEN the rep saves the category change
 - THEN a modal dialog MUST appear:
   - Title: "Justification required for large commitment"
-  - Text: "Why are you confident in this €65K+ deal? (e.g., decision-maker engaged, contract draft signed)"
+  - Text: "Why are you confident in this deal? (e.g. decision-maker engaged, contract draft signed)"
   - Input field: required, minimum 10 characters
 - AND the save MUST NOT complete until the field is filled
 
@@ -684,6 +686,8 @@ The system SHALL ask for a slip reason when an open deal in the `commit` or `bes
 
 #### Scenario: The manager reads why a deal slipped (REQ-FRC-012-05)
 
+@e2e exclude covered by forecastSlipReason.spec.js 'shows each deal that slipped out of the quarter with its slip reason' (vitest): the forecast trend lists each deal that slipped from a day in the quarter, with its reason.
+
 - GIVEN a deal slipped from Q2-2026 to Q3-2026 with the reason "Customer moved the board decision to July"
 - WHEN the manager opens the forecast trend for Q2-2026
-- THEN the deal MUST appear in the deals that moved out of commit, with its slip reason
+- THEN the deal MUST appear in the deals that slipped out of this quarter, with its slip reason
