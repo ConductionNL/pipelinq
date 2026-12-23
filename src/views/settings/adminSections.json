@@ -17,6 +17,20 @@
 			}
 		]
 	},
+	"callTranscription": {
+		"name": "Call transcription",
+		"description": "A recorded call gets a transcript and a short summary on its contact moment. The recording is sent to the speech-to-text app installed in Nextcloud and deleted once it is written out. The audio is never kept.",
+		"fields": [
+			{
+				"key": "call_transcription_enabled",
+				"label": "Transcribe recorded calls",
+				"type": "switch",
+				"trueValue": "true",
+				"falseValue": "false",
+				"hint": "Off by default. A summary needs hermiq; without it only the transcript is written."
+			}
+		]
+	},
 	"shillinq": {
 		"name": "Shillinq integration",
 		"description": "Shillinq is installed on this server. Pipelinq hands approved hours and expenses to it.",

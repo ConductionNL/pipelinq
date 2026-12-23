@@ -113,6 +113,7 @@ class TicketService {
 		'occurredAt',
 		'slaDeadline',
 		'resolvedAt',
+		'transcribedAt',
 	];
 
 	/**
@@ -365,6 +366,68 @@ class TicketService {
 			uuid: $uuid,
 		);
 	}//end save()
+
+	/**
+	 * Write some fields onto an existing ticket, keeping the rest.
+	 *
+	 * save() checks the facet fields on the payload it is given, so a payload
+	 * of only the changed fields is refused for a contact moment (no
+	 * `direction`). This reads the stored ticket, lays the fields over it and
+	 * saves the whole object under its own ticketType.
+	 *
+	 * @param string $uuid The ticket's uuid.
+	 * @param array<string, mixed> $fields The fields to write; a null value
+	 *   removes that field.
+	 * @param bool $asSystem True for a server write with no user behind it
+	 *   (a background job or a task callback): reads and writes without
+	 *   OpenRegister's RBAC.
+	 *
+	 * @return object The saved ticket.
+	 *
+	 * @throws RuntimeException When the surface is unconfigured or the ticket
+	 *   does not resolve.
+	 * @throws InvalidArgumentException When the merged ticket fails a facet check.
+	 *
+	 * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-a-recorded-call-is-transcribed-and-summarised-req-crv-001
+	 */
+	public function merge(string $uuid, array $fields, bool $asSystem=false): object {
+		if ($this->isConfigured() === false) {
+			throw new RuntimeException('Ticket register or schema not configured.');
+		}
+
+		$stored = $this->getObjectService()->find(
+			id: $uuid,
+			register: $this->getRegisterId(),
+			schema: $this->getSchemaId(),
+			_rbac: ($asSystem === false),
+			_multitenancy: ($asSystem === false),
+		);
+		if ($stored === null) {
+			throw new RuntimeException("Ticket {$uuid} not found.");
+		}
+
+		$ticket = array_filter(
+			array_merge($stored->getObject(), $fields),
+			static fn ($value, $key): bool => $value !== null || array_key_exists($key, $fields) === false,
+			ARRAY_FILTER_USE_BOTH
+		);
+		$ticket = $this->sanitizeForSave(payload: $ticket);
+		$type   = (string)($ticket['ticketType'] ?? '');
+		if (in_array($type, self::TYPES, true) === false) {
+			throw new RuntimeException("Ticket {$uuid} has no known ticketType.");
+		}
+
+		$this->assertFacetFields(ticketType: $type, payload: $ticket);
+
+		return $this->getObjectService()->saveObject(
+			object: $ticket,
+			register: $this->getRegisterId(),
+			schema: $this->getSchemaId(),
+			uuid: $uuid,
+			_rbac: ($asSystem === false),
+			_multitenancy: ($asSystem === false),
+		);
+	}//end merge()
 
 	/**
 	 * Refuse a write that omits a property its facet requires.

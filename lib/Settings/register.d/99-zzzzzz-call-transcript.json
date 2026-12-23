@@ -1,0 +1,63 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "description": "A recorded call's transcript and summary on its contact moment (contact-moments-call-review, task 1.1, REQ-CRV-001). CallTranscriptionService writes transcript, transcriptStatus, transcriptStatusReason and transcribedAt after Nextcloud's speech-to-text task ran on the recording; the audio itself is never stored. callSummary comes from hermiq and the agent may correct it. The fields sit on the ticket, so they follow the contact moment's retention (P2Y). No property changes type and none becomes required."
+  },
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "properties": {
+          "transcript": {
+            "type": "string",
+            "title": "Transcript",
+            "description": "What was said in the recorded call, written out by speech to text.",
+            "readOnly": true,
+            "x-notes": "Written by CallTranscriptionService from the core:audio2text task output. Never edited by hand."
+          },
+          "callSummary": {
+            "type": "string",
+            "title": "Call summary",
+            "description": "A few sentences on what the call was about and what was agreed. You can correct it.",
+            "maxLength": 4000
+          },
+          "transcriptStatus": {
+            "type": "string",
+            "title": "Transcript status",
+            "description": "Whether the recording has been written out yet.",
+            "enum": ["pending", "done", "failed", "unavailable"],
+            "x-enum-labels": {
+              "pending": "Being transcribed",
+              "done": "Transcribed",
+              "failed": "Transcription failed",
+              "unavailable": "Transcription not available"
+            },
+            "readOnly": true
+          },
+          "transcriptStatusReason": {
+            "type": "string",
+            "title": "Why no transcript",
+            "description": "Why the recording could not be written out.",
+            "enum": ["no-provider", "recording-expired", "no-agent", "download-failed", "task-failed"],
+            "x-enum-labels": {
+              "no-provider": "No speech-to-text app is installed",
+              "recording-expired": "The recording was already deleted by the telephony platform",
+              "no-agent": "No agent is linked to this contact moment",
+              "download-failed": "The recording could not be fetched",
+              "task-failed": "Speech to text could not process the recording"
+            },
+            "readOnly": true
+          },
+          "transcribedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Transcribed at",
+            "description": "When the transcript was written.",
+            "readOnly": true
+          }
+        }
+      }
+    }
+  }
+}

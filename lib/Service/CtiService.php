@@ -71,6 +71,7 @@ class CtiService {
 	 * @param CtiDispositionService $dispositionService Disposition service.
 	 * @param TicketService $ticketService Unified ticket resolver.
 	 * @param LoggerInterface $logger Logger.
+	 * @param CallTranscriptionService $transcription Queues the transcript of an attached recording.
 	 */
 	public function __construct(
 		private ContainerInterface $container,
@@ -81,6 +82,7 @@ class CtiService {
 		private CtiDispositionService $dispositionService,
 		private TicketService $ticketService,
 		private LoggerInterface $logger,
+		private CallTranscriptionService $transcription,
 	) {
 	}//end __construct()
 
@@ -325,16 +327,15 @@ class CtiService {
 				$dispositionOutcome = $outcome;
 			}
 
-			$this->ticketService->save(
-				ticketType: TicketService::TYPE_CONTACTMOMENT,
-				payload: [
+			$this->ticketService->merge(
+				uuid: $interactionId,
+				fields: [
 					'duration_seconds' => $durationSeconds,
 					'ended_at' => gmdate('Y-m-d\TH:i:s\Z'),
 					'disposition_subject' => $dispositionSubject,
 					'disposition_outcome' => $dispositionOutcome,
 					'disposition_notes' => $dispositionNotes,
 				],
-				uuid: $interactionId,
 			);
 		} catch (\Throwable $e) {
 			$this->logger->error(
@@ -355,6 +356,7 @@ class CtiService {
 	 *              store is unconfigured or the write failed.
 	 *
 	 * @spec openspec/changes/unify-ticket-supertype/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
+	 * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-a-recorded-call-is-transcribed-and-summarised-req-crv-001
 	 */
 	public function attachRecording(string $interactionId, string $recordingUrl, string $expiresAt): bool {
 		// 🔴 RETURNS WHETHER THE WRITE HAPPENED.
@@ -373,15 +375,13 @@ class CtiService {
 		}
 
 		try {
-			$this->ticketService->save(
-				ticketType: TicketService::TYPE_CONTACTMOMENT,
-				payload: [
+			$this->ticketService->merge(
+				uuid: $interactionId,
+				fields: [
 					'recording_url' => $recordingUrl,
 					'recording_retention_expires_at' => $expiresAt,
 				],
-				uuid: $interactionId,
 			);
-			return true;
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'CTI attachRecording failed',
@@ -389,6 +389,9 @@ class CtiService {
 			);
 			return false;
 		}
+
+		$this->transcription->queue(ticketId: $interactionId);
+		return true;
 	}//end attachRecording()
 
 	/**
@@ -879,7 +882,11 @@ class CtiService {
 			$fields['recording_retention_expires_at'] = $event->recordingExpiresAt;
 		}
 
-		$this->updateContactmoment(id: $id, fields: $fields);
+		$written = $this->updateContactmoment(id: $id, fields: $fields);
+		if ($written === true && $event->recordingUrl !== null) {
+			$this->transcription->queue(ticketId: $id);
+		}
+
 		return $id;
 	}//end finaliseContactmoment()
 
@@ -989,27 +996,26 @@ class CtiService {
 	 * @param string $id Contactmoment ticket UUID.
 	 * @param array<string,mixed> $fields Fields to merge.
 	 *
-	 * @return void
+	 * @return bool True when the fields were written.
 	 *
 	 * @spec openspec/changes/unify-ticket-supertype/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
 	 */
-	private function updateContactmoment(string $id, array $fields): void {
+	private function updateContactmoment(string $id, array $fields): bool {
 		if ($this->ticketService->isConfigured() === false) {
-			return;
+			return false;
 		}
 
 		try {
-			$this->ticketService->save(
-				ticketType: TicketService::TYPE_CONTACTMOMENT,
-				payload: $fields,
-				uuid: $id,
-			);
+			$this->ticketService->merge(uuid: $id, fields: $fields);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'CTI updateContactmoment failed',
 				['exception' => $e->getMessage(), 'id' => $id]
 			);
+			return false;
 		}
+
+		return true;
 	}//end updateContactmoment()
 
 	/**

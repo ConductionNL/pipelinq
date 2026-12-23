@@ -384,6 +384,9 @@ class SettingsService {
 		'competitor.user_agent' => '',
 		'competitor.relevance' => 'false',
 		'competitor.relevance_context' => '',
+		// Transcribe recorded calls (contact-moments-call-review). OFF unless
+		// it says true: the recording goes to the speech-to-text provider.
+		'call_transcription_enabled' => 'false',
 	];
 
 	/**

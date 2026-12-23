@@ -34,6 +34,8 @@ import BookingDetailSection from './components/bookings/BookingDetailSection.vue
 import BookingHeaderActions from './components/bookings/BookingHeaderActions.vue'
 import BookingsCard from './components/bookings/BookingsCard.vue'
 import BrpContactPanel from './components/BrpContactPanel.vue'
+// Transcript and summary of a recorded call on its contact moment (contact-moments-call-review). ---
+import CallTranscriptSection from './components/CallTranscriptSection.vue'
 import CommunicationHistory from './components/CommunicationHistory.vue'
 // --- Client / Contact 360 detail sub-features (pipelinq-client-contact-detail-
 //     declarative). The ClientDetail / ContactDetail monolithic page-host views
@@ -1004,6 +1006,11 @@ const registry = {
 		kind: 'section',
 		component: WooConversionSection,
 		_note: '"Convert to Woo request" on TicketDetail (questions-about-a-citizen-dossier REQ-QCD-008, hydra woo-citizen-journey C5): self-fetches GET /api/tickets/{id}/woo-request/availability and renders only when dossiq\'s WooRequestIntake answers and the ticket is an unconverted question about a dossier.',
+	},
+	CallTranscriptSection: {
+		kind: 'section',
+		component: CallTranscriptSection,
+		_note: 'Transcript and summary on a contact moment (board PqContactmoment, contact-moments-call-review): the summary the agent can correct, the read-only transcript, and why there is none when speech to text could not run. Renders nothing on other tickets.',
 	},
 	ResidentViewSection: {
 		kind: 'section',

@@ -47,6 +47,7 @@ use OCA\Pipelinq\Service\Cti\Result\ScreenPopResult;
 use OCA\Pipelinq\Service\ConnectionReportService;
 use OCA\Pipelinq\Service\CtiContactMatcher;
 use OCA\Pipelinq\Service\CtiDispositionService;
+use OCA\Pipelinq\Service\CallTranscriptionService;
 use OCA\Pipelinq\Service\CtiService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
 use OCA\Pipelinq\Service\TicketService;
@@ -387,6 +388,7 @@ class CtiControllerTest extends TestCase {
 			$this->createMock(CtiDispositionService::class),
 			$this->createMock(TicketService::class),
 			$logger,
+			$this->createMock(CallTranscriptionService::class),
 		);
 
 		$response = $this->controller($service)->screenPop();
@@ -1058,6 +1060,7 @@ class CtiControllerTest extends TestCase {
 			$this->createMock(CtiDispositionService::class),
 			$ticketService,
 			$logger,
+			$this->createMock(CallTranscriptionService::class),
 		);
 	}//end realService()
 }//end class

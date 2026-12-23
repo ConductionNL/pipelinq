@@ -220,6 +220,16 @@ class Application extends App implements IBootstrap {
 			event: ObjectCreatedEvent::class,
 			listener: DealCreatedListener::class
 		);
+		// A finished speech-to-text task writes the call's transcript onto its
+		// contact moment (contact-moments-call-review).
+		$context->registerEventListener(
+			event: \OCP\TaskProcessing\Events\TaskSuccessfulEvent::class,
+			listener: \OCA\Pipelinq\Listener\CallTranscriptionTaskListener::class
+		);
+		$context->registerEventListener(
+			event: \OCP\TaskProcessing\Events\TaskFailedEvent::class,
+			listener: \OCA\Pipelinq\Listener\CallTranscriptionTaskListener::class
+		);
 		// Every new lead sits in a pipeline stage (pipeline-numbers-tell-the-truth).
 		$context->registerEventListener(
 			event: ObjectCreatingEvent::class,
