@@ -124,13 +124,13 @@ are being refunded, and how much of each (supporting partial refunds).
   - Refund line total: €6.43 (incl. tax)
 
 #### Scenario 7: Refund partial quantity
+@e2e exclude covered by PosRefundServiceTest::testReturningOneOfThreeRefundsAThirdOfTheLine (phpunit): returning 1 of a stored line of quantity 3 with tax 1.15 and total 13.90 gives ratio 1/3, taxAmount 0.38 and lineTotal 4.63.
 
-- GIVEN a refund form with item "Broodje kaas" (original qty 3, unit price €4.25, tax rate 9%)
+- GIVEN a refund form with item "Broodje kaas" (original qty 3, unit price €4.25, tax rate 9%, so the stored line has tax €1.15 and total €13.90)
 - WHEN the user selects this item and enters returned qty 1
-- THEN the system MUST compute the refund line total proportionally:
-  - Refund amount = €4.25 × (1 / 3) = €1.42 (rounded)
-  - AND the tax MUST be: €1.42 × 9% = €0.13
-  - AND line total MUST be: €1.55
+- THEN the system MUST compute the refund line proportionally from the stored original line (ratio returned / original = 1/3):
+  - the tax MUST be: €1.15 × 1/3 = €0.38 (rounded to cents)
+  - AND line total MUST be: €13.90 × 1/3 = €4.63 (rounded to cents)
 
 #### Scenario 8: Select multiple items for refund
 
@@ -384,6 +384,7 @@ The system MUST support refunding an entire transaction at once (all line items,
 The system MUST support refunding a subset of items or quantities from a transaction.
 
 #### Scenario 29: Partial refund scenario
+@e2e exclude covered by PosRefundServiceTest::testAPartialRefundCountsOnlyTheReturnedShareOfTheChosenLines (phpunit): with lines A (2 x 10), B (1 x 100) and C (3 x 5) and refund lines for 1 A and 1 C, the refund lines total 10.00 and 5.00 and refundAmount is 15.00; B adds nothing.
 
 - GIVEN a transaction with:
   - Item A: qty 2, €10 each
@@ -394,7 +395,7 @@ The system MUST support refunding a subset of items or quantities from a transac
   - Item C: qty 1 (one-third)
 - THEN refund totals MUST reflect:
   - Item A refund: €10 (1/2 of €20)
-  - Item C refund: €1.67 (1/3 of €5)
+  - Item C refund: €5 (1/3 of €15)
   - Item B: NOT included
 
 ---
