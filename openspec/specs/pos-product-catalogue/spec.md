@@ -39,6 +39,7 @@ The system MUST allow defining a variant matrix on a product so that a single pr
 - AND each variant MUST inherit the parent product's `unitPrice` as a default that can be overridden per variant
 
 #### Scenario: Override variant price
+@e2e exclude covered by ProductCatalogServiceTest::testResolveEffectivePriceUsesVariantOverride (phpunit): the overridden variant resolves at 21.95 from source 'variant' while the sibling variant still resolves at its own 19.95.
 
 - GIVEN a product with three variants (S Wit, M Wit, L Wit) all at €19.95
 - WHEN the user sets the "L Zwart" variant price to €21.95

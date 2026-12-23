@@ -753,6 +753,7 @@ The system MUST handle BSN (Burgerservicenummer) data in compliance with Dutch p
 - AND an explicit "BSN tonen" (Show BSN) action MUST be required to reveal the full number
 
 #### Scenario: BSN validation (elfproef)
+@e2e exclude covered by BsnValidationServiceTest::testValidBsnPassesElfproef, testInvalidBsnFailsElfproef and testAllZeroBsnIsRefused (phpunit): 123456782 passes, 123456789 and 000000000 fail with the checksum error code.
 
 - GIVEN a user entering a BSN on a person client
 - WHEN they enter "123456789"
