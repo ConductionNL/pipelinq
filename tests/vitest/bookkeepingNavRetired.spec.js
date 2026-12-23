@@ -5,6 +5,7 @@
  * The bookkeeping menu entries left with the move to shillinq; the Z-report pages stayed.
  *
  * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#scenario-bookkeeping-nav-entries-are-gone-but-the-z-report-list-deep-link-works
+ * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#scenario-the-gl-mapping-admin-page-is-removed
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -54,6 +55,19 @@ describe('bookkeeping navigation after the move to shillinq', () => {
 		expect(values.length).toBeGreaterThan(1000)
 		expect(values).not.toContain('Boekhoudkundige Afhandeling')
 		expect(values).not.toContain('POS bookkeeping')
+	})
+
+	it('declares no page on the retired GL-mapping admin route', () => {
+		const routes = manifests.flatMap((file) =>
+			(file.pages || []).map((page) => page.route),
+		)
+
+		expect(routes.length).toBeGreaterThan(50)
+		expect(
+			routes.filter((route) =>
+				String(route).startsWith('/admin/pos-bookkeeping'),
+			),
+		).toEqual([])
 	})
 
 	it('still declares the Z-report list and detail pages on their direct routes', () => {

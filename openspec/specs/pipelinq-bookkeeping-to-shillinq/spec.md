@@ -136,6 +136,7 @@ entirely as it administers the delegated GL mapping.
 - **AND** navigating directly to `/pos/z-reports/:id` MUST still render a Z-report detail
 
 #### Scenario: The GL-mapping admin page is removed
+@e2e exclude covered by tests/vitest/bookkeepingNavRetired.spec.js 'declares no page on the retired GL-mapping admin route' (vitest): no page of src/manifest.json or its manifest.d fragments is routed under /admin/pos-bookkeeping, so the router has nothing to resolve there; appinfo/routes.php no longer registers the /api/admin/pos-bookkeeping/config endpoint (not asserted here)
 
 - **GIVEN** the corrected navigation and pages
 - **WHEN** the user navigates to `/admin/pos-bookkeeping`
