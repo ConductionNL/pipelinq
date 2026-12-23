@@ -499,6 +499,7 @@ The customer 360 client view MUST include a satisfaction panel showing the clien
 **Feature tier**: MVP
 
 #### Scenario: Satisfaction panel for a surveyed client
+@e2e exclude covered by tests/Unit/Service/SatisfactionAggregationCharacterisationTest.php::testAClientWithSixResponsesGetsTheWholePanel (phpunit): the aggregate behind the panel holds the NPS, average rating, count 6, trend and at most three verbatims; run green locally, mutation-checked.
 
 - GIVEN a client with 6 survey responses across two contactmomenten
 - WHEN a user opens the client in customer 360
