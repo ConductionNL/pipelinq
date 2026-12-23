@@ -255,27 +255,36 @@ class DealUpdatedListener implements IEventListener, DeferredObjectWork {
 		}
 
 		// Re-decided against CURRENT data, not replayed from the captured payload.
-		$error = $this->dealService()->validateTransition(oldData: $oldData, newData: $current);
+		$data = $this->correctionFor(uuid: $uuid, change: ['old' => $oldData, 'current' => $current]);
+		if ($data !== null) {
+			$this->persist(uuid: $uuid, data: $data);
+		}
+	}//end runDeferredWork()
+
+	/**
+	 * The deal as it must be stored after this update, or null when it stands:
+	 * a rejected forecast_category transition is reverted (and logged), else a
+	 * reopened deal is reset, else a slipped deal is moved on.
+	 *
+	 * @param string                                                         $uuid   The deal.
+	 * @param array{old: array<string, mixed>, current: array<string, mixed>} $change The captured old data and the current data.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function correctionFor(string $uuid, array $change): ?array {
+		$deals = $this->dealService();
+		$error = $deals->validateTransition(oldData: $change['old'], newData: $change['current']);
 		if ($error !== null) {
 			$this->logger->warning(
 				'Pipelinq: rejected forecast_category transition; reverting',
 				['uuid' => $uuid, 'reason' => $error]
 			);
-			$this->persist(uuid: $uuid, data: $this->reverted(error: $error, oldData: $oldData, current: $current));
-			return;
+			return $this->reverted(error: $error, oldData: $change['old'], current: $change['current']);
 		}
 
-		$reset = $this->dealService()->applyReopenReset(oldData: $oldData, newData: $current);
-		if ($reset !== null) {
-			$this->persist(uuid: $uuid, data: $reset);
-			return;
-		}
-
-		$slipped = $this->dealService()->applySlip(oldData: $oldData, newData: $current);
-		if ($slipped !== null) {
-			$this->persist(uuid: $uuid, data: $slipped);
-		}
-	}//end runDeferredWork()
+		['old' => $old, 'current' => $current] = $change;
+		return ($deals->applyReopenReset(oldData: $old, newData: $current) ?? $deals->applySlip(oldData: $old, newData: $current));
+	}//end correctionFor()
 
 	/**
 	 * The forecast deal service, resolved on first use.

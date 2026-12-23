@@ -43,14 +43,10 @@
 							<!-- The flex box sits inside the cell: a flex td drops out of
 							     the table layout and its border floats mid-row. -->
 							<div class="record-templates__actions">
-								<NcButton
-									v-for="action in rowActions"
-									:key="action.id"
-									variant="tertiary"
+								<RowEditDeleteButtons
 									:disabled="saving"
-									@click="action.run(template)">
-									{{ action.label }}
-								</NcButton>
+									@edit="startEdit(template)"
+									@delete="askRemove(template)" />
 							</div>
 						</td>
 					</tr>
@@ -134,6 +130,7 @@ import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { NcButton, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
 import AdminDeleteConfirm from './AdminDeleteConfirm.vue'
+import RowEditDeleteButtons from './RowEditDeleteButtons.vue'
 import * as records from '../../services/recordTemplateAdmin.js'
 
 /**
@@ -153,6 +150,7 @@ export default {
 		NcNoteCard,
 		NcSelect,
 		NcTextField,
+		RowEditDeleteButtons,
 	},
 
 	props: {
@@ -219,21 +217,6 @@ export default {
 					hidden: false,
 				})),
 				{ id: 'actions', label: t('pipelinq', 'Actions'), hidden: true },
-			]
-		},
-
-		/**
-		 * @return {Array<{id: string, label: string, run: Function}>} Edit and Delete on a row.
-		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
-		 */
-		rowActions() {
-			return [
-				{ id: 'edit', label: t('pipelinq', 'Edit'), run: this.startEdit },
-				{
-					id: 'delete',
-					label: t('pipelinq', 'Delete'),
-					run: this.askRemove,
-				},
 			]
 		},
 

@@ -214,18 +214,8 @@ class TrackingLinkService implements TrackingLinkServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-12-marketing-email-open-click-tracking/tasks.md#1.1
 	 */
 	public function verifyToken(string $token): ?array {
-		$parts = explode('.', $token);
-		if (count($parts) !== 2) {
-			return null;
-		}
-
-		[$encoded, $signature] = $parts;
-		if ($encoded === '' || $signature === '') {
-			return null;
-		}
-
-		$expected = $this->base64UrlEncode(data: hash_hmac('sha256', $encoded, $this->signingKey(), true));
-		if (hash_equals($expected, $signature) === false) {
+		$encoded = $this->signedPart(token: $token);
+		if ($encoded === '') {
 			return null;
 		}
 
@@ -240,6 +230,27 @@ class TrackingLinkService implements TrackingLinkServiceInterface {
 
 		return $decoded;
 	}//end verifyToken()
+
+	/**
+	 * The encoded payload of a well-formed token whose signature matches, or null.
+	 *
+	 * @param string $token The presented token.
+	 *
+	 * @return string The encoded payload, or an empty string when the token is not valid.
+	 */
+	private function signedPart(string $token): string {
+		$parts = explode('.', $token);
+		if (count($parts) !== 2 || $parts[0] === '' || $parts[1] === '') {
+			return '';
+		}
+
+		$expected = $this->base64UrlEncode(data: hash_hmac('sha256', $parts[0], $this->signingKey(), true));
+		if (hash_equals($expected, $parts[1]) === false) {
+			return '';
+		}
+
+		return $parts[0];
+	}//end signedPart()
 
 	/**
 	 * Rewrite outbound links + append the open pixel to a rendered blast

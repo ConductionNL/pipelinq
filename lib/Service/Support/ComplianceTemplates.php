@@ -202,48 +202,79 @@ trait ComplianceTemplates {
 	 * @spec openspec/changes/marketing-block-editor/specs/mail-block-editor/spec.md#requirement-html-templates-keep-working-req-mbe-004
 	 */
 	public function createTemplate(array $payload, string $createdByUid): array {
-		$name = (string)($payload['name'] ?? '');
-		if (trim($name) === '') {
-			return ['error' => 'Invalid name'];
-		}
-
+		$name    = (string)($payload['name'] ?? '');
 		$channel = strtolower((string)($payload['channel'] ?? ''));
-		if (in_array($channel, ['email', 'sms'], true) === false) {
-			return ['error' => 'Invalid channel'];
+		$error   = $this->createRefusal(payload: $payload, channel: $channel);
+		if ($error !== null) {
+			return ['error' => $error];
 		}
 
-		$validationError = $this->validateTemplate(templateData: $payload, channel: $channel);
-		if ($validationError !== null) {
-			return ['error' => $validationError];
-		}
-
-		$now = gmdate('Y-m-d\TH:i:s\Z');
-		$object = [
-			'name' => $name,
-			'channel' => $channel,
-			'subject' => (string)($payload['subject'] ?? ''),
-			'bodyHtml' => (string)($payload['bodyHtml'] ?? ''),
-			'bodyText' => (string)($payload['bodyText'] ?? ''),
-			'senderName' => (string)($payload['senderName'] ?? ''),
-			'senderEmail' => (string)($payload['senderEmail'] ?? ''),
-			'replyTo' => (string)($payload['replyTo'] ?? ''),
-			'footerOverride' => (string)($payload['footerOverride'] ?? ''),
-			'articleIds' => $this->normaliseArticleIds(value: ($payload['articleIds'] ?? [])),
-			'editorMode' => 'html',
-			'blocks' => [],
-			'createdBy' => $createdByUid,
-			'createdAt' => $now,
-			'updatedAt' => $now,
-		];
-
-		$object = array_merge($object, (new MailBlockRenderer())->storedFields(input: $payload));
-		$saved = $this->saveTemplateObject(payload: $object);
+		$owner = ['name' => $name, 'channel' => $channel, 'createdBy' => $createdByUid];
+		$saved = $this->saveTemplateObject(payload: $this->newTemplateObject(payload: $payload, owner: $owner));
 		if ($saved === null) {
 			return ['error' => 'Could not create template'];
 		}
 
 		return ['template' => $saved];
 	}//end createTemplate()
+
+	/**
+	 * Why a new template is refused: no name, no known channel, or not compliant. Null when it can be made.
+	 *
+	 * @param array<string, mixed> $payload Inbound template payload.
+	 * @param string               $channel The channel, lower-cased.
+	 *
+	 * @return string|null The refusal.
+	 */
+	private function createRefusal(array $payload, string $channel): ?string {
+		if (trim((string)($payload['name'] ?? '')) === '') {
+			return 'Invalid name';
+		}
+
+		if (in_array($channel, ['email', 'sms'], true) === false) {
+			return 'Invalid channel';
+		}
+
+		return $this->validateTemplate(templateData: $payload, channel: $channel);
+	}//end createRefusal()
+
+	/**
+	 * The stored row of a new template: the payload's fields, who made it and when.
+	 *
+	 * @param array<string, mixed>  $payload Inbound template payload.
+	 * @param array<string, string> $owner   The name, channel and creator.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function newTemplateObject(array $payload, array $owner): array {
+		$now    = gmdate('Y-m-d\TH:i:s\Z');
+		$object = $owner + $this->templateFields(payload: $payload) + [
+			'editorMode' => 'html',
+			'blocks' => [],
+			'createdAt' => $now,
+			'updatedAt' => $now,
+		];
+
+		return array_merge($object, (new MailBlockRenderer())->storedFields(input: $payload));
+	}//end newTemplateObject()
+
+	/**
+	 * The text fields of a template, each empty when missing, and its article ids.
+	 *
+	 * @param array<string, mixed> $payload Inbound template payload.
+	 *
+	 * @return array<string, mixed> The fields.
+	 */
+	private function templateFields(array $payload): array {
+		$fields = ['subject', 'bodyHtml', 'bodyText', 'senderName', 'senderEmail', 'replyTo', 'footerOverride'];
+		$out    = [];
+		foreach ($fields as $field) {
+			$out[$field] = (string)($payload[$field] ?? '');
+		}
+
+		$out['articleIds'] = $this->normaliseArticleIds(value: ($payload['articleIds'] ?? []));
+		return $out;
+	}//end templateFields()
 
 	/**
 	 * Patch an existing CampaignTemplate with compliance re-validation.

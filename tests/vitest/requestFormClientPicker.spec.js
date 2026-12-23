@@ -478,4 +478,17 @@ describe('RequestForm fields', () => {
 
 		expect(wrapper.emitted('cancel')).toEqual([[]])
 	})
+	it('settles the party pickers from the create dialogs', async () => {
+		const wrapper = await mountForm()
+		const client = wrapper.vm.createClient('Acme')
+		await wrapper.vm.$nextTick()
+		wrapper
+			.findComponent({ name: 'ClientCreateDialog' })
+			.vm.$emit('created', 'c-1', { name: 'Acme' })
+		await expect(client).resolves.toEqual({ name: 'Acme', id: 'c-1' })
+		const contact = wrapper.vm.createContact('Jan')
+		await wrapper.vm.$nextTick()
+		wrapper.findComponent({ name: 'ContactCreateDialog' }).vm.$emit('close')
+		await expect(contact).resolves.toBe(null)
+	})
 })

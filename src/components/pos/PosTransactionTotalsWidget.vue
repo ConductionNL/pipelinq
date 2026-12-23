@@ -69,60 +69,15 @@
 				<summary>
 					{{ t('pipelinq', 'Tax return and invoice split') }}
 				</summary>
-				<table class="pos-tx-totals__table">
-					<caption class="hidden-visually">
-						{{
-							t('pipelinq', 'Tax return')
-						}}
-					</caption>
-					<thead>
-						<tr>
-							<th scope="col">{{ t('pipelinq', 'Rate') }}</th>
-							<th scope="col" class="num">
-								{{ t('pipelinq', 'Base') }}
-							</th>
-							<th scope="col" class="num">
-								{{ t('pipelinq', 'VAT') }}
-							</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr v-for="row in taxBreakdown" :key="`sum-tax-${row.rate}`">
-							<td>{{ row.rate }}%</td>
-							<td class="num">{{ formatEur(row.base) }}</td>
-							<td class="num">{{ formatEur(row.tax) }}</td>
-						</tr>
-					</tbody>
-				</table>
-				<table class="pos-tx-totals__table">
-					<caption class="hidden-visually">
-						{{
-							t('pipelinq', 'Invoice split')
-						}}
-					</caption>
-					<thead>
-						<tr>
-							<th scope="col">{{ t('pipelinq', 'Rate') }}</th>
-							<th scope="col" class="num">
-								{{ t('pipelinq', 'Base') }}
-							</th>
-							<th scope="col" class="num">
-								{{ t('pipelinq', 'VAT') }}
-							</th>
-							<th scope="col">{{ t('pipelinq', 'Description') }}</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr
-							v-for="row in invoiceBreakdown"
-							:key="`sum-gl-${row.rate}`">
-							<td>{{ row.rate }}%</td>
-							<td class="num">{{ formatEur(row.base) }}</td>
-							<td class="num">{{ formatEur(row.tax) }}</td>
-							<td>{{ rateLabel(row.rate) }}</td>
-						</tr>
-					</tbody>
-				</table>
+				<PosVatTable
+					:rows="taxBreakdown"
+					:caption="t('pipelinq', 'Tax return')"
+					keyPrefix="sum-tax" />
+				<PosVatTable
+					:rows="invoiceBreakdown"
+					:caption="t('pipelinq', 'Invoice split')"
+					withDescription
+					keyPrefix="sum-gl" />
 			</details>
 		</template>
 
@@ -130,27 +85,10 @@
 			<h4 class="pos-tx-totals__heading">
 				{{ t('pipelinq', 'Tax return') }}
 			</h4>
-			<table class="pos-tx-totals__table">
-				<thead>
-					<tr>
-						<th scope="col">{{ t('pipelinq', 'Rate') }}</th>
-						<th scope="col" class="num">{{ t('pipelinq', 'Base') }}</th>
-						<th scope="col" class="num">{{ t('pipelinq', 'VAT') }}</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr v-for="row in taxBreakdown" :key="`tax-${row.rate}`">
-						<td>{{ row.rate }}%</td>
-						<td class="num">{{ formatEur(row.base) }}</td>
-						<td class="num">{{ formatEur(row.tax) }}</td>
-					</tr>
-					<tr v-if="taxBreakdown.length === 0">
-						<td colspan="3" class="pos-tx-totals__empty">
-							{{ t('pipelinq', 'No items') }}
-						</td>
-					</tr>
-				</tbody>
-			</table>
+			<PosVatTable
+				:rows="taxBreakdown"
+				:emptyText="t('pipelinq', 'No items')"
+				keyPrefix="tax" />
 
 			<dl class="pos-tx-totals__summary">
 				<div class="pos-tx-totals__row">
@@ -182,28 +120,10 @@
 				<h4 class="pos-tx-totals__heading">
 					{{ t('pipelinq', 'Invoice split') }}
 				</h4>
-				<table class="pos-tx-totals__table">
-					<thead>
-						<tr>
-							<th scope="col">{{ t('pipelinq', 'Rate') }}</th>
-							<th scope="col" class="num">
-								{{ t('pipelinq', 'Base') }}
-							</th>
-							<th scope="col" class="num">
-								{{ t('pipelinq', 'VAT') }}
-							</th>
-							<th scope="col">{{ t('pipelinq', 'Description') }}</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr v-for="row in invoiceBreakdown" :key="`gl-${row.rate}`">
-							<td>{{ row.rate }}%</td>
-							<td class="num">{{ formatEur(row.base) }}</td>
-							<td class="num">{{ formatEur(row.tax) }}</td>
-							<td>{{ rateLabel(row.rate) }}</td>
-						</tr>
-					</tbody>
-				</table>
+				<PosVatTable
+					:rows="invoiceBreakdown"
+					withDescription
+					keyPrefix="gl" />
 			</section>
 		</template>
 	</CnWidgetWrapper>
@@ -214,12 +134,13 @@ import { CnIcon, CnWidgetWrapper } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translatePlural as n } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { formatEur, rateLabel } from '../../services/posTotals.js'
+import PosVatTable from './PosVatTable.vue'
+import { formatEur } from '../../services/posTotals.js'
 import posDetailWidgetMixin from './posDetailWidgetMixin.js'
 
 export default {
 	name: 'PosTransactionTotalsWidget',
-	components: { CnIcon, CnWidgetWrapper },
+	components: { CnIcon, CnWidgetWrapper, PosVatTable },
 	mixins: [posDetailWidgetMixin],
 
 	// The host also hands over register / schema / store and the widget
@@ -383,7 +304,6 @@ export default {
 
 	methods: {
 		formatEur,
-		rateLabel,
 		n,
 
 		/**
@@ -427,40 +347,6 @@ export default {
 .pos-tx-totals__mode {
 	font-size: 12px;
 	color: var(--color-text-maxcontrast);
-}
-
-.pos-tx-totals__table {
-	width: 100%;
-	border-collapse: collapse;
-	font-variant-numeric: tabular-nums;
-}
-
-.pos-tx-totals__table th {
-	padding: 4px 6px;
-	border-bottom: 1px solid var(--color-border);
-	font-size: 12px;
-	font-weight: 600;
-	color: var(--color-text-maxcontrast);
-	text-align: start;
-}
-
-.pos-tx-totals__table td {
-	padding: 6px;
-	border-bottom: 1px solid var(--color-border);
-}
-
-.pos-tx-totals__table tr:last-child td {
-	border-bottom: none;
-}
-
-.pos-tx-totals__table .num {
-	text-align: end;
-}
-
-.pos-tx-totals__empty {
-	text-align: center;
-	color: var(--color-text-maxcontrast);
-	font-style: italic;
 }
 
 .pos-tx-totals__summary {

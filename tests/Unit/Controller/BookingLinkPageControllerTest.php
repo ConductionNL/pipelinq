@@ -213,6 +213,22 @@ class BookingLinkPageControllerTest extends TestCase {
 	}//end testBookingShowsTheConfirmation()
 
 	/**
+	 * A booking answered as booked for a start the link never offered shows no confirmation, only the week.
+	 *
+	 * @return void
+	 */
+	public function testABookingOfAnUnofferedStartShowsTheWeek(): void {
+		$controller = $this->controller();
+		$this->bookings->method('book')->willReturn(BookingLinkService::BOOKED);
+
+		$this->posted = ['start' => '2026-11-17T07:00:00+01:00', 'name' => 'Sanne', 'email' => 'sanne@example.org'];
+		$response = $controller->book(token: 'good');
+
+		$this->assertSame(expected: 'week', actual: $response->getParams()['state']);
+		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $response->getStatus());
+	}//end testABookingOfAnUnofferedStartShowsTheWeek()
+
+	/**
 	 * An incomplete form comes back with what was entered; a slot taken meanwhile or no calendar goes back to the week.
 	 *
 	 * @return void

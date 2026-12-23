@@ -12,6 +12,8 @@ import { getLanguage, translate as t } from '@nextcloud/l10n'
  * @param {unknown} value The moment, ISO.
  * @param {Date} [now] The reference moment (tests).
  * @return {string}
+ *
+ * @spec exclude date wording shared by the marketing boards, no behaviour of its own
  */
 export function relativeMoment(value, now = new Date()) {
 	if (value === null || value === undefined || value === '') {
@@ -26,24 +28,44 @@ export function relativeMoment(value, now = new Date()) {
 		hour: '2-digit',
 		minute: '2-digit',
 	})
-	const startOf = (d) =>
-		new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
-	const days = Math.round((startOf(now) - startOf(date)) / 86400000)
+	const days = daysBetween(now, date)
 	if (days === 0) {
 		return t('pipelinq', 'today {time}', { time })
 	}
 	if (days === 1) {
 		return t('pipelinq', 'yesterday {time}', { time })
 	}
-	return (
-		date
-			.toLocaleDateString(language, {
-				day: 'numeric',
-				month: 'short',
-				year: 'numeric',
-			})
-			.replace('.', '')
-		+ ', '
-		+ time
-	)
+	return dateWithTime(date, language, time)
+}
+
+/**
+ * Whole calendar days from `date` to `now`.
+ *
+ * @param {Date} now The reference moment.
+ * @param {Date} date The moment to measure.
+ * @return {number} The day count; 1 means yesterday.
+ */
+function daysBetween(now, date) {
+	const startOf = (d) =>
+		new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+	return Math.round((startOf(now) - startOf(date)) / 86400000)
+}
+
+/**
+ * The long form: the date, then the time.
+ *
+ * @param {Date} date The moment.
+ * @param {(string|undefined)} language The user's language.
+ * @param {string} time The already formatted time.
+ * @return {string} For example "5 Mar 2026, 10:15".
+ */
+function dateWithTime(date, language, time) {
+	const day = date
+		.toLocaleDateString(language, {
+			day: 'numeric',
+			month: 'short',
+			year: 'numeric',
+		})
+		.replace('.', '')
+	return day + ', ' + time
 }

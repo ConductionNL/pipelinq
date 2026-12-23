@@ -268,20 +268,19 @@ import {
 	CnStatusBadge,
 	CnTab,
 	CnTabs,
-	useObjectSubscription,
 } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
-import { computed } from 'vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
 import ResourceHoursEditor from '../../components/bookings/ResourceHoursEditor.vue'
 import ResourceVacationsEditor from '../../components/bookings/ResourceVacationsEditor.vue'
 import KpiFigure from '../../components/KpiFigure.vue'
 import DeleteResourceDialog from '../../dialogs/DeleteResourceDialog.vue'
 import ResourceForm from './ResourceForm.vue'
+import { useLiveDetailObject } from '../../composables/useLiveDetailObject.js'
 import { weekLoadOf } from '../../services/bookingFigures.js'
 import { useObjectStore } from '../../store/modules/object.js'
 import { vacationsError, workingHoursError } from '../../utils/resourceValidation.js'
@@ -310,29 +309,17 @@ export default {
 	},
 
 	/**
-	 * Live updates for the viewed resource (or-object-{uuid} via the
-	 * nc-vue liveUpdatesPlugin, default-on since beta.212). Events are
-	 * refetch hints — the plugin re-runs fetchObject('appointmentResource', id)
-	 * into the same store cache resourceData renders from. Re-scopes on
-	 * id change, releases on unmount, skips the create archetype.
+	 * Live updates for the viewed resource; see useLiveDetailObject.
 	 *
 	 * @param {object} props Component props
 	 * @return {object} Empty — the subscription is side-effect only
 	 * @spec openspec/specs/realtime-updates-ui/spec.md
 	 */
 	setup(props) {
-		const objectStore = useObjectStore()
-		const liveObjectId = computed(() =>
-			props.id && props.id !== 'new' ? props.id : null,
-		)
-		useObjectSubscription(objectStore, 'appointmentResource', liveObjectId, {
-			enabled: computed(() =>
-				Boolean(
-					liveObjectId.value && objectStore.objectTypeRegistry?.resource,
-				),
-			),
+		return useLiveDetailObject(props, {
+			objectType: 'appointmentResource',
+			registryKey: 'resource',
 		})
-		return {}
 	},
 
 	data() {
@@ -483,9 +470,8 @@ export default {
 				inactive: t('pipelinq', 'Inactive'),
 				archived: t('pipelinq', 'Archived'),
 			}
-			return (
-				labels[this.resourceData.status] || this.resourceData.status || '-'
-			)
+			const status = this.resourceData.status
+			return labels[status] || status || '-'
 		},
 
 		/**

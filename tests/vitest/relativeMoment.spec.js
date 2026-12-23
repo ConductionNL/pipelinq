@@ -2,8 +2,10 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V.
 import { describe, expect, it, vi } from 'vitest'
 
+const language = vi.hoisted(() => ({ value: 'nl' }))
+
 vi.mock('@nextcloud/l10n', () => ({
-	getLanguage: () => 'nl',
+	getLanguage: () => language.value,
 	translate: (app, text, vars = {}) =>
 		String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole),
 }))
@@ -26,6 +28,17 @@ describe('relativeMoment (board PqAdminMarketing "Laatste import: gisteren 06:10
 		expect(relativeMoment(new Date(2026, 9, 3, 6, 10).toISOString(), now)).toBe(
 			'3 okt 2026, 06:10',
 		)
+	})
+
+	it('drops the first full stop of the date, as in German', () => {
+		language.value = 'de'
+		try {
+			expect(
+				relativeMoment(new Date(2026, 9, 3, 6, 10).toISOString(), now),
+			).toBe('3 Okt. 2026, 06:10')
+		} finally {
+			language.value = 'nl'
+		}
 	})
 
 	it('keeps an empty value empty and a non-date as stored', () => {

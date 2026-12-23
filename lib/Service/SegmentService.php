@@ -1854,10 +1854,30 @@ class SegmentService implements SegmentServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
 	 */
 	private function narrowingWhere(?array $rules, string $entityType): ?array {
-		if ($rules === null || $this->whereCapability === null || $this->whereCapability->isAvailable() === false) {
+		if ($rules === null || $this->narrowingUnavailable() === true) {
 			return null;
 		}
 
+		return $this->compiler->where(rules: $rules, types: $this->storedColumnTypes(entityType: $entityType));
+	}//end narrowingWhere()
+
+	/**
+	 * Whether OpenRegister cannot answer a narrowed read.
+	 *
+	 * @return bool
+	 */
+	private function narrowingUnavailable(): bool {
+		return $this->whereCapability === null || $this->whereCapability->isAvailable() === false;
+	}//end narrowingUnavailable()
+
+	/**
+	 * The stored string, integer and number columns of an entity type by name; derived signals are left out.
+	 *
+	 * @param string $entityType The entity type.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function storedColumnTypes(string $entityType): array {
 		$types = [];
 		foreach (($this->resolveSchemaProperties(entityType: $entityType) ?? []) as $name => $property) {
 			if (is_string($name) === true && $this->signals->isSignalField(field: $name) === false) {
@@ -1865,8 +1885,8 @@ class SegmentService implements SegmentServiceInterface {
 			}
 		}
 
-		return $this->compiler->where(rules: $rules, types: $types);
-	}//end narrowingWhere()
+		return $types;
+	}//end storedColumnTypes()
 
 	/**
 	 * Rows from OpenRegister as plain payloads.

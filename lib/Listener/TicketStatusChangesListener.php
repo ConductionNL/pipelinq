@@ -28,12 +28,7 @@ namespace OCA\Pipelinq\Listener;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\EventDispatcher\Event;
-use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use Override;
 
@@ -50,11 +45,9 @@ use Override;
  * An entry is added only when the status differs from the last recorded one,
  * so a save that repeats the status adds nothing.
  *
- * @template-implements IEventListener<Event>
- *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
  */
-class TicketStatusChangesListener implements IEventListener {
+class TicketStatusChangesListener extends TicketSaveListener {
 
 	/**
 	 * The property that holds the history.
@@ -76,41 +69,17 @@ class TicketStatusChangesListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Handle an object-creating or object-updating event.
+	 * Append the new status to the history on the event when it changed.
 	 *
-	 * @param Event $event The dispatched event.
+	 * @param ObjectSave $save The ticket being saved.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
 	 */
 	#[Override]
-	public function handle(Event $event): void {
-		if ($event instanceof ObjectCreatingEvent) {
-			$this->record(event: $event, entity: $event->getObject());
-			return;
-		}
-
-		if ($event instanceof ObjectUpdatingEvent) {
-			$this->record(event: $event, entity: $event->getNewObject());
-		}
-	}//end handle()
-
-	/**
-	 * Append the new status to the history on the event when it changed.
-	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The creating or updating event.
-	 * @param mixed                                   $entity The object being created, or the new object being updated.
-	 *
-	 * @return void
-	 */
-	private function record(ObjectCreatingEvent|ObjectUpdatingEvent $event, $entity): void {
-		$ticketSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
-		if ($ticketSchema === '' || (string)$entity->getSchema() !== $ticketSchema) {
-			return;
-		}
-
-		$ticket = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
+	protected function record(ObjectSave $save): void {
+		$ticket = $save->object;
 		$status = $this->text(value: ($ticket['status'] ?? null));
 		if ($status === '') {
 			return;
@@ -127,8 +96,7 @@ class TicketStatusChangesListener implements IEventListener {
 			'at'     => (new DateTimeImmutable('@'.$this->time->getTime()))->format(DateTimeInterface::ATOM),
 		];
 
-		// Merge, never replace: another listener may already have modified the data.
-		$event->setModifiedData(array_merge((array)$event->getModifiedData(), [self::FIELD => $changes]));
+		$save->merge(fields: [self::FIELD => $changes]);
 	}//end record()
 
 	/**
@@ -172,4 +140,16 @@ class TicketStatusChangesListener implements IEventListener {
 
 		return trim((string)$value);
 	}//end text()
+
+	/**
+	 * The app configuration that names the ticket schema.
+	 *
+	 * @return IAppConfig The app configuration.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+	 */
+	#[Override]
+	protected function config(): IAppConfig {
+		return $this->appConfig;
+	}//end config()
 }//end class

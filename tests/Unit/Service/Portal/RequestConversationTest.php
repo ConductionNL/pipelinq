@@ -233,4 +233,39 @@ class RequestConversationTest extends TestCase {
 		$this->assertSame([], $this->conversation(request: ['ticketType' => 'complaint', 'statusChanges' => [['status' => 'new']]], rows: [])->timeline(requestId: 'req-1', labels: []));
 		$this->assertSame([], $this->conversation(request: ['ticketType' => 'request'], rows: [])->timeline(requestId: 'req-1', labels: []));
 	}//end testOnlyARequestWithHistoryHasATimeline()
+
+	/**
+	 * The timeline names each handler the request was given between its statuses, oldest first.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+	 */
+	public function testTheTimelineNamesEachHandlerBetweenTheStatuses(): void {
+		$timeline = $this->conversation(
+			request: [
+				'ticketType' => 'request',
+				'client' => 'org-1',
+				'statusChanges' => [
+					['status' => 'new', 'at' => '2026-12-09T11:20:00+00:00'],
+					['status' => 'in_progress', 'at' => '2026-12-09T12:05:00+00:00'],
+				],
+				'assignments' => [
+					['name' => 'Jules Bakker', 'at' => '2026-12-09T11:34:00+00:00'],
+					['name' => '', 'at' => '2026-12-09T11:40:00+00:00'],
+					'kapot',
+				],
+			],
+			rows: []
+		)->timeline(requestId: 'req-1', labels: ['new' => 'Ontvangen', 'in_progress' => 'In behandeling']);
+
+		$this->assertSame(
+			[
+				['id' => 'status-0', 'occurredAt' => '2026-12-09T11:20:00+00:00', 'message' => 'Ontvangen'],
+				['id' => 'assigned-0', 'occurredAt' => '2026-12-09T11:34:00+00:00', 'message' => 'Toegewezen aan Jules Bakker'],
+				['id' => 'status-1', 'occurredAt' => '2026-12-09T12:05:00+00:00', 'message' => 'In behandeling'],
+			],
+			$timeline
+		);
+	}//end testTheTimelineNamesEachHandlerBetweenTheStatuses()
 }//end class

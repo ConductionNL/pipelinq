@@ -32,9 +32,11 @@
                     "reporterName",
                     "agreement",
                     "firstResponseAt",
+                    "resolvedAt",
                     "satisfaction",
                     "followerNames",
                     "relations",
+                    "appName",
                     "@self.updated"
                 ],
                 "columns": [
@@ -118,6 +120,7 @@
                         "reference",
                         "title",
                         "category",
+                        "appName",
                         "priority",
                         "status",
                         "handlerName",
@@ -221,11 +224,18 @@
                         "label": "Eerste antwoord",
                         "format": "date"
                     },
+                    "resolvedAt": {
+                        "label": "Opgelost",
+                        "format": "date"
+                    },
                     "customerMessage": {
                         "label": "Bericht aan de klant"
                     },
                     "followerNames": {
                         "label": "Volgers"
+                    },
+                    "appName": {
+                        "label": "App"
                     },
                     "relations": {
                         "label": "Hoort bij",
@@ -944,6 +954,11 @@
                     },
                     {
                         "type": "detail",
+                        "collection": "clientRequests",
+                        "timeline": false
+                    },
+                    {
+                        "type": "timeline",
                         "collection": "clientRequests"
                     },
                     {

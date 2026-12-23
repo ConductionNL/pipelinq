@@ -180,27 +180,48 @@ export function clientFromKvkCompany(company) {
  * @spec openspec/changes/request-dialog-client-lookups/specs/request-management/spec.md#requirement-the-new-request-dialog-finds-the-client-or-looks-them-up
  */
 export function matchingClient(candidates, fields) {
-	const same = (a, b) =>
-		String(a || '')
-			.trim()
-			.toLowerCase()
-		=== String(b || '')
-			.trim()
-			.toLowerCase()
-	for (const client of Array.isArray(candidates) ? candidates : []) {
-		if (fields.type === 'organization') {
-			if (fields.kvkNumber && client?.kvkNumber === fields.kvkNumber) {
-				return client
-			}
-			continue
-		}
-		if (
-			client?.type !== 'organization'
-			&& same(client?.name, fields.name)
-			&& same(client?.address, fields.address)
-		) {
-			return client
-		}
-	}
-	return null
+	const matches =
+		fields.type === 'organization'
+			? (client) => isSameCompany(client, fields)
+			: (client) => isSamePerson(client, fields)
+	return (Array.isArray(candidates) ? candidates : []).find(matches) ?? null
+}
+
+/**
+ * A text as compared: trimmed and lower case, '' when missing.
+ *
+ * @param {string|null|undefined} value The text.
+ * @return {string} The text as compared.
+ */
+function comparable(value) {
+	return String(value || '')
+		.trim()
+		.toLowerCase()
+}
+
+/**
+ * Whether a client is the company the lookup found: the same KVK number.
+ *
+ * @param {object|null} client A candidate client.
+ * @param {object} fields The client fields the lookup made.
+ * @return {boolean} True for the same company.
+ */
+function isSameCompany(client, fields) {
+	return Boolean(fields.kvkNumber) && client?.kvkNumber === fields.kvkNumber
+}
+
+/**
+ * Whether a client is the resident the lookup found: a person with the same
+ * name and address.
+ *
+ * @param {object|null} client A candidate client.
+ * @param {object} fields The client fields the lookup made.
+ * @return {boolean} True for the same person.
+ */
+function isSamePerson(client, fields) {
+	return (
+		client?.type !== 'organization'
+		&& comparable(client?.name) === comparable(fields.name)
+		&& comparable(client?.address) === comparable(fields.address)
+	)
 }

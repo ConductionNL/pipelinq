@@ -181,6 +181,21 @@ describe('DeletePipelineDialog', () => {
 	})
 })
 
+describe('DeletePipelineDialog actions', () => {
+	it('confirms or cancels, and closing counts as cancel', async () => {
+		const wrapper = mount(dialogs.DeletePipelineDialog, {
+			props: { pipeline: { title: 'Sales' } },
+		})
+		const b = buttons(wrapper)
+		expect(b.get('Delete').attributes('data-variant')).toBe('error')
+		await b.get('Delete').trigger('click')
+		await b.get('Cancel').trigger('click')
+		closeDialog(wrapper)
+		expect(wrapper.emitted('confirm')).toHaveLength(1)
+		expect(wrapper.emitted('cancel')).toHaveLength(2)
+	})
+})
+
 describe('RemoveRelationshipDialog', () => {
 	it('names both sides and confirms the removal', async () => {
 		const wrapper = mount(dialogs.RemoveRelationshipDialog, {

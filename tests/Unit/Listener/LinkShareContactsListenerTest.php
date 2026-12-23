@@ -113,12 +113,22 @@ namespace OCA\Pipelinq\Tests\Unit\Listener {
 
 		public function testUnconfiguredOrFailingReadsAnswerNoRows(): void {
 			$event = new LinkShareContactsRequestedEvent('jules', 'fatima');
-			$this->listener('jules', [], '', '')->handle($event);
+			$this->listener('jules', [['name' => 'A', 'email' => 'a@example.org']], '5', '')->handle($event);
 			$this->assertSame([], $event->rows);
+			$this->assertSame([], $this->calls, 'Without a contact schema nothing is read.');
 
 			$event = new LinkShareContactsRequestedEvent('jules', 'fatima');
 			$this->listener('jules', new RuntimeException('OpenRegister down'))->handle($event);
 			$this->assertSame([], $event->rows);
+		}
+
+		public function testAnEmptySearchGetsNoRowsAndReadsNothing(): void {
+			$event = new LinkShareContactsRequestedEvent('jules', '  ');
+			$this->listener('jules', [['name' => 'A', 'email' => 'a@example.org']])->handle($event);
+
+			$this->assertTrue($event->answered);
+			$this->assertSame([], $event->rows);
+			$this->assertSame([], $this->calls);
 		}
 
 		public function testOtherEventsAreIgnored(): void {

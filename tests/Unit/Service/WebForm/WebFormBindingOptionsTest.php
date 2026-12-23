@@ -83,7 +83,7 @@ class WebFormBindingOptionsTest extends TestCase {
 					'description' => ['type' => 'string', 'title' => 'Description'],
 					'title' => ['type' => 'string', 'title' => 'Subject'],
 					'reference' => ['type' => 'string', 'title' => 'Reference', 'readOnly' => true],
-					'reporterEmail' => ['type' => 'string'],
+					'reporterEmail' => ['type' => 'string', 'required' => true],
 				];
 			}//end getProperties()
 
@@ -173,7 +173,7 @@ class WebFormBindingOptionsTest extends TestCase {
 	}//end testNoFormsMeansNoQuestions()
 
 	/**
-	 * The destination's properties, required first, read-only ones left out, a title for each.
+	 * The destination's properties, required first (listed or flagged on the property), read-only ones left out, a title for each.
 	 *
 	 * @return void
 	 *
@@ -183,8 +183,8 @@ class WebFormBindingOptionsTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				['name' => 'title', 'title' => 'Subject', 'required' => true],
+				['name' => 'reporterEmail', 'title' => 'reporterEmail', 'required' => true],
 				['name' => 'description', 'title' => 'Description', 'required' => false],
-				['name' => 'reporterEmail', 'title' => 'reporterEmail', 'required' => false],
 			],
 			actual: $this->options()->properties(schemaRef: 'ticket')
 		);

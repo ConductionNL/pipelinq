@@ -108,10 +108,15 @@ final class QuoteNewVersionTest extends TestCase {
 		$saved->method('getUuid')->willReturn('new-id');
 
 		$objects = $this->createMock(ObjectServiceInterface::class);
-		$objects->method('findAll')->willReturn([
-			['id' => 'b', 'quote' => 'old', 'description' => 'Second', 'sortOrder' => 2],
-			['id' => 'a', 'quote' => 'old', 'description' => 'First', 'sortOrder' => 1],
-		]);
+		$asked = [];
+		$objects->method('findAll')->willReturnCallback(function (array $config) use (&$asked): array {
+			$asked = $config;
+			return [
+				['id' => 'c', 'quote' => 'old', 'description' => 'Third', 'sortOrder' => 3],
+				['id' => 'b', 'quote' => 'old', 'description' => 'Second', 'sortOrder' => 2],
+				['id' => 'a', 'quote' => 'old', 'description' => 'First', 'sortOrder' => 1],
+			];
+		});
 		$calls = [];
 		$objects->method('saveObject')->willReturnCallback(function (array $object, $options) use (&$calls, $saved) {
 			$calls[] = $object;
@@ -120,10 +125,12 @@ final class QuoteNewVersionTest extends TestCase {
 
 		$made = (new QuoteNewVersion(objects: $objects, appConfig: $config))->create(quoteId: 'old', quote: ['lead' => 'l', 'version' => 2, 'status' => 'rejected']);
 
-		$this->assertSame(['id' => 'new-id', 'number' => 'OFF-2026-0043', 'version' => 3, 'lines' => 2], $made);
+		$this->assertSame(['id' => 'new-id', 'number' => 'OFF-2026-0043', 'version' => 3, 'lines' => 3], $made);
 		$this->assertSame(['lead' => 'l', 'version' => 3, 'status' => 'draft'], $calls[0]);
 		$this->assertSame(['description' => 'First', 'sortOrder' => 1, 'quote' => 'new-id'], $calls[1]);
 		$this->assertSame(['description' => 'Second', 'sortOrder' => 2, 'quote' => 'new-id'], $calls[2]);
+		$this->assertSame(['description' => 'Third', 'sortOrder' => 3, 'quote' => 'new-id'], $calls[3]);
+		$this->assertSame(['register' => 'reg', 'schema' => 'sql', 'quote' => 'old'], $asked['filters']);
 	}//end testCreateSavesTheQuoteThenItsLines()
 
 	/**

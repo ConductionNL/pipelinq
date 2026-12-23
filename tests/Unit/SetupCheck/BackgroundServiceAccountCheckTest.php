@@ -52,6 +52,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Pipelinq\Listener\RecordListenerRegistrar
  * @uses \OCA\Pipelinq\Listener\StandaloneListenerRegistrar
  * @uses \OCA\Pipelinq\Listener\TicketListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\TicketHandlingListenerRegistrar
  * @uses \OCA\Pipelinq\Service\GdprSeamProviders
  */
 class BackgroundServiceAccountCheckTest extends TestCase {

@@ -224,6 +224,30 @@ describe('LeadForm field events', () => {
 		expect(wrapper.find('.field-error').text()).toBe('Pipeline is required')
 	})
 
+	it('writes the chosen stage back into the form', async () => {
+		const wrapper = await mountForm()
+		byLabel(wrapper, 'NcSelect', 'Stage').vm.$emit('update:modelValue', 'Won')
+		expect(wrapper.vm.form.stage).toBe('Won')
+	})
+
+	it('settles the party pickers from the create dialogs', async () => {
+		const wrapper = await mountForm()
+		const client = wrapper.vm.createClient('Acme')
+		await wrapper.vm.$nextTick()
+		wrapper
+			.findComponent({ name: 'ClientCreateDialog' })
+			.vm.$emit('created', 'c-1', { name: 'Acme' })
+		await expect(client).resolves.toEqual({ name: 'Acme', id: 'c-1' })
+		const contact = wrapper.vm.createContact('Jan')
+		await wrapper.vm.$nextTick()
+		wrapper.findComponent({ name: 'ContactCreateDialog' }).vm.$emit('close')
+		await expect(contact).resolves.toBe(null)
+		await wrapper.vm.$nextTick()
+		expect(wrapper.findComponent({ name: 'ContactCreateDialog' }).exists()).toBe(
+			false,
+		)
+	})
+
 	it('labels the save button by whether the lead exists', async () => {
 		const created = await mountForm()
 		expect(created.findAll('button').map((b) => b.text())).toEqual([

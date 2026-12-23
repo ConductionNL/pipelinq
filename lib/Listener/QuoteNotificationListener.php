@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Service\ActivityService;
+use OCA\Pipelinq\Util\StoredReference;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -49,6 +50,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-notifications-and-activity-enterprise
  */
 class QuoteNotificationListener implements IEventListener {
+	use StoredReference;
+
 	use ConfiguredSchemaObjectRead;
 
 	/**
@@ -130,62 +133,121 @@ class QuoteNotificationListener implements IEventListener {
 		}
 
 		[$entity, $quote, $now] = $change;
-
-		$quoteId = (string)($entity->getUuid() ?? '');
-		$lead    = [];
-		$leadId  = self::reference(value: $quote['lead'] ?? null);
-		if ($leadId !== '') {
-			$lead = ($this->fetch(uuid: $leadId) ?? []);
-		}
-
-		$number    = (string)($quote['number'] ?? $quote['title'] ?? '');
-		$leadTitle = (string)($lead['title'] ?? $quote['title'] ?? '');
-		$author    = (string)($this->userSession->getUser()?->getUID() ?? '');
-		$params    = ['title' => $number, 'leadTitle' => $leadTitle, 'author' => $author];
-
-		$recipients = [self::reference(value: $lead['assignee'] ?? null)];
-		if ($now === 'accepted') {
-			array_unshift($recipients, self::reference(value: $quote['assignee'] ?? null));
-		}
-
+		$lead       = $this->leadOf(quote: $quote);
+		$params     = $this->paramsOf(quote: $quote, lead: $lead);
+		$notice     = ['subject' => 'quote_'.$now, 'quoteId' => (string)($entity->getUuid() ?? ''), 'params' => $params];
+		$assignees  = ['lead' => ($lead['assignee'] ?? null), 'quote' => ($quote['assignee'] ?? null)];
+		$recipients = self::recipientsOf(assignees: $assignees, now: $now);
 		foreach (array_unique(array_filter($recipients)) as $userId) {
-			// Everyone concerned sees it in their activity stream; the person who
-			// made the change is not notified about it.
-			$this->activity->publishQuoteChange(subject: 'quote_'.$now, parameters: $params, objectId: $quoteId, affectedUser: $userId);
-			if ($userId === $author) {
-				continue;
-			}
-
-			$this->notifications->sendNotification(
-				userId: $userId,
-				subject: 'quote_'.$now,
-				parameters: $params,
-				objectType: 'quote',
-				objectId: $quoteId
-			);
+			$this->tell(notice: $notice, userId: $userId);
 		}
 
-		if ($author !== '' && in_array($author, $recipients, true) === false) {
-			$this->activity->publishQuoteChange(subject: 'quote_'.$now, parameters: $params, objectId: $quoteId, affectedUser: $author);
-		}
+		$this->tellAuthor(notice: $notice, recipients: $recipients);
 	}//end handle()
 
 	/**
-	 * A reference's id or user id: a string as is, an object's id or uuid.
+	 * The lead a quote belongs to, or an empty array when it has none or it cannot be read.
 	 *
-	 * @param mixed $value The reference.
+	 * @param array<string, mixed> $quote The quote.
 	 *
-	 * @return string The id, empty when there is none.
+	 * @return array<string, mixed> The lead.
 	 */
-	private static function reference(mixed $value): string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? $value['uuid'] ?? '');
+	private function leadOf(array $quote): array {
+		$leadId = self::reference(value: $quote['lead'] ?? null);
+		if ($leadId === '') {
+			return [];
 		}
 
-		if (is_string($value) === false) {
-			return '';
+		return ($this->fetch(uuid: $leadId) ?? []);
+	}//end leadOf()
+
+	/**
+	 * The notification parameters: the quote's number, its lead's title and who made the change.
+	 *
+	 * @param array<string, mixed> $quote The quote.
+	 * @param array<string, mixed> $lead  Its lead (empty without one).
+	 *
+	 * @return array{title: string, leadTitle: string, author: string} The parameters.
+	 */
+	private function paramsOf(array $quote, array $lead): array {
+		return [
+			'title' => (string)($quote['number'] ?? $quote['title'] ?? ''),
+			'leadTitle' => (string)($lead['title'] ?? $quote['title'] ?? ''),
+			'author' => (string)($this->userSession->getUser()?->getUID() ?? ''),
+		];
+	}//end paramsOf()
+
+	/**
+	 * Who is told: the lead's assignee, and on acceptance first the quote's assignee.
+	 *
+	 * @param array{lead: mixed, quote: mixed} $assignees The lead's and the quote's assignee references.
+	 * @param string                           $now       'sent' or 'accepted'.
+	 *
+	 * @return list<string> The user ids, '' for an assignee that is not set.
+	 */
+	private static function recipientsOf(array $assignees, string $now): array {
+		$recipients = [self::reference(value: $assignees['lead'])];
+		if ($now === 'accepted') {
+			array_unshift($recipients, self::reference(value: $assignees['quote']));
 		}
 
-		return trim($value);
-	}//end reference()
+		return $recipients;
+	}//end recipientsOf()
+
+	/**
+	 * Show the change in one user's activity stream and notify them, unless they made it.
+	 *
+	 * @param array{subject: string, quoteId: string, params: array{title: string, leadTitle: string, author: string}} $notice The change.
+	 * @param string                                                                                                   $userId The user.
+	 *
+	 * @return void
+	 */
+	private function tell(array $notice, string $userId): void {
+		// Everyone concerned sees it in their activity stream; the person who
+		// made the change is not notified about it.
+		$this->publish(notice: $notice, userId: $userId);
+		if ($userId === $notice['params']['author']) {
+			return;
+		}
+
+		$this->notifications->sendNotification(
+			userId: $userId,
+			subject: $notice['subject'],
+			parameters: $notice['params'],
+			objectType: 'quote',
+			objectId: $notice['quoteId']
+		);
+	}//end tell()
+
+	/**
+	 * Show the change in its author's own activity stream when the author was not told already.
+	 *
+	 * @param array{subject: string, quoteId: string, params: array{title: string, leadTitle: string, author: string}} $notice     The change.
+	 * @param list<string>                                                                                             $recipients Who was told.
+	 *
+	 * @return void
+	 */
+	private function tellAuthor(array $notice, array $recipients): void {
+		$author = $notice['params']['author'];
+		if ($author !== '' && in_array($author, $recipients, true) === false) {
+			$this->publish(notice: $notice, userId: $author);
+		}
+	}//end tellAuthor()
+
+	/**
+	 * Show the change in one user's activity stream.
+	 *
+	 * @param array{subject: string, quoteId: string, params: array{title: string, leadTitle: string, author: string}} $notice The change.
+	 * @param string                                                                                                   $userId The user.
+	 *
+	 * @return void
+	 */
+	private function publish(array $notice, string $userId): void {
+		$this->activity->publishQuoteChange(
+			subject: $notice['subject'],
+			parameters: $notice['params'],
+			objectId: $notice['quoteId'],
+			affectedUser: $userId
+		);
+	}//end publish()
 }//end class

@@ -106,6 +106,10 @@ class DemoRegisterImporterTest extends TestCase {
 				return ['objects' => array_fill(0, 3, 'x'), 'skipped' => ['objects' => 1]];
 			}
 
+			public function importApp(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport $import): array {
+				return $this->importFromApp($import->appId, $import->data, $import->version, $import->force);
+			}
+
 			public function softDeleteAppImports(string $appId): array {
 				$this->test->record(['softDeleteAppImports', $appId]);
 				return ['softDeleted' => 2];

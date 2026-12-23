@@ -142,6 +142,46 @@ describe('stageRemoval service', () => {
 		)
 	})
 
+	it('asks for the pipeline and the stage, up to 500 items', async () => {
+		await itemsInStage(store, { id: 'p1' }, 'Qualified')
+		const query = new URLSearchParams(
+			globalThis.fetch.mock.calls[0][0].split('?')[1],
+		)
+		expect(query.get('pipeline')).toBe('p1')
+		expect(query.get('stage')).toBe('Qualified')
+		expect(query.get('_limit')).toBe('500')
+		expect(query.has('ticketType')).toBe(false)
+	})
+
+	it('names the stage and the status when the list is refused', async () => {
+		globalThis.fetch = vi.fn(async () => ({ ok: false, status: 503 }))
+		await expect(itemsInStage(store, { id: 'p1' }, 'Qualified')).rejects.toThrow(
+			'items of stage Qualified: 503',
+		)
+	})
+
+	it('keeps only rows on the stage and treats a missing list as empty', async () => {
+		let call = 0
+		globalThis.fetch = vi.fn(async () => {
+			call += 1
+			return {
+				ok: true,
+				json: async () =>
+					call === 1
+						? {
+								results: [
+									{ id: 'a', stage: 'Qualified' },
+									{ id: 'b', stage: 'New' },
+									null,
+								],
+							}
+						: { results: { id: 'x' } },
+			}
+		})
+		const found = await itemsInStage(store, { id: 'p1' }, 'Qualified')
+		expect(found.map((f) => f.item.id)).toEqual(['a'])
+	})
+
 	it("moves each item with the stage's order, and stops at a refusal", async () => {
 		const items = [
 			{

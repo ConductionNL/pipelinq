@@ -51,6 +51,13 @@ class WorkTicketReadsTest extends TestCase {
 	private array $perType = [];
 
 	/**
+	 * The extra filters each findByType() call received.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $perTypeFilters = [];
+
+	/**
 	 * Reads over a ticket service whose object service answers with $answer.
 	 *
 	 * @param callable(array<string, mixed>): array<int, mixed> $answer     The findAll answer per query.
@@ -60,7 +67,8 @@ class WorkTicketReadsTest extends TestCase {
 	 */
 	private function reads(callable $answer, bool $configured=true): WorkTicketReads {
 		$this->queries = [];
-		$this->perType = [];
+		$this->perType        = [];
+		$this->perTypeFilters = [];
 		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config) use ($answer): array {
@@ -76,7 +84,8 @@ class WorkTicketReadsTest extends TestCase {
 		$tickets->method('getObjectService')->willReturn($objects);
 		$tickets->method('findByType')->willReturnCallback(
 			function (string $ticketType, array $extraFilters=[], int $limit=10000): array {
-				$this->perType[] = $ticketType;
+				$this->perType[]        = $ticketType;
+				$this->perTypeFilters[] = $extraFilters;
 				return [['id' => $ticketType . '-1', 'ticketType' => $ticketType, 'limit' => $limit]];
 			}
 		);
@@ -174,9 +183,10 @@ class WorkTicketReadsTest extends TestCase {
 			]
 		);
 
-		$grouped = $reads->byTypes(ticketTypes: [TicketService::TYPE_REQUEST, TicketService::TYPE_COMPLAINT], extraFilters: [], limit: 1);
+		$grouped = $reads->byTypes(ticketTypes: [TicketService::TYPE_REQUEST, TicketService::TYPE_COMPLAINT], extraFilters: ['assignee' => 'anna'], limit: 1);
 
 		self::assertSame(expected: [TicketService::TYPE_REQUEST, TicketService::TYPE_COMPLAINT], actual: $this->perType);
+		self::assertSame(expected: [['assignee' => 'anna'], ['assignee' => 'anna']], actual: $this->perTypeFilters);
 		self::assertSame(
 			expected: [TicketService::TYPE_REQUEST => ['request-1'], TicketService::TYPE_COMPLAINT => ['complaint-1']],
 			actual: self::ids(grouped: $grouped)

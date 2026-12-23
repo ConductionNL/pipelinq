@@ -24,9 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Controller\Support\ReadsCallerQuote;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
-use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Service\Quote\QuoteLeadAccess;
 use OCA\Pipelinq\Service\Quote\QuoteNewVersion;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -43,13 +44,15 @@ use RuntimeException;
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-lifecycle-management-enterprise
  */
 class QuoteVersionController extends Controller {
+	use ReadsCallerQuote;
+
 	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                    $request      The request.
 	 * @param IUserSession                $userSession  The acting user.
 	 * @param CallerObjectReaderInterface $reader       Reads the quote and lead as the caller.
-	 * @param ObjectOwnerAccessPolicy     $accessPolicy Who may act on a lead.
+	 * @param QuoteLeadAccess             $leadAccess   Who may act on the quote's lead.
 	 * @param QuoteNewVersion             $versions     Makes the new version.
 	 * @param IURLGenerator               $urls         Builds the new version's page address.
 	 */
@@ -57,7 +60,7 @@ class QuoteVersionController extends Controller {
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly CallerObjectReaderInterface $reader,
-		private readonly ObjectOwnerAccessPolicy $accessPolicy,
+		private readonly QuoteLeadAccess $leadAccess,
 		private readonly QuoteNewVersion $versions,
 		private readonly IURLGenerator $urls,
 	) {
@@ -80,14 +83,9 @@ class QuoteVersionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function create(string $id): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		$quote = $this->reader->read(id: $id, schemaKey: 'salesQuote_schema');
-		if ($quote === null || $this->mayUseLead(uid: $user->getUID(), quote: $quote) === false) {
-			return new JSONResponse(['message' => 'Quote not found'], Http::STATUS_NOT_FOUND);
+		$quote = $this->requireCallerQuote(id: $id);
+		if ($quote instanceof JSONResponse) {
+			return $quote;
 		}
 
 		if (QuoteNewVersion::allowed(quote: $quote) === false) {
@@ -103,31 +101,4 @@ class QuoteVersionController extends Controller {
 		$made['url'] = $this->urls->linkToRoute('pipelinq.dashboard.page', ['path' => 'quotes/'.$made['id']]);
 		return new JSONResponse($made, Http::STATUS_CREATED);
 	}//end create()
-
-	/**
-	 * Whether the caller may act on the quote's lead (a quote without a lead is open to every user).
-	 *
-	 * @param string               $uid   The caller.
-	 * @param array<string, mixed> $quote The quote.
-	 *
-	 * @return bool True when allowed.
-	 */
-	private function mayUseLead(string $uid, array $quote): bool {
-		$leadId = $quote['lead'] ?? '';
-		if (is_array($leadId) === true) {
-			$leadId = ($leadId['id'] ?? ($leadId['uuid'] ?? ''));
-		}
-
-		if (is_string($leadId) === false || $leadId === '') {
-			return true;
-		}
-
-		$lead = $this->reader->read(id: $leadId, schemaKey: 'lead_schema');
-		if ($lead === null) {
-			return false;
-		}
-
-		$lead['id'] = ($lead['id'] ?? $leadId);
-		return $this->accessPolicy->mayAccess(uid: $uid, object: $lead, ownerField: 'assignee');
-	}//end mayUseLead()
 }//end class

@@ -274,6 +274,17 @@ class DemoRegisterImporterGoldenTest extends TestCase {
 			}//end importFromApp()
 
 			/**
+			 * Route the import value object to the recorded importFromApp.
+			 *
+			 * @param \OCA\OpenRegister\Kernel\Contracts\Value\AppImport $import The import.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function importApp(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport $import): array {
+				return $this->importFromApp($import->appId, $import->data, $import->version, $import->force);
+			}//end importApp()
+
+			/**
 			 * Record a soft delete of recorded imports.
 			 *
 			 * @param string $appId Configuration identity.
