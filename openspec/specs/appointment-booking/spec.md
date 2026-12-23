@@ -414,6 +414,7 @@ timeout then releases the slot — losing both the booking and the deposit.
 - AND `paymentRedirect` MUST be null
 
 #### Scenario: Payment provider unavailable degrades safely
+@e2e exclude covered by PortalControllerTest::testBookDepositWithoutPaymentProviderKeepsTheBooking (phpunit): with the deposit session failing, POST /portal/book still creates and keeps the booking (no cancel), answers paymentRedirect null and logs the failure; the timeout job releases the slot (AppointmentDepositTimeoutJobTest).
 
 - **GIVEN** a deposit-required Service and an unavailable / unconfigured openconnector PaymentService
 - **WHEN** a customer submits the booking form
