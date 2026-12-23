@@ -11995,6 +11995,7 @@
         "Client since": "Client since",
         "New customer ticket": "New customer ticket",
         "Processing agreement signed on": "Processing agreement signed on",
-        "The day the client signed the data processing agreement (verwerkersovereenkomst) for this contract. Empty until it is signed; the client portal shows it beside the contract (board commonground/PtStart).": "The day the client signed the data processing agreement (verwerkersovereenkomst) for this contract. Empty until it is signed; the client portal shows it beside the contract (board commonground/PtStart)."
+        "The day the client signed the data processing agreement (verwerkersovereenkomst) for this contract. Empty until it is signed; the client portal shows it beside the contract (board commonground/PtStart).": "The day the client signed the data processing agreement (verwerkersovereenkomst) for this contract. Empty until it is signed; the client portal shows it beside the contract (board commonground/PtStart).",
+        "The app this ticket is about, with its installed version when the client's environment reports it, for the client portal. Written by pipelinq on every save; holds no uuid.": "The app this ticket is about, with its installed version when the client's environment reports it, for the client portal. Written by pipelinq on every save; holds no uuid."
     }
 }
