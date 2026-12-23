@@ -26,8 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use Override;
@@ -87,7 +85,7 @@ class TicketAssignmentsListener extends TicketSaveListener {
 
 		$history[] = [
 			'name' => $name,
-			'at'   => (new DateTimeImmutable('@'.$this->time->getTime()))->format(DateTimeInterface::ATOM),
+			'at'   => gmdate(DATE_ATOM, $this->time->getTime()),
 		];
 
 		$save->merge(fields: [self::FIELD => $history]);
