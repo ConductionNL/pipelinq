@@ -51,6 +51,13 @@ class PartyIndicatorServiceTest extends TestCase {
 	private array $values = [];
 
 	/**
+	 * What each findAll was asked for.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $asked = [];
+
+	/**
 	 * Build the service over doubles.
 	 *
 	 * @return PartyIndicatorService The service under test.
@@ -72,6 +79,7 @@ class PartyIndicatorServiceTest extends TestCase {
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config): array {
+				$this->asked[] = $config;
 				$schema = ($config['filters']['schema'] ?? '');
 
 				return ($schema === 'sch-ind' ? $this->vocabulary : $this->values);
@@ -123,6 +131,21 @@ class PartyIndicatorServiceTest extends TestCase {
 			'The day after, it is gone, and nobody edited it.'
 		);
 	}//end testALiftedIndicatorStopsApplyingOnItsOwnDate()
+
+	/**
+	 * The values of one party are asked for in the party's register and schema, with a page limit.
+	 *
+	 * @return void
+	 */
+	public function testTheValuesAreAskedForPerPartyWithALimit(): void {
+		$this->service()->resolve('party-1');
+
+		$values = array_values(array_filter($this->asked, static fn (array $config): bool => ($config['filters']['schema'] ?? '') === 'sch-val'));
+		$this->assertCount(1, $values);
+		$this->assertSame('reg-1', $values[0]['filters']['register']);
+		$this->assertSame('party-1', $values[0]['filters']['party']);
+		$this->assertSame(200, $values[0]['limit']);
+	}//end testTheValuesAreAskedForPerPartyWithALimit()
 
 	/**
 	 * A value that has not started yet does not apply.
