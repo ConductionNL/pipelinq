@@ -100,4 +100,29 @@ class LeadProductLineScenariosTest extends TestCase {
 		$this->assertSame(expected: [], actual: $figures);
 		$this->assertSame(expected: 500.0, actual: (new LineTotalMath())->quoteLineTotal(line: $line));
 	}//end testALineKeepsItsOriginalPriceWhenTheCatalogPriceChanges()
+
+	/**
+	 * Two lines of the spec's example total 4,500 and 1,000, and the lead value follows them to 5,500
+	 * on its own while the value was never typed over.
+	 *
+	 * @spec openspec/specs/lead-management/spec.md#scenario-calculate-lead-value-from-line-items
+	 *
+	 * @return void
+	 */
+	public function testALeadValueIsTheSumOfItsLineTotalsAndFollowsThemWhenNotTypedOver(): void {
+		$math  = new LineTotalMath();
+		$cloud = $math->quoteLineTotal(line: ['quantity' => 10, 'unitPrice' => 500, 'discount' => 10]);
+		$setup = $math->quoteLineTotal(line: ['quantity' => 1, 'unitPrice' => 1000, 'discount' => 0]);
+
+		$this->assertSame(expected: 4500.0, actual: $cloud);
+		$this->assertSame(expected: 1000.0, actual: $setup);
+
+		$lines = [['total' => $cloud], ['total' => $setup]];
+		$this->assertSame(expected: 5500.0, actual: $math->leadValue(lines: $lines));
+		// A lead whose value was never typed over takes the sum without being asked.
+		$this->assertSame(
+			expected: ['calculatedValue' => 5500.0, 'value' => 5500.0],
+			actual: $math->leadPatch(lines: $lines, lead: ['value' => 0])
+		);
+	}//end testALeadValueIsTheSumOfItsLineTotalsAndFollowsThemWhenNotTypedOver()
 }//end class

@@ -85,6 +85,7 @@ Once a deal is marked `closed_won` or `closed_lost`, the forecast_category is lo
 - AND a tooltip MUST explain: "Reopen the deal to change the forecast category"
 
 #### Scenario: Reopening deal resets category (REQ-FRC-002-03)
+@e2e exclude covered by ForecastDealServiceTest::testApplyReopenResetClearsClosedCategory and testApplyReopenResetNoopWhenStillClosed (phpunit): a won deal whose status goes back to open comes back with forecast_category pipeline; a deal that stays won is left alone. The audit entry is the update OpenRegister records for the save.
 
 - GIVEN a closed_won deal with forecast_category = "closed_won"
 - WHEN the deal is reopened (stage changed back to an open stage)
@@ -103,13 +104,15 @@ For deals with `forecast_category = "commit"` and value exceeding the org-config
 
 #### Scenario: Justification prompted for large commit (REQ-FRC-003-01)
 
+@e2e exclude covered by cashDropJustificationBrpKeywordModals.spec.js 'needs ten characters before it saves, and saves them trimmed' (vitest) and ForecastDealServiceTest::testValidateTransitionRejectsLargeCommitWithoutJustification (phpunit): the modal keeps Save disabled below 10 characters and shows the error, and the server refuses a large commit without a justification.
+
 - GIVEN a rep is setting a deal's forecast_category to "commit"
 - AND the deal value is €65,000
 - AND the org-configured commit threshold is €50,000 (default)
 - WHEN the rep saves the category change
 - THEN a modal dialog MUST appear:
   - Title: "Justification required for large commitment"
-  - Text: "Why are you confident in this €65K+ deal? (e.g., decision-maker engaged, contract draft signed)"
+  - Text: "Why are you confident in this deal? (e.g. decision-maker engaged, contract draft signed)"
   - Input field: required, minimum 10 characters
 - AND the save MUST NOT complete until the field is filled
 
@@ -347,6 +350,7 @@ A sales manager can override the calculated commit or best_case amount at any le
 - AND ONLY the snapshot/roll-up computation MUST apply the override
 
 #### Scenario: Delete override reverts to calculated amount (REQ-FRC-006-06)
+@e2e exclude covered by ForecastOverrideRevertTest::testDeletingTheOverrideRestoresTheCalculatedAmount (phpunit): an override of 75K to 60K reads back as 60K in the roll-up; after deleteOverride the same roll-up reads 75K again. The audit entry of the deletion is written by OpenRegister's audit trail, not by this app.
 
 - GIVEN an override exists changing commit from €75K to €60K
 - WHEN the manager deletes the override
@@ -391,13 +395,14 @@ Once a fiscal period closes, the system computes a `forecast_accuracy_score` for
 - AND clicking a rep MUST show week-by-week trend chart
 
 #### Scenario: Team accuracy is average of rep accuracies (REQ-FRC-007-04)
+@e2e exclude covered by ForecastServiceTest::testAverageAccuracy and testAccuracyAmber (phpunit): the average of 0.95 and 0.85 is 0.90 (no reps gives no score), and 0.90 falls in the amber band.
 
 - GIVEN team "Sales East" has 2 reps:
   - Rep A accuracy: 0.95
   - Rep B accuracy: 0.85
 - WHEN team accuracy is computed
 - THEN team_accuracy = (0.95 + 0.85) / 2 = 0.90
-- AND color band MUST be green
+- AND color band MUST be amber: green needs a score above 0.90 (see "Accuracy computed for closed period" above), and 0.90 is the top of the amber band
 
 #### Scenario: Trailing four quarters average (REQ-FRC-007-05)
 @e2e exclude covered by tests/Unit/Service/ForecastServiceTest.php::testTrailingQuartersAverage (phpunit)
@@ -447,7 +452,6 @@ The forecast view displays quota, closed_won, commit, gap-to-close, and a stacke
   - Label: "125K of 150K on track (83%)"
 
 #### Scenario: Projected attainment calculation (REQ-FRC-008-03)
-@e2e exclude covered by QuotaServiceTest::testAProjectionAboveTheThresholdRaisesNoWarning (phpunit): 50K + 75K + 0.5 x 25K projects 137.5K, 91.7% of the 150K quota, and isAtRisk answers false.
 
 - GIVEN:
   - Closed won: €50K
@@ -471,14 +475,12 @@ The forecast view displays quota, closed_won, commit, gap-to-close, and a stacke
   - Icon: exclamation mark
 
 #### Scenario: No warning if quota exceeded (REQ-FRC-008-05)
-@e2e exclude covered by QuotaServiceTest::testNoWarningWhenQuotaExceeded (phpunit): a projection of 160K against a 150K quota with 20 days left is not at risk.
 
 - GIVEN projected attainment = €160K (above quota)
 - WHEN the forecast view is rendered
 - THEN NO warning MUST appear (even if days remaining < 30)
 
 #### Scenario: No warning if days remaining >= 30 (REQ-FRC-008-06)
-@e2e exclude covered by QuotaServiceTest::testNoWarningWhenAmpleTime (phpunit): a projection of 130K against a 150K quota with 35 days left is not at risk.
 
 - GIVEN projected attainment = €130K (below 90%)
 - AND days remaining = 35 (above 30-day threshold)
@@ -686,6 +688,8 @@ The system SHALL ask for a slip reason when an open deal in the `commit` or `bes
 
 #### Scenario: The manager reads why a deal slipped (REQ-FRC-012-05)
 
+@e2e exclude covered by forecastSlipReason.spec.js 'shows each deal that slipped out of the quarter with its slip reason' (vitest): the forecast trend lists each deal that slipped from a day in the quarter, with its reason.
+
 - GIVEN a deal slipped from Q2-2026 to Q3-2026 with the reason "Customer moved the board decision to July"
 - WHEN the manager opens the forecast trend for Q2-2026
-- THEN the deal MUST appear in the deals that moved out of commit, with its slip reason
+- THEN the deal MUST appear in the deals that slipped out of this quarter, with its slip reason

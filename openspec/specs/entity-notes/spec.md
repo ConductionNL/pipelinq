@@ -29,7 +29,6 @@ Users MUST be able to create, view, and delete notes on any Pipelinq entity (cli
 - **AND** the notes input MUST be cleared
 
 #### Scenario: View notes on an entity
-@e2e exclude covered by NotesServiceTest::testGetNotesReturnsReversed and NotesServiceTest::testGetNotesIsOwnFlag (phpunit): the notes come back newest first, each with the author display name resolved through IUserManager, the creation timestamp, the message and the isOwn flag
 - **GIVEN** an entity has one or more notes
 - **WHEN** the notes of the entity are requested
 - **THEN** all notes MUST be returned in reverse chronological order (newest first)
@@ -295,6 +294,7 @@ The system MUST provide predefined note templates for common CRM interaction pat
 @e2e exclude covered by tests/vitest/noteTemplates.spec.js 'gives the shipped templates while nothing is configured' (vitest): the five names with their audience and kind
 
 #### Scenario: Custom templates managed by admin
+@e2e exclude covered by noteTemplateSettings.spec.js (vitest): the section draws Name, For and Kind of note per template, adds, edits (id kept) and deletes after confirmation, and refuses a template without a text or with a name in use; noteTemplates.spec.js covers the same rules on the list.
 - **GIVEN** an admin user opens the Algemeen tab of the Pipelinq admin page
 - **THEN** the "Note templates" section MUST list every template with its name, for which record (All, Client, Lead) and kind of note
 - **AND** the admin MUST be able to add a template (name, for, kind of note, text), edit one (its id stays) and delete one after confirming
