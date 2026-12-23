@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Listener;
 
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Service\Quote\ContractSlaScope;
 use OCA\Pipelinq\Service\Quote\QuoteContract;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -47,13 +48,15 @@ class QuoteAcceptedContractListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig      $appConfig App config, source of the quote schema id.
-	 * @param QuoteContract   $contracts Makes the contract.
-	 * @param LoggerInterface $logger    Logs a contract that could not be made.
+	 * @param IAppConfig       $appConfig App config, source of the quote schema id.
+	 * @param QuoteContract    $contracts Makes the contract.
+	 * @param ContractSlaScope $slaScope  Puts the contract in its SLA policy's scope.
+	 * @param LoggerInterface  $logger    Logs a contract that could not be made.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly QuoteContract $contracts,
+		private readonly ContractSlaScope $slaScope,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -92,11 +95,21 @@ class QuoteAcceptedContractListener implements IEventListener {
 
 		$quoteId = (string) $entity->getUuid();
 		try {
-			$this->contracts->make(quoteId: $quoteId, quote: $quote);
+			$contractId = $this->contracts->make(quoteId: $quoteId, quote: $quote);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Pipelinq: could not make the contract of an accepted quote',
 				['exception' => $e->getMessage(), 'quote' => $quoteId]
+			);
+			return;
+		}
+
+		try {
+			$this->slaScope->activate(quote: $quote, contractId: $contractId);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Pipelinq: the contract was made but its SLA policy was not scoped to it',
+				['exception' => $e->getMessage(), 'quote' => $quoteId, 'contract' => $contractId]
 			);
 		}
 	}//end handle()
