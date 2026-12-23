@@ -298,14 +298,46 @@ class RequestConversation {
 	 */
 	private function senderOf(array $request): array {
 		// Who answered: the portal sender the handler chose, else the
-		// handler's first name (TicketHandlerNameListener), never a user id.
+		// handler's full display name, else the first name; never a user id.
 		$sender = $this->text(value: ($request['portalSender'] ?? null));
 		if ($sender === '') {
-			$sender = $this->text(value: ($request['handlerName'] ?? null));
+			$sender = $this->handlerFullName(request: $request);
 		}
 
 		return ['sender' => $sender];
 	}//end senderOf()
+
+	/**
+	 * The current handler's full display name: the latest assignment
+	 * (TicketAssignmentsListener) when its first word is the ticket's
+	 * `handlerName`, else `handlerName` itself.
+	 *
+	 * @param array<string, mixed> $request The request ticket.
+	 *
+	 * @return string The handler's name ('' when the ticket has none).
+	 *
+	 * @spec openspec/changes/conversation-sender-full-name/specs/portal-contribution/spec.md#requirement-the-conversation-names-the-handler-in-full
+	 */
+	private function handlerFullName(array $request): string {
+		$first       = $this->text(value: ($request['handlerName'] ?? null));
+		$assignments = ($request['assignments'] ?? null);
+		if ($first === '' || is_array($assignments) === false || $assignments === []) {
+			return $first;
+		}
+
+		$last = end($assignments);
+		$name = '';
+		if (is_array($last) === true) {
+			$name = $this->text(value: ($last['name'] ?? null));
+		}
+
+		$words = preg_split('/\s+/', $name);
+		if ($name === '' || $words === false || $words[0] !== $first) {
+			return $first;
+		}
+
+		return $name;
+	}//end handlerFullName()
 
 	/**
 	 * One handler answer kept on the request, as a case message entry.
