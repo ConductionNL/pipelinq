@@ -1020,13 +1020,14 @@ The system MUST support attaching products as line items to leads to detail the 
   - lineTotal: EUR 500
 
 #### Scenario: Calculate lead value from line items
+@e2e exclude covered by LeadProductLineScenariosTest::testALeadValueIsTheSumOfItsLineTotalsAndFollowsThemWhenNotTypedOver (phpunit) and leadPageBoard.spec.js 'explains the win chance in one line and draws the products as a plain table' (vitest): the two example lines total 4,500 and 1,000, the lead value becomes 5,500 on its own while it was not typed over, and the lead page lists the lines as a table.
 
 - GIVEN a lead with line items:
   - Cloud Server License: qty 10, unitPrice EUR 500, discount 10% -> lineTotal EUR 4,500
   - Setup Fee: qty 1, unitPrice EUR 1,000, discount 0% -> lineTotal EUR 1,000
 - WHEN the user saves the lead
-- THEN the system SHOULD offer to update the lead's `value` field to the sum of line totals (EUR 5,500)
-- AND if auto-sync is enabled, the `value` field MUST be automatically updated
+- THEN the lead's `value` field MUST become the sum of line totals (EUR 5,500) while it was not typed over by hand
+- AND a value typed by hand MUST stay, with the calculated value offered beside it
 - AND the lead detail MUST show both the individual line items and the total value
 
 #### Scenario: Remove product line item
