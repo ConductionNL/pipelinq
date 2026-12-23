@@ -480,6 +480,21 @@ the opened request, stamp kind, channel and direction server-side and stamp
 - **THEN** the opening message carries `senderName` "Fatima el Idrissi" and `senderOrganisation` "Gemeente Zuiddrecht"
 - **AND** the answer carries `senderName` "Jules" (the handler's first name, never a user id); a `portalSender` the handler chose wins over it
 
+### Requirement: A client reads only the files shared with them on an organisation ticket
+
+The `clientRequests` collection SHALL declare `filesDownload` and `filesShared`
+(portaliq supplier-portal "A collection may list and serve only the files
+shared with the subject"), so a contact reads and downloads on a ticket only
+the files they uploaded and the files the handler released, never an internal
+file kept on the same ticket.
+
+#### Scenario: The client's screenshot shows, the handler's note does not
+@e2e exclude covered by PortalContributionProviderTest::testAnOrganisationTicketCarriesItsConversation (phpunit): clientRequests declares filesDownload and filesShared; the listing and the 404 are portaliq's (ContributionControllerTest).
+
+- **GIVEN** request T-2026-0871 holding the client's `schermafbeelding-indexeren.png` and an unreleased handler note
+- **WHEN** a contact of its organisation opens the ticket
+- **THEN** the screenshot is listed and downloads, the note is neither listed nor served
+
 ### Requirement: The conversation on an organisation ticket shows what happened as system lines
 
 The `messages` of a request ticket SHALL include, besides the messages, one
