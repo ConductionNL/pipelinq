@@ -195,6 +195,61 @@ describe('PipelineFormDialog', () => {
 		])
 	})
 
+	it('appends a blank stage after the highest order', async () => {
+		const pipeline = {
+			id: 'p1',
+			title: 'Sales',
+			stages: [
+				{ name: 'New', order: 0 },
+				{ name: 'Contacted', order: 4 },
+			],
+		}
+		const w = await mountIt(PipelineFormDialog, { pipeline })
+		w.vm.addStage()
+		const added = w.vm.form.stages[w.vm.form.stages.length - 1]
+		expect(added).toEqual({
+			name: '',
+			order: 2,
+			probability: null,
+			isClosed: false,
+			isWon: false,
+			color: null,
+		})
+	})
+
+	it('moves Qualified above Contacted and renumbers 0, 1, 2', async () => {
+		const pipeline = {
+			id: 'p1',
+			title: 'Sales',
+			stages: [
+				{ name: 'New', order: 0 },
+				{ name: 'Contacted', order: 1 },
+				{ name: 'Qualified', order: 2 },
+			],
+		}
+		const w = await mountIt(PipelineFormDialog, { pipeline })
+		const qualified = w.vm.form.stages.find((x) => x.name === 'Qualified')
+		w.vm.moveStage(qualified, -1)
+		expect(w.vm.form.stages.map((x) => [x.name, x.order])).toEqual([
+			['New', 0],
+			['Qualified', 1],
+			['Contacted', 2],
+		])
+	})
+
+	it('deletes Contacted from the form and renumbers the stages left', async () => {
+		const w = await mountIt(PipelineFormDialog)
+		for (const name of ['New', 'Contacted', 'Qualified']) {
+			w.vm.addStage()
+			w.vm.form.stages[w.vm.form.stages.length - 1].name = name
+		}
+		w.vm.removeStage(1)
+		expect(w.vm.form.stages.map((x) => [x.name, x.order])).toEqual([
+			['New', 0],
+			['Qualified', 1],
+		])
+	})
+
 	it('adds and removes property mappings', async () => {
 		const w = await mountIt(PipelineFormDialog)
 		w.vm.addMapping()

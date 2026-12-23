@@ -322,6 +322,7 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 - AND each stage row MUST show: drag handle, up/down reorder buttons, order number, name field, probability field (number input), color picker, isClosed switch, isWon switch (disabled unless isClosed is true), and a delete button
 
 #### Scenario: Add a new stage
+@e2e exclude covered by tests/vitest/pipelineAndCampaignForms.spec.js 'appends a blank stage after the highest order' (vitest, run green locally; mutation-checked)
 - GIVEN the admin is editing a pipeline
 - WHEN they click "Add stage"
 - THEN a new stage MUST be appended with `order` set to `maxOrder + 1`, empty name, null probability, `isClosed: false`, `isWon: false`, and no color
@@ -341,12 +342,14 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 - AND the `order` field of all stages MUST be recalculated to sequential integers (0, 1, 2, ...)
 
 #### Scenario: Reorder stages via up/down buttons
+@e2e exclude covered by tests/vitest/pipelineAndCampaignForms.spec.js 'moves Qualified above Contacted and renumbers 0, 1, 2' (vitest, run green locally; mutation-checked)
 - GIVEN stages in order: New (0), Contacted (1), Qualified (2)
 - WHEN the admin clicks the "up" button on "Qualified"
 - THEN the `moveStage(stage, -1)` method MUST swap the `order` values of "Qualified" and "Contacted"
 - AND the stage list MUST re-sort to: New (0), Qualified (1), Contacted (2)
 
 #### Scenario: Delete a stage
+@e2e exclude covered by tests/vitest/pipelineAndCampaignForms.spec.js 'deletes Contacted from the form and renumbers the stages left' (vitest, run green locally; mutation-checked)
 - GIVEN a pipeline with stages: New (0), Contacted (1), Qualified (2)
 - WHEN the admin deletes "Contacted"
 - THEN the stage MUST be removed from the `form.stages` array
