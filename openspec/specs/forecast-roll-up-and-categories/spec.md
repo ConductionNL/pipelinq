@@ -85,6 +85,7 @@ Once a deal is marked `closed_won` or `closed_lost`, the forecast_category is lo
 - AND a tooltip MUST explain: "Reopen the deal to change the forecast category"
 
 #### Scenario: Reopening deal resets category (REQ-FRC-002-03)
+@e2e exclude covered by ForecastDealServiceTest::testApplyReopenResetClearsClosedCategory and testApplyReopenResetNoopWhenStillClosed (phpunit): a won deal whose status goes back to open comes back with forecast_category pipeline; a deal that stays won is left alone. The audit entry is the update OpenRegister records for the save.
 
 - GIVEN a closed_won deal with forecast_category = "closed_won"
 - WHEN the deal is reopened (stage changed back to an open stage)
@@ -349,6 +350,7 @@ A sales manager can override the calculated commit or best_case amount at any le
 - AND ONLY the snapshot/roll-up computation MUST apply the override
 
 #### Scenario: Delete override reverts to calculated amount (REQ-FRC-006-06)
+@e2e exclude covered by ForecastOverrideRevertTest::testDeletingTheOverrideRestoresTheCalculatedAmount (phpunit): an override of 75K to 60K reads back as 60K in the roll-up; after deleteOverride the same roll-up reads 75K again. The audit entry of the deletion is written by OpenRegister's audit trail, not by this app.
 
 - GIVEN an override exists changing commit from €75K to €60K
 - WHEN the manager deletes the override

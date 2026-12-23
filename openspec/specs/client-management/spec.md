@@ -837,11 +837,12 @@ The system MUST support hierarchical organization structures where a client orga
 - AND the consolidated values MUST be clearly labeled as "Including subsidiaries"
 
 #### Scenario: Prevent circular parent references
+@e2e exclude covered by PartyOrganisationTreeServiceTest::testACycleIsRefusedOnTheWrite and testAnOrganisationCannotBeItsOwnParent (phpunit): with the chain root > child, setting the parent of root to child answers 409 'That parent already sits under this organisation, so the move would close a cycle.' and writes nothing; an organisation as its own parent is refused with 409 too.
 
 - GIVEN "Acme Netherlands B.V." has parent "Acme Corporation"
 - WHEN the user tries to set the parent of "Acme Corporation" to "Acme Netherlands B.V."
 - THEN the system MUST reject the change with a validation error
-- AND the error message MUST indicate that circular parent references are not allowed
+- AND the error message MUST indicate that the move would close a cycle
 
 #### Scenario: Person client cannot have parent organization
 

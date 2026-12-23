@@ -60,16 +60,18 @@ resource per date for sub-second queries.
 **Feature tier**: V1
 
 #### Scenario: AvailabilityCache schema is registered
+@e2e exclude covered by AvailabilityCacheSchemaTest::testTheCacheSchemaCarriesResourceDateBlocksAndTimestamps (phpunit): the register as the import composes it holds the availabilityCache schema with resourceId, date, freeBlocks (startTime, endTime, durationMinutes, bookable), generatedAt and expiresAt; it is internal and not user queryable.
 
 - **GIVEN** the pipelinq register manifest is loaded
 - **WHEN** schemas materialise
-- **THEN** an `availability-cache` schema MUST exist with fields `resourceId`, `date`, `freeBlocks` (array of `{startTime, endTime, durationMinutes, bookable}`), `generatedAt`, and `expiresAt`
+- **THEN** an `availabilityCache` schema MUST exist with fields `resourceId`, `date`, `freeBlocks` (array of `{startTime, endTime, durationMinutes, bookable}`), `generatedAt`, and `expiresAt`
 
 #### Scenario: Seed objects are queryable
+@e2e exclude covered by AppointmentBookingRegisterTest::testNamedServiceSeedsAreResolvable (phpunit): the four seed services service-haircut-simple, service-color-and-cut, service-oil-change-standard and service-consultation-tax are found by slug in the merged seed objects, each with a name and EUR prices.
 
 - **GIVEN** the register seed data is imported
 - **WHEN** `ObjectService::findObjects('pipelinq', 'service', [])` is called
-- **THEN** the four seed Services (haircut-simple, color-and-cut, oil-change-standard, consultation-tax) MUST be returned
+- **THEN** the four seed Services (service-haircut-simple, service-color-and-cut, service-oil-change-standard, service-consultation-tax) MUST be returned
 
 ### Requirement: REQ-APT-003 Availability Computation
 
