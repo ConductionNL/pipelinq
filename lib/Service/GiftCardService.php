@@ -625,11 +625,9 @@ class GiftCardService implements GiftCardServiceInterface {
 			return;
 		}
 
-		$payload = self::transactionPayload(entry: $entry);
-
 		try {
 			$this->getObjectService()->saveObject(
-				object: $payload,
+				object: $this->ledgerPayload(entry: $entry),
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
 			);
 		} catch (\Throwable $e) {
@@ -641,13 +639,13 @@ class GiftCardService implements GiftCardServiceInterface {
 	}//end logTransaction()
 
 	/**
-	 * The stored shape of a gift card transaction log entry, stamped now (UTC).
+	 * The stored form of a ledger entry, stamped with the time and the service.
 	 *
-	 * @param array<string, mixed> $entry The entry: card id, type, amount, balance after and the POS transaction.
+	 * @param array{giftCardId: string, type: string, amount: float, balanceAfter: float, posTransactionId: ?string} $entry The ledger entry.
 	 *
-	 * @return array<string, mixed> The object to store.
+	 * @return array<string, mixed> The payload.
 	 */
-	private static function transactionPayload(array $entry): array {
+	private function ledgerPayload(array $entry): array {
 		return [
 			'giftCardId' => $entry['giftCardId'],
 			'type' => $entry['type'],
@@ -657,7 +655,7 @@ class GiftCardService implements GiftCardServiceInterface {
 			'posTransactionId' => $entry['posTransactionId'],
 			'processedBy' => 'gift-card-service',
 		];
-	}//end transactionPayload()
+	}//end ledgerPayload()
 
 	/**
 	 * Generate a globally-unique serial (GC-XXXXXXXX). Retries on collision.

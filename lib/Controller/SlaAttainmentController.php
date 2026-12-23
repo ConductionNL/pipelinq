@@ -82,18 +82,8 @@ class SlaAttainmentController extends Controller {
 			return $refusal;
 		}
 
-		$params = [
-			'bucket' => $this->request->getParam('bucket', 'month'),
-			'date' => $this->request->getParam('date', ''),
-			'week' => $this->request->getParam('week', ''),
-			'month' => $this->request->getParam('month', ''),
-			'quarter' => $this->request->getParam('quarter', ''),
-			'groupBy' => $this->request->getParam('groupBy', 'policy'),
-			'policy' => $this->request->getParam('policy', ''),
-		];
-
 		try {
-			$payload = $this->attainment->compute($params);
+			$payload = $this->attainment->compute($this->attainmentParams());
 			return new JSONResponse($payload);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
@@ -105,4 +95,21 @@ class SlaAttainmentController extends Controller {
 			return new JSONResponse(['error' => 'computeFailed'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end attainment()
+
+	/**
+	 * The attainment query parameters, with their defaults.
+	 *
+	 * @return array<string, mixed> The parameters.
+	 */
+	private function attainmentParams(): array {
+		return [
+			'bucket' => $this->request->getParam('bucket', 'month'),
+			'date' => $this->request->getParam('date', ''),
+			'week' => $this->request->getParam('week', ''),
+			'month' => $this->request->getParam('month', ''),
+			'quarter' => $this->request->getParam('quarter', ''),
+			'groupBy' => $this->request->getParam('groupBy', 'policy'),
+			'policy' => $this->request->getParam('policy', ''),
+		];
+	}//end attainmentParams()
 }//end class

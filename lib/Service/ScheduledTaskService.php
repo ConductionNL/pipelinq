@@ -458,7 +458,17 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 			return [];
 		}
 
-		$items = $this->overdueItems(location: [$registerId, $schemaId]);
+		try {
+			$items = $this->store->objects()->findAll(
+				$this->overdueQuery(registerId: $registerId, schemaId: $schemaId)
+			);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'ScheduledTaskService: getOverdueTasks failed',
+				['exception' => $e]
+			);
+			return [];
+		}//end try
 
 		$normalised = [];
 		foreach ($items as $item) {
@@ -469,38 +479,31 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	}//end getOverdueTasks()
 
 	/**
-	 * The open or in-progress tasks whose deadline has passed, oldest deadline first; none when the read fails.
+	 * The store query for open tasks whose deadline has passed, oldest first.
 	 *
-	 * @param array{0: string, 1: string} $location The register and schema ids.
+	 * @param string $registerId The tasks register.
+	 * @param string $schemaId   The tasks schema.
 	 *
-	 * @return iterable<mixed> The tasks as the store returns them.
+	 * @return array<string, mixed> The findAll query.
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
-	private function overdueItems(array $location): iterable {
+	private function overdueQuery(string $registerId, string $schemaId): array {
 		$now = new DateTimeImmutable('now');
 
-		try {
-			return $this->store->objects()->findAll(
-				[
-					'filters' => [
-						'register' => $location[0],
-						'schema' => $location[1],
-						'status' => ['open', 'in_progress'],
-						'deadline' => [
-							'<' => $now->format(DateTimeInterface::ATOM),
-						],
-					],
-					'limit' => 100,
-					'order' => ['deadline' => 'ASC'],
-				]
-			);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'ScheduledTaskService: getOverdueTasks failed',
-				['exception' => $e]
-			);
-			return [];
-		}//end try
-	}//end overdueItems()
+		return [
+			'filters' => [
+				'register' => $registerId,
+				'schema' => $schemaId,
+				'status' => ['open', 'in_progress'],
+				'deadline' => [
+					'<' => $now->format(DateTimeInterface::ATOM),
+				],
+			],
+			'limit' => 100,
+			'order' => ['deadline' => 'ASC'],
+		];
+	}//end overdueQuery()
 
 	/**
 	 * Find open tasks with a deadline inside the next `$windowMinutes`.
@@ -717,7 +720,10 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 		$deadline = $due['deadline'];
 		$expiryCut = $due['expiryCut'];
 		$timestamp = $due['now']->format(DateTimeInterface::ATOM);
-		$attempts = self::attemptsOf(task: $task);
+		$attempts = $task['attempts'] ?? [];
+		if (is_array($attempts) === false) {
+			$attempts = [];
+		}
 
 		if ($deadline < $expiryCut) {
 			$task['status'] = 'expired';
@@ -743,22 +749,6 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 
 		return $task;
 	}//end applyDeadlineTransition()
-
-	/**
-	 * The attempts already logged on a task, [] when the field is missing or not a list.
-	 *
-	 * @param array<string, mixed> $task The task.
-	 *
-	 * @return array<int, mixed> The attempts.
-	 */
-	private static function attemptsOf(array $task): array {
-		$attempts = ($task['attempts'] ?? []);
-		if (is_array($attempts) === false) {
-			return [];
-		}
-
-		return $attempts;
-	}//end attemptsOf()
 
 	/**
 	 * Persist a processed task, logging and swallowing save failures.

@@ -89,6 +89,65 @@ class BlastWebhookController extends Controller {
 	private const SECRET_KEY_PREFIX = 'blast.webhook_secret.';
 
 	/**
+	 * Mailjet's event names mapped to our event types.
+	 *
+	 * @var array<string, string>
+	 */
+	private const MAILJET_EVENT_TYPES = [
+		'sent' => 'delivered',
+		'open' => 'open',
+		'click' => 'click',
+		'bounce' => 'bounce',
+		'blocked' => 'bounce',
+		'spam' => 'complaint',
+		'unsub' => 'unsubscribe',
+	];
+
+	/**
+	 * Mailgun's event names mapped to our event types.
+	 *
+	 * @var array<string, string>
+	 */
+	private const MAILGUN_EVENT_TYPES = [
+		'delivered' => 'delivered',
+		'failed' => 'bounce',
+		'opened' => 'open',
+		'clicked' => 'click',
+		'unsubscribed' => 'unsubscribe',
+		'complained' => 'complaint',
+	];
+
+	/**
+	 * Brevo's event names mapped to our event types.
+	 *
+	 * @var array<string, string>
+	 */
+	private const BREVO_EVENT_TYPES = [
+		'delivered' => 'delivered',
+		'hard_bounce' => 'bounce',
+		'soft_bounce' => 'bounce',
+		'blocked' => 'bounce',
+		'invalid_email' => 'bounce',
+		'spam' => 'complaint',
+		'unsubscribed' => 'unsubscribe',
+		'opened' => 'open',
+		'click' => 'click',
+	];
+
+	/**
+	 * Postmark's record types mapped to our event types.
+	 *
+	 * @var array<string, string>
+	 */
+	private const POSTMARK_EVENT_TYPES = [
+		'Delivery' => 'delivered',
+		'Bounce' => 'bounce',
+		'SpamComplaint' => 'complaint',
+		'Open' => 'open',
+		'Click' => 'click',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request Request.
@@ -394,18 +453,7 @@ class BlastWebhookController extends Controller {
 	 */
 	private function normaliseBrevoEvent(array $event): array {
 		$nativeType = strtolower((string)($event['event'] ?? ''));
-		$map = [
-			'delivered' => 'delivered',
-			'hard_bounce' => 'bounce',
-			'soft_bounce' => 'bounce',
-			'blocked' => 'bounce',
-			'invalid_email' => 'bounce',
-			'spam' => 'complaint',
-			'unsubscribed' => 'unsubscribe',
-			'opened' => 'open',
-			'click' => 'click',
-		];
-		$eventType = ($map[$nativeType] ?? $nativeType);
+		$eventType = (self::BREVO_EVENT_TYPES[$nativeType] ?? $nativeType);
 
 		$bounceTypeOut = 'soft';
 		if ($nativeType === 'hard_bounce' || $nativeType === 'blocked' || $nativeType === 'invalid_email') {
@@ -431,25 +479,11 @@ class BlastWebhookController extends Controller {
 	 */
 	private function normaliseMailjetEvent(array $event): array {
 		$nativeType = strtolower((string)($event['event'] ?? ''));
-		$map = [
-			'sent' => 'delivered',
-			'open' => 'open',
-			'click' => 'click',
-			'bounce' => 'bounce',
-			'blocked' => 'bounce',
-			'spam' => 'complaint',
-			'unsub' => 'unsubscribe',
-		];
-		$eventType = ($map[$nativeType] ?? $nativeType);
+		$eventType = (self::MAILJET_EVENT_TYPES[$nativeType] ?? $nativeType);
 
 		$bounceTypeOut = 'soft';
 		if ((bool)($event['hard_bounce'] ?? false) === true || $nativeType === 'blocked') {
 			$bounceTypeOut = 'hard';
-		}
-
-		$timestamp = ($event['time'] ?? '');
-		if (is_numeric($timestamp) === true) {
-			$timestamp = gmdate('Y-m-d\TH:i:s\Z', (int)$timestamp);
 		}
 
 		return [
@@ -457,7 +491,7 @@ class BlastWebhookController extends Controller {
 			'bounceType' => $bounceTypeOut,
 			'providerId' => (string)($event['MessageID'] ?? ''),
 			'email' => (string)($event['email'] ?? ''),
-			'timestamp' => (string)$timestamp,
+			'timestamp' => self::isoTimestamp(value: ($event['time'] ?? '')),
 			'reason' => (string)($event['error_related_to'] ?? $event['error'] ?? ''),
 		];
 	}//end normaliseMailjetEvent()
@@ -471,15 +505,7 @@ class BlastWebhookController extends Controller {
 	 */
 	private function normaliseMailgunEvent(array $event): array {
 		$nativeType = strtolower((string)($event['event'] ?? ''));
-		$map = [
-			'delivered' => 'delivered',
-			'failed' => 'bounce',
-			'opened' => 'open',
-			'clicked' => 'click',
-			'unsubscribed' => 'unsubscribe',
-			'complained' => 'complaint',
-		];
-		$eventType = ($map[$nativeType] ?? $nativeType);
+		$eventType = (self::MAILGUN_EVENT_TYPES[$nativeType] ?? $nativeType);
 
 		$severity = strtolower((string)($event['severity'] ?? ''));
 		$bounceTypeOut = 'soft';
@@ -487,20 +513,30 @@ class BlastWebhookController extends Controller {
 			$bounceTypeOut = 'hard';
 		}
 
-		$timestamp = ($event['timestamp'] ?? '');
-		if (is_numeric($timestamp) === true) {
-			$timestamp = gmdate('Y-m-d\TH:i:s\Z', (int)$timestamp);
-		}
-
 		return [
 			'eventType' => $eventType,
 			'bounceType' => $bounceTypeOut,
 			'providerId' => (string)($event['message']['headers']['message-id'] ?? $event['id'] ?? ''),
 			'email' => (string)($event['recipient'] ?? ''),
-			'timestamp' => (string)$timestamp,
+			'timestamp' => self::isoTimestamp(value: ($event['timestamp'] ?? '')),
 			'reason' => (string)($event['reason'] ?? $event['delivery-status']['description'] ?? ''),
 		];
 	}//end normaliseMailgunEvent()
+
+	/**
+	 * A provider's timestamp as ISO 8601 UTC: a unix time is converted, a string passes through.
+	 *
+	 * @param mixed $value The provider's timestamp.
+	 *
+	 * @return string The timestamp.
+	 */
+	private static function isoTimestamp(mixed $value): string {
+		if (is_numeric($value) === true) {
+			return gmdate('Y-m-d\TH:i:s\Z', (int)$value);
+		}
+
+		return (string)$value;
+	}//end isoTimestamp()
 
 	/**
 	 * Normalise a Postmark event into our internal event shape.
@@ -511,14 +547,7 @@ class BlastWebhookController extends Controller {
 	 */
 	private function normalisePostmarkEvent(array $event): array {
 		$recordType = (string)($event['RecordType'] ?? '');
-		$map = [
-			'Delivery' => 'delivered',
-			'Bounce' => 'bounce',
-			'SpamComplaint' => 'complaint',
-			'Open' => 'open',
-			'Click' => 'click',
-		];
-		$eventType = ($map[$recordType] ?? strtolower($recordType));
+		$eventType = (self::POSTMARK_EVENT_TYPES[$recordType] ?? strtolower($recordType));
 		if ($recordType === 'SubscriptionChange' && (bool)($event['SuppressSending'] ?? false) === true) {
 			$eventType = 'unsubscribe';
 		}

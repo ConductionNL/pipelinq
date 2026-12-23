@@ -264,11 +264,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 		$transaction['customer'] = $contactUuid;
 		$transaction['marketingConsent'] = $marketingConsent;
 
-		$syncStatus = '';
-		if ($marketingConsent === true && $this->isSyncEnabled() === true) {
-			$syncStatus = $this->syncConsent(contact: $contact, consent: true);
-		}
-
+		$syncStatus = $this->consentSyncStatus(contact: $contact, marketingConsent: $marketingConsent);
 		$transaction['consentSyncStatus'] = $syncStatus;
 
 		$saved = $this->saveTransaction(id: $transactionId, transaction: $transaction);
@@ -285,6 +281,22 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 
 		return $saved;
 	}//end attachCustomer()
+
+	/**
+	 * Push the marketing consent to the customer's contact when sync is on; '' when nothing was synced.
+	 *
+	 * @param array<string, mixed> $contact          The customer's contact.
+	 * @param bool                 $marketingConsent Whether the customer consented.
+	 *
+	 * @return string The sync status.
+	 */
+	private function consentSyncStatus(array $contact, bool $marketingConsent): string {
+		if ($marketingConsent === true && $this->isSyncEnabled() === true) {
+			return $this->syncConsent(contact: $contact, consent: true);
+		}
+
+		return '';
+	}//end consentSyncStatus()
 
 	/**
 	 * A transaction a customer may still be attached to: a draft or a parked one.

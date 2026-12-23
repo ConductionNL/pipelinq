@@ -255,13 +255,15 @@ class BookingLinkConfirmation {
 	}//end cancelled()
 
 	/**
-	 * The plain-text body of the cancellation mail to the owner.
+	 * The plain-text body of the owner's cancellation mail.
 	 *
-	 * @param string               $owner   The owner's user id.
+	 * @param string               $owner   The owner's uid.
 	 * @param IL10N                $l10n    The owner's translations.
 	 * @param array<string, mixed> $booking The booking.
 	 *
 	 * @return string The body.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	private function cancellationBody(string $owner, IL10N $l10n, array $booking): string {
 		return implode(
@@ -277,14 +279,16 @@ class BookingLinkConfirmation {
 	}//end cancellationBody()
 
 	/**
-	 * Attach the iCalendar METHOD:CANCEL to the message when the booking has an event uid.
+	 * Attach the METHOD:CANCEL iCalendar when the booking's UID is known.
 	 *
-	 * @param IMessage             $message The message.
+	 * @param IMessage             $message The mail.
 	 * @param IL10N                $l10n    The owner's translations.
 	 * @param array<string, mixed> $booking The booking.
-	 * @param DateTimeImmutable    $stamp   The moment of cancelling.
+	 * @param DateTimeImmutable    $stamp   When it was cancelled.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	private function attachCancellation(IMessage $message, IL10N $l10n, array $booking, DateTimeImmutable $stamp): void {
 		$uid = trim((string)($booking['uid'] ?? ''));

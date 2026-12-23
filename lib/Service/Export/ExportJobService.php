@@ -393,7 +393,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 		foreach ($schemas as $schemaSlug) {
 			$slug = (string)$schemaSlug;
 			try {
-				$sample = $this->sampleOf(job: $job, slug: $slug);
+				$sample = $this->testSample(job: $job, slug: $slug);
 				$sampleRows += $sample['rows'];
 				$samples[] = $sample;
 			} catch (\Throwable $e) {
@@ -410,16 +410,16 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	}//end testRun()
 
 	/**
-	 * The capped test extract of one source schema: its rows, dropped columns and a preview.
+	 * Extract and format the test sample of one schema.
 	 *
-	 * @param array<string, mixed> $job  The export job.
-	 * @param string               $slug The source schema slug.
+	 * @param array<string, mixed> $job  The job config.
+	 * @param string               $slug The schema slug.
 	 *
-	 * @return array{schema: string, rows: int, format: string, dropped_columns: mixed, preview: mixed} The sample.
+	 * @return array<string, mixed> The sample: schema, rows, format, dropped_columns, preview.
 	 *
-	 * @throws \Throwable When the schema cannot be extracted.
+	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-003-01
 	 */
-	private function sampleOf(array $job, string $slug): array {
+	private function testSample(array $job, string $slug): array {
 		$file = $this->data->extractSchema(
 			job: $job,
 			schemaSlug: $slug,
@@ -434,7 +434,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 			'dropped_columns' => $file['dropped_columns'],
 			'preview' => $this->preview(contents: (string)$file['contents']),
 		];
-	}//end sampleOf()
+	}//end testSample()
 
 	/**
 	 * A human-readable cron preview for a job's schedule.

@@ -260,6 +260,27 @@ class SocialAccountService implements SocialAccountServiceInterface {
 			return ['error' => 'An account needs the handle its own network shows.'];
 		}
 
+		$saved = $this->store->save(
+			schemaSlug: $this->schema(),
+			payload: $this->newAccount(payload: $payload, uid: $uid, network: $network)
+		);
+		if ($saved === null) {
+			return ['error' => 'The account could not be saved.'];
+		}
+
+		return ['account' => $saved];
+	}//end createAccount()
+
+	/**
+	 * The record of a new account: the client's fields, its owner and the status its network allows.
+	 *
+	 * @param array<string, mixed> $payload The client's fields.
+	 * @param string               $uid     The connecting user's id.
+	 * @param string               $network The network's key.
+	 *
+	 * @return array<string, mixed> The record to save.
+	 */
+	private function newAccount(array $payload, string $uid, string $network): array {
 		$account = $this->clientFields(payload: $payload);
 		$account['ownerUserId'] = $uid;
 		$account['credentialRef'] = '';
@@ -274,13 +295,8 @@ class SocialAccountService implements SocialAccountServiceInterface {
 			$account['statusReason'] = $readiness['reason'];
 		}
 
-		$saved = $this->store->save(schemaSlug: $this->schema(), payload: $account);
-		if ($saved === null) {
-			return ['error' => 'The account could not be saved.'];
-		}
-
-		return ['account' => $saved];
-	}//end createAccount()
+		return $account;
+	}//end newAccount()
 
 	/**
 	 * The parameters the browser needs to start, or restart, a connection.
