@@ -613,6 +613,27 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testClientOrganisationCarriesThePortalTeam()
 
 	/**
+	 * The clientContracts collection carries what the client's contract pages
+	 * read and keeps the back-office contract fields behind.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	public function testClientContractsKeepBackOfficeFieldsBehind(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$contracts = $this->indexById($manifest['collections'])['clientContracts'];
+		foreach (['contractNumber', 'title', 'status', 'startDate', 'lineItems'] as $field) {
+			$this->assertContains($field, $contracts['fields']);
+		}
+		foreach (['ownerId', 'renewalLeadRef', 'predecessorContractRef', 'invoiceReference', 'cancelReason'] as $field) {
+			$this->assertNotContains($field, $contracts['fields'], "Projection must never expose '{$field}'");
+		}
+	}//end testClientContractsKeepBackOfficeFieldsBehind()
+
+	/**
 	 * Scenario: the resident reads the handler's message on a request or complaint.
 	 *
 	 * A handler writes `customerMessage` on a ticket for the resident to read,

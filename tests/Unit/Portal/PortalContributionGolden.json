@@ -279,7 +279,23 @@
                 "scopeField": "clientRef",
                 "scopeClaim": "clientId",
                 "label": "Contracten",
-                "listable": true
+                "listable": true,
+                "fields": [
+                    "contractNumber",
+                    "title",
+                    "status",
+                    "lineItems",
+                    "billingInterval",
+                    "valuePerInterval",
+                    "value",
+                    "currency",
+                    "startDate",
+                    "endDate",
+                    "autoRenew",
+                    "noticePeriodDays",
+                    "purchaseOrderNumber",
+                    "processingAgreementSignedOn"
+                ]
             },
             {
                 "id": "clientOrganisation",

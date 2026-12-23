@@ -280,6 +280,26 @@ trait PortalClientCollections {
 			'scopeClaim' => 'clientId',
 			'label' => 'Contracten',
 			'listable' => true,
+			// What the client's contract pages read (Mijn Conduction documents,
+			// Mijn commonground.nu contract card). The owner, renewal lead,
+			// predecessor, invoice reference and cancel reason are back-office
+			// fields and stay server-side.
+			'fields' => [
+				'contractNumber',
+				'title',
+				'status',
+				'lineItems',
+				'billingInterval',
+				'valuePerInterval',
+				'value',
+				'currency',
+				'startDate',
+				'endDate',
+				'autoRenew',
+				'noticePeriodDays',
+				'purchaseOrderNumber',
+				'processingAgreementSignedOn',
+			],
 		];
 	}//end clientContractsCollection()
 
