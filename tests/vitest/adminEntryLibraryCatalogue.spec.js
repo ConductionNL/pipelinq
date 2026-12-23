@@ -18,6 +18,7 @@ describe('the library catalogue', () => {
 		expect(source).toMatch(
 			/import\s*\{[^}]*\bregisterTranslations\b[^}]*\}\s*from\s*'@conduction\/nextcloud-vue'/,
 		)
-		expect(source).toMatch(/^\s*registerTranslations\(\)/m)
+		// Called, with or without options, and with or without keeping its promise.
+		expect(source).toMatch(/\bregisterTranslations\((\{[^)]*\})?\)/)
 	})
 })
