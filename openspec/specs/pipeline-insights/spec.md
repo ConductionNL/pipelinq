@@ -40,6 +40,7 @@ Each kanban column header MUST display the total EUR value of leads in that stag
 - AND the value MUST be sortable by clicking the column header
 
 #### Scenario: Value includes product-calculated totals
+@e2e exclude covered by LineRollUpTest::testALeadLineWritesTheLeadValue and testALeadWithoutLinesKeepsItsTypedValue (phpunit): a lead's product lines write their total (3000) into the lead's calculatedValue and value, and a lead without lines keeps its typed value; LeadServiceTest::testPipelineForecastGroupsByStageAndSumsWeightedValue sums each open lead's stored value into its stage total (45000 and 18000, 63000 together).
 - GIVEN a lead with a value auto-calculated from LeadProduct line items
 - WHEN the stage revenue is computed
 - THEN the lead's current value (whether manual or product-calculated) MUST be included in the stage total
