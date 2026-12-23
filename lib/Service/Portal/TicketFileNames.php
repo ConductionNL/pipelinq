@@ -129,6 +129,17 @@ class TicketFileNames {
 			return [];
 		}
 
+		return $this->namesById(files: $files);
+	}//end storedNames()
+
+	/**
+	 * The listing as id to name, leaving out entries without either.
+	 *
+	 * @param array<mixed> $files The listing.
+	 *
+	 * @return array<string, string> The names by file id.
+	 */
+	private function namesById(array $files): array {
 		$names = [];
 		foreach ($files as $file) {
 			[$id, $name] = $this->idAndName(file: $file);
@@ -138,7 +149,7 @@ class TicketFileNames {
 		}
 
 		return $names;
-	}//end storedNames()
+	}//end namesById()
 
 	/**
 	 * A listed file's id and name: a file node, or an array with `id` and `title` or `name`.
@@ -159,11 +170,22 @@ class TicketFileNames {
 			return ['', ''];
 		}
 
+		return $this->arrayIdAndName(file: $file);
+	}//end idAndName()
+
+	/**
+	 * A listed file given as an array: its `id` and its `title` or `name`.
+	 *
+	 * @param array<mixed> $file One entry of the listing.
+	 *
+	 * @return array{0: string, 1: string} The id and the name, '' when either is no scalar.
+	 */
+	private function arrayIdAndName(array $file): array {
 		$name = ($file['title'] ?? ($file['name'] ?? ''));
 		if (is_scalar($name) === false || is_scalar($file['id'] ?? null) === false) {
 			return ['', ''];
 		}
 
 		return [(string)$file['id'], trim((string)$name)];
-	}//end idAndName()
+	}//end arrayIdAndName()
 }//end class

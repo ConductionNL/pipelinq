@@ -120,7 +120,7 @@ class RequestConversation {
 				continue;
 			}
 
-			$entries[] = $this->entry(row: $row);
+			$entries[] = $this->post(row: $row);
 		}
 
 		return $entries;
@@ -330,6 +330,21 @@ class RequestConversation {
 	}//end answer()
 
 	/**
+	 * One message with the names of the files it came with.
+	 *
+	 * @param array<string, mixed> $row The interaction ticket.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
+	 */
+	private function post(array $row): array {
+		$entry = $this->entry(row: $row);
+
+		return ($entry + $this->filesOf(ticketId: $entry['id'], ids: ($row['attachmentIds'] ?? null)));
+	}//end post()
+
+	/**
 	 * One message as portaliq's case message entry.
 	 *
 	 * @param array<string, mixed> $row The interaction ticket.
@@ -347,17 +362,15 @@ class RequestConversation {
 			$read      = true;
 		}
 
-		$id = $this->text(value: ($row['id'] ?? ($row['@self']['id'] ?? null)));
-
 		return [
-			'id'         => $id,
+			'id'         => $this->text(value: ($row['id'] ?? ($row['@self']['id'] ?? null))),
 			'subject'    => '',
 			'body'       => $this->text(value: ($row['description'] ?? null)),
 			'receivedAt' => $this->text(value: ($row['occurredAt'] ?? null)),
 			'direction'  => $direction,
 			'senderName' => $sender,
 			'read'       => $read,
-		] + $this->filesOf(ticketId: $id, ids: ($row['attachmentIds'] ?? null));
+		];
 	}//end entry()
 
 	/**
