@@ -23,6 +23,7 @@
                     "reference",
                     "title",
                     "category",
+                    "requestType",
                     "status",
                     "description",
                     "occurredAt",

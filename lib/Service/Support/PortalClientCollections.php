@@ -192,6 +192,9 @@ trait PortalClientCollections {
 		'reference',
 		'title',
 		'category',
+		// The kind of request (bug, storing, vraag, aanvraag: portal-request-types); a portal tabs the
+		// outages apart with it (board commonground/PtTickets 'Storingen en onderhoud').
+		'requestType',
 		'status',
 		'description',
 		'occurredAt',
