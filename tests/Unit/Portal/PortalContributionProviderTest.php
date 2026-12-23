@@ -150,6 +150,31 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testAudiencesOnBothContractVersions()
 
 	/**
+	 * A client organisation accepts its own quotes in the portal (lane
+	 * contract-flow: the signed quote is the contract): the quotes and their
+	 * lines on the client's clientId claim, acceptQuote, and both pages off
+	 * the menu so a portal names them where it wants them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
+	 */
+	public function testTheClientAcceptsItsOwnQuotes(): void {
+		$manifest    = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$collections = $this->indexById($manifest['collections']);
+		foreach (['myQuotes' => 'salesQuote', 'myQuoteLines' => 'salesQuoteLine'] as $id => $schema) {
+			$this->assertSame($schema, $collections[$id]['schema']);
+		}
+
+		$this->assertSame('client', $collections['myQuotes']['scopeField']);
+		$this->assertSame('clientId', $collections['myQuotes']['scopeClaim']);
+		$this->assertArrayHasKey('acceptQuote', $this->indexById($manifest['actions']));
+		$pages = $this->indexById($manifest['pages']);
+		$this->assertFalse($pages['quotes']['menu']);
+		$this->assertFalse($pages['quote']['menu']);
+	}//end testTheClientAcceptsItsOwnQuotes()
+
+	/**
 	 * Scenario: Client sees org-scoped read collections.
 	 *
 	 * @return void
@@ -162,7 +187,7 @@ final class PortalContributionProviderTest extends TestCase {
 
 		$collections = $this->indexById($manifest['collections']);
 		$this->assertSame(
-			['clientComplaints', 'clientContactmoments', 'clientContracts', 'clientOrganisation', 'clientRequests', 'myMessages', 'myQuestions', 'ownComplaints', 'ownRequests'],
+			['clientComplaints', 'clientContactmoments', 'clientContracts', 'clientOrganisation', 'clientRequests', 'myMessages', 'myQuestions', 'myQuoteLines', 'myQuotes', 'ownComplaints', 'ownRequests'],
 			$this->sortedKeys($collections),
 			'Client audience exposes request, complaint, contract, (field-projected) contactmoment, the resident\'s own questions about a dossier, and their own requests and complaints'
 		);
@@ -243,7 +268,7 @@ final class PortalContributionProviderTest extends TestCase {
 		// complaint's classification is `complaintCategory` (an enum), NOT the
 		// supertype's free-text `category`, which belongs to the request.
 		$expected = [
-			'createRequest' => ['request', ['title', 'description', 'category']],
+			'createRequest' => ['request', ['title', 'description', 'category', 'requestType', 'environment', 'affectedApp', 'topic', 'appToInstall']],
 			'createComplaint' => ['complaint', ['title', 'description', 'complaintCategory']],
 		];
 		foreach (['createRequest', 'createComplaint'] as $id) {
@@ -1223,6 +1248,11 @@ final class PortalContributionProviderTest extends TestCase {
 		$enum = ['new', 'in_progress', 'awaiting_customer', 'resolved', 'completed', 'rejected', 'converted', 'closed'];
 		foreach ([self::CITIZEN_SUBJECT, self::CLIENT_SUBJECT] as $subject) {
 			foreach ($this->provider->getContribution($subject)['collections'] as $collection) {
+				// A quote has its own statuses (PortalQuotes).
+				if (($collection['schema'] ?? '') !== 'ticket') {
+					continue;
+				}
+
 				foreach ((array)($collection['columns'] ?? []) as $column) {
 					if (($column['field'] ?? '') !== 'status') {
 						continue;

@@ -212,13 +212,7 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 	 * @return void
 	 */
 	private function discard(?File $file, ?Task $task): void {
-		if ($file !== null) {
-			try {
-				$file->delete();
-			} catch (Throwable $e) {
-				$this->logger->error('ContactPhotoReader: the temporary photo could not be deleted', ['exception' => $e->getMessage()]);
-			}
-		}
+		$this->deletePhoto(file: $file);
 
 		if ($task === null || $task->getId() === null) {
 			return;
@@ -230,4 +224,23 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 			$this->logger->info('ContactPhotoReader: the finished task could not be deleted', ['exception' => $e->getMessage()]);
 		}
 	}//end discard()
+
+	/**
+	 * Delete the temporary photo, logging a failure.
+	 *
+	 * @param File|null $file The photo, or null when none was written.
+	 *
+	 * @return void
+	 */
+	private function deletePhoto(?File $file): void {
+		if ($file === null) {
+			return;
+		}
+
+		try {
+			$file->delete();
+		} catch (Throwable $e) {
+			$this->logger->error('ContactPhotoReader: the temporary photo could not be deleted', ['exception' => $e->getMessage()]);
+		}
+	}//end deletePhoto()
 }//end class

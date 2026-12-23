@@ -106,33 +106,54 @@ class EventEmailService implements EventEmailServiceInterface {
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
 	public function sendConfirmation(array $event, array $registration): bool {
-		$title = $this->title(event: $event);
 		if ((string)($registration['status'] ?? '') === 'waitlist') {
-			$body = $this->l10n->t(
-				'Thank you for registering for %1$s on %2$s. The event is full, so you are on the waiting list at place %3$s. '
-				. 'We will mail you as soon as a place comes free.',
-				[$title, $this->when(event: $event), (string)($registration['waitlistPosition'] ?? '')]
-			);
-			return $this->dispatch(
-				registration: $registration,
-				mail: [
-					'subject' => $this->l10n->t('You are on the waiting list for %s', [$title]),
-					'body' => $this->withCancelLink(body: $body, event: $event, registration: $registration),
-					'ics' => null,
-				]
-			);
+			return $this->dispatch(registration: $registration, mail: $this->waitlistMail(event: $event, registration: $registration));
 		}
 
-		$body = $this->l10n->t('You are registered for %1$s on %2$s.', [$title, $this->when(event: $event)]);
-		return $this->dispatch(
-			registration: $registration,
-			mail: [
-				'subject' => $this->l10n->t('Your registration for %s', [$title]),
-				'body' => $this->withCancelLink(body: $this->withPlace(body: $body, event: $event), event: $event, registration: $registration),
-				'ics' => $this->ics(event: $event, registration: $registration),
-			]
-		);
+		return $this->dispatch(registration: $registration, mail: $this->placeMail(event: $event, registration: $registration));
 	}//end sendConfirmation()
+
+	/**
+	 * The confirmation mail for someone on the waiting list: no calendar file.
+	 *
+	 * @param array<string, mixed> $event        The event.
+	 * @param array<string, mixed> $registration The registration.
+	 *
+	 * @return array<string, mixed> The mail parts.
+	 */
+	private function waitlistMail(array $event, array $registration): array {
+		$title = $this->title(event: $event);
+		$body = $this->l10n->t(
+			'Thank you for registering for %1$s on %2$s. The event is full, so you are on the waiting list at place %3$s. '
+			. 'We will mail you as soon as a place comes free.',
+			[$title, $this->when(event: $event), (string)($registration['waitlistPosition'] ?? '')]
+		);
+
+		return [
+			'subject' => $this->l10n->t('You are on the waiting list for %s', [$title]),
+			'body' => $this->withCancelLink(body: $body, event: $event, registration: $registration),
+			'ics' => null,
+		];
+	}//end waitlistMail()
+
+	/**
+	 * The confirmation mail for someone with a place: with a calendar file.
+	 *
+	 * @param array<string, mixed> $event        The event.
+	 * @param array<string, mixed> $registration The registration.
+	 *
+	 * @return array<string, mixed> The mail parts.
+	 */
+	private function placeMail(array $event, array $registration): array {
+		$title = $this->title(event: $event);
+		$body = $this->l10n->t('You are registered for %1$s on %2$s.', [$title, $this->when(event: $event)]);
+
+		return [
+			'subject' => $this->l10n->t('Your registration for %s', [$title]),
+			'body' => $this->withCancelLink(body: $this->withPlace(body: $body, event: $event), event: $event, registration: $registration),
+			'ics' => $this->ics(event: $event, registration: $registration),
+		];
+	}//end placeMail()
 
 	/**
 	 * Tell someone who was waiting that they have a place now.
@@ -257,27 +278,40 @@ class EventEmailService implements EventEmailServiceInterface {
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
 	public function verifyCancelToken(string $token): ?string {
-		$parts = explode('.', trim($token));
-		if (count($parts) !== 4) {
+		$parts = $this->cancelTokenParts(token: $token);
+		if ($parts === null) {
 			return null;
 		}
 
 		[$id, $action, $expiresAt, $signature] = $parts;
-		if ($id === '' || $action !== self::CANCEL_ACTION || ctype_digit($expiresAt) === false) {
-			return null;
-		}
-
 		$expected = hash_hmac('sha256', $id . '.' . $action . '.' . $expiresAt, $this->secret());
-		if (hash_equals($expected, $signature) === false) {
-			return null;
-		}
-
-		if ((int)$expiresAt <= $this->time->getTime()) {
+		if (hash_equals($expected, $signature) === false || (int)$expiresAt <= $this->time->getTime()) {
 			return null;
 		}
 
 		return $id;
 	}//end verifyCancelToken()
+
+	/**
+	 * The four fields of a well-formed cancel token.
+	 *
+	 * @param string $token The token.
+	 *
+	 * @return array<int, string>|null Id, action, expiry and signature, or null when malformed.
+	 */
+	private function cancelTokenParts(string $token): ?array {
+		$parts = explode('.', trim($token));
+		if (count($parts) !== 4) {
+			return null;
+		}
+
+		[$id, $action, $expiresAt] = $parts;
+		if ($id === '' || $action !== self::CANCEL_ACTION || ctype_digit($expiresAt) === false) {
+			return null;
+		}
+
+		return $parts;
+	}//end cancelTokenParts()
 
 	/**
 	 * The absolute cancel link of a registration, valid until the event starts.
