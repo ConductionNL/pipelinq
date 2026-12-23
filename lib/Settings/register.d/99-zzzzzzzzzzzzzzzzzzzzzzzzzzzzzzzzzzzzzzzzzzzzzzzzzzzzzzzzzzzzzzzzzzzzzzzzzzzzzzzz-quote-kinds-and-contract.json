@@ -1,5 +1,5 @@
 {
-  "$comment": "contract-flow (Ruben, 23 Dec 2026): a quotation is made for a client, the client signs it, and the signed quotation is the contract. A quote has a kind (hosting with an SLA, build, strip card); its lines say what is billed monthly, once, or as a bundle of hours. Accepting the quote makes the salesContract (QuoteContract), which carries the quote, its kind, the SLA, the environment and who signed. salesQuote 1.13.0 -> 1.14.0, salesQuoteLine 1.6.0 -> 1.7.0, salesContract 1.6.0 -> 1.7.0.",
+  "$comment": "contract-flow (Ruben, 23 Dec 2026): a quotation is made for a client, the client signs it, and the signed quotation is the contract. A quote has a kind (hosting with an SLA, build, strip card); its lines say what is billed monthly, once, or as a bundle of hours. Accepting the quote makes the salesContract (QuoteContract), which carries the quote, its kind, the SLA, the environment and who signed. salesQuote 1.13.0 -> 1.14.0, salesQuoteLine 1.6.0 -> 1.7.0, salesContract 1.7.0 -> 1.8.0.",
   "components": {
     "schemas": {
       "salesQuoteLine": {
@@ -62,7 +62,7 @@
       },
       "salesContract": {
         "slug": "salesContract",
-        "version": "1.7.0",
+        "version": "1.8.0",
         "properties": {
           "sourceQuoteRef": {
             "type": "string",

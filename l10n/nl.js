@@ -11578,7 +11578,7 @@ OC.L10N.register(
         "Hosting": "Hosting",
         "Hosting with an SLA, a build for one amount, or a strip card of hours valid for 12 months.": "Hosting met een SLA, een bouwopdracht voor één bedrag, of een strippenkaart met uren die 12 maanden geldig is.",
         "Hours bought": "Gekochte uren",
-        "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still), state (on-track, at-risk, breached, met) and dueAt (when the answer is due). Empty without an SLA policy.": "Hoe ver de afgesproken termijn voor het antwoord aan de klant is verstreken: soort (oplossing, eerste reactie, ontvangstbevestiging), duur (ISO 8601), voortgang (0-100), gepauzeerd (de klok staat stil), stand (op schema, in gevaar, overschreden, gehaald) en uiterlijk op. Leeg zonder SLA-beleid.",
+        "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still), state (on-track, at-risk, breached, met) and dueAt (when the answer is due). Empty without an SLA policy.": "Hoe ver de afgesproken termijn waarbinnen de klant antwoord krijgt is verstreken: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (de klok staat stil), state (on-track, at-risk, breached, met) en dueAt (wanneer het antwoord uiterlijk moet komen). Leeg zonder SLA-beleid.",
         "Once": "Eenmalig",
         "One-off value": "Eenmalige waarde",
         "Quote kind": "Soort offerte",
@@ -11591,9 +11591,9 @@ OC.L10N.register(
         "The hours a strip card holds.": "Het aantal uren op een strippenkaart.",
         "The signed quote this contract is. Set when the client accepts the quote.": "De ondertekende offerte die dit contract is. Wordt gezet als de klant de offerte accepteert.",
         "The sum of the quote's lines billed once, such as the implementation.": "De som van de offerteregels die eenmalig worden gefactureerd, zoals de implementatie.",
-        "True when the client archived the message in the portal. It then shows under Gearchiveerd only.": "Waar als de klant het bericht in het portaal heeft gearchiveerd. Het staat dan alleen onder Gearchiveerd.",
+        "True when the client archived the message in the portal. It then shows under Gearchiveerd only.": "Waar wanneer de klant het bericht in het portaal heeft gearchiveerd. Het staat dan alleen nog onder Gearchiveerd.",
         "What the line is: a catalogue product or a line of its own, or how it is billed (monthly, once, or as a bundle of hours).": "Wat de regel is: een product uit de catalogus of een eigen regel, of hoe hij wordt gefactureerd (maandelijks, eenmalig of als urenbundel).",
-        "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "Wanneer het antwoord uiterlijk moet komen: de SLA-deadline van het ticket, alleen een tijdstip. Leeg als het ticket geen deadline heeft.",
+        "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "Wanneer het antwoord uiterlijk moet komen: de SLA-deadline van het ticket, een moment en verder niets. Ontbreekt wanneer het ticket geen deadline heeft.",
         "Request type": "Soort verzoek",
         "The kind of request a client filed in the portal: bug, storing, vraag or aanvraag. Decides which of affectedApp, topic and appToInstall apply.": "Het soort verzoek dat een klant in het portaal indiende: bug, storing, vraag of aanvraag. Bepaalt welke van affectedApp, topic en appToInstall gelden.",
         "Affected app": "Getroffen app",
@@ -11602,13 +11602,10 @@ OC.L10N.register(
         "For a question: what it is about, or anders / nvt.": "Bij een vraag: waar die over gaat, of anders / nvt.",
         "App to install": "Te installeren app",
         "For a request for an app or an environment: the app the client wants installed, or anders / nvt.": "Bij een aanvraag van een app of omgeving: de app die de klant geïnstalleerd wil hebben, of anders / nvt.",
-        "Archived by the client": "Gearchiveerd door de klant",
-        "True when the client archived the message in the portal. It then shows under Gearchiveerd only.": "Waar wanneer de klant het bericht in het portaal heeft gearchiveerd. Het staat dan alleen nog onder Gearchiveerd.",
-        "Due at": "Uiterlijk op",
-        "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "Wanneer het antwoord uiterlijk moet komen: de SLA-deadline van het ticket, een moment en verder niets. Ontbreekt wanneer het ticket geen deadline heeft.",
-        "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still), state (on-track, at-risk, breached, met) and dueAt (when the answer is due). Empty without an SLA policy.": "Hoe ver de afgesproken termijn waarbinnen de klant antwoord krijgt is verstreken: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (de klok staat stil), state (on-track, at-risk, breached, met) en dueAt (wanneer het antwoord uiterlijk moet komen). Leeg zonder SLA-beleid.",
         "Reporter kind": "Soort melder",
-        "Whether the reporter is a contact on file: 'team' when the ticket has no reporting contact but holds a reporter name, empty otherwise. Written by pipelinq on every save.": "Of de melder een bekend contact is: 'team' als het ticket geen meldend contact heeft maar wel een naam van de melder, anders leeg. Pipelinq schrijft dit bij elke opslag."
+        "Whether the reporter is a contact on file: 'team' when the ticket has no reporting contact but holds a reporter name, empty otherwise. Written by pipelinq on every save.": "Of de melder een bekend contact is: 'team' als het ticket geen meldend contact heeft maar wel een naam van de melder, anders leeg. Pipelinq schrijft dit bij elke opslag.",
+        "Purchase order number": "Inkoopnummer",
+        "The purchase-order number (inkoopnummer) the client's procurement issued for this contract. Invoices under the contract quote it; empty when the client works without one. The client portal shows it among the contract facts (board commonground/PtInvoices).": "Het inkoopnummer dat de inkoop van de klant voor dit contract heeft afgegeven. Facturen onder het contract vermelden het; leeg als de klant zonder inkoopnummer werkt. Het klantportaal toont het bij de gegevens van het contract."
     },
     "nplurals=2; plural=(n != 1);"
 )
