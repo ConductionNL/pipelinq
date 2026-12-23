@@ -219,6 +219,7 @@ The system MUST track no-shows and increment customer lifetime no-show count.
 - **THEN** the Booking status MUST transition to `no-show` and the customer's no-show count MUST increment by 1
 
 #### Scenario: No-show is recorded even without payment method
+@e2e exclude covered by BookingServiceTest::testMarkNoShowIncrementsCustomerNoShowCount (phpunit): a customer without a payment method on file and no payment provider wired: the booking still moves to no-show, the history names the staff UID and the customer's noShowCount goes from 2 to 3.
 
 - **GIVEN** a Booking is marked no-show and the customer has no payment method on file
 - **WHEN** the status is set
@@ -248,6 +249,7 @@ The system MUST enforce a valid status transition flow: pending-deposit → conf
 - **THEN** the original Booking MUST have `status: "rescheduled"` (not deleted), and its data MUST remain for audit purposes
 
 #### Scenario: Status history is logged
+@e2e exclude covered by BookingServiceTest::testCancelBookingFreePolicyDoesNotChargeWithinWindow (phpunit): a cancellation appends {status, changedAt, changedBy, reason} with changedBy the signed-in user's UID and the reason given, and keeps the earlier entry; every status change goes through the same appendHistory.
 
 - **GIVEN** any Booking status change occurs
 - **WHEN** the change is saved
@@ -412,6 +414,7 @@ timeout then releases the slot — losing both the booking and the deposit.
 - AND `paymentRedirect` MUST be null
 
 #### Scenario: Payment provider unavailable degrades safely
+@e2e exclude covered by PortalControllerTest::testBookDepositWithoutPaymentProviderKeepsTheBooking (phpunit): with the deposit session failing, POST /portal/book still creates and keeps the booking (no cancel), answers paymentRedirect null and logs the failure; the timeout job releases the slot (AppointmentDepositTimeoutJobTest).
 
 - **GIVEN** a deposit-required Service and an unavailable / unconfigured openconnector PaymentService
 - **WHEN** a customer submits the booking form

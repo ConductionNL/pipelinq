@@ -70,14 +70,17 @@ Items MUST be organised into three groups, top to bottom, by what the user has t
 - AND a term that has passed MUST read "N dagen over tijd" on the row
 
 #### Scenario: The customer has reacted
+@e2e exclude covered by WorkBucketsTest::testAReactedItemWithALaterTermWaitsOnMe (phpunit): a ticket back with the user and leads/follow-ups with a later term land in waiting-on-me; and tests/vitest/myWorkBoardLists.spec.js 'names the three groups and their hints' (vitest): that group's hint is 'the customer has replied' (nl 'de klant heeft gereageerd').
 - WHEN the customer has reacted, or the next step is the user's and the term is later
 - THEN the item MUST appear in "Wacht op mij", under the hint "de klant heeft gereageerd"
 
 #### Scenario: The customer has to act
+@e2e exclude covered by WorkBucketsTest::testATicketWaitingForTheCustomerWaitsOnThem (phpunit): every awaiting_customer ticket, with or without a passed term, lands in waiting-on-customer; and tests/vitest/myWorkBoardLists.spec.js 'names the three groups and their hints' (vitest): that group's hint is 'nothing to do until they reply' (nl 'niets te doen tot ze reageren').
 - WHEN an item has status waiting for the customer
 - THEN it MUST appear in "Wacht op de klant", under the hint "niets te doen tot ze reageren"
 
 #### Scenario: An item without a term
+@e2e exclude covered by WorkBucketsTest::testAnItemWithoutATermWaitsOnMe (phpunit): a request, lead and follow-up without a term land in waiting-on-me.
 - WHEN an item has no term and is not waiting for the customer
 - THEN it MUST appear in "Wacht op mij"
 
