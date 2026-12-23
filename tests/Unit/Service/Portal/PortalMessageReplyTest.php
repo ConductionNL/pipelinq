@@ -274,6 +274,7 @@ class PortalMessageReplyTest extends TestCase {
 	 * A saved reply without any id cannot carry files: none is stored and the id is empty.
 	 *
 	 * @covers \OCA\Pipelinq\Service\Portal\PortalMessageReply
+	 * @uses   \OCA\Pipelinq\Service\Portal\PortalAnswer
 	 *
 	 * @return void
 	 */
