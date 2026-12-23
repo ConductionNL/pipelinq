@@ -156,11 +156,7 @@ class LoyaltyEngineService implements LoyaltyEngineServiceInterface {
 
 		if ($account === null) {
 			// The customer hasn't opted in to this programme; skip silently.
-			return [
-				'programmeId' => $programmeId,
-				'status' => 'skipped',
-				'reason' => 'not enrolled',
-			];
+			return $this->skippedResult(programmeId: $programmeId, reason: 'not enrolled');
 		}
 
 		$run = new PointsCreditRun(
@@ -179,6 +175,22 @@ class LoyaltyEngineService implements LoyaltyEngineServiceInterface {
 
 		return $this->awardPointsForActiveAccount(run: $run, account: $account);
 	}//end processForProgramme()
+
+	/**
+	 * The result of a programme the purchase did not credit.
+	 *
+	 * @param string $programmeId The programme.
+	 * @param string $reason      Why it was skipped.
+	 *
+	 * @return array<string, mixed> The result.
+	 */
+	private function skippedResult(string $programmeId, string $reason): array {
+		return [
+			'programmeId' => $programmeId,
+			'status' => 'skipped',
+			'reason' => $reason,
+		];
+	}//end skippedResult()
 
 	/**
 	 * The answer for an account that is not active.
