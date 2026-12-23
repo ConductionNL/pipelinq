@@ -285,7 +285,11 @@ class FormsQuestionReader implements FormsQuestionReaderInterface {
 			return null;
 		}
 
-		return ($type === 'integer') ? (int)$text : (float)$text;
+		if ($type === 'integer') {
+			return (int)$text;
+		}
+
+		return (float)$text;
 	}//end numberOf()
 
 	/**

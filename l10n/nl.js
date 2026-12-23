@@ -11579,13 +11579,13 @@ OC.L10N.register(
         "For a question: what it is about, or anders / nvt.": "Bij een vraag: waar die over gaat, of anders / nvt.",
         "App to install": "Te installeren app",
         "For a request for an app or an environment: the app the client wants installed, or anders / nvt.": "Bij een aanvraag van een app of omgeving: de app die de klant geïnstalleerd wil hebben, of anders / nvt.",
-        "Due at": "Uiterlijk op",
-        "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still), state (on-track, at-risk, breached, met) and dueAt (when the answer is due). Empty without an SLA policy.": "Hoe ver de afgesproken termijn voor het antwoord aan de klant is: soort (resolution, firstResponse, acknowledgement), duur (ISO 8601), voortgang (0-100), gepauzeerd (de klok staat stil), stand (on-track, at-risk, breached, met) en dueAt (wanneer het antwoord er moet zijn). Leeg zonder SLA-beleid.",
-        "Reporter kind": "Soort melder",
-        "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "Wanneer het antwoord er moet zijn: de SLA-deadline van het ticket, een moment en verder niets. Ontbreekt als het ticket geen deadline heeft.",
-        "Whether the reporter is a contact on file: 'team' when the ticket has no reporting contact but holds a reporter name, empty otherwise. Written by pipelinq on every save.": "Of de melder een bekend contact is: 'team' als het ticket geen meldend contact heeft maar wel een naam van de melder, anders leeg. Pipelinq schrijft dit bij elke opslag.",
         "Archived by the client": "Gearchiveerd door de klant",
-        "True when the client archived the message in the portal. It then shows under Gearchiveerd only.": "Waar als de klant het bericht in het portaal heeft gearchiveerd. Het staat dan alleen nog onder Gearchiveerd."
+        "True when the client archived the message in the portal. It then shows under Gearchiveerd only.": "Waar wanneer de klant het bericht in het portaal heeft gearchiveerd. Het staat dan alleen nog onder Gearchiveerd.",
+        "Due at": "Uiterlijk op",
+        "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "Wanneer het antwoord uiterlijk moet komen: de SLA-deadline van het ticket, een moment en verder niets. Ontbreekt wanneer het ticket geen deadline heeft.",
+        "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still), state (on-track, at-risk, breached, met) and dueAt (when the answer is due). Empty without an SLA policy.": "Hoe ver de afgesproken termijn waarbinnen de klant antwoord krijgt is verstreken: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (de klok staat stil), state (on-track, at-risk, breached, met) en dueAt (wanneer het antwoord uiterlijk moet komen). Leeg zonder SLA-beleid.",
+        "Reporter kind": "Soort melder",
+        "Whether the reporter is a contact on file: 'team' when the ticket has no reporting contact but holds a reporter name, empty otherwise. Written by pipelinq on every save.": "Of de melder een bekend contact is: 'team' als het ticket geen meldend contact heeft maar wel een naam van de melder, anders leeg. Pipelinq schrijft dit bij elke opslag."
     },
     "nplurals=2; plural=(n != 1);"
 )
