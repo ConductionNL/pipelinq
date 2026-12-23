@@ -415,6 +415,20 @@ class LoyaltyEngineService implements LoyaltyEngineServiceInterface {
 			return [];
 		}
 
+		$rows = $this->readActive(register: $register, schema: $schema);
+
+		return array_map([$this, 'toArray'], $rows);
+	}//end getActiveProgrammes()
+
+	/**
+	 * The active loyalty programmes as OpenRegister returns them; none when the read fails.
+	 *
+	 * @param string $register The register id.
+	 * @param string $schema   The programme schema id.
+	 *
+	 * @return array<int, mixed> The rows.
+	 */
+	private function readActive(string $register, string $schema): array {
 		try {
 			$rows = $this->getObjectService()->findAll(
 				config: [
@@ -430,13 +444,12 @@ class LoyaltyEngineService implements LoyaltyEngineServiceInterface {
 			return [];
 		}
 
-		$values = [];
 		if (is_array($rows) === true) {
-			$values = array_values($rows);
+			return array_values($rows);
 		}
 
-		return array_map([$this, 'toArray'], $values);
-	}//end getActiveProgrammes()
+		return [];
+	}//end readActive()
 
 	/**
 	 * Count how many credit points were already earned in the period for this account + rule.
