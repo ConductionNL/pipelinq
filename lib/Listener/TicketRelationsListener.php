@@ -64,11 +64,12 @@ class TicketRelationsListener extends TicketSaveListener {
 	public const ENVIRONMENT_REGISTER = 'stackiq';
 
 	/**
-	 * Stackiq's environment schema slug.
+	 * Stackiq's client environment schema slug (stackiq register.d
+	 * client-environment-installation.json); there is no schema 'environment'.
 	 *
 	 * @var string
 	 */
-	public const ENVIRONMENT_SCHEMA = 'environment';
+	public const ENVIRONMENT_SCHEMA = 'clientEnvironment';
 
 	/**
 	 * Shillinq's register slug.
