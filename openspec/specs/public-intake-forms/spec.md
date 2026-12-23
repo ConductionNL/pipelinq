@@ -83,6 +83,7 @@ Form submissions MUST create contacts and/or leads/requests in Pipelinq via the 
 - AND the request channel MUST be auto-set to "website"
 
 #### Scenario: Duplicate contact handling by email
+@e2e exclude covered by SubmittedLeadIntakeTest::testAKnownContactAndClientAreReused (phpunit): a submission with a known email links the lead to the existing contact, makes no second contact and leaves the contact's details as they were.
 - GIVEN an existing contact with email "jan@example.nl"
 - WHEN a form submission arrives with the same email
 - THEN the system MUST match to the existing contact (not create a duplicate)
