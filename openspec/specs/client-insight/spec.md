@@ -23,6 +23,7 @@ when a contract status or a survey classification changes.
 - AND ClientDetail shows the reason churned contract with a link to that contract
 
 #### Scenario: A quiet, happy client stays low
+@e2e exclude covered by tests/Unit/Service/ClientRiskServiceTest.php::testAQuietHappyClientIsLow and ::testAQuietHappyClientAlreadyLowIsNotRewritten (phpunit, run green locally; mutation-checked)
 
 - GIVEN a client with an active contract, no complaints and a contact moment last week
 - WHEN the daily recompute runs
