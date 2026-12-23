@@ -4,5 +4,5 @@
 - [x] 1.2 `PortalRequestTypes`: types, per-type fields, choice lists ending with Anders and N.v.t.
 - [x] 1.3 The client `createRequest` action whitelists the fields and offers the lists.
 - [x] 1.4 PHPUnit for the action declaration.
-- [ ] 2.1 portaliq: an action field condition so the form shows only the chosen type's fields.
+- [x] 2.1 portaliq: an action field condition so the form shows only the chosen type's fields (portaliq#4975), declared here as `visibleWhen` per type field.
 - [ ] 2.2 Environment and app lists from the client's stackiq environments.

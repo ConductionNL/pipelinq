@@ -31,6 +31,7 @@
                     "priority",
                     "handlerName",
                     "reporterName",
+                    "reporterKind",
                     "agreement",
                     "firstResponseAt",
                     "resolvedAt",
@@ -770,15 +771,37 @@
                     },
                     "affectedApp": {
                         "label": "App",
-                        "help": "Bij een bug of storing: de app die het niet goed doet."
+                        "help": "Bij een bug of storing: de app die het niet goed doet.",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "bug",
+                                "storing"
+                            ]
+                        }
                     },
                     "topic": {
                         "label": "Onderwerp van je vraag",
-                        "help": "Bij een vraag."
+                        "help": "Bij een vraag.",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "vraag"
+                            ]
+                        }
                     },
                     "appToInstall": {
                         "label": "App die je wilt laten installeren",
-                        "help": "Bij een aanvraag."
+                        "help": "Bij een aanvraag.",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "aanvraag"
+                            ]
+                        }
                     }
                 },
                 "optionsProviders": {

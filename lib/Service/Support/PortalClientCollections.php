@@ -204,6 +204,9 @@ trait PortalClientCollections {
 		'handlerName',
 		// The reporting contact's full name (client-request-reporter); the UUID in `contact` stays back.
 		'reporterName',
+		// "team" when the reporter is not a contact on file (client-request-reporter); a portal words
+		// such a ticket's line as "vraag van Team Communicatie" (board commonground/PtStart).
+		'reporterKind',
 		// How far the agreed term has run, as a summary only (client-request-agreement); slaStatus stays back.
 		'agreement',
 		// When the organisation first answered (client-request-first-response); a moment, no actor.

@@ -336,9 +336,12 @@ A ticket SHALL keep `reporterName`, the full name of its reporting `contact`,
 updated on every save. It SHALL be empty without a client, and when the
 contact's `client` is not the ticket's own `client`. A ticket without a
 `contact` SHALL keep the `reporterName` it was given (a team or a submitter
-not on file, as an example set or a web form writes it). The
-`clientRequests` collection SHALL project `reporterName` and show it in the
-ticket card with the label "Gemeld door", and SHALL NOT project `contact`.
+not on file, as an example set or a web form writes it). Such a ticket SHALL
+hold `reporterKind` "team"; a ticket with a reporting contact, or without any
+reporter, SHALL hold none. The
+`clientRequests` collection SHALL project `reporterName` and `reporterKind` and
+show the name in the ticket card with the label "Gemeld door", and SHALL NOT
+project `contact`.
 
 #### Scenario: The ticket names who reported it
 @e2e exclude covered by TicketFollowerNamesListenerTest::testTheReporterAndTheFollowersAreNamed (phpunit): saving the ticket stores reporterName Fatima el Idrissi.
@@ -360,6 +363,14 @@ ticket card with the label "Gemeld door", and SHALL NOT project `contact`.
 - **GIVEN** a request ticket of organisation `org-1` without a `contact`, created with `reporterName` "Team Communicatie"
 - **WHEN** the ticket is saved, and saved again later
 - **THEN** its `reporterName` is still "Team Communicatie"
+- **AND** its `reporterKind` is "team"
+
+#### Scenario: A reporting contact clears the team kind
+@e2e exclude covered by TicketFollowerNamesListenerTest::testAReportingContactClearsTheTeamKind (phpunit): adding contact Bram Kok writes reporterName Bram Kok and an empty reporterKind.
+
+- **GIVEN** a request ticket of organisation `org-1` with `reporterName` "Team Communicatie" and `reporterKind` "team"
+- **WHEN** contact "Bram Kok" of `org-1` is set as its reporting contact and it is saved
+- **THEN** its `reporterName` is "Bram Kok" and its `reporterKind` is empty
 
 ### Requirement: An organisation reads who handles its request, by first name
 

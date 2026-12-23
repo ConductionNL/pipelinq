@@ -174,7 +174,11 @@ class AcClient {
 		}
 
 		$autorisaties = $entry['autorisaties'] ?? [$entry];
-		return is_array($autorisaties) === true ? $autorisaties : [];
+		if (is_array($autorisaties) === false) {
+			return [];
+		}
+
+		return $autorisaties;
 	}//end autorisatiesOf()
 
 	/**
@@ -295,7 +299,11 @@ class AcClient {
 	 */
 	private function ageOf(string $endpointId): float|int {
 		$bucket = $this->cache[$endpointId] ?? null;
-		return $bucket === null ? INF : (time() - $bucket['refreshedAt']);
+		if ($bucket === null) {
+			return INF;
+		}
+
+		return (time() - $bucket['refreshedAt']);
 	}//end ageOf()
 
 	/**
