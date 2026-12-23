@@ -43,7 +43,7 @@ class PortalMessagesTest extends TestCase {
 		$collection = PortalMessages::collection();
 
 		$this->assertSame(
-			expected: ['subject' => 'title', 'body' => 'description', 'receivedAt' => 'occurredAt', 'readAt' => 'portalReadAt'],
+			expected: ['subject' => 'title', 'body' => 'description', 'receivedAt' => 'occurredAt', 'readAt' => 'portalReadAt', 'archived' => 'portalArchived'],
 			actual: $collection['messageFields']
 		);
 		$this->assertSame(expected: 'portalSender', actual: $collection['senderRoleField']);

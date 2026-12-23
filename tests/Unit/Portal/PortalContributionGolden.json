@@ -524,13 +524,15 @@
                     "portalAboutLink",
                     "portalTab",
                     "portalReadAt",
+                    "portalArchived",
                     "parentTicket"
                 ],
                 "messageFields": {
                     "subject": "title",
                     "body": "description",
                     "receivedAt": "occurredAt",
-                    "readAt": "portalReadAt"
+                    "readAt": "portalReadAt",
+                    "archived": "portalArchived"
                 },
                 "senderRoleField": "portalSender",
                 "aboutField": "portalAbout",
@@ -1331,13 +1333,15 @@
                     "portalAboutLink",
                     "portalTab",
                     "portalReadAt",
+                    "portalArchived",
                     "parentTicket"
                 ],
                 "messageFields": {
                     "subject": "title",
                     "body": "description",
                     "receivedAt": "occurredAt",
-                    "readAt": "portalReadAt"
+                    "readAt": "portalReadAt",
+                    "archived": "portalArchived"
                 },
                 "senderRoleField": "portalSender",
                 "aboutField": "portalAbout",

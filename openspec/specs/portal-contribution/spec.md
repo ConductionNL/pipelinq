@@ -178,6 +178,18 @@ internals. The portal reads the sender from `portalSender`, the about line and i
 - AND a phone call or visit logged on her record does not show
 - AND a message she has not opened counts in the badge
 
+### Requirement: a client archives a message in the customer portal (REQ-CMP-008)
+The `myMessages` collection SHALL name `portalArchived` as its archive field (`messageFields.archived`),
+so the portal's archive endpoint writes that one boolean on the client's own portal interaction and
+the portal's archived tab lists it (board conduction/PtMessages "Archiveer", "Gearchiveerd").
+`portalArchived` SHALL be a ticket property hidden from forms, false by default.
+
+#### Scenario: Fatima archives a conversation
+- GIVEN Fatima reads "Kwartaalgesprek Q1 2027" in Mijn Conduction
+- WHEN she chooses "Archiveer"
+- THEN portaliq writes only `portalArchived: true` on that interaction, and it shows under Gearchiveerd
+- @e2e exclude covered by PortalMessagesTest::testTheInboxReadsTheInteractionsPortalFieldsOnly (phpunit) and portaliq ContributionControllerTest archive tests
+
 ### Requirement: the Zuidwaard example set carries Wilma's messages (REQ-CMP-002)
 
 The Zuidwaard example set MUST give Wilma Brands the six conversations of board zuidwaard/PtMessages,
