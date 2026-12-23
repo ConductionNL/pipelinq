@@ -733,6 +733,7 @@ When an inbound Contactmoment is created on the `telefoon` or `email` channel, t
 - **THEN** the `web-push` channel delivers the encrypted background notification and a click on the "Open client" action opens the resolved Client deeplink
 
 #### Scenario: Rule honours the contract action cap
+@e2e exclude covered by OpenClientOnContactMomentTest::testEveryInboundRuleHonoursTheActionCap (phpunit): incomingCall, incomingEmail and chatWaiting (rules of the ticket schema, which holds contact moments) each declare at most two actions with nl and en labels and an nl and en subject.
 
 - **WHEN** the `contactmoment` notification block is saved
 - **THEN** each rule declares at most 2 `actions` (the Web Notification API desktop limit enforced by the contract), with i18n nl/en labels on every action and an nl/en `subject`
