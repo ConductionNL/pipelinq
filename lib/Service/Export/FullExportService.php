@@ -419,24 +419,32 @@ class FullExportService implements FullExportServiceInterface {
 	 * @return string The identifier, or '' when it has none usable.
 	 */
 	private function objectIdOf(array $row): string {
-		$self = $row['@self'] ?? [];
-		$id   = '';
-		if (is_array($self) === true && is_scalar($self['id'] ?? null) === true) {
-			$id = (string) $self['id'];
-		}
-
-		foreach (['uuid', 'id'] as $key) {
-			if ($id === '' && is_scalar($row[$key] ?? null) === true) {
-				$id = (string) $row[$key];
-			}
-		}
-
+		$id = $this->rawObjectId(row: $row);
 		if (preg_match('/^[A-Za-z0-9._-]+$/', $id) !== 1 || trim($id, '.') === '') {
 			return '';
 		}
 
 		return $id;
 	}//end objectIdOf()
+
+	/**
+	 * The first scalar identifier an object carries: `@self.id`, then `uuid`, then `id`.
+	 *
+	 * @param array<string, mixed> $row The object.
+	 *
+	 * @return string The identifier as found, or '' when there is none.
+	 */
+	private function rawObjectId(array $row): string {
+		$self = $row['@self'] ?? [];
+		$candidates = [(is_array($self) === true ? ($self['id'] ?? null) : null), ($row['uuid'] ?? null), ($row['id'] ?? null)];
+		foreach ($candidates as $candidate) {
+			if (is_scalar($candidate) === true && (string) $candidate !== '') {
+				return (string) $candidate;
+			}
+		}
+
+		return '';
+	}//end rawObjectId()
 
 	/**
 	 * The archive's file names for a schema, as the manifest lists them.

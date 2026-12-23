@@ -313,6 +313,12 @@ class PortalContributionProvider {
 				...$this->ownTicketPages(),
 				...PortalOrganisationPages::pages(),
 				$this->questionsPage(),
+				// The organisation's quotes, to accept in the portal (lane
+				// contract-flow: the signed quote is the contract). Off the menu:
+				// a DigiD resident signs in as client without a clientId, so a
+				// portal names the page where it wants it (mijn-conduction).
+				array_merge(PortalQuotes::page(), ['menu' => false]),
+				PortalQuotes::recordPage(),
 			],
 			// A declared rule key, not a change rule: pipelinq writes the
 			// answer message itself (QuestionAnsweredNotice), so portaliq
@@ -346,6 +352,8 @@ class PortalContributionProvider {
 			$this->questionsCollection(),
 			...$this->ownTicketCollections(),
 			PortalMessages::collection(),
+			PortalQuotes::collection(),
+			PortalQuotes::linesCollection(),
 		];
 	}//end clientCollections()
 
@@ -369,12 +377,16 @@ class PortalContributionProvider {
 			...$this->questionActions(),
 			...$this->ownTicketActions(),
 			PortalMessages::replyAction(),
+			PortalQuotes::acceptAction(),
 		];
 	}//end clientActions()
 
 	/**
 	 * Submitting a request for the organisation, with whitelisted intake fields only.
 	 * @return array<string, mixed>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalRequestTypes is a stateless
+	 *  declaration builder over constants; there is nothing to inject.
 	 */
 	private function createRequestAction(): array {
 		return [
@@ -395,10 +407,13 @@ class PortalContributionProvider {
 			// subject without the claim is now refused instead.
 			'scopeField' => 'client',
 			'scopeClaim' => 'clientId',
+			// The request type and its per-type fields (PortalRequestTypes)
+			// follow the three intake fields.
 			'fields' => [
 				'title',
 				'description',
 				'category',
+				...PortalRequestTypes::fields(),
 			],
 			// Contribution-manifest-v3 form config. `fieldConfigs` may only
 			// describe whitelisted fields; the category dropdown is a
@@ -418,8 +433,10 @@ class PortalContributionProvider {
 					'placeholder' => 'Beschrijf je verzoek zo volledig mogelijk',
 				],
 				'category' => ['label' => 'Categorie'],
+				...PortalRequestTypes::fieldConfigs(),
 			],
 			'optionsProviders' => [
+				...PortalRequestTypes::optionsProviders(),
 				'category' => [
 					'type' => 'static',
 					'options' => [

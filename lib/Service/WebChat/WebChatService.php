@@ -82,21 +82,8 @@ class WebChatService {
 	public function start(string $token): array {
 		$channel = $this->records->access->channelOrRefuse(token: $token);
 		$secret  = $this->records->access->newSecret();
-		$now     = $this->records->messages->now();
 
-		$conversation = $this->writes->run(
-			writes: fn (): array => $this->records->store->saveConversation(
-				conversation: [
-					'channel'           => 'chat',
-					'status'            => 'open',
-					'webChatChannel'    => $this->records->store->idOf(row: $channel),
-					'visitorSecretHash' => $this->records->access->hashOf(secret: $secret),
-					'lastMessageAt'     => $now,
-					'lastInboundAt'     => $now,
-					'unsourcedAnswers'  => 0,
-				]
-			)
-		);
+		$conversation = $this->writes->run(writes: fn (): array => $this->openConversation(channel: $channel, secret: $secret));
 
 		return [
 			'conversation' => $this->records->store->idOf(row: $conversation),
@@ -106,6 +93,30 @@ class WebChatService {
 			'offlineText'  => (string)($channel['offlineText'] ?? ''),
 		];
 	}//end start()
+
+	/**
+	 * Store a new open chat conversation on a channel.
+	 *
+	 * @param array<string, mixed> $channel The active channel.
+	 * @param string               $secret  The visitor's new chat secret.
+	 *
+	 * @return array<string, mixed> The stored conversation.
+	 */
+	private function openConversation(array $channel, string $secret): array {
+		$now = $this->records->messages->now();
+
+		return $this->records->store->saveConversation(
+			conversation: [
+				'channel'           => 'chat',
+				'status'            => 'open',
+				'webChatChannel'    => $this->records->store->idOf(row: $channel),
+				'visitorSecretHash' => $this->records->access->hashOf(secret: $secret),
+				'lastMessageAt'     => $now,
+				'lastInboundAt'     => $now,
+				'unsourcedAnswers'  => 0,
+			]
+		);
+	}//end openConversation()
 
 	/**
 	 * A visitor's message, a request for a person, or an address to be answered at.
@@ -125,25 +136,11 @@ class WebChatService {
 	 */
 	public function send(string $token, string $conversationId, string $secret, array $turn): array {
 		[$channel, $conversation] = $this->records->access->chatOrRefuse(token: $token, conversationId: $conversationId, secret: $secret);
-		$text     = (string)($turn['text'] ?? '');
-		$email    = (string)($turn['email'] ?? '');
-		$handover = (($turn['handover'] ?? false) === true);
-		$locale   = (string)($turn['locale'] ?? 'nl');
 		if (($conversation['status'] ?? 'open') === 'closed') {
 			throw new WebChatRefusal(message: 'This chat has ended.', status: 409);
 		}
 
-		$text  = mb_substr(trim($text), 0, self::TEXT_LIMIT, 'UTF-8');
-		$email = trim($email);
-		if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-			throw new WebChatRefusal(message: 'This email address is not valid.', status: 400);
-		}
-
-		if ($text === '' && $email === '' && $handover === false) {
-			throw new WebChatRefusal(message: 'Type a message first.', status: 400);
-		}
-
-		$turn = ['text' => $text, 'email' => $email, 'handover' => $handover, 'locale' => $locale];
+		$turn = $this->validTurn(turn: $turn);
 		$this->writes->run(
 			writes: function () use ($channel, $conversation, $conversationId, $turn): array {
 				$this->visitorTurn(channel: $channel, conversation: $conversation, conversationId: $conversationId, turn: $turn);
@@ -153,6 +150,45 @@ class WebChatService {
 
 		return $this->records->window->visitorView(channel: $channel, conversationId: $conversationId, since: '');
 	}//end send()
+
+	/**
+	 * Clean a visitor's turn and refuse an invalid or empty one.
+	 *
+	 * @param array<string, mixed> $turn The turn as sent: `text`, `email`, `handover`, `locale`.
+	 *
+	 * @return array{text: string, email: string, handover: bool, locale: string} The cleaned turn.
+	 *
+	 * @throws WebChatRefusal When the address is invalid or the turn is empty.
+	 */
+	private function validTurn(array $turn): array {
+		$text     = mb_substr(trim((string)($turn['text'] ?? '')), 0, self::TEXT_LIMIT, 'UTF-8');
+		$email    = trim((string)($turn['email'] ?? ''));
+		$handover = (($turn['handover'] ?? false) === true);
+		$this->refuseUnusableTurn(text: $text, email: $email, handover: $handover);
+
+		return ['text' => $text, 'email' => $email, 'handover' => $handover, 'locale' => (string)($turn['locale'] ?? 'nl')];
+	}//end validTurn()
+
+	/**
+	 * Refuse a turn with an invalid address or nothing in it.
+	 *
+	 * @param string $text     The cleaned text.
+	 * @param string $email    The visitor's address, '' for none.
+	 * @param bool   $handover Whether the visitor asks for a colleague.
+	 *
+	 * @return void
+	 *
+	 * @throws WebChatRefusal When the address is invalid or the turn is empty.
+	 */
+	private function refuseUnusableTurn(string $text, string $email, bool $handover): void {
+		if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			throw new WebChatRefusal(message: 'This email address is not valid.', status: 400);
+		}
+
+		if ($text.$email === '' && $handover === false) {
+			throw new WebChatRefusal(message: 'Type a message first.', status: 400);
+		}
+	}//end refuseUnusableTurn()
 
 	/**
 	 * The messages after a time and the state of the chat, for the visitor's window.
