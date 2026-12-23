@@ -149,6 +149,7 @@ local VAT→GL journal-building logic from `PosBookkeepingService`. Existing
 this change (no data loss); they become inert once the delegated path is live.
 
 #### Scenario: GL chart and outbound journal schema are no longer registered
+@e2e exclude covered by PosBookkeepingSchemaRetirementTest::testNoRegisterFileRegistersTheRetiredBookkeepingSchemas (phpunit): neither glAccountMapping nor posJournalEntryOutbound is a schema in pipelinq_register.json or any register.d fragment, and 50-pos-end-of-day-bookkeeping.json registers only posZReport; MigratePosBookkeepingToShillinqTest::testAPostedOutboundIsProjectedOntoItsZReport (phpunit) shows the migration only saves the Z-report (its object double has no delete method, so a delete of the retired records would fail the suite)
 
 - **GIVEN** the migrated pipelinq register
 - **WHEN** the register fragment `50-pos-end-of-day-bookkeeping.json` is loaded
