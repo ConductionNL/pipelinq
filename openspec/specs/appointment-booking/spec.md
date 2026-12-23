@@ -248,6 +248,7 @@ The system MUST enforce a valid status transition flow: pending-deposit → conf
 - **THEN** the original Booking MUST have `status: "rescheduled"` (not deleted), and its data MUST remain for audit purposes
 
 #### Scenario: Status history is logged
+@e2e exclude covered by BookingServiceTest::testCancelBookingFreePolicyDoesNotChargeWithinWindow (phpunit): a cancellation appends {status, changedAt, changedBy, reason} with changedBy the signed-in user's UID and the reason given, and keeps the earlier entry; every status change goes through the same appendHistory.
 
 - **GIVEN** any Booking status change occurs
 - **WHEN** the change is saved
