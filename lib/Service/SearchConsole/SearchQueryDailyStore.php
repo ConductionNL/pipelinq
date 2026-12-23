@@ -97,13 +97,29 @@ class SearchQueryDailyStore {
 		$existingId = $this->findExistingId(objectService: $objectService, filters: (['register' => $register, 'schema' => $schema] + $identity));
 		$payload = ($identity + $row + ['source' => 'gsc', 'importedAt' => $importedAt]);
 
+		return $this->saveRow(
+			objectService: $objectService,
+			payload: $payload,
+			target: new ObjectFindTarget(register: $register, schema: $schema),
+			existingId: $existingId
+		);
+	}//end upsert()
+
+	/**
+	 * Save one imported row, as the system; a failure is logged, never thrown.
+	 *
+	 * @param object               $objectService The OpenRegister object service.
+	 * @param array<string, mixed> $payload       The row to save.
+	 * @param ObjectFindTarget     $target        The register and schema it belongs to.
+	 * @param string|null          $existingId    The id of the row it replaces, or null for a new one.
+	 *
+	 * @return bool True when it was saved.
+	 */
+	private function saveRow(object $objectService, array $payload, ObjectFindTarget $target, ?string $existingId): bool {
 		try {
 			$objectService->saveObject(
 				object: $payload,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $existingId
-				),
+				options: new ObjectSaveOptions(target: $target, uuid: $existingId),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -113,7 +129,7 @@ class SearchQueryDailyStore {
 		}
 
 		return true;
-	}//end upsert()
+	}//end saveRow()
 
 	/**
 	 * The id of the object already holding this identity, or null.
