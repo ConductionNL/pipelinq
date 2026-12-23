@@ -1101,6 +1101,39 @@
                 "successMessage": "Je ticket staat op opgelost. Komt het terug? Reageer dan op het ticket."
             },
             {
+                "id": "approveRequest",
+                "label": "Akkoord geven",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/requests/approve",
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "ticket",
+                    "collection": "clientRequests"
+                },
+                "rowField": "request",
+                "rowWhen": {
+                    "field": "status",
+                    "in": [
+                        "awaiting_customer"
+                    ]
+                },
+                "scopeClaim": "clientId",
+                "fields": [
+                    "request"
+                ],
+                "requiredFields": [
+                    "request"
+                ],
+                "fieldConfigs": {
+                    "request": {
+                        "visible": false,
+                        "required": true
+                    }
+                },
+                "submitLabel": "Akkoord geven",
+                "successMessage": "Je akkoord staat in het ticket. We gaan verder."
+            },
+            {
                 "id": "createComplaint",
                 "type": "create",
                 "label": "Een klacht indienen namens je organisatie",

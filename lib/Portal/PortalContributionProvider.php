@@ -373,6 +373,7 @@ class PortalContributionProvider {
 			$this->createRequestAction(),
 			PortalTicketReply::ACTION,
 			PortalTicketResolve::ACTION,
+			PortalTicketApprove::ACTION,
 			$this->createComplaintAction(),
 			...$this->questionActions(),
 			...$this->ownTicketActions(),

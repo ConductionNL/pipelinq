@@ -352,6 +352,10 @@
             "description": "The organisation resolves its own open request in the client portal."
         },
         {
+            "name": "portal-ticket-approve",
+            "description": "The organisation approves its own request that waits for it in the client portal."
+        },
+        {
             "name": "pos-bookkeeping",
             "description": "Controller for the POS bookkeeping submission action."
         },
@@ -10954,6 +10958,41 @@
                 "description": "`resolveRequest`: a contact marks one of the organisation's own requests that is being handled as resolved, through the ticket lifecycle. Public: it needs no login; the organisation comes from the portal assertion.",
                 "tags": [
                     "portal-ticket-resolve"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    }
+                }
+            }
+        },
+        "/portal/requests/approve": {
+            "post": {
+                "operationId": "portal-ticket-approve-approve",
+                "summary": "`approveRequest`: the organisation approves its own request that waits for it",
+                "description": "`approveRequest`: a contact approves one of the organisation's own requests that waits for the customer. The approval lands in the ticket's conversation and the ticket goes back to its handler, through the ticket lifecycle. Public: it needs no login; the organisation comes from the portal assertion.",
+                "tags": [
+                    "portal-ticket-approve"
                 ],
                 "security": [],
                 "responses": {
