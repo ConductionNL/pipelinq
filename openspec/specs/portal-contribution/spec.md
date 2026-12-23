@@ -421,6 +421,9 @@ changed it, in `statusChanges`, on every save that changes the status. The
 `clientRequests` collection SHALL declare a `timeline` provider that returns
 the opened request's `statusChanges` as timeline entries, and SHALL NOT
 project `statusChanges`, `assignee` or `notes` (`priority` is projected on purpose: change client-request-priority).
+A ticket SHALL also record each handler it is given, by display name with the
+moment and never the user id, in `assignments`; the timeline SHALL merge those
+as "Toegewezen aan <name>", oldest first (board conduction/PtTicket).
 
 #### Scenario: A handler picks up an organisation's ticket
 @e2e exclude covered by TicketStatusChangesListenerTest::testAChangedStatusAppendsOnce (phpunit): new to in_progress leaves statusChanges holding both statuses with a moment and no actor.
@@ -436,6 +439,14 @@ project `statusChanges`, `assignee` or `notes` (`priority` is projected on purpo
 - **GIVEN** a request ticket with status `in_progress` as its last recorded status
 - **WHEN** the ticket is saved with another title
 - **THEN** no entry is added to `statusChanges`
+
+#### Scenario: A handler is given an organisation's ticket
+@e2e exclude covered by TicketAssignmentsListenerTest::testANewTicketRecordsItsHandler and RequestConversationTest::testTheTimelineNamesEachHandlerBetweenTheStatuses (phpunit): assignee jules (display name Jules Bakker) stores {name: Jules Bakker, at} without the uid; the timeline reads Ontvangen, Toegewezen aan Jules Bakker, In behandeling in moment order.
+
+- **GIVEN** a request ticket of organisation `org-1` received at 11:20
+- **WHEN** it is assigned to `jules` (display name "Jules Bakker") at 11:34 and set to `in_progress` at 12:05
+- **THEN** its `assignments` hold "Jules Bakker" with the moment and not the user id
+- **AND** a contact of `org-1` reads "Ontvangen", "Toegewezen aan Jules Bakker" and "In behandeling" in that order in its timeline
 
 ### Requirement: A client reads and answers the conversation on one organisation ticket
 
@@ -468,6 +479,49 @@ the opened request, stamp kind, channel and direction server-side and stamp
 - **WHEN** a contact of `org-1` opens that request
 - **THEN** the opening message carries `senderName` "Fatima el Idrissi" and `senderOrganisation` "Gemeente Zuiddrecht"
 - **AND** the answer carries `senderName` "Jules" (the handler's first name, never a user id); a `portalSender` the handler chose wins over it
+
+### Requirement: A client reads only the files shared with them on an organisation ticket
+
+The `clientRequests` collection SHALL declare `filesDownload` and `filesShared`
+(portaliq supplier-portal "A collection may list and serve only the files
+shared with the subject"), so a contact reads and downloads on a ticket only
+the files they uploaded and the files the handler released, never an internal
+file kept on the same ticket.
+
+#### Scenario: The client's screenshot shows, the handler's note does not
+@e2e exclude covered by PortalContributionProviderTest::testAnOrganisationTicketCarriesItsConversation (phpunit): clientRequests declares filesDownload and filesShared; the listing and the 404 are portaliq's (ContributionControllerTest).
+
+- **GIVEN** request T-2026-0871 holding the client's `schermafbeelding-indexeren.png` and an unreleased handler note
+- **WHEN** a contact of its organisation opens the ticket
+- **THEN** the screenshot is listed and downloads, the note is neither listed nor served
+
+### Requirement: The conversation on an organisation ticket shows what happened as system lines
+
+The `messages` of a request ticket SHALL include, besides the messages, one
+entry of kind `system` for every handler the ticket was given (`assignments`:
+"Toegewezen aan <name>", the display name, never a user id) and one for every
+moment it started waiting on the client (`statusChanges` status
+`awaiting_customer`: "Wacht op jou.", tone `attention`, followed by "De
+afspraakklok staat stil." when the ticket carries an `agreement`). Each system
+entry SHALL carry the moment it happened as `receivedAt`, an empty
+`senderName` and `read` true, so portaliq draws it as a line between the
+messages (portaliq portal-contribution-contract "A conversation shows the
+app's system lines between the messages").
+
+#### Scenario: The ticket was given to a handler and waits on the client
+@e2e exclude covered by RequestConversationTest::testTheConversationCarriesTheAssignmentAndTheWaitAsSystemLines (phpunit): T-2026-0871's assignment and its awaiting_customer moment come back as kind system entries, the wait with tone attention and the clock sentence.
+
+- **GIVEN** request T-2026-0871 of `org-1` was given to Jules Bakker and later waits on the client, under an agreed term
+- **WHEN** a contact of `org-1` opens that request
+- **THEN** its conversation carries a system line "Toegewezen aan Jules Bakker" at the moment it was given
+- **AND** a system line "Wacht op jou. De afspraakklok staat stil." with tone `attention` at the moment it started waiting
+
+#### Scenario: No agreed term runs on the ticket
+@e2e exclude covered by RequestConversationTest::testWithoutAnAgreementTheWaitSaysNothingAboutTheClock (phpunit): the wait line reads 'Wacht op jou.' only.
+
+- **GIVEN** a request of `org-1` without an `agreement` that waits on the client
+- **WHEN** a contact of `org-1` opens it
+- **THEN** the wait line reads "Wacht op jou." and says nothing about a clock
 
 ### Requirement: An organisation reads how far the agreed term of its request has run
 

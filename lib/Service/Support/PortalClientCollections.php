@@ -82,6 +82,12 @@ trait PortalClientCollections {
 			// ticket's statusChanges, which hold no actor; the field itself
 			// stays out of the projection above.
 			'timeline' => ['label' => 'Tijdlijn', 'provider' => 'requestTimeline'],
+			// The files on a ticket the client may see (board conduction/PtTicket,
+			// the screenshot under the opening message): only their own uploads
+			// and what the handler released, never an internal file in the same
+			// folder (portaliq filesShared, portaliq#4958).
+			'filesDownload' => true,
+			'filesShared' => true,
 		];
 	}//end clientRequestsCollection()
 

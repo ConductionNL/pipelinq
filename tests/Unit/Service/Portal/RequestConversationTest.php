@@ -47,6 +47,54 @@ class RequestConversationTest extends TestCase {
 	}//end conversation()
 
 	/**
+	 * Each assignment and each wait on the client come back as system lines.
+	 *
+	 * @return void
+	 */
+	public function testTheConversationCarriesTheAssignmentAndTheWaitAsSystemLines(): void {
+		$messages = $this->conversation(
+			request: [
+				'ticketType'    => 'request',
+				'client'        => 'org-1',
+				'agreement'     => ['kind' => 'resolution', 'paused' => true],
+				'assignments'   => [['name' => 'Jules Bakker', 'at' => '2026-12-14T11:34:00+00:00']],
+				'statusChanges' => [
+					['status' => 'new', 'at' => '2026-12-14T11:20:00+00:00'],
+					['status' => 'awaiting_customer', 'at' => '2026-12-16T16:12:00+00:00'],
+				],
+			],
+			rows: []
+		)->messages(requestId: 'req-1');
+
+		$this->assertSame(
+			[
+				['id' => 'req-1-assigned-0', 'subject' => '', 'body' => 'Toegewezen aan Jules Bakker', 'receivedAt' => '2026-12-14T11:34:00+00:00', 'direction' => RequestConversation::TO_CLIENT, 'senderName' => '', 'read' => true, 'kind' => 'system', 'tone' => ''],
+				['id' => 'req-1-status-1', 'subject' => '', 'body' => 'Wacht op jou. De afspraakklok staat stil.', 'receivedAt' => '2026-12-16T16:12:00+00:00', 'direction' => RequestConversation::TO_CLIENT, 'senderName' => '', 'read' => true, 'kind' => 'system', 'tone' => 'attention'],
+			],
+			$messages
+		);
+	}//end testTheConversationCarriesTheAssignmentAndTheWaitAsSystemLines()
+
+	/**
+	 * Without an agreed term the wait line says nothing about a clock.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnAgreementTheWaitSaysNothingAboutTheClock(): void {
+		$messages = $this->conversation(
+			request: [
+				'ticketType'    => 'request',
+				'client'        => 'org-1',
+				'statusChanges' => [['status' => 'awaiting_customer', 'at' => '2026-12-16T16:12:00+00:00']],
+			],
+			rows: []
+		)->messages(requestId: 'req-1');
+
+		$this->assertSame(['Wacht op jou.'], array_column($messages, 'body'));
+		$this->assertSame(['attention'], array_column($messages, 'tone'));
+	}//end testWithoutAnAgreementTheWaitSaysNothingAboutTheClock()
+
+	/**
 	 * Both directions come back as case message entries.
 	 *
 	 * @return void
@@ -233,4 +281,39 @@ class RequestConversationTest extends TestCase {
 		$this->assertSame([], $this->conversation(request: ['ticketType' => 'complaint', 'statusChanges' => [['status' => 'new']]], rows: [])->timeline(requestId: 'req-1', labels: []));
 		$this->assertSame([], $this->conversation(request: ['ticketType' => 'request'], rows: [])->timeline(requestId: 'req-1', labels: []));
 	}//end testOnlyARequestWithHistoryHasATimeline()
+
+	/**
+	 * The timeline names each handler the request was given between its statuses, oldest first.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+	 */
+	public function testTheTimelineNamesEachHandlerBetweenTheStatuses(): void {
+		$timeline = $this->conversation(
+			request: [
+				'ticketType' => 'request',
+				'client' => 'org-1',
+				'statusChanges' => [
+					['status' => 'new', 'at' => '2026-12-09T11:20:00+00:00'],
+					['status' => 'in_progress', 'at' => '2026-12-09T12:05:00+00:00'],
+				],
+				'assignments' => [
+					['name' => 'Jules Bakker', 'at' => '2026-12-09T11:34:00+00:00'],
+					['name' => '', 'at' => '2026-12-09T11:40:00+00:00'],
+					'kapot',
+				],
+			],
+			rows: []
+		)->timeline(requestId: 'req-1', labels: ['new' => 'Ontvangen', 'in_progress' => 'In behandeling']);
+
+		$this->assertSame(
+			[
+				['id' => 'status-0', 'occurredAt' => '2026-12-09T11:20:00+00:00', 'message' => 'Ontvangen'],
+				['id' => 'assigned-0', 'occurredAt' => '2026-12-09T11:34:00+00:00', 'message' => 'Toegewezen aan Jules Bakker'],
+				['id' => 'status-1', 'occurredAt' => '2026-12-09T12:05:00+00:00', 'message' => 'In behandeling'],
+			],
+			$timeline
+		);
+	}//end testTheTimelineNamesEachHandlerBetweenTheStatuses()
 }//end class

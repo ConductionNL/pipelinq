@@ -1457,6 +1457,9 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(['label' => 'Gesprek', 'provider' => 'requestMessages'], $requests['messages']);
 		$this->assertSame([], $this->provider->requestMessages('req-1'), 'Without the reader there is no conversation');
 		$this->assertSame(['label' => 'Tijdlijn', 'provider' => 'requestTimeline'], $requests['timeline']);
+		// The client reads only the files shared with them, never an internal one.
+		$this->assertTrue($requests['filesDownload']);
+		$this->assertTrue($requests['filesShared']);
 		$this->assertSame([], $this->provider->requestTimeline('req-1'), 'Without the reader there is no timeline');
 		// The history is read server-side by the provider; the projection still keeps it and the back-office fields out.
 		foreach (['statusChanges', 'assignee', 'notes'] as $field) {

@@ -244,7 +244,9 @@
                 "timeline": {
                     "label": "Tijdlijn",
                     "provider": "requestTimeline"
-                }
+                },
+                "filesDownload": true,
+                "filesShared": true
             },
             {
                 "id": "clientComplaints",
