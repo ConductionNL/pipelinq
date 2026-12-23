@@ -142,12 +142,13 @@ Operations for contact synchronisation screens MUST tolerate missing, empty, or 
 The write-back sync MUST map all available Pipelinq fields to their RFC 6350 vCard equivalents so that Nextcloud Contacts shows rich, complete contact cards.
 
 #### Scenario: Client person fields map to vCard properties
+@e2e exclude covered by ContactsSyncScenarioTest::testPersonClientFieldsMapToVcardPropertiesAndEmptyOnesAreOmitted (phpunit): a person client yields FN, EMAIL, TEL, URL, ADR and NOTE and no ORG, and empty or null fields are left out.
 - GIVEN a Pipelinq client of type "person"
 - WHEN the client is synced to Nextcloud Contacts
 - THEN the vCard MUST contain the following mapped properties:
   - `name` -> `FN` (formatted name)
-  - `email` -> `EMAIL` (with TYPE=WORK if available)
-  - `phone` -> `TEL` (with TYPE=WORK if available)
+  - `email` -> `EMAIL` (typed per entry when the client carries an `emails` list)
+  - `phone` -> `TEL` (typed per entry when the client carries a `phones` list)
   - `website` -> `URL`
   - `address` -> `ADR` (structured address per RFC 6350 section 6.3.1)
   - `notes` -> `NOTE`
@@ -247,9 +248,10 @@ The system MUST handle deletion of contacts on either side without causing data 
 The system MUST use a predictable address book for sync operations and support configurable address book targeting.
 
 #### Scenario: Default address book is used for write-back
+@e2e exclude covered by ContactVcardWriterServiceCoverageTest::testANewCardGoesIntoTheFirstWritableAddressBook (phpunit): of a read-only book, the system book and two writable books, only the first writable one receives the card.
 - GIVEN the user has multiple Nextcloud address books
 - WHEN a write-back sync creates a new vCard
-- THEN the system MUST use the first addressbook returned by `IContactsManager::getUserAddressBooks()`
+- THEN the system MUST use the first addressbook returned by `IContactsManager::getUserAddressBooks()` that the user can write to and that is not the system addressbook
 - AND this is typically the user's default "Contacts" addressbook
 
 #### Scenario: Search spans all user address books
