@@ -148,7 +148,12 @@ class SemanticHandover {
 			return ['status' => Http::STATUS_BAD_GATEWAY, 'body' => ['status' => 'handoff-failed', 'reason' => (string)$result['reason']]];
 		}
 
-		return $this->closeConvertedRequest(id: $id, request: $request, result: $result, keepOpen: $keepOpen, informCustomer: $informCustomer);
+		return $this->closeConvertedRequest(
+			id: $id,
+			request: $request,
+			result: $result,
+			options: ['keepOpen' => $keepOpen, 'informCustomer' => $informCustomer]
+		);
 	}//end convert()
 
 	/**
@@ -245,22 +250,21 @@ class SemanticHandover {
 	 *
 	 * @param string               $id             Request-ticket UUID.
 	 * @param array<string, mixed> $request        The request.
-	 * @param array<string, mixed> $result         The handoff result.
-	 * @param bool                 $keepOpen       Whether the request stays open.
-	 * @param bool                 $informCustomer Whether the customer is told the case number.
+	 * @param array<string, mixed> $result  The handoff result.
+	 * @param array{keepOpen: bool, informCustomer: bool} $options Whether the request stays open and whether the customer is told the case number.
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The conversion outcome.
 	 */
-	private function closeConvertedRequest(string $id, array $request, array $result, bool $keepOpen, bool $informCustomer): array {
+	private function closeConvertedRequest(string $id, array $request, array $result, array $options): array {
 		// Keep the discriminator pinned on the round-tripped payload so the
 		// write can never silently untype the ticket.
 		$request['ticketType'] = TicketServiceInterface::TYPE_REQUEST;
-		if ($keepOpen === false) {
+		if ($options['keepOpen'] === false) {
 			$request['status'] = 'converted';
 		}
 
 		$request['caseReference'] = (string)$result['targetUuid'];
-		if ($informCustomer === true) {
+		if ($options['informCustomer'] === true) {
 			$request = $this->withCaseAnswer(request: $request, caseUuid: (string)$result['targetUuid']);
 		}
 
