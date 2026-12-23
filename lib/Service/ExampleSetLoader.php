@@ -168,11 +168,7 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	}//end load()
 
 	/**
-	 * Install the set through OpenRegister's example-set service and wait for it.
-	 *
-	 * The run is queued and then performed in this request, so the wizard can
-	 * answer with the outcome and the new passwords; the background job finds
-	 * the run done and does nothing.
+	 * Install the set through OpenRegister's example-set service and report the outcome.
 	 *
 	 * @param string $set The set id.
 	 *
@@ -181,21 +177,12 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	 * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
 	 */
 	private function install(string $set): array {
-		$service = $this->container->get(self::ADMIN_SERVICE);
-		$queued  = $service->start('install', $set);
-		if (($queued['outcome'] ?? '') !== 'queued') {
-			return $this->failure(message: (string) ($queued['message'] ?? 'The example set could not be started.'));
+		$run = $this->runInstall(set: $set);
+		if (is_string($run) === true) {
+			return $this->failure(message: $run);
 		}
 
-		$service->runQueued($set);
-		$run = (array) ($service->status($set) ?? []);
-
-		if (($run['state'] ?? '') !== 'done') {
-			return $this->failure(message: 'Loading the example set failed: ' . (string) ($run['message'] ?? 'the run did not finish.'));
-		}
-
-		$result   = (array) ($run['result'] ?? []);
-		$refusals = array_values(array_map('strval', (array) ($result['refusals'] ?? [])));
+		$refusals = array_values(array_map('strval', (array) (((array) ($run['result'] ?? []))['refusals'] ?? [])));
 		if ($refusals !== []) {
 			return [
 				'success'   => false,
@@ -205,28 +192,59 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 			];
 		}
 
-		$passwords = [];
-		foreach ((array) ($run['passwords'] ?? []) as $uid => $password) {
-			$passwords[(string) $uid] = (string) $password;
-		}
-
 		$this->logger->info('[ExampleSetLoader] loaded example set "' . $set . '".', ['app' => AppIdentity::APP_ID]);
 
-		$ok      = (($run['ok'] ?? false) === true);
-		$message = 'Example set "' . $set . '" loaded.';
-		if ($ok === false) {
-			$message = 'Example set "' . $set . '" loaded, but not everything arrived. '
-				. 'Run occ openregister:example-set:install ' . $set . ' --check for the details.';
-		}
-
 		return [
-			'success'   => $ok,
-			'message'   => $message,
-			'passwords' => $passwords,
+			'success'   => (($run['ok'] ?? false) === true),
+			'message'   => $this->loadedMessage(set: $set, complete: (($run['ok'] ?? false) === true)),
+			'passwords' => array_map('strval', (array) ($run['passwords'] ?? [])),
 			'refusals'  => [],
 		];
 
 	}//end install()
+
+	/**
+	 * Queue the install and perform it in this request, so the wizard can answer
+	 * with the outcome; the background job then finds the run done.
+	 *
+	 * @param string $set The set id.
+	 *
+	 * @return array<string, mixed>|string The finished run, or why it did not run.
+	 */
+	private function runInstall(string $set): array|string {
+		$service = $this->container->get(self::ADMIN_SERVICE);
+		$queued  = $service->start('install', $set);
+		if (($queued['outcome'] ?? '') !== 'queued') {
+			return (string) ($queued['message'] ?? 'The example set could not be started.');
+		}
+
+		$service->runQueued($set);
+		$run = (array) ($service->status($set) ?? []);
+		if (($run['state'] ?? '') !== 'done') {
+			return 'Loading the example set failed: ' . (string) ($run['message'] ?? 'the run did not finish.');
+		}
+
+		return $run;
+
+	}//end runInstall()
+
+	/**
+	 * The message for a loaded set.
+	 *
+	 * @param string $set      The set id.
+	 * @param bool   $complete Whether everything arrived.
+	 *
+	 * @return string The message.
+	 */
+	private function loadedMessage(string $set, bool $complete): string {
+		if ($complete === true) {
+			return 'Example set "' . $set . '" loaded.';
+		}
+
+		return 'Example set "' . $set . '" loaded, but not everything arrived. '
+			. 'Run occ openregister:example-set:install ' . $set . ' --check for the details.';
+
+	}//end loadedMessage()
 
 	/**
 	 * The app's top-level fragments, by set id.
