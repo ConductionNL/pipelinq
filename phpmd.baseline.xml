@@ -89,19 +89,14 @@
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/TrackingLinkService.php" method="extractId"/>
   <!--
     Added 23 Dec 2026 (main green). The refactoring and performance promotions
-    (#5531, #5530) reached main without CI and left six class-level findings.
-    The refactoring split methods in place, which lowers each method's
-    complexity but raises WMC, the sum over the class: ClientCustomFields 52,
-    FullExportService 55, EventEmailService 56, SegmentQueryCompiler 51 and
-    AcClient 53, against 50. Each needs a cohesive-collaborator extraction, the
-    same refactor the entries above wait for. DashboardController measures 14
+    (#5531, #5530) reached main without CI and left two class-level findings,
+    measured with a fresh pdepend cache. The refactoring split methods in place,
+    which lowers each method's complexity but raises WMC, the sum over the
+    class: EventEmailService measures 53 against 50 and needs the same
+    cohesive-collaborator extraction the entries above wait for. DashboardController measures 14
     against 13 after its setup status read moved to AdministratorSetupStatus
     (it was 17); the one collaborator it now takes is the coupling.
   -->
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/DashboardController.php"/>
-  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Service/ClientFields/ClientCustomFields.php"/>
-  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Service/Export/FullExportService.php"/>
   <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Service/Marketing/EventEmailService.php"/>
-  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Service/Marketing/SegmentQueryCompiler.php"/>
-  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Service/Zgw/AcClient.php"/>
 </phpmd-baseline>
