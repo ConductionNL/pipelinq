@@ -83,12 +83,7 @@ trait BrpRemoteFetch {
 			);
 			return $fetch->succeeded(person: $this->cacheService->set($person));
 		} catch (HaalCentraalException $e) {
-			$outcome = 'error';
-			if ($e->getStatusCode() === 0) {
-				$outcome = 'timeout';
-			}
-
-			return $fetch->withResult(result: new LookupResult(outcome: $outcome, responseCode: $e->getStatusCode(), correlationId: $e->getCorrelationId()));
+			return $this->brpFailure(fetch: $fetch, failure: $e);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Unexpected BRP lookup failure',
@@ -97,6 +92,25 @@ trait BrpRemoteFetch {
 			return $fetch->withResult(result: new LookupResult(outcome: 'error', responseCode: 500, correlationId: $fetch->result->correlationId));
 		}//end try
 	}//end fetchRemotePerson()
+
+	/**
+	 * The fetch of a BRP answer that was a failure: a status 0 is a timeout.
+	 *
+	 * @param PersonFetch           $fetch   What was known before the failure.
+	 * @param HaalCentraalException $failure The failure.
+	 *
+	 * @return PersonFetch
+	 */
+	private function brpFailure(PersonFetch $fetch, HaalCentraalException $failure): PersonFetch {
+		$outcome = 'error';
+		if ($failure->getStatusCode() === 0) {
+			$outcome = 'timeout';
+		}
+
+		return $fetch->withResult(
+			result: new LookupResult(outcome: $outcome, responseCode: $failure->getStatusCode(), correlationId: $failure->getCorrelationId())
+		);
+	}//end brpFailure()
 
 	/**
 	 * The meta fields of a BRP answer, before its person is stored.
