@@ -288,4 +288,64 @@ class PortalMessageControllerTest extends TestCase {
 		$this->assertSame(expected: 'f1.pdf', actual: $list[0]['name']);
 		$this->assertSame(expected: '/tmp/f6', actual: $list[5]['tmp_name']);
 	}//end testUploadsAreFlattenedIntoAList()
+	/**
+	 * Scenario: the municipality answers its own request with a file. The
+	 * client comes from the assertion, the request and the answer from the
+	 * action's form fields.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
+	 */
+	public function testARequestAnswerIsWrittenForTheClientInTheAssertion(): void {
+		$files = [
+			'name' => ['scherm.png'],
+			'type' => ['image/png'],
+			'tmp_name' => ['/tmp/php-upload-2'],
+			'error' => [0],
+			'size' => [512],
+		];
+		$this->replies->expects($this->never())->method('reply');
+		$this->replies->expects($this->once())->method('replyToRequest')->with(
+			'client-wilma',
+			'req-1',
+			'Hier is een schermafdruk.',
+			[['name' => 'scherm.png', 'type' => 'image/png', 'tmp_name' => '/tmp/php-upload-2', 'error' => 0, 'size' => 512]]
+		)->willReturn(['status' => 'sent', 'id' => 'answer-1', 'attachmentCount' => 1]);
+
+		$response = $this->controller(
+			assertion: $this->assertion(audience: 'client'),
+			params: ['request' => 'req-1', 'description' => ' Hier is een schermafdruk. ', 'clientId' => 'forged'],
+			files: $files
+		)->replyToRequest();
+
+		$this->assertSame(expected: Http::STATUS_CREATED, actual: $response->getStatus());
+		$this->assertSame(expected: 'answer-1', actual: $response->getData()['id']);
+	}//end testARequestAnswerIsWrittenForTheClientInTheAssertion()
+
+	/**
+	 * Another client's request is a 404; a caller without a valid assertion
+	 * writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
+	 */
+	public function testARequestAnswerOnSomeoneElsesRequestIsNotFound(): void {
+		$this->replies->method('replyToRequest')->willReturn(['status' => 'not_found']);
+		$response = $this->controller(
+			assertion: $this->assertion(audience: 'client'),
+			params: ['request' => 'req-other', 'description' => 'Hallo']
+		)->replyToRequest();
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
+
+		$replies = $this->createMock(originalClassName: PortalMessageReply::class);
+		$replies->expects($this->never())->method('replyToRequest');
+		$this->replies = $replies;
+		$refused = $this->controller(
+			assertion: $this->assertion(audience: 'client', secret: 'wrong-secret-of-the-right-length-000000'),
+			params: ['request' => 'req-1', 'description' => 'Hallo']
+		)->replyToRequest();
+		$this->assertNotSame(expected: Http::STATUS_CREATED, actual: $refused->getStatus());
+	}//end testARequestAnswerOnSomeoneElsesRequestIsNotFound()
 }//end class

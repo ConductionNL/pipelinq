@@ -591,6 +591,42 @@ client sends.
 - **WHEN** a contact of `org-1` approves it
 - **THEN** the answer is 404, no message is filed and no transition runs
 
+### Requirement: An organisation answers its own request with files
+
+The client manifest SHALL declare an endpoint action `answerRequest` on rows of
+`clientRequests` whose status is `new`, `in_progress` or `awaiting_customer`,
+with the hidden field `request`, the answer `description` and up to five files
+under `files` (board commonground/PtTickets "Bestand toevoegen"). Its endpoint
+SHALL, only when the request is a `request` ticket of the caller's `clientId`,
+file the answer as an inbound portal interaction of the same client whose
+`parentTicket` is the request itself, with the files stored on it. It SHALL
+answer 404 for a request of another organisation, a ticket that is not a
+request, or one that does not exist, 422 for an empty answer or more than five
+files, and SHALL take the client from the portal assertion, never from the body.
+The create action `replyToRequest` stays for the answer without files.
+
+#### Scenario: A contact answers a ticket with a file
+@e2e exclude covered by PortalMessageReplyTest::testAnOrganisationAnswersItsRequestWithAFile (phpunit): the answer is an inbound portal interaction under the request with the file's id on it.
+
+- **GIVEN** a request ticket of organisation `org-1`
+- **WHEN** a contact of `org-1` sends an answer with a screenshot
+- **THEN** an inbound portal interaction with that answer is filed under the request
+- **AND** the screenshot is stored on that interaction
+
+#### Scenario: Another organisation's ticket takes no answer
+@e2e exclude covered by PortalMessageReplyTest::testAnAnswerOnSomeoneElsesRequestIsNotFound (phpunit) and PortalMessageControllerTest::testARequestAnswerOnSomeoneElsesRequestIsNotFound (phpunit): 404 and nothing is written.
+
+- **GIVEN** a request ticket of organisation `org-2`
+- **WHEN** a contact of `org-1` answers it
+- **THEN** the answer is 404 and nothing is filed
+
+#### Scenario: An empty answer or too many files
+@e2e exclude covered by PortalMessageReplyTest::testAnEmptyAnswerOrTooManyFilesIsRefused (phpunit): 422 before anything is written.
+
+- **GIVEN** a request ticket of organisation `org-1`
+- **WHEN** a contact of `org-1` sends an empty answer, or six files
+- **THEN** the answer is refused and nothing is filed
+
 ### Requirement: A ticket keeps the customer's rating of it
 
 A ticket SHALL keep `satisfaction`, the `averageRating` (1 to 5) of the latest

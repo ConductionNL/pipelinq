@@ -128,6 +128,71 @@ class PortalMessageReply {
 	}//end reply()
 
 	/**
+	 * A client's answer, with files, on one of its organisation's own requests
+	 * (board commonground/PtTickets "Bestand toevoegen"): an inbound portal
+	 * interaction under the request, so it joins the request's conversation.
+	 *
+	 * The request must be a `request` ticket of the caller's client; anything
+	 * else reads as not found, so a foreign id reveals nothing. A closed
+	 * request still takes the answer: reopening is the handler's call.
+	 *
+	 * @param string                           $clientRef The client reference signed into the assertion.
+	 * @param string                           $requestId The request answered.
+	 * @param string                           $text      The answer.
+	 * @param array<int, array<string, mixed>> $uploads   PHP's upload descriptors.
+	 *
+	 * @return array{status: string, id?: string, attachmentCount?: int}
+	 *         `sent`, `not_found` (not the client's request), `incomplete` or `too_many_files`.
+	 *
+	 * @throws PortalException When a file is refused or cannot be stored.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
+	 */
+	public function replyToRequest(string $clientRef, string $requestId, string $text, array $uploads): array {
+		$request = $this->ownRequest(clientRef: $clientRef, requestId: $requestId);
+		if ($request === null) {
+			return ['status' => 'not_found'];
+		}
+
+		$text    = trim($text);
+		$refusal = self::refusal(text: $text, uploads: $uploads);
+		if ($refusal !== null) {
+			return ['status' => $refusal];
+		}
+
+		// The request opens its own conversation, whatever it hangs under.
+		$request['parentTicket'] = '';
+		$files = array_values(array_map(fn (array $upload) => $this->attachments->checkedFile(upload: $upload), $uploads));
+		return $this->send(message: $request, reply: ['messageId' => $requestId, 'text' => $text, 'files' => $files]);
+	}//end replyToRequest()
+
+	/**
+	 * The caller's own request ticket, or null.
+	 *
+	 * @param string $clientRef The caller's client reference.
+	 * @param string $requestId The request id.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
+	 */
+	private function ownRequest(string $clientRef, string $requestId): ?array {
+		if ($clientRef === '' || $requestId === '') {
+			return null;
+		}
+
+		$request = $this->reader->find(self::SCHEMA, $requestId);
+		if ($request === null
+			|| $this->stringOf(value: ($request['client'] ?? null)) !== $clientRef
+			|| ($request['ticketType'] ?? null) !== 'request'
+		) {
+			return null;
+		}
+
+		return $request;
+	}//end ownRequest()
+
+	/**
 	 * Save the reply in the message's organisation and store its checked files on it.
 	 *
 	 * @param array<string, mixed>                                         $message The message replied to.

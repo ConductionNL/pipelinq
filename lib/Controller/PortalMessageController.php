@@ -105,6 +105,49 @@ class PortalMessageController extends Controller {
 	#[NoCSRFRequired]
 	#[PublicPage]
 	public function reply(): JSONResponse {
+		return $this->replyWith(
+			write: fn (string $clientRef, string $text, array $uploads): array => $this->replies->reply(
+				clientRef: $clientRef,
+				messageId: $this->param(name: 'message'),
+				text: $text,
+				uploads: $uploads
+			)
+		);
+	}//end reply()
+
+	/**
+	 * Answer one of the client's own requests, with the files they added
+	 * (board commonground/PtTickets "Bestand toevoegen").
+	 *
+	 * @return JSONResponse 201 with the answer id; 401, 403, 404, 422, a file refusal, or 503.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
+	 */
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	#[AnonRateLimit(limit: 20, period: 60)]
+	#[NoCSRFRequired]
+	#[PublicPage]
+	public function replyToRequest(): JSONResponse {
+		return $this->replyWith(
+			write: fn (string $clientRef, string $text, array $uploads): array => $this->replies->replyToRequest(
+				clientRef: $clientRef,
+				requestId: $this->param(name: 'request'),
+				text: $text,
+				uploads: $uploads
+			)
+		);
+	}//end replyToRequest()
+
+	/**
+	 * Check the caller, collect the uploads and let `$write` store the reply.
+	 *
+	 * @param callable(string, string, array<int, array<string, mixed>>): array<string, mixed> $write Stores the reply.
+	 *
+	 * @return JSONResponse The answer.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
+	 */
+	private function replyWith(callable $write): JSONResponse {
 		$claims = $this->gate->claims(request: $this->request, audiences: self::AUDIENCES, throttle: self::THROTTLE_ACTION);
 		if ($claims instanceof JSONResponse) {
 			return $claims;
@@ -115,13 +158,14 @@ class PortalMessageController extends Controller {
 			uploaded: $this->request->getUploadedFile(self::FILES_FIELD),
 			keep: (PortalMessages::REPLY_MAX_FILES + 1)
 		);
+		// A message reply sends `text`, a request answer its form's `description`.
+		$text = $this->param(name: 'text');
+		if ($text === '') {
+			$text = $this->param(name: 'description');
+		}
+
 		try {
-			$result = $this->replies->reply(
-				clientRef: (string)($claims[PortalMessages::CLIENT_CLAIM] ?? ''),
-				messageId: $this->param(name: 'message'),
-				text: $this->param(name: 'text'),
-				uploads: $uploads
-			);
+			$result = $write((string)($claims[PortalMessages::CLIENT_CLAIM] ?? ''), $text, $uploads);
 		} catch (PortalException $refused) {
 			return new JSONResponse(['error' => $refused->getErrorCode(), 'message' => $refused->getMessage()], $refused->getStatus());
 		} catch (Throwable $e) {
@@ -130,7 +174,7 @@ class PortalMessageController extends Controller {
 		}
 
 		return $this->answer(result: $result);
-	}//end reply()
+	}//end replyWith()
 
 	/**
 	 * The response for the service's result: 201 when sent, 404 (counted)
