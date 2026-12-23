@@ -158,6 +158,13 @@ class PosStockMovedEventTest extends TestCase {
 	private $dispatcher;
 
 	/**
+	 * Logger handed to the service; a test may swap in its own expectation.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	private ?LoggerInterface $logger = null;
+
+	/**
 	 * Build the service under test wired to the fakes above.
 	 *
 	 * @return PosTransactionService The wired service.
@@ -199,7 +206,7 @@ class PosStockMovedEventTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			policy: $policy,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->logger ?? $this->createMock(LoggerInterface::class),
 			eventDispatcher: $this->dispatcher,
 		);
 	}//end buildService()
@@ -412,6 +419,12 @@ class PosStockMovedEventTest extends TestCase {
 		$this->seedProduct('prod-1', ['sku' => 'SKU-9', 'unit' => 'pcs']);
 
 		$this->dispatcher->method('dispatchTyped')->willThrowException(new \RuntimeException('no listener'));
+		// The failure is logged, not propagated.
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->logger->expects($this->once())->method('info')->with(
+			'Pipelinq POS stock: typed dispatch failed; falling back to webhook',
+			['transactionId' => 'tx-4', 'exception' => 'no listener']
+		);
 
 		$service = $this->buildService();
 		$eventId = $service->emitStockMovedEvent(transactionId: 'tx-4');

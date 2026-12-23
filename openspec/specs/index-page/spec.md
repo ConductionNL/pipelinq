@@ -12,6 +12,7 @@ A board-look list SHALL start with at most six data columns. Every other column 
 - WHEN a user opens the website submissions list
 - THEN it shows when, title, reporter, organisation, source and status
 - AND the page and the handler are offered in the Columns menu
+@e2e exclude covered by tests/vitest/indexColumnsGiveWay.spec.js 'website submissions start without the page and the handler' (vitest): the shown columns are occurredAt, title, reporterName, reporterOrganisation, source and status; sourceUrl and assignee are declared and offered hidden
 
 #### Scenario: Contracts
 - WHEN a user opens the contracts list
@@ -21,3 +22,4 @@ A board-look list SHALL start with at most six data columns. Every other column 
 #### Scenario: Export jobs
 - WHEN a user opens the export jobs list
 - THEN the next run is offered in the Columns menu and not shown
+@e2e exclude covered by tests/vitest/indexColumnsGiveWay.spec.js 'export jobs start without the next run, which the schedule column already says' (vitest): the nextRunAt column is declared hidden, so the Columns menu offers it and the list does not show it

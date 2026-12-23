@@ -694,6 +694,33 @@ class PosRefundServiceTest extends TestCase {
 	}//end testConfirmEmitsReversalEvent()
 
 	/**
+	 * Every payment method of the original sale reaches Shillinq on the
+	 * reversal event, with its reference.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-refund-return/spec.md
+	 */
+	public function testTheReversalEventCarriesEachPaymentMethod(): void {
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$methods = ['cash' => '', 'card_visa' => 'VISA-7', 'card_mastercard' => 'MC-7', 'digital_wallet' => 'WAL-7'];
+
+		foreach ($methods as $method => $reference) {
+			$this->webhooks->events = [];
+			$this->seed(['paymentMethod' => $method, 'paymentReference' => $reference], ['returnedQuantity' => 1]);
+
+			$this->service->confirmRefund('ref-1', 'boss');
+
+			$reversal = array_values(array_filter($this->webhooks->events,
+				fn (array $e): bool => $e['eventName'] === PosRefundService::EVENT_REFUND_COMPLETED
+			));
+			$this->assertCount(1, $reversal, $method);
+			$this->assertSame($method, $reversal[0]['payload']['data']['paymentMethod']);
+			$this->assertSame($reference, $reversal[0]['payload']['data']['paymentReference']);
+		}
+	}//end testTheReversalEventCarriesEachPaymentMethod()
+
+	/**
 	 * Only restock=true lines emit a stock-movement event, with a positive
 	 * quantity and the design envelope fields.
 	 *

@@ -175,6 +175,7 @@ The comparison page SHALL state, before any score:
 - **GIVEN** a reader opens the comparison
 - **WHEN** they read the panel
 - **THEN** it MUST say that a correction applies to our own column only
+@e2e exclude covered by tests/vitest/capabilityComparisonCopy.spec.js 'says that only our own column is ever corrected' (vitest): the panel's caveats read 'we correct our own column only'
 
 #### Scenario: The panel accounts for rows a later round added
 

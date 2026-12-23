@@ -266,6 +266,7 @@ The `clientRequests` collection SHALL project the ticket's `reference` and
 SHALL show it as the first field of the ticket card, labelled "Nummer".
 
 #### Scenario: A contact opens a ticket
+@e2e exclude covered by PortalContributionProviderTest::testOnlyTheOrganisationsRequestsShowTheirPriority (phpunit): clientRequests projects reference, the detail card's first field is reference and its label is Nummer, so the card opens on 'Nummer T-2026-0871'
 
 - **GIVEN** a request ticket of organisation `org-1` with reference `T-2026-0871`
 - **WHEN** a contact of `org-1` opens the ticket in the portal
@@ -385,10 +386,33 @@ A third sentence covers the open tickets whose `agreement.state` is `breached`:
 tijd.". A sentence without a ticket to count is left out by the portal.
 
 #### Scenario: Three open, one waits
+@e2e exclude covered by PortalContributionProviderTest::testOnlyTheOrganisationsRequestsShowTheirPriority (phpunit): clientRequests declares the lead sentences '{count} open.', the waiting sentence over awaiting_customer and 'Alles binnen de afgesproken tijd.' keyed on agreement.state, which the portal draws above the tickets table
 
 - **GIVEN** organisation `org-1` with tickets in `new`, `in_progress` and `awaiting_customer`, and one `resolved`
 - **WHEN** a contact of `org-1` opens Tickets
 - **THEN** above the table they read "3 open. 1 wacht op je antwoord. Alles binnen de afgesproken tijd." while no open ticket breached its term
+
+### Requirement: A ticket records when it was resolved
+
+A ticket SHALL record the moment its status becomes `completed` or `resolved`
+in `resolvedAt`, on that save, without who resolved it, and SHALL keep a
+moment already stored. The `clientRequests` collection SHALL project
+`resolvedAt`, so a portal can measure the agreed resolution times (board
+conduction/PtTickets "Je afspraken": "Oplossing P1 < 8 uur").
+
+#### Scenario: A handler completes a request
+@e2e exclude covered by TicketResolvedAtListenerTest::testACompletedTicketRecordsTheMoment (phpunit): in_progress to completed writes resolvedAt with the moment of the save.
+
+- **GIVEN** a request ticket stored with status `in_progress` and no `resolvedAt`
+- **WHEN** a handler sets its status to `completed`
+- **THEN** its `resolvedAt` holds the moment of that save
+
+#### Scenario: A resolved ticket is saved again
+@e2e exclude covered by TicketResolvedAtListenerTest::testAStoredMomentIsKept (phpunit): a later save of a completed ticket leaves resolvedAt as it was.
+
+- **GIVEN** a completed request ticket with `resolvedAt` 2026-12-14T09:00:00+00:00
+- **WHEN** the ticket is saved with another title
+- **THEN** its `resolvedAt` is still 2026-12-14T09:00:00+00:00
 
 ### Requirement: A client reads the status timeline of one organisation ticket
 
@@ -397,6 +421,9 @@ changed it, in `statusChanges`, on every save that changes the status. The
 `clientRequests` collection SHALL declare a `timeline` provider that returns
 the opened request's `statusChanges` as timeline entries, and SHALL NOT
 project `statusChanges`, `assignee` or `notes` (`priority` is projected on purpose: change client-request-priority).
+A ticket SHALL also record each handler it is given, by display name with the
+moment and never the user id, in `assignments`; the timeline SHALL merge those
+as "Toegewezen aan <name>", oldest first (board conduction/PtTicket).
 
 #### Scenario: A handler picks up an organisation's ticket
 @e2e exclude covered by TicketStatusChangesListenerTest::testAChangedStatusAppendsOnce (phpunit): new to in_progress leaves statusChanges holding both statuses with a moment and no actor.
@@ -413,6 +440,14 @@ project `statusChanges`, `assignee` or `notes` (`priority` is projected on purpo
 - **WHEN** the ticket is saved with another title
 - **THEN** no entry is added to `statusChanges`
 
+#### Scenario: A handler is given an organisation's ticket
+@e2e exclude covered by TicketAssignmentsListenerTest::testANewTicketRecordsItsHandler and RequestConversationTest::testTheTimelineNamesEachHandlerBetweenTheStatuses (phpunit): assignee jules (display name Jules Bakker) stores {name: Jules Bakker, at} without the uid; the timeline reads Ontvangen, Toegewezen aan Jules Bakker, In behandeling in moment order.
+
+- **GIVEN** a request ticket of organisation `org-1` received at 11:20
+- **WHEN** it is assigned to `jules` (display name "Jules Bakker") at 11:34 and set to `in_progress` at 12:05
+- **THEN** its `assignments` hold "Jules Bakker" with the moment and not the user id
+- **AND** a contact of `org-1` reads "Ontvangen", "Toegewezen aan Jules Bakker" and "In behandeling" in that order in its timeline
+
 ### Requirement: A client reads and answers the conversation on one organisation ticket
 
 The `clientRequests` collection SHALL declare a `messages` provider that
@@ -423,6 +458,7 @@ the opened request, stamp kind, channel and direction server-side and stamp
 `messages` block that asks with `replyToRequest`.
 
 #### Scenario: A client answers their organisation's ticket
+@e2e exclude covered by PortalContributionProviderTest::testAnOrganisationTicketCarriesItsConversation and RequestConversationTest::testTheConversationReadsBothWays (phpunit): the reply action creates an inbound portal interaction with parentTicket the request, scoped on client from the clientId claim; the conversation of req-1 lists the client's 'Het werkt nog niet.' and the handler's 'We kijken ernaar.' in order
 
 - **GIVEN** a request ticket of organisation `org-1` with a message from the handler
 - **WHEN** a contact of `org-1` opens the ticket and sends "Het werkt nog niet."
@@ -449,7 +485,9 @@ the opened request, stamp kind, channel and direction server-side and stamp
 A ticket SHALL keep `agreement`, a summary of the SLA target that answers the
 customer (resolution first, then first response, then acknowledgement, else the
 first target with a due date): `kind`, `duration`, `progress` (whole percent,
-0 to 100), `paused` and `state`, updated on every save. It SHALL be empty
+0 to 100), `paused` and `state`, updated on every save. When the ticket has an
+`slaDeadline` the summary SHALL also hold `dueAt`, that moment, so the portal
+can say when the answer is due; it holds no actor. It SHALL be empty
 without an SLA policy or a dated target. The `clientRequests` collection SHALL
 project `agreement` and SHALL NOT project `slaStatus`.
 
@@ -460,6 +498,14 @@ project `agreement` and SHALL NOT project `slaStatus`.
 - **WHEN** it is paused because it waits on the customer and is saved
 - **THEN** its `agreement` is {kind resolution, duration P2D, progress 55, paused true, state on-track}
 - **AND** a contact of `org-1` reads that summary and never the policy id or breach events
+
+#### Scenario: The answer is due today
+@e2e exclude covered by TicketAgreementListenerTest::testTheSummaryNamesWhenTheAnswerIsDue (phpunit): a ticket with an slaDeadline stores it as agreement.dueAt, trimmed, and a ticket without one has no dueAt.
+
+- **GIVEN** a request ticket under a policy whose `slaDeadline` is today at 17:00
+- **WHEN** it is saved
+- **THEN** its `agreement` holds `dueAt` with today at 17:00
+- **AND** a ticket without an `slaDeadline` has no `dueAt` in its `agreement`
 
 #### Scenario: No policy applies
 @e2e exclude covered by TicketAgreementListenerTest::testLosingThePolicyClearsTheSummary (phpunit): a ticket without an SLA envelope is saved with an empty agreement.
@@ -541,6 +587,14 @@ environment of the ticket's own `client`. `relations` SHALL hold no uuid.
 - **WHEN** its environment is set to an environment of `org-2`
 - **THEN** its `relations` hold no entry of kind `environment`
 
+#### Scenario: The ticket card names the app with its version
+@e2e exclude covered by TicketRelationsListenerTest::testTheAppInTheClientsEnvironmentIsNamed and testTheAppNameFallsBackToTheCategory (phpunit): appName OpenCatalogi 2.4.0, else the category's words.
+
+- **GIVEN** a request ticket of organisation `org-1` in category "OpenCatalogi" whose environment has OpenCatalogi 2.4.0 installed
+- **WHEN** the ticket is saved
+- **THEN** its `appName` reads "OpenCatalogi 2.4.0", and a portal shows it as "App" in place of the category (board conduction/PtTicket)
+- **AND** a ticket whose environment does not report its app reads the category in the organisation's words ("KeepIQ", "Werkplek"); a ticket without a category has no `appName`
+
 ### Requirement: A ticket names the customer contract that governs it
 
 Kind `agreement` SHALL come from the shillinq contract in `contract` (title
@@ -577,6 +631,7 @@ The `clientRequests` collection SHALL project `relations` with the label
 "Hoort bij", and SHALL NOT project `environment` or `contract`.
 
 #### Scenario: The client opens the ticket
+@e2e exclude covered by TicketRelationsListenerTest::testTheAppInTheClientsEnvironmentIsNamed and PortalContributionGoldenTest::testGolden (phpunit): a request of org-1 in env-zd gets relations [{kind environment, title 'OpenCatalogi 2.4.0', detail the host}] with no uuid, and clientRequests shows relations under the label 'Hoort bij' as links
 
 - **GIVEN** a request ticket of `org-1` with relations
 - **WHEN** a contact of `org-1` opens it in the portal
@@ -592,6 +647,7 @@ conduction/PtTeam "Organisatie" card). It SHALL NOT project `accountOwner` or an
 back-office field.
 
 #### Scenario: A contact opens the overview
+@e2e exclude covered by PortalContributionProviderTest::testClientOrganisationCarriesThePortalTeam (phpunit): the client audience's clientOrganisation collection projects exactly name, address, email, website and portalTeam (the team entries with name, role and action), and never accountOwner, lifecycleStage, segment, notes or churnRisk.
 
 - **GIVEN** client `org-1` whose `portalTeam` names Noor de Vries (Je consultant, "Plan een gesprek")
 - **WHEN** a contact of `org-1` reads the `clientOrganisation` collection

@@ -149,6 +149,84 @@ class SlaEngineServiceTest extends TestCase {
 	}//end testPauseResumeRoundtrip()
 
 	/**
+	 * Entering a pause status stamps pausedAt and lastEvaluatedAt with the current time
+	 * and leaves every target's dueAt alone.
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#scenario-timer-paused-on-entering-pause-condition-status
+	 *
+	 * @return void
+	 */
+	public function testPausingStampsTheTimeAndKeepsTheDeadlines(): void {
+		$policy = [
+			'id' => 'p1',
+			'targets' => [['kind' => 'resolution', 'duration' => 'PT4H', 'calendar' => '24x7']],
+			'holidayCalendar' => 'none',
+		];
+		$status = $this->engine->initialiseStatus($policy, new DateTimeImmutable('2026-05-15T09:00:00Z'));
+
+		$paused = $this->engine->pauseTimer($status, new DateTimeImmutable('2026-05-15T12:00:00Z'));
+
+		$this->assertSame('2026-05-15 12:00', (new DateTimeImmutable($paused['pausedAt']))->format('Y-m-d H:i'));
+		$this->assertSame($paused['pausedAt'], $paused['lastEvaluatedAt']);
+		$this->assertSame($status['targets'][0]['dueAt'], $paused['targets'][0]['dueAt']);
+	}//end testPausingStampsTheTimeAndKeepsTheDeadlines()
+
+	/**
+	 * Resuming after two hours clears pausedAt, adds 7200000 ms to totalPausedMs and
+	 * moves each deadline out by the two hours.
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#scenario-timer-resumed-and-deadline-extended
+	 *
+	 * @return void
+	 */
+	public function testResumingAfterTwoHoursExtendsTheDeadlineByTwoHours(): void {
+		$policy = [
+			'id' => 'p1',
+			'targets' => [['kind' => 'resolution', 'duration' => 'PT8H', 'calendar' => '24x7']],
+			'holidayCalendar' => 'none',
+		];
+		$status = $this->engine->initialiseStatus($policy, new DateTimeImmutable('2026-05-15T09:00:00Z'));
+		$paused = $this->engine->pauseTimer($status, new DateTimeImmutable('2026-05-15T12:00:00Z'));
+
+		$resumed = $this->engine->resumeTimer($paused, $policy, new DateTimeImmutable('2026-05-15T14:00:00Z'));
+
+		$this->assertNull($resumed['pausedAt']);
+		$this->assertSame(7200000, (int)$resumed['totalPausedMs']);
+		$this->assertSame('2026-05-15 19:00', (new DateTimeImmutable($resumed['targets'][0]['dueAt']))->format('Y-m-d H:i'));
+	}//end testResumingAfterTwoHoursExtendsTheDeadlineByTwoHours()
+
+	/**
+	 * A business-hours pause from 12:00 to 14:00 adds two hours to the paused
+	 * total and moves a 4-business-hour acknowledgement from 13:00 to 15:00.
+	 *
+	 * 2026-11-09 is a Monday (not a holiday); the window is 09:00-17:00.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
+	 */
+	public function testABusinessHoursPauseExtendsTheDeadlineByThePausedHours(): void {
+		$policy = [
+			'id'              => 'p-ack',
+			'targets'         => [
+				['kind' => 'acknowledgement', 'duration' => 'PT4H', 'calendar' => 'business-hours'],
+			],
+			'holidayCalendar' => 'nl-feestdagen-rijksoverheid',
+		];
+
+		$status = $this->engine->initialiseStatus($policy, new DateTimeImmutable('2026-11-09T09:00:00Z'));
+		$this->assertSame('2026-11-09 13:00', (new DateTimeImmutable($status['targets'][0]['dueAt']))->format('Y-m-d H:i'));
+
+		$paused = $this->engine->pauseTimer($status, new DateTimeImmutable('2026-11-09T12:00:00Z'));
+		$this->assertSame('2026-11-09 12:00', (new DateTimeImmutable($paused['pausedAt']))->format('Y-m-d H:i'));
+
+		$resumed = $this->engine->resumeTimer($paused, $policy, new DateTimeImmutable('2026-11-09T14:00:00Z'));
+		$this->assertNull($resumed['pausedAt']);
+		$this->assertSame(2 * 3600 * 1000, (int)$resumed['totalPausedMs']);
+		$this->assertSame('2026-11-09 15:00', (new DateTimeImmutable($resumed['targets'][0]['dueAt']))->format('Y-m-d H:i'));
+	}//end testABusinessHoursPauseExtendsTheDeadlineByThePausedHours()
+
+	/**
 	 * evaluateTargets flips status from on-track to at-risk (>=80%) and
 	 * breached (>=100%).
 	 *
@@ -245,6 +323,42 @@ class SlaEngineServiceTest extends TestCase {
 		$this->assertSame(1, $second['level']);
 		$this->assertSame([], $second['eventIds']);
 	}//end testEscalationIdempotent()
+
+	/**
+	 * Two steps fire in order: step 1 at 80% moves the level to 1, step 2 at 100% moves it to 2,
+	 * and the earlier step does not fire again.
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#scenario-multiple-escalation-steps-fire-in-order
+	 *
+	 * @return void
+	 */
+	public function testTwoEscalationStepsFireInOrderAndOnlyOnce(): void {
+		$policy = [
+			'id' => 'p1',
+			'targets' => [['kind' => 'resolution', 'duration' => 'PT10H', 'calendar' => '24x7']],
+			'holidayCalendar' => 'none',
+			'escalationChain' => [
+				['triggerAt' => 0.8, 'notify' => 'team-lead', 'channel' => 'nextcloud-notification'],
+				['triggerAt' => 1.0, 'notify' => 'manager', 'channel' => 'nextcloud-notification'],
+			],
+		];
+		$status = $this->engine->initialiseStatus($policy, new DateTimeImmutable('2026-05-15T00:00:00Z'));
+
+		// 85% of ten hours: only step 1 is due.
+		$atEighty = $this->engine->evaluateTargets($status['targets'], $policy, new DateTimeImmutable('2026-05-15T08:30:00Z'));
+		$first = $this->engine->executeEscalations($policy, 'request', 'object-1', $atEighty, $atEighty, 0);
+		$this->assertSame(1, $first['level']);
+
+		// Re-sweeping at the same point does not fire step 1 again.
+		$again = $this->engine->executeEscalations($policy, 'request', 'object-1', $atEighty, $atEighty, 1);
+		$this->assertSame(1, $again['level']);
+		$this->assertSame([], $again['eventIds']);
+
+		// Past 100%: step 2 is due, and the level moves on to 2.
+		$atHundred = $this->engine->evaluateTargets($status['targets'], $policy, new DateTimeImmutable('2026-05-15T10:30:00Z'));
+		$second = $this->engine->executeEscalations($policy, 'request', 'object-1', $atHundred, $atHundred, 1);
+		$this->assertSame(2, $second['level']);
+	}//end testTwoEscalationStepsFireInOrderAndOnlyOnce()
 
 	/**
 	 * No escalation fires when consumption is below the first trigger.

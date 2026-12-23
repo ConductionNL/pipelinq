@@ -29,6 +29,7 @@ PqIncomingCall draws a card the agent acts on.
 - THEN the agent's card calls `POST /api/cti/screen-pop` with the caller's phone number
 - AND the card names that contact with a button that opens their page
 - AND the contactmoment is created and, once the agent opens the contact, linked to it (see REQ-CTI-003)
+@e2e exclude covered by tests/vitest/incomingCallCard.spec.js 'a call with one match' (vitest): 'looks the caller up by the number of the call, once' asserts screenPop is called with +31612345678 and the card names Sanne de Vries; 'opens the client and links the call to them' asserts the open button links the call's contact moment (ticket call-1) to the client and routes to her page
 
 #### Scenario: Multiple contact matches show chooser modal
 
@@ -47,6 +48,7 @@ PqIncomingCall draws a card the agent acts on.
 - THEN the system displays a new contact intake form pre-filled with the caller's E.164 normalised number
 - AND on submission, a new contact is created and the agent is routed to its page
 - AND the contactmoment is linked to the newly created contact
+@e2e exclude covered by tests/vitest/incomingCallCard.spec.js 'stores the new contact, links the call with the notes and opens them' (vitest): New contact opens the intake form with e164 +31612345678, submitting saves the contact, links the call's contact moment (ticket call-1) to it and routes to its page
 
 #### Scenario: Screen-pop delay allows agent to hear greeting
 

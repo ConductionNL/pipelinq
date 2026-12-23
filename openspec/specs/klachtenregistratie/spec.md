@@ -243,6 +243,7 @@ Operations for complaint SLA deadline computation MUST read their inputs from th
 **Feature tier**: V1
 
 #### Scenario: Results reflect live state for complaint SLA computation
+@e2e exclude covered by ComplaintSlaServiceTest::testCalculateDeadlineReturnsDeadlineWhenConfigured and ComplaintSlaServiceTest::testCalculateDeadlineReturnsNullWhenNoSla (phpunit): the deadline is computed from the configured complaint_sla_<category> value and is null once that value is empty
 
 - GIVEN CRM data backing complaint SLA deadline computation
 - WHEN a documented operation runs
@@ -258,6 +259,7 @@ Operations for complaint SLA deadline computation MUST tolerate missing, empty, 
 **Feature tier**: V1
 
 #### Scenario: Missing input does not crash the flow for complaint SLA computation
+@e2e exclude covered by ComplaintSlaServiceTest::testGetSlaHoursReturnsZeroForInvalidCategory and ComplaintSlaServiceTest::testIsOverdueReturnsFalseForAnUnreadableDeadline (phpunit): an unknown category gives 0 hours with a logged warning, and an unreadable slaDeadline ('when pigs fly') is not overdue instead of throwing
 
 - GIVEN an operation for complaint SLA deadline computation is called with absent or invalid input
 - WHEN it executes

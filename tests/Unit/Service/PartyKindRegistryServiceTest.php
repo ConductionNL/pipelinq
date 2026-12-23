@@ -78,6 +78,7 @@ class PartyKindRegistryServiceTest extends TestCase {
 			['code' => 'gemachtigde', 'label' => 'Gemachtigde', 'maxPerRecord' => 1, 'active' => true],
 			['code' => 'belanghebbende', 'label' => 'Belanghebbende', 'maxPerRecord' => 0, 'active' => true],
 			['code' => 'vergunninghouder', 'label' => 'Vergunninghouder', 'maxPerRecord' => 0, 'active' => true],
+			['code' => 'verzoeker', 'label' => 'Verzoeker', 'maxPerRecord' => 1, 'active' => true],
 			['code' => 'oudeRol', 'label' => 'Oude rol', 'maxPerRecord' => 0, 'active' => false],
 		];
 	}//end setUp()
@@ -164,12 +165,14 @@ class PartyKindRegistryServiceTest extends TestCase {
 	public function testAPickerOffersTheDeclaredKindsInOrder(): void {
 		$this->acceptances = [
 			['recordType' => 'dossiq:zaak:subsidie', 'kinds' => ['aanvrager', 'gemachtigde']],
-			['recordType' => 'dossiq:zaak:woo', 'kinds' => ['belanghebbende']],
+			['recordType' => 'dossiq:zaak:woo', 'kinds' => ['verzoeker']],
 		];
 
 		$offered = $this->registry()->kindsFor(recordType: 'dossiq:zaak:subsidie');
 
 		$this->assertSame(['aanvrager', 'gemachtigde'], array_column($offered, 'code'));
+		// Each declaration names only its own kinds.
+		$this->assertSame(['verzoeker'], array_column($this->registry()->kindsFor(recordType: 'dossiq:zaak:woo'), 'code'));
 	}//end testAPickerOffersTheDeclaredKindsInOrder()
 
 	/**

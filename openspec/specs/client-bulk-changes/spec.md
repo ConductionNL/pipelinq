@@ -16,6 +16,7 @@ job with action `openregister:set-properties`, and SHALL NOT write any record
 before the user confirms the preview.
 
 #### Scenario: A sales manager moves fifty clients to a new industry
+@e2e exclude covered by tests/vitest/bulkChangeFieldModal.spec.js 'resolves the scope, creates a previewed job and commits nothing' (vitest): Preview of Industry = Healthcare creates a previewed set-properties job over the selection and commits nothing; tests/vitest/bulkChangeFieldModalMounted.spec.js 'shows the counts after Preview and commits on Confirm' asserts the count badge and that Confirm commits the job and refreshes the list (three and two records in the tests, fifty in the spec)
 
 - GIVEN a sales manager on the Clients list with fifty clients filtered and selected
 - WHEN they choose Change a field, pick Industry, type Healthcare and press Preview
@@ -23,12 +24,14 @@ before the user confirms the preview.
 - AND after they press Confirm, the Industry column shows Healthcare on all fifty
 
 #### Scenario: Records that already carry the value are skipped
+@e2e exclude covered by tests/vitest/bulkChangeFieldModalMounted.spec.js 'shows the counts after Preview and commits on Confirm' (vitest): a preview with applied 1 and skipped 1 shows '1 record will change' and '1 already has this value' (the spec's numbers are 3 and 2)
 
 - GIVEN five selected contacts, two of which already have role Buyer
 - WHEN a user previews setting role to Buyer
 - THEN the dialog says 3 records will change and 2 already have this value
 
 #### Scenario: A refused bulk change writes nothing
+@e2e exclude covered by tests/vitest/bulkChangeFieldModal.spec.js "shows OpenRegister's refusal reason and writes nothing" (vitest): OpenRegister's selection-too-large refusal is shown as the reason and no previewed job is kept, so nothing can be committed; bulkChangeFieldModalMounted 'shows a refusal in a note and offers Preview again' asserts the note and that no Confirm is offered
 
 - GIVEN a selection larger than OpenRegister's bulk ceiling
 - WHEN a user presses Preview
@@ -44,12 +47,14 @@ back only on confirmation. After the window the page SHALL show until when it
 could be undone and SHALL NOT offer Undo.
 
 #### Scenario: A sales manager undoes a mistaken change the next day
+@e2e exclude covered by tests/vitest/bulkChangesMounted.spec.js 'previews the reversal on Undo, commits it on confirm and reloads' (vitest): Undo on a job row previews the reversal job, Confirm commits it and the page reloads
 
 - GIVEN yesterday's bulk change that set Industry to Healthcare on fifty clients
 - WHEN the sales manager opens Bulk changes and presses Undo on that row, then Confirm
 - THEN the fifty clients show their earlier industries again on the Clients list
 
 #### Scenario: A change older than the window cannot be undone
+@e2e exclude covered by tests/vitest/bulkChangesPage.spec.js 'past the window shows the date and no Undo' (vitest): a job whose reversibleUntil has passed keeps that date and canUndo is false (mutation-checked on the window compare)
 
 - GIVEN a bulk change made ten days ago
 - WHEN the user opens Bulk changes

@@ -92,6 +92,7 @@ navigation the words of board frankendesk/Sidebar, and MUST NOT name the municip
 - **AND** under Trajecten: Onboardings and Verlengingen
 - **AND** the primary button reads Nieuw contactmoment
 - **AND** there is no Vragen en meldingen, Afspraken or Gemeenten entry
+@e2e exclude covered by FrankendeskExampleSetTest::testTheBureauCarriesItsOwnNavigation (phpunit): the set's manifest delta labels Mijn opvolging, Opvolging team, Organisaties, Personen, Contactmomenten, Trajecten, Onboardings and Verlengingen, names the primary action Nieuw contactmoment and removes Vragen en meldingen (Tickets), Afspraken and Gemeenten
 
 #### Scenario: Another install keeps its menu
 

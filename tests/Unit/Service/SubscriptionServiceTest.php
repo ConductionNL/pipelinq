@@ -227,6 +227,24 @@ class SubscriptionServiceTest extends TestCase {
 	}//end testClosedListRefusesPublicSignup()
 
 	/**
+	 * A list id that does not exist answers the same not-found a closed list
+	 * does, and writes nothing, so the endpoint does not reveal which lists exist.
+	 *
+	 * @spec openspec/specs/marketing-lists/spec.md#scenario-a-missing-list-answers-like-a-closed-one
+	 *
+	 * @return void
+	 */
+	public function testAMissingListAnswersLikeAClosedOne(): void {
+		$missing = $this->service->subscribe(listId: 'no-such-list', email: 's.bakker@utrecht.nl');
+		$closed  = $this->service->subscribe(listId: 'list-updates', email: 's.bakker@utrecht.nl');
+
+		$this->assertSame(['status' => 'not-found'], $missing);
+		$this->assertSame($closed, $missing);
+		$this->assertSame([], $this->store->findAll(schemaSlug: 'subscription'));
+		$this->assertSame([], $this->sent);
+	}//end testAMissingListAnswersLikeAClosedOne()
+
+	/**
 	 * Subscribing twice reuses the membership rather than making a second one.
 	 *
 	 * @return void

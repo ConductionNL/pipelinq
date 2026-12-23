@@ -415,6 +415,7 @@ in reversing the charge to the customer's original tender.
 - AND these values MUST be included in the refund event emitted to Shillinq
 
 #### Scenario 31: Support multiple payment methods
+@e2e exclude covered by PosRefundServiceTest::testTheReversalEventCarriesEachPaymentMethod (phpunit) and tests/vitest/posRefundFormLines.spec.js 'takes the payment method and reference of a card sale' (vitest): refunds of sales paid by cash, card_visa, card_mastercard and digital_wallet each confirm with one reversal event carrying that paymentMethod and its paymentReference, and the refund form copies the original sale's method and reference.
 
 - GIVEN transactions paid via: cash, card_visa, card_mastercard, digital_wallet
 - WHEN refunds are created for each

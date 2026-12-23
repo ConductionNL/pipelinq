@@ -265,6 +265,26 @@ class StaleAuthenticatedGrantsTest extends TestCase {
 	}//end testTheShippedRegisterIsLeftAsItIs()
 
 	/**
+	 * Party kinds, products and the other shared vocabularies: every signed-in account may read and
+	 * export them, and none outside the staff may create, update or delete them.
+	 *
+	 * @spec openspec/specs/register-access/spec.md#requirement-pipelinqs-registers-are-closed-to-everybody-outside-the-staff
+	 *
+	 * @return void
+	 */
+	public function testTheSharedVocabulariesAreReadableButNotWritableByEveryAccount(): void {
+		$schemas = $this->realRegister()['schemas'];
+		foreach (self::OPEN_VOCABULARIES as $slug) {
+			$block = (array)($schemas[$slug]['authorization'] ?? []);
+			$this->assertContains('authenticated', (array)($block['read'] ?? []), $slug.'.read');
+			foreach (['create', 'update', 'delete'] as $verb) {
+				$this->assertNotSame([], (array)($block[$verb] ?? []), $slug.'.'.$verb.' is left open');
+				$this->assertNotContains('authenticated', (array)($block[$verb] ?? []), $slug.'.'.$verb);
+			}
+		}
+	}//end testTheSharedVocabulariesAreReadableButNotWritableByEveryAccount()
+
+	/**
 	 * The real merged register's components.
 	 *
 	 * @return array<string, mixed>

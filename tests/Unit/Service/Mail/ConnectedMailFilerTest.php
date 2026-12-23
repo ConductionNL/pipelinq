@@ -165,13 +165,22 @@ class ConnectedMailFilerTest extends TestCase {
 		$calls   = [];
 		$message = [
 			'subject' => 'Vraag over mijn factuur',
-			'source' => "Subject: Vraag over mijn factuur\r\n\r\nbody",
+			'source' => "Subject: Vraag over mijn factuur\r\nDate: Tue, 22 Dec 2026 10:08:00 +0100\r\n\r\nbody",
 			'attachments' => [['name' => 'factuur-2026-114.pdf', 'mimeType' => 'application/pdf', 'content' => '%PDF']],
 		];
 
 		$outcome = $this->filer(message: $message, files: $files, calls: $calls)->file(objectId: 'u-1', register: '27', link: '1/3', userId: 'anna');
 
-		$this->assertSame(['filed' => true, 'reason' => '', 'files' => ['Vraag over mijn factuur.eml', 'factuur-2026-114.pdf']], $outcome);
+		$this->assertSame(
+			[
+				'filed'   => true,
+				'reason'  => '',
+				'files'   => ['Vraag over mijn factuur.eml', 'factuur-2026-114.pdf'],
+				'subject' => 'Vraag over mijn factuur',
+				'sentAt'  => '2026-12-22T09:08:00+00:00',
+			],
+			$outcome
+		);
 		$this->assertSame([['anna', 1, 3]], $calls);
 		$this->assertSame('u-1', $files->added[0]['objectEntity']);
 		$this->assertSame('27', $files->added[0]['registerId']);

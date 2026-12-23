@@ -29,6 +29,7 @@ The two routes show above the list at all times, with or without a decision. The
 - THEN the tab names the two routes and has no second Convert to case
 
 #### Scenario: decidiq is not installed
+@e2e exclude covered by tests/vitest/ticketDecisionsTab.spec.js 'hides the tab without decidiq' and 'shows the decisions in one place: no cell of their own on the overview' (vitest): the TicketDetail Decisions tab is visibleWhen appInstalled decidiq, and the decisions widgets sit only in that tab, so without decidiq neither the tab nor a decisions widget shows
 - GIVEN an instance without decidiq
 - WHEN a ticket opens
 - THEN there is no Decisions tab and no decisions widget

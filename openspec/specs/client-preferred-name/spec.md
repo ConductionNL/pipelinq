@@ -57,6 +57,7 @@ fallback, from the `fullName` or `name` its caller supplies.
 - THEN the mail starts with Beste and the contact's full name
 
 #### Scenario: A mailing greets Jan by his preferred name
+@e2e exclude covered by MailTransportServiceTest::testSendOneDeliveryGreetsTheRecipientByTheirPreferredName (phpunit): a template 'Nieuws voor {{preferredName}}' / 'Beste {{preferredName}},' sent to Johannes Jansen with preferred name Jan reads Jan in the subject, the HTML body and the plain body.
 
 - GIVEN a campaign template starting with Beste {{preferredName}}
 - WHEN it is sent to contact Johannes Jansen with preferred name Jan
