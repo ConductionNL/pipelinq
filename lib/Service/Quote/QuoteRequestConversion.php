@@ -30,7 +30,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\TicketService;
-use OCA\Pipelinq\Util\StoredObjectData;
 use OCA\Pipelinq\Util\StoredReference;
 use OCP\IAppConfig;
 use RuntimeException;
@@ -47,15 +46,8 @@ use RuntimeException;
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
  */
 class QuoteRequestConversion {
-	use StoredObjectData;
+	use QuoteLinesRead;
 	use StoredReference;
-
-	/**
-	 * How many lines are read from the quote at most.
-	 *
-	 * @var int
-	 */
-	private const LINE_LIMIT = 500;
 
 	/**
 	 * Constructor.
@@ -234,27 +226,6 @@ class QuoteRequestConversion {
 
 		return [$register, $quoteType, $lineSchema];
 	}//end quoteSchemas()
-
-	/**
-	 * The quote's lines in sort order.
-	 *
-	 * @param string $register   Register id.
-	 * @param string $lineSchema Quote-line schema id.
-	 * @param string $quoteId    The quote's id.
-	 *
-	 * @return list<array<string, mixed>> The lines.
-	 */
-	private function linesOfQuote(string $register, string $lineSchema, string $quoteId): array {
-		$found = $this->objects->findAll(
-			config: ['filters' => ['register' => $register, 'schema' => $lineSchema, 'quote' => $quoteId], 'limit' => self::LINE_LIMIT],
-			_rbac: false,
-			_multitenancy: false
-		);
-		$lines = array_map(static fn ($row): array => self::dataOf(row: $row), $found);
-		usort($lines, static fn (array $a, array $b): int => ((int) ($a['sortOrder'] ?? 0)) <=> ((int) ($b['sortOrder'] ?? 0)));
-
-		return $lines;
-	}//end linesOfQuote()
 
 	/**
 	 * The quote as it is stored back: its own fields plus the request.

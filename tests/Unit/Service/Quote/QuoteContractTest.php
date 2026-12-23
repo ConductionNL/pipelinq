@@ -23,7 +23,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Quote;
 
-use DateTimeImmutable;
 use OCA\Pipelinq\Service\Quote\QuoteContract;
 use PHPUnit\Framework\TestCase;
 
@@ -66,7 +65,7 @@ final class QuoteContractTest extends TestCase {
 			['kind' => 'recurringMonthly', 'name' => 'Hosting', 'quantity' => 1, 'unitPrice' => 0, 'total' => 0],
 			['kind' => 'oneOff', 'name' => 'Setup', 'quantity' => 1, 'unitPrice' => 0, 'total' => 0],
 		];
-		$contract = QuoteContract::contractFrom(quoteId: 'q-1', quote: $quote, lines: $lines, today: new DateTimeImmutable('2026-12-23'));
+		$contract = QuoteContract::contractFrom(quote: ['id' => 'q-1'] + $quote, lines: $lines);
 
 		$this->assertSame('Hosting cloud.zuiddrecht.nl (Q-2026-001)', $contract['title']);
 		$this->assertSame('active', $contract['status']);
@@ -94,7 +93,7 @@ final class QuoteContractTest extends TestCase {
 			['kind' => 'oneOff', 'name' => 'Build', 'quantity' => 1, 'unitPrice' => 12500],
 			['kind' => 'own', 'name' => 'Training', 'quantity' => 2, 'unitPrice' => 500, 'total' => 1000],
 		];
-		$contract = QuoteContract::contractFrom(quoteId: 'q-2', quote: ['quoteKind' => 'build'], lines: $lines, today: new DateTimeImmutable('2026-06-01'));
+		$contract = QuoteContract::contractFrom(quote: ['id' => 'q-2', 'quoteKind' => 'build', 'acceptedAt' => '2026-06-01T12:00:00+00:00'], lines: $lines);
 
 		$this->assertSame('one-off', $contract['billingInterval']);
 		$this->assertSame(13500.0, $contract['oneOffValue']);
@@ -111,7 +110,7 @@ final class QuoteContractTest extends TestCase {
 	public function testStripCardExpiresTwelveMonthsAfterSigning(): void {
 		$quote    = ['quoteKind' => 'stripCard', 'acceptedAt' => '2026-11-30T09:00:00+00:00'];
 		$lines    = [['kind' => 'hoursBundle', 'name' => '40 hours', 'quantity' => 40, 'unitPrice' => 95]];
-		$contract = QuoteContract::contractFrom(quoteId: 'q-3', quote: $quote, lines: $lines, today: new DateTimeImmutable('2026-12-23'));
+		$contract = QuoteContract::contractFrom(quote: ['id' => 'q-3'] + $quote, lines: $lines);
 
 		$this->assertSame(40.0, $contract['hoursBought']);
 		$this->assertSame(3800.0, $contract['oneOffValue']);

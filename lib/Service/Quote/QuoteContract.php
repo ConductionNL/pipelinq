@@ -33,7 +33,6 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Util\StoredObjectData;
 use OCA\Pipelinq\Util\StoredReference;
 use OCP\IAppConfig;
 use RuntimeException;
@@ -44,15 +43,9 @@ use RuntimeException;
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
  */
 class QuoteContract {
-	use StoredObjectData;
+	use QuoteLineAmounts;
+	use QuoteLinesRead;
 	use StoredReference;
-
-	/**
-	 * How many lines are read from the quote at most.
-	 *
-	 * @var int
-	 */
-	private const LINE_LIMIT = 500;
 
 	/**
 	 * How many months a strip card stays valid from the day it is signed.
@@ -60,6 +53,31 @@ class QuoteContract {
 	 * @var int
 	 */
 	public const STRIP_CARD_MONTHS = 12;
+
+	/**
+	 * The quote field each contract reference is copied from.
+	 *
+	 * @var array<string, string>
+	 */
+	private const REFERENCES = [
+		'client'      => 'clientRef',
+		'contact'     => 'contactRef',
+		'lead'        => 'sourceLeadRef',
+		'slaPolicy'   => 'slaPolicyRef',
+		'environment' => 'environment',
+	];
+
+	/**
+	 * The app-config keys of the schemas a contract is made with.
+	 *
+	 * @var array<string, string>
+	 */
+	private const SCHEMA_KEYS = [
+		'register' => 'register',
+		'quote'    => 'salesQuote_schema',
+		'line'     => 'salesQuoteLine_schema',
+		'contract' => 'contract_schema',
+	];
 
 	/**
 	 * Constructor.
@@ -87,22 +105,67 @@ class QuoteContract {
 	}//end due()
 
 	/**
-	 * The contract's data, from the quote and its lines.
+	 * The contract's data, from the quote (with its `id`) and its lines.
 	 *
-	 * @param string                           $quoteId The quote's id.
-	 * @param array<string, mixed>             $quote   The quote.
-	 * @param array<int, array<string, mixed>> $lines   The quote's lines.
-	 * @param DateTimeImmutable                $today   The day the quote is accepted, when no acceptedAt is stored.
+	 * @param array<string, mixed>             $quote The quote, `id` included.
+	 * @param array<int, array<string, mixed>> $lines The quote's lines.
 	 *
 	 * @return array<string, mixed> The contract.
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
 	 */
-	public static function contractFrom(string $quoteId, array $quote, array $lines, DateTimeImmutable $today): array {
-		$kind     = (string) ($quote['quoteKind'] ?? '');
-		$signedAt = self::signedAt(quote: $quote, today: $today);
-		$sums     = self::sums(lines: $lines);
+	public static function contractFrom(array $quote, array $lines): array {
+		return array_merge(
+			self::head(quote: $quote),
+			self::values(lines: $lines, kind: (string) ($quote['quoteKind'] ?? '')),
+			self::kindFields(quote: $quote, lines: $lines),
+			self::references(quote: $quote)
+		);
+	}//end contractFrom()
 
+	/**
+	 * The contract's title, state, dates, signer and quote.
+	 *
+	 * @param array<string, mixed> $quote The quote.
+	 *
+	 * @return array<string, mixed> Those fields.
+	 */
+	private static function head(array $quote): array {
+		$signedAt = self::signedAt(quote: $quote);
+		return [
+			'title'          => self::title(quote: $quote),
+			'status'         => 'active',
+			'startDate'      => $signedAt->format('Y-m-d'),
+			'signedAt'       => $signedAt->format(DATE_ATOM),
+			'currency'       => (string) ($quote['currency'] ?? 'EUR'),
+			'sourceQuoteRef' => (string) ($quote['id'] ?? ''),
+		] + self::signer(quote: $quote);
+	}//end head()
+
+	/**
+	 * Who signed: the name given at acceptance, else filinq's signer.
+	 *
+	 * @param array<string, mixed> $quote The quote.
+	 *
+	 * @return array<string, string> signedBy, or nothing.
+	 */
+	private static function signer(array $quote): array {
+		$signer = trim((string) ($quote['acceptedName'] ?? $quote['signedBy'] ?? ''));
+		if ($signer === '') {
+			return [];
+		}
+
+		return ['signedBy' => $signer];
+	}//end signer()
+
+	/**
+	 * The contract's title: the quote's title and number.
+	 *
+	 * @param array<string, mixed> $quote The quote.
+	 *
+	 * @return string The title.
+	 */
+	private static function title(array $quote): string {
 		$title = trim((string) ($quote['title'] ?? ''));
 		if ($title === '') {
 			$title = 'Contract';
@@ -113,60 +176,83 @@ class QuoteContract {
 			$title .= ' ('.$number.')';
 		}
 
-		$contract = [
-			'title'            => $title,
-			'status'           => 'active',
-			'startDate'        => $signedAt->format('Y-m-d'),
-			'signedAt'         => $signedAt->format(DATE_ATOM),
-			'currency'         => (string) ($quote['currency'] ?? 'EUR'),
-			'billingInterval'  => self::interval(kind: $kind, monthly: $sums['monthly']),
+		return $title;
+	}//end title()
+
+	/**
+	 * The contract's amounts, interval and line items.
+	 *
+	 * @param array<int, array<string, mixed>> $lines The quote's lines.
+	 * @param string                           $kind  The quote kind.
+	 *
+	 * @return array<string, mixed> Those fields.
+	 */
+	private static function values(array $lines, string $kind): array {
+		$sums     = self::sums(lines: $lines);
+		$interval = 'one-off';
+		if ($kind === 'hosting' || $sums['monthly'] > 0.0) {
+			$interval = 'monthly';
+		}
+
+		return [
+			'billingInterval'  => $interval,
 			'valuePerInterval' => $sums['monthly'],
 			'value'            => $sums['monthly'],
 			'oneOffValue'      => $sums['oneOff'],
-			'lineItems'        => self::lineItems(lines: $lines),
-			'sourceQuoteRef'   => $quoteId,
+			'lineItems'        => array_map(static fn (array $line): array => self::lineItem(line: $line), $lines),
 		];
+	}//end values()
 
-		if (in_array($kind, ['hosting', 'build', 'stripCard'], true) === true) {
-			$contract['quoteKind'] = $kind;
+	/**
+	 * The quote kind and, for a strip card, its hours and end date.
+	 *
+	 * @param array<string, mixed>             $quote The quote.
+	 * @param array<int, array<string, mixed>> $lines The quote's lines.
+	 *
+	 * @return array<string, mixed> Those fields.
+	 */
+	private static function kindFields(array $quote, array $lines): array {
+		$kind = (string) ($quote['quoteKind'] ?? '');
+		if (in_array($kind, ['hosting', 'build', 'stripCard'], true) === false) {
+			return [];
 		}
 
-		if ($kind === 'stripCard') {
-			$contract['hoursBought'] = $sums['hours'];
-			$contract['endDate']     = $signedAt->modify('+'.self::STRIP_CARD_MONTHS.' months')->format('Y-m-d');
+		if ($kind !== 'stripCard') {
+			return ['quoteKind' => $kind];
 		}
 
-		$signer = trim((string) ($quote['acceptedName'] ?? $quote['signedBy'] ?? ''));
-		if ($signer !== '') {
-			$contract['signedBy'] = $signer;
-		}
+		$end = self::signedAt(quote: $quote)->modify('+'.self::STRIP_CARD_MONTHS.' months');
+		$hours = self::sums(lines: $lines)['hours'];
+		return ['quoteKind' => $kind, 'hoursBought' => $hours, 'endDate' => $end->format('Y-m-d')];
+	}//end kindFields()
 
-		$references = [
-			'client'      => 'clientRef',
-			'contact'     => 'contactRef',
-			'lead'        => 'sourceLeadRef',
-			'slaPolicy'   => 'slaPolicyRef',
-			'environment' => 'environment',
-		];
-		foreach ($references as $from => $to) {
+	/**
+	 * The client, contact, lead, SLA and environment the quote names.
+	 *
+	 * @param array<string, mixed> $quote The quote.
+	 *
+	 * @return array<string, string> The references.
+	 */
+	private static function references(array $quote): array {
+		$references = [];
+		foreach (self::REFERENCES as $from => $to) {
 			$value = self::reference(value: $quote[$from] ?? '');
 			if ($value !== '') {
-				$contract[$to] = $value;
+				$references[$to] = $value;
 			}
 		}
 
-		return $contract;
-	}//end contractFrom()
+		return $references;
+	}//end references()
 
 	/**
 	 * When the quote was signed: its acceptedAt or signedAt, else today.
 	 *
 	 * @param array<string, mixed> $quote The quote.
-	 * @param DateTimeImmutable    $today Today.
 	 *
 	 * @return DateTimeImmutable The moment of signing.
 	 */
-	private static function signedAt(array $quote, DateTimeImmutable $today): DateTimeImmutable {
+	private static function signedAt(array $quote): DateTimeImmutable {
 		foreach (['acceptedAt', 'signedAt'] as $field) {
 			$value = (string) ($quote[$field] ?? '');
 			if ($value === '') {
@@ -178,117 +264,10 @@ class QuoteContract {
 			} catch (Exception) {
 				continue;
 			}
-		}//end foreach
+		}
 
-		return $today;
+		return new DateTimeImmutable('today');
 	}//end signedAt()
-
-	/**
-	 * The quote's sums per billing kind: monthly, once, and the hours of a bundle.
-	 *
-	 * A catalogue or own line counts as billed once: before quote kinds existed
-	 * every quote was a single amount.
-	 *
-	 * @param array<int, array<string, mixed>> $lines The quote's lines.
-	 *
-	 * @return array{monthly: float, oneOff: float, hours: float} The sums.
-	 */
-	private static function sums(array $lines): array {
-		$sums = ['monthly' => 0.0, 'oneOff' => 0.0, 'hours' => 0.0];
-		foreach ($lines as $line) {
-			$total = self::lineTotal(line: $line);
-			$kind  = (string) ($line['kind'] ?? '');
-			if ($kind === 'recurringMonthly') {
-				$sums['monthly'] += $total;
-				continue;
-			}
-
-			if ($kind === 'hoursBundle') {
-				$sums['hours'] += self::number(value: $line['quantity'] ?? 0);
-			}
-
-			$sums['oneOff'] += $total;
-		}
-
-		return array_map(static fn (float $sum): float => round($sum, 2), $sums);
-	}//end sums()
-
-	/**
-	 * A line's total: its stored total, else quantity times unit price.
-	 *
-	 * @param array<string, mixed> $line The line.
-	 *
-	 * @return float The total.
-	 */
-	private static function lineTotal(array $line): float {
-		if (is_numeric($line['total'] ?? null) === true) {
-			return (float) $line['total'];
-		}
-
-		return self::number(value: $line['quantity'] ?? 1) * self::number(value: $line['unitPrice'] ?? 0);
-	}//end lineTotal()
-
-	/**
-	 * A number, or 0.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return float The number.
-	 */
-	private static function number(mixed $value): float {
-		if (is_numeric($value) === true) {
-			return (float) $value;
-		}
-
-		return 0.0;
-	}//end number()
-
-	/**
-	 * The billing interval: monthly when anything recurs, else once.
-	 *
-	 * @param string $kind    The quote kind.
-	 * @param float  $monthly The monthly sum.
-	 *
-	 * @return string The interval.
-	 */
-	private static function interval(string $kind, float $monthly): string {
-		if ($kind === 'hosting' || $monthly > 0.0) {
-			return 'monthly';
-		}
-
-		return 'one-off';
-	}//end interval()
-
-	/**
-	 * The contract's line items, one per quote line.
-	 *
-	 * @param array<int, array<string, mixed>> $lines The quote's lines.
-	 *
-	 * @return array<int, array<string, mixed>> The line items.
-	 */
-	private static function lineItems(array $lines): array {
-		$items = [];
-		foreach ($lines as $line) {
-			$description = trim((string) ($line['name'] ?? ''));
-			if ($description === '') {
-				$description = trim((string) ($line['description'] ?? ''));
-			}
-
-			$item = [
-				'description' => $description,
-				'quantity'    => self::number(value: $line['quantity'] ?? 1),
-				'unitValue'   => self::number(value: $line['unitPrice'] ?? 0),
-			];
-			$product = self::reference(value: $line['product'] ?? '');
-			if ($product !== '') {
-				$item['productRef'] = $product;
-			}
-
-			$items[] = $item;
-		}
-
-		return $items;
-	}//end lineItems()
 
 	/**
 	 * Make the contract and record it on the quote.
@@ -303,41 +282,59 @@ class QuoteContract {
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
 	 */
 	public function make(string $quoteId, array $quote): string {
-		$register   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$quoteType  = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
-		$lineSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuoteLine_schema', '');
-		$contracts  = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contract_schema', '');
-		if ($register === '' || $quoteType === '' || $lineSchema === '' || $contracts === '') {
-			throw new RuntimeException('The pipelinq register is not configured.');
-		}
-
-		$found = $this->objects->findAll(
-			config: ['filters' => ['register' => $register, 'schema' => $lineSchema, 'quote' => $quoteId], 'limit' => self::LINE_LIMIT],
-			_rbac: false,
-			_multitenancy: false
+		$ids   = $this->schemaIds();
+		$lines = $this->linesOfQuote(register: $ids['register'], lineSchema: $ids['line'], quoteId: $quoteId);
+		$id    = $this->createContract(
+			target: new ObjectFindTarget(register: $ids['register'], schema: $ids['contract']),
+			contract: self::contractFrom(quote: ['id' => $quoteId] + $quote, lines: $lines)
 		);
-		$lines = array_map(static fn ($row): array => self::dataOf(row: $row), $found);
-		usort($lines, static fn (array $a, array $b): int => ((int) ($a['sortOrder'] ?? 0)) <=> ((int) ($b['sortOrder'] ?? 0)));
-
-		$contract = self::contractFrom(quoteId: $quoteId, quote: $quote, lines: $lines, today: new DateTimeImmutable());
-		$saved    = self::dataOf(
-			row: $this->objects->saveObject(
-				object: $contract,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $contracts))
-			)
-		);
-		$id       = (string) ($saved['id'] ?? '');
-		if ($id === '') {
-			throw new RuntimeException('The contract was not stored.');
-		}
 
 		unset($quote['@self'], $quote['_self']);
 		$quote['contract'] = $id;
 		$this->objects->saveObject(
 			object: $quote,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $quoteType), uuid: $quoteId)
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $ids['register'], schema: $ids['quote']), uuid: $quoteId)
 		);
 
 		return $id;
 	}//end make()
+
+	/**
+	 * The register and schema ids, by SCHEMA_KEYS name.
+	 *
+	 * @return array<string, string> The ids.
+	 *
+	 * @throws RuntimeException When one of them is not configured.
+	 */
+	private function schemaIds(): array {
+		$ids = [];
+		foreach (self::SCHEMA_KEYS as $name => $key) {
+			$ids[$name] = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, '');
+			if ($ids[$name] === '') {
+				throw new RuntimeException('The pipelinq register is not configured.');
+			}
+		}
+
+		return $ids;
+	}//end schemaIds()
+
+	/**
+	 * Save a new contract and return its id.
+	 *
+	 * @param ObjectFindTarget     $target   The register and contract schema.
+	 * @param array<string, mixed> $contract The contract.
+	 *
+	 * @return string The contract's id.
+	 *
+	 * @throws RuntimeException When the save returns no id.
+	 */
+	private function createContract(ObjectFindTarget $target, array $contract): string {
+		$saved = self::dataOf(row: $this->objects->saveObject(object: $contract, options: new ObjectSaveOptions(target: $target)));
+		$id    = (string) ($saved['id'] ?? '');
+		if ($id === '') {
+			throw new RuntimeException('The contract was not stored.');
+		}
+
+		return $id;
+	}//end createContract()
 }//end class
