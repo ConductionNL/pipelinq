@@ -79,6 +79,7 @@ Users MUST be able to search and import contacts from their Nextcloud addressboo
 - AND the client type MUST be "person" (or "organization" if ORG is present but FN matches ORG)
 
 #### Scenario: Import already-linked contact is blocked
+@e2e exclude covered by tests/vitest/contactImportDialogFlow.spec.js 'searches 300 ms after typing, encoded, and lists the cards with their meta line' (vitest): of three search results the already linked one reads 'Already linked' and has no import toggle, so only the other two can be selected.
 - WHEN the user attempts to import a contact that already has a matching `contactsUid` in Pipelinq
 - THEN the system MUST show "Already linked" and prevent duplicate import
 
@@ -87,13 +88,16 @@ Users MUST be able to search and import contacts from their Nextcloud addressboo
 Client and contact detail views MUST show whether the entity is linked to a Nextcloud contact.
 
 #### Scenario: Linked entity shows sync badge
+@e2e exclude covered by tests/vitest/contactsSyncCard.spec.js "names the address book and today's change when the card exists" (vitest): a record with a contactsUid shows the 'Synced with Contacts' pill and a line naming its address book and last change.
 - WHEN viewing a client or contact that has a `contactsUid`
 - THEN a "Synced with Contacts" indicator MUST be displayed
 - AND the indicator SHOULD show the linked contact name from Nextcloud
 
 #### Scenario: Unlinked entity shows no badge
+@e2e exclude covered by tests/vitest/contactsSyncCard.spec.js 'says so when there is no card, without asking the server' (vitest): a record without contactsUid reads 'Not in Contacts' and the card status endpoint is never called.
 - WHEN viewing a client or contact without a `contactsUid`
-- THEN no sync indicator MUST be shown
+- THEN the "Synced with Contacts" indicator MUST NOT be shown
+- AND the card MUST say "Not in Contacts" without asking the server for a card status
 
 ### Requirement: Contact sync UI — documented operations
 
