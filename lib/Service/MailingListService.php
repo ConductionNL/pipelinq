@@ -138,8 +138,26 @@ class MailingListService implements MailingListServiceInterface {
 			return ['error' => $error];
 		}
 
+		$saved = $this->save(payload: $this->newRecord(payload: $payload, createdByUid: $createdByUid));
+		if ($saved === null) {
+			return ['error' => 'The mailing list could not be saved'];
+		}
+
+		return ['list' => $saved];
+	}//end createMailingList()
+
+	/**
+	 * The record of a new mailing list, from its validated payload.
+	 *
+	 * @param array<string, mixed> $payload      The validated payload.
+	 * @param string               $createdByUid The creating user's id.
+	 *
+	 * @return array<string, mixed> The record to save.
+	 */
+	private function newRecord(array $payload, string $createdByUid): array {
 		$now = $this->nowIso();
-		$record = [
+
+		return [
 			'name' => trim((string)$payload['name']),
 			'description' => (string)($payload['description'] ?? ''),
 			'optInMode' => $this->normaliseOptInMode(value: ($payload['optInMode'] ?? '')),
@@ -153,14 +171,7 @@ class MailingListService implements MailingListServiceInterface {
 			'createdAt' => $now,
 			'updatedAt' => $now,
 		];
-
-		$saved = $this->save(payload: $record);
-		if ($saved === null) {
-			return ['error' => 'The mailing list could not be saved'];
-		}
-
-		return ['list' => $saved];
-	}//end createMailingList()
+	}//end newRecord()
 
 	/**
 	 * Patch a mailing list's editable fields.
