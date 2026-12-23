@@ -6,7 +6,7 @@ Ruben's review of Mijn Conduction (22 Dec 2026, item 4): a client who files a ti
 
 ## What changes
 
-- The ticket gets `requestType`, `affectedApp`, `topic` and `appToInstall` (register.d fragment, ticket 1.31.0). `environment` already exists.
+- The ticket gets `requestType`, `affectedApp`, `topic` and `appToInstall` (register.d fragment, ticket 1.32.0). `environment` already exists.
 - `PortalRequestTypes` declares the four standard types, per type the fields that apply, and the choice lists. Every list ends with Anders and N.v.t.
 - The client `createRequest` action whitelists those fields and offers the choice lists as static option providers.
 

@@ -1,6 +1,6 @@
 # Tasks: portal-request-types
 
-- [x] 1.1 ticket properties `requestType`, `affectedApp`, `topic`, `appToInstall` (register.d fragment, ticket 1.31.0).
+- [x] 1.1 ticket properties `requestType`, `affectedApp`, `topic`, `appToInstall` (register.d fragment, ticket 1.32.0).
 - [x] 1.2 `PortalRequestTypes`: types, per-type fields, choice lists ending with Anders and N.v.t.
 - [x] 1.3 The client `createRequest` action whitelists the fields and offers the lists.
 - [x] 1.4 PHPUnit for the action declaration.

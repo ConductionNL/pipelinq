@@ -1,10 +1,10 @@
 {
-  "$comment": "portal-request-types (Mijn Conduction round 2, item 4): a client request names its type (bug, storing, vraag, aanvraag: PortalRequestTypes) and the fields of that type: the app with a bug or outage, the topic of a question, the app to install. `environment` (the stackiq environment) already exists. Each choice list ends with anders and nvt, so the fields are plain strings, not enums. Additive. Named to merge after the agreement-due fragment so its version wins: ticket 1.30.0 -> 1.31.0.",
+  "$comment": "portal-request-types (Mijn Conduction round 2, item 4): a client request names its type (bug, storing, vraag, aanvraag: PortalRequestTypes) and the fields of that type: the app with a bug or outage, the topic of a question, the app to install. `environment` (the stackiq environment) already exists. Each choice list ends with anders and nvt, so the fields are plain strings, not enums. Additive. Named to merge after the portal-message-archive fragment (ticket 1.31.0) so its version wins: ticket 1.32.0.",
   "components": {
     "schemas": {
       "ticket": {
         "slug": "ticket",
-        "version": "1.31.0",
+        "version": "1.32.0",
         "properties": {
           "requestType": {
             "type": "string",
