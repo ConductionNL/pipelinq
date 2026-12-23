@@ -173,10 +173,11 @@ Settled payments can be refunded. Refund requires manager permission.
   - `refundedAt = {{iso-timestamp}}`
 
 #### Scenario: Refund not allowed for draft transaction
+@e2e exclude covered by PosPaymentInitiateRefundTest::testTheRefusalsInOrder (phpunit): a manager's refund of a transaction whose paymentStatus is pending is refused with 'Transaction payment not settled', no provider is called and nothing is saved; PosPaymentControllerTest::testRefundWithoutAReasonMaps422 (phpunit) shows the controller answers such a service refusal with 422 and its sentence
 
 - GIVEN a transaction with `status = "draft"` or `paymentStatus != "settled"`
 - WHEN a manager attempts to refund
-- THEN the system MUST return HTTP 422 with error "Transaction is not settled; cannot refund"
+- THEN the system MUST return HTTP 422 with error "Transaction payment not settled"
 - AND status MUST remain unchanged
 
 #### Scenario: Mollie refund via webhook

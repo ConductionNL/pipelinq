@@ -127,6 +127,7 @@ The `PosBookkeepingSettings` page (`/admin/pos-bookkeeping`) SHALL be removed
 entirely as it administers the delegated GL mapping.
 
 #### Scenario: Bookkeeping nav entries are gone but the Z-report list deep link works
+@e2e exclude covered by tests/vitest/bookkeepingNavRetired.spec.js (vitest): no menu entry of src/manifest.json, its manifest.d fragments or the menu layouts is labelled 'Boekhoudkundige Afhandeling' or 'POS bookkeeping' (in any letter case; no other l10n key translates to either), and no string value in those files names either; the manifest still declares the ZReports index page on /pos/z-reports and the ZReportDetail detail page on /pos/z-reports/:id, which the page renderer serves on a direct visit (the render itself is not asserted here)
 
 - **GIVEN** the corrected navigation
 - **WHEN** the user opens the pipelinq menu
@@ -135,6 +136,7 @@ entirely as it administers the delegated GL mapping.
 - **AND** navigating directly to `/pos/z-reports/:id` MUST still render a Z-report detail
 
 #### Scenario: The GL-mapping admin page is removed
+@e2e exclude covered by tests/vitest/bookkeepingNavRetired.spec.js 'declares no page on the retired GL-mapping admin route' (vitest): no page of src/manifest.json or its manifest.d fragments is routed under /admin/pos-bookkeeping, so the router has nothing to resolve there; appinfo/routes.php no longer registers the /api/admin/pos-bookkeeping/config endpoint (not asserted here)
 
 - **GIVEN** the corrected navigation and pages
 - **WHEN** the user navigates to `/admin/pos-bookkeeping`
@@ -149,6 +151,7 @@ local VAT→GL journal-building logic from `PosBookkeepingService`. Existing
 this change (no data loss); they become inert once the delegated path is live.
 
 #### Scenario: GL chart and outbound journal schema are no longer registered
+@e2e exclude covered by PosBookkeepingSchemaRetirementTest::testNoRegisterFileRegistersTheRetiredBookkeepingSchemas (phpunit): neither glAccountMapping nor posJournalEntryOutbound is a schema in pipelinq_register.json or any register.d fragment, and 50-pos-end-of-day-bookkeeping.json registers only posZReport; MigratePosBookkeepingToShillinqTest::testAPostedOutboundIsProjectedOntoItsZReport (phpunit) shows the migration only saves the Z-report (its object double has no delete method, so a delete of the retired records would fail the suite)
 
 - **GIVEN** the migrated pipelinq register
 - **WHEN** the register fragment `50-pos-end-of-day-bookkeeping.json` is loaded
