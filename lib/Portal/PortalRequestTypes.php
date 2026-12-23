@@ -93,21 +93,62 @@ final class PortalRequestTypes {
 	}//end fields()
 
 	/**
-	 * The form configuration of those fields.
+	 * The form configuration of those fields. A field that only some types
+	 * ask for shows only once one of those types is chosen (`visibleWhen`).
 	 *
-	 * @return array<string, array<string, string>> Per field its label and help.
+	 * @return array<string, array<string, mixed>> Per field its label, help and condition.
 	 *
 	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
 	 */
 	public static function fieldConfigs(): array {
-		return [
+		return self::withTypeConditions(configs: [
 			'requestType' => ['label' => 'Soort verzoek'],
 			'environment' => ['label' => 'Omgeving', 'help' => 'Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat.'],
 			'affectedApp' => ['label' => 'App', 'help' => 'Bij een bug of storing: de app die het niet goed doet.'],
 			'topic' => ['label' => 'Onderwerp van je vraag', 'help' => 'Bij een vraag.'],
 			'appToInstall' => ['label' => 'App die je wilt laten installeren', 'help' => 'Bij een aanvraag.'],
-		];
+		]);
 	}//end fieldConfigs()
+
+	/**
+	 * Give each field that only some types ask for a `visibleWhen` on those types.
+	 *
+	 * @param array<string, array<string, mixed>> $configs Per field its label and help.
+	 *
+	 * @return array<string, array<string, mixed>> The configs with their conditions.
+	 *
+	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
+	 */
+	private static function withTypeConditions(array $configs): array {
+		foreach (array_keys($configs) as $field) {
+			$types = self::typesAsking(field: $field);
+			if ($types !== [] && count($types) < count(self::TYPES)) {
+				$configs[$field]['visibleWhen'] = ['field' => 'requestType', 'op' => 'in', 'value' => $types];
+			}
+		}
+
+		return $configs;
+	}//end withTypeConditions()
+
+	/**
+	 * The request types that ask for a field, in TYPES order.
+	 *
+	 * @param string $field The field name.
+	 *
+	 * @return array<int, string> The type keys.
+	 *
+	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
+	 */
+	private static function typesAsking(string $field): array {
+		$types = [];
+		foreach (self::TYPE_FIELDS as $type => $fields) {
+			if (in_array($field, $fields, true) === true) {
+				$types[] = $type;
+			}
+		}
+
+		return $types;
+	}//end typesAsking()
 
 	/**
 	 * The static choice lists of the type fields, each ending with Anders and N.v.t.
