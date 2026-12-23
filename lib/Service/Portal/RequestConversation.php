@@ -68,6 +68,13 @@ class RequestConversation {
 	public const ASSIGNED = 'Toegewezen aan %s';
 
 	/**
+	 * The timeline entry id prefix per history field: a status or an assignment.
+	 *
+	 * @var array<string, string>
+	 */
+	private const MOMENT_IDS = ['status' => 'status-', 'name' => 'assigned-'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param MainRegisterReader $tickets Reads the request and its messages.
@@ -145,8 +152,8 @@ class RequestConversation {
 		$statusWords   = static fn (string $status): string => ($labels[$status] ?? $status);
 		$assignedWords = static fn (string $name): string => sprintf(self::ASSIGNED, $name);
 		$entries       = array_merge(
-			$this->moments(history: $request['statusChanges'], key: 'status', idPrefix: 'status-', words: $statusWords),
-			$this->moments(history: ($request['assignments'] ?? null), key: 'name', idPrefix: 'assigned-', words: $assignedWords)
+			$this->moments(history: $request['statusChanges'], key: 'status', words: $statusWords),
+			$this->moments(history: ($request['assignments'] ?? null), key: 'name', words: $assignedWords)
 		);
 
 		// Oldest first; entries of one moment keep their order (status before assignment).
@@ -157,40 +164,50 @@ class RequestConversation {
 	}//end timeline()
 
 	/**
-	 * Timeline entries from one `{<key>, at}` history on the ticket.
+	 * Timeline entries from one `{<key>, at}` history on the ticket; the id is
+	 * the key's prefix (MOMENT_IDS) and the entry's index in the history.
 	 *
-	 * @param mixed    $history  The stored history.
-	 * @param string   $key      The entry field that holds what happened.
-	 * @param string   $idPrefix The entry id prefix, before the history index.
-	 * @param callable $words    Turns what happened into the words the client reads.
+	 * @param mixed    $history The stored history.
+	 * @param string   $key     The entry field that holds what happened: status or name.
+	 * @param callable $words   Turns what happened into the words the client reads.
 	 *
 	 * @return array<int, array{id: string, occurredAt: string, message: string}>
 	 */
-	private function moments(mixed $history, string $key, string $idPrefix, callable $words): array {
+	private function moments(mixed $history, string $key, callable $words): array {
 		if (is_array($history) === false) {
 			return [];
 		}
 
 		$entries = [];
 		foreach (array_values($history) as $index => $change) {
-			$what = '';
-			if (is_array($change) === true) {
-				$what = $this->text(value: ($change[$key] ?? null));
+			$what = $this->fieldOf(entry: $change, key: $key);
+			if ($what !== '') {
+				$entries[] = [
+					'id'         => self::MOMENT_IDS[$key].$index,
+					'occurredAt' => $this->fieldOf(entry: $change, key: 'at'),
+					'message'    => $words($what),
+				];
 			}
-
-			if ($what === '') {
-				continue;
-			}
-
-			$entries[] = [
-				'id'         => $idPrefix.$index,
-				'occurredAt' => $this->text(value: ($change['at'] ?? null)),
-				'message'    => $words($what),
-			];
 		}
 
 		return $entries;
 	}//end moments()
+
+	/**
+	 * One text field of a history entry, '' when the entry is no map.
+	 *
+	 * @param mixed  $entry The history entry.
+	 * @param string $key   The field.
+	 *
+	 * @return string The text.
+	 */
+	private function fieldOf(mixed $entry, string $key): string {
+		if (is_array($entry) === false) {
+			return '';
+		}
+
+		return $this->text(value: ($entry[$key] ?? null));
+	}//end fieldOf()
 
 	/**
 	 * What the request itself says, as the conversation's first entries (board

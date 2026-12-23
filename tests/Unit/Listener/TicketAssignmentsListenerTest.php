@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Pipelinq\Listener\AssigneeNames;
 use OCA\Pipelinq\Listener\TicketAssignmentsListener;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -32,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * A ticket records each handler it is given, by display name, never the uid.
  *
  * @covers \OCA\Pipelinq\Listener\TicketAssignmentsListener
+ * @uses   \OCA\Pipelinq\Listener\AssigneeNames
  * @uses   \OCA\Pipelinq\Listener\ObjectSave
  * @uses   \OCA\Pipelinq\Listener\TicketSaveListener
  *
@@ -70,7 +72,7 @@ class TicketAssignmentsListenerTest extends TestCase {
 		$manager = $this->createMock(IUserManager::class);
 		$manager->method('get')->willReturnCallback(static fn (string $uid): ?IUser => ($users[$uid] ?? null));
 
-		return new TicketAssignmentsListener($config, $time, $manager);
+		return new TicketAssignmentsListener($config, $time, new AssigneeNames($manager));
 	}//end listener()
 
 	/**

@@ -30,7 +30,6 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
-use OCP\IUserManager;
 use Override;
 
 /**
@@ -57,19 +56,19 @@ class TicketAssignmentsListener extends TicketSaveListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig   $appConfig   App config, source of the ticket schema id.
-	 * @param ITimeFactory $time        The clock.
-	 * @param IUserManager $userManager Resolves the assignee to a display name.
+	 * @param IAppConfig    $appConfig App config, source of the ticket schema id.
+	 * @param ITimeFactory  $time      The clock.
+	 * @param AssigneeNames $names     Resolves the assignee to the name a client may read.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ITimeFactory $time,
-		private readonly IUserManager $userManager,
+		private readonly AssigneeNames $names,
 	) {
 	}//end __construct()
 
 	/**
-	 * Append the new handler to the history on the event when it changed.
+	 * Append the ticket's handler to its history when it is another one.
 	 *
 	 * @param ObjectSave $save The ticket being saved.
 	 *
@@ -79,22 +78,10 @@ class TicketAssignmentsListener extends TicketSaveListener {
 	 */
 	#[Override]
 	protected function record(ObjectSave $save): void {
-		$ticket = $save->object;
-		$name   = $this->displayName(assignee: ($ticket['assignee'] ?? null));
-		if ($name === '') {
-			return;
-		}
-
-		$history = ($ticket[self::FIELD] ?? null);
-		if (is_array($history) === false) {
-			$history = [];
-		}
-
-		$history = array_values(
-			array_filter($history, static fn (mixed $entry): bool => is_array($entry) === true && is_string($entry['name'] ?? null) === true)
-		);
+		$name    = $this->names->displayName(assignee: ($save->object['assignee'] ?? null));
+		$history = self::history(value: ($save->object[self::FIELD] ?? null));
 		$last    = end($history);
-		if (is_array($last) === true && $last['name'] === $name) {
+		if ($name === '' || (is_array($last) === true && $last['name'] === $name)) {
 			return;
 		}
 
@@ -107,29 +94,21 @@ class TicketAssignmentsListener extends TicketSaveListener {
 	}//end record()
 
 	/**
-	 * The assignee's display name, or '' when it is no user or says no more than the uid.
+	 * The stored history, keeping only entries that name someone.
 	 *
-	 * @param mixed $assignee The ticket's assignee (a Nextcloud uid, or an agent).
+	 * @param mixed $value The stored value.
 	 *
-	 * @return string The display name.
+	 * @return array<int, array<string, mixed>>
 	 */
-	private function displayName(mixed $assignee): string {
-		if (is_string($assignee) === false || trim($assignee) === '') {
-			return '';
+	private static function history(mixed $value): array {
+		if (is_array($value) === false) {
+			return [];
 		}
 
-		$user = $this->userManager->get(trim($assignee));
-		if ($user === null) {
-			return '';
-		}
-
-		$display = trim($user->getDisplayName());
-		if ($display === $user->getUID()) {
-			return '';
-		}
-
-		return $display;
-	}//end displayName()
+		return array_values(
+			array_filter($value, static fn (mixed $entry): bool => is_array($entry) === true && is_string($entry['name'] ?? null) === true)
+		);
+	}//end history()
 
 	/**
 	 * The app configuration that names the ticket schema.
