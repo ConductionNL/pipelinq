@@ -395,7 +395,7 @@ class ConductionExampleSetTest extends TestCase {
 
 			$seeded++;
 			$this->assertSame(
-				expected: TicketAgreementListener::summaryOf(slaStatus: $ticket['slaStatus']),
+				expected: TicketAgreementListener::summaryOf(slaStatus: $ticket['slaStatus'], deadline: ($ticket['slaDeadline'] ?? null)),
 				actual: $ticket['agreement'],
 				message: (string) $ticket['reference']
 			);
