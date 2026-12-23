@@ -665,3 +665,16 @@ back-office field.
 - **WHEN** a contact of `org-1` reads the `clientOrganisation` collection
 - **THEN** they read the team entry with its name, role and action
 - **AND** they do not read the client's `accountOwner`
+
+### Requirement: An organisation reads the kind of its request
+
+The `clientRequests` collection SHALL project `requestType`, the kind of request the client
+filed (bug, storing, vraag or aanvraag), so a portal can tab its outages apart (board
+commonground/PtTickets "Storingen en onderhoud").
+
+#### Scenario: The client lists its tickets
+@e2e exclude covered by PortalContributionGoldenTest::testGolden (phpunit): the client audience's clientRequests collection projects requestType beside category and status.
+
+- **GIVEN** a request ticket of `org-1` with `requestType` "storing"
+- **WHEN** a contact of `org-1` lists the organisation's tickets in the portal
+- **THEN** the row carries `requestType` "storing"
