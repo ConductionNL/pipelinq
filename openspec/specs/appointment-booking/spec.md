@@ -219,6 +219,7 @@ The system MUST track no-shows and increment customer lifetime no-show count.
 - **THEN** the Booking status MUST transition to `no-show` and the customer's no-show count MUST increment by 1
 
 #### Scenario: No-show is recorded even without payment method
+@e2e exclude covered by BookingServiceTest::testMarkNoShowIncrementsCustomerNoShowCount (phpunit): a customer without a payment method on file and no payment provider wired: the booking still moves to no-show, the history names the staff UID and the customer's noShowCount goes from 2 to 3.
 
 - **GIVEN** a Booking is marked no-show and the customer has no payment method on file
 - **WHEN** the status is set
