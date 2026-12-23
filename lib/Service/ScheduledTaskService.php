@@ -458,23 +458,8 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 			return [];
 		}
 
-		$now = new DateTimeImmutable('now');
-
 		try {
-			$items = $this->store->objects()->findAll(
-				[
-					'filters' => [
-						'register' => $registerId,
-						'schema' => $schemaId,
-						'status' => ['open', 'in_progress'],
-						'deadline' => [
-							'<' => $now->format(DateTimeInterface::ATOM),
-						],
-					],
-					'limit' => 100,
-					'order' => ['deadline' => 'ASC'],
-				]
-			);
+			$items = $this->overdueItems(registerId: $registerId, schemaId: $schemaId);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'ScheduledTaskService: getOverdueTasks failed',
@@ -490,6 +475,33 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 
 		return $normalised;
 	}//end getOverdueTasks()
+
+	/**
+	 * The open and in-progress tasks whose deadline has passed, oldest deadline first.
+	 *
+	 * @param string $registerId The task register id.
+	 * @param string $schemaId   The task schema id.
+	 *
+	 * @return iterable<mixed> The tasks read.
+	 */
+	private function overdueItems(string $registerId, string $schemaId): iterable {
+		$now = new DateTimeImmutable('now');
+
+		return $this->store->objects()->findAll(
+			[
+				'filters' => [
+					'register' => $registerId,
+					'schema' => $schemaId,
+					'status' => ['open', 'in_progress'],
+					'deadline' => [
+						'<' => $now->format(DateTimeInterface::ATOM),
+					],
+				],
+				'limit' => 100,
+				'order' => ['deadline' => 'ASC'],
+			]
+		);
+	}//end overdueItems()
 
 	/**
 	 * Find open tasks with a deadline inside the next `$windowMinutes`.
