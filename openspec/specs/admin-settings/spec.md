@@ -669,6 +669,7 @@ All admin settings UI text MUST support Dutch (nl) and English (en) translations
 - AND the backend MUST use `IL10N::t()` for translatable response messages (e.g., "Configuration re-imported successfully")
 
 #### Scenario: Pluralization for stage count
+@e2e exclude covered by tests/vitest/pipelineManagerRules.spec.js 'counts one stage in the singular and five in the plural' (vitest, run green locally; mutation-checked)
 - GIVEN a pipeline with 1 stage
 - THEN the display MUST show "1 stage" (singular)
 - AND for 5 stages it MUST show "5 stages" (plural)
