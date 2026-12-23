@@ -106,36 +106,61 @@ class ContractSlaScope {
 	 */
 	public function activate(array $quote, string $contractId): bool {
 		$policyId = self::reference(value: $quote['slaPolicy'] ?? '');
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'sla_register', '');
-		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'sla_policy_schema', '');
-		if ($policyId === '' || $register === '' || $schema === '') {
+		$target   = $this->policyTarget();
+		if ($policyId === '' || $target === null) {
 			return false;
 		}
 
-		// The signer is a client, who may not read or edit SLA policies; the
-		// change itself is decided here, not by the signer's rights.
-		$found = $this->objects->find(
-			id: $policyId,
-			options: new ObjectFindOptions(register: $register, schema: $schema),
-			_rbac: false,
-			_multitenancy: false
-		);
-		if ($found === null) {
-			return false;
-		}
-
-		$policy = self::scopedTo(policy: self::dataOf(row: $found), contractId: $contractId);
+		$stored = $this->storedPolicy(policyId: $policyId, target: $target);
+		$policy = self::scopedTo(policy: $stored ?? [], contractId: $contractId);
 		if ($policy === null) {
 			return false;
 		}
 
-		unset($policy['@self'], $policy['_self']);
-		$this->objects->saveObject(
-			object: $policy,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $policyId),
+		$options = new ObjectSaveOptions(target: $target, uuid: $policyId);
+		$this->objects->saveObject(object: $policy, options: $options, _rbac: false, _multitenancy: false);
+		return true;
+	}//end activate()
+
+	/**
+	 * Where SLA policies are stored, or null when the SLA register is not set up.
+	 *
+	 * @return ObjectFindTarget|null The policy register and schema.
+	 */
+	private function policyTarget(): ?ObjectFindTarget {
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'sla_register', '');
+		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'sla_policy_schema', '');
+		if ($register === '' || $schema === '') {
+			return null;
+		}
+
+		return new ObjectFindTarget(register: $register, schema: $schema);
+	}//end policyTarget()
+
+	/**
+	 * The stored policy's data without its metadata, or null when it is not found.
+	 *
+	 * The signer is a client, who may not read or edit SLA policies; the change
+	 * itself is decided here, not by the signer's rights.
+	 *
+	 * @param string           $policyId The policy the quote names.
+	 * @param ObjectFindTarget $target   The policy register and schema.
+	 *
+	 * @return array<string, mixed>|null The policy's data.
+	 */
+	private function storedPolicy(string $policyId, ObjectFindTarget $target): ?array {
+		$found = $this->objects->find(
+			id: $policyId,
+			options: new ObjectFindOptions(register: $target->register, schema: $target->schema),
 			_rbac: false,
 			_multitenancy: false
 		);
-		return true;
-	}//end activate()
+		if ($found === null) {
+			return null;
+		}
+
+		$policy = self::dataOf(row: $found);
+		unset($policy['@self'], $policy['_self']);
+		return $policy;
+	}//end storedPolicy()
 }//end class

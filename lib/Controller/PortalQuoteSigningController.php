@@ -181,21 +181,32 @@ class PortalQuoteSigningController extends Controller {
 		}
 
 		try {
-			$result = $act($claims);
+			return $this->respond(result: $act($claims));
 		} catch (Throwable $e) {
 			$this->logger->warning('Pipelinq: portal quote signing not saved', ['reason' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
+	}//end answer()
 
+	/**
+	 * The act's result as the answer: 200, or the refusal its status names.
+	 *
+	 * A quote that is not the caller's counts as a rejected call for the throttler.
+	 *
+	 * @param array<string, string> $result The act's result.
+	 *
+	 * @return JSONResponse The answer.
+	 */
+	private function respond(array $result): JSONResponse {
 		$status = (string)($result['status'] ?? '');
-		if (isset(self::REFUSALS[$status]) === true) {
-			if ($status === 'not_found') {
-				$this->registerRejected();
-			}
-
-			return new JSONResponse(['error' => $status], self::REFUSALS[$status]);
+		if (isset(self::REFUSALS[$status]) === false) {
+			return new JSONResponse($result, Http::STATUS_OK);
 		}
 
-		return new JSONResponse($result, Http::STATUS_OK);
-	}//end answer()
+		if ($status === 'not_found') {
+			$this->registerRejected();
+		}
+
+		return new JSONResponse(['error' => $status], self::REFUSALS[$status]);
+	}//end respond()
 }//end class
