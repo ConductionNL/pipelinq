@@ -128,6 +128,7 @@ Every successful outbound send (agent composer or SLA escalation) MUST write a `
 - **THEN** a `contactmoment` MUST exist with `channel: "sms"`, the client/contact references, and `metadata.messageId` pointing at the persisted `message` row
 
 #### Scenario: Audit failure never blocks the send
+@e2e exclude covered by ContactmomentServiceCoverageTest::testAFailedSaveIsLoggedAndAnswersNull (phpunit): a contact moment save that throws is logged as 'ContactmomentService: contact moment save failed' with the channel and answers null instead of throwing; SmsAdapterTest::testASendStaysSentWhenItsContactMomentCannotBeWritten (phpunit): an SMS send whose contact moment write answers null still answers sent with its saved message id
 
 - **GIVEN** the contactmoment write fails (e.g. schema unavailable)
 - **WHEN** a send succeeds
