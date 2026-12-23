@@ -391,22 +391,10 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 		}
 
 		foreach ($schemas as $schemaSlug) {
-			$slug = (string)$schemaSlug;
 			try {
-				$file = $this->data->extractSchema(
-					job: $job,
-					schemaSlug: $slug,
-					watermarkFrom: null,
-					rowCap: ExportDataService::TEST_RUN_ROW_CAP
-				);
-				$sampleRows += (int)$file['rows'];
-				$samples[] = [
-					'schema' => $slug,
-					'rows' => (int)$file['rows'],
-					'format' => (string)($job['format'] ?? 'csv'),
-					'dropped_columns' => $file['dropped_columns'],
-					'preview' => $this->preview(contents: (string)$file['contents']),
-				];
+				$sample = $this->sampleOf(job: $job, slug: (string)$schemaSlug);
+				$sampleRows += $sample['rows'];
+				$samples[] = $sample;
 			} catch (\Throwable $e) {
 				$errors[] = $e->getMessage();
 			}//end try
@@ -419,6 +407,31 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 			'samples' => $samples,
 		];
 	}//end testRun()
+
+	/**
+	 * One schema's capped sample for a test run.
+	 *
+	 * @param array<string, mixed> $job  The job config.
+	 * @param string               $slug The source schema slug.
+	 *
+	 * @return array<string, mixed> The sample: schema, rows, format, dropped_columns, preview.
+	 */
+	private function sampleOf(array $job, string $slug): array {
+		$file = $this->data->extractSchema(
+			job: $job,
+			schemaSlug: $slug,
+			watermarkFrom: null,
+			rowCap: ExportDataService::TEST_RUN_ROW_CAP
+		);
+
+		return [
+			'schema' => $slug,
+			'rows' => (int)$file['rows'],
+			'format' => (string)($job['format'] ?? 'csv'),
+			'dropped_columns' => $file['dropped_columns'],
+			'preview' => $this->preview(contents: (string)$file['contents']),
+		];
+	}//end sampleOf()
 
 	/**
 	 * A human-readable cron preview for a job's schedule.
