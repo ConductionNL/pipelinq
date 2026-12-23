@@ -313,6 +313,12 @@ class PortalContributionProvider {
 				...$this->ownTicketPages(),
 				...PortalOrganisationPages::pages(),
 				$this->questionsPage(),
+				// The organisation's quotes, to accept in the portal (lane
+				// contract-flow: the signed quote is the contract). Off the menu:
+				// a DigiD resident signs in as client without a clientId, so a
+				// portal names the page where it wants it (mijn-conduction).
+				array_merge(PortalQuotes::page(), ['menu' => false]),
+				PortalQuotes::recordPage(),
 			],
 			// A declared rule key, not a change rule: pipelinq writes the
 			// answer message itself (QuestionAnsweredNotice), so portaliq
@@ -346,6 +352,8 @@ class PortalContributionProvider {
 			$this->questionsCollection(),
 			...$this->ownTicketCollections(),
 			PortalMessages::collection(),
+			PortalQuotes::collection(),
+			PortalQuotes::linesCollection(),
 		];
 	}//end clientCollections()
 
@@ -369,6 +377,7 @@ class PortalContributionProvider {
 			...$this->questionActions(),
 			...$this->ownTicketActions(),
 			PortalMessages::replyAction(),
+			PortalQuotes::acceptAction(),
 		];
 	}//end clientActions()
 
