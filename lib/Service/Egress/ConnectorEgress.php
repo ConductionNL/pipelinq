@@ -264,10 +264,7 @@ class ConnectorEgress implements ConnectorEgressInterface {
 	private function readThrough(ConnectorRead $read): EgressResult {
 		$callService = $this->resolveCallService();
 		if ($callService === null) {
-			return EgressResult::failed(
-				failure: EgressResult::UNAVAILABLE,
-				reason: 'OpenConnector is not available on this instance.'
-			);
+			return $this->unavailable(reason: 'OpenConnector is not available on this instance.');
 		}
 
 		try {
@@ -278,18 +275,38 @@ class ConnectorEgress implements ConnectorEgressInterface {
 				config: $read->config,
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'ConnectorEgress.read: the call failed',
-				['sourceId' => $read->sourceId, 'endpoint' => $read->endpoint, 'exception' => $e->getMessage()]
-			);
-			return EgressResult::failed(
-				failure: EgressResult::UNAVAILABLE,
-				reason: 'The call through OpenConnector failed.'
-			);
+			$this->logCallFailure(read: $read, error: $e);
+			return $this->unavailable(reason: 'The call through OpenConnector failed.');
 		}
 
 		return $this->fromCallLog(callLog: $callLog, endpoint: $read->endpoint);
 	}//end readThrough()
+
+	/**
+	 * An UNAVAILABLE result carrying the given reason.
+	 *
+	 * @param string $reason Why the read could not be made.
+	 *
+	 * @return EgressResult
+	 */
+	private function unavailable(string $reason): EgressResult {
+		return EgressResult::failed(failure: EgressResult::UNAVAILABLE, reason: $reason);
+	}//end unavailable()
+
+	/**
+	 * Log a failed OpenConnector call.
+	 *
+	 * @param ConnectorRead $read  The read that failed.
+	 * @param Throwable     $error The failure.
+	 *
+	 * @return void
+	 */
+	private function logCallFailure(ConnectorRead $read, Throwable $error): void {
+		$this->logger->warning(
+			'ConnectorEgress.read: the call failed',
+			['sourceId' => $read->sourceId, 'endpoint' => $read->endpoint, 'exception' => $error->getMessage()]
+		);
+	}//end logCallFailure()
 
 	/**
 	 * Turn OpenConnector's call log into a result.
@@ -355,6 +372,18 @@ class ConnectorEgress implements ConnectorEgressInterface {
 			return null;
 		}
 
+		return $this->findSource(sourceId: $sourceId, registerSlug: $registerSlug);
+	}//end resolveSource()
+
+	/**
+	 * Look the Source object up in its register.
+	 *
+	 * @param string $sourceId     The source UUID or slug.
+	 * @param string $registerSlug The register that holds the sources.
+	 *
+	 * @return object|array<string, mixed>|null The source, or null.
+	 */
+	private function findSource(string $sourceId, string $registerSlug): object|array|null {
 		try {
 			$objectService = $this->container->get(self::OBJECT_SERVICE);
 			$source = $objectService->find(
@@ -374,7 +403,7 @@ class ConnectorEgress implements ConnectorEgressInterface {
 		}
 
 		return $source;
-	}//end resolveSource()
+	}//end findSource()
 
 	/**
 	 * Resolve OpenConnector's call service.
