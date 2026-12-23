@@ -54,6 +54,14 @@ final class PortalQuotes {
 	];
 
 	/**
+	 * The one statement the client ticks when signing in the portal, in the
+	 * words of portaliq's sign dialog (board conduction/PtContractSign).
+	 *
+	 * @var string
+	 */
+	public const SIGN_STATEMENT = 'Ik heb dit document gelezen en ik onderteken het.';
+
+	/**
 	 * The lines collection id.
 	 *
 	 * @var string
@@ -323,4 +331,46 @@ final class PortalQuotes {
 			'successMessage' => 'Bedankt voor je akkoord. We bellen je voor een montagedatum.',
 		];
 	}//end acceptAction()
+	/**
+	 * The portal's signing contract on a quote: `sign`, `decline` and
+	 * `viewDocument` (portaliq docs/operations/signing-a-document.md). The
+	 * client reads the quote's PDF in the dialog, ticks that they read and sign
+	 * it, or declines with a reason (board conduction/PtContractSign).
+	 *
+	 * @return array<int, array<string, mixed>> The three endpoint row actions.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
+	 */
+	public static function signingActions(): array {
+		$base = [
+			'method' => 'POST',
+			'attachTo' => ['app' => 'pipelinq', 'schema' => 'salesQuote', 'collection' => self::COLLECTION],
+			'rowField' => 'quote',
+			'scopeClaim' => 'clientId',
+		];
+		$open = ['rowWhen' => ['field' => 'status', 'in' => ['sent']]];
+
+		return [
+			$base + $open + [
+				'id' => 'sign',
+				'label' => 'Ondertekenen',
+				'endpoint' => '/index.php/apps/pipelinq/api/portal/quotes/sign',
+				'fields' => ['quote', 'consent'],
+				'requiredFields' => ['consent'],
+			],
+			$base + $open + [
+				'id' => 'decline',
+				'label' => 'Weigeren',
+				'endpoint' => '/index.php/apps/pipelinq/api/portal/quotes/decline',
+				'fields' => ['quote', 'reason'],
+				'requiredFields' => ['reason'],
+			],
+			$base + [
+				'id' => 'viewDocument',
+				'label' => 'Document bekijken',
+				'endpoint' => '/index.php/apps/pipelinq/api/portal/quotes/document',
+				'fields' => ['quote'],
+			],
+		];
+	}//end signingActions()
 }//end class

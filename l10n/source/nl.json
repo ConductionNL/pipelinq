@@ -12032,6 +12032,10 @@
         "The sum of the quote's lines billed once, such as the implementation.": "De som van de offerteregels die eenmalig worden gefactureerd, zoals de implementatie.",
         "True when the client archived the message in the portal. It then shows under Gearchiveerd only.": "Waar als de klant het bericht in het portaal heeft gearchiveerd. Het staat dan alleen onder Gearchiveerd.",
         "What the line is: a catalogue product or a line of its own, or how it is billed (monthly, once, or as a bundle of hours).": "Wat de regel is: een product uit de catalogus of een eigen regel, of hoe hij wordt gefactureerd (maandelijks, eenmalig of als urenbundel).",
-        "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "Wanneer het antwoord uiterlijk moet komen: de SLA-deadline van het ticket, alleen een tijdstip. Leeg als het ticket geen deadline heeft."
+        "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "Wanneer het antwoord uiterlijk moet komen: de SLA-deadline van het ticket, alleen een tijdstip. Leeg als het ticket geen deadline heeft.",
+        "Declined at": "Geweigerd op",
+        "When the client declined to sign the quote in the portal.": "Wanneer de klant in het portaal weigerde de offerte te ondertekenen.",
+        "Reason for declining": "Reden van weigeren",
+        "Why the client declined to sign the quote, in their own words.": "Waarom de klant weigerde de offerte te ondertekenen, in eigen woorden."
     }
 }
