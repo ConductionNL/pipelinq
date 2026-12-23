@@ -33,6 +33,8 @@ use RuntimeException;
  * A newly accepted quote becomes its contract once.
  *
  * @covers \OCA\Pipelinq\Listener\QuoteAcceptedContractListener
+ * @uses   \OCA\Pipelinq\Service\Quote\QuoteContract
+ * @uses   \OCA\Pipelinq\Util\StoredReference
  */
 final class QuoteAcceptedContractListenerTest extends TestCase {
 
