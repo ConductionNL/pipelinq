@@ -123,6 +123,7 @@ Business-initiated WhatsApp messages (template sends outside the 24h session win
 Every successful outbound send (agent composer or SLA escalation) MUST write a `contactmoment` linked to the client/contact: WhatsApp with `channel: "chat"` and `metadata: {platform: "whatsapp", direction: "outbound", messageId, conversationId}` (omnichannel convention); SMS with the new `channel: "sms"` enum value and the same metadata shape. The audit write MUST be log-and-continue — it MUST never block, fail, or roll back the send itself.
 
 #### Scenario: SMS send produces a contactmoment
+@e2e exclude covered by SmsAdapterSendGoldenTest::testGolden (phpunit), case 'failover through every miss': a sent SMS records one outbound contact moment with channel sms, the client (cl-1), the contactId and channelMetadata.messageId equal to the saved message row's id (row-2, the send's messageId); ContactmomentServiceTest::testRecordOutboundMessageWritesContactmomentTicket (phpunit) shows that call saves a contactmoment ticket with channel sms and the client
 
 - **WHEN** an SMS send succeeds for a contact linked to a client
 - **THEN** a `contactmoment` MUST exist with `channel: "sms"`, the client/contact references, and `metadata.messageId` pointing at the persisted `message` row
