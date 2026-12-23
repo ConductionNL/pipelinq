@@ -339,6 +339,7 @@ A sales manager can override the calculated commit or best_case amount at any le
 - AND subsequent company roll-up MUST use €700K, not €750K
 
 #### Scenario: Override does not modify underlying data (REQ-FRC-006-05)
+@e2e exclude covered by tests/Unit/Service/ForecastServiceOverridesTest.php::testAnOverrideChangesThePresentedFigureAndKeepsTheOriginal (phpunit, run green locally; mutation-checked)
 
 - GIVEN an override changes rep commit from €75K to €60K
 - WHEN the override is viewed

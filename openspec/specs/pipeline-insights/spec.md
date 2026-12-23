@@ -27,6 +27,7 @@ Each kanban column header MUST display the total EUR value of leads in that stag
 - AND stages with zero total value MUST show "EUR 0" (or equivalent with configured label)
 
 #### Scenario: Requests do not contribute to stage value
+@e2e exclude covered by tests/vitest/pipelineBoardLogic.spec.js 'sums only items whose mapping has a totalsProperty, so a request adds nothing to the stage value' (vitest, run green locally; mutation-checked).
 - GIVEN a mixed pipeline has both leads and requests in a stage
 - WHEN the stage revenue is calculated
 - THEN only entities with a configured `totalsProperty` in `propertyMappings` MUST be summed
