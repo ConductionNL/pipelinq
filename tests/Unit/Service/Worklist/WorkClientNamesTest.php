@@ -75,4 +75,60 @@ class WorkClientNamesTest extends TestCase {
 			actual: array_column($items, 'clientName')
 		);
 	}//end testUnconfiguredSchemaReadsEachClientAndFailuresNameNobody()
+
+	/**
+	 * With a client schema configured the clients are read in one query that
+	 * asks for exactly the ids it needs, and nobody is read on their own.
+	 *
+	 * @return void
+	 */
+	public function testConfiguredSchemaReadsAllClientsInOneQuery(): void {
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key): string => ($key === 'register' ? 'reg' : 'client')
+		);
+		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects->expects($this->never())->method('find');
+		$objects->expects($this->once())->method('findAll')->with(
+			config: [
+				'filters' => ['register' => 'reg', 'schema' => 'client'],
+				'ids'     => ['c-1', 'c-2'],
+				'limit'   => 2,
+			]
+		)->willReturn([]);
+		$names = new WorkClientNames(objectService: $objects, appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class));
+
+		$items = $names->named([['record' => ['client' => 'c-1']], ['record' => ['client' => 'c-2']]]);
+
+		$this->assertSame(expected: ['', ''], actual: array_column($items, 'clientName'));
+	}//end testConfiguredSchemaReadsAllClientsInOneQuery()
+
+	/**
+	 * A batched read that throws is logged and each client is read on its own.
+	 *
+	 * @return void
+	 */
+	public function testAThrowingBatchedReadFallsBackToReadingEachClient(): void {
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('x');
+		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects->method('findAll')->willThrowException(new RuntimeException('down'));
+		$objects->expects($this->once())->method('find')->willReturnCallback(
+			static function (string $id): ObjectEntity {
+				$entity = new ObjectEntity();
+				$entity->setObject(['name' => 'Gemeente Zuiddrecht']);
+				return $entity;
+			}
+		);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			message: '[WorkClientNames] batched client read failed, reading each client',
+			context: ['error' => 'down']
+		);
+		$names = new WorkClientNames(objectService: $objects, appConfig: $appConfig, logger: $logger);
+
+		$items = $names->named([['record' => ['client' => 'c-1']]]);
+
+		$this->assertSame(expected: ['Gemeente Zuiddrecht'], actual: array_column($items, 'clientName'));
+	}//end testAThrowingBatchedReadFallsBackToReadingEachClient()
 }//end class

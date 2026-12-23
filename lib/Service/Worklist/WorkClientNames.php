@@ -160,8 +160,26 @@ class WorkClientNames {
 			return null;
 		}
 
+		$results = $this->readClients(register: $register, schema: $schema, clientIds: $clientIds);
+		if ($results === null) {
+			return null;
+		}
+
+		return $this->namesByWantedId(results: $results, clientIds: $clientIds);
+	}//end namesInOneQuery()
+
+	/**
+	 * Read the clients with one query, or null when the read fails.
+	 *
+	 * @param string             $register  The register slug.
+	 * @param string             $schema    The client schema slug.
+	 * @param array<int, string> $clientIds The client ids.
+	 *
+	 * @return iterable<mixed>|null The clients read, or null.
+	 */
+	private function readClients(string $register, string $schema, array $clientIds): ?iterable {
 		try {
-			$results = $this->objectService->findAll(
+			return $this->objectService->findAll(
 				config: [
 					'filters' => ['register' => $register, 'schema' => $schema],
 					'ids'     => $clientIds,
@@ -175,9 +193,7 @@ class WorkClientNames {
 			);
 			return null;
 		}
-
-		return $this->namesByWantedId(results: $results, clientIds: $clientIds);
-	}//end namesInOneQuery()
+	}//end readClients()
 
 	/**
 	 * The names of the read clients, by each of their ids that was asked for.
