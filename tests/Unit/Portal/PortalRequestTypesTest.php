@@ -77,4 +77,23 @@ class PortalRequestTypesTest extends TestCase {
 			}
 		}
 	}//end testEveryTypeFieldIsWhitelistedAndLabelled()
+
+	/**
+	 * A field only some types ask for shows only for those types; the
+	 * environment, which every type asks for, always shows.
+	 *
+	 * @return void
+	 */
+	public function testATypeFieldShowsOnlyForItsTypes(): void {
+		$configs = PortalRequestTypes::fieldConfigs();
+
+		$this->assertSame(
+			expected: ['field' => 'requestType', 'op' => 'in', 'value' => ['bug', 'storing']],
+			actual: $configs['affectedApp']['visibleWhen']
+		);
+		$this->assertSame(expected: ['vraag'], actual: $configs['topic']['visibleWhen']['value']);
+		$this->assertSame(expected: ['aanvraag'], actual: $configs['appToInstall']['visibleWhen']['value']);
+		$this->assertArrayNotHasKey(key: 'visibleWhen', array: $configs['environment']);
+		$this->assertArrayNotHasKey(key: 'visibleWhen', array: $configs['requestType']);
+	}//end testATypeFieldShowsOnlyForItsTypes()
 }//end class
