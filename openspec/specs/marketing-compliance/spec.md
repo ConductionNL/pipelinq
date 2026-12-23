@@ -69,7 +69,6 @@ shows what sends.
 - **WHEN** `ComplianceService.validateTemplate()` runs
 - **THEN** it SHALL return an error requiring the `{{unsubscribe_link}}` token and the template SHALL NOT be persisted
 
-@e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testValidateTemplateRejectsEmailWithoutUnsubscribeToken (phpunit): validateTemplate() names the {{unsubscribe_link}} token; tests/Unit/Service/ComplianceTemplatesTest.php::testCreateTemplateRefusesInvalidInput asserts the create is refused with that error and nothing is saved
 
 #### Scenario: Save rejected if physical address missing
 
@@ -77,7 +76,6 @@ shows what sends.
 - **WHEN** `validateTemplate()` runs
 - **THEN** it SHALL return a CAN-SPAM physical-address error
 
-@e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testValidateTemplateRejectsEmailWithoutAddress (phpunit): unsubscribe token present, empty footerOverride, no address token gives the physical-address error; testValidateTemplateRejectsAddressTokenWithoutFooter covers the address-token-in-body case
 
 #### Scenario: The physical address renders where the template marks it
 

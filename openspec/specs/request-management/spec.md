@@ -126,7 +126,6 @@ The system MUST enforce allowed status transitions as defined in the transition 
 - **THEN** the system MUST reject the transition with a validation error listing allowed transitions
 
 #### Scenario: Invalid transition from terminal status
-@e2e exclude covered by TicketLifecycleMatchesSpecTest::testTerminalStatusesLeadNowhere (phpunit): completed, rejected and converted appear in no transition's from list, so completed to in_progress is refused.
 - **WHEN** user attempts to change a request's status from `completed` to `in_progress`
 - **THEN** the system MUST reject the transition indicating `completed` is terminal
 
@@ -178,7 +177,6 @@ The system MUST provide a full list view with search, sort, filter, and paginati
 - **THEN** clicking again MUST reverse the sort order
 
 #### Scenario: Pagination
-@e2e exclude requires sufficient test data
 - **WHEN** user views the list with 50 requests and page size 25
 - **THEN** the system MUST display 25 requests with navigation to page 2
 
@@ -379,7 +377,6 @@ is no queue record to point at and no queue column to render.
 - **AND** it appears on no agent's `/my-work`
 
 #### Scenario: A request functions with no queue field at all
-@e2e exclude covered by RequestTicketSchemaValidationTest::testARequestCarriesNoQueueProperty (phpunit): the ticket schema declares no queue property and a request without one validates.
 
 - **WHEN** a request is created
 - **THEN** it carries no `queue` property
@@ -450,7 +447,6 @@ The system MUST support linking a request to a specific contact person at the cl
 - **THEN** if no client is selected, the contact picker MUST be disabled with placeholder "Select a client first"
 
 #### Scenario: Contact is cleared when client changes
-@e2e exclude UI state interaction requiring data
 - **GIVEN** a request linked to client "Gemeente Utrecht" and contact "Jan de Vries"
 - **WHEN** the user changes the client to "Provincie Zuid-Holland"
 - **THEN** the `contact` field MUST be cleared (null)

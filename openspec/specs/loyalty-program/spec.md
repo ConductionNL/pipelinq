@@ -319,7 +319,6 @@ covers the difference. Balance tracking MUST be immutable (ledger entries only).
 - AND a GiftCardTransaction of type "redeem" MUST be recorded with bedrag 50, balansNa 0
 - AND status MUST change to "depleted"
 
-@e2e exclude covered by tests/Unit/Service/GiftCardLedgerEntryTest.php::testAFullRedemptionDepletesTheCardAndLedgersARedeem (phpunit): EUR 50 from a EUR 50 card applies 50, currentBalance 0, status depleted, one redeem transaction with amount 50 and balanceAfter 0
 
 #### Scenario: Partial balance consumption with remainder (REQ-LOY-007-02)
 
@@ -331,7 +330,6 @@ covers the difference. Balance tracking MUST be immutable (ledger entries only).
 - AND a GiftCardTransaction of type "partial_redeem" MUST be recorded with bedrag 30, balansNa 20
 - AND status MUST remain "active"
 
-@e2e exclude covered by tests/Unit/Service/GiftCardServiceRedeemGoldenTest.php::testPartialRedemption (phpunit): a partial spend lowers currentBalance, keeps status active and records a partial_redeem transaction with the amount and balanceAfter (EUR 20 of 50 leaving 30 in the test, 30 of 50 leaving 20 in the spec)
 
 #### Scenario: Full balance not enough — split payment (REQ-LOY-007-03)
 @e2e exclude covered by GiftCardServiceRedeemGoldenTest::testSplitPaymentLeavesTheRestOutstanding (phpunit): a EUR 20 card redeemed for EUR 50 applies 20, saves the card at balance 0 with status depleted, records a partial_redeem transaction and answers changeAmount 30 for the POS to collect otherwise

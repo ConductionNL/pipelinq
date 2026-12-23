@@ -209,7 +209,6 @@ The system MUST allow reassigning tasks to a different user or group. Reassignin
 - AND the reassignment MUST be recorded as an attempt entry with result "hertoegewezen"
 
 #### Scenario: Reassign back to group
-@e2e exclude covered by CallbackServiceTest::testApplyReassignmentToGroup (phpunit): reassigning a claimed task to group new-group sets assigneeGroupId to that group and clears assigneeUserId, which is what puts the task back in the group inbox.
 
 - **WHEN** an agent reassigns a claimed task back to group "Afdeling Vergunningen"
 - **THEN** `assigneeGroupId` MUST be set to the group ID and `assigneeUserId` MUST be cleared

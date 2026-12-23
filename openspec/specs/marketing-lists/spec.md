@@ -178,7 +178,6 @@ Every public list endpoint SHALL be reachable without a session, SHALL carry an 
 
 #### Scenario: A rejected token is counted
 
-@e2e exclude the counting side is `IThrottler::registerAttempt()`, which writes to Nextcloud's bruteforce table and renders nowhere; a browser run can observe the 410 but not the counter, and driving the throttler to its own limit inside an e2e run would poison the shared CI IP for every later spec. Asserted by tests/Unit/Controller/ListPublicControllerTest.php (testConfirmRejectedTokenRegistersAttempt, testUnsubscribeRejectedTokenRegistersAttempt).
 
 - **WHEN** any public list endpoint receives a token that does not verify
 - **THEN** the attempt SHALL be registered with the throttler for the caller address
