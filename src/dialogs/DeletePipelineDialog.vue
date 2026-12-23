@@ -1,8 +1,9 @@
 <template>
-	<CnDialog
-		width="confirm"
+	<ConfirmDialog
 		:name="t('pipelinq', 'Delete pipeline')"
-		@closing="$emit('cancel')">
+		:confirmLabel="t('pipelinq', 'Delete')"
+		@cancel="$emit('cancel')"
+		@confirm="$emit('confirm')">
 		<p>
 			{{
 				t('pipelinq', 'Are you sure you want to delete "{title}"?', {
@@ -34,27 +35,15 @@
 				)
 			}}
 		</p>
-		<template #actions>
-			<NcButton @click="$emit('cancel')">
-				{{ t('pipelinq', 'Cancel') }}
-			</NcButton>
-			<NcButton variant="error" @click="$emit('confirm')">
-				{{ t('pipelinq', 'Delete') }}
-			</NcButton>
-		</template>
-	</CnDialog>
+	</ConfirmDialog>
 </template>
 
 <script>
-import { CnDialog } from '@conduction/nextcloud-vue'
-import { NcButton } from '@nextcloud/vue'
+import ConfirmDialog from './ConfirmDialog.vue'
 
 export default {
 	name: 'DeletePipelineDialog',
-	components: {
-		NcButton,
-		CnDialog,
-	},
+	components: { ConfirmDialog },
 
 	props: {
 		/**

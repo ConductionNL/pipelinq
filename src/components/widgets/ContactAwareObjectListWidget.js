@@ -42,17 +42,37 @@ export const CONTACT_BACKED_SCHEMAS = ['client', 'contact']
  * @spec openspec/specs/client-management/spec.md#requirement-a-contact-person-added-on-a-client-page-is-created
  */
 export function createPayload(formData, filter) {
-	const payload = { ...(formData || {}) }
+	return prefillFromFilter({ ...(formData || {}) }, filter)
+}
+
+/**
+ * @param {object} payload The form data; filled in place.
+ * @param {object} [filter] The list's resolved filter.
+ * @return {object} The payload, with each unset field given the filter's scalar value.
+ */
+function prefillFromFilter(payload, filter) {
 	for (const [key, value] of Object.entries(filter || {})) {
-		const empty =
-			payload[key] === undefined
-			|| payload[key] === null
-			|| payload[key] === ''
-		if (value && typeof value !== 'object' && empty) {
+		if (isPlainValue(value) && isUnset(payload[key])) {
 			payload[key] = value
 		}
 	}
 	return payload
+}
+
+/**
+ * @param {unknown} value A filter value.
+ * @return {boolean} Whether it is a truthy scalar, fit to prefill a field.
+ */
+function isPlainValue(value) {
+	return Boolean(value) && typeof value !== 'object'
+}
+
+/**
+ * @param {unknown} value A form value.
+ * @return {boolean} Whether it is unset: undefined, null or ''.
+ */
+function isUnset(value) {
+	return value === undefined || value === null || value === ''
 }
 
 /**

@@ -219,4 +219,24 @@ final class PosSchemaReadJobsTest extends TestCase {
 			$this->warnings
 		);
 	}//end testPendingReadWithoutConfigurationOrOnFailure()
+
+	/**
+	 * Each job polls on its own interval: the Z-report hourly, the journal retry every quarter of an hour.
+	 *
+	 * @return void
+	 */
+	public function testEachJobPollsOnItsOwnInterval(): void {
+		$this->assertSame(3600, $this->job(GenerateZReportJob::class, [], [])->getInterval());
+		$this->assertSame(900, $this->job(PosRetryBackoffJob::class, [], [])->getInterval());
+	}//end testEachJobPollsOnItsOwnInterval()
+
+	/**
+	 * A register that cannot be read gives an empty row list, not a failure.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableRegisterGivesNoRows(): void {
+		$this->assertSame([], $this->call($this->job(GenerateZReportJob::class, ['register' => 'r-1', 'posTransaction_schema' => 's-tx'], null), 'transactionRows', []));
+		$this->assertSame([], $this->call($this->job(PosRetryBackoffJob::class, ['register' => 'r-1', 'posZReport_schema' => 's-z'], null), 'zReportRows', []));
+	}//end testUnreadableRegisterGivesNoRows()
 }//end class

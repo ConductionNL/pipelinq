@@ -271,20 +271,38 @@ class ContactVcardWriterService {
 		}
 
 		foreach ($hits as $hit) {
-			// The UID search property matches the stored UID; compare it
-			// anyway, since a backend may still answer a partial match.
-			$hitUid = $hit['UID'] ?? null;
-			if (is_array($hitUid) === true) {
-				$hitUid = reset($hitUid);
-			}
-
-			if ((string)$hitUid === $uid && isset($hit['URI']) === true && $hit['URI'] !== '') {
-				return (string)$hit['URI'];
+			$uri = $this->uriOfHit(hit: $hit, uid: $uid);
+			if ($uri !== null) {
+				return $uri;
 			}
 		}
 
 		return null;
 	}//end findCardUri()
+
+	/**
+	 * The card URI of a search hit, when the hit really carries the given UID.
+	 *
+	 * The UID search property matches the stored UID; compare it anyway, since
+	 * a backend may still answer a partial match.
+	 *
+	 * @param array<string, mixed> $hit The search hit.
+	 * @param string               $uid The wanted UID.
+	 *
+	 * @return string|null The URI, or null.
+	 */
+	private function uriOfHit(array $hit, string $uid): ?string {
+		$hitUid = ($hit['UID'] ?? null);
+		if (is_array($hitUid) === true) {
+			$hitUid = reset($hitUid);
+		}
+
+		if ((string)$hitUid === $uid && isset($hit['URI']) === true && $hit['URI'] !== '') {
+			return (string)$hit['URI'];
+		}
+
+		return null;
+	}//end uriOfHit()
 
 	/**
 	 * The display name of the addressbook a new card goes to: the first

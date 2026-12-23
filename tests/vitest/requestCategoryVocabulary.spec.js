@@ -235,5 +235,7 @@ describe('RequestForm Categorie', () => {
 			value: 'oud-onderwerp',
 			label: 'oud-onderwerp',
 		})
+		wrapper.vm.onSave()
+		expect(wrapper.emitted('save')[0][0].category).toBe('oud-onderwerp')
 	})
 })

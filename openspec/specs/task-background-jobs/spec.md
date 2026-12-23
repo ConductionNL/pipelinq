@@ -169,6 +169,7 @@ The system SHALL let a user give a task a repeat schedule and SHALL create the n
 - GIVEN a task set to repeat every Monday
 - WHEN the scheduled task job runs on the next Monday
 - THEN a new open task with the same title and assignee exists, due that Monday
+@e2e exclude covered by TaskRecurrenceTest::testAWeeklyTaskComesBackDueThisMonday (phpunit): run on Monday 23 November saves a new open task with the same subject and assignee, repeat weekly, due 2026-11-23T09:00
 
 ### Requirement: Slow work runs as a background job, not in the user's request
 

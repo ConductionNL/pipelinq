@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Pipelinq\Listener\LeadStageEntry;
 use OCA\Pipelinq\Listener\LeadStageProbabilityListener;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -60,6 +61,7 @@ class LeadStageProbabilityListenerTest extends TestCase {
 					['name' => 'Qualified', 'order' => 2, 'probability' => 40],
 					['name' => 'Custom Review', 'order' => 3],
 					['name' => 'Odd', 'order' => 4, 'probability' => 120],
+					['name' => 'Likely', 'order' => 5, 'probability' => '66.6'],
 				],
 			]
 		);
@@ -82,7 +84,7 @@ class LeadStageProbabilityListenerTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		return new LeadStageProbabilityListener($objects, $config, $this->createMock(LoggerInterface::class));
+		return new LeadStageProbabilityListener(new LeadStageEntry($objects, $config, $this->createMock(LoggerInterface::class)));
 	}//end listener()
 
 	/**
@@ -141,6 +143,21 @@ class LeadStageProbabilityListenerTest extends TestCase {
 		$this->assertSame([], $this->move(['pipeline' => 'p-1', 'stage' => 'Custom Review', 'probability' => 60], ['pipeline' => 'p-1', 'stage' => 'Qualified', 'probability' => 60]));
 		$this->assertSame([], $this->move(['pipeline' => 'p-1', 'stage' => 'Odd', 'probability' => 60], ['pipeline' => 'p-1', 'stage' => 'Qualified', 'probability' => 60]));
 	}//end testAStageWithoutProbabilityLeavesTheLead()
+
+	/**
+	 * A fractional or numeric-string stage probability is stored as the nearest whole percentage.
+	 *
+	 * @return void
+	 */
+	public function testAFractionalProbabilityIsRounded(): void {
+		$this->assertSame(
+			['probability' => 67],
+			$this->move(
+				new: ['pipeline' => 'p-1', 'stage' => 'Likely', 'probability' => 40],
+				old: ['pipeline' => 'p-1', 'stage' => 'Qualified', 'probability' => 40]
+			)
+		);
+	}//end testAFractionalProbabilityIsRounded()
 
 	/**
 	 * Scenario 45: a write that stays in its stage keeps a hand-set probability.

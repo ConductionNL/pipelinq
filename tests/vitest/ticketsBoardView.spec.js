@@ -137,6 +137,12 @@ describe('the work lenses', () => {
 		const lens = (label) =>
 			tickets.config.quickFilters.find((entry) => entry.label === label).filter
 		expect(lens('Unassigned').assignee).toBe('IS NULL')
+		// Unassigned is open work only: the same statuses as All open.
+		expect(lens('Unassigned').status).toEqual([
+			'new',
+			'in_progress',
+			'awaiting_customer',
+		])
 		expect(lens('Mine').assignee).toBe('@me')
 		expect(lens('Past the deadline').slaDeadline).toEqual({ lt: '@now' })
 	})

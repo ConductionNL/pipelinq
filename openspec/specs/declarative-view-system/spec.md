@@ -293,6 +293,7 @@ it, pipelinq MUST use the bundled manifest and MUST NOT send the request.
 - **WHEN** a user opens any pipelinq page
 - **THEN** pipelinq MUST request `/apps/buildiq/api/app-overrides/pipelinq` once
 - **AND** MUST apply the returned delta over the bundled manifest
+@e2e exclude covered by tests/vitest/persistedOverrides.spec.js 'asks buildiq and applies the delta when buildiq is installed' (vitest): with buildiq enabled pipelinq calls GET /apps/buildiq/api/app-overrides/pipelinq once and the returned delta retitles the clients page over the bundled manifest, keeping its route
 
 ### Requirement: A list shows its board's page size
 

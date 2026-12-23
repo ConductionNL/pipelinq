@@ -11993,6 +11993,13 @@
         "The record's key in the tool it was imported from, such as SALES-12. Together with the external system it identifies the source record, so a repeated import updates instead of duplicating.": "The record's key in the tool it was imported from, such as SALES-12. Together with the external system it identifies the source record, so a repeated import updates instead of duplicating.",
         "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".",
         "Client since": "Client since",
-        "New customer ticket": "New customer ticket"
+        "New customer ticket": "New customer ticket",
+        "Processing agreement signed on": "Processing agreement signed on",
+        "The day the client signed the data processing agreement (verwerkersovereenkomst) for this contract. Empty until it is signed; the client portal shows it beside the contract (board commonground/PtStart).": "The day the client signed the data processing agreement (verwerkersovereenkomst) for this contract. Empty until it is signed; the client portal shows it beside the contract (board commonground/PtStart).",
+        "The app this ticket is about, with its installed version when the client's environment reports it, for the client portal. Written by pipelinq on every save; holds no uuid.": "The app this ticket is about, with its installed version when the client's environment reports it, for the client portal. Written by pipelinq on every save; holds no uuid.",
+        "Assignments": "Assignments",
+        "Every handler the ticket was given, oldest first, by display name with the moment. Appended on each save that gives the ticket another handler; never holds the user id.": "Every handler the ticket was given, oldest first, by display name with the moment. Appended on each save that gives the ticket another handler; never holds the user id.",
+        "The display name of the handler the ticket was given.": "The display name of the handler the ticket was given.",
+        "When the ticket was given that handler.": "When the ticket was given that handler."
     }
 }

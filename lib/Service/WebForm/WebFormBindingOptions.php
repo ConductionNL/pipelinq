@@ -114,6 +114,23 @@ class WebFormBindingOptions {
 			return null;
 		}
 
+		$list = $this->writableProperties(schema: $schema);
+		usort($list, static fn (array $a, array $b): int => ((int)$b['required'] <=> (int)$a['required']));
+
+		return $list;
+
+	}//end properties()
+
+	/**
+	 * The schema's writable properties as `{ name, title, required }`, in schema order.
+	 *
+	 * @param object $schema The schema entity.
+	 *
+	 * @return array<int, array{name: string, title: string, required: bool}> The properties.
+	 *
+	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+	 */
+	private function writableProperties(object $schema): array {
 		$required = $this->requiredOf(schema: $schema);
 		$list = [];
 		foreach ($this->propertiesOf(schema: $schema) as $name => $property) {
@@ -128,11 +145,8 @@ class WebFormBindingOptions {
 			];
 		}
 
-		usort($list, static fn (array $a, array $b): int => ((int)$b['required'] <=> (int)$a['required']));
-
 		return $list;
-
-	}//end properties()
+	}//end writableProperties()
 
 	/**
 	 * The schema's properties by name.

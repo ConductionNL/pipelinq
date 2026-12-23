@@ -41,6 +41,7 @@ require_once dirname(__DIR__).'/Support/Portaliq/ArticleUsagesRequestedEvent.php
  * name, title, subject or body is titled by its id.
  *
  * @covers \OCA\Pipelinq\Listener\ArticleUsageListener
+ * @uses   \OCA\Pipelinq\Service\Marketing\ObjectIdentities
  */
 class ArticleUsageListenerEdgesTest extends TestCase {
 

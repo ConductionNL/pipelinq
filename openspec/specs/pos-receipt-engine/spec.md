@@ -481,6 +481,7 @@ invoice, and the invoice threshold. A failed print or mail SHALL not count.
 The print and email dialogs of a sale MUST show the receipt preview as the receipt text exactly as typed, in a fixed-width font, so the columns line up as on paper. While the preview loads they MUST show a spinner. Without a text they MUST say "No preview available".
 
 #### Scenario: The columns line up
+@e2e exclude covered by tests/vitest/receiptPreviewPane.spec.js 'hands the receipt text to the text widget as typed, in a fixed-width font' (vitest): the receipt lines '2x Brood      5,90' reach CnTextWidget unchanged with monospace on, so the spacing is kept in a fixed-width font
 
 - GIVEN a sale of 2 loaves at 5,90
 - WHEN the cashier opens Print receipt

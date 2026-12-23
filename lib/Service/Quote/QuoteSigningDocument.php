@@ -151,32 +151,57 @@ class QuoteSigningDocument {
 	 * @return File|null
 	 */
 	private function findPdf(string $objectId, string $number, bool $anyPdf): ?File {
-		try {
-			$files = (array) $this->container->get(self::FILE_SERVICE)->getFiles($objectId);
-		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: the files of a record could not be read for signing', ['object' => $objectId, 'exception' => $e->getMessage()]);
-
-			return null;
-		}
-
-		$pdfs = array_values(
-			array_filter(
-				$files,
-				static fn (mixed $file): bool => $file instanceof File && str_ends_with(strtolower($file->getName()), '.pdf')
-			)
-		);
+		$pdfs = $this->pdfsOf(objectId: $objectId);
 		foreach ($pdfs as $pdf) {
 			if ($number !== '' && str_contains($pdf->getName(), $number) === true) {
 				return $pdf;
 			}
 		}
 
-		if ($anyPdf === true && $pdfs !== []) {
-			return $pdfs[0];
+		if ($anyPdf === true) {
+			return ($pdfs[0] ?? null);
 		}
 
 		return null;
 	}//end findPdf()
+
+	/**
+	 * The PDF files attached to a record, none when the files could not be read.
+	 *
+	 * @param string $objectId The record.
+	 *
+	 * @return array<int, File>
+	 */
+	private function pdfsOf(string $objectId): array {
+		$files = $this->filesOf(objectId: $objectId);
+		if ($files === null) {
+			return [];
+		}
+
+		return array_values(
+			array_filter(
+				$files,
+				static fn (mixed $file): bool => $file instanceof File && str_ends_with(strtolower($file->getName()), '.pdf')
+			)
+		);
+	}//end pdfsOf()
+
+	/**
+	 * The files attached to a record, or null when they could not be read.
+	 *
+	 * @param string $objectId The record.
+	 *
+	 * @return array<int|string, mixed>|null
+	 */
+	private function filesOf(string $objectId): ?array {
+		try {
+			return (array) $this->container->get(self::FILE_SERVICE)->getFiles($objectId);
+		} catch (Throwable $e) {
+			$this->logger->warning('Pipelinq: the files of a record could not be read for signing', ['object' => $objectId, 'exception' => $e->getMessage()]);
+
+			return null;
+		}
+	}//end filesOf()
 
 	/**
 	 * The user's signing folder, made when it is not there yet.

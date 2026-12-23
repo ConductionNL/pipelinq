@@ -36,6 +36,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\Letter\FilinqLetterAdapter
  * @uses   \OCA\Pipelinq\Support\FleetAppId
+ * @uses   \OCA\Pipelinq\Service\Letter\FilinqTemplateRows
  */
 class FilinqLetterAdapterRefusalTest extends TestCase
 {

@@ -161,6 +161,20 @@ describe('a task deadline in words', () => {
 		).toBe('2 days overdue')
 	})
 
+	it('switches to days at exactly a day late, rounds days down, and is not overdue at the deadline', () => {
+		const day = (offset) => new Date(now.getTime() - offset).toISOString()
+		expect(worklist.taskDueText(day(24 * 3600 * 1000), now)).toBe(
+			'1 day overdue',
+		)
+		expect(worklist.taskDueText(day(24 * 3600 * 1000 - 1000), now)).toBe(
+			'23 hours overdue',
+		)
+		expect(worklist.taskDueText(day(40 * 3600 * 1000), now)).toBe(
+			'1 day overdue',
+		)
+		expect(worklist.taskDueText(day(0), now)).toMatch(/^today /)
+	})
+
 	it('names the time when it is due later today, the date when later', () => {
 		const later = new Date(2026, 9, 7, 16, 0)
 		expect(worklist.taskDueText(later.toISOString(), now)).toBe(

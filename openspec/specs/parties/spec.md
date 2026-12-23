@@ -71,6 +71,7 @@ of the three answered.
 - **THEN** it answers `en`
 - **AND** it names the party's preference as the rule.
 - e2e: `tests/e2e/correspondence-language.spec.ts`
+@e2e exclude covered by CorrespondenceLanguageServiceTest::testThePartysOwnPreferenceAnswers (phpunit): a party with correspondenceLanguage en resolves to en with RULE_PARTY as the rule
 
 #### Scenario: The instance default answers, and says so
 

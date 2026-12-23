@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
  * A claimed task becomes the claimer's (callback-management, Claim group task).
  *
  * @covers \OCA\Pipelinq\Listener\TaskClaimAssigneeListener
+ * @uses   \OCA\Pipelinq\Listener\ObjectSave
  */
 class TaskClaimAssigneeListenerTest extends TestCase {
 

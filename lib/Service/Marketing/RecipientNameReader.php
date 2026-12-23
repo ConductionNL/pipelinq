@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Service\Support\ObjectEntityData;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -38,6 +39,8 @@ use Throwable;
  * @spec openspec/changes/clients-preferred-name/specs/client-preferred-name/spec.md#requirement-the-preferred-name-is-used-where-a-person-is-addressed-req-cpn-002
  */
 class RecipientNameReader {
+
+	use ObjectEntityData;
 	/**
 	 * App config keys of the schemas a recipient id may point at, in the
 	 * order they are tried: a contact person first, then a client.
@@ -159,14 +162,10 @@ class RecipientNameReader {
 			return null;
 		}
 
-		if (is_array($object) === true) {
-			return $object;
+		if ($object === null) {
+			return null;
 		}
 
-		if (is_object($object) === true && method_exists($object, 'getObject') === true) {
-			return (array)$object->getObject();
-		}
-
-		return null;
+		return self::data(object: $object);
 	}//end read()
 }//end class

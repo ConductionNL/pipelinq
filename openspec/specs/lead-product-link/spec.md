@@ -259,6 +259,8 @@ The system MUST validate line item data to prevent invalid entries.
 - THEN the system MUST reject the value and show a validation error
 - AND the minimum allowed value MUST be 0.01
 
+@e2e exclude covered by LeadProductQuantityConstraintTest::testQuantityIsRequiredAndAtLeastACent (phpunit): the leadProduct schema OpenRegister receives declares quantity as a required number with minimum 0.01, which is the rule that refuses a smaller value on save.
+
 #### Scenario: Discount range validation
 - GIVEN the user edits the discount percentage field
 - WHEN the user enters a value greater than 100 or less than 0

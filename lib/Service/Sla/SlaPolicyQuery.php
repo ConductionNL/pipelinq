@@ -188,16 +188,26 @@ final class SlaPolicyQuery {
 			return 1;
 		}
 
-		$contracts = (array)($scope['contractIds'] ?? []);
-		$orgs = (array)($scope['organisationIds'] ?? []);
-		if ($contracts !== [] && $this->contractId !== '' && in_array($this->contractId, $contracts, true) === true) {
+		if ($this->listsId(ids: (array) ($scope['contractIds'] ?? []), id: $this->contractId) === true) {
 			return 4;
 		}
 
-		if ($orgs !== [] && $this->organisationId !== '' && in_array($this->organisationId, $orgs, true) === true) {
+		if ($this->listsId(ids: (array) ($scope['organisationIds'] ?? []), id: $this->organisationId) === true) {
 			return 3;
 		}
 
 		return 2;
 	}//end specificity()
+
+	/**
+	 * Whether a scope's non-empty id list names the given id.
+	 *
+	 * @param array<int|string, mixed> $ids The ids a scope lists.
+	 * @param string                   $id  The caller's id; empty never matches.
+	 *
+	 * @return bool
+	 */
+	private function listsId(array $ids, string $id): bool {
+		return ($ids !== [] && $id !== '' && in_array($id, $ids, true) === true);
+	}//end listsId()
 }//end class

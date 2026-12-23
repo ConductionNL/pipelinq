@@ -13,6 +13,7 @@ Pipelinq MUST keep its labels as `itemLabel` objects in its register, each with 
 - **GIVEN** the labels afval, duurzaam, parkeren, ondernemers and evenementen
 - **WHEN** Pieter labels a lead
 - **THEN** he picks from those five, and cannot type "ondernemer"
+@e2e exclude covered by tests/vitest/labelSelect.spec.js 'offers the shared list in alphabetical order and refuses a typed word' and 'the lead form' (vitest): the lead form's Labels select offers the shared itemLabel list and is not taggable, so a typed word is not accepted
 
 ### Requirement: An administrator manages the labels on Beheer, Marketing
 

@@ -32,9 +32,11 @@
                     "reporterName",
                     "agreement",
                     "firstResponseAt",
+                    "resolvedAt",
                     "satisfaction",
                     "followerNames",
                     "relations",
+                    "appName",
                     "@self.updated"
                 ],
                 "columns": [
@@ -118,6 +120,7 @@
                         "reference",
                         "title",
                         "category",
+                        "appName",
                         "priority",
                         "status",
                         "handlerName",
@@ -221,11 +224,18 @@
                         "label": "Eerste antwoord",
                         "format": "date"
                     },
+                    "resolvedAt": {
+                        "label": "Opgelost",
+                        "format": "date"
+                    },
                     "customerMessage": {
                         "label": "Bericht aan de klant"
                     },
                     "followerNames": {
                         "label": "Volgers"
+                    },
+                    "appName": {
+                        "label": "App"
                     },
                     "relations": {
                         "label": "Hoort bij",
@@ -514,13 +524,15 @@
                     "portalAboutLink",
                     "portalTab",
                     "portalReadAt",
+                    "portalArchived",
                     "parentTicket"
                 ],
                 "messageFields": {
                     "subject": "title",
                     "body": "description",
                     "receivedAt": "occurredAt",
-                    "readAt": "portalReadAt"
+                    "readAt": "portalReadAt",
+                    "archived": "portalArchived"
                 },
                 "senderRoleField": "portalSender",
                 "aboutField": "portalAbout",
@@ -919,6 +931,13 @@
             },
             {
                 "id": "organisationRequests",
+                "record": {
+                    "collection": "clientRequests",
+                    "titleFields": [
+                        "title"
+                    ],
+                    "heading": "record"
+                },
                 "label": "Verzoeken van je organisatie",
                 "group": "Namens je organisatie",
                 "icon": "OfficeBuilding",
@@ -937,6 +956,11 @@
                     },
                     {
                         "type": "detail",
+                        "collection": "clientRequests",
+                        "timeline": false
+                    },
+                    {
+                        "type": "timeline",
                         "collection": "clientRequests"
                     },
                     {
@@ -1309,13 +1333,15 @@
                     "portalAboutLink",
                     "portalTab",
                     "portalReadAt",
+                    "portalArchived",
                     "parentTicket"
                 ],
                 "messageFields": {
                     "subject": "title",
                     "body": "description",
                     "receivedAt": "occurredAt",
-                    "readAt": "portalReadAt"
+                    "readAt": "portalReadAt",
+                    "archived": "portalArchived"
                 },
                 "senderRoleField": "portalSender",
                 "aboutField": "portalAbout",

@@ -157,41 +157,47 @@ class PosTenderService implements PosTenderServiceInterface {
 	public function listTenderTypes(bool $activeOnly = false): array {
 		[$register, $schema] = $this->config(schemaKey: 'posTenderType_schema');
 
+		$types = $this->readRows(
+			filters: ['register' => $register, 'schema' => $schema],
+			failure: ['message' => 'Pipelinq POS tender: failed to list tender types', 'context' => []]
+		);
+		if ($activeOnly === true) {
+			$types = array_values(array_filter($types, static fn (array $row): bool => ($row['isActive'] ?? true) === true));
+		}
+
+		return self::bySortOrder(rows: $types);
+	}//end listTenderTypes()
+
+	/**
+	 * Read the rows a filter selects; none, with a warning, when the read fails.
+	 *
+	 * @param array<string, string>      $filters The OpenRegister filters.
+	 * @param array{message: string, context: array<string, mixed>} $failure What to log when the read fails.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function readRows(array $filters, array $failure): array {
 		try {
-			$results = $this->getObjectService()->findAll(
-				config: [
-					'filters' => [
-						'register' => $register,
-						'schema' => $schema,
-					],
-				]
-			);
+			$results = $this->getObjectService()->findAll(config: ['filters' => $filters]);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq POS tender: failed to list tender types',
-				['exception' => $e->getMessage()]
-			);
+			$this->logger->warning($failure['message'], $failure['context'] + ['exception' => $e->getMessage()]);
 			return [];
 		}
 
-		$types = [];
-		foreach ($this->resultRows(result: $results) as $row) {
-			if ($activeOnly === true && ($row['isActive'] ?? true) !== true) {
-				continue;
-			}
+		return $this->resultRows(result: $results);
+	}//end readRows()
 
-			$types[] = $row;
-		}
-
-		usort(
-			$types,
-			static function (array $a, array $b): int {
-				return ((int)($a['sortOrder'] ?? 0)) <=> ((int)($b['sortOrder'] ?? 0));
-			}
-		);
-
-		return $types;
-	}//end listTenderTypes()
+	/**
+	 * The rows in the order of their sortOrder.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows.
+	 *
+	 * @return array<int, array<string, mixed>> The sorted rows.
+	 */
+	private static function bySortOrder(array $rows): array {
+		usort($rows, static fn (array $a, array $b): int => ((int)($a['sortOrder'] ?? 0)) <=> ((int)($b['sortOrder'] ?? 0)));
+		return $rows;
+	}//end bySortOrder()
 
 	/**
 	 * Look up a tender type by its UUID.
@@ -372,42 +378,14 @@ class PosTenderService implements PosTenderServiceInterface {
 
 		[$register, $schema] = $this->config(schemaKey: 'posTender_schema');
 
-		try {
-			$results = $this->getObjectService()->findAll(
-				config: [
-					'filters' => [
-						'transaction' => $transactionId,
-						'register' => $register,
-						'schema' => $schema,
-					],
-				]
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq POS tender: failed to list tenders',
-				['transactionId' => $transactionId, 'exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		$tenders = [];
-		foreach ($this->resultRows(result: $results) as $row) {
-			// OR filters can be approximate; double-check the link in PHP.
-			if ((string)($row['transaction'] ?? '') !== $transactionId) {
-				continue;
-			}
-
-			$tenders[] = $row;
-		}
-
-		usort(
-			$tenders,
-			static function (array $a, array $b): int {
-				return ((int)($a['sortOrder'] ?? 0)) <=> ((int)($b['sortOrder'] ?? 0));
-			}
+		$rows = $this->readRows(
+			filters: ['transaction' => $transactionId, 'register' => $register, 'schema' => $schema],
+			failure: ['message' => 'Pipelinq POS tender: failed to list tenders', 'context' => ['transactionId' => $transactionId]]
 		);
+		// OR filters can be approximate; double-check the link in PHP.
+		$linked = array_filter($rows, static fn (array $row): bool => (string)($row['transaction'] ?? '') === $transactionId);
 
-		return $tenders;
+		return self::bySortOrder(rows: array_values($linked));
 	}//end getTendersForTransaction()
 
 	/**
@@ -701,47 +679,73 @@ class PosTenderService implements PosTenderServiceInterface {
 			return;
 		}
 
-		$tenderSum = (float)$validation['tenderSum'];
-		$total = (float)$validation['transactionTotal'];
 		$variance = (float)$validation['variance'];
 
 		// Underpayment -- variance > 0 (total > sum). Always blocked.
 		if ($variance > 0) {
-			throw new InvalidTenderException(
-				sprintf(
-					'Tender sum (€%.2f) does not equal transaction total (€%.2f). Underpayment: €%.2f',
-					$tenderSum,
-					$total,
-					abs($variance)
-				),
-				statusCode: 409
-			);
+			throw $this->underpayment(validation: $validation);
 		}
 
 		// Overpayment -- variance < 0 (sum > total). Accepted only when a
 		// CASH (allowsChange) tender records the change so the overpayment is
 		// accounted for in the change line of the receipt.
+		$excess = round(abs($variance), 2);
+		if ($this->changeGiven(transactionId: $transactionId) + self::MONEY_EPSILON >= $excess) {
+			return;
+		}
+
+		throw $this->overpayment(tenderSum: (float)$validation['tenderSum'], excess: $excess);
+	}//end assertBalancedForSettle()
+
+	/**
+	 * The refusal for tenders that add up to less than the total.
+	 *
+	 * @param array<string, mixed> $validation What validateTenderSum answered.
+	 *
+	 * @return InvalidTenderException The refusal, status 409.
+	 */
+	private function underpayment(array $validation): InvalidTenderException {
+		return new InvalidTenderException(
+			sprintf(
+				'Tender sum (€%.2f) does not equal transaction total (€%.2f). Underpayment: €%.2f',
+				(float)$validation['tenderSum'],
+				(float)$validation['transactionTotal'],
+				(float)$validation['variance']
+			),
+			statusCode: 409
+		);
+	}//end underpayment()
+
+	/**
+	 * The refusal for tenders that add up to more than the total without change given.
+	 *
+	 * @param float $tenderSum What the tenders add up to.
+	 * @param float $excess    How much it is over the total.
+	 *
+	 * @return InvalidTenderException The refusal, status 409.
+	 */
+	private function overpayment(float $tenderSum, float $excess): InvalidTenderException {
+		return new InvalidTenderException(
+			sprintf('Tender sum (€%.2f) exceeds transaction total. Overpayment: €%.2f without change tender', $tenderSum, $excess),
+			statusCode: 409
+		);
+	}//end overpayment()
+
+	/**
+	 * The change the tenders of a transaction gave back, in total.
+	 *
+	 * @param string $transactionId The posTransaction UUID.
+	 *
+	 * @return float The change.
+	 */
+	private function changeGiven(string $transactionId): float {
 		$changeSum = 0.0;
 		foreach ($this->getTendersForTransaction(transactionId: $transactionId) as $tender) {
 			$changeSum += (float)($tender['change'] ?? 0);
 		}
 
-		$changeSum = round($changeSum, 2);
-		$excess = round(abs($variance), 2);
-
-		if ($changeSum + self::MONEY_EPSILON >= $excess) {
-			return;
-		}
-
-		throw new InvalidTenderException(
-			sprintf(
-				'Tender sum (€%.2f) exceeds transaction total. Overpayment: €%.2f without change tender',
-				$tenderSum,
-				$excess
-			),
-			statusCode: 409
-		);
-	}//end assertBalancedForSettle()
+		return round($changeSum, 2);
+	}//end changeGiven()
 
 	// ---------------------------------------------------------------------
 	// CloudEvent emission (REQ-PST-006).
@@ -1381,26 +1385,37 @@ class PosTenderService implements PosTenderServiceInterface {
 			return $object;
 		}
 
-		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
+		if (is_object($object) === false) {
+			return [];
+		}
+
+		return ($this->objectPayload(object: $object) ?? (array)$object);
+	}//end toArray()
+
+	/**
+	 * An OR entity's payload: its jsonSerialize() array, else its getObject() array, else null.
+	 *
+	 * @param object $object The OR object.
+	 *
+	 * @return array<string, mixed>|null The payload, or null when it offers none.
+	 */
+	private function objectPayload(object $object): ?array {
+		if (method_exists($object, 'jsonSerialize') === true) {
 			$serialised = $object->jsonSerialize();
 			if (is_array($serialised) === true) {
 				return $serialised;
 			}
 		}
 
-		if (is_object($object) === true && method_exists($object, 'getObject') === true) {
+		if (method_exists($object, 'getObject') === true) {
 			$data = $object->getObject();
 			if (is_array($data) === true) {
 				return $data;
 			}
 		}
 
-		if (is_object($object) === true) {
-			return (array)$object;
-		}
-
-		return [];
-	}//end toArray()
+		return null;
+	}//end objectPayload()
 
 	/**
 	 * Extract the canonical UUID from an OR object envelope.

@@ -175,7 +175,11 @@ trait SlaPolicyStore {
 			return $saved;
 		}
 
-		if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
+		if (is_object($saved) === false) {
+			return [];
+		}
+
+		if (method_exists($saved, 'jsonSerialize') === true) {
 			$json = $saved->jsonSerialize();
 			if (is_array($json) === true) {
 				return $json;
@@ -184,17 +188,28 @@ trait SlaPolicyStore {
 			return [];
 		}
 
-		if (is_object($saved) === true && method_exists($saved, 'getObject') === true) {
-			$data = $saved->getObject();
-			if (method_exists($saved, 'getUuid') === true) {
-				$data['id'] = $data['id'] ?? (string)$saved->getUuid();
-			}
-
-			return $data;
+		if (method_exists($saved, 'getObject') === true) {
+			return $this->serialiseEntity(saved: $saved);
 		}
 
 		return [];
 	}//end serialise()
+
+	/**
+	 * Serialise an entity that exposes getObject(), filling the id from its uuid.
+	 *
+	 * @param object $saved The saved entity
+	 *
+	 * @return array<string, mixed> Serialised object.
+	 */
+	private function serialiseEntity(object $saved): array {
+		$data = $saved->getObject();
+		if (method_exists($saved, 'getUuid') === true) {
+			$data['id'] = $data['id'] ?? (string)$saved->getUuid();
+		}
+
+		return $data;
+	}//end serialiseEntity()
 
 	/**
 	 * The stored policy's data, or null when there is none.

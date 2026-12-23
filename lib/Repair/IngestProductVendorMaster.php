@@ -53,6 +53,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ContactVcardServiceInterface;
 use OCA\Pipelinq\Repair\Support\SourceRecordLink;
 use OCA\Pipelinq\Repair\Support\SupplierTarget;
+use OCA\Pipelinq\Repair\Support\VendorMasterLookup;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
@@ -176,20 +177,8 @@ class IngestProductVendorMaster implements IRepairStep {
 	 * @spec openspec/specs/product-vendor-master/spec.md
 	 */
 	public function run(IOutput $output): void {
-		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
-			$output->warning('OpenRegister not installed — skipping PVM ingest.');
-			return;
-		}
-
-		$exportJson = $this->appConfig->getValueString(AppIdentity::APP_ID, 'shillinq_pvm_export', '');
-		if ($exportJson === '') {
-			$output->info('No shillinq PVM export found in app-config — skipping ingest (no-op).');
-			return;
-		}
-
-		$export = json_decode($exportJson, true);
-		if (is_array($export) === false) {
-			$output->warning('shillinq PVM export is not valid JSON — skipping ingest.');
+		$export = $this->readExport(output: $output);
+		if ($export === null) {
 			return;
 		}
 
@@ -203,22 +192,68 @@ class IngestProductVendorMaster implements IRepairStep {
 				)
 			);
 
-			// Persist the FK maps so shillinq can pick them up.
-			$this->appConfig->setValueString(
-				AppIdentity::APP_ID,
-				'shillinq_pvm_product_map',
-				json_encode($maps['products'])
-			);
-			$this->appConfig->setValueString(
-				AppIdentity::APP_ID,
-				'shillinq_pvm_vendor_map',
-				json_encode($maps['vendors'])
-			);
+			$this->persistMaps(maps: $maps);
 		} catch (\Throwable $e) {
 			$output->warning('PVM ingest failed: ' . $e->getMessage());
 			$this->logger->error('PVM ingest failed', ['exception' => $e->getMessage()]);
 		}//end try
 	}//end run()
+
+	/**
+	 * The shillinq export from app-config, or null (with the reason told to the output) when there is nothing to ingest.
+	 *
+	 * @param IOutput $output The output interface.
+	 *
+	 * @return array<string, mixed>|null The export.
+	 */
+	private function readExport(IOutput $output): ?array {
+		$exportJson = $this->exportJson(output: $output);
+		if ($exportJson === null) {
+			return null;
+		}
+
+		$export = json_decode($exportJson, true);
+		if (is_array($export) === false) {
+			$output->warning('shillinq PVM export is not valid JSON — skipping ingest.');
+			return null;
+		}
+
+		return $export;
+	}//end readExport()
+
+	/**
+	 * The export JSON from app-config, or null (with the reason told to the output) without OpenRegister or an export.
+	 *
+	 * @param IOutput $output The output interface.
+	 *
+	 * @return string|null The JSON.
+	 */
+	private function exportJson(IOutput $output): ?string {
+		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
+			$output->warning('OpenRegister not installed — skipping PVM ingest.');
+			return null;
+		}
+
+		$exportJson = $this->appConfig->getValueString(AppIdentity::APP_ID, 'shillinq_pvm_export', '');
+		if ($exportJson === '') {
+			$output->info('No shillinq PVM export found in app-config — skipping ingest (no-op).');
+			return null;
+		}
+
+		return $exportJson;
+	}//end exportJson()
+
+	/**
+	 * Persist the FK maps so shillinq can pick them up.
+	 *
+	 * @param array{products: array<string,string>, vendors: array<string,string>} $maps The FK maps.
+	 *
+	 * @return void
+	 */
+	private function persistMaps(array $maps): void {
+		$this->appConfig->setValueString(AppIdentity::APP_ID, 'shillinq_pvm_product_map', json_encode($maps['products']));
+		$this->appConfig->setValueString(AppIdentity::APP_ID, 'shillinq_pvm_vendor_map', json_encode($maps['vendors']));
+	}//end persistMaps()
 
 	/**
 	 * Perform the full ingest of the shillinq export.
@@ -348,7 +383,7 @@ class IngestProductVendorMaster implements IRepairStep {
 
 		// Match on sku first, then barcode.
 		$lookup = ['register' => $registerId, 'schema' => $schemaId, 'product' => $shillinqProduct];
-		$existing = $this->findProductBySku(objectService: $objectService, lookup: $lookup);
+		$existing = (new VendorMasterLookup(objectService: $objectService))->productBySku(lookup: $lookup);
 
 		$lookup['objectService'] = $objectService;
 		if ($existing !== null) {
@@ -583,34 +618,6 @@ class IngestProductVendorMaster implements IRepairStep {
 	}//end storeSupplier()
 
 	/**
-	 * The supplier already stored for a contactsUid, if any.
-	 *
-	 * @param SupplierTarget $target      The supplier store.
-	 * @param string         $contactsUid The vendor's contactsUid.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function existingSupplier(SupplierTarget $target, string $contactsUid): ?array {
-		$results = $target->objectService->findAll(
-			config: [
-				'filters' => [
-					'contactsUid' => $contactsUid,
-					'register' => $target->registerId,
-					'schema' => $target->schemaId,
-				],
-				'limit' => 1,
-				'offset' => 0,
-			]
-		);
-
-		if (empty($results) === true) {
-			return null;
-		}
-
-		return self::rowArray(row: reset($results));
-	}//end existingSupplier()
-
-	/**
 	 * Log a failed vendor ingest.
 	 *
 	 * @param array<string,mixed> $vendor The exported vendor.
@@ -642,7 +649,7 @@ class IngestProductVendorMaster implements IRepairStep {
 	private function upsertSupplier(SupplierTarget $target, SourceRecordLink $link): void {
 		$objectService = $target->objectService;
 		$shillinqVendor = $link->rawAttributes;
-		$existingSupplier = $this->existingSupplier(target: $target, contactsUid: $link->masterEntity);
+		$existingSupplier = (new VendorMasterLookup(objectService: $target->objectService))->supplier(target: $target, contactsUid: $link->masterEntity);
 		if ($existingSupplier !== null) {
 			// Fill-only: only write commercial fields that are currently empty.
 			$updates = $this->buildSupplierFillPayload(existing: $existingSupplier, shillinqSource: $shillinqVendor);
@@ -706,60 +713,4 @@ class IngestProductVendorMaster implements IRepairStep {
 			);
 		}//end try
 	}//end writeSourceRecord()
-
-	/**
-	 * Find an existing pipelinq product by sku, then by barcode.
-	 *
-	 * @param mixed                                                              $objectService The OR ObjectService.
-	 * @param array{register: string, schema: string, product: array<string, mixed>} $lookup        Where to look, and the shillinq product to match.
-	 *
-	 * @return array<string,mixed>|null The first matching product, or null.
-	 */
-	private function findProductBySku(mixed $objectService, array $lookup): ?array {
-		$product = $lookup['product'];
-		$keys = ['sku' => (string)($product['sku'] ?? ''), 'barcode' => (string)($product['barcode'] ?? '')];
-		foreach (array_filter($keys) as $field => $value) {
-			$found = $this->firstProduct(
-				objectService: $objectService,
-				filters: [$field => $value, 'register' => $lookup['register'], 'schema' => $lookup['schema']]
-			);
-			if ($found !== null) {
-				return $found;
-			}
-		}
-
-		return null;
-	}//end findProductBySku()
-
-	/**
-	 * The first product a filter set finds, as an array.
-	 *
-	 * @param mixed                $objectService The OR ObjectService.
-	 * @param array<string, mixed> $filters       The findAll filters.
-	 *
-	 * @return array<string,mixed>|null The first product, or null when none matches.
-	 */
-	private function firstProduct(mixed $objectService, array $filters): ?array {
-		$results = $objectService->findAll(config: ['filters' => $filters, 'limit' => 1, 'offset' => 0]);
-		if (empty($results) === true) {
-			return null;
-		}
-
-		return self::rowArray(row: reset($results));
-	}//end firstProduct()
-
-	/**
-	 * A found row as an array: serialised when it is an entity, cast otherwise.
-	 *
-	 * @param mixed $row The row.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private static function rowArray(mixed $row): array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			return $row->jsonSerialize();
-		}
-
-		return (array)$row;
-	}//end rowArray()
 }//end class

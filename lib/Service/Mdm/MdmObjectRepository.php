@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\MdmObjectRepositoryInterface;
+use OCA\Pipelinq\Util\RowsOrEmpty;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -56,6 +57,8 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-06-14-master-data-management/specs.md#REQ-MDM-001
  */
 class MdmObjectRepository implements MdmObjectRepositoryInterface {
+	use RowsOrEmpty;
+
 	/**
 	 * App-config key holding the Pipelinq register id.
 	 *
@@ -172,24 +175,13 @@ class MdmObjectRepository implements MdmObjectRepositoryInterface {
 			'schema' => $this->schema(schemaSlug: $schemaSlug),
 		];
 
-		try {
-			$results = $this->objectService()->findAll(
+		return $this->rowsOrEmpty(
+			fetch: fn () => $this->objectService()->findAll(
 				config: ['filters' => array_merge($baseFilters, $filters)]
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq MDM: findAll failed',
-				['schema' => $schemaSlug, 'exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		$objects = [];
-		foreach (($results ?? []) as $result) {
-			$objects[] = $this->toArray(object: $result);
-		}
-
-		return $objects;
+			),
+			failure: 'Pipelinq MDM: findAll failed',
+			context: ['schema' => $schemaSlug]
+		);
 	}//end findAll()
 
 	/**

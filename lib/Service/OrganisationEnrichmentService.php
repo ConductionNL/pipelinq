@@ -286,13 +286,7 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 	private function lookUp(array $client): ?array {
 		$kvkNumber = trim((string)($client['kvkNumber'] ?? ''));
 		if ($kvkNumber !== '') {
-			foreach ($this->kvk->companyByNumber(kvkNumber: $kvkNumber) as $row) {
-				if ((string)($row['kvkNummer'] ?? '') === $kvkNumber) {
-					return $row;
-				}
-			}
-
-			return null;
+			return $this->lookUpByNumber(kvkNumber: $kvkNumber);
 		}
 
 		$name = trim((string)($client['name'] ?? ''));
@@ -300,6 +294,34 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 			return null;
 		}
 
+		return $this->lookUpByName(name: $name);
+	}//end lookUp()
+
+	/**
+	 * The KVK row whose number is exactly the given one, or null.
+	 *
+	 * @param string $kvkNumber The KVK number.
+	 *
+	 * @return array<string, mixed>|null The row.
+	 */
+	private function lookUpByNumber(string $kvkNumber): ?array {
+		foreach ($this->kvk->companyByNumber(kvkNumber: $kvkNumber) as $row) {
+			if ((string)($row['kvkNummer'] ?? '') === $kvkNumber) {
+				return $row;
+			}
+		}
+
+		return null;
+	}//end lookUpByNumber()
+
+	/**
+	 * The KVK row whose name equals the given one (case-insensitive), or null.
+	 *
+	 * @param string $name The company name.
+	 *
+	 * @return array<string, mixed>|null The row.
+	 */
+	private function lookUpByName(string $name): ?array {
 		foreach ($this->kvk->searchByName(name: $name) as $row) {
 			if (mb_strtolower(trim((string)($row['naam'] ?? ''))) === mb_strtolower($name)) {
 				return $row;
@@ -307,7 +329,7 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 		}
 
 		return null;
-	}//end lookUp()
+	}//end lookUpByName()
 
 	/**
 	 * A client by id, as the caller may read it, or null.

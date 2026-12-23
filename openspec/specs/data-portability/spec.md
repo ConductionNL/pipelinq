@@ -35,6 +35,7 @@ An administrator SHALL be able to start "Export all data" from the BI export pag
 - THEN `manifest.json` lists client 1,200 and lead 340, and the 90 files are present under their object identifiers
 
 #### Scenario: A user who is not an administrator
+@e2e exclude covered by FullExportControllerTest::testANonAdministratorIsRefused (phpunit) and tests/vitest/fullExportSection.spec.js 'stays hidden for anyone the server refuses' (vitest): a non-administrator starting the full export gets 403 with nothing queued, and the section with Export all data is not rendered once the server refuses the state read; forcing the section visible or answering 200 fails them.
 - GIVEN a user without administrator rights
 - WHEN they open the BI export page
 - THEN there is no Export all data action, and the API refuses the request with 403

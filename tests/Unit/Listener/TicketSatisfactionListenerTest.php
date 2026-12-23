@@ -110,6 +110,23 @@ class TicketSatisfactionListenerTest extends TestCase {
 		$this->assertSame([], $this->deferral->entries);
 	}//end testAResponseWithoutARatingOrRecordOrOutOfScaleIsLeftAlone()
 
+	/**
+	 * The scale is 1 to 5 with both ends included; below 1, above 5 or a blank record is left alone.
+	 *
+	 * @return void
+	 */
+	public function testTheRatingScaleIncludesBothEnds(): void {
+		$listener = $this->listener();
+		$listener->handle(new ObjectCreatedEvent($this->entity(['linkedEntityId' => 't-1', 'averageRating' => 1])));
+		$listener->handle(new ObjectCreatedEvent($this->entity(['linkedEntityId' => 't-2', 'averageRating' => 5])));
+		$listener->handle(new ObjectCreatedEvent($this->entity(['linkedEntityId' => 't-3', 'averageRating' => 0.9])));
+		$listener->handle(new ObjectCreatedEvent($this->entity(['linkedEntityId' => 't-4', 'averageRating' => 5.1])));
+		$listener->handle(new ObjectCreatedEvent($this->entity(['linkedEntityId' => '  ', 'averageRating' => 3])));
+
+		$this->assertSame(['t-1', 't-2'], array_column($this->deferral->entries, 'uuid'));
+		$this->assertSame([1.0, 5.0], array_column($this->deferral->entries, 'rating'));
+	}//end testTheRatingScaleIncludesBothEnds()
+
 	public function testTheDeferredWorkWritesTheRatingOnTheTicket(): void {
 		$listener     = $this->listener();
 		$this->stored = $this->entity(['title' => 'Login werkt niet'], 'sch-ticket');

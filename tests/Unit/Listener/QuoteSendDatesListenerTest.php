@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Pipelinq\Listener\QuoteSendDatesListener
  * @uses   \OCA\Pipelinq\Service\Quote\QuoteSettings
+ * @uses   \OCA\Pipelinq\Listener\ObjectSave
  */
 class QuoteSendDatesListenerTest extends TestCase {
 

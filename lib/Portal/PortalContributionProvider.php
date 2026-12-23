@@ -295,6 +295,9 @@ class PortalContributionProvider {
 	 * @return array<string, mixed> The client manifest.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalOrganisationPages is a stateless
+	 *  declaration builder over constants; there is nothing to inject.
 	 */
 	private function clientContribution(): array {
 		return [
@@ -308,7 +311,7 @@ class PortalContributionProvider {
 			// refuse that write. The organisation's pages follow, unchanged.
 			'pages' => [
 				...$this->ownTicketPages(),
-				...$this->organisationPages(),
+				...PortalOrganisationPages::pages(),
 				$this->questionsPage(),
 			],
 			// A declared rule key, not a change rule: pipelinq writes the
@@ -460,68 +463,6 @@ class PortalContributionProvider {
 			],
 		];
 	}//end createComplaintAction()
-
-	/**
-	 * The organisation's own pages: requests, complaints, contracts and contactmomenten.
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function organisationPages(): array {
-		return [
-			[
-				'id' => 'organisationRequests',
-				'label' => 'Verzoeken van je organisatie',
-				'group' => self::GROUP_ORGANISATION,
-				'icon' => 'OfficeBuilding',
-				'blocks' => [
-					[
-						'type' => 'richText',
-						'markdown' => 'Dien een verzoek in namens je organisatie of bekijk de status van haar lopende verzoeken.',
-					],
-					['type' => 'action', 'action' => 'createRequest'],
-					['type' => 'collection', 'collection' => 'clientRequests'],
-					// One ticket opened from the table (board conduction/PtTicket):
-					// the card waits quietly until a row is chosen.
-					['type' => 'detail', 'collection' => 'clientRequests'],
-					// The conversation on the opened ticket, with the reply
-					// form above it (board conduction/PtTicket).
-					[
-						'type' => 'messages',
-						'collection' => 'clientRequests',
-						'askAction' => PortalTicketReply::ID,
-						'askLabel' => 'Reageren',
-					],
-				],
-			],
-			[
-				'id' => 'organisationComplaints',
-				'label' => 'Klachten van je organisatie',
-				'group' => self::GROUP_ORGANISATION,
-				'icon' => 'AlertCircle',
-				'blocks' => [
-					['type' => 'action', 'action' => 'createComplaint'],
-					['type' => 'collection', 'collection' => 'clientComplaints'],
-				],
-			],
-			[
-				'id' => 'contracts',
-				'label' => 'Contracten',
-				'group' => self::GROUP_ORGANISATION,
-				'icon' => 'FileDocument',
-				'blocks' => [
-					['type' => 'collection', 'collection' => 'clientContracts'],
-				],
-			],
-			[
-				'id' => 'contactmoments',
-				'label' => 'Contactmomenten',
-				'group' => self::GROUP_ORGANISATION,
-				'icon' => 'Phone',
-				'blocks' => [
-					['type' => 'collection', 'collection' => 'clientContactmoments'],
-				],
-			],
-		];
-	}//end organisationPages()
 
 	/**
 	 * Manifest for the `customer` audience (B2C).

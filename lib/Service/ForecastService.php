@@ -207,13 +207,25 @@ class ForecastService implements ForecastServiceInterface {
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-007-01, REQ-FRC-007-02
 	 */
 	public function computeAccuracyScore(?float $weekOneCommit, ?float $actualClosedWon, bool $periodClosed): ?float {
-		if ($periodClosed === false || $weekOneCommit === null || $actualClosedWon === null || $actualClosedWon === 0.0) {
+		if ($periodClosed === false || $this->isScorable(weekOneCommit: $weekOneCommit, actualClosedWon: $actualClosedWon) === false) {
 			return null;
 		}
 
 		$score = 1.0 - (abs($weekOneCommit - $actualClosedWon) / $actualClosedWon);
 		return round($score, 4);
 	}//end computeAccuracyScore()
+
+	/**
+	 * Whether both inputs exist and the actual total is non-zero.
+	 *
+	 * @param float|null $weekOneCommit   The week-1 commit snapshot.
+	 * @param float|null $actualClosedWon The actual closed_won total.
+	 *
+	 * @return bool True when an accuracy score can be computed.
+	 */
+	private function isScorable(?float $weekOneCommit, ?float $actualClosedWon): bool {
+		return ($weekOneCommit !== null && $actualClosedWon !== null && $actualClosedWon !== 0.0);
+	}//end isScorable()
 
 	/**
 	 * Average a set of accuracy scores (e.g. team = average of rep accuracies).

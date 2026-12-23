@@ -107,14 +107,17 @@ The system MUST enforce allowed status transitions as defined in the transition 
 #### Scenario: Valid transition from new to in_progress
 - **WHEN** user changes a request's status from `new` to `in_progress`
 - **THEN** the system MUST update the status
+@e2e exclude covered by TicketLifecycleMatchesSpecTest::testTheTableTransitionsOfARequestInProgressStay (phpunit): the composed ticket lifecycle holds a transition from new to in_progress, so OpenRegister accepts the change
 
 #### Scenario: Valid transition from in_progress to completed
 - **WHEN** user changes a request's status from `in_progress` to `completed`
 - **THEN** the system MUST update the status to `completed` (terminal)
+@e2e exclude covered by TicketLifecycleMatchesSpecTest::testTheTableTransitionsOfARequestInProgressStay and ::testTerminalStatusesLeadNowhere (phpunit): in_progress to completed is a lifecycle transition and completed is in no transition's from list (terminal)
 
 #### Scenario: Valid transition from in_progress to rejected
 - **WHEN** user changes a request's status from `in_progress` to `rejected`
 - **THEN** the system MUST update the status to `rejected` (terminal)
+@e2e exclude covered by TicketLifecycleMatchesSpecTest::testTheTableTransitionsOfARequestInProgressStay and ::testTerminalStatusesLeadNowhere (phpunit): in_progress to rejected is a lifecycle transition and rejected is in no transition's from list (terminal)
 
 #### Scenario: Invalid transition new to converted
 @e2e exclude covered by TicketLifecycleMatchesSpecTest::testANewRequestDoesNotConvertToACase (phpunit): the composed ticket lifecycle has no transition from new to converted, so OpenRegister refuses it.
@@ -838,6 +841,7 @@ The Termijn card on a request MUST offer "Termijn instellen" to a user who may u
 #### Scenario: A reader cannot set the term
 - GIVEN a user who may read but not update the ticket
 - THEN the Termijn card shows no "Termijn instellen"
+@e2e exclude covered by tests/vitest/ticketSideCardsBoard.spec.js 'offers Termijn instellen to whoever may update the ticket, patching slaDeadline through OpenRegister' (vitest): the Termijn instellen action carries requires 'update', so the card renders it only for a user with update rights on the ticket
 
 ### Requirement: A request can be linked to an existing case
 
@@ -900,6 +904,7 @@ The request form MUST offer the tenant's active `ticketCategory` objects as a se
 - WHEN the handler edits the ticket
 - THEN Categorie shows `oud-onderwerp` selected
 - AND saving keeps it
+@e2e exclude covered by tests/vitest/requestCategoryVocabulary.spec.js 'shows a stored category outside the list as selected' (vitest): a request stored with oud-onderwerp opens with oud-onderwerp selected in Categorie and saving emits category oud-onderwerp
 
 ### Requirement: The new request dialog finds the client or looks them up
 

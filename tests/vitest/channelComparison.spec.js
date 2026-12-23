@@ -73,6 +73,22 @@ describe('channel comparison rows (board PqChannelAnalysis)', () => {
 		})
 	})
 
+	it('shows zeros, 0:00 and green for a channel the endpoint sent no figures for', () => {
+		const [row] = comparisonRows({ post: {} }, format)
+		expect(row).toMatchObject({
+			channel: 'post',
+			total: 0,
+			share: 0,
+			shareText: '0%',
+			shifted: false,
+			fcrRate: 0,
+			avgHandlingTime: '0:00',
+			avgHandlingSeconds: 0,
+			slaCompliance: 0,
+			slaStatus: 'green',
+		})
+	})
+
 	it('marks a share that moved more than 5 points and words it with the old share', () => {
 		const rows = comparisonRows(perChannel, format)
 		const balie = rows.find((row) => row.channel === 'balie')

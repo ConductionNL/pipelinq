@@ -62,6 +62,7 @@ The system MUST allow adding, editing, and removing line items on a draft or par
 - AND `taxAmount` and `lineTotal` MUST be computed immediately
 
 #### Scenario: Add a free-text line item (no catalog product)
+@e2e exclude covered by tests/vitest/posLineItemRow.spec.js 'a free-text line without a product emits its own description and no product' (vitest): a line row with no product picked emits the typed description, quantity and unit price with product null; PosTransactionServiceTest::testAFreeTextLineKeepsItsChosenRateAndDefaultsTo21 (phpunit) shows the server prices such a line.
 
 - GIVEN the product picker is empty / cleared
 - WHEN the cashier types a free-text description and enters quantity and unit price

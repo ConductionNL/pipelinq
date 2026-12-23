@@ -204,6 +204,17 @@ class PartyRelationshipReader {
 			return [];
 		}
 
+		return $this->arrayRows(found: $found);
+	}//end rows()
+
+	/**
+	 * The array rows of an object listing, JSON-serialisable objects turned into arrays.
+	 *
+	 * @param iterable<mixed> $found The listing.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function arrayRows(iterable $found): array {
 		$rows = [];
 		foreach ($found as $row) {
 			if ($row instanceof JsonSerializable) {
@@ -216,5 +227,5 @@ class PartyRelationshipReader {
 		}
 
 		return $rows;
-	}//end rows()
+	}//end arrayRows()
 }//end class

@@ -95,8 +95,11 @@ trait PortalClientCollections {
 		'reporterName'    => ['label' => 'Gemeld door'],
 		'description'     => ['label' => 'Omschrijving'],
 		'firstResponseAt' => ['label' => 'Eerste antwoord', 'format' => 'date'],
+		'resolvedAt'      => ['label' => 'Opgelost', 'format' => 'date'],
 		'customerMessage' => ['label' => 'Bericht aan de klant'],
 		'followerNames'   => ['label' => 'Volgers'],
+		// The app with its installed version (TicketRelationsListener, board conduction/PtTicket 'App').
+		'appName'         => ['label' => 'App'],
 		// Rows of a title over one line (portaliq detail-link-rows); the portal routes each kind.
 		'relations'       => ['label' => 'Hoort bij', 'format' => 'links'],
 	];
@@ -108,6 +111,8 @@ trait PortalClientCollections {
 		'reference',
 		'title',
 		'category',
+		// The app with its installed version (board conduction/PtTicket 'App'); a portal shows it in place of the category.
+		'appName',
 		'priority',
 		'status',
 		'handlerName',
@@ -200,12 +205,17 @@ trait PortalClientCollections {
 		'agreement',
 		// When the organisation first answered (client-request-first-response); a moment, no actor.
 		'firstResponseAt',
+		// When the ticket was resolved (TicketResolvedAtListener); a moment, no actor. The portal
+		// measures the agreed resolution times with it (board conduction/PtTickets 'Oplossing P1').
+		'resolvedAt',
 		// The customer's own 1-5 rating from the survey about this ticket (client-request-satisfaction).
 		'satisfaction',
 		// The names of the client's contacts who follow the ticket (client-request-followers); contact UUIDs and `followers` stay back.
 		'followerNames',
 		// What the ticket belongs to, as words (client-request-relations); `environment` and `contract` stay back.
 		'relations',
+		// The app the ticket is about with its installed version, as words (client-request-relations).
+		'appName',
 		// When the ticket last changed (board conduction/PtTickets 'Laatste update'); portaliq keeps only
 		// this member of the envelope beside the identifiers, owner and organisation stay back.
 		'@self.updated',

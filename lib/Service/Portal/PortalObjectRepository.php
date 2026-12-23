@@ -53,6 +53,7 @@ use OCA\Pipelinq\Kernel\Contracts\PortalObjectRepositoryInterface;
 use OCA\Pipelinq\Service\SettingsLoadService;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\NullableRowIdOf;
+use OCA\Pipelinq\Util\RowsOrEmpty;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -71,6 +72,7 @@ use RuntimeException;
  */
 class PortalObjectRepository implements PortalObjectRepositoryInterface {
 	use CastingPayloadToArray;
+	use RowsOrEmpty;
 	use NullableRowIdOf {
 		idOf as public;
 	}
@@ -215,26 +217,15 @@ class PortalObjectRepository implements PortalObjectRepositoryInterface {
 			'schema' => $this->schemaId(schemaSlug: $schemaSlug),
 		];
 
-		try {
-			$results = $this->objectService()->findAll(
+		return $this->rowsOrEmpty(
+			fetch: fn () => $this->objectService()->findAll(
 				config: ['filters' => array_merge($base, $filters)],
 				_rbac: false,
 				_multitenancy: false
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq portal: findAll failed',
-				['schema' => $schemaSlug, 'exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		$objects = [];
-		foreach (($results ?? []) as $result) {
-			$objects[] = $this->toArray(object: $result);
-		}
-
-		return $objects;
+			),
+			failure: 'Pipelinq portal: findAll failed',
+			context: ['schema' => $schemaSlug]
+		);
 	}//end findAll()
 
 	/**

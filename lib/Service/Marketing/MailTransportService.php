@@ -36,14 +36,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\ArticleService;
 use OCA\Pipelinq\Service\ConnectorSourceRegister;
-use OCA\Pipelinq\Service\Marketing\Transport\ConnectorSourceTransport;
+use OCA\Pipelinq\Service\Marketing\Transport\ConnectorSourceRateLimit;
 use OCA\Pipelinq\Service\Marketing\Transport\InstanceMailerTransport;
-use OCA\Pipelinq\Service\Marketing\Transport\MailAccountTransport;
 use OCA\Pipelinq\Service\Marketing\Transport\MailAddressing;
 use OCA\Pipelinq\Service\Marketing\Transport\MailContent;
 use OCA\Pipelinq\Service\Marketing\Transport\RenderedMail;
-use OCA\Pipelinq\Service\Marketing\Transport\SendResult;
-use OCA\Pipelinq\Service\UnsubscribeMail;
+use OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher;
 use OCA\Pipelinq\Service\Support\CastSerialisedToArray;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
 use OCA\Pipelinq\Service\Support\ConfiguredMailTransportSchemaSlug;
@@ -123,6 +121,13 @@ class MailTransportService {
 	private array $resolvedArticles = [];
 
 	/**
+	 * Picks a transport's adapter and sends through it.
+	 *
+	 * @var TransportDispatcher
+	 */
+	private TransportDispatcher $dispatcher;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container DI container.
@@ -144,26 +149,8 @@ class MailTransportService {
 		private PhysicalAddressRenderer $addressRenderer,
 		private RecipientNameReader $recipientNames,
 	) {
+		$this->dispatcher = new TransportDispatcher(container: $container, mailer: $mailer, connectorRegister: $connectorRegister, logger: $logger);
 	}//end __construct()
-
-	/**
-	 * The helper that sets List-Unsubscribe through OpenRegister, or null.
-	 *
-	 * @return UnsubscribeMail|null The helper.
-	 */
-	private function unsubscribeMail(): ?UnsubscribeMail {
-		try {
-			$helper = $this->container->get(UnsubscribeMail::class);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if ($helper instanceof UnsubscribeMail) {
-			return $helper;
-		}
-
-		return null;
-	}//end unsubscribeMail()
 
 	/**
 	 * Resolve the `mailTransport` a Blast sends through.
@@ -256,7 +243,7 @@ class MailTransportService {
 		}
 
 		$mail = $this->buildRenderedMail(template: $template, delivery: $delivery);
-		$result = $this->dispatchToAdapter(mail: $mail, transport: $transport);
+		$result = $this->dispatcher->send(mail: $mail, transport: $transport);
 		if ($result->accepted === false) {
 			$this->logger->warning(
 				'MailTransportService.sendOneDelivery: transport rejected the delivery',
@@ -298,7 +285,86 @@ class MailTransportService {
 	 * @spec openspec/changes/clients-preferred-name/specs/client-preferred-name/spec.md#requirement-the-preferred-name-is-used-where-a-person-is-addressed-req-cpn-002
 	 */
 	private function buildRenderedMail(array $template, array $delivery): RenderedMail {
-		$tokens = [
+		return new RenderedMail(
+			addressing: new MailAddressing(
+				fromEmail: (string)($template['senderEmail'] ?? ''),
+				fromName: (string)($template['senderName'] ?? ''),
+				replyTo: (string)($template['replyTo'] ?? ''),
+				toEmail: (string)($delivery['email'] ?? ''),
+			),
+			content: $this->contentFor(template: $template, delivery: $delivery),
+			headers: $this->unsubscribeHeaders(delivery: $delivery),
+			deliveryId: $this->extractId(payload: $delivery),
+		);
+	}//end buildRenderedMail()
+
+	/**
+	 * The subject and the HTML and text bodies of one delivery, tokens filled in.
+	 *
+	 * @param array<string, mixed> $template CampaignTemplate row.
+	 * @param array<string, mixed> $delivery BlastDelivery row.
+	 *
+	 * @return MailContent
+	 */
+	private function contentFor(array $template, array $delivery): MailContent {
+		$tokens = $this->tokensFor(delivery: $delivery);
+		$html   = $this->htmlBody(template: $template, tokens: $tokens);
+		if ($this->firstPartyTrackingEnabled() === true) {
+			$html = $this->injectTrackingLinks(html: $html, blastDeliveryId: $this->extractId(payload: $delivery));
+		}
+
+		return new MailContent(
+			subject: strtr((string)($template['subject'] ?? ''), $tokens),
+			html: $html,
+			text: $this->textBody(template: $template, tokens: $tokens),
+		);
+	}//end contentFor()
+
+	/**
+	 * The HTML body of a template: articles expanded, tokens filled in (a name is a person's
+	 * own text, so it is escaped where it lands in HTML) and the sender's physical address
+	 * (CAN-SPAM) set in at its token or at the end, as the preview shows it.
+	 *
+	 * @param array<string, mixed>  $template CampaignTemplate row.
+	 * @param array<string, string> $tokens   The delivery's merge tokens.
+	 *
+	 * @return string
+	 */
+	private function htmlBody(array $template, array $tokens): string {
+		$tokens['{{preferredName}}'] = htmlspecialchars($tokens['{{preferredName}}'], (ENT_QUOTES | ENT_HTML5), 'UTF-8');
+
+		return $this->addressRenderer->render(
+			body: strtr($this->expandArticles(template: $template, format: ArticleService::FORMAT_HTML), $tokens),
+			footerOverride: (string)($template['footerOverride'] ?? ''),
+			format: ArticleService::FORMAT_HTML,
+		);
+	}//end htmlBody()
+
+	/**
+	 * The plain-text body of a template, the same way as the HTML body but without escaping.
+	 *
+	 * @param array<string, mixed>  $template CampaignTemplate row.
+	 * @param array<string, string> $tokens   The delivery's merge tokens.
+	 *
+	 * @return string
+	 */
+	private function textBody(array $template, array $tokens): string {
+		return $this->addressRenderer->render(
+			body: strtr($this->expandArticles(template: $template, format: ArticleService::FORMAT_TEXT), $tokens),
+			footerOverride: (string)($template['footerOverride'] ?? ''),
+			format: ArticleService::FORMAT_TEXT,
+		);
+	}//end textBody()
+
+	/**
+	 * The merge tokens of one delivery.
+	 *
+	 * @param array<string, mixed> $delivery BlastDelivery row.
+	 *
+	 * @return array<string, string>
+	 */
+	private function tokensFor(array $delivery): array {
+		return [
 			'{{email}}' => (string)($delivery['email'] ?? ''),
 			'{{contactId}}' => (string)($delivery['contactId'] ?? ''),
 			// A mailing-list send always carries a per-membership
@@ -314,54 +380,27 @@ class MailTransportService {
 				recipientId: (string)($delivery['contactId'] ?? '')
 			),
 		];
-		// A name is a person's own text: it is escaped where it lands in HTML.
-		$htmlTokens = $tokens;
-		$htmlTokens['{{preferredName}}'] = htmlspecialchars($tokens['{{preferredName}}'], (ENT_QUOTES | ENT_HTML5), 'UTF-8');
+	}//end tokensFor()
 
-		// RFC 8058: the same link as List-Unsubscribe, one-click by POST. Both
-		// pipelinq's list link and integriq's link take that POST.
-		$headers = [];
+	/**
+	 * The RFC 8058 unsubscribe headers: the same link as List-Unsubscribe, one-click by POST.
+	 * Both pipelinq's list link and integriq's link take that POST.
+	 *
+	 * @param array<string, mixed> $delivery BlastDelivery row.
+	 *
+	 * @return array<string, string>
+	 */
+	private function unsubscribeHeaders(array $delivery): array {
 		$unsubscribeUrl = trim((string)($delivery['unsubscribeUrl'] ?? ''));
-		if ($unsubscribeUrl !== '') {
-			$headers = [
-				InstanceMailerTransport::HEADER_UNSUBSCRIBE => '<'.$unsubscribeUrl.'>',
-				InstanceMailerTransport::HEADER_UNSUBSCRIBE_POST => InstanceMailerTransport::ONE_CLICK,
-			];
+		if ($unsubscribeUrl === '') {
+			return [];
 		}
 
-		// The sender's physical address (CAN-SPAM) goes in at its token, or at
-		// the end, the same way the template preview shows it.
-		$footer = (string)($template['footerOverride'] ?? '');
-		$html = $this->addressRenderer->render(
-			body: strtr($this->expandArticles(template: $template, format: ArticleService::FORMAT_HTML), $htmlTokens),
-			footerOverride: $footer,
-			format: ArticleService::FORMAT_HTML,
-		);
-		$deliveryId = $this->extractId(payload: $delivery);
-		if ($this->firstPartyTrackingEnabled() === true) {
-			$html = $this->injectTrackingLinks(html: $html, blastDeliveryId: $deliveryId);
-		}
-
-		return new RenderedMail(
-			addressing: new MailAddressing(
-				fromEmail: (string)($template['senderEmail'] ?? ''),
-				fromName: (string)($template['senderName'] ?? ''),
-				replyTo: (string)($template['replyTo'] ?? ''),
-				toEmail: (string)($delivery['email'] ?? ''),
-			),
-			content: new MailContent(
-				subject: strtr((string)($template['subject'] ?? ''), $tokens),
-				html: $html,
-				text: $this->addressRenderer->render(
-					body: strtr($this->expandArticles(template: $template, format: ArticleService::FORMAT_TEXT), $tokens),
-					footerOverride: $footer,
-					format: ArticleService::FORMAT_TEXT,
-				),
-			),
-			headers: $headers,
-			deliveryId: $deliveryId,
-		);
-	}//end buildRenderedMail()
+		return [
+			InstanceMailerTransport::HEADER_UNSUBSCRIBE => '<'.$unsubscribeUrl.'>',
+			InstanceMailerTransport::HEADER_UNSUBSCRIBE_POST => InstanceMailerTransport::ONE_CLICK,
+		];
+	}//end unsubscribeHeaders()
 
 	/**
 	 * Expand a template's `{{articles}}` marker for one body format.
@@ -422,50 +461,6 @@ class MailTransportService {
 
 		return $this->resolvedArticles[$key];
 	}//end resolveTemplateArticles()
-
-	/**
-	 * Pick the adapter matching `transport.kind` and send.
-	 *
-	 * @param RenderedMail $mail The rendered mail.
-	 * @param array<string, mixed> $transport Resolved transport row.
-	 *
-	 * @return SendResult
-	 */
-	private function dispatchToAdapter(RenderedMail $mail, array $transport): SendResult {
-		$kind = (string)($transport['kind'] ?? '');
-		try {
-			$adapter = match ($kind) {
-				'instance' => new InstanceMailerTransport(mailer: $this->mailer, logger: $this->logger, unsubscribeMail: $this->unsubscribeMail()),
-				'mailAccount' => new MailAccountTransport(
-					container: $this->container,
-					logger: $this->logger,
-					mailAccountRef: (string)($transport['mailAccountRef'] ?? ''),
-					mailAccountUserId: (string)($transport['mailAccountUserId'] ?? ''),
-				),
-				'provider' => new ConnectorSourceTransport(
-					container: $this->container,
-					logger: $this->logger,
-					connectorRegister: $this->connectorRegister,
-					connectorSourceId: (string)($transport['connectorSourceId'] ?? ''),
-					provider: (string)($transport['provider'] ?? ''),
-				),
-				default => null,
-			};
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'MailTransportService.dispatchToAdapter: adapter construction failed',
-				['kind' => $kind, 'exception' => $e->getMessage()]
-			);
-			return new SendResult(accepted: false, error: 'adapter-construction-failed');
-		}
-
-		if ($adapter === null) {
-			$this->logger->error('MailTransportService.dispatchToAdapter: unknown transport kind', ['kind' => $kind]);
-			return new SendResult(accepted: false, error: 'unknown-transport-kind');
-		}
-
-		return $adapter->send(mail: $mail);
-	}//end dispatchToAdapter()
 
 	/**
 	 * Whether first-party open/click tracking is enabled.
@@ -714,22 +709,6 @@ class MailTransportService {
 	 * @return int|null Rate limit (messages/second), or null when unset/unresolvable.
 	 */
 	private function readSourceRateLimit(string $connectorSourceId): ?int {
-		$source = $this->readConnectorSource(connectorSourceId: $connectorSourceId);
-		if ($source === null) {
-			return null;
-		}
-
-		return $this->rateLimitOf(source: $source);
-	}//end readSourceRateLimit()
-
-	/**
-	 * Read a `provider`-kind transport's OpenConnector source as an array.
-	 *
-	 * @param string $connectorSourceId The source id.
-	 *
-	 * @return array<string, mixed>|null The source, or null when it cannot be read.
-	 */
-	private function readConnectorSource(string $connectorSourceId): ?array {
 		if ($connectorSourceId === '') {
 			return null;
 		}
@@ -739,80 +718,9 @@ class MailTransportService {
 			return null;
 		}
 
-		$source = $this->findConnectorSource(objectService: $objectService, connectorSourceId: $connectorSourceId);
-		if ($source === null) {
-			return null;
-		}
-
-		return $this->toArray(value: $source);
-	}//end readConnectorSource()
-
-	/**
-	 * Find a connector source in the register the connector declares, or null.
-	 *
-	 * @param object $objectService     The OpenRegister ObjectService.
-	 * @param string $connectorSourceId The source id.
-	 *
-	 * @return mixed The source entity, or null.
-	 */
-	private function findConnectorSource(object $objectService, string $connectorSourceId): mixed {
-		// The register is asked for, never assumed. A null here means the sender
-		// falls back to DEFAULT_RATE_LIMIT_PER_SECOND, which is exactly what an
-		// unread source used to produce silently: reading with a slug this instance
-		// does not carry returns no source and no declared limit, and a blast then
-		// sends at 100/s against a provider that may allow far less.
-		// ConnectorSourceRegister writes the warning that says so.
-		$registerSlug = $this->connectorRegister->slugOrNull(
-			operation: 'MailTransportService.readSourceRateLimit',
-			sourceId: $connectorSourceId
-		);
-		if ($registerSlug === null) {
-			return null;
-		}
-
-		try {
-			return $objectService->find(
-				id: $connectorSourceId,
-				options: new ObjectFindOptions(register: $registerSlug, schema: ConnectorSourceRegister::SOURCE_SCHEMA)
-			);
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end findConnectorSource()
-
-	/**
-	 * The per-second rate a source declares: its limit spread over its window.
-	 *
-	 * A non-positive or unreadable window counts as one second, and the rate
-	 * never drops below 1.
-	 *
-	 * @param array<string, mixed> $source The OpenConnector source.
-	 *
-	 * @return int|null Rate limit (messages/second), or null when no positive limit is declared.
-	 */
-	private function rateLimitOf(array $source): ?int {
-		$limitValue = ($source['rateLimitLimit'] ?? null);
-		if ($limitValue === null || is_numeric($limitValue) === false) {
-			return null;
-		}
-
-		$limit = (int)$limitValue;
-		if ($limit <= 0) {
-			return null;
-		}
-
-		$windowValue = ($source['rateLimitWindow'] ?? null);
-		$window = 1;
-		if ($windowValue !== null && is_numeric($windowValue) === true) {
-			$window = (int)$windowValue;
-		}
-
-		if ($window <= 0) {
-			$window = 1;
-		}
-
-		return max(1, (int)floor($limit / $window));
-	}//end rateLimitOf()
+		$sources = new ConnectorSourceRateLimit(connectorRegister: $this->connectorRegister);
+		return $sources->perSecond(objectService: $objectService, connectorSourceId: $connectorSourceId);
+	}//end readSourceRateLimit()
 
 	/**
 	 * Persist a `mailTransport` row.

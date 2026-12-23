@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Repair\Support\ReadsSchemaRows;
+use OCA\Pipelinq\Repair\Support\ResolvesObjectService;
 use OCA\Pipelinq\Repair\Support\SchemaWriteTarget;
 use OCA\Pipelinq\Util\FirstAdminUser;
 use OCP\IAppConfig;
@@ -58,6 +59,7 @@ use Throwable;
  */
 class BackfillContactChannelArrays implements IRepairStep {
 	use ReadsSchemaRows;
+	use ResolvesObjectService;
 	use FirstAdminUser;
 
 	/**
@@ -135,22 +137,6 @@ class BackfillContactChannelArrays implements IRepairStep {
 			)
 		);
 	}//end run()
-
-	/**
-	 * The OpenRegister ObjectService, or null (warned) when it is unavailable.
-	 *
-	 * @param IOutput $output Output.
-	 *
-	 * @return object|null
-	 */
-	private function objectServiceFor(IOutput $output): object|null {
-		try {
-			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (Throwable $e) {
-			$output->warning('BackfillContactChannelArrays: OpenRegister ObjectService unavailable, skipping (' . $e->getMessage() . ')');
-			return null;
-		}
-	}//end objectServiceFor()
 
 	/**
 	 * Backfill every configured object type and tally the outcomes.

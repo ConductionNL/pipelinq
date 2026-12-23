@@ -72,6 +72,7 @@ final class PortalMessages {
 		'portalAboutLink',
 		'portalTab',
 		'portalReadAt',
+		'portalArchived',
 		'parentTicket',
 	];
 
@@ -82,6 +83,7 @@ final class PortalMessages {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-conversation-reads-as-one-thread-in-the-customer-portal-req-cmp-004
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-archives-a-message-in-the-customer-portal-req-cmp-008
 	 */
 	public static function collection(): array {
 		return [
@@ -101,6 +103,8 @@ final class PortalMessages {
 				'body'       => 'description',
 				'receivedAt' => 'occurredAt',
 				'readAt'     => 'portalReadAt',
+				// The client archives a message (board conduction/PtMessages).
+				'archived'   => 'portalArchived',
 			],
 			'senderRoleField'  => 'portalSender',
 			'aboutField'       => 'portalAbout',

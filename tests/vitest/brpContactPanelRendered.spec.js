@@ -191,6 +191,41 @@ describe('BrpContactPanel rendered', () => {
 		).toBeUndefined()
 	})
 
+	it('accepts 123456782 by the 11-check alone, enables the lookup and calls nothing', async () => {
+		const wrapper = open()
+
+		await field(wrapper).vm.$emit('update:modelValue', '123456782')
+
+		expect(field(wrapper).props()).toMatchObject({
+			success: true,
+			helperText: 'BSN passes the 11-check',
+		})
+		expect(
+			wrapper.find('[data-testid="brp-lookup-button"]').attributes('disabled'),
+		).toBeUndefined()
+		expect(axiosPost).not.toHaveBeenCalled()
+	})
+
+	it('names the 9-digit rule for input of the wrong shape and keeps the lookup disabled', async () => {
+		const wrapper = open()
+
+		for (const input of ['12345678', '12345678a']) {
+			await field(wrapper).vm.$emit('update:modelValue', input)
+
+			expect(field(wrapper).props()).toMatchObject({
+				success: false,
+				error: true,
+				helperText: 'A BSN is exactly 9 digits',
+			})
+			expect(
+				wrapper
+					.find('[data-testid="brp-lookup-button"]')
+					.attributes('disabled'),
+			).toBeDefined()
+		}
+		expect(axiosPost).not.toHaveBeenCalled()
+	})
+
 	it('opens the purpose dialog from the button and closes it again', async () => {
 		const wrapper = open({ initialBsn: VALID })
 

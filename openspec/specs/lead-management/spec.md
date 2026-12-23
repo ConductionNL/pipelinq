@@ -1036,6 +1036,8 @@ The system MUST support attaching products as line items to leads to detail the 
 - THEN the lead MUST update to show 2 line items totaling EUR 7,000
 - AND if value auto-sync is enabled, the lead's `value` MUST update to EUR 7,000
 
+@e2e exclude covered by LeadLineRemovalValueTest::testRemovingALineMovesAFollowingValueToTheRemainingTotal (phpunit): the two remaining lines total 7,000 and a value that follows the lines moves to it; a typed-over value stays (testRemovingALineLeavesATypedOverValueAlone).
+
 ---
 
 ### Requirement: The lead list shows and sorts by score (REQ-LSCORE-001)

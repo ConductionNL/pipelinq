@@ -108,6 +108,24 @@ class PhoneHistoryService implements PhoneHistoryServiceInterface {
 			$found[$this->key(ticket: $ticket)] = array_merge($ticket, ['_phoneMatch' => self::MATCH_EXACT]);
 		}
 
+		$found = $this->withPossibleMatches(found: $found, e164: $e164);
+		$tickets = array_values($found);
+		usort($tickets, fn (array $a, array $b): int => strcmp($this->when(ticket: $b), $this->when(ticket: $a)));
+
+		return ['number' => $e164, 'tickets' => array_slice($tickets, 0, self::MAX_RESULTS)];
+	}//end findTickets()
+
+	/**
+	 * Add the tickets whose stored number ends like the searched one, as possible matches.
+	 *
+	 * @param array<string, array<string, mixed>> $found The exact matches by key.
+	 * @param string                              $e164  The searched number.
+	 *
+	 * @return array<string, array<string, mixed>> The matches including the possible ones.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PhoneNeedles is a pure stateless helper.
+	 */
+	private function withPossibleMatches(array $found, string $e164): array {
 		$tail = PhoneNeedles::tail(number: $e164);
 		foreach ($this->read(filters: [], limit: self::TAIL_SCAN) as $ticket) {
 			$key = $this->key(ticket: $ticket);
@@ -115,17 +133,29 @@ class PhoneHistoryService implements PhoneHistoryServiceInterface {
 				continue;
 			}
 
-			$stored = $this->phoneNumber->rawNumber(ticket: $ticket);
-			if ($stored !== null && PhoneNeedles::tail(number: $stored) === $tail) {
+			if ($this->sharesTail(ticket: $ticket, tail: $tail) === true) {
 				$found[$key] = array_merge($ticket, ['_phoneMatch' => self::MATCH_POSSIBLE]);
 			}
 		}
 
-		$tickets = array_values($found);
-		usort($tickets, fn (array $a, array $b): int => strcmp($this->when(ticket: $b), $this->when(ticket: $a)));
+		return $found;
+	}//end withPossibleMatches()
 
-		return ['number' => $e164, 'tickets' => array_slice($tickets, 0, self::MAX_RESULTS)];
-	}//end findTickets()
+	/**
+	 * Whether the ticket's stored number ends like the searched one.
+	 *
+	 * @param array<string, mixed> $ticket The ticket.
+	 * @param string               $tail   The searched number's tail.
+	 *
+	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PhoneNeedles is a pure stateless helper.
+	 */
+	private function sharesTail(array $ticket, string $tail): bool {
+		$stored = $this->phoneNumber->rawNumber(ticket: $ticket);
+
+		return $stored !== null && PhoneNeedles::tail(number: $stored) === $tail;
+	}//end sharesTail()
 
 	/**
 	 * Tickets matching the filters, newest first, read as the viewer.

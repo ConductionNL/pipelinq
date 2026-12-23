@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Repair\Support\ReadsSchemaRows;
+use OCA\Pipelinq\Repair\Support\ResolvesObjectService;
 use OCA\Pipelinq\Repair\Support\SchemaWriteTarget;
 use OCA\Pipelinq\Util\FirstAdminUser;
 use OCP\IAppConfig;
@@ -62,6 +63,7 @@ use Throwable;
  */
 class BackfillLeadCloseDates implements IRepairStep {
 	use ReadsSchemaRows;
+	use ResolvesObjectService;
 	use FirstAdminUser;
 
 	/**
@@ -184,45 +186,76 @@ class BackfillLeadCloseDates implements IRepairStep {
 			return;
 		}
 
-		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (Throwable $e) {
-			$output->warning('BackfillLeadCloseDates: OpenRegister ObjectService unavailable, skipping (' . $e->getMessage() . ')');
+		$objectService = $this->objectServiceFor(output: $output);
+		if ($objectService === null) {
 			return;
 		}
 
-		$leads = $this->readAll(
-			target: new SchemaWriteTarget(objectService: $objectService, register: $register, schema: $leadSchema, actingAdmin: null)
-		);
-		$actingAdmin = $this->actingAdmin();
+		$target = new SchemaWriteTarget(objectService: $objectService, register: $register, schema: $leadSchema, actingAdmin: $this->actingAdmin());
+		$counts = $this->backfillAll(target: $target);
+		$output->info(sprintf('BackfillLeadCloseDates: %d closed lead(s) backfilled, %d failed', $counts['fixed'], $counts['failed']));
+	}//end run()
+
+	/**
+	 * Stamp the missing close dates on every lead of the target schema.
+	 *
+	 * @param SchemaWriteTarget $target The lead schema and the admin the saves act as.
+	 *
+	 * @return array{fixed: int, failed: int} The tallies.
+	 */
+	private function backfillAll(SchemaWriteTarget $target): array {
 		$counts = ['fixed' => 0, 'failed' => 0];
-		foreach ($leads as $lead) {
+		foreach ($this->readAll(target: $target) as $lead) {
 			$uuid = (string)($lead['id'] ?? '');
 			$patch = self::missingDates(lead: $lead);
 			if ($uuid === '' || $patch === []) {
 				continue;
 			}
 
-			try {
-				$objectService->saveObject(
-					object: array_merge($lead, $patch),
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: $register, schema: $leadSchema),
-						uuid: $uuid,
-						actor: new SaveActor(currentUser: $actingAdmin)
-					),
-					_rbac: false,
-					_multitenancy: false
-				);
-				$counts['fixed']++;
-			} catch (Throwable $e) {
-				$this->logger->error('BackfillLeadCloseDates: failed to save lead', ['uuid' => $uuid, 'error' => $e->getMessage()]);
-				$counts['failed']++;
-			}
-		}//end foreach
+			$outcome = $this->saveLead(target: $target, lead: array_merge($lead, $patch));
+			$counts[$outcome]++;
+		}
 
-		$output->info(
-			sprintf('BackfillLeadCloseDates: %d closed lead(s) backfilled, %d failed', $counts['fixed'], $counts['failed'])
+		return $counts;
+	}//end backfillAll()
+
+	/**
+	 * Save one lead without access checks, as the acting admin.
+	 *
+	 * @param SchemaWriteTarget    $target The lead schema and the admin the saves act as.
+	 * @param array<string, mixed> $lead   The lead with its dates filled in.
+	 *
+	 * @return string 'fixed' when saved, 'failed' when the save threw.
+	 */
+	private function saveLead(SchemaWriteTarget $target, array $lead): string {
+		$uuid = (string)$lead['id'];
+		try {
+			$target->objectService->saveObject(
+				object: $lead,
+				options: self::saveOptions(target: $target, uuid: $uuid),
+				_rbac: false,
+				_multitenancy: false
+			);
+			return 'fixed';
+		} catch (Throwable $e) {
+			$this->logger->error('BackfillLeadCloseDates: failed to save lead', ['uuid' => $uuid, 'error' => $e->getMessage()]);
+			return 'failed';
+		}
+	}//end saveLead()
+
+	/**
+	 * Where a lead is saved and as whom.
+	 *
+	 * @param SchemaWriteTarget $target The lead schema and the admin the saves act as.
+	 * @param string            $uuid   The lead's id.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private static function saveOptions(SchemaWriteTarget $target, string $uuid): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $target->register, schema: $target->schema),
+			uuid: $uuid,
+			actor: new SaveActor(currentUser: $target->actingAdmin)
 		);
-	}//end run()
+	}//end saveOptions()
 }//end class

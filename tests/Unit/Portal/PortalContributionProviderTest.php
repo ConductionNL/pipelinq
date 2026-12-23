@@ -889,7 +889,13 @@ final class PortalContributionProviderTest extends TestCase {
 		$pages = $this->indexById($client['pages']);
 		$this->assertContains(['type' => 'action', 'action' => 'createRequest'], $pages['organisationRequests']['blocks']);
 		$this->assertContains(['type' => 'collection', 'collection' => 'clientRequests'], $pages['organisationRequests']['blocks']);
-		$this->assertContains(['type' => 'detail', 'collection' => 'clientRequests'], $pages['organisationRequests']['blocks'], 'a ticket opens from the table');
+		$this->assertContains(['type' => 'detail', 'collection' => 'clientRequests', 'timeline' => false], $pages['organisationRequests']['blocks'], 'a ticket opens from the table');
+		$this->assertContains(['type' => 'timeline', 'collection' => 'clientRequests'], $pages['organisationRequests']['blocks'], 'the opened ticket shows its lifecycle as its own block (board conduction/PtTicket)');
+		$this->assertSame(
+			expected: ['collection' => 'clientRequests', 'titleFields' => ['title'], 'heading' => 'record'],
+			actual: $pages['organisationRequests']['record'],
+			message: 'a ticket opens as its own page (board conduction/PtTicket)'
+		);
 		$this->assertContains(['type' => 'action', 'action' => 'createComplaint'], $pages['organisationComplaints']['blocks']);
 		$this->assertContains(['type' => 'collection', 'collection' => 'clientComplaints'], $pages['organisationComplaints']['blocks']);
 	}//end testAResidentWithoutAnOrganisationFilesAndReadsTheirOwn()

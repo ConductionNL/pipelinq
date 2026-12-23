@@ -58,13 +58,20 @@ export function formatProblem(format) {
 	if (value === '' || value.length > MAX_LENGTH) {
 		return 'Enter a number format'
 	}
+	return holdsEachOnce(value)
+		? ''
+		: 'The number format holds {jaar} and {volgnummer} once each'
+}
+
+/**
+ * @param {string} value A trimmed number format.
+ * @return {boolean} Whether it holds the year and the sequence number once each, and no other braces or slashes.
+ */
+function holdsEachOnce(value) {
 	const years = (value.match(YEAR) || []).length
 	const numbers = (value.match(NUMBER) || []).length
 	const rest = value.replace(YEAR, '').replace(NUMBER, '')
-	if (years !== 1 || numbers !== 1 || /[{}/\\]/.test(rest)) {
-		return 'The number format holds {jaar} and {volgnummer} once each'
-	}
-	return ''
+	return years === 1 && numbers === 1 && !/[{}/\\]/.test(rest)
 }
 
 /**

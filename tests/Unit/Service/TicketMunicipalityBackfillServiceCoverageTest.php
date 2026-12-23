@@ -159,4 +159,22 @@ class TicketMunicipalityBackfillServiceCoverageTest extends TestCase {
 			$this->service($objects, [true, false])->backfill()
 		);
 	}//end testScopeEndingPartWayStopsAndRowShapes()
+
+	/**
+	 * A ticket without an id is skipped even when its client has a municipality.
+	 *
+	 * @return void
+	 */
+	public function testATicketWithoutIdIsSkipped(): void {
+		$objects = $this->objects(static fn (array $config): array => match ($config['filters']['schema']) {
+			'clients' => [['id' => 'c1', 'municipality' => 'mun-1']],
+			default => [['client' => 'c1']],
+		});
+		$objects->expects($this->never())->method('saveObject');
+
+		self::assertSame(
+			['status' => 'done', 'filled' => 0, 'skipped' => 1, 'failed' => 0],
+			$this->service($objects, [true, true])->backfill()
+		);
+	}//end testATicketWithoutIdIsSkipped()
 }//end class

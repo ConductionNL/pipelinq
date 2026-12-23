@@ -1,0 +1,35 @@
+{
+  "$comment": "organisation-ticket-timeline (board conduction/PtTicket 'Tijdlijn', 'Toegewezen aan Jules Bakker'): a ticket records each handler it is given, by display name, with the moment, written by TicketAssignmentsListener on the save. Entries never hold the user id. New, set by pipelinq and not typed, hidden from forms (additive). Named to merge after the ticket-app-name fragment (pipelinq#5522, 1.28.0) so its version wins: ticket 1.29.0.",
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "version": "1.29.0",
+        "properties": {
+          "assignments": {
+            "type": "array",
+            "title": "Assignments",
+            "description": "Every handler the ticket was given, oldest first, by display name with the moment. Appended on each save that gives the ticket another handler; never holds the user id.",
+            "visible": false,
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "title": "Name",
+                  "description": "The display name of the handler the ticket was given."
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "title": "At",
+                  "description": "When the ticket was given that handler."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
