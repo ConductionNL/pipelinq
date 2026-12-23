@@ -386,12 +386,14 @@ query performance caching (which is refreshed daily).
 
 #### Scenario: Programme cost estimation (REQ-LOY-008-03)
 
+@e2e exclude covered by LoyaltyReportingServiceTest::testAFiveEuroOptionRedeemedHundredTimesAgainstFiveThousandOfSalesCostsTenPercent (phpunit): 100 redemptions of a 5 EUR option against 5,000 of sales give programmeCostPercent 10.0; testProgrammeCostIsCostOverAssociatedSales covers a sale shared by two redemptions counting once.
+
 - GIVEN a programme with:
   - Redemption option "€5 Discount" (cost 5 EUR to business)
   - 100 redemptions in the period
   - Associated sales value EUR 5000
 - WHEN cost % is calculated
-- THEN cost % MUST be (100 * 5 / 5000) * 100 = 10%
+- THEN cost % MUST be (100 * 5 / 5000) * 100 = 10%, that is the programme cost of EUR 500 over the EUR 5000 of associated sales
 - AND a tooltip MUST explain the calculation
 - AND the metric MUST be configurable per redemption option (cost basis)
 
