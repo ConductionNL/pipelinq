@@ -36,6 +36,7 @@ The lead's line items table SHALL show the product's name. A line item SHALL
 be named after its product, so the Related widget lists it by that name.
 
 #### Scenario: A deal with two products
+@e2e exclude covered by tests/vitest/detailPageWidgets.spec.js::names the product of a line item instead of its uuid (vitest): the lead's line items table resolves each line's product to its name through the fkResolve column
 
 - GIVEN a lead with line items for "Adviesuur" and "Koffie zwart"
 - WHEN a user opens the lead page
