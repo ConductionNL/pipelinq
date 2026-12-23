@@ -30,6 +30,7 @@
                     "priority",
                     "handlerName",
                     "reporterName",
+                    "reporterKind",
                     "agreement",
                     "firstResponseAt",
                     "resolvedAt",
