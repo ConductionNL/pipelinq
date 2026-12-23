@@ -26,6 +26,8 @@ that permits a send.
 
 #### Scenario: Send blocked with missing consent list
 
+@e2e exclude covered by ComplianceServiceTest::testCheckSegmentComplianceMissingContacts and BlastServiceTest::testSendBlastFailsClosedWhenComplianceUnavailable (phpunit): members without an email ConsentRecord are listed in missingConsent with compliant false, and a send with a recipient lacking consent is skipped, queues nothing and leaves the Blast in draft; the two are separate tests, not one chain.
+
 - **GIVEN** a Segment matching 1,000 Contacts of which 12 have no ConsentRecord for the email channel
 - **WHEN** compliance is checked for a send
 - **THEN** `ComplianceService.checkSegmentCompliance()` SHALL report the 12 missing contact IDs and `compliant: false`
