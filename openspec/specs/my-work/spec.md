@@ -394,7 +394,6 @@ My work SHOULD show an "Upcoming meetings" section with the current user's calen
 - **GIVEN** a colleague has a linked event in their own calendar
 - **WHEN** the agent opens My work
 - **THEN** that event is not listed
-@e2e exclude covered by MyWorkCalendarServiceTest::testAnotherUsersCalendarStaysOut (phpunit): only the user's own calendars are searched; an event found only in a calendar shared by a colleague is not listed
 
 #### Scenario: No Calendar app
 - **GIVEN** the Nextcloud Calendar app is not installed
