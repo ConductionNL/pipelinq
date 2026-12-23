@@ -1,0 +1,127 @@
+{
+  "$comment": "contract-flow (Ruben, 23 Dec 2026): a quotation is made for a client, the client signs it, and the signed quotation is the contract. A quote has a kind (hosting with an SLA, build, strip card); its lines say what is billed monthly, once, or as a bundle of hours. Accepting the quote makes the salesContract (QuoteContract), which carries the quote, its kind, the SLA, the environment and who signed. salesQuote 1.13.0 -> 1.14.0, salesQuoteLine 1.6.0 -> 1.7.0, salesContract 1.6.0 -> 1.7.0.",
+  "components": {
+    "schemas": {
+      "salesQuoteLine": {
+        "slug": "salesQuoteLine",
+        "version": "1.7.0",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "What the line is: a catalogue product or a line of its own, or how it is billed (monthly, once, or as a bundle of hours).",
+            "enum": ["catalogue", "own", "recurringMonthly", "oneOff", "hoursBundle"],
+            "default": "catalogue",
+            "x-enum-labels": {
+              "catalogue": "Catalogue product",
+              "own": "Own line",
+              "recurringMonthly": "Monthly",
+              "oneOff": "Once",
+              "hoursBundle": "Bundle of hours"
+            }
+          }
+        }
+      },
+      "salesQuote": {
+        "slug": "salesQuote",
+        "version": "1.14.0",
+        "properties": {
+          "quoteKind": {
+            "type": "string",
+            "title": "Quote kind",
+            "description": "Hosting with an SLA, a build for one amount, or a strip card of hours valid for 12 months.",
+            "enum": ["hosting", "build", "stripCard"],
+            "x-enum-labels": {
+              "hosting": "Hosting",
+              "build": "Build",
+              "stripCard": "Strip card"
+            }
+          },
+          "slaPolicy": {
+            "type": "string",
+            "title": "SLA",
+            "description": "The SLA that starts for the environment when the client signs this hosting quote.",
+            "format": "uuid",
+            "$ref": "slaPolicy"
+          },
+          "environment": {
+            "type": "string",
+            "title": "Environment",
+            "description": "The client's environment this quote is for. References a stackiq environment object; stackiq owns the environment.",
+            "format": "uuid",
+            "x-external-register": "stackiq"
+          },
+          "contract": {
+            "type": "string",
+            "title": "Contract",
+            "description": "The contract this quote became when the client accepted it.",
+            "format": "uuid",
+            "$ref": "salesContract"
+          }
+        }
+      },
+      "salesContract": {
+        "slug": "salesContract",
+        "version": "1.7.0",
+        "properties": {
+          "sourceQuoteRef": {
+            "type": "string",
+            "title": "Quote",
+            "description": "The signed quote this contract is. Set when the client accepts the quote.",
+            "format": "uuid",
+            "$ref": "salesQuote"
+          },
+          "quoteKind": {
+            "type": "string",
+            "title": "Quote kind",
+            "description": "Hosting with an SLA, a build for one amount, or a strip card of hours valid for 12 months.",
+            "enum": ["hosting", "build", "stripCard"],
+            "x-enum-labels": {
+              "hosting": "Hosting",
+              "build": "Build",
+              "stripCard": "Strip card"
+            }
+          },
+          "slaPolicyRef": {
+            "type": "string",
+            "title": "SLA",
+            "description": "The SLA that applies to the environment under this contract.",
+            "format": "uuid",
+            "$ref": "slaPolicy"
+          },
+          "environment": {
+            "type": "string",
+            "title": "Environment",
+            "description": "The client's environment this contract covers. References a stackiq environment object; stackiq owns the environment.",
+            "format": "uuid",
+            "x-external-register": "stackiq"
+          },
+          "signedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Signed at",
+            "description": "When the client signed the quote."
+          },
+          "signedBy": {
+            "type": "string",
+            "title": "Signed by",
+            "description": "The client who signed the quote.",
+            "maxLength": 255
+          },
+          "oneOffValue": {
+            "type": "number",
+            "minimum": 0,
+            "title": "One-off value",
+            "description": "The sum of the quote's lines billed once, such as the implementation."
+          },
+          "hoursBought": {
+            "type": "number",
+            "minimum": 0,
+            "title": "Hours bought",
+            "description": "The hours a strip card holds."
+          }
+        }
+      }
+    }
+  }
+}
