@@ -305,9 +305,10 @@ trait PortalClientCollections {
 			// 'Je team bij Conduction'). Account owner, lifecycle, segment,
 			// notes, churn risk and the other back-office fields stay
 			// server-side; `portalTeam` is written for the client on purpose.
-			// `website` is the client's own domain (board conduction/PtTeam
-			// 'Organisatie' card, Domein).
-			'fields' => ['name', 'address', 'email', 'website', 'portalTeam'],
+			// `website` is the client's own domain and `customerNumber` the
+			// number the supplier knows them by (board conduction/PtTeam
+			// 'Organisatie' card, Domein and Klantnummer).
+			'fields' => ['name', 'address', 'email', 'website', 'customerNumber', 'portalTeam'],
 		];
 	}//end clientOrganisationCollection()
 

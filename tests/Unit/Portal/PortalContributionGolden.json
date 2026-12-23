@@ -294,6 +294,7 @@
                     "address",
                     "email",
                     "website",
+                    "customerNumber",
                     "portalTeam"
                 ]
             },
