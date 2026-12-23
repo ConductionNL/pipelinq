@@ -11996,15 +11996,17 @@
         "New customer ticket": "New customer ticket",
         "Processing agreement signed on": "Processing agreement signed on",
         "The day the client signed the data processing agreement (verwerkersovereenkomst) for this contract. Empty until it is signed; the client portal shows it beside the contract (board commonground/PtStart).": "The day the client signed the data processing agreement (verwerkersovereenkomst) for this contract. Empty until it is signed; the client portal shows it beside the contract (board commonground/PtStart).",
+        "The app this ticket is about, with its installed version when the client's environment reports it, for the client portal. Written by pipelinq on every save; holds no uuid.": "The app this ticket is about, with its installed version when the client's environment reports it, for the client portal. Written by pipelinq on every save; holds no uuid.",
         "Assignments": "Assignments",
-        "Due at": "Due at",
         "Every handler the ticket was given, oldest first, by display name with the moment. Appended on each save that gives the ticket another handler; never holds the user id.": "Every handler the ticket was given, oldest first, by display name with the moment. Appended on each save that gives the ticket another handler; never holds the user id.",
+        "The display name of the handler the ticket was given.": "The display name of the handler the ticket was given.",
+        "When the ticket was given that handler.": "When the ticket was given that handler.",
+        "Due at": "Due at",
         "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still), state (on-track, at-risk, breached, met) and dueAt (when the answer is due). Empty without an SLA policy.": "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still), state (on-track, at-risk, breached, met) and dueAt (when the answer is due). Empty without an SLA policy.",
         "Reporter kind": "Reporter kind",
-        "The app this ticket is about, with its installed version when the client's environment reports it, for the client portal. Written by pipelinq on every save; holds no uuid.": "The app this ticket is about, with its installed version when the client's environment reports it, for the client portal. Written by pipelinq on every save; holds no uuid.",
-        "The display name of the handler the ticket was given.": "The display name of the handler the ticket was given.",
         "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.",
-        "When the ticket was given that handler.": "When the ticket was given that handler.",
-        "Whether the reporter is a contact on file: 'team' when the ticket has no reporting contact but holds a reporter name, empty otherwise. Written by pipelinq on every save.": "Whether the reporter is a contact on file: 'team' when the ticket has no reporting contact but holds a reporter name, empty otherwise. Written by pipelinq on every save."
+        "Whether the reporter is a contact on file: 'team' when the ticket has no reporting contact but holds a reporter name, empty otherwise. Written by pipelinq on every save.": "Whether the reporter is a contact on file: 'team' when the ticket has no reporting contact but holds a reporter name, empty otherwise. Written by pipelinq on every save.",
+        "Archived by the client": "Archived by the client",
+        "True when the client archived the message in the portal. It then shows under Gearchiveerd only.": "True when the client archived the message in the portal. It then shows under Gearchiveerd only."
     }
 }

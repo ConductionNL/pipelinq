@@ -1,10 +1,10 @@
 {
-  "$comment": "client-request-reporter-kind (board commonground/PtStart 'T-2026-0420 · vraag van Team Communicatie'): `reporterKind` is 'team' when a ticket has no reporting contact but was given a reporterName (a team or a submitter not on file), else empty, so a portal can pick the line for such a ticket. Written by TicketFollowerNamesListener on every save (additive). Named to merge after the ticket-agreement-due fragment (pipelinq#5529, 1.30.0) so its version wins: ticket 1.31.0.",
+  "$comment": "client-request-reporter-kind (board commonground/PtStart 'T-2026-0420 · vraag van Team Communicatie'): `reporterKind` is 'team' when a ticket has no reporting contact but was given a reporterName (a team or a submitter not on file), else empty, so a portal can pick the line for such a ticket. Written by TicketFollowerNamesListener on every save (additive). Named to merge after the ticket-agreement-due (pipelinq#5529, 1.30.0) and portal-message-archive (pipelinq#5526, 1.31.0) fragments so its version wins: ticket 1.32.0.",
   "components": {
     "schemas": {
       "ticket": {
         "slug": "ticket",
-        "version": "1.31.0",
+        "version": "1.32.0",
         "properties": {
           "reporterKind": {
             "type": "string",
