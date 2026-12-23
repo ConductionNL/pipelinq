@@ -11565,7 +11565,12 @@ OC.L10N.register(
         "Client since": "Klant sinds",
         "New customer ticket": "Nieuw klantticket",
         "Processing agreement signed on": "Verwerkersovereenkomst getekend op",
-        "The day the client signed the data processing agreement (verwerkersovereenkomst) for this contract. Empty until it is signed; the client portal shows it beside the contract (board commonground/PtStart).": "De dag waarop de klant de verwerkersovereenkomst voor dit contract heeft ondertekend. Leeg tot die is getekend; het klantportaal toont de datum naast het contract (board commonground/PtStart)."
+        "The day the client signed the data processing agreement (verwerkersovereenkomst) for this contract. Empty until it is signed; the client portal shows it beside the contract (board commonground/PtStart).": "De dag waarop de klant de verwerkersovereenkomst voor dit contract heeft ondertekend. Leeg tot die is getekend; het klantportaal toont de datum naast het contract (board commonground/PtStart).",
+        "The app this ticket is about, with its installed version when the client's environment reports it, for the client portal. Written by pipelinq on every save; holds no uuid.": "De app waar dit ticket over gaat, met de geïnstalleerde versie wanneer de omgeving van de klant die meldt, voor het klantportaal. Wordt door pipelinq bij elke opslag geschreven en bevat geen uuid.",
+        "Assignments": "Toewijzingen",
+        "Every handler the ticket was given, oldest first, by display name with the moment. Appended on each save that gives the ticket another handler; never holds the user id.": "Elke behandelaar aan wie het ticket is toegewezen, oudste eerst, met weergavenaam en moment. Wordt aangevuld bij elke opslag die het ticket aan een andere behandelaar geeft; bevat nooit de gebruikers-id.",
+        "The display name of the handler the ticket was given.": "De weergavenaam van de behandelaar aan wie het ticket is toegewezen.",
+        "When the ticket was given that handler.": "Het moment waarop het ticket aan die behandelaar is toegewezen."
     },
     "nplurals=2; plural=(n != 1);"
 )
