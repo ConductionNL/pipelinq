@@ -184,7 +184,11 @@ class SitemapWatchReader {
 		}
 
 		$isIndex = (isset($xml->sitemap) === true);
-		$children = ($isIndex === true) ? $xml->sitemap : ($xml->url ?? null);
+		$children = ($xml->url ?? null);
+		if ($isIndex === true) {
+			$children = $xml->sitemap;
+		}
+
 		if ($children === null) {
 			return null;
 		}
