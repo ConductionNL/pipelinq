@@ -78,9 +78,11 @@ class RequestConversation {
 	 * Constructor.
 	 *
 	 * @param MainRegisterReader $tickets Reads the request and its messages.
+	 * @param TicketFileNames    $files   Names the files a post came with.
 	 */
 	public function __construct(
 		private readonly MainRegisterReader $tickets,
+		private readonly TicketFileNames $files,
 	) {
 	}//end __construct()
 
@@ -237,7 +239,7 @@ class RequestConversation {
 				'senderName' => $this->text(value: ($request['reporterName'] ?? null)),
 				'senderOrganisation' => $this->text(value: ($request['reporterOrganisation'] ?? null)),
 				'read'       => true,
-			];
+			] + $this->filesOf(ticketId: $requestId, ids: ($request['attachmentIds'] ?? null));
 		}
 
 		return array_merge($entries, $this->answerEntries(request: $request, requestId: $requestId));
@@ -345,16 +347,41 @@ class RequestConversation {
 			$read      = true;
 		}
 
+		$id = $this->text(value: ($row['id'] ?? ($row['@self']['id'] ?? null)));
+
 		return [
-			'id'         => $this->text(value: ($row['id'] ?? ($row['@self']['id'] ?? null))),
+			'id'         => $id,
 			'subject'    => '',
 			'body'       => $this->text(value: ($row['description'] ?? null)),
 			'receivedAt' => $this->text(value: ($row['occurredAt'] ?? null)),
 			'direction'  => $direction,
 			'senderName' => $sender,
 			'read'       => $read,
-		];
+		] + $this->filesOf(ticketId: $id, ids: ($row['attachmentIds'] ?? null));
 	}//end entry()
+
+	/**
+	 * The names of the files a post came with, as the entry's `files`; [] without any.
+	 *
+	 * The files are stored on the ticket that holds the post (the request for
+	 * its opening, the interaction for a reply), so only that ticket's own
+	 * files can be named.
+	 *
+	 * @param string $ticketId The ticket the post is.
+	 * @param mixed  $ids      Its `attachmentIds`.
+	 *
+	 * @return array{files?: list<string>} The field, or [] when the post has no files.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
+	 */
+	private function filesOf(string $ticketId, mixed $ids): array {
+		$names = $this->files->names(ticketId: $ticketId, ids: $ids);
+		if ($names === []) {
+			return [];
+		}
+
+		return ['files' => $names];
+	}//end filesOf()
 
 	/**
 	 * A trimmed string, '' for anything that is not a scalar.
