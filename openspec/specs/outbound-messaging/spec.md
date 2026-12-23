@@ -82,6 +82,7 @@ The system MUST expose an authenticated send endpoint (`messaging#send`, POST `/
 - AND the message MUST have been transported through the OR `MessageDispatchProvider` leaf (mock-mode source in CI)
 
 #### Scenario: Send API refuses a business-initiated WhatsApp without opt-in
+@e2e exclude covered by WhatsAppAdapterTest::testATemplateSendWithoutOptInIsRefusedBeforeAnyProvider (phpunit): a template send to a contact whose business-initiated consent check fails answers consentMissing and neither sendTemplate nor sendFreeForm is called; MessagingServiceCoverageTest::testSanitiseOutcomes (phpunit) maps consentMissing to the consent-missing outcome and MessagingControllerTest::testSendConsentMissingMaps422 (phpunit) answers a WhatsApp template send with that outcome as 422 consent-missing
 
 - **WHEN** an agent POSTs a WhatsApp template send for a contact without an `opted-in` record
 - **THEN** the response MUST be the `consent-missing` outcome and no dispatch MUST occur
