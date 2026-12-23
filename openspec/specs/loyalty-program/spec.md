@@ -92,12 +92,13 @@ highest-priority match wins (non-cumulative). Credits MUST be immutable ledger e
 - AND a log entry MUST record "max reached for this customer this period"
 
 #### Scenario: Disabled account blocks points (REQ-LOY-002-05)
+@e2e exclude covered by LoyaltyEngineCreditGoldenTest::testGolden (phpunit), case 'account inactive': for an account with status frozen the purchase credits nothing (no ledger write in the trace), answers status blocked with reason 'account frozen' and logs 'Pipelinq: account disabled, points credit skipped' with the account and customer id.
 
-- GIVEN a customer's loyalty account with status "geblokkerd"
+- GIVEN a customer's loyalty account whose status is not `active` (blocked, frozen)
 - AND a purchase transaction completes
 - THEN NO PointsLedgerEntry MUST be created
-- AND transaction MUST succeed (POS flow unaffected)
-- AND account status reason MUST be recorded in error log
+- AND transaction MUST succeed (POS flow unaffected): the engine answers `blocked` with reason "account <status>" instead of failing
+- AND the skipped credit MUST be logged ("Pipelinq: account disabled, points credit skipped", with the account and customer id)
 
 ### Requirement: Tier Reclassification (REQ-LOY-003)
 

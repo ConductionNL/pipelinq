@@ -119,6 +119,23 @@ class ProductCatalogServiceBarcodeLookupTest extends TestCase {
 	}//end testFindsTheProductOfAVariantBarcode()
 
 	/**
+	 * Only the whole barcode matches: surrounding spaces are trimmed, but a
+	 * prefix or a longer code finds nothing.
+	 *
+	 * @spec openspec/specs/pos-barcode-scan/spec.md#scenario-lookup-is-exact-match-for-barcode-strings
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheWholeBarcodeMatches(): void {
+		$this->objects->method('findAll')->willReturn([['name' => 'Shampoo Keratine', 'barcode' => '8710919041022']]);
+
+		$service = $this->service();
+		self::assertSame('Shampoo Keratine', $service->lookupByBarcode(barcode: ' 8710919041022 ')['name']);
+		self::assertNull($service->lookupByBarcode(barcode: '871091904102'));
+		self::assertNull($service->lookupByBarcode(barcode: '87109190410229'));
+	}//end testOnlyTheWholeBarcodeMatches()
+
+	/**
 	 * No match, or no listing at all, is null.
 	 *
 	 * @return void

@@ -303,6 +303,7 @@ A Nextcloud Forms form SHALL feed pipelinq only through a published `webForm` th
 The Intake forms list SHALL show, for each published form, how many submits it took in the current calendar month, and SHALL mark a published form that would be refused if it were published now as needing a check (board PqIntakeForm, "Gekoppeld, controle nodig"), with the findings the publish check gives. A check that cannot run SHALL read as needing one. A draft SHALL read "not yet published" and an unpublished form "not published", without a count. The count SHALL be a tally per form and month, holding nothing of the answers: pipelinq keeps no submission store. A refused submit SHALL NOT be counted, and a count that fails SHALL NOT refuse a submit that was stored.
 
 #### Scenario: A published form shows its submits this month
+@e2e exclude covered by intakeForms.spec.js::shows each published form's submits this month, and "Published, needs a check" for a form that would be refused now (vitest): with the overview answering 126 submits this month for the published form f-afspraak, its submissions cell reads '126 this month' and its status 'Published'.
 - **GIVEN** the published form "Afspraak balie" took 126 submits this month
 - **WHEN** an admin opens the Intake forms list
 - **THEN** its row reads "126 this month"
