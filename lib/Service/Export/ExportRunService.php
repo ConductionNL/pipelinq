@@ -323,18 +323,27 @@ class ExportRunService extends AbstractExportService implements ExportRunService
 	private function filterByDate(array $runs, array $range): array {
 		$filtered = [];
 		foreach ($runs as $run) {
-			$started = (string)($run['startedAt'] ?? '');
-			if ($range['from'] !== '' && ($started === '' || strcmp($started, $range['from']) < 0)) {
-				continue;
+			if ($this->startedWithin(started: (string)($run['startedAt'] ?? ''), range: $range) === true) {
+				$filtered[] = $run;
 			}
-
-			if ($range['to'] !== '' && ($started === '' || strcmp($started, $range['to']) > 0)) {
-				continue;
-			}
-
-			$filtered[] = $run;
 		}
 
 		return $filtered;
 	}//end filterByDate()
+
+	/**
+	 * Whether a start stamp lies inside the bounds; a run with no stamp fails any bound.
+	 *
+	 * @param string                          $started The run's startedAt.
+	 * @param array{from: string, to: string} $range   The lower and upper bounds, each optional.
+	 *
+	 * @return bool True when the run is in range.
+	 */
+	private function startedWithin(string $started, array $range): bool {
+		if ($range['from'] !== '' && ($started === '' || strcmp($started, $range['from']) < 0)) {
+			return false;
+		}
+
+		return $range['to'] === '' || ($started !== '' && strcmp($started, $range['to']) <= 0);
+	}//end startedWithin()
 }//end class

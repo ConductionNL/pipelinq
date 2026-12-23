@@ -192,20 +192,8 @@ class QuoteRequestConversion {
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
 	 */
 	public function convert(string $quoteId, array $quote): array {
-		$register   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$quoteType  = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
-		$lineSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuoteLine_schema', '');
-		if ($register === '' || $quoteType === '' || $lineSchema === '') {
-			throw new RuntimeException('The pipelinq register is not configured.');
-		}
-
-		$found = $this->objects->findAll(
-			config: ['filters' => ['register' => $register, 'schema' => $lineSchema, 'quote' => $quoteId], 'limit' => self::LINE_LIMIT],
-			_rbac: false,
-			_multitenancy: false
-		);
-		$lines = array_map(static fn ($row): array => self::dataOf(row: $row), $found);
-		usort($lines, static fn (array $a, array $b): int => ((int) ($a['sortOrder'] ?? 0)) <=> ((int) ($b['sortOrder'] ?? 0)));
+		[$register, $quoteType, $lineSchema] = $this->quoteSchemas();
+		$lines = $this->linesOfQuote(register: $register, lineSchema: $lineSchema, quoteId: $quoteId);
 
 		$request = self::requestFrom(quoteId: $quoteId, quote: $quote, lines: $lines);
 		$saved   = self::dataOf(row: $this->tickets->save(ticketType: 'request', payload: $request));
@@ -228,6 +216,45 @@ class QuoteRequestConversion {
 
 		return ['id' => $id, 'title' => (string) $request['title']];
 	}//end convert()
+
+	/**
+	 * The configured register and the quote and quote-line schemas.
+	 *
+	 * @return array{0: string, 1: string, 2: string} Register, quote schema and line schema ids.
+	 *
+	 * @throws RuntimeException When the register was never imported.
+	 */
+	private function quoteSchemas(): array {
+		$register   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$quoteType  = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
+		$lineSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuoteLine_schema', '');
+		if ($register === '' || $quoteType === '' || $lineSchema === '') {
+			throw new RuntimeException('The pipelinq register is not configured.');
+		}
+
+		return [$register, $quoteType, $lineSchema];
+	}//end quoteSchemas()
+
+	/**
+	 * The quote's lines in sort order.
+	 *
+	 * @param string $register   Register id.
+	 * @param string $lineSchema Quote-line schema id.
+	 * @param string $quoteId    The quote's id.
+	 *
+	 * @return list<array<string, mixed>> The lines.
+	 */
+	private function linesOfQuote(string $register, string $lineSchema, string $quoteId): array {
+		$found = $this->objects->findAll(
+			config: ['filters' => ['register' => $register, 'schema' => $lineSchema, 'quote' => $quoteId], 'limit' => self::LINE_LIMIT],
+			_rbac: false,
+			_multitenancy: false
+		);
+		$lines = array_map(static fn ($row): array => self::dataOf(row: $row), $found);
+		usort($lines, static fn (array $a, array $b): int => ((int) ($a['sortOrder'] ?? 0)) <=> ((int) ($b['sortOrder'] ?? 0)));
+
+		return $lines;
+	}//end linesOfQuote()
 
 	/**
 	 * The quote as it is stored back: its own fields plus the request.

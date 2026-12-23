@@ -404,14 +404,17 @@ the equality-only declarative `summaryAggregates` / `stats-block` primitives can
 express (ADR-031 exception 2).
 
 #### Scenario: Summary counts open matters across ticket types
+@e2e exclude covered by Customer360SummaryServiceTest::testOpenTicketCountSpansAllTicketTypes (phpunit): open request, complaint, melding and contactmoment tickets give openTicketCount 5 and the per-type breakdown 1/1/1/2.
 - **WHEN** the customer 360 summary is requested for a client with open request, complaint, and contactmoment tickets
 - **THEN** the summary returns a single open-ticket count spanning all three `ticketType`s, plus a per-type breakdown
 
 #### Scenario: Summary reports SLA status
+@e2e exclude covered by Customer360SummaryServiceTest::testSlaBreachedForPastDeadline and testSlaAtRiskForNearFutureDeadline (phpunit): a past slaDeadline counts as breached and one two hours ahead as at risk, in the summary's sla counts.
 - **WHEN** the client has open tickets whose `slaDeadline` is in the past or imminent
 - **THEN** the summary returns the count of breached and at-risk tickets
 
 #### Scenario: Summary is RBAC-scoped
+@e2e exclude covered by Customer360SummaryServiceTest::testRbacHiddenTicketsDoNotContribute (phpunit): tickets and leads the reads do not return add nothing to openTicketCount, openLeadCount or openLeadValue.
 - **WHEN** the caller may not read some of the client's tickets or leads
 - **THEN** those objects do not contribute to any count or total in the summary
 

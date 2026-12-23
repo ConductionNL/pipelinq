@@ -12000,6 +12000,21 @@
         "Assignments": "Assignments",
         "Every handler the ticket was given, oldest first, by display name with the moment. Appended on each save that gives the ticket another handler; never holds the user id.": "Every handler the ticket was given, oldest first, by display name with the moment. Appended on each save that gives the ticket another handler; never holds the user id.",
         "The display name of the handler the ticket was given.": "The display name of the handler the ticket was given.",
-        "When the ticket was given that handler.": "When the ticket was given that handler."
+        "When the ticket was given that handler.": "When the ticket was given that handler.",
+        "Request type": "Request type",
+        "The kind of request a client filed in the portal: bug, storing, vraag or aanvraag. Decides which of affectedApp, topic and appToInstall apply.": "The kind of request a client filed in the portal: bug, storing, vraag or aanvraag. Decides which of affectedApp, topic and appToInstall apply.",
+        "Affected app": "Affected app",
+        "For a bug or an outage: the app that does not work as it should, or anders / nvt.": "For a bug or an outage: the app that does not work as it should, or anders / nvt.",
+        "Question topic": "Question topic",
+        "For a question: what it is about, or anders / nvt.": "For a question: what it is about, or anders / nvt.",
+        "App to install": "App to install",
+        "For a request for an app or an environment: the app the client wants installed, or anders / nvt.": "For a request for an app or an environment: the app the client wants installed, or anders / nvt.",
+        "Archived by the client": "Archived by the client",
+        "True when the client archived the message in the portal. It then shows under Gearchiveerd only.": "True when the client archived the message in the portal. It then shows under Gearchiveerd only.",
+        "Due at": "Due at",
+        "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.",
+        "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still), state (on-track, at-risk, breached, met) and dueAt (when the answer is due). Empty without an SLA policy.": "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still), state (on-track, at-risk, breached, met) and dueAt (when the answer is due). Empty without an SLA policy.",
+        "Reporter kind": "Reporter kind",
+        "Whether the reporter is a contact on file: 'team' when the ticket has no reporting contact but holds a reporter name, empty otherwise. Written by pipelinq on every save.": "Whether the reporter is a contact on file: 'team' when the ticket has no reporting contact but holds a reporter name, empty otherwise. Written by pipelinq on every save."
     }
 }

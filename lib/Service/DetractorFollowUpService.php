@@ -129,14 +129,7 @@ class DetractorFollowUpService {
 	 */
 	public function classify(array $response): string {
 		$nps = ($response['npsScore'] ?? null);
-		if (is_numeric($nps) === true && (int)$nps <= self::NPS_DETRACTOR_CEILING) {
-			return 'detractor';
-		}
-
-		$rating = ($response['averageRating'] ?? null);
-		if (is_numeric($rating) === true && (float)$rating > 0.0
-			&& (float)$rating <= (float)$this->ratingThreshold()
-		) {
+		if ($this->isDetractor(response: $response, nps: $nps) === true) {
 			return 'detractor';
 		}
 
@@ -146,6 +139,24 @@ class DetractorFollowUpService {
 
 		return 'passive';
 	}//end classify()
+
+	/**
+	 * Whether a low NPS answer or a low average rating makes the response a detractor.
+	 *
+	 * @param array<string, mixed> $response The response.
+	 * @param mixed                $nps      Its NPS score.
+	 *
+	 * @return bool True for a detractor.
+	 */
+	private function isDetractor(array $response, mixed $nps): bool {
+		if (is_numeric($nps) === true && (int)$nps <= self::NPS_DETRACTOR_CEILING) {
+			return true;
+		}
+
+		$rating = ($response['averageRating'] ?? null);
+		return is_numeric($rating) === true && (float)$rating > 0.0
+			&& (float)$rating <= (float)$this->ratingThreshold();
+	}//end isDetractor()
 
 	/**
 	 * Who owns the follow-up for a response.
