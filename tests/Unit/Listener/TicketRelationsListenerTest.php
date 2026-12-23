@@ -136,10 +136,48 @@ class TicketRelationsListenerTest extends TestCase {
 		$this->listener()->handle($event);
 
 		$this->assertSame(
-			['relations' => [['kind' => 'environment', 'title' => 'OpenCatalogi 2.4.0', 'detail' => 'zuiddrecht.conduction.cloud']]],
+			[
+				'relations' => [['kind' => 'environment', 'title' => 'OpenCatalogi 2.4.0', 'detail' => 'zuiddrecht.conduction.cloud']],
+				'appName'   => 'OpenCatalogi 2.4.0',
+			],
 			$event->getModifiedData()
 		);
 	}//end testTheAppInTheClientsEnvironmentIsNamed()
+
+	/**
+	 * Without the app in its client's environment the card names the category in the organisation's words.
+	 *
+	 * @return void
+	 */
+	public function testTheAppNameFallsBackToTheCategory(): void {
+		foreach ([
+			[['client' => 'org-1', 'environment' => 'env-zd', 'category' => 'dossiq'], 'dossiq 1.2.0'],
+			[['client' => 'org-1', 'environment' => 'env-zd', 'category' => 'keepiq'], 'KeepIQ'],
+			[['client' => 'org-1', 'environment' => 'env-other', 'category' => 'opencatalogi'], 'OpenCatalogi'],
+			[['client' => 'org-1', 'category' => 'werkplek'], 'Werkplek'],
+			[['client' => 'org-1', 'category' => 'Iets anders'], 'Iets anders'],
+		] as [$ticket, $appName]) {
+			$event = new ObjectCreatingEvent($this->entity('40', $ticket));
+
+			$this->listener()->handle($event);
+
+			$this->assertSame($appName, $event->getModifiedData()['appName'], json_encode($ticket));
+		}
+	}//end testTheAppNameFallsBackToTheCategory()
+
+	/**
+	 * A ticket that loses its category loses its app name; one without either writes none.
+	 *
+	 * @return void
+	 */
+	public function testTheAppNameGoesWithTheCategory(): void {
+		$stored = ['client' => 'org-1', 'category' => 'keepiq', 'appName' => 'KeepIQ', 'relations' => []];
+		$event  = new ObjectUpdatingEvent($this->entity('40', array_merge($stored, ['category' => ''])), $this->entity('40', $stored));
+
+		$this->listener()->handle($event);
+
+		$this->assertSame(['appName' => ''], $event->getModifiedData());
+	}//end testTheAppNameGoesWithTheCategory()
 
 	/**
 	 * An app found by its id, and an unknown app falls back to the environment's name.
@@ -248,6 +286,7 @@ class TicketRelationsListenerTest extends TestCase {
 			'client'      => 'org-1',
 			'environment' => 'env-zd',
 			'category'    => 'OpenCatalogi',
+			'appName'     => 'OpenCatalogi 2.4.0',
 			'relations'   => [['kind' => 'environment', 'title' => 'OpenCatalogi 2.4.0', 'detail' => 'zuiddrecht.conduction.cloud']],
 		];
 		foreach ([

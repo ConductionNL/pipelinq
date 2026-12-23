@@ -566,6 +566,14 @@ environment of the ticket's own `client`. `relations` SHALL hold no uuid.
 - **WHEN** its environment is set to an environment of `org-2`
 - **THEN** its `relations` hold no entry of kind `environment`
 
+#### Scenario: The ticket card names the app with its version
+@e2e exclude covered by TicketRelationsListenerTest::testTheAppInTheClientsEnvironmentIsNamed and testTheAppNameFallsBackToTheCategory (phpunit): appName OpenCatalogi 2.4.0, else the category's words.
+
+- **GIVEN** a request ticket of organisation `org-1` in category "OpenCatalogi" whose environment has OpenCatalogi 2.4.0 installed
+- **WHEN** the ticket is saved
+- **THEN** its `appName` reads "OpenCatalogi 2.4.0", and a portal shows it as "App" in place of the category (board conduction/PtTicket)
+- **AND** a ticket whose environment does not report its app reads the category in the organisation's words ("KeepIQ", "Werkplek"); a ticket without a category has no `appName`
+
 ### Requirement: A ticket names the customer contract that governs it
 
 Kind `agreement` SHALL come from the shillinq contract in `contract` (title
