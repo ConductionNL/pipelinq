@@ -17,3 +17,11 @@ The client `createRequest` action SHALL let a client name the request type: `bug
 - **GIVEN** the client `createRequest` action
 - **WHEN** the portal reads the options of `affectedApp`, `topic` and `appToInstall`
 - **THEN** each list ends with Anders and N.v.t.
+
+#### Scenario: A type's own fields show only for that type
+@e2e exclude covered by PortalRequestTypesTest::testATypeFieldShowsOnlyForItsTypes (phpunit): affectedApp, topic and appToInstall carry a visibleWhen on requestType; environment and requestType carry none
+
+- **GIVEN** the client `createRequest` action
+- **WHEN** the portal reads the field configs of `affectedApp`, `topic` and `appToInstall`
+- **THEN** each declares `visibleWhen` `{field: requestType, op: in, value: [...]}` with the types that ask for it (`affectedApp`: bug and storing; `topic`: vraag; `appToInstall`: aanvraag)
+- **AND** `environment`, which every type asks for, has no condition and always shows
