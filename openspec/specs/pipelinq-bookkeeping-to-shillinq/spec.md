@@ -127,6 +127,7 @@ The `PosBookkeepingSettings` page (`/admin/pos-bookkeeping`) SHALL be removed
 entirely as it administers the delegated GL mapping.
 
 #### Scenario: Bookkeeping nav entries are gone but the Z-report list deep link works
+@e2e exclude covered by tests/vitest/bookkeepingNavRetired.spec.js (vitest): no menu entry of src/manifest.json, its manifest.d fragments or the menu layouts is labelled 'Boekhoudkundige Afhandeling' or 'POS bookkeeping', and no string value in those files names either; the manifest still declares the ZReports index page on /pos/z-reports and the ZReportDetail detail page on /pos/z-reports/:id, which the page renderer serves on a direct visit (the render itself is not asserted here)
 
 - **GIVEN** the corrected navigation
 - **WHEN** the user opens the pipelinq menu
