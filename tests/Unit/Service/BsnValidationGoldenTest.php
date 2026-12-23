@@ -70,11 +70,13 @@ class BsnValidationGoldenTest extends TestCase {
 		}
 
 		$modulo = $sum % 11;
+		// 000000000 has a zero sum, so the 11-proef alone accepts it; the spec refuses it.
+		$valid = ($modulo === 0 && $input !== '000000000');
 		return [
-			'isFormalValid'   => $modulo === 0,
+			'isFormalValid'   => $valid,
 			'elevenTestScore' => $modulo,
-			'errorCode'       => $modulo === 0 ? null : 'checksum',
-			'errorMessage'    => $modulo === 0 ? null : 'Dit BSN voldoet niet aan de 11-proef (controlesom fout).',
+			'errorCode'       => $valid ? null : 'checksum',
+			'errorMessage'    => $valid ? null : 'Dit BSN voldoet niet aan de 11-proef (controlesom fout).',
 			'maskedBsn'       => BsnValidationService::mask(bsnInput: $input),
 		];
 	}//end reference()
