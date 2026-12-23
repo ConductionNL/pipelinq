@@ -30,14 +30,13 @@ namespace OCA\Pipelinq\Listener;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
-use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
+use OCA\Pipelinq\Listener\Support\DefersObjectWork;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * On the creation of an outbound portal interaction (`ticketType` interaction,
@@ -51,6 +50,7 @@ use Throwable;
  * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-a-ticket-records-when-the-organisation-first-answered-it
  */
 class TicketFirstResponseListener implements IEventListener, DeferredObjectWork {
+	use DefersObjectWork;
 	use \OCA\Pipelinq\Service\Support\TicketFirstResponseWork;
 
 	/**
@@ -100,23 +100,10 @@ class TicketFirstResponseListener implements IEventListener, DeferredObjectWork 
 			return;
 		}
 
-		try {
-			$entry = $this->entryFor(entity: $event->getObject());
-			if ($entry === null) {
-				return;
-			}
-
-			$this->deferral->defer(
-				jobClass: DeferredObjectListenerJob::class,
-				entry: $entry,
-				dedupeKey: self::HANDLER_KEY . '|' . $entry['uuid']
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'TicketFirstResponseListener: the first answer could not be queued; the reply is unaffected',
-				['exception' => $e->getMessage()]
-			);
-		}
+		$this->deferSafely(
+			reader: fn (): ?array => $this->entryFor(entity: $event->getObject()),
+			failure: 'TicketFirstResponseListener: the first answer could not be queued; the reply is unaffected'
+		);
 	}//end handle()
 
 }//end class

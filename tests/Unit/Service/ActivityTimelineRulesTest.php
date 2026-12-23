@@ -167,6 +167,23 @@ class ActivityTimelineRulesTest extends TestCase {
 	}//end testBoundsAreInclusive()
 
 	/**
+	 * A last-30-days filter keeps the recent entries and drops the old ones.
+	 *
+	 * @return void
+	 */
+	public function testEntriesOutsideTheRangeAreDropped(): void {
+		$bounds = new DateBounds(from: '2026-05-01T00:00:00Z', to: '2026-05-31');
+		$kept = [];
+		foreach (['2024-05-24T18:00:00Z', '2026-04-30T23:59:59Z', '2026-05-10T09:00:00Z', '2026-06-01T00:00:00Z'] as $date) {
+			if ($this->call(method: 'withinDateRange', arguments: [$date, $bounds]) === true) {
+				$kept[] = $date;
+			}
+		}
+
+		$this->assertSame(expected: ['2026-05-10T09:00:00Z'], actual: $kept);
+	}//end testEntriesOutsideTheRangeAreDropped()
+
+	/**
 	 * Undated and unparseable items are excluded once any bound is set.
 	 *
 	 * @return void

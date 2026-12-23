@@ -1217,3 +1217,24 @@ describe('the structure setting', () => {
 		).rejects.toThrow('did not store')
 	})
 })
+
+describe('the profile nav merge', () => {
+	const stubBuild = (nav) => () => ({ pages: [], nav })
+
+	it('keeps the built nav entries next to the profile ones', () => {
+		const built = buildProfiledManifest(
+			stubBuild({ keep: 'yes', brand: 'old' }),
+			{},
+			[],
+			{ nav: { brand: 'new' } },
+		)
+		expect(built.nav).toEqual({ keep: 'yes', brand: 'new' })
+	})
+
+	it('ignores a nav that is not an object', () => {
+		const built = buildProfiledManifest(stubBuild({ keep: 'yes' }), {}, [], {
+			nav: 'brand',
+		})
+		expect(built.nav).toEqual({ keep: 'yes' })
+	})
+})

@@ -337,6 +337,7 @@ Each website form SHALL have its own page in the admin settings, reached from th
 - **THEN** both findings are listed and Publish is unavailable
 
 #### Scenario: A form without findings is published
+@e2e exclude covered by WebFormCheckControllerTest::testAFormWithoutFindingsIsPublishable (phpunit) and tests/vitest/webFormPublish.spec.js 'publishes a form without findings' and 'publishes by saving status published on the form' (vitest): a form the check finds nothing in answers publishable true, and the panel then saves status published on the form; flipping the publishable flag or the saved status fails them.
 - **GIVEN** a draft form the check finds nothing in
 - **WHEN** an admin publishes it
 - **THEN** the form is saved with status `published`
@@ -345,6 +346,7 @@ Each website form SHALL have its own page in the admin settings, reached from th
 - **GIVEN** a form that passed the check but changed before it was saved
 - **WHEN** the save is refused
 - **THEN** the refusal is shown and the form stays as it was
+@e2e exclude covered by tests/vitest/webFormBinding.spec.js "shows the server's refusal and stays open" (vitest): a refused PATCH puts the server's message on the dialog and the dialog does not close
 
 
 ### Requirement: An admin links each question of a Nextcloud Forms form to a field of the destination
@@ -360,11 +362,13 @@ The page of a website form bound to a Nextcloud Forms form SHALL offer a binding
 - **GIVEN** the binding links the question "Kenteken", which is no longer on form 5
 - **WHEN** an admin opens Link questions
 - **THEN** that row reads as an unknown question, and removing it and saving drops it from the mapping
+@e2e exclude covered by tests/vitest/webFormBinding.spec.js 'has one row per question with the field it fills, then the linked question that is gone' and 'removes the unknown line and saves the binding with the picked field' (vitest): Kenteken (question 99, no longer on the form) reads as an unknown row; removing it and saving leaves only fields 11-14 in the mapping
 
 #### Scenario: Saving keeps the fixed values
 - **GIVEN** a binding whose fixed values set ticket type melding and channel website
 - **WHEN** an admin links the question "Foto" to Attachment and saves
 - **THEN** the mapping holds the new link and the same fixed values
+@e2e exclude covered by tests/vitest/webFormBinding.spec.js 'removes the unknown line and saves the binding with the picked field' (vitest): linking question 14 to Attachment and saving PATCHes a mapping whose fixed values equal the binding's (ticketType melding, channel website)
 
 
 ### Requirement: An admin links a form from Nextcloud Forms as a draft website form
@@ -375,6 +379,7 @@ The Intake forms list SHALL offer "Link a form from Nextcloud Forms" (board PqIn
 - **GIVEN** the admin owns the Nextcloud Forms form 5 "Melding openbare ruimte"
 - **WHEN** they link it as a report
 - **THEN** a draft website form "Melding openbare ruimte" with key `melding-openbare-ruimte`, `formsFormId` 5, ticket type melding and channel website is saved, and its page opens
+@e2e exclude covered by tests/vitest/webFormLink.spec.js 'is a draft bound to the Forms form, into a ticket of the chosen type on channel website' and 'names the website form after the picked Forms form and saves the draft, then opens its page' (vitest): Forms form 5 'Melding openbare ruimte' becomes a draft with key melding-openbare-ruimte, formsFormId 5 and fixed ticketType melding and channel website, which is saved and its page opened
 
 #### Scenario: No form to link
 @e2e exclude covered by tests/vitest/webFormLink.spec.js 'says so when there is no Forms form to link' (vitest): with no Forms form owned or shared the Link a form dialog says there is no Nextcloud Forms form to link

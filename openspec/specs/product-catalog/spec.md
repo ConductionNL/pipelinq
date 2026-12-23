@@ -94,12 +94,14 @@ The system MUST provide a ProductCategory entity for hierarchical grouping of pr
 - AND products assigned to "SaaS" MUST also appear when filtering by "Software"
 
 #### Scenario: Delete a category with products
+@e2e exclude covered by tests/vitest/messagingAndProductCategories.spec.js 'warns that products lose their category and clears it before the removal' (vitest): the confirm names the products that lose their category, each product is saved with category null and then the category is deleted
 - GIVEN a category that has products assigned to it
 - WHEN the user deletes the category
 - THEN the system MUST warn that products will lose their category assignment
 - AND after confirmation, the category MUST be deleted and products' `category` field MUST be set to null
 
 #### Scenario: Delete a category with child categories
+@e2e exclude covered by tests/vitest/messagingAndProductCategories.spec.js 'warns that child categories become top-level and clears their parent and the products' (vitest): the confirm says Laptops and Monitors become top-level, both are saved with parent null, the Hardware products with category null, and Hardware is deleted
 - GIVEN a parent category "Hardware" with child categories "Laptops" and "Monitors"
 - WHEN the user deletes "Hardware"
 - THEN the system MUST warn that child categories will become top-level
@@ -712,6 +714,7 @@ Rows: shillinq `inv-catalog` (provider row: a product catalogue with attributes 
 - THEN the save is refused with a message naming "Maat S" and no second variant is stored
 
 #### Scenario: A quote line names the variant
+@e2e exclude covered by tests/vitest/quoteLineVariant.spec.js 'posts the picked product, the quantity and the variant code' and 'fills the unit price and leaves the VAT rate to the quote' (vitest) and ProductCatalogServiceTest::testAVariantWithoutAPriceTakesItsProductsPrice (phpunit): a quote line for Werkshirt with variant code WS-M asks the price resolver with variantSku WS-M, the resolver prices WS-M at 27.50 from the variant, and the line takes that unit price
 - GIVEN a quote for a lead
 - WHEN the user adds "Werkshirt" and picks size M
 - THEN the line carries code WS-M and price 27.50

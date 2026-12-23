@@ -115,14 +115,32 @@ class SocialInboxService {
 	 * @spec openspec/specs/inbound-ticket-intake/spec.md#scenario-a-page-without-messaging-permission-says-so
 	 */
 	public function runAccount(array $account, FacebookPageAdapter $adapter): array {
-		$counts    = ['messages' => 0, 'tickets' => 0, 'refused' => 0];
 		$accountId = (string) ($account['id'] ?? ($account['uuid'] ?? ''));
 		$call      = $adapter->conversationsCall(account: $account);
 		if ($accountId === '' || $call === null) {
-			return $counts;
+			return ['messages' => 0, 'tickets' => 0, 'refused' => 0];
 		}
 
-		$result = $this->gateway->request(
+		$result = $this->fetch(account: $account, call: $call);
+		if ($result->accepted === false) {
+			$this->accounts->recordMessagingStatus(accountId: $accountId, status: $result->failureCode, reason: $result->failureReason);
+			return ['messages' => 0, 'tickets' => 0, 'refused' => 1];
+		}
+
+		$this->accounts->recordMessagingStatus(accountId: $accountId, status: self::RECEIVING, reason: '');
+		return $this->takeInNew(adapter: $adapter, job: ['id' => $accountId, 'account' => $account, 'payload' => $result->body]);
+	}//end runAccount()
+
+	/**
+	 * Ask the network for the account's conversations, as the account's owner.
+	 *
+	 * @param array<string, mixed> $account The socialAccount record.
+	 * @param SocialAdapterCall    $call    The adapter's conversations request.
+	 *
+	 * @return SocialGatewayResult The gateway's answer.
+	 */
+	private function fetch(array $account, SocialAdapterCall $call): SocialGatewayResult {
+		return $this->gateway->request(
 			credentialRef: (string) $account['credentialRef'],
 			method: $call->method,
 			path: $call->path,
@@ -130,35 +148,47 @@ class SocialInboxService {
 			body: $call->body(),
 			actingUserId: $this->ownerOf(account: $account),
 		);
-		if ($result->accepted === false) {
-			$this->accounts->recordMessagingStatus(accountId: $accountId, status: $result->failureCode, reason: $result->failureReason);
-			$counts['refused'] = 1;
-			return $counts;
+	}//end fetch()
+
+	/**
+	 * Take in the visitor messages newer than the account's cursor and advance the cursor.
+	 *
+	 * @param FacebookPageAdapter  $adapter The adapter of the account's network.
+	 * @param array<string, mixed> $job     `id`, `account` and the gateway's `payload`.
+	 *
+	 * @return array{messages: int, tickets: int, refused: int} What the pass did for this account.
+	 */
+	private function takeInNew(FacebookPageAdapter $adapter, array $job): array {
+		$cursorKey     = self::CURSOR_PREFIX . $job['id'];
+		$job['cursor'] = (int) $this->appConfig->getValueString(AppIdentity::APP_ID, $cursorKey, '0');
+		$fresh         = self::freshMessages(adapter: $adapter, job: $job);
+		$tickets       = 0;
+		foreach ($fresh as $message) {
+			$intake = $this->intakeMessage(network: $adapter->network(), account: $job['account'], message: $message);
+			$tickets += (int) ($this->intake->tryReceive(message: $intake) !== '');
 		}
 
-		$this->accounts->recordMessagingStatus(accountId: $accountId, status: self::RECEIVING, reason: '');
-
-		$cursorKey = self::CURSOR_PREFIX . $accountId;
-		$cursor    = (int) $this->appConfig->getValueString(AppIdentity::APP_ID, $cursorKey, '0');
-		$newest    = $cursor;
-		foreach ($adapter->visitorMessages(payload: $result->body, account: $account) as $message) {
-			if ($message['createdAt'] <= $cursor) {
-				continue;
-			}
-
-			$counts['messages']++;
-			$newest = max($newest, $message['createdAt']);
-			if ($this->intake->tryReceive(message: $this->intakeMessage(network: $adapter->network(), account: $account, message: $message)) !== '') {
-				$counts['tickets']++;
-			}
+		if ($fresh !== []) {
+			$this->appConfig->setValueString(AppIdentity::APP_ID, $cursorKey, (string) max(array_column($fresh, 'createdAt')));
 		}
 
-		if ($newest > $cursor) {
-			$this->appConfig->setValueString(AppIdentity::APP_ID, $cursorKey, (string) $newest);
-		}
+		return ['messages' => count($fresh), 'tickets' => $tickets, 'refused' => 0];
+	}//end takeInNew()
 
-		return $counts;
-	}//end runAccount()
+	/**
+	 * The visitor messages of the payload newer than the cursor, in the adapter's order.
+	 *
+	 * @param FacebookPageAdapter  $adapter The adapter of the account's network.
+	 * @param array<string, mixed> $job     `account`, the gateway's `payload` and the `cursor`.
+	 *
+	 * @return list<array<string, mixed>> The new messages.
+	 */
+	private static function freshMessages(FacebookPageAdapter $adapter, array $job): array {
+		return array_values(array_filter(
+			$adapter->visitorMessages(payload: $job['payload'], account: $job['account']),
+			static fn (array $message): bool => $message['createdAt'] > $job['cursor']
+		));
+	}//end freshMessages()
 
 	/**
 	 * The adapter that reads a network's inbox; null for a network without one here.

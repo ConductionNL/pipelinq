@@ -12,6 +12,7 @@ amounts in money, and its signature and hashes with copy buttons. Verify signatu
 verified. The old `/kassakoppeling/audit` addresses SHALL redirect to the new ones.
 
 #### Scenario: An old link
+@e2e exclude covered by tests/vitest/cashRegisterAudit.spec.js 'sends an old entry link to the same entry under /cash-register-audit' (vitest): main.js's /kassakoppeling/audit/:id redirect sends id a1 to /cash-register-audit/a1, the route of the declared KassakoppelingAuditDetail page that reads entry a1
 
 - GIVEN a bookmark to `/kassakoppeling/audit/a1`
 - WHEN the auditor opens it
@@ -69,6 +70,7 @@ Audit log entries MUST be immutable, append-only records. Once created, an entry
 - AND an error log MUST be recorded (backend only; do not expose to client)
 
 #### Scenario: Refund entry links to transaction UUID (REQ-AUDIT-001-04)
+@e2e exclude covered by KassakoppelingAuditServiceTest::testARefundEntryStoresItsTransactionUuid (phpunit) and tests/vitest/cashRegisterAudit.spec.js "links an entry to the sale it records, by the entry's transactionUuid" (vitest): a refund entry created with transactionUuid uuid-txn-20260520-002 stores and reads back that UUID, and the entry's detail page links 'Open the linked transaction' to PosTransactionDetail with that UUID
 
 - GIVEN a refund transaction in `pos-transaction-core` with UUID "uuid-txn-20260520-002"
 - WHEN an operator creates an audit entry with `transactionUuid: "uuid-txn-20260520-002"`
@@ -85,6 +87,7 @@ Audit entries MUST be signed using HMAC-SHA256. The signature MUST be verifiable
 **Standards**: HMAC-SHA256, SHA-256 (hash chain)
 
 #### Scenario: Signature verification passes for valid entry (REQ-AUDIT-002-01)
+@e2e exclude covered by KassakoppelingAuditServiceTest::testVerifyEntryMarksValidEntryAsVerified and KassakoppelingSignatureServiceTest::testGenerateSignatureReturnsHmacSha256Hex (phpunit): the stored entry is re-signed with HMAC-SHA256 over its fields and compared, giving verified, signatureValid and hashValid true; KassakoppelingAuditControllerTest::testVerifyReturnsServiceResult returns that result as JSON; the 'Signature valid' message text is not asserted
 
 - GIVEN an audit entry:
   ```
@@ -105,6 +108,7 @@ Audit entries MUST be signed using HMAC-SHA256. The signature MUST be verifiable
   - Return JSON: `{ "verified": true, "timestamp": "...", "message": "Signature valid" }`
 
 #### Scenario: Signature verification fails for tampered entry (REQ-AUDIT-002-02)
+@e2e exclude covered by KassakoppelingAuditServiceTest::testVerifyEntryDetectsTampering and KassakoppelingSignatureServiceTest::testVerifySignatureFailsWhenAmountTampered (phpunit): an amount changed after signing makes the computed signature differ, so verified and signatureValid are false; the mismatch message text is not asserted
 
 - GIVEN an entry with tampered `amount` field (changed from 4950 to 5000 after signing)
 - WHEN verification runs
@@ -127,6 +131,7 @@ Audit entries MUST be signed using HMAC-SHA256. The signature MUST be verifiable
 - AND the response MUST include `{ "chainValid": true, "unbrokenLinks": 3 }`
 
 #### Scenario: Hash chain break detected (REQ-AUDIT-002-04)
+@e2e exclude covered by KassakoppelingSignatureServiceTest::testVerifyHashChainDetectsBreak (phpunit): entry 2 whose previousHash does not match entry 1's currentHash gives chainValid false and brokenAt 2 with one unbroken link; the message text is not asserted
 
 - GIVEN Entry 2's `previousHash` does NOT match Entry 1's `currentHash` (due to tampering or missing entry)
 - WHEN verification runs
@@ -328,6 +333,7 @@ Administrators MUST be able to export audit logs in Kassakoppeling-compliant for
   ```
 
 #### Scenario: Only admin can export (REQ-AUDIT-005-03)
+@e2e exclude covered by tests/vitest/cashRegisterAudit.spec.js 'offers the tax authority export to administrators only' (vitest) and KassakoppelingAuditControllerTest::testExportRejectsNonAdmin (phpunit): the list's (old /kassakoppeling/audit redirects there) export header action is adminOnly, and GET /api/kassakoppeling/audit/export as a non-admin answers 403 without exporting
 
 - GIVEN a non-admin POS operator
 - WHEN the operator visits `/kassakoppeling/audit`

@@ -52,6 +52,7 @@ The system MUST allow a cashier to open a new POS transaction in `draft` status.
 The system MUST allow adding, editing, and removing line items on a draft or parked transaction.
 
 #### Scenario: Add a line item from the product catalog
+@e2e exclude covered by tests/vitest/posLineItemRow.spec.js 'picking a product copies its name, price and tax rate and emits the line' and 'starts editing from the line, with defaults for what is missing' (vitest): the line takes description, unitPrice and taxRate from the product, quantity defaults to 1 and taxRate to 21; PosTransactionServiceTest::testRecalculateLineComputesTaxAndTotal (phpunit) computes taxAmount and lineTotal
 
 - GIVEN a draft transaction is open in the form
 - WHEN the cashier selects a product from the product picker
@@ -61,6 +62,7 @@ The system MUST allow adding, editing, and removing line items on a draft or par
 - AND `taxAmount` and `lineTotal` MUST be computed immediately
 
 #### Scenario: Add a free-text line item (no catalog product)
+@e2e exclude covered by tests/vitest/posLineItemRow.spec.js 'a free-text line without a product emits its own description and no product' (vitest): a line row with no product picked emits the typed description, quantity and unit price with product null; PosTransactionServiceTest::testAFreeTextLineKeepsItsChosenRateAndDefaultsTo21 (phpunit) shows the server prices such a line.
 
 - GIVEN the product picker is empty / cleared
 - WHEN the cashier types a free-text description and enters quantity and unit price
@@ -68,6 +70,7 @@ The system MUST allow adding, editing, and removing line items on a draft or par
 - AND `product` reference MUST remain null
 
 #### Scenario: Edit quantity on an existing line item
+@e2e exclude covered by PosTransactionServiceTest::testRecalculateLineComputesTaxAndTotal (phpunit): 3 x 4.25 at 9% gives taxAmount 1.15 and lineTotal 13.90; tests/vitest/posSaleBoardLook.spec.js 'shows the totals and line total the server worked out, and previews the receipt' (vitest): after a line change the sale is recalculated server-side and the totals panel shows the returned total
 
 - GIVEN a line item with quantity 1 and unitPrice 4.25 and taxRate 9
 - WHEN the cashier changes quantity to 3

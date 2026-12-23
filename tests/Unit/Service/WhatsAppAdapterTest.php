@@ -338,6 +338,8 @@ class WhatsAppAdapterTest extends TestCase {
 
 		$this->consentService->method('canSend')->willReturn(true);
 		$this->consentService->method('canSendBusinessInitiated')->willReturn(true);
+		$this->providerClient->expects($this->never())->method('sendTemplate');
+		$this->providerClient->expects($this->never())->method('sendFreeForm');
 
 		$result = $this->adapter->send(
 			['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'],
@@ -347,6 +349,20 @@ class WhatsAppAdapterTest extends TestCase {
 		);
 
 		$this->assertSame('templateNotApproved', $result['status']);
+
+		// A rejected template is refused the same way.
+		$template['uuid'] = 'tpl-3';
+		$template['status'] = 'rejected';
+		$this->objectService->saveObject($template);
+
+		$rejected = $this->adapter->send(
+			['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'],
+			'',
+			'tpl-3',
+			['Jan'],
+		);
+
+		$this->assertSame('templateNotApproved', $rejected['status']);
 	}//end testSendRefusesPendingTemplate()
 
 	/**
@@ -1224,6 +1240,7 @@ class WhatsAppAdapterTest extends TestCase {
 		$this->assertCount(1, $opened);
 		$this->assertSame('c-gert', $opened[0]['contactId']);
 		$this->assertContains('WhatsAppAdapter.touchConversationWindow: save failed', $warnings);
+		$this->assertContains('WhatsAppAdapter.findOrOpenConversation: findAll failed', $warnings);
 	}//end testAFailingConversationLookupOpensANewOne()
 
 	/**

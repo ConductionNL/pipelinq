@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
-use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -56,13 +55,9 @@ class TicketListenerRegistrar {
 		// A ticket records each status it takes, with the moment, for the client's timeline (organisation-ticket-timeline).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketStatusChangesListener::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketStatusChangesListener::class);
-		// A ticket keeps its handler's first name, never the uid, for the client portal (client-request-handler).
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketHandlerNameListener::class);
-		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketHandlerNameListener::class);
-		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: TicketFirstResponseListener::class);
-		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: TicketSatisfactionListener::class);
-		// A ticket keeps a client-safe summary of its agreed term, for the client portal (client-request-agreement).
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketAgreementListener::class);
-		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketAgreementListener::class);
+		// ... and each handler it is given, by display name, for the same timeline.
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketAssignmentsListener::class);
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketAssignmentsListener::class);
+		(new TicketHandlingListenerRegistrar())->register(context: $context);
 	}//end register()
 }//end class

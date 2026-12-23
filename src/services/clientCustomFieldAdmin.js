@@ -70,26 +70,50 @@ export function optionsOf(value) {
  * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 export function fieldProblem(form) {
+	return labelProblem(form) || typeProblem(form)
+}
+
+/**
+ * @param {object} form The form.
+ * @return {string} The problem with the label, or ''.
+ */
+function labelProblem(form) {
 	const label = String(form?.label ?? '').trim()
 	if (label === '' || label.length > 80 || keyOf(label) === '') {
 		return 'Give the field a label of at most 80 characters with at least one letter.'
 	}
+	return ''
+}
+
+/**
+ * @param {object} form The form.
+ * @return {string} The problem with the type and what hangs on it, or ''.
+ */
+function typeProblem(form) {
 	if (!FIELD_TYPES.some((type) => type.id === form.type)) {
 		return 'Choose a type: text, choice, date or number.'
 	}
 	if (form.type === 'text') {
-		const max = String(form.maxLength ?? '').trim()
-		if (
-			max !== ''
-			&& (!/^\d+$/.test(max) || Number(max) < 1 || Number(max) > 1000)
-		) {
-			return 'The maximum length is a whole number from 1 to 1000.'
-		}
+		return maxLengthProblem(String(form.maxLength ?? '').trim())
 	}
 	if (form.type === 'choice') {
 		return optionsProblem(optionsOf(form.options))
 	}
 	return ''
+}
+
+/**
+ * @param {string} max The trimmed maximum length of a text field; '' for none.
+ * @return {string} The problem, or ''.
+ */
+function maxLengthProblem(max) {
+	if (
+		max === ''
+		|| (/^\d+$/.test(max) && Number(max) >= 1 && Number(max) <= 1000)
+	) {
+		return ''
+	}
+	return 'The maximum length is a whole number from 1 to 1000.'
 }
 
 /**

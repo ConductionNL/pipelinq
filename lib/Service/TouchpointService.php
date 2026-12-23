@@ -35,6 +35,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\TouchpointServiceInterface;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Util\StoredReference;
 
 /**
  * TouchpointService: append and read the campaign touchpoint log.
@@ -42,6 +43,7 @@ use OCA\Pipelinq\Service\Marketing\ListObjectStore;
  * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
  */
 class TouchpointService implements TouchpointServiceInterface {
+	use StoredReference;
 
 	/**
 	 * The schema slug the register fragment declares.
@@ -211,7 +213,7 @@ class TouchpointService implements TouchpointServiceInterface {
 			$contact = $this->store->find(schemaSlug: self::CONTACT_SLUG, id: $contactId);
 		}
 
-		$clientId = $this->referenceId(value: ($contact['client'] ?? null));
+		$clientId = self::reference(value: ($contact['client'] ?? null));
 		$row = array_merge($touchpoint, ['clientId' => $clientId, 'landingPage' => trim($landingPage)]);
 		$saved = $this->append(touchpoint: $row);
 		if ($saved === null) {
@@ -233,24 +235,6 @@ class TouchpointService implements TouchpointServiceInterface {
 		return $saved;
 	}//end recordSubmission()
 
-	/**
-	 * The uuid in a reference: a plain string, or the `id`/`uuid` of an expanded object.
-	 *
-	 * @param mixed $value The reference.
-	 *
-	 * @return string '' when it holds none.
-	 */
-	private function referenceId(mixed $value): string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? $value['uuid'] ?? '');
-		}
-
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end referenceId()
 
 	/**
 	 * The touch a submission leaves on its contact and client.

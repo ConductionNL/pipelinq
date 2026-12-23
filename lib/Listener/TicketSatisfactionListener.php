@@ -30,13 +30,12 @@ namespace OCA\Pipelinq\Listener;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
-use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
+use OCA\Pipelinq\Listener\Support\DefersObjectWork;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * On the creation of a survey response about a record (`linkedEntityId`) with
@@ -49,6 +48,7 @@ use Throwable;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-the-customers-rating-of-it
  */
 class TicketSatisfactionListener implements IEventListener, DeferredObjectWork {
+	use DefersObjectWork;
 	use \OCA\Pipelinq\Service\Support\TicketSatisfactionWork;
 
 	/**
@@ -96,23 +96,10 @@ class TicketSatisfactionListener implements IEventListener, DeferredObjectWork {
 			return;
 		}
 
-		try {
-			$entry = $this->entryFor(entity: $event->getObject());
-			if ($entry === null) {
-				return;
-			}
-
-			$this->deferral->defer(
-				jobClass: DeferredObjectListenerJob::class,
-				entry: $entry,
-				dedupeKey: self::HANDLER_KEY . '|' . $entry['uuid']
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'TicketSatisfactionListener: the rating could not be queued; the response is unaffected',
-				['exception' => $e->getMessage()]
-			);
-		}
+		$this->deferSafely(
+			reader: fn (): ?array => $this->entryFor(entity: $event->getObject()),
+			failure: 'TicketSatisfactionListener: the rating could not be queued; the response is unaffected'
+		);
 	}//end handle()
 
 }//end class

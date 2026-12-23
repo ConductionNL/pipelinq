@@ -52,6 +52,7 @@ Connecting an account SHALL start OpenRegister's OAuth2 connect flow and SHALL s
 A `person` account SHALL record the Nextcloud user who connected it in `ownerUserId`, stamped from the session and never taken from a request body. Only that user or an administrator SHALL publish as them, ask them to share, reconnect or revoke. An `organisation` account SHALL be reachable by any user who may use the marketing section. The publishing job SHALL assert the account's owner to the broker rather than borrow a session (ADR-099).
 
 #### Scenario: A colleague cannot publish as another colleague
+@e2e exclude covered by SocialAccountServiceTest::testAnotherUserMayNotActOnAPersonalAccount, SocialAccountServiceTest::testEveryConnectRequestShape and SocialPostServiceTest::testARetryIsRefusedWithoutItsPublicationAccountRightsOrPost (phpunit): a non-admin colleague is refused revoking ruben's personal account, connecting or attaching a credential to another's personal account ('You may not connect this account.'), and publishing to it ('You may not publish to this account.') with no network request made
 
 - **GIVEN** a personal account owned by `ruben`
 - **WHEN** `marieke`, who is not an administrator, tries to publish to it, reconnect it or revoke it
@@ -103,3 +104,4 @@ Each network SHALL declare its own readiness. A network whose developer applicat
 - **WHEN** a marketer opens the Social accounts page
 - **THEN** the seeded accounts SHALL be listed with their network and their status
 - **AND** an account that needs a developer application SHALL say so rather than offer a Connect button that cannot work
+@e2e exclude covered by tests/vitest/socialAccountsRows.spec.js 'shows a loader, then one row per account', 'shows the status chip and the network reason where there is one' and 'offers only the buttons that can work' (vitest): one row per account with its network and status chip; bluesky without a filed app reads 'No app filed' and offers no button, so no Connect that cannot work

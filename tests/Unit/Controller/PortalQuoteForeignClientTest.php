@@ -67,7 +67,7 @@ class PortalQuoteForeignClientTest extends TestCase {
 		$request->method('getRemoteAddress')->willReturn('10.0.0.1');
 
 		$verifier = $this->createMock(originalClassName: PortalAssertionVerifierInterface::class);
-		$verifier->method('verify')->willReturn(['audience' => 'client', 'clientRef' => 'client-ahmed']);
+		$verifier->method('verify')->willReturn(['audience' => 'client', 'clientId' => 'client-ahmed']);
 
 		$quotes = $this->createMock(originalClassName: MainRegisterReader::class);
 		$quotes->method('find')->willReturn(['id' => 'q1', 'client' => 'client-other', 'status' => 'sent']);

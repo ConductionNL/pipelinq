@@ -42,6 +42,13 @@ class FakeCloseDatesObjectService {
 	public array $saves = [];
 
 	/**
+	 * When true every save throws.
+	 *
+	 * @var bool
+	 */
+	public bool $failSaves = false;
+
+	/**
 	 * The rows of the schema in the filter.
 	 *
 	 * @param array<string, mixed> $config        Query config.
@@ -67,6 +74,10 @@ class FakeCloseDatesObjectService {
 	 * @return array<string, mixed>
 	 */
 	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+		if ($this->failSaves === true) {
+			throw new \RuntimeException('store down');
+		}
+
 		$object['id'] = $options->uuid ?? ($object['id'] ?? 'new');
 		$this->saves[] = $object;
 
@@ -79,6 +90,7 @@ class FakeCloseDatesObjectService {
  * set is overwritten and open leads are left alone.
  *
  * @covers \OCA\Pipelinq\Repair\BackfillLeadCloseDates
+ * @uses   \OCA\Pipelinq\Repair\Support\ResolvesObjectService
  * @uses   \OCA\Pipelinq\Repair\Support\SchemaWriteTarget
  * @uses   \OCA\Pipelinq\Service\Support\CastingSerialisedToArray
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
@@ -170,4 +182,64 @@ class BackfillLeadCloseDatesTest extends TestCase {
 		$this->assertSame('2026-05-01T10:00:00+00:00', $objects->saves[0]['wonAt']);
 		$this->assertSame('2026-05-01T10:00:00+00:00', $objects->saves[0]['closedAt']);
 	}//end testRunSavesOnlyClosedLeadsMissingADate()
+
+	/**
+	 * A step over the given store and container.
+	 *
+	 * @param ContainerInterface $container Resolves the ObjectService.
+	 *
+	 * @return BackfillLeadCloseDates
+	 */
+	private function step(ContainerInterface $container): BackfillLeadCloseDates {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => match ($key) {
+				'register' => 'reg',
+				'lead_schema' => 'lead-schema',
+				default => $default,
+			}
+		);
+		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager->method('get')->willReturn(null);
+
+		return new BackfillLeadCloseDates($appConfig, $container, $groupManager, $this->createMock(LoggerInterface::class));
+	}//end step()
+
+	/**
+	 * A failing save is counted as failed, a lead without an id is never saved.
+	 *
+	 * @return void
+	 */
+	public function testAFailedSaveIsCountedAndALeadWithoutIdIsSkipped(): void {
+		$objects = new FakeCloseDatesObjectService();
+		$objects->store['lead-schema'] = [
+			'a' => ['id' => 'a', 'status' => 'won', 'stageEnteredAt' => '2026-05-01T10:00:00+00:00'],
+			'x' => ['status' => 'won', 'stageEnteredAt' => '2026-05-01T10:00:00+00:00'],
+		];
+		$objects->failSaves = true;
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($objects);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with('BackfillLeadCloseDates: 0 closed lead(s) backfilled, 1 failed');
+
+		$this->step(container: $container)->run($output);
+
+		$this->assertSame([], $objects->saves);
+	}//end testAFailedSaveIsCountedAndALeadWithoutIdIsSkipped()
+
+	/**
+	 * Without OpenRegister the step warns with its own name and saves nothing.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenRegisterTheStepWarnsAndStops(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('no app'));
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('warning')
+			->with('BackfillLeadCloseDates: OpenRegister ObjectService unavailable, skipping (no app)');
+		$output->expects($this->never())->method('info');
+
+		$this->step(container: $container)->run($output);
+	}//end testWithoutOpenRegisterTheStepWarnsAndStops()
 }//end class

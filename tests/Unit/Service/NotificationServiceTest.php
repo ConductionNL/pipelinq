@@ -313,6 +313,7 @@ class NotificationServiceTest extends TestCase {
 		$this->notificationManager->method('createNotification')->willReturn($notification);
 		$this->notificationManager->expects($this->once())->method('notify');
 
+		$notification->expects($this->once())->method('setUser')->with('user2')->willReturnSelf();
 		$notification->expects($this->once())->method('setSubject')
 			->with(
 				'lead_lost',
@@ -367,4 +368,104 @@ class NotificationServiceTest extends TestCase {
 			objectId: '99'
 		);
 	}//end testSendNotificationDispatchesArbitrarySubject()
+
+	/**
+	 * A note on a lead notifies its assignee, naming the entity type and title,
+	 * and points at the lead the note sits on.
+	 *
+	 * @spec openspec/specs/notifications-activity/spec.md#scenario-note-added-notification
+	 *
+	 * @return void
+	 */
+	public function testNotifyNoteAddedNotifiesTheAssigneeAboutTheEntity(): void {
+		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification->method('setApp')->willReturnSelf();
+		$notification->method('setDateTime')->willReturnSelf();
+		$this->config->method('getUserValue')->willReturn('true');
+		$this->notificationManager->method('createNotification')->willReturn($notification);
+		$this->notificationManager->expects($this->once())->method('notify');
+
+		$notification->expects($this->once())->method('setUser')->with('user2')->willReturnSelf();
+		$notification->expects($this->once())->method('setObject')->with('lead', '42')->willReturnSelf();
+		$notification->expects($this->once())->method('setSubject')
+			->with(
+				'note_added',
+				['title' => 'Acme renewal', 'entityType' => 'lead', 'author' => 'admin']
+			)
+			->willReturnSelf();
+
+		$this->service->notifyNoteAdded(
+			entityType: 'lead',
+			entityTitle: 'Acme renewal',
+			assigneeUserId: 'user2',
+			objectId: '42',
+			author: 'admin'
+		);
+	}//end testNotifyNoteAddedNotifiesTheAssigneeAboutTheEntity()
+
+	/**
+	 * A stage change notifies the assignee with the new stage name in the parameters.
+	 *
+	 * @spec openspec/specs/notifications-activity/spec.md#scenario-stage-change-notification
+	 *
+	 * @return void
+	 */
+	public function testNotifyStageChangeNotifiesTheAssigneeWithTheNewStage(): void {
+		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification->method('setApp')->willReturnSelf();
+		$notification->method('setDateTime')->willReturnSelf();
+		$this->config->method('getUserValue')->willReturn('true');
+		$this->notificationManager->method('createNotification')->willReturn($notification);
+		$this->notificationManager->expects($this->once())->method('notify');
+
+		$notification->expects($this->once())->method('setUser')->with('user2')->willReturnSelf();
+		$notification->expects($this->once())->method('setObject')->with('lead', '42')->willReturnSelf();
+		$notification->expects($this->once())->method('setSubject')
+			->with(
+				'lead_stage_changed',
+				['title' => 'Acme renewal', 'stage' => 'Negotiation', 'author' => 'admin']
+			)
+			->willReturnSelf();
+
+		$this->service->notifyStageChange(
+			title: 'Acme renewal',
+			newStage: 'Negotiation',
+			assigneeUserId: 'user2',
+			objectId: '42',
+			author: 'admin'
+		);
+	}//end testNotifyStageChangeNotifiesTheAssigneeWithTheNewStage()
+
+	/**
+	 * A won deal notifies the assignee with the lead's title and value, linked to the lead.
+	 *
+	 * @spec openspec/specs/notifications-activity/spec.md#scenario-deal-won-notification-to-team
+	 *
+	 * @return void
+	 */
+	public function testNotifyDealWonNotifiesTheAssigneeWithTitleAndValue(): void {
+		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification->method('setApp')->willReturnSelf();
+		$notification->method('setDateTime')->willReturnSelf();
+		$this->config->method('getUserValue')->willReturn('true');
+		$this->notificationManager->method('createNotification')->willReturn($notification);
+		$this->notificationManager->expects($this->once())->method('notify');
+
+		$notification->expects($this->once())->method('setUser')->with('user2')->willReturnSelf();
+		$notification->expects($this->once())->method('setObject')->with('lead', '42')->willReturnSelf();
+		$notification->expects($this->once())->method('setSubject')
+			->with(
+				'lead_won',
+				['title' => 'Acme renewal', 'value' => 'EUR 50.000', 'author' => 'admin']
+			)
+			->willReturnSelf();
+
+		$this->service->notifyDealWon(
+			title: 'Acme renewal',
+			value: 'EUR 50.000',
+			assigneeUserId: 'user2',
+			objectId: '42',
+			author: 'admin'
+		);
+	}//end testNotifyDealWonNotifiesTheAssigneeWithTitleAndValue()
 }//end class

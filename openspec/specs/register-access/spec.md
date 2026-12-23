@@ -21,6 +21,7 @@ The `pipelinq`, `pipelinq-portal` and `sla` registers SHALL grant read, create, 
 - **THEN** their grants are unchanged, and the web form intake, which writes as `pipelinq-system`, is granted through `user:pipelinq-system`
 
 #### Scenario: The shared vocabularies stay readable
+@e2e exclude covered by StaleAuthenticatedGrantsTest::testTheSharedVocabulariesAreReadableButNotWritableByEveryAccount (phpunit): in the merged register partyKind, product, productCategory, partyFieldSet and partyIndicator grant every signed-in account (authenticated) read, and none of them grants it create, update or delete
 - **GIVEN** a signed-in account in another app (a dossiq handler, a shillinq user)
 - **WHEN** that app reads party kinds or products as the account
 - **THEN** it gets them, and it cannot write them
@@ -36,6 +37,7 @@ When the app config `crm_group` names a group, pipelinq SHALL grant it on every 
 - **THEN** every verb that grants `sales` also grants `zuiddrecht-kcc`, and the portal schemas, which grant no staff, are untouched
 
 #### Scenario: Changing the group moves the grant
+@e2e exclude covered by RegisterAccessSyncTest::testAChangedSettingReplacesThePreviousGroup (phpunit): with the previous group kcc-oud and the new group kcc-nieuw, every verb loses kcc-oud and gains kcc-nieuw beside sales; the hook that runs the sync when the setting is saved is not exercised here
 - **GIVEN** `crm_group` changes from `kcc-oud` to `kcc-nieuw`
 - **WHEN** the setting is saved
 - **THEN** `kcc-oud` is taken out and `kcc-nieuw` granted
@@ -85,5 +87,6 @@ another user SHALL NOT be readable through this rule.
 - **THEN** that booking is not in the list
 
 #### Scenario: the staff keep their rights
+@e2e exclude covered by BookingHandlerAccessTest::testOtherVerbsStayWithTheStaff (phpunit): in the merged register the appointmentBooking create, delete and export lists equal the pipelinq register's staff block, with the same verbs
 - **WHEN** the register configuration is imported
 - **THEN** the booking's create, delete and export lists equal the `pipelinq` register's staff block

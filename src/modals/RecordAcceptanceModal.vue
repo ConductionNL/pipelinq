@@ -70,20 +70,13 @@
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { emit } from '@nextcloud/event-bus'
 import { NcButton, NcTextField } from '@nextcloud/vue'
+import leadModalMixin from '../mixins/leadModalMixin.js'
 import { fetchWaitingQuote, recordAcceptance } from '../services/quoteAcceptance.js'
 
 export default {
 	name: 'RecordAcceptanceModal',
 	components: { CnDialog, NcButton, NcTextField },
-
-	props: {
-		/** The lead; read from the route on a lead page when not given. */
-		leadId: {
-			type: String,
-			default: '',
-		},
-	},
-
+	mixins: [leadModalMixin],
 	emits: ['close'],
 
 	data() {
@@ -95,19 +88,6 @@ export default {
 			done: false,
 			error: '',
 		}
-	},
-
-	computed: {
-		/**
-		 * @return {string} The lead: the prop, else the route's id on a lead page.
-		 */
-		resolvedLeadId() {
-			if (this.leadId) {
-				return this.leadId
-			}
-			const path = this.$route?.path || ''
-			return path.startsWith('/leads/') ? this.$route?.params?.id || '' : ''
-		},
 	},
 
 	async mounted() {

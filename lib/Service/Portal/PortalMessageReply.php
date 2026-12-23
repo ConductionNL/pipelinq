@@ -117,38 +117,70 @@ class PortalMessageReply {
 			return ['status' => 'not_found'];
 		}
 
-		$text = trim($text);
+		$text    = trim($text);
+		$refusal = self::refusal(text: $text, uploads: $uploads);
+		if ($refusal !== null) {
+			return ['status' => $refusal];
+		}
+
+		$files = array_values(array_map(fn (array $upload) => $this->attachments->checkedFile(upload: $upload), $uploads));
+		return $this->send(message: $message, reply: ['messageId' => $messageId, 'text' => $text, 'files' => $files]);
+	}//end reply()
+
+	/**
+	 * Save the reply in the message's organisation and store its checked files on it.
+	 *
+	 * @param array<string, mixed>                                         $message The message replied to.
+	 * @param array{messageId: string, text: string, files: array<int, mixed>} $reply   The reply and its checked files.
+	 *
+	 * @return array{status: string, id: string, attachmentCount: int}
+	 */
+	private function send(array $message, array $reply): array {
+		$body    = $this->replyTo(message: $message, messageId: $reply['messageId'], text: $reply['text']);
+		$saved   = $this->reader->save(self::SCHEMA, $body, null, $this->organisationOf(message: $message));
+		$replyId = $this->idOf(object: $saved);
+		if ($reply['files'] !== [] && $replyId !== '') {
+			$this->storeFiles(reply: $saved, replyId: $replyId, files: $reply['files']);
+		}
+
+		return ['status' => 'sent', 'id' => $replyId, 'attachmentCount' => count($reply['files'])];
+	}//end send()
+
+	/**
+	 * Why a reply cannot be sent: no text or too long, or too many files; null when it can.
+	 *
+	 * @param string                           $text    The trimmed reply.
+	 * @param array<int, array<string, mixed>> $uploads PHP's upload descriptors.
+	 *
+	 * @return string|null `incomplete`, `too_many_files` or null.
+	 */
+	private static function refusal(string $text, array $uploads): string|null {
 		if ($text === '' || mb_strlen($text) > self::MAX_TEXT) {
-			return ['status' => 'incomplete'];
+			return 'incomplete';
 		}
 
 		if (count($uploads) > PortalMessages::REPLY_MAX_FILES) {
-			return ['status' => 'too_many_files'];
+			return 'too_many_files';
 		}
 
-		$files = [];
-		foreach ($uploads as $upload) {
-			$files[] = $this->attachments->checkedFile(upload: $upload);
-		}
+		return null;
+	}//end refusal()
 
+	/**
+	 * The organisation the message belongs to, so the reply lands there too; null without one.
+	 *
+	 * @param array<string, mixed> $message The message.
+	 *
+	 * @return string|null The organisation.
+	 */
+	private function organisationOf(array $message): string|null {
 		$organisation = $this->stringOf(value: ($message['@self']['organisation'] ?? null));
 		if ($organisation === '') {
-			$organisation = null;
+			return null;
 		}
 
-		$saved   = $this->reader->save(
-			self::SCHEMA,
-			$this->replyTo(message: $message, messageId: $messageId, text: $text),
-			null,
-			$organisation
-		);
-		$replyId = $this->idOf(object: $saved);
-		if ($files !== [] && $replyId !== '') {
-			$this->storeFiles(reply: $saved, replyId: $replyId, files: $files);
-		}
-
-		return ['status' => 'sent', 'id' => $replyId, 'attachmentCount' => count($files)];
-	}//end reply()
+		return $organisation;
+	}//end organisationOf()
 
 	/**
 	 * The message, when it is a portal interaction on the client.

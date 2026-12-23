@@ -269,6 +269,7 @@ routes SHALL be for administrators only.
 - **THEN** Schattingsschalen lists the three sets with scope, values and Actief or Niet actief, and a ladder longer than eight values reads as its ends ("1 tot 40")
 
 #### Scenario: A second active set in one scope is refused with the way out
+@e2e exclude covered by EstimationScaleAdminTest::testASecondActiveSetInOneScopeIsRefused (phpunit) and tests/vitest/estimationScaleSettings.spec.js 'says which set to turn off first when the server refuses a second active set' (vitest): activating T-shirt while Fibonacci is active answers 409 naming Fibonacci and writes nothing; the page shows 'One set is active per scope. Turn Fibonacci off first to activate T-shirt for Projecten.', whose nl.js value is the Dutch sentence of the scenario
 - **GIVEN** Fibonacci is active for Projecten
 - **WHEN** the administrator activates T-shirt for Projecten
 - **THEN** the server refuses with 409 and nothing is written
@@ -280,5 +281,6 @@ routes SHALL be for administrators only.
 @e2e exclude covered by EstimationScaleAdminTest::testANewSetStartsOff (phpunit): ' T-shirt ' with values 'S, M,, XL' is written once with points S 1, M 2, XL 3 and active false, answering 201 (mutation-checked on the active flag)
 
 #### Scenario: Only administrators reach the routes
+@e2e exclude covered by EstimationScaleControllerAccessTest::testOnlyAdministratorsReachTheRoutes (phpunit): the index, create and setActive routes on /api/settings/estimation-scales carry #[AuthorizedAdminSetting(settings: AdminSettings::class)] and neither NoAdminRequired nor PublicPage, so Nextcloud refuses a non-administrator
 - **WHEN** a user who is not an administrator calls `/api/settings/estimation-scales`
 - **THEN** Nextcloud refuses the call

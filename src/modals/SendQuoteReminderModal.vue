@@ -16,17 +16,10 @@
 		data-testid="reminder-dialog"
 		@closing="$emit('close')">
 		<div class="reminder-modal">
-			<p v-if="loading">
-				{{ t('pipelinq', 'Loading the quote') }}
-			</p>
-			<p v-else-if="!quote" data-testid="reminder-no-quote">
-				{{
-					t(
-						'pipelinq',
-						'This lead has no sent quote that waits for the client.',
-					)
-				}}
-			</p>
+			<WaitingQuoteNotice
+				v-if="loading || !quote"
+				:loading="loading"
+				testidPrefix="reminder" />
 			<template v-else-if="!result">
 				<p v-if="recipient" data-testid="reminder-recipient">
 					{{
@@ -81,117 +74,59 @@
 			</p>
 		</div>
 		<template #actions>
-			<NcButton @click="$emit('close')">
-				{{ result ? t('pipelinq', 'Close') : t('pipelinq', 'Cancel') }}
-			</NcButton>
-			<NcButton
-				v-if="quote && recipient && !result"
-				variant="primary"
-				:disabled="sending"
-				data-testid="reminder-send"
-				@click="send">
-				{{ t('pipelinq', 'Send reminder') }}
-			</NcButton>
+			<WaitingQuoteSendActions
+				:sent="Boolean(result)"
+				:canSend="Boolean(quote && recipient && !result)"
+				:sending="sending"
+				:label="t('pipelinq', 'Send reminder')"
+				testid="reminder-send"
+				@close="$emit('close')"
+				@send="send" />
 		</template>
 	</CnDialog>
 </template>
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import { emit } from '@nextcloud/event-bus'
-import { NcButton } from '@nextcloud/vue'
-import { fetchWaitingQuote, rowId } from '../services/quoteAcceptance.js'
-import { fetchQuoteRecipient, sendQuoteReminder } from '../services/quotes.js'
+import WaitingQuoteNotice from '../components/WaitingQuoteNotice.vue'
+import WaitingQuoteSendActions from '../components/WaitingQuoteSendActions.vue'
+import waitingQuoteSendMixin from '../mixins/waitingQuoteSendMixin.js'
+import { sendQuoteReminder } from '../services/quotes.js'
 
 export default {
 	name: 'SendQuoteReminderModal',
-	components: { CnDialog, NcButton },
-
-	props: {
-		/** The lead; read from the route on a lead page when not given. */
-		leadId: {
-			type: String,
-			default: '',
-		},
-	},
-
+	components: { CnDialog, WaitingQuoteNotice, WaitingQuoteSendActions },
+	mixins: [waitingQuoteSendMixin],
 	emits: ['close'],
 
-	data() {
-		return {
-			loading: true,
-			quote: null,
-			recipient: null,
-			sending: false,
-			result: null,
-			error: '',
-		}
-	},
-
-	computed: {
-		/**
-		 * @return {string} The lead: the prop, else the route's id on a lead page.
-		 */
-		resolvedLeadId() {
-			if (this.leadId) {
-				return this.leadId
-			}
-			const path = this.$route?.path || ''
-			return path.startsWith('/leads/') ? this.$route?.params?.id || '' : ''
-		},
-
-		/**
-		 * @return {string} The quote's number, or its title without one.
-		 */
-		quoteNumber() {
-			return this.quote?.number || this.quote?.title || ''
-		},
-	},
-
-	async mounted() {
-		try {
-			const [quote, recipient] = await Promise.all([
-				fetchWaitingQuote(this.resolvedLeadId),
-				fetchQuoteRecipient(this.resolvedLeadId),
-			])
-			this.quote = quote
-			this.recipient = recipient
-		} catch {
-			this.error = t('pipelinq', 'The quote could not be read.')
-		} finally {
-			this.loading = false
-		}
-	},
-
 	methods: {
-		/** Send the reminder and refresh the page, so the contact moment shows. */
-		async send() {
-			this.sending = true
-			this.error = ''
-			try {
-				this.result = await sendQuoteReminder(
-					this.resolvedLeadId,
-					rowId(this.quote),
+		/**
+		 * Send the reminder; the server mails it and logs the contact moment.
+		 *
+		 * @param {string} leadId The lead.
+		 * @param {string} quoteId The waiting quote.
+		 * @return {Promise<object>} What went out.
+		 *
+		 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+		 */
+		sendRequest(leadId, quoteId) {
+			return sendQuoteReminder(leadId, quoteId)
+		},
+
+		/**
+		 * @param {number|undefined} status The answer's HTTP status (not 409).
+		 * @return {string} The line shown when the send failed.
+		 *
+		 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+		 */
+		sendErrorText(status) {
+			if (status === 422) {
+				return t(
+					'pipelinq',
+					'This lead has no contact or client with an email address. Add one, then send the reminder.',
 				)
-				emit('cn:page:refresh', {})
-			} catch (e) {
-				const status = e?.response?.status
-				if (status === 409) {
-					this.error = t(
-						'pipelinq',
-						'This lead has no sent quote that waits for the client.',
-					)
-				} else if (status === 422) {
-					this.error = t(
-						'pipelinq',
-						'This lead has no contact or client with an email address. Add one, then send the reminder.',
-					)
-				} else {
-					this.error = t('pipelinq', 'The reminder could not be sent.')
-				}
-			} finally {
-				this.sending = false
 			}
+			return t('pipelinq', 'The reminder could not be sent.')
 		},
 	},
 }

@@ -479,6 +479,27 @@ class CashShiftServiceTest extends TestCase {
 	}//end testCalculateDiffWithDropsOverage()
 
 	/**
+	 * A shortage beyond the tolerance is outside it, and a variance of exactly the tolerance is within it.
+	 *
+	 * @return void
+	 */
+	public function testCalculateDiffToleranceBoundsTheVarianceInBothDirections(): void {
+		$this->seedShift(100.00, 0.00);
+		$this->objects->store['posTransaction_schema']['txn-1']['total'] = 0.00;
+		$shift = $this->objects->store['cashShift_schema']['shift-1'];
+		$shift['closedAt'] = '2026-05-21T22:00:00+02:00';
+
+		$short = $this->service->calculateDiff($shift, ['id' => 'count-1', 'amount' => 95.00]);
+		$this->assertSame(-5.00, $short['diffPercentage']);
+		$this->assertSame(2.0, $short['tolerancePercentage']);
+		$this->assertFalse($short['withinTolerance']);
+
+		$exact = $this->service->calculateDiff($shift, ['id' => 'count-2', 'amount' => 102.00]);
+		$this->assertSame(2.00, $exact['diffPercentage']);
+		$this->assertTrue($exact['withinTolerance']);
+	}//end testCalculateDiffToleranceBoundsTheVarianceInBothDirections()
+
+	/**
 	 * Shortage within tolerance: expected 100, actual 98.50 => -1.5%, within tol.
 	 *
 	 * @return void
@@ -640,10 +661,15 @@ class CashShiftServiceTest extends TestCase {
 		$this->asAdmin();
 		$this->seedShift(100.00, 500.00);
 
+		$this->assertSame('open', $this->objects->store['cashShift_schema']['shift-1']['status']);
+
 		$result = $this->service->recordCount('shift-1', 600.00, 'boss');
 
 		$this->assertSame('closed', $result['shift']['status']);
 		$this->assertSame(600.00, $result['count']['amount']);
+		$this->assertSame('boss', $result['count']['countedBy']);
+		$this->assertNotEmpty($result['count']['countedAt']);
+		$this->assertSame('shift-1', $result['count']['shift']);
 		$this->assertSame(0.0, $result['diff']['diffAmount']);
 		$this->assertSame('pending', $result['diff']['status']);
 	}//end testRecordCountClosesShiftAndCreatesDiff()
@@ -992,6 +1018,76 @@ class CashShiftServiceTest extends TestCase {
 		$this->expectExceptionMessage('afgewezen');
 		$this->service->rejectDiff($diffId, 'reden', 'boss');
 	}//end testADecidedDiffCannotBeDecidedAgain()
+
+	/**
+	 * Scenario "Confirmed-sales total is summed server-side over a date
+	 * window": the in-window sales total is one OpenRegister SUM(total) over
+	 * status IN (confirmed, settled) and a confirmedAt window from the shift's
+	 * opening to its close, and no transaction row is fetched into PHP.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/openregister-integration/spec.md
+	 */
+	public function testTheSalesTotalIsOneServerSideSumOverTheShiftWindow(): void {
+		$this->seedShift(100.00, 500.00);
+		$objects = new class extends CashFakeObjectService {
+			/** @var array<int, string> */
+			public array $listedSchemas = [];
+
+			/**
+			 * Record which schema was listed, then list it.
+			 *
+			 * @param array<string, mixed> $config        The query config.
+			 * @param bool                 $_rbac         Unused.
+			 * @param bool                 $_multitenancy Unused.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->listedSchemas[] = (string)($config['filters']['schema'] ?? '');
+				return parent::findAll(config: $config, _rbac: $_rbac, _multitenancy: $_multitenancy);
+			}
+		};
+		$objects->store = $this->objects->store;
+		$runner = new class(objects: $objects) extends CashLiveAggregationRunner {
+			/** @var array<int, AggregationQuery> */
+			public array $queries = [];
+
+			/**
+			 * Record the query, then aggregate.
+			 *
+			 * @param string           $registerRef The register ref.
+			 * @param string           $schemaRef   The schema ref.
+			 * @param AggregationQuery $query       The query.
+			 * @param bool             $bypassRbac  Unused.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function runAdhocByRef(string $registerRef, string $schemaRef, AggregationQuery $query, bool $bypassRbac=false): array {
+				$this->queries[] = $query;
+				return parent::runAdhocByRef(registerRef: $registerRef, schemaRef: $schemaRef, query: $query, bypassRbac: $bypassRbac);
+			}
+		};
+		$shift = $objects->store['cashShift_schema']['shift-1'];
+		$shift['closedAt'] = '2026-05-21T22:00:00+02:00';
+
+		$diff = $this->serviceWith(objects: $objects, runner: $runner)
+			->calculateDiff($shift, ['id' => 'count-1', 'amount' => 600.00]);
+
+		$this->assertSame(600.00, $diff['expectedAmount']);
+		$this->assertCount(1, $runner->queries);
+		$this->assertSame('sum', $runner->queries[0]->metric);
+		$this->assertSame('total', $runner->queries[0]->field);
+		$this->assertSame(
+			[
+				'status' => ['in' => ['confirmed', 'settled']],
+				'confirmedAt' => ['gte' => '2026-05-21T06:00:00+02:00', 'lte' => '2026-05-21T22:00:00+02:00'],
+			],
+			$runner->queries[0]->filter
+		);
+		$this->assertNotContains('posTransaction_schema', $objects->listedSchemas);
+	}//end testTheSalesTotalIsOneServerSideSumOverTheShiftWindow()
 
 	/**
 	 * A failing sales aggregation counts as 0 sales and is logged.

@@ -88,10 +88,12 @@ A form made before forms named a destination SHALL get `lead` as its destination
 - **THEN** a lead with `firstTouch` and `lastTouch`, a contact and a `submit` touchpoint exist before the response returns
 
 #### Scenario: A redelivered submission creates nothing twice
+@e2e exclude covered by SubmittedLeadIntakeTest::testARedeliveredSubmissionCreatesNothingTwice (phpunit): a second delivery with the same nonce writes no touchpoint and no contact (one touchpoint, zero contacts after both); dropping the nonce guard fails it.
 - **WHEN** the same submit arrives a second time with the same nonce as idempotency key
 - **THEN** the response repeats the first lead's reference and no object is written
 
 #### Scenario: A known contact gets a lead, not a duplicate contact
+@e2e exclude covered by SubmittedLeadIntakeTest::testAKnownContactAndClientAreReused (phpunit): a submission for JANE.DOE@EXAMPLE.COM reuses the contact stored as jane.doe@example.com and the known client, leaving one contact and one client; dropping the lowercase of the address fails it.
 - **WHEN** a submission arrives for `JANE.DOE@EXAMPLE.COM` and a contact exists for `jane.doe@example.com`
 - **THEN** that contact is reused and only a lead and a touchpoint are written
 

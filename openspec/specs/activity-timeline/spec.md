@@ -94,6 +94,7 @@ The system MUST allow users to find specific interactions quickly through filter
 - THEN only entries containing "offerte" in their description or content MUST be shown
 
 #### Scenario: Date range filter
+@e2e exclude covered by ActivityTimelineRulesTest::testEntriesOutsideTheRangeAreDropped (phpunit): with a from and to bound only the entry inside the range stays, an entry two years old and one a second before the lower bound or on the day after the upper bound drop; removing either bound check fails it.
 - GIVEN a contact has timeline entries spanning 2 years
 - WHEN a user filters to "last 30 days"
 - THEN only entries from the last 30 days MUST be shown
@@ -111,6 +112,7 @@ If a contact has linked Procest cases, case events MUST appear in the contact ti
 The system MUST expose timeline data via API for external systems and dashboards.
 
 #### Scenario: API returns paginated timeline
+@e2e exclude covered by ActivityTimelineServiceKindsTest::testTwoHundredEntriesPageOneHoldsTheTwentyNewest and ActivityTimelineControllerTest::testGetTimelineReturnsOkWithThePaginatedEnvelope (phpunit): 200 shuffled entries read with _page 1 and _limit 20 give the 20 newest in order with total 200, page 1 and pages 10, and the controller answers that envelope with 200 OK
 - GIVEN contact `contact-1` has 200 timeline entries
 - WHEN `GET /api/contacts/{contact-1}/timeline?page=1&limit=20` is called
 - THEN the first 20 entries (newest first) MUST be returned

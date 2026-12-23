@@ -167,6 +167,15 @@ describe('refusalReason', () => {
 		)
 		expect(svc.refusalReason(null, 'fallback here')).toBe('fallback here')
 	})
+
+	it('skips an empty or non-text field and keeps the order when several are set', () => {
+		const reasonOf = (data) => svc.refusalReason({ response: { data } }, 'fb')
+		expect(reasonOf({ reason: 'r', error: 'e', message: 'm' })).toBe('r')
+		expect(reasonOf({ reason: '', error: 'e', message: 'm' })).toBe('e')
+		expect(reasonOf({ reason: 5, error: '', message: 'm' })).toBe('m')
+		expect(reasonOf({ reason: '', error: null })).toBe('fb')
+		expect(reasonOf('plain text')).toBe('fb')
+	})
 })
 
 describe('resolveScope', () => {

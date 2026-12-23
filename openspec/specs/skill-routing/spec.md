@@ -87,11 +87,13 @@ The system SHALL support assigning skills to Nextcloud users. An agent's skill p
 - **THEN** "jan.devries" SHALL no longer receive routing suggestions for WMO categories
 
 #### Scenario: Set agent availability
+@e2e exclude covered by RoutingSuggestionScenarioTest::testAnUnavailableAgentIsExcluded (phpunit): a profile with isAvailable false is never suggested and not counted at capacity; suggesting writes nothing, so existing assignments are untouched
 - **WHEN** an admin sets "jan.devries" isAvailable to false
 - **THEN** "jan.devries" SHALL be excluded from routing suggestions
 - **THEN** existing assignments SHALL remain unchanged
 
 #### Scenario: Set max concurrent items
+@e2e exclude covered by RoutingSuggestionScenarioTest::testAnAgentAtCapacityIsExcludedAndCounted (phpunit): jan.devries with maxConcurrent 5 and 5 open items is not suggested and is counted at capacity, while a colleague below the limit is
 - **WHEN** an admin sets "jan.devries" maxConcurrent to 5
 - **THEN** the routing system SHALL not suggest "jan.devries" when they already have 5 or more open assigned items
 
@@ -220,6 +222,7 @@ Operations for skill-routing suggestion panel MUST tolerate missing, empty, or m
 **Feature tier**: V1
 
 #### Scenario: Missing input does not crash the flow
+@e2e exclude covered by tests/vitest/routingSuggestionPanelStates.spec.js 'says when no colleague matches, also for an answer without a list' and 'treats an answer without a body as no suggestions' (vitest): an answer whose suggestions is not a list, or that has no body, renders the empty state instead of throwing; 'shows an alert when loading fails' covers a failed call.
 
 - GIVEN an operation for skill-routing suggestion panel is called with absent or invalid input
 - WHEN it executes

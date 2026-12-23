@@ -257,6 +257,34 @@ describe('the sign-in', () => {
 		expect(closed).toHaveBeenCalledOnce()
 	})
 
+	it.each([
+		['a login name', { appPassword: 'granted' }],
+		['an app password', { loginName: 'anna' }],
+	])(
+		'refuses a grant without %s and still closes the dialog',
+		async (_what, body) => {
+			const closed = vi.fn()
+			const fetch = routedFetch({
+				[URLS.loginFlowUrl]: () =>
+					answer(200, {
+						poll: { token: 't', endpoint: 'https://p' },
+						login: 'https://l',
+					}),
+				'https://p': () => answer(200, body),
+			})
+
+			await expect(
+				signIn({
+					fetch,
+					loginFlowUrl: URLS.loginFlowUrl,
+					openLogin: () => closed,
+					wait: async () => {},
+				}),
+			).rejects.toThrow('without an app password')
+			expect(closed).toHaveBeenCalledOnce()
+		},
+	)
+
 	it('gives up after the last poll and still closes the dialog', async () => {
 		const closed = vi.fn()
 		const fetch = routedFetch({

@@ -865,6 +865,20 @@ class BlastService implements BlastServiceInterface {
 			return 'Choose a segment or a mailing list';
 		}
 
+		return $this->audienceExistsRefusal(segmentId: $segmentId, listId: $listId);
+	}//end validateAudience()
+
+	/**
+	 * The refusal when the one named audience (a mailing list, else a segment) does not exist, or null.
+	 *
+	 * @param string $segmentId The trimmed segment id, '' when a list is named.
+	 * @param string $listId    The trimmed mailing list id, '' when a segment is named.
+	 *
+	 * @return string|null Error message, or null when the audience exists.
+	 *
+	 * @spec openspec/specs/marketing-blast/spec.md#requirement-a-blast-may-target-a-mailing-list
+	 */
+	private function audienceExistsRefusal(string $segmentId, string $listId): ?string {
 		if ($listId !== '') {
 			if ($this->loadOne(id: $listId, schemaSlug: $this->getMailingListSchemaSlug()) === null) {
 				return 'Invalid mailing list';
@@ -878,7 +892,7 @@ class BlastService implements BlastServiceInterface {
 		}
 
 		return null;
-	}//end validateAudience()
+	}//end audienceExistsRefusal()
 
 	/**
 	 * Resolve the MailingList schema slug from app config.
@@ -1122,14 +1136,26 @@ class BlastService implements BlastServiceInterface {
 			return $this->resolveListAudience(listId: $listId);
 		}
 
+		return $this->resolveSegmentAudience(segmentId: $segmentId, channel: $channel);
+	}//end resolveAudience()
+
+	/**
+	 * The members of a Segment that may receive this send on the channel.
+	 *
+	 * @param string $segmentId Segment UUID or slug.
+	 * @param string $channel   Channel ("email" / "sms").
+	 *
+	 * @return array{members: array<int, array<string, mixed>>, missingConsent: array<int, string>, suppressed: array<int, string>}
+	 *
+	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-promotional-send-skips-a-customer-in-dunning
+	 */
+	private function resolveSegmentAudience(string $segmentId, string $channel): array {
 		$complianceResult = $this->checkSegmentCompliance(segmentId: $segmentId, channel: $channel);
-		$missingConsent = $complianceResult['missingConsent'];
-		$missingSet = array_flip($missingConsent);
 		// A suppressed contact is dropped from the audience just as firmly
 		// as one without consent, and is counted separately so the send
 		// summary can say "skipped because they owe us money" rather than
 		// reporting a lawful basis that is actually there.
-		$suppressedSet = array_flip($complianceResult['suppressed']);
+		$excluded = array_flip(array_merge($complianceResult['missingConsent'], $complianceResult['suppressed']));
 		// Integriq's link for each member, so a segment send carries one too
 		// (opt-out-before-send REQ-CII-004). Empty before the cutover.
 		$links = ($complianceResult['unsubscribe'] ?? []);
@@ -1137,19 +1163,33 @@ class BlastService implements BlastServiceInterface {
 		$members = [];
 		foreach ($this->segmentService->getMembersForBlast(segmentId: $segmentId) as $member) {
 			$contactId = (string)($member['contactId'] ?? '');
-			if ($contactId === '' || isset($missingSet[$contactId]) === true || isset($suppressedSet[$contactId]) === true) {
+			if ($contactId === '' || isset($excluded[$contactId]) === true) {
 				continue;
 			}
 
-			if ((string)($member['unsubscribeUrl'] ?? '') === '' && (string)($links[$contactId] ?? '') !== '') {
-				$member['unsubscribeUrl'] = (string)$links[$contactId];
-			}
-
-			$members[] = $member;
+			$members[] = $this->withUnsubscribeLink(member: $member, link: (string)($links[$contactId] ?? ''));
 		}
 
-		return ['members' => $members, 'missingConsent' => $missingConsent, 'suppressed' => $complianceResult['suppressed']];
-	}//end resolveAudience()
+		return ['members' => $members, 'missingConsent' => $complianceResult['missingConsent'], 'suppressed' => $complianceResult['suppressed']];
+	}//end resolveSegmentAudience()
+
+	/**
+	 * A segment member with Integriq's unsubscribe link when it carries none of its own.
+	 *
+	 * @param array<string, mixed> $member The segment member.
+	 * @param string               $link   Integriq's link for this member, empty when there is none.
+	 *
+	 * @return array<string, mixed> The member, with the link filled in when it was missing.
+	 *
+	 * @spec openspec/specs/marketing-blast/spec.md#requirement-a-blast-may-target-a-mailing-list
+	 */
+	private function withUnsubscribeLink(array $member, string $link): array {
+		if ((string)($member['unsubscribeUrl'] ?? '') === '' && $link !== '') {
+			$member['unsubscribeUrl'] = $link;
+		}
+
+		return $member;
+	}//end withUnsubscribeLink()
 
 	/**
 	 * The recipients a send to this audience would queue now.

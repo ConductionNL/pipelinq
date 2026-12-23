@@ -173,11 +173,10 @@ class ContactCaptureController extends Controller {
 	 * @spec openspec/changes/clients-contact-capture/specs/client-contact-capture/spec.md#requirement-a-business-card-photo-is-read-into-the-same-fields-req-ccc-002
 	 */
 	private function photoBytes(array $file): string|JSONResponse {
-		$tooLarge = new JSONResponse(['error' => 'The photo is too large.'], Http::STATUS_REQUEST_ENTITY_TOO_LARGE);
-		$error    = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
-		$size     = (int) ($file['size'] ?? 0);
+		$error = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+		$size  = (int) ($file['size'] ?? 0);
 		if (in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) === true || $size > ContactPhotoReaderInterface::MAX_BYTES) {
-			return $tooLarge;
+			return $this->photoTooLarge();
 		}
 
 		$path = (string) ($file['tmp_name'] ?? '');
@@ -187,7 +186,7 @@ class ContactCaptureController extends Controller {
 
 		$bytes = (string) file_get_contents($path);
 		if (strlen($bytes) > ContactPhotoReaderInterface::MAX_BYTES) {
-			return $tooLarge;
+			return $this->photoTooLarge();
 		}
 
 		$type = (new finfo(FILEINFO_MIME_TYPE))->buffer($bytes);
@@ -197,6 +196,15 @@ class ContactCaptureController extends Controller {
 
 		return $bytes;
 	}//end photoBytes()
+
+	/**
+	 * The refusal for a photo over the size limit.
+	 *
+	 * @return JSONResponse A 413.
+	 */
+	private function photoTooLarge(): JSONResponse {
+		return new JSONResponse(['error' => 'The photo is too large.'], Http::STATUS_REQUEST_ENTITY_TOO_LARGE);
+	}//end photoTooLarge()
 
 	/**
 	 * The answer when no recognition provider serves the caller.

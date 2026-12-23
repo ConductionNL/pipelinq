@@ -142,6 +142,7 @@ the unmapped client or rate, not retried blindly.
 
 - **WHEN** an intake call succeeds
 - **THEN** every entry in the batch is updated with `billingSyncStatus=synced`, the `billingBatchId`, and the returned `billingInvoiceId`
+@e2e exclude covered by TimeBillingHandoffServiceTest::testSuccessStoresInvoiceReferenceIncludingDuplicatedReplay and ::testBatchIdIsDeterministicForSameSelection (phpunit): a successful intake leaves both entries billingSyncStatus synced with the returned billingInvoiceId, and the batch's billingBatchId is stamped on every entry
 
 #### Scenario: Transient failure marks, notifies, and retries
 
@@ -152,6 +153,7 @@ the unmapped client or rate, not retried blindly.
 
 - **WHEN** the intake responds 422 for an unresolvable `organisationRef`
 - **THEN** the failure message names the client that lacks a `shillinqOrganisationRef` mapping and the batch is not blind-retried
+@e2e exclude covered by TimeBillingHandoffServiceTest::test422UnmappedClientIsActionableAndNotNotified (phpunit): a 422 unmapped answer returns status unmapped with a message naming Gemeente Voorbeeld, leaves the entries pending and notifies nobody (no failed mark for the retry job)
 
 ### Requirement: Clients carry a shillinq organisation mapping
 

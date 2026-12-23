@@ -276,6 +276,44 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 	}//end testATicketPausesOnAwaitingCustomerAndResumesOnInProgress()
 
 	/**
+	 * While a ticket's clock is paused no escalation fires, however often it is
+	 * updated; the first update after the resume runs them again.
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#scenario-no-escalation-firing-while-paused
+	 *
+	 * @return void
+	 */
+	public function testNoEscalationFiresWhileTheClockIsPaused(): void {
+		$this->stored = [
+			'ticketType' => 'request',
+			'status' => 'new',
+			'slaStatus' => ['policyId' => 'policy-request', 'pausedAt' => null, 'targets' => []],
+		];
+		$engine = $this->getMockBuilder(SlaEngineService::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['loadActivePolicies', 'executeEscalations', 'resolvePolicyForObject'])
+			->getMock();
+		$engine->method('loadActivePolicies')->willReturn([self::POLICY]);
+		$engine->expects($this->once())->method('executeEscalations')->willReturn(['level' => 0, 'eventIds' => []]);
+
+		$deferral = new RecordingDeferralService();
+		$listener = new SlaObjectUpdatedListener(
+			$this->schemaMap(),
+			$this->container(engine: $engine),
+			$this->appConfig(),
+			$deferral,
+			$this->createMock(LoggerInterface::class),
+		);
+
+		$this->moveTo($listener, $deferral, 'awaiting_customer');
+		$this->moveTo($listener, $deferral, 'awaiting_customer');
+		$this->assertNotNull($this->stored['slaStatus']['pausedAt'], 'the clock is still paused');
+
+		$this->moveTo($listener, $deferral, 'in_progress');
+		$this->assertNull($this->stored['slaStatus']['pausedAt']);
+	}//end testNoEscalationFiresWhileTheClockIsPaused()
+
+	/**
 	 * An interaction ticket carries no SLA, so the update listener ignores it.
 	 *
 	 * @return void

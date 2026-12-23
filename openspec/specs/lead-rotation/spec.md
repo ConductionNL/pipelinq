@@ -16,6 +16,7 @@ lead's category, they are available, they have not paused lead assignment and
 they are under their 30-day cap. The lead SHALL record why it was assigned.
 
 #### Scenario: Three website leads are shared by two colleagues
+@e2e exclude covered by LeadRotationServiceTest::testThreeLeadsAreSharedInTurn (phpunit): anna, bram, anna in turn, each lead carrying its 'fewest leads in 30 days' reason; the LeadDetail display of that reason is the generic assignmentReason field.
 
 - GIVEN automatic assignment is on and Anna and Bram both have skill Solar and no leads this month
 - WHEN three Solar leads arrive through the website form

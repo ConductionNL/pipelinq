@@ -377,7 +377,7 @@ class BrpController extends Controller {
 		$query = $run->query;
 
 		// 4) Persist the lookup verzoek (audit trail) and back-fill its id on a fresh person.
-		$requestSaved = $this->saveLookupRequest(request: $this->lookupRequestRecord(actor: $actor, run: $run));
+		$requestSaved = $this->saveLookupRequest(request: $run->record(actor: $actor));
 		$requestUuid = (string)($requestSaved['@self']['id'] ?? $requestSaved['id'] ?? '');
 		$fetch = $this->backfillLookupRequest(fetch: $run->fetch, requestUuid: $requestUuid);
 
@@ -397,44 +397,6 @@ class BrpController extends Controller {
 
 		return $this->lookupResponse(fetch: $fetch, requestUuid: $requestUuid);
 	}//end completeLookup()
-
-	/**
-	 * The brpLookupVerzoek record of a lookup, without null fields.
-	 *
-	 * @param string    $actor The session user who looked up.
-	 * @param LookupRun $run   The lookup.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::hash() is a pure static hashing utility.
-	 */
-	private function lookupRequestRecord(string $actor, LookupRun $run): array {
-		$fetch = $run->fetch;
-		$contactId = null;
-		if ($run->query->links->contactId !== '') {
-			$contactId = $run->query->links->contactId;
-		}
-
-		$record = [
-			'bsnHash' => BsnValidationService::hash($run->query->rawBsn),
-			'verzoekreden' => $run->query->reason->verzoekreden,
-			'purposeBinding' => $run->query->reason->purposeBinding,
-			'basis' => $run->query->basis,
-			'requestedBy' => $actor,
-			'requestedOnBehalfOf' => $run->actorRole,
-			'requestMoment' => $run->requestedAt->format(DATE_ATOM),
-			'linkedRequest' => $run->query->reason->linkedRequest,
-			'gekoppeldContact' => $contactId,
-			'responseStatus' => $fetch->result->outcome,
-			'responseMoment' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DATE_ATOM),
-			'responseDurationMs' => $fetch->durationMs,
-			'haalcentraalCorrelationId' => $fetch->result->correlationId,
-			'responseContainsSecrecy' => $fetch->isSecret(),
-			'responseInCache' => $fetch->fromCache,
-			'cacheExpiresOn' => ($fetch->person['retentionTo'] ?? null),
-		];
-		return array_filter($record, static fn ($v) => $v !== null);
-	}//end lookupRequestRecord()
 
 	/**
 	 * Store the saved verzoek's id on a person fetched from the BRP.
@@ -490,34 +452,13 @@ class BrpController extends Controller {
 	private function lookupResponse(PersonFetch $fetch, string $requestUuid): JSONResponse {
 		$outcome = $fetch->result->outcome;
 		if ($outcome === 'not-found') {
-			return new JSONResponse(
-				[
-					'errorCode' => 'not-found',
-					'errorMessage' => $this->l10n->t('BSN not found in the BRP; check the input.'),
-					'responseInCache' => false,
-					'lookupRequestId' => $requestUuid,
-				],
-				Http::STATUS_NOT_FOUND
-			);
+			$message = $this->l10n->t('BSN not found in the BRP; check the input.');
+			return $this->lookupError(error: ['code' => 'not-found', 'message' => $message, 'status' => Http::STATUS_NOT_FOUND], requestUuid: $requestUuid);
 		}
 
 		if ($outcome === 'error' || $outcome === 'timeout') {
-			// Without a working integriq source the message names integriq
-			// (brp-monitor-moves-to-integriq); otherwise the BRP is down.
-			$message = $this->l10n->t('The BRP cannot be reached right now; try again in a few minutes.');
-			if ($fetch->result->responseCode === HaalCentraalClientInterface::NO_SOURCE_STATUS) {
-				$message = $this->l10n->t('BRP lookups go through integriq. Ask your administrator to set up the BRP connection there.');
-			}
-
-			return new JSONResponse(
-				[
-					'errorCode' => 'brp-unavailable',
-					'errorMessage' => $message,
-					'responseInCache' => false,
-					'lookupRequestId' => $requestUuid,
-				],
-				Http::STATUS_SERVICE_UNAVAILABLE
-			);
+			$error = ['code' => 'brp-unavailable', 'message' => $this->unavailableMessage(fetch: $fetch), 'status' => Http::STATUS_SERVICE_UNAVAILABLE];
+			return $this->lookupError(error: $error, requestUuid: $requestUuid);
 		}
 
 		$person = $fetch->person;
@@ -531,6 +472,42 @@ class BrpController extends Controller {
 			Http::STATUS_OK
 		);
 	}//end lookupResponse()
+
+	/**
+	 * A failed lookup's answer.
+	 *
+	 * @param array{code: string, message: string, status: int} $error       The error code, message and HTTP status.
+	 * @param string                                            $requestUuid The saved verzoek's id, or ''.
+	 *
+	 * @return JSONResponse
+	 */
+	private function lookupError(array $error, string $requestUuid): JSONResponse {
+		return new JSONResponse(
+			[
+				'errorCode' => $error['code'],
+				'errorMessage' => $error['message'],
+				'responseInCache' => false,
+				'lookupRequestId' => $requestUuid,
+			],
+			$error['status']
+		);
+	}//end lookupError()
+
+	/**
+	 * Why a lookup could not reach the BRP. Without a working integriq source the message names
+	 * integriq (brp-monitor-moves-to-integriq); otherwise the BRP is down.
+	 *
+	 * @param PersonFetch $fetch The fetch.
+	 *
+	 * @return string The message.
+	 */
+	private function unavailableMessage(PersonFetch $fetch): string {
+		if ($fetch->result->responseCode === HaalCentraalClientInterface::NO_SOURCE_STATUS) {
+			return $this->l10n->t('BRP lookups go through integriq. Ask your administrator to set up the BRP connection there.');
+		}
+
+		return $this->l10n->t('The BRP cannot be reached right now; try again in a few minutes.');
+	}//end unavailableMessage()
 
 	/**
 	 * POST /api/brp/contact/{id}/reveal-address — reveal a geheimhouding adres

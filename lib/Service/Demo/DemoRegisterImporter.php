@@ -39,6 +39,7 @@ namespace OCA\Pipelinq\Service\Demo;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\DemoRegisterImporterInterface;
+use OCA\Pipelinq\Service\OpenRegisterAppImport;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -91,32 +92,54 @@ class DemoRegisterImporter implements DemoRegisterImporterInterface {
 			return ['imported' => 0, 'skipped' => 0];
 		}
 
-		$all     = $data['components']['objects'];
-		$present = $this->sweeper->presentSlugs(objects: $all);
-		$data['components']['objects'] = array_values(
-			array_filter(
-				$all,
-				static fn (array $object): bool => isset($present[(string) $object['@self']['schema']][(string) $object['@self']['slug']]) === false
-			)
-		);
-		$already = count($all) - count($data['components']['objects']);
+		$all  = $data['components']['objects'];
+		$data['components']['objects'] = $this->absentObjects(objects: $all);
+		$already = (count($all) - count($data['components']['objects']));
 		if ($data['components']['objects'] === []) {
 			$summary = ['imported' => 0, 'skipped' => $already];
 			$this->logger->info('Pipelinq example records already present', $summary);
 			return $summary;
 		}
 
-		$version = $this->descriptor->appVersion();
-		$result  = $this->configurationService->importFromApp(appId: self::CONFIG_APP_ID, data: $data, version: $version, force: true);
-		$skipped = (array) ($result['skipped'] ?? []);
-		$summary = [
-			'imported' => count((array) ($result['objects'] ?? [])),
-			'skipped'  => $already + (int) ($skipped['objects'] ?? 0) + (int) ($skipped['seedObjects'] ?? 0),
-		];
-
+		$summary = $this->runImport(data: $data, already: $already);
 		$this->logger->info('Pipelinq example records imported', $summary);
 		return $summary;
 	}//end import()
+
+	/**
+	 * The descriptor objects that are not stored yet (same schema and slug).
+	 *
+	 * @param array<int, array<string, mixed>> $objects Every descriptor object.
+	 *
+	 * @return array<int, array<string, mixed>> The ones still to import.
+	 */
+	private function absentObjects(array $objects): array {
+		$present = $this->sweeper->presentSlugs(objects: $objects);
+		return array_values(
+			array_filter(
+				$objects,
+				static fn (array $object): bool => isset($present[(string) $object['@self']['schema']][(string) $object['@self']['slug']]) === false
+			)
+		);
+	}//end absentObjects()
+
+	/**
+	 * Hand the remaining objects to OpenRegister and count the outcome.
+	 *
+	 * @param array<string, mixed> $data    The descriptor data, objects already filtered.
+	 * @param int                  $already How many were present before.
+	 *
+	 * @return array{imported: int, skipped: int} The counts.
+	 */
+	private function runImport(array $data, int $already): array {
+		$import  = ['appId' => self::CONFIG_APP_ID, 'data' => $data, 'version' => $this->descriptor->appVersion(), 'force' => true];
+		$result  = (new OpenRegisterAppImport())->run(importer: $this->configurationService, import: $import);
+		$skipped = (array) ($result['skipped'] ?? []);
+		return [
+			'imported' => count((array) ($result['objects'] ?? [])),
+			'skipped'  => ($already + (int) ($skipped['objects'] ?? 0) + (int) ($skipped['seedObjects'] ?? 0)),
+		];
+	}//end runImport()
 
 	/**
 	 * Remove every record the descriptor describes, wherever it was imported from.

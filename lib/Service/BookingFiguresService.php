@@ -109,33 +109,56 @@ class BookingFiguresService implements BookingFiguresServiceInterface {
 	 * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-a-service-page-shows-how-busy-the-service-is-req-srg-003
 	 */
 	public function serviceFigures(string $serviceId): array {
-		[$weekStart, $weekEnd] = $this->week();
+		$week       = $this->week();
 		$monthStart = $this->now()->modify('first day of this month')->setTime(0, 0);
-		$monthEnd = $monthStart->modify('+1 month');
+		$month      = [$monthStart, $monthStart->modify('+1 month')];
 
 		$thisWeek = 0;
-		$noShows = 0;
-		foreach ($this->bookings(filters: ['serviceId' => $serviceId]) as $booking) {
-			if ((string)($booking['serviceId'] ?? '') !== $serviceId || $this->takesPlace(booking: $booking) === false) {
-				continue;
-			}
-
-			$startAt = $this->moment(value: ($booking['startAt'] ?? null));
-			if ($startAt === null) {
-				continue;
-			}
-
-			if ($startAt >= $weekStart && $startAt < $weekEnd) {
+		$noShows  = 0;
+		foreach ($this->placedBookings(serviceId: $serviceId) as [$booking, $startAt]) {
+			if ($this->within(at: $startAt, range: $week) === true) {
 				$thisWeek++;
 			}
 
-			if (($booking['status'] ?? null) === 'no-show' && $startAt >= $monthStart && $startAt < $monthEnd) {
+			if (($booking['status'] ?? null) === 'no-show' && $this->within(at: $startAt, range: $month) === true) {
 				$noShows++;
 			}
 		}
 
 		return ['bookingsThisWeek' => $thisWeek, 'noShowsThisMonth' => $noShows];
 	}//end serviceFigures()
+
+	/**
+	 * The service's bookings that take place and have a start, each with that start.
+	 *
+	 * @param string $serviceId The service id.
+	 *
+	 * @return iterable<int, array{0: array<string, mixed>, 1: DateTimeImmutable}>
+	 */
+	private function placedBookings(string $serviceId): iterable {
+		foreach ($this->bookings(filters: ['serviceId' => $serviceId]) as $booking) {
+			if ((string)($booking['serviceId'] ?? '') !== $serviceId || $this->takesPlace(booking: $booking) === false) {
+				continue;
+			}
+
+			$startAt = $this->moment(value: ($booking['startAt'] ?? null));
+			if ($startAt !== null) {
+				yield [$booking, $startAt];
+			}
+		}
+	}//end placedBookings()
+
+	/**
+	 * Whether a moment lies in a half-open range.
+	 *
+	 * @param DateTimeImmutable                       $at    The moment.
+	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable} $range From (inclusive) and to (exclusive).
+	 *
+	 * @return bool
+	 */
+	private function within(DateTimeImmutable $at, array $range): bool {
+		return $at >= $range[0] && $at < $range[1];
+	}//end within()
 
 	/**
 	 * A resource's bookings this week and the share of its bookable time they fill.
@@ -152,43 +175,61 @@ class BookingFiguresService implements BookingFiguresServiceInterface {
 	 * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-a-resource-page-shows-how-much-of-its-bookable-time-is-booked-req-srg-004
 	 */
 	public function resourceFigures(string $resourceId): array {
-		[$weekStart, $weekEnd] = $this->week();
+		$week = $this->week();
+		[$count, $booked] = $this->tally(resourceId: $resourceId, window: $week);
+		$bookable = $this->bookableMinutes(resource: $this->resource(resourceId: $resourceId), weekStart: $week[0]);
+		return [
+			'bookingsThisWeek' => $count,
+			'bookedMinutes' => $booked,
+			'bookableMinutes' => $bookable,
+			'bookedShare' => self::share(booked: $booked, bookable: $bookable),
+		];
+	}//end resourceFigures()
 
+	/**
+	 * How many of the resource's bookings start this week, and how many of its
+	 * assigned minutes fall in the week.
+	 *
+	 * @param string                                            $resourceId The resource id.
+	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable} $window     The week, from (inclusive) and to (exclusive).
+	 *
+	 * @return array{0: int, 1: int} The count and the booked minutes.
+	 */
+	private function tally(string $resourceId, array $window): array {
 		$count = 0;
 		$booked = 0;
+		foreach ($this->resourceBookings(resourceId: $resourceId) as [$startAt, $assignments]) {
+			if ($startAt !== null && $this->within(at: $startAt, range: $window) === true) {
+				$count++;
+			}
+
+			foreach ($assignments as $assignment) {
+				$booked += $this->minutesWithin(assignment: $assignment, window: $window);
+			}
+		}
+
+		return [$count, $booked];
+	}//end tally()
+
+	/**
+	 * The bookings that take place and assign the resource, each with its start (null without one) and those assignments.
+	 *
+	 * @param string $resourceId The resource id.
+	 *
+	 * @return iterable<int, array{0: DateTimeImmutable|null, 1: list<array<string, mixed>>}>
+	 */
+	private function resourceBookings(string $resourceId): iterable {
 		foreach ($this->bookings(filters: []) as $booking) {
 			if ($this->takesPlace(booking: $booking) === false) {
 				continue;
 			}
 
 			$assignments = $this->assignmentsOf(booking: $booking, resourceId: $resourceId);
-			if ($assignments === []) {
-				continue;
-			}
-
-			$startAt = $this->moment(value: ($booking['startAt'] ?? null));
-			if ($startAt !== null && $startAt >= $weekStart && $startAt < $weekEnd) {
-				$count++;
-			}
-
-			foreach ($assignments as $assignment) {
-				$booked += $this->minutesWithin(assignment: $assignment, window: [$weekStart, $weekEnd]);
+			if ($assignments !== []) {
+				yield [$this->moment(value: ($booking['startAt'] ?? null)), $assignments];
 			}
 		}
-
-		$bookable = $this->bookableMinutes(resource: $this->resource(resourceId: $resourceId), weekStart: $weekStart);
-		$share = null;
-		if ($bookable > 0) {
-			$share = (int)round(($booked / $bookable) * 100);
-		}
-
-		return [
-			'bookingsThisWeek' => $count,
-			'bookedMinutes' => $booked,
-			'bookableMinutes' => $bookable,
-			'bookedShare' => $share,
-		];
-	}//end resourceFigures()
+	}//end resourceBookings()
 
 	/**
 	 * A date-time value as a moment, in the server's time zone when it names none.

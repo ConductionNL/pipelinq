@@ -27,10 +27,12 @@ The docs site SHALL organise content under the canonical folder set: `Features/`
 - **THEN** `docs/user-guide/` exists with admin/ and user/ subdirectories containing all 18 tutorial files and `docs/tutorials/` does not exist
 
 #### Scenario: Technical folder contains moved root MDs
+@e2e exclude covered by docsClaimsConformance.spec.js::keeps the architecture, development, design and market notes under docs/Technical (vitest): the four files exist.
 - **WHEN** a visitor or CI job scans the docs directory
 - **THEN** `docs/Technical/` exists and contains `architecture.md`, `development.md`, `design-references.md`, and `market-analysis.md`
 
 #### Scenario: Stub folders exist for future content
+@e2e exclude covered by docsClaimsConformance.spec.js::keeps the use-case and integration stubs as drafts (vitest): both index pages carry draft: true in their frontmatter.
 - **WHEN** a visitor or CI job scans the docs directory
 - **THEN** `docs/UseCases/index.md` and `docs/Integrations/index.md` both exist with `draft: true` frontmatter
 
@@ -80,6 +82,7 @@ Every human-readable licence statement SHALL say EUPL-1.2, matching `LICENSE`: t
 **Feature tier**: MVP
 
 #### Scenario: No AGPL prose remains
+@e2e exclude covered by docsClaimsConformance.spec.js::states the EUPL-1.2 licence and claims no AGPL for the project (vitest): badge and licence line read EUPL-1.2, info.xml has no AGPL.
 
 - WHEN README.md and appinfo/info.xml are searched for licence statements
 - THEN the badge and both description texts MUST reference EUPL-1.2
@@ -97,17 +100,20 @@ README.md and appinfo/info.xml SHALL contain no feature claim without implementi
 **Feature tier**: MVP
 
 #### Scenario: Search claim attributes OR
+@e2e exclude covered by docsClaimsConformance.spec.js::attributes Unified Search to OpenRegister (vitest): the README entry says it is provided via OpenRegister.
 
 - WHEN the README Unified Search entry is read
 - THEN it MUST state the capability is provided via OpenRegister, not as pipelinq code
 
 #### Scenario: Bridge claim is roadmap until shipped
+@e2e exclude covered by docsClaimsConformance.spec.js::presents the request-to-case bridge as in development (vitest): README and info.xml mark it in development and name semantic-handoff-emit.
 
 - GIVEN `semantic-handoff-emit` has not shipped
 - WHEN the Request-to-Case wording in README/info.xml is read
 - THEN it MUST be marked as in development referencing `semantic-handoff-emit`, not presented as a working feature
 
 #### Scenario: No unbacked import claim
+@e2e exclude covered by docsClaimsConformance.spec.js::claims no CSV import and keeps vCard claims only while code backs them (vitest): no CSV import wording, the vCard writer exists.
 
 - WHEN info.xml and README import/export wording is read
 - THEN no bulk CSV-import support MUST be claimed
@@ -132,6 +138,7 @@ README.md and appinfo/info.xml SHALL contain no feature claim without implementi
 **Feature tier**: MVP
 
 #### Scenario: kcc-werkplek entry is current
+@e2e exclude covered by docsClaimsConformance.spec.js::describes the shipped kcc-werkplek surface (vitest): the entry is stable and does not say unimplemented.
 
 - WHEN `docs/features.json` is read
 - THEN the kcc-werkplek entry MUST describe the shipped surface and MUST NOT claim it is unimplemented

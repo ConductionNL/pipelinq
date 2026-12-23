@@ -117,7 +117,7 @@ class PortalMessageController extends Controller {
 		);
 		try {
 			$result = $this->replies->reply(
-				clientRef: (string)($claims['clientRef'] ?? ''),
+				clientRef: (string)($claims[PortalMessages::CLIENT_CLAIM] ?? ''),
 				messageId: $this->param(name: 'message'),
 				text: $this->param(name: 'text'),
 				uploads: $uploads

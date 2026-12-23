@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Controller\Support\VerifiesPortalAssertion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance;
@@ -47,6 +48,7 @@ use Throwable;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
  */
 class PortalQuoteController extends Controller {
+	use VerifiesPortalAssertion;
 	use \OCA\Pipelinq\Service\Support\PortalQuoteTicks;
 	/**
 	 * The portal audience that may accept a quote.
@@ -56,11 +58,12 @@ class PortalQuoteController extends Controller {
 	public const AUDIENCES = ['customer', 'client'];
 
 	/**
-	 * The claim portaliq signs the client reference into (the action's `scopeClaim`).
+	 * The claim portaliq signs the client reference into (the action's `scopeClaim`):
+	 * pipelinq's one client claim, the one portaliq's client link writes.
 	 *
 	 * @var string
 	 */
-	public const CLIENT_CLAIM = 'clientRef';
+	public const CLIENT_CLAIM = 'clientId';
 
 	/**
 	 * Brute-force throttler action for rejected assertions and foreign quotes.
@@ -111,14 +114,9 @@ class PortalQuoteController extends Controller {
 	#[AnonRateLimit(limit: 20, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function accept(): JSONResponse {
-		$claims = $this->verifier->verify((string)$this->request->getHeader(PortalAssertionVerifierInterface::HEADER));
-		if ($claims === null) {
-			$this->registerRejected();
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if (in_array((string)($claims['audience'] ?? ''), self::AUDIENCES, true) === false) {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		$claims = $this->requirePortalClaims();
+		if ($claims instanceof JSONResponse) {
+			return $claims;
 		}
 
 		try {
@@ -144,5 +142,4 @@ class PortalQuoteController extends Controller {
 
 		return new JSONResponse($result, Http::STATUS_OK);
 	}//end accept()
-
 }//end class

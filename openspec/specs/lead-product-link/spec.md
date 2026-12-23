@@ -90,6 +90,7 @@ The system MUST auto-calculate a lead's value from its line items, while preserv
 - AND the user MUST be able to edit the value directly
 
 #### Scenario: Lead value manual override
+@e2e exclude covered by tests/vitest/leadUseCalculatedValue.spec.js (vitest): the lead keeps a typed value next to the read-only calculatedValue with valueOverridden materialised, the Deal card shows calculatedValue under the value only when overridden, and the 'Use calculated value' action PATCHes value to @object.calculatedValue
 - GIVEN a lead with line items totaling EUR 5,000
 - WHEN the user manually sets the lead value to EUR 6,000
 - THEN the system MUST store the override value
@@ -257,6 +258,8 @@ The system MUST validate line item data to prevent invalid entries.
 - WHEN the user enters a value less than 0.01
 - THEN the system MUST reject the value and show a validation error
 - AND the minimum allowed value MUST be 0.01
+
+@e2e exclude covered by LeadProductQuantityConstraintTest::testQuantityIsRequiredAndAtLeastACent (phpunit): the leadProduct schema OpenRegister receives declares quantity as a required number with minimum 0.01, which is the rule that refuses a smaller value on save.
 
 #### Scenario: Discount range validation
 - GIVEN the user edits the discount percentage field

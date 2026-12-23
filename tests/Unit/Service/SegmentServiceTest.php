@@ -804,6 +804,7 @@ class SegmentServiceTest extends TestCase {
 		];
 		$error = $this->service->validateRules($rules, 'contact');
 		$this->assertIsString($error);
+		$this->assertStringContainsString('field "industry.kind" is not declared on the entity schema.', $error);
 	}//end testValidateRulesRejectsDottedFieldOnNonArrayParent()
 
 	/**

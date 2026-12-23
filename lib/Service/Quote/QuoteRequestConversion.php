@@ -30,6 +30,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Util\StoredObjectData;
+use OCA\Pipelinq\Util\StoredReference;
 use OCP\IAppConfig;
 use RuntimeException;
 
@@ -45,6 +47,9 @@ use RuntimeException;
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
  */
 class QuoteRequestConversion {
+	use StoredObjectData;
+	use StoredReference;
+
 	/**
 	 * How many lines are read from the quote at most.
 	 *
@@ -264,43 +269,4 @@ class QuoteRequestConversion {
 
 		return rtrim(rtrim(number_format($number, 2, ',', ''), '0'), ',');
 	}//end amount()
-
-	/**
-	 * The uuid of a reference: a plain id or an object carrying one.
-	 *
-	 * @param mixed $value The stored reference.
-	 *
-	 * @return string The uuid, or ''.
-	 */
-	private static function reference(mixed $value): string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? $value['uuid'] ?? '');
-		}
-
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end reference()
-
-	/**
-	 * An object's data, whether OpenRegister returned an array or an entity.
-	 *
-	 * @param mixed $row The object.
-	 *
-	 * @return array<string, mixed> Its data.
-	 */
-	private static function dataOf(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		$data = (array) $row->getObject();
-		if (isset($data['id']) === false && method_exists($row, 'getUuid') === true) {
-			$data['id'] = $row->getUuid();
-		}
-
-		return $data;
-	}//end dataOf()
 }//end class

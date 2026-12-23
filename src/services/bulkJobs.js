@@ -128,6 +128,11 @@ export function isReversible(job, now = new Date()) {
 }
 
 /**
+ * Where an answer carries its refusal, most specific first.
+ */
+const REASON_KEYS = ['reason', 'error', 'message']
+
+/**
  * The refusal reason OpenRegister answered, from a caught axios error, or a
  * generic fallback. A refused bulk job answers `reason`; a malformed request
  * answers `error`.
@@ -138,14 +143,14 @@ export function isReversible(job, now = new Date()) {
  * @spec openspec/changes/clients-bulk-edit-and-undo/specs/client-bulk-changes/spec.md#requirement-clients-and-contacts-can-be-changed-in-bulk-req-cbe-001
  */
 export function refusalReason(error, fallback) {
-	const data = error && error.response ? error.response.data : null
-	if (data && typeof data === 'object') {
-		if (typeof data.reason === 'string' && data.reason !== '') return data.reason
-		if (typeof data.error === 'string' && data.error !== '') return data.error
-		if (typeof data.message === 'string' && data.message !== '')
-			return data.message
+	const data = error?.response?.data
+	if (!data || typeof data !== 'object') {
+		return fallback
 	}
-	return fallback
+	const key = REASON_KEYS.find(
+		(name) => typeof data[name] === 'string' && data[name] !== '',
+	)
+	return key ? data[key] : fallback
 }
 
 /**

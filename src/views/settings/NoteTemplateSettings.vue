@@ -55,18 +55,10 @@
 					<td>{{ scopeLabel(template.for) }}</td>
 					<td>{{ kindLabel(template.kind) }}</td>
 					<td class="note-templates__actions">
-						<NcButton
-							variant="tertiary"
+						<RowEditDeleteButtons
 							:disabled="saving"
-							@click="startEdit(template)">
-							{{ t('pipelinq', 'Edit') }}
-						</NcButton>
-						<NcButton
-							variant="tertiary"
-							:disabled="saving"
-							@click="remove(template)">
-							{{ t('pipelinq', 'Delete') }}
-						</NcButton>
+							@edit="startEdit(template)"
+							@delete="remove(template)" />
 					</td>
 				</tr>
 				<tr v-if="templates.length === 0">
@@ -152,6 +144,7 @@ import {
 	NcTextArea,
 	NcTextField,
 } from '@nextcloud/vue'
+import RowEditDeleteButtons from '../../components/admin/RowEditDeleteButtons.vue'
 import {
 	addNoteTemplate,
 	CONFIG_KEY,
@@ -179,6 +172,7 @@ export default {
 		NcSelect,
 		NcTextArea,
 		NcTextField,
+		RowEditDeleteButtons,
 	},
 
 	props: {

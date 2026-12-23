@@ -168,18 +168,21 @@ opens. Moving an entry MUST NOT change who may open its page.
 - **WHEN** somebody opens Rapportages
 - **THEN** the page MUST offer Reporting, Channel analytics, Agent performance
   and SLA attainment
+@e2e exclude covered by tests/vitest/structureProfile.spec.js 'reaches the four contact centre reports from the one Reports entry' (vitest): the simple structure's Reports page offers cards to Rapportage, ChannelAnalyticsView, AgentPerformanceView and SlaAttainment
 
 #### Scenario: Appointment set-up moves to settings
 - **GIVEN** the simple structure
 - **WHEN** the menu is built
 - **THEN** Services and Resources MUST be in settings
 - **AND** every entry the full structure has in settings MUST still be there
+@e2e exclude covered by tests/vitest/structureProfile.spec.js 'opens appointments on the bookings list and moves their set-up to settings' (vitest): Services and Resources are in the simple menu's settings section and every settings entry of the full structure is still there
 
 #### Scenario: Contact moments and organisations are views of a list
 - **GIVEN** the simple structure
 - **WHEN** somebody chooses Contactmomenten
 - **THEN** the tickets list MUST open narrowed to ticket type `interaction`
 - **AND** Organisaties MUST open the clients list narrowed to type `organization`
+@e2e exclude covered by tests/vitest/structureProfile.spec.js 'opens contact moments and organisations as views of a list, on values the seeded schema declares' (vitest): Contactmomenten routes to Tickets with ticketType interaction, Organisaties to Clients with type organization, both self-fetching index pages
 
 ### Requirement: An administrator switches a module into the simple menu (REQ-NIA-104)
 Sales, Marketing, Point of sale, Products, Contracts and Loyalty MUST be out of
@@ -275,6 +278,7 @@ as it is.
 - **WHEN** somebody opens pipelinq in the simple structure
 - **THEN** the brand block MUST show the app's name alone
 - **AND** no placeholder text MUST reach the screen
+@e2e exclude covered by tests/vitest/structureProfile.spec.js 'shows the app alone on an instance that answers nothing, and never a placeholder' (vitest): for null, {} and an empty name with a bad logo the brand block resolves to Pipelinq alone, and no @theming placeholder is left in the simple nav
 
 ### Requirement: The user settings show the installed app version (REQ-NIA-108)
 The user settings footer MUST show the version of pipelinq that is installed.

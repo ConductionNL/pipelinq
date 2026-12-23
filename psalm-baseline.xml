@@ -186,11 +186,6 @@
       <code><![CDATA[protected function runDeferred(DeferredListenerContext $context): void {]]></code>
     </MissingOverrideAttribute>
   </file>
-  <file src="lib/BackgroundJob/DispatchQueuedMessagesJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/BackgroundJob/EmailMatchJob.php">
     <MissingOverrideAttribute>
       <code><![CDATA[protected function run(mixed $argument): void {]]></code>
@@ -212,11 +207,6 @@
     </MissingOverrideAttribute>
   </file>
   <file src="lib/BackgroundJob/ExportWorkerJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/FallbackEmailJob.php">
     <MissingOverrideAttribute>
       <code><![CDATA[protected function run(mixed $argument): void {]]></code>
     </MissingOverrideAttribute>
@@ -1204,9 +1194,6 @@
     </UnusedReturnValue>
   </file>
   <file src="lib/Service/BookingFiguresService.php">
-    <InvalidOperand>
-      <code><![CDATA[($booked / $bookable) * 100]]></code>
-    </InvalidOperand>
     <MissingOverrideAttribute>
       <code><![CDATA[public function resourceFigures(string $resourceId): array {]]></code>
       <code><![CDATA[public function serviceFigures(string $serviceId): array {]]></code>

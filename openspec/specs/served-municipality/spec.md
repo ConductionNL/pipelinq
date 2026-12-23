@@ -34,12 +34,14 @@ municipality. A new ticket for a client SHALL take the client's municipality
 unless the handler picks another one.
 
 #### Scenario: A resident submits a request on the Goes portal
+@e2e exclude covered by PortalRequestServiceTest::testSubmitStampsTheTenantsMunicipality (phpunit): a request submitted through portal tenant-a, the portalTenantId of municipality Goes, is saved as a ticket whose municipality is Goes (not Borsele, the other tenant's); TicketDetail draws that stored municipality, as tests/e2e/municipality-per-contact.spec.ts shows for a corrected one
 
 - GIVEN the Goes portal is linked to the municipality Goes
 - WHEN a resident submits a request there
 - THEN the new ticket shows Municipality Goes on TicketDetail
 
 #### Scenario: A ticket follows its client
+@e2e exclude covered by TicketServiceMunicipalityTest::testANewTicketTakesItsClientsMunicipality (phpunit): a new request saved for a client whose municipality is set, without a municipality of its own, is stored with the client's municipality
 
 - GIVEN a client whose municipality is Borsele
 - WHEN a KCC employee logs a new request for that client without choosing a municipality

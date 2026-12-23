@@ -34,40 +34,11 @@ what was checked. The BSN is sent once and not kept.
 					type="text"
 					data-testid="brp-check-identity-check" />
 			</label>
-			<label class="brp-check__field">
-				<span class="brp-check__label">{{ t('pipelinq', 'BSN') }}</span>
-				<input
-					v-model="bsn"
-					type="text"
-					inputmode="numeric"
-					maxlength="9"
-					autocomplete="off"
-					data-testid="brp-check-bsn" />
-			</label>
-			<label class="brp-check__field">
-				<span class="brp-check__label">{{ t('pipelinq', 'Reason') }}</span>
-				<select v-model="verzoekreden" data-testid="brp-check-reason">
-					<option
-						v-for="option in reasons"
-						:key="option.value"
-						:value="option.value">
-						{{ option.label }}
-					</option>
-				</select>
-			</label>
-			<label class="brp-check__field">
-				<span class="brp-check__label">{{
-					t('pipelinq', 'Purpose binding')
-				}}</span>
-				<select v-model="purposeBinding" data-testid="brp-check-binding">
-					<option
-						v-for="option in bindings"
-						:key="option.value"
-						:value="option.value">
-						{{ option.label }}
-					</option>
-				</select>
-			</label>
+			<BrpLookupFields
+				v-model:bsn="bsn"
+				v-model:verzoekreden="verzoekreden"
+				v-model:purposeBinding="purposeBinding"
+				testidPrefix="brp-check" />
 			<p v-if="found" class="brp-check__found" data-testid="brp-check-found">
 				{{ found }}
 			</p>
@@ -98,6 +69,10 @@ import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
+import BrpLookupFields, {
+	DEFAULT_BINDING,
+	DEFAULT_REASON,
+} from '../components/BrpLookupFields.vue'
 
 /**
  * The BRP identity check for the customer in a call.
@@ -106,7 +81,7 @@ import { NcButton } from '@nextcloud/vue'
  */
 export default {
 	name: 'BrpClientCheckDialog',
-	components: { CnDialog, NcButton },
+	components: { BrpLookupFields, CnDialog, NcButton },
 
 	props: {
 		/** The client whose identity is checked. */
@@ -119,53 +94,12 @@ export default {
 		return {
 			identityCheck: t('pipelinq', 'Date of birth and address asked'),
 			bsn: '',
-			verzoekreden: 'Reguliere verzoekbehandeling',
-			purposeBinding: 'Publieke taak — Wet BRP art. 3.3',
+			verzoekreden: DEFAULT_REASON,
+			purposeBinding: DEFAULT_BINDING,
 			busy: false,
 			error: '',
 			found: '',
 		}
-	},
-
-	computed: {
-		/**
-		 * The reasons for a lookup, as the BRP panel offers them.
-		 *
-		 * @return {Array<{value: string, label: string}>}
-		 */
-		reasons() {
-			return [
-				{
-					value: 'Reguliere verzoekbehandeling',
-					label: t('pipelinq', 'Regular request handling'),
-				},
-				{
-					value: 'Behandeling AVG-inzageverzoek art. 15',
-					label: t('pipelinq', 'Handling GDPR access request art. 15'),
-				},
-				{ value: 'Overig', label: t('pipelinq', 'Other') },
-			]
-		},
-
-		/**
-		 * The purpose bindings, as the BRP panel offers them.
-		 *
-		 * @return {Array<{value: string, label: string}>}
-		 * @spec openspec/specs/brp-lookup/spec.md#requirement-a-brp-lookup-can-verify-a-clients-identity
-		 */
-		bindings() {
-			return [
-				{
-					value: 'Publieke taak — Wet BRP art. 3.3',
-					label: t('pipelinq', 'Public task: Wet BRP art. 3.3'),
-				},
-				{
-					value: 'AVG art. 6 lid 1 sub e',
-					label: t('pipelinq', 'GDPR art. 6(1)(e) (public task)'),
-				},
-				{ value: 'Overig', label: t('pipelinq', 'Other') },
-			]
-		},
 	},
 
 	methods: {

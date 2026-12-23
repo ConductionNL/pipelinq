@@ -200,6 +200,8 @@ class PosTransactionServiceTest extends TestCase {
 		$this->assertSame('Verlaagd tarief (9%)', $totals['invoiceBreakdown'][0]['description']);
 
 		$this->assertSame(21.0, $totals['invoiceBreakdown'][1]['rate']);
+		$this->assertSame(100.00, $totals['invoiceBreakdown'][1]['base']);
+		$this->assertSame(21.00, $totals['invoiceBreakdown'][1]['tax']);
 		$this->assertSame('Standaardtarief (21%)', $totals['invoiceBreakdown'][1]['description']);
 	}//end testComputeTotalsBuildsInvoiceBreakdown()
 

@@ -674,18 +674,12 @@ class AppointmentCalendarLeafProvider {
 			return null;
 		}
 
-		$startIso = (string)($data['dtstart'] ?? ($data['startAt'] ?? ''));
-		$endIso = (string)($data['dtend'] ?? ($data['endAt'] ?? ''));
-		if ($startIso === '' || $endIso === '') {
+		$span = $this->eventSpan(data: $data);
+		if ($span === null) {
 			return null;
 		}
 
-		$startTs = strtotime($startIso);
-		$endTs = strtotime($endIso);
-		if ($startTs === false || $endTs === false || $endTs <= $startTs) {
-			return null;
-		}
-
+		[$startTs, $endTs] = $span;
 		if ($endTs <= $dayStart || $startTs > $dayEnd) {
 			return null;
 		}
@@ -695,6 +689,23 @@ class AppointmentCalendarLeafProvider {
 			'endTime' => $this->hhmmFromTs(timestamp: min($endTs, ($dayEnd + 1))),
 		];
 	}//end eventToBlock()
+
+	/**
+	 * The start and end timestamps of a leaf event, or null when either is missing or the span is empty.
+	 *
+	 * @param array<string, mixed> $data The leaf event as an array.
+	 *
+	 * @return array{0: int, 1: int}|null Start and end unix timestamps.
+	 */
+	private function eventSpan(array $data): ?array {
+		$startTs = strtotime((string)($data['dtstart'] ?? ($data['startAt'] ?? '')));
+		$endTs = strtotime((string)($data['dtend'] ?? ($data['endAt'] ?? '')));
+		if ($startTs === false || $endTs === false || $endTs <= $startTs) {
+			return null;
+		}
+
+		return [$startTs, $endTs];
+	}//end eventSpan()
 
 	/**
 	 * Format a unix timestamp as `HH:MM` in the server timezone.
