@@ -686,6 +686,8 @@ The quick log on the client page MUST show the duration as a running clock that 
 
 #### Scenario: The clock runs while the agent logs the contact
 
+@e2e exclude covered by contactLogQuickFormBoard.spec.js 'runs the duration as a clock from the start and stops it on save (PqContactMoment)' (vitest): the quick log mounts the library duration field as a timer that starts by itself, and stops it before the save runs.
+
 - GIVEN an agent opens the quick log on a client page
 - WHEN the form appears with no duration yet
 - THEN the duration clock MUST start at 00:00 and count up
