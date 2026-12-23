@@ -30,6 +30,7 @@ use OCA\Pipelinq\Controller\Support\PortalUploads;
 use OCA\Pipelinq\Portal\PortalAssertionVerifier;
 use OCA\Pipelinq\Service\Portal\PortalException;
 use OCA\Pipelinq\Service\Portal\PortalMessageReply;
+use OCA\Pipelinq\Service\Portal\PortalMessageStart;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
@@ -96,7 +97,8 @@ class PortalMessageControllerTest extends TestCase {
 			request: $request,
 			gate: new PortalAssertionGate(verifier: new PortalAssertionVerifier(secretOverride: self::SECRET), throttler: $this->throttler),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			replies: $this->replies
+			replies: $this->replies,
+			starts: $this->createMock(originalClassName: PortalMessageStart::class)
 		);
 	}//end controller()
 

@@ -167,4 +167,45 @@ final class PortalMessages {
 			'successMessage' => 'Je reactie is verstuurd.',
 		];
 	}//end replyAction()
+
+	/**
+	 * The new-message action id.
+	 *
+	 * @var string
+	 */
+	public const SEND_ACTION = 'sendMessage';
+
+	/**
+	 * The client's new message, with files: an endpoint action on the
+	 * messages page (board conduction/PtMessages "Nieuw bericht"). Portaliq
+	 * signs the client's reference into the assertion and forwards the files
+	 * multipart under `files`; the receiver checks the client again and
+	 * writes the message in the client's own organisation.
+	 *
+	 * @return array<string, mixed> The action declaration.
+	 *
+	 * @spec openspec/changes/portal-message-start/tasks.md#task-1
+	 */
+	public static function sendAction(): array {
+		return [
+			'id'             => self::SEND_ACTION,
+			'label'          => 'Nieuw bericht',
+			'endpoint'       => '/index.php/apps/pipelinq/api/portal/messages',
+			'method'         => 'POST',
+			'scopeClaim'     => self::CLIENT_CLAIM,
+			'fields'         => ['subject', 'text'],
+			'requiredFields' => ['subject', 'text'],
+			'fieldConfigs'   => [
+				'subject' => ['label' => 'Onderwerp', 'required' => true, 'size' => 'large'],
+				'text'    => ['label' => 'Je bericht', 'required' => true, 'size' => 'full'],
+			],
+			'files'          => [
+				'field' => 'files',
+				'max'   => self::REPLY_MAX_FILES,
+				'label' => 'Foto of bestand toevoegen',
+			],
+			'submitLabel'    => 'Bericht versturen',
+			'successMessage' => 'Je bericht is verstuurd.',
+		];
+	}//end sendAction()
 }//end class

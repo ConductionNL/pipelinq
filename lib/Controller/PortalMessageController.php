@@ -30,6 +30,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Portal\PortalMessages;
 use OCA\Pipelinq\Service\Portal\PortalException;
 use OCA\Pipelinq\Service\Portal\PortalMessageReply;
+use OCA\Pipelinq\Service\Portal\PortalMessageStart;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -83,12 +84,14 @@ class PortalMessageController extends Controller {
 	 * @param PortalAssertionGate $gate    Verifies portaliq's assertion and counts rejected calls.
 	 * @param LoggerInterface     $logger  Logger.
 	 * @param PortalMessageReply  $replies Writes the reply.
+	 * @param PortalMessageStart  $starts  Writes a new message.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PortalAssertionGate $gate,
 		private readonly LoggerInterface $logger,
 		private readonly PortalMessageReply $replies,
+		private readonly PortalMessageStart $starts,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -131,6 +134,46 @@ class PortalMessageController extends Controller {
 
 		return $this->answer(result: $result);
 	}//end reply()
+
+	/**
+	 * Start a conversation for the client, with the files they added
+	 * (board conduction/PtMessages "Nieuw bericht").
+	 *
+	 * @return JSONResponse 201 with the message id; 401, 403, 404, 422, a file refusal, or 503.
+	 *
+	 * @spec openspec/changes/portal-message-start/tasks.md#task-1
+	 */
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	#[AnonRateLimit(limit: 20, period: 60)]
+	#[NoCSRFRequired]
+	#[PublicPage]
+	public function send(): JSONResponse {
+		$claims = $this->gate->claims(request: $this->request, audiences: self::AUDIENCES, throttle: self::THROTTLE_ACTION);
+		if ($claims instanceof JSONResponse) {
+			return $claims;
+		}
+
+		// One more upload than a message may carry is kept, so the service refuses the excess.
+		$uploads = PortalUploads::listOf(
+			uploaded: $this->request->getUploadedFile(self::FILES_FIELD),
+			keep: (PortalMessages::REPLY_MAX_FILES + 1)
+		);
+		try {
+			$result = $this->starts->start(
+				clientRef: (string)($claims[PortalMessages::CLIENT_CLAIM] ?? ''),
+				subject: $this->param(name: 'subject'),
+				text: $this->param(name: 'text'),
+				uploads: $uploads
+			);
+		} catch (PortalException $refused) {
+			return new JSONResponse(['error' => $refused->getErrorCode(), 'message' => $refused->getMessage()], $refused->getStatus());
+		} catch (Throwable $e) {
+			$this->logger->warning('Pipelinq: portal message not saved', ['reason' => $e->getMessage()]);
+			return new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		return $this->answer(result: $result);
+	}//end send()
 
 	/**
 	 * The response for the service's result: 201 when sent, 404 (counted)
