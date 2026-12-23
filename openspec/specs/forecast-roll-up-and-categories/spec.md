@@ -608,6 +608,7 @@ An authorized user can export snapshots and apply overrides via a REST API. The 
 - AND allow john.doe to query only their own rep-level snapshot (a manager may read every level)
 
 #### Scenario: Query by owner_id filter (REQ-FRC-010-04)
+@e2e exclude covered by ForecastExportServiceTest::testAnOwnerFilterReturnsThatOwnersSnapshotsOnly (phpunit): with an owner id the export returns that owner's snapshots only and its total counts only them, without one every owner's
 
 - GIVEN the user calls `GET /api/forecast/snapshots?period_id=Q2-2026&level=rep&owner_id=john.doe`
 - THEN the API MUST return snapshots for john.doe only
