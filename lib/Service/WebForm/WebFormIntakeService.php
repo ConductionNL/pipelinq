@@ -341,7 +341,11 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 		}
 
 		if (is_string($raw) === false) {
-			return (is_scalar($raw) === true) ? $raw : null;
+			if (is_scalar($raw) === false) {
+				return null;
+			}
+
+			return $raw;
 		}
 
 		$value = trim($raw);

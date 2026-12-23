@@ -267,13 +267,21 @@ class RecordDocumentController extends Controller
     private function configFor(string $schema): ?array
     {
         $map = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::TEMPLATES_KEY, ''), true);
-        $entry    = (array) ((is_array($map) === true) ? ($map[$schema] ?? null) : null);
+        $entry = [];
+        if (is_array($map) === true) {
+            $entry = (array) ($map[$schema] ?? null);
+        }
+
         $template = trim((string) ($entry['template'] ?? ''));
         if ($template === '') {
             return null;
         }
 
-        $ownerField = trim((string) ($entry['ownerField'] ?? '')) ?: 'ownerId';
+        $ownerField = trim((string) ($entry['ownerField'] ?? ''));
+        if ($ownerField === '') {
+            $ownerField = 'ownerId';
+        }
+
         $lists      = array_values(array_filter((array) ($entry['lists'] ?? []), 'is_array'));
 
         return ['template' => $template, 'ownerField' => $ownerField, 'lists' => $lists];

@@ -436,7 +436,12 @@ class FullExportService implements FullExportServiceInterface {
 	 */
 	private function rawObjectId(array $row): string {
 		$self = $row['@self'] ?? [];
-		$candidates = [(is_array($self) === true ? ($self['id'] ?? null) : null), ($row['uuid'] ?? null), ($row['id'] ?? null)];
+		$selfId = null;
+		if (is_array($self) === true) {
+			$selfId = ($self['id'] ?? null);
+		}
+
+		$candidates = [$selfId, ($row['uuid'] ?? null), ($row['id'] ?? null)];
 		foreach ($candidates as $candidate) {
 			if (is_scalar($candidate) === true && (string) $candidate !== '') {
 				return (string) $candidate;
