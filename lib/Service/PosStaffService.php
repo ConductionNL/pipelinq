@@ -238,7 +238,11 @@ class PosStaffService implements PosStaffServiceInterface {
 			return $this->hashPin(pin: $pin);
 		}
 
-		$hash = ($isUpdate === true) ? (string)($existing['pinHash'] ?? '') : '';
+		$hash = '';
+		if ($isUpdate === true) {
+			$hash = (string)($existing['pinHash'] ?? '');
+		}
+
 		if ($hash === '' && $isUpdate === false) {
 			throw new OCSBadRequestException('PIN is verplicht bij het aanmaken van een medewerker.');
 		}
