@@ -154,13 +154,42 @@ class QuoteSender {
 		);
 
 		$this->deliver(quote: $quote, recipient: $recipient);
+		$contactMomentId = $this->logSent(target: $parties + ['leadId' => $leadId], quote: $quote, recipient: $recipient);
+
+		return self::summary(quote: $quote, totals: $totals, recipient: $recipient, contactMomentId: $contactMomentId);
+	}//end send()
+
+	/**
+	 * Log the sent quote as a contact moment.
+	 *
+	 * @param array<string, mixed> $target    The lead's contact and client, plus the lead id.
+	 * @param SentQuote            $quote     The rendered quote.
+	 * @param array<string, mixed> $recipient The recipient.
+	 *
+	 * @return string|null The contact moment id, or null when it could not be saved.
+	 */
+	private function logSent(array $target, SentQuote $quote, array $recipient): ?string {
 		$payload = $this->contactMomentPayload(
-			target: $parties + ['leadId' => $leadId],
+			target: $target,
 			quote: $quote,
 			recipient: $recipient,
 			occurredAt: new DateTimeImmutable()
 		);
 
+		return $this->log(payload: $payload, number: $quote->number);
+	}//end logSent()
+
+	/**
+	 * What send() answers: the quote's identity, totals, recipient and where it was stored and logged.
+	 *
+	 * @param SentQuote            $quote           The rendered quote.
+	 * @param array<string, mixed> $totals          The VAT totals.
+	 * @param array<string, mixed> $recipient       The recipient.
+	 * @param string|null          $contactMomentId The logged contact moment, or null.
+	 *
+	 * @return array<string, mixed> The answer.
+	 */
+	private static function summary(SentQuote $quote, array $totals, array $recipient, ?string $contactMomentId): array {
 		return [
 			'number'          => $quote->number,
 			'validUntil'      => $quote->validUntil,
@@ -168,9 +197,9 @@ class QuoteSender {
 			'recipient'       => $recipient,
 			'fileId'          => $quote->fileId,
 			'path'            => $quote->path,
-			'contactMomentId' => $this->log(payload: $payload, number: $quote->number),
+			'contactMomentId' => $contactMomentId,
 		];
-	}//end send()
+	}//end summary()
 
 	/**
 	 * The address a quote goes to, or a refusal that tells the user what to add.
