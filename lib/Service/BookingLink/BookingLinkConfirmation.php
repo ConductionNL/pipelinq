@@ -249,29 +249,21 @@ class BookingLinkConfirmation {
 		$message->setTo([$ownerEmail => $ownerName]);
 		$message->setSubject($l10n->t('%s cancelled the appointment booked through your link', [$name]));
 		$message->setPlainBody($this->cancellationBody(owner: $owner, l10n: $l10n, booking: $booking));
-		$uid = trim((string)($booking['uid'] ?? ''));
-		if ($uid !== '') {
-			$event = [
-				'uid' => $uid,
-				'start' => new DateTimeImmutable((string)$booking['start']),
-				'end' => new DateTimeImmutable((string)$booking['end']),
-				'summary' => $l10n->t('Meeting with %s', [$name]),
-			];
-			$ics = self::cancellationIcs(event: $event, stamp: $stamp);
-			$message->attach($this->mailer->createAttachment($ics, self::CANCELLATION, 'text/calendar; method=CANCEL'));
-		}
+		$this->attachCancellation(message: $message, l10n: $l10n, booking: $booking, stamp: $stamp);
 
 		return $this->send(message: $message, to: 'owner');
 	}//end cancelled()
 
 	/**
-	 * The plain body of the cancellation mail to the owner.
+	 * The plain-text body of the owner's cancellation mail.
 	 *
 	 * @param string               $owner   The owner's uid.
 	 * @param IL10N                $l10n    The owner's translations.
-	 * @param array<string, mixed> $booking The booking as `BookingLinkLog::find()` gives it.
+	 * @param array<string, mixed> $booking The booking.
 	 *
 	 * @return string The body.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	private function cancellationBody(string $owner, IL10N $l10n, array $booking): string {
 		return implode(
@@ -285,6 +277,36 @@ class BookingLinkConfirmation {
 			]
 		);
 	}//end cancellationBody()
+
+	/**
+	 * Attach the METHOD:CANCEL iCalendar when the booking's UID is known.
+	 *
+	 * @param IMessage             $message The mail.
+	 * @param IL10N                $l10n    The owner's translations.
+	 * @param array<string, mixed> $booking The booking.
+	 * @param DateTimeImmutable    $stamp   When it was cancelled.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
+	 */
+	private function attachCancellation(IMessage $message, IL10N $l10n, array $booking, DateTimeImmutable $stamp): void {
+		$uid = trim((string)($booking['uid'] ?? ''));
+		if ($uid === '') {
+			return;
+		}
+
+		$ics = self::cancellationIcs(
+			event: [
+				'uid' => $uid,
+				'start' => new DateTimeImmutable((string)$booking['start']),
+				'end' => new DateTimeImmutable((string)$booking['end']),
+				'summary' => $l10n->t('Meeting with %s', [(string)$booking['name']]),
+			],
+			stamp: $stamp
+		);
+		$message->attach($this->mailer->createAttachment($ics, self::CANCELLATION, 'text/calendar; method=CANCEL'));
+	}//end attachCancellation()
 
 	/**
 	 * The iCalendar METHOD:CANCEL for one event.

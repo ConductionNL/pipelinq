@@ -128,6 +128,13 @@ class MailTransportService {
 	private TransportDispatcher $dispatcher;
 
 	/**
+	 * Counts the sends of a transport per day.
+	 *
+	 * @var DailySendCounter
+	 */
+	private DailySendCounter $dailySends;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container DI container.
@@ -150,6 +157,7 @@ class MailTransportService {
 		private RecipientNameReader $recipientNames,
 	) {
 		$this->dispatcher = new TransportDispatcher(container: $container, mailer: $mailer, connectorRegister: $connectorRegister, logger: $logger);
+		$this->dailySends = new DailySendCounter();
 	}//end __construct()
 
 	/**
@@ -232,8 +240,12 @@ class MailTransportService {
 	 * @spec openspec/changes/marketing-mail-transports/specs/marketing-mail-transports/spec.md#requirement-a-transport-enforces-its-own-daily-send-limit
 	 */
 	public function sendOneDelivery(array $delivery, array $template, array $transport): bool {
-		$transport = $this->rollDailyLimitIfNewDay(transport: $transport);
-		if ($this->underDailyLimit(transport: $transport) === false) {
+		$rolled = $this->dailySends->rolled(transport: $transport, today: gmdate('Y-m-d'), now: gmdate(self::ISO_UTC));
+		if ($rolled !== $transport && $this->persistTransport(transport: $rolled) === true) {
+			$transport = $rolled;
+		}
+
+		if ($this->dailySends->isUnder(transport: $transport) === false) {
 			$this->logger->info(
 				'MailTransportService.sendOneDelivery: transport at its daily limit',
 				['transportId' => $this->extractId(payload: $transport)]
@@ -254,7 +266,7 @@ class MailTransportService {
 		}
 
 		$this->markSent(delivery: $delivery, providerId: $result->providerId);
-		$this->advanceSentToday(transport: $transport);
+		$this->persistTransport(transport: $this->dailySends->advanced(transport: $transport));
 		return true;
 	}//end sendOneDelivery()
 
@@ -625,66 +637,21 @@ class MailTransportService {
 	}//end findTransport()
 
 	/**
-	 * Whether a transport is still under its `dailyLimit`.
+	 * Persist a transport row that has an id; a synthesised legacy one has none.
 	 *
 	 * @param array<string, mixed> $transport The transport row.
 	 *
-	 * @return bool True when `dailyLimit` is 0 (no cap) or `sentToday` is below it.
+	 * @return bool True when the row was saved.
 	 */
-	private function underDailyLimit(array $transport): bool {
-		$dailyLimit = (int)($transport['dailyLimit'] ?? 0);
-		if ($dailyLimit <= 0) {
-			return true;
-		}
-
-		return (int)($transport['sentToday'] ?? 0) < $dailyLimit;
-	}//end underDailyLimit()
-
-	/**
-	 * Roll `sentToday` to 0 when `dailyLimitResetAt` falls on an earlier
-	 * calendar day than today, persisting the reset immediately so a
-	 * concurrent dispatch sees the rolled counter too.
-	 *
-	 * @param array<string, mixed> $transport The transport row.
-	 *
-	 * @return array<string, mixed> The (possibly rolled) transport row.
-	 */
-	private function rollDailyLimitIfNewDay(array $transport): array {
+	private function persistTransport(array $transport): bool {
 		$id = $this->extractId(payload: $transport);
 		if ($id === '') {
-			// Legacy synthesised transport (no persisted row) — nothing to roll.
-			return $transport;
+			return false;
 		}
 
-		$resetAt = (string)($transport['dailyLimitResetAt'] ?? '');
-		$today = gmdate('Y-m-d');
-		if ($resetAt !== '' && substr($resetAt, 0, 10) === $today) {
-			return $transport;
-		}
-
-		$transport['sentToday'] = 0;
-		$transport['dailyLimitResetAt'] = gmdate(self::ISO_UTC);
 		$this->saveObject(payload: $transport, id: $id);
-		return $transport;
-	}//end rollDailyLimitIfNewDay()
-
-	/**
-	 * Advance `sentToday` by one and persist, on a successful send.
-	 *
-	 * @param array<string, mixed> $transport The transport row.
-	 *
-	 * @return void
-	 */
-	private function advanceSentToday(array $transport): void {
-		$id = $this->extractId(payload: $transport);
-		if ($id === '') {
-			// Legacy synthesised transport — nothing to persist.
-			return;
-		}
-
-		$transport['sentToday'] = ((int)($transport['sentToday'] ?? 0) + 1);
-		$this->saveObject(payload: $transport, id: $id);
-	}//end advanceSentToday()
+		return true;
+	}//end persistTransport()
 
 	/**
 	 * Mark a BlastDelivery `sent`, storing the provider id when present.

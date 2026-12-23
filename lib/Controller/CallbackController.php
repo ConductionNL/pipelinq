@@ -142,28 +142,39 @@ class CallbackController extends Controller {
 		$this->applyAcceptLanguage();
 
 		try {
-			$taskData = $this->taskOrNotFound(id: $id);
-			if ($taskData instanceof JSONResponse) {
-				return $taskData;
-			}
-
-			$validation = $this->callbackService->validateClaim($taskData);
-			if ($validation['eligible'] === false) {
-				return new JSONResponse(
-					['error' => $this->l10n->t($validation['reason'])],
-					Http::STATUS_FORBIDDEN
-				);
-			}
-
-			$taskData = $this->callbackService->applyClaim($taskData);
-			$taskData = $this->scheduledTaskService->updateScheduledTask($id, $taskData);
-
-			return new JSONResponse(['task' => $taskData]);
+			return $this->claimTask(id: $id);
 		} catch (\Exception $e) {
 			$this->logFailure(action: 'claim', error: $e);
 			return $this->serverError(message: $this->l10n->t('Failed to claim task'));
 		}//end try
 	}//end claim()
+
+	/**
+	 * Claim the task when it exists and is eligible.
+	 *
+	 * @param string $id The task object ID.
+	 *
+	 * @return JSONResponse The updated task, a 404 or a 403 with the reason.
+	 */
+	private function claimTask(string $id): JSONResponse {
+		$taskData = $this->taskOrNotFound(id: $id);
+		if ($taskData instanceof JSONResponse) {
+			return $taskData;
+		}
+
+		$validation = $this->callbackService->validateClaim($taskData);
+		if ($validation['eligible'] === false) {
+			return new JSONResponse(
+				['error' => $this->l10n->t($validation['reason'])],
+				Http::STATUS_FORBIDDEN
+			);
+		}
+
+		$taskData = $this->callbackService->applyClaim($taskData);
+		$taskData = $this->scheduledTaskService->updateScheduledTask($id, $taskData);
+
+		return new JSONResponse(['task' => $taskData]);
+	}//end claimTask()
 
 	/**
 	 * Complete a callback task.

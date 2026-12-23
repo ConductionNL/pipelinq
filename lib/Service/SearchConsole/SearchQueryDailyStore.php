@@ -97,26 +97,29 @@ class SearchQueryDailyStore {
 		$existingId = $this->findExistingId(objectService: $objectService, filters: (['register' => $register, 'schema' => $schema] + $identity));
 		$payload = ($identity + $row + ['source' => 'gsc', 'importedAt' => $importedAt]);
 
-		$target = new ObjectFindTarget(register: $register, schema: $schema);
-
-		return $this->save(objectService: $objectService, payload: $payload, target: $target, uuid: $existingId);
+		return $this->saveRow(
+			objectService: $objectService,
+			payload: $payload,
+			target: new ObjectFindTarget(register: $register, schema: $schema),
+			existingId: $existingId
+		);
 	}//end upsert()
 
 	/**
-	 * Save one payload under the target, answering whether it was stored.
+	 * Save one imported row, as the system; a failure is logged, never thrown.
 	 *
-	 * @param object $objectService The OpenRegister object service.
-	 * @param array<string, mixed> $payload The object to save.
-	 * @param ObjectFindTarget $target The register and schema.
-	 * @param string|null $uuid The uuid of the object it replaces, or null.
+	 * @param object               $objectService The OpenRegister object service.
+	 * @param array<string, mixed> $payload       The row to save.
+	 * @param ObjectFindTarget     $target        The register and schema it belongs to.
+	 * @param string|null          $existingId    The id of the row it replaces, or null for a new one.
 	 *
-	 * @return bool True when saved.
+	 * @return bool True when it was saved.
 	 */
-	private function save(object $objectService, array $payload, ObjectFindTarget $target, ?string $uuid): bool {
+	private function saveRow(object $objectService, array $payload, ObjectFindTarget $target, ?string $existingId): bool {
 		try {
 			$objectService->saveObject(
 				object: $payload,
-				options: new ObjectSaveOptions(target: $target, uuid: $uuid),
+				options: new ObjectSaveOptions(target: $target, uuid: $existingId),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -126,7 +129,7 @@ class SearchQueryDailyStore {
 		}
 
 		return true;
-	}//end save()
+	}//end saveRow()
 
 	/**
 	 * The id of the object already holding this identity, or null.

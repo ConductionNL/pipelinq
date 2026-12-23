@@ -81,29 +81,36 @@ class RapportageController extends Controller {
 			return $refusal;
 		}
 
-		$pipelineId = $this->optionalParam(key: 'pipelineId');
-		$dateFrom = $this->optionalParam(key: 'dateFrom');
-		$dateTo = $this->optionalParam(key: 'dateTo');
-
 		try {
-			$stats = [
-				'stageValues' => $this->rapportageService->getStageValues(pipelineId: $pipelineId),
-				'sourcePerformance' => $this->rapportageService->getSourcePerformance(
-					dateFrom: $dateFrom,
-					dateTo: $dateTo,
-				),
-				'agingBuckets' => $this->rapportageService->getAgingBuckets(),
-				'winLoss' => $this->rapportageService->getWinLossAnalysis(
-					dateFrom: $dateFrom,
-					dateTo: $dateTo,
-				),
-			];
+			$stats = $this->pipelineStats(
+				pipelineId: $this->optionalParam(key: 'pipelineId'),
+				dateFrom: $this->optionalParam(key: 'dateFrom'),
+				dateTo: $this->optionalParam(key: 'dateTo')
+			);
 		} catch (\Throwable) {
 			return new JSONResponse(data: ['message' => 'Operation failed'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return new JSONResponse(data: $stats);
 	}//end getPipelineStats()
+
+	/**
+	 * The four analytics blocks of the Rapportage dashboard.
+	 *
+	 * @param string|null $pipelineId The pipeline to value the stages of, or null for all.
+	 * @param string|null $dateFrom   Start of the period, or null.
+	 * @param string|null $dateTo     End of the period, or null.
+	 *
+	 * @return array<string, mixed> The analytics payload.
+	 */
+	private function pipelineStats(?string $pipelineId, ?string $dateFrom, ?string $dateTo): array {
+		return [
+			'stageValues' => $this->rapportageService->getStageValues(pipelineId: $pipelineId),
+			'sourcePerformance' => $this->rapportageService->getSourcePerformance(dateFrom: $dateFrom, dateTo: $dateTo),
+			'agingBuckets' => $this->rapportageService->getAgingBuckets(),
+			'winLoss' => $this->rapportageService->getWinLossAnalysis(dateFrom: $dateFrom, dateTo: $dateTo),
+		];
+	}//end pipelineStats()
 
 	/**
 	 * A request parameter, or null when it is absent or empty.

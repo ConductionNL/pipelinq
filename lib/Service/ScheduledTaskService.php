@@ -459,7 +459,9 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 		}
 
 		try {
-			$items = $this->overdueItems(registerId: $registerId, schemaId: $schemaId);
+			$items = $this->store->objects()->findAll(
+				$this->overdueQuery(registerId: $registerId, schemaId: $schemaId)
+			);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'ScheduledTaskService: getOverdueTasks failed',
@@ -477,31 +479,31 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	}//end getOverdueTasks()
 
 	/**
-	 * The open and in-progress tasks whose deadline has passed, oldest deadline first.
+	 * The store query for open tasks whose deadline has passed, oldest first.
 	 *
-	 * @param string $registerId The task register id.
-	 * @param string $schemaId   The task schema id.
+	 * @param string $registerId The tasks register.
+	 * @param string $schemaId   The tasks schema.
 	 *
-	 * @return iterable<mixed> The tasks read.
+	 * @return array<string, mixed> The findAll query.
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
-	private function overdueItems(string $registerId, string $schemaId): iterable {
+	private function overdueQuery(string $registerId, string $schemaId): array {
 		$now = new DateTimeImmutable('now');
 
-		return $this->store->objects()->findAll(
-			[
-				'filters' => [
-					'register' => $registerId,
-					'schema' => $schemaId,
-					'status' => ['open', 'in_progress'],
-					'deadline' => [
-						'<' => $now->format(DateTimeInterface::ATOM),
-					],
+		return [
+			'filters' => [
+				'register' => $registerId,
+				'schema' => $schemaId,
+				'status' => ['open', 'in_progress'],
+				'deadline' => [
+					'<' => $now->format(DateTimeInterface::ATOM),
 				],
-				'limit' => 100,
-				'order' => ['deadline' => 'ASC'],
-			]
-		);
-	}//end overdueItems()
+			],
+			'limit' => 100,
+			'order' => ['deadline' => 'ASC'],
+		];
+	}//end overdueQuery()
 
 	/**
 	 * Find open tasks with a deadline inside the next `$windowMinutes`.

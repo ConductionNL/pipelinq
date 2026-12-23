@@ -430,13 +430,24 @@ class LoyaltyEngineService implements LoyaltyEngineServiceInterface {
 			return [];
 		}
 
+		return $this->rowsToArrays(rows: $rows);
+	}//end getActiveProgrammes()
+
+	/**
+	 * The found rows as plain arrays.
+	 *
+	 * @param mixed $rows What the object service found.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function rowsToArrays(mixed $rows): array {
 		$values = [];
 		if (is_array($rows) === true) {
 			$values = array_values($rows);
 		}
 
 		return array_map([$this, 'toArray'], $values);
-	}//end getActiveProgrammes()
+	}//end rowsToArrays()
 
 	/**
 	 * Count how many credit points were already earned in the period for this account + rule.

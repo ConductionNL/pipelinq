@@ -562,19 +562,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-003
 	 */
 	public function removeTender(string $transactionId, string $tenderId): void {
-		$transaction = $this->fetchTransaction(id: $transactionId);
-		$status = (string)($transaction['status'] ?? '');
-		if ($status === 'settled') {
-			throw new InvalidTenderException(
-				'Cannot remove tenders from a settled transaction',
-				statusCode: 409
-			);
-		}
-
-		$tender = $this->fetchTender(id: $tenderId);
-		if ((string)($tender['transaction'] ?? '') !== $transactionId) {
-			throw new OCSNotFoundException('Tender not found on this transaction');
-		}
+		$this->requireRemovableTender(transactionId: $transactionId, tenderId: $tenderId);
 
 		[$register, $schema] = $this->config(schemaKey: 'posTender_schema');
 
@@ -591,6 +579,33 @@ class PosTenderService implements PosTenderServiceInterface {
 			throw new InvalidTenderException('Failed to remove tender', statusCode: 400);
 		}
 	}//end removeTender()
+
+	/**
+	 * Refuse unless the tender sits on an unsettled transaction.
+	 *
+	 * @param string $transactionId The transaction id.
+	 * @param string $tenderId      The tender id.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidTenderException When the transaction is already settled.
+	 * @throws OCSNotFoundException When the tender is not on this transaction.
+	 */
+	private function requireRemovableTender(string $transactionId, string $tenderId): void {
+		$transaction = $this->fetchTransaction(id: $transactionId);
+		$status = (string)($transaction['status'] ?? '');
+		if ($status === 'settled') {
+			throw new InvalidTenderException(
+				'Cannot remove tenders from a settled transaction',
+				statusCode: 409
+			);
+		}
+
+		$tender = $this->fetchTender(id: $tenderId);
+		if ((string)($tender['transaction'] ?? '') !== $transactionId) {
+			throw new OCSNotFoundException('Tender not found on this transaction');
+		}
+	}//end requireRemovableTender()
 
 	// ---------------------------------------------------------------------
 	// Validation + change calculation (REQ-PST-004 / REQ-PST-005).

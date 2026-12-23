@@ -625,19 +625,9 @@ class GiftCardService implements GiftCardServiceInterface {
 			return;
 		}
 
-		$payload = [
-			'giftCardId' => $entry['giftCardId'],
-			'type' => $entry['type'],
-			'amount' => $entry['amount'],
-			'balanceAfter' => $entry['balanceAfter'],
-			'timestamp' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('c'),
-			'posTransactionId' => $entry['posTransactionId'],
-			'processedBy' => 'gift-card-service',
-		];
-
 		try {
 			$this->getObjectService()->saveObject(
-				object: $payload,
+				object: $this->ledgerPayload(entry: $entry),
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
 			);
 		} catch (\Throwable $e) {
@@ -647,6 +637,25 @@ class GiftCardService implements GiftCardServiceInterface {
 			);
 		}
 	}//end logTransaction()
+
+	/**
+	 * The stored form of a ledger entry, stamped with the time and the service.
+	 *
+	 * @param array{giftCardId: string, type: string, amount: float, balanceAfter: float, posTransactionId: ?string} $entry The ledger entry.
+	 *
+	 * @return array<string, mixed> The payload.
+	 */
+	private function ledgerPayload(array $entry): array {
+		return [
+			'giftCardId' => $entry['giftCardId'],
+			'type' => $entry['type'],
+			'amount' => $entry['amount'],
+			'balanceAfter' => $entry['balanceAfter'],
+			'timestamp' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('c'),
+			'posTransactionId' => $entry['posTransactionId'],
+			'processedBy' => 'gift-card-service',
+		];
+	}//end ledgerPayload()
 
 	/**
 	 * Generate a globally-unique serial (GC-XXXXXXXX). Retries on collision.
