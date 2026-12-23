@@ -52,11 +52,12 @@ For a subject with `audience = 'client'`, `getContribution()` MUST return a mani
 - **AND** it MUST NOT contain a `contactmoment` collection (internal `notes` would leak — see the change design.md exclusions)
 
 #### Scenario: Client create actions are conservative whitelists
+@e2e exclude covered by PortalContributionProviderTest::testClientActionsAreConservativeWhitelists (phpunit): the client manifest's create actions carry the whitelisted fields, stamp the ticket kind server-side and expose none of the internal ones
 
 - **GIVEN** a resolved subject with `audience = 'client'`
 - **WHEN** `getContribution($subject)` is called
-- **THEN** the manifest actions MUST be exactly `create request` (fields `title`, `description`, `category`) and `create complaint` (fields `title`, `description`, `category`)
-- **AND** no action field list may include `status`, `assignee`, `assignedTo`, `priority`, `pipeline`, `queue`, `stage`, or any SLA property
+- **THEN** the manifest's `create` actions MUST include `create request` (fields `title`, `description`, `category`) and `create complaint` (fields `title`, `description`, `complaintCategory`), each stamping its `ticketType` from `defaults` and never accepting it as a field
+- **AND** no action field list may include `status`, `assignee`, `assignedTo`, `priority`, `pipeline`, `queue`, `stage`, `slaDeadline`, `slaStatus`, `client`, `contact`, `resolution`, `resolvedAt`
 
 ### Requirement: Customer Audience Contribution
 
