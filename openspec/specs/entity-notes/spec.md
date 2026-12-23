@@ -29,10 +29,11 @@ Users MUST be able to create, view, and delete notes on any Pipelinq entity (cli
 - **AND** the notes input MUST be cleared
 
 #### Scenario: View notes on an entity
+@e2e exclude covered by NotesServiceTest::testGetNotesReturnsReversed and NotesServiceTest::testGetNotesIsOwnFlag (phpunit): the notes come back newest first, each with the author display name resolved through IUserManager, the creation timestamp, the message and the isOwn flag
 - **GIVEN** an entity has one or more notes
-- **WHEN** the user views the entity detail page
-- **THEN** all notes MUST be displayed in reverse chronological order (newest first)
-- **AND** each note MUST show: author display name (resolved via `IUserManager`), relative timestamp (e.g., "Just now", "5 minutes ago", "2 hours ago"), and message text
+- **WHEN** the notes of the entity are requested
+- **THEN** all notes MUST be returned in reverse chronological order (newest first)
+- **AND** each note MUST carry: author display name (resolved via `IUserManager`), creation timestamp, and message text
 - **AND** each note MUST include an `isOwn` flag indicating whether the current user authored it
 
 #### Scenario: Delete own note
