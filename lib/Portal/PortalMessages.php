@@ -158,15 +158,22 @@ final class PortalMessages {
 				'message' => ['visible' => false, 'required' => true],
 				'text'    => ['label' => 'Je reactie', 'required' => true, 'size' => 'full'],
 			],
-			'files'          => [
-				'field' => 'files',
-				'max'   => self::REPLY_MAX_FILES,
-				'label' => 'Foto of bestand toevoegen',
-			],
+			'files'          => self::FILES,
 			'submitLabel'    => 'Reactie versturen',
 			'successMessage' => 'Je reactie is verstuurd.',
 		];
 	}//end replyAction()
+
+	/**
+	 * The files a reply or a new message carries, sent multipart under `files`.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const FILES = [
+		'field' => 'files',
+		'max'   => self::REPLY_MAX_FILES,
+		'label' => 'Foto of bestand toevoegen',
+	];
 
 	/**
 	 * The new-message action id.
@@ -199,11 +206,7 @@ final class PortalMessages {
 				'subject' => ['label' => 'Onderwerp', 'required' => true, 'size' => 'large'],
 				'text'    => ['label' => 'Je bericht', 'required' => true, 'size' => 'full'],
 			],
-			'files'          => [
-				'field' => 'files',
-				'max'   => self::REPLY_MAX_FILES,
-				'label' => 'Foto of bestand toevoegen',
-			],
+			'files'          => self::FILES,
 			'submitLabel'    => 'Bericht versturen',
 			'successMessage' => 'Je bericht is verstuurd.',
 		];

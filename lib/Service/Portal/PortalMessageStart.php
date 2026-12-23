@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Portal;
 
-use OCA\Pipelinq\Portal\PortalMessages;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
@@ -44,13 +43,6 @@ use OCP\AppFramework\Utility\ITimeFactory;
 class PortalMessageStart {
 
 	/**
-	 * The schema a message lives in.
-	 *
-	 * @var string
-	 */
-	private const SCHEMA = 'ticket';
-
-	/**
 	 * The longest subject, in characters (the ticket schema's limit).
 	 *
 	 * @var int
@@ -60,13 +52,15 @@ class PortalMessageStart {
 	/**
 	 * Constructor.
 	 *
-	 * @param MainRegisterReader       $reader      The main-register reader/writer.
-	 * @param PortalRequestAttachments $attachments Checks and stores the files.
+	 * @param MainRegisterReader       $reader      Reads the client.
+	 * @param PortalRequestAttachments $attachments Checks the files.
+	 * @param PortalMessageReply       $replies     Saves a portal message with its files.
 	 * @param ITimeFactory             $time        The clock.
 	 */
 	public function __construct(
 		private readonly MainRegisterReader $reader,
 		private readonly PortalRequestAttachments $attachments,
+		private readonly PortalMessageReply $replies,
 		private readonly ITimeFactory $time,
 	) {
 	}//end __construct()
@@ -75,8 +69,7 @@ class PortalMessageStart {
 	 * Start a conversation for the client signed into the assertion.
 	 *
 	 * @param string                           $clientRef The client reference signed into the assertion.
-	 * @param string                           $subject   The subject.
-	 * @param string                           $text      The message.
+	 * @param array{subject: string, text: string} $message The subject and the message.
 	 * @param array<int, array<string, mixed>> $uploads   PHP's upload descriptors.
 	 *
 	 * @return array{status: string, id?: string, attachmentCount?: int}
@@ -86,23 +79,56 @@ class PortalMessageStart {
 	 * @throws PortalException When a file is refused or cannot be stored.
 	 *
 	 * @spec openspec/changes/portal-message-start/tasks.md#task-1
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalMessageReply::refusal is a pure rule shared by both writers.
 	 */
-	public function start(string $clientRef, string $subject, string $text, array $uploads): array {
-		$client = $this->client(clientRef: $clientRef);
+	public function start(string $clientRef, array $message, array $uploads): array {
+		if (trim($clientRef) === '') {
+			return ['status' => 'not_found'];
+		}
+
+		$client = $this->reader->find('client', $clientRef);
 		if ($client === null) {
 			return ['status' => 'not_found'];
 		}
 
-		$subject = trim($subject);
-		$text    = trim($text);
-		$refusal = self::refusal(subject: $subject, text: $text, uploads: $uploads);
+		$subject = trim($message['subject']);
+		$text    = trim($message['text']);
+		if ($subject === '' || mb_strlen($subject) > self::MAX_SUBJECT) {
+			return ['status' => 'incomplete'];
+		}
+
+		$refusal = PortalMessageReply::refusal(text: $text, uploads: $uploads);
 		if ($refusal !== null) {
 			return ['status' => $refusal];
 		}
 
-		$files   = array_values(array_map(fn (array $upload) => $this->attachments->checkedFile(upload: $upload), $uploads));
-		$now     = $this->time->getDateTime()->format(DATE_ATOM);
-		$message = [
+		$files        = array_values(array_map(fn (array $upload) => $this->attachments->checkedFile(upload: $upload), $uploads));
+		$organisation = null;
+		if (is_string($client['@self']['organisation'] ?? null) === true && $client['@self']['organisation'] !== '') {
+			$organisation = $client['@self']['organisation'];
+		}
+
+		return $this->replies->saveWithFiles(
+			body: $this->opening(clientRef: $clientRef, subject: $subject, text: $text),
+			organisation: $organisation,
+			files: $files
+		);
+	}//end start()
+
+	/**
+	 * The message: an inbound portal interaction on the client that opens a
+	 * conversation of its own, read by its writer.
+	 *
+	 * @param string $clientRef The client reference.
+	 * @param string $subject   The trimmed subject.
+	 * @param string $text      The trimmed message.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function opening(string $clientRef, string $subject, string $text): array {
+		$now = $this->time->getDateTime()->format(DATE_ATOM);
+		return [
 			'ticketType'   => 'interaction',
 			'channel'      => 'portal',
 			'direction'    => 'inbound',
@@ -115,125 +141,5 @@ class PortalMessageStart {
 			// The client wrote it, so it is never new to them.
 			'portalReadAt' => $now,
 		];
-
-		$saved = $this->reader->save(self::SCHEMA, $message, null, $this->organisationOf(object: $client));
-		$id    = $this->idOf(object: $saved);
-		if ($files !== [] && $id !== '') {
-			$this->storeFiles(message: $saved, messageId: $id, files: $files);
-		}
-
-		return ['status' => 'sent', 'id' => $id, 'attachmentCount' => count($files)];
-	}//end start()
-
-	/**
-	 * Why a message cannot be sent; null when it can.
-	 *
-	 * @param string                           $subject The trimmed subject.
-	 * @param string                           $text    The trimmed message.
-	 * @param array<int, array<string, mixed>> $uploads PHP's upload descriptors.
-	 *
-	 * @return string|null `incomplete`, `too_many_files` or null.
-	 */
-	private static function refusal(string $subject, string $text, array $uploads): string|null {
-		if ($subject === '' || mb_strlen($subject) > self::MAX_SUBJECT) {
-			return 'incomplete';
-		}
-
-		if ($text === '' || mb_strlen($text) > PortalMessageReply::MAX_TEXT) {
-			return 'incomplete';
-		}
-
-		if (count($uploads) > PortalMessages::REPLY_MAX_FILES) {
-			return 'too_many_files';
-		}
-
-		return null;
-	}//end refusal()
-
-	/**
-	 * The client the reference names, or null.
-	 *
-	 * @param string $clientRef The client reference.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function client(string $clientRef): ?array {
-		if (trim($clientRef) === '') {
-			return null;
-		}
-
-		return $this->reader->find('client', $clientRef);
-	}//end client()
-
-	/**
-	 * The organisation an object belongs to; null without one.
-	 *
-	 * @param array<string, mixed> $object The object.
-	 *
-	 * @return string|null The organisation.
-	 */
-	private function organisationOf(array $object): string|null {
-		$organisation = $this->stringOf(value: ($object['@self']['organisation'] ?? null));
-		if ($organisation === '') {
-			return null;
-		}
-
-		return $organisation;
-	}//end organisationOf()
-
-	/**
-	 * Store the checked files on the message and name them on it.
-	 *
-	 * @param array<string, mixed>                    $message   The saved message.
-	 * @param string                                  $messageId Its id.
-	 * @param array<int, array{0: string, 1: string}> $files     The checked names and contents.
-	 *
-	 * @return void
-	 *
-	 * @throws PortalException When a file cannot be stored.
-	 */
-	private function storeFiles(array $message, string $messageId, array $files): void {
-		$register = $this->stringOf(value: ($message['@self']['register'] ?? null));
-		$ids      = [];
-		foreach ($files as [$name, $content]) {
-			[$fileId] = $this->attachments->storeOn(ticketId: $messageId, register: $register, name: $name, content: $content);
-			$ids[]    = $fileId;
-		}
-
-		$message['attachmentIds'] = $ids;
-		$this->reader->save(self::SCHEMA, $message, $messageId);
-	}//end storeFiles()
-
-	/**
-	 * An object's id: `id`, `uuid` or `@self.id`, or '' when it has none.
-	 *
-	 * @param array<string, mixed> $object The object.
-	 *
-	 * @return string
-	 */
-	private function idOf(array $object): string {
-		foreach ([($object['id'] ?? null), ($object['uuid'] ?? null), ($object['@self']['id'] ?? null)] as $candidate) {
-			$id = $this->stringOf(value: $candidate);
-			if ($id !== '') {
-				return $id;
-			}
-		}
-
-		return '';
-	}//end idOf()
-
-	/**
-	 * A scalar as a trimmed string, '' for anything else.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string
-	 */
-	private function stringOf(mixed $value): string {
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return trim((string)$value);
-	}//end stringOf()
+	}//end opening()
 }//end class

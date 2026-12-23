@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
 use DateTime;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
+use OCA\Pipelinq\Service\Portal\PortalMessageReply;
 use OCA\Pipelinq\Service\Portal\PortalMessageStart;
 use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -69,7 +70,8 @@ class PortalMessageStartTest extends TestCase {
 	private function service(): PortalMessageStart {
 		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime(datetime: self::NOW));
-		return new PortalMessageStart(reader: $this->reader, attachments: $this->attachments, time: $time);
+		$replies = new PortalMessageReply(reader: $this->reader, attachments: $this->attachments, time: $time);
+		return new PortalMessageStart(reader: $this->reader, attachments: $this->attachments, replies: $replies, time: $time);
 	}//end service()
 
 	/**
@@ -90,7 +92,7 @@ class PortalMessageStartTest extends TestCase {
 			}
 		);
 
-		$result = $this->service()->start(clientRef: 'client-zuiddrecht', subject: ' Vraag over de upgrade ', text: 'Kan het op 18 december?', uploads: []);
+		$result = $this->service()->start(clientRef: 'client-zuiddrecht', message: ['subject' => ' Vraag over de upgrade ', 'text' => 'Kan het op 18 december?'], uploads: []);
 
 		$this->assertSame(['status' => 'sent', 'id' => 'msg-1', 'attachmentCount' => 0], $result);
 		$this->assertSame('ticket', $saved[0]);
@@ -122,8 +124,8 @@ class PortalMessageStartTest extends TestCase {
 		$this->reader->method('find')->willReturn(null);
 		$this->reader->expects($this->never())->method('save');
 
-		$this->assertSame(['status' => 'not_found'], $this->service()->start(clientRef: 'nobody', subject: 'Vraag', text: 'Tekst', uploads: []));
-		$this->assertSame(['status' => 'not_found'], $this->service()->start(clientRef: '', subject: 'Vraag', text: 'Tekst', uploads: []));
+		$this->assertSame(['status' => 'not_found'], $this->service()->start(clientRef: 'nobody', message: ['subject' => 'Vraag', 'text' => 'Tekst'], uploads: []));
+		$this->assertSame(['status' => 'not_found'], $this->service()->start(clientRef: '', message: ['subject' => 'Vraag', 'text' => 'Tekst'], uploads: []));
 	}//end testAnUnknownClientWritesNothing()
 
 	/**
@@ -136,9 +138,9 @@ class PortalMessageStartTest extends TestCase {
 		$this->reader->expects($this->never())->method('save');
 		$service = $this->service();
 
-		$this->assertSame(['status' => 'incomplete'], $service->start(clientRef: 'client-zuiddrecht', subject: '  ', text: 'Tekst', uploads: []));
-		$this->assertSame(['status' => 'incomplete'], $service->start(clientRef: 'client-zuiddrecht', subject: 'Vraag', text: '', uploads: []));
-		$this->assertSame(['status' => 'incomplete'], $service->start(clientRef: 'client-zuiddrecht', subject: str_repeat('a', 256), text: 'Tekst', uploads: []));
-		$this->assertSame(['status' => 'too_many_files'], $service->start(clientRef: 'client-zuiddrecht', subject: 'Vraag', text: 'Tekst', uploads: array_fill(0, 6, ['name' => 'a.pdf'])));
+		$this->assertSame(['status' => 'incomplete'], $service->start(clientRef: 'client-zuiddrecht', message: ['subject' => '  ', 'text' => 'Tekst'], uploads: []));
+		$this->assertSame(['status' => 'incomplete'], $service->start(clientRef: 'client-zuiddrecht', message: ['subject' => 'Vraag', 'text' => ''], uploads: []));
+		$this->assertSame(['status' => 'incomplete'], $service->start(clientRef: 'client-zuiddrecht', message: ['subject' => str_repeat('a', 256), 'text' => 'Tekst'], uploads: []));
+		$this->assertSame(['status' => 'too_many_files'], $service->start(clientRef: 'client-zuiddrecht', message: ['subject' => 'Vraag', 'text' => 'Tekst'], uploads: array_fill(0, 6, ['name' => 'a.pdf'])));
 	}//end testAnIncompleteMessageWritesNothing()
 }//end class

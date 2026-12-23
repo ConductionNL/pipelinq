@@ -108,31 +108,15 @@ class PortalMessageController extends Controller {
 	#[NoCSRFRequired]
 	#[PublicPage]
 	public function reply(): JSONResponse {
-		$claims = $this->gate->claims(request: $this->request, audiences: self::AUDIENCES, throttle: self::THROTTLE_ACTION);
-		if ($claims instanceof JSONResponse) {
-			return $claims;
-		}
-
-		// One more upload than a reply may carry is kept, so the service refuses the excess.
-		$uploads = PortalUploads::listOf(
-			uploaded: $this->request->getUploadedFile(self::FILES_FIELD),
-			keep: (PortalMessages::REPLY_MAX_FILES + 1)
-		);
-		try {
-			$result = $this->replies->reply(
-				clientRef: (string)($claims[PortalMessages::CLIENT_CLAIM] ?? ''),
+		return $this->forClient(
+			write: fn (string $clientRef, array $uploads): array => $this->replies->reply(
+				clientRef: $clientRef,
 				messageId: $this->param(name: 'message'),
 				text: $this->param(name: 'text'),
 				uploads: $uploads
-			);
-		} catch (PortalException $refused) {
-			return new JSONResponse(['error' => $refused->getErrorCode(), 'message' => $refused->getMessage()], $refused->getStatus());
-		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: portal message reply not saved', ['reason' => $e->getMessage()]);
-			return new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
-		}
-
-		return $this->answer(result: $result);
+			),
+			failure: 'Pipelinq: portal message reply not saved'
+		);
 	}//end reply()
 
 	/**
@@ -148,6 +132,26 @@ class PortalMessageController extends Controller {
 	#[NoCSRFRequired]
 	#[PublicPage]
 	public function send(): JSONResponse {
+		return $this->forClient(
+			write: fn (string $clientRef, array $uploads): array => $this->starts->start(
+				clientRef: $clientRef,
+				message: ['subject' => $this->param(name: 'subject'), 'text' => $this->param(name: 'text')],
+				uploads: $uploads
+			),
+			failure: 'Pipelinq: portal message not saved'
+		);
+	}//end send()
+
+	/**
+	 * Verify portaliq's assertion, collect the uploads and run one write for
+	 * the client it names, answering its result.
+	 *
+	 * @param callable(string, array<int, array<string, mixed>>): array<string, mixed> $write   The write.
+	 * @param string                                                                $failure What to log when it fails.
+	 *
+	 * @return JSONResponse
+	 */
+	private function forClient(callable $write, string $failure): JSONResponse {
 		$claims = $this->gate->claims(request: $this->request, audiences: self::AUDIENCES, throttle: self::THROTTLE_ACTION);
 		if ($claims instanceof JSONResponse) {
 			return $claims;
@@ -159,21 +163,16 @@ class PortalMessageController extends Controller {
 			keep: (PortalMessages::REPLY_MAX_FILES + 1)
 		);
 		try {
-			$result = $this->starts->start(
-				clientRef: (string)($claims[PortalMessages::CLIENT_CLAIM] ?? ''),
-				subject: $this->param(name: 'subject'),
-				text: $this->param(name: 'text'),
-				uploads: $uploads
-			);
+			$result = $write((string)($claims[PortalMessages::CLIENT_CLAIM] ?? ''), $uploads);
 		} catch (PortalException $refused) {
 			return new JSONResponse(['error' => $refused->getErrorCode(), 'message' => $refused->getMessage()], $refused->getStatus());
 		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: portal message not saved', ['reason' => $e->getMessage()]);
+			$this->logger->warning($failure, ['reason' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
 		return $this->answer(result: $result);
-	}//end send()
+	}//end forClient()
 
 	/**
 	 * The response for the service's result: 201 when sent, 404 (counted)

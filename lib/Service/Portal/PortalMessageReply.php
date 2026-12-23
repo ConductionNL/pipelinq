@@ -136,15 +136,31 @@ class PortalMessageReply {
 	 * @return array{status: string, id: string, attachmentCount: int}
 	 */
 	private function send(array $message, array $reply): array {
-		$body    = $this->replyTo(message: $message, messageId: $reply['messageId'], text: $reply['text']);
-		$saved   = $this->reader->save(self::SCHEMA, $body, null, $this->organisationOf(message: $message));
-		$replyId = $this->idOf(object: $saved);
-		if ($reply['files'] !== [] && $replyId !== '') {
-			$this->storeFiles(reply: $saved, replyId: $replyId, files: $reply['files']);
+		$body = $this->replyTo(message: $message, messageId: $reply['messageId'], text: $reply['text']);
+		return $this->saveWithFiles(body: $body, organisation: $this->organisationOf(message: $message), files: $reply['files']);
+	}//end send()
+
+	/**
+	 * Save a portal message in an organisation and store its checked files on it.
+	 * Shared with PortalMessageStart, which writes a message that opens a conversation.
+	 *
+	 * @param array<string, mixed>                    $body         The message to save.
+	 * @param string|null                             $organisation The organisation, or null.
+	 * @param array<int, array{0: string, 1: string}> $files        The checked names and contents.
+	 *
+	 * @return array{status: string, id: string, attachmentCount: int}
+	 *
+	 * @throws PortalException When a file cannot be stored.
+	 */
+	public function saveWithFiles(array $body, ?string $organisation, array $files): array {
+		$saved = $this->reader->save(self::SCHEMA, $body, null, $organisation);
+		$id    = $this->idOf(object: $saved);
+		if ($files !== [] && $id !== '') {
+			$this->storeFiles(reply: $saved, replyId: $id, files: $files);
 		}
 
-		return ['status' => 'sent', 'id' => $replyId, 'attachmentCount' => count($reply['files'])];
-	}//end send()
+		return ['status' => 'sent', 'id' => $id, 'attachmentCount' => count($files)];
+	}//end saveWithFiles()
 
 	/**
 	 * Why a reply cannot be sent: no text or too long, or too many files; null when it can.
@@ -154,7 +170,7 @@ class PortalMessageReply {
 	 *
 	 * @return string|null `incomplete`, `too_many_files` or null.
 	 */
-	private static function refusal(string $text, array $uploads): string|null {
+	public static function refusal(string $text, array $uploads): string|null {
 		if ($text === '' || mb_strlen($text) > self::MAX_TEXT) {
 			return 'incomplete';
 		}
