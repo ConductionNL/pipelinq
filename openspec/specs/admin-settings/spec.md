@@ -386,12 +386,14 @@ The PipelineForm MUST allow administrators to configure property mappings that d
 - THEN a new mapping row MUST appear with fields: Schema slug (text, placeholder "e.g. lead, request"), Column property (text, defaulting to "stage"), and Totals property (text, optional, placeholder "e.g. value")
 
 #### Scenario: Configure multiple schema mappings
+@e2e exclude covered by tests/vitest/pipelineAndCampaignForms.spec.js 'saves a lead mapping with its totals property and a request mapping without one' and tests/vitest/pipelineManagerRules.spec.js 'names the schemas, counts the stages and previews them in order' (vitest, run green locally; mutation-checked)
 - GIVEN a pipeline with mappings for "lead" (column: "stage", totals: "value") and "request" (column: "stage", totals: null)
 - WHEN the pipeline is saved
 - THEN the `propertyMappings` array MUST be serialized as part of the pipeline object
 - AND the pipeline card in the list view MUST display schema slugs from the mappings as the entity type badge
 
 #### Scenario: Remove a property mapping
+@e2e exclude covered by tests/vitest/pipelineAndCampaignForms.spec.js 'removes one of two property mappings and keeps the other' (vitest, run green locally; mutation-checked)
 - GIVEN a pipeline with 2 property mappings
 - WHEN the admin clicks the delete button on one mapping
 - THEN the mapping MUST be removed from the `propertyMappings` array

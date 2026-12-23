@@ -260,6 +260,42 @@ describe('PipelineFormDialog', () => {
 		expect(w.vm.form.propertyMappings).toEqual([])
 	})
 
+	it('removes one of two property mappings and keeps the other', async () => {
+		const pipeline = {
+			id: 'p1',
+			title: 'Sales',
+			propertyMappings: [
+				{ schemaSlug: 'lead', columnProperty: 'stage', totalsProperty: 'value' },
+				{ schemaSlug: 'request', columnProperty: 'stage', totalsProperty: null },
+			],
+			stages: [{ name: 'New', order: 0 }],
+		}
+		const w = await mountIt(PipelineFormDialog, { pipeline })
+		w.vm.removeMapping(0)
+		expect(w.vm.form.propertyMappings.map((m) => m.schemaSlug)).toEqual([
+			'request',
+		])
+	})
+
+	it('saves a lead mapping with its totals property and a request mapping without one', async () => {
+		const pipeline = {
+			id: 'p1',
+			title: 'Sales',
+			propertyMappings: [
+				{ schemaSlug: 'lead', columnProperty: 'stage', totalsProperty: 'value' },
+				{ schemaSlug: 'request', columnProperty: 'stage', totalsProperty: null },
+			],
+			stages: [{ name: 'New', order: 0 }],
+		}
+		const w = await mountIt(PipelineFormDialog, { pipeline })
+		w.vm.onSave()
+		const [saved] = w.emitted('save')[0]
+		expect(saved.propertyMappings).toEqual([
+			{ schemaSlug: 'lead', columnProperty: 'stage', totalsProperty: 'value' },
+			{ schemaSlug: 'request', columnProperty: 'stage' },
+		])
+	})
+
 	it('saves the cleaned payload only when valid', async () => {
 		const w = await mountIt(PipelineFormDialog)
 		w.vm.onSave()
