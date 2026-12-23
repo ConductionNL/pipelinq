@@ -111,15 +111,7 @@ class NaviController extends Controller {
 		}
 
 		try {
-			$conversationId = $this->resolveConversationId(raw: $this->request->getParam('conversationId', ''));
-			$payload = $this->naviService->processQuery(
-				query: $query,
-				userId: $user->getUID(),
-				conversationId: $conversationId
-			);
-			$payload['conversationId'] = $conversationId;
-
-			return new JSONResponse($payload);
+			return new JSONResponse($this->answer(query: $query, userId: $user->getUID()));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[NaviController] query failed',
@@ -128,6 +120,22 @@ class NaviController extends Controller {
 			return new JSONResponse(['message' => 'Navi unavailable'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 	}//end query()
+
+	/**
+	 * The navigator's answer to a query, with the conversation it belongs to.
+	 *
+	 * @param string $query  The visitor's query.
+	 * @param string $userId The asking user's id.
+	 *
+	 * @return array<string, mixed> The answer payload.
+	 */
+	private function answer(string $query, string $userId): array {
+		$conversationId = $this->resolveConversationId(raw: $this->request->getParam('conversationId', ''));
+		$payload = $this->naviService->processQuery(query: $query, userId: $userId, conversationId: $conversationId);
+		$payload['conversationId'] = $conversationId;
+
+		return $payload;
+	}//end answer()
 
 	/**
 	 * Accept a client-supplied conversation identifier, or mint a fresh one.
