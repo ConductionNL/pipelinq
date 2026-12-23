@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Marketing;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\ArticleService;
 use OCA\Pipelinq\Service\ConnectorSourceRegister;
@@ -39,9 +40,9 @@ use OCA\Pipelinq\Service\Marketing\Transport\ConnectorSourceRateLimit;
 use OCA\Pipelinq\Service\Marketing\Transport\InstanceMailerTransport;
 use OCA\Pipelinq\Service\Marketing\Transport\MailAddressing;
 use OCA\Pipelinq\Service\Marketing\Transport\MailContent;
-use OCA\Pipelinq\Service\Marketing\Transport\MailTransportLookup;
 use OCA\Pipelinq\Service\Marketing\Transport\RenderedMail;
 use OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher;
+use OCA\Pipelinq\Service\Support\CastSerialisedToArray;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
 use OCA\Pipelinq\Service\Support\ConfiguredMailTransportSchemaSlug;
 use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
@@ -79,6 +80,7 @@ class MailTransportService {
 	use ConfiguredBlastDeliverySchemaSlug;
 	use SavedPayloadId;
 	use ConfiguredMailTransportSchemaSlug;
+	use CastSerialisedToArray;
 	use ContainerObjectServiceLookup;
 	use QuietObjectSave;
 
@@ -126,13 +128,6 @@ class MailTransportService {
 	private TransportDispatcher $dispatcher;
 
 	/**
-	 * Reads the named or the default transport row.
-	 *
-	 * @var MailTransportLookup
-	 */
-	private MailTransportLookup $lookup;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container DI container.
@@ -155,7 +150,6 @@ class MailTransportService {
 		private RecipientNameReader $recipientNames,
 	) {
 		$this->dispatcher = new TransportDispatcher(container: $container, mailer: $mailer, connectorRegister: $connectorRegister, logger: $logger);
-		$this->lookup     = new MailTransportLookup(container: $container, appConfig: $appConfig, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -178,7 +172,7 @@ class MailTransportService {
 	public function resolveTransport(array $blast): ?array {
 		$transportId = (string)($blast['transportId'] ?? '');
 		if ($transportId !== '') {
-			$named = $this->lookup->loadOne(id: $transportId);
+			$named = $this->loadOne(id: $transportId);
 			if ($named !== null && (bool)($named['active'] ?? true) === true) {
 				return $named;
 			}
@@ -189,7 +183,7 @@ class MailTransportService {
 			return $this->legacyProviderTransport(connectorSourceId: $legacySourceId);
 		}
 
-		return $this->lookup->loadDefault();
+		return $this->loadDefaultTransport();
 	}//end resolveTransport()
 
 	/**
@@ -539,6 +533,96 @@ class MailTransportService {
 			'active' => true,
 		];
 	}//end legacyProviderTransport()
+
+	/**
+	 * Load the `mailTransport` marked `default = true`.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function loadDefaultTransport(): ?array {
+		foreach ($this->findDefaultRows() as $row) {
+			return $this->toArray(value: $row);
+		}
+
+		return null;
+	}//end loadDefaultTransport()
+
+	/**
+	 * Query the transport rows flagged as default; empty when the query cannot run.
+	 *
+	 * @return iterable<mixed>
+	 */
+	private function findDefaultRows(): iterable {
+		$objectService = $this->getObjectService();
+		if ($objectService === null) {
+			return [];
+		}
+
+		try {
+			$rows = $objectService->findAll(
+				config: [
+					'filters' => [
+						'register' => $this->getRegisterSlug(),
+						'schema' => $this->getMailTransportSchemaSlug(),
+						'default' => true,
+					],
+					'limit' => 1,
+				],
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('MailTransportService.loadDefaultTransport: findAll failed', ['exception' => $e->getMessage()]);
+			return [];
+		}
+
+		return ($rows ?? []);
+	}//end findDefaultRows()
+
+	/**
+	 * Load one `mailTransport` by id.
+	 *
+	 * @param string $id MailTransport UUID or slug.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function loadOne(string $id): ?array {
+		if ($id === '') {
+			return null;
+		}
+
+		$found = $this->findTransport(id: $id);
+		if ($found === null) {
+			return null;
+		}
+
+		return $this->toArray(value: $found);
+	}//end loadOne()
+
+	/**
+	 * Look a transport up by id; null when the store is missing or the lookup fails.
+	 *
+	 * @param string $id MailTransport UUID or slug.
+	 *
+	 * @return mixed The raw stored object, or null.
+	 */
+	private function findTransport(string $id): mixed {
+		$objectService = $this->getObjectService();
+		if ($objectService === null) {
+			return null;
+		}
+
+		try {
+			return $objectService->find(
+				id: $id,
+				options: new ObjectFindOptions(
+					register: $this->getRegisterSlug(),
+					schema: $this->getMailTransportSchemaSlug()
+				)
+			);
+		} catch (Throwable $e) {
+			$this->logger->info('MailTransportService.loadOne: not found', ['id' => $id, 'exception' => $e->getMessage()]);
+			return null;
+		}
+	}//end findTransport()
 
 	/**
 	 * Whether a transport is still under its `dailyLimit`.
