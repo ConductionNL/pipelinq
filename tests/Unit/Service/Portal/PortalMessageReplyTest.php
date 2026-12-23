@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 use DateTime;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\PortalException;
+use OCA\Pipelinq\Service\Portal\PortalAnswer;
 use OCA\Pipelinq\Service\Portal\PortalMessageReply;
 use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
 use OCP\AppFramework\Http;
@@ -337,11 +338,10 @@ class PortalMessageReplyTest extends TestCase {
 			}
 		);
 
+		$upload = ['name' => 'scherm.png', 'tmp_name' => '/tmp/u2', 'error' => 0, 'size' => 10];
 		$result = $this->service()->replyToRequest(
 			clientRef: 'client-gemeente',
-			requestId: 'req-1',
-			text: 'Hier is een schermafdruk.',
-			uploads: [['name' => 'scherm.png', 'tmp_name' => '/tmp/u2', 'error' => 0, 'size' => 10]]
+			answer: new PortalAnswer(target: 'req-1', text: 'Hier is een schermafdruk.', uploads: [$upload])
 		);
 
 		$this->assertSame(expected: ['status' => 'sent', 'id' => 'answer-1', 'attachmentCount' => 1], actual: $result);
@@ -377,13 +377,13 @@ class PortalMessageReplyTest extends TestCase {
 		$this->reader->expects($this->never())->method('save');
 
 		foreach ([1, 2, 3] as $round) {
-			$result = $this->service()->replyToRequest(clientRef: 'client-gemeente', requestId: 'req-1', text: 'Hallo', uploads: []);
+			$result = $this->service()->replyToRequest(clientRef: 'client-gemeente', answer: new PortalAnswer(target: 'req-1', text: 'Hallo', uploads: []));
 			$this->assertSame(expected: ['status' => 'not_found'], actual: $result, message: 'round '.$round);
 		}
 
 		$this->assertSame(
 			expected: ['status' => 'not_found'],
-			actual: $this->service()->replyToRequest(clientRef: 'client-gemeente', requestId: '', text: 'Hallo', uploads: [])
+			actual: $this->service()->replyToRequest(clientRef: 'client-gemeente', answer: new PortalAnswer(target: '', text: 'Hallo', uploads: []))
 		);
 	}//end testAnAnswerOnSomeoneElsesRequestIsNotFound()
 
@@ -401,11 +401,14 @@ class PortalMessageReplyTest extends TestCase {
 
 		$this->assertSame(
 			expected: ['status' => 'incomplete'],
-			actual: $this->service()->replyToRequest(clientRef: 'client-gemeente', requestId: 'req-1', text: '  ', uploads: [])
+			actual: $this->service()->replyToRequest(clientRef: 'client-gemeente', answer: new PortalAnswer(target: 'req-1', text: '  ', uploads: []))
 		);
 		$this->assertSame(
 			expected: ['status' => 'too_many_files'],
-			actual: $this->service()->replyToRequest(clientRef: 'client-gemeente', requestId: 'req-1', text: 'Hallo', uploads: array_fill(0, 6, $upload))
+			actual: $this->service()->replyToRequest(
+				clientRef: 'client-gemeente',
+				answer: new PortalAnswer(target: 'req-1', text: 'Hallo', uploads: array_fill(0, 6, $upload))
+			)
 		);
 	}//end testAnEmptyAnswerOrTooManyFilesIsRefused()
 }//end class

@@ -29,6 +29,7 @@ use OCA\Pipelinq\Controller\Support\PortalAssertionGate;
 use OCA\Pipelinq\Controller\Support\PortalUploads;
 use OCA\Pipelinq\Portal\PortalAssertionVerifier;
 use OCA\Pipelinq\Service\Portal\PortalException;
+use OCA\Pipelinq\Service\Portal\PortalAnswer;
 use OCA\Pipelinq\Service\Portal\PortalMessageReply;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -308,9 +309,11 @@ class PortalMessageControllerTest extends TestCase {
 		$this->replies->expects($this->never())->method('reply');
 		$this->replies->expects($this->once())->method('replyToRequest')->with(
 			'client-wilma',
-			'req-1',
-			'Hier is een schermafdruk.',
-			[['name' => 'scherm.png', 'type' => 'image/png', 'tmp_name' => '/tmp/php-upload-2', 'error' => 0, 'size' => 512]]
+			new PortalAnswer(
+				target: 'req-1',
+				text: 'Hier is een schermafdruk.',
+				uploads: [['name' => 'scherm.png', 'type' => 'image/png', 'tmp_name' => '/tmp/php-upload-2', 'error' => 0, 'size' => 512]]
+			)
 		)->willReturn(['status' => 'sent', 'id' => 'answer-1', 'attachmentCount' => 1]);
 
 		$response = $this->controller(

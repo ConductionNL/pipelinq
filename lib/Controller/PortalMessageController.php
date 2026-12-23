@@ -28,6 +28,7 @@ use OCA\Pipelinq\Controller\Support\PortalAssertionGate;
 use OCA\Pipelinq\Controller\Support\PortalUploads;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Portal\PortalMessages;
+use OCA\Pipelinq\Service\Portal\PortalAnswer;
 use OCA\Pipelinq\Service\Portal\PortalException;
 use OCA\Pipelinq\Service\Portal\PortalMessageReply;
 use OCP\AppFramework\Controller;
@@ -106,11 +107,12 @@ class PortalMessageController extends Controller {
 	#[PublicPage]
 	public function reply(): JSONResponse {
 		return $this->replyWith(
-			write: fn (string $clientRef, string $text, array $uploads): array => $this->replies->reply(
+			target: 'message',
+			write: fn (string $clientRef, PortalAnswer $answer): array => $this->replies->reply(
 				clientRef: $clientRef,
-				messageId: $this->param(name: 'message'),
-				text: $text,
-				uploads: $uploads
+				messageId: $answer->target,
+				text: $answer->text,
+				uploads: $answer->uploads
 			)
 		);
 	}//end reply()
@@ -129,43 +131,29 @@ class PortalMessageController extends Controller {
 	#[PublicPage]
 	public function replyToRequest(): JSONResponse {
 		return $this->replyWith(
-			write: fn (string $clientRef, string $text, array $uploads): array => $this->replies->replyToRequest(
-				clientRef: $clientRef,
-				requestId: $this->param(name: 'request'),
-				text: $text,
-				uploads: $uploads
-			)
+			target: 'request',
+			write: fn (string $clientRef, PortalAnswer $answer): array => $this->replies->replyToRequest(clientRef: $clientRef, answer: $answer)
 		);
 	}//end replyToRequest()
 
 	/**
-	 * Check the caller, collect the uploads and let `$write` store the reply.
+	 * Check the caller and let `$write` store the posted answer.
 	 *
-	 * @param callable(string, string, array<int, array<string, mixed>>): array<string, mixed> $write Stores the reply.
+	 * @param string                                       $target The parameter naming the ticket answered.
+	 * @param callable(string, PortalAnswer): array<string, mixed> $write  Stores the answer.
 	 *
 	 * @return JSONResponse The answer.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
 	 */
-	private function replyWith(callable $write): JSONResponse {
+	private function replyWith(string $target, callable $write): JSONResponse {
 		$claims = $this->gate->claims(request: $this->request, audiences: self::AUDIENCES, throttle: self::THROTTLE_ACTION);
 		if ($claims instanceof JSONResponse) {
 			return $claims;
 		}
 
-		// One more upload than a reply may carry is kept, so the service refuses the excess.
-		$uploads = PortalUploads::listOf(
-			uploaded: $this->request->getUploadedFile(self::FILES_FIELD),
-			keep: (PortalMessages::REPLY_MAX_FILES + 1)
-		);
-		// A message reply sends `text`, a request answer its form's `description`.
-		$text = $this->param(name: 'text');
-		if ($text === '') {
-			$text = $this->param(name: 'description');
-		}
-
 		try {
-			$result = $write((string)($claims[PortalMessages::CLIENT_CLAIM] ?? ''), $text, $uploads);
+			$result = $write((string)($claims[PortalMessages::CLIENT_CLAIM] ?? ''), $this->postedAnswer(target: $target));
 		} catch (PortalException $refused) {
 			return new JSONResponse(['error' => $refused->getErrorCode(), 'message' => $refused->getMessage()], $refused->getStatus());
 		} catch (Throwable $e) {
@@ -175,6 +163,33 @@ class PortalMessageController extends Controller {
 
 		return $this->answer(result: $result);
 	}//end replyWith()
+
+	/**
+	 * The answer as posted: the ticket in `$target`, the text (`text` for a
+	 * message reply, the form's `description` for a request answer) and the
+	 * uploads, one more than a reply may carry so the service refuses the excess.
+	 *
+	 * @param string $target The parameter naming the ticket answered.
+	 *
+	 * @return PortalAnswer
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
+	 */
+	private function postedAnswer(string $target): PortalAnswer {
+		$text = $this->param(name: 'text');
+		if ($text === '') {
+			$text = $this->param(name: 'description');
+		}
+
+		return new PortalAnswer(
+			target: $this->param(name: $target),
+			text: $text,
+			uploads: PortalUploads::listOf(
+				uploaded: $this->request->getUploadedFile(self::FILES_FIELD),
+				keep: (PortalMessages::REPLY_MAX_FILES + 1)
+			)
+		);
+	}//end postedAnswer()
 
 	/**
 	 * The response for the service's result: 201 when sent, 404 (counted)
