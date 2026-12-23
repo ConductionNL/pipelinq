@@ -347,6 +347,7 @@ Pipelinq's translation files MUST maintain the standard Nextcloud app `l10n/` di
 - **AND** no trailing commas or syntax errors SHALL be present
 
 #### Scenario: Adding a new language
+@e2e exclude covered by l10nLocaleFiles.spec.js (vitest): every shipped locale is a .json with translations and a .js in the Nextcloud register layout with its plural rule, and no loader code names a locale file, so a new language is files only; that Nextcloud picks the files up for a French user is the platform's own behaviour.
 - **GIVEN** a community contributor wants to add French translations
 - **WHEN** they create `l10n/fr.json` and `l10n/fr.js`
 - **THEN** the files SHALL follow the same format as `nl.json` and `nl.js`
