@@ -184,6 +184,7 @@ class TicketFollowerNamesListenerTest extends TestCase {
 		$this->listener()->handle($create);
 
 		$this->assertArrayNotHasKey('reporterName', $create->getModifiedData());
+		$this->assertSame(expected: 'team', actual: $create->getModifiedData()['reporterKind']);
 
 		$update = new ObjectUpdatingEvent($this->entity('40', array_merge($seeded, ['title' => 'x'])), $this->entity('40', $seeded));
 
@@ -191,7 +192,31 @@ class TicketFollowerNamesListenerTest extends TestCase {
 
 		$saved = array_merge($seeded, $update->getModifiedData());
 		$this->assertSame('Team Communicatie', $saved['reporterName']);
+		$this->assertSame(expected: 'team', actual: $saved['reporterKind']);
 	}//end testASeededReporterWithoutContactIsKept()
+
+	/**
+	 * A ticket that holds "team" and then gets a reporting contact drops the
+	 * kind, and a ticket without any reporter holds none.
+	 *
+	 * @return void
+	 */
+	public function testAReportingContactClearsTheTeamKind(): void {
+		$stored = ['client' => 'org-1', 'reporterName' => 'Team Communicatie', 'reporterKind' => 'team'];
+		$event  = new ObjectUpdatingEvent(
+			$this->entity(schema: '40', data: array_merge($stored, ['contact' => 'c-bram'])),
+			$this->entity(schema: '40', data: $stored)
+		);
+
+		$this->listener()->handle(event: $event);
+
+		$this->assertSame(expected: 'Bram Kok', actual: $event->getModifiedData()['reporterName']);
+		$this->assertSame(expected: '', actual: $event->getModifiedData()['reporterKind']);
+
+		$blank = new ObjectCreatingEvent($this->entity(schema: '40', data: ['client' => 'org-1', 'reporterName' => ' ']));
+		$this->listener()->handle(event: $blank);
+		$this->assertArrayNotHasKey(key: 'reporterKind', array: $blank->getModifiedData());
+	}//end testAReportingContactClearsTheTeamKind()
 
 	/**
 	 * With a reporting contact the name is derived, over any value given.

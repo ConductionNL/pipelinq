@@ -43,7 +43,8 @@ use Throwable;
  * `client` is the ticket's own `client` counts, so a ticket never names
  * someone of another organisation. A ticket without a client names nobody.
  * A ticket without a reporting contact keeps the `reporterName` it was given
- * (a team or a submitter not on file).
+ * (a team or a submitter not on file), and says so in `reporterKind` ("team"),
+ * so a portal can word its line as "vraag van Team Communicatie".
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-reported-its-request
@@ -64,6 +65,23 @@ class TicketFollowerNamesListener extends TicketSaveListener {
 	 * @var string
 	 */
 	public const REPORTER_FIELD = 'reporterName';
+
+	/**
+	 * The ticket property that says the reporter is not a contact on file:
+	 * "team" when the ticket has no reporting contact but was given a
+	 * `reporterName`, else empty (board commonground/PtStart 'vraag van
+	 * Team Communicatie').
+	 *
+	 * @var string
+	 */
+	public const REPORTER_KIND_FIELD = 'reporterKind';
+
+	/**
+	 * The `reporterKind` of a reporter that is not a contact on file.
+	 *
+	 * @var string
+	 */
+	public const REPORTER_KIND_TEAM = 'team';
 
 	/**
 	 * At most this many contacts are read for one ticket.
@@ -121,8 +139,36 @@ class TicketFollowerNamesListener extends TicketSaveListener {
 			$changes[self::FIELD] = $names;
 		}
 
-		return array_merge($changes, $this->reporterChange(ticket: $ticket));
+		$changes = array_merge($changes, $this->reporterChange(ticket: $ticket));
+
+		return array_merge($changes, $this->reporterKindChange(ticket: array_merge($ticket, $changes)));
 	}//end changes()
+
+	/**
+	 * The `reporterKind` to write, empty when it holds: "team" for a ticket
+	 * without a reporting contact that was given a `reporterName`, else ''.
+	 * An empty kind on a ticket that holds none writes nothing.
+	 *
+	 * @param array<string, mixed> $ticket The ticket as it will be saved, with its new names.
+	 *
+	 * @return array<string, string> The field to write, or nothing.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-reported-its-request
+	 */
+	private function reporterKindChange(array $ticket): array {
+		$kind     = '';
+		$reporter = $ticket[self::REPORTER_FIELD] ?? '';
+		if ($this->hasContact(ticket: $ticket) === false && is_string($reporter) === true && trim($reporter) !== '') {
+			$kind = self::REPORTER_KIND_TEAM;
+		}
+
+		$stored = $ticket[self::REPORTER_KIND_FIELD] ?? '';
+		if ($stored === $kind || ($stored === null && $kind === '')) {
+			return [];
+		}
+
+		return [self::REPORTER_KIND_FIELD => $kind];
+	}//end reporterKindChange()
 
 	/**
 	 * The `reporterName` to write, empty when it holds. A ticket without a
