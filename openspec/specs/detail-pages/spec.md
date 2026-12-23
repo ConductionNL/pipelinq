@@ -12,6 +12,7 @@ A KPI card on a detail page SHALL show its title once: on the contact page
 Timeline tab SHALL NOT repeat "Timeline" as a heading.
 
 #### Scenario: A contact with open deals
+@e2e exclude covered by tests/vitest/detailPageWidgets.spec.js::shows the open deals title once (vitest): the contact page's Open deals KPI is a side card that draws the title while its stat carries no label of its own
 
 - GIVEN a contact
 - WHEN a user opens the contact page
