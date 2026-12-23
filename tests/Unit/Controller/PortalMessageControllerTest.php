@@ -263,10 +263,9 @@ class PortalMessageControllerTest extends TestCase {
 			new RuntimeException('store down'),
 		];
 		$this->starts->expects($this->exactly(4))->method('start')->willReturnCallback(
-			function (string $clientRef, array $message, array $uploads) use (&$outcomes): array {
+			function (string $clientRef, array $message) use (&$outcomes): array {
 				$this->assertSame(expected: 'client-wilma', actual: $clientRef);
-				$this->assertSame(expected: ['subject' => 'Vraag', 'text' => 'Kan het?'], actual: $message);
-				$this->assertSame(expected: [], actual: $uploads);
+				$this->assertSame(expected: ['subject' => 'Vraag', 'text' => 'Kan het?', 'uploads' => []], actual: $message);
 				$outcome = array_shift($outcomes);
 				if ($outcome instanceof \Throwable) {
 					throw $outcome;

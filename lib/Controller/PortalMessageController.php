@@ -135,8 +135,7 @@ class PortalMessageController extends Controller {
 		return $this->forClient(
 			write: fn (string $clientRef, array $uploads): array => $this->starts->start(
 				clientRef: $clientRef,
-				message: ['subject' => $this->param(name: 'subject'), 'text' => $this->param(name: 'text')],
-				uploads: $uploads
+				message: ['subject' => $this->param(name: 'subject'), 'text' => $this->param(name: 'text'), 'uploads' => $uploads]
 			),
 			failure: 'Pipelinq: portal message not saved'
 		);
@@ -150,6 +149,8 @@ class PortalMessageController extends Controller {
 	 * @param string                                                                $failure What to log when it fails.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/portal-message-start/tasks.md#task-1
 	 */
 	private function forClient(callable $write, string $failure): JSONResponse {
 		$claims = $this->gate->claims(request: $this->request, audiences: self::AUDIENCES, throttle: self::THROTTLE_ACTION);
@@ -157,13 +158,8 @@ class PortalMessageController extends Controller {
 			return $claims;
 		}
 
-		// One more upload than a message may carry is kept, so the service refuses the excess.
-		$uploads = PortalUploads::listOf(
-			uploaded: $this->request->getUploadedFile(self::FILES_FIELD),
-			keep: (PortalMessages::REPLY_MAX_FILES + 1)
-		);
 		try {
-			$result = $write((string)($claims[PortalMessages::CLIENT_CLAIM] ?? ''), $uploads);
+			$result = $write((string)($claims[PortalMessages::CLIENT_CLAIM] ?? ''), $this->uploads());
 		} catch (PortalException $refused) {
 			return new JSONResponse(['error' => $refused->getErrorCode(), 'message' => $refused->getMessage()], $refused->getStatus());
 		} catch (Throwable $e) {
@@ -173,6 +169,21 @@ class PortalMessageController extends Controller {
 
 		return $this->answer(result: $result);
 	}//end forClient()
+
+	/**
+	 * The uploaded files as a list. One more than a message may carry is
+	 * kept, so the service refuses the excess.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/portal-message-start/tasks.md#task-1
+	 */
+	private function uploads(): array {
+		return PortalUploads::listOf(
+			uploaded: $this->request->getUploadedFile(self::FILES_FIELD),
+			keep: (PortalMessages::REPLY_MAX_FILES + 1)
+		);
+	}//end uploads()
 
 	/**
 	 * The response for the service's result: 201 when sent, 404 (counted)

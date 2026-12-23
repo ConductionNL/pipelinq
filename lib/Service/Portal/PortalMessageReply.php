@@ -137,23 +137,24 @@ class PortalMessageReply {
 	 */
 	private function send(array $message, array $reply): array {
 		$body = $this->replyTo(message: $message, messageId: $reply['messageId'], text: $reply['text']);
-		return $this->saveWithFiles(body: $body, organisation: $this->organisationOf(message: $message), files: $reply['files']);
+		return $this->saveWithFiles(draft: ['body' => $body, 'organisation' => $this->organisationOf(message: $message)], files: $reply['files']);
 	}//end send()
 
 	/**
 	 * Save a portal message in an organisation and store its checked files on it.
 	 * Shared with PortalMessageStart, which writes a message that opens a conversation.
 	 *
-	 * @param array<string, mixed>                    $body         The message to save.
-	 * @param string|null                             $organisation The organisation, or null.
-	 * @param array<int, array{0: string, 1: string}> $files        The checked names and contents.
+	 * @param array{body: array<string, mixed>, organisation: string|null} $draft The message to save and its organisation.
+	 * @param array<int, array{0: string, 1: string}>                       $files The checked names and contents.
 	 *
 	 * @return array{status: string, id: string, attachmentCount: int}
 	 *
 	 * @throws PortalException When a file cannot be stored.
+	 *
+	 * @spec openspec/changes/portal-message-start/tasks.md#task-1
 	 */
-	public function saveWithFiles(array $body, ?string $organisation, array $files): array {
-		$saved = $this->reader->save(self::SCHEMA, $body, null, $organisation);
+	public function saveWithFiles(array $draft, array $files): array {
+		$saved = $this->reader->save(self::SCHEMA, $draft['body'], null, $draft['organisation']);
 		$id    = $this->idOf(object: $saved);
 		if ($files !== [] && $id !== '') {
 			$this->storeFiles(reply: $saved, replyId: $id, files: $files);
@@ -169,6 +170,8 @@ class PortalMessageReply {
 	 * @param array<int, array<string, mixed>> $uploads PHP's upload descriptors.
 	 *
 	 * @return string|null `incomplete`, `too_many_files` or null.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
 	 */
 	public static function refusal(string $text, array $uploads): string|null {
 		if ($text === '' || mb_strlen($text) > self::MAX_TEXT) {

@@ -92,7 +92,7 @@ class PortalMessageStartTest extends TestCase {
 			}
 		);
 
-		$result = $this->service()->start(clientRef: 'client-zuiddrecht', message: ['subject' => ' Vraag over de upgrade ', 'text' => 'Kan het op 18 december?'], uploads: []);
+		$result = $this->service()->start(clientRef: 'client-zuiddrecht', message: ['subject' => ' Vraag over de upgrade ', 'text' => 'Kan het op 18 december?', 'uploads' => []]);
 
 		$this->assertSame(['status' => 'sent', 'id' => 'msg-1', 'attachmentCount' => 0], $result);
 		$this->assertSame('ticket', $saved[0]);
@@ -124,8 +124,8 @@ class PortalMessageStartTest extends TestCase {
 		$this->reader->method('find')->willReturn(null);
 		$this->reader->expects($this->never())->method('save');
 
-		$this->assertSame(['status' => 'not_found'], $this->service()->start(clientRef: 'nobody', message: ['subject' => 'Vraag', 'text' => 'Tekst'], uploads: []));
-		$this->assertSame(['status' => 'not_found'], $this->service()->start(clientRef: '', message: ['subject' => 'Vraag', 'text' => 'Tekst'], uploads: []));
+		$this->assertSame(['status' => 'not_found'], $this->service()->start(clientRef: 'nobody', message: ['subject' => 'Vraag', 'text' => 'Tekst', 'uploads' => []]));
+		$this->assertSame(['status' => 'not_found'], $this->service()->start(clientRef: '', message: ['subject' => 'Vraag', 'text' => 'Tekst', 'uploads' => []]));
 	}//end testAnUnknownClientWritesNothing()
 
 	/**
@@ -138,10 +138,10 @@ class PortalMessageStartTest extends TestCase {
 		$this->reader->expects($this->never())->method('save');
 		$service = $this->service();
 
-		$this->assertSame(['status' => 'incomplete'], $service->start(clientRef: 'client-zuiddrecht', message: ['subject' => '  ', 'text' => 'Tekst'], uploads: []));
-		$this->assertSame(['status' => 'incomplete'], $service->start(clientRef: 'client-zuiddrecht', message: ['subject' => 'Vraag', 'text' => ''], uploads: []));
-		$this->assertSame(['status' => 'incomplete'], $service->start(clientRef: 'client-zuiddrecht', message: ['subject' => str_repeat('a', 256), 'text' => 'Tekst'], uploads: []));
-		$this->assertSame(['status' => 'too_many_files'], $service->start(clientRef: 'client-zuiddrecht', message: ['subject' => 'Vraag', 'text' => 'Tekst'], uploads: array_fill(0, 6, ['name' => 'a.pdf'])));
+		$this->assertSame(['status' => 'incomplete'], $service->start(clientRef: 'client-zuiddrecht', message: ['subject' => '  ', 'text' => 'Tekst', 'uploads' => []]));
+		$this->assertSame(['status' => 'incomplete'], $service->start(clientRef: 'client-zuiddrecht', message: ['subject' => 'Vraag', 'text' => '', 'uploads' => []]));
+		$this->assertSame(['status' => 'incomplete'], $service->start(clientRef: 'client-zuiddrecht', message: ['subject' => str_repeat('a', 256), 'text' => 'Tekst', 'uploads' => []]));
+		$this->assertSame(['status' => 'too_many_files'], $service->start(clientRef: 'client-zuiddrecht', message: ['subject' => 'Vraag', 'text' => 'Tekst', 'uploads' => array_fill(0, 6, ['name' => 'a.pdf'])]));
 	}//end testAnIncompleteMessageWritesNothing()
 
 	/**
@@ -166,8 +166,7 @@ class PortalMessageStartTest extends TestCase {
 
 		$result = $this->service()->start(
 			clientRef: 'client-zuiddrecht',
-			message: ['subject' => 'Plan', 'text' => 'Zie bijlage'],
-			uploads: [['name' => 'plan.pdf', 'tmp_name' => '/tmp/u1', 'error' => 0, 'size' => 10]]
+			message: ['subject' => 'Plan', 'text' => 'Zie bijlage', 'uploads' => [['name' => 'plan.pdf', 'tmp_name' => '/tmp/u1', 'error' => 0, 'size' => 10]]]
 		);
 
 		$this->assertSame(['status' => 'sent', 'id' => 'msg-2', 'attachmentCount' => 1], $result);

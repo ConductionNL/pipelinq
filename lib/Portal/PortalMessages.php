@@ -176,6 +176,16 @@ final class PortalMessages {
 	];
 
 	/**
+	 * How the new-message form shows its two fields.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private const SEND_FIELD_CONFIGS = [
+		'subject' => ['label' => 'Onderwerp', 'required' => true, 'size' => 'large'],
+		'text'    => ['label' => 'Je bericht', 'required' => true, 'size' => 'full'],
+	];
+
+	/**
 	 * The new-message action id.
 	 *
 	 * @var string
@@ -202,10 +212,7 @@ final class PortalMessages {
 			'scopeClaim'     => self::CLIENT_CLAIM,
 			'fields'         => ['subject', 'text'],
 			'requiredFields' => ['subject', 'text'],
-			'fieldConfigs'   => [
-				'subject' => ['label' => 'Onderwerp', 'required' => true, 'size' => 'large'],
-				'text'    => ['label' => 'Je bericht', 'required' => true, 'size' => 'full'],
-			],
+			'fieldConfigs'   => self::SEND_FIELD_CONFIGS,
 			'files'          => self::FILES,
 			'submitLabel'    => 'Bericht versturen',
 			'successMessage' => 'Je bericht is verstuurd.',
