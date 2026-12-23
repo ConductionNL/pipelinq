@@ -23,6 +23,7 @@
                     "reference",
                     "title",
                     "category",
+                    "requestType",
                     "status",
                     "description",
                     "occurredAt",
@@ -30,6 +31,7 @@
                     "priority",
                     "handlerName",
                     "reporterName",
+                    "reporterKind",
                     "agreement",
                     "firstResponseAt",
                     "resolvedAt",
@@ -293,6 +295,7 @@
                     "address",
                     "email",
                     "website",
+                    "customerNumber",
                     "portalTeam"
                 ]
             },

@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Quote\ContractSlaScope;
@@ -77,40 +78,97 @@ class QuoteAcceptedContractListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectUpdatedEvent) === false) {
+		$entity = $this->newlyAcceptedQuote(event: $event);
+		if ($entity === null) {
 			return;
 		}
 
-		$entity = $event->getNewObject();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
-		if ($schema === '' || (string) $entity->getSchema() !== $schema) {
-			return;
+		$quote      = (array) $entity->getObject();
+		$contractId = $this->makeContract(quoteId: (string) $entity->getUuid(), quote: $quote);
+		if ($contractId !== null) {
+			$this->scopeSla(quote: $quote, contractId: $contractId);
 		}
+	}//end handle()
 
-		$quote = (array) $entity->getObject();
-		$old   = (array) ($event->getOldObject()?->getObject() ?? []);
-		if (($old['status'] ?? '') === 'accepted' || $this->contracts->due(quote: $quote) === false) {
-			return;
-		}
-
-		$quoteId = (string) $entity->getUuid();
+	/**
+	 * Make the contract of the quote, or log why it could not be made.
+	 *
+	 * @param string               $quoteId The quote's uuid.
+	 * @param array<string, mixed> $quote   The quote's data.
+	 *
+	 * @return string|null The contract's id, or null when it was not made.
+	 */
+	private function makeContract(string $quoteId, array $quote): ?string {
 		try {
-			$contractId = $this->contracts->make(quoteId: $quoteId, quote: $quote);
+			return $this->contracts->make(quoteId: $quoteId, quote: $quote);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Pipelinq: could not make the contract of an accepted quote',
 				['exception' => $e->getMessage(), 'quote' => $quoteId]
 			);
-			return;
+			return null;
 		}
+	}//end makeContract()
 
+	/**
+	 * Put the new contract in the scope of its quote's SLA policy, or log why not.
+	 *
+	 * @param array<string, mixed> $quote      The quote's data.
+	 * @param string               $contractId The contract's id.
+	 *
+	 * @return void
+	 */
+	private function scopeSla(array $quote, string $contractId): void {
 		try {
 			$this->slaScope->activate(quote: $quote, contractId: $contractId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Pipelinq: the contract was made but its SLA policy was not scoped to it',
-				['exception' => $e->getMessage(), 'quote' => $quoteId, 'contract' => $contractId]
+				['exception' => $e->getMessage(), 'contract' => $contractId]
 			);
 		}
-	}//end handle()
+	}//end scopeSla()
+
+	/**
+	 * The quote this event moved into `accepted` and that has no contract yet, or null.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return ObjectEntityInterface|null The quote's entity.
+	 */
+	private function newlyAcceptedQuote(Event $event): ?ObjectEntityInterface {
+		if (($event instanceof ObjectUpdatedEvent) === false || $this->isQuote(entity: $event->getNewObject()) === false) {
+			return null;
+		}
+
+		if ($this->acceptedWithoutContract(event: $event) === false) {
+			return null;
+		}
+
+		return $event->getNewObject();
+	}//end newlyAcceptedQuote()
+
+	/**
+	 * Whether this update moved the quote into `accepted` and it has no contract yet.
+	 *
+	 * @param ObjectUpdatedEvent $event The update.
+	 *
+	 * @return bool True when its contract is to be made.
+	 */
+	private function acceptedWithoutContract(ObjectUpdatedEvent $event): bool {
+		$old = (array) ($event->getOldObject()?->getObject() ?? []);
+		return ($old['status'] ?? '') !== 'accepted' && $this->contracts->due(quote: (array) $event->getNewObject()->getObject()) === true;
+	}//end acceptedWithoutContract()
+
+	/**
+	 * Whether the entity is a sales quote.
+	 *
+	 * @param ObjectEntityInterface $entity The entity.
+	 *
+	 * @return bool True for a quote.
+	 */
+	private function isQuote(ObjectEntityInterface $entity): bool {
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
+		return $schema !== '' && (string) $entity->getSchema() === $schema;
+	}//end isQuote()
 }//end class
