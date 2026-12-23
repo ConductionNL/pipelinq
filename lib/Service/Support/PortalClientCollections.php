@@ -98,6 +98,8 @@ trait PortalClientCollections {
 		'resolvedAt'      => ['label' => 'Opgelost', 'format' => 'date'],
 		'customerMessage' => ['label' => 'Bericht aan de klant'],
 		'followerNames'   => ['label' => 'Volgers'],
+		// The app with its installed version (TicketRelationsListener, board conduction/PtTicket 'App').
+		'appName'         => ['label' => 'App'],
 		// Rows of a title over one line (portaliq detail-link-rows); the portal routes each kind.
 		'relations'       => ['label' => 'Hoort bij', 'format' => 'links'],
 	];
@@ -109,6 +111,8 @@ trait PortalClientCollections {
 		'reference',
 		'title',
 		'category',
+		// The app with its installed version (board conduction/PtTicket 'App'); a portal shows it in place of the category.
+		'appName',
 		'priority',
 		'status',
 		'handlerName',
@@ -210,6 +214,8 @@ trait PortalClientCollections {
 		'followerNames',
 		// What the ticket belongs to, as words (client-request-relations); `environment` and `contract` stay back.
 		'relations',
+		// The app the ticket is about with its installed version, as words (client-request-relations).
+		'appName',
 		// When the ticket last changed (board conduction/PtTickets 'Laatste update'); portaliq keeps only
 		// this member of the envelope beside the identifiers, owner and organisation stay back.
 		'@self.updated',

@@ -36,6 +36,7 @@
                     "satisfaction",
                     "followerNames",
                     "relations",
+                    "appName",
                     "@self.updated"
                 ],
                 "columns": [
@@ -119,6 +120,7 @@
                         "reference",
                         "title",
                         "category",
+                        "appName",
                         "priority",
                         "status",
                         "handlerName",
@@ -231,6 +233,9 @@
                     },
                     "followerNames": {
                         "label": "Volgers"
+                    },
+                    "appName": {
+                        "label": "App"
                     },
                     "relations": {
                         "label": "Hoort bij",

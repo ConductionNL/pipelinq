@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Listener;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Pipelinq\Portal\PortalContributionProvider;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -44,6 +45,10 @@ use Throwable;
  * environment whose `client` is the ticket's own `client` counts. Kind
  * `agreement` comes from the shillinq contract in `contract`: its title over
  * its number, only a customer contract that is neither a draft nor terminated. No uuid is written.
+ * Beside it, `appName` holds the app the ticket is about as the ticket card
+ * names it (board conduction/PtTicket 'App'): the app with its installed
+ * version from that same environment, else the category in the organisation's
+ * words.
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-keeps-what-it-belongs-to-without-uuids
  */
@@ -55,6 +60,13 @@ class TicketRelationsListener extends TicketSaveListener {
 	 * @var string
 	 */
 	public const FIELD = 'relations';
+
+	/**
+	 * The ticket property that holds the app the ticket is about, with its version.
+	 *
+	 * @var string
+	 */
+	public const APP_FIELD = 'appName';
 
 	/**
 	 * Stackiq's register slug.
@@ -124,31 +136,40 @@ class TicketRelationsListener extends TicketSaveListener {
 	 */
 	#[Override]
 	protected function record(ObjectSave $save): void {
-		$ticket    = $save->object;
-		$relations = [];
-		foreach ([$this->environmentRelation(ticket: $ticket), $this->agreementRelation(ticket: $ticket)] as $found) {
+		$ticket      = $save->object;
+		$environment = $this->clientEnvironment(ticket: $ticket);
+		$relations   = [];
+		foreach ([$this->environmentRelation(ticket: $ticket, environment: $environment), $this->agreementRelation(ticket: $ticket)] as $found) {
 			if ($found !== null) {
 				$relations[] = $found;
 			}
 		}
 
+		$fields = [];
 		$stored = $ticket[self::FIELD] ?? [];
-		if (is_array($stored) === true && array_values($stored) === $relations) {
-			return;
+		if (is_array($stored) === false || array_values($stored) !== $relations) {
+			$fields[self::FIELD] = $relations;
 		}
 
-		$save->merge(fields: [self::FIELD => $relations]);
+		$appName = $this->appName(ticket: $ticket, environment: $environment);
+		if ($appName !== $this->text(value: ($ticket[self::APP_FIELD] ?? null))) {
+			$fields[self::APP_FIELD] = $appName;
+		}
+
+		if ($fields !== []) {
+			$save->merge(fields: $fields);
+		}
 	}//end record()
 
 	/**
 	 * The environment relation, or null without an environment of the ticket's client.
 	 *
-	 * @param array<string, mixed> $ticket The ticket as it will be saved.
+	 * @param array<string, mixed>      $ticket      The ticket as it will be saved.
+	 * @param array<string, mixed>|null $environment The ticket's environment, null without one of its client.
 	 *
 	 * @return array{kind: string, title: string, detail: string}|null The relation.
 	 */
-	private function environmentRelation(array $ticket): ?array {
-		$environment = $this->clientEnvironment(ticket: $ticket);
+	private function environmentRelation(array $ticket, ?array $environment): ?array {
 		if ($environment === null) {
 			return null;
 		}
@@ -303,6 +324,31 @@ class TicketRelationsListener extends TicketSaveListener {
 
 		return (array)$found->getObject();
 	}//end read()
+
+	/**
+	 * The app the ticket is about, as its card names it: with the installed version when
+	 * the ticket's environment reports that app, else the category in the organisation's words.
+	 *
+	 * @param array<string, mixed>      $ticket      The ticket as it will be saved.
+	 * @param array<string, mixed>|null $environment The ticket's environment, null without one of its client.
+	 *
+	 * @return string The app, or '' without a category.
+	 */
+	private function appName(array $ticket, ?array $environment): string {
+		$category = $this->text(value: ($ticket['category'] ?? null));
+		if ($category === '') {
+			return '';
+		}
+
+		if ($environment !== null) {
+			$title = $this->appTitle(environment: $environment, category: $category);
+			if ($title !== '') {
+				return $title;
+			}
+		}
+
+		return (PortalContributionProvider::CATEGORY_LABELS[mb_strtolower($category)] ?? $category);
+	}//end appName()
 
 	/**
 	 * The ticket's app with its installed version, when the environment reports it.
