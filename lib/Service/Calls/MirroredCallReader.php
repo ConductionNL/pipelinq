@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Service\Calls;
 
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
+use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -49,6 +50,7 @@ use Throwable;
  */
 class MirroredCallReader {
 	use SerialisedToArray;
+	use ContainerObjectServiceLookup;
 
 	/**
 	 * How long after it started a call can still be incoming, in seconds.
@@ -163,10 +165,15 @@ class MirroredCallReader {
 	 *
 	 * @param string $agentId The agent's user id.
 	 *
-	 * @return array<int, mixed> The call events.
+	 * @return array<int, mixed> The call events; none when OpenRegister is unavailable.
 	 */
 	private function mirrorRows(string $agentId): array {
-		return (array)$this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
+		$objectService = $this->objectServiceOrNull(failure: 'MirroredCallReader: OpenRegister is unavailable', errorKey: 'exception');
+		if ($objectService === null) {
+			return [];
+		}
+
+		return (array)$objectService->findAll(
 			config: [
 				'filters' => [
 					'register' => $this->appConfig->getValueString(Application::APP_ID, 'register', ''),
