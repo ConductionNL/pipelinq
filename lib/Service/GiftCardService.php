@@ -625,15 +625,7 @@ class GiftCardService implements GiftCardServiceInterface {
 			return;
 		}
 
-		$payload = [
-			'giftCardId' => $entry['giftCardId'],
-			'type' => $entry['type'],
-			'amount' => $entry['amount'],
-			'balanceAfter' => $entry['balanceAfter'],
-			'timestamp' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('c'),
-			'posTransactionId' => $entry['posTransactionId'],
-			'processedBy' => 'gift-card-service',
-		];
+		$payload = self::transactionPayload(entry: $entry);
 
 		try {
 			$this->getObjectService()->saveObject(
@@ -647,6 +639,25 @@ class GiftCardService implements GiftCardServiceInterface {
 			);
 		}
 	}//end logTransaction()
+
+	/**
+	 * The stored shape of a gift card transaction log entry, stamped now (UTC).
+	 *
+	 * @param array<string, mixed> $entry The entry: card id, type, amount, balance after and the POS transaction.
+	 *
+	 * @return array<string, mixed> The object to store.
+	 */
+	private static function transactionPayload(array $entry): array {
+		return [
+			'giftCardId' => $entry['giftCardId'],
+			'type' => $entry['type'],
+			'amount' => $entry['amount'],
+			'balanceAfter' => $entry['balanceAfter'],
+			'timestamp' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('c'),
+			'posTransactionId' => $entry['posTransactionId'],
+			'processedBy' => 'gift-card-service',
+		];
+	}//end transactionPayload()
 
 	/**
 	 * Generate a globally-unique serial (GC-XXXXXXXX). Retries on collision.
