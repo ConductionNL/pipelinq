@@ -391,13 +391,14 @@ Once a fiscal period closes, the system computes a `forecast_accuracy_score` for
 - AND clicking a rep MUST show week-by-week trend chart
 
 #### Scenario: Team accuracy is average of rep accuracies (REQ-FRC-007-04)
+@e2e exclude covered by ForecastServiceTest::testAverageAccuracy and testAccuracyAmber (phpunit): the average of 0.95 and 0.85 is 0.90 (no reps gives no score), and 0.90 falls in the amber band.
 
 - GIVEN team "Sales East" has 2 reps:
   - Rep A accuracy: 0.95
   - Rep B accuracy: 0.85
 - WHEN team accuracy is computed
 - THEN team_accuracy = (0.95 + 0.85) / 2 = 0.90
-- AND color band MUST be green
+- AND color band MUST be amber: green needs a score above 0.90 (see "Accuracy computed for closed period" above), and 0.90 is the top of the amber band
 
 #### Scenario: Trailing four quarters average (REQ-FRC-007-05)
 @e2e exclude covered by tests/Unit/Service/ForecastServiceTest.php::testTrailingQuartersAverage (phpunit)
