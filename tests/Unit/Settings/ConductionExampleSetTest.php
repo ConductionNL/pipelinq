@@ -408,4 +408,36 @@ class ConductionExampleSetTest extends TestCase {
 
 		$this->assertSame(expected: 10, actual: $seeded);
 	}//end testOpenTicketsCarryTheAgreementTheirTermGives()
+
+	/**
+	 * Zuiddrecht's open tickets carry their status history, so the ticket's
+	 * Tijdlijn (board conduction/PtTicket) reads every step on the demo whether
+	 * or not the import runs TicketStatusChangesListener. A history starts with
+	 * 'new' when the ticket came in and ends in the ticket's own status, so the
+	 * listener adds nothing on the next save.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+	 *
+	 * @return void
+	 */
+	public function testOpenTicketsCarryTheirStatusHistory(): void {
+		$byRef = array_column($this->ticketsOf(client: 'zuiddrecht', type: 'request'), null, 'reference');
+		foreach (['T-2026-0871', 'T-2026-0866', 'T-2026-0859'] as $reference) {
+			$changes = $byRef[$reference]['statusChanges'];
+			$this->assertSame(expected: 'new', actual: $changes[0]['status'], message: $reference);
+			$this->assertSame(expected: $byRef[$reference]['occurredAt'], actual: $changes[0]['at'], message: $reference);
+			$this->assertSame(expected: $byRef[$reference]['status'], actual: end($changes)['status'], message: $reference);
+		}
+
+		$this->assertSame(
+			expected: ['new', 'in_progress', 'awaiting_customer'],
+			actual: array_column($byRef['T-2026-0871']['statusChanges'], 'status')
+		);
+		$this->assertSame(expected: '{{datetime:-1 16:12}}', actual: end($byRef['T-2026-0871']['portalAnswers'])['createdAt']);
+		$this->assertSame(expected: '{{datetime:-1 16:12}}', actual: end($byRef['T-2026-0871']['statusChanges'])['at']);
+		$this->assertSame(
+			expected: [['name' => '{{cast:jules.displayName}}', 'at' => '{{datetime:-3 11:34}}']],
+			actual: $byRef['T-2026-0871']['assignments']
+		);
+	}//end testOpenTicketsCarryTheirStatusHistory()
 }//end class
