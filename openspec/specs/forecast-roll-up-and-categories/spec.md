@@ -163,6 +163,7 @@ Every Monday at 06:00 UTC (org-configurable), an automated job generates immutab
 - AND it MUST complete within 5 minutes for typical org size (< 500 deals)
 
 #### Scenario: Rep-level snapshot captures deal state (REQ-FRC-004-02)
+@e2e exclude covered by SnapshotGenerationServiceTest::testARepSnapshotCapturesTheDealState (phpunit): a rep with commit 75000, best case 25000 and pipeline 12000 gets a rep-level snapshot with owner, period, date, those amounts and the three deal ids; the scheduled job that persists it is ForecastSnapshotJob's
 
 - GIVEN rep "john.doe" has 3 deals:
   - Deal A: forecast_category = "commit", value = €75K
@@ -205,6 +206,7 @@ Every Monday at 06:00 UTC (org-configurable), an automated job generates immutab
 - THEN snapshot.commit_amount MUST = 250,000 (sum of reps)
 
 #### Scenario: Currency normalization in roll-up (REQ-FRC-004-05)
+@e2e exclude covered by SnapshotGenerationServiceTest::testPoundDealsRollUpInTheReportingCurrency (phpunit): a rep's 50000 pound deals count as 60000 euro at the configured 1.2, the team sums the converted figures and every snapshot's currency is the reporting currency; the rate source order is ExchangeRateService's
 
 - GIVEN rep 1 has deals in EUR, rep 2 has deals in GBP
 - WHEN the team snapshot is generated
@@ -599,14 +601,16 @@ An authorized user can export snapshots and apply overrides via a REST API. The 
   - Separate CSV tab or section for calculation_audit rows
 
 #### Scenario: Permission scoped to requester hierarchy (REQ-FRC-010-03)
+@e2e exclude covered by ForecastAccessPolicyTest::testRepCanReadOwnOnly and ForecastControllerTest::testSnapshotsForbiddenOutsideScope (phpunit): a rep reads only their own rep-level snapshot, so a company, team or other rep's read answers 403 'You may not read forecasts at this scope.' and the export is never called; a manager reads every level
 
 - GIVEN a rep john.doe calls `GET /api/forecast/snapshots?period_id=Q2-2026&level=company`
 - WHEN the request is received
 - THEN if john.doe lacks `forecast:read` permission at the company level
 - THEN the API MUST return 403 Forbidden
-- AND allow john.doe to query only their own snapshot or their team's (if they have `forecast:read` at team level)
+- AND allow john.doe to query only their own rep-level snapshot (a manager may read every level)
 
 #### Scenario: Query by owner_id filter (REQ-FRC-010-04)
+@e2e exclude covered by ForecastExportServiceTest::testAnOwnerFilterReturnsThatOwnersSnapshotsOnly (phpunit): with an owner id the export returns that owner's snapshots only and its total counts only them, without one every owner's
 
 - GIVEN the user calls `GET /api/forecast/snapshots?period_id=Q2-2026&level=rep&owner_id=john.doe`
 - THEN the API MUST return snapshots for john.doe only

@@ -141,6 +141,7 @@ emits a CloudEvent.
 - AND a `pipelinq.PosTransaction.confirmed` CloudEvent MUST be emitted
 
 #### Scenario: Confirmation blocked on empty cart
+@e2e exclude covered by PosTransactionConfirmGuardTest::testNoLinesIsAnEmptyCart (phpunit): confirming a transaction with no line items is refused with 'Voeg minimaal één artikel toe.'; the disabled button is the form's
 
 - GIVEN a draft transaction with no line items
 - WHEN the cashier attempts to click "Bevestigen"

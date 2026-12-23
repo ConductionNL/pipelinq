@@ -701,6 +701,7 @@ When a user creates a service with composition steps, every step SHALL be saved
 with the product, quantity and unit the user picked.
 
 #### Scenario: Create a service with a product step
+@e2e exclude covered by tests/vitest/serviceFormSteps.spec.js::saves the product, quantity and unit of a step (vitest): saving the New service form emits the step with productId, quantity 8 and unit hour
 
 - GIVEN the New service page
 - WHEN the user adds a step with the product "Implementatie", 8 hours, and saves

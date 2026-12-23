@@ -287,6 +287,7 @@ An administrator SHALL be able to configure the customer lookup's search fields,
 - Save button
 
 #### Scenario: Configure Search Fields
+@e2e exclude covered by PosCustomerLinkServiceTest::testALookupIgnoresTheEmailWhenTheAdminUnchecksIt (phpunit): with the email field left out of customerSearchFields a lookup matches the name and the phone number only, and an address typed in finds nothing; saving the setting is the settings form's
 
 **GIVEN** the Customer Settings panel is open  
 **WHEN** the admin unchecks "E-mailadres" (Email)  
@@ -295,6 +296,7 @@ An administrator SHALL be able to configure the customer lookup's search fields,
 **AND** the next time a cashier opens the customer lookup modal, the search results **only** show name and phone (email is hidden)
 
 #### Scenario: Configure History Depth
+@e2e exclude covered by PosCustomerLinkServiceTest::testAnAdminHistoryDepthOfTwentyReturnsTwentySales (phpunit): with customerHistoryDepth at 20 a lookup that names no limit returns the twenty newest sales instead of ten; saving the setting is the settings form's
 
 **GIVEN** the Customer Settings panel is open  
 **WHEN** the admin selects "Last 20 transactions" (radio button)  
