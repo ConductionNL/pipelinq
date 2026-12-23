@@ -340,14 +340,28 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 			return $this->cleanList(raw: $raw);
 		}
 
-		if (is_string($raw) === false) {
-			if (is_scalar($raw) === false) {
-				return null;
-			}
-
-			return $raw;
+		if (is_string($raw) === true) {
+			return $this->cleanText(raw: $raw);
 		}
 
+		if (is_scalar($raw) === false) {
+			return null;
+		}
+
+		return $raw;
+
+	}//end cleanValue()
+
+	/**
+	 * One text answer trimmed, or null when it is blank.
+	 *
+	 * @param string $raw The raw text.
+	 *
+	 * @return string|null The text, or null.
+	 *
+	 * @throws WebFormSubmitException 400 for an answer longer than the limit.
+	 */
+	private function cleanText(string $raw): ?string {
 		$value = trim($raw);
 		if ($value === '') {
 			return null;
@@ -359,7 +373,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 
 		return $value;
 
-	}//end cleanValue()
+	}//end cleanText()
 
 	/**
 	 * A list answer cleaned: kept only when every item is a plain value, blanks dropped.

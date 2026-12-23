@@ -173,20 +173,27 @@ class MirroredCallReader {
 			return [];
 		}
 
-		return (array)$objectService->findAll(
-			config: [
-				'filters' => [
-					'register' => $this->appConfig->getValueString(Application::APP_ID, 'register', ''),
-					'schema' => $this->appConfig->getValueString(Application::APP_ID, 'mirroredCall_schema', ''),
-					'agentId' => $agentId,
-				],
-				'limit' => self::LOOKBACK,
-				'sort' => ['mirroredAt' => 'desc'],
-			],
-			_rbac: true,
-			_multitenancy: false,
-		);
+		return (array)$objectService->findAll(config: $this->mirrorQuery(agentId: $agentId), _rbac: true, _multitenancy: false);
 	}//end mirrorRows()
+
+	/**
+	 * The query for an agent's newest call events: configured register and schema, newest first.
+	 *
+	 * @param string $agentId The agent's user id.
+	 *
+	 * @return array<string, mixed> The findAll config.
+	 */
+	private function mirrorQuery(string $agentId): array {
+		return [
+			'filters' => [
+				'register' => $this->appConfig->getValueString(Application::APP_ID, 'register', ''),
+				'schema' => $this->appConfig->getValueString(Application::APP_ID, 'mirroredCall_schema', ''),
+				'agentId' => $agentId,
+			],
+			'limit' => self::LOOKBACK,
+			'sort' => ['mirroredAt' => 'desc'],
+		];
+	}//end mirrorQuery()
 
 	/**
 	 * The open calls of this agent that rang less than two hours ago, newest first.

@@ -25,6 +25,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\MenuStructureInterface;
 use OCA\Pipelinq\Kernel\Contracts\SemanticHandoffServiceInterface;
 use OCA\Pipelinq\Service\AdministratorSetupStatus;
+use OCA\Pipelinq\Util\PlainResponseData;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -40,6 +41,8 @@ use OCP\IRequest;
  * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
  */
 class DashboardController extends Controller {
+	use PlainResponseData;
+
 	/**
 	 * The semantic kind a case answers to, whichever app implements it.
 	 */
@@ -286,12 +289,7 @@ class DashboardController extends Controller {
 			return null;
 		}
 
-		$data = $response->getData();
-		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false) {
-			return null;
-		}
-
-		return $data;
+		return $this->plainData(response: $response);
 	}//end settingsAnswer()
 
 	/**

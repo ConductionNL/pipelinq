@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Controller\SetupController;
-use OCP\AppFramework\Http;
+use OCA\Pipelinq\Util\PlainResponseData;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -41,6 +41,8 @@ use Throwable;
  * @spec openspec/specs/first-time-setup/spec.md
  */
 final class AdministratorSetupStatus {
+	use PlainResponseData;
+
 	/**
 	 * Constructor.
 	 *
@@ -63,8 +65,7 @@ final class AdministratorSetupStatus {
 	 */
 	public function forSignedInAdministrator(): ?array {
 		try {
-			$user = $this->container->get(IUserSession::class)->getUser();
-			if ($user === null || $this->container->get(IGroupManager::class)->isAdmin($user->getUID()) !== true) {
+			if ($this->signedInIsAdministrator() === false) {
 				return null;
 			}
 
@@ -73,11 +74,20 @@ final class AdministratorSetupStatus {
 			return null;
 		}
 
-		$data = $response->getData();
-		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false) {
-			return null;
+		return $this->plainData(response: $response);
+	}//end forSignedInAdministrator()
+
+	/**
+	 * Whether someone is signed in and is a full administrator.
+	 *
+	 * @return bool True for a full administrator.
+	 */
+	private function signedInIsAdministrator(): bool {
+		$user = $this->container->get(IUserSession::class)->getUser();
+		if ($user === null) {
+			return false;
 		}
 
-		return $data;
-	}//end forSignedInAdministrator()
+		return $this->container->get(IGroupManager::class)->isAdmin($user->getUID()) === true;
+	}//end signedInIsAdministrator()
 }//end class

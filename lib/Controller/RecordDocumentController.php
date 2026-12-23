@@ -266,12 +266,7 @@ class RecordDocumentController extends Controller
      */
     private function configFor(string $schema): ?array
     {
-        $map = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::TEMPLATES_KEY, ''), true);
-        $entry = [];
-        if (is_array($map) === true) {
-            $entry = (array) ($map[$schema] ?? null);
-        }
-
+        $entry    = $this->entryFor(schema: $schema);
         $template = trim((string) ($entry['template'] ?? ''));
         if ($template === '') {
             return null;
@@ -287,6 +282,25 @@ class RecordDocumentController extends Controller
         return ['template' => $template, 'ownerField' => $ownerField, 'lists' => $lists];
 
     }//end configFor()
+
+
+    /**
+     * The stored template entry for a schema; empty when the map or the entry is missing.
+     *
+     * @param string $schema The schema slug.
+     *
+     * @return array<string, mixed> The entry.
+     */
+    private function entryFor(string $schema): array
+    {
+        $map = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::TEMPLATES_KEY, ''), true);
+        if (is_array($map) === false) {
+            return [];
+        }
+
+        return (array) ($map[$schema] ?? null);
+
+    }//end entryFor()
 
 
     /**
