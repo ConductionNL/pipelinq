@@ -36,16 +36,16 @@ const menuEntries = [...manifests, ...layouts].flatMap((file) => flatten(file.me
 describe('bookkeeping navigation after the move to shillinq', () => {
 	it('has no bookkeeping menu entry in the manifest, its fragments or the menu layouts', () => {
 		expect(menuEntries.length).toBeGreaterThan(20)
-		const labels = menuEntries.map((entry) => entry.label)
-		expect(labels).not.toContain('Boekhoudkundige Afhandeling')
-		expect(labels).not.toContain('POS bookkeeping')
+		const labels = menuEntries.map((entry) => String(entry.label).toLowerCase())
+		expect(labels).not.toContain('boekhoudkundige afhandeling')
+		expect(labels).not.toContain('pos bookkeeping')
 	})
 
 	it('names neither entry as a value anywhere in those files', () => {
 		const values = []
 		const collect = (node) => {
 			if (typeof node === 'string') {
-				values.push(node)
+				values.push(node.toLowerCase())
 			} else if (node && typeof node === 'object') {
 				Object.values(node).forEach(collect)
 			}
@@ -53,8 +53,8 @@ describe('bookkeeping navigation after the move to shillinq', () => {
 		;[...manifests, ...layouts].forEach(collect)
 
 		expect(values.length).toBeGreaterThan(1000)
-		expect(values).not.toContain('Boekhoudkundige Afhandeling')
-		expect(values).not.toContain('POS bookkeeping')
+		expect(values).not.toContain('boekhoudkundige afhandeling')
+		expect(values).not.toContain('pos bookkeeping')
 	})
 
 	it('declares no page on the retired GL-mapping admin route', () => {
