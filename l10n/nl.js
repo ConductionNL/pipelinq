@@ -11578,7 +11578,12 @@ OC.L10N.register(
         "Question topic": "Onderwerp van de vraag",
         "For a question: what it is about, or anders / nvt.": "Bij een vraag: waar die over gaat, of anders / nvt.",
         "App to install": "Te installeren app",
-        "For a request for an app or an environment: the app the client wants installed, or anders / nvt.": "Bij een aanvraag van een app of omgeving: de app die de klant geïnstalleerd wil hebben, of anders / nvt."
+        "For a request for an app or an environment: the app the client wants installed, or anders / nvt.": "Bij een aanvraag van een app of omgeving: de app die de klant geïnstalleerd wil hebben, of anders / nvt.",
+        "Archived by the client": "Gearchiveerd door de klant",
+        "True when the client archived the message in the portal. It then shows under Gearchiveerd only.": "Waar wanneer de klant het bericht in het portaal heeft gearchiveerd. Het staat dan alleen nog onder Gearchiveerd.",
+        "Due at": "Uiterlijk op",
+        "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "Wanneer het antwoord uiterlijk moet komen: de SLA-deadline van het ticket, een moment en verder niets. Ontbreekt wanneer het ticket geen deadline heeft.",
+        "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still), state (on-track, at-risk, breached, met) and dueAt (when the answer is due). Empty without an SLA policy.": "Hoe ver de afgesproken termijn waarbinnen de klant antwoord krijgt is verstreken: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (de klok staat stil), state (on-track, at-risk, breached, met) en dueAt (wanneer het antwoord uiterlijk moet komen). Leeg zonder SLA-beleid."
     },
     "nplurals=2; plural=(n != 1);"
 )
