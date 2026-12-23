@@ -337,7 +337,14 @@ class RequestConversationTest extends TestCase {
 				['id' => 'm-2', 'client' => 'org-1', 'parentTicket' => 'req-1', 'direction' => 'outbound', 'description' => 'Dank.', 'attachmentIds' => ['41']],
 			],
 			stored: [
-				'req-1' => [$node, ['id' => 42, 'title' => 'log.zip'], ['id' => 7, 'name' => 'niet van dit ticket.txt']],
+				'req-1' => [
+					$node,
+					['id' => 42, 'title' => 'log.zip'],
+					['id' => 7, 'name' => 'niet van dit ticket.txt'],
+					// Entries the listing may hold that name nothing: not a file, a name that is no text.
+					'los',
+					['id' => 99, 'title' => ['geneste naam']],
+				],
 				'm-1'   => [['id' => '7', 'name' => 'indexer.log']],
 			]
 		)->messages(requestId: 'req-1');
