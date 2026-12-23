@@ -605,8 +605,7 @@ class QuoteSenderTest extends TestCase {
 			path: null
 		);
 		$payload = $this->sender()->contactMomentPayload(
-			leadId: self::LEAD,
-			parties: ['contactId' => null, 'clientId' => null],
+			target: ['leadId' => self::LEAD, 'contactId' => null, 'clientId' => null],
 			quote: $quote,
 			recipient: ['email' => 'a@b.example', 'name' => '', 'source' => 'client'],
 			occurredAt: new DateTimeImmutable('2026-11-17T10:00:00+01:00')

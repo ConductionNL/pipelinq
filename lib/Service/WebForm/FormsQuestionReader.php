@@ -268,17 +268,25 @@ class FormsQuestionReader implements FormsQuestionReaderInterface {
 			return $text . ':00';
 		}
 
-		if (in_array($type, ['integer', 'number'], true) === true && is_numeric($text) === true) {
-			if ($type === 'integer') {
-				return (int)$text;
-			}
-
-			return (float)$text;
-		}
-
-		return $text;
+		return $this->numberOf(type: $type, text: $text) ?? $text;
 
 	}//end normalise()
+
+	/**
+	 * The answer as a number when the field is numeric and the text reads as one.
+	 *
+	 * @param string $type The field type.
+	 * @param string $text The stored answer.
+	 *
+	 * @return int|float|null The number, or null when the answer stays text.
+	 */
+	private function numberOf(string $type, string $text): int|float|null {
+		if (in_array($type, ['integer', 'number'], true) === false || is_numeric($text) === false) {
+			return null;
+		}
+
+		return ($type === 'integer') ? (int)$text : (float)$text;
+	}//end numberOf()
 
 	/**
 	 * Read one field off an entity, array or getter.

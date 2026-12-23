@@ -456,7 +456,7 @@ class ExportDataService extends AbstractExportService {
 		foreach ($rows as $row) {
 			$actual = $this->stringify(value: ($row[$column] ?? null));
 			$equal = ($actual === $expected);
-			if (($negate === false && $equal === true) || ($negate === true && $equal === false)) {
+			if ($equal !== $negate) {
 				$filtered[] = $row;
 			}
 		}
