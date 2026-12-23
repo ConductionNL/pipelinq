@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\MenuStructureInterface;
 use OCA\Pipelinq\Kernel\Contracts\SemanticHandoffServiceInterface;
+use OCA\Pipelinq\Service\AdministratorSetupStatus;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -31,10 +32,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
-use Psr\Container\ContainerInterface;
 
 /**
  * Controller for the Pipelinq dashboard.
@@ -73,7 +71,7 @@ class DashboardController extends Controller {
 	 * @param SemanticHandoffServiceInterface $handoffService Finds where the installed case app keeps its cases.
 	 * @param PreferencesController|null $preferences Reads the walkthrough preferences the page carries.
 	 * @param SettingsController|null    $settings    Reads the settings answer the page carries.
-	 * @param ContainerInterface|null    $container   Resolves the setup controller, the session and the group manager only when the page renders.
+	 * @param AdministratorSetupStatus|null $setupStatus Reads the setup status an administrator's page carries.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -84,7 +82,7 @@ class DashboardController extends Controller {
 		private readonly SemanticHandoffServiceInterface $handoffService,
 		private readonly ?PreferencesController $preferences=null,
 		private readonly ?SettingsController $settings=null,
-		private readonly ?ContainerInterface $container=null,
+		private readonly ?AdministratorSetupStatus $setupStatus=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -159,8 +157,8 @@ class DashboardController extends Controller {
 		$this->initialState->provideInitialState(self::SUPPORT_NOTE_KEY, $this->showsSupportNote());
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
 		// Speed: an administrator's page carries the setup status, so the shell skips GET /api/setup/status.
-		if ($this->container !== null) {
-			$this->initialState->provideLazyInitialState('setup_status', fn (): ?array => $this->setupStatusAnswer());
+		if ($this->setupStatus !== null) {
+			$this->initialState->provideLazyInitialState('setup_status', fn (): ?array => $this->setupStatus->forSignedInAdministrator());
 		}
 
 		$this->initialState->provideLazyInitialState('settings', fn (): ?array => $this->settingsAnswer());
@@ -265,36 +263,6 @@ class DashboardController extends Controller {
 
 		return ['values' => (object) $values];
 	}//end userPreferences()
-
-	/**
-	 * The document `GET /api/setup/status` answers an administrator, or null for anyone else or on failure.
-	 *
-	 * Only a full administrator gets it; anyone else, a delegated admin included, is left to ask the endpoint,
-	 * which decides. Null also means the shell asks, so a page never fails on it.
-	 *
-	 * @return array<string, mixed>|null The status document, or null.
-	 *
-	 * @spec openspec/specs/first-time-setup/spec.md
-	 */
-	private function setupStatusAnswer(): ?array {
-		try {
-			$user = $this->container?->get(IUserSession::class)->getUser();
-			if ($user === null || $this->container->get(IGroupManager::class)->isAdmin($user->getUID()) !== true) {
-				return null;
-			}
-
-			$response = $this->container->get(SetupController::class)->status();
-		} catch (\Throwable $e) {
-			return null;
-		}
-
-		$data = $response->getData();
-		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false) {
-			return null;
-		}
-
-		return $data;
-	}//end setupStatusAnswer()
 
 	/**
 	 * The answer `GET /api/settings` gives the signed-in user, or null when it is not a plain answer.
