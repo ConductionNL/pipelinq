@@ -777,6 +777,14 @@
                     "affectedApp": {
                         "label": "App",
                         "help": "Bij een bug of storing: de app die het niet goed doet.",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "bug",
+                                "storing"
+                            ]
+                        },
                         "optionsFrom": {
                             "app": "stackiq",
                             "collection": "clientEnvironments",
@@ -793,14 +801,6 @@
                                     "value": "nvt",
                                     "label": "N.v.t."
                                 }
-                            ]
-                        },
-                        "visibleWhen": {
-                            "field": "requestType",
-                            "op": "in",
-                            "value": [
-                                "bug",
-                                "storing"
                             ]
                         }
                     },

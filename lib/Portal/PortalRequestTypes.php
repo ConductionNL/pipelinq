@@ -103,6 +103,22 @@ final class PortalRequestTypes {
 	}//end fields()
 
 	/**
+	 * The configs with the environment and its app taking their options from
+	 * the client's own environments.
+	 *
+	 * @param array<string, array<string, mixed>> $configs The field configs.
+	 *
+	 * @return array<string, array<string, mixed>> The configs.
+	 *
+	 * @spec openspec/changes/portal-request-options-from-environments/specs/portal-contribution/spec.md#requirement-the-environment-and-app-of-a-request-come-from-the-clients-own-environments
+	 */
+	private static function withEnvironmentOptions(array $configs): array {
+		$configs['environment']['optionsFrom'] = self::environmentOptions();
+		$configs['affectedApp']['optionsFrom'] = self::environmentAppOptions();
+		return $configs;
+	}//end withEnvironmentOptions()
+
+	/**
 	 * Where the environment choices come from: the client's own environments
 	 * in stackiq (`clientEnvironments`, scoped to the signed-in client by
 	 * portaliq), valued by object id and named by host. No escapes: the
@@ -157,21 +173,13 @@ final class PortalRequestTypes {
 	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
 	 */
 	public static function fieldConfigs(): array {
-		return self::withTypeConditions(configs: [
+		return self::withEnvironmentOptions(configs: self::withTypeConditions(configs: [
 			'requestType' => ['label' => 'Soort verzoek'],
-			'environment' => [
-				'label' => 'Omgeving',
-				'help' => 'Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat.',
-				'optionsFrom' => self::environmentOptions(),
-			],
-			'affectedApp' => [
-				'label' => 'App',
-				'help' => 'Bij een bug of storing: de app die het niet goed doet.',
-				'optionsFrom' => self::environmentAppOptions(),
-			],
+			'environment' => ['label' => 'Omgeving', 'help' => 'Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat.'],
+			'affectedApp' => ['label' => 'App', 'help' => 'Bij een bug of storing: de app die het niet goed doet.'],
 			'topic' => ['label' => 'Onderwerp van je vraag', 'help' => 'Bij een vraag.'],
 			'appToInstall' => ['label' => 'App die je wilt laten installeren', 'help' => 'Bij een aanvraag.'],
-		]);
+		]));
 	}//end fieldConfigs()
 
 	/**
