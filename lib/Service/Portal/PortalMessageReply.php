@@ -240,15 +240,27 @@ class PortalMessageReply {
 			// The client wrote it, so it is never new to them.
 			'portalReadAt' => $now,
 		];
+		return $reply + $this->carriedFields(message: $message);
+	}//end replyTo()
+
+	/**
+	 * The non-empty fields of the message that its reply carries along.
+	 *
+	 * @param array<string, mixed> $message The message replied to.
+	 *
+	 * @return array<string, string> The carried fields.
+	 */
+	private function carriedFields(array $message): array {
+		$carried = [];
 		foreach (self::CARRIED as $field) {
 			$value = $this->stringOf(value: ($message[$field] ?? null));
 			if ($value !== '') {
-				$reply[$field] = $value;
+				$carried[$field] = $value;
 			}
 		}
 
-		return $reply;
-	}//end replyTo()
+		return $carried;
+	}//end carriedFields()
 
 	/**
 	 * Store the checked files on the reply and name them on it.

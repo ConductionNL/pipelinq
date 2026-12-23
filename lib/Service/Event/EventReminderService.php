@@ -218,6 +218,21 @@ class EventReminderService implements EventReminderServiceInterface
         $where = trim((string) ($event['venue'] ?? ''));
         $body  = $this->l10n->t('You are registered for %1$s on %2$s at %3$s. We look forward to seeing you.', [$title, $when, $where]);
 
+        return $this->deliver(address: $address, title: $title, body: $body);
+
+    }//end mail()
+
+    /**
+     * Send the reminder message; a failed send is logged and reported false.
+     *
+     * @param string $address The recipient.
+     * @param string $title   The event title.
+     * @param string $body    The plain-text body.
+     *
+     * @return bool True when the mail went out.
+     */
+    private function deliver(string $address, string $title, string $body): bool
+    {
         try {
             $message = $this->mailer->createMessage();
             $message->setTo([$address]);
@@ -234,7 +249,7 @@ class EventReminderService implements EventReminderServiceInterface
             return false;
         }
 
-    }//end mail()
+    }//end deliver()
 
     /**
      * The event's start in the user's language, or '' without one.
