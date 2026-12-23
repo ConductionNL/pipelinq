@@ -294,6 +294,7 @@ The system MUST provide predefined note templates for common CRM interaction pat
 @e2e exclude covered by tests/vitest/noteTemplates.spec.js 'gives the shipped templates while nothing is configured' (vitest): the five names with their audience and kind
 
 #### Scenario: Custom templates managed by admin
+@e2e exclude covered by noteTemplateSettings.spec.js (vitest): the section draws Name, For and Kind of note per template, adds, edits (id kept) and deletes after confirmation, and refuses a template without a text or with a name in use; noteTemplates.spec.js covers the same rules on the list.
 - **GIVEN** an admin user opens the Algemeen tab of the Pipelinq admin page
 - **THEN** the "Note templates" section MUST list every template with its name, for which record (All, Client, Lead) and kind of note
 - **AND** the admin MUST be able to add a template (name, for, kind of note, text), edit one (its id stays) and delete one after confirming
