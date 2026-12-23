@@ -599,12 +599,13 @@ An authorized user can export snapshots and apply overrides via a REST API. The 
   - Separate CSV tab or section for calculation_audit rows
 
 #### Scenario: Permission scoped to requester hierarchy (REQ-FRC-010-03)
+@e2e exclude covered by ForecastAccessPolicyTest::testRepCanReadOwnOnly and ForecastControllerTest::testSnapshotsForbiddenOutsideScope (phpunit): a rep reads only their own rep-level snapshot, so a company, team or other rep's read answers 403 'You may not read forecasts at this scope.' and the export is never called; a manager reads every level
 
 - GIVEN a rep john.doe calls `GET /api/forecast/snapshots?period_id=Q2-2026&level=company`
 - WHEN the request is received
 - THEN if john.doe lacks `forecast:read` permission at the company level
 - THEN the API MUST return 403 Forbidden
-- AND allow john.doe to query only their own snapshot or their team's (if they have `forecast:read` at team level)
+- AND allow john.doe to query only their own rep-level snapshot (a manager may read every level)
 
 #### Scenario: Query by owner_id filter (REQ-FRC-010-04)
 
