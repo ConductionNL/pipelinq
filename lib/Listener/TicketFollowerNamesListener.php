@@ -147,7 +147,7 @@ class TicketFollowerNamesListener extends TicketSaveListener {
 	/**
 	 * The `reporterKind` to write, empty when it holds: "team" for a ticket
 	 * without a reporting contact that was given a `reporterName`, else ''.
-	 * An empty kind on a ticket that holds none writes nothing.
+	 * An empty kind on a ticket that holds none (or null) writes nothing.
 	 *
 	 * @param array<string, mixed> $ticket The ticket as it will be saved, with its new names.
 	 *
@@ -162,8 +162,7 @@ class TicketFollowerNamesListener extends TicketSaveListener {
 			$kind = self::REPORTER_KIND_TEAM;
 		}
 
-		$stored = $ticket[self::REPORTER_KIND_FIELD] ?? '';
-		if ($stored === $kind || ($stored === null && $kind === '')) {
+		if (($ticket[self::REPORTER_KIND_FIELD] ?? '') === $kind) {
 			return [];
 		}
 
