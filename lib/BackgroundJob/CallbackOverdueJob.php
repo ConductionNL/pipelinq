@@ -21,11 +21,15 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\BackgroundJob;
 
+use DateTimeImmutable;
+use DateTimeInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
+use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -58,18 +62,43 @@ class CallbackOverdueJob extends TimedJob {
 	public const NOTIFIED_KEY_PREFIX = 'callback_notified_';
 
 	/**
+	 * The notification subject of an overdue callback reminder.
+	 *
+	 * @var string
+	 */
+	public const SUBJECT = 'callback_overdue';
+
+	/**
+	 * The most overdue callbacks one run reads, oldest deadline first.
+	 *
+	 * @var int
+	 */
+	private const BATCH_LIMIT = 100;
+
+	/**
+	 * The task statuses that still wait for the callback.
+	 *
+	 * @var string[]
+	 */
+	private const OPEN_STATUSES = ['open', 'in_progress'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ITimeFactory $time The time factory.
 	 * @param IAppConfig $appConfig The app config.
 	 * @param NotificationServiceInterface $notificationService The notification service.
 	 * @param LoggerInterface $logger The logger.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, to read the tasks.
+	 * @param IGroupManager $groupManager The groups, for a callback assigned to a department.
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private IAppConfig $appConfig,
 		private NotificationServiceInterface $notificationService,
 		private LoggerInterface $logger,
+		private ObjectServiceInterface $objectService,
+		private IGroupManager $groupManager,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: self::INTERVAL);
@@ -82,6 +111,7 @@ class CallbackOverdueJob extends TimedJob {
 	 *
 	 * @return void
 	 * @spec   openspec/changes/archive/2026-05-31-reverse-2026-05-26-be-background-jobs/tasks.md#task-1
+	 * @spec   openspec/specs/callback-management/spec.md#requirement-callback-overdue-check-job
 	 */
 	protected function run(mixed $argument): void {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
@@ -94,14 +124,188 @@ class CallbackOverdueJob extends TimedJob {
 
 		$this->logger->info('CallbackOverdueJob: starting overdue callback check');
 
-		// NOTE: In production, this queries OpenRegister for tasks with:
-		// - type = "callbackRequest"
-		// - status IN ("open", "in_progress")
-		// - deadline < NOW()
-		// For each overdue task, it checks the notification cooldown and
-		// sends a reminder via NotificationService.
-		$this->logger->info('CallbackOverdueJob: completed overdue check cycle');
+		$reminded = 0;
+		foreach ($this->overdueCallbacks(register: $register, schema: $schema) as $task) {
+			$reminded += $this->remind(task: $task);
+		}
+
+		$this->logger->info('CallbackOverdueJob: completed overdue check cycle', ['reminded' => $reminded]);
 	}//end run()
+
+	/**
+	 * The open callback requests whose deadline has passed, oldest deadline first.
+	 *
+	 * The query asks OpenRegister for exactly these; each row is checked again
+	 * here, so a store that ignores a filter cannot widen who gets a reminder.
+	 *
+	 * @param string $register The register id.
+	 * @param string $schema   The task schema id.
+	 *
+	 * @return array<int, array<string, mixed>> The overdue callbacks.
+	 *
+	 * @spec openspec/specs/callback-management/spec.md#requirement-callback-overdue-check-job
+	 */
+	private function overdueCallbacks(string $register, string $schema): array {
+		$now = new DateTimeImmutable('now');
+		try {
+			$items = $this->objectService->findAll(
+				config: [
+					'filters' => [
+						'register' => $register,
+						'schema' => $schema,
+						'type' => 'callbackRequest',
+						'status' => self::OPEN_STATUSES,
+						'deadline' => ['<' => $now->format(DateTimeInterface::ATOM)],
+					],
+					'limit' => self::BATCH_LIMIT,
+					'order' => ['deadline' => 'ASC'],
+				]
+			);
+		} catch (\Throwable $e) {
+			$this->logger->warning('CallbackOverdueJob: reading overdue callbacks failed', ['exception' => $e->getMessage()]);
+			return [];
+		}
+
+		$overdue = [];
+		foreach ($items as $item) {
+			$task = $this->toArray(object: $item);
+			if ($this->isOverdueCallback(task: $task, now: $now) === true) {
+				$overdue[] = $task;
+			}
+		}
+
+		return $overdue;
+	}//end overdueCallbacks()
+
+	/**
+	 * Whether a task is an open callback request past its deadline.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 * @param DateTimeImmutable    $now  The moment of this run.
+	 *
+	 * @return bool True when it is.
+	 */
+	private function isOverdueCallback(array $task, DateTimeImmutable $now): bool {
+		if (($task['type'] ?? '') !== 'callbackRequest' || $this->taskId(task: $task) === '') {
+			return false;
+		}
+
+		if (in_array($task['status'] ?? '', self::OPEN_STATUSES, true) === false) {
+			return false;
+		}
+
+		try {
+			$deadline = new DateTimeImmutable((string)($task['deadline'] ?? ''));
+		} catch (\Exception $e) {
+			return false;
+		}
+
+		return (string)($task['deadline'] ?? '') !== '' && $deadline < $now;
+	}//end isOverdueCallback()
+
+	/**
+	 * Remind the assignee (or the assigned department's members) of one overdue
+	 * callback, once per cooldown window.
+	 *
+	 * @param array<string, mixed> $task The overdue callback.
+	 *
+	 * @return int 1 when a reminder went out, else 0.
+	 *
+	 * @spec openspec/specs/callback-management/spec.md#requirement-callback-overdue-check-job
+	 */
+	private function remind(array $task): int {
+		$taskId = $this->taskId(task: $task);
+		if ($this->wasRecentlyNotified(taskId: $taskId) === true) {
+			return 0;
+		}
+
+		$recipients = $this->recipients(task: $task);
+		if ($recipients === []) {
+			$this->logger->debug('CallbackOverdueJob: overdue callback has no assignee', ['task' => $taskId]);
+			return 0;
+		}
+
+		$parameters = [
+			'title' => (string)($task['subject'] ?? $task['title'] ?? ''),
+			'deadline' => (string)($task['deadline'] ?? ''),
+		];
+		foreach ($recipients as $userId) {
+			$this->notificationService->sendNotification(
+				userId: $userId,
+				subject: self::SUBJECT,
+				parameters: $parameters,
+				objectType: 'task',
+				objectId: $taskId
+			);
+		}
+
+		$this->markNotified(taskId: $taskId);
+		return 1;
+	}//end remind()
+
+	/**
+	 * Who is reminded: the assigned user, else every member of the assigned group.
+	 *
+	 * @param array<string, mixed> $task The callback.
+	 *
+	 * @return string[] The user ids.
+	 */
+	private function recipients(array $task): array {
+		$userId = trim((string)($task['assigneeUserId'] ?? ''));
+		if ($userId !== '') {
+			return [$userId];
+		}
+
+		$groupId = trim((string)($task['assigneeGroupId'] ?? ''));
+		$group   = null;
+		if ($groupId !== '') {
+			$group = $this->groupManager->get($groupId);
+		}
+
+		if ($group === null) {
+			return [];
+		}
+
+		$members = [];
+		foreach ($group->getUsers() as $user) {
+			$members[] = $user->getUID();
+		}
+
+		return $members;
+	}//end recipients()
+
+	/**
+	 * A task's id: its top-level id, else its @self id.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 *
+	 * @return string The id, or empty.
+	 */
+	private function taskId(array $task): string {
+		return (string)($task['id'] ?? $task['@self']['id'] ?? '');
+	}//end taskId()
+
+	/**
+	 * An OpenRegister result as an array.
+	 *
+	 * @param mixed $object The result row.
+	 *
+	 * @return array<string, mixed> The row, or empty when it cannot be read.
+	 */
+	private function toArray(mixed $object): array {
+		if (is_array($object) === true) {
+			return $object;
+		}
+
+		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
+			$serialised = $object->jsonSerialize();
+			if (is_array($serialised) === true) {
+				return $serialised;
+			}
+		}
+
+		return [];
+	}//end toArray()
 
 	/**
 	 * Check whether a task was already notified within the cooldown period.

@@ -53,6 +53,7 @@ class Notifier implements INotifier {
 		'task_expired' => 'task',
 		'followup_event_upcoming' => 'reminder',
 		'followup_task_due' => 'reminder',
+		'callback_overdue' => 'reminder',
 		'lead_stage_changed' => 'change',
 		'request_status_changed' => 'change',
 		'note_added' => 'change',
@@ -307,7 +308,7 @@ class Notifier implements INotifier {
 	}//end readableDeadline()
 
 	/**
-	 * A follow-up reminder: a meeting linked to a lead starts soon, or a follow-up task falls due.
+	 * A reminder: a meeting linked to a lead starts soon, a follow-up task falls due, or a callback request is overdue.
 	 *
 	 * @param INotification $notification The notification.
 	 * @param array<string, mixed> $context The translator (`l`), the parameters, the title and the rich parameters.
@@ -323,6 +324,12 @@ class Notifier implements INotifier {
 				$l->t('Upcoming meeting for %1$s: %2$s at %3$s', [$params['lead'] ?? '', $title, $params['start'] ?? ''])
 			);
 			$notification->setRichSubject(subject: $l->t('Upcoming meeting: {title}'), parameters: $context['richParams']);
+			return;
+		}
+
+		if ($notification->getSubject() === 'callback_overdue') {
+			$notification->setParsedSubject($l->t('Callback overdue: %1$s (deadline: %2$s)', [$title, $params['deadline'] ?? '']));
+			$notification->setRichSubject(subject: $l->t('Callback overdue: {title}'), parameters: $context['richParams']);
 			return;
 		}
 
