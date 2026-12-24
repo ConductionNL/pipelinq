@@ -277,6 +277,10 @@
                 "id": "clientContracts",
                 "register": "pipelinq",
                 "schema": "salesContract",
+                "documents": {
+                    "label": "Documenten",
+                    "provider": "contractDocuments"
+                },
                 "scopeField": "clientRef",
                 "scopeClaim": "clientId",
                 "label": "Contracten",
@@ -1629,6 +1633,14 @@
                     {
                         "type": "collection",
                         "collection": "clientContracts"
+                    },
+                    {
+                        "type": "documents",
+                        "collection": "clientContracts",
+                        "label": "Documenten",
+                        "eachRecord": true,
+                        "together": true,
+                        "groupBy": "group"
                     }
                 ]
             },
