@@ -91,6 +91,7 @@ The system SHALL store the selected customer on the transaction when it is saved
 **AND** the transaction response includes these fields
 
 #### Scenario: Transaction Without Customer (Cash/Card)
+@e2e exclude covered by PosTransactionServiceCoverageTest::testConfirmACardSaleWithoutACustomer (phpunit): confirming a card and a cash sale with customer null passes the on-account check, saves the sale without setting a customer and runs the confirm transition.
 
 **GIVEN** a cashier completes a checkout without selecting a customer  
 **WHEN** the transaction is saved  
