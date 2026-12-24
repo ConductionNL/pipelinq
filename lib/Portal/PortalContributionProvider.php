@@ -415,44 +415,58 @@ class PortalContributionProvider {
 				'category',
 				...PortalRequestTypes::fields(),
 			],
-			// Contribution-manifest-v3 form config. `fieldConfigs` may only
-			// describe whitelisted fields; the category dropdown is a
-			// static enum here (a scoped `collection` provider would be
-			// used for a live-OR-backed picker).
-			'fieldConfigs' => [
-				'title' => [
-					'label' => 'Onderwerp',
-					'required' => true,
-					'size' => 'large',
-					'placeholder' => 'Waar gaat je verzoek over?',
-				],
-				'description' => [
-					'label' => 'Omschrijving',
-					'required' => true,
-					'size' => 'full',
-					'placeholder' => 'Beschrijf je verzoek zo volledig mogelijk',
-				],
-				'category' => ['label' => 'Categorie'],
-				...PortalRequestTypes::fieldConfigs(),
-			],
+			'fieldConfigs' => $this->requestFieldConfigs(),
 			'optionsProviders' => [
 				...PortalRequestTypes::optionsProviders(),
-				'category' => [
-					'type' => 'static',
-					'options' => [
-						['value' => 'Support', 'label' => 'Support'],
-						['value' => 'Facturatie', 'label' => 'Facturatie'],
-						['value' => 'Technisch', 'label' => 'Technisch'],
-						['value' => 'Accountbeheer', 'label' => 'Accountbeheer'],
-						['value' => 'Sales', 'label' => 'Sales'],
-						['value' => 'Integratie', 'label' => 'Integratie'],
-					],
-				],
+				'category' => $this->requestCategoryOptions(),
 			],
 			'submitLabel' => 'Verzoek indienen',
 			'successMessage' => 'Je verzoek is ingediend',
 		];
 	}//end createRequestAction()
+
+	/**
+	 * The create-request form's field config (contribution-manifest-v3); it may only describe whitelisted fields.
+	 *
+	 * @return array<string, mixed> The config by field.
+	 */
+	private function requestFieldConfigs(): array {
+		return [
+			'title' => [
+				'label' => 'Onderwerp',
+				'required' => true,
+				'size' => 'large',
+				'placeholder' => 'Waar gaat je verzoek over?',
+			],
+			'description' => [
+				'label' => 'Omschrijving',
+				'required' => true,
+				'size' => 'full',
+				'placeholder' => 'Beschrijf je verzoek zo volledig mogelijk',
+			],
+			'category' => ['label' => 'Categorie'],
+			...PortalRequestTypes::fieldConfigs(),
+		];
+	}//end requestFieldConfigs()
+
+	/**
+	 * The category dropdown of the create-request form: a static enum, as no live picker is needed.
+	 *
+	 * @return array<string, mixed> The static options provider.
+	 */
+	private function requestCategoryOptions(): array {
+		return [
+			'type' => 'static',
+			'options' => [
+				['value' => 'Support', 'label' => 'Support'],
+				['value' => 'Facturatie', 'label' => 'Facturatie'],
+				['value' => 'Technisch', 'label' => 'Technisch'],
+				['value' => 'Accountbeheer', 'label' => 'Accountbeheer'],
+				['value' => 'Sales', 'label' => 'Sales'],
+				['value' => 'Integratie', 'label' => 'Integratie'],
+			],
+		];
+	}//end requestCategoryOptions()
 
 	/**
 	 * Submitting a complaint for the organisation, with whitelisted intake fields only.
@@ -743,43 +757,58 @@ class PortalContributionProvider {
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function ownTicketCollections(): array {
-		return [
-			[
-				'id' => 'ownRequests',
-				'register' => self::REGISTER,
-				'schema' => 'ticket',
-				'filter' => ['ticketType' => 'request', 'channel' => 'web'],
-				'scopeField' => 'portalSubject',
-				'label' => 'Mijn verzoeken',
-				'listable' => true,
-				'fields' => ['title', 'category', 'status', 'description', 'occurredAt', 'customerMessage'],
-				'columns' => [
-					['field' => 'title', 'label' => 'Onderwerp'],
-					['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
-					['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
-				],
-				'detail' => ['layout' => 'card', 'fields' => ['title', 'category', 'status', 'description', 'occurredAt', 'customerMessage']],
-				'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
-			],
-			[
-				'id' => 'ownComplaints',
-				'register' => self::REGISTER,
-				'schema' => 'ticket',
-				'filter' => ['ticketType' => 'complaint'],
-				'scopeField' => 'portalSubject',
-				'label' => 'Mijn klachten',
-				'listable' => true,
-				'fields' => ['title', 'complaintCategory', 'status', 'description', 'occurredAt', 'customerMessage'],
-				'columns' => [
-					['field' => 'title', 'label' => 'Onderwerp'],
-					['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
-					['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
-				],
-				'detail' => ['layout' => 'card', 'fields' => ['title', 'complaintCategory', 'status', 'description', 'occurredAt', 'customerMessage']],
-				'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
-			],
-		];
+		return [$this->ownRequestsCollection(), $this->ownComplaintsCollection()];
 	}//end ownTicketCollections()
+
+	/**
+	 * The resident's own requests, kept apart from a question by `channel: web`.
+	 *
+	 * @return array<string, mixed> The collection.
+	 */
+	private function ownRequestsCollection(): array {
+		return [
+			'id' => 'ownRequests',
+			'register' => self::REGISTER,
+			'schema' => 'ticket',
+			'filter' => ['ticketType' => 'request', 'channel' => 'web'],
+			'scopeField' => 'portalSubject',
+			'label' => 'Mijn verzoeken',
+			'listable' => true,
+			'fields' => ['title', 'category', 'status', 'description', 'occurredAt', 'customerMessage'],
+			'columns' => [
+				['field' => 'title', 'label' => 'Onderwerp'],
+				['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
+				['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
+			],
+			'detail' => ['layout' => 'card', 'fields' => ['title', 'category', 'status', 'description', 'occurredAt', 'customerMessage']],
+			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
+		];
+	}//end ownRequestsCollection()
+
+	/**
+	 * The resident's own complaints.
+	 *
+	 * @return array<string, mixed> The collection.
+	 */
+	private function ownComplaintsCollection(): array {
+		return [
+			'id' => 'ownComplaints',
+			'register' => self::REGISTER,
+			'schema' => 'ticket',
+			'filter' => ['ticketType' => 'complaint'],
+			'scopeField' => 'portalSubject',
+			'label' => 'Mijn klachten',
+			'listable' => true,
+			'fields' => ['title', 'complaintCategory', 'status', 'description', 'occurredAt', 'customerMessage'],
+			'columns' => [
+				['field' => 'title', 'label' => 'Onderwerp'],
+				['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
+				['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
+			],
+			'detail' => ['layout' => 'card', 'fields' => ['title', 'complaintCategory', 'status', 'description', 'occurredAt', 'customerMessage']],
+			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
+		];
+	}//end ownComplaintsCollection()
 
 	/**
 	 * The resident's own intake forms for a request and a complaint.
