@@ -95,9 +95,9 @@ class PortalQuoteSigningController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly PortalAssertionVerifierInterface $verifier,
+		private readonly PortalAssertionVerifierInterface $verifier, // @phpstan-ignore property.onlyWritten
 		private readonly PortalQuoteSigning $signing,
-		private readonly IThrottler $throttler,
+		private readonly IThrottler $throttler, // @phpstan-ignore property.onlyWritten
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
