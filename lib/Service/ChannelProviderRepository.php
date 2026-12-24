@@ -103,7 +103,7 @@ class ChannelProviderRepository implements ChannelProviderRepositoryInterface {
 			failure: 'ChannelProviderRepository.listActive: findAll failed',
 			context: ['kind' => $kind]
 		);
-		return $this->byPriority(rows: $this->activeOnly(rows: (is_iterable($rows) === true ? $rows : [])));
+		return $this->byPriority(rows: $this->activeOnly(rows: $rows));
 	}//end listActive()
 
 	/**
@@ -112,11 +112,15 @@ class ChannelProviderRepository implements ChannelProviderRepositoryInterface {
 	 * Defence in depth: the schema filter "active=true" should already remove
 	 * inactive rows, but some OR backends don't honour boolean filters consistently.
 	 *
-	 * @param iterable<mixed> $rows The rows as the store returned them.
+	 * @param mixed $rows The rows as the store returned them; anything but a list reads as no rows.
 	 *
 	 * @return array<int, array<string, mixed>> The active rows.
 	 */
-	private function activeOnly(iterable $rows): array {
+	private function activeOnly(mixed $rows): array {
+		if (is_iterable($rows) === false) {
+			return [];
+		}
+
 		$out = [];
 		foreach ($rows as $row) {
 			$arr = $this->toArray(value: $row);
