@@ -28,6 +28,7 @@ use OCA\Pipelinq\Controller\Support\PortalAssertionGate;
 use OCA\Pipelinq\Controller\Support\PortalUploads;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Portal\PortalMessages;
+use OCA\Pipelinq\Service\Portal\PortalAnswer;
 use OCA\Pipelinq\Service\Portal\PortalException;
 use OCA\Pipelinq\Service\Portal\PortalMessageReply;
 use OCA\Pipelinq\Service\Portal\PortalMessageStart;
@@ -118,6 +119,29 @@ class PortalMessageController extends Controller {
 			failure: 'Pipelinq: portal message reply not saved'
 		);
 	}//end reply()
+
+	/**
+	 * Answer one of the client's own requests, with the files they added
+	 * (board commonground/PtTickets "Bestand toevoegen"). The request comes in
+	 * `request`, the answer in the action form's `description`.
+	 *
+	 * @return JSONResponse 201 with the answer id; 401, 403, 404, 422, a file refusal, or 503.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
+	 */
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	#[AnonRateLimit(limit: 20, period: 60)]
+	#[NoCSRFRequired]
+	#[PublicPage]
+	public function replyToRequest(): JSONResponse {
+		return $this->forClient(
+			write: fn (string $clientRef, array $uploads): array => $this->replies->replyToRequest(
+				clientRef: $clientRef,
+				answer: new PortalAnswer(target: $this->param(name: 'request'), text: $this->param(name: 'description'), uploads: $uploads)
+			),
+			failure: 'Pipelinq: portal request answer not saved'
+		);
+	}//end replyToRequest()
 
 	/**
 	 * Start a conversation for the client, with the files they added
