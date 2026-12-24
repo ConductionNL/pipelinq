@@ -23,6 +23,7 @@ use OCA\Pipelinq\Controller\DashboardController;
 use OCA\Pipelinq\Controller\PreferencesController;
 use OCA\Pipelinq\Controller\SettingsController;
 use OCA\Pipelinq\Controller\SetupController;
+use OCA\Pipelinq\Kernel\Contracts\MenuStructureInterface;
 use OCA\Pipelinq\Service\AdministratorSetupStatus;
 use OCA\Pipelinq\Service\SemanticHandoffService;
 use OCA\Pipelinq\Service\Settings\MenuStructure;
@@ -101,6 +102,34 @@ class DashboardControllerTest extends TestCase {
 
 		$this->assertSame('0.5.13-beta', ($provided['version'] ?? null));
 	}//end testPageProvidesTheInstalledVersion()
+
+	/**
+	 * The page hands the menu structure and its modules to the frontend under their own keys.
+	 *
+	 * @return void
+	 */
+	public function testPageProvidesTheMenuStructureAndItsModules(): void {
+		$provided = [];
+		$initialState = $this->createMock(IInitialState::class);
+		$initialState->method('provideInitialState')->willReturnCallback(
+			function (string $key, mixed $value) use (&$provided): void {
+				$provided[$key] = $value;
+			}
+		);
+
+		$controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			$initialState,
+			$this->createMock(IAppConfig::class),
+			new MenuStructure(),
+			$this->createMock(IAppManager::class),
+			$this->createMock(SemanticHandoffService::class),
+		);
+		$controller->page();
+
+		$this->assertArrayHasKey(MenuStructureInterface::KEY, $provided);
+		$this->assertArrayHasKey(MenuStructureInterface::MODULES_KEY, $provided);
+	}//end testPageProvidesTheMenuStructureAndItsModules()
 
 	/**
 	 * What the page says about where cases live, for a given answer of the
