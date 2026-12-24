@@ -34,6 +34,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
+use OCA\Pipelinq\Service\Sla\MarksFirstResponseMet;
 use OCA\Pipelinq\Service\Sla\MergesBreachEvents;
 use OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore;
 use OCP\EventDispatcher\Event;
@@ -76,6 +77,7 @@ use Throwable;
  * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-attainment-reporting
  */
 class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
+	use MarksFirstResponseMet;
 	use MergesBreachEvents;
 	use SlaTrackedObjectStore;
 
@@ -345,6 +347,7 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 
 		$slaStatus = $this->applyPauseResume(slaStatus: $slaStatus, policy: $policy, status: $status, now: $now);
 		$slaStatus = $this->applyResolution(slaStatus: $slaStatus, status: $status, now: $now);
+		$slaStatus = $this->withFirstResponseMet(slaStatus: $slaStatus, answered: ($data['firstResponseAt'] ?? null));
 
 		// Re-evaluate target statuses and fire escalations.
 		$slaStatus['targets'] = $this->engine()->evaluateTargets(($slaStatus['targets'] ?? []), $policy, $now);
@@ -444,8 +447,9 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 			return $slaStatus;
 		}
 
-		// Mark resolution target met; acknowledgement/firstResponse are
-		// updated by application-level transitions (out of engine scope).
+		// Mark resolution target met; firstResponse is met from the ticket's
+		// firstResponseAt (withFirstResponseMet), acknowledgement stays with
+		// application-level transitions (out of engine scope).
 		return $this->engine()->markTargetMet($slaStatus, 'resolution', $now);
 	}//end applyResolution()
 

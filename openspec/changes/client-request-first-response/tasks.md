@@ -5,4 +5,9 @@
 - [x] 1.3 PHPUnit for the listener.
 - [x] 2.1 Project `firstResponseAt` on `clientRequests` (card row "Eerste antwoord", fieldConfigs format date, portaliq field-config-date-format).
 - [ ] 2.3 The month figure in portaliq (Eerste antwoord deze maand).
-- [ ] 2.2 Mark the SLA `firstResponse` target met from the same moment.
+- [x] 2.2 Mark the SLA `firstResponse` target met from the same moment.
+  > `MarksFirstResponseMet` (lib/Service/Sla), applied by `SlaObjectUpdatedListener` before the
+  > target evaluation: an open firstResponse target is met at `firstResponseAt` when the answer
+  > is not past its `dueAt`; met/breached targets and other kinds are left alone. Stamping
+  > `firstResponseAt` is itself a ticket update, so the SLA re-evaluation follows it.
+  > PHPUnit: three tests in `SlaObjectUpdatedListenerTest`, mutation-checked.

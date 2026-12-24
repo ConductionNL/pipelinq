@@ -365,4 +365,121 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 		$listener->handle(new ObjectCreatedEvent($this->ticket($this->stored)));
 		DeferredJobDrain::run($this, $deferral, $listener);
 	}//end testACreatedTicketResolvesItsPolicyByTicketType()
+
+	/**
+	 * A listener whose engine keeps the targets as given, so a test reads
+	 * only what the first answer changed.
+	 *
+	 * @return SlaObjectUpdatedListener
+	 */
+	private function firstResponseListener(): SlaObjectUpdatedListener {
+		$engine = $this->getMockBuilder(SlaEngineService::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['loadActivePolicies', 'executeEscalations', 'resolvePolicyForObject', 'evaluateTargets'])
+			->getMock();
+		$engine->method('loadActivePolicies')->willReturn([self::POLICY]);
+		$engine->method('executeEscalations')->willReturn(['level' => 0, 'eventIds' => []]);
+		$engine->method('evaluateTargets')->willReturnArgument(0);
+
+		return new SlaObjectUpdatedListener(
+			$this->schemaMap(),
+			$this->container(engine: $engine),
+			$this->appConfig(),
+			new RecordingDeferralService(),
+			$this->createMock(LoggerInterface::class),
+		);
+	}//end firstResponseListener()
+
+	/**
+	 * A ticket with the given firstResponseAt and SLA targets.
+	 *
+	 * @param string|null                     $answered The firstResponseAt, or null.
+	 * @param array<int, array<string, mixed>> $targets  The SLA targets.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function answeredTicket(?string $answered, array $targets): array {
+		return [
+			'ticketType' => 'request',
+			'status' => 'in_progress',
+			'firstResponseAt' => $answered,
+			'slaStatus' => ['policyId' => 'policy-request', 'pausedAt' => null, 'targets' => $targets],
+		];
+	}//end answeredTicket()
+
+	/**
+	 * Run the deferred SLA re-evaluation of ticket-1 once.
+	 *
+	 * @param SlaObjectUpdatedListener $listener The listener.
+	 *
+	 * @return void
+	 */
+	private function reevaluateTicket(SlaObjectUpdatedListener $listener): void {
+		$listener->runDeferredWork(['uuid' => 'ticket-1', 'schema' => 'schema-ticket', 'type' => 'request']);
+	}//end reevaluateTicket()
+
+	/**
+	 * The first answer within the window meets the firstResponse target at
+	 * the answer's moment, and leaves the resolution target alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+	 */
+	public function testAFirstAnswerInTimeMeetsTheFirstResponseTarget(): void {
+		$this->stored = self::answeredTicket(answered: '2026-12-02T11:30:00+00:00', targets: [
+			['kind' => 'firstResponse', 'status' => 'on-track', 'startedAt' => '2026-12-02T09:00:00+00:00', 'dueAt' => '2026-12-02T13:00:00+00:00'],
+			['kind' => 'resolution', 'status' => 'on-track', 'startedAt' => '2026-12-02T09:00:00+00:00', 'dueAt' => '2026-12-05T09:00:00+00:00'],
+		]);
+
+		$this->reevaluateTicket($this->firstResponseListener());
+
+		$targets = $this->stored['slaStatus']['targets'];
+		$this->assertSame('met', $targets[0]['status']);
+		$this->assertSame('2026-12-02T11:30:00+00:00', $targets[0]['withAt'], 'met at the answer, not at the evaluation');
+		$this->assertSame('on-track', $targets[1]['status'], 'the answer resolves nothing');
+		$this->assertArrayNotHasKey('withAt', $targets[1]);
+	}//end testAFirstAnswerInTimeMeetsTheFirstResponseTarget()
+
+	/**
+	 * An answer after the due moment meets nothing; the evaluation reports
+	 * the target as it stands (breached once its window is used up).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+	 */
+	public function testALateFirstAnswerMeetsNothing(): void {
+		$this->stored = self::answeredTicket(answered: '2026-12-02T14:00:00+00:00', targets: [
+			['kind' => 'firstResponse', 'status' => 'at-risk', 'startedAt' => '2026-12-02T09:00:00+00:00', 'dueAt' => '2026-12-02T13:00:00+00:00'],
+		]);
+
+		$this->reevaluateTicket($this->firstResponseListener());
+
+		$this->assertSame('at-risk', $this->stored['slaStatus']['targets'][0]['status']);
+		$this->assertArrayNotHasKey('withAt', $this->stored['slaStatus']['targets'][0]);
+	}//end testALateFirstAnswerMeetsNothing()
+
+	/**
+	 * A target already met or breached keeps its outcome, and a ticket
+	 * without an answer changes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+	 */
+	public function testADecidedTargetAndAnUnansweredTicketStayAsTheyAre(): void {
+		$decided = [
+			['kind' => 'firstResponse', 'status' => 'met', 'withAt' => '2026-12-02T10:00:00+00:00', 'dueAt' => '2026-12-02T13:00:00+00:00'],
+			['kind' => 'firstResponse', 'status' => 'breached', 'dueAt' => '2026-12-02T13:00:00+00:00'],
+		];
+		$this->stored = self::answeredTicket(answered: '2026-12-02T11:30:00+00:00', targets: $decided);
+		$this->reevaluateTicket($this->firstResponseListener());
+		$this->assertSame($decided, $this->stored['slaStatus']['targets']);
+
+		$open = [['kind' => 'firstResponse', 'status' => 'on-track', 'dueAt' => '2026-12-02T13:00:00+00:00']];
+		$this->stored = self::answeredTicket(answered: null, targets: $open);
+		$this->reevaluateTicket($this->firstResponseListener());
+		$this->assertSame($open, $this->stored['slaStatus']['targets']);
+	}//end testADecidedTargetAndAnUnansweredTicketStayAsTheyAre()
 }//end class
