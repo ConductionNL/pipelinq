@@ -280,7 +280,23 @@
                 "scopeField": "clientRef",
                 "scopeClaim": "clientId",
                 "label": "Contracten",
-                "listable": true
+                "listable": true,
+                "fields": [
+                    "contractNumber",
+                    "title",
+                    "status",
+                    "lineItems",
+                    "billingInterval",
+                    "valuePerInterval",
+                    "value",
+                    "currency",
+                    "startDate",
+                    "endDate",
+                    "autoRenew",
+                    "noticePeriodDays",
+                    "purchaseOrderNumber",
+                    "processingAgreementSignedOn"
+                ]
             },
             {
                 "id": "clientOrganisation",
@@ -768,7 +784,13 @@
                     },
                     "environment": {
                         "label": "Omgeving",
-                        "help": "Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat."
+                        "help": "Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat.",
+                        "optionsFrom": {
+                            "app": "stackiq",
+                            "collection": "clientEnvironments",
+                            "value": "id",
+                            "label": "host"
+                        }
                     },
                     "affectedApp": {
                         "label": "App",
@@ -779,6 +801,24 @@
                             "value": [
                                 "bug",
                                 "storing"
+                            ]
+                        },
+                        "optionsFrom": {
+                            "app": "stackiq",
+                            "collection": "clientEnvironments",
+                            "value": "name",
+                            "label": "name",
+                            "list": "apps",
+                            "dependsOn": "environment",
+                            "extra": [
+                                {
+                                    "value": "anders",
+                                    "label": "Anders"
+                                },
+                                {
+                                    "value": "nvt",
+                                    "label": "N.v.t."
+                                }
                             ]
                         }
                     },
@@ -1304,6 +1344,40 @@
                 },
                 "submitLabel": "Reactie versturen",
                 "successMessage": "Je reactie is verstuurd."
+            },
+            {
+                "id": "sendMessage",
+                "label": "Nieuw bericht",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/messages",
+                "method": "POST",
+                "scopeClaim": "clientId",
+                "fields": [
+                    "subject",
+                    "text"
+                ],
+                "requiredFields": [
+                    "subject",
+                    "text"
+                ],
+                "fieldConfigs": {
+                    "subject": {
+                        "label": "Onderwerp",
+                        "required": true,
+                        "size": "large"
+                    },
+                    "text": {
+                        "label": "Je bericht",
+                        "required": true,
+                        "size": "full"
+                    }
+                },
+                "files": {
+                    "field": "files",
+                    "max": 5,
+                    "label": "Foto of bestand toevoegen"
+                },
+                "submitLabel": "Bericht versturen",
+                "successMessage": "Je bericht is verstuurd."
             },
             {
                 "id": "acceptQuote",
