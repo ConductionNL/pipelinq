@@ -377,6 +377,7 @@ class PortalContributionProvider {
 			...$this->questionActions(),
 			...$this->ownTicketActions(),
 			PortalMessages::replyAction(),
+			PortalMessages::sendAction(),
 			// A client signs or declines a quote in the sign dialog (board
 			// conduction/PtContractSign); the three-statement acceptQuote
 			// stays the customer audience's (zuidwaard/PtQuoteAccept).
