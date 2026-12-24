@@ -163,6 +163,35 @@ class SetupController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function status(): DataResponse {
+		$steps        = $this->stepStates();
+		$currencyDone = $steps['currency']['done'];
+		if ($currencyDone === true) {
+			$this->appConfig->setValueString(AppIdentity::APP_ID, 'setup_completed_version', (string)self::SETUP_VERSION);
+		}
+
+		return new DataResponse(
+			[
+				'version' => self::SETUP_VERSION,
+				'completed' => $currencyDone,
+				'dismissed' => $this->dismissedVersion(),
+				// The choice step reads its options from here: it declares
+				// `optionsSource: datasets` and no options of its own, so a
+				// dataset missing from this list is a dataset nobody can pick.
+				'datasets' => $this->datasetChoices(),
+				// Exactly the ids of `manifest.setup.steps`, asserted by
+				// SetupControllerStatusContractTest. Provisioning is not a step:
+				// it is an admin settings action.
+				'steps' => $steps,
+			]
+		);
+	}//end status()
+
+	/**
+	 * Whether each setup step is done, keyed by the step id.
+	 *
+	 * @return array<string, array{done: bool}> The steps.
+	 */
+	private function stepStates(): array {
 		// Currency is the single REQUIRED step — once set the app is usable.
 		$currencyDone = $this->config(key: 'currency') !== '';
 
@@ -181,34 +210,16 @@ class SetupController extends Controller {
 		$posDone          = $this->anyConfigured(keys: ['receipt_printer_host', 'receipt_email_sender']);
 		$integrationsDone = $this->anyConfigured(keys: ['billing_handoff_manager_group']);
 
-		if ($currencyDone === true) {
-			$this->appConfig->setValueString(AppIdentity::APP_ID, 'setup_completed_version', (string)self::SETUP_VERSION);
-		}
-
-		return new DataResponse(
-			[
-				'version' => self::SETUP_VERSION,
-				'completed' => $currencyDone,
-				'dismissed' => $this->dismissedVersion(),
-				// The choice step reads its options from here: it declares
-				// `optionsSource: datasets` and no options of its own, so a
-				// dataset missing from this list is a dataset nobody can pick.
-				'datasets' => $this->datasetChoices(),
-				// Exactly the ids of `manifest.setup.steps`, asserted by
-				// SetupControllerStatusContractTest. Provisioning is not a step:
-				// it is an admin settings action.
-				'steps' => [
-					'welcome' => ['done' => true],
-					'demo-data' => ['done' => $demoDataDone],
-					'currency' => ['done' => $currencyDone],
-					'organisation' => ['done' => $organisationDone],
-					'pos' => ['done' => $posDone],
-					'integrations' => ['done' => $integrationsDone],
-					'done' => ['done' => true],
-				],
-			]
-		);
-	}//end status()
+		return [
+			'welcome' => ['done' => true],
+			'demo-data' => ['done' => $demoDataDone],
+			'currency' => ['done' => $currencyDone],
+			'organisation' => ['done' => $organisationDone],
+			'pos' => ['done' => $posDone],
+			'integrations' => ['done' => $integrationsDone],
+			'done' => ['done' => true],
+		];
+	}//end stepStates()
 
 	/**
 	 * Whether any of the given app config keys holds a value.
@@ -411,6 +422,7 @@ class SetupController extends Controller {
 		}//end try
 	}//end provisionRegister()
 
+
 	/**
 	 * Seed the dataset the operator picked: the one posted as `dataset` by
 	 * the card's Load button, or the stored pick when nothing is posted.
@@ -531,25 +543,7 @@ class SetupController extends Controller {
 				);
 			}
 
-			// Record the decision so `status()` can report the step done. See
-			// DEMO_DATA_DECIDED_KEY — an optional step the server can never
-			// report done covers the whole app with the setup wizard.
-			// Seeding IS choosing the set, so the pick is written too.
-			$this->appConfig->setValueString(AppIdentity::APP_ID, self::DATASET_KEY, DemoSeedServiceInterface::DEMO_DATASET);
-			$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DATA_DECIDED_KEY, 'seeded');
-
-			// The example records that used to ship inside the register descriptor.
-			$example = $this->registerImporter->import();
-
-			$created = (array_sum($result['created']) + $example['imported']);
-			$skipped = (array_sum($result['skipped']) + $example['skipped']);
-			$message = sprintf(
-				'Seeded %d demo object(s) (%d already present). Remove them any time with `occ pipelinq:demo:seed --remove`.',
-				$created,
-				$skipped,
-			);
-
-			return new DataResponse(['success' => true, 'message' => $message]);
+			return new DataResponse(['success' => true, 'message' => $this->recordSeed(result: $result)]);
 		} catch (\Throwable $e) {
 			$this->logger->error('Pipelinq demo seed failed', ['exception' => $e->getMessage()]);
 			return new DataResponse(
@@ -558,6 +552,31 @@ class SetupController extends Controller {
 			);
 		}//end try
 	}//end seedDemoData()
+
+	/**
+	 * Record the seeded set, import the register's example records, and say what was seeded.
+	 *
+	 * @param array<string, mixed> $result The demo seed result (created and skipped counts per schema).
+	 *
+	 * @return string The message for the operator.
+	 */
+	private function recordSeed(array $result): string {
+		// Record the decision so `status()` can report the step done. See
+		// DEMO_DATA_DECIDED_KEY — an optional step the server can never
+		// report done covers the whole app with the setup wizard.
+		// Seeding IS choosing the set, so the pick is written too.
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DATASET_KEY, DemoSeedServiceInterface::DEMO_DATASET);
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DATA_DECIDED_KEY, 'seeded');
+
+		// The example records that used to ship inside the register descriptor.
+		$example = $this->registerImporter->import();
+
+		return sprintf(
+			'Seeded %d demo object(s) (%d already present). Remove them any time with `occ pipelinq:demo:seed --remove`.',
+			(array_sum($result['created']) + $example['imported']),
+			(array_sum($result['skipped']) + $example['skipped']),
+		);
+	}//end recordSeed()
 
 	/**
 	 * Record that an administrator closed or finished the setup wizard.
