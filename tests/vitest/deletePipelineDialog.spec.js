@@ -38,7 +38,10 @@ function mountDialog(props) {
 		props,
 		global: {
 			stubs: { ConfirmDialog },
-			mocks: { t: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (w, k) => vars[k] ?? w) },
+			mocks: {
+				t: (app, text, vars = {}) =>
+					text.replace(/\{(\w+)\}/g, (w, k) => vars[k] ?? w),
+			},
 		},
 	})
 }
@@ -66,18 +69,25 @@ describe('DeletePipelineDialog', () => {
 	})
 
 	it('speaks of one lead or request, and of one stage, in the singular', () => {
-		const w = mountDialog({ pipeline: { title: 'One', stages: [{}] }, affectedCount: 1 })
+		const w = mountDialog({
+			pipeline: { title: 'One', stages: [{}] },
+			affectedCount: 1,
+		})
 		const text = w.findAll('p').map((p) => p.text())
 		expect(text[1]).toBe(
 			'1 lead or request is on this pipeline. It will be removed from the pipeline but not deleted.',
 		)
-		expect(text[2]).toBe('This pipeline has 1 stage. All stage configuration will be lost.')
+		expect(text[2]).toBe(
+			'This pipeline has 1 stage. All stage configuration will be lost.',
+		)
 	})
 
 	it('passes confirm and cancel up', async () => {
 		const w = mountDialog({ pipeline: { title: 'X' } })
 		await w.find('.ok').trigger('click')
 		await w.find('.no').trigger('click')
-		expect([w.emitted('confirm')?.length, w.emitted('cancel')?.length]).toEqual([1, 1])
+		expect([w.emitted('confirm')?.length, w.emitted('cancel')?.length]).toEqual([
+			1, 1,
+		])
 	})
 })

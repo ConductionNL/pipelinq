@@ -26,17 +26,20 @@ describe('shipped locale files', () => {
 		}
 	})
 
-	it.each(locales)('%s has a .js beside its .json in the same layout', (locale) => {
-		const json = JSON.parse(
-			fs.readFileSync(path.join(L10N, `${locale}.json`), 'utf8'),
-		)
-		expect(typeof json.translations).toBe('object')
+	it.each(locales)(
+		'%s has a .js beside its .json in the same layout',
+		(locale) => {
+			const json = JSON.parse(
+				fs.readFileSync(path.join(L10N, `${locale}.json`), 'utf8'),
+			)
+			expect(typeof json.translations).toBe('object')
 
-		const js = fs.readFileSync(path.join(L10N, `${locale}.js`), 'utf8')
-		expect(js.startsWith('OC.L10N.register(')).toBe(true)
-		expect(js).toMatch(/"pipelinq"/)
-		expect(js).toMatch(/"nplurals=\d+; plural=[^"]+"\s*\)\s*$/)
-	})
+			const js = fs.readFileSync(path.join(L10N, `${locale}.js`), 'utf8')
+			expect(js.startsWith('OC.L10N.register(')).toBe(true)
+			expect(js).toMatch(/"pipelinq"/)
+			expect(js).toMatch(/"nplurals=\d+; plural=[^"]+"\s*\)\s*$/)
+		},
+	)
 
 	it('names no locale in the code that loads translations', () => {
 		const sources = [
