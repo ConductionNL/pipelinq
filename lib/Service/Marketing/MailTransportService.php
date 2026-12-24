@@ -42,6 +42,7 @@ use OCA\Pipelinq\Service\Marketing\Transport\MailAddressing;
 use OCA\Pipelinq\Service\Marketing\Transport\MailContent;
 use OCA\Pipelinq\Service\Marketing\Transport\RenderedMail;
 use OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher;
+use OCA\Pipelinq\Service\Marketing\Transport\TransportRow;
 use OCA\Pipelinq\Service\Support\CastSerialisedToArray;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
 use OCA\Pipelinq\Service\Support\ConfiguredMailTransportSchemaSlug;
@@ -135,6 +136,13 @@ class MailTransportService {
 	private DailySendCounter $dailySends;
 
 	/**
+	 * Builds the legacy transport row.
+	 *
+	 * @var TransportRow
+	 */
+	private TransportRow $rows;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container DI container.
@@ -158,6 +166,7 @@ class MailTransportService {
 	) {
 		$this->dispatcher = new TransportDispatcher(container: $container, mailer: $mailer, connectorRegister: $connectorRegister, logger: $logger);
 		$this->dailySends = new DailySendCounter();
+		$this->rows       = new TransportRow();
 	}//end __construct()
 
 	/**
@@ -188,7 +197,7 @@ class MailTransportService {
 
 		$legacySourceId = (string)($blast['connectorSourceId'] ?? '');
 		if ($transportId === '' && $legacySourceId !== '') {
-			return $this->legacyProviderTransport(connectorSourceId: $legacySourceId);
+			return $this->rows->legacyProvider(connectorSourceId: $legacySourceId);
 		}
 
 		return $this->loadDefaultTransport();
@@ -525,26 +534,6 @@ class MailTransportService {
 			return $html;
 		}
 	}//end injectTrackingLinks()
-
-	/**
-	 * A synthesised `provider`/`sendgrid` transport row reproducing the
-	 * pre-existing (pre-mailTransport) send path for a Blast that still
-	 * carries `connectorSourceId` directly.
-	 *
-	 * @param string $connectorSourceId The Blast's legacy `connectorSourceId`.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function legacyProviderTransport(string $connectorSourceId): array {
-		return [
-			'kind' => 'provider',
-			'provider' => 'sendgrid',
-			'connectorSourceId' => $connectorSourceId,
-			'dailyLimit' => 0,
-			'sentToday' => 0,
-			'active' => true,
-		];
-	}//end legacyProviderTransport()
 
 	/**
 	 * Load the `mailTransport` marked `default = true`.

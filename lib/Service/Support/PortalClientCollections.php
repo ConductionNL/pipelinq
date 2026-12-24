@@ -192,6 +192,9 @@ trait PortalClientCollections {
 		'reference',
 		'title',
 		'category',
+		// The kind of request (bug, storing, vraag, aanvraag: portal-request-types); a portal tabs the
+		// outages apart with it (board commonground/PtTickets 'Storingen en onderhoud').
+		'requestType',
 		'status',
 		'description',
 		'occurredAt',
@@ -201,6 +204,9 @@ trait PortalClientCollections {
 		'handlerName',
 		// The reporting contact's full name (client-request-reporter); the UUID in `contact` stays back.
 		'reporterName',
+		// "team" when the reporter is not a contact on file (client-request-reporter); a portal words
+		// such a ticket's line as "vraag van Team Communicatie" (board commonground/PtStart).
+		'reporterKind',
 		// How far the agreed term has run, as a summary only (client-request-agreement); slaStatus stays back.
 		'agreement',
 		// When the organisation first answered (client-request-first-response); a moment, no actor.
@@ -302,9 +308,10 @@ trait PortalClientCollections {
 			// 'Je team bij Conduction'). Account owner, lifecycle, segment,
 			// notes, churn risk and the other back-office fields stay
 			// server-side; `portalTeam` is written for the client on purpose.
-			// `website` is the client's own domain (board conduction/PtTeam
-			// 'Organisatie' card, Domein).
-			'fields' => ['name', 'address', 'email', 'website', 'portalTeam'],
+			// `website` is the client's own domain and `customerNumber` the
+			// number the supplier knows them by (board conduction/PtTeam
+			// 'Organisatie' card, Domein and Klantnummer).
+			'fields' => ['name', 'address', 'email', 'website', 'customerNumber', 'portalTeam'],
 		];
 	}//end clientOrganisationCollection()
 
