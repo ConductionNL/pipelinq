@@ -219,4 +219,33 @@ class ContractDocumentsTest extends TestCase {
 		$this->assertSame(['SLA'], array_column($provider->contractDocuments(contractId: 'con-9'), 'title'));
 		$this->assertSame([['con-9', true]], $calls);
 	}//end testTheContractsPageListsThePapersOfEveryContract()
+	/**
+	 * A dot-file keeps its whole name as title; a nameless file, one whose getters fail and an object that is no file are left out.
+	 *
+	 * @return void
+	 */
+	public function testOddFilesReadOrAreLeftOut(): void {
+		$failing = new class() {
+			/** @return int */
+			public function getId(): int {
+				throw new RuntimeException('gone');
+			}
+
+			/** @return string */
+			public function getMimetype(): string {
+				return 'text/plain';
+			}
+		};
+		$calls   = [];
+		$files   = [
+			$this->node(id: 31, name: '.env', mtime: 0),
+			$this->node(id: 32, name: '', mtime: 0),
+			$failing,
+			new \stdClass(),
+		];
+		$entries = (new ContractDocuments(container: $this->container(files: $files, calls: $calls)))->forContract(contractId: 'con-1');
+
+		$this->assertSame(['.env'], array_column($entries, 'title'));
+		$this->assertSame('Contracten', $entries[0]['group']);
+	}//end testOddFilesReadOrAreLeftOut()
 }//end class
