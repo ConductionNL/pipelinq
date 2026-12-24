@@ -19,7 +19,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * moment. An answer after the target's due moment meets nothing: the
  * evaluation that follows reports the target breached.
  *
- * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
  */
 trait MarksFirstResponseMet {
 	/**
@@ -48,7 +48,7 @@ trait MarksFirstResponseMet {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
 	 */
 	private function withFirstResponseMet(array $slaStatus, mixed $answered): array {
 		$answeredAt = self::firstResponseMoment(value: $answered);

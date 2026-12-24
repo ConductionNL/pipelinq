@@ -424,7 +424,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
 	 */
 	public function testAFirstAnswerInTimeMeetsTheFirstResponseTarget(): void {
 		$this->stored = self::answeredTicket(answered: '2026-12-02T11:30:00+00:00', targets: [
@@ -447,7 +447,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
 	 */
 	public function testALateFirstAnswerMeetsNothing(): void {
 		$this->stored = self::answeredTicket(answered: '2026-12-02T14:00:00+00:00', targets: [
@@ -466,7 +466,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
 	 */
 	public function testADecidedTargetAndAnUnansweredTicketStayAsTheyAre(): void {
 		$decided = [
