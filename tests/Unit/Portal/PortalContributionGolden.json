@@ -23,6 +23,7 @@
                     "reference",
                     "title",
                     "category",
+                    "requestType",
                     "status",
                     "description",
                     "occurredAt",
@@ -310,6 +311,7 @@
                     "address",
                     "email",
                     "website",
+                    "customerNumber",
                     "portalTeam"
                 ]
             },

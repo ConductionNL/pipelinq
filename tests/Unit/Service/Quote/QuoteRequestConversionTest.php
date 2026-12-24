@@ -36,6 +36,8 @@ use RuntimeException;
  * An accepted quote becomes a request.
  *
  * @covers \OCA\Pipelinq\Service\Quote\QuoteRequestConversion
+ * @uses   \OCA\Pipelinq\Service\Quote\QuoteLinesRead
+ * @uses   \OCA\Pipelinq\Util\StoredObjectData
  */
 final class QuoteRequestConversionTest extends TestCase {
 	/**
