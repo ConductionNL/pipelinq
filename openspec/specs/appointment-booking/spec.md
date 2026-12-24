@@ -110,6 +110,7 @@ regenerated on changes and expiring after 24 hours.
 **Feature tier**: V1
 
 #### Scenario: Cache is populated from availability computation
+@e2e exclude covered by AvailabilityServiceTest::testTheStoredCacheRecordHoldsTheFreeBlocksAndExpiresAfter24Hours (phpunit): computing resource res-sarah on 2026-06-01 saves one cache record with the day's freeBlocks and an expiresAt 86400 seconds after generatedAt.
 
 - **GIVEN** availability is computed for resource X on date Y
 - **WHEN** the computation completes

@@ -197,7 +197,11 @@ class SearchQueryDailyStore {
 			$value = $value->jsonSerialize();
 		}
 
-		return is_array($value) === true ? $value : null;
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		return $value;
 	}//end rowOf()
 
 	/**
