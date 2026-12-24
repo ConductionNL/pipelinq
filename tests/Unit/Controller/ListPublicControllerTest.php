@@ -177,6 +177,22 @@ class ListPublicControllerTest extends TestCase {
 	}//end testUnsubscribePageRendersAFormAndChangesNothing()
 
 	/**
+	 * The page's form offers the confirmation and the opt-out of every other list.
+	 *
+	 * @return void
+	 */
+	public function testUnsubscribePageFormCarriesTheConfirmationAndTheGlobalOptOut(): void {
+		$this->subscriptions->method('peekUnsubscribeToken')->willReturn(
+			['list' => ['id' => 'l1', 'name' => 'Nieuwsbrief', 'description' => ''], 'state' => 'confirmed']
+		);
+
+		$html = $this->makeController()->unsubscribePage(token: 'good')->render();
+
+		$this->assertStringContainsString('name="confirmed" value="1"', $html);
+		$this->assertStringContainsString('name="global" value="1"', $html);
+	}//end testUnsubscribePageFormCarriesTheConfirmationAndTheGlobalOptOut()
+
+	/**
 	 * A list name carrying markup is escaped, not rendered.
 	 *
 	 * The page is built in the controller rather than through a template, so

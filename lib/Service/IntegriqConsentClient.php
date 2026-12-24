@@ -477,36 +477,71 @@ class IntegriqConsentClient {
 	 * @return array{0:Event|null,1:string} The dispatched event, or null and why not.
 	 */
 	private function askChunk(ConsentQuestion $question, array $chunk): array {
-		$eventClass = $this->eventClass(relative: $this->decisionEvent);
-		if ($eventClass === null) {
-			return [null, 'integriq or its decision event is not installed'];
+		$event = $this->newDecisionEvent(question: $question, chunk: $chunk);
+		if (is_string($event) === true) {
+			return [null, $event];
 		}
 
 		try {
-			// The ninth argument, probe, is ignored by an integriq that predates it.
-			$ask = $question->ask;
-			$event = new $eventClass(
-				'pipelinq',
-				$ask->channel,
-				$ask->category,
-				$chunk,
-				$question->correlationId,
-				$this->baseUrl(),
-				$ask->requiresConsent,
-				$question->inReplyTo,
-				$question->probe
-			);
-			if (($event instanceof Event) === false) {
-				return [null, 'the decision event is not an event'];
-			}
-
 			$this->dispatcher->dispatchTyped($event);
+			return [$event, ''];
 		} catch (Throwable $e) {
 			return [null, 'the question failed: '.$e->getMessage()];
 		}
-
-		return [$event, ''];
 	}//end askChunk()
+
+	/**
+	 * Build the decision event for one chunk, or say why it cannot be built.
+	 *
+	 * @param ConsentQuestion                $question The question.
+	 * @param array<int,array<string,mixed>> $chunk    The recipients.
+	 *
+	 * @return Event|string The event, or why there is none.
+	 */
+	private function newDecisionEvent(ConsentQuestion $question, array $chunk): Event|string {
+		$eventClass = $this->eventClass(relative: $this->decisionEvent);
+		if ($eventClass === null) {
+			return 'integriq or its decision event is not installed';
+		}
+
+		try {
+			$event = new $eventClass(...$this->eventArguments(question: $question, chunk: $chunk));
+		} catch (Throwable $e) {
+			return 'the question failed: '.$e->getMessage();
+		}
+
+		if (($event instanceof Event) === false) {
+			return 'the decision event is not an event';
+		}
+
+		return $event;
+	}//end newDecisionEvent()
+
+	/**
+	 * The constructor arguments of the decision event, in the order integriq declares them.
+	 *
+	 * The ninth argument, probe, is ignored by an integriq that predates it.
+	 *
+	 * @param ConsentQuestion                $question The question.
+	 * @param array<int,array<string,mixed>> $chunk    The recipients.
+	 *
+	 * @return array<int, mixed> The arguments.
+	 */
+	private function eventArguments(ConsentQuestion $question, array $chunk): array {
+		$ask = $question->ask;
+
+		return [
+			'pipelinq',
+			$ask->channel,
+			$ask->category,
+			$chunk,
+			$question->correlationId,
+			$this->baseUrl(),
+			$ask->requiresConsent,
+			$question->inReplyTo,
+			$question->probe,
+		];
+	}//end eventArguments()
 
 	/**
 	 * Integriq's answer for one address, or null when it gave none or its `send` is not a boolean.

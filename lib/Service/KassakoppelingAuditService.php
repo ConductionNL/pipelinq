@@ -319,34 +319,33 @@ class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface 
 			entryData: $entry,
 			signature: (string)($entry['signature'] ?? '')
 		);
-
-		$previousHash = (string)($entry['previousHash'] ?? '');
-		$recomputedCurrent = $this->signature->generateHash(entryData: $entry, previousHash: $previousHash);
-		$storedCurrent = (string)($entry['currentHash'] ?? '');
-		$hashValid = $storedCurrent !== '' && hash_equals($recomputedCurrent, $storedCurrent);
+		$hashValid = $this->chainHashIsValid(entry: $entry);
 
 		$verified = ($signatureValid === true && $hashValid === true);
 		$entry['verified'] = $verified;
 		$entryId = (string)($entry['id'] ?? $entry['uuid'] ?? $id);
 		$persisted = $this->saveEntry(id: $entryId, object: $entry);
 
-		$this->logger->info(
-			'Pipelinq: kassakoppeling audit entry verified',
-			[
-				'id' => $entryId,
-				'verified' => $verified,
-				'signatureValid' => $signatureValid,
-				'hashValid' => $hashValid,
-			]
-		);
+		$result = ['verified' => $verified, 'signatureValid' => $signatureValid, 'hashValid' => $hashValid];
+		$this->logger->info('Pipelinq: kassakoppeling audit entry verified', ['id' => $entryId] + $result);
 
-		return [
-			'verified' => $verified,
-			'signatureValid' => $signatureValid,
-			'hashValid' => $hashValid,
-			'entry' => $persisted,
-		];
+		return $result + ['entry' => $persisted];
 	}//end verifyEntry()
+
+	/**
+	 * Whether the stored hash is the one recomputed from the entry and its previous link.
+	 *
+	 * @param array<string, mixed> $entry The audit entry.
+	 *
+	 * @return bool True when the stored hash is present and matches.
+	 */
+	private function chainHashIsValid(array $entry): bool {
+		$previousHash = (string)($entry['previousHash'] ?? '');
+		$recomputedCurrent = $this->signature->generateHash(entryData: $entry, previousHash: $previousHash);
+		$storedCurrent = (string)($entry['currentHash'] ?? '');
+
+		return $storedCurrent !== '' && hash_equals($recomputedCurrent, $storedCurrent);
+	}//end chainHashIsValid()
 
 	/**
 	 * Export a date-range slice of the audit log for the Belastingdienst.

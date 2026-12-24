@@ -345,39 +345,85 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-posts-are-ranked-by-engagement-rate-per-network
 	 */
 	public function rankRow(array $publication, array $followers): array {
+		$metrics = $this->metricsOf(publication: $publication);
+		$engagement = $this->engagementOf(metrics: $metrics);
+		$audience = (int)($followers[(string)($publication['accountId'] ?? '')] ?? 0);
+
+		return $this->identityOf(publication: $publication) + [
+			'metrics' => $metrics,
+			'engagement' => $engagement,
+			'followerCount' => $audience,
+			'engagementRate' => $this->rateOf(engagement: $engagement, audience: $audience),
+		];
+	}//end rankRow()
+
+	/**
+	 * The metrics of a publication, empty when the row carries none that are an array.
+	 *
+	 * @param array<string, mixed> $publication The publication row.
+	 *
+	 * @return array<string, mixed> The metrics.
+	 */
+	private function metricsOf(array $publication): array {
 		$metrics = ($publication['metrics'] ?? []);
 		if (is_array($metrics) === false) {
-			$metrics = [];
+			return [];
 		}
 
-		$engagement = (
+		return $metrics;
+	}//end metricsOf()
+
+	/**
+	 * The fields that say which post a ranking row is about.
+	 *
+	 * @param array<string, mixed> $publication The publication row.
+	 *
+	 * @return array<string, string> The identity fields.
+	 */
+	private function identityOf(array $publication): array {
+		return [
+			'publicationId' => $this->publications->idOf(publication: $publication),
+			'postId' => (string)($publication['postId'] ?? ''),
+			'accountId' => (string)($publication['accountId'] ?? ''),
+			'network' => (string)($publication['network'] ?? ''),
+			'url' => (string)($publication['url'] ?? ''),
+			'publishedAt' => (string)($publication['publishedAt'] ?? ''),
+		];
+	}//end identityOf()
+
+	/**
+	 * The engagement of one publication: likes, comments and shares.
+	 *
+	 * @param array<string, mixed> $metrics The publication's metrics.
+	 *
+	 * @return int The engagement.
+	 */
+	private function engagementOf(array $metrics): int {
+		return (
 			(int)($metrics['likes'] ?? 0)
 			+ (int)($metrics['comments'] ?? 0)
 			+ (int)($metrics['shares'] ?? 0)
 		);
-		$accountId = (string)($publication['accountId'] ?? '');
-		$audience = (int)($followers[$accountId] ?? 0);
+	}//end engagementOf()
 
-		// No followers recorded means no rate. Dividing anyway would produce an
-		// infinity that sorts to the top of every ranking it appears in.
-		$rate = null;
+	/**
+	 * The engagement rate over an audience, or null when no followers are recorded.
+	 *
+	 * No followers recorded means no rate. Dividing anyway would produce an
+	 * infinity that sorts to the top of every ranking it appears in.
+	 *
+	 * @param int $engagement The engagement.
+	 * @param int $audience   The follower count.
+	 *
+	 * @return float|null The rate.
+	 */
+	private function rateOf(int $engagement, int $audience): ?float {
 		if ($audience > 0) {
-			$rate = round(($engagement / $audience), 6);
+			return round(($engagement / $audience), 6);
 		}
 
-		return [
-			'publicationId' => $this->publications->idOf(publication: $publication),
-			'postId' => (string)($publication['postId'] ?? ''),
-			'accountId' => $accountId,
-			'network' => (string)($publication['network'] ?? ''),
-			'url' => (string)($publication['url'] ?? ''),
-			'publishedAt' => (string)($publication['publishedAt'] ?? ''),
-			'metrics' => $metrics,
-			'engagement' => $engagement,
-			'followerCount' => $audience,
-			'engagementRate' => $rate,
-		];
-	}//end rankRow()
+		return null;
+	}//end rateOf()
 
 	/**
 	 * Make one metered read through the broker.

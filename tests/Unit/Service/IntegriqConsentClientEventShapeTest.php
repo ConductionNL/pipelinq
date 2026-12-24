@@ -44,6 +44,9 @@ class IntegriqConsentClientEventShapeTest extends TestCase {
 				.'class HandledWithoutDecision extends \\OCP\\EventDispatcher\\Event {'
 				.' public function isHandled(): bool { return true; }'
 				.'}'
+				.'class ThrowingDecision extends \\OCP\\EventDispatcher\\Event {'
+				.' public function __construct() { throw new \\RuntimeException(\'boom\'); }'
+				.'}'
 			);
 		}
 	}//end setUpBeforeClass()
@@ -102,4 +105,53 @@ class IntegriqConsentClientEventShapeTest extends TestCase {
 		self::assertFalse($decision['send']);
 		self::assertSame(IntegriqConsentClient::CODE_UNAVAILABLE, $decision['code']);
 	}//end testHandledEventWithoutDecisionIsUnanswered()
+
+	/**
+	 * Why a decision event could not be asked, as the warning names it.
+	 *
+	 * @return array<string, array{string, string}> The decision event class and the reason.
+	 */
+	public static function unaskableDecisionEvents(): array {
+		return [
+			'not installed' => ['ShapeFixture\\DoesNotExist', 'integriq or its decision event is not installed'],
+			'not an event' => ['ShapeFixture\\NotAnEvent', 'the decision event is not an event'],
+			'cannot be built' => ['ShapeFixture\\ThrowingDecision', 'the question failed: boom'],
+		];
+	}//end unaskableDecisionEvents()
+
+	/**
+	 * A decision event that cannot be asked is not dispatched and leaves the recipient unanswered, with the reason.
+	 *
+	 * @param string $decisionEvent The decision event class, relative to integriq's namespace.
+	 * @param string $reason        The reason the warning gives.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider unaskableDecisionEvents
+	 */
+	public function testAnUnaskableDecisionEventLeavesTheRecipientUnansweredWithItsReason(string $decisionEvent, string $reason): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects($this->never())->method('dispatchTyped');
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->anything(),
+			$this->callback(static fn (array $context): bool => $context['why'] === $reason)
+		);
+
+		$client = new IntegriqConsentClient(
+			dispatcher: $dispatcher,
+			appConfig: $this->createMock(IAppConfig::class),
+			urlGenerator: $this->createMock(IURLGenerator::class),
+			logger: $logger,
+			decisionEvent: $decisionEvent
+		);
+
+		$decision = $client->decideOne(
+			ask: new ConsentAsk(channel: 'email', category: 'marketing', requiresConsent: true),
+			recipient: ['address' => 'a@example.nl']
+		);
+
+		self::assertFalse($decision['send']);
+	}//end testAnUnaskableDecisionEventLeavesTheRecipientUnansweredWithItsReason()
 }//end class
