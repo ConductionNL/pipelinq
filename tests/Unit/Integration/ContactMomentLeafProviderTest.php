@@ -173,6 +173,7 @@ class ContactMomentLeafProviderTest extends TestCase {
 		$this->assertSame('maria', $written['assignee'], 'The caller is stamped as the agent.');
 		$this->assertSame('inbound', $written['direction']);
 		$this->assertSame(TicketService::TYPE_CONTACTMOMENT, $written['ticketType']);
+		$this->assertSame(['cm-1', 'Gebeld over de aanvraag', 'inbound'], [$result['contactMoment']['id'], $result['contactMoment']['subject'], $result['contactMoment']['direction']], 'The saved entity is answered through its serialised payload.');
 	}//end testAHandlerLogsACallOnACase()
 
 	/**
