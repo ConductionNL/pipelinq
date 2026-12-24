@@ -556,7 +556,7 @@ class SetupController extends Controller {
 	/**
 	 * Record the seeded set, import the register's example records, and say what was seeded.
 	 *
-	 * @param array<string, mixed> $result The demo seed result (created and skipped counts per schema).
+	 * @param array{created: array<string, int>, skipped: array<string, int>} $result The demo seed result (counts per schema).
 	 *
 	 * @return string The message for the operator.
 	 */
