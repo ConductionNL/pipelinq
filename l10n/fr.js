@@ -1,6 +1,18 @@
 OC.L10N.register(
     "pipelinq",
     {
+        "Date field for the period": "Champ de date pour la période",
+        "None: the widget does not follow the period": "Aucun : le widget ne suit pas la période",
+        "Report a bug": "Signaler un bug",
+        "The administrator has not set a start date field.": "L'administrateur n'a pas défini de champ de date d'entrée.",
+        "Starts {weekday}": "Commence {weekday}",
+        "Selection": "Sélection",
+        "People by filter": "Personnes par filtre",
+        "New colleagues": "Nouveaux collègues",
+        "Started in the last (days, 1–90)": "Arrivés au cours des derniers (jours, 1–90)",
+        "Starts within (days, 0–30)": "Arrivent dans les prochains (jours, 0–30)",
+        "Must be between {min} and {max}": "Doit être compris entre {min} et {max}",
+        "__nextcloud-vue-l10n__": "1",
         "(no title)": "(sans titre)",
         "Accounts": "Comptes",
         "Active accounts": "Comptes actifs",
