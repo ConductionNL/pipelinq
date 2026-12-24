@@ -271,12 +271,7 @@ class ConnectorEgress implements ConnectorEgressInterface {
 		}
 
 		try {
-			$callLog = $callService->call(
-				source: $read->source,
-				endpoint: $read->endpoint,
-				method: $read->method,
-				config: $read->config,
-			);
+			$callLog = $this->callSource(callService: $callService, read: $read);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'ConnectorEgress.read: the call failed',
@@ -290,6 +285,23 @@ class ConnectorEgress implements ConnectorEgressInterface {
 
 		return $this->fromCallLog(callLog: $callLog, endpoint: $read->endpoint);
 	}//end readThrough()
+
+	/**
+	 * Make the call through OpenConnector's call service.
+	 *
+	 * @param object        $callService OpenConnector's call service.
+	 * @param ConnectorRead $read        The source, endpoint, method and configuration.
+	 *
+	 * @return mixed The call log entity or array.
+	 */
+	private function callSource(object $callService, ConnectorRead $read): mixed {
+		return $callService->call(
+			source: $read->source,
+			endpoint: $read->endpoint,
+			method: $read->method,
+			config: $read->config,
+		);
+	}//end callSource()
 
 	/**
 	 * Turn OpenConnector's call log into a result.
@@ -356,11 +368,7 @@ class ConnectorEgress implements ConnectorEgressInterface {
 		}
 
 		try {
-			$objectService = $this->container->get(self::OBJECT_SERVICE);
-			$source = $objectService->find(
-				id: $sourceId,
-				options: new ObjectFindOptions(register: $registerSlug, schema: self::SOURCE_SCHEMA)
-			);
+			$source = $this->findSource(sourceId: $sourceId, registerSlug: $registerSlug);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'ConnectorEgress.resolveSource: lookup failed',
@@ -375,6 +383,21 @@ class ConnectorEgress implements ConnectorEgressInterface {
 
 		return $source;
 	}//end resolveSource()
+
+	/**
+	 * Look the source object up in OpenRegister.
+	 *
+	 * @param string $sourceId     The source id.
+	 * @param string $registerSlug The register this instance carries the sources in.
+	 *
+	 * @return mixed The source, or whatever OpenRegister returned for it.
+	 */
+	private function findSource(string $sourceId, string $registerSlug): mixed {
+		return $this->container->get(self::OBJECT_SERVICE)->find(
+			id: $sourceId,
+			options: new ObjectFindOptions(register: $registerSlug, schema: self::SOURCE_SCHEMA)
+		);
+	}//end findSource()
 
 	/**
 	 * Resolve OpenConnector's call service.
