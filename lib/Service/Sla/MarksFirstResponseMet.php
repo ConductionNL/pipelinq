@@ -26,10 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Sla;
 
-use DateTimeImmutable;
-use DateTimeInterface;
-use Throwable;
-
 /**
  * The ticket's first answer (`firstResponseAt`, written once by
  * TicketFirstResponseListener) meets its `firstResponse` target at that
@@ -48,10 +44,10 @@ trait MarksFirstResponseMet {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
 	 */
 	private function withFirstResponseMet(array $slaStatus, mixed $answered): array {
-		$answeredAt = self::firstResponseMoment(value: $answered);
+		$answeredAt = self::firstResponseInstant(value: $answered);
 		if ($answeredAt === null || is_array($slaStatus['targets'] ?? null) === false) {
 			return $slaStatus;
 		}
@@ -59,7 +55,7 @@ trait MarksFirstResponseMet {
 		foreach ($slaStatus['targets'] as $idx => $target) {
 			if (self::answersInTime(target: (array) $target, answeredAt: $answeredAt) === true) {
 				$slaStatus['targets'][$idx]['status'] = 'met';
-				$slaStatus['targets'][$idx]['withAt'] = $answeredAt->format(DateTimeInterface::ATOM);
+				$slaStatus['targets'][$idx]['withAt'] = gmdate(DATE_ATOM, $answeredAt);
 			}
 		}
 
@@ -71,35 +67,40 @@ trait MarksFirstResponseMet {
 	 * due moment (if any) the answer did not pass.
 	 *
 	 * @param array<string, mixed> $target     One SLA target.
-	 * @param DateTimeImmutable    $answeredAt The first answer.
+	 * @param int                  $answeredAt The first answer, as a Unix time.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
 	 */
-	private static function answersInTime(array $target, DateTimeImmutable $answeredAt): bool {
+	private static function answersInTime(array $target, int $answeredAt): bool {
 		if (($target['kind'] ?? '') !== 'firstResponse' || in_array(($target['status'] ?? ''), ['met', 'breached'], true) === true) {
 			return false;
 		}
 
-		$due = self::firstResponseMoment(value: ($target['dueAt'] ?? null));
+		$due = self::firstResponseInstant(value: ($target['dueAt'] ?? null));
 		return $due === null || $answeredAt <= $due;
 	}//end answersInTime()
 
 	/**
-	 * An ISO 8601 moment, or null for anything else.
+	 * An ISO 8601 moment as a Unix time, or null for anything else.
 	 *
 	 * @param mixed $value The stored value.
 	 *
-	 * @return DateTimeImmutable|null
+	 * @return int|null
+	 *
+	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
 	 */
-	private static function firstResponseMoment(mixed $value): ?DateTimeImmutable {
+	private static function firstResponseInstant(mixed $value): ?int {
 		if (is_string($value) === false || trim($value) === '') {
 			return null;
 		}
 
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable) {
+		$instant = strtotime($value);
+		if ($instant === false) {
 			return null;
 		}
-	}//end firstResponseMoment()
+
+		return $instant;
+	}//end firstResponseInstant()
 }//end trait
