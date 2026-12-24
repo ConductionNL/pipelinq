@@ -167,8 +167,31 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 		$transaction = $this->loadTransactionWithLines(id: $transactionId);
 		$this->assertCanAccess(transaction: $transaction, userId: $userId);
 
+		[$prints, $mails] = $this->successfulLogs(transactionId: $transactionId);
+		$print = $this->newestLog(logs: $prints);
+		$mail  = $this->newestLog(logs: $mails);
+
+		return [
+			'printedAt' => (string)($print['printedAt'] ?? ''),
+			'printerDevice' => (string)($print['printerDevice'] ?? ''),
+			'printCount' => count($prints),
+			'emailedAt' => (string)($mail['printedAt'] ?? ''),
+			'emailRecipient' => (string)($mail['emailRecipient'] ?? ''),
+			'layout' => $this->layoutOf(transaction: $transaction),
+			'invoiceThreshold' => ReceiptService::INVOICE_THRESHOLD_EUR,
+		];
+	}//end receiptLog()
+
+	/**
+	 * The successful log entries of a transaction, split into prints and mails.
+	 *
+	 * @param string $transactionId The transaction UUID.
+	 *
+	 * @return array{0: list<array<string, mixed>>, 1: list<array<string, mixed>>} The prints, then the mails.
+	 */
+	private function successfulLogs(string $transactionId): array {
 		$prints = [];
-		$mails = [];
+		$mails  = [];
 		foreach ($this->loadLogs(transactionId: $transactionId) as $log) {
 			if ((string)($log['status'] ?? 'success') === 'failed') {
 				continue;
@@ -182,23 +205,23 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 			$prints[] = $log;
 		}
 
-		$print = $this->newestLog(logs: $prints);
-		$mail = $this->newestLog(logs: $mails);
-		$layout = 'receipt';
+		return [$prints, $mails];
+	}//end successfulLogs()
+
+	/**
+	 * Whether a sale prints as a receipt or an invoice.
+	 *
+	 * @param array<string, mixed> $transaction The transaction.
+	 *
+	 * @return string 'invoice' or 'receipt'.
+	 */
+	private function layoutOf(array $transaction): string {
 		if ($this->receiptService->isInvoiceTransaction(transaction: $transaction) === true) {
-			$layout = 'invoice';
+			return 'invoice';
 		}
 
-		return [
-			'printedAt' => (string)($print['printedAt'] ?? ''),
-			'printerDevice' => (string)($print['printerDevice'] ?? ''),
-			'printCount' => count($prints),
-			'emailedAt' => (string)($mail['printedAt'] ?? ''),
-			'emailRecipient' => (string)($mail['emailRecipient'] ?? ''),
-			'layout' => $layout,
-			'invoiceThreshold' => ReceiptService::INVOICE_THRESHOLD_EUR,
-		];
-	}//end receiptLog()
+		return 'receipt';
+	}//end layoutOf()
 
 	/**
 	 * The newest of some receipt log entries, by printedAt.
@@ -411,12 +434,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 		$transaction = $action->transaction;
 		$template = $action->template;
 		$bytes = $this->receiptService->renderEscPos(transaction: $transaction, template: $template);
-		$device = $this->appConfig->getValueString(AppIdentity::APP_ID, 'receipt_printer_host', '');
-		$port = $this->appConfig->getValueString(AppIdentity::APP_ID, 'receipt_printer_port', '9100');
-		$target = '';
-		if ($device !== '') {
-			$target = $device . ':' . $port;
-		}
+		$target = $this->printerTarget();
 
 		$logId = $this->writeLog(
 			action: $action,
@@ -436,6 +454,20 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 			'logId' => $logId,
 		];
 	}//end printFor()
+
+	/**
+	 * The configured receipt printer as host:port, or '' when none is set.
+	 *
+	 * @return string The printer target.
+	 */
+	private function printerTarget(): string {
+		$device = $this->appConfig->getValueString(AppIdentity::APP_ID, 'receipt_printer_host', '');
+		if ($device === '') {
+			return '';
+		}
+
+		return $device . ':' . $this->appConfig->getValueString(AppIdentity::APP_ID, 'receipt_printer_port', '9100');
+	}//end printerTarget()
 
 	/**
 	 * Resolve and validate the customer recipient for an email receipt.
@@ -540,13 +572,25 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 			return $transaction;
 		}
 
-		$number = $this->invoiceSequence->next();
-		$transaction['invoiceNumber'] = $number;
+		$transaction['invoiceNumber'] = $this->invoiceSequence->next();
+		$this->persistInvoiceNumber(transaction: $transaction, id: $id);
 
-		// Persist the allocated number on the transaction so reprints are stable.
+		return $transaction;
+	}//end ensureInvoiceNumber()
+
+	/**
+	 * Persist the allocated invoice number on the transaction so reprints are stable.
+	 *
+	 * A failure is logged, never thrown: the receipt still prints with the number.
+	 *
+	 * @param array<string, mixed> $transaction The transaction carrying its new invoiceNumber.
+	 * @param string               $id          The transaction UUID.
+	 *
+	 * @return void
+	 */
+	private function persistInvoiceNumber(array $transaction, string $id): void {
 		try {
 			[$register, $schema] = $this->resolveSchema(schemaKey: 'posTransaction_schema');
-			$id = (string)($transaction['id'] ?? $transaction['uuid'] ?? '');
 			// Never persist the embedded lines or @self envelope.
 			$persist = $transaction;
 			unset($persist['lines'], $persist['@self']);
@@ -560,9 +604,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 		} catch (\Throwable $e) {
 			$this->logger->error('Pipelinq: failed to persist invoice number', ['exception' => $e->getMessage()]);
 		}//end try
-
-		return $transaction;
-	}//end ensureInvoiceNumber()
+	}//end persistInvoiceNumber()
 
 	/**
 	 * Whether a given invoice number was previously issued by the server for
@@ -621,22 +663,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 * @spec openspec/specs/pos-receipt-engine/spec.md
 	 */
 	private function writeLog(ReceiptAction $action, array $fields): string {
-		$transaction = $action->transaction;
-		$template = $action->template;
-		$status = $fields['status'];
-		unset($fields['status']);
-		$log = array_merge(
-			[
-				'transaction' => (string)($transaction['id'] ?? $transaction['uuid'] ?? ''),
-				'template' => (string)($template['id'] ?? $template['uuid'] ?? ''),
-				'action' => $action->action,
-				'status' => $status,
-				'invoiceNumber' => (string)($transaction['invoiceNumber'] ?? ''),
-				'printedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			],
-			$fields,
-			['actor' => $action->userId]
-		);
+		$log = $this->logEntry(action: $action, fields: $fields);
 
 		try {
 			[$register, $schema] = $this->resolveSchema(schemaKey: 'receiptPrintLog_schema');
@@ -653,6 +680,34 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 			return '';
 		}//end try
 	}//end writeLog()
+
+	/**
+	 * The receiptPrintLog entry of an action: its own fields, the given ones, then the actor.
+	 *
+	 * @param ReceiptAction        $action The action.
+	 * @param array<string, mixed> $fields The status then the action-specific fields.
+	 *
+	 * @return array<string, mixed> The log entry.
+	 */
+	private function logEntry(ReceiptAction $action, array $fields): array {
+		$transaction = $action->transaction;
+		$template    = $action->template;
+		$status      = $fields['status'];
+		unset($fields['status']);
+
+		return array_merge(
+			[
+				'transaction' => (string)($transaction['id'] ?? $transaction['uuid'] ?? ''),
+				'template' => (string)($template['id'] ?? $template['uuid'] ?? ''),
+				'action' => $action->action,
+				'status' => $status,
+				'invoiceNumber' => (string)($transaction['invoiceNumber'] ?? ''),
+				'printedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			],
+			$fields,
+			['actor' => $action->userId]
+		);
+	}//end logEntry()
 
 	/**
 	 * Load a transaction (with its lines) scoped to this app's register.
