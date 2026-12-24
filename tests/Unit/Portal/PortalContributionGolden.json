@@ -882,37 +882,6 @@
                         "maxSizeMb": 20
                     }
                 },
-                "steps": [
-                    {
-                        "id": "details",
-                        "title": "Soort en details",
-                        "fields": [
-                            "requestType",
-                            "environment",
-                            "affectedApp",
-                            "topic",
-                            "appToInstall",
-                            "title",
-                            "description",
-                            "noticedAt",
-                            "impactScope",
-                            "desiredStart",
-                            "category"
-                        ]
-                    },
-                    {
-                        "id": "attachments",
-                        "title": "Bijlagen",
-                        "fields": [
-                            "attachmentIds"
-                        ]
-                    },
-                    {
-                        "id": "send",
-                        "title": "Verstuur",
-                        "review": true
-                    }
-                ],
                 "optionsProviders": {
                     "requestType": {
                         "type": "static",
@@ -1158,7 +1127,38 @@
                     }
                 },
                 "submitLabel": "Verzoek indienen",
-                "successMessage": "Je verzoek is ingediend"
+                "successMessage": "Je verzoek is ingediend",
+                "steps": [
+                    {
+                        "id": "details",
+                        "title": "Soort en details",
+                        "fields": [
+                            "requestType",
+                            "environment",
+                            "affectedApp",
+                            "topic",
+                            "appToInstall",
+                            "title",
+                            "description",
+                            "noticedAt",
+                            "impactScope",
+                            "desiredStart",
+                            "category"
+                        ]
+                    },
+                    {
+                        "id": "attachments",
+                        "title": "Bijlagen",
+                        "fields": [
+                            "attachmentIds"
+                        ]
+                    },
+                    {
+                        "id": "send",
+                        "title": "Verstuur",
+                        "review": true
+                    }
+                ]
             },
             {
                 "id": "replyToRequest",

@@ -62,9 +62,20 @@ final class PortalRequestSteps {
 	}//end attachmentsConfig()
 
 	/**
-	 * The steps: the kind and what it asks first, then attachments, then a
-	 * review titled Verstuur. Category is not on the board; it stays last in
-	 * the first step so a portal that still shows it keeps it.
+	 * The fields of the first step: the kind and what it asks, subject,
+	 * description and the PtTicketNew details. Category is not on the board;
+	 * it stays last so a portal that still shows it keeps it.
+	 *
+	 * @var array<int, string>
+	 */
+	public const DETAIL_FIELDS = [
+		'requestType', 'environment', 'affectedApp', 'topic', 'appToInstall',
+		'title', 'description', 'noticedAt', 'impactScope', 'desiredStart', 'category',
+	];
+
+	/**
+	 * The steps: the kind and its details, then attachments, then a review
+	 * titled Verstuur.
 	 *
 	 * @return array<int, array<string, mixed>> The steps, in order.
 	 *
@@ -72,33 +83,25 @@ final class PortalRequestSteps {
 	 */
 	public static function steps(): array {
 		return [
-			[
-				'id' => 'details',
-				'title' => 'Soort en details',
-				'fields' => [
-					'requestType',
-					'environment',
-					'affectedApp',
-					'topic',
-					'appToInstall',
-					'title',
-					'description',
-					'noticedAt',
-					'impactScope',
-					'desiredStart',
-					'category',
-				],
-			],
-			[
-				'id' => 'attachments',
-				'title' => 'Bijlagen',
-				'fields' => [self::ATTACHMENTS],
-			],
-			[
-				'id' => 'send',
-				'title' => 'Verstuur',
-				'review' => true,
-			],
+			['id' => 'details', 'title' => 'Soort en details', 'fields' => self::DETAIL_FIELDS],
+			['id' => 'attachments', 'title' => 'Bijlagen', 'fields' => [self::ATTACHMENTS]],
+			['id' => 'send', 'title' => 'Verstuur', 'review' => true],
 		];
 	}//end steps()
+
+	/**
+	 * The createRequest action with the attachments field and the steps.
+	 *
+	 * @param array<string, mixed> $action The action without them.
+	 *
+	 * @return array<string, mixed> The action.
+	 *
+	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
+	 */
+	public static function withSteps(array $action): array {
+		$action['fields'][] = self::ATTACHMENTS;
+		$action['fieldConfigs'][self::ATTACHMENTS] = self::attachmentsConfig();
+		$action['steps'] = self::steps();
+		return $action;
+	}//end withSteps()
 }//end class

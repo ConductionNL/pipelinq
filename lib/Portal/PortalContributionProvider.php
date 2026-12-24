@@ -389,7 +389,8 @@ class PortalContributionProvider {
 	 *  declaration builders over constants; there is nothing to inject.
 	 */
 	private function createRequestAction(): array {
-		return [
+		// Board conduction/PtTicketNew: attachments and the steps (PortalRequestSteps).
+		return PortalRequestSteps::withSteps(action: [
 			'id' => 'createRequest',
 			'type' => 'create',
 			'label' => 'Een verzoek indienen namens je organisatie',
@@ -414,7 +415,6 @@ class PortalContributionProvider {
 				'description',
 				'category',
 				...PortalRequestTypes::fields(),
-				PortalRequestSteps::ATTACHMENTS,
 			],
 			// Contribution-manifest-v3 form config. `fieldConfigs` may only
 			// describe whitelisted fields; the category dropdown is a
@@ -435,10 +435,7 @@ class PortalContributionProvider {
 				],
 				'category' => ['label' => 'Categorie'],
 				...PortalRequestTypes::fieldConfigs(),
-				PortalRequestSteps::ATTACHMENTS => PortalRequestSteps::attachmentsConfig(),
 			],
-			// Board conduction/PtTicketNew: kind and details, attachments, send.
-			'steps' => PortalRequestSteps::steps(),
 			'optionsProviders' => [
 				...PortalRequestTypes::optionsProviders(),
 				'category' => [
@@ -455,7 +452,7 @@ class PortalContributionProvider {
 			],
 			'submitLabel' => 'Verzoek indienen',
 			'successMessage' => 'Je verzoek is ingediend',
-		];
+		]);
 	}//end createRequestAction()
 
 	/**
