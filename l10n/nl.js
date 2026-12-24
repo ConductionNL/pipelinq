@@ -11605,7 +11605,11 @@ OC.L10N.register(
         "Reporter kind": "Soort melder",
         "Whether the reporter is a contact on file: 'team' when the ticket has no reporting contact but holds a reporter name, empty otherwise. Written by pipelinq on every save.": "Of de melder een bekend contact is: 'team' als het ticket geen meldend contact heeft maar wel een naam van de melder, anders leeg. Pipelinq schrijft dit bij elke opslag.",
         "Purchase order number": "Inkoopnummer",
-        "The purchase-order number (inkoopnummer) the client's procurement issued for this contract. Invoices under the contract quote it; empty when the client works without one. The client portal shows it among the contract facts (board commonground/PtInvoices).": "Het inkoopnummer dat de inkoop van de klant voor dit contract heeft afgegeven. Facturen onder het contract vermelden het; leeg als de klant zonder inkoopnummer werkt. Het klantportaal toont het bij de gegevens van het contract."
+        "The purchase-order number (inkoopnummer) the client's procurement issued for this contract. Invoices under the contract quote it; empty when the client works without one. The client portal shows it among the contract facts (board commonground/PtInvoices).": "Het inkoopnummer dat de inkoop van de klant voor dit contract heeft afgegeven. Facturen onder het contract vermelden het; leeg als de klant zonder inkoopnummer werkt. Het klantportaal toont het bij de gegevens van het contract.",
+        "Last attempt at": "Laatste poging op",
+        "Last attempt result": "Resultaat laatste poging",
+        "When the most recent callback attempt was logged.": "Wanneer de laatste terugbelpoging is vastgelegd.",
+        "The result of the most recent callback attempt, such as niet_bereikbaar.": "Het resultaat van de laatste terugbelpoging, zoals niet_bereikbaar."
     },
     "nplurals=2; plural=(n != 1);"
 )
