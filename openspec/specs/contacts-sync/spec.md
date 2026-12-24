@@ -120,6 +120,7 @@ Operations for contact synchronisation screens MUST read their inputs from the r
 **Feature tier**: V1
 
 #### Scenario: Results reflect live state
+@e2e exclude covered by tests/vitest/contactsSyncCard.spec.js 'follows the record: a cleared contactsUid reads Not in Contacts again' and "names the address book and today's change when the card exists" (vitest): the card reads its status from the record's contactsUid at call time (address book and last change from the server's answer) and turns from Synced with Contacts to Not in Contacts when the record's contactsUid is cleared.
 
 - GIVEN CRM data backing contact synchronisation screens
 - WHEN a documented operation runs
@@ -135,6 +136,7 @@ Operations for contact synchronisation screens MUST tolerate missing, empty, or 
 **Feature tier**: V1
 
 #### Scenario: Missing input does not crash the flow
+@e2e exclude covered by tests/vitest/contactsSyncCard.spec.js 'reads Not in Contacts when the status read fails, without throwing' and 'says so when there is no card, without asking the server' (vitest): a failing status read falls back to Not in Contacts with the update button still there, and a record without contactsUid reads Not in Contacts without a request; without the fallback the read rejects unhandled and the run fails.
 
 - GIVEN an operation for contact synchronisation screens is called with absent or invalid input
 - WHEN it executes
@@ -300,6 +302,7 @@ The system SHALL support syncing profile photos between Pipelinq and Nextcloud C
 - AND the Pipelinq UI MAY display the Nextcloud contact avatar using the Contacts API avatar endpoint
 
 #### Scenario: Write-back does not overwrite photos
+@e2e exclude covered by ContactVcardWriterServiceUpdateTest::testWriteBackKeepsTheCardsPhoto (phpunit): a person client's built properties carry no PHOTO, and the write-back updates FN on the linked card uid-5 while its existing PHOTO stays as it was.
 - GIVEN a Nextcloud contact has a PHOTO property set (either uploaded or from an external source)
 - WHEN Pipelinq triggers a write-back sync
 - THEN the system MUST NOT remove or overwrite the existing PHOTO property

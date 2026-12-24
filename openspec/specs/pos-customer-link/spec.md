@@ -91,6 +91,7 @@ The system SHALL store the selected customer on the transaction when it is saved
 **AND** the transaction response includes these fields
 
 #### Scenario: Transaction Without Customer (Cash/Card)
+@e2e exclude covered by PosTransactionServiceCoverageTest::testConfirmACardSaleWithoutACustomer (phpunit): confirming a card and a cash sale with customer null passes the on-account check, saves the sale without setting a customer and runs the confirm transition.
 
 **GIVEN** a cashier completes a checkout without selecting a customer  
 **WHEN** the transaction is saved  
@@ -233,6 +234,7 @@ The system SHALL offer an on-account tender that requires a customer.
 **Summary**: Transactions can be marked "op rekening" (on account); customer is required; tender type is tracked for AR integration.
 
 #### Scenario: On-Account Option in Tender Dropdown
+@e2e exclude covered by tests/vitest/posSaleBoardLook.spec.js 'offers on account beside cash and card, and shows the chosen one' (vitest): the mounted sale's tender select lists Cash, Card and On account (nl 'Op rekening'), shows Cash by default and On account once it is chosen.
 
 **GIVEN** the tender type dropdown is visible  
 **WHEN** the cashier opens the dropdown  
@@ -328,6 +330,7 @@ The customer search SHALL respect a person's privacy flag and audit each lookup.
 **BUT** a visual indicator appears next to the name (e.g., "🔒" icon or "Niet benaderen" tag)
 
 #### Scenario: Select Contact with Privacy Flag
+@e2e exclude covered by tests/vitest/posSaleBoardLook.spec.js 'cannot be ticked without a customer, nor for one who may not be contacted' and tests/vitest/posTransactionFormActions.spec.js 'takes the chosen customer, withdraws consent for one who may not be contacted, and loads their facts' (vitest): on the mounted sale a do-not-contact customer is linked (transaction.customer set) while the consent checkbox turns disabled and unticked, and selecting them raises the warning 'This customer does not wish to be contacted.' (nl 'Deze klant wil niet worden benaderd.').
 
 **GIVEN** a contact with a privacy flag is displayed  
 **WHEN** the cashier clicks to select it  
