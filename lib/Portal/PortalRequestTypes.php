@@ -82,6 +82,27 @@ final class PortalRequestTypes {
 	];
 
 	/**
+	 * The environment picker: the client's own environments from stackiq's
+	 * `clientEnvironments` collection, read through portaliq's subject-scoped
+	 * collection endpoint, so a client is only ever offered its own. The value
+	 * is the environment's id, the uuid the ticket's `environment` stores
+	 * (format uuid, hence no Anders or N.v.t. on this list: the field is
+	 * optional, so leaving it empty is the "not applicable" answer).
+	 *
+	 * @var array<string, string>
+	 *
+	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-the-environment-is-picked-from-the-clients-own-environments
+	 */
+	public const ENVIRONMENTS = [
+		'type' => 'collection',
+		'register' => 'stackiq',
+		'schema' => 'clientEnvironment',
+		'labelField' => 'host',
+		'valueField' => 'id',
+		'descriptionField' => 'packageName',
+	];
+
+	/**
 	 * The fields the createRequest action adds for the request types.
 	 *
 	 * @return array<int, string> The field names, in form order.
@@ -151,9 +172,11 @@ final class PortalRequestTypes {
 	}//end typesAsking()
 
 	/**
-	 * The static choice lists of the type fields, each ending with Anders and N.v.t.
+	 * The choice lists of the type fields: the per-type lists are static and
+	 * end with Anders and N.v.t.; the environment is picked from the client's
+	 * own stackiq environments (ENVIRONMENTS).
 	 *
-	 * @return array<string, array{type: string, options: array<int, array{value: string, label: string}>}> Per field its provider.
+	 * @return array<string, array<string, mixed>> Per field its provider.
 	 *
 	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
 	 */
@@ -165,6 +188,7 @@ final class PortalRequestTypes {
 
 		return [
 			'requestType' => self::provider(labels: self::TYPES),
+			'environment' => self::ENVIRONMENTS,
 			'affectedApp' => self::provider(labels: $apps + self::ESCAPES),
 			'topic' => self::provider(labels: self::TOPICS + self::ESCAPES),
 			'appToInstall' => self::provider(labels: $apps + self::ESCAPES),
