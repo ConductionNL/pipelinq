@@ -249,10 +249,7 @@ class MailTransportService {
 	 * @spec openspec/changes/marketing-mail-transports/specs/marketing-mail-transports/spec.md#requirement-a-transport-enforces-its-own-daily-send-limit
 	 */
 	public function sendOneDelivery(array $delivery, array $template, array $transport): bool {
-		$rolled = $this->dailySends->rolled(transport: $transport, today: gmdate('Y-m-d'), now: gmdate(self::ISO_UTC));
-		if ($rolled !== $transport && $this->persistTransport(transport: $rolled) === true) {
-			$transport = $rolled;
-		}
+		$transport = $this->rollTransport(transport: $transport);
 
 		if ($this->dailySends->isUnder(transport: $transport) === false) {
 			$this->logger->info(
@@ -278,6 +275,22 @@ class MailTransportService {
 		$this->persistTransport(transport: $this->dailySends->advanced(transport: $transport));
 		return true;
 	}//end sendOneDelivery()
+
+	/**
+	 * Roll the transport's daily counter over and persist it when the day changed.
+	 *
+	 * @param array<string, mixed> $transport The transport.
+	 *
+	 * @return array<string, mixed> The rolled transport, or the original when nothing changed or the save failed.
+	 */
+	private function rollTransport(array $transport): array {
+		$rolled = $this->dailySends->rolled(transport: $transport, today: gmdate('Y-m-d'), now: gmdate(self::ISO_UTC));
+		if ($rolled !== $transport && $this->persistTransport(transport: $rolled) === true) {
+			return $rolled;
+		}
+
+		return $transport;
+	}//end rollTransport()
 
 	/**
 	 * Build the transport-agnostic {@see RenderedMail} from a template + delivery.
