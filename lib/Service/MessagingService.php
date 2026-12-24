@@ -574,43 +574,53 @@ class MessagingService implements MessagingServiceInterface {
 	 * @return array<int, array<string, mixed>> Approved templates.
 	 */
 	private function approvedTemplates(): array {
-		$objectService = $this->objectService();
-		if ($objectService === null) {
-			return [];
-		}
+		return array_values(array_map(
+			function (mixed $row): array {
+				$arr = $this->toArray(value: $row);
+				return [
+					'id' => (string)($arr['uuid'] ?? ($arr['id'] ?? '')),
+					'externalId' => (string)($arr['externalId'] ?? ''),
+					'language' => (string)($arr['language'] ?? ''),
+					'body' => (string)($arr['body'] ?? ''),
+				];
+			},
+			[...$this->approvedTemplateRows()]
+		));
+	}//end approvedTemplates()
 
+	/**
+	 * The approved messageTemplate rows as the store returns them, none when the store is not there.
+	 *
+	 * @return iterable<int|string, mixed> The rows.
+	 */
+	private function approvedTemplateRows(): iterable {
+		$objectService = $this->objectService();
 		$register = $this->registerSlug();
-		if ($register === '') {
+		if ($objectService === null || $register === '') {
 			return [];
 		}
 
 		try {
-			$rows = $objectService->findAll(
-				config: [
-					'filters' => [
-						'status' => 'approved',
-						'register' => $register,
-						'schema' => $this->resolveSchemaSlug(key: 'messageTemplate_schema', default: 'messageTemplate'),
-					],
-				]
-			);
+			return ($objectService->findAll(config: ['filters' => $this->approvedTemplateFilters(register: $register)]) ?? []);
 		} catch (Throwable $e) {
 			return [];
 		}
+	}//end approvedTemplateRows()
 
-		$out = [];
-		foreach (($rows ?? []) as $row) {
-			$arr = $this->toArray(value: $row);
-			$out[] = [
-				'id' => (string)($arr['uuid'] ?? ($arr['id'] ?? '')),
-				'externalId' => (string)($arr['externalId'] ?? ''),
-				'language' => (string)($arr['language'] ?? ''),
-				'body' => (string)($arr['body'] ?? ''),
-			];
-		}
-
-		return $out;
-	}//end approvedTemplates()
+	/**
+	 * The filters that select the approved templates of a register.
+	 *
+	 * @param string $register The register slug.
+	 *
+	 * @return array<string, string> The filters.
+	 */
+	private function approvedTemplateFilters(string $register): array {
+		return [
+			'status' => 'approved',
+			'register' => $register,
+			'schema' => $this->resolveSchemaSlug(key: 'messageTemplate_schema', default: 'messageTemplate'),
+		];
+	}//end approvedTemplateFilters()
 
 	/**
 	 * Map a raw adapter outcome onto a client-safe envelope (no vendor text).
