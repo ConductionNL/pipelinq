@@ -1148,6 +1148,86 @@
                 "successMessage": "Je ticket staat op opgelost. Komt het terug? Reageer dan op het ticket."
             },
             {
+                "id": "approveRequest",
+                "label": "Akkoord geven",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/requests/approve",
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "ticket",
+                    "collection": "clientRequests"
+                },
+                "rowField": "request",
+                "rowWhen": {
+                    "field": "status",
+                    "in": [
+                        "awaiting_customer"
+                    ]
+                },
+                "scopeClaim": "clientId",
+                "fields": [
+                    "request"
+                ],
+                "requiredFields": [
+                    "request"
+                ],
+                "fieldConfigs": {
+                    "request": {
+                        "visible": false,
+                        "required": true
+                    }
+                },
+                "submitLabel": "Akkoord geven",
+                "successMessage": "Je akkoord staat in het ticket. We gaan verder."
+            },
+            {
+                "id": "answerRequest",
+                "label": "Reageren",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/requests/reply",
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "ticket",
+                    "collection": "clientRequests"
+                },
+                "rowField": "request",
+                "rowWhen": {
+                    "field": "status",
+                    "in": [
+                        "new",
+                        "in_progress",
+                        "awaiting_customer"
+                    ]
+                },
+                "scopeClaim": "clientId",
+                "fields": [
+                    "request",
+                    "description"
+                ],
+                "requiredFields": [
+                    "request",
+                    "description"
+                ],
+                "fieldConfigs": {
+                    "request": {
+                        "visible": false,
+                        "required": true
+                    },
+                    "description": {
+                        "label": "Je antwoord",
+                        "required": true,
+                        "size": "full"
+                    }
+                },
+                "files": {
+                    "field": "files",
+                    "max": 5,
+                    "label": "Bestand toevoegen"
+                },
+                "submitLabel": "Verstuur antwoord",
+                "successMessage": "Je antwoord is verstuurd."
+            },
+            {
                 "id": "createComplaint",
                 "type": "create",
                 "label": "Een klacht indienen namens je organisatie",
