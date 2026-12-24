@@ -363,6 +363,7 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('clientId', $inboxes[0]['scopeClaim']);
 		$this->assertSame(['ticketType' => 'interaction', 'channel' => 'portal'], $inboxes[0]['filter']);
 		$this->assertContains('replyToMessage', array_column($manifest['actions'], 'id'));
+		$this->assertContains('sendMessage', array_column($manifest['actions'], 'id'));
 	}//end testClientReadsAndAnswersItsPortalMessages()
 
 	/**
@@ -471,7 +472,7 @@ final class PortalContributionProviderTest extends TestCase {
 				}
 
 				$this->assertMatchesRegularExpression(
-					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/accept|messages/reply|requests/resolve)#',
+					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/accept|messages/reply|messages$|requests/resolve)#',
 					string: $action['endpoint']
 				);
 				$this->assertSame('POST', $action['method']);

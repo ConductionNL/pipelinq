@@ -1330,6 +1330,40 @@
                 "successMessage": "Je reactie is verstuurd."
             },
             {
+                "id": "sendMessage",
+                "label": "Nieuw bericht",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/messages",
+                "method": "POST",
+                "scopeClaim": "clientId",
+                "fields": [
+                    "subject",
+                    "text"
+                ],
+                "requiredFields": [
+                    "subject",
+                    "text"
+                ],
+                "fieldConfigs": {
+                    "subject": {
+                        "label": "Onderwerp",
+                        "required": true,
+                        "size": "large"
+                    },
+                    "text": {
+                        "label": "Je bericht",
+                        "required": true,
+                        "size": "full"
+                    }
+                },
+                "files": {
+                    "field": "files",
+                    "max": 5,
+                    "label": "Foto of bestand toevoegen"
+                },
+                "submitLabel": "Bericht versturen",
+                "successMessage": "Je bericht is verstuurd."
+            },
+            {
                 "id": "acceptQuote",
                 "label": "Akkoord geven",
                 "endpoint": "/index.php/apps/pipelinq/api/portal/quotes/accept",
