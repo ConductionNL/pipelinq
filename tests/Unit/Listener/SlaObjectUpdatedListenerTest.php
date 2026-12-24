@@ -481,5 +481,9 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 		$this->stored = self::answeredTicket(answered: null, targets: $open);
 		$this->reevaluateTicket($this->firstResponseListener());
 		$this->assertSame($open, $this->stored['slaStatus']['targets']);
+
+		$this->stored = self::answeredTicket(answered: 'not a moment', targets: $open);
+		$this->reevaluateTicket($this->firstResponseListener());
+		$this->assertSame($open, $this->stored['slaStatus']['targets'], 'an unreadable answer moment meets nothing');
 	}//end testADecidedTargetAndAnUnansweredTicketStayAsTheyAre()
 }//end class
