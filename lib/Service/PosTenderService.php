@@ -1119,26 +1119,8 @@ class PosTenderService implements PosTenderServiceInterface {
 			return 0;
 		}
 
-		[$register, $schema] = $this->config(schemaKey: 'posTender_schema');
-
-		try {
-			$results = $this->getObjectService()->findAll(
-				config: [
-					'filters' => ['tenderType' => $tenderTypeId],
-					'register' => $register,
-					'schema' => $schema,
-				]
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq POS tender: failed to count tenders for type',
-				['tenderTypeId' => $tenderTypeId, 'exception' => $e->getMessage()]
-			);
-			return 0;
-		}
-
 		$count = 0;
-		foreach ($this->resultRows(result: $results) as $row) {
+		foreach ($this->tenderRowsOfType(tenderTypeId: $tenderTypeId) as $row) {
 			if ((string)($row['tenderType'] ?? '') === $tenderTypeId) {
 				$count++;
 			}
@@ -1146,6 +1128,44 @@ class PosTenderService implements PosTenderServiceInterface {
 
 		return $count;
 	}//end countTendersForType()
+
+	/**
+	 * The tender rows that reference a tender type, none when the store cannot answer.
+	 *
+	 * @param string $tenderTypeId The tender type UUID.
+	 *
+	 * @return iterable<array<string, mixed>> The rows.
+	 */
+	private function tenderRowsOfType(string $tenderTypeId): iterable {
+		$query = $this->tenderQuery(tenderTypeId: $tenderTypeId);
+
+		try {
+			return $this->resultRows(result: $this->getObjectService()->findAll(config: $query));
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Pipelinq POS tender: failed to count tenders for type',
+				['tenderTypeId' => $tenderTypeId, 'exception' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end tenderRowsOfType()
+
+	/**
+	 * The store query for the tenders that reference a tender type.
+	 *
+	 * @param string $tenderTypeId The tender type UUID.
+	 *
+	 * @return array<string, mixed> The query.
+	 */
+	private function tenderQuery(string $tenderTypeId): array {
+		[$register, $schema] = $this->config(schemaKey: 'posTender_schema');
+
+		return [
+			'filters' => ['tenderType' => $tenderTypeId],
+			'register' => $register,
+			'schema' => $schema,
+		];
+	}//end tenderQuery()
 
 	// ---------------------------------------------------------------------
 	// Internals — OR ObjectService accessors.
