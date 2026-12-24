@@ -472,7 +472,7 @@ class WorklistService implements WorklistServiceInterface {
 			scope: (string)($view['scope'] ?? WorkScope::MINE),
 			member: (string)($view['member'] ?? '')
 		);
-		$rows  = $this->openWorkRows(assigneeFilters: $filters, done: ($view['done'] ?? false) === true);
+		$rows  = $this->openWorkRows(assigneeFilters: $filters, done: ($view['done'] ?? false) === true, lens: $list['lens']);
 		$items = (new WorkBuckets())->listed(rows: $rows, list: $list);
 
 		if (($view['clientNames'] ?? true) === false) {
@@ -487,8 +487,12 @@ class WorklistService implements WorklistServiceInterface {
 	 * follow-up tasks of every assignee filter, as work items before they are
 	 * sorted into a list.
 	 *
+	 * Only the kinds the lens keeps are read: a list narrowed to tickets
+	 * reads no leads, pipelines or tasks, as the lens would drop them anyway.
+	 *
 	 * @param array<int, array<string, string>> $assigneeFilters One `assignee` filter per user; an empty one for everyone.
 	 * @param bool                              $done            Keep finished work too.
+	 * @param string                            $lens            The lens (`tickets`, `leads`, `tasks`); '' or any other value reads every kind.
 	 *
 	 * @return array<int, array<string, mixed>> The items.
 	 *
@@ -496,29 +500,64 @@ class WorklistService implements WorklistServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the page's "Toon afgerond" switch.
 	 */
-	private function openWorkRows(array $assigneeFilters, bool $done): array {
-		$closedStages = $this->getClosedStageNames(
-			pipelines: $this->findObjects(schemaKey: 'pipeline_schema', query: ['filters' => [], 'limit' => self::PIPELINE_FETCH_LIMIT])
-		);
+	private function openWorkRows(array $assigneeFilters, bool $done, string $lens=''): array {
+		$buckets = new WorkBuckets();
+		$read    = [
+			'leads'   => $buckets->inLens(kind: 'lead', lens: $lens),
+			'tickets' => $buckets->inLens(kind: TicketService::TYPE_REQUEST, lens: $lens),
+			'tasks'   => $buckets->inLens(kind: 'task', lens: $lens),
+		];
+
+		$closedStages = [];
+		if ($read['leads'] === true) {
+			$closedStages = $this->getClosedStageNames(
+				pipelines: $this->findObjects(schemaKey: 'pipeline_schema', query: ['filters' => [], 'limit' => self::PIPELINE_FETCH_LIMIT])
+			);
+		}
 
 		$rows = [];
 		foreach ($assigneeFilters as $filter) {
-			$leads = $this->findObjects(schemaKey: 'lead_schema', query: ['filters' => $filter, 'limit' => self::LEAD_FETCH_LIMIT]);
-			foreach ($leads as $lead) {
-				if ($done === true || in_array((string)($lead['stage'] ?? ''), $closedStages, true) === false) {
-					$rows[] = $this->itemRow(record: $lead, shape: ['lead', 'LeadDetail']);
+			if ($read['leads'] === true) {
+				$rows = array_merge($rows, $this->leadRows(filter: $filter, closedStages: $closedStages, done: $done));
+			}
+
+			if ($read['tickets'] === true) {
+				foreach ($this->workTickets(filters: $filter, done: $done) as $ticket) {
+					$rows[] = $this->itemRow(record: $ticket['record'], shape: [$ticket['kind'], 'TicketDetail']);
 				}
 			}
 
-			foreach ($this->workTickets(filters: $filter, done: $done) as $ticket) {
-				$rows[] = $this->itemRow(record: $ticket['record'], shape: [$ticket['kind'], 'TicketDetail']);
+			if ($read['tasks'] === true) {
+				$rows = array_merge($rows, $this->taskRows(filter: $filter, done: $done));
 			}
-
-			$rows = array_merge($rows, $this->taskRows(filter: $filter, done: $done));
 		}
 
 		return $rows;
 	}//end openWorkRows()
+
+	/**
+	 * The leads of an assignee filter as work items: those not in a closed stage, or all with $done.
+	 *
+	 * @param array<string, string> $filter       The `assignee` filter; empty for everyone.
+	 * @param array<int, string>    $closedStages The names of the closed stages.
+	 * @param bool                  $done         Keep leads in a closed stage too.
+	 *
+	 * @return array<int, array<string, mixed>> The items.
+	 *
+	 * @throws RuntimeException When OpenRegister is unreachable.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the page's "Toon afgerond" switch.
+	 */
+	private function leadRows(array $filter, array $closedStages, bool $done): array {
+		$rows = [];
+		foreach ($this->findObjects(schemaKey: 'lead_schema', query: ['filters' => $filter, 'limit' => self::LEAD_FETCH_LIMIT]) as $lead) {
+			if ($done === true || in_array((string)($lead['stage'] ?? ''), $closedStages, true) === false) {
+				$rows[] = $this->itemRow(record: $lead, shape: ['lead', 'LeadDetail']);
+			}
+		}
+
+		return $rows;
+	}//end leadRows()
 
 	/**
 	 * The tickets of every work type matching a filter, open ones only unless $done.
@@ -618,7 +657,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
 	 */
 	public function summary(string $userId): string {
-		$items = $this->items(userId: $userId)['items'];
+		$items = $this->items(userId: $userId, view: ['clientNames' => false])['items'];
 		$counts = (new WorkBuckets())->countsByLens(items: $items);
 		$dueNow = count(array_filter($items, static fn (array $item): bool => $item['bucket'] === 'answer-today'));
 
