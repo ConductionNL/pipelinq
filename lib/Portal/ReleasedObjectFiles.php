@@ -73,7 +73,7 @@ final class ReleasedObjectFiles {
 	public function forObject(string $schema, string $objectId): array {
 		$entries = [];
 		foreach ($this->sharedFiles(objectId: $objectId) as $file) {
-			$entry = $this->entryOf(file: $file, schema: $schema, objectId: $objectId);
+			$entry = $this->entryOf(file: $file, owner: ['schema' => $schema, 'id' => $objectId]);
 			// A node without an id or a name is no file to offer.
 			if ($entry !== null && $entry['id'] !== '' && $entry['title'] !== '') {
 				$entries[] = $entry;
@@ -109,19 +109,18 @@ final class ReleasedObjectFiles {
 	 * One file as a documents entry; null for anything but a file node or
 	 * a node whose getters fail.
 	 *
-	 * @param mixed  $file     A node OpenRegister listed.
-	 * @param string $schema   The schema slug of the object.
-	 * @param string $objectId The object.
+	 * @param mixed                             $file  A node OpenRegister listed.
+	 * @param array{schema: string, id: string} $owner The object the file hangs on: its schema slug and id.
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private function entryOf(mixed $file, string $schema, string $objectId): ?array {
+	private function entryOf(mixed $file, array $owner): ?array {
 		if (is_object($file) === false || method_exists($file, 'getMimetype') === false) {
 			return null;
 		}
 
 		try {
-			$entry = $this->describe(file: $file, schema: $schema, objectId: $objectId);
+			$entry = $this->describe(file: $file, owner: $owner);
 		} catch (Throwable) {
 			return null;
 		}
@@ -133,13 +132,12 @@ final class ReleasedObjectFiles {
 	 * The entry of one file node, titled by its name without the extension
 	 * and dated by its last change.
 	 *
-	 * @param object $file     A file node.
-	 * @param string $schema   The schema slug of the object.
-	 * @param string $objectId The object.
+	 * @param object                            $file  A file node.
+	 * @param array{schema: string, id: string} $owner The object the file hangs on: its schema slug and id.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function describe(object $file, string $schema, string $objectId): array {
+	private function describe(object $file, array $owner): array {
 		$fileId = (string) $file->getId();
 
 		return [
@@ -147,7 +145,7 @@ final class ReleasedObjectFiles {
 			'title' => self::titleOf(name: (string) $file->getName()),
 			'kind' => 'document',
 			'date' => date('Y-m-d', (int) $file->getMTime()),
-			'file' => ['register' => self::REGISTER, 'schema' => $schema, 'id' => $objectId, 'fileId' => $fileId],
+			'file' => ['register' => self::REGISTER, 'schema' => $owner['schema'], 'id' => $owner['id'], 'fileId' => $fileId],
 			'mimeType' => (string) $file->getMimetype(),
 			'size' => (int) $file->getSize(),
 		];
