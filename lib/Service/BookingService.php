@@ -764,41 +764,16 @@ class BookingService implements BookingServiceInterface {
 	 */
 	public function cancelBooking(string $bookingId, string $reason, string $cancelledBy): void {
 		$booking = $this->loadBooking(bookingId: $bookingId);
-		$current = (string)($booking['status'] ?? '');
 
 		$isCustomerCancel = ($cancelledBy === (string)($booking['customerId'] ?? ''));
-		$targetStatus = 'cancelled-by-business';
-		if ($isCustomerCancel === true) {
-			$targetStatus = 'cancelled-by-customer';
-		}
-
-		$this->assertTransitionAllowed(from: $current, to: $targetStatus);
+		$targetStatus = $this->cancelStatus(isCustomerCancel: $isCustomerCancel);
+		$this->assertTransitionAllowed(from: (string)($booking['status'] ?? ''), to: $targetStatus);
 
 		$service = $this->loadServiceQuiet(serviceId: (string)($booking['serviceId'] ?? ''));
-		$shouldCharge = $this->shouldChargeCancellation(
-			booking: $booking,
-			service: $service,
-			isCustomerCancel: $isCustomerCancel
-		);
+		$shouldCharge = $this->shouldChargeCancellation(booking: $booking, service: $service, isCustomerCancel: $isCustomerCancel);
 		$chargeAmount = $this->cancellationChargeAmount(booking: $booking, service: $service);
 
-		$nowIso = $this->nowIso();
-		$booking['status'] = $targetStatus;
-		$booking['cancellationReason'] = $this->truncate(value: $reason, max: 1000);
-		$booking['cancelledAt'] = $nowIso;
-		$cancelActor = $cancelledBy;
-		if ($cancelActor === '') {
-			$cancelActor = self::ACTOR_SYSTEM;
-		}
-
-		$booking['cancelledBy'] = $cancelActor;
-		$booking['statusHistory'] = $this->appendHistory(
-			history: ($booking['statusHistory'] ?? []),
-			status: $targetStatus,
-			changedAt: $nowIso,
-			reason: $this->truncate(value: $reason, max: 1000)
-		);
-
+		$booking = $this->cancelled(booking: $booking, cancel: ['status' => $targetStatus, 'reason' => $reason, 'by' => $cancelledBy]);
 		$this->saveBooking(payload: $this->stripSelf(payload: $booking), uuid: $bookingId);
 		$this->invalidateAvailability(payload: $booking);
 
@@ -806,6 +781,62 @@ class BookingService implements BookingServiceInterface {
 			$this->chargeCancellationFee(bookingId: $bookingId, amount: $chargeAmount);
 		}
 	}//end cancelBooking()
+
+	/**
+	 * The cancelled status: by the customer when they cancel themselves, else by the business.
+	 *
+	 * @param bool $isCustomerCancel Whether the customer cancels.
+	 *
+	 * @return string
+	 */
+	private function cancelStatus(bool $isCustomerCancel): string {
+		if ($isCustomerCancel === true) {
+			return 'cancelled-by-customer';
+		}
+
+		return 'cancelled-by-business';
+	}//end cancelStatus()
+
+	/**
+	 * The booking marked cancelled: status, reason, moment, actor and a history entry.
+	 *
+	 * @param array<string, mixed>                              $booking The stored booking.
+	 * @param array{status: string, reason: string, by: string} $cancel  The cancellation.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function cancelled(array $booking, array $cancel): array {
+		$nowIso = $this->nowIso();
+		$reason = $this->truncate(value: $cancel['reason'], max: 1000);
+
+		$booking['status'] = $cancel['status'];
+		$booking['cancellationReason'] = $reason;
+		$booking['cancelledAt'] = $nowIso;
+		$booking['cancelledBy'] = $this->cancelActor(cancelledBy: $cancel['by']);
+		$booking['statusHistory'] = $this->appendHistory(
+			history: ($booking['statusHistory'] ?? []),
+			status: $cancel['status'],
+			changedAt: $nowIso,
+			reason: $reason
+		);
+
+		return $booking;
+	}//end cancelled()
+
+	/**
+	 * Who cancelled: the given actor, or the system when none is given.
+	 *
+	 * @param string $cancelledBy The cancelling user id, possibly empty.
+	 *
+	 * @return string
+	 */
+	private function cancelActor(string $cancelledBy): string {
+		if ($cancelledBy === '') {
+			return self::ACTOR_SYSTEM;
+		}
+
+		return $cancelledBy;
+	}//end cancelActor()
 
 	/**
 	 * Mark a booking as a no-show.

@@ -195,26 +195,51 @@ class WorklistController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-priority-and-pipeline-filters-req-mw-200
 	 */
 	private function fetchItems(IUser $user, string $bucket): array|JSONResponse {
-		$priority = (string)$this->request->getParam('priority', '');
-		$pipeline = (string)$this->request->getParam('pipeline', '');
+		$filters = [
+			'priority' => (string)$this->request->getParam('priority', ''),
+			'pipeline' => (string)$this->request->getParam('pipeline', ''),
+		];
 		try {
-			new WorkFilters(priorities: $priority, pipeline: $pipeline);
+			new WorkFilters(priorities: $filters['priority'], pipeline: $filters['pipeline']);
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(['message' => 'Invalid priority'], Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->worklistItems(user: $user, view: $this->worklistView(bucket: $bucket, filters: $filters));
+	}//end fetchItems()
+
+	/**
+	 * The worklist view the request asks for: bucket, lens, sort, done, scope and filters.
+	 *
+	 * @param string                                  $bucket  The bucket.
+	 * @param array{priority: string, pipeline: string} $filters The validated filters.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function worklistView(string $bucket, array $filters): array {
 		[$scope, $member] = $this->workScopeParams();
-		$view = [
+
+		return [
 			'bucket'   => $bucket,
 			'lens'     => (string)$this->request->getParam('lens', ''),
 			'sort'     => (string)$this->request->getParam('sort', 'deadline'),
 			'done'     => $this->doneParam(),
 			'scope'    => $scope,
 			'member'   => $member,
-			'priority' => $priority,
-			'pipeline' => $pipeline,
+			'priority' => $filters['priority'],
+			'pipeline' => $filters['pipeline'],
 		];
+	}//end worklistView()
 
+	/**
+	 * The user's worklist items for the view; 400 for a bad scope, 500 when the worklist fails.
+	 *
+	 * @param IUser                $user The user.
+	 * @param array<string, mixed> $view The view.
+	 *
+	 * @return array<mixed>|JSONResponse
+	 */
+	private function worklistItems(IUser $user, array $view): array|JSONResponse {
 		try {
 			return $this->worklistService->items(userId: $user->getUID(), view: $view);
 		} catch (\InvalidArgumentException $e) {
@@ -226,7 +251,7 @@ class WorklistController extends Controller {
 			);
 			return new JSONResponse(['message' => 'Worklist unavailable'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
-	}//end fetchItems()
+	}//end worklistItems()
 
 	/**
 	 * Whether finished work is asked for too (`?done=1` or `?done=true`).

@@ -166,31 +166,48 @@ class ProductCatalogController extends Controller {
 		// leaves the service's own clamp alone, where it still guards the
 		// prices it was written for.
 		if ($quantity < 0.0) {
-			return new JSONResponse(
-				['error' => 'quantity must not be negative'],
-				Http::STATUS_BAD_REQUEST
-			);
+			return new JSONResponse(['error' => 'quantity must not be negative'], Http::STATUS_BAD_REQUEST);
 		}
-		$variantSku = $this->optionalStringParam(name: 'variantSku');
 
+		return $this->priced(product: $product, quantity: $quantity);
+	}//end resolvePrice()
+
+	/**
+	 * The effective price of a quantity of the product, for the requested variant, client and currency.
+	 *
+	 * @param array<string, mixed> $product  The product.
+	 * @param float                $quantity The quantity, not negative.
+	 *
+	 * @return JSONResponse The price, or the refusal of a bad client parameter.
+	 */
+	private function priced(array $product, float $quantity): JSONResponse {
 		$client = $this->clientParam();
 		if ($client instanceof JSONResponse) {
 			return $client;
 		}
 
-		$currency = $this->optionalStringParam(name: 'currency');
+		$price = fn (): array => $this->effectivePrice(product: $product, terms: ['quantity' => $quantity, 'client' => $client]);
 
-		return $this->run(
-			action: fn (): array => $this->service->resolveEffectivePrice(
-				product: $product,
-				quantity: $quantity,
-				variantSku: $variantSku,
-				client: $client,
-				currency: $currency
-			),
-			label: 'resolvePrice'
+		return $this->run(action: $price, label: 'resolvePrice');
+	}//end priced()
+
+	/**
+	 * The service's effective price for the terms, with the requested variant and currency.
+	 *
+	 * @param array<string, mixed>                                     $product The product.
+	 * @param array{quantity: float, client: array<string, mixed>|null} $terms   The quantity and the client.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function effectivePrice(array $product, array $terms): array {
+		return $this->service->resolveEffectivePrice(
+			product: $product,
+			quantity: $terms['quantity'],
+			variantSku: $this->optionalStringParam(name: 'variantSku'),
+			client: $terms['client'],
+			currency: $this->optionalStringParam(name: 'currency')
 		);
-	}//end resolvePrice()
+	}//end effectivePrice()
 
 	/**
 	 * The product a price is resolved for.
