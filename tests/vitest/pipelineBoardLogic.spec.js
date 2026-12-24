@@ -193,10 +193,20 @@ describe('stages and items', () => {
 			{ id: 'r1', _schemaSlug: 'request', status: 'New', value: '999' },
 		]
 		const b = board({ selectedPipelineId: 'p1', items: mixed })
-		expect(b.getStageItems('New').map((i) => i.id).sort()).toEqual(['l1', 'r1'])
+		expect(
+			b
+				.getStageItems('New')
+				.map((i) => i.id)
+				.sort(),
+		).toEqual(['l1', 'r1'])
 		expect(b.getStageTotalValue('New')).toBe(40)
 		expect(b.getItemTotalsValue(mixed[1])).toBeNull()
-		expect(board({ selectedPipelineId: 'p1', items: [mixed[1]] }).getStageTotalValue('New')).toBe(0)
+		expect(
+			board({
+				selectedPipelineId: 'p1',
+				items: [mixed[1]],
+			}).getStageTotalValue('New'),
+		).toBe(0)
 	})
 
 	it('puts each item in the stage its own column names, and unstaged ones in the first open stage', () => {

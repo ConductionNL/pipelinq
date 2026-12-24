@@ -265,8 +265,16 @@ describe('PipelineFormDialog', () => {
 			id: 'p1',
 			title: 'Sales',
 			propertyMappings: [
-				{ schemaSlug: 'lead', columnProperty: 'stage', totalsProperty: 'value' },
-				{ schemaSlug: 'request', columnProperty: 'stage', totalsProperty: null },
+				{
+					schemaSlug: 'lead',
+					columnProperty: 'stage',
+					totalsProperty: 'value',
+				},
+				{
+					schemaSlug: 'request',
+					columnProperty: 'stage',
+					totalsProperty: null,
+				},
 			],
 			stages: [{ name: 'New', order: 0 }],
 		}
@@ -282,8 +290,16 @@ describe('PipelineFormDialog', () => {
 			id: 'p1',
 			title: 'Sales',
 			propertyMappings: [
-				{ schemaSlug: 'lead', columnProperty: 'stage', totalsProperty: 'value' },
-				{ schemaSlug: 'request', columnProperty: 'stage', totalsProperty: null },
+				{
+					schemaSlug: 'lead',
+					columnProperty: 'stage',
+					totalsProperty: 'value',
+				},
+				{
+					schemaSlug: 'request',
+					columnProperty: 'stage',
+					totalsProperty: null,
+				},
 			],
 			stages: [{ name: 'New', order: 0 }],
 		}

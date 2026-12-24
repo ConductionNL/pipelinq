@@ -87,7 +87,7 @@ describe('lead contact roles', () => {
 		])
 	})
 
-	it('lists a lead\'s three contacts with the decision maker first, each with a role badge', () => {
+	it("lists a lead's three contacts with the decision maker first, each with a role badge", () => {
 		const rows = [
 			{ id: 'maria', type: 'beinvloeder' },
 			{ id: 'pieter', type: 'gatekeeper' },
@@ -103,7 +103,7 @@ describe('lead contact roles', () => {
 			'utf8',
 		)
 		expect(view).toContain('v-for="role in sortedContactRoles"')
-		expect(view).toContain("getRoleLabel(role.type)")
+		expect(view).toContain('getRoleLabel(role.type)')
 	})
 
 	it('lists the decision maker first, then champion and gatekeeper', () => {

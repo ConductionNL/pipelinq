@@ -122,7 +122,9 @@ describe('describing pipelines', () => {
 
 	it('counts one stage in the singular and five in the plural', async () => {
 		const w = await mountManager([])
-		const stages = (count) => ({ stages: Array.from({ length: count }, () => ({})) })
+		const stages = (count) => ({
+			stages: Array.from({ length: count }, () => ({})),
+		})
 		expect([w.vm.stageCount(stages(1)), w.vm.stageCount(stages(5))]).toEqual([
 			'1 stage',
 			'5 stages',
