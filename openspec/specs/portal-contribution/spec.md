@@ -768,3 +768,61 @@ commonground/PtTickets "Storingen en onderhoud").
 - **GIVEN** a request ticket of `org-1` with `requestType` "storing"
 - **WHEN** a contact of `org-1` lists the organisation's tickets in the portal
 - **THEN** the row carries `requestType` "storing"
+
+### Requirement: A client opens the papers of its contract on the portal
+
+The `clientContracts` collection SHALL declare a `documents` provider `contractDocuments` that lists only the files on the opened contract that were released (shared) in OpenRegister, oldest first, each as `{id, title, kind, group, date, file, mimeType, size}`. `group` SHALL be the folder the paper belongs in by the words of its file name: `SLA`, `Privacy`, `Rapportages`, otherwise `Contracten`. A failed read SHALL list nothing. The organisation's `contracts` page SHALL end with a documents block over `clientContracts` with `eachRecord`, `together` and `groupBy: group`.
+
+#### Scenario: The released papers of a contract are listed by folder
+@e2e exclude covered by ContractDocumentsTest::testTheReleasedFilesReadAsEntriesOldestFirst (phpunit): only shared files of con-1 are asked; the signed contract, the SLA and the processing agreement read oldest first under Contracten, SLA and Privacy.
+
+- **GIVEN** a contract of organisation `org-1` with a released signed contract, SLA and processing agreement
+- **WHEN** a contact of `org-1` opens the Contracten page
+- **THEN** the three papers are listed oldest first under Contracten, SLA and Privacy
+
+#### Scenario: A paper's folder follows its name
+@e2e exclude covered by ContractDocumentsTest::testAPapersFolderFollowsItsTitle (phpunit): service-level-agreement reads SLA, DPA_signed Privacy, Maandrapportage Rapportages, Islands offerte Contracten.
+
+- **GIVEN** a released paper named "DPA_signed.pdf"
+- **WHEN** the contract's papers are listed
+- **THEN** the paper is in the Privacy folder
+
+#### Scenario: A failed read lists nothing
+@e2e exclude covered by ContractDocumentsTest::testAFailureAnswersNothing (phpunit): a throwing file service, a non-file node, no OpenRegister and an empty id all answer an empty list.
+
+- **GIVEN** OpenRegister cannot read the contract's folder
+- **WHEN** the contract's papers are listed
+- **THEN** no paper is listed
+
+#### Scenario: The contracts page lists every contract's papers
+@e2e exclude covered by ContractDocumentsTest::testTheContractsPageListsThePapersOfEveryContract (phpunit): clientContracts declares the contractDocuments provider and the contracts page ends with the documents block (eachRecord, together, groupBy group).
+
+- **GIVEN** the client audience's contribution
+- **WHEN** portaliq reads its collections and pages
+- **THEN** `clientContracts` declares the `contractDocuments` provider
+- **AND** the `contracts` page lists the papers of every contract in one card, headed by folder
+
+### Requirement: The first answer meets the SLA first-response target
+
+When a ticket holds `firstResponseAt`, every SLA re-evaluation of the ticket SHALL mark its `firstResponse` target met at that moment (`status` met, `withAt` the moment), unless the target was already breached at that moment. The target SHALL be judged at the answer's own moment, in the target's calendar, so an answer in time counts as met however late the evaluation runs, and a late answer stays breached. No other target SHALL be marked by the answer. A ticket without a readable `firstResponseAt` SHALL leave the target open.
+
+#### Scenario: An answer in time meets the target
+@e2e exclude covered by SlaObjectUpdatedListenerTest::testTheFirstAnswerMeetsTheFirstResponseTargetOnlyInTime (phpunit): a PT4H 24x7 target started 08:00 and answered 09:40 reads met with withAt 09:40, evaluated weeks later; the resolution target is not met.
+
+- **GIVEN** a request ticket whose first-response target of 4 hours started at 08:00
+- **WHEN** the organisation first answers at 09:40 and the ticket is re-evaluated later
+- **THEN** the first-response target is met at 09:40
+
+#### Scenario: A late answer stays breached
+@e2e exclude covered by SlaObjectUpdatedListenerTest::testTheFirstAnswerMeetsTheFirstResponseTargetOnlyInTime (phpunit): the same target answered at 13:00 reads breached.
+
+- **GIVEN** the same ticket answered first at 13:00
+- **WHEN** the ticket is re-evaluated
+- **THEN** the first-response target is breached, not met
+
+#### Scenario: No answer leaves the target open
+@e2e exclude covered by SlaObjectUpdatedListenerTest::testNoFirstAnswerLeavesTheTargetOpen (phpunit): no, an empty and an unreadable firstResponseAt leave the target not met and without withAt.
+
+- **GIVEN** a ticket without a first answer
+- **WHEN** the ticket is re-evaluated
+- **THEN** the first-response target is not met
