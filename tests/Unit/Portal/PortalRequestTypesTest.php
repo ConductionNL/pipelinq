@@ -96,4 +96,27 @@ class PortalRequestTypesTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'visibleWhen', array: $configs['environment']);
 		$this->assertArrayNotHasKey(key: 'visibleWhen', array: $configs['requestType']);
 	}//end testATypeFieldShowsOnlyForItsTypes()
+
+	/**
+	 * The environment is picked from the client's own stackiq environments,
+	 * by id (the uuid the ticket stores), labelled with the host.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-the-environment-is-picked-from-the-clients-own-environments
+	 */
+	public function testTheEnvironmentIsPickedFromTheClientsOwnEnvironments(): void {
+		$this->assertSame(
+			expected: [
+				'type' => 'collection',
+				'register' => 'stackiq',
+				'schema' => 'clientEnvironment',
+				'labelField' => 'host',
+				'valueField' => 'id',
+				'descriptionField' => 'packageName',
+			],
+			actual: PortalRequestTypes::optionsProviders()['environment']
+		);
+		$this->assertContains(needle: 'environment', haystack: PortalRequestTypes::fields());
+	}//end testTheEnvironmentIsPickedFromTheClientsOwnEnvironments()
 }//end class

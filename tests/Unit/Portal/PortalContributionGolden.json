@@ -827,6 +827,14 @@
                             }
                         ]
                     },
+                    "environment": {
+                        "type": "collection",
+                        "register": "stackiq",
+                        "schema": "clientEnvironment",
+                        "labelField": "host",
+                        "valueField": "id",
+                        "descriptionField": "packageName"
+                    },
                     "affectedApp": {
                         "type": "static",
                         "options": [
