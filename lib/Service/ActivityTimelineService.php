@@ -596,6 +596,11 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-every-entity-must-have-a-timeline-view
 	 */
 	public function resolveEntityQueryParams(string $entityType, string $entityId): array {
+		$links = [
+			'emailLink' => ['linkedEntityType' => $entityType, 'linkedEntityId' => $entityId],
+			'calendarLink' => ['linkedEntityType' => $entityType, 'linkedEntityId' => $entityId],
+		];
+
 		return match ($entityType) {
 			'client' => [
 				'interaction' => [
@@ -603,26 +608,15 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 					'client' => $entityId,
 				],
 				'task' => ['clientId' => $entityId],
-				'emailLink' => ['linkedEntityType' => 'client', 'linkedEntityId' => $entityId],
-				'calendarLink' => ['linkedEntityType' => 'client', 'linkedEntityId' => $entityId],
-			],
+			] + $links,
 			'request' => [
 				'interaction' => [
 					'ticketType' => TicketService::TYPE_CONTACTMOMENT,
 					'parentTicket' => $entityId,
 				],
 				'task' => ['requestId' => $entityId],
-				'emailLink' => ['linkedEntityType' => 'request', 'linkedEntityId' => $entityId],
-				'calendarLink' => ['linkedEntityType' => 'request', 'linkedEntityId' => $entityId],
-			],
-			'lead' => [
-				'emailLink' => ['linkedEntityType' => 'lead', 'linkedEntityId' => $entityId],
-				'calendarLink' => ['linkedEntityType' => 'lead', 'linkedEntityId' => $entityId],
-			],
-			'contact' => [
-				'emailLink' => ['linkedEntityType' => 'contact', 'linkedEntityId' => $entityId],
-				'calendarLink' => ['linkedEntityType' => 'contact', 'linkedEntityId' => $entityId],
-			],
+			] + $links,
+			'lead', 'contact' => $links,
 			default => [],
 		};// End match.
 	}//end resolveEntityQueryParams()
