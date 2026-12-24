@@ -659,17 +659,23 @@ class SubscriptionService implements SubscriptionServiceInterface {
 			return false;
 		}
 
-		$subscription['state'] = self::TRANSITION_TARGETS['unsubscribe'];
-		$subscription['unsubscribedAt'] = $this->nowIso();
-		$subscription['confirmTokenHash'] = '';
-		if ($reason !== '') {
-			$subscription['reason'] = $reason;
-		}
-
+		$subscription = $this->unsubscribed(subscription: $subscription, reason: $reason);
 		if ($this->save(payload: $subscription, id: $this->idOf(payload: $subscription)) === null) {
 			return false;
 		}
 
+		$this->recordWithdrawal(subscription: $subscription);
+		return true;
+	}//end closeSubscription()
+
+	/**
+	 * Record the unsubscribe as a consent withdrawal for the subscriber on this channel.
+	 *
+	 * @param array<string, mixed> $subscription The closed subscription.
+	 *
+	 * @return void
+	 */
+	private function recordWithdrawal(array $subscription): void {
 		$this->compliance->recordConsentWithdrawal(
 			contactId: $this->contactKeyFor(subscription: $subscription),
 			channel: self::CHANNEL,
@@ -677,9 +683,26 @@ class SubscriptionService implements SubscriptionServiceInterface {
 			sourceBlastId: null,
 			listId: (string)($subscription['listId'] ?? ''),
 		);
+	}//end recordWithdrawal()
 
-		return true;
-	}//end closeSubscription()
+	/**
+	 * The subscription moved to unsubscribed: the moment, the confirm token cleared, the reason when given.
+	 *
+	 * @param array<string, mixed> $subscription The stored subscription.
+	 * @param string               $reason       The reason, possibly empty.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function unsubscribed(array $subscription, string $reason): array {
+		$subscription['state'] = self::TRANSITION_TARGETS['unsubscribe'];
+		$subscription['unsubscribedAt'] = $this->nowIso();
+		$subscription['confirmTokenHash'] = '';
+		if ($reason !== '') {
+			$subscription['reason'] = $reason;
+		}
+
+		return $subscription;
+	}//end unsubscribed()
 
 	/**
 	 * Resolve the subscription an unsubscribe token points at.
