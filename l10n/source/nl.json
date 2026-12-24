@@ -12043,6 +12043,7 @@
         "Purchase order number": "Inkoopnummer",
         "The purchase-order number (inkoopnummer) the client's procurement issued for this contract. Invoices under the contract quote it; empty when the client works without one. The client portal shows it among the contract facts (board commonground/PtInvoices).": "Het inkoopnummer dat de inkoop van de klant voor dit contract heeft afgegeven. Facturen onder het contract vermelden het; leeg als de klant zonder inkoopnummer werkt. Het klantportaal toont het bij de gegevens van het contract.",
         "Callback overdue: %1$s (deadline: %2$s)": "Terugbelverzoek te laat: %1$s (deadline: %2$s)",
-        "Callback overdue: {title}": "Terugbelverzoek te laat: {title}"
+        "Callback overdue: {title}": "Terugbelverzoek te laat: {title}",
+        "The card in Contacts is up to date.": "De kaart in Contacten is bijgewerkt."
     }
 }

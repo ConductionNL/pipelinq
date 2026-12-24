@@ -329,6 +329,7 @@ The system MUST handle sync failures gracefully without interrupting the user's 
 Users MUST be able to manually trigger a sync operation for any client or contact, independent of the save flow.
 
 #### Scenario: Re-sync button on linked entity
+@e2e exclude covered by tests/vitest/contactsSyncCard.spec.js 'writes the record to its card with Update in Contacts' (vitest) and ContactVcardWriterServiceUpdateTest::testEditUpdatesTheExistingCard (phpunit): Update in Contacts on a linked record calls the write-back for it and says 'The card in Contacts is up to date.', the write-back updates the existing card in place with the record's values, and a write that does not complete is reported by contactSyncApi.writeBack's error message.
 - GIVEN a client or contact has a `contactsUid` (is linked)
 - WHEN the user clicks a "Re-sync" or "Update in Contacts" button
 - THEN the system MUST call `/api/contacts-sync/write-back` with the current object data

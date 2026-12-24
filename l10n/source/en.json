@@ -12042,6 +12042,7 @@
         "Purchase order number": "Purchase order number",
         "The purchase-order number (inkoopnummer) the client's procurement issued for this contract. Invoices under the contract quote it; empty when the client works without one. The client portal shows it among the contract facts (board commonground/PtInvoices).": "The purchase-order number (inkoopnummer) the client's procurement issued for this contract. Invoices under the contract quote it; empty when the client works without one. The client portal shows it among the contract facts (board commonground/PtInvoices).",
         "Callback overdue: %1$s (deadline: %2$s)": "Callback overdue: %1$s (deadline: %2$s)",
-        "Callback overdue: {title}": "Callback overdue: {title}"
+        "Callback overdue: {title}": "Callback overdue: {title}",
+        "The card in Contacts is up to date.": "The card in Contacts is up to date."
     }
 }

@@ -39,6 +39,7 @@
 
 <script>
 import { CnStatusBadge } from '@conduction/nextcloud-vue'
+import { showSuccess } from '@nextcloud/dialogs'
 import { getLanguage } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import Refresh from 'vue-material-design-icons/Refresh.vue'
@@ -122,7 +123,8 @@ export default {
 		},
 
 		/**
-		 * Write the record to its card, then read the status again. A record
+		 * Write the record to its card, say so, then read the status again. A
+		 * failed write is reported by writeBack itself. A record
 		 * that had no card gets one here, so the status is read by the uid the
 		 * write answers, not the record's empty one.
 		 *
@@ -132,6 +134,11 @@ export default {
 			this.writing = true
 			try {
 				const uid = await writeBack(this.entityType, this.entityId)
+				if (uid) {
+					showSuccess(
+						this.t('pipelinq', 'The card in Contacts is up to date.'),
+					)
+				}
 				await this.load(uid || this.contactsUid)
 			} finally {
 				this.writing = false

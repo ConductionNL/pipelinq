@@ -37,6 +37,8 @@ vi.mock('@nextcloud/vue', () => ({
 	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<span />' },
 }))
+const dialogs = vi.hoisted(() => ({ showSuccess: vi.fn() }))
+vi.mock('@nextcloud/dialogs', () => dialogs)
 const api = vi.hoisted(() => ({
 	cardStatus: vi.fn(),
 	writeBack: vi.fn(async () => 'u-1'),
@@ -94,6 +96,9 @@ describe('the Nextcloud Contacten card', () => {
 		await wrapper.find('[data-testid="contacts-sync-update"]').trigger('click')
 		await flushPromises()
 		expect(api.writeBack).toHaveBeenCalledWith('contact', 'c-1')
+		expect(dialogs.showSuccess).toHaveBeenCalledWith(
+			'The card in Contacts is up to date.',
+		)
 		expect(wrapper.find('[data-testid="contacts-sync-line"]').text()).toBe(
 			'Card in the address book Pipelinq CRM.',
 		)
