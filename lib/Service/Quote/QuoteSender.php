@@ -154,23 +154,54 @@ class QuoteSender {
 		);
 
 		$this->deliver(quote: $quote, recipient: $recipient);
+
+		return self::summary(
+			quote: $quote,
+			priced: ['totals' => $totals, 'recipient' => $recipient],
+			contactMomentId: $this->logSent(quote: $quote, target: $parties + ['leadId' => $leadId], recipient: $recipient)
+		);
+	}//end send()
+
+	/**
+	 * Log the sent quote as a contact moment.
+	 *
+	 * @param SentQuote            $quote     The quote that went out.
+	 * @param array<string, mixed> $target    The lead's parties and the lead id.
+	 * @param array<string, mixed> $recipient The recipient.
+	 *
+	 * @return string|null The id the contact moment was logged under.
+	 */
+	private function logSent(SentQuote $quote, array $target, array $recipient): ?string {
 		$payload = $this->contactMomentPayload(
-			target: $parties + ['leadId' => $leadId],
+			target: $target,
 			quote: $quote,
 			recipient: $recipient,
 			occurredAt: new DateTimeImmutable()
 		);
 
+		return $this->log(payload: $payload, number: $quote->number);
+	}//end logSent()
+
+	/**
+	 * What send() answers: the quote's number, totals, recipient, stored copy and the contact moment.
+	 *
+	 * @param SentQuote            $quote           The quote that went out.
+	 * @param array<string, mixed> $priced          The `totals` and the `recipient`.
+	 * @param string|null          $contactMomentId The id the contact moment was logged under.
+	 *
+	 * @return array<string, mixed> The summary.
+	 */
+	private static function summary(SentQuote $quote, array $priced, ?string $contactMomentId): array {
 		return [
 			'number'          => $quote->number,
 			'validUntil'      => $quote->validUntil,
-			'totals'          => $totals,
-			'recipient'       => $recipient,
+			'totals'          => $priced['totals'],
+			'recipient'       => $priced['recipient'],
 			'fileId'          => $quote->fileId,
 			'path'            => $quote->path,
-			'contactMomentId' => $this->log(payload: $payload, number: $quote->number),
+			'contactMomentId' => $contactMomentId,
 		];
-	}//end send()
+	}//end summary()
 
 	/**
 	 * The address a quote goes to, or a refusal that tells the user what to add.
@@ -438,18 +469,7 @@ class QuoteSender {
 		$data = new QuoteDocumentData();
 
 		return [
-			'quote'           => [
-				'number'     => $number,
-				'title'      => (string) ($document['title'] ?? ''),
-				'version'    => (int) ($document['version'] ?? 1),
-				'adviser'    => (string) ($document['adviser'] ?? ''),
-				'date'       => (new DateTimeImmutable())->format('Y-m-d'),
-				'validUntil' => $validUntil,
-				'recipient'  => $recipient + [
-					'salutationName' => (string) ($document['salutationName'] ?? ''),
-					'address'        => (array) ($document['address'] ?? []),
-				],
-			],
+			'quote'           => self::quoteBlock(head: ['number' => $number, 'validUntil' => $validUntil], recipient: $recipient, document: $document),
 			'totals'          => $data->labelledTotals(totals: $totals),
 			'lines'           => $data->describedLines(lines: $lines),
 			'instalments'     => (new PaymentInstalments())->parse(term: $term, total: (float) ($totals['totalInclVat'] ?? 0)),
@@ -457,6 +477,30 @@ class QuoteSender {
 			'sender'          => (array) ($document['sender'] ?? []),
 		];
 	}//end templateData()
+
+	/**
+	 * The `quote` block of the template data: number, title, version, adviser, dates and the recipient.
+	 *
+	 * @param array<string, string> $head      The `number` and `validUntil`.
+	 * @param array<string, mixed>  $recipient The recipient.
+	 * @param array<string, mixed>  $document  The document metadata (see document()).
+	 *
+	 * @return array<string, mixed> The block.
+	 */
+	private static function quoteBlock(array $head, array $recipient, array $document): array {
+		return [
+			'number'     => $head['number'],
+			'title'      => (string) ($document['title'] ?? ''),
+			'version'    => (int) ($document['version'] ?? 1),
+			'adviser'    => (string) ($document['adviser'] ?? ''),
+			'date'       => (new DateTimeImmutable())->format('Y-m-d'),
+			'validUntil' => $head['validUntil'],
+			'recipient'  => $recipient + [
+				'salutationName' => (string) ($document['salutationName'] ?? ''),
+				'address'        => (array) ($document['address'] ?? []),
+			],
+		];
+	}//end quoteBlock()
 
 	/**
 	 * The quote's metadata, the recipient's salutation name and address, and the sender.
@@ -569,12 +613,7 @@ class QuoteSender {
 				]
 			);
 		} catch (RuntimeException $e) {
-			throw new QuoteRefusedException(
-				message: $this->l10n->t('filinq could not make the quote.'),
-				status: Http::STATUS_BAD_GATEWAY,
-				details: ['reason' => $e->getMessage()],
-				previous: $e
-			);
+			throw $this->renderRefused(error: $e);
 		}
 
 		return new SentQuote(
@@ -587,6 +626,22 @@ class QuoteSender {
 			path: $letter['path']
 		);
 	}//end render()
+
+	/**
+	 * The refusal for a quote filinq could not render.
+	 *
+	 * @param RuntimeException $error What filinq threw.
+	 *
+	 * @return QuoteRefusedException The refusal, carrying the reason.
+	 */
+	private function renderRefused(RuntimeException $error): QuoteRefusedException {
+		return new QuoteRefusedException(
+			message: $this->l10n->t('filinq could not make the quote.'),
+			status: Http::STATUS_BAD_GATEWAY,
+			details: ['reason' => $error->getMessage()],
+			previous: $error
+		);
+	}//end renderRefused()
 
 	/**
 	 * The lead's contact and client, each read as the caller; one that cannot be read is null.

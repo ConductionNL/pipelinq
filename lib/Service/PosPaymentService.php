@@ -1623,25 +1623,37 @@ class PosPaymentService implements PosPaymentServiceInterface {
 			return $current;
 		}
 
+		$saved = $this->persistTransaction(current: $current, id: $id, target: new ObjectFindTarget(register: $register, schema: $schema));
+
+		return ($saved ?? $current);
+	}//end saveTransaction()
+
+	/**
+	 * Write a transaction to OpenRegister; null (after a warning) when the write fails.
+	 *
+	 * @param array<string, mixed> $current The transaction as it should be stored.
+	 * @param string               $id      The transaction uuid.
+	 * @param ObjectFindTarget     $target  The register and schema it goes into.
+	 *
+	 * @return array<string, mixed>|null The saved transaction, or the given one when OpenRegister answers nothing; null on failure.
+	 */
+	private function persistTransaction(array $current, string $id, ObjectFindTarget $target): ?array {
 		try {
 			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
 			$saved = $objectService->saveObject(
 				object: $current,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $id
-				)
+				options: new ObjectSaveOptions(target: $target, uuid: $id)
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Pipelinq POS payment: saveTransaction failed',
 				['transactionId' => $id]
 			);
-			return $current;
+			return null;
 		}
 
 		return ($this->toArray(object: $saved) ?? $current);
-	}//end saveTransaction()
+	}//end persistTransaction()
 
 	/**
 	 * Pipelinq register id (from app config).

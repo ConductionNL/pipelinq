@@ -93,13 +93,26 @@ class ForecastRollupService {
 			$dealIds[] = $this->dealId(deal: $deal);
 		}
 
+		return self::rollup(totals: $totals, dealIds: $dealIds, reporting: ['currency' => $currency, 'rates' => $rates]);
+	}//end bucketDeals()
+
+	/**
+	 * The bucketed result: rounded totals, the ids of the deals counted, and the currency with the rates used.
+	 *
+	 * @param array<string, float> $totals    The summed amounts.
+	 * @param array<int, string>   $dealIds   The ids of the deals counted ('' for a deal without one).
+	 * @param array<string, mixed> $reporting The reporting `currency` and the `rates` used.
+	 *
+	 * @return array<string, mixed> The result.
+	 */
+	private static function rollup(array $totals, array $dealIds, array $reporting): array {
 		return [
 			'totals' => self::rounded(totals: $totals),
 			'deal_ids' => array_values(array_filter($dealIds, static fn (string $id): bool => $id !== '')),
-			'currency' => $currency,
-			'rates' => $rates,
+			'currency' => $reporting['currency'],
+			'rates' => $reporting['rates'],
 		];
-	}//end bucketDeals()
+	}//end rollup()
 
 	/**
 	 * The four amounts rounded to cents.

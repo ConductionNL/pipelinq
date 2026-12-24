@@ -262,6 +262,13 @@ class ShillinqInvoiceReaderTest extends TestCase {
 		$registers = new class {
 
 			/**
+			 * The access flags the register was read with.
+			 *
+			 * @var array<int, bool>
+			 */
+			public array $flags = [];
+
+			/**
 			 * @param int|string $id            The id or slug.
 			 * @param bool       $_rbac         Access flag.
 			 * @param bool       $_multitenancy Access flag.
@@ -269,6 +276,7 @@ class ShillinqInvoiceReaderTest extends TestCase {
 			 * @return object The register.
 			 */
 			public function find(int|string $id, bool $_rbac = true, bool $_multitenancy = true): object {
+				$this->flags = [$_rbac, $_multitenancy];
 				return new class {
 
 					/**
@@ -320,6 +328,7 @@ class ShillinqInvoiceReaderTest extends TestCase {
 		$this->assertSame(expected: 'read', actual: $handler->asked->action);
 		$this->assertNull(actual: $handler->asked->userId);
 		$this->assertNull(actual: $handler->asked->object);
+		$this->assertSame(expected: [false, false], actual: $registers->flags);
 	}//end testTheReadRightIsAskedAsAPermissionAskWhenTheHandlerTakesOne()
 	/**
 	 * Without shillinq's application class the real probe answers no, and nothing is read.
