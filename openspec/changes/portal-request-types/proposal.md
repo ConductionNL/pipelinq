@@ -13,5 +13,5 @@ Ruben's review of Mijn Conduction (22 Dec 2026, item 4): a client who files a ti
 ## Not in this change
 
 - Showing only the fields of the chosen type: portaliq's action form has no per-field condition yet (its intake forms do, `visibleWhen`). Follow-up in portaliq.
-- An app list from the chosen environment's apps: needs a dependent options provider in portaliq that can also offer Anders and N.v.t. (The environment picker itself is in this change, task 2.2.)
+- A live environment picker from stackiq clientEnvironments and an app list from that environment's apps: needs a collection provider that can also offer Anders and N.v.t.
 - The form's look follows the Mijn Conduction boards.
