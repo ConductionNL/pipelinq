@@ -224,13 +224,7 @@ final class ContractDocuments {
 	 */
 	private static function readNode(object $file): ?array {
 		try {
-			$node = [
-				'id'       => (string) $file->getId(),
-				'name'     => (string) $file->getName(),
-				'mtime'    => (int) $file->getMTime(),
-				'mimeType' => (string) $file->getMimetype(),
-				'size'     => (int) $file->getSize(),
-			];
+			$node = self::nodeFields(file: $file);
 		} catch (Throwable) {
 			return null;
 		}
@@ -241,4 +235,21 @@ final class ContractDocuments {
 
 		return $node;
 	}//end readNode()
+
+	/**
+	 * A node's own fields, read through its getters.
+	 *
+	 * @param object $file The node.
+	 *
+	 * @return array{id: string, name: string, mtime: int, mimeType: string, size: int} The fields.
+	 */
+	private static function nodeFields(object $file): array {
+		return [
+			'id'       => (string) $file->getId(),
+			'name'     => (string) $file->getName(),
+			'mtime'    => (int) $file->getMTime(),
+			'mimeType' => (string) $file->getMimetype(),
+			'size'     => (int) $file->getSize(),
+		];
+	}//end nodeFields()
 }//end class
