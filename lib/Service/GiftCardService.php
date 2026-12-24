@@ -102,17 +102,8 @@ class GiftCardService implements GiftCardServiceInterface {
 
 		$serial = $this->generateUniqueSerial();
 		$pin = $this->generatePin();
-		$card = $this->newCard(
-			terms: [
-				'programmeId' => $programmeId,
-				'serial' => $serial,
-				'initialBalance' => $initialBalance,
-				'expiryDays' => $expiryDays,
-				'channel' => $channel,
-				'issuedIn' => $issuedIn,
-			],
-			pin: $pin
-		);
+		$terms = compact('programmeId', 'initialBalance', 'expiryDays', 'channel', 'issuedIn');
+		$card = $this->newCard(terms: $terms + ['serial' => $serial], pin: $pin);
 
 		$saved = $this->persistCard(payload: $card, uuid: null);
 		$this->logIssue(saved: $saved, initialBalance: $initialBalance);

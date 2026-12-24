@@ -176,22 +176,33 @@ class ClientIdentifierService implements ClientIdentifierServiceInterface {
 			return ['status' => 404, 'message' => $this->l10n->t('This client has no such number.')];
 		}
 
-		$outcome = $this->checks->checkScheme(scheme: $scheme, value: $number);
-		$checked = array_merge($identifiers[$index], $outcome);
+		$checked = $this->withOutcome(
+			identifier: $identifiers[$index],
+			outcome: $this->checks->checkScheme(scheme: $scheme, value: $number)
+		);
+
+		$identifiers[$index] = $checked;
+		$refusal = $this->store->write(clientId: $clientId, data: ['identifiers' => $identifiers] + $client['data']);
+
+		return $refusal ?? ['status' => 200, 'identifier' => $checked];
+	}//end check()
+
+	/**
+	 * The identifier with a register outcome applied; a stale validity date is dropped.
+	 *
+	 * @param array<string, mixed> $identifier The stored identifier.
+	 * @param array<string, mixed> $outcome    What the register answered.
+	 *
+	 * @return array<string, mixed> The checked identifier.
+	 */
+	private function withOutcome(array $identifier, array $outcome): array {
+		$checked = array_merge($identifier, $outcome);
 		if (isset($outcome['validUntil']) === false) {
 			unset($checked['validUntil']);
 		}
 
-		$identifiers[$index] = $checked;
-		$data = $client['data'];
-		$data['identifiers'] = $identifiers;
-		$refusal = $this->store->write(clientId: $clientId, data: $data);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		return ['status' => 200, 'identifier' => $checked];
-	}//end check()
+		return $checked;
+	}//end withOutcome()
 
 	/**
 	 * The position of an identifier in the list, or null.
