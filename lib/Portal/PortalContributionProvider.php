@@ -385,8 +385,8 @@ class PortalContributionProvider {
 	 * Submitting a request for the organisation, with whitelisted intake fields only.
 	 * @return array<string, mixed>
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) PortalRequestTypes is a stateless
-	 *  declaration builder over constants; there is nothing to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalRequestTypes and PortalRequestSteps are stateless
+	 *  declaration builders over constants; there is nothing to inject.
 	 */
 	private function createRequestAction(): array {
 		return [
@@ -414,6 +414,7 @@ class PortalContributionProvider {
 				'description',
 				'category',
 				...PortalRequestTypes::fields(),
+				PortalRequestSteps::ATTACHMENTS,
 			],
 			// Contribution-manifest-v3 form config. `fieldConfigs` may only
 			// describe whitelisted fields; the category dropdown is a
@@ -434,7 +435,10 @@ class PortalContributionProvider {
 				],
 				'category' => ['label' => 'Categorie'],
 				...PortalRequestTypes::fieldConfigs(),
+				PortalRequestSteps::ATTACHMENTS => PortalRequestSteps::attachmentsConfig(),
 			],
+			// Board conduction/PtTicketNew: kind and details, attachments, send.
+			'steps' => PortalRequestSteps::steps(),
 			'optionsProviders' => [
 				...PortalRequestTypes::optionsProviders(),
 				'category' => [
