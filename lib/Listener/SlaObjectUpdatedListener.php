@@ -33,7 +33,6 @@ use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\Sla\MergesBreachEvents;
 use OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore;
 use OCP\EventDispatcher\Event;
@@ -85,22 +84,6 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	 * @var string
 	 */
 	public const HANDLER_KEY = 'sla-object-updated';
-
-	/**
-	 * Ticket subtypes that carry SLA tracking, mapped to the SLA type a policy's
-	 * `appliesTo` names. Since unify-ticket-supertype both subtypes live on the
-	 * single `ticket` schema and are told apart by the `ticketType`
-	 * discriminator, so the schema's entity type (`ticket`) is never itself an
-	 * SLA type. Mirrors SlaSweepSource::TICKET_TYPE_LABELS.
-	 *
-	 * No register declares a callback schema, so `callback` is not tracked.
-	 *
-	 * @var array<string, string>
-	 */
-	private const TICKET_TYPE_LABELS = [
-		TicketServiceInterface::TYPE_REQUEST => 'request',
-		TicketServiceInterface::TYPE_COMPLAINT => 'complaint',
-	];
 
 	/**
 	 * Statuses commonly used to indicate "resolved" — used to short-circuit
