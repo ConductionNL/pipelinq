@@ -105,13 +105,14 @@ export default {
 		/**
 		 * Read the card's status.
 		 *
+		 * @param {string} [uid] The card's uid; the record's own by default.
 		 * @return {Promise<void>}
 		 */
-		async load() {
+		async load(uid = this.contactsUid) {
 			this.loading = true
 			try {
-				this.status = this.contactsUid
-					? await cardStatus(this.contactsUid)
+				this.status = uid
+					? await cardStatus(uid)
 					: { linked: false, addressBook: '', updatedAt: null }
 			} catch {
 				this.status = { linked: false, addressBook: '', updatedAt: null }
@@ -121,15 +122,17 @@ export default {
 		},
 
 		/**
-		 * Write the record to its card, then read the status again.
+		 * Write the record to its card, then read the status again. A record
+		 * that had no card gets one here, so the status is read by the uid the
+		 * write answers, not the record's empty one.
 		 *
 		 * @return {Promise<void>}
 		 */
 		async update() {
 			this.writing = true
 			try {
-				await writeBack(this.entityType, this.entityId)
-				await this.load()
+				const uid = await writeBack(this.entityType, this.entityId)
+				await this.load(uid || this.contactsUid)
 			} finally {
 				this.writing = false
 			}

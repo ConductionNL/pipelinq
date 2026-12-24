@@ -99,6 +99,29 @@ describe('the Nextcloud Contacten card', () => {
 		)
 	})
 
+	it('shows the new card once a record without one is written to Contacts', async () => {
+		api.cardStatus.mockClear()
+		api.writeBack.mockResolvedValueOnce('u-9')
+		api.cardStatus.mockResolvedValueOnce({
+			linked: true,
+			addressBook: 'Pipelinq CRM',
+			updatedAt: null,
+		})
+		const wrapper = mountCard({
+			entityId: 'c-2',
+			entityType: 'client',
+			contactsUid: '',
+		})
+		await flushPromises()
+		expect(wrapper.find('.pill').text()).toBe('Not in Contacts')
+
+		await wrapper.find('[data-testid="contacts-sync-update"]').trigger('click')
+		await flushPromises()
+		expect(api.writeBack).toHaveBeenCalledWith('client', 'c-2')
+		expect(api.cardStatus).toHaveBeenCalledWith('u-9')
+		expect(wrapper.find('.pill').text()).toBe('Synced with Contacts')
+	})
+
 	it("sits in the contact page's side column before History", () => {
 		const manifest = JSON.parse(
 			fs.readFileSync(

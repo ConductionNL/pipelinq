@@ -336,6 +336,7 @@ Users MUST be able to manually trigger a sync operation for any client or contac
 - AND a success or error notification MUST be shown
 
 #### Scenario: Initial sync button on unlinked entity
+@e2e exclude covered by tests/vitest/contactsSyncCard.spec.js 'shows the new card once a record without one is written to Contacts' (vitest), ContactVcardWriterServiceCoverageTest::testANewCardGoesIntoTheFirstWritableAddressBook and ContactVcardWriterServiceCoverageTest::testStringResultIsStoredOnObject (phpunit): Update in Contacts on a record without a card writes it back, the new card goes into the first writable address book, its UID is saved on the object as contactsUid, and the card reads the status of that UID and turns to 'Synced with Contacts'.
 - GIVEN a client or contact does NOT have a `contactsUid`
 - WHEN the user clicks "Sync to Contacts"
 - THEN the system MUST create a new vCard in the user's addressbook
