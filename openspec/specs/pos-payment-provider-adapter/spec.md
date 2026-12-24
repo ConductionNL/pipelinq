@@ -265,6 +265,7 @@ Administrators can configure payment provider credentials, test connections, and
 - AND the credentials MUST still be saved (do not block save on test failure)
 
 #### Scenario: Disable provider for transactions
+@e2e exclude covered by PosPaymentScenarioTest::testADisabledProviderTakesNoNewPayment, PosPaymentServiceTest::testListPaymentMethodsNamesTheMethodsOfActiveProvidersOnly and PosPaymentScenarioTest::testASignedMolliePaidWebhookSettlesTheTransactionDirectly (phpunit): initiate with an inactive Mollie answers 422 'Provider mollie is disabled', saves nothing and leaves the transaction confirmed; the methods list (the cashier's dropdown) names active providers only; a signed Mollie webhook still settles its transaction while Mollie is inactive.
 
 - GIVEN a provider is configured but the admin wants to disable it temporarily
 - WHEN they toggle "Deze provider inschakelen" to OFF

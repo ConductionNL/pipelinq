@@ -588,6 +588,8 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 * @return array<string, mixed> The provider's answer.
 	 */
 	private function initiateWithProvider(PaymentStart $start, array $transaction): array {
+		$this->assertKnownProvider(name: $start->providerName);
+		$this->assertActiveProvider(name: $start->providerName);
 		$provider = $this->getPaymentProvider(name: $start->providerName);
 
 		$amount = (float)($transaction['total'] ?? 0);
@@ -1157,6 +1159,27 @@ class PosPaymentService implements PosPaymentServiceInterface {
 			throw new OCSBadRequestException('Provider ' . $name . ' is not configured');
 		}
 	}//end assertKnownProvider()
+
+	/**
+	 * Refuse a new payment with a provider the admin switched off.
+	 *
+	 * Only starting a payment is refused: webhooks, capture and refund of a
+	 * transaction the provider already holds keep working, so its payment status
+	 * stays correct while the provider is off.
+	 *
+	 * @param string $name The provider name.
+	 *
+	 * @return void
+	 *
+	 * @throws OCSBadRequestException When the provider is not active.
+	 *
+	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#requirement-provider-configuration-ui-req-pay-007
+	 */
+	private function assertActiveProvider(string $name): void {
+		if ($this->readBool(setting: $this->settingKey(name: $name, key: 'isActive'), default: false) === false) {
+			throw new OCSBadRequestException('Provider ' . $name . ' is disabled');
+		}
+	}//end assertActiveProvider()
 
 	/**
 	 * Instantiate the concrete adapter for a provider.
