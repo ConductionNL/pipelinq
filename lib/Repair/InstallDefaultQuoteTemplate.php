@@ -145,6 +145,18 @@ class InstallDefaultQuoteTemplate implements IRepairStep {
 			return;
 		}
 
+		$this->install(objectService: $objectService, output: $output);
+	}//end run()
+
+	/**
+	 * Save the template unless it exists, reporting the outcome.
+	 *
+	 * @param object  $objectService OpenRegister's ObjectService.
+	 * @param IOutput $output        The repair output.
+	 *
+	 * @return void
+	 */
+	private function install(object $objectService, IOutput $output): void {
 		try {
 			if ($this->exists(objectService: $objectService) === true) {
 				$output->info('The default quote template is already in filinq; it is kept as it is.');
@@ -165,7 +177,7 @@ class InstallDefaultQuoteTemplate implements IRepairStep {
 				['exception' => $e->getMessage()]
 			);
 		}//end try
-	}//end run()
+	}//end install()
 
 	/**
 	 * Whether filinq holds a template with this slug in pipelinq's namespace, read as the system.

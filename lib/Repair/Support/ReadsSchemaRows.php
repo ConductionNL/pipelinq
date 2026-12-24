@@ -38,22 +38,15 @@ trait ReadsSchemaRows {
 	use SerialisedPayload;
 
 	/**
-	 * Read every row of one schema.
-	 *
-	 * RBAC is off for the same reason the writes turn it off: on the CLI
-	 * there is no session, so an RBAC-filtered read returns only what
-	 * 'Anonymous' may see and the backfill would quietly cover a fraction
-	 * of the rows.
+	 * Read the schema's rows as the system; an unreadable schema yields none.
 	 *
 	 * @param SchemaWriteTarget $target The schema to read.
 	 *
-	 * @return array<int,array<string,mixed>> The rows.
-	 *
-	 * @spec exclude shared plumbing of the repair steps that use it, no spec surface of its own.
+	 * @return iterable<mixed> The raw rows.
 	 */
-	private function readAll(SchemaWriteTarget $target): array {
+	private function fetchRows(SchemaWriteTarget $target): iterable {
 		try {
-			$rows = $target->objectService->findAll(
+			return $target->objectService->findAll(
 				config: [
 					'filters' => [
 						'register' => $target->register,
@@ -72,7 +65,24 @@ trait ReadsSchemaRows {
 
 			return [];
 		}//end try
+	}//end fetchRows()
 
+	/**
+	 * Read every row of one schema.
+	 *
+	 * RBAC is off for the same reason the writes turn it off: on the CLI
+	 * there is no session, so an RBAC-filtered read returns only what
+	 * 'Anonymous' may see and the backfill would quietly cover a fraction
+	 * of the rows.
+	 *
+	 * @param SchemaWriteTarget $target The schema to read.
+	 *
+	 * @return array<int,array<string,mixed>> The rows.
+	 *
+	 * @spec exclude shared plumbing of the repair steps that use it, no spec surface of its own.
+	 */
+	private function readAll(SchemaWriteTarget $target): array {
+		$rows = $this->fetchRows(target: $target);
 		$out = [];
 		foreach ($rows as $row) {
 			$data = $this->serialisedPayload(value: $row);

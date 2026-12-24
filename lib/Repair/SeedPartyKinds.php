@@ -198,9 +198,27 @@ class SeedPartyKinds implements IRepairStep {
 		}
 
 		$missing = $this->missingKinds(existingCodes: array_keys($this->registry->vocabulary()));
+		$seeded = $this->seedKinds(kinds: $missing, register: $register, schema: $schema);
 
+		$output->info(
+			sprintf('Party kinds: %d seeded, %d already declared.', $seeded, (count(self::KINDS) - count($missing)))
+		);
+
+		$this->seedClientAcceptance(register: $register, output: $output);
+	}//end run()
+
+	/**
+	 * Save each missing kind, logging the ones that fail.
+	 *
+	 * @param array<int,array<string,mixed>> $kinds    The kinds to seed.
+	 * @param string                         $register The register id.
+	 * @param string                         $schema   The schema id.
+	 *
+	 * @return int How many were saved.
+	 */
+	private function seedKinds(array $kinds, string $register, string $schema): int {
 		$seeded = 0;
-		foreach ($missing as $kind) {
+		foreach ($kinds as $kind) {
 			try {
 				$this->objectService->saveObject(
 					object: $kind,
@@ -217,12 +235,8 @@ class SeedPartyKinds implements IRepairStep {
 			}
 		}
 
-		$output->info(
-			sprintf('Party kinds: %d seeded, %d already declared.', $seeded, (count(self::KINDS) - count($missing)))
-		);
-
-		$this->seedClientAcceptance(register: $register, output: $output);
-	}//end run()
+		return $seeded;
+	}//end seedKinds()
 
 	/**
 	 * Declare which kinds a client is offered, once: an acceptance an
