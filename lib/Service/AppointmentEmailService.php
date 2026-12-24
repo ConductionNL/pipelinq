@@ -221,7 +221,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 			recipient: (string)$context['recipientEmail'],
 			subject: $subject,
 			body: $body,
-			icsContent: $this->buildIcs(context: $context)
+			icsContent: (new AppointmentIcs())->event(context: $context, now: $this->nowIso())
 		);
 	}//end confirmationMail()
 
@@ -391,66 +391,6 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 
 		return implode("\n", $lines);
 	}//end composeReminderBody()
-
-	/**
-	 * Build a RFC-5545 iCalendar attachment body.
-	 *
-	 * The format is intentionally minimal but RFC-compliant — DTSTAMP / UID /
-	 * DTSTART / DTEND / SUMMARY / DESCRIPTION / ATTENDEE / ORGANIZER, CRLF line
-	 * endings as the spec requires, and event UID stable across resends so
-	 * Outlook/Gmail can update the calendar entry on reschedule.
-	 *
-	 * @param array<string, mixed> $context Email composition context.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/appointment-booking/spec.md
-	 */
-	private function buildIcs(array $context): string {
-		$lines = array_merge(
-			['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Conduction//Pipelinq//EN', 'CALSCALE:GREGORIAN', 'METHOD:REQUEST', 'BEGIN:VEVENT'],
-			[
-				'UID:' . (string)($context['bookingId'] ?? '') . '@pipelinq',
-				'DTSTAMP:' . $this->toIcsDateTime(iso: $this->nowIso()),
-				'DTSTART:' . $this->toIcsDateTime(iso: (string)($context['booking']['startAt'] ?? '')),
-				'DTEND:' . $this->toIcsDateTime(iso: (string)($context['booking']['endAt'] ?? '')),
-				'SUMMARY:' . $this->icsEscape(value: (string)($context['service']['name'] ?? 'Booking')),
-			],
-			$this->icsOptionalLines(context: $context),
-			['STATUS:CONFIRMED', 'END:VEVENT', 'END:VCALENDAR']
-		);
-
-		// RFC 5545 mandates CRLF line endings.
-		return implode("\r\n", $lines) . "\r\n";
-	}//end buildIcs()
-
-	/**
-	 * The DESCRIPTION, ATTENDEE and ORGANIZER lines of the event, each only when it has a value.
-	 *
-	 * @param array<string, mixed> $context Email composition context.
-	 *
-	 * @return list<string> The lines.
-	 */
-	private function icsOptionalLines(array $context): array {
-		$desc      = $this->icsEscape(value: (string)($context['booking']['notes'] ?? ''));
-		$attendee  = (string)($context['recipientEmail'] ?? '');
-		$organiser = (string)($context['organiserEmail'] ?? '');
-
-		$lines = [];
-		if ($desc !== '') {
-			$lines[] = 'DESCRIPTION:' . $desc;
-		}
-
-		if ($attendee !== '') {
-			$lines[] = 'ATTENDEE;CN=' . $this->icsEscape(value: (string)($context['customerName'] ?? '')) . ';RSVP=TRUE:mailto:' . $attendee;
-		}
-
-		if ($organiser !== '') {
-			$lines[] = 'ORGANIZER:mailto:' . $organiser;
-		}
-
-		return $lines;
-	}//end icsOptionalLines()
 
 	/**
 	 * Dispatch an email through `IMailer` (the seam for the email-calendar-sync leaf).
@@ -1042,37 +982,6 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 			return $iso;
 		}
 	}//end formatLocal()
-
-	/**
-	 * Convert an ISO timestamp to iCalendar UTC `YYYYMMDDTHHMMSSZ` format.
-	 *
-	 * @param string $iso ISO-8601 timestamp.
-	 *
-	 * @return string
-	 */
-	private function toIcsDateTime(string $iso): string {
-		try {
-			$dateTime = new DateTimeImmutable($iso);
-			$dateTime = $dateTime->setTimezone(new DateTimeZone('UTC'));
-			return $dateTime->format('Ymd\THis\Z');
-		} catch (\Throwable $e) {
-			return '';
-		}
-	}//end toIcsDateTime()
-
-	/**
-	 * Escape a string for an iCalendar text field per RFC 5545 § 3.3.11.
-	 *
-	 * @param string $value Raw value.
-	 *
-	 * @return string
-	 */
-	private function icsEscape(string $value): string {
-		$value = str_replace('\\', '\\\\', $value);
-		$value = str_replace([',', ';'], ['\\,', '\\;'], $value);
-		$value = str_replace(["\r\n", "\n", "\r"], '\\n', $value);
-		return $value;
-	}//end icsEscape()
 
 	/**
 	 * Now in ISO-8601 UTC.

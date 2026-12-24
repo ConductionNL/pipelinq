@@ -167,9 +167,14 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 		$transaction = $this->loadTransactionWithLines(id: $transactionId);
 		$this->assertCanAccess(transaction: $transaction, userId: $userId);
 
-		[$prints, $mails] = $this->successfulLogs(transactionId: $transactionId);
-		$print = $this->newestLog(logs: $prints);
-		$mail  = $this->newestLog(logs: $mails);
+		$history = new ReceiptLogHistory();
+		[$prints, $mails] = $history->successful(logs: $this->loadLogs(transactionId: $transactionId));
+		$print  = $history->newest(logs: $prints);
+		$mail   = $history->newest(logs: $mails);
+		$layout = 'receipt';
+		if ($this->receiptService->isInvoiceTransaction(transaction: $transaction) === true) {
+			$layout = 'invoice';
+		}
 
 		return [
 			'printedAt' => (string)($print['printedAt'] ?? ''),
@@ -177,69 +182,10 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 			'printCount' => count($prints),
 			'emailedAt' => (string)($mail['printedAt'] ?? ''),
 			'emailRecipient' => (string)($mail['emailRecipient'] ?? ''),
-			'layout' => $this->layoutOf(transaction: $transaction),
+			'layout' => $layout,
 			'invoiceThreshold' => ReceiptService::INVOICE_THRESHOLD_EUR,
 		];
 	}//end receiptLog()
-
-	/**
-	 * The successful log entries of a transaction, split into prints and mails.
-	 *
-	 * @param string $transactionId The transaction UUID.
-	 *
-	 * @return array{0: list<array<string, mixed>>, 1: list<array<string, mixed>>} The prints, then the mails.
-	 */
-	private function successfulLogs(string $transactionId): array {
-		$prints = [];
-		$mails  = [];
-		foreach ($this->loadLogs(transactionId: $transactionId) as $log) {
-			if ((string)($log['status'] ?? 'success') === 'failed') {
-				continue;
-			}
-
-			if ((string)($log['action'] ?? '') === 'email') {
-				$mails[] = $log;
-				continue;
-			}
-
-			$prints[] = $log;
-		}
-
-		return [$prints, $mails];
-	}//end successfulLogs()
-
-	/**
-	 * Whether a sale prints as a receipt or an invoice.
-	 *
-	 * @param array<string, mixed> $transaction The transaction.
-	 *
-	 * @return string 'invoice' or 'receipt'.
-	 */
-	private function layoutOf(array $transaction): string {
-		if ($this->receiptService->isInvoiceTransaction(transaction: $transaction) === true) {
-			return 'invoice';
-		}
-
-		return 'receipt';
-	}//end layoutOf()
-
-	/**
-	 * The newest of some receipt log entries, by printedAt.
-	 *
-	 * @param array<int, array<string, mixed>> $logs The entries.
-	 *
-	 * @return array<string, mixed> The newest entry, or [] for none.
-	 */
-	private function newestLog(array $logs): array {
-		$newest = [];
-		foreach ($logs as $log) {
-			if (strcmp((string)($log['printedAt'] ?? ''), (string)($newest['printedAt'] ?? '')) > 0) {
-				$newest = $log;
-			}
-		}
-
-		return $newest;
-	}//end newestLog()
 
 	/**
 	 * The receipt log entries of a transaction.
