@@ -31,6 +31,7 @@ use OCA\Pipelinq\Portal\PortalMessages;
 use OCA\Pipelinq\Service\Portal\PortalAnswer;
 use OCA\Pipelinq\Service\Portal\PortalException;
 use OCA\Pipelinq\Service\Portal\PortalMessageReply;
+use OCA\Pipelinq\Service\Portal\PortalMessageStart;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -84,12 +85,14 @@ class PortalMessageController extends Controller {
 	 * @param PortalAssertionGate $gate    Verifies portaliq's assertion and counts rejected calls.
 	 * @param LoggerInterface     $logger  Logger.
 	 * @param PortalMessageReply  $replies Writes the reply.
+	 * @param PortalMessageStart  $starts  Writes a new message.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PortalAssertionGate $gate,
 		private readonly LoggerInterface $logger,
 		private readonly PortalMessageReply $replies,
+		private readonly PortalMessageStart $starts,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -106,20 +109,21 @@ class PortalMessageController extends Controller {
 	#[NoCSRFRequired]
 	#[PublicPage]
 	public function reply(): JSONResponse {
-		return $this->replyWith(
-			target: 'message',
-			write: fn (string $clientRef, PortalAnswer $answer): array => $this->replies->reply(
+		return $this->forClient(
+			write: fn (string $clientRef, array $uploads): array => $this->replies->reply(
 				clientRef: $clientRef,
-				messageId: $answer->target,
-				text: $answer->text,
-				uploads: $answer->uploads
-			)
+				messageId: $this->param(name: 'message'),
+				text: $this->param(name: 'text'),
+				uploads: $uploads
+			),
+			failure: 'Pipelinq: portal message reply not saved'
 		);
 	}//end reply()
 
 	/**
 	 * Answer one of the client's own requests, with the files they added
-	 * (board commonground/PtTickets "Bestand toevoegen").
+	 * (board commonground/PtTickets "Bestand toevoegen"). The request comes in
+	 * `request`, the answer in the action form's `description`.
 	 *
 	 * @return JSONResponse 201 with the answer id; 401, 403, 404, 422, a file refusal, or 503.
 	 *
@@ -130,66 +134,80 @@ class PortalMessageController extends Controller {
 	#[NoCSRFRequired]
 	#[PublicPage]
 	public function replyToRequest(): JSONResponse {
-		return $this->replyWith(
-			target: 'request',
-			write: fn (string $clientRef, PortalAnswer $answer): array => $this->replies->replyToRequest(clientRef: $clientRef, answer: $answer)
+		return $this->forClient(
+			write: fn (string $clientRef, array $uploads): array => $this->replies->replyToRequest(
+				clientRef: $clientRef,
+				answer: new PortalAnswer(target: $this->param(name: 'request'), text: $this->param(name: 'description'), uploads: $uploads)
+			),
+			failure: 'Pipelinq: portal request answer not saved'
 		);
 	}//end replyToRequest()
 
 	/**
-	 * Check the caller and let `$write` store the posted answer.
+	 * Start a conversation for the client, with the files they added
+	 * (board conduction/PtMessages "Nieuw bericht").
 	 *
-	 * @param string                                       $target The parameter naming the ticket answered.
-	 * @param callable(string, PortalAnswer): array<string, mixed> $write  Stores the answer.
+	 * @return JSONResponse 201 with the message id; 401, 403, 404, 422, a file refusal, or 503.
 	 *
-	 * @return JSONResponse The answer.
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
+	 * @spec openspec/changes/portal-message-start/tasks.md#task-1
 	 */
-	private function replyWith(string $target, callable $write): JSONResponse {
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	#[AnonRateLimit(limit: 20, period: 60)]
+	#[NoCSRFRequired]
+	#[PublicPage]
+	public function send(): JSONResponse {
+		return $this->forClient(
+			write: fn (string $clientRef, array $uploads): array => $this->starts->start(
+				clientRef: $clientRef,
+				message: ['subject' => $this->param(name: 'subject'), 'text' => $this->param(name: 'text'), 'uploads' => $uploads]
+			),
+			failure: 'Pipelinq: portal message not saved'
+		);
+	}//end send()
+
+	/**
+	 * Verify portaliq's assertion, collect the uploads and run one write for
+	 * the client it names, answering its result.
+	 *
+	 * @param callable(string, array<int, array<string, mixed>>): array<string, mixed> $write   The write.
+	 * @param string                                                                $failure What to log when it fails.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/portal-message-start/tasks.md#task-1
+	 */
+	private function forClient(callable $write, string $failure): JSONResponse {
 		$claims = $this->gate->claims(request: $this->request, audiences: self::AUDIENCES, throttle: self::THROTTLE_ACTION);
 		if ($claims instanceof JSONResponse) {
 			return $claims;
 		}
 
 		try {
-			$result = $write((string)($claims[PortalMessages::CLIENT_CLAIM] ?? ''), $this->postedAnswer(target: $target));
+			$result = $write((string)($claims[PortalMessages::CLIENT_CLAIM] ?? ''), $this->uploads());
 		} catch (PortalException $refused) {
 			return new JSONResponse(['error' => $refused->getErrorCode(), 'message' => $refused->getMessage()], $refused->getStatus());
 		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: portal message reply not saved', ['reason' => $e->getMessage()]);
+			$this->logger->warning($failure, ['reason' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
 		return $this->answer(result: $result);
-	}//end replyWith()
+	}//end forClient()
 
 	/**
-	 * The answer as posted: the ticket in `$target`, the text (`text` for a
-	 * message reply, the form's `description` for a request answer) and the
-	 * uploads, one more than a reply may carry so the service refuses the excess.
+	 * The uploaded files as a list. One more than a message may carry is
+	 * kept, so the service refuses the excess.
 	 *
-	 * @param string $target The parameter naming the ticket answered.
+	 * @return array<int, array<string, mixed>>
 	 *
-	 * @return PortalAnswer
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
+	 * @spec openspec/changes/portal-message-start/tasks.md#task-1
 	 */
-	private function postedAnswer(string $target): PortalAnswer {
-		$text = $this->param(name: 'text');
-		if ($text === '') {
-			$text = $this->param(name: 'description');
-		}
-
-		return new PortalAnswer(
-			target: $this->param(name: $target),
-			text: $text,
-			uploads: PortalUploads::listOf(
-				uploaded: $this->request->getUploadedFile(self::FILES_FIELD),
-				keep: (PortalMessages::REPLY_MAX_FILES + 1)
-			)
+	private function uploads(): array {
+		return PortalUploads::listOf(
+			uploaded: $this->request->getUploadedFile(self::FILES_FIELD),
+			keep: (PortalMessages::REPLY_MAX_FILES + 1)
 		);
-	}//end postedAnswer()
+	}//end uploads()
 
 	/**
 	 * The response for the service's result: 201 when sent, 404 (counted)

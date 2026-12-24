@@ -763,6 +763,7 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalOwnTicket#approve',         'url' => '/api/portal/requests/approve',              'verb' => 'POST'],
         ['name' => 'portalMessage#replyToRequest',    'url' => '/api/portal/requests/reply',                'verb' => 'POST'],
         ['name' => 'portalMessage#reply',             'url' => '/api/portal/messages/reply',                'verb' => 'POST'],
+        ['name' => 'portalMessage#send',              'url' => '/api/portal/messages',                      'verb' => 'POST'],
         ['name' => 'ticketWooRequest#availability',   'url' => '/api/tickets/{id}/woo-request/availability', 'verb' => 'GET'],
         ['name' => 'ticketWooRequest#convert',        'url' => '/api/tickets/{id}/woo-request',              'verb' => 'POST'],
         // "Assign to me" on TicketDetail and the Queue (detail-pages-read-at-a-glance).
