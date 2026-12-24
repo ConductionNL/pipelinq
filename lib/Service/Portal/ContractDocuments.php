@@ -106,18 +106,8 @@ final class ContractDocuments {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-opens-the-papers-of-its-contract-on-the-portal
 	 */
 	public function forContract(string $contractId): array {
-		if ($contractId === '' || $this->container === null) {
-			return [];
-		}
-
-		try {
-			$files = $this->container->get(self::FILE_SERVICE)->getFiles(object: $contractId, sharedFilesOnly: true);
-		} catch (Throwable) {
-			return [];
-		}
-
 		$entries = [];
-		foreach ((array) $files as $file) {
+		foreach ($this->files(contractId: $contractId) as $file) {
 			$entry = $this->entryOf(file: $file, contractId: $contractId);
 			if ($entry !== null) {
 				$entries[] = $entry;
@@ -128,6 +118,26 @@ final class ContractDocuments {
 
 		return $entries;
 	}//end forContract()
+
+	/**
+	 * The released files OpenRegister holds on the contract; none without
+	 * OpenRegister, without an id or when the read fails.
+	 *
+	 * @param string $contractId The contract.
+	 *
+	 * @return array<mixed> The listed nodes.
+	 */
+	private function files(string $contractId): array {
+		if ($contractId === '' || $this->container === null) {
+			return [];
+		}
+
+		try {
+			return (array) $this->container->get(self::FILE_SERVICE)->getFiles(object: $contractId, sharedFilesOnly: true);
+		} catch (Throwable) {
+			return [];
+		}
+	}//end files()
 
 	/**
 	 * The folder a paper belongs in, by the words of its title.
@@ -159,8 +169,7 @@ final class ContractDocuments {
 	}//end groupOf()
 
 	/**
-	 * One file as a documents entry, titled by its name without the extension
-	 * and dated by its last change; null for anything but a file.
+	 * One file as a documents entry; null for anything but a named file.
 	 *
 	 * @param mixed  $file       A node OpenRegister listed.
 	 * @param string $contractId The contract.
@@ -168,30 +177,57 @@ final class ContractDocuments {
 	 * @return array<string, mixed>|null The entry.
 	 */
 	private function entryOf(mixed $file, string $contractId): ?array {
+		$facts = self::factsOf(file: $file);
+		if ($facts === null) {
+			return null;
+		}
+
+		return $facts + [
+			'kind'  => 'document',
+			'group' => self::groupOf(title: $facts['title']),
+			'file'  => ['register' => self::REGISTER, 'schema' => self::SCHEMA, 'id' => $contractId, 'fileId' => $facts['id']],
+		];
+	}//end entryOf()
+
+	/**
+	 * A file's facts, titled by its name without the extension and dated by
+	 * its last change; null for anything but a named file.
+	 *
+	 * @param mixed $file A node OpenRegister listed.
+	 *
+	 * @return array{id: string, title: string, date: string, mimeType: string, size: int}|null The facts.
+	 */
+	private static function factsOf(mixed $file): ?array {
 		if (is_object($file) === false || method_exists($file, 'getMimetype') === false) {
 			return null;
 		}
 
-		try {
-			$fileId = (string) $file->getId();
-			$name   = (string) $file->getName();
-			$title  = pathinfo($name, PATHINFO_FILENAME);
-			if ($title === '') {
-				$title = $name;
-			}
+		$node = self::readNode(file: $file);
+		if ($node === null) {
+			return null;
+		}
 
-			$entry = [
-				'id'       => $fileId,
-				'title'    => $title,
-				'kind'     => 'document',
-				'group'    => self::groupOf(title: $title),
-				'date'     => date('Y-m-d', (int) $file->getMTime()),
-				'file'     => [
-					'register' => self::REGISTER,
-					'schema'   => self::SCHEMA,
-					'id'       => $contractId,
-					'fileId'   => $fileId,
-				],
+		$title = pathinfo($node['name'], PATHINFO_FILENAME);
+		if ($title === '') {
+			$title = $node['name'];
+		}
+
+		return ['id' => $node['id'], 'title' => $title, 'date' => date('Y-m-d', $node['mtime']), 'mimeType' => $node['mimeType'], 'size' => $node['size']];
+	}//end factsOf()
+
+	/**
+	 * A node's own fields; null when a getter fails or it has no id or name.
+	 *
+	 * @param object $file The node.
+	 *
+	 * @return array{id: string, name: string, mtime: int, mimeType: string, size: int}|null The fields.
+	 */
+	private static function readNode(object $file): ?array {
+		try {
+			$node = [
+				'id'       => (string) $file->getId(),
+				'name'     => (string) $file->getName(),
+				'mtime'    => (int) $file->getMTime(),
 				'mimeType' => (string) $file->getMimetype(),
 				'size'     => (int) $file->getSize(),
 			];
@@ -199,10 +235,10 @@ final class ContractDocuments {
 			return null;
 		}
 
-		if ($fileId === '' || $name === '') {
+		if ($node['id'] === '' || $node['name'] === '') {
 			return null;
 		}
 
-		return $entry;
-	}//end entryOf()
+		return $node;
+	}//end readNode()
 }//end class

@@ -137,18 +137,22 @@ final class PortalOrganisationPages {
 			'icon' => 'FileDocument',
 			'blocks' => [
 				['type' => 'collection', 'collection' => 'clientContracts'],
-				// The papers of every contract in one card, headed by folder (board conduction/PtDocuments).
-				[
-					'type' => 'documents',
-					'collection' => 'clientContracts',
-					'label' => 'Documenten',
-					'eachRecord' => true,
-					'together' => true,
-					'groupBy' => 'group',
-				],
+				self::CONTRACT_PAPERS_BLOCK,
 			],
 		];
 	}//end contractsPage()
+
+	/**
+	 * The papers of every contract in one card, headed by folder (board conduction/PtDocuments).
+	 */
+	private const CONTRACT_PAPERS_BLOCK = [
+		'type' => 'documents',
+		'collection' => 'clientContracts',
+		'label' => 'Documenten',
+		'eachRecord' => true,
+		'together' => true,
+		'groupBy' => 'group',
+	];
 
 	/**
 	 * The organisation's contactmomenten page.

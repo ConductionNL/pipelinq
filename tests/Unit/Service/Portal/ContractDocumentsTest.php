@@ -144,12 +144,12 @@ class ContractDocumentsTest extends TestCase {
 			[
 				'id'       => '21',
 				'title'    => 'Contract CN-2026-014 getekend',
-				'kind'     => 'document',
-				'group'    => 'Contracten',
 				'date'     => '2026-11-07',
-				'file'     => ['register' => 'pipelinq', 'schema' => 'salesContract', 'id' => 'con-1', 'fileId' => '21'],
 				'mimeType' => 'application/pdf',
 				'size'     => 4100,
+				'kind'     => 'document',
+				'group'    => 'Contracten',
+				'file'     => ['register' => 'pipelinq', 'schema' => 'salesContract', 'id' => 'con-1', 'fileId' => '21'],
 			],
 			$entries[0]
 		);
