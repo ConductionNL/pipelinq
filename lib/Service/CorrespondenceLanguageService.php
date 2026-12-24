@@ -292,6 +292,22 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 
 		$party['correspondenceLanguage'] = trim($tag);
 
+		if ($this->saveParty(party: $party, partyId: $partyId) === false) {
+			return ['status' => 500, 'error' => 'The correspondence language could not be saved.'];
+		}
+
+		return array_merge(['status' => 200], $this->resolveFor(party: $party));
+	}//end setPreference()
+
+	/**
+	 * Save the party record; a failed save is logged and reported as false.
+	 *
+	 * @param array<string, mixed> $party The party record with its new language.
+	 * @param string $partyId The party record's uuid.
+	 *
+	 * @return bool Whether the record was saved.
+	 */
+	private function saveParty(array $party, string $partyId): bool {
 		try {
 			$this->objectService->saveObject(
 				object: $party,
@@ -309,11 +325,11 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 				['party' => $partyId, 'exception' => $e->getMessage()]
 			);
 
-			return ['status' => 500, 'error' => 'The correspondence language could not be saved.'];
+			return false;
 		}
 
-		return array_merge(['status' => 200], $this->resolveFor(party: $party));
-	}//end setPreference()
+		return true;
+	}//end saveParty()
 
 	/**
 	 * What a merge of two parties should do about their languages.
