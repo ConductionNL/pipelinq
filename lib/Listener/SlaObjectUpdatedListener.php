@@ -345,6 +345,7 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 
 		$slaStatus = $this->applyPauseResume(slaStatus: $slaStatus, policy: $policy, status: $status, now: $now);
 		$slaStatus = $this->applyResolution(slaStatus: $slaStatus, status: $status, now: $now);
+		$slaStatus = $this->applyFirstResponse(slaStatus: $slaStatus, policy: $policy, answeredAt: ($data['firstResponseAt'] ?? null));
 
 		// Re-evaluate target statuses and fire escalations.
 		$slaStatus['targets'] = $this->engine()->evaluateTargets(($slaStatus['targets'] ?? []), $policy, $now);
@@ -448,6 +449,43 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 		// updated by application-level transitions (out of engine scope).
 		return $this->engine()->markTargetMet($slaStatus, 'resolution', $now);
 	}//end applyResolution()
+
+	/**
+	 * Mark the `firstResponse` target met at the moment the organisation first
+	 * answered (`firstResponseAt`, TicketFirstResponseListener), unless the
+	 * target was already breached at that moment. The target is judged at the
+	 * answer's own moment, so a late answer stays breached and an answer in time
+	 * counts as met even when this evaluation runs later. The moment never
+	 * moves, so marking it again on a later update changes nothing.
+	 *
+	 * @param array<string, mixed> $slaStatus  Current slaStatus.
+	 * @param array<string, mixed> $policy     The policy, for the calendar.
+	 * @param mixed                $answeredAt The ticket's `firstResponseAt`.
+	 *
+	 * @return array<string, mixed> Updated slaStatus.
+	 *
+	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+	 */
+	private function applyFirstResponse(array $slaStatus, array $policy, mixed $answeredAt): array {
+		if (is_string($answeredAt) === false || trim($answeredAt) === '') {
+			return $slaStatus;
+		}
+
+		try {
+			$when = new DateTimeImmutable(trim($answeredAt));
+		} catch (Throwable) {
+			return $slaStatus;
+		}
+
+		$atAnswer = $this->engine()->evaluateTargets(($slaStatus['targets'] ?? []), $policy, $when);
+		foreach ($atAnswer as $target) {
+			if (($target['kind'] ?? '') === 'firstResponse' && ($target['status'] ?? '') === 'breached') {
+				return $slaStatus;
+			}
+		}
+
+		return $this->engine()->markTargetMet($slaStatus, 'firstResponse', $when);
+	}//end applyFirstResponse()
 
 	/**
 	 * Load the resolved policy by identity (UUID or slug fall-back).
