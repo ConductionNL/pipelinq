@@ -163,21 +163,45 @@ class InstallDefaultQuoteTemplate implements IRepairStep {
 				return;
 			}
 
-			$objectService->saveObject(
-				object: $this->template(),
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::FILINQ_REGISTER, schema: self::TEMPLATE_SCHEMA)),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->save(objectService: $objectService);
 			$output->info('Installed the default quote template in filinq.');
 		} catch (Throwable $e) {
-			$output->warning('Could not install the default quote template: '.$e->getMessage());
-			$this->logger->warning(
-				'Pipelinq: installing the default quote template in filinq failed',
-				['exception' => $e->getMessage()]
-			);
+			$this->reportFailure(error: $e, output: $output);
 		}//end try
 	}//end install()
+
+	/**
+	 * Write the template into filinq as the system.
+	 *
+	 * @param object $objectService OpenRegister's ObjectService.
+	 *
+	 * @return void
+	 */
+	private function save(object $objectService): void {
+		$target = new ObjectFindTarget(register: self::FILINQ_REGISTER, schema: self::TEMPLATE_SCHEMA);
+		$objectService->saveObject(
+			object: $this->template(),
+			options: new ObjectSaveOptions(target: $target),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end save()
+
+	/**
+	 * Say the install failed, on the output and in the log.
+	 *
+	 * @param Throwable $error  What went wrong.
+	 * @param IOutput   $output The repair output.
+	 *
+	 * @return void
+	 */
+	private function reportFailure(Throwable $error, IOutput $output): void {
+		$output->warning('Could not install the default quote template: '.$error->getMessage());
+		$this->logger->warning(
+			'Pipelinq: installing the default quote template in filinq failed',
+			['exception' => $error->getMessage()]
+		);
+	}//end reportFailure()
 
 	/**
 	 * Whether filinq holds a template with this slug in pipelinq's namespace, read as the system.
