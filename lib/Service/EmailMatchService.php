@@ -556,30 +556,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
 	public function getSettings(string $userId): array {
-		$json = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			$this->settingsKeyFor(userId: $userId),
-			''
-		);
-
-		if ($json === '') {
-			return [
-				'account' => 0,
-				'enabled' => false,
-				'excludedAddresses' => [],
-				'cursor' => 0,
-			];
-		}
-
-		$decoded = json_decode($json, true);
-		if (is_array($decoded) === false) {
-			return [
-				'account' => 0,
-				'enabled' => false,
-				'excludedAddresses' => [],
-				'cursor' => 0,
-			];
-		}
+		$decoded = $this->storedJson(key: $this->settingsKeyFor(userId: $userId));
 
 		return [
 			'account' => (int)($decoded['account'] ?? 0),
@@ -685,20 +662,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
 	public function getStatus(string $userId): array {
-		$json = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			$this->statusKeyFor(userId: $userId),
-			''
-		);
-
-		if ($json === '') {
-			return ['lastRunAt' => null, 'linked' => 0, 'scanned' => 0, 'error' => null];
-		}
-
-		$decoded = json_decode($json, true);
-		if (is_array($decoded) === false) {
-			return ['lastRunAt' => null, 'linked' => 0, 'scanned' => 0, 'error' => null];
-		}
+		$decoded = $this->storedJson(key: $this->statusKeyFor(userId: $userId));
 
 		$lastRunAt = null;
 		if (isset($decoded['lastRunAt']) === true) {
@@ -718,6 +682,22 @@ class EmailMatchService implements EmailMatchServiceInterface {
 		];
 
 	}//end getStatus()
+
+	/**
+	 * The JSON object stored under an app config key, or [] when it is unset or not an object.
+	 *
+	 * @param string $key The app config key.
+	 *
+	 * @return array<string, mixed> The decoded value.
+	 */
+	private function storedJson(string $key): array {
+		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, $key, ''), true);
+		if (is_array($decoded) === false) {
+			return [];
+		}
+
+		return $decoded;
+	}//end storedJson()
 
 	/**
 	 * Persist the last-run status for a user.
