@@ -136,24 +136,12 @@ class UnifyClientContactIdentity implements IRepairStep {
 	 * @spec openspec/specs/unify-client-contact/spec.md
 	 */
 	public function run(IOutput $output): void {
-		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
-			$output->warning('OpenRegister not installed — skipping client/contact identity unification.');
+		$target = $this->migrationTarget(output: $output);
+		if ($target === null) {
 			return;
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		if ($register === '') {
-			$output->warning('Pipelinq register not configured — skipping client/contact identity unification.');
-			return;
-		}
-
-		$objectService = $this->resolveObjectService();
-		if ($objectService === null) {
-			$output->warning('OpenRegister ObjectService unavailable — skipping client/contact identity unification.');
-			return;
-		}
-
-		$result = $this->migrate(objectService: $objectService, register: $register);
+		$result = $this->migrate(objectService: $target['objectService'], register: $target['register']);
 
 		$output->info(
 			sprintf(
@@ -169,6 +157,34 @@ class UnifyClientContactIdentity implements IRepairStep {
 		);
 		$this->logger->info('Client/contact identity unification completed', $result);
 	}//end run()
+
+	/**
+	 * The object service and register to migrate, or null (with a warning) when one is missing.
+	 *
+	 * @param IOutput $output The output interface.
+	 *
+	 * @return array{objectService: object, register: string}|null The target, or null to skip.
+	 */
+	private function migrationTarget(IOutput $output): ?array {
+		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
+			$output->warning('OpenRegister not installed — skipping client/contact identity unification.');
+			return null;
+		}
+
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		if ($register === '') {
+			$output->warning('Pipelinq register not configured — skipping client/contact identity unification.');
+			return null;
+		}
+
+		$objectService = $this->resolveObjectService();
+		if ($objectService === null) {
+			$output->warning('OpenRegister ObjectService unavailable — skipping client/contact identity unification.');
+			return null;
+		}
+
+		return ['objectService' => $objectService, 'register' => $register];
+	}//end migrationTarget()
 
 	/**
 	 * Perform the full unification. Returns a counters summary plus the
@@ -525,27 +541,12 @@ class UnifyClientContactIdentity implements IRepairStep {
 	 * @return void
 	 */
 	private function persistContactsUid(IdentityCollection $collection, array $object): void {
-		$objectService = $collection->objectService;
-		$register = $collection->register;
-		$schema = $collection->schema;
 		$objectId = (string)($object['id'] ?? $object['uuid'] ?? '');
-		$payload = $object;
+		$payload  = $object;
 		unset($payload['@self']);
 
 		try {
-			$this->execAsSystem(
-				objectService: $objectService,
-				operation: static fn () => $objectService
-					->setRegister($register)
-					->setSchema($schema)
-					->saveObject(
-						object: $payload,
-						options: new ObjectSaveOptions(
-							target: new ObjectFindTarget(register: $register, schema: $schema),
-							uuid: $objectId
-						)
-					)
-			);
+			$this->saveAsSystem(collection: $collection, payload: $payload, objectId: $objectId);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Identity unify: failed to persist contactsUid on object',
@@ -553,6 +554,34 @@ class UnifyClientContactIdentity implements IRepairStep {
 			);
 		}
 	}//end persistContactsUid()
+
+	/**
+	 * Save an object of the collection as the system user.
+	 *
+	 * @param IdentityCollection  $collection The collection the object belongs to.
+	 * @param array<string,mixed> $payload    The object to save.
+	 * @param string              $objectId   The object UUID.
+	 *
+	 * @return void
+	 */
+	private function saveAsSystem(IdentityCollection $collection, array $payload, string $objectId): void {
+		$objectService = $collection->objectService;
+		$register      = $collection->register;
+		$schema        = $collection->schema;
+		$this->execAsSystem(
+			objectService: $objectService,
+			operation: static fn () => $objectService
+				->setRegister($register)
+				->setSchema($schema)
+				->saveObject(
+					object: $payload,
+					options: new ObjectSaveOptions(
+						target: new ObjectFindTarget(register: $register, schema: $schema),
+						uuid: $objectId
+					)
+				)
+		);
+	}//end saveAsSystem()
 
 	/**
 	 * Re-key every contactmoment whose `client` UUID points at a client that now
@@ -772,12 +801,7 @@ class UnifyClientContactIdentity implements IRepairStep {
 			return [];
 		}
 
-		$out = [];
-		foreach (($rows ?? []) as $row) {
-			$out[] = $this->toArray(object: $row);
-		}
-
-		return $out;
+		return array_map(fn ($row): array => $this->toArray(object: $row), array_values(($rows ?? [])));
 	}//end readAll()
 
 	/**
