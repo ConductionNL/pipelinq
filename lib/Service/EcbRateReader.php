@@ -227,31 +227,7 @@ class EcbRateReader {
 	 * @return array<int, array<string, mixed>> Plain rows.
 	 */
 	private function rows(string $currency): array {
-		try {
-			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-			$page = $objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => self::REGISTER,
-						'schema' => self::SCHEMA,
-						'currency' => $currency,
-						'baseCurrency' => self::BASE_CURRENCY,
-						'source' => self::SOURCE,
-					],
-					'sort' => ['rateDate' => 'desc'],
-					'limit' => self::LIMIT,
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->info(
-				'EcbRateReader: no ECB rates read',
-				['currency' => $currency, 'exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
+		$page = $this->readPage(currency: $currency);
 		if (is_iterable($page) === false) {
 			return [];
 		}
@@ -263,6 +239,50 @@ class EcbRateReader {
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * Ask the store for the newest ECB rows of one currency, null when it cannot answer.
+	 *
+	 * @param string $currency The currency.
+	 *
+	 * @return mixed The page as OpenRegister returned it, or null.
+	 */
+	private function readPage(string $currency): mixed {
+		try {
+			return $this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
+				config: $this->pageQuery(currency: $currency),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->info(
+				'EcbRateReader: no ECB rates read',
+				['currency' => $currency, 'exception' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end readPage()
+
+	/**
+	 * The store query for the newest ECB rows of one currency.
+	 *
+	 * @param string $currency The currency.
+	 *
+	 * @return array<string, mixed> The query.
+	 */
+	private function pageQuery(string $currency): array {
+		return [
+			'filters' => [
+				'register' => self::REGISTER,
+				'schema' => self::SCHEMA,
+				'currency' => $currency,
+				'baseCurrency' => self::BASE_CURRENCY,
+				'source' => self::SOURCE,
+			],
+			'sort' => ['rateDate' => 'desc'],
+			'limit' => self::LIMIT,
+		];
+	}//end pageQuery()
 
 	/**
 	 * Normalise an OpenRegister entity, or an array, to a plain array.

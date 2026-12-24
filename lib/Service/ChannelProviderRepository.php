@@ -103,16 +103,27 @@ class ChannelProviderRepository implements ChannelProviderRepositoryInterface {
 			failure: 'ChannelProviderRepository.listActive: findAll failed',
 			context: ['kind' => $kind]
 		);
-		if ($rows === null) {
+		return $this->byPriority(rows: $this->activeOnly(rows: $rows));
+	}//end listActive()
+
+	/**
+	 * The rows as plain arrays, without the inactive ones.
+	 *
+	 * Defence in depth: the schema filter "active=true" should already remove
+	 * inactive rows, but some OR backends don't honour boolean filters consistently.
+	 *
+	 * @param mixed $rows The rows as the store returned them; anything but a list reads as no rows.
+	 *
+	 * @return array<int, array<string, mixed>> The active rows.
+	 */
+	private function activeOnly(mixed $rows): array {
+		if (is_iterable($rows) === false) {
 			return [];
 		}
 
 		$out = [];
 		foreach ($rows as $row) {
 			$arr = $this->toArray(value: $row);
-			// Defence in depth — schema filter "active=true" should already
-			// remove inactive rows, but some OR backends don't honour
-			// boolean filters consistently.
 			if (((bool)($arr['active'] ?? true)) === false) {
 				continue;
 			}
@@ -120,17 +131,24 @@ class ChannelProviderRepository implements ChannelProviderRepositoryInterface {
 			$out[] = $arr;
 		}
 
+		return $out;
+	}//end activeOnly()
+
+	/**
+	 * The provider rows, lowest priority number first; a row without a priority counts as 100.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The provider rows.
+	 *
+	 * @return array<int, array<string, mixed>> The sorted rows.
+	 */
+	private function byPriority(array $rows): array {
 		usort(
-			$out,
-			static function (array $a, array $b): int {
-				$priorityA = (int)($a['priority'] ?? 100);
-				$priorityB = (int)($b['priority'] ?? 100);
-				return ($priorityA <=> $priorityB);
-			}
+			$rows,
+			static fn (array $a, array $b): int => ((int)($a['priority'] ?? 100) <=> (int)($b['priority'] ?? 100))
 		);
 
-		return $out;
-	}//end listActive()
+		return $rows;
+	}//end byPriority()
 
 	/**
 	 * Load one provider row by id, under the caller's RBAC.
