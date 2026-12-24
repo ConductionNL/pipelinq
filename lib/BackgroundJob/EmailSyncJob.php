@@ -78,26 +78,7 @@ class EmailSyncJob extends TimedJob {
 		$this->logger->info('EmailSyncJob: Starting email sync');
 
 		try {
-			$this->userManager->callForAllUsers(
-				function (IUser $user): void {
-					$userId = $user->getUID();
-
-					if ($this->emailSyncService->isSyncEnabled(userId: $userId) === false) {
-						return;
-					}
-
-					$accounts = $this->emailSyncService->getSyncAccounts(userId: $userId);
-					if (empty($accounts) === true) {
-						return;
-					}
-
-					$this->emailSyncService->updateLastSyncTime(userId: $userId);
-					$this->logger->info(
-						'EmailSyncJob: Sync run completed for user',
-						['userId' => $userId, 'accounts' => count($accounts)],
-					);
-				}
-			);
+			$this->userManager->callForAllUsers(fn (IUser $user) => $this->syncUser(user: $user));
 
 			$this->logger->info('EmailSyncJob: Email sync completed');
 		} catch (\Exception $e) {
@@ -107,4 +88,29 @@ class EmailSyncJob extends TimedJob {
 			);
 		}//end try
 	}//end run()
+
+	/**
+	 * Mark a sync run for a user who switched sync on and has accounts to sync.
+	 *
+	 * @param IUser $user The user.
+	 *
+	 * @return void
+	 */
+	private function syncUser(IUser $user): void {
+		$userId = $user->getUID();
+		if ($this->emailSyncService->isSyncEnabled(userId: $userId) === false) {
+			return;
+		}
+
+		$accounts = $this->emailSyncService->getSyncAccounts(userId: $userId);
+		if (empty($accounts) === true) {
+			return;
+		}
+
+		$this->emailSyncService->updateLastSyncTime(userId: $userId);
+		$this->logger->info(
+			'EmailSyncJob: Sync run completed for user',
+			['userId' => $userId, 'accounts' => count($accounts)],
+		);
+	}//end syncUser()
 }//end class
