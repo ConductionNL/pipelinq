@@ -462,9 +462,9 @@ class TemplateController extends Controller {
 	 * @spec openspec/changes/marketing-block-editor/specs/mail-block-editor/spec.md#requirement-saved-blocks-become-mail-safe-html-req-mbe-003
 	 */
 	private function withRenderedBlocks(array $body): array {
-		$mode = $this->request->getParam('editorMode');
+		$mode = $this->requestedEditorMode();
 		if ($mode !== null) {
-			$body['editorMode'] = $this->editorMode(mode: $mode);
+			$body['editorMode'] = $mode;
 		}
 
 		if (($body['editorMode'] ?? null) !== 'blocks') {
@@ -480,19 +480,22 @@ class TemplateController extends Controller {
 	}//end withRenderedBlocks()
 
 	/**
-	 * The stored editor mode: `blocks` when asked for, `html` for anything else.
+	 * The editor mode the request asks to store: `blocks` when asked for, `html` for any other value, null when absent.
 	 *
-	 * @param mixed $mode The requested mode.
-	 *
-	 * @return string
+	 * @return string|null
 	 */
-	private function editorMode(mixed $mode): string {
+	private function requestedEditorMode(): ?string {
+		$mode = $this->request->getParam('editorMode');
+		if ($mode === null) {
+			return null;
+		}
+
 		if ($mode === 'blocks') {
 			return 'blocks';
 		}
 
 		return 'html';
-	}//end editorMode()
+	}//end requestedEditorMode()
 
 	/**
 	 * The renderer options: the theming colour for buttons.

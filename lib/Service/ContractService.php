@@ -287,11 +287,28 @@ class ContractService implements ContractServiceInterface {
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-lead-automation
 	 */
 	public function buildSuccessorDraft(array $predecessor): array {
+		$successorStart = '';
+		$endDate = (string)($predecessor['endDate'] ?? '');
+		if ($endDate !== '') {
+			$timestamp = strtotime($endDate . ' +1 day');
+			if ($timestamp !== false) {
+				$successorStart = date('Y-m-d', $timestamp);
+			}
+		}
+
+		$valuePerInterval = (float)($predecessor['valuePerInterval'] ?? 0);
+
 		return [
 			'title' => (string)($predecessor['title'] ?? ''),
 			'clientRef' => (string)($predecessor['clientRef'] ?? ''),
 			'lineItems' => $predecessor['lineItems'] ?? [],
-			...$this->successorTerms(predecessor: $predecessor),
+			'billingInterval' => (string)($predecessor['billingInterval'] ?? 'monthly'),
+			'valuePerInterval' => $valuePerInterval,
+			'value' => $valuePerInterval,
+			'currency' => (string)($predecessor['currency'] ?? 'EUR'),
+			'startDate' => $successorStart,
+			'autoRenew' => (bool)($predecessor['autoRenew'] ?? false),
+			'noticePeriodDays' => (int)($predecessor['noticePeriodDays'] ?? 0),
 			'status' => 'draft',
 			'ownerId' => (string)($predecessor['ownerId'] ?? ''),
 			'predecessorContractRef' => (string)($predecessor['id'] ?? ($predecessor['uuid'] ?? '')),
@@ -299,47 +316,6 @@ class ContractService implements ContractServiceInterface {
 			'noticeReminderSent' => false,
 		];
 	}//end buildSuccessorDraft()
-
-	/**
-	 * The successor's terms: the predecessor's billing, value and renewal terms, starting the day after it ends.
-	 *
-	 * @param array<string, mixed> $predecessor The predecessor contract.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function successorTerms(array $predecessor): array {
-		$valuePerInterval = (float)($predecessor['valuePerInterval'] ?? 0);
-
-		return [
-			'billingInterval' => (string)($predecessor['billingInterval'] ?? 'monthly'),
-			'valuePerInterval' => $valuePerInterval,
-			'value' => $valuePerInterval,
-			'currency' => (string)($predecessor['currency'] ?? 'EUR'),
-			'startDate' => $this->dayAfter(date: (string)($predecessor['endDate'] ?? '')),
-			'autoRenew' => (bool)($predecessor['autoRenew'] ?? false),
-			'noticePeriodDays' => (int)($predecessor['noticePeriodDays'] ?? 0),
-		];
-	}//end successorTerms()
-
-	/**
-	 * The day after a date as Y-m-d; empty for an empty or unreadable date.
-	 *
-	 * @param string $date The date.
-	 *
-	 * @return string
-	 */
-	private function dayAfter(string $date): string {
-		if ($date === '') {
-			return '';
-		}
-
-		$timestamp = strtotime($date . ' +1 day');
-		if ($timestamp === false) {
-			return '';
-		}
-
-		return date('Y-m-d', $timestamp);
-	}//end dayAfter()
 
 	/**
 	 * Resolve the configured register and contract-schema IDs.
