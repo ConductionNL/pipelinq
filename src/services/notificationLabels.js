@@ -52,6 +52,18 @@ export function notificationLabels(t) {
 		'crmTask.taskCompleted': t('pipelinq', 'A task assigned to me is completed'),
 		'crmTask.taskExpired': t('pipelinq', 'A task assigned to me expires'),
 		'crmTask.taskUpdated': t('pipelinq', 'A task assigned to me changes'),
+		'crmTask.callbackScheduledCitizen': t(
+			'pipelinq',
+			'The citizen hears their callback is scheduled',
+		),
+		'crmTask.callbackAttemptedCitizen': t(
+			'pipelinq',
+			'The citizen hears we could not reach them',
+		),
+		'crmTask.callbackCompletedCitizen': t(
+			'pipelinq',
+			'The citizen hears their callback is done',
+		),
 		'surveyResponse.detractorResponse': t(
 			'pipelinq',
 			'An unhappy customer needs a follow-up',
