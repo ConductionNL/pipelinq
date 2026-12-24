@@ -556,7 +556,13 @@ class BrpController extends Controller {
 		// payload from the lookup). This endpoint only writes the audit entry.
 		$person = $this->findLatestPersonForContact(contactId: $id);
 		if ($person === null) {
-			return $this->noPersonLinked();
+			return new JSONResponse(
+				[
+					'errorCode' => 'not-found',
+					'errorMessage' => $this->l10n->t('Geen BRP-persoon gekoppeld aan dit contact.'),
+				],
+				Http::STATUS_NOT_FOUND
+			);
 		}
 
 		// The raw BSN is not reconstructible here, but the persoon in hand carries
@@ -585,21 +591,6 @@ class BrpController extends Controller {
 			Http::STATUS_OK
 		);
 	}//end revealAddress()
-
-	/**
-	 * The 404 answer for a contact without a linked BRP person.
-	 *
-	 * @return JSONResponse The refusal.
-	 */
-	private function noPersonLinked(): JSONResponse {
-		return new JSONResponse(
-			[
-				'errorCode' => 'not-found',
-				'errorMessage' => $this->l10n->t('Geen BRP-persoon gekoppeld aan dit contact.'),
-			],
-			Http::STATUS_NOT_FOUND
-		);
-	}//end noPersonLinked()
 
 	/**
 	 * Write the audit entry for a geheimhouding address reveal.
