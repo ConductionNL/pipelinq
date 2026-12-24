@@ -28,6 +28,7 @@ use OCA\Pipelinq\Controller\Support\VerifiesPortalAssertion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\PortalQuoteSigning;
+use OCA\Pipelinq\Service\Portal\QuoteSigningRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -37,8 +38,6 @@ use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * `sign`, `decline` and `viewDocument`, portaliq's endpoint actions on the
@@ -66,7 +65,8 @@ class PortalQuoteSigningController extends Controller {
 	public const CLIENT_CLAIM = 'clientId';
 
 	/**
-	 * Brute-force throttler action for rejected assertions and foreign quotes.
+	 * Brute-force throttler action for rejected assertions and foreign quotes:
+	 * the same as PortalQuoteController's, so both quote endpoints share one count.
 	 *
 	 * @var string
 	 */
@@ -78,10 +78,11 @@ class PortalQuoteSigningController extends Controller {
 	 * @var array<string, int>
 	 */
 	private const REFUSALS = [
+		'no_document' => Http::STATUS_NOT_FOUND,
 		'not_found' => Http::STATUS_NOT_FOUND,
 		'not_open' => Http::STATUS_CONFLICT,
 		'incomplete' => Http::STATUS_UNPROCESSABLE_ENTITY,
-		'no_document' => Http::STATUS_NOT_FOUND,
+		'unavailable' => Http::STATUS_SERVICE_UNAVAILABLE,
 	];
 
 	/**
@@ -91,81 +92,15 @@ class PortalQuoteSigningController extends Controller {
 	 * @param PortalAssertionVerifierInterface $verifier  Verifies portaliq's assertion.
 	 * @param PortalQuoteSigning               $signing   Signs, declines and reads the quote.
 	 * @param IThrottler                       $throttler Counts rejected calls.
-	 * @param LoggerInterface                  $logger    Logger.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PortalAssertionVerifierInterface $verifier,
 		private readonly PortalQuoteSigning $signing,
 		private readonly IThrottler $throttler,
-		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * Sign the client's own sent quote with the consent ticked; the signed quote is the contract.
-	 *
-	 * @return JSONResponse 200 with the quote id and moment; 401, 403, 404, 409, 422 or 503.
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
-	 */
-	#[PublicPage]
-	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 20, period: 60)]
-	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
-	public function sign(): JSONResponse {
-		$consent = $this->request->getParam('consent');
-		return $this->answer(
-			act: fn (array $claims): array => $this->signing->sign(
-				clientRef: (string)($claims[self::CLIENT_CLAIM] ?? ''),
-				quoteId: $this->text(name: 'quote'),
-				subject: (string)($claims['sub'] ?? ''),
-				consent: ($consent === true || $consent === 'true')
-			)
-		);
-	}//end sign()
-
-	/**
-	 * Decline the client's own sent quote with a reason.
-	 *
-	 * @return JSONResponse 200 with the quote id and moment; 401, 403, 404, 409, 422 or 503.
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
-	 */
-	#[PublicPage]
-	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 20, period: 60)]
-	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
-	public function decline(): JSONResponse {
-		return $this->answer(
-			act: fn (array $claims): array => $this->signing->decline(
-				clientRef: (string)($claims[self::CLIENT_CLAIM] ?? ''),
-				quoteId: $this->text(name: 'quote'),
-				reason: $this->text(name: 'reason')
-			)
-		);
-	}//end decline()
-
-	/**
-	 * The client's own quote as its PDF, to read in the sign dialog.
-	 *
-	 * @return JSONResponse 200 with documentName, mimeType and contentBase64; 401, 403, 404 or 503.
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
-	 */
-	#[PublicPage]
-	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 60, period: 60)]
-	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
-	public function document(): JSONResponse {
-		return $this->answer(
-			act: fn (array $claims): array => $this->signing->document(
-				clientRef: (string)($claims[self::CLIENT_CLAIM] ?? ''),
-				quoteId: $this->text(name: 'quote')
-			)
-		);
-	}//end document()
 
 	/**
 	 * Verify the assertion, run the act and map its status to the answer.
@@ -180,12 +115,7 @@ class PortalQuoteSigningController extends Controller {
 			return $claims;
 		}
 
-		try {
-			return $this->respond(result: $act($claims));
-		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: portal quote signing not saved', ['reason' => $e->getMessage()]);
-			return new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
-		}
+		return $this->respond(result: $act($claims));
 	}//end answer()
 
 	/**
@@ -209,4 +139,74 @@ class PortalQuoteSigningController extends Controller {
 
 		return new JSONResponse(['error' => $status], self::REFUSALS[$status]);
 	}//end respond()
+
+	/**
+	 * The client's own quote as its PDF, to read in the sign dialog.
+	 *
+	 * @return JSONResponse 200 with documentName, mimeType and contentBase64; 401, 403, 404 or 503.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	public function document(): JSONResponse {
+		return $this->answer(
+			act: fn (array $claims): array => $this->signing->document(
+				request: new QuoteSigningRequest(
+					clientRef: (string)($claims[self::CLIENT_CLAIM] ?? ''),
+					quoteId: $this->text(name: 'quote')
+				)
+			)
+		);
+	}//end document()
+
+	/**
+	 * Sign the client's own sent quote with the consent ticked; the signed quote is the contract.
+	 *
+	 * @return JSONResponse 200 with the quote id and moment; 401, 403, 404, 409, 422 or 503.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 20, period: 60)]
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	public function sign(): JSONResponse {
+		$consent = $this->request->getParam('consent');
+		return $this->answer(
+			act: fn (array $claims): array => $this->signing->sign(
+				request: new QuoteSigningRequest(
+					clientRef: (string)($claims[self::CLIENT_CLAIM] ?? ''),
+					quoteId: $this->text(name: 'quote'),
+					subject: (string)($claims['sub'] ?? ''),
+					consent: ($consent === true || $consent === 'true')
+				)
+			)
+		);
+	}//end sign()
+
+	/**
+	 * Decline the client's own sent quote with a reason.
+	 *
+	 * @return JSONResponse 200 with the quote id and moment; 401, 403, 404, 409, 422 or 503.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 20, period: 60)]
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	public function decline(): JSONResponse {
+		return $this->answer(
+			act: fn (array $claims): array => $this->signing->decline(
+				request: new QuoteSigningRequest(
+					clientRef: (string)($claims[self::CLIENT_CLAIM] ?? ''),
+					quoteId: $this->text(name: 'quote'),
+					reason: $this->text(name: 'reason')
+				)
+			)
+		);
+	}//end decline()
 }//end class

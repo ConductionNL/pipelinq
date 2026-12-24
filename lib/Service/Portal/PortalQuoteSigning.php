@@ -28,6 +28,9 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Portal\PortalQuotes;
 use OCA\Pipelinq\Service\Quote\QuoteSigningDocument;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\Files\File;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * The portal's signing contract on a quote (board conduction/PtContractSign,
@@ -65,88 +68,125 @@ final class PortalQuoteSigning {
 	 * @param TransitionEngine     $engine   Moves the quote along its lifecycle.
 	 * @param QuoteSigningDocument $document Finds the quote's PDF.
 	 * @param ITimeFactory         $time     The clock.
+	 * @param LoggerInterface      $logger   Logs a failed read or store.
 	 */
 	public function __construct(
 		private readonly MainRegisterReader $quotes,
 		private readonly TransitionEngine $engine,
 		private readonly QuoteSigningDocument $document,
 		private readonly ITimeFactory $time,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
 	/**
 	 * Sign the client's own sent quote: the consent ticked, the signer from the assertion.
 	 *
-	 * @param string $clientRef The client the assertion names.
-	 * @param string $quoteId   The quote.
-	 * @param string $subject   The portal subject who signs (the assertion's `sub`).
-	 * @param bool   $consent   Whether the client ticked that they read and sign it.
+	 * @param QuoteSigningRequest $request The client, the quote, the signer and the consent.
 	 *
-	 * @return array<string, string> `status` signed, not_found, not_open or incomplete.
+	 * @return array<string, string> `status` signed, not_found, not_open, incomplete or unavailable.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
 	 */
-	public function sign(string $clientRef, string $quoteId, string $subject, bool $consent): array {
-		$quote   = $this->ownQuote(clientRef: $clientRef, quoteId: $quoteId);
-		$refusal = self::refusal(quote: $quote);
-		if ($refusal !== null || $quote === null) {
-			return ['status' => ($refusal ?? 'not_found')];
-		}
-
-		if ($consent === false) {
-			return ['status' => 'incomplete'];
-		}
-
-		$signedAt = $this->time->getDateTime()->format(DATE_ATOM);
-		$signer   = mb_substr(trim($subject), 0, 255);
-
-		$quote['signingStatus'] = 'signed';
-		$quote['signedAt']      = $signedAt;
-		$quote['signedBy']      = $signer;
-		$quote['acceptedAt']    = $signedAt;
-		// The one statement the client ticked, in the words on the dialog.
-		$quote['acceptedStatements'] = [PortalQuotes::SIGN_STATEMENT];
-
-		$this->quotes->save(schemaKey: self::QUOTE, data: $quote, id: $quoteId);
-		$this->engine->transitionAsSystem(objectId: $quoteId, action: 'accept', app: 'pipelinq');
-
-		return ['status' => 'signed', 'id' => $quoteId, 'signedAt' => $signedAt];
+	public function sign(QuoteSigningRequest $request): array {
+		return $this->guarded(act: fn (): array => $this->signNow(request: $request));
 	}//end sign()
 
 	/**
 	 * Decline the client's own sent quote, with the reason they gave.
 	 *
-	 * @param string $clientRef The client the assertion names.
-	 * @param string $quoteId   The quote.
-	 * @param string $reason    Why the client declines.
+	 * @param QuoteSigningRequest $request The client, the quote and the reason.
+	 *
+	 * @return array<string, string> `status` declined, not_found, not_open, incomplete or unavailable.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
+	 */
+	public function decline(QuoteSigningRequest $request): array {
+		return $this->guarded(act: fn (): array => $this->declineNow(request: $request));
+	}//end decline()
+
+	/**
+	 * The client's own quote as its PDF to read, signed or not.
+	 *
+	 * @param QuoteSigningRequest $request The client and the quote.
+	 *
+	 * @return array<string, string> `status` shown (with documentName, mimeType,
+	 *                               contentBase64), not_found, no_document or unavailable.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
+	 */
+	public function document(QuoteSigningRequest $request): array {
+		return $this->guarded(act: fn (): array => $this->show(request: $request));
+	}//end document()
+
+	/**
+	 * Run an act on the quote store; a failure is logged and answers `unavailable`, its reason kept out of the answer.
+	 *
+	 * @param callable(): array<string, string> $act The act.
+	 *
+	 * @return array<string, string> The act's result, or status unavailable.
+	 */
+	private function guarded(callable $act): array {
+		try {
+			return $act();
+		} catch (Throwable $e) {
+			$this->logger->warning('Pipelinq: portal quote signing not saved', ['reason' => $e->getMessage()]);
+			return ['status' => 'unavailable'];
+		}
+	}//end guarded()
+
+	/**
+	 * Sign the client's own sent quote: the consent ticked, the signer from the assertion.
+	 *
+	 * @param QuoteSigningRequest $request The client, the quote, the signer and the consent.
+	 *
+	 * @return array<string, string> `status` signed, not_found, not_open or incomplete.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
+	 */
+	private function signNow(QuoteSigningRequest $request): array {
+		$quote = $this->openQuote(request: $request);
+		if (is_string($quote) === true) {
+			return ['status' => $quote];
+		}
+
+		if ($request->consent === false) {
+			return ['status' => 'incomplete'];
+		}
+
+		$quote = $this->signed(quote: $quote, subject: $request->subject);
+		$this->quotes->save(schemaKey: self::QUOTE, data: $quote, id: $request->quoteId);
+		$this->engine->transitionAsSystem(objectId: $request->quoteId, action: 'accept', app: 'pipelinq');
+
+		return ['status' => 'signed', 'id' => $request->quoteId, 'signedAt' => $quote['signedAt']];
+	}//end signNow()
+
+	/**
+	 * Decline the client's own sent quote, with the reason they gave.
+	 *
+	 * @param QuoteSigningRequest $request The client, the quote and the reason.
 	 *
 	 * @return array<string, string> `status` declined, not_found, not_open or incomplete.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
 	 */
-	public function decline(string $clientRef, string $quoteId, string $reason): array {
-		$quote   = $this->ownQuote(clientRef: $clientRef, quoteId: $quoteId);
-		$refusal = self::refusal(quote: $quote);
-		if ($refusal !== null || $quote === null) {
-			return ['status' => ($refusal ?? 'not_found')];
+	private function declineNow(QuoteSigningRequest $request): array {
+		$quote = $this->openQuote(request: $request);
+		if (is_string($quote) === true) {
+			return ['status' => $quote];
 		}
 
-		$reason = trim($reason);
+		$reason = trim($request->reason);
 		if ($reason === '') {
 			return ['status' => 'incomplete'];
 		}
 
-		$declinedAt = $this->time->getDateTime()->format(DATE_ATOM);
+		$quote = $this->declined(quote: $quote, reason: $reason);
+		$this->quotes->save(schemaKey: self::QUOTE, data: $quote, id: $request->quoteId);
+		$this->engine->transitionAsSystem(objectId: $request->quoteId, action: 'reject', app: 'pipelinq');
 
-		$quote['signingStatus'] = 'declined';
-		$quote['declinedAt']    = $declinedAt;
-		$quote['declineReason'] = mb_substr($reason, 0, self::REASON_LENGTH);
-
-		$this->quotes->save(schemaKey: self::QUOTE, data: $quote, id: $quoteId);
-		$this->engine->transitionAsSystem(objectId: $quoteId, action: 'reject', app: 'pipelinq');
-
-		return ['status' => 'declined', 'id' => $quoteId, 'declinedAt' => $declinedAt];
-	}//end decline()
+		return ['status' => 'declined', 'id' => $request->quoteId, 'declinedAt' => $quote['declinedAt']];
+	}//end declineNow()
 
 	/**
 	 * The client's own quote as a document to read: the quote's PDF.
@@ -154,45 +194,97 @@ final class PortalQuoteSigning {
 	 * Any quote of the client may be read, signed or not: the dialog shows it
 	 * before signing, and a signed contract stays readable.
 	 *
-	 * @param string $clientRef The client the assertion names.
-	 * @param string $quoteId   The quote.
+	 * @param QuoteSigningRequest $request The client and the quote.
 	 *
 	 * @return array<string, string> `status` shown (with documentName, mimeType,
 	 *                               contentBase64), not_found or no_document.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
 	 */
-	public function document(string $clientRef, string $quoteId): array {
-		$quote = $this->ownQuote(clientRef: $clientRef, quoteId: $quoteId);
+	private function show(QuoteSigningRequest $request): array {
+		$quote = $this->ownQuote(request: $request);
 		if ($quote === null) {
 			return ['status' => 'not_found'];
 		}
 
-		$pdf = $this->document->quotePdf(
-			quoteId: $quoteId,
-			leadId: (string)($quote['lead'] ?? ''),
-			number: (string)($quote['number'] ?? '')
-		);
+		$pdf = $this->document->quotePdf(quoteId: $request->quoteId, quote: $quote);
 		if ($pdf === null) {
 			return ['status' => 'no_document'];
 		}
 
+		return self::shown(pdf: $pdf);
+	}//end show()
+
+	/**
+	 * The quote signed now; the one statement the client ticked, in the dialog's words.
+	 *
+	 * @param array<string, mixed> $quote   The client's own sent quote.
+	 * @param string               $subject Who signed it.
+	 *
+	 * @return array<string, mixed> The signed quote.
+	 */
+	private function signed(array $quote, string $subject): array {
+		$signedAt = $this->now();
+
+		$quote['signingStatus']      = 'signed';
+		$quote['signedAt']           = $signedAt;
+		$quote['signedBy']           = mb_substr(trim($subject), 0, 255);
+		$quote['acceptedAt']         = $signedAt;
+		$quote['acceptedStatements'] = [PortalQuotes::SIGN_STATEMENT];
+
+		return $quote;
+	}//end signed()
+
+	/**
+	 * The quote declined now, with the client's reason (capped).
+	 *
+	 * @param array<string, mixed> $quote  The client's own sent quote.
+	 * @param string               $reason Why the client declines, trimmed and not empty.
+	 *
+	 * @return array<string, mixed> The declined quote.
+	 */
+	private function declined(array $quote, string $reason): array {
+		$quote['signingStatus'] = 'declined';
+		$quote['declinedAt']    = $this->now();
+		$quote['declineReason'] = mb_substr($reason, 0, self::REASON_LENGTH);
+
+		return $quote;
+	}//end declined()
+
+	/**
+	 * The answer that shows the quote's PDF.
+	 *
+	 * @param File $pdf The quote's PDF.
+	 *
+	 * @return array<string, string> status shown, documentName, mimeType and contentBase64.
+	 */
+	private static function shown(File $pdf): array {
 		return [
 			'status' => 'shown',
 			'documentName' => $pdf->getName(),
 			'mimeType' => 'application/pdf',
 			'contentBase64' => base64_encode($pdf->getContent()),
 		];
-	}//end document()
+	}//end shown()
 
 	/**
-	 * Why a quote cannot be signed or declined now, or null when it can.
+	 * The current moment, as stored on the quote.
 	 *
-	 * @param array<string, mixed>|null $quote The client's own quote, or null.
-	 *
-	 * @return string|null not_found, not_open, or null.
+	 * @return string An ATOM timestamp.
 	 */
-	private static function refusal(?array $quote): ?string {
+	private function now(): string {
+		return $this->time->getDateTime()->format(DATE_ATOM);
+	}//end now()
+
+	/**
+	 * The client's own quote when it can be signed or declined now, else the refusal.
+	 *
+	 * @param QuoteSigningRequest $request The client and the quote.
+	 *
+	 * @return array<string, mixed>|string The quote, or not_found / not_open.
+	 */
+	private function openQuote(QuoteSigningRequest $request): array|string {
+		$quote = $this->ownQuote(request: $request);
 		if ($quote === null) {
 			return 'not_found';
 		}
@@ -201,24 +293,23 @@ final class PortalQuoteSigning {
 			return 'not_open';
 		}
 
-		return null;
-	}//end refusal()
+		return $quote;
+	}//end openQuote()
 
 	/**
 	 * The quote when its `client` is the client the assertion names, else null.
 	 *
-	 * @param string $clientRef The client the assertion names.
-	 * @param string $quoteId   The quote.
+	 * @param QuoteSigningRequest $request The client and the quote.
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private function ownQuote(string $clientRef, string $quoteId): ?array {
-		if ($clientRef === '' || $quoteId === '') {
+	private function ownQuote(QuoteSigningRequest $request): ?array {
+		if ($request->clientRef === '' || $request->quoteId === '') {
 			return null;
 		}
 
-		$quote = $this->quotes->find(schemaKey: self::QUOTE, id: $quoteId);
-		if ($quote === null || (string)($quote['client'] ?? '') !== $clientRef) {
+		$quote = $this->quotes->find(schemaKey: self::QUOTE, id: $request->quoteId);
+		if ($quote === null || (string)($quote['client'] ?? '') !== $request->clientRef) {
 			return null;
 		}
 

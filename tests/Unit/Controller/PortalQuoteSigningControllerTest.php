@@ -101,9 +101,14 @@ class PortalQuoteSigningControllerTest extends TestCase {
 		return new PortalQuoteSigningController(
 			$request,
 			$this->verifier,
-			new PortalQuoteSigning(quotes: $this->quotes, engine: $this->engine, document: $this->document, time: $time),
+			new PortalQuoteSigning(
+				quotes: $this->quotes,
+				engine: $this->engine,
+				document: $this->document,
+				time: $time,
+				logger: $this->createMock(LoggerInterface::class)
+			),
 			$this->throttler,
-			$this->createMock(LoggerInterface::class),
 		);
 	}//end controller()
 

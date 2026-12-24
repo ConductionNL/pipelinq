@@ -29,11 +29,13 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Portal\PortalQuotes;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\PortalQuoteSigning;
+use OCA\Pipelinq\Service\Portal\QuoteSigningRequest;
 use OCA\Pipelinq\Service\Quote\QuoteSigningDocument;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * Signing, declining and reading the client's own quote in the portal.
@@ -68,7 +70,13 @@ class PortalQuoteSigningTest extends TestCase {
 	private function service(): PortalQuoteSigning {
 		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime(datetime: '2026-12-23T11:00:00+00:00'));
-		return new PortalQuoteSigning(quotes: $this->quotes, engine: $this->engine, document: $this->document, time: $time);
+		return new PortalQuoteSigning(
+			quotes: $this->quotes,
+			engine: $this->engine,
+			document: $this->document,
+			time: $time,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 	}//end service()
 
 	/**
@@ -91,7 +99,7 @@ class PortalQuoteSigningTest extends TestCase {
 		);
 		$this->engine->expects($this->once())->method('transitionAsSystem')->with('q1', 'accept', 'pipelinq');
 
-		$result = $this->service()->sign(clientRef: 'c1', quoteId: 'q1', subject: ' subject-7 ', consent: true);
+		$result = $this->service()->sign(request: self::ask(clientRef: 'c1', quoteId: 'q1', subject: ' subject-7 ', consent: true));
 		$this->assertSame(expected: 'signed', actual: $result['status']);
 		$this->assertSame(expected: 'q1', actual: $result['id']);
 	}//end testSigningStoresTheSignatureAndAcceptsTheQuote()
@@ -114,7 +122,7 @@ class PortalQuoteSigningTest extends TestCase {
 		);
 		$this->engine->expects($this->once())->method('transitionAsSystem')->with('q1', 'reject', 'pipelinq');
 
-		$result = $this->service()->decline(clientRef: 'c1', quoteId: 'q1', reason: '  Te duur ');
+		$result = $this->service()->decline(request: self::ask(clientRef: 'c1', quoteId: 'q1', reason: '  Te duur '));
 		$this->assertSame(expected: 'declined', actual: $result['status']);
 	}//end testDecliningKeepsTheReasonAndRejectsTheQuote()
 
@@ -135,11 +143,11 @@ class PortalQuoteSigningTest extends TestCase {
 		$this->document->expects($this->never())->method('quotePdf');
 
 		$service = $this->service();
-		$this->assertSame(expected: 'not_found', actual: $service->sign(clientRef: 'c1', quoteId: 'q1', subject: 's', consent: true)['status']);
-		$this->assertSame(expected: 'not_found', actual: $service->sign(clientRef: 'c1', quoteId: 'q9', subject: 's', consent: true)['status']);
-		$this->assertSame(expected: 'not_found', actual: $service->decline(clientRef: '', quoteId: 'q1', reason: 'r')['status']);
-		$this->assertSame(expected: 'not_found', actual: $service->decline(clientRef: 'c1', quoteId: '', reason: 'r')['status']);
-		$this->assertSame(expected: 'not_found', actual: $service->document(clientRef: 'c1', quoteId: 'q1')['status']);
+		$this->assertSame(expected: 'not_found', actual: $service->sign(request: self::ask(clientRef: 'c1', quoteId: 'q1', consent: true))['status']);
+		$this->assertSame(expected: 'not_found', actual: $service->sign(request: self::ask(clientRef: 'c1', quoteId: 'q9', consent: true))['status']);
+		$this->assertSame(expected: 'not_found', actual: $service->decline(request: self::ask(clientRef: '', quoteId: 'q1', reason: 'r'))['status']);
+		$this->assertSame(expected: 'not_found', actual: $service->decline(request: self::ask(clientRef: 'c1', quoteId: '', reason: 'r'))['status']);
+		$this->assertSame(expected: 'not_found', actual: $service->document(request: self::ask(clientRef: 'c1', quoteId: 'q1'))['status']);
 	}//end testAnotherClientsQuoteIsNotFoundAndNothingIsWritten()
 
 	/**
@@ -158,10 +166,10 @@ class PortalQuoteSigningTest extends TestCase {
 		$this->engine->expects($this->never())->method('transitionAsSystem');
 
 		$service = $this->service();
-		$this->assertSame(expected: 'not_open', actual: $service->sign(clientRef: 'c1', quoteId: 'q1', subject: 's', consent: true)['status']);
-		$this->assertSame(expected: 'not_open', actual: $service->decline(clientRef: 'c1', quoteId: 'q1', reason: 'r')['status']);
-		$this->assertSame(expected: 'incomplete', actual: $service->sign(clientRef: 'c1', quoteId: 'q2', subject: 's', consent: false)['status']);
-		$this->assertSame(expected: 'incomplete', actual: $service->decline(clientRef: 'c1', quoteId: 'q2', reason: '   ')['status']);
+		$this->assertSame(expected: 'not_open', actual: $service->sign(request: self::ask(clientRef: 'c1', quoteId: 'q1', consent: true))['status']);
+		$this->assertSame(expected: 'not_open', actual: $service->decline(request: self::ask(clientRef: 'c1', quoteId: 'q1', reason: 'r'))['status']);
+		$this->assertSame(expected: 'incomplete', actual: $service->sign(request: self::ask(clientRef: 'c1', quoteId: 'q2', consent: false))['status']);
+		$this->assertSame(expected: 'incomplete', actual: $service->decline(request: self::ask(clientRef: 'c1', quoteId: 'q2', reason: '   '))['status']);
 	}//end testOnlyASentQuoteWithConsentOrAReasonIsAnswered()
 
 	/**
@@ -179,20 +187,23 @@ class PortalQuoteSigningTest extends TestCase {
 		$pdf = $this->createMock(originalClassName: File::class);
 		$pdf->method('getName')->willReturn('OFF-2026-0007.pdf');
 		$pdf->method('getContent')->willReturn('%PDF-1.7');
-		$this->document->method('quotePdf')->willReturnMap(
-			[
-				['q1', 'l1', 'OFF-2026-0007', $pdf],
-				['q2', '', '', null],
-			]
+		$this->document->method('quotePdf')->willReturnCallback(
+			static function (string $quoteId, array $quote) use ($pdf): ?File {
+				if ($quoteId === 'q1' && $quote['lead'] === 'l1' && $quote['number'] === 'OFF-2026-0007') {
+					return $pdf;
+				}
+
+				return null;
+			}
 		);
 
 		$service = $this->service();
-		$shown   = $service->document(clientRef: 'c1', quoteId: 'q1');
+		$shown   = $service->document(request: self::ask(clientRef: 'c1', quoteId: 'q1'));
 		$this->assertSame(expected: 'shown', actual: $shown['status']);
 		$this->assertSame(expected: 'OFF-2026-0007.pdf', actual: $shown['documentName']);
 		$this->assertSame(expected: 'application/pdf', actual: $shown['mimeType']);
 		$this->assertSame(expected: base64_encode('%PDF-1.7'), actual: $shown['contentBase64']);
-		$this->assertSame(expected: 'no_document', actual: $service->document(clientRef: 'c1', quoteId: 'q2')['status']);
+		$this->assertSame(expected: 'no_document', actual: $service->document(request: self::ask(clientRef: 'c1', quoteId: 'q2'))['status']);
 	}//end testTheDocumentIsTheQuotesPdf()
 
 	/**
@@ -216,4 +227,15 @@ class PortalQuoteSigningTest extends TestCase {
 		$this->assertSame(expected: ['field' => 'status', 'in' => ['sent']], actual: $actions['decline']['rowWhen']);
 		$this->assertArrayNotHasKey(key: 'rowWhen', array: $actions['viewDocument'], message: 'a signed contract stays readable');
 	}//end testTheActionsFollowThePortalSigningContract()
+
+	/**
+	 * A signing request, as the controller builds it.
+	 *
+	 * @param mixed ...$args The request's named fields.
+	 *
+	 * @return QuoteSigningRequest
+	 */
+	private static function ask(mixed ...$args): QuoteSigningRequest {
+		return new QuoteSigningRequest(...$args);
+	}//end ask()
 }//end class
