@@ -329,6 +329,7 @@ The customer search SHALL respect a person's privacy flag and audit each lookup.
 **BUT** a visual indicator appears next to the name (e.g., "🔒" icon or "Niet benaderen" tag)
 
 #### Scenario: Select Contact with Privacy Flag
+@e2e exclude covered by tests/vitest/posSaleBoardLook.spec.js 'cannot be ticked without a customer, nor for one who may not be contacted' and tests/vitest/posTransactionFormActions.spec.js 'takes the chosen customer, withdraws consent for one who may not be contacted, and loads their facts' (vitest): on the mounted sale a do-not-contact customer is linked (transaction.customer set) while the consent checkbox turns disabled and unticked, and selecting them raises the warning 'This customer does not wish to be contacted.' (nl 'Deze klant wil niet worden benaderd.').
 
 **GIVEN** a contact with a privacy flag is displayed  
 **WHEN** the cashier clicks to select it  

@@ -489,6 +489,40 @@ describe('the new sale (PqPointOfSale)', () => {
 	})
 })
 
+describe('the marketing consent at the till (pos-customer-link)', () => {
+	/**
+	 * The consent checkbox of the sale.
+	 *
+	 * @param {object} wrapper The mounted sale.
+	 * @return {object} The checkbox.
+	 */
+	function consent(wrapper) {
+		return wrapper
+			.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
+			.find((box) => box.vm.$attrs['data-testid'] === 'marketing-consent')
+	}
+
+	it('cannot be ticked without a customer, nor for one who may not be contacted', async () => {
+		const wrapper = await mountNew()
+		expect(consent(wrapper).vm.$attrs.disabled).toBe(true)
+
+		await wrapper.vm.onCustomerSelected({ id: 'c1', name: 'Sanne de Vries' })
+		await flushPromises()
+		expect(consent(wrapper).vm.$attrs.disabled).toBeFalsy()
+
+		wrapper.vm.transaction.marketingConsent = true
+		await wrapper.vm.onCustomerSelected({
+			id: 'c2',
+			name: 'Jan Bakker',
+			doNotContact: true,
+		})
+		await flushPromises()
+		expect(consent(wrapper).vm.$attrs.disabled).toBe(true)
+		expect(consent(wrapper).props('modelValue')).toBe(false)
+		expect(wrapper.vm.transaction.customer).toBe('c2')
+	})
+})
+
 describe('the sale as the board draws it (PqPointOfSale, PQB-7)', () => {
 	it('has no More menu in its header, only Check out', async () => {
 		const wrapper = await mountNew()
