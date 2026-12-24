@@ -88,6 +88,42 @@ class WorkBucketsTest extends TestCase {
 	}//end testAnItemWithoutATermWaitsOnMe()
 
 	/**
+	 * Scenario "The customer has to act": a ticket of any kind waiting for the
+	 * customer is in the waiting-on-customer group, even when its term has passed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-grouping-by-what-to-do-mvp
+	 */
+	public function testATicketWaitingForTheCustomerWaitsOnThem(): void {
+		foreach (['request', 'complaint'] as $kind) {
+			foreach (['', '2026-10-01T09:00:00+00:00', '2026-10-20T09:00:00+00:00'] as $deadline) {
+				self::assertSame(
+					expected: 'waiting-on-customer',
+					actual: $this->row(kind: $kind, record: ['status' => 'awaiting_customer', 'slaDeadline' => $deadline])['bucket'],
+					message: $kind.' '.$deadline
+				);
+			}
+		}
+	}//end testATicketWaitingForTheCustomerWaitsOnThem()
+
+	/**
+	 * Scenario "The customer has reacted": a ticket back with the user (the
+	 * customer replied, so it is no longer waiting for them) whose term is
+	 * later waits on the user; a lead or follow-up with a later date too.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-grouping-by-what-to-do-mvp
+	 */
+	public function testAReactedItemWithALaterTermWaitsOnMe(): void {
+		self::assertSame('waiting-on-me', $this->row(kind: 'request', record: ['status' => 'in_progress', 'slaDeadline' => '2026-10-09T09:00:00+00:00'])['bucket']);
+		self::assertSame('waiting-on-me', $this->row(kind: 'complaint', record: ['status' => 'new', 'slaDeadline' => '2026-10-08T00:00:00+00:00'])['bucket']);
+		self::assertSame('waiting-on-me', $this->row(kind: 'lead', record: ['expectedCloseDate' => '2026-10-12'])['bucket']);
+		self::assertSame('waiting-on-me', $this->row(kind: 'task', record: ['deadline' => '2026-10-15T08:00:00+00:00'])['bucket']);
+	}//end testAReactedItemWithALaterTermWaitsOnMe()
+
+	/**
 	 * The phone groups: late, today, this week, later, and none without a date.
 	 *
 	 * @return void

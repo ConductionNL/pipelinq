@@ -191,10 +191,11 @@ The system MUST define its register and schemas in a JSON configuration file fol
 - AND the `productCategory` schema's `parent` property MUST self-reference `productCategory`
 
 #### Scenario: Facetable properties are annotated
+@e2e exclude covered by FacetableAnnotationsTest (phpunit): the merged register marks the listed categorical properties of client, contact, lead, ticket and product facetable, and the name, email, notes, title and description properties are not.
 
 - GIVEN the configuration file `lib/Settings/pipelinq_register.json`
 - THEN all enum and categorical properties MUST include `"facetable": true`
-- AND specifically: `client.type`, `client.industry`, `contact.role`, `lead.source`, `lead.assignee`, `lead.priority`, `lead.stage`, `lead.status`, `request.status`, `request.priority`, `request.assignee`, `request.category`, `request.stage`, `request.channel`, `product.category`, `product.type`, `product.status` MUST be facetable
+- AND specifically: `client.type`, `client.industry`, `contact.role`, `lead.source`, `lead.assignee`, `lead.priority`, `lead.stage`, `lead.status`, `ticket.status`, `ticket.priority`, `ticket.assignee`, `ticket.category`, `ticket.channel` (a request is a ticket), `product.category`, `product.type`, `product.status` MUST be facetable
 - AND non-categorical properties (name, email, notes, etc.) MUST NOT be facetable
 
 ---
