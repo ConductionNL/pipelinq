@@ -137,6 +137,15 @@ final class PortalOrganisationPages {
 			'icon' => 'FileDocument',
 			'blocks' => [
 				['type' => 'collection', 'collection' => 'clientContracts'],
+				// The papers of every contract in one card, headed by folder (board conduction/PtDocuments).
+				[
+					'type' => 'documents',
+					'collection' => 'clientContracts',
+					'label' => 'Documenten',
+					'eachRecord' => true,
+					'together' => true,
+					'groupBy' => 'group',
+				],
 			],
 		];
 	}//end contractsPage()

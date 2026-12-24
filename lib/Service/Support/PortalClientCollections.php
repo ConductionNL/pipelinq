@@ -279,6 +279,10 @@ trait PortalClientCollections {
 			'id' => 'clientContracts',
 			'register' => self::REGISTER,
 			'schema' => 'salesContract',
+			// The contract's released papers (signed contract, SLA, processing
+			// agreement, reports), opened through portaliq's per-object route
+			// after the contract is proven to be the organisation's.
+			'documents' => ['label' => 'Documenten', 'provider' => 'contractDocuments'],
 			'scopeField' => 'clientRef',
 			'scopeClaim' => 'clientId',
 			'label' => 'Contracten',

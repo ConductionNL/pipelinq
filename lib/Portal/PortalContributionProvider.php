@@ -43,6 +43,7 @@ namespace OCA\Pipelinq\Portal;
 
 use OCA\Pipelinq\Kernel\Contracts\PortalContributionInterface;
 use OCA\Pipelinq\Kernel\Contracts\QuestionDetailServiceInterface;
+use OCA\Pipelinq\Service\Portal\ContractDocuments;
 use OCA\Pipelinq\Service\Portal\RequestConversation;
 
 /**
@@ -194,12 +195,14 @@ class PortalContributionProvider {
 	 *
 	 * @param QuestionDetailServiceInterface|null $questionDetail Reads one question's timeline and items.
 	 * @param RequestConversation|null            $conversation   Reads the messages on one organisation ticket.
+	 * @param ContractDocuments|null              $contracts      Lists the released papers on one contract.
 	 *
 	 * @spec openspec/specs/dossier-questions/spec.md#requirement-a-resident-reads-their-question-the-dossier-it-was-about-and-the-answers-req-qdp-001
 	 */
 	public function __construct(
 		private readonly ?QuestionDetailServiceInterface $questionDetail = null,
 		private readonly ?RequestConversation $conversation = null,
+		private readonly ?ContractDocuments $contracts = null,
 	) {
 	}//end __construct()
 
@@ -943,6 +946,19 @@ class PortalContributionProvider {
 
 		return $this->conversation->timeline(requestId: $id, labels: self::STATUS_LABELS);
 	}//end requestTimeline()
+
+	/**
+	 * The released papers on one contract, for the `clientContracts` documents.
+	 *
+	 * @param string $contractId The contract id, already proven to be the organisation's.
+	 *
+	 * @return array<int, array<string, mixed>> The document entries.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-opens-the-papers-of-its-contract-on-the-portal
+	 */
+	public function contractDocuments(string $contractId): array {
+		return $this->contracts?->forContract(contractId: $contractId) ?? [];
+	}//end contractDocuments()
 
 	/**
 	 * What one question is about, for the `myQuestions` item list: the Woo
