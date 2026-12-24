@@ -377,6 +377,7 @@ class PortalContributionProvider {
 			...$this->questionActions(),
 			...$this->ownTicketActions(),
 			PortalMessages::replyAction(),
+			PortalMessages::sendAction(),
 			PortalQuotes::acceptAction(),
 		];
 	}//end clientActions()
