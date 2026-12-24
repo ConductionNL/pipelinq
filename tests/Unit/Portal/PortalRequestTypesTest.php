@@ -96,4 +96,37 @@ class PortalRequestTypesTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'visibleWhen', array: $configs['environment']);
 		$this->assertArrayNotHasKey(key: 'visibleWhen', array: $configs['requestType']);
 	}//end testATypeFieldShowsOnlyForItsTypes()
+
+	/**
+	 * The environment is one of the client's own stackiq environments, with no escapes.
+	 *
+	 * @return void
+	 */
+	public function testTheEnvironmentComesFromTheClientsEnvironments(): void {
+		$configs = PortalRequestTypes::fieldConfigs();
+
+		$this->assertSame(
+			expected: ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'value' => 'id', 'label' => 'host'],
+			actual: $configs['environment']['optionsFrom']
+		);
+	}//end testTheEnvironmentComesFromTheClientsEnvironments()
+
+	/**
+	 * The app follows the chosen environment's apps, then anders and nvt.
+	 *
+	 * @return void
+	 */
+	public function testTheAppFollowsTheChosenEnvironment(): void {
+		$from = PortalRequestTypes::fieldConfigs()['affectedApp']['optionsFrom'];
+
+		$this->assertSame(expected: 'clientEnvironments', actual: $from['collection']);
+		$this->assertSame(expected: 'apps', actual: $from['list']);
+		$this->assertSame(expected: 'environment', actual: $from['dependsOn']);
+		$this->assertSame(expected: ['name', 'name'], actual: [$from['value'], $from['label']]);
+		$this->assertSame(
+			expected: [['value' => 'anders', 'label' => 'Anders'], ['value' => 'nvt', 'label' => 'N.v.t.']],
+			actual: $from['extra']
+		);
+		$this->assertArrayHasKey(key: 'affectedApp', array: PortalRequestTypes::optionsProviders());
+	}//end testTheAppFollowsTheChosenEnvironment()
 }//end class
