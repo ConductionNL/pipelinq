@@ -71,20 +71,11 @@ final class ReleasedObjectFiles {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-downloads-the-papers-of-its-own-contract-on-the-portal
 	 */
 	public function forObject(string $schema, string $objectId): array {
-		if ($objectId === '' || $this->container === null) {
-			return [];
-		}
-
-		try {
-			$files = $this->container->get(self::FILE_SERVICE)->getFiles(object: $objectId, sharedFilesOnly: true);
-		} catch (Throwable) {
-			return [];
-		}
-
 		$entries = [];
-		foreach ((array) $files as $file) {
+		foreach ($this->sharedFiles(objectId: $objectId) as $file) {
 			$entry = $this->entryOf(file: $file, schema: $schema, objectId: $objectId);
-			if ($entry !== null) {
+			// A node without an id or a name is no file to offer.
+			if ($entry !== null && $entry['id'] !== '' && $entry['title'] !== '') {
 				$entries[] = $entry;
 			}
 		}
@@ -95,8 +86,28 @@ final class ReleasedObjectFiles {
 	}//end forObject()
 
 	/**
-	 * One file as a documents entry, titled by its name without the
-	 * extension and dated by its last change; null for anything but a file.
+	 * The shared files OpenRegister lists on one object; empty without
+	 * OpenRegister, without an id or when the read fails.
+	 *
+	 * @param string $objectId The object.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private function sharedFiles(string $objectId): array {
+		if ($objectId === '' || $this->container === null) {
+			return [];
+		}
+
+		try {
+			return (array) $this->container->get(self::FILE_SERVICE)->getFiles(object: $objectId, sharedFilesOnly: true);
+		} catch (Throwable) {
+			return [];
+		}
+	}//end sharedFiles()
+
+	/**
+	 * One file as a documents entry; null for anything but a file node or
+	 * a node whose getters fail.
 	 *
 	 * @param mixed  $file     A node OpenRegister listed.
 	 * @param string $schema   The schema slug of the object.
@@ -110,35 +121,51 @@ final class ReleasedObjectFiles {
 		}
 
 		try {
-			$fileId = (string) $file->getId();
-			$name   = (string) $file->getName();
-			$title  = pathinfo($name, PATHINFO_FILENAME);
-			if ($title === '') {
-				$title = $name;
-			}
-
-			$entry = [
-				'id' => $fileId,
-				'title' => $title,
-				'kind' => 'document',
-				'date' => date('Y-m-d', (int) $file->getMTime()),
-				'file' => [
-					'register' => self::REGISTER,
-					'schema' => $schema,
-					'id' => $objectId,
-					'fileId' => $fileId,
-				],
-				'mimeType' => (string) $file->getMimetype(),
-				'size' => (int) $file->getSize(),
-			];
+			$entry = $this->describe(file: $file, schema: $schema, objectId: $objectId);
 		} catch (Throwable) {
-			return null;
-		}
-
-		if ($fileId === '' || $name === '') {
 			return null;
 		}
 
 		return $entry;
 	}//end entryOf()
+
+	/**
+	 * The entry of one file node, titled by its name without the extension
+	 * and dated by its last change.
+	 *
+	 * @param object $file     A file node.
+	 * @param string $schema   The schema slug of the object.
+	 * @param string $objectId The object.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function describe(object $file, string $schema, string $objectId): array {
+		$fileId = (string) $file->getId();
+
+		return [
+			'id' => $fileId,
+			'title' => self::titleOf(name: (string) $file->getName()),
+			'kind' => 'document',
+			'date' => date('Y-m-d', (int) $file->getMTime()),
+			'file' => ['register' => self::REGISTER, 'schema' => $schema, 'id' => $objectId, 'fileId' => $fileId],
+			'mimeType' => (string) $file->getMimetype(),
+			'size' => (int) $file->getSize(),
+		];
+	}//end describe()
+
+	/**
+	 * A file's name without its extension, or the whole name when that leaves nothing (a dot-file).
+	 *
+	 * @param string $name The file name.
+	 *
+	 * @return string
+	 */
+	private static function titleOf(string $name): string {
+		$title = pathinfo($name, PATHINFO_FILENAME);
+		if ($title === '') {
+			return $name;
+		}
+
+		return $title;
+	}//end titleOf()
 }//end class
