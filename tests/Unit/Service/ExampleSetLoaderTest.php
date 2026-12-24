@@ -37,12 +37,72 @@ class ExampleSetLoaderTest extends TestCase {
 		exec('rm -rf ' . escapeshellarg($this->appDir));
 	}
 
-	private function loader(array $installed = ['openregister'], ?ILockingProvider $locking = null): ExampleSetLoader {
+	private function loader(array $installed = ['openregister'], ?ILockingProvider $locking = null, ?ContainerInterface $container = null): ExampleSetLoader {
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getAppPath')->willReturn($this->appDir);
 		$apps->method('getInstalledApps')->willReturn($installed);
 
-		return new ExampleSetLoader($apps, $this->createMock(ContainerInterface::class), $locking ?? $this->createMock(ILockingProvider::class), new NullLogger());
+		return new ExampleSetLoader($apps, $container ?? $this->createMock(ContainerInterface::class), $locking ?? $this->createMock(ILockingProvider::class), new NullLogger());
+	}
+
+	/**
+	 * A container that answers with an OpenRegister installer reporting the given result.
+	 *
+	 * @param array<string, mixed> $report What the installer reports.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function installerReporting(array $report): ContainerInterface {
+		$input = 'OCA\\OpenRegister\\Kernel\\Contracts\\ExampleSetInstallInput';
+		if (class_exists($input) === false) {
+			class_alias(InstallInputDouble::class, $input);
+		}
+
+		$catalogue = new class () {
+			public function gather(string $set): array {
+				return ['set' => $set];
+			}
+		};
+		$installer = new class ($report) {
+			public function __construct(private readonly array $report) {
+			}
+
+			public function install(object $input): array {
+				return $this->report;
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => (str_contains($id, 'Catalogue') ? $catalogue : $installer)
+		);
+
+		return $container;
+	}
+
+	public function testReportsARefusedSetAndWritesNothing(): void {
+		$result = $this->loader(container: $this->installerReporting(['refusals' => ['bad schema', 7]]))->load('kvk');
+
+		$this->assertFalse($result['success']);
+		$this->assertSame(['bad schema', '7'], $result['refusals']);
+		$this->assertSame([], $result['passwords']);
+		$this->assertSame('The example set was refused, so nothing was written: bad schema; 7', $result['message']);
+	}
+
+	public function testReportsALoadedSetWithItsGeneratedPasswords(): void {
+		$result = $this->loader(container: $this->installerReporting(['ok' => true, 'passwords' => ['alice' => 'pw1', 5 => 9]]))->load('kvk');
+
+		$this->assertTrue($result['success']);
+		$this->assertSame('Example set "kvk" loaded.', $result['message']);
+		$this->assertSame(['alice' => 'pw1', '5' => '9'], $result['passwords']);
+		$this->assertSame([], $result['refusals']);
+	}
+
+	public function testPointsAtTheCheckWhenNotEverythingArrived(): void {
+		$result = $this->loader(container: $this->installerReporting(['ok' => false]))->load('kvk');
+
+		$this->assertFalse($result['success']);
+		$this->assertStringContainsString('loaded, but not everything arrived', $result['message']);
+		$this->assertStringContainsString('occ openregister:example-set:install kvk --check', $result['message']);
 	}
 
 	public function testListsTheShippedSetsWithTheirObjectCounts(): void {
@@ -77,5 +137,13 @@ class ExampleSetLoaderTest extends TestCase {
 		$result = $this->loader(['openregister'], $locking)->load('kvk');
 		$this->assertFalse($result['success']);
 		$this->assertStringContainsString('Another example set', $result['message']);
+	}
+}
+
+/**
+ * Stands in for OpenRegister's install input, which the loader builds from a plan.
+ */
+final class InstallInputDouble {
+	public function __construct(public readonly array $plan = []) {
 	}
 }
