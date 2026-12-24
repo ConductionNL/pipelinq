@@ -676,3 +676,23 @@ back-office field.
 - **WHEN** a contact of `org-1` reads the `clientOrganisation` collection
 - **THEN** they read the team entry with its name, role and action
 - **AND** they do not read the client's `accountOwner`
+
+### Requirement: A client downloads the papers of its own contract on the portal
+
+The `clientContracts` collection SHALL declare a `documents` provider, `contractDocuments`,
+that lists the contract's released (shared) files, such as the signed contract as a pdf
+(board conduction/PtDocuments, the download on a contract row). Each entry SHALL carry `id`,
+`title` (the file name without its extension), `kind`, `date` (the file's last change),
+`mimeType`, `size` and a `file` reference of register `pipelinq`, schema `salesContract`, the
+contract id and the file id, so portaliq serves the download itself. The provider SHALL answer
+an empty list when OpenRegister is not there, the contract has no files or a read fails, and
+SHALL NOT list files that are not shared. portaliq calls it only after it proved the contract
+is the organisation's.
+
+#### Scenario: A contact downloads the signed contract
+@e2e exclude covered by ReleasedObjectFilesTest (phpunit): only shared files are asked for, each reads as a documents entry oldest first with the pipelinq/salesContract file reference, and a failing read answers an empty list; PortalContributionProviderTest::testClientContractsDeclareTheirDocuments checks the collection names the provider.
+
+- **GIVEN** contract `con-1` of client `org-1` with the shared file `Contract CN-2026-014.pdf`
+- **WHEN** a contact of `org-1` opens the documents of `con-1`
+- **THEN** they read one entry titled `Contract CN-2026-014` whose file names register `pipelinq`, schema `salesContract`, contract `con-1` and the file id
+- **AND** a file on `con-1` that is not shared is not listed

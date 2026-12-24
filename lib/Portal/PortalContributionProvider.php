@@ -44,6 +44,7 @@ namespace OCA\Pipelinq\Portal;
 use OCA\Pipelinq\Kernel\Contracts\PortalContributionInterface;
 use OCA\Pipelinq\Kernel\Contracts\QuestionDetailServiceInterface;
 use OCA\Pipelinq\Service\Portal\RequestConversation;
+use Psr\Container\ContainerInterface;
 
 /**
  * Declares what an external portal subject may see and do in pipelinq.
@@ -194,12 +195,14 @@ class PortalContributionProvider {
 	 *
 	 * @param QuestionDetailServiceInterface|null $questionDetail Reads one question's timeline and items.
 	 * @param RequestConversation|null            $conversation   Reads the messages on one organisation ticket.
+	 * @param ContainerInterface|null             $container      Hands out OpenRegister's file service for a contract's papers.
 	 *
 	 * @spec openspec/specs/dossier-questions/spec.md#requirement-a-resident-reads-their-question-the-dossier-it-was-about-and-the-answers-req-qdp-001
 	 */
 	public function __construct(
 		private readonly ?QuestionDetailServiceInterface $questionDetail = null,
 		private readonly ?RequestConversation $conversation = null,
+		private readonly ?ContainerInterface $container = null,
 	) {
 	}//end __construct()
 
@@ -943,6 +946,23 @@ class PortalContributionProvider {
 
 		return $this->conversation->timeline(requestId: $id, labels: self::STATUS_LABELS);
 	}//end requestTimeline()
+
+	/**
+	 * The papers of one organisation contract, for the `clientContracts`
+	 * documents block (board conduction/PtDocuments, contract download): the
+	 * contract's released files, such as the signed contract as a pdf.
+	 * portaliq calls this only after it proved the contract is the
+	 * organisation's, and serves the file itself.
+	 *
+	 * @param string $id The contract id, already proven to be the organisation's.
+	 *
+	 * @return array<int, array<string, mixed>> The documents entries.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-downloads-the-papers-of-its-own-contract-on-the-portal
+	 */
+	public function contractDocuments(string $id): array {
+		return (new ReleasedObjectFiles(container: $this->container))->forObject(schema: 'salesContract', objectId: $id);
+	}//end contractDocuments()
 
 	/**
 	 * What one question is about, for the `myQuestions` item list: the Woo

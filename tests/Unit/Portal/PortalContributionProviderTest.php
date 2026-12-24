@@ -634,6 +634,24 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testClientContractsKeepBackOfficeFieldsBehind()
 
 	/**
+	 * The clientContracts collection names its documents provider, and the
+	 * provider answers an empty list when no container hands out the file service.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-downloads-the-papers-of-its-own-contract-on-the-portal
+	 */
+	public function testClientContractsDeclareTheirDocuments(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$contracts = $this->indexById($manifest['collections'])['clientContracts'];
+		$this->assertSame(['label' => 'Documenten', 'provider' => 'contractDocuments'], $contracts['documents']);
+		$this->assertTrue(method_exists($this->provider, 'contractDocuments'));
+		$this->assertSame([], $this->provider->contractDocuments('con-1'));
+	}//end testClientContractsDeclareTheirDocuments()
+
+	/**
 	 * Scenario: the resident reads the handler's message on a request or complaint.
 	 *
 	 * A handler writes `customerMessage` on a ticket for the resident to read,

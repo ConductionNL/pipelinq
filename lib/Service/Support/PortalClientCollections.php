@@ -308,6 +308,9 @@ trait PortalClientCollections {
 			'label' => 'Contracten',
 			'listable' => true,
 			'fields' => self::CLIENT_CONTRACT_FIELDS,
+			// The contract's released papers, such as the signed contract as a
+			// pdf (board conduction/PtDocuments, the download on a contract row).
+			'documents' => ['label' => 'Documenten', 'provider' => 'contractDocuments'],
 		];
 	}//end clientContractsCollection()
 
