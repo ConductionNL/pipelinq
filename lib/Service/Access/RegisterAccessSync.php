@@ -56,7 +56,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Grant the configured CRM group and CRM read group in pipelinq's registers.
+ * Grant the configured CRM group and the CRM read group in pipelinq's registers.
  *
  * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-the-configured-crm-group-is-granted-wherever-the-staff-group-is
  * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-a-configured-read-group-reads-the-parties-and-contact-moments-and-writes-nothing
