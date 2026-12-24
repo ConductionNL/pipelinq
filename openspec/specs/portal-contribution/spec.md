@@ -722,6 +722,7 @@ The `clientContracts` collection SHALL declare a `documents` provider `contractD
 - **WHEN** portaliq reads its collections and pages
 - **THEN** `clientContracts` declares the `contractDocuments` provider
 - **AND** the `contracts` page lists the papers of every contract in one card, headed by folder
+
 ### Requirement: The first answer meets the SLA first-response target
 
 When a ticket holds `firstResponseAt`, every SLA re-evaluation of the ticket SHALL mark its `firstResponse` target met at that moment (`status` met, `withAt` the moment), unless the target was already breached at that moment. The target SHALL be judged at the answer's own moment, in the target's calendar, so an answer in time counts as met however late the evaluation runs, and a late answer stays breached. No other target SHALL be marked by the answer. A ticket without a readable `firstResponseAt` SHALL leave the target open.
