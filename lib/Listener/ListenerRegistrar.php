@@ -51,6 +51,7 @@ class ListenerRegistrar {
 		(new LinePricingListenerRegistrar())->register(context: $context);
 		(new IntakeListenerRegistrar())->register(context: $context);
 		(new QuoteLifecycleListenerRegistrar())->register(context: $context);
+		(new QuoteContractListenerRegistrar())->register(context: $context);
 		(new FollowUpListenerRegistrar())->register(context: $context);
 		(new IntegrationListenerRegistrar())->register(context: $context);
 		(new ErasureAndMergeListenerRegistrar())->register(context: $context);
