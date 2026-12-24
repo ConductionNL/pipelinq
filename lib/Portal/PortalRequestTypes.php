@@ -1,0 +1,189 @@
+<?php
+
+/**
+ * Pipelinq PortalRequestTypes.
+ *
+ * The standard kinds of request a client files in the customer portal, and
+ * the fields that apply to each kind.
+ *
+ * @category Portal
+ * @package  OCA\Pipelinq\Portal
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Portal;
+
+/**
+ * Declares the request types and their per-type fields for the createRequest action.
+ *
+ * A type is a key the ticket stores in `requestType`; which fields a type
+ * asks for is the TYPE_FIELDS map. Every choice list ends with Anders and
+ * N.v.t., so a client is never forced into a wrong answer.
+ *
+ * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
+ */
+final class PortalRequestTypes {
+	/**
+	 * The request types in the organisation's words.
+	 *
+	 * @var array<string, string>
+	 */
+	public const TYPES = [
+		'bug' => 'Bug',
+		'storing' => 'Storing',
+		'vraag' => 'Vraag',
+		'aanvraag' => 'App of omgeving aanvragen',
+	];
+
+	/**
+	 * Per type, the ticket fields that apply besides title and description.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	public const TYPE_FIELDS = [
+		'bug' => ['environment', 'affectedApp'],
+		'storing' => ['environment', 'affectedApp'],
+		'vraag' => ['environment', 'topic'],
+		'aanvraag' => ['environment', 'appToInstall'],
+	];
+
+	/**
+	 * The subjects a question can be about.
+	 *
+	 * @var array<string, string>
+	 */
+	public const TOPICS = [
+		'gebruik' => 'Gebruik van een app',
+		'account' => 'Account en toegang',
+		'facturatie' => 'Facturatie',
+		'contract' => 'Contract',
+		'koppeling' => 'Koppeling',
+	];
+
+	/**
+	 * The two answers every choice list offers last.
+	 *
+	 * @var array<string, string>
+	 */
+	public const ESCAPES = [
+		'anders' => 'Anders',
+		'nvt' => 'N.v.t.',
+	];
+
+	/**
+	 * The fields the createRequest action adds for the request types.
+	 *
+	 * @return array<int, string> The field names, in form order.
+	 *
+	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
+	 */
+	public static function fields(): array {
+		return ['requestType', 'environment', 'affectedApp', 'topic', 'appToInstall'];
+	}//end fields()
+
+	/**
+	 * The form configuration of those fields. A field that only some types
+	 * ask for shows only once one of those types is chosen (`visibleWhen`).
+	 *
+	 * @return array<string, array<string, mixed>> Per field its label, help and condition.
+	 *
+	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
+	 */
+	public static function fieldConfigs(): array {
+		return self::withTypeConditions(configs: [
+			'requestType' => ['label' => 'Soort verzoek'],
+			'environment' => ['label' => 'Omgeving', 'help' => 'Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat.'],
+			'affectedApp' => ['label' => 'App', 'help' => 'Bij een bug of storing: de app die het niet goed doet.'],
+			'topic' => ['label' => 'Onderwerp van je vraag', 'help' => 'Bij een vraag.'],
+			'appToInstall' => ['label' => 'App die je wilt laten installeren', 'help' => 'Bij een aanvraag.'],
+		]);
+	}//end fieldConfigs()
+
+	/**
+	 * Give each field that only some types ask for a `visibleWhen` on those types.
+	 *
+	 * @param array<string, array<string, mixed>> $configs Per field its label and help.
+	 *
+	 * @return array<string, array<string, mixed>> The configs with their conditions.
+	 *
+	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
+	 */
+	private static function withTypeConditions(array $configs): array {
+		foreach (array_keys($configs) as $field) {
+			$types = self::typesAsking(field: $field);
+			if ($types !== [] && count($types) < count(self::TYPES)) {
+				$configs[$field]['visibleWhen'] = ['field' => 'requestType', 'op' => 'in', 'value' => $types];
+			}
+		}
+
+		return $configs;
+	}//end withTypeConditions()
+
+	/**
+	 * The request types that ask for a field, in TYPES order.
+	 *
+	 * @param string $field The field name.
+	 *
+	 * @return array<int, string> The type keys.
+	 *
+	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
+	 */
+	private static function typesAsking(string $field): array {
+		$types = [];
+		foreach (self::TYPE_FIELDS as $type => $fields) {
+			if (in_array($field, $fields, true) === true) {
+				$types[] = $type;
+			}
+		}
+
+		return $types;
+	}//end typesAsking()
+
+	/**
+	 * The static choice lists of the type fields, each ending with Anders and N.v.t.
+	 *
+	 * @return array<string, array{type: string, options: array<int, array{value: string, label: string}>}> Per field its provider.
+	 *
+	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
+	 */
+	public static function optionsProviders(): array {
+		$apps = array_diff_key(
+			PortalContributionProvider::CATEGORY_LABELS,
+			array_flip(['omgeving', 'werkplek', 'contract'])
+		);
+
+		return [
+			'requestType' => self::provider(labels: self::TYPES),
+			'affectedApp' => self::provider(labels: $apps + self::ESCAPES),
+			'topic' => self::provider(labels: self::TOPICS + self::ESCAPES),
+			'appToInstall' => self::provider(labels: $apps + self::ESCAPES),
+		];
+	}//end optionsProviders()
+
+	/**
+	 * One static provider over a key => label map.
+	 *
+	 * @param array<string, string> $labels The choices, in order.
+	 *
+	 * @return array{type: string, options: array<int, array{value: string, label: string}>} The provider.
+	 */
+	private static function provider(array $labels): array {
+		$options = [];
+		foreach ($labels as $value => $label) {
+			$options[] = ['value' => (string)$value, 'label' => $label];
+		}
+
+		return ['type' => 'static', 'options' => $options];
+	}//end provider()
+}//end class

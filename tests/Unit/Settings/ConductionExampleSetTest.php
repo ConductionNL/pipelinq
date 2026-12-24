@@ -179,6 +179,16 @@ class ConductionExampleSetTest extends TestCase {
 	}//end testNoorderwaardsContractRecordsTheProcessingAgreement()
 
 	/**
+	 * Noorderwaard's contract carries its purchase-order number (board commonground/PtInvoices, Inkoopnummer).
+	 *
+	 * @return void
+	 */
+	public function testNoorderwaardsContractCarriesItsPurchaseOrderNumber(): void {
+		$contracts = array_column($this->rows(schema: 'salesContract'), 'purchaseOrderNumber', 'contractNumber');
+		$this->assertSame(expected: 'NW-2026-0133', actual: ($contracts['CON-2026-063'] ?? null));
+	}//end testNoorderwaardsContractCarriesItsPurchaseOrderNumber()
+
+	/**
 	 * PtTickets and PqCustomer: 44 tickets, three open, one waiting on the client, 41 resolved, 42 contact moments, six contacts.
 	 *
 	 * @return void

@@ -51,17 +51,8 @@ trait BrpRetentionContactReset {
 	private function resetContact(BrpRetentionSweep $sweep, array $link): void {
 		$contactId = $link['contactId'];
 		try {
-			$existing = $sweep->objects->find(
-				id: $contactId,
-				options: new ObjectFindOptions(register: $sweep->register, schema: $sweep->contactSchema)
-			);
-			$existingArr = $this->recordToArray(rec: $existing);
-
-			if (empty($existingArr) === true) {
-				return;
-			}
-
-			if ((string)($existingArr['brpPersonId'] ?? '') !== $link['persoonUuid']) {
+			$existingArr = $this->contactPointingAt(sweep: $sweep, link: $link);
+			if ($existingArr === null) {
 				return;
 			}
 
@@ -81,4 +72,25 @@ trait BrpRetentionContactReset {
 			);
 		}//end try
 	}//end resetContact()
+
+	/**
+	 * The contact when it still points at the deleted persoon, else null.
+	 *
+	 * @param BrpRetentionSweep $sweep The retention pass.
+	 * @param array{contactId: string, persoonUuid: string} $link The contact UUID and the deleted BrpPersoon UUID.
+	 *
+	 * @return array<string, mixed>|null The contact data, or null when it is gone or points elsewhere.
+	 */
+	private function contactPointingAt(BrpRetentionSweep $sweep, array $link): ?array {
+		$existing = $sweep->objects->find(
+			id: $link['contactId'],
+			options: new ObjectFindOptions(register: $sweep->register, schema: $sweep->contactSchema)
+		);
+		$existingArr = $this->recordToArray(rec: $existing);
+		if (empty($existingArr) === true || (string)($existingArr['brpPersonId'] ?? '') !== $link['persoonUuid']) {
+			return null;
+		}
+
+		return $existingArr;
+	}//end contactPointingAt()
 }//end trait

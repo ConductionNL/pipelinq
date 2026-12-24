@@ -147,6 +147,20 @@ class EcbRateReader {
 			return $this->perEuro[$key];
 		}
 
+		$best = $this->latestRate(currency: $currency, day: $day);
+		$this->perEuro[$key] = $best;
+		return $best;
+	}//end perEuro()
+
+	/**
+	 * The newest usable rate for the currency on or before the day.
+	 *
+	 * @param string $currency The upper-cased currency.
+	 * @param string $day      The day asked for.
+	 *
+	 * @return array{rate: float, date: string}|null The rate and its date, or null.
+	 */
+	private function latestRate(string $currency, string $day): ?array {
 		$best = null;
 		foreach ($this->rows(currency: $currency) as $row) {
 			$candidate = $this->normalise(row: $row, currency: $currency, day: $day);
@@ -155,9 +169,8 @@ class EcbRateReader {
 			}
 		}
 
-		$this->perEuro[$key] = $best;
 		return $best;
-	}//end perEuro()
+	}//end latestRate()
 
 	/**
 	 * Reduce a row to rate and date, or null when it is not a usable ECB rate
