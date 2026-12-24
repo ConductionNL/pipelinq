@@ -234,6 +234,7 @@ The system SHALL offer an on-account tender that requires a customer.
 **Summary**: Transactions can be marked "op rekening" (on account); customer is required; tender type is tracked for AR integration.
 
 #### Scenario: On-Account Option in Tender Dropdown
+@e2e exclude covered by tests/vitest/posSaleBoardLook.spec.js 'offers on account beside cash and card, and shows the chosen one' (vitest): the mounted sale's tender select lists Cash, Card and On account (nl 'Op rekening'), shows Cash by default and On account once it is chosen.
 
 **GIVEN** the tender type dropdown is visible  
 **WHEN** the cashier opens the dropdown  

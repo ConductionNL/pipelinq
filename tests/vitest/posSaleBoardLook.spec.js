@@ -523,6 +523,31 @@ describe('the marketing consent at the till (pos-customer-link)', () => {
 	})
 })
 
+describe('the tender at the till (pos-customer-link)', () => {
+	it('offers on account beside cash and card, and shows the chosen one', async () => {
+		const wrapper = await mountNew()
+		const tender = () =>
+			wrapper
+				.findAllComponents({ name: 'NcSelect' })
+				.find((select) => select.vm.$attrs['data-testid'] === 'tender-type')
+
+		expect(tender().props('options')).toEqual([
+			{ id: 'cash', label: 'Cash' },
+			{ id: 'card', label: 'Card' },
+			{ id: 'onAccount', label: 'On account' },
+		])
+		expect(tender().props('modelValue')).toEqual({ id: 'cash', label: 'Cash' })
+
+		wrapper.vm.onTenderSelect({ id: 'onAccount', label: 'On account' })
+		await flushPromises()
+		expect(wrapper.vm.transaction.tenderType).toBe('onAccount')
+		expect(tender().props('modelValue')).toEqual({
+			id: 'onAccount',
+			label: 'On account',
+		})
+	})
+})
+
 describe('the sale as the board draws it (PqPointOfSale, PQB-7)', () => {
 	it('has no More menu in its header, only Check out', async () => {
 		const wrapper = await mountNew()
