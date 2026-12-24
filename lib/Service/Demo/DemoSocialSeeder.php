@@ -188,14 +188,7 @@ class DemoSocialSeeder {
 				continue;
 			}
 
-			$data['accountIds'] = array_values(
-				array_filter(
-					array_map(
-						static fn (string $key): string => ($accountIds[$key] ?? ''),
-						($definition['accountKeys'] ?? [])
-					)
-				)
-			);
+			$data['accountIds'] = $this->linkedAccountIds(keys: ($definition['accountKeys'] ?? []), accountIds: $accountIds);
 
 			$id = $this->store->idOf(payload: $this->store->save(schemaSlug: $schemaSlug, payload: $data));
 			if ($id !== '') {
@@ -206,6 +199,25 @@ class DemoSocialSeeder {
 
 		return $result;
 	}//end seedPosts()
+
+	/**
+	 * The ids of the accounts a post is linked to, by their definition keys.
+	 *
+	 * @param array<int, string>    $keys       The account keys of the post definition.
+	 * @param array<string, string> $accountIds The seeded account ids by key.
+	 *
+	 * @return array<int, string> The ids that exist.
+	 */
+	private function linkedAccountIds(array $keys, array $accountIds): array {
+		return array_values(
+			array_filter(
+				array_map(
+					static fn (string $key): string => ($accountIds[$key] ?? ''),
+					$keys
+				)
+			)
+		);
+	}//end linkedAccountIds()
 
 	/**
 	 * Seed the publications of the posts seeded in this run.
