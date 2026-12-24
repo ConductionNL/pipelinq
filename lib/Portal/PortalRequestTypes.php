@@ -29,7 +29,8 @@ namespace OCA\Pipelinq\Portal;
  *
  * A type is a key the ticket stores in `requestType`; which fields a type
  * asks for is the TYPE_FIELDS map. Every choice list ends with Anders and
- * N.v.t., so a client is never forced into a wrong answer.
+ * N.v.t., so a client is never forced into a wrong answer; the impact list
+ * ends with N.v.t. only, since a number of people has no other answer.
  *
  * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
  */
@@ -52,10 +53,22 @@ final class PortalRequestTypes {
 	 * @var array<string, array<int, string>>
 	 */
 	public const TYPE_FIELDS = [
-		'bug' => ['environment', 'affectedApp'],
-		'storing' => ['environment', 'affectedApp'],
+		'bug' => ['environment', 'affectedApp', 'noticedAt', 'impactScope'],
+		'storing' => ['environment', 'affectedApp', 'noticedAt', 'impactScope'],
 		'vraag' => ['environment', 'topic'],
-		'aanvraag' => ['environment', 'appToInstall'],
+		'aanvraag' => ['environment', 'appToInstall', 'desiredStart'],
+	];
+
+	/**
+	 * How many people a bug or an outage hinders, ending with N.v.t.
+	 *
+	 * @var array<string, string>
+	 */
+	public const IMPACT_SCOPES = [
+		'alleenIk' => 'Alleen ik',
+		'enkelen' => "Een paar collega's",
+		'iedereen' => 'Iedereen',
+		'nvt' => 'N.v.t.',
 	];
 
 	/**
@@ -95,6 +108,7 @@ final class PortalRequestTypes {
 		'affectedApp' => 'pills',
 		'topic' => 'pills',
 		'appToInstall' => 'pills',
+		'impactScope' => 'pills',
 	];
 
 	/**
@@ -115,7 +129,16 @@ final class PortalRequestTypes {
 	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
 	 */
 	public static function fields(): array {
-		return ['requestType', 'environment', 'affectedApp', 'topic', 'appToInstall'];
+		return [
+			'requestType',
+			'environment',
+			'affectedApp',
+			'topic',
+			'appToInstall',
+			'noticedAt',
+			'impactScope',
+			'desiredStart',
+		];
 	}//end fields()
 
 	/**
@@ -195,6 +218,9 @@ final class PortalRequestTypes {
 			'affectedApp' => ['label' => 'App', 'help' => 'Bij een bug of storing: de app die het niet goed doet.'],
 			'topic' => ['label' => 'Onderwerp van je vraag', 'help' => 'Bij een vraag.'],
 			'appToInstall' => ['label' => 'App die je wilt laten installeren', 'help' => 'Bij een aanvraag.'],
+			'noticedAt' => ['label' => 'Wanneer zag je het?', 'input' => 'datetime'],
+			'impactScope' => ['label' => 'Hoeveel mensen last?', 'help' => "Alleen ik, een paar collega's, iedereen, of N.v.t."],
+			'desiredStart' => ['label' => 'Gewenste start', 'help' => 'Bij een aanvraag: vanaf wanneer je het nodig hebt.', 'input' => 'date'],
 		]));
 	}//end fieldConfigs()
 
@@ -244,7 +270,8 @@ final class PortalRequestTypes {
 	}//end typesAsking()
 
 	/**
-	 * The static choice lists of the type fields, each ending with Anders and N.v.t.
+	 * The static choice lists of the type fields, each ending with Anders and
+	 * N.v.t. (the impact list with N.v.t. only).
 	 *
 	 * @return array<string, array{type: string, options: array<int, array{value: string, label: string}>}> Per field its provider.
 	 *
@@ -261,6 +288,7 @@ final class PortalRequestTypes {
 			'affectedApp' => self::provider(labels: $apps + self::ESCAPES),
 			'topic' => self::provider(labels: self::TOPICS + self::ESCAPES),
 			'appToInstall' => self::provider(labels: $apps + self::ESCAPES),
+			'impactScope' => self::provider(labels: self::IMPACT_SCOPES),
 		];
 	}//end optionsProviders()
 

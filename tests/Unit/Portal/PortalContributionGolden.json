@@ -743,7 +743,10 @@
                     "environment",
                     "affectedApp",
                     "topic",
-                    "appToInstall"
+                    "appToInstall",
+                    "noticedAt",
+                    "impactScope",
+                    "desiredStart"
                 ],
                 "fieldConfigs": {
                     "title": {
@@ -823,6 +826,43 @@
                         "label": "App die je wilt laten installeren",
                         "help": "Bij een aanvraag.",
                         "widget": "pills",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "aanvraag"
+                            ]
+                        }
+                    },
+                    "noticedAt": {
+                        "label": "Wanneer zag je het?",
+                        "input": "datetime",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "bug",
+                                "storing"
+                            ]
+                        }
+                    },
+                    "impactScope": {
+                        "label": "Hoeveel mensen last?",
+                        "help": "Alleen ik, een paar collega's, iedereen, of N.v.t.",
+                        "widget": "pills",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "bug",
+                                "storing"
+                            ]
+                        }
+                    },
+                    "desiredStart": {
+                        "label": "Gewenste start",
+                        "help": "Bij een aanvraag: vanaf wanneer je het nodig hebt.",
+                        "input": "date",
                         "visibleWhen": {
                             "field": "requestType",
                             "op": "in",
@@ -1018,6 +1058,27 @@
                             {
                                 "value": "anders",
                                 "label": "Anders"
+                            },
+                            {
+                                "value": "nvt",
+                                "label": "N.v.t."
+                            }
+                        ]
+                    },
+                    "impactScope": {
+                        "type": "static",
+                        "options": [
+                            {
+                                "value": "alleenIk",
+                                "label": "Alleen ik"
+                            },
+                            {
+                                "value": "enkelen",
+                                "label": "Een paar collega's"
+                            },
+                            {
+                                "value": "iedereen",
+                                "label": "Iedereen"
                             },
                             {
                                 "value": "nvt",

@@ -33,3 +33,12 @@ The client `createRequest` action SHALL let a client name the request type: `bug
 - **WHEN** the portal reads the field configs of the request type fields
 - **THEN** `requestType` declares `widget: choices` (a radio card group)
 - **AND** `environment`, `affectedApp`, `topic` and `appToInstall` declare `widget: pills` (choice pills), which a portal without that widget drops for its default select
+
+#### Scenario: A bug or outage asks when and how many; an application asks the wanted start
+@e2e exclude covered by PortalRequestTypesTest::testABugAsksWhenAndHowManyAndAnApplicationItsStart (phpunit): noticedAt and impactScope show for bug and storing, desiredStart for aanvraag; the impact list ends with nvt
+
+- **GIVEN** the client `createRequest` action (board conduction/PtTicketNew)
+- **WHEN** the portal reads the field configs of `noticedAt`, `impactScope` and `desiredStart`
+- **THEN** `noticedAt` ("Wanneer zag je het?", input datetime) and `impactScope` ("Hoeveel mensen last?", pills: Alleen ik, Een paar collega's, Iedereen, N.v.t.) show only for bug and storing
+- **AND** `desiredStart` ("Gewenste start", input date) shows only for aanvraag
+- **AND** the ticket stores them as `noticedAt`, `impactScope` and `desiredStart`

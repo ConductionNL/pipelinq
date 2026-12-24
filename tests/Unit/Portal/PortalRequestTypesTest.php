@@ -143,4 +143,29 @@ class PortalRequestTypesTest extends TestCase {
 		);
 		$this->assertArrayHasKey(key: 'affectedApp', array: PortalRequestTypes::optionsProviders());
 	}//end testTheAppFollowsTheChosenEnvironment()
+
+	/**
+	 * A bug or an outage asks when and how many people; an application its wanted start.
+	 *
+	 * @return void
+	 */
+	public function testABugAsksWhenAndHowManyAndAnApplicationItsStart(): void {
+		$configs = PortalRequestTypes::fieldConfigs();
+		foreach (['noticedAt', 'impactScope', 'desiredStart'] as $field) {
+			$this->assertContains(needle: $field, haystack: PortalRequestTypes::fields());
+		}
+
+		$this->assertSame(expected: ['bug', 'storing'], actual: $configs['noticedAt']['visibleWhen']['value']);
+		$this->assertSame(expected: ['bug', 'storing'], actual: $configs['impactScope']['visibleWhen']['value']);
+		$this->assertSame(expected: ['aanvraag'], actual: $configs['desiredStart']['visibleWhen']['value']);
+		$this->assertSame(expected: 'datetime', actual: $configs['noticedAt']['input']);
+		$this->assertSame(expected: 'date', actual: $configs['desiredStart']['input']);
+		$this->assertSame(expected: 'pills', actual: $configs['impactScope']['widget']);
+
+		$options = PortalRequestTypes::optionsProviders()['impactScope']['options'];
+		$this->assertSame(
+			expected: ['alleenIk', 'enkelen', 'iedereen', 'nvt'],
+			actual: array_column(array: $options, column_key: 'value')
+		);
+	}//end testABugAsksWhenAndHowManyAndAnApplicationItsStart()
 }//end class
