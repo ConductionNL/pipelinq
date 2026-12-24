@@ -300,6 +300,7 @@ The system SHALL support syncing profile photos between Pipelinq and Nextcloud C
 - AND the Pipelinq UI MAY display the Nextcloud contact avatar using the Contacts API avatar endpoint
 
 #### Scenario: Write-back does not overwrite photos
+@e2e exclude covered by ContactVcardWriterServiceUpdateTest::testWriteBackKeepsTheCardsPhoto (phpunit): a person client's built properties carry no PHOTO, and the write-back updates FN on the linked card uid-5 while its existing PHOTO stays as it was.
 - GIVEN a Nextcloud contact has a PHOTO property set (either uploaded or from an external source)
 - WHEN Pipelinq triggers a write-back sync
 - THEN the system MUST NOT remove or overwrite the existing PHOTO property
