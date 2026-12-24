@@ -128,6 +128,7 @@ class ChannelProviderRepositoryCoverageTest extends TestCase {
 			)
 			->willReturn(
 				[
+					['id' => 'late', 'priority' => 200, 'vendor' => 'twilio'],
 					['id' => 'no-priority', 'vendor' => 'twilio'],
 					$this->entity(['id' => 'low', 'priority' => 5, 'active' => true, 'vendor' => 'messagebird']),
 					['id' => 'off', 'priority' => 1, 'active' => false, 'vendor' => 'twilio'],
@@ -137,7 +138,7 @@ class ChannelProviderRepositoryCoverageTest extends TestCase {
 
 		$rows = $this->repository()->listActive(kind: 'sms');
 
-		$this->assertSame(['low', 'mid', 'no-priority'], array_column($rows, 'id'));
+		$this->assertSame(['low', 'mid', 'no-priority', 'late'], array_column($rows, 'id'));
 	}//end testListActiveSortsByPriorityAndDropsInactiveRows()
 
 	/**
