@@ -1,0 +1,41 @@
+{
+  "change": "ticket-links-known-sender",
+  "project": "pipelinq",
+  "repo": "ConductionNL/pipelinq",
+  "base_branch": "main",
+  "tracking_issue": 5613,
+  "feature_branch": "feature/5613/ticket-links-known-sender",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "`TicketSenderParties`: exact address, one contact, its client; shared address and unknown sender link nothing",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "`SubmittedTicketListener` on the ticket's ObjectCreatingEvent, registered in `IntakeListenerRegistrar`",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "`MailIntakeService` uses the contact's own client before the domain fallback",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Unit tests: web-form and mail ticket with a known sender, an unknown sender, two contacts with one address",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Live NC35 check of both paths: website-support submit from a known contact (other casing) names contact + client, unknown sender and a shared address link nothing (shared one logged), no contact created; MailIntakeServic",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "Beta release (coordinator)",
+      "status": "pending"
+    }
+  ]
+}
