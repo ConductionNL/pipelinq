@@ -17,11 +17,11 @@
 			"source": "tree",
 			"from": "the mail body in the same method, three double-quoted literals joined with '.', which the scanner joins into the one key"
 		},
-		"lib/Service/WorklistService.php::counted::$singular": {
+		"lib/Service/Worklist/WorkSummary.php::counted::$singular": {
 			"source": "tree",
 			"from": "the singular and plural literals its callers in the same class pass"
 		},
-		"lib/Service/WorklistService.php::withNumberWord::$word": {
+		"lib/Service/Worklist/WorkSummary.php::withNumberWord::$word": {
 			"source": "tree",
 			"from": "the class constant NUMBER_WORDS"
 		},
