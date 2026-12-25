@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  * shared instance is left as found apart from these two tickets, which are
  * deleted afterwards.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

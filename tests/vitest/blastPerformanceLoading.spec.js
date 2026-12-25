@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  *
  * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
  */
+
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 const axios = vi.hoisted(() => ({ get: vi.fn() }))

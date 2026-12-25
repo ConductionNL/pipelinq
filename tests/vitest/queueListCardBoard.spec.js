@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -10,6 +10,7 @@
  * @spec openspec/specs/queue/spec.md#requirement-the-queue-list-draws-rows-without-column-heads
  * @spec openspec/specs/queue/spec.md#requirement-the-queue-counts-the-tickets-within-their-deadline
  */
+
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import fs from 'fs'
 import path from 'path'

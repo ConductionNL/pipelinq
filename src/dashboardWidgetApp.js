@@ -1,4 +1,4 @@
-/**
+/*!
  * The async half of the Nextcloud Dashboard widgets (see mountDashboardWidget.js):
  * Vue, pinia, translations and the nextcloud-vue stylesheet, loaded only when
  * the Dashboard draws a pipelinq widget.

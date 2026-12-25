@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -12,6 +12,7 @@
  * @spec openspec/changes/detail-follow-row-off/specs/detail-pages/spec.md#requirement-simple-detail-pages-draw-no-follow-row
  * @spec openspec/changes/client-contact-follow-row-off/specs/detail-pages/spec.md#requirement-simple-client-and-contact-pages-draw-no-follow-row
  */
+
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import fs from 'fs'
 import path from 'path'

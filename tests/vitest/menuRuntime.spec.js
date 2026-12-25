@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -6,6 +6,7 @@
  *
  * @spec openspec/changes/advanced-hub-status-panel/specs/admin-settings/spec.md#requirement-the-advanced-page-shows-the-menu-as-it-is-set
  */
+
 import { describe, expect, it } from 'vitest'
 import advanced from '../../src/manifest.d/99-advanced.json'
 import { menuRuntime, seedMenuRuntime } from '../../src/utils/menuRuntime.js'
