@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  *
  * @spec openspec/changes/reverse-2026-05-26-fe-widgets-ui/tasks.md#task-23
  */
+
 import { parse } from '@vue/compiler-sfc'
 import { mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'

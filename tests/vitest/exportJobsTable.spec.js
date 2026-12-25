@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  * widget, labels and the functions a cell calls, and the quick filters,
  * pinned before the table was split into named column builders.
  */
+
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@conduction/nextcloud-vue', () => ({

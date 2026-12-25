@@ -1,4 +1,4 @@
-/**
+/*!
  * The Outlook task pane (contact-moments-mail-add-in, D4).
  *
  * Plain DOM, no Nextcloud shell: the pane runs inside Outlook. It shows the

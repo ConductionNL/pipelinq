@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The resource page's wiring: the live subscription it opens and what it reads on mount.
  */
+
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const subscription = vi.hoisted(() => ({ useObjectSubscription: vi.fn() }))

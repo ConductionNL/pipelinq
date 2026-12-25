@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  * @e2e mail-block-editor::an-existing-html-template-opens-as-before
  * @e2e mail-block-editor::reply-to-is-kept
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

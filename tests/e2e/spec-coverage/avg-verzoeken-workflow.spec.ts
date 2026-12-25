@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -35,6 +35,7 @@
  *   * POST — the catch-all is GET-only, so an unrouted POST is refused by the
  *            router. Control: a live POST route must not be refused.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

@@ -1,4 +1,4 @@
-/**
+/*!
  * Customer portal SPA entrypoint.
  *
  * Bootstraps the standalone, separate-auth-domain portal app (Vue 3 +

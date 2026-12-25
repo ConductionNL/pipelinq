@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -35,6 +35,7 @@
  * grows must not turn this file red, while a manifest that drops one of these
  * pages must.
  */
+
 import { expect, test } from '@playwright/test'
 import { openApp, revealNavEntryByTestId } from './helpers/pipelinq.ts'
 
