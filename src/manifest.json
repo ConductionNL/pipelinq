@@ -13321,7 +13321,7 @@
 		},
 		{
 			"id": "RapportageContactmomenten",
-			"_note": "Contact-reporting monitor as a declarative type:dashboard page (pipelinq-dashboards-declarative). The four headline KPIs (Total Contacts, FCR %, Avg Handling Time, SLA Compliance) are endpoint-bound stat widgets reading GET /apps/pipelinq/api/rapportage/kpis (avgHandlingTime is a pre-formatted 'H:MM' string the stat widget renders verbatim). A period pageFilter (today/week/month -> @page.period) drives the query; ReportingController now resolves that relative period to a from/to window server-side (today=[today,today], week=[Monday,today], month=[1st,today]) so one select re-queries every KPI without client-side date math. The hand-rendered per-channel bar chart + the CSV export the stat grid cannot express live in one kind:'section' bodyWidget (ChannelDistributionSection) that reads the same period (via @workspace.period) and self-fetches /api/rapportage/channels. The 60s auto-refresh + 'last updated' label of the legacy view are dropped (the page-level Refresh action covers manual reload).",
+			"_note": "Contact-reporting monitor as a declarative type:dashboard page (pipelinq-dashboards-declarative). The four headline KPIs (Total Contacts, FCR %, Avg Handling Time, SLA Compliance) are endpoint-bound stat widgets reading GET /apps/pipelinq/api/rapportage/kpis (avgHandlingTime is a pre-formatted 'H:MM' string the stat widget renders verbatim). A period pageFilter (today/week/month -> @workspace.period) drives the query; ReportingController now resolves that relative period to a from/to window server-side (today=[today,today], week=[Monday,today], month=[1st,today]) so one select re-queries every KPI without client-side date math. The hand-rendered per-channel bar chart + the CSV export the stat grid cannot express live in one kind:'section' bodyWidget (ChannelDistributionSection) that reads the same period (via @workspace.period) and self-fetches /api/rapportage/channels. The 60s auto-refresh + 'last updated' label of the legacy view are dropped (the page-level Refresh action covers manual reload).",
 			"route": "/rapportage/contactmomenten",
 			"type": "dashboard",
 			"title": "Contact reporting",
@@ -13354,7 +13354,7 @@
 								"kind": "endpoint",
 								"url": "/apps/pipelinq/api/rapportage/kpis",
 								"path": "total",
-								"params": { "period": "@page.period" }
+								"params": { "period": "@workspace.period" }
 							}
 						}
 					},
@@ -13371,7 +13371,7 @@
 								"kind": "endpoint",
 								"url": "/apps/pipelinq/api/rapportage/kpis",
 								"path": "fcrRate",
-								"params": { "period": "@page.period" }
+								"params": { "period": "@workspace.period" }
 							}
 						}
 					},
@@ -13387,7 +13387,7 @@
 								"kind": "endpoint",
 								"url": "/apps/pipelinq/api/rapportage/kpis",
 								"path": "avgHandlingTime",
-								"params": { "period": "@page.period" }
+								"params": { "period": "@workspace.period" }
 							}
 						}
 					},
@@ -13404,7 +13404,7 @@
 								"kind": "endpoint",
 								"url": "/apps/pipelinq/api/rapportage/kpis",
 								"path": "slaCompliance",
-								"params": { "period": "@page.period" }
+								"params": { "period": "@workspace.period" }
 							}
 						}
 					}
@@ -13459,7 +13459,7 @@
 		},
 		{
 			"id": "ChannelAnalyticsView",
-			"_note": "Cross-channel comparison as a declarative type:dashboard page (pipelinq-dashboards-declarative). It has no headline KPI cards — the board's two surfaces are kind:'section' bodyWidgets: contacts per channel over time (ChannelTrendSection, the `trend` of the channels report) and the comparison table with the change against the period before (ChannelComparisonSection, its `perChannel`). Two pageFilters drive them: period (today/week/month -> @page.period, resolved to from/to server-side by ReportingController), read by both sections, and granularity (daily/weekly/monthly -> @page.granularity), which only the chart reads. Both self-fetch /api/rapportage/channels.",
+			"_note": "Cross-channel comparison as a declarative type:dashboard page (pipelinq-dashboards-declarative). It has no headline KPI cards — the board's two surfaces are kind:'section' bodyWidgets: contacts per channel over time (ChannelTrendSection, the `trend` of the channels report) and the comparison table with the change against the period before (ChannelComparisonSection, its `perChannel`). Two pageFilters drive them: period (today/week/month -> @workspace.period, resolved to from/to server-side by ReportingController), read by both sections, and granularity (daily/weekly/monthly -> @workspace.granularity), which only the chart reads. Both self-fetch /api/rapportage/channels.",
 			"route": "/rapportage/channels",
 			"type": "dashboard",
 			"title": "Channel analytics",
@@ -13512,7 +13512,7 @@
 		},
 		{
 			"id": "AgentPerformanceView",
-			"_note": "Per-agent performance as a declarative type:dashboard page (pipelinq-dashboards-declarative). It has no headline KPI cards — the sortable per-agent leaderboard (contacts / avg time / FCR) plus the team-summary footer (total contacts, team FCR, both derived from the same agents map) live in one kind:'section' bodyWidget (AgentPerformanceSection). A period pageFilter (today/week/month -> @page.period, resolved to from/to server-side) drives the query; the section reads @workspace.period and self-fetches /api/rapportage/agents.",
+			"_note": "Per-agent performance as a declarative type:dashboard page (pipelinq-dashboards-declarative). It has no headline KPI cards — the sortable per-agent leaderboard (contacts / avg time / FCR) plus the team-summary footer (total contacts, team FCR, both derived from the same agents map) live in one kind:'section' bodyWidget (AgentPerformanceSection). A period pageFilter (today/week/month -> @workspace.period, resolved to from/to server-side) drives the query; the section reads @workspace.period and self-fetches /api/rapportage/agents.",
 			"route": "/rapportage/agents",
 			"type": "dashboard",
 			"title": "Agent performance",
