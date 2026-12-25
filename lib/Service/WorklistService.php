@@ -472,7 +472,7 @@ class WorklistService implements WorklistServiceInterface {
 			scope: (string)($view['scope'] ?? WorkScope::MINE),
 			member: (string)($view['member'] ?? '')
 		);
-		$rows  = $this->openWorkRows(assigneeFilters: $filters, done: ($view['done'] ?? false) === true, lens: $list['lens']);
+		$rows  = $this->openWorkRows(assigneeFilters: $filters, reading: ['done' => ($view['done'] ?? false) === true, 'lens' => $list['lens']]);
 		$items = (new WorkBuckets())->listed(rows: $rows, list: $list);
 
 		if (($view['clientNames'] ?? true) === false) {
@@ -491,67 +491,78 @@ class WorklistService implements WorklistServiceInterface {
 	 * reads no leads, pipelines or tasks, as the lens would drop them anyway.
 	 *
 	 * @param array<int, array<string, string>> $assigneeFilters One `assignee` filter per user; an empty one for everyone.
-	 * @param bool                              $done            Keep finished work too.
-	 * @param string                            $lens            The lens (`tickets`, `leads`, `tasks`); '' or any other value reads every kind.
+	 * @param array{done: bool, lens: string}   $reading         `done` keeps finished work too; `lens` is `tickets`, `leads`, `tasks`, or '' / any other value for every kind.
 	 *
 	 * @return array<int, array<string, mixed>> The items.
 	 *
 	 * @throws RuntimeException When OpenRegister is unreachable.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the page's "Toon afgerond" switch.
 	 */
-	private function openWorkRows(array $assigneeFilters, bool $done, string $lens=''): array {
+	private function openWorkRows(array $assigneeFilters, array $reading): array {
 		$buckets = new WorkBuckets();
-		$read    = [
-			'leads'   => $buckets->inLens(kind: 'lead', lens: $lens),
-			'tickets' => $buckets->inLens(kind: TicketService::TYPE_REQUEST, lens: $lens),
-			'tasks'   => $buckets->inLens(kind: 'task', lens: $lens),
+		$reading['read'] = [
+			'leads'   => $buckets->inLens(kind: 'lead', lens: $reading['lens']),
+			'tickets' => $buckets->inLens(kind: TicketService::TYPE_REQUEST, lens: $reading['lens']),
+			'tasks'   => $buckets->inLens(kind: 'task', lens: $reading['lens']),
 		];
 
-		$closedStages = [];
-		if ($read['leads'] === true) {
-			$closedStages = $this->getClosedStageNames(
+		$reading['closedStages'] = [];
+		if ($reading['read']['leads'] === true) {
+			$reading['closedStages'] = $this->getClosedStageNames(
 				pipelines: $this->findObjects(schemaKey: 'pipeline_schema', query: ['filters' => [], 'limit' => self::PIPELINE_FETCH_LIMIT])
 			);
 		}
 
 		$rows = [];
 		foreach ($assigneeFilters as $filter) {
-			if ($read['leads'] === true) {
-				$rows = array_merge($rows, $this->leadRows(filter: $filter, closedStages: $closedStages, done: $done));
-			}
-
-			if ($read['tickets'] === true) {
-				foreach ($this->workTickets(filters: $filter, done: $done) as $ticket) {
-					$rows[] = $this->itemRow(record: $ticket['record'], shape: [$ticket['kind'], 'TicketDetail']);
-				}
-			}
-
-			if ($read['tasks'] === true) {
-				$rows = array_merge($rows, $this->taskRows(filter: $filter, done: $done));
-			}
+			$rows = array_merge($rows, $this->filterRows(filter: $filter, reading: $reading));
 		}
 
 		return $rows;
 	}//end openWorkRows()
 
 	/**
-	 * The leads of an assignee filter as work items: those not in a closed stage, or all with $done.
+	 * The work items of one assignee filter, for the kinds the reading keeps.
 	 *
-	 * @param array<string, string> $filter       The `assignee` filter; empty for everyone.
-	 * @param array<int, string>    $closedStages The names of the closed stages.
-	 * @param bool                  $done         Keep leads in a closed stage too.
+	 * @param array<string, string> $filter  The `assignee` filter; empty for everyone.
+	 * @param array<string, mixed>  $reading The reading {@see self::openWorkRows()} prepared (`done`, `read`, `closedStages`).
 	 *
 	 * @return array<int, array<string, mixed>> The items.
 	 *
 	 * @throws RuntimeException When OpenRegister is unreachable.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the page's "Toon afgerond" switch.
 	 */
-	private function leadRows(array $filter, array $closedStages, bool $done): array {
+	private function filterRows(array $filter, array $reading): array {
+		$rows = [];
+		if ($reading['read']['leads'] === true) {
+			$rows = $this->leadRows(filter: $filter, reading: $reading);
+		}
+
+		if ($reading['read']['tickets'] === true) {
+			foreach ($this->workTickets(filters: $filter, done: $reading['done']) as $ticket) {
+				$rows[] = $this->itemRow(record: $ticket['record'], shape: [$ticket['kind'], 'TicketDetail']);
+			}
+		}
+
+		if ($reading['read']['tasks'] === true) {
+			$rows = array_merge($rows, $this->taskRows(filter: $filter, done: $reading['done']));
+		}
+
+		return $rows;
+	}//end filterRows()
+
+	/**
+	 * The leads of an assignee filter as work items: those not in a closed stage, or all with `done`.
+	 *
+	 * @param array<string, string> $filter  The `assignee` filter; empty for everyone.
+	 * @param array<string, mixed>  $reading The reading (`closedStages`: names of the closed stages; `done`: keep leads in a closed stage too).
+	 *
+	 * @return array<int, array<string, mixed>> The items.
+	 *
+	 * @throws RuntimeException When OpenRegister is unreachable.
+	 */
+	private function leadRows(array $filter, array $reading): array {
 		$rows = [];
 		foreach ($this->findObjects(schemaKey: 'lead_schema', query: ['filters' => $filter, 'limit' => self::LEAD_FETCH_LIMIT]) as $lead) {
-			if ($done === true || in_array((string)($lead['stage'] ?? ''), $closedStages, true) === false) {
+			if ($reading['done'] === true || in_array((string)($lead['stage'] ?? ''), $reading['closedStages'], true) === false) {
 				$rows[] = $this->itemRow(record: $lead, shape: ['lead', 'LeadDetail']);
 			}
 		}
