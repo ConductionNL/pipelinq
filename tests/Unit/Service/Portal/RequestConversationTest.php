@@ -165,15 +165,15 @@ class RequestConversationTest extends TestCase {
 		];
 
 		$messages = $this->conversation(request: $request, rows: [])->messages(requestId: 'req-1');
-		$this->assertSame('Jules Bakker', $messages[0]['senderName']);
+		$this->assertSame(expected: 'Jules Bakker', actual: $messages[0]['senderName']);
 
 		$request['assignments'][] = ['name' => 'Noor de Vries', 'at' => '2026-12-09T13:00:00+00:00'];
 		$stale = $this->conversation(request: $request, rows: [])->messages(requestId: 'req-1');
-		$this->assertSame('Jules', $stale[0]['senderName'], 'an assignment that is not the current handler is not used');
+		$this->assertSame(expected: 'Jules', actual: $stale[0]['senderName'], message: 'an assignment that is not the current handler is not used');
 
 		$request['portalSender'] = 'Conduction support';
 		$chosen = $this->conversation(request: $request, rows: [])->messages(requestId: 'req-1');
-		$this->assertSame('Conduction support', $chosen[0]['senderName'], 'a chosen portal sender still wins');
+		$this->assertSame(expected: 'Conduction support', actual: $chosen[0]['senderName'], message: 'a chosen portal sender still wins');
 	}//end testTheConversationNamesTheHandlerInFull()
 
 	/**
