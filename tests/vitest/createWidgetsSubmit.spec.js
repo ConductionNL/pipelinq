@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  *
  * @spec openspec/changes/reverse-2026-05-26-fe-widgets-ui/tasks.md#task-25
  */
+
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/vue', () => ({

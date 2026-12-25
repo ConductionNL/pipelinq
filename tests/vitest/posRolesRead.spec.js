@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/changes/pos-staff-pin-permissions/tasks.md#8.3
  */
+
 import { describe, expect, it, vi } from 'vitest'
 
 const axiosGet = vi.hoisted(() => vi.fn())

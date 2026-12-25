@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  * @e2e inbound-ticket-intake::a-whatsapp-question-lands-in-the-queue
  * @e2e inbound-ticket-intake::a-stop-message-opens-no-ticket
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

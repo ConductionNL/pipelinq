@@ -1,4 +1,4 @@
-/**
+/*!
  * Customer portal frontend routes (vue-router 3).
  *
  * Defines the standalone portal SPA's routes and a navigation guard that gates

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,6 +22,7 @@
  * dkimVerified/dmarcStatus verdict for exactly this reason: the panel's
  * RENDERING of a cached verdict is what gets tested, not DNS itself.
  */
+
 import { expect, test } from '@playwright/test'
 import { navClick, openApp } from '../helpers/pipelinq.ts'
 

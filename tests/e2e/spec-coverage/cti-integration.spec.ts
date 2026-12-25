@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -26,6 +26,7 @@
  * goes — and because both sections are gated on `isConfigured`, a failure here
  * also catches a settings page that mounted without a provisioned register.
  */
+
 import { expect, test } from '@playwright/test'
 import { nextcloudErrorPage } from '../helpers/pipelinq.ts'
 

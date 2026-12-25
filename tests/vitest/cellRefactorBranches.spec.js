@@ -1,4 +1,4 @@
-/**
+/*!
  * @vitest-environment jsdom
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

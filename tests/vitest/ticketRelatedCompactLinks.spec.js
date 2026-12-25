@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -10,6 +10,7 @@
  *
  * @spec openspec/changes/ticket-related-compact-links/specs/detail-pages/spec.md#requirement-the-ticket-side-card-lists-its-appointments-as-links
  */
+
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  * @spec openspec/changes/archive/2026-11-29-leaf-integration-broadening/specs/collaboration-leaves/spec.md#requirement-talk-rooms-on-client-and-lead-detail
  * @spec openspec/changes/archive/2026-11-29-leaf-integration-broadening/specs/collaboration-leaves/spec.md#requirement-forms-leaf-widget-on-leaddetail
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
