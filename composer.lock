@@ -10966,5 +10966,5 @@
         "php": "8.4.29",
         "ext-xsl": "1"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.6.0"
 }
