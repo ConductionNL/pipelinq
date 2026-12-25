@@ -125,7 +125,10 @@ class WorkClientNamesTest extends TestCase {
 		$entity->setObject(['name' => 'Gemeente Zuiddrecht']);
 		$objects->expects($this->once())->method('find')->with('c-1')->willReturn($entity);
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$logger->expects($this->once())->method('info');
+		$logger->expects($this->once())->method('info')->with(
+			message: '[WorkClientNames] batched client read failed, reading each client',
+			context: ['error' => 'down']
+		);
 		$names = new WorkClientNames(objectService: $objects, appConfig: $appConfig, logger: $logger);
 
 		$items = $names->named([['record' => ['client' => 'c-1']]]);
