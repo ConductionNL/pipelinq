@@ -492,16 +492,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		$cert = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pki_cert', '');
 		$key = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pki_key', '');
 		if ($cert === '' || $key === '') {
-			$this->logger->error(
-				'Pipelinq Berichtenbox: refusing to dispatch — tenant PKI-overheid cert/key is not configured, '
-				. 'so the Logius request would be sent with an unsigned placeholder signature',
-				['messageId' => $messageId]
-			);
-			$this->markFailedOrRetry(
-				message: $message,
-				reason: 'Tenant PKI-overheid certificate or key is not configured.',
-				bodyHash: $bodyHash
-			);
+			$this->refuseUnsigned(message: $message, messageId: $messageId, bodyHash: $bodyHash);
 			return;
 		}
 
@@ -513,6 +504,42 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 			return;
 		}
 
+		$this->recordSent(message: $message, messageId: $messageId, response: $response, bodyHash: $bodyHash);
+	}//end dispatchToBerichtenbox()
+
+	/**
+	 * Refuse a dispatch without PKI material and record it through the retry/fail path.
+	 *
+	 * @param array  $message   Message payload.
+	 * @param string $messageId UUID.
+	 * @param string $bodyHash  SHA-256 of body.
+	 *
+	 * @return void
+	 */
+	private function refuseUnsigned(array $message, string $messageId, string $bodyHash): void {
+		$this->logger->error(
+			'Pipelinq Berichtenbox: refusing to dispatch — tenant PKI-overheid cert/key is not configured, '
+			. 'so the Logius request would be sent with an unsigned placeholder signature',
+			['messageId' => $messageId]
+		);
+		$this->markFailedOrRetry(
+			message: $message,
+			reason: 'Tenant PKI-overheid certificate or key is not configured.',
+			bodyHash: $bodyHash
+		);
+	}//end refuseUnsigned()
+
+	/**
+	 * Store the message as sent and write the audit entry.
+	 *
+	 * @param array  $message   Message payload.
+	 * @param string $messageId UUID.
+	 * @param array  $response  The Logius response, holding logiusMessageId.
+	 * @param string $bodyHash  SHA-256 of body.
+	 *
+	 * @return void
+	 */
+	private function recordSent(array $message, string $messageId, array $response, string $bodyHash): void {
 		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 		unset($message['bsnPlain']);
 		$message['sentToBerichtenboxAt'] = $now->format(DATE_ATOM);
@@ -527,7 +554,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 			logiusMessageId: $response['logiusMessageId'],
 			payloadHash: $bodyHash
 		);
-	}//end dispatchToBerichtenbox()
+	}//end recordSent()
 
 	/**
 	 * Dispatch via email-fallback path (no-mailbox / opted-out).

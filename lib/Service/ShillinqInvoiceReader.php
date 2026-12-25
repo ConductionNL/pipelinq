@@ -151,23 +151,7 @@ class ShillinqInvoiceReader {
 		}
 
 		try {
-			$register = $this->container->get('OCA\OpenRegister\Db\RegisterMapper')->find(
-				id: self::SHILLINQ_REGISTER,
-				_rbac: false,
-				_multitenancy: false
-			);
-			$schema   = $this->container->get('OCA\OpenRegister\Db\SchemaMapper')->findBySlugInIds(
-				slug: self::AR_INVOICE_SCHEMA,
-				schemaIds: $register->getSchemas()
-			);
-			if ($schema === null) {
-				return false;
-			}
-
-			return $this->mayRead(
-				handler: $this->container->get('OCA\OpenRegister\Service\ObjectService')->getPermissionHandler(),
-				schema: $schema
-			);
+			return $this->mayReadInvoices();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'ShillinqInvoiceReader: the invoice read right could not be checked',
@@ -176,6 +160,33 @@ class ShillinqInvoiceReader {
 			return false;
 		}//end try
 	}//end callerMayRead()
+
+	/**
+	 * Whether the caller may read the accounts-receivable invoice schema; false when the schema is not there.
+	 *
+	 * @return bool Whether the caller may read.
+	 *
+	 * @throws Throwable When OpenRegister cannot be asked.
+	 */
+	private function mayReadInvoices(): bool {
+		$register = $this->container->get('OCA\OpenRegister\Db\RegisterMapper')->find(
+			id: self::SHILLINQ_REGISTER,
+			_rbac: false,
+			_multitenancy: false
+		);
+		$schema   = $this->container->get('OCA\OpenRegister\Db\SchemaMapper')->findBySlugInIds(
+			slug: self::AR_INVOICE_SCHEMA,
+			schemaIds: $register->getSchemas()
+		);
+		if ($schema === null) {
+			return false;
+		}
+
+		return $this->mayRead(
+			handler: $this->container->get('OCA\OpenRegister\Service\ObjectService')->getPermissionHandler(),
+			schema: $schema
+		);
+	}//end mayReadInvoices()
 
 	/**
 	 * Ask the handler for read on the schema, in the shape it takes.

@@ -264,49 +264,44 @@ class ConnectorEgress implements ConnectorEgressInterface {
 	private function readThrough(ConnectorRead $read): EgressResult {
 		$callService = $this->resolveCallService();
 		if ($callService === null) {
-			return $this->unavailable(reason: 'OpenConnector is not available on this instance.');
+			return EgressResult::failed(
+				failure: EgressResult::UNAVAILABLE,
+				reason: 'OpenConnector is not available on this instance.'
+			);
 		}
 
 		try {
-			$callLog = $callService->call(
-				source: $read->source,
-				endpoint: $read->endpoint,
-				method: $read->method,
-				config: $read->config,
-			);
+			$callLog = $this->callSource(callService: $callService, read: $read);
 		} catch (Throwable $e) {
-			$this->logCallFailure(read: $read, error: $e);
-			return $this->unavailable(reason: 'The call through OpenConnector failed.');
+			$this->logger->warning(
+				'ConnectorEgress.read: the call failed',
+				['sourceId' => $read->sourceId, 'endpoint' => $read->endpoint, 'exception' => $e->getMessage()]
+			);
+			return EgressResult::failed(
+				failure: EgressResult::UNAVAILABLE,
+				reason: 'The call through OpenConnector failed.'
+			);
 		}
 
 		return $this->fromCallLog(callLog: $callLog, endpoint: $read->endpoint);
 	}//end readThrough()
 
 	/**
-	 * An UNAVAILABLE result carrying the given reason.
+	 * Make the call through OpenConnector's call service.
 	 *
-	 * @param string $reason Why the read could not be made.
+	 * @param object        $callService OpenConnector's call service.
+	 * @param ConnectorRead $read        The source, endpoint, method and configuration.
 	 *
-	 * @return EgressResult
+	 * @return mixed The call log entity or array.
 	 */
-	private function unavailable(string $reason): EgressResult {
-		return EgressResult::failed(failure: EgressResult::UNAVAILABLE, reason: $reason);
-	}//end unavailable()
-
-	/**
-	 * Log a failed OpenConnector call.
-	 *
-	 * @param ConnectorRead $read  The read that failed.
-	 * @param Throwable     $error The failure.
-	 *
-	 * @return void
-	 */
-	private function logCallFailure(ConnectorRead $read, Throwable $error): void {
-		$this->logger->warning(
-			'ConnectorEgress.read: the call failed',
-			['sourceId' => $read->sourceId, 'endpoint' => $read->endpoint, 'exception' => $error->getMessage()]
+	private function callSource(object $callService, ConnectorRead $read): mixed {
+		return $callService->call(
+			source: $read->source,
+			endpoint: $read->endpoint,
+			method: $read->method,
+			config: $read->config,
 		);
-	}//end logCallFailure()
+	}//end callSource()
 
 	/**
 	 * Turn OpenConnector's call log into a result.
@@ -372,24 +367,8 @@ class ConnectorEgress implements ConnectorEgressInterface {
 			return null;
 		}
 
-		return $this->findSource(sourceId: $sourceId, registerSlug: $registerSlug);
-	}//end resolveSource()
-
-	/**
-	 * Look the Source object up in its register.
-	 *
-	 * @param string $sourceId     The source UUID or slug.
-	 * @param string $registerSlug The register that holds the sources.
-	 *
-	 * @return object|array<string, mixed>|null The source, or null.
-	 */
-	private function findSource(string $sourceId, string $registerSlug): object|array|null {
 		try {
-			$objectService = $this->container->get(self::OBJECT_SERVICE);
-			$source = $objectService->find(
-				id: $sourceId,
-				options: new ObjectFindOptions(register: $registerSlug, schema: self::SOURCE_SCHEMA)
-			);
+			$source = $this->findSource(sourceId: $sourceId, registerSlug: $registerSlug);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'ConnectorEgress.resolveSource: lookup failed',
@@ -403,6 +382,21 @@ class ConnectorEgress implements ConnectorEgressInterface {
 		}
 
 		return $source;
+	}//end resolveSource()
+
+	/**
+	 * Look the source object up in OpenRegister.
+	 *
+	 * @param string $sourceId     The source id.
+	 * @param string $registerSlug The register this instance carries the sources in.
+	 *
+	 * @return mixed The source, or whatever OpenRegister returned for it.
+	 */
+	private function findSource(string $sourceId, string $registerSlug): mixed {
+		return $this->container->get(self::OBJECT_SERVICE)->find(
+			id: $sourceId,
+			options: new ObjectFindOptions(register: $registerSlug, schema: self::SOURCE_SCHEMA)
+		);
 	}//end findSource()
 
 	/**

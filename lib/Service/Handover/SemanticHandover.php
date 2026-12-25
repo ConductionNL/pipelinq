@@ -122,15 +122,9 @@ class SemanticHandover {
 	 * @spec openspec/specs/request-management/spec.md#requirement-request-to-case-conversion-v1
 	 */
 	public function convert(string $id, array $request, string $caseType, bool $keepOpen, bool $informCustomer): array {
-		if ((string)($request['status'] ?? '') !== 'in_progress') {
-			return [
-				'status' => Http::STATUS_CONFLICT,
-				'body'   => ['status' => 'invalid-status', 'message' => 'Conversion is only available from in_progress.'],
-			];
-		}
-
-		if ($this->handoffService->hasImplementer(kindUri: self::KIND_CASE) === false) {
-			return ['status' => Http::STATUS_CONFLICT, 'body' => ['status' => 'not-available']];
+		$unavailable = $this->conversionUnavailable(request: $request);
+		if ($unavailable !== null) {
+			return $unavailable;
 		}
 
 		$caseTypeError = $this->recordRequestedCaseType(id: $id, request: $request, caseType: trim($caseType));
@@ -155,6 +149,28 @@ class SemanticHandover {
 			options: ['keepOpen' => $keepOpen, 'informCustomer' => $informCustomer]
 		);
 	}//end convert()
+
+	/**
+	 * The conflict response when a request cannot be converted, or null when it can.
+	 *
+	 * @param array<string, mixed> $request The request.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}|null
+	 */
+	private function conversionUnavailable(array $request): ?array {
+		if ((string)($request['status'] ?? '') !== 'in_progress') {
+			return [
+				'status' => Http::STATUS_CONFLICT,
+				'body'   => ['status' => 'invalid-status', 'message' => 'Conversion is only available from in_progress.'],
+			];
+		}
+
+		if ($this->handoffService->hasImplementer(kindUri: self::KIND_CASE) === false) {
+			return ['status' => Http::STATUS_CONFLICT, 'body' => ['status' => 'not-available']];
+		}
+
+		return null;
+	}//end conversionUnavailable()
 
 	/**
 	 * Send an authorised, running contract through the invoicing handoff and record it.

@@ -369,6 +369,17 @@ class PortalAuthService implements PortalAuthServiceInterface {
 			return $this->startSession(run: $run);
 		}
 
+		return $this->enrolmentChallenge(run: $run);
+	}//end enrolDuringLogin()
+
+	/**
+	 * Store a fresh pending secret and hand it to the client to enrol.
+	 *
+	 * @param PortalLoginRun $run The login in progress.
+	 *
+	 * @return array{status: string, mfaRequired: bool, accountId: string, mfaSecret: string, otpauthUri: string}
+	 */
+	private function enrolmentChallenge(PortalLoginRun $run): array {
 		$secret = $this->mfa->generateSecret();
 		$run->account['mfaPendingSecret'] = $this->mfa->encryptSecret(secret: $secret);
 		$this->repository->save(self::SCHEMA, $run->account, $run->accountId);
@@ -384,7 +395,7 @@ class PortalAuthService implements PortalAuthServiceInterface {
 				issuer: 'Pipelinq'
 			),
 		];
-	}//end enrolDuringLogin()
+	}//end enrolmentChallenge()
 
 	/**
 	 * Whether the account has MFA switched on with a stored secret.

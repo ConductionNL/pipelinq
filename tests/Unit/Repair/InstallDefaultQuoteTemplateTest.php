@@ -175,6 +175,18 @@ class InstallDefaultQuoteTemplateTest extends TestCase {
 	}//end testInstallsTheTemplateOnceAsTheSystem()
 
 	/**
+	 * The install says so on the output once the template is written.
+	 *
+	 * @return void
+	 */
+	public function testTheInstallIsReportedOnTheOutput(): void {
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('info')->with('Installed the default quote template in filinq.');
+
+		$this->step()->run(output: $output);
+	}//end testTheInstallIsReportedOnTheOutput()
+
+	/**
 	 * A copy the administrator edited is left exactly as it is.
 	 *
 	 * @return void
@@ -201,7 +213,7 @@ class InstallDefaultQuoteTemplateTest extends TestCase {
 		$this->objects->lookupError = new Exception('database is away', 500);
 
 		$output = $this->createMock(originalClassName: IOutput::class);
-		$output->expects($this->once())->method('warning');
+		$output->expects($this->once())->method('warning')->with('Could not install the default quote template: database is away');
 		$this->step()->run(output: $output);
 
 		$this->assertSame(expected: [], actual: $this->objects->rows);

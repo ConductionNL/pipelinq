@@ -400,10 +400,21 @@ class ZtcClient implements ZtcClientInterface {
 	 */
 	private static function firstEntry(array $body): ?array {
 		$results = $body['results'] ?? $body;
-		$entry = is_array($results) === true ? ($results[0] ?? null) : null;
-		$url = is_array($entry) === true ? (string)($entry['url'] ?? '') : '';
+		if (is_array($results) === false) {
+			return null;
+		}
 
-		return $url === '' ? null : ['url' => $url, 'data' => $entry];
+		$entry = ($results[0] ?? null);
+		if (is_array($entry) === false) {
+			return null;
+		}
+
+		$url = (string)($entry['url'] ?? '');
+		if ($url === '') {
+			return null;
+		}
+
+		return ['url' => $url, 'data' => $entry];
 	}//end firstEntry()
 
 	/**

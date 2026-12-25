@@ -122,31 +122,11 @@ class WebFormController extends Controller {
 	 * @return JSONResponse The response, with CORS headers.
 	 */
 	private function answer(string $key, array $payload): JSONResponse {
-		$idempotencyKey = trim($this->request->getHeader('Idempotency-Key'));
-		if ($idempotencyKey === '') {
-			$idempotencyKey = null;
-		}
-
 		try {
-			$answer = $this->intake->submitByKey(key: $key, payload: $payload, idempotencyKey: $idempotencyKey);
-
-			return $this->cors(
-				response: new JSONResponse(
-					[
-						'id' => $answer['id'],
-						'reference' => $answer['reference'],
-						'receivedAt' => $answer['receivedAt'],
-					],
-					Http::STATUS_CREATED
-				)
-			);
+			$answer = $this->intake->submitByKey(key: $key, payload: $payload, idempotencyKey: $this->idempotencyKey());
+			return $this->cors(response: $this->created(answer: $answer));
 		} catch (WebFormSubmitException $e) {
-			$body = ['error' => $e->getMessage()];
-			if ($e->getFindings() !== []) {
-				$body['findings'] = $e->getFindings();
-			}
-
-			return $this->cors(response: new JSONResponse($body, $e->getStatus()));
+			return $this->cors(response: $this->refused(refusal: $e));
 		} catch (Throwable $e) {
 			// #[PublicPage]: an uncaught throw would hand a stack trace to an anonymous caller.
 			$this->logger->error('Pipelinq: website form submit failed.', ['exception' => $e]);
@@ -154,9 +134,56 @@ class WebFormController extends Controller {
 			return $this->cors(
 				response: new JSONResponse(['error' => WebFormIntakeServiceInterface::TRY_LATER], Http::STATUS_SERVICE_UNAVAILABLE)
 			);
-		}//end try
-
+		}
 	}//end answer()
+
+	/**
+	 * The request's Idempotency-Key header; null when absent or blank.
+	 *
+	 * @return string|null
+	 */
+	private function idempotencyKey(): ?string {
+		$idempotencyKey = trim($this->request->getHeader('Idempotency-Key'));
+		if ($idempotencyKey === '') {
+			return null;
+		}
+
+		return $idempotencyKey;
+	}//end idempotencyKey()
+
+	/**
+	 * The 201 for a received submission: its id, reference and moment.
+	 *
+	 * @param array<string, mixed> $answer The intake answer.
+	 *
+	 * @return JSONResponse
+	 */
+	private function created(array $answer): JSONResponse {
+		return new JSONResponse(
+			[
+				'id' => $answer['id'],
+				'reference' => $answer['reference'],
+				'receivedAt' => $answer['receivedAt'],
+			],
+			Http::STATUS_CREATED
+		);
+	}//end created()
+
+	/**
+	 * The refusal of a submission, with its findings when it has any.
+	 *
+	 * @param WebFormSubmitException $refusal Why the intake refused it.
+	 *
+	 * @return JSONResponse
+	 */
+	private function refused(WebFormSubmitException $refusal): JSONResponse {
+		$body = ['error' => $refusal->getMessage()];
+		if ($refusal->getFindings() !== []) {
+			$body['findings'] = $refusal->getFindings();
+		}
+
+		return new JSONResponse($body, $refusal->getStatus());
+	}//end refused()
 
 	/**
 	 * Reflect the request Origin so the submitting page can read the result.

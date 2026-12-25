@@ -22,19 +22,25 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\DashboardController;
 use OCA\Pipelinq\Controller\PreferencesController;
 use OCA\Pipelinq\Controller\SettingsController;
+use OCA\Pipelinq\Controller\SetupController;
+use OCA\Pipelinq\Kernel\Contracts\MenuStructureInterface;
+use OCA\Pipelinq\Service\AdministratorSetupStatus;
 use OCA\Pipelinq\Service\SemanticHandoffService;
 use OCA\Pipelinq\Service\Settings\MenuStructure;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 
 /**
  * Tests for DashboardController.
@@ -96,6 +102,34 @@ class DashboardControllerTest extends TestCase {
 
 		$this->assertSame('0.5.13-beta', ($provided['version'] ?? null));
 	}//end testPageProvidesTheInstalledVersion()
+
+	/**
+	 * The page hands the menu structure and its modules to the frontend under their own keys.
+	 *
+	 * @return void
+	 */
+	public function testPageProvidesTheMenuStructureAndItsModules(): void {
+		$provided = [];
+		$initialState = $this->createMock(IInitialState::class);
+		$initialState->method('provideInitialState')->willReturnCallback(
+			function (string $key, mixed $value) use (&$provided): void {
+				$provided[$key] = $value;
+			}
+		);
+
+		$controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			$initialState,
+			$this->createMock(IAppConfig::class),
+			new MenuStructure(),
+			$this->createMock(IAppManager::class),
+			$this->createMock(SemanticHandoffService::class),
+		);
+		$controller->page();
+
+		$this->assertArrayHasKey(MenuStructureInterface::KEY, $provided);
+		$this->assertArrayHasKey(MenuStructureInterface::MODULES_KEY, $provided);
+	}//end testPageProvidesTheMenuStructureAndItsModules()
 
 	/**
 	 * What the page says about where cases live, for a given answer of the
@@ -502,4 +536,77 @@ class DashboardControllerTest extends TestCase {
 
 		$this->assertNull($this->lazyStatesWith(preferences: $preferences)['user_preferences']());
 	}//end testAFailingPreferencesReadCarriesNothing()
+
+	/**
+	 * Render the page with a container answering these users and status; return the lazy `setup_status` answer.
+	 *
+	 * @param bool         $isAdmin  Whether the signed-in user is an administrator.
+	 * @param DataResponse $status   What the setup controller answers.
+	 * @param bool         $signedIn Whether anybody is signed in.
+	 *
+	 * @return mixed What the page hands the shell under `setup_status`.
+	 */
+	private function setupStatusState(bool $isAdmin, DataResponse $status, bool $signedIn=true): mixed {
+		$user = null;
+		if ($signedIn === true) {
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn('sanne');
+		}
+
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn($isAdmin);
+		$setup = $this->createMock(SetupController::class);
+		$setup->method('status')->willReturn($status);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap([[IUserSession::class, $session], [IGroupManager::class, $groups], [SetupController::class, $setup]]);
+
+		$lazy         = [];
+		$initialState = $this->createMock(IInitialState::class);
+		$initialState->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $fn) use (&$lazy): void {
+				$lazy[$key] = $fn;
+			}
+		);
+
+		$controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			$initialState,
+			$this->createMock(IAppConfig::class),
+			new MenuStructure(),
+			$this->createMock(IAppManager::class),
+			$this->createMock(SemanticHandoffService::class),
+			null,
+			null,
+			new AdministratorSetupStatus($container),
+		);
+		$controller->page();
+
+		return $lazy['setup_status']();
+	}//end setupStatusState()
+
+	/**
+	 * An administrator's page carries the setup status document, so the shell skips the request.
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorsPageCarriesTheSetupStatus(): void {
+		$document = ['version' => 1, 'completed' => false, 'steps' => ['welcome' => ['done' => true]]];
+
+		$this->assertSame($document, $this->setupStatusState(isAdmin: true, status: new DataResponse($document)));
+	}//end testAnAdministratorsPageCarriesTheSetupStatus()
+
+	/**
+	 * Anyone else, nobody signed in and a failed read carry null: the shell asks the endpoint.
+	 *
+	 * @return void
+	 */
+	public function testAnyoneElseOrAFailedReadCarriesNoSetupStatus(): void {
+		$ok = new DataResponse(['version' => 1]);
+
+		$this->assertNull($this->setupStatusState(isAdmin: false, status: $ok));
+		$this->assertNull($this->setupStatusState(isAdmin: true, status: $ok, signedIn: false));
+		$this->assertNull($this->setupStatusState(isAdmin: true, status: new DataResponse(['message' => 'no'], 500)));
+	}//end testAnyoneElseOrAFailedReadCarriesNoSetupStatus()
 }//end class

@@ -160,13 +160,7 @@ class ExportUploadService extends AbstractExportService {
 		$tally = new ExportUploadTally();
 		foreach ($files as $file) {
 			$remotePath = $this->resolvePath(destination: $destination, file: $file, context: $context);
-			$entry = [
-				'path' => $remotePath,
-				'size_bytes' => (int)($file['size_bytes'] ?? 0),
-				'rows_in_file' => (int)($file['rows'] ?? 0),
-				'sha256' => (string)($file['sha256'] ?? ''),
-				'compression_used' => (string)($file['compression_used'] ?? 'none'),
-			];
+			$entry = $this->manifestEntry(file: $file, remotePath: $remotePath);
 
 			try {
 				$ack = $this->uploadWithRetry(target: $target, remotePath: $remotePath, contents: (string)($file['contents'] ?? ''));
@@ -178,6 +172,24 @@ class ExportUploadService extends AbstractExportService {
 
 		return $tally->result(total: count($files));
 	}//end uploadFiles()
+
+	/**
+	 * The manifest entry that describes one uploaded file.
+	 *
+	 * @param array<string, mixed> $file       The file descriptor.
+	 * @param string               $remotePath The resolved remote path.
+	 *
+	 * @return array<string, mixed> The entry.
+	 */
+	private function manifestEntry(array $file, string $remotePath): array {
+		return [
+			'path' => $remotePath,
+			'size_bytes' => (int)($file['size_bytes'] ?? 0),
+			'rows_in_file' => (int)($file['rows'] ?? 0),
+			'sha256' => (string)($file['sha256'] ?? ''),
+			'compression_used' => (string)($file['compression_used'] ?? 'none'),
+		];
+	}//end manifestEntry()
 
 	/**
 	 * Attempt one upload with exponential backoff (5 attempts).

@@ -195,9 +195,30 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			return [];
 		}
 
+		$results = $this->readAll(register: $register, schema: $schema, schemaKey: $schemaKey);
+
+		$objects = [];
+		foreach (($results ?? []) as $result) {
+			$objects[] = $this->toArray(value: $result);
+		}
+
+		return $objects;
+	}//end findObjects()
+
+	/**
+	 * Every object of a register and schema, as OpenRegister returns them.
+	 *
+	 * @param string $register  The register id.
+	 * @param string $schema    The schema id.
+	 * @param string $schemaKey The config key the schema came from (for the log).
+	 *
+	 * @return iterable<mixed>|null The results.
+	 *
+	 * @throws RuntimeException When the read fails.
+	 */
+	private function readAll(string $register, string $schema, string $schemaKey): ?iterable {
 		try {
-			$objectService = $this->getObjectService();
-			$results = $objectService->findAll(
+			return $this->getObjectService()->findAll(
 				config: ['filters' => ['register' => $register, 'schema' => $schema]]
 			);
 		} catch (\Throwable $e) {
@@ -207,14 +228,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			);
 			throw new RuntimeException(message: 'Analytics query failed', code: 0, previous: $e);
 		}
-
-		$objects = [];
-		foreach (($results ?? []) as $result) {
-			$objects[] = $this->toArray(value: $result);
-		}
-
-		return $objects;
-	}//end findObjects()
+	}//end readAll()
 
 	/**
 	 * Cross-module KPI overview for the unified analytics widget.
@@ -275,6 +289,19 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			rows: $rows
 		);
 
+		return self::overviewSummary(period: $period, current: $current, previous: $previous);
+	}//end getOverview()
+
+	/**
+	 * The cross-module overview answer: the current window's KPIs next to the previous window.
+	 *
+	 * @param string               $period   The period.
+	 * @param array<string, mixed> $current  The current window's aggregate.
+	 * @param array<string, mixed> $previous The previous window's aggregate.
+	 *
+	 * @return array<string, mixed> The overview.
+	 */
+	private static function overviewSummary(string $period, array $current, array $previous): array {
 		return [
 			'leadConversionRate' => $current['leadConversionRate'],
 			'avgRequestResolutionTime' => $current['avgRequestResolutionTime'],
@@ -283,7 +310,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			'period' => $period,
 			'previousPeriod' => $previous,
 		];
-	}//end getOverview()
+	}//end overviewSummary()
 
 	/**
 	 * Aggregate the four overview KPIs for one time window.
@@ -743,6 +770,27 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		);
 		$cover = $this->pipelineCover(openValue: $forecast['openPipelineValue'], wonValue: $current['wonValue']);
 
+		return self::commercialSummary(
+			period: $period,
+			windows: ['current' => $current, 'previous' => $previous],
+			forecast: $forecast + ['wonShareOfOpen' => $this->wonShareOfOpen(wonValue: $current['wonValue'], openValue: $forecast['openPipelineValue'])],
+			cover: $cover
+		);
+	}//end getCommercialOverview()
+
+	/**
+	 * The commercial overview answer: realised figures, the open pipeline's forecast and the cover.
+	 *
+	 * @param string                             $period  The period.
+	 * @param array<string, array<string, mixed>> $windows The `current` and `previous` window aggregates.
+	 * @param array<string, mixed>               $forecast The open pipeline aggregate plus `wonShareOfOpen`.
+	 * @param array<string, mixed>               $cover   The pipeline cover (`targetRemaining`, `pipelineCover`).
+	 *
+	 * @return array<string, mixed> The overview.
+	 */
+	private static function commercialSummary(string $period, array $windows, array $forecast, array $cover): array {
+		$current = $windows['current'];
+
 		return [
 			'revenue' => $current['revenue'],
 			'wonValue' => $current['wonValue'],
@@ -754,13 +802,13 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			'openPipelineValue' => $forecast['openPipelineValue'],
 			'openCount' => $forecast['openCount'],
 			'scoredOpenCount' => $forecast['scoredOpenCount'],
-			'wonShareOfOpen' => $this->wonShareOfOpen(wonValue: $current['wonValue'], openValue: $forecast['openPipelineValue']),
+			'wonShareOfOpen' => $forecast['wonShareOfOpen'],
 			'targetRemaining' => $cover['targetRemaining'],
 			'pipelineCover' => $cover['pipelineCover'],
 			'period' => $period,
-			'previousPeriod' => $previous,
+			'previousPeriod' => $windows['previous'],
 		];
-	}//end getCommercialOverview()
+	}//end commercialSummary()
 
 	/**
 	 * The current trailing window of a period, ending now, and the window of

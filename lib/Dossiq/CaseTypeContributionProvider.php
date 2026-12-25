@@ -61,35 +61,33 @@ class CaseTypeContributionProvider {
 	 * @spec openspec/specs/request-management/spec.md#requirement-request-status-lifecycle-mvp
 	 */
 	public function getCaseTypes(): array {
-		return [
-			[
-				'identifier' => 'pipelinq-ticket',
-				'title' => 'Ticket',
-				'description' => 'Customer contact handled by pipelinq: a request, a complaint or a logged interaction.',
-				'register' => 'pipelinq',
-				'schema' => 'ticket',
-				// The discriminator unify-ticket-supertype introduced. Kept as
-				// ONE case type with a subtype rather than three case types,
-				// because the storage is one schema and dossiq should not be
-				// told a different shape than the data has.
-				'discriminator' => 'ticketType',
-				'subtypes' => [
-					[
-						'value' => 'request',
-						'title' => 'Request',
-					],
-					[
-						'value' => 'complaint',
-						'title' => 'Complaint',
-					],
-					[
-						'value' => 'interaction',
-						'title' => 'Contact moment',
-					],
-				],
-				'assigneeProperty' => 'assignee',
-				'statusProperty' => 'status',
-			],
-		];
+		return [$this->ticketCaseType()];
 	}//end getCaseTypes()
+
+	/**
+	 * The ticket case type, with the discriminator unify-ticket-supertype introduced.
+	 *
+	 * Kept as ONE case type with a subtype rather than three case types,
+	 * because the storage is one schema and dossiq should not be told a
+	 * different shape than the data has.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function ticketCaseType(): array {
+		return [
+			'identifier' => 'pipelinq-ticket',
+			'title' => 'Ticket',
+			'description' => 'Customer contact handled by pipelinq: a request, a complaint or a logged interaction.',
+			'register' => 'pipelinq',
+			'schema' => 'ticket',
+			'discriminator' => 'ticketType',
+			'subtypes' => [
+				['value' => 'request', 'title' => 'Request'],
+				['value' => 'complaint', 'title' => 'Complaint'],
+				['value' => 'interaction', 'title' => 'Contact moment'],
+			],
+			'assigneeProperty' => 'assignee',
+			'statusProperty' => 'status',
+		];
+	}//end ticketCaseType()
 }//end class

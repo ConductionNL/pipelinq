@@ -304,6 +304,25 @@ class BudgetService implements BudgetServiceInterface {
 	}//end loadAllBudgets()
 
 	/**
+	 * The save options for the budget schema, targeting an existing row when an id is given.
+	 *
+	 * @param string $id Existing id or empty.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(string $id): ObjectSaveOptions {
+		$saveUuid = null;
+		if ($id !== '') {
+			$saveUuid = $id;
+		}
+
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: $this->getSchemaSlug()),
+			uuid: $saveUuid
+		);
+	}//end saveOptions()
+
+	/**
 	 * Persist a budget payload.
 	 *
 	 * Return value is available for callers that need the saved row (e.g. to
@@ -324,18 +343,7 @@ class BudgetService implements BudgetServiceInterface {
 		}
 
 		try {
-			$saveUuid = null;
-			if ($id !== '') {
-				$saveUuid = $id;
-			}
-
-			$saved = $objectService->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: $this->getSchemaSlug()),
-					uuid: $saveUuid
-				)
-			);
+			$saved = $objectService->saveObject(object: $payload, options: $this->saveOptions(id: $id));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'BudgetService.saveObject: save failed',

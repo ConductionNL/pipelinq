@@ -35,6 +35,7 @@ use DateTimeZone;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Calendar\ICalendarIsShared;
+use OCP\Calendar\ICalendarQuery;
 use OCP\Calendar\IManager;
 
 /**
@@ -93,7 +94,30 @@ class MyWorkCalendarService {
 			return [];
 		}
 
-		$from = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone(new DateTimeZone('UTC'));
+		$query = $this->upcomingQuery(principal: $principal, own: $own);
+
+		$meetings = [];
+		foreach ($this->calendars->searchForPrincipal($query) as $result) {
+			$meeting = $this->meeting(event: (array)(($result['objects'] ?? [])[0] ?? []));
+			if ($meeting !== null) {
+				$meetings[] = $meeting;
+			}
+		}
+
+		usort($meetings, static fn (array $left, array $right): int => strcmp($left['startsAt'], $right['startsAt']));
+		return $meetings;
+	}//end upcoming()
+
+	/**
+	 * The calendar search for Pipelinq meetings in the coming window, over the given calendars.
+	 *
+	 * @param string            $principal The principal uri.
+	 * @param array<int, mixed> $own       The uris of the principal's own calendars.
+	 *
+	 * @return ICalendarQuery The query.
+	 */
+	private function upcomingQuery(string $principal, array $own): ICalendarQuery {
+		$from  = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone(new DateTimeZone('UTC'));
 		$query = $this->calendars->newQuery($principal);
 		foreach ($own as $uri) {
 			$query->addSearchCalendar($uri);
@@ -107,17 +131,8 @@ class MyWorkCalendarService {
 		$query->setTimerangeEnd($from->add(new DateInterval(self::WINDOW)));
 		$query->setLimit(self::READ_LIMIT);
 
-		$meetings = [];
-		foreach ($this->calendars->searchForPrincipal($query) as $result) {
-			$meeting = $this->meeting(event: (array)(($result['objects'] ?? [])[0] ?? []));
-			if ($meeting !== null) {
-				$meetings[] = $meeting;
-			}
-		}
-
-		usort($meetings, static fn (array $left, array $right): int => strcmp($left['startsAt'], $right['startsAt']));
-		return $meetings;
-	}//end upcoming()
+		return $query;
+	}//end upcomingQuery()
 
 	/**
 	 * The uris of the principal's own calendars: shared calendars are left out.

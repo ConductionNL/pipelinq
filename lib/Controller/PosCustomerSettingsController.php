@@ -147,23 +147,8 @@ class PosCustomerSettingsController extends Controller {
 	 * @return array<string, mixed> The settings.
 	 */
 	private function readAll(): array {
-		$fields = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			'customerSearchFields',
-			self::DEFAULTS['customerSearchFields']
-		);
-		$fieldList = array_values(
-			array_intersect(
-				array_filter(array_map('trim', explode(',', $fields))),
-				self::ALLOWED_FIELDS
-			)
-		);
-		if (count($fieldList) === 0) {
-			$fieldList = self::ALLOWED_FIELDS;
-		}
-
 		return [
-			'customerSearchFields' => $fieldList,
+			'customerSearchFields' => $this->searchFields(),
 			'customerHistoryDepth' => (int)$this->appConfig->getValueString(
 				AppIdentity::APP_ID,
 				'customerHistoryDepth',
@@ -173,6 +158,21 @@ class PosCustomerSettingsController extends Controller {
 			'requireCustomerForOnAccount' => $this->readBool(key: 'requireCustomerForOnAccount'),
 		];
 	}//end readAll()
+
+	/**
+	 * The stored customer search fields that are allowed; all allowed fields when none of them is stored.
+	 *
+	 * @return list<string>
+	 */
+	private function searchFields(): array {
+		$fields = $this->appConfig->getValueString(AppIdentity::APP_ID, 'customerSearchFields', self::DEFAULTS['customerSearchFields']);
+		$fieldList = array_values(array_intersect(array_filter(array_map('trim', explode(',', $fields))), self::ALLOWED_FIELDS));
+		if (count($fieldList) === 0) {
+			return self::ALLOWED_FIELDS;
+		}
+
+		return $fieldList;
+	}//end searchFields()
 
 	/**
 	 * Read a boolean setting (stored as 'true' / 'false' string).

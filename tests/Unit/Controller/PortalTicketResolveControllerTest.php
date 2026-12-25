@@ -58,6 +58,20 @@ class PortalTicketResolveControllerTest extends TestCase {
 	private TransitionEngine $engine;
 
 	/**
+	 * The brute-force throttle.
+	 *
+	 * @var IThrottler&MockObject
+	 */
+	private IThrottler $throttler;
+
+	/**
+	 * The `request` parameter the caller sends.
+	 *
+	 * @var mixed
+	 */
+	private mixed $sent = 'r-1';
+
+	/**
 	 * Set up the doubles.
 	 *
 	 * @return void
@@ -65,6 +79,7 @@ class PortalTicketResolveControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->tickets = $this->createMock(originalClassName: MainRegisterReader::class);
 		$this->engine  = $this->createMock(originalClassName: TransitionEngine::class);
+		$this->throttler = $this->createMock(originalClassName: IThrottler::class);
 	}//end setUp()
 
 	/**
@@ -85,7 +100,7 @@ class PortalTicketResolveControllerTest extends TestCase {
 		$request->method('getHeader')->willReturn('jwt-token');
 		$request->method('getParam')->willReturnMap(
 			[
-				['request', null, 'r-1'],
+				['request', null, $this->sent],
 			]
 		);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.1');
@@ -97,7 +112,7 @@ class PortalTicketResolveControllerTest extends TestCase {
 			request: $request,
 			verifier: $verifier,
 			resolution: new PortalTicketResolution(tickets: $this->tickets, engine: $this->engine),
-			throttler: $this->createMock(originalClassName: IThrottler::class),
+			throttler: $this->throttler,
 			logger: new NullLogger()
 		);
 	}//end controller()
@@ -133,4 +148,65 @@ class PortalTicketResolveControllerTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $response->getStatus());
 	}//end testANewRequestIsAConflict()
+	/**
+	 * A request that is not the caller's counts as a rejected attempt for the brute-force throttle.
+	 *
+	 * @return void
+	 */
+	public function testANotFoundRequestIsCountedByTheThrottle(): void {
+		$this->throttler->expects($this->once())->method('registerAttempt')->with('pipelinq_portal_request_resolve', '10.0.0.1');
+
+		$this->controller(ticket: ['ticketType' => 'request', 'client' => 'org-2', 'status' => 'in_progress'])->resolve();
+	}//end testANotFoundRequestIsCountedByTheThrottle()
+
+	/**
+	 * A request of the caller's own that is not open is not counted as an attempt.
+	 *
+	 * @return void
+	 */
+	public function testAConflictIsNotCountedByTheThrottle(): void {
+		$this->throttler->expects($this->never())->method('registerAttempt');
+
+		$this->controller(ticket: ['ticketType' => 'request', 'client' => 'org-1', 'status' => 'new'])->resolve();
+	}//end testAConflictIsNotCountedByTheThrottle()
+
+	/**
+	 * The request id is read without surrounding spaces.
+	 *
+	 * @return void
+	 */
+	public function testTheRequestIdIsTrimmed(): void {
+		$this->sent = ' r-1 ';
+
+		$response = $this->controller(ticket: ['ticketType' => 'request', 'client' => 'org-1', 'status' => 'new'])->resolve();
+
+		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $response->getStatus());
+	}//end testTheRequestIdIsTrimmed()
+
+	/**
+	 * A request id that is not a string names no request.
+	 *
+	 * @return void
+	 */
+	public function testANonStringRequestIdIsNotFound(): void {
+		$this->sent = ['r-1'];
+
+		$response = $this->controller(ticket: ['ticketType' => 'request', 'client' => 'org-1', 'status' => 'new'])->resolve();
+
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
+	}//end testANonStringRequestIdIsNotFound()
+
+	/**
+	 * When the request cannot be read the endpoint answers 503, without detail.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadIsUnavailable(): void {
+		$this->tickets->method('find')->willThrowException(new \RuntimeException('database down'));
+
+		$response = $this->controller(ticket: [])->resolve();
+
+		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'unavailable'], actual: $response->getData());
+	}//end testAFailingReadIsUnavailable()
 }//end class

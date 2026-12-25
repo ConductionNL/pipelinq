@@ -414,6 +414,21 @@ class SocialMetricsServiceTest extends TestCase {
 	}
 
 	/**
+	 * Likes, comments and shares all count towards the engagement, and the rate is rounded to six decimals.
+	 *
+	 * @return void
+	 */
+	public function testEngagementSumsLikesCommentsAndSharesAndTheRateRoundsToSixDecimals(): void {
+		$row = $this->service()->rankRow(
+			publication: ['accountId' => 'acc-1', 'metrics' => ['likes' => 1, 'comments' => 2, 'shares' => 4]],
+			followers: ['acc-1' => 3],
+		);
+
+		$this->assertSame(7, $row['engagement']);
+		$this->assertSame(2.333333, $row['engagementRate']);
+	}
+
+	/**
 	 * A publication with no numbers yet sorts LAST rather than disappearing:
 	 * it was published, it just has nothing to say.
 	 *

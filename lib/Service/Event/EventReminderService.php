@@ -216,6 +216,21 @@ class EventReminderService implements EventReminderServiceInterface
         $title = (string) ($event['title'] ?? '');
         $body  = $this->reminderBody(event: $event, title: $title);
 
+        return $this->deliver(address: $address, title: $title, body: $body);
+
+    }//end mail()
+
+    /**
+     * Send the reminder message; a failed send is logged and reported false.
+     *
+     * @param string $address The recipient.
+     * @param string $title   The event title.
+     * @param string $body    The plain-text body.
+     *
+     * @return bool True when the mail went out.
+     */
+    private function deliver(string $address, string $title, string $body): bool
+    {
         try {
             $message = $this->mailer->createMessage();
             $message->setTo([$address]);
@@ -232,7 +247,7 @@ class EventReminderService implements EventReminderServiceInterface
             return false;
         }
 
-    }//end mail()
+    }//end deliver()
 
     /**
      * The reminder text: the event, when and where.

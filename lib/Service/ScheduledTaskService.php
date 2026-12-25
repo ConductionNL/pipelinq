@@ -343,17 +343,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 * @throws InvalidArgumentException When type/subject/deadline are missing or invalid.
 	 */
 	private function validateTaskInput(array $data): void {
-		if (isset($data['type']) === false
-			|| in_array($data['type'], self::VALID_TYPES, true) === false
-		) {
-			throw new InvalidArgumentException('Invalid input');
-		}
-
-		if (isset($data['subject']) === false || trim((string)$data['subject']) === '') {
-			throw new InvalidArgumentException('Invalid input');
-		}
-
-		if (isset($data['deadline']) === false || trim((string)$data['deadline']) === '') {
+		if ($this->hasRequiredFields(data: $data) === false) {
 			throw new InvalidArgumentException('Invalid input');
 		}
 
@@ -364,6 +354,32 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 			throw new InvalidArgumentException('Deadline must be a valid ISO-8601 date (e.g. 2025-12-31 or 2025-12-31T14:00:00Z)');
 		}
 	}//end validateTaskInput()
+
+	/**
+	 * Whether the task data has a valid type and a non-blank subject and deadline.
+	 *
+	 * @param array<string,mixed> $data The incoming task data.
+	 *
+	 * @return bool
+	 */
+	private function hasRequiredFields(array $data): bool {
+		return isset($data['type']) === true
+			&& in_array($data['type'], self::VALID_TYPES, true) === true
+			&& $this->hasText(data: $data, key: 'subject') === true
+			&& $this->hasText(data: $data, key: 'deadline') === true;
+	}//end hasRequiredFields()
+
+	/**
+	 * Whether a key is set and holds more than whitespace.
+	 *
+	 * @param array<string,mixed> $data The incoming task data.
+	 * @param string              $key  The key to read.
+	 *
+	 * @return bool
+	 */
+	private function hasText(array $data, string $key): bool {
+		return isset($data[$key]) === true && trim((string)$data[$key]) !== '';
+	}//end hasText()
 
 	/**
 	 * Update an existing scheduled task.
@@ -717,38 +733,55 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 * @return array<string,mixed> The task with updated status + attempts.
 	 */
 	private function applyDeadlineTransition(array $task, array $due): array {
-		$deadline = $due['deadline'];
-		$expiryCut = $due['expiryCut'];
-		$timestamp = $due['now']->format(DateTimeInterface::ATOM);
-		$attempts = $task['attempts'] ?? [];
-		if (is_array($attempts) === false) {
-			$attempts = [];
-		}
+		$expired = ($due['deadline'] < $due['expiryCut']);
+		$attempts = $this->attemptsOf(task: $task);
 
-		if ($deadline < $expiryCut) {
+		$task['status'] = 'in_progress';
+		$result = 'notified';
+		if ($expired === true) {
 			$task['status'] = 'expired';
-			$attempts[] = [
-				'timestamp' => $timestamp,
-				'result' => 'expired',
-			];
-
-			$this->deadlines->notifyExpired(task: $task);
+			$result = 'expired';
 		}
 
-		if ($deadline >= $expiryCut) {
-			$task['status'] = 'in_progress';
-			$attempts[] = [
-				'timestamp' => $timestamp,
-				'result' => 'notified',
-			];
-
-			$this->deadlines->notifyAssignee(task: $task);
-		}
-
+		$this->notifyDeadline(task: $task, expired: $expired);
+		$attempts[] = ['timestamp' => $due['now']->format(DateTimeInterface::ATOM), 'result' => $result];
 		$task['attempts'] = $attempts;
 
 		return $task;
 	}//end applyDeadlineTransition()
+
+	/**
+	 * Tell about a passed deadline: the expiry when the task expired, else a reminder to the assignee.
+	 *
+	 * @param array<string, mixed> $task    The task with its new status.
+	 * @param bool                 $expired Whether the task expired.
+	 *
+	 * @return void
+	 */
+	private function notifyDeadline(array $task, bool $expired): void {
+		if ($expired === true) {
+			$this->deadlines->notifyExpired(task: $task);
+			return;
+		}
+
+		$this->deadlines->notifyAssignee(task: $task);
+	}//end notifyDeadline()
+
+	/**
+	 * The task's logged attempts; none when the field is not a list.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 *
+	 * @return array<mixed>
+	 */
+	private function attemptsOf(array $task): array {
+		$attempts = ($task['attempts'] ?? []);
+		if (is_array($attempts) === false) {
+			return [];
+		}
+
+		return $attempts;
+	}//end attemptsOf()
 
 	/**
 	 * Persist a processed task, logging and swallowing save failures.

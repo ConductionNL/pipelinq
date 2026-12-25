@@ -45,6 +45,30 @@ class BsnValidationService {
 	public const ERROR_CHECKSUM = 'checksum';
 
 	/**
+	 * The error fields of an input that is not nine digits.
+	 */
+	private const LENGTH_ERROR = [
+		'errorCode' => self::ERROR_LENGTH,
+		'errorMessage' => 'Een BSN bestaat uit exact 9 cijfers.',
+	];
+
+	/**
+	 * The error fields of nine digits that fail the 11-proef.
+	 */
+	private const CHECKSUM_ERROR = [
+		'errorCode' => self::ERROR_CHECKSUM,
+		'errorMessage' => 'Dit BSN voldoet niet aan de 11-proef (controlesom fout).',
+	];
+
+	/**
+	 * The error fields of a formally valid BSN.
+	 */
+	private const NO_ERROR = [
+		'errorCode' => null,
+		'errorMessage' => null,
+	];
+
+	/**
 	 * Validate a BSN against the formal 11-proef.
 	 *
 	 * Returns an associative array with:
@@ -74,30 +98,35 @@ class BsnValidationService {
 			return [
 				'isFormalValid' => false,
 				'elevenTestScore' => -1,
-				'errorCode' => self::ERROR_LENGTH,
-				'errorMessage' => 'Een BSN bestaat uit exact 9 cijfers.',
+				...self::LENGTH_ERROR,
 				'maskedBsn' => self::mask(bsnInput: $bsnInput),
 			];
 		}
 
-		$modulo = self::elevenTestModulo(bsnInput: $bsnInput);
-		$isValid = ($modulo === 0);
+		return self::checksumResult(bsnInput: $bsnInput);
+	}//end validate()
 
-		$errorCode = null;
-		$errorMessage = null;
-		if ($isValid === false) {
-			$errorCode = self::ERROR_CHECKSUM;
-			$errorMessage = 'Dit BSN voldoet niet aan de 11-proef (controlesom fout).';
+	/**
+	 * The 11-proef verdict on nine digits.
+	 *
+	 * @param string $bsnInput Nine digits.
+	 *
+	 * @return array{isFormalValid: bool, elevenTestScore: int, errorCode: string|null, errorMessage: string|null, maskedBsn: string}
+	 */
+	private static function checksumResult(#[SensitiveParameter] string $bsnInput): array {
+		$modulo = self::elevenTestModulo(bsnInput: $bsnInput);
+		$error = self::NO_ERROR;
+		if ($modulo !== 0) {
+			$error = self::CHECKSUM_ERROR;
 		}
 
 		return [
-			'isFormalValid' => $isValid,
+			'isFormalValid' => ($modulo === 0),
 			'elevenTestScore' => $modulo,
-			'errorCode' => $errorCode,
-			'errorMessage' => $errorMessage,
+			...$error,
 			'maskedBsn' => self::mask(bsnInput: $bsnInput),
 		];
-	}//end validate()
+	}//end checksumResult()
 
 	/**
 	 * The 11-proef remainder of a 9-digit BSN: 0 means the checksum holds.

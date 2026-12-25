@@ -41,6 +41,7 @@ use OCA\Pipelinq\Service\Cti\CtiWebhookDelivery;
 use OCA\Pipelinq\Service\Cti\EventLogPurge;
 use OCA\Pipelinq\Service\Cti\EventLogQuery;
 use OCA\Pipelinq\Service\Cti\PendingCall;
+use OCA\Pipelinq\Service\Cti\Result\CtiCallResult;
 use OCA\Pipelinq\Service\Cti\Result\CtiWebhookResult;
 use OCA\Pipelinq\Service\Cti\Result\OriginateResult;
 use OCA\Pipelinq\Service\Cti\Result\ScreenPopResult;
@@ -635,14 +636,24 @@ class CtiService implements CtiServiceInterface {
 			);
 		}
 
+		return $this->originated(platform: $platform, call: $call, callResult: $callResult);
+	}//end dialOut()
+
+	/**
+	 * The outcome of a placed call, with its pre-created contactmoment when the platform accepted it.
+	 *
+	 * @param string        $platform   The active platform.
+	 * @param PendingCall   $call       The outbound call.
+	 * @param CtiCallResult $callResult The adapter's answer.
+	 *
+	 * @return OriginateResult The outcome.
+	 */
+	private function originated(string $platform, PendingCall $call, CtiCallResult $callResult): OriginateResult {
 		$interactionId = null;
 		if ($callResult->success === true) {
 			$interactionId = $this->createPendingContactmoment(
 				call: $call,
-				extra: [
-					'telephony_platform' => $platform,
-					'external_call_id' => ($callResult->externalCallId ?? ''),
-				],
+				extra: ['telephony_platform' => $platform, 'external_call_id' => ($callResult->externalCallId ?? '')],
 			);
 		}
 
@@ -653,7 +664,7 @@ class CtiService implements CtiServiceInterface {
 			error: $callResult->error,
 			platform: $platform,
 		);
-	}//end dialOut()
+	}//end originated()
 
 	/**
 	 * Sync presence state for an agent (single source of truth).
@@ -1095,16 +1106,7 @@ class CtiService implements CtiServiceInterface {
 		try {
 			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
 			$objectService->saveObject(
-				[
-					'received_at' => gmdate('Y-m-d\TH:i:s\Z'),
-					'platform' => $verdict['platform'],
-					'event_type' => $event->eventType,
-					'external_call_id' => $event->externalCallId,
-					'payload_json' => $event->raw,
-					'processed_at' => gmdate('Y-m-d\TH:i:s\Z'),
-					'processing_error' => $verdict['processingError'],
-					'signature_valid' => $verdict['signatureValid'],
-				],
+				$this->eventLogRow(event: $event, verdict: $verdict),
 				new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
 			);
 		} catch (\Throwable $e) {
@@ -1114,6 +1116,27 @@ class CtiService implements CtiServiceInterface {
 			);
 		}//end try
 	}//end logEvent()
+
+	/**
+	 * The CTI event log row of a webhook event.
+	 *
+	 * @param CtiWebhookResult $event Normalised event.
+	 * @param array{platform: string, signatureValid: bool, processingError: string|null} $verdict Platform, signature check, processing error.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function eventLogRow(CtiWebhookResult $event, array $verdict): array {
+		return [
+			'received_at' => gmdate('Y-m-d\TH:i:s\Z'),
+			'platform' => $verdict['platform'],
+			'event_type' => $event->eventType,
+			'external_call_id' => $event->externalCallId,
+			'payload_json' => $event->raw,
+			'processed_at' => gmdate('Y-m-d\TH:i:s\Z'),
+			'processing_error' => $verdict['processingError'],
+			'signature_valid' => $verdict['signatureValid'],
+		];
+	}//end eventLogRow()
 
 	/**
 	 * Create or update the contactmoment on a ringing/answered event.

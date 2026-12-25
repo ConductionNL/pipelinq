@@ -42,6 +42,7 @@ use OCA\Pipelinq\Service\Marketing\Transport\MailAddressing;
 use OCA\Pipelinq\Service\Marketing\Transport\MailContent;
 use OCA\Pipelinq\Service\Marketing\Transport\RenderedMail;
 use OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher;
+use OCA\Pipelinq\Service\Marketing\Transport\TransportRow;
 use OCA\Pipelinq\Service\Support\CastSerialisedToArray;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
 use OCA\Pipelinq\Service\Support\ConfiguredMailTransportSchemaSlug;
@@ -135,6 +136,13 @@ class MailTransportService {
 	private DailySendCounter $dailySends;
 
 	/**
+	 * Builds the legacy transport row.
+	 *
+	 * @var TransportRow
+	 */
+	private TransportRow $rows;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container DI container.
@@ -158,6 +166,7 @@ class MailTransportService {
 	) {
 		$this->dispatcher = new TransportDispatcher(container: $container, mailer: $mailer, connectorRegister: $connectorRegister, logger: $logger);
 		$this->dailySends = new DailySendCounter();
+		$this->rows       = new TransportRow();
 	}//end __construct()
 
 	/**
@@ -188,7 +197,7 @@ class MailTransportService {
 
 		$legacySourceId = (string)($blast['connectorSourceId'] ?? '');
 		if ($transportId === '' && $legacySourceId !== '') {
-			return $this->legacyProviderTransport(connectorSourceId: $legacySourceId);
+			return $this->rows->legacyProvider(connectorSourceId: $legacySourceId);
 		}
 
 		return $this->loadDefaultTransport();
@@ -240,10 +249,7 @@ class MailTransportService {
 	 * @spec openspec/changes/marketing-mail-transports/specs/marketing-mail-transports/spec.md#requirement-a-transport-enforces-its-own-daily-send-limit
 	 */
 	public function sendOneDelivery(array $delivery, array $template, array $transport): bool {
-		$rolled = $this->dailySends->rolled(transport: $transport, today: gmdate('Y-m-d'), now: gmdate(self::ISO_UTC));
-		if ($rolled !== $transport && $this->persistTransport(transport: $rolled) === true) {
-			$transport = $rolled;
-		}
+		$transport = $this->rollTransport(transport: $transport);
 
 		if ($this->dailySends->isUnder(transport: $transport) === false) {
 			$this->logger->info(
@@ -269,6 +275,22 @@ class MailTransportService {
 		$this->persistTransport(transport: $this->dailySends->advanced(transport: $transport));
 		return true;
 	}//end sendOneDelivery()
+
+	/**
+	 * Roll the transport's daily counter over and persist it when the day changed.
+	 *
+	 * @param array<string, mixed> $transport The transport.
+	 *
+	 * @return array<string, mixed> The rolled transport, or the original when nothing changed or the save failed.
+	 */
+	private function rollTransport(array $transport): array {
+		$rolled = $this->dailySends->rolled(transport: $transport, today: gmdate('Y-m-d'), now: gmdate(self::ISO_UTC));
+		if ($rolled !== $transport && $this->persistTransport(transport: $rolled) === true) {
+			return $rolled;
+		}
+
+		return $transport;
+	}//end rollTransport()
 
 	/**
 	 * Build the transport-agnostic {@see RenderedMail} from a template + delivery.
@@ -525,26 +547,6 @@ class MailTransportService {
 			return $html;
 		}
 	}//end injectTrackingLinks()
-
-	/**
-	 * A synthesised `provider`/`sendgrid` transport row reproducing the
-	 * pre-existing (pre-mailTransport) send path for a Blast that still
-	 * carries `connectorSourceId` directly.
-	 *
-	 * @param string $connectorSourceId The Blast's legacy `connectorSourceId`.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function legacyProviderTransport(string $connectorSourceId): array {
-		return [
-			'kind' => 'provider',
-			'provider' => 'sendgrid',
-			'connectorSourceId' => $connectorSourceId,
-			'dailyLimit' => 0,
-			'sentToday' => 0,
-			'active' => true,
-		];
-	}//end legacyProviderTransport()
 
 	/**
 	 * Load the `mailTransport` marked `default = true`.

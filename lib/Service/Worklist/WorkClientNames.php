@@ -160,7 +160,7 @@ class WorkClientNames {
 			return null;
 		}
 
-		$results = $this->readClients(register: $register, schema: $schema, clientIds: $clientIds);
+		$results = $this->readClients(filters: ['register' => $register, 'schema' => $schema], clientIds: $clientIds);
 		if ($results === null) {
 			return null;
 		}
@@ -169,19 +169,18 @@ class WorkClientNames {
 	}//end namesInOneQuery()
 
 	/**
-	 * Read the clients with one query, or null when the read fails.
+	 * One batched read of the given clients, or null (after logging) when it fails.
 	 *
-	 * @param string             $register  The register slug.
-	 * @param string             $schema    The client schema slug.
-	 * @param array<int, string> $clientIds The client ids.
+	 * @param array<string, string> $filters   The register and schema filters.
+	 * @param array<int, string>    $clientIds The client ids to read.
 	 *
-	 * @return iterable<mixed>|null The clients read, or null.
+	 * @return iterable<mixed>|null The raw results, or null when the read failed.
 	 */
-	private function readClients(string $register, string $schema, array $clientIds): ?iterable {
+	private function readClients(array $filters, array $clientIds): ?iterable {
 		try {
 			return $this->objectService->findAll(
 				config: [
-					'filters' => ['register' => $register, 'schema' => $schema],
+					'filters' => $filters,
 					'ids'     => $clientIds,
 					'limit'   => count($clientIds),
 				]

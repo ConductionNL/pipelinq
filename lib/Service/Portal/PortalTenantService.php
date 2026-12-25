@@ -425,15 +425,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 			return;
 		}
 
-		try {
-			$ratio = $this->contrast->calculate(color1: (string)$primary, color2: (string)$background);
-		} catch (\InvalidArgumentException $e) {
-			throw new PortalException(
-				Http::STATUS_UNPROCESSABLE_ENTITY,
-				'invalidColor',
-				'Ongeldige kleurwaarde. Gebruik een hex-kleur zoals #21468B.'
-			);
-		}
+		$ratio = $this->contrastRatio(primary: (string)$primary, background: (string)$background);
 
 		if ($this->contrast->meetsAaStandard(ratio: $ratio) === false) {
 			throw new PortalException(
@@ -447,6 +439,28 @@ class PortalTenantService implements PortalTenantServiceInterface {
 			);
 		}
 	}//end assertContrast()
+
+	/**
+	 * The contrast ratio between two brand colours.
+	 *
+	 * @param string $primary    The primary colour.
+	 * @param string $background The background colour.
+	 *
+	 * @return float The ratio.
+	 *
+	 * @throws PortalException When either colour is not a valid hex colour.
+	 */
+	private function contrastRatio(string $primary, string $background): float {
+		try {
+			return $this->contrast->calculate(color1: $primary, color2: $background);
+		} catch (\InvalidArgumentException $e) {
+			throw new PortalException(
+				Http::STATUS_UNPROCESSABLE_ENTITY,
+				'invalidColor',
+				'Ongeldige kleurwaarde. Gebruik een hex-kleur zoals #21468B.'
+			);
+		}
+	}//end contrastRatio()
 
 	/**
 	 * Default config for an unconfigured tenant.

@@ -120,33 +120,64 @@ class PortalTicketResolveController extends Controller {
 			return $claims;
 		}
 
-		$requestId = '';
-		$sent      = $this->request->getParam('request');
-		if (is_string($sent) === true) {
-			$requestId = trim($sent);
+		$result = $this->resolved(clientId: (string)($claims[self::CLIENT_CLAIM] ?? ''), requestId: $this->requestIdParam());
+		if ($result instanceof JSONResponse) {
+			return $result;
 		}
 
+		return $this->answer(result: $result);
+	}//end resolve()
+
+	/**
+	 * The request id the caller sent; empty when it sent none or not a string.
+	 *
+	 * @return string
+	 */
+	private function requestIdParam(): string {
+		$sent = $this->request->getParam('request');
+		if (is_string($sent) === false) {
+			return '';
+		}
+
+		return trim($sent);
+	}//end requestIdParam()
+
+	/**
+	 * Resolve the client's request; 503 when the resolution cannot run.
+	 *
+	 * @param string $clientId  The client from the portal claims.
+	 * @param string $requestId The request.
+	 *
+	 * @return array<string, mixed>|JSONResponse
+	 */
+	private function resolved(string $clientId, string $requestId): array|JSONResponse {
 		try {
-			$result = $this->resolution->resolve(
-				clientId: (string)($claims[self::CLIENT_CLAIM] ?? ''),
-				requestId: $requestId
-			);
+			return $this->resolution->resolve(clientId: $clientId, requestId: $requestId);
 		} catch (Throwable $e) {
 			$this->logger->warning('Pipelinq: portal request not resolved', ['reason' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
+	}//end resolved()
 
+	/**
+	 * The resolution's answer: the result, or its refusal status (a request that is not found is counted).
+	 *
+	 * @param array<string, mixed> $result The resolution.
+	 *
+	 * @return JSONResponse
+	 */
+	private function answer(array $result): JSONResponse {
 		$status = $result['status'];
-		if (isset(self::REFUSALS[$status]) === true) {
-			if ($status === 'not_found') {
-				$this->registerRejected();
-			}
-
-			return new JSONResponse(['error' => $status], self::REFUSALS[$status]);
+		if (isset(self::REFUSALS[$status]) === false) {
+			return new JSONResponse($result, Http::STATUS_OK);
 		}
 
-		return new JSONResponse($result, Http::STATUS_OK);
-	}//end resolve()
+		if ($status === 'not_found') {
+			$this->registerRejected();
+		}
+
+		return new JSONResponse(['error' => $status], self::REFUSALS[$status]);
+	}//end answer()
 
 	/**
 	 * Count a rejected attempt for the brute-force throttle.

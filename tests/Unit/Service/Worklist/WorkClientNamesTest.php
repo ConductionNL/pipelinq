@@ -77,30 +77,38 @@ class WorkClientNamesTest extends TestCase {
 	}//end testUnconfiguredSchemaReadsEachClientAndFailuresNameNobody()
 
 	/**
-	 * With a client schema configured the clients are read in one query that
-	 * asks for exactly the ids it needs, and nobody is read on their own.
+	 * With a client schema configured the clients are read in one query, filtered to
+	 * that register and schema, limited to the ids asked for; a read that throws falls
+	 * back to reading each client on its own.
 	 *
 	 * @return void
 	 */
 	public function testConfiguredSchemaReadsAllClientsInOneQuery(): void {
 		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key): string => ($key === 'register' ? 'reg' : 'client')
+		$appConfig->method('getValueString')->willReturnMap(
+			[
+				['pipelinq', 'register', '', 'reg-1'],
+				['pipelinq', 'client_schema', '', 'client-schema'],
+			]
 		);
+		$asked   = [];
 		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('find');
-		$objects->expects($this->once())->method('findAll')->with(
-			config: [
-				'filters' => ['register' => 'reg', 'schema' => 'client'],
-				'ids'     => ['c-1', 'c-2'],
-				'limit'   => 2,
-			]
-		)->willReturn([]);
+		$objects->expects($this->once())->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$asked): array {
+				$asked = $config;
+				return [['uuid' => 'c-1', 'name' => 'Gemeente Zuiddrecht'], ['uuid' => 'c-2', 'title' => 'Bakkerij De Jong']];
+			}
+		);
 		$names = new WorkClientNames(objectService: $objects, appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class));
 
-		$items = $names->named([['record' => ['client' => 'c-1']], ['record' => ['client' => 'c-2']]]);
+		$items = $names->named([['record' => ['client' => 'c-1']], ['record' => ['client' => 'c-2']], ['record' => ['client' => 'c-1']]]);
 
-		$this->assertSame(expected: ['', ''], actual: array_column($items, 'clientName'));
+		$this->assertSame(expected: ['Gemeente Zuiddrecht', 'Bakkerij De Jong', 'Gemeente Zuiddrecht'], actual: array_column($items, 'clientName'));
+		$this->assertSame(
+			expected: ['filters' => ['register' => 'reg-1', 'schema' => 'client-schema'], 'ids' => ['c-1', 'c-2'], 'limit' => 2],
+			actual: $asked
+		);
 	}//end testConfiguredSchemaReadsAllClientsInOneQuery()
 
 	/**
@@ -108,18 +116,14 @@ class WorkClientNamesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testAThrowingBatchedReadFallsBackToReadingEachClient(): void {
+	public function testAFailingBatchedReadFallsBackToOneByOne(): void {
 		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('x');
 		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objects->method('findAll')->willThrowException(new RuntimeException('down'));
-		$objects->expects($this->once())->method('find')->willReturnCallback(
-			static function (string $id): ObjectEntity {
-				$entity = new ObjectEntity();
-				$entity->setObject(['name' => 'Gemeente Zuiddrecht']);
-				return $entity;
-			}
-		);
+		$entity = new ObjectEntity();
+		$entity->setObject(['name' => 'Gemeente Zuiddrecht']);
+		$objects->expects($this->once())->method('find')->with('c-1')->willReturn($entity);
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			message: '[WorkClientNames] batched client read failed, reading each client',
@@ -130,5 +134,5 @@ class WorkClientNamesTest extends TestCase {
 		$items = $names->named([['record' => ['client' => 'c-1']]]);
 
 		$this->assertSame(expected: ['Gemeente Zuiddrecht'], actual: array_column($items, 'clientName'));
-	}//end testAThrowingBatchedReadFallsBackToReadingEachClient()
+	}//end testAFailingBatchedReadFallsBackToOneByOne()
 }//end class
