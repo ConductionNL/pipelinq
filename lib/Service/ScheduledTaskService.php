@@ -343,17 +343,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 * @throws InvalidArgumentException When type/subject/deadline are missing or invalid.
 	 */
 	private function validateTaskInput(array $data): void {
-		if (isset($data['type']) === false
-			|| in_array($data['type'], self::VALID_TYPES, true) === false
-		) {
-			throw new InvalidArgumentException('Invalid input');
-		}
-
-		if (isset($data['subject']) === false || trim((string)$data['subject']) === '') {
-			throw new InvalidArgumentException('Invalid input');
-		}
-
-		if (isset($data['deadline']) === false || trim((string)$data['deadline']) === '') {
+		if ($this->hasRequiredFields(data: $data) === false) {
 			throw new InvalidArgumentException('Invalid input');
 		}
 
@@ -364,6 +354,32 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 			throw new InvalidArgumentException('Deadline must be a valid ISO-8601 date (e.g. 2025-12-31 or 2025-12-31T14:00:00Z)');
 		}
 	}//end validateTaskInput()
+
+	/**
+	 * Whether the task data has a valid type and a non-blank subject and deadline.
+	 *
+	 * @param array<string,mixed> $data The incoming task data.
+	 *
+	 * @return bool
+	 */
+	private function hasRequiredFields(array $data): bool {
+		return isset($data['type']) === true
+			&& in_array($data['type'], self::VALID_TYPES, true) === true
+			&& $this->hasText(data: $data, key: 'subject') === true
+			&& $this->hasText(data: $data, key: 'deadline') === true;
+	}//end hasRequiredFields()
+
+	/**
+	 * Whether a key is set and holds more than whitespace.
+	 *
+	 * @param array<string,mixed> $data The incoming task data.
+	 * @param string              $key  The key to read.
+	 *
+	 * @return bool
+	 */
+	private function hasText(array $data, string $key): bool {
+		return isset($data[$key]) === true && trim((string)$data[$key]) !== '';
+	}//end hasText()
 
 	/**
 	 * Update an existing scheduled task.
