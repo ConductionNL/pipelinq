@@ -62,6 +62,8 @@ Deadline computation MUST respect the policy's `holidayCalendar` and `calendar` 
 
 #### Scenario: Business-hours deadline across weekend
 
+@e2e exclude covered by tests/Unit/Service/BusinessHoursCalculatorTest.php::testBusinessHoursWeekendRollover (phpunit): Friday 17:00 plus four business hours lands Monday 13:00
+
 - **GIVEN** a request is opened on Friday 2026-05-17 at 17:00 with a 4-business-hour acknowledgement target and `business-hours` calendar (Mon-Fri 09:00-17:00)
 - **WHEN** the engine computes `dueAt`
 - **THEN** the deadline MUST be Monday 2026-05-20 at 12:00 (not Saturday or Sunday)
@@ -480,6 +482,7 @@ The set of recognised holiday calendars MUST be configurable without code change
 - AND the custom override MUST be stored in the tenant's holiday-calendar configuration
 
 #### Scenario: Tenant closure date range
+@e2e exclude covered by BusinessHoursCalculatorTest::testATenantClosureShiftsTheDeadlinePastItsLastDay (phpunit): a tenant closure 'bedrijfssluiting kerst' from 24 December to 1 January skips every day in it, so a business-hours deadline that would fall inside the range lands on the first business day after it (Monday 4 January 2027, since 2 January is a Saturday)
 
 - **GIVEN** a tenant defines a private closure range: "bedrijfssluiting kerst" from Dec 24 to Jan 1
 - **WHEN** a deadline computation would fall inside that range

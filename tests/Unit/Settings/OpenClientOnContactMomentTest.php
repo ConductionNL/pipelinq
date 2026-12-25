@@ -144,6 +144,27 @@ class OpenClientOnContactMomentTest extends TestCase {
 	}//end testTheRuleOpensTheRelatedClient()
 
 	/**
+	 * Every inbound rule keeps within the two actions a desktop notification allows, with nl and en text throughout.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/pipelinq-open-client-on-contactmoment/specs/contactmomenten/spec.md
+	 */
+	public function testEveryInboundRuleHonoursTheActionCap(): void {
+		foreach (['incomingCall', 'incomingEmail', 'chatWaiting'] as $ruleId) {
+			$rule = $this->rules[$ruleId];
+			$this->assertNotEmpty($rule['subject']['nl'] ?? '', "$ruleId subject nl");
+			$this->assertNotEmpty($rule['subject']['en'] ?? '', "$ruleId subject en");
+			$actions = ($rule['actions'] ?? []);
+			$this->assertLessThanOrEqual(2, count($actions), "$ruleId actions");
+			foreach ($actions as $action) {
+				$this->assertNotEmpty($action['label']['nl'] ?? '', "$ruleId action label nl");
+				$this->assertNotEmpty($action['label']['en'] ?? '', "$ruleId action label en");
+			}
+		}
+	}//end testEveryInboundRuleHonoursTheActionCap()
+
+	/**
 	 * The ticket's other rules are left as they were.
 	 *
 	 * @return void

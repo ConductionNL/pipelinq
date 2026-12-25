@@ -10,6 +10,7 @@ Campaign events: registration, reminders to everyone with a confirmed place, che
 "Send reminder" on an event SHALL mail every registration with status confirmed and a valid e-mail address, naming the event, when it starts and where. The event SHALL be stamped with `reminderSentAt` as the caller before any mail is sent. A caller who may not change the event SHALL be refused, and nothing SHALL be sent. The answer SHALL say how many mails went out and how many registrations were skipped.
 
 #### Scenario: three confirmed, one without an address
+@e2e exclude covered by EventReminderServiceTest::testEveryConfirmedRegistrationWithAnAddressIsReminded (phpunit): of three confirmed registrations one has no address, two mails go out, the result is sent 2 and skipped 1, and the event is stamped with reminderSentAt before the first mail.
 - GIVEN an event with three confirmed registrations, one of them without an e-mail address
 - WHEN the organiser sends the reminder
 - THEN two mails go out, one registration is reported as skipped, and the event has reminderSentAt

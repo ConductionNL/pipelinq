@@ -385,17 +385,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 		[$requestId, $register] = $target;
 		$fileId = '';
 		try {
-			$files = $this->container->get(self::FILE_SERVICE);
-			$name  = self::freeName(name: $name, taken: $this->namesOn(files: $files->getFiles($requestId)));
-			$file  = $files->addFile(
-				objectEntity: $requestId,
-				registerId: $register,
-				fileName: $name,
-				content: $content,
-				share: false,
-				tags: []
-			);
-			$fileId = (string)$file->getId();
+			[$fileId, $name] = $this->addFile(requestId: $requestId, register: $register, name: $name, content: $content);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Pipelinq portal: an attachment could not be stored',
@@ -413,6 +403,31 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 
 		return [$fileId, $name];
 	}//end store()
+
+	/**
+	 * Add the file to the ticket under a free name.
+	 *
+	 * @param string $requestId The ticket id.
+	 * @param string $register  The register it lives in.
+	 * @param string $name      The file name.
+	 * @param string $content   The content.
+	 *
+	 * @return array{0: string, 1: string} The stored file's id and the name it got.
+	 */
+	private function addFile(string $requestId, string $register, string $name, string $content): array {
+		$files = $this->container->get(self::FILE_SERVICE);
+		$name  = self::freeName(name: $name, taken: $this->namesOn(files: $files->getFiles($requestId)));
+		$file  = $files->addFile(
+			objectEntity: $requestId,
+			registerId: $register,
+			fileName: $name,
+			content: $content,
+			share: false,
+			tags: []
+		);
+
+		return [(string)$file->getId(), $name];
+	}//end addFile()
 
 	/**
 	 * The names of the files OpenRegister lists on an object.

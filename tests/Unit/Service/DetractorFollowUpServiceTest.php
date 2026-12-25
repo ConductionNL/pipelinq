@@ -91,6 +91,22 @@ class DetractorFollowUpServiceTest extends TestCase {
 	}//end service()
 
 	/**
+	 * An average rating of zero means "no rating given" and never makes a detractor.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/customer-satisfaction-closed-loop/specs/customer-satisfaction/spec.md#requirement-detractor-closed-loop-follow-up
+	 */
+	public function testAZeroRatingIsNotARating(): void {
+		$service = $this->service();
+
+		$this->assertSame('promoter', $service->classify(['npsScore' => 9, 'averageRating' => 0]));
+		$this->assertSame('passive', $service->classify(['npsScore' => 8, 'averageRating' => 0.0]));
+		$this->assertSame('detractor', $service->classify(['npsScore' => 9, 'averageRating' => 2]));
+		$this->assertSame('promoter', $service->classify(['npsScore' => 9, 'averageRating' => 2.5]));
+	}//end testAZeroRatingIsNotARating()
+
+	/**
 	 * An NPS of 6 or lower is a detractor; 9 and up is a promoter.
 	 *
 	 * @return void

@@ -19,7 +19,8 @@ const { currencyOr, reportingCurrency } =
 const { objectCurrency } = await import('../../src/services/cellFormatters.js')
 const { formatEur, formatEurCompact } =
 	await import('../../src/services/commercialFormat.js')
-const { formatCurrency } = await import('../../src/services/localeUtils.js')
+const { formatCurrency, formatMoney } =
+	await import('../../src/services/localeUtils.js')
 
 function intl(value, currency, digits) {
 	return new Intl.NumberFormat(undefined, {
@@ -103,5 +104,31 @@ describe('price columns in the manifest', () => {
 		expect(column(bookings.pages, '/services', 'price').formatter).toBe(
 			'objectCurrency',
 		)
+	})
+})
+
+describe('the currency a figure reads in', () => {
+	it('writes euros for an EUR-configured instance', () => {
+		state = { currency: 'EUR' }
+		expect(formatEur(1234)).toBe(intl(1234, 'EUR', 0))
+		expect(formatEur(1234)).not.toBe(intl(1234, 'USD', 0))
+	})
+
+	it('falls back to euros when unset and never prints the config placeholder', () => {
+		for (const unset of [{}, { currency: '@config.currency' }]) {
+			state = unset
+			expect(formatEur(1234)).toBe(intl(1234, 'EUR', 0))
+			expect(formatEur(1234)).not.toContain('@config')
+		}
+	})
+
+	it('shows a lead without a currency of its own in the chosen currency', () => {
+		state = { currency: 'USD' }
+		const expected = new Intl.NumberFormat('nl-NL', {
+			style: 'currency',
+			currency: 'USD',
+			maximumFractionDigits: 0,
+		}).format(1000)
+		expect(formatMoney(1000, undefined)).toBe(expected)
 	})
 })

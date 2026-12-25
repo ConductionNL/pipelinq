@@ -23,6 +23,7 @@ use OCA\Pipelinq\Controller\DashboardController;
 use OCA\Pipelinq\Controller\PreferencesController;
 use OCA\Pipelinq\Controller\SettingsController;
 use OCA\Pipelinq\Controller\SetupController;
+use OCA\Pipelinq\Service\AdministratorSetupStatus;
 use OCA\Pipelinq\Service\SemanticHandoffService;
 use OCA\Pipelinq\Service\Settings\MenuStructure;
 use OCP\App\IAppManager;
@@ -549,7 +550,7 @@ class DashboardControllerTest extends TestCase {
 			$this->createMock(SemanticHandoffService::class),
 			null,
 			null,
-			$container,
+			new AdministratorSetupStatus($container),
 		);
 		$controller->page();
 

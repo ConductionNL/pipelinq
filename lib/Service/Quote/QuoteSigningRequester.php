@@ -150,37 +150,17 @@ class QuoteSigningRequester {
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function request(string $leadId, array $lead, array $quote, string $uid): array {
-		if (self::filinqAvailable() === false) {
-			throw new QuoteRefusedException(
-				message: $this->l10n->t('filinq is not available, so the quote cannot be sent for signing.'),
-				status: Http::STATUS_SERVICE_UNAVAILABLE
-			);
-		}
-
-		$recipient = $this->sender->recipientFor(lead: $lead);
-		if ($recipient === null) {
-			throw new QuoteRefusedException(
-				message: $this->l10n->t('Add an email address to the contact or the client of this lead, then send the quote for signing.'),
-				status: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
-		}
+		$this->requireFilinq();
+		$recipient = $this->requireRecipient(lead: $lead);
 
 		$quoteId = (string) ($quote['id'] ?? '');
 		$number  = self::numberOf(quote: $quote);
-		$pdf     = $this->document->copyForSigning(quoteId: $quoteId, leadId: $leadId, number: $number, uid: $uid);
-		if ($pdf === null) {
-			throw new QuoteRefusedException(
-				message: $this->l10n->t('No PDF of quote %s is filed with the quote or its lead.', [$number]),
-				status: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
-		}
+		$pdf     = $this->requirePdf(
+			pdf: $this->document->copyForSigning(quoteId: $quoteId, leadId: $leadId, number: $number, uid: $uid),
+			number: $number
+		);
 
-		$name = trim((string) ($recipient['name'] ?? ''));
-		if ($name === '') {
-			$name = (string) $recipient['email'];
-		}
-
-		$signer    = ['name' => $name, 'email' => (string) $recipient['email']];
+		$signer    = self::signerOf(recipient: $recipient);
 		$level     = $this->level();
 		$requestId = $this->raise(
 			quoteId: $quoteId,
@@ -190,14 +170,102 @@ class QuoteSigningRequester {
 			level: $level
 		);
 
-		$quote['signingRequestId']   = $requestId;
-		$quote['signingRequestedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
-		$quote['signingSigner']      = $signer;
-		$quote['signingStatus']      = self::STATUS_REQUESTED;
-		$this->quotes->save(schemaKey: self::SUBJECT_SCHEMA, data: $quote, id: $quoteId);
+		$this->saveRequested(quote: $quote, signing: ['requestId' => $requestId, 'signer' => $signer]);
 
 		return ['number' => $number, 'signingRequestId' => $requestId, 'signer' => $signer, 'level' => $level];
 	}//end request()
+
+	/**
+	 * Refuse when filinq is not there.
+	 *
+	 * @return void
+	 *
+	 * @throws QuoteRefusedException When filinq is not available.
+	 */
+	private function requireFilinq(): void {
+		if (self::filinqAvailable() === false) {
+			throw new QuoteRefusedException(
+				message: $this->l10n->t('filinq is not available, so the quote cannot be sent for signing.'),
+				status: Http::STATUS_SERVICE_UNAVAILABLE
+			);
+		}
+	}//end requireFilinq()
+
+	/**
+	 * The one who signs: the lead's contact, else its client.
+	 *
+	 * @param array<string, mixed> $lead The lead, readable by the caller.
+	 *
+	 * @return array<string, mixed> The recipient.
+	 *
+	 * @throws QuoteRefusedException When there is no address.
+	 */
+	private function requireRecipient(array $lead): array {
+		$recipient = $this->sender->recipientFor(lead: $lead);
+		if ($recipient === null) {
+			throw new QuoteRefusedException(
+				message: $this->l10n->t('Add an email address to the contact or the client of this lead, then send the quote for signing.'),
+				status: Http::STATUS_UNPROCESSABLE_ENTITY
+			);
+		}
+
+		return $recipient;
+	}//end requireRecipient()
+
+	/**
+	 * Refuse when the quote has no PDF to sign.
+	 *
+	 * @param object|null $pdf    The copied PDF, or null.
+	 * @param string      $number The quote number.
+	 *
+	 * @return object The PDF.
+	 *
+	 * @throws QuoteRefusedException When there is no PDF.
+	 */
+	private function requirePdf(?object $pdf, string $number): object {
+		if ($pdf === null) {
+			throw new QuoteRefusedException(
+				message: $this->l10n->t('No PDF of quote %s is filed with the quote or its lead.', [$number]),
+				status: Http::STATUS_UNPROCESSABLE_ENTITY
+			);
+		}
+
+		return $pdf;
+	}//end requirePdf()
+
+	/**
+	 * The signer entry: recipient name, else its email.
+	 *
+	 * @param array<string, mixed> $recipient The recipient.
+	 *
+	 * @return array{name: string, email: string} The signer.
+	 */
+	private static function signerOf(array $recipient): array {
+		$name = trim((string) ($recipient['name'] ?? ''));
+		if ($name === '') {
+			$name = (string) $recipient['email'];
+		}
+
+		return ['name' => $name, 'email' => (string) $recipient['email']];
+	}//end signerOf()
+
+	/**
+	 * Store the signing request on the quote.
+	 *
+	 * @param array<string, mixed> $quote   The quote, with its id.
+	 * @param array<string, mixed> $signing The request id and signer.
+	 *
+	 * @return void
+	 */
+	private function saveRequested(array $quote, array $signing): void {
+		$quoteId = (string) ($quote['id'] ?? '');
+
+		$quote['signingRequestId']   = $signing['requestId'];
+		$quote['signingRequestedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
+		$quote['signingSigner']      = $signing['signer'];
+		$quote['signingStatus']      = self::STATUS_REQUESTED;
+		$this->quotes->save(schemaKey: self::SUBJECT_SCHEMA, data: $quote, id: $quoteId);
+	}//end saveRequested()
 
 	/**
 	 * The signature level this instance asks for: `signing.level` when it holds SES, AES or QES, else SES.

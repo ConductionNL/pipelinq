@@ -412,6 +412,7 @@ express (ADR-031 exception 2).
 - **THEN** the summary returns the count of breached and at-risk tickets
 
 #### Scenario: Summary is RBAC-scoped
+@e2e exclude covered by Customer360SummaryServiceTest::testRbacHiddenTicketsDoNotContribute (phpunit): tickets and leads the reads do not return add nothing to openTicketCount, openLeadCount or openLeadValue.
 - **WHEN** the caller may not read some of the client's tickets or leads
 - **THEN** those objects do not contribute to any count or total in the summary
 
@@ -496,6 +497,7 @@ The customer 360 client view MUST include a satisfaction panel showing the clien
 **Feature tier**: MVP
 
 #### Scenario: Satisfaction panel for a surveyed client
+@e2e exclude covered by tests/Unit/Service/SatisfactionAggregationCharacterisationTest.php::testAClientWithSixResponsesGetsTheWholePanel (phpunit): the aggregate behind the panel holds the NPS, average rating, count 6, trend and at most three verbatims; run green locally, mutation-checked.
 
 - GIVEN a client with 6 survey responses across two contactmomenten
 - WHEN a user opens the client in customer 360

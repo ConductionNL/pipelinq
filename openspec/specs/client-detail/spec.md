@@ -23,6 +23,7 @@ GET /api/clients/{id}/business SHALL read the client with the caller's rights an
 - THEN it reads "1 project: <title>, planned. No invoices for this resident." with a link Further in Shillinq
 
 #### Scenario: A reader without the right to read invoices
+@e2e exclude covered by tests/Unit/Service/ClientBusinessInvoiceRightsTest.php::testAReaderWithoutInvoiceRightsGetsNoInvoiceSentence (phpunit): the business card of a reader who may not read invoices has an empty invoice line and no invoice read is made; run green locally.
 - GIVEN a resident with two invoices in shillinq, and a reader who may not read shillinq's invoices
 - WHEN the business card loads for that reader
 - THEN it has no invoice sentence
@@ -124,6 +125,7 @@ The header SHALL offer Log contact and New request; New request SHALL open the r
 The side column of an organisation SHALL show, under KvK and address, the contact person flagged as main contact (else the first contact person) with initials, name, role and e-mail, and a link to the Contact persons tab with the number of contact persons.
 
 #### Scenario: Buurtvereniging Oost main contact
+@e2e exclude covered by clientMainContact.spec.js (vitest), all four tests of 'ClientDetail main contact': the Hoofdcontact side card (organisations only, under KvK and address) shows the mainContact-first contact as initials, name, role and e-mail, its footer link 'Alle {total} contactpersonen' points at the Contact persons tab id, and the Zuiddrecht example set gives Buurtvereniging Oost a Secretaris and a Voorzitter with Sanne de Vries as main contact.
 
 - **GIVEN** Buurtvereniging Oost with Sanne de Vries (Secretaris, main contact) and Marja Verbeek (Voorzitter)
 - **THEN** the Hoofdcontact card shows SV, Sanne de Vries, Secretaris, bestuur@buurtoost.nl and "Alle 2 contactpersonen"

@@ -450,6 +450,18 @@ class BookingServiceTest extends TestCase {
 		$this->assertSame(expected: 'cancelled-by-customer', actual: $saved['status']);
 		$this->assertSame(expected: [], actual: $payment->charges);
 
+		// Scenario "Status history is logged": the change is appended as
+		// {status, changedAt, changedBy, reason}, changedBy the user's UID, and
+		// the earlier entry is kept as it was.
+		$this->assertCount(expectedCount: 2, haystack: $saved['statusHistory']);
+		$this->assertSame(expected: $booking['statusHistory'][0], actual: $saved['statusHistory'][0]);
+		$entry = $saved['statusHistory'][1];
+		$this->assertSame(expected: ['status', 'changedAt', 'changedBy', 'reason'], actual: array_keys($entry));
+		$this->assertSame(expected: 'cancelled-by-customer', actual: $entry['status']);
+		$this->assertSame(expected: 'admin', actual: $entry['changedBy']);
+		$this->assertSame(expected: 'Andere afspraak', actual: $entry['reason']);
+		$this->assertNotFalse(DateTimeImmutable::createFromFormat(DATE_ATOM, $entry['changedAt']));
+
 	}//end testCancelBookingFreePolicyDoesNotChargeWithinWindow()
 
 	/**

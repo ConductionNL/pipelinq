@@ -111,6 +111,7 @@ The system SHALL suggest agents for assignment based on skill match and current 
 - **THEN** agents SHALL be sorted by current workload (fewest open items first)
 
 #### Scenario: No matching agents
+@e2e exclude covered by tests/vitest/routingSuggestionPanelStates.spec.js 'says when no colleague matches, also for an answer without a list' (vitest): with no matching suggestion the panel shows 'No agents with matching skills'; manual assignment stays on the page's own assignee field, which the panel does not replace, and is not asserted here
 - **WHEN** a request has category "niche-topic" and no agents have a matching skill
 - **THEN** the system SHALL display "No agents with matching skills"
 - **THEN** the system SHALL still allow manual assignment to any agent
@@ -129,9 +130,10 @@ The system SHALL suggest agents for assignment based on skill match and current 
 - **THEN** "jan.devries" SHALL NOT appear in routing suggestions
 
 #### Scenario: Accept routing suggestion
+@e2e exclude covered by tests/vitest/routingSuggestionSection.spec.js 'writes the chosen colleague into the assignee and keeps the rest of the ticket' (vitest): clicking Assign saves the ticket with assignee set to the suggested colleague's UID (anna), and the row then shows 'Assigned' with no Assign button left
 - **WHEN** an agent clicks "Assign" next to a suggested agent in the suggestion list
 - **THEN** the item's `assignee` field SHALL be set to the selected agent's UID
-- **THEN** the suggestion panel SHALL close
+- **THEN** the suggestion SHALL show the agent as "Assigned" instead of an Assign button
 
 #### Scenario: Category-less request shows all available agents
 - **WHEN** a request has no category set

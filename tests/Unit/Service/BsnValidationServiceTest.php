@@ -83,6 +83,19 @@ class BsnValidationServiceTest extends TestCase {
 	}//end testInvalidBsnFailsElfproef()
 
 	/**
+	 * An all-zero BSN passes the plain 11-proef sum but is refused as a checksum error.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/client-management/spec.md
+	 */
+	public function testAllZeroBsnIsRefused(): void {
+		$result = $this->service->validate('000000000');
+		self::assertFalse($result['isFormalValid']);
+		self::assertSame(BsnValidationService::ERROR_CHECKSUM, $result['errorCode']);
+	}//end testAllZeroBsnIsRefused()
+
+	/**
 	 * Non-9-digit input is rejected without running the 11-proef.
 	 *
 	 * @return void
