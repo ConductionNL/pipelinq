@@ -34,9 +34,10 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/first-time-setup/spec.md
  *
- * The same write path as `occ openregister:example-set:install <set>`: the
- * catalogue gathers the set from every enabled app, the installer checks the
- * whole set first and writes nothing when one value is refused.
+ * The same code path as `occ openregister:example-set:install <set>` and the
+ * admin HTTP path: OpenRegister's example-set service gathers the set from every
+ * enabled app, checks the whole set first and writes nothing when one value is
+ * refused.
  */
 class ExampleSetLoader implements ExampleSetLoaderInterface {
 
@@ -55,21 +56,14 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	private const LOCK_KEY = 'pipelinq/setup/example-set';
 
 	/**
-	 * OpenRegister's catalogue, installer and install input, by class name: OpenRegister is optional at load time.
+	 * OpenRegister's example-set service, by name: OpenRegister is optional at load time.
+	 *
+	 * The same service its admin HTTP path and occ commands run, so a wizard load
+	 * gets the seed hooks, hardening and sign-up steps an occ install gets.
 	 *
 	 * @var string
 	 */
-	private const CATALOGUE = 'OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface';
-
-	/**
-	 * @var string
-	 */
-	private const INSTALLER = 'OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface';
-
-	/**
-	 * @var string
-	 */
-	private const INSTALL_INPUT = 'OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput';
+	private const ADMIN_SERVICE = 'OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface';
 
 	/**
 	 * Constructor.
@@ -158,7 +152,7 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 
 		try {
 			if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false
-				|| class_exists(self::INSTALL_INPUT) === false
+				|| $this->container->has(self::ADMIN_SERVICE) === false
 			) {
 				return $this->failure(message: 'Example sets need OpenRegister with example-set support, which is not installed.');
 			}
@@ -174,29 +168,31 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	}//end load()
 
 	/**
-	 * Gather and install the set.
+	 * Install the set through OpenRegister's example-set service and report the outcome.
 	 *
 	 * @param string $set The set id.
 	 *
 	 * @return array{success: bool, message: string, passwords: array<string, string>, refusals: array<int, string>} The result.
 	 *
-	 * @psalm-suppress UndefinedClass OpenRegister's install input is provided at runtime when OpenRegister is installed.
+	 * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
 	 */
 	private function install(string $set): array {
-		$plan = $this->container->get(self::CATALOGUE)->gather($set);
-		$report = $this->container->get(self::INSTALLER)->install(new (self::INSTALL_INPUT)(plan: $plan));
+		$run = $this->runInstall(set: $set);
+		if (is_string($run) === true) {
+			return $this->failure(message: $run);
+		}
 
-		$refusals = array_map('strval', (array) ($report['refusals'] ?? []));
+		$refusals = array_values(array_map('strval', (array) (((array) ($run['result'] ?? []))['refusals'] ?? [])));
 		if ($refusals !== []) {
-			return $this->refused(refusals: array_values($refusals));
+			return $this->refused(refusals: $refusals);
 		}
 
 		$this->logger->info('[ExampleSetLoader] loaded example set "' . $set . '".', ['app' => AppIdentity::APP_ID]);
 
 		return [
-			'success'   => (($report['ok'] ?? true) !== false),
-			'message'   => $this->loadedMessage(set: $set, report: $report),
-			'passwords' => $this->passwordsOf(report: $report),
+			'success'   => (($run['ok'] ?? false) === true),
+			'message'   => $this->loadedMessage(set: $set, complete: (($run['ok'] ?? false) === true)),
+			'passwords' => $this->passwordsOf(report: $run),
 			'refusals'  => [],
 		];
 
@@ -235,20 +231,46 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	}//end passwordsOf()
 
 	/**
-	 * The message for a set that was loaded, with a pointer to the check when not everything arrived.
+	 * Queue the install and perform it in this request, so the wizard can answer
+	 * with the outcome; the background job then finds the run done.
 	 *
-	 * @param string               $set    The set id.
-	 * @param array<string, mixed> $report The installer's report.
+	 * @param string $set The set id.
+	 *
+	 * @return array<string, mixed>|string The finished run, or why it did not run.
+	 */
+	private function runInstall(string $set): array|string {
+		$service = $this->container->get(self::ADMIN_SERVICE);
+		$queued  = $service->start('install', $set);
+		if (($queued['outcome'] ?? '') !== 'queued') {
+			return (string) ($queued['message'] ?? 'The example set could not be started.');
+		}
+
+		$service->runQueued($set);
+		$run = (array) ($service->status($set) ?? []);
+		if (($run['state'] ?? '') !== 'done') {
+			return 'Loading the example set failed: ' . (string) ($run['message'] ?? 'the run did not finish.');
+		}
+
+		return $run;
+
+	}//end runInstall()
+
+	/**
+	 * The message for a loaded set.
+	 *
+	 * @param string $set      The set id.
+	 * @param bool   $complete Whether everything arrived.
 	 *
 	 * @return string The message.
 	 */
-	private function loadedMessage(string $set, array $report): string {
-		if (($report['ok'] ?? true) === false) {
-			return 'Example set "' . $set . '" loaded, but not everything arrived. '
-				. 'Run occ openregister:example-set:install ' . $set . ' --check for the details.';
+	private function loadedMessage(string $set, bool $complete): string {
+		if ($complete === true) {
+			return 'Example set "' . $set . '" loaded.';
 		}
 
-		return 'Example set "' . $set . '" loaded.';
+		return 'Example set "' . $set . '" loaded, but not everything arrived. '
+			. 'Run occ openregister:example-set:install ' . $set . ' --check for the details.';
+
 	}//end loadedMessage()
 
 	/**

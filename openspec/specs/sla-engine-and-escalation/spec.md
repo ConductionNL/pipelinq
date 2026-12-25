@@ -62,6 +62,8 @@ Deadline computation MUST respect the policy's `holidayCalendar` and `calendar` 
 
 #### Scenario: Business-hours deadline across weekend
 
+@e2e exclude covered by tests/Unit/Service/BusinessHoursCalculatorTest.php::testBusinessHoursWeekendRollover (phpunit): Friday 17:00 plus four business hours lands Monday 13:00
+
 - **GIVEN** a request is opened on Friday 2026-05-17 at 17:00 with a 4-business-hour acknowledgement target and `business-hours` calendar (Mon-Fri 09:00-17:00)
 - **WHEN** the engine computes `dueAt`
 - **THEN** the deadline MUST be Monday 2026-05-20 at 12:00 (not Saturday or Sunday)

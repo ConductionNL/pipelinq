@@ -1,0 +1,46 @@
+{
+  "change": "website-forms-create-leads",
+  "project": "pipelinq",
+  "repo": "ConductionNL/pipelinq",
+  "base_branch": "main",
+  "tracking_issue": 5614,
+  "feature_branch": "feature/5614/website-forms-create-leads",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Ship `website-contact` and `website-partner` with the lead destination and submitter mapping",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "Add `submitterPhone` to the lead and keep it on a contact made from the lead",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Fix the default lead pipeline at submit time (`LeadFormWrites`)",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Repair step `MoveWebsiteFormsToLeads`, only for untouched shipped forms",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Unit tests: pipeline, customised forms, repeat run, shipped seed contract",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "Live NC35 submit of each form (contact, partner, support): contact and partner create a lead with pipeline, contact (phone kept) and client; a second visitor with the same email reuses them; a replayed Idempotency-Key an",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "Beta release (coordinator)",
+      "status": "pending"
+    }
+  ]
+}
