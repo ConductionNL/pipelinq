@@ -722,18 +722,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
 	 */
 	private function counted(string $singular, string $plural, int $count): string {
-		return $this->withNumberWord(phrase: $this->l10n->n($singular, $plural, $count), count: $count);
-	}//end counted()
-
-	/**
-	 * The phrase with its count written as a word from one to twenty, as digits above.
-	 *
-	 * @param string $phrase The counted phrase, with the count as digits.
-	 * @param int    $count  The count.
-	 *
-	 * @return string The phrase.
-	 */
-	private function withNumberWord(string $phrase, int $count): string {
+		$phrase = $this->l10n->n($singular, $plural, $count);
 		$word   = (self::NUMBER_WORDS[$count] ?? '');
 		if ($word === '') {
 			return $phrase;
@@ -746,7 +735,7 @@ class WorklistService implements WorklistServiceInterface {
 		}
 
 		return substr($phrase, 0, $offset) . $this->l10n->t($word) . substr($phrase, ($offset + strlen($digits)));
-	}//end withNumberWord()
+	}//end counted()
 
 	/**
 	 * Each item with the name of its client (`clientName`), every client of
