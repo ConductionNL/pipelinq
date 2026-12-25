@@ -280,20 +280,27 @@ class LeadService {
 		?string $notes = null,
 		?string $status = null,
 	): array {
-		$id = trim($id);
-		$changes = $this->records()->filled(
-			fields: [
-				'title' => trim((string)$title),
-				'client' => $client,
-				'value' => $value,
-				'source' => $source,
-				'assignee' => $assignee,
-				'stage' => $stage,
-				'expectedCloseDate' => $expectedCloseDate,
-				'priority' => $priority,
-				'notes' => $notes,
-			]
+		return $this->refuseOrApplyLeadUpdate(
+			id: trim($id),
+			fields: compact('title', 'client', 'value', 'source', 'assignee', 'stage', 'expectedCloseDate', 'priority', 'notes'),
+			status: $status
 		);
+	}//end updateLead()
+
+	/**
+	 * Refuse an update that changes nothing or sets the status, else apply it.
+	 *
+	 * @param string               $id     The lead uuid, trimmed.
+	 * @param array<string, mixed> $fields Every updatable field as the caller gave it, the title untrimmed.
+	 * @param string|null          $status Refused: lifecycle state moves through winLead/loseLead.
+	 *
+	 * @return array<string, mixed> `['lead' => ...]`, or an MCP error envelope.
+	 *
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
+	 */
+	private function refuseOrApplyLeadUpdate(string $id, array $fields, ?string $status): array {
+		$fields['title'] = trim((string)$fields['title']);
+		$changes = $this->records()->filled(fields: $fields);
 
 		$refusal = $this->records()->refusal(
 			id: $id,
@@ -311,7 +318,7 @@ class LeadService {
 		}
 
 		return $this->applyLeadUpdate(id: $id, changes: $changes, config: $config);
-	}//end updateLead()
+	}//end refuseOrApplyLeadUpdate()
 
 	/**
 	 * Read the lead, merge the changes, stamp a stage change and save.
@@ -337,9 +344,7 @@ class LeadService {
 			return $lead;
 		}
 
-		if (isset($changes['stage']) === true && (string)($lead['stage'] ?? '') !== (string)$changes['stage']) {
-			$changes['stageEnteredAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
-		}
+		$changes = $this->withStageStamp(lead: $lead, changes: $changes);
 
 		$saved = $this->records()->saved(
 			save: static fn (): mixed => $objectService->saveObject(
@@ -357,6 +362,24 @@ class LeadService {
 
 		return ['lead' => $saved];
 	}//end applyLeadUpdate()
+
+	/**
+	 * Stamp `stageEnteredAt` when the update moves the lead to another stage.
+	 *
+	 * @param array<string, mixed> $lead    The stored lead.
+	 * @param array<string, mixed> $changes The fields to change.
+	 *
+	 * @return array<string, mixed> The changes, with the stamp when the stage differs.
+	 *
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
+	 */
+	private function withStageStamp(array $lead, array $changes): array {
+		if (isset($changes['stage']) === true && (string)($lead['stage'] ?? '') !== (string)$changes['stage']) {
+			$changes['stageEnteredAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
+		}
+
+		return $changes;
+	}//end withStageStamp()
 
 	/**
 	 * The steps the update tool shares with the other curated update tools.
