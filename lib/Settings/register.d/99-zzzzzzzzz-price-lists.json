@@ -15,7 +15,6 @@
         "icon": "CashMultiple",
         "summary": "Prices for a customer segment, a country or one client",
         "description": "A price list: the prices of products for the clients in its segments or countries, or for a client that has it as its own list, in one currency and for a period.",
-        "@type": "object",
         "type": "object",
         "required": [
           "title",
