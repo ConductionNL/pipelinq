@@ -102,7 +102,7 @@ final class WorkSummary {
 		$parts = array_values(
 			array_filter($phrases, static fn (string $key): bool => ($counts[$key] > 0), ARRAY_FILTER_USE_KEY)
 		);
-		$last = array_pop($parts);
+		$last = (string) array_pop($parts);
 		if ($parts === []) {
 			return $last;
 		}
