@@ -41,7 +41,6 @@ A JSON error response (status 400 or higher) of an endpoint under `/api/` MUST b
 
 #### Scenario: Anyone can read the API description
 
-@e2e exclude an anonymous JSON endpoint, not browser behaviour; covered by PHPUnit OpenApiControllerTest.
 
 - GIVEN a client that is not logged in
 - WHEN it requests `/index.php/apps/pipelinq/api/v1/openapi.json`
@@ -63,7 +62,6 @@ Every route under `/api/` MUST also be served under `/api/v1/`, with the same co
 
 #### Scenario: The versioned path answers the same request
 
-@e2e exclude a route table property; covered by PHPUnit ApiPathAliasesTest and OpenApiDocumentTest.
 
 - GIVEN a route `/api/settings`
 - WHEN a client calls `/index.php/apps/pipelinq/api/v1/settings`

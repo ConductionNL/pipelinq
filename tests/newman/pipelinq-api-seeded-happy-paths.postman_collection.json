@@ -1,0 +1,444 @@
+{
+	"info": {
+		"name": "pipelinq-api-seeded-happy-paths",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"description": "Depth on the seeded demo dataset (tests/newman/ci-seed.sh): admin GETs whose answer is asserted against what the seed holds (worklist, analytics KPIs and win-rate arithmetic, lead sources, request channels, note templates, week stats, settings, ICP refusal). Complements the reach collections, which assert refusals and made-up-id errors. Nothing here writes."
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{username}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{password}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "worklist/mine lists the seeded work with overdue flags",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('200',()=>pm.response.to.have.status(200));",
+							"const b=pm.response.json();",
+							"pm.test('items are seeded leads/requests with an id, title and entityType',()=>{pm.expect(b.items).to.be.an('array').that.is.not.empty;b.items.forEach(i=>{pm.expect(i.id).to.be.a('string');pm.expect(i.title).to.be.a('string');pm.expect(i.entityType).to.be.oneOf(['lead','request','task','ticket']);pm.expect(i.isOverdue).to.be.a('boolean');});});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/index.php/apps/pipelinq/api/worklist/mine",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"pipelinq",
+						"api",
+						"worklist",
+						"mine"
+					]
+				}
+			}
+		},
+		{
+			"name": "worklist/summary names the open items",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('200',()=>pm.response.to.have.status(200));",
+							"pm.test('text summarises the seeded items',()=>pm.expect(pm.response.json().text).to.be.a('string').and.match(/items? (is|are) with you/));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/index.php/apps/pipelinq/api/worklist/summary",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"pipelinq",
+						"api",
+						"worklist",
+						"summary"
+					]
+				}
+			}
+		},
+		{
+			"name": "analytics/overview has the KPI fields",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('200',()=>pm.response.to.have.status(200));",
+							"const b=pm.response.json();",
+							"pm.test('KPI shape with the seeded contact moments',()=>{pm.expect(b).to.include.all.keys('leadConversionRate','contactMomentVolume','period','previousPeriod');pm.expect(b.contactMomentVolume).to.be.a('number').that.is.above(0);pm.expect(b.leadConversionRate).to.be.within(0,100);});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/index.php/apps/pipelinq/api/analytics/overview",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"pipelinq",
+						"api",
+						"analytics",
+						"overview"
+					]
+				}
+			}
+		},
+		{
+			"name": "analytics/commercial is consistent with the seeded pipeline",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('200',()=>pm.response.to.have.status(200));",
+							"const b=pm.response.json();",
+							"pm.test('won and lost counts give the win rate',()=>{pm.expect(b.wonCount).to.be.above(0);pm.expect(b.openCount).to.be.above(0);const r=100*b.wonCount/(b.wonCount+b.lostCount);pm.expect(b.winRate).to.be.closeTo(r,1);pm.expect(b.openPipelineValue).to.be.above(0);});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/index.php/apps/pipelinq/api/analytics/commercial",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"pipelinq",
+						"api",
+						"analytics",
+						"commercial"
+					]
+				}
+			}
+		},
+		{
+			"name": "lead sources are the ten seeded tags",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('200',()=>pm.response.to.have.status(200));",
+							"const b=pm.response.json();",
+							"pm.test('success and known tags',()=>{pm.expect(b.success).to.eql(true);const n=b.tags.map(x=>x.name);['website','email','phone','referral'].forEach(k=>pm.expect(n).to.include(k));b.tags.forEach(x=>pm.expect(x.id).to.be.a('number'));});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/index.php/apps/pipelinq/api/settings/lead-sources",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"pipelinq",
+						"api",
+						"settings",
+						"lead-sources"
+					]
+				}
+			}
+		},
+		{
+			"name": "request channels include counter and website",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('200',()=>pm.response.to.have.status(200));",
+							"pm.test('known channels',()=>{const n=pm.response.json().tags.map(x=>x.name);['counter','email','phone','post','website'].forEach(k=>pm.expect(n).to.include(k));});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/index.php/apps/pipelinq/api/settings/request-channels",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"pipelinq",
+						"api",
+						"settings",
+						"request-channels"
+					]
+				}
+			}
+		},
+		{
+			"name": "note templates have id, name and body",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('200',()=>pm.response.to.have.status(200));",
+							"pm.test('each template is complete',()=>{const r=pm.response.json().results;pm.expect(r).to.be.an('array').that.is.not.empty;r.forEach(x=>{pm.expect(x.id).to.be.a('string');pm.expect(x.name).to.be.a('string');pm.expect(x.body).to.be.a('string');});});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/index.php/apps/pipelinq/api/note-templates",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"pipelinq",
+						"api",
+						"note-templates"
+					]
+				}
+			}
+		},
+		{
+			"name": "my-work/week-stats starts at the Monday of this week",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('200',()=>pm.response.to.have.status(200));",
+							"pm.test('weekStart is a Monday and counts are numbers',()=>{const b=pm.response.json();pm.expect(new Date(b.weekStart+'T00:00:00Z').getUTCDay()).to.eql(1);pm.expect(b.answered).to.be.a('number');pm.expect(b.scope).to.eql('mine');});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/index.php/apps/pipelinq/api/my-work/week-stats",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"pipelinq",
+						"api",
+						"my-work",
+						"week-stats"
+					]
+				}
+			}
+		},
+		{
+			"name": "settings expose the seeded register and schemas",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('200',()=>pm.response.to.have.status(200));",
+							"pm.test('admin sees register and lead schema',()=>{const b=pm.response.json();pm.expect(b.success).to.eql(true);pm.expect(b.isAdmin).to.eql(true);pm.expect(b.config.register).to.match(/^\\d+$/);pm.expect(b.config.lead_schema).to.match(/^\\d+$/);pm.expect(b.config.currency).to.eql('EUR');});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/index.php/apps/pipelinq/api/settings",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"pipelinq",
+						"api",
+						"settings"
+					]
+				}
+			}
+		},
+		{
+			"name": "prospects refuse until an ICP is configured",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('400 with the no_icp_configured error',()=>{pm.response.to.have.status(400);const b=pm.response.json();pm.expect(b.error).to.eql('no_icp_configured');pm.expect(b.icp.sbiCodes).to.eql([]);});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/index.php/apps/pipelinq/api/prospects",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"pipelinq",
+						"api",
+						"prospects"
+					]
+				}
+			}
+		}
+	]
+}

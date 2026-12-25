@@ -39,6 +39,7 @@ use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -68,6 +69,13 @@ class QuestionAnsweredNoticeTest extends TestCase {
 	private array $saved = [];
 
 	/**
+	 * The [_rbac, _multitenancy] flags of each save.
+	 *
+	 * @var array<int, array<int, bool>>
+	 */
+	private array $rights = [];
+
+	/**
 	 * The object service.
 	 *
 	 * @var ObjectServiceInterface&MockObject
@@ -91,7 +99,8 @@ class QuestionAnsweredNoticeTest extends TestCase {
 		$this->objects = $this->createMock(ObjectServiceInterface::class);
 		$this->objects->method('runAsSystem')->willReturnCallback(fn (callable $operation): mixed => $operation());
 		$this->objects->method('saveObject')->willReturnCallback(
-			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntity {
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): ObjectEntity {
+				$this->rights[] = [$_rbac, $_multitenancy];
 				$extend = $options->extend ?? [];
 				$register = $options->target->register;
 				$schema = $options->target->schema;
@@ -144,6 +153,19 @@ class QuestionAnsweredNoticeTest extends TestCase {
 		self::assertSame(['app' => 'pipelinq', 'collection' => 'myQuestions', 'id' => 'ticket-1'], $message['recordLink']);
 		self::assertFalse($message['read']);
 	}//end testTheMessageSaysTheQuestionWasAnsweredAndOpensIt()
+
+	/**
+	 * The message is written as the system without the caller's rights, and a ticket id with special characters stays one path part in the link.
+	 *
+	 * @return void
+	 */
+	public function testTheMessageIsWrittenAsTheSystemAndTheLinkIsEncoded(): void {
+		self::assertTrue($this->notice->tell(ticket: self::QUESTION, ticketId: 'a b/c'));
+
+		self::assertSame([[false, false]], $this->rights);
+		self::assertStringEndsWith('#open=pipelinq/myQuestions/a%20b%2Fc', $this->saved[0][0]['body']);
+		self::assertSame('a b/c', $this->saved[0][0]['recordLink']['id']);
+	}//end testTheMessageIsWrittenAsTheSystemAndTheLinkIsEncoded()
 
 	/**
 	 * The message fits portaliq's real portalMessage schema: known properties, the right types.
@@ -203,12 +225,24 @@ class QuestionAnsweredNoticeTest extends TestCase {
 	}//end testAFailedWriteDoesNotThrow()
 
 	/**
+	 * A container that resolves the notice under test, as the listener asks for it.
+	 *
+	 * @return ContainerInterface
+	 */
+	private function noticeContainer(): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($this->notice);
+
+		return $container;
+	}//end noticeContainer()
+
+	/**
 	 * The listener writes the notice when an employee saves an answer on a real ObjectUpdatedEvent.
 	 *
 	 * @return void
 	 */
 	public function testTheListenerTellsTheResidentWhenTheAnswerIsSaved(): void {
-		$listener = new QuestionAnsweredListener(schemaMap: $this->schemaMap(), notice: $this->notice, logger: $this->createMock(LoggerInterface::class));
+		$listener = new QuestionAnsweredListener(schemaMap: $this->schemaMap(), container: $this->noticeContainer(), logger: $this->createMock(LoggerInterface::class));
 
 		$listener->handle(new ObjectUpdatedEvent(
 			$this->entity(self::QUESTION + ['customerMessage' => 'Hier is het antwoord.']),
@@ -225,7 +259,7 @@ class QuestionAnsweredNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListenerIgnoresEverythingElse(): void {
-		$listener = new QuestionAnsweredListener(schemaMap: $this->schemaMap(), notice: $this->notice, logger: $this->createMock(LoggerInterface::class));
+		$listener = new QuestionAnsweredListener(schemaMap: $this->schemaMap(), container: $this->noticeContainer(), logger: $this->createMock(LoggerInterface::class));
 		$answered = self::QUESTION + ['customerMessage' => 'Hier is het antwoord.'];
 
 		$listener->handle(new ObjectCreatedEvent($this->entity($answered)));
@@ -249,7 +283,7 @@ class QuestionAnsweredNoticeTest extends TestCase {
 			'QuestionAnsweredListener: the answer notice was skipped',
 			['error' => 'settings unreadable']
 		);
-		$listener = new QuestionAnsweredListener(schemaMap: $map, notice: $this->notice, logger: $logger);
+		$listener = new QuestionAnsweredListener(schemaMap: $map, container: $this->noticeContainer(), logger: $logger);
 
 		$listener->handle(new ObjectUpdatedEvent(
 			$this->entity(self::QUESTION + ['customerMessage' => 'Hier is het antwoord.']),

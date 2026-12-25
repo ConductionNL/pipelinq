@@ -35,9 +35,19 @@ export function relationshipKind(types, type) {
  * @return {Array<object>} The objects to save, in order.
  */
 export function editedRelationshipPair(editing, draft) {
-	const pair = [{ id: editing.id, ...forwardTypes(draft), ...relationshipDetails(draft.form) }]
+	const pair = [
+		{
+			id: editing.id,
+			...forwardTypes(draft),
+			...relationshipDetails(draft.form),
+		},
+	]
 	if (editing._inverseId) {
-		pair.push({ id: editing._inverseId, ...inverseTypes(draft), ...relationshipDetails(draft.form) })
+		pair.push({
+			id: editing._inverseId,
+			...inverseTypes(draft),
+			...relationshipDetails(draft.form),
+		})
 	}
 	return pair
 }
@@ -51,8 +61,16 @@ export function editedRelationshipPair(editing, draft) {
  */
 export function newRelationshipPair(link, draft) {
 	return [
-		{ ...relationshipEnds(link.from, link.to), ...forwardTypes(draft), ...relationshipDetails(draft.form) },
-		{ ...relationshipEnds(link.to, link.from), ...inverseTypes(draft), ...relationshipDetails(draft.form) },
+		{
+			...relationshipEnds(link.from, link.to),
+			...forwardTypes(draft),
+			...relationshipDetails(draft.form),
+		},
+		{
+			...relationshipEnds(link.to, link.from),
+			...inverseTypes(draft),
+			...relationshipDetails(draft.form),
+		},
 	]
 }
 

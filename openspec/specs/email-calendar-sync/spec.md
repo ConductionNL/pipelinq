@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude draft/unbuilt spec — email and calendar sync integration not yet implemented; no UI surface to test
-
 Enable bidirectional email and calendar synchronization in Pipelinq. Emails are automatically linked to contacts and pipeline items by matching sender/recipient addresses. Calendar events for follow-ups and meetings are synced with Nextcloud Calendar. This ensures that all communication context is captured in the CRM without manual data entry, leveraging Nextcloud's existing Mail and Calendar apps.
 
 Email/calendar sync is a standard CRM capability, with modern platforms offering Gmail and Outlook sync with automatic contact matching and domain-based company linking, IMAP/SMTP integration with email-to-entity linking, and calendar sync with auto-contact creation from meeting participants. Nextcloud's built-in Mail and Calendar apps provide a natural integration path that standalone backends cannot match.
@@ -34,6 +32,7 @@ Inbound and outbound emails MUST be matched to Pipelinq contacts by email addres
 **Feature tier**: V1
 
 #### Scenario: Incoming email matched to contact
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 
 - GIVEN contact `Jan de Vries` has email `jan@gemeente-utrecht.nl` in Pipelinq
 - AND the Nextcloud Mail app receives an email from `jan@gemeente-utrecht.nl`
@@ -42,6 +41,7 @@ Inbound and outbound emails MUST be matched to Pipelinq contacts by email addres
 - AND the email MUST appear in Jan's klantbeeld interaction timeline showing: subject, sender, date, and a preview of the body (first 200 characters)
 
 #### Scenario: Outgoing email matched to contact
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 
 - GIVEN a user sends an email to `jan@gemeente-utrecht.nl` via Nextcloud Mail
 - WHEN the email sync background job runs
@@ -58,6 +58,7 @@ Inbound and outbound emails MUST be matched to Pipelinq contacts by email addres
 - AND clicking the suggestion MUST open the contact creation form pre-filled with the email address and linked to the organization
 
 #### Scenario: No match found
+@e2e exclude covered by EmailMatchScenarioTest::testAnUnknownAddressMatchesAndLinksNothing (phpunit): a message from an unknown address links nothing (the email leaf is never resolved) and the Mail database is only read, never written.
 
 - GIVEN an email arrives from an address not matching any contact, contact person, or organization domain
 - THEN the email MUST NOT be added to any timeline
@@ -146,6 +147,7 @@ Email and calendar sync MUST be near-real-time and handle conflicts gracefully.
 **Feature tier**: V1
 
 #### Scenario: Sync frequency configuration
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 
 - GIVEN email sync is enabled for a user
 - THEN new emails MUST be synced within 5 minutes of arrival (via `ITimedJob` running every 5 minutes)
@@ -161,6 +163,7 @@ Email and calendar sync MUST be near-real-time and handle conflicts gracefully.
 - AND the `EmailLink` MUST NOT be removed (audit trail preservation)
 
 #### Scenario: Sync error handling
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 
 - GIVEN the Nextcloud Mail app is temporarily unavailable or the mail account connection fails
 - WHEN the sync job runs
@@ -185,6 +188,7 @@ Each user MUST be able to control their own email sync preferences.
 **Feature tier**: V1
 
 #### Scenario: User opt-in to email sync
+@e2e exclude covered by EmailMatchScenarioTest::testANewUserHasMatchingSwitchedOff (phpunit): a user without saved settings reads back enabled false and no account.
 
 - GIVEN a new Pipelinq user
 - THEN email sync MUST be disabled by default
@@ -312,6 +316,7 @@ The app manifest MUST add `email` and `calendar` to the `linkedTypes` of the `cl
 - **THEN** the `calendar` leaf's `CnCalendarCard` MUST render the lead's linked events
 
 #### Scenario: No pipelinq-local link schema is registered
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - **GIVEN** the pipelinq register file `lib/Settings/pipelinq_register.json`
 - **WHEN** the register is imported
@@ -324,6 +329,7 @@ The app manifest MUST add `email` and `calendar` to the `linkedTypes` of the `cl
 The system MUST run an `ITimedJob` (`EmailMatchJob`) every 5 minutes that resolves a Nextcloud Mail message's sender/recipient to a CRM entity and links the message to that entity **through the `email` leaf's link API** (`openregister_email_links`), not through a pipelinq-local table.
 
 #### Scenario: New inbound email from known contact is linked via the leaf
+@e2e exclude covered by EmailMatchServiceLinkTest::testLinksEachMatchedEntityThroughTheEmailLeaf (phpunit): a message from a known contact's address is linked to that contact through OpenRegister's EmailLinkService::linkEmail (the email leaf).
 
 - **GIVEN** a contact exists with email address `contact@example.nl`
 - **AND** sync is enabled for the Pipelinq mail account
@@ -332,12 +338,14 @@ The system MUST run an `ITimedJob` (`EmailMatchJob`) every 5 minutes that resolv
 - **AND** the link MUST be visible in the leaf's `CnEmailTab` on the contact detail page
 
 #### Scenario: Duplicate email is not re-linked
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 
 - **GIVEN** the email leaf already holds a link for message X on the matched entity
 - **WHEN** the matching job runs again
 - **THEN** no duplicate link is created
 
 #### Scenario: Sync disabled for account
+@e2e exclude covered by EmailMatchScenarioTest::testADisabledAccountLinksNothing (phpunit): with enabled false on the account the run returns 0 linked/0 scanned, never queries Mail and never asks for the email leaf.
 
 - **GIVEN** the user has disabled sync for a mail account
 - **WHEN** the `EmailMatchJob` runs
@@ -350,12 +358,14 @@ The system MUST run an `ITimedJob` (`EmailMatchJob`) every 5 minutes that resolv
 The `EmailMatchJob` MUST match sender/recipient addresses to `contact.email` and `client.email` fields in OpenRegister. This CRM matching rule is pipelinq-specific and stays in pipelinq.
 
 #### Scenario: Match by exact email address
+@e2e exclude covered by EmailMatchServiceTest::testMatchEmailToEntitiesReturnsExactMatch (phpunit): matchEmailToEntities returns the contact whose email equals the address (case-insensitive).
 
 - **GIVEN** a contact exists with `email: "j.devries@gemeente-utrecht.nl"`
 - **WHEN** an email is processed with sender `j.devries@gemeente-utrecht.nl`
 - **THEN** the matcher MUST return that contact's entity reference
 
 #### Scenario: No match returns empty
+@e2e exclude covered by EmailMatchScenarioTest::testAnUnknownAddressMatchesAndLinksNothing (phpunit): matchEmailToEntities returns [] for an unknown address and matchAndLinkMessage links nothing for it.
 
 - **GIVEN** no contact or client has email `unknown@example.nl`
 - **WHEN** the matcher is called for `unknown@example.nl`
@@ -368,6 +378,7 @@ The `EmailMatchJob` MUST match sender/recipient addresses to `contact.email` and
 When no exact email match is found, the matcher MUST attempt to match the sender's domain against client organizations — unless the domain is a public email provider.
 
 #### Scenario: Corporate domain matched to organization
+@e2e exclude covered by EmailMatchServiceTest::testMatchDomainToOrganizationReturnsOrg (phpunit): matchDomainToOrganization returns the organization client whose email is on the domain.
 
 - **GIVEN** a client of type `organization` with email `info@bakker-installaties.nl` exists
 - **AND** no individual contact has the address `p.bakker@bakker-installaties.nl`
@@ -375,6 +386,7 @@ When no exact email match is found, the matcher MUST attempt to match the sender
 - **THEN** the matcher MUST return the organization's entity reference
 
 #### Scenario: Public domain is not matched
+@e2e exclude covered by EmailMatchServiceTest::testMatchDomainToOrganizationSkipsPublicDomains (phpunit): gmail.com returns null even when an organization has an @gmail.com address.
 
 - **GIVEN** an email from `iemand@gmail.com`
 - **WHEN** the matcher evaluates `gmail.com`
@@ -406,6 +418,7 @@ Creating a follow-up event from a lead, request, or client detail page MUST use 
 Each Nextcloud user MUST be able to configure their own matching-job preferences (mail account to index, sync enabled toggle, excluded addresses) independently via the in-app settings modal. These settings govern the matching job only; link display/storage is owned by the email leaf.
 
 #### Scenario: Settings saved per user
+@e2e exclude covered by EmailMatchScenarioTest::testSettingsAreStoredPerUser (phpunit): each user's settings go to their own email_match_settings.<user> IAppConfig key, and re-saving bob leaves alice's settings unchanged.
 
 - **GIVEN** two users have different mail account configurations
 - **WHEN** each saves their sync settings
@@ -464,12 +477,14 @@ The `automation` entity MUST accept `email.received` and `calendar.event.start` 
 Every new PHP service and controller MUST have PHPUnit tests with at least 3 test methods per class.
 
 #### Scenario: Matcher tests cover matching logic
+@e2e exclude covered by EmailMatchServiceTest::testMatchEmailToEntitiesReturnsExactMatch (phpunit): this and its siblings testMatchDomainToOrganizationReturnsOrg and testMatchDomainToOrganizationSkipsPublicDomains pass (exact match, domain match, public-domain skip).
 
 - **GIVEN** `EmailMatchJobTest.php` (or the matcher service test) exists
 - **WHEN** `composer test` runs
 - **THEN** tests for exact-address match, domain match, and public-domain skip MUST pass
 
 #### Scenario: Settings controller error paths tested
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - **GIVEN** the sync-settings controller test exists
 - **THEN** tests MUST cover: 200 success, 401 unauthenticated, and 400 invalid input for each endpoint
@@ -519,6 +534,7 @@ The system SHALL remind assignees of upcoming follow-ups without performing any 
 **Feature tier**: V1 (follow-up reminders)
 
 #### Scenario: Lead assignee is reminded before a linked meeting
+@e2e exclude covered by FollowUpReminderJobTest::testTheLeadAssigneeIsRemindedOfALinkedMeeting (phpunit): the assignee gets a followup_event_upcoming notification naming the event and pointing at the lead; sibling testASecondRunDoesNotRemindAgain asserts no duplicate.
 
 - **GIVEN** an open lead with `assignee` set and a leaf-linked event starting within the reminder window
 - **WHEN** the `FollowUpReminderJob` runs
@@ -526,12 +542,14 @@ The system SHALL remind assignees of upcoming follow-ups without performing any 
 - **AND** a subsequent run within the window SHALL NOT dispatch a duplicate notification
 
 #### Scenario: Follow-up task deadline reminder
+@e2e exclude covered by FollowUpReminderJobTest::testAFollowUpTaskDueSoonIsRemindedOnceLinkedToItsLead (phpunit): an open followUpTask due in the window notifies its assigneeUserId exactly once over two runs.
 
 - **GIVEN** an open task of type `followUpTask` with a `deadline` inside the reminder window and an assignee resolved from `assigneeUserId` or `assigneeGroupId`
 - **WHEN** the `FollowUpReminderJob` runs
 - **THEN** the assignee SHALL be notified once that the follow-up is due
 
 #### Scenario: Leaf unavailable is a no-op, not a fallback
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - **GIVEN** the openregister app is disabled or the pipelinq `register` app-config is unset
 - **WHEN** the `FollowUpReminderJob` runs
@@ -571,6 +589,7 @@ The record timeline aggregation (`ActivityTimeline` on ClientDetail, and the per
 - **AND** the entry SHALL originate from the leaf read call, not from a pipelinq-stored copy
 
 #### Scenario: Timeline degrades without the leaf
+@e2e exclude covered by ActivityTimelineLeafEventsTest::testAFailingLeafIsOmitted (phpunit): a failing leaf read is left out and the timeline still answers with its other sources.
 
 - **GIVEN** the openregister app is unavailable
 - **WHEN** the timeline is requested
@@ -592,6 +611,7 @@ Pipelinq SHALL rely on the OpenRegister leaf for inbound event-to-record flow: e
 - **THEN** the event SHALL appear in the lead's Meetings widget and timeline with no pipelinq-side action
 
 #### Scenario: No pipelinq-local inbound machinery
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - **GIVEN** the pipelinq codebase
 - **WHEN** it is audited for calendar inbound handling

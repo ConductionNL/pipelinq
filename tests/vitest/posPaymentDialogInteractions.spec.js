@@ -25,10 +25,21 @@ function passthrough(name, tag = 'div') {
 	return {
 		name,
 		inheritAttrs: false,
-		props: ['name', 'eyebrow', 'label', 'modelValue', 'type', 'variant', 'disabled', 'ariaLabel'],
+		props: [
+			'name',
+			'eyebrow',
+			'label',
+			'modelValue',
+			'type',
+			'variant',
+			'disabled',
+			'ariaLabel',
+		],
 		emits: ['click', 'update:modelValue', 'closing'],
 		render() {
-			const slots = Object.entries(this.$slots).map(([key, fn]) => h('div', { 'data-slot': key }, fn?.()))
+			const slots = Object.entries(this.$slots).map(([key, fn]) =>
+				h('div', { 'data-slot': key }, fn?.()),
+			)
 			return h(tag, { 'data-stub': name, class: this.$attrs.class }, slots)
 		},
 	}
@@ -40,13 +51,19 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextField: passthrough('NcTextField'),
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
-vi.mock('@nextcloud/l10n', () => ({ getLocale: () => 'nl', getLanguage: () => 'nl', translate: (app, text) => text }))
+vi.mock('@nextcloud/l10n', () => ({
+	getLocale: () => 'nl',
+	getLanguage: () => 'nl',
+	translate: (app, text) => text,
+}))
 const post = vi.hoisted(() => vi.fn())
 vi.mock('@nextcloud/axios', () => ({ default: { post } }))
 
-globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
+globalThis.t = (app, text, vars = {}) =>
+	String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
 
-const { default: PosPaymentDialog } = await import('../../src/dialogs/PosPaymentDialog.vue')
+const { default: PosPaymentDialog } =
+	await import('../../src/dialogs/PosPaymentDialog.vue')
 
 /**
  * Mount the dialog for a sale of € 96,41 by a customer with 340 points worth € 0,05 each.
@@ -73,7 +90,9 @@ function mountDialog() {
  * @return {object} The button component.
  */
 function button(wrapper, text) {
-	const found = wrapper.findAllComponents({ name: 'NcButton' }).find((candidate) => candidate.text().trim() === text)
+	const found = wrapper
+		.findAllComponents({ name: 'NcButton' })
+		.find((candidate) => candidate.text().trim() === text)
 	if (!found) {
 		throw new Error(`No button "${text}"`)
 	}
@@ -90,7 +109,9 @@ describe('the payment received dialog, driven by the cashier', () => {
 		expect(wrapper.vm.split.rest).toBe(96.41)
 		expect(wrapper.vm.split.giftCards).toEqual([])
 		expect(wrapper.vm.split.closes).toBe(true)
-		expect(wrapper.find('[data-testid="pos-payment-note"]').classes()).toContain('pos-payment__note--closes')
+		expect(wrapper.find('[data-testid="pos-payment-note"]').classes()).toContain(
+			'pos-payment__note--closes',
+		)
 	})
 
 	it('uses the maximum points the account and the sale allow from the button, and reads typed points', async () => {
@@ -130,7 +151,10 @@ describe('the payment received dialog, driven by the cashier', () => {
 		await flushPromises()
 		await wrapper.find('form').trigger('submit')
 		await flushPromises()
-		expect(post).toHaveBeenCalledWith('/apps/pipelinq/api/loyalty/gift-card/validate', { serial: 'ZD-GC-1', pin: '' })
+		expect(post).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/loyalty/gift-card/validate',
+			{ serial: 'ZD-GC-1', pin: '' },
+		)
 		expect(wrapper.vm.cardMessage).toBe('This gift card cannot be used: expired')
 		expect(wrapper.vm.giftCards).toHaveLength(0)
 		expect(wrapper.vm.cardMode).toBe('add')
@@ -158,7 +182,9 @@ describe('the payment received dialog, driven by the cashier', () => {
 	})
 
 	it('adds the same gift card once, pays with it, and removes it again', async () => {
-		post.mockResolvedValue({ data: { valid: true, giftCardId: 'g1', balance: '30' } })
+		post.mockResolvedValue({
+			data: { valid: true, giftCardId: 'g1', balance: '30' },
+		})
 		const wrapper = mountDialog()
 		for (let i = 0; i < 2; i++) {
 			wrapper.vm.openCard('add')
@@ -167,9 +193,22 @@ describe('the payment received dialog, driven by the cashier', () => {
 			await wrapper.vm.lookupCard()
 		}
 		await flushPromises()
-		expect(wrapper.vm.giftCards).toEqual([{ giftCardId: 'g1', serial: 'ZD-GC-4', pin: '9999', balance: 30, amount: 30, expiryDate: null }])
-		expect(wrapper.findAll('[data-testid="pos-payment-gift-card"]')).toHaveLength(1)
-		expect(wrapper.vm.giftCardMeta(wrapper.vm.split.giftCards[0])).not.toContain('valid until')
+		expect(wrapper.vm.giftCards).toEqual([
+			{
+				giftCardId: 'g1',
+				serial: 'ZD-GC-4',
+				pin: '9999',
+				balance: 30,
+				amount: 30,
+				expiryDate: null,
+			},
+		])
+		expect(
+			wrapper.findAll('[data-testid="pos-payment-gift-card"]'),
+		).toHaveLength(1)
+		expect(wrapper.vm.giftCardMeta(wrapper.vm.split.giftCards[0])).not.toContain(
+			'valid until',
+		)
 
 		wrapper.vm.confirm()
 		const payment = wrapper.emitted('confirm')[0][0]
@@ -178,11 +217,18 @@ describe('the payment received dialog, driven by the cashier', () => {
 		expect(payment.giftCards[0].giftCardId).toBe('g1')
 		expect(payment.rest).toBeCloseTo(66.41, 2)
 
-		const remove = wrapper.findAllComponents({ name: 'NcButton' }).find((candidate) => candidate.props('ariaLabel') === 'Remove gift card ZD-GC-4')
+		const remove = wrapper
+			.findAllComponents({ name: 'NcButton' })
+			.find(
+				(candidate) =>
+					candidate.props('ariaLabel') === 'Remove gift card ZD-GC-4',
+			)
 		remove.vm.$emit('click')
 		await flushPromises()
 		expect(wrapper.vm.giftCards).toHaveLength(0)
-		expect(wrapper.findAll('[data-testid="pos-payment-gift-card"]')).toHaveLength(0)
+		expect(
+			wrapper.findAll('[data-testid="pos-payment-gift-card"]'),
+		).toHaveLength(0)
 	})
 
 	it('toggles the sell form from Sell gift card, and submitting it hands the amount over and closes it', async () => {

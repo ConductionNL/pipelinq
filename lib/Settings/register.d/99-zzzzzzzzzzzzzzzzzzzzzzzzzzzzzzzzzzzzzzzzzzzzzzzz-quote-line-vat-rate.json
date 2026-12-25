@@ -1,0 +1,43 @@
+{
+    "$comment": "product-catalog-quoting, Tax rate flexibility: a quote line may carry a VAT rate of its own (21% for services, 9% for goods on one quote); a line without one is taxed at the quote's rate. LineRollUp works the VAT out per rate and stores the rates as vatLabel (\"9%, 21%\") for the totals row. salesQuoteLine 1.5.0 -> 1.6.0, salesQuote 1.10.0 -> 1.11.0.",
+    "components": {
+        "schemas": {
+            "salesQuote": {
+                "slug": "salesQuote",
+                "version": "1.11.0",
+                "properties": {
+                    "vatLabel": {
+                        "type": "string",
+                        "title": "VAT rates",
+                        "description": "The rates the quote's VAT is worked out at, such as 21% or 9%, 21%. Kept up to date from the lines.",
+                        "maxLength": 255,
+                        "visible": false
+                    }
+                }
+            },
+            "salesQuoteLine": {
+                "slug": "salesQuoteLine",
+                "version": "1.6.0",
+                "properties": {
+                    "vatRate": {
+                        "type": "number",
+                        "title": "VAT rate",
+                        "description": "The VAT percentage of this line, when it differs from the quote's rate (for example 9 for goods on a quote at 21).",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "order": 7
+                    },
+                    "note": {
+                        "order": 8
+                    },
+                    "kind": {
+                        "order": 9
+                    },
+                    "variantSku": {
+                        "order": 10
+                    }
+                }
+            }
+        }
+    }
+}

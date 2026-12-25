@@ -78,20 +78,39 @@ class ContractSystemStore {
 			$data['value'] = $data['valuePerInterval'];
 		}
 
-		try {
-			$saved = $this->objectService()->saveObject(
-				$data,
-				new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerId, schema: $schemaId), uuid: $uuid),
-				_rbac: false,
-				_multitenancy: false
-			);
+		$objects = $this->objectService();
+		if ($objects === null) {
+			$this->logger->warning('ContractSystemStore: OpenRegister is not installed, contract not saved');
+			return null;
+		}
 
+		return $this->saveAsSystem(
+			objects: $objects,
+			data: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerId, schema: $schemaId), uuid: $uuid)
+		);
+	}//end save()
+
+	/**
+	 * Write a contract with RBAC and multitenancy off; a failing write is logged and answers null.
+	 *
+	 * @param object              $objects OpenRegister's ObjectService.
+	 * @param array<string,mixed> $data    The contract payload.
+	 * @param ObjectSaveOptions   $options The register, schema and uuid.
+	 *
+	 * @return array<string,mixed>|null The saved contract, or null on failure.
+	 *
+	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-lead-automation
+	 */
+	private function saveAsSystem(object $objects, array $data, ObjectSaveOptions $options): ?array {
+		try {
+			$saved = $objects->saveObject($data, $options, _rbac: false, _multitenancy: false);
 			return $this->asArray(row: $saved);
 		} catch (Throwable $e) {
 			$this->logger->error('ContractSystemStore: save failed', ['error' => $e->getMessage()]);
 			return null;
-		}//end try
-	}//end save()
+		}
+	}//end saveAsSystem()
 
 	/**
 	 * Whether any contract names this one as its predecessor, across every owner.
@@ -103,8 +122,14 @@ class ContractSystemStore {
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-lead-automation
 	 */
 	public function hasSuccessor(string $predecessorId): bool {
+		$objects = $this->objectService();
+		if ($objects === null) {
+			// Nothing can be read, and save() writes nothing either, so no duplicate follows.
+			return false;
+		}
+
 		[$registerId, $schemaId] = $this->contractService->getRegisterAndSchema();
-		$rows = $this->objectService()->findAll(
+		$rows = $objects->findAll(
 			[
 				'filters' => ['register' => $registerId, 'schema' => $schemaId, 'predecessorContractRef' => $predecessorId],
 				'limit' => 10,
@@ -122,11 +147,18 @@ class ContractSystemStore {
 	}//end hasSuccessor()
 
 	/**
-	 * OpenRegister's object service.
+	 * OpenRegister's object service, or null when OpenRegister is not installed.
 	 *
-	 * @return mixed
+	 * The renewal engine runs from cron; without OpenRegister it has nothing to
+	 * save or read, so the store answers 'nothing' instead of failing the job.
+	 *
+	 * @return object|null
 	 */
-	private function objectService(): mixed {
+	private function objectService(): ?object {
+		if (class_exists('OCA\OpenRegister\Service\ObjectService') === false) {
+			return null;
+		}
+
 		return $this->container->get('OCA\OpenRegister\Service\ObjectService');
 	}//end objectService()
 

@@ -133,6 +133,7 @@ The system MUST create default pipelines during app initialization (repair step)
 - AND the pipeline MUST NOT be recreated if it already exists on subsequent repair runs
 
 #### Scenario 11: Default Service Pipeline creation
+@e2e exclude covered by DefaultServiceRequestsPipelineStageTableTest::testServiceRequestsPipelineHasTheDocumentedStageTable (phpunit): the Service Requests stages match the table (title, order, isClosed, isWon, no probability) and the pipeline maps only request.
 
 - GIVEN Pipelinq is installed for the first time
 - WHEN the initialization process executes
@@ -150,6 +151,7 @@ The system MUST create default pipelines during app initialization (repair step)
 - AND the pipeline SHOULD be set as the default pipeline for requests
 
 #### Scenario 12: Default pipelines are idempotent
+@e2e exclude covered by DefaultPipelineServiceTest::testARegisterWithItsOwnPipelinesGetsNoDefaults (phpunit): with a pipeline already in the register, saveObject is never called, so nothing is duplicated or rewritten.
 
 - GIVEN the default Sales Pipeline already exists
 - WHEN the repair step runs again (e.g., after an app update)
@@ -262,7 +264,6 @@ The system MUST enforce validation rules on stage configuration to maintain pipe
 The system MUST provide a kanban board view for each pipeline showing stages as columns and leads/requests as cards. Request cards MUST be visually distinct from lead cards.
 
 #### Scenario: Kanban card display - request card
-@e2e exclude requires seed data in pipeline
 - **WHEN** a request "IT Support Request #42" with priority "urgent" and assigned to "jan" is rendered on the kanban board
 - **THEN** the card MUST display an entity type badge [REQ] in a different color from leads (e.g., orange)
 - **THEN** the card MUST display the title, priority badge, and assignee avatar
@@ -276,7 +277,6 @@ The system MUST provide a kanban board view for each pipeline showing stages as 
 - **THEN** a "Show" filter dropdown MUST allow toggling: "All", "Leads only", "Requests only"
 
 #### Scenario: Drag and drop request between stages
-@e2e exclude drag-and-drop test requires seed data; flaky without stable OR data
 - **WHEN** user drags a request card from "New" to "In Progress" stage
 - **THEN** the system MUST update the request's `stage` reference
 - **THEN** the request's `status` SHOULD be synchronized to match the stage mapping
@@ -360,7 +360,6 @@ Each stage column on the kanban board MUST display aggregate information in its 
 The system MUST allow creating new entities directly from within a stage column on the kanban board. On mixed pipelines, the quick-create form MUST include an entity type selector.
 
 #### Scenario: Add request from stage column on mixed pipeline
-@e2e exclude requires existing pipeline with stages
 - **WHEN** user clicks "+ Add" on a stage column of a mixed pipeline and selects "Request"
 - **THEN** the quick-create form MUST show request-appropriate fields (title, priority)
 - **THEN** the created request MUST appear on the correct stage column with a [REQ] badge
@@ -423,6 +422,7 @@ When a lead is moved to a stage that has a probability value set, the system MUS
 - THEN the lead's probability MUST remain at 60 (not overwritten)
 
 #### Scenario 45: Manual probability override after stage change
+@e2e exclude covered by LeadStageProbabilityListenerTest::testStayingInTheStageKeepsTheProbability (phpunit): a write that stays in Qualified keeps a hand-set probability of 55 instead of resetting it to 40.
 
 - GIVEN a lead that was auto-set to probability 40 by moving to "Qualified"
 - WHEN the user manually changes the probability to 55
@@ -621,7 +621,6 @@ The pipeline board interaction and rendering implemented in this app MUST provid
 
 #### Scenario: Documented operations are available
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for pipeline board interaction and rendering
@@ -637,7 +636,6 @@ Operations for pipeline board interaction and rendering MUST read their inputs f
 
 #### Scenario: Results reflect live state
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN CRM data backing pipeline board interaction and rendering
 - WHEN a documented operation runs
@@ -654,7 +652,6 @@ Operations for pipeline board interaction and rendering MUST tolerate missing, e
 
 #### Scenario: Missing input does not crash the flow
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN an operation for pipeline board interaction and rendering is called with absent or invalid input
 - WHEN it executes
@@ -735,7 +732,6 @@ plus declarative business logic, NOT a parallel board engine (ADR-031).
 Organizations MUST be able to maintain multiple active pipelines simultaneously, each targeting different workflows or teams. This enables separate sales processes (e.g., government deals vs. commercial, inbound vs. outbound) and prevents forcing all leads through a single funnel. Inspired by EspoCRM's multi-pipeline opportunities and Krayin's pipeline-per-team model.
 
 #### Scenario: Create team-specific pipelines
-@e2e exclude admin pipeline CRUD covered by admin-settings spec
 
 - GIVEN an organization with two sales teams: "Government" and "Commercial"
 - WHEN an admin creates two pipelines:
@@ -746,7 +742,6 @@ Organizations MUST be able to maintain multiple active pipelines simultaneously,
 - AND the dashboard KPI "Pipeline Value" MUST aggregate values across all active pipelines
 
 #### Scenario: Pipeline-specific stage sequences
-@e2e exclude admin pipeline CRUD covered by admin-settings spec
 
 - GIVEN a "Government Sales" pipeline with 6 stages including "Tender" and "Award"
 - AND a "Commercial Sales" pipeline with 6 stages including "Demo" and "Proposal"
@@ -755,7 +750,6 @@ Organizations MUST be able to maintain multiple active pipelines simultaneously,
 - AND stage names, probabilities, and colors MUST be independently configurable per pipeline
 
 #### Scenario: Cross-pipeline lead overview
-@e2e exclude requires multi-pipeline seed data
 
 - GIVEN 15 leads on "Government Sales" and 30 leads on "Commercial Sales"
 - WHEN a manager navigates to the lead list view (not the kanban)
@@ -770,7 +764,6 @@ Organizations MUST be able to maintain multiple active pipelines simultaneously,
 The system SHALL allow admins to save an existing pipeline configuration as a reusable template. Templates accelerate onboarding by providing pre-built pipeline configurations that match common workflows (sales, service, hiring, procurement). Krayin ships with a default pipeline template; EspoCRM uses installable extension packs.
 
 #### Scenario: Save pipeline as template
-@e2e exclude Enterprise feature; not yet implemented
 
 - GIVEN an admin viewing the "Government Sales" pipeline with 6 custom stages, probabilities, and colors
 - WHEN the admin clicks "Save as template" and enters a template name "Government Tender Process"
@@ -781,7 +774,6 @@ The system SHALL allow admins to save an existing pipeline configuration as a re
 - AND the template MUST appear in a "Templates" section on the admin settings page
 
 #### Scenario: Create pipeline from template
-@e2e exclude Enterprise feature; not yet implemented
 
 - GIVEN a template "Government Tender Process" with 6 stages
 - WHEN an admin clicks "Create from template" and selects this template
@@ -806,7 +798,6 @@ The system SHALL allow admins to save an existing pipeline configuration as a re
 The system SHALL support configurable automation actions triggered when a lead or request moves to a specific stage. This reduces manual work and ensures consistency in follow-up actions. EspoCRM implements this via its BPM engine; Krayin uses a workflow automation system with event-based triggers on lead stage changes.
 
 #### Scenario: Auto-assign on stage transition
-@e2e exclude backend automation; covered by PHPUnit
 
 - GIVEN a pipeline stage "Qualified" with an automation rule: "Auto-assign to team lead jan@example.nl"
 - WHEN a lead is moved from "Contacted" to "Qualified" (via drag-and-drop or quick action)
@@ -815,7 +806,6 @@ The system SHALL support configurable automation actions triggered when a lead o
 - AND a Nextcloud notification MUST be sent to jan@example.nl: "Lead 'TechCorp deal' has been assigned to you"
 
 #### Scenario: Auto-notify on stage transition
-@e2e exclude PHP notification dispatch; covered by PHPUnit
 
 - GIVEN a pipeline stage "Won" with an automation rule: "Notify manager piet@example.nl"
 - WHEN a lead is moved to "Won"
@@ -823,7 +813,6 @@ The system SHALL support configurable automation actions triggered when a lead o
 - AND the notification MUST include a link to the lead detail view
 
 #### Scenario: Auto-update field on stage transition
-@e2e exclude backend field logic; covered by PHPUnit
 
 - GIVEN a pipeline stage "Lost" with automation rules:
   - "Set probability to 0"
@@ -834,7 +823,6 @@ The system SHALL support configurable automation actions triggered when a lead o
 - AND if the user cancels the reason prompt, the lead MUST remain in its previous stage
 
 #### Scenario: Configure stage automation via admin settings
-@e2e exclude Enterprise feature admin UI; not yet built
 
 - GIVEN an admin editing the "Qualified" stage in pipeline settings
 - WHEN the admin opens the "Automation" section of the stage editor
@@ -852,7 +840,6 @@ The system SHALL support configurable automation actions triggered when a lead o
 The pipeline kanban and list views MUST support filtering and searching items to help users focus on specific subsets of leads or requests. This is a fundamental CRM capability present in all competitors (EspoCRM, Krayin, Twenty, BottleCRM).
 
 #### Scenario: Search by title within pipeline
-@e2e exclude requires seed data in pipeline
 
 - GIVEN a pipeline with 50 leads across all stages
 - WHEN the user types "Gemeente" in the pipeline search bar
@@ -862,7 +849,6 @@ The pipeline kanban and list views MUST support filtering and searching items to
 - AND the list view MUST filter the same way if active
 
 #### Scenario: Filter by assignee
-@e2e exclude requires seed data
 
 - GIVEN a pipeline with leads assigned to users "jan", "piet", and "klaas"
 - WHEN the user selects assignee filter "jan"
@@ -870,7 +856,6 @@ The pipeline kanban and list views MUST support filtering and searching items to
 - AND the filter MUST persist when switching between kanban and list views
 
 #### Scenario: Filter by priority
-@e2e exclude requires seed data
 
 - GIVEN a pipeline with leads at priorities: urgent (2), high (5), normal (30), low (8)
 - WHEN the user selects priority filter "urgent" and "high"
@@ -878,7 +863,6 @@ The pipeline kanban and list views MUST support filtering and searching items to
 - AND column counts and values MUST reflect filtered results
 
 #### Scenario: Filter by due date range
-@e2e exclude requires seed data
 
 - GIVEN a pipeline with leads having various expected close dates
 - WHEN the user selects the date filter "Overdue" (expectedCloseDate < today)
@@ -886,7 +870,6 @@ The pipeline kanban and list views MUST support filtering and searching items to
 - AND the filter MUST also support: "This week", "This month", "This quarter", "Custom range"
 
 #### Scenario: Combined filters
-@e2e exclude requires seed data
 
 - GIVEN a pipeline with 100 leads
 - WHEN the user applies multiple filters: assignee = "jan", priority = "high", entity type = "Leads only"
@@ -901,7 +884,6 @@ The pipeline kanban and list views MUST support filtering and searching items to
 The system SHALL enforce access control on pipelines to ensure users only see and interact with pipelines relevant to their role. Access control is managed via OpenRegister's RBAC system. EspoCRM uses team-based access with role-level restrictions; Krayin has a "bouncer" system with all/group/individual permission levels.
 
 #### Scenario: Admin-only pipeline configuration
-@e2e exclude access-control; covered by admin-settings spec
 
 - GIVEN a regular user (non-admin) logged into Pipelinq
 - WHEN the user navigates to the app
@@ -910,7 +892,6 @@ The system SHALL enforce access control on pipelines to ensure users only see an
 - AND the user MUST still be able to view and interact with pipeline kanban boards
 
 #### Scenario: Pipeline visibility by role
-@e2e exclude RBAC; covered by PHPUnit
 
 - GIVEN a pipeline "Executive Sales" with access restricted to the "Sales Managers" group
 - AND a user "jan" who is a member of "Sales Managers"
@@ -921,7 +902,6 @@ The system SHALL enforce access control on pipelines to ensure users only see an
 - THEN "Executive Sales" MUST NOT appear in piet's dropdown
 
 #### Scenario: Pipeline items respect entity-level permissions
-@e2e exclude RBAC; covered by PHPUnit
 
 - GIVEN a pipeline showing leads from multiple users
 - AND OpenRegister RBAC restricts user "jan" to only see leads assigned to himself
@@ -944,7 +924,6 @@ The Pipelinq dashboard MUST include pipeline-specific widgets that provide at-a-
 - AND clicking the widget MUST navigate to the pipeline view
 
 #### Scenario: Pipeline funnel widget on dashboard
-@e2e exclude V1 widget; not yet implemented
 
 - GIVEN a dashboard with the "Pipeline Funnel" widget
 - AND the default Sales Pipeline with leads distributed across stages
@@ -955,7 +934,6 @@ The Pipelinq dashboard MUST include pipeline-specific widgets that provide at-a-
 - AND closed stages (Won/Lost) SHOULD be shown separately at the bottom of the funnel
 
 #### Scenario: Deals by stage widget
-@e2e exclude V1 widget; not yet implemented
 
 - GIVEN a dashboard with the "Deals by Stage" widget
 - AND open leads: New (5, EUR 25k), Qualified (3, EUR 40k), Proposal (2, EUR 30k)
@@ -964,7 +942,6 @@ The Pipelinq dashboard MUST include pipeline-specific widgets that provide at-a-
 - AND the bar width MUST be proportional to the count (not value)
 
 #### Scenario: Overdue items widget
-@e2e exclude V1 widget; not yet implemented
 
 - GIVEN 3 leads past their expected close date and 2 requests older than 30 days
 - WHEN the dashboard loads
@@ -978,7 +955,6 @@ The Pipelinq dashboard MUST include pipeline-specific widgets that provide at-a-
 The system SHALL support configuring maximum time limits (SLAs) per stage so that leads and requests that exceed the expected duration are flagged for attention. SLA tracking is a common feature in government CRM contexts where response time commitments are contractual. EspoCRM offers SLA tracking in its Cases module; Krayin does not have built-in SLA.
 
 #### Scenario: Configure stage SLA
-@e2e exclude Enterprise feature; not yet implemented
 
 - GIVEN an admin editing the "New" stage of the Sales Pipeline
 - WHEN the admin sets the SLA to "3 business days"
@@ -986,7 +962,6 @@ The system SHALL support configuring maximum time limits (SLAs) per stage so tha
 - AND the admin MUST be able to choose between "calendar days" and "business days"
 
 #### Scenario: SLA breach warning on kanban card
-@e2e exclude Enterprise feature; not yet implemented
 
 - GIVEN a lead "Late Deal" that has been in the "New" stage for 5 business days
 - AND the "New" stage has an SLA of 3 business days
@@ -996,7 +971,6 @@ The system SHALL support configuring maximum time limits (SLAs) per stage so tha
 - AND the SLA indicator MUST be distinct from the existing aging badge (aging = total age, SLA = stage-specific)
 
 #### Scenario: SLA breach notification
-@e2e exclude Enterprise PHP notification; covered by PHPUnit
 
 - GIVEN a lead that exceeds the stage SLA threshold
 - WHEN the SLA breach is detected (via periodic check or on board load)
@@ -1004,7 +978,6 @@ The system SHALL support configuring maximum time limits (SLAs) per stage so tha
 - AND if the lead has no assignee, the notification MUST go to the pipeline's default admin
 
 #### Scenario: SLA metrics in pipeline analytics
-@e2e exclude Enterprise analytics; not yet implemented
 
 - GIVEN pipeline analytics for a Sales Pipeline with SLA-configured stages
 - WHEN the admin views the analytics panel
@@ -1021,7 +994,6 @@ The system SHALL support configuring maximum time limits (SLAs) per stage so tha
 The system SHALL provide exportable pipeline reports that summarize pipeline performance over a configurable time period. Reports complement real-time analytics by providing historical snapshots for management review and tender compliance.
 
 #### Scenario: Generate pipeline summary report
-@e2e exclude V1 reporting; not yet implemented
 
 - GIVEN a Sales Pipeline with historical data over the past quarter
 - WHEN the admin selects "Pipeline Report" and sets date range to "Q1 2026" (Jan 1 - Mar 31)
@@ -1035,7 +1007,6 @@ The system SHALL provide exportable pipeline reports that summarize pipeline per
   - Stage-by-stage conversion rates
 
 #### Scenario: Export report as CSV
-@e2e exclude V1 reporting; not yet implemented
 
 - GIVEN a generated pipeline summary report
 - WHEN the admin clicks "Export CSV"
@@ -1043,7 +1014,6 @@ The system SHALL provide exportable pipeline reports that summarize pipeline per
 - AND all leads that were active in the pipeline during the selected period MUST be included
 
 #### Scenario: Pipeline velocity report
-@e2e exclude V1 reporting; not yet implemented
 
 - GIVEN a Sales Pipeline with historical data
 - WHEN the admin views the velocity report
@@ -1061,7 +1031,6 @@ The system SHALL provide exportable pipeline reports that summarize pipeline per
 The system SHALL track the outcome of closed leads with structured reason data to enable analysis of why deals are won or lost. This is a standard CRM feature in EspoCRM (close reason field on opportunities), Krayin (lost reason on leads), and all enterprise CRMs.
 
 #### Scenario: Record loss reason when moving to Lost stage
-@e2e exclude requires seed data and stage transition UI
 
 - GIVEN a lead "Gemeente XYZ" in stage "Negotiation"
 - WHEN the user drags the lead to the "Lost" stage
@@ -1072,7 +1041,6 @@ The system SHALL track the outcome of closed leads with structured reason data t
 - AND the lead MUST store the `lostReason` and `lostReasonNotes` fields
 
 #### Scenario: Record win details when moving to Won stage
-@e2e exclude requires seed data and stage transition UI
 
 - GIVEN a lead "BigCorp deal" in stage "Proposal"
 - WHEN the user moves the lead to the "Won" stage
@@ -1083,7 +1051,6 @@ The system SHALL track the outcome of closed leads with structured reason data t
 - AND the lead MUST store `actualCloseDate` and `actualValue` fields
 
 #### Scenario: Win/loss analysis report
-@e2e exclude V1 reporting; not yet implemented
 
 - GIVEN 50 closed leads over the past quarter (30 won, 20 lost)
 - WHEN the admin views the "Win/Loss Analysis" report
@@ -1156,7 +1123,6 @@ The system MUST remember per-user pipeline view preferences so that returning to
 - AND the list MUST show the previously selected pipeline's data
 
 #### Scenario: Remember filter state
-@e2e exclude user preference persistence; backend concern
 
 - GIVEN user "jan" who applied filters: entity type = "Leads only", assignee = "jan"
 - WHEN "jan" returns to the pipeline view after navigating elsewhere
@@ -1164,7 +1130,6 @@ The system MUST remember per-user pipeline view preferences so that returning to
 - AND the board MUST display the filtered results
 
 #### Scenario: Preferences are per-user
-@e2e exclude user preference persistence; backend concern
 
 - GIVEN user "jan" prefers list view on "Enterprise Pipeline"
 - AND user "piet" prefers kanban view on "Sales Pipeline"
@@ -1179,7 +1144,6 @@ The system MUST remember per-user pipeline view preferences so that returning to
 The system MUST calculate and display weighted pipeline values to provide a realistic forecast of expected revenue. The weighted value multiplies each lead's value by its stage probability, giving a more accurate picture than raw totals. This is a standard feature in EspoCRM (opportunity reports), Krayin (pipeline dashboard), and all enterprise CRMs.
 
 #### Scenario: Weighted value in pipeline footer
-@e2e exclude V1 analytics; not yet implemented
 
 - GIVEN a Sales Pipeline with open leads:
   - "Deal A": EUR 100,000 in stage "Qualified" (probability 40%) -> weighted EUR 40,000
@@ -1192,7 +1156,6 @@ The system MUST calculate and display weighted pipeline values to provide a real
 - AND in list view, the same footer values MUST be shown
 
 #### Scenario: Weighted value per stage column
-@e2e exclude V1 analytics; not yet implemented
 
 - GIVEN the "Qualified" stage with 3 leads:
   - EUR 100,000 (prob 40%), EUR 50,000 (prob 40%), EUR 30,000 (prob 40%)
@@ -1201,7 +1164,6 @@ The system MUST calculate and display weighted pipeline values to provide a real
 - AND the header MAY additionally display the weighted total: "Weighted: EUR 72,000"
 
 #### Scenario: Weighted value on dashboard KPI
-@e2e exclude V1 analytics; not yet implemented
 
 - GIVEN the dashboard "Pipeline Value" widget
 - WHEN the dashboard loads
@@ -1211,7 +1173,6 @@ The system MUST calculate and display weighted pipeline values to provide a real
 - AND the weighted value MUST be clearly labeled to distinguish it from the raw total
 
 #### Scenario: Forecast by expected close date
-@e2e exclude Enterprise forecasting; not yet implemented
 
 - GIVEN leads with expected close dates in the current quarter
 - WHEN the admin views the sales forecast
@@ -1253,12 +1214,14 @@ SHALL have no `probability`. The default sales pipeline's totals label SHALL
 be the reporting currency.
 
 #### Scenario: A fresh install gets its default pipelines
+@e2e exclude covered by PipelineStageDataTest::testDefaultPipelinesSatisfyThePipelineSchema (phpunit): both default pipeline payloads type-check against the pipeline schema in lib/Settings/pipelinq_register.json, with no nulls.
 
 - GIVEN a fresh install with the pipeline schema configured
 - WHEN the default pipelines are created
 - THEN OpenRegister accepts the Sales Pipeline and the Service Requests pipeline
 
 #### Scenario: A pipeline without a totals property saves
+@e2e exclude covered by PipelineStageDataTest::testDefaultPipelinesSatisfyThePipelineSchema (phpunit): a mapping that leaves the totals property out validates against the shipped pipeline schema, and a null totals property fails the same test, so the pipeline is stored.
 
 - GIVEN an admin adds a mapping and leaves the totals property empty
 - WHEN they save the pipeline
@@ -1276,6 +1239,7 @@ fails. When a user is signed in, as in the setup action, the pipelines SHALL
 be written as that user.
 
 #### Scenario: A fresh install
+@e2e exclude covered by DefaultPipelineServiceTest::testRepairWithoutAUserWritesAsTheSystemAccount (phpunit): with nobody signed in both pipelines are saved while the system account is active, and the empty user is restored after.
 
 - GIVEN a fresh install where no user is signed in during the repair step
 - WHEN the repair step creates the default pipelines
@@ -1283,6 +1247,7 @@ be written as that user.
 - AND they were written as `pipelinq-system`
 
 #### Scenario: The setup action
+@e2e exclude covered by DefaultPipelineServiceTest::testASignedInUserWritesAsThemself (phpunit): with an admin signed in both pipelines are saved without switching the active user.
 
 - GIVEN an admin runs the setup action
 - WHEN the default pipelines are created
@@ -1374,13 +1339,13 @@ In the board look a stage heading MUST sit on a normal line with a 12px bold cou
 The repair step SHALL create the shipped default pipelines only when the register holds no pipeline at all, and SHALL NOT create them when it holds any pipeline, whatever its title. This narrows Default Pipelines [MVP]: "MUST NOT be recreated if it already exists" now reads "is not created while any pipeline exists".
 
 #### Scenario: A fresh install gets the defaults
-@e2e exclude repair-step behaviour; covered by DefaultPipelineServiceTest::testRepairWithoutAUserWritesAsTheSystemAccount
+@e2e exclude covered by DefaultPipelineServiceTest::testRepairWithoutAUserWritesAsTheSystemAccount (phpunit): an empty register (findAll returns nothing) gets both default pipelines saved.
 - **GIVEN** a register with no pipeline
 - **WHEN** the repair step runs
 - **THEN** the shipped default pipelines are created
 
 #### Scenario: Removed defaults stay removed
-@e2e exclude repair-step behaviour; covered by DefaultPipelineServiceTest::testARegisterWithItsOwnPipelinesGetsNoDefaults
+@e2e exclude covered by DefaultPipelineServiceTest::testARegisterWithItsOwnPipelinesGetsNoDefaults (phpunit): a register holding only Verkoop gets no saveObject call, and the check queries any pipeline, not one title.
 - **GIVEN** a register that holds Verkoop and no "Sales Pipeline"
 - **WHEN** the repair step runs again
 - **THEN** no pipeline is created
@@ -1390,25 +1355,25 @@ The repair step SHALL create the shipped default pipelines only when the registe
 `occ pipelinq:pipelines:remove-mocks` SHALL remove each known mock pipeline that no lead and no ticket is on. Known mocks are the mock register's pipelines and the register seed's default Sales pipeline (`pipelinq-default-sales-pipeline`) by slug, and the shipped defaults and demo seed's pipelines by exact title and description. The command SHALL count objects past RBAC and organisation scoping. It SHALL keep and report a mock that has objects on it, report a removal OpenRegister refuses, and report more than one default pipeline. With `--dry-run` it SHALL remove nothing.
 
 #### Scenario: Unused mocks go, the drawn pipelines stay
-@e2e exclude maintenance command; covered by MockPipelineCleanupServiceTest::testRemovesUnusedMocksAndKeepsTheSetsPipelines
+@e2e exclude covered by MockPipelineCleanupServiceTest::testRemovesUnusedMocksAndKeepsTheSetsPipelines (phpunit): shipped, demo and mock pipelines are deleted, the three drawn pipelines stay and Vragen en meldingen is the only default.
 - **GIVEN** the shipped, demo and mock pipelines with nothing on them, plus Verkoop, Vragen en meldingen and Evenementen en vergunningen
 - **WHEN** an admin runs `occ pipelinq:pipelines:remove-mocks`
 - **THEN** only Verkoop, Vragen en meldingen and Evenementen en vergunningen remain, and Vragen en meldingen is the only default
 
 #### Scenario: A mock in use is kept
-@e2e exclude maintenance command; covered by MockPipelineCleanupServiceTest::testKeepsAMockThatHasObjectsOnIt
+@e2e exclude covered by MockPipelineCleanupServiceTest::testKeepsAMockThatHasObjectsOnIt (phpunit): Sales Pipeline with a lead on it is not deleted and the report lists it with usedBy lead.
 - **GIVEN** "Sales Pipeline" with a lead on it
 - **WHEN** the command runs
 - **THEN** "Sales Pipeline" stays and the report names the lead objects on it
 
 #### Scenario: Somebody's own pipeline is never a mock
-@e2e exclude maintenance command; covered by MockPipelineCleanupServiceTest::testOnlyTheExactKnownPipelinesAreMocks
+@e2e exclude covered by MockPipelineCleanupServiceTest::testOnlyTheExactKnownPipelinesAreMocks (phpunit): isMock is false for a "Sales Pipeline" whose description differs from the shipped one.
 - **GIVEN** a pipeline titled "Sales Pipeline" with a description its owner wrote
 - **WHEN** the command runs
 - **THEN** it is left alone
 
 #### Scenario: The seeded Sales pipeline goes when unused
-@e2e exclude maintenance command; covered by MockPipelineCleanupServiceTest::testTheSeededDefaultSalesPipelineIsAMock
+@e2e exclude covered by MockPipelineCleanupServiceTest::testTheSeededDefaultSalesPipelineIsAMock and LeadStagePlacerTest::testLeadWithoutPipelineGoesOnTheDefaultLeadPipeline (phpunit): the unused seeded Sales pipeline is deleted and Verkoop is the only default left (a used one is kept), and a new lead without a pipeline is placed on the default lead pipeline at its first stage.
 - **GIVEN** the register seed's default "Sales" pipeline with nothing on it, and Verkoop marked default
 - **WHEN** the command runs
 - **THEN** "Sales" is removed, Verkoop is the only default left, and a new lead without a pipeline lands on Verkoop
@@ -1472,7 +1437,6 @@ See DESIGN-REFERENCES.md Section 3.7 for the admin settings wireframe showing:
 **Not yet implemented:**
 - **REQ-PIPE-005 (Stage Validation):** No client-side or server-side validation for: unique order within pipeline, at least one non-closed stage, isWon requires isClosed, probability range 0-100. (Validation relies on OpenRegister schema constraints only.)
 - **REQ-PIPE-009 (Add Entity from Stage Column):** No "+ Add" button within stage columns.
-- **REQ-PIPE-011 (Stage Probability Mapping):** No auto-population of lead probability from stage probability on drag-and-drop. Stage probability values exist on default pipelines but are not applied to leads.
 - **REQ-PIPE-012 (Pipeline Analytics):** Not implemented. No conversion rate calculations, no average time per stage analysis.
 - **REQ-PIPE-013 (Pipeline Funnel Visualization):** Not implemented. No funnel chart on dashboard.
 - **REQ-PIPE-014 (Stage Revenue Summary) - Pipeline-wide footer:** No footer showing total pipeline value or weighted pipeline value.
@@ -1491,6 +1455,7 @@ See DESIGN-REFERENCES.md Section 3.7 for the admin settings wireframe showing:
 - **List view footer:** No "Showing N items - Total value: EUR X - Weighted: EUR Y" footer in list view.
 
 **Partial implementations:**
+- **REQ-PIPE-011 (Stage Probability Mapping):** Implemented server-side (December 2026): a lead that enters a stage carrying a probability takes it on every write path (board drag, edit form, API), via `LeadStageProbabilityListener`; a stage without one leaves the lead's value. The audit line is OpenRegister's own change record, not the 'auto-set from stage' wording of Scenario 43.
 - Stage data model uses embedded arrays within pipeline objects (simpler) rather than separate OpenRegister objects (as some parts of this spec describe). The spec has an internal contradiction between the "embedded array" model in openregister-integration spec and the "separate OpenRegister objects" model here.
 
 ### Standards & References
@@ -1505,7 +1470,7 @@ See DESIGN-REFERENCES.md Section 3.7 for the admin settings wireframe showing:
 - **Key contradiction:** Stages as embedded arrays (openregister-integration spec) vs. stages as separate OpenRegister objects (this spec's REQ-PIPE-004). The implementation uses embedded arrays. This needs resolution.
 - **Missing:** No specification for pipeline permissions (who can create/edit/delete pipelines -- admins only? any user?). REQ-PIPE-023 now addresses this at V1 tier.
 - **Open questions:**
-  - Should the pipeline selector show entity type labels? (Spec says yes in Scenario 59, implementation does not currently.)
+  - Should the pipeline selector show entity type labels? Settled: yes (Scenario 59); the board's pipeline selector shows them since December 2026.
   - How should the "propertyMappings" approach (current implementation) relate to the "entityTypes" array (spec)? The implementation has evolved beyond the spec.
   - What happens when a lead is dragged to a closed stage (Won/Lost)? REQ-PIPE-027 now specifies win/loss tracking with reason prompts.
 
@@ -1519,3 +1484,40 @@ The pipeline board SHALL let a user drag a lead card from one stage column to an
 - WHEN a user drags its card to the Qualified column
 - THEN the lead's stage is saved as Qualified
 - AND the card is still in the Qualified column after a reload
+
+### Requirement: A link opens the board on the pipeline it names (REQ-PDL-001)
+
+The pipeline board SHALL read the `pipeline` query parameter of its address. The value SHALL match a pipeline's id first, then its slug: the object's own slug, or its title as a slug (lower case, accents dropped, other characters one hyphen). A match SHALL open the board on that pipeline instead of the one it opens with by itself. A value that matches nothing SHALL open the board as it opens by itself.
+
+#### Scenario: A link names the pipeline by its id
+
+- **GIVEN** the pipelines Sales Pipeline and Uitbreidingen bij klanten
+- **WHEN** a user opens `/pipeline?pipeline=<the id of Uitbreidingen bij klanten>`
+- **THEN** the board shows Uitbreidingen bij klanten
+
+#### Scenario: A link names the pipeline by its slug
+
+- **GIVEN** the pipeline Uitbreidingen bij klanten, created by an example set with an id no other app knows
+- **WHEN** a user follows the dashboard's link to `/pipeline?pipeline=uitbreidingen-bij-klanten`
+- **THEN** the board shows Uitbreidingen bij klanten
+
+#### Scenario: A link names no pipeline that exists
+
+- **WHEN** a user opens `/pipeline?pipeline=bestaat-niet`
+- **THEN** the board opens where the open leads are, as without the parameter
+
+### Requirement: A pipeline can carry a stable slug for links (REQ-PDL-002)
+
+A pipeline SHALL accept an optional `slug`: lower case letters, digits and hyphens. A link that names this slug SHALL open the board on that pipeline, also after its title changes. The Conduction example set SHALL give the pipeline Uitbreidingen bij klanten the slug `uitbreidingen-bij-klanten`, the value the Conduction dashboard's Mijn leads card links to.
+
+#### Scenario: The dashboard links to the example set's pipeline
+
+- **GIVEN** the Conduction example set is installed
+- **WHEN** a user clicks Pijplijn Uitbreidingen on the Mijn leads card, a link to `/apps/pipelinq/pipeline?pipeline=uitbreidingen-bij-klanten`
+- **THEN** the board shows Uitbreidingen bij klanten
+
+#### Scenario: The link survives a new title
+
+- **GIVEN** the pipeline with slug `uitbreidingen-bij-klanten` is renamed to Uitbreidingen 2027
+- **WHEN** a user opens `/pipeline?pipeline=uitbreidingen-bij-klanten`
+- **THEN** the board shows Uitbreidingen 2027

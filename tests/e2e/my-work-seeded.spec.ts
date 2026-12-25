@@ -51,8 +51,16 @@ interface Handler {
 	password: string
 }
 
-const MIRA: Handler = { id: `e2e-mw-mira-${RUN}`, displayName: `Mira Werkman ${RUN}`, password: `Mw-${RUN}-Mira-42!` }
-const RUUD: Handler = { id: `e2e-mw-ruud-${RUN}`, displayName: `Ruud Leeg ${RUN}`, password: `Mw-${RUN}-Ruud-42!` }
+const MIRA: Handler = {
+	id: `e2e-mw-mira-${RUN}`,
+	displayName: `Mira Werkman ${RUN}`,
+	password: `Mw-${RUN}-Mira-42!`,
+}
+const RUUD: Handler = {
+	id: `e2e-mw-ruud-${RUN}`,
+	displayName: `Ruud Leeg ${RUN}`,
+	password: `Mw-${RUN}-Ruud-42!`,
+}
 
 const TITLE = {
 	late: `Parkeervergunning verlopen ${RUN}`,
@@ -91,9 +99,16 @@ function at(days: number, time = '10:00'): string {
  * @param schema The pipelinq schema.
  * @param body The object.
  */
-async function make(key: string, schema: string, body: Record<string, unknown>): Promise<string> {
+async function make(
+	key: string,
+	schema: string,
+	body: Record<string, unknown>,
+): Promise<string> {
 	const res = await admin.post(`${OBJECTS}/${schema}`, { data: body })
-	expect(res.ok(), `creating ${key}: ${res.status()} ${await res.text()}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`creating ${key}: ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 	const id = (await res.json()).id as string
 	ids[key] = id
 	return id
@@ -107,8 +122,13 @@ async function make(key: string, schema: string, body: Record<string, unknown>):
  */
 async function walk(id: string, statuses: string[]): Promise<void> {
 	for (const status of statuses) {
-		const res = await admin.patch(`${OBJECTS}/ticket/${id}`, { data: { status } })
-		expect(res.ok(), `ticket ${id} to ${status}: ${res.status()} ${await res.text()}`).toBeTruthy()
+		const res = await admin.patch(`${OBJECTS}/ticket/${id}`, {
+			data: { status },
+		})
+		expect(
+			res.ok(),
+			`ticket ${id} to ${status}: ${res.status()} ${await res.text()}`,
+		).toBeTruthy()
 	}
 }
 
@@ -119,14 +139,23 @@ async function walk(id: string, statuses: string[]): Promise<void> {
  */
 async function provision(handler: Handler): Promise<void> {
 	const made = await admin.post('/ocs/v2.php/cloud/users', {
-		form: { userid: handler.id, password: handler.password, displayName: handler.displayName },
+		form: {
+			userid: handler.id,
+			password: handler.password,
+			displayName: handler.displayName,
+		},
 	})
 	expect(made.ok(), `creating ${handler.id}: ${made.status()}`).toBeTruthy()
 	// Handlers read and work tickets as members of the sales group; outside it
 	// their own assigned tickets are not readable and My work counts 0.
 	await admin.post('/ocs/v2.php/cloud/groups', { form: { groupid: GROUP } })
-	const joined = await admin.post(`/ocs/v2.php/cloud/users/${handler.id}/groups`, { form: { groupid: GROUP } })
-	expect(joined.ok(), `adding ${handler.id} to ${GROUP}: ${joined.status()}`).toBeTruthy()
+	const joined = await admin.post(`/ocs/v2.php/cloud/users/${handler.id}/groups`, {
+		form: { groupid: GROUP },
+	})
+	expect(
+		joined.ok(),
+		`adding ${handler.id} to ${GROUP}: ${joined.status()}`,
+	).toBeTruthy()
 }
 
 /**
@@ -136,17 +165,32 @@ async function provision(handler: Handler): Promise<void> {
  * @param handler Who signs in.
  * @param width The viewport width.
  */
-async function openMyWork(page: Page, handler: Handler, width = 1440): Promise<void> {
+async function openMyWork(
+	page: Page,
+	handler: Handler,
+	width = 1440,
+): Promise<void> {
 	await page.setViewportSize({ width, height: 1000 })
 	await login(page, handler.id, handler.password)
 	await page.goto('/index.php/apps/pipelinq/my-work')
-	await expect(page.getByRole('heading', { name: 'My work', level: 1 }).or(page.locator('h1').filter({ hasText: 'My work' })).first())
-		.toBeVisible({ timeout: 30_000 })
+	await expect(
+		page
+			.getByRole('heading', { name: 'My work', level: 1 })
+			.or(page.locator('h1').filter({ hasText: 'My work' }))
+			.first(),
+	).toBeVisible({ timeout: 30_000 })
 	// A new account gets the support dialog and then the tour, one after the
 	// other; each covers the page until it is closed.
 	for (let round = 0; round < 3; round++) {
-		const overlay = page.locator('.cn-support-dialog, [data-testid="cn-support-dialog"], .cn-walkthrough').first()
-		const shown = await overlay.waitFor({ timeout: 5_000 }).then(() => true).catch(() => false)
+		const overlay = page
+			.locator(
+				'.cn-support-dialog, [data-testid="cn-support-dialog"], .cn-walkthrough',
+			)
+			.first()
+		const shown = await overlay
+			.waitFor({ timeout: 5_000 })
+			.then(() => true)
+			.catch(() => false)
 		if (!shown) {
 			break
 		}
@@ -191,8 +235,13 @@ function row(scope: Locator, title: string): Locator {
  * @param label The tile's label.
  */
 async function tile(page: Page, label: string): Promise<string> {
-	const card = widget(page, 'my-week').getByTestId('cn-stats-block-grid-stat')
-		.filter({ has: page.locator('.cn-kpi-card__title-text', { hasText: new RegExp(`^${label}$`) }) })
+	const card = widget(page, 'my-week')
+		.getByTestId('cn-stats-block-grid-stat')
+		.filter({
+			has: page.locator('.cn-kpi-card__title-text', {
+				hasText: new RegExp(`^${label}$`),
+			}),
+		})
 	return (await card.innerText()).replace(/\s+/g, ' ').trim()
 }
 
@@ -216,31 +265,102 @@ test.beforeAll(async () => {
 		],
 	})
 
-	await make('late', 'ticket', { ticketType: 'request', title: TITLE.late, status: 'new', priority: 'high', assignee: MIRA.id, slaDeadline: at(-2), channel: 'email' })
-	await make('today', 'ticket', { ticketType: 'complaint', title: TITLE.today, status: 'new', priority: 'normal', assignee: MIRA.id, slaDeadline: at(0, '20:00'), channel: 'phone' })
-	await make('replied', 'ticket', { ticketType: 'request', title: TITLE.replied, status: 'new', priority: 'normal', assignee: MIRA.id, slaDeadline: at(4) })
+	await make('late', 'ticket', {
+		ticketType: 'request',
+		title: TITLE.late,
+		status: 'new',
+		priority: 'high',
+		assignee: MIRA.id,
+		slaDeadline: at(-2),
+		channel: 'email',
+	})
+	await make('today', 'ticket', {
+		ticketType: 'complaint',
+		title: TITLE.today,
+		status: 'new',
+		priority: 'normal',
+		assignee: MIRA.id,
+		slaDeadline: at(0, '20:00'),
+		channel: 'phone',
+	})
+	await make('replied', 'ticket', {
+		ticketType: 'request',
+		title: TITLE.replied,
+		status: 'new',
+		priority: 'normal',
+		assignee: MIRA.id,
+		slaDeadline: at(4),
+	})
 	await walk(ids.replied, ['awaiting_customer', 'in_progress'])
-	await make('noTerm', 'ticket', { ticketType: 'request', title: TITLE.noTerm, status: 'new', priority: 'normal', assignee: MIRA.id })
-	await make('waiting', 'ticket', { ticketType: 'request', title: TITLE.waiting, status: 'new', priority: 'normal', assignee: MIRA.id, slaDeadline: at(3) })
+	await make('noTerm', 'ticket', {
+		ticketType: 'request',
+		title: TITLE.noTerm,
+		status: 'new',
+		priority: 'normal',
+		assignee: MIRA.id,
+	})
+	await make('waiting', 'ticket', {
+		ticketType: 'request',
+		title: TITLE.waiting,
+		status: 'new',
+		priority: 'normal',
+		assignee: MIRA.id,
+		slaDeadline: at(3),
+	})
 	await walk(ids.waiting, ['awaiting_customer'])
-	await make('done', 'ticket', { ticketType: 'request', title: TITLE.done, status: 'new', priority: 'normal', assignee: MIRA.id, slaDeadline: at(1) })
+	await make('done', 'ticket', {
+		ticketType: 'request',
+		title: TITLE.done,
+		status: 'new',
+		priority: 'normal',
+		assignee: MIRA.id,
+		slaDeadline: at(1),
+	})
 	await walk(ids.done, ['in_progress', 'completed'])
-	await make('lead', 'lead', { title: TITLE.lead, assignee: MIRA.id, pipeline: pipelineId, stage: 'Voorstel', status: 'open', priority: 'urgent', value: 5000, expectedCloseDate: at(-1).slice(0, 10) })
-	await make('followUp', 'crmTask', { subject: TITLE.followUp, type: 'callbackRequest', assigneeUserId: MIRA.id, deadline: at(3, '09:00') })
+	await make('lead', 'lead', {
+		title: TITLE.lead,
+		assignee: MIRA.id,
+		pipeline: pipelineId,
+		stage: 'Voorstel',
+		status: 'open',
+		priority: 'urgent',
+		value: 5000,
+		expectedCloseDate: at(-1).slice(0, 10),
+	})
+	await make('followUp', 'crmTask', {
+		subject: TITLE.followUp,
+		type: 'callbackRequest',
+		assigneeUserId: MIRA.id,
+		deadline: at(3, '09:00'),
+	})
 
-	await make('ruud', 'ticket', { ticketType: 'request', title: TITLE.ruud, status: 'new', priority: 'normal', assignee: RUUD.id })
+	await make('ruud', 'ticket', {
+		ticketType: 'request',
+		title: TITLE.ruud,
+		status: 'new',
+		priority: 'normal',
+		assignee: RUUD.id,
+	})
 })
 
 test.afterAll(async () => {
 	if (admin === undefined) {
 		return
 	}
-	const schemaOf: Record<string, string> = { pipeline: 'pipeline', lead: 'lead', followUp: 'crmTask' }
+	const schemaOf: Record<string, string> = {
+		pipeline: 'pipeline',
+		lead: 'lead',
+		followUp: 'crmTask',
+	}
 	for (const [key, id] of Object.entries(ids).reverse()) {
-		await admin.delete(`${OBJECTS}/${schemaOf[key] ?? 'ticket'}/${id}`).catch(() => undefined)
+		await admin
+			.delete(`${OBJECTS}/${schemaOf[key] ?? 'ticket'}/${id}`)
+			.catch(() => undefined)
 	}
 	for (const handler of [MIRA, RUUD]) {
-		await admin.delete(`/ocs/v2.php/cloud/users/${handler.id}`).catch(() => undefined)
+		await admin
+			.delete(`/ocs/v2.php/cloud/users/${handler.id}`)
+			.catch(() => undefined)
 	}
 	await admin.dispose()
 })
@@ -249,10 +369,14 @@ test.afterAll(async () => {
  * @e2e my-work::the-term-is-today-or-has-passed
  * @e2e my-work::overdue-visual-treatment
  */
-test('a ticket whose term has passed stands in Answer today, two days overdue in the danger tone', async ({ page }) => {
+test('a ticket whose term has passed stands in Answer today, two days overdue in the danger tone', async ({
+	page,
+}) => {
 	await openMyWork(page, MIRA)
 	const answerToday = widget(page, 'my-answer-today')
-	await expect(answerToday.getByRole('heading', { name: 'Answer today' })).toBeVisible()
+	await expect(
+		answerToday.getByRole('heading', { name: 'Answer today' }),
+	).toBeVisible()
 	await expect(answerToday).toContainText('deadline is today or has passed')
 
 	const late = row(answerToday, TITLE.late)
@@ -262,13 +386,17 @@ test('a ticket whose term has passed stands in Answer today, two days overdue in
 	await expect(due).toHaveClass(/cn-record-list__due--danger/)
 	// The other groups do not carry it.
 	await expect(row(widget(page, 'my-waiting-on-me'), TITLE.late)).toHaveCount(0)
-	await expect(row(widget(page, 'my-waiting-on-customer'), TITLE.late)).toHaveCount(0)
+	await expect(
+		row(widget(page, 'my-waiting-on-customer'), TITLE.late),
+	).toHaveCount(0)
 })
 
 /**
  * @e2e my-work::due-today-is-not-overdue
  */
-test('a ticket due today stands in Answer today without "overdue"', async ({ page }) => {
+test('a ticket due today stands in Answer today without "overdue"', async ({
+	page,
+}) => {
 	await openMyWork(page, MIRA)
 	const today = row(widget(page, 'my-answer-today'), TITLE.today)
 	await expect(today).toHaveCount(1)
@@ -281,10 +409,14 @@ test('a ticket due today stands in Answer today without "overdue"', async ({ pag
 /**
  * @e2e my-work::the-customer-has-to-act
  */
-test('a ticket waiting on the customer stands in Waiting on the customer', async ({ page }) => {
+test('a ticket waiting on the customer stands in Waiting on the customer', async ({
+	page,
+}) => {
 	await openMyWork(page, MIRA)
 	const group = widget(page, 'my-waiting-on-customer')
-	await expect(group.getByRole('heading', { name: 'Waiting on the customer' })).toBeVisible()
+	await expect(
+		group.getByRole('heading', { name: 'Waiting on the customer' }),
+	).toBeVisible()
 	await expect(group).toContainText('nothing to do until they reply')
 	await expect(row(group, TITLE.waiting)).toHaveCount(1)
 	await expect(row(widget(page, 'my-answer-today'), TITLE.waiting)).toHaveCount(0)
@@ -296,7 +428,9 @@ test('a ticket waiting on the customer stands in Waiting on the customer', async
  * @e2e my-work::an-item-without-a-term
  * @e2e my-work::items-without-due-date-positioning
  */
-test('a ticket the customer answered and a ticket without a term stand in Waiting on me', async ({ page }) => {
+test('a ticket the customer answered and a ticket without a term stand in Waiting on me', async ({
+	page,
+}) => {
 	await openMyWork(page, MIRA)
 	const group = widget(page, 'my-waiting-on-me')
 	await expect(group.getByRole('heading', { name: 'Waiting on me' })).toBeVisible()
@@ -307,19 +441,25 @@ test('a ticket the customer answered and a ticket without a term stand in Waitin
 	await expect(noTerm).toHaveCount(1)
 	await expect(noTerm.getByTestId('cn-record-list-due')).toHaveText('No due date')
 	await expect(row(widget(page, 'my-answer-today'), TITLE.noTerm)).toHaveCount(0)
-	await expect(row(widget(page, 'my-waiting-on-customer'), TITLE.replied)).toHaveCount(0)
+	await expect(
+		row(widget(page, 'my-waiting-on-customer'), TITLE.replied),
+	).toHaveCount(0)
 })
 
 /**
  * @e2e my-work::a-lead-and-a-follow-up-stand-in-the-lists-with-the-tickets
  */
-test('a lead closing yesterday stands with the tickets in Answer today, the follow-up in Waiting on me', async ({ page }) => {
+test('a lead closing yesterday stands with the tickets in Answer today, the follow-up in Waiting on me', async ({
+	page,
+}) => {
 	await openMyWork(page, MIRA)
 	const answerToday = widget(page, 'my-answer-today')
 	const lead = row(answerToday, TITLE.lead)
 	await expect(lead).toHaveCount(1)
 	await expect(lead.locator('.cn-status-badge')).toHaveText('Lead')
-	await expect(row(answerToday, TITLE.late).locator('.cn-status-badge')).toHaveText('Request')
+	await expect(
+		row(answerToday, TITLE.late).locator('.cn-status-badge'),
+	).toHaveText('Request')
 
 	const followUp = row(widget(page, 'my-waiting-on-me'), TITLE.followUp)
 	await expect(followUp).toHaveCount(1)
@@ -329,7 +469,9 @@ test('a lead closing yesterday stands with the tickets in Answer today, the foll
 /**
  * @e2e my-work::the-phone-groups-by-due
  */
-test('at 375px one list groups the items by due: Overdue, then This week', async ({ page }) => {
+test('at 375px one list groups the items by due: Overdue, then This week', async ({
+	page,
+}) => {
 	await openMyWork(page, MIRA, 375)
 	const list = widget(page, 'my-items-phone')
 	await expect(list).toBeVisible()
@@ -346,7 +488,10 @@ test('at 375px one list groups the items by due: Overdue, then This week', async
 		expect(where, `${late} under Overdue`).toBeGreaterThan(overdue)
 		expect(where, `${late} before This week`).toBeLessThan(thisWeek)
 	}
-	expect(text.indexOf(TITLE.followUp), 'the follow-up under This week').toBeGreaterThan(thisWeek)
+	expect(
+		text.indexOf(TITLE.followUp),
+		'the follow-up under This week',
+	).toBeGreaterThan(thisWeek)
 })
 
 /**
@@ -356,15 +501,21 @@ test('at 375px one list groups the items by due: Overdue, then This week', async
  * but drawn like an open one, and the scenario asks for it to stand out
  * (muted or with a completed badge). See the run log.
  */
-test('a completed ticket is left out until Show completed is switched on', async ({ page }) => {
+test('a completed ticket is left out until Show completed is switched on', async ({
+	page,
+}) => {
 	await openMyWork(page, MIRA)
 	await expect(row(widget(page, 'my-waiting-on-me'), TITLE.noTerm)).toHaveCount(1)
 	await expect(page.getByText(TITLE.done)).toHaveCount(0)
 
 	await page.getByText('Show completed', { exact: true }).click()
 	await expect(page).toHaveURL(/done=/)
-	await expect(page.locator('[data-cn-widget-id^="my-"]').getByTestId('cn-record-list-item').filter({ hasText: TITLE.done }))
-		.toHaveCount(1, { timeout: 15_000 })
+	await expect(
+		page
+			.locator('[data-cn-widget-id^="my-"]')
+			.getByTestId('cn-record-list-item')
+			.filter({ hasText: TITLE.done }),
+	).toHaveCount(1, { timeout: 15_000 })
 })
 
 /**
@@ -373,11 +524,43 @@ test('a completed ticket is left out until Show completed is switched on', async
 test('the header and the type chips count the open work', async ({ page }) => {
 	await openMyWork(page, MIRA)
 	// Five open tickets (the completed one is not counted), one lead, one follow-up.
-	await expect(page.getByText(/seven items are with you: five tickets, one lead and one follow-up/)).toBeVisible()
+	await expect(
+		page.getByText(
+			/seven items are with you: five tickets, one lead and one follow-up/,
+		),
+	).toBeVisible()
 	const chips = lens(page)
-	for (const [label, count] of [['All', '7'], ['Tickets', '5'], ['Leads', '1'], ['Follow-ups', '1']]) {
-		await expect(chips.getByRole('radio', { name: `${label} ${count}`, exact: true })).toHaveCount(1)
+	for (const [label, count] of [
+		['All', '7'],
+		['Tickets', '5'],
+		['Leads', '1'],
+		['Follow-ups', '1'],
+	]) {
+		await expect(
+			chips.getByRole('radio', { name: `${label} ${count}`, exact: true }),
+		).toHaveCount(1)
 	}
+})
+
+/**
+ * @e2e my-work::an-assigned-complaint-shows-up
+ */
+test('a complaint and a request of the handler both stand under Tickets, each with its own type badge', async ({
+	page,
+}) => {
+	await openMyWork(page, MIRA)
+	await lens(page).getByRole('radio', { name: 'Tickets 5', exact: true }).click()
+	await expect(page).toHaveURL(/lens=/)
+
+	const today = widget(page, 'my-answer-today')
+	const complaint = row(today, TITLE.today)
+	const req = row(today, TITLE.late)
+	await expect(complaint).toHaveCount(1, { timeout: 15_000 })
+	await expect(req).toHaveCount(1)
+	await expect(complaint.locator('.cn-status-badge')).toHaveText('Complaint')
+	await expect(req.locator('.cn-status-badge')).toHaveText('Request')
+	// The Tickets lens leaves the lead of the same group out.
+	await expect(row(today, TITLE.lead)).toHaveCount(0)
 })
 
 /**
@@ -385,14 +568,20 @@ test('the header and the type chips count the open work', async ({ page }) => {
  */
 test('a row opens its ticket or lead', async ({ page }) => {
 	await openMyWork(page, MIRA)
-	await row(widget(page, 'my-waiting-on-me'), TITLE.noTerm).getByRole('link').click()
+	await row(widget(page, 'my-waiting-on-me'), TITLE.noTerm)
+		.getByRole('link')
+		.click()
 	await expect(page).toHaveURL(new RegExp(`/tickets/${ids.noTerm}`))
-	await expect(page.getByText(TITLE.noTerm).locator('visible=true').first()).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.getByText(TITLE.noTerm).locator('visible=true').first(),
+	).toBeVisible({ timeout: 30_000 })
 
 	await page.goBack()
 	await row(widget(page, 'my-answer-today'), TITLE.lead).getByRole('link').click()
 	await expect(page).toHaveURL(new RegExp(`/leads/${ids.lead}`))
-	await expect(page.getByText(TITLE.lead).locator('visible=true').first()).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.getByText(TITLE.lead).locator('visible=true').first(),
+	).toBeVisible({ timeout: 30_000 })
 })
 
 /**
@@ -421,12 +610,18 @@ test('the Leads filter on a workload without leads says so', async ({ page }) =>
 /**
  * @e2e my-work::a-week-with-nothing-answered-yet
  */
-test('a week with nothing answered reads 0 answered and a dash for the answer time', async ({ page }) => {
+test('a week with nothing answered reads 0 answered and a dash for the answer time', async ({
+	page,
+}) => {
 	await openMyWork(page, RUUD)
 	const week = widget(page, 'my-week')
-	await expect(week.getByRole('heading', { name: 'Your week so far' })).toBeVisible()
+	await expect(
+		week.getByRole('heading', { name: 'Your week so far' }),
+	).toBeVisible()
 	expect(await tile(page, 'Answered')).toMatch(/^Answered 0\b/)
-	expect(await tile(page, 'Average answer time')).toMatch(/^Average answer time –/)
+	expect(await tile(page, 'Average answer time')).toMatch(
+		/^Average answer time [-–] /,
+	)
 	expect(await tile(page, 'Average answer time')).not.toMatch(/0 days/)
 	await expect(week.getByTestId('cn-stats-block-grid-stat')).toHaveCount(4)
 	await expect(week.locator('[class*="error"], [class*="danger"]')).toHaveCount(0)
@@ -435,17 +630,24 @@ test('a week with nothing answered reads 0 answered and a dash for the answer ti
 /**
  * @e2e my-work::a-filter-does-not-change-the-week
  */
-test('the type filter narrows the list and leaves the week tiles as they were', async ({ page }) => {
+test('the type filter narrows the list and leaves the week tiles as they were', async ({
+	page,
+}) => {
 	await openMyWork(page, MIRA)
-	const labels = ['Answered', 'Within the deadline', 'Average answer time', 'Converted to a case']
+	const labels = [
+		'Answered',
+		'Within the deadline',
+		'Average answer time',
+		'Converted to a case',
+	]
 	await expect(widget(page, 'my-week')).toContainText('Answered')
-	const before = await Promise.all(labels.map(label => tile(page, label)))
+	const before = await Promise.all(labels.map((label) => tile(page, label)))
 
 	await lens(page).getByText('Leads', { exact: true }).click()
 	await expect(page).toHaveURL(/lens=leads/)
 	await expect(row(widget(page, 'my-leads'), TITLE.lead)).toHaveCount(1)
 	await expect(widget(page, 'my-waiting-on-me')).toHaveCount(0)
 
-	const after = await Promise.all(labels.map(label => tile(page, label)))
+	const after = await Promise.all(labels.map((label) => tile(page, label)))
 	expect(after).toEqual(before)
 })

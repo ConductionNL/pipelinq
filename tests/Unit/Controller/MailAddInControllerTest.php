@@ -22,7 +22,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
+use OCA\Pipelinq\Controller\MailAddInCallerGate;
 use OCA\Pipelinq\Controller\MailAddInController;
+use OCA\Pipelinq\Controller\MailAddInPageController;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\MailAddIn\AddInManifest;
 use OCA\Pipelinq\Service\MailAddIn\OpenMailService;
@@ -53,6 +55,8 @@ use RuntimeException;
  * by another site cannot. A call on a browser session alone must do nothing.
  *
  * @covers \OCA\Pipelinq\Controller\MailAddInController
+ * @covers \OCA\Pipelinq\Controller\MailAddInCallerGate
+ * @covers \OCA\Pipelinq\Controller\MailAddInPageController
  *
  * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md
  */
@@ -61,6 +65,7 @@ class MailAddInControllerTest extends TestCase {
 	private ObjectOwnerAccessPolicy&MockObject $policy;
 	private AddInManifest&MockObject $addIn;
 	private IInitialState&MockObject $initialState;
+	private MailAddInPageController $pages;
 
 	/**
 	 * Build the controller.
@@ -102,17 +107,25 @@ class MailAddInControllerTest extends TestCase {
 			static fn (string $route): string => 'https://cloud.example.nl/route/' . $route
 		);
 
+		$this->pages = new MailAddInPageController(request: $request, addIn: $this->addIn, initialState: $this->initialState, urls: $urls);
+
 		return new MailAddInController(
 			$request,
-			$session,
+			new MailAddInCallerGate(request: $request, userSession: $session, policy: $this->policy),
 			$this->openMail,
-			$this->policy,
-			new NullLogger(),
-			$this->addIn,
-			$this->initialState,
-			$urls
+			new NullLogger()
 		);
 	}//end controller()
+
+	/**
+	 * Build the public-page controller (manifest and pane), with the same mocks.
+	 *
+	 * @return MailAddInPageController
+	 */
+	private function pageController(): MailAddInPageController {
+		$this->controller(authorization: '', signedIn: false);
+		return $this->pages;
+	}//end pageController()
 
 	/**
 	 * Every action is open to a signed-in user and skips the CSRF token, as
@@ -255,7 +268,7 @@ class MailAddInControllerTest extends TestCase {
 	 */
 	public function testTheManifestAndThePaneArePublic(): void {
 		foreach (['manifest', 'taskpane'] as $action) {
-			$method = new ReflectionMethod(MailAddInController::class, $action);
+			$method = new ReflectionMethod(MailAddInPageController::class, $action);
 			$this->assertCount(1, $method->getAttributes(PublicPage::class), $action);
 			$this->assertCount(1, $method->getAttributes(NoCSRFRequired::class), $action);
 		}
@@ -267,7 +280,7 @@ class MailAddInControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheManifestIsServedAsXml(): void {
-		$controller = $this->controller(authorization: '', signedIn: false);
+		$controller = $this->pageController();
 		$this->addIn->method('xml')->willReturn('<OfficeApp/>');
 		$this->openMail->expects($this->never())->method($this->anything());
 
@@ -289,7 +302,7 @@ class MailAddInControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePaneIsFramedByOutlookOnly(): void {
-		$controller = $this->controller(authorization: '', signedIn: false);
+		$controller = $this->pageController();
 		$this->initialState->expects($this->once())->method('provideInitialState')->with(
 			'mail-add-in',
 			[

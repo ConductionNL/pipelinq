@@ -32,7 +32,8 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The service-resource counts read the requested services from the query.
+ * The service-resource counts read the requested services from the query, and one
+ * service lists its matching resources for privileged colleagues only.
  *
  * @covers \OCA\Pipelinq\Controller\AppointmentEligibilityController
  */
@@ -94,4 +95,47 @@ class AppointmentEligibilityControllerTest extends TestCase {
 
 		$this->assertSame(expected: ['counts' => []], actual: $response->getData());
 	}//end testWithoutServicesEveryServiceIsCounted()
+
+	/**
+	 * A privileged colleague gets the resources the service matches for the id in the path.
+	 *
+	 * @return void
+	 */
+	public function testAPrivilegedColleagueGetsTheResourcesOfOneService(): void {
+		$eligibility = $this->createMock(originalClassName: EligibilityServiceInterface::class);
+		$eligibility->expects($this->once())->method('getMatchingResources')
+			->with(serviceId: 'svc-1')->willReturn([['id' => 'res-1']]);
+
+		$response = $this->controller(eligibility: $eligibility, services: '')->eligibleResources(id: 'svc-1');
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['resources' => [['id' => 'res-1']]], actual: $response->getData());
+	}//end testAPrivilegedColleagueGetsTheResourcesOfOneService()
+
+	/**
+	 * A colleague who is not privileged is refused and the service is not asked.
+	 *
+	 * @return void
+	 */
+	public function testAColleagueWithoutPrivilegeIsRefusedTheResourcesOfOneService(): void {
+		$eligibility = $this->createMock(originalClassName: EligibilityServiceInterface::class);
+		$eligibility->expects($this->never())->method('getMatchingResources');
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('outsider');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$policy = $this->createMock(originalClassName: ObjectOwnerAccessPolicy::class);
+		$policy->method('isPrivileged')->willReturn(false);
+		$controller = new AppointmentEligibilityController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			eligibility: $eligibility,
+			userSession: $session,
+			accessPolicy: $policy,
+			l10n: $this->createMock(originalClassName: IL10N::class),
+		);
+
+		$response = $controller->eligibleResources(id: 'svc-1');
+
+		$this->assertSame(expected: 403, actual: $response->getStatus());
+	}//end testAColleagueWithoutPrivilegeIsRefusedTheResourcesOfOneService()
 }//end class

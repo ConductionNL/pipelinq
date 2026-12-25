@@ -134,6 +134,67 @@ class EncryptionServiceCoverageTest extends TestCase {
 	}//end testAFailingVaultFallsBackToDerivedKeys()
 
 	/**
+	 * Vault decryption keys are tried only when they are a list of full-length keys; a short key is never tried.
+	 *
+	 * @return void
+	 */
+	public function testOnlyFullLengthVaultDecryptionKeysAreTried(): void {
+		$key    = str_pad('short', 32, "\0");
+		$writer = $this->service();
+		$writer->setVaultProvider(
+			new class ($key) {
+				/**
+				 * @param string $key The key handed out.
+				 */
+				public function __construct(private string $key) {
+				}
+
+				/**
+				 * The encryption key.
+				 *
+				 * @param string $tenantId The tenant.
+				 *
+				 * @return string The key.
+				 */
+				public function getEncryptionKey(string $tenantId): string {
+					return $this->key;
+				}
+			}
+		);
+		$cipher = $writer->encrypt(plaintext: 'BSN 123456782', tenantId: 't1');
+
+		$vault = new class {
+			/**
+			 * The keys handed out.
+			 *
+			 * @var mixed
+			 */
+			public mixed $keys = [];
+
+			/**
+			 * The decryption keys.
+			 *
+			 * @param string $tenantId The tenant.
+			 *
+			 * @return mixed The keys.
+			 */
+			public function getDecryptionKeys(string $tenantId): mixed {
+				return $this->keys;
+			}
+		};
+		$reader = $this->service();
+		$reader->setVaultProvider($vault);
+
+		$vault->keys = ['too-short', $key];
+		$this->assertSame('BSN 123456782', $reader->decrypt(ciphertext: $cipher, tenantId: 't1'));
+
+		// openssl pads a short key with NUL bytes, so trying `short` would decrypt.
+		$vault->keys = ['short'];
+		$this->expectException(RuntimeException::class);
+		$reader->decrypt(ciphertext: $cipher, tenantId: 't1');
+	}//end testOnlyFullLengthVaultDecryptionKeysAreTried()
+
+	/**
 	 * A vault HMAC key is used as is; an empty one falls back to the derived key.
 	 *
 	 * @return void

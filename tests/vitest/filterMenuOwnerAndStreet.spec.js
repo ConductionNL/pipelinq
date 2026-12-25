@@ -24,7 +24,11 @@ const en = read('l10n/source/en.json').translations
 const nl = read('l10n/source/nl.json').translations
 
 const page = (pages, id) => pages.find((p) => p.id === id)
-const ownerEntry = { key: 'ownerId', label: 'Owner', referenceType: 'nextcloud-user' }
+const ownerEntry = {
+	key: 'ownerId',
+	label: 'Owner',
+	referenceType: 'nextcloud-user',
+}
 
 describe('PqContracts owner filter', () => {
 	const list = page(contracts.pages, 'Contracts')
@@ -51,7 +55,9 @@ describe('PqFlows owner filter', () => {
 	it('draws a Filter button with the owner by display name', () => {
 		expect(flows.config.entitySource).toBe('flows')
 		expect(flows.config.filterMenu).toBe(true)
-		expect(flows.config.filterMenuFields).toEqual([{ ...ownerEntry, key: 'owner' }])
+		expect(flows.config.filterMenuFields).toEqual([
+			{ ...ownerEntry, key: 'owner' },
+		])
 	})
 
 	it('names the owner chip "Owner", not the raw key', () => {
@@ -60,11 +66,17 @@ describe('PqFlows owner filter', () => {
 })
 
 describe('PqEvent registrations chip', () => {
-	const detail = events.pages.find((p) => (p.config?.widgets || []).some((w) => w.id === 'event-registrations'))
-	const registrations = detail.config.widgets.find((w) => w.id === 'event-registrations')
+	const detail = events.pages.find((p) =>
+		(p.config?.widgets || []).some((w) => w.id === 'event-registrations'),
+	)
+	const registrations = detail.config.widgets.find(
+		(w) => w.id === 'event-registrations',
+	)
 
 	it('names the address filter "Street"', () => {
-		expect(registrations.content.filterLabels).toEqual({ address: { label: 'Street' } })
+		expect(registrations.content.filterLabels).toEqual({
+			address: { label: 'Street' },
+		})
 	})
 })
 

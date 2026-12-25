@@ -38,6 +38,7 @@ use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaSweepSourceInterface;
 use OCA\Pipelinq\Service\Sla\SlaSweepRun;
 use OCA\Pipelinq\Service\Sla\SlaSweepSurface;
+use OCA\Pipelinq\Repair\Support\ResolvesObjectService;
 use OCA\Pipelinq\Repair\Support\SystemRunner;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -58,6 +59,7 @@ use Throwable;
  * @spec openspec/specs/sla-engine-and-escalation/spec.md
  */
 class InitSlaStatus implements IRepairStep {
+	use ResolvesObjectService;
 	use SystemRunner;
 
 	private const BATCH_SIZE = 250;
@@ -105,10 +107,8 @@ class InitSlaStatus implements IRepairStep {
 			return;
 		}
 
-		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		} catch (Throwable $e) {
-			$output->warning('InitSlaStatus: OpenRegister ObjectService unavailable, skipping (' . $e->getMessage() . ')');
+		$objectService = $this->objectServiceFor(output: $output);
+		if ($objectService === null) {
 			return;
 		}
 

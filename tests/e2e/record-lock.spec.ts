@@ -6,10 +6,10 @@
  * (platform-record-lock tasks 2.1 to 2.4, 3.2).
  *
  *   @e2e platform-record-lock::a-sales-manager-locks-a-won-lead
- *   @e2e platform-record-lock::an-open-ticket-cannot-be-locked
+ *   @e2e record-locking::an-open-ticket-cannot-be-locked
  *   @e2e platform-record-lock::an-edit-to-a-locked-client-is-refused
  *   @e2e platform-record-lock::a-team-lead-unlocks-a-client-to-correct-an-address
- *   @e2e platform-record-lock::a-deleted-locked-client-stays
+ *   @e2e record-locking::a-deleted-locked-client-stays
  *
  * Lock is the `lock-record` header action (POST .../freeze through
  * OpenRegister, with a confirm), Unlock the `unlock-record` one (DELETE on the
@@ -226,7 +226,11 @@ test.describe('Lock and unlock a record', () => {
 		await expect(form).toBeVisible()
 		await form.locator('[data-cn-field="phone"] input').fill(NEW_PHONE)
 		// The dialog's footer sits outside the form body cn-form-dialog marks.
-		await page.getByRole('dialog').filter({ has: form }).getByRole('button', { name: 'Save', exact: true }).click()
+		await page
+			.getByRole('dialog')
+			.filter({ has: form })
+			.getByRole('button', { name: 'Save', exact: true })
+			.click()
 		await expect(form).toBeHidden({ timeout: 20_000 })
 		expect((await read('client', clientId)).phone).toBe(NEW_PHONE)
 	})
@@ -322,7 +326,11 @@ test.describe('Lock and unlock a record', () => {
 			.fill(`${oldTitle} changed`)
 		// The dialog's footer sits outside the form body cn-form-dialog marks.
 		// The ticket's edit form names its button "Save changes" (the client's reads "Save").
-		await page.getByRole('dialog').filter({ has: form }).getByRole('button', { name: /^Save( changes)?$/ }).click()
+		await page
+			.getByRole('dialog')
+			.filter({ has: form })
+			.getByRole('button', { name: /^Save( changes)?$/ })
+			.click()
 
 		// A refused save lands in CnFormDialog's result phase (setResult with
 		// the error), whose error note carries no test id; a validation refusal
@@ -349,7 +357,11 @@ test.describe('Lock and unlock a record', () => {
 		// OpenRegister refuses the delete of a frozen object
 		// (FrozenObjectDeleteGuardListener on ObjectDeletingEvent).
 		const name = `E2E-PRL-${RUN} locked client to delete`
-		const clientId = await seed('client', { name, type: 'organization', contactsUid: `e2e-prl-${RUN}-${Date.now()}` })
+		const clientId = await seed('client', {
+			name,
+			type: 'organization',
+			contactsUid: `e2e-prl-${RUN}-${Date.now()}`,
+		})
 		const locked = await api.post(`${OBJECTS}/client/${clientId}/freeze`)
 		expect(locked.ok()).toBeTruthy()
 
@@ -363,11 +375,15 @@ test.describe('Lock and unlock a record', () => {
 		await page.getByRole('menuitem', { name: 'Delete' }).click()
 		// The row's Delete opens CnDeleteDialog (cn-delete-dialog-confirm).
 		await page
-			.locator('[data-testid="cn-delete-dialog-confirm"], [data-testid="cn-confirm-dialog-confirm"]')
+			.locator(
+				'[data-testid="cn-delete-dialog-confirm"], [data-testid="cn-confirm-dialog-confirm"]',
+			)
 			.first()
 			.click()
 
-		await expect(page.getByText(/Unlock it before deleting it/i).first()).toBeVisible({
+		await expect(
+			page.getByText(/Unlock it before deleting it/i).first(),
+		).toBeVisible({
 			timeout: 20_000,
 		})
 		await page.reload()

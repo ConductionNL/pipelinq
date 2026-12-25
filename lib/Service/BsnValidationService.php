@@ -81,7 +81,8 @@ class BsnValidationService {
 		}
 
 		$modulo = self::elevenTestModulo(bsnInput: $bsnInput);
-		$isValid = ($modulo === 0);
+		// An all-zero BSN has a zero weighted sum, so the 11-proef alone would accept it.
+		$isValid = ($modulo === 0 && ltrim($bsnInput, '0') !== '');
 
 		$errorCode = null;
 		$errorMessage = null;

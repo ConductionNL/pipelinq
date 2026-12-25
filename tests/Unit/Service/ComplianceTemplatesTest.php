@@ -338,6 +338,9 @@ class ComplianceTemplatesTest extends TestCase {
 		$this->assertSame('Welcome', $object['name']);
 		$this->assertSame('email', $object['channel']);
 		$this->assertSame('', $object['bodyText']);
+		$this->assertSame('Hi', $object['subject']);
+		$this->assertSame('Street 1, Town', $object['footerOverride']);
+		$this->assertSame(['senderName' => '', 'senderEmail' => '', 'replyTo' => ''], array_intersect_key($object, array_flip(['senderName', 'senderEmail', 'replyTo'])));
 		$this->assertSame(['a-1', 'a-2', '7'], $object['articleIds']);
 		$this->assertSame('blocks', $object['editorMode']);
 		$this->assertSame([['type' => 'text']], $object['blocks']);

@@ -29,6 +29,7 @@ use OCA\Pipelinq\Kernel\Contracts\EventEmailServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\EventRegistrationServiceInterface;
 use OCA\Pipelinq\Listener\DeferredHandlers;
 use OCA\Pipelinq\Listener\EventCancelledListener;
+use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -68,8 +69,12 @@ class EventCancelledListenerTest extends TestCase {
 		$this->deferral = new RecordingDeferralService();
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->listener = new EventCancelledListener(
-			registrations: $this->registrations,
-			mails: $this->mails,
+			container: new FakeContainer(
+				services: [
+					EventRegistrationServiceInterface::class => $this->registrations,
+					EventEmailServiceInterface::class => $this->mails,
+				]
+			),
 			appConfig: $appConfig,
 			deferral: $this->deferral,
 			logger: $this->logger,

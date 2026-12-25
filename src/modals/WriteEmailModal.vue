@@ -45,19 +45,16 @@
 			</p>
 		</div>
 		<template #actions>
-				<NcButton @click="$emit('close')">
-					{{ t('pipelinq', 'Cancel') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					data-testid="write-email-open"
-					@click="open">
-					{{
-						mailEnabled
-							? t('pipelinq', 'Open in Mail')
-							: t('pipelinq', 'Open in your mail program')
-					}}
-				</NcButton>
+			<NcButton @click="$emit('close')">
+				{{ t('pipelinq', 'Cancel') }}
+			</NcButton>
+			<NcButton variant="primary" data-testid="write-email-open" @click="open">
+				{{
+					mailEnabled
+						? t('pipelinq', 'Open in Mail')
+						: t('pipelinq', 'Open in your mail program')
+				}}
+			</NcButton>
 		</template>
 	</CnDialog>
 </template>

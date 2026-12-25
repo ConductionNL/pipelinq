@@ -47,6 +47,13 @@ class WebFormFinder implements WebFormFinderInterface {
 	public const PUBLISHED = 'published';
 
 	/**
+	 * The app config key that holds the webForm schema id.
+	 *
+	 * @var string
+	 */
+	public const SCHEMA_KEY = 'webForm_schema';
+
+	/**
 	 * Most forms read for one lookup: two published forms on one key is a conflict, not a list.
 	 *
 	 * @var int
@@ -218,7 +225,7 @@ class WebFormFinder implements WebFormFinderInterface {
 	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 */
 	public function schemaId(): string {
-		return $this->appConfig->getValueString(AppIdentity::APP_ID, 'webForm_schema', '');
+		return $this->appConfig->getValueString(AppIdentity::APP_ID, self::SCHEMA_KEY, '');
 
 	}//end schemaId()
 

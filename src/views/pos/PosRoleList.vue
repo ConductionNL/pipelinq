@@ -19,7 +19,11 @@
 					<th scope="col">{{ t('pipelinq', 'May refund') }}</th>
 					<th scope="col">{{ t('pipelinq', 'May open the drawer') }}</th>
 					<th scope="col">{{ t('pipelinq', 'Maximum discount') }}</th>
-					<th scope="col"><span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span></th>
+					<th scope="col">
+						<span class="hidden-visually">{{
+							t('pipelinq', 'Actions')
+						}}</span>
+					</th>
 				</tr>
 			</thead>
 			<tbody>

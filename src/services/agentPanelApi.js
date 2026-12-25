@@ -13,7 +13,10 @@ import { generateUrl } from '@nextcloud/router'
  */
 export async function agentPanel(callId = null) {
 	const params = callId ? { callId } : {}
-	const { data } = await axios.get(generateUrl('/apps/pipelinq/api/kcc/agent-panel'), { params })
+	const { data } = await axios.get(
+		generateUrl('/apps/pipelinq/api/kcc/agent-panel'),
+		{ params },
+	)
 	return data
 }
 
@@ -34,49 +37,75 @@ export function panelItems(call) {
 	if (!call || typeof call !== 'object') {
 		return []
 	}
-	const items = []
-	for (const match of Array.isArray(call.inPipelinq) ? call.inPipelinq : []) {
-		for (const ticket of Array.isArray(match.openTickets) ? match.openTickets : []) {
-			if (!ticket || !ticket.id) {
-				continue
-			}
-			items.push({
-				key: `ticket:${ticket.id}`,
-				kind: 'ticket',
-				title: ticket.title || ticket.id,
-				source: 'pipelinq',
-				to: { name: 'TicketDetail', params: { id: ticket.id } },
-				href: '',
-			})
-		}
-	}
-	for (const openCase of Array.isArray(call.openCases) ? call.openCases : []) {
-		if (!openCase || !openCase.reference) {
-			continue
-		}
-		items.push({
+	return [...ticketItems(call), ...caseItems(call), ...elsewhereItems(call)]
+}
+
+/**
+ * A list field of the panel's answer, or [] when it is missing or not a list.
+ *
+ * @param {Array|null|undefined} value The field.
+ * @return {Array} The list.
+ */
+function listOf(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * The open tickets of the caller's pipelinq records, as panel items.
+ *
+ * @param {object} call The focused call.
+ * @return {Array<object>} The items.
+ */
+function ticketItems(call) {
+	return listOf(call.inPipelinq)
+		.flatMap((match) => listOf(match.openTickets))
+		.filter((ticket) => ticket && ticket.id)
+		.map((ticket) => ({
+			key: `ticket:${ticket.id}`,
+			kind: 'ticket',
+			title: ticket.title || ticket.id,
+			source: 'pipelinq',
+			to: { name: 'TicketDetail', params: { id: ticket.id } },
+			href: '',
+		}))
+}
+
+/**
+ * The case references the telephony source carried, as panel items.
+ *
+ * @param {object} call The focused call.
+ * @return {Array<object>} The items.
+ */
+function caseItems(call) {
+	return listOf(call.openCases)
+		.filter((openCase) => openCase && openCase.reference)
+		.map((openCase) => ({
 			key: `case:${openCase.source || ''}:${openCase.reference}`,
 			kind: 'case',
 			title: openCase.reference,
 			source: openCase.source || '',
 			to: null,
 			href: '',
-		})
-	}
-	for (const match of Array.isArray(call.elsewhere) ? call.elsewhere : []) {
-		if (!match || !match.app || !match.id) {
-			continue
-		}
-		items.push({
+		}))
+}
+
+/**
+ * The caller's records in other apps, as panel items.
+ *
+ * @param {object} call The focused call.
+ * @return {Array<object>} The items.
+ */
+function elsewhereItems(call) {
+	return listOf(call.elsewhere)
+		.filter((match) => match && match.app && match.id)
+		.map((match) => ({
 			key: `elsewhere:${match.app}:${match.id}`,
 			kind: 'elsewhere',
 			title: match.name || match.id,
 			source: match.app,
 			to: null,
 			href: elsewhereUrl(match),
-		})
-	}
-	return items
+		}))
 }
 
 /**
@@ -90,7 +119,7 @@ export function panelItems(call) {
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
  */
 export function elsewhereUrl(match) {
-	if (match && typeof match.url === 'string' && /^\/[^/\\]/.test(match.url) && !/[\s{}]/.test(match.url)) {
+	if (isLocalPath(match)) {
 		return generateUrl(match.url)
 	}
 	if (!match || !match.register || !match.schema || !match.id) {
@@ -101,6 +130,21 @@ export function elsewhereUrl(match) {
 		schema: match.schema,
 		id: match.id,
 	})
+}
+
+/**
+ * Whether a match carries a safe same-site path of its own.
+ *
+ * @param {object|null|undefined} match The match.
+ * @return {boolean} True for a "/path" without whitespace, braces or a second leading slash.
+ */
+function isLocalPath(match) {
+	return Boolean(
+		match
+		&& typeof match.url === 'string'
+		&& /^\/[^/\\]/.test(match.url)
+		&& !/[\s{}]/.test(match.url),
+	)
 }
 
 /**
@@ -118,17 +162,46 @@ export function callerOf(call) {
 	if (!call || typeof call !== 'object') {
 		return null
 	}
-	const matches = Array.isArray(call.inPipelinq) ? call.inPipelinq : []
+	const matches = listOf(call.inPipelinq)
 	const only = matches.length === 1 ? matches[0] : null
-	const to = only ? { name: only.type === 'contact' ? 'ContactDetail' : 'ClientDetail', params: { id: only.id } } : null
 	if (call.callerName) {
-		return { name: call.callerName, type: only ? only.type : '', to, several: false }
+		return knownCaller(call.callerName, only)
 	}
 	if (only && only.name) {
-		return { name: only.name, type: only.type, to, several: false }
+		return knownCaller(only.name, only)
 	}
 	if (matches.length > 1) {
 		return { name: '', type: '', to: null, several: true }
 	}
 	return null
+}
+
+/**
+ * A caller with a name, linked to the one record that matches the number.
+ *
+ * @param {string} name The caller's name.
+ * @param {object|null} only The single matching record, or null.
+ * @return {{name: string, type: string, to: (object|null), several: boolean}} The caller.
+ */
+function knownCaller(name, only) {
+	return {
+		name,
+		type: only ? only.type : '',
+		to: recordRoute(only),
+		several: false,
+	}
+}
+
+/**
+ * The page of the one pipelinq record a number matches.
+ *
+ * @param {object|null} match The only match, or null.
+ * @return {object|null} The route, or null without a single match.
+ */
+function recordRoute(match) {
+	if (!match) {
+		return null
+	}
+	const name = match.type === 'contact' ? 'ContactDetail' : 'ClientDetail'
+	return { name, params: { id: match.id } }
 }

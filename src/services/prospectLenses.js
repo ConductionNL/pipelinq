@@ -42,7 +42,9 @@ export function matchesProspectLens(prospect, lens, now) {
  * @spec openspec/specs/prospect-discovery/spec.md
  */
 function registeredWithinWeek(prospect, now) {
-	const registered = prospect.registrationDate ? new Date(prospect.registrationDate) : null
+	const registered = prospect.registrationDate
+		? new Date(prospect.registrationDate)
+		: null
 	if (!registered || Number.isNaN(registered.getTime())) {
 		return false
 	}
@@ -78,7 +80,10 @@ export function prospectMatches(prospect, search, filters) {
  */
 function matchesFilters(prospect, filters) {
 	for (const [field, values] of Object.entries(filters || {})) {
-		if (isChosen(values) && !values.includes(String(fieldValue(prospect, field) ?? ''))) {
+		if (
+			isChosen(values)
+			&& !values.includes(String(fieldValue(prospect, field) ?? ''))
+		) {
 			return false
 		}
 	}
@@ -99,7 +104,9 @@ function isChosen(values) {
  * @return {unknown} The value at that path.
  */
 function fieldValue(prospect, field) {
-	return field.split('.').reduce((obj, key) => (obj == null ? obj : obj[key]), prospect)
+	return field
+		.split('.')
+		.reduce((obj, key) => (obj == null ? obj : obj[key]), prospect)
 }
 
 /**
@@ -116,6 +123,14 @@ function matchesSearch(prospect, search) {
 	if (query === '') {
 		return true
 	}
-	return [prospect.tradeName, prospect.sbiCode, prospect.sbiDescription, prospect.address?.city]
-		.some((text) => String(text ?? '').toLowerCase().includes(query))
+	return [
+		prospect.tradeName,
+		prospect.sbiCode,
+		prospect.sbiDescription,
+		prospect.address?.city,
+	].some((text) =>
+		String(text ?? '')
+			.toLowerCase()
+			.includes(query),
+	)
 }

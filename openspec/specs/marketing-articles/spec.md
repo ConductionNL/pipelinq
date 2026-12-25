@@ -16,8 +16,8 @@ pipelinq SHALL NOT store marketing articles. Where pipelinq needs an article (an
 - **THEN** the preview SHALL show the article's title and summary where the marker stood
 
 #### Scenario: Without portaliq the block renders empty and nothing fails
+@e2e exclude covered by ArticleServiceTest::testWithoutPortaliqTheBlockRendersEmptyAndTheReasonIsLogged and MailTransportServiceEdgesTest::testAnArticleListThatIsNotAListEmbedsNoArticles (phpunit): without portaliq loadArticlesByIds answers no articles and {{articles}} expands to nothing ('<p>Hallo</p><p>Groet</p>'), and a delivery with no articles is still sent
 
-@e2e exclude needs an instance without portaliq; covered by ArticleServiceTest with the app manager reporting portaliq absent.
 
 - **GIVEN** portaliq is not installed
 - **WHEN** a blast built on a template with `{{articles}}` is sent
@@ -28,6 +28,7 @@ pipelinq SHALL NOT store marketing articles. Where pipelinq needs an article (an
 pipelinq SHALL answer portaliq's request for the usages of an article with every campaign template, blast and social post that names it, each with its id, display name, kind and a link into pipelinq. The answer SHALL be derived at read time and SHALL NOT be written to the article.
 
 #### Scenario: A template and a blast show up as usages in portaliq
+@e2e exclude covered by ArticleUsageListenerTest::testATemplateAndItsBlastAreReported (phpunit): for an article's usage request the listener reports the template naming it and the blast built on that template, each with a link into pipelinq, and nothing unrelated
 
 - **GIVEN** a portaliq article named by one pipelinq campaign template and a blast built on that template
 - **WHEN** a marketer opens the article in portaliq

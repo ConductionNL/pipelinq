@@ -21,12 +21,25 @@ const mocks = vi.hoisted(() => ({
 	createApp: vi.fn(),
 }))
 
-vi.mock('@conduction/nextcloud-vue', () => ({ registerIcons: mocks.registerIcons, registerTranslations: mocks.registerTranslations }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	registerIcons: mocks.registerIcons,
+	registerTranslations: mocks.registerTranslations,
+}))
 vi.mock('@conduction/nextcloud-vue/css/index.css', () => ({}))
-vi.mock('@nextcloud/l10n', () => ({ translate: mocks.translate, translatePlural: vi.fn() }))
-vi.mock('vue', async (importOriginal) => ({ ...(await importOriginal()), createApp: mocks.createApp }))
-vi.mock('../../src/views/settings/Settings.vue', () => ({ default: { name: 'Settings' } }))
-vi.mock('../../src/store/store.js', () => ({ initializeStores: mocks.initializeStores }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: mocks.translate,
+	translatePlural: vi.fn(),
+}))
+vi.mock('vue', async (importOriginal) => ({
+	...(await importOriginal()),
+	createApp: mocks.createApp,
+}))
+vi.mock('../../src/views/settings/Settings.vue', () => ({
+	default: { name: 'Settings' },
+}))
+vi.mock('../../src/store/store.js', () => ({
+	initializeStores: mocks.initializeStores,
+}))
 
 function freshApp() {
 	const app = { mixin: vi.fn(), provide: vi.fn(), use: vi.fn(), mount: vi.fn() }
@@ -46,15 +59,24 @@ beforeEach(() => {
 describe('settings entry', () => {
 	it('wires the app before mounting it', async () => {
 		let resolveStores
-		mocks.initializeStores.mockReturnValue(new Promise((r) => { resolveStores = r }))
+		mocks.initializeStores.mockReturnValue(
+			new Promise((r) => {
+				resolveStores = r
+			}),
+		)
 		const app = freshApp()
 		await load()
 
 		expect(mocks.createApp).toHaveBeenCalledWith({ name: 'Settings' })
 		expect(mocks.registerTranslations).toHaveBeenCalledTimes(1)
-		expect(Object.keys(mocks.registerIcons.mock.calls[0][0]).sort()).toEqual(
-			['ChartLine', 'EmailFastOutline', 'EmailOutline', 'Headset', 'PowerPlugOutline', 'ShareVariant'],
-		)
+		expect(Object.keys(mocks.registerIcons.mock.calls[0][0]).sort()).toEqual([
+			'ChartLine',
+			'EmailFastOutline',
+			'EmailOutline',
+			'Headset',
+			'PowerPlugOutline',
+			'ShareVariant',
+		])
 		const { methods } = app.mixin.mock.calls[0][0]
 		expect(Object.keys(methods).sort()).toEqual(['n', 't'])
 

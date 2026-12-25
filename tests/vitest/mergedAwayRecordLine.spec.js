@@ -14,7 +14,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
 const page = (id) => manifest.pages.find((entry) => entry.id === id).config
 const MERGED = { field: 'mergedInto', op: 'notEmpty' }
 
@@ -31,13 +33,22 @@ describe.each([
 		expect(line.content.visibleWhen).toEqual(MERGED)
 		const at = config.band.findIndex((entry) => entry.widgetId === widgetId)
 		expect(config.band[at]).toEqual({ widgetId, span: 12, chrome: 'bare' })
-		expect(config.band.slice(0, at).every((entry) => entry.widgetId.endsWith('contact-strip'))).toBe(true)
+		expect(
+			config.band
+				.slice(0, at)
+				.every((entry) => entry.widgetId.endsWith('contact-strip')),
+		).toBe(true)
 	})
 
 	it('names the surviving record and the date, and links to it on its own page', () => {
 		expect(line.content.text).toContain('{subject.mergedIntoLabel}')
 		expect(line.content.text).toContain('{subject.mergedAt|date}')
-		expect(line.content.actions).toEqual([{ label: 'Open the merged record', route: { name: pageId, params: { id: '@subject.mergedInto' } } }])
+		expect(line.content.actions).toEqual([
+			{
+				label: 'Open the merged record',
+				route: { name: pageId, params: { id: '@subject.mergedInto' } },
+			},
+		])
 	})
 })
 
@@ -45,7 +56,10 @@ describe('ClientDetail on a merged-away client', () => {
 	it('hides the actions that add work to the client', () => {
 		const actions = page('ClientDetail').headerActions
 		;['log-contact', 'new-request'].forEach((id) => {
-			expect(actions.find((action) => action.id === id).visibleWhen).toEqual({ field: 'mergedInto', op: 'empty' })
+			expect(actions.find((action) => action.id === id).visibleWhen).toEqual({
+				field: 'mergedInto',
+				op: 'empty',
+			})
 		})
 	})
 })

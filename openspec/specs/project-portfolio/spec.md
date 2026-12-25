@@ -36,13 +36,11 @@ passers glpi and itop. GLPI's evidence: Projects with `front/project.php`,
 - **WHEN** the project is read
 - **THEN** the team and the tasks resolve from the project, and neither is stored on
   a case
-- @e2e exclude covered by PHPUnit on the portfolio reads
 
 #### Scenario: A project is a record
 - **WHEN** the pipelinq register is inspected
 - **THEN** `project` is a schema with its own identity, and no capability expresses a
   project as a tag on another object
-- @e2e exclude a register inspection; covered by the register fragment
 
 ### Requirement: A project SHALL hold work it does not own, by reference (REQ-PRJ-002)
 
@@ -70,7 +68,6 @@ disappears and a project with no links must not look the same.
 - **GIVEN** a project holding a reference to a case
 - **WHEN** the project is deleted
 - **THEN** the reference is gone and the case is unchanged
-- @e2e exclude covered by the reference-only model: no work item write touches the referenced object
 
 #### Scenario: A case cannot be in two programmes at once
 - **GIVEN** a case already linked to project A
@@ -110,10 +107,10 @@ driven passers openproject (`/admin/settings/progress_tracking`) and vikunja.
 - e2e: `tests/e2e/programme-portfolio.spec.ts`
 
 #### Scenario: An uncomputable progress is said, not shown as zero
+@e2e exclude covered by ProgrammePortfolioServiceTest::testAnUncomputableProgressIsSaid (phpunit): fromEffort without hours answers computable false, a null progress (no percentage) and a reason saying it cannot be computed.
 - **GIVEN** a project in `fromEffort` mode on an instance without humaniq
 - **WHEN** the project is read
 - **THEN** it reports that progress cannot be computed, and no percentage is shown
-- @e2e exclude needs an instance without humaniq; covered by PHPUnit on `progressFor()`
 
 ### Requirement: An estimation scale SHALL be administered, with one active set per scope (REQ-PRJ-004)
 
@@ -130,16 +127,15 @@ driven passer plane: `db/models/estimate.py:18`, `EstimatePoint` at `:43`, prese
 ladders at `estimates/create/stage-one.tsx:95-111`.
 
 #### Scenario: One scale, one meaning
+@e2e exclude covered by ProgrammePortfolioServiceTest::testASecondActiveScaleInOneScopeIsRefused (phpunit): activating a second scale on unit-1 while Fibonacci is active is refused with a reason naming Fibonacci.
 - **GIVEN** an org unit with an active scale of 1, 2, 3, 5, 8
 - **WHEN** a second scale is activated for the same unit
 - **THEN** the activation is refused
-- @e2e exclude covered by PHPUnit on `mayActivate()`
 
 #### Scenario: A retired scale keeps old estimates readable
 - **GIVEN** estimates written on a scale later set inactive
 - **WHEN** those estimates are read
 - **THEN** they still resolve their point label and weight
-- @e2e exclude covered by PHPUnit on `weightOf()`
 
 ### Requirement: A work item SHALL be estimable per role, with a derived total (REQ-PRJ-005)
 
@@ -153,16 +149,16 @@ taiga: RolePoints per role per record. The lane's clause: a bezwaar costs juridi
 time and vakafdeling time and today both are one number.
 
 #### Scenario: Two roles, two numbers, one total
+@e2e exclude covered by ProgrammePortfolioServiceTest::testTwoRolesTwoNumbersOneTotal (phpunit): 5 juridisch and 3 vakafdeling report both roles and a total of 8
 - **GIVEN** a work item estimated at 5 juridisch and 3 vakafdeling
 - **WHEN** the estimate is read
 - **THEN** both roles are reported and the total reads 8
-- @e2e exclude covered by PHPUnit on `totalFor()`
 
 #### Scenario: The total cannot drift from its parts
 - **GIVEN** the same work item
 - **WHEN** the juridisch estimate changes to 8
 - **THEN** the next read reports a total of 11, with nothing recomputed on write
-- @e2e exclude covered by PHPUnit on `totalFor()`; nothing stores a total
+@e2e exclude covered by ProgrammePortfolioServiceTest::testTwoRolesTwoNumbersOneTotal (phpunit): the second half of the test re-reads with juridisch 8 and gets 11; the total is derived, never stored
 
 ### Requirement: A cycle SHALL snapshot its progress when it closes (REQ-PRJ-006)
 
@@ -180,13 +176,12 @@ plane: `cycle.py:74 progress_snapshot` and `:80 version`.
 - **WHEN** an item in it is edited afterwards
 - **THEN** the closed cycle's chart still reads six of ten, and the live figures
   report the new state separately
-- @e2e exclude covered by PHPUnit on `closeCycle()` and `chartFor()`
 
 #### Scenario: Each close gets its own version
+@e2e exclude covered by ProgrammePortfolioServiceTest::testEachCloseGetsItsOwnVersion (phpunit): close, reopen and close again leaves two snapshots with versions 1 and 2
 - **GIVEN** a cycle closed, reopened and closed again
 - **WHEN** the snapshots are read
 - **THEN** two snapshots exist, each with its own version
-- @e2e exclude covered by PHPUnit on the appended snapshots
 
 ### Requirement: Unfinished work SHALL be carried into the next cycle in one act (REQ-PRJ-007)
 
@@ -202,13 +197,11 @@ driven passer plane: Cycles, `db/models/cycle.py:60`, transfer-issues route.
 - **GIVEN** a closing cycle with four unfinished items
 - **WHEN** carry-over runs into the next cycle
 - **THEN** all four move in one act, and the act names both cycles and the four items
-- @e2e exclude covered by the PHPUnit suites of this change
 
 #### Scenario: Work carried three times can be found
 - **GIVEN** an item carried over from three consecutive cycles
 - **WHEN** the item is read
 - **THEN** its trail names all three
-- @e2e exclude covered by the PHPUnit suites of this change
 
 ### Requirement: Effort SHALL roll up by reading humaniq, never by copying it (REQ-PRJ-008)
 
@@ -228,18 +221,15 @@ field. pipelinq deliberately does not, per hydra ADR-022 and decision D19.
 - **WHEN** an hour is booked on a second
 - **THEN** the project's next read reports three hours, with no roll-up job in
   between
-- @e2e exclude covered by the PHPUnit suites of this change
 
 #### Scenario: No total is stored
 - **WHEN** the `project` schema is inspected
 - **THEN** it carries no hours total, and the figure exists only as a read
-- @e2e exclude covered by the PHPUnit suites of this change
 
 #### Scenario: A missing humaniq is said, not shown as zero
 - **GIVEN** an instance without humaniq
 - **WHEN** a project is read
 - **THEN** it reports that hours cannot be read, and shows no hours figure
-- @e2e exclude covered by the PHPUnit suites of this change
 
 ### Requirement: A consuming app SHALL place a leaf and SHALL NOT hold a project (REQ-PRJ-009)
 
@@ -255,12 +245,10 @@ project surface rather than an empty one.
 - **WHEN** a consuming app places the leaf on a case detail page
 - **THEN** the widget shows the project holding that case, and the consuming app's
   manifest contains no query against the pipelinq register
-- @e2e exclude covered by the PHPUnit suites of this change
 
 #### Scenario: The surface is absent when pipelinq is
 - **WHEN** the consuming app is installed and pipelinq is not
 - **THEN** no project leaf is registered, and the host renders no project panel
-- @e2e exclude covered by the PHPUnit suites of this change
 
 ### Requirement: An admin SHALL keep the estimation scales on the admin page (REQ-PRJ-010)
 
@@ -277,21 +265,20 @@ routes SHALL be for administrators only.
 - **GIVEN** Fibonacci (1, 2, 3, 5, 8, 13) active and T-shirt (S, M, L, XL) not active for Projecten, and Uren (1 to 40) active for Taken
 - **WHEN** the administrator opens Algemeen
 - **THEN** Schattingsschalen lists the three sets with scope, values and Actief or Niet actief, and a ladder longer than eight values reads as its ends ("1 tot 40")
-- @e2e exclude covered by vitest `tests/vitest/estimationScaleSettings.spec.js`
 
 #### Scenario: A second active set in one scope is refused with the way out
+@e2e exclude covered by EstimationScaleAdminTest::testASecondActiveSetInOneScopeIsRefused (phpunit) and tests/vitest/estimationScaleSettings.spec.js 'says which set to turn off first when the server refuses a second active set' (vitest): activating T-shirt while Fibonacci is active answers 409 naming Fibonacci and writes nothing; the page shows 'One set is active per scope. Turn Fibonacci off first to activate T-shirt for Projecten.', whose nl.js value is the Dutch sentence of the scenario
 - **GIVEN** Fibonacci is active for Projecten
 - **WHEN** the administrator activates T-shirt for Projecten
 - **THEN** the server refuses with 409 and nothing is written
 - **AND** the page says "Per scope is één set actief. Zet Fibonacci eerst uit om T-shirt voor Projecten te activeren."
-- @e2e exclude covered by PHPUnit `EstimationScaleAdminTest::testASecondActiveSetInOneScopeIsRefused` and the vitest spec
 
 #### Scenario: A new set starts not active
 - **WHEN** the administrator adds "T-shirt" for Projecten with values "S, M, XL"
 - **THEN** the set is stored with points S (1), M (2), XL (3) and not active
-- @e2e exclude covered by PHPUnit `EstimationScaleAdminTest::testANewSetStartsOff`
+@e2e exclude covered by EstimationScaleAdminTest::testANewSetStartsOff (phpunit): ' T-shirt ' with values 'S, M,, XL' is written once with points S 1, M 2, XL 3 and active false, answering 201 (mutation-checked on the active flag)
 
 #### Scenario: Only administrators reach the routes
+@e2e exclude covered by EstimationScaleControllerAccessTest::testOnlyAdministratorsReachTheRoutes (phpunit): the index, create and setActive routes on /api/settings/estimation-scales carry #[AuthorizedAdminSetting(settings: AdminSettings::class)] and neither NoAdminRequired nor PublicPage, so Nextcloud refuses a non-administrator
 - **WHEN** a user who is not an administrator calls `/api/settings/estimation-scales`
 - **THEN** Nextcloud refuses the call
-- @e2e exclude covered by PHPUnit `EstimationScaleControllerTest::testEveryRouteIsAdminOnly`

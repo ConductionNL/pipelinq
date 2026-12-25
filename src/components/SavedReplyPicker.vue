@@ -35,7 +35,11 @@ import { getCurrentUser } from '@nextcloud/auth'
 import { translate as t } from '@nextcloud/l10n'
 import { NcSelect } from '@nextcloud/vue'
 import { fetchBookingLink } from '../services/bookingLinkApi.js'
-import { fillPlaceholders, needsBookingLink, repliesForChannel } from '../services/savedReplies.js'
+import {
+	fillPlaceholders,
+	needsBookingLink,
+	repliesForChannel,
+} from '../services/savedReplies.js'
 import { useObjectStore } from '../store/modules/object.js'
 
 export default {
@@ -164,7 +168,13 @@ export default {
 			} catch {
 				bookingLink = ''
 			}
-			this.$emit('pick', fillPlaceholders(body, { ...values, 'agent.bookingLink': bookingLink }))
+			this.$emit(
+				'pick',
+				fillPlaceholders(body, {
+					...values,
+					'agent.bookingLink': bookingLink,
+				}),
+			)
 		},
 	},
 }

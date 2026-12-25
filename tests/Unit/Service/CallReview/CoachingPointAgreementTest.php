@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\CallReview;
 
+use OCA\Pipelinq\Service\CallReview\CallReviewTotal;
 use OCA\Pipelinq\Service\CallReview\CoachingPointAgreement;
 use PHPUnit\Framework\TestCase;
 
@@ -29,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * Who may agree a coaching point, and what agreeing it stores.
  *
  * @covers \OCA\Pipelinq\Service\CallReview\CoachingPointAgreement
+ * @uses   \OCA\Pipelinq\Service\CallReview\CallReviewTotal
  */
 class CoachingPointAgreementTest extends TestCase {
 
@@ -110,4 +112,23 @@ class CoachingPointAgreementTest extends TestCase {
 		$this->assertSame(self::REVIEW['coachingPoints'], $rule->agree(points: self::REVIEW['coachingPoints'], index: 1, now: $now));
 		$this->assertSame(self::REVIEW['coachingPoints'], $rule->agree(points: self::REVIEW['coachingPoints'], index: 5, now: $now));
 	}//end testAgreeingDatesOnlyThatPointAndKeepsAFirstDate()
+
+	/**
+	 * Scenario "Sanne agrees both points": the review stays shared after the first and is agreed, with both dates, after the second.
+	 *
+	 * @return void
+	 */
+	public function testAgreeingBothPointsMakesTheReviewAgreed(): void {
+		$rule = new CoachingPointAgreement();
+		$total = new CallReviewTotal();
+		$points = [['text' => 'Name the next step'], ['text' => 'Close warmly']];
+
+		$this->assertNull($rule->refusal(review: ['coachingPoints' => $points] + self::REVIEW, index: 0, userId: 'sanne'));
+		$points = $rule->agree(points: $points, index: 0, now: '2026-11-14T10:00:00+00:00');
+		$this->assertSame('shared', $total->statusOf(status: 'shared', coachingPoints: $points));
+
+		$points = $rule->agree(points: $points, index: 1, now: '2026-11-14T10:01:00+00:00');
+		$this->assertSame('agreed', $total->statusOf(status: 'shared', coachingPoints: $points));
+		$this->assertSame(['2026-11-14T10:00:00+00:00', '2026-11-14T10:01:00+00:00'], array_column($points, 'agreedAt'));
+	}//end testAgreeingBothPointsMakesTheReviewAgreed()
 }//end class

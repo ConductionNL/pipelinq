@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude draft/unbuilt spec — KCC werkplek unified agent screen not yet implemented; no UI surface to test
-
 The KCC werkplek (frontoffice workspace) is the unified agent screen for KCC (Klant Contact Centrum) employees. It combines citizen/business identification, open case visibility, contact moment registration, and backoffice routing into a single interface. This is the most demanded capability in Dutch government CRM tenders: **100% of 52 klantinteractie-tenders** require an integrated KCC workspace.
 
 **Standards**: VNG Klantinteracties (`Contactmoment`, `Klant`, `Medewerker`), Haal Centraal BRP API, KVK API, ZGW Zaken API
@@ -709,7 +707,6 @@ The ticket list in the simple structure SHALL sort on `occurredAt` descending by
 - **THEN** the ticket that waits longest SHALL be the first row
 - **AND** the count line SHALL read "8 van 46 · langst wachtend eerst"
 
-@e2e exclude A list declaration; the vitest pins the declaration and the library's index page applies sortKey and sortOrder.
 
 ### Requirement: Tickets can be imported from the ticket list
 
@@ -736,7 +733,7 @@ While a call is on, the contact centre page SHALL draw who is it in the left col
 requests in the middle column, and the knowledge base, the client's tasks and callback requests and the earlier contact
 in the right column. Without a call the page SHALL keep its own layout.
 
-#### Scenario: Board PqWorkspaceCustomer
+#### Scenario: Board PqWorkspaceCustomer three columns
 
 - **WHEN** the agent takes a call from a known client
 - **THEN** "Wie is het" heads the left column, the contact form heads the middle column and the knowledge base heads the
@@ -748,7 +745,7 @@ While a call is on, the contact centre page SHALL draw a row of six tiles above 
 back, book an appointment, to the back office, register a complaint and another channel. Each tile SHALL open its form
 or dialog with the client on the line filled in.
 
-#### Scenario: Board PqWorkspaceCustomer
+#### Scenario: Board PqWorkspaceCustomer next step tiles
 
 - **WHEN** the agent takes a call from a known client and clicks "Terugbellen"
 - **THEN** the callback form opens with the client filled in
@@ -759,7 +756,7 @@ While a call is on, the header SHALL show "In gesprek" as a menu that sets the a
 time as a separate chip, and the pills "Telefoon, inkomend" and "Geïdentificeerd" at the start of the line under the
 title. Ending the call SHALL remove the menu state, the chip and the pills.
 
-#### Scenario: Board PqWorkspaceCustomer
+#### Scenario: Board PqWorkspaceCustomer in-call header
 
 - **WHEN** the agent takes a call from a known client
 - **THEN** the header reads "In gesprek" with a timer chip beside it
@@ -770,7 +767,7 @@ title. Ending the call SHALL remove the menu state, the chip and the pills.
 While a call is on, the contact form SHALL be titled "Dit contactmoment", the client's requests "Openstaande zaken" and
 the earlier contact moments "Eerder contact". Without a call the cards SHALL keep their dashboard titles.
 
-#### Scenario: Board PqWorkspaceCustomer
+#### Scenario: Board PqWorkspaceCustomer card titles
 
 - **WHEN** the agent takes a call
 - **THEN** the middle column opens with "Dit contactmoment" above "Openstaande zaken"
@@ -795,7 +792,7 @@ SHALL read "Klaar", an open one with an SLA deadline "Uiterlijk {date}". The ear
 client's contact moments. While a call is on the header SHALL NOT offer "Contact vastleggen", since the page carries
 its own contact form.
 
-#### Scenario: Board PqWorkspaceCustomer
+#### Scenario: Board PqWorkspaceCustomer lists as rows
 
 - **WHEN** the agent takes a call from a known client with an open request due 11 October
 - **THEN** "Openstaande zaken" shows the request as a row with "Uiterlijk 11 okt"
@@ -808,20 +805,17 @@ reader, contact per channel, callbacks and the latest contact. Every card the
 page had MUST stay on it. The full structure MUST keep the page as it was.
 
 #### Scenario: Tickets past their deadline
-@e2e exclude Asserted in tests/vitest/simpleContactDashboard.spec.js on the built page; the e2e instance runs on the full structure.
 - **GIVEN** the simple structure and a ticket in progress, assigned to the reader, with a deadline of yesterday
 - **WHEN** the reader opens the dashboard
 - **THEN** the attention card MUST show
 - **AND** its first action MUST open the tickets list with the same filter
 
 #### Scenario: Nothing is late
-@e2e exclude Asserted in tests/vitest/simpleContactDashboard.spec.js: the card is visible only when its count is above zero.
 - **GIVEN** the simple structure and no ticket of the reader past its deadline
 - **WHEN** the reader opens the dashboard
 - **THEN** the attention card MUST NOT show
 
 #### Scenario: Nothing is dropped
-@e2e exclude Asserted in tests/vitest/simpleContactDashboard.spec.js: every old widget equal, every old layout entry equal except its row.
 - **GIVEN** the simple structure
 - **WHEN** the dashboard is built
 - **THEN** every widget of the full structure's dashboard MUST be on it, unchanged
@@ -832,7 +826,6 @@ counts with. The number Wacht op mij, the list card of that name and the view
 of that name on the tickets list MUST use one filter.
 
 #### Scenario: Waiting for me
-@e2e exclude Asserted in tests/vitest/simpleContactDashboard.spec.js by comparing the three filters and the link query.
 - **GIVEN** the simple structure
 - **WHEN** the reader chooses the number Wacht op mij
 - **THEN** the tickets list MUST open on the reader's tickets in progress
@@ -844,14 +837,12 @@ five views and keep the others behind the overflow, show the handler as an
 avatar and colour a deadline that is today or past.
 
 #### Scenario: Views
-@e2e exclude Asserted in tests/vitest/simpleContactDashboard.spec.js on the built page.
 - **GIVEN** the simple structure
 - **WHEN** the reader opens the tickets list
 - **THEN** the views MUST be Alle, Wacht op mij, Nieuw, Tickets and Klachten
 - **AND** Contactmomenten and Wacht op klant MUST be behind the overflow
 
 #### Scenario: A deadline today
-@e2e exclude Asserted in tests/vitest/simpleContactDashboard.spec.js on the column's rule.
 - **GIVEN** a ticket whose deadline is today
 - **WHEN** the reader opens the tickets list in the simple structure
 - **THEN** the deadline MUST be marked as late
@@ -867,7 +858,6 @@ with the filter it counts by. Nothing MUST be invented for it: no customer
 initials, no waiting time as a duration.
 
 #### Scenario: The dashboard at desk width
-@e2e exclude The layout is a grid declaration, asserted cell by cell in simpleContactDashboard.spec.js; the e2e instance has no seeded tickets of the reader.
 - **GIVEN** a handler on the contact centre dashboard in the simple structure
 - **WHEN** the page has rendered
 - **THEN** Waiting for me and Contact today per channel MUST sit left, eight

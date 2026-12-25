@@ -224,6 +224,19 @@ class CampaignEventCreatorTest extends TestCase
     }//end testInvalidInputIsRefusedAndNothingIsWritten()
 
     /**
+     * An event that ends the moment it starts is refused, as one that ends before.
+     *
+     * @return void
+     */
+    public function testAnEventThatEndsWhenItStartsIsRefused(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The event must end after it starts.');
+        $this->creator()->payload(campaignId: 'camp-1', input: ['title' => 'Webinar', 'startAt' => '2026-11-12T14:00', 'endAt' => '2026-11-12T14:00']);
+
+    }//end testAnEventThatEndsWhenItStartsIsRefused()
+
+    /**
      * A seat count with decimals or text is refused too.
      *
      * @return void

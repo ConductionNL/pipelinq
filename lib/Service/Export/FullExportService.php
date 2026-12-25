@@ -184,50 +184,104 @@ class FullExportService implements FullExportServiceInterface {
 	 * @spec openspec/changes/data-portability-full-export/specs/data-portability/spec.md#REQ-DPE-002
 	 */
 	public function writeArchive(string $path, string $exportedAt): array {
+		$job = [
+			'zip'         => self::openArchive(path: $path),
+			'reader'      => $this->objectFileReader(),
+			'definitions' => ($this->configFiles->loadConfigurationFile()['components']['schemas'] ?? []),
+		];
+		$entries = [];
+		foreach ($this->schemaSlugs() as $slug) {
+			$entries[] = $this->addSchema(job: $job, slug: $slug);
+		}
+
+		return self::finishArchive(job: $job + ['exportedAt' => $exportedAt], entries: $entries);
+	}//end writeArchive()
+
+	/**
+	 * A new, empty archive at the path, overwriting what is there.
+	 *
+	 * @param string $path Where the archive is written.
+	 *
+	 * @return ZipArchive The open archive.
+	 *
+	 * @throws RuntimeException When the archive cannot be created.
+	 */
+	private static function openArchive(string $path): ZipArchive {
 		$zip = new ZipArchive();
 		if ($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
 			throw new RuntimeException('The export archive could not be created.');
 		}
 
-		$definitions = ($this->configFiles->loadConfigurationFile()['components']['schemas'] ?? []);
-		$fileReader  = $this->objectFileReader();
-		$entries     = [];
-		foreach ($this->schemaSlugs() as $slug) {
-			$rows        = $this->rowsOf(slug: $slug);
-			$attachments = 0;
-			if ($fileReader !== null) {
-				$attachments = $this->addAttachedFiles(zip: $zip, schema: ['reader' => $fileReader, 'slug' => $slug, 'rows' => ($rows ?? [])]);
-			}
+		return $zip;
+	}//end openArchive()
 
-			$entries[] = [
-				'schema'        => $slug,
-				'configured'    => $rows !== null,
-				'objects'       => count($rows ?? []),
-				'attachedFiles' => $attachments,
-				'files'         => $this->fileNames(slug: $slug),
-			];
-			foreach (self::FORMATS as $extension => $format) {
-				$zip->addFromString('data/' . $slug . '.' . $extension, $this->formatter->format(rows: ($rows ?? []), format: $format));
-			}
-
-			$zip->addFromString('schemas/' . $slug . '.schema.json', $this->jsonSchema(slug: $slug, definition: ($definitions[$slug] ?? [])));
+	/**
+	 * Add one schema's attached files, data files and JSON schema to the archive.
+	 *
+	 * @param array<string, mixed> $job  `zip`, the object file `reader` (null without one) and the schema `definitions`.
+	 * @param string               $slug The schema slug.
+	 *
+	 * @return array<string, mixed> The schema's manifest entry.
+	 */
+	private function addSchema(array $job, string $slug): array {
+		$rows        = $this->rowsOf(slug: $slug);
+		$attachments = 0;
+		if ($job['reader'] !== null) {
+			$attachments = $this->addAttachedFiles(zip: $job['zip'], schema: ['reader' => $job['reader'], 'slug' => $slug, 'rows' => ($rows ?? [])]);
 		}
 
+		$this->addDataFiles(job: $job, schema: ['slug' => $slug, 'rows' => ($rows ?? [])]);
+		return [
+			'schema'        => $slug,
+			'configured'    => $rows !== null,
+			'objects'       => count($rows ?? []),
+			'attachedFiles' => $attachments,
+			'files'         => $this->fileNames(slug: $slug),
+		];
+	}//end addSchema()
+
+	/**
+	 * Add one schema's rows in every format and its JSON schema to the archive.
+	 *
+	 * @param array<string, mixed>                                  $job    `zip` and the schema `definitions`.
+	 * @param array{slug: string, rows: list<array<string, mixed>>} $schema The schema slug and its rows.
+	 *
+	 * @return void
+	 */
+	private function addDataFiles(array $job, array $schema): void {
+		$slug = $schema['slug'];
+		foreach (self::FORMATS as $extension => $format) {
+			$job['zip']->addFromString('data/' . $slug . '.' . $extension, $this->formatter->format(rows: $schema['rows'], format: $format));
+		}
+
+		$job['zip']->addFromString('schemas/' . $slug . '.schema.json', $this->jsonSchema(slug: $slug, definition: ($job['definitions'][$slug] ?? [])));
+	}//end addDataFiles()
+
+	/**
+	 * Write the manifest into the archive and close it.
+	 *
+	 * @param array<string, mixed>       $job     `zip`, the object file `reader` (null without one) and `exportedAt`.
+	 * @param list<array<string, mixed>> $entries One manifest entry per schema.
+	 *
+	 * @return array<string, mixed> The manifest.
+	 *
+	 * @throws RuntimeException When the archive cannot be written.
+	 */
+	private static function finishArchive(array $job, array $entries): array {
 		$manifest = [
 			'app'        => AppIdentity::APP_ID,
-			'exportedAt' => $exportedAt,
+			'exportedAt' => $job['exportedAt'],
 			'formats'    => array_values(self::FORMATS),
-			'attachedFilesIncluded' => $fileReader !== null,
+			'attachedFilesIncluded' => $job['reader'] !== null,
 			'schemas'    => $entries,
 		];
-		$zip->addFromString('manifest.json', (string) json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-
-		if ($zip->close() !== true) {
+		$job['zip']->addFromString('manifest.json', (string) json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+		if ($job['zip']->close() !== true) {
 			throw new RuntimeException('The export archive could not be written.');
 		}
 
 		return $manifest;
-	}//end writeArchive()
+	}//end finishArchive()
 
 	/**
 	 * Every object of a schema, read past per-user rules, or null when this
@@ -365,24 +419,37 @@ class FullExportService implements FullExportServiceInterface {
 	 * @return string The identifier, or '' when it has none usable.
 	 */
 	private function objectIdOf(array $row): string {
-		$self = $row['@self'] ?? [];
-		$id   = '';
-		if (is_array($self) === true && is_scalar($self['id'] ?? null) === true) {
-			$id = (string) $self['id'];
-		}
-
-		foreach (['uuid', 'id'] as $key) {
-			if ($id === '' && is_scalar($row[$key] ?? null) === true) {
-				$id = (string) $row[$key];
-			}
-		}
-
+		$id = $this->rawObjectId(row: $row);
 		if (preg_match('/^[A-Za-z0-9._-]+$/', $id) !== 1 || trim($id, '.') === '') {
 			return '';
 		}
 
 		return $id;
 	}//end objectIdOf()
+
+	/**
+	 * The first scalar identifier an object carries: `@self.id`, then `uuid`, then `id`.
+	 *
+	 * @param array<string, mixed> $row The object.
+	 *
+	 * @return string The identifier as found, or '' when there is none.
+	 */
+	private function rawObjectId(array $row): string {
+		$self = $row['@self'] ?? [];
+		$selfId = null;
+		if (is_array($self) === true) {
+			$selfId = ($self['id'] ?? null);
+		}
+
+		$candidates = [$selfId, ($row['uuid'] ?? null), ($row['id'] ?? null)];
+		foreach ($candidates as $candidate) {
+			if (is_scalar($candidate) === true && (string) $candidate !== '') {
+				return (string) $candidate;
+			}
+		}
+
+		return '';
+	}//end rawObjectId()
 
 	/**
 	 * The archive's file names for a schema, as the manifest lists them.

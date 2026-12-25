@@ -59,7 +59,6 @@ The system SHALL add a `contactsUid` property to the existing `contactmoment` sc
 
 The system SHALL keep the Nextcloud Contact authoritative for `name`/`email`/`phone`/`address`/`org` and SHALL refresh the pipelinq denormalised mirror fields from it using the EXISTING `ContactVcardService`/`ContactSyncService::syncToContacts()` flow — without adding a new sync service or a new identity key. A user MAY edit `name`, `email` and `phone` on the client or contact edit form; the system SHALL then write the change back to the linked Nextcloud Contact through the same `syncToContacts()` flow (`POST /api/contacts-sync/write-back`), so the contact stays authoritative and the next refresh does not undo the edit. It SHALL resolve/match an existing Nextcloud Contact through the OpenRegister `contacts-actions` integration provider (ADR-019) before creating one, and MUST NOT hard-code a cross-app HTTP call (ADR-022).
 
-@e2e exclude reuse of an implemented service — verified by PHPUnit asserting the existing ContactVcardService is invoked and no new sync class is introduced; the write-back after an edit is asserted by tests/vitest/clientForms.spec.js.
 
 #### Scenario: Mirror fields refresh from the authoritative contact
 - GIVEN a `client` linked to a Nextcloud Contact by `contactsUid`
@@ -121,7 +120,6 @@ The migration SHALL, for each existing `contactmoment` linked to a `client` by U
 
 The system SHALL keep the three top-level nav entries `Clients` (order 20), `Contacts` (order 30), and `Contactmomenten` (order 70) in `src/manifest.json`, with routes `/clients`, `/contacts`, `/contactmomenten` unchanged. They are distinct surfaces (relationship/account, contact-person role, interaction log); only the duplicate identity STORAGE is removed, not any nav entry or route.
 
-@e2e exclude nav-preservation assertion — covered by the existing pipelinq nav e2e; this change removes no route.
 
 #### Scenario: No nav entry or route is removed
 - GIVEN the pipelinq nav with `Clients`, `Contacts`, `Contactmomenten`
@@ -132,8 +130,6 @@ The system SHALL keep the three top-level nav entries `Clients` (order 20), `Con
 ### Requirement: REQ-PUCC-008 — Every client SHALL name the colleague who owns it
 
 The `client` schema SHALL carry `accountOwner`, a Nextcloud user id (`format: user`, declared facetable) holding the colleague responsible for the client (`lib/Settings/register.d/15-unify-client-contact.json`, presented as "The colleague responsible for this client." at form position 8 by `lib/Settings/register.d/99-zz-form-presentation.json`). The create dialog the Clients page opens (`src/manifest.json` page `Clients`, `createModal: ClientCreateDialog`) SHALL offer an "Account owner" user search (`src/views/clients/ClientForm.vue:88-103`) and SHALL default it to the user creating the client (`ClientForm.vue:255`). The client detail page SHALL show the owner with the client's other fields. Ownership is a label for colleagues; it SHALL NOT restrict who may read or edit the client (that is the `crm-access-groups` spec).
-
-@e2e exclude after-the-fact spec of shipped behaviour (spec round 2026-10-07).
 
 #### Scenario: A new client is owned by the person who creates it
 - WHEN a user opens Clients, chooses to add a client and saves without touching "Account owner"
@@ -152,7 +148,6 @@ The `client` schema SHALL carry `accountOwner`, a Nextcloud user id (`format: us
 Every description a contact or client form shows MUST be English source text, with a Dutch translation in `l10n/nl.json`. Engineering rationale MUST live in `x-notes`, which forms do not show. A description the form shows MUST fit inline (120 characters, in both languages), so the form does not cut it at the first sentence.
 
 #### Scenario: The contact create dialog in English
-@e2e exclude Asserted in tests/vitest/r6ContactActivityRelationsCopy.spec.js over the merged schema: no visible contact or client description is Dutch, each has a Dutch translation, and the BSN verified and confidentiality texts fit inline.
 - **GIVEN** a user whose Nextcloud runs in English
 - **WHEN** the user opens the contact create dialog
 - **THEN** the "BSN verified" and "Confidentiality" fields MUST show English help text in full

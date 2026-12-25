@@ -13,11 +13,15 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '..', '..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
 
 describe('tickets list saved views', () => {
 	it('saves views and shares the open one from the toolbar', () => {
-		const tickets = manifest.pages.find((p) => p.id === 'Tickets' && p.route === '/tickets')
+		const tickets = manifest.pages.find(
+			(p) => p.id === 'Tickets' && p.route === '/tickets',
+		)
 		expect(tickets.config.allowSavedViews).toBe(true)
 		expect(tickets.config.savedViewShare).toBe(true)
 		expect(tickets.config.register).toBe('pipelinq')

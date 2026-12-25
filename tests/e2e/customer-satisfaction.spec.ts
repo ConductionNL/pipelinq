@@ -102,6 +102,8 @@ test.describe('customer satisfaction, closed loop', () => {
 	// Several register writes plus a cold shell boot.
 	test.setTimeout(180000)
 
+	// @e2e customer-satisfaction::submit-via-invitation-link
+	// @e2e customer-satisfaction::single-use-enforced
 	test('a token answers once, and the second answer is refused', async ({
 		page,
 	}) => {

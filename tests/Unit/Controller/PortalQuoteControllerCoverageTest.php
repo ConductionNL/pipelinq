@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Pipelinq\Controller\PortalQuoteController
  * @uses   \OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance
+ * @uses   \OCA\Pipelinq\Controller\Support\PortalAssertionGate
  */
 class PortalQuoteControllerCoverageTest extends TestCase {
 
@@ -91,7 +92,7 @@ class PortalQuoteControllerCoverageTest extends TestCase {
 	}
 
 	private function client(): void {
-		$this->verifier->method('verify')->with('jwt-token')->willReturn(['audience' => 'client', 'clientRef' => 'c1']);
+		$this->verifier->method('verify')->with('jwt-token')->willReturn(['audience' => 'client', 'clientId' => 'c1']);
 	}
 
 	private function fullForm(): void {
@@ -122,7 +123,7 @@ class PortalQuoteControllerCoverageTest extends TestCase {
 	}
 
 	public function testAnUnknownAudienceIsForbidden(): void {
-		$this->verifier->method('verify')->willReturn(['audience' => 'employee', 'clientRef' => 'c1']);
+		$this->verifier->method('verify')->willReturn(['audience' => 'employee', 'clientId' => 'c1']);
 		$this->quotes->expects($this->never())->method('find');
 		$this->throttler->expects($this->never())->method('registerAttempt');
 

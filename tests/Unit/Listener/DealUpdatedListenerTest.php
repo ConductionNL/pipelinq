@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
+use OCA\Pipelinq\Kernel\Contracts\ForecastDealServiceInterface;
 use OCA\Pipelinq\Listener\DealUpdatedListener;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Service\ForecastDealService;
@@ -101,6 +102,13 @@ class DealUpdatedListenerTest extends TestCase {
 	private LoggerInterface $logger;
 
 	/**
+	 * The ObjectService double the container hands out, once a test sets one.
+	 *
+	 * @var object|null
+	 */
+	private ?object $objectService = null;
+
+	/**
 	 * The listener under test.
 	 *
 	 * @var DealUpdatedListener
@@ -123,13 +131,18 @@ class DealUpdatedListenerTest extends TestCase {
 		);
 		$this->deals     = $this->createMock(originalClassName: ForecastDealService::class);
 		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->container->method('get')->willReturnCallback(
+			callback: fn (string $id): object => match ($id) {
+				ForecastDealServiceInterface::class => $this->deals,
+				'OCA\OpenRegister\Service\ObjectService' => $this->objectService,
+			}
+		);
 		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$this->configure(register: 'reg-1', schema: 'lead-schema');
 		$this->deferral = new RecordingDeferralService();
 		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
 		$this->listener = new DealUpdatedListener(
 			schemaMapService: $this->schemaMap,
-			dealService: $this->deals,
 			container: $this->container,
 			appConfig: $this->appConfig,
 			deferral: $this->deferral,
@@ -256,7 +269,7 @@ class DealUpdatedListenerTest extends TestCase {
 				}
 			}//end saveObject()
 		};
-		$this->container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn(value: $objects);
+		$this->objectService = $objects;
 		return $objects;
 	}//end objects()
 
@@ -439,7 +452,6 @@ class DealUpdatedListenerTest extends TestCase {
 		$this->container->expects($this->never())->method('get');
 		$listener = new DealUpdatedListener(
 			schemaMapService: $this->schemaMap,
-			dealService: $this->deals,
 			container: $this->container,
 			appConfig: $appConfig,
 			deferral: $this->deferral,

@@ -141,8 +141,7 @@ class ClientCustomFields {
 	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function refusal(array $data): ?string {
-		$label = trim((string) ($data['label'] ?? ''));
-		if ($label === '' || mb_strlen($label) > self::MAX_LABEL || $this->keyOf(label: $label) === '') {
+		if ($this->labelIsValid(label: trim((string) ($data['label'] ?? ''))) === false) {
 			return 'Give the field a label of at most 80 characters with at least one letter.';
 		}
 
@@ -161,6 +160,17 @@ class ClientCustomFields {
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Whether a label is short enough and yields a key.
+	 *
+	 * @param string $label The trimmed label.
+	 *
+	 * @return bool True when the label is acceptable.
+	 */
+	private function labelIsValid(string $label): bool {
+		return $label !== '' && mb_strlen($label) <= self::MAX_LABEL && $this->keyOf(label: $label) !== '';
+	}//end labelIsValid()
 
 	/**
 	 * The field as stored: label, key from the label, type, and the type's details.

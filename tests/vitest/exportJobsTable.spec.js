@@ -8,7 +8,10 @@
  */
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@conduction/nextcloud-vue', () => ({ CnIndexPage: {}, openRowTarget: vi.fn() }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnIndexPage: {},
+	openRowTarget: vi.fn(),
+}))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('../../src/modals/ExportTestRunModal.vue', () => ({ default: {} }))
 vi.mock('../../src/components/FullExportSection.vue', () => ({ default: {} }))
@@ -17,7 +20,8 @@ vi.mock('../../src/services/exportApi.js', () => ({ exportApi: {} }))
 let jobs
 
 beforeAll(async () => {
-	globalThis.t = (app, text, vars = {}) => `T:${text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match))}`
+	globalThis.t = (app, text, vars = {}) =>
+		`T:${text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match))}`
 	jobs = (await import('../../src/views/export/ExportJobs.vue')).default
 }, 60000)
 
@@ -33,7 +37,9 @@ function shape(value) {
 		return value.map(shape)
 	}
 	if (value && typeof value === 'object') {
-		return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, shape(inner)]))
+		return Object.fromEntries(
+			Object.entries(value).map(([key, inner]) => [key, shape(inner)]),
+		)
 	}
 	return value
 }
@@ -46,23 +52,100 @@ describe('ExportJobs.data', () => {
 			register: 'pipelinq',
 			schema: 'exportJob',
 			testRunJobId: null,
-			rowActions: [{ id: 'test-run', label: 'T:Test run', icon: 'PlayOutline', handler: 'fn' }],
+			rowActions: [
+				{
+					id: 'test-run',
+					label: 'T:Test run',
+					icon: 'PlayOutline',
+					handler: 'fn',
+				},
+			],
 			columns: [
-				{ key: 'name', label: 'T:Job', secondary: '{format} · {mode}', secondaryLabels: { format: { csv: 'CSV', parquet: 'Parquet', jsonl: 'JSONL' }, mode: { full: 'T:full', incremental: 'T:incremental' } }, cellClass: 'cn-cell--strong' },
+				{
+					key: 'name',
+					label: 'T:Job',
+					secondary: '{format} · {mode}',
+					secondaryLabels: {
+						format: { csv: 'CSV', parquet: 'Parquet', jsonl: 'JSONL' },
+						mode: { full: 'T:full', incremental: 'T:incremental' },
+					},
+					cellClass: 'cn-cell--strong',
+				},
 				{ key: 'sourceSchemas', label: 'T:Dataset', widget: 'badge' },
-				{ key: 'destinationId', label: 'T:Destination', widget: 'fkResolve', widgetProps: { register: 'pipelinq', schema: 'exportDestination', labelField: 'name', secondaryTemplate: '{type}', secondaryLabels: { type: { s3: 'Amazon S3', azure_data_lake: 'Azure Data Lake', gcs: 'Google Cloud Storage', bigquery: 'BigQuery', snowflake: 'Snowflake', sftp: 'SFTP', postgres: 'PostgreSQL' } } } },
-				{ key: 'scheduleCron', label: 'T:Schedule', formatter: 'exportSchedule', secondary: 'fn' },
-				{ key: 'lastRunStatus', label: 'T:Last run', width: '240px', widget: 'badge', widgetProps: { colorMap: { succeeded: 'success', partial: 'warning', failed: 'error' } }, secondary: 'fn' },
-				{ key: 'nextRunAt', hidden: true, label: 'T:Next run', formatter: 'exportMoment', emptyValue: 'T:Not scheduled' },
-				{ key: 'enabled', label: 'T:Enabled', width: '130px', widget: 'switch', widgetProps: { checked: 'fn', onToggle: 'fn', ariaLabel: 'fn' } },
+				{
+					key: 'destinationId',
+					label: 'T:Destination',
+					widget: 'fkResolve',
+					widgetProps: {
+						register: 'pipelinq',
+						schema: 'exportDestination',
+						labelField: 'name',
+						secondaryTemplate: '{type}',
+						secondaryLabels: {
+							type: {
+								s3: 'Amazon S3',
+								azure_data_lake: 'Azure Data Lake',
+								gcs: 'Google Cloud Storage',
+								bigquery: 'BigQuery',
+								snowflake: 'Snowflake',
+								sftp: 'SFTP',
+								postgres: 'PostgreSQL',
+							},
+						},
+					},
+				},
+				{
+					key: 'scheduleCron',
+					label: 'T:Schedule',
+					formatter: 'exportSchedule',
+					secondary: 'fn',
+				},
+				{
+					key: 'lastRunStatus',
+					label: 'T:Last run',
+					width: '240px',
+					widget: 'badge',
+					widgetProps: {
+						colorMap: {
+							succeeded: 'success',
+							partial: 'warning',
+							failed: 'error',
+						},
+					},
+					secondary: 'fn',
+				},
+				{
+					key: 'nextRunAt',
+					hidden: true,
+					label: 'T:Next run',
+					formatter: 'exportMoment',
+					emptyValue: 'T:Not scheduled',
+				},
+				{
+					key: 'enabled',
+					label: 'T:Enabled',
+					width: '130px',
+					widget: 'switch',
+					widgetProps: { checked: 'fn', onToggle: 'fn', ariaLabel: 'fn' },
+				},
 			],
 			quickFilters: [
 				{ label: 'T:All', filter: {}, default: true, showCount: true },
 				{ label: 'T:Enabled', filter: { enabled: true }, showCount: true },
-				{ label: 'T:Last run failed', filter: { lastRunStatus: 'failed' }, showCount: true },
+				{
+					label: 'T:Last run failed',
+					filter: { lastRunStatus: 'failed' },
+					showCount: true,
+				},
 			],
 		})
-		expect(Object.keys(state.columns[0])).toEqual(['key', 'label', 'secondary', 'secondaryLabels', 'cellClass'])
+		expect(Object.keys(state.columns[0])).toEqual([
+			'key',
+			'label',
+			'secondary',
+			'secondaryLabels',
+			'cellClass',
+		])
 	})
 
 	it('wires the cell functions to the row and the page', () => {
@@ -79,16 +162,35 @@ describe('ExportJobs.data', () => {
 		expect(enabled.ariaLabel(row)).toBe('T:Run Nightly on its schedule')
 		expect(typeof columns[3].secondary(row)).toBe('string')
 		expect(columns[3].secondary({})).toBe('')
-		expect(typeof columns[4].secondary({ lastRunStatus: 'failed' })).toBe('string')
-		expect(columns[4].secondary({ enabled: false, consecutiveFailures: 3, pausedReason: 'r' })).toBe('Switched off after 3 failed runs in a row')
-		expect(columns[4].secondary({ enabled: true, consecutiveFailures: 3, pausedReason: 'r' })).toBe('')
+		expect(typeof columns[4].secondary({ lastRunStatus: 'failed' })).toBe(
+			'string',
+		)
+		expect(
+			columns[4].secondary({
+				enabled: false,
+				consecutiveFailures: 3,
+				pausedReason: 'r',
+			}),
+		).toBe('Switched off after 3 failed runs in a row')
+		expect(
+			columns[4].secondary({
+				enabled: true,
+				consecutiveFailures: 3,
+				pausedReason: 'r',
+			}),
+		).toBe('')
 	})
 })
 
 describe('ExportJobs.quickFilters', () => {
 	it('lists a job whose last run failed whether it is on or off', () => {
-		const { quickFilters } = jobs.data.call({ testRun: vi.fn(), setEnabled: vi.fn() })
-		const failed = quickFilters.find((view) => view.label === 'T:Last run failed')
+		const { quickFilters } = jobs.data.call({
+			testRun: vi.fn(),
+			setEnabled: vi.fn(),
+		})
+		const failed = quickFilters.find(
+			(view) => view.label === 'T:Last run failed',
+		)
 		expect(failed.filter).toEqual({ lastRunStatus: 'failed' })
 		expect(Object.keys(failed.filter)).not.toContain('enabled')
 	})

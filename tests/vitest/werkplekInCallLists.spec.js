@@ -14,12 +14,16 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const simple = JSON.parse(readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
+const simple = JSON.parse(
+	readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'),
+)
 const page = simple.pages.find((p) => p.id === 'KccWerkplek')
 const widgets = page.configAppend.widgets
 const widget = (id) => widgets.find((w) => w.id === id)
 const inCall = page.config.layoutWhen[0].layout
-const inCallWidget = (title) => widget(inCall.find((item) => item.title === title).widgetId)
+function inCallWidget(title) {
+	return widget(inCall.find((item) => item.title === title).widgetId)
+}
 const callOnly = { workspace: 'callActive', op: 'eq', value: true }
 
 describe('werkplek in-call lists (PqWorkspaceCustomer)', () => {
@@ -29,10 +33,25 @@ describe('werkplek in-call lists (PqWorkspaceCustomer)', () => {
 		expect(matters.visibleWhen).toEqual(callOnly)
 		expect(matters.content.presentation).toBe('rows')
 		expect(matters.content.filter.client).toBe('@workspace.selectedClient')
-		expect(matters.content.meta.parts).toEqual(['{reference}', '{ticketType|lowerfirst}', '{assignee|user}'])
+		expect(matters.content.meta.parts).toEqual([
+			'{reference}',
+			'{ticketType|lowerfirst}',
+			'{assignee|user}',
+		])
 		const pill = matters.content.pill
-		expect(pill.cases[0]).toEqual({ when: { field: 'status', op: 'in', value: ['resolved', 'completed', 'closed', 'rejected', 'converted'] }, label: 'Done' })
-		expect(pill.cases[1]).toEqual({ when: { field: 'slaDeadline', op: 'notEmpty' }, label: 'By {slaDeadline|date}', variant: 'warning' })
+		expect(pill.cases[0]).toEqual({
+			when: {
+				field: 'status',
+				op: 'in',
+				value: ['resolved', 'completed', 'closed', 'rejected', 'converted'],
+			},
+			label: 'Done',
+		})
+		expect(pill.cases[1]).toEqual({
+			when: { field: 'slaDeadline', op: 'notEmpty' },
+			label: 'By {slaDeadline|date}',
+			variant: 'warning',
+		})
 	})
 
 	it('draws the tasks and callback requests as rows with their status pill', () => {
@@ -49,13 +68,21 @@ describe('werkplek in-call lists (PqWorkspaceCustomer)', () => {
 		expect(earlier.type).toBe('record-list')
 		expect(earlier.visibleWhen).toEqual(callOnly)
 		expect(earlier.content.presentation).toBe('rows')
-		expect(earlier.content.meta.parts).toEqual(['{occurredAt|datetime}', '{channel}', '{direction}'])
+		expect(earlier.content.meta.parts).toEqual([
+			'{occurredAt|datetime}',
+			'{channel}',
+			'{direction}',
+		])
 		expect(earlier.content.headerLink.label).toBe('All {total}')
 	})
 
 	it('hides Log contact in the header while a call is on', () => {
 		const log = page.config.headerActions.find((a) => a.id === 'log-contact')
-		expect(log.visibleWhen).toEqual({ workspace: 'callActive', op: 'neq', value: true })
+		expect(log.visibleWhen).toEqual({
+			workspace: 'callActive',
+			op: 'neq',
+			value: true,
+		})
 	})
 
 	it('gives the BRP lookup its icon', () => {

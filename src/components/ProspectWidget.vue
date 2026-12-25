@@ -26,7 +26,9 @@
 					:aria-expanded="expanded"
 					:aria-label="t('pipelinq', 'Toggle prospect discovery')"
 					@click="expanded = !expanded">
-					<span class="expand-icon" aria-hidden="true">{{ expanded ? '\u25B2' : '\u25BC' }}</span>
+					<span class="expand-icon" aria-hidden="true">{{
+						expanded ? '\u25B2' : '\u25BC'
+					}}</span>
 				</button>
 			</div>
 		</div>

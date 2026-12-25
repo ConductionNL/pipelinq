@@ -285,13 +285,12 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 		$switchOff = (($job['enabled'] ?? false) === true
 			&& ($run['status'] ?? '') === 'failed'
 			&& $failures >= $this->failureThreshold());
+		$job['nextRunAt'] = $this->summary->nextRunAt(job: $job, now: new DateTimeImmutable());
 		if ($switchOff === true) {
 			$job['enabled'] = false;
 			$job['nextRunAt'] = null;
 			$job['pausedReason'] = sprintf('Switched off after %d failed runs in a row', $failures);
 			$job['pausedAt'] = $this->now();
-		} else {
-			$job['nextRunAt'] = $this->summary->nextRunAt(job: $job, now: new DateTimeImmutable());
 		}
 
 		$saved = $this->saveObjectData(schemaKey: self::SCHEMA_KEY, data: $job, id: $jobId);

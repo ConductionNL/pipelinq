@@ -23,13 +23,12 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Calls;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Kernel\Contracts\CallMirrorInterface;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\Service\ServiceAccountUnavailableException;
+use OCA\Pipelinq\Util\RegisterOptions;
+use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -81,6 +80,7 @@ class CallMirror implements CallMirrorInterface {
 	 * @param MirroredCallRow $row Brings an event's fields inside the schema's bounds.
 	 * @param BackgroundServiceAccount $account The account every write and removal runs as.
 	 * @param LoggerInterface $logger Logger. A caller's number MUST NOT be written here.
+	 * @param IAppManager $appManager Tells whether OpenRegister is installed.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -89,6 +89,7 @@ class CallMirror implements CallMirrorInterface {
 		private MirroredCallRow $row,
 		private BackgroundServiceAccount $account,
 		private LoggerInterface $logger,
+		private IAppManager $appManager,
 	) {
 	}//end __construct()
 
@@ -113,22 +114,7 @@ class CallMirror implements CallMirrorInterface {
 		try {
 			// The account is asked for first: without one nothing is read either.
 			return $this->account->runAs(
-				operation: function () use ($call, $key, $register, $schema, $now): string {
-					$objects = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-					$existing = $this->existingId(objects: $objects, register: $register, schema: $schema, key: $key);
-					if ($existing !== null) {
-						return $existing;
-					}
-
-					$saved = $objects->saveObject(
-						object: $this->payload(call: $call, now: ($now ?? time())),
-						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
-						_rbac: true,
-						_multitenancy: false
-					);
-					$data = $this->toArray(row: $saved);
-					return (string)($data['id'] ?? ($data['uuid'] ?? ''));
-				}
+				operation: fn (): string => $this->writeOnce(call: $call, key: $key, location: [$register, $schema], now: ($now ?? time()))
 			);
 		} catch (ServiceAccountUnavailableException $e) {
 			// BackgroundServiceAccount::refuse() has logged why. Nothing was read or written.
@@ -138,6 +124,40 @@ class CallMirror implements CallMirrorInterface {
 			return null;
 		}//end try
 	}//end mirror()
+
+	/**
+	 * Write the call event's row, or answer the id of the row already written for it.
+	 *
+	 * @param array<string, mixed>  $call     The event.
+	 * @param array<string, string> $key      The call id, kind and source that make the event unique.
+	 * @param array{0: string, 1: string} $location The register and schema.
+	 * @param int                   $now      Unix time the row is stamped with.
+	 *
+	 * @return string The row's id.
+	 *
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 */
+	private function writeOnce(array $call, array $key, array $location, int $now): string {
+		[$register, $schema] = $location;
+		if ($this->appManager->isInstalled('openregister') === false) {
+			throw new ServiceAccountUnavailableException(message: 'OpenRegister is not installed.');
+		}
+
+		$objects = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+		$existing = $this->existingId(objects: $objects, register: $register, schema: $schema, key: $key);
+		if ($existing !== null) {
+			return $existing;
+		}
+
+		$saved = $objects->saveObject(
+			object: $this->payload(call: $call, now: $now),
+			options: (new RegisterOptions(register: $register))->saveOptions(schema: $schema),
+			_rbac: true,
+			_multitenancy: false
+		);
+		$data = $this->toArray(row: $saved);
+		return (string)($data['id'] ?? ($data['uuid'] ?? ''));
+	}//end writeOnce()
 
 	/**
 	 * The id of the row already written for this call event, if there is one.
@@ -221,34 +241,12 @@ class CallMirror implements CallMirrorInterface {
 		try {
 			$this->account->runAs(
 				operation: function () use ($register, $schema, $cutoff, &$removed): void {
-					$objects = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-					$rows = $objects->findAll(
-						config: [
-							'filters' => ['register' => $register, 'schema' => $schema],
-							'limit' => self::PURGE_BATCH,
-							'sort' => ['mirroredAt' => 'asc'],
-						],
-						_rbac: true,
-						_multitenancy: false,
+					$this->purgeBatch(
+						objects: $this->container->get('OCA\\OpenRegister\\Service\\ObjectService'),
+						location: [$register, $schema],
+						cutoff: $cutoff,
+						removed: $removed,
 					);
-					foreach ((array)$rows as $row) {
-						$data = $this->toArray(row: $row);
-						$id = (string)($data['id'] ?? ($data['uuid'] ?? ''));
-						$mirroredAt = strtotime((string)($data['mirroredAt'] ?? ''));
-						// A row without a readable date is kept: removing what cannot be dated is a guess.
-						if ($id === '' || $mirroredAt === false || $mirroredAt >= $cutoff) {
-							continue;
-						}
-
-						$deletion = new ObjectDeletion(
-							uuid: $id,
-							target: new ObjectFindTarget(register: $register, schema: $schema),
-							permanent: true
-						);
-						if ($objects->deleteObject(deletion: $deletion, _rbac: true, _multitenancy: false) === true) {
-							$removed++;
-						}
-					}
 				}
 			);
 		} catch (ServiceAccountUnavailableException $e) {
@@ -260,6 +258,45 @@ class CallMirror implements CallMirrorInterface {
 
 		return $removed;
 	}//end purgeExpired()
+
+	/**
+	 * Remove one batch of mirrored calls older than the cutoff.
+	 *
+	 * @param object                      $objects  OpenRegister's object service.
+	 * @param array{0: string, 1: string} $location Register and schema of the mirror.
+	 * @param int                         $cutoff   Unix time; rows mirrored before it are removed.
+	 * @param int                         $removed  Counts the rows removed, also when a later delete throws.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 */
+	private function purgeBatch(object $objects, array $location, int $cutoff, int &$removed): void {
+		[$register, $schema] = $location;
+		$rows = $objects->findAll(
+			config: [
+				'filters' => ['register' => $register, 'schema' => $schema],
+				'limit' => self::PURGE_BATCH,
+				'sort' => ['mirroredAt' => 'asc'],
+			],
+			_rbac: true,
+			_multitenancy: false,
+		);
+		foreach ((array)$rows as $row) {
+			$data = $this->toArray(row: $row);
+			$id = (string)($data['id'] ?? ($data['uuid'] ?? ''));
+			$mirroredAt = strtotime((string)($data['mirroredAt'] ?? ''));
+			// A row without a readable date is kept: removing what cannot be dated is a guess.
+			if ($id === '' || $mirroredAt === false || $mirroredAt >= $cutoff) {
+				continue;
+			}
+
+			$deletion = (new RegisterOptions(register: $register))->permanentDeletion(uuid: $id, schema: $schema);
+			if ($objects->deleteObject(deletion: $deletion, _rbac: true, _multitenancy: false) === true) {
+				$removed++;
+			}
+		}
+	}//end purgeBatch()
 
 	/**
 	 * Where the mirror lives.

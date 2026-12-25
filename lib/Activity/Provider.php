@@ -50,6 +50,8 @@ class Provider implements IProvider {
 		'note_added',
 		'lead_won',
 		'lead_lost',
+		'quote_sent',
+		'quote_accepted',
 	];
 
 	/**

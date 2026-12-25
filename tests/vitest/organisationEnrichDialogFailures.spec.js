@@ -22,12 +22,35 @@ vi.mock('@nextcloud/dialogs', () => dialogs)
 vi.mock('@nextcloud/event-bus', () => bus)
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDialog: { render() { return h('div', [this.$slots.default?.(), this.$slots.actions?.()]) } },
-	CnStatusBadge: { props: ['label'], render() { return h('span', { class: 'pill' }, this.label) } },
+	CnDialog: {
+		render() {
+			return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	},
+	CnStatusBadge: {
+		props: ['label'],
+		render() {
+			return h('span', { class: 'pill' }, this.label)
+		},
+	},
 }))
 vi.mock('@nextcloud/vue', () => {
-	const tag = (name) => ({ props: ['disabled', 'variant'], emits: ['click'], render() { return h(name, { onClick: () => this.$emit('click') }, this.$slots.default?.()) } })
-	return { NcButton: tag('button'), NcLoadingIcon: tag('span'), NcNoteCard: tag('div') }
+	const tag = (name) => ({
+		props: ['disabled', 'variant'],
+		emits: ['click'],
+		render() {
+			return h(
+				name,
+				{ onClick: () => this.$emit('click') },
+				this.$slots.default?.(),
+			)
+		},
+	})
+	return {
+		NcButton: tag('button'),
+		NcLoadingIcon: tag('span'),
+		NcNoteCard: tag('div'),
+	}
 })
 
 let Dialog
@@ -37,13 +60,39 @@ beforeAll(async () => {
 
 const PROPOSALS = {
 	proposals: [
-		{ clientId: 'c1', name: 'Bakkerij "De Molen"', field: 'kvkNumber', current: '', found: '00001008', source: 'KVK', differs: false },
-		{ clientId: 'c2', name: 'Dagblad B.V.', field: 'website', current: null, found: 'https://example.nl', source: 'KVK', differs: true },
+		{
+			clientId: 'c1',
+			name: 'Bakkerij "De Molen"',
+			field: 'kvkNumber',
+			current: '',
+			found: '00001008',
+			source: 'KVK',
+			differs: false,
+		},
+		{
+			clientId: 'c2',
+			name: 'Dagblad B.V.',
+			field: 'website',
+			current: null,
+			found: 'https://example.nl',
+			source: 'KVK',
+			differs: true,
+		},
 	],
 	notFound: [],
 }
 
-const global = { mixins: [{ methods: { t: (app, text) => text, n: (app, one, many, count) => (count === 1 ? one : many).replace('%n', count) } }] }
+const global = {
+	mixins: [
+		{
+			methods: {
+				t: (app, text) => text,
+				n: (app, one, many, count) =>
+					(count === 1 ? one : many).replace('%n', count),
+			},
+		},
+	],
+}
 
 beforeEach(() => {
 	http.post.mockReset()
@@ -63,8 +112,13 @@ describe('OrganisationEnrichDialog failures and download', () => {
 		const wrapper = mount(Dialog, { props: { selectedIds: ['c1'] }, global })
 		await flushPromises()
 
-		expect(http.post).toHaveBeenCalledWith('/apps/pipelinq/api/organisations/enrich/proposals', { ids: ['c1'] })
-		expect(dialogs.showError).toHaveBeenCalledWith('Could not look the organisations up.')
+		expect(http.post).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/organisations/enrich/proposals',
+			{ ids: ['c1'] },
+		)
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'Could not look the organisations up.',
+		)
 		expect(wrapper.vm.proposals).toEqual([])
 		expect(wrapper.vm.loading).toBe(false)
 	})
@@ -81,25 +135,37 @@ describe('OrganisationEnrichDialog failures and download', () => {
 	})
 
 	it('keeps the dialog open when the write fails', async () => {
-		http.post.mockImplementation((url) => (url.endsWith('/proposals')
-			? Promise.resolve({ data: PROPOSALS })
-			: Promise.reject(new Error('500'))))
-		const wrapper = mount(Dialog, { props: { selectedIds: ['c1', 'c2'] }, global })
+		http.post.mockImplementation((url) =>
+			url.endsWith('/proposals')
+				? Promise.resolve({ data: PROPOSALS })
+				: Promise.reject(new Error('500')),
+		)
+		const wrapper = mount(Dialog, {
+			props: { selectedIds: ['c1', 'c2'] },
+			global,
+		})
 		await flushPromises()
 
 		await wrapper.vm.apply()
 
-		expect(http.post).toHaveBeenLastCalledWith('/apps/pipelinq/api/organisations/enrich/apply', {
-			changes: [{ clientId: 'c1', field: 'kvkNumber', value: '00001008' }],
-		})
-		expect(dialogs.showError).toHaveBeenCalledWith('Could not fill in the details.')
+		expect(http.post).toHaveBeenLastCalledWith(
+			'/apps/pipelinq/api/organisations/enrich/apply',
+			{
+				changes: [{ clientId: 'c1', field: 'kvkNumber', value: '00001008' }],
+			},
+		)
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'Could not fill in the details.',
+		)
 		expect(bus.emit).not.toHaveBeenCalled()
 		expect(wrapper.emitted('close')).toBeUndefined()
 		expect(wrapper.vm.saving).toBe(false)
 	})
 
 	it('counts no fields when the server does not say how many it filled in', async () => {
-		http.post.mockImplementation((url) => Promise.resolve({ data: url.endsWith('/proposals') ? PROPOSALS : {} }))
+		http.post.mockImplementation((url) =>
+			Promise.resolve({ data: url.endsWith('/proposals') ? PROPOSALS : {} }),
+		)
 		const wrapper = mount(Dialog, { props: { selectedIds: ['c1'] }, global })
 		await flushPromises()
 
@@ -112,11 +178,22 @@ describe('OrganisationEnrichDialog failures and download', () => {
 
 	it('downloads every proposal as quoted CSV, with known fields labelled', async () => {
 		http.post.mockResolvedValue({ data: PROPOSALS })
-		const wrapper = mount(Dialog, { props: { selectedIds: ['c1', 'c2'] }, global })
+		const wrapper = mount(Dialog, {
+			props: { selectedIds: ['c1', 'c2'] },
+			global,
+		})
 		await flushPromises()
 		let blob = null
-		vi.stubGlobal('URL', { createObjectURL: vi.fn((b) => { blob = b; return 'blob:1' }), revokeObjectURL: vi.fn() })
-		const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+		vi.stubGlobal('URL', {
+			createObjectURL: vi.fn((b) => {
+				blob = b
+				return 'blob:1'
+			}),
+			revokeObjectURL: vi.fn(),
+		})
+		const click = vi
+			.spyOn(HTMLAnchorElement.prototype, 'click')
+			.mockImplementation(() => {})
 
 		wrapper.vm.download()
 
@@ -125,8 +202,8 @@ describe('OrganisationEnrichDialog failures and download', () => {
 		expect(blob.type).toBe('text/csv')
 		expect(await blob.text()).toBe(
 			'"Organisation","Field","Now","Found","Source"\n'
-			+ '"Bakkerij ""De Molen""","KvK number","","00001008","KVK"\n'
-			+ '"Dagblad B.V.","website","","https://example.nl","KVK"\n',
+				+ '"Bakkerij ""De Molen""","KvK number","","00001008","KVK"\n'
+				+ '"Dagblad B.V.","website","","https://example.nl","KVK"\n',
 		)
 	})
 })

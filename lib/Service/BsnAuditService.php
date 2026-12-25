@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use DateTimeImmutable;
-use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -125,7 +124,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 * @return array<string, mixed> The row.
 	 */
 	private function auditRecord(string $actor, LookupAudit $lookup): array {
-		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+		$now = new DateTimeImmutable('@'.time());
 		$retainUntil = $now->modify('+' . self::RETENTION_YEARS . ' years');
 
 		$record = [

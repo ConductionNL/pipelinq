@@ -1,0 +1,20 @@
+{
+  "$comment": "client-request-relations (board conduction/PtTicket 'App'): `appName` is the app a ticket is about as its card names it, the app with its installed version from the ticket's own client environment ('OpenCatalogi 2.4.0'), else the category in the organisation's words. Written by TicketRelationsListener on every save; holds no uuid. Additive; hidden from forms. Named to merge after the external-key fragment so its version wins: ticket 1.27.0 -> 1.28.0.",
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "version": "1.28.0",
+        "properties": {
+          "appName": {
+            "type": "string",
+            "title": "App",
+            "description": "The app this ticket is about, with its installed version when the client's environment reports it, for the client portal. Written by pipelinq on every save; holds no uuid.",
+            "maxLength": 255,
+            "visible": false
+          }
+        }
+      }
+    }
+  }
+}

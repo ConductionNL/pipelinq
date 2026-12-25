@@ -199,7 +199,7 @@ class WebFormIntakeServiceTest extends TestCase {
 		$this->assertSame('2026-10-11T09:00:00+00:00', $answer['receivedAt']);
 		$this->assertCount(1, $this->submitter->calls);
 		$call = $this->submitter->calls[0];
-		$this->assertSame('ticket', $call['writes'][0]['schema']);
+		$this->assertSame(expected: ['ticket'], actual: array_column(array: $call['writes'], column_key: 'schema'), message: 'Only a ticket is written: no enquiry object');
 		$this->assertSame('website', $call['writes'][0]['mapping']['fixed']['channel']);
 		$this->assertSame('request', $call['writes'][0]['mapping']['fixed']['ticketType']);
 		$this->assertSame('jane@example.com', $call['payload']['contactEmail']);
@@ -296,12 +296,21 @@ class WebFormIntakeServiceTest extends TestCase {
 	 */
 	public function testEmptySubmitIsRefused(): void {
 		$service = $this->service();
-		$this->expectException(WebFormSubmitException::class);
-		try {
-			$service->submitByKey(key: 'website-support', payload: ['contactName' => 'Jane', 'message' => '   ']);
-		} finally {
-			$this->assertSame([], $this->submitter->calls);
+		$payloads = [
+			['contactName' => 'Jane', 'message' => '   '],
+			['contactName' => 'Jane', 'source' => 'website-support'],
+		];
+		foreach ($payloads as $payload) {
+			try {
+				$service->submitByKey(key: 'website-support', payload: $payload);
+				$this->fail(message: 'A submit with nothing to act on must be refused');
+			} catch (WebFormSubmitException $e) {
+				$this->assertSame(expected: 400, actual: $e->getStatus());
+				$this->assertSame(expected: WebFormIntakeService::REFUSED, actual: $e->getMessage());
+			}
 		}
+
+		$this->assertSame(expected: [], actual: $this->submitter->calls);
 	}//end testEmptySubmitIsRefused()
 
 	/**

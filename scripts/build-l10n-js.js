@@ -220,7 +220,9 @@ function main() {
 		.map((f) => f.slice(0, -5))
 		.sort()
 	if (locales.length === 0) {
-		console.error('l10n/source/ holds no <locale>.json catalogue to generate from')
+		console.error(
+			'l10n/source/ holds no <locale>.json catalogue to generate from',
+		)
 		process.exit(1)
 	}
 
@@ -233,7 +235,9 @@ function main() {
 		try {
 			doc = JSON.parse(fs.readFileSync(jsonFile, 'utf8'))
 		} catch (error) {
-			console.error(`l10n/source/${locale}.json does not parse: ${error.message}`)
+			console.error(
+				`l10n/source/${locale}.json does not parse: ${error.message}`,
+			)
 			process.exit(1)
 		}
 		if (doc.translations === undefined) {
@@ -260,11 +264,7 @@ function main() {
 		}
 
 		const served = browserEntries(locale, doc.translations)
-		const rendered = renderJs(
-			id,
-			served,
-			doc.pluralForm || DEFAULT_PLURAL_FORM,
-		)
+		const rendered = renderJs(id, served, doc.pluralForm || DEFAULT_PLURAL_FORM)
 		const current = fs.existsSync(jsFile)
 			? fs.readFileSync(jsFile, 'utf8')
 			: null
@@ -288,7 +288,9 @@ function main() {
 	if (stale.length > 0) {
 		console.error('')
 		console.error(`Stale generated catalogue: ${stale.join(', ')}`)
-		console.error('Edit l10n/source/<locale>.json only, then run `npm run l10n:build` and commit the result.')
+		console.error(
+			'Edit l10n/source/<locale>.json only, then run `npm run l10n:build` and commit the result.',
+		)
 		process.exit(1)
 	}
 }
@@ -297,4 +299,10 @@ if (require.main === module) {
 	main()
 }
 
-module.exports = { backendEntries, browserEntries, isIdentity, renderJs, SOURCE_LOCALE }
+module.exports = {
+	backendEntries,
+	browserEntries,
+	isIdentity,
+	renderJs,
+	SOURCE_LOCALE,
+}

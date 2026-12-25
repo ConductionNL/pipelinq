@@ -337,20 +337,26 @@ class PortalDelegationService implements PortalDelegationServiceInterface {
 			return false;
 		}
 
-		$now = $this->time->getTime();
+		return $this->isWithinWindow(delegation: $delegation, now: $this->time->getTime());
+	}//end isActive()
 
+	/**
+	 * Whether now lies inside a delegation's optional validFrom / validUntil window.
+	 *
+	 * @param array<string, mixed> $delegation The delegation.
+	 * @param int                  $now        The current unix time.
+	 *
+	 * @return bool True when no bound excludes now.
+	 */
+	private function isWithinWindow(array $delegation, int $now): bool {
 		$from = ($delegation['validFrom'] ?? null);
 		if ($from !== null && $from !== '' && strtotime((string)$from) > $now) {
 			return false;
 		}
 
 		$until = ($delegation['validUntil'] ?? null);
-		if ($until !== null && $until !== '' && strtotime((string)$until) < $now) {
-			return false;
-		}
-
-		return true;
-	}//end isActive()
+		return ($until === null || $until === '' || strtotime((string)$until) >= $now);
+	}//end isWithinWindow()
 
 	/**
 	 * Keep only recognised scope values, de-duplicated.

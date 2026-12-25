@@ -17,8 +17,14 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
-	globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
-	globalThis.n = (app, one, many, count, vars = {}) => globalThis.t(app, count === 1 ? one : many, vars).replace('%n', String(count))
+	globalThis.t = (app, text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
+	globalThis.n = (app, one, many, count, vars = {}) =>
+		globalThis
+			.t(app, count === 1 ? one : many, vars)
+			.replace('%n', String(count))
 })
 
 const axios = vi.hoisted(() => ({ get: vi.fn() }))
@@ -33,40 +39,91 @@ vi.mock('@nextcloud/dialogs', () => ({ showError: (m) => toasts.push(m) }))
  * @param {string} name The component name.
  * @return {object} The component.
  */
-const field = (name) => ({ name, props: ['modelValue', 'label'], emits: ['update:modelValue'], template: '<div><slot /></div>' })
-const slots = (name, tag = 'div') => ({ name, template: `<${tag}><slot name="icon" /><slot name="actions" /><slot /><slot name="action" /></${tag}>` })
+function field(name) {
+	return {
+		name,
+		props: ['modelValue', 'label'],
+		emits: ['update:modelValue'],
+		template: '<div><slot /></div>',
+	}
+}
+function slots(name, tag = 'div') {
+	return {
+		name,
+		template: `<${tag}><slot name="icon" /><slot name="actions" /><slot /><slot name="action" /></${tag}>`,
+	}
+}
 
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { name: 'NcButton', props: ['disabled', 'ariaLabel'], emits: ['click'], template: '<button :aria-label="ariaLabel" @click="$emit(\'click\')"><slot name="icon" /><slot /></button>' },
+	NcButton: {
+		name: 'NcButton',
+		props: ['disabled', 'ariaLabel'],
+		emits: ['click'],
+		template:
+			'<button :aria-label="ariaLabel" @click="$emit(\'click\')"><slot name="icon" /><slot /></button>',
+	},
 	NcCheckboxRadioSwitch: field('NcCheckboxRadioSwitch'),
-	NcEmptyContent: { name: 'NcEmptyContent', props: ['name'], template: '<div class="empty">{{ name }}<slot name="action" /></div>' },
+	NcEmptyContent: {
+		name: 'NcEmptyContent',
+		props: ['name'],
+		template: '<div class="empty">{{ name }}<slot name="action" /></div>',
+	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<i class="loading" />' },
-	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<p class="note" :data-type="type"><slot /></p>' },
+	NcNoteCard: {
+		name: 'NcNoteCard',
+		props: ['type'],
+		template: '<p class="note" :data-type="type"><slot /></p>',
+	},
 	NcSettingsSection: slots('NcSettingsSection', 'section'),
 	NcTextArea: field('NcTextArea'),
 	NcTextField: field('NcTextField'),
 }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnSettingsSection: slots('CnSettingsSection', 'section') }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnSettingsSection: slots('CnSettingsSection', 'section'),
+}))
 for (const icon of ['Delete', 'Pencil', 'Plus', 'Star', 'ViewColumn']) {
-	vi.doMock(`vue-material-design-icons/${icon}.vue`, () => ({ default: { name: icon, template: `<i class="icon-${icon}" />` } }))
+	vi.doMock(`vue-material-design-icons/${icon}.vue`, () => ({
+		default: { name: icon, template: `<i class="icon-${icon}" />` },
+	}))
 }
-vi.mock('../../src/dialogs/DeletePipelineDialog.vue', () => ({ default: { name: 'DeletePipelineDialog', props: ['pipeline', 'affectedCount'], emits: ['cancel', 'confirm'], template: '<div />' } }))
-vi.mock('../../src/dialogs/PipelineFormDialog.vue', () => ({ default: { name: 'PipelineFormDialog', props: ['pipeline'], emits: ['save', 'cancel'], template: '<div />' } }))
+vi.mock('../../src/dialogs/DeletePipelineDialog.vue', () => ({
+	default: {
+		name: 'DeletePipelineDialog',
+		props: ['pipeline', 'affectedCount'],
+		emits: ['cancel', 'confirm'],
+		template: '<div />',
+	},
+}))
+vi.mock('../../src/dialogs/PipelineFormDialog.vue', () => ({
+	default: {
+		name: 'PipelineFormDialog',
+		props: ['pipeline'],
+		emits: ['save', 'cancel'],
+		template: '<div />',
+	},
+}))
 
 const settings = vi.hoisted(() => ({ saveSettings: vi.fn() }))
-vi.mock('../../src/store/modules/settings.js', () => ({ useSettingsStore: () => settings }))
+vi.mock('../../src/store/modules/settings.js', () => ({
+	useSettingsStore: () => settings,
+}))
 const store = vi.hoisted(() => ({
 	collections: { pipeline: [] },
 	loading: {},
-	objectTypeRegistry: { lead: { register: 'r', schema: 'lead' }, request: { register: 'r', schema: 'request' } },
+	objectTypeRegistry: {
+		lead: { register: 'r', schema: 'lead' },
+		request: { register: 'r', schema: 'request' },
+	},
 	fetchCollection: vi.fn(),
 	saveObject: vi.fn(),
 	deleteObject: vi.fn(),
 }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
 
-const { default: MarketingTrafficSettings } = await import('../../src/views/settings/MarketingTrafficSettings.vue')
-const { default: PipelineManager } = await import('../../src/views/settings/PipelineManager.vue')
+const { default: MarketingTrafficSettings } =
+	await import('../../src/views/settings/MarketingTrafficSettings.vue')
+const { default: PipelineManager } =
+	await import('../../src/views/settings/PipelineManager.vue')
 
 const global = { mocks: { t: globalThis.t, n: globalThis.n } }
 
@@ -82,8 +139,12 @@ describe('MarketingTrafficSettings, rendered', () => {
 		settings.saveSettings.mockResolvedValue({})
 		const w = mount(MarketingTrafficSettings, { global })
 		await flushPromises()
-		await w.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', false)
-		await w.findComponent({ name: 'NcTextField' }).vm.$emit('update:modelValue', ' open-tilburg ')
+		await w
+			.findComponent({ name: 'NcCheckboxRadioSwitch' })
+			.vm.$emit('update:modelValue', false)
+		await w
+			.findComponent({ name: 'NcTextField' })
+			.vm.$emit('update:modelValue', ' open-tilburg ')
 		const areas = w.findAllComponents({ name: 'NcTextArea' })
 		await areas.at(0).vm.$emit('update:modelValue', 'sc-domain:example.org')
 		await areas.at(1).vm.$emit('update:modelValue', '{"type":"service_account"}')
@@ -101,18 +162,32 @@ describe('MarketingTrafficSettings, rendered', () => {
 	})
 
 	it('names the service account and the last import, and removes a stored key from its button', async () => {
-		axios.get.mockResolvedValue({ data: { serviceAccountEmail: 'sa@proj.iam.gserviceaccount.com', lastImportAt: '2026-11-01 06:00' } })
+		axios.get.mockResolvedValue({
+			data: {
+				serviceAccountEmail: 'sa@proj.iam.gserviceaccount.com',
+				lastImportAt: '2026-11-01 06:00',
+			},
+		})
 		settings.saveSettings.mockResolvedValue({})
-		const w = mount(MarketingTrafficSettings, { props: { config: { 'search.gsc.service_account_key_set': 'true' } }, global })
+		const w = mount(MarketingTrafficSettings, {
+			props: { config: { 'search.gsc.service_account_key_set': 'true' } },
+			global,
+		})
 		await flushPromises()
 
-		expect(w.text()).toContain('Add sa@proj.iam.gserviceaccount.com as a user with full permission on each property in Search Console, or the import is refused.')
+		expect(w.text()).toContain(
+			'Add sa@proj.iam.gserviceaccount.com as a user with full permission on each property in Search Console, or the import is refused.',
+		)
 		expect(w.text()).toMatch(/Last import: (?!2026-11-01 06:00)[^S]*2026/)
 		await w.find('[data-testid="marketing-gsc-key-clear"]').trigger('click')
 		await flushPromises()
 
-		expect(settings.saveSettings).toHaveBeenCalledWith({ 'search.gsc.service_account_key_clear': 'true' })
-		expect(w.find('[data-testid="marketing-gsc-key-clear"]').exists()).toBe(false)
+		expect(settings.saveSettings).toHaveBeenCalledWith({
+			'search.gsc.service_account_key_clear': 'true',
+		})
+		expect(w.find('[data-testid="marketing-gsc-key-clear"]').exists()).toBe(
+			false,
+		)
 		expect(w.text()).not.toContain('sa@proj.iam.gserviceaccount.com')
 		expect(w.find('.note').text()).toBe('The stored key was removed')
 	})
@@ -120,21 +195,38 @@ describe('MarketingTrafficSettings, rendered', () => {
 	it('shows a spinner on the save button while saving', async () => {
 		axios.get.mockResolvedValue({ data: {} })
 		let finish
-		settings.saveSettings.mockReturnValue(new Promise((resolve) => { finish = resolve }))
+		settings.saveSettings.mockReturnValue(
+			new Promise((resolve) => {
+				finish = resolve
+			}),
+		)
 		const w = mount(MarketingTrafficSettings, { global })
 		await flushPromises()
 		await w.find('[data-testid="marketing-traffic-save"]').trigger('click')
 
-		expect(w.find('[data-testid="marketing-traffic-save"] .loading').exists()).toBe(true)
+		expect(
+			w.find('[data-testid="marketing-traffic-save"] .loading').exists(),
+		).toBe(true)
 		finish(null)
 		await flushPromises()
-		expect(w.find('[data-testid="marketing-traffic-save"] .loading').exists()).toBe(false)
+		expect(
+			w.find('[data-testid="marketing-traffic-save"] .loading').exists(),
+		).toBe(false)
 		expect(w.find('.note').attributes('data-type')).toBe('error')
 	})
 })
 
 describe('PipelineManager, rendered', () => {
-	const sales = { id: 'p1', title: 'Sales', isDefault: true, entityType: 'lead', stages: [{ name: 'New', order: 0 }, { name: 'Won', order: 1 }] }
+	const sales = {
+		id: 'p1',
+		title: 'Sales',
+		isDefault: true,
+		entityType: 'lead',
+		stages: [
+			{ name: 'New', order: 0 },
+			{ name: 'Won', order: 1 },
+		],
+	}
 	const service = { id: 'p2', title: 'Service', entityType: 'request', stages: [] }
 
 	afterEach(() => {
@@ -161,22 +253,33 @@ describe('PipelineManager, rendered', () => {
 		expect(cards).toHaveLength(2)
 		expect(cards.at(0).find('.icon-Star').exists()).toBe(true)
 		expect(cards.at(0).find('.entity-type-badge').text()).toBe('Leads')
-		expect(cards.at(0).find('.pipeline-meta').text()).toBe('2 stages · New → Won')
+		expect(cards.at(0).find('.pipeline-meta').text()).toBe(
+			'2 stages · New → Won',
+		)
 		expect(cards.at(1).find('.icon-Star').exists()).toBe(false)
-		expect(cards.at(1).find('.pipeline-meta').text()).toBe('0 stages · No stages')
+		expect(cards.at(1).find('.pipeline-meta').text()).toBe(
+			'0 stages · No stages',
+		)
 	})
 
 	it('opens the form for a pipeline from its edit button, and closes it on cancel', async () => {
 		const w = await mountManager([sales])
 		await w.find('[aria-label="Edit pipeline Sales"]').trigger('click')
-		expect(w.findComponent({ name: 'PipelineFormDialog' }).props('pipeline')).toEqual(sales)
+		expect(
+			w.findComponent({ name: 'PipelineFormDialog' }).props('pipeline'),
+		).toEqual(sales)
 
 		await w.findComponent({ name: 'PipelineFormDialog' }).vm.$emit('cancel')
 		expect(w.findComponent({ name: 'PipelineFormDialog' }).exists()).toBe(false)
 	})
 
 	it('asks before deleting a pipeline from its delete button, and closes on cancel', async () => {
-		vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ total: 2 }) }))
+		vi.stubGlobal(
+			'fetch',
+			vi
+				.fn()
+				.mockResolvedValue({ ok: true, json: async () => ({ total: 2 }) }),
+		)
 		const w = await mountManager([service])
 		await w.find('[aria-label="Delete pipeline Service"]').trigger('click')
 		await flushPromises()
@@ -184,7 +287,9 @@ describe('PipelineManager, rendered', () => {
 		const dialog = w.findComponent({ name: 'DeletePipelineDialog' })
 		expect(dialog.props('pipeline')).toEqual(service)
 		await dialog.vm.$emit('cancel')
-		expect(w.findComponent({ name: 'DeletePipelineDialog' }).exists()).toBe(false)
+		expect(w.findComponent({ name: 'DeletePipelineDialog' }).exists()).toBe(
+			false,
+		)
 		expect(store.deleteObject).not.toHaveBeenCalled()
 	})
 
@@ -193,7 +298,9 @@ describe('PipelineManager, rendered', () => {
 		expect(w.find('.empty').text()).toContain('No pipelines configured')
 		await w.find('.empty button').trigger('click')
 
-		expect(w.findComponent({ name: 'PipelineFormDialog' }).props('pipeline')).toBeNull()
+		expect(
+			w.findComponent({ name: 'PipelineFormDialog' }).props('pipeline'),
+		).toBeNull()
 	})
 
 	it('shows a spinner while the pipelines load', async () => {

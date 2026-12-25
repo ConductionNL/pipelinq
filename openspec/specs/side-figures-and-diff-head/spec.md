@@ -11,7 +11,6 @@ The opening float on a cash shift and the win chance on a lead MUST be drawn as 
 
 #### Scenario: open a counted shift
 
-@e2e exclude Asserted in tests/vitest/sideFiguresAndDiffHead.spec.js; the pixel check against boards PqTillShift and PqLead covers the drawn size.
 
 - GIVEN a cash shift with an opening float of 100 euro
 - WHEN the shift page opens
@@ -23,7 +22,6 @@ The cash difference card MUST carry the line "Afstemming" under its title. While
 
 #### Scenario: a difference outside the margin waits
 
-@e2e exclude Asserted in tests/vitest/sideFiguresAndDiffHead.spec.js.
 
 - GIVEN a counted shift whose difference is pending
 - WHEN the shift page opens
@@ -32,7 +30,6 @@ The cash difference card MUST carry the line "Afstemming" under its title. While
 
 #### Scenario: an approved difference
 
-@e2e exclude Asserted in tests/vitest/sideFiguresAndDiffHead.spec.js.
 
 - GIVEN a counted shift whose difference is approved
 - WHEN the shift page opens

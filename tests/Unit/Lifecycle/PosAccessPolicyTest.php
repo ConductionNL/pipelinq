@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Lifecycle;
 
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
+use OCA\Pipelinq\Lifecycle\PosTransactionRefundGuard;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
@@ -139,6 +140,25 @@ class PosAccessPolicyTest extends TestCase {
 		$member = $this->policy(['mgr' => false], ['pos_manager_group' => 'pos-managers'], ['mgr' => ['pos-managers']]);
 		$this->assertTrue($member->isManager('mgr'));
 	}//end testManagerGate()
+
+	/**
+	 * With pos_manager_group empty, a member of the pos group who is not an
+	 * admin is no manager, so a refund is refused; the same colleague may still
+	 * run the till.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/crm-access-groups/spec.md#requirement-point-of-sale-actions-shall-follow-the-configured-pos-groups
+	 */
+	public function testAPosMemberIsNoManagerWithoutAManagerGroup(): void {
+		$policy = $this->policy(['kassa-1' => false], [], ['kassa-1' => ['pos']]);
+
+		$this->assertTrue(condition: $policy->isPosUser('kassa-1'));
+		$this->assertFalse(condition: $policy->isManager('kassa-1'));
+		$this->assertFalse(
+			condition: (new PosTransactionRefundGuard(policy: $policy))->check(object: ['cashier' => 'kassa-1'], action: 'refund', userId: 'kassa-1')->isAllowed()
+		);
+	}//end testAPosMemberIsNoManagerWithoutAManagerGroup()
 
 	/**
 	 * isPosUser: POS-group member or admin yes; outsider no.

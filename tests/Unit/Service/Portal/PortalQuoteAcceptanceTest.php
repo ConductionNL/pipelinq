@@ -147,7 +147,7 @@ class PortalQuoteAcceptanceTest extends TestCase {
 	public function testTheActionAsksTheStatementsAndTheName(): void {
 		$action = PortalQuotes::acceptAction();
 		$this->assertSame(expected: ['field' => 'status', 'in' => ['sent']], actual: $action['rowWhen']);
-		$this->assertSame(expected: 'clientRef', actual: $action['scopeClaim']);
+		$this->assertSame(expected: 'clientId', actual: $action['scopeClaim']);
 		foreach (array_keys(PortalQuotes::STATEMENTS) as $field) {
 			$this->assertSame(expected: 'tick', actual: $action['fieldConfigs'][$field]['widget']);
 			$this->assertContains(needle: $field, haystack: $action['requiredFields']);

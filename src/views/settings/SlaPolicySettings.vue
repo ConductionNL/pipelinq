@@ -9,7 +9,12 @@
 	<CnSettingsSection
 		class="sla-policies"
 		:name="t('pipelinq', 'SLA policy')"
-		:description="t('pipelinq', 'The targets the dashboard and the reports measure against. Per policy a reaction time, a resolution time and an escalation chain.')">
+		:description="
+			t(
+				'pipelinq',
+				'The targets the dashboard and the reports measure against. Per policy a reaction time, a resolution time and an escalation chain.',
+			)
+		">
 		<NcLoadingIcon v-if="loading" :size="24" />
 		<p v-else-if="!configured" class="sla-policies__empty">
 			{{ t('pipelinq', 'The SLA register is not configured yet.') }}
@@ -25,12 +30,21 @@
 						<th scope="col">{{ t('pipelinq', 'Reaction') }}</th>
 						<th scope="col">{{ t('pipelinq', 'Resolution') }}</th>
 						<th scope="col">{{ t('pipelinq', 'Escalation') }}</th>
-						<th scope="col"><span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span></th>
+						<th scope="col">
+							<span class="hidden-visually">{{
+								t('pipelinq', 'Actions')
+							}}</span>
+						</th>
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="row in rows" :key="row.id" data-testid="sla-policy-row">
-						<td><strong>{{ row.name }}</strong></td>
+					<tr
+						v-for="row in rows"
+						:key="row.id"
+						data-testid="sla-policy-row">
+						<td>
+							<strong>{{ row.name }}</strong>
+						</td>
 						<td>{{ row.reaction }}</td>
 						<td>{{ row.resolution }}</td>
 						<td>{{ row.escalation }}</td>
@@ -55,7 +69,10 @@
 			data-testid="sla-policy-form"
 			@submit.prevent="save">
 			<div class="sla-policies__durations">
-				<div v-for="part in durationParts" :key="part.key" class="sla-policies__duration">
+				<div
+					v-for="part in durationParts"
+					:key="part.key"
+					class="sla-policies__duration">
 					<NcTextField
 						v-model="form[part.key + 'Amount']"
 						type="number"
@@ -79,7 +96,14 @@
 				data-testid="sla-policy-justification"
 				:label="t('pipelinq', 'Reason for the change')"
 				:error="reasonMissing"
-				:helperText="reasonMissing ? t('pipelinq', 'A reason is required to change the SLA policy') : ''" />
+				:helperText="
+					reasonMissing
+						? t(
+								'pipelinq',
+								'A reason is required to change the SLA policy',
+							)
+						: ''
+				" />
 			<div class="sla-policies__form-actions">
 				<NcButton variant="tertiary" :disabled="saving" @click="cancel">
 					{{ t('pipelinq', 'Cancel') }}
@@ -115,7 +139,13 @@
 import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcLoadingIcon, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcLoadingIcon,
+	NcNoteCard,
+	NcSelect,
+	NcTextField,
+} from '@nextcloud/vue'
 import {
 	changeSummary,
 	DURATION_UNITS,
@@ -171,7 +201,9 @@ export default {
 		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		configured() {
-			return Boolean(this.config?.sla_register && this.config?.sla_policy_schema)
+			return Boolean(
+				this.config?.sla_register && this.config?.sla_policy_schema,
+			)
 		},
 
 		/**
@@ -187,8 +219,12 @@ export default {
 					return {
 						id: policy.id,
 						name: policy.name,
-						reaction: durationLabel(reaction?.duration, reaction?.calendar) || '–',
-						resolution: durationLabel(resolution?.duration, resolution?.calendar) || '–',
+						reaction:
+							durationLabel(reaction?.duration, reaction?.calendar)
+							|| '–',
+						resolution:
+							durationLabel(resolution?.duration, resolution?.calendar)
+							|| '–',
 						escalation: escalationLabel(policy.escalationChain),
 						policy,
 					}
@@ -237,8 +273,14 @@ export default {
 				return null
 			}
 			return withDurations(this.editing, {
-				reaction: this.durationOf(this.form.reactionAmount, this.form.reactionUnit),
-				resolution: this.durationOf(this.form.resolutionAmount, this.form.resolutionUnit),
+				reaction: this.durationOf(
+					this.form.reactionAmount,
+					this.form.reactionUnit,
+				),
+				resolution: this.durationOf(
+					this.form.resolutionAmount,
+					this.form.resolutionUnit,
+				),
 			})
 		},
 
@@ -261,7 +303,9 @@ export default {
 			if (this.changes.length === 0) {
 				return t('pipelinq', 'Nothing changed yet.')
 			}
-			const calendar = (resolutionTarget(this.editing) || reactionTarget(this.editing))?.calendar || ''
+			const calendar =
+				(resolutionTarget(this.editing) || reactionTarget(this.editing))
+					?.calendar || ''
 			return t('pipelinq', 'You are changing {change}.', {
 				change: changeSummary(this.editing.name, this.changes, calendar),
 			})
@@ -332,15 +376,25 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				const url = generateUrl('/apps/openregister/api/objects/{register}/{schema}', {
-					register: this.config.sla_register,
-					schema: this.config.sla_policy_schema,
-				})
+				const url = generateUrl(
+					'/apps/openregister/api/objects/{register}/{schema}',
+					{
+						register: this.config.sla_register,
+						schema: this.config.sla_policy_schema,
+					},
+				)
 				const { data } = await axios.get(url, { params: { _limit: 100 } })
 				const results = Array.isArray(data?.results) ? data.results : []
 				this.policies = results
-					.map((policy) => ({ ...policy, id: policy.id || policy['@self']?.id || policy.uuid }))
-					.sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100) || String(a.name).localeCompare(String(b.name)))
+					.map((policy) => ({
+						...policy,
+						id: policy.id || policy['@self']?.id || policy.uuid,
+					}))
+					.sort(
+						(a, b) =>
+							(a.priority ?? 100) - (b.priority ?? 100)
+							|| String(a.name).localeCompare(String(b.name)),
+					)
 			} catch {
 				this.error = t('pipelinq', 'The SLA policies could not be loaded.')
 			} finally {
@@ -371,6 +425,7 @@ export default {
 
 		/**
 		 * Close the form without saving.
+		 *
 		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		cancel() {
@@ -396,12 +451,18 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				const policy = { ...this.changed, justification: this.form.justification.trim() }
+				const policy = {
+					...this.changed,
+					justification: this.form.justification.trim(),
+				}
 				const id = policy.id
 				delete policy.id
 				delete policy['@self']
 				delete policy.history
-				await axios.put(generateUrl('/apps/pipelinq/api/sla/policies/{id}', { id }), policy)
+				await axios.put(
+					generateUrl('/apps/pipelinq/api/sla/policies/{id}', { id }),
+					policy,
+				)
 				this.cancel()
 				await this.fetchPolicies()
 			} catch {
@@ -419,12 +480,23 @@ export default {
 		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		historyLine(entry) {
-			const date = entry.at ? new Date(entry.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''
-			const parts = [date, entry.actorName, entry.summary].filter(Boolean).join(' · ')
+			const date = entry.at
+				? new Date(entry.at).toLocaleDateString(undefined, {
+						day: 'numeric',
+						month: 'short',
+						year: 'numeric',
+					})
+				: ''
+			const parts = [date, entry.actorName, entry.summary]
+				.filter(Boolean)
+				.join(' · ')
 			if (!entry.justification) {
 				return parts
 			}
-			return t('pipelinq', '{line}. Reason: "{reason}"', { line: parts, reason: entry.justification })
+			return t('pipelinq', '{line}. Reason: "{reason}"', {
+				line: parts,
+				reason: entry.justification,
+			})
 		},
 	},
 }

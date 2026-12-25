@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Listener\SlaObjectCreatedListener;
 use OCA\Pipelinq\Listener\SlaObjectUpdatedListener;
 use OCA\Pipelinq\Service\SchemaMapService;
@@ -76,9 +77,11 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 	/**
 	 * A container whose ObjectService reads and writes $this->stored.
 	 *
+	 * @param SlaEngineService|null $engine The SLA engine it hands out, if any.
+	 *
 	 * @return ContainerInterface The container.
 	 */
-	private function container(): ContainerInterface {
+	private function container(?SlaEngineService $engine=null): ContainerInterface {
 		$test = $this;
 		$objectService = new class($test) {
 			/**
@@ -129,7 +132,15 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 		};
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($objectService);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($engine, $objectService): object {
+				if ($id === SlaEngineServiceInterface::class && $engine !== null) {
+					return $engine;
+				}
+
+				return $objectService;
+			}
+		);
 		return $container;
 	}//end container()
 
@@ -247,9 +258,8 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 
 		$deferral = new RecordingDeferralService();
 		$listener = new SlaObjectUpdatedListener(
-			$this->engine(),
 			$this->schemaMap(),
-			$this->container(),
+			$this->container(engine: $this->engine()),
 			$this->appConfig(),
 			$deferral,
 			$this->createMock(LoggerInterface::class),
@@ -266,6 +276,44 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 	}//end testATicketPausesOnAwaitingCustomerAndResumesOnInProgress()
 
 	/**
+	 * While a ticket's clock is paused no escalation fires, however often it is
+	 * updated; the first update after the resume runs them again.
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#scenario-no-escalation-firing-while-paused
+	 *
+	 * @return void
+	 */
+	public function testNoEscalationFiresWhileTheClockIsPaused(): void {
+		$this->stored = [
+			'ticketType' => 'request',
+			'status' => 'new',
+			'slaStatus' => ['policyId' => 'policy-request', 'pausedAt' => null, 'targets' => []],
+		];
+		$engine = $this->getMockBuilder(SlaEngineService::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['loadActivePolicies', 'executeEscalations', 'resolvePolicyForObject'])
+			->getMock();
+		$engine->method('loadActivePolicies')->willReturn([self::POLICY]);
+		$engine->expects($this->once())->method('executeEscalations')->willReturn(['level' => 0, 'eventIds' => []]);
+
+		$deferral = new RecordingDeferralService();
+		$listener = new SlaObjectUpdatedListener(
+			$this->schemaMap(),
+			$this->container(engine: $engine),
+			$this->appConfig(),
+			$deferral,
+			$this->createMock(LoggerInterface::class),
+		);
+
+		$this->moveTo($listener, $deferral, 'awaiting_customer');
+		$this->moveTo($listener, $deferral, 'awaiting_customer');
+		$this->assertNotNull($this->stored['slaStatus']['pausedAt'], 'the clock is still paused');
+
+		$this->moveTo($listener, $deferral, 'in_progress');
+		$this->assertNull($this->stored['slaStatus']['pausedAt']);
+	}//end testNoEscalationFiresWhileTheClockIsPaused()
+
+	/**
 	 * An interaction ticket carries no SLA, so the update listener ignores it.
 	 *
 	 * @return void
@@ -279,9 +327,8 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 
 		$deferral = new RecordingDeferralService();
 		$listener = new SlaObjectUpdatedListener(
-			$this->engine(),
 			$this->schemaMap(),
-			$this->container(),
+			$this->container(engine: $this->engine()),
 			$this->appConfig(),
 			$deferral,
 			$this->createMock(LoggerInterface::class),
@@ -308,9 +355,8 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 
 		$deferral = new RecordingDeferralService();
 		$listener = new SlaObjectCreatedListener(
-			$engine,
 			$this->schemaMap(),
-			$this->container(),
+			new ServiceMapContainer(services: [SlaEngineServiceInterface::class => $engine], fallback: $this->container()),
 			$this->appConfig(),
 			$deferral,
 			$this->createMock(LoggerInterface::class),
@@ -319,4 +365,123 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 		$listener->handle(new ObjectCreatedEvent($this->ticket($this->stored)));
 		DeferredJobDrain::run($this, $deferral, $listener);
 	}//end testACreatedTicketResolvesItsPolicyByTicketType()
+	/**
+	 * The engine with its real timer maths and calendar, policy loading and escalation stubbed.
+	 *
+	 * @return SlaEngineService The engine.
+	 */
+	private function timedEngine(): SlaEngineService {
+		$holidays = $this->createMock(\OCA\Pipelinq\Service\HolidayCalendarService::class);
+		$engine   = $this->getMockBuilder(SlaEngineService::class)
+			->setConstructorArgs(
+				[
+					$holidays,
+					new \OCA\Pipelinq\Service\BusinessHoursCalculator($holidays, $this->appConfig(), $this->createMock(LoggerInterface::class)),
+					$this->createMock(ContainerInterface::class),
+					$this->appConfig(),
+					$this->createMock(\OCP\Notification\IManager::class),
+					$this->createMock(LoggerInterface::class),
+				]
+			)
+			->onlyMethods(['loadActivePolicies', 'executeEscalations', 'resolvePolicyForObject'])
+			->getMock();
+		$engine->method('loadActivePolicies')->willReturn([self::POLICY]);
+		$engine->method('executeEscalations')->willReturn(['level' => 0, 'eventIds' => []]);
+		return $engine;
+	}//end timedEngine()
+
+	/**
+	 * A ticket answered within its first-response term meets that target at the
+	 * answer's moment, even when the update is evaluated after the term; an
+	 * answer after the term leaves the target breached.
+	 *
+	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+	 *
+	 * @return void
+	 */
+	public function testTheFirstAnswerMeetsTheFirstResponseTargetOnlyInTime(): void {
+		$target = [
+			'kind' => 'firstResponse',
+			'duration' => 'PT4H',
+			'calendar' => '24x7',
+			'startedAt' => '2026-11-02T08:00:00+00:00',
+			'dueAt' => '2026-11-02T12:00:00+00:00',
+			'status' => 'on-track',
+			'consumedPercentage' => 0.0,
+			'breachEventIds' => [],
+		];
+		$resolution = array_merge($target, ['kind' => 'resolution', 'duration' => 'P30D', 'dueAt' => '2026-12-02T08:00:00+00:00']);
+
+		foreach (['2026-11-02T09:40:00+00:00' => 'met', '2026-11-02T13:00:00+00:00' => 'breached'] as $answeredAt => $expected) {
+			$this->saved  = [];
+			$this->stored = [
+				'ticketType' => 'request',
+				'status' => 'in_progress',
+				'firstResponseAt' => $answeredAt,
+				'slaStatus' => ['policyId' => 'policy-request', 'pausedAt' => null, 'targets' => [$target, $resolution]],
+			];
+
+			$deferral = new RecordingDeferralService();
+			$listener = new SlaObjectUpdatedListener(
+				$this->schemaMap(),
+				$this->container(engine: $this->timedEngine()),
+				$this->appConfig(),
+				$deferral,
+				$this->createMock(LoggerInterface::class),
+			);
+			$this->moveTo($listener, $deferral, 'in_progress');
+
+						$targets = array_column($this->stored['slaStatus']['targets'], null, 'kind');
+			$this->assertSame($expected, $targets['firstResponse']['status'], $answeredAt);
+			$this->assertNotSame('met', $targets['resolution']['status'], 'only the first-response target is met by the answer');
+			if ($expected === 'met') {
+				$this->assertSame((new \DateTimeImmutable($answeredAt))->format(\DateTimeInterface::ATOM), $targets['firstResponse']['withAt']);
+			}
+		}
+	}//end testTheFirstAnswerMeetsTheFirstResponseTargetOnlyInTime()
+
+	/**
+	 * A ticket without a first answer, or with an unreadable one, leaves the target open.
+	 *
+	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+	 *
+	 * @return void
+	 */
+	public function testNoFirstAnswerLeavesTheTargetOpen(): void {
+		foreach ([null, '', 'not a moment'] as $answeredAt) {
+			$this->saved  = [];
+			$this->stored = [
+				'ticketType' => 'request',
+				'status' => 'in_progress',
+				'firstResponseAt' => $answeredAt,
+				'slaStatus' => [
+					'policyId' => 'policy-request',
+					'pausedAt' => null,
+					'targets' => [[
+						'kind' => 'firstResponse',
+						'duration' => 'PT4H',
+						'calendar' => '24x7',
+						'startedAt' => (new \DateTimeImmutable('-1 hour'))->format(\DateTimeInterface::ATOM),
+						'dueAt' => (new \DateTimeImmutable('+3 hours'))->format(\DateTimeInterface::ATOM),
+						'status' => 'on-track',
+						'consumedPercentage' => 0.0,
+						'breachEventIds' => [],
+					]],
+				],
+			];
+
+			$deferral = new RecordingDeferralService();
+			$listener = new SlaObjectUpdatedListener(
+				$this->schemaMap(),
+				$this->container(engine: $this->timedEngine()),
+				$this->appConfig(),
+				$deferral,
+				$this->createMock(LoggerInterface::class),
+			);
+			$this->moveTo($listener, $deferral, 'in_progress');
+
+			$this->assertNotSame('met', $this->stored['slaStatus']['targets'][0]['status'], var_export($answeredAt, true));
+			$this->assertArrayNotHasKey('withAt', $this->stored['slaStatus']['targets'][0]);
+		}
+	}//end testNoFirstAnswerLeavesTheTargetOpen()
 }//end class

@@ -19,8 +19,17 @@ import { resolve } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 const SRC = resolve(__dirname, '../../src')
-const KINDS = ['page', 'modal', 'widget', 'section', 'handler', 'create-override', 'form-field']
-const REFERENCE_KEYS = /^(component|headerComponent|actionsComponent|moveHandler|moveTargetsHandler|createOverride|hintWidget)$/
+const KINDS = [
+	'page',
+	'modal',
+	'widget',
+	'section',
+	'handler',
+	'create-override',
+	'form-field',
+]
+const REFERENCE_KEYS =
+	/^(component|headerComponent|actionsComponent|moveHandler|moveTargetsHandler|createOverride|hintWidget)$/
 // A field `widget` that starts with a capital names a registered form-field component.
 const FIELD_WIDGET = /^[A-Z]/
 
@@ -35,7 +44,9 @@ beforeAll(async () => {
 
 function manifestReferences() {
 	const files = [resolve(SRC, 'manifest.json')].concat(
-		readdirSync(resolve(SRC, 'manifest.d')).filter((f) => f.endsWith('.json')).map((f) => resolve(SRC, 'manifest.d', f)),
+		readdirSync(resolve(SRC, 'manifest.d'))
+			.filter((f) => f.endsWith('.json'))
+			.map((f) => resolve(SRC, 'manifest.d', f)),
 	)
 	const refs = new Set()
 	const walk = (node) => {
@@ -46,7 +57,11 @@ function manifestReferences() {
 				if (REFERENCE_KEYS.test(key) && typeof value === 'string') {
 					refs.add(value)
 				}
-				if (key === 'widget' && typeof value === 'string' && FIELD_WIDGET.test(value)) {
+				if (
+					key === 'widget'
+					&& typeof value === 'string'
+					&& FIELD_WIDGET.test(value)
+				) {
 					refs.add(value)
 				}
 				// A condition-group field names its fields and operators functions.
@@ -72,7 +87,8 @@ describe('registry contract', () => {
 			if (!KINDS.includes(entry.kind)) {
 				bad.push(`${key}: kind ${entry.kind}`)
 			} else if (['handler', 'create-override'].includes(entry.kind)) {
-				if (typeof entry.handler !== 'function') bad.push(`${key}: no handler`)
+				if (typeof entry.handler !== 'function')
+					bad.push(`${key}: no handler`)
 			} else if (!entry.component || typeof entry.component !== 'object') {
 				bad.push(`${key}: no component`)
 			}
@@ -84,7 +100,16 @@ describe('registry contract', () => {
 	it('gives every widget its grid metadata', () => {
 		const bad = Object.entries(registry)
 			.filter(([, e]) => e.kind === 'widget')
-			.filter(([, e]) => !(e.defaultSize && e.minSize && e.maxSize && Array.isArray(e.allowedSlots) && e.allowedSlots.length > 0))
+			.filter(
+				([, e]) =>
+					!(
+						e.defaultSize
+						&& e.minSize
+						&& e.maxSize
+						&& Array.isArray(e.allowedSlots)
+						&& e.allowedSlots.length > 0
+					),
+			)
 			.map(([key]) => key)
 		expect(bad).toEqual([])
 	})
@@ -101,14 +126,18 @@ describe('registry contract', () => {
 		const builtIn = ['CnActionDialog', 'CnAssignDialog']
 		const targets = openModalTargets()
 		expect(targets).toContain('EmailLinkDialog')
-		const unknown = targets.filter((name) => !builtIn.includes(name) && registry[name]?.kind !== 'modal')
+		const unknown = targets.filter(
+			(name) => !builtIn.includes(name) && registry[name]?.kind !== 'modal',
+		)
 		expect(unknown).toEqual([])
 	})
 })
 
 function openModalTargets() {
 	const files = [resolve(SRC, 'manifest.json')].concat(
-		readdirSync(resolve(SRC, 'manifest.d')).filter((f) => f.endsWith('.json')).map((f) => resolve(SRC, 'manifest.d', f)),
+		readdirSync(resolve(SRC, 'manifest.d'))
+			.filter((f) => f.endsWith('.json'))
+			.map((f) => resolve(SRC, 'manifest.d', f)),
 	)
 	const targets = new Set()
 	const walk = (node) => {

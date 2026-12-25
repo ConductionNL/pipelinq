@@ -55,10 +55,7 @@
 
 	<!-- Score criteria (board PqAdmin, Leadbeheer > Scorecriteria;
 	     score-criteria-admin). -->
-	<ScoreCriteriaSettings
-		v-if="isAdmin"
-		:config="config"
-		@saved="onSectionSaved" />
+	<ScoreCriteriaSettings v-if="isAdmin" :config="config" @saved="onSectionSaved" />
 
 	<!-- Team manager groups for My work's team scope (my-work-roadmap REQ-MW-180). -->
 	<CnSettingsFieldsSection
@@ -118,7 +115,6 @@
 		v-bind="sections.provisionData"
 		appId="pipelinq" />
 
-
 	<!-- Re-import Status -->
 	<div v-if="message" class="actions-section">
 		<NcNoteCard :type="messageType">
@@ -127,10 +123,7 @@
 	</div>
 	<!-- Note templates for the Templates button on a note (board PqAdmin,
 	     Notitiesjablonen; note-templates-admin). -->
-	<NoteTemplateSettings
-		v-if="isAdmin"
-		:config="config"
-		@saved="onSectionSaved" />
+	<NoteTemplateSettings v-if="isAdmin" :config="config" @saved="onSectionSaved" />
 
 	<!-- Accessibility: the last audit, the conformance report and the
 	     draft statement (platform-accessibility-statement). -->
@@ -150,9 +143,7 @@
 
 	<!-- SLA policies and their history (board PqAdmin, SLA-beleid;
 	     sla-policy-admin). -->
-	<SlaPolicySettings
-		v-if="isAdmin"
-		:config="config" />
+	<SlaPolicySettings v-if="isAdmin" :config="config" />
 
 	<!-- Holidays and own closing days the deadlines skip (board PqAdmin,
 	     Feestdagenkalender; holiday-calendar-admin). -->
@@ -164,10 +155,7 @@
 	<!-- Quotes: number format, validity, default VAT rate, PDF folder
 	     (board PqAdmin, Offertes, after Feestdagenkalender and the last
 	     section before Support; quote-settings-admin). -->
-	<QuoteSettings
-		v-if="isAdmin"
-		:config="config"
-		@saved="onSectionSaved" />
+	<QuoteSettings v-if="isAdmin" :config="config" @saved="onSectionSaved" />
 
 	<!-- The support lines, as the last card across the page. -->
 	<NcSettingsSection
@@ -178,19 +166,17 @@
 			<a href="mailto:support@conduction.nl">support@conduction.nl</a>
 		</p>
 		<p>
-			{{
-				t(
-					'pipelinq',
-					'For a Service Level Agreement (SLA), contact us at',
-				)
-			}}
+			{{ t('pipelinq', 'For a Service Level Agreement (SLA), contact us at') }}
 			<a href="mailto:sales@conduction.nl">sales@conduction.nl</a>
 		</p>
 	</NcSettingsSection>
 </template>
 
 <script>
-import { CnRegisterMapping, CnSettingsFieldsSection } from '@conduction/nextcloud-vue'
+import {
+	CnRegisterMapping,
+	CnSettingsFieldsSection,
+} from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcNoteCard, NcSettingsSection } from '@nextcloud/vue'
 import AgentProfileSettings from '../../../components/admin/AgentProfileSettings.vue'

@@ -43,7 +43,6 @@ Assigning a ticket SHALL remove it from the queue and place it on the assignee's
 Work. The ticket SHALL remain visible on All tickets in both states.
 
 #### Scenario: An assigned ticket leaves the queue
-@e2e exclude mutates a shared instance — assigning a ticket rewrites demo data other suites read; the filter itself is asserted by queue.spec.ts, which proves the queue is a strict subset of the ticket index
 
 - **GIVEN** a ticket on `/queue`
 - **WHEN** an agent is set as its assignee

@@ -395,7 +395,11 @@ class PosPaymentServiceCoverageTest extends TestCase {
 			self::prop($adapter, 'credentials')
 		);
 		$this->assertSame(['environment' => 'live', 'testMode' => false, 'terminalId' => 'T1'], self::prop($adapter, 'config'));
-		$this->assertInstanceOf(BrokerHttpTransport::class, self::prop($adapter, 'http'));
+		$transport = self::prop($adapter, 'http');
+		$this->assertInstanceOf(BrokerHttpTransport::class, $transport);
+		$held = (new \ReflectionProperty(BrokerHttpTransport::class, 'credentialId'))->getValue($transport);
+		$this->assertSame('cred-1', $held);
+		$this->assertSame('alice', (new \ReflectionProperty(BrokerHttpTransport::class, 'actingUserId'))->getValue($transport));
 	}//end testGetPaymentProviderBuildsTheAdapter()
 
 	/**

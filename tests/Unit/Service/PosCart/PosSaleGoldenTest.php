@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\PosCart;
 
+use OCA\Pipelinq\Tests\Unit\Listener\ServiceMapContainer;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
@@ -70,7 +71,11 @@ class PosSaleGoldenTest extends TestCase {
 		$policy    = new PosAccessPolicy(appConfig: $appConfig, groupManager: $this->createMock(IGroupManager::class));
 		$this->pos = new PosTransactionService($this->container(), $appConfig, $policy, $this->createMock(LoggerInterface::class), $this->createMock(IEventDispatcher::class));
 		$pricer    = new PosLinePricer(pos: $this->pos, objects: new PosCartObjects(objects: $this->contractObjects(), appConfig: $appConfig));
-		$this->store->hook = [new PosLinePricingListener(pricer: $pricer), 'handle'];
+		$listener          = new PosLinePricingListener(
+			objects: $pricer->objects,
+			container: new ServiceMapContainer(services: [PosLinePricer::class => $pricer])
+		);
+		$this->store->hook = [$listener, 'handle'];
 		$this->repricer    = new PosCartRepricer(pricer: $pricer, access: new PosCartAccess(policy: $policy, userSession: $this->session()));
 	}//end setUp()
 

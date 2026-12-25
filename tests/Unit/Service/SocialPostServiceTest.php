@@ -356,7 +356,7 @@ class SocialPostServiceTest extends TestCase {
 		$result = $this->service()->submitForApproval(postId: $postId);
 
 		$this->assertArrayHasKey('error', $result);
-		$this->assertStringContainsString('280', $result['error']);
+		$this->assertStringContainsString('The text for x is 400 characters and x accepts 280.', $result['error']);
 		$this->assertSame(
 			SocialPostService::STATUS_DRAFT,
 			$this->store->find(SocialPostService::SCHEMA, $postId)['status'],
@@ -411,6 +411,7 @@ class SocialPostServiceTest extends TestCase {
 
 		$this->assertSame(SocialPostService::STATUS_DRAFT, $result['post']['status']);
 		$this->assertSame('rejected', $result['post']['approvals'][0]['decision']);
+		$this->assertSame(expected: 'Te lang', actual: $result['post']['approvals'][0]['note']);
 		$this->assertSame([], $this->publications->forPost(postId: $postId));
 	}
 

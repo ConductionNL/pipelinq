@@ -9,11 +9,13 @@
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_, key) => String(vars[key])),
+	translate: (_app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_, key) => String(vars[key])),
 	translatePlural: (_app, one) => one,
 }))
 
-const { CELL_FORMATTERS, isoDuration, isoDurationClock } = await import('../../src/services/cellFormatters.js')
+const { CELL_FORMATTERS, isoDuration, isoDurationClock } =
+	await import('../../src/services/cellFormatters.js')
 
 describe('isoDuration', () => {
 	it('prints minutes, hours and days', () => {

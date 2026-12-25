@@ -26,14 +26,22 @@ const NAME = `E2E SLA ${Date.now() % 100000}`
  * @param body The JSON body.
  * @return The status.
  */
-async function call(page: Page, method: string, url: string, body: Record<string, unknown>): Promise<number> {
+async function call(
+	page: Page,
+	method: string,
+	url: string,
+	body: Record<string, unknown>,
+): Promise<number> {
 	return await page.evaluate(
 		async ({ method, url, body }) => {
 			const res = await fetch(url, {
 				method,
 				headers: {
 					'Content-Type': 'application/json',
-					requesttoken: document.querySelector('head[data-requesttoken]')?.getAttribute('data-requesttoken') ?? '',
+					requesttoken:
+						document
+							.querySelector('head[data-requesttoken]')
+							?.getAttribute('data-requesttoken') ?? '',
 				},
 				body: JSON.stringify(body),
 			})
@@ -46,11 +54,19 @@ async function call(page: Page, method: string, url: string, body: Record<string
 test.describe('SLA-beleid on the admin page', () => {
 	test.setTimeout(180_000)
 
-	test('lists a policy in words, needs a reason to change it and shows the history', async ({ page }) => {
+	test('lists a policy in words, needs a reason to change it and shows the history', async ({
+		page,
+	}) => {
 		await page.goto(`${ADMIN}#general`)
 		const section = page.locator('.sla-policies')
 		await expect(section).toBeVisible({ timeout: 30000 })
-		test.skip(await section.getByTestId('sla-policies-table').count() === 0 && await section.getByText('The SLA register is not configured yet.').count() > 0, 'SLA register not configured on this instance')
+		test.skip(
+			(await section.getByTestId('sla-policies-table').count()) === 0
+				&& (await section
+					.getByText('The SLA register is not configured yet.')
+					.count()) > 0,
+			'SLA register not configured on this instance',
+		)
 
 		const created = await call(page, 'POST', POLICIES, {
 			name: NAME,
@@ -59,11 +75,23 @@ test.describe('SLA-beleid on the admin page', () => {
 			active: true,
 			justification: 'E2E setup',
 			targets: [
-				{ kind: 'firstResponse', duration: 'PT1H', calendar: 'business-hours' },
-				{ kind: 'resolution', duration: 'PT40H', calendar: 'business-hours' },
+				{
+					kind: 'firstResponse',
+					duration: 'PT1H',
+					calendar: 'business-hours',
+				},
+				{
+					kind: 'resolution',
+					duration: 'PT40H',
+					calendar: 'business-hours',
+				},
 			],
 			escalationChain: [
-				{ triggerAt: 0.5, notify: 'team-lead', channel: 'nextcloud-notification' },
+				{
+					triggerAt: 0.5,
+					notify: 'team-lead',
+					channel: 'nextcloud-notification',
+				},
 				{ triggerAt: 0.8, notify: 'manager', channel: 'email' },
 			],
 		})
@@ -77,39 +105,74 @@ test.describe('SLA-beleid on the admin page', () => {
 
 		// The first save reads as created, not as "renamed from {from}".
 		const history = section.getByTestId('sla-policy-history')
-		await expect(history.locator('li').filter({ hasText: NAME }).first()).toContainText(`${NAME}: created`)
+		await expect(
+			history.locator('li').filter({ hasText: NAME }).first(),
+		).toContainText(`${NAME}: created`)
 		await expect(history).not.toContainText('{from}')
 
 		// Every Edit button is on top once scrolled to: the table scrolls inside its own card, never under the next one.
-		const covered = await section.getByTestId('sla-policy-edit').evaluateAll((buttons) => buttons.filter((button) => {
-			button.scrollIntoView({ block: 'center' })
-			const box = button.getBoundingClientRect()
-			return !button.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))
-		}).length)
+		const covered = await section.getByTestId('sla-policy-edit').evaluateAll(
+			(buttons) =>
+				buttons.filter((button) => {
+					button.scrollIntoView({ block: 'center' })
+					const box = button.getBoundingClientRect()
+					return !button.contains(
+						document.elementFromPoint(
+							box.left + box.width / 2,
+							box.top + box.height / 2,
+						),
+					)
+				}).length,
+		)
 		expect(covered, 'Edit buttons covered by another section').toBe(0)
 
 		await row.getByTestId('sla-policy-edit').click()
 		const form = section.getByTestId('sla-policy-form')
-		await form.locator('input[data-testid=sla-policy-resolution], [data-testid=sla-policy-resolution] input').first().fill('32')
-		await expect(form.getByTestId('sla-policy-change')).toHaveText(`You are changing ${NAME}: resolution from 40 to 32 working hours.`)
+		await form
+			.locator(
+				'input[data-testid=sla-policy-resolution], [data-testid=sla-policy-resolution] input',
+			)
+			.first()
+			.fill('32')
+		await expect(form.getByTestId('sla-policy-change')).toHaveText(
+			`You are changing ${NAME}: resolution from 40 to 32 working hours.`,
+		)
 
 		let sent = 0
 		page.on('request', (request) => {
-			if (request.url().includes('/api/sla/policies') && request.method() === 'PUT') {
+			if (
+				request.url().includes('/api/sla/policies')
+				&& request.method() === 'PUT'
+			) {
 				sent++
 			}
 		})
 		await form.getByTestId('sla-policy-save').click()
-		await expect(form).toContainText('A reason is required to change the SLA policy')
+		await expect(form).toContainText(
+			'A reason is required to change the SLA policy',
+		)
 		expect(sent, 'saved without a reason').toBe(0)
 
-		await form.locator('[data-testid=sla-policy-justification]:is(input, textarea), [data-testid=sla-policy-justification] :is(input, textarea)').first().fill('New service standards')
-		const saved = page.waitForResponse((response) => response.url().includes('/api/sla/policies') && response.request().method() === 'PUT')
+		await form
+			.locator(
+				'[data-testid=sla-policy-justification]:is(input, textarea), [data-testid=sla-policy-justification] :is(input, textarea)',
+			)
+			.first()
+			.fill('New service standards')
+		const saved = page.waitForResponse(
+			(response) =>
+				response.url().includes('/api/sla/policies')
+				&& response.request().method() === 'PUT',
+		)
 		await form.getByTestId('sla-policy-save').click()
 		expect((await saved).status()).toBe(200)
 
 		await expect(row).toContainText('32 working hours')
-		await expect(history.locator('li').first()).toContainText(`${NAME}: resolution from 40 to 32 working hours`)
-		await expect(history.locator('li').first()).toContainText('New service standards')
+		await expect(history.locator('li').first()).toContainText(
+			`${NAME}: resolution from 40 to 32 working hours`,
+		)
+		await expect(history.locator('li').first()).toContainText(
+			'New service standards',
+		)
 	})
 })

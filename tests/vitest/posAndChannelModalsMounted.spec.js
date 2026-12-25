@@ -21,19 +21,34 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
 	globalThis.t = (app, text, vars = {}) =>
-		String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
 })
 
-const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn() }))
+const http = vi.hoisted(() => ({
+	get: vi.fn(),
+	post: vi.fn(),
+	put: vi.fn(),
+	patch: vi.fn(),
+}))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/router', () => ({
 	generateUrl: (path, params = {}) =>
 		'/index.php' + path.replace(/\{(\w+)\}/g, (m, k) => params[k] ?? m),
 }))
-const toasts = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn(), showWarning: vi.fn() }))
+const toasts = vi.hoisted(() => ({
+	showError: vi.fn(),
+	showSuccess: vi.fn(),
+	showWarning: vi.fn(),
+}))
 vi.mock('@nextcloud/dialogs', () => toasts)
-vi.mock('../../src/services/contactSyncApi.js', () => ({ createWithContact: vi.fn() }))
-vi.mock('../../src/services/posTotals.js', () => ({ formatEur: (value) => `EUR ${Number(value).toFixed(2)}` }))
+vi.mock('../../src/services/contactSyncApi.js', () => ({
+	createWithContact: vi.fn(),
+}))
+vi.mock('../../src/services/posTotals.js', () => ({
+	formatEur: (value) => `EUR ${Number(value).toFixed(2)}`,
+}))
 
 /**
  * A stand-in component: a div carrying its name as class, its string and
@@ -63,29 +78,66 @@ async function standIn(name, props) {
 					this.$emit('click')
 				}
 			}
-			return h('div', attrs, [this.$slots.default?.(), this.$slots.actions?.()])
+			return h('div', attrs, [
+				this.$slots.default?.(),
+				this.$slots.actions?.(),
+			])
 		},
 	})
 }
 
 vi.mock('@nextcloud/vue', async () => ({
 	NcButton: await standIn('NcButton', ['variant', 'disabled']),
-	NcCheckboxRadioSwitch: await standIn('NcCheckboxRadioSwitch', ['modelValue', 'type', 'value', 'name']),
+	NcCheckboxRadioSwitch: await standIn('NcCheckboxRadioSwitch', [
+		'modelValue',
+		'type',
+		'value',
+		'name',
+	]),
 	NcLoadingIcon: await standIn('NcLoadingIcon', []),
 	NcNoteCard: await standIn('NcNoteCard', ['type']),
-	NcSelect: await standIn('NcSelect', ['modelValue', 'options', 'inputLabel', 'placeholder', 'label', 'reduce', 'inputId', 'clearable', 'trackBy']),
-	NcTextField: await standIn('NcTextField', ['modelValue', 'label', 'placeholder', 'disabled', 'helperText', 'error', 'type', 'required']),
+	NcSelect: await standIn('NcSelect', [
+		'modelValue',
+		'options',
+		'inputLabel',
+		'placeholder',
+		'label',
+		'reduce',
+		'inputId',
+		'clearable',
+		'trackBy',
+	]),
+	NcTextField: await standIn('NcTextField', [
+		'modelValue',
+		'label',
+		'placeholder',
+		'disabled',
+		'helperText',
+		'error',
+		'type',
+		'required',
+	]),
 }))
 vi.mock('@conduction/nextcloud-vue', async () => ({
 	CnDialog: await standIn('CnDialog', ['name', 'width', 'size']),
-	CnPartyPicker: await standIn('CnPartyPicker', ['modelValue', 'inputLabel', 'selectedLabel', 'sources']),
+	CnPartyPicker: await standIn('CnPartyPicker', [
+		'modelValue',
+		'inputLabel',
+		'selectedLabel',
+		'sources',
+	]),
 }))
 
-const { default: PosTenderTypeFormDialog } = await import('../../src/modals/PosTenderTypeFormDialog.vue')
-const { default: AddTenderDialog } = await import('../../src/modals/AddTenderDialog.vue')
-const { default: ContactEmailPhoneModal } = await import('../../src/modals/ContactEmailPhoneModal.vue')
-const { default: ContactSocialProfileModal } = await import('../../src/modals/ContactSocialProfileModal.vue')
-const { default: LinkSubmissionToClientModal } = await import('../../src/modals/LinkSubmissionToClientModal.vue')
+const { default: PosTenderTypeFormDialog } =
+	await import('../../src/modals/PosTenderTypeFormDialog.vue')
+const { default: AddTenderDialog } =
+	await import('../../src/modals/AddTenderDialog.vue')
+const { default: ContactEmailPhoneModal } =
+	await import('../../src/modals/ContactEmailPhoneModal.vue')
+const { default: ContactSocialProfileModal } =
+	await import('../../src/modals/ContactSocialProfileModal.vue')
+const { default: LinkSubmissionToClientModal } =
+	await import('../../src/modals/LinkSubmissionToClientModal.vue')
 
 /**
  * Mount a modal with the global t() its template calls.
@@ -106,7 +158,9 @@ function mountModal(component, props) {
  * @return {object} The field.
  */
 function field(wrapper, label) {
-	return wrapper.findAllComponents({ name: 'NcTextField' }).find((f) => f.props('label') === label)
+	return wrapper
+		.findAllComponents({ name: 'NcTextField' })
+		.find((f) => f.props('label') === label)
 }
 
 /**
@@ -117,7 +171,9 @@ function field(wrapper, label) {
  * @return {object} The button.
  */
 function button(wrapper, label) {
-	return wrapper.findAllComponents({ name: 'NcButton' }).find((b) => b.text() === label)
+	return wrapper
+		.findAllComponents({ name: 'NcButton' })
+		.find((b) => b.text() === label)
 }
 
 beforeEach(() => {
@@ -128,22 +184,37 @@ describe('the POS tender type form', () => {
 	it('opens empty for a new type with an editable code and Save disabled', () => {
 		const wrapper = mountModal(PosTenderTypeFormDialog, { tenderType: null })
 
-		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('New tender type')
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe(
+			'New tender type',
+		)
 		expect(field(wrapper, 'Code').props('disabled')).toBe(false)
-		expect(field(wrapper, 'Code').props('helperText')).toBe('Machine-readable identifier (uppercase letters)')
+		expect(field(wrapper, 'Code').props('helperText')).toBe(
+			'Machine-readable identifier (uppercase letters)',
+		)
 		expect(button(wrapper, 'Save').props('disabled')).toBe(true)
 		expect(wrapper.find('[role="alert"]').exists()).toBe(false)
 	})
 
 	it('locks the code of an existing type and puts its values in the form', () => {
 		const wrapper = mountModal(PosTenderTypeFormDialog, {
-			tenderType: { '@self': { id: 'tt-1' }, name: 'Pin', code: 'card', glAccount: '1200', isActive: false, requiresPin: true },
+			tenderType: {
+				'@self': { id: 'tt-1' },
+				name: 'Pin',
+				code: 'card',
+				glAccount: '1200',
+				isActive: false,
+				requiresPin: true,
+			},
 		})
 
-		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('Edit tender type')
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe(
+			'Edit tender type',
+		)
 		expect(field(wrapper, 'Code').props('disabled')).toBe(true)
 		expect(field(wrapper, 'Code').props('modelValue')).toBe('CARD')
-		expect(field(wrapper, 'Code').props('helperText')).toBe('Code is immutable after creation')
+		expect(field(wrapper, 'Code').props('helperText')).toBe(
+			'Code is immutable after creation',
+		)
 		const switches = wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
 		expect(switches.map((s) => [s.text(), s.props('modelValue')])).toEqual([
 			['Requires external reference (card auth, voucher serial)', false],
@@ -165,16 +236,26 @@ describe('the POS tender type form', () => {
 
 		expect(http.put).toHaveBeenCalledWith(
 			'/index.php/apps/pipelinq/api/pos/tender-types/tt-1',
-			expect.objectContaining({ code: 'CARD', name: 'Pin', glAccount: '1200' }),
+			expect.objectContaining({
+				code: 'CARD',
+				name: 'Pin',
+				glAccount: '1200',
+			}),
 		)
 		expect(toasts.showSuccess).toHaveBeenCalledWith('Tender type updated')
 		expect(wrapper.emitted('saved')).toHaveLength(1)
 	})
 
 	it('shows the server error under the form when saving fails', async () => {
-		http.post.mockRejectedValueOnce({ response: { data: { error: 'Code CASH exists' } } })
+		http.post.mockRejectedValueOnce({
+			response: { data: { error: 'Code CASH exists' } },
+		})
 		const wrapper = mountModal(PosTenderTypeFormDialog, { tenderType: null })
-		Object.assign(wrapper.vm.form, { name: 'Cash', code: 'cash', glAccount: '1100' })
+		Object.assign(wrapper.vm.form, {
+			name: 'Cash',
+			code: 'cash',
+			glAccount: '1100',
+		})
 		await wrapper.vm.$nextTick()
 		await button(wrapper, 'Save').trigger('click')
 		await flushPromises()
@@ -200,26 +281,41 @@ describe('the POS tender type form', () => {
 describe('the add-tender dialog', () => {
 	const TYPES = [
 		{ id: 'cash', name: 'Contant', code: 'CASH', allowsChange: true },
-		{ id: 'voucher', name: 'Cadeaubon', code: 'VOUCHER', requiresReference: true },
+		{
+			id: 'voucher',
+			name: 'Cadeaubon',
+			code: 'VOUCHER',
+			requiresReference: true,
+		},
 	]
 
 	it('starts at the remaining amount and shows the totals', async () => {
 		const wrapper = mountModal(AddTenderDialog, {
-			transactionId: 'tx-1', transactionTotal: 50, remaining: 20, tenderTypes: TYPES,
+			transactionId: 'tx-1',
+			transactionTotal: 50,
+			remaining: 20,
+			tenderTypes: TYPES,
 		})
 		await wrapper.vm.$nextTick()
 
 		expect(wrapper.vm.amount).toBe(20)
 		expect(field(wrapper, 'Amount (EUR)').props('placeholder')).toBe('EUR 20.00')
-		expect(wrapper.find('.add-tender__totals').text()).toContain('Transaction total: EUR 50.00')
-		expect(wrapper.find('.add-tender__totals').text()).toContain('Remaining: EUR 20.00')
+		expect(wrapper.find('.add-tender__totals').text()).toContain(
+			'Transaction total: EUR 50.00',
+		)
+		expect(wrapper.find('.add-tender__totals').text()).toContain(
+			'Remaining: EUR 20.00',
+		)
 		expect(button(wrapper, 'Use remaining: EUR 20.00')).toBeUndefined()
 		expect(button(wrapper, 'Add tender').props('disabled')).toBe(true)
 	})
 
 	it('offers the remaining amount again once the amount was changed', async () => {
 		const wrapper = mountModal(AddTenderDialog, {
-			transactionId: 'tx-1', transactionTotal: 50, remaining: 20, tenderTypes: TYPES,
+			transactionId: 'tx-1',
+			transactionTotal: 50,
+			remaining: 20,
+			tenderTypes: TYPES,
 		})
 		wrapper.vm.amount = 5
 		await wrapper.vm.$nextTick()
@@ -230,29 +326,42 @@ describe('the add-tender dialog', () => {
 
 	it('shows no remaining line and a zero placeholder when nothing remains', () => {
 		const wrapper = mountModal(AddTenderDialog, {
-			transactionId: 'tx-1', transactionTotal: 50, remaining: 0, tenderTypes: TYPES,
+			transactionId: 'tx-1',
+			transactionTotal: 50,
+			remaining: 0,
+			tenderTypes: TYPES,
 		})
 		expect(wrapper.vm.amount).toBe(0)
 		expect(field(wrapper, 'Amount (EUR)').props('placeholder')).toBe('0.00')
-		expect(wrapper.find('.add-tender__totals').text()).not.toContain('Remaining:')
+		expect(wrapper.find('.add-tender__totals').text()).not.toContain(
+			'Remaining:',
+		)
 	})
 
 	it('shows the change due when a cash tender exceeds the total', async () => {
 		const wrapper = mountModal(AddTenderDialog, {
-			transactionId: 'tx-1', transactionTotal: 42.5, remaining: 42.5, tenderTypes: TYPES,
+			transactionId: 'tx-1',
+			transactionTotal: 42.5,
+			remaining: 42.5,
+			tenderTypes: TYPES,
 		})
 		wrapper.vm.selected = 'cash'
 		wrapper.vm.amount = 50
 		await wrapper.vm.$nextTick()
 
-		expect(wrapper.find('.add-tender__change').text()).toBe('Change due: EUR 7.50')
+		expect(wrapper.find('.add-tender__change').text()).toBe(
+			'Change due: EUR 7.50',
+		)
 		expect(field(wrapper, 'Reference')).toBeUndefined()
 		expect(button(wrapper, 'Add tender').props('disabled')).toBe(false)
 	})
 
 	it('shows no change due when a cash tender does not exceed the total', async () => {
 		const wrapper = mountModal(AddTenderDialog, {
-			transactionId: 'tx-1', transactionTotal: 42.5, remaining: 42.5, tenderTypes: TYPES,
+			transactionId: 'tx-1',
+			transactionTotal: 42.5,
+			remaining: 42.5,
+			tenderTypes: TYPES,
 		})
 		wrapper.vm.selected = 'cash'
 		wrapper.vm.amount = 42.5
@@ -264,7 +373,10 @@ describe('the add-tender dialog', () => {
 
 	it('asks for a reference for a voucher before it can be added', async () => {
 		const wrapper = mountModal(AddTenderDialog, {
-			transactionId: 'tx-1', transactionTotal: 30, remaining: 30, tenderTypes: TYPES,
+			transactionId: 'tx-1',
+			transactionTotal: 30,
+			remaining: 30,
+			tenderTypes: TYPES,
 		})
 		wrapper.vm.selected = 'voucher'
 		await wrapper.vm.$nextTick()
@@ -279,18 +391,24 @@ describe('the add-tender dialog', () => {
 		await button(wrapper, 'Add tender').trigger('click')
 		await flushPromises()
 
-		expect(http.post).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/pos-transactions/tx-1/tenders', {
-			tenderType: 'voucher',
-			amount: 30,
-			reference: 'VB-123',
-		})
+		expect(http.post).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/pos-transactions/tx-1/tenders',
+			{
+				tenderType: 'voucher',
+				amount: 30,
+				reference: 'VB-123',
+			},
+		)
 		expect(wrapper.emitted('added')).toHaveLength(1)
 	})
 
 	it('shows why a tender could not be added', async () => {
 		http.post.mockRejectedValueOnce(new Error('offline'))
 		const wrapper = mountModal(AddTenderDialog, {
-			transactionId: 'tx-1', transactionTotal: 30, remaining: 30, tenderTypes: TYPES,
+			transactionId: 'tx-1',
+			transactionTotal: 30,
+			remaining: 30,
+			tenderTypes: TYPES,
 		})
 		wrapper.vm.selected = 'cash'
 		await wrapper.vm.$nextTick()
@@ -305,37 +423,71 @@ describe('the add-tender dialog', () => {
 describe('the contact e-mail and phone form', () => {
 	it('titles and labels itself for adding an e-mail address', () => {
 		const wrapper = mountModal(ContactEmailPhoneModal, { channelType: 'email' })
-		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('Add email address')
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe(
+			'Add email address',
+		)
 		expect(field(wrapper, 'Email address').props('type')).toBe('email')
-		expect(wrapper.findComponent({ name: 'NcSelect' }).props('modelValue')).toBe('work')
+		expect(wrapper.findComponent({ name: 'NcSelect' }).props('modelValue')).toBe(
+			'work',
+		)
 	})
 
 	it('titles and labels itself for editing a phone number, with its values', () => {
 		const wrapper = mountModal(ContactEmailPhoneModal, {
 			channelType: 'phone',
-			entry: { kind: 'mobile', value: '+31 6 1234 5678', primary: true, verified: false },
+			entry: {
+				kind: 'mobile',
+				value: '+31 6 1234 5678',
+				primary: true,
+				verified: false,
+			},
 		})
-		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('Edit phone number')
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe(
+			'Edit phone number',
+		)
 		expect(field(wrapper, 'Phone number').props('type')).toBe('text')
-		expect(field(wrapper, 'Phone number').props('modelValue')).toBe('+31 6 1234 5678')
-		expect(wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' }).map((s) => s.props('modelValue'))).toEqual([true, false])
+		expect(field(wrapper, 'Phone number').props('modelValue')).toBe(
+			'+31 6 1234 5678',
+		)
+		expect(
+			wrapper
+				.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
+				.map((s) => s.props('modelValue')),
+		).toEqual([true, false])
 	})
 
 	it('shows the format error on the field and clears it when the value is typed again', async () => {
 		const wrapper = mountModal(ContactEmailPhoneModal, { channelType: 'email' })
-		field(wrapper, 'Email address').vm.$emit('update:modelValue', 'not-an-address')
+		field(wrapper, 'Email address').vm.$emit(
+			'update:modelValue',
+			'not-an-address',
+		)
 		await wrapper.find('[data-testid="channel-modal-save"]').trigger('click')
 
 		expect(field(wrapper, 'Email address').props('error')).toBe(true)
-		expect(field(wrapper, 'Email address').props('helperText')).toBe('Invalid email format')
+		expect(field(wrapper, 'Email address').props('helperText')).toBe(
+			'Invalid email format',
+		)
 		expect(wrapper.emitted('save')).toBeUndefined()
 
-		field(wrapper, 'Email address').vm.$emit('update:modelValue', 'jan@example.nl')
+		field(wrapper, 'Email address').vm.$emit(
+			'update:modelValue',
+			'jan@example.nl',
+		)
 		await wrapper.vm.$nextTick()
 		expect(field(wrapper, 'Email address').props('error')).toBe(false)
 
 		await wrapper.find('[data-testid="channel-modal-save"]').trigger('click')
-		expect(wrapper.emitted('save')).toEqual([[{ kind: 'work', value: 'jan@example.nl', primary: false, verified: false }]])
+		expect(wrapper.emitted('save')).toEqual([
+			[
+				{
+					kind: 'work',
+					value: 'jan@example.nl',
+					primary: false,
+					verified: false,
+				},
+			],
+		])
 	})
 
 	it('closes from Cancel and from the dialog', async () => {
@@ -349,19 +501,38 @@ describe('the contact e-mail and phone form', () => {
 describe('the social profile form', () => {
 	it('titles itself for adding and starts on LinkedIn', () => {
 		const wrapper = mountModal(ContactSocialProfileModal, {})
-		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('Add social profile')
-		expect(wrapper.findComponent({ name: 'NcSelect' }).props('modelValue')).toBe('linkedin')
-		expect(wrapper.findComponent({ name: 'NcSelect' }).props('options')).toContain('mastodon')
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe(
+			'Add social profile',
+		)
+		expect(wrapper.findComponent({ name: 'NcSelect' }).props('modelValue')).toBe(
+			'linkedin',
+		)
+		expect(
+			wrapper.findComponent({ name: 'NcSelect' }).props('options'),
+		).toContain('mastodon')
 	})
 
 	it('titles itself for editing and shows the profile', () => {
 		const wrapper = mountModal(ContactSocialProfileModal, {
-			profile: { network: 'mastodon', handle: 'jan', url: 'https://social.example/@jan', followsUs: true },
+			profile: {
+				network: 'mastodon',
+				handle: 'jan',
+				url: 'https://social.example/@jan',
+				followsUs: true,
+			},
 		})
-		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe('Edit social profile')
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('name')).toBe(
+			'Edit social profile',
+		)
 		expect(field(wrapper, 'Handle').props('modelValue')).toBe('jan')
-		expect(field(wrapper, 'Profile URL').props('modelValue')).toBe('https://social.example/@jan')
-		expect(wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' }).map((s) => [s.text(), s.props('modelValue')])).toEqual([
+		expect(field(wrapper, 'Profile URL').props('modelValue')).toBe(
+			'https://social.example/@jan',
+		)
+		expect(
+			wrapper
+				.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
+				.map((s) => [s.text(), s.props('modelValue')]),
+		).toEqual([
 			['Verified', false],
 			['Followed by us', false],
 			['Follows us', true],
@@ -371,10 +542,15 @@ describe('the social profile form', () => {
 	it('shows the URL error on the field and clears it when the URL is typed again', async () => {
 		const wrapper = mountModal(ContactSocialProfileModal, {})
 		field(wrapper, 'Handle').vm.$emit('update:modelValue', 'jan')
-		field(wrapper, 'Profile URL').vm.$emit('update:modelValue', 'social.example/jan')
+		field(wrapper, 'Profile URL').vm.$emit(
+			'update:modelValue',
+			'social.example/jan',
+		)
 		await button(wrapper, 'Save').trigger('click')
 
-		expect(field(wrapper, 'Profile URL').props('helperText')).toBe('Invalid URL format')
+		expect(field(wrapper, 'Profile URL').props('helperText')).toBe(
+			'Invalid URL format',
+		)
 		expect(field(wrapper, 'Profile URL').props('error')).toBe(true)
 
 		field(wrapper, 'Profile URL').vm.$emit('update:modelValue', '')
@@ -382,7 +558,11 @@ describe('the social profile form', () => {
 		expect(field(wrapper, 'Profile URL').props('error')).toBe(false)
 
 		await button(wrapper, 'Save').trigger('click')
-		expect(wrapper.emitted('save')[0][0]).toMatchObject({ network: 'linkedin', handle: 'jan', url: '' })
+		expect(wrapper.emitted('save')[0][0]).toMatchObject({
+			network: 'linkedin',
+			handle: 'jan',
+			url: '',
+		})
 	})
 
 	it('closes from Cancel and from the dialog', async () => {
@@ -413,13 +593,17 @@ describe('linking a website submission to a client', () => {
 	function answer(ticket, client = null, contact = null) {
 		http.get.mockImplementation((url) => {
 			if (url.endsWith('/ticket/t-1')) {
-				return ticket ? Promise.resolve({ data: ticket }) : Promise.reject(new Error('404'))
+				return ticket
+					? Promise.resolve({ data: ticket })
+					: Promise.reject(new Error('404'))
 			}
 			if (url.endsWith('/client')) {
 				return Promise.resolve({ data: { results: client ? [client] : [] } })
 			}
 			if (url.endsWith('/contact')) {
-				return Promise.resolve({ data: { results: contact ? [contact] : [] } })
+				return Promise.resolve({
+					data: { results: contact ? [contact] : [] },
+				})
 			}
 			return Promise.reject(new Error('unexpected ' + url))
 		})
@@ -438,7 +622,9 @@ describe('linking a website submission to a client', () => {
 		const wrapper = mountModal(LinkSubmissionToClientModal, { ticketId: 't-1' })
 		await flushPromises()
 
-		expect(wrapper.findComponent({ name: 'NcNoteCard' }).text()).toBe('This ticket could not be read.')
+		expect(wrapper.findComponent({ name: 'NcNoteCard' }).text()).toBe(
+			'This ticket could not be read.',
+		)
 		expect(wrapper.find('.link-submission__sent').exists()).toBe(false)
 		expect(button(wrapper, 'Link').props('disabled')).toBe(true)
 		expect(http.get).toHaveBeenCalledTimes(1)
@@ -449,7 +635,13 @@ describe('linking a website submission to a client', () => {
 		const wrapper = mountModal(LinkSubmissionToClientModal, { ticketId: 't-1' })
 		await flushPromises()
 
-		const facts = wrapper.findAll('.link-submission__fact').map((row) => [row.find('dt').text(), row.find('dd').text(), row.classes('link-submission__fact--wide')])
+		const facts = wrapper
+			.findAll('.link-submission__fact')
+			.map((row) => [
+				row.find('dt').text(),
+				row.find('dd').text(),
+				row.classes('link-submission__fact--wide'),
+			])
 		expect(facts).toEqual([
 			['Name', 'Jan Jansen', false],
 			['Email', 'jan@example.nl', false],
@@ -457,32 +649,55 @@ describe('linking a website submission to a client', () => {
 			['Page', 'example.nl/contact', false],
 			['Message', 'Graag een offerte.', true],
 		])
-		const radios = wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' }).map((r) => r.text())
+		const radios = wrapper
+			.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
+			.map((r) => r.text())
 		expect(radios).toContain('New client "Bakkerij Jansen"')
 		expect(radios).toContain('New contact person "Jan Jansen"')
 		expect(wrapper.find('.link-submission__hint').exists()).toBe(false)
 		expect(wrapper.findComponent({ name: 'CnPartyPicker' }).exists()).toBe(false)
 		expect(button(wrapper, 'Link').props('disabled')).toBe(false)
-		expect(http.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/pipelinq/client', { params: { name: 'Bakkerij Jansen', _limit: 1 } })
-		expect(http.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/pipelinq/contact', { params: { email: 'jan@example.nl', _limit: 1 } })
+		expect(http.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/pipelinq/client',
+			{ params: { name: 'Bakkerij Jansen', _limit: 1 } },
+		)
+		expect(http.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/pipelinq/contact',
+			{ params: { email: 'jan@example.nl', _limit: 1 } },
+		)
 	})
 
 	it('suggests the existing client and contact and picks them in the pickers', async () => {
-		answer(TICKET, { id: 7, name: 'Bakkerij Jansen BV' }, { '@self': { id: 'c-9' }, name: 'J. Jansen' })
+		answer(
+			TICKET,
+			{ id: 7, name: 'Bakkerij Jansen BV' },
+			{ '@self': { id: 'c-9' }, name: 'J. Jansen' },
+		)
 		const wrapper = mountModal(LinkSubmissionToClientModal, { ticketId: 't-1' })
 		await flushPromises()
 
-		const hints = wrapper.findAll('.link-submission__hint').map((hint) => hint.text())
+		const hints = wrapper
+			.findAll('.link-submission__hint')
+			.map((hint) => hint.text())
 		expect(hints).toEqual([
 			'A client with this name already exists: Bakkerij Jansen BV',
 			'A contact person with this e-mail address already exists: J. Jansen',
 		])
 		const pickers = wrapper.findAllComponents({ name: 'CnPartyPicker' })
-		expect(pickers.map((p) => [p.props('modelValue'), p.props('selectedLabel'), p.props('inputLabel')])).toEqual([
+		expect(
+			pickers.map((p) => [
+				p.props('modelValue'),
+				p.props('selectedLabel'),
+				p.props('inputLabel'),
+			]),
+		).toEqual([
 			['7', 'Bakkerij Jansen BV', 'Search an existing client'],
 			['c-9', 'J. Jansen', 'Search an existing contact person'],
 		])
-		expect(pickers[0].props('sources')[0]).toMatchObject({ schema: 'client', register: 'pipelinq' })
+		expect(pickers[0].props('sources')[0]).toMatchObject({
+			schema: 'client',
+			register: 'pipelinq',
+		})
 	})
 
 	it('suggests only the client when no contact has the e-mail address', async () => {
@@ -490,9 +705,9 @@ describe('linking a website submission to a client', () => {
 		const wrapper = mountModal(LinkSubmissionToClientModal, { ticketId: 't-1' })
 		await flushPromises()
 
-		expect(wrapper.findAll('.link-submission__hint').map((hint) => hint.text())).toEqual([
-			'A client with this name already exists: Bakkerij Jansen BV',
-		])
+		expect(
+			wrapper.findAll('.link-submission__hint').map((hint) => hint.text()),
+		).toEqual(['A client with this name already exists: Bakkerij Jansen BV'])
 		expect(wrapper.vm.contactMode).toBe('new')
 		expect(wrapper.findAllComponents({ name: 'CnPartyPicker' })).toHaveLength(1)
 	})
@@ -517,7 +732,9 @@ describe('linking a website submission to a client', () => {
 		await wrapper.vm.link()
 		await flushPromises()
 
-		expect(wrapper.findAllComponents({ name: 'NcNoteCard' }).map((n) => n.text())).toEqual(['No existing client chosen.'])
+		expect(
+			wrapper.findAllComponents({ name: 'NcNoteCard' }).map((n) => n.text()),
+		).toEqual(['No existing client chosen.'])
 		expect(wrapper.emitted('close')).toBeUndefined()
 		expect(button(wrapper, 'Link').exists()).toBe(true)
 	})

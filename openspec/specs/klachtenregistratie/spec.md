@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend delta spec — complaint schema and SLA logic are OR-object CRUD and PHP service; covered by PHPUnit
-
 Add complaint registration and tracking to Pipelinq, enabling KCC agents and CRM users to register, categorize, follow up on, and resolve customer complaints. Complaints are linked to contacts and organizations with SLA-based deadline tracking and full audit trail.
 
 **Main spec ref**: [client-management/spec.md](../../../../specs/client-management/spec.md)
@@ -22,6 +20,7 @@ Add complaint registration and tracking to Pipelinq, enabling KCC agents and CRM
 The system MUST define a `complaint` schema in the Pipelinq register configuration with all required fields for complaint registration.
 
 #### Scenario: Schema includes all required properties
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the Pipelinq register configuration
 - WHEN the complaint schema is loaded
@@ -153,6 +152,7 @@ A complaint SHALL appear on the client page as a ticket of kind Klacht in the Ti
 The admin settings MUST allow configuring SLA response times per complaint category.
 
 #### Scenario: Configure SLA per category
+@e2e exclude covered by ComplaintAnswerTermCreatingListenerTest::testAShorterCategoryTermWinsAndALongerOneDoesNot and ComplaintSlaServiceTest::testA48HourServiceTermGivesADeadline48HoursOn (phpunit): a 48-hour category term stamps a new complaint's slaDeadline 48 hours after receipt
 
 - GIVEN the admin settings page
 - WHEN the admin sets SLA for category "service" to 48 hours
@@ -171,18 +171,21 @@ The admin settings MUST allow configuring SLA response times per complaint categ
 A PHP service MUST calculate SLA deadlines and provide SLA configuration helpers for backend use.
 
 #### Scenario: Calculate deadline from category config
+@e2e exclude covered by ComplaintSlaServiceTest::testA48HourServiceTermGivesADeadline48HoursOn (phpunit): with 48 hours configured for service, calculateDeadline returns a DateTimeImmutable exactly 48 hours after the start.
 
 - GIVEN category "service" has 48 SLA hours configured
 - WHEN `calculateDeadline('service')` is called
 - THEN a DateTimeImmutable 48 hours from now MUST be returned
 
 #### Scenario: No deadline for unconfigured category
+@e2e exclude covered by ComplaintSlaServiceTest::testCalculateDeadlineReturnsNullWhenNoSla (phpunit): with no hours configured for other, calculateDeadline('other') returns null.
 
 - GIVEN category "other" has no SLA hours configured
 - WHEN `calculateDeadline('other')` is called
 - THEN null MUST be returned
 
 #### Scenario: Overdue detection
+@e2e exclude covered by ComplaintSlaServiceTest::testOnlyAnOpenComplaintPastItsDeadlineIsOverdue (phpunit): past its slaDeadline a new complaint is overdue, a resolved or rejected one is not.
 
 - GIVEN an open complaint with slaDeadline in the past
 - WHEN `isOverdue()` is called
@@ -204,6 +207,7 @@ MUST NOT mutate the complaint's deadline or status.
 **Feature tier**: V1
 
 #### Scenario: Job warns on overdue open complaints
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 
 - GIVEN register and complaint_schema are configured
 - AND an open complaint (status `new` or `in_progress`) has a `slaDeadline` in the past
@@ -212,6 +216,7 @@ MUST NOT mutate the complaint's deadline or status.
 - AND it MUST NOT log a warning for complaints whose status is `resolved` or `rejected`
 
 #### Scenario: Job skips when not configured
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 
 - GIVEN register or complaint_schema is empty
 - WHEN the timed SLA sweep job runs
@@ -223,7 +228,7 @@ The complaint SLA deadline computation implemented in this app MUST provide the 
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for complaint SLA computation
 
 - GIVEN the backend service/controller is loaded
 - WHEN a caller invokes one of the documented operations for complaint SLA deadline computation
@@ -237,7 +242,8 @@ Operations for complaint SLA deadline computation MUST read their inputs from th
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for complaint SLA computation
+@e2e exclude covered by ComplaintSlaServiceTest::testCalculateDeadlineReturnsDeadlineWhenConfigured and ComplaintSlaServiceTest::testCalculateDeadlineReturnsNullWhenNoSla (phpunit): the deadline is computed from the configured complaint_sla_<category> value and is null once that value is empty
 
 - GIVEN CRM data backing complaint SLA deadline computation
 - WHEN a documented operation runs
@@ -252,7 +258,8 @@ Operations for complaint SLA deadline computation MUST tolerate missing, empty, 
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for complaint SLA computation
+@e2e exclude covered by ComplaintSlaServiceTest::testGetSlaHoursReturnsZeroForInvalidCategory and ComplaintSlaServiceTest::testIsOverdueReturnsFalseForAnUnreadableDeadline (phpunit): an unknown category gives 0 hours with a logged warning, and an unreadable slaDeadline ('when pigs fly') is not overdue instead of throwing
 
 - GIVEN an operation for complaint SLA deadline computation is called with absent or invalid input
 - WHEN it executes
@@ -265,7 +272,7 @@ The complaint registration screens implemented in this app MUST provide the oper
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for complaint UI
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for complaint registration screens
@@ -279,7 +286,7 @@ Operations for complaint registration screens MUST read their inputs from the re
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for complaint UI
 
 - GIVEN CRM data backing complaint registration screens
 - WHEN a documented operation runs
@@ -294,7 +301,7 @@ Operations for complaint registration screens MUST tolerate missing, empty, or m
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for complaint UI
 
 - GIVEN an operation for complaint registration screens is called with absent or invalid input
 - WHEN it executes
@@ -306,6 +313,7 @@ Operations for complaint registration screens MUST tolerate missing, empty, or m
 The system SHALL give a complaint an answer deadline at the legal answer term counted from receipt when its category has no shorter term configured.
 
 #### Scenario: A complaint in a category without its own term
+@e2e exclude covered by ComplaintSlaServiceTest::testACategoryWithoutItsOwnTermGetsSixWeeksAndThenTurnsOverdue (phpunit): without a configured term the answer deadline is six weeks after receipt, and the complaint turns overdue only once that moment passes.
 
 - GIVEN a complaint category with no configured answer term
 - WHEN an agent registers a complaint in that category

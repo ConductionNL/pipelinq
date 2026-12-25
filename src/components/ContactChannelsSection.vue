@@ -25,9 +25,15 @@
 	<div class="contact-channels-section">
 		<NcLoadingIcon v-if="loading" :size="24" />
 
-		<div v-else-if="compact" class="contact-channels-section__compact" data-testid="channels-compact">
+		<div
+			v-else-if="compact"
+			class="contact-channels-section__compact"
+			data-testid="channels-compact">
 			<dl class="contact-channels-section__compact-list">
-				<div v-for="row in compactRows" :key="row.key" class="contact-channels-section__compact-row">
+				<div
+					v-for="row in compactRows"
+					:key="row.key"
+					class="contact-channels-section__compact-row">
 					<dt>{{ row.label }}</dt>
 					<dd>{{ row.text }}</dd>
 				</div>
@@ -39,13 +45,19 @@
 				<template #icon>
 					<Plus :size="16" />
 				</template>
-				<NcActionButton :closeAfterClick="true" @click="openEmailPhoneModal('email', null)">
+				<NcActionButton
+					:closeAfterClick="true"
+					@click="openEmailPhoneModal('email', null)">
 					{{ t('pipelinq', 'Email address') }}
 				</NcActionButton>
-				<NcActionButton :closeAfterClick="true" @click="openEmailPhoneModal('phone', null)">
+				<NcActionButton
+					:closeAfterClick="true"
+					@click="openEmailPhoneModal('phone', null)">
 					{{ t('pipelinq', 'Phone number') }}
 				</NcActionButton>
-				<NcActionButton :closeAfterClick="true" @click="openSocialModal(null)">
+				<NcActionButton
+					:closeAfterClick="true"
+					@click="openSocialModal(null)">
 					{{ t('pipelinq', 'Social profile') }}
 				</NcActionButton>
 			</NcActions>
@@ -396,15 +408,37 @@ export default {
 		 * @spec openspec/specs/contact-person-page-as-board/spec.md#requirement-the-contact-page-is-the-board
 		 */
 		compactRows() {
-			const line = (value, kind, primary) => [value, kind ? this.kindLabel(kind).toLowerCase() : '', primary ? this.t('pipelinq', 'preferred') : ''].filter(Boolean).join(', ')
+			const line = (value, kind, primary) =>
+				[
+					value,
+					kind ? this.kindLabel(kind).toLowerCase() : '',
+					primary ? this.t('pipelinq', 'preferred') : '',
+				]
+					.filter(Boolean)
+					.join(', ')
 			return [
-				...this.emails.map((entry, index) => ({ key: `email-${index}`, label: this.t('pipelinq', 'Email'), text: line(entry.value, entry.kind, entry.primary) })),
+				...this.emails.map((entry, index) => ({
+					key: `email-${index}`,
+					label: this.t('pipelinq', 'Email'),
+					text: line(entry.value, entry.kind, entry.primary),
+				})),
 				...this.phones.map((entry, index) => ({
 					key: `phone-${index}`,
-					label: entry.kind === 'mobile' ? this.t('pipelinq', 'Mobile') : this.t('pipelinq', 'Phone'),
-					text: line(entry.value, entry.kind === 'mobile' ? '' : entry.kind, entry.primary),
+					label:
+						entry.kind === 'mobile'
+							? this.t('pipelinq', 'Mobile')
+							: this.t('pipelinq', 'Phone'),
+					text: line(
+						entry.value,
+						entry.kind === 'mobile' ? '' : entry.kind,
+						entry.primary,
+					),
 				})),
-				...this.socialProfiles.map((profile, index) => ({ key: `social-${index}`, label: this.networkLabel(profile.network), text: profile.handle || profile.url || '' })),
+				...this.socialProfiles.map((profile, index) => ({
+					key: `social-${index}`,
+					label: this.networkLabel(profile.network),
+					text: profile.handle || profile.url || '',
+				})),
 			]
 		},
 
@@ -425,8 +459,22 @@ export default {
 		 */
 		channelGroups() {
 			return [
-				{ type: 'email', list: 'emails', scheme: 'mailto:', entries: this.emails, heading: t('pipelinq', 'Emails'), empty: t('pipelinq', 'No email addresses yet.') },
-				{ type: 'phone', list: 'phones', scheme: 'tel:', entries: this.phones, heading: t('pipelinq', 'Phones'), empty: t('pipelinq', 'No phone numbers yet.') },
+				{
+					type: 'email',
+					list: 'emails',
+					scheme: 'mailto:',
+					entries: this.emails,
+					heading: t('pipelinq', 'Emails'),
+					empty: t('pipelinq', 'No email addresses yet.'),
+				},
+				{
+					type: 'phone',
+					list: 'phones',
+					scheme: 'tel:',
+					entries: this.phones,
+					heading: t('pipelinq', 'Phones'),
+					empty: t('pipelinq', 'No phone numbers yet.'),
+				},
 			]
 		},
 
@@ -455,7 +503,9 @@ export default {
 				this.preferredChannelPart(),
 				this.entity.timezone,
 				this.languagePart(),
-			].filter(Boolean).join(' · ')
+			]
+				.filter(Boolean)
+				.join(' · ')
 		},
 	},
 
@@ -560,8 +610,7 @@ export default {
 		reportSaveFailure() {
 			const error = this.objectStore.getError?.(this.entityType)
 			showError(
-				error?.message
-					|| t('pipelinq', 'Failed to save contact channels.'),
+				error?.message || t('pipelinq', 'Failed to save contact channels.'),
 			)
 		},
 

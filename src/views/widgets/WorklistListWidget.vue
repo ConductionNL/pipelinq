@@ -87,7 +87,9 @@ export default {
 			this.loading = true
 			try {
 				const items = await readWorklist(this.lens)
-				this.work = items.filter((item) => this.keep(item)).slice(0, WIDGET_ROWS)
+				this.work = items
+					.filter((item) => this.keep(item))
+					.slice(0, WIDGET_ROWS)
 			} catch (err) {
 				console.error(this.$options.name + ' fetch error:', err)
 			} finally {

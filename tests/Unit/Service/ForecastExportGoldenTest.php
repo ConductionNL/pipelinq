@@ -136,6 +136,7 @@ class ForecastExportGoldenTest extends TestCase {
 		);
 
 		$forecast = $this->createMock(originalClassName: ForecastService::class);
+		$forecast->method('applyOverrides')->willReturnArgument(0);
 		$forecast->method('computeRollUp')->willReturnCallback(
 			static function (string $ownerId, string $periodId, string $level): array {
 				ForecastExportGoldenTest::$calls[] = ['computeRollUp' => [$ownerId, $periodId, $level]];

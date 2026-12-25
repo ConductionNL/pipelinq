@@ -226,7 +226,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 			return false;
 		}
 
-		$context = $this->loadContext(bookingId: $bookingId, mustExist: true);
+		$context = $this->loadExistingContext(bookingId: $bookingId);
 		if ($context === null) {
 			return false;
 		}
@@ -559,14 +559,39 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 * Load the composition context (booking + service + customer + links).
 	 *
 	 * @param string $bookingId The Booking UUID.
-	 * @param bool   $mustExist True to throw when the register holds no such booking.
 	 *
 	 * @return array<string, mixed>|null Context array or null when the booking is unrecoverable.
-	 *
-	 * @throws DoesNotExistException When $mustExist and the booking does not exist.
 	 */
-	private function loadContext(string $bookingId, bool $mustExist = false): ?array {
-		$booking = $this->loadObject(schemaKey: self::BOOKING_SCHEMA_KEY, id: $bookingId, mustExist: $mustExist);
+	private function loadContext(string $bookingId): ?array {
+		$booking = $this->loadObject(schemaKey: self::BOOKING_SCHEMA_KEY, id: $bookingId);
+
+		return $this->composeContext(bookingId: $bookingId, booking: $booking);
+	}//end loadContext()
+
+	/**
+	 * Load the composition context, throwing when the register holds no such booking.
+	 *
+	 * @param string $bookingId The Booking UUID.
+	 *
+	 * @return array<string, mixed>|null Context array or null when the booking has no recipient.
+	 *
+	 * @throws DoesNotExistException When the booking does not exist.
+	 */
+	private function loadExistingContext(string $bookingId): ?array {
+		$booking = $this->lookupObject(schemaKey: self::BOOKING_SCHEMA_KEY, id: $bookingId);
+
+		return $this->composeContext(bookingId: $bookingId, booking: $booking);
+	}//end loadExistingContext()
+
+	/**
+	 * Compose the context of a booking that was read, or null when there is none.
+	 *
+	 * @param string                    $bookingId The Booking UUID.
+	 * @param array<string, mixed>|null $booking   The booking, or null when it could not be read.
+	 *
+	 * @return array<string, mixed>|null Context array or null when the booking is unrecoverable.
+	 */
+	private function composeContext(string $bookingId, ?array $booking): ?array {
 		if ($booking === null) {
 			return null;
 		}
@@ -609,7 +634,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 			'rescheduleLink' => $rescheduleLink,
 			'cancelLink' => $cancelLink,
 		];
-	}//end loadContext()
+	}//end composeContext()
 
 	/**
 	 * Stamp a timestamp field on a booking (best-effort).
@@ -876,13 +901,30 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 *
 	 * @param string $schemaKey App-config key (e.g. self::BOOKING_SCHEMA_KEY).
 	 * @param string $id Object UUID/slug.
-	 * @param bool $mustExist True to throw when the lookup ran and found nothing.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function loadObject(string $schemaKey, string $id): ?array {
+		try {
+			return $this->lookupObject(schemaKey: $schemaKey, id: $id);
+		} catch (DoesNotExistException $e) {
+			return null;
+		}
+	}//end loadObject()
+
+	/**
+	 * Load an object, throwing only when the lookup ran and found nothing.
+	 *
+	 * A read failure or an unconfigured schema returns null, so it stays "not sent".
+	 *
+	 * @param string $schemaKey App-config key (e.g. self::BOOKING_SCHEMA_KEY).
+	 * @param string $id Object UUID/slug.
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @throws DoesNotExistException When $mustExist and the object does not exist.
+	 * @throws DoesNotExistException When the object does not exist.
 	 */
-	private function loadObject(string $schemaKey, string $id, bool $mustExist = false): ?array {
+	private function lookupObject(string $schemaKey, string $id): ?array {
 		if ($id === '') {
 			return null;
 		}
@@ -904,13 +946,12 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 			return null;
 		}
 
-		if ($found === null && $mustExist === true) {
-			// Only a lookup that ran and found nothing: a read failure above stays "not sent".
+		if ($found === null) {
 			throw new DoesNotExistException('No object '.$id.' in schema '.$schemaKey);
 		}
 
 		return $this->toArray(object: $found);
-	}//end loadObject()
+	}//end lookupObject()
 
 	/**
 	 * Read or lazily-generate the HMAC signing secret.

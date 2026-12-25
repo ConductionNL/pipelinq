@@ -73,6 +73,19 @@ class ExampleSetRegisterMembershipTest extends TestCase {
 	}//end testTheTicketSchemaIsAMemberOfThePipelinqRegister()
 
 	/**
+	 * The contract schema is a member of the pipelinq register, so the contract pages, the portal's
+	 * clientContracts collection and a set's contracts find it there.
+	 *
+	 * @return void
+	 */
+	public function testTheContractSchemaIsAMemberOfThePipelinqRegister(): void {
+		$register = $this->mergedRegister();
+
+		self::assertArrayHasKey(key: 'salesContract', array: $register['components']['schemas']);
+		self::assertContains(needle: 'salesContract', haystack: self::members(register: $register));
+	}//end testTheContractSchemaIsAMemberOfThePipelinqRegister()
+
+	/**
 	 * The programme schemas are members of the register the programme pages read.
 	 *
 	 * @return void
@@ -108,6 +121,7 @@ class ExampleSetRegisterMembershipTest extends TestCase {
 			'zuiddrecht' => ['zuiddrecht'],
 			'kvk' => ['kvk'],
 			'frankendesk' => ['frankendesk'],
+			'conduction' => ['conduction'],
 		];
 	}//end exampleSets()
 

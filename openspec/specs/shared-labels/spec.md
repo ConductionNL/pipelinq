@@ -13,6 +13,7 @@ Pipelinq MUST keep its labels as `itemLabel` objects in its register, each with 
 - **GIVEN** the labels afval, duurzaam, parkeren, ondernemers and evenementen
 - **WHEN** Pieter labels a lead
 - **THEN** he picks from those five, and cannot type "ondernemer"
+@e2e exclude covered by tests/vitest/labelSelect.spec.js 'offers the shared list in alphabetical order and refuses a typed word' and 'the lead form' (vitest): the lead form's Labels select offers the shared itemLabel list and is not taggable, so a typed word is not accepted
 
 ### Requirement: An administrator manages the labels on Beheer, Marketing
 
@@ -25,6 +26,7 @@ The Labels card MUST list the labels, add one, rename one on double-click, and d
 - **AND** the three articles still show "parkeren"
 
 #### Scenario: A renamed label follows its items
+@e2e exclude covered by LabelRenameServiceTest::testARenamedLabelFollowsItsItems (phpunit): renaming the label rewrites it on the five leads (and the client carrying it) while an unrelated lead keeps its labels; skipping the rewrite fails it and four sibling tests.
 - **GIVEN** five leads labelled "ondernemers"
 - **WHEN** the administrator renames it to "ondernemers centrum"
 - **THEN** the five leads carry "ondernemers centrum"

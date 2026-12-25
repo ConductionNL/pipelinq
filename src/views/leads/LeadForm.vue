@@ -135,52 +135,27 @@
 			</div>
 		</div>
 
-		<ClientCreateDialog
-			v-if="clientDialogOpen"
-			:name="pendingName"
-			stayOnPage
-			@created="onClientCreated"
-			@close="closeClientDialog" />
-		<ContactCreateDialog
-			v-if="contactDialogOpen"
-			:client="form.client"
-			:name="pendingName"
-			@created="onContactCreated"
-			@close="closeContactDialog" />
+		<LinkedPartyCreateDialogs
+			v-bind="partyDialogProps"
+			v-on="partyDialogListeners" />
 
 		<!-- Pipeline + Stage row -->
 		<div class="form-row">
-			<div class="form-group" data-testid="lead-form-pipeline">
-				<label>{{ t('pipelinq', 'Pipeline') }} *</label>
-				<NcSelect
-					v-model="form.pipeline"
-					:options="pipelineOptions"
-					:aria-label-combobox="t('pipelinq', 'Pipeline')"
-					labelOutside
-					:clearable="true"
-					label="label"
-					:reduce="(o) => o.value"
-					:placeholder="t('pipelinq', 'Select pipeline')"
-					@update:modelValue="onPipelineChange" />
-				<p v-if="shownErrors.pipeline" class="field-error" role="alert">
-					{{ shownErrors.pipeline }}
-				</p>
-			</div>
-			<div class="form-group" data-testid="lead-form-stage">
-				<label>{{ t('pipelinq', 'Stage') }}</label>
-				<NcSelect
-					v-model="form.stage"
-					:options="stageOptions"
-					:aria-label-combobox="t('pipelinq', 'Stage')"
-					labelOutside
-					:clearable="true"
-					:disabled="!form.pipeline"
-					:placeholder="
-						form.pipeline
-							? t('pipelinq', 'Select stage')
-							: t('pipelinq', 'Select pipeline first')
-					" />
-			</div>
+			<PipelineStageFields
+				:pipeline="form.pipeline"
+				:stage="form.stage"
+				:pipelineOptions="pipelineOptions"
+				:stageOptions="stageOptions"
+				required
+				:error="shownErrors.pipeline || ''"
+				testidPrefix="lead-form"
+				@update:pipeline="
+					(v) => {
+						form.pipeline = v
+						onPipelineChange()
+					}
+				"
+				@update:stage="(v) => (form.stage = v)" />
 		</div>
 
 		<!-- Actions -->
@@ -205,8 +180,8 @@ import {
 	NcTextField,
 } from '@nextcloud/vue'
 import LabelSelect from '../../components/LabelSelect.vue'
-import ClientCreateDialog from '../../dialogs/ClientCreateDialog.vue'
-import ContactCreateDialog from '../../dialogs/ContactCreateDialog.vue'
+import LinkedPartyCreateDialogs from '../../components/LinkedPartyCreateDialogs.vue'
+import PipelineStageFields from '../../components/PipelineStageFields.vue'
 import hostedFormMixin from '../../mixins/hostedFormMixin.js'
 import linkedPartyCascadeMixin from '../../mixins/linkedPartyCascadeMixin.js'
 import pipelineStageMixin from '../../mixins/pipelineStageMixin.js'
@@ -214,7 +189,10 @@ import touchedErrorsMixin from '../../mixins/touchedErrorsMixin.js'
 import { isCurrencyCode, normaliseCurrency } from '../../services/leadCurrency.js'
 import { leadSourceLabel } from '../../services/leadSourceLabels.js'
 import { toDateInputString, toDateObject } from '../../services/localeUtils.js'
-import { defaultPipelineFor, pipelineAppliesTo } from '../../services/pipelineUtils.js'
+import {
+	defaultPipelineFor,
+	pipelineAppliesTo,
+} from '../../services/pipelineUtils.js'
 import { reportingCurrency } from '../../services/reportingCurrency.js'
 import { useLeadSourcesStore } from '../../store/modules/leadSources.js'
 import { useObjectStore } from '../../store/modules/object.js'
@@ -224,17 +202,22 @@ import { fieldsOr, withoutEmptyFields } from '../../utils/formFields.js'
 export default {
 	name: 'LeadForm',
 	components: {
-		ClientCreateDialog,
+		LinkedPartyCreateDialogs,
 		CnResourceSelect,
-		ContactCreateDialog,
 		LabelSelect,
 		NcButton,
 		NcDateTimePickerNative,
 		NcSelect,
 		NcTextField,
+		PipelineStageFields,
 	},
 
-	mixins: [hostedFormMixin, linkedPartyCascadeMixin, pipelineStageMixin, touchedErrorsMixin],
+	mixins: [
+		hostedFormMixin,
+		linkedPartyCascadeMixin,
+		pipelineStageMixin,
+		touchedErrorsMixin,
+	],
 
 	props: {
 		lead: {
@@ -406,7 +389,15 @@ export default {
 				currency: this.lead.currency || reportingCurrency(),
 				// Not editable any more; carried so a full save keeps the stored value.
 				probability: this.lead.probability ?? null,
-				...fieldsOr(this.lead, { source: null, priority: 'normal', expectedCloseDate: null, client: null, contact: null, pipeline: null, stage: null }),
+				...fieldsOr(this.lead, {
+					source: null,
+					priority: 'normal',
+					expectedCloseDate: null,
+					client: null,
+					contact: null,
+					pipeline: null,
+					stage: null,
+				}),
 			}
 		},
 
@@ -471,7 +462,16 @@ export default {
 			// Clean null values
 			if (data.value === null) delete data.value
 			if (data.probability === null) delete data.probability
-			withoutEmptyFields(data, ['currency', 'source', 'category', 'expectedCloseDate', 'client', 'contact', 'pipeline', 'stage'])
+			withoutEmptyFields(data, [
+				'currency',
+				'source',
+				'category',
+				'expectedCloseDate',
+				'client',
+				'contact',
+				'pipeline',
+				'stage',
+			])
 			Object.assign(data, this.stagePlacement(data.stage))
 
 			this.$emit('save', data)

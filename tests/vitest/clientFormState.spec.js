@@ -22,7 +22,9 @@ vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
 }))
 vi.mock('../../src/components/LabelSelect.vue', () => ({ default: {} }))
-vi.mock('../../src/services/clientDuplicates.js', () => ({ findClientDuplicate: vi.fn() }))
+vi.mock('../../src/services/clientDuplicates.js', () => ({
+	findClientDuplicate: vi.fn(),
+}))
 
 let form
 
@@ -46,12 +48,30 @@ function errorsFor(fields) {
 
 describe('ClientForm.errors', () => {
 	it('has no errors for a valid form', () => {
-		expect(errorsFor({ email: 'a@b.nl', phone: '+31 6 1234 5678', website: 'https://a.nl' })).toEqual({})
+		expect(
+			errorsFor({
+				email: 'a@b.nl',
+				phone: '+31 6 1234 5678',
+				website: 'https://a.nl',
+			}),
+		).toEqual({})
 	})
 
 	it('checks the name, the type and each format, in form order', () => {
-		const errors = errorsFor({ name: '  ', type: null, email: 'x', phone: 'abc', website: 'nope' })
-		expect(Object.keys(errors)).toEqual(['name', 'type', 'email', 'phone', 'website'])
+		const errors = errorsFor({
+			name: '  ',
+			type: null,
+			email: 'x',
+			phone: 'abc',
+			website: 'nope',
+		})
+		expect(Object.keys(errors)).toEqual([
+			'name',
+			'type',
+			'email',
+			'phone',
+			'website',
+		])
 		expect(errors).toEqual({
 			name: 'Name is required',
 			type: 'Type is required',
@@ -63,7 +83,9 @@ describe('ClientForm.errors', () => {
 
 	it('limits the name to 255 characters', () => {
 		expect(errorsFor({ name: 'a'.repeat(255) })).toEqual({})
-		expect(errorsFor({ name: 'a'.repeat(256) })).toEqual({ name: 'Name must be at most 255 characters' })
+		expect(errorsFor({ name: 'a'.repeat(256) })).toEqual({
+			name: 'Name must be at most 255 characters',
+		})
 	})
 })
 
@@ -86,8 +108,18 @@ describe('ClientForm.populateForm', () => {
 			timezone: 'Europe/Amsterdam',
 		})
 		expect(Object.keys(ctx.form)).toEqual([
-			'name', 'type', 'email', 'phone', 'website', 'address', 'notes',
-			'industry', 'labels', 'accountOwner', 'correspondenceLanguage', 'timezone',
+			'name',
+			'type',
+			'email',
+			'phone',
+			'website',
+			'address',
+			'notes',
+			'industry',
+			'labels',
+			'accountOwner',
+			'correspondenceLanguage',
+			'timezone',
 		])
 		expect(ctx.form).toEqual({
 			name: 'Acme',
@@ -128,11 +160,23 @@ describe('ClientForm.populateForm', () => {
 
 describe('ClientForm.data', () => {
 	it('starts empty, with the signed-in user as account owner', () => {
-		window.OC = { getCurrentUser: () => ({ uid: 'u1', displayName: 'User One' }) }
+		window.OC = {
+			getCurrentUser: () => ({ uid: 'u1', displayName: 'User One' }),
+		}
 		const state = form.data.call({ initialName: 'Typed' })
 		expect(Object.keys(state.form)).toEqual([
-			'name', 'type', 'email', 'phone', 'website', 'address', 'notes',
-			'industry', 'labels', 'accountOwner', 'correspondenceLanguage', 'timezone',
+			'name',
+			'type',
+			'email',
+			'phone',
+			'website',
+			'address',
+			'notes',
+			'industry',
+			'labels',
+			'accountOwner',
+			'correspondenceLanguage',
+			'timezone',
 		])
 		expect(state.form).toEqual({
 			name: 'Typed',
@@ -158,7 +202,9 @@ describe('ClientForm.data', () => {
 
 	it('labels the user by uid without a display name, and has no owner without a user', () => {
 		window.OC = { getCurrentUser: () => ({ uid: 'u2' }) }
-		expect(form.data.call({ initialName: '' }).userOptions).toEqual([{ id: 'u2', displayName: 'u2' }])
+		expect(form.data.call({ initialName: '' }).userOptions).toEqual([
+			{ id: 'u2', displayName: 'u2' },
+		])
 		delete window.OC
 		const state = form.data.call({ initialName: '' })
 		expect(state.userOptions).toEqual([])

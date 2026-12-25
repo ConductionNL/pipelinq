@@ -20,7 +20,9 @@ const api = vi.hoisted(() => ({
 	testConnection: vi.fn(),
 }))
 vi.mock('../../src/services/posPaymentApi.js', () => api)
-vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn().mockResolvedValue({ data: { results: [] } }) } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: vi.fn().mockResolvedValue({ data: { results: [] } }) },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (p) => p }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 
@@ -35,13 +37,27 @@ function stub(name, tag = 'div') {
 	return {
 		name,
 		inheritAttrs: false,
-		props: ['modelValue', 'name', 'description', 'type', 'variant', 'disabled', 'inputLabel', 'label'],
+		props: [
+			'modelValue',
+			'name',
+			'description',
+			'type',
+			'variant',
+			'disabled',
+			'inputLabel',
+			'label',
+		],
 		emits: ['update:modelValue', 'click'],
 		render() {
-			return h(tag, { 'data-stub': name, 'data-type': this.type, onClick: () => this.$emit('click') }, [
-				this.name,
-				this.$slots.default?.(),
-			])
+			return h(
+				tag,
+				{
+					'data-stub': name,
+					'data-type': this.type,
+					onClick: () => this.$emit('click'),
+				},
+				[this.name, this.$slots.default?.()],
+			)
 		},
 	}
 }
@@ -63,9 +79,33 @@ const { default: PaymentSettingsForm } =
 	await import('../../src/views/settings/PaymentSettingsForm.vue')
 
 const PROVIDERS = [
-	{ name: 'mollie', displayName: 'Mollie', type: 'online', environment: 'sandbox', isActive: false, testMode: true, config: {} },
-	{ name: 'ccv', displayName: 'CCV', type: 'terminal', environment: 'live', isActive: true, testMode: false, config: { terminalId: 'register-01' } },
-	{ name: 'adyen', displayName: 'Adyen', type: 'terminal', environment: 'sandbox', isActive: false, testMode: true, config: {} },
+	{
+		name: 'mollie',
+		displayName: 'Mollie',
+		type: 'online',
+		environment: 'sandbox',
+		isActive: false,
+		testMode: true,
+		config: {},
+	},
+	{
+		name: 'ccv',
+		displayName: 'CCV',
+		type: 'terminal',
+		environment: 'live',
+		isActive: true,
+		testMode: false,
+		config: { terminalId: 'register-01' },
+	},
+	{
+		name: 'adyen',
+		displayName: 'Adyen',
+		type: 'terminal',
+		environment: 'sandbox',
+		isActive: false,
+		testMode: true,
+		config: {},
+	},
 ]
 
 /**
@@ -75,8 +115,13 @@ const PROVIDERS = [
  */
 async function mountCard() {
 	api.listProviders.mockResolvedValue(JSON.parse(JSON.stringify(PROVIDERS)))
-	api.updateProvider.mockImplementation(async (name, payload) => ({ ...PROVIDERS.find((p) => p.name === name), ...payload }))
-	const wrapper = mount(PaymentSettingsForm, { global: { mocks: { t: globalThis.t } } })
+	api.updateProvider.mockImplementation(async (name, payload) => ({
+		...PROVIDERS.find((p) => p.name === name),
+		...payload,
+	}))
+	const wrapper = mount(PaymentSettingsForm, {
+		global: { mocks: { t: globalThis.t } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -86,10 +131,20 @@ describe('the payment providers card', () => {
 		const wrapper = await mountCard()
 		const rows = wrapper.findAll('[data-testid="payment-provider-row"]')
 
-		expect(rows.map((row) => row.find('strong').text())).toEqual(['Mollie', 'CCV', 'Adyen'])
+		expect(rows.map((row) => row.find('strong').text())).toEqual([
+			'Mollie',
+			'CCV',
+			'Adyen',
+		])
 		expect(rows[1].text()).toContain('PIN-terminal · Production')
 		expect(rows[0].text()).toContain('Online · Sandbox')
-		expect(rows.every((row) => row.find('[data-stub="NcCheckboxRadioSwitch"][data-type="switch"]').exists())).toBe(true)
+		expect(
+			rows.every((row) =>
+				row
+					.find('[data-stub="NcCheckboxRadioSwitch"][data-type="switch"]')
+					.exists(),
+			),
+		).toBe(true)
 	})
 
 	it('shows the form of one provider, the first active one, at a time', async () => {
@@ -100,20 +155,28 @@ describe('the payment providers card', () => {
 		expect(forms[0].find('h3').text()).toBe('CCV')
 	})
 
-	it('opens another provider\'s form from its row', async () => {
+	it("opens another provider's form from its row", async () => {
 		const wrapper = await mountCard()
-		await wrapper.findAll('[data-testid="payment-provider-select"]')[2].trigger('click')
+		await wrapper
+			.findAll('[data-testid="payment-provider-select"]')[2]
+			.trigger('click')
 
-		expect(wrapper.find('[data-testid="payment-provider-form"] h3').text()).toBe('Adyen')
+		expect(wrapper.find('[data-testid="payment-provider-form"] h3').text()).toBe(
+			'Adyen',
+		)
 	})
 
 	it('saves a provider when its row switch flips', async () => {
 		const wrapper = await mountCard()
-		const toggle = wrapper.findAll('[data-testid="payment-provider-row"]')[0]
+		const toggle = wrapper
+			.findAll('[data-testid="payment-provider-row"]')[0]
 			.findComponent({ name: 'NcCheckboxRadioSwitch' })
 		toggle.vm.$emit('update:modelValue', true)
 		await flushPromises()
 
-		expect(api.updateProvider).toHaveBeenCalledWith('mollie', expect.objectContaining({ isActive: true }))
+		expect(api.updateProvider).toHaveBeenCalledWith(
+			'mollie',
+			expect.objectContaining({ isActive: true }),
+		)
 	})
 })

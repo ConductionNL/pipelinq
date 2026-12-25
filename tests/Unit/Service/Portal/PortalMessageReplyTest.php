@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 use DateTime;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\PortalException;
+use OCA\Pipelinq\Service\Portal\PortalAnswer;
 use OCA\Pipelinq\Service\Portal\PortalMessageReply;
 use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
 use OCP\AppFramework\Http;
@@ -175,7 +176,7 @@ class PortalMessageReplyTest extends TestCase {
 			'ticket',
 			$this->callback(callback: static fn (array $data): bool => $data['parentTicket'] === 'msg-first'),
 			null,
-			null
+			$this->identicalTo(value: null)
 		)->willReturn(['id' => 'reply-2']);
 
 		$result = $this->service()->reply(clientRef: 'client-wilma', messageId: 'msg-kees', text: 'Dank je', uploads: []);
@@ -273,6 +274,7 @@ class PortalMessageReplyTest extends TestCase {
 	 * A saved reply without any id cannot carry files: none is stored and the id is empty.
 	 *
 	 * @covers \OCA\Pipelinq\Service\Portal\PortalMessageReply
+	 * @uses   \OCA\Pipelinq\Service\Portal\PortalAnswer
 	 *
 	 * @return void
 	 */
@@ -291,4 +293,123 @@ class PortalMessageReplyTest extends TestCase {
 
 		$this->assertSame(expected: ['status' => 'sent', 'id' => '', 'attachmentCount' => 1], actual: $result);
 	}//end testASavedReplyWithoutAnIdStoresNoFiles()
+	/**
+	 * The municipality's own request, as the commonground example set holds it.
+	 *
+	 * @param array<string, mixed> $extra Fields to add or replace.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function gemeenteRequest(array $extra = []): array {
+		return array_merge(
+			[
+				'id' => 'req-1',
+				'ticketType' => 'request',
+				'status' => 'awaiting_customer',
+				'client' => 'client-gemeente',
+				'assignee' => 'joris',
+				'category' => 'werkplek',
+				'title' => 'Agenda synchroniseert niet',
+				'@self' => ['organisation' => 'org-commonground', 'register' => '7'],
+			],
+			$extra
+		);
+	}//end gemeenteRequest()
+
+	/**
+	 * Scenario: the municipality answers its own request with a screenshot.
+	 * An inbound portal interaction under the request, with the file.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
+	 */
+	public function testAnOrganisationAnswersItsRequestWithAFile(): void {
+		$this->reader->method('find')->with('ticket', 'req-1')->willReturn($this->gemeenteRequest(extra: ['parentTicket' => 'older']));
+		$this->attachments->expects($this->once())->method('checkedFile')->willReturn(['scherm.png', 'png-bytes']);
+		$this->attachments->expects($this->once())->method('storeOn')
+			->with('answer-1', '7', 'scherm.png', 'png-bytes')
+			->willReturn(['file-3', 'scherm.png']);
+
+		$saves = [];
+		$this->reader->method('save')->willReturnCallback(
+			static function (string $schemaKey, array $data, ?string $id = null, ?string $organisation = null) use (&$saves): array {
+				$saves[] = [$schemaKey, $data, $id, $organisation];
+				return array_merge($data, ['id' => 'answer-1', '@self' => ['register' => '7']]);
+			}
+		);
+
+		$upload = ['name' => 'scherm.png', 'tmp_name' => '/tmp/u2', 'error' => 0, 'size' => 10];
+		$result = $this->service()->replyToRequest(
+			clientRef: 'client-gemeente',
+			answer: new PortalAnswer(target: 'req-1', text: 'Hier is een schermafdruk.', uploads: [$upload])
+		);
+
+		$this->assertSame(expected: ['status' => 'sent', 'id' => 'answer-1', 'attachmentCount' => 1], actual: $result);
+		[, $answer, $id, $organisation] = $saves[0];
+		$this->assertNull(actual: $id);
+		$this->assertSame(expected: 'org-commonground', actual: $organisation);
+		$this->assertSame(expected: 'interaction', actual: $answer['ticketType']);
+		$this->assertSame(expected: 'portal', actual: $answer['channel']);
+		$this->assertSame(expected: 'inbound', actual: $answer['direction']);
+		$this->assertSame(expected: 'client-gemeente', actual: $answer['client']);
+		// Under the request itself, never under whatever the request hangs under.
+		$this->assertSame(expected: 'req-1', actual: $answer['parentTicket']);
+		$this->assertSame(expected: 'Re: Agenda synchroniseert niet', actual: $answer['title']);
+		$this->assertSame(expected: 'Hier is een schermafdruk.', actual: $answer['description']);
+		$this->assertSame(expected: 'Jij', actual: $answer['portalSender']);
+		$this->assertSame(expected: ['file-3'], actual: $saves[1][1]['attachmentIds']);
+	}//end testAnOrganisationAnswersItsRequestWithAFile()
+
+	/**
+	 * Another client's request, a message instead of a request, or no request
+	 * at all reads as not found, and nothing is written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
+	 */
+	public function testAnAnswerOnSomeoneElsesRequestIsNotFound(): void {
+		$this->reader->method('find')->willReturnOnConsecutiveCalls(
+			$this->gemeenteRequest(extra: ['client' => 'client-other']),
+			$this->gemeenteRequest(extra: ['ticketType' => 'interaction']),
+			null
+		);
+		$this->reader->expects($this->never())->method('save');
+
+		foreach ([1, 2, 3] as $round) {
+			$result = $this->service()->replyToRequest(clientRef: 'client-gemeente', answer: new PortalAnswer(target: 'req-1', text: 'Hallo', uploads: []));
+			$this->assertSame(expected: ['status' => 'not_found'], actual: $result, message: 'round '.$round);
+		}
+
+		$this->assertSame(
+			expected: ['status' => 'not_found'],
+			actual: $this->service()->replyToRequest(clientRef: 'client-gemeente', answer: new PortalAnswer(target: '', text: 'Hallo', uploads: []))
+		);
+	}//end testAnAnswerOnSomeoneElsesRequestIsNotFound()
+
+	/**
+	 * An empty answer or one file too many is refused before anything is written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
+	 */
+	public function testAnEmptyAnswerOrTooManyFilesIsRefused(): void {
+		$this->reader->method('find')->willReturn($this->gemeenteRequest());
+		$this->reader->expects($this->never())->method('save');
+		$upload = ['name' => 'a.png', 'tmp_name' => '/tmp/a', 'error' => 0, 'size' => 1];
+
+		$this->assertSame(
+			expected: ['status' => 'incomplete'],
+			actual: $this->service()->replyToRequest(clientRef: 'client-gemeente', answer: new PortalAnswer(target: 'req-1', text: '  ', uploads: []))
+		);
+		$this->assertSame(
+			expected: ['status' => 'too_many_files'],
+			actual: $this->service()->replyToRequest(
+				clientRef: 'client-gemeente',
+				answer: new PortalAnswer(target: 'req-1', text: 'Hallo', uploads: array_fill(0, 6, $upload))
+			)
+		);
+	}//end testAnEmptyAnswerOrTooManyFilesIsRefused()
 }//end class

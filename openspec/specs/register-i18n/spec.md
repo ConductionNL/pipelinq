@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend i18n infrastructure — translatable field storage, language fallback chain, and IL10N wiring are PHP/OR-object concerns; covered by PHPUnit
-
 Enable multi-language support for Pipelinq's register objects, allowing users to view and manage CRM and pipeline content in their preferred language. Built on OpenRegister's register-i18n foundation (see `openregister/openspec/specs/register-i18n/spec.md`). This spec covers both data-level i18n for translatable register content (pipeline names, product descriptions) and app UI string translations via Nextcloud's `IL10N` / `t()` system per ADR-005.
 
 ## Requirements
@@ -61,6 +59,7 @@ The system MUST show a language selector on detail pages when translated content
 API responses MUST accept `Accept-Language` header and MUST include `Content-Language` header. The `?lang=nl` query parameter MUST override Accept-Language. Listing endpoints MUST return content in requested language with fallback.
 
 #### Scenario: API returns content in requested language
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN a product with name translations `{"nl": "Adviesgesprek", "en": "Consultation"}`
 - WHEN an API client sends `GET /api/objects/{register}/{schema}` with `Accept-Language: en`
 - THEN the response MUST return the product name as "Consultation"
@@ -71,6 +70,7 @@ API responses MUST accept `Accept-Language` header and MUST include `Content-Lan
 All user-facing strings in Pipelinq MUST be wrapped in Nextcloud's translation system (`t('pipelinq', '...')` in Vue, `$this->l->t('...')` in PHP) and MUST have corresponding entries in both `l10n/en.json` and `l10n/nl.json`. Hardcoded user-facing strings are NOT allowed. The translation files MUST be kept in sync -- every key present in `en.json` MUST also be present in `nl.json` and vice versa.
 
 #### Scenario: All Vue component strings use t() wrapper
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 - **GIVEN** a Vue component in Pipelinq displaying user-facing text
 - **WHEN** the component renders a label, button text, placeholder, tooltip, or error message
 - **THEN** the string SHALL be wrapped in `t('pipelinq', '...')` or `n('pipelinq', singular, plural, count)`
@@ -78,12 +78,14 @@ All user-facing strings in Pipelinq MUST be wrapped in Nextcloud's translation s
 - **AND** a corresponding entry SHALL exist in `l10n/nl.json` with the English source string as key and the Dutch translation as value
 
 #### Scenario: PHP backend messages use IL10N
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 - **GIVEN** a PHP controller or service returning a user-facing message (success, error, validation)
 - **WHEN** the message is constructed
 - **THEN** it SHALL use `$this->l->t('...')` from Nextcloud's `IL10N` interface
 - **AND** the string SHALL have entries in both `l10n/en.json` and `l10n/nl.json`
 
 #### Scenario: Translation file parity check
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 - **GIVEN** the files `l10n/en.json` and `l10n/nl.json`
 - **WHEN** a developer adds a new translation key to `en.json`
 - **THEN** the same key MUST also be added to `nl.json` with the Dutch translation
@@ -120,6 +122,7 @@ Pipelinq's CRM domain terminology MUST follow a consistent Dutch translation glo
   - "Probability" -> "Waarschijnlijkheid"
 
 #### Scenario: VNG-aligned government terminology
+@e2e exclude covered by dutchTerminology.spec.js::keeps the VNG and Common Ground terms (vitest): the five terms read from l10n/source/nl.json as listed.
 - **GIVEN** Pipelinq is used in Dutch government (gemeente) contexts
 - **WHEN** CRM concepts overlap with VNG/Common Ground terminology
 - **THEN** the following alignments SHALL be maintained:
@@ -130,6 +133,7 @@ Pipelinq's CRM domain terminology MUST follow a consistent Dutch translation glo
   - "KVK" -> "KVK" (Kamer van Koophandel, no translation needed)
 
 #### Scenario: Action verb translations are consistent
+@e2e exclude covered by dutchTerminology.spec.js::translates the action verbs as the spec lists them (vitest): all eleven verbs read from l10n/source/nl.json as listed.
 - **GIVEN** action buttons and menu items in the Pipelinq UI
 - **WHEN** they appear in Dutch
 - **THEN** the following verb translations SHALL be applied consistently:
@@ -169,6 +173,7 @@ Pipeline names, stage names, product names, and product category names/descripti
 - **AND** the product's `price`, `sku`, and `taxRate` SHALL remain language-independent
 
 #### Scenario: Client and contact data is NOT translatable
+@e2e exclude covered by RegisterSchemaPostureTest::testClientAndContactPropertiesAreNotTranslatable (phpunit)
 - **GIVEN** a client object with properties `tradeName`, `address`, `phone`, `email`
 - **WHEN** these properties are inspected for `translatable` flag
 - **THEN** all client/contact properties SHALL have `translatable: false` (or unset)
@@ -179,6 +184,7 @@ Pipeline names, stage names, product names, and product category names/descripti
 Translation keys in `l10n/en.json` and `l10n/nl.json` MUST follow Nextcloud's translation key conventions. Keys are English source strings. The companion `.js` files (`en.js`, `nl.js`) MUST be auto-generated from the JSON files and kept in sync.
 
 #### Scenario: Translation key format
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 - **GIVEN** the translation files `l10n/en.json` and `l10n/nl.json`
 - **WHEN** a new translatable string is added
 - **THEN** the key SHALL be the full English source string (e.g., `"Failed to save client. Please try again."`)
@@ -186,6 +192,7 @@ Translation keys in `l10n/en.json` and `l10n/nl.json` MUST follow Nextcloud's tr
 - **AND** the `nl.json` value SHALL be the Dutch translation (e.g., `"Klant opslaan mislukt. Probeer het opnieuw."`)
 
 #### Scenario: Parameterized translation strings
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 - **GIVEN** a UI string that includes dynamic values
 - **WHEN** the translation key is defined
 - **THEN** parameters SHALL use `{placeholder}` syntax (e.g., `"Last updated: {time}"` -> `"Laatst bijgewerkt: {time}"`)
@@ -193,6 +200,7 @@ Translation keys in `l10n/en.json` and `l10n/nl.json` MUST follow Nextcloud's tr
 - **AND** the Vue component SHALL pass the parameter: `t('pipelinq', 'Last updated: {time}', { time: formattedTime })`
 
 #### Scenario: JS companion files stay in sync
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 - **GIVEN** the files `l10n/en.js` and `l10n/nl.js`
 - **WHEN** the JSON translation files are updated
 - **THEN** the JS files SHALL be regenerated to match
@@ -203,22 +211,25 @@ Translation keys in `l10n/en.json` and `l10n/nl.json` MUST follow Nextcloud's tr
 Translation strings involving counts MUST use Nextcloud's plural translation function (`n()` in Vue, `$this->l->n()` in PHP) to handle language-specific plural rules. Dutch and English both use two plural forms (singular for 1, plural for other counts), but the translated strings may differ structurally.
 
 #### Scenario: Plural form for lead count
+@e2e exclude covered by dutchTerminology.spec.js::gives the lead count a Dutch singular and plural (vitest): "1 lead" and "5 leads" from the plural key the product revenue list asks for.
 - **GIVEN** a dashboard widget showing lead count
 - **WHEN** the count is 1
 - **THEN** the UI SHALL display the singular form via `n('pipelinq', '{count} lead', '{count} leads', count, { count })`
 - **AND** in Dutch: `"1 lead"` (singular), `"5 leads"` (plural)
 
 #### Scenario: Plural form for overdue days
-- **GIVEN** a lead that is overdue
+@e2e exclude covered by registerI18nPlurals.spec.js::says "dag te laat" for one day and "dagen te laat" for more (vitest): requestDueText reads "1 dag te laat" and "3 dagen te laat" from the combined catalogue key.
+- **GIVEN** a request or task whose deadline has passed
 - **WHEN** the overdue indicator is rendered
-- **THEN** the UI SHALL use `n('pipelinq', 'day overdue', 'days overdue', days)` for correct pluralization
-- **AND** in Dutch: `"dag te laat"` (singular), `"dagen te laat"` (plural)
+- **THEN** the UI SHALL use `n('pipelinq', '%n day overdue', '%n days overdue', days)` for correct pluralization
+- **AND** in Dutch: `"1 dag te laat"` (singular), `"3 dagen te laat"` (plural)
 
 #### Scenario: Plural forms in confirmation dialogs
-- **GIVEN** a confirmation dialog for deleting pipeline stages
-- **WHEN** the pipeline has multiple stages
-- **THEN** the message SHALL use pluralization: `n('pipelinq', 'This pipeline has %n stage.', 'This pipeline has %n stages.', count)`
-- **AND** in Dutch: `"Deze pipeline heeft %n fase."` / `"Deze pipeline heeft %n fasen."`
+@e2e exclude covered by registerI18nPlurals.spec.js::warns in the singular for one stage and the plural for more (vitest): the delete pipeline dialog asks for the combined key and the Dutch forms read "1 fase" and "4 fasen".
+- **GIVEN** a confirmation dialog for deleting a pipeline
+- **WHEN** the pipeline has stages
+- **THEN** the message SHALL use pluralization: `n('pipelinq', 'This pipeline has {count} stage. All stage configuration will be lost.', 'This pipeline has {count} stages. All stage configuration will be lost.', count, { count })`
+- **AND** in Dutch: `"Deze pipeline heeft {count} fase. Alle faseconfiguratie gaat verloren."` / `"Deze pipeline heeft {count} fasen. Alle faseconfiguratie gaat verloren."`
 
 ### Requirement: Date, number, and currency formatting MUST respect user locale
 
@@ -237,6 +248,7 @@ All date displays, number formatting, and currency values in Pipelinq MUST respe
 - **AND** when displayed to an English-locale user, it SHALL be `"03/20/2026"` or `"March 20, 2026"`
 
 #### Scenario: Relative time formatting
+@e2e exclude covered by tests/vitest/recentActivitiesTimeAgo.spec.js 'humanises the time since a change by its largest unit under a week' and 'has a Dutch counterpart for every relative time it writes' (vitest): the activity feed writes '{minutes}m ago', '{hours}h ago' and '{days}d ago', and each has a Dutch value ending in 'geleden' ('{minutes}m geleden')
 - **GIVEN** activity timestamps like "5 minutes ago"
 - **WHEN** displayed in the activity feed
 - **THEN** the translation SHALL use locale-appropriate strings: `"{minutes}m geleden"` (Dutch) vs `"{minutes}m ago"` (English)
@@ -247,12 +259,14 @@ All date displays, number formatting, and currency values in Pipelinq MUST respe
 The Pipelinq translation files MUST maintain 100% coverage for both Dutch and English. Missing translations MUST be detectable through automated checks. Translation completeness for register content (translatable object properties) follows OpenRegister's completeness tracking spec.
 
 #### Scenario: Detect missing Dutch translations
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 - **GIVEN** the files `l10n/en.json` and `l10n/nl.json`
 - **WHEN** a completeness check is run
 - **THEN** every key in `en.json` SHALL have a corresponding non-empty value in `nl.json`
 - **AND** any key in `nl.json` whose value equals the English source string SHALL be flagged as potentially untranslated (false positives like "Dashboard", "Lead", "Pipeline" are acceptable as these are borrowed terms)
 
 #### Scenario: New feature includes translations
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 - **GIVEN** a pull request adding a new UI feature with user-facing strings
 - **WHEN** the PR is reviewed
 - **THEN** both `l10n/en.json` and `l10n/nl.json` MUST be updated in the same PR
@@ -269,12 +283,14 @@ The Pipelinq translation files MUST maintain 100% coverage for both Dutch and En
 Pipelinq's UI translations (`l10n/*.json`) MUST be exportable in a format suitable for external translators or review by non-technical stakeholders. Register content translations follow OpenRegister's bulk export mechanism.
 
 #### Scenario: Export UI translations for review
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 - **GIVEN** the files `l10n/en.json` and `l10n/nl.json`
 - **WHEN** a translation coordinator needs to review Dutch translations
 - **THEN** the JSON files SHALL be directly usable as review documents (key = English source, value = Dutch translation)
 - **AND** the alphabetical sorting of keys SHALL make it easy to locate specific strings
 
 #### Scenario: Export register content translations as CSV
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** pipeline objects with translatable properties and register languages `["nl", "en"]`
 - **WHEN** an admin exports pipelines via `GET /api/objects/{register}/{schema}?_format=csv&_translations=all`
 - **THEN** the CSV SHALL contain columns `name_nl`, `name_en`, `description_nl`, `description_en`
@@ -291,6 +307,7 @@ Pipelinq's UI translations (`l10n/*.json`) MUST be exportable in a format suitab
 When a translation is missing for a user's preferred language, the system MUST follow a defined fallback chain. For UI strings, this follows Nextcloud's built-in locale resolution. For register content, this follows OpenRegister's configurable per-register fallback chain.
 
 #### Scenario: UI string fallback
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 - **GIVEN** a Nextcloud user with language set to German (`de`)
 - **WHEN** a Pipelinq UI string has no German translation (German `l10n/de.json` does not exist)
 - **THEN** Nextcloud SHALL fall back to English (the source language in `en.json`)
@@ -314,6 +331,7 @@ When a translation is missing for a user's preferred language, the system MUST f
 Pipelinq's translation files MUST maintain the standard Nextcloud app `l10n/` directory structure with paired JSON and JS files for each supported language.
 
 #### Scenario: Required l10n file structure
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 - **GIVEN** the Pipelinq app directory
 - **WHEN** the `l10n/` directory is inspected
 - **THEN** it SHALL contain at minimum: `en.json`, `nl.json`, `en.js`, `nl.js`
@@ -321,6 +339,7 @@ Pipelinq's translation files MUST maintain the standard Nextcloud app `l10n/` di
 - **AND** JS files SHALL use `OC.L10N.register('pipelinq', {...})` format
 
 #### Scenario: JSON translation file format
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 - **GIVEN** the file `l10n/nl.json`
 - **WHEN** its structure is validated
 - **THEN** it SHALL be valid JSON with a single top-level `"translations"` object
@@ -328,6 +347,7 @@ Pipelinq's translation files MUST maintain the standard Nextcloud app `l10n/` di
 - **AND** no trailing commas or syntax errors SHALL be present
 
 #### Scenario: Adding a new language
+@e2e exclude covered by l10nLocaleFiles.spec.js (vitest): every shipped locale is a .json with translations and a .js in the Nextcloud register layout with its plural rule, and no loader code names a locale file, so a new language is files only; that Nextcloud picks the files up for a French user is the platform's own behaviour.
 - **GIVEN** a community contributor wants to add French translations
 - **WHEN** they create `l10n/fr.json` and `l10n/fr.js`
 - **THEN** the files SHALL follow the same format as `nl.json` and `nl.js`
@@ -339,6 +359,7 @@ Pipelinq's translation files MUST maintain the standard Nextcloud app `l10n/` di
 All notification texts and any email content generated by Pipelinq MUST be translatable and MUST use the recipient's Nextcloud language preference, not the sender's.
 
 #### Scenario: Assignment notification in Dutch
+@e2e exclude covered by NotifierRecipientLanguageTest::testALeadAssignmentReadsInTheRecipientsDutch (phpunit): the l10n factory is asked for (pipelinq, nl) and the lead assignment subject reads "Lead toegewezen: ..." from nl.json.
 - **GIVEN** a Dutch-locale user receiving a lead assignment notification
 - **WHEN** the notification is generated
 - **THEN** the notification text SHALL be in Dutch (e.g., "Lead aangemaakt vanuit {name}")
@@ -351,6 +372,7 @@ All notification texts and any email content generated by Pipelinq MUST be trans
 - **AND** if the stage name is translatable register content, it SHALL be resolved in the recipient's language
 
 #### Scenario: Notification strings have translation keys
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 - **GIVEN** the notification strings in Pipelinq
 - **WHEN** they are checked against `l10n/en.json` and `l10n/nl.json`
 - **THEN** all notification templates SHALL have entries in both translation files
@@ -405,7 +427,6 @@ before/after comparison in tasks.md 4.2.
 - **AND** `de`/`es`/`fr`/`it` locales show either a real translation or an English fallback,
   never the original Dutch string
 
-@e2e exclude i18n key-hygiene refactor verified by manual English-locale comparison in tasks.md
 4.3; no stable Playwright fixture exists for locale-switching across these specific POS/BRP/
 project/kassakoppeling screens.
 
@@ -417,21 +438,21 @@ server code can translate, without entries equal to their key. `l10n/<lang>.js` 
 every entry it carried before.
 
 #### Scenario: A server string stays translated
-@e2e exclude {build-time file layout; asserted in tests/vitest/backendCatalogueSlice.spec.js and by npm run check:l10n-js}
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 
 - **GIVEN** a string PHP translates, with a Dutch value in `l10n/source/nl.json`
 - **WHEN** `npm run l10n:build` runs
 - **THEN** `l10n/nl.json` carries that key with the Dutch value
 
 #### Scenario: A frontend-only string leaves the server file
-@e2e exclude {build-time file layout; asserted in tests/vitest/backendCatalogueSlice.spec.js}
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 
 - **GIVEN** a string only the browser translates
 - **WHEN** `npm run l10n:build` runs
 - **THEN** `l10n/nl.json` does not carry it and `l10n/nl.js` does
 
 #### Scenario: A stale server file fails the gate
-@e2e exclude {build-time gate; asserted by npm run check:l10n-js}
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 
 - **GIVEN** `l10n/source/nl.json` changed and `l10n/nl.json` was not regenerated
 - **WHEN** `npm run check:l10n-js` runs

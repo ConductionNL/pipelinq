@@ -82,6 +82,7 @@ hold a customer's file and a company's money.
 - **WHEN** it is installed
 - **THEN** the pipeline MUST be written through the app's configured register
 - **AND** the result MUST report that component as installed
+@e2e exclude covered by StoreControllerTest::testConfigurationComponentInstalls (phpunit): the pipeline component is saved once through the configured register (18) and pipeline schema (51) and reported installed
 
 #### Scenario: A record component is refused
 
@@ -89,12 +90,14 @@ hold a customer's file and a company's money.
 - **WHEN** it is installed
 - **THEN** nothing MUST be written for that component
 - **AND** the result MUST name it as refused
+@e2e exclude covered by StoreControllerTest::testRecordComponentIsRefused (phpunit): a lead component is never saved and is reported refused
 
 #### Scenario: A mixed item installs the half it may
 
 - **GIVEN** a marketplace item carrying a `pipeline` and a `client`
 - **WHEN** it is installed
 - **THEN** the pipeline MUST be written and the client MUST be refused
+@e2e exclude covered by StoreControllerTest::testMixedItemInstallsOnlyConfiguration (phpunit): of a pipeline and a client, one save happens, the pipeline is installed and the client refused
 
 ### Requirement: REQ-PLQ-STORE-004 The registry token is write-only
 
@@ -112,12 +115,14 @@ administrator editing the registry URL does not silently clear the credential.
 - **WHEN** the marketplace settings are read
 - **THEN** the response MUST carry `registryTokenSet: true`
 - **AND** the response MUST NOT carry the token value under any key
+@e2e exclude covered by StoreControllerTest::testSettingsNeverReturnTheToken (phpunit): the serialised settings body never contains the stored token and registryTokenSet is true
 
 #### Scenario: An empty token preserves the stored one
 
 - **GIVEN** a stored token
 - **WHEN** the settings are saved with an empty token field
 - **THEN** the stored token MUST be unchanged
+@e2e exclude covered by StoreControllerEdgeTest::testSaveSettingsKeepsTheTokenWhenLeftEmpty (phpunit): saving with an empty registryToken leaves registry_token 'secret' as stored
 
 ### Requirement: REQ-PLQ-STORE-005 Browsing is authenticated, installing is administrative
 
@@ -135,11 +140,13 @@ is not.
 - **GIVEN** no signed-in user
 - **WHEN** search is called
 - **THEN** the response status MUST be 401
+@e2e exclude covered by StoreControllerTest::testAnonymousSearchIsRefused (phpunit): search without a signed-in user answers 401 with no cards
 
 #### Scenario: Install is admin-guarded
 
 - **GIVEN** `StoreController::install()`
 - **THEN** it MUST declare an administrator authorization attribute
+@e2e exclude covered by StoreControllerTest::testInstallIsAdminGuarded (phpunit): StoreController::install carries #[AuthorizedAdminSetting(AdminSettings::class)]
 
 ### Requirement: REQ-PLQ-STORE-006 The menu entry names the concept
 
@@ -152,6 +159,7 @@ icon in the navigation rather than a fallback glyph, so the entry would ship
 blank.
 
 #### Scenario: The entry carries the Tier A glyph
+@e2e exclude covered by tests/vitest/storeSurfaceGlyph.spec.js 'declares the StoreOutline glyph in the footer, between Documentation and Reports' (vitest): the Marketplace menu entry has icon StoreOutline, section footer and an order above Documentation's and below Reports'.
 
 - **GIVEN** the pipelinq manifest
 - **THEN** the entry labelled `Marketplace` MUST declare `icon: "StoreOutline"`
@@ -159,6 +167,7 @@ blank.
   Documentation and Reports
 
 #### Scenario: The glyph resolves
+@e2e exclude covered by tests/vitest/storeSurfaceGlyph.spec.js 'resolves the glyph from src/icons.js' (vitest): src/icons.js imports StoreOutline from vue-material-design-icons and exports it in its icon map.
 
 - **GIVEN** `src/icons.js`
 - **THEN** it MUST export `StoreOutline`
@@ -190,6 +199,7 @@ idempotent it SHALL key on something pipelinq controls.
 - **WHEN** it is installed
 - **THEN** none of those keys MUST reach the write
 - **AND** the rest of the component MUST still install
+@e2e exclude covered by StoreControllerTest::testInstallCreatesAndNeverReplaces (phpunit): id, uuid and @self are stripped before saveObject and the rest of the component is written
 
 ### Requirement: REQ-PLQ-STORE-008 An unconfigured schema fails loudly
 
@@ -208,6 +218,7 @@ the install would report success while having stored nothing.
 - **WHEN** it is installed
 - **THEN** no write MUST be attempted for that component
 - **AND** the result MUST report it as an error
+@e2e exclude covered by StoreControllerTest::testUnconfiguredSchemaErrorsRatherThanWriting (phpunit): an unset <slug>_schema means no saveObject call and an error result for the component
 
 ### Requirement: The store knows what this instance installed
 
@@ -215,19 +226,19 @@ After an install that wrote every component, pipelinq MUST record the item's slu
 
 #### Scenario: an installed item with an update
 
-@e2e exclude Asserted in tests/Unit/Service/Store/StoreInstallLedgerTest.php and tests/Unit/Controller/StoreControllerTest.php; the pixel check against board PqStore covers the drawn page.
 
 - GIVEN Routering voor de servicedesk installed at 2.0.1 and the registry offering 2.1.0
 - WHEN the marketplace page searches
 - THEN that card is installed, with installed version 2.0.1 and an update available
+@e2e exclude covered by StoreInstallLedgerTest::testANewerRegistryVersionIsAnUpdate (phpunit): service-desk-routing recorded at 2.0.1 with the registry at 2.1.0 annotates as installed, installedVersion 2.0.1, updateAvailable true
 
 #### Scenario: a refused install is not recorded
 
-@e2e exclude Asserted in tests/Unit/Controller/StoreControllerTest.php.
 
 - GIVEN a marketplace item whose only component is a lead
 - WHEN an administrator installs it
 - THEN nothing is written and the item is not recorded as installed
+@e2e exclude covered by StoreControllerTest::testARefusedInstallIsNotRecorded (phpunit): an install of a lead-only item reports success false and the install ledger is never asked to record it
 
 ### Requirement: An administrator publishes a template from local configuration
 
@@ -235,15 +246,14 @@ Pipelinq MUST list the local configuration objects a marketplace item of a kind 
 
 #### Scenario: publish the Woo pipeline
 
-@e2e exclude Asserted in tests/Unit/Service/Store/StoreTemplateAssemblerTest.php and tests/Unit/Controller/StoreControllerTest.php; the dialog is covered by nextcloud-vue's CnStorePagePublish test.
 
 - GIVEN the pipeline "Woo-vragen" on this instance and the store's registry is `local`
 - WHEN an administrator publishes "Pipeline voor Woo-vragen" 1.0.0 of kind pipeline with that pipeline chosen
 - THEN the registry holds a commercial-template "Pipeline voor Woo-vragen" whose one component is the pipeline without its id or owner
 
 #### Scenario: someone who may not publish
+@e2e exclude covered by StoreControllerTest::testPublishRefusesAUserWhoMayNotPublish (phpunit): when canPublish is false publish() answers 403 and GenericStoreService::publish is never called
 
-@e2e exclude Asserted in tests/Unit/Controller/StoreControllerTest.php.
 
 - GIVEN a user who is not an administrator
 - WHEN they publish

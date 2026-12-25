@@ -114,6 +114,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 	 * @param SystemServiceAccount         $account   The account every submit is written as.
 	 * @param LoggerInterface              $logger    Logger. Submitted personal data MUST NOT be written here.
 	 * @param SubmitFollowUps|null         $followUps The stored submit's campaign touch and its count for the Intake forms list.
+	 * @param LeadFormWrites|null          $leads     Readies the writes of a form that creates a lead.
 	 *
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
@@ -123,6 +124,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 		private readonly SystemServiceAccount $account,
 		private readonly LoggerInterface $logger,
 		private readonly ?SubmitFollowUps $followUps=null,
+		private readonly ?LeadFormWrites $leads=null,
 	) {
 
 	}//end __construct()
@@ -256,7 +258,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 			throw new WebFormSubmitException(message: self::TRY_LATER, status: 503);
 		}
 
-		return $writes;
+		return ($this->leads?->prepared(writes: $writes) ?? $writes);
 
 	}//end destinationWrites()
 
@@ -338,14 +340,28 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 			return $this->cleanList(raw: $raw);
 		}
 
-		if (is_string($raw) === false) {
-			if (is_int($raw) === true || is_float($raw) === true || is_bool($raw) === true) {
-				return $raw;
-			}
+		if (is_string($raw) === true) {
+			return $this->cleanText(raw: $raw);
+		}
 
+		if (is_scalar($raw) === false) {
 			return null;
 		}
 
+		return $raw;
+
+	}//end cleanValue()
+
+	/**
+	 * One text answer trimmed, or null when it is blank.
+	 *
+	 * @param string $raw The raw text.
+	 *
+	 * @return string|null The text, or null.
+	 *
+	 * @throws WebFormSubmitException 400 for an answer longer than the limit.
+	 */
+	private function cleanText(string $raw): ?string {
 		$value = trim($raw);
 		if ($value === '') {
 			return null;
@@ -357,7 +373,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 
 		return $value;
 
-	}//end cleanValue()
+	}//end cleanText()
 
 	/**
 	 * A list answer cleaned: kept only when every item is a plain value, blanks dropped.

@@ -46,6 +46,7 @@ Request management handles the intake and tracking of requests (verzoeken) — s
 |------|------------|
 | `new` | `in_progress`, `rejected`, `completed` |
 | `in_progress` | `completed`, `rejected`, `converted` |
+| `awaiting_customer` | `in_progress`, `completed`, `rejected`, `converted` |
 | `completed` | (terminal -- no transitions allowed) |
 | `rejected` | (terminal -- no transitions allowed) |
 | `converted` | (terminal -- no transitions allowed) |
@@ -72,33 +73,31 @@ The system MUST support creating, reading, updating, and deleting request record
 - **THEN** the request MUST appear in the client's detail view under "Requests"
 
 #### Scenario: Create a request with all optional fields
-@e2e exclude requires seed data
 - **WHEN** user creates a request with title "Website redesign inquiry", description "Client wants a full redesign", priority `high`, category "IT Services", and channel "email"
 - **THEN** the system MUST store all provided fields on the OpenRegister object including channel
 - **THEN** all fields MUST be retrievable via the API
 
 #### Scenario: Validation - title is required
-@e2e exclude server validation; covered by PHPUnit
 - **WHEN** user submits a request without a `title` (empty string or missing)
 - **THEN** the system MUST reject the creation with a validation error
 - **THEN** the error message MUST indicate that `title` is required
 
 #### Scenario: Update request fields
-@e2e exclude requires existing request record
 - **WHEN** the user updates the description, priority, category, or channel of a request with status `new`
 - **THEN** the system MUST persist the changes to the OpenRegister object
 
-#### Scenario: Delete a request
-@e2e exclude requires existing request record
-- **WHEN** the user deletes a request with status `new` or `in_progress`
-- **THEN** the system MUST remove the OpenRegister object
-- **THEN** the request MUST no longer appear in list views
+#### Scenario: A request is not deleted by hand
+- **GIVEN** a request is a ticket, and the ticket schema carries `x-openregister-archival` (unify-ticket-supertype)
+- **WHEN** the user opens the tickets list or the queue
+- **THEN** a row MUST NOT offer a Delete action
+- **THEN** the selection bar MUST NOT offer a mass Delete
+- **THEN** a request leaves the register only through its retention term (ArchivalRetentionTask), whatever its status, `converted` with a `caseReference` included
 
-#### Scenario: Delete a converted request is blocked
-@e2e exclude backend referential integrity; covered by PHPUnit
-- **WHEN** the user attempts to delete a request with status `converted` and a `caseReference`
-- **THEN** the system MUST prevent deletion
-- **THEN** the system MUST display an error that converted requests with active case links cannot be deleted
+#### Scenario: A delete through the API is refused
+@e2e exclude covered by RegisterSchemaPostureTest::testTheTicketSchemaIsArchivalSoADeleteIsRefused (phpunit): the ticket schema ships archiving on with a retention block, the condition under which OpenRegister refuses a DELETE with SCHEMA_ARCHIVAL_IMMUTABLE
+- **WHEN** a client sends a DELETE for a ticket to OpenRegister's objects API
+- **THEN** OpenRegister MUST refuse it with `SCHEMA_ARCHIVAL_IMMUTABLE`
+- **THEN** the ticket MUST stay unchanged
 
 ---
 
@@ -107,27 +106,23 @@ The system MUST support creating, reading, updating, and deleting request record
 The system MUST enforce allowed status transitions as defined in the transition table. The frontend MUST present only valid transitions for the current status.
 
 #### Scenario: Valid transition from new to in_progress
-@e2e exclude backend state machine; covered by PHPUnit
 - **WHEN** user changes a request's status from `new` to `in_progress`
 - **THEN** the system MUST update the status
 
 #### Scenario: Valid transition from in_progress to completed
-@e2e exclude backend state machine; covered by PHPUnit
 - **WHEN** user changes a request's status from `in_progress` to `completed`
 - **THEN** the system MUST update the status to `completed` (terminal)
 
 #### Scenario: Valid transition from in_progress to rejected
-@e2e exclude backend state machine; covered by PHPUnit
 - **WHEN** user changes a request's status from `in_progress` to `rejected`
 - **THEN** the system MUST update the status to `rejected` (terminal)
 
 #### Scenario: Invalid transition new to converted
-@e2e exclude backend state machine; covered by PHPUnit
+@e2e exclude covered by TicketLifecycleMatchesSpecTest::testANewRequestDoesNotConvertToACase (phpunit): the composed ticket lifecycle has no transition from new to converted, so OpenRegister refuses it.
 - **WHEN** user attempts to change a request's status from `new` to `converted`
 - **THEN** the system MUST reject the transition with a validation error listing allowed transitions
 
 #### Scenario: Invalid transition from terminal status
-@e2e exclude backend state machine; covered by PHPUnit
 - **WHEN** user attempts to change a request's status from `completed` to `in_progress`
 - **THEN** the system MUST reject the transition indicating `completed` is terminal
 
@@ -149,44 +144,36 @@ The system MUST provide a full list view with search, sort, filter, and paginati
 - **THEN** default sort MUST be `requestedAt` descending
 
 #### Scenario: Filter by status
-@e2e exclude requires test data
 - **WHEN** user filters by status `new`
 - **THEN** only requests with status `new` MUST be shown
 - **THEN** the filter selection MUST persist until cleared
 
 #### Scenario: Filter by priority
-@e2e exclude requires test data
 - **WHEN** user filters by priority `urgent`
 - **THEN** only urgent requests MUST be shown
 
 #### Scenario: Filter by assignee
-@e2e exclude requires test data
 - **WHEN** user filters by assignee "Jan de Vries"
 - **THEN** only requests assigned to Jan MUST be shown
 
 #### Scenario: Filter by channel
-@e2e exclude requires test data
 - **WHEN** user filters by channel `email`
 - **THEN** only email-channel requests MUST be shown
 
 #### Scenario: Combine multiple filters
-@e2e exclude requires test data
 - **WHEN** user applies status `in_progress` AND priority `high`
 - **THEN** only requests matching BOTH criteria MUST be shown
 
 #### Scenario: Search requests by keyword
-@e2e exclude requires test data
 - **WHEN** user searches for "maintenance"
 - **THEN** the system MUST match against both `title` and `description` fields case-insensitively
 
 #### Scenario: Sort by column
-@e2e exclude requires test data
 - **WHEN** user clicks the "Priority" column header
 - **THEN** the list MUST sort by priority (urgent > high > normal > low)
 - **THEN** clicking again MUST reverse the sort order
 
 #### Scenario: Pagination
-@e2e exclude requires sufficient test data
 - **WHEN** user views the list with 50 requests and page size 25
 - **THEN** the system MUST display 25 requests with navigation to page 2
 
@@ -197,12 +184,10 @@ The system MUST provide a full list view with search, sort, filter, and paginati
 The system MUST provide a detail view with proper layout including core info, client link, pipeline position, assignment, and activity timeline. The current basic form MUST be replaced with a structured detail layout.
 
 #### Scenario: View request core information
-@e2e exclude requires existing request record
 - **WHEN** user navigates to a request detail view
 - **THEN** the system MUST display: title, description, status (badge), priority (badge), channel, category, requestedAt, and assignee
 
 #### Scenario: View request with linked client
-@e2e exclude requires linked data
 - **WHEN** user views a request linked to client "Gemeente Utrecht"
 - **THEN** the system MUST display the client name as a clickable link to the client detail view
 - **THEN** the system MUST display available client contact information
@@ -215,7 +200,6 @@ The system MUST provide a detail view with proper layout including core info, cl
 - **THEN** the system MUST provide a "Move to next stage" action
 
 #### Scenario: Navigate from detail to related entities
-@e2e exclude requires existing data
 - **WHEN** user clicks the client name on the request detail view
 - **THEN** the system MUST navigate to the client detail view
 - **THEN** there MUST be a way to navigate back to the request detail
@@ -227,17 +211,14 @@ The system MUST provide a detail view with proper layout including core info, cl
 The system MUST allow assigning a request to a Nextcloud user via a user picker dropdown.
 
 #### Scenario: Assign a request to a user
-@e2e exclude requires Nextcloud users and data
 - **WHEN** user assigns a request to "Jan de Vries" via the user picker
 - **THEN** the `assignedTo` field MUST be set to Jan's Nextcloud user UID
 
 #### Scenario: Reassign a request
-@e2e exclude requires existing assignment
 - **WHEN** user reassigns a request from "Jan de Vries" to "Maria van Dijk"
 - **THEN** the `assignedTo` field MUST be updated to Maria's UID
 
 #### Scenario: Unassign a request
-@e2e exclude requires existing assignment
 - **WHEN** user removes the assignment
 - **THEN** the `assignedTo` field MUST be cleared (null)
 
@@ -253,7 +234,6 @@ The system MUST support four priority levels with visual indicators in all views
 - **THEN** the priority MUST be visually distinguished with a color-coded badge
 
 #### Scenario: Change priority
-@e2e exclude requires existing request
 - **WHEN** user changes a request's priority from `normal` to `high`
 - **THEN** the system MUST update the priority
 
@@ -324,10 +304,10 @@ The system MUST support converting a request into a case via OpenRegister's sema
 - **AND** the status MUST show as "Converted to case"
 
 #### Scenario: Convert from invalid status
+@e2e exclude covered by SemanticHandoffControllerTest::testConvertInvalidStatus (phpunit): converting a request with status new answers 409 invalid-status and never calls the handoff.
 
 - **WHEN** user attempts to convert a request with status `new`
 - **THEN** the system MUST prevent the action indicating conversion is only available from `in_progress`
-- `@e2e exclude` backend state validation; covered by PHPUnit
 
 #### Scenario: Converted request is read-only
 
@@ -340,7 +320,6 @@ The system MUST support converting a request into a case via OpenRegister's sema
 A request MAY optionally be placed on a pipeline. When on a pipeline, the request MUST have a `stage` and `stageOrder` and SHALL appear on the kanban board.
 
 #### Scenario: Place request on pipeline
-@e2e exclude requires pipeline with stages
 - **WHEN** user places a request on the "Service Pipeline" at stage "New"
 - **THEN** the request MUST appear as a card on the pipeline kanban board
 
@@ -351,7 +330,6 @@ A request MAY optionally be placed on a pipeline. When on a pipeline, the reques
 - **THEN** the request MUST still be fully functional with status-based workflow
 
 #### Scenario: Request card on mixed pipeline
-@e2e exclude covered by pipeline spec
 - **WHEN** the pipeline kanban board displays a mixed pipeline
 - **THEN** request cards MUST be visually distinguishable from lead cards ([REQ] badge)
 - **THEN** request cards MUST show: title, status, priority, assignee
@@ -364,22 +342,19 @@ A request MAY optionally be placed on a pipeline. When on a pipeline, the reques
 The system MUST enforce validation rules for request data integrity.
 
 #### Scenario: Title must not be empty
-@e2e exclude server validation; covered by PHPUnit
 - **WHEN** a request create or update has an empty title
 - **THEN** the system MUST reject with a validation error
 
 #### Scenario: Status must follow transition rules
-@e2e exclude server validation; covered by PHPUnit
 - **WHEN** a status change violates the transition table
 - **THEN** the system MUST reject with specific error listing allowed transitions, such as "Van Opgelost naar Nieuw mag niet. Toegestaan vanuit Opgelost: Heropend, Gesloten."
 
 #### Scenario: Priority must be a valid value
-@e2e exclude server validation; covered by PHPUnit
+@e2e exclude covered by RequestTicketSchemaValidationTest::testAPriorityOutsideTheFourLevelsIsRefused (phpunit): low/normal/high/urgent validate and priority critical is refused by the ticket schema.
 - **WHEN** priority is not one of `low`, `normal`, `high`, `urgent`
 - **THEN** the system MUST reject with a validation error
 
 #### Scenario: Client reference must be valid
-@e2e exclude server validation; covered by PHPUnit
 - **WHEN** a client reference does not exist in OpenRegister
 - **THEN** the system MUST reject with "Referenced client not found"
 
@@ -392,7 +367,6 @@ A request SHALL NOT carry a queue reference. A request with no `assignee` and an
 is no queue record to point at and no queue column to render.
 
 #### Scenario: A request without an assignee is in the queue
-@e2e exclude covered by spec-coverage/queue.spec.ts, which asserts the filter on the page itself
 
 - **WHEN** a request has no assignee and its status is `new` or `in_progress`
 - **THEN** it appears on `/queue`
@@ -415,7 +389,6 @@ The service request list and detail screens implemented in this app MUST provide
 
 #### Scenario: Documented operations are available
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for service request list and detail screens
@@ -431,7 +404,6 @@ Operations for service request list and detail screens MUST read their inputs fr
 
 #### Scenario: Results reflect live state
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN CRM data backing service request list and detail screens
 - WHEN a documented operation runs
@@ -448,7 +420,6 @@ Operations for service request list and detail screens MUST tolerate missing, em
 
 #### Scenario: Missing input does not crash the flow
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN an operation for service request list and detail screens is called with absent or invalid input
 - WHEN it executes
@@ -467,21 +438,18 @@ The system MUST support linking a request to a specific contact person at the cl
 - **THEN** the contact person's name, email, and phone MUST be displayed on the request detail view
 
 #### Scenario: Contact picker is filtered by selected client
-@e2e exclude requires linked data
 - **GIVEN** a request form with client "Gemeente Utrecht" selected
 - **WHEN** the user opens the contact person picker
 - **THEN** only contact persons linked to "Gemeente Utrecht" MUST be shown
 - **THEN** if no client is selected, the contact picker MUST be disabled with placeholder "Select a client first"
 
 #### Scenario: Contact is cleared when client changes
-@e2e exclude UI state interaction requiring data
 - **GIVEN** a request linked to client "Gemeente Utrecht" and contact "Jan de Vries"
 - **WHEN** the user changes the client to "Provincie Zuid-Holland"
 - **THEN** the `contact` field MUST be cleared (null)
 - **THEN** the contact picker MUST refresh to show contacts for the new client
 
 #### Scenario: View contact details from request detail
-@e2e exclude requires linked data
 - **GIVEN** a request with a linked contact person
 - **WHEN** user views the request detail
 - **THEN** the contact person's name MUST be displayed as a clickable link to the contact detail view
@@ -509,14 +477,12 @@ The system MUST support adding notes to requests via the Nextcloud ICommentsMana
 - **THEN** notes authored by other users MUST NOT show a delete button
 
 #### Scenario: Activity timeline shows status changes
-@e2e exclude backend event; covered by activity-timeline spec exclusion
 - **GIVEN** a request that was changed from `new` to `in_progress` by user "admin"
 - **WHEN** user views the request's activity stream (via Nextcloud Activity app)
 - **THEN** the timeline MUST show an entry: "admin changed status of request 'Title' to In progress"
 - **THEN** the activity event MUST be published via `ActivityService::publishStatusChanged()`
 
 #### Scenario: Activity timeline shows assignment changes
-@e2e exclude backend event; covered by activity-timeline spec exclusion
 - **GIVEN** a request reassigned from "Jan" to "Maria" by user "admin"
 - **WHEN** user views the request's activity stream
 - **THEN** the timeline MUST show: "admin assigned request 'Title' to Maria"
@@ -529,7 +495,6 @@ The system MUST support adding notes to requests via the Nextcloud ICommentsMana
 The system SHALL support tracking service level agreement (SLA) response and resolution times for requests. SLA targets are defined per category or globally and enable monitoring of service quality.
 
 #### Scenario: SLA response time tracking
-@e2e exclude Enterprise feature; not yet implemented
 - **GIVEN** a request created at 2026-03-20 09:00 with SLA response target of 4 business hours
 - **WHEN** the request status changes from `new` to `in_progress` at 2026-03-20 12:30
 - **THEN** the system MUST record the response time as 3.5 hours
@@ -537,7 +502,6 @@ The system SHALL support tracking service level agreement (SLA) response and res
 - **THEN** the SLA indicator MUST show a green badge
 
 #### Scenario: SLA response time breached
-@e2e exclude Enterprise feature; not yet implemented
 - **GIVEN** a request created at 2026-03-20 09:00 with SLA response target of 4 business hours
 - **WHEN** the request remains in status `new` at 2026-03-20 14:00
 - **THEN** the system MUST flag the request as "SLA breached" with a red indicator
@@ -545,14 +509,12 @@ The system SHALL support tracking service level agreement (SLA) response and res
 - **THEN** an overdue notification MUST be sent to the assigned user (if any) and the team lead
 
 #### Scenario: SLA resolution time tracking
-@e2e exclude Enterprise feature; not yet implemented
 - **GIVEN** a request created at 2026-03-20 09:00 with SLA resolution target of 5 business days
 - **WHEN** the request status changes to `completed` at 2026-03-23 16:00
 - **THEN** the system MUST record the total resolution time as approximately 3 business days
 - **THEN** the resolution time MUST be displayed on the request detail view
 
 #### Scenario: SLA targets per category
-@e2e exclude Enterprise feature; not yet implemented
 - **GIVEN** admin has configured SLA targets: "IT Services" = 2h response / 3d resolution, "HR" = 4h response / 5d resolution
 - **WHEN** a request is created with category "IT Services"
 - **THEN** the SLA countdown MUST use the "IT Services" targets (2h/3d)
@@ -565,7 +527,6 @@ The system SHALL support tracking service level agreement (SLA) response and res
 The system MUST support performing actions on multiple requests at once from the list view. Bulk actions reduce repetitive work for request handlers processing a high volume of incoming requests.
 
 #### Scenario: Select multiple requests for bulk status change
-@e2e exclude requires multiple existing requests
 - **GIVEN** user views the request list with checkboxes enabled (selectable mode)
 - **WHEN** user selects 5 requests with status `new` and clicks "Change status" from the bulk actions bar
 - **THEN** the system MUST display a status picker showing only transitions valid for ALL selected requests
@@ -573,14 +534,12 @@ The system MUST support performing actions on multiple requests at once from the
 - **THEN** a success notification MUST indicate "5 requests updated"
 
 #### Scenario: Bulk assignment
-@e2e exclude requires multiple existing requests
 - **GIVEN** user selects 3 unassigned requests from the list
 - **WHEN** user clicks "Assign" from the bulk actions bar and selects user "Maria van Dijk"
 - **THEN** all 3 requests MUST have their `assignee` field set to Maria's UID
 - **THEN** Maria MUST receive a single notification summarizing the 3 assigned requests
 
 #### Scenario: Bulk delete
-@e2e exclude requires multiple existing requests
 - **GIVEN** user selects 4 requests, 3 with status `new` and 1 with status `converted`
 - **WHEN** user clicks "Delete" from the bulk actions bar
 - **THEN** the system MUST display a confirmation dialog listing the 3 deletable requests
@@ -601,7 +560,6 @@ The system MUST support performing actions on multiple requests at once from the
 The system SHALL support pre-defined request templates to standardize common request types. Templates pre-fill the title, description, category, priority, and optionally the pipeline/stage, reducing data entry time and ensuring consistency.
 
 #### Scenario: Create a request from a template
-@e2e exclude V1 template feature; not yet implemented
 - **GIVEN** admin has configured a template "Melding openbare ruimte" with title pattern "Melding: {locatie}", category "Openbare Ruimte", priority `normal`, channel "website"
 - **WHEN** user clicks "New request" and selects the template "Melding openbare ruimte"
 - **THEN** the request form MUST be pre-filled with the template values
@@ -609,14 +567,12 @@ The system SHALL support pre-defined request templates to standardize common req
 - **THEN** the `title` placeholder MUST show "Melding: {locatie}" prompting the user to fill in the location
 
 #### Scenario: Admin manages templates
-@e2e exclude V1 template feature; not yet implemented
 - **GIVEN** admin navigates to Pipelinq settings
 - **WHEN** admin opens the "Request Templates" section
 - **THEN** admin MUST be able to create, edit, and delete templates
 - **THEN** each template MUST define: name (internal label), title (default value or pattern), description, category, priority, channel, and optionally a default pipeline
 
 #### Scenario: Template selection during quick create
-@e2e exclude V1 template feature; not yet implemented
 - **GIVEN** user opens the quick-create request dialog from the pipeline kanban board
 - **WHEN** the dialog loads and templates are available
 - **THEN** a template selector MUST appear at the top of the form
@@ -635,28 +591,24 @@ The system MUST provide reporting capabilities for request management performanc
 - **THEN** the chart MUST use the standard status colors (blue, amber, green, red, purple)
 
 #### Scenario: Request volume over time
-@e2e exclude analytics; V1 feature
 - **GIVEN** the system has request data spanning 3 months
 - **WHEN** user views the request reporting section
 - **THEN** the system MUST display a line chart showing new requests created per week
 - **THEN** the chart MUST support toggling between daily, weekly, and monthly intervals
 
 #### Scenario: Average handling time KPI
-@e2e exclude analytics; V1 feature
 - **GIVEN** 20 completed requests exist with varying durations from `new` to `completed`
 - **WHEN** user views the request KPI cards on the dashboard
 - **THEN** the system MUST display the average handling time across all completed requests
 - **THEN** the KPI card MUST show trend direction (improving or declining) compared to the previous period
 
 #### Scenario: Assignment workload distribution
-@e2e exclude analytics; V1 feature
 - **GIVEN** 30 requests are distributed across 5 assignees
 - **WHEN** user views the reporting section
 - **THEN** the system MUST display a bar chart showing open request count per assignee
 - **THEN** unassigned requests MUST appear as a separate bar labeled "Unassigned"
 
 #### Scenario: Prometheus metrics for requests
-@e2e exclude covered by prometheus-metrics spec exclusion
 - **GIVEN** the Prometheus metrics endpoint is queried
 - **WHEN** the `/metrics` endpoint is called
 - **THEN** the system MUST expose `pipelinq_requests_total` gauge with status and pipeline labels
@@ -669,14 +621,12 @@ The system MUST provide reporting capabilities for request management performanc
 The system MUST support full-text search across request fields and faceted filtering using OpenRegister's `facetable` schema properties. The request schema marks `status`, `priority`, `assignee`, `category`, `channel`, and `stage` as facetable.
 
 #### Scenario: Faceted filter counts
-@e2e exclude requires test data
 - **GIVEN** the request list displays 40 requests
 - **WHEN** the filter sidebar loads
 - **THEN** the system MUST show facet counts for each status value (e.g., "New (12)", "In progress (18)")
 - **THEN** the system MUST show facet counts for priority, channel, and category
 
 #### Scenario: Facet selection narrows results and updates counts
-@e2e exclude requires test data
 - **GIVEN** user views the request list with 40 total requests
 - **WHEN** user clicks the "In progress" facet under Status
 - **THEN** the list MUST filter to show only 18 in-progress requests
@@ -684,7 +634,6 @@ The system MUST support full-text search across request fields and faceted filte
 - **THEN** the status facet "In progress" MUST show as selected with an option to clear
 
 #### Scenario: Full-text search combined with facets
-@e2e exclude requires test data
 - **GIVEN** user has filtered requests by status "new"
 - **WHEN** user types "vergunning" in the search box
 - **THEN** the results MUST show only `new` requests whose title or description contains "vergunning"
@@ -704,7 +653,6 @@ The system MUST support full-text search across request fields and faceted filte
 When converting a request to a Procest case, the system MUST map request fields to case fields following the VNG Verzoek-to-Zaak relationship pattern. This extends REQ-RM-090 with detailed field mapping and error handling.
 
 #### Scenario: Field mapping during conversion
-@e2e exclude Procest integration; covered by PHPUnit
 - **GIVEN** a request with title "Aanvraag kapvergunning", description "Boom op Marktplein 5", category "Vergunningen", client "Gemeente Utrecht", contact "Jan de Vries"
 - **WHEN** user clicks "Convert to case"
 - **THEN** the system MUST create a Procest case with:
@@ -724,7 +672,6 @@ When converting a request to a Procest case, the system MUST map request fields 
 - **THEN** the user MUST confirm before the case is created
 
 #### Scenario: Conversion fails due to missing Procest app
-@e2e exclude backend dependency check; covered by PHPUnit
 - **GIVEN** the Procest app is not installed or not enabled on the Nextcloud instance
 - **WHEN** user clicks "Convert to case"
 - **THEN** the system MUST display an error: "Procest app is not available. Install and enable Procest to convert requests to cases."
@@ -744,7 +691,6 @@ When converting a request to a Procest case, the system MUST map request fields 
 Requests placed on a pipeline MUST appear on the kanban board alongside leads. Request-specific kanban interactions include drag-and-drop stage changes, quick status updates, and visual differentiation from leads.
 
 #### Scenario: Drag request card between stages
-@e2e exclude covered by pipeline spec
 - **GIVEN** the "Service Pipeline" kanban board with request "Aanvraag vergunning" at stage "New"
 - **WHEN** user drags the request card to stage "In Progress"
 - **THEN** the request `stage` MUST update to "In Progress"
@@ -758,14 +704,12 @@ Requests placed on a pipeline MUST appear on the kanban board alongside leads. R
 - **THEN** the card MUST NOT display a monetary value field (unlike lead cards)
 
 #### Scenario: Quick actions on request kanban card
-@e2e exclude covered by pipeline spec
 - **GIVEN** user hovers over a request card on the kanban board
 - **WHEN** the card action menu appears
 - **THEN** the menu MUST include: "View details", "Change status", "Assign to", "Convert to case" (if status is `in_progress`)
 - **THEN** selecting "Change status" MUST show only valid transitions per the lifecycle rules
 
 #### Scenario: Auto-assign default pipeline on creation
-@e2e exclude backend automation; covered by PHPUnit
 - **GIVEN** a default service pipeline exists with stages "New", "In Progress", "Completed"
 - **WHEN** user creates a new request without selecting a pipeline
 - **THEN** the request MUST be automatically placed on the default pipeline at the first open stage ("New")
@@ -778,7 +722,6 @@ Requests placed on a pipeline MUST appear on the kanban board alongside leads. R
 The system MUST send Nextcloud notifications when requests are created, assigned, reassigned, or have their status changed. This leverages the existing `ObjectEventHandlerService`, `ObjectEventDispatcher`, and `NotificationService`.
 
 #### Scenario: Notification on request creation with assignment
-@e2e exclude PHP notification; covered by PHPUnit
 - **GIVEN** user "admin" creates a request "Storing waterleiding" and assigns it to "Jan"
 - **WHEN** the request is saved
 - **THEN** Jan MUST receive a Nextcloud notification: "You have been assigned request 'Storing waterleiding'"
@@ -786,7 +729,6 @@ The system MUST send Nextcloud notifications when requests are created, assigned
 - **THEN** an activity event MUST be published: "admin created request 'Storing waterleiding'"
 
 #### Scenario: Notification on reassignment
-@e2e exclude PHP notification; covered by PHPUnit
 - **GIVEN** request "Storing waterleiding" is currently assigned to "Jan"
 - **WHEN** user "admin" reassigns the request to "Maria"
 - **THEN** Maria MUST receive a notification: "You have been assigned request 'Storing waterleiding'"
@@ -794,18 +736,17 @@ The system MUST send Nextcloud notifications when requests are created, assigned
 - **THEN** an activity event MUST be published via `ActivityService::publishAssignmentChanged()`
 
 #### Scenario: Notification on status change to terminal
-@e2e exclude PHP notification; covered by PHPUnit
 - **GIVEN** request "Storing waterleiding" is assigned to "Jan" with status `in_progress`
 - **WHEN** user "admin" changes the status to `completed`
 - **THEN** Jan MUST receive a notification: "Request 'Storing waterleiding' has been completed"
 - **THEN** an activity event MUST be published via `ActivityService::publishStatusChanged()`
 
 #### Scenario: Notification suppressed for self-actions
-@e2e exclude backend notification logic; covered by PHPUnit
 - **GIVEN** user "Jan" is assigned to request "Storing waterleiding"
 - **WHEN** Jan changes the request status to `completed` himself
 - **THEN** Jan MUST NOT receive a notification about his own action
 - **THEN** the activity event MUST still be published for the activity stream
+@e2e exclude covered by NotificationServiceTest::testASelfStatusChangeNotifiesNobodyWithTheCategoryOn and ObjectEventDispatcherTest::testDispatchStatusChange (phpunit): an assignee who changes the status themselves gets no notification (with a positive control for another author), while the dispatcher still publishes the status-changed activity
 
 ---
 
@@ -822,14 +763,12 @@ The system MUST support creating a request directly from a client's detail view,
 - **THEN** the contact picker MUST show only contacts belonging to "Gemeente Utrecht"
 
 #### Scenario: Created request appears in client's request list
-@e2e exclude requires existing data
 - **GIVEN** user creates request "Aanvraag vergunning" from client "Gemeente Utrecht" detail view
 - **WHEN** the request is saved successfully
 - **THEN** the request MUST immediately appear in the client's "Requests" section on the detail view
 - **THEN** the system MUST emit the `created` event with the new request ID
 
 #### Scenario: Cancel quick create returns to client detail
-@e2e exclude requires existing client
 - **GIVEN** user opened the request create dialog from client "Gemeente Utrecht" detail view
 - **WHEN** user clicks "Cancel" or closes the dialog
 - **THEN** the dialog MUST close
@@ -844,7 +783,6 @@ The system MUST display all contactmomenten linked to a request on the request d
 **Feature tier**: MVP
 
 #### Scenario: Display linked contactmomenten on request detail
-@e2e exclude requires linked data
 
 - GIVEN a request "Bouwvergunning aanvraag" with 3 linked contactmomenten
 - WHEN a user views the request detail
@@ -853,7 +791,6 @@ The system MUST display all contactmomenten linked to a request on the request d
 - AND clicking a contactmoment MUST navigate to the contactmoment detail view
 
 #### Scenario: No linked contactmomenten
-@e2e exclude requires existing request
 
 - GIVEN a request "Nieuwe aanvraag" with no linked contactmomenten
 - WHEN a user views the request detail
@@ -861,7 +798,6 @@ The system MUST display all contactmomenten linked to a request on the request d
 - AND a "Log contactmoment" button MUST be displayed
 
 #### Scenario: Quick-log contactmoment from request
-@e2e exclude requires existing request
 
 - GIVEN a user is viewing request "Bouwvergunning aanvraag" linked to client "Gemeente Utrecht"
 - WHEN the user clicks "Log contactmoment"
@@ -873,6 +809,7 @@ The system MUST display all contactmomenten linked to a request on the request d
 When a request is converted with `informCustomer`, the request MUST get an answer to the customer that names the new case's number, and its handler when known. The answer MUST be appended to `portalAnswers` like any other answer.
 
 #### Scenario: Sanne hears her request is now a case
+@e2e exclude covered by SemanticHandoffControllerTest::testConvertCanInformTheCustomerOfTheCaseNumber (phpunit): converting with informCustomer appends an answer naming case 2026-4890 to the request's portalAnswers.
 - GIVEN Sanne's request is converted to case 2026-4890 with "Klant informeren in Mijn Zuiddrecht" ticked
 - THEN her request reads "Uw verzoek is nu zaak 2026-4890. U kunt de zaak volgen op uw persoonlijke pagina." in Mijn Zuiddrecht
 
@@ -898,6 +835,7 @@ The Termijn card on a request MUST offer "Termijn instellen" to a user who may u
 #### Scenario: A reader cannot set the term
 - GIVEN a user who may read but not update the ticket
 - THEN the Termijn card shows no "Termijn instellen"
+@e2e exclude covered by tests/vitest/ticketSideCardsBoard.spec.js 'offers Termijn instellen to whoever may update the ticket, patching slaDeadline through OpenRegister' (vitest): the Termijn instellen action carries requires 'update', so the card renders it only for a user with update rights on the ticket
 
 ### Requirement: A request can be linked to an existing case
 
@@ -911,6 +849,7 @@ While a request has no `caseReference`, the Gekoppelde zaak card MUST offer "Bes
 - AND the request keeps its status
 
 #### Scenario: Without a case app there is nothing to link
+@e2e exclude covered by tests/vitest/ticketSideCardsBoard.spec.js 'draws Gekoppelde zaak as the case by name, or that none is linked' (vitest): the Gekoppelde zaak card shows 'Nog geen zaak gekoppeld.' when no case is linked
 - GIVEN no case app answers the case search
 - THEN the Gekoppelde zaak card shows "Nog geen zaak gekoppeld." without the link
 
@@ -937,16 +876,16 @@ The Convert to a case dialog MUST open with a status strip on the success tint, 
 The request form MUST offer the tenant's active `ticketCategory` objects as a select, show each by its name and store its key in the ticket's `category`. When the tenant has no active category, the form MUST keep a free-text category field. A stored category that is not in the list MUST stay selectable, so saving the form never drops it.
 
 #### Scenario: a tenant with categories
+@e2e exclude covered by tests/vitest/requestCategoryVocabulary.spec.js 'is a select over the categories, and saves the picked key' (vitest): RequestForm offers the active categories by name and the save emits the picked key vergunningen
 
-@e2e exclude Asserted in tests/vitest/requestCategoryVocabulary.spec.js; the pixel check against board PqNewRequest covers the drawn select.
 
 - GIVEN the tenant has the active categories "Vergunningen" (key `vergunningen`) and "Afval" (key `afval`)
 - WHEN the handler opens "Nieuw verzoek" and picks "Vergunningen" under Categorie
 - THEN the ticket is saved with category `vergunningen`
 
 #### Scenario: a tenant without categories
+@e2e exclude covered by tests/vitest/requestCategoryVocabulary.spec.js 'stays a text field for a tenant without categories' (vitest): with no ticketCategory objects RequestForm shows Category as a text field, and the typed text is what the save emits as category
 
-@e2e exclude Asserted in tests/vitest/requestCategoryVocabulary.spec.js.
 
 - GIVEN the tenant has no active category
 - WHEN the handler opens "Nieuw verzoek"
@@ -954,12 +893,12 @@ The request form MUST offer the tenant's active `ticketCategory` objects as a se
 
 #### Scenario: a ticket with a category outside the list
 
-@e2e exclude Asserted in tests/vitest/requestCategoryVocabulary.spec.js.
 
 - GIVEN a ticket stored with category `oud-onderwerp`, which no active category names
 - WHEN the handler edits the ticket
 - THEN Categorie shows `oud-onderwerp` selected
 - AND saving keeps it
+@e2e exclude covered by tests/vitest/requestCategoryVocabulary.spec.js 'shows a stored category outside the list as selected' (vitest): a request stored with oud-onderwerp opens with oud-onderwerp selected in Categorie and saving emits category oud-onderwerp
 
 ### Requirement: The new request dialog finds the client or looks them up
 
@@ -967,7 +906,6 @@ The new request dialog MUST let the handler search the clients by name and pick 
 
 #### Scenario: a known client
 
-@e2e exclude Spec only so far; the build of this change adds the Playwright test.
 
 - GIVEN the client "Sanne de Vries" exists with one open ticket
 - WHEN the handler types "de Vries" under Klant
@@ -976,7 +914,6 @@ The new request dialog MUST let the handler search the clients by name and pick 
 
 #### Scenario: a resident not yet a client
 
-@e2e exclude Spec only so far; the build of this change adds the Playwright test.
 
 - GIVEN the handler may look up in the BRP
 - WHEN the handler chooses "Opzoeken in de BRP", gives the BSN, a reason and the purpose binding
@@ -986,7 +923,6 @@ The new request dialog MUST let the handler search the clients by name and pick 
 
 #### Scenario: a company not yet a client
 
-@e2e exclude Spec only so far; the build of this change adds the Playwright test.
 
 - WHEN the handler chooses "Opzoeken in de KVK" and searches "Bakkerij De Graaf"
 - AND picks the company from the results
@@ -994,7 +930,6 @@ The new request dialog MUST let the handler search the clients by name and pick 
 
 #### Scenario: a handler without BRP access
 
-@e2e exclude Spec only so far; the build of this change adds the Playwright test.
 
 - GIVEN the handler is not in the groups the BRP settings allow
 - WHEN the handler opens the new request dialog
@@ -1140,6 +1075,7 @@ The Edit ticket form MUST offer Fase (`stage`) as a select of the stages of the 
 - **THEN** the ticket stores stage `In behandeling` and stageOrder `2`
 
 #### Scenario: The stage list follows the chosen pipeline
+@e2e exclude covered by tests/vitest/editTicketSelects.spec.js 'offers the chosen pipeline's stages in their order and writes the order beside the stage' and 'follows another pipeline when the form picks one' (vitest): PipelineStageField offers the stages of the pipeline the form holds and switches when another is picked
 
 - **GIVEN** an agent on Edit ticket
 - **WHEN** the agent picks another pipeline

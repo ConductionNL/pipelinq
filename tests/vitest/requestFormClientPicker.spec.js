@@ -47,12 +47,27 @@ vi.mock('../../src/dialogs/ContactCreateDialog.vue', () => ({
 }))
 vi.mock('../../src/dialogs/ClientBrpLookupDialog.vue', () => ({ default: {} }))
 vi.mock('../../src/dialogs/ClientKvkLookupDialog.vue', () => ({ default: {} }))
-vi.mock('../../src/services/clientLookupsApi.js', () => ({ createLookedUpClient: async () => null, fetchBrpAccess: async () => false, lookupFailed: () => {} }))
+vi.mock('../../src/services/clientLookupsApi.js', () => ({
+	createLookedUpClient: async () => null,
+	fetchBrpAccess: async () => false,
+	lookupFailed: () => {},
+}))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnResourceSelect: { name: 'CnResourceSelect', props: ['inputId', 'inputLabel', 'schema', 'disabled'], render: () => null },
+	CnResourceSelect: {
+		name: 'CnResourceSelect',
+		props: ['inputId', 'inputLabel', 'schema', 'disabled'],
+		render: () => null,
+	},
 	CnSearchSelect: {
 		name: 'CnSearchSelect',
-		props: ['modelValue', 'options', 'loading', 'filterable', 'inputLabel', 'placeholder'],
+		props: [
+			'modelValue',
+			'options',
+			'loading',
+			'filterable',
+			'inputLabel',
+			'placeholder',
+		],
 		emits: ['search', 'update:modelValue'],
 		render: () => null,
 	},
@@ -60,7 +75,15 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 vi.mock('@nextcloud/vue', () => {
 	const field = (name) => ({
 		name,
-		props: ['label', 'modelValue', 'ariaLabelCombobox', 'options', 'error', 'helperText', 'getOptionLabel'],
+		props: [
+			'label',
+			'modelValue',
+			'ariaLabelCombobox',
+			'options',
+			'error',
+			'helperText',
+			'getOptionLabel',
+		],
 		emits: ['update:modelValue'],
 		render() {
 			return h('label', { 'data-label': this.ariaLabelCombobox || this.label })
@@ -71,14 +94,21 @@ vi.mock('@nextcloud/vue', () => {
 			name: 'NcButton',
 			emits: ['click'],
 			render() {
-				return h('button', { onClick: () => this.$emit('click') }, this.$slots.default?.())
+				return h(
+					'button',
+					{ onClick: () => this.$emit('click') },
+					this.$slots.default?.(),
+				)
 			},
 		},
 		NcCheckboxRadioSwitch: {
 			name: 'NcCheckboxRadioSwitch',
 			props: ['value', 'modelValue'],
 			render() {
-				return h('span', { 'data-type': this.value }, [this.$slots.icon?.(), this.$slots.default?.()])
+				return h('span', { 'data-type': this.value }, [
+					this.$slots.icon?.(),
+					this.$slots.default?.(),
+				])
 			},
 		},
 		NcNoteCard: {
@@ -94,23 +124,40 @@ vi.mock('@nextcloud/vue', () => {
 	}
 })
 
-vi.mock('vue-material-design-icons/MessageTextOutline.vue', () => ({ default: { render: () => h('i') } }))
-vi.mock('vue-material-design-icons/AlertOutline.vue', () => ({ default: { render: () => h('i') } }))
-vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ default: { render: () => h('i') } }))
-vi.mock('vue-material-design-icons/PhoneOutline.vue', () => ({ default: { render: () => h('i') } }))
-vi.mock('vue-material-design-icons/ClockOutline.vue', () => ({ default: { render: () => h('i') } }))
-vi.mock('vue-material-design-icons/AccountPlusOutline.vue', () => ({ default: { render: () => h('i') } }))
+vi.mock('vue-material-design-icons/MessageTextOutline.vue', () => ({
+	default: { render: () => h('i') },
+}))
+vi.mock('vue-material-design-icons/AlertOutline.vue', () => ({
+	default: { render: () => h('i') },
+}))
+vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({
+	default: { render: () => h('i') },
+}))
+vi.mock('vue-material-design-icons/PhoneOutline.vue', () => ({
+	default: { render: () => h('i') },
+}))
+vi.mock('vue-material-design-icons/ClockOutline.vue', () => ({
+	default: { render: () => h('i') },
+}))
+vi.mock('vue-material-design-icons/AccountPlusOutline.vue', () => ({
+	default: { render: () => h('i') },
+}))
 
-globalThis.t = (_app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text)
+globalThis.t = (_app, text, vars) =>
+	vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text
 
-const { default: RequestForm } = await import('../../src/views/requests/RequestForm.vue')
+const { default: RequestForm } =
+	await import('../../src/views/requests/RequestForm.vue')
 
 /**
  * @param {object} props The form's props.
  * @return {Promise<object>} The mounted form, opened.
  */
 async function mountForm(props = {}) {
-	const wrapper = mount(RequestForm, { props, global: { mocks: { t: globalThis.t } } })
+	const wrapper = mount(RequestForm, {
+		props,
+		global: { mocks: { t: globalThis.t } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -142,7 +189,9 @@ describe('RequestForm picker labels', () => {
 	 */
 	function pickers(wrapper) {
 		return Object.fromEntries(
-			wrapper.findAllComponents({ name: 'CnResourceSelect' }).map((c) => [c.props('schema'), c.props()]),
+			wrapper
+				.findAllComponents({ name: 'CnResourceSelect' })
+				.map((c) => [c.props('schema'), c.props()]),
 		)
 	}
 
@@ -179,15 +228,28 @@ describe('RequestForm client search', () => {
 	it('lists the matching clients as rows with their kind and address', async () => {
 		const wrapper = await mountForm()
 		storeMock.fetchCollectionForOptions.mockResolvedValue([
-			{ id: 'c1', name: 'Gemeente Dorp', type: 'organization', address: 'Markt 1' },
+			{
+				id: 'c1',
+				name: 'Gemeente Dorp',
+				type: 'organization',
+				address: 'Markt 1',
+			},
 			{ id: 'c2', type: 'person' },
 		])
 
 		await wrapper.vm.onClientSearch('  dorp ')
 
-		expect(storeMock.fetchCollectionForOptions).toHaveBeenCalledWith('client', { _search: 'dorp', _limit: 20 })
+		expect(storeMock.fetchCollectionForOptions).toHaveBeenCalledWith('client', {
+			_search: 'dorp',
+			_limit: 20,
+		})
 		expect(wrapper.vm.clientOptions).toEqual([
-			{ id: 'c1', label: 'Gemeente Dorp', secondary: 'Organisation · Markt 1 · Known', avatar: true },
+			{
+				id: 'c1',
+				label: 'Gemeente Dorp',
+				secondary: 'Organisation · Markt 1 · Known',
+				avatar: true,
+			},
 			{ id: 'c2', label: '', secondary: 'Resident · Known', avatar: true },
 		])
 		expect(wrapper.vm.clientSearching).toBe(false)
@@ -255,13 +317,24 @@ describe('RequestForm client search', () => {
 
 describe('RequestForm opening on a client', () => {
 	it('opens a new request on the pre-linked client and lists it by name on the board', async () => {
-		storeMock.fetchObject.mockResolvedValue({ id: 'c9', name: 'Jansen', type: 'person' })
+		storeMock.fetchObject.mockResolvedValue({
+			id: 'c9',
+			name: 'Jansen',
+			type: 'person',
+		})
 
 		const wrapper = await mountForm({ preLinkedClient: 'c9', boardLayout: true })
 
 		expect(wrapper.vm.form.client).toBe('c9')
 		expect(storeMock.fetchObject).toHaveBeenCalledWith('client', 'c9')
-		expect(wrapper.vm.clientOptions).toEqual([{ id: 'c9', label: 'Jansen', secondary: 'Resident · Known', avatar: true }])
+		expect(wrapper.vm.clientOptions).toEqual([
+			{
+				id: 'c9',
+				label: 'Jansen',
+				secondary: 'Resident · Known',
+				avatar: true,
+			},
+		])
 	})
 
 	it('sets the pre-linked client without reading it outside the board', async () => {
@@ -310,11 +383,20 @@ describe('RequestForm.newClient', () => {
 		const creating = wrapper.vm.newClient()
 		expect(wrapper.vm.clientDialogOpen).toBe(true)
 		expect(wrapper.vm.pendingName).toBe('')
-		wrapper.vm.resolveCreate({ id: 'c5', name: 'Nieuw BV', type: 'organization' })
+		wrapper.vm.resolveCreate({
+			id: 'c5',
+			name: 'Nieuw BV',
+			type: 'organization',
+		})
 		await creating
 
 		expect(wrapper.vm.clientOptions).toEqual([
-			{ id: 'c5', label: 'Nieuw BV', secondary: 'Organisation · Known', avatar: true },
+			{
+				id: 'c5',
+				label: 'Nieuw BV',
+				secondary: 'Organisation · Known',
+				avatar: true,
+			},
 			{ id: 'c1' },
 		])
 		expect(wrapper.vm.form.client).toBe('c5')
@@ -351,13 +433,23 @@ describe('RequestForm fields', () => {
 		const created = await mountForm()
 		expect(created.vm.availableStatuses).toEqual(['new'])
 
-		const edited = await mountForm({ request: { id: 'r1', title: 'Lek', status: 'new' } })
+		const edited = await mountForm({
+			request: { id: 'r1', title: 'Lek', status: 'new' },
+		})
 		expect(edited.vm.isEdit).toBe(true)
-		expect(edited.vm.availableStatuses).toEqual(['new', 'in_progress', 'awaiting_customer', 'rejected', 'completed'])
+		expect(edited.vm.availableStatuses).toEqual([
+			'new',
+			'in_progress',
+			'awaiting_customer',
+			'rejected',
+			'completed',
+		])
 	})
 
 	it('emits nothing without a subject, and the request without its empty fields with one', async () => {
-		const wrapper = await mountForm({ request: { id: 'r1', title: '  ', status: 'new', priority: 'high' } })
+		const wrapper = await mountForm({
+			request: { id: 'r1', title: '  ', status: 'new', priority: 'high' },
+		})
 
 		wrapper.vm.onSave()
 		expect(wrapper.vm.showTitleError).toBe(true)
@@ -365,7 +457,17 @@ describe('RequestForm fields', () => {
 
 		wrapper.vm.onTitleInput('Lekkage')
 		wrapper.vm.onSave()
-		expect(wrapper.emitted('save')).toEqual([[{ id: 'r1', title: 'Lekkage', description: '', status: 'new', priority: 'high' }]])
+		expect(wrapper.emitted('save')).toEqual([
+			[
+				{
+					id: 'r1',
+					title: 'Lekkage',
+					description: '',
+					status: 'new',
+					priority: 'high',
+				},
+			],
+		])
 	})
 
 	it('emits cancel from the cancel button', async () => {
@@ -375,5 +477,18 @@ describe('RequestForm fields', () => {
 		await cancel.trigger('click')
 
 		expect(wrapper.emitted('cancel')).toEqual([[]])
+	})
+	it('settles the party pickers from the create dialogs', async () => {
+		const wrapper = await mountForm()
+		const client = wrapper.vm.createClient('Acme')
+		await wrapper.vm.$nextTick()
+		wrapper
+			.findComponent({ name: 'ClientCreateDialog' })
+			.vm.$emit('created', 'c-1', { name: 'Acme' })
+		await expect(client).resolves.toEqual({ name: 'Acme', id: 'c-1' })
+		const contact = wrapper.vm.createContact('Jan')
+		await wrapper.vm.$nextTick()
+		wrapper.findComponent({ name: 'ContactCreateDialog' }).vm.$emit('close')
+		await expect(contact).resolves.toBe(null)
 	})
 })

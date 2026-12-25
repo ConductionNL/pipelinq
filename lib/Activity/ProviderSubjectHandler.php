@@ -72,6 +72,14 @@ class ProviderSubjectHandler {
 			'lead_assigned' => [$l->t('Lead assigned: %s', [$title]), $l->t('Lead assigned: {title}')],
 			'request_created' => [$l->t('Request created: %s', [$title]), $l->t('Request created: {title}')],
 			'lead_lost' => [$l->t('Deal lost: %s', [$title]), $l->t('Deal lost: {title}')],
+			'quote_sent' => [
+				$l->t('Quote %1$s sent for %2$s', [$title, (string)($params['leadTitle'] ?? '')]),
+				$l->t('Quote {title} sent for %1$s', [(string)($params['leadTitle'] ?? '')]),
+			],
+			'quote_accepted' => [
+				$l->t('Quote %1$s accepted for %2$s', [$title, (string)($params['leadTitle'] ?? '')]),
+				$l->t('Quote {title} accepted for %1$s', [(string)($params['leadTitle'] ?? '')]),
+			],
 			'lead_stage_changed' => $this->changeTexts(subject: $subject, context: $context),
 			'request_status_changed' => $this->changeTexts(subject: $subject, context: $context),
 			'note_added' => $this->changeTexts(subject: $subject, context: $context),

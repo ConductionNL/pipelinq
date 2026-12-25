@@ -50,6 +50,7 @@ became final and SHALL NOT offer Undo.
 
 #### Scenario: A merge from two months ago
 
+@e2e exclude covered by tests/vitest/recordMergesSection.spec.js 'shows the date a merge from two months ago became final and no Undo' (vitest): a merge from sixty days back reads 'Final since <date>' and has no Undo
 - GIVEN a merge executed sixty days ago
 - WHEN an account manager opens the survivor's Merges section
 - THEN the merge shows the date it became final and no Undo action

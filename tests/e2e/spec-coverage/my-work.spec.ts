@@ -88,7 +88,6 @@ test('my work page loads for V1 expanded view', async ({ page }) => {
  * @e2e exclude procest-unavailable-gracefully — backend graceful degradation; covered by PHPUnit
  * @e2e exclude lead-card-in-my-work — requires assigned lead data
  * @e2e exclude request-card-in-my-work — requires assigned request data
- * @e2e exclude picking-work-up-moves-it — mutates a shared instance
  * @e2e exclude task-card-in-my-work — V1 task cards; not yet implemented
  * @e2e exclude kpi-tiles-update-with-filter — requires data + filter interaction
  * @e2e exclude kpi-tiles-with-zero-values — depends on test data state

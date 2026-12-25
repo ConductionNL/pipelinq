@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Service\LineTotals;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LineRollUpInterface;
@@ -44,6 +45,11 @@ class LineRollUp implements LineRollUpInterface {
 	 * The property each line schema points at its parent with.
 	 */
 	private const PARENT_FIELD = ['salesQuoteLine' => 'quote', 'leadProduct' => 'lead'];
+
+	/**
+	 * The schema of each line schema's parent.
+	 */
+	private const PARENT_SCHEMA = ['salesQuoteLine' => 'salesQuote', 'leadProduct' => 'lead'];
 
 	/**
 	 * Most lines read per parent.
@@ -94,7 +100,14 @@ class LineRollUp implements LineRollUpInterface {
 
 		$patch = $this->patchFor(parent: $parent);
 		if ($patch !== []) {
-			$this->objects->patchObject(new ObjectPatch(objectId: $parent->parentId, data: $patch), _rbac: false, _multitenancy: false);
+			// Name the parent's register and schema: the listener runs inside the
+			// line's save, and an untargeted patch is validated against the line's
+			// schema (quote and description missing), so the totals never landed.
+			$target = new ObjectFindTarget(
+				register: $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
+				schema: $this->schemaId(slug: self::PARENT_SCHEMA[$parent->kind])
+			);
+			$this->objects->patchObject(new ObjectPatch(objectId: $parent->parentId, data: $patch, target: $target), _rbac: false, _multitenancy: false);
 		}
 	}//end apply()
 
@@ -141,7 +154,9 @@ class LineRollUp implements LineRollUpInterface {
 	 *
 	 * @param LineParent $parent The parent.
 	 *
-	 * @return array<string, float> The totals, or nothing for a lead without lines.
+	 * @return array<string, float|int|string|array<int, array<string, float>>> The totals (a quote also its lineCount,
+	 *                                                                         vatLabel and vatBreakdown), or nothing
+	 *                                                                         for a lead without lines.
 	 */
 	private function patchFor(LineParent $parent): array {
 		$lines = $this->linesOf(parent: $parent);
@@ -153,7 +168,18 @@ class LineRollUp implements LineRollUpInterface {
 			return $this->math->leadPatch(lines: $lines, lead: $this->dataOf(objectId: $parent->parentId));
 		}
 
-		return $this->math->quoteTotals(lines: $lines, vatRate: $this->vatRateOf(quoteId: $parent->parentId));
+		// The line count lets the send transition refuse a quote without lines; the
+		// VAT label names the rates the VAT is worked out at for the totals row,
+		// the breakdown gives the VAT per rate when there is more than one.
+		$vatRate = $this->vatRateOf(quoteId: $parent->parentId);
+		return array_merge(
+			$this->math->quoteTotals(lines: $lines, vatRate: $vatRate),
+			[
+				'lineCount'    => count($lines),
+				'vatLabel'     => $this->math->vatLabel(lines: $lines, vatRate: $vatRate),
+				'vatBreakdown' => $this->math->vatBreakdown(lines: $lines, vatRate: $vatRate),
+			]
+		);
 	}//end patchFor()
 
 	/**

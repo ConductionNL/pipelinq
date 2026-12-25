@@ -23,11 +23,20 @@ const mocks = vi.hoisted(() => ({
 	createApp: vi.fn(),
 }))
 
-vi.mock('vue-router', () => ({ createRouter: mocks.createRouter, createWebHistory: mocks.createWebHistory }))
-vi.mock('vue', async (importOriginal) => ({ ...(await importOriginal()), createApp: mocks.createApp }))
+vi.mock('vue-router', () => ({
+	createRouter: mocks.createRouter,
+	createWebHistory: mocks.createWebHistory,
+}))
+vi.mock('vue', async (importOriginal) => ({
+	...(await importOriginal()),
+	createApp: mocks.createApp,
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (p) => `/index.php${p}` }))
 vi.mock('../../src/portal/PortalApp.vue', () => ({ default: { name: 'PortalApp' } }))
-vi.mock('../../src/portal/portalRoutes.js', () => ({ portalRoutes: [{ path: '/' }], installPortalGuard: mocks.installPortalGuard }))
+vi.mock('../../src/portal/portalRoutes.js', () => ({
+	portalRoutes: [{ path: '/' }],
+	installPortalGuard: mocks.installPortalGuard,
+}))
 vi.mock('../../src/assets/app.css', () => ({}))
 
 function freshApp() {
@@ -67,11 +76,15 @@ afterEach(() => {
 describe('portal entry', () => {
 	it('bases the router on the portal prefix in the current path', async () => {
 		await loadAt('/nc/index.php/apps/pipelinq/portal/services/42')
-		expect(mocks.createWebHistory).toHaveBeenCalledWith('/nc/index.php/apps/pipelinq/portal')
+		expect(mocks.createWebHistory).toHaveBeenCalledWith(
+			'/nc/index.php/apps/pipelinq/portal',
+		)
 		const [{ routes, history }] = mocks.createRouter.mock.calls[0]
 		expect(routes).toEqual([{ path: '/' }])
 		expect(history).toEqual({ base: '/nc/index.php/apps/pipelinq/portal' })
-		expect(mocks.installPortalGuard).toHaveBeenCalledWith(mocks.createRouter.mock.results[0].value)
+		expect(mocks.installPortalGuard).toHaveBeenCalledWith(
+			mocks.createRouter.mock.results[0].value,
+		)
 	})
 
 	it('accepts the bare portal path', async () => {
@@ -81,7 +94,9 @@ describe('portal entry', () => {
 
 	it('falls back to the generated portal URL elsewhere', async () => {
 		await loadAt('/apps/pipelinq/portalish')
-		expect(mocks.createWebHistory).toHaveBeenCalledWith('/index.php/apps/pipelinq/portal')
+		expect(mocks.createWebHistory).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/portal',
+		)
 	})
 
 	it('mounts inside the server-rendered host element', async () => {
@@ -96,7 +111,9 @@ describe('portal entry', () => {
 		expect(mocks.createApp).toHaveBeenCalledWith({ name: 'PortalApp' })
 		expect(typeof app.config.globalProperties.t).toBe('function')
 		expect(typeof app.config.globalProperties.n).toBe('function')
-		expect(app.use).toHaveBeenCalledWith(mocks.createRouter.mock.results[0].value)
+		expect(app.use).toHaveBeenCalledWith(
+			mocks.createRouter.mock.results[0].value,
+		)
 		expect(app.mount).toHaveBeenCalledTimes(1)
 		expect(app.mount).toHaveBeenCalledWith(host)
 		expect(document.querySelectorAll('#pipelinq-portal')).toHaveLength(1)

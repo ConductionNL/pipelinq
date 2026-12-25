@@ -15,7 +15,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 
 vi.hoisted(() => {
-	globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+	globalThis.t = (app, text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
 })
 
 const http = vi.hoisted(() => ({ get: null, post: null, put: null }))
@@ -27,15 +30,25 @@ vi.mock('@nextcloud/axios', () => ({
 	},
 }))
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (path, params = {}) => path.replace(/\{(\w+)\}/g, (m, k) => params[k] ?? m),
+	generateUrl: (path, params = {}) =>
+		path.replace(/\{(\w+)\}/g, (m, k) => params[k] ?? m),
 }))
 
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnSettingsSection: defineComponent({
 		name: 'CnSettingsSection',
-		props: { name: { type: String, default: '' }, description: { type: String, default: '' } },
+		props: {
+			name: { type: String, default: '' },
+			description: { type: String, default: '' },
+		},
 		setup(props, { slots }) {
-			return () => h('section', [h('h2', props.name), h('p', { class: 'desc' }, props.description), slots.actions?.(), slots.default?.()])
+			return () =>
+				h('section', [
+					h('h2', props.name),
+					h('p', { class: 'desc' }, props.description),
+					slots.actions?.(),
+					slots.default?.(),
+				])
 		},
 	}),
 }))
@@ -46,21 +59,35 @@ vi.mock('@nextcloud/vue', () => {
 		props: { disabled: { type: Boolean, default: false } },
 		emits: ['click'],
 		setup(props, { slots, emit }) {
-			return () => h('button', { disabled: props.disabled, onClick: () => emit('click') }, slots.default?.())
+			return () =>
+				h(
+					'button',
+					{ disabled: props.disabled, onClick: () => emit('click') },
+					slots.default?.(),
+				)
 		},
 	})
-	const plain = (name, tag) => defineComponent({
-		name,
-		setup(props, { slots }) {
-			return () => h(tag, { class: name }, slots.default?.())
-		},
-	})
+	const plain = (name, tag) =>
+		defineComponent({
+			name,
+			setup(props, { slots }) {
+				return () => h(tag, { class: name }, slots.default?.())
+			},
+		})
 	const field = defineComponent({
 		name: 'NcTextField',
-		props: { modelValue: { type: String, default: '' }, label: { type: String, default: '' } },
+		props: {
+			modelValue: { type: String, default: '' },
+			label: { type: String, default: '' },
+		},
 		emits: ['update:modelValue'],
 		setup(props, { emit }) {
-			return () => h('input', { 'data-label': props.label, value: props.modelValue, onInput: (e) => emit('update:modelValue', e.target.value) })
+			return () =>
+				h('input', {
+					'data-label': props.label,
+					value: props.modelValue,
+					onInput: (e) => emit('update:modelValue', e.target.value),
+				})
 		},
 	})
 	return {
@@ -71,15 +98,39 @@ vi.mock('@nextcloud/vue', () => {
 	}
 })
 
-const { default: EstimationScaleSettings } = await import('../../src/views/settings/EstimationScaleSettings.vue')
+const { default: EstimationScaleSettings } =
+	await import('../../src/views/settings/EstimationScaleSettings.vue')
 
 const BOARD_SETS = [
-	{ id: 'fib', name: 'Fibonacci', scope: 'Projecten', points: [1, 2, 3, 5, 8, 13].map((n) => ({ label: String(n), weight: n })), active: true },
-	{ id: 'tsh', name: 'T-shirt', scope: 'Projecten', points: ['S', 'M', 'L', 'XL'].map((l, i) => ({ label: l, weight: i + 1 })), active: false },
-	{ id: 'hrs', name: 'Uren', scope: 'Taken', points: Array.from({ length: 40 }, (_, i) => ({ label: String(i + 1), weight: i + 1 })), active: true },
+	{
+		id: 'fib',
+		name: 'Fibonacci',
+		scope: 'Projecten',
+		points: [1, 2, 3, 5, 8, 13].map((n) => ({ label: String(n), weight: n })),
+		active: true,
+	},
+	{
+		id: 'tsh',
+		name: 'T-shirt',
+		scope: 'Projecten',
+		points: ['S', 'M', 'L', 'XL'].map((l, i) => ({ label: l, weight: i + 1 })),
+		active: false,
+	},
+	{
+		id: 'hrs',
+		name: 'Uren',
+		scope: 'Taken',
+		points: Array.from({ length: 40 }, (_, i) => ({
+			label: String(i + 1),
+			weight: i + 1,
+		})),
+		active: true,
+	},
 ]
 
-const buttonNamed = (wrapper, text) => wrapper.findAll('button').find((b) => b.text() === text)
+function buttonNamed(wrapper, text) {
+	return wrapper.findAll('button').find((b) => b.text() === text)
+}
 
 describe('EstimationScaleSettings', () => {
 	beforeEach(() => {
@@ -89,11 +140,17 @@ describe('EstimationScaleSettings', () => {
 	})
 
 	it('lists every set with scope, values and status, as the board', async () => {
-		const wrapper = mount(EstimationScaleSettings, { global: { mocks: { t: globalThis.t } } })
+		const wrapper = mount(EstimationScaleSettings, {
+			global: { mocks: { t: globalThis.t } },
+		})
 		await flushPromises()
 
-		expect(http.get).toHaveBeenCalledWith('/apps/pipelinq/api/settings/estimation-scales')
-		const rows = wrapper.findAll('tbody tr').map((r) => r.findAll('td').map((c) => c.text()))
+		expect(http.get).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/settings/estimation-scales',
+		)
+		const rows = wrapper
+			.findAll('tbody tr')
+			.map((r) => r.findAll('td').map((c) => c.text()))
 		expect(rows).toEqual([
 			['Projecten', 'Fibonacci', '1, 2, 3, 5, 8, 13', 'Active', 'Turn off'],
 			['Projecten', 'T-shirt', 'S, M, L, XL', 'Not active', 'Activate'],
@@ -102,30 +159,46 @@ describe('EstimationScaleSettings', () => {
 	})
 
 	it('says which set to turn off first when the server refuses a second active set', async () => {
-		http.put = vi.fn().mockRejectedValue({ response: { status: 409, data: { blocking: 'Fibonacci' } } })
-		const wrapper = mount(EstimationScaleSettings, { global: { mocks: { t: globalThis.t } } })
+		http.put = vi.fn().mockRejectedValue({
+			response: { status: 409, data: { blocking: 'Fibonacci' } },
+		})
+		const wrapper = mount(EstimationScaleSettings, {
+			global: { mocks: { t: globalThis.t } },
+		})
 		await flushPromises()
 
 		await buttonNamed(wrapper, 'Activate').trigger('click')
 		await flushPromises()
 
-		expect(http.put).toHaveBeenCalledWith('/apps/pipelinq/api/settings/estimation-scales/tsh/active', { active: true })
-		expect(wrapper.find('.NcNoteCard').text()).toBe('One set is active per scope. Turn Fibonacci off first to activate T-shirt for Projecten.')
+		expect(http.put).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/settings/estimation-scales/tsh/active',
+			{ active: true },
+		)
+		expect(wrapper.find('.NcNoteCard').text()).toBe(
+			'One set is active per scope. Turn Fibonacci off first to activate T-shirt for Projecten.',
+		)
 	})
 
 	it('turns a set off and reads the list again', async () => {
-		const wrapper = mount(EstimationScaleSettings, { global: { mocks: { t: globalThis.t } } })
+		const wrapper = mount(EstimationScaleSettings, {
+			global: { mocks: { t: globalThis.t } },
+		})
 		await flushPromises()
 
 		await buttonNamed(wrapper, 'Turn off').trigger('click')
 		await flushPromises()
 
-		expect(http.put).toHaveBeenCalledWith('/apps/pipelinq/api/settings/estimation-scales/fib/active', { active: false })
+		expect(http.put).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/settings/estimation-scales/fib/active',
+			{ active: false },
+		)
 		expect(http.get).toHaveBeenCalledTimes(2)
 	})
 
 	it('adds a set from the add row', async () => {
-		const wrapper = mount(EstimationScaleSettings, { global: { mocks: { t: globalThis.t } } })
+		const wrapper = mount(EstimationScaleSettings, {
+			global: { mocks: { t: globalThis.t } },
+		})
 		await flushPromises()
 
 		await buttonNamed(wrapper, 'Add set').trigger('click')
@@ -137,13 +210,30 @@ describe('EstimationScaleSettings', () => {
 		await buttonNamed(wrapper, 'Add').trigger('click')
 		await flushPromises()
 
-		expect(http.post).toHaveBeenCalledWith('/apps/pipelinq/api/settings/estimation-scales', { name: 'Dagen', scope: 'Taken', values: '1, 2, 3' })
+		expect(http.post).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/settings/estimation-scales',
+			{ name: 'Dagen', scope: 'Taken', values: '1, 2, 3' },
+		)
 		expect(wrapper.find('input[data-label="Scope"]').exists()).toBe(false)
 	})
 
 	it('names the whole instance in words', async () => {
-		http.get = vi.fn().mockResolvedValue({ data: { scales: [{ id: 'i', name: 'Fibonacci', scope: 'instance', points: [], active: true }] } })
-		const wrapper = mount(EstimationScaleSettings, { global: { mocks: { t: globalThis.t } } })
+		http.get = vi.fn().mockResolvedValue({
+			data: {
+				scales: [
+					{
+						id: 'i',
+						name: 'Fibonacci',
+						scope: 'instance',
+						points: [],
+						active: true,
+					},
+				],
+			},
+		})
+		const wrapper = mount(EstimationScaleSettings, {
+			global: { mocks: { t: globalThis.t } },
+		})
 		await flushPromises()
 
 		expect(wrapper.find('tbody td').text()).toBe('Whole instance')

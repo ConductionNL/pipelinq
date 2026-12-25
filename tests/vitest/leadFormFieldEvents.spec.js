@@ -59,7 +59,16 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 vi.mock('@nextcloud/vue', () => {
 	const field = (name) => ({
 		name,
-		props: ['label', 'modelValue', 'reduce', 'ariaLabelCombobox', 'placeholder', 'disabled', 'helperText', 'error'],
+		props: [
+			'label',
+			'modelValue',
+			'reduce',
+			'ariaLabelCombobox',
+			'placeholder',
+			'disabled',
+			'helperText',
+			'error',
+		],
 		emits: ['update:modelValue'],
 		render() {
 			return h('label', { 'data-label': this.label || this.ariaLabelCombobox })
@@ -85,7 +94,13 @@ globalThis.n = (_app, s) => s
 const { default: LeadForm } = await import('../../src/views/leads/LeadForm.vue')
 
 const pipelines = [
-	{ id: 'p-lead', title: 'Sales', isDefault: true, entityType: 'lead', stages: [{ name: 'New', order: 1 }] },
+	{
+		id: 'p-lead',
+		title: 'Sales',
+		isDefault: true,
+		entityType: 'lead',
+		stages: [{ name: 'New', order: 1 }],
+	},
 ]
 
 async function mountForm(props = {}) {
@@ -107,10 +122,23 @@ function byLabel(wrapper, name, label) {
 describe('LeadForm field events', () => {
 	it('writes each text field into its own form key', async () => {
 		const wrapper = await mountForm()
-		byLabel(wrapper, 'NcTextField', 'Title').vm.$emit('update:modelValue', 'Ovens')
-		byLabel(wrapper, 'NcTextField', 'Description').vm.$emit('update:modelValue', 'Six ovens')
-		byLabel(wrapper, 'NcTextField', 'Category').vm.$emit('update:modelValue', 'Kitchens')
-		expect(wrapper.vm.form).toMatchObject({ title: 'Ovens', description: 'Six ovens', category: 'Kitchens' })
+		byLabel(wrapper, 'NcTextField', 'Title').vm.$emit(
+			'update:modelValue',
+			'Ovens',
+		)
+		byLabel(wrapper, 'NcTextField', 'Description').vm.$emit(
+			'update:modelValue',
+			'Six ovens',
+		)
+		byLabel(wrapper, 'NcTextField', 'Category').vm.$emit(
+			'update:modelValue',
+			'Kitchens',
+		)
+		expect(wrapper.vm.form).toMatchObject({
+			title: 'Ovens',
+			description: 'Six ovens',
+			category: 'Kitchens',
+		})
 	})
 
 	it('reads the value as a number, empty as none, and shows it as text', async () => {
@@ -131,28 +159,53 @@ describe('LeadForm field events', () => {
 
 	it('normalises the currency as it is typed', async () => {
 		const wrapper = await mountForm()
-		byLabel(wrapper, 'NcTextField', 'Currency').vm.$emit('update:modelValue', ' usd ')
+		byLabel(wrapper, 'NcTextField', 'Currency').vm.$emit(
+			'update:modelValue',
+			' usd ',
+		)
 		expect(wrapper.vm.form.currency).toBe('USD')
 	})
 
 	it('reduces the source, priority and pipeline options to their ids', async () => {
 		const wrapper = await mountForm()
-		expect(byLabel(wrapper, 'NcSelect', 'Source').props('reduce')({ id: 'web', label: 'Web' })).toBe('web')
-		expect(byLabel(wrapper, 'NcSelect', 'Priority').props('reduce')({ value: 'high', label: 'High' })).toBe('high')
-		expect(byLabel(wrapper, 'NcSelect', 'Pipeline').props('reduce')({ value: 'p-lead', label: 'Sales' })).toBe('p-lead')
+		expect(
+			byLabel(wrapper, 'NcSelect', 'Source').props('reduce')({
+				id: 'web',
+				label: 'Web',
+			}),
+		).toBe('web')
+		expect(
+			byLabel(wrapper, 'NcSelect', 'Priority').props('reduce')({
+				value: 'high',
+				label: 'High',
+			}),
+		).toBe('high')
+		expect(
+			byLabel(wrapper, 'NcSelect', 'Pipeline').props('reduce')({
+				value: 'p-lead',
+				label: 'Sales',
+			}),
+		).toBe('p-lead')
 	})
 
 	it('writes the date picker and the labels back into the form', async () => {
 		const wrapper = await mountForm()
-		byLabel(wrapper, 'NcDateTimePickerNative', 'Expected close date').vm.$emit('update:modelValue', new Date(2026, 11, 1))
+		byLabel(wrapper, 'NcDateTimePickerNative', 'Expected close date').vm.$emit(
+			'update:modelValue',
+			new Date(2026, 11, 1),
+		)
 		expect(wrapper.vm.form.expectedCloseDate).toBe('2026-12-01')
-		wrapper.findComponent({ name: 'LabelSelect' }).vm.$emit('update:modelValue', ['hot'])
+		wrapper
+			.findComponent({ name: 'LabelSelect' })
+			.vm.$emit('update:modelValue', ['hot'])
 		expect(wrapper.vm.form.labels).toEqual(['hot'])
 	})
 
 	it('stores a cleared contact as none', async () => {
 		const wrapper = await mountForm()
-		const contact = wrapper.findAllComponents({ name: 'CnResourceSelect' }).find((c) => c.props('schema') === 'contact')
+		const contact = wrapper
+			.findAllComponents({ name: 'CnResourceSelect' })
+			.find((c) => c.props('schema') === 'contact')
 		contact.vm.$emit('update:modelValue', 'k1')
 		expect(wrapper.vm.form.contact).toBe('k1')
 		contact.vm.$emit('update:modelValue', '')
@@ -171,10 +224,42 @@ describe('LeadForm field events', () => {
 		expect(wrapper.find('.field-error').text()).toBe('Pipeline is required')
 	})
 
+	it('writes the chosen stage back into the form', async () => {
+		const wrapper = await mountForm()
+		byLabel(wrapper, 'NcSelect', 'Stage').vm.$emit('update:modelValue', 'Won')
+		expect(wrapper.vm.form.stage).toBe('Won')
+	})
+
+	it('settles the party pickers from the create dialogs', async () => {
+		const wrapper = await mountForm()
+		const client = wrapper.vm.createClient('Acme')
+		await wrapper.vm.$nextTick()
+		wrapper
+			.findComponent({ name: 'ClientCreateDialog' })
+			.vm.$emit('created', 'c-1', { name: 'Acme' })
+		await expect(client).resolves.toEqual({ name: 'Acme', id: 'c-1' })
+		const contact = wrapper.vm.createContact('Jan')
+		await wrapper.vm.$nextTick()
+		wrapper.findComponent({ name: 'ContactCreateDialog' }).vm.$emit('close')
+		await expect(contact).resolves.toBe(null)
+		await wrapper.vm.$nextTick()
+		expect(wrapper.findComponent({ name: 'ContactCreateDialog' }).exists()).toBe(
+			false,
+		)
+	})
+
 	it('labels the save button by whether the lead exists', async () => {
 		const created = await mountForm()
-		expect(created.findAll('button').map((b) => b.text())).toEqual(['Cancel', 'Create'])
-		const edited = await mountForm({ lead: { id: 'l1', title: 'Ovens', pipeline: 'p-lead' } })
-		expect(edited.findAll('button').map((b) => b.text())).toEqual(['Cancel', 'Save'])
+		expect(created.findAll('button').map((b) => b.text())).toEqual([
+			'Cancel',
+			'Create',
+		])
+		const edited = await mountForm({
+			lead: { id: 'l1', title: 'Ovens', pipeline: 'p-lead' },
+		})
+		expect(edited.findAll('button').map((b) => b.text())).toEqual([
+			'Cancel',
+			'Save',
+		])
 	})
 })

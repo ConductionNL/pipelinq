@@ -65,8 +65,9 @@ test('a lead is saved with a title and no client', async ({ page }) => {
 		// The store posts to OpenRegister's versioned path (/api/v1/objects/);
 		// the unversioned one is deprecated.
 		(response) =>
-			/\/apps\/openregister\/api\/(v1\/)?objects\/pipelinq\/lead$/.test(new URL(response.url()).pathname)
-			&& response.request().method() === 'POST',
+			/\/apps\/openregister\/api\/(v1\/)?objects\/pipelinq\/lead$/.test(
+				new URL(response.url()).pathname,
+			) && response.request().method() === 'POST',
 		{ timeout: 20000 },
 	)
 	await save.click()

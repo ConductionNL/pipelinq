@@ -34,7 +34,7 @@
 				"loadAction": "load-demo-data",
 				"required": false,
 				"title": "Load example data?",
-				"body": "Example data fills the lists, dashboards and the client view, so you see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install. Every example record is marked [Demo], and `occ pipelinq:demo:seed --remove` takes it away again."
+				"body": "Example data fills the lists, dashboards and the client view, so you see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install. Every example record is marked [Demo], and `occ pipelinq:demo:seed --remove` takes it away again."
 			},
 			{
 				"id": "currency",
@@ -1585,6 +1585,36 @@
 						}
 					},
 					{
+						"id": "quotes-awaiting",
+						"type": "stat",
+						"title": "Quotes awaiting response",
+						"content": {
+							"label": "Quotes awaiting response",
+							"variant": "warning",
+							"route": {
+								"name": "Quotes"
+							},
+							"format": {
+								"style": "number",
+								"decimals": 0
+							},
+							"source": {
+								"register": "pipelinq",
+								"schema": "salesQuote",
+								"metric": "count",
+								"filter": {
+									"status": "sent",
+									"expiresAt": {
+										"gte": "@today",
+										"lte": "@today+7d"
+									}
+								}
+							},
+							"layout": "stacked",
+							"caption": "sent quotes that expire within 7 days"
+						}
+					},
+					{
 						"id": "lead-conversion",
 						"type": "stat",
 						"title": "Lead conversion",
@@ -2071,6 +2101,16 @@
 						"gridWidth": 6,
 						"gridHeight": 5,
 						"sizeToContent": true
+					},
+					{
+						"id": "21",
+						"widgetId": "quotes-awaiting",
+						"gridX": 6,
+						"gridY": 23,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": false,
+						"sizeToContent": true
 					}
 				],
 				"gridFloat": false,
@@ -2171,7 +2211,7 @@
 				],
 				"columns": [
 					"name",
-					"type",
+					{ "key": "type", "width": "150px", "_note": "The kind of party as a pill (Organisatie, Persoon): wide enough that the pill never breaks letter by letter (conduction/Shell, pixel round 1)." },
 					"industry",
 					"email",
 					"phone",
@@ -2186,7 +2226,13 @@
 							"where": {
 								"client": "@self.id",
 								"status": {
-									"ne": "closed"
+									"notIn": [
+										"resolved",
+										"completed",
+										"rejected",
+										"converted",
+										"closed"
+									]
 								}
 							}
 						},
@@ -2385,6 +2431,26 @@
 							"field": "@self.frozen",
 							"op": "notEmpty"
 						}
+					},
+					{
+						"id": "export-vcard",
+						"label": "Export as vCard",
+						"icon": "AccountBoxOutline",
+						"type": "api-call",
+						"method": "GET",
+						"url": "/apps/pipelinq/api/clients/@objectId/vcard",
+						"download": true,
+						"filename": "client.vcf",
+						"errorMessage": "Could not export this client."
+					},
+					{
+						"id": "delete-client",
+						"label": "Delete",
+						"icon": "TrashCanOutline",
+						"type": "open-modal",
+						"target": "DeleteClientDialog",
+						"props": { "clientId": "@objectId" },
+						"visibleWhen": { "field": "@self.frozen", "op": "empty" }
 					}
 				],
 				"quickActions": ["log-contact", "new-request"],
@@ -2534,6 +2600,36 @@
 						}
 					},
 					{
+						"id": "client-summary-open-lead-count",
+						"type": "stat",
+						"content": {
+							"label": "Open lead count",
+							"icon": "TrendingUp",
+							"format": { "style": "number", "decimals": 0 },
+							"source": { "register": "pipelinq", "schema": "lead", "metric": "count", "filter": { "client": "@objectId", "status": "open" } }
+						}
+					},
+					{
+						"id": "client-summary-won-leads",
+						"type": "stat",
+						"content": {
+							"label": "Won leads",
+							"icon": "TrophyOutline",
+							"format": { "style": "currency", "currency": "EUR", "decimals": 0 },
+							"source": { "register": "pipelinq", "schema": "lead", "metric": "sum", "field": "value", "filter": { "client": "@objectId", "status": "won" } }
+						}
+					},
+					{
+						"id": "client-summary-won-lead-count",
+						"type": "stat",
+						"content": {
+							"label": "Won lead count",
+							"icon": "TrophyOutline",
+							"format": { "style": "number", "decimals": 0 },
+							"source": { "register": "pipelinq", "schema": "lead", "metric": "count", "filter": { "client": "@objectId", "status": "won" } }
+						}
+					},
+					{
 						"id": "client-summary-last-activity",
 						"type": "stat",
 						"content": {
@@ -2589,6 +2685,10 @@
 							],
 							"limit": 50,
 							"rowRoute": "ContactDetail",
+							"_rowActionsNote": "client-portal-account (REQ-CPA-002): Create portal account per contact, drawn only when the client names a portal (client.portal) that portaliq answers open to this clerk; the dialog shows the account state and sends the invitation again.",
+							"rowActions": [
+								{ "label": "Create portal account", "icon": "AccountKey", "type": "open-modal", "target": "PortalAccountDialog", "gate": "portal-account", "props": { "contactId": "@row.id", "email": "@row.email", "clientId": "@row.client" } }
+							],
 							"allowCreate": true,
 							"addLabel": "Add contact person",
 							"emptyText": "No contact persons yet. Add one to get started."
@@ -2633,6 +2733,64 @@
 							"allowCreate": true,
 							"addLabel": "New request",
 							"emptyText": "No open requests yet. Add one to get started."
+						}
+					},
+					{
+						"id": "client-quotes",
+						"type": "object-list",
+						"title": "Quotes",
+						"icon": "FileDocumentEditOutline",
+						"_note": "product-catalog-quoting client-quote-history: every quote made for this client, with its number, the lead it was made on, its status and total. Its own tab, because an organisation has no Sales tab and B2B quotes go to organisations.",
+						"content": {
+							"register": "pipelinq",
+							"schema": "salesQuote",
+							"extend": ["lead"],
+							"filter": {
+								"client": "@objectId"
+							},
+							"sort": {
+								"field": "updatedAt",
+								"dir": "desc"
+							},
+							"columns": [
+								{
+									"key": "number",
+									"label": "Number"
+								},
+								{
+									"key": "lead.title",
+									"label": "Lead"
+								},
+								{
+									"key": "status",
+									"label": "Status",
+									"enum": ["draft", "sent", "accepted", "rejected", "expired", "ordered"],
+									"enumLabels": { "draft": "Draft", "sent": "Sent", "accepted": "Accepted", "rejected": "Rejected", "expired": "Expired", "ordered": "Ordered" },
+									"widget": "badge",
+									"widgetProps": {
+										"colorMap": {
+											"draft": "default",
+											"sent": "info",
+											"accepted": "success",
+											"rejected": "error",
+											"expired": "warning",
+											"ordered": "teal"
+										}
+									}
+								},
+								{
+									"key": "total",
+									"label": "Total",
+									"format": {
+										"style": "currency",
+										"currency": "@config.currency"
+									}
+								}
+							],
+							"allowCreate": false,
+							"limit": 25,
+							"rowRoute": "QuoteDetail",
+							"emptyText": "No quotes for this client yet."
 						}
 					},
 					{
@@ -3973,6 +4131,12 @@
 									}
 								},
 								{
+									"id": "client-quotes-tab",
+									"widgetId": "client-quotes",
+									"label": "Quotes",
+									"countFrom": "widget"
+								},
+								{
 									"widgetId": "client-files",
 									"label": "Documents"
 								},
@@ -4001,7 +4165,10 @@
 					{ "widgetId": "client-summary-sla-breached", "span": 2 },
 					{ "widgetId": "client-summary-sla-at-risk", "span": 2 },
 					{ "widgetId": "client-summary-open-leads", "span": 2 },
-					{ "widgetId": "client-summary-last-activity", "span": 2 }
+					{ "widgetId": "client-summary-last-activity", "span": 2 },
+					{ "widgetId": "client-summary-open-lead-count", "span": 4 },
+					{ "widgetId": "client-summary-won-leads", "span": 4 },
+					{ "widgetId": "client-summary-won-lead-count", "span": 4 }
 				],
 				"layout": [
 					{
@@ -4672,7 +4839,13 @@
 						"filter": {
 							"client": "@objectId",
 							"status": {
-								"ne": "closed"
+								"notIn": [
+									"resolved",
+									"completed",
+									"rejected",
+									"converted",
+									"closed"
+								]
 							}
 						}
 					},
@@ -4682,7 +4855,17 @@
 					},
 					"variant": "purple"
 				},
-				"headerMeta": "{address}",
+				"headerMeta": "Client since {@self.created|date} · {address}",
+				"_headerMetaWhenNote": "Board conduction/PqCustomer reads 'Klant sinds maart 2024': the date the organisation became a client (customerSince, register.d/21-client-since.json), not the day its record was made. A client without that date keeps the record's creation date.",
+				"headerMetaWhen": [
+					{
+						"when": {
+							"field": "customerSince",
+							"op": "notEmpty"
+						},
+						"text": "Client since {customerSince|longdate:year} · {address}"
+					}
+				],
 				"_headerFieldsNote": "clients-preferred-name: the name a person asks to be called by sits under the full name. An empty value shows no chip, so an organisation and a person without one show nothing.",
 				"headerFields": [
 					"preferredName"
@@ -4696,6 +4879,9 @@
 			"title": "Questions and reports",
 			"_note": "Unified ticket workspace (unify-ticket-supertype). One index over the ticket schema replacing the former Requests/Complaints/Contactmomenten pages; a ticketType quickFilter tab strip narrows to each subtype. Type-specific columns (complaintCategory, outcome) are omitted from the shared table — they surface on the detail page.",
 			"config": {
+				"_deleteNote": "Tickets carry x-openregister-archival (unify-ticket-supertype), so OpenRegister refuses every hand delete (SCHEMA_ARCHIVAL_IMMUTABLE) and a ticket leaves only through its retention term. The list offers no Delete, single or mass (request-management: A request is not deleted by hand).",
+				"showDeleteAction": false,
+				"showMassDelete": false,
 				"_paginationNote": "Boards PqTickets and PqContactMoments draw eight rows a page (\"8 van 46\", \"8 van 21\"), with the pager under them.",
 				"pagination": {
 					"limit": 8
@@ -5205,6 +5391,46 @@
 						}
 					},
 					{
+						"id": "ticket-tasks",
+						"type": "object-list",
+						"title": "Tasks",
+						"icon": "ClipboardCheckOutline",
+						"_note": "callback-management Create callback linked to client and request: a callback or follow-up planned from a request is linked to it (the list's filter seeds requestId) and to the request's client (createDefaults), so the agent only adds subject, assignee, priority and deadline.",
+						"content": {
+							"register": "pipelinq",
+							"schema": "crmTask",
+							"filter": {
+								"requestId": "@objectId"
+							},
+							"createDefaults": {
+								"type": "callbackRequest",
+								"clientId": "@object.client"
+							},
+							"sort": {
+								"field": "deadline",
+								"dir": "asc"
+							},
+							"columns": [
+								{
+									"key": "subject",
+									"label": "Task"
+								},
+								{
+									"key": "status",
+									"label": "Status"
+								},
+								{
+									"key": "deadline",
+									"label": "Due"
+								}
+							],
+							"allowCreate": true,
+							"limit": 25,
+							"rowRoute": "TaskDetail",
+							"emptyText": "No callbacks or follow-ups yet. Add one to plan the next step on this request."
+						}
+					},
+					{
 						"id": "ticket-related-all",
 						"type": "related",
 						"title": "Related",
@@ -5470,6 +5696,11 @@
 									"countFrom": "widget"
 								},
 								{
+									"widgetId": "ticket-tasks",
+									"label": "Tasks",
+									"countFrom": "widget"
+								},
+								{
 									"widgetId": "ticket-related-all",
 									"label": "Related"
 								},
@@ -5544,7 +5775,7 @@
 						"sizeToContent": true
 					}
 				],
-				"_bodyWidgetsNote": "Woo citizen journey J4 (questions-about-a-citizen-dossier): DossierSnapshotSection shows the dossier a resident asked about, before the body; CustomerReplySection is the answer control (customerMessage, the resident's replies) and WooConversionSection converts a question into a dossiq Woo request, after the data. Each renders nothing when it does not apply. Suggested colleagues (pipelinq#2039): RoutingSuggestionSection mounts RoutingSuggestionPanel for this ticket and writes the chosen colleague into its assignee. The panel was built but mounted by nothing, so the skill, availability and workload ranking was reachable only by calling the API by hand.",
+				"_bodyWidgetsNote": "Woo citizen journey J4 (questions-about-a-citizen-dossier): DossierSnapshotSection shows the dossier a resident asked about, before the body; CustomerReplySection is the answer control (customerMessage, the resident's replies) and QuestionConversionSection converts a question into a dossiq Woo request, after the data. Each renders nothing when it does not apply. Suggested colleagues (pipelinq#2039): RoutingSuggestionSection mounts RoutingSuggestionPanel for this ticket and writes the chosen colleague into its assignee. The panel was built but mounted by nothing, so the skill, availability and workload ranking was reachable only by calling the API by hand.",
 				"bodyWidgets": [
 					{
 						"id": "dossier-snapshot",
@@ -5566,7 +5797,7 @@
 					},
 					{
 						"id": "woo-conversion",
-						"component": "WooConversionSection",
+						"component": "QuestionConversionSection",
 						"title": "Woo request",
 						"placement": "after-data",
 						"props": {
@@ -5627,6 +5858,11 @@
 				],
 				"pagination": { "limit": 5 },
 				"createOverride": "createContactContactAware",
+				"_headerButtonsNote": "Board PqContacten draws Downloaden and the primary Nieuw contact beside the title (live-pipelinq-1, 30 Nov 2026: the create action sat in the toolbar as 'Add Contact'). The board's 'Importeren uit Nextcloud Contacten' button and its count line are not built yet.",
+				"headerButtons": [
+					{ "action": "export", "label": "Download", "icon": "Download" },
+					{ "action": "add", "variant": "primary", "icon": "Plus", "label": "New contact" }
+				],
 				"_headerActionsNote": "Paste or scan (clients-contact-capture REQ-CCC-001/002): pasted text or a business card photo becomes proposed fields, and Use these fields opens ContactCreateDialog prefilled; it saves through the same contact-first create as Add. Nothing is saved before Save.",
 				"headerActions": [
 					{
@@ -6640,7 +6876,7 @@
 						"title": "Stages",
 						"showTitle": false,
 						"icon": "ChevronDoubleRight",
-						"_note": "The board's stage strip at the top of the Overview tab: the stages of the lead's own pipeline, read from the pipeline record, with the current one from `stage`. A side exit (`offPath`, the lost stage) is left off unless the lead is in it: board PqLead's strip ends at Gewonnen.",
+						"_note": "The board's stage strip at the top of the Overview tab: the stages of the lead's own pipeline, read from the pipeline record, with the current one from `stage`. A side exit (`offPath`, the lost stage) is left off unless the lead is in it: board PqLead's strip ends at Gewonnen. A click writes `stage` (`transition.kind: field`); the lead's lifecycle is on `status`, whose moves never match a stage name, so the lifecycle kind left every stage disabled. LeadStageStatusListener sets `status` from the stage landed on: won, lost, or open again (lead-management 33-36).",
 						"content": {
 							"currentField": "stage",
 							"stagesEndpoint": {
@@ -6653,7 +6889,7 @@
 								"offPathField": "offPath"
 							},
 							"transition": {
-								"kind": "lifecycle"
+								"kind": "field"
 							},
 							"variant": "bars"
 						}
@@ -6804,10 +7040,19 @@
 							],
 							"tableFrame": true,
 							"allowEdit": true,
+							"editable": true,
 							"limit": 25,
 							"emptyText": "No products quoted on this deal yet. Add a line to build the quote.",
 							"addLabel": "Add product",
 							"addVariant": "tonal",
+							"totals": [
+								{
+									"label": "Total",
+									"path": "value",
+									"format": "currency",
+									"emphasis": true
+								}
+							],
 							"footerNote": "The value of the lead follows the line totals. Change a line and the value changes with it.",
 							"rowTitle": "text",
 							"filterable": true,
@@ -6835,8 +7080,23 @@
 									"label": "Title"
 								},
 								{
+									"key": "version",
+									"label": "Version"
+								},
+								{
 									"key": "status",
-									"label": "Status"
+									"label": "Status",
+									"widget": "badge",
+									"widgetProps": {
+										"colorMap": {
+											"draft": "default",
+											"sent": "info",
+											"accepted": "success",
+											"rejected": "error",
+											"expired": "warning",
+											"ordered": "teal"
+										}
+									}
 								},
 								{
 									"key": "total",
@@ -7200,6 +7460,15 @@
 						}
 					},
 					{
+						"id": "side-forecast",
+						"type": "LeadForecastTab",
+						"title": "Forecast category",
+						"icon": "ChartLine",
+						"content": {
+							"title": "Forecast category"
+						}
+					},
+					{
 						"id": "side-next-step",
 						"type": "record-list",
 						"title": "Next step",
@@ -7283,6 +7552,7 @@
 					"side-assignment",
 					"side-suggested",
 					"side-win-chance",
+					"side-forecast",
 					"side-next-step",
 					"side-related"
 				],
@@ -7418,15 +7688,10 @@
 					},
 					{
 						"id": "close-lost",
-						"type": "api-call",
+						"type": "transition",
 						"label": "Close as lost",
 						"icon": "CloseCircleOutline",
-						"method": "POST",
-						"url": "/apps/openregister/api/objects/@objectId/transition",
-						"payload": {
-							"action": "lose"
-						},
-						"confirm": true,
+						"transition": "lose",
 						"successMessage": "Lead closed as lost.",
 						"visibleWhen": {
 							"field": "status",
@@ -7572,9 +7837,73 @@
 							"field": "@self.frozen",
 							"op": "notEmpty"
 						}
+					},
+					{
+						"id": "reopen",
+						"type": "api-call",
+						"label": "Reopen",
+						"icon": "Restore",
+						"method": "POST",
+						"url": "/apps/openregister/api/objects/@objectId/transition",
+						"payload": {
+							"action": "reopen"
+						},
+						"confirm": true,
+						"confirmTitle": "Reopen this lead?",
+						"confirmMessage": "The lead is open again and counts in the open pipeline.",
+						"successMessage": "Lead reopened.",
+						"errorMessage": "Could not reopen this lead.",
+						"visibleWhen": {
+							"field": "status",
+							"op": "in",
+							"value": [
+								"won",
+								"lost"
+							]
+						}
+					},
+					{
+						"id": "delete-lead",
+						"type": "api-call",
+						"label": "Delete",
+						"icon": "TrashCanOutline",
+						"method": "DELETE",
+						"url": "/apps/openregister/api/objects/pipelinq/lead/@objectId",
+						"confirm": true,
+						"confirmTitle": "Delete this lead?",
+						"confirmMessage": "The lead is deleted. This cannot be undone here.",
+						"confirmLabel": "Delete",
+						"successMessage": "Lead deleted.",
+						"errorMessage": "Could not delete this lead.",
+						"onSuccessRoute": "Leads",
+						"visibleWhen": {
+							"field": "status",
+							"op": "neq",
+							"value": "won"
+						}
+					},
+					{
+						"id": "delete-won-lead",
+						"type": "api-call",
+						"label": "Delete",
+						"icon": "TrashCanOutline",
+						"method": "DELETE",
+						"url": "/apps/openregister/api/objects/pipelinq/lead/@objectId",
+						"confirm": true,
+						"confirmTitle": "Delete this lead?",
+						"confirmMessage": "This lead is marked as Won. Are you sure you want to delete it?",
+						"confirmLabel": "Delete",
+						"successMessage": "Lead deleted.",
+						"errorMessage": "Could not delete this lead.",
+						"onSuccessRoute": "Leads",
+						"visibleWhen": {
+							"field": "status",
+							"op": "eq",
+							"value": "won"
+						}
 					}
 				],
-				"_quickActionsNote": "Board PqLead (design-system main, 7 Dec): Log contact, Close as won and Close as lost on the header, then Edit and More; Send reminder, Record acceptance, Log a visit and the rest under More; primaryActionByStage is unchanged.",
+				"_quickActionsNote": "Board PqLead (design-system main, 7 Dec): Log contact, Close as won and Close as lost on the header, then Edit and More; Send reminder, Record acceptance, Log a visit and the rest under More; primaryActionByStage is unchanged. Under More too: Reopen on a won or lost lead (lead-management 35, the lifecycle reopen) and Delete (lead-management 6), which on a won lead warns that it is won; both stay out of quickActions, which the page caps at three before visibleWhen.",
 				"quickActions": [
 					"log-contact",
 					"close-won",
@@ -7915,6 +8244,17 @@
 					{ "key": "status", "label": "Status", "formatter": "enumLabel", "widget": "badge", "widgetProps": { "colorMap": { "open": "primary", "in_progress": "purple", "completed": "success", "expired": "error" } } }
 				],
 				"footerNote": "A task that passes its deadline expires, and its handler and team lead are told.",
+				"_rowClassNote": "callback-management Task list card layout: an open or in-progress task past its deadline carries the board's red leading edge (cn-row--overdue), as DqTaken draws its overdue tasks.",
+				"rowClass": [
+					{
+						"when": [
+							{ "field": "deadline", "op": "lt", "value": "@now" },
+							{ "field": "status", "op": "neq", "value": "completed" },
+							{ "field": "status", "op": "neq", "value": "expired" }
+						],
+						"class": "cn-row--overdue"
+					}
+				],
 				"filterMenu": true,
 				"sidebar": {
 					"enabled": true,
@@ -7990,10 +8330,15 @@
 								"attempts": {
 									"label": "Callback Attempts"
 								},
+								"resultText": {
+									"hidden": false
+								},
 								"description": {
+									"hidden": false,
 									"gridColumn": 2
 								},
 								"contactMomentSummary": {
+									"hidden": false,
 									"gridColumn": 2
 								}
 							},
@@ -8013,6 +8358,48 @@
 								"description",
 								"contactMomentSummary"
 							]
+						}
+					},
+					{
+						"id": "task-callback-number",
+						"type": "banner",
+						"title": "Callback number",
+						"showTitle": false,
+						"_note": "callback-management View task detail / Create callback with phone number override: the number to call back stands out above the task, not only as a field in it.",
+						"visibleWhen": { "field": "callbackPhoneNumber", "op": "notEmpty" },
+						"content": {
+							"variant": "info",
+							"icon": "Phone",
+							"text": "Call back on {subject.callbackPhoneNumber}",
+							"visibleWhen": { "field": "callbackPhoneNumber", "op": "notEmpty" }
+						}
+					},
+					{
+						"id": "task-preferred-time",
+						"type": "banner",
+						"title": "Preferred time",
+						"showTitle": false,
+						"_note": "callback-management Create callback with preferred time slot / View task detail: the time the customer asked to be called stands out in a banner.",
+						"visibleWhen": { "field": "preferredTimeSlot", "op": "notEmpty" },
+						"content": {
+							"variant": "info",
+							"icon": "ClockOutline",
+							"text": "Preferred time to call: {subject.preferredTimeSlot}",
+							"visibleWhen": { "field": "preferredTimeSlot", "op": "notEmpty" }
+						}
+					},
+					{
+						"id": "task-attempts-limit",
+						"type": "banner",
+						"title": "Attempts",
+						"showTitle": false,
+						"_note": "callback-management Log unsuccessful callback attempt: after three attempts the page suggests closing the task. Shown while the task can still be finished.",
+						"visibleWhen": { "field": "status", "op": "in", "value": ["open", "in_progress"] },
+						"content": {
+							"variant": "warning",
+							"icon": "PhoneMissed",
+							"text": "Three attempts without an answer. Consider finishing this task with the result.",
+							"visibleWhen": { "field": "attempts.length", "op": "gte", "value": 3 }
 						}
 					},
 					{
@@ -8049,6 +8436,35 @@
 						}
 					},
 					{
+						"id": "task-attempts",
+						"type": "field-list",
+						"title": "Attempts",
+						"icon": "Phone",
+						"_note": "callback-management Task Detail View, View callback attempt history: the attempts logged with Log attempt (POST /api/callbacks/{id}/attempts), oldest first as they were logged, read-only. The tab names their number.",
+						"content": {
+							"field": "attempts",
+							"variant": "table",
+							"readOnly": true,
+							"columns": [
+								{
+									"header": "When",
+									"path": "timestamp",
+									"format": "date"
+								},
+								{
+									"header": "Result",
+									"path": "result",
+									"strong": true
+								},
+								{
+									"header": "Notes",
+									"path": "notes"
+								}
+							],
+							"emptyText": "No attempts logged yet."
+						}
+					},
+					{
 						"id": "task-files",
 						"type": "integration",
 						"integrationId": "files",
@@ -8073,11 +8489,19 @@
 							"tabs": [
 								{
 									"widgetIds": [
+										"task-callback-number",
+										"task-preferred-time",
+										"task-attempts-limit",
 										"task-data",
 										"task-finish",
 										"task-files"
 									],
 									"label": "Overview"
+								},
+								{
+									"widgetId": "task-attempts",
+									"label": "Attempts",
+									"countField": "attempts"
 								},
 								{
 									"widgetId": "task-history",
@@ -8193,6 +8617,32 @@
 							"op": "eq",
 							"value": "in_progress"
 						}
+					},
+					{
+						"id": "task-reassign-user",
+						"type": "open-form",
+						"label": "Reassign to a colleague",
+						"adminOnly": true,
+						"icon": "AccountArrowRight",
+						"endpoint": { "url": "/apps/pipelinq/api/callbacks/@objectId/reassign", "method": "POST" },
+						"formProperties": {
+							"assigneeUserId": { "type": "string", "format": "user", "title": "Colleague" }
+						},
+						"successMessage": "Task reassigned.",
+						"visibleWhen": { "field": "status", "op": "in", "value": ["open", "in_progress"] }
+					},
+					{
+						"id": "task-reassign-group",
+						"type": "open-form",
+						"label": "Back to a group",
+						"adminOnly": true,
+						"icon": "AccountGroup",
+						"endpoint": { "url": "/apps/pipelinq/api/callbacks/@objectId/reassign", "method": "POST" },
+						"formProperties": {
+							"assigneeGroupId": { "type": "string", "format": "nc-group", "title": "Group" }
+						},
+						"successMessage": "Task reassigned.",
+						"visibleWhen": { "field": "status", "op": "in", "value": ["open", "in_progress"] }
 					}
 				],
 				"quickActions": [
@@ -11397,6 +11847,9 @@
 			"title": "Queue",
 			"_note": "The one queue (retire-queue-concept). There is no queue RECORD any more: the queue is every open ticket nobody has picked up, so this page is an index over `ticket` with a base filter, not a schema of its own. `assignee: \"IS NULL\"` is the literal sentinel every OpenRegister condition builder matches by value. The suffix spelling `assignee_isnull=true` was dead when this page shipped and is fixed in openregister `isnull-filter-operator`; the sentinel is kept because it also works on instances that do not yet carry that change, and the two are two spellings of one predicate. `status_notIn` names the CLOSED half of the lifecycle rather than enumerating the open half, so a new open status is in the queue the day it is added instead of being silently missing from an `in` list. CORRECTION 2026-09-04: this note previously claimed OpenRegister has no not-in operator. That was wrong. `notIn` and `ne` both work on object fields, measured over HTTP. Assigning a ticket removes it from here and puts it on the assignee's My Work; All tickets still shows it either way. The ticketType tabs are the same strip the Tickets index uses, so the queue narrows to requests, complaints or contactmomenten without a second page. WHY THIS IS A PAGE AND NOT A `menu[].query` PRESET, which is what gate-68 (ADR-097 Decision 5) proposes for a second index over an already-indexed schema: a preset's values are constrained to string/number/boolean by the manifest schema, so the five-value `status_notIn` list cannot be expressed as one. A preset is also only a link: the target page's own facets sit in the same filter map and can widen it back to every ticket, where a base filter on the page cannot be cleared by the person reading it. gate-68 reports this pair informationally and never blocks.",
 			"config": {
+				"_deleteNote": "Tickets carry x-openregister-archival (unify-ticket-supertype), so OpenRegister refuses every hand delete (SCHEMA_ARCHIVAL_IMMUTABLE) and a ticket leaves only through its retention term. The list offers no Delete, single or mass (request-management: A request is not deleted by hand).",
+				"showDeleteAction": false,
+				"showMassDelete": false,
 				"_headNote": "Board PqQueue draws the page head: the title 'Wachtrij' (Queue) shown, without an icon, as on PqTickets.",
 				"showTitle": true,
 				"showTitleIcon": false,
@@ -11951,7 +12404,7 @@
 										"url": "/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope"
 									},
 									"valueField": "withinDeadline",
-									"emptyText": "–"
+									"emptyText": "-"
 								},
 								{
 									"label": "Average answer time",
@@ -11965,7 +12418,7 @@
 										"url": "/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope"
 									},
 									"valueField": "averageAnswerDays",
-									"emptyText": "–"
+									"emptyText": "-"
 								},
 								{
 									"label": "Converted to a case",

@@ -25,10 +25,13 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
+use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener;
 use OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage;
 use OCA\Pipelinq\Service\BerichtenboxService;
 use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -81,8 +84,12 @@ class BerichtenboxZaakStatusListenerDuckTypingTest extends TestCase {
 
 		$this->listener = new BerichtenboxZaakStatusListener(
 			appConfig: $this->config,
-			berichtenbox: $this->berichtenbox,
-			ticketService: $this->createMock(originalClassName: TicketService::class),
+			container: new FakeContainer(
+				services: [
+					BerichtenboxServiceInterface::class => $this->berichtenbox,
+					TicketServiceInterface::class => $this->createMock(originalClassName: TicketService::class),
+				]
+			),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end setUp()

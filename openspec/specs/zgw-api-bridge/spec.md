@@ -11,6 +11,7 @@ A REST bridge from pipelinq to the ZGW APIs (Zaken, Documenten, Besluiten, Catal
 The bridge MUST mint per-request JWTs following the VNG-API-Common authentication profile: HS256 signed, issued by clientId, with claims `client_id`, `iss=clientId`, `user_id`, `user_representation`, `iat`, and a leeway of at most 60 seconds vs. the receiving component's clock. Tokens MUST be re-minted per request (no caching) per the VNG profile, unless the endpoint advertises `Authorization: Bearer` reuse via a documented override on the ZgwEndpoint.
 
 #### Scenario: JWT minted with required claims
+@e2e exclude covered by ZgwApiClientTest::testMintJwtCarriesAllRequiredClaims (phpunit): the minted HS256 JWT carries client_id and iss pipelinq-zoetermeer, user_id, user_representation, an iat within 60s of now, and verifies with the configured secret only.
 
 - GIVEN `ZgwClient` "zgw-client-zoetermeer" with secret retrieved from the vault
 - WHEN the bridge issues GET /zaken/api/v1/zaken/3f9a-...-c1 against ZRC
@@ -75,12 +76,14 @@ The bridge MUST expose createBesluit and linkBesluitToZaak operations. Besluiten
 The bridge MUST consume the ZTC to resolve zaaktypen, statustypen, roltypen, resultaattypen and besluittypen by omschrijving + zaaktype-version, returning URLs that are then used in ZRC/BRC calls. The bridge MUST cache ZTC responses keyed by omschrijving + geldigheid window with a default TTL of 1 hour and MUST invalidate the cache when a NRC notification on the "catalogi" kanaal is received.
 
 #### Scenario: zaaktype URL resolved from omschrijving
+@e2e exclude covered by ZtcClientTest::testResolveZaaktypeCachesUrl (phpunit): resolveZaaktype('Evenementenvergunning') returns the ZTC zaaktype URL and a second call within the TTL is answered from the cache without another ZTC call.
 
 - GIVEN ZTC contains a published zaaktype with `omschrijving="Evenementenvergunning"` and currently-valid geldigheid
 - WHEN `bridge.resolveZaaktype("Evenementenvergunning")` is invoked
 - THEN GET /catalogi/api/v1/zaaktypen?omschrijving=Evenementenvergunning MUST return the zaaktype AND the URL MUST be cached for 1 hour AND subsequent resolveZaaktype calls within the TTL MUST NOT hit the ZTC
 
 #### Scenario: NRC catalogi notification invalidates cache
+@e2e exclude covered by NrcNotificationListenerTest::testCatalogiNotificationInvalidatesZtcCache (phpunit): a catalogi-kanaal notification invalidates the ZTC cache once; ZtcClientTest::testInvalidateCacheClearsBucket shows the next resolve re-fetches.
 
 - GIVEN a cached zaaktype URL for "Evenementenvergunning"
 - WHEN a NRC notification with `kanaal="catalogi"`, `resource="zaaktype"`, `actie="update"` arrives
@@ -107,12 +110,14 @@ The bridge MUST query the AC on startup and on a configurable refresh interval (
 The bridge MUST register an NrcAbonnement on first activation of a ZgwEndpoint and keep it in sync with the configured kanalen + filters. Inbound notifications POSTed to the callbackUrl MUST be authenticated via a Bearer token unique per abonnement, then dispatched to per-kanaal handlers that update the corresponding ZgwResourceMapping and trigger pipelinq workflows.
 
 #### Scenario: first activation registers abonnement
+@e2e exclude covered by NrcSubscriptionServiceCharacterisationTest::testRegistrationPostsAndStores (phpunit): registration POSTs /abonnement with callbackUrl, a Bearer secret and the kanalen, and saves the NrcAbonnement record.
 
 - GIVEN endpoint `zgw-ep-zoetermeer-openzaak` is configured with `kanalen=[zaken filtered by bronorganisatie=002564440, besluiten]`
 - WHEN the endpoint is set `actief=true`
 - THEN POST /api/v1/abonnement MUST be sent to the NRC AND the returned URL + the chosen callback bearer secret MUST be persisted on a new NrcAbonnement
 
 #### Scenario: inbound zaak.statusGewijzigd updates pipelinq Request
+@e2e exclude covered by NrcNotificationListenerTest::testStatusCreatedUpdatesRequestStatus (phpunit): a zaken/status/create notification for a mapped zaak GETs the status, resolves its statustype omschrijving and saves it as the linked Request's status.
 
 - GIVEN an NrcAbonnement is active AND a ZgwResourceMapping exists for zaak URL X linked to req-2026-evenement-zoetermeer-0456
 - WHEN POST /api/zgw/notificaties/inbox arrives with Bearer matching the abonnement secret AND body {kanaal: "zaken", hoofdObject: X, resource: "status", actie: "create", resourceUrl: <status-url>}
@@ -129,6 +134,7 @@ For a given gemeente, exactly one of (stuf-zkn-bg-adapter endpoint, zgw-api-brid
 - THEN `bridge.createZaak` MUST be invoked AND `adapter.creeerZaak` MUST NOT be invoked AND any inbound notifications from either backend MUST be merged into the same Request via the per-endpoint ZaaksysteemMapping/ZgwResourceMapping rows
 
 #### Scenario: misconfiguration with both write=on is rejected
+@e2e exclude covered by ZgwCoexistenceValidatorTest::testBothWritePathsActiveRaises (phpunit): a StUF and a ZGW endpoint both with write on for one gemeente raise DoubleWritePathException before any call; testTheRefusalIsExact pins the message.
 
 - GIVEN both endpoints for Zoetermeer are accidentally set to `write="on"`
 - WHEN the pipelinq routing service tries to register a new Request
@@ -155,12 +161,14 @@ The bridge MUST capture ETag/If-Match headers on read and use them on PATCH oper
 The bridge MUST register pipelinq Contact entities as rollen on the zaak using the appropriate roltype (typically "Initiator"). For natuurlijke personen the betrokkeneIdentificatie MUST carry inpBsn; for niet-natuurlijke personen the innNnpId (RSIN/KvK). The bridge MUST avoid duplicate rol creation by querying GET /rollen?zaak=<url>&betrokkeneType=natuurlijk_persoon before posting.
 
 #### Scenario: initiator rol created once
+@e2e exclude covered by ZrcClientLinkInitiatorGoldenTest::testScenario (phpunit): linkInitiator GETs /rollen for the zaak first and, without a match, POSTs one rol with the roltype, betrokkeneIdentificatie and roltoelichting.
 
 - GIVEN a Contact "Jeroen van der Velde" (BSN 123456789) linked to req-2026-evenement-zoetermeer-0456 AND the zaak just created AND roltype "Initiator" resolved from ZTC
 - WHEN `bridge.linkInitiator` is invoked
 - THEN GET /rollen?zaak=<url>&betrokkeneType=natuurlijk_persoon MUST be sent first; on empty results POST /rollen MUST include `betrokkeneType="natuurlijk_persoon"`, `betrokkeneIdentificatie={inpBsn: "123456789"}`, `roltype=<url>`, `roltoelichting="Aanvrager evenementenvergunning"`
 
 #### Scenario: idempotent re-link skips POST
+@e2e exclude covered by ZrcClientTest::testLinkInitiatorIdempotentSkipsPost (phpunit): with a rol for BSN 123456789 already on the zaak, linkInitiator makes only the GET and returns the existing rol URL.
 
 - GIVEN the same setup but a rol for BSN 123456789 already exists on the zaak
 - WHEN `bridge.linkInitiator` is invoked a second time

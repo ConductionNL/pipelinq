@@ -21,7 +21,9 @@ vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) =>
 		String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole),
 }))
-vi.mock('../../src/services/reportingCurrency.js', () => ({ reportingCurrency: () => 'EUR' }))
+vi.mock('../../src/services/reportingCurrency.js', () => ({
+	reportingCurrency: () => 'EUR',
+}))
 
 function stub(name, tag = 'div') {
 	return {
@@ -30,7 +32,11 @@ function stub(name, tag = 'div') {
 		props: ['name', 'description', 'type', 'disabled'],
 		emits: ['click'],
 		render() {
-			return h(tag, { 'data-stub': name, onClick: () => this.$emit('click') }, [this.$slots.icon?.(), this.$slots.default?.()])
+			return h(
+				tag,
+				{ 'data-stub': name, onClick: () => this.$emit('click') },
+				[this.$slots.icon?.(), this.$slots.default?.()],
+			)
 		},
 	}
 }
@@ -48,7 +54,8 @@ globalThis.t = (app, text, vars = {}) =>
 globalThis.t = (app, text, vars = {}) =>
 	String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
 
-const { default: ForecastSettings } = await import('../../src/components/admin/ForecastSettings.vue')
+const { default: ForecastSettings } =
+	await import('../../src/components/admin/ForecastSettings.vue')
 
 /**
  * Mount the section once the given configuration has loaded.
@@ -58,7 +65,9 @@ const { default: ForecastSettings } = await import('../../src/components/admin/F
  */
 async function loaded(stored) {
 	axiosMock.get.mockResolvedValueOnce({ data: stored })
-	const wrapper = mount(ForecastSettings, { global: { mocks: { t: globalThis.t } } })
+	const wrapper = mount(ForecastSettings, {
+		global: { mocks: { t: globalThis.t } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -72,7 +81,9 @@ async function loaded(stored) {
  * @return {Promise<void>}
  */
 async function press(wrapper, text, nth = 0) {
-	const buttons = wrapper.findAll('button').filter((button) => button.text() === text)
+	const buttons = wrapper
+		.findAll('button')
+		.filter((button) => button.text() === text)
 	await buttons[nth].trigger('click')
 	await flushPromises()
 }
@@ -132,7 +143,10 @@ describe('the forecast configuration form', () => {
 		await press(wrapper, 'Add a rate')
 		await wrapper.get('#forecast-rate-currency-1').setValue('usd')
 		await wrapper.get('#forecast-rate-value-1').setValue('0.9')
-		expect(wrapper.vm.rateRows).toEqual([{ currency: 'GBP', rate: '1.15' }, { currency: 'usd', rate: 0.9 }])
+		expect(wrapper.vm.rateRows).toEqual([
+			{ currency: 'GBP', rate: '1.15' },
+			{ currency: 'usd', rate: 0.9 },
+		])
 
 		// The first Remove belongs to the GBP row.
 		await press(wrapper, 'Remove', 0)
@@ -150,7 +164,9 @@ describe('the forecast configuration form', () => {
 		await wrapper.get('#forecast-override-rate-0').setValue('1.05')
 		await wrapper.get('#forecast-override-reason-0').setValue('contract')
 		await press(wrapper, 'Save')
-		expect(axiosMock.put.mock.calls[0][1].rate_overrides).toEqual({ CHF: { rate: 1.05, reason: 'contract' } })
+		expect(axiosMock.put.mock.calls[0][1].rate_overrides).toEqual({
+			CHF: { rate: 1.05, reason: 'contract' },
+		})
 
 		await press(wrapper, 'Remove', 0)
 		expect(wrapper.vm.overrideRows).toEqual([])
@@ -160,9 +176,11 @@ describe('the forecast configuration form', () => {
 
 	it('shows the loading icon in the save button while saving', async () => {
 		let finish
-		axiosMock.put.mockReturnValueOnce(new Promise((resolve) => {
-			finish = resolve
-		}))
+		axiosMock.put.mockReturnValueOnce(
+			new Promise((resolve) => {
+				finish = resolve
+			}),
+		)
 		const wrapper = await loaded({})
 
 		await press(wrapper, 'Save')

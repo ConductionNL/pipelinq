@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Service\ReceiptService
  * @uses   \OCA\Pipelinq\Service\ReceiptLayout
  * @uses   \OCA\Pipelinq\Service\ReceiptLines
+ * @uses   \OCA\Pipelinq\Service\Quote\QuoteDocumentData
  */
 final class ReceiptServiceTail2Test extends TestCase {
 
@@ -56,6 +57,8 @@ final class ReceiptServiceTail2Test extends TestCase {
 	 * Address and phone get their own centred header lines; a discount gets a negative row.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pos-receipt-engine/spec.md#scenario-template-accesses-company-metadata
 	 */
 	public function testAddressPhoneAndDiscountAreRendered(): void {
 		$text = $this->service(
@@ -116,4 +119,27 @@ final class ReceiptServiceTail2Test extends TestCase {
 		$this->assertStringContainsString($name, $out);
 		$this->assertStringEndsWith("\x1D\x56\x00", $out);
 	}//end testUntranscodableTextKeepsItsBytes()
+	/**
+	 * Every line item gets its own row with description, quantity and line total.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-receipt-engine/spec.md#scenario-template-accesses-line-items-loop
+	 */
+	public function testEveryLineItemGetsARowWithDescriptionQuantityAndTotal(): void {
+		$transaction = [
+			'total' => 23.5,
+			'lines' => [
+				['description' => 'Koffie', 'quantity' => 2, 'lineTotal' => 5.0],
+				['description' => 'Appeltaart', 'quantity' => 1, 'lineTotal' => 4.5],
+				['description' => 'Broodje', 'quantity' => 3.5, 'lineTotal' => 14.0],
+			],
+		];
+		$text = $this->service([])->renderText(transaction: $transaction, template: ['layoutWidth' => 42]);
+
+		$this->assertMatchesRegularExpression('/^Koffie x2\s+5,00$/m', $text);
+		$this->assertMatchesRegularExpression('/^Appeltaart x1\s+4,50$/m', $text);
+		$this->assertMatchesRegularExpression('/^Broodje x3\.5\s+14,00$/m', $text);
+		$this->assertSame(3, preg_match_all('/ x[0-9.]+\s+[0-9]+,[0-9]{2}$/m', $text));
+	}//end testEveryLineItemGetsARowWithDescriptionQuantityAndTotal()
 }//end class

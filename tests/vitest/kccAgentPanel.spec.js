@@ -14,7 +14,11 @@ import { generateUrl } from '@nextcloud/router'
 import { readFileSync } from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
-import { AGENT_PANEL_ROUTE, agentPanelUrl, focusedCallId } from '../../src/services/agentPanelLink.js'
+import {
+	AGENT_PANEL_ROUTE,
+	agentPanelUrl,
+	focusedCallId,
+} from '../../src/services/agentPanelLink.js'
 
 const BASE = { baseURL: 'https://cloud.example' }
 
@@ -25,13 +29,19 @@ const BASE = { baseURL: 'https://cloud.example' }
  * @return {string} The URL.
  */
 function consumerLink(callId) {
-	return generateUrl('/apps/pipelinq/kcc/agent-panel?callId={callId}', { callId }, BASE)
+	return generateUrl(
+		'/apps/pipelinq/kcc/agent-panel?callId={callId}',
+		{ callId },
+		BASE,
+	)
 }
 
 describe('the agent panel link', () => {
 	it('is a plain pipelinq page route', () => {
 		expect(AGENT_PANEL_ROUTE).toBe('/apps/pipelinq/kcc/agent-panel')
-		expect(agentPanelUrl(null, BASE)).toBe('https://cloud.example/index.php/apps/pipelinq/kcc/agent-panel')
+		expect(agentPanelUrl(null, BASE)).toBe(
+			'https://cloud.example/index.php/apps/pipelinq/kcc/agent-panel',
+		)
 	})
 
 	it('built by a consuming app opens the panel focused on that call', () => {
@@ -65,13 +75,24 @@ describe('the agent panel link', () => {
 	})
 
 	it('reaches the SPA through the page catch-all route', () => {
-		const routes = readFileSync(path.resolve(__dirname, '../../appinfo/routes.php'), 'utf8')
+		const routes = readFileSync(
+			path.resolve(__dirname, '../../appinfo/routes.php'),
+			'utf8',
+		)
 		expect(routes).toMatch(/'name' => 'dashboard#page', 'url' => '\/\{path\}'/)
 	})
 
 	it('is documented with the link a consuming app writes', () => {
-		const doc = readFileSync(path.resolve(__dirname, '../../docs/Integrations/kcc-agent-panel-link.md'), 'utf8')
-		expect(doc).toContain("generateUrl('/apps/pipelinq/kcc/agent-panel?callId={callId}', { callId })")
+		const doc = readFileSync(
+			path.resolve(
+				__dirname,
+				'../../docs/Integrations/kcc-agent-panel-link.md',
+			),
+			'utf8',
+		)
+		expect(doc).toContain(
+			"generateUrl('/apps/pipelinq/kcc/agent-panel?callId={callId}', { callId })",
+		)
 		expect(doc).toContain("generateUrl('/apps/pipelinq/kcc/agent-panel')")
 	})
 })

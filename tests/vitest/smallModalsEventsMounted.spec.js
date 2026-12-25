@@ -11,7 +11,7 @@
  * commit forms keep what is typed.
  *
  * @spec openspec/specs/pos/spec.md
- * @spec openspec/specs/cti/spec.md
+ * @spec openspec/specs/cti-screenpop-adapter/spec.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -19,7 +19,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
 	globalThis.t = (app, text, vars = {}) =>
-		String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
 	globalThis.n = (app, one, many, count) => (count === 1 ? one : many)
 	globalThis.OC = { requestToken: 'token' }
 })
@@ -30,21 +32,56 @@ const http = vi.hoisted(() => ({
 	put: vi.fn(async () => ({ data: {} })),
 }))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
-vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path, generateOcsUrl: (path) => '/ocs' + path }))
-vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn(), showWarning: vi.fn() }))
-vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn(), subscribe: vi.fn(), unsubscribe: vi.fn() }))
-vi.mock('@nextcloud/initial-state', () => ({ loadState: (app, key, fallback) => fallback }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (app, one, many, c) => (c === 1 ? one : many) }))
-vi.mock('../../src/services/receiptTemplates.js', () => ({ loadActiveReceiptTemplates: vi.fn(async () => []) }))
-vi.mock('../../src/services/exportApi.js', () => ({ exportApi: new Proxy({}, { get: () => vi.fn(async () => ({})) }) }))
-vi.mock('../../src/services/forecastApi.js', () => ({ createOverride: vi.fn(async () => ({})) }))
-vi.mock('../../src/services/mailingListApi.js', () => new Proxy({}, {
-	get: (target, key) => (key === 'then' ? undefined : vi.fn(async () => [])),
-	has: () => true,
+vi.mock('@nextcloud/router', () => ({
+	generateUrl: (path) => '/index.php' + path,
+	generateOcsUrl: (path) => '/ocs' + path,
 }))
+vi.mock('@nextcloud/dialogs', () => ({
+	showError: vi.fn(),
+	showSuccess: vi.fn(),
+	showWarning: vi.fn(),
+}))
+vi.mock('@nextcloud/event-bus', () => ({
+	emit: vi.fn(),
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
+vi.mock('@nextcloud/initial-state', () => ({
+	loadState: (app, key, fallback) => fallback,
+}))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text) => text,
+	translatePlural: (app, one, many, c) => (c === 1 ? one : many),
+}))
+vi.mock('../../src/services/receiptTemplates.js', () => ({
+	loadActiveReceiptTemplates: vi.fn(async () => []),
+}))
+vi.mock('../../src/services/exportApi.js', () => ({
+	exportApi: new Proxy({}, { get: () => vi.fn(async () => ({})) }),
+}))
+vi.mock('../../src/services/forecastApi.js', () => ({
+	createOverride: vi.fn(async () => ({})),
+}))
+vi.mock(
+	'../../src/services/mailingListApi.js',
+	() =>
+		new Proxy(
+			{},
+			{
+				get: (target, key) =>
+					key === 'then' ? undefined : vi.fn(async () => []),
+				has: () => true,
+			},
+		),
+)
 vi.mock('../../src/components/SavedReplyPicker.vue', async () => {
 	const { defineComponent, h } = await import('vue')
-	return { default: defineComponent({ name: 'SavedReplyPicker', render: () => h('div') }) }
+	return {
+		default: defineComponent({
+			name: 'SavedReplyPicker',
+			render: () => h('div'),
+		}),
+	}
 })
 
 /**
@@ -60,21 +97,34 @@ async function standIn(name) {
 	return defineComponent({
 		name,
 		inheritAttrs: false,
-		props: { reduce: { type: Function, default: null }, disabled: { type: Boolean, default: false } },
+		props: {
+			reduce: { type: Function, default: null },
+			disabled: { type: Boolean, default: false },
+		},
 		emits: ['click', 'closing', 'update:modelValue'],
 		methods: {
 			pick(value) {
-				this.$emit('update:modelValue', this.reduce ? this.reduce(value) : value)
+				this.$emit(
+					'update:modelValue',
+					this.reduce ? this.reduce(value) : value,
+				)
 			},
 		},
 		render() {
-			const attrs = { class: name, onClick: () => !this.disabled && this.$emit('click') }
+			const attrs = {
+				class: name,
+				onClick: () => !this.disabled && this.$emit('click'),
+			}
 			for (const [key, value] of Object.entries(this.$attrs)) {
 				if (typeof value === 'string') {
 					attrs[key] = value
 				}
 			}
-			return h('div', attrs, Object.values(this.$slots).map((slot) => slot()))
+			return h(
+				'div',
+				attrs,
+				Object.values(this.$slots).map((slot) => slot()),
+			)
 		},
 	})
 }
@@ -104,7 +154,10 @@ const modal = async (name) => (await import(`../../src/modals/${name}.vue`)).def
  * @return {Promise<object>} The wrapper.
  */
 async function open(name, props = {}) {
-	const wrapper = mount(await modal(name), { props, global: { mocks: { t: globalThis.t, n: globalThis.n } } })
+	const wrapper = mount(await modal(name), {
+		props,
+		global: { mocks: { t: globalThis.t, n: globalThis.n } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -117,7 +170,9 @@ async function open(name, props = {}) {
  * @return {object} The button wrapper.
  */
 function button(wrapper, text) {
-	return wrapper.findAllComponents({ name: 'NcButton' }).find((b) => b.text().includes(text))
+	return wrapper
+		.findAllComponents({ name: 'NcButton' })
+		.find((b) => b.text().includes(text))
 }
 
 const closers = [
@@ -134,22 +189,35 @@ const closers = [
 
 beforeEach(() => {
 	vi.clearAllMocks()
-	vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({}), text: async () => '' })))
+	vi.stubGlobal(
+		'fetch',
+		vi.fn(async () => ({
+			ok: true,
+			json: async () => ({}),
+			text: async () => '',
+		})),
+	)
 })
 
 describe('closing a modal', () => {
-	it.each(closers)('%s asks its parent to close when the dialog closes', async (name, props) => {
-		const wrapper = await open(name, props)
+	it.each(closers)(
+		'%s asks its parent to close when the dialog closes',
+		async (name, props) => {
+			const wrapper = await open(name, props)
 
-		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
+			wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 
-		expect(wrapper.emitted('close')).toHaveLength(1)
-	})
+			expect(wrapper.emitted('close')).toHaveLength(1)
+		},
+	)
 
 	it.each([
 		['EmailReceiptModal', { transactionId: 't-1' }],
 		['PrintReceiptModal', { transactionId: 't-1' }],
-		['KeywordTargetConfirmModal', { proposal: { keyword: 'aanbesteding', topPage: '/diensten' } }],
+		[
+			'KeywordTargetConfirmModal',
+			{ proposal: { keyword: 'aanbesteding', topPage: '/diensten' } },
+		],
 		['ScreenPopModal', { matches: [] }],
 	])('%s closes from Cancel', async (name, props) => {
 		const wrapper = await open(name, props)
@@ -163,7 +231,10 @@ describe('closing a modal', () => {
 describe('the screen pop', () => {
 	it('hands the chosen match and the new-contact request to the parent', async () => {
 		const match = { id: 'c-7', name: 'Jan Jansen', type: 'person' }
-		const wrapper = await open('ScreenPopModal', { matches: [match], e164: '+31612345678' })
+		const wrapper = await open('ScreenPopModal', {
+			matches: [match],
+			e164: '+31612345678',
+		})
 
 		button(wrapper, 'Select').trigger('click')
 		wrapper.find('[data-testid="screen-pop-new"]').trigger('click')
@@ -189,12 +260,16 @@ describe('the BRP purpose dialog', () => {
 
 describe('forms keep what is typed', () => {
 	it('the keyword target form keeps its status and page', async () => {
-		const wrapper = await open('KeywordTargetConfirmModal', { proposal: { keyword: 'aanbesteding', topPage: '/diensten' } })
+		const wrapper = await open('KeywordTargetConfirmModal', {
+			proposal: { keyword: 'aanbesteding', topPage: '/diensten' },
+		})
 		expect(wrapper.vm.targetPageRef).toBe('/diensten')
 		const status = wrapper.vm.statusOptions[wrapper.vm.statusOptions.length - 1]
 
 		wrapper.findAllComponents({ name: 'NcSelect' })[0].vm.pick(status)
-		const page = wrapper.findAllComponents({ name: 'NcTextField' }).find((f) => f.attributes('label') === 'Page that should win it')
+		const page = wrapper
+			.findAllComponents({ name: 'NcTextField' })
+			.find((f) => f.attributes('label') === 'Page that should win it')
 		page.vm.pick('/aanbestedingen')
 		await flushPromises()
 

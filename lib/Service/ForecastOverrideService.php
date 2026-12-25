@@ -91,6 +91,19 @@ class ForecastOverrideService {
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-01
 	 */
 	public function validatePayload(array $payload): ?string {
+		return ($this->identityRefusal(payload: $payload) ?? $this->choiceRefusal(payload: $payload) ?? $this->amountRefusal(payload: $payload));
+	}//end validatePayload()
+
+	/**
+	 * The refusal for a missing period or override owner, or null.
+	 *
+	 * @param array<string, mixed> $payload The request payload.
+	 *
+	 * @return string|null An error message, or null when valid.
+	 *
+	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-01
+	 */
+	private function identityRefusal(array $payload): ?string {
 		if (trim((string)($payload['period_id'] ?? '')) === '') {
 			return 'period_id is required.';
 		}
@@ -99,6 +112,19 @@ class ForecastOverrideService {
 			return 'override_owner_id is required.';
 		}
 
+		return null;
+	}//end identityRefusal()
+
+	/**
+	 * The refusal for an unknown level or category, or null.
+	 *
+	 * @param array<string, mixed> $payload The request payload.
+	 *
+	 * @return string|null An error message, or null when valid.
+	 *
+	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-01
+	 */
+	private function choiceRefusal(array $payload): ?string {
 		if (in_array((string)($payload['level'] ?? ''), ['rep', 'team', 'division'], true) === false) {
 			return 'A valid level (rep, team, division) is required.';
 		}
@@ -107,6 +133,19 @@ class ForecastOverrideService {
 			return 'A valid category (commit, best_case) is required.';
 		}
 
+		return null;
+	}//end choiceRefusal()
+
+	/**
+	 * The refusal for a negative or non-numeric amount or a too-short reason, or null.
+	 *
+	 * @param array<string, mixed> $payload The request payload.
+	 *
+	 * @return string|null An error message, or null when valid.
+	 *
+	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-01
+	 */
+	private function amountRefusal(array $payload): ?string {
 		$amount = $payload['override_amount'] ?? null;
 		if (is_numeric($amount) === false || (float)$amount < 0) {
 			return 'override_amount must be a non-negative number.';
@@ -117,7 +156,7 @@ class ForecastOverrideService {
 		}
 
 		return null;
-	}//end validatePayload()
+	}//end amountRefusal()
 
 	/**
 	 * Create and persist an override.

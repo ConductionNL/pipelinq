@@ -70,7 +70,11 @@ const ABSENT_ID = 'e2e-gate26-no-such-record'
  * @param page  The Playwright page.
  * @param hash  The manifest `route`, e.g. `/my-work`.
  */
-async function openSpaRoute(page: Page, route: string, landsOn: string = route): Promise<void> {
+async function openSpaRoute(
+	page: Page,
+	route: string,
+	landsOn: string = route,
+): Promise<void> {
 	const response = await page.goto(`/apps/pipelinq${route}`)
 	await assertAppShellServed(page, response)
 	// THE SURVIVING PATH IS THE PROOF THE ROUTE MATCHED. `routesFromManifest()`
@@ -149,13 +153,14 @@ test('PipelineBoard: /pipeline mounts src/views/pipeline/PipelineBoard.vue', asy
 	// mode' group with Board pressed. It renders without any pipeline record.
 	const viewMode = board.getByRole('group', { name: 'View mode' })
 	await expect(viewMode).toBeVisible()
-	await expect(viewMode.getByRole('button', { name: 'Board' })).toHaveAttribute('aria-pressed', 'true')
+	await expect(viewMode.getByRole('button', { name: 'Board' })).toHaveAttribute(
+		'aria-pressed',
+		'true',
+	)
 })
 
 // ── page `CashShifts` (declarative index), route `/pos/shifts` ──
-test('CashShifts: /pos/shifts mounts the cash drawer index', async ({
-	page,
-}) => {
+test('CashShifts: /pos/shifts mounts the cash drawer index', async ({ page }) => {
 	await openSpaRoute(page, '/pos/shifts')
 
 	const index = content(page).locator('[data-testid="cn-index-page"]').first()
@@ -186,9 +191,15 @@ test('PosRefundForm: /pos/refunds/new mounts src/views/pos/PosRefundForm.vue', a
 test('KassakoppelingAuditDetail: the old /kassakoppeling/audit/:id address opens the declarative entry page', async ({
 	page,
 }) => {
-	await openSpaRoute(page, `/kassakoppeling/audit/${ABSENT_ID}`, `/cash-register-audit/${ABSENT_ID}`)
+	await openSpaRoute(
+		page,
+		`/kassakoppeling/audit/${ABSENT_ID}`,
+		`/cash-register-audit/${ABSENT_ID}`,
+	)
 	// An absent entry: the endpoint answers 404 and the page shows its not-found state.
-	await expect(content(page).locator('[data-testid="cn-detail-page"]').first()).toBeVisible({ timeout: 15000 })
+	await expect(
+		content(page).locator('[data-testid="cn-detail-page"]').first(),
+	).toBeVisible({ timeout: 15000 })
 })
 
 // ── src/views/admin/PosCustomerSettings.vue — `/admin/pos-customer-link` ──────

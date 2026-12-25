@@ -13,7 +13,10 @@
 import * as records from './recordTemplateAdmin.js'
 
 /** The register and schema a request template belongs to. */
-export const REQUEST_TEMPLATE_SOURCE = Object.freeze({ register: 'pipelinq', schema: 'ticket' })
+export const REQUEST_TEMPLATE_SOURCE = Object.freeze({
+	register: 'pipelinq',
+	schema: 'ticket',
+})
 
 /** The priorities a ticket can have, in the schema's order. */
 export const REQUEST_PRIORITIES = Object.freeze(['low', 'normal', 'high', 'urgent'])
@@ -23,10 +26,18 @@ export const TITLE_MAX = 255
 
 /** The ticket fields a request template fills in, in the board's order, with their checks. */
 export const REQUEST_TEMPLATE_FIELDS = Object.freeze([
-	{ key: 'title', max: TITLE_MAX, tooLong: 'The title has at most 255 characters.' },
+	{
+		key: 'title',
+		max: TITLE_MAX,
+		tooLong: 'The title has at most 255 characters.',
+	},
 	{ key: 'description' },
 	{ key: 'category' },
-	{ key: 'priority', allowed: REQUEST_PRIORITIES, notAllowed: 'Choose a priority from the list.' },
+	{
+		key: 'priority',
+		allowed: REQUEST_PRIORITIES,
+		notAllowed: 'Choose a priority from the list.',
+	},
 	{ key: 'channel' },
 	{ key: 'pipeline' },
 ])
@@ -110,7 +121,9 @@ export async function fetchRequestTemplates() {
 	try {
 		// Loaded when New request opens, so the form's module needs no request token.
 		const { default: axios } = await import('@nextcloud/axios')
-		const { data } = await axios.get(records.templatesUrl(), { params: { ...REQUEST_TEMPLATE_SOURCE } })
+		const { data } = await axios.get(records.templatesUrl(), {
+			params: { ...REQUEST_TEMPLATE_SOURCE },
+		})
 		return requestTemplatesOf(data)
 	} catch {
 		return []
@@ -127,9 +140,13 @@ export async function fetchRequestTemplates() {
  * @spec openspec/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
  */
 export function wordList(words, language = 'en') {
-	const lowered = words.map((word) => String(word).toLocaleLowerCase(language || undefined))
+	const lowered = words.map((word) =>
+		String(word).toLocaleLowerCase(language || undefined),
+	)
 	try {
-		return new Intl.ListFormat(language || 'en', { type: 'conjunction' }).format(lowered)
+		return new Intl.ListFormat(language || 'en', { type: 'conjunction' }).format(
+			lowered,
+		)
 	} catch {
 		return lowered.join(', ')
 	}

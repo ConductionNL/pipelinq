@@ -21,7 +21,9 @@ export async function findClientDuplicate(input = {}) {
 	const store = useObjectStore()
 	for (const lookup of clientLookups(input)) {
 		const [, filter] = lookup
-		const rows = await store.fetchCollection('client', { ...filter, _limit: 5 }).catch(() => [])
+		const rows = await store
+			.fetchCollection('client', { ...filter, _limit: 5 })
+			.catch(() => [])
 		const match = matchingClient(rows, lookup)
 		if (match) {
 			return duplicateOf(match, lookup)
@@ -56,7 +58,12 @@ function clientLookups({ email = '', name = '' }) {
  */
 function matchingClient(rows, lookup) {
 	const [field, filter] = lookup
-	return (rows || []).find((row) => String(row[field] || '').trim().toLowerCase() === filter[field].toLowerCase())
+	return (rows || []).find(
+		(row) =>
+			String(row[field] || '')
+				.trim()
+				.toLowerCase() === filter[field].toLowerCase(),
+	)
 }
 
 /**

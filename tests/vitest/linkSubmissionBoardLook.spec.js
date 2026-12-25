@@ -24,12 +24,19 @@ vi.mock('@nextcloud/vue', () => {
 		NcNoteCard: shell('NcNoteCard'),
 	}
 })
-vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: vi.fn(), post: vi.fn(), put: vi.fn() },
+}))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showWarning: vi.fn() }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
-vi.mock('../../src/services/contactSyncApi.js', () => ({ createWithContact: vi.fn() }))
+vi.mock('../../src/services/contactSyncApi.js', () => ({
+	createWithContact: vi.fn(),
+}))
 
-const source = readFileSync(resolve(__dirname, '../../src/modals/LinkSubmissionToClientModal.vue'), 'utf8')
+const source = readFileSync(
+	resolve(__dirname, '../../src/modals/LinkSubmissionToClientModal.vue'),
+	'utf8',
+)
 const style = source.slice(source.indexOf('<style'))
 
 describe('LinkSubmissionToClientModal as board PqConvertRequest', () => {
@@ -38,25 +45,40 @@ describe('LinkSubmissionToClientModal as board PqConvertRequest', () => {
 	})
 
 	it('shows the page without its scheme', async () => {
-		const { readablePage } = await import('../../src/modals/LinkSubmissionToClientModal.vue')
-		expect(readablePage('https://zuiddrecht.nl/contact')).toBe('zuiddrecht.nl/contact')
+		const { readablePage } =
+			await import('../../src/modals/LinkSubmissionToClientModal.vue')
+		expect(readablePage('https://zuiddrecht.nl/contact')).toBe(
+			'zuiddrecht.nl/contact',
+		)
 		expect(readablePage('http://zuiddrecht.nl/')).toBe('zuiddrecht.nl')
 		expect(readablePage('/contact')).toBe('/contact')
 		expect(readablePage('')).toBe('')
 	})
 
 	it('draws each fact as a label over its value, the message across the card', () => {
-		expect(source).toMatch(/<div[\s\S]*?v-for="row in sentRows"[\s\S]*?class="link-submission__fact"[\s\S]*?link-submission__fact--wide[\s\S]*?<dt>[\s\S]*?<dd>/)
-		expect(style).toMatch(/\.link-submission__sent dl \{[^}]*grid-template-columns: repeat\(auto-fit, minmax\(190px, 1fr\)\)/)
-		expect(style).toMatch(/\.link-submission__fact--wide \{[^}]*grid-column: 1 \/ -1/)
+		expect(source).toMatch(
+			/<div[\s\S]*?v-for="row in sentRows"[\s\S]*?class="link-submission__fact"[\s\S]*?link-submission__fact--wide[\s\S]*?<dt>[\s\S]*?<dd>/,
+		)
+		expect(style).toMatch(
+			/\.link-submission__sent dl \{[^}]*grid-template-columns: repeat\(auto-fit, minmax\(190px, 1fr\)\)/,
+		)
+		expect(style).toMatch(
+			/\.link-submission__fact--wide \{[^}]*grid-column: 1 \/ -1/,
+		)
 	})
 
 	it('draws the submission as a grey card with an uppercase eyebrow', () => {
-		expect(style).toMatch(/\.link-submission__sent \{[^}]*border-radius: 10px[^}]*background: var\(--cn-board-sunken-ground, var\(--color-background-hover/)
-		expect(style).toMatch(/\.link-submission__sent h3 \{[^}]*text-transform: uppercase/)
+		expect(style).toMatch(
+			/\.link-submission__sent \{[^}]*border-radius: 10px[^}]*background: var\(--cn-board-sunken-ground, var\(--color-background-hover/,
+		)
+		expect(style).toMatch(
+			/\.link-submission__sent h3 \{[^}]*text-transform: uppercase/,
+		)
 	})
 
 	it('draws each choice as a bordered section', () => {
-		expect(style).toMatch(/\.link-submission__choice \{[^}]*border: 1px solid var\(--color-border[^}]*border-radius: 10px/)
+		expect(style).toMatch(
+			/\.link-submission__choice \{[^}]*border: 1px solid var\(--color-border[^}]*border-radius: 10px/,
+		)
 	})
 })

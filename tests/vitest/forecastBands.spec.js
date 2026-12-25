@@ -6,7 +6,12 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { accuracyBand, attainmentPercent, isAtRisk } from '../../src/services/forecastMath.js'
+import {
+	accuracyBand,
+	attainmentPercent,
+	daysUntilQuarterEnd,
+	isAtRisk,
+} from '../../src/services/forecastMath.js'
 
 describe('accuracyBand', () => {
 	it('is green only above the green threshold', () => {
@@ -42,12 +47,30 @@ describe('attainmentPercent', () => {
 describe('isAtRisk', () => {
 	it('needs both low attainment and few days left', () => {
 		expect(isAtRisk({ quota: 100, projected: 50, daysRemaining: 10 })).toBe(true)
-		expect(isAtRisk({ quota: 100, projected: 50, daysRemaining: 40 })).toBe(false)
-		expect(isAtRisk({ quota: 100, projected: 95, daysRemaining: 10 })).toBe(false)
+		expect(isAtRisk({ quota: 100, projected: 50, daysRemaining: 40 })).toBe(
+			false,
+		)
+		expect(isAtRisk({ quota: 100, projected: 95, daysRemaining: 10 })).toBe(
+			false,
+		)
 		expect(isAtRisk({ quota: 0, projected: 0, daysRemaining: 1 })).toBe(false)
 	})
 
 	it('honours explicit thresholds', () => {
-		expect(isAtRisk({ quota: 100, projected: 95, daysRemaining: 50 }, { percent: 99, days: 60 })).toBe(true)
+		expect(
+			isAtRisk(
+				{ quota: 100, projected: 95, daysRemaining: 50 },
+				{ percent: 99, days: 60 },
+			),
+		).toBe(true)
+	})
+})
+
+describe('daysUntilQuarterEnd', () => {
+	it('counts the days to the last day of the quarter', () => {
+		expect(daysUntilQuarterEnd(new Date(2026, 11, 12))).toBe(19)
+		expect(daysUntilQuarterEnd(new Date(2026, 1, 1))).toBe(58)
+		expect(daysUntilQuarterEnd(new Date(2026, 5, 30, 23, 30))).toBe(0)
+		expect(daysUntilQuarterEnd(new Date(2026, 6, 1))).toBe(91)
 	})
 })

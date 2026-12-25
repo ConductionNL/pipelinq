@@ -6,30 +6,25 @@
   @spec openspec/changes/archive/2026-06-14-appointment-booking-11-admin-ui/tasks.md
 -->
 <template>
-	<CnDialog width="confirm" :name="t('pipelinq', 'Delete resource')" @closing="$emit('cancel')">
+	<ConfirmDialog
+		:name="t('pipelinq', 'Delete resource')"
+		:confirmLabel="t('pipelinq', 'Delete')"
+		@cancel="$emit('cancel')"
+		@confirm="$emit('confirm')">
 		<p>
 			{{
 				t('pipelinq', 'Are you sure you want to delete "{name}"?', { name })
 			}}
 		</p>
-		<template #actions>
-			<NcButton @click="$emit('cancel')">
-				{{ t('pipelinq', 'Cancel') }}
-			</NcButton>
-			<NcButton variant="error" @click="$emit('confirm')">
-				{{ t('pipelinq', 'Delete') }}
-			</NcButton>
-		</template>
-	</CnDialog>
+	</ConfirmDialog>
 </template>
 
 <script>
-import { CnDialog } from '@conduction/nextcloud-vue'
-import { NcButton } from '@nextcloud/vue'
+import ConfirmDialog from './ConfirmDialog.vue'
 
 export default {
 	name: 'DeleteResourceDialog',
-	components: { NcButton, CnDialog },
+	components: { ConfirmDialog },
 	props: {
 		name: { type: String, default: '' },
 	},

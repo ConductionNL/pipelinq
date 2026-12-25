@@ -22,14 +22,17 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
+use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Kernel\Contracts\SubmittedLeadIntakeInterface;
 use OCA\Pipelinq\Listener\SubmittedLeadListener;
 use OCA\Pipelinq\Service\Marketing\SubmittedLeadEventSignup;
 use OCA\Pipelinq\Service\Marketing\SubmittedLeadIntake;
 use OCA\Pipelinq\Service\TouchpointService;
+use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
@@ -47,6 +50,23 @@ class SubmittedLeadListenerTest extends TestCase {
 	private InMemoryListObjectStore $store;
 
 	/**
+	 * The container the listener resolves its intake and event sign-up from.
+	 *
+	 * @param SubmittedLeadIntakeInterface  $intake  The intake.
+	 * @param SubmittedLeadEventSignup|null $signups The event sign-up, or null when it cannot be built.
+	 *
+	 * @return FakeContainer
+	 */
+	private static function services(SubmittedLeadIntakeInterface $intake, ?SubmittedLeadEventSignup $signups = null): FakeContainer {
+		$services = [SubmittedLeadIntakeInterface::class => $intake];
+		if ($signups !== null) {
+			$services[SubmittedLeadEventSignup::class] = $signups;
+		}
+
+		return new FakeContainer(services: $services);
+	}//end services()
+
+	/**
 	 * The listener over the real intake and an in-memory store; the lead schema id is 30.
 	 */
 	private function listener(?SubmittedLeadIntake $intake = null, ?LoggerInterface $logger = null): SubmittedLeadListener {
@@ -58,7 +78,7 @@ class SubmittedLeadListenerTest extends TestCase {
 
 		return new SubmittedLeadListener(
 			$config,
-			($intake ?? new SubmittedLeadIntake($this->store, new TouchpointService($this->store))),
+			self::services(intake: ($intake ?? new SubmittedLeadIntake($this->store, new TouchpointService($this->store)))),
 			($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end listener()
@@ -137,9 +157,8 @@ class SubmittedLeadListenerTest extends TestCase {
 		);
 		$listener = new SubmittedLeadListener(
 			appConfig: $config,
-			intake: new SubmittedLeadIntake(store: $this->store, touchpoints: new TouchpointService(store: $this->store)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			signups: $signups
+			container: self::services(intake: new SubmittedLeadIntake(store: $this->store, touchpoints: new TouchpointService(store: $this->store)), signups: $signups),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 		$lead     = ['campaignId' => 'camp-1', 'nonce' => 'nonce-1', 'contact' => 'contact-1', 'submitterEmail' => 'jane@example.com'];
 
@@ -148,6 +167,23 @@ class SubmittedLeadListenerTest extends TestCase {
 
 		$this->assertCount(expectedCount: 1, haystack: $this->store->findAll(schemaSlug: 'touchpoint'));
 	}//end testAStoredLeadRegistersForTheCampaignEventOnce()
+
+	/**
+	 * The intake and the sign-up are not even built for another schema: the
+	 * listener runs on every create of every app.
+	 */
+	public function testNothingIsBuiltForAnotherSchema(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($key === 'lead_schema') ? '30' : $default
+		);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$listener = new SubmittedLeadListener($config, $container, $this->createMock(LoggerInterface::class));
+
+		$listener->handle(new ObjectCreatingEvent(self::entity('99', ['submitterEmail' => 'jane@example.com'])));
+		$listener->handle(new ObjectCreatedEvent(self::entity('99', ['nonce' => 'nonce-1'])));
+	}//end testNothingIsBuiltForAnotherSchema()
 
 	/**
 	 * Other schemas, other events and an unconfigured lead schema are not touched.
@@ -164,7 +200,7 @@ class SubmittedLeadListenerTest extends TestCase {
 
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->with(Application::APP_ID, 'lead_schema', '')->willReturn('');
-		(new SubmittedLeadListener($config, $intake, $this->createMock(LoggerInterface::class)))
+		(new SubmittedLeadListener($config, self::services(intake: $intake), $this->createMock(LoggerInterface::class)))
 			->handle(new ObjectCreatingEvent(self::entity('', ['submitterEmail' => 'jane@example.com'])));
 	}//end testOnlyLeadsAreTouched()
 
@@ -191,7 +227,7 @@ class SubmittedLeadListenerTest extends TestCase {
 	 * The listener is wired to both events; a listener nothing registers never runs.
 	 */
 	public function testTheListenerIsRegisteredForBothEvents(): void {
-		$source = (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Listener/ListenerRegistrar.php');
+		$source = implode("\n", array_map('file_get_contents', glob(dirname(__DIR__, 3) . '/lib/Listener/*ListenerRegistrar.php')));
 
 		foreach (['ObjectCreatingEvent', 'ObjectCreatedEvent'] as $event) {
 			$this->assertMatchesRegularExpression(
@@ -201,4 +237,58 @@ class SubmittedLeadListenerTest extends TestCase {
 			);
 		}
 	}//end testTheListenerIsRegisteredForBothEvents()
+
+	/**
+	 * The listener over a stub intake and an event sign-up double.
+	 *
+	 * @param SubmittedLeadIntakeInterface $intake  The intake.
+	 * @param SubmittedLeadEventSignup     $signups The event sign-up.
+	 * @param LoggerInterface|null         $logger  The logger.
+	 *
+	 * @return SubmittedLeadListener
+	 */
+	private function stubbed(SubmittedLeadIntakeInterface $intake, SubmittedLeadEventSignup $signups, ?LoggerInterface $logger = null): SubmittedLeadListener {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($key === 'lead_schema') ? '30' : $default
+		);
+		return new SubmittedLeadListener($config, self::services(intake: $intake, signups: $signups), ($logger ?? $this->createMock(LoggerInterface::class)));
+	}//end stubbed()
+
+	/**
+	 * Only a touchpoint that is new registers the sign-up; a lead being created
+	 * gets its parties and no touchpoint at all.
+	 *
+	 * @return void
+	 */
+	public function testOnlyANewTouchpointRegistersTheSignup(): void {
+		$intake = $this->createMock(SubmittedLeadIntakeInterface::class);
+		$intake->method('partiesFor')->willReturn([]);
+		$intake->expects($this->exactly(2))->method('recordTouchpoint')->willReturnOnConsecutiveCalls(false, true);
+		$signups = $this->createMock(SubmittedLeadEventSignup::class);
+		$signups->expects($this->once())->method('registerFor')->with('lead-1', $this->callback(static fn (array $lead): bool => $lead['nonce'] === 'n-2'));
+
+		$listener = $this->stubbed(intake: $intake, signups: $signups);
+		$listener->handle(new ObjectCreatingEvent(self::entity('30', ['nonce' => 'n-0'])));
+		$listener->handle(new ObjectCreatedEvent(self::entity('30', ['nonce' => 'n-1'])));
+		$listener->handle(new ObjectCreatedEvent(self::entity('30', ['nonce' => 'n-2'])));
+	}//end testOnlyANewTouchpointRegistersTheSignup()
+
+	/**
+	 * A failing intake is logged as a warning that names the lead, never thrown.
+	 *
+	 * @return void
+	 */
+	public function testAFailingIntakeIsLogged(): void {
+		$intake = $this->createMock(SubmittedLeadIntakeInterface::class);
+		$intake->method('recordTouchpoint')->willThrowException(new RuntimeException('store down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Pipelinq: a submitted lead could not get its contact or touchpoint',
+			['lead' => 'lead-1', 'reason' => 'store down']
+		);
+
+		$this->stubbed(intake: $intake, signups: $this->createMock(SubmittedLeadEventSignup::class), logger: $logger)
+			->handle(new ObjectCreatedEvent(self::entity('30', ['nonce' => 'n-1'])));
+	}//end testAFailingIntakeIsLogged()
 }//end class

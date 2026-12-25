@@ -23,18 +23,28 @@ const dialogs = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/dialogs', () => dialogs)
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
-vi.mock('../../src/dialogs/ContactImportDialog.vue', () => ({ default: { name: 'ContactImportDialog', render: () => h('div', { 'data-testid': 'import-dialog' }) } }))
+vi.mock('../../src/dialogs/ContactImportDialog.vue', () => ({
+	default: {
+		name: 'ContactImportDialog',
+		render: () => h('div', { 'data-testid': 'import-dialog' }),
+	},
+}))
 vi.mock('@nextcloud/vue', () => {
 	const slot = (tag) => ({
 		props: ['name', 'modelValue', 'type', 'disabled', 'variant'],
 		emits: ['update:modelValue', 'click'],
 		render() {
-			return h(tag, {
-				onClick: () => {
-					this.$emit('click')
-					if (this.type === 'switch') this.$emit('update:modelValue', !this.modelValue)
+			return h(
+				tag,
+				{
+					onClick: () => {
+						this.$emit('click')
+						if (this.type === 'switch')
+							this.$emit('update:modelValue', !this.modelValue)
+					},
 				},
-			}, [this.name, this.$slots.default?.()])
+				[this.name, this.$slots.default?.()],
+			)
 		},
 	})
 	return {
@@ -50,24 +60,52 @@ let Section
 let status
 
 beforeAll(async () => {
-	Section = (await import('../../src/components/settings/ContactsSyncSettingsSection.vue')).default
+	Section = (
+		await import('../../src/components/settings/ContactsSyncSettingsSection.vue')
+	).default
 })
 
 beforeEach(() => {
-	status = { writeBack: true, linked: 412, addressBook: 'Pipelinq CRM', lastRun: null }
+	status = {
+		writeBack: true,
+		linked: 412,
+		addressBook: 'Pipelinq CRM',
+		lastRun: null,
+	}
 	http.get.mockReset()
 	http.put.mockReset()
 	http.post.mockReset()
 	http.get.mockImplementation(() => Promise.resolve({ data: status }))
-	http.put.mockImplementation((url, body) => Promise.resolve({ data: { ...status, writeBack: body.writeBack } }))
+	http.put.mockImplementation((url, body) =>
+		Promise.resolve({ data: { ...status, writeBack: body.writeBack } }),
+	)
 	http.post.mockImplementation(() => {
-		status = { ...status, lastRun: { at: '2026-10-07T09:12:00+02:00', updated: 3, failed: [{ name: 'Bakkerij De Graaf' }] } }
+		status = {
+			...status,
+			lastRun: {
+				at: '2026-10-07T09:12:00+02:00',
+				updated: 3,
+				failed: [{ name: 'Bakkerij De Graaf' }],
+			},
+		}
 		return Promise.resolve({ data: status.lastRun })
 	})
 })
 
-const tr = (app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text)
-const global = { mixins: [{ methods: { t: tr, n: (app, one, other, count, vars) => tr(app, count === 1 ? one : other, vars) } }] }
+function tr(app, text, vars) {
+	return vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text
+}
+const global = {
+	mixins: [
+		{
+			methods: {
+				t: tr,
+				n: (app, one, other, count, vars) =>
+					tr(app, count === 1 ? one : other, vars),
+			},
+		},
+	],
+}
 
 describe('ContactsSyncSettingsSection', () => {
 	it('shows how many records are linked and where new cards go', async () => {
@@ -82,9 +120,14 @@ describe('ContactsSyncSettingsSection', () => {
 	it('saves the write-back switch', async () => {
 		const wrapper = mount(Section, { global })
 		await flushPromises()
-		await wrapper.find('[data-testid="contacts-sync-write-back"]').trigger('click')
+		await wrapper
+			.find('[data-testid="contacts-sync-write-back"]')
+			.trigger('click')
 		await flushPromises()
-		expect(http.put).toHaveBeenCalledWith('/apps/pipelinq/api/contacts-sync/settings', { writeBack: false })
+		expect(http.put).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/contacts-sync/settings',
+			{ writeBack: false },
+		)
 		expect(wrapper.vm.status.writeBack).toBe(false)
 	})
 
@@ -93,9 +136,15 @@ describe('ContactsSyncSettingsSection', () => {
 		await flushPromises()
 		await wrapper.find('[data-testid="contacts-sync-run"]').trigger('click')
 		await flushPromises()
-		expect(http.post).toHaveBeenCalledWith('/apps/pipelinq/api/contacts-sync/run')
-		expect(wrapper.find('[data-testid="contacts-sync-status"]').text()).toContain('3 cards updated')
-		expect(wrapper.find('[data-testid="contacts-sync-failed"]').text()).toContain('Bakkerij De Graaf')
+		expect(http.post).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/contacts-sync/run',
+		)
+		expect(
+			wrapper.find('[data-testid="contacts-sync-status"]').text(),
+		).toContain('3 cards updated')
+		expect(
+			wrapper.find('[data-testid="contacts-sync-failed"]').text(),
+		).toContain('Bakkerij De Graaf')
 	})
 
 	it('opens the Nextcloud Contacts import from the section', async () => {
@@ -108,6 +157,8 @@ describe('ContactsSyncSettingsSection', () => {
 	it('sits in the user settings dialog before Email and calendar', () => {
 		const app = readFileSync(resolve(__dirname, '../../src/App.vue'), 'utf8')
 		expect(app.indexOf('<ContactsSyncSettingsSection />')).toBeGreaterThan(-1)
-		expect(app.indexOf('<ContactsSyncSettingsSection />')).toBeLessThan(app.indexOf('<EmailCalendarSettingsSection />'))
+		expect(app.indexOf('<ContactsSyncSettingsSection />')).toBeLessThan(
+			app.indexOf('<EmailCalendarSettingsSection />'),
+		)
 	})
 })

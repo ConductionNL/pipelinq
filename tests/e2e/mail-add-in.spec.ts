@@ -22,7 +22,12 @@
  * @e2e mail-add-in::an-unknown-sender-from-a-known-organisation
  * @e2e mail-add-in::logging-a-mail-on-a-contact
  */
-import type { APIRequestContext, Browser, BrowserContext, Page } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	Page,
+} from '@playwright/test'
 
 import { expect, request as playwrightRequest, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
@@ -128,23 +133,31 @@ async function openPane(
 	mail: { name: string; email: string },
 	signedIn: { loginName: string; appPassword: string } | null,
 ): Promise<{ context: BrowserContext; pane: Page }> {
-	const context = await browser.newContext({ baseURL: BASE, storageState: EMPTY_STATE })
-	await context.route('https://appsforoffice.microsoft.com/**', (route) => route.fulfill({
-		status: 200,
-		contentType: 'application/javascript',
-		body: OFFICE_STUB,
-	}))
-	await context.addInitScript(({ mail, settings }) => {
-		Object.assign(window, { __pqMail: mail, __pqSettings: settings })
-	}, {
-		mail: {
-			...mail,
-			subject: SUBJECT,
-			sentAt: '2026-11-17T10:00:00Z',
-			text: 'Goedemorgen, wij willen graag een offerte voor 40 broodjes.',
-		},
-		settings: signedIn ? { pipelinqSignIn: signedIn } : {},
+	const context = await browser.newContext({
+		baseURL: BASE,
+		storageState: EMPTY_STATE,
 	})
+	await context.route('https://appsforoffice.microsoft.com/**', (route) =>
+		route.fulfill({
+			status: 200,
+			contentType: 'application/javascript',
+			body: OFFICE_STUB,
+		}),
+	)
+	await context.addInitScript(
+		({ mail, settings }) => {
+			Object.assign(window, { __pqMail: mail, __pqSettings: settings })
+		},
+		{
+			mail: {
+				...mail,
+				subject: SUBJECT,
+				sentAt: '2026-11-17T10:00:00Z',
+				text: 'Goedemorgen, wij willen graag een offerte voor 40 broodjes.',
+			},
+			settings: signedIn ? { pipelinqSignIn: signedIn } : {},
+		},
+	)
 	const pane = await context.newPage()
 	await pane.goto(TASKPANE)
 	return { context, pane }
@@ -159,14 +172,21 @@ test.describe('the Outlook add-in', () => {
 			process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
 		)
 		// `sales` is one of the groups that may add contacts; it may exist already.
-		await admin.post('/ocs/v2.php/cloud/groups?format=json', { form: { groupid: 'sales' } })
+		await admin.post('/ocs/v2.php/cloud/groups?format=json', {
+			form: { groupid: 'sales' },
+		})
 		const user = await admin.post('/ocs/v2.php/cloud/users?format=json', {
 			form: { userid: USER, password: PASSWORD, 'groups[]': 'sales' },
 		})
 		expect(user.status(), 'the colleague account').toBe(200)
 
 		const client = await admin.post(`${OBJECTS}/client`, {
-			data: { name: ORGANISATION, type: 'organization', contactsUid: `e2e-addin-${STAMP}`, email: `info@${DOMAIN}` },
+			data: {
+				name: ORGANISATION,
+				type: 'organization',
+				contactsUid: `e2e-addin-${STAMP}`,
+				email: `info@${DOMAIN}`,
+			},
 		})
 		expect(client.ok(), 'the seeded organisation').toBeTruthy()
 		const body = await client.json()
@@ -186,8 +206,13 @@ test.describe('the Outlook add-in', () => {
 	})
 
 	test('serves a manifest that points at this instance', async () => {
-		const anonymous = await playwrightRequest.newContext({ baseURL: BASE, storageState: EMPTY_STATE })
-		const res = await anonymous.get('/index.php/apps/pipelinq/mail-add-in/manifest.xml')
+		const anonymous = await playwrightRequest.newContext({
+			baseURL: BASE,
+			storageState: EMPTY_STATE,
+		})
+		const res = await anonymous.get(
+			'/index.php/apps/pipelinq/mail-add-in/manifest.xml',
+		)
 		expect(res.status()).toBe(200)
 		expect(res.headers()['content-type']).toContain('application/xml')
 		const xml = await res.text()
@@ -199,7 +224,9 @@ test.describe('the Outlook add-in', () => {
 	test('a colleague signs in once through the login flow', async ({ browser }) => {
 		const { context, pane } = await openPane(browser, SENDER, null)
 
-		await expect(pane.getByRole('button', { name: 'Sign in with Nextcloud' })).toBeVisible()
+		await expect(
+			pane.getByRole('button', { name: 'Sign in with Nextcloud' }),
+		).toBeVisible()
 		const [login] = await Promise.all([
 			context.waitForEvent('page'),
 			pane.getByRole('button', { name: 'Sign in with Nextcloud' }).click(),
@@ -207,29 +234,62 @@ test.describe('the Outlook add-in', () => {
 
 		// Nextcloud's own login flow: start, sign in, grant access.
 		await login.waitForLoadState()
-		await login.getByRole('button', { name: /log in/i }).or(login.getByRole('link', { name: /log in/i })).first().click()
+		await login
+			.getByRole('button', { name: /log in/i })
+			.or(login.getByRole('link', { name: /log in/i }))
+			.first()
+			.click()
 		await login.locator('input[name="user"]').fill(USER)
 		await login.locator('input[name="password"]').fill(PASSWORD)
-		await login.locator('button[type="submit"], input[type="submit"]').first().click()
+		await login
+			.locator('button[type="submit"], input[type="submit"]')
+			.first()
+			.click()
 		await login.getByRole('button', { name: /grant access/i }).click()
 
-		await expect(pane.getByText(`${SENDER.email} is not in Pipelinq yet.`)).toBeVisible({ timeout: 30_000 })
-		const saved = await pane.evaluate(() => (window as unknown as { __pqSaved?: Record<string, { loginName: string }> }).__pqSaved)
+		await expect(
+			pane.getByText(`${SENDER.email} is not in Pipelinq yet.`),
+		).toBeVisible({ timeout: 30_000 })
+		const saved = await pane.evaluate(
+			() =>
+				(
+					window as unknown as {
+						__pqSaved?: Record<string, { loginName: string }>
+					}
+				).__pqSaved,
+		)
 		expect(saved?.pipelinqSignIn?.loginName).toBe(USER)
 		await context.close()
 	})
 
-	test('an unknown sender from a known organisation is added as its contact, and the mail is logged on them', async ({ browser }) => {
-		const { context, pane } = await openPane(browser, SENDER, await appPassword())
+	test('an unknown sender from a known organisation is added as its contact, and the mail is logged on them', async ({
+		browser,
+	}) => {
+		const { context, pane } = await openPane(
+			browser,
+			SENDER,
+			await appPassword(),
+		)
 
-		await expect(pane.getByText(`${SENDER.email} is not in Pipelinq yet.`)).toBeVisible({ timeout: 30_000 })
-		await expect(pane.getByLabel('Name', { exact: true })).toHaveValue(SENDER.name)
+		await expect(
+			pane.getByText(`${SENDER.email} is not in Pipelinq yet.`),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(pane.getByLabel('Name', { exact: true })).toHaveValue(
+			SENDER.name,
+		)
 		await expect(pane.getByLabel('Email address')).toHaveValue(SENDER.email)
 		await expect(pane.getByLabel(`Link to ${ORGANISATION}`)).toBeChecked()
 
 		await pane.getByRole('button', { name: 'Add as contact' }).click()
-		await expect(pane.getByText('Added as a contact.')).toBeVisible({ timeout: 30_000 })
-		const contactId = String(await pane.locator('[data-entity-id]').first().getAttribute('data-entity-id'))
+		await expect(pane.getByText('Added as a contact.')).toBeVisible({
+			timeout: 30_000,
+		})
+		const contactId = String(
+			await pane
+				.locator('[data-entity-id]')
+				.first()
+				.getAttribute('data-entity-id'),
+		)
 		expect(contactId).not.toBe('')
 		createdContacts.push(contactId)
 
@@ -238,41 +298,74 @@ test.describe('the Outlook add-in', () => {
 		expect((await contact.json()).client).toBe(organisationId)
 
 		await pane.getByRole('button', { name: 'Log as contact moment' }).click()
-		await expect(pane.getByText('Logged as a contact moment.')).toBeVisible({ timeout: 30_000 })
+		await expect(pane.getByText('Logged as a contact moment.')).toBeVisible({
+			timeout: 30_000,
+		})
 		await context.close()
 
 		// The contact moment is on ContactDetail, seen as the colleague.
-		const colleague = await browser.newContext({ baseURL: BASE, storageState: EMPTY_STATE })
+		const colleague = await browser.newContext({
+			baseURL: BASE,
+			storageState: EMPTY_STATE,
+		})
 		const page = await colleague.newPage()
 		await page.goto('/login')
 		await page.locator('input[name="user"]').fill(USER)
 		await page.locator('input[name="password"]').fill(PASSWORD)
-		await page.locator('button[type="submit"], input[type="submit"]').first().click()
+		await page
+			.locator('button[type="submit"], input[type="submit"]')
+			.first()
+			.click()
 		await page.waitForURL('**/apps/**', { timeout: 30_000 })
 		await gotoAppRoute(page, `/contacts/${contactId}`)
 		// Once background jobs run, Nextcloud's notification menu also holds
 		// "New ticket: <subject>", hidden until the bell is opened; the logged
 		// mail is the visible match.
-		await expect(page.getByText(SUBJECT).filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByText(SUBJECT).filter({ visible: true }).first(),
+		).toBeVisible({ timeout: 30_000 })
 		await colleague.close()
 	})
 
-	test('a known sender shows with their client and Open in pipelinq', async ({ browser }) => {
-		test.skip(createdContacts.length === 0, 'needs the contact the previous test added')
-		const { context, pane } = await openPane(browser, SENDER, await appPassword())
+	test('a known sender shows with their client and Open in pipelinq', async ({
+		browser,
+	}) => {
+		test.skip(
+			createdContacts.length === 0,
+			'needs the contact the previous test added',
+		)
+		const { context, pane } = await openPane(
+			browser,
+			SENDER,
+			await appPassword(),
+		)
 
 		await expect(pane.getByText(SENDER.name)).toBeVisible({ timeout: 30_000 })
 		await expect(pane.getByText(ORGANISATION)).toBeVisible()
 		const open = pane.getByRole('link', { name: 'Open in pipelinq' })
-		await expect(open).toHaveAttribute('href', new RegExp(`/contacts/${createdContacts[0]}$`))
+		await expect(open).toHaveAttribute(
+			'href',
+			new RegExp(`/contacts/${createdContacts[0]}$`),
+		)
 		await context.close()
 	})
 
 	test('a call without the app password changes nothing', async () => {
-		const anonymous = await playwrightRequest.newContext({ baseURL: BASE, storageState: EMPTY_STATE })
-		const res = await anonymous.post('/index.php/apps/pipelinq/api/mail-add-in/log', {
-			data: { entityType: 'client', entityId: organisationId, subject: 'x', sentAt: '2026-11-17T10:00:00Z' },
+		const anonymous = await playwrightRequest.newContext({
+			baseURL: BASE,
+			storageState: EMPTY_STATE,
 		})
+		const res = await anonymous.post(
+			'/index.php/apps/pipelinq/api/mail-add-in/log',
+			{
+				data: {
+					entityType: 'client',
+					entityId: organisationId,
+					subject: 'x',
+					sentAt: '2026-11-17T10:00:00Z',
+				},
+			},
+		)
 		expect([401, 403]).toContain(res.status())
 		await anonymous.dispose()
 	})

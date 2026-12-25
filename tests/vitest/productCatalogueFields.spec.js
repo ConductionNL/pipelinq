@@ -54,7 +54,9 @@ describe('product tariffs', () => {
 
 	it('writes a weight under a kilogram in grams', () => {
 		expect(tariffs.productWeight({ weightGrams: 5 })).toBe('5 g')
-		expect(tariffs.productWeight({ weightGrams: 2500, weight: 9 })).toBe('2.5 kg')
+		expect(tariffs.productWeight({ weightGrams: 2500, weight: 9 })).toBe(
+			'2.5 kg',
+		)
 		expect(tariffs.productWeight({ weight: 0.25 })).toBe('250 g')
 		expect(tariffs.productWeight({ weight: 1.2 })).toBe('1.2 kg')
 		expect(tariffs.productWeight({})).toBe('')
@@ -68,26 +70,39 @@ describe('publication formatters', () => {
 	})
 
 	it('writes a list of enum labels as one phrase', () => {
-		const property = { 'x-enum-labels': { resident: 'Resident', business: 'Business' } }
-		expect(formatters.labelList(['resident', 'business'], {}, property)).toBe('Resident, business')
+		const property = {
+			'x-enum-labels': { resident: 'Resident', business: 'Business' },
+		}
+		expect(formatters.labelList(['resident', 'business'], {}, property)).toBe(
+			'Resident, business',
+		)
 		expect(formatters.labelList(['other'], {}, property)).toBe('other')
 	})
 
 	it('registers both for the manifest', () => {
-		expect(formatters.CELL_FORMATTERS.languageCodes).toBe(formatters.languageCodes)
+		expect(formatters.CELL_FORMATTERS.languageCodes).toBe(
+			formatters.languageCodes,
+		)
 		expect(formatters.CELL_FORMATTERS.labelList).toBe(formatters.labelList)
 		expect(formatters.CELL_FORMATTERS.longDate).toBe(formatters.longDate)
 	})
 })
 
 describe('product page', () => {
-	const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+	const manifest = JSON.parse(
+		readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+	)
 	const page = manifest.pages.find((p) => p.id === 'ProductDetail')
 	const widget = (id) => page.config.widgets.find((w) => w.id === id)
 
 	it('draws the fee table and the publication card on the overview', () => {
 		expect(widget('product-tariffs').type).toBe('ProductTariffsWidget')
-		expect(widget('product-publication').content.include).toEqual(['status', 'publishedAt', 'languages', 'audience'])
+		expect(widget('product-publication').content.include).toEqual([
+			'status',
+			'publishedAt',
+			'languages',
+			'audience',
+		])
 		const overview = widget('product-panels').content.tabs[0].widgetIds
 		expect(overview).toEqual([
 			'product-data',
@@ -104,7 +119,18 @@ describe('product page', () => {
 
 	it('draws the catalogue card for a service only (product-service-catalogue-public)', () => {
 		const catalogue = widget('product-catalogue')
-		expect(catalogue.visibleWhen).toEqual({ field: 'type', op: 'eq', value: 'service' })
-		expect(catalogue.content.include).toEqual(['summary', 'uplReference', 'publishFrom', 'publishUntil', 'applyUrl', 'channels'])
+		expect(catalogue.visibleWhen).toEqual({
+			field: 'type',
+			op: 'eq',
+			value: 'service',
+		})
+		expect(catalogue.content.include).toEqual([
+			'summary',
+			'uplReference',
+			'publishFrom',
+			'publishUntil',
+			'applyUrl',
+			'channels',
+		])
 	})
 })

@@ -28,9 +28,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use DateTimeImmutable;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ConsentServiceInterface;
 use OCA\Pipelinq\Service\Consent\ConsentSubject;
@@ -38,6 +35,7 @@ use OCA\Pipelinq\Service\Consent\ConsentWish;
 use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
 use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\RegisterOptions;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCA\Pipelinq\Service\Support\SchemaRowArrays;
 use OCP\IAppConfig;
@@ -147,16 +145,10 @@ class ConsentService implements ConsentServiceInterface {
 		}
 
 		if ($this->integriq->isCutover() === true) {
-			$category = IntegriqConsentClient::CATEGORY_SERVICE;
-			if ($inReplyTo !== null && $inReplyTo !== '') {
-				$category = IntegriqConsentClient::CATEGORY_REPLY;
-			}
-
-			$subject = new ConsentSubject(contactId: $contactId, channel: $channel, address: $address);
-			return $this->integriq->decideOne(
-				ask: $subject->askFor(category: $category, requiresConsent: false),
-				recipient: $this->recipientFor(subject: $subject, inReplyTo: $inReplyTo)
-			)['send'];
+			return $this->integriqAllows(
+				subject: new ConsentSubject(contactId: $contactId, channel: $channel, address: $address),
+				inReplyTo: $inReplyTo
+			);
 		}
 
 		$latest = $this->loadLatestRecord(contactId: $contactId, channel: $channel);
@@ -169,6 +161,28 @@ class ConsentService implements ConsentServiceInterface {
 		$state = (string)($latest['state'] ?? 'unknown');
 		return ($state !== 'opted-out');
 	}//end canSend()
+
+	/**
+	 * Whether integriq lets this message go, asked as `reply` when it answers an inbound message, else as `service`.
+	 *
+	 * @param ConsentSubject $subject   The contact, channel and address.
+	 * @param string|null    $inReplyTo The inbound message this send answers, verified by the caller.
+	 *
+	 * @return bool True if sending is allowed.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 */
+	private function integriqAllows(ConsentSubject $subject, ?string $inReplyTo): bool {
+		$category = IntegriqConsentClient::CATEGORY_SERVICE;
+		if ($inReplyTo !== null && $inReplyTo !== '') {
+			$category = IntegriqConsentClient::CATEGORY_REPLY;
+		}
+
+		return $this->integriq->decideOne(
+			ask: $subject->askFor(category: $category, requiresConsent: false),
+			recipient: $this->recipientFor(subject: $subject, inReplyTo: $inReplyTo)
+		)['send'];
+	}//end integriqAllows()
 
 	/**
 	 * Whether a business-initiated message may be sent on the channel.
@@ -449,7 +463,7 @@ class ConsentService implements ConsentServiceInterface {
 	private function deleteRecord(object $objectService, string $id, array $target, string $contactId): int {
 		try {
 			if (method_exists($objectService, 'deleteObject') === true) {
-				$objectService->deleteObject(new ObjectDeletion(uuid: $id, target: new ObjectFindTarget(register: $target[0], schema: $target[1])));
+				$objectService->deleteObject((new RegisterOptions(register: $target[0]))->deletion(uuid: $id, schema: $target[1]));
 				return 1;
 			}
 		} catch (Throwable $e) {
@@ -826,7 +840,7 @@ class ConsentService implements ConsentServiceInterface {
 		try {
 			$saved = $objectService->saveObject(
 				object: $payload,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: $this->getSchemaSlug()))
+				options: (new RegisterOptions(register: $this->getRegisterSlug()))->saveOptions(schema: $this->getSchemaSlug())
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(

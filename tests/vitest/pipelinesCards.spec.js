@@ -11,7 +11,9 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
 const page = manifest.pages.find((p) => p.id === 'Pipelines')
 
 describe('the pipelines list', () => {
@@ -22,9 +24,22 @@ describe('the pipelines list', () => {
 		const rows = page.config.expandableRows
 		expect(rows.open).toBe('first')
 		expect(rows.badge.label).toBe('Default')
-		expect(rows.table.columns.map((c) => c.as || 'text')).toEqual(['order', 'text', 'bar', 'check', 'yesNo', 'pill'])
-		expect(rows.chips.tones.map((t) => t.variant)).toEqual(['success', 'error', 'primary'])
-		expect(rows.buttons).toEqual([{ action: 'edit', label: 'Edit', icon: 'Pencil' }])
+		expect(rows.table.columns.map((c) => c.as || 'text')).toEqual([
+			'order',
+			'text',
+			'bar',
+			'check',
+			'yesNo',
+			'pill',
+		])
+		expect(rows.chips.tones.map((t) => t.variant)).toEqual([
+			'success',
+			'error',
+			'primary',
+		])
+		expect(rows.buttons).toEqual([
+			{ action: 'edit', label: 'Edit', icon: 'Pencil' },
+		])
 	})
 
 	it('sorts and filters the stage table on its headers and reorders stages by drag, as the board draws it', () => {
@@ -38,7 +53,10 @@ describe('the pipelines list', () => {
 		expect(page.config.cardLayout).toMatchObject({
 			title: 'title',
 			description: 'description',
-			meta: [{ template: '{stages|count} stages' }, { template: 'created {@self.created|date}' }],
+			meta: [
+				{ template: '{stages|count} stages' },
+				{ template: 'created {@self.created|date}' },
+			],
 			chips: [{ field: 'stages', each: 'name' }],
 		})
 	})
@@ -53,6 +71,10 @@ describe('the pipelines list', () => {
 	})
 
 	it('ends every stage with the board pencil, named for the stage', () => {
-		expect(page.config.expandableRows.table.entryAction).toEqual({ id: 'edit', label: 'Edit stage', icon: 'Pencil' })
+		expect(page.config.expandableRows.table.entryAction).toEqual({
+			id: 'edit',
+			label: 'Edit stage',
+			icon: 'Pencil',
+		})
 	})
 })

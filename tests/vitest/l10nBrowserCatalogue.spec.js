@@ -15,7 +15,11 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const require = createRequire(import.meta.url)
-const { browserEntries, renderJs, SOURCE_LOCALE } = require('../../scripts/build-l10n-js.js')
+const {
+	browserEntries,
+	renderJs,
+	SOURCE_LOCALE,
+} = require('../../scripts/build-l10n-js.js')
 
 const ROOT = path.resolve(__dirname, '..', '..')
 
@@ -27,7 +31,9 @@ const ROOT = path.resolve(__dirname, '..', '..')
  */
 function served(locale) {
 	const js = fs.readFileSync(path.join(ROOT, 'l10n', `${locale}.js`), 'utf8')
-	const body = js.match(/OC\.L10N\.register\(\s*"[^"]+"\s*,\s*(\{.*\})\s*,\s*"nplurals/s)
+	const body = js.match(
+		/OC\.L10N\.register\(\s*"[^"]+"\s*,\s*(\{.*\})\s*,\s*"nplurals/s,
+	)
 	expect(body).not.toBeNull()
 	return JSON.parse(body[1])
 }
@@ -39,7 +45,9 @@ function served(locale) {
  * @return {object} key -> translation
  */
 function catalogue(locale) {
-	return JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', `${locale}.json`), 'utf8')).translations
+	return JSON.parse(
+		fs.readFileSync(path.join(ROOT, 'l10n', 'source', `${locale}.json`), 'utf8'),
+	).translations
 }
 
 describe('browserEntries', () => {
@@ -51,7 +59,10 @@ describe('browserEntries', () => {
 				'Import failed:': 'Import failed: ',
 				'reload now': 'Reload now',
 			}),
-		).toEqual({ 'Import failed:': 'Import failed: ', 'reload now': 'Reload now' })
+		).toEqual({
+			'Import failed:': 'Import failed: ',
+			'reload now': 'Reload now',
+		})
 	})
 
 	it('keeps plural entries, which are arrays and never equal their key', () => {
@@ -75,9 +86,13 @@ describe('browserEntries', () => {
 describe('committed catalogues', () => {
 	it('l10n/en.js holds exactly the non-identity entries of l10n/source/en.json', () => {
 		const json = catalogue('en')
-		const expected = Object.fromEntries(Object.entries(json).filter(([key, value]) => key !== value))
+		const expected = Object.fromEntries(
+			Object.entries(json).filter(([key, value]) => key !== value),
+		)
 		expect(served('en')).toEqual(expected)
-		expect(Object.keys(json).length).toBeGreaterThan(Object.keys(expected).length)
+		expect(Object.keys(json).length).toBeGreaterThan(
+			Object.keys(expected).length,
+		)
 	})
 
 	it('l10n/nl.js stays complete', () => {

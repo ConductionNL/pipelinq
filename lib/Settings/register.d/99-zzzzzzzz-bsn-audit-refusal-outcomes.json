@@ -17,7 +17,9 @@
                             "cache-invalidated",
                             "address-revealed",
                             "pseudonymised"
-                        ]
+                        ],
+                        "title": "Outcome",
+                        "description": "Uitkomst van de bevraging"
                     }
                 }
             }

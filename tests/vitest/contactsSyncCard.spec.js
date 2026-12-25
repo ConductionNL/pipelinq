@@ -18,31 +18,57 @@ import { describe, expect, it, vi } from 'vitest'
 const today = new Date()
 today.setHours(9, 12, 0, 0)
 
-vi.mock('@nextcloud/l10n', async (importOriginal) => ({ ...(await importOriginal()), getLanguage: () => 'nl' }))
+vi.mock('@nextcloud/l10n', async (importOriginal) => ({
+	...(await importOriginal()),
+	getLanguage: () => 'nl',
+}))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnStatusBadge: { name: 'CnStatusBadge', props: ['label', 'variant'], template: '<span class="pill" :data-variant="variant">{{ label }}</span>' },
+	CnStatusBadge: {
+		name: 'CnStatusBadge',
+		props: ['label', 'variant'],
+		template: '<span class="pill" :data-variant="variant">{{ label }}</span>',
+	},
 }))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { name: 'NcButton', template: '<button v-bind="$attrs" @click="$emit(\'click\')"><slot /></button>' },
+	NcButton: {
+		name: 'NcButton',
+		template:
+			'<button v-bind="$attrs" @click="$emit(\'click\')"><slot /></button>',
+	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<span />' },
 }))
-const api = vi.hoisted(() => ({ cardStatus: vi.fn(), writeBack: vi.fn(async () => 'u-1') }))
+const api = vi.hoisted(() => ({
+	cardStatus: vi.fn(),
+	writeBack: vi.fn(async () => 'u-1'),
+}))
 vi.mock('../../src/services/contactSyncApi.js', () => api)
 
-const { default: ContactsSyncSection } = await import('../../src/components/ContactsSyncSection.vue')
+const { default: ContactsSyncSection } =
+	await import('../../src/components/ContactsSyncSection.vue')
 
 const fill = (s, vars = {}) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k])
-const mountCard = (props) => mount(ContactsSyncSection, { props, global: { mocks: { t: (_a, s, v) => fill(s, v) } } })
+function mountCard(props) {
+	return mount(ContactsSyncSection, {
+		props,
+		global: { mocks: { t: (_a, s, v) => fill(s, v) } },
+	})
+}
 
 describe('the Nextcloud Contacten card', () => {
-	it('names the address book and today\'s change when the card exists', async () => {
-		api.cardStatus.mockResolvedValueOnce({ linked: true, addressBook: 'Pipelinq CRM', updatedAt: today.toISOString() })
+	it("names the address book and today's change when the card exists", async () => {
+		api.cardStatus.mockResolvedValueOnce({
+			linked: true,
+			addressBook: 'Pipelinq CRM',
+			updatedAt: today.toISOString(),
+		})
 		const wrapper = mountCard({ entityId: 'c-1', contactsUid: 'u-1' })
 		await flushPromises()
 		expect(api.cardStatus).toHaveBeenCalledWith('u-1')
 		expect(wrapper.find('.pill').text()).toBe('Synced with Contacts')
 		expect(wrapper.find('.pill').attributes('data-variant')).toBe('success')
-		expect(wrapper.find('[data-testid="contacts-sync-line"]').text()).toBe('Card in the address book Pipelinq CRM, updated today 09:12.')
+		expect(wrapper.find('[data-testid="contacts-sync-line"]').text()).toBe(
+			'Card in the address book Pipelinq CRM, updated today 09:12.',
+		)
 	})
 
 	it('says so when there is no card, without asking the server', async () => {
@@ -54,30 +80,84 @@ describe('the Nextcloud Contacten card', () => {
 	})
 
 	it('writes the record to its card with Update in Contacts', async () => {
-		api.cardStatus.mockResolvedValue({ linked: true, addressBook: 'Pipelinq CRM', updatedAt: null })
-		const wrapper = mountCard({ entityId: 'c-1', entityType: 'contact', contactsUid: 'u-1' })
+		api.cardStatus.mockResolvedValue({
+			linked: true,
+			addressBook: 'Pipelinq CRM',
+			updatedAt: null,
+		})
+		const wrapper = mountCard({
+			entityId: 'c-1',
+			entityType: 'contact',
+			contactsUid: 'u-1',
+		})
 		await flushPromises()
 		await wrapper.find('[data-testid="contacts-sync-update"]').trigger('click')
 		await flushPromises()
 		expect(api.writeBack).toHaveBeenCalledWith('contact', 'c-1')
-		expect(wrapper.find('[data-testid="contacts-sync-line"]').text()).toBe('Card in the address book Pipelinq CRM.')
+		expect(wrapper.find('[data-testid="contacts-sync-line"]').text()).toBe(
+			'Card in the address book Pipelinq CRM.',
+		)
 	})
 
-	it('sits in the contact page\'s side column before History', () => {
-		const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+	it('reads Not in Contacts when the status read fails, without throwing', async () => {
+		api.cardStatus.mockRejectedValueOnce(new Error('server down'))
+		const wrapper = mountCard({ entityId: 'c-3', contactsUid: 'u-3' })
+		await flushPromises()
+		expect(api.cardStatus).toHaveBeenCalledWith('u-3')
+		expect(wrapper.find('.pill').text()).toBe('Not in Contacts')
+		expect(wrapper.find('[data-testid="contacts-sync-update"]').exists()).toBe(
+			true,
+		)
+	})
+
+	it('follows the record: a cleared contactsUid reads Not in Contacts again', async () => {
+		api.cardStatus.mockResolvedValueOnce({
+			linked: true,
+			addressBook: 'Pipelinq CRM',
+			updatedAt: null,
+		})
+		const wrapper = mountCard({ entityId: 'c-4', contactsUid: 'u-4' })
+		await flushPromises()
+		expect(wrapper.find('.pill').text()).toBe('Synced with Contacts')
+
+		await wrapper.setProps({ contactsUid: '' })
+		await flushPromises()
+		expect(wrapper.find('.pill').text()).toBe('Not in Contacts')
+	})
+
+	it("sits in the contact page's side column before History", () => {
+		const manifest = JSON.parse(
+			fs.readFileSync(
+				path.resolve(__dirname, '../../src/manifest.json'),
+				'utf8',
+			),
+		)
 		const page = manifest.pages.find((p) => p.id === 'ContactDetail')
-		expect(page.config.sideColumn).toEqual(['contact-kpis-deals', 'contact-related', 'contact-sync', 'contact-side-history'])
-		expect(page.config.widgets.find((w) => w.id === 'contact-sync').type).toBe('ContactsSyncWidget')
+		expect(page.config.sideColumn).toEqual([
+			'contact-kpis-deals',
+			'contact-related',
+			'contact-sync',
+			'contact-side-history',
+		])
+		expect(page.config.widgets.find((w) => w.id === 'contact-sync').type).toBe(
+			'ContactsSyncWidget',
+		)
 	})
 })
 
 describe('Relationships and Channels in the compact look', () => {
-	const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+	const manifest = JSON.parse(
+		fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+	)
 	const page = manifest.pages.find((p) => p.id === 'ContactDetail')
-	const registry = fs.readFileSync(path.resolve(__dirname, '../../src/registry.js'), 'utf8')
+	const registry = fs.readFileSync(
+		path.resolve(__dirname, '../../src/registry.js'),
+		'utf8',
+	)
 
 	it('asks Overview for the compact look of both', () => {
-		const sections = page.config.widgets.find((w) => w.id === 'contact-overview').content.sections
+		const sections = page.config.widgets.find((w) => w.id === 'contact-overview')
+			.content.sections
 		expect(sections[2].widget.content.compact).toBe(true)
 		expect(sections[3].widget.content.compact).toBe(true)
 	})

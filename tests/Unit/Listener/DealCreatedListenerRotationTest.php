@@ -25,6 +25,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\Pipelinq\Kernel\Contracts\ForecastDealServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\LeadRotationServiceInterface;
 use OCA\Pipelinq\Listener\DealCreatedListener;
 use OCA\Pipelinq\Service\ForecastDealService;
 use OCA\Pipelinq\Service\LeadRotationService;
@@ -149,8 +151,6 @@ class DealCreatedListenerRotationTest extends TestCase {
 				$this->test->recordStamp(stamped: ReadOnlyStamp::allows(uuid: $uuid, property: 'assignmentReason'));
 			}//end saveObject()
 		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($objects);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
@@ -162,14 +162,34 @@ class DealCreatedListenerRotationTest extends TestCase {
 			$rotationService = $this->rotation;
 		}
 
+		// Without rotation wired the container cannot build it, as on an
+		// instance where the service is missing.
+		$deals     = $this->deals;
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($objects, $deals, $rotationService): object {
+				if ($id === ForecastDealServiceInterface::class) {
+					return $deals;
+				}
+
+				if ($id === LeadRotationServiceInterface::class) {
+					if ($rotationService === null) {
+						throw new \RuntimeException('No service '.$id);
+					}
+
+					return $rotationService;
+				}
+
+				return $objects;
+			}
+		);
+
 		return new DealCreatedListener(
 			schemaMapService: $this->createMock(SchemaMapService::class),
-			dealService: $this->deals,
 			container: $container,
 			appConfig: $appConfig,
 			deferral: new RecordingDeferralService(),
 			logger: $this->createMock(LoggerInterface::class),
-			rotation: $rotationService,
 		);
 	}//end listener()
 

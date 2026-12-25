@@ -21,10 +21,7 @@ the dialog's own line (the slot), the receipt preview and the status line.
 
 		<ReceiptPreviewPane :content="previewText" :loading="previewLoading" />
 
-		<p
-			v-if="statusMessage"
-			class="receipt-modal__status"
-			:class="statusClass">
+		<p v-if="statusMessage" class="receipt-modal__status" :class="statusClass">
 			{{ statusMessage }}
 		</p>
 	</div>

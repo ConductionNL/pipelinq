@@ -57,6 +57,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses \OCA\Pipelinq\Util\LockedRecord
  *
  * @spec openspec/specs/shared-labels/spec.md#scenario-a-renamed-label-follows-its-items
+ * @uses \OCA\Pipelinq\Util\RegisterOptions
  */
 class LabelRenameGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/LabelRenameGolden.json';

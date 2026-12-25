@@ -24,9 +24,12 @@ export async function postShiftAction(shiftId, action) {
 	if (!shiftId) {
 		return false
 	}
-	return postAction(generateUrl(`/apps/pipelinq/api/pos-shifts/${shiftId}/${action.path}`), {
-		body: action.body,
-		successMessage: action.successMessage,
-		then: () => emit('cn:page:refresh', {}),
-	})
+	return postAction(
+		generateUrl(`/apps/pipelinq/api/pos-shifts/${shiftId}/${action.path}`),
+		{
+			body: action.body,
+			successMessage: action.successMessage,
+			then: () => emit('cn:page:refresh', {}),
+		},
+	)
 }

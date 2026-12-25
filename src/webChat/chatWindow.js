@@ -33,7 +33,9 @@ export function windowTexts(t) {
 		noBsn: t('Do not type your citizen service number (BSN) in this chat.'),
 		waiting: t('A colleague will be with you shortly.'),
 		withAgent: t('A colleague is answering.'),
-		offline: t('Nobody is available right now. Leave your question and email address and we will answer by email.'),
+		offline: t(
+			'Nobody is available right now. Leave your question and email address and we will answer by email.',
+		),
 		email: t('Email address'),
 		leave: t('Leave a message'),
 		left: t('Thank you. We will answer by email.'),
@@ -72,10 +74,25 @@ export function createChatWindow(root, config, deps) {
 	const doc = root.ownerDocument
 	const texts = deps.texts
 	const storageKey = 'pipelinq-web-chat:' + config.startUrl
-	const state = { chat: null, messages: [], since: '', mode: 'person', status: '', disclosureShown: false, offlineText: '', timer: null, ready: null }
+	const state = {
+		chat: null,
+		messages: [],
+		since: '',
+		mode: 'person',
+		status: '',
+		disclosureShown: false,
+		offlineText: '',
+		timer: null,
+		ready: null,
+	}
 
 	root.textContent = ''
-	const header = el(doc, 'h1', 'pipelinq-web-chat__title', config.name || texts.title)
+	const header = el(
+		doc,
+		'h1',
+		'pipelinq-web-chat__title',
+		config.name || texts.title,
+	)
 	const notice = el(doc, 'p', 'pipelinq-web-chat__notice', texts.noBsn)
 	const log = el(doc, 'ol', 'pipelinq-web-chat__log')
 	log.setAttribute('role', 'log')
@@ -114,7 +131,10 @@ export function createChatWindow(root, config, deps) {
 			const response = await deps.fetch(url, {
 				method: 'POST',
 				credentials: 'omit',
-				headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+				headers: {
+					'Content-Type': 'application/json',
+					Accept: 'application/json',
+				},
 				body: JSON.stringify(body),
 			})
 			let parsed = {}
@@ -173,19 +193,45 @@ export function createChatWindow(root, config, deps) {
 		if (message.at > state.since) {
 			state.since = message.at
 		}
-		if (message.author === 'assistant' && !state.disclosureShown && message.disclosure) {
-			log.append(el(doc, 'li', 'pipelinq-web-chat__disclosure', message.disclosure))
+		if (
+			message.author === 'assistant'
+			&& !state.disclosureShown
+			&& message.disclosure
+		) {
+			log.append(
+				el(doc, 'li', 'pipelinq-web-chat__disclosure', message.disclosure),
+			)
 			state.disclosureShown = true
 		}
-		const item = el(doc, 'li', 'pipelinq-web-chat__message pipelinq-web-chat__message--' + message.author)
-		const who = { visitor: texts.you, assistant: texts.assistant, agent: message.agentName || texts.colleague }[message.author] || texts.colleague
-		item.append(el(doc, 'span', 'pipelinq-web-chat__author', who), el(doc, 'p', 'pipelinq-web-chat__body', message.body))
-		const sources = Array.isArray(message.sources) ? message.sources.filter((s) => /^https?:\/\//i.test(s.url || '')) : []
+		const item = el(
+			doc,
+			'li',
+			'pipelinq-web-chat__message pipelinq-web-chat__message--'
+				+ message.author,
+		)
+		const who =
+			{
+				visitor: texts.you,
+				assistant: texts.assistant,
+				agent: message.agentName || texts.colleague,
+			}[message.author] || texts.colleague
+		item.append(
+			el(doc, 'span', 'pipelinq-web-chat__author', who),
+			el(doc, 'p', 'pipelinq-web-chat__body', message.body),
+		)
+		const sources = Array.isArray(message.sources)
+			? message.sources.filter((s) => /^https?:\/\//i.test(s.url || ''))
+			: []
 		if (sources.length > 0) {
 			const list = el(doc, 'ul', 'pipelinq-web-chat__sources')
 			list.setAttribute('aria-label', texts.sources)
 			for (const source of sources) {
-				const link = el(doc, 'a', 'pipelinq-web-chat__source', source.title || source.url)
+				const link = el(
+					doc,
+					'a',
+					'pipelinq-web-chat__source',
+					source.title || source.url,
+				)
 				link.href = source.url
 				link.target = '_blank'
 				link.rel = 'noopener noreferrer'
@@ -225,7 +271,10 @@ export function createChatWindow(root, config, deps) {
 		if (state.chat === null) {
 			return
 		}
-		const answer = await post(config.pollUrl, { ...state.chat, since: state.since })
+		const answer = await post(config.pollUrl, {
+			...state.chat,
+			since: state.since,
+		})
 		if (answer.ok) {
 			apply(answer.body)
 		} else if (answer.status === 403 || answer.status === 404) {
@@ -265,9 +314,16 @@ export function createChatWindow(root, config, deps) {
 		if (state.chat === null) {
 			return
 		}
-		const answer = await post(config.sendUrl, { ...state.chat, text, email: address, handover, locale: deps.locale })
+		const answer = await post(config.sendUrl, {
+			...state.chat,
+			text,
+			email: address,
+			handover,
+			locale: deps.locale,
+		})
 		if (!answer.ok) {
-			status.textContent = answer.status === 400 ? (answer.body.error || '') : texts.unavailable
+			status.textContent =
+				answer.status === 400 ? answer.body.error || '' : texts.unavailable
 			return
 		}
 		input.value = ''
@@ -310,11 +366,16 @@ export function createChatWindow(root, config, deps) {
 			showState('unavailable')
 			return false
 		}
-		state.chat = { conversation: started.body.conversation, secret: started.body.secret }
+		state.chat = {
+			conversation: started.body.conversation,
+			secret: started.body.secret,
+		}
 		state.offlineText = started.body.offlineText || ''
 		deps.storage.setItem(storageKey, JSON.stringify(state.chat))
 		if (started.body.greeting) {
-			log.append(el(doc, 'li', 'pipelinq-web-chat__greeting', started.body.greeting))
+			log.append(
+				el(doc, 'li', 'pipelinq-web-chat__greeting', started.body.greeting),
+			)
 		}
 		showState(started.body.mode)
 		return true
@@ -337,7 +398,10 @@ export function createChatWindow(root, config, deps) {
 			state.chat = held
 			await poll()
 		}
-		if ((state.chat === null || state.status === 'closed') && !(await startChat())) {
+		if (
+			(state.chat === null || state.status === 'closed')
+			&& !(await startChat())
+		) {
 			return
 		}
 		state.timer = deps.setInterval(poll, POLL_MS)
@@ -345,5 +409,12 @@ export function createChatWindow(root, config, deps) {
 
 	state.ready = begin()
 
-	return { ready: state.ready, render, poll, stop, state, elements: { log, status, input, email, form, personButton, sendButton } }
+	return {
+		ready: state.ready,
+		render,
+		poll,
+		stop,
+		state,
+		elements: { log, status, input, email, form, personButton, sendButton },
+	}
 }

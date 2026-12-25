@@ -72,8 +72,24 @@ const REPORT = {
 	campaign: { id: 'camp-1', name: 'Afvalvrije week 2026', defaultModel: 'last' },
 	window: { from: '2026-10-01', to: '2026-10-31' },
 	channels: [
-		{ channel: 'email', reach: 8400, opened: 3920, click: 902, visit: 640, submit: 12, leads: 151 },
-		{ channel: 'mastodon', reach: null, opened: 0, click: 214, visit: 190, submit: 3, leads: 38 },
+		{
+			channel: 'email',
+			reach: 8400,
+			opened: 3920,
+			click: 902,
+			visit: 640,
+			submit: 12,
+			leads: 151,
+		},
+		{
+			channel: 'mastodon',
+			reach: null,
+			opened: 0,
+			click: 214,
+			visit: 190,
+			submit: 3,
+			leads: 38,
+		},
 	],
 	engagement: { click: 1116, visit: 830, submit: 15, reply: 0 },
 	leads: [],
@@ -101,7 +117,9 @@ describe('the campaign page channel table', () => {
 	it('names the channels in Dutch', async () => {
 		const wrapper = await mountEmbedded()
 		const firstCells = wrapper
-			.findAll('[data-testid="campaign-report-channels"] tbody tr td:first-child')
+			.findAll(
+				'[data-testid="campaign-report-channels"] tbody tr td:first-child',
+			)
 			.map((cell) => cell.text())
 
 		expect(firstCells).toEqual(['Nieuwsbrief', 'Mastodon'])
@@ -116,7 +134,9 @@ describe('the campaign page channel table', () => {
 		expect(heads[heads.length - 1]).toBe('Leads')
 		expect(heads).not.toContain('Inzendingen')
 		const lastCells = wrapper
-			.findAll('[data-testid="campaign-report-channels"] tbody tr td:last-child')
+			.findAll(
+				'[data-testid="campaign-report-channels"] tbody tr td:last-child',
+			)
 			.map((cell) => cell.text())
 		expect(lastCells).toEqual(['151', '38'])
 	})
@@ -130,6 +150,23 @@ describe('the campaign page channel table', () => {
 
 		expect(mastodon[1]).toBe('Niet vastgelegd')
 		expect(mastodon[2]).toBe('Niet vastgelegd')
+	})
+
+	it('reads the Cost tile as not recorded, in full, when the campaign records no costs', async () => {
+		axiosGet.mockResolvedValue({
+			data: { ...REPORT, cost: { totalEur: null } },
+		})
+		const wrapper = mount(CampaignReport, {
+			props: { campaignId: 'camp-1' },
+			global: { mocks: { t: translate } },
+		})
+		await flushPromises()
+		const tiles = wrapper
+			.findAll('[data-testid="campaign-report-tiles"] li')
+			.map((tile) => tile.findAll('span').map((span) => span.text()))
+
+		expect(tiles).toContainEqual(['Kosten', 'Niet vastgelegd'])
+		expect(tiles.flat()).not.toContain('€ 0')
 	})
 
 	it('right-aligns every figure column by a class the table rule cannot override', () => {
@@ -151,7 +188,9 @@ describe('the campaign page channel table', () => {
 		expect(embedded).toContain('border: 1px solid var(--color-border);')
 		expect(embedded).toContain('border-radius: 12px;')
 		expect(embedded).toContain('background: var(--color-main-background);')
-		expect(source).toMatch(/\.campaign-report__heading \{[^}]*h3 \{\s*margin: 0;\s*font-size: 17px;\s*font-weight: 700;/)
+		expect(source).toMatch(
+			/\.campaign-report__heading \{[^}]*h3 \{\s*margin: 0;\s*font-size: 17px;\s*font-weight: 700;/,
+		)
 	})
 
 	it('lets a tile grow to fit its figure instead of clipping it', () => {
@@ -159,7 +198,9 @@ describe('the campaign page channel table', () => {
 			path.join(ROOT, 'src', 'views', 'marketing', 'CampaignReport.vue'),
 			'utf8',
 		)
-		expect(source).toMatch(/\.campaign-report__tiles li \{\s*flex: 1 1 90px;\s*min-width: auto;\s*\}/)
+		expect(source).toMatch(
+			/\.campaign-report__tiles li \{\s*flex: 1 1 90px;\s*min-width: auto;\s*\}/,
+		)
 		expect(source).not.toContain('min-width: 120px;')
 	})
 

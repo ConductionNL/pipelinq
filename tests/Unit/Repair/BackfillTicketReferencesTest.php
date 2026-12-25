@@ -41,6 +41,7 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\Repair\BackfillTicketReferences
  * @uses   \OCA\Pipelinq\Service\TicketService
  * @uses   \OCA\Pipelinq\Mcp\McpAnswer
+ * @uses   \OCA\Pipelinq\Util\IsoDateTimes
  *
  * @spec openspec/changes/archive/2026-11-26-ticket-leaf-closed-reference-assignee/tasks.md#task-3.1
  */
@@ -205,6 +206,26 @@ class BackfillTicketReferencesTest extends TestCase {
 		$this->assertSame(expected: 2, actual: $this->counter);
 		$this->assertSame(expected: ['Ticket references: 0 numbered, 5 unchanged, 0 failed.'], actual: $second);
 	}//end testTheSecondRunChangesNothing()
+
+	/**
+	 * A stored value that is no ticket row is skipped, and the saved ticket is
+	 * sanitized first (its moments normalised).
+	 *
+	 * @return void
+	 */
+	public function testSkipsNonRowsAndSavesTheSanitizedTicket(): void {
+		$this->store = [
+			'junk' => 'not a row',
+			't-1'  => ['id' => 't-1', 'ticketType' => 'request', 'occurredAt' => '2026-01-02 10:00:00+00:00'],
+		];
+		$lines = [];
+
+		$this->step(admin: $this->createMock(originalClassName: IUser::class))->run(output: $this->collectingOutput(lines: $lines));
+
+		$this->assertSame(expected: ['t-1'], actual: array_column($this->saved, 1));
+		$this->assertSame(expected: '2026-01-02T10:00:00+00:00', actual: $this->saved[0][0]['occurredAt']);
+		$this->assertSame(expected: ['Ticket references: 1 numbered, 0 unchanged, 0 failed.'], actual: $lines);
+	}//end testSkipsNonRowsAndSavesTheSanitizedTicket()
 
 	/**
 	 * The tickets are read in batches until a batch comes back short.

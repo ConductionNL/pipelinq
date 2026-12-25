@@ -92,7 +92,11 @@ export const useXwikiStore = defineStore('xwiki', {
 		 */
 		async search(params = {}) {
 			this.searchQuery = params.q || ''
-			return this.loadArticles({ path: '/search', query: params, what: 'search' })
+			return this.loadArticles({
+				path: '/search',
+				query: params,
+				what: 'search',
+			})
 		},
 		/**
 		 * List pages in a space.
@@ -102,7 +106,11 @@ export const useXwikiStore = defineStore('xwiki', {
 		 * @return {Promise<object>} Raw response payload.
 		 */
 		async getPages(space, extra = {}) {
-			return this.loadArticles({ path: '/pages', query: { space, ...extra }, what: 'pages' })
+			return this.loadArticles({
+				path: '/pages',
+				query: { space, ...extra },
+				what: 'pages',
+			})
 		},
 		/**
 		 * Load a list of pages into the articles; a refused or failed load

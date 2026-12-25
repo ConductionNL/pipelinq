@@ -31,17 +31,14 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\BackgroundJob;
 
 use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\BackgroundJob\TimedJob;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * 5-minute dispatcher for queued Berichtenbox messages.
  *
  * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
  */
-class DispatchQueuedMessagesJob extends TimedJob {
+class DispatchQueuedMessagesJob extends BerichtenboxTimedJob {
 	/**
 	 * Job interval in seconds (5 minutes).
 	 *
@@ -57,42 +54,32 @@ class DispatchQueuedMessagesJob extends TimedJob {
 	public const BATCH_LIMIT = 100;
 
 	/**
-	 * Constructor.
+	 * How often the job runs.
 	 *
-	 * @param ITimeFactory $time Time factory.
-	 * @param ContainerInterface $container DI container (lazy resolves the
-	 *                                      BerichtenboxService).
-	 * @param LoggerInterface $logger Logger.
+	 * @return int The interval in seconds.
+	 *
+	 * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
 	 */
-	public function __construct(
-		ITimeFactory $time,
-		private ContainerInterface $container,
-		private LoggerInterface $logger,
-	) {
-		parent::__construct(time: $time);
-		$this->setInterval(seconds: self::INTERVAL_SECONDS);
-	}//end __construct()
+	#[Override]
+	protected function intervalSeconds(): int {
+		return self::INTERVAL_SECONDS;
+	}//end intervalSeconds()
 
 	/**
-	 * Run the dispatch cycle.
+	 * Dispatch one batch of queued messages.
 	 *
-	 * @param mixed $argument Job argument (unused).
+	 * @param BerichtenboxServiceInterface $service The Berichtenbox service.
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is required by TimedJob::run().
+	 * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
 	 */
-	protected function run(mixed $argument): void {
-		$pass = new BerichtenboxJobPass(container: $this->container, logger: $this->logger);
-		$pass->run(
-			job: 'DispatchQueuedMessagesJob',
-			work: function (BerichtenboxServiceInterface $service): void {
-				$count = $service->dispatchQueuedMessages(self::BATCH_LIMIT);
-				$this->logger->info(
-					'DispatchQueuedMessagesJob processed messages.',
-					['count' => $count]
-				);
-			}
+	#[Override]
+	protected function work(BerichtenboxServiceInterface $service): void {
+		$count = $service->dispatchQueuedMessages(self::BATCH_LIMIT);
+		$this->logger->info(
+			'DispatchQueuedMessagesJob processed messages.',
+			['count' => $count]
 		);
-	}//end run()
+	}//end work()
 }//end class

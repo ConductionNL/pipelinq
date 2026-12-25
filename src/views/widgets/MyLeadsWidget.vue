@@ -1,35 +1,23 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. -->
 <template>
-	<CnDataTable
+	<LeadListTable
 		:rows="items"
-		:columns="columns"
 		:loading="loading"
-		hideHeader
-		borderless
-		:emptyText="t('pipelinq', 'No leads assigned to you')"
-		@rowClick="onShow">
-		<template #footer>
-			<a class="cn-data-table__view-all" :href="leadsUrl">
-				{{ t('pipelinq', 'View all') }} →
-			</a>
-		</template>
-	</CnDataTable>
+		:emptyText="t('pipelinq', 'No leads assigned to you')" />
 </template>
 
 <script>
-import { CnDataTable } from '@conduction/nextcloud-vue'
-import { generateUrl } from '@nextcloud/router'
+import LeadListTable from './LeadListTable.vue'
 import { formatDate, formatMoney } from '../../services/localeUtils.js'
 import { fetchRegisteredObjects } from '../../services/objectFetch.js'
 import { toText } from '../../utils/widgetText.js'
-import { navigateTo } from './listTable.js'
 import listWidgetMixin from './listWidgetMixin.js'
 
 export default {
 	name: 'MyLeadsWidget',
 	components: {
-		CnDataTable,
+		LeadListTable,
 	},
 
 	mixins: [listWidgetMixin],
@@ -37,7 +25,6 @@ export default {
 	data() {
 		return {
 			leads: [],
-			leadsUrl: generateUrl('/apps/pipelinq/leads'),
 		}
 	},
 
@@ -57,7 +44,9 @@ export default {
 				// the stored priority code ("normal") is not shown.
 				const subParts = [
 					toText(lead.stage),
-					lead.value ? formatMoney(lead.value, lead.currency || undefined) : '',
+					lead.value
+						? formatMoney(lead.value, lead.currency || undefined)
+						: '',
 					dueStr ? (isOverdue ? '⚠ ' + dueStr : dueStr) : '',
 				].filter(Boolean)
 
@@ -71,17 +60,6 @@ export default {
 	},
 
 	methods: {
-		/**
-		 * Navigate to the clicked lead.
-		 *
-		 * @param {object} item The clicked row (a shaped lead item).
-		 * @param {MouseEvent} [event] The row click.
-		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-widgets-ui/tasks.md#task-46
-		 */
-		onShow(item, event) {
-			navigateTo(generateUrl('/apps/pipelinq/leads/' + item.id), event)
-		},
-
 		/**
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-widgets-ui/tasks.md#task-43
 		 */
@@ -98,7 +76,6 @@ export default {
 				}
 			})
 		},
-
 	},
 }
 </script>

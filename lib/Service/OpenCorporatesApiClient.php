@@ -199,6 +199,6 @@ class OpenCorporatesApiClient {
 	 * @return CompanyRegistryHttp The plumbing.
 	 */
 	private function http(): CompanyRegistryHttp {
-		return new CompanyRegistryHttp(clientService: $this->clientService, logger: $this->logger);
+		return new CompanyRegistryHttp(clientService: $this->clientService);
 	}//end http()
 }//end class

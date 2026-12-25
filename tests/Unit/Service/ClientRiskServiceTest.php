@@ -415,6 +415,22 @@ class ClientRiskServiceTest extends TestCase {
 	}//end testRecomputeStoresOnceThenLeavesItAlone()
 
 	/**
+	 * A quiet, happy client already stored as low stays low and its record is not rewritten.
+	 *
+	 * @return void
+	 */
+	public function testAQuietHappyClientAlreadyLowIsNotRewritten(): void {
+		$this->rows = [
+			'client' => [['id' => 'c-1', 'name' => 'Bakkerij Jansen', 'churnRisk' => ['level' => 'low', 'score' => 0, 'reasons' => [], 'computedAt' => '2026-11-01T00:00:00+00:00']]],
+			'ticket' => [$this->recentContact()],
+			'contract' => [['id' => 'k-1', 'clientRef' => 'c-1', 'status' => 'active']],
+		];
+
+		$this->assertFalse($this->service()->recompute('c-1', new DateTimeImmutable(self::NOW)));
+		$this->assertSame([], $this->saved);
+	}//end testAQuietHappyClientAlreadyLowIsNotRewritten()
+
+	/**
 	 * A locked client is left alone: no write is tried, and the daily run
 	 * counts it as unchanged instead of logging a refusal (platform-record-lock 1.3).
 	 *

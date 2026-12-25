@@ -225,6 +225,18 @@ class FullExportServiceTest extends TestCase {
 			json_decode((string) $zip->getFromName('schemas/lead.schema.json'), true)
 		);
 		$this->assertSame($manifest, json_decode((string) $zip->getFromName('manifest.json'), true));
+		$this->assertSame(['app', 'exportedAt', 'formats', 'attachedFilesIncluded', 'schemas'], array_keys($manifest));
+		foreach ($manifest['schemas'] as $entry) {
+			$this->assertSame(
+				['data/' . $entry['schema'] . '.csv', 'data/' . $entry['schema'] . '.jsonl', 'schemas/' . $entry['schema'] . '.schema.json'],
+				(static function (array $files): array {
+					sort($files);
+					return $files;
+				})($entry['files']),
+				'Each manifest entry names the files it wrote.'
+			);
+		}
+
 		$zip->close();
 	}//end testTheArchiveHoldsEverySchemaInBothFormatsWithAManifest()
 

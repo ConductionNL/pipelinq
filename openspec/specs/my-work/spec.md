@@ -51,7 +51,6 @@ The system MUST provide a "My Work" view showing all leads and requests assigned
 Within each temporal group, items MUST be sorted by priority first, then by due date ascending.
 
 #### Scenario: Default sort order within groups
-@e2e exclude requires multiple assigned items
 - WHEN the user views My Work
 - THEN within each group, items MUST be sorted by priority (urgent > high > normal > low), then by due date ascending
 
@@ -134,7 +133,6 @@ Each item MUST be clickable, navigating to the full detail view.
 The system SHALL support including items from Procest (cases and tasks assigned to the current user) in the My Work view. Where cross-app integration is enabled, Procest items MUST appear alongside Pipelinq items; this remains a V1 (SHOULD) capability until that integration ships.
 
 #### Scenario: Include Procest tasks
-@e2e exclude V1 Procest integration; not yet implemented
 - GIVEN the current user has 3 leads in Pipelinq and 2 tasks in Procest assigned to them
 - WHEN they view My Work with cross-app integration enabled
 - THEN all 5 items MUST appear in a unified list
@@ -142,14 +140,12 @@ The system SHALL support including items from Procest (cases and tasks assigned 
 - AND Procest items MUST follow the same sorting and grouping rules
 
 #### Scenario: Filter includes Procest entity types
-@e2e exclude V1 Procest integration; not yet implemented
 - GIVEN the cross-app workload is enabled
 - WHEN the user views the filter options
 - THEN the filter MUST include additional options: "Tasks" and/or "Cases"
 - AND "All" MUST include Procest items
 
 #### Scenario: Procest unavailable gracefully
-@e2e exclude backend graceful degradation; covered by PHPUnit
 - GIVEN Procest is not installed or not accessible
 - WHEN the user views My Work
 - THEN the system MUST display only Pipelinq items (leads and requests)
@@ -163,12 +159,10 @@ The system SHALL support including items from Procest (cases and tasks assigned 
 Each item MUST follow a consistent card layout showing entity badge, title, stage/status, pipeline, value (leads), due date, and priority.
 
 #### Scenario: Lead card in My Work
-@e2e exclude requires assigned lead data
 - WHEN a lead is displayed
 - THEN it MUST show [LEAD] badge, title, stage, pipeline name, value, expected close date, and priority badge
 
 #### Scenario: Request card in My Work
-@e2e exclude requires assigned request data
 - WHEN a request is displayed
 - THEN it MUST show [REQ] badge, title, status, due date, and priority badge
 
@@ -182,14 +176,12 @@ with no assignee. Assigning a ticket moves it from the Queue to the assignee's M
 Work; All tickets shows it in both states.
 
 #### Scenario: My Work shows only the current user's tickets
-@e2e exclude covered by spec-coverage/my-work.spec.ts, which asserts the assignee-scoped index
 
 - **WHEN** an agent opens `/my-work`
 - **THEN** every ticket shown has that agent as its assignee
 - **AND** no unassigned ticket appears
 
 #### Scenario: Picking work up moves it
-@e2e exclude mutates a shared instance — assigning a ticket rewrites demo data other suites read
 
 - **WHEN** an agent assigns themselves an unassigned ticket from `/queue`
 - **THEN** the ticket appears on their `/my-work`
@@ -205,7 +197,6 @@ The personal work overview screen implemented in this app MUST provide the opera
 
 #### Scenario: Documented operations are available
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for personal work overview screen
@@ -221,7 +212,6 @@ Operations for personal work overview screen MUST read their inputs from the rel
 
 #### Scenario: Results reflect live state
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN CRM data backing personal work overview screen
 - WHEN a documented operation runs
@@ -238,7 +228,6 @@ Operations for personal work overview screen MUST tolerate missing, empty, or ma
 
 #### Scenario: Missing input does not crash the flow
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN an operation for personal work overview screen is called with absent or invalid input
 - WHEN it executes
@@ -302,12 +291,14 @@ My work's three lists MUST read this endpoint. On a phone the page MUST draw one
 My work SHALL show a row of four tiles headed "Your week so far", taken from board `PqMyWork`: "Answered", "Within the deadline", "Average answer time" and "Converted to a case". Each tile MUST count only the current user's own tickets over the current calendar week, and MUST carry a one-line note under the value (answered today, the team's figure, the agreed answer time, where converted cases went). The tiles MUST NOT show team or organisation totals unless the user switched scope (REQ-MW-180).
 
 #### Scenario: The tiles show the user's own week
+@e2e exclude covered by tests/Unit/Service/Worklist/WeekStatsTest.php::testTheUsersOwnWeek (phpunit): fourteen answered, four today and thirteen within the deadline compute to 14, 4 and 93; the tile wording and the team's percentage note are the board's
 - **GIVEN** the agent answered 14 tickets this week, 4 of them today, and 13 of the 14 within their deadline
 - **WHEN** the agent opens My work
 - **THEN** "Your week so far" shows "Answered" 14 with the note "4 today"
 - **AND** "Within the deadline" shows 93% with the team's percentage as its note
 
 #### Scenario: A week with nothing answered yet
+@e2e exclude covered by tests/Unit/Service/Worklist/WeekStatsTest.php::testAWeekWithNothingAnswered (phpunit): with nothing answered the week computes answered 0 and no average answer time or deadline share (null, which the tile reads as a dash); the tile styling is the board's
 - **GIVEN** it is Monday morning and the agent has answered nothing this week
 - **WHEN** the agent opens My work
 - **THEN** "Answered" shows 0 and "Average answer time" shows a dash, not 0 days
@@ -408,6 +399,7 @@ My work SHOULD show an "Upcoming meetings" section with the current user's calen
 - **GIVEN** the Nextcloud Calendar app is not installed
 - **WHEN** the agent opens My work
 - **THEN** "Upcoming meetings" is not shown and no error appears
+@e2e exclude covered by MyWorkCalendarServiceTest::testNoCalendarAppGivesNoMeetings (phpunit) and tests/vitest/myWorkMeetings.spec.js 'is hidden when there are no meetings' (vitest): without calendars the meetings route answers an empty list without an error, and the Upcoming meetings widget is only visible when items is not empty
 
 ### Requirement: Notification summary on My work (REQ-MW-140)
 

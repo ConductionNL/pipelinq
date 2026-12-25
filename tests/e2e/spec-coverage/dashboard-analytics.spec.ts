@@ -67,8 +67,14 @@ test('Dashboard: analytics KPIs render as individual widgets, no Unified Analyti
 
 	const content = page.locator('#content-vue')
 	// Board PqOperations: every analytics figure is its own tile.
-	for (const tile of ['Lead conversion', 'Average request turnaround', 'Contacts']) {
-		await expect(content.getByRole('region', { name: tile, exact: true })).toBeVisible({
+	for (const tile of [
+		'Lead conversion',
+		'Average request turnaround',
+		'Contacts',
+	]) {
+		await expect(
+			content.getByRole('region', { name: tile, exact: true }),
+		).toBeVisible({
 			timeout: 15000,
 		})
 	}
@@ -90,8 +96,12 @@ test('Dashboard: the page Period switch drives the analytics period, no per-widg
 	const content = page.locator('#content-vue')
 	const period = content.getByRole('group', { name: 'Period', exact: true })
 	await expect(period).toBeVisible({ timeout: 15000 })
-	await expect(period.getByRole('button', { name: 'Last 30 days' })).toHaveAttribute('aria-pressed', 'true')
-	await expect(page.getByTestId('cn-dashboard-page-date-chip-leads-over-time')).toHaveCount(0)
+	await expect(
+		period.getByRole('button', { name: 'Last 30 days' }),
+	).toHaveAttribute('aria-pressed', 'true')
+	await expect(
+		page.getByTestId('cn-dashboard-page-date-chip-leads-over-time'),
+	).toHaveCount(0)
 
 	const overviewRefetch = page.waitForRequest(
 		(req) =>
@@ -101,7 +111,9 @@ test('Dashboard: the page Period switch drives the analytics period, no per-widg
 	)
 	await period.getByRole('button', { name: 'Last 7 days' }).click()
 	await overviewRefetch
-	await expect(period.getByRole('button', { name: 'Last 7 days' })).toHaveAttribute('aria-pressed', 'true')
+	await expect(
+		period.getByRole('button', { name: 'Last 7 days' }),
+	).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('Dashboard: leads-over-time renders as a chrome-titled chart widget', async ({
