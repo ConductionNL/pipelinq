@@ -25,3 +25,29 @@ The client `createRequest` action SHALL let a client name the request type: `bug
 - **WHEN** the portal reads the field configs of `affectedApp`, `topic` and `appToInstall`
 - **THEN** each declares `visibleWhen` `{field: requestType, op: in, value: [...]}` with the types that ask for it (`affectedApp`: bug and storing; `topic`: vraag; `appToInstall`: aanvraag)
 - **AND** `environment`, which every type asks for, has no condition and always shows
+
+#### Scenario: The type is a card group and the per-type lists are pills
+@e2e exclude covered by PortalRequestTypesTest::testTheTypeIsACardGroupAndTheListsArePills (phpunit): requestType declares widget choices; environment, affectedApp, topic and appToInstall declare widget pills
+
+- **GIVEN** the client `createRequest` action
+- **WHEN** the portal reads the field configs of the request type fields
+- **THEN** `requestType` declares `widget: choices` (a radio card group)
+- **AND** `environment`, `affectedApp`, `topic` and `appToInstall` declare `widget: pills` (choice pills), which a portal without that widget drops for its default select
+
+#### Scenario: A bug or outage asks when and how many; an application asks the wanted start
+@e2e exclude covered by PortalRequestTypesTest::testABugAsksWhenAndHowManyAndAnApplicationItsStart (phpunit): noticedAt and impactScope show for bug and storing, desiredStart for aanvraag; the impact list ends with nvt
+
+- **GIVEN** the client `createRequest` action (board conduction/PtTicketNew)
+- **WHEN** the portal reads the field configs of `noticedAt`, `impactScope` and `desiredStart`
+- **THEN** `noticedAt` ("Wanneer zag je het?", input datetime) and `impactScope` ("Hoeveel mensen last?", pills: Alleen ik, Een paar collega's, Iedereen, N.v.t.) show only for bug and storing
+- **AND** `desiredStart` ("Gewenste start", input date) shows only for aanvraag
+- **AND** the ticket stores them as `noticedAt`, `impactScope` and `desiredStart`
+
+#### Scenario: The request runs in three steps with attachments as files
+@e2e exclude covered by PortalRequestStepsTest::testTheRequestRunsInThreeSteps, testEveryFieldSitsInOneStep and testTheAttachmentsAreAFileField (phpunit): steps Soort en details / Bijlagen / Verstuur (review); attachmentIds is a multiple file field
+
+- **GIVEN** the client `createRequest` action (board conduction/PtTicketNew)
+- **WHEN** the portal reads its `steps`
+- **THEN** the form runs "Soort en details" (the type, its fields, subject and description), "Bijlagen" (the ticket's `attachmentIds` as a multiple file field of at most 20 MB per file) and a review step "Verstuur"
+- **AND** every whitelisted field sits in exactly one step
+- **AND** the portal uploads attachments after the ticket is made and never writes `attachmentIds` from the request body
