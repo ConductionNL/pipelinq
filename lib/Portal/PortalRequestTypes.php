@@ -142,6 +142,27 @@ final class PortalRequestTypes {
 	}//end fields()
 
 	/**
+	 * The createRequest action with the attachments field and the steps
+	 * (PortalRequestSteps). Kept here so the provider depends on one
+	 * request-form class only.
+	 *
+	 * @param array<string, mixed> $action The action without them.
+	 *
+	 * @return array<string, mixed> The action.
+	 *
+	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalRequestSteps is a stateless
+	 *  declaration builder over constants; there is nothing to inject.
+	 */
+	public static function withSteps(array $action): array {
+		$action['fields'][] = PortalRequestSteps::ATTACHMENTS;
+		$action['fieldConfigs'][PortalRequestSteps::ATTACHMENTS] = PortalRequestSteps::attachmentsConfig();
+		$action['steps'] = PortalRequestSteps::steps();
+		return $action;
+	}//end withSteps()
+
+	/**
 	 * The configs with the environment and its app taking their options from
 	 * the client's own environments.
 	 *

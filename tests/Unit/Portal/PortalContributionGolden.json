@@ -768,7 +768,8 @@
                     "appToInstall",
                     "noticedAt",
                     "impactScope",
-                    "desiredStart"
+                    "desiredStart",
+                    "attachmentIds"
                 ],
                 "fieldConfigs": {
                     "title": {
@@ -892,6 +893,13 @@
                                 "aanvraag"
                             ]
                         }
+                    },
+                    "attachmentIds": {
+                        "label": "Bijlagen",
+                        "help": "Een schermafbeelding of logbestand helpt ons het snelst. Niet verplicht.",
+                        "type": "file",
+                        "multiple": true,
+                        "maxSizeMb": 20
                     }
                 },
                 "optionsProviders": {
@@ -1139,7 +1147,38 @@
                     }
                 },
                 "submitLabel": "Verzoek indienen",
-                "successMessage": "Je verzoek is ingediend"
+                "successMessage": "Je verzoek is ingediend",
+                "steps": [
+                    {
+                        "id": "details",
+                        "title": "Soort en details",
+                        "fields": [
+                            "requestType",
+                            "environment",
+                            "affectedApp",
+                            "topic",
+                            "appToInstall",
+                            "title",
+                            "description",
+                            "noticedAt",
+                            "impactScope",
+                            "desiredStart",
+                            "category"
+                        ]
+                    },
+                    {
+                        "id": "attachments",
+                        "title": "Bijlagen",
+                        "fields": [
+                            "attachmentIds"
+                        ]
+                    },
+                    {
+                        "id": "send",
+                        "title": "Verstuur",
+                        "review": true
+                    }
+                ]
             },
             {
                 "id": "replyToRequest",

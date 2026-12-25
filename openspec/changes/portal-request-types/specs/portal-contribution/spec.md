@@ -42,3 +42,12 @@ The client `createRequest` action SHALL let a client name the request type: `bug
 - **THEN** `noticedAt` ("Wanneer zag je het?", input datetime) and `impactScope` ("Hoeveel mensen last?", pills: Alleen ik, Een paar collega's, Iedereen, N.v.t.) show only for bug and storing
 - **AND** `desiredStart` ("Gewenste start", input date) shows only for aanvraag
 - **AND** the ticket stores them as `noticedAt`, `impactScope` and `desiredStart`
+
+#### Scenario: The request runs in three steps with attachments as files
+@e2e exclude covered by PortalRequestStepsTest::testTheRequestRunsInThreeSteps, testEveryFieldSitsInOneStep and testTheAttachmentsAreAFileField (phpunit): steps Soort en details / Bijlagen / Verstuur (review); attachmentIds is a multiple file field
+
+- **GIVEN** the client `createRequest` action (board conduction/PtTicketNew)
+- **WHEN** the portal reads its `steps`
+- **THEN** the form runs "Soort en details" (the type, its fields, subject and description), "Bijlagen" (the ticket's `attachmentIds` as a multiple file field of at most 20 MB per file) and a review step "Verstuur"
+- **AND** every whitelisted field sits in exactly one step
+- **AND** the portal uploads attachments after the ticket is made and never writes `attachmentIds` from the request body
