@@ -80,13 +80,7 @@ trait WinChanceWeightedValue {
 		$chances = [];
 		foreach ($pipelines as $pipeline) {
 			$ids = [($pipeline['id'] ?? null), ($pipeline['uuid'] ?? null), ($pipeline['@self']['id'] ?? null)];
-			$stages = [];
-			foreach ((array) ($pipeline['stages'] ?? []) as $stage) {
-				if (is_array($stage) === true && is_numeric($stage['probability'] ?? null) === true) {
-					$stages[(string) ($stage['name'] ?? '')] = (float) $stage['probability'];
-				}
-			}
-
+			$stages = $this->probabilitiesOf(pipeline: $pipeline);
 			foreach ($ids as $pipelineId) {
 				if (is_scalar($pipelineId) === true && (string) $pipelineId !== '') {
 					$chances[(string) $pipelineId] = $stages;
@@ -96,6 +90,24 @@ trait WinChanceWeightedValue {
 
 		return $chances;
 	}//end stageChances()
+
+	/**
+	 * The win chance of each stage of a pipeline that declares a numeric probability.
+	 *
+	 * @param array<string, mixed> $pipeline The pipeline row.
+	 *
+	 * @return array<string, float> The chances by stage name.
+	 */
+	private function probabilitiesOf(array $pipeline): array {
+		$stages = [];
+		foreach ((array) ($pipeline['stages'] ?? []) as $stage) {
+			if (is_array($stage) === true && is_numeric($stage['probability'] ?? null) === true) {
+				$stages[(string) ($stage['name'] ?? '')] = (float) $stage['probability'];
+			}
+		}
+
+		return $stages;
+	}//end probabilitiesOf()
 
 	/**
 	 * The win chance of a lead's stage in its pipeline, if known.

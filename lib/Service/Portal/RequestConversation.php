@@ -61,12 +61,28 @@ class RequestConversation {
 	public const TO_CLIENT = 'handler_to_citizen';
 
 	/**
+	 * The timeline words for a handler the ticket was given (board conduction/PtTicket).
+	 *
+	 * @var string
+	 */
+	public const ASSIGNED = 'Toegewezen aan %s';
+
+	/**
+	 * The timeline entry id prefix per history field: a status or an assignment.
+	 *
+	 * @var array<string, string>
+	 */
+	private const MOMENT_IDS = ['status' => 'status-', 'name' => 'assigned-'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param MainRegisterReader $tickets Reads the request and its messages.
+	 * @param TicketFileNames    $files   Names the files a post came with.
 	 */
 	public function __construct(
 		private readonly MainRegisterReader $tickets,
+		private readonly TicketFileNames $files,
 	) {
 	}//end __construct()
 
@@ -104,7 +120,7 @@ class RequestConversation {
 				continue;
 			}
 
-			$entries[] = $this->entry(row: $row);
+			$entries[] = $this->post(row: $row);
 		}
 
 		return $entries;
@@ -116,7 +132,8 @@ class RequestConversation {
 	 *
 	 * Read from the ticket's own `statusChanges` (TicketStatusChangesListener),
 	 * which holds a status and a moment only, so nothing about who changed it
-	 * reaches the client. The entries are portaliq's timeline shape, like the
+	 * reaches the client, merged with its `assignments`
+	 * (TicketAssignmentsListener), each read as 'Toegewezen aan <name>'. The entries are portaliq's timeline shape, like the
 	 * question timeline: id, occurredAt, message.
 	 *
 	 * @param string                $requestId The request ticket id, already proven to be the subject's.
@@ -134,26 +151,65 @@ class RequestConversation {
 			return [];
 		}
 
-		$entries = [];
-		foreach (array_values($request['statusChanges']) as $index => $change) {
-			if (is_array($change) === false) {
-				continue;
-			}
+		$entries = array_merge(
+			array_map(
+				static fn (array $entry): array => array_merge($entry, ['message' => ($labels[$entry['message']] ?? $entry['message'])]),
+				$this->moments(history: $request['statusChanges'], key: 'status')
+			),
+			array_map(
+				static fn (array $entry): array => array_merge($entry, ['message' => sprintf(self::ASSIGNED, $entry['message'])]),
+				$this->moments(history: ($request['assignments'] ?? null), key: 'name')
+			)
+		);
 
-			$status = $this->text(value: ($change['status'] ?? null));
-			if ($status === '') {
-				continue;
-			}
-
-			$entries[] = [
-				'id'         => 'status-'.$index,
-				'occurredAt' => $this->text(value: ($change['at'] ?? null)),
-				'message'    => ($labels[$status] ?? $status),
-			];
-		}
+		// Oldest first; entries of one moment keep their order (status before assignment).
+		$order = array_keys($entries);
+		array_multisort(array_column($entries, 'occurredAt'), SORT_STRING, $order, SORT_NUMERIC, $entries);
 
 		return $entries;
 	}//end timeline()
+
+	/**
+	 * Timeline entries from one `{<key>, at}` history on the ticket, with what
+	 * happened as the message; the id is the key's prefix (MOMENT_IDS) and the
+	 * entry's index in the history.
+	 *
+	 * @param mixed  $history The stored history.
+	 * @param string $key     The entry field that holds what happened: status or name.
+	 *
+	 * @return array<int, array{id: string, occurredAt: string, message: string}>
+	 */
+	private function moments(mixed $history, string $key): array {
+		$entries = [];
+		foreach (array_values((array) $history) as $index => $change) {
+			$what = $this->fieldOf(entry: $change, key: $key);
+			if ($what !== '') {
+				$entries[] = [
+					'id'         => self::MOMENT_IDS[$key].$index,
+					'occurredAt' => $this->fieldOf(entry: $change, key: 'at'),
+					'message'    => $what,
+				];
+			}
+		}
+
+		return $entries;
+	}//end moments()
+
+	/**
+	 * One text field of a history entry, '' when the entry is no map.
+	 *
+	 * @param mixed  $entry The history entry.
+	 * @param string $key   The field.
+	 *
+	 * @return string The text.
+	 */
+	private function fieldOf(mixed $entry, string $key): string {
+		if (is_array($entry) === false) {
+			return '';
+		}
+
+		return $this->text(value: ($entry[$key] ?? null));
+	}//end fieldOf()
 
 	/**
 	 * What the request itself says, as the conversation's first entries (board
@@ -183,7 +239,7 @@ class RequestConversation {
 				'senderName' => $this->text(value: ($request['reporterName'] ?? null)),
 				'senderOrganisation' => $this->text(value: ($request['reporterOrganisation'] ?? null)),
 				'read'       => true,
-			];
+			] + $this->filesOf(ticketId: $requestId, ids: ($request['attachmentIds'] ?? null));
 		}
 
 		return array_merge($entries, $this->answerEntries(request: $request, requestId: $requestId));
@@ -274,6 +330,21 @@ class RequestConversation {
 	}//end answer()
 
 	/**
+	 * One message with the names of the files it came with.
+	 *
+	 * @param array<string, mixed> $row The interaction ticket.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
+	 */
+	private function post(array $row): array {
+		$entry = $this->entry(row: $row);
+
+		return ($entry + $this->filesOf(ticketId: $entry['id'], ids: ($row['attachmentIds'] ?? null)));
+	}//end post()
+
+	/**
 	 * One message as portaliq's case message entry.
 	 *
 	 * @param array<string, mixed> $row The interaction ticket.
@@ -301,6 +372,29 @@ class RequestConversation {
 			'read'       => $read,
 		];
 	}//end entry()
+
+	/**
+	 * The names of the files a post came with, as the entry's `files`; [] without any.
+	 *
+	 * The files are stored on the ticket that holds the post (the request for
+	 * its opening, the interaction for a reply), so only that ticket's own
+	 * files can be named.
+	 *
+	 * @param string $ticketId The ticket the post is.
+	 * @param mixed  $ids      Its `attachmentIds`.
+	 *
+	 * @return array{files?: list<string>} The field, or [] when the post has no files.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
+	 */
+	private function filesOf(string $ticketId, mixed $ids): array {
+		$names = $this->files->names(ticketId: $ticketId, ids: $ids);
+		if ($names === []) {
+			return [];
+		}
+
+		return ['files' => $names];
+	}//end filesOf()
 
 	/**
 	 * A trimmed string, '' for anything that is not a scalar.

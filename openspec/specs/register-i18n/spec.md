@@ -173,6 +173,7 @@ Pipeline names, stage names, product names, and product category names/descripti
 - **AND** the product's `price`, `sku`, and `taxRate` SHALL remain language-independent
 
 #### Scenario: Client and contact data is NOT translatable
+@e2e exclude covered by RegisterSchemaPostureTest::testClientAndContactPropertiesAreNotTranslatable (phpunit)
 - **GIVEN** a client object with properties `tradeName`, `address`, `phone`, `email`
 - **WHEN** these properties are inspected for `translatable` flag
 - **THEN** all client/contact properties SHALL have `translatable: false` (or unset)
@@ -217,16 +218,18 @@ Translation strings involving counts MUST use Nextcloud's plural translation fun
 - **AND** in Dutch: `"1 lead"` (singular), `"5 leads"` (plural)
 
 #### Scenario: Plural form for overdue days
-- **GIVEN** a lead that is overdue
+@e2e exclude covered by registerI18nPlurals.spec.js::says "dag te laat" for one day and "dagen te laat" for more (vitest): requestDueText reads "1 dag te laat" and "3 dagen te laat" from the combined catalogue key.
+- **GIVEN** a request or task whose deadline has passed
 - **WHEN** the overdue indicator is rendered
-- **THEN** the UI SHALL use `n('pipelinq', 'day overdue', 'days overdue', days)` for correct pluralization
-- **AND** in Dutch: `"dag te laat"` (singular), `"dagen te laat"` (plural)
+- **THEN** the UI SHALL use `n('pipelinq', '%n day overdue', '%n days overdue', days)` for correct pluralization
+- **AND** in Dutch: `"1 dag te laat"` (singular), `"3 dagen te laat"` (plural)
 
 #### Scenario: Plural forms in confirmation dialogs
-- **GIVEN** a confirmation dialog for deleting pipeline stages
-- **WHEN** the pipeline has multiple stages
-- **THEN** the message SHALL use pluralization: `n('pipelinq', 'This pipeline has %n stage.', 'This pipeline has %n stages.', count)`
-- **AND** in Dutch: `"Deze pipeline heeft %n fase."` / `"Deze pipeline heeft %n fasen."`
+@e2e exclude covered by registerI18nPlurals.spec.js::warns in the singular for one stage and the plural for more (vitest): the delete pipeline dialog asks for the combined key and the Dutch forms read "1 fase" and "4 fasen".
+- **GIVEN** a confirmation dialog for deleting a pipeline
+- **WHEN** the pipeline has stages
+- **THEN** the message SHALL use pluralization: `n('pipelinq', 'This pipeline has {count} stage. All stage configuration will be lost.', 'This pipeline has {count} stages. All stage configuration will be lost.', count, { count })`
+- **AND** in Dutch: `"Deze pipeline heeft {count} fase. Alle faseconfiguratie gaat verloren."` / `"Deze pipeline heeft {count} fasen. Alle faseconfiguratie gaat verloren."`
 
 ### Requirement: Date, number, and currency formatting MUST respect user locale
 
@@ -344,6 +347,7 @@ Pipelinq's translation files MUST maintain the standard Nextcloud app `l10n/` di
 - **AND** no trailing commas or syntax errors SHALL be present
 
 #### Scenario: Adding a new language
+@e2e exclude covered by l10nLocaleFiles.spec.js (vitest): every shipped locale is a .json with translations and a .js in the Nextcloud register layout with its plural rule, and no loader code names a locale file, so a new language is files only; that Nextcloud picks the files up for a French user is the platform's own behaviour.
 - **GIVEN** a community contributor wants to add French translations
 - **WHEN** they create `l10n/fr.json` and `l10n/fr.js`
 - **THEN** the files SHALL follow the same format as `nl.json` and `nl.js`

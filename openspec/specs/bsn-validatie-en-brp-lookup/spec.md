@@ -29,9 +29,11 @@ De 11-proef validatie gebeurt client-side en blokkeert ongeldig BSN onmiddellijk
 
 - GIVEN een medewerker voert BSN `123456789` in (faalt de 11-proef)
 - WHEN de validatie wordt uitgevoerd
-- THEN wordt de invoer geweigerd met de melding "Dit BSN voldoet niet aan de 11-proef (controlesom fout)"
+- THEN wordt de invoer geweigerd met de melding "Dit BSN voldoet niet aan de 11-proef" (en: "This BSN does not pass the 11-check")
 - AND de "Ophalen uit BRP"-knop blijft disabled
 - AND geen lookup wordt gestart
+
+@e2e exclude covered by brpContactPanelRendered.spec.js::BrpContactPanel rendered refuses 123456789 on the 11-check, keeps the lookup disabled and calls nothing (vitest): the field shows the 11-check error, the button stays disabled, no request is sent.
 
 #### Scenario: Niet-9-cijferige invoer (REQ-BSN-001-03)
 @e2e exclude covered by brpContactPanelRendered.spec.js::BrpContactPanel rendered names the 9-digit rule for input of the wrong shape and keeps the lookup disabled (vitest): 12345678 and 12345678a show 'A BSN is exactly 9 digits' (nl: Een BSN bestaat uit exact 9 cijfers), the button stays disabled, no request is sent.
@@ -48,6 +50,8 @@ De 11-proef validatie gebeurt client-side en blokkeert ongeldig BSN onmiddellijk
 - THEN gebeurt dit geheel client-side (geen verzoek naar /api/brp/validate)
 - AND de response is onmiddellijk (<100ms)
 
+@e2e exclude covered by brpContactPanelRendered.spec.js::BrpContactPanel rendered accepts 123456782 by the 11-check alone, enables the lookup and calls nothing (vitest): the verdict is set synchronously on input, before any await of a request, and no request is sent.
+
 ### Requirement: BRP-lookup vereist expliciete verzoekreden en doelbinding (REQ-BSN-002)
 
 The system SHALL refuse a BRP lookup that has no request reason and purpose, and SHALL record both with the lookup.
@@ -59,11 +63,12 @@ Elke BRP-lookup moet een geldige verzoekreden en doelbinding hebben, vastgelegd 
 **Files**: `lib/Controller/BrpController.php`, frontend modal
 
 #### Scenario: Lookup zonder reden wordt geblokkeerd (REQ-BSN-002-01)
+@e2e exclude covered by cashDropJustificationBrpKeywordModals.spec.js::BrpDoelbindingModal cannot retrieve until a reason and a legal basis are chosen (vitest): the retrieve button stays disabled until both a verzoekreden and a grondslag are chosen, and neither a click nor a form submit emits submit before that, so the panel sends no lookup.
 
 - GIVEN een medewerker klikt "Ophalen uit BRP" op een Contact met geldig BSN
 - WHEN het systeem een modal toont
-- THEN moet de medewerker een "Verzoekreden" selecteren (verplicht dropdown)
-- AND zonder selectie kan de "Ophalen"-knop niet geklikt worden (greyed out)
+- THEN moet de medewerker een "Verzoekreden" en een grondslag selecteren (verplichte dropdowns)
+- AND zonder beide selecties kan de "Ophalen"-knop niet geklikt worden (greyed out) en verstuurt het formulier niets
 - AND geen API-call naar HaalCentraal wordt gedaan
 
 #### Scenario: Doelbinding wordt vastgelegd (REQ-BSN-002-02)
@@ -76,6 +81,7 @@ Elke BRP-lookup moet een geldige verzoekreden en doelbinding hebben, vastgelegd 
 - AND de lookup gaat door naar HaalCentraal
 
 #### Scenario: Vrij tekstveld voor specifieke onderbouwing (REQ-BSN-002-03)
+@e2e exclude covered by cashDropJustificationBrpKeywordModals.spec.js::BrpDoelbindingModal adds a note of twenty characters or more to the reason, and the VOG flag and leaves a shorter note out of the reason (vitest): a note of 20 or more characters is appended to the reason as 'Overig — Inzage gevraagd door betrokkene', a shorter one is dropped; BrpLookupGoldenTest (phpunit), case 'lookup: remote hit, basis and links', saves the lookup request with that verzoekreden, and BsnAuditTraceTest::testGolden writes the verzoekreden on the BsnAuditRecord.
 
 - GIVEN de verzoekreden is geselecteerd
 - WHEN de medewerker aanvullende toelichting invult van >= 20 tekens

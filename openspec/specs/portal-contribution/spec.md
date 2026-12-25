@@ -52,11 +52,20 @@ For a subject with `audience = 'client'`, `getContribution()` MUST return a mani
 - **AND** it MUST NOT contain a `contactmoment` collection (internal `notes` would leak — see the change design.md exclusions)
 
 #### Scenario: Client create actions are conservative whitelists
+@e2e exclude covered by PortalContributionProviderTest::testClientActionsAreConservativeWhitelists (phpunit): the client manifest's create actions carry the whitelisted fields, stamp the ticket kind server-side and expose none of the internal ones
 
 - **GIVEN** a resolved subject with `audience = 'client'`
 - **WHEN** `getContribution($subject)` is called
-- **THEN** the manifest actions MUST be exactly `create request` (fields `title`, `description`, `category`) and `create complaint` (fields `title`, `description`, `category`)
-- **AND** no action field list may include `status`, `assignee`, `assignedTo`, `priority`, `pipeline`, `queue`, `stage`, or any SLA property
+- **THEN** the manifest's `create` actions MUST include `create request` (fields `title`, `description`, `category`) and `create complaint` (fields `title`, `description`, `complaintCategory`), each stamping its `ticketType` from `defaults` and never accepting it as a field
+- **AND** no action field list may include `status`, `assignee`, `assignedTo`, `priority`, `pipeline`, `queue`, `stage`, `slaDeadline`, `slaStatus`, `client`, `contact`, `resolution`, `resolvedAt`
+#### Scenario: Client create actions are the named set
+@e2e exclude covered by PortalContributionProviderTest::testClientActionsAreConservativeWhitelists (phpunit): the create actions are the six named, createRequest and createComplaint carry exactly their whitelisted fields and server-side ticketType default, and no action exposes a forbidden field.
+
+- **GIVEN** a resolved subject with `audience = 'client'`
+- **WHEN** `getContribution($subject)` is called
+- **THEN** the create actions MUST be exactly `askQuestion`, `createComplaint`, `createOwnComplaint`, `createOwnRequest`, `createRequest` and `replyToRequest`
+- **AND** `createRequest` MUST take the fields `title`, `description`, `category` and `createComplaint` the fields `title`, `description`, `complaintCategory`, each stamping its `ticketType` server-side from `defaults` and keeping `scopeField` `client` with `scopeClaim` `clientId`
+- **AND** no action field list may include `status`, `assignee`, `assignedTo`, `priority`, `pipeline`, `queue`, `stage`, `client`, `contact`, `resolution`, `resolvedAt` or any SLA property
 
 ### Requirement: Customer Audience Contribution
 
@@ -177,6 +186,18 @@ internals. The portal reads the sender from `portalSender`, the about line and i
 - THEN she reads the portal messages on her own client record, newest first
 - AND a phone call or visit logged on her record does not show
 - AND a message she has not opened counts in the badge
+
+### Requirement: a client archives a message in the customer portal (REQ-CMP-008)
+The `myMessages` collection SHALL name `portalArchived` as its archive field (`messageFields.archived`),
+so the portal's archive endpoint writes that one boolean on the client's own portal interaction and
+the portal's archived tab lists it (board conduction/PtMessages "Archiveer", "Gearchiveerd").
+`portalArchived` SHALL be a ticket property hidden from forms, false by default.
+
+#### Scenario: Fatima archives a conversation
+- GIVEN Fatima reads "Kwartaalgesprek Q1 2027" in Mijn Conduction
+- WHEN she chooses "Archiveer"
+- THEN portaliq writes only `portalArchived: true` on that interaction, and it shows under Gearchiveerd
+- @e2e exclude covered by PortalMessagesTest::testTheInboxReadsTheInteractionsPortalFieldsOnly (phpunit) and portaliq ContributionControllerTest archive tests
 
 ### Requirement: the Zuidwaard example set carries Wilma's messages (REQ-CMP-002)
 
@@ -324,9 +345,12 @@ A ticket SHALL keep `reporterName`, the full name of its reporting `contact`,
 updated on every save. It SHALL be empty without a client, and when the
 contact's `client` is not the ticket's own `client`. A ticket without a
 `contact` SHALL keep the `reporterName` it was given (a team or a submitter
-not on file, as an example set or a web form writes it). The
-`clientRequests` collection SHALL project `reporterName` and show it in the
-ticket card with the label "Gemeld door", and SHALL NOT project `contact`.
+not on file, as an example set or a web form writes it). Such a ticket SHALL
+hold `reporterKind` "team"; a ticket with a reporting contact, or without any
+reporter, SHALL hold none. The
+`clientRequests` collection SHALL project `reporterName` and `reporterKind` and
+show the name in the ticket card with the label "Gemeld door", and SHALL NOT
+project `contact`.
 
 #### Scenario: The ticket names who reported it
 @e2e exclude covered by TicketFollowerNamesListenerTest::testTheReporterAndTheFollowersAreNamed (phpunit): saving the ticket stores reporterName Fatima el Idrissi.
@@ -348,6 +372,14 @@ ticket card with the label "Gemeld door", and SHALL NOT project `contact`.
 - **GIVEN** a request ticket of organisation `org-1` without a `contact`, created with `reporterName` "Team Communicatie"
 - **WHEN** the ticket is saved, and saved again later
 - **THEN** its `reporterName` is still "Team Communicatie"
+- **AND** its `reporterKind` is "team"
+
+#### Scenario: A reporting contact clears the team kind
+@e2e exclude covered by TicketFollowerNamesListenerTest::testAReportingContactClearsTheTeamKind (phpunit): adding contact Bram Kok writes reporterName Bram Kok and an empty reporterKind.
+
+- **GIVEN** a request ticket of organisation `org-1` with `reporterName` "Team Communicatie" and `reporterKind` "team"
+- **WHEN** contact "Bram Kok" of `org-1` is set as its reporting contact and it is saved
+- **THEN** its `reporterName` is "Bram Kok" and its `reporterKind` is empty
 
 ### Requirement: An organisation reads who handles its request, by first name
 
@@ -421,6 +453,9 @@ changed it, in `statusChanges`, on every save that changes the status. The
 `clientRequests` collection SHALL declare a `timeline` provider that returns
 the opened request's `statusChanges` as timeline entries, and SHALL NOT
 project `statusChanges`, `assignee` or `notes` (`priority` is projected on purpose: change client-request-priority).
+A ticket SHALL also record each handler it is given, by display name with the
+moment and never the user id, in `assignments`; the timeline SHALL merge those
+as "Toegewezen aan <name>", oldest first (board conduction/PtTicket).
 
 #### Scenario: A handler picks up an organisation's ticket
 @e2e exclude covered by TicketStatusChangesListenerTest::testAChangedStatusAppendsOnce (phpunit): new to in_progress leaves statusChanges holding both statuses with a moment and no actor.
@@ -436,6 +471,14 @@ project `statusChanges`, `assignee` or `notes` (`priority` is projected on purpo
 - **GIVEN** a request ticket with status `in_progress` as its last recorded status
 - **WHEN** the ticket is saved with another title
 - **THEN** no entry is added to `statusChanges`
+
+#### Scenario: A handler is given an organisation's ticket
+@e2e exclude covered by TicketAssignmentsListenerTest::testANewTicketRecordsItsHandler and RequestConversationTest::testTheTimelineNamesEachHandlerBetweenTheStatuses (phpunit): assignee jules (display name Jules Bakker) stores {name: Jules Bakker, at} without the uid; the timeline reads Ontvangen, Toegewezen aan Jules Bakker, In behandeling in moment order.
+
+- **GIVEN** a request ticket of organisation `org-1` received at 11:20
+- **WHEN** it is assigned to `jules` (display name "Jules Bakker") at 11:34 and set to `in_progress` at 12:05
+- **THEN** its `assignments` hold "Jules Bakker" with the moment and not the user id
+- **AND** a contact of `org-1` reads "Ontvangen", "Toegewezen aan Jules Bakker" and "In behandeling" in that order in its timeline
 
 ### Requirement: A client reads and answers the conversation on one organisation ticket
 
@@ -474,7 +517,9 @@ the opened request, stamp kind, channel and direction server-side and stamp
 A ticket SHALL keep `agreement`, a summary of the SLA target that answers the
 customer (resolution first, then first response, then acknowledgement, else the
 first target with a due date): `kind`, `duration`, `progress` (whole percent,
-0 to 100), `paused` and `state`, updated on every save. It SHALL be empty
+0 to 100), `paused` and `state`, updated on every save. When the ticket has an
+`slaDeadline` the summary SHALL also hold `dueAt`, that moment, so the portal
+can say when the answer is due; it holds no actor. It SHALL be empty
 without an SLA policy or a dated target. The `clientRequests` collection SHALL
 project `agreement` and SHALL NOT project `slaStatus`.
 
@@ -485,6 +530,14 @@ project `agreement` and SHALL NOT project `slaStatus`.
 - **WHEN** it is paused because it waits on the customer and is saved
 - **THEN** its `agreement` is {kind resolution, duration P2D, progress 55, paused true, state on-track}
 - **AND** a contact of `org-1` reads that summary and never the policy id or breach events
+
+#### Scenario: The answer is due today
+@e2e exclude covered by TicketAgreementListenerTest::testTheSummaryNamesWhenTheAnswerIsDue (phpunit): a ticket with an slaDeadline stores it as agreement.dueAt, trimmed, and a ticket without one has no dueAt.
+
+- **GIVEN** a request ticket under a policy whose `slaDeadline` is today at 17:00
+- **WHEN** it is saved
+- **THEN** its `agreement` holds `dueAt` with today at 17:00
+- **AND** a ticket without an `slaDeadline` has no `dueAt` in its `agreement`
 
 #### Scenario: No policy applies
 @e2e exclude covered by TicketAgreementListenerTest::testLosingThePolicyClearsTheSummary (phpunit): a ticket without an SLA envelope is saved with an empty agreement.
@@ -523,6 +576,76 @@ write no ticket field the client sends.
 - **GIVEN** a request ticket of organisation `org-2`
 - **WHEN** a contact of `org-1` resolves it
 - **THEN** the answer is 404 and no transition runs
+
+### Requirement: An organisation approves a request that waits for it
+
+The client manifest SHALL declare an action `approveRequest` on rows of
+`clientRequests` whose status is `awaiting_customer`. Its endpoint SHALL,
+only when the request is a `request` ticket of the caller's `clientId` in that
+status, file the approval in the ticket's conversation as an inbound portal
+interaction of the same client whose `parentTicket` is the request, and move
+the request through the `resume` transition back to `in_progress`. It SHALL
+answer 404 for a request of another organisation, or one that does not exist,
+and 409 for a request in any other status, and SHALL write no ticket field the
+client sends.
+
+#### Scenario: A contact approves a ticket that waits for them
+@e2e exclude covered by PortalTicketApprovalTest::testARequestWaitingForTheCustomerIsApproved (phpunit): an awaiting_customer request of the caller gets an inbound portal message "Akkoord gegeven." under it and runs resume.
+
+- **GIVEN** a request ticket of organisation `org-1` with status `awaiting_customer`
+- **WHEN** a contact of `org-1` presses "Akkoord geven"
+- **THEN** an inbound portal interaction "Akkoord gegeven." is filed under the ticket
+- **AND** the ticket moves through the `resume` transition to `in_progress`
+
+#### Scenario: A ticket that does not wait for the customer
+@e2e exclude covered by PortalTicketApproveControllerTest::testARequestInProgressIsAConflict (phpunit): approving an in_progress request answers 409 and nothing is written.
+
+- **GIVEN** a request ticket of organisation `org-1` with status `in_progress`
+- **WHEN** a contact of `org-1` approves it
+- **THEN** the answer is 409, no message is filed and no transition runs
+
+#### Scenario: Another organisation's ticket is not approved
+@e2e exclude covered by PortalTicketApproveControllerTest::testAnotherOrganisationsTicketIsNotFound (phpunit): approving an org-2 request as org-1 answers 404 and nothing is written.
+
+- **GIVEN** a request ticket of organisation `org-2` with status `awaiting_customer`
+- **WHEN** a contact of `org-1` approves it
+- **THEN** the answer is 404, no message is filed and no transition runs
+
+### Requirement: An organisation answers its own request with files
+
+The client manifest SHALL declare an endpoint action `answerRequest` on rows of
+`clientRequests` whose status is `new`, `in_progress` or `awaiting_customer`,
+with the hidden field `request`, the answer `description` and up to five files
+under `files` (board commonground/PtTickets "Bestand toevoegen"). Its endpoint
+SHALL, only when the request is a `request` ticket of the caller's `clientId`,
+file the answer as an inbound portal interaction of the same client whose
+`parentTicket` is the request itself, with the files stored on it. It SHALL
+answer 404 for a request of another organisation, a ticket that is not a
+request, or one that does not exist, 422 for an empty answer or more than five
+files, and SHALL take the client from the portal assertion, never from the body.
+The create action `replyToRequest` stays for the answer without files.
+
+#### Scenario: A contact answers a ticket with a file
+@e2e exclude covered by PortalMessageReplyTest::testAnOrganisationAnswersItsRequestWithAFile (phpunit): the answer is an inbound portal interaction under the request with the file's id on it.
+
+- **GIVEN** a request ticket of organisation `org-1`
+- **WHEN** a contact of `org-1` sends an answer with a screenshot
+- **THEN** an inbound portal interaction with that answer is filed under the request
+- **AND** the screenshot is stored on that interaction
+
+#### Scenario: Another organisation's ticket takes no answer
+@e2e exclude covered by PortalMessageReplyTest::testAnAnswerOnSomeoneElsesRequestIsNotFound (phpunit) and PortalMessageControllerTest::testARequestAnswerOnSomeoneElsesRequestIsNotFound (phpunit): 404 and nothing is written.
+
+- **GIVEN** a request ticket of organisation `org-2`
+- **WHEN** a contact of `org-1` answers it
+- **THEN** the answer is 404 and nothing is filed
+
+#### Scenario: An empty answer or too many files
+@e2e exclude covered by PortalMessageReplyTest::testAnEmptyAnswerOrTooManyFilesIsRefused (phpunit): 422 before anything is written.
+
+- **GIVEN** a request ticket of organisation `org-1`
+- **WHEN** a contact of `org-1` sends an empty answer, or six files
+- **THEN** the answer is refused and nothing is filed
 
 ### Requirement: A ticket keeps the customer's rating of it
 
@@ -565,6 +688,14 @@ environment of the ticket's own `client`. `relations` SHALL hold no uuid.
 - **GIVEN** a request ticket of organisation `org-1`
 - **WHEN** its environment is set to an environment of `org-2`
 - **THEN** its `relations` hold no entry of kind `environment`
+
+#### Scenario: The ticket card names the app with its version
+@e2e exclude covered by TicketRelationsListenerTest::testTheAppInTheClientsEnvironmentIsNamed and testTheAppNameFallsBackToTheCategory (phpunit): appName OpenCatalogi 2.4.0, else the category's words.
+
+- **GIVEN** a request ticket of organisation `org-1` in category "OpenCatalogi" whose environment has OpenCatalogi 2.4.0 installed
+- **WHEN** the ticket is saved
+- **THEN** its `appName` reads "OpenCatalogi 2.4.0", and a portal shows it as "App" in place of the category (board conduction/PtTicket)
+- **AND** a ticket whose environment does not report its app reads the category in the organisation's words ("KeepIQ", "Werkplek"); a ticket without a category has no `appName`
 
 ### Requirement: A ticket names the customer contract that governs it
 
@@ -624,3 +755,74 @@ back-office field.
 - **WHEN** a contact of `org-1` reads the `clientOrganisation` collection
 - **THEN** they read the team entry with its name, role and action
 - **AND** they do not read the client's `accountOwner`
+
+### Requirement: An organisation reads the kind of its request
+
+The `clientRequests` collection SHALL project `requestType`, the kind of request the client
+filed (bug, storing, vraag or aanvraag), so a portal can tab its outages apart (board
+commonground/PtTickets "Storingen en onderhoud").
+
+#### Scenario: The client lists its tickets
+@e2e exclude covered by PortalContributionGoldenTest::testGolden (phpunit): the client audience's clientRequests collection projects requestType beside category and status.
+
+- **GIVEN** a request ticket of `org-1` with `requestType` "storing"
+- **WHEN** a contact of `org-1` lists the organisation's tickets in the portal
+- **THEN** the row carries `requestType` "storing"
+
+### Requirement: A client opens the papers of its contract on the portal
+
+The `clientContracts` collection SHALL declare a `documents` provider `contractDocuments` that lists only the files on the opened contract that were released (shared) in OpenRegister, oldest first, each as `{id, title, kind, group, date, file, mimeType, size}`. `group` SHALL be the folder the paper belongs in by the words of its file name: `SLA`, `Privacy`, `Rapportages`, otherwise `Contracten`. A failed read SHALL list nothing. The organisation's `contracts` page SHALL end with a documents block over `clientContracts` with `eachRecord`, `together` and `groupBy: group`.
+
+#### Scenario: The released papers of a contract are listed by folder
+@e2e exclude covered by ContractDocumentsTest::testTheReleasedFilesReadAsEntriesOldestFirst (phpunit): only shared files of con-1 are asked; the signed contract, the SLA and the processing agreement read oldest first under Contracten, SLA and Privacy.
+
+- **GIVEN** a contract of organisation `org-1` with a released signed contract, SLA and processing agreement
+- **WHEN** a contact of `org-1` opens the Contracten page
+- **THEN** the three papers are listed oldest first under Contracten, SLA and Privacy
+
+#### Scenario: A paper's folder follows its name
+@e2e exclude covered by ContractDocumentsTest::testAPapersFolderFollowsItsTitle (phpunit): service-level-agreement reads SLA, DPA_signed Privacy, Maandrapportage Rapportages, Islands offerte Contracten.
+
+- **GIVEN** a released paper named "DPA_signed.pdf"
+- **WHEN** the contract's papers are listed
+- **THEN** the paper is in the Privacy folder
+
+#### Scenario: A failed read lists nothing
+@e2e exclude covered by ContractDocumentsTest::testAFailureAnswersNothing (phpunit): a throwing file service, a non-file node, no OpenRegister and an empty id all answer an empty list.
+
+- **GIVEN** OpenRegister cannot read the contract's folder
+- **WHEN** the contract's papers are listed
+- **THEN** no paper is listed
+
+#### Scenario: The contracts page lists every contract's papers
+@e2e exclude covered by ContractDocumentsTest::testTheContractsPageListsThePapersOfEveryContract (phpunit): clientContracts declares the contractDocuments provider and the contracts page ends with the documents block (eachRecord, together, groupBy group).
+
+- **GIVEN** the client audience's contribution
+- **WHEN** portaliq reads its collections and pages
+- **THEN** `clientContracts` declares the `contractDocuments` provider
+- **AND** the `contracts` page lists the papers of every contract in one card, headed by folder
+
+### Requirement: The first answer meets the SLA first-response target
+
+When a ticket holds `firstResponseAt`, every SLA re-evaluation of the ticket SHALL mark its `firstResponse` target met at that moment (`status` met, `withAt` the moment), unless the target was already breached at that moment. The target SHALL be judged at the answer's own moment, in the target's calendar, so an answer in time counts as met however late the evaluation runs, and a late answer stays breached. No other target SHALL be marked by the answer. A ticket without a readable `firstResponseAt` SHALL leave the target open.
+
+#### Scenario: An answer in time meets the target
+@e2e exclude covered by SlaObjectUpdatedListenerTest::testTheFirstAnswerMeetsTheFirstResponseTargetOnlyInTime (phpunit): a PT4H 24x7 target started 08:00 and answered 09:40 reads met with withAt 09:40, evaluated weeks later; the resolution target is not met.
+
+- **GIVEN** a request ticket whose first-response target of 4 hours started at 08:00
+- **WHEN** the organisation first answers at 09:40 and the ticket is re-evaluated later
+- **THEN** the first-response target is met at 09:40
+
+#### Scenario: A late answer stays breached
+@e2e exclude covered by SlaObjectUpdatedListenerTest::testTheFirstAnswerMeetsTheFirstResponseTargetOnlyInTime (phpunit): the same target answered at 13:00 reads breached.
+
+- **GIVEN** the same ticket answered first at 13:00
+- **WHEN** the ticket is re-evaluated
+- **THEN** the first-response target is breached, not met
+
+#### Scenario: No answer leaves the target open
+@e2e exclude covered by SlaObjectUpdatedListenerTest::testNoFirstAnswerLeavesTheTargetOpen (phpunit): no, an empty and an unreadable firstResponseAt leave the target not met and without withAt.
+
+- **GIVEN** a ticket without a first answer
+- **WHEN** the ticket is re-evaluated
+- **THEN** the first-response target is not met

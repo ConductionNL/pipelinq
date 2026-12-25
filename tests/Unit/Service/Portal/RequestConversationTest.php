@@ -15,7 +15,10 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\RequestConversation;
+use OCA\Pipelinq\Service\Portal\TicketFileNames;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Board conduction/PtTicket: the messages on one request, both ways, from the
@@ -28,10 +31,11 @@ class RequestConversationTest extends TestCase {
 	 *
 	 * @param array<string, mixed>|null       $request The request ticket.
 	 * @param array<int, array<string, mixed>> $rows    What the filtered read returns.
+	 * @param array<string, list<mixed>>      $stored  The files OpenRegister lists per ticket id.
 	 *
 	 * @return RequestConversation
 	 */
-	private function conversation(?array $request, array $rows): RequestConversation {
+	private function conversation(?array $request, array $rows, array $stored = []): RequestConversation {
 		$reader = $this->createMock(originalClassName: MainRegisterReader::class);
 		$reader->method('find')->willReturnCallback(
 			static fn (string $schemaKey, string $id): ?array => ($schemaKey === 'ticket' && $id === 'req-1') ? $request : null
@@ -43,7 +47,7 @@ class RequestConversationTest extends TestCase {
 				return $rows;
 			}
 		);
-		return new RequestConversation(tickets: $reader);
+		return new RequestConversation(tickets: $reader, files: $this->fileNames(stored: $stored));
 	}//end conversation()
 
 	/**
@@ -233,4 +237,133 @@ class RequestConversationTest extends TestCase {
 		$this->assertSame([], $this->conversation(request: ['ticketType' => 'complaint', 'statusChanges' => [['status' => 'new']]], rows: [])->timeline(requestId: 'req-1', labels: []));
 		$this->assertSame([], $this->conversation(request: ['ticketType' => 'request'], rows: [])->timeline(requestId: 'req-1', labels: []));
 	}//end testOnlyARequestWithHistoryHasATimeline()
+
+	/**
+	 * The timeline names each handler the request was given between its statuses, oldest first.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+	 */
+	public function testTheTimelineNamesEachHandlerBetweenTheStatuses(): void {
+		$timeline = $this->conversation(
+			request: [
+				'ticketType' => 'request',
+				'client' => 'org-1',
+				'statusChanges' => [
+					['status' => 'new', 'at' => '2026-12-09T11:20:00+00:00'],
+					['status' => 'in_progress', 'at' => '2026-12-09T12:05:00+00:00'],
+				],
+				'assignments' => [
+					['name' => 'Jules Bakker', 'at' => '2026-12-09T11:34:00+00:00'],
+					['name' => '', 'at' => '2026-12-09T11:40:00+00:00'],
+					'kapot',
+				],
+			],
+			rows: []
+		)->timeline(requestId: 'req-1', labels: ['new' => 'Ontvangen', 'in_progress' => 'In behandeling']);
+
+		$this->assertSame(
+			[
+				['id' => 'status-0', 'occurredAt' => '2026-12-09T11:20:00+00:00', 'message' => 'Ontvangen'],
+				['id' => 'assigned-0', 'occurredAt' => '2026-12-09T11:34:00+00:00', 'message' => 'Toegewezen aan Jules Bakker'],
+				['id' => 'status-1', 'occurredAt' => '2026-12-09T12:05:00+00:00', 'message' => 'In behandeling'],
+			],
+			$timeline
+		);
+	}//end testTheTimelineNamesEachHandlerBetweenTheStatuses()
+
+	/**
+	 * The file names reader over a stub of OpenRegister's file service.
+	 *
+	 * @param array<string, list<mixed>> $stored The files OpenRegister lists per ticket id.
+	 *
+	 * @return TicketFileNames
+	 */
+	private function fileNames(array $stored): TicketFileNames {
+		$service = new class ($stored) {
+			/**
+			 * @param array<string, list<mixed>> $stored The files per ticket id.
+			 */
+			public function __construct(private array $stored) {
+			}
+
+			/**
+			 * @param string $objectId The ticket id.
+			 *
+			 * @return list<mixed>
+			 */
+			public function getFiles(string $objectId): array {
+				if ($objectId === 'broken') {
+					throw new \RuntimeException('listing failed');
+				}
+
+				return ($this->stored[$objectId] ?? []);
+			}
+		};
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturn($service);
+
+		return new TicketFileNames(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+	}//end fileNames()
+
+	/**
+	 * The opening post and a reply each name the files they came with, from their own ticket only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
+	 */
+	public function testAPostNamesTheFilesItCameWith(): void {
+		$node = new class {
+			/**
+			 * @return int
+			 */
+			public function getId(): int {
+				return 41;
+			}
+
+			/**
+			 * @return string
+			 */
+			public function getName(): string {
+				return 'schermafbeelding-indexeren.png';
+			}
+		};
+		$messages = $this->conversation(
+			request: ['ticketType' => 'request', 'client' => 'org-1', 'description' => 'De index hangt.', 'attachmentIds' => ['41', 42, '99', '', '41']],
+			rows: [
+				['id' => 'm-1', 'client' => 'org-1', 'parentTicket' => 'req-1', 'direction' => 'inbound', 'description' => 'Hier de log.', 'attachmentIds' => ['7']],
+				['id' => 'm-2', 'client' => 'org-1', 'parentTicket' => 'req-1', 'direction' => 'outbound', 'description' => 'Dank.', 'attachmentIds' => ['41']],
+			],
+			stored: [
+				'req-1' => [
+					$node,
+					['id' => 42, 'title' => 'log.zip'],
+					['id' => 7, 'name' => 'niet van dit ticket.txt'],
+					// Entries the listing may hold that name nothing: not a file, a name that is no text.
+					'los',
+					['id' => 99, 'title' => ['geneste naam']],
+				],
+				'm-1'   => [['id' => '7', 'name' => 'indexer.log']],
+			]
+		)->messages(requestId: 'req-1');
+
+		$this->assertSame(['schermafbeelding-indexeren.png', 'log.zip'], $messages[0]['files']);
+		$this->assertSame(['indexer.log'], $messages[1]['files']);
+		// File 41 belongs to the request, not to reply m-2, so m-2 names nothing.
+		$this->assertArrayNotHasKey('files', $messages[2]);
+	}//end testAPostNamesTheFilesItCameWith()
+
+	/**
+	 * A ticket whose files cannot be listed names none, and its post still reads.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
+	 */
+	public function testAFailedFileListingNamesNoFiles(): void {
+		$this->assertSame([], $this->fileNames(stored: [])->names(ticketId: 'broken', ids: ['1']));
+		$this->assertSame([], $this->fileNames(stored: ['t' => [['id' => 1, 'name' => 'a.txt']]])->names(ticketId: 't', ids: 'not-a-list'));
+	}//end testAFailedFileListingNamesNoFiles()
 }//end class

@@ -150,6 +150,28 @@ describe('saveRelationship', () => {
 		expect(ctx.fetchRelationships).toHaveBeenCalled()
 	})
 
+	it('writes a partner relationship as its own inverse in both directions', async () => {
+		const ctx = card({
+			relationships: [],
+			addForm: {
+				toContact: 'c2',
+				type: 'partner',
+				notes: '',
+				startDate: '',
+				endDate: '',
+				strength: 'medium',
+			},
+		})
+		await ctx.saveRelationship()
+		const rows = ctx.objectStore.saveObject.mock.calls.map(([, row]) => row)
+		expect(
+			rows.map((r) => [r.fromContact, r.toContact, r.type, r.inverseType]),
+		).toEqual([
+			['me', 'c2', 'partner', 'partner'],
+			['c2', 'me', 'partner', 'partner'],
+		])
+	})
+
 	it('reads an unknown type as its own inverse without a category, and an unlisted entity as a contact', async () => {
 		const ctx = card({
 			entityOptions: [],

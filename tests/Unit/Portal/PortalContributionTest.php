@@ -38,6 +38,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Pipelinq\Portal\PortalOrganisationPages
  * @uses   \OCA\Pipelinq\Portal\PortalQuestionActions
  * @uses   \OCA\Pipelinq\Portal\PortalQuotes
+ * @uses   \OCA\Pipelinq\Portal\PortalRequestTypes
+ * @uses   \OCA\Pipelinq\Portal\PortalRequestSteps
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  * @uses   \OCA\Pipelinq\Portal\PortalOrganisationPages
  */

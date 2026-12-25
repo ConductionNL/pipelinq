@@ -254,6 +254,23 @@ describe('PipelineFormDialog fields', () => {
 	})
 })
 
+describe('PipelineFormDialog new mapping', () => {
+	it('adds a row with a schema slug, a column property defaulting to stage and an optional totals property', async () => {
+		const wrapper = await mountForm({ ...PIPELINE, propertyMappings: [] })
+		await button(wrapper, 'Add mapping').trigger('click')
+
+		const slug = fields(wrapper, 'Schema slug')[0]
+		const column = fields(wrapper, 'Column property')[0]
+		const totals = fields(wrapper, 'Totals property')[0]
+		expect(slug.element.value).toBe('')
+		expect(slug.attributes('placeholder')).toBe('e.g. lead, request')
+		expect(column.element.value).toBe('stage')
+		expect(totals.element.value).toBe('')
+		expect(totals.attributes('placeholder')).toBe('e.g. value (optional)')
+		expect(wrapper.text()).not.toContain('No mappings yet')
+	})
+})
+
 describe('PipelineFormDialog stages', () => {
 	it('saves the name, probability, limit and colour of a stage', async () => {
 		const wrapper = await mountForm(PIPELINE)

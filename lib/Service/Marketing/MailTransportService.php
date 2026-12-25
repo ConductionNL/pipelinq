@@ -42,6 +42,7 @@ use OCA\Pipelinq\Service\Marketing\Transport\MailAddressing;
 use OCA\Pipelinq\Service\Marketing\Transport\MailContent;
 use OCA\Pipelinq\Service\Marketing\Transport\RenderedMail;
 use OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher;
+use OCA\Pipelinq\Service\Marketing\Transport\TransportRow;
 use OCA\Pipelinq\Service\Support\CastSerialisedToArray;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
 use OCA\Pipelinq\Service\Support\ConfiguredMailTransportSchemaSlug;
@@ -128,6 +129,13 @@ class MailTransportService {
 	private TransportDispatcher $dispatcher;
 
 	/**
+	 * Builds the legacy transport row and reads a row's daily cap.
+	 *
+	 * @var TransportRow
+	 */
+	private TransportRow $rows;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container DI container.
@@ -150,6 +158,7 @@ class MailTransportService {
 		private RecipientNameReader $recipientNames,
 	) {
 		$this->dispatcher = new TransportDispatcher(container: $container, mailer: $mailer, connectorRegister: $connectorRegister, logger: $logger);
+		$this->rows       = new TransportRow();
 	}//end __construct()
 
 	/**
@@ -180,7 +189,7 @@ class MailTransportService {
 
 		$legacySourceId = (string)($blast['connectorSourceId'] ?? '');
 		if ($transportId === '' && $legacySourceId !== '') {
-			return $this->legacyProviderTransport(connectorSourceId: $legacySourceId);
+			return $this->rows->legacyProvider(connectorSourceId: $legacySourceId);
 		}
 
 		return $this->loadDefaultTransport();
@@ -233,7 +242,7 @@ class MailTransportService {
 	 */
 	public function sendOneDelivery(array $delivery, array $template, array $transport): bool {
 		$transport = $this->rollDailyLimitIfNewDay(transport: $transport);
-		if ($this->underDailyLimit(transport: $transport) === false) {
+		if ($this->rows->underDailyLimit(transport: $transport) === false) {
 			$this->logger->info(
 				'MailTransportService.sendOneDelivery: transport at its daily limit',
 				['transportId' => $this->extractId(payload: $transport)]
@@ -515,34 +524,27 @@ class MailTransportService {
 	}//end injectTrackingLinks()
 
 	/**
-	 * A synthesised `provider`/`sendgrid` transport row reproducing the
-	 * pre-existing (pre-mailTransport) send path for a Blast that still
-	 * carries `connectorSourceId` directly.
-	 *
-	 * @param string $connectorSourceId The Blast's legacy `connectorSourceId`.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function legacyProviderTransport(string $connectorSourceId): array {
-		return [
-			'kind' => 'provider',
-			'provider' => 'sendgrid',
-			'connectorSourceId' => $connectorSourceId,
-			'dailyLimit' => 0,
-			'sentToday' => 0,
-			'active' => true,
-		];
-	}//end legacyProviderTransport()
-
-	/**
 	 * Load the `mailTransport` marked `default = true`.
 	 *
 	 * @return array<string, mixed>|null
 	 */
 	private function loadDefaultTransport(): ?array {
+		foreach ($this->findDefaultRows() as $row) {
+			return $this->toArray(value: $row);
+		}
+
+		return null;
+	}//end loadDefaultTransport()
+
+	/**
+	 * Query the transport rows flagged as default; empty when the query cannot run.
+	 *
+	 * @return iterable<mixed>
+	 */
+	private function findDefaultRows(): iterable {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
-			return null;
+			return [];
 		}
 
 		try {
@@ -558,15 +560,11 @@ class MailTransportService {
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('MailTransportService.loadDefaultTransport: findAll failed', ['exception' => $e->getMessage()]);
-			return null;
+			return [];
 		}
 
-		foreach (($rows ?? []) as $row) {
-			return $this->toArray(value: $row);
-		}
-
-		return null;
-	}//end loadDefaultTransport()
+		return ($rows ?? []);
+	}//end findDefaultRows()
 
 	/**
 	 * Load one `mailTransport` by id.
@@ -580,13 +578,29 @@ class MailTransportService {
 			return null;
 		}
 
+		$found = $this->findTransport(id: $id);
+		if ($found === null) {
+			return null;
+		}
+
+		return $this->toArray(value: $found);
+	}//end loadOne()
+
+	/**
+	 * Look a transport up by id; null when the store is missing or the lookup fails.
+	 *
+	 * @param string $id MailTransport UUID or slug.
+	 *
+	 * @return mixed The raw stored object, or null.
+	 */
+	private function findTransport(string $id): mixed {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
 			return null;
 		}
 
 		try {
-			$found = $objectService->find(
+			return $objectService->find(
 				id: $id,
 				options: new ObjectFindOptions(
 					register: $this->getRegisterSlug(),
@@ -597,29 +611,7 @@ class MailTransportService {
 			$this->logger->info('MailTransportService.loadOne: not found', ['id' => $id, 'exception' => $e->getMessage()]);
 			return null;
 		}
-
-		if ($found === null) {
-			return null;
-		}
-
-		return $this->toArray(value: $found);
-	}//end loadOne()
-
-	/**
-	 * Whether a transport is still under its `dailyLimit`.
-	 *
-	 * @param array<string, mixed> $transport The transport row.
-	 *
-	 * @return bool True when `dailyLimit` is 0 (no cap) or `sentToday` is below it.
-	 */
-	private function underDailyLimit(array $transport): bool {
-		$dailyLimit = (int)($transport['dailyLimit'] ?? 0);
-		if ($dailyLimit <= 0) {
-			return true;
-		}
-
-		return (int)($transport['sentToday'] ?? 0) < $dailyLimit;
-	}//end underDailyLimit()
+	}//end findTransport()
 
 	/**
 	 * Roll `sentToday` to 0 when `dailyLimitResetAt` falls on an earlier
