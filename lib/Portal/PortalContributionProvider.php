@@ -391,12 +391,12 @@ class PortalContributionProvider {
 	 * Submitting a request for the organisation, with whitelisted intake fields only.
 	 * @return array<string, mixed>
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) PortalRequestTypes and PortalRequestSteps are stateless
-	 *  declaration builders over constants; there is nothing to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalRequestTypes is a stateless
+	 *  declaration builder over constants; there is nothing to inject.
 	 */
 	private function createRequestAction(): array {
-		// Board conduction/PtTicketNew: attachments and the steps (PortalRequestSteps).
-		return PortalRequestSteps::withSteps(action: [
+		// Board conduction/PtTicketNew: attachments and the steps.
+		return PortalRequestTypes::withSteps(action: [
 			'id' => 'createRequest',
 			'type' => 'create',
 			'label' => 'Een verzoek indienen namens je organisatie',
