@@ -146,32 +146,19 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	public function queueOutboundMessage(CaseStatusMessage $message, MessageOptions $options = new MessageOptions()): array {
 		$tenantId  = $this->resolveTenantId();
 		$template  = $this->templateFor(message: $message, options: $options);
-		$variables = $options->variablesOver(
-			defaults: $message->variables(
-				gemeente: $this->appConfig->getValueString(AppIdentity::APP_ID, 'tenant_display_name', 'Gemeente'),
-				messageId: $this->logius->newUuidV4()
-			)
-		);
+		$variables = $this->messageVariables(message: $message, options: $options);
 
 		$rendered    = $this->templateRenderer->render($template, $variables);
 		$messageUuid = $variables['messageId'];
 		$bsnHash     = $this->encryption->hashBsn($message->bsn, $tenantId);
 
 		$saved = $this->saveMessage(
-			payload: [
-				'uuid' => $messageUuid,
-				'bsn' => $this->encryption->encrypt($message->bsn, $tenantId),
-				'bsnHash' => $bsnHash,
-				'interactionId' => ($message->interactionId ?? ''),
-				'caseId' => $message->caseId,
-				'subject' => $rendered['subject'],
-				'body' => $rendered['body'],
-				'templateId' => (string)($template['id'] ?? $template['uuid'] ?? 'inline'),
-				'attachments' => $options->attachments,
-				'deliveryStatus' => 'queued',
-				'retryCount' => 0,
-				'mailboxAvailable' => null,
-			]
+			payload: $this->queuedPayload(
+				message: $message,
+				options: $options,
+				rendered: $rendered + ['templateId' => (string)($template['id'] ?? $template['uuid'] ?? 'inline')],
+				ids: ['uuid' => $messageUuid, 'tenantId' => $tenantId, 'bsnHash' => $bsnHash],
+			)
 		);
 		$this->auditLogger->logQueued(
 			messageId: $messageUuid,
@@ -181,6 +168,50 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 
 		return $saved;
 	}//end queueOutboundMessage()
+
+	/**
+	 * The template variables: the case defaults (tenant name, new message id) with the options laid over them.
+	 *
+	 * @param CaseStatusMessage $message The case message.
+	 * @param MessageOptions    $options Its options.
+	 *
+	 * @return array<string,mixed> Variables, `messageId` included.
+	 */
+	private function messageVariables(CaseStatusMessage $message, MessageOptions $options): array {
+		return $options->variablesOver(
+			defaults: $message->variables(
+				gemeente: $this->appConfig->getValueString(AppIdentity::APP_ID, 'tenant_display_name', 'Gemeente'),
+				messageId: $this->logius->newUuidV4()
+			)
+		);
+	}//end messageVariables()
+
+	/**
+	 * The BerichtenboxMessage object stored for a queued outbound message.
+	 *
+	 * @param CaseStatusMessage    $message  The case message.
+	 * @param MessageOptions       $options  Its options.
+	 * @param array<string,string> $rendered subject, body and templateId.
+	 * @param array<string,string> $ids      uuid, tenantId and bsnHash.
+	 *
+	 * @return array<string,mixed> The message payload, the BSN encrypted.
+	 */
+	private function queuedPayload(CaseStatusMessage $message, MessageOptions $options, array $rendered, array $ids): array {
+		return [
+			'uuid' => $ids['uuid'],
+			'bsn' => $this->encryption->encrypt($message->bsn, $ids['tenantId']),
+			'bsnHash' => $ids['bsnHash'],
+			'interactionId' => ($message->interactionId ?? ''),
+			'caseId' => $message->caseId,
+			'subject' => $rendered['subject'],
+			'body' => $rendered['body'],
+			'templateId' => $rendered['templateId'],
+			'attachments' => $options->attachments,
+			'deliveryStatus' => 'queued',
+			'retryCount' => 0,
+			'mailboxAvailable' => null,
+		];
+	}//end queuedPayload()
 
 	/**
 	 * The explicit template, else the registry's template for the case type,
