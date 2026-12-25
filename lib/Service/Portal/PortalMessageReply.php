@@ -191,21 +191,31 @@ class PortalMessageReply {
 	 * @return array<string, mixed>|null
 	 */
 	private function ownMessage(string $clientRef, string $messageId): ?array {
-		if ($clientRef === '' || $messageId === '') {
+		if (in_array('', [$clientRef, $messageId], true) === true) {
 			return null;
 		}
 
 		$message = $this->reader->find(self::SCHEMA, $messageId);
-		if ($message === null
-			|| $this->stringOf(value: ($message['client'] ?? null)) !== $clientRef
-			|| ($message['ticketType'] ?? null) !== 'interaction'
-			|| ($message['channel'] ?? null) !== 'portal'
-		) {
-			return null;
+		if ($message !== null && $this->isPortalInteraction(message: $message, clientRef: $clientRef) === true) {
+			return $message;
 		}
 
-		return $message;
+		return null;
 	}//end ownMessage()
+
+	/**
+	 * Whether the message is a portal interaction of the client.
+	 *
+	 * @param array<string, mixed> $message   The message.
+	 * @param string               $clientRef The client reference.
+	 *
+	 * @return bool
+	 */
+	private function isPortalInteraction(array $message, string $clientRef): bool {
+		return $this->stringOf(value: ($message['client'] ?? null)) === $clientRef
+			&& ($message['ticketType'] ?? null) === 'interaction'
+			&& ($message['channel'] ?? null) === 'portal';
+	}//end isPortalInteraction()
 
 	/**
 	 * The reply: an inbound portal interaction on the same client, in the
