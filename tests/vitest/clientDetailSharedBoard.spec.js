@@ -58,9 +58,15 @@ describe('ClientDetail parts both client boards share', () => {
 			span: 12,
 			chrome: 'bare',
 		})
-		expect(config.band.slice(3)).toEqual(
+		expect(config.band.slice(3, 3 + FIGURES.length)).toEqual(
 			FIGURES.map((widgetId) => ({ widgetId, span: 2 })),
 		)
+		// The lead figures from the spec (open lead count, won leads, their count) sit on a second row.
+		expect(config.band.slice(3 + FIGURES.length)).toEqual([
+			{ widgetId: 'client-summary-open-lead-count', span: 4 },
+			{ widgetId: 'client-summary-won-leads', span: 4 },
+			{ widgetId: 'client-summary-won-lead-count', span: 4 },
+		])
 		expect(widget('client-contact-strip').type).toBe('PartyContactStripWidget')
 		expect(config.layout.map((item) => item.widgetId)).toEqual(['client-panels'])
 		expect(config.layout[0].gridY).toBe(0)

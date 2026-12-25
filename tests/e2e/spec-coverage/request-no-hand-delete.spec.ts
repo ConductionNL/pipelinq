@@ -119,6 +119,10 @@ test('the tickets list offers no Delete on a request, single or mass', async ({
 	await findOwnRow(page)
 	await expectNoRowDelete(page)
 	await expectNoMassDelete(page)
+	// The request is still listed: nothing removed it.
+	await expect(
+		page.locator('#content-vue tbody tr').filter({ hasText: title }),
+	).toHaveCount(1)
 })
 
 test('the queue offers no Delete on a request, single or mass', async ({ page }) => {

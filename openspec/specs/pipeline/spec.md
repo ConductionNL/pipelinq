@@ -133,6 +133,7 @@ The system MUST create default pipelines during app initialization (repair step)
 - AND the pipeline MUST NOT be recreated if it already exists on subsequent repair runs
 
 #### Scenario 11: Default Service Pipeline creation
+@e2e exclude covered by DefaultServiceRequestsPipelineStageTableTest::testServiceRequestsPipelineHasTheDocumentedStageTable (phpunit): the Service Requests stages match the table (title, order, isClosed, isWon, no probability) and the pipeline maps only request.
 
 - GIVEN Pipelinq is installed for the first time
 - WHEN the initialization process executes
@@ -150,6 +151,7 @@ The system MUST create default pipelines during app initialization (repair step)
 - AND the pipeline SHOULD be set as the default pipeline for requests
 
 #### Scenario 12: Default pipelines are idempotent
+@e2e exclude covered by DefaultPipelineServiceTest::testARegisterWithItsOwnPipelinesGetsNoDefaults (phpunit): with a pipeline already in the register, saveObject is never called, so nothing is duplicated or rewritten.
 
 - GIVEN the default Sales Pipeline already exists
 - WHEN the repair step runs again (e.g., after an app update)
@@ -420,6 +422,7 @@ When a lead is moved to a stage that has a probability value set, the system MUS
 - THEN the lead's probability MUST remain at 60 (not overwritten)
 
 #### Scenario 45: Manual probability override after stage change
+@e2e exclude covered by LeadStageProbabilityListenerTest::testStayingInTheStageKeepsTheProbability (phpunit): a write that stays in Qualified keeps a hand-set probability of 55 instead of resetting it to 40.
 
 - GIVEN a lead that was auto-set to probability 40 by moving to "Qualified"
 - WHEN the user manually changes the probability to 55
@@ -1211,12 +1214,14 @@ SHALL have no `probability`. The default sales pipeline's totals label SHALL
 be the reporting currency.
 
 #### Scenario: A fresh install gets its default pipelines
+@e2e exclude covered by PipelineStageDataTest::testDefaultPipelinesSatisfyThePipelineSchema (phpunit): both default pipeline payloads type-check against the pipeline schema in lib/Settings/pipelinq_register.json, with no nulls.
 
 - GIVEN a fresh install with the pipeline schema configured
 - WHEN the default pipelines are created
 - THEN OpenRegister accepts the Sales Pipeline and the Service Requests pipeline
 
 #### Scenario: A pipeline without a totals property saves
+@e2e exclude covered by PipelineStageDataTest::testDefaultPipelinesSatisfyThePipelineSchema (phpunit): a mapping that leaves the totals property out validates against the shipped pipeline schema, and a null totals property fails the same test, so the pipeline is stored.
 
 - GIVEN an admin adds a mapping and leaves the totals property empty
 - WHEN they save the pipeline
@@ -1234,6 +1239,7 @@ fails. When a user is signed in, as in the setup action, the pipelines SHALL
 be written as that user.
 
 #### Scenario: A fresh install
+@e2e exclude covered by DefaultPipelineServiceTest::testRepairWithoutAUserWritesAsTheSystemAccount (phpunit): with nobody signed in both pipelines are saved while the system account is active, and the empty user is restored after.
 
 - GIVEN a fresh install where no user is signed in during the repair step
 - WHEN the repair step creates the default pipelines
@@ -1241,6 +1247,7 @@ be written as that user.
 - AND they were written as `pipelinq-system`
 
 #### Scenario: The setup action
+@e2e exclude covered by DefaultPipelineServiceTest::testASignedInUserWritesAsThemself (phpunit): with an admin signed in both pipelines are saved without switching the active user.
 
 - GIVEN an admin runs the setup action
 - WHEN the default pipelines are created
@@ -1332,11 +1339,13 @@ In the board look a stage heading MUST sit on a normal line with a 12px bold cou
 The repair step SHALL create the shipped default pipelines only when the register holds no pipeline at all, and SHALL NOT create them when it holds any pipeline, whatever its title. This narrows Default Pipelines [MVP]: "MUST NOT be recreated if it already exists" now reads "is not created while any pipeline exists".
 
 #### Scenario: A fresh install gets the defaults
+@e2e exclude covered by DefaultPipelineServiceTest::testRepairWithoutAUserWritesAsTheSystemAccount (phpunit): an empty register (findAll returns nothing) gets both default pipelines saved.
 - **GIVEN** a register with no pipeline
 - **WHEN** the repair step runs
 - **THEN** the shipped default pipelines are created
 
 #### Scenario: Removed defaults stay removed
+@e2e exclude covered by DefaultPipelineServiceTest::testARegisterWithItsOwnPipelinesGetsNoDefaults (phpunit): a register holding only Verkoop gets no saveObject call, and the check queries any pipeline, not one title.
 - **GIVEN** a register that holds Verkoop and no "Sales Pipeline"
 - **WHEN** the repair step runs again
 - **THEN** no pipeline is created
@@ -1346,21 +1355,25 @@ The repair step SHALL create the shipped default pipelines only when the registe
 `occ pipelinq:pipelines:remove-mocks` SHALL remove each known mock pipeline that no lead and no ticket is on. Known mocks are the mock register's pipelines and the register seed's default Sales pipeline (`pipelinq-default-sales-pipeline`) by slug, and the shipped defaults and demo seed's pipelines by exact title and description. The command SHALL count objects past RBAC and organisation scoping. It SHALL keep and report a mock that has objects on it, report a removal OpenRegister refuses, and report more than one default pipeline. With `--dry-run` it SHALL remove nothing.
 
 #### Scenario: Unused mocks go, the drawn pipelines stay
+@e2e exclude covered by MockPipelineCleanupServiceTest::testRemovesUnusedMocksAndKeepsTheSetsPipelines (phpunit): shipped, demo and mock pipelines are deleted, the three drawn pipelines stay and Vragen en meldingen is the only default.
 - **GIVEN** the shipped, demo and mock pipelines with nothing on them, plus Verkoop, Vragen en meldingen and Evenementen en vergunningen
 - **WHEN** an admin runs `occ pipelinq:pipelines:remove-mocks`
 - **THEN** only Verkoop, Vragen en meldingen and Evenementen en vergunningen remain, and Vragen en meldingen is the only default
 
 #### Scenario: A mock in use is kept
+@e2e exclude covered by MockPipelineCleanupServiceTest::testKeepsAMockThatHasObjectsOnIt (phpunit): Sales Pipeline with a lead on it is not deleted and the report lists it with usedBy lead.
 - **GIVEN** "Sales Pipeline" with a lead on it
 - **WHEN** the command runs
 - **THEN** "Sales Pipeline" stays and the report names the lead objects on it
 
 #### Scenario: Somebody's own pipeline is never a mock
+@e2e exclude covered by MockPipelineCleanupServiceTest::testOnlyTheExactKnownPipelinesAreMocks (phpunit): isMock is false for a "Sales Pipeline" whose description differs from the shipped one.
 - **GIVEN** a pipeline titled "Sales Pipeline" with a description its owner wrote
 - **WHEN** the command runs
 - **THEN** it is left alone
 
 #### Scenario: The seeded Sales pipeline goes when unused
+@e2e exclude covered by MockPipelineCleanupServiceTest::testTheSeededDefaultSalesPipelineIsAMock and LeadStagePlacerTest::testLeadWithoutPipelineGoesOnTheDefaultLeadPipeline (phpunit): the unused seeded Sales pipeline is deleted and Verkoop is the only default left (a used one is kept), and a new lead without a pipeline is placed on the default lead pipeline at its first stage.
 - **GIVEN** the register seed's default "Sales" pipeline with nothing on it, and Verkoop marked default
 - **WHEN** the command runs
 - **THEN** "Sales" is removed, Verkoop is the only default left, and a new lead without a pipeline lands on Verkoop

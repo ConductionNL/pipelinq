@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/client-request-followers/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
  */
 
 declare(strict_types=1);
@@ -97,7 +97,10 @@ class TicketFollowerNamesListenerTest extends TestCase {
 
 		$this->listener()->handle($event);
 
-		$this->assertSame(['followerNames' => ['Fatima el Idrissi', 'Bram Kok']], $event->getModifiedData());
+		$this->assertSame(
+			['followerNames' => ['Fatima el Idrissi', 'Bram Kok'], 'reporterName' => 'Fatima el Idrissi'],
+			$event->getModifiedData()
+		);
 	}//end testTheReporterAndTheFollowersAreNamed()
 
 	/**
@@ -122,12 +125,12 @@ class TicketFollowerNamesListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoClientNamesNobody(): void {
-		$stored = ['contact' => 'c-fatima', 'followerNames' => ['Fatima el Idrissi']];
+		$stored = ['contact' => 'c-fatima', 'followerNames' => ['Fatima el Idrissi'], 'reporterName' => 'Fatima el Idrissi'];
 		$event  = new ObjectUpdatingEvent($this->entity('40', array_merge($stored, ['title' => 'x'])), $this->entity('40', $stored));
 
 		$this->listener()->handle($event);
 
-		$this->assertSame(['followerNames' => []], $event->getModifiedData());
+		$this->assertSame(['followerNames' => [], 'reporterName' => ''], $event->getModifiedData());
 	}//end testNoClientNamesNobody()
 
 	/**
@@ -136,7 +139,12 @@ class TicketFollowerNamesListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingIsWrittenWhenNothingChanges(): void {
-		$stored = ['client' => 'org-1', 'contact' => 'c-fatima', 'followerNames' => ['Fatima el Idrissi']];
+		$stored = [
+			'client'        => 'org-1',
+			'contact'       => 'c-fatima',
+			'followerNames' => ['Fatima el Idrissi'],
+			'reporterName'  => 'Fatima el Idrissi',
+		];
 		foreach ([
 			new ObjectUpdatingEvent($this->entity('40', array_merge($stored, ['title' => 'Nieuw'])), $this->entity('40', $stored)),
 			new ObjectCreatingEvent($this->entity('40', ['title' => 'Vraag'])),
@@ -149,4 +157,79 @@ class TicketFollowerNamesListenerTest extends TestCase {
 		$this->listener()->handle(new Event());
 		$this->addToAssertionCount(1);
 	}//end testNothingIsWrittenWhenNothingChanges()
+
+	/**
+	 * A reporter of another client is not named, also not as reporter.
+	 *
+	 * @return void
+	 */
+	public function testAReporterOfAnotherClientIsNotNamed(): void {
+		$event = new ObjectCreatingEvent($this->entity('40', ['client' => 'org-1', 'contact' => 'c-eva']));
+
+		$this->listener()->handle($event);
+
+		$this->assertSame([], $event->getModifiedData());
+	}//end testAReporterOfAnotherClientIsNotNamed()
+
+	/**
+	 * A ticket seeded with a reporter not on file (no contact) keeps it, on
+	 * create and on a later save: the example set's "Gemeld door" survives.
+	 *
+	 * @return void
+	 */
+	public function testASeededReporterWithoutContactIsKept(): void {
+		$seeded = ['client' => 'org-1', 'reporterName' => 'Team Communicatie'];
+		$create = new ObjectCreatingEvent($this->entity('40', $seeded));
+
+		$this->listener()->handle($create);
+
+		$this->assertArrayNotHasKey('reporterName', $create->getModifiedData());
+		$this->assertSame(expected: 'team', actual: $create->getModifiedData()['reporterKind']);
+
+		$update = new ObjectUpdatingEvent($this->entity('40', array_merge($seeded, ['title' => 'x'])), $this->entity('40', $seeded));
+
+		$this->listener()->handle($update);
+
+		$saved = array_merge($seeded, $update->getModifiedData());
+		$this->assertSame('Team Communicatie', $saved['reporterName']);
+		$this->assertSame(expected: 'team', actual: $saved['reporterKind']);
+	}//end testASeededReporterWithoutContactIsKept()
+
+	/**
+	 * A ticket that holds "team" and then gets a reporting contact drops the
+	 * kind, and a ticket without any reporter holds none.
+	 *
+	 * @return void
+	 */
+	public function testAReportingContactClearsTheTeamKind(): void {
+		$stored = ['client' => 'org-1', 'reporterName' => 'Team Communicatie', 'reporterKind' => 'team'];
+		$event  = new ObjectUpdatingEvent(
+			$this->entity(schema: '40', data: array_merge($stored, ['contact' => 'c-bram'])),
+			$this->entity(schema: '40', data: $stored)
+		);
+
+		$this->listener()->handle(event: $event);
+
+		$this->assertSame(expected: 'Bram Kok', actual: $event->getModifiedData()['reporterName']);
+		$this->assertSame(expected: '', actual: $event->getModifiedData()['reporterKind']);
+
+		$blank = new ObjectCreatingEvent($this->entity(schema: '40', data: ['client' => 'org-1', 'reporterName' => ' ']));
+		$this->listener()->handle(event: $blank);
+		$this->assertArrayNotHasKey(key: 'reporterKind', array: $blank->getModifiedData());
+	}//end testAReportingContactClearsTheTeamKind()
+
+	/**
+	 * With a reporting contact the name is derived, over any value given.
+	 *
+	 * @return void
+	 */
+	public function testAContactsNameReplacesAGivenReporter(): void {
+		$event = new ObjectCreatingEvent(
+			$this->entity('40', ['client' => 'org-1', 'contact' => 'c-bram', 'reporterName' => 'Team Communicatie'])
+		);
+
+		$this->listener()->handle($event);
+
+		$this->assertSame('Bram Kok', $event->getModifiedData()['reporterName']);
+	}//end testAContactsNameReplacesAGivenReporter()
 }//end class

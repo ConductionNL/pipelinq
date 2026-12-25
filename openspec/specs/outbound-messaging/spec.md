@@ -82,11 +82,13 @@ The system MUST expose an authenticated send endpoint (`messaging#send`, POST `/
 - AND the message MUST have been transported through the OR `MessageDispatchProvider` leaf (mock-mode source in CI)
 
 #### Scenario: Send API refuses a business-initiated WhatsApp without opt-in
+@e2e exclude covered by WhatsAppAdapterTest::testATemplateSendWithoutOptInIsRefusedBeforeAnyProvider (phpunit): a template send to a contact whose business-initiated consent check fails answers consentMissing and neither sendTemplate nor sendFreeForm is called; MessagingServiceCoverageTest::testSanitiseOutcomes (phpunit) maps consentMissing to the consent-missing outcome and MessagingControllerTest::testSendConsentMissingMaps422 (phpunit) answers a WhatsApp template send with that outcome as 422 consent-missing
 
 - **WHEN** an agent POSTs a WhatsApp template send for a contact without an `opted-in` record
 - **THEN** the response MUST be the `consent-missing` outcome and no dispatch MUST occur
 
 #### Scenario: Unauthorized caller is rejected
+@e2e exclude covered by MessagingControllerTest::testSendUnauthorizedContactRejectedBeforeDispatch (phpunit): a contact the caller cannot load answers 404 and MessagingService::send is never called.
 
 - **WHEN** a user without access to the contact's register objects calls the send endpoint
 - **THEN** the request MUST be rejected before any adapter is invoked
@@ -121,11 +123,13 @@ Business-initiated WhatsApp messages (template sends outside the 24h session win
 Every successful outbound send (agent composer or SLA escalation) MUST write a `contactmoment` linked to the client/contact: WhatsApp with `channel: "chat"` and `metadata: {platform: "whatsapp", direction: "outbound", messageId, conversationId}` (omnichannel convention); SMS with the new `channel: "sms"` enum value and the same metadata shape. The audit write MUST be log-and-continue — it MUST never block, fail, or roll back the send itself.
 
 #### Scenario: SMS send produces a contactmoment
+@e2e exclude covered by SmsAdapterSendGoldenTest::testGolden (phpunit), case 'failover through every miss': a sent SMS records one outbound contact moment with channel sms, the client (cl-1), the contactId and channelMetadata.messageId equal to the saved message row's id (row-2, the send's messageId); ContactmomentServiceTest::testRecordOutboundMessageWritesContactmomentTicket (phpunit) shows that call saves a contactmoment ticket with channel sms and the client
 
 - **WHEN** an SMS send succeeds for a contact linked to a client
 - **THEN** a `contactmoment` MUST exist with `channel: "sms"`, the client/contact references, and `metadata.messageId` pointing at the persisted `message` row
 
 #### Scenario: Audit failure never blocks the send
+@e2e exclude covered by ContactmomentServiceCoverageTest::testAFailedSaveIsLoggedAndAnswersNull (phpunit): a contact moment save that throws is logged as 'ContactmomentService: contact moment save failed' with the channel and answers null instead of throwing; SmsAdapterTest::testASendStaysSentWhenItsContactMomentCannotBeWritten (phpunit): an SMS send whose contact moment write answers null still answers sent with its saved message id
 
 - **GIVEN** the contactmoment write fails (e.g. schema unavailable)
 - **WHEN** a send succeeds
@@ -176,16 +180,19 @@ The `omnichannel-registratie` overlay entry (`openspec/features.overlay.json`) M
 Every outbound call to a provider that charges per use (messaging providers such as WhatsApp and SMS gateways, paid social network APIs, and any later paid integration) SHALL ask `BudgetService::canSend()` for that tenant and provider before the call, and SHALL record the realised message and cost through `BudgetService::recordSend()` after it. A budget SHALL have a period, a maximum number of messages and/or a maximum cost, a hard-stop or alert-only mode and an alert threshold. With hard stop on and the maximum reached, the call SHALL be refused before the provider is contacted. Crossing the alert threshold SHALL notify the administrators once per period. `BudgetPeriodResetJob` SHALL start a new period when the old one has passed. A provider without a budget SHALL be allowed.
 
 #### Scenario: A hard-stop budget is reached
+@e2e exclude covered by SmsAdapterTest::testAnExhaustedHardStopBudgetRefusesTheSendWithoutCallingTheProvider and BudgetServiceTest::testCanSendBlocksOnHardStopMessageCap (phpunit): a hard-stop budget at its cap answers canSend false, and the send is refused with the budgetExceeded outcome without the provider client being built; the outcome is named budgetExceeded in the app, not budget_exhausted
 - GIVEN an SMS provider budget of 500 messages a month with hard stop, and 500 sent this month
 - WHEN an agent sends another SMS
 - THEN the send is refused with `budget_exhausted` and the provider is not called
 
 #### Scenario: An alert-only budget crosses its threshold
+@e2e exclude covered by BudgetServiceEdgesTest::testCrossingTheCostThresholdAlerts (phpunit): a send that takes the period's cost over the alert threshold is recorded and sends exactly one messaging_budget_threshold notification to the admins, stamping alertedAtPeriodStart.
 - GIVEN a WhatsApp budget of 200 euros a month, alert-only, threshold 80%
 - WHEN a send brings this month's cost to 162 euros
 - THEN the send goes out and the administrators get one notification for this period
 
 #### Scenario: A new month
+@e2e exclude covered by BudgetServiceTest::testResetPeriodsRollsExpiredBudget (phpunit): the reset job sets currentPeriodMessages and currentPeriodCostEur to 0, clears the alert stamp and moves periodResetAt on, so canSend passes again
 - GIVEN last month's SMS budget was exhausted
 - WHEN the reset job runs on the first day of the new month
 - THEN the counters start at zero and sends are allowed again

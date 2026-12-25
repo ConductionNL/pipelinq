@@ -19,6 +19,7 @@ use OCA\Pipelinq\Tests\Unit\Support\FakeBackgroundAccount;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
@@ -282,4 +283,28 @@ class MirroredCallReaderTest extends TestCase {
 		$this->assertSame([], $calls[1]['openCases']);
 		$this->assertSame([], $calls[1]['elsewhere']);
 	}//end testUnreadableCaseReferencesAndMatchesAreLeftOut()
+
+	/**
+	 * Without OpenRegister the agent has no open calls, and the missing store is logged.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenRegisterThereAreNoOpenCalls(): void {
+		$this->event(id: 'r1', callId: '42', kind: 'ringing', agentId: 'noor', ago: 9);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
+		);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('OpenRegister is not installed'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'MirroredCallReader: OpenRegister is unavailable',
+			['exception' => 'OpenRegister is not installed']
+		);
+
+		$reader = new MirroredCallReader($appConfig, $container, $this->world->account, $logger);
+
+		$this->assertSame([], $reader->openCallsFor(agentId: 'noor', now: self::NOW));
+	}//end testWithoutOpenRegisterThereAreNoOpenCalls()
 }//end class

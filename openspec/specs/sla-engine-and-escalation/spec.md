@@ -62,24 +62,29 @@ Deadline computation MUST respect the policy's `holidayCalendar` and `calendar` 
 
 #### Scenario: Business-hours deadline across weekend
 
+@e2e exclude covered by tests/Unit/Service/BusinessHoursCalculatorTest.php::testBusinessHoursWeekendRollover (phpunit): Friday 17:00 plus four business hours lands Monday 13:00
+
 - **GIVEN** a request is opened on Friday 2026-05-17 at 17:00 with a 4-business-hour acknowledgement target and `business-hours` calendar (Mon-Fri 09:00-17:00)
 - **WHEN** the engine computes `dueAt`
 - **THEN** the deadline MUST be Monday 2026-05-20 at 12:00 (not Saturday or Sunday)
 - AND the 4 hours counted MUST be: Friday 17:00-17:00 (0h of remaining Fri), Mon 09:00-13:00 (4h)
 
 #### Scenario: Holiday is skipped in deadline calculation
+@e2e exclude covered by BusinessHoursCalendarsTest::testDayAndWeekPartsCountWorkingDays (phpunit): one day on the business-hours calendar from 10:00 the working day before Koningsdag (27 April) skips it and lands on 28 April at 10:00.
 
 - **GIVEN** a 24-hour resolution target begins on Tuesday 2026-04-26 at 10:00, and Koningsdag (April 27) is in the `nl-feestdagen-rijksoverheid` calendar
 - **WHEN** the engine computes `dueAt` with `calendar: business-hours`
 - **THEN** Koningsdag MUST be skipped, and the deadline MUST shift to Wednesday 2026-04-28 at 10:00
 
 #### Scenario: 24x7 calendar ignores holidays and business hours
+@e2e exclude covered by BusinessHoursCalculatorTest::test24x7IgnoresHolidaysAndTheWorkingWindow (phpunit): addDuration on the 24x7 calendar takes P1D from 2026-04-26 18:00 to exactly 2026-04-27 18:00 while Koningsdag is a holiday.
 
 - **GIVEN** a target with `calendar: 24x7` and `duration: P1D`
 - **WHEN** the engine computes `dueAt` starting at 2026-04-26 at 18:00
 - **THEN** the deadline MUST be exactly 2026-04-27 at 18:00 (wall-clock, ignoring Koningsdag)
 
 #### Scenario: Paused time does not count toward deadline
+@e2e exclude covered by SlaEngineServiceTest::testABusinessHoursPauseExtendsTheDeadlineByThePausedHours (phpunit): a Monday 09:00 4-business-hour acknowledgement is due 13:00; a pause at 12:00 sets pausedAt 12:00; resuming at 14:00 clears pausedAt, adds 2 hours to totalPausedMs and moves dueAt to 15:00.
 
 - **GIVEN** a request is opened on Monday 09:00 with a 4-business-hour acknowledgement target, `business-hours` calendar
 - **WHEN** at 12:00 the status changes to `awaiting-customer` (in `pauseConditions`)
@@ -89,6 +94,7 @@ Deadline computation MUST respect the policy's `holidayCalendar` and `calendar` 
 - (The 3 calendar hours (12:00-15:00 wall-clock) become 2 business hours because Friday 17:00+ is not business-hours)
 
 #### Scenario: Tenant custom holiday override
+@e2e exclude covered by BusinessHoursCalculatorTest::testATenantClosureShiftsTheDeadlinePastItsLastDay (phpunit): with the rijksoverheid calendar and a tenant closure 24 December to 1 January, a 4-hour deadline started 23 December 16:00 skips the 28th and lands Monday 4 January 12:00; ignoring the tenant closures fails it.
 
 - **GIVEN** a tenant configures `holidayCalendar: nl-feestdagen-rijksoverheid` but adds a custom closure "bedrijfssluiting kerst" (Dec 24 – Jan 1)
 - **WHEN** a deadline computation would fall on Dec 28 with `business-hours` calendar
@@ -169,6 +175,7 @@ When `consumedPercentage` crosses an escalation `triggerAt` threshold, the engin
 - **THEN** the engine MUST load the linked contact and call `WhatsAppAdapter::send()` with the step's `templateId`
 - AND the adapter MUST dispatch through the OpenRegister `MessageDispatchProvider` leaf and persist the outbound `message` row
 - AND `sla_breach_event.notifiedActors` MUST include the contact identifier (never `deferred:`)
+@e2e exclude covered by SlaEscalationGoldenTest::testGolden case 'whatsapp: template step' (phpunit): the engine loads the linked contact, calls WhatsAppAdapter::send with templateId tpl-9 and writes the breach event with notifiedActors ['contact-1']
 
 #### Scenario: Escalation to customer via SMS
 
@@ -177,6 +184,7 @@ When `consumedPercentage` crosses an escalation `triggerAt` threshold, the engin
 - **WHEN** the threshold is crossed
 - **THEN** the engine MUST call `SmsAdapter::send()` with the policy's rendered breach message
 - AND the outbound `message` row MUST be persisted and `notifiedActors` MUST include the contact identifier
+@e2e exclude covered by SlaEscalationGoldenTest::testGolden case 'sms: sent to the linked contact' (phpunit): SmsAdapter::send gets the contact and the policy's rendered breach message, and the breach event carries notifiedActors ['contact-1']
 
 #### Scenario: WhatsApp escalation without consent fails closed
 
@@ -186,6 +194,7 @@ When `consumedPercentage` crosses an escalation `triggerAt` threshold, the engin
 - **THEN** no message MUST be dispatched
 - AND `notifiedActors` MUST include `consent-missing:whatsapp`
 - AND the breach event MUST still be written (audit is never skipped)
+@e2e exclude covered by SlaEscalationGoldenTest::testGolden case 'whatsapp: template, no consent' (phpunit) and WhatsAppAdapterSendGoldenTest case 'consent refused' (phpunit): the adapter answers consentMissing without calling any provider, notifiedActors is ['consent-missing:whatsapp'] and the breach event is still saved
 
 #### Scenario: WhatsApp escalation without a template fails closed
 
@@ -193,6 +202,7 @@ When `consumedPercentage` crosses an escalation `triggerAt` threshold, the engin
 - **WHEN** the threshold is crossed
 - **THEN** no message MUST be dispatched
 - AND `notifiedActors` MUST include `template-missing:whatsapp`
+@e2e exclude covered by SlaEscalationGoldenTest::testGolden case 'whatsapp: no template, out of window' (phpunit): only isWithinSessionWindow is asked, send is never called, notifiedActors is ['template-missing:whatsapp']
 
 #### Scenario: SMS escalation to a non-customer role is unsupported
 
@@ -200,6 +210,7 @@ When `consumedPercentage` crosses an escalation `triggerAt` threshold, the engin
 - **WHEN** the threshold is crossed
 - **THEN** no message MUST be dispatched
 - AND `notifiedActors` MUST include `unsupported:sms:team-lead`
+@e2e exclude covered by SlaEscalationGoldenTest::testGolden case 'sms: not for a team lead' (phpunit): no adapter is resolved or called, notifiedActors is ['unsupported:sms:team-lead']
 
 #### Scenario: Webhook escalation dispatch
 
@@ -222,6 +233,7 @@ Administrators MUST be able to attach an SLA tier (`bronze` … `platinum`) to a
 - AND the gold-tier SLA targets MUST apply
 
 #### Scenario: Missing tier defaults to bronze
+@e2e exclude covered by SlaPolicyQueryTest::testAnUntieredCustomerIsBronze (phpunit): a customer without slaTier matches a bronze policy and not a gold one, without an error.
 
 - **GIVEN** a customer organisation has no `slaTier` attribute
 - **WHEN** a request is created
@@ -355,6 +367,7 @@ A background job MUST run at most every 5 minutes (configurable, min 1, max 30) 
 - **WHEN** the job runs again and re-evaluates the same object
 - **THEN** the escalation MUST NOT fire again (already at `escalationLevel: N`)
 - (No duplicate breach events)
+@e2e exclude covered by SlaEngineServiceTest::testEscalationIdempotent (phpunit): a second executeEscalations with alreadyFired 1 keeps level 1 and returns no new breach event ids
 
 ### Requirement: Audit trail of policy changes
 
@@ -394,6 +407,7 @@ Every change to an `sla_policy` (create, update, deactivate, target-edit) MUST b
 The admin page's Algemeen tab SHALL show a Feestdagenkalender section (board PqAdmin) with the instance's default holiday calendar (`sla_default_holiday_calendar`: the Dutch national calendar or none), the holidays and closing days of the coming twelve months, each marked national or own, and a way to add and remove own closing days. An own closing day SHALL be stored in `sla_tenant_holiday_overrides` under the key `*`, and every holiday calendar except `none` SHALL skip it, as it skips the weekend. A national holiday SHALL NOT be removable there. The list SHALL be read from `GET /api/settings/holidays`, which only an admin of the app may call.
 
 #### Scenario: An own closing day is skipped by every calendar
+@e2e exclude covered by HolidayCalendarServiceTest::testAnOwnClosingDayAppliesToEveryCalendarButNone (phpunit): the own closing day 14 May 2027 is a holiday for the NL, the BE and the combined calendar, not for none, and the day before is not one; ignoring the tenant overrides fails it.
 - **GIVEN** an admin adds the closing day "Zuiddrechtse Dag" on 14 May 2027
 - **WHEN** a deadline under a policy with `holidayCalendar: nl-feestdagen-rijksoverheid` or `be-feestdagen` would fall on that day
 - **THEN** the day MUST be skipped
@@ -404,8 +418,10 @@ The admin page's Algemeen tab SHALL show a Feestdagenkalender section (board PqA
 - **WHEN** the admin opens the Algemeen tab
 - **THEN** the section MUST list the coming twelve months' national holidays by name, marked national, and the own day, marked own, in date order
 - **AND** only the own day MUST offer Verwijderen
+@e2e exclude covered by HolidayListingTest::testTheComingYearInDateOrder (phpunit) and tests/vitest/holidayCalendarSettings.spec.js 'lists the coming days with their kind; only an own day can be removed' (vitest): the coming twelve months come back in date order; the section lists Koningsdag as national and Zuiddrechtse Dag as own closing day, and only the own day has Remove
 
 #### Scenario: Choosing no national calendar
+@e2e exclude covered by HolidayListingTest::testNoNationalCalendarListsOnlyOwnDays (phpunit): with sla_default_holiday_calendar none the listing reports calendar none and only the tenant's own closing day.
 - **WHEN** the admin sets Nationale kalender to Geen
 - **THEN** `sla_default_holiday_calendar` MUST be `none` and the list MUST show only the own closing days
 
@@ -414,11 +430,13 @@ The admin page's Algemeen tab SHALL show a Feestdagenkalender section (board PqA
 Every create or update of an SLA policy through `POST /api/sla/policies` or `PUT /api/sla/policies/{id}` SHALL append one entry to the policy's `history` property: `at` (ISO 8601), `actor` (user id), `actorName` (display name), `justification` and `changes`, a list of what changed: the name (`field: name`), each target duration by its kind (`field: <kind>`, with `from` and `to`), and each escalation step added or removed (`field: escalation`, with `to` or `from` the step's notify and triggerAt). The server SHALL write the entry; a `history` the client sends SHALL NOT be stored. The policy's `justification` keeps the reason of the latest save, as before. Only the newest 50 entries SHALL be kept.
 
 #### Scenario: An update records what changed and why
+@e2e exclude covered by SlaPolicyChangeTest::testASaveAppendsOneServerEntryAndIgnoresAClientHistory (phpunit): saving PT40H -> PT32H with justification 'Nieuwe servicenormen' as Anouk Bakker adds a newest entry with actor, display name, justification and {resolution, PT40H, PT32H}.
 - **GIVEN** policy "Standaard" has a resolution target of `PT40H`
 - **WHEN** Anouk Bakker saves it with a resolution target of `PT32H` and justification "Nieuwe servicenormen"
 - **THEN** the saved policy's newest history entry MUST hold actor and display name of Anouk Bakker, the justification, and the change `{field: resolution, from: PT40H, to: PT32H}`
 
 #### Scenario: A client cannot write the history
+@e2e exclude covered by SlaPolicyChangeTest::testASaveAppendsOneServerEntryAndIgnoresAClientHistory (phpunit): a history list in the payload is dropped; the stored history is the previous one plus the one server-written entry.
 - **WHEN** a save request carries its own `history` list
 - **THEN** the saved history MUST be the previous history plus the one entry the server wrote
 
@@ -427,11 +445,13 @@ Every create or update of an SLA policy through `POST /api/sla/policies` or `PUT
 The admin page's Algemeen tab SHALL show an SLA-beleid section (board PqAdmin), between Schattingsschalen and Feestdagenkalender, listing the active policies with name, reaction time (the first-response target, else the acknowledgement target), resolution time and escalation chain in words: a duration under a business-hours calendar in working hours or days, otherwise in hours, days or weeks; an escalation step as who is told and at which share of the target ("teamleider bij 80%"). Bewerken SHALL open a form for the reaction and resolution time that names the change before it is saved ("Je wijzigt Standaard: oplossing van 40 naar 32 werkuren.") and SHALL NOT save without a reason ("Een reden is verplicht om het SLA-beleid te wijzigen"). The section SHALL list the history of all policies below the table, newest first, as date, who, policy and change, and the reason.
 
 #### Scenario: The policies are listed in words
+@e2e exclude covered by tests/vitest/slaPolicySettings.spec.js 'lists the active policies in words, by priority' (vitest): the mounted SlaPolicySettings row for Urgent reads Urgent, 1 working hour, 8 working hours, team lead at 50%, manager at 80% (nl through the catalogue)
 - **GIVEN** policy "Urgent" has a first-response target `PT1H` and a resolution target `PT8H` on business hours, and escalation steps team-lead at 0.5 and manager at 0.8
 - **WHEN** the admin opens the Algemeen tab
 - **THEN** the row MUST read Urgent, 1 werkuur, 8 werkuren, teamleider bij 50%, manager bij 80%
 
 #### Scenario: A reason is required to save
+@e2e exclude covered by tests/vitest/slaPolicySettings.spec.js 'names the change and refuses to save without a reason' (vitest): changing Standaard's resolution 40 to 32 and saving without a reason sends no PUT and shows 'A reason is required to change the SLA policy' (nl 'Een reden is verplicht om het SLA-beleid te wijzigen')
 - **GIVEN** the admin changed the resolution time of "Standaard" from 40 to 32 hours
 - **WHEN** they press Opslaan without a reason
 - **THEN** nothing MUST be sent and the form MUST say "Een reden is verplicht om het SLA-beleid te wijzigen"
@@ -446,6 +466,7 @@ The set of recognised holiday calendars MUST be configurable without code change
 
 
 #### Scenario: Composite calendar (NL + BE)
+@e2e exclude covered by HolidayCalendarServiceTest::testCompositeCalendarUnion (phpunit): with nl-feestdagen-rijksoverheid,be-feestdagen the Belgian national day 21 July counts as a holiday, so the calendars are combined as a union.
 
 - **GIVEN** a tenant operates in both NL and BE and configures `holidayCalendar: "nl-feestdagen-rijksoverheid,be-feestdagen"`
 - **WHEN** the engine computes a deadline
@@ -453,6 +474,7 @@ The set of recognised holiday calendars MUST be configurable without code change
 - (No double-counting; OR logic, not AND)
 
 #### Scenario: Custom year-round Bevrijdingsdag
+@e2e exclude covered by HolidayCalendarServiceTest::testLustrumTenantOverride (phpunit): with the tenant's sla_bevrijdingsdag_yearly setting on, 5 May 2026 (not a lustrum year) is a holiday of nl-feestdagen-rijksoverheid; testBevrijdingsdagLustrum shows it is not without the override.
 
 - **GIVEN** a tenant overrides the Bevrijdingsdag rule (normally only in lustrum years) to be observed every year
 - **WHEN** the deadline computation runs in a non-lustrum year
@@ -460,6 +482,7 @@ The set of recognised holiday calendars MUST be configurable without code change
 - AND the custom override MUST be stored in the tenant's holiday-calendar configuration
 
 #### Scenario: Tenant closure date range
+@e2e exclude covered by BusinessHoursCalculatorTest::testATenantClosureShiftsTheDeadlinePastItsLastDay (phpunit): a tenant closure 'bedrijfssluiting kerst' from 24 December to 1 January skips every day in it, so a business-hours deadline that would fall inside the range lands on the first business day after it (Monday 4 January 2027, since 2 January is a Saturday)
 
 - **GIVEN** a tenant defines a private closure range: "bedrijfssluiting kerst" from Dec 24 to Jan 1
 - **WHEN** a deadline computation would fall inside that range

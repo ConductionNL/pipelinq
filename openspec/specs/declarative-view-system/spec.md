@@ -282,6 +282,7 @@ buildiq (or its old app id openbuild) is enabled for the current user. Without
 it, pipelinq MUST use the bundled manifest and MUST NOT send the request.
 
 #### Scenario: buildiq is not installed
+@e2e exclude covered by tests/vitest/persistedOverrides.spec.js 'makes no request when buildiq is not installed' (vitest): with neither buildiq nor openbuild enabled loadPersistedOverrides makes no request to /apps/buildiq/api/app-overrides/pipelinq and returns the bundled manifest unchanged
 - **GIVEN** an instance where buildiq and openbuild are not enabled
 - **WHEN** a user opens any pipelinq page
 - **THEN** no request MUST go to `/apps/buildiq/api/app-overrides/pipelinq`
@@ -292,6 +293,7 @@ it, pipelinq MUST use the bundled manifest and MUST NOT send the request.
 - **WHEN** a user opens any pipelinq page
 - **THEN** pipelinq MUST request `/apps/buildiq/api/app-overrides/pipelinq` once
 - **AND** MUST apply the returned delta over the bundled manifest
+@e2e exclude covered by tests/vitest/persistedOverrides.spec.js 'asks buildiq and applies the delta when buildiq is installed' (vitest): with buildiq enabled pipelinq calls GET /apps/buildiq/api/app-overrides/pipelinq once and the returned delta retitles the clients page over the bundled manifest, keeping its route
 
 ### Requirement: A list shows its board's page size
 
@@ -309,6 +311,7 @@ number, Legal form, Place, Open cases, Open tickets and Last contact.
 - **THEN** the table shows 5 rows and the pager offers a second page
 
 #### Scenario: A cash shift row has its actions button
+@e2e exclude covered by tests/vitest/listPageSizes.spec.js 'gives every cash shift a row actions button that opens it' (vitest): the CashShifts list declares one row action View that navigates to CashShiftDetail
 
 - **GIVEN** the cash drawer list
 - **WHEN** a user opens it

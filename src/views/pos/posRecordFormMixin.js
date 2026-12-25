@@ -6,7 +6,9 @@
  * the loading, saving, error and delete-confirm state, the record URLs under
  * `/apps/pipelinq/api/pos/<recordPath>`, and the load, save and delete runs.
  *
- * The host sets `recordPath` in its data (`roles`, `staff`).
+ * The host sets `recordPath` in its data (`roles`, `staff`) and defines
+ * `canSave` and `save`; it renders Save and Delete as
+ * `<PosRecordFormActions v-bind="recordActionProps" v-on="recordActionListeners" />`.
  *
  * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#8.2
  */
@@ -31,6 +33,27 @@ export default {
 	computed: {
 		isNew() {
 			return !this.id
+		},
+
+		/**
+		 * Props of PosRecordFormActions. The host defines `canSave`.
+		 *
+		 * @return {{saving: boolean, blocked: boolean, isNew: boolean}} The props, for `v-bind`.
+		 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#8.2
+		 */
+		recordActionProps() {
+			return { saving: this.saving, blocked: !this.canSave, isNew: this.isNew }
+		},
+
+		/**
+		 * Listeners of PosRecordFormActions: Save runs the host's `save`,
+		 * Delete asks for confirmation first.
+		 *
+		 * @return {{save: Function, delete: Function}} The listeners, for `v-on`.
+		 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#8.2
+		 */
+		recordActionListeners() {
+			return { save: this.save, delete: this.confirmDelete }
 		},
 	},
 

@@ -20,11 +20,12 @@
  * The mixin reads and writes both by name. A form whose fields are called
  * something else must map them, not rename the mixin's.
  *
- * The consumer supplies the TEMPLATE and registers the two dialogs itself.
- * The mixin deliberately does NOT register them: components reached through a
- * mixin are invisible to `vue/no-undef-components`, so the linter can no longer
- * tell a real missing registration from this one, and a reader of the template
- * has nothing to follow to find them.
+ * The consumer supplies the TEMPLATE: the two pickers and
+ * `<LinkedPartyCreateDialogs v-bind="partyDialogProps" v-on="partyDialogListeners" />`,
+ * which it registers itself. The mixin deliberately does NOT register components:
+ * components reached through a mixin are invisible to `vue/no-undef-components`,
+ * so the linter can no longer tell a real missing registration from this one,
+ * and a reader of the template has nothing to follow to find them.
  *
  * @spec openspec/specs/lead-management/spec.md#requirement-linked-party-selection-on-the-create-form-mvp
  */
@@ -54,6 +55,38 @@ export default {
 		 */
 		contactFilters() {
 			return { client: this.form.client }
+		},
+
+		/**
+		 * Props of LinkedPartyCreateDialogs: which dialog is open, the typed
+		 * name and the client a new contact belongs to.
+		 *
+		 * @return {object} The props, for `v-bind`.
+		 * @spec openspec/specs/lead-management/spec.md#requirement-linked-party-selection-on-the-create-form-mvp
+		 */
+		partyDialogProps() {
+			return {
+				clientOpen: this.clientDialogOpen,
+				contactOpen: this.contactDialogOpen,
+				client: this.form.client,
+				name: this.pendingName,
+			}
+		},
+
+		/**
+		 * Listeners of LinkedPartyCreateDialogs: every dialog outcome goes to
+		 * the handler below that settles the awaiting picker.
+		 *
+		 * @return {object} The listeners, for `v-on`.
+		 * @spec openspec/specs/lead-management/spec.md#requirement-linked-party-selection-on-the-create-form-mvp
+		 */
+		partyDialogListeners() {
+			return {
+				clientCreated: this.onClientCreated,
+				clientClose: this.closeClientDialog,
+				contactCreated: this.onContactCreated,
+				contactClose: this.closeContactDialog,
+			}
 		},
 	},
 

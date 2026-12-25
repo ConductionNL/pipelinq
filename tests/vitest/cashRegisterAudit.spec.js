@@ -58,6 +58,40 @@ describe('the cash register audit', () => {
 		expect(main).toContain("path: '/kassakoppeling/audit/:id'")
 	})
 
+	/**
+	 * @spec openspec/specs/pos-kassakoppeling-audit/spec.md
+	 */
+	it("links an entry to the sale it records, by the entry's transactionUuid", () => {
+		const crypto = page('KassakoppelingAuditDetail').config.widgets.find(
+			(w) => w.id === 'audit-crypto',
+		)
+		expect(crypto.content.link).toEqual({
+			label: 'Open the linked transaction',
+			route: {
+				name: 'PosTransactionDetail',
+				params: { id: '@source.transactionUuid' },
+			},
+		})
+		expect(page('PosTransactionDetail')).toBeTruthy()
+	})
+
+	it('sends an old entry link to the same entry under /cash-register-audit', () => {
+		expect(page('KassakoppelingAuditDetail').route).toBe(
+			'/cash-register-audit/:id',
+		)
+		const main = readFileSync(resolve(root, 'src/main.js'), 'utf8')
+		const block = main.slice(
+			main.indexOf("path: '/kassakoppeling/audit/:id'"),
+			main.indexOf("path: '/kassakoppeling/audit/:id'") + 200,
+		)
+		// The redirect as main.js writes it, applied to the bookmark's id.
+		const redirect = new Function(
+			'to',
+			`return ${block.match(/redirect: \(to\) => (`[^`]+`)/)[1]}`,
+		)
+		expect(redirect({ params: { id: 'a1' } })).toBe('/cash-register-audit/a1')
+	})
+
 	it('has English UI names', () => {
 		expect(existsSync(resolve(root, 'src/views/kassakoppeling'))).toBe(false)
 		expect(

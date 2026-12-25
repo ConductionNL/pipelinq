@@ -23,6 +23,8 @@ use PHPUnit\Framework\TestCase;
  * quote days (product-catalog-quoting, Send quote to client).
  *
  * @covers \OCA\Pipelinq\Listener\QuoteSendDatesListener
+ * @uses   \OCA\Pipelinq\Service\Quote\QuoteSettings
+ * @uses   \OCA\Pipelinq\Listener\ObjectSave
  */
 class QuoteSendDatesListenerTest extends TestCase {
 

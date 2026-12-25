@@ -152,6 +152,7 @@ A complaint SHALL appear on the client page as a ticket of kind Klacht in the Ti
 The admin settings MUST allow configuring SLA response times per complaint category.
 
 #### Scenario: Configure SLA per category
+@e2e exclude covered by ComplaintAnswerTermCreatingListenerTest::testAShorterCategoryTermWinsAndALongerOneDoesNot and ComplaintSlaServiceTest::testA48HourServiceTermGivesADeadline48HoursOn (phpunit): a 48-hour category term stamps a new complaint's slaDeadline 48 hours after receipt
 
 - GIVEN the admin settings page
 - WHEN the admin sets SLA for category "service" to 48 hours
@@ -170,18 +171,21 @@ The admin settings MUST allow configuring SLA response times per complaint categ
 A PHP service MUST calculate SLA deadlines and provide SLA configuration helpers for backend use.
 
 #### Scenario: Calculate deadline from category config
+@e2e exclude covered by ComplaintSlaServiceTest::testA48HourServiceTermGivesADeadline48HoursOn (phpunit): with 48 hours configured for service, calculateDeadline returns a DateTimeImmutable exactly 48 hours after the start.
 
 - GIVEN category "service" has 48 SLA hours configured
 - WHEN `calculateDeadline('service')` is called
 - THEN a DateTimeImmutable 48 hours from now MUST be returned
 
 #### Scenario: No deadline for unconfigured category
+@e2e exclude covered by ComplaintSlaServiceTest::testCalculateDeadlineReturnsNullWhenNoSla (phpunit): with no hours configured for other, calculateDeadline('other') returns null.
 
 - GIVEN category "other" has no SLA hours configured
 - WHEN `calculateDeadline('other')` is called
 - THEN null MUST be returned
 
 #### Scenario: Overdue detection
+@e2e exclude covered by ComplaintSlaServiceTest::testOnlyAnOpenComplaintPastItsDeadlineIsOverdue (phpunit): past its slaDeadline a new complaint is overdue, a resolved or rejected one is not.
 
 - GIVEN an open complaint with slaDeadline in the past
 - WHEN `isOverdue()` is called
@@ -239,6 +243,7 @@ Operations for complaint SLA deadline computation MUST read their inputs from th
 **Feature tier**: V1
 
 #### Scenario: Results reflect live state for complaint SLA computation
+@e2e exclude covered by ComplaintSlaServiceTest::testCalculateDeadlineReturnsDeadlineWhenConfigured and ComplaintSlaServiceTest::testCalculateDeadlineReturnsNullWhenNoSla (phpunit): the deadline is computed from the configured complaint_sla_<category> value and is null once that value is empty
 
 - GIVEN CRM data backing complaint SLA deadline computation
 - WHEN a documented operation runs
@@ -254,6 +259,7 @@ Operations for complaint SLA deadline computation MUST tolerate missing, empty, 
 **Feature tier**: V1
 
 #### Scenario: Missing input does not crash the flow for complaint SLA computation
+@e2e exclude covered by ComplaintSlaServiceTest::testGetSlaHoursReturnsZeroForInvalidCategory and ComplaintSlaServiceTest::testIsOverdueReturnsFalseForAnUnreadableDeadline (phpunit): an unknown category gives 0 hours with a logged warning, and an unreadable slaDeadline ('when pigs fly') is not overdue instead of throwing
 
 - GIVEN an operation for complaint SLA deadline computation is called with absent or invalid input
 - WHEN it executes
@@ -307,6 +313,7 @@ Operations for complaint registration screens MUST tolerate missing, empty, or m
 The system SHALL give a complaint an answer deadline at the legal answer term counted from receipt when its category has no shorter term configured.
 
 #### Scenario: A complaint in a category without its own term
+@e2e exclude covered by ComplaintSlaServiceTest::testACategoryWithoutItsOwnTermGetsSixWeeksAndThenTurnsOverdue (phpunit): without a configured term the answer deadline is six weeks after receipt, and the complaint turns overdue only once that moment passes.
 
 - GIVEN a complaint category with no configured answer term
 - WHEN an agent registers a complaint in that category

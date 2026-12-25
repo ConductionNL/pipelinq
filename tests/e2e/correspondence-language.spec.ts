@@ -100,6 +100,7 @@ test.describe('correspondence language per party', () => {
 	// Several register writes plus a cold shell boot.
 	test.setTimeout(180000)
 
+	// @e2e parties::the-instance-default-answers-and-says-so
 	test('an unset preference resolves with the instance default named as the rule', async ({
 		page,
 	}) => {
@@ -124,6 +125,7 @@ test.describe('correspondence language per party', () => {
 		).toContain(answer.body.rule)
 	})
 
+	// @e2e parties::the-partys-own-preference-answers
 	test('a stated preference answers, and names the party as the rule', async ({
 		page,
 	}) => {
@@ -156,6 +158,7 @@ test.describe('correspondence language per party', () => {
 		expect(set.body.rule).toBe('party')
 	})
 
+	// @e2e parties::an-unrenderable-tag-is-refused
 	test('a tag this instance cannot render is refused, naming what exists', async ({
 		page,
 	}) => {

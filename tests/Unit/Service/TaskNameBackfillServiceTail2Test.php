@@ -36,6 +36,7 @@ use RuntimeException;
  * Each early status and each per-row branch of the backfill.
  *
  * @covers \OCA\Pipelinq\Service\TaskNameBackfillService
+ * @uses \OCA\Pipelinq\Util\RegisterOptions
  */
 class TaskNameBackfillServiceTail2Test extends TestCase {
 

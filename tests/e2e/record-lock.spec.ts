@@ -6,10 +6,10 @@
  * (platform-record-lock tasks 2.1 to 2.4, 3.2).
  *
  *   @e2e platform-record-lock::a-sales-manager-locks-a-won-lead
- *   @e2e platform-record-lock::an-open-ticket-cannot-be-locked
+ *   @e2e record-locking::an-open-ticket-cannot-be-locked
  *   @e2e platform-record-lock::an-edit-to-a-locked-client-is-refused
  *   @e2e platform-record-lock::a-team-lead-unlocks-a-client-to-correct-an-address
- *   @e2e platform-record-lock::a-deleted-locked-client-stays
+ *   @e2e record-locking::a-deleted-locked-client-stays
  *
  * Lock is the `lock-record` header action (POST .../freeze through
  * OpenRegister, with a confirm), Unlock the `unlock-record` one (DELETE on the

@@ -94,12 +94,14 @@ The system MUST provide a ProductCategory entity for hierarchical grouping of pr
 - AND products assigned to "SaaS" MUST also appear when filtering by "Software"
 
 #### Scenario: Delete a category with products
+@e2e exclude covered by tests/vitest/messagingAndProductCategories.spec.js 'warns that products lose their category and clears it before the removal' (vitest): the confirm names the products that lose their category, each product is saved with category null and then the category is deleted
 - GIVEN a category that has products assigned to it
 - WHEN the user deletes the category
 - THEN the system MUST warn that products will lose their category assignment
 - AND after confirmation, the category MUST be deleted and products' `category` field MUST be set to null
 
 #### Scenario: Delete a category with child categories
+@e2e exclude covered by tests/vitest/messagingAndProductCategories.spec.js 'warns that child categories become top-level and clears their parent and the products' (vitest): the confirm says Laptops and Monitors become top-level, both are saved with parent null, the Hardware products with category null, and Hardware is deleted
 - GIVEN a parent category "Hardware" with child categories "Laptops" and "Monitors"
 - WHEN the user deletes "Hardware"
 - THEN the system MUST warn that child categories will become top-level
@@ -326,6 +328,9 @@ The system MUST support product lifecycle management through the `status` field,
 - AND no changes to existing LeadProduct line items MUST occur
 
 #### Scenario: Only active products in lead dialog
+
+@e2e exclude covered by tests/Unit/Settings/LeadProductPickerRegisterTest.php::testLeadProductPickerListsActiveProductsOnly (phpunit): the leadProduct picker filters on status active in the register
+
 - GIVEN both active and inactive products exist
 - WHEN the user opens the "Product toevoegen" (Add Product) dialog on a lead
 - THEN the product dropdown MUST only show products with status "active"
@@ -349,8 +354,10 @@ The system MUST support bulk import and export of products via CSV to facilitate
 - GIVEN the user is on the product list page
 - WHEN they click an "Exporteren" (Export) action
 - THEN the system MUST generate a CSV file containing all products (respecting current filters)
-- AND the CSV MUST include columns: name, sku, type, unitPrice, cost, category (name), status, unit, taxRate, description
-- AND the file MUST be downloadable with a filename like `pipelinq-products-YYYY-MM-DD.csv`
+- AND the CSV MUST contain the product schema's columns (name, sku, type, unitPrice, cost, category, status, unit, taxRate, description among them), as produced by OpenRegister's export
+- AND the file MUST be downloadable with OpenRegister's export file name, `<register>_<schema>_<date>_<time>.csv` (for example `pipelinq_product_2026-12-18_101500.csv`)
+
+> Decision (coordinator, delegated by Ruben, 18 Dec 2026): the export is OpenRegister's (ADR-022). A pipelinq-only exporter would duplicate it, and a per-schema file name and column list would be new OpenRegister surface for one spec line, so the spec follows the platform export.
 
 #### Scenario: Import products from CSV
 - GIVEN the user has a CSV file with product data
@@ -387,6 +394,7 @@ The system MUST provide reporting on product performance to help sales teams und
 - AND each entry MUST show: product name, number of leads, total value in EUR
 
 #### Scenario: Product revenue with no data
+@e2e exclude covered by tests/vitest/productRevenueMount.spec.js 'says there is no product data yet when no lead has a line item, and shows no error' (vitest): with no LeadProduct line items the mounted ProductRevenue card reads 'No product data yet', lists nothing and shows no error
 - GIVEN no LeadProduct line items exist
 - WHEN the ProductRevenue widget loads
 - THEN the system MUST display "No product data yet"
@@ -576,6 +584,7 @@ retained so existing relocations and links keep resolving.
 English text SHALL say VAT, never BTW. The `vatClass` options SHALL show the rate after the class name ("High (21%)", "Low (9%)", "Zero (0%)", "Exempt"). An administrator SHALL set the rate per class on the pipelinq admin settings page, stored as the `vat_rates` setting. The POS catalogue SHALL price with the configured rate, and the product form labels SHALL follow it. Price descriptions SHALL refer to the reporting currency instead of naming EUR.
 
 #### Scenario: A changed rate reaches the catalogue
+@e2e exclude covered by VatRatesTest::testTheCatalogueUsesTheConfiguredRate (phpunit): with vat_rates high 19 stored, btwClassToRate('high') answers 19.
 
 - GIVEN an administrator set the high rate to 19
 - WHEN the catalogue resolves a product of class high
@@ -702,11 +711,13 @@ Rows: shillinq `inv-catalog` (provider row: a product catalogue with attributes 
 - THEN the product page lists both variants, S at 25.00 and M at 27.50
 
 #### Scenario: The same combination twice is refused
+@e2e exclude covered by ProductVariantGuardTest::testASecondSizeSIsRefusedNamingIt (phpunit): an update adding a second Maat S variant stops the save with the message naming Maat S.
 - GIVEN the variant "Maat S" exists on "Werkshirt"
 - WHEN the user adds another variant for size S
 - THEN the save is refused with a message naming "Maat S" and no second variant is stored
 
 #### Scenario: A quote line names the variant
+@e2e exclude covered by tests/vitest/quoteLineVariant.spec.js 'posts the picked product, the quantity and the variant code' and 'fills the unit price and leaves the VAT rate to the quote' (vitest) and ProductCatalogServiceTest::testAVariantWithoutAPriceTakesItsProductsPrice (phpunit): a quote line for Werkshirt with variant code WS-M asks the price resolver with variantSku WS-M, the resolver prices WS-M at 27.50 from the variant, and the line takes that unit price
 - GIVEN a quote for a lead
 - WHEN the user adds "Werkshirt" and picks size M
 - THEN the line carries code WS-M and price 27.50

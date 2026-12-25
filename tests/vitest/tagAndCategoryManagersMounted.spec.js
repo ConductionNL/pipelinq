@@ -168,6 +168,16 @@ describe('TagManager', () => {
 		)
 		expect(onAdd).not.toHaveBeenCalled()
 
+		// Surrounding spaces do not hide a taken name: the trimmed value is compared.
+		await input.setValue('  hot  ')
+		await wrapper
+			.find('.tag-chip--adding .tag-chip__action--save')
+			.trigger('click')
+		expect(wrapper.find('.note').text()).toBe(
+			'An item with the name "hot" already exists.',
+		)
+		expect(onAdd).not.toHaveBeenCalled()
+
 		await input.setValue('mild')
 		await input.trigger('keyup.enter')
 		await flushPromises()
@@ -198,6 +208,7 @@ describe('TagManager', () => {
 		expect(wrapper.find('.note').text()).toBe(
 			'An item with the name "Cold" already exists.',
 		)
+		expect(onRename).not.toHaveBeenCalled()
 
 		await input.setValue('HOT')
 		await input.trigger('keyup.enter')
@@ -245,6 +256,92 @@ describe('TagManager', () => {
 			'Are you sure you want to remove "hot"?',
 		])
 		expect(wrapper.emitted('remove')).toEqual([[1], [1]])
+	})
+})
+
+describe('TagManager duplicate prevention (admin-settings-duplicate-prevention)', () => {
+	it('refuses an exact duplicate with the form left open, then accepts a unique name', async () => {
+		const onAdd = vi.fn(async () => {})
+		const wrapper = tagManager({
+			onAdd,
+			tags: [
+				{ id: '1', name: 'website' },
+				{ id: '2', name: 'telefonisch' },
+				{ id: '3', name: 'e-mail' },
+			],
+		})
+
+		await wrapper.find('header button').trigger('click')
+		const input = wrapper.find('.tag-chip--adding input')
+		await input.setValue('website')
+		await input.trigger('keyup.enter')
+		await flushPromises()
+
+		expect(onAdd).not.toHaveBeenCalled()
+		expect(wrapper.find('.note').text()).toBe(
+			'An item with the name "website" already exists.',
+		)
+		expect(wrapper.find('.tag-chip--adding input').exists()).toBe(true)
+
+		await input.setValue('beurs')
+		await input.trigger('keyup.enter')
+		await flushPromises()
+
+		expect(onAdd).toHaveBeenCalledWith('beurs')
+		expect(wrapper.find('.note').exists()).toBe(false)
+	})
+
+	it('renames to a unique name, and refuses the name of another tag in any case', async () => {
+		const onRename = vi.fn(async () => {})
+		const wrapper = tagManager({
+			onRename,
+			tags: [
+				{ id: '1', name: 'Website' },
+				{ id: '2', name: 'telefonisch' },
+			],
+		})
+
+		await wrapper.findAll('.tag-chip__label')[1].trigger('dblclick')
+		const input = wrapper.find('.tag-chip--editing input')
+		await input.setValue('WEBSITE')
+		await input.trigger('keyup.enter')
+		await flushPromises()
+
+		expect(onRename).not.toHaveBeenCalled()
+		expect(wrapper.find('.note').text()).toBe(
+			'An item with the name "WEBSITE" already exists.',
+		)
+
+		await input.setValue('beurs')
+		await input.trigger('keyup.enter')
+		await flushPromises()
+
+		expect(onRename).toHaveBeenCalledWith('2', 'beurs')
+		expect(wrapper.find('.note').exists()).toBe(false)
+	})
+
+	it('clears a duplicate error when the add or the rename is cancelled', async () => {
+		const wrapper = tagManager()
+
+		await wrapper.find('header button').trigger('click')
+		await wrapper.find('.tag-chip--adding input').setValue('cold')
+		await wrapper.find('.tag-chip--adding input').trigger('keyup.enter')
+		expect(wrapper.find('.note').exists()).toBe(true)
+		await wrapper
+			.find('.tag-chip--adding .tag-chip__action--cancel')
+			.trigger('click')
+		expect(wrapper.vm.error).toBe(null)
+		expect(wrapper.find('.note').exists()).toBe(false)
+
+		await wrapper.findAll('.tag-chip__label')[0].trigger('dblclick')
+		await wrapper.find('.tag-chip--editing input').setValue('cold')
+		await wrapper.find('.tag-chip--editing input').trigger('keyup.enter')
+		expect(wrapper.find('.note').exists()).toBe(true)
+		await wrapper
+			.find('.tag-chip--editing .tag-chip__action--cancel')
+			.trigger('click')
+		expect(wrapper.vm.error).toBe(null)
+		expect(wrapper.find('.note').exists()).toBe(false)
 	})
 })
 
@@ -320,6 +417,7 @@ describe('ProductCategoryManager', () => {
 		expect(store.saveObject).toHaveBeenCalledWith('productCategory', {
 			name: 'Hardware',
 			description: 'Boxes',
+			parent: null,
 			order: 1,
 		})
 		expect(store.fetchCollection).toHaveBeenCalledTimes(2)
@@ -371,6 +469,7 @@ describe('ProductCategoryManager', () => {
 			id: 'a',
 			name: 'Alpha',
 			description: '',
+			parent: null,
 		})
 		expect(wrapper.find('.category-item--editing').exists()).toBe(false)
 
@@ -389,7 +488,9 @@ describe('ProductCategoryManager', () => {
 	})
 
 	it('removes a category only after confirmation and shows a failed removal', async () => {
-		store.fetchCollection.mockResolvedValue([{ id: 'a', name: 'Alpha' }])
+		store.fetchCollection.mockImplementation(async (type) =>
+			type === 'product' ? [] : [{ id: 'a', name: 'Alpha' }],
+		)
 		store.deleteObject
 			.mockResolvedValueOnce(true)
 			.mockRejectedValueOnce(new Error('In use'))
@@ -412,7 +513,12 @@ describe('ProductCategoryManager', () => {
 			['productCategory', 'a'],
 			['productCategory', 'a'],
 		])
-		expect(store.fetchCollection).toHaveBeenCalledTimes(2)
+		// the initial load, a product lookup per Remove click, one reload after the delete
+		expect(store.fetchCollection).toHaveBeenCalledTimes(5)
+		expect(store.fetchCollection).toHaveBeenCalledWith('product', {
+			category: 'a',
+			_limit: 100,
+		})
 		expect(wrapper.find('.note').text()).toBe('In use')
 	})
 })

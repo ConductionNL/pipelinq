@@ -47,7 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Pipelinq\Listener\SlaObjectCreatedListener
  * @uses   \OCA\Pipelinq\Listener\DeferredWorkGuard
  *
- * @spec openspec/specs/sla-management/spec.md
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md
  */
 class SlaObjectCreatedListenerTest extends TestCase {
 	/**

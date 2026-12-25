@@ -22,6 +22,27 @@ describe('channelAdverb', () => {
 		expect(channelAdverb('web')).toBe('via the website')
 	})
 
+	it('maps every stored spelling, in any case, to its phrase', () => {
+		const spellings = {
+			'by phone': ['phone', 'telefoon', 'PHONE'],
+			'by e-mail': ['email', 'e-mail', 'E-Mail'],
+			'via the website': ['web', 'web-form', 'website'],
+			online: ['portal', 'Portal'],
+			'at the counter': ['counter', 'balie', 'visit'],
+			'by letter': ['letter', 'brief', 'post'],
+		}
+		for (const [phrase, codes] of Object.entries(spellings)) {
+			expect(codes.map(channelAdverb)).toEqual(codes.map(() => phrase))
+		}
+	})
+
+	it('gives nothing for an object property name or an empty channel', () => {
+		expect(channelAdverb('constructor')).toBe('')
+		expect(channelAdverb('toString')).toBe('')
+		expect(channelAdverb('')).toBe('')
+		expect(channelAdverb(undefined)).toBe('')
+	})
+
 	it('gives nothing for an unknown or missing channel', () => {
 		expect(channelAdverb('chat')).toBe('')
 		expect(channelAdverb(null)).toBe('')

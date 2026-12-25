@@ -107,6 +107,7 @@ driven passers openproject (`/admin/settings/progress_tracking`) and vikunja.
 - e2e: `tests/e2e/programme-portfolio.spec.ts`
 
 #### Scenario: An uncomputable progress is said, not shown as zero
+@e2e exclude covered by ProgrammePortfolioServiceTest::testAnUncomputableProgressIsSaid (phpunit): fromEffort without hours answers computable false, a null progress (no percentage) and a reason saying it cannot be computed.
 - **GIVEN** a project in `fromEffort` mode on an instance without humaniq
 - **WHEN** the project is read
 - **THEN** it reports that progress cannot be computed, and no percentage is shown
@@ -126,6 +127,7 @@ driven passer plane: `db/models/estimate.py:18`, `EstimatePoint` at `:43`, prese
 ladders at `estimates/create/stage-one.tsx:95-111`.
 
 #### Scenario: One scale, one meaning
+@e2e exclude covered by ProgrammePortfolioServiceTest::testASecondActiveScaleInOneScopeIsRefused (phpunit): activating a second scale on unit-1 while Fibonacci is active is refused with a reason naming Fibonacci.
 - **GIVEN** an org unit with an active scale of 1, 2, 3, 5, 8
 - **WHEN** a second scale is activated for the same unit
 - **THEN** the activation is refused
@@ -147,6 +149,7 @@ taiga: RolePoints per role per record. The lane's clause: a bezwaar costs juridi
 time and vakafdeling time and today both are one number.
 
 #### Scenario: Two roles, two numbers, one total
+@e2e exclude covered by ProgrammePortfolioServiceTest::testTwoRolesTwoNumbersOneTotal (phpunit): 5 juridisch and 3 vakafdeling report both roles and a total of 8
 - **GIVEN** a work item estimated at 5 juridisch and 3 vakafdeling
 - **WHEN** the estimate is read
 - **THEN** both roles are reported and the total reads 8
@@ -155,6 +158,7 @@ time and vakafdeling time and today both are one number.
 - **GIVEN** the same work item
 - **WHEN** the juridisch estimate changes to 8
 - **THEN** the next read reports a total of 11, with nothing recomputed on write
+@e2e exclude covered by ProgrammePortfolioServiceTest::testTwoRolesTwoNumbersOneTotal (phpunit): the second half of the test re-reads with juridisch 8 and gets 11; the total is derived, never stored
 
 ### Requirement: A cycle SHALL snapshot its progress when it closes (REQ-PRJ-006)
 
@@ -174,6 +178,7 @@ plane: `cycle.py:74 progress_snapshot` and `:80 version`.
   report the new state separately
 
 #### Scenario: Each close gets its own version
+@e2e exclude covered by ProgrammePortfolioServiceTest::testEachCloseGetsItsOwnVersion (phpunit): close, reopen and close again leaves two snapshots with versions 1 and 2
 - **GIVEN** a cycle closed, reopened and closed again
 - **WHEN** the snapshots are read
 - **THEN** two snapshots exist, each with its own version
@@ -262,6 +267,7 @@ routes SHALL be for administrators only.
 - **THEN** Schattingsschalen lists the three sets with scope, values and Actief or Niet actief, and a ladder longer than eight values reads as its ends ("1 tot 40")
 
 #### Scenario: A second active set in one scope is refused with the way out
+@e2e exclude covered by EstimationScaleAdminTest::testASecondActiveSetInOneScopeIsRefused (phpunit) and tests/vitest/estimationScaleSettings.spec.js 'says which set to turn off first when the server refuses a second active set' (vitest): activating T-shirt while Fibonacci is active answers 409 naming Fibonacci and writes nothing; the page shows 'One set is active per scope. Turn Fibonacci off first to activate T-shirt for Projecten.', whose nl.js value is the Dutch sentence of the scenario
 - **GIVEN** Fibonacci is active for Projecten
 - **WHEN** the administrator activates T-shirt for Projecten
 - **THEN** the server refuses with 409 and nothing is written
@@ -270,7 +276,9 @@ routes SHALL be for administrators only.
 #### Scenario: A new set starts not active
 - **WHEN** the administrator adds "T-shirt" for Projecten with values "S, M, XL"
 - **THEN** the set is stored with points S (1), M (2), XL (3) and not active
+@e2e exclude covered by EstimationScaleAdminTest::testANewSetStartsOff (phpunit): ' T-shirt ' with values 'S, M,, XL' is written once with points S 1, M 2, XL 3 and active false, answering 201 (mutation-checked on the active flag)
 
 #### Scenario: Only administrators reach the routes
+@e2e exclude covered by EstimationScaleControllerAccessTest::testOnlyAdministratorsReachTheRoutes (phpunit): the index, create and setActive routes on /api/settings/estimation-scales carry #[AuthorizedAdminSetting(settings: AdminSettings::class)] and neither NoAdminRequired nor PublicPage, so Nextcloud refuses a non-administrator
 - **WHEN** a user who is not an administrator calls `/api/settings/estimation-scales`
 - **THEN** Nextcloud refuses the call

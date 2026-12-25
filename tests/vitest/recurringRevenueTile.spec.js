@@ -31,4 +31,12 @@ describe('recurring revenue tile', () => {
 			filter: { nature: 'RECURRING' },
 		})
 	})
+
+	it('formats the run-rate as currency in the reporting currency (EUR by default)', () => {
+		expect(tile.content.format).toEqual({
+			style: 'currency',
+			currency: '@config.currency',
+			decimals: 0,
+		})
+	})
 })

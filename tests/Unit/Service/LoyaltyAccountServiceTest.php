@@ -14,7 +14,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/specs/loyalty-engine/spec.md
+ * @spec openspec/specs/loyalty-program/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
- * @spec openspec/specs/loyalty-engine/spec.md
+ * @spec openspec/specs/loyalty-program/spec.md
  */
 class LoyaltyAccountServiceTest extends TestCase {
 	/** @var IAppConfig&MockObject */

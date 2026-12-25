@@ -289,7 +289,7 @@ test('the New request dialog needs a subject, and stores priority, channel and c
 	await openApp(page)
 	await navClick(page, 'All tickets', /\/tickets/)
 	await page.locator('main').getByRole('button', { name: 'New request' }).click()
-	const dialog = page.getByRole('dialog', { name: 'New request' })
+	const dialog = page.getByRole('dialog', { name: 'New customer ticket' })
 	await expect(dialog).toBeVisible({ timeout: 15000 })
 	const create = dialog.getByRole('button', { name: 'Create request' })
 

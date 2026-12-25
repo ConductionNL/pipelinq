@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
 /**
  * @covers \OCA\Pipelinq\Service\Demo\DemoRegisterImporter
+ * @uses \OCA\Pipelinq\Service\OpenRegisterAppImport
  * @covers \OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor
  * @covers \OCA\Pipelinq\Service\Demo\DemoRecordSweeper
  * @uses   \OCA\Pipelinq\Service\ConfigFileLoaderService
@@ -103,6 +104,10 @@ class DemoRegisterImporterTest extends TestCase {
 				$this->test->record(['importFromApp', $appId, count($data['components']['objects']), $version, $force]);
 				$this->test->importedData = $data;
 				return ['objects' => array_fill(0, 3, 'x'), 'skipped' => ['objects' => 1]];
+			}
+
+			public function importApp(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport $import): array {
+				return $this->importFromApp($import->appId, $import->data, $import->version, $import->force);
 			}
 
 			public function softDeleteAppImports(string $appId): array {

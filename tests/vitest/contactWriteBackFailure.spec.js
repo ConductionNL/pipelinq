@@ -10,7 +10,14 @@
  * @spec openspec/changes/round4-contact-write-back/specs/contacts-sync/spec.md#requirement-a-failed-write-back-is-shown-to-the-user
  */
 
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const FAILURE_TEXT =
+	'Your changes are saved here, but not in Nextcloud Contacts. The contact there still has the old details.'
+const FAILURE_TEXT_NL =
+	'Uw wijzigingen zijn hier opgeslagen, maar niet in Nextcloud Contactpersonen. Het contact daar heeft nog de oude gegevens.'
 
 const post = vi.fn()
 vi.mock('@nextcloud/axios', () => ({
@@ -39,7 +46,17 @@ describe('contact write-back failure', () => {
 
 		expect(uid).toBeNull()
 		expect(notify).toHaveBeenCalledTimes(1)
-		expect(notify.mock.calls[0][0]).toContain('not in Nextcloud Contacts')
+		expect(notify.mock.calls[0][0]).toBe(FAILURE_TEXT)
+	})
+
+	it('carries the Dutch failure text in the frontend catalogue', () => {
+		const catalogue = readFileSync(
+			fileURLToPath(new URL('../../l10n/nl.js', import.meta.url)),
+			'utf8',
+		)
+		expect(catalogue).toContain(
+			`${JSON.stringify(FAILURE_TEXT)}: ${JSON.stringify(FAILURE_TEXT_NL)}`,
+		)
 	})
 
 	it('tells the user when the answer carries no contact', async () => {

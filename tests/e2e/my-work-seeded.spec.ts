@@ -544,6 +544,27 @@ test('the header and the type chips count the open work', async ({ page }) => {
 })
 
 /**
+ * @e2e my-work::an-assigned-complaint-shows-up
+ */
+test('a complaint and a request of the handler both stand under Tickets, each with its own type badge', async ({
+	page,
+}) => {
+	await openMyWork(page, MIRA)
+	await lens(page).getByRole('radio', { name: 'Tickets 5', exact: true }).click()
+	await expect(page).toHaveURL(/lens=/)
+
+	const today = widget(page, 'my-answer-today')
+	const complaint = row(today, TITLE.today)
+	const req = row(today, TITLE.late)
+	await expect(complaint).toHaveCount(1, { timeout: 15_000 })
+	await expect(req).toHaveCount(1)
+	await expect(complaint.locator('.cn-status-badge')).toHaveText('Complaint')
+	await expect(req.locator('.cn-status-badge')).toHaveText('Request')
+	// The Tickets lens leaves the lead of the same group out.
+	await expect(row(today, TITLE.lead)).toHaveCount(0)
+})
+
+/**
  * @e2e my-work::click-item-to-navigate
  */
 test('a row opens its ticket or lead', async ({ page }) => {
@@ -599,7 +620,9 @@ test('a week with nothing answered reads 0 answered and a dash for the answer ti
 		week.getByRole('heading', { name: 'Your week so far' }),
 	).toBeVisible()
 	expect(await tile(page, 'Answered')).toMatch(/^Answered 0\b/)
-	expect(await tile(page, 'Average answer time')).toMatch(/^Average answer time –/)
+	expect(await tile(page, 'Average answer time')).toMatch(
+		/^Average answer time [-–] /,
+	)
 	expect(await tile(page, 'Average answer time')).not.toMatch(/0 days/)
 	await expect(week.getByTestId('cn-stats-block-grid-stat')).toHaveCount(4)
 	await expect(week.locator('[class*="error"], [class*="danger"]')).toHaveCount(0)

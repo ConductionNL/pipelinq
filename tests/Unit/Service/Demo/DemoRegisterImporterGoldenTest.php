@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * rewrite the golden file.
  *
  * @covers \OCA\Pipelinq\Service\Demo\DemoRegisterImporter
+ * @uses \OCA\Pipelinq\Service\OpenRegisterAppImport
  * @covers \OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor
  * @covers \OCA\Pipelinq\Service\Demo\DemoRecordSweeper
  */
@@ -271,6 +272,17 @@ class DemoRegisterImporterGoldenTest extends TestCase {
 
 				return ['objects' => array_fill(0, 3, 'x'), 'skipped' => ['objects' => 1, 'seedObjects' => 2]];
 			}//end importFromApp()
+
+			/**
+			 * Route the import value object to the recorded importFromApp.
+			 *
+			 * @param \OCA\OpenRegister\Kernel\Contracts\Value\AppImport $import The import.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function importApp(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport $import): array {
+				return $this->importFromApp($import->appId, $import->data, $import->version, $import->force);
+			}//end importApp()
 
 			/**
 			 * Record a soft delete of recorded imports.

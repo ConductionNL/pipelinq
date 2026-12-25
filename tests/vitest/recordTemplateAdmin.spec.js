@@ -53,6 +53,34 @@ describe('recordTemplateAdmin', () => {
 		).toBe('A template fills in at least one field.')
 	})
 
+	it('takes a value of exactly the maximum and checks a pattern, after the allowed list', () => {
+		const fields = [
+			{ key: 'label', max: 5, tooLong: 'Too long.' },
+			{ key: 'days', pattern: /^\d+$/, invalid: 'Not a number.' },
+			{
+				key: 'mix',
+				allowed: ['a1', 'bb'],
+				notAllowed: 'Not allowed.',
+				pattern: /^a/,
+				invalid: 'Not an a.',
+			},
+		]
+		expect(records.templateProblem({ name: 'X', label: 'abcde' }, fields)).toBe(
+			'',
+		)
+		expect(records.templateProblem({ name: 'X', days: '12' }, fields)).toBe('')
+		expect(records.templateProblem({ name: 'X', days: 'x1' }, fields)).toBe(
+			'Not a number.',
+		)
+		expect(records.templateProblem({ name: 'X', mix: 'zz' }, fields)).toBe(
+			'Not allowed.',
+		)
+		expect(records.templateProblem({ name: 'X', mix: 'bb' }, fields)).toBe(
+			'Not an a.',
+		)
+		expect(records.templateProblem({ name: 'X', mix: 'a1' }, fields)).toBe('')
+	})
+
 	it('binds the functions to one kind', () => {
 		const kind = records.templateKind(SOURCE, FIELDS)
 		expect(

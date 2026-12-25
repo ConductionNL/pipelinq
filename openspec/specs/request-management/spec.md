@@ -94,6 +94,7 @@ The system MUST support creating, reading, updating, and deleting request record
 - **THEN** a request leaves the register only through its retention term (ArchivalRetentionTask), whatever its status, `converted` with a `caseReference` included
 
 #### Scenario: A delete through the API is refused
+@e2e exclude covered by RegisterSchemaPostureTest::testTheTicketSchemaIsArchivalSoADeleteIsRefused (phpunit): the ticket schema ships archiving on with a retention block, the condition under which OpenRegister refuses a DELETE with SCHEMA_ARCHIVAL_IMMUTABLE
 - **WHEN** a client sends a DELETE for a ticket to OpenRegister's objects API
 - **THEN** OpenRegister MUST refuse it with `SCHEMA_ARCHIVAL_IMMUTABLE`
 - **THEN** the ticket MUST stay unchanged
@@ -117,6 +118,7 @@ The system MUST enforce allowed status transitions as defined in the transition 
 - **THEN** the system MUST update the status to `rejected` (terminal)
 
 #### Scenario: Invalid transition new to converted
+@e2e exclude covered by TicketLifecycleMatchesSpecTest::testANewRequestDoesNotConvertToACase (phpunit): the composed ticket lifecycle has no transition from new to converted, so OpenRegister refuses it.
 - **WHEN** user attempts to change a request's status from `new` to `converted`
 - **THEN** the system MUST reject the transition with a validation error listing allowed transitions
 
@@ -172,7 +174,6 @@ The system MUST provide a full list view with search, sort, filter, and paginati
 - **THEN** clicking again MUST reverse the sort order
 
 #### Scenario: Pagination
-@e2e exclude requires sufficient test data
 - **WHEN** user views the list with 50 requests and page size 25
 - **THEN** the system MUST display 25 requests with navigation to page 2
 
@@ -303,6 +304,7 @@ The system MUST support converting a request into a case via OpenRegister's sema
 - **AND** the status MUST show as "Converted to case"
 
 #### Scenario: Convert from invalid status
+@e2e exclude covered by SemanticHandoffControllerTest::testConvertInvalidStatus (phpunit): converting a request with status new answers 409 invalid-status and never calls the handoff.
 
 - **WHEN** user attempts to convert a request with status `new`
 - **THEN** the system MUST prevent the action indicating conversion is only available from `in_progress`
@@ -348,6 +350,7 @@ The system MUST enforce validation rules for request data integrity.
 - **THEN** the system MUST reject with specific error listing allowed transitions, such as "Van Opgelost naar Nieuw mag niet. Toegestaan vanuit Opgelost: Heropend, Gesloten."
 
 #### Scenario: Priority must be a valid value
+@e2e exclude covered by RequestTicketSchemaValidationTest::testAPriorityOutsideTheFourLevelsIsRefused (phpunit): low/normal/high/urgent validate and priority critical is refused by the ticket schema.
 - **WHEN** priority is not one of `low`, `normal`, `high`, `urgent`
 - **THEN** the system MUST reject with a validation error
 
@@ -441,7 +444,6 @@ The system MUST support linking a request to a specific contact person at the cl
 - **THEN** if no client is selected, the contact picker MUST be disabled with placeholder "Select a client first"
 
 #### Scenario: Contact is cleared when client changes
-@e2e exclude UI state interaction requiring data
 - **GIVEN** a request linked to client "Gemeente Utrecht" and contact "Jan de Vries"
 - **WHEN** the user changes the client to "Provincie Zuid-Holland"
 - **THEN** the `contact` field MUST be cleared (null)
@@ -744,6 +746,7 @@ The system MUST send Nextcloud notifications when requests are created, assigned
 - **WHEN** Jan changes the request status to `completed` himself
 - **THEN** Jan MUST NOT receive a notification about his own action
 - **THEN** the activity event MUST still be published for the activity stream
+@e2e exclude covered by NotificationServiceTest::testASelfStatusChangeNotifiesNobodyWithTheCategoryOn and ObjectEventDispatcherTest::testDispatchStatusChange (phpunit): an assignee who changes the status themselves gets no notification (with a positive control for another author), while the dispatcher still publishes the status-changed activity
 
 ---
 
@@ -806,6 +809,7 @@ The system MUST display all contactmomenten linked to a request on the request d
 When a request is converted with `informCustomer`, the request MUST get an answer to the customer that names the new case's number, and its handler when known. The answer MUST be appended to `portalAnswers` like any other answer.
 
 #### Scenario: Sanne hears her request is now a case
+@e2e exclude covered by SemanticHandoffControllerTest::testConvertCanInformTheCustomerOfTheCaseNumber (phpunit): converting with informCustomer appends an answer naming case 2026-4890 to the request's portalAnswers.
 - GIVEN Sanne's request is converted to case 2026-4890 with "Klant informeren in Mijn Zuiddrecht" ticked
 - THEN her request reads "Uw verzoek is nu zaak 2026-4890. U kunt de zaak volgen op uw persoonlijke pagina." in Mijn Zuiddrecht
 
@@ -831,6 +835,7 @@ The Termijn card on a request MUST offer "Termijn instellen" to a user who may u
 #### Scenario: A reader cannot set the term
 - GIVEN a user who may read but not update the ticket
 - THEN the Termijn card shows no "Termijn instellen"
+@e2e exclude covered by tests/vitest/ticketSideCardsBoard.spec.js 'offers Termijn instellen to whoever may update the ticket, patching slaDeadline through OpenRegister' (vitest): the Termijn instellen action carries requires 'update', so the card renders it only for a user with update rights on the ticket
 
 ### Requirement: A request can be linked to an existing case
 
@@ -844,6 +849,7 @@ While a request has no `caseReference`, the Gekoppelde zaak card MUST offer "Bes
 - AND the request keeps its status
 
 #### Scenario: Without a case app there is nothing to link
+@e2e exclude covered by tests/vitest/ticketSideCardsBoard.spec.js 'draws Gekoppelde zaak as the case by name, or that none is linked' (vitest): the Gekoppelde zaak card shows 'Nog geen zaak gekoppeld.' when no case is linked
 - GIVEN no case app answers the case search
 - THEN the Gekoppelde zaak card shows "Nog geen zaak gekoppeld." without the link
 
@@ -870,6 +876,7 @@ The Convert to a case dialog MUST open with a status strip on the success tint, 
 The request form MUST offer the tenant's active `ticketCategory` objects as a select, show each by its name and store its key in the ticket's `category`. When the tenant has no active category, the form MUST keep a free-text category field. A stored category that is not in the list MUST stay selectable, so saving the form never drops it.
 
 #### Scenario: a tenant with categories
+@e2e exclude covered by tests/vitest/requestCategoryVocabulary.spec.js 'is a select over the categories, and saves the picked key' (vitest): RequestForm offers the active categories by name and the save emits the picked key vergunningen
 
 
 - GIVEN the tenant has the active categories "Vergunningen" (key `vergunningen`) and "Afval" (key `afval`)
@@ -877,6 +884,7 @@ The request form MUST offer the tenant's active `ticketCategory` objects as a se
 - THEN the ticket is saved with category `vergunningen`
 
 #### Scenario: a tenant without categories
+@e2e exclude covered by tests/vitest/requestCategoryVocabulary.spec.js 'stays a text field for a tenant without categories' (vitest): with no ticketCategory objects RequestForm shows Category as a text field, and the typed text is what the save emits as category
 
 
 - GIVEN the tenant has no active category
@@ -890,6 +898,7 @@ The request form MUST offer the tenant's active `ticketCategory` objects as a se
 - WHEN the handler edits the ticket
 - THEN Categorie shows `oud-onderwerp` selected
 - AND saving keeps it
+@e2e exclude covered by tests/vitest/requestCategoryVocabulary.spec.js 'shows a stored category outside the list as selected' (vitest): a request stored with oud-onderwerp opens with oud-onderwerp selected in Categorie and saving emits category oud-onderwerp
 
 ### Requirement: The new request dialog finds the client or looks them up
 
@@ -1066,6 +1075,7 @@ The Edit ticket form MUST offer Fase (`stage`) as a select of the stages of the 
 - **THEN** the ticket stores stage `In behandeling` and stageOrder `2`
 
 #### Scenario: The stage list follows the chosen pipeline
+@e2e exclude covered by tests/vitest/editTicketSelects.spec.js 'offers the chosen pipeline's stages in their order and writes the order beside the stage' and 'follows another pipeline when the form picks one' (vitest): PipelineStageField offers the stages of the pipeline the form holds and switches when another is picked
 
 - **GIVEN** an agent on Edit ticket
 - **WHEN** the agent picks another pipeline

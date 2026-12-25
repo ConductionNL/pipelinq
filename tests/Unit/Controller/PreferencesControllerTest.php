@@ -131,6 +131,23 @@ class PreferencesControllerTest extends TestCase {
 	}//end testStoredPreferencesListsTheUsersPrefValues()
 
 	/**
+	 * A stored key the endpoint could never have written (unsafe characters, or a bare prefix) is not carried.
+	 *
+	 * @return void
+	 */
+	public function testStoredPreferencesSkipKeysTheEndpointCannotStore(): void {
+		$this->loginAs(uid: 'alice');
+		$this->config->method('getUserKeys')->willReturn(['pref_Bad_Key', 'pref_', 'pref_columnstickets']);
+		$this->config->method('getUserValue')->willReturnMap([
+			['alice', 'pipelinq', 'pref_Bad_Key', '', 'x'],
+			['alice', 'pipelinq', 'pref_', '', 'y'],
+			['alice', 'pipelinq', 'pref_columnstickets', '', 'z'],
+		]);
+
+		$this->assertSame(expected: ['columnstickets' => 'z'], actual: $this->controller->storedPreferences());
+	}//end testStoredPreferencesSkipKeysTheEndpointCannotStore()
+
+	/**
 	 * A carried answer and a fetched one agree on the walkthrough-seen fallback when autostart is off.
 	 *
 	 * @return void

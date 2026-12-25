@@ -264,6 +264,24 @@ final class SocialInboxServiceTest extends TestCase {
 	}
 
 	/**
+	 * Two new messages, newest first: both are taken in and the cursor lands on the newest.
+	 *
+	 * @return void
+	 */
+	public function testTheCursorLandsOnTheNewestOfSeveralMessages(): void {
+		$this->account(id: 'acc-1');
+		$this->answer(result: self::conversations(messages: [
+			['id' => 'm_5', 'message' => 'Second', 'created_time' => '2026-11-17T10:05:00+0000', 'from' => ['id' => 'visitor-9', 'name' => 'Fatima']],
+			['id' => 'm_4', 'message' => 'First', 'created_time' => '2026-11-17T10:04:00+0000', 'from' => ['id' => 'visitor-9', 'name' => 'Fatima']],
+		]));
+
+		$this->service->run();
+
+		$this->assertCount(expectedCount: 2, haystack: $this->received);
+		$this->assertSame(expected: (string) strtotime('2026-11-17T10:05:00+0000'), actual: $this->cursors['socialInbox.cursor.acc-1']);
+	}
+
+	/**
 	 * A refusal lands in messaging status and leaves status alone.
 	 *
 	 * @return void

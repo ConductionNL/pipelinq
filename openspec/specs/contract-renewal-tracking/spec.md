@@ -186,6 +186,7 @@ is a plain cross-app OpenRegister read.
 **Feature tier**: MVP
 
 #### Scenario: Tile shows the recurring run-rate from shillinq's order lines
+@e2e exclude covered by tests/vitest/recurringRevenueTile.spec.js 'sums monthValue over shillinq's recurring sales order lines' and 'formats the run-rate as currency in the reporting currency (EUR by default)' (vitest): the mrr stat tile requires shillinq and sums monthValue over SalesOrderLine with nature RECURRING in the shillinq register, formatted as currency in the configured reporting currency
 
 - GIVEN shillinq is installed and its register (with recurring `SalesOrderLine` rows) is imported
 - WHEN the commercial dashboard loads
@@ -226,9 +227,11 @@ The system MUST provide a "Send to invoicing" action on a running contract (stat
 - AND the contract records the invoice reference, invoicedAt and invoicedBy
 
 #### Scenario: A draft contract is not sent
+@e2e exclude covered by SemanticHandoverCoverageTest::testADraftContractIsNotSent (phpunit): a draft contract answers 409 invalid-status, handoff() is never called and nothing is saved; dropping the status check fails it.
 - GIVEN a draft contract
 - WHEN "Send to invoicing" is called
 - THEN it is refused with invalid-status and nothing is handed off
+@e2e exclude covered by SemanticHandoffControllerTest::testSendContractInvalidStatus (phpunit): a draft contract answers 409 invalid-status and handoff() is never called (mutation-checked on the status guard)
 
 #### Scenario: Hidden without an invoice implementer
 - GIVEN no installed app implements `ns#Invoice`
@@ -237,6 +240,7 @@ The system MUST provide a "Send to invoicing" action on a running contract (stat
 - AND a direct endpoint call MUST be refused with a not-available error
 
 #### Scenario: Failed handoff leaves the contract untouched
+@e2e exclude covered by SemanticHandoverCoverageTest::testInvoiceHandoffFailureIsBadGatewayAndSavesNothing (phpunit): when the invoice implementer's handoff fails, invoice() answers 502 handoff-failed with the reason and saves nothing on the contract.
 - GIVEN an implementer whose target creation fails
 - WHEN the handoff is triggered
 - THEN the contract MUST remain unchanged and the failure MUST be reported to the user
@@ -246,6 +250,7 @@ The system MUST provide a "Send to invoicing" action on a running contract (stat
 The app SHALL answer a contract's figures to a user who may access the contract: the monthly and annual value, the notice date and the days to the end date, and for the current year the amount sent to invoicing, the number of sends and the number of billing periods that start within the year and the contract's term. Every send to invoicing SHALL be added to the contract's invoice history.
 
 #### Scenario: PqContract CON-2026-0031
+@e2e exclude covered by ContractFiguresServiceTest::testContractFigures (phpunit) and tests/vitest/contractBilling.spec.js 'reads the three tiles from the contract's figures, as the board captions them' (vitest): an annual EUR 42,000 contract 1 Jan-31 Dec 2026 with 60 days' notice, invoiced 2 Jan, read on 7 Oct 2026 gives monthlyValue 3500, annualValue 42000, noticeDate 2026-11-01, daysToEnd 85, invoicedThisYear 42000 and 1 of 1 invoices, and the tiles caption exactly those fields
 
 - **GIVEN** an annual contract of € 42.000 from 1 January to 31 December 2026, 60 days' notice, sent to invoicing on 2 January 2026
 - **WHEN** the page is read on 7 October 2026
@@ -256,6 +261,7 @@ The app SHALL answer a contract's figures to a user who may access the contract:
 The contract's Overview SHALL show the billing fields (period, value per period, value, currency), the invoice reference with a copy button and the line "On {date} sent to invoicing by {user}", and the line items as a table of product, description, quantity and unit value.
 
 #### Scenario: a contract that went to invoicing
+@e2e exclude covered by tests/vitest/contractBilling.spec.js 'shows the invoice reference with a copy button, and when and by whom it went' and 'reads the invoicing line in Dutch, as the spec quotes it' (vitest): the Facturering card shows invoiceReference with copy: true and the line 'Op {invoicedAt:date-long} naar facturering gestuurd door {invoicedBy:user}'
 - GIVEN CON-2026-0031 with invoice reference INV-2026-0187, sent on 2 January 2026 by Pieter Jansen
 - WHEN its page opens
 - THEN Facturering shows INV-2026-0187 with a copy button and "Op 2 januari 2026 naar facturering gestuurd door Pieter Jansen"
@@ -265,6 +271,7 @@ The contract's Overview SHALL show the billing fields (period, value per period,
 The system SHALL let a user create a contract from a won lead, carrying over the lead's client and value and giving the contract a contract number of its own.
 
 #### Scenario: Creating a contract from a won deal
+@e2e exclude covered by ContractControllerTest::testCreateFromAWonLeadFillsTheTermAndNamesTheLead (phpunit): creating from a won lead saves a draft with the lead's clientRef and value, a contract number that is not the existing one, and sourceLeadRef naming the lead
 
 - GIVEN a lead in a won stage
 - WHEN a user chooses Create contract on it
@@ -276,6 +283,7 @@ The system SHALL let a user create a contract from a won lead, carrying over the
 When a user moves a contract to `renewed`, the system SHALL draft the successor contract in the same step. The draft SHALL have the same client, lines, interval and value, start the day after the current contract ends, and point back to it.
 
 #### Scenario: Renewing a yearly contract
+@e2e exclude covered by ContractServiceTest::testRenewingAYearlyContractCopiesItsTerms and ContractSuccessorDrafterTest::testTheSuccessorIsSavedOrTheRefusalThrown (phpunit): the successor of C-2026-004 (Acme, ends 2026-12-31) is a draft for Acme from 2027-01-01 with the same lineItems, billingInterval and value and predecessorContractRef C-2026-004, and the drafter saves it
 - GIVEN contract C-2026-004 for client Acme ends on 31 December 2026
 - WHEN the account manager moves it to Renewed
 - THEN a draft contract for Acme exists that starts on 1 January 2027

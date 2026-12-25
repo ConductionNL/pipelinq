@@ -38,10 +38,12 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\ObjectService;
 
 /**
  * @covers \OCA\Pipelinq\Controller\NotesController
@@ -129,29 +131,14 @@ class NotesControllerCoverageTest extends TestCase {
 		$tickets->method('getRegisterId')->willReturn('reg-1');
 		$tickets->method('getSchemaId')->willReturn('schema-ticket');
 
-		$objects = new class($this) {
-			/**
-			 * @param NotesControllerCoverageTest $test The test, which holds the answer.
-			 */
-			public function __construct(private NotesControllerCoverageTest $test) {
-			}
-
-			/**
-			 * @param string      $id       The object id.
-			 * @param string|null $register The register.
-			 * @param string|null $schema   The schema.
-			 *
-			 * @return mixed
-			 */
-			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): mixed {
-				$register = $options?->register;
-				$schema = $options?->schema;
-				return $this->test->answerFind(id: $id, register: (string)$register, schema: (string)$schema);
-			}
-		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($objects);
-
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willReturnCallback(
+			fn (int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?ObjectEntityInterface => $this->answerFind(
+				id: (string)$id,
+				register: (string)$options?->register,
+				schema: (string)$options?->schema,
+			)
+		);
 		return new NotesController(
 			$this->request,
 			$this->notes,
@@ -159,7 +146,7 @@ class NotesControllerCoverageTest extends TestCase {
 			new CrmPrivilegeCheck($session, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => $privileged])),
 			$l10n,
 			$this->logger,
-			$container,
+			$objects,
 			$this->createConfiguredMock(IGroupManager::class, ['isAdmin' => true]),
 			$settingsService,
 			$tickets,
@@ -175,14 +162,38 @@ class NotesControllerCoverageTest extends TestCase {
 	 *
 	 * @return mixed
 	 */
-	public function answerFind(string $id, string $register, string $schema): mixed {
+	public function answerFind(string $id, string $register, string $schema): ?ObjectEntityInterface {
 		$this->finds[] = ['id' => $id, 'register' => $register, 'schema' => $schema];
 		if ($this->found instanceof \Throwable) {
 			throw $this->found;
 		}
 
-		return $this->found;
+		return $this->asEntity($this->found);
 	}//end answerFind()
+
+	/**
+	 * The object service returns an entity or null, so an array payload is wrapped and a
+	 * non-array one becomes an entity that exposes no payload.
+	 *
+	 * @param mixed $found What the test wants found.
+	 *
+	 * @return ObjectEntityInterface|null
+	 */
+	private function asEntity(mixed $found): ?ObjectEntityInterface {
+		if ($found === null) {
+			return null;
+		}
+
+		if (is_array($found) === false) {
+			// An entity that exposes no readable payload.
+			return $this->createMock(ObjectEntityInterface::class);
+		}
+
+		$entity = new ObjectEntity();
+		$entity->setObject($found);
+
+		return $entity;
+	}//end asEntity()
 
 	/**
 	 * A message is required: an empty or blank one adds nothing.
@@ -342,10 +353,12 @@ class NotesControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableTicketPayloadFailsClosed(): void {
-		$this->found = 'not an object';
+		// The object service only returns typed entities, so the branch is reached
+		// directly with a value that carries no payload.
 		$this->logger->expects($this->once())->method('warning')->with('NotesController: ticket payload unreadable', ['ticketType' => 'request']);
 
-		$this->assertSame(404, $this->controller()->list('pipelinq_request', 'r-1')->getStatus());
+		$method = new \ReflectionMethod(NotesController::class, 'isTicketOfType');
+		$this->assertFalse($method->invoke($this->controller(), 'not an object', 'request'));
 	}//end testAnUnreadableTicketPayloadFailsClosed()
 
 	/**

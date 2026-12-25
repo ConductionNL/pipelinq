@@ -103,6 +103,8 @@ test.describe('party fields and indicators', () => {
 	// Several register writes plus a cold shell boot.
 	test.setTimeout(180000)
 
+	// @e2e party-fields-and-indicators::a-send-to-a-deceased-party-is-refused-with-a-reason
+	// @e2e party-fields-and-indicators::publication-is-answered-separately-from-sending
 	test('a deceased party blocks a send and not a publication question', async ({
 		page,
 	}) => {
@@ -154,6 +156,7 @@ test.describe('party fields and indicators', () => {
 		expect(publish.body.blocked).toBe(false)
 	})
 
+	// @e2e party-fields-and-indicators::a-lifted-indicator-stops-applying-on-its-own-date
 	test('a lifted indicator leaves the panel on its own date', async ({ page }) => {
 		await openApp(page)
 
@@ -199,6 +202,7 @@ test.describe('party fields and indicators', () => {
 		expect(publish.body.blocked).toBe(false)
 	})
 
+	// @e2e party-fields-and-indicators::a-cycle-is-refused-on-the-write
 	test('a cycle in the organisation tree is refused', async ({ page }) => {
 		await openApp(page)
 

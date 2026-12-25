@@ -13,7 +13,7 @@
  * The client, lead, product and lead lines are made through OpenRegister's
  * object API; the quote is made on the lead page. Everything is removed afterwards.
  *
- * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-and-lifecycle-enterprise
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-enterprise
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'

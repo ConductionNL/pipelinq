@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/client-request-agreement/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
  */
 
 declare(strict_types=1);
@@ -127,6 +127,28 @@ class TicketAgreementListenerTest extends TestCase {
 			TicketAgreementListener::summaryOf(['policyId' => 'p', 'targets' => [['kind' => 'acknowledgement', 'duration' => 'PT1H', 'dueAt' => 'x', 'consumedPercentage' => 140, 'status' => 'weird']]])
 		);
 	}//end testSummaryEdges()
+
+	/**
+	 * The summary names the day the answer is due from the ticket's slaDeadline,
+	 * and only a moment: no actor or engine field comes with it.
+	 *
+	 * @return void
+	 */
+	public function testTheSummaryNamesWhenTheAnswerIsDue(): void {
+		$event = new ObjectCreatingEvent(
+			$this->entity('40', ['status' => 'in_progress', 'slaStatus' => $this->slaStatus(null), 'slaDeadline' => ' 2026-12-11T17:00:00+01:00 '])
+		);
+
+		$this->listener()->handle($event);
+
+		$this->assertSame(
+			['kind' => 'resolution', 'duration' => 'P2D', 'progress' => 55, 'paused' => false, 'state' => 'on-track', 'dueAt' => '2026-12-11T17:00:00+01:00'],
+			$event->getModifiedData()['agreement']
+		);
+		$this->assertArrayNotHasKey('dueAt', TicketAgreementListener::summaryOf($this->slaStatus(null), ''));
+		$this->assertArrayNotHasKey('dueAt', TicketAgreementListener::summaryOf($this->slaStatus(null), 42));
+		$this->assertSame([], TicketAgreementListener::summaryOf(null, '2026-12-11T17:00:00+01:00'));
+	}//end testTheSummaryNamesWhenTheAnswerIsDue()
 
 	/**
 	 * A ticket that loses its policy clears the summary.

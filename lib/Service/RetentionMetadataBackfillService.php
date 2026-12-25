@@ -29,7 +29,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Kernel\Contracts\RetentionMetadataBackfillServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RetentionBackfillServiceInterface;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -52,7 +52,7 @@ use Throwable;
  *
  * @spec openspec/changes/platform-client-retention/tasks.md#3-review-and-back-fill
  */
-class RetentionMetadataBackfillService implements RetentionMetadataBackfillServiceInterface {
+class RetentionMetadataBackfillService implements RetentionBackfillServiceInterface {
 
 	/**
 	 * Rows listed per page.

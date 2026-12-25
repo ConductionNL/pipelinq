@@ -42,10 +42,15 @@ vi.mock('../../src/manifest.json', () => ({ default: { pages: [] } }))
 
 const { MAIL_CREATE_KINDS, actionFromMail, mailCreateAction, mailCreateTitle } =
 	await import('../../src/mailCreateDialog/kinds.js')
-const { defaultLeadPipeline, senderAddress, senderParty } =
+const { defaultLeadPipeline, plainBody, senderAddress, senderParty } =
 	await import('../../src/mailCreateDialog/mailContext.js')
-const { installPageContext, mailValues, openMailCreateDialog } =
-	await import('../../src/mailCreateDialog/openMailCreateDialog.js')
+const {
+	OBJECT_CREATED_EVENT,
+	installPageContext,
+	mailText,
+	mailValues,
+	openMailCreateDialog,
+} = await import('../../src/mailCreateDialog/openMailCreateDialog.js')
 
 const message = {
 	databaseId: 42,
@@ -316,6 +321,67 @@ describe('the dialog', () => {
 		expect(options.setup).toBe(installPageContext)
 	})
 
+	it("puts the mail's own text, not the template's header dump, in the description", async () => {
+		mockAxiosGet.mockImplementation((url) =>
+			Promise.resolve(
+				url.endsWith('/body')
+					? {
+							data: {
+								data: {
+									body: 'Hallo,\n\nEr is ingelogd.\r\nGroet',
+									hasHtmlBody: false,
+								},
+							},
+						}
+					: { data: { results: [] } },
+			),
+		)
+		mockOpenActionForm.mockResolvedValueOnce({ id: 't-1' })
+		await openMailCreateDialog('ticket', {
+			initialData: {
+				title: 'Beveiligingsmelding',
+				description:
+					'From: Google <no-reply@accounts.google.com> Received: 2026-12-22 Mail: 7/193654',
+			},
+			mail: { accountId: 7, messageId: 193654 },
+		})
+		const [action] = mockOpenActionForm.mock.calls.at(-1)
+		expect(action.props.description).toBe('Hallo,\n\nEr is ingelogd.\nGroet')
+		expect(action.props.title).toBe('Beveiligingsmelding')
+		mockAxiosGet.mockReset()
+	})
+
+	it('resolves with the record the store announced when the dialog closed before reporting it', async () => {
+		mockAxiosGet.mockResolvedValue({ data: { results: [] } })
+		mockOpenActionForm.mockImplementationOnce(async () => {
+			window.dispatchEvent(
+				new CustomEvent(OBJECT_CREATED_EVENT, {
+					detail: { schema: 'lead', object: { id: 'l-9' } },
+				}),
+			)
+			window.dispatchEvent(
+				new CustomEvent(OBJECT_CREATED_EVENT, {
+					detail: { schema: 'ticket', object: { id: 't-7' } },
+				}),
+			)
+			return null
+		})
+		expect(
+			await openMailCreateDialog('ticket', {
+				mail: { accountId: 7, messageId: 193654 },
+			}),
+		).toEqual({ id: 't-7' })
+		window.dispatchEvent(
+			new CustomEvent(OBJECT_CREATED_EVENT, {
+				detail: { schema: 'ticket', object: { id: 't-8' } },
+			}),
+		)
+		mockOpenActionForm.mockResolvedValueOnce(null)
+		expect(
+			await openMailCreateDialog('ticket', { mail: { messageId: 42 } }),
+		).toBeNull()
+	})
+
 	it('resolves with null when the dialog closes without a record', async () => {
 		mockAxiosGet.mockResolvedValue({ data: { results: [] } })
 		mockOpenActionForm.mockResolvedValueOnce(null)
@@ -344,5 +410,27 @@ describe('the dialog', () => {
 		expect(provided.cnTranslate('Ticket')).toBe('Ticket')
 		expect(typeof app.config.globalProperties.t).toBe('function')
 		expect(typeof app.config.globalProperties.n).toBe('function')
+	})
+})
+
+describe('the mail text', () => {
+	it('keeps the paragraphs of an HTML body and drops its markup', () => {
+		expect(
+			plainBody({
+				hasHtmlBody: true,
+				body: '<p>Hallo,</p><p>Er is   ingelogd<br>op een nieuw apparaat.</p><div><a href="https://x.test">Bekijk</a></div>',
+			}),
+		).toBe('Hallo,\n\nEr is ingelogd\nop een nieuw apparaat.\n\nBekijk')
+		expect(plainBody({ body: '  a\n\n\n\nb  ' })).toBe('a\n\nb')
+		expect(plainBody({})).toBe('')
+	})
+
+	it('fills notes for a lead, and nothing when the body cannot be read', async () => {
+		mockAxiosGet.mockResolvedValueOnce({
+			data: { data: { body: 'Offerte graag' } },
+		})
+		expect(await mailText('lead', 3)).toEqual({ notes: 'Offerte graag' })
+		mockAxiosGet.mockRejectedValueOnce(new Error('403'))
+		expect(await mailText('ticket', 3)).toEqual({})
 	})
 })

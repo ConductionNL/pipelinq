@@ -9,7 +9,7 @@
  * the date it became final and no Undo; an undone merge says so; a record
  * that never survived a merge says that instead.
  *
- * @spec openspec/changes/clients-reversible-merge
+ * @spec openspec/specs/client-reversible-merge/spec.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

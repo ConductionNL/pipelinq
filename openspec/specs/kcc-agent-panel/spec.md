@@ -45,18 +45,21 @@ empty; of an open case only its reference and its source are kept, and at
 most 20 of them. One event SHALL write at most one record.
 
 #### Scenario: A ringing call is mirrored once
+@e2e exclude covered by CallEventListenerTest::testARingingEventIsHandedToTheMirror and CallMirrorTest::testARingingCallIsMirroredWithTheCallerResolved (phpunit): integriq's ringing CallEvent for callId 42 is handed to the mirror once, and the mirror writes one row with callId 42 and kind ringing
 
 - GIVEN a `ringing` `CallEvent` for `callId = "42"`
 - WHEN integriq dispatches the event
 - THEN one `mirroredCall` record exists for `callId = "42"`, `kind = "ringing"`
 
 #### Scenario: A repeated delivery does not duplicate the record
+@e2e exclude covered by CallMirrorTest::testARepeatedDeliveryWritesNothing (phpunit): the same event mirrored again answers the first row's id and keeps its mirroredAt; another kind or source writes its own row, so three events leave three rows
 
 - GIVEN the `mirroredCall` record from the scenario above already exists
 - WHEN the same event is dispatched again
 - THEN no second `mirroredCall` record is created for that `callId`/`kind` pair
 
 #### Scenario: A caller matching a pipelinq client resolves its open tickets
+@e2e exclude covered by CallMirrorTest::testARingingCallIsMirroredWithTheCallerResolved (phpunit): a caller whose E.164 number is client Sanne de Vries's stores that client with its two open tickets under inPipelinq
 
 - GIVEN a pipelinq `client` with phone number `+31201234567` and one open
   `ticket`
@@ -73,12 +76,14 @@ most 20 of them. One event SHALL write at most one record.
   source app and id
 
 #### Scenario: Retention drops old calls
+@e2e exclude covered by CallMirrorTest::testRetentionRemovesOnlyWhatIsPastThirtyDays and CallMirrorRetentionJobTest::testARunPurgesTheMirror (phpunit): the purge deletes the 31-day-old row only (the 30-day, recent, undated and ticket rows stay), and the scheduled job runs that purge
 
 - GIVEN a `mirroredCall` record older than 30 days
 - WHEN the retention job runs
 - THEN the record no longer exists
 
 #### Scenario: A hostile event stays inside the schema
+@e2e exclude covered by CallMirrorTest::testAHostileEventStaysInsideTheRealSchema (phpunit): for hostile events (control characters, a non E.164 number, 200 open cases) one row is written that the real mirroredCall schema validates, with at most 20 open cases that carry only reference and source; lifting the case cap fails it.
 
 - GIVEN a `CallEvent` whose caller name carries control characters, whose
   number is not E.164, and whose 200 open cases each carry a party beside
@@ -124,6 +129,7 @@ the administration overview SHALL warn while there is none.
   acting user, and nobody is the acting user afterwards
 
 #### Scenario: Without a service account nothing is mirrored
+@e2e exclude covered by CallMirrorTest::testWithoutAServiceAccountTheMirrorDoesNothingAndSaysSo (phpunit): without the background service account a ringing call mirrors nothing, the purge removes nothing, no OpenRegister call is made and two warnings are logged.
 
 - GIVEN no background service account is picked
 - WHEN a `ringing` `CallEvent` is mirrored and the retention job runs
@@ -131,6 +137,7 @@ the administration overview SHALL warn while there is none.
   that names the reason and the group
 
 #### Scenario: A refused write is not retried without access checks
+@e2e exclude covered by CallMirrorTest::testARefusedWriteIsNotRetriedWithoutAccessChecks (phpunit): when the schema grants somebody else the mirror returns null, writes no row and makes no saveObject call, and every call it did make ran with access checks on (turning them off fails it).
 
 - GIVEN OpenRegister refuses the service account's write
 - WHEN a `CallEvent` is mirrored
@@ -138,6 +145,7 @@ the administration overview SHALL warn while there is none.
   checks
 
 #### Scenario: Only an admin picks the account
+@e2e exclude covered by BackgroundServiceAccountControllerTest::testANonAdminIsRefused (phpunit): a non-admin reading (show) or saving (save) gets 403 and the account service assign() and status() are never called, so nothing changes
 
 - GIVEN a user who is not an admin
 - WHEN they read or save the background service account
@@ -166,6 +174,7 @@ moment in pipelinq, so opening a record from the card SHALL NOT write a
 ticket.
 
 #### Scenario: A mirrored call shows on the card
+@e2e exclude covered by tests/Unit/Service/Cti/IncomingCallFinderTest.php::testAMirroredCallShowsWithoutAPlatformInPipelinq (phpunit): the answer carries the number and start time, source mirror, no name or queue, and no ticket is looked up; run green locally.
 
 - GIVEN a `ringing` `mirroredCall` for agent `noor` from five seconds ago
 - WHEN `noor`'s card asks for the incoming call
@@ -173,12 +182,14 @@ ticket.
   coming from the mirror, and no name, case, client or ticket
 
 #### Scenario: A colleague's call is never handed over
+@e2e exclude covered by MirroredCallReaderTest::testAColleaguesCallIsNeverHandedOver (phpunit): a ringing call for henk gives noor null, also when the store ignores its filters, while henk gets it; dropping the agent re-check fails it.
 
 - GIVEN a `ringing` `mirroredCall` for agent `henk`
 - WHEN `noor`'s card asks for the incoming call
 - THEN the answer carries no call
 
 #### Scenario: An ended call is not incoming
+@e2e exclude covered by IncomingCallFinderTest::testEndedStaleAndForeignCallsAreNotIncoming (phpunit): an ended call (and stale, foreign, outbound or non-phone ones) gives an incoming-call answer with no call.
 
 - GIVEN a `ringing` and an `ended` `mirroredCall` of the same call
 - WHEN the agent's card asks for the incoming call
@@ -236,6 +247,7 @@ errored section.
 - THEN the panel shows it without the agent reloading the page
 
 #### Scenario: `callId` focuses one call
+@e2e exclude covered by tests/Unit/Service/Calls/AgentPanelReaderTest.php::testACallIdFocusesThatCall (phpunit)
 
 - GIVEN two active `mirroredCall` records
 - WHEN the panel is opened with `?callId=<id>` naming one of them

@@ -55,30 +55,55 @@ export function slippedDealRows(leads, periodId) {
 	if (bounds === null || !Array.isArray(leads)) {
 		return []
 	}
-	const rows = []
-	for (const lead of leads) {
-		const from = String(lead?.slipped_from || '').slice(0, 10)
-		const reason = String(lead?.slip_reason || '').trim()
-		if (
-			from === ''
-			|| reason === ''
-			|| from < bounds.start
-			|| from >= bounds.end
-		) {
-			continue
-		}
-		rows.push({
-			id: String(lead.id || lead['@self']?.id || lead.uuid || ''),
-			title: String(lead.title || ''),
-			slippedFrom: from,
-			closeDate: String(lead.expectedCloseDate || '').slice(0, 10),
-			reason,
-			slippedAt: String(lead.slipped_at || ''),
-		})
+	return leads
+		.map(slipRow)
+		.filter(
+			(row) =>
+				row.reason !== ''
+				&& row.slippedFrom !== ''
+				&& row.slippedFrom >= bounds.start
+				&& row.slippedFrom < bounds.end,
+		)
+		.sort(latestSlipFirst)
+}
+
+/**
+ * One lead as a trend row; its slip date and reason may be empty.
+ *
+ * @param {object} lead A lead as OpenRegister returns it.
+ * @return {{id: string, title: string, slippedFrom: string, closeDate: string, reason: string, slippedAt: string}} The row.
+ */
+function slipRow(lead) {
+	return {
+		id: textOf(lead?.id || lead?.['@self']?.id || lead?.uuid),
+		title: textOf(lead?.title),
+		slippedFrom: textOf(lead?.slipped_from).slice(0, 10),
+		closeDate: textOf(lead?.expectedCloseDate).slice(0, 10),
+		reason: textOf(lead?.slip_reason).trim(),
+		slippedAt: textOf(lead?.slipped_at),
 	}
-	return rows.sort((a, b) =>
-		a.slippedAt < b.slippedAt ? 1 : a.slippedAt > b.slippedAt ? -1 : 0,
-	)
+}
+
+/**
+ * @param {unknown} value A field of the lead.
+ * @return {string} The value as text; '' when it is empty.
+ */
+function textOf(value) {
+	return String(value || '')
+}
+
+/**
+ * Sort order for trend rows: the latest slip first.
+ *
+ * @param {{slippedAt: string}} a A row.
+ * @param {{slippedAt: string}} b Another row.
+ * @return {number} The order.
+ */
+function latestSlipFirst(a, b) {
+	if (a.slippedAt === b.slippedAt) {
+		return 0
+	}
+	return a.slippedAt < b.slippedAt ? 1 : -1
 }
 
 /**

@@ -44,6 +44,7 @@ available.
 - **WHEN** the correspondence language picker is opened
 - **THEN** it offers `nl` and `en` and nothing else.
 - e2e: `tests/e2e/correspondence-language.spec.ts`
+@e2e exclude covered by CorrespondenceLanguageServiceTest::testThePickerOffersOnlyWhatExists (phpunit): the available tags are exactly en and nl (mutation-checked: an extra tag turns it red)
 
 #### Scenario: An unrenderable tag is refused
 
@@ -79,11 +80,13 @@ of the three answered.
 - e2e: `tests/e2e/correspondence-language.spec.ts`
 
 #### Scenario: English is the floor
+@e2e exclude covered by CorrespondenceLanguageServiceTest::testEnglishIsTheFloor (phpunit): with no party preference and no instance default the resolver answers en and names the fallback rule.
 
 - **GIVEN** a party with no preference on an instance with no default
 - **WHEN** the resolver is called
 - **THEN** it answers `en`
 - **AND** it names the fallback as the rule.
+@e2e exclude covered by CorrespondenceLanguageServiceTest::testEnglishIsTheFloor (phpunit)
 
 ### Requirement: The preference is visible wherever the party is (REQ-PCL-004)
 
@@ -127,15 +130,20 @@ one, that value MUST survive.
 **Feature tier**: V1
 
 #### Scenario: Two preferences stop the merge
+@e2e exclude covered by CorrespondenceLanguageServiceTest::testTwoPreferencesStopTheMerge (phpunit): merging nl with en answers needsChoice true, offers [nl, en] and picks no language until somebody chooses.
 
 - **GIVEN** two parties with `nl` and `en`
 - **WHEN** they are merged
 - **THEN** the merge asks which to keep
 - **AND** it does not complete until one is chosen.
+@e2e exclude covered by CorrespondenceLanguageServiceTest::testTwoPreferencesStopTheMerge (phpunit): the resolver answers needsChoice with both options and picks nothing; the merge screen follows that answer
 
 #### Scenario: One preference survives
+@e2e exclude covered by CorrespondenceLanguageServiceTest::testOnePreferenceSurvives (phpunit): en on either side survives with needsChoice false.
 
 - **GIVEN** two parties, one with `en` and one with none
 - **WHEN** they are merged
 - **THEN** the merged party holds `en`
 - **AND** the merge does not ask.
+
+@e2e exclude covered by CorrespondenceLanguageServiceTest::testOnePreferenceSurvives (phpunit): the resolver keeps the one preference, from either side, and does not ask

@@ -44,11 +44,13 @@ use RuntimeException;
  * that one unavailable collaborator never stops the others being wired.
  *
  * @covers \OCA\Pipelinq\Service\ServiceRegistrar
+ * @covers \OCA\Pipelinq\Service\GdprSeamProviders
  * @uses   \OCA\Pipelinq\Service\ContractBindings
  * @uses   \OCA\Pipelinq\Service\Gdpr\PipelinqBsnIdentityVerifyProvider
  * @uses   \OCA\Pipelinq\Service\Gdpr\PipelinqApRegulatorEscalateProvider
  * @uses   \OCA\Pipelinq\Service\AppointmentServiceFactories
  * @uses   \OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider
+ * @uses   \OCA\Pipelinq\Service\Gdpr\DeferredBsnIdentityVerifyProvider
  *
  * @spec openspec/specs/avg-or-seam-bindings/spec.md
  */

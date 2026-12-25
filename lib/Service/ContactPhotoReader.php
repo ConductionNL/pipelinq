@@ -144,12 +144,32 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 	 * @return string The recognised text, one line per text the provider returned.
 	 */
 	private function text(Task $task): string {
+		$parts = [];
+		foreach ($this->textList(task: $task) as $part) {
+			if (is_string($part) === true && trim($part) !== '') {
+				$parts[] = trim($part);
+			}
+		}
+
+		return implode("\n", $parts);
+	}//end text()
+
+	/**
+	 * The text list a successful recognition task returned.
+	 *
+	 * @param Task $task The finished task.
+	 *
+	 * @return array<mixed> The raw text list.
+	 *
+	 * @throws RuntimeException When the task failed or returned no list.
+	 */
+	private function textList(Task $task): array {
 		$output = $task->getOutput();
 		if ($task->getStatus() !== Task::STATUS_SUCCESSFUL || is_array($output) === false) {
 			throw new RuntimeException('The recognition task did not succeed: '.(string) $task->getErrorMessage());
 		}
 
-		$texts = $output['output'] ?? null;
+		$texts = ($output['output'] ?? null);
 		if (is_string($texts) === true) {
 			$texts = [$texts];
 		}
@@ -158,15 +178,8 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 			throw new RuntimeException('The recognition task returned no text list');
 		}
 
-		$parts = [];
-		foreach ($texts as $part) {
-			if (is_string($part) === true && trim($part) !== '') {
-				$parts[] = trim($part);
-			}
-		}
-
-		return implode("\n", $parts);
-	}//end text()
+		return $texts;
+	}//end textList()
 
 	/**
 	 * The hidden folder in the user's storage, created when absent.
@@ -199,13 +212,7 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 	 * @return void
 	 */
 	private function discard(?File $file, ?Task $task): void {
-		if ($file !== null) {
-			try {
-				$file->delete();
-			} catch (Throwable $e) {
-				$this->logger->error('ContactPhotoReader: the temporary photo could not be deleted', ['exception' => $e->getMessage()]);
-			}
-		}
+		$this->deletePhoto(file: $file);
 
 		if ($task === null || $task->getId() === null) {
 			return;
@@ -217,4 +224,23 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 			$this->logger->info('ContactPhotoReader: the finished task could not be deleted', ['exception' => $e->getMessage()]);
 		}
 	}//end discard()
+
+	/**
+	 * Delete the temporary photo, logging a failure.
+	 *
+	 * @param File|null $file The photo, or null when none was written.
+	 *
+	 * @return void
+	 */
+	private function deletePhoto(?File $file): void {
+		if ($file === null) {
+			return;
+		}
+
+		try {
+			$file->delete();
+		} catch (Throwable $e) {
+			$this->logger->error('ContactPhotoReader: the temporary photo could not be deleted', ['exception' => $e->getMessage()]);
+		}
+	}//end deletePhoto()
 }//end class

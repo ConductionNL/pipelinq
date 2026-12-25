@@ -360,6 +360,7 @@ describe('ProductCategoryManager', () => {
 		expect(store.saveObject).toHaveBeenCalledWith('productCategory', {
 			name: 'Service',
 			description: 'Hours',
+			parent: null,
 			order: 3,
 		})
 		expect(w.vm.adding).toBe(false)
@@ -376,7 +377,7 @@ describe('ProductCategoryManager', () => {
 		w.vm.startEditing({ id: 'c1', name: 'Alpha' })
 		expect([w.vm.editingId, w.vm.editForm]).toEqual([
 			'c1',
-			{ name: 'Alpha', description: '' },
+			{ name: 'Alpha', description: '', parent: '' },
 		])
 		w.vm.editForm.name = ' '
 		await w.vm.saveEdit('c1')
@@ -387,6 +388,7 @@ describe('ProductCategoryManager', () => {
 			id: 'c1',
 			name: 'Alfa',
 			description: 'd',
+			parent: null,
 		})
 		expect(w.vm.editingId).toBeNull()
 		w.vm.editForm = { name: 'Y', description: '' }
@@ -417,5 +419,72 @@ describe('ProductCategoryManager', () => {
 		store.deleteObject.mockRejectedValueOnce({})
 		await w.vm.confirmRemove({ id: 'c2', name: 'Zeta' })
 		expect(w.vm.error).toBe('Failed to remove category')
+	})
+
+	/**
+	 * @spec openspec/specs/product-catalog/spec.md#requirement-product-category-entity
+	 */
+	it('warns that products lose their category and clears it before the removal', async () => {
+		store.fetchCollection.mockImplementation(async (type) =>
+			type === 'product'
+				? [{ id: 'p1', name: 'Dock' }]
+				: [{ id: 'h', name: 'Hardware' }],
+		)
+		const w = await mountIt(ProductCategoryManager)
+		vi.stubGlobal(
+			'confirm',
+			vi.fn(() => true),
+		)
+		await w.vm.confirmRemove({ id: 'h', name: 'Hardware' })
+		expect(confirm).toHaveBeenCalledWith(
+			'Are you sure you want to remove "Hardware"? These products lose their category: Dock.',
+		)
+		expect(store.saveObject).toHaveBeenCalledWith('product', {
+			id: 'p1',
+			category: null,
+		})
+		expect(store.deleteObject).toHaveBeenCalledWith('productCategory', 'h')
+	})
+
+	/**
+	 * @spec openspec/specs/product-catalog/spec.md#requirement-product-category-entity
+	 */
+	it('warns that child categories become top-level and clears their parent and the products', async () => {
+		store.fetchCollection.mockImplementation(async (type) =>
+			type === 'product'
+				? [{ id: 'p1', name: 'Dock' }]
+				: [
+						{ id: 'h', name: 'Hardware' },
+						{ id: 'l', name: 'Laptops', parent: 'h' },
+						{ id: 'm', name: 'Monitors', parent: 'h' },
+						{ id: 's', name: 'Software' },
+					],
+		)
+		const w = await mountIt(ProductCategoryManager)
+		vi.stubGlobal(
+			'confirm',
+			vi.fn(() => true),
+		)
+		await w.vm.confirmRemove({ id: 'h', name: 'Hardware' })
+		expect(confirm.mock.calls[0][0]).toContain(
+			'These child categories become top-level: Laptops, Monitors.',
+		)
+		expect(store.saveObject).toHaveBeenCalledWith('productCategory', {
+			id: 'l',
+			parent: null,
+		})
+		expect(store.saveObject).toHaveBeenCalledWith('productCategory', {
+			id: 'm',
+			parent: null,
+		})
+		expect(store.saveObject).not.toHaveBeenCalledWith(
+			'productCategory',
+			expect.objectContaining({ id: 's' }),
+		)
+		expect(store.saveObject).toHaveBeenCalledWith('product', {
+			id: 'p1',
+			category: null,
+		})
+		expect(store.deleteObject).toHaveBeenCalledWith('productCategory', 'h')
 	})
 })

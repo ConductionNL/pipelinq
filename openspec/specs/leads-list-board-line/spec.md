@@ -23,6 +23,7 @@ its Verouderd lens.
 its `filter[<field>]=<value>` parameters (a list value matches any of its values), and over every lead without one.
 
 #### Scenario: The sales pipeline
+@e2e exclude covered by CommercialAnalyticsServiceTest::testOpenPipelineFollowsALeadFilter (phpunit): open leads in sales worth 1000 at 50% and 4000 at 25% and one of 2000 in partners give, with the lead filter pipeline=sales, weightedForecast 1500 and openPipelineValue 5000; AnalyticsControllerTest::testCommercialPassesTheListFilter hands the request's filter map to the service as that lead filter.
 
 - **GIVEN** open leads in the sales pipeline worth 1000 at 50% and 4000 at 25%, and one in another pipeline
 - **WHEN** the leads list asks with `filter[pipeline]=sales`

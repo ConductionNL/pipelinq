@@ -7,7 +7,7 @@
  * hands its chart, when each shows its empty state instead, and which
  * pipeline the funnel reports when one is picked or cleared.
  *
- * @spec openspec/specs/rapportage/spec.md
+ * @spec openspec/specs/contactmomenten-rapportage/spec.md
  */
 
 import { mount } from '@vue/test-utils'

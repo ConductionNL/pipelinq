@@ -44,6 +44,23 @@ describe('RecentActivitiesWidget.formatTimeAgo', () => {
 		)
 	})
 
+	it('has a Dutch counterpart for every relative time it writes', async () => {
+		const { readFileSync } = await import('node:fs')
+		const { resolve } = await import('node:path')
+		const nl = JSON.parse(
+			readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
+		).translations
+		const source = readFileSync(
+			resolve(__dirname, '../../src/views/widgets/RecentActivitiesWidget.vue'),
+			'utf8',
+		)
+		for (const key of ['{days}d ago', '{hours}h ago', '{minutes}m ago']) {
+			expect(source, key).toContain(`'${key}'`)
+			expect(nl[key], key).toMatch(/geleden$/)
+		}
+		expect(nl['{minutes}m ago']).toBe('{minutes}m geleden')
+	})
+
 	it('hands an unreadable date to the date formatter unchanged', () => {
 		expect(methods.formatTimeAgo('not a date')).toBe('d:not a date')
 	})

@@ -21,11 +21,15 @@ The system SHALL expose a dedicated metrics endpoint that returns all applicatio
 - **THEN** the response MUST return HTTP 200 with `Content-Type: text/plain; version=0.0.4; charset=utf-8`
 - **AND** the response body MUST contain valid Prometheus exposition format with `# HELP`, `# TYPE`, and metric lines
 
+@e2e exclude covered by MetricsControllerTest::testMetricsAreRendered (phpunit): GET answers 200 with Content-Type 'text/plain; version=0.0.4; charset=utf-8' and serves the observability engine's exposition text (# HELP, # TYPE and metric lines) unchanged
+
 #### Scenario: Metrics endpoint requires admin authentication by default
 - **GIVEN** a non-admin user or unauthenticated client requests the metrics endpoint
 - **WHEN** the request is processed by the Nextcloud controller framework
 - **THEN** the response MUST return HTTP 401 or HTTP 403
 - **AND** no metric data SHALL be exposed to unauthorized users
+
+@e2e exclude covered by MetricsControllerTest::testOnlyAdminsMayScrape (phpunit): metrics#index is routed at GET /api/metrics and carries neither PublicPage nor NoAdminRequired (attribute or annotation), so Nextcloud's framework answers 401/403 to anyone but an admin before any metric is rendered
 
 #### Scenario: Metrics endpoint supports token-based authentication for scrapers
 - **GIVEN** an admin has configured a metrics API token in app settings (`metrics_api_token`)
@@ -142,6 +146,8 @@ The system MUST expose a JSON health check endpoint at `GET /index.php/apps/pipe
 - **WHEN** the orchestrator sends `GET /api/health` at regular intervals
 - **THEN** HTTP 200 indicates the container is healthy; HTTP 503 triggers a restart
 
+@e2e exclude covered by HealthControllerTest::testReportsTheEngineResult and ::testAFailingCheckWithCors (phpunit): a healthy result answers HTTP 200, a failing check keeps the engine's HTTP 503
+
 ### Requirement: OpenRegister Integration Health
 The system MUST verify connectivity to the OpenRegister app, which is the data layer for all Pipelinq entities. Since Pipelinq owns no database tables and delegates all CRUD to OpenRegister, a failure in OpenRegister renders Pipelinq non-functional.
 
@@ -212,6 +218,8 @@ The system MUST support configurable alerting thresholds that generate Nextcloud
 - **WHEN** the total pipeline value drops from EUR 500,000 to EUR 380,000
 - **THEN** a Nextcloud notification SHOULD be sent to admin users with the percentage drop
 
+@e2e exclude covered by PipelineValueDropAlertTest::testADropOverTheThresholdNotifiesEveryAdmin (phpunit): threshold 20, 500,000 to 380,000 notifies every admin with percent 24 and both values
+
 #### Scenario: The drop is checked once a day against yesterday
 - **GIVEN** a pipeline value drop threshold is set
 - **WHEN** the background job runs for the first time on a day
@@ -219,13 +227,19 @@ The system MUST support configurable alerting thresholds that generate Nextcloud
 - **AND** later runs that day MUST NOT read or notify again
 - **AND** without a value from yesterday nobody SHALL be notified
 
+@e2e exclude covered by PipelineValueDropAlertTest::testADropOverTheThresholdNotifiesEveryAdmin, ::testASecondRunTheSameDayDoesNothing and ::testWithoutYesterdaysValueOnlyTodayIsKept, plus OpenPipelineValueTest::testSumsTheValueOfTheOpenLeads (phpunit): the open leads' values are summed, compared with yesterday's kept value and today's value kept; a second run that day reads nothing and notifies nobody; without yesterday's value nobody is notified
+
 #### Scenario: The notification reads as the board's sample
 - **WHEN** the value fell 23% from 412,000 to 317,000
 - **THEN** each admin MUST receive "Pipelinq: de pijplijnwaarde daalde 23% ten opzichte van gisteren (van 412.000 naar 317.000 euro)." in Dutch, and the notification SHALL open the pipeline page
 
+@e2e exclude covered by NotifierPipelineValueDropTest::testDutchReadsAsTheBoardsSample (phpunit): with the shipped l10n/nl.json the subject reads 'Pipelinq: de pijplijnwaarde daalde 23% ten opzichte van gisteren (van 412.000 naar 317.000 euro).' and links to the pipeline page
+
 #### Scenario: A threshold out of range is refused
 - **WHEN** the admin saves 0, 101 or 2.5 as the drop threshold
 - **THEN** the save MUST be refused with "Enter a number from 1 to 100, or leave it empty" and the stored threshold MUST stay as it was
+
+@e2e exclude covered by SettingsServiceDropThresholdTest::testAValueOutOfRangeIsRefused (phpunit): 0, 101 and 2.5 are refused with 'Enter a number from 1 to 100, or leave it empty' and the stored threshold stays 20
 
 ### Requirement: Metrics Retention and Storage
 Since PHP is request-scoped, counter and histogram data MUST be persisted across requests. For Pipelinq's current scope (gauge-only CRM metrics queried from OpenRegister), this is achieved by live database queries. Future counter/histogram metrics MUST use a durable storage mechanism.

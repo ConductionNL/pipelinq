@@ -10,6 +10,7 @@ Makes the example records load cleanly on any instance. Every example record imp
 When the example records are loaded, every user field (`format: user`, `format: username` or a nextcloud-user reference) SHALL name an account that exists on the server. A value that is a real account SHALL stay. Any other value SHALL become the user who loads the examples, or SHALL be left out when nobody is signed in (the occ path). No example record SHALL be skipped for a user that does not exist.
 
 #### Scenario: An administrator loads the examples
+@e2e exclude covered by DemoRegisterImporterTest::testUserFieldsPointAtTheAdminWhoLoadsThem (phpunit): importing as admin points every one of the descriptor's 30+ user fields at admin, so no record carries a user that does not exist
 
 - GIVEN a server whose only account is `admin`
 - WHEN `admin` loads the example data from the setup wizard
@@ -29,6 +30,7 @@ The skills "Vergunningen" and "WMO / Zorg", the SLA policy "Goud-tier klant-SLA"
 
 
 #### Scenario: Loading the example data
+@e2e exclude covered by RegisterCarriesNoExampleDataTest::testExampleLookingReferenceRecordsAreExampleDataOnly and testEveryExampleRecordCanBeImported (phpunit): skill-vergunningen, skill-wmo-zorg, goud-tier-request-sla and segment-service-without-product sit in pipelinq_example_register.json under those slugs and names, and every example record can be imported; SetupControllerDemoDataTest::testLoadingExampleDataImportsTheExampleRecordsToo shows loading the example data runs that import.
 
 - GIVEN the same install
 - WHEN the administrator loads the example data
@@ -91,6 +93,7 @@ navigation the words of board frankendesk/Sidebar, and MUST NOT name the municip
 - **AND** under Trajecten: Onboardings and Verlengingen
 - **AND** the primary button reads Nieuw contactmoment
 - **AND** there is no Vragen en meldingen, Afspraken or Gemeenten entry
+@e2e exclude covered by FrankendeskExampleSetTest::testTheBureauCarriesItsOwnNavigation (phpunit): the set's manifest delta labels Mijn opvolging, Opvolging team, Organisaties, Personen, Contactmomenten, Trajecten, Onboardings and Verlengingen, names the primary action Nieuw contactmoment and removes Vragen en meldingen (Tickets), Afspraken and Gemeenten
 
 #### Scenario: Another install keeps its menu
 

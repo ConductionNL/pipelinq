@@ -28,6 +28,7 @@ export const SHIPPED_CLIENT_PROPERTIES = [
 	'correspondenceLanguage',
 	'country',
 	'customerNumber',
+	'customerSince',
 	'deregisteredOn',
 	'description',
 	'email',
@@ -65,6 +66,8 @@ export const SHIPPED_CLIENT_PROPERTIES = [
 	'partyKind',
 	'phone',
 	'phones',
+	'portal',
+	'portalTeam',
 	'place',
 	'preferredChannel',
 	'preferredContactTime',
@@ -175,19 +178,30 @@ export function customClientFields(schema) {
 		if (kind === null) {
 			continue
 		}
-		fields.push({
-			key,
-			label:
-				typeof property.title === 'string' && property.title.trim() !== ''
-					? property.title
-					: key,
-			kind,
-			options: kind === 'choice' ? property.enum.map(String) : [],
-			description:
-				typeof property.description === 'string' ? property.description : '',
-		})
+		fields.push(fieldOf({ key, property, kind }))
 	}
 	return fields
+}
+
+/**
+ * One added field as the form and the page draw it.
+ *
+ * @param {{key: string, property: object, kind: string}} added The property name, the schema property and the input it asks for.
+ * @return {{key: string, label: string, kind: string, options: string[], description: string}} The field.
+ * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
+ */
+function fieldOf({ key, property, kind }) {
+	return {
+		key,
+		label:
+			typeof property.title === 'string' && property.title.trim() !== ''
+				? property.title
+				: key,
+		kind,
+		options: kind === 'choice' ? property.enum.map(String) : [],
+		description:
+			typeof property.description === 'string' ? property.description : '',
+	}
 }
 
 /**

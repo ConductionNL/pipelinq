@@ -122,6 +122,7 @@ test.describe('one contact moment on several cases', () => {
 	// Several register writes plus a cold shell boot.
 	test.setTimeout(180000)
 
+	// @e2e contactmomenten::each-of-three-cases-sees-the-one-call
 	test('filing a call onto a second case creates no second record', async ({
 		page,
 	}) => {

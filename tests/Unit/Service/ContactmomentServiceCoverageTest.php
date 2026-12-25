@@ -36,6 +36,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * Error paths of the contact moment audit write and the permission-checked delete.
  *
  * @covers \OCA\Pipelinq\Service\ContactmomentService
+ * @uses \OCA\Pipelinq\Util\RegisterOptions
  */
 class ContactmomentServiceCoverageTest extends TestCase {
 

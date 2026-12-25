@@ -110,6 +110,7 @@ test.describe('contact moments leaf', () => {
 	// Three register writes plus a cold shell boot.
 	test.setTimeout(120000)
 
+	// @e2e contactmomenten::a-handler-logs-a-call-on-a-case
 	test('a handler logs a call on a host object and the leaf lists it back', async ({
 		page,
 	}) => {

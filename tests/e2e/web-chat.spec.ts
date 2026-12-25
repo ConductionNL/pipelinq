@@ -8,8 +8,8 @@
  *
  *   @e2e requests-web-chat-and-bot::a-web-editor-adds-the-chat-to-the-municipality-site
  *   @e2e requests-web-chat-and-bot::another-site-cannot-frame-the-chat
- *   @e2e requests-web-chat-and-bot::a-visitor-asks-a-question
- *   @e2e requests-web-chat-and-bot::a-colleague-answers-in-the-visitors-window
+ *   @e2e web-chat-and-handover::a-visitor-asks-a-question
+ *   @e2e web-chat-and-handover::a-colleague-answers-in-the-visitors-window
  *
  * A visitor has no account, so the chat writes as the messaging service
  * account (WebChatVisitorWrites); without a usable one `start` answers 503 by

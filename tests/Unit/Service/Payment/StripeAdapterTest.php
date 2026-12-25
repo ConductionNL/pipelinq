@@ -131,4 +131,31 @@ class StripeAdapterTest extends TestCase {
 		$this->assertSame('refunded', $result['status']);
 		$this->assertStringContainsString('/v1/refunds', $transport->lastRequest()['url']);
 	}//end testRefundCallsRefundsEndpoint()
+
+	/**
+	 * Capturing a PaymentIntent POSTs to its capture endpoint and maps Stripe's
+	 * answer onto the lifecycle; a Stripe error is a failed capture.
+	 *
+	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#scenario-capture-stripe-payment-via-api
+	 *
+	 * @return void
+	 */
+	public function testCaptureCallsThePaymentIntentCaptureEndpoint(): void {
+		[$adapter, $transport] = $this->build(responses: [
+			['status' => 200, 'body' => ['id' => 'pi_2', 'status' => 'succeeded'], 'raw' => '{}'],
+			['status' => 402, 'body' => ['error' => ['message' => 'Card declined']], 'raw' => '{}'],
+		]);
+
+		$result = $adapter->capture(sessionId: 'pi_2');
+
+		$this->assertSame('POST', $transport->lastRequest()['method']);
+		$this->assertStringEndsWith('/v1/payment_intents/pi_2/capture', $transport->lastRequest()['url']);
+		$this->assertSame(['sessionId' => 'pi_2', 'status' => 'settled', 'error' => null], $result);
+
+		$failed = $adapter->capture(sessionId: 'pi_2');
+
+		$this->assertSame('pi_2', $failed['sessionId']);
+		$this->assertSame('failed', $failed['status']);
+		$this->assertNotEmpty($failed['error']);
+	}//end testCaptureCallsThePaymentIntentCaptureEndpoint()
 }//end class

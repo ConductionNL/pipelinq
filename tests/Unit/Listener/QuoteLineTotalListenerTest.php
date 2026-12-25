@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
  * (product-catalog-quoting, Line item discount calculation).
  *
  * @covers \OCA\Pipelinq\Listener\QuoteLineTotalListener
+ * @uses   \OCA\Pipelinq\Service\LineTotals\LineTotalMath
  */
 class QuoteLineTotalListenerTest extends TestCase {
 

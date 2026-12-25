@@ -124,7 +124,8 @@ class HeldObjectDrainTest extends TestCase {
 		$this->assertSame([], $this->submitter->calls);
 		$this->assertSame([], $this->store->deleted);
 		$this->assertSame(['e-1', 'e-2'], array_column($report['delivered'], 'id'));
-		$this->assertSame(['ticket', 'ticket'], array_column($report['delivered'], 'destination'));
+		// The contact form now creates a lead, the support form still a ticket.
+		$this->assertSame(['ticket', 'lead'], array_column($report['delivered'], 'destination'));
 		$this->assertSame([['id' => 'e-3', 'key' => 'website-careers']], $report['unmapped']);
 		$this->assertSame(3, $report['pending']);
 	}//end testDryRunWritesNothing()
@@ -144,7 +145,7 @@ class HeldObjectDrainTest extends TestCase {
 		$this->assertSame('website', $this->submitter->calls[0]['writes'][0]['mapping']['fixed']['channel']);
 		$this->assertSame(['e-1', 'e-2'], array_column($this->store->deleted, 'uuid'));
 		$this->assertTrue($this->store->deleted[0]['rbac']);
-		$this->assertSame(['TICKET-1', 'TICKET-2'], array_column($report['delivered'], 'reference'));
+		$this->assertSame(['TICKET-1', 'LEAD-2'], array_column($report['delivered'], 'reference'));
 		$this->assertSame(1, $report['pending'], 'Only the unmapped enquiry is still held');
 	}//end testApplyDeliversAndRemoves()
 

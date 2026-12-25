@@ -37,6 +37,7 @@
         "Dienst: %s": "Dienstleistung: %s",
         "Discount": "Rabatt",
         "Duration": "Dauer",
+        "E-mail": "E-Mail",
         "Een vriendelijke herinnering: uw afspraak is morgen.": "Eine freundliche Erinnerung: Ihr Termin ist morgen.",
         "Email": "E-Mail",
         "Error": "Fehler",
@@ -70,6 +71,7 @@
         "My Leads": "Meine Leads",
         "Name is required": "Name ist erforderlich",
         "New": "Neu",
+        "New lead": "Neuer Lead",
         "Notes & comments": "Notizen & Kommentare",
         "Omschrijving": "Beschreibung",
         "Ongeldig BSN.": "Ungültige BSN.",
@@ -89,6 +91,7 @@
         "Rejected": "Abgelehnt",
         "Request": "Anfrage",
         "Requests": "Anfragen",
+        "Something went wrong. Please try again.": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
         "Subject": "Betreff",
         "Subtotaal": "Zwischensumme",
         "Subtotal": "Zwischensumme",
@@ -192,7 +195,8 @@
         "Colleague": "Kollege/Kollegin",
         "Deadline: %s": "Frist: %s",
         "Result: %s": "Ergebnis: %s",
-        "Client: %s": "Kunde: %s"
+        "Client: %s": "Kunde: %s",
+        "New customer ticket": "Neues Kundenticket"
     },
     "plurals": null
 }

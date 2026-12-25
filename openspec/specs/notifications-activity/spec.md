@@ -21,6 +21,7 @@ Deliver real-time notifications and a team-visible activity timeline for CRM eve
 Users MUST receive Nextcloud notifications when CRM actions directly affect them. Notifications are dispatched via `NotificationService.php` using Nextcloud's `OCP\Notification\IManager`.
 
 #### Scenario: Lead assignment notification
+@e2e exclude covered by NotificationServiceTest::testNotifyAssignmentSendsForLead (phpunit): a lead assignment notifies the new assignee once with subject lead_assigned; NotifierSubjectGoldenTest::testGolden (phpunit) pins the text 'Lead assigned: {title}' and the #/leads/{id} link.
 - GIVEN a user assigns a lead to another user
 - WHEN the lead is saved with a new assignee
 - THEN the new assignee MUST receive a notification with subject "Lead assigned: {title}"
@@ -28,29 +29,34 @@ Users MUST receive Nextcloud notifications when CRM actions directly affect them
 - AND if the previous assignee is different, no notification is sent to them (only the new assignee is notified)
 
 #### Scenario: Request assignment notification
+@e2e exclude covered by NotificationServiceTest::testNotifyAssignmentSendsForRequest (phpunit): a request assignment notifies the new assignee once with subject request_assigned; NotifierSubjectGoldenTest::testGolden (phpunit) pins the text 'Request assigned: {title}'; NotifierAssignmentMessageTest::testTheLinkOpensTheDetailViewOfTheEntityType pins the #/requests/{id} link.
 - GIVEN a user assigns a request to another user
 - WHEN the request is saved with a new assignee
 - THEN the new assignee MUST receive a notification with subject "Request assigned: {title}"
 - AND the notification MUST link to the request detail view
 
 #### Scenario: Note added notification
+@e2e exclude covered by NotificationServiceTest::testNotifyNoteAddedNotifiesTheAssigneeAboutTheEntity (phpunit): the assignee gets one note_added notification on the entity carrying its type and title; testNotifyNoteAddedSkipsSelf asserts the author is not notified, and NotifierSubjectGoldenTest renders it as 'New note on lead: Acme'.
 - GIVEN a user adds a note to an entity (lead, request, client, contact)
 - WHEN the note is created via `NotesController`
 - THEN the entity's assignee MUST receive a notification (if different from note author)
 - AND the notification subject MUST be "New note on {entityType}: {title}"
 
 #### Scenario: Stage change notification
+@e2e exclude covered by NotificationServiceTest::testNotifyStageChangeNotifiesTheAssigneeWithTheNewStage (phpunit): the assignee gets one lead_stage_changed notification carrying the new stage; testNotifyStageChangeSkipsSelf asserts the user making the change is not notified, and NotifierSubjectGoldenTest renders 'Lead Acme moved to Proposal'.
 - GIVEN a lead's pipeline stage changes (detected by `ObjectEventHandlerService`)
 - WHEN the lead is saved with a new stage value
 - THEN the lead's assignee MUST receive a notification (if different from the user making the change)
 - AND the notification subject MUST include the new stage name
 
 #### Scenario: Self-action does not notify
+@e2e exclude covered by NotificationServiceTest::testNotifyAssignmentSkipsSelfAssignment (phpunit): author equal to assignee creates no notification (same for stage change, status change and note added in the sibling skip-self tests).
 - GIVEN a user performs an action on their own item (self-assign, add own note, change own lead's stage)
 - THEN NO notification MUST be sent to that user
 - AND this is enforced by the `if ($author === $assigneeUserId) return;` check in `NotificationService`
 
 #### Scenario: Notification links to correct view
+@e2e exclude covered by NotifierAssignmentMessageTest::testTheLinkOpensTheDetailViewOfTheEntityType (phpunit): lead, request, client and contact notifications link to #/{type}s/{id}.
 - GIVEN a notification is received for any CRM event
 - WHEN the user clicks the notification in the notification center
 - THEN they MUST be navigated to the relevant detail view in Pipelinq
@@ -63,6 +69,7 @@ Users MUST receive Nextcloud notifications when CRM actions directly affect them
 All significant CRM actions MUST be published to the Nextcloud Activity stream via `ActivityService.php`.
 
 #### Scenario: Lead lifecycle activities
+@e2e exclude covered by ActivityServiceTest::testLifecycleEventsUseTheirCategoryAndAuthor (phpunit): lead created, assigned and stage-changed events are published via IManager::publish with the acting user as author, the lead title and the pipelinq_assignment or pipelinq_stage_status category; the stream itself is Nextcloud's Activity app
 - GIVEN a lead is created, assigned, or has its stage changed
 - THEN an activity event MUST be published via `activityManager->publish()`
 - AND the event MUST appear in the Activity stream of the affected user
@@ -70,23 +77,27 @@ All significant CRM actions MUST be published to the Nextcloud Activity stream v
 - AND the event type MUST use the appropriate category: `pipelinq_assignment` or `pipelinq_stage_status`
 
 #### Scenario: Request lifecycle activities
+@e2e exclude covered by ActivityServiceTest::testLifecycleEventsUseTheirCategoryAndAuthor (phpunit): request created and status-changed events are published, the status change under pipelinq_stage_status; the stream itself is Nextcloud's Activity app
 - GIVEN a request is created or has its status changed
 - THEN an activity event MUST be published
 - AND the event MUST appear in the Activity stream of the affected user
 - AND request status changes MUST use the `pipelinq_stage_status` type
 
 #### Scenario: Note activity
+@e2e exclude covered by ActivityServiceTest::testLifecycleEventsUseTheirCategoryAndAuthor (phpunit): a note publishes note_added under pipelinq_notes with the acting user as author and the entity's title
 - GIVEN a note is added to any entity
 - THEN an activity event MUST be published with type `pipelinq_notes`
 - AND the activity MUST show who added the note and on which entity
 
 #### Scenario: Activity filtering
+@e2e exclude covered by FilterBehaviourTest::testOnlyPipelinqTypesPassWhateverIsAsked (phpunit): the filter passes exactly pipelinq_assignment, pipelinq_stage_status and pipelinq_notes whatever types are asked for, and allows only the pipelinq app.
 - GIVEN a user views the Activity app
 - WHEN they filter by "Pipelinq" using the `Filter.php` implementation
 - THEN only CRM-related activities MUST be shown
 - AND all three types (assignment, stage_status, notes) MUST be included
 
 #### Scenario: Activity user settings
+@e2e exclude covered by ActivitySettingsGoldenTest::testEveryValue (phpunit): each Pipelinq setting class reports canChangeStream and canChangeMail true, so both the stream and the email toggle are offered.
 - GIVEN a user opens Activity settings
 - THEN they MUST be able to toggle Pipelinq activities on/off for the stream
 - AND they MUST be able to toggle Pipelinq activities on/off for email notifications
@@ -99,6 +110,7 @@ All significant CRM actions MUST be published to the Nextcloud Activity stream v
 Users MUST be able to configure which types of CRM notifications they receive via Nextcloud's standard user settings. This is implemented via Activity settings and the `SUBJECT_SETTING_MAP` in `NotificationService`.
 
 #### Scenario: Granular activity settings
+@e2e exclude covered by ActivitySettingsGoldenTest::testEveryValue (phpunit): assignments, stage and status changes, and notes each have their own setting class (pipelinq_assignment, pipelinq_stage_status, pipelinq_notes) with their own name and independent stream and mail toggles.
 - GIVEN a user opens Settings > Activity
 - THEN they MUST see separate toggles for each Pipelinq notification category:
   - "Lead & request assignments" (via `AssignmentSetting.php`)
@@ -113,6 +125,7 @@ Users MUST be able to configure which types of CRM notifications they receive vi
 - THEN they MUST NOT receive a notification for the assignment
 - AND the `NotificationService.send()` method MUST check the user's `notify_assignments` config key
 - BUT the activity event MUST still be published (visible if they re-enable)
+@e2e exclude covered by NotificationServiceTest::testSwitchedOffAssignmentsAreReadFromNotifyAssignments and testNotificationSuppressedByUserSetting, with ObjectEventDispatcherTest::testDispatchStatusChange for the activity side (phpunit): a user who switched off assignment notifications is looked up under notify_assignments and gets no notification for a lead or request, while the dispatcher publishes the activity event independently of the notification preference
 
 #### Scenario: Default notification settings
 - GIVEN a new user has not changed any Activity settings
@@ -127,23 +140,27 @@ Users MUST be able to configure which types of CRM notifications they receive vi
 Notifications MUST be properly localized and formatted for display in the Nextcloud notification center.
 
 #### Scenario: Localized notification text
+@e2e exclude covered by NotifierRecipientLanguageTest::testALeadAssignmentReadsInTheRecipientsDutch (phpunit): the notifier resolves the recipient's language and the lead assignment reads in Dutch.
 - GIVEN a user's language is set to Dutch (nl)
 - WHEN they receive a Pipelinq notification
 - THEN the notification text MUST be in Dutch
 - AND this is handled by `Notifier.php` using `$this->l10nFactory->get(Application::APP_ID, $languageCode)`
 
 #### Scenario: Rich notification subject
+@e2e exclude covered by NotifierSubjectGoldenTest::testGolden (phpunit): each entity subject sets a rich subject with the title as a highlight parameter.
 - GIVEN a notification references a lead or request
 - WHEN displayed in the notification center
 - THEN the entity title MUST be shown as a rich parameter (bold/linked text)
 - AND the rich parameter MUST use the `highlight` type for visual emphasis
 
 #### Scenario: Notification icon
+@e2e exclude covered by NotifierSubjectGoldenTest::testGolden (phpunit): every rendered notification sets the app-dark.svg icon URL.
 - GIVEN any Pipelinq notification
 - WHEN displayed in the notification center
 - THEN the Pipelinq app icon MUST be shown (via `IURLGenerator::imagePath` for `app-dark.svg`)
 
 #### Scenario: Notification subject formatting
+@e2e exclude covered by NotifierSubjectGoldenTest::testGolden (phpunit): each of the five subjects renders its title and context text, and an unknown subject throws UnknownNotificationException.
 - GIVEN the five notification subjects: `lead_assigned`, `request_assigned`, `lead_stage_changed`, `request_status_changed`, `note_added`
 - WHEN each is rendered by the `Notifier`
 - THEN each MUST produce human-readable text including the entity title and relevant context (stage name, author name)
@@ -156,18 +173,21 @@ Notifications MUST be properly localized and formatted for display in the Nextcl
 The system MUST send celebratory notifications when leads reach the "Won" stage.
 
 #### Scenario: Deal won notification to team
+@e2e exclude covered by NotificationServiceTest::testNotifyDealWonNotifiesTheAssigneeWithTitleAndValue (phpunit): the assignee gets one lead_won notification with title and 'EUR 50.000', which NotifierSubjectGoldenTest renders as 'Deal won: {title} (EUR {value})'; notifying pipeline team members is a SHOULD and is not covered.
 - GIVEN a lead with value EUR 50,000 is moved to the "Won" stage
 - WHEN the stage change is detected
 - THEN the lead's assignee MUST receive a notification: "Deal won: {title} (EUR 50.000)"
 - AND if the pipeline has team members configured, they SHOULD also be notified
 
 #### Scenario: Deal won activity event
+@e2e exclude covered by ActivityServiceTest::testPublishDealWon (phpunit): a won lead publishes subject lead_won with the deal value in its parameters
 - GIVEN a lead is won
 - WHEN the activity event is published
 - THEN the activity MUST use a distinct subject type `lead_won` for filtering
 - AND the activity text MUST include the deal value
 
 #### Scenario: Deal lost notification
+@e2e exclude covered by ObjectEventDispatcherTest::testDispatchDealLost, NotificationServiceTest::testNotifyDealLostSendsNotification and NotifierSubjectGoldenTest::testGolden (phpunit): a lead moved to lost calls notifyDealLost, which notifies the assignee (setUser user2) with subject lead_lost and the lead's title, and the Notifier renders it as 'Deal lost: Acme'
 - GIVEN a lead is moved to the "Lost" stage
 - WHEN the stage change is detected
 - THEN the lead's assignee MUST receive a notification: "Deal lost: {title}"
@@ -474,6 +494,7 @@ Pipelinq MUST publish a created activity only for the object types that have one
 - **AND** the only created activity for it MUST be the one OpenRegister writes, which names the contact
 
 #### Scenario: A lead is created
+@e2e exclude covered by ActivityServiceTest::testLifecycleEventsUseTheirCategoryAndAuthor (phpunit): creating the lead 'Tender' publishes lead_created with the title 'Tender'
 - **GIVEN** a user creates a lead titled "Tender"
 - **WHEN** the lead is saved
 - **THEN** pipelinq MUST publish `lead_created` with the title "Tender"
@@ -487,6 +508,7 @@ notification there and not to its generic object view.
 - **GIVEN** a task assigned to a user is changed
 - **WHEN** the user opens the "Task changed" notification
 - **THEN** the link MUST be `/apps/pipelinq/tasks/<uuid>`
+@e2e exclude covered by tests/vitest/round5ContactCreateAndTaskLinks.spec.js 'every schema that sends a notification and has a detail page has a deep link to it' (vitest): the crmTask schema notifies and the manifest deep link for it is /apps/pipelinq/tasks/{uuid}, which OpenRegister fills with the task's uuid as the notification link
 
 ### Requirement: A task is named after its subject
 A task's object name MUST be its subject, so the activity stream and the task
@@ -510,6 +532,7 @@ against the other recipients and to skip a follower who may no longer read
 the object.
 
 #### Scenario: A follower hears about a ticket change
+@e2e exclude covered by WatcherRecipientsTest::testUpdateRulesAddressTheWatchers (phpunit): ticket.ticketUpdated lists the assignee and the watchers block, so Sanne is notified as today and Jeroen as a follower.
 
 - GIVEN a ticket assigned to Sanne and followed by Jeroen
 - WHEN Sanne changes the ticket's status
@@ -517,6 +540,7 @@ the object.
 - AND Sanne receives the same notification as today
 
 #### Scenario: A follower hears that a lead was won
+@e2e exclude covered by WatcherRecipientsTest::testUpdateRulesAddressTheWatchers (phpunit): lead.leadWon lists the sales group, the assignee and the watchers block, so a follower outside the group is addressed.
 
 - GIVEN a lead followed by Jeroen, who is not its assignee and not in the `sales` group
 - WHEN the lead is moved to won
@@ -529,6 +553,7 @@ the object.
 - THEN Jeroen receives one "Lead changed" notification, not two
 
 #### Scenario: A ticket nobody follows notifies as before
+@e2e exclude covered by WatcherRecipientsTest::testUpdateRulesAddressTheWatchers (phpunit): the assignee recipient stays on every update rule next to the watchers block, which addresses nobody when there are no followers.
 
 - GIVEN a ticket with no followers
 - WHEN the ticket is changed
@@ -543,6 +568,7 @@ the fragment that adds `{"watchers": true}` MUST restate the full recipient
 list of each rule.
 
 #### Scenario: The merged register keeps the assignee and the sales group
+@e2e exclude covered by WatcherRecipientsTest::testUpdateRulesAddressTheWatchers (phpunit): merges the register with its fragments and asserts the exact recipient lists of the four update rules
 
 - GIVEN the monolith register and every fragment in `lib/Settings/register.d/`
 - WHEN they are merged in sorted filename order
@@ -550,6 +576,7 @@ list of each rule.
 - AND `ticket.ticketUpdated`, `lead.leadUpdated` and `lead.leadLost` each have the `assignee` field and `{"watchers": true}`
 
 #### Scenario: Create rules do not address followers
+@e2e exclude covered by WatcherRecipientsTest::testCreateRulesAddressNoWatchers (phpunit): newTicket and newLead keep the assignee and carry no watchers block
 
 - GIVEN the merged register
 - WHEN the recipients of `ticket.newTicket` and `lead.newLead` are read

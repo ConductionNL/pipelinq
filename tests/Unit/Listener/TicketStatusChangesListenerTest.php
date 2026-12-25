@@ -31,8 +31,10 @@ use PHPUnit\Framework\TestCase;
  * A ticket records each status it takes, with the moment and nothing else.
  *
  * @covers \OCA\Pipelinq\Listener\TicketStatusChangesListener
+ * @uses   \OCA\Pipelinq\Listener\ObjectSave
+ * @uses   \OCA\Pipelinq\Listener\TicketSaveListener
  *
- * @spec openspec/changes/organisation-ticket-timeline/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 class TicketStatusChangesListenerTest extends TestCase {
 

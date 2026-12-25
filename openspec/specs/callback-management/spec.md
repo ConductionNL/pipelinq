@@ -18,28 +18,29 @@ The system MUST register a `task` schema in the pipelinq OpenRegister register w
 **Schema.org**: schema:Action, schema:ScheduleAction
 
 #### Scenario: Task schema exists in register configuration
+@e2e exclude covered by CrmTaskSchemaTest::testTheTaskSchemaIsRegisteredWithItsCoreFields (phpunit): lib/Settings/pipelinq_register.json (OpenAPI 3.0.0) lists crmTask in the pipelinq register, requires subject and type, and declares the enums, defaults and formats below.
 
 - **WHEN** the pipelinq register is imported via the repair step
-- **THEN** the register MUST contain a `task` schema with the following properties:
-  - `type` (string, enum: terugbelverzoek/opvolgtaak/informatievraag, required)
+- **THEN** the register MUST contain a `crmTask` schema (title "Task") with the following properties:
+  - `type` (string, enum: callbackRequest/followUpTask/informationRequest, required)
   - `subject` (string, required) — maps to VNG `gevraagdeHandeling`
   - `description` (string) — maps to VNG `toelichting`
-  - `status` (string, enum: open/in_behandeling/afgerond/verlopen, default: open) — maps to VNG `status`
-  - `priority` (string, enum: hoog/normaal/laag, default: normaal)
-  - `deadline` (datetime)
-  - `assigneeUserId` (string, nullable) — maps to VNG `toegewezenAanMedewerker`
-  - `assigneeGroupId` (string, nullable)
-  - `clientId` (string, nullable) — UUID reference to client object
-  - `requestId` (string, nullable) — UUID reference to request object
+  - `status` (string, enum: open/in_progress/completed/expired, default: open) — maps to VNG `status`
+  - `priority` (string, enum: low/normal/high, default: normal)
+  - `deadline` (date-time)
+  - `assigneeUserId` (string, format user) — maps to VNG `toegewezenAanMedewerker`
+  - `assigneeGroupId` (string)
+  - `clientId` (string, format uuid) — reference to the client object
+  - `requestId` (string, format uuid) — reference to the request object
   - `contactMomentSummary` (string) — context from the originating contact
-  - `callbackPhoneNumber` (string, nullable) — override phone number for callback
-  - `preferredTimeSlot` (string, nullable) — e.g., "Dinsdag 14:00 - 16:00"
-  - `createdBy` (string) — Nextcloud user UID of creating agent
-  - `completedAt` (datetime, nullable)
-  - `resultText` (string, nullable) — completion summary
+  - `callbackPhoneNumber` (string) — override phone number for callback
+  - `preferredTimeSlot` (string) — e.g., "Dinsdag 14:00 - 16:00"
+  - `createdBy` (string, format user) — Nextcloud user UID of creating agent
+  - `completedAt` (date-time)
+  - `resultText` (string) — completion summary
   - `attempts` (array) — callback attempt log entries
-- AND at least one of `assigneeUserId` or `assigneeGroupId` MUST be set (validated in frontend)
-- AND the schema MUST be added to `lib/Settings/pipelinq_register.json` in OpenAPI 3.0.0 format
+- AND the schema MUST be declared in `lib/Settings/pipelinq_register.json` in OpenAPI 3.0.0 format
+- (The rule that a user or a group is assigned is a form rule, not a schema rule: see "Validate required fields on creation".)
 
 ---
 
@@ -304,12 +305,14 @@ The system MUST provide a `CallbackController` with endpoints for callback-speci
 **VNG mapping**: InterneTaak (gevraagdeHandeling, status, toegewezenAanMedewerker)
 
 #### Scenario: Log callback attempt via API
+@e2e exclude covered by CallbackControllerAccessGoldenTest::testAllowedActions (phpunit): attempt() appends via addAttempt(result, notes), saves the task and answers 200 with the task and attemptCount.
 
 - **WHEN** an agent POSTs to `/api/callbacks/{id}/attempts` with result "niet_bereikbaar" and optional notes
 - **THEN** the controller MUST append an attempt entry to the task's `attempts` array with timestamp, result, and notes
 - AND the response MUST include the updated task object with the new attempt count
 
 #### Scenario: Claim group task via API
+@e2e exclude covered by CallbackServiceTest::testApplyClaimSetsUserAndStatus (phpunit): a claim sets assigneeUserId to the current user, clears assigneeGroupId and moves the task to in progress; CallbackControllerTest::testClaimReturnsSuccessWhenEligible asserts the 200 answer.
 
 - **WHEN** an agent POSTs to `/api/callbacks/{id}/claim`
 - **THEN** the controller MUST set `assigneeUserId` to the current user and clear `assigneeGroupId`
@@ -317,12 +320,14 @@ The system MUST provide a `CallbackController` with endpoints for callback-speci
 - AND the response MUST return the updated task
 
 #### Scenario: Complete callback via API
+@e2e exclude covered by CallbackControllerTest::testCompleteStoresTheResultAndNotifiesTheCreator and CallbackServiceTest::testApplyCompletionSetsStatusAndTimestamp (phpunit): complete() applies the completion with the resultText, saves the task, and notifies the task's createdBy user with the subject and result; applyCompletion sets the status and the completion time
 
 - **WHEN** an agent POSTs to `/api/callbacks/{id}/complete` with a `resultText` body
 - **THEN** the controller MUST set status to "afgerond", `completedAt` to current timestamp, and store the `resultText`
 - AND the controller MUST trigger a notification to the `createdBy` user via NotificationService
 
 #### Scenario: Reassign task via API
+@e2e exclude covered by CallbackControllerTest::testReassignRecordsTheAttemptAndNotifiesTheNewAssignee (phpunit): reassign() applies the new user assignee, records a hertoegewezen attempt, saves the task and notifies the new assignee
 
 - **WHEN** an agent POSTs to `/api/callbacks/{id}/reassign` with `assignee` and `assigneeType` ("user" or "group")
 - **THEN** the controller MUST update the assignment fields and record a "hertoegewezen" attempt entry
@@ -337,24 +342,28 @@ The system MUST provide a `CallbackService` that encapsulates callback business 
 **Feature tier**: MVP
 
 #### Scenario: Add attempt to callback
+@e2e exclude covered by CallbackAttemptThresholdTest::testAnAttemptIsAppendedWithItsFourKeys (phpunit): addAttempt appends {timestamp (ATOM), result, notes, agentUserId}, keeps earlier entries and returns the task array.
 
 - **WHEN** `addAttempt()` is called with a task data array, result string, and optional notes
 - **THEN** the service MUST append an entry to the `attempts` array with keys: `timestamp` (ISO 8601), `result`, `notes`, `agentUserId`
 - AND the service MUST return the modified task data array
 
 #### Scenario: Check attempt threshold
+@e2e exclude covered by CallbackAttemptThresholdTest::testTheThirdUnsuccessfulAttemptSuggestsClosing (phpunit): with the real CallbackService the third unsuccessful attempt answers suggestClose true, fewer answer false.
 
 - **WHEN** `isAttemptThresholdReached()` is called with a task that has 3 or more unsuccessful attempts
 - **THEN** the service MUST return true
 - AND the controller layer MUST include a `suggestClose: true` flag in the API response
 
 #### Scenario: Validate claim eligibility
+@e2e exclude covered by CallbackServiceTest::testClaimAnswersExactly (phpunit): validateClaim asks IGroupManager::isInGroup and answers eligible true for a member, false with a reason otherwise.
 
 - **WHEN** `validateClaim()` is called for a task assigned to a group
 - **THEN** the service MUST verify the current user belongs to the assigned group via IGroupManager
 - AND return `{eligible: true}` if the user is a member, or `{eligible: false, reason: "..."}` otherwise
 
 #### Scenario: Validate status transition
+@e2e exclude covered by CallbackServiceTest::testExactlyTheDocumentedTransitionsAreAllowed (phpunit): of the sixteen status pairs only open to in progress, in progress to completed or expired, and the reopen from completed or expired are valid; testValidateStatusTransitionInvalid asserts open to completed is refused as not allowed.
 
 - **WHEN** `validateStatusTransition()` is called with current status "open" and target "afgerond"
 - **THEN** the service MUST reject the transition (open cannot skip to afgerond)
@@ -389,9 +398,10 @@ The system MUST ensure the `task` schema in `pipelinq_register.json` includes al
 **Feature tier**: MVP
 
 #### Scenario: Task schema includes callback fields
+@e2e exclude covered by CrmTaskSchemaTest::testTheTaskSchemaCarriesTheCallbackFields (phpunit), with testTheTaskSchemaIsRegisteredWithItsCoreFields for the existing properties: crmTask declares callbackPhoneNumber and preferredTimeSlot as strings, attempts as an array, completedAt as a date-time and resultText as a string.
 
 - **WHEN** the pipelinq register is imported
-- **THEN** the `task` schema MUST include properties: `callbackPhoneNumber` (string, nullable), `preferredTimeSlot` (string, nullable), `attempts` (array, default []), `completedAt` (datetime, nullable), `resultText` (string, nullable)
+- **THEN** the `crmTask` schema MUST include properties: `callbackPhoneNumber` (string), `preferredTimeSlot` (string), `attempts` (array), `completedAt` (date-time), `resultText` (string)
 - AND existing properties (`type`, `subject`, `status`, `priority`, `deadline`, `assigneeUserId`, `assigneeGroupId`, `clientId`, `requestId`, `contactMomentSummary`, `createdBy`) MUST remain unchanged
 
 ---

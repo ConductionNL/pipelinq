@@ -2600,7 +2600,10 @@ OC.L10N.register(
         "Requirements not met": "Requisiti non soddisfatti",
         "Why was the lead lost?": "Perché il lead è stato perso?",
         "Competitor": "Concorrente",
-        "Note": "Nota"
+        "Note": "Nota",
+        "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "La data in cui questa organizzazione è diventata cliente. Un portale clienti la mostra come \"klant sinds 2024\".",
+        "Client since": "Cliente dal",
+        "New customer ticket": "Nuovo ticket cliente"
     },
     "nplurals=2; plural=(n != 1);"
 )

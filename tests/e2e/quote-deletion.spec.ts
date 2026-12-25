@@ -12,7 +12,7 @@
  * The lead, the quotes and their lines are made through OpenRegister's object
  * API; the delete is chosen and confirmed on the page.
  *
- * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-permissions-and-access-control
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-permissions-and-audit-enterprise
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'

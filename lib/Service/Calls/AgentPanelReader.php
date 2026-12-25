@@ -76,14 +76,7 @@ class AgentPanelReader implements AgentPanelReaderInterface {
 			return ['enabled' => true, 'calls' => [], 'call' => null];
 		}
 
-		$focused = $calls[0];
-		foreach ($calls as $call) {
-			if ($callId !== null && $callId !== '' && $call['callId'] === $callId) {
-				$focused = $call;
-				break;
-			}
-		}
-
+		$focused = $this->focusedCall(calls: $calls, callId: $callId);
 		$focused['inPipelinq'] = $this->resolver->inPipelinqForSignedInUser(e164: $focused['fromNumber']);
 
 		return [
@@ -95,4 +88,28 @@ class AgentPanelReader implements AgentPanelReaderInterface {
 			'call' => $focused,
 		];
 	}//end forAgent()
+
+	/**
+	 * The open call a link asked to focus, or the newest when the id names none of the agent's calls.
+	 *
+	 * @param array<int, array<string, mixed>> $calls  The agent's open calls, newest first (never empty).
+	 * @param string|null                      $callId The call id a link asked for, or null.
+	 *
+	 * @return array<string, mixed> The focused call.
+	 *
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+	 */
+	private function focusedCall(array $calls, ?string $callId): array {
+		if ($callId === null || $callId === '') {
+			return $calls[0];
+		}
+
+		foreach ($calls as $call) {
+			if ($call['callId'] === $callId) {
+				return $call;
+			}
+		}
+
+		return $calls[0];
+	}//end focusedCall()
 }//end class

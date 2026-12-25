@@ -147,12 +147,14 @@ verbs.
 ---
 
 #### Scenario: client schema declares a read-only derived surface
+@e2e exclude covered by McpSurfaceConformanceTest::testEverySchemaDeclaresExactlyItsVerbs and testDerivedToolsFollowTheReadWriteSplit (phpunit): the merged client block is enabled with exactly search, get, create and update (no delete), search and get are scope read and readOnlyHint, create and update are scoped create and update.
 - **WHEN** the `client` schema's `x-openregister-mcp` is imported
 - **THEN** it declares `enabled: true` with `search` and `get` tools scoped `read`
 - **AND** it declares `create` and `update` scoped `create`/`update`, because client writes are plain object saves with no app-side invariant
 - **AND** it declares no `delete` verb
 
 #### Scenario: lead and ticket schemas declare derived reads while writes stay curated
+@e2e exclude covered by McpSurfaceConformanceTest::testTicketSearchFiltersByItsSubtype, testEverySchemaDeclaresExactlyItsVerbs and testTheCuratedSetIsExactlyFourteenTools (phpunit): lead and ticket declare only search and get (scope read), no derived create or update, the ticket search filters are ticketType, status and client, and createLead/logContactmoment stay curated tools.
 - **WHEN** the `lead` and `ticket` schemas' `x-openregister-mcp` are imported
 - **THEN** each declares `enabled: true` with `search` and `get` tools scoped `read`
 - **AND** the derived `create` verb is left disabled, because the curated `createLead`/`logContactmoment` service tools remain the write path
@@ -175,7 +177,7 @@ in the `IMcpScannableServices::pipelinq` opt-in (`PipelinqScannableServices`: on
 **Feature tier**: V1
 
 #### Scenario: The expanded curated set is attribute-scanned
-
+@e2e exclude covered by McpSurfaceConformanceTest::testTheCuratedSetIsExactlyFourteenTools (phpunit): exactly fourteen #[McpTool] methods exist, the five named on LeadService and the nine on TicketService, each named after its method, and PipelinqScannableServices lists exactly those two classes.
 
 - **WHEN** OpenRegister enumerates MCP tool providers
 - **THEN** OpenRegister's `AttributeToolProvider`, reflecting over `LeadService` and `TicketService`, registers exactly fourteen curated ids
@@ -186,7 +188,7 @@ in the `IMcpScannableServices::pipelinq` opt-in (`PipelinqScannableServices`: on
 ---
 
 #### Scenario: Retained tools are attribute-scanned, not hand-dispatched
-
+@e2e exclude covered by PipelinqScannableServicesTest::testGetScannableServiceClassesDeclaresLeadAndTicketServices and McpSurfaceConformanceTest::testTheCuratedSetIsExactlyFourteenTools (phpunit): the scannable services are LeadService and TicketService, and createLead, pipelineForecast and logContactmoment carry #[McpTool] among the fourteen.
 
 - **WHEN** OpenRegister enumerates MCP tool providers
 - **THEN** it resolves `IMcpScannableServices::pipelinq` to `PipelinqScannableServices`,
@@ -227,6 +229,7 @@ discipline). A denied write SHALL return `forbidden`, an invalid call
 - **AND** `pipelinq.createTicket` accepts the subtypes `request` and `complaint` only, contactmomenten staying `pipelinq.logContactmoment`'s job
 
 #### Scenario: Update lead maintains the stage-entry invariant
+@e2e exclude covered by LeadServiceTest::testUpdateLeadStageChangeStampsStageEnteredAt (phpunit): updateLead with a changed stage saves through saveObject with the stage and stageEnteredAt set to the write time; testUpdateLeadWithoutStageChangeKeepsStageEnteredAt leaves stageEnteredAt untouched when the stage does not change.
 
 
 - **WHEN** the assistant invokes `pipelinq.updateLead` with a lead `id` and a changed `stage`
@@ -261,6 +264,7 @@ discipline). A denied write SHALL return `forbidden`, an invalid call
   writes nothing
 
 #### Scenario: Log contactmoment as a ticket
+@e2e exclude covered by TicketServiceTest::testLogContactmomentWritesTicketAndReturnsUuid (phpunit): logContactmoment saves a ticket with ticketType contactmoment, the client, channel, title, outcome and notes, and returns the saved ticket's uuid as ticketId.
 
 
 - **WHEN** the assistant invokes `pipelinq.logContactmoment` with a `client`, `channel`,
@@ -269,6 +273,7 @@ discipline). A denied write SHALL return `forbidden`, an invalid call
   `ticketType=contactmoment` via `TicketService::save()`, so date-time fields are
   normalised and the discriminator is forced
 - **AND** returns the created ticket UUID
+@e2e exclude covered by TicketServiceTest::testLogContactmomentWritesTicketAndReturnsUuid (phpunit)
 
 #### Scenario: Write denied by RBAC
 
@@ -291,6 +296,7 @@ grant alone can never mutate CRM state.
 **Feature tier**: V1
 
 #### Scenario: Declarations match the read/write split
+@e2e exclude covered by tests/Unit/Mcp/McpSurfaceConformanceTest.php::testDerivedToolsFollowTheReadWriteSplit (phpunit)
 
 
 - **WHEN** the conformance test enumerates every `x-openregister-mcp` tool entry and every `#[McpTool]` attribute
@@ -408,6 +414,7 @@ allow-list, not a deny-list.
 **Feature tier**: V1
 
 #### Scenario: Statutory, fiscal and bulk-send surfaces stay off the tool surface
+@e2e exclude covered by McpSurfaceConformanceTest::testOnlyAllowListedSchemasCarryAToolBlock (phpunit): only client, contact, lead, ticket, crmTask, product and leadProduct may carry an x-openregister-mcp block, so the BRP/BSN and POS schemas carry none; testNoCuratedToolOutsideTheTwoServices and testTheCuratedSetIsExactlyFourteenTools keep blast dispatch and portal administration off the curated set.
 
 
 - **WHEN** the conformance test reads the register
@@ -416,6 +423,7 @@ allow-list, not a deny-list.
 - **AND** marketing-blast dispatch (bulk external sends, `reach: external` by definition, with their own consent gating) and portal administration expose no tool
 
 #### Scenario: A new schema cannot silently join the tool surface
+@e2e exclude covered by McpSurfaceConformanceTest::testOnlyAllowListedSchemasCarryAToolBlock (phpunit): a tool block on a schema outside ALLOWED_SCHEMAS fails with the schema named in the diff; testNoCuratedToolOutsideTheTwoServices fails naming a #[McpTool] class outside LeadService and TicketService.
 
 
 - **WHEN** a future change adds an `x-openregister-mcp` block to a schema outside the allow-list, or a `#[McpTool]` attribute outside the two scannable services

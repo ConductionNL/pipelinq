@@ -82,21 +82,8 @@ class WebChatService {
 	public function start(string $token): array {
 		$channel = $this->records->access->channelOrRefuse(token: $token);
 		$secret  = $this->records->access->newSecret();
-		$now     = $this->records->messages->now();
 
-		$conversation = $this->writes->run(
-			writes: fn (): array => $this->records->store->saveConversation(
-				conversation: [
-					'channel'           => 'chat',
-					'status'            => 'open',
-					'webChatChannel'    => $this->records->store->idOf(row: $channel),
-					'visitorSecretHash' => $this->records->access->hashOf(secret: $secret),
-					'lastMessageAt'     => $now,
-					'lastInboundAt'     => $now,
-					'unsourcedAnswers'  => 0,
-				]
-			)
-		);
+		$conversation = $this->writes->run(writes: fn (): array => $this->openConversation(channel: $channel, secret: $secret));
 
 		return [
 			'conversation' => $this->records->store->idOf(row: $conversation),
@@ -106,6 +93,30 @@ class WebChatService {
 			'offlineText'  => (string)($channel['offlineText'] ?? ''),
 		];
 	}//end start()
+
+	/**
+	 * Store a new open chat conversation on a channel.
+	 *
+	 * @param array<string, mixed> $channel The active channel.
+	 * @param string               $secret  The visitor's new chat secret.
+	 *
+	 * @return array<string, mixed> The stored conversation.
+	 */
+	private function openConversation(array $channel, string $secret): array {
+		$now = $this->records->messages->now();
+
+		return $this->records->store->saveConversation(
+			conversation: [
+				'channel'           => 'chat',
+				'status'            => 'open',
+				'webChatChannel'    => $this->records->store->idOf(row: $channel),
+				'visitorSecretHash' => $this->records->access->hashOf(secret: $secret),
+				'lastMessageAt'     => $now,
+				'lastInboundAt'     => $now,
+				'unsourcedAnswers'  => 0,
+			]
+		);
+	}//end openConversation()
 
 	/**
 	 * A visitor's message, a request for a person, or an address to be answered at.
@@ -125,25 +136,11 @@ class WebChatService {
 	 */
 	public function send(string $token, string $conversationId, string $secret, array $turn): array {
 		[$channel, $conversation] = $this->records->access->chatOrRefuse(token: $token, conversationId: $conversationId, secret: $secret);
-		$text     = (string)($turn['text'] ?? '');
-		$email    = (string)($turn['email'] ?? '');
-		$handover = (($turn['handover'] ?? false) === true);
-		$locale   = (string)($turn['locale'] ?? 'nl');
 		if (($conversation['status'] ?? 'open') === 'closed') {
 			throw new WebChatRefusal(message: 'This chat has ended.', status: 409);
 		}
 
-		$text  = mb_substr(trim($text), 0, self::TEXT_LIMIT, 'UTF-8');
-		$email = trim($email);
-		if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-			throw new WebChatRefusal(message: 'This email address is not valid.', status: 400);
-		}
-
-		if ($text === '' && $email === '' && $handover === false) {
-			throw new WebChatRefusal(message: 'Type a message first.', status: 400);
-		}
-
-		$turn = ['text' => $text, 'email' => $email, 'handover' => $handover, 'locale' => $locale];
+		$turn = $this->validTurn(turn: $turn);
 		$this->writes->run(
 			writes: function () use ($channel, $conversation, $conversationId, $turn): array {
 				$this->visitorTurn(channel: $channel, conversation: $conversation, conversationId: $conversationId, turn: $turn);
@@ -153,6 +150,45 @@ class WebChatService {
 
 		return $this->records->window->visitorView(channel: $channel, conversationId: $conversationId, since: '');
 	}//end send()
+
+	/**
+	 * Clean a visitor's turn and refuse an invalid or empty one.
+	 *
+	 * @param array<string, mixed> $turn The turn as sent: `text`, `email`, `handover`, `locale`.
+	 *
+	 * @return array{text: string, email: string, handover: bool, locale: string} The cleaned turn.
+	 *
+	 * @throws WebChatRefusal When the address is invalid or the turn is empty.
+	 */
+	private function validTurn(array $turn): array {
+		$text     = mb_substr(trim((string)($turn['text'] ?? '')), 0, self::TEXT_LIMIT, 'UTF-8');
+		$email    = trim((string)($turn['email'] ?? ''));
+		$handover = (($turn['handover'] ?? false) === true);
+		$this->refuseUnusableTurn(text: $text, email: $email, handover: $handover);
+
+		return ['text' => $text, 'email' => $email, 'handover' => $handover, 'locale' => (string)($turn['locale'] ?? 'nl')];
+	}//end validTurn()
+
+	/**
+	 * Refuse a turn with an invalid address or nothing in it.
+	 *
+	 * @param string $text     The cleaned text.
+	 * @param string $email    The visitor's address, '' for none.
+	 * @param bool   $handover Whether the visitor asks for a colleague.
+	 *
+	 * @return void
+	 *
+	 * @throws WebChatRefusal When the address is invalid or the turn is empty.
+	 */
+	private function refuseUnusableTurn(string $text, string $email, bool $handover): void {
+		if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			throw new WebChatRefusal(message: 'This email address is not valid.', status: 400);
+		}
+
+		if ($text.$email === '' && $handover === false) {
+			throw new WebChatRefusal(message: 'Type a message first.', status: 400);
+		}
+	}//end refuseUnusableTurn()
 
 	/**
 	 * The messages after a time and the state of the chat, for the visitor's window.
@@ -303,43 +339,121 @@ class WebChatService {
 	 * @return void
 	 */
 	private function visitorTurn(array $channel, array $conversation, string $conversationId, array $turn): void {
-		$now = $this->records->messages->now();
-		if ($turn['text'] !== '') {
-			$this->records->store->addMessage(
-				message: $this->records->messages->row(
-					conversationId: $conversationId,
-					direction: 'inbound',
-					body: $turn['text'],
-					metadata: ['author' => 'visitor']
-				)
-			);
-			$conversation['lastInboundAt'] = $now;
-		}
-
-		$conversation['lastMessageAt'] = $now;
-		$ticketId = (string)($conversation['ticket'] ?? '');
+		$this->storeInbound(conversationId: $conversationId, text: $turn['text']);
+		$conversation = $this->stamped(conversation: $conversation, hasText: $turn['text'] !== '');
+		$ticketId     = (string)($conversation['ticket'] ?? '');
 		if ($ticketId !== '') {
 			$this->handover->followUp(conversationId: $conversationId, ticketId: $ticketId, text: $turn['text'], email: $turn['email']);
 			$this->records->store->saveConversation(conversation: $conversation, id: $conversationId);
 			return;
 		}
 
-		$toPerson = $turn['handover'] === true || $turn['email'] !== '' || $this->turns->answersFor(channel: $channel) === false;
-		if ($toPerson === false && $turn['text'] !== '') {
-			$conversation = $this->turns->answer(
-				channel: $channel,
-				conversation: $conversation,
+		$visit        = ['channel' => $channel, 'conversationId' => $conversationId, 'turn' => $turn];
+		$conversation = $this->answerOrHandOver(visit: $visit, conversation: $conversation);
+		$this->records->store->saveConversation(conversation: $conversation, id: $conversationId);
+	}//end visitorTurn()
+
+	/**
+	 * Store the visitor's text as an inbound message; nothing for an empty text.
+	 *
+	 * @param string $conversationId Its conversation.
+	 * @param string $text           The visitor's text.
+	 *
+	 * @return void
+	 */
+	private function storeInbound(string $conversationId, string $text): void {
+		if ($text === '') {
+			return;
+		}
+
+		$this->records->store->addMessage(
+			message: $this->records->messages->row(
 				conversationId: $conversationId,
-				question: ['text' => $turn['text'], 'locale' => $turn['locale']]
-			);
-			$toPerson     = (int)($conversation['unsourcedAnswers'] ?? 0) >= self::UNSOURCED_LIMIT || ($conversation['assistantFailed'] ?? false) === true;
+				direction: 'inbound',
+				body: $text,
+				metadata: ['author' => 'visitor']
+			)
+		);
+	}//end storeInbound()
+
+	/**
+	 * Stamp the conversation's last-message time, and its last-inbound time when the visitor wrote.
+	 *
+	 * @param array<string, mixed> $conversation The conversation.
+	 * @param bool                 $hasText      Whether the visitor wrote text.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function stamped(array $conversation, bool $hasText): array {
+		$now = $this->records->messages->now();
+		if ($hasText === true) {
+			$conversation['lastInboundAt'] = $now;
+		}
+
+		$conversation['lastMessageAt'] = $now;
+
+		return $conversation;
+	}//end stamped()
+
+	/**
+	 * Let the assistant answer a turn without a ticket, or hand the conversation to a person.
+	 *
+	 * @param array<string, mixed> $visit        `channel`, `conversationId` and the visitor `turn`.
+	 * @param array<string, mixed> $conversation The conversation.
+	 *
+	 * @return array<string, mixed> The conversation after the answer or the hand-over.
+	 */
+	private function answerOrHandOver(array $visit, array $conversation): array {
+		$toPerson = $this->wantsPerson(visit: $visit);
+		if ($toPerson === false && $visit['turn']['text'] !== '') {
+			$conversation = $this->answerFor(visit: $visit, conversation: $conversation);
+			$toPerson     = $this->unanswered(conversation: $conversation);
 			unset($conversation['assistantFailed']);
 		}
 
 		if ($toPerson === true) {
-			$conversation = $this->handover->handOver(conversation: $conversation, conversationId: $conversationId, email: $turn['email']);
+			$conversation = $this->handover->handOver(conversation: $conversation, conversationId: $visit['conversationId'], email: $visit['turn']['email']);
 		}
 
-		$this->records->store->saveConversation(conversation: $conversation, id: $conversationId);
-	}//end visitorTurn()
+		return $conversation;
+	}//end answerOrHandOver()
+
+	/**
+	 * Whether the visitor asked for a person, left an email, or the channel has no assistant.
+	 *
+	 * @param array<string, mixed> $visit The visit.
+	 *
+	 * @return bool
+	 */
+	private function wantsPerson(array $visit): bool {
+		return $visit['turn']['handover'] === true || $visit['turn']['email'] !== '' || $this->turns->answersFor(channel: $visit['channel']) === false;
+	}//end wantsPerson()
+
+	/**
+	 * Let the assistant answer the visitor's text.
+	 *
+	 * @param array<string, mixed> $visit        The visit.
+	 * @param array<string, mixed> $conversation The conversation.
+	 *
+	 * @return array<string, mixed> The conversation with the answer.
+	 */
+	private function answerFor(array $visit, array $conversation): array {
+		return $this->turns->answer(
+			channel: $visit['channel'],
+			conversation: $conversation,
+			conversationId: $visit['conversationId'],
+			question: ['text' => $visit['turn']['text'], 'locale' => $visit['turn']['locale']]
+		);
+	}//end answerFor()
+
+	/**
+	 * Whether the assistant's answers ran out of sources or the assistant failed.
+	 *
+	 * @param array<string, mixed> $conversation The conversation after an answer.
+	 *
+	 * @return bool
+	 */
+	private function unanswered(array $conversation): bool {
+		return (int)($conversation['unsourcedAnswers'] ?? 0) >= self::UNSOURCED_LIMIT || ($conversation['assistantFailed'] ?? false) === true;
+	}//end unanswered()
 }//end class

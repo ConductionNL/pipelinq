@@ -10,7 +10,7 @@
  * Mail-account / OpenConnector-source dispatch, the daily-limit roll,
  * header injection) needs a real send through IMailer/the Mail app/
  * OpenConnector, none of which the CI instance installs
- * (.github/workflows/code-quality.yml pins `additional-apps` to openregister
+ * (.github/workflow-sync.yml pins `additional-apps` to openregister
  * and planninq). Those scenarios are asserted by PHPUnit
  * (tests/Unit/Service/Marketing/MailTransportServiceTest.php and the
  * per-adapter test files) and carry `@e2e exclude` in the spec. This file

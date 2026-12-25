@@ -232,7 +232,7 @@ class ResidentViewControllerTest extends TestCase {
 		$response = $controller->show(id: 't-1');
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
-		$this->assertArrayNotHasKey('bespoke', $response->getData());
+		$this->assertSame(['error' => 'Ticket not found'], $response->getData(), 'The answer carries no ticket data.');
 	}//end testAnUnreadableTicketIsNotFound()
 
 	/**

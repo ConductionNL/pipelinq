@@ -215,7 +215,7 @@ use OCA\Pipelinq\Kernel\Contracts\RegisterAccessSyncInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RenewalEngineServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ReportingServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RetentionMetadataBackfillServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RetentionBackfillServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RoadmapFeatureCatalogInterface;
 use OCA\Pipelinq\Kernel\Contracts\RoutingServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SatisfactionAggregationServiceInterface;
@@ -412,6 +412,42 @@ final class ContractBindings {
 	 * @spec exclude Composition root wiring, no functional requirement.
 	 */
 	public function register(IRegistrationContext $context): void {
+		$this->registerAliasesPart1(context: $context);
+		$this->registerAliasesPart2(context: $context);
+		$this->registerAliasesPart3(context: $context);
+		$this->registerAliasesPart4(context: $context);
+		$this->registerAliasesPart5(context: $context);
+		$this->registerAliasesPart6(context: $context);
+		$this->registerAliasesPart7(context: $context);
+		$this->registerAliasesPart8(context: $context);
+		$this->registerAliasesPart9(context: $context);
+		$this->registerAliasesPart10(context: $context);
+		$this->registerAliasesPart11(context: $context);
+		$this->registerAliasesPart12(context: $context);
+		$this->registerAliasesPart13(context: $context);
+		$this->registerAliasesPart14(context: $context);
+		$this->registerAliasesPart15(context: $context);
+		$this->registerAliasesPart16(context: $context);
+		$this->registerAliasesPart17(context: $context);
+		$this->registerAliasesPart18(context: $context);
+		$this->registerObjectStoreContracts(context: $context);
+		$this->registerClientContracts(context: $context);
+		$this->registerMyWorkContracts(context: $context);
+		$this->registerTelephonyContracts(context: $context);
+		$this->registerPortalContracts(context: $context);
+		$this->registerLeadContracts(context: $context);
+	}//end register()
+
+	/**
+	 * Alias contracts ActivityTimelineServiceInterface to BookingServiceInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart1(IRegistrationContext $context): void {
 		$context->registerServiceAlias(ActivityTimelineServiceInterface::class, ActivityTimelineService::class);
 		$context->registerServiceAlias(AnalyticsServiceInterface::class, AnalyticsService::class);
 		$context->registerServiceAlias(ApSyncNotifierInterface::class, ApSyncNotifier::class);
@@ -425,6 +461,18 @@ final class ContractBindings {
 		$context->registerServiceAlias(BlastServiceInterface::class, BlastService::class);
 		$context->registerServiceAlias(BookingFiguresServiceInterface::class, BookingFiguresService::class);
 		$context->registerServiceAlias(BookingServiceInterface::class, BookingService::class);
+	}//end registerAliasesPart1()
+
+	/**
+	 * Alias contracts BrpCacheServiceInterface to CashShiftSummaryServiceInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart2(IRegistrationContext $context): void {
 		$context->registerServiceAlias(BrpCacheServiceInterface::class, BrpCacheService::class);
 		$context->registerServiceAlias(BsnAuditServiceInterface::class, BsnAuditService::class);
 		$context->registerServiceAlias(BudgetServiceInterface::class, BudgetService::class);
@@ -438,13 +486,19 @@ final class ContractBindings {
 		$context->registerServiceAlias(CampaignServiceInterface::class, CampaignService::class);
 		$context->registerServiceAlias(CashShiftServiceInterface::class, CashShiftService::class);
 		$context->registerServiceAlias(CashShiftSummaryServiceInterface::class, CashShiftSummaryService::class);
+	}//end registerAliasesPart2()
+
+	/**
+	 * Alias contracts ChannelProviderRepositoryInterface to ContactSyncServiceInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart3(IRegistrationContext $context): void {
 		$context->registerServiceAlias(ChannelProviderRepositoryInterface::class, ChannelProviderRepository::class);
-		$this->registerObjectStoreContracts(context: $context);
-		$this->registerClientContracts(context: $context);
-		$this->registerMyWorkContracts(context: $context);
-		$this->registerTelephonyContracts(context: $context);
-		$this->registerPortalContracts(context: $context);
-		$this->registerLeadContracts(context: $context);
 		$context->registerServiceAlias(CoachingPointAgreementInterface::class, CoachingPointAgreement::class);
 		$context->registerServiceAlias(CompetitorWatchServiceInterface::class, CompetitorWatchService::class);
 		$context->registerServiceAlias(ComplianceServiceInterface::class, ComplianceService::class);
@@ -457,6 +511,18 @@ final class ContractBindings {
 		$context->registerServiceAlias(ContactPhotoReaderInterface::class, ContactPhotoReader::class);
 		$context->registerServiceAlias(ContactMomentFilingServiceInterface::class, ContactMomentFilingService::class);
 		$context->registerServiceAlias(ContactSyncServiceInterface::class, ContactSyncService::class);
+	}//end registerAliasesPart3()
+
+	/**
+	 * Alias contracts ContactSyncSettingsServiceInterface to DemoRegisterImporterInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart4(IRegistrationContext $context): void {
 		$context->registerServiceAlias(ContactSyncSettingsServiceInterface::class, ContactSyncSettingsService::class);
 		$context->registerServiceAlias(ContactVcardServiceInterface::class, ContactVcardService::class);
 		$context->registerServiceAlias(ContactmomentServiceInterface::class, ContactmomentService::class);
@@ -470,6 +536,18 @@ final class ContractBindings {
 		$context->registerServiceAlias(Customer360SummaryServiceInterface::class, Customer360SummaryService::class);
 		$context->registerServiceAlias(DeliverabilityCheckServiceInterface::class, DeliverabilityCheckService::class);
 		$context->registerServiceAlias(DemoRegisterImporterInterface::class, DemoRegisterImporter::class);
+	}//end registerAliasesPart4()
+
+	/**
+	 * Alias contracts DemoSeedServiceInterface to ExportAccessPolicyInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart5(IRegistrationContext $context): void {
 		$context->registerServiceAlias(DemoSeedServiceInterface::class, DemoSeedService::class);
 		$context->registerServiceAlias(DocumentSigningServiceInterface::class, DocumentSigningService::class);
 		$context->registerServiceAlias(DossierQuestionServiceInterface::class, DossierQuestionService::class);
@@ -483,6 +561,18 @@ final class ContractBindings {
 		$context->registerServiceAlias(EventReminderServiceInterface::class, EventReminderService::class);
 		$context->registerServiceAlias(ExchangeRateServiceInterface::class, ExchangeRateService::class);
 		$context->registerServiceAlias(ExportAccessPolicyInterface::class, ExportAccessPolicy::class);
+	}//end registerAliasesPart5()
+
+	/**
+	 * Alias contracts ExportDestinationServiceInterface to FullExportServiceInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart6(IRegistrationContext $context): void {
 		$context->registerServiceAlias(ExportDestinationServiceInterface::class, ExportDestinationService::class);
 		$context->registerServiceAlias(ExportExecutionServiceInterface::class, ExportExecutionService::class);
 		$context->registerServiceAlias(ExportJobServiceInterface::class, ExportJobService::class);
@@ -496,6 +586,18 @@ final class ContractBindings {
 		$context->registerServiceAlias(FormDestinationBackfillInterface::class, FormDestinationBackfill::class);
 		$context->registerServiceAlias(FormsQuestionReaderInterface::class, FormsQuestionReader::class);
 		$context->registerServiceAlias(FullExportServiceInterface::class, FullExportService::class);
+	}//end registerAliasesPart6()
+
+	/**
+	 * Alias contracts FullExportStateInterface to KvkApiClientInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart7(IRegistrationContext $context): void {
 		$context->registerServiceAlias(FullExportStateInterface::class, FullExportState::class);
 		$context->registerServiceAlias(GiftCardServiceInterface::class, GiftCardService::class);
 		$context->registerServiceAlias(HaalCentraalClientInterface::class, HaalCentraalClient::class);
@@ -509,6 +611,18 @@ final class ContractBindings {
 		$context->registerServiceAlias(KeywordProposalsInterface::class, KeywordProposals::class);
 		$context->registerServiceAlias(KeywordTargetServiceInterface::class, KeywordTargetService::class);
 		$context->registerServiceAlias(KvkApiClientInterface::class, KvkApiClient::class);
+	}//end registerAliasesPart7()
+
+	/**
+	 * Alias contracts LabelRenameServiceInterface to MatomoReportServiceInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart8(IRegistrationContext $context): void {
 		$context->registerServiceAlias(LabelRenameServiceInterface::class, LabelRenameService::class);
 		$context->registerServiceAlias(LandingPageProvisioningServiceInterface::class, LandingPageProvisioningService::class);
 		$context->registerServiceAlias(LetterLogInterface::class, LetterLog::class);
@@ -522,6 +636,18 @@ final class ContractBindings {
 		$context->registerServiceAlias(MailingListServiceInterface::class, MailingListService::class);
 		$context->registerServiceAlias(MainRegisterReaderInterface::class, MainRegisterReader::class);
 		$context->registerServiceAlias(MatomoReportServiceInterface::class, ReportingMatomoReader::class);
+	}//end registerAliasesPart8()
+
+	/**
+	 * Alias contracts MdmObjectRepositoryInterface to OpenRegisterSyncServiceInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart9(IRegistrationContext $context): void {
 		$context->registerServiceAlias(MdmObjectRepositoryInterface::class, MdmObjectRepository::class);
 		$context->registerServiceAlias(MenuStructureInterface::class, MenuStructure::class);
 		$context->registerServiceAlias(MergedAwayCardInterface::class, MergedAwayCard::class);
@@ -535,6 +661,18 @@ final class ContractBindings {
 		$context->registerServiceAlias(ObjectEventHandlerServiceInterface::class, ObjectEventHandlerService::class);
 		$context->registerServiceAlias(OpenMailServiceInterface::class, OpenMailService::class);
 		$context->registerServiceAlias(OpenRegisterSyncServiceInterface::class, OpenRegisterSyncService::class);
+	}//end registerAliasesPart9()
+
+	/**
+	 * Alias contracts OptOutServiceInterface to PointsLedgerServiceInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart10(IRegistrationContext $context): void {
 		$context->registerServiceAlias(OptOutServiceInterface::class, OptOutService::class);
 		$context->registerServiceAlias(OrganisationEnrichmentServiceInterface::class, OrganisationEnrichmentService::class);
 		$context->registerServiceAlias(OrphanedLeadRepairServiceInterface::class, OrphanedLeadRepairService::class);
@@ -548,6 +686,18 @@ final class ContractBindings {
 		$context->registerServiceAlias(PhoneHistoryServiceInterface::class, PhoneHistoryService::class);
 		$context->registerServiceAlias(PhysicalAddressRendererInterface::class, PhysicalAddressRenderer::class);
 		$context->registerServiceAlias(PointsLedgerServiceInterface::class, PointsLedgerService::class);
+	}//end registerAliasesPart10()
+
+	/**
+	 * Alias contracts PosBookkeepingServiceInterface to ProgrammeEstimationServiceInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart11(IRegistrationContext $context): void {
 		$context->registerServiceAlias(PosBookkeepingServiceInterface::class, PosBookkeepingService::class);
 		$context->registerServiceAlias(PosCartRepricerInterface::class, PosCartRepricer::class);
 		$context->registerServiceAlias(PosCustomerLinkServiceInterface::class, PosCustomerLinkService::class);
@@ -561,6 +711,18 @@ final class ContractBindings {
 		$context->registerServiceAlias(PreferenceCentreServiceInterface::class, PreferenceCentreService::class);
 		$context->registerServiceAlias(ProductCatalogServiceInterface::class, ProductCatalogService::class);
 		$context->registerServiceAlias(ProgrammeEstimationServiceInterface::class, ProgrammeEstimationService::class);
+	}//end registerAliasesPart11()
+
+	/**
+	 * Alias contracts ProgrammePortfolioServiceInterface to RegisterResolverServiceInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart12(IRegistrationContext $context): void {
 		$context->registerServiceAlias(ProgrammePortfolioServiceInterface::class, ProgrammePortfolioService::class);
 		$context->registerServiceAlias(ProspectDiscoveryServiceInterface::class, ProspectDiscoveryService::class);
 		$context->registerServiceAlias(QuestionAnsweredNoticeInterface::class, QuestionAnsweredNotice::class);
@@ -574,10 +736,22 @@ final class ContractBindings {
 		$context->registerServiceAlias(RedemptionServiceInterface::class, RedemptionService::class);
 		$context->registerServiceAlias(RegisterAccessSyncInterface::class, RegisterAccessSync::class);
 		$context->registerServiceAlias(RegisterResolverServiceInterface::class, RegisterResolverService::class);
+	}//end registerAliasesPart12()
+
+	/**
+	 * Alias contracts RenewalEngineServiceInterface to SearchQueryReportServiceInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart13(IRegistrationContext $context): void {
 		$context->registerServiceAlias(RenewalEngineServiceInterface::class, RenewalEngineService::class);
 		$context->registerServiceAlias(ReportingServiceInterface::class, ReportingService::class);
 		$context->registerServiceAlias(ContactReportServiceInterface::class, ContactReportService::class);
-		$context->registerServiceAlias(RetentionMetadataBackfillServiceInterface::class, RetentionMetadataBackfillService::class);
+		$context->registerServiceAlias(RetentionBackfillServiceInterface::class, RetentionMetadataBackfillService::class);
 		$context->registerServiceAlias(RoadmapFeatureCatalogInterface::class, RoadmapFeatureCatalog::class);
 		$context->registerServiceAlias(RoutingServiceInterface::class, RoutingService::class);
 		$context->registerServiceAlias(SatisfactionAggregationServiceInterface::class, SatisfactionAggregationService::class);
@@ -587,6 +761,18 @@ final class ContractBindings {
 		$context->registerServiceAlias(SchemaSlugMapInterface::class, SchemaSlugMap::class);
 		$context->registerServiceAlias(SearchConsoleImportServiceInterface::class, SearchConsoleImportService::class);
 		$context->registerServiceAlias(SearchQueryReportServiceInterface::class, SearchQueryReportService::class);
+	}//end registerAliasesPart13()
+
+	/**
+	 * Alias contracts SegmentServiceInterface to SocialAccountServiceInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart14(IRegistrationContext $context): void {
 		$context->registerServiceAlias(SegmentServiceInterface::class, SegmentService::class);
 		$context->registerServiceAlias(SemanticHandoffServiceInterface::class, SemanticHandoffService::class);
 		$context->registerServiceAlias(SettingsServiceInterface::class, SettingsService::class);
@@ -600,6 +786,18 @@ final class ContractBindings {
 		$context->registerServiceAlias(SmsAdapterInterface::class, SmsAdapter::class);
 		$context->registerServiceAlias(SnapshotGenerationServiceInterface::class, SnapshotGenerationService::class);
 		$context->registerServiceAlias(SocialAccountServiceInterface::class, SocialAccountService::class);
+	}//end registerAliasesPart14()
+
+	/**
+	 * Alias contracts SocialAdvocacyServiceInterface to SystemTagServiceInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart15(IRegistrationContext $context): void {
 		$context->registerServiceAlias(SocialAdvocacyServiceInterface::class, SocialAdvocacyService::class);
 		$context->registerServiceAlias(SocialMetricsServiceInterface::class, SocialMetricsService::class);
 		$context->registerServiceAlias(SocialPostServiceInterface::class, SocialPostService::class);
@@ -613,6 +811,18 @@ final class ContractBindings {
 		$context->registerServiceAlias(SurveyInvitationSenderInterface::class, SurveyInvitationSender::class);
 		$context->registerServiceAlias(SurveyResponseServiceInterface::class, SurveyResponseService::class);
 		$context->registerServiceAlias(SystemTagServiceInterface::class, SystemTagService::class);
+	}//end registerAliasesPart15()
+
+	/**
+	 * Alias contracts TaskNameBackfillServiceInterface to WalkInQueueServiceInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart16(IRegistrationContext $context): void {
 		$context->registerServiceAlias(TaskNameBackfillServiceInterface::class, TaskNameBackfillService::class);
 		$context->registerServiceAlias(TeamLoadServiceInterface::class, TeamLoadService::class);
 		$context->registerServiceAlias(TemplateApprovalSyncServiceInterface::class, TemplateApprovalSyncService::class);
@@ -626,6 +836,18 @@ final class ContractBindings {
 		$context->registerServiceAlias(UplListImporterInterface::class, UplListImporter::class);
 		$context->registerServiceAlias(VatRatesInterface::class, VatRates::class);
 		$context->registerServiceAlias(WalkInQueueServiceInterface::class, WalkInQueueService::class);
+	}//end registerAliasesPart16()
+
+	/**
+	 * Alias contracts WatchEventStoreInterface to ZrcClientInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart17(IRegistrationContext $context): void {
 		$context->registerServiceAlias(WatchEventStoreInterface::class, WatchEventStore::class);
 		$context->registerServiceAlias(WebFormBindingCheckInterface::class, WebFormBindingCheck::class);
 		$context->registerServiceAlias(WebFormFinderInterface::class, WebFormFinder::class);
@@ -639,8 +861,21 @@ final class ContractBindings {
 		$context->registerServiceAlias(ZgwApiClientInterface::class, ZgwApiClient::class);
 		$context->registerServiceAlias(ZgwRegisterAccessInterface::class, ZgwRegisterAccess::class);
 		$context->registerServiceAlias(ZrcClientInterface::class, ZrcClient::class);
+	}//end registerAliasesPart17()
+
+	/**
+	 * Alias contracts ZtcClientInterface to ZtcClientInterface (in registration order) to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerAliasesPart18(IRegistrationContext $context): void {
 		$context->registerServiceAlias(ZtcClientInterface::class, ZtcClient::class);
-	}//end register()
+	}//end registerAliasesPart18()
+
 
 	/**
 	 * Alias the register-scoped object store contracts: the session-free store,

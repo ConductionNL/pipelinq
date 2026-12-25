@@ -11,7 +11,7 @@
  * `PUT /api/settings` the admin page uses. Once it names a portal, every
  * recorded open or click is reported to Portaliq's ingest service, IF that
  * service is loadable. The CI instance does not install Portaliq
- * (.github/workflows/code-quality.yml pins `additional-apps` to openregister
+ * (.github/workflow-sync.yml pins `additional-apps` to openregister
  * and planninq), so here the
  * probe answers "not installed" and the report is skipped. That skip path is
  * exactly what this file drives end to end: with a portal configured and no

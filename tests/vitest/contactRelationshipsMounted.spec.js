@@ -7,7 +7,7 @@
  * the ended/active status, row navigation, and the add, edit, remove and
  * search interactions wired to the object store.
  *
- * @spec openspec/specs/contact-relationships/spec.md
+ * @spec openspec/specs/contact-relationship-mapping/spec.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

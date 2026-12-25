@@ -234,6 +234,7 @@ test.describe('pipeline board', () => {
 	test.describe.configure({ timeout: 120_000 })
 
 	// @e2e pipeline::35-column-header-with-item-count-and-value
+	// @e2e pipeline-insights::stage-header-shows-total-value
 	test('a column header shows the stage, its item count and the summed value', async ({
 		page,
 	}) => {
@@ -247,6 +248,7 @@ test.describe('pipeline board', () => {
 	})
 
 	// @e2e pipeline::36-column-header-with-zero-items
+	// @e2e pipeline-insights::stage-header-shows-total-value
 	test('an empty stage still gets its column, reading 0 items and 0 value', async ({
 		page,
 	}) => {

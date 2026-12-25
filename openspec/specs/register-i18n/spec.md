@@ -122,6 +122,7 @@ Pipelinq's CRM domain terminology MUST follow a consistent Dutch translation glo
   - "Probability" -> "Waarschijnlijkheid"
 
 #### Scenario: VNG-aligned government terminology
+@e2e exclude covered by dutchTerminology.spec.js::keeps the VNG and Common Ground terms (vitest): the five terms read from l10n/source/nl.json as listed.
 - **GIVEN** Pipelinq is used in Dutch government (gemeente) contexts
 - **WHEN** CRM concepts overlap with VNG/Common Ground terminology
 - **THEN** the following alignments SHALL be maintained:
@@ -132,6 +133,7 @@ Pipelinq's CRM domain terminology MUST follow a consistent Dutch translation glo
   - "KVK" -> "KVK" (Kamer van Koophandel, no translation needed)
 
 #### Scenario: Action verb translations are consistent
+@e2e exclude covered by dutchTerminology.spec.js::translates the action verbs as the spec lists them (vitest): all eleven verbs read from l10n/source/nl.json as listed.
 - **GIVEN** action buttons and menu items in the Pipelinq UI
 - **WHEN** they appear in Dutch
 - **THEN** the following verb translations SHALL be applied consistently:
@@ -171,6 +173,7 @@ Pipeline names, stage names, product names, and product category names/descripti
 - **AND** the product's `price`, `sku`, and `taxRate` SHALL remain language-independent
 
 #### Scenario: Client and contact data is NOT translatable
+@e2e exclude covered by RegisterSchemaPostureTest::testClientAndContactPropertiesAreNotTranslatable (phpunit)
 - **GIVEN** a client object with properties `tradeName`, `address`, `phone`, `email`
 - **WHEN** these properties are inspected for `translatable` flag
 - **THEN** all client/contact properties SHALL have `translatable: false` (or unset)
@@ -208,22 +211,25 @@ Translation keys in `l10n/en.json` and `l10n/nl.json` MUST follow Nextcloud's tr
 Translation strings involving counts MUST use Nextcloud's plural translation function (`n()` in Vue, `$this->l->n()` in PHP) to handle language-specific plural rules. Dutch and English both use two plural forms (singular for 1, plural for other counts), but the translated strings may differ structurally.
 
 #### Scenario: Plural form for lead count
+@e2e exclude covered by dutchTerminology.spec.js::gives the lead count a Dutch singular and plural (vitest): "1 lead" and "5 leads" from the plural key the product revenue list asks for.
 - **GIVEN** a dashboard widget showing lead count
 - **WHEN** the count is 1
 - **THEN** the UI SHALL display the singular form via `n('pipelinq', '{count} lead', '{count} leads', count, { count })`
 - **AND** in Dutch: `"1 lead"` (singular), `"5 leads"` (plural)
 
 #### Scenario: Plural form for overdue days
-- **GIVEN** a lead that is overdue
+@e2e exclude covered by registerI18nPlurals.spec.js::says "dag te laat" for one day and "dagen te laat" for more (vitest): requestDueText reads "1 dag te laat" and "3 dagen te laat" from the combined catalogue key.
+- **GIVEN** a request or task whose deadline has passed
 - **WHEN** the overdue indicator is rendered
-- **THEN** the UI SHALL use `n('pipelinq', 'day overdue', 'days overdue', days)` for correct pluralization
-- **AND** in Dutch: `"dag te laat"` (singular), `"dagen te laat"` (plural)
+- **THEN** the UI SHALL use `n('pipelinq', '%n day overdue', '%n days overdue', days)` for correct pluralization
+- **AND** in Dutch: `"1 dag te laat"` (singular), `"3 dagen te laat"` (plural)
 
 #### Scenario: Plural forms in confirmation dialogs
-- **GIVEN** a confirmation dialog for deleting pipeline stages
-- **WHEN** the pipeline has multiple stages
-- **THEN** the message SHALL use pluralization: `n('pipelinq', 'This pipeline has %n stage.', 'This pipeline has %n stages.', count)`
-- **AND** in Dutch: `"Deze pipeline heeft %n fase."` / `"Deze pipeline heeft %n fasen."`
+@e2e exclude covered by registerI18nPlurals.spec.js::warns in the singular for one stage and the plural for more (vitest): the delete pipeline dialog asks for the combined key and the Dutch forms read "1 fase" and "4 fasen".
+- **GIVEN** a confirmation dialog for deleting a pipeline
+- **WHEN** the pipeline has stages
+- **THEN** the message SHALL use pluralization: `n('pipelinq', 'This pipeline has {count} stage. All stage configuration will be lost.', 'This pipeline has {count} stages. All stage configuration will be lost.', count, { count })`
+- **AND** in Dutch: `"Deze pipeline heeft {count} fase. Alle faseconfiguratie gaat verloren."` / `"Deze pipeline heeft {count} fasen. Alle faseconfiguratie gaat verloren."`
 
 ### Requirement: Date, number, and currency formatting MUST respect user locale
 
@@ -242,6 +248,7 @@ All date displays, number formatting, and currency values in Pipelinq MUST respe
 - **AND** when displayed to an English-locale user, it SHALL be `"03/20/2026"` or `"March 20, 2026"`
 
 #### Scenario: Relative time formatting
+@e2e exclude covered by tests/vitest/recentActivitiesTimeAgo.spec.js 'humanises the time since a change by its largest unit under a week' and 'has a Dutch counterpart for every relative time it writes' (vitest): the activity feed writes '{minutes}m ago', '{hours}h ago' and '{days}d ago', and each has a Dutch value ending in 'geleden' ('{minutes}m geleden')
 - **GIVEN** activity timestamps like "5 minutes ago"
 - **WHEN** displayed in the activity feed
 - **THEN** the translation SHALL use locale-appropriate strings: `"{minutes}m geleden"` (Dutch) vs `"{minutes}m ago"` (English)
@@ -340,6 +347,7 @@ Pipelinq's translation files MUST maintain the standard Nextcloud app `l10n/` di
 - **AND** no trailing commas or syntax errors SHALL be present
 
 #### Scenario: Adding a new language
+@e2e exclude covered by l10nLocaleFiles.spec.js (vitest): every shipped locale is a .json with translations and a .js in the Nextcloud register layout with its plural rule, and no loader code names a locale file, so a new language is files only; that Nextcloud picks the files up for a French user is the platform's own behaviour.
 - **GIVEN** a community contributor wants to add French translations
 - **WHEN** they create `l10n/fr.json` and `l10n/fr.js`
 - **THEN** the files SHALL follow the same format as `nl.json` and `nl.js`
@@ -351,6 +359,7 @@ Pipelinq's translation files MUST maintain the standard Nextcloud app `l10n/` di
 All notification texts and any email content generated by Pipelinq MUST be translatable and MUST use the recipient's Nextcloud language preference, not the sender's.
 
 #### Scenario: Assignment notification in Dutch
+@e2e exclude covered by NotifierRecipientLanguageTest::testALeadAssignmentReadsInTheRecipientsDutch (phpunit): the l10n factory is asked for (pipelinq, nl) and the lead assignment subject reads "Lead toegewezen: ..." from nl.json.
 - **GIVEN** a Dutch-locale user receiving a lead assignment notification
 - **WHEN** the notification is generated
 - **THEN** the notification text SHALL be in Dutch (e.g., "Lead aangemaakt vanuit {name}")

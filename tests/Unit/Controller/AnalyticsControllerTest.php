@@ -710,6 +710,34 @@ class AnalyticsControllerTest extends TestCase {
 	}//end testTrendsAndFunnelsFailuresAreStaticServerErrors()
 
 	/**
+	 * A signed-in colleague outside the CRM groups is answered 403 on every analytics endpoint, and the service is never asked.
+	 *
+	 * @return void
+	 */
+	public function testAColleagueOutsideTheCrmGroupsIsRefusedWith403(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('joe');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->request->method('getParam')->willReturn('month');
+		$this->service->expects($this->never())->method('getOverview');
+		$this->service->expects($this->never())->method('getTrends');
+		$this->service->expects($this->never())->method('getFunnels');
+
+		$controller = new AnalyticsController(
+			request: $this->request,
+			analyticsService: $this->service,
+			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => false, 'mayAccess' => false])),
+			logger: $this->logger,
+		);
+
+		foreach (['overview', 'trends', 'funnels'] as $action) {
+			$response = $controller->$action();
+			$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus(), $action);
+			$this->assertSame(['message' => 'Forbidden'], $response->getData(), $action);
+		}
+	}//end testAColleagueOutsideTheCrmGroupsIsRefusedWith403()
+
+	/**
 	 * Trends and funnels refuse an anonymous caller.
 	 *
 	 * @return void

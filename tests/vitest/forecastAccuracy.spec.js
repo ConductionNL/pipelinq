@@ -143,6 +143,11 @@ describe('the forecast trend', () => {
 			['Fatma Yildiz', '70%'],
 			['Joris Bakker', '105%'],
 		])
+		expect(rows[0]).toMatchObject({
+			name: 'Pieter Jansen',
+			weekOneCommit: 52000,
+			actual: 49500,
+		})
 	}, 20000)
 })
 

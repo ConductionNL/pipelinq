@@ -108,31 +108,12 @@ export function taskDueText(dueAt, now = new Date()) {
 	const due = readDate(dueAt)
 	if (due === null) return ''
 	const days = Math.round((dayOf(due) - dayOf(now)) / DAY_MS)
-
 	if (isDateOnly(dueAt)) {
-		// A deadline of a whole day is due until that day ends.
-		if (days < 0)
-			return n('pipelinq', '%n day overdue', '%n days overdue', -days)
-		if (days === 0) return t('pipelinq', 'today')
-		return formatDate(dueAt)
+		return dateOnlyDueText(dueAt, days)
 	}
-
 	const late = now.getTime() - due.getTime()
 	if (late > 0) {
-		if (late < DAY_MS) {
-			return n(
-				'pipelinq',
-				'%n hour overdue',
-				'%n hours overdue',
-				Math.max(1, Math.floor(late / HOUR_MS)),
-			)
-		}
-		return n(
-			'pipelinq',
-			'%n day overdue',
-			'%n days overdue',
-			Math.floor(late / DAY_MS),
-		)
+		return overdueText(late)
 	}
 	if (days === 0) {
 		const time = due.toLocaleTimeString(getUserLocale(), {
@@ -142,4 +123,41 @@ export function taskDueText(dueAt, now = new Date()) {
 		return t('pipelinq', 'today {time}', { time })
 	}
 	return formatDate(dueAt)
+}
+
+/**
+ * A deadline of a whole day is due until that day ends.
+ *
+ * @param {string} dueAt The stored day.
+ * @param {number} days Days from today to the deadline; negative is overdue.
+ * @return {string} The words.
+ */
+function dateOnlyDueText(dueAt, days) {
+	if (days < 0) {
+		return n('pipelinq', '%n day overdue', '%n days overdue', -days)
+	}
+	return days === 0 ? t('pipelinq', 'today') : formatDate(dueAt)
+}
+
+/**
+ * How late a timed deadline is: hours up to a day, then days.
+ *
+ * @param {number} late Milliseconds past the deadline; above 0.
+ * @return {string} The words.
+ */
+function overdueText(late) {
+	if (late < DAY_MS) {
+		return n(
+			'pipelinq',
+			'%n hour overdue',
+			'%n hours overdue',
+			Math.max(1, Math.floor(late / HOUR_MS)),
+		)
+	}
+	return n(
+		'pipelinq',
+		'%n day overdue',
+		'%n days overdue',
+		Math.floor(late / DAY_MS),
+	)
 }

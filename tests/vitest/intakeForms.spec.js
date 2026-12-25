@@ -167,6 +167,34 @@ describe('what a submit becomes', () => {
 		expect(webFormDestination({ schema: 'survey' }, {})).toBe('survey')
 	})
 
+	it('uses a single write, skips empty writes and falls back to the destination', () => {
+		expect(
+			webFormDestination(
+				{ schema: 'survey' },
+				{ writes: [{ schema: 'lead', mapping: {} }] },
+			),
+		).toBe('Lead')
+		expect(
+			webFormDestination(
+				{ schema: 'lead' },
+				{ writes: [null, { as: 'x', mapping: {} }, { schema: 'contact' }] },
+			),
+		).toBe('Contact')
+		expect(webFormDestination({ schema: 'lead' }, { writes: [] })).toBe('Lead')
+		expect(webFormDestination(undefined, { writes: [{ as: 'x' }] })).toBe('')
+	})
+
+	it('reads the ticket type from each write before the shared fixed values', () => {
+		const row = {
+			mapping: { fixed: { ticketType: 'melding' } },
+			writes: [
+				{ schema: 'ticket', mapping: { fixed: { ticketType: 'melding' } } },
+				{ schema: 'ticket', mapping: { fixed: {} } },
+			],
+		}
+		expect(webFormDestination(undefined, row)).toBe('Report + Request')
+	})
+
 	it('names each object a form writes at once', () => {
 		const row = {
 			writes: [

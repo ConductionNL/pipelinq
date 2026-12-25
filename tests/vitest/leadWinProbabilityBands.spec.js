@@ -95,6 +95,12 @@ describe('the win probability bands', () => {
 		expect(evaluate(calculation.expression, lead(60, days))).toBe(expected)
 	})
 
+	it('reads the spec examples: 60% after 3 days is 60, 60% after 45 days is 30, 80% after 90 days is 20', () => {
+		expect(evaluate(calculation.expression, lead(60, 3))).toBe(60)
+		expect(evaluate(calculation.expression, lead(60, 45))).toBe(30)
+		expect(evaluate(calculation.expression, lead(80, 90))).toBe(20)
+	})
+
 	it('keeps a zero probability at zero however old the lead is', () => {
 		expect(evaluate(calculation.expression, lead(0, 0))).toBe(0)
 		expect(evaluate(calculation.expression, lead(0, 90))).toBe(0)

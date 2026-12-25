@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -71,41 +70,28 @@ class TaskClaimAssigneeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::from is the pure reader of the object a save carries.
 	 * @spec openspec/specs/callback-management/spec.md#requirement-task-claim-mechanism
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectUpdatingEvent) === false) {
+		$save = ObjectSave::from(
+			event: $event,
+			schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'task_schema', '')
+		);
+		if ($save === null) {
 			return;
 		}
 
-		$entity     = $event->getNewObject();
-		$taskSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'task_schema', '');
-		if ($taskSchema === '' || (string)$entity->getSchema() !== $taskSchema) {
-			return;
-		}
-
-		$data = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
-		$old  = (array)($event->getOldObject()?->getObject() ?? []);
-		if ((string)($old['status'] ?? '') !== 'open' || (string)($data['status'] ?? '') !== 'in_progress') {
-			return;
-		}
-
-		if (empty($data['assigneeUserId']) === false) {
+		if ((string)($save->old()['status'] ?? '') !== 'open' || (string)($save->object['status'] ?? '') !== 'in_progress') {
 			return;
 		}
 
 		$user = $this->userSession->getUser();
-		if ($user === null) {
+		if (empty($save->object['assigneeUserId']) === false || $user === null) {
 			return;
 		}
 
-		// Merge, never replace: another listener may already have modified the data.
-		$event->setModifiedData(
-			array_merge(
-				(array)$event->getModifiedData(),
-				['assigneeUserId' => $user->getUID(), 'assigneeGroupId' => null]
-			)
-		);
+		$save->merge(fields: ['assigneeUserId' => $user->getUID(), 'assigneeGroupId' => null]);
 	}//end handle()
 }//end class

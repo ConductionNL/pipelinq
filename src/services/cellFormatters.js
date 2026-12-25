@@ -39,7 +39,16 @@ export function objectCurrency(value, row, _property, options) {
 	if (!Number.isFinite(num)) {
 		return String(value)
 	}
-	const opts = options || {}
+	return currencyFormat(num, row, options || {})
+}
+
+/**
+ * @param {number} num The amount.
+ * @param {object} [row] The row; its currency field wins when valid.
+ * @param {{decimals?: number, currencyField?: string, locale?: string}} opts Column options.
+ * @return {string} The amount in the reader's locale and the row's currency.
+ */
+function currencyFormat(num, row, opts) {
 	const decimals = decimalsOf(opts)
 	return new Intl.NumberFormat(readerLocale(opts), {
 		style: 'currency',
@@ -105,7 +114,7 @@ export function wholeCurrency(value, row, property, options) {
  * @spec openspec/changes/round6-board-look/specs/board-look/spec.md
  */
 export function enumText(value) {
-	if (value === null || value === undefined || value === '') {
+	if (isBlank(value)) {
 		return ''
 	}
 	const word = String(value)
@@ -141,7 +150,7 @@ export function enumWord(value) {
  * @spec openspec/specs/appointment-booking/spec.md
  */
 export function enumLabel(value, _row, property) {
-	if (value === null || value === undefined || value === '') {
+	if (isBlank(value)) {
 		return ''
 	}
 	const labels = property?.['x-enum-labels'] || property?.enumLabels || {}
@@ -159,7 +168,7 @@ export function enumLabel(value, _row, property) {
  * @spec openspec/specs/appointment-booking/spec.md
  */
 export function yesNo(value) {
-	if (value === null || value === undefined || value === '') {
+	if (isBlank(value)) {
 		return ''
 	}
 	return value === true || value === 'true' || value === 1
@@ -210,12 +219,27 @@ export function isoDurationClock(value) {
 	if (!match || match[0] === 'P' || match[0] === 'PT') {
 		return String(value)
 	}
-	const [, days, hours, minutes, seconds] = match
-	const total =
+	return clockOf(totalSeconds(match))
+}
+
+/**
+ * @param {Array<string>} match The ISO duration match: days, hours, minutes, seconds.
+ * @return {number} The duration in whole seconds.
+ */
+function totalSeconds([, days, hours, minutes, seconds]) {
+	return (
 		Number(days || 0) * 86400
 		+ Number(hours || 0) * 3600
 		+ Number(minutes || 0) * 60
 		+ Math.round(Number(seconds || 0))
+	)
+}
+
+/**
+ * @param {number} total Seconds.
+ * @return {string} "mm:ss", or "h:mm:ss" from one hour up.
+ */
+function clockOf(total) {
 	const two = (n) => String(n).padStart(2, '0')
 	const h = Math.floor(total / 3600)
 	const m = Math.floor((total % 3600) / 60)
@@ -303,29 +327,71 @@ export function transactionMoment(_value, row, _property, options) {
  * @spec openspec/specs/declarative-view-system/spec.md
  */
 export function momentInYear(value, _row, _property, options) {
-	const date = value ? new Date(String(value)) : null
-	if (!date || Number.isNaN(date.getTime())) {
+	const date = validDate(value)
+	if (!date) {
 		return ''
 	}
 	const opts = options || {}
-	const now = opts.now instanceof Date ? opts.now : new Date()
-	const locale =
-		opts.locale
-		|| (typeof OC !== 'undefined' && OC.getLocale
-			? OC.getLocale().replace('_', '-')
-			: undefined)
-	const day = { day: 'numeric', month: 'short' }
-	if (date.getFullYear() !== now.getFullYear()) {
-		day.year = 'numeric'
-	}
-	const dayText = new Intl.DateTimeFormat(locale, day)
-		.format(date)
-		.replace('.', '')
-	const timeText = new Intl.DateTimeFormat(locale, {
+	const day = { day: 'numeric', month: 'short', ...yearOutside(date, opts.now) }
+	return dayAndTime(date, readerLocale(opts), day, true)
+}
+
+/**
+ * @param {unknown} value A cell value.
+ * @return {(Date|null)} The date, or null when the value is unset or not a date.
+ */
+function validDate(value) {
+	const date = value ? new Date(String(value)) : null
+	return date && !Number.isNaN(date.getTime()) ? date : null
+}
+
+/**
+ * @param {Date} date The moment.
+ * @param {unknown} now The reference date (tests); today when it is not a Date.
+ * @return {{year?: string}} The year option, when the date is outside the reference year.
+ */
+function yearOutside(date, now) {
+	const reference = now instanceof Date ? now : new Date()
+	return date.getFullYear() === reference.getFullYear() ? {} : { year: 'numeric' }
+}
+
+/**
+ * @param {Date} date The moment.
+ * @param {(string|undefined)} locale A BCP 47 tag.
+ * @param {object} dayFormat The Intl options for the day part.
+ * @param {boolean} dropDot Whether to drop the abbreviation dot ("okt." to "okt").
+ * @return {string} The day, a comma and the time of day ("7 okt, 11:42").
+ */
+function dayAndTime(date, locale, dayFormat, dropDot) {
+	const day = new Intl.DateTimeFormat(locale, dayFormat).format(date)
+	return (dropDot ? day.replace('.', '') : day) + ', ' + timeIn(date, locale)
+}
+
+/**
+ * @param {Date} date The moment.
+ * @param {(string|undefined)} locale A BCP 47 tag.
+ * @return {string} The hour and minute ("12:10").
+ */
+function timeIn(date, locale) {
+	return new Intl.DateTimeFormat(locale, {
 		hour: '2-digit',
 		minute: '2-digit',
 	}).format(date)
-	return dayText + ', ' + timeText
+}
+
+/**
+ * Read a moment for a date-time cell.
+ *
+ * @param {unknown} value The cell value.
+ * @return {{text: string}|{date: Date}} `text` when there is nothing to format
+ *     (empty, or not a date: the value as stored); else the parsed `date`.
+ */
+function momentOf(value) {
+	if (isBlank(value)) {
+		return { text: '' }
+	}
+	const date = new Date(String(value))
+	return Number.isNaN(date.getTime()) ? { text: String(value) } : { date }
 }
 
 /**
@@ -372,7 +438,7 @@ export function labelList(value, _row, property) {
  * @spec openspec/specs/product-catalog/spec.md
  */
 export function longDate(value) {
-	if (value === null || value === undefined || value === '') {
+	if (isBlank(value)) {
 		return ''
 	}
 	const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value))
@@ -380,11 +446,7 @@ export function longDate(value) {
 		return String(value)
 	}
 	const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
-	const locale =
-		typeof OC !== 'undefined' && OC.getLocale
-			? OC.getLocale().replace('_', '-')
-			: undefined
-	return new Intl.DateTimeFormat(locale, {
+	return new Intl.DateTimeFormat(readerLocale({}), {
 		day: 'numeric',
 		month: 'long',
 		year: 'numeric',
@@ -403,30 +465,16 @@ export function longDate(value) {
  * @spec openspec/specs/pos-transaction-core/spec.md
  */
 export function shortDateTime(value, _row, _property, options) {
-	if (value === null || value === undefined || value === '') {
-		return ''
+	const moment = momentOf(value)
+	if (!moment.date) {
+		return moment.text
 	}
-	const date = new Date(String(value))
-	if (Number.isNaN(date.getTime())) {
-		return String(value)
-	}
-	const locale =
-		options?.locale
-		|| (typeof OC !== 'undefined' && OC.getLocale
-			? OC.getLocale().replace('_', '-')
-			: undefined)
-	const dayText = new Intl.DateTimeFormat(locale, {
-		day: 'numeric',
-		month: 'short',
-		year: 'numeric',
-	})
-		.format(date)
-		.replace('.', '')
-	const timeText = new Intl.DateTimeFormat(locale, {
-		hour: '2-digit',
-		minute: '2-digit',
-	}).format(date)
-	return dayText + ', ' + timeText
+	return dayAndTime(
+		moment.date,
+		readerLocale(options || {}),
+		{ day: 'numeric', month: 'short', year: 'numeric' },
+		true,
+	)
 }
 
 /**
@@ -441,28 +489,16 @@ export function shortDateTime(value, _row, _property, options) {
  * @spec openspec/specs/request-management/spec.md
  */
 export function longDateTime(value, _row, _property, options) {
-	if (value === null || value === undefined || value === '') {
-		return ''
+	const moment = momentOf(value)
+	if (!moment.date) {
+		return moment.text
 	}
-	const date = new Date(String(value))
-	if (Number.isNaN(date.getTime())) {
-		return String(value)
-	}
-	const locale =
-		options?.locale
-		|| (typeof OC !== 'undefined' && OC.getLocale
-			? OC.getLocale().replace('_', '-')
-			: undefined)
-	const dayText = new Intl.DateTimeFormat(locale, {
-		day: 'numeric',
-		month: 'long',
-		year: 'numeric',
-	}).format(date)
-	const timeText = new Intl.DateTimeFormat(locale, {
-		hour: '2-digit',
-		minute: '2-digit',
-	}).format(date)
-	return dayText + ', ' + timeText
+	return dayAndTime(
+		moment.date,
+		readerLocale(options || {}),
+		{ day: 'numeric', month: 'long', year: 'numeric' },
+		false,
+	)
 }
 
 /**
@@ -477,22 +513,11 @@ export function longDateTime(value, _row, _property, options) {
  * @spec openspec/specs/pos-transaction-core/spec.md
  */
 export function timeOfDay(value, _row, _property, options) {
-	if (value === null || value === undefined || value === '') {
-		return ''
+	const moment = momentOf(value)
+	if (!moment.date) {
+		return moment.text
 	}
-	const date = new Date(String(value))
-	if (Number.isNaN(date.getTime())) {
-		return String(value)
-	}
-	const locale =
-		options?.locale
-		|| (typeof OC !== 'undefined' && OC.getLocale
-			? OC.getLocale().replace('_', '-')
-			: undefined)
-	return new Intl.DateTimeFormat(locale, {
-		hour: '2-digit',
-		minute: '2-digit',
-	}).format(date)
+	return timeIn(moment.date, readerLocale(options || {}))
 }
 
 /** The registry handed to CnAppRoot. */
@@ -542,14 +567,27 @@ const LEAD_SOURCE_WORDS = {
  * @spec openspec/specs/lead-management/spec.md
  */
 export function leadSource(value) {
-	if (value === null || value === undefined || value === '') {
+	if (isBlank(value)) {
 		return ''
 	}
 	const text = String(value).trim()
 	const word = LEAD_SOURCE_WORDS[text.toLowerCase().replace(/[\s_]+/g, '-')]
-	if (word === undefined) {
-		return text
-	}
+	return word === undefined ? text : leadSourceText(word)
+}
+
+/**
+ * @param {string} word The source's English word, a value of LEAD_SOURCE_WORDS.
+ * @return {string} The word, translated.
+ */
+function leadSourceText(word) {
+	return contactSourceText(word) ?? otherSourceText(word)
+}
+
+/**
+ * @param {string} word The source's English word.
+ * @return {(string|undefined)} The word, translated, when it is a way of getting in touch.
+ */
+function contactSourceText(word) {
 	return {
 		Phone: t('pipelinq', 'Phone'),
 		Email: t('pipelinq', 'Email'),
@@ -557,6 +595,15 @@ export function leadSource(value) {
 		Website: t('pipelinq', 'Website'),
 		'Landing page': t('pipelinq', 'Landing page'),
 		'Front desk': t('pipelinq', 'Front desk'),
+	}[word]
+}
+
+/**
+ * @param {string} word The source's English word.
+ * @return {(string|undefined)} The word, translated, when it is not a way of getting in touch.
+ */
+function otherSourceText(word) {
+	return {
 		Referral: t('pipelinq', 'Referral'),
 		'Cold call': t('pipelinq', 'Cold call'),
 		Partner: t('pipelinq', 'Partner'),
@@ -578,13 +625,20 @@ export function leadSource(value) {
  * @spec openspec/specs/social-posts/spec.md
  */
 export function objectName(value) {
-	if (value === null || value === undefined) {
+	if (isBlank(value)) {
 		return ''
 	}
 	if (typeof value !== 'object') {
 		return String(value)
 	}
-	const name = value.name || value.title || value['@self']?.name
+	return stringOrEmpty(value.name || value.title || value['@self']?.name)
+}
+
+/**
+ * @param {unknown} name A candidate name.
+ * @return {string} The name when it is a string, else ''.
+ */
+function stringOrEmpty(name) {
 	return typeof name === 'string' ? name : ''
 }
 
@@ -596,22 +650,37 @@ export function objectName(value) {
  *
  * @param {unknown} value The tag.
  * @return {string} The name, the tag, or ''.
- * @spec openspec/specs/contacts/spec.md
+ * @spec openspec/specs/contacts-sync/spec.md
  */
 export function languageName(value) {
-	if (value === null || value === undefined || value === '') {
+	if (isBlank(value)) {
 		return ''
 	}
 	const tag = String(value)
 	try {
-		const name = new Intl.DisplayNames([getLanguage() || 'en'], {
-			type: 'language',
-			fallback: 'none',
-		}).of(tag)
-		return name ? name.charAt(0).toUpperCase() + name.slice(1) : tag
+		return capitalised(languageDisplayName(tag)) || tag
 	} catch {
 		return tag
 	}
+}
+
+/**
+ * @param {string} tag A BCP 47 language tag.
+ * @return {(string|undefined)} The language's name in the reader's language.
+ */
+function languageDisplayName(tag) {
+	return new Intl.DisplayNames([getLanguage() || 'en'], {
+		type: 'language',
+		fallback: 'none',
+	}).of(tag)
+}
+
+/**
+ * @param {(string|undefined)} text A word.
+ * @return {string} The word with its first letter in capitals; '' when there is none.
+ */
+function capitalised(text) {
+	return text ? text.charAt(0).toUpperCase() + text.slice(1) : ''
 }
 
 export const CELL_FORMATTERS = {

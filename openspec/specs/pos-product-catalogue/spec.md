@@ -39,6 +39,7 @@ The system MUST allow defining a variant matrix on a product so that a single pr
 - AND each variant MUST inherit the parent product's `unitPrice` as a default that can be overridden per variant
 
 #### Scenario: Override variant price
+@e2e exclude covered by ProductCatalogServiceTest::testResolveEffectivePriceUsesVariantOverride (phpunit): the overridden variant resolves at 21.95 from source 'variant' while the sibling variant still resolves at its own 19.95.
 
 - GIVEN a product with three variants (S Wit, M Wit, L Wit) all at €19.95
 - WHEN the user sets the "L Zwart" variant price to €21.95
@@ -105,6 +106,7 @@ The system MUST allow defining price tiers so that the unit price automatically 
 - AND the line total MUST be 6 × €4.75 = €28.50
 
 #### Scenario: Tier falls back to base price
+@e2e exclude covered by ProductCatalogServiceTest::testResolveEffectivePriceFallsBackToBase (phpunit): with tiers from 1 and 5, quantity 2 resolves unitPrice 5.49 from the qty>=1 tier; testResolveTierSelectsCorrectTier picks the qty>=1 tier for quantity 2 among three tiers.
 
 - GIVEN the same product with three tiers
 - WHEN the quantity is 2
@@ -138,6 +140,7 @@ The system MUST allow assigning an explicit Dutch BTW class to each product and 
 - AND the taxRate field MUST be read-only when a btwClass is selected
 
 #### Scenario: BTW class enum values
+@e2e exclude covered by ProductCatalogServiceTest::testBtwClassToRateMapsAllClasses, testBtwClassToRateFailsClosedToHigh and testIsValidBtwClass (phpunit): exactly four classes map to 21, 9, 0 and 0, and an empty or unknown class fails closed to 21; the classes are named high, low, zero and exempt in the app, not hoog, laag, nul and vrijgesteld
 
 - The `btwClass` field MUST accept exactly four values:
   - `hoog` → taxRate 21 (standaard BTW-tarief)

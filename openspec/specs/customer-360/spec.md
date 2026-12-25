@@ -412,6 +412,7 @@ express (ADR-031 exception 2).
 - **THEN** the summary returns the count of breached and at-risk tickets
 
 #### Scenario: Summary is RBAC-scoped
+@e2e exclude covered by Customer360SummaryServiceTest::testRbacHiddenTicketsDoNotContribute (phpunit): tickets and leads the reads do not return add nothing to openTicketCount, openLeadCount or openLeadValue.
 - **WHEN** the caller may not read some of the client's tickets or leads
 - **THEN** those objects do not contribute to any count or total in the summary
 
@@ -450,6 +451,7 @@ user, the client accessed, and the timestamp, so the draft's privacy/doelbinding
 requirement is met at MVP level.
 
 #### Scenario: Access is recorded
+@e2e exclude covered by Customer360ControllerTest::testSuccessfulAccessIsLogged (phpunit): a summary request logs "Customer 360 accessed" with actor, clientId and time.
 - **WHEN** a user requests the customer 360 summary for a client
 - **THEN** an access-log entry records the user, client id, and time
 
@@ -495,12 +497,14 @@ The customer 360 client view MUST include a satisfaction panel showing the clien
 **Feature tier**: MVP
 
 #### Scenario: Satisfaction panel for a surveyed client
+@e2e exclude covered by tests/Unit/Service/SatisfactionAggregationCharacterisationTest.php::testAClientWithSixResponsesGetsTheWholePanel (phpunit): the aggregate behind the panel holds the NPS, average rating, count 6, trend and at most three verbatims; run green locally, mutation-checked.
 
 - GIVEN a client with 6 survey responses across two contactmomenten
 - WHEN a user opens the client in customer 360
 - THEN the satisfaction panel MUST show the client-level NPS, average rating, response count of 6, a trend indicator, and up to 3 recent verbatims
 
 #### Scenario: Empty state without responses
+@e2e exclude covered by tests/Unit/Service/DetractorFollowUpServiceTest.php::testAClientWithNoResponsesGetsAnEmptyState (phpunit)
 
 - GIVEN a client with no linked survey responses
 - WHEN the client view is opened

@@ -28,6 +28,8 @@ use RuntimeException;
  * to a readable 503 when the engine is absent.
  *
  * @covers \OCA\Pipelinq\Controller\MetricsController
+ * @uses   \OCA\Pipelinq\Middleware\Support\ApiPathAliases
+ * @uses   \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
  */
 class MetricsControllerTest extends TestCase {
 
@@ -81,7 +83,7 @@ class MetricsControllerTest extends TestCase {
 			 * @return string The rendered metrics.
 			 */
 			public function render(array $manifest): string {
-				return '# HELP up 1' . "\n" . 'up{app="' . $manifest['app'] . '"} 1' . "\n";
+				return '# HELP up 1' . "\n" . '# TYPE up gauge' . "\n" . 'up{app="' . $manifest['app'] . '"} 1' . "\n";
 			}
 		};
 		$response = $this->controller([
@@ -90,7 +92,7 @@ class MetricsControllerTest extends TestCase {
 		])->index();
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame('# HELP up 1' . "\n" . 'up{app="pipelinq"} 1' . "\n", $response->render());
+		$this->assertSame('# HELP up 1' . "\n" . '# TYPE up gauge' . "\n" . 'up{app="pipelinq"} 1' . "\n", $response->render());
 		$this->assertSame('text/plain; version=0.0.4; charset=utf-8', $this->headerOf($response, 'Content-Type'));
 	}//end testMetricsAreRendered()
 
@@ -108,6 +110,31 @@ class MetricsControllerTest extends TestCase {
 		$this->assertStringContainsString('metrics unavailable', $response->render());
 		$this->assertSame('text/plain; version=0.0.4; charset=utf-8', $this->headerOf($response, 'Content-Type'));
 	}//end testMissingEngineDegradesTo503()
+
+	/**
+	 * The endpoint carries no PublicPage or NoAdminRequired marker, so Nextcloud's
+	 * framework refuses anyone but an admin (401 anonymous, 403 a regular user)
+	 * before the method runs, and no metric reaches them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-prometheus-metrics-endpoint
+	 */
+	public function testOnlyAdminsMayScrape(): void {
+		$method = new \ReflectionMethod(MetricsController::class, 'index');
+		$names = array_map(static fn (\ReflectionAttribute $a): string => $a->getName(), $method->getAttributes());
+
+		$this->assertNotContains(\OCP\AppFramework\Http\Attribute\PublicPage::class, $names);
+		$this->assertNotContains(\OCP\AppFramework\Http\Attribute\NoAdminRequired::class, $names);
+		$this->assertStringNotContainsString('@PublicPage', (string) $method->getDocComment());
+		$this->assertStringNotContainsString('@NoAdminRequired', (string) $method->getDocComment());
+
+		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$this->assertContains(
+			['name' => 'metrics#index', 'url' => '/api/metrics', 'verb' => 'GET'],
+			$routes['routes']
+		);
+	}//end testOnlyAdminsMayScrape()
 
 	/**
 	 * Read one header a response set, without the server container getHeaders() needs.

@@ -74,6 +74,39 @@ describe('ProductRevenue mounted', () => {
 		expect(wrapper.vm.loading).toBe(false)
 	})
 
+	it('says there is no product data yet when no lead has a line item, and shows no error', async () => {
+		const fetchObject = vi.fn()
+		store.value = { objectTypeRegistry: registry, fetchObject }
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => ({ ok: true, json: async () => ({ results: [] }) })),
+		)
+
+		const wrapper = mount(ProductRevenue, {
+			global: { mocks: { t: (_app, text) => text } },
+		})
+		await flushPromises()
+
+		expect(wrapper.find('.chart-empty').text()).toBe('No product data yet')
+		expect(wrapper.find('.product-revenue__list').exists()).toBe(false)
+		expect(wrapper.text()).not.toMatch(/error|failed/i)
+		expect(fetchObject).not.toHaveBeenCalled()
+	})
+
+	it('says there is no product data yet, without a request, when the line item schemas are not configured', async () => {
+		store.value = { objectTypeRegistry: {}, fetchObject: vi.fn() }
+		const fetch = vi.fn()
+		vi.stubGlobal('fetch', fetch)
+
+		const wrapper = mount(ProductRevenue, {
+			global: { mocks: { t: (_app, text) => text } },
+		})
+		await flushPromises()
+
+		expect(fetch).not.toHaveBeenCalled()
+		expect(wrapper.find('.chart-empty').text()).toBe('No product data yet')
+	})
+
 	it('prints an amount in the locale currency format', () => {
 		expect(ProductRevenue.methods.formatCurrency(1234.5)).toBe(
 			formatCurrency(1234.5),

@@ -7,8 +7,6 @@
  * The small confirm and picker dialogs, mounted: the title and message each
  * renders, which event each button emits (and with what), the closing
  * event, and the picker state (current option, changed assignee).
- *
- * @spec openspec/specs/fe-dialogs/spec.md
  */
 
 import { config, mount } from '@vue/test-utils'
@@ -181,6 +179,21 @@ describe('DeletePipelineDialog', () => {
 				props: { pipeline: { title: 'E', stages: [] } },
 			}).findAll('.delete-warning'),
 		).toHaveLength(0)
+	})
+})
+
+describe('DeletePipelineDialog actions', () => {
+	it('confirms or cancels, and closing counts as cancel', async () => {
+		const wrapper = mount(dialogs.DeletePipelineDialog, {
+			props: { pipeline: { title: 'Sales' } },
+		})
+		const b = buttons(wrapper)
+		expect(b.get('Delete').attributes('data-variant')).toBe('error')
+		await b.get('Delete').trigger('click')
+		await b.get('Cancel').trigger('click')
+		closeDialog(wrapper)
+		expect(wrapper.emitted('confirm')).toHaveLength(1)
+		expect(wrapper.emitted('cancel')).toHaveLength(2)
 	})
 })
 

@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
  * (product-catalog-quoting, Recall quote for editing).
  *
  * @covers \OCA\Pipelinq\Listener\QuoteRecallListener
+ * @uses   \OCA\Pipelinq\Listener\ObjectSave
  */
 class QuoteRecallListenerTest extends TestCase {
 

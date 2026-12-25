@@ -272,6 +272,21 @@ describe('the panel helpers', () => {
 		expect(callerOf(null)).toBeNull()
 	})
 
+	it('opens a matched contact on its contact page and keeps its type beside a resolved name', () => {
+		const contact = {
+			...SANNE,
+			callerName: 'S. de Vries',
+			inPipelinq: [{ type: 'contact', id: 'ct-1', name: '', openTickets: [] }],
+		}
+		expect(callerOf(contact)).toEqual({
+			name: 'S. de Vries',
+			type: 'contact',
+			to: { name: 'ContactDetail', params: { id: 'ct-1' } },
+			several: false,
+		})
+		expect(callerOf({ ...contact, callerName: '' })).toBeNull()
+	})
+
 	it('drops items that cannot be shown and links elsewhere only where the row lives', () => {
 		expect(
 			panelItems({
@@ -282,6 +297,34 @@ describe('the panel helpers', () => {
 		).toEqual([])
 		expect(elsewhereUrl({ app: 'dossiq', id: 'r1' })).toBe('')
 		expect(panelItems(null)).toEqual([])
+	})
+
+	it('keeps a resolved name without a record when no single record matches', () => {
+		const none = { callerName: 'S. de Vries' }
+		const expected = { name: 'S. de Vries', type: '', to: null, several: false }
+		expect(callerOf(none)).toEqual(expected)
+		expect(callerOf({ ...none, inPipelinq: [] })).toEqual(expected)
+		expect(
+			callerOf({
+				...none,
+				inPipelinq: [
+					{ type: 'client', id: 'a', name: 'A' },
+					{ type: 'contact', id: 'b', name: 'B' },
+				],
+			}),
+		).toEqual(expected)
+	})
+
+	it('needs a register, a schema and an id for the OpenRegister link', () => {
+		const full = { register: 'r', schema: 's', id: 'i' }
+		expect(elsewhereUrl(full)).toContain('/apps/openregister/objects/r/s/i')
+		expect(elsewhereUrl({ ...full, url: ['/apps/x/y'] })).toContain(
+			'/apps/openregister/objects/r/s/i',
+		)
+		for (const key of ['register', 'schema', 'id']) {
+			expect(elsewhereUrl({ ...full, [key]: '' })).toBe('')
+		}
+		expect(elsewhereUrl(null)).toBe('')
 	})
 
 	it("opens the owning app's own page for a match elsewhere when OpenRegister answered one", () => {

@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-and-lifecycle-enterprise
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-enterprise
  */
 
 declare(strict_types=1);
@@ -34,6 +34,7 @@ use RuntimeException;
  * A quote made from a lead takes over the lead's product lines on request.
  *
  * @covers \OCA\Pipelinq\Service\Quote\QuoteLeadLines
+ * @uses   \OCA\Pipelinq\Service\Quote\QuoteRefusedException
  */
 final class QuoteLeadLinesTest extends TestCase {
 	/**
@@ -122,6 +123,27 @@ final class QuoteLeadLinesTest extends TestCase {
 		$free = QuoteLeadLines::quoteLine(line: ['quantity' => 1, 'unitPrice' => 0, 'discount' => 10, 'discountType' => 'amount'], quoteId: 'q', sortOrder: 1);
 		$this->assertSame(0.0, $free['discount']);
 	}//end testAFlatDiscountBecomesAPercentage()
+
+	/**
+	 * An expanded product gives its id or uuid; a product of another shape and
+	 * empty texts are left out.
+	 *
+	 * @return void
+	 */
+	public function testAnExpandedProductAndEmptyTextsAreRead(): void {
+		$byId = QuoteLeadLines::quoteLine(line: ['product' => ['id' => 'p-1', 'uuid' => 'u-1'], 'name' => '', 'notes' => ''], quoteId: 'q', sortOrder: 1);
+		$this->assertSame(['catalogue', 'p-1'], [$byId['kind'], $byId['product']]);
+		$this->assertArrayNotHasKey('name', $byId);
+		$this->assertSame('Product', $byId['description']);
+
+		$byUuid = QuoteLeadLines::quoteLine(line: ['product' => ['uuid' => 'u-1']], quoteId: 'q', sortOrder: 1);
+		$this->assertSame('u-1', $byUuid['product']);
+
+		$odd = QuoteLeadLines::quoteLine(line: ['product' => 42, 'variantSku' => 'SKU-1'], quoteId: 'q', sortOrder: 1);
+		$this->assertSame('own', $odd['kind']);
+		$this->assertArrayNotHasKey('product', $odd);
+		$this->assertSame('SKU-1', $odd['variantSku']);
+	}//end testAnExpandedProductAndEmptyTextsAreRead()
 
 	/**
 	 * A discount above 100 percent is capped, and missing numbers fall back to one item at no price.

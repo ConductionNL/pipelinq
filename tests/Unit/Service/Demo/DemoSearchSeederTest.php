@@ -69,4 +69,76 @@ class DemoSearchSeederTest extends TestCase {
 		$this->assertSame(['rows' => 0, 'targets' => 0], $seeder->remove(search: []));
 		$this->assertSame(['rows' => 0, 'targets' => 0], $seeder->remove(search: ['property' => 'sc-domain:x.nl', 'source' => '']));
 	}//end testRemoveWithoutPropertyOrSourceRemovesNothing()
+
+	/**
+	 * A seeder over a store that holds the given rows and targets and records its saves.
+	 *
+	 * @param array<int, array<string, mixed>> $rows    The demo rows already stored.
+	 * @param array<int, array<string, mixed>> $targets The targets already stored.
+	 * @param array<int, array<string, mixed>> $saved   Filled with every saved payload.
+	 *
+	 * @return DemoSearchSeeder
+	 */
+	private function seederOver(array $rows, array $targets, array &$saved): DemoSearchSeeder {
+		$store = $this->createMock(ListObjectStore::class);
+		$store->method('schemaSlug')->willReturnCallback(
+			static fn (string $key, string $default): string => $default
+		);
+		$store->method('findAll')->willReturnCallback(
+			static fn (string $schemaSlug, array $filters = []): array => ($filters === [] ? $targets : $rows)
+		);
+		$store->method('save')->willReturnCallback(
+			static function (string $schemaSlug, array $payload) use (&$saved): array {
+				$saved[] = $payload;
+				return $payload;
+			}
+		);
+		$values = $this->createMock(DemoSeedValues::class);
+		$values->method('resolvePlaceholders')->willReturnArgument(0);
+
+		return new DemoSearchSeeder(store: $store, values: $values);
+	}//end seederOver()
+
+	/**
+	 * Rows and targets are written, and the click rate is derived.
+	 *
+	 * @return void
+	 */
+	public function testSeedWritesRowsAndTargets(): void {
+		$saved  = [];
+		$seeder = $this->seederOver(rows: [], targets: [], saved: $saved);
+		$search = [
+			'property' => 'sc-domain:x.nl',
+			'source'   => 'demo',
+			'rows'     => [['query' => 'crm', 'clicks' => 5, 'impressions' => 100]],
+			'targets'  => [['data' => ['notes' => 'demo target']]],
+		];
+
+		$counts = $seeder->seed(search: $search);
+
+		$this->assertSame(['rows' => 1, 'targets' => 1, 'skipped' => 0], $counts);
+		$this->assertSame(0.05, $saved[0]['ctr']);
+		$this->assertSame('sc-domain:x.nl', $saved[1]['property']);
+	}//end testSeedWritesRowsAndTargets()
+
+	/**
+	 * Stored demo rows and a stored target note are skipped, not written twice.
+	 *
+	 * @return void
+	 */
+	public function testSeedSkipsWhatIsAlreadyThere(): void {
+		$saved  = [];
+		$seeder = $this->seederOver(rows: [['query' => 'old']], targets: [['notes' => 'demo target']], saved: $saved);
+		$search = [
+			'property' => 'sc-domain:x.nl',
+			'source'   => 'demo',
+			'rows'     => [['query' => 'crm']],
+			'targets'  => [['data' => ['notes' => 'demo target']]],
+		];
+
+		$counts = $seeder->seed(search: $search);
+
+		$this->assertSame(['rows' => 0, 'targets' => 0, 'skipped' => 2], $counts);
+		$this->assertSame([], $saved);
+	}//end testSeedSkipsWhatIsAlreadyThere()
 }//end class

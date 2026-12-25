@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/ConductionNL/pipelinq/releases"><img src="https://img.shields.io/github/v/release/ConductionNL/pipelinq" alt="Latest release"></a>
   <a href="https://github.com/ConductionNL/pipelinq/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-EUPL--1.2-blue" alt="License"></a>
-  <a href="https://github.com/ConductionNL/pipelinq/actions"><img src="https://img.shields.io/github/actions/workflow/status/ConductionNL/pipelinq/code-quality.yml?label=quality" alt="Code quality"></a>
+  <a href="https://github.com/ConductionNL/pipelinq/actions"><img src="https://img.shields.io/github/actions/workflow/status/ConductionNL/pipelinq/ci.yml?label=quality" alt="CI"></a>
   <a href="https://pipelinq.conduction.nl"><img src="https://img.shields.io/badge/docs-pipelinq.conduction.nl-green" alt="Documentation"></a>
 </p>
 
@@ -229,7 +229,7 @@ npm run stylelint       # CSS linting
 
 The strict gate suite (PHPCS, PHPMD, Psalm, PHPStan, PHPUnit) runs on **every
 pull request** through the shared `ConductionNL/.github` quality workflow, and a
-**weekly cron** (`code-quality.yml`, Mondays 06:00 UTC) re-runs it against
+**weekly cron** (`ci.yml`, a fixed weekly slot) re-runs it against
 `development` to catch drift between PRs.
 
 The one-off legacy quality cleanup (PHPCS/PHPMD/PHPStan burn-down split out of

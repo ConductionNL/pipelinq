@@ -326,3 +326,31 @@ describe('PosTransactionForm customer', () => {
 		expect(ctx.history).toEqual([])
 	})
 })
+
+describe('PosTransactionForm on-account checkout', () => {
+	const allowed = (tenderType, selectedCustomer) =>
+		form.computed.checkoutAllowed.call({
+			transaction: { tenderType },
+			selectedCustomer,
+		})
+
+	it('blocks the checkout of an on-account sale until a customer is selected', () => {
+		expect(allowed('onAccount', null)).toBe(false)
+		expect(allowed('onAccount', { id: 'p-1' })).toBe(true)
+	})
+
+	it('lets every other tender through without a customer', () => {
+		expect(allowed('cash', null)).toBe(true)
+		expect(allowed('card', null)).toBe(true)
+	})
+
+	it('names the missing customer only while the checkout is blocked', () => {
+		const error = (checkoutAllowed) =>
+			form.computed.onAccountError.call({ checkoutAllowed })
+
+		expect(error(false)).toBe(
+			'Customer is required for on-account transactions.',
+		)
+		expect(error(true)).toBe('')
+	})
+})

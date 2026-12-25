@@ -142,32 +142,7 @@ class QuestionAnsweredNotice implements QuestionAnsweredNoticeInterface {
 		}
 
 		try {
-			$l10n = $this->l10nFactory->get(AppIdentity::APP_ID, self::LANGUAGE);
-			$link = $this->urlGenerator->getAbsoluteURL(self::SITE)
-				.'#open='.AppIdentity::APP_ID.'/'.self::COLLECTION.'/'.rawurlencode($ticketId);
-
-			$message = [
-				'subjectRef' => $subjectRef,
-				'subject' => $l10n->t('Your question has been answered'),
-				'body' => $l10n->t('There is an answer to your question "%1$s".', [(string)($ticket['title'] ?? '')])
-					."\n\n".$l10n->t('Read the answer here: %1$s', [$link]),
-				'read' => false,
-				'receivedAt' => gmdate('c'),
-				'ruleKey' => PortalContributionInterface::RULE_QUESTION_ANSWERED,
-				'recordLink' => ['app' => AppIdentity::APP_ID, 'collection' => self::COLLECTION, 'id' => $ticketId],
-			];
-
-			$this->objectService->runAsSystem(
-				fn (): mixed => $this->objectService->saveObject(
-					object: $message,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(
-							register: self::PORTAL_MESSAGE_REGISTER,
-							schema: self::PORTAL_MESSAGE_SCHEMA
-						)),
-					_rbac: false,
-					_multitenancy: false
-				)
-			);
+			$this->write(message: $this->messageFor(ticket: $ticket, ids: ['subject' => $subjectRef, 'ticket' => $ticketId]));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'QuestionAnsweredNotice: the resident could not be told their question was answered',
@@ -178,4 +153,48 @@ class QuestionAnsweredNotice implements QuestionAnsweredNoticeInterface {
 
 		return true;
 	}//end tell()
+
+	/**
+	 * The portal message that says the question was answered.
+	 *
+	 * @param array<string, mixed>  $ticket The question, as saved.
+	 * @param array<string, string> $ids    The portal subject reference and the ticket uuid.
+	 *
+	 * @return array<string, mixed> The message.
+	 */
+	private function messageFor(array $ticket, array $ids): array {
+		$l10n = $this->l10nFactory->get(AppIdentity::APP_ID, self::LANGUAGE);
+		$link = $this->urlGenerator->getAbsoluteURL(self::SITE)
+			.'#open='.AppIdentity::APP_ID.'/'.self::COLLECTION.'/'.rawurlencode($ids['ticket']);
+
+		return [
+			'subjectRef' => $ids['subject'],
+			'subject' => $l10n->t('Your question has been answered'),
+			'body' => $l10n->t('There is an answer to your question "%1$s".', [(string)($ticket['title'] ?? '')])
+				."\n\n".$l10n->t('Read the answer here: %1$s', [$link]),
+			'read' => false,
+			'receivedAt' => gmdate('c'),
+			'ruleKey' => PortalContributionInterface::RULE_QUESTION_ANSWERED,
+			'recordLink' => ['app' => AppIdentity::APP_ID, 'collection' => self::COLLECTION, 'id' => $ids['ticket']],
+		];
+	}//end messageFor()
+
+	/**
+	 * Save the message as the system, without the caller's rights.
+	 *
+	 * @param array<string, mixed> $message The message.
+	 *
+	 * @return void
+	 */
+	private function write(array $message): void {
+		$target = new ObjectFindTarget(register: self::PORTAL_MESSAGE_REGISTER, schema: self::PORTAL_MESSAGE_SCHEMA);
+		$this->objectService->runAsSystem(
+			fn (): mixed => $this->objectService->saveObject(
+				object: $message,
+				options: new ObjectSaveOptions(target: $target),
+				_rbac: false,
+				_multitenancy: false
+			)
+		);
+	}//end write()
 }//end class

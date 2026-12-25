@@ -101,6 +101,39 @@ class BusinessHoursCalculatorTest extends TestCase {
 	}//end testBusinessHoursWeekendRollover()
 
 	/**
+	 * A tenant closure from 24 December to 1 January skips every day in it: a deadline that would
+	 * fall on 28 December lands on the first business day after 1 January.
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#scenario-tenant-custom-holiday-override
+	 *
+	 * @return void
+	 */
+	public function testATenantClosureShiftsTheDeadlinePastItsLastDay(): void {
+		$closure = [];
+		foreach (['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01'] as $date) {
+			$closure[] = ['date' => $date, 'name' => 'bedrijfssluiting kerst'];
+		}
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($key === 'sla_tenant_holiday_overrides' ? (string)json_encode(['*' => $closure]) : $default)
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$holidays = new HolidayCalendarService($appConfig, $logger);
+		$calc = new BusinessHoursCalculator($holidays, $appConfig, $logger);
+
+		// Wednesday 23 December, 16:00: one business hour is left, three more are owed.
+		$end = $calc->addDuration(
+			BusinessHoursCalculator::CALENDAR_BUSINESS,
+			new DateTimeImmutable('2026-12-23T16:00:00Z'),
+			new DateInterval('PT4H'),
+			'nl-feestdagen-rijksoverheid'
+		);
+
+		$this->assertSame('2027-01-04 12:00', $end->format('Y-m-d H:i'), 'the 28th is skipped; the next business day after 1 January is Monday the 4th');
+	}//end testATenantClosureShiftsTheDeadlinePastItsLastDay()
+
+	/**
 	 * Business-hours add inside the same working day stays put.
 	 *
 	 * @return void
@@ -228,4 +261,28 @@ class BusinessHoursCalculatorTest extends TestCase {
 			$end->format(DateTimeImmutable::ATOM)
 		);
 	}//end testACalendarWithNoOpenDayStopsAtItsBound()
+	/**
+	 * Scenario "24x7 calendar ignores holidays and business hours": P1D from
+	 * 2026-04-26 18:00 ends exactly one day later, Koningsdag notwithstanding.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
+	 */
+	public function test24x7IgnoresHolidaysAndTheWorkingWindow(): void {
+		$holidays = $this->createMock(HolidayCalendarService::class);
+		$holidays->method('isHoliday')->willReturnCallback(
+			static fn (string $cal, $date): bool => $date->format('Y-m-d') === '2026-04-27'
+		);
+		$calc = new BusinessHoursCalculator($holidays, $this->appConfig, $this->createMock(LoggerInterface::class));
+
+		$end = $calc->addDuration(
+			BusinessHoursCalculator::CALENDAR_24X7,
+			new DateTimeImmutable('2026-04-26T18:00:00Z'),
+			new DateInterval('P1D'),
+			'nl-feestdagen-rijksoverheid'
+		);
+
+		$this->assertSame('2026-04-27T18:00:00+00:00', $end->format(DateTimeImmutable::ATOM));
+	}//end test24x7IgnoresHolidaysAndTheWorkingWindow()
 }//end class

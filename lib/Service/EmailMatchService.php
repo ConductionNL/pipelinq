@@ -804,21 +804,8 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 * @return array<int,string>
 	 */
 	private function sanitiseAddresses(mixed $items): array {
-		if (is_string($items) === true) {
-			$split = preg_split('/[\\s,]+/', $items);
-			if ($split === false) {
-				$split = [];
-			}
-
-			$items = $split;
-		}
-
-		if (is_array($items) === false) {
-			return [];
-		}
-
 		$out = [];
-		foreach ($items as $entry) {
+		foreach ($this->addressItems(items: $items) as $entry) {
 			if (is_string($entry) === false) {
 				continue;
 			}
@@ -831,6 +818,30 @@ class EmailMatchService implements EmailMatchServiceInterface {
 
 		return array_values(array_unique($out));
 	}//end sanitiseAddresses()
+
+	/**
+	 * The raw excluded-address items: a string split on whitespace and commas, an array as is, else none.
+	 *
+	 * @param mixed $items Raw input.
+	 *
+	 * @return array<int|string, mixed> The items.
+	 */
+	private function addressItems(mixed $items): array {
+		if (is_string($items) === true) {
+			$split = preg_split('/[\\s,]+/', $items);
+			if ($split === false) {
+				return [];
+			}
+
+			return $split;
+		}
+
+		if (is_array($items) === false) {
+			return [];
+		}
+
+		return $items;
+	}//end addressItems()
 
 	/**
 	 * Return the excluded-addresses list for a user.

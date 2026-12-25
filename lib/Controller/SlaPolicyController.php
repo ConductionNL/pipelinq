@@ -31,9 +31,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Sla\SlaPolicyChange;
@@ -46,7 +43,6 @@ use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Admin-only controller for SLA policy CRUD with justification gate.
@@ -58,6 +54,7 @@ use Throwable;
  * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-attainment-reporting
  */
 class SlaPolicyController extends Controller {
+	use \OCA\Pipelinq\Service\Support\SlaPolicyStore;
 	/**
 	 * Constructor.
 	 *
@@ -103,22 +100,7 @@ class SlaPolicyController extends Controller {
 			return new JSONResponse(['error' => 'slaRegisterNotConfigured'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		try {
-			$change = new SlaPolicyChange(payload: $payload, register: $register, schema: $schema);
-			$objectService = $this->container->get(ObjectService::class);
-			$saved = $objectService->saveObject(
-				object: $this->withHistory(change: $change, before: []),
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
-			);
-			$this->auditLog(change: $change, existing: null);
-			return new JSONResponse($this->serialise(saved: $saved));
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'SlaPolicyController: create failed',
-				['error' => $e->getMessage()]
-			);
-			return new JSONResponse(['error' => 'saveFailed'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
+		return $this->createPolicy(payload: $payload, register: $register, schema: $schema);
 	}//end create()
 
 	/**
@@ -166,151 +148,4 @@ class SlaPolicyController extends Controller {
 		return [$register, $schema];
 	}//end policyTarget()
 
-	/**
-	 * Save the policy under its id, audit the change and answer with the saved policy.
-	 *
-	 * @param SlaPolicyChange $change The update, with its policy id.
-	 *
-	 * @return JSONResponse The saved policy, or a saveFailed error.
-	 */
-	private function savePolicy(SlaPolicyChange $change): JSONResponse {
-		try {
-			$objectService = $this->container->get(ObjectService::class);
-			$existing = $this->findExistingPolicy(objectService: $objectService, change: $change);
-
-			$saved = $objectService->saveObject(
-				object: $this->withHistory(change: $change, before: ($this->policyData(existing: $existing) ?? [])),
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $change->register, schema: $change->schema), uuid: $change->id)
-			);
-			$this->auditLog(change: $change, existing: $existing);
-			return new JSONResponse($this->serialise(saved: $saved));
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'SlaPolicyController: update failed',
-				['error' => $e->getMessage(), 'id' => $change->id]
-			);
-			return new JSONResponse(['error' => 'saveFailed'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}//end try
-	}//end savePolicy()
-
-	/**
-	 * The existing policy, or null (logged at debug) when it does not exist yet.
-	 *
-	 * @param ObjectService   $objectService The OpenRegister ObjectService.
-	 * @param SlaPolicyChange $change        The update, with its policy id.
-	 *
-	 * @return mixed The existing policy, or null.
-	 */
-	private function findExistingPolicy(ObjectService $objectService, SlaPolicyChange $change) {
-		$existing = null;
-		try {
-			$existing = $objectService->find(
-				id: $change->id,
-				options: new ObjectFindOptions(register: $change->register, schema: $change->schema)
-			);
-		} catch (Throwable $e) {
-			$this->logger->debug(
-				'SlaPolicyController: existing policy not found, treating as create',
-				['id' => $change->id]
-			);
-		}
-
-		return $existing;
-	}//end findExistingPolicy()
-
-	/**
-	 * Record a policy change with actor + timestamp + diff.
-	 *
-	 * Implementation detail: writes a `slaBreachEvent`-style audit row?
-	 * — no, we use the engine's existing logging channel (PSR logger) to
-	 * keep the audit visible without introducing a second schema.
-	 *
-	 * @param SlaPolicyChange $change   The change: operation, submitted payload and justification.
-	 * @param mixed           $existing Previous object (or null).
-	 *
-	 * @return void
-	 */
-	private function auditLog(SlaPolicyChange $change, $existing): void {
-		$actor = $this->userSession->getUser();
-		$actorId = 'system';
-		if ($actor !== null) {
-			$actorId = $actor->getUID();
-		}
-
-		$context = $change->auditContext(actorId: $actorId, before: $this->policyData(existing: $existing));
-		$this->logger->info('SlaPolicyController: policy audited', $context);
-	}//end auditLog()
-
-	/**
-	 * The stored policy's data, or null when there is none.
-	 *
-	 * @param mixed $existing The stored policy object (or null).
-	 *
-	 * @return array<string, mixed>|null The policy data.
-	 */
-	private function policyData($existing): array|null {
-		if ($existing === null) {
-			return null;
-		}
-
-		$before = (array)$existing;
-		if (method_exists($existing, 'getObject') === true) {
-			$before = (array)$existing->getObject();
-		}
-
-		return $before;
-	}//end policyData()
-
-	/**
-	 * The policy to store: the submitted one with its history plus one entry
-	 * for this save, by the signed-in user (or `system`).
-	 *
-	 * @param SlaPolicyChange      $change The change.
-	 * @param array<string, mixed> $before The stored policy, or [] for a new one.
-	 *
-	 * @return array<string, mixed> The policy to save.
-	 *
-	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-a-policy-keeps-the-history-of-its-changes
-	 */
-	private function withHistory(SlaPolicyChange $change, array $before): array {
-		$actor = $this->userSession->getUser();
-		if ($actor === null) {
-			return $change->withHistory(before: $before, actorId: 'system', actorName: 'system');
-		}
-
-		return $change->withHistory(before: $before, actorId: $actor->getUID(), actorName: $actor->getDisplayName());
-	}//end withHistory()
-
-	/**
-	 * Normalise an OR result to an array for JSON serialisation.
-	 *
-	 * @param mixed $saved Raw OR result.
-	 *
-	 * @return array<string, mixed> Serialised object.
-	 */
-	private function serialise($saved): array {
-		if (is_array($saved) === true) {
-			return $saved;
-		}
-
-		if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
-			$json = $saved->jsonSerialize();
-			if (is_array($json) === true) {
-				return $json;
-			}
-
-			return [];
-		}
-
-		if (is_object($saved) === true && method_exists($saved, 'getObject') === true) {
-			$data = $saved->getObject();
-			if (method_exists($saved, 'getUuid') === true) {
-				$data['id'] = $data['id'] ?? (string)$saved->getUuid();
-			}
-
-			return $data;
-		}
-
-		return [];
-	}//end serialise()
 }//end class

@@ -278,6 +278,49 @@ class ContactSyncControllerTest extends TestCase {
 	}//end testImportRejectsAMissingUid()
 
 	/**
+	 * Importing several contacts is one API call per contact: each call hands
+	 * exactly one uid to the service, in the order the user picked them.
+	 *
+	 * @spec openspec/specs/contacts-sync/spec.md
+	 *
+	 * @return void
+	 */
+	public function testEachImportCallHandsExactlyOneContactToTheService(): void {
+		$uids = ['nc-uid-1', 'nc-uid-2'];
+		$this->request->method('getParam')->willReturnCallback(
+			function (string $key, $default = null) use (&$uids) {
+				if ($key === 'uid') {
+					return $uids[0];
+				}
+
+				if ($key === 'addressBookKey') {
+					return 'book-1';
+				}
+
+				return $default;
+			}
+		);
+
+		$imported = [];
+		$this->syncService->expects($this->exactly(count: 2))
+			->method('importContact')
+			->willReturnCallback(
+				function (string $uid) use (&$imported) {
+					$imported[] = $uid;
+					return ['id' => 'obj-'.$uid, 'contactsUid' => $uid];
+				}
+			);
+
+		$first = $this->controller->import();
+		array_shift($uids);
+		$second = $this->controller->import();
+
+		$this->assertSame(expected: ['nc-uid-1', 'nc-uid-2'], actual: $imported);
+		$this->assertSame(expected: 'obj-nc-uid-1', actual: $first->getData()['object']['id']);
+		$this->assertSame(expected: 'obj-nc-uid-2', actual: $second->getData()['object']['id']);
+	}//end testEachImportCallHandsExactlyOneContactToTheService()
+
+	/**
 	 * A successful import is 200 with `{success, object}` and forwards the
 	 * four request parameters unchanged.
 	 *

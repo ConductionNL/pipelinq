@@ -22,19 +22,14 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/client-request-agreement/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
  */
 
 declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Sla\SlaTerm;
-use OCP\EventDispatcher\Event;
-use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use Override;
 
@@ -42,14 +37,13 @@ use Override;
  * Writes `agreement` on every ticket save, in memory before the save (like
  * TicketHandlerNameListener), from the ticket's `slaStatus`: the target that
  * answers the customer (resolution, then first response, then
- * acknowledgement), as {kind, duration, progress, paused, state}. Without a
- * policy or a dated target it writes an empty array.
+ * acknowledgement), as {kind, duration, progress, paused, state}, plus dueAt
+ * (the ticket's slaDeadline, the moment the answer is due) when the ticket
+ * has one. Without a policy or a dated target it writes an empty array.
  *
- * @template-implements IEventListener<Event>
- *
- * @spec openspec/changes/client-request-agreement/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
  */
-class TicketAgreementListener implements IEventListener {
+class TicketAgreementListener extends TicketSaveListener {
 
 	/**
 	 * The ticket property that holds the agreement summary.
@@ -76,42 +70,21 @@ class TicketAgreementListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Handle a ticket that is about to be created or updated.
-	 *
-	 * @param Event $event The event.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/client-request-agreement/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
-	 */
-	#[Override]
-	public function handle(Event $event): void {
-		if ($event instanceof ObjectCreatingEvent) {
-			$this->record(event: $event, entity: $event->getObject());
-			return;
-		}
-
-		if ($event instanceof ObjectUpdatingEvent) {
-			$this->record(event: $event, entity: $event->getNewObject());
-		}
-	}//end handle()
-
-	/**
 	 * Set `agreement` when it differs from what the ticket holds.
 	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The event.
-	 * @param mixed                                   $entity The object entity being saved.
+	 * @param ObjectSave $save The ticket being saved.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
 	 */
-	private function record(ObjectCreatingEvent|ObjectUpdatingEvent $event, $entity): void {
-		$ticketSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
-		if ($ticketSchema === '' || (string)$entity->getSchema() !== $ticketSchema) {
-			return;
-		}
-
-		$ticket  = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
-		$summary = self::summaryOf(slaStatus: ($ticket['slaStatus'] ?? null));
+	#[Override]
+	protected function record(ObjectSave $save): void {
+		$ticket  = $save->object;
+		$summary = self::summaryOf(
+			slaStatus: ($ticket['slaStatus'] ?? null),
+			deadline: ($ticket['slaDeadline'] ?? null)
+		);
 		$stored  = [];
 		if (is_array($ticket[self::FIELD] ?? null) === true) {
 			$stored = $ticket[self::FIELD];
@@ -121,20 +94,20 @@ class TicketAgreementListener implements IEventListener {
 			return;
 		}
 
-		// Merge, never replace: another listener may already have modified the data.
-		$event->setModifiedData(array_merge((array)$event->getModifiedData(), [self::FIELD => $summary]));
+		$save->merge(fields: [self::FIELD => $summary]);
 	}//end record()
 
 	/**
 	 * The client-safe summary of an slaStatus envelope, or [] without a term.
 	 *
 	 * @param mixed $slaStatus The ticket's slaStatus.
+	 * @param mixed $deadline  The ticket's slaDeadline: a moment, no actor.
 	 *
-	 * @return array<string, mixed> {kind, duration, progress (0-100), paused, state}.
+	 * @return array<string, mixed> {kind, duration, progress (0-100), paused, state, dueAt when there is a deadline}.
 	 *
-	 * @spec openspec/changes/client-request-agreement/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
 	 */
-	public static function summaryOf(mixed $slaStatus): array {
+	public static function summaryOf(mixed $slaStatus, mixed $deadline = null): array {
 		if (is_array($slaStatus) === false || (string)($slaStatus['policyId'] ?? '') === '') {
 			return [];
 		}
@@ -150,13 +123,18 @@ class TicketAgreementListener implements IEventListener {
 			$state = 'on-track';
 		}
 
-		return [
+		$summary = [
 			'kind' => (string)($target['kind'] ?? ''),
 			'duration' => (string)($target['duration'] ?? ''),
 			'progress' => max(0, min(100, $progress)),
 			'paused' => (($slaStatus['pausedAt'] ?? null) !== null && (string)$slaStatus['pausedAt'] !== ''),
 			'state' => $state,
 		];
+		if (is_string($deadline) === true && trim($deadline) !== '') {
+			$summary['dueAt'] = trim($deadline);
+		}
+
+		return $summary;
 	}//end summaryOf()
 
 	/**
@@ -183,4 +161,16 @@ class TicketAgreementListener implements IEventListener {
 
 		return ($dated[0] ?? null);
 	}//end answerTarget()
+
+	/**
+	 * The app configuration that names the ticket schema.
+	 *
+	 * @return IAppConfig The app configuration.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
+	 */
+	#[Override]
+	protected function config(): IAppConfig {
+		return $this->appConfig;
+	}//end config()
 }//end class

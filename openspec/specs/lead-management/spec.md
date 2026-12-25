@@ -173,6 +173,7 @@ The system MUST enforce validation rules on lead properties to maintain data int
 - AND the field MUST be highlighted as invalid
 
 #### Scenario 9: Reject out-of-range probability
+@e2e exclude covered by LeadSchemaConstraintsTest::testProbabilityIsBoundedToAPercentage (phpunit): the lead schema OpenRegister receives declares probability as an integer with minimum 0 and maximum 100, which is the rule that refuses 150 on save.
 
 - GIVEN a user creating or editing a lead
 - WHEN they enter probability of 150
@@ -186,6 +187,7 @@ The system MUST enforce validation rules on lead properties to maintain data int
 - BUT the system MUST still allow saving (existing leads may legitimately have past dates after import)
 
 #### Scenario 11: Reject assignment to non-existent user
+@e2e exclude covered by LeadSchemaConstraintsTest::testAssigneeMustBeANextcloudUser (phpunit): the lead schema declares assignee as a string of format user, which OpenRegister validates against Nextcloud users on save.
 
 - GIVEN a user editing a lead
 - WHEN they attempt to assign the lead to user UID "nonexistent_user"
@@ -1018,13 +1020,14 @@ The system MUST support attaching products as line items to leads to detail the 
   - lineTotal: EUR 500
 
 #### Scenario: Calculate lead value from line items
+@e2e exclude covered by LeadProductLineScenariosTest::testALeadValueIsTheSumOfItsLineTotalsAndFollowsThemWhenNotTypedOver (phpunit) and leadPageBoard.spec.js 'explains the win chance in one line and draws the products as a plain table' (vitest): the two example lines total 4,500 and 1,000, the lead value becomes 5,500 on its own while it was not typed over, and the lead page lists the lines as a table.
 
 - GIVEN a lead with line items:
   - Cloud Server License: qty 10, unitPrice EUR 500, discount 10% -> lineTotal EUR 4,500
   - Setup Fee: qty 1, unitPrice EUR 1,000, discount 0% -> lineTotal EUR 1,000
 - WHEN the user saves the lead
-- THEN the system SHOULD offer to update the lead's `value` field to the sum of line totals (EUR 5,500)
-- AND if auto-sync is enabled, the `value` field MUST be automatically updated
+- THEN the lead's `value` field MUST become the sum of line totals (EUR 5,500) while it was not typed over by hand
+- AND a value typed by hand MUST stay, with the calculated value offered beside it
 - AND the lead detail MUST show both the individual line items and the total value
 
 #### Scenario: Remove product line item
@@ -1033,6 +1036,8 @@ The system MUST support attaching products as line items to leads to detail the 
 - WHEN the user removes one line item worth EUR 3,000
 - THEN the lead MUST update to show 2 line items totaling EUR 7,000
 - AND if value auto-sync is enabled, the lead's `value` MUST update to EUR 7,000
+
+@e2e exclude covered by LeadLineRemovalValueTest::testRemovingALineMovesAFollowingValueToTheRemainingTotal (phpunit): the two remaining lines total 7,000 and a value that follows the lines moves to it; a typed-over value stays (testRemovingALineLeavesATypedOverValueAlone).
 
 ---
 
@@ -1047,6 +1052,7 @@ The Leads list MUST have a sortable "Score" column showing the stored qualificat
 - **THEN** the leads appear in the order 85, 40, 10 and the labels read High, Medium, Low
 
 #### Scenario: Old lead without a score
+@e2e exclude covered by tests/vitest/leadScoreBadge.spec.js 'shows a dash for a lead saved before the score existed' (vitest): the Leads list's Score cell shows a dash and no badge button for a lead without a stored score
 
 
 - **GIVEN** a lead saved before the score existed has no stored score
@@ -1090,18 +1096,21 @@ created: the form, the API, flows and imports. A repair step SHALL place the
 stored leads that have no stage, with their creation time as entry time.
 
 #### Scenario: A website enquiry becomes a lead in the first stage
+@e2e exclude covered by LeadStageCreatingListenerTest::testEnquiryLeadIsPlacedInTheFirstOpenStage (phpunit): a lead created with a pipeline and no stage is given stage New, stageOrder 1 and stageEnteredAt.
 
 - GIVEN the default sales pipeline has the stages New, Contacted and Won
 - WHEN the enquiry flow creates a lead with that pipeline and no stage
 - THEN the lead is stored in stage New with stage order 1
 
 #### Scenario: Stored leads without a stage are repaired
+@e2e exclude covered by BackfillLeadRelationsTest::testPlacesAStagelessLeadInTheFirstOpenStage (phpunit): the repair step saves a stageless lead in stage New with its creation time as stageEnteredAt.
 
 - GIVEN a stored lead on the sales pipeline without a stage, created on 1 September
 - WHEN the administrator runs the maintenance repair
 - THEN the lead is in stage New, entered on 1 September
 
 #### Scenario: A lead keeps the stage it was given
+@e2e exclude covered by LeadStagePlacerTest::testExistingStageIsKeptAndItsOrderFilled (phpunit): a lead created in Contacted keeps it and only gets stageOrder 2.
 
 - GIVEN a new lead created in stage Contacted
 - WHEN it is saved
@@ -1129,12 +1138,14 @@ when nobody is signed in, with OpenRegister's access checks on. When no
 pipeline can be read, the step SHALL move nothing.
 
 #### Scenario: An open lead on a deleted pipeline
+@e2e exclude covered by LeadStagePlacerTest::testOpenLeadOnADeletedPipelineMovesToTheFirstOpenStage (phpunit): an open orphaned lead moves to the default pipeline's first open stage.
 
 - GIVEN an open lead on a pipeline that was deleted
 - WHEN the maintenance repair runs
 - THEN the lead is on the default pipeline in its first open stage
 
 #### Scenario: A won lead stays won
+@e2e exclude covered by LeadStagePlacerTest::testWonLeadOnADeletedPipelineMovesToTheWonStage (phpunit): a won orphaned lead moves to the default pipeline's Won stage.
 
 - GIVEN a won lead on a pipeline that was deleted
 - WHEN the maintenance repair runs
@@ -1233,11 +1244,13 @@ The lead page MUST show a Signalen card (board zuidwaard/PqLead) with what the a
 `GET /api/leads/{id}/related-summary` MUST answer `earlier`, which counts the client's other closed deals and says how they ended ("2 earlier deals, both won"), and `hours`, the hours written on the lead. Each MUST be empty when there is nothing to say. Only a caller who may read the lead MUST get an answer. The lead page's Related card MUST start with "Prospect data from the KVK", the earlier deals and the hours, above the related objects.
 
 #### Scenario: A client with earlier deals
+@e2e exclude covered by LeadRelatedSummaryTest::testNamesEarlierDealsAndHours (phpunit) and leadPageBoard.spec.js "starts the Related card with the board's three link rows, keeping the related objects" (vitest): two other won deals and 14.5 written hours answer '2 earlier deals, both won' and the hours, and the Related card lists the KVK row, the {earlier} row and the hours row in that order.
 - GIVEN a lead whose client has two other closed deals, both won, and 6 hours written on the lead
 - WHEN a user who may read the lead opens its page
 - THEN the Related card starts with "Prospect data from the KVK", then "2 earlier deals, both won" and the 6 hours, above the related objects
 
 #### Scenario: Nothing to say, or no access
+@e2e exclude covered by LeadRelatedSummaryNothingToSayTest::testNoEarlierDealsAndNoHoursAnswerEmptyFields (phpunit): the endpoint answers empty earlier and hours; testACallerWhoMayNotReadTheLeadGetsNoAnswer in the same class asserts 403 for a non-reader.
 - GIVEN a lead whose client has no other closed deals and no hours written
 - WHEN `GET /api/leads/{id}/related-summary` is called by a user who may read the lead
 - THEN `earlier` and `hours` are empty

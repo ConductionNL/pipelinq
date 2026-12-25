@@ -314,6 +314,35 @@ describe('the create-form values of a proposal', () => {
 		})
 	})
 
+	it('keeps no contact-person note for a person, and no note for blank job title or KvK', () => {
+		expect(
+			createValues('client', captureForm({ name: 'Anna de Vries' })),
+		).toEqual({ type: 'person', name: 'Anna de Vries' })
+		expect(
+			createValues(
+				'client',
+				captureForm({
+					name: 'Anna',
+					organisation: 'Voorbeeld',
+					jobTitle: '   ',
+					kvkNumber: '  ',
+				}),
+			).notes,
+		).toBe('Contact person: Anna')
+	})
+
+	it('trims the name in the contact-person note and each note line alone', () => {
+		const notes = createValues(
+			'client',
+			captureForm({
+				name: '  Anna  ',
+				organisation: 'Voorbeeld',
+				jobTitle: ' CEO ',
+			}),
+		).notes
+		expect(notes).toBe('Contact person: Anna\nJob title: CEO')
+	})
+
 	it('fills a contact with name, role, email and phone only', () => {
 		const form = captureForm({
 			name: 'Anna',

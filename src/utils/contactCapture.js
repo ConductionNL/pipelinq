@@ -89,23 +89,7 @@ export function createValues(
 		put('phone', f.phone)
 		put('website', f.website)
 		put('address', addressLine(f))
-		const notes = []
-		if (organisation && f.name.trim()) {
-			notes.push(translate('Contact person: {name}', { name: f.name.trim() }))
-		}
-		if (f.jobTitle.trim()) {
-			notes.push(
-				translate('Job title: {jobTitle}', { jobTitle: f.jobTitle.trim() }),
-			)
-		}
-		if (f.kvkNumber.trim()) {
-			notes.push(
-				translate('KvK number: {kvkNumber}', {
-					kvkNumber: f.kvkNumber.trim(),
-				}),
-			)
-		}
-		put('notes', notes.join('\n'))
+		put('notes', clientNotes(f, organisation, translate).join('\n'))
 		return values
 	}
 
@@ -114,4 +98,30 @@ export function createValues(
 	put('email', f.email)
 	put('phone', f.phone)
 	return values
+}
+
+/**
+ * The note lines a client keeps of the person, job title and KvK number.
+ *
+ * @param {object} f The capture form.
+ * @param {string} organisation The trimmed organisation name; '' for a person.
+ * @param {(text: string, vars: object) => string} translate Translates a note line.
+ * @return {Array<string>} The lines, possibly none.
+ */
+function clientNotes(f, organisation, translate) {
+	const notes = []
+	if (organisation && f.name.trim()) {
+		notes.push(translate('Contact person: {name}', { name: f.name.trim() }))
+	}
+	if (f.jobTitle.trim()) {
+		notes.push(
+			translate('Job title: {jobTitle}', { jobTitle: f.jobTitle.trim() }),
+		)
+	}
+	if (f.kvkNumber.trim()) {
+		notes.push(
+			translate('KvK number: {kvkNumber}', { kvkNumber: f.kvkNumber.trim() }),
+		)
+	}
+	return notes
 }

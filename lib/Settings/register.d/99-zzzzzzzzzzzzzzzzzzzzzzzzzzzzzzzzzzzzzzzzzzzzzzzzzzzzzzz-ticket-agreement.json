@@ -12,11 +12,11 @@
             "description": "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still) and state (on-track, at-risk, breached, met). Empty without an SLA policy.",
             "visible": false,
             "properties": {
-              "kind": { "type": "string" },
-              "duration": { "type": "string" },
-              "progress": { "type": "integer", "minimum": 0, "maximum": 100 },
-              "paused": { "type": "boolean" },
-              "state": { "type": "string", "enum": ["on-track", "at-risk", "breached", "met"] }
+              "kind": { "type": "string", "title": "Kind", "description": "Which agreed term this is: resolution, firstResponse or acknowledgement." },
+              "duration": { "type": "string", "title": "Duration", "description": "The length of the agreed term as an ISO 8601 duration." },
+              "progress": { "type": "integer", "title": "Progress", "description": "How far the term has run, from 0 to 100 percent.", "minimum": 0, "maximum": 100 },
+              "paused": { "type": "boolean", "title": "Paused", "description": "Whether the clock of the agreed term stands still." },
+              "state": { "type": "string", "title": "State", "description": "Where the term stands: on-track, at-risk, breached or met.", "enum": ["on-track", "at-risk", "breached", "met"] }
             }
           }
         }

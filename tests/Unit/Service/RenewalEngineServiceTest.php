@@ -387,6 +387,6 @@ class RenewalEngineServiceTest extends TestCase {
 		$this->assertCount(1, $tasks);
 		$task = reset($tasks)[2];
 		$this->assertSame('maria', $task['assigneeUserId']);
-		$this->assertStringContainsStringIgnoringCase('automatically', $task['subject']);
+		$this->assertSame('Contract C-2026-001 renews automatically unless cancelled by the notice deadline', $task['subject']);
 	}//end testNoticeDeadlineMyWorkEntry()
 }//end class

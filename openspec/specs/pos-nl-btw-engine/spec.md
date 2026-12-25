@@ -28,6 +28,7 @@ Provide a server-side Dutch BTW (VAT) computation engine on top of pos-transacti
 The system MUST allow each line item on a POS transaction to carry its own tax rate (0%, 9%, or 21%).
 
 #### Scenario: Pre-fill tax rate from product catalog
+@e2e exclude covered by tests/vitest/posLineItemRow.spec.js 'picking a product copies its name, price and tax rate and emits the line' and 'picking a tax rate emits it, clearing it falls back to 21%' (vitest): picking a product with taxRate 9 emits the line with taxRate 9; the rate dropdown offers 0%, 9% and 21% and a picked rate overrides it.
 
 - GIVEN a product in the catalog with `taxRate: 9`
 - WHEN the cashier adds that product to a transaction via the product picker
@@ -36,6 +37,7 @@ The system MUST allow each line item on a POS transaction to carry its own tax r
 - AND common options (0%, 9%, 21%) MUST be available in the dropdown
 
 #### Scenario: Manual tax rate override for unmapped items
+@e2e exclude covered by PosTransactionServiceTest::testAFreeTextLineKeepsItsChosenRateAndDefaultsTo21 (phpunit): a free-text line keeps its chosen 9% rate and a line without a rate is priced at 21%.
 
 - GIVEN a free-text line item (no product reference)
 - WHEN the cashier types a description and sets `taxRate: 9` before confirming
@@ -43,6 +45,7 @@ The system MUST allow each line item on a POS transaction to carry its own tax r
 - AND the default MUST be 21% if no override is specified
 
 #### Scenario: Tax rate persists across edits
+@e2e exclude covered by PosTransactionServiceTest::testEditingQuantityOrDiscountKeepsTheRate (phpunit): repricing a 9% line after a quantity and discount change keeps taxRate 9 and recomputes taxAmount 4.86 with it.
 
 - GIVEN a line item with `taxRate: 9`
 - WHEN the cashier edits the quantity or discount on that line
@@ -57,6 +60,7 @@ The system MUST compute and display a transaction-level `taxBreakdown` array tha
 liability by rate.
 
 #### Scenario: Compute tax breakdown on transaction confirmation
+@e2e exclude covered by PosTransactionServiceCoverageTest::testRecalculateTotalsStoresTheBreakdownSortedByRate (phpunit): recalculateTotals stores taxBreakdown [9: 50/4.50, 21: 100/21.00] sorted by rate, totalTax 25.50 and total 175.50 on the sale.
 
 - GIVEN a transaction with lines at 9% (base €50, tax €4.50) and 21% (base €100, tax €21.00)
 - WHEN the cashier clicks "Bevestigen"
@@ -75,6 +79,7 @@ liability by rate.
 - AND the transaction MUST be persisted with these computed fields
 
 #### Scenario: Zero-rated items (0% VAT) appear in breakdown
+@e2e exclude covered by PosTransactionServiceTest::testComputeTotalsIncludesZeroRate (phpunit): a 25.00 line at 0% appears as {rate 0, base 25.00, tax 0.00}, sorted first.
 
 - GIVEN a transaction with one line at 0% (base €25, tax €0)
 - WHEN the totals are computed
@@ -95,6 +100,7 @@ The system MUST generate an `invoiceBreakdown` array on `posTransaction` that sh
 to post separate GL journal entries per tax rate.
 
 #### Scenario: Invoice breakdown includes description for GL posting
+@e2e exclude covered by PosTransactionServiceTest::testComputeTotalsBuildsInvoiceBreakdown (phpunit): lines at 9% and 21% give an invoiceBreakdown of two rows, 9% base 50.00 tax 4.50 and 21%, each with its Dutch GL description ('Verlaagd tarief (9%)', 'Standaardtarief (21%)').
 
 - GIVEN a transaction with lines at 9% and 21%
 - WHEN the transaction is confirmed
@@ -130,6 +136,7 @@ The system MUST support labeling transactions as tax-inclusive or tax-exclusive 
 - AND all **internal calculations** MUST remain unchanged (always use tax-exclusive amounts)
 
 #### Scenario: Default to tax-exclusive display
+@e2e exclude covered by tests/vitest/posTotalsSummary.spec.js 'reads a sale without a price mode as excl. VAT, and an incl. sale as incl. VAT' (vitest): the detail view's totals card of a sale without priceMode is labelled 'Prices excl. VAT' and its total carries 'excl. VAT' (nl: 'Prijzen excl. BTW', 'excl. BTW'); only priceMode incl reads incl. VAT
 
 - GIVEN a transaction with no `priceMode` set
 - WHEN the detail view is rendered
@@ -159,6 +166,7 @@ The system MUST render the tax breakdown prominently on the transaction detail v
 - AND columns MUST include: Rate, Base, Tax, Description (from `invoiceBreakdown`)
 
 #### Scenario: Empty breakdown on draft with no lines
+@e2e exclude covered by tests/vitest/posTotalsSummary.spec.js 'shows No items and zero amounts for a draft without lines' (vitest): the totals card of a draft without lines shows 'No items' (nl: 'Geen artikelen') in the tax table and 0,00 for every amount
 
 - GIVEN a transaction in `draft` status with zero line items
 - WHEN the detail or form view is displayed
@@ -172,6 +180,7 @@ The system MUST render the tax breakdown prominently on the transaction detail v
 The system MUST correctly compute tax when a transaction contains items at multiple rates.
 
 #### Scenario: Mixed 9% and 21% items with discounts
+@e2e exclude covered by PosTransactionServiceTest::testMixedRateCartWithADiscountMatchesTheWorkedExample (phpunit): the three-line cart gives subtotal 104.99, discountTotal 5.00, breakdown 9: 49.99/4.50 and 21: 55.00/11.55, totalTax 16.05, total 121.04.
 
 - GIVEN a transaction with:
   - Line 1: qty=1, price=€49.99, discount=0%, rate=9% → base €49.99, tax €4.50
@@ -186,6 +195,7 @@ The system MUST correctly compute tax when a transaction contains items at multi
   - `total = 104.99 + 16.05 = 121.04`
 
 #### Scenario: Refund preserves tax breakdown
+@e2e exclude covered by PosTransactionServiceCoverageTest::testRefundKeepsTheTaxBreakdowns (phpunit): every write refundTransaction makes keeps the sale's taxBreakdown and invoiceBreakdown unchanged.
 
 - GIVEN a settled transaction with `taxBreakdown: [{rate: 9, ...}, {rate: 21, ...}]`
 - WHEN the transaction is refunded via `refundTransaction()`
@@ -199,6 +209,7 @@ The system MUST correctly compute tax when a transaction contains items at multi
 The system MUST not break existing single-rate transactions (all lines at 21%).
 
 #### Scenario: Legacy transactions show in breakdown
+@e2e exclude covered by PosTransactionServiceTest::testALegacySingleRateSaleHasOneRowAndAddingA9PercentLineAddsOne (phpunit): an all-21% sale computes a single {rate 21} breakdown row.
 
 - GIVEN a transaction created before pos-nl-btw-engine with all lines at 21% (default)
 - WHEN the transaction detail is viewed
@@ -206,6 +217,7 @@ The system MUST not break existing single-rate transactions (all lines at 21%).
 - AND the detail view MUST render without errors
 
 #### Scenario: Add mixed-rate items to existing transaction
+@e2e exclude covered by PosTransactionServiceTest::testALegacySingleRateSaleHasOneRowAndAddingA9PercentLineAddsOne (phpunit): adding a 9% line to an all-21% sale gives both rates, the 21% row unchanged, and the right total.
 
 - GIVEN a transaction in `parked` status with only 21% items
 - WHEN the cashier resumes it and adds a 9% line item
@@ -219,6 +231,7 @@ The system MUST not break existing single-rate transactions (all lines at 21%).
 When a posTransactionLine is created or changed, the system MUST write its `taxAmount` and `lineTotal` from its quantity, unit price, discount and VAT rate, in the price display of its sale, before it is stored. A `taxAmount` or `lineTotal` sent by a client MUST NOT be stored.
 
 #### Scenario: A client sends its own figures
+@e2e exclude covered by PosLinePricingListenerTest::testAChangedLineGetsTheServerFiguresInItsSalePriceDisplay (phpunit): a line of 1 x 12.10 at 21% in an incl. sale sent with lineTotal 1 is stored with taxAmount 2.10 and lineTotal 12.10.
 
 - GIVEN a sale with price display incl. VAT
 - WHEN a line of 1 x 12,10 at 21% is stored with `lineTotal` 1,00
@@ -229,6 +242,7 @@ When a posTransactionLine is created or changed, the system MUST write its `taxA
 `POST /api/pos-transactions/{id}/recalculate` MUST store the server's figures on every line of a draft or parked sale whose stored figures differ (the price display changed), store the sale's totals and VAT per rate, and return the sale and its lines. It MUST refuse a user who is not the sale's cashier, in the POS group or an admin (403), and a sale that is no longer draft or parked (422).
 
 #### Scenario: The price display is switched
+@e2e exclude covered by tests/vitest/posTransactionFormCart.spec.js 'stores the switched price display, then shows the figures the server priced' (vitest) and PosSaleGoldenTest::testSwitchingThePriceDisplayRepricesTheStoredLines (phpunit): switching a draft sale with a 1 x 12.10 line at 21% (line total 14.64) to incl stores the sale with priceMode incl, calls recalculate, and the till then shows line total 12.10 and sale total 12.10; the server side reprices every stored line to the golden figures of the switched mode
 
 - GIVEN a draft sale with price display excl. VAT and a line of 1 x 12,10 at 21% (line total 14,64)
 - WHEN the cashier switches the price display to incl. VAT
@@ -236,6 +250,7 @@ When a posTransactionLine is created or changed, the system MUST write its `taxA
 - AND the line MUST read line total 12,10 and the sale total 12,10
 
 #### Scenario: A confirmed sale is not priced again
+@e2e exclude covered by PosCartRepricerTest::testAClosedSaleChangesNothing (phpunit): repricing a confirmed sale throws and saves no line nor totals; PosCartControllerTest::testARefusalKeepsItsStatus maps that refusal to 422.
 
 - GIVEN a confirmed sale
 - WHEN recalculate is called for it

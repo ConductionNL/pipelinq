@@ -8,8 +8,6 @@
  * the booking summary and deposit note, the reason the confirm button
  * emits, the pretty-printed payload, and the create/edit titles and form id
  * of the POS dialogs.
- *
- * @spec openspec/specs/fe-dialogs/spec.md
  */
 
 import { config, mount } from '@vue/test-utils'

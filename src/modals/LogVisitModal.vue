@@ -25,21 +25,14 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { generateUrl } from '@nextcloud/router'
 import LogVisitDialog from '../dialogs/LogVisitDialog.vue'
+import leadModalMixin from '../mixins/leadModalMixin.js'
 import { buildVisitPayloads, linkTaskToContactMoment } from '../services/visitLog.js'
 import { useObjectStore } from '../store/modules/object.js'
 
 export default {
 	name: 'LogVisitModal',
 	components: { LogVisitDialog },
-
-	props: {
-		/** The lead; read from the route on a lead page when not given. */
-		leadId: {
-			type: String,
-			default: '',
-		},
-	},
-
+	mixins: [leadModalMixin],
 	emits: ['close'],
 
 	data() {
@@ -47,19 +40,6 @@ export default {
 			saving: false,
 			error: '',
 		}
-	},
-
-	computed: {
-		/**
-		 * @return {string} The lead: the prop, else the route's id on a lead page.
-		 */
-		resolvedLeadId() {
-			if (this.leadId) {
-				return this.leadId
-			}
-			const path = this.$route?.path || ''
-			return path.startsWith('/leads/') ? this.$route?.params?.id || '' : ''
-		},
 	},
 
 	methods: {

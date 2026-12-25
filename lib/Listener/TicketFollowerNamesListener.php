@@ -20,7 +20,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/client-request-followers/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
  */
 
 declare(strict_types=1);
@@ -28,12 +28,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Listener;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCP\EventDispatcher\Event;
-use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -42,15 +38,18 @@ use Throwable;
 /**
  * Writes `followerNames` on every ticket save, in memory before the save (like
  * TicketHandlerNameListener): the full names of the reporting `contact` and of
- * the `followers`, reporter first, each name once. Only a contact whose
+ * the `followers`, reporter first, each name once; and `reporterName`, the
+ * reporting contact's full name alone (client-request-reporter). Only a contact whose
  * `client` is the ticket's own `client` counts, so a ticket never names
  * someone of another organisation. A ticket without a client names nobody.
+ * A ticket without a reporting contact keeps the `reporterName` it was given
+ * (a team or a submitter not on file), and says so in `reporterKind` ("team"),
+ * so a portal can word its line as "vraag van Team Communicatie".
  *
- * @template-implements IEventListener<Event>
- *
- * @spec openspec/changes/client-request-followers/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-reported-its-request
  */
-class TicketFollowerNamesListener implements IEventListener {
+class TicketFollowerNamesListener extends TicketSaveListener {
 
 	/**
 	 * The ticket property that holds the followers' names.
@@ -58,6 +57,31 @@ class TicketFollowerNamesListener implements IEventListener {
 	 * @var string
 	 */
 	public const FIELD = 'followerNames';
+
+	/**
+	 * The ticket property that holds the reporting contact's full name
+	 * (client-request-reporter, board conduction/PtTicket 'Gemeld door').
+	 *
+	 * @var string
+	 */
+	public const REPORTER_FIELD = 'reporterName';
+
+	/**
+	 * The ticket property that says the reporter is not a contact on file:
+	 * "team" when the ticket has no reporting contact but was given a
+	 * `reporterName`, else empty (board commonground/PtStart 'vraag van
+	 * Team Communicatie').
+	 *
+	 * @var string
+	 */
+	public const REPORTER_KIND_FIELD = 'reporterKind';
+
+	/**
+	 * The `reporterKind` of a reporter that is not a contact on file.
+	 *
+	 * @var string
+	 */
+	public const REPORTER_KIND_TEAM = 'team';
 
 	/**
 	 * At most this many contacts are read for one ticket.
@@ -81,50 +105,126 @@ class TicketFollowerNamesListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Handle a ticket that is about to be created or updated.
-	 *
-	 * @param Event $event The event.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/client-request-followers/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
-	 */
-	#[Override]
-	public function handle(Event $event): void {
-		if ($event instanceof ObjectCreatingEvent) {
-			$this->record(event: $event, entity: $event->getObject());
-			return;
-		}
-
-		if ($event instanceof ObjectUpdatingEvent) {
-			$this->record(event: $event, entity: $event->getNewObject());
-		}
-	}//end handle()
-
-	/**
 	 * Set `followerNames` when it differs from what the ticket holds.
 	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The event.
-	 * @param mixed                                   $entity The object entity being saved.
+	 * @param ObjectSave $save The ticket being saved.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
 	 */
-	private function record(ObjectCreatingEvent|ObjectUpdatingEvent $event, $entity): void {
-		$ticketSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
-		if ($ticketSchema === '' || (string)$entity->getSchema() !== $ticketSchema) {
+	#[Override]
+	protected function record(ObjectSave $save): void {
+		$ticket  = $save->object;
+		$changes = $this->changes(ticket: $ticket);
+		if ($changes === []) {
 			return;
 		}
 
-		$ticket = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
-		$names  = $this->names(ticket: $ticket);
-		$stored = $ticket[self::FIELD] ?? [];
-		if (is_array($stored) === true && array_values($stored) === $names) {
-			return;
-		}
-
-		// Merge, never replace: another listener may already have modified the data.
-		$event->setModifiedData(array_merge((array)$event->getModifiedData(), [self::FIELD => $names]));
+		$save->merge(fields: $changes);
 	}//end record()
+
+	/**
+	 * The name fields that differ from what the ticket holds.
+	 *
+	 * @param array<string, mixed> $ticket The ticket as it will be saved.
+	 *
+	 * @return array<string, mixed> The fields to write, empty when both hold.
+	 */
+	private function changes(array $ticket): array {
+		$changes = [];
+		$names   = $this->names(ticket: $ticket);
+		$stored  = $ticket[self::FIELD] ?? [];
+		if (is_array($stored) === false || array_values($stored) !== $names) {
+			$changes[self::FIELD] = $names;
+		}
+
+		$changes = array_merge($changes, $this->reporterChange(ticket: $ticket));
+
+		return array_merge($changes, $this->reporterKindChange(ticket: array_merge($ticket, $changes)));
+	}//end changes()
+
+	/**
+	 * The `reporterKind` to write, empty when it holds: "team" for a ticket
+	 * without a reporting contact that was given a `reporterName`, else ''.
+	 * An empty kind on a ticket that holds none (or null) writes nothing.
+	 *
+	 * @param array<string, mixed> $ticket The ticket as it will be saved, with its new names.
+	 *
+	 * @return array<string, string> The field to write, or nothing.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-reported-its-request
+	 */
+	private function reporterKindChange(array $ticket): array {
+		$kind     = '';
+		$reporter = $ticket[self::REPORTER_FIELD] ?? '';
+		if ($this->hasContact(ticket: $ticket) === false && is_string($reporter) === true && trim($reporter) !== '') {
+			$kind = self::REPORTER_KIND_TEAM;
+		}
+
+		if (($ticket[self::REPORTER_KIND_FIELD] ?? '') === $kind) {
+			return [];
+		}
+
+		return [self::REPORTER_KIND_FIELD => $kind];
+	}//end reporterKindChange()
+
+	/**
+	 * The `reporterName` to write, empty when it holds. A ticket without a
+	 * reporting contact keeps the reporter it was given (a team or a submitter
+	 * not on file, as an example set or a web form writes it); only a contact's
+	 * name is derived.
+	 *
+	 * @param array<string, mixed> $ticket The ticket as it will be saved.
+	 *
+	 * @return array<string, string> The field to write, or nothing.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-reported-its-request
+	 */
+	private function reporterChange(array $ticket): array {
+		if ($this->hasContact(ticket: $ticket) === false) {
+			return [];
+		}
+
+		$reporter = $this->reporterName(ticket: $ticket);
+		if (($ticket[self::REPORTER_FIELD] ?? '') === $reporter) {
+			return [];
+		}
+
+		return [self::REPORTER_FIELD => $reporter];
+	}//end reporterChange()
+
+	/**
+	 * Whether the ticket names a reporting contact.
+	 *
+	 * @param array<string, mixed> $ticket The ticket as it will be saved.
+	 *
+	 * @return bool True when `contact` is a non-empty id.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-reported-its-request
+	 */
+	private function hasContact(array $ticket): bool {
+		$contact = $ticket['contact'] ?? null;
+		return is_string($contact) === true && trim($contact) !== '';
+	}//end hasContact()
+
+	/**
+	 * The reporting contact's full name when it belongs to the ticket's client, else ''.
+	 *
+	 * @param array<string, mixed> $ticket The ticket as it will be saved.
+	 *
+	 * @return string The name.
+	 */
+	private function reporterName(array $ticket): string {
+		$client = $ticket['client'] ?? null;
+		if (is_string($client) === false || trim($client) === '') {
+			return '';
+		}
+
+		$contact = (string)$ticket['contact'];
+
+		return $this->nameOf(id: trim($contact), client: trim($client));
+	}//end reporterName()
 
 	/**
 	 * The names of the reporter and the followers of the ticket's own client.
@@ -216,4 +316,16 @@ class TicketFollowerNamesListener implements IEventListener {
 
 		return trim($data['name']);
 	}//end nameOf()
+
+	/**
+	 * The app configuration that names the ticket schema.
+	 *
+	 * @return IAppConfig The app configuration.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
+	 */
+	#[Override]
+	protected function config(): IAppConfig {
+		return $this->appConfig;
+	}//end config()
 }//end class

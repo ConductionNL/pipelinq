@@ -106,6 +106,7 @@ test.describe('the programme above the cases', () => {
 	// Several register writes plus a cold shell boot.
 	test.setTimeout(180000)
 
+	// @e2e project-portfolio::a-case-cannot-be-in-two-programmes-at-once
 	test('a case cannot be in two programmes, and the refusal names the first', async ({
 		page,
 	}) => {
@@ -153,6 +154,7 @@ test.describe('the programme above the cases', () => {
 		).toContain(first)
 	})
 
+	// @e2e project-portfolio::an-unresolvable-reference-is-shown-not-swallowed
 	test('a reference to an absent app is listed as unresolved', async ({
 		page,
 	}) => {
@@ -189,6 +191,7 @@ test.describe('the programme above the cases', () => {
 		expect(rows[0].domainObjectType).toBe('anapp:thatisnotinstalled')
 	})
 
+	// @e2e project-portfolio::the-reader-can-tell-a-typed-number-from-a-derived-one
 	test('a progress figure always names the mode that produced it', async ({
 		page,
 	}) => {

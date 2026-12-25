@@ -31,6 +31,13 @@ describe('parseNoteTemplates', () => {
 			'Voorstel verstuurd',
 		])
 		expect(parseNoteTemplates(undefined)).toHaveLength(5)
+		expect(parseNoteTemplates('').map((x) => [x.name, x.for, x.kind])).toEqual([
+			['Eerste contact', 'all', 'call'],
+			['Terugbelgesprek', 'all', 'call'],
+			['Klachtafhandeling', 'client', 'note'],
+			['Kwalificatiegesprek', 'lead', 'call'],
+			['Voorstel verstuurd', 'lead', 'email'],
+		])
 	})
 
 	it('reads a configured list, an empty one included', () => {

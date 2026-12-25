@@ -26,6 +26,16 @@ Every submission is recorded as a touchpoint. When the submission's email addres
 
 Contact and client pages show the touches under **How they found us** (Dutch: *Hoe ze ons vonden*) and every submission under **Web form submissions** (*Webformulierinzendingen*), newest first.
 
+## What each shipped form creates
+
+| Form key | Creates | Notes |
+| --- | --- | --- |
+| `website-contact` | a lead | The lead names the contact with the visitor's email address (matched, or created) and the client with the organisation, when given. It uses the default lead pipeline. |
+| `website-partner` | a lead | The same as the contact form. |
+| `website-support` | a ticket | The visitor is kept as the ticket's reporter. |
+
+An installation that still has the contact and partner forms as they first shipped (creating tickets) is moved to leads on upgrade. A form you changed is never touched: edit its destination yourself.
+
 ## Embed snippet
 
 Put this after your form. It copies the page's own campaign values and address into hidden fields just before the form is sent, so the visitor never types them.

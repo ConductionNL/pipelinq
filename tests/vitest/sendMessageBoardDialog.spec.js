@@ -178,6 +178,15 @@ describe('SendMessageModal as the board dialog', () => {
 		)
 	})
 
+	it('keeps sending possible while the SMS consent is unknown', async () => {
+		const wrapper = build()
+		await wrapper.findAll('[role="radio"]')[0].trigger('click')
+		await wrapper.setData({ body: 'Uw afspraak is verzet.' })
+
+		expect(wrapper.vm.consentOk).toBe(true)
+		expect(wrapper.vm.canSend).toBe(true)
+	})
+
 	it('writes "sms" in the Dutch sentence, as the send-message spec and board PqSendMessageConsent', () => {
 		const nl = JSON.parse(
 			fs.readFileSync(

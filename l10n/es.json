@@ -37,6 +37,7 @@
         "Dienst: %s": "Servicio: %s",
         "Discount": "Descuento",
         "Duration": "Duración",
+        "E-mail": "Correo electrónico",
         "Een vriendelijke herinnering: uw afspraak is morgen.": "Un recordatorio amable: su cita es mañana.",
         "Email": "Correo electrónico",
         "Event": "Evento",
@@ -73,6 +74,7 @@
         "Name": "Nombre",
         "Name is required": "El nombre es obligatorio",
         "New": "Nuevo",
+        "New lead": "Nuevo cliente potencial",
         "Notes & comments": "Notas y comentarios",
         "Omschrijving": "Descripción",
         "Ongeldig BSN.": "BSN no válido.",
@@ -93,6 +95,7 @@
         "Request": "Solicitud",
         "Requests": "Solicitudes",
         "SLA": "ANS",
+        "Something went wrong. Please try again.": "Algo ha salido mal. Inténtelo de nuevo.",
         "Status": "Estado",
         "Subject": "Asunto",
         "Subtotaal": "Subtotal",
@@ -195,7 +198,8 @@
         "Colleague": "Compañero",
         "Deadline: %s": "Plazo: %s",
         "Result: %s": "Resultado: %s",
-        "Client: %s": "Cliente: %s"
+        "Client: %s": "Cliente: %s",
+        "New customer ticket": "Nuevo ticket de cliente"
     },
     "plurals": null
 }

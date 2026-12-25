@@ -408,9 +408,9 @@ const TicketDecisionRoutes = lazyComponent(
 	() => import('./components/tickets/TicketDecisionRoutes.vue'),
 	'TicketDecisionRoutes',
 )
-const WooConversionSection = lazyComponent(
-	() => import('./components/WooConversionSection.vue'),
-	'WooConversionSection',
+const QuestionConversionSection = lazyComponent(
+	() => import('./components/QuestionConversionSection.vue'),
+	'QuestionConversionSection',
 )
 const XWikiArticleViewer = lazyComponent(
 	() => import('./components/xwiki/XWikiArticleViewer.vue'),
@@ -467,6 +467,14 @@ const LeadEditDialog = lazyComponent(
 const OrganisationEnrichDialog = lazyComponent(
 	() => import('./dialogs/OrganisationEnrichDialog.vue'),
 	'OrganisationEnrichDialog',
+)
+const PortalAccountDialog = lazyComponent(
+	() => import('./dialogs/PortalAccountDialog.vue'),
+	'PortalAccountDialog',
+)
+const DeleteClientDialog = lazyComponent(
+	() => import('./dialogs/DeleteClientDialog.vue'),
+	'DeleteClientDialog',
 )
 const RequestCreateDialog = lazyComponent(
 	() => import('./dialogs/RequestCreateDialog.vue'),
@@ -1316,11 +1324,11 @@ const registry = {
 		kind: 'widget',
 		component: sectionWidget(
 			'WooConversionWidget',
-			WooConversionSection,
+			QuestionConversionSection,
 			({ objectId }) => ({ objectId }),
 		),
 		...PANEL_WIDGET_META,
-		_note: 'WooConversionSection as a tab widget.',
+		_note: 'QuestionConversionSection as a tab widget.',
 	},
 	RequestConversionWidget: {
 		kind: 'widget',
@@ -1489,9 +1497,9 @@ const registry = {
 		component: CustomerReplySection,
 		_note: "Answer the customer on a request or complaint (questions-about-a-citizen-dossier REQ-QCD-007, messaging-saved-replies-and-resend D5): portal replies oldest first, a text area bound to customerMessage, a saved reply picker (messaging-saved-replies-and-resend) and Send answer with a waiting-for-the-customer checkbox (status awaiting_customer, PqTicketReply board). Writes through the object store, so portaliq's change rule pipelinq.question.answered hears the change.",
 	},
-	WooConversionSection: {
+	QuestionConversionSection: {
 		kind: 'section',
-		component: WooConversionSection,
+		component: QuestionConversionSection,
 		_note: '"Convert to Woo request" on TicketDetail (questions-about-a-citizen-dossier REQ-QCD-008, hydra woo-citizen-journey C5): self-fetches GET /api/tickets/{id}/woo-request/availability and renders only when dossiq\'s WooRequestIntake answers and the ticket is an unconverted question about a dossier.',
 	},
 	ResidentViewSection: {
@@ -1995,6 +2003,20 @@ const registry = {
 		appliesTo: ['ticket.stage', 'lead.stage'],
 		propsSchema: null,
 		_note: "A ticket or lead stage picked by name from the chosen pipeline's stages; writes stageOrder beside it, and a newly chosen pipeline puts the record on its first open stage.",
+	},
+
+	PortalAccountDialog: {
+		kind: 'modal',
+		component: PortalAccountDialog,
+		propsSchema: null,
+		_note: "client-portal-account: a contact's portal account on the client's portal (create, state, send the invitation again). Opened from the contacts list on the client page; staff never see a password.",
+	},
+
+	DeleteClientDialog: {
+		kind: 'modal',
+		component: DeleteClientDialog,
+		propsSchema: null,
+		_note: 'Delete a client; names its linked contact persons, open leads and open requests first (client-management: Client Deletion).',
 	},
 
 	RequestCreateDialog: {

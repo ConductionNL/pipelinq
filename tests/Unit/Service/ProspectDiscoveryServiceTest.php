@@ -152,6 +152,42 @@ class ProspectDiscoveryServiceTest extends TestCase {
 	}//end testDiscoverReturnsErrorWhenNotConfigured()
 
 	/**
+	 * Without an ICP nothing is asked of KVK or OpenCorporates, and the answer
+	 * tells the widget to configure the profile.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/prospect-discovery/spec.md
+	 */
+	public function testWithoutAnIcpNoRegistryIsAsked(): void {
+		$icpConfig = $this->createMock(originalClassName: IcpConfigService::class);
+		$icpConfig->method('isConfigured')->willReturn(value: false);
+		$icpConfig->method('getCriteria')->willReturn(value: ['sbiCodes' => [], 'provinces' => []]);
+		$kvkClient = $this->createMock(originalClassName: KvkApiClient::class);
+		$kvkClient->expects($this->never())->method(constraint: 'search');
+		$ocClient = $this->createMock(originalClassName: OpenCorporatesApiClient::class);
+		$ocClient->expects($this->never())->method(constraint: 'search');
+
+		[$icp, $sources, $ranking, $settings] = $this->parts(
+			icpConfig: $icpConfig,
+			kvkClient: $kvkClient,
+			ocClient: $ocClient,
+			scoring: new ProspectScoringService(),
+			settings: $this->createMock(originalClassName: SettingsService::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			container: $this->createMock(originalClassName: ContainerInterface::class),
+			appManager: $this->createMock(originalClassName: IAppManager::class),
+		);
+		$service = new ProspectDiscoveryService(icpConfig: $icp, sources: $sources, ranking: $ranking, settings: $settings);
+
+		$result = $service->discover(refresh: true);
+
+		$this->assertSame(expected: 'no_icp_configured', actual: $result['error']);
+		$this->assertStringContainsString(needle: 'Configure your Ideal Customer Profile in admin settings', haystack: $result['message']);
+		$this->assertArrayNotHasKey(key: 'prospects', array: $result);
+	}//end testWithoutAnIcpNoRegistryIsAsked()
+
+	/**
 	 * Test an existing client is excluded when OpenRegister returns entities.
 	 *
 	 * ObjectService::findAll() returns ObjectEntity instances, which cannot be

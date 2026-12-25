@@ -685,6 +685,9 @@ describe('a call from an unknown number', () => {
 		expect(part(wrapper, 'incoming-call-none').exists()).toBe(true)
 
 		await part(wrapper, 'incoming-call-new').trigger('click')
+		expect(wrapper.findComponent(NewContactIntakeModal).props('e164')).toBe(
+			'+31612345678',
+		)
 		wrapper.findComponent(NewContactIntakeModal).vm.$emit('submit', {
 			name: ' Ellen Visser ',
 			phone: '+31612345678',

@@ -39,12 +39,12 @@ class HandoverNodeItemsTest extends TestCase {
 	 * @return void
 	 */
 	public function testId(): void {
-		$this->assertSame('s1', HandoverNodeItems::id(item: ['json' => ['@self' => ['id' => 's1'], 'id' => 'i1']]));
-		$this->assertSame('i1', HandoverNodeItems::id(item: ['@self' => ['id' => ''], 'id' => 'i1', 'uuid' => 'u1']));
-		$this->assertSame('u1', HandoverNodeItems::id(item: ['@self' => 'x', 'id' => '', 'uuid' => 'u1']));
-		$this->assertSame('7', HandoverNodeItems::id(item: ['id' => 7]));
-		$this->assertSame('', HandoverNodeItems::id(item: ['id' => ['nested']]));
-		$this->assertSame('', HandoverNodeItems::id(item: null));
+		$this->assertSame('s1', HandoverNodeItems::itemId(item: ['json' => ['@self' => ['id' => 's1'], 'id' => 'i1']]));
+		$this->assertSame('i1', HandoverNodeItems::itemId(item: ['@self' => ['id' => ''], 'id' => 'i1', 'uuid' => 'u1']));
+		$this->assertSame('u1', HandoverNodeItems::itemId(item: ['@self' => 'x', 'id' => '', 'uuid' => 'u1']));
+		$this->assertSame('7', HandoverNodeItems::itemId(item: ['id' => 7]));
+		$this->assertSame('', HandoverNodeItems::itemId(item: ['id' => ['nested']]));
+		$this->assertSame('', HandoverNodeItems::itemId(item: null));
 	}//end testId()
 
 	/**

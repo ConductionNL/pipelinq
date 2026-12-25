@@ -26,11 +26,13 @@ passers opencase and xxllnc-zaken; xxllnc's evidence: Case type, Relaties
 - **THEN** it exists in pipelinq, and no consuming app declares one
 
 #### Scenario: A kind that needs no account is expressible
+@e2e exclude covered by SeedPartyKindsTest::testAKindThatNeedsNoAccountIsSeeded (phpunit): the seeded melder kind carries identity shape none.
 - **GIVEN** a kind `melder` declared with identity shape `none`
 - **WHEN** it is read
 - **THEN** it states that a party of this kind needs no account of any kind
 
 #### Scenario: A retired kind keeps old links readable
+@e2e exclude covered by PartyKindRegistryServiceTest::testARetiredKindStillResolves (phpunit): the inactive kind oudeRol still resolves in the vocabulary with its label 'Oude rol'; testAnUndeclaredRecordTypeOffersEveryActiveKind shows the picker does not offer it.
 - **GIVEN** party links carrying a kind later set inactive
 - **WHEN** those links are read
 - **THEN** they still resolve the kind and its label, and the kind is absent from
@@ -46,6 +48,7 @@ The declaration is the consuming app's policy. The object is pipelinq's. pipelin
 SHALL hold no case type, no record type definition and no editor for one.
 
 #### Scenario: A subsidy and a Woo request declare different sets
+@e2e exclude covered by PartyKindRegistryServiceTest::testAPickerOffersTheDeclaredKindsInOrder (phpunit): with dossiq:zaak:subsidie declaring aanvrager, gemachtigde and dossiq:zaak:woo declaring verzoeker, the subsidy reads [aanvrager, gemachtigde] and the Woo type [verzoeker], each in the declared order.
 - **GIVEN** a consuming app declaring `aanvrager` and `gemachtigde` for its subsidy
   type, and `verzoeker` for its Woo type
 - **WHEN** each declaration is read
@@ -53,6 +56,7 @@ SHALL hold no case type, no record type definition and no editor for one.
 - e2e: `tests/e2e/party-kinds.spec.ts`
 
 #### Scenario: pipelinq does not learn what a case type is
+@e2e exclude covered by tests/vitest/partyKindRegisterNoCaseType.spec.js 'holds no case type or record type schema' and 'keeps the acceptance target an opaque string' (vitest): neither pipelinq_register.json nor any register.d fragment declares a case, zaak or record type schema, and partyKindAcceptance.recordType (like partyLink.recordType) is a plain string with no $ref, format or enum; PartyKindRegistryServiceTest::testTheTargetIsMatchedAsAnOpaqueString (phpunit) shows it is matched without parsing.
 - **WHEN** pipelinq's register is inspected
 - **THEN** it holds no case type object, and the acceptance target is a string
 
@@ -67,12 +71,14 @@ The first kind in the declared order is what most handlers will take, so the ord
 part of the declaration and SHALL NOT be re-sorted for display.
 
 #### Scenario: A subsidy case offers two kinds and not eleven
+@e2e exclude covered by PartyKindRegistryServiceTest::testAPickerOffersTheDeclaredKindsInOrder (phpunit): a record type declaring aanvrager and gemachtigde is offered exactly those two, in that order, out of a larger vocabulary; testTheDeclaredOrderIsNotResorted keeps a reversed declaration reversed.
 - **GIVEN** a record type declaring `aanvrager` and `gemachtigde`
 - **WHEN** the picker opens on a record of that type
 - **THEN** it offers those two, in that order
 - e2e: `tests/e2e/party-kinds.spec.ts`
 
 #### Scenario: An undeclared record type still works
+@e2e exclude covered by PartyKindRegistryServiceTest::testAnUndeclaredRecordTypeOffersEveryActiveKind (phpunit): kindsFor on a record type with no acceptance offers every active kind and leaves the inactive one out
 - **GIVEN** a record type with no acceptance declared
 - **WHEN** the picker opens on it
 - **THEN** every active kind is offered
@@ -90,9 +96,11 @@ Where no acceptance is declared for a record type, no kind SHALL be refused for 
 - **GIVEN** a record type accepting only `aanvrager` and `gemachtigde`
 - **WHEN** a `vergunninghouder` link is written through the API
 - **THEN** the write is refused, naming `vergunninghouder` and the record type
+@e2e exclude covered by PartyKindRegistryServiceTest::testAnUnacceptedKindIsRefusedOnTheApi (phpunit): 409, both names in the message, nothing written
 - e2e: `tests/e2e/party-kinds.spec.ts`
 
 #### Scenario: An import is judged by the same rule
+@e2e exclude covered by PartyKindRegistryServiceTest::testAnImportIsJudgedByTheSameRule (phpunit): the unaccepted kind row is refused with a reason naming the kind and the two accepted rows land
 - **GIVEN** the same record type and a bulk import containing an unaccepted kind
 - **WHEN** the import runs
 - **THEN** that row is refused with the same message, and the accepted rows land
@@ -106,6 +114,7 @@ act: end the existing link, then write the new one.
 A kind with unbounded cardinality SHALL accept as many as are written.
 
 #### Scenario: One aanvrager
+@e2e exclude covered by PartyKindRegistryServiceTest::testASecondAanvragerIsRefusedNamingTheHolder (phpunit): with party-1 holding the aanvrager slot on the case, linking party-2 as aanvrager is refused with a reason naming party-1
 - **GIVEN** a record already holding an `aanvrager`
 - **WHEN** a second `aanvrager` is linked
 - **THEN** the write is refused and names the party already holding it

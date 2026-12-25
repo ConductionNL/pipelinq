@@ -27,6 +27,9 @@ use Psr\Log\LoggerInterface;
  * (callback-management, Reopen a completed task).
  *
  * @covers \OCA\Pipelinq\Listener\TaskReopenListener
+ * @uses   \OCA\Pipelinq\Service\CallbackService
+ * @uses   \OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph
+ * @uses   \OCA\Pipelinq\Listener\ObjectSave
  */
 class TaskReopenListenerTest extends TestCase {
 

@@ -17,11 +17,13 @@ The client page's side column SHALL show, after Relations, a resident's coming a
 GET /api/clients/{id}/business SHALL read the client with the caller's rights and answer sentences for its open leads, running contracts, projects in planninq and invoices in shillinq, leaving out the sentence of an app that is not installed, and the address of shillinq when it is. The invoice sentence SHALL read shillinq's invoices with the caller's rights. A caller who may not read shillinq's invoices gets no invoice sentence.
 
 #### Scenario: A resident with a planned project and no invoices
+@e2e exclude covered by ClientBusinessReaderTest::testAResidentReadsProjectsAndInvoices (phpunit): the business card answer reads '1 project: <title>, planned.' and 'No invoices for this resident.' with the Shillinq link
 - GIVEN a resident with one planned project and no invoices in shillinq
 - WHEN the business card loads
 - THEN it reads "1 project: <title>, planned. No invoices for this resident." with a link Further in Shillinq
 
 #### Scenario: A reader without the right to read invoices
+@e2e exclude covered by tests/Unit/Service/ClientBusinessInvoiceRightsTest.php::testAReaderWithoutInvoiceRightsGetsNoInvoiceSentence (phpunit): the business card of a reader who may not read invoices has an empty invoice line and no invoice read is made; run green locally.
 - GIVEN a resident with two invoices in shillinq, and a reader who may not read shillinq's invoices
 - WHEN the business card loads for that reader
 - THEN it has no invoice sentence
@@ -51,6 +53,7 @@ The client overview SHALL end with an "Activity" card, the library's timeline ov
 The contact strip SHALL end with "Send a message". It opens the Messages section's composer for that client. A sent message SHALL make the client's activity card read again.
 
 #### Scenario: Send a message
+@e2e exclude covered by tests/vitest/partyContactStrip.spec.js 'ends with Send a message, which asks the page to open the message composer for this client' (vitest): pressing Send a message on the party strip emits pipelinq:messaging:compose for that party's id
 - **WHEN** the user presses "Send a message" on Anna de Vries's page
 - **THEN** the message composer opens for her contact
 
@@ -122,6 +125,7 @@ The header SHALL offer Log contact and New request; New request SHALL open the r
 The side column of an organisation SHALL show, under KvK and address, the contact person flagged as main contact (else the first contact person) with initials, name, role and e-mail, and a link to the Contact persons tab with the number of contact persons.
 
 #### Scenario: Buurtvereniging Oost main contact
+@e2e exclude covered by clientMainContact.spec.js (vitest), all four tests of 'ClientDetail main contact': the Hoofdcontact side card (organisations only, under KvK and address) shows the mainContact-first contact as initials, name, role and e-mail, its footer link 'Alle {total} contactpersonen' points at the Contact persons tab id, and the Zuiddrecht example set gives Buurtvereniging Oost a Secretaris and a Voorzitter with Sanne de Vries as main contact.
 
 - **GIVEN** Buurtvereniging Oost with Sanne de Vries (Secretaris, main contact) and Marja Verbeek (Voorzitter)
 - **THEN** the Hoofdcontact card shows SV, Sanne de Vries, Secretaris, bestuur@buurtoost.nl and "Alle 2 contactpersonen"

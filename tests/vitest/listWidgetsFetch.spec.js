@@ -128,6 +128,9 @@ describe('DealsOverviewWidget', () => {
 			{ id: 'l3', mainText: 'Untitled lead', subText: '' },
 		])
 		expect(wrapper.vm.loading).toBe(false)
+		expect(wrapper.findComponent({ name: 'CnDataTable' }).props('rows')).toEqual(
+			wrapper.vm.items,
+		)
 	})
 
 	it('skips unregistered types, and logs a failed request', async () => {
@@ -184,6 +187,9 @@ describe('MyLeadsWidget', () => {
 			'New · € 5312 · ⚠ d:2000-01-01',
 			'd:2999-01-01',
 		])
+		expect(wrapper.findComponent({ name: 'CnDataTable' }).props('rows')).toEqual(
+			wrapper.vm.items,
+		)
 	})
 
 	it('asks for nothing without a user, and logs a failed request', async () => {

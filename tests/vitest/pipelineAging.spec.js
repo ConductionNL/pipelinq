@@ -98,4 +98,49 @@ describe('getAgingClass and formatAge', () => {
 		expect(utils.formatAge(1)).toBe('1d')
 		expect(utils.formatAge(12)).toBe('12d')
 	})
+
+	it('writes the day count as text beside every colour class', () => {
+		for (const days of [0, 1, 7, 13, 14, 30]) {
+			expect(['', 'aging-warning', 'aging-alert']).toContain(
+				utils.getAgingClass(days),
+			)
+			expect(utils.formatAge(days)).toMatch(/^(tr:Today|\d+d)$/)
+		}
+		expect(utils.formatAge(14)).toBe('14d')
+		expect(utils.getAgingClass(14)).toBe('aging-alert')
+	})
+})
+
+describe('getDaysInStage', () => {
+	it('counts from the moment the lead entered its stage', () => {
+		expect(
+			utils.getDaysInStage({ stageEnteredAt: '2026-06-10T12:00:00Z' }),
+		).toBe(5)
+	})
+
+	it('prefers the stage stamp over the last modification', () => {
+		expect(
+			utils.getDaysInStage({
+				stageEnteredAt: '2026-06-13T12:00:00Z',
+				_dateModified: '2026-06-01T12:00:00Z',
+			}),
+		).toBe(2)
+	})
+
+	it('falls back to the last modification, then to the object update stamp', () => {
+		expect(utils.getDaysInStage({ _dateModified: '2026-06-12T12:00:00Z' })).toBe(
+			3,
+		)
+		expect(
+			utils.getDaysInStage({ '@self': { updated: '2026-06-11T12:00:00Z' } }),
+		).toBe(4)
+	})
+
+	it('is 0 without a stamp, with an unreadable one, and for a future one', () => {
+		expect(utils.getDaysInStage({})).toBe(0)
+		expect(utils.getDaysInStage({ stageEnteredAt: 'not a date' })).toBe(0)
+		expect(
+			utils.getDaysInStage({ stageEnteredAt: '2026-06-20T12:00:00Z' }),
+		).toBe(0)
+	})
 })

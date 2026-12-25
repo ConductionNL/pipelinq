@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\CallbackService;
 use OCA\Pipelinq\Service\TaskService;
@@ -77,42 +76,30 @@ class TaskReopenListener implements IEventListener {
 	 *
 	 * @return void
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectSave::from is the pure reader of the object a save carries.
 	 * @spec openspec/specs/callback-management/spec.md#requirement-task-status-lifecycle
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectUpdatingEvent) === false) {
+		$save = ObjectSave::from(
+			event: $event,
+			schemaId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'task_schema', '')
+		);
+		if ($save === null) {
 			return;
 		}
 
-		$entity     = $event->getNewObject();
-		$taskSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'task_schema', '');
-		if ($taskSchema === '' || (string)$entity->getSchema() !== $taskSchema) {
-			return;
-		}
-
-		$data = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
-		$old  = (array)($event->getOldObject()?->getObject() ?? []);
-		if (in_array((string)($old['status'] ?? ''), ['completed', 'expired'], true) === false
-			|| (string)($data['status'] ?? '') !== 'open'
+		if (in_array((string)($save->old()['status'] ?? ''), ['completed', 'expired'], true) === false
+			|| (string)($save->object['status'] ?? '') !== 'open'
 		) {
 			return;
 		}
 
 		$attempts = $this->callbackService->addAttempt(
-			taskData: ['attempts' => (array)($data['attempts'] ?? [])],
+			taskData: ['attempts' => (array)($save->object['attempts'] ?? [])],
 			result: self::REOPENED
 		)['attempts'];
 
-		// Merge, never replace: another listener may already have modified the data.
-		$event->setModifiedData(
-			array_merge(
-				(array)$event->getModifiedData(),
-				[
-					'deadline' => $this->taskService->getDefaultDeadline(),
-					'attempts' => $attempts,
-				]
-			)
-		);
+		$save->merge(fields: ['deadline' => $this->taskService->getDefaultDeadline(), 'attempts' => $attempts]);
 	}//end handle()
 }//end class

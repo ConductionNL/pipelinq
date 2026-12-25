@@ -17,6 +17,8 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
+use OCA\Pipelinq\Util\StoredObjectData;
+use OCA\Pipelinq\Util\StoredReference;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -33,6 +35,9 @@ use Throwable;
  * @spec openspec/specs/product-catalog-quoting/spec.md#scenario-quote-expiry-warning
  */
 class QuoteExpiry {
+	use StoredObjectData;
+	use StoredReference;
+
 	/**
 	 * Days before the expiry date the assignee is warned.
 	 */
@@ -102,6 +107,8 @@ class QuoteExpiry {
 	 * @return DateTimeImmutable|null Midnight of that day, or null.
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-lifecycle-management
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DateTimeImmutable's factories are stdlib value-object constructors, not collaborators to inject.
 	 */
 	public static function day(mixed $value): ?DateTimeImmutable
 	{
@@ -143,23 +150,53 @@ class QuoteExpiry {
 		);
 
 		foreach ($found as $row) {
-			$quote = self::dataOf(row: $row);
-			[$action, $days] = self::decide(quote: $quote, today: $today);
-			try {
-				if ($action === 'expire' && $this->expire(quote: $quote) === true) {
-					$result['expired']++;
-				}
-
-				if ($action === 'warn' && $this->warn(quote: $quote, days: $days) === true) {
-					$result['warned']++;
-				}
-			} catch (Throwable $e) {
-				$this->logger->warning('Pipelinq: quote expiry check failed', ['quote' => ($quote['id'] ?? ''), 'exception' => $e]);
+			$outcome = $this->settle(quote: self::dataOf(row: $row), today: $today);
+			if ($outcome !== '') {
+				$result[$outcome]++;
 			}
 		}
 
 		return $result;
 	}//end run()
+
+	/**
+	 * Expire or warn about one sent quote; a failing check is logged and counts for nothing.
+	 *
+	 * @param array<string, mixed> $quote The quote.
+	 * @param DateTimeImmutable    $today Today.
+	 *
+	 * @return string `expired`, `warned` or an empty string.
+	 */
+	private function settle(array $quote, DateTimeImmutable $today): string {
+		try {
+			return $this->apply(quote: $quote, decision: self::decide(quote: $quote, today: $today));
+		} catch (Throwable $e) {
+			$this->logger->warning('Pipelinq: quote expiry check failed', ['quote' => ($quote['id'] ?? ''), 'exception' => $e]);
+
+			return '';
+		}
+	}//end settle()
+
+	/**
+	 * Carry out the decision made for a quote.
+	 *
+	 * @param array<string, mixed> $quote    The quote.
+	 * @param array{0: string, 1: int} $decision The action and the days left.
+	 *
+	 * @return string `expired`, `warned` or an empty string.
+	 */
+	private function apply(array $quote, array $decision): string {
+		[$action, $days] = $decision;
+		if ($action === 'expire' && $this->expire(quote: $quote) === true) {
+			return 'expired';
+		}
+
+		if ($action === 'warn' && $this->warn(quote: $quote, days: $days) === true) {
+			return 'warned';
+		}
+
+		return '';
+	}//end apply()
 
 	/**
 	 * Move one quote to expired and tell its assignee.
@@ -232,45 +269,4 @@ class QuoteExpiry {
 			objectId: (string) ($quote['id'] ?? '')
 		);
 	}//end notify()
-
-	/**
-	 * The data of a found row, with its id.
-	 *
-	 * @param mixed $row An entity or an array.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function dataOf(mixed $row): array
-	{
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		$data = (array) $row->getObject();
-		if (isset($data['id']) === false && method_exists($row, 'getUuid') === true) {
-			$data['id'] = $row->getUuid();
-		}
-
-		return $data;
-	}//end dataOf()
-
-	/**
-	 * A user reference as a plain id.
-	 *
-	 * @param mixed $value A string or an object with an id.
-	 *
-	 * @return string
-	 */
-	private static function reference(mixed $value): string
-	{
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? $value['uuid'] ?? '');
-		}
-
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end reference()
 }//end class

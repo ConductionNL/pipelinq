@@ -941,29 +941,17 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 * @return string|null The greater timestamp, or null when both are empty.
 	 */
 	private function maxIso(?string $left, ?string $right): ?string {
-		$l = $left;
-		if ($left === null || $left === '') {
-			$l = null;
+		// An empty value sorts before every timestamp, so it only wins when both are empty.
+		$greater = (string)$left;
+		if (strcmp($greater, (string)$right) < 0) {
+			$greater = (string)$right;
 		}
 
-		$r = $right;
-		if ($right === null || $right === '') {
-			$r = null;
+		if ($greater === '') {
+			return null;
 		}
 
-		if ($l === null) {
-			return $r;
-		}
-
-		if ($r === null) {
-			return $l;
-		}
-
-		if (strcmp($l, $r) >= 0) {
-			return $l;
-		}
-
-		return $r;
+		return $greater;
 	}//end maxIso()
 
 	/**

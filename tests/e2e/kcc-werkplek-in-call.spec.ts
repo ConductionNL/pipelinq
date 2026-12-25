@@ -14,6 +14,8 @@
  *   "Board PqWorkspaceCustomer in-call header"
  *   "Board PqWorkspaceCustomer card titles"
  *   "Board PqWorkspaceCustomer lists as rows"
+ *   "A call is on"
+ *   "No call"
  */
 
 import type { Locator, Page } from '@playwright/test'
@@ -270,6 +272,56 @@ test.describe('the contact centre page in a call (simple structure)', () => {
 		expect(f!.x + f!.width).toBeLessThanOrEqual(k!.x + 1)
 		expect(Math.abs(w!.y - f!.y)).toBeLessThan(8)
 		expect(Math.abs(f!.y - k!.y)).toBeLessThan(8)
+	})
+
+	// @e2e kcc-werkplek::a-call-is-on
+	test("in a call draws the three columns at the board's widths: the middle one 415 to the outer ones' 332", async ({
+		page,
+	}) => {
+		await takeCall(page)
+		const who = card(page, 'Who is it')
+		const form = card(page, 'This contact moment')
+		const knowledge = card(page, 'Knowledge base')
+		await expect(who).toBeVisible({ timeout: 30_000 })
+		await expect(form).toBeVisible()
+		await expect(knowledge).toBeVisible()
+		const [w, f, k] = await Promise.all([
+			who.boundingBox(),
+			form.boundingBox(),
+			knowledge.boundingBox(),
+		])
+		expect(w && f && k, 'all three cards have a box').toBeTruthy()
+		// 332px : 415px : 332px on the 1120px content width, whatever the window: the middle
+		// column is 1.25 times an outer one and the two outer ones are as wide as each other.
+		expect(f!.width / w!.width).toBeGreaterThan(1.2)
+		expect(f!.width / w!.width).toBeLessThan(1.3)
+		expect(Math.abs(k!.width - w!.width)).toBeLessThan(3)
+	})
+
+	// @e2e kcc-werkplek::no-call
+	test('without a call keeps the twelve equal shares: the four numbers, three shares each, are equally wide and evenly spaced', async ({
+		page,
+	}) => {
+		await gotoAppRoute(page, '/werkplek')
+		const content = page.locator('#content-vue')
+		await expect(content.getByTestId('werkplek-call-timer')).toHaveCount(0)
+		const numbers = content.locator('.grid-stack-item[gs-w="3"]')
+		await expect(numbers.first()).toBeVisible({ timeout: 30_000 })
+		await expect(numbers).toHaveCount(4)
+		const boxes = (
+			await Promise.all([0, 1, 2, 3].map((i) => numbers.nth(i).boundingBox()))
+		)
+			.map((box) => box!)
+			.sort((one, other) => one.x - other.x)
+		// Twelve equal shares give every three-share card the same width and
+		// the same step; the call's column weights (352 : 435 : 352) would not.
+		for (const box of boxes) {
+			expect(Math.abs(box.width - boxes[0].width)).toBeLessThan(2)
+			expect(Math.abs(box.y - boxes[0].y)).toBeLessThan(2)
+		}
+		const step = boxes[1].x - boxes[0].x
+		expect(Math.abs(boxes[2].x - boxes[1].x - step)).toBeLessThan(2)
+		expect(Math.abs(boxes[3].x - boxes[2].x - step)).toBeLessThan(2)
 	})
 
 	// @e2e kcc-werkplek::board-pqworkspacecustomer-card-titles

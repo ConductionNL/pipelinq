@@ -131,6 +131,14 @@ describe('slippedDealRows', () => {
 		).toEqual([])
 	})
 
+	it('ends the quarter on its last day: a slip from the next quarter is not in it', () => {
+		const lastDay = { ...SLIPPED, id: 'lead-6', slipped_from: '2026-06-30' }
+		const nextQuarter = { ...SLIPPED, id: 'lead-7', slipped_from: '2026-07-01' }
+		expect(
+			slippedDealRows([lastDay, nextQuarter], 'Q2-2026').map((row) => row.id),
+		).toEqual(['lead-6'])
+	})
+
 	it('lists the latest slip first', () => {
 		const earlier = {
 			...SLIPPED,

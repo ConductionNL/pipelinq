@@ -109,6 +109,24 @@ describe('ClientBrpLookupDialog', () => {
 		expect(wrapper.emitted('found')).toBeUndefined()
 	})
 
+	it("prefers the BRP's own message over the error code when asking fails", async () => {
+		const http = {
+			post: vi.fn().mockRejectedValue({
+				response: {
+					data: {
+						errorMessage: 'The BSN is not known',
+						error: 'Forbidden',
+					},
+				},
+			}),
+		}
+		const wrapper = mount(BrpDialog, { props: { http } })
+		await wrapper.get('[data-testid="client-brp-bsn"]').setValue('999993653')
+		await wrapper.vm.lookUp()
+
+		expect(wrapper.get('[role="alert"]').text()).toBe('The BSN is not known')
+	})
+
 	it('says so when the BRP found nobody', async () => {
 		const http = {
 			post: vi.fn().mockResolvedValue({

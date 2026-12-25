@@ -156,6 +156,23 @@ class McpSurfaceConformanceTest extends TestCase {
 	}//end testEverySchemaDeclaresExactlyItsVerbs()
 
 	/**
+	 * Lead and ticket expose derived reads only, and a ticket search can be narrowed to one subtype.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#scenario-lead-and-ticket-schemas-declare-derived-reads-while-writes-stay-curated
+	 */
+	public function testTicketSearchFiltersByItsSubtype(): void {
+		$blocks = $this->mcpBlocks();
+		foreach (['lead', 'ticket'] as $slug) {
+			$this->assertArrayNotHasKey(key: 'create', array: $blocks[$slug]['tools'], message: "$slug has no derived create");
+			$this->assertArrayNotHasKey(key: 'update', array: $blocks[$slug]['tools'], message: "$slug has no derived update");
+		}
+
+		$this->assertSame(expected: ['ticketType', 'status', 'client'], actual: $blocks['ticket']['tools']['search']['filters']);
+	}//end testTicketSearchFiltersByItsSubtype()
+
+	/**
 	 * Reads are read-only and writes are not; every tool declares a reach that follows the read/write split.
 	 *
 	 * @return void

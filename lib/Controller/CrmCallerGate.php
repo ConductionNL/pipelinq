@@ -74,7 +74,7 @@ final class CrmCallerGate {
 	 *
 	 * @spec openspec/specs/marketing-api/spec.md
 	 */
-	public function privilegedUserId(): string|JSONResponse {
+	public function requirePrivilegedUserId(): string|JSONResponse {
 		$uid = $this->userId();
 		if ($uid === null) {
 			return $this->unauthorized();
@@ -85,7 +85,7 @@ final class CrmCallerGate {
 		}
 
 		return $uid;
-	}//end privilegedUserId()
+	}//end requirePrivilegedUserId()
 
 	/**
 	 * Generic 401 response.

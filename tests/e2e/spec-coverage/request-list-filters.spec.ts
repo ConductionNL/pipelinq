@@ -252,6 +252,10 @@ test("the filter panel counts the run's requests per value and narrows the list 
 	await expectShown(page, ['B', 'C', 'E'])
 	await toggle(page, 'priority', HIGH)
 	await expectShown(page, ['B', 'E'])
+	// The final slice, asserted in the test itself: only B and E remain.
+	await expect(ownRows(page)).toHaveCount(2, { timeout: 20000 })
+	await expect(ownRows(page).filter({ hasText: titleOf('B') })).toHaveCount(1)
+	await expect(ownRows(page).filter({ hasText: titleOf('E') })).toHaveCount(1)
 })
 
 test('the search matches title and description regardless of case, and combines with a facet', async ({
@@ -274,4 +278,7 @@ test('the search matches title and description regardless of case, and combines 
 	await toggle(page, 'priority', HIGH)
 	await expectShown(page, ['D'])
 	await expectCounts(page, 'channel', [[PHONE, 1]])
+	// The final slice, asserted in the test itself: only D remains.
+	await expect(ownRows(page)).toHaveCount(1, { timeout: 20000 })
+	await expect(ownRows(page).filter({ hasText: titleOf('D') })).toHaveCount(1)
 })

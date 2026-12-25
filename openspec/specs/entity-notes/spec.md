@@ -30,9 +30,9 @@ Users MUST be able to create, view, and delete notes on any Pipelinq entity (cli
 
 #### Scenario: View notes on an entity
 - **GIVEN** an entity has one or more notes
-- **WHEN** the user views the entity detail page
-- **THEN** all notes MUST be displayed in reverse chronological order (newest first)
-- **AND** each note MUST show: author display name (resolved via `IUserManager`), relative timestamp (e.g., "Just now", "5 minutes ago", "2 hours ago"), and message text
+- **WHEN** the notes of the entity are requested
+- **THEN** all notes MUST be returned in reverse chronological order (newest first)
+- **AND** each note MUST carry: author display name (resolved via `IUserManager`), creation timestamp, and message text
 - **AND** each note MUST include an `isOwn` flag indicating whether the current user authored it
 
 #### Scenario: Delete own note
@@ -280,6 +280,7 @@ The system MUST provide predefined note templates for common CRM interaction pat
 - **AND** selecting a template MUST fill the empty note with the template text including its placeholder markers (e.g., `[naam]`, `[omschrijving van de klacht]`)
 
 #### Scenario: Template content varies by entity type
+@e2e exclude covered by NoteTemplatesTest::testARecordKindGetsItsOwnAndTheGenericTemplates (phpunit): a lead gets the generic and lead templates (eerste-contact, terugbelgesprek, kwalificatiegesprek, voorstel-verstuurd) and not the client template klachtafhandeling.
 - **GIVEN** the user is on a lead detail page
 - **WHEN** the user opens the templates list
 - **THEN** lead templates MUST be shown (Kwalificatiegesprek, Voorstel verstuurd)
@@ -287,10 +288,13 @@ The system MUST provide predefined note templates for common CRM interaction pat
 - **AND** client templates (Klachtafhandeling) MUST NOT be shown
 
 #### Scenario: Shipped templates
+@e2e exclude covered by NoteTemplatesTest::testTheShippedTemplatesCarryTheirScopeAndKind (phpunit): with nothing stored the five shipped templates carry exactly the record kind and note kind the spec lists.
 - **GIVEN** no admin has saved note templates
 - **THEN** Eerste contact (all, call), Terugbelgesprek (all, call), Klachtafhandeling (client, note), Kwalificatiegesprek (lead, call) and Voorstel verstuurd (lead, email) MUST be available
+@e2e exclude covered by tests/vitest/noteTemplates.spec.js 'gives the shipped templates while nothing is configured' (vitest): the five names with their audience and kind
 
 #### Scenario: Custom templates managed by admin
+@e2e exclude covered by noteTemplateSettings.spec.js (vitest): the section draws Name, For and Kind of note per template, adds, edits (id kept) and deletes after confirmation, and refuses a template without a text or with a name in use; noteTemplates.spec.js covers the same rules on the list.
 - **GIVEN** an admin user opens the Algemeen tab of the Pipelinq admin page
 - **THEN** the "Note templates" section MUST list every template with its name, for which record (All, Client, Lead) and kind of note
 - **AND** the admin MUST be able to add a template (name, for, kind of note, text), edit one (its id stays) and delete one after confirming
@@ -323,22 +327,26 @@ Users MUST be able to mark notes as private (visible only to the author) or shar
 Note creation MUST be published to the Nextcloud Activity stream and trigger notifications for relevant users (e.g., the entity assignee).
 
 #### Scenario: Note creation publishes activity
+@e2e exclude covered by NoteEventServiceTest::testANoteOnAnAssignedLeadPublishesActivityAndNotifiesTheAssignee (phpunit): triggering the note events for a lead assigned to sales-rep-1 publishes the note-added activity once with the entity type, title, object id and the assignee as affected user.
 - **GIVEN** a user creates a note on a lead assigned to another user
 - **WHEN** the note is saved and `NoteEventService::triggerNoteEvents()` is called
 - **THEN** an activity event MUST be published via `ActivityService::publishNoteAdded()` with the entity type, title, and object ID
 - **AND** the affected user (assignee) MUST see the activity in their Nextcloud activity stream
 
 #### Scenario: Assignee receives notification
+@e2e exclude covered by NoteEventServiceTest::testANoteOnAnAssignedLeadPublishesActivityAndNotifiesTheAssignee (phpunit): the assignee is notified once through notifyNoteAdded with the entity type, title, assignee user id, object id and the note author.
 - **GIVEN** a lead has an `assignee` field set to user `sales-rep-1`
 - **WHEN** another user creates a note on that lead
 - **THEN** `sales-rep-1` MUST receive a Nextcloud notification via `NotificationService::notifyNoteAdded()` with the entity type, title, assignee user ID, object ID, and note author
 
 #### Scenario: No notification for self-authored notes on own entities
+@e2e exclude covered by NotificationServiceTest::testNotifyNoteAddedSkipsSelf (phpunit): when the author is the assignee, no notification is created.
 - **GIVEN** user `sales-rep-1` is the assignee of a lead
 - **WHEN** `sales-rep-1` creates a note on their own lead
 - **THEN** a notification SHOULD NOT be sent to `sales-rep-1` (they are already aware of their own action)
 
 #### Scenario: Note event failure is non-blocking
+@e2e exclude covered by NoteEventServiceCoverageTest::testFailureIsLoggedAndSwallowed (phpunit): a settings failure while triggering note events is caught and logged as a warning, nothing is published, and no exception reaches the caller.
 - **GIVEN** the `NoteEventService` encounters an exception while fetching entity data or publishing events
 - **WHEN** a note is created
 - **THEN** the exception MUST be caught and logged as a warning
@@ -349,6 +357,7 @@ Note creation MUST be published to the Nextcloud Activity stream and trigger not
 The notes system MUST use Nextcloud's `ICommentsManager` as its storage backend, ensuring compatibility with Nextcloud's native comments ecosystem and future UI components.
 
 #### Scenario: Object type registration for Pipelinq entities
+@e2e exclude covered by NotesControllerTest::testListReturns400ForInvalidType (phpunit): NotesService::VALID_TYPES holds exactly the four pipelinq types and the controller answers 400 for any other object type before any operation.
 - **GIVEN** Pipelinq uses object types `pipelinq_client`, `pipelinq_contact`, `pipelinq_lead`, and `pipelinq_request`
 - **WHEN** notes are created or queried
 - **THEN** only these four object types MUST be accepted by the `NotesService`

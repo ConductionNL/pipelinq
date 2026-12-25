@@ -8,8 +8,6 @@
  * created event, navigation or toast, error text, saving state), the contact
  * create with its seed and error paths, the add-contact-role form guard and
  * the log-visit form guard.
- *
- * @spec openspec/specs/fe-dialogs/spec.md
  */
 
 import { config, flushPromises, mount } from '@vue/test-utils'
@@ -211,7 +209,7 @@ function button(wrapper, text) {
 describe('LeadCreateDialog', () => {
 	it('enables Create once the form is valid, saves the lead and opens it', async () => {
 		const { wrapper, router } = mountWithRouter(dialogs.LeadCreateDialog)
-		expect(wrapper.find('.dialog').attributes('data-name')).toBe('New Lead')
+		expect(wrapper.find('.dialog').attributes('data-name')).toBe('New lead')
 		expect(button(wrapper, 'Create').attributes('disabled')).toBeDefined()
 		const leadForm = wrapper.findComponent({ name: 'LeadForm' })
 		leadForm.vm.$emit('update:valid', true)

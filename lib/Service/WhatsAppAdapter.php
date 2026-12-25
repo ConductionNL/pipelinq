@@ -939,9 +939,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 		$conversationId = '';
 		if ($contactId !== '') {
 			$conversationId = $this->findOrOpenConversation(
-				contactId: $contactId,
-				providerId: $providerId,
-				channel: 'whatsapp',
+				identity: ['contactId' => $contactId, 'providerId' => $providerId, 'channel' => 'whatsapp'],
 				scope: self::LOOKUP_SCOPE,
 			);
 		}
@@ -1239,9 +1237,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 */
 	private function failedMessagePayload(WhatsAppSendRun $run, WhatsAppSendFailure $failure): array {
 		$conversationId = $this->findOrOpenConversation(
-			contactId: $run->message->contactId,
-			providerId: $failure->providerId,
-			channel: 'whatsapp',
+			identity: ['contactId' => $run->message->contactId, 'providerId' => $failure->providerId, 'channel' => 'whatsapp'],
 		);
 
 		return ['contactId' => $run->message->contactId, 'conversationId' => $conversationId]
@@ -1320,9 +1316,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 */
 	private function persistOutbound(WhatsAppProviderAttempt $attempt, string $externalMessageId): ?array {
 		$conversationId = $this->findOrOpenConversation(
-			contactId: $attempt->run->message->contactId,
-			providerId: $attempt->providerId,
-			channel: 'whatsapp',
+			identity: ['contactId' => $attempt->run->message->contactId, 'providerId' => $attempt->providerId, 'channel' => 'whatsapp'],
 		);
 
 		return $this->persistMessage(
@@ -1416,61 +1410,6 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	}//end extractMetaMessage()
 
 	/**
-	 * Find or open a conversation row for (contact, provider, channel).
-	 *
-	 * @param string $contactId Contact UUID.
-	 * @param string $providerId Provider UUID.
-	 * @param string $channel Channel.
-	 * @param array<string, bool> $scope OpenRegister access scope for the lookup (LOOKUP_SCOPE from the webhook); the open runs as the caller.
-	 *
-	 * @return string Conversation UUID.
-	 */
-	private function findOrOpenConversation(string $contactId, string $providerId, string $channel, array $scope = []): string {
-		$objectService = $this->getObjectService();
-		if ($objectService === null) {
-			return '';
-		}
-
-		$schema = $this->resolveSchemaSlug(key: 'conversation_schema', default: self::DEFAULT_CONVERSATION_SCHEMA_SLUG);
-		$conversation = ['contactId' => $contactId, 'providerId' => $providerId, 'channel' => $channel, 'status' => 'open'];
-
-		$existingId = $this->findOpenConversation(objectService: $objectService, conversation: $conversation, schema: $schema, scope: $scope);
-		if ($existingId !== null) {
-			return $existingId;
-		}
-
-		return $this->openConversation(objectService: $objectService, conversation: $conversation, schema: $schema);
-	}//end findOrOpenConversation()
-
-	/**
-	 * The id of the first open conversation matching the identity, or null when there is none.
-	 *
-	 * @param object $objectService The OpenRegister ObjectService.
-	 * @param array<string, string> $conversation The contact, provider, channel and open status.
-	 * @param string $schema The conversation schema slug.
-	 * @param array<string, bool> $scope OpenRegister access scope for the lookup.
-	 *
-	 * @return string|null The conversation id, or null when none is open.
-	 */
-	private function findOpenConversation(object $objectService, array $conversation, string $schema, array $scope): string|null {
-		try {
-			$rows = $objectService->findAll(
-				config: ['filters' => $conversation + ['register' => $this->getRegisterSlug(), 'schema' => $schema]],
-				_rbac: ($scope['_rbac'] ?? true),
-				_multitenancy: ($scope['_multitenancy'] ?? true),
-			);
-		} catch (Throwable $e) {
-			$rows = [];
-		}
-
-		if (is_array($rows) === true && $rows !== []) {
-			return $this->extractId(payload: $this->toArray(value: $rows[0]));
-		}
-
-		return null;
-	}//end findOpenConversation()
-
-	/**
 	 * Open a new conversation, returning its id or '' when the save fails.
 	 *
 	 * @param object $objectService The OpenRegister ObjectService.
@@ -1478,8 +1417,10 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 * @param string $schema The conversation schema slug.
 	 *
 	 * @return string The new conversation id.
+	 *
+	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
-	private function openConversation(object $objectService, array $conversation, string $schema): string {
+	protected function openConversation(object $objectService, array $conversation, string $schema): string {
 		try {
 			$saved = $objectService->saveObject(
 				object: $conversation,

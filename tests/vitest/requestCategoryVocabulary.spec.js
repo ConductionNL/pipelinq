@@ -215,11 +215,14 @@ describe('RequestForm Categorie', () => {
 		axiosMock.get.mockResolvedValue({ data: { results: [] } })
 		const wrapper = await mountForm({ boardLayout: true })
 		expect(categoryField(wrapper)).toBeUndefined()
-		expect(
-			wrapper
-				.findAllComponents({ name: 'NcTextField' })
-				.some((c) => c.props('label') === 'Category'),
-		).toBe(true)
+		const text = wrapper
+			.findAllComponents({ name: 'NcTextField' })
+			.find((c) => c.props('label') === 'Category')
+		expect(text).toBeTruthy()
+		text.vm.$emit('update:modelValue', 'Parkeervergunning')
+		wrapper.vm.form.title = 'Straatfeest'
+		wrapper.vm.onSave()
+		expect(wrapper.emitted('save')[0][0].category).toBe('Parkeervergunning')
 	})
 
 	it('shows a stored category outside the list as selected', async () => {
@@ -232,5 +235,7 @@ describe('RequestForm Categorie', () => {
 			value: 'oud-onderwerp',
 			label: 'oud-onderwerp',
 		})
+		wrapper.vm.onSave()
+		expect(wrapper.emitted('save')[0][0].category).toBe('oud-onderwerp')
 	})
 })

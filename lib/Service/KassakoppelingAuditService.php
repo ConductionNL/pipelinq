@@ -179,17 +179,35 @@ class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface 
 	 * @spec openspec/specs/pos-kassakoppeling-audit/spec.md
 	 */
 	public function listEntries(array $filters = []): array {
-		[$register, $schema] = $this->config();
+		$filtered = (new KassakoppelingAuditFilter(filters: $filters))->keep(entries: $this->auditRows());
 
+		return $this->orderedByTimestamp(entries: $filtered, filters: $filters);
+	}//end listEntries()
+
+	/**
+	 * Every audit entry, each with its verification state as true, false or pending.
+	 *
+	 * @return array<int, array<string, mixed>> The entries.
+	 */
+	private function auditRows(): array {
+		$rows = [];
+		foreach ($this->auditResults() as $result) {
+			$row = $this->toArray(object: $result);
+			$row['verification'] = $this->verificationState(row: $row);
+			$rows[]              = $row;
+		}
+
+		return $rows;
+	}//end auditRows()
+
+	/**
+	 * The stored audit objects; a listing that fails is logged and answers none.
+	 *
+	 * @return iterable<mixed> The objects.
+	 */
+	private function auditResults(): iterable {
 		try {
-			$results = $this->getObjectService()->findAll(
-				config: [
-					'filters' => [
-						'register' => $register,
-						'schema' => $schema,
-					],
-				]
-			);
+			$results = $this->getObjectService()->findAll(config: $this->listConfig());
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Pipelinq: kassakoppeling audit listing failed; returning empty',
@@ -198,37 +216,58 @@ class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface 
 			return [];
 		}
 
-		$rows = [];
-		foreach (($results ?? []) as $result) {
-			$row = $this->toArray(object: $result);
-			$row['verification'] = match ($row['verified'] ?? null) {
-				true => 'true',
-				false => 'false',
-				default => 'pending',
-			};
-			$rows[] = $row;
-		}
+		return ($results ?? []);
+	}//end auditResults()
 
-		$filtered = array_values(
-			array_filter(
-				$this->applyFilters(entries: $rows, filters: $filters),
-				fn (array $entry): bool => $this->matchesState(entry: $entry, filters: $filters)
-			)
-		);
+	/**
+	 * The findAll config that selects the audit register and schema.
+	 *
+	 * @return array<string, array<string, mixed>> The config.
+	 */
+	private function listConfig(): array {
+		[$register, $schema] = $this->config();
 
+		return ['filters' => ['register' => $register, 'schema' => $schema]];
+	}//end listConfig()
+
+	/**
+	 * The verification state of an audit row: true, false or pending.
+	 *
+	 * @param array<string, mixed> $row The audit row.
+	 *
+	 * @return string The state.
+	 */
+	private function verificationState(array $row): string {
+		return match ($row['verified'] ?? null) {
+			true => 'true',
+			false => 'false',
+			default => 'pending',
+		};
+	}//end verificationState()
+
+	/**
+	 * Entries ordered by timestamp: ascending unless the `order` filter is desc.
+	 *
+	 * @param array<int, array<string, mixed>> $entries The entries.
+	 * @param array<string, mixed>             $filters The filters.
+	 *
+	 * @return array<int, array<string, mixed>> The ordered entries.
+	 */
+	private function orderedByTimestamp(array $entries, array $filters): array {
 		$direction = 1;
 		if (($filters['order'] ?? '') === 'desc') {
 			$direction = -1;
 		}
+
 		usort(
-			$filtered,
+			$entries,
 			function (array $left, array $right) use ($direction): int {
 				return $direction * strcmp((string)($left['timestamp'] ?? ''), (string)($right['timestamp'] ?? ''));
 			}
 		);
 
-		return $filtered;
-	}//end listEntries()
+		return $entries;
+	}//end orderedByTimestamp()
 
 	/**
 	 * Fetch a single audit entry by id.
@@ -557,139 +596,6 @@ class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface 
 			throw new OCSBadRequestException('Veld "amount" is verplicht (cents).');
 		}
 	}//end validateInput()
-
-	/**
-	 * Apply the whitelisted filter keys to an in-memory entry list.
-	 *
-	 * @param array<int, array<string, mixed>> $entries The candidate entries.
-	 * @param array<string, mixed> $filters The whitelisted filters.
-	 *
-	 * @return array<int, array<string, mixed>> The filtered entries.
-	 */
-	private function applyFilters(array $entries, array $filters): array {
-		$criteria = [];
-		foreach (['registerNumber', 'operatorId', 'action', 'from', 'to'] as $key) {
-			$criteria[$key] = (string)($filters[$key] ?? '');
-		}
-
-		$kept = [];
-		foreach ($entries as $entry) {
-			if ($this->matchesFilters(entry: $entry, criteria: $criteria) === true) {
-				$kept[] = $entry;
-			}
-		}
-
-		return $kept;
-	}//end applyFilters()
-
-	/**
-	 * Whether an entry passes the register, operator, action and date filters.
-	 *
-	 * @param array<string, mixed> $entry The entry.
-	 * @param array<string, string> $criteria The filter values ('' = no filter).
-	 *
-	 * @return bool
-	 */
-	private function matchesFilters(array $entry, array $criteria): bool {
-		return $this->matchesExact(entry: $entry, criteria: $criteria, key: 'registerNumber') === true
-			&& $this->matchesOperator(entry: $entry, operator: $criteria['operatorId']) === true
-			&& $this->matchesExact(entry: $entry, criteria: $criteria, key: 'action') === true
-			&& $this->matchesWindow(timestamp: (string)($entry['timestamp'] ?? ''), criteria: $criteria) === true;
-	}//end matchesFilters()
-
-	/**
-	 * Whether an entry's field equals the filter value (or the filter is empty).
-	 *
-	 * @param array<string, mixed> $entry The entry.
-	 * @param array<string, string> $criteria The filter values.
-	 * @param string $key The field and filter key.
-	 *
-	 * @return bool
-	 */
-	private function matchesExact(array $entry, array $criteria, string $key): bool {
-		return $criteria[$key] === '' || (string)($entry[$key] ?? '') === $criteria[$key];
-	}//end matchesExact()
-
-	/**
-	 * Whether an entry's operator holds the operator filter (or the filter is empty).
-	 *
-	 * @param array<string, mixed> $entry The entry.
-	 * @param string $operator The operator filter.
-	 *
-	 * @return bool
-	 */
-	private function matchesOperator(array $entry, string $operator): bool {
-		return $operator === '' || stripos((string)($entry['operatorId'] ?? ''), $operator) !== false;
-	}//end matchesOperator()
-
-	/**
-	 * Whether a timestamp lies within the from/to filters (an empty timestamp always does).
-	 *
-	 * @param string $timestamp The entry timestamp.
-	 * @param array<string, string> $criteria The filter values.
-	 *
-	 * @return bool
-	 */
-	private function matchesWindow(string $timestamp, array $criteria): bool {
-		if ($timestamp === '') {
-			return true;
-		}
-
-		if ($criteria['from'] !== '' && strcmp($timestamp, $criteria['from']) < 0) {
-			return false;
-		}
-
-		return $criteria['to'] === '' || strcmp($timestamp, $criteria['to']) <= 0;
-	}//end matchesWindow()
-
-	/**
-	 * Whether an entry matches the verification, export and search filters.
-	 *
-	 * @param array<string, mixed> $entry   The entry.
-	 * @param array<string, mixed> $filters The filters.
-	 *
-	 * @return bool True when the entry is kept.
-	 */
-	private function matchesState(array $entry, array $filters): bool {
-		$verified = (string)($filters['verified'] ?? '');
-		if ($verified !== '' && $verified !== $entry['verification']) {
-			return false;
-		}
-
-		$exported   = (string)($filters['exported'] ?? '');
-		$isExported = 'false';
-		if (($entry['exportedAt'] ?? null) !== null && $entry['exportedAt'] !== '') {
-			$isExported = 'true';
-		}
-
-		if ($exported !== '' && $exported !== $isExported) {
-			return false;
-		}
-
-		return $this->matchesSearch(entry: $entry, search: (string)($filters['search'] ?? ''));
-	}//end matchesState()
-
-	/**
-	 * Whether an entry's register, operator or transaction holds the search.
-	 *
-	 * @param array<string, mixed> $entry  The entry.
-	 * @param string               $search The search, empty for every entry.
-	 *
-	 * @return bool True when the entry is kept.
-	 */
-	private function matchesSearch(array $entry, string $search): bool {
-		if ($search === '') {
-			return true;
-		}
-
-		foreach (['registerNumber', 'operatorId', 'transactionUuid'] as $field) {
-			if (stripos((string)($entry[$field] ?? ''), $search) !== false) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end matchesSearch()
 
 	/**
 	 * Parse an ISO 8601 date or date-time into a UTC DateTimeImmutable.

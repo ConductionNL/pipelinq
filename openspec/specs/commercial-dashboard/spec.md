@@ -22,6 +22,7 @@ figures for the preceding equal-length window. An unknown period
 SHALL raise `InvalidArgumentException`.
 
 #### Scenario: Commercial overview computes the six figures
+@e2e exclude covered by CommercialAnalyticsServiceTest::testCommercialOverviewComputesFigures (phpunit): revenue 4400, wonValue 4000, winRate 66.7, avgDealSize 2000, weightedForecast 2750 and openPipelineValue 7000 are returned with a previousPeriod block.
 
 - **GIVEN** leads with mixed status/value/probability and settled
   POS transactions in the window
@@ -30,6 +31,7 @@ SHALL raise `InvalidArgumentException`.
   weightedForecast and openPipelineValue plus a previousPeriod block
 
 #### Scenario: Unknown period rejected
+@e2e exclude covered by CommercialAnalyticsServiceTest::testCommercialOverviewRejectsUnknownPeriod (phpunit): getCommercialOverview('decade') raises InvalidArgumentException.
 
 - **GIVEN** an unsupported period string
 - **WHEN** `getCommercialOverview('decade')` is called
@@ -49,6 +51,7 @@ eight by value). Each SHALL return the established
 breakdown metrics carry the label in `date`.
 
 #### Scenario: Pipeline-by-stage sums open-lead value per stage
+@e2e exclude covered by CommercialAnalyticsServiceTest::testPipelineByStageSumsOpenValueOrdered (phpunit): the pipeline-by-stage series has one entry per stage with the summed open value, in stage order.
 
 - **GIVEN** open leads across several pipeline stages
 - **WHEN** `getTrends('pipeline-by-stage', 'quarter')` is called
@@ -56,6 +59,7 @@ breakdown metrics carry the label in `date`.
   value, ordered by stage order
 
 #### Scenario: Revenue-by-category buckets unresolved lines under Other
+@e2e exclude covered by CommercialAnalyticsServiceTest::testRevenueByCategoryBucketsOther (phpunit): the line with no resolvable category is summed under Other (50) next to Drinks and Food.
 
 - **GIVEN** POS lines, some linked to categorised products and some
   with no resolvable category
@@ -71,6 +75,7 @@ user, returning a static error envelope (never the raw exception)
 on invalid period (400) or OpenRegister outage (500).
 
 #### Scenario: Endpoint returns the commercial overview
+@e2e exclude covered by tests/Unit/Service/CommercialAnalyticsServiceTest.php::testCommercialOverviewComputesFigures (phpunit)
 
 - **GIVEN** an authenticated user
 - **WHEN** they GET `/api/analytics/commercial?period=month`
@@ -183,6 +188,7 @@ resolver) are out of scope and MUST NOT carry an unresolved `@config.*` token.
 **Feature tier**: MVP
 
 #### Scenario: USD-configured instance formats KPIs as dollars
+@e2e exclude covered by reportingCurrency.spec.js::formatEur uses the reporting currency, not EUR (vitest): with USD configured the KPI formatter writes dollars and no euro amount.
 
 - **GIVEN** the reporting currency app-config key is `USD`
 - **WHEN** the user opens the Commercial overview dashboard
@@ -191,12 +197,14 @@ resolver) are out of scope and MUST NOT carry an unresolved `@config.*` token.
 - **AND** no figure renders with `€`
 
 #### Scenario: EUR-configured instance formats KPIs as euros
+@e2e exclude covered by reportingCurrency.spec.js::writes euros for an EUR-configured instance (vitest): the KPI formatter writes euros.
 
 - **GIVEN** the reporting currency app-config key is `EUR`
 - **WHEN** the user opens the Commercial overview dashboard
 - **THEN** the same KPIs render with the `€` / EUR currency symbol
 
 #### Scenario: Unconfigured instance falls back to EUR
+@e2e exclude covered by reportingCurrency.spec.js::falls back to euros when unset and never prints the config placeholder (vitest): an unset or placeholder currency reads as euros.
 
 - **GIVEN** the reporting currency app-config key is unset (the setup wizard has not run)
 - **WHEN** the user opens any dashboard with currency KPIs
@@ -213,12 +221,14 @@ value in the reports SHALL use the same win chance. Lists that show a lead's
 chance SHALL label it "Win chance".
 
 #### Scenario: A scored tender adds to the forecast
+@e2e exclude covered by CommercialAnalyticsServiceTest::testWeightedForecastUsesQualificationScoreNotProbability (phpunit): an open lead worth 250000 with qualification score 65 and no probability adds 162500 to the weighted forecast.
 
 - GIVEN an open lead worth 250000 with qualification score 65 and no probability
 - WHEN the sales manager opens the dashboard
 - THEN the weighted forecast includes 162500 for that lead
 
 #### Scenario: A stray probability does not count
+@e2e exclude covered by CommercialAnalyticsServiceTest::testWeightedForecastUsesQualificationScoreNotProbability (phpunit): an open lead worth 1000 with probability 90 and no qualification score adds 0 to the weighted forecast.
 
 - GIVEN an open lead worth 1000 with probability 90 and no qualification score
 - WHEN the forecast is computed
@@ -264,6 +274,7 @@ currency when the object has none. No money display in the CRM, forecast or
 booking surfaces SHALL hardcode EUR.
 
 #### Scenario: My Work shows a lead value in the chosen currency
+@e2e exclude covered by reportingCurrency.spec.js::shows a lead without a currency of its own in the chosen currency (vitest): formatMoney writes USD when setup chose USD.
 
 - GIVEN setup chose USD as the currency
 - AND a lead worth 1000 without a currency of its own
@@ -271,12 +282,14 @@ booking surfaces SHALL hardcode EUR.
 - THEN the lead shows its value as a USD amount
 
 #### Scenario: A service keeps its own currency
+@e2e exclude covered by reportingCurrency.spec.js::objectCurrency uses the row currency, else the reporting currency (vitest): the services price column formats with the row's own GBP.
 
 - GIVEN a service priced 25 in GBP
 - WHEN the user opens the services list
 - THEN the price shows as a GBP amount
 
 #### Scenario: Blast attribution follows the deal
+@e2e exclude covered by AttributionServiceTest::testAttributionCurrencyFollowsTheDealOrTheReportingCurrency (phpunit): with USD chosen in setup, a deal without a currency is attributed in USD, a deal with its own currency in that one (GBP), and the summary reads USD.
 
 - GIVEN setup chose USD and a won deal without a currency
 - WHEN a blast is linked to the deal
@@ -289,6 +302,7 @@ The commercial overview SHALL return `wonCount` and `lostCount` for the window (
 the open value (null when nothing is open).
 
 #### Scenario: Two won, one lost, four open of which three scored
+@e2e exclude covered by CommercialAnalyticsServiceTest::testCommercialOverviewCountsTheDealsBehindItsFigures (phpunit): the overview returns wonCount 2, lostCount 1, openCount 4 and scoredOpenCount 3.
 
 - **WHEN** the window holds two won deals and one lost deal, and four leads are open, three with a qualification score
 - **THEN** the overview returns `wonCount` 2, `lostCount` 1, `openCount` 4 and `scoredOpenCount` 3
@@ -300,6 +314,78 @@ With a pipeline target set, the overview SHALL return `targetRemaining`, the tar
 null; with the target met `pipelineCover` SHALL be null.
 
 #### Scenario: Target 9000, won 4000, open 7000
+@e2e exclude covered by CommercialAnalyticsServiceTest::testCommercialOverviewGivesThePipelineCover (phpunit): with target 9000, won 4000 and open 7000, targetRemaining is 5000 and pipelineCover is 1.4.
 
 - **WHEN** the target is 9000, the window's won value 4000 and the open value 7000
 - **THEN** `targetRemaining` is 5000 and `pipelineCover` is 1.4
+
+### Requirement: A lead without a score weighs by its stage's win chance
+
+The weighted forecast MUST weigh an open lead by its `qualificationScore` (0-100,
+clamped) when it has one, else by the `probability` (0-100, clamped) of its stage
+in its pipeline's `stages`, else by 0.
+
+#### Scenario: an unscored lead in a stage with a chance
+
+- **GIVEN** an open lead of 10000 without a qualification score, in stage "Voorstel" of a pipeline whose stage "Voorstel" has probability 50
+- **WHEN** the commercial overview computes the weighted forecast
+- **THEN** the lead adds 5000
+
+#### Scenario: a scored lead
+
+- **GIVEN** the same lead with qualification score 20
+- **WHEN** the forecast is computed
+- **THEN** the lead adds 2000, the stage's chance is not used
+
+### Requirement: A lead records when it was won and when it closed
+
+The lead's `win` transition MUST stamp `wonAt` and `closedAt` with the moment of the
+transition, `lose` MUST stamp `closedAt` (and leave `wonAt` empty), and `reopen` MUST
+clear both. The stamps are declared on the lifecycle (`set-fields`, `@now`), so they
+run for every way the status changes.
+
+#### Scenario: a lead is won
+
+- **GIVEN** an open lead
+- **WHEN** it is closed as won
+- **THEN** `wonAt` and `closedAt` hold the moment it was won
+
+#### Scenario: a won lead is reopened
+
+- **GIVEN** a won lead with `wonAt` and `closedAt`
+- **WHEN** it is reopened
+- **THEN** `wonAt` and `closedAt` are empty
+
+#### Scenario: a lead closed before the stamps existed
+@e2e exclude covered by BackfillLeadCloseDatesTest::testNothingSetIsOverwrittenAndOpenLeadsAreSkipped (phpunit): the repair step fills a missing wonAt or closedAt from stageEnteredAt (or the last update when that is unknown), leaves a date that is already set as it is, and skips open leads.
+
+- **GIVEN** a won or lost lead without `closedAt` (or a won lead without `wonAt`)
+- **WHEN** the app's repair steps run
+- **THEN** the missing date holds the moment the lead entered its stage, or its last update when that is unknown
+- **AND** a date that is already set is left as it is
+
+### Requirement: A lost lead records why it was lost
+
+A lead MUST carry `lostReason`, one of `price`, `competitor`, `timing`, `no_budget`,
+`no_decision`, `requirements` or `other`, and `lostReasonNote`, free text. The app MUST
+ask for both when a lead is marked lost, as inputs of the `lose` transition, and MUST
+NOT require them, so a lead closed by a tool or a stage move without a reason still
+closes. `win` and `reopen` MUST clear both.
+
+#### Scenario: a lead is lost to a competitor
+
+- **GIVEN** an open lead
+- **WHEN** it is marked lost with reason `competitor` and the note "Koos voor een SaaS-pakket"
+- **THEN** the lead holds `lostReason` `competitor` and that note, and `closedAt` the moment it was lost
+
+#### Scenario: a lost lead is reopened
+
+- **GIVEN** a lost lead with a lost reason
+- **WHEN** it is reopened
+- **THEN** `lostReason` and `lostReasonNote` are empty
+
+#### Scenario: a lead is lost without a reason
+
+- **GIVEN** an open lead
+- **WHEN** it is marked lost and the reason is left empty
+- **THEN** the lead is lost with `closedAt` set and no `lostReason`

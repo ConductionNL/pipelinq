@@ -29,7 +29,8 @@ namespace OCA\Pipelinq\Portal;
  * customer portal, and the client's own, read in the portal's inbox. A
  * message is a portal interaction (`ticketType` interaction, `channel`
  * portal) on the client's record; the portal reads only those, scoped by the
- * client the portal account names (`clientRef`). Who wrote it, what it is
+ * client the portal account names (`clientId`, the claim portaliq's client link
+ * writes and every pipelinq portal collection scopes on). Who wrote it, what it is
  * about (with a link to that page) and the filter chip it falls under come
  * from the interaction's own portal fields; `portalReadAt` marks it read, so
  * an empty one counts as new in the portal's badge.
@@ -48,6 +49,14 @@ final class PortalMessages {
 	public const COLLECTION = 'myMessages';
 
 	/**
+	 * The claim the client is read from: pipelinq's one client claim, the
+	 * one portaliq's client link writes (`claims.pipelinq.clientId`).
+	 *
+	 * @var string
+	 */
+	public const CLIENT_CLAIM = 'clientId';
+
+	/**
 	 * The interaction fields the client reads. Assignee, notes, call internals
 	 * and every other internal field stay out.
 	 *
@@ -63,6 +72,7 @@ final class PortalMessages {
 		'portalAboutLink',
 		'portalTab',
 		'portalReadAt',
+		'portalArchived',
 		'parentTicket',
 	];
 
@@ -73,6 +83,7 @@ final class PortalMessages {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-conversation-reads-as-one-thread-in-the-customer-portal-req-cmp-004
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-archives-a-message-in-the-customer-portal-req-cmp-008
 	 */
 	public static function collection(): array {
 		return [
@@ -81,7 +92,7 @@ final class PortalMessages {
 			'register'         => 'pipelinq',
 			'schema'           => 'ticket',
 			'scopeField'       => 'client',
-			'scopeClaim'       => 'clientRef',
+			'scopeClaim'       => self::CLIENT_CLAIM,
 			// Only the portal's own messages: never a phone call, a visit or an
 			// e-mail note, which are internal contact moments.
 			'filter'           => ['ticketType' => 'interaction', 'channel' => 'portal'],
@@ -92,6 +103,8 @@ final class PortalMessages {
 				'body'       => 'description',
 				'receivedAt' => 'occurredAt',
 				'readAt'     => 'portalReadAt',
+				// The client archives a message (board conduction/PtMessages).
+				'archived'   => 'portalArchived',
 			],
 			'senderRoleField'  => 'portalSender',
 			'aboutField'       => 'portalAbout',
@@ -138,20 +151,71 @@ final class PortalMessages {
 			'method'         => 'POST',
 			'attachTo'       => ['app' => 'pipelinq', 'schema' => 'ticket', 'collection' => self::COLLECTION],
 			'rowField'       => 'message',
-			'scopeClaim'     => 'clientRef',
+			'scopeClaim'     => self::CLIENT_CLAIM,
 			'fields'         => ['message', 'text'],
 			'requiredFields' => ['text'],
 			'fieldConfigs'   => [
 				'message' => ['visible' => false, 'required' => true],
 				'text'    => ['label' => 'Je reactie', 'required' => true, 'size' => 'full'],
 			],
-			'files'          => [
-				'field' => 'files',
-				'max'   => self::REPLY_MAX_FILES,
-				'label' => 'Foto of bestand toevoegen',
-			],
+			'files'          => self::FILES,
 			'submitLabel'    => 'Reactie versturen',
 			'successMessage' => 'Je reactie is verstuurd.',
 		];
 	}//end replyAction()
+
+	/**
+	 * The files a reply or a new message carries, sent multipart under `files`.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const FILES = [
+		'field' => 'files',
+		'max'   => self::REPLY_MAX_FILES,
+		'label' => 'Foto of bestand toevoegen',
+	];
+
+	/**
+	 * How the new-message form shows its two fields.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private const SEND_FIELD_CONFIGS = [
+		'subject' => ['label' => 'Onderwerp', 'required' => true, 'size' => 'large'],
+		'text'    => ['label' => 'Je bericht', 'required' => true, 'size' => 'full'],
+	];
+
+	/**
+	 * The new-message action id.
+	 *
+	 * @var string
+	 */
+	public const SEND_ACTION = 'sendMessage';
+
+	/**
+	 * The client's new message, with files: an endpoint action on the
+	 * messages page (board conduction/PtMessages "Nieuw bericht"). Portaliq
+	 * signs the client's reference into the assertion and forwards the files
+	 * multipart under `files`; the receiver checks the client again and
+	 * writes the message in the client's own organisation.
+	 *
+	 * @return array<string, mixed> The action declaration.
+	 *
+	 * @spec openspec/changes/portal-message-start/tasks.md#task-1
+	 */
+	public static function sendAction(): array {
+		return [
+			'id'             => self::SEND_ACTION,
+			'label'          => 'Nieuw bericht',
+			'endpoint'       => '/index.php/apps/pipelinq/api/portal/messages',
+			'method'         => 'POST',
+			'scopeClaim'     => self::CLIENT_CLAIM,
+			'fields'         => ['subject', 'text'],
+			'requiredFields' => ['subject', 'text'],
+			'fieldConfigs'   => self::SEND_FIELD_CONFIGS,
+			'files'          => self::FILES,
+			'submitLabel'    => 'Bericht versturen',
+			'successMessage' => 'Je bericht is verstuurd.',
+		];
+	}//end sendAction()
 }//end class

@@ -157,7 +157,6 @@ test('the channel column surfaces the seeded contactmoment channels', async ({
  * @e2e exclude update-a-contactmoment-summary — requires existing contactmoment record
  * @e2e exclude delete-a-contactmoment — requires existing record
  * @e2e exclude non-creator-cannot-delete — RBAC; covered by PHPUnit
- * @e2e exclude search-contactmomenten — requires existing data
  * @e2e exclude filter-by-channel — requires data with multiple channels
  * @e2e exclude filter-by-date-range — requires data with dates
  * @e2e exclude filter-by-agent — requires data with multiple agents
