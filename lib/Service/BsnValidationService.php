@@ -115,13 +115,15 @@ class BsnValidationService {
 	 */
 	private static function checksumResult(#[SensitiveParameter] string $bsnInput): array {
 		$modulo = self::elevenTestModulo(bsnInput: $bsnInput);
-		$error = self::NO_ERROR;
-		if ($modulo !== 0) {
+		// An all-zero BSN has a zero weighted sum, so the 11-proef alone would accept it.
+		$isValid = ($modulo === 0 && ltrim($bsnInput, '0') !== '');
+		$error   = self::NO_ERROR;
+		if ($isValid === false) {
 			$error = self::CHECKSUM_ERROR;
 		}
 
 		return [
-			'isFormalValid' => ($modulo === 0),
+			'isFormalValid' => $isValid,
 			'elevenTestScore' => $modulo,
 			...$error,
 			'maskedBsn' => self::mask(bsnInput: $bsnInput),

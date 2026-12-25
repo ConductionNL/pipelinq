@@ -96,4 +96,76 @@ class PortalRequestTypesTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'visibleWhen', array: $configs['environment']);
 		$this->assertArrayNotHasKey(key: 'visibleWhen', array: $configs['requestType']);
 	}//end testATypeFieldShowsOnlyForItsTypes()
+
+	/**
+	 * The type is drawn as a radio card group, the per-type lists as choice pills.
+	 *
+	 * @return void
+	 */
+	public function testTheTypeIsACardGroupAndTheListsArePills(): void {
+		$configs = PortalRequestTypes::fieldConfigs();
+
+		$this->assertSame(expected: 'choices', actual: $configs['requestType']['widget']);
+		foreach (['environment', 'affectedApp', 'topic', 'appToInstall'] as $field) {
+			$this->assertSame(expected: 'pills', actual: $configs[$field]['widget'], message: $field);
+		}
+	}//end testTheTypeIsACardGroupAndTheListsArePills()
+
+	/**
+	 * The environment is one of the client's own stackiq environments, with no escapes.
+	 *
+	 * @return void
+	 */
+	public function testTheEnvironmentComesFromTheClientsEnvironments(): void {
+		$configs = PortalRequestTypes::fieldConfigs();
+
+		$this->assertSame(
+			expected: ['app' => 'stackiq', 'collection' => 'clientEnvironments', 'value' => 'id', 'label' => 'host'],
+			actual: $configs['environment']['optionsFrom']
+		);
+	}//end testTheEnvironmentComesFromTheClientsEnvironments()
+
+	/**
+	 * The app follows the chosen environment's apps, then anders and nvt.
+	 *
+	 * @return void
+	 */
+	public function testTheAppFollowsTheChosenEnvironment(): void {
+		$from = PortalRequestTypes::fieldConfigs()['affectedApp']['optionsFrom'];
+
+		$this->assertSame(expected: 'clientEnvironments', actual: $from['collection']);
+		$this->assertSame(expected: 'apps', actual: $from['list']);
+		$this->assertSame(expected: 'environment', actual: $from['dependsOn']);
+		$this->assertSame(expected: ['name', 'name'], actual: [$from['value'], $from['label']]);
+		$this->assertSame(
+			expected: [['value' => 'anders', 'label' => 'Anders'], ['value' => 'nvt', 'label' => 'N.v.t.']],
+			actual: $from['extra']
+		);
+		$this->assertArrayHasKey(key: 'affectedApp', array: PortalRequestTypes::optionsProviders());
+	}//end testTheAppFollowsTheChosenEnvironment()
+
+	/**
+	 * A bug or an outage asks when and how many people; an application its wanted start.
+	 *
+	 * @return void
+	 */
+	public function testABugAsksWhenAndHowManyAndAnApplicationItsStart(): void {
+		$configs = PortalRequestTypes::fieldConfigs();
+		foreach (['noticedAt', 'impactScope', 'desiredStart'] as $field) {
+			$this->assertContains(needle: $field, haystack: PortalRequestTypes::fields());
+		}
+
+		$this->assertSame(expected: ['bug', 'storing'], actual: $configs['noticedAt']['visibleWhen']['value']);
+		$this->assertSame(expected: ['bug', 'storing'], actual: $configs['impactScope']['visibleWhen']['value']);
+		$this->assertSame(expected: ['aanvraag'], actual: $configs['desiredStart']['visibleWhen']['value']);
+		$this->assertSame(expected: 'datetime', actual: $configs['noticedAt']['input']);
+		$this->assertSame(expected: 'date', actual: $configs['desiredStart']['input']);
+		$this->assertSame(expected: 'pills', actual: $configs['impactScope']['widget']);
+
+		$options = PortalRequestTypes::optionsProviders()['impactScope']['options'];
+		$this->assertSame(
+			expected: ['alleenIk', 'enkelen', 'iedereen', 'nvt'],
+			actual: array_column(array: $options, column_key: 'value')
+		);
+	}//end testABugAsksWhenAndHowManyAndAnApplicationItsStart()
 }//end class

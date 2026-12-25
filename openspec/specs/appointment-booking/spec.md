@@ -60,16 +60,18 @@ resource per date for sub-second queries.
 **Feature tier**: V1
 
 #### Scenario: AvailabilityCache schema is registered
+@e2e exclude covered by AvailabilityCacheSchemaTest::testTheCacheSchemaCarriesResourceDateBlocksAndTimestamps (phpunit): the register as the import composes it holds the availabilityCache schema with resourceId, date, freeBlocks (startTime, endTime, durationMinutes, bookable), generatedAt and expiresAt; it is internal and not user queryable.
 
 - **GIVEN** the pipelinq register manifest is loaded
 - **WHEN** schemas materialise
-- **THEN** an `availability-cache` schema MUST exist with fields `resourceId`, `date`, `freeBlocks` (array of `{startTime, endTime, durationMinutes, bookable}`), `generatedAt`, and `expiresAt`
+- **THEN** an `availabilityCache` schema MUST exist with fields `resourceId`, `date`, `freeBlocks` (array of `{startTime, endTime, durationMinutes, bookable}`), `generatedAt`, and `expiresAt`
 
 #### Scenario: Seed objects are queryable
+@e2e exclude covered by AppointmentBookingRegisterTest::testNamedServiceSeedsAreResolvable (phpunit): the four seed services service-haircut-simple, service-color-and-cut, service-oil-change-standard and service-consultation-tax are found by slug in the merged seed objects, each with a name and EUR prices.
 
 - **GIVEN** the register seed data is imported
 - **WHEN** `ObjectService::findObjects('pipelinq', 'service', [])` is called
-- **THEN** the four seed Services (haircut-simple, color-and-cut, oil-change-standard, consultation-tax) MUST be returned
+- **THEN** the four seed Services (service-haircut-simple, service-color-and-cut, service-oil-change-standard, service-consultation-tax) MUST be returned
 
 ### Requirement: REQ-APT-003 Availability Computation
 
@@ -219,6 +221,7 @@ The system MUST track no-shows and increment customer lifetime no-show count.
 - **THEN** the Booking status MUST transition to `no-show` and the customer's no-show count MUST increment by 1
 
 #### Scenario: No-show is recorded even without payment method
+@e2e exclude covered by BookingServiceTest::testMarkNoShowIncrementsCustomerNoShowCount (phpunit): a customer without a payment method on file and no payment provider wired: the booking still moves to no-show, the history names the staff UID and the customer's noShowCount goes from 2 to 3.
 
 - **GIVEN** a Booking is marked no-show and the customer has no payment method on file
 - **WHEN** the status is set
@@ -248,6 +251,7 @@ The system MUST enforce a valid status transition flow: pending-deposit → conf
 - **THEN** the original Booking MUST have `status: "rescheduled"` (not deleted), and its data MUST remain for audit purposes
 
 #### Scenario: Status history is logged
+@e2e exclude covered by BookingServiceTest::testCancelBookingFreePolicyDoesNotChargeWithinWindow (phpunit): a cancellation appends {status, changedAt, changedBy, reason} with changedBy the signed-in user's UID and the reason given, and keeps the earlier entry; every status change goes through the same appendHistory.
 
 - **GIVEN** any Booking status change occurs
 - **WHEN** the change is saved
@@ -412,6 +416,7 @@ timeout then releases the slot — losing both the booking and the deposit.
 - AND `paymentRedirect` MUST be null
 
 #### Scenario: Payment provider unavailable degrades safely
+@e2e exclude covered by PortalControllerTest::testBookDepositWithoutPaymentProviderKeepsTheBooking (phpunit): with the deposit session failing, POST /portal/book still creates and keeps the booking (no cancel), answers paymentRedirect null and logs the failure; the timeout job releases the slot (AppointmentDepositTimeoutJobTest).
 
 - **GIVEN** a deposit-required Service and an unavailable / unconfigured openconnector PaymentService
 - **WHEN** a customer submits the booking form
@@ -696,6 +701,7 @@ When a user creates a service with composition steps, every step SHALL be saved
 with the product, quantity and unit the user picked.
 
 #### Scenario: Create a service with a product step
+@e2e exclude covered by tests/vitest/serviceFormSteps.spec.js::saves the product, quantity and unit of a step (vitest): saving the New service form emits the step with productId, quantity 8 and unit hour
 
 - GIVEN the New service page
 - WHEN the user adds a step with the product "Implementatie", 8 hours, and saves
@@ -826,6 +832,7 @@ The system SHALL compute, with the same eligibility rule the booking path uses, 
 The service page SHALL show a Bookings figure with the number of bookings for the service that start in the current week and the number of no-shows in the current month, and a list Appointments for this service with its upcoming bookings (date and time, customer, resource, status), each linking to its booking.
 
 #### Scenario: Bookings this week
+@e2e exclude covered by tests/Unit/Service/BookingFiguresServiceTest.php::testAServiceCountsThisWeeksBookingsAndThisMonthsNoShows (phpunit): the figures endpoint answers bookingsThisWeek and noShowsThisMonth, which the service page's stat tile reads with the caption 'this week, {noShowsThisMonth} no-shows this month' (ServiceDetail.vue SERVICE_SIDE_COLUMN); run green locally.
 - GIVEN 38 bookings for "Passport application" this week and 4 no-shows this month
 - WHEN the service page opens
 - THEN the figure reads 38 with "this week, 4 no-shows this month"

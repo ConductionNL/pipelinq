@@ -5,4 +5,4 @@
 - [x] 1.3 PHPUnit for the listener.
 - [x] 2.1 Project `firstResponseAt` on `clientRequests` (card row "Eerste antwoord", fieldConfigs format date, portaliq field-config-date-format).
 - [ ] 2.3 The month figure in portaliq (Eerste antwoord deze maand).
-- [ ] 2.2 Mark the SLA `firstResponse` target met from the same moment.
+- [x] 2.2 Mark the SLA `firstResponse` target met from the same moment: `SlaObjectUpdatedListener::applyFirstResponse`, judged at the answer's moment (a late answer stays breached); PHPUnit in SlaObjectUpdatedListenerTest.

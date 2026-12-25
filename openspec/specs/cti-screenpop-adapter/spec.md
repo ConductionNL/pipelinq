@@ -561,6 +561,7 @@ The configured escalation queues (app config `cti_escalation_queues`, each `{ id
 @e2e exclude covered by CtiDispositionServiceCoverageTest::testAnUnknownEscalationQueueIsRefused and CtiControllerTest::testDispositionMapsInvalidArgumentTo400 (phpunit): an escalation to queue nope throws 'Unknown escalation queue: nope' before the ticket service or any save is touched, and the controller answers that exception with 400 and its message (each mutation-checked); the two are separate tests, not one chain
 
 #### Scenario: The dialog lists the queues
+@e2e exclude covered by EscalationQueuesTest::testListsTheConfiguredQueues (phpunit), incomingCallCard.spec.js 'hands the wrap-up the escalation queues to choose from' and ctiDispositionModalForm.spec.js 'offers the queue only for an escalated call with queues to pick' (vitest): the configured queues are listed with their labels, the card hands them to the wrap-up dialog, and the dialog offers them in the 'Escalation queue (optional)' select (Dutch 'Escalatiewachtrij (optioneel)') once Escalated is picked; these are three separate tests, not one chain.
 - GIVEN the queues above
 - WHEN the wrap-up dialog opens and the agent picks Escalated
 - THEN "Escalatiewachtrij (optioneel)" lists both queues by label

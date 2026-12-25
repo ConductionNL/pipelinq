@@ -84,6 +84,7 @@ A campaign's landing-page form SHALL declare `lead` as its destination, checked 
 A form made before forms named a destination SHALL get `lead` as its destination once, by a repair step that writes the same declaration a new form carries. The step SHALL leave a form that already names a destination alone, and SHALL touch only forms pipelinq asked for.
 
 #### Scenario: A first submission creates a contact, a lead and a touchpoint
+@e2e exclude covered by SubmittedLeadIntakeTest::testAFirstSubmissionCreatesItsContactAndClient and testTheStoredLeadGetsItsSubmitTouchpoint (phpunit): an unknown email gets a contact, the lead is named after the visitor and its stored row gets one submit touchpoint carrying the first and last touch.
 - **WHEN** a landing-page form is submitted for an unknown email address
 - **THEN** a lead with `firstTouch` and `lastTouch`, a contact and a `submit` touchpoint exist before the response returns
 
@@ -103,11 +104,13 @@ A form made before forms named a destination SHALL get `lead` as its destination
 - **THEN** the request's form carries `destination` with register `pipelinq`, schema `lead`, a property for every form field, and the campaign as a fixed value
 
 #### Scenario: An existing form gets its destination once
+@e2e exclude covered by FormDestinationBackfillTest::testAFormWithoutADestinationSubmitsIntoItsCampaignsLead and testAFormThatNamesADestinationIsLeftAlone (phpunit): a form without a destination submits into lead with its campaign fixed, a form that names ticket is left alone.
 - **GIVEN** a hosted form pipelinq asked for that names no destination, and one an administrator pointed at `ticket`
 - **WHEN** the repair step runs, and runs again
 - **THEN** the first form submits into `lead` with its campaign fixed, the second still submits into `ticket`, and the second run changes nothing
 
 #### Scenario: A visitor who names no organisation gets no client
+@e2e exclude covered by SubmittedLeadIntakeTest::testWithoutAnOrganisationNoClientIsMade (phpunit): the contact is made, no client is, and the client count stays at zero.
 - **WHEN** a landing-page form is submitted without an organisation
 - **THEN** the lead has a contact and no client, and no client is created
 

@@ -228,6 +228,33 @@ trait PortalClientCollections {
 	];
 
 	/**
+	 * The contract fields a client reads.
+	 *
+	 * What the client's contract pages read (Mijn Conduction documents,
+	 * Mijn commonground.nu contract card). The owner, renewal lead,
+	 * predecessor, invoice reference and cancel reason are back-office
+	 * fields and stay server-side.
+	 *
+	 * @var list<string>
+	 */
+	private const CLIENT_CONTRACT_FIELDS = [
+		'contractNumber',
+		'title',
+		'status',
+		'lineItems',
+		'billingInterval',
+		'valuePerInterval',
+		'value',
+		'currency',
+		'startDate',
+		'endDate',
+		'autoRenew',
+		'noticePeriodDays',
+		'purchaseOrderNumber',
+		'processingAgreementSignedOn',
+	];
+
+	/**
 	 * The client-safe fields of a request ticket that leave the server.
 	 *
 	 * @return list<string> The projected field names.
@@ -279,10 +306,15 @@ trait PortalClientCollections {
 			'id' => 'clientContracts',
 			'register' => self::REGISTER,
 			'schema' => 'salesContract',
+			// The contract's released papers (signed contract, SLA, processing
+			// agreement, reports), opened through portaliq's per-object route
+			// after the contract is proven to be the organisation's.
+			'documents' => ['label' => 'Documenten', 'provider' => 'contractDocuments'],
 			'scopeField' => 'clientRef',
 			'scopeClaim' => 'clientId',
 			'label' => 'Contracten',
 			'listable' => true,
+			'fields' => self::CLIENT_CONTRACT_FIELDS,
 		];
 	}//end clientContractsCollection()
 

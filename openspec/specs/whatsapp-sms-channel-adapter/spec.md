@@ -88,10 +88,11 @@ The SMS adapter MUST accept a single `send(to, body, providerHint?)` interface a
 - THEN the adapter MUST retry on Twilio within the same call and surface success to the caller without exposing the failover.
 
 #### Scenario: SMS provider abstraction, case 2
+@e2e exclude covered by SmsAdapterSendGoldenTest::testGolden (phpunit), case 'all transient': after both providers answer transient errors the send answers failed with 'all SMS providers returned transient errors', saves an outbound channelMessage with deliveryStatus failed and that error in its metadata in the contact's SMS conversation, and sends the admin the messaging_sms_send_failed notification; SmsAdapterTest::testSendAllProvidersTransientPersistsFailedAndAlerts asserts the failed status and the one notification.
 
 - GIVEN both providers return 5xx
 - WHEN the adapter exhausts retries
-- THEN the `message` row MUST be persisted with `deliveryStatus: failed`, the conversation MUST get a system note "SMS-verzending mislukt op alle providers", and a notification MUST go to the tenant administrator.
+- THEN the `message` row MUST be persisted with `deliveryStatus: failed` in the contact's SMS conversation, carrying the error "all SMS providers returned transient errors" in its metadata, and a `messaging_sms_send_failed` notification MUST go to the tenant administrator.
 
 #### Scenario: SMS provider abstraction, case 3
 @e2e exclude covered by SmsAdapterTest::testSendProviderHintIsPinned (phpunit): a cm-com provider hint creates a client for that provider only and sends through it
@@ -105,10 +106,12 @@ The SMS adapter MUST accept a single `send(to, body, providerHint?)` interface a
 The adapter MUST refuse to send WhatsApp or SMS to a contact whose `consent_record` for that channel is `opted-out` and MUST automatically record opt-out on the recognised keywords (`STOP`, `STOPALL`, `UITSCHRIJVEN`).
 
 #### Scenario: Opt-in and opt-out compliance, case 1
+@e2e exclude covered by SmsAdapterSendGoldenTest::testGolden (phpunit), case 'consent refused', and SmsAdapterTest::testSendRefusedWhenConsentMissing: a refused ConsentService::canSend answers consentMissing and is the only call made, so no provider client is created; MessagingControllerTest::testSendConsentMissingMaps422 answers 422 with status consent-missing.
 
 - GIVEN a contact has `consent_record.state: opted-out` for SMS
 - WHEN any caller attempts to send SMS to them
-- THEN the API MUST return a 403 with `consentMissing` and no provider call MUST be made.
+- THEN the adapter MUST answer `consentMissing` and no provider call MUST be made
+- AND the send API MUST answer HTTP 422 with status `consent-missing`.
 
 #### Scenario: Opt-in and opt-out compliance, case 2
 @e2e exclude covered by WhatsAppAdapterTest::testAStopFromAKnownContactIsRecordedOnTheContact and WhatsAppAdapterTest::testTheOptOutAcknowledgementGoesToTheSender (phpunit): an inbound STOP records an opt-out with source keyword-stop and sends the acknowledgement to the sender

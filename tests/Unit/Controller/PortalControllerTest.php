@@ -202,7 +202,7 @@ class PortalControllerTest extends TestCase {
 			$logger
 		);
 
-		return [$controller, $booking, $objectService, $request, $deposit];
+		return [$controller, $booking, $objectService, $request, $deposit, $logger];
 	}//end build()
 
 	/**
@@ -392,6 +392,55 @@ class PortalControllerTest extends TestCase {
 		$this->assertSame('bk-dep', $data['bookingId']);
 		$this->assertSame('https://pay.example.test/checkout/abc123', $data['paymentRedirect']);
 	}//end testBookDepositServiceOpensPaymentSession()
+
+	/**
+	 * Scenario "Payment provider unavailable degrades safely": the deposit
+	 * session cannot be opened, so the booking stays created, the answer
+	 * carries no checkout URL and the failure is logged (REQ-APT-010).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/appointment-booking/spec.md
+	 */
+	public function testBookDepositWithoutPaymentProviderKeepsTheBooking(): void {
+		$service = [
+			'@self' => ['id' => 'svc-1'],
+			'name' => 'Massage',
+			'durationMinutes' => 60,
+			'bookableOnline' => true,
+			'requiresDeposit' => true,
+			'depositAmount' => 20.0,
+			'currency' => 'EUR',
+		];
+
+		[$controller, $booking, , , $deposit, $logger] = $this->build(
+			serviceStub: $service,
+			bookingStub: [
+				'@self' => ['id' => 'bk-dep'],
+				'customerId' => 'ct-new',
+			],
+			requestParams: [
+				'customerName' => 'Bram',
+				'email' => 'bram@example.com',
+				'phone' => '+31600000001',
+				'serviceId' => 'svc-1',
+				'startAt' => '2026-06-10T09:00:00+00:00',
+			]
+		);
+
+		$booking->expects($this->once())->method('createBooking')->willReturn('bk-dep');
+		$booking->expects($this->never())->method('cancelBooking');
+		$deposit->expects($this->once())->method('createDepositSession')
+			->willThrowException(new \RuntimeException('payment provider not configured'));
+		$logger->expects($this->once())->method('warning')
+			->with('Pipelinq portal: deposit session could not be opened', ['booking' => 'bk-dep']);
+
+		$response = $controller->book();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('bk-dep', $response->getData()['bookingId']);
+		$this->assertNull($response->getData()['paymentRedirect']);
+	}//end testBookDepositWithoutPaymentProviderKeepsTheBooking()
 
 	/**
 	 * POST /portal/book on a non-deposit Service returns a null paymentRedirect
