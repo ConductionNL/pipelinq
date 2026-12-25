@@ -153,7 +153,9 @@ test('the lead list opens Call first: highest score first with their band', asyn
 	// The board's "Call first" chip (PqLeads, after Open) puts the open leads
 	// on score again after another sort.
 	await page.getByRole('columnheader', { name: /Expected close/ }).click()
-	const chip = page.locator('.cn-quick-filter-bar__tabs button', { hasText: 'Call first' })
+	const chip = page.locator('.cn-quick-filter-bar__tabs button', {
+		hasText: 'Call first',
+	})
 	await chip.click()
 	await expect(chip).toHaveAttribute('aria-pressed', 'true')
 	await expect(rows.nth(0)).toContainText(`${RUN} high`, { timeout: 20000 })

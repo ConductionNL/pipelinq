@@ -46,15 +46,20 @@ function stub(name) {
  * @return {string} The text.
  */
 function t(app, text, vars = {}) {
-	return text.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match))
+	return text.replace(/\{(\w+)\}/g, (match, key) =>
+		key in vars ? String(vars[key]) : match,
+	)
 }
 
 vi.mock('@nextcloud/axios', () => ({ default: axiosMock }))
 vi.mock('@nextcloud/dialogs', () => dialogsMock)
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (path, params = {}) => '/index.php' + path.replace(/\{(\w+)\}/g, (m, k) => params[k]),
+	generateUrl: (path, params = {}) =>
+		'/index.php' + path.replace(/\{(\w+)\}/g, (m, k) => params[k]),
 }))
-vi.mock('../../src/store/modules/posSessionStore.js', () => ({ usePosSessionStore: () => storeMock }))
+vi.mock('../../src/store/modules/posSessionStore.js', () => ({
+	usePosSessionStore: () => storeMock,
+}))
 vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: stub('CnDialog') }))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: stub('NcButton'),
@@ -97,7 +102,9 @@ beforeEach(() => {
 
 describe('PinLoginModal controls', () => {
 	beforeEach(() => {
-		axiosMock.get.mockResolvedValue({ data: { staff: [{ id: 's1', displayName: 'Anna' }] } })
+		axiosMock.get.mockResolvedValue({
+			data: { staff: [{ id: 's1', displayName: 'Anna' }] },
+		})
 	})
 
 	/**
@@ -108,7 +115,9 @@ describe('PinLoginModal controls', () => {
 	 * @return {object} The button.
 	 */
 	function button(w, label) {
-		return all(w, 'NcButton').find((b) => b.text() === label || b.vm.$attrs['aria-label'] === label)
+		return all(w, 'NcButton').find(
+			(b) => b.text() === label || b.vm.$attrs['aria-label'] === label,
+		)
 	}
 
 	it('types a 0 with the 0 key, only once a staff member is picked', async () => {

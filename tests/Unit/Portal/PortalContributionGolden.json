@@ -17,15 +17,29 @@
                 },
                 "scopeField": "client",
                 "scopeClaim": "clientId",
-                "label": "Verzoeken van uw organisatie",
+                "label": "Verzoeken van je organisatie",
                 "listable": true,
                 "fields": [
+                    "reference",
                     "title",
                     "category",
+                    "requestType",
                     "status",
                     "description",
                     "occurredAt",
-                    "customerMessage"
+                    "customerMessage",
+                    "priority",
+                    "handlerName",
+                    "reporterName",
+                    "reporterKind",
+                    "agreement",
+                    "firstResponseAt",
+                    "resolvedAt",
+                    "satisfaction",
+                    "followerNames",
+                    "relations",
+                    "appName",
+                    "@self.updated"
                 ],
                 "columns": [
                     {
@@ -34,7 +48,37 @@
                     },
                     {
                         "field": "category",
-                        "label": "Categorie"
+                        "label": "Categorie",
+                        "valueLabels": {
+                            "omgeving": "Omgeving",
+                            "integriq": "IntegrIQ",
+                            "opencatalogi": "OpenCatalogi",
+                            "dossiq": "DossIQ",
+                            "openregister": "OpenRegister",
+                            "pipelinq": "Pipelinq",
+                            "shillinq": "Shillinq",
+                            "stackiq": "StackIQ",
+                            "keepiq": "KeepIQ",
+                            "learniq": "LearnIQ",
+                            "humaniq": "HumanIQ",
+                            "thematiq": "ThematIQ",
+                            "filinq": "Filinq",
+                            "decidiq": "DecidIQ",
+                            "launchpad": "Launchpad",
+                            "werkplek": "Werkplek",
+                            "contract": "Contract"
+                        }
+                    },
+                    {
+                        "field": "priority",
+                        "label": "Prioriteit",
+                        "render": "badge",
+                        "valueLabels": {
+                            "low": "Laag",
+                            "normal": "Normaal",
+                            "high": "Hoog",
+                            "urgent": "Urgent"
+                        }
                     },
                     {
                         "field": "status",
@@ -43,7 +87,7 @@
                         "valueLabels": {
                             "new": "Ontvangen",
                             "in_progress": "In behandeling",
-                            "awaiting_customer": "Wacht op uw reactie",
+                            "awaiting_customer": "Wacht op je reactie",
                             "resolved": "Opgelost",
                             "completed": "Afgerond",
                             "rejected": "Afgewezen",
@@ -55,22 +99,158 @@
                         "field": "occurredAt",
                         "label": "Ingediend",
                         "render": "date"
+                    },
+                    {
+                        "field": "agreement",
+                        "label": "Afspraak",
+                        "render": "meter"
+                    },
+                    {
+                        "field": "@self.updated",
+                        "label": "Laatste update",
+                        "render": "recent"
+                    },
+                    {
+                        "field": "handlerName",
+                        "label": "Behandelaar",
+                        "render": "user"
                     }
                 ],
                 "detail": {
                     "layout": "card",
                     "fields": [
+                        "reference",
                         "title",
                         "category",
+                        "appName",
+                        "priority",
                         "status",
+                        "handlerName",
+                        "reporterName",
                         "description",
                         "occurredAt",
-                        "customerMessage"
+                        "firstResponseAt",
+                        "customerMessage",
+                        "agreement",
+                        "followerNames",
+                        "relations"
                     ]
                 },
                 "defaultSort": {
                     "field": "occurredAt",
                     "direction": "desc"
+                },
+                "lead": [
+                    {
+                        "where": {
+                            "field": "status",
+                            "values": [
+                                "new",
+                                "open",
+                                "in_progress",
+                                "awaiting_customer"
+                            ]
+                        },
+                        "one": "1 open.",
+                        "many": "{count} open."
+                    },
+                    {
+                        "where": {
+                            "field": "status",
+                            "values": [
+                                "awaiting_customer"
+                            ]
+                        },
+                        "one": "1 wacht op je antwoord.",
+                        "many": "{count} wachten op je antwoord."
+                    },
+                    {
+                        "where": [
+                            {
+                                "field": "status",
+                                "values": [
+                                    "new",
+                                    "open",
+                                    "in_progress",
+                                    "awaiting_customer"
+                                ]
+                            },
+                            {
+                                "field": "agreement.state",
+                                "values": [
+                                    "breached"
+                                ]
+                            }
+                        ],
+                        "none": "Alles binnen de afgesproken tijd.",
+                        "one": "1 ticket buiten de afgesproken tijd.",
+                        "many": "{count} tickets buiten de afgesproken tijd."
+                    }
+                ],
+                "fieldConfigs": {
+                    "reference": {
+                        "label": "Nummer"
+                    },
+                    "category": {
+                        "label": "Categorie",
+                        "valueLabels": {
+                            "omgeving": "Omgeving",
+                            "integriq": "IntegrIQ",
+                            "opencatalogi": "OpenCatalogi",
+                            "dossiq": "DossIQ",
+                            "openregister": "OpenRegister",
+                            "pipelinq": "Pipelinq",
+                            "shillinq": "Shillinq",
+                            "stackiq": "StackIQ",
+                            "keepiq": "KeepIQ",
+                            "learniq": "LearnIQ",
+                            "humaniq": "HumanIQ",
+                            "thematiq": "ThematIQ",
+                            "filinq": "Filinq",
+                            "decidiq": "DecidIQ",
+                            "launchpad": "Launchpad",
+                            "werkplek": "Werkplek",
+                            "contract": "Contract"
+                        }
+                    },
+                    "handlerName": {
+                        "label": "Behandelaar"
+                    },
+                    "reporterName": {
+                        "label": "Gemeld door"
+                    },
+                    "description": {
+                        "label": "Omschrijving"
+                    },
+                    "firstResponseAt": {
+                        "label": "Eerste antwoord",
+                        "format": "date"
+                    },
+                    "resolvedAt": {
+                        "label": "Opgelost",
+                        "format": "date"
+                    },
+                    "customerMessage": {
+                        "label": "Bericht aan de klant"
+                    },
+                    "followerNames": {
+                        "label": "Volgers"
+                    },
+                    "appName": {
+                        "label": "App"
+                    },
+                    "relations": {
+                        "label": "Hoort bij",
+                        "format": "links"
+                    }
+                },
+                "messages": {
+                    "label": "Gesprek",
+                    "provider": "requestMessages"
+                },
+                "timeline": {
+                    "label": "Tijdlijn",
+                    "provider": "requestTimeline"
                 }
             },
             {
@@ -82,7 +262,7 @@
                 },
                 "scopeField": "client",
                 "scopeClaim": "clientId",
-                "label": "Klachten van uw organisatie",
+                "label": "Klachten van je organisatie",
                 "listable": true,
                 "fields": [
                     "title",
@@ -97,10 +277,47 @@
                 "id": "clientContracts",
                 "register": "pipelinq",
                 "schema": "salesContract",
+                "documents": {
+                    "label": "Documenten",
+                    "provider": "contractDocuments"
+                },
                 "scopeField": "clientRef",
                 "scopeClaim": "clientId",
                 "label": "Contracten",
-                "listable": true
+                "listable": true,
+                "fields": [
+                    "contractNumber",
+                    "title",
+                    "status",
+                    "lineItems",
+                    "billingInterval",
+                    "valuePerInterval",
+                    "value",
+                    "currency",
+                    "startDate",
+                    "endDate",
+                    "autoRenew",
+                    "noticePeriodDays",
+                    "purchaseOrderNumber",
+                    "processingAgreementSignedOn"
+                ]
+            },
+            {
+                "id": "clientOrganisation",
+                "register": "pipelinq",
+                "schema": "client",
+                "scopeField": "id",
+                "scopeClaim": "clientId",
+                "label": "Organisatie",
+                "listable": true,
+                "fields": [
+                    "name",
+                    "address",
+                    "email",
+                    "website",
+                    "customerNumber",
+                    "portalTeam"
+                ]
             },
             {
                 "id": "clientContactmoments",
@@ -152,7 +369,7 @@
                         "valueLabels": {
                             "new": "Ontvangen",
                             "in_progress": "In behandeling",
-                            "awaiting_customer": "Wacht op uw reactie",
+                            "awaiting_customer": "Wacht op je reactie",
                             "resolved": "Opgelost",
                             "completed": "Afgerond",
                             "rejected": "Afgewezen",
@@ -179,7 +396,7 @@
                     "provider": "questionTimeline"
                 },
                 "itemList": {
-                    "label": "Waar uw vraag over gaat",
+                    "label": "Waar je vraag over gaat",
                     "provider": "questionDossierItems"
                 },
                 "defaultSort": {
@@ -218,7 +435,7 @@
                         "valueLabels": {
                             "new": "Ontvangen",
                             "in_progress": "In behandeling",
-                            "awaiting_customer": "Wacht op uw reactie",
+                            "awaiting_customer": "Wacht op je reactie",
                             "resolved": "Opgelost",
                             "completed": "Afgerond",
                             "rejected": "Afgewezen",
@@ -278,7 +495,7 @@
                         "valueLabels": {
                             "new": "Ontvangen",
                             "in_progress": "In behandeling",
-                            "awaiting_customer": "Wacht op uw reactie",
+                            "awaiting_customer": "Wacht op je reactie",
                             "resolved": "Opgelost",
                             "completed": "Afgerond",
                             "rejected": "Afgewezen",
@@ -307,471 +524,55 @@
                     "field": "occurredAt",
                     "direction": "desc"
                 }
-            }
-        ],
-        "actions": [
-            {
-                "id": "createRequest",
-                "type": "create",
-                "label": "Een verzoek indienen namens uw organisatie",
-                "register": "pipelinq",
-                "schema": "ticket",
-                "defaults": {
-                    "ticketType": "request"
-                },
-                "scopeField": "client",
-                "scopeClaim": "clientId",
-                "fields": [
-                    "title",
-                    "description",
-                    "category"
-                ],
-                "fieldConfigs": {
-                    "title": {
-                        "label": "Onderwerp",
-                        "required": true,
-                        "size": "large",
-                        "placeholder": "Waar gaat uw verzoek over?"
-                    },
-                    "description": {
-                        "label": "Omschrijving",
-                        "required": true,
-                        "size": "full",
-                        "placeholder": "Beschrijf uw verzoek zo volledig mogelijk"
-                    },
-                    "category": {
-                        "label": "Categorie"
-                    }
-                },
-                "optionsProviders": {
-                    "category": {
-                        "type": "static",
-                        "options": [
-                            {
-                                "value": "Support",
-                                "label": "Support"
-                            },
-                            {
-                                "value": "Facturatie",
-                                "label": "Facturatie"
-                            },
-                            {
-                                "value": "Technisch",
-                                "label": "Technisch"
-                            },
-                            {
-                                "value": "Accountbeheer",
-                                "label": "Accountbeheer"
-                            },
-                            {
-                                "value": "Sales",
-                                "label": "Sales"
-                            },
-                            {
-                                "value": "Integratie",
-                                "label": "Integratie"
-                            }
-                        ]
-                    }
-                },
-                "submitLabel": "Verzoek indienen",
-                "successMessage": "Uw verzoek is ingediend"
             },
             {
-                "id": "createComplaint",
-                "type": "create",
-                "label": "Een klacht indienen namens uw organisatie",
+                "id": "myMessages",
+                "kind": "inbox",
                 "register": "pipelinq",
                 "schema": "ticket",
-                "defaults": {
-                    "ticketType": "complaint"
-                },
                 "scopeField": "client",
                 "scopeClaim": "clientId",
-                "fields": [
-                    "title",
-                    "description",
-                    "complaintCategory"
-                ]
-            },
-            {
-                "id": "askQuestion",
-                "type": "create",
-                "label": "Stel een vraag",
-                "register": "pipelinq",
-                "schema": "ticket",
-                "defaults": {
-                    "ticketType": "request",
+                "filter": {
+                    "ticketType": "interaction",
                     "channel": "portal"
                 },
-                "scopeField": "portalSubject",
-                "fields": [
-                    "title",
-                    "description"
-                ],
-                "requiredFields": [
-                    "title",
-                    "description"
-                ],
-                "fieldConfigs": {
-                    "title": {
-                        "label": "Onderwerp",
-                        "required": true,
-                        "placeholder": "Waar gaat uw vraag over?"
-                    },
-                    "description": {
-                        "label": "Uw vraag",
-                        "required": true,
-                        "size": "full"
-                    }
-                },
-                "createdAtField": "occurredAt",
-                "confirmationMail": "contact-confirmation",
-                "topicField": "title",
-                "submitLabel": "Vraag versturen",
-                "successMessage": "Wij hebben uw vraag ontvangen. U vindt hem terug bij Mijn vragen."
-            },
-            {
-                "id": "replyToQuestion",
-                "label": "Reageren op het antwoord",
-                "endpoint": "/index.php/apps/pipelinq/api/portal/questions/reply",
-                "method": "POST",
-                "attachTo": {
-                    "app": "pipelinq",
-                    "schema": "ticket",
-                    "collection": "myQuestions"
-                },
-                "rowField": "ticket",
-                "rowWhen": {
-                    "field": "status",
-                    "in": [
-                        "awaiting_customer"
-                    ]
-                },
-                "fields": [
-                    "ticket",
-                    "message"
-                ],
-                "requiredFields": [
-                    "message"
-                ],
-                "fieldConfigs": {
-                    "ticket": {
-                        "visible": false,
-                        "required": true
-                    },
-                    "message": {
-                        "label": "Uw reactie",
-                        "required": true,
-                        "size": "full"
-                    }
-                },
-                "submitLabel": "Reactie versturen",
-                "successMessage": "Uw reactie is verstuurd."
-            },
-            {
-                "id": "createOwnRequest",
-                "type": "create",
-                "label": "Een verzoek indienen",
-                "register": "pipelinq",
-                "schema": "ticket",
-                "defaults": {
-                    "ticketType": "request",
-                    "channel": "web"
-                },
-                "scopeField": "portalSubject",
+                "label": "Berichten",
                 "fields": [
                     "title",
                     "description",
-                    "category"
+                    "occurredAt",
+                    "direction",
+                    "portalSender",
+                    "portalAbout",
+                    "portalAboutLink",
+                    "portalTab",
+                    "portalReadAt",
+                    "portalArchived",
+                    "parentTicket"
                 ],
-                "fieldConfigs": {
-                    "title": {
-                        "label": "Onderwerp",
-                        "required": true,
-                        "size": "large",
-                        "placeholder": "Waar gaat uw verzoek over?"
-                    },
-                    "description": {
-                        "label": "Omschrijving",
-                        "required": true,
-                        "size": "full",
-                        "placeholder": "Beschrijf uw verzoek zo volledig mogelijk"
-                    },
-                    "category": {
-                        "label": "Categorie"
-                    }
+                "messageFields": {
+                    "subject": "title",
+                    "body": "description",
+                    "receivedAt": "occurredAt",
+                    "readAt": "portalReadAt",
+                    "archived": "portalArchived"
                 },
-                "submitLabel": "Verzoek indienen",
-                "successMessage": "Uw verzoek is ingediend"
-            },
-            {
-                "id": "createOwnComplaint",
-                "type": "create",
-                "label": "Een klacht indienen",
-                "register": "pipelinq",
-                "schema": "ticket",
-                "defaults": {
-                    "ticketType": "complaint",
-                    "channel": "web"
-                },
-                "scopeField": "portalSubject",
-                "fields": [
-                    "title",
-                    "description",
-                    "complaintCategory"
-                ],
-                "fieldConfigs": {
-                    "title": {
-                        "label": "Onderwerp",
-                        "required": true,
-                        "size": "large",
-                        "placeholder": "Waar gaat uw klacht over?"
-                    },
-                    "description": {
-                        "label": "Omschrijving",
-                        "required": true,
-                        "size": "full",
-                        "placeholder": "Wat ging er mis?"
-                    },
-                    "complaintCategory": {
-                        "label": "Soort klacht"
-                    }
-                },
-                "submitLabel": "Klacht indienen",
-                "successMessage": "Uw klacht is ingediend"
-            }
-        ],
-        "pages": [
-            {
-                "id": "requests",
-                "label": "Mijn verzoeken",
-                "group": "Vragen en contact",
-                "icon": "MessageText",
-                "blocks": [
-                    {
-                        "type": "richText",
-                        "markdown": "Dien een nieuw verzoek in of bekijk de status van uw lopende verzoeken."
-                    },
-                    {
-                        "type": "action",
-                        "action": "createOwnRequest"
-                    },
-                    {
-                        "type": "collection",
-                        "collection": "ownRequests"
-                    }
-                ]
-            },
-            {
-                "id": "complaints",
-                "label": "Mijn klachten",
-                "group": "Vragen en contact",
-                "icon": "AlertCircle",
-                "blocks": [
-                    {
-                        "type": "richText",
-                        "markdown": "Dien een klacht in of bekijk hoe het met uw klachten staat."
-                    },
-                    {
-                        "type": "action",
-                        "action": "createOwnComplaint"
-                    },
-                    {
-                        "type": "collection",
-                        "collection": "ownComplaints"
-                    }
-                ]
-            },
-            {
-                "id": "organisationRequests",
-                "label": "Verzoeken van uw organisatie",
-                "group": "Namens uw organisatie",
-                "icon": "OfficeBuilding",
-                "blocks": [
-                    {
-                        "type": "richText",
-                        "markdown": "Dien een verzoek in namens uw organisatie of bekijk de status van haar lopende verzoeken."
-                    },
-                    {
-                        "type": "action",
-                        "action": "createRequest"
-                    },
-                    {
-                        "type": "collection",
-                        "collection": "clientRequests"
-                    }
-                ]
-            },
-            {
-                "id": "organisationComplaints",
-                "label": "Klachten van uw organisatie",
-                "group": "Namens uw organisatie",
-                "icon": "AlertCircle",
-                "blocks": [
-                    {
-                        "type": "action",
-                        "action": "createComplaint"
-                    },
-                    {
-                        "type": "collection",
-                        "collection": "clientComplaints"
-                    }
-                ]
-            },
-            {
-                "id": "contracts",
-                "label": "Contracten",
-                "group": "Namens uw organisatie",
-                "icon": "FileDocument",
-                "blocks": [
-                    {
-                        "type": "collection",
-                        "collection": "clientContracts"
-                    }
-                ]
-            },
-            {
-                "id": "contactmoments",
-                "label": "Contactmomenten",
-                "group": "Namens uw organisatie",
-                "icon": "Phone",
-                "blocks": [
-                    {
-                        "type": "collection",
-                        "collection": "clientContactmoments"
-                    }
-                ]
-            },
-            {
-                "id": "questions",
-                "label": "Mijn vragen",
-                "group": "Vragen en contact",
-                "icon": "CommentQuestion",
-                "blocks": [
-                    {
-                        "type": "richText",
-                        "markdown": "Hier leest u de antwoorden op vragen die u over uw dossiers stelde."
-                    },
-                    {
-                        "type": "collection",
-                        "collection": "myQuestions"
-                    },
-                    {
-                        "type": "detail",
-                        "collection": "myQuestions"
-                    }
-                ]
-            }
-        ],
-        "notifications": [
-            "pipelinq.question.answered"
-        ]
-    },
-    "contribution: customer": {
-        "label": "Afspraken en klantenkaart",
-        "pages": [
-            {
-                "id": "customerLoyalty",
-                "label": "Mijn klantenkaart",
-                "group": "Afspraken en klantenkaart",
-                "blocks": [
-                    {
-                        "type": "collection",
-                        "collection": "customerLoyalty"
-                    },
-                    {
-                        "type": "detail",
-                        "collection": "customerLoyalty"
-                    }
-                ]
-            },
-            {
-                "id": "customerBookings",
-                "label": "Mijn afspraken",
-                "group": "Afspraken en klantenkaart",
-                "blocks": [
-                    {
-                        "type": "collection",
-                        "collection": "customerBookings"
-                    },
-                    {
-                        "type": "detail",
-                        "collection": "customerBookings"
-                    }
-                ]
-            },
-            {
-                "id": "quotes",
-                "label": "Offertes",
-                "group": "Offertes",
-                "blocks": [
-                    {
-                        "type": "collection",
-                        "collection": "myQuotes"
-                    }
-                ]
-            },
-            {
-                "id": "quote",
-                "label": "Offerte",
-                "group": "Offertes",
-                "menu": false,
-                "record": {
-                    "collection": "myQuotes",
-                    "titleFields": [
-                        "title"
-                    ],
-                    "heading": "record"
-                },
-                "blocks": [
-                    {
-                        "type": "detail",
-                        "collection": "myQuotes"
-                    },
-                    {
-                        "type": "collection",
-                        "collection": "myQuoteLines",
-                        "recordField": "quote"
-                    }
-                ]
-            }
-        ],
-        "collections": [
-            {
-                "id": "customerLoyalty",
-                "register": "pipelinq",
-                "schema": "customerLoyaltyAccount",
-                "scopeField": "customerId",
-                "scopeClaim": "customerUid",
-                "label": "Mijn klantenkaart",
-                "listable": true
-            },
-            {
-                "id": "customerBookings",
-                "register": "pipelinq",
-                "schema": "appointmentBooking",
-                "scopeField": "customerId",
-                "scopeClaim": "customerUid",
-                "label": "Mijn afspraken",
-                "listable": true,
-                "minTrust": "substantial",
-                "fields": [
-                    "serviceId",
-                    "startAt",
-                    "endAt",
-                    "status",
-                    "notes",
-                    "depositAmount",
-                    "depositPaidAt"
-                ]
+                "senderRoleField": "portalSender",
+                "aboutField": "portalAbout",
+                "aboutLinkField": "portalAboutLink",
+                "tabField": "portalTab",
+                "threadField": "parentTicket",
+                "defaultSort": {
+                    "field": "occurredAt",
+                    "direction": "desc"
+                }
             },
             {
                 "id": "myQuotes",
                 "register": "pipelinq",
                 "schema": "salesQuote",
                 "scopeField": "client",
-                "scopeClaim": "clientRef",
+                "scopeClaim": "clientId",
                 "filter": {
                     "status": [
                         "sent",
@@ -890,7 +691,1360 @@
                 "register": "pipelinq",
                 "schema": "salesQuoteLine",
                 "scopeField": "quote",
-                "scopeClaim": "clientRef",
+                "scopeClaim": "clientId",
+                "via": {
+                    "register": "pipelinq",
+                    "schema": "salesQuote",
+                    "scopeField": "client",
+                    "targetField": "id",
+                    "match": "scopeField"
+                },
+                "label": "Wat je krijgt",
+                "listable": true,
+                "fields": [
+                    "quote",
+                    "name",
+                    "description",
+                    "quantity",
+                    "unitPrice",
+                    "discount",
+                    "total",
+                    "sortOrder"
+                ],
+                "columns": [
+                    {
+                        "field": "name",
+                        "label": "Omschrijving",
+                        "render": "text"
+                    },
+                    {
+                        "field": "quantity",
+                        "label": "Aantal",
+                        "render": "text"
+                    },
+                    {
+                        "field": "unitPrice",
+                        "label": "Prijs",
+                        "render": "currency"
+                    },
+                    {
+                        "field": "total",
+                        "label": "Bedrag",
+                        "render": "currency"
+                    }
+                ],
+                "sums": [
+                    {
+                        "label": "Subtotaal",
+                        "field": "total"
+                    }
+                ],
+                "defaultSort": {
+                    "field": "sortOrder",
+                    "direction": "asc"
+                }
+            }
+        ],
+        "actions": [
+            {
+                "id": "createRequest",
+                "type": "create",
+                "label": "Een verzoek indienen namens je organisatie",
+                "register": "pipelinq",
+                "schema": "ticket",
+                "defaults": {
+                    "ticketType": "request"
+                },
+                "scopeField": "client",
+                "scopeClaim": "clientId",
+                "fields": [
+                    "title",
+                    "description",
+                    "category",
+                    "requestType",
+                    "environment",
+                    "affectedApp",
+                    "topic",
+                    "appToInstall",
+                    "noticedAt",
+                    "impactScope",
+                    "desiredStart",
+                    "attachmentIds"
+                ],
+                "fieldConfigs": {
+                    "title": {
+                        "label": "Onderwerp",
+                        "required": true,
+                        "size": "large",
+                        "placeholder": "Waar gaat je verzoek over?"
+                    },
+                    "description": {
+                        "label": "Omschrijving",
+                        "required": true,
+                        "size": "full",
+                        "placeholder": "Beschrijf je verzoek zo volledig mogelijk"
+                    },
+                    "category": {
+                        "label": "Categorie"
+                    },
+                    "requestType": {
+                        "label": "Soort verzoek",
+                        "widget": "choices"
+                    },
+                    "environment": {
+                        "label": "Omgeving",
+                        "help": "Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat.",
+                        "widget": "pills",
+                        "optionsFrom": {
+                            "app": "stackiq",
+                            "collection": "clientEnvironments",
+                            "value": "id",
+                            "label": "host"
+                        }
+                    },
+                    "affectedApp": {
+                        "label": "App",
+                        "help": "Bij een bug of storing: de app die het niet goed doet.",
+                        "widget": "pills",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "bug",
+                                "storing"
+                            ]
+                        },
+                        "optionsFrom": {
+                            "app": "stackiq",
+                            "collection": "clientEnvironments",
+                            "value": "name",
+                            "label": "name",
+                            "list": "apps",
+                            "dependsOn": "environment",
+                            "extra": [
+                                {
+                                    "value": "anders",
+                                    "label": "Anders"
+                                },
+                                {
+                                    "value": "nvt",
+                                    "label": "N.v.t."
+                                }
+                            ]
+                        }
+                    },
+                    "topic": {
+                        "label": "Onderwerp van je vraag",
+                        "help": "Bij een vraag.",
+                        "widget": "pills",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "vraag"
+                            ]
+                        }
+                    },
+                    "appToInstall": {
+                        "label": "App die je wilt laten installeren",
+                        "help": "Bij een aanvraag.",
+                        "widget": "pills",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "aanvraag"
+                            ]
+                        }
+                    },
+                    "noticedAt": {
+                        "label": "Wanneer zag je het?",
+                        "input": "datetime",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "bug",
+                                "storing"
+                            ]
+                        }
+                    },
+                    "impactScope": {
+                        "label": "Hoeveel mensen last?",
+                        "help": "Alleen ik, een paar collega's, iedereen, of N.v.t.",
+                        "widget": "pills",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "bug",
+                                "storing"
+                            ]
+                        }
+                    },
+                    "desiredStart": {
+                        "label": "Gewenste start",
+                        "help": "Bij een aanvraag: vanaf wanneer je het nodig hebt.",
+                        "input": "date",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "aanvraag"
+                            ]
+                        }
+                    },
+                    "attachmentIds": {
+                        "label": "Bijlagen",
+                        "help": "Een schermafbeelding of logbestand helpt ons het snelst. Niet verplicht.",
+                        "type": "file",
+                        "multiple": true,
+                        "maxSizeMb": 20
+                    }
+                },
+                "optionsProviders": {
+                    "requestType": {
+                        "type": "static",
+                        "options": [
+                            {
+                                "value": "bug",
+                                "label": "Bug"
+                            },
+                            {
+                                "value": "storing",
+                                "label": "Storing"
+                            },
+                            {
+                                "value": "vraag",
+                                "label": "Vraag"
+                            },
+                            {
+                                "value": "aanvraag",
+                                "label": "App of omgeving aanvragen"
+                            }
+                        ]
+                    },
+                    "affectedApp": {
+                        "type": "static",
+                        "options": [
+                            {
+                                "value": "integriq",
+                                "label": "IntegrIQ"
+                            },
+                            {
+                                "value": "opencatalogi",
+                                "label": "OpenCatalogi"
+                            },
+                            {
+                                "value": "dossiq",
+                                "label": "DossIQ"
+                            },
+                            {
+                                "value": "openregister",
+                                "label": "OpenRegister"
+                            },
+                            {
+                                "value": "pipelinq",
+                                "label": "Pipelinq"
+                            },
+                            {
+                                "value": "shillinq",
+                                "label": "Shillinq"
+                            },
+                            {
+                                "value": "stackiq",
+                                "label": "StackIQ"
+                            },
+                            {
+                                "value": "keepiq",
+                                "label": "KeepIQ"
+                            },
+                            {
+                                "value": "learniq",
+                                "label": "LearnIQ"
+                            },
+                            {
+                                "value": "humaniq",
+                                "label": "HumanIQ"
+                            },
+                            {
+                                "value": "thematiq",
+                                "label": "ThematIQ"
+                            },
+                            {
+                                "value": "filinq",
+                                "label": "Filinq"
+                            },
+                            {
+                                "value": "decidiq",
+                                "label": "DecidIQ"
+                            },
+                            {
+                                "value": "launchpad",
+                                "label": "Launchpad"
+                            },
+                            {
+                                "value": "anders",
+                                "label": "Anders"
+                            },
+                            {
+                                "value": "nvt",
+                                "label": "N.v.t."
+                            }
+                        ]
+                    },
+                    "topic": {
+                        "type": "static",
+                        "options": [
+                            {
+                                "value": "gebruik",
+                                "label": "Gebruik van een app"
+                            },
+                            {
+                                "value": "account",
+                                "label": "Account en toegang"
+                            },
+                            {
+                                "value": "facturatie",
+                                "label": "Facturatie"
+                            },
+                            {
+                                "value": "contract",
+                                "label": "Contract"
+                            },
+                            {
+                                "value": "koppeling",
+                                "label": "Koppeling"
+                            },
+                            {
+                                "value": "anders",
+                                "label": "Anders"
+                            },
+                            {
+                                "value": "nvt",
+                                "label": "N.v.t."
+                            }
+                        ]
+                    },
+                    "appToInstall": {
+                        "type": "static",
+                        "options": [
+                            {
+                                "value": "integriq",
+                                "label": "IntegrIQ"
+                            },
+                            {
+                                "value": "opencatalogi",
+                                "label": "OpenCatalogi"
+                            },
+                            {
+                                "value": "dossiq",
+                                "label": "DossIQ"
+                            },
+                            {
+                                "value": "openregister",
+                                "label": "OpenRegister"
+                            },
+                            {
+                                "value": "pipelinq",
+                                "label": "Pipelinq"
+                            },
+                            {
+                                "value": "shillinq",
+                                "label": "Shillinq"
+                            },
+                            {
+                                "value": "stackiq",
+                                "label": "StackIQ"
+                            },
+                            {
+                                "value": "keepiq",
+                                "label": "KeepIQ"
+                            },
+                            {
+                                "value": "learniq",
+                                "label": "LearnIQ"
+                            },
+                            {
+                                "value": "humaniq",
+                                "label": "HumanIQ"
+                            },
+                            {
+                                "value": "thematiq",
+                                "label": "ThematIQ"
+                            },
+                            {
+                                "value": "filinq",
+                                "label": "Filinq"
+                            },
+                            {
+                                "value": "decidiq",
+                                "label": "DecidIQ"
+                            },
+                            {
+                                "value": "launchpad",
+                                "label": "Launchpad"
+                            },
+                            {
+                                "value": "anders",
+                                "label": "Anders"
+                            },
+                            {
+                                "value": "nvt",
+                                "label": "N.v.t."
+                            }
+                        ]
+                    },
+                    "impactScope": {
+                        "type": "static",
+                        "options": [
+                            {
+                                "value": "alleenIk",
+                                "label": "Alleen ik"
+                            },
+                            {
+                                "value": "enkelen",
+                                "label": "Een paar collega's"
+                            },
+                            {
+                                "value": "iedereen",
+                                "label": "Iedereen"
+                            },
+                            {
+                                "value": "nvt",
+                                "label": "N.v.t."
+                            }
+                        ]
+                    },
+                    "category": {
+                        "type": "static",
+                        "options": [
+                            {
+                                "value": "Support",
+                                "label": "Support"
+                            },
+                            {
+                                "value": "Facturatie",
+                                "label": "Facturatie"
+                            },
+                            {
+                                "value": "Technisch",
+                                "label": "Technisch"
+                            },
+                            {
+                                "value": "Accountbeheer",
+                                "label": "Accountbeheer"
+                            },
+                            {
+                                "value": "Sales",
+                                "label": "Sales"
+                            },
+                            {
+                                "value": "Integratie",
+                                "label": "Integratie"
+                            }
+                        ]
+                    }
+                },
+                "submitLabel": "Verzoek indienen",
+                "successMessage": "Je verzoek is ingediend",
+                "steps": [
+                    {
+                        "id": "details",
+                        "title": "Soort en details",
+                        "fields": [
+                            "requestType",
+                            "environment",
+                            "affectedApp",
+                            "topic",
+                            "appToInstall",
+                            "title",
+                            "description",
+                            "noticedAt",
+                            "impactScope",
+                            "desiredStart",
+                            "category"
+                        ]
+                    },
+                    {
+                        "id": "attachments",
+                        "title": "Bijlagen",
+                        "fields": [
+                            "attachmentIds"
+                        ]
+                    },
+                    {
+                        "id": "send",
+                        "title": "Verstuur",
+                        "review": true
+                    }
+                ]
+            },
+            {
+                "id": "replyToRequest",
+                "type": "create",
+                "label": "Reageren",
+                "register": "pipelinq",
+                "schema": "ticket",
+                "defaults": {
+                    "ticketType": "interaction",
+                    "channel": "portal",
+                    "direction": "inbound",
+                    "status": "new",
+                    "title": "Reactie op ticket"
+                },
+                "scopeField": "client",
+                "scopeClaim": "clientId",
+                "recordField": "parentTicket",
+                "fields": [
+                    "parentTicket",
+                    "description"
+                ],
+                "requiredFields": [
+                    "parentTicket",
+                    "description"
+                ],
+                "fieldConfigs": {
+                    "parentTicket": {
+                        "visible": false,
+                        "required": true
+                    },
+                    "description": {
+                        "label": "Je antwoord",
+                        "required": true,
+                        "size": "full"
+                    }
+                },
+                "submitLabel": "Verstuur antwoord",
+                "successMessage": "Je antwoord is verstuurd."
+            },
+            {
+                "id": "resolveRequest",
+                "label": "Zet op opgelost",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/requests/resolve",
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "ticket",
+                    "collection": "clientRequests"
+                },
+                "rowField": "request",
+                "rowWhen": {
+                    "field": "status",
+                    "in": [
+                        "in_progress",
+                        "awaiting_customer"
+                    ]
+                },
+                "scopeClaim": "clientId",
+                "fields": [
+                    "request"
+                ],
+                "requiredFields": [
+                    "request"
+                ],
+                "fieldConfigs": {
+                    "request": {
+                        "visible": false,
+                        "required": true
+                    }
+                },
+                "submitLabel": "Zet op opgelost",
+                "successMessage": "Je ticket staat op opgelost. Komt het terug? Reageer dan op het ticket."
+            },
+            {
+                "id": "approveRequest",
+                "label": "Akkoord geven",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/requests/approve",
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "ticket",
+                    "collection": "clientRequests"
+                },
+                "rowField": "request",
+                "rowWhen": {
+                    "field": "status",
+                    "in": [
+                        "awaiting_customer"
+                    ]
+                },
+                "scopeClaim": "clientId",
+                "fields": [
+                    "request"
+                ],
+                "requiredFields": [
+                    "request"
+                ],
+                "fieldConfigs": {
+                    "request": {
+                        "visible": false,
+                        "required": true
+                    }
+                },
+                "submitLabel": "Akkoord geven",
+                "successMessage": "Je akkoord staat in het ticket. We gaan verder."
+            },
+            {
+                "id": "answerRequest",
+                "label": "Reageren",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/requests/reply",
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "ticket",
+                    "collection": "clientRequests"
+                },
+                "rowField": "request",
+                "rowWhen": {
+                    "field": "status",
+                    "in": [
+                        "new",
+                        "in_progress",
+                        "awaiting_customer"
+                    ]
+                },
+                "scopeClaim": "clientId",
+                "fields": [
+                    "request",
+                    "description"
+                ],
+                "requiredFields": [
+                    "request",
+                    "description"
+                ],
+                "fieldConfigs": {
+                    "request": {
+                        "visible": false,
+                        "required": true
+                    },
+                    "description": {
+                        "label": "Je antwoord",
+                        "required": true,
+                        "size": "full"
+                    }
+                },
+                "files": {
+                    "field": "files",
+                    "max": 5,
+                    "label": "Bestand toevoegen"
+                },
+                "submitLabel": "Verstuur antwoord",
+                "successMessage": "Je antwoord is verstuurd."
+            },
+            {
+                "id": "createComplaint",
+                "type": "create",
+                "label": "Een klacht indienen namens je organisatie",
+                "register": "pipelinq",
+                "schema": "ticket",
+                "defaults": {
+                    "ticketType": "complaint"
+                },
+                "scopeField": "client",
+                "scopeClaim": "clientId",
+                "fields": [
+                    "title",
+                    "description",
+                    "complaintCategory"
+                ]
+            },
+            {
+                "id": "askQuestion",
+                "type": "create",
+                "label": "Stel een vraag",
+                "register": "pipelinq",
+                "schema": "ticket",
+                "defaults": {
+                    "ticketType": "request",
+                    "channel": "portal"
+                },
+                "scopeField": "portalSubject",
+                "fields": [
+                    "title",
+                    "description"
+                ],
+                "requiredFields": [
+                    "title",
+                    "description"
+                ],
+                "fieldConfigs": {
+                    "title": {
+                        "label": "Onderwerp",
+                        "required": true,
+                        "placeholder": "Waar gaat je vraag over?"
+                    },
+                    "description": {
+                        "label": "Je vraag",
+                        "required": true,
+                        "size": "full"
+                    }
+                },
+                "createdAtField": "occurredAt",
+                "confirmationMail": "contact-confirmation",
+                "topicField": "title",
+                "submitLabel": "Vraag versturen",
+                "successMessage": "Wij hebben je vraag ontvangen. Je vindt hem terug bij Mijn vragen."
+            },
+            {
+                "id": "replyToQuestion",
+                "label": "Reageren op het antwoord",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/questions/reply",
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "ticket",
+                    "collection": "myQuestions"
+                },
+                "rowField": "ticket",
+                "rowWhen": {
+                    "field": "status",
+                    "in": [
+                        "awaiting_customer"
+                    ]
+                },
+                "fields": [
+                    "ticket",
+                    "message"
+                ],
+                "requiredFields": [
+                    "message"
+                ],
+                "fieldConfigs": {
+                    "ticket": {
+                        "visible": false,
+                        "required": true
+                    },
+                    "message": {
+                        "label": "Je reactie",
+                        "required": true,
+                        "size": "full"
+                    }
+                },
+                "submitLabel": "Reactie versturen",
+                "successMessage": "Je reactie is verstuurd."
+            },
+            {
+                "id": "createOwnRequest",
+                "type": "create",
+                "label": "Een verzoek indienen",
+                "register": "pipelinq",
+                "schema": "ticket",
+                "defaults": {
+                    "ticketType": "request",
+                    "channel": "web"
+                },
+                "scopeField": "portalSubject",
+                "fields": [
+                    "title",
+                    "description",
+                    "category"
+                ],
+                "fieldConfigs": {
+                    "title": {
+                        "label": "Onderwerp",
+                        "required": true,
+                        "size": "large",
+                        "placeholder": "Waar gaat je verzoek over?"
+                    },
+                    "description": {
+                        "label": "Omschrijving",
+                        "required": true,
+                        "size": "full",
+                        "placeholder": "Beschrijf je verzoek zo volledig mogelijk"
+                    },
+                    "category": {
+                        "label": "Categorie"
+                    }
+                },
+                "submitLabel": "Verzoek indienen",
+                "successMessage": "Je verzoek is ingediend"
+            },
+            {
+                "id": "createOwnComplaint",
+                "type": "create",
+                "label": "Een klacht indienen",
+                "register": "pipelinq",
+                "schema": "ticket",
+                "defaults": {
+                    "ticketType": "complaint",
+                    "channel": "web"
+                },
+                "scopeField": "portalSubject",
+                "fields": [
+                    "title",
+                    "description",
+                    "complaintCategory"
+                ],
+                "fieldConfigs": {
+                    "title": {
+                        "label": "Onderwerp",
+                        "required": true,
+                        "size": "large",
+                        "placeholder": "Waar gaat je klacht over?"
+                    },
+                    "description": {
+                        "label": "Omschrijving",
+                        "required": true,
+                        "size": "full",
+                        "placeholder": "Wat ging er mis?"
+                    },
+                    "complaintCategory": {
+                        "label": "Soort klacht"
+                    }
+                },
+                "submitLabel": "Klacht indienen",
+                "successMessage": "Je klacht is ingediend"
+            },
+            {
+                "id": "replyToMessage",
+                "label": "Reageren",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/messages/reply",
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "ticket",
+                    "collection": "myMessages"
+                },
+                "rowField": "message",
+                "scopeClaim": "clientId",
+                "fields": [
+                    "message",
+                    "text"
+                ],
+                "requiredFields": [
+                    "text"
+                ],
+                "fieldConfigs": {
+                    "message": {
+                        "visible": false,
+                        "required": true
+                    },
+                    "text": {
+                        "label": "Je reactie",
+                        "required": true,
+                        "size": "full"
+                    }
+                },
+                "files": {
+                    "field": "files",
+                    "max": 5,
+                    "label": "Foto of bestand toevoegen"
+                },
+                "submitLabel": "Reactie versturen",
+                "successMessage": "Je reactie is verstuurd."
+            },
+            {
+                "id": "sendMessage",
+                "label": "Nieuw bericht",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/messages",
+                "method": "POST",
+                "scopeClaim": "clientId",
+                "fields": [
+                    "subject",
+                    "text"
+                ],
+                "requiredFields": [
+                    "subject",
+                    "text"
+                ],
+                "fieldConfigs": {
+                    "subject": {
+                        "label": "Onderwerp",
+                        "required": true,
+                        "size": "large"
+                    },
+                    "text": {
+                        "label": "Je bericht",
+                        "required": true,
+                        "size": "full"
+                    }
+                },
+                "files": {
+                    "field": "files",
+                    "max": 5,
+                    "label": "Foto of bestand toevoegen"
+                },
+                "submitLabel": "Bericht versturen",
+                "successMessage": "Je bericht is verstuurd."
+            },
+            {
+                "id": "acceptQuote",
+                "label": "Akkoord geven",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/quotes/accept",
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "salesQuote",
+                    "collection": "myQuotes"
+                },
+                "rowField": "quote",
+                "rowWhen": {
+                    "field": "status",
+                    "in": [
+                        "sent"
+                    ]
+                },
+                "scopeClaim": "clientId",
+                "fields": [
+                    "quote",
+                    "statementRead",
+                    "statementTerms",
+                    "statementPayment",
+                    "acceptedName"
+                ],
+                "requiredFields": [
+                    "statementRead",
+                    "statementTerms",
+                    "statementPayment",
+                    "acceptedName"
+                ],
+                "fieldConfigs": {
+                    "quote": {
+                        "visible": false,
+                        "required": true
+                    },
+                    "statementRead": {
+                        "label": "Ik heb de offerte gelezen en de prijs is me duidelijk.",
+                        "widget": "tick",
+                        "required": true
+                    },
+                    "statementTerms": {
+                        "label": "Ik ga akkoord met de algemene voorwaarden.",
+                        "widget": "tick",
+                        "required": true
+                    },
+                    "statementPayment": {
+                        "label": "Ik ga akkoord met de betaaltermijnen in de offerte.",
+                        "widget": "tick",
+                        "required": true
+                    },
+                    "acceptedName": {
+                        "label": "Je naam, als handtekening",
+                        "required": true,
+                        "size": "medium",
+                        "help": "Wij slaan je akkoord op met datum en tijd."
+                    }
+                },
+                "submitLabel": "Akkoord geven op deze offerte",
+                "successMessage": "Bedankt voor je akkoord. We bellen je voor een montagedatum."
+            }
+        ],
+        "pages": [
+            {
+                "id": "requests",
+                "label": "Mijn verzoeken",
+                "group": "Vragen en contact",
+                "icon": "MessageText",
+                "blocks": [
+                    {
+                        "type": "richText",
+                        "markdown": "Dien een nieuw verzoek in of bekijk de status van je lopende verzoeken."
+                    },
+                    {
+                        "type": "action",
+                        "action": "createOwnRequest"
+                    },
+                    {
+                        "type": "collection",
+                        "collection": "ownRequests"
+                    }
+                ]
+            },
+            {
+                "id": "complaints",
+                "label": "Mijn klachten",
+                "group": "Vragen en contact",
+                "icon": "AlertCircle",
+                "blocks": [
+                    {
+                        "type": "richText",
+                        "markdown": "Dien een klacht in of bekijk hoe het met je klachten staat."
+                    },
+                    {
+                        "type": "action",
+                        "action": "createOwnComplaint"
+                    },
+                    {
+                        "type": "collection",
+                        "collection": "ownComplaints"
+                    }
+                ]
+            },
+            {
+                "id": "organisationRequests",
+                "record": {
+                    "collection": "clientRequests",
+                    "titleFields": [
+                        "title"
+                    ],
+                    "heading": "record"
+                },
+                "label": "Verzoeken van je organisatie",
+                "group": "Namens je organisatie",
+                "icon": "OfficeBuilding",
+                "blocks": [
+                    {
+                        "type": "richText",
+                        "markdown": "Dien een verzoek in namens je organisatie of bekijk de status van haar lopende verzoeken."
+                    },
+                    {
+                        "type": "action",
+                        "action": "createRequest"
+                    },
+                    {
+                        "type": "collection",
+                        "collection": "clientRequests"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "clientRequests",
+                        "timeline": false
+                    },
+                    {
+                        "type": "timeline",
+                        "collection": "clientRequests"
+                    },
+                    {
+                        "type": "messages",
+                        "collection": "clientRequests",
+                        "askAction": "replyToRequest",
+                        "askLabel": "Reageren"
+                    }
+                ]
+            },
+            {
+                "id": "organisationComplaints",
+                "label": "Klachten van je organisatie",
+                "group": "Namens je organisatie",
+                "icon": "AlertCircle",
+                "blocks": [
+                    {
+                        "type": "action",
+                        "action": "createComplaint"
+                    },
+                    {
+                        "type": "collection",
+                        "collection": "clientComplaints"
+                    }
+                ]
+            },
+            {
+                "id": "contracts",
+                "label": "Contracten",
+                "group": "Namens je organisatie",
+                "icon": "FileDocument",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "clientContracts"
+                    },
+                    {
+                        "type": "documents",
+                        "collection": "clientContracts",
+                        "label": "Documenten",
+                        "eachRecord": true,
+                        "together": true,
+                        "groupBy": "group"
+                    }
+                ]
+            },
+            {
+                "id": "contactmoments",
+                "label": "Contactmomenten",
+                "group": "Namens je organisatie",
+                "icon": "Phone",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "clientContactmoments"
+                    }
+                ]
+            },
+            {
+                "id": "questions",
+                "label": "Mijn vragen",
+                "group": "Vragen en contact",
+                "icon": "CommentQuestion",
+                "blocks": [
+                    {
+                        "type": "richText",
+                        "markdown": "Hier lees je de antwoorden op vragen die je over je dossiers stelde."
+                    },
+                    {
+                        "type": "collection",
+                        "collection": "myQuestions"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "myQuestions"
+                    }
+                ]
+            },
+            {
+                "id": "quotes",
+                "label": "Offertes",
+                "group": "Offertes",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "myQuotes"
+                    }
+                ],
+                "menu": false
+            },
+            {
+                "id": "quote",
+                "label": "Offerte",
+                "group": "Offertes",
+                "menu": false,
+                "record": {
+                    "collection": "myQuotes",
+                    "titleFields": [
+                        "title"
+                    ],
+                    "heading": "record"
+                },
+                "blocks": [
+                    {
+                        "type": "detail",
+                        "collection": "myQuotes"
+                    },
+                    {
+                        "type": "collection",
+                        "collection": "myQuoteLines",
+                        "recordField": "quote"
+                    }
+                ]
+            }
+        ],
+        "notifications": [
+            "pipelinq.question.answered"
+        ]
+    },
+    "contribution: customer": {
+        "label": "Afspraken en klantenkaart",
+        "pages": [
+            {
+                "id": "customerLoyalty",
+                "label": "Mijn klantenkaart",
+                "group": "Afspraken en klantenkaart",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "customerLoyalty"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "customerLoyalty"
+                    }
+                ]
+            },
+            {
+                "id": "customerBookings",
+                "label": "Mijn afspraken",
+                "group": "Afspraken en klantenkaart",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "customerBookings"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "customerBookings"
+                    }
+                ]
+            },
+            {
+                "id": "quotes",
+                "label": "Offertes",
+                "group": "Offertes",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "myQuotes"
+                    }
+                ]
+            },
+            {
+                "id": "quote",
+                "label": "Offerte",
+                "group": "Offertes",
+                "menu": false,
+                "record": {
+                    "collection": "myQuotes",
+                    "titleFields": [
+                        "title"
+                    ],
+                    "heading": "record"
+                },
+                "blocks": [
+                    {
+                        "type": "detail",
+                        "collection": "myQuotes"
+                    },
+                    {
+                        "type": "collection",
+                        "collection": "myQuoteLines",
+                        "recordField": "quote"
+                    }
+                ]
+            }
+        ],
+        "collections": [
+            {
+                "id": "customerLoyalty",
+                "register": "pipelinq",
+                "schema": "customerLoyaltyAccount",
+                "scopeField": "customerId",
+                "scopeClaim": "customerUid",
+                "label": "Mijn klantenkaart",
+                "listable": true
+            },
+            {
+                "id": "customerBookings",
+                "register": "pipelinq",
+                "schema": "appointmentBooking",
+                "scopeField": "customerId",
+                "scopeClaim": "customerUid",
+                "label": "Mijn afspraken",
+                "listable": true,
+                "minTrust": "substantial",
+                "fields": [
+                    "serviceId",
+                    "startAt",
+                    "endAt",
+                    "status",
+                    "notes",
+                    "depositAmount",
+                    "depositPaidAt"
+                ]
+            },
+            {
+                "id": "myQuotes",
+                "register": "pipelinq",
+                "schema": "salesQuote",
+                "scopeField": "client",
+                "scopeClaim": "clientId",
+                "filter": {
+                    "status": [
+                        "sent",
+                        "accepted",
+                        "rejected",
+                        "expired",
+                        "ordered"
+                    ]
+                },
+                "label": "Offertes",
+                "listable": true,
+                "fields": [
+                    "number",
+                    "title",
+                    "status",
+                    "version",
+                    "sentAt",
+                    "expiresAt",
+                    "paymentTerm",
+                    "subtotal",
+                    "vatAmount",
+                    "total",
+                    "acceptedAt",
+                    "acceptedName",
+                    "openedAt"
+                ],
+                "openedAtField": "openedAt",
+                "columns": [
+                    {
+                        "field": "number",
+                        "label": "Offerte",
+                        "render": "text"
+                    },
+                    {
+                        "field": "title",
+                        "label": "Omschrijving",
+                        "render": "text"
+                    },
+                    {
+                        "field": "sentAt",
+                        "label": "Verstuurd",
+                        "render": "date"
+                    },
+                    {
+                        "field": "expiresAt",
+                        "label": "Geldig tot",
+                        "render": "date"
+                    },
+                    {
+                        "field": "total",
+                        "label": "Totaal",
+                        "render": "currency"
+                    },
+                    {
+                        "field": "status",
+                        "label": "Status",
+                        "render": "badge"
+                    }
+                ],
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "number",
+                        "title",
+                        "version",
+                        "sentAt",
+                        "expiresAt",
+                        "paymentTerm",
+                        "subtotal",
+                        "vatAmount",
+                        "total",
+                        "status",
+                        "acceptedAt",
+                        "acceptedName"
+                    ]
+                },
+                "fieldConfigs": {
+                    "status": {
+                        "valueLabels": {
+                            "draft": "In voorbereiding",
+                            "sent": "Wacht op jouw akkoord",
+                            "accepted": "Akkoord gegeven",
+                            "rejected": "Afgewezen",
+                            "expired": "Verlopen",
+                            "ordered": "In opdracht"
+                        }
+                    },
+                    "version": {
+                        "label": "Versie"
+                    },
+                    "paymentTerm": {
+                        "label": "Betaling"
+                    },
+                    "subtotal": {
+                        "label": "Subtotaal",
+                        "format": "eur"
+                    },
+                    "vatAmount": {
+                        "label": "Btw",
+                        "format": "eur"
+                    },
+                    "acceptedAt": {
+                        "label": "Akkoord gegeven op"
+                    },
+                    "acceptedName": {
+                        "label": "Akkoord gegeven door"
+                    }
+                },
+                "defaultSort": {
+                    "field": "sentAt",
+                    "direction": "desc"
+                }
+            },
+            {
+                "id": "myQuoteLines",
+                "register": "pipelinq",
+                "schema": "salesQuoteLine",
+                "scopeField": "quote",
+                "scopeClaim": "clientId",
                 "via": {
                     "register": "pipelinq",
                     "schema": "salesQuote",
@@ -949,7 +2103,7 @@
                 "register": "pipelinq",
                 "schema": "ticket",
                 "scopeField": "client",
-                "scopeClaim": "clientRef",
+                "scopeClaim": "clientId",
                 "filter": {
                     "ticketType": "interaction",
                     "channel": "portal"
@@ -965,13 +2119,15 @@
                     "portalAboutLink",
                     "portalTab",
                     "portalReadAt",
+                    "portalArchived",
                     "parentTicket"
                 ],
                 "messageFields": {
                     "subject": "title",
                     "body": "description",
                     "receivedAt": "occurredAt",
-                    "readAt": "portalReadAt"
+                    "readAt": "portalReadAt",
+                    "archived": "portalArchived"
                 },
                 "senderRoleField": "portalSender",
                 "aboutField": "portalAbout",
@@ -1002,7 +2158,7 @@
                         "sent"
                     ]
                 },
-                "scopeClaim": "clientRef",
+                "scopeClaim": "clientId",
                 "fields": [
                     "quote",
                     "statementRead",
@@ -1057,7 +2213,7 @@
                     "collection": "myMessages"
                 },
                 "rowField": "message",
-                "scopeClaim": "clientRef",
+                "scopeClaim": "clientId",
                 "fields": [
                     "message",
                     "text"
@@ -1124,7 +2280,7 @@
                         "valueLabels": {
                             "new": "Ontvangen",
                             "in_progress": "In behandeling",
-                            "awaiting_customer": "Wacht op uw reactie",
+                            "awaiting_customer": "Wacht op je reactie",
                             "resolved": "Opgelost",
                             "completed": "Afgerond",
                             "rejected": "Afgewezen",
@@ -1151,7 +2307,7 @@
                     "provider": "questionTimeline"
                 },
                 "itemList": {
-                    "label": "Waar uw vraag over gaat",
+                    "label": "Waar je vraag over gaat",
                     "provider": "questionDossierItems"
                 },
                 "defaultSort": {
@@ -1190,7 +2346,7 @@
                         "valueLabels": {
                             "new": "Ontvangen",
                             "in_progress": "In behandeling",
-                            "awaiting_customer": "Wacht op uw reactie",
+                            "awaiting_customer": "Wacht op je reactie",
                             "resolved": "Opgelost",
                             "completed": "Afgerond",
                             "rejected": "Afgewezen",
@@ -1250,7 +2406,7 @@
                         "valueLabels": {
                             "new": "Ontvangen",
                             "in_progress": "In behandeling",
-                            "awaiting_customer": "Wacht op uw reactie",
+                            "awaiting_customer": "Wacht op je reactie",
                             "resolved": "Opgelost",
                             "completed": "Afgerond",
                             "rejected": "Afgewezen",
@@ -1305,10 +2461,10 @@
                     "title": {
                         "label": "Onderwerp",
                         "required": true,
-                        "placeholder": "Waar gaat uw vraag over?"
+                        "placeholder": "Waar gaat je vraag over?"
                     },
                     "description": {
-                        "label": "Uw vraag",
+                        "label": "Je vraag",
                         "required": true,
                         "size": "full"
                     }
@@ -1317,7 +2473,7 @@
                 "confirmationMail": "contact-confirmation",
                 "topicField": "title",
                 "submitLabel": "Vraag versturen",
-                "successMessage": "Wij hebben uw vraag ontvangen. U vindt hem terug bij Mijn vragen."
+                "successMessage": "Wij hebben je vraag ontvangen. Je vindt hem terug bij Mijn vragen."
             },
             {
                 "id": "replyToQuestion",
@@ -1349,13 +2505,13 @@
                         "required": true
                     },
                     "message": {
-                        "label": "Uw reactie",
+                        "label": "Je reactie",
                         "required": true,
                         "size": "full"
                     }
                 },
                 "submitLabel": "Reactie versturen",
-                "successMessage": "Uw reactie is verstuurd."
+                "successMessage": "Je reactie is verstuurd."
             },
             {
                 "id": "createOwnRequest",
@@ -1378,20 +2534,20 @@
                         "label": "Onderwerp",
                         "required": true,
                         "size": "large",
-                        "placeholder": "Waar gaat uw verzoek over?"
+                        "placeholder": "Waar gaat je verzoek over?"
                     },
                     "description": {
                         "label": "Omschrijving",
                         "required": true,
                         "size": "full",
-                        "placeholder": "Beschrijf uw verzoek zo volledig mogelijk"
+                        "placeholder": "Beschrijf je verzoek zo volledig mogelijk"
                     },
                     "category": {
                         "label": "Categorie"
                     }
                 },
                 "submitLabel": "Verzoek indienen",
-                "successMessage": "Uw verzoek is ingediend"
+                "successMessage": "Je verzoek is ingediend"
             },
             {
                 "id": "createOwnComplaint",
@@ -1414,7 +2570,7 @@
                         "label": "Onderwerp",
                         "required": true,
                         "size": "large",
-                        "placeholder": "Waar gaat uw klacht over?"
+                        "placeholder": "Waar gaat je klacht over?"
                     },
                     "description": {
                         "label": "Omschrijving",
@@ -1427,7 +2583,7 @@
                     }
                 },
                 "submitLabel": "Klacht indienen",
-                "successMessage": "Uw klacht is ingediend"
+                "successMessage": "Je klacht is ingediend"
             }
         ],
         "pages": [
@@ -1439,7 +2595,7 @@
                 "blocks": [
                     {
                         "type": "richText",
-                        "markdown": "Dien een nieuw verzoek in of bekijk de status van uw lopende verzoeken."
+                        "markdown": "Dien een nieuw verzoek in of bekijk de status van je lopende verzoeken."
                     },
                     {
                         "type": "action",
@@ -1459,7 +2615,7 @@
                 "blocks": [
                     {
                         "type": "richText",
-                        "markdown": "Dien een klacht in of bekijk hoe het met uw klachten staat."
+                        "markdown": "Dien een klacht in of bekijk hoe het met je klachten staat."
                     },
                     {
                         "type": "action",
@@ -1479,7 +2635,7 @@
                 "blocks": [
                     {
                         "type": "richText",
-                        "markdown": "Hier leest u de antwoorden op vragen die u over uw dossiers stelde."
+                        "markdown": "Hier lees je de antwoorden op vragen die je over je dossiers stelde."
                     },
                     {
                         "type": "collection",

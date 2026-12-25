@@ -14,14 +14,18 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, 'src', file), 'utf8'))
+function read(file) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, 'src', file), 'utf8'))
+}
 const manifest = read('manifest.json')
 const simple = read('menu-layout.simple.json')
 
 describe('next step button', () => {
 	it('answers the customer without an icon', () => {
 		const config = simple.pages.find((p) => p.id === 'TicketDetail').config
-		const answer = config.headerActions.find((action) => action.id === 'ticket-answer')
+		const answer = config.headerActions.find(
+			(action) => action.id === 'ticket-answer',
+		)
 		expect(config.primaryActionByStage.in_progress).toBe('ticket-answer')
 		expect(answer.icon).toBeUndefined()
 	})

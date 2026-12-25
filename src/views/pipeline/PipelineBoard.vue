@@ -2,7 +2,10 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 
 <template>
-	<div class="pipeline-board" :class="lookClass" data-walkthrough-id="pipeline-board">
+	<div
+		class="pipeline-board"
+		:class="lookClass"
+		data-walkthrough-id="pipeline-board">
 		<CnPageHeader
 			:title="t('pipelinq', 'Pipeline')"
 			:description="headerCountLine">
@@ -56,7 +59,9 @@
 			:showMassExport="false"
 			:showMassCopy="false"
 			:showMassDelete="false"
-			@viewModeChange="(mode) => (viewMode = mode === 'table' ? 'list' : 'kanban')"
+			@viewModeChange="
+				(mode) => (viewMode = mode === 'table' ? 'list' : 'kanban')
+			"
 			@removeFilter="removeActiveFilter"
 			@clearFilters="clearActiveFilters">
 			<template #filters>
@@ -72,8 +77,17 @@
 			<template #filter-menu>
 				<NcActions
 					class="cn-actions-bar__filter-menu"
-					:class="{ 'cn-actions-bar__filter-menu--counted': activeFilterChips.length > 0 }"
-					:style="activeFilterChips.length > 0 ? { '--cn-filter-menu-count': `&quot;${activeFilterChips.length}&quot;` } : null"
+					:class="{
+						'cn-actions-bar__filter-menu--counted':
+							activeFilterChips.length > 0,
+					}"
+					:style="
+						activeFilterChips.length > 0
+							? {
+									'--cn-filter-menu-count': `&quot;${activeFilterChips.length}&quot;`,
+								}
+							: null
+					"
 					:aria-label="filterMenuLabel"
 					variant="secondary"
 					:forceMenu="true"
@@ -88,7 +102,9 @@
 							v-for="option in showFilterOptions"
 							:key="option.id"
 							type="radio"
-							:modelValue="(showFilter?.id || showFilter) === option.id"
+							:modelValue="
+								(showFilter?.id || showFilter) === option.id
+							"
 							@click="showFilter = option.id">
 							{{ option.label }}
 						</NcActionButton>
@@ -102,8 +118,12 @@
 				</NcActions>
 			</template>
 			<template #after-search>
-				<label class="cn-index-page__board-control" data-testid="pipeline-select">
-					<span class="cn-index-page__board-control-label">{{ t('pipelinq', 'Pipeline:') }}</span>
+				<label
+					class="cn-index-page__board-control"
+					data-testid="pipeline-select">
+					<span class="cn-index-page__board-control-label">{{
+						t('pipelinq', 'Pipeline:')
+					}}</span>
 					<select
 						class="cn-index-page__board-select cn-index-page__board-select--strong"
 						:value="selectedPipelineId"
@@ -124,7 +144,7 @@
 						:placeholder="t('pipelinq', 'Search the pipeline')"
 						:aria-label="t('pipelinq', 'Search the pipeline')"
 						:value="searchQuery"
-						@input="searchQuery = $event.target.value">
+						@input="searchQuery = $event.target.value" />
 				</div>
 				<button
 					type="button"
@@ -135,9 +155,15 @@
 					<Cog :size="16" />
 					{{ t('pipelinq', 'Pipeline settings') }}
 				</button>
-				<label class="cn-index-page__board-control" data-testid="pipeline-columns">
-					<span class="cn-index-page__board-control-label">{{ t('pipelinq', 'Columns:') }}</span>
-					<select class="cn-index-page__board-select cn-index-page__board-select--strong" value="stage">
+				<label
+					class="cn-index-page__board-control"
+					data-testid="pipeline-columns">
+					<span class="cn-index-page__board-control-label">{{
+						t('pipelinq', 'Columns:')
+					}}</span>
+					<select
+						class="cn-index-page__board-select cn-index-page__board-select--strong"
+						value="stage">
 						<option value="stage">
 							{{ t('pipelinq', 'stage') }}
 						</option>
@@ -145,7 +171,12 @@
 				</label>
 				<span class="pipeline-board__toolbar-break" aria-hidden="true" />
 				<span v-if="viewMode === 'kanban'" class="cn-index-page__board-hint">
-					{{ t('pipelinq', 'One column per stage. Drag a lead to change its stage.') }}
+					{{
+						t(
+							'pipelinq',
+							'One column per stage. Drag a lead to change its stage.',
+						)
+					}}
 				</span>
 			</template>
 		</CnActionsBar>
@@ -289,24 +320,32 @@
 							<span
 								v-if="isBoard"
 								class="column-dot"
-								:style="stage.color ? { background: stage.color } : null"
+								:style="
+									stage.color ? { background: stage.color } : null
+								"
 								aria-hidden="true" />
 							{{ stage.name }}
 						</span>
 						<span
 							class="column-count"
 							:class="{ 'column-count--full': isStageFull(stage) }"
-							data-testid="column-count">{{ stageCountLabel(stage) }}</span>
+							data-testid="column-count"
+							>{{ stageCountLabel(stage) }}</span
+						>
 					</div>
 					<div v-if="hasTotals" class="column-value-wrapper">
 						<button
 							type="button"
 							class="column-value column-value--clickable"
 							:aria-label="
-								t('pipelinq', '{total}, show product breakdown for {stage}', {
-									total: stageTotalText(stage.name),
-									stage: stage.name,
-								})
+								t(
+									'pipelinq',
+									'{total}, show product breakdown for {stage}',
+									{
+										total: stageTotalText(stage.name),
+										stage: stage.name,
+									},
+								)
 							"
 							:aria-expanded="
 								String(expandedBreakdownStage === stage.name)
@@ -315,8 +354,14 @@
 							{{ stageTotalText(stage.name) }}
 						</button>
 						<span
-							v-if="isBoard && stage.probability !== undefined && stage.probability !== null"
-							class="column-probability">· {{ stage.probability }}%</span>
+							v-if="
+								isBoard
+								&& stage.probability !== undefined
+								&& stage.probability !== null
+							"
+							class="column-probability"
+							>· {{ stage.probability }}%</span
+						>
 						<div
 							v-if="expandedBreakdownStage === stage.name"
 							class="stage-breakdown"
@@ -610,21 +655,28 @@ import PipelineCard from './PipelineCard.vue'
 import { downloadCsv } from '../../services/csvExport.js'
 import { compareCallFirst } from '../../services/leadScore.js'
 import { formatDate } from '../../services/localeUtils.js'
+import { findLinkedPipeline } from '../../services/pipelineDeepLink.js'
 import { choosePipeline, findOrphanedLeads } from '../../services/pipelineOrphans.js'
 import { stageLimit } from '../../services/pipelinePayload.js'
 import {
 	formatAge,
 	getAgingClass,
-	getDaysAge,
+	getDaysInStage,
 	isStale,
 	pipelineEntitySlugs,
+	pipelineOptionLabel,
 	resolveObjectType,
 } from '../../services/pipelineUtils.js'
 import { jsonRequestHeaders } from '../../services/requestHeaders.js'
 import { getPriorityColor, getPriorityLabel } from '../../services/requestStatus.js'
 import { useObjectStore } from '../../store/modules/object.js'
 import { initializeStores } from '../../store/store.js'
-import { boardLeadIds, groupLeadProducts, productNames, productTotals } from './leadProductBreakdown.js'
+import {
+	boardLeadIds,
+	groupLeadProducts,
+	productNames,
+	productTotals,
+} from './leadProductBreakdown.js'
 import { placeOnStage, stagePayload, validationMessage } from './stageMove.js'
 
 // What an unscoped pipeline (no propertyMappings, no legacy entityType) boards.
@@ -780,7 +832,7 @@ export default {
 		pipelineSelectOptions() {
 			return this.pipelines.map((p) => ({
 				value: p.id,
-				label: p.title,
+				label: pipelineOptionLabel(p),
 			}))
 		},
 
@@ -956,18 +1008,36 @@ export default {
 		activeFilterChips() {
 			const chips = []
 			if (this.selectedPipeline) {
-				chips.push({ key: 'pipeline', label: this.t('pipelinq', 'Pipeline: {name}', { name: this.selectedPipeline.title }) })
+				chips.push({
+					key: 'pipeline',
+					label: this.t('pipelinq', 'Pipeline: {name}', {
+						name: this.selectedPipeline.title,
+					}),
+				})
 			}
 			const type = this.showFilter?.id || this.showFilter || 'all'
 			if (type !== 'all') {
 				const option = this.showFilterOptions.find((o) => o.id === type)
-				chips.push({ key: 'type', label: this.t('pipelinq', 'Type: {name}', { name: option ? option.label : type }) })
+				chips.push({
+					key: 'type',
+					label: this.t('pipelinq', 'Type: {name}', {
+						name: option ? option.label : type,
+					}),
+				})
 			}
 			if (this.chipIndex > 0 && this.chipTabs[this.chipIndex]) {
-				chips.push({ key: 'chip', label: this.chipTabs[this.chipIndex].label })
+				chips.push({
+					key: 'chip',
+					label: this.chipTabs[this.chipIndex].label,
+				})
 			}
 			if (this.searchQuery.trim()) {
-				chips.push({ key: 'search', label: this.t('pipelinq', 'Search: {text}', { text: this.searchQuery.trim() }) })
+				chips.push({
+					key: 'search',
+					label: this.t('pipelinq', 'Search: {text}', {
+						text: this.searchQuery.trim(),
+					}),
+				})
 			}
 			return chips
 		},
@@ -1080,6 +1150,16 @@ export default {
 		'objectStore.liveLastEventAt': function () {
 			this.onLiveEvent()
 		},
+
+		/**
+		 * A link to `/pipeline?pipeline=` followed while the board is open.
+		 *
+		 * @spec openspec/specs/pipeline/spec.md#requirement-a-link-opens-the-board-on-the-pipeline-it-names-req-pdl-001
+		 */
+		'$route.query.pipeline': async function () {
+			const id = this.linkedPipelineId()
+			if (id) await this.selectPipeline(id)
+		},
 	},
 
 	/**
@@ -1101,7 +1181,9 @@ export default {
 			// The select is live while the leads load: a pipeline chosen in the
 			// meantime stays chosen (found live: the opening choice overwrote it).
 			if (!this.selectedPipelineId) {
-				this.selectedPipelineId = choosePipeline(this.pipelines, this.allLeads)
+				this.selectedPipelineId =
+					this.linkedPipelineId()
+					|| choosePipeline(this.pipelines, this.allLeads)
 				await this.fetchPipelineItems()
 			}
 		}
@@ -1136,7 +1218,7 @@ export default {
 				value: (item) => Number(item.value) || 0,
 				dueDate: (item) => item.expectedCloseDate || item.occurredAt || '',
 				priority: (item) => priorityOrder[item.priority] ?? 2,
-				age: (item) => getDaysAge(item),
+				age: (item) => getDaysInStage(item),
 			}
 			return keys[sortBy] || null
 		},
@@ -1381,6 +1463,16 @@ export default {
 		},
 
 		/**
+		 * The pipeline the address names with `?pipeline=<id or slug>`.
+		 *
+		 * @return {string|null} Its id, or null when none or no match.
+		 * @spec openspec/specs/pipeline/spec.md#requirement-a-link-opens-the-board-on-the-pipeline-it-names-req-pdl-001
+		 */
+		linkedPipelineId() {
+			return findLinkedPipeline(this.pipelines, this.$route?.query?.pipeline)
+		},
+
+		/**
 		 * Fetches items for the selected pipeline and resets the search query.
 		 *
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-pipeline-ui/tasks.md#task-18
@@ -1409,7 +1501,9 @@ export default {
 		 */
 		async removeActiveFilter(chip) {
 			if (chip.key === 'pipeline') {
-				await this.selectPipeline(choosePipeline(this.pipelines, this.allLeads))
+				await this.selectPipeline(
+					choosePipeline(this.pipelines, this.allLeads),
+				)
 			} else if (chip.key === 'type') {
 				this.showFilter = 'all'
 			} else if (chip.key === 'chip') {
@@ -1511,7 +1605,10 @@ export default {
 						_limit: 500,
 					},
 				)
-				const { byLead, productIds } = groupLeadProducts(lpCollection, leadIds)
+				const { byLead, productIds } = groupLeadProducts(
+					lpCollection,
+					leadIds,
+				)
 				this.leadProductsByLead = byLead
 				this.productNamesById = await this.fetchProductNames(productIds)
 			} catch {
@@ -1530,12 +1627,9 @@ export default {
 			if (productIds.size === 0) {
 				return {}
 			}
-			const products = await this.objectStore.fetchCollection(
-				'product',
-				{
-					_limit: 500,
-				},
-			)
+			const products = await this.objectStore.fetchCollection('product', {
+				_limit: 500,
+			})
 			return productNames(products, productIds)
 		},
 
@@ -1713,7 +1807,14 @@ export default {
 				assignee: item.assignee || '',
 				expectedCloseDate: item.expectedCloseDate || '',
 			}))
-			downloadCsv('pipeline.csv', rows, ['title', 'stage', 'value', 'probability', 'assignee', 'expectedCloseDate'])
+			downloadCsv('pipeline.csv', rows, [
+				'title',
+				'stage',
+				'value',
+				'probability',
+				'assignee',
+				'expectedCloseDate',
+			])
 		},
 
 		/**
@@ -1801,9 +1902,14 @@ export default {
 			const current = await this.objectStore.fetchObject(objectType, item.id)
 			const saved = current
 				? await this.objectStore.saveObject(
-					objectType,
-					stagePayload(current, { item, columnProp, previous, ticketType }),
-				)
+						objectType,
+						stagePayload(current, {
+							item,
+							columnProp,
+							previous,
+							ticketType,
+						}),
+					)
 				: null
 			if (!saved) {
 				Object.assign(item, previous)
@@ -1944,11 +2050,11 @@ export default {
 		},
 
 		getItemAgingClass(item) {
-			return getAgingClass(getDaysAge(item))
+			return getAgingClass(getDaysInStage(item))
 		},
 
 		getItemAgeLabel(item) {
-			return formatAge(getDaysAge(item))
+			return formatAge(getDaysInStage(item))
 		},
 
 		/**
@@ -2063,7 +2169,10 @@ export default {
 .cn-look-board.pipeline-board > .cn-page-header :deep(.cn-page-header__description) {
 	grid-column: 1 / -1;
 	grid-row: 2;
-	margin: 0;
+	/* nextcloud-vue's standalone-header rule (look-board.css, a selector of
+	   nine :not() classes) gives the description a 12.4px top margin, which
+	   put the count line 18px under the title row instead of 6px. */
+	margin: 0 !important;
 }
 
 .cn-look-board.pipeline-board > .cn-page-header > .button-vue {
@@ -2091,7 +2200,9 @@ export default {
 		flex: 1 1 100%;
 	}
 
-	.cn-look-board.pipeline-board > .cn-page-header :deep(.cn-page-header__description) {
+	.cn-look-board.pipeline-board
+		> .cn-page-header
+		:deep(.cn-page-header__description) {
 		flex: 1 1 100%;
 		order: 1;
 	}

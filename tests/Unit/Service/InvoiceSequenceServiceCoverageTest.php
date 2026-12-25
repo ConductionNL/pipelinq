@@ -290,6 +290,40 @@ class InvoiceSequenceServiceCoverageTest extends TestCase {
 	}//end testFailingAttemptIsLoggedAndRetried()
 
 	/**
+	 * A failed attempt is rolled back to its own savepoint, so the save's transaction stays usable for the retry.
+	 *
+	 * @return void
+	 */
+	public function testAFailedAttemptIsRolledBackAloneAndTheRetryCommits(): void {
+		$calls = [];
+		$this->db->method('beginTransaction')->willReturnCallback(static function () use (&$calls): void {
+			$calls[] = 'begin';
+		});
+		$this->db->method('commit')->willReturnCallback(static function () use (&$calls): void {
+			$calls[] = 'commit';
+		});
+		$this->db->method('rollBack')->willReturnCallback(static function () use (&$calls): void {
+			$calls[] = 'rollBack';
+		});
+		$attempt = 0;
+		$this->appConfig->method('getValueInt')->willReturnCallback(
+			function () use (&$attempt): int {
+				$attempt++;
+				if ($attempt === 1) {
+					throw new RuntimeException('duplicate key value violates unique constraint');
+				}
+
+				return $this->year();
+			}
+		);
+		$this->reads   = ['9'];
+		$this->updates = [1];
+
+		self::assertSame(sprintf('%04d-000010', $this->year()), $this->service()->next());
+		self::assertSame(['begin', 'rollBack', 'begin', 'commit'], $calls);
+	}//end testAFailedAttemptIsRolledBackAloneAndTheRetryCommits()
+
+	/**
 	 * Five failing attempts are each logged, then the allocation gives up.
 	 *
 	 * @return void

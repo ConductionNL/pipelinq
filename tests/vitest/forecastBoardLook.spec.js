@@ -34,8 +34,20 @@ describe('sumSnapshotsByDate', () => {
 			{ as_of_date: '2026-10-12', commit: '5', best_case: null, pipeline: 5 },
 		])
 		expect(points).toEqual([
-			{ date: '2026-10-05', commit: 1, best_case: 2, pipeline: 3, closed_won: 0 },
-			{ date: '2026-10-12', commit: 15, best_case: 20, pipeline: 35, closed_won: 0 },
+			{
+				date: '2026-10-05',
+				commit: 1,
+				best_case: 2,
+				pipeline: 3,
+				closed_won: 0,
+			},
+			{
+				date: '2026-10-12',
+				commit: 15,
+				best_case: 20,
+				pipeline: 35,
+				closed_won: 0,
+			},
 		])
 	})
 
@@ -62,7 +74,11 @@ describe('commitMovements', () => {
 	})
 
 	it('has no moves with a single snapshot date', () => {
-		expect(commitMovements([{ owner_id: 'a', as_of_date: '2026-10-05', commit: 1 }])).toEqual([])
+		expect(
+			commitMovements([
+				{ owner_id: 'a', as_of_date: '2026-10-05', commit: 1 },
+			]),
+		).toEqual([])
 	})
 })
 
@@ -94,7 +110,7 @@ describe('forecast page', () => {
 		expect(dashboard).toMatch(/value: 'rep', label: t\('pipelinq', 'Seller'\)/)
 	})
 
-	it('draws the level as the boards\' group of pressed buttons, compact (PqForecast 21-24)', () => {
+	it("draws the level as the boards' group of pressed buttons, compact (PqForecast 21-24)", () => {
 		// The boards draw a role=group of buttons with aria-pressed, as the Dq
 		// period groups (CnSegmentedControl mode toggle), not a radio group.
 		const control = dashboard.match(/<CnSegmentedControl[\s\S]*?\/>/)[0]
@@ -108,25 +124,35 @@ describe('forecast page', () => {
 		expect(dashboard).toMatch(/<ForecastTrend embedded :level="childLevel"/)
 	})
 
-	it('draws Download and the buildiq square in the page header, at the board\'s 40px', () => {
+	it("draws Download and the buildiq square in the page header, at the board's 40px", () => {
 		// PqForecast: Downloaden 40px tall beside the orange square, as the
 		// other custom pages (WeeklyReview) carry it in CnPageHeader's extra slot.
-		expect(dashboard).toMatch(/<template #extra>\s*<div class="forecast-dashboard__header-actions">\s*<NcButton[^>]*data-testid="forecast-download"[\s\S]*?<CnBuildiqEditButton \/>/)
+		expect(dashboard).toMatch(
+			/<template #extra>\s*<div class="forecast-dashboard__header-actions">\s*<NcButton[^>]*data-testid="forecast-download"[\s\S]*?<CnBuildiqEditButton \/>/,
+		)
 		const style = dashboard.split('<style')[1]
-		expect(style).toMatch(/\.forecast-dashboard__download \{[^}]*min-height: var\(--cn-board-control-height, 40px\);/)
+		expect(style).toMatch(
+			/\.forecast-dashboard__download \{[^}]*min-height: var\(--cn-board-control-height, 40px\);/,
+		)
 	})
 
-	it('puts Export CSV in the quarter card\'s header, in the slot CnDetailCard draws', () => {
-		expect(dashboard).toMatch(/<template #actions>\s*<NcButton[^>]*data-testid="forecast-export-csv"/)
+	it("puts Export CSV in the quarter card's header, in the slot CnDetailCard draws", () => {
+		expect(dashboard).toMatch(
+			/<template #actions>\s*<NcButton[^>]*data-testid="forecast-export-csv"/,
+		)
 		expect(dashboard).not.toMatch(/#header-actions/)
 	})
 
-	it('names each owner, and marks an overridden commit with a pill, the seller\'s figure and a note', () => {
+	it("names each owner, and marks an overridden commit with a pill, the seller's figure and a note", () => {
 		expect(dashboard).toMatch(/data-testid="forecast-owner">\{\{ row\.name \}\}/)
 		expect(dashboard).toMatch(/name: this\.ownerName\(row\)/)
 		expect(dashboard).toMatch(/fetchUserDisplayName/)
-		expect(dashboard).toMatch(/v-if="hasOverride\(row\.source\)"[\s\S]*?data-testid="forecast-overridden"/)
-		expect(dashboard).toMatch(/v-else[\s\S]*?@click="openOverride\(row\.source\)"/)
+		expect(dashboard).toMatch(
+			/v-if="hasOverride\(row\.source\)"[\s\S]*?data-testid="forecast-overridden"/,
+		)
+		expect(dashboard).toMatch(
+			/v-else[\s\S]*?@click="openOverride\(row\.source\)"/,
+		)
 		expect(dashboard).toMatch(/'was \{amount\}'/)
 		expect(dashboard).toMatch(/data-testid="forecast-override-note"/)
 	})
@@ -138,11 +164,13 @@ describe('forecast page', () => {
 	it('draws the trend as one bar per week, won plus committed, as PqForecast', () => {
 		const trend = view('ForecastTrend')
 		expect(trend).toMatch(/data-testid="forecast-trend-bars"/)
-		expect(trend).toMatch(/Number\(point\.closed_won \|\| 0\) \+ Number\(point\.commit \|\| 0\)/)
+		expect(trend).toMatch(
+			/Number\(point\.closed_won \|\| 0\) \+ Number\(point\.commit \|\| 0\)/,
+		)
 		expect(trend).not.toMatch(/<polyline/)
 	})
 
-	it('lists the week\'s commit moves per seller as a table with pills', () => {
+	it("lists the week's commit moves per seller as a table with pills", () => {
 		const trend = view('ForecastTrend')
 		expect(trend).toMatch(/data-testid="forecast-movements"/)
 		expect(trend).toMatch(/forecast-trend__move--' \+ row\.direction/)
@@ -150,7 +178,9 @@ describe('forecast page', () => {
 
 	it('says what the chart and the accuracy cover', () => {
 		const trend = view('ForecastTrend')
-		expect(trend).toMatch(/:subtitle="t\('pipelinq', 'Weekly snapshots, taken every Monday'\)"/)
+		expect(trend).toMatch(
+			/:subtitle="t\('pipelinq', 'Weekly snapshots, taken every Monday'\)"/,
+		)
 		expect(trend).toMatch(/:subtitle="accuracySubtitle"/)
 		expect(trend).toMatch(/'Quarter \{quarter\}, closed'/)
 	})

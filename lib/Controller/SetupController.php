@@ -32,6 +32,7 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\DemoRegisterImporterInterface;
 use OCA\Pipelinq\Kernel\Contracts\DemoSeedServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\ExampleSetLoaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Pipelinq\Service\SettingsValueGuard;
 use OCA\Pipelinq\Settings\AdminSettings;
@@ -104,6 +105,7 @@ class SetupController extends Controller {
 	 * @param IAppManager $appManager App installed/enabled lookup for integration detection.
 	 * @param LoggerInterface $logger Logger.
 	 * @param DemoRegisterImporterInterface $registerImporter The example records descriptor, imported with the seed.
+	 * @param ExampleSetLoaderInterface|null $exampleSets The OpenRegister example sets this app ships (none when null).
 	 */
 	public function __construct(
 		string $appName,
@@ -114,6 +116,7 @@ class SetupController extends Controller {
 		private readonly IAppManager $appManager,
 		private readonly LoggerInterface $logger,
 		private readonly DemoRegisterImporterInterface $registerImporter,
+		private readonly ?ExampleSetLoaderInterface $exampleSets=null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -190,7 +193,7 @@ class SetupController extends Controller {
 				// The choice step reads its options from here: it declares
 				// `optionsSource: datasets` and no options of its own, so a
 				// dataset missing from this list is a dataset nobody can pick.
-				'datasets' => $this->demoSeedService->listChoices(),
+				'datasets' => $this->datasetChoices(),
 				// Exactly the ids of `manifest.setup.steps`, asserted by
 				// SetupControllerStatusContractTest. Provisioning is not a step:
 				// it is an admin settings action.
@@ -310,7 +313,7 @@ class SetupController extends Controller {
 			$named = (string)$dataset;
 		}
 
-		$known = array_column($this->demoSeedService->listChoices(), 'id');
+		$known = array_column($this->datasetChoices(), 'id');
 		if (in_array($named, $known, true) === true) {
 			return null;
 		}
@@ -451,9 +454,66 @@ class SetupController extends Controller {
 			return new DataResponse(['success' => true, 'message' => 'No example data was seeded.']);
 		}
 
+		if ($this->exampleSets !== null && $this->exampleSets->isKnown(set: $picked) === true) {
+			return $this->loadExampleSet(set: $picked);
+		}
+
 		return $this->seedDemoData();
 
 	}//end loadDataset()
+
+	/**
+	 * Every dataset the wizard offers: None, the app's own seed, then the
+	 * OpenRegister example sets the app ships.
+	 *
+	 * @return array<int, array<string, mixed>> The choices.
+	 *
+	 * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
+	 */
+	private function datasetChoices(): array {
+		$choices = $this->demoSeedService->listChoices();
+		if ($this->exampleSets === null) {
+			return $choices;
+		}
+
+		return array_merge($choices, $this->exampleSets->listChoices());
+
+	}//end datasetChoices()
+
+	/**
+	 * Load one OpenRegister example set and record the pick once it loaded.
+	 *
+	 * The passwords of accounts the set made come back once, in this
+	 * response, and are stored nowhere.
+	 *
+	 * @param string $set The set id.
+	 *
+	 * @return DataResponse `{ success, message, passwords? }`.
+	 *
+	 * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
+	 */
+	private function loadExampleSet(string $set): DataResponse {
+		$result = $this->exampleSets->load(set: $set);
+		if ($result['success'] === false) {
+			return new DataResponse(['success' => false, 'message' => $result['message']]);
+		}
+
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DATASET_KEY, $set);
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DATA_DECIDED_KEY, 'seeded');
+
+		$message = $result['message'];
+		if ($result['passwords'] !== []) {
+			$lines = [];
+			foreach ($result['passwords'] as $uid => $password) {
+				$lines[] = $uid . ': ' . $password;
+			}
+
+			$message .= ' New accounts, shown only now: ' . implode(', ', $lines) . '.';
+		}
+
+		return new DataResponse(['success' => true, 'message' => $message, 'passwords' => $result['passwords']]);
+
+	}//end loadExampleSet()
 
 	/**
 	 * Seed the dataset this app builds.

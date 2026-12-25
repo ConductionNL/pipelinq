@@ -1,7 +1,7 @@
 <template>
 	<CnDialog
 		width="form"
-		:name="t('pipelinq', 'New Lead')"
+		:name="t('pipelinq', 'New lead')"
 		size="normal"
 		data-testid="lead-create-dialog"
 		@closing="$emit('close')">

@@ -27,6 +27,13 @@ use PHPUnit\Framework\TestCase;
  * A till line gets the server's figures before it is stored; other objects pass untouched.
  */
 class PosLinePricingListenerTest extends TestCase {
+	/**
+	 * The container the listener resolves its services from.
+	 *
+	 * @var ServiceMapContainer|null
+	 */
+	private ?ServiceMapContainer $container = null;
+
 	public function testAChangedLineGetsTheServerFiguresInItsSalePriceDisplay(): void {
 		$line  = PosSaleStore::makeEntity(object: ['transaction' => 'tx-1', 'quantity' => 1, 'unitPrice' => 12.1, 'taxRate' => 21, 'lineTotal' => 1], schema: 'line');
 		$event = new ObjectUpdatingEvent($line, null);
@@ -42,6 +49,7 @@ class PosLinePricingListenerTest extends TestCase {
 		$this->listener(priceMode: 'excl')->handle(event: $event);
 
 		$this->assertSame([], $event->getModifiedData());
+		$this->assertSame(expected: [], actual: $this->container->requested, message: 'The pricer is not built for another schema.');
 	}//end testAnotherSchemaIsLeftAlone()
 
 	public function testAnEventAfterTheWriteIsIgnored(): void {
@@ -63,6 +71,8 @@ class PosLinePricingListenerTest extends TestCase {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturn(PosSaleStore::makeEntity(object: ['priceMode' => $priceMode], schema: 'tx'));
 		$pos = (new \ReflectionClass(PosTransactionService::class))->newInstanceWithoutConstructor();
-		return new PosLinePricingListener(pricer: new PosLinePricer(pos: $pos, objects: new PosCartObjects(objects: $objects, appConfig: $appConfig)));
+		$pricer = new PosLinePricer(pos: $pos, objects: new PosCartObjects(objects: $objects, appConfig: $appConfig));
+		$this->container = new ServiceMapContainer(services: [PosLinePricer::class => $pricer]);
+		return new PosLinePricingListener(objects: $pricer->objects, container: $this->container);
 	}//end listener()
 }//end class

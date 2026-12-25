@@ -18,9 +18,20 @@
 		data-testid="convert-to-case-dialog"
 		@closing="$emit('close')">
 		<div class="convert-to-case">
-			<p class="convert-to-case__available" role="status" data-testid="convert-to-case-available">
-				<CheckCircleOutline class="convert-to-case__available-icon" :size="18" />
-				{{ t('pipelinq', '{app} is available and can take over this request as a case.', { app: targetApp }) }}
+			<p
+				class="convert-to-case__available"
+				role="status"
+				data-testid="convert-to-case-available">
+				<CheckCircleOutline
+					class="convert-to-case__available-icon"
+					:size="18" />
+				{{
+					t(
+						'pipelinq',
+						'{app} is available and can take over this request as a case.',
+						{ app: targetApp },
+					)
+				}}
 			</p>
 			<div v-if="caseTypeSource" class="convert-to-case__field">
 				<CnResourceSelect
@@ -36,10 +47,15 @@
 					data-testid="convert-to-case-type"
 					@update:modelValue="caseType = $event || ''" />
 				<p class="convert-to-case__hint">
-					{{ t('pipelinq', 'The case types come from {app}.', { app: targetApp }) }}
+					{{
+						t('pipelinq', 'The case types come from {app}.', {
+							app: targetApp,
+						})
+					}}
 				</p>
 			</div>
-			<section class="convert-to-case__carried convert-to-case__carried--block">
+			<section
+				class="convert-to-case__carried convert-to-case__carried--block">
 				<h3 class="convert-to-case__heading">
 					<LockOutline class="convert-to-case__lock" :size="16" />
 					{{ t('pipelinq', 'Goes with the case') }}
@@ -64,10 +80,17 @@
 					:modelValue="keepOpen"
 					data-testid="convert-to-case-keep-open"
 					@update:modelValue="keepOpen = $event">
-					{{ t('pipelinq', 'Keep this ticket open until the case is made') }}
+					{{
+						t('pipelinq', 'Keep this ticket open until the case is made')
+					}}
 				</NcCheckboxRadioSwitch>
 				<p class="convert-to-case__hint">
-					{{ t('pipelinq', 'Otherwise it reads Converted to a case, with a link to the case.') }}
+					{{
+						t(
+							'pipelinq',
+							'Otherwise it reads Converted to a case, with a link to the case.',
+						)
+					}}
 				</p>
 			</div>
 			<div class="convert-to-case__option">
@@ -111,7 +134,16 @@ import LockOutline from 'vue-material-design-icons/LockOutline.vue'
 
 export default {
 	name: 'ConvertToCaseDialog',
-	components: { CheckCircleOutline, CnDialog, CnResourceSelect, FolderPlusOutline, LockOutline, NcButton, NcCheckboxRadioSwitch, NcLoadingIcon },
+	components: {
+		CheckCircleOutline,
+		CnDialog,
+		CnResourceSelect,
+		FolderPlusOutline,
+		LockOutline,
+		NcButton,
+		NcCheckboxRadioSwitch,
+		NcLoadingIcon,
+	},
 
 	props: {
 		/** The request ticket being converted. */
@@ -176,7 +208,9 @@ export default {
 		 * @spec openspec/specs/request-management/spec.md#requirement-request-to-case-conversion-v1
 		 */
 		requesterLine() {
-			return [this.requester, this.requesterAddress].filter((part) => part).join(', ')
+			return [this.requester, this.requesterAddress]
+				.filter((part) => part)
+				.join(', ')
 		},
 
 		/**
@@ -187,7 +221,9 @@ export default {
 		 */
 		informLabel() {
 			return this.portalName
-				? t('pipelinq', 'Inform the customer in {portal}', { portal: this.portalName })
+				? t('pipelinq', 'Inform the customer in {portal}', {
+						portal: this.portalName,
+					})
 				: t('pipelinq', 'Inform the customer in the customer portal')
 		},
 
@@ -199,8 +235,15 @@ export default {
 		informHint() {
 			const first = (this.requester || '').trim().split(/\s+/)[0]
 			return first
-				? t('pipelinq', '{name} sees the case number and who handles the case.', { name: first })
-				: t('pipelinq', 'The customer sees the case number and who handles the case.')
+				? t(
+						'pipelinq',
+						'{name} sees the case number and who handles the case.',
+						{ name: first },
+					)
+				: t(
+						'pipelinq',
+						'The customer sees the case number and who handles the case.',
+					)
 		},
 
 		/**

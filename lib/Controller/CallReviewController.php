@@ -28,9 +28,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CoachingPointAgreementInterface;
 use OCP\AppFramework\Controller;
@@ -43,7 +40,6 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * The agent's Agree on a coaching point (task 2.4). The write goes through
@@ -53,6 +49,7 @@ use Throwable;
  * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-the-agent-agrees-the-coaching-points-req-crv-003
  */
 class CallReviewController extends Controller {
+	use \OCA\Pipelinq\Service\Support\CallReviewStore;
 
 	/**
 	 * Constructor.
@@ -117,44 +114,13 @@ class CallReviewController extends Controller {
 		);
 		unset($review['@self']);
 
-		try {
-			$saved = $this->objectService->saveObject(
-				object: $review,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $id)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: a coaching point could not be agreed', ['reviewId' => $id, 'exception' => $e->getMessage()]);
+		$saved = $this->saveReview(review: $review, id: $id, where: ['register' => $register, 'schema' => $schema]);
+		if ($saved === null) {
 			return new JSONResponse(['message' => $this->l10n->t('The coaching point could not be agreed.')], Http::STATUS_FORBIDDEN);
 		}
 
 		return new JSONResponse((array)$saved->jsonSerialize());
 	}//end agree()
-
-	/**
-	 * The review's data, or null when it cannot be read by the caller.
-	 *
-	 * @param string                                  $id    The review's id.
-	 * @param array{register: string, schema: string} $where The register id and the call review schema id.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function loadReview(string $id, array $where): ?array {
-		if ($where['register'] === '' || $where['schema'] === '') {
-			return null;
-		}
-
-		try {
-			$found = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: $where['register'], schema: $where['schema']));
-		} catch (Throwable $e) {
-			$found = null;
-		}
-
-		if ($found === null) {
-			return null;
-		}
-
-		return (array)$found->getObject();
-	}//end loadReview()
 
 	/**
 	 * The response for a refused agreement.

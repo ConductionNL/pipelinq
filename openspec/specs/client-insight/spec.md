@@ -23,6 +23,7 @@ when a contract status or a survey classification changes.
 - AND ClientDetail shows the reason churned contract with a link to that contract
 
 #### Scenario: A quiet, happy client stays low
+@e2e exclude covered by tests/Unit/Service/ClientRiskServiceTest.php::testAQuietHappyClientIsLow and ::testAQuietHappyClientAlreadyLowIsNotRewritten (phpunit, run green locally; mutation-checked)
 
 - GIVEN a client with an active contract, no complaints and a contact moment last week
 - WHEN the daily recompute runs
@@ -45,12 +46,14 @@ available.
 - AND it says it read 14 records and the time it was written
 
 #### Scenario: Records the viewer cannot read stay out
+@e2e exclude covered by ClientHistorySummaryServiceTest::testRecordsAreReadAsTheViewer (phpunit): the ticket and lead reads of the summary run with rbac and multitenancy on, as the viewer, so a record the viewer may not read never reaches the summary.
 
 - GIVEN a complaint ticket on the client that the viewer is not allowed to read
 - WHEN the viewer presses Summarise
 - THEN the summary does not mention that complaint
 
 #### Scenario: Without hermiq the card says summarising is not available
+@e2e exclude covered by tests/vitest/clientSectionsRendered.spec.js 'says summarising needs hermiq when it is not available' (vitest): when the availability check says no, the History summary card shows the not-available line and no Summarise button
 
 - GIVEN a Nextcloud where hermiq is not installed
 - WHEN an account manager opens ClientDetail

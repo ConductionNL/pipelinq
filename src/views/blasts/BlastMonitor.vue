@@ -17,7 +17,9 @@
 						:variant="statusVariant(blast.status)"
 						:label="statusLabel(blast.status)"
 						size="small" />
-					<router-link :to="{ name: 'Blasts' }" class="blast-monitor__crumb">
+					<router-link
+						:to="{ name: 'Blasts' }"
+						class="blast-monitor__crumb">
 						{{ t('pipelinq', 'Newsletters') }}
 					</router-link>
 					<span aria-hidden="true">/</span>
@@ -27,23 +29,23 @@
 					</span>
 				</div>
 			</div>
-<div class="cn-header-actions">
-			<NcButton
-				v-if="canCancel"
-				class="blast-monitor__cancel"
-				variant="secondary"
-				:disabled="cancelling"
-				@click="cancel">
-				<template #icon>
-					<Cancel :size="18" />
-				</template>
-				{{
-					cancelling
-						? t('pipelinq', 'Cancelling…')
-						: t('pipelinq', 'Cancel send')
-				}}
-			</NcButton>
-			<CnBuildiqEditButton />
+			<div class="cn-header-actions">
+				<NcButton
+					v-if="canCancel"
+					class="blast-monitor__cancel"
+					variant="secondary"
+					:disabled="cancelling"
+					@click="cancel">
+					<template #icon>
+						<Cancel :size="18" />
+					</template>
+					{{
+						cancelling
+							? t('pipelinq', 'Cancelling…')
+							: t('pipelinq', 'Cancel send')
+					}}
+				</NcButton>
+				<CnBuildiqEditButton />
 			</div>
 		</header>
 		<p v-if="cancelError" class="blast-monitor__error" role="alert">
@@ -104,7 +106,9 @@
 			<section class="blast-monitor__card blast-monitor__timeline">
 				<header class="blast-monitor__timeline-head">
 					<h3>{{ t('pipelinq', 'Recent events') }}</h3>
-					<span>{{ t('pipelinq', 'Newest first · addresses are masked') }}</span>
+					<span>{{
+						t('pipelinq', 'Newest first · addresses are masked')
+					}}</span>
 				</header>
 				<ul v-if="timeline.length > 0">
 					<li
@@ -112,7 +116,11 @@
 						:key="event.id || event.timestamp + event.status">
 						<time>{{ formatTime(event.timestamp) }}</time>
 						<span class="blast-monitor__event-target">
-							{{ maskAddress(event.email || event.phone || event.contactId) }}
+							{{
+								maskAddress(
+									event.email || event.phone || event.contactId,
+								)
+							}}
 						</span>
 						<CnStatusBadge
 							:status="event.status"
@@ -127,10 +135,17 @@
 			</section>
 
 			<!-- @spec openspec/specs/marketing-mail-templates/spec.md#REQ-MMT-004 -->
-			<section v-if="hasSentContent" class="blast-monitor__card blast-monitor__sent">
+			<section
+				v-if="hasSentContent"
+				class="blast-monitor__card blast-monitor__sent">
 				<header class="blast-monitor__timeline-head">
 					<h3>{{ t('pipelinq', 'Sent content') }}</h3>
-					<span>{{ t('pipelinq', 'As sent; later changes to the template do not alter it') }}</span>
+					<span>{{
+						t(
+							'pipelinq',
+							'As sent; later changes to the template do not alter it',
+						)
+					}}</span>
 				</header>
 				<dl>
 					<dt>{{ t('pipelinq', 'Subject') }}</dt>
@@ -159,7 +174,16 @@ import Cancel from 'vue-material-design-icons/Cancel.vue'
 const POLL_INTERVAL_MS = 2000
 const TIMELINE_MAX = 50
 // The tiles in the order the send monitor board draws them.
-const TILE_ORDER = ['queued', 'sent', 'delivered', 'opened', 'clicked', 'bounced', 'unsubscribed', 'complained']
+const TILE_ORDER = [
+	'queued',
+	'sent',
+	'delivered',
+	'opened',
+	'clicked',
+	'bounced',
+	'unsubscribed',
+	'complained',
+]
 const TERMINAL_STATUSES = ['sent', 'failed', 'cancelled']
 
 export default {
@@ -233,7 +257,9 @@ export default {
 		 */
 		processed() {
 			const sent = Number(this.totals.sent) || 0
-			const reached = (Number(this.totals.delivered) || 0) + (Number(this.totals.bounced) || 0)
+			const reached =
+				(Number(this.totals.delivered) || 0)
+				+ (Number(this.totals.bounced) || 0)
 			return Math.max(sent, reached)
 		},
 
@@ -247,10 +273,22 @@ export default {
 		metaLine() {
 			const parts = []
 			if (this.listName) {
-				parts.push(this.t('pipelinq', 'Mailing list: {name}', { name: this.listName }))
+				parts.push(
+					this.t('pipelinq', 'Mailing list: {name}', {
+						name: this.listName,
+					}),
+				)
 			}
 			if (this.audienceTotal) {
-				parts.push(this.n('pipelinq', '{count} recipient', '{count} recipients', this.audienceTotal, { count: this.audienceTotal.toLocaleString(getLanguage()) }))
+				parts.push(
+					this.n(
+						'pipelinq',
+						'{count} recipient',
+						'{count} recipients',
+						this.audienceTotal,
+						{ count: this.audienceTotal.toLocaleString(getLanguage()) },
+					),
+				)
 			}
 			const started = this.startedLabel
 			if (started) {
@@ -267,14 +305,30 @@ export default {
 		startedLabel() {
 			const value = this.blast?.scheduledFor
 			const at = value ? new Date(value) : null
-			if (!at || Number.isNaN(at.getTime()) || at.getTime() > Date.now() || !['sending', 'cancelling', 'sent', 'paused'].includes(this.blast?.status)) {
+			if (
+				!at
+				|| Number.isNaN(at.getTime())
+				|| at.getTime() > Date.now()
+				|| !['sending', 'cancelling', 'sent', 'paused'].includes(
+					this.blast?.status,
+				)
+			) {
 				return ''
 			}
-			const time = at.toLocaleTimeString(getLanguage(), { hour: '2-digit', minute: '2-digit' })
+			const time = at.toLocaleTimeString(getLanguage(), {
+				hour: '2-digit',
+				minute: '2-digit',
+			})
 			if (at.toDateString() === new Date().toDateString()) {
 				return this.t('pipelinq', 'started today at {time}', { time })
 			}
-			return this.t('pipelinq', 'started on {date} at {time}', { date: at.toLocaleDateString(getLanguage(), { day: 'numeric', month: 'long' }), time })
+			return this.t('pipelinq', 'started on {date} at {time}', {
+				date: at.toLocaleDateString(getLanguage(), {
+					day: 'numeric',
+					month: 'long',
+				}),
+				time,
+			})
 		},
 
 		/**
@@ -383,7 +437,11 @@ export default {
 			}
 			this.listNameFor = listId
 			try {
-				const { data } = await axios.get(generateUrl(`/apps/openregister/api/objects/pipelinq/mailingList/${listId}`))
+				const { data } = await axios.get(
+					generateUrl(
+						`/apps/openregister/api/objects/pipelinq/mailingList/${listId}`,
+					),
+				)
 				this.listName = typeof data?.name === 'string' ? data.name : ''
 			} catch {
 				this.listName = ''
@@ -569,7 +627,9 @@ export default {
 			if (at > 0) {
 				return `${text.charAt(0)}***${text.slice(at)}`
 			}
-			return text.length > 4 ? `${'*'.repeat(text.length - 4)}${text.slice(-4)}` : text
+			return text.length > 4
+				? `${'*'.repeat(text.length - 4)}${text.slice(-4)}`
+				: text
 		},
 
 		/**
@@ -617,13 +677,26 @@ export default {
 		 */
 		totalCaption(key) {
 			const totals = this.totals
-			const share = (part, whole) => (whole ? Math.round(((part || 0) / whole) * 100) : 0)
+			const share = (part, whole) =>
+				whole ? Math.round(((part || 0) / whole) * 100) : 0
 			const captions = {
 				queued: () => this.t('pipelinq', 'waiting on the rate limit'),
 				sent: () => this.t('pipelinq', 'handed to the provider'),
-				delivered: () => this.t('pipelinq', '{percent}% of sent', { percent: share(totals.delivered, totals.sent) }),
-				opened: () => this.t('pipelinq', '{percent}% of delivered', { percent: share(totals.opened, totals.delivered) }),
-				clicked: () => this.t('pipelinq', '{percent}% of delivered', { percent: share(totals.clicked, totals.delivered) }),
+				delivered: () =>
+					this.t('pipelinq', '{percent}% of sent', {
+						percent: share(totals.delivered, totals.sent),
+					}),
+
+				opened: () =>
+					this.t('pipelinq', '{percent}% of delivered', {
+						percent: share(totals.opened, totals.delivered),
+					}),
+
+				clicked: () =>
+					this.t('pipelinq', '{percent}% of delivered', {
+						percent: share(totals.clicked, totals.delivered),
+					}),
+
 				bounced: () => this.t('pipelinq', 'address refused'),
 				unsubscribed: () => this.t('pipelinq', 'via the link in the footer'),
 				complained: () => this.t('pipelinq', 'marked as spam'),
@@ -648,7 +721,11 @@ export default {
 				if (isNaN(date.getTime())) {
 					return ts
 				}
-				return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+				return date.toLocaleTimeString([], {
+					hour: '2-digit',
+					minute: '2-digit',
+					hourCycle: 'h23',
+				})
 			} catch {
 				return ts
 			}
@@ -709,9 +786,16 @@ export default {
 /* The page's class outranks the board look's neutral secondary (0,3,0). */
 .blast-monitor .blast-monitor__cancel.button-vue {
 	min-height: 40px;
-	border: 1px solid var(--nldesign-component-status-badge-error-color, var(--nl-color-red-text, var(--color-error-text)));
+	border: 1px solid
+		var(
+			--nldesign-component-status-badge-error-color,
+			var(--nl-color-red-text, var(--color-error-text))
+		);
 	background-color: var(--color-main-background);
-	color: var(--nldesign-component-status-badge-error-color, var(--nl-color-red-text, var(--color-error-text)));
+	color: var(
+		--nldesign-component-status-badge-error-color,
+		var(--nl-color-red-text, var(--color-error-text))
+	);
 }
 
 .blast-monitor .blast-monitor__cancel.button-vue :deep(.button-vue__text) {

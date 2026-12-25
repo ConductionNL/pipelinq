@@ -37,6 +37,7 @@ use OCA\Pipelinq\Service\Relationship\RelationshipTypes;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -74,6 +75,7 @@ class RelationshipEndsGuard implements IEventListener {
 	 *
 	 * @spec openspec/specs/contact-relationship-mapping/spec.md#requirement-relationship-ends-match-their-type-and-are-read-from-either-side-v1
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->refuseWhenWrong(event: $event, object: $event->getObject());
@@ -202,6 +204,26 @@ class RelationshipEndsGuard implements IEventListener {
 			return null;
 		}
 
+		$client = $this->readClient(id: $id);
+		if ($client === null) {
+			return null;
+		}
+
+		if (($client['type'] ?? 'person') === 'organization') {
+			return RelationshipTypes::ORGANIZATION;
+		}
+
+		return RelationshipTypes::PERSON;
+	}//end kindOf()
+
+	/**
+	 * Read a client end as an array, or null when it cannot be read (logged).
+	 *
+	 * @param string $id The end's uuid.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function readClient(string $id): ?array {
 		try {
 			$client = $this->objectService->find(id: $id)?->jsonSerialize();
 		} catch (Throwable $e) {
@@ -214,12 +236,8 @@ class RelationshipEndsGuard implements IEventListener {
 			return null;
 		}
 
-		if (($client['type'] ?? 'person') === 'organization') {
-			return RelationshipTypes::ORGANIZATION;
-		}
-
-		return RelationshipTypes::PERSON;
-	}//end kindOf()
+		return $client;
+	}//end readClient()
 
 	/**
 	 * A kind as a reader says it.

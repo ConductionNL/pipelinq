@@ -13,10 +13,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const axios = { get: vi.fn(), post: vi.fn() }
 vi.mock('@nextcloud/axios', () => ({ default: axios }))
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (path, vars = {}) => '/index.php' + path.replace(/{(\w+)}/g, (_m, key) => vars[key]),
+	generateUrl: (path, vars = {}) =>
+		'/index.php' + path.replace(/{(\w+)}/g, (_m, key) => vars[key]),
 }))
 
-const { invitationUrl, fetchInvitation, submitInvitation } = await import('../../src/services/surveyInvitationApi.js')
+const { invitationUrl, fetchInvitation, submitInvitation } =
+	await import('../../src/services/surveyInvitationApi.js')
 
 beforeEach(() => {
 	axios.get.mockReset()
@@ -30,10 +32,15 @@ describe('surveyInvitationApi', () => {
 
 	it('returns the open survey, defaulting the state and the survey', async () => {
 		axios.get.mockResolvedValueOnce({ data: { survey: { title: 'Q' } } })
-		expect(await fetchInvitation('t')).toEqual({ state: 'open', survey: { title: 'Q' } })
+		expect(await fetchInvitation('t')).toEqual({
+			state: 'open',
+			survey: { title: 'Q' },
+		})
 		axios.get.mockResolvedValueOnce({ data: { state: 'open' } })
 		expect(await fetchInvitation('t')).toEqual({ state: 'open', survey: {} })
-		expect(axios.get).toHaveBeenLastCalledWith('/index.php/apps/pipelinq/survey/i/t')
+		expect(axios.get).toHaveBeenLastCalledWith(
+			'/index.php/apps/pipelinq/survey/i/t',
+		)
 	})
 
 	it('treats a body that is not an object as an unknown token', async () => {
@@ -42,7 +49,9 @@ describe('surveyInvitationApi', () => {
 	})
 
 	it('turns a refusal with a state into that state', async () => {
-		axios.get.mockRejectedValueOnce({ response: { status: 410, data: { state: 'expired', other: 1 } } })
+		axios.get.mockRejectedValueOnce({
+			response: { status: 410, data: { state: 'expired', other: 1 } },
+		})
 		expect(await fetchInvitation('t')).toEqual({ state: 'expired' })
 	})
 
@@ -51,19 +60,31 @@ describe('surveyInvitationApi', () => {
 		axios.get.mockRejectedValueOnce(failure)
 		await expect(fetchInvitation('t')).rejects.toBe(failure)
 		axios.post.mockRejectedValueOnce({ response: { data: { error: 'x' } } })
-		await expect(submitInvitation('t', {})).rejects.toEqual({ response: { data: { error: 'x' } } })
+		await expect(submitInvitation('t', {})).rejects.toEqual({
+			response: { data: { error: 'x' } },
+		})
 	})
 
 	it('posts the answers, with optOut only when it is exactly true', async () => {
 		axios.post.mockResolvedValue({})
-		expect(await submitInvitation('t', { q1: 5 }, true)).toEqual({ state: 'answered' })
-		expect(axios.post).toHaveBeenLastCalledWith('/index.php/apps/pipelinq/survey/i/t', { answers: { q1: 5 }, optOut: true })
+		expect(await submitInvitation('t', { q1: 5 }, true)).toEqual({
+			state: 'answered',
+		})
+		expect(axios.post).toHaveBeenLastCalledWith(
+			'/index.php/apps/pipelinq/survey/i/t',
+			{ answers: { q1: 5 }, optOut: true },
+		)
 		await submitInvitation('t', { q1: 4 }, 'yes')
-		expect(axios.post).toHaveBeenLastCalledWith('/index.php/apps/pipelinq/survey/i/t', { answers: { q1: 4 } })
+		expect(axios.post).toHaveBeenLastCalledWith(
+			'/index.php/apps/pipelinq/survey/i/t',
+			{ answers: { q1: 4 } },
+		)
 	})
 
 	it('reports an already answered survey as its state', async () => {
-		axios.post.mockRejectedValueOnce({ response: { data: { state: 'responded' } } })
+		axios.post.mockRejectedValueOnce({
+			response: { data: { state: 'responded' } },
+		})
 		expect(await submitInvitation('t', {})).toEqual({ state: 'responded' })
 	})
 })

@@ -40,12 +40,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Pipelinq\Service\BlastService
  * @uses   \OCA\Pipelinq\Service\Marketing\BlastSendRun
  * @uses   \OCA\Pipelinq\Service\Marketing\ListPage
- * @uses   \OCA\Pipelinq\Service\Marketing\ObjectQuery
  * @uses   \OCA\Pipelinq\Service\Marketing\ObjectSelection
  * @uses   \OCA\Pipelinq\Util\PayloadToArray
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
+ * @uses \OCA\Pipelinq\Service\Marketing\BlastObjectStore
  */
 class BlastServiceCoverageTest extends TestCase {
 

@@ -54,10 +54,13 @@ describe('the ticket page declares a Decisions tab', () => {
 		// Call tab of a recorded call (contact-moments-call-review) and the
 		// Website chat tab of a chat ticket (requests-web-chat-and-bot).
 		// Contact moments and Related sit between Overview and Decisions, as
-		// boards PqTicketContactMoments and PqTicketRelated draw them (#4792).
+		// boards PqTicketContactMoments and PqTicketRelated draw them (#4792);
+		// the Tasks tab of the callbacks planned from the request (#5050) sits
+		// between them.
 		expect(panels.content.tabs.map((tab) => tab.label)).toEqual([
 			'Overview',
 			'Contact moments',
+			'Tasks',
 			'Related',
 			'Decisions',
 			'Call',
@@ -96,12 +99,20 @@ describe('the ticket page declares a Decisions tab', () => {
 		const leaf = byId('ticket-decisions')
 		expect(leaf.labels).toEqual({
 			emptyTitle: 'No decision linked',
-			emptyText: 'A decision can be prepared straight from this ticket as a proposal in decidiq, or the request becomes a case in dossiq first. Either way the decision shows here.',
+			emptyText:
+				'A decision can be prepared straight from this ticket as a proposal in decidiq, or the request becomes a case in dossiq first. Either way the decision shows here.',
 			createLabel: 'Create a proposal for this ticket',
 		})
-		const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(
+			fs.readFileSync(
+				path.resolve(__dirname, '../../l10n/source/nl.json'),
+				'utf8',
+			),
+		).translations
 		expect(nl['No decision linked']).toBe('Geen besluit gekoppeld')
-		expect(nl['Create a proposal for this ticket']).toBe('Voorstel maken voor dit ticket')
+		expect(nl['Create a proposal for this ticket']).toBe(
+			'Voorstel maken voor dit ticket',
+		)
 		expect(nl[leaf.labels.emptyText]).toBeTruthy()
 	})
 
@@ -204,7 +215,7 @@ describe('TicketDecisionRoutes', () => {
 		})
 	}
 
-	it('says what the tab holds; the two routes are the leaf\'s empty state, not a second line here', () => {
+	it("says what the tab holds; the two routes are the leaf's empty state, not a second line here", () => {
 		const wrapper = mountRoutes()
 
 		expect(wrapper.text()).toContain(

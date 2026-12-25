@@ -19,7 +19,7 @@ const manifests = () => [...document.head.querySelectorAll('link[rel="manifest"]
 afterEach(() => manifests().forEach((link) => link.remove()))
 
 describe('pointManifestAtTimer', () => {
-	it('repoints the page\'s first manifest link and restores it with its crossorigin', () => {
+	it("repoints the page's first manifest link and restores it with its crossorigin", () => {
 		const theming = document.createElement('link')
 		theming.rel = 'manifest'
 		theming.href = '/apps/theming/manifest/pipelinq'
@@ -32,7 +32,9 @@ describe('pointManifestAtTimer', () => {
 		expect(manifests()[0].hasAttribute('crossorigin')).toBe(false)
 
 		restore()
-		expect(manifests()[0].getAttribute('href')).toBe('/apps/theming/manifest/pipelinq')
+		expect(manifests()[0].getAttribute('href')).toBe(
+			'/apps/theming/manifest/pipelinq',
+		)
 		expect(manifests()[0].getAttribute('crossorigin')).toBe('use-credentials')
 	})
 

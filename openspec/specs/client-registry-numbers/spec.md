@@ -22,6 +22,7 @@ does not match its scheme's format, including the eleven test for RSIN.
 - THEN the Identifiers section lists KvK 12345678 with status unchecked
 
 #### Scenario: A malformed RSIN is refused
+@e2e exclude covered by ClientIdentifierFormatGuardTest::testAMalformedIdentifierOnAnUpdateIsRefused (phpunit): the save of RSIN 123456789 is stopped before it is stored, with the message that the RSIN fails the eleven test; ClientIdentifierServiceTest::testInvalidNumbersAreRefusedPerScheme asserts that message.
 
 - GIVEN an account manager adding identifier RSIN 123456789 that fails the eleven test
 - WHEN they save
@@ -36,12 +37,14 @@ service when shillinq is installed. The system SHALL record the status, the
 time and the source of the check on the identifier.
 
 #### Scenario: A KvK number is found in the register
+@e2e exclude covered by ClientIdentifierServiceTest::testAKvkNumberTheRegisterKnowsIsValid (phpunit): a KvK number the register returns checks as status valid, with the check date and source KvK; testACheckStoresItsOutcomeOnTheIdentifier asserts the outcome is saved on that identifier row.
 
 - GIVEN a client with KvK 12345678 that the KvK register knows
 - WHEN the account manager presses Check on it
 - THEN the row shows status valid, today's date and source KvK
 
 #### Scenario: VAT cannot be checked without shillinq
+@e2e exclude covered by ClientIdentifierServiceTest::testWithoutShillinqAVatNumberStaysUnchecked (phpunit): without shillinq, VAT DE123456789 stays status unchecked with source 'shillinq not installed'.
 
 - GIVEN an instance without shillinq and a client with VAT DE123456789
 - WHEN the account manager presses Check on the VAT number
@@ -67,6 +70,7 @@ and SHALL be undoable from the Bulk changes page.
 - WHEN the fill runs
 - THEN that client is listed as skipped with the reason no KvK number
 - AND its fields are unchanged
+@e2e exclude covered by FillFromKvkActionTest::testAClientWithoutAKvkNumberIsSkipped (phpunit): the reason is 'no KvK number', nothing is looked up and no patch is made
 
 ### Requirement: Empty person details can be filled from a public source in bulk (REQ-CRN-004)
 

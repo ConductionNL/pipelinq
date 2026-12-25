@@ -82,7 +82,7 @@ The scheduled CRM background jobs implemented in this app MUST provide the opera
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for background job execution
 
 - GIVEN the backend service/controller is loaded
 - WHEN a caller invokes one of the documented operations for scheduled CRM background jobs
@@ -96,7 +96,7 @@ Operations for scheduled CRM background jobs MUST read their inputs from the rel
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for background job execution
 
 - GIVEN CRM data backing scheduled CRM background jobs
 - WHEN a documented operation runs
@@ -111,7 +111,7 @@ Operations for scheduled CRM background jobs MUST tolerate missing, empty, or ma
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for background job execution
 
 - GIVEN an operation for scheduled CRM background jobs is called with absent or invalid input
 - WHEN it executes
@@ -124,7 +124,7 @@ The task validation and deadline calculation implemented in this app MUST provid
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for task validation and deadlines
 
 - GIVEN the backend service/controller is loaded
 - WHEN a caller invokes one of the documented operations for task validation and deadline calculation
@@ -138,7 +138,7 @@ Operations for task validation and deadline calculation MUST read their inputs f
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for task validation and deadlines
 
 - GIVEN CRM data backing task validation and deadline calculation
 - WHEN a documented operation runs
@@ -153,7 +153,7 @@ Operations for task validation and deadline calculation MUST tolerate missing, e
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for task validation and deadlines
 
 - GIVEN an operation for task validation and deadline calculation is called with absent or invalid input
 - WHEN it executes
@@ -169,6 +169,7 @@ The system SHALL let a user give a task a repeat schedule and SHALL create the n
 - GIVEN a task set to repeat every Monday
 - WHEN the scheduled task job runs on the next Monday
 - THEN a new open task with the same title and assignee exists, due that Monday
+@e2e exclude covered by TaskRecurrenceTest::testAWeeklyTaskComesBackDueThisMonday (phpunit): run on Monday 23 November saves a new open task with the same subject and assignee, repeat weekly, due 2026-11-23T09:00
 
 ### Requirement: Slow work runs as a background job, not in the user's request
 

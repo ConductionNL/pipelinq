@@ -46,7 +46,9 @@ class LineTotalMath {
 	}//end quoteLineTotal()
 
 	/**
-	 * A quote's subtotal, VAT and total.
+	 * A quote's subtotal, VAT and total. A line with a VAT rate of its own is
+	 * taxed at that rate, every other line at the quote's rate; the VAT is
+	 * worked out per rate and rounded to cents per rate.
 	 *
 	 * @param array<int, array<string, mixed>> $lines   The quote lines.
 	 * @param float                            $vatRate The quote's VAT rate in percent.
@@ -54,12 +56,106 @@ class LineTotalMath {
 	 * @return array{subtotal: float, vatAmount: float, total: float} The totals.
 	 *
 	 * @spec openspec/changes/archive/2026-11-12-line-totals-roll-up/tasks.md#task-1
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#scenario-tax-rate-flexibility
 	 */
 	public function quoteTotals(array $lines, float $vatRate): array {
 		$subtotal = round(array_sum(array_map(fn (array $line): float => $this->quoteLineTotal(line: $line), $lines)), 2);
-		$vat      = round($subtotal * $vatRate / 100, 2);
+		$vat      = round(array_sum(array_map(static fn (array $group): float => $group['vat'], $this->vatGroups(lines: $lines, vatRate: $vatRate))), 2);
 		return ['subtotal' => $subtotal, 'vatAmount' => $vat, 'total' => round($subtotal + $vat, 2)];
 	}//end quoteTotals()
+
+	/**
+	 * The rates a quote's VAT is worked out at, lowest first, as a label:
+	 * "21%", or "9%, 21%" for a quote with lines at two rates.
+	 *
+	 * @param array<int, array<string, mixed>> $lines   The quote lines.
+	 * @param float                            $vatRate The quote's VAT rate in percent.
+	 *
+	 * @return string The label.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#scenario-tax-rate-flexibility
+	 */
+	public function vatLabel(array $lines, float $vatRate): string {
+		$rates = array_keys($this->vatGroups(lines: $lines, vatRate: $vatRate));
+		if ($rates === []) {
+			$rates = [self::rateKey(rate: $vatRate)];
+		}
+
+		sort($rates, SORT_NUMERIC);
+		// Numbers only, so the label reads the same in every language.
+		return implode(', ', array_map(static fn ($rate): string => $rate.'%', $rates));
+	}//end vatLabel()
+
+	/**
+	 * The VAT per rate, lowest rate first, for a quote whose lines are taxed
+	 * at more than one rate: [{rate: 9, amount: 45.0}, {rate: 21, amount: 210.0}].
+	 * A quote at one rate gets an empty list, so its totals show the one VAT row.
+	 *
+	 * @param array<int, array<string, mixed>> $lines   The quote lines.
+	 * @param float                            $vatRate The quote's VAT rate in percent.
+	 *
+	 * @return array<int, array{rate: float, amount: float}> The VAT per rate.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#scenario-two-rates
+	 */
+	public function vatBreakdown(array $lines, float $vatRate): array {
+		$groups = $this->vatGroups(lines: $lines, vatRate: $vatRate);
+		if (count($groups) < 2) {
+			return [];
+		}
+
+		$rows = [];
+		foreach ($groups as $rate => $group) {
+			$rows[] = ['rate' => (float) $rate, 'amount' => $group['vat']];
+		}
+
+		usort($rows, static fn (array $a, array $b): int => $a['rate'] <=> $b['rate']);
+		return $rows;
+	}//end vatBreakdown()
+
+	/**
+	 * The quote's lines grouped by the rate they are taxed at, with each
+	 * group's net amount and VAT.
+	 *
+	 * @param array<int, array<string, mixed>> $lines   The quote lines.
+	 * @param float                            $vatRate The quote's VAT rate in percent.
+	 *
+	 * @return array<string, array{net: float, vat: float}> The groups by rate.
+	 */
+	private function vatGroups(array $lines, float $vatRate): array {
+		$nets = [];
+		foreach ($lines as $line) {
+			$rate = $vatRate;
+			if (is_numeric($line['vatRate'] ?? null) === true) {
+				$rate = (float) $line['vatRate'];
+			}
+
+			$key        = self::rateKey(rate: $rate);
+			$nets[$key] = (($nets[$key] ?? 0.0) + $this->quoteLineTotal(line: $line));
+		}
+
+		$groups = [];
+		foreach ($nets as $key => $net) {
+			$groups[(string) $key] = ['net' => round($net, 2), 'vat' => round($net * (float) $key / 100.0, 2)];
+		}
+
+		return $groups;
+	}//end vatGroups()
+
+	/**
+	 * A rate as it is printed: 21 rather than 21.0, 5.5 as is.
+	 *
+	 * @param float $rate The rate in percent.
+	 *
+	 * @return string The rate.
+	 */
+	private static function rateKey(float $rate): string {
+		if ($rate === floor($rate)) {
+			return (string) (int) $rate;
+		}
+
+		return (string) $rate;
+	}//end rateKey()
 
 	/**
 	 * A lead's value: the sum of its line totals as the server calculated them.

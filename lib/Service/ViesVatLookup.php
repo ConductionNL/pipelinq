@@ -131,11 +131,7 @@ class ViesVatLookup {
 	 * @return object|null The service.
 	 */
 	private function vies(): ?object {
-		if ($this->appManager->isEnabledForAnyone('shillinq') === false) {
-			return null;
-		}
-
-		if (interface_exists($this->viesClass) === false && class_exists($this->viesClass) === false) {
+		if ($this->viesInstalled() === false) {
 			return null;
 		}
 
@@ -152,4 +148,14 @@ class ViesVatLookup {
 
 		return $service;
 	}//end vies()
+
+	/**
+	 * Whether shillinq is enabled and its VIES class exists.
+	 *
+	 * @return bool True when the service can be asked for.
+	 */
+	private function viesInstalled(): bool {
+		return $this->appManager->isEnabledForAnyone('shillinq') === true
+			&& (interface_exists($this->viesClass) === true || class_exists($this->viesClass) === true);
+	}//end viesInstalled()
 }//end class

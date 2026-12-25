@@ -19,13 +19,18 @@ const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')
 const registry = fs.readFileSync(path.join(ROOT, 'src/registry.js'), 'utf8')
 
 describe('ticket list New request', () => {
-	it.each(['src/menu-layout.simple.json', 'src/manifest.json'])('opens RequestCreateDialog in %s', (file) => {
-		const tickets = read(file).pages.find((p) => p.id === 'Tickets')
-		expect(tickets.config.createModal).toBe('RequestCreateDialog')
-	})
+	it.each(['src/menu-layout.simple.json', 'src/manifest.json'])(
+		'opens RequestCreateDialog in %s',
+		(file) => {
+			const tickets = read(file).pages.find((p) => p.id === 'Tickets')
+			expect(tickets.config.createModal).toBe('RequestCreateDialog')
+		},
+	)
 
 	it('keeps the header button on the Add flow', () => {
-		const tickets = read('src/menu-layout.simple.json').pages.find((p) => p.id === 'Tickets')
+		const tickets = read('src/menu-layout.simple.json').pages.find(
+			(p) => p.id === 'Tickets',
+		)
 		const add = tickets.config.headerButtons.find((b) => b.action === 'add')
 		expect(add.label).toBe('New request')
 	})

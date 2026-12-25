@@ -41,7 +41,10 @@
 		</NcEmptyContent>
 
 		<template v-else>
-			<p v-if="!embedded" class="keyword-intel__meta" data-testid="keyword-intel-window">
+			<p
+				v-if="!embedded"
+				class="keyword-intel__meta"
+				data-testid="keyword-intel-window">
 				{{
 					t(
 						'pipelinq',
@@ -512,7 +515,14 @@ export default {
 		 * @spec openspec/specs/marketing/spec.md#requirement-the-search-insight-tables-are-framed-and-sort-and-filter-from-their-heads
 		 */
 		numberColumn(key, label) {
-			return { key, label, type: 'number', sortable: true, class: 'keyword-intel__num', cellClass: 'keyword-intel__num' }
+			return {
+				key,
+				label,
+				type: 'number',
+				sortable: true,
+				class: 'keyword-intel__num',
+				cellClass: 'keyword-intel__num',
+			}
 		},
 
 		/**
@@ -674,7 +684,14 @@ export default {
 
 	th {
 		border-bottom: 0;
-		background: var(--cn-board-table-head-bg, color-mix(in srgb, var(--color-background-hover) 40%, var(--color-main-background)));
+		background: var(
+			--cn-board-table-head-bg,
+			color-mix(
+				in srgb,
+				var(--color-background-hover) 40%,
+				var(--color-main-background)
+			)
+		);
 		color: var(--color-text-maxcontrast);
 		font-size: 14px;
 		font-weight: 600;

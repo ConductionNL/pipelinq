@@ -380,6 +380,51 @@ class ProductCatalogControllerTest extends TestCase {
 	}//end testResolvePriceForAReaderTakesTheIdOfTheProductObject()
 
 	/**
+	 * A POS operator who names the product by id only (the quote and lead
+	 * line tables send productId and quantity, no product object) gets the
+	 * STORED product priced; the empty object answered unit price 0 for
+	 * every catalogue line picked on a quote.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-the-quote-form-edits-the-lines-as-a-table
+	 *
+	 * @return void
+	 */
+	public function testResolvePriceForAPosUserWithOnlyAnIdPricesTheStoredProduct(): void {
+		$this->loginAs(uid: 'admin', isPos: true);
+		$this->withParams(params: ['productId' => 'p-3', 'quantity' => 2]);
+		$stored = ['id' => 'p-3', 'unitPrice' => 100.0];
+		$this->reader->expects($this->once())->method('read')->with('p-3', 'product_schema')->willReturn($stored);
+		$this->service->expects($this->once())
+			->method('resolveEffectivePrice')
+			->with($stored, 2.0, null, null, null)
+			->willReturn(['unitPrice' => 100.0]);
+
+		$response = $this->controller->resolvePrice();
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: 100.0, actual: $response->getData()['unitPrice']);
+	}//end testResolvePriceForAPosUserWithOnlyAnIdPricesTheStoredProduct()
+
+	/**
+	 * A POS operator's product object is still priced as sent (the till's
+	 * catalogue), without reading the stored product.
+	 *
+	 * @return void
+	 */
+	public function testResolvePriceForAPosUserPricesTheObjectAsSent(): void {
+		$this->loginAs(uid: 'cashier', isPos: true);
+		$sent = ['id' => 'p-4', 'unitPrice' => 3.5];
+		$this->withParams(params: ['product' => $sent, 'quantity' => 1]);
+		$this->reader->expects($this->never())->method('read');
+		$this->service->expects($this->once())
+			->method('resolveEffectivePrice')
+			->with($sent, 1.0, null, null, null)
+			->willReturn(['unitPrice' => 3.5]);
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $this->controller->resolvePrice()->getStatus());
+	}//end testResolvePriceForAPosUserPricesTheObjectAsSent()
+
+	/**
 	 * A product the caller cannot read is not found, and nothing is priced.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/tasks.md#task-1

@@ -33,7 +33,10 @@ const http = vi.hoisted(() => {
 const dialogs = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 
 vi.mock('@nextcloud/axios', () => ({ default: http }))
-vi.mock('@nextcloud/dialogs', async (importOriginal) => ({ ...(await importOriginal()), ...dialogs }))
+vi.mock('@nextcloud/dialogs', async (importOriginal) => ({
+	...(await importOriginal()),
+	...dialogs,
+}))
 vi.mock('@nextcloud/router', async (importOriginal) => ({
 	...(await importOriginal()),
 	generateUrl: (path) => '/index.php' + path,
@@ -46,7 +49,8 @@ beforeAll(async () => {
 	globalThis.t = (_app, text) => text
 	globalThis.n = (_app, one, many, count) => (count === 1 ? one : many)
 	App = (await import('../../src/App.vue')).default
-	builtinIntegrations = (await import('@conduction/nextcloud-vue')).builtinIntegrations
+	builtinIntegrations = (await import('@conduction/nextcloud-vue'))
+		.builtinIntegrations
 }, 120000)
 
 beforeEach(() => {
@@ -75,26 +79,49 @@ describe('App shell: provide and data', () => {
 	it('starts both sidebars inactive and open, with no tabs declared', () => {
 		const data = App.data.call({})
 		expect(data.objectSidebarState).toMatchObject({
-			active: false, open: true, objectType: '', objectId: '', title: '', subtitle: '',
-			register: '', schema: '', hiddenTabs: [],
+			active: false,
+			open: true,
+			objectType: '',
+			objectId: '',
+			title: '',
+			subtitle: '',
+			register: '',
+			schema: '',
+			hiddenTabs: [],
 		})
 		expect(data.objectSidebarState.tabs).toBeUndefined()
 		expect(data.sidebarState).toMatchObject({
-			active: false, open: true, schema: null, visibleColumns: null, searchValue: '',
-			activeFilters: {}, facetData: {}, onSearch: null, onColumnsChange: null, onFilterChange: null,
+			active: false,
+			open: true,
+			schema: null,
+			visibleColumns: null,
+			searchValue: '',
+			activeFilters: {},
+			facetData: {},
+			onSearch: null,
+			onColumnsChange: null,
+			onFilterChange: null,
 		})
 	})
 
 	it('provides its own sidebar states to the pages', () => {
-		const self = { objectSidebarState: { active: true }, sidebarState: { active: false }, manifest: {} }
+		const self = {
+			objectSidebarState: { active: true },
+			sidebarState: { active: false },
+			manifest: {},
+		}
 		const provided = App.provide.call(self)
 		expect(provided.objectSidebarState).toBe(self.objectSidebarState)
 		expect(provided.sidebarState).toBe(self.sidebarState)
 	})
 
 	it('provides the board look only when the manifest asks for it', () => {
-		expect(App.provide.call({ manifest: { look: 'board' } }).cnLook.value).toBe('board')
-		expect(App.provide.call({ manifest: { look: 'other' } }).cnLook.value).toBe('nextcloud')
+		expect(App.provide.call({ manifest: { look: 'board' } }).cnLook.value).toBe(
+			'board',
+		)
+		expect(App.provide.call({ manifest: { look: 'other' } }).cnLook.value).toBe(
+			'nextcloud',
+		)
 		expect(App.provide.call({ manifest: {} }).cnLook.value).toBe('nextcloud')
 		expect(App.provide.call({ manifest: null }).cnLook.value).toBe('nextcloud')
 	})
@@ -109,7 +136,12 @@ describe('App shell: provide and data', () => {
 describe('App shell: computed settings', () => {
 	it('orders the user settings with the app sections after notifications', () => {
 		expect(computedOf('userSettingsSections')).toEqual([
-			'notifications', 'app', 'credentials', 'walkthrough', 'views', 'integrations',
+			'notifications',
+			'app',
+			'credentials',
+			'walkthrough',
+			'views',
+			'integrations',
 		])
 	})
 
@@ -124,7 +156,11 @@ describe('App shell: computed settings', () => {
 
 	it('maps the lead column widgets to their cell components', () => {
 		const widgets = computedOf('cellWidgets')
-		expect(Object.keys(widgets)).toEqual(['lead-close-date', 'lead-probability', 'lead-score'])
+		expect(Object.keys(widgets)).toEqual([
+			'lead-close-date',
+			'lead-probability',
+			'lead-score',
+		])
 		for (const component of Object.values(widgets)) {
 			expect(component).toBeTypeOf('object')
 		}
@@ -158,13 +194,21 @@ describe('App shell: computed settings', () => {
 
 describe('App shell: the registry handed to CnAppRoot', () => {
 	const HANDLERS = [
-		'openIntegriqConnections', 'rerunConnectionAudit', 'assignTicketToMe',
-		'walkInCall', 'walkInServe', 'walkInAbandon', 'walkInCallNext',
+		'openIntegriqConnections',
+		'rerunConnectionAudit',
+		'assignTicketToMe',
+		'walkInCall',
+		'walkInServe',
+		'walkInAbandon',
+		'walkInCallNext',
 	]
 
 	it('keeps the manifest registry and adds every handler as a handler entry', () => {
 		const page = { kind: 'page', component: {} }
-		const registry = computedOf('appRegistry', { registry: { SomePage: page }, $router: {} })
+		const registry = computedOf('appRegistry', {
+			registry: { SomePage: page },
+			$router: {},
+		})
 		expect(registry.SomePage).toBe(page)
 		for (const name of HANDLERS) {
 			expect(registry[name]?.kind, name).toBe('handler')
@@ -173,7 +217,10 @@ describe('App shell: the registry handed to CnAppRoot', () => {
 	})
 
 	it('lets a shell handler win over a registry entry of the same name', () => {
-		const registry = computedOf('appRegistry', { registry: { walkInCall: { kind: 'page' } }, $router: {} })
+		const registry = computedOf('appRegistry', {
+			registry: { walkInCall: { kind: 'page' } },
+			$router: {},
+		})
 		expect(registry.walkInCall.kind).toBe('handler')
 	})
 
@@ -183,21 +230,32 @@ describe('App shell: the registry handed to CnAppRoot', () => {
 		delete window.location
 		window.location = { ...original, pathname: '/', assign }
 		try {
-			computedOf('appRegistry', { registry: {}, $router: {} }).openIntegriqConnections.handler()
+			computedOf('appRegistry', {
+				registry: {},
+				$router: {},
+			}).openIntegriqConnections.handler()
 		} finally {
 			window.location = original
 		}
-		expect(assign).toHaveBeenCalledWith('/index.php/apps/integriq/connections?app=pipelinq&link=1')
+		expect(assign).toHaveBeenCalledWith(
+			'/index.php/apps/integriq/connections?app=pipelinq&link=1',
+		)
 	})
 
 	it('re-runs the connection audit through the shell http client and toasts the result', async () => {
 		http.get.mockResolvedValue({ data: {} })
-		const handler = computedOf('appRegistry', { registry: {}, $router: {} }).rerunConnectionAudit.handler
+		const handler = computedOf('appRegistry', { registry: {}, $router: {} })
+			.rerunConnectionAudit.handler
 		await expect(handler()).resolves.toBe(true)
-		expect(http.get).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/marketing/connection-audit', {
-			params: { refresh: 'true' },
-		})
-		expect(dialogs.showSuccess).toHaveBeenCalledWith('The connection audit ran again.')
+		expect(http.get).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/marketing/connection-audit',
+			{
+				params: { refresh: 'true' },
+			},
+		)
+		expect(dialogs.showSuccess).toHaveBeenCalledWith(
+			'The connection audit ran again.',
+		)
 
 		http.get.mockRejectedValue({ response: { data: { error: 'Nope' } } })
 		await expect(handler()).resolves.toBe(false)
@@ -206,11 +264,16 @@ describe('App shell: the registry handed to CnAppRoot', () => {
 })
 
 describe('App shell: methods', () => {
-	it('persists a manifest edit to buildiq\'s app-override store', async () => {
+	it("persists a manifest edit to buildiq's app-override store", async () => {
 		http.put.mockResolvedValue({ data: {} })
 		const delta = { pages: [{ id: 'leads', title: 'Deals' }] }
-		await expect(App.methods.persistManifestDelta(delta)).resolves.toBeUndefined()
-		expect(http.put).toHaveBeenCalledWith('/index.php/apps/buildiq/api/app-overrides/pipelinq', delta)
+		await expect(
+			App.methods.persistManifestDelta(delta),
+		).resolves.toBeUndefined()
+		expect(http.put).toHaveBeenCalledWith(
+			'/index.php/apps/buildiq/api/app-overrides/pipelinq',
+			delta,
+		)
 	})
 
 	it('lets a failed save reach the editor', async () => {
@@ -219,8 +282,13 @@ describe('App shell: methods', () => {
 	})
 
 	it('translates through the pipelinq catalogue', () => {
-		window._oc_l10n_registry_translations = { pipelinq: { Deals: 'Kansen' }, other: { Leads: 'X' } }
-		window._oc_l10n_registry_plural_functions = { pipelinq: (count) => (count === 1 ? 0 : 1) }
+		window._oc_l10n_registry_translations = {
+			pipelinq: { Deals: 'Kansen' },
+			other: { Leads: 'X' },
+		}
+		window._oc_l10n_registry_plural_functions = {
+			pipelinq: (count) => (count === 1 ? 0 : 1),
+		}
 		try {
 			expect(App.methods.translateForApp('Deals')).toBe('Kansen')
 			expect(App.methods.translateForApp('Leads')).toBe('Leads')
@@ -228,5 +296,26 @@ describe('App shell: methods', () => {
 			delete window._oc_l10n_registry_translations
 			delete window._oc_l10n_registry_plural_functions
 		}
+	})
+})
+
+describe('App shell: the support note', () => {
+	afterEach(() => {
+		document
+			.querySelectorAll('[id^="initial-state-pipelinq-show_support_note"]')
+			.forEach((el) => el.remove())
+	})
+
+	it('lets the support note open when the install says nothing', () => {
+		expect(App.data.call({}).supportDialog).toBe(true)
+	})
+
+	it('keeps the support note closed when the install set show_support_note to false', () => {
+		const input = document.createElement('input')
+		input.type = 'hidden'
+		input.id = 'initial-state-pipelinq-show_support_note'
+		input.value = btoa(JSON.stringify(false))
+		document.body.appendChild(input)
+		expect(App.data.call({}).supportDialog).toBe(false)
 	})
 })

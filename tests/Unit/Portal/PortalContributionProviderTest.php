@@ -45,6 +45,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Portal;
 
 use OCA\Pipelinq\Portal\PortalContributionProvider;
+use OCA\Pipelinq\Portal\PortalTicketReply;
 use OCA\Pipelinq\Service\Portal\QuestionDetailService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -149,6 +150,31 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testAudiencesOnBothContractVersions()
 
 	/**
+	 * A client organisation accepts its own quotes in the portal (lane
+	 * contract-flow: the signed quote is the contract): the quotes and their
+	 * lines on the client's clientId claim, acceptQuote, and both pages off
+	 * the menu so a portal names them where it wants them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
+	 */
+	public function testTheClientAcceptsItsOwnQuotes(): void {
+		$manifest    = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$collections = $this->indexById($manifest['collections']);
+		foreach (['myQuotes' => 'salesQuote', 'myQuoteLines' => 'salesQuoteLine'] as $id => $schema) {
+			$this->assertSame($schema, $collections[$id]['schema']);
+		}
+
+		$this->assertSame('client', $collections['myQuotes']['scopeField']);
+		$this->assertSame('clientId', $collections['myQuotes']['scopeClaim']);
+		$this->assertArrayHasKey('acceptQuote', $this->indexById($manifest['actions']));
+		$pages = $this->indexById($manifest['pages']);
+		$this->assertFalse($pages['quotes']['menu']);
+		$this->assertFalse($pages['quote']['menu']);
+	}//end testTheClientAcceptsItsOwnQuotes()
+
+	/**
 	 * Scenario: Client sees org-scoped read collections.
 	 *
 	 * @return void
@@ -161,7 +187,7 @@ final class PortalContributionProviderTest extends TestCase {
 
 		$collections = $this->indexById($manifest['collections']);
 		$this->assertSame(
-			['clientComplaints', 'clientContactmoments', 'clientContracts', 'clientRequests', 'myQuestions', 'ownComplaints', 'ownRequests'],
+			['clientComplaints', 'clientContactmoments', 'clientContracts', 'clientOrganisation', 'clientRequests', 'myMessages', 'myQuestions', 'myQuoteLines', 'myQuotes', 'ownComplaints', 'ownRequests'],
 			$this->sortedKeys($collections),
 			'Client audience exposes request, complaint, contract, (field-projected) contactmoment, the resident\'s own questions about a dossier, and their own requests and complaints'
 		);
@@ -172,6 +198,7 @@ final class PortalContributionProviderTest extends TestCase {
 			'clientRequests' => ['ticket', 'client', 'request'],
 			'clientComplaints' => ['ticket', 'client', 'complaint'],
 			'clientContracts' => ['salesContract', 'clientRef', null],
+			'clientOrganisation' => ['client', 'id', null],
 			'clientContactmoments' => ['ticket', 'client', 'interaction'],
 		];
 		foreach ($expected as $id => [$schema, $scopeField, $ticketType]) {
@@ -198,10 +225,12 @@ final class PortalContributionProviderTest extends TestCase {
 		// a client would see other kinds' tickets in the wrong list.
 		// Only the org-scoped ticket collections: `myQuestions` is scoped by the
 		// resident's own subject reference, not by the client organisation, and
-		// has its own test below.
+		// has its own test below. The `myMessages` inbox narrows interactions
+		// further to the portal channel and has its own test too.
 		$ticketTypes = array_column(
 			array_column(
-				array_filter($manifest['collections'], static fn (array $c): bool => $c['schema'] === 'ticket' && ($c['scopeField'] ?? '') === 'client'),
+				array_filter($manifest['collections'], static fn (array $c): bool => $c['schema'] === 'ticket'
+					&& ($c['scopeField'] ?? '') === 'client' && ($c['kind'] ?? '') !== 'inbox'),
 				'filter'
 			),
 			'ticketType'
@@ -232,14 +261,14 @@ final class PortalContributionProviderTest extends TestCase {
 		// The create actions only; the Woo question endpoint actions have their
 		// own tests below.
 		$actions = $this->indexById(array_filter($manifest['actions'], static fn (array $a): bool => ($a['type'] ?? '') === 'create'));
-		$this->assertSame(['askQuestion', 'createComplaint', 'createOwnComplaint', 'createOwnRequest', 'createRequest'], $this->sortedKeys($actions));
+		$this->assertSame(['askQuestion', 'createComplaint', 'createOwnComplaint', 'createOwnRequest', 'createRequest', 'replyToRequest'], $this->sortedKeys($actions));
 
 		// Both intakes write the unified `ticket` schema. The kind is stamped
 		// server-side from `defaults` — never taken from the client — and the
 		// complaint's classification is `complaintCategory` (an enum), NOT the
 		// supertype's free-text `category`, which belongs to the request.
 		$expected = [
-			'createRequest' => ['request', ['title', 'description', 'category']],
+			'createRequest' => ['request', ['title', 'description', 'category', 'requestType', 'environment', 'affectedApp', 'topic', 'appToInstall', 'noticedAt', 'impactScope', 'desiredStart', 'attachmentIds']],
 			'createComplaint' => ['complaint', ['title', 'description', 'complaintCategory']],
 		];
 		foreach (['createRequest', 'createComplaint'] as $id) {
@@ -287,6 +316,57 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testClientActionsAreConservativeWhitelists()
 
 	/**
+	 * Every collection and action that scopes on the client reads the one
+	 * client claim portaliq's client link writes (`clientId`). A second name
+	 * (`clientRef`) left Berichten empty on Mijn Conduction although messages
+	 * were seeded: the inbox scoped on a claim no account carried.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/one-portal-client-claim/specs/portal-contribution/spec.md#requirement-every-pipelinq-portal-declaration-reads-the-client-from-the-one-client-claim
+	 */
+	public function testEveryClientScopeReadsTheOneClientClaim(): void {
+		$claims = [];
+		foreach ([self::CLIENT_SUBJECT, self::CUSTOMER_SUBJECT] as $subject) {
+			$manifest = $this->provider->getContribution($subject);
+			$this->assertIsArray($manifest);
+			foreach ([...$manifest['collections'], ...($manifest['actions'] ?? [])] as $declaration) {
+				if (isset($declaration['scopeClaim']) === true) {
+					$claims[] = $declaration['scopeClaim'];
+				}
+			}
+		}
+
+		$this->assertNotContains('clientRef', $claims);
+		$this->assertContains('clientId', $claims);
+		$this->assertSame([], array_values(array_diff(array_unique($claims), ['clientId', 'contactId', 'customerUid'])));
+	}//end testEveryClientScopeReadsTheOneClientClaim()
+
+	/**
+	 * Scenario: the organisation's contact reads and answers its portal
+	 * messages (board conduction/PtMessages). A Mijn Conduction contact signs
+	 * in with the `client` audience, so the inbox has to be in that manifest
+	 * too, not only in the B2C `customer` one: without it Berichten stayed
+	 * empty while the client's messages were there.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
+	 */
+	public function testClientReadsAndAnswersItsPortalMessages(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$inboxes = array_values(array_filter($manifest['collections'], static fn (array $c): bool => ($c['kind'] ?? '') === 'inbox'));
+		$this->assertSame(['myMessages'], array_column($inboxes, 'id'));
+		$this->assertSame('client', $inboxes[0]['scopeField']);
+		$this->assertSame('clientId', $inboxes[0]['scopeClaim']);
+		$this->assertSame(['ticketType' => 'interaction', 'channel' => 'portal'], $inboxes[0]['filter']);
+		$this->assertContains('replyToMessage', array_column($manifest['actions'], 'id'));
+		$this->assertContains('sendMessage', array_column($manifest['actions'], 'id'));
+	}//end testClientReadsAndAnswersItsPortalMessages()
+
+	/**
 	 * Scenario: Customer sees own DSAR and loyalty surfaces.
 	 *
 	 * @return void
@@ -304,9 +384,9 @@ final class PortalContributionProviderTest extends TestCase {
 		// ticket: the client's portal messages (board zuidwaard/PtMessages).
 		$this->assertSame(['customerBookings', 'customerLoyalty', 'myMessages', 'myQuoteLines', 'myQuotes'], $this->sortedKeys($collections));
 		$this->assertSame('inbox', $collections['myMessages']['kind']);
-		$this->assertSame('clientRef', $collections['myMessages']['scopeClaim']);
+		$this->assertSame('clientId', $collections['myMessages']['scopeClaim']);
 		$this->assertSame('client', $collections['myQuotes']['scopeField']);
-		$this->assertSame('clientRef', $collections['myQuotes']['scopeClaim']);
+		$this->assertSame('clientId', $collections['myQuotes']['scopeClaim']);
 
 		$loyalty = $collections['customerLoyalty'];
 		$this->assertSame('pipelinq', $loyalty['register']);
@@ -392,7 +472,7 @@ final class PortalContributionProviderTest extends TestCase {
 				}
 
 				$this->assertMatchesRegularExpression(
-					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/accept|messages/reply)#',
+					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/accept|messages/reply|messages$|requests/resolve|requests/approve|requests/reply)#',
 					string: $action['endpoint']
 				);
 				$this->assertSame('POST', $action['method']);
@@ -512,6 +592,49 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testClientComplaintsAreFieldProjected()
 
 	/**
+	 * Scenario: a contact reads the organisation's team at the supplier.
+	 *
+	 * The clientOrganisation collection carries the portal team (board
+	 * conduction/PtHome 'Je team bij Conduction'), written for the client on
+	 * purpose, and still keeps the back-office account owner behind.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-its-team-at-the-supplier
+	 */
+	public function testClientOrganisationCarriesThePortalTeam(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$organisation = $this->indexById($manifest['collections'])['clientOrganisation'];
+		$this->assertSame(['name', 'address', 'email', 'website', 'customerNumber', 'portalTeam'], $organisation['fields']);
+		foreach (['accountOwner', 'lifecycleStage', 'segment', 'notes', 'churnRisk'] as $field) {
+			$this->assertNotContains($field, $organisation['fields'], "Projection must never expose '{$field}'");
+		}
+	}//end testClientOrganisationCarriesThePortalTeam()
+
+	/**
+	 * The clientContracts collection carries what the client's contract pages
+	 * read and keeps the back-office contract fields behind.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	public function testClientContractsKeepBackOfficeFieldsBehind(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$contracts = $this->indexById($manifest['collections'])['clientContracts'];
+		foreach (['contractNumber', 'title', 'status', 'startDate', 'lineItems'] as $field) {
+			$this->assertContains($field, $contracts['fields']);
+		}
+		foreach (['ownerId', 'renewalLeadRef', 'predecessorContractRef', 'invoiceReference', 'cancelReason'] as $field) {
+			$this->assertNotContains($field, $contracts['fields'], "Projection must never expose '{$field}'");
+		}
+	}//end testClientContractsKeepBackOfficeFieldsBehind()
+
+	/**
 	 * Scenario: the resident reads the handler's message on a request or complaint.
 	 *
 	 * A handler writes `customerMessage` on a ticket for the resident to read,
@@ -601,16 +724,19 @@ final class PortalContributionProviderTest extends TestCase {
 			foreach ($manifest['collections'] as $collection) {
 				$schema = $collection['schema'];
 				$this->assertArrayHasKey($schema, $schemaProperties, "Schema '{$schema}' must exist in the shipped register config");
+				// `id`/`uuid` scope on the row's own identity (portaliq's PortalObjectReader
+				// reads that one object), so they are no schema property.
 				$this->assertContains($collection['scopeField'],
-					$schemaProperties[$schema],
+					[...$schemaProperties[$schema], 'id', 'uuid'],
 					"scopeField '{$collection['scopeField']}' must exist on schema '{$schema}'"
 				);
 
 				// Field-projected collections: every whitelisted read field must
 				// exist on the schema, else projection silently drops a column.
+				// The two envelope moments portaliq keeps on request are no schema property.
 				foreach (($collection['fields'] ?? []) as $field) {
 					$this->assertContains($field,
-						$schemaProperties[$schema],
+						[...$schemaProperties[$schema], '@self.updated', '@self.created'],
 						"Projected field '{$field}' must exist on schema '{$schema}'"
 					);
 				}
@@ -810,6 +936,13 @@ final class PortalContributionProviderTest extends TestCase {
 		$pages = $this->indexById($client['pages']);
 		$this->assertContains(['type' => 'action', 'action' => 'createRequest'], $pages['organisationRequests']['blocks']);
 		$this->assertContains(['type' => 'collection', 'collection' => 'clientRequests'], $pages['organisationRequests']['blocks']);
+		$this->assertContains(['type' => 'detail', 'collection' => 'clientRequests', 'timeline' => false], $pages['organisationRequests']['blocks'], 'a ticket opens from the table');
+		$this->assertContains(['type' => 'timeline', 'collection' => 'clientRequests'], $pages['organisationRequests']['blocks'], 'the opened ticket shows its lifecycle as its own block (board conduction/PtTicket)');
+		$this->assertSame(
+			expected: ['collection' => 'clientRequests', 'titleFields' => ['title'], 'heading' => 'record'],
+			actual: $pages['organisationRequests']['record'],
+			message: 'a ticket opens as its own page (board conduction/PtTicket)'
+		);
 		$this->assertContains(['type' => 'action', 'action' => 'createComplaint'], $pages['organisationComplaints']['blocks']);
 		$this->assertContains(['type' => 'collection', 'collection' => 'clientComplaints'], $pages['organisationComplaints']['blocks']);
 	}//end testAResidentWithoutAnOrganisationFilesAndReadsTheirOwn()
@@ -867,7 +1000,7 @@ final class PortalContributionProviderTest extends TestCase {
 			$questions = $this->indexById($manifest['collections'])['myQuestions'];
 			$this->assertSame(['layout' => 'card', 'fields' => ['title', 'status', 'occurredAt']], $questions['detail']);
 			$this->assertSame(['label' => 'Vraag en antwoord', 'provider' => 'questionTimeline'], $questions['timeline']);
-			$this->assertSame(['label' => 'Waar uw vraag over gaat', 'provider' => 'questionDossierItems'], $questions['itemList']);
+			$this->assertSame(['label' => 'Waar je vraag over gaat', 'provider' => 'questionDossierItems'], $questions['itemList']);
 			foreach (['questionTimeline', 'questionDossierItems'] as $method) {
 				$this->assertTrue((new ReflectionClass(PortalContributionProvider::class))->getMethod($method)->isPublic(), "{$method} is callable by the portal");
 			}
@@ -995,7 +1128,7 @@ final class PortalContributionProviderTest extends TestCase {
 				$this->assertSame('contact-confirmation', $ask['confirmationMail']);
 				$this->assertSame('title', $ask['topicField'], 'the mail names the subject, never the question');
 				$this->assertTrue($ask['fieldConfigs']['description']['required']);
-				$this->assertSame('Uw vraag', $ask['fieldConfigs']['description']['label']);
+				$this->assertSame('Je vraag', $ask['fieldConfigs']['description']['label']);
 			}
 		}
 	}//end testAResidentAsksAQuestionWithoutADossier()
@@ -1043,7 +1176,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 * The answer notice is pipelinq's own message, so pipelinq declares its key and no change rule.
 	 *
 	 * A change rule on `customerMessage` made portaliq write its generic
-	 * "<question> is bijgewerkt". pipelinq now writes "Uw vraag is
+	 * "<question> is bijgewerkt". pipelinq now writes "Je vraag is
 	 * beantwoord" itself (QuestionAnsweredNotice) and only declares the key,
 	 * so portaliq sends the e-mail for it and writes nothing of its own.
 	 *
@@ -1137,6 +1270,11 @@ final class PortalContributionProviderTest extends TestCase {
 		$enum = ['new', 'in_progress', 'awaiting_customer', 'resolved', 'completed', 'rejected', 'converted', 'closed'];
 		foreach ([self::CITIZEN_SUBJECT, self::CLIENT_SUBJECT] as $subject) {
 			foreach ($this->provider->getContribution($subject)['collections'] as $collection) {
+				// A quote has its own statuses (PortalQuotes).
+				if (($collection['schema'] ?? '') !== 'ticket') {
+					continue;
+				}
+
 				foreach ((array)($collection['columns'] ?? []) as $column) {
 					if (($column['field'] ?? '') !== 'status') {
 						continue;
@@ -1151,7 +1289,7 @@ final class PortalContributionProviderTest extends TestCase {
 		$labels = $questions['columns'][1]['valueLabels'];
 		$this->assertSame('Ontvangen', $labels['new']);
 		$this->assertSame('In behandeling', $labels['in_progress']);
-		$this->assertSame('Wacht op uw reactie', $labels['awaiting_customer']);
+		$this->assertSame('Wacht op je reactie', $labels['awaiting_customer']);
 		$this->assertSame('Omgezet in een Woo-verzoek', $labels['converted']);
 	}//end testEveryStatusColumnNamesEveryStatusInDutch()
 
@@ -1261,4 +1399,158 @@ final class PortalContributionProviderTest extends TestCase {
 
 		return $keys;
 	}//end sortedKeys()
+	/**
+	 * The organisation may resolve its own open requests; the action writes no ticket field.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
+	 */
+	public function testAnOrganisationMayResolveItsOpenRequests(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$action = array_values(array_filter($manifest['actions'], static fn (array $a): bool => $a['id'] === 'resolveRequest'))[0];
+		$this->assertSame('/index.php/apps/pipelinq/api/portal/requests/resolve', $action['endpoint']);
+		$this->assertSame('clientRequests', $action['attachTo']['collection']);
+		$this->assertSame(['field' => 'status', 'in' => ['in_progress', 'awaiting_customer']], $action['rowWhen']);
+		$this->assertSame('clientId', $action['scopeClaim']);
+		$this->assertSame(['request'], $action['fields']);
+	}//end testAnOrganisationMayResolveItsOpenRequests()
+
+	/**
+	 * The organisation may approve its own requests that wait for it; the action writes no ticket field.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-approves-a-request-that-waits-for-it
+	 */
+	public function testAnOrganisationMayApproveARequestThatWaitsForIt(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$action = array_values(array_filter($manifest['actions'], static fn (array $a): bool => $a['id'] === 'approveRequest'))[0];
+		$this->assertSame('/index.php/apps/pipelinq/api/portal/requests/approve', $action['endpoint']);
+		$this->assertSame('POST', $action['method']);
+		$this->assertSame('clientRequests', $action['attachTo']['collection']);
+		$this->assertSame('request', $action['rowField']);
+		$this->assertSame(['field' => 'status', 'in' => ['awaiting_customer']], $action['rowWhen']);
+		$this->assertSame('clientId', $action['scopeClaim']);
+		$this->assertSame(['request'], $action['fields']);
+		$this->assertSame('Akkoord geven', $action['label']);
+	}//end testAnOrganisationMayApproveARequestThatWaitsForIt()
+
+	/**
+	 * An organisation reads the priority of its own requests, in its own words;
+	 * every other collection and every client action keeps priority back.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	public function testOnlyTheOrganisationsRequestsShowTheirPriority(): void {
+		$client = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($client);
+		$collections = $this->indexById($client['collections']);
+		$requests    = $collections['clientRequests'];
+
+		$this->assertContains('priority', $requests['fields']);
+		$this->assertContains('priority', $requests['detail']['fields']);
+		$column = array_values(array_filter($requests['columns'], static fn (array $c): bool => $c['field'] === 'priority'))[0];
+		$this->assertSame(
+			['field' => 'priority', 'label' => 'Prioriteit', 'render' => 'badge', 'valueLabels' => ['low' => 'Laag', 'normal' => 'Normaal', 'high' => 'Hoog', 'urgent' => 'Urgent']],
+			$column
+		);
+		foreach (['assignee', 'pipeline', 'stage', 'contact', 'notes'] as $field) {
+			$this->assertNotContains($field, $requests['fields'], "'{$field}' stays behind");
+		}
+
+		// The handler by first name only (client-request-handler), never the uid.
+		$this->assertContains('handlerName', $requests['fields']);
+		$this->assertContains('handlerName', $requests['detail']['fields']);
+		$this->assertSame(['label' => 'Behandelaar'], $requests['fieldConfigs']['handlerName']);
+		$this->assertContains(['field' => 'handlerName', 'label' => 'Behandelaar', 'render' => 'user'], $requests['columns']);
+
+		// The counted sentences above the tickets table (board conduction/PtTickets).
+		$this->assertSame(expected: '{count} open.', actual: $requests['lead'][0]['many']);
+		$this->assertSame(expected: ['awaiting_customer'], actual: $requests['lead'][1]['where']['values']);
+		$this->assertSame(expected: 'Alles binnen de afgesproken tijd.', actual: $requests['lead'][2]['none']);
+		$this->assertSame(expected: 'agreement.state', actual: $requests['lead'][2]['where'][1]['field']);
+
+		// The ticket number the organisation quotes (client-request-reference), first in the card.
+		$this->assertContains(needle: 'reference', haystack: $requests['fields']);
+		$this->assertSame(expected: 'reference', actual: $requests['detail']['fields'][0]);
+		$this->assertSame(expected: ['label' => 'Nummer'], actual: $requests['fieldConfigs']['reference']);
+
+		// The agreed term as a summary only (client-request-agreement); the SLA envelope stays back.
+		$this->assertContains('agreement', $requests['fields']);
+		$this->assertNotContains('slaStatus', $requests['fields']);
+		$this->assertContains(['field' => 'agreement', 'label' => 'Afspraak', 'render' => 'meter'], $requests['columns']);
+		$this->assertContains('agreement', $requests['detail']['fields']);
+
+		// Board conduction/PtTickets: 'Laatste update' and 'Behandelaar' after 'Afspraak'; of the
+		// envelope only the update moment is asked for, never `@self` whole.
+		$this->assertContains('@self.updated', $requests['fields']);
+		$this->assertNotContains('@self', $requests['fields']);
+		$this->assertSame(
+			['agreement', '@self.updated', 'handlerName'],
+			array_slice(array_column($requests['columns'], 'field'), -3)
+		);
+		$this->assertContains(['field' => '@self.updated', 'label' => 'Laatste update', 'render' => 'recent'], $requests['columns']);
+
+		$customer = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
+		$this->assertIsArray($customer);
+		foreach ([$client, $customer] as $manifest) {
+			foreach ($manifest['collections'] as $collection) {
+				if ($collection['id'] === 'clientRequests') {
+					continue;
+				}
+
+				$this->assertNotContains('priority', ($collection['fields'] ?? []), "{$collection['id']} keeps priority back");
+			}
+
+			foreach (($manifest['actions'] ?? []) as $action) {
+				$this->assertNotContains('priority', ($action['fields'] ?? []), "{$action['id']} cannot write priority");
+			}
+		}
+	}//end testOnlyTheOrganisationsRequestsShowTheirPriority()
+
+	/**
+	 * Scenario: a client opens one organisation ticket and reads and answers
+	 * its conversation (board conduction/PtTicket).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	public function testAnOrganisationTicketCarriesItsConversation(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$requests = array_values(array_filter($manifest['collections'], static fn (array $c): bool => $c['id'] === 'clientRequests'))[0];
+		$this->assertSame(['label' => 'Gesprek', 'provider' => 'requestMessages'], $requests['messages']);
+		$this->assertSame([], $this->provider->requestMessages('req-1'), 'Without the reader there is no conversation');
+		$this->assertSame(['label' => 'Tijdlijn', 'provider' => 'requestTimeline'], $requests['timeline']);
+		$this->assertSame([], $this->provider->requestTimeline('req-1'), 'Without the reader there is no timeline');
+		// The history is read server-side by the provider; the projection still keeps it and the back-office fields out.
+		foreach (['statusChanges', 'assignee', 'notes'] as $field) {
+			$this->assertNotContains($field, $requests['fields']);
+		}
+
+		$reply = array_values(array_filter($manifest['actions'], static fn (array $a): bool => $a['id'] === PortalTicketReply::ID))[0];
+		$this->assertSame('create', $reply['type']);
+		$this->assertSame('parentTicket', $reply['recordField']);
+		$this->assertSame(['parentTicket', 'description'], $reply['fields']);
+		$this->assertSame(['client', 'clientId'], [$reply['scopeField'], $reply['scopeClaim']]);
+		$this->assertSame('interaction', $reply['defaults']['ticketType']);
+		$this->assertSame('portal', $reply['defaults']['channel']);
+		$this->assertSame('inbound', $reply['defaults']['direction']);
+
+		$page = array_values(array_filter($manifest['pages'], static fn (array $p): bool => $p['id'] === 'organisationRequests'))[0];
+		$last = end($page['blocks']);
+		$this->assertSame(
+			['type' => 'messages', 'collection' => 'clientRequests', 'askAction' => PortalTicketReply::ID, 'askLabel' => 'Reageren'],
+			$last
+		);
+	}//end testAnOrganisationTicketCarriesItsConversation()
 }//end class

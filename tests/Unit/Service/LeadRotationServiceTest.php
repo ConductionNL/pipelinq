@@ -336,13 +336,24 @@ class LeadRotationServiceTest extends TestCase {
 		$service = $this->service();
 
 		$given = [];
+		$reasons = [];
 		for ($i = 0; $i < 3; $i++) {
-			$userId = $service->assign(lead: ['category' => 'solar'])['assignee'];
+			$lead = $service->assign(lead: ['category' => 'solar']);
+			$userId = $lead['assignee'];
 			$given[] = $userId;
+			$reasons[] = $lead['assignmentReason'];
 			$this->leadAges[$userId][] = 0;
 		}
 
 		$this->assertSame(['anna', 'bram', 'anna'], $given);
+		$this->assertSame(
+			[
+				'rotation: fewest leads in 30 days (0 of no cap), skill Solar',
+				'rotation: fewest leads in 30 days (0 of no cap), skill Solar',
+				'rotation: fewest leads in 30 days (1 of no cap), skill Solar',
+			],
+			$reasons
+		);
 	}//end testThreeLeadsAreSharedInTurn()
 
 	/**

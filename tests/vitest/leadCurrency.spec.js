@@ -47,6 +47,20 @@ describe('lead currency helpers', () => {
 		expect(ratesFromRows([{ currency: 'DOLLAR', rate: '1' }]).error).toBe('code')
 		expect(ratesFromRows([{ currency: 'USD', rate: '0' }]).error).toBe('rate')
 	})
+
+	it('refuses a rate that is not a number or is half-filled, and trims typed rates', () => {
+		expect(ratesFromRows([{ currency: 'USD', rate: 'abc' }]).error).toBe('rate')
+		expect(ratesFromRows([{ currency: 'USD', rate: 'Infinity' }]).error).toBe(
+			'rate',
+		)
+		expect(ratesFromRows([{ currency: 'USD', rate: '' }]).error).toBe('rate')
+		expect(ratesFromRows([{ currency: '', rate: '1.5' }]).error).toBe('code')
+		expect(ratesFromRows([{ currency: '', rate: '  ' }]).error).toBe('')
+		expect(ratesFromRows([{ currency: 'USD', rate: ' 1.5 ' }])).toEqual({
+			rates: { USD: 1.5 },
+			error: '',
+		})
+	})
 })
 
 describe('the screens use them', () => {

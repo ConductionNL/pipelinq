@@ -14,6 +14,7 @@ stage. The board SHALL show each limited stage's count against its limit and
 SHALL mark a stage that is full.
 
 #### Scenario: A sales manager caps Proposal at eight
+@e2e exclude covered by tests/vitest/pipelineStageLimit.spec.js 'sends a limit on an open stage and drops it on a closed one' and 'shows the count against the limit and a full state' (vitest): the editor saves Limit 8 as maxItems 8 on the open stage, and the Proposal column header reads '3 / 8' (full at 8 and above); dropping the ' / ' format fails it.
 
 - GIVEN a sales manager editing the Sales pipeline
 - WHEN they set Limit 8 on the Proposal stage and save

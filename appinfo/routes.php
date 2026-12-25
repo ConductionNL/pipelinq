@@ -83,8 +83,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'mailAddIn#contact', 'url' => '/api/mail-add-in/contact', 'verb' => 'POST'],
         ['name' => 'mailAddIn#log', 'url' => '/api/mail-add-in/log', 'verb' => 'POST'],
         // The Outlook add-in itself: its manifest and the pane Outlook frames.
-        ['name' => 'mailAddIn#manifest', 'url' => '/mail-add-in/manifest.xml', 'verb' => 'GET'],
-        ['name' => 'mailAddIn#taskpane', 'url' => '/mail-add-in/taskpane', 'verb' => 'GET'],
+        ['name' => 'mailAddInPage#manifest', 'url' => '/mail-add-in/manifest.xml', 'verb' => 'GET'],
+        ['name' => 'mailAddInPage#taskpane', 'url' => '/mail-add-in/taskpane', 'verb' => 'GET'],
 
         // Email matching (leaf-first email-calendar-sync) — per-user settings + trigger + status.
         // The matching job links Nextcloud Mail messages to CRM entities via the OR `email` leaf.
@@ -196,6 +196,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // (PqCustomer / PqOrganisation Zaken).
         ['name' => 'clientCase#index', 'url' => '/api/clients/{id}/cases', 'verb' => 'GET'],
         ['name' => 'clientBusiness#index', 'url' => '/api/clients/{id}/business', 'verb' => 'GET'],
+        // One client as an RFC 6350 vCard download (client-management: Client Export).
+        ['name' => 'clientVcard#export', 'url' => '/api/clients/{id}/vcard', 'verb' => 'GET'],
         // Check one of a client's official numbers against its register (clients-registry-numbers-and-enrichment REQ-CRN-002).
         ['name' => 'clientIdentifier#check', 'url' => '/api/clients/{id}/identifiers/check', 'verb' => 'POST'],
         ['name' => 'clientHistorySummary#show', 'url' => '/api/clients/{id}/history-summary', 'verb' => 'GET'],
@@ -208,8 +210,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'eventCancel#show', 'url' => '/events/cancel', 'verb' => 'GET'],
         ['name' => 'eventCancel#cancel', 'url' => '/events/cancel', 'verb' => 'POST'],
         ['name' => 'letter#templates', 'url' => '/api/letters/templates', 'verb' => 'GET'],
-        ['name' => 'record_document#template', 'url' => '/api/records/{schema}/document-template', 'verb' => 'GET'],
-        ['name' => 'record_document#document', 'url' => '/api/records/{schema}/{id}/document', 'verb' => 'GET'],
+        ['name' => 'recordDocument#template', 'url' => '/api/records/{schema}/document-template', 'verb' => 'GET'],
+        ['name' => 'recordDocument#document', 'url' => '/api/records/{schema}/{id}/document', 'verb' => 'GET'],
         ['name' => 'letter#create', 'url' => '/api/clients/{id}/letters', 'verb' => 'POST'],
         ['name' => 'letter#preview', 'url' => '/api/clients/{id}/letters/preview', 'verb' => 'POST'],
         // Send a quote from a lead's lines (filinq renders, pipelinq mails and logs).
@@ -217,6 +219,13 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'quote#recipient', 'url' => '/api/leads/{id}/quotes/recipient', 'verb' => 'GET'],
         ['name' => 'quote#remind', 'url' => '/api/leads/{id}/quotes/reminder', 'verb' => 'POST'],
         ['name' => 'quote#requestSignature', 'url' => '/api/leads/{id}/quotes/signing', 'verb' => 'POST'],
+        // The next version of a sent, accepted, rejected or expired quote (product-catalog-quoting, Duplicate quote as new version).
+        ['name' => 'quoteVersion#create', 'url' => '/api/quotes/{id}/versions', 'verb' => 'POST'],
+        // An accepted quote becomes a request; a second conversion asks first (product-catalog-quoting, Quote-to-order conversion).
+        ['name' => 'quoteRequest#create', 'url' => '/api/quotes/{id}/request', 'verb' => 'POST'],
+        // A quote made from a lead offers to take over the lead's product lines (product-catalog-quoting, Quote inherits lead products).
+        ['name' => 'quoteLeadLines#offer', 'url' => '/api/quotes/{id}/lead-lines', 'verb' => 'GET'],
+        ['name' => 'quoteLeadLines#copy', 'url' => '/api/quotes/{id}/lead-lines', 'verb' => 'POST'],
         // Surveys migrated to the OpenRegister forms leaf (NC Forms app) —
         // see openspec/changes/migrate-forms-to-forms-leaf.
 
@@ -750,7 +759,11 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalQuestion#ask',              'url' => '/api/portal/questions',                     'verb' => 'POST'],
         ['name' => 'portalQuestion#reply',            'url' => '/api/portal/questions/reply',               'verb' => 'POST'],
         ['name' => 'portalQuote#accept',              'url' => '/api/portal/quotes/accept',                 'verb' => 'POST'],
+        ['name' => 'portalOwnTicket#resolve',         'url' => '/api/portal/requests/resolve',              'verb' => 'POST'],
+        ['name' => 'portalOwnTicket#approve',         'url' => '/api/portal/requests/approve',              'verb' => 'POST'],
+        ['name' => 'portalMessage#replyToRequest',    'url' => '/api/portal/requests/reply',                'verb' => 'POST'],
         ['name' => 'portalMessage#reply',             'url' => '/api/portal/messages/reply',                'verb' => 'POST'],
+        ['name' => 'portalMessage#send',              'url' => '/api/portal/messages',                      'verb' => 'POST'],
         ['name' => 'ticketWooRequest#availability',   'url' => '/api/tickets/{id}/woo-request/availability', 'verb' => 'GET'],
         ['name' => 'ticketWooRequest#convert',        'url' => '/api/tickets/{id}/woo-request',              'verb' => 'POST'],
         // "Assign to me" on TicketDetail and the Queue (detail-pages-read-at-a-glance).

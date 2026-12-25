@@ -12,8 +12,19 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const dialogs = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/dialogs', () => dialogs)
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcCheckboxRadioSwitch: {}, NcInputField: {}, NcSelect: {}, NcTextArea: {} }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnDataTable: {}, CnDetailCard: {}, CnDetailGrid: {}, CnDetailPage: {} }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcCheckboxRadioSwitch: {},
+	NcInputField: {},
+	NcSelect: {},
+	NcTextArea: {},
+}))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDataTable: {},
+	CnDetailCard: {},
+	CnDetailGrid: {},
+	CnDetailPage: {},
+}))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
 
 let form
@@ -37,8 +48,17 @@ function bind(state) {
 	const ctx = {
 		saving: false,
 		refundId: 'route-id',
-		refund: { originalTransaction: 'tx1', refundReason: 'damaged', status: '', cashier: '' },
-		objectStore: { saveObject: vi.fn(async (type, data) => (type === 'posRefund' ? { id: 'rf1' } : data)) },
+		refund: {
+			originalTransaction: 'tx1',
+			refundReason: 'damaged',
+			status: '',
+			cashier: '',
+		},
+		objectStore: {
+			saveObject: vi.fn(async (type, data) =>
+				type === 'posRefund' ? { id: 'rf1' } : data,
+			),
+		},
 		$router: { push: vi.fn() },
 		...state,
 	}
@@ -50,14 +70,40 @@ function bind(state) {
 	return ctx
 }
 
-const line = (extra = {}) => ({ originalLine: 'ol1', returnedQuantity: '2', taxAmount: 1, lineTotal: 10, valid: true, ...extra })
+function line(extra = {}) {
+	return {
+		originalLine: 'ol1',
+		returnedQuantity: '2',
+		taxAmount: 1,
+		lineTotal: 10,
+		valid: true,
+		...extra,
+	}
+}
 
 describe('PosRefundForm.save', () => {
-	it('refuses no lines, no receipt and a quantity over the original, in that order', async () => {
+	it('refuses no receipt, no lines, no reason and a quantity over the original, in that order', async () => {
 		const cases = [
-			[{ selectedLines: [] , refund: {} }, 'Select at least one item to return'],
-			[{ selectedLines: [line({ valid: false })], refund: {} }, 'Original receipt is required'],
-			[{ selectedLines: [line(), line({ valid: false })] }, 'Returned quantity may not exceed the original quantity'],
+			[{ selectedLines: [], refund: {} }, 'Original receipt is required'],
+			[
+				{ selectedLines: [line({ valid: false })], refund: {} },
+				'Original receipt is required',
+			],
+			[
+				{ selectedLines: [], refund: { originalTransaction: 'tx1' } },
+				'Select at least one item to return',
+			],
+			[
+				{
+					selectedLines: [line({ valid: false })],
+					refund: { originalTransaction: 'tx1' },
+				},
+				'Choose a reason for the refund',
+			],
+			[
+				{ selectedLines: [line(), line({ valid: false })] },
+				'Returned quantity may not exceed the original quantity',
+			],
 		]
 		for (const [state, message] of cases) {
 			const ctx = bind(state)
@@ -69,15 +115,54 @@ describe('PosRefundForm.save', () => {
 	})
 
 	it('writes the refund as pending by the current cashier, then each line, then opens the refund', async () => {
-		const ctx = bind({ selectedLines: [line({ id: 'rl1', restock: false, returnReason: 'wrong' }), line({ originalLine: 'ol2', returnedQuantity: 'x' })] })
+		const ctx = bind({
+			selectedLines: [
+				line({ id: 'rl1', restock: false, returnReason: 'wrong' }),
+				line({ originalLine: 'ol2', returnedQuantity: 'x' }),
+			],
+		})
 		await ctx.save()
 		expect(ctx.objectStore.saveObject.mock.calls).toEqual([
-			['posRefund', { originalTransaction: 'tx1', refundReason: 'damaged', status: 'pending', cashier: 'kassa1' }],
-			['posRefundLine', { refund: 'rf1', originalLine: 'ol1', returnedQuantity: 2, returnReason: 'wrong', restock: false, taxAmount: 1, lineTotal: 10, id: 'rl1' }],
-			['posRefundLine', { refund: 'rf1', originalLine: 'ol2', returnedQuantity: 0, returnReason: 'damaged', restock: true, taxAmount: 1, lineTotal: 10 }],
+			[
+				'posRefund',
+				{
+					originalTransaction: 'tx1',
+					refundReason: 'damaged',
+					status: 'pending',
+					cashier: 'kassa1',
+				},
+			],
+			[
+				'posRefundLine',
+				{
+					refund: 'rf1',
+					originalLine: 'ol1',
+					returnedQuantity: 2,
+					returnReason: 'wrong',
+					restock: false,
+					taxAmount: 1,
+					lineTotal: 10,
+					id: 'rl1',
+				},
+			],
+			[
+				'posRefundLine',
+				{
+					refund: 'rf1',
+					originalLine: 'ol2',
+					returnedQuantity: 0,
+					returnReason: 'damaged',
+					restock: true,
+					taxAmount: 1,
+					lineTotal: 10,
+				},
+			],
 		])
 		expect(dialogs.showSuccess).toHaveBeenCalledWith('Refund saved.')
-		expect(ctx.$router.push).toHaveBeenCalledWith({ name: 'PosRefundDetail', params: { id: 'rf1' } })
+		expect(ctx.$router.push).toHaveBeenCalledWith({
+			name: 'PosRefundDetail',
+			params: { id: 'rf1' },
+		})
 		expect(ctx.saving).toBe(false)
 	})
 
@@ -86,20 +171,47 @@ describe('PosRefundForm.save', () => {
 		const saveObject = vi.fn(async (type) => (type === 'posRefund' ? {} : {}))
 		const ctx = bind({ selectedLines: [line()], objectStore: { saveObject } })
 		await ctx.save()
-		expect(saveObject.mock.calls[0][1]).toMatchObject({ status: 'pending', cashier: '' })
+		expect(saveObject.mock.calls[0][1]).toMatchObject({
+			status: 'pending',
+			cashier: '',
+		})
 		expect(saveObject.mock.calls[1][1].refund).toBe('route-id')
-		const kept = bind({ selectedLines: [line()], refund: { originalTransaction: 'tx', status: 'done', cashier: 'me' } })
+		const kept = bind({
+			selectedLines: [line()],
+			refund: {
+				originalTransaction: 'tx',
+				refundReason: 'damaged',
+				status: 'done',
+				cashier: 'me',
+			},
+		})
 		await kept.save()
-		expect(kept.objectStore.saveObject.mock.calls[0][1]).toEqual({ originalTransaction: 'tx', status: 'done', cashier: 'me' })
+		expect(kept.objectStore.saveObject.mock.calls[0][1]).toEqual({
+			originalTransaction: 'tx',
+			refundReason: 'damaged',
+			status: 'done',
+			cashier: 'me',
+		})
 	})
 
 	it('says it failed when the refund is not saved or a save throws', async () => {
-		const refused = bind({ selectedLines: [line()], objectStore: { saveObject: vi.fn(async () => null) } })
+		const refused = bind({
+			selectedLines: [line()],
+			objectStore: { saveObject: vi.fn(async () => null) },
+		})
 		await refused.save()
 		expect(dialogs.showError).toHaveBeenLastCalledWith('Failed to save refund.')
 		expect(refused.objectStore.saveObject).toHaveBeenCalledTimes(1)
 		expect(refused.saving).toBe(false)
-		const thrown = bind({ selectedLines: [line()], objectStore: { saveObject: vi.fn().mockResolvedValueOnce({ id: 'r' }).mockRejectedValueOnce(new Error('x')) } })
+		const thrown = bind({
+			selectedLines: [line()],
+			objectStore: {
+				saveObject: vi
+					.fn()
+					.mockResolvedValueOnce({ id: 'r' })
+					.mockRejectedValueOnce(new Error('x')),
+			},
+		})
 		await thrown.save()
 		expect(dialogs.showError).toHaveBeenLastCalledWith('Failed to save refund.')
 		expect(thrown.$router.push).not.toHaveBeenCalled()

@@ -8,7 +8,13 @@
  */
 
 /** Statuses of an appointment that no longer takes place at its time. */
-const GONE = ['cancelled-by-customer', 'cancelled-by-business', 'rescheduled', 'completed', 'no-show']
+const GONE = [
+	'cancelled-by-customer',
+	'cancelled-by-business',
+	'rescheduled',
+	'completed',
+	'no-show',
+]
 
 /**
  * The earliest upcoming appointment that still stands, the one on the letter's ticket first.
@@ -22,9 +28,18 @@ const GONE = ['cancelled-by-customer', 'cancelled-by-business', 'rescheduled', '
 export function nextAppointment(bookings, ticketId, now = new Date()) {
 	const ahead = (Array.isArray(bookings) ? bookings : [])
 		.map((booking) => ({ booking, at: Date.parse(booking?.startAt || '') }))
-		.filter(({ booking, at }) => !Number.isNaN(at) && at >= now.getTime() && !GONE.includes(booking.status))
+		.filter(
+			({ booking, at }) =>
+				!Number.isNaN(at)
+				&& at >= now.getTime()
+				&& !GONE.includes(booking.status),
+		)
 		.sort((a, b) => a.at - b.at)
 		.map(({ booking }) => booking)
 
-	return (ticketId && ahead.find((booking) => booking.ticket === ticketId)) || ahead[0] || null
+	return (
+		(ticketId && ahead.find((booking) => booking.ticket === ticketId))
+		|| ahead[0]
+		|| null
+	)
 }

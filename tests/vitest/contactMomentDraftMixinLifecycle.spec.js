@@ -133,7 +133,9 @@ describe('the plain draft write', () => {
 		store.saveObject.mockResolvedValue(null)
 		store.getError.mockReturnValue({ status: 412, message: 'token' })
 		const ctx = host()
-		await expect(ctx.writeDraft({ a: 1 }, { keepalive: false })).rejects.toMatchObject({ status: 412, message: 'token' })
+		await expect(
+			ctx.writeDraft({ a: 1 }, { keepalive: false }),
+		).rejects.toMatchObject({ status: 412, message: 'token' })
 		expect(store.getError).toHaveBeenCalledWith(draftType)
 		expect(ctx.draftId).toBe(null)
 	})
@@ -175,9 +177,19 @@ describe('loading and finishing the draft', () => {
 	it('starts watching the form when the drafts cannot be fetched', async () => {
 		window.OC.getCurrentUser = () => ({ uid: 'agent' })
 		store.fetchCollection.mockRejectedValue(new Error('offline'))
-		const ctx = host({ author: 'agent', draftPickContext: { author: 'agent', clientId: 'c-1', requestId: null } })
+		const ctx = host({
+			author: 'agent',
+			draftPickContext: { author: 'agent', clientId: 'c-1', requestId: null },
+		})
 		await ctx.loadDraft()
-		expect(store.fetchCollection).toHaveBeenCalledWith(draftType, expect.objectContaining({ _drafts: 'true', '@self[owner]': 'agent', _limit: 50 }))
+		expect(store.fetchCollection).toHaveBeenCalledWith(
+			draftType,
+			expect.objectContaining({
+				_drafts: 'true',
+				'@self[owner]': 'agent',
+				_limit: 50,
+			}),
+		)
 		expect(ctx.offeredDraft).toBe(null)
 		expect(ctx.draftId).toBe(null)
 		expect(ctx.draftWatching).toBe(true)
@@ -192,9 +204,21 @@ describe('loading and finishing the draft', () => {
 	})
 
 	it('throws the status of a refused finish, also when its body cannot be read', async () => {
-		vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 422, json: async () => { throw new Error('not json') } })))
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => ({
+				ok: false,
+				status: 422,
+				json: async () => {
+					throw new Error('not json')
+				},
+			})),
+		)
 		const ctx = host({ draftId: 'd-5' })
-		await expect(ctx.finishDraft('d-5', { a: 1 })).rejects.toMatchObject({ status: 422, message: '' })
+		await expect(ctx.finishDraft('d-5', { a: 1 })).rejects.toMatchObject({
+			status: 422,
+			message: '',
+		})
 		expect(fetch).toHaveBeenCalledWith(
 			`/index.php/apps/openregister/api/objects/pipelinq/${draftType}/d-5/activate`,
 			expect.objectContaining({ method: 'POST', body: '{"object":{"a":1}}' }),
@@ -203,9 +227,22 @@ describe('loading and finishing the draft', () => {
 	})
 
 	it('joins the message and findings of a refused finish', async () => {
-		vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 400, json: async () => ({ message: 'Invalid.', findings: [{ message: 'Subject is required.' }] }) })))
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => ({
+				ok: false,
+				status: 400,
+				json: async () => ({
+					message: 'Invalid.',
+					findings: [{ message: 'Subject is required.' }],
+				}),
+			})),
+		)
 		const ctx = host({ draftId: 'd-6' })
-		await expect(ctx.finishDraft('d-6', {})).rejects.toMatchObject({ status: 400, message: 'Invalid. Subject is required.' })
+		await expect(ctx.finishDraft('d-6', {})).rejects.toMatchObject({
+			status: 400,
+			message: 'Invalid. Subject is required.',
+		})
 	})
 })
 
@@ -213,7 +250,10 @@ describe('the request token header', () => {
 	it('sends an empty token when the page has none', async () => {
 		const token = window.OC.requestToken
 		delete window.OC.requestToken
-		vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ id: 'x' }) })))
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => ({ ok: true, json: async () => ({ id: 'x' }) })),
+		)
 		const ctx = host({ draftId: 'd-8' })
 		await ctx.finishDraft('d-8', {})
 		expect(fetch.mock.calls[0][1].headers.requesttoken).toBe('')

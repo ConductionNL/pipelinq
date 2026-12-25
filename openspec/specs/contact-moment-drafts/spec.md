@@ -52,7 +52,6 @@ agent asks for drafts.
 - AND it is listed once it is saved
 
 #### Scenario: A draft that is not complete is not saved
-@e2e exclude unit; tests/vitest/contactMomentDraft.spec.js covers the refusal and the kept form, ContactMomentDraftTicketTest validates the saved payload against the real ticket schema
 
 - GIVEN a draft that holds a value the ticket schema refuses
 - WHEN the agent presses Save

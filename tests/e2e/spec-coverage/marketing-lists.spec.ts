@@ -691,7 +691,11 @@ test.describe('Subscriptions on a contact', () => {
 		// strip's "More" menu, so it is opened rather than looked for.
 		await openDetailTab(page.locator('#content-vue'), /^Subscriptions\b/)
 		await expect(
-			page.locator('#content-vue').getByRole('tabpanel').filter({ hasText: /./ }).first(),
+			page
+				.locator('#content-vue')
+				.getByRole('tabpanel')
+				.filter({ hasText: /./ })
+				.first(),
 		).toBeVisible({ timeout: 15000 })
 		await assertNoHardError(page)
 	})

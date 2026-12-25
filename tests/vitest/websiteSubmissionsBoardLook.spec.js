@@ -16,11 +16,19 @@ describe('the website submissions page', () => {
 	it('draws the status as a pill: new in the primary tone, in progress in warning', () => {
 		const status = config.columns.find((c) => c.key === 'status')
 		expect(status.widget).toBe('badge')
-		expect(status.widgetProps.colorMap).toEqual(expect.objectContaining({ new: 'primary', in_progress: 'warning', rejected: 'default' }))
+		expect(status.widgetProps.colorMap).toEqual(
+			expect.objectContaining({
+				new: 'primary',
+				in_progress: 'warning',
+				rejected: 'default',
+			}),
+		)
 	})
 
 	it('counts every lens and offers no Add', () => {
-		expect(config.quickFilters.every((lens) => lens.showCount === true)).toBe(true)
+		expect(config.quickFilters.every((lens) => lens.showCount === true)).toBe(
+			true,
+		)
 		expect(config.showAdd).toBe(false)
 	})
 })

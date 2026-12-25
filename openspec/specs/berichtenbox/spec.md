@@ -23,6 +23,8 @@ The system SHALL push a status message to the resident's Berichtenbox when a con
 
 #### Scenario: Outbound Message Delivery Success
 
+@e2e exclude covered by BerichtenboxServiceTest::testDispatchOneToBerichtenbox (phpunit): a queued message with an available mailbox is sent through Logius once and saved as sent with logiusMessageId and sentToBerichtenboxAt, the audit logs sent once and the email fallback is never used.
+
 **GIVEN** a zaak transitions to `afgehandeld` with a linked Contactmoment and burger with BSN 123456789
 
 **WHEN** the dispatch job runs
@@ -70,6 +72,8 @@ The system SHALL send the message by email instead when the resident has no mail
 
 #### Scenario: No Mailbox, Fallback to Email
 
+@e2e exclude covered by BerichtenboxServiceTest::testDispatchOneFallbackEmailWhenNoMailbox (phpunit): with no mailbox Logius is never called, the email fallback is sent once to burger@example.nl, and the message is saved as fallback-emailed with fallbackEmail, fallbackTriggeredAt and fallbackSentAt; one fallback audit entry.
+
 **GIVEN** a zaak transition with a burger whose mailbox lookup returns `mailboxAvailable: false`, email `burger@example.nl`
 
 **WHEN** dispatch runs
@@ -100,6 +104,8 @@ The system SHALL send an email fallback when a delivered Berichtenbox message is
 
 #### Scenario: 5-Day Fallback
 
+@e2e exclude covered by BerichtenboxServiceCoverageTest::testProcessFallbackQueueSendsOnlyEligibleRows (phpunit): an unread message sent long enough ago gets the fallback email with the notice, is saved as fallback-emailed, and the audit logs the 5-day-unread fallback; read, recent and no-email messages are skipped.
+
 **GIVEN** a BerichtenboxMessage sent 5 working days ago (Mon-Fri, no holidays), still unread
 
 **WHEN** the daily fallback job runs
@@ -126,6 +132,8 @@ The system SHALL update a message's delivery status from Logius read-receipt web
 6. If a fallback-scan job was scheduled for this message, it is skipped (recipient has already seen the message in MijnOverheid)
 
 #### Scenario: Read Receipt
+
+@e2e exclude covered by BerichtenboxServiceTest::testHandleReadReceipt (phpunit): a read receipt for logius-77 saves the message as read with readAt set and logs one read audit entry.
 
 **GIVEN** a delivered message with `logiusMessageId: "bbk-123"`
 
@@ -161,6 +169,7 @@ The system SHALL turn a resident's reply from the Berichtenbox into a contact mo
 7. A DeliveryAuditLog entry is appended with `event: "reply-received"`
 
 #### Scenario: Inbound Reply
+@e2e exclude covered by BerichtenboxServiceCoverageTest::testHandleInboundReplyRoutesContactmoment (phpunit): handleInboundReply saves the reply with parentMessageId and bodyText, creates a contactmoment with channel berichtenbox on the parent's caseId, hands it to the QueueRoutingService router and calls logReplyReceived
 
 **GIVEN** a burger replies to a delivered message
 
@@ -338,6 +347,7 @@ The system SHALL let an administrator manage message templates per zaaktype and 
 The system SHALL include a deep link to the resident's case in the burgerportaal in each message.
 
 #### Scenario: Deep-Link to Burgerportaal
+@e2e exclude covered by tests/Unit/Service/TemplateRendererTest.php::testBuildDeepLink (phpunit)
 
 **GIVEN** a template has `requiresDeepLink: true`
 

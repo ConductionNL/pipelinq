@@ -496,6 +496,23 @@ class ScheduledTaskServiceTest extends TestCase {
 	}//end testInProgressTaskWithinTheCutIsLeftAlone()
 
 	/**
+	 * An open task without a deadline, or with one that does not parse, is never treated as due.
+	 *
+	 * @return void
+	 */
+	public function testATaskWithoutAUsableDeadlineIsLeftAlone(): void {
+		foreach (['', 'not a date'] as $deadline) {
+			$stub = $this->overdueStub(
+				task: ['id' => 'task-nd', 'status' => 'open', 'subject' => 'No date', 'deadline' => $deadline, 'assigneeUserId' => 'alice']
+			);
+
+			$this->makeService(objectService: $stub)->processScheduledTasks();
+
+			$this->assertSame(expected: [], actual: $stub->lastSaveArgs, message: 'deadline: "' . $deadline . '"');
+		}
+	}//end testATaskWithoutAUsableDeadlineIsLeftAlone()
+
+	/**
 	 * The expiry cut follows the admin setting
 	 * task_expiry.escalation_threshold_seconds.
 	 *

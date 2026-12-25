@@ -19,7 +19,10 @@ const ROOT = path.resolve(__dirname, '../..')
 const files = [
 	'src/manifest.json',
 	'src/menu-layout.simple.json',
-	...fs.readdirSync(path.join(ROOT, 'src/manifest.d')).filter((f) => f.endsWith('.json')).map((f) => `src/manifest.d/${f}`),
+	...fs
+		.readdirSync(path.join(ROOT, 'src/manifest.d'))
+		.filter((f) => f.endsWith('.json'))
+		.map((f) => `src/manifest.d/${f}`),
 ]
 
 /**
@@ -43,15 +46,23 @@ function factsWidgets(node, out = []) {
 
 describe('facts sources', () => {
 	it('never sort on a field the library reads as a token', () => {
-		const offenders = files.flatMap((file) => factsWidgets(JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')))
-			.filter((w) => String(w.content?.source?.sort?.field ?? '').startsWith('@'))
-			.map((w) => `${file}#${w.id}`))
+		const offenders = files.flatMap((file) =>
+			factsWidgets(JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')))
+				.filter((w) =>
+					String(w.content?.source?.sort?.field ?? '').startsWith('@'),
+				)
+				.map((w) => `${file}#${w.id}`),
+		)
 		expect(offenders).toEqual([])
 	})
 
 	it('reads the newest cash difference of the shift', () => {
-		const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
-		const variance = manifest.pages.find((p) => p.id === 'CashShiftDetail').config.widgets.find((w) => w.id === 'shift-variance')
+		const manifest = JSON.parse(
+			fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+		)
+		const variance = manifest.pages
+			.find((p) => p.id === 'CashShiftDetail')
+			.config.widgets.find((w) => w.id === 'shift-variance')
 		expect(variance.content.source).toEqual({
 			register: 'pipelinq',
 			schema: 'cashDiff',

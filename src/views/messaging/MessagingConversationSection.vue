@@ -744,7 +744,10 @@ export default {
 			this.fetchMessages()
 			this.fetchConversations()
 			this.fetchPreflight()
-			emit('cn:timeline:changed', { objectId: this.entityId, source: 'messaging' })
+			emit('cn:timeline:changed', {
+				objectId: this.entityId,
+				source: 'messaging',
+			})
 		},
 
 		/**

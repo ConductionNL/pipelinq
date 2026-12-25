@@ -12,10 +12,18 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (p) => '/index.php' + p }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcLoadingIcon: {}, NcNoteCard: {}, NcSelect: {}, NcTextField: {} }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcLoadingIcon: {},
+	NcNoteCard: {},
+	NcSelect: {},
+	NcTextField: {},
+}))
 vi.mock('@conduction/nextcloud-vue', () => ({ openRowTarget: vi.fn() }))
 vi.mock('../../src/store/store.js', () => ({ initializeStores: vi.fn() }))
-vi.mock('../../src/services/objectFetch.js', () => ({ fetchRegisteredObjects: vi.fn() }))
+vi.mock('../../src/services/objectFetch.js', () => ({
+	fetchRegisteredObjects: vi.fn(),
+}))
 
 let widget
 let openRowTarget
@@ -28,7 +36,8 @@ beforeAll(async () => {
 	widget = (await import('../../src/views/widgets/FindClientWidget.vue')).default
 	openRowTarget = (await import('@conduction/nextcloud-vue')).openRowTarget
 	initializeStores = (await import('../../src/store/store.js')).initializeStores
-	fetchRegisteredObjects = (await import('../../src/services/objectFetch.js')).fetchRegisteredObjects
+	fetchRegisteredObjects = (await import('../../src/services/objectFetch.js'))
+		.fetchRegisteredObjects
 }, 60000)
 
 beforeEach(() => {
@@ -61,14 +70,19 @@ function bind(state = {}) {
 describe('FindClientWidget loading', () => {
 	it('reads the registry and lists the first clients', async () => {
 		const registry = { client: { register: 'r', schema: 'client' } }
-		initializeStores.mockResolvedValue({ objectStore: { objectTypeRegistry: registry } })
+		initializeStores.mockResolvedValue({
+			objectStore: { objectTypeRegistry: registry },
+		})
 		fetchRegisteredObjects.mockResolvedValue([{ id: 'c-1' }])
 		const ctx = bind()
 		const pending = ctx.fetchData()
 		expect(ctx.loading).toBe(true)
 		await pending
 		expect(ctx.config).toBe(registry)
-		expect(fetchRegisteredObjects).toHaveBeenCalledWith(registry, { type: 'client', params: { _search: '', _limit: 20 } })
+		expect(fetchRegisteredObjects).toHaveBeenCalledWith(registry, {
+			type: 'client',
+			params: { _search: '', _limit: 20 },
+		})
 		expect(ctx.clients).toEqual([{ id: 'c-1' }])
 		expect(ctx.loading).toBe(false)
 	})
@@ -88,7 +102,10 @@ describe('FindClientWidget loading', () => {
 		expect(fetchRegisteredObjects).not.toHaveBeenCalled()
 		const failure = new Error('down')
 		fetchRegisteredObjects.mockRejectedValue(failure)
-		const configured = bind({ config: { client: {} }, clients: [{ id: 'kept' }] })
+		const configured = bind({
+			config: { client: {} },
+			clients: [{ id: 'kept' }],
+		})
 		await configured.searchClients()
 		expect(error).toHaveBeenCalledWith('FindClientWidget search error:', failure)
 		expect(configured.clients).toEqual([{ id: 'kept' }])
@@ -121,16 +138,24 @@ describe('FindClientWidget opening a client', () => {
 	it('opens the client page for the event', () => {
 		const ctx = bind()
 		const event = { type: 'click' }
-		expect(ctx.clientUrl({ id: 'c-1' })).toBe('/index.php/apps/pipelinq/clients/c-1')
+		expect(ctx.clientUrl({ id: 'c-1' })).toBe(
+			'/index.php/apps/pipelinq/clients/c-1',
+		)
 		ctx.viewClient({ id: 'c-1' }, event)
-		expect(openRowTarget).toHaveBeenCalledWith(event, '/index.php/apps/pipelinq/clients/c-1')
+		expect(openRowTarget).toHaveBeenCalledWith(
+			event,
+			'/index.php/apps/pipelinq/clients/c-1',
+		)
 	})
 
 	it('opens it on the space bar without scrolling the page', () => {
 		const ctx = bind()
 		const event = { type: 'keydown', preventDefault: vi.fn() }
 		ctx.viewClientOnSpace({ id: 'c-2' }, event)
-		expect(openRowTarget).toHaveBeenCalledWith(event, '/index.php/apps/pipelinq/clients/c-2')
+		expect(openRowTarget).toHaveBeenCalledWith(
+			event,
+			'/index.php/apps/pipelinq/clients/c-2',
+		)
 		expect(event.preventDefault).toHaveBeenCalledTimes(1)
 	})
 })
@@ -152,7 +177,13 @@ describe('FindClientWidget e-mail copy', () => {
 
 	it('logs a refused copy without feedback', async () => {
 		const failure = new Error('denied')
-		vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn(async () => { throw failure }) } })
+		vi.stubGlobal('navigator', {
+			clipboard: {
+				writeText: vi.fn(async () => {
+					throw failure
+				}),
+			},
+		})
 		const ctx = bind()
 		await ctx.copyEmail({ email: 'a@b.nl' })
 		expect(error).toHaveBeenCalledWith('Failed to copy email:', failure)
@@ -165,12 +196,24 @@ describe('FindClientWidget actions for a client', () => {
 		const ctx = bind({ actionTitle: 'old' })
 		const client = { id: 'c-1' }
 		ctx.createRequestForClient(client)
-		expect([ctx.actionClient, ctx.actionType, ctx.actionTitle]).toEqual([client, 'request', ''])
+		expect([ctx.actionClient, ctx.actionType, ctx.actionTitle]).toEqual([
+			client,
+			'request',
+			'',
+		])
 		ctx.actionTitle = 'typed'
 		ctx.createLeadForClient(client)
-		expect([ctx.actionClient, ctx.actionType, ctx.actionTitle]).toEqual([client, 'lead', ''])
+		expect([ctx.actionClient, ctx.actionType, ctx.actionTitle]).toEqual([
+			client,
+			'lead',
+			'',
+		])
 		ctx.actionTitle = 'typed'
 		ctx.cancelAction()
-		expect([ctx.actionClient, ctx.actionType, ctx.actionTitle]).toEqual([null, '', ''])
+		expect([ctx.actionClient, ctx.actionType, ctx.actionTitle]).toEqual([
+			null,
+			'',
+			'',
+		])
 	})
 })

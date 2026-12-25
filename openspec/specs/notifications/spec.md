@@ -16,12 +16,14 @@ OpenRegister can leave the actor out (Ruben, 7 October 2026). A schema without
 an owner or assignee field gets no update rule.
 
 #### Scenario: A colleague changes a client
+@e2e exclude covered by UpdateNotificationRulesTest::testMainSchemasNotifyOwnerAndAssigneeOnUpdate and testTheClientAndLeadUpdateSubjectsNameTheRecord (phpunit): the client schema has an enabled updated rule to its accountOwner field, in-app, with the English subject 'Client changed: {{name}}'; the delivery itself is OpenRegister's rule engine
 
 - GIVEN a client whose account owner is Marieke
 - WHEN Pieter changes the client's phone number
 - THEN Marieke gets the notification "Client changed: <name>"
 
 #### Scenario: A lead is reassigned
+@e2e exclude covered by UpdateNotificationRulesTest::testMainSchemasNotifyOwnerAndAssigneeOnUpdate and testTheClientAndLeadUpdateSubjectsNameTheRecord (phpunit): the lead schema has an enabled updated rule to its assignee field, in-app, with the English subject 'Lead changed: {{title}}'; the delivery itself is OpenRegister's rule engine
 
 - GIVEN a lead
 - WHEN its assignee is set to Joris and the lead is saved
@@ -43,13 +45,12 @@ leadWon, newEnquiry, newTicket) MUST be a group this step creates.
 - **AND** it MUST have no members added by pipelinq
 
 #### Scenario: An instance that already has the group
-@e2e exclude Asserted in tests/Unit/Repair/CreateSalesGroupTest.php.
 - **GIVEN** an instance whose group `sales` exists, with members
 - **WHEN** pipelinq is upgraded
 - **THEN** the group, its display name and its members MUST stay as they were
 
 #### Scenario: A rule addresses a group nobody creates
-@e2e exclude Asserted in tests/Unit/Repair/CreateSalesGroupTest.php on the merged register.
+@e2e exclude covered by CreateSalesGroupTest::testEveryAddressedGroupIsCreated (phpunit): it reads every x-openregister-notifications rule in the register files and fails for any recipient group the repair step does not create.
 - **GIVEN** a developer adds a notification rule addressed to another group
 - **WHEN** the unit tests run
 - **THEN** they MUST fail until that group is created too
@@ -60,7 +61,6 @@ CnAppRoot declares the `notificationLabels` prop, so the labels REQ-RAF-070
 asks for reach the notification preferences.
 
 #### Scenario: A user opens their notification preferences
-@e2e exclude Checked live on a local instance for this change; the label lookup itself is the library's notificationRuleLabel, tested in nextcloud-vue.
 - **GIVEN** pipelinq runs @conduction/nextcloud-vue 2.73.1
 - **WHEN** a user opens Notifications in the user settings
 - **THEN** they MUST read "A new lead comes in"
@@ -73,7 +73,6 @@ target is the object's detail page.
 
 #### Scenario: Open a changed client
 
-@e2e exclude Asserted on the merged register in tests/Unit/Settings/ReviewRound3RegisterTest.php; OpenRegister resolves the target to pipelinq's deep link, checked live.
 - GIVEN a client whose owner is told about a change
 - WHEN the owner opens the notification's "Open" action
 - THEN pipelinq SHALL show the client's detail page
@@ -85,14 +84,13 @@ label MUST have an en and an nl catalogue entry. The notification preferences
 in the user settings MUST show that label, never the rule key.
 
 #### Scenario: A user reads their notification preferences
-@e2e exclude Asserted in tests/vitest/notificationLabels.spec.js on the merged register; rendering the label is the library's CnNotificationPreferences (nextcloud-vue change notification-rule-labels-and-runtime-version).
 - **GIVEN** pipelinq declares the rules `newLead` on lead and `clientUpdated` on client
 - **WHEN** a user opens Notifications in the user settings
 - **THEN** they MUST read "A new lead comes in" and "A client I own changes"
 - **AND** never `newLead` or `clientUpdated`
 
 #### Scenario: A rule added later
-@e2e exclude Asserted in tests/vitest/notificationLabels.spec.js: a rule without a label fails the spec.
+@e2e exclude covered by tests/vitest/notificationLabels.spec.js 'labels every rule the register declares, and no rule it does not' and 'has an English and a Dutch entry for every label, and never the key' (vitest): a rule in the register without a label, or a label without an en and a distinct nl entry, fails the suite
 - **GIVEN** a developer adds a notification rule to the register
 - **WHEN** the unit tests run
 - **THEN** they MUST fail until the rule has a label with en and nl entries

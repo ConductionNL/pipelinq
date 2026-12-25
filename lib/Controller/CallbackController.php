@@ -265,8 +265,7 @@ class CallbackController extends Controller {
 			return $user;
 		}
 
-		$assignee = $this->request->getParam('assignee', '');
-		$assigneeType = $this->request->getParam('assigneeType', '');
+		[$assignee, $assigneeType] = (new ReassignmentRequest(request: $this->request))->assignee();
 
 		$refusal = $this->reassignRefusal(assignee: $assignee, assigneeType: $assigneeType) ?? $this->nonAdminRefusal(user: $user);
 		if ($refusal !== null) {

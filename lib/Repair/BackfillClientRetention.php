@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Repair;
 
-use OCA\Pipelinq\Kernel\Contracts\RetentionMetadataBackfillServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RetentionBackfillServiceInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 
@@ -53,10 +53,10 @@ class BackfillClientRetention implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param RetentionMetadataBackfillServiceInterface $service Does the work.
+	 * @param RetentionBackfillServiceInterface $service Does the work.
 	 */
 	public function __construct(
-		private readonly RetentionMetadataBackfillServiceInterface $service,
+		private readonly RetentionBackfillServiceInterface $service,
 	) {
 	}//end __construct()
 

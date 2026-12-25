@@ -13,7 +13,6 @@ answers to SHALL stay visible as it is.
 
 #### Scenario: A task assigned to a user
 
-@e2e exclude Asserted in tests/vitest/userDisplayName.spec.js: the formatter, and every user field of every manifest column and data widget wired to it.
 - GIVEN a task whose assignee is the user `cluade` with display name "claude"
 - WHEN the user opens the task list or the task page
 - THEN the assignee SHALL read "claude"

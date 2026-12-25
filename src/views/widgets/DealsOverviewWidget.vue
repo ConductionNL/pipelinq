@@ -1,35 +1,23 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. -->
 <template>
-	<CnDataTable
+	<LeadListTable
 		:rows="items"
-		:columns="columns"
 		:loading="loading"
-		hideHeader
-		borderless
-		:emptyText="t('pipelinq', 'No leads found')"
-		@rowClick="onShow">
-		<template #footer>
-			<a class="cn-data-table__view-all" :href="leadsUrl">
-				{{ t('pipelinq', 'View all') }} →
-			</a>
-		</template>
-	</CnDataTable>
+		:emptyText="t('pipelinq', 'No leads found')" />
 </template>
 
 <script>
-import { CnDataTable } from '@conduction/nextcloud-vue'
-import { generateUrl } from '@nextcloud/router'
+import LeadListTable from './LeadListTable.vue'
 import { formatMoney } from '../../services/localeUtils.js'
 import { fetchRegisteredObjects } from '../../services/objectFetch.js'
 import { toText } from '../../utils/widgetText.js'
-import { navigateTo } from './listTable.js'
 import listWidgetMixin from './listWidgetMixin.js'
 
 export default {
 	name: 'DealsOverviewWidget',
 	components: {
-		CnDataTable,
+		LeadListTable,
 	},
 
 	mixins: [listWidgetMixin],
@@ -38,7 +26,6 @@ export default {
 		return {
 			leads: [],
 			clients: [],
-			leadsUrl: generateUrl('/apps/pipelinq/leads'),
 		}
 	},
 
@@ -64,7 +51,9 @@ export default {
 				const clientName = client
 					? toText(client.name) || toText(client.title)
 					: ''
-				const value = lead.value ? formatMoney(lead.value, lead.currency || undefined) : ''
+				const value = lead.value
+					? formatMoney(lead.value, lead.currency || undefined)
+					: ''
 				const subParts = [clientName, value, toText(lead.stage)].filter(
 					Boolean,
 				)
@@ -79,17 +68,6 @@ export default {
 	},
 
 	methods: {
-		/**
-		 * Navigate to the clicked lead.
-		 *
-		 * @param {object} item The clicked row (a shaped lead item).
-		 * @param {MouseEvent} [event] The row click.
-		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-widgets-ui/tasks.md#task-32
-		 */
-		onShow(item, event) {
-			navigateTo(generateUrl('/apps/pipelinq/leads/' + item.id), event)
-		},
-
 		/**
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-widgets-ui/tasks.md#task-29
 		 */
@@ -114,7 +92,6 @@ export default {
 				}
 			})
 		},
-
 	},
 }
 </script>

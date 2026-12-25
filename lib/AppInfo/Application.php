@@ -36,6 +36,7 @@ use OCA\Pipelinq\Lifecycle\LifecycleRegistrar;
 use OCA\Pipelinq\Listener\ListenerRegistrar;
 use OCA\Pipelinq\Mcp\PipelinqScannableServices;
 use OCA\Pipelinq\Middleware\ApiContractMiddleware;
+use OCA\Pipelinq\Middleware\ParameterRangeMiddleware;
 use OCA\Pipelinq\Notification\NotificationRegistrar;
 use OCA\Pipelinq\Portal\PortalRegistrar;
 use OCA\Pipelinq\Service\ServiceRegistrar;
@@ -91,10 +92,27 @@ class Application extends App implements IBootstrap {
 	 *  avoid.
 	 */
 	public function register(IRegistrationContext $context): void {
+		$this->registerContractsAndBindings(context: $context);
+		$this->registerOpenRegisterHost(context: $context);
+		$this->registerFlowAndSharing(context: $context);
+		$this->registerComponents(context: $context);
+	}//end register()
+
+	/**
+	 * The API middleware and the OpenRegister interface aliases (ADR-084).
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 */
+	private function registerContractsAndBindings(IRegistrationContext $context): void {
 		// The API contract (version header, deprecation of unversioned paths,
 		// problem details). Registered first: Nextcloud runs afterController in
 		// reverse order, so it sees the final response of every other middleware.
 		$context->registerMiddleware(class: ApiContractMiddleware::class);
+		// Nextcloud range-checks every int parameter named `limit` (1..500) before
+		// the controller runs; out of range is a 400, not a bare 500 page.
+		$context->registerMiddleware(class: ParameterRangeMiddleware::class);
 
 		// ADR-084: services type-hint OpenRegister's PUBLISHED interface, never its
 		// concrete class, so this app's unit tests can mock a type they are able to
@@ -130,7 +148,19 @@ class Application extends App implements IBootstrap {
 			RegisterSlugResolverInterface::class,
 			'OCA\OpenRegister\Service\RegisterSlugResolver'
 		);
+	}//end registerContractsAndBindings()
 
+	/**
+	 * The OpenRegister autoloader prefix, AppHost, notifications, setup checks and listeners.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) OpenRegisterAutoloader::register() is static: it runs at the
+	 *  composition root, before any container exists to resolve an instance from.
+	 */
+	private function registerOpenRegisterHost(IRegistrationContext $context): void {
 		// LOAD-ORDER HAZARD: OC_App::getEnabledApps() sort()s the app list and
 		// Coordinator::registerApps() registers each app's autoloader then calls
 		// register() one app at a time, so an app's register() runs before the
@@ -155,7 +185,16 @@ class Application extends App implements IBootstrap {
 		$context->registerSetupCheck(\OCA\Pipelinq\SetupCheck\BackgroundServiceAccountCheck::class);
 
 		(new ListenerRegistrar())->register(context: $context);
+	}//end registerOpenRegisterHost()
 
+	/**
+	 * The flow-node and link-share listeners, the dashboard and the MCP opt-in.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 */
+	private function registerFlowAndSharing(IRegistrationContext $context): void {
 		// Marketing: contribute the competitor-watch step to OpenRegister's
 		// flow catalogue (ADR-065, ADR-094). The engine owns the schedule and
 		// pipelinq owns the step, which is the only way a scheduled watch can
@@ -166,6 +205,14 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(
 			event: \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent::class,
 			listener: PipelinqFlowNodeListener::class
+		);
+
+		// The keepiq "Deel via link met een klant" dialog asks which contact
+		// persons match a search; named by string, so with keepiq absent the
+		// event is never dispatched (link-share-contacts).
+		$context->registerEventListener(
+			event: \OCA\Pipelinq\Listener\LinkShareContactsListener::EVENT,
+			listener: \OCA\Pipelinq\Listener\LinkShareContactsListener::class
 		);
 
 		(new DashboardRegistrar())->register(context: $context);
@@ -186,14 +233,23 @@ class Application extends App implements IBootstrap {
 			'OCA\\OpenRegister\\Mcp\\IMcpScannableServices::pipelinq',
 			PipelinqScannableServices::class
 		);
+	}//end registerFlowAndSharing()
 
+	/**
+	 * The component registrars.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 */
+	private function registerComponents(IRegistrationContext $context): void {
 		(new ServiceRegistrar())->register(context: $context);
 		(new LifecycleRegistrar())->register(context: $context);
 		(new AdapterRegistrar())->register(context: $context);
 		(new PortalRegistrar())->register(context: $context);
 		(new IntegrationRegistrar())->register(context: $context);
 		(new JobRegistrar())->register(context: $context);
-	}//end register()
+	}//end registerComponents()
 
 	/**
 	 * Wire the OpenRegister AppHost engine (ADR-040), scoped to the parity-safe
@@ -294,6 +350,19 @@ class Application extends App implements IBootstrap {
 			return;
 		}
 
+		$this->provideInitialStates(context: $context);
+
+		$this->bootNonPageSurfaces(server: $server);
+	}//end boot()
+
+	/**
+	 * Provide the SPA's initial state: features roadmap, dependency statuses and config.
+	 *
+	 * @param IBootContext $context The boot context.
+	 *
+	 * @return void
+	 */
+	private function provideInitialStates(IBootContext $context): void {
 		try {
 			$initialState = $this->getContainer()->get(IInitialState::class);
 			$roadmap = $this->getContainer()->get(RoadmapFeatureCatalogInterface::class);
@@ -321,8 +390,7 @@ class Application extends App implements IBootstrap {
 			// Initial state unavailable — Features tab will fall back to [].
 		}//end try
 
-		$this->bootNonPageSurfaces(server: $server);
-	}//end boot()
+	}//end provideInitialStates()
 
 	/**
 	 * Whether this request will render a page that can read initial state.

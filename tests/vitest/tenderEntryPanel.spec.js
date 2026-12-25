@@ -16,7 +16,9 @@ const axiosGet = vi.hoisted(() => vi.fn())
 const axiosDelete = vi.hoisted(() => vi.fn())
 const showError = vi.hoisted(() => vi.fn())
 const showSuccess = vi.hoisted(() => vi.fn())
-vi.mock('@nextcloud/axios', () => ({ default: { get: axiosGet, delete: axiosDelete } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: axiosGet, delete: axiosDelete },
+}))
 vi.mock('@nextcloud/dialogs', () => ({ showError, showSuccess }))
 vi.mock('@nextcloud/router', () => ({
 	generateUrl: (path, params = {}) =>
@@ -89,7 +91,12 @@ beforeEach(() => {
 describe('TenderEntryPanel', () => {
 	it('may be edited until the transaction is settled or refunded', async () => {
 		serve({ [TENDERS_URL]: { results: [] }, [TYPES_URL]: { results: [] } })
-		for (const [status, editable] of [['draft', true], ['open', true], ['settled', false], ['refunded', false]]) {
+		for (const [status, editable] of [
+			['draft', true],
+			['open', true],
+			['settled', false],
+			['refunded', false],
+		]) {
 			const wrapper = await mountPanel({ transactionStatus: status })
 			expect(wrapper.vm.canEdit).toBe(editable)
 		}
@@ -97,7 +104,15 @@ describe('TenderEntryPanel', () => {
 
 	it('reads an under-, over- or balanced payment from the server validation', async () => {
 		serve({
-			[TENDERS_URL]: { results: [], validation: { tenderSum: 5, transactionTotal: 12, variance: 7, balanced: false } },
+			[TENDERS_URL]: {
+				results: [],
+				validation: {
+					tenderSum: 5,
+					transactionTotal: 12,
+					variance: 7,
+					balanced: false,
+				},
+			},
 			[TYPES_URL]: { results: [] },
 		})
 		const wrapper = await mountPanel()
@@ -118,10 +133,19 @@ describe('TenderEntryPanel', () => {
 	it('offers only active tender types', async () => {
 		serve({
 			[TENDERS_URL]: { results: [] },
-			[TYPES_URL]: { results: [{ id: 'a', name: 'Cash' }, { id: 'b', name: 'Old', isActive: false }, { id: 'c', name: 'Pin', isActive: true }] },
+			[TYPES_URL]: {
+				results: [
+					{ id: 'a', name: 'Cash' },
+					{ id: 'b', name: 'Old', isActive: false },
+					{ id: 'c', name: 'Pin', isActive: true },
+				],
+			},
 		})
 		const wrapper = await mountPanel()
-		expect(wrapper.vm.activeTenderTypes.map((type) => type.id)).toEqual(['a', 'c'])
+		expect(wrapper.vm.activeTenderTypes.map((type) => type.id)).toEqual([
+			'a',
+			'c',
+		])
 	})
 
 	it('names a listed type, looks up an unlisted one once, and reads Unknown when that fails', async () => {
@@ -140,18 +164,28 @@ describe('TenderEntryPanel', () => {
 			'/apps/pipelinq/api/pos/tender-types/gone': new Error('404'),
 		})
 		const wrapper = await mountPanel()
-		const label = (id) => wrapper.vm.tenderTypeLabel(wrapper.vm.tenders.find((tender) => tender.id === id))
+		const label = (id) =>
+			wrapper.vm.tenderTypeLabel(
+				wrapper.vm.tenders.find((tender) => tender.id === id),
+			)
 
 		expect(label('t1')).toBe('CASH')
 		expect(label('t2')).toBe('GIFT')
 		expect(label('t4')).toBe('Unknown')
 		expect(label('t5')).toBe('Unknown')
-		expect(axiosGet.mock.calls.filter(([url]) => url.endsWith('/gift'))).toHaveLength(1)
+		expect(
+			axiosGet.mock.calls.filter(([url]) => url.endsWith('/gift')),
+		).toHaveLength(1)
 		expect(wrapper.vm.unlistedTypeLabel('pending')).toBe('…')
 	})
 
 	it('shows the server error, or a default, when the tenders cannot be loaded', async () => {
-		serve({ [TENDERS_URL]: Object.assign(new Error('x'), { response: { data: { error: 'Transaction locked' } } }), [TYPES_URL]: new Error('down') })
+		serve({
+			[TENDERS_URL]: Object.assign(new Error('x'), {
+				response: { data: { error: 'Transaction locked' } },
+			}),
+			[TYPES_URL]: new Error('down'),
+		})
 		const wrapper = await mountPanel()
 		expect(wrapper.vm.errorMessage).toBe('Transaction locked')
 		expect(wrapper.vm.loading).toBe(false)
@@ -175,10 +209,18 @@ describe('TenderEntryPanel', () => {
 	})
 
 	it('closes the dialog, reloads and reports a change once a tender is added', async () => {
-		serve({ [TENDERS_URL]: { results: [] }, [TYPES_URL]: { results: [{ id: 'cash', name: 'Cash' }] } })
+		serve({
+			[TENDERS_URL]: { results: [] },
+			[TYPES_URL]: { results: [{ id: 'cash', name: 'Cash' }] },
+		})
 		const wrapper = await mountPanel()
 		wrapper.vm.showAdd = true
-		serve({ [TENDERS_URL]: { results: [{ id: 't1', tenderType: 'cash', amount: 5 }] }, [TYPES_URL]: { results: [] } })
+		serve({
+			[TENDERS_URL]: {
+				results: [{ id: 't1', tenderType: 'cash', amount: 5 }],
+			},
+			[TYPES_URL]: { results: [] },
+		})
 
 		await wrapper.vm.onTenderAdded()
 
@@ -188,7 +230,10 @@ describe('TenderEntryPanel', () => {
 	})
 
 	it('removes a confirmed tender, reloads and reports a change', async () => {
-		serve({ [TENDERS_URL]: { results: [{ id: 't1', tenderType: 'cash' }] }, [TYPES_URL]: { results: [] } })
+		serve({
+			[TENDERS_URL]: { results: [{ id: 't1', tenderType: 'cash' }] },
+			[TYPES_URL]: { results: [] },
+		})
 		const wrapper = await mountPanel()
 		axiosDelete.mockResolvedValue({})
 
@@ -197,7 +242,9 @@ describe('TenderEntryPanel', () => {
 		wrapper.vm.removeTender({ id: 't1' })
 		await wrapper.vm.performRemoveTender()
 
-		expect(axiosDelete).toHaveBeenCalledWith('/apps/pipelinq/api/pos-transactions/tx-1/tenders/t1')
+		expect(axiosDelete).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/pos-transactions/tx-1/tenders/t1',
+		)
 		expect(showSuccess).toHaveBeenCalledWith('Tender removed')
 		expect(wrapper.vm.pendingRemoveTender).toBeNull()
 		expect(wrapper.emitted('changed')).toHaveLength(1)
@@ -206,7 +253,11 @@ describe('TenderEntryPanel', () => {
 	it('reports a failed removal and does not report a change', async () => {
 		serve({ [TENDERS_URL]: { results: [] }, [TYPES_URL]: { results: [] } })
 		const wrapper = await mountPanel()
-		axiosDelete.mockRejectedValue(Object.assign(new Error('x'), { response: { data: { error: 'Settled' } } }))
+		axiosDelete.mockRejectedValue(
+			Object.assign(new Error('x'), {
+				response: { data: { error: 'Settled' } },
+			}),
+		)
 
 		wrapper.vm.removeTender({ id: 't1' })
 		await wrapper.vm.performRemoveTender()

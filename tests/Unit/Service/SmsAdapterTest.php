@@ -964,6 +964,29 @@ class SmsAdapterTest extends TestCase {
 	}//end testSendReusesTheOpenConversation()
 
 	/**
+	 * A contact moment that cannot be written does not change a send that went out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/outbound-messaging/spec.md#scenario-audit-failure-never-blocks-the-send
+	 */
+	public function testASendStaysSentWhenItsContactMomentCannotBeWritten(): void {
+		$this->consentService->method('canSend')->willReturn(true);
+		$this->budgetService->method('canSend')->willReturn(true);
+		$this->providerRepo->method('listActive')->willReturn([['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'twilio', 'priority' => 1]]);
+		$this->providerFactory->method('create')->willReturn($this->buildClient('twilio', 'success', 'sid-1'));
+		$this->contactmoments->expects($this->once())
+			->method('recordOutboundMessage')
+			->with($this->identicalTo('sms'))
+			->willReturn(null);
+
+		$result = $this->adapter->send(['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'], 'Hello');
+
+		$this->assertSame('sent', $result['status']);
+		$this->assertNotSame('', $result['messageId']);
+	}//end testASendStaysSentWhenItsContactMomentCannotBeWritten()
+
+	/**
 	 * Without OpenRegister a send still goes out; the message has no conversation.
 	 *
 	 * @return void
@@ -1048,4 +1071,31 @@ class SmsAdapterTest extends TestCase {
 		$this->assertSame('received', $absent['status']);
 		$this->assertTrue($absent['unknownSender']);
 	}//end testInboundContactLookupFailuresLeaveTheSenderUnknown()
+
+	/**
+	 * Scenario "A hard-stop budget is reached": a provider whose hard-stop
+	 * budget is spent refuses the send with the budget outcome, and the
+	 * provider client is never built or called.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/outbound-messaging/spec.md
+	 */
+	public function testAnExhaustedHardStopBudgetRefusesTheSendWithoutCallingTheProvider(): void {
+		$provider = ['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'messagebird', 'priority' => 1];
+
+		$this->providerRepo->method('findByVendor')->with('sms', 'messagebird')->willReturn($provider);
+		$this->consentService->method('canSend')->willReturn(true);
+		$this->budgetService->expects($this->once())->method('canSend')->willReturn(false);
+		$this->providerFactory->expects($this->never())->method('create');
+
+		$result = $this->adapter->send(
+			['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'],
+			'Hello',
+			'messagebird',
+		);
+
+		$this->assertSame(SmsAdapter::STATUS_BUDGET_EXCEEDED, $result['status']);
+		$this->assertSame('prov-1', $result['providerId']);
+	}//end testAnExhaustedHardStopBudgetRefusesTheSendWithoutCallingTheProvider()
 }//end class

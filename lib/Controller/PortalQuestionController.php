@@ -37,6 +37,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Controller\Support\VerifiesPortalAssertion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\DossierQuestionServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
@@ -59,6 +60,7 @@ use RuntimeException;
  * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-005
  */
 class PortalQuestionController extends Controller {
+	use VerifiesPortalAssertion;
 	/**
 	 * The portal audiences that may ask and reply (C4: citizen AND client).
 	 *
@@ -219,14 +221,9 @@ class PortalQuestionController extends Controller {
 	 * @return string|JSONResponse
 	 */
 	private function subjectRef(): string|JSONResponse {
-		$claims = $this->verifier->verify((string)$this->request->getHeader(PortalAssertionVerifierInterface::HEADER));
-		if ($claims === null) {
-			$this->registerRejected();
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if (in_array((string)($claims['audience'] ?? ''), self::AUDIENCES, true) === false) {
-			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		$claims = $this->requirePortalClaims();
+		if ($claims instanceof JSONResponse) {
+			return $claims;
 		}
 
 		return (string)$claims['sub'];

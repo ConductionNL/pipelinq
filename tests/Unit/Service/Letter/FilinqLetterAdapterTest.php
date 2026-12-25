@@ -592,6 +592,37 @@ class FilinqLetterAdapterTest extends TestCase
 
 
     /**
+     * A field filinq could not fill is passed on as unfilled, labelled by its path, and an incomplete preview says so.
+     *
+     * @return void
+     */
+    public function testPreviewKeepsAnUnfilledFieldAndSaysWhenItIsIncomplete(): void
+    {
+        $adapter = $this->adapter(
+            templates: $this->templates(rows: []),
+            documents: $this->documents(
+                result: [
+                    'html'     => '<p></p>',
+                    'warnings' => ['Geen adres', 42],
+                    'fields'   => [['path' => 'adres.straat']],
+                    'complete' => false,
+                ]
+            )
+        );
+
+        $preview = $adapter->preview(templateId: 'tpl-1', dataRefs: []);
+
+        $this->assertSame(
+            expected: [['label' => 'adres.straat', 'value' => '', 'source' => '', 'filled' => false]],
+            actual: $preview['fields']
+        );
+        $this->assertFalse(condition: $preview['complete']);
+        $this->assertSame(expected: ['Geen adres', '42'], actual: $preview['warnings']);
+
+    }//end testPreviewKeepsAnUnfilledFieldAndSaysWhenItIsIncomplete()
+
+
+    /**
      * A filinq without the merge preview is named, not faked.
      *
      * @return void

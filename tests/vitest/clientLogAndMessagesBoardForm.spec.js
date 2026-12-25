@@ -23,15 +23,21 @@ describe('the client page log form and messages card in the board look', () => {
 		expect(quickLog).toContain(':class="{ \'cn-board-form\': inline }"')
 	})
 
-	it('draws the log form\'s own labels 14/600 in the main ink, 6px above the field', () => {
-		expect(styleOf(quickLog)).toMatch(/\.cn-look-board \.cn-board-form \.form-group label \{[^}]*margin-bottom: 6px;[^}]*color: var\(--color-main-text\);[^}]*font-size: 14px;[^}]*font-weight: 600;/)
+	it("draws the log form's own labels 14/600 in the main ink, 6px above the field", () => {
+		expect(styleOf(quickLog)).toMatch(
+			/\.cn-look-board \.cn-board-form \.form-group label \{[^}]*margin-bottom: 6px;[^}]*color: var\(--color-main-text\);[^}]*font-size: 14px;[^}]*font-weight: 600;/,
+		)
 	})
 
 	it('opts the messages card into the board form fields', () => {
-		expect(messages).toContain('<section class="messaging-conversation cn-board-form">')
+		expect(messages).toContain(
+			'<section class="messaging-conversation cn-board-form">',
+		)
 	})
 
 	it('draws the Berichten title as a 17/700 card title', () => {
-		expect(styleOf(messages)).toMatch(/\.cn-look-board \.messaging-conversation h3 \{[^}]*font-size: 17px;[^}]*font-weight: 700;[^}]*line-height: normal;/)
+		expect(styleOf(messages)).toMatch(
+			/\.cn-look-board \.messaging-conversation h3 \{[^}]*font-size: 17px;[^}]*font-weight: 700;[^}]*line-height: normal;/,
+		)
 	})
 })

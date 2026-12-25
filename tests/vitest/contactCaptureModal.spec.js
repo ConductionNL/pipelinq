@@ -32,13 +32,24 @@ function stub(name) {
 	return {
 		name,
 		inheritAttrs: false,
-		props: ['modelValue', 'options', 'label', 'inputLabel', 'disabled', 'helperText', 'variant', 'type', 'name'],
+		props: [
+			'modelValue',
+			'options',
+			'label',
+			'inputLabel',
+			'disabled',
+			'helperText',
+			'variant',
+			'type',
+			'name',
+		],
 		emits: ['update:modelValue', 'click', 'closing'],
 		render() {
-			return h('div', { 'data-stub': name, 'data-testid': this.$attrs['data-testid'] }, [
-				this.$slots.default?.(),
-				this.$slots.actions?.(),
-			])
+			return h(
+				'div',
+				{ 'data-stub': name, 'data-testid': this.$attrs['data-testid'] },
+				[this.$slots.default?.(), this.$slots.actions?.()],
+			)
 		},
 	}
 }
@@ -62,12 +73,16 @@ vi.mock('@nextcloud/vue', () => ({
  * @return {string} The text.
  */
 function t(app, text, vars = {}) {
-	return text.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match))
+	return text.replace(/\{(\w+)\}/g, (match, key) =>
+		key in vars ? String(vars[key]) : match,
+	)
 }
 globalThis.t = t
 
-const { default: ContactCaptureModal } = await import('../../src/modals/ContactCaptureModal.vue')
-const { createValues, captureForm } = await import('../../src/utils/contactCapture.js')
+const { default: ContactCaptureModal } =
+	await import('../../src/modals/ContactCaptureModal.vue')
+const { createValues, captureForm } =
+	await import('../../src/utils/contactCapture.js')
 const { prefilledClientFields } = await import('../../src/utils/clientFormFields.js')
 
 const SIGNATURE = 'Anna de Vries\nAccountmanager\nanna@voorbeeld.nl\nM 06 12345678'
@@ -104,8 +119,13 @@ async function mountModal(props = {}, photo = false) {
  * @return {Promise<void>}
  */
 async function pasteAndRead(wrapper) {
-	await wrapper.findComponent({ name: 'NcTextArea' }).vm.$emit('update:modelValue', SIGNATURE)
-	await wrapper.findAllComponents({ name: 'NcButton' }).find((b) => b.attributes('data-testid') === 'contact-capture-read').vm.$emit('click')
+	await wrapper
+		.findComponent({ name: 'NcTextArea' })
+		.vm.$emit('update:modelValue', SIGNATURE)
+	await wrapper
+		.findAllComponents({ name: 'NcButton' })
+		.find((b) => b.attributes('data-testid') === 'contact-capture-read')
+		.vm.$emit('click')
 	await flushPromises()
 }
 
@@ -117,7 +137,9 @@ async function pasteAndRead(wrapper) {
  * @return {object} The NcTextField stub.
  */
 function field(wrapper, key) {
-	return wrapper.findAllComponents({ name: 'NcTextField' }).find((f) => f.attributes('data-testid') === `contact-capture-field-${key}`)
+	return wrapper
+		.findAllComponents({ name: 'NcTextField' })
+		.find((f) => f.attributes('data-testid') === `contact-capture-field-${key}`)
 }
 
 describe('Paste or scan', () => {
@@ -138,14 +160,19 @@ describe('Paste or scan', () => {
 		expect(field(wrapper, 'email').props('modelValue')).toBe('anna@voorbeeld.nl')
 		expect(field(wrapper, 'phone').props('modelValue')).toBe('+31612345678')
 		const lines = wrapper.findAll('[data-testid="contact-capture-line"]')
-		expect(lines.map((line) => line.find('.contact-capture__line-text').text())).toEqual(['Anna de Vries', 'Accountmanager'])
+		expect(
+			lines.map((line) => line.find('.contact-capture__line-text').text()),
+		).toEqual(['Anna de Vries', 'Accountmanager'])
 		const pickers = wrapper.findAllComponents({ name: 'NcSelect' })
 		expect(pickers[1].props('inputLabel')).toBe('Field for Accountmanager')
 	})
 
 	it('maps an unassigned line to job title, and Use these fields opens the contact create dialog prefilled', async () => {
 		api.parseText.mockResolvedValue(PROPOSAL)
-		const { wrapper, open } = await mountModal({ schema: 'contact', createModal: 'ContactCreateDialog' })
+		const { wrapper, open } = await mountModal({
+			schema: 'contact',
+			createModal: 'ContactCreateDialog',
+		})
 		await pasteAndRead(wrapper)
 
 		const pickers = wrapper.findAllComponents({ name: 'NcSelect' })
@@ -155,10 +182,18 @@ describe('Paste or scan', () => {
 		expect(field(wrapper, 'jobTitle').props('modelValue')).toBe('Accountmanager')
 		expect(field(wrapper, 'name').props('modelValue')).toBe('Anna de Vries')
 
-		await wrapper.findAllComponents({ name: 'NcButton' }).find((b) => b.attributes('data-testid') === 'contact-capture-use').vm.$emit('click')
+		await wrapper
+			.findAllComponents({ name: 'NcButton' })
+			.find((b) => b.attributes('data-testid') === 'contact-capture-use')
+			.vm.$emit('click')
 
 		expect(open).toHaveBeenCalledWith('ContactCreateDialog', {
-			values: { name: 'Anna de Vries', role: 'Accountmanager', email: 'anna@voorbeeld.nl', phone: '+31612345678' },
+			values: {
+				name: 'Anna de Vries',
+				role: 'Accountmanager',
+				email: 'anna@voorbeeld.nl',
+				phone: '+31612345678',
+			},
 		})
 		// Opening the create dialog replaces this one; a close would shut the new one.
 		expect(wrapper.emitted('close')).toBeUndefined()
@@ -173,7 +208,9 @@ describe('Paste or scan', () => {
 		await picker.vm.$emit('update:modelValue', 'jobTitle')
 		await picker.vm.$emit('update:modelValue', 'organisation')
 		expect(field(wrapper, 'jobTitle').props('modelValue')).toBe('')
-		expect(field(wrapper, 'organisation').props('modelValue')).toBe('Accountmanager')
+		expect(field(wrapper, 'organisation').props('modelValue')).toBe(
+			'Accountmanager',
+		)
 
 		await picker.vm.$emit('update:modelValue', null)
 		expect(field(wrapper, 'organisation').props('modelValue')).toBe('')
@@ -182,8 +219,12 @@ describe('Paste or scan', () => {
 	it('hides the photo input and says why when photos cannot be read', async () => {
 		const { wrapper } = await mountModal({}, false)
 
-		expect(wrapper.find('[data-testid="contact-capture-photo"]').exists()).toBe(false)
-		expect(wrapper.find('[data-testid="contact-capture-no-photo"]').text()).toContain('Photos cannot be read on this server')
+		expect(wrapper.find('[data-testid="contact-capture-photo"]').exists()).toBe(
+			false,
+		)
+		expect(
+			wrapper.find('[data-testid="contact-capture-no-photo"]').text(),
+		).toContain('Photos cannot be read on this server')
 		expect(wrapper.findComponent({ name: 'NcTextArea' }).exists()).toBe(true)
 	})
 
@@ -194,14 +235,18 @@ describe('Paste or scan', () => {
 		const input = wrapper.find('[data-testid="contact-capture-photo"]')
 		expect(input.attributes('capture')).toBe('environment')
 		expect(input.attributes('accept')).toBe('image/*')
-		expect(wrapper.find(`label[for="${input.attributes('id')}"]`).text()).toBe('Photo of a business card')
+		expect(wrapper.find(`label[for="${input.attributes('id')}"]`).text()).toBe(
+			'Photo of a business card',
+		)
 
 		const photo = new File(['x'], 'card.jpg', { type: 'image/jpeg' })
 		await wrapper.vm.onPhoto({ target: { files: [photo], value: 'card.jpg' } })
 		await flushPromises()
 
 		expect(api.parsePhoto).toHaveBeenCalledWith(photo)
-		expect(wrapper.findComponent({ name: 'NcTextArea' }).props('modelValue')).toBe('Recognised text')
+		expect(
+			wrapper.findComponent({ name: 'NcTextArea' }).props('modelValue'),
+		).toBe('Recognised text')
 		expect(field(wrapper, 'email').props('modelValue')).toBe('anna@voorbeeld.nl')
 	})
 
@@ -210,25 +255,36 @@ describe('Paste or scan', () => {
 
 		await wrapper.vm.onPhoto({ target: { files: [{ size: 5000 }], value: 'x' } })
 		expect(api.parsePhoto).not.toHaveBeenCalled()
-		expect(wrapper.find('[data-testid="contact-capture-error"]').text()).toContain('The photo is too large')
+		expect(
+			wrapper.find('[data-testid="contact-capture-error"]').text(),
+		).toContain('The photo is too large')
 
 		api.parsePhoto.mockRejectedValue({ response: { status: 409 } })
 		await wrapper.vm.onPhoto({ target: { files: [{ size: 10 }], value: 'x' } })
 		await flushPromises()
-		expect(wrapper.find('[data-testid="contact-capture-error"]').text()).toBe('Photos cannot be read on this server. Paste the text instead.')
-		expect(wrapper.find('[data-testid="contact-capture-photo"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="contact-capture-error"]').text()).toBe(
+			'Photos cannot be read on this server. Paste the text instead.',
+		)
+		expect(wrapper.find('[data-testid="contact-capture-photo"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('emits the values when there is no app-root opener', async () => {
 		api.parseText.mockResolvedValue(PROPOSAL)
 		api.captureStatus.mockResolvedValue({ photo: false, maxPhotoBytes: 0 })
-		const wrapper = mount(ContactCaptureModal, { props: { schema: 'client' }, global: { mocks: { t } } })
+		const wrapper = mount(ContactCaptureModal, {
+			props: { schema: 'client' },
+			global: { mocks: { t } },
+		})
 		await flushPromises()
 		await pasteAndRead(wrapper)
 
 		wrapper.vm.useFields()
 
-		expect(wrapper.emitted('useFields')).toEqual([[{ type: 'person', email: 'anna@voorbeeld.nl', phone: '+31612345678' }]])
+		expect(wrapper.emitted('useFields')).toEqual([
+			[{ type: 'person', email: 'anna@voorbeeld.nl', phone: '+31612345678' }],
+		])
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
 })
@@ -257,15 +313,61 @@ describe('the create-form values of a proposal', () => {
 		})
 	})
 
-	it('fills a contact with name, role, email and phone only', () => {
-		const form = captureForm({ name: 'Anna', organisation: 'Voorbeeld', jobTitle: 'Sales', phone: '+31612345678', city: 'Utrecht' })
+	it('keeps no contact-person note for a person, and no note for blank job title or KvK', () => {
+		expect(
+			createValues('client', captureForm({ name: 'Anna de Vries' })),
+		).toEqual({ type: 'person', name: 'Anna de Vries' })
+		expect(
+			createValues(
+				'client',
+				captureForm({
+					name: 'Anna',
+					organisation: 'Voorbeeld',
+					jobTitle: '   ',
+					kvkNumber: '  ',
+				}),
+			).notes,
+		).toBe('Contact person: Anna')
+	})
 
-		expect(createValues('contact', form)).toEqual({ name: 'Anna', role: 'Sales', phone: '+31612345678' })
+	it('trims the name in the contact-person note and each note line alone', () => {
+		const notes = createValues(
+			'client',
+			captureForm({
+				name: '  Anna  ',
+				organisation: 'Voorbeeld',
+				jobTitle: ' CEO ',
+			}),
+		).notes
+		expect(notes).toBe('Contact person: Anna\nJob title: CEO')
+	})
+
+	it('fills a contact with name, role, email and phone only', () => {
+		const form = captureForm({
+			name: 'Anna',
+			organisation: 'Voorbeeld',
+			jobTitle: 'Sales',
+			phone: '+31612345678',
+			city: 'Utrecht',
+		})
+
+		expect(createValues('contact', form)).toEqual({
+			name: 'Anna',
+			role: 'Sales',
+			phone: '+31612345678',
+		})
 	})
 
 	it('prefills only the client form fields, and only with text', () => {
-		expect(prefilledClientFields({ name: 'Voorbeeld', type: 'organization', notes: ' ', role: 'x', industry: ['ICT'] }))
-			.toEqual({ name: 'Voorbeeld', type: 'organization' })
+		expect(
+			prefilledClientFields({
+				name: 'Voorbeeld',
+				type: 'organization',
+				notes: ' ',
+				role: 'x',
+				industry: ['ICT'],
+			}),
+		).toEqual({ name: 'Voorbeeld', type: 'organization' })
 		expect(prefilledClientFields(null)).toEqual({})
 	})
 })

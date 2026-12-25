@@ -12,8 +12,12 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const simple = JSON.parse(readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
-const preset = simple.pages.find((p) => p.id === 'Clients').config.queryPresets.find((p) => p.id === 'organisations')
+const simple = JSON.parse(
+	readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'),
+)
+const preset = simple.pages
+	.find((p) => p.id === 'Clients')
+	.config.queryPresets.find((p) => p.id === 'organisations')
 const column = (key) => preset.columns.find((c) => c.key === key)
 
 describe('the organisations list', () => {
@@ -26,14 +30,21 @@ describe('the organisations list', () => {
 	})
 
 	it('shows the newest contact moment, or that there was none', () => {
-		expect(column('lastContact').aggregate).toMatchObject({ op: 'max', field: 'occurredAt', where: { client: '@self.id', ticketType: 'interaction' }, zeroLabel: 'No contact yet' })
+		expect(column('lastContact').aggregate).toMatchObject({
+			op: 'max',
+			field: 'occurredAt',
+			where: { client: '@self.id', ticketType: 'interaction' },
+			zeroLabel: 'No contact yet',
+		})
 		expect(column('lastContact').formatter).toBe('date')
 		expect(preset.columns.map((c) => c.key).at(-1)).toBe('lastContact')
 	})
 
 	it('names its add button for an organisation, as PqOrganisations draws it', () => {
 		expect(preset.addLabel).toBe('Add organisation')
-		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(
+			readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
+		).translations
 		expect(nl[preset.addLabel]).toBe('Organisatie toevoegen')
 	})
 })

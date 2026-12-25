@@ -12,7 +12,10 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const source = readFileSync(resolve(__dirname, '../../src/modals/ScreenPopModal.vue'), 'utf8')
+const source = readFileSync(
+	resolve(__dirname, '../../src/modals/ScreenPopModal.vue'),
+	'utf8',
+)
 const css = source.slice(source.indexOf('<style')).replace(/\/\*[\s\S]*?\*\//g, '')
 /**
  * The declarations of the first rule that starts with a selector.
@@ -32,8 +35,12 @@ describe('caller chooser table as the board draws it', () => {
 	})
 
 	it('starts the name and ends the button flush with the content edge', () => {
-		expect(css).toMatch(/\.screen-pop__table td:first-child \{[^}]*padding-inline-start: 0;/)
-		expect(css).toMatch(/\.screen-pop__table td:last-child \{[^}]*padding-inline-end: 0;/)
+		expect(css).toMatch(
+			/\.screen-pop__table td:first-child \{[^}]*padding-inline-start: 0;/,
+		)
+		expect(css).toMatch(
+			/\.screen-pop__table td:last-child \{[^}]*padding-inline-end: 0;/,
+		)
 	})
 
 	it('heads the columns in soft ink on the dialog ground', () => {
@@ -43,6 +50,8 @@ describe('caller chooser table as the board draws it', () => {
 	})
 
 	it('sets the name in semibold', () => {
-		expect(css).toMatch(/\n\.screen-pop__table td:first-child \{\s*font-weight: 600;/)
+		expect(css).toMatch(
+			/\n\.screen-pop__table td:first-child \{\s*font-weight: 600;/,
+		)
 	})
 })

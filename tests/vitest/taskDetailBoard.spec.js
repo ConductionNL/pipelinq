@@ -15,8 +15,12 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+).translations
 const config = manifest.pages.find((p) => p.id === 'TaskDetail').config
 
 describe('task page', () => {
@@ -35,22 +39,35 @@ describe('task page', () => {
 		expect(Object.keys(config.nextStep.stages)).toEqual(['open', 'in_progress'])
 	})
 
-	it('puts the task in an Overview tab beside History, the related records aside', () => {
+	it('puts the task in an Overview tab beside Attempts and History, the related records aside', () => {
 		const tabs = config.widgets.find((w) => w.id === 'task-panels').content.tabs
-		expect(tabs.map((tab) => tab.label)).toEqual(['Overview', 'History'])
+		// Attempts lists the callback attempts (#5040).
+		expect(tabs.map((tab) => tab.label)).toEqual([
+			'Overview',
+			'Attempts',
+			'History',
+		])
 		expect(config.sideColumn[0]).toBe('task-related')
 	})
 
 	it('puts Call and Finish in the header beside Edit', () => {
 		expect(config.quickActions).toEqual(['task-call', 'task-complete'])
-		const finish = config.headerActions.find((action) => action.id === 'task-complete')
+		const finish = config.headerActions.find(
+			(action) => action.id === 'task-complete',
+		)
 		expect(nl[finish.label]).toBe('Afronden')
-		expect(finish.url).toBe('/apps/openregister/api/objects/@objectId/transition')
+		expect(finish.url).toBe(
+			'/apps/openregister/api/objects/@objectId/transition',
+		)
 		expect(finish.payload).toEqual({ action: 'complete' })
-		expect(finish.visibleWhen).toEqual({ field: 'status', op: 'eq', value: 'in_progress' })
+		expect(finish.visibleWhen).toEqual({
+			field: 'status',
+			op: 'eq',
+			value: 'in_progress',
+		})
 	})
 
-	it('names the number on the next step\'s call button', () => {
+	it("names the number on the next step's call button", () => {
 		const next = config.primaryActionByStage.in_progress
 		expect(next.target).toBe('tel:@object.callbackPhoneNumber')
 		expect(nl[next.primaryLabel]).toBe('Bel {callbackPhoneNumber}')
@@ -69,5 +86,22 @@ describe('task page', () => {
 		const files = config.widgets.find((w) => w.id === 'task-files')
 		expect(files.integrationId).toBe('files')
 		expect(files.props).toEqual({ addable: true })
+	})
+})
+
+describe('task reassignment is offered to administrators only (decision 12 Dec 2026)', () => {
+	const ids = ['task-reassign-user', 'task-reassign-group']
+
+	it('marks both reassign actions admin only, out of the quick actions', () => {
+		for (const id of ids) {
+			const action = config.headerActions.find(
+				(candidate) => candidate.id === id,
+			)
+			expect(action.adminOnly).toBe(true)
+			expect(action.endpoint.url).toBe(
+				'/apps/pipelinq/api/callbacks/@objectId/reassign',
+			)
+			expect(config.quickActions).not.toContain(id)
+		}
 	})
 })

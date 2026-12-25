@@ -722,29 +722,36 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	 * @return array<string, mixed>|null The client data, or null when not found.
 	 */
 	private function fetchClient(string $clientId): ?array {
-		if ($clientId === '') {
-			return null;
-		}
-
 		$objectService = $this->objectService();
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
-		if ($objectService === null || $register === '' || $schema === '') {
+		if ($clientId === '' || $objectService === null || $register === '' || $schema === '') {
 			return null;
 		}
 
-		try {
-			$entity = $objectService->find(id: $clientId, options: new ObjectFindOptions(register: $register, schema: $schema));
-		} catch (Throwable $e) {
-			return null;
-		}
-
+		$entity = $this->findClientEntity(clientId: $clientId, options: new ObjectFindOptions(register: $register, schema: $schema));
 		if ($entity === null) {
 			return null;
 		}
 
 		return $this->toArray(object: $entity);
 	}//end fetchClient()
+
+	/**
+	 * Find the client object, treating any lookup failure as "not found".
+	 *
+	 * @param string $clientId The client id
+	 * @param object $options  The find options (register and schema)
+	 *
+	 * @return mixed The entity, or null
+	 */
+	private function findClientEntity(string $clientId, object $options): mixed {
+		try {
+			return $this->objectService()?->find(id: $clientId, options: $options);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end findClientEntity()
 
 	/**
 	 * Resolve the OpenRegister ObjectService loosely.

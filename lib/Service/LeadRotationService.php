@@ -346,6 +346,8 @@ class LeadRotationService implements LeadRotationServiceInterface {
 	 * The current time.
 	 *
 	 * @return DateTimeImmutable
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DateTimeImmutable's factories are stdlib value-object constructors, not collaborators to inject.
 	 */
 	private function now(): DateTimeImmutable {
 		return DateTimeImmutable::createFromInterface($this->timeFactory->now());

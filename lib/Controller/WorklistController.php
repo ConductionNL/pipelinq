@@ -91,14 +91,9 @@ class WorklistController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$limitParam = $this->request->getParam('limit', '');
-		$limit = null;
-		if ($limitParam !== '' && $limitParam !== null) {
-			if (is_string($limitParam) === false || ctype_digit($limitParam) === false || ((int)$limitParam) < 1) {
-				return new JSONResponse(['message' => 'Invalid limit'], Http::STATUS_BAD_REQUEST);
-			}
-
-			$limit = (int)$limitParam;
+		$limit = $this->requestedLimit();
+		if ($limit === false) {
+			return new JSONResponse(['message' => 'Invalid limit'], Http::STATUS_BAD_REQUEST);
 		}
 
 		[$scope, $member] = $this->workScopeParams();
@@ -115,6 +110,26 @@ class WorklistController extends Controller {
 			return new JSONResponse(['message' => 'Worklist unavailable'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 	}//end mine()
+
+	/**
+	 * The `?limit=` cap `mine` was asked for: null when absent, false when not a positive integer.
+	 *
+	 * @return int|false|null The row cap, null for no cap, or false for an invalid value.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-my-work-widget
+	 */
+	private function requestedLimit(): int|false|null {
+		$limitParam = $this->request->getParam('limit', '');
+		if ($limitParam === '' || $limitParam === null) {
+			return null;
+		}
+
+		if (is_string($limitParam) === false || ctype_digit($limitParam) === false || ((int)$limitParam) < 1) {
+			return false;
+		}
+
+		return (int)$limitParam;
+	}//end requestedLimit()
 
 	/**
 	 * Whose work `mine` asks for: `?scope=` (default `mine`) and `?member=`.

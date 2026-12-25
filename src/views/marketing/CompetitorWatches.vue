@@ -85,9 +85,7 @@
 						<CnStatusBadge
 							:variant="outcomeVariant(watch)"
 							:label="outcomeLabel(watch)" />
-						<span
-							v-if="watch.lastReason"
-							class="competitors__reason">
+						<span v-if="watch.lastReason" class="competitors__reason">
 							{{ watch.lastReason }}
 						</span>
 					</template>
@@ -106,7 +104,9 @@
 				v-if="embedded"
 				class="competitors__changed"
 				data-testid="competitors-changed">
-				<span class="competitors__changed-label">{{ t('pipelinq', 'What changed') }}</span>
+				<span class="competitors__changed-label">{{
+					t('pipelinq', 'What changed')
+				}}</span>
 				<span>{{ latestChange }}</span>
 			</p>
 
@@ -211,12 +211,20 @@ export default {
 		 * @spec openspec/specs/marketing/spec.md#requirement-the-search-insight-tables-are-framed-and-sort-and-filter-from-their-heads
 		 */
 		watchColumns() {
-			const column = (key, label, extra = {}) => ({ key, label, sortable: true, cellClass: 'cn-cell--wrap', ...extra })
+			const column = (key, label, extra = {}) => ({
+				key,
+				label,
+				sortable: true,
+				cellClass: 'cn-cell--wrap',
+				...extra,
+			})
 			return [
 				column('competitorText', this.t('pipelinq', 'Competitor')),
 				column('kindText', this.t('pipelinq', 'Watching')),
 				column('scheduleText', this.t('pipelinq', 'How often')),
-				column('lastRunAt', this.t('pipelinq', 'Last run'), { type: 'date-time' }),
+				column('lastRunAt', this.t('pipelinq', 'Last run'), {
+					type: 'date-time',
+				}),
 				column('outcomeText', this.t('pipelinq', 'Outcome')),
 				{ key: 'run', label: '', sortable: false, filterable: false },
 			]
@@ -257,10 +265,18 @@ export default {
 				title: event.title || event.url,
 				score: event.relevanceScore,
 			}
-			if (event.relevanceScore === undefined || event.relevanceScore === null || event.relevanceScore === '') {
+			if (
+				event.relevanceScore === undefined
+				|| event.relevanceScore === null
+				|| event.relevanceScore === ''
+			) {
 				return this.t('pipelinq', '{competitor} published "{title}"', params)
 			}
-			return this.t('pipelinq', '{competitor} published "{title}", relevance {score}', params)
+			return this.t(
+				'pipelinq',
+				'{competitor} published "{title}", relevance {score}',
+				params,
+			)
 		},
 	},
 
@@ -482,7 +498,6 @@ export default {
 	display: block;
 	color: var(--color-text-maxcontrast);
 }
-
 
 .competitors__none {
 	color: var(--color-text-maxcontrast);

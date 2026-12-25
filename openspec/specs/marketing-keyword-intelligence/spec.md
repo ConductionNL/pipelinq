@@ -16,8 +16,8 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 - **THEN** they land in `1-3`, `4-10` and `11-20` respectively, and a query at 20.1 lands in `21+`
 
 #### Scenario: A query with no impressions has no position
+@e2e exclude covered by KeywordAnalysisServiceTest::testAQueryWithNoImpressionsIsInNoBucket (phpunit): a row with zero impressions counts in no position bucket; letting zero impressions through fails it.
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testAQueryWithNoImpressionsIsInNoBucket).
 - **WHEN** a row carries zero impressions
 - **THEN** its query appears in no bucket and the bucket counts do not include it
 
@@ -30,26 +30,25 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 `KeywordAnalysisService::strikingDistance()` MUST return the queries whose impressions over the window are at or above a floor (default 100), whose impressions-weighted position lies between 8.0 and 20.0 inclusive, and whose click-through rate is strictly below the rate that position normally earns. The expected rate MUST come from `ExpectedCtrCurve`, a documented constant of click-through by integer position, linearly interpolated between two integer positions and flat beyond position 20. Each result MUST carry the query, its clicks, impressions, click-through, position, the expected click-through and the shortfall between them, ordered by impressions descending. The floor MUST be an argument with a default, so a small site can lower it.
 
 #### Scenario: A query at the impression floor qualifies and one below it does not
+@e2e exclude covered by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php::testAQueryAtTheImpressionFloorQualifies (phpunit)
 
-@e2e exclude the predicate is arithmetic over imported rows the CI instance cannot obtain. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testAQueryAtTheImpressionFloorQualifies, testAQueryBelowTheImpressionFloorIsIgnored).
 - **WHEN** two queries sit at position 12 with the same click-through, one with exactly the floor in impressions and one with one impression fewer
 - **THEN** the first is returned and the second is not
 
 #### Scenario: Both ends of the position band are inclusive
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testPositionEightIsInsideTheBand, testPositionTwentyIsInsideTheBand, testPositionJustOutsideTheBandIsIgnored).
 - **WHEN** queries sit at positions 7.9, 8.0, 20.0 and 20.1 with identical volumes
 - **THEN** the ones at 8.0 and 20.0 are returned and the ones at 7.9 and 20.1 are not
 
 #### Scenario: A query already earning its position is not a finding
+@e2e exclude covered by KeywordAnalysisServiceTest::testAQueryAtOrAboveTheExpectedRateIsNotAFinding (phpunit): a position-10 query at the curve's rate is not returned and one with a lower click-through at position 10 is returned with a positive shortfall.
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testAQueryAtOrAboveTheExpectedRateIsNotAFinding).
 - **WHEN** a query at position 10 has a click-through at or above the curve's value for position 10
 - **THEN** it is not returned, and one with a lower click-through at the same position is
 
 #### Scenario: The expected rate is interpolated between integer positions
+@e2e exclude covered by ExpectedCtrCurveTest::testInterpolatesBetweenTwoIntegerPositions and ::testIsFlatBeyondPositionTwenty (phpunit): position 10.5 answers the midpoint of the values for 10 and 11, and positions past 20 answer the tail value.
 
-@e2e exclude the curve is a pure lookup. Asserted by tests/Unit/Service/Search/ExpectedCtrCurveTest.php (testInterpolatesBetweenTwoIntegerPositions, testIsFlatBeyondPositionTwenty, testAPositionBelowOneUsesTheFirstValue).
 - **WHEN** the curve is asked for position 10.5
 - **THEN** it answers the midpoint of its values for 10 and 11, and any position above 20 answers the tail value
 
@@ -58,20 +57,20 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 `KeywordAnalysisService::cannibalisation()` MUST return the queries where two or more pages carry impressions in the window and the combined click-through is materially below the better page's own rate. "Materially" MUST mean at or below the better page's rate times one minus a margin (default 0.10). A page whose share of the query's impressions is below a minimum (default 20 percent) MUST NOT make a query a finding, so one stray page cannot create one. The query's total impressions MUST reach the same floor the striking-distance derivation uses. Each finding MUST name the query, every contributing page with its clicks, impressions, click-through and position, and which page is the better one. Both guards MUST be arguments with defaults.
 
 #### Scenario: A stray second page is not cannibalisation
+@e2e exclude covered by KeywordAnalysisServiceTest::testASecondPageBelowTheShareFloorIsNotAFinding and ::testASecondPageAtTheShareFloorIsAFinding (phpunit): a 95/5 impression split is no finding, and an 80/20 split at the 0.20 share floor is returned with /a as best page.
 
-@e2e exclude the predicate is arithmetic over imported rows. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testASecondPageBelowTheShareFloorIsNotAFinding, testASecondPageAtTheShareFloorIsAFinding).
 - **WHEN** one page holds 95 percent of a query's impressions and a second holds 5 percent
 - **THEN** the query is not returned, and it is returned once the second page reaches the share floor
 
 #### Scenario: An immaterial loss is not a finding
+@e2e exclude covered by KeywordAnalysisServiceTest::testALossInsideTheMarginIsNotAFinding and ::testALossAtTheMarginIsAFinding (phpunit): a combined click-through one percent below the better page is no finding at a 0.10 margin, and one ten percent below is returned.
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testALossInsideTheMarginIsNotAFinding, testALossAtTheMarginIsAFinding).
 - **WHEN** the combined click-through is one percent below the better page's rate and the margin is ten percent
 - **THEN** the query is not returned, and it is returned once the loss reaches the margin
 
 #### Scenario: A single-page query is never cannibalisation
+@e2e exclude covered by KeywordAnalysisServiceTest::testASinglePageQueryIsNeverAFinding (phpunit): two rows for one query that name the same page return no cannibalisation finding; allowing one contender fails it.
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testASinglePageQueryIsNeverAFinding).
 - **WHEN** every row for a query names the same page
 - **THEN** the query is not returned whatever its click-through
 
@@ -81,13 +80,12 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 
 #### Scenario: Every token must be carried, not any
 
-@e2e exclude the detector runs over imported rows and a crawl, neither of which a bare instance has. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testAPageCarryingOnlySomeTokensIsAGap, testAPageCarryingEveryTokenIsNotAGap).
 - **WHEN** a query is "woo verzoek indienen" and the only page's title is "Verzoek indienen"
 - **THEN** the query is a gap, and it stops being one once a page's headings carry all three terms
 
 #### Scenario: Short tokens and stop words do not decide a gap
+@e2e exclude covered by KeywordAnalysisServiceTest::testStopWordsAndShortTokensAreIgnored (phpunit): the query hoe kan ik een woo verzoek indienen against headings Woo verzoek indienen yields no gap; keeping stop words and short tokens fails it.
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testStopWordsAndShortTokensAreIgnored).
 - **WHEN** a query is "hoe kan ik een woo verzoek indienen" and a page's headings carry "woo verzoek indienen"
 - **THEN** the query is not a gap
 
@@ -100,20 +98,19 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 `SiteContentCrawler` MUST fetch the pages that appear in the window's `searchQueryDaily` rows, through the OpenConnector source named by `search.crawl_source`, and MUST keep each page's `<title>` and its `h1` to `h3` headings. It MUST construct no HTTP client of its own. It MUST cap the number of pages it fetches per run (default 50, highest impressions first) so a large property cannot make one request unbounded. When no source is configured, when OpenConnector is absent, or when the source refuses, the crawler MUST return no pages together with the reason, and MUST NOT report that as a successful empty crawl.
 
 #### Scenario: Nothing is fetched without a configured source
+@e2e exclude covered by tests/Unit/Service/Search/SiteContentCrawlerTest.php::testReturnsNotConfiguredWithoutASource (phpunit)
 
-@e2e exclude the crawler needs an OpenConnector source, and the CI instance installs only openregister and planninq alongside pipelinq. Asserted by tests/Unit/Service/Search/SiteContentCrawlerTest.php (testReturnsNotConfiguredWithoutASource, testConstructsNoHttpClient).
 - **WHEN** `search.crawl_source` is empty
 - **THEN** the crawler returns no pages with reason `not_configured` and makes no call
+@e2e exclude covered by SiteContentCrawlerTest::testReturnsNotConfiguredWithoutASource (phpunit): with no crawl source configured the crawler returns no pages with failure not_configured and a reason, and never calls readUrl
 
 #### Scenario: The most-seen pages are crawled first and the run is capped
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Search/SiteContentCrawlerTest.php (testCrawlsTheHighestImpressionPagesFirst, testStopsAtTheCap).
 - **WHEN** 80 distinct pages appear in the window and the cap is 50
 - **THEN** the 50 pages with the most impressions are fetched, in that order, and no more
 
 #### Scenario: Title and headings are extracted, scripts and styles are not
 
-@e2e exclude the extraction is a pure parse. Asserted by tests/Unit/Service/Search/HtmlTextExtractorTest.php (testExtractsTitleAndHeadings, testIgnoresScriptAndStyleContent, testDecodesEntities).
 - **WHEN** a fetched document carries a title, two headings, a script block and an HTML entity
 - **THEN** the extracted text holds the title and both headings, holds neither the script nor the style content, and the entity is decoded
 
@@ -124,12 +121,14 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 #### Scenario: Reading proposals creates nothing
 - **WHEN** `GET /api/marketing/keyword-proposals` is read twice on an instance with no keyword targets
 - **THEN** both responses carry proposals only, and the `keywordTarget` collection is still empty
+@e2e exclude covered by MarketingIntelligenceControllerTest::testReadingProposalsCreatesNothing (phpunit): reading the proposals endpoint twice never calls the target write path, so no keyword target is created
 
 #### Scenario: Confirming a proposal creates one target with its provenance
 - **WHEN** a proposal is confirmed through `POST /api/marketing/keyword-targets` with a term, an intent and a status
 - **THEN** one `keywordTarget` exists carrying that term, the status, the proposal kind that produced it, and no `volume` or `difficulty`
 
 #### Scenario: An unprivileged session is refused
+@e2e exclude covered by MarketingIntelligenceControllerTest::testAnUnprivilegedCallerIsForbiddenAndCreatesNothing (phpunit): a caller without the CRM privilege posting a keyword target gets 403 and KeywordTargetService::confirm is never called
 - **WHEN** a session without the CRM privilege posts a keyword target
 - **THEN** the response is 403 and no object is created
 

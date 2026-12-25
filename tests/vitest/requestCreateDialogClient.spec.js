@@ -10,29 +10,60 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: { template: '<div><slot /></div>' } }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: { template: '<div><slot /></div>' },
+}))
 vi.mock('@nextcloud/dialogs', () => ({ showError: () => {}, showSuccess: () => {} }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: { template: '<button />' }, NcCheckboxRadioSwitch: { template: '<input />' } }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: { template: '<button />' },
+	NcCheckboxRadioSwitch: { template: '<input />' },
+}))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
-vi.mock('../../src/views/requests/RequestForm.vue', () => ({ default: { name: 'RequestForm', props: ['preLinkedClient', 'showActions', 'boardLayout'], template: '<div class="stub-form" />' } }))
+vi.mock('../../src/views/requests/RequestForm.vue', () => ({
+	default: {
+		name: 'RequestForm',
+		props: ['preLinkedClient', 'showActions', 'boardLayout'],
+		template: '<div class="stub-form" />',
+	},
+}))
 
-const { default: RequestCreateDialog } = await import('../../src/dialogs/RequestCreateDialog.vue')
+const { default: RequestCreateDialog } =
+	await import('../../src/dialogs/RequestCreateDialog.vue')
 
 const stubs = {
 	CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
-	RequestForm: { name: 'RequestForm', props: ['preLinkedClient', 'showActions', 'boardLayout'], template: '<div class="stub-form" />' },
+	RequestForm: {
+		name: 'RequestForm',
+		props: ['preLinkedClient', 'showActions', 'boardLayout'],
+		template: '<div class="stub-form" />',
+	},
 	NcButton: true,
 	NcCheckboxRadioSwitch: true,
 }
 
 describe('RequestCreateDialog with a client', () => {
 	it('hands the client to the form', () => {
-		const wrapper = mount(RequestCreateDialog, { props: { clientId: 'client-1' }, global: { stubs, config: { globalProperties: { t: (app, text) => text } } } })
-		expect(wrapper.findComponent({ name: 'RequestForm' }).props('preLinkedClient')).toBe('client-1')
+		const wrapper = mount(RequestCreateDialog, {
+			props: { clientId: 'client-1' },
+			global: {
+				stubs,
+				config: { globalProperties: { t: (app, text) => text } },
+			},
+		})
+		expect(
+			wrapper.findComponent({ name: 'RequestForm' }).props('preLinkedClient'),
+		).toBe('client-1')
 	})
 
 	it('leaves the client to choose without one', () => {
-		const wrapper = mount(RequestCreateDialog, { global: { stubs, config: { globalProperties: { t: (app, text) => text } } } })
-		expect(wrapper.findComponent({ name: 'RequestForm' }).props('preLinkedClient')).toBeNull()
+		const wrapper = mount(RequestCreateDialog, {
+			global: {
+				stubs,
+				config: { globalProperties: { t: (app, text) => text } },
+			},
+		})
+		expect(
+			wrapper.findComponent({ name: 'RequestForm' }).props('preLinkedClient'),
+		).toBeNull()
 	})
 })

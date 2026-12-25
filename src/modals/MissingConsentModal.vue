@@ -1,7 +1,10 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. -->
 <template>
-	<CnDialog width="form" :name="t('pipelinq', 'Missing consent')" @closing="$emit('cancel')">
+	<CnDialog
+		width="form"
+		:name="t('pipelinq', 'Missing consent')"
+		@closing="$emit('cancel')">
 		<div class="missing-consent">
 			<p class="missing-consent__intro">
 				{{ summary }}
@@ -35,22 +38,22 @@
 			</p>
 		</div>
 		<template #actions>
-				<NcButton variant="tertiary" @click="$emit('cancel')">
-					{{ t('pipelinq', 'Cancel') }}
-				</NcButton>
-				<NcButton variant="secondary" @click="$emit('requestConsent')">
-					{{ t('pipelinq', 'Request consent') }}
-				</NcButton>
-				<NcButton variant="primary" @click="$emit('skipAndSend')">
-					{{ t('pipelinq', 'Skip and send') }}
-				</NcButton>
+			<NcButton variant="tertiary" @click="$emit('cancel')">
+				{{ t('pipelinq', 'Cancel') }}
+			</NcButton>
+			<NcButton variant="secondary" @click="$emit('requestConsent')">
+				{{ t('pipelinq', 'Request consent') }}
+			</NcButton>
+			<NcButton variant="primary" @click="$emit('skipAndSend')">
+				{{ t('pipelinq', 'Skip and send') }}
+			</NcButton>
 		</template>
 	</CnDialog>
 </template>
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import { NcButton, } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 
 const MAX_VISIBLE = 25
 

@@ -24,13 +24,18 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	mergeManifestDelta: library.merge,
 }))
 
-const { loadPersistedOverrides } = await import('../../src/services/persistedOverrides.js')
-const { fetchUserDisplayName } = await import('../../src/services/userDisplayName.js')
+const { loadPersistedOverrides } =
+	await import('../../src/services/persistedOverrides.js')
+const { fetchUserDisplayName } =
+	await import('../../src/services/userDisplayName.js')
 const { buildVisitPayloads } = await import('../../src/services/visitLog.js')
-const { saveMenuStructure } = await import('../../src/services/menuStructureSetting.js')
-const { createCampaignLandingPage, saveCampaign } = await import('../../src/services/campaignsApi.js')
+const { saveMenuStructure } =
+	await import('../../src/services/menuStructureSetting.js')
+const { createCampaignLandingPage, saveCampaign } =
+	await import('../../src/services/campaignsApi.js')
 const { resolveGaugeTarget } = await import('../../src/utils/pageAppConfig.js')
-const { pipelineStagesPayload } = await import('../../src/services/pipelinePayload.js')
+const { pipelineStagesPayload } =
+	await import('../../src/services/pipelinePayload.js')
 const { findOrphanedLeads } = await import('../../src/services/pipelineOrphans.js')
 const { MODULES_SETTING } = await import('../../src/utils/menuModules.js')
 const { STRUCTURE_SETTING } = await import('../../src/utils/structureProfile.js')
@@ -60,15 +65,24 @@ describe('loadPersistedOverrides', () => {
 	it('merges a non-empty delta and warns about orphaned paths', async () => {
 		library.apps.openbuild = true
 		http.get.mockResolvedValue({ data: { pages: [1] } })
-		library.merge.mockReturnValue({ manifest: { merged: true }, orphanedDeltaPaths: ['a'] })
+		library.merge.mockReturnValue({
+			manifest: { merged: true },
+			orphanedDeltaPaths: ['a'],
+		})
 		expect(await loadPersistedOverrides(manifest)).toEqual({ merged: true })
-		expect(http.get).toHaveBeenCalledWith('/apps/buildiq/api/app-overrides/pipelinq', { timeout: 8000 })
+		expect(http.get).toHaveBeenCalledWith(
+			'/apps/buildiq/api/app-overrides/pipelinq',
+			{ timeout: 8000 },
+		)
 		expect(library.merge).toHaveBeenCalledWith(manifest, { pages: [1] })
 		expect(warn).toHaveBeenCalledWith(
 			'[pipelinq] Manifest override has orphaned delta paths (base changed since the edit):',
 			['a'],
 		)
-		library.merge.mockReturnValue({ manifest: { merged: 2 }, orphanedDeltaPaths: [] })
+		library.merge.mockReturnValue({
+			manifest: { merged: 2 },
+			orphanedDeltaPaths: [],
+		})
 		warn.mockClear()
 		expect(await loadPersistedOverrides(manifest)).toEqual({ merged: 2 })
 		expect(warn).not.toHaveBeenCalled()
@@ -118,14 +132,32 @@ describe('fetchUserDisplayName', () => {
 		auth.getCurrentUser.mockImplementation(() => {
 			throw new Error('no storage')
 		})
-		http.get.mockResolvedValue({ data: { ocs: { data: [null, { id: 'u2x', label: 'No' }, { id: 'u2', label: 'Two' }] } } })
+		http.get.mockResolvedValue({
+			data: {
+				ocs: {
+					data: [
+						null,
+						{ id: 'u2x', label: 'No' },
+						{ id: 'u2', label: 'Two' },
+					],
+				},
+			},
+		})
 		expect(await fetchUserDisplayName('u2')).toBe('Two')
 		expect(http.get).toHaveBeenCalledWith('/ocs/core/autocomplete/get', {
 			headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
-			params: { search: 'u2', itemType: ' ', itemId: ' ', 'shareTypes[]': 0, limit: 10 },
+			params: {
+				search: 'u2',
+				itemType: ' ',
+				itemId: ' ',
+				'shareTypes[]': 0,
+				limit: 10,
+			},
 		})
 		auth.getCurrentUser.mockReturnValue(null)
-		http.get.mockResolvedValue({ data: { ocs: { data: [{ id: 'u2', label: '' }] } } })
+		http.get.mockResolvedValue({
+			data: { ocs: { data: [{ id: 'u2', label: '' }] } },
+		})
 		expect(await fetchUserDisplayName('u2')).toBe('u2')
 		http.get.mockResolvedValue({ data: { ocs: { data: 'x' } } })
 		expect(await fetchUserDisplayName('u2')).toBe('u2')
@@ -139,32 +171,86 @@ describe('buildVisitPayloads', () => {
 
 	it('builds the ticket and the follow-up task with every link', () => {
 		const result = buildVisitPayloads({
-			title: 'Visit', note: ' Went well ', now, userId: 'u1', clientId: 'c1', leadId: 'l1',
-			followUpDate: '2026-03-08', taskSubject: 'Call back',
+			title: 'Visit',
+			note: ' Went well ',
+			now,
+			userId: 'u1',
+			clientId: 'c1',
+			leadId: 'l1',
+			followUpDate: '2026-03-08',
+			taskSubject: 'Call back',
 		})
 		expect(result.ticket).toEqual({
-			ticketType: 'interaction', title: 'Visit', channel: 'visit', direction: 'outbound',
-			occurredAt: '2026-03-01T10:00:00.000Z', description: 'Went well', assignee: 'u1', client: 'c1', lead: 'l1',
+			ticketType: 'interaction',
+			title: 'Visit',
+			channel: 'visit',
+			direction: 'outbound',
+			occurredAt: '2026-03-01T10:00:00.000Z',
+			description: 'Went well',
+			assignee: 'u1',
+			client: 'c1',
+			lead: 'l1',
 		})
 		expect(Object.keys(result.task)).toEqual([
-			'type', 'subject', 'description', 'status', 'priority', 'deadline', 'contactMomentSummary',
-			'assigneeUserId', 'createdBy', 'clientId', 'lead', 'leadId',
+			'type',
+			'subject',
+			'description',
+			'status',
+			'priority',
+			'deadline',
+			'contactMomentSummary',
+			'assigneeUserId',
+			'createdBy',
+			'clientId',
+			'lead',
+			'leadId',
 		])
 		expect(result.task).toMatchObject({
-			type: 'followUpTask', subject: 'Call back', description: 'Went well', status: 'open', priority: 'normal',
-			contactMomentSummary: 'Went well', assigneeUserId: 'u1', createdBy: 'u1', clientId: 'c1', lead: 'l1', leadId: 'l1',
+			type: 'followUpTask',
+			subject: 'Call back',
+			description: 'Went well',
+			status: 'open',
+			priority: 'normal',
+			contactMomentSummary: 'Went well',
+			assigneeUserId: 'u1',
+			createdBy: 'u1',
+			clientId: 'c1',
+			lead: 'l1',
+			leadId: 'l1',
 		})
 		expect(typeof result.task.deadline).toBe('string')
 	})
 
 	it('leaves out what was not given, and the task without a follow-up day', () => {
 		expect(buildVisitPayloads({ title: 'V', now })).toEqual({
-			ticket: { ticketType: 'interaction', title: 'V', channel: 'visit', direction: 'outbound', occurredAt: '2026-03-01T10:00:00.000Z', description: '' },
+			ticket: {
+				ticketType: 'interaction',
+				title: 'V',
+				channel: 'visit',
+				direction: 'outbound',
+				occurredAt: '2026-03-01T10:00:00.000Z',
+				description: '',
+			},
 			task: null,
 		})
-		const { task } = buildVisitPayloads({ title: 'V', now, followUpDate: '2026-03-08', taskSubject: 'S' })
-		expect(Object.keys(task)).toEqual(['type', 'subject', 'description', 'status', 'priority', 'deadline', 'contactMomentSummary'])
-		expect(buildVisitPayloads({ title: 'V', now, followUpDate: 'soon' }).task).toBeNull()
+		const { task } = buildVisitPayloads({
+			title: 'V',
+			now,
+			followUpDate: '2026-03-08',
+			taskSubject: 'S',
+		})
+		expect(Object.keys(task)).toEqual([
+			'type',
+			'subject',
+			'description',
+			'status',
+			'priority',
+			'deadline',
+			'contactMomentSummary',
+		])
+		expect(
+			buildVisitPayloads({ title: 'V', now, followUpDate: 'soon' }).task,
+		).toBeNull()
 	})
 })
 
@@ -176,34 +262,82 @@ describe('saveMenuStructure', () => {
 	})
 
 	it('writes both settings and reads them back', async () => {
-		const options = target({ ok: true, json: async () => ({ config: { [STRUCTURE_SETTING]: 'simple', [MODULES_SETTING]: 'a,b' } }) })
-		expect(await saveMenuStructure({ structure: 'simple', modules: ['a', 'b'] }, options)).toEqual({ structure: 'simple', modules: ['a', 'b'] })
+		const options = target({
+			ok: true,
+			json: async () => ({
+				config: { [STRUCTURE_SETTING]: 'simple', [MODULES_SETTING]: 'a,b' },
+			}),
+		})
+		expect(
+			await saveMenuStructure(
+				{ structure: 'simple', modules: ['a', 'b'] },
+				options,
+			),
+		).toEqual({ structure: 'simple', modules: ['a', 'b'] })
 		expect(options.fetchImpl).toHaveBeenCalledWith('/settings', {
 			method: 'PUT',
 			headers: { 'Content-Type': 'application/json', requesttoken: 'tok' },
-			body: JSON.stringify({ [STRUCTURE_SETTING]: 'simple', [MODULES_SETTING]: 'a,b' }),
+			body: JSON.stringify({
+				[STRUCTURE_SETTING]: 'simple',
+				[MODULES_SETTING]: 'a,b',
+			}),
 		})
-		const none = target({ ok: true, json: async () => ({ config: { [STRUCTURE_SETTING]: 'simple', [MODULES_SETTING]: '' } }) })
-		expect(await saveMenuStructure({ structure: 'simple', modules: 'x' }, none)).toEqual({ structure: 'simple', modules: [] })
+		const none = target({
+			ok: true,
+			json: async () => ({
+				config: { [STRUCTURE_SETTING]: 'simple', [MODULES_SETTING]: '' },
+			}),
+		})
+		expect(
+			await saveMenuStructure({ structure: 'simple', modules: 'x' }, none),
+		).toEqual({ structure: 'simple', modules: [] })
 	})
 
 	it('refuses a failed or unstored write', async () => {
-		await expect(saveMenuStructure({ structure: 'simple', modules: [] }, target({ ok: false, status: 500 })))
-			.rejects.toThrow('settings write answered 500')
-		await expect(saveMenuStructure({ structure: 'simple', modules: [] }, target({ ok: true, json: async () => ({}) })))
-			.rejects.toThrow('settings write did not store the menu structure')
-		await expect(saveMenuStructure({ structure: 'simple', modules: ['a'] }, target({ ok: true, json: async () => ({ config: { [STRUCTURE_SETTING]: 'simple', [MODULES_SETTING]: 'b' } }) })))
-			.rejects.toThrow('settings write did not store the menu structure')
+		await expect(
+			saveMenuStructure(
+				{ structure: 'simple', modules: [] },
+				target({ ok: false, status: 500 }),
+			),
+		).rejects.toThrow('settings write answered 500')
+		await expect(
+			saveMenuStructure(
+				{ structure: 'simple', modules: [] },
+				target({ ok: true, json: async () => ({}) }),
+			),
+		).rejects.toThrow('settings write did not store the menu structure')
+		await expect(
+			saveMenuStructure(
+				{ structure: 'simple', modules: ['a'] },
+				target({
+					ok: true,
+					json: async () => ({
+						config: {
+							[STRUCTURE_SETTING]: 'simple',
+							[MODULES_SETTING]: 'b',
+						},
+					}),
+				}),
+			),
+		).rejects.toThrow('settings write did not store the menu structure')
 	})
 })
 
 describe('campaign writes', () => {
 	it('creates a landing page, or returns the refusal', async () => {
 		http.post.mockResolvedValue({ data: { id: 'lp' } })
-		expect(await createCampaignLandingPage('c1', { portal: 'p' })).toEqual({ id: 'lp' })
-		expect(http.post).toHaveBeenCalledWith('/apps/pipelinq/api/campaigns/c1/landing-page', { portal: 'p', route: '' })
+		expect(await createCampaignLandingPage('c1', { portal: 'p' })).toEqual({
+			id: 'lp',
+		})
+		expect(http.post).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/campaigns/c1/landing-page',
+			{ portal: 'p', route: '' },
+		)
 		await createCampaignLandingPage('c1')
-		expect(http.post).toHaveBeenLastCalledWith('/apps/pipelinq/api/campaigns/c1/landing-page', { portal: '', route: '' })
+		expect(http.post).toHaveBeenLastCalledWith(
+			'/apps/pipelinq/api/campaigns/c1/landing-page',
+			{ portal: '', route: '' },
+		)
 		http.post.mockRejectedValue({ response: { data: { error: 'Taken' } } })
 		expect(await createCampaignLandingPage('c1')).toEqual({ error: 'Taken' })
 		const failure = { response: { data: { message: 'x' } } }
@@ -217,35 +351,69 @@ describe('campaign writes', () => {
 	it('creates or updates a campaign, or returns the refusal', async () => {
 		http.post.mockResolvedValue({ data: { id: 'n' } })
 		expect(await saveCampaign({ name: 'A' })).toEqual({ campaign: { id: 'n' } })
-		expect(http.post).toHaveBeenCalledWith('/apps/pipelinq/api/campaigns', { name: 'A' })
+		expect(http.post).toHaveBeenCalledWith('/apps/pipelinq/api/campaigns', {
+			name: 'A',
+		})
 		http.patch.mockResolvedValue({ data: { id: 'e' } })
-		expect(await saveCampaign({ name: 'B' }, 'e')).toEqual({ campaign: { id: 'e' } })
-		expect(http.patch).toHaveBeenCalledWith('/apps/pipelinq/api/campaigns/e', { name: 'B' })
+		expect(await saveCampaign({ name: 'B' }, 'e')).toEqual({
+			campaign: { id: 'e' },
+		})
+		expect(http.patch).toHaveBeenCalledWith('/apps/pipelinq/api/campaigns/e', {
+			name: 'B',
+		})
 		http.patch.mockRejectedValue({ response: { data: { error: 'No' } } })
 		expect(await saveCampaign({}, 'e')).toEqual({ error: 'No' })
 		http.post.mockRejectedValue({ response: { data: 'text' } })
-		await expect(saveCampaign({})).rejects.toEqual({ response: { data: 'text' } })
+		await expect(saveCampaign({})).rejects.toEqual({
+			response: { data: 'text' },
+		})
 	})
 })
 
 describe('resolveGaugeTarget', () => {
-	const gauge = (value, extra = {}) => ({ type: 'gauge', id: 'g', content: { target: { value, unit: '€' }, label: 'L', ...extra } })
+	const gauge = (value, extra = {}) => ({
+		type: 'gauge',
+		id: 'g',
+		content: { target: { value, unit: '€' }, label: 'L', ...extra },
+	})
 
 	it('reads the target from the app config', () => {
 		expect(resolveGaugeTarget(gauge('@config.goal'), { goal: '500' })).toEqual({
-			type: 'gauge', id: 'g', content: { target: { value: 500, unit: '€' }, label: 'L' },
+			type: 'gauge',
+			id: 'g',
+			content: { target: { value: 500, unit: '€' }, label: 'L' },
 		})
-		expect(resolveGaugeTarget(gauge('@config.goal?'), { goal: 7 }).content.target.value).toBe(7)
+		expect(
+			resolveGaugeTarget(gauge('@config.goal?'), { goal: 7 }).content.target
+				.value,
+		).toBe(7)
 	})
 
 	it('shows the label without a target when none is set', () => {
-		expect(resolveGaugeTarget(gauge('@config.goal', { labelWithoutTarget: 'No goal' }), { goal: '0' }).content)
-			.toEqual({ target: { value: 0, unit: '€' }, label: 'No goal', labelWithoutTarget: 'No goal' })
-		expect(resolveGaugeTarget(gauge('@config.goal'), null).content).toEqual({ target: { value: 0, unit: '€' }, label: 'L' })
+		expect(
+			resolveGaugeTarget(
+				gauge('@config.goal', { labelWithoutTarget: 'No goal' }),
+				{ goal: '0' },
+			).content,
+		).toEqual({
+			target: { value: 0, unit: '€' },
+			label: 'No goal',
+			labelWithoutTarget: 'No goal',
+		})
+		expect(resolveGaugeTarget(gauge('@config.goal'), null).content).toEqual({
+			target: { value: 0, unit: '€' },
+			label: 'L',
+		})
 	})
 
 	it('leaves anything else alone', () => {
-		for (const widget of [null, { type: 'chart' }, gauge(5), gauge('fixed'), { type: 'gauge' }]) {
+		for (const widget of [
+			null,
+			{ type: 'chart' },
+			gauge(5),
+			gauge('fixed'),
+			{ type: 'gauge' },
+		]) {
 			expect(resolveGaugeTarget(widget, { goal: 1 })).toBe(widget)
 		}
 	})
@@ -253,14 +421,38 @@ describe('resolveGaugeTarget', () => {
 
 describe('pipelineStagesPayload', () => {
 	it('keeps only the filled-in optional fields', () => {
-		expect(pipelineStagesPayload([
-			{ name: 'A', order: 1, probability: '40.6', color: '#f00', maxItems: '5' },
-			{ name: 'B', order: 2, isClosed: 1, isWon: true, probability: '', color: '', maxItems: 3 },
-			{ name: 'C', order: 3, probability: 'x', maxItems: '2.5' },
-			{ name: 'D', order: 4, probability: null, maxItems: 0 },
-			{ name: 'E', order: 5, maxItems: '' },
-		])).toEqual([
-			{ name: 'A', order: 1, isClosed: false, isWon: false, probability: 41, color: '#f00', maxItems: 5 },
+		expect(
+			pipelineStagesPayload([
+				{
+					name: 'A',
+					order: 1,
+					probability: '40.6',
+					color: '#f00',
+					maxItems: '5',
+				},
+				{
+					name: 'B',
+					order: 2,
+					isClosed: 1,
+					isWon: true,
+					probability: '',
+					color: '',
+					maxItems: 3,
+				},
+				{ name: 'C', order: 3, probability: 'x', maxItems: '2.5' },
+				{ name: 'D', order: 4, probability: null, maxItems: 0 },
+				{ name: 'E', order: 5, maxItems: '' },
+			]),
+		).toEqual([
+			{
+				name: 'A',
+				order: 1,
+				isClosed: false,
+				isWon: false,
+				probability: 41,
+				color: '#f00',
+				maxItems: 5,
+			},
 			{ name: 'B', order: 2, isClosed: true, isWon: true },
 			{ name: 'C', order: 3, isClosed: false, isWon: false },
 			{ name: 'D', order: 4, isClosed: false, isWon: false },
@@ -272,7 +464,11 @@ describe('pipelineStagesPayload', () => {
 
 describe('findOrphanedLeads', () => {
 	it('names leads on a missing pipeline or a missing stage', () => {
-		const pipelines = [{ id: 'p1', stages: [{ name: 'New' }] }, null, { stages: [] }]
+		const pipelines = [
+			{ id: 'p1', stages: [{ name: 'New' }] },
+			null,
+			{ stages: [] },
+		]
 		const leads = [
 			null,
 			{ id: 1 },

@@ -16,6 +16,7 @@ and the union of fields from the former `request`, `complaint` and
 **Feature tier**: MVP
 
 #### Scenario: Schema registration
+@e2e exclude covered by TicketSchemaRegistrationTest (phpunit): the merged register the import reads holds a ticket schema in the pipelinq register with ticketType required and the request, contact-moment and complaint fields on it; SettingsLoadService writes its id under ticket_schema and SchemaMapService resolves that id to ticket
 
 - WHEN the register import runs
 - THEN the `ticket` schema MUST exist with `ticketType` and the unioned fields
@@ -141,6 +142,7 @@ The ticket's Contact moments tab SHALL draw a title row with the title, the line
 - **GIVEN** a ticket with two contact moments
 - **WHEN** the user opens the Contactmomenten tab
 - **THEN** the panel reads "Contactmomenten", "2 bij dit ticket, nieuwste eerst" and "Contact vastleggen" in its title row, and no button follows the table
+@e2e exclude covered by tests/vitest/ticketContactsTitleRow.spec.js 'puts Log contact in the title row with the phone icon' and 'says how many are on the ticket under the title, which the tab shows' (vitest): the tab shows its title, the subtitle reads '{total} bij dit ticket, nieuwste eerst' sorted on occurredAt desc, and Contact vastleggen sits in the header, so no button follows the table
 
 ### Requirement: The tickets list assigns a selection to one handler
 
@@ -167,12 +169,14 @@ nothing SHALL be written. While a card is dragged, columns the lifecycle does no
 reachable. The type and channel columns SHALL be read-only.
 
 #### Scenario: Starting work on a new ticket
+@e2e exclude covered by tests/vitest/ticketsBoardView.spec.js 'writes a move the lifecycle allows' (vitest): dropping a card in status new on In progress patches the ticket with status in_progress
 
 - **GIVEN** a ticket in status `new`
 - **WHEN** the agent drops it on In progress
 - **THEN** its status is written as `in_progress`
 
 #### Scenario: A finished ticket cannot go back
+@e2e exclude covered by tests/vitest/ticketsBoardView.spec.js 'refuses a move the lifecycle does not allow and writes nothing' (vitest): moving a completed ticket to new throws "You cannot move this ticket from Completed to New." (the board puts the card back on a thrown move) and no PATCH is sent.
 
 - **GIVEN** a ticket in status `completed`
 - **WHEN** the agent drops it on New
@@ -184,6 +188,7 @@ The tickets index SHALL offer the lenses All open (new, in progress, waiting for
 Unassigned, Waiting for customer and Past the deadline, followed by the ticket type lenses.
 
 #### Scenario: Unassigned work
+@e2e exclude covered by tests/vitest/ticketsBoardView.spec.js 'reads unassigned as no assignee and past the deadline as a deadline before now' (vitest): the Unassigned lens filters assignee IS NULL and the open statuses new, in_progress and awaiting_customer.
 
 - **WHEN** the agent picks Unassigned
 - **THEN** the list shows open tickets without an assignee

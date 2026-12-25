@@ -22,7 +22,10 @@ const OBJECTS = '/index.php/apps/openregister/api/objects/pipelinq'
 const SHOTS = process.env.PIPELINQ_E2E_SHOTS || ''
 const TICKET_MAIL = 'Vraag over mijn factuur'
 const LEAD_MAIL = 'Offerte 40 taarten'
-const BODY: Record<string, RegExp> = { [TICKET_MAIL]: /factuur 2026-114/, [LEAD_MAIL]: /jubileum/ }
+const BODY: Record<string, RegExp> = {
+	[TICKET_MAIL]: /factuur 2026-114/,
+	[LEAD_MAIL]: /jubileum/,
+}
 
 /**
  * A same-origin API call from the page, with the request token.
@@ -45,7 +48,10 @@ async function call(
 				method,
 				headers: {
 					'Content-Type': 'application/json',
-					requesttoken: document.querySelector('head[data-requesttoken]')?.getAttribute('data-requesttoken') ?? '',
+					requesttoken:
+						document
+							.querySelector('head[data-requesttoken]')
+							?.getAttribute('data-requesttoken') ?? '',
 				},
 				body: body === undefined ? undefined : JSON.stringify(body),
 			})
@@ -67,7 +73,9 @@ async function call(
  * @return The id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown> | undefined)?.id ?? '')
+	return String(
+		row.id ?? (row['@self'] as Record<string, unknown> | undefined)?.id ?? '',
+	)
 }
 
 /**
@@ -78,9 +86,19 @@ function idOf(row: Record<string, unknown>): string {
  * @param title The title.
  * @return The rows.
  */
-async function byTitle(page: Page, schema: string, title: string): Promise<Array<Record<string, unknown>>> {
-	const res = await call(page, 'GET', `${OBJECTS}/${schema}?_search=${encodeURIComponent(title)}&_limit=50`)
-	return ((res.body.results as Array<Record<string, unknown>>) || []).filter((row) => row.title === title)
+async function byTitle(
+	page: Page,
+	schema: string,
+	title: string,
+): Promise<Array<Record<string, unknown>>> {
+	const res = await call(
+		page,
+		'GET',
+		`${OBJECTS}/${schema}?_search=${encodeURIComponent(title)}&_limit=50`,
+	)
+	return ((res.body.results as Array<Record<string, unknown>>) || []).filter(
+		(row) => row.title === title,
+	)
 }
 
 /**
@@ -92,8 +110,14 @@ async function byTitle(page: Page, schema: string, title: string): Promise<Array
  */
 async function filesOf(page: Page, row: Record<string, unknown>): Promise<string[]> {
 	const self = row['@self'] as Record<string, unknown>
-	const files = await call(page, 'GET', `/index.php/apps/openregister/api/objects/${self.register}/${self.schema}/${idOf(row)}/files`)
-	return ((files.body.results as Array<Record<string, unknown>>) || []).map((file) => String(file.title ?? file.name ?? '')).sort()
+	const files = await call(
+		page,
+		'GET',
+		`/index.php/apps/openregister/api/objects/${self.register}/${self.schema}/${idOf(row)}/files`,
+	)
+	return ((files.body.results as Array<Record<string, unknown>>) || [])
+		.map((file) => String(file.title ?? file.name ?? ''))
+		.sort()
 }
 
 /**
@@ -108,11 +132,26 @@ async function openMail(page: Page, subject: string): Promise<void> {
 	for (let attempt = 0; attempt < 3; attempt++) {
 		await page.goto('/apps/mail/')
 		await page.getByText(subject).first().click({ timeout: 60_000 })
-		if (await page.getByText(BODY[subject]).first().waitFor({ timeout: 15_000 }).then(() => true, () => false)) break
+		if (
+			await page
+				.getByText(BODY[subject])
+				.first()
+				.waitFor({ timeout: 15_000 })
+				.then(
+					() => true,
+					() => false,
+				)
+		)
+			break
 	}
 	await expect(page.getByText(BODY[subject]).first()).toBeVisible()
-	const panel = page.getByRole('button', { name: /New ticket from this mail|Nieuw ticket uit deze mail/ })
-	const opened = await panel.waitFor({ state: 'visible', timeout: 10_000 }).then(() => true, () => false)
+	const panel = page.getByRole('button', {
+		name: /New ticket from this mail|Nieuw ticket uit deze mail/,
+	})
+	const opened = await panel.waitFor({ state: 'visible', timeout: 10_000 }).then(
+		() => true,
+		() => false,
+	)
 	if (!opened) {
 		await page.getByRole('button', { name: /^Connections|^Koppelingen/ }).click()
 	}
@@ -131,7 +170,12 @@ test.describe('a mail becomes a ticket or a lead', () => {
 		const page = await browser.newPage()
 		await gotoAppRoute(page, '/clients')
 		const accounts = await call(page, 'GET', '/index.php/apps/mail/api/accounts')
-		test.skip(accounts.status !== 200 || !Array.isArray(accounts.body) || accounts.body.length === 0, 'Nextcloud Mail has no account with the fixture mails')
+		test.skip(
+			accounts.status !== 200
+				|| !Array.isArray(accounts.body)
+				|| accounts.body.length === 0,
+			'Nextcloud Mail has no account with the fixture mails',
+		)
 
 		// Tickets are archival records and cannot be deleted, so the tests find
 		// the record they made by what was not there before; leads are removed.
@@ -140,16 +184,30 @@ test.describe('a mail becomes a ticket or a lead', () => {
 				await call(page, 'DELETE', `${OBJECTS}/lead/${idOf(row)}`)
 			}
 		}
-		const contacts = await call(page, 'GET', `${OBJECTS}/contact?email=anna%40bakkerij-korenschoof.nl&_limit=20`)
-		for (const row of (contacts.body.results as Array<Record<string, unknown>>) || []) {
+		const contacts = await call(
+			page,
+			'GET',
+			`${OBJECTS}/contact?email=anna%40bakkerij-korenschoof.nl&_limit=20`,
+		)
+		for (const row of (contacts.body.results as Array<Record<string, unknown>>)
+			|| []) {
 			await call(page, 'DELETE', `${OBJECTS}/contact/${idOf(row)}`)
 		}
 
 		const stamp = Date.now()
-		const client = await call(page, 'POST', `${OBJECTS}/client`, { name: 'Bakkerij de Korenschoof', type: 'organization', contactsUid: `e2e-mail-client-${stamp}` })
+		const client = await call(page, 'POST', `${OBJECTS}/client`, {
+			name: 'Bakkerij de Korenschoof',
+			type: 'organization',
+			contactsUid: `e2e-mail-client-${stamp}`,
+		})
 		expect(client.status, 'creating the client').toBeLessThan(300)
 		clientId = idOf(client.body)
-		const contact = await call(page, 'POST', `${OBJECTS}/contact`, { name: 'Anna de Bakker', email: 'anna@bakkerij-korenschoof.nl', client: clientId, contactsUid: `e2e-mail-contact-${stamp}` })
+		const contact = await call(page, 'POST', `${OBJECTS}/contact`, {
+			name: 'Anna de Bakker',
+			email: 'anna@bakkerij-korenschoof.nl',
+			client: clientId,
+			contactsUid: `e2e-mail-contact-${stamp}`,
+		})
 		expect(contact.status, 'creating the contact').toBeLessThan(300)
 		contactId = idOf(contact.body)
 		await page.close()
@@ -159,69 +217,137 @@ test.describe('a mail becomes a ticket or a lead', () => {
 		const page = await browser.newPage()
 		await gotoAppRoute(page, '/clients')
 		for (const [schema, id] of created) {
-			if (schema !== 'ticket') await call(page, 'DELETE', `${OBJECTS}/${schema}/${id}`)
+			if (schema !== 'ticket')
+				await call(page, 'DELETE', `${OBJECTS}/${schema}/${id}`)
 		}
 		if (contactId) await call(page, 'DELETE', `${OBJECTS}/contact/${contactId}`)
 		if (clientId) await call(page, 'DELETE', `${OBJECTS}/client/${clientId}`)
 		await page.close()
 	})
 
-	test('the panel offers both, and a ticket keeps the mail and its attachment', async ({ page }) => {
+	test('the panel offers both, and a ticket keeps the mail and its attachment', async ({
+		page,
+	}) => {
 		await openMail(page, TICKET_MAIL)
-		const before = new Set((await byTitle(page, 'ticket', TICKET_MAIL)).map(idOf))
-		await expect(page.getByRole('button', { name: /New lead from this mail|Nieuwe lead uit deze mail/ })).toBeVisible()
+		const before = new Set(
+			(await byTitle(page, 'ticket', TICKET_MAIL)).map(idOf),
+		)
+		await expect(
+			page.getByRole('button', {
+				name: /New lead from this mail|Nieuwe lead uit deze mail/,
+			}),
+		).toBeVisible()
 		if (SHOTS) await page.screenshot({ path: `${SHOTS}/1-mail-panel.png` })
 
-		await page.getByRole('button', { name: /New ticket from this mail|Nieuw ticket uit deze mail/ }).click()
-		const dialog = page.getByRole('dialog').filter({ hasText: /New ticket from this mail|Nieuw ticket uit deze mail/ })
+		await page
+			.getByRole('button', {
+				name: /New ticket from this mail|Nieuw ticket uit deze mail/,
+			})
+			.click()
+		const dialog = page.getByRole('dialog').filter({
+			hasText: /New ticket from this mail|Nieuw ticket uit deze mail/,
+		})
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
-		await expect(dialog.locator('input').filter({ hasNot: page.locator('[type=search]') }).first()).toHaveValue(TICKET_MAIL)
+		await expect(
+			dialog
+				.locator('input')
+				.filter({ hasNot: page.locator('[type=search]') })
+				.first(),
+		).toHaveValue(TICKET_MAIL)
 		await expect(dialog).toContainText('Bakkerij de Korenschoof')
 		await expect(dialog).toContainText('Anna de Bakker')
 		if (SHOTS) await page.screenshot({ path: `${SHOTS}/2-ticket-dialog.png` })
 
-		await dialog.getByRole('button', { name: /^\s*(Create|Aanmaken)\s*$/ }).click()
+		await dialog
+			.getByRole('button', { name: /^\s*(Create|Aanmaken)\s*$/ })
+			.click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
 
-		const made = async () => (await byTitle(page, 'ticket', TICKET_MAIL)).filter((row) => !before.has(idOf(row)))
-		await expect.poll(async () => (await made()).length, { timeout: 30_000 }).toBe(1)
+		const made = async () =>
+			(await byTitle(page, 'ticket', TICKET_MAIL)).filter(
+				(row) => !before.has(idOf(row)),
+			)
+		await expect
+			.poll(async () => (await made()).length, { timeout: 30_000 })
+			.toBe(1)
 		const [ticket] = await made()
 		created.push(['ticket', idOf(ticket)])
-		expect(ticket).toMatchObject({ ticketType: 'request', channel: 'email', status: 'new', contact: contactId, client: clientId })
+		expect(ticket).toMatchObject({
+			ticketType: 'request',
+			channel: 'email',
+			status: 'new',
+			contact: contactId,
+			client: clientId,
+		})
 
-		await expect.poll(async () => await filesOf(page, ticket), { timeout: 30_000 }).toEqual([`${TICKET_MAIL}.eml`, 'factuur-2026-114.pdf'])
+		await expect
+			.poll(async () => await filesOf(page, ticket), { timeout: 30_000 })
+			.toEqual([`${TICKET_MAIL}.eml`, 'factuur-2026-114.pdf'])
 
-		await expect(page.getByRole('region', { name: /^(Connected to|Gekoppeld aan)$/ })).toContainText(TICKET_MAIL, { timeout: 30_000 })
+		await expect(
+			page.getByRole('region', { name: /^(Connected to|Gekoppeld aan)$/ }),
+		).toContainText(TICKET_MAIL, { timeout: 30_000 })
 		if (SHOTS) await page.screenshot({ path: `${SHOTS}/3-ticket-connected.png` })
 	})
 
 	test('a lead lands in the default pipeline', async ({ page }) => {
 		await openMail(page, LEAD_MAIL)
-		await page.getByRole('button', { name: /New lead from this mail|Nieuwe lead uit deze mail/ }).click()
-		const dialog = page.getByRole('dialog').filter({ hasText: /New lead from this mail|Nieuwe lead uit deze mail/ })
+		await page
+			.getByRole('button', {
+				name: /New lead from this mail|Nieuwe lead uit deze mail/,
+			})
+			.click()
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ hasText: /New lead from this mail|Nieuwe lead uit deze mail/ })
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
 		await expect(dialog).toContainText('Sales')
 		if (SHOTS) await page.screenshot({ path: `${SHOTS}/4-lead-dialog.png` })
 
-		await dialog.getByRole('button', { name: /^\s*(Create|Aanmaken)\s*$/ }).click()
+		await dialog
+			.getByRole('button', { name: /^\s*(Create|Aanmaken)\s*$/ })
+			.click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
 
-		await expect.poll(async () => (await byTitle(page, 'lead', LEAD_MAIL)).length, { timeout: 30_000 }).toBe(1)
+		await expect
+			.poll(async () => (await byTitle(page, 'lead', LEAD_MAIL)).length, {
+				timeout: 30_000,
+			})
+			.toBe(1)
 		const [lead] = await byTitle(page, 'lead', LEAD_MAIL)
 		created.push(['lead', idOf(lead)])
 		expect(lead).toMatchObject({ source: 'email', status: 'open' })
-		const pipelines = await call(page, 'GET', `${OBJECTS}/pipeline?isDefault=true&_limit=5`)
-		const defaults = ((pipelines.body.results as Array<Record<string, unknown>>) || []).map(idOf)
+		const pipelines = await call(
+			page,
+			'GET',
+			`${OBJECTS}/pipeline?isDefault=true&_limit=5`,
+		)
+		const defaults = (
+			(pipelines.body.results as Array<Record<string, unknown>>) || []
+		).map(idOf)
 		expect(defaults).toContain(String(lead.pipeline))
-		await expect.poll(async () => await filesOf(page, lead), { timeout: 30_000 }).toEqual([`${LEAD_MAIL}.eml`])
+		await expect
+			.poll(async () => await filesOf(page, lead), { timeout: 30_000 })
+			.toEqual([`${LEAD_MAIL}.eml`])
 	})
 
 	test('a mail connected to an existing lead is filed on it', async ({ page }) => {
 		await openMail(page, LEAD_MAIL)
 		const title = `E2E Feestzaal De Linde ${Date.now()}`
-		const pipelines = await call(page, 'GET', `${OBJECTS}/pipeline?isDefault=true&_limit=1`)
-		const pipeline = idOf(((pipelines.body.results as Array<Record<string, unknown>>) || [])[0] || {})
-		const made = await call(page, 'POST', `${OBJECTS}/lead`, { title, pipeline, status: 'open' })
+		const pipelines = await call(
+			page,
+			'GET',
+			`${OBJECTS}/pipeline?isDefault=true&_limit=1`,
+		)
+		const pipeline = idOf(
+			((pipelines.body.results as Array<Record<string, unknown>>) || [])[0]
+				|| {},
+		)
+		const made = await call(page, 'POST', `${OBJECTS}/lead`, {
+			title,
+			pipeline,
+			status: 'open',
+		})
 		expect(made.status, 'creating the lead').toBeLessThan(300)
 		created.push(['lead', idOf(made.body)])
 		expect(await filesOf(page, made.body)).toEqual([])
@@ -231,39 +357,67 @@ test.describe('a mail becomes a ticket or a lead', () => {
 		await expect(result).toBeVisible({ timeout: 30_000 })
 		await result.click()
 
-		await expect.poll(async () => await filesOf(page, made.body), { timeout: 30_000 }).toEqual([`${LEAD_MAIL}.eml`])
-		await expect(page.getByRole('region', { name: /^(Connected to|Gekoppeld aan)$/ })).toContainText(title, { timeout: 30_000 })
-		if (SHOTS) await page.screenshot({ path: `${SHOTS}/5-existing-lead-connected.png` })
+		await expect
+			.poll(async () => await filesOf(page, made.body), { timeout: 30_000 })
+			.toEqual([`${LEAD_MAIL}.eml`])
+		await expect(
+			page.getByRole('region', { name: /^(Connected to|Gekoppeld aan)$/ }),
+		).toContainText(title, { timeout: 30_000 })
+		if (SHOTS)
+			await page.screenshot({ path: `${SHOTS}/5-existing-lead-connected.png` })
 	})
 
 	test('closing the dialog makes nothing', async ({ page }) => {
 		await openMail(page, LEAD_MAIL)
 		const before = (await byTitle(page, 'ticket', LEAD_MAIL)).length
-		await page.getByRole('button', { name: /New ticket from this mail|Nieuw ticket uit deze mail/ }).click()
-		const dialog = page.getByRole('dialog').filter({ hasText: /New ticket from this mail|Nieuw ticket uit deze mail/ })
+		await page
+			.getByRole('button', {
+				name: /New ticket from this mail|Nieuw ticket uit deze mail/,
+			})
+			.click()
+		const dialog = page.getByRole('dialog').filter({
+			hasText: /New ticket from this mail|Nieuw ticket uit deze mail/,
+		})
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
-		await dialog.getByRole('button', { name: /^\s*(Cancel|Annuleren)\s*$/ }).click()
+		await dialog
+			.getByRole('button', { name: /^\s*(Cancel|Annuleren)\s*$/ })
+			.click()
 		await expect(dialog).toBeHidden({ timeout: 15_000 })
 		expect((await byTitle(page, 'ticket', LEAD_MAIL)).length).toBe(before)
 	})
 
-	test('a mail that cannot be filed leaves the ticket connected', async ({ page }) => {
+	test('a mail that cannot be filed leaves the ticket connected', async ({
+		page,
+	}) => {
 		// REQ-MTL-003 Filing fails: filing is server-side (MailConnectedListener),
 		// so the failure is a mail pipelinq cannot read for this person. The
 		// connection is saved, nothing is filed, and the failure is only logged.
 		await gotoAppRoute(page, '/clients')
 		const accounts = await call(page, 'GET', '/index.php/apps/mail/api/accounts')
-		const account = ((accounts.body as unknown as Array<Record<string, unknown>>)[0] || {})
+		const account =
+			(accounts.body as unknown as Array<Record<string, unknown>>)[0] || {}
 		const link = `${String(account.accountId ?? account.id)}/999999999`
 		const title = `E2E unreadable mail ${Date.now()}`
-		const made = await call(page, 'POST', `${OBJECTS}/ticket`, { title, ticketType: 'request', status: 'new', channel: 'email' })
+		const made = await call(page, 'POST', `${OBJECTS}/ticket`, {
+			title,
+			ticketType: 'request',
+			status: 'new',
+			channel: 'email',
+		})
 		expect(made.status, 'creating the ticket').toBeLessThan(300)
 		created.push(['ticket', idOf(made.body)])
 
-		const connected = await call(page, 'POST', `/index.php/apps/openregister/api/v1/objects/${idOf(made.body)}/_linked/mail`, { id: link })
+		const connected = await call(
+			page,
+			'POST',
+			`/index.php/apps/openregister/api/v1/objects/${idOf(made.body)}/_linked/mail`,
+			{ id: link },
+		)
 		expect(connected.status, 'connecting the mail').toBeLessThan(300)
 
-		const ticket = (await call(page, 'GET', `${OBJECTS}/ticket/${idOf(made.body)}`)).body
+		const ticket = (
+			await call(page, 'GET', `${OBJECTS}/ticket/${idOf(made.body)}`)
+		).body
 		expect((ticket['@self'] as Record<string, unknown>).mail).toContain(link)
 		expect(await filesOf(page, ticket)).toEqual([])
 	})

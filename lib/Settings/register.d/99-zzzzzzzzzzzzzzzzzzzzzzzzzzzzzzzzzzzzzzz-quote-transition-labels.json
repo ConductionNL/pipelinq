@@ -1,0 +1,24 @@
+{
+  "_note": "product-catalog-quoting recall-quote-for-editing: the quote page's More menu showed the raw action key 'BackToDraft' for taking a sent quote back. The transition now carries its own words (OpenRegister's TransitionEngine passes a transition's label to the menu, per language). Named to merge after every earlier salesQuote fragment so its version wins: salesQuote 1.8.0 -> 1.9.0.",
+  "components": {
+    "schemas": {
+      "salesQuote": {
+        "slug": "salesQuote",
+        "version": "1.9.0",
+        "configuration": {
+          "x-openregister-lifecycle": {
+            "transitions": {
+              "backToDraft": {
+                "label": {
+                  "en": "Take back to edit",
+                  "nl": "Terugtrekken",
+                  "de": "Zur Bearbeitung zurücknehmen"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

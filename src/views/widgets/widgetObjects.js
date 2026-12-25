@@ -75,7 +75,5 @@ export async function createWidgetObject(typeConfig, creation) {
  * @return {string} The value the option stands for.
  */
 export function optionValue(value) {
-	return typeof value === 'object'
-		? value.id
-		: value
+	return typeof value === 'object' ? value.id : value
 }

@@ -6,7 +6,6 @@ The unit suite runs the same way on a bare host and inside a Nextcloud with Open
 ## Requirements
 ### Requirement: Deterministic OpenRegister-stub precedence in the unit suite
 
-@e2e exclude both scenarios are about THE PHPUNIT SUITE'S OWN CLASS-LOADING —
 which file `OCA\OpenRegister\Service\ObjectService` resolves to inside a
 `phpunit` process, on a bare host versus inside a Nextcloud with the real
 OpenRegister enabled. That is a property of a test run, observed from inside

@@ -81,6 +81,19 @@ class WebChatAssistantTurn {
 			return $conversation;
 		}
 
+		return $this->recordReply(conversation: $conversation, conversationId: $conversationId, reply: $reply);
+	}//end answer()
+
+	/**
+	 * Store the assistant's reply and update the conversation's token and unsourced count.
+	 *
+	 * @param array<string, mixed> $conversation   The conversation.
+	 * @param string               $conversationId Its id.
+	 * @param array<string, mixed> $reply          The assistant's reply.
+	 *
+	 * @return array<string, mixed> The conversation.
+	 */
+	private function recordReply(array $conversation, string $conversationId, array $reply): array {
 		$this->store->addMessage(
 			message: $this->messages->row(
 				conversationId: $conversationId,
@@ -97,5 +110,5 @@ class WebChatAssistantTurn {
 		}
 
 		return $conversation;
-	}//end answer()
+	}//end recordReply()
 }//end class

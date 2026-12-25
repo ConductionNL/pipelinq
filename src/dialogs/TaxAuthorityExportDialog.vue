@@ -163,19 +163,32 @@ export default {
 		 * @spec openspec/specs/pos-kassakoppeling-audit/spec.md
 		 */
 		async download() {
-			const params = new URLSearchParams({ from: this.fromDate, to: this.toDate, format: this.format })
+			const params = new URLSearchParams({
+				from: this.fromDate,
+				to: this.toDate,
+				format: this.format,
+			})
 			const response = await fetch(
-				generateUrl(`/apps/pipelinq/api/kassakoppeling/audit/export?${params.toString()}`),
+				generateUrl(
+					`/apps/pipelinq/api/kassakoppeling/audit/export?${params.toString()}`,
+				),
 				{ method: 'GET', headers: { requesttoken: OC.requestToken } },
 			)
 			if (!response.ok) {
-				showError(response.status === 403
-					? t('pipelinq', 'Only administrators may export for the tax authority.')
-					: t('pipelinq', 'Tax authority export failed.'))
+				showError(
+					response.status === 403
+						? t(
+								'pipelinq',
+								'Only administrators may export for the tax authority.',
+							)
+						: t('pipelinq', 'Tax authority export failed.'),
+				)
 				return false
 			}
 			const blob = await response.blob()
-			const matched = (response.headers.get('Content-Disposition') || '').match(/filename="?([^";]+)"?/)
+			const matched = (
+				response.headers.get('Content-Disposition') || ''
+			).match(/filename="?([^";]+)"?/)
 			const objectUrl = window.URL.createObjectURL(blob)
 			const link = document.createElement('a')
 			link.href = objectUrl

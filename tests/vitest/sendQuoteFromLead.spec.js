@@ -49,7 +49,15 @@ vi.mock('@nextcloud/vue', () => ({
 		props: { disabled: Boolean },
 		emits: ['click'],
 		render() {
-			return h('button', { type: 'button', disabled: this.disabled, onClick: () => this.$emit('click') }, this.$slots.default?.())
+			return h(
+				'button',
+				{
+					type: 'button',
+					disabled: this.disabled,
+					onClick: () => this.$emit('click'),
+				},
+				this.$slots.default?.(),
+			)
 		},
 	},
 	NcSelect: {
@@ -65,7 +73,10 @@ vi.mock('@nextcloud/vue', () => ({
 		props: ['modelValue', 'label', 'type', 'id'],
 		emits: ['update:modelValue'],
 		render() {
-			return h('label', {}, [this.label, h('input', { type: 'date', id: this.id })])
+			return h('label', {}, [
+				this.label,
+				h('input', { type: 'date', id: this.id }),
+			])
 		},
 	},
 }))
@@ -75,7 +86,8 @@ const LEAD = '0e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b'
 let Modal
 
 beforeAll(async () => {
-	globalThis.t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+	globalThis.t = (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
 	Modal = (await import('../../src/modals/SendQuoteModal.vue')).default
 })
 
@@ -86,7 +98,11 @@ beforeEach(() => {
 		available: true,
 		templates: [{ id: 'tpl-q', name: 'Offerte', description: '' }],
 	})
-	quotes.fetchQuoteRecipient.mockResolvedValue({ email: 'kees@degraaf.example', name: 'Kees Bakker', source: 'contact' })
+	quotes.fetchQuoteRecipient.mockResolvedValue({
+		email: 'kees@degraaf.example',
+		name: 'Kees Bakker',
+		source: 'contact',
+	})
 })
 
 function mountOnLead() {
@@ -113,15 +129,24 @@ describe('SendQuoteModal', () => {
 		await flushPromises()
 
 		expect(quotes.fetchQuoteRecipient).toHaveBeenCalledWith(LEAD)
-		expect(w.find('[data-testid="quote-recipient"]').text()).toBe('The quote goes to Kees Bakker (kees@degraaf.example).')
+		expect(w.find('[data-testid="quote-recipient"]').text()).toBe(
+			'The quote goes to Kees Bakker (kees@degraaf.example).',
+		)
 
 		w.vm.validUntil = new Date(2026, 11, 17)
 		await w.find('[data-testid="quote-send"]').trigger('click')
 		await flushPromises()
 
-		expect(quotes.sendQuote).toHaveBeenCalledWith(LEAD, { templateId: 'tpl-q', validUntil: '2026-12-17' })
-		expect(w.find('[data-testid="quote-result"]').text()).toContain('Quote OFF-2026-0042 was sent to kees@degraaf.example.')
-		expect(w.find('[data-testid="quote-result"]').text()).toContain('/Pipelinq/OFF-2026-0042 Nieuw kantoor.pdf')
+		expect(quotes.sendQuote).toHaveBeenCalledWith(LEAD, {
+			templateId: 'tpl-q',
+			validUntil: '2026-12-17',
+		})
+		expect(w.find('[data-testid="quote-result"]').text()).toContain(
+			'Quote OFF-2026-0042 was sent to kees@degraaf.example.',
+		)
+		expect(w.find('[data-testid="quote-result"]').text()).toContain(
+			'/Pipelinq/OFF-2026-0042 Nieuw kantoor.pdf',
+		)
 		w.unmount()
 	})
 
@@ -131,21 +156,32 @@ describe('SendQuoteModal', () => {
 		await flushPromises()
 
 		expect(w.find('[data-testid="quote-no-recipient"]').exists()).toBe(true)
-		expect(w.find('[data-testid="quote-send"]').attributes('disabled')).toBeDefined()
+		expect(
+			w.find('[data-testid="quote-send"]').attributes('disabled'),
+		).toBeDefined()
 		await w.find('[data-testid="quote-send"]').trigger('click')
 		expect(quotes.sendQuote).not.toHaveBeenCalled()
 		w.unmount()
 	})
 
-	it('shows the server\'s message when the send is refused', async () => {
-		quotes.sendQuote.mockRejectedValue({ response: { data: { message: 'The quote was made and filed, but the mail could not be sent.' } } })
+	it("shows the server's message when the send is refused", async () => {
+		quotes.sendQuote.mockRejectedValue({
+			response: {
+				data: {
+					message:
+						'The quote was made and filed, but the mail could not be sent.',
+				},
+			},
+		})
 		const w = mountOnLead()
 		await flushPromises()
 
 		await w.find('[data-testid="quote-send"]').trigger('click')
 		await flushPromises()
 
-		expect(w.find('[role="alert"]').text()).toBe('The quote was made and filed, but the mail could not be sent.')
+		expect(w.find('[role="alert"]').text()).toBe(
+			'The quote was made and filed, but the mail could not be sent.',
+		)
 		expect(w.find('[data-testid="quote-result"]').exists()).toBe(false)
 		w.unmount()
 	})
@@ -154,7 +190,9 @@ describe('SendQuoteModal', () => {
 		const w = mountOnLead()
 		await flushPromises()
 
-		const results = await axe.run(w.element, { rules: { 'color-contrast': { enabled: false } } })
+		const results = await axe.run(w.element, {
+			rules: { 'color-contrast': { enabled: false } },
+		})
 
 		expect(results.violations.map((v) => v.id)).toEqual([])
 		w.unmount()
@@ -167,7 +205,11 @@ describe('the Send quote header action', () => {
 	const action = lead.config.headerActions.find((a) => a.id === 'send-quote')
 
 	it('opens the quote modal from LeadDetail', () => {
-		expect(action).toMatchObject({ type: 'open-modal', target: 'SendQuoteModal', label: 'Send quote' })
+		expect(action).toMatchObject({
+			type: 'open-modal',
+			target: 'SendQuoteModal',
+			label: 'Send quote',
+		})
 	})
 
 	it('is hidden, not disabled, while filinq is absent', () => {
@@ -181,15 +223,21 @@ describe('the Send quote header action', () => {
 	})
 
 	it('is registered under its target name', () => {
-		expect(read('src/registry.js')).toMatch(/SendQuoteModal: \{\n\t\tkind: 'modal',\n\t\tcomponent: SendQuoteModal,/)
+		expect(read('src/registry.js')).toMatch(
+			/SendQuoteModal: \{\n\t\tkind: 'modal',\n\t\tcomponent: SendQuoteModal,/,
+		)
 	})
 })
 
 describe('the quote date helpers', () => {
 	it('default to thirty days ahead and write the date as Y-m-d', async () => {
-		const { defaultValidUntil, isoDate } = await vi.importActual('../../src/services/quotes.js')
+		const { defaultValidUntil, isoDate } = await vi.importActual(
+			'../../src/services/quotes.js',
+		)
 
-		expect(isoDate(defaultValidUntil(new Date(2026, 10, 17, 15, 30)))).toBe('2026-12-17')
+		expect(isoDate(defaultValidUntil(new Date(2026, 10, 17, 15, 30)))).toBe(
+			'2026-12-17',
+		)
 		expect(isoDate(new Date(2027, 0, 5))).toBe('2027-01-05')
 	})
 })

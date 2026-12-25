@@ -33,7 +33,10 @@
 
 <script>
 import { generateUrl } from '@nextcloud/router'
-import { getAnalyticsOverview, getCommercialOverview } from '../../services/dashboardData.js'
+import {
+	getAnalyticsOverview,
+	getCommercialOverview,
+} from '../../services/dashboardData.js'
 import { formatMoney, formatNumber } from '../../services/localeUtils.js'
 import { objectsUrl } from '../../services/objectFetch.js'
 import { initializeStores } from '../../store/store.js'
@@ -56,7 +59,9 @@ export function monthStart(now) {
  */
 export function weekStart(now) {
 	const offset = (now.getDay() + 6) % 7
-	return isoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset))
+	return isoDay(
+		new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset),
+	)
 }
 
 /**
@@ -65,7 +70,13 @@ export function weekStart(now) {
  */
 function isoDay(date) {
 	const pad = (value) => String(value).padStart(2, '0')
-	return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate())
+	return (
+		date.getFullYear()
+		+ '-'
+		+ pad(date.getMonth() + 1)
+		+ '-'
+		+ pad(date.getDate())
+	)
 }
 
 /**
@@ -81,13 +92,16 @@ async function countObjects(registry, type, params = {}) {
 	const typeConfig = registry[type]
 	if (!typeConfig) return null
 	try {
-		const response = await fetch(objectsUrl(typeConfig, { _limit: 1, ...params }), {
-			headers: {
-				'Content-Type': 'application/json',
-				requesttoken: OC.requestToken,
-				'OCS-APIREQUEST': 'true',
+		const response = await fetch(
+			objectsUrl(typeConfig, { _limit: 1, ...params }),
+			{
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: OC.requestToken,
+					'OCS-APIREQUEST': 'true',
+				},
 			},
-		})
+		)
 		if (!response.ok) return null
 		const data = await response.json()
 		const total = Number(data?.total)
@@ -136,26 +150,44 @@ export default {
 					id: 'clients',
 					label: this.t('pipelinq', 'Clients'),
 					value: this.count(this.clients),
-					note: this.newClients === null ? '' : this.t('pipelinq', '+{count} this month', { count: formatNumber(this.newClients) }),
+					note:
+						this.newClients === null
+							? ''
+							: this.t('pipelinq', '+{count} this month', {
+									count: formatNumber(this.newClients),
+								}),
 				},
 				{
 					id: 'open-leads',
 					label: this.t('pipelinq', 'Open leads'),
 					value: this.count(commercial.openCount),
-					note: this.newLeads === null ? '' : this.n('pipelinq', '%n new this week', '%n new this week', this.newLeads),
+					note:
+						this.newLeads === null
+							? ''
+							: this.n(
+									'pipelinq',
+									'%n new this week',
+									'%n new this week',
+									this.newLeads,
+								),
 				},
 				{
 					id: 'pipeline-value',
 					label: this.t('pipelinq', 'Pipeline value'),
 					value: this.money(commercial.openPipelineValue),
 					note: this.isNumber(commercial.weightedForecast)
-						? this.t('pipelinq', 'weighted {value}', { value: formatMoney(commercial.weightedForecast) })
+						? this.t('pipelinq', 'weighted {value}', {
+								value: formatMoney(commercial.weightedForecast),
+							})
 						: '',
 				},
 				{
 					id: 'conversion',
 					label: this.t('pipelinq', 'Conversion'),
-					value: this.isNumber(overview.leadConversionRate) ? Math.round(overview.leadConversionRate) + '%' : '–',
+					value: this.isNumber(overview.leadConversionRate)
+						? Math.round(overview.leadConversionRate) + '%'
+						: '–',
+
 					note: this.conversionNote(overview),
 				},
 			]
@@ -169,7 +201,12 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-07-dashboard-widgets-requests-tasks-figures/specs/dashboard/spec.md#requirement-the-nextcloud-dashboard-shows-the-crm-figures-to-whoever-may-see-them
 		 */
 		isNumber(value) {
-			return value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))
+			return (
+				value !== null
+				&& value !== undefined
+				&& value !== ''
+				&& Number.isFinite(Number(value))
+			)
 		},
 
 		/**
@@ -205,7 +242,13 @@ export default {
 			if (!this.isNumber(previous)) return this.t('pipelinq', 'this quarter')
 			const points = Math.round(Number(current) - Number(previous))
 			const signed = (points > 0 ? '+' : '') + points
-			return this.n('pipelinq', 'quarter, {points} point', 'quarter, {points} points', Math.abs(points), { points: signed })
+			return this.n(
+				'pipelinq',
+				'quarter, {points} point',
+				'quarter, {points} points',
+				Math.abs(points),
+				{ points: signed },
+			)
 		},
 
 		/**
@@ -220,14 +263,25 @@ export default {
 			try {
 				const { objectStore } = await initializeStores()
 				const registry = objectStore.objectTypeRegistry || {}
-				const [clients, newClients, newLeads, commercial, overview] = await Promise.all([
-					countObjects(registry, 'client'),
-					countObjects(registry, 'client', { '@self[created][gte]': monthStart(now) }),
-					countObjects(registry, 'lead', { '@self[created][gte]': weekStart(now) }),
-					getCommercialOverview(PERIOD).catch(() => null),
-					getAnalyticsOverview(PERIOD).catch(() => null),
-				])
-				Object.assign(this, { clients, newClients, newLeads, commercial, overview })
+				const [clients, newClients, newLeads, commercial, overview] =
+					await Promise.all([
+						countObjects(registry, 'client'),
+						countObjects(registry, 'client', {
+							'@self[created][gte]': monthStart(now),
+						}),
+						countObjects(registry, 'lead', {
+							'@self[created][gte]': weekStart(now),
+						}),
+						getCommercialOverview(PERIOD).catch(() => null),
+						getAnalyticsOverview(PERIOD).catch(() => null),
+					])
+				Object.assign(this, {
+					clients,
+					newClients,
+					newLeads,
+					commercial,
+					overview,
+				})
 			} catch (err) {
 				console.error('CrmFiguresWidget fetch error:', err)
 			} finally {

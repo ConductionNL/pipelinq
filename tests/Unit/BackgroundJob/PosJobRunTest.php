@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\BackgroundJob\GenerateZReportJob;
 use OCA\Pipelinq\BackgroundJob\PosRetryBackoffJob;
 use OCA\Pipelinq\Service\PosBookkeepingService;
@@ -33,7 +34,6 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
@@ -48,6 +48,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedToArray
+ * @uses   \OCA\Pipelinq\BackgroundJob\PosBookkeepingTimedJob
  */
 final class PosJobRunTest extends TestCase {
 
@@ -118,8 +119,10 @@ final class PosJobRunTest extends TestCase {
 				return $this->rows;
 			}//end findAll()
 		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($objects);
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			static fn (array $config = []): array => $objects->findAll(config: $config)
+		);
 
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(
@@ -137,7 +140,7 @@ final class PosJobRunTest extends TestCase {
 			$this->createMock(ITimeFactory::class),
 			$appConfig,
 			$this->service,
-			$container,
+			$objectService,
 			$logger
 		);
 	}//end job()

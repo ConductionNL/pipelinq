@@ -104,7 +104,9 @@ test('Complaints: the tab narrows the list to complaint tickets', async ({
 })
 
 // @e2e openspec/specs/klachtenregistratie/spec.md
-test('Complaints: New request opens a create modal with a form', async ({ page }) => {
+test('Complaints: New request opens a create modal with a form', async ({
+	page,
+}) => {
 	await openApp(page)
 	await navClick(page, 'All tickets', /\/tickets/)
 	await clickQuickFilter(page, 'Complaints')

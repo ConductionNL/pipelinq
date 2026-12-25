@@ -26,7 +26,11 @@ const cti = vi.hoisted(() => ({
 }))
 
 vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: {}, CnMarkdownEditor: {} }))
-vi.mock('@nextcloud/dialogs', () => ({ FilePickerClosed: class {}, getFilePickerBuilder: vi.fn(), showError: vi.fn() }))
+vi.mock('@nextcloud/dialogs', () => ({
+	FilePickerClosed: class {},
+	getFilePickerBuilder: vi.fn(),
+	showError: vi.fn(),
+}))
 vi.mock('@nextcloud/dialogs/style.css', () => ({}))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: {},
@@ -63,7 +67,15 @@ beforeEach(() => {
  * @return {object} A compose modal context.
  */
 function composeCtx(post) {
-	return { ...compose.methods, post, model: { body: 'Hi' }, chosenAccounts: ['a1'], saving: false, error: 'old', $emit: vi.fn() }
+	return {
+		...compose.methods,
+		post,
+		model: { body: 'Hi' },
+		chosenAccounts: ['a1'],
+		saving: false,
+		error: 'old',
+		$emit: vi.fn(),
+	}
 }
 
 describe('SocialPostComposeModal.save', () => {
@@ -75,10 +87,16 @@ describe('SocialPostComposeModal.save', () => {
 		expect(ctx.saving).toBe(true)
 		expect(ctx.error).toBe('')
 		await pending
-		expect(social.createPost).toHaveBeenCalledWith({ body: 'Hi', accountIds: ['a1'] })
+		expect(social.createPost).toHaveBeenCalledWith({
+			body: 'Hi',
+			accountIds: ['a1'],
+		})
 		expect(social.updatePost).not.toHaveBeenCalled()
 		expect(social.movePost).toHaveBeenCalledWith('n1', 'submit')
-		expect(ctx.$emit).toHaveBeenCalledWith('saved', { uuid: 'n1', status: 'submitted' })
+		expect(ctx.$emit).toHaveBeenCalledWith('saved', {
+			uuid: 'n1',
+			status: 'submitted',
+		})
 		expect(ctx.saving).toBe(false)
 	})
 
@@ -86,13 +104,19 @@ describe('SocialPostComposeModal.save', () => {
 		social.updatePost.mockResolvedValue({ id: 'p1' })
 		const ctx = composeCtx({ id: 'p1', uuid: 'u1' })
 		await compose.methods.save.call(ctx, false)
-		expect(social.updatePost).toHaveBeenCalledWith('p1', { body: 'Hi', accountIds: ['a1'] })
+		expect(social.updatePost).toHaveBeenCalledWith('p1', {
+			body: 'Hi',
+			accountIds: ['a1'],
+		})
 		expect(social.movePost).not.toHaveBeenCalled()
 		expect(ctx.$emit).toHaveBeenCalledWith('saved', { id: 'p1' })
 
 		social.updatePost.mockResolvedValue({ uuid: 'u1' })
 		await compose.methods.save.call(composeCtx({ uuid: 'u1' }), false)
-		expect(social.updatePost).toHaveBeenLastCalledWith('u1', { body: 'Hi', accountIds: ['a1'] })
+		expect(social.updatePost).toHaveBeenLastCalledWith('u1', {
+			body: 'Hi',
+			accountIds: ['a1'],
+		})
 	})
 
 	it('does not submit a saved post without an id', async () => {
@@ -104,7 +128,9 @@ describe('SocialPostComposeModal.save', () => {
 	})
 
 	it('shows the server error, or a general one', async () => {
-		social.createPost.mockRejectedValue({ response: { data: { error: 'Nope' } } })
+		social.createPost.mockRejectedValue({
+			response: { data: { error: 'Nope' } },
+		})
 		const ctx = composeCtx(null)
 		await compose.methods.save.call(ctx, false)
 		expect(ctx.error).toBe('Nope')
@@ -136,14 +162,24 @@ function cardCtx(call) {
 
 describe('IncomingCallCard.lookUp', () => {
 	it('fills the pop from the lookup', async () => {
-		cti.screenPop.mockResolvedValue({ action: 'open', matches: [{ id: 1 }], e164: '+31', rawNumber: '06' })
+		cti.screenPop.mockResolvedValue({
+			action: 'open',
+			matches: [{ id: 1 }],
+			e164: '+31',
+			rawNumber: '06',
+		})
 		const call = { id: 'c1', fromNumber: '06' }
 		const ctx = cardCtx(call)
 		const pending = card.methods.lookUp.call(ctx, call)
 		expect(ctx.looking).toBe(true)
 		await pending
 		expect(cti.screenPop).toHaveBeenCalledWith('06')
-		expect(ctx.pop).toEqual({ action: 'open', matches: [{ id: 1 }], e164: '+31', rawNumber: '06' })
+		expect(ctx.pop).toEqual({
+			action: 'open',
+			matches: [{ id: 1 }],
+			e164: '+31',
+			rawNumber: '06',
+		})
 		expect(ctx.looking).toBe(false)
 		expect(ctx.chooserOpen).toBe(false)
 		expect(ctx.intakeOpen).toBe(false)
@@ -155,11 +191,21 @@ describe('IncomingCallCard.lookUp', () => {
 		const call = { id: 'c1', fromNumber: '06' }
 		const ctx = cardCtx(call)
 		await card.methods.lookUp.call(ctx, call)
-		expect(ctx.pop).toEqual({ action: 'intake', matches: [], e164: '', rawNumber: '' })
+		expect(ctx.pop).toEqual({
+			action: 'intake',
+			matches: [],
+			e164: '',
+			rawNumber: '',
+		})
 
 		cti.screenPop.mockResolvedValue({ matches: 'x' })
 		await card.methods.lookUp.call(ctx, call)
-		expect(ctx.pop).toEqual({ action: 'intake', matches: [], e164: '', rawNumber: '' })
+		expect(ctx.pop).toEqual({
+			action: 'intake',
+			matches: [],
+			e164: '',
+			rawNumber: '',
+		})
 	})
 
 	it('drops the answer for a call that is gone or replaced', async () => {
@@ -211,10 +257,18 @@ describe('IncomingCallCard.wrapUpFor', () => {
 				...card.methods,
 				pop: { rawNumber: '06 1', matches: [{ name: 'Henk' }] },
 				displayName: (match) => match.name,
-				t: (app, text, vars) => text.replace('{reference}', vars?.reference ?? ''),
+				t: (app, text, vars) =>
+					text.replace('{reference}', vars?.reference ?? ''),
 				$router: { resolve: (to) => ({ href: '/tickets/' + to.params.id }) },
 			}
-			expect(card.methods.wrapUpFor.call(ctx, { id: 'c1', startedAt: '2026-01-01T10:00:00Z', fromNumber: '06', reference: 'R1' })).toEqual({
+			expect(
+				card.methods.wrapUpFor.call(ctx, {
+					id: 'c1',
+					startedAt: '2026-01-01T10:00:00Z',
+					fromNumber: '06',
+					reference: 'R1',
+				}),
+			).toEqual({
 				callId: 'c1',
 				preview: false,
 				number: '06 1',
@@ -224,7 +278,13 @@ describe('IncomingCallCard.wrapUpFor', () => {
 				recordedHref: '/tickets/c1',
 			})
 			ctx.pop = { rawNumber: '', matches: [{ name: 'A' }, { name: 'B' }] }
-			expect(card.methods.wrapUpFor.call(ctx, { id: 'preview', startedAt: 'nope', fromNumber: '06' })).toEqual({
+			expect(
+				card.methods.wrapUpFor.call(ctx, {
+					id: 'preview',
+					startedAt: 'nope',
+					fromNumber: '06',
+				}),
+			).toEqual({
 				callId: 'preview',
 				preview: true,
 				number: '06',
@@ -234,7 +294,12 @@ describe('IncomingCallCard.wrapUpFor', () => {
 				recordedHref: '',
 			})
 			ctx.pop = null
-			expect(card.methods.wrapUpFor.call(ctx, { id: 'c2', startedAt: '2026-01-01T10:05:00Z' })).toMatchObject({
+			expect(
+				card.methods.wrapUpFor.call(ctx, {
+					id: 'c2',
+					startedAt: '2026-01-01T10:05:00Z',
+				}),
+			).toMatchObject({
 				number: '',
 				clientName: '',
 				durationSeconds: 0,

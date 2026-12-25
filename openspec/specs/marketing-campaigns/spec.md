@@ -20,8 +20,10 @@ A `campaign` object MUST carry a name, a goal, a `utmCampaign` slug, a `utmSourc
 - **THEN** its `utmCampaign` is `webinar-ai-voor-gemeenten` both times
 
 #### Scenario: A source outside the vocabulary is refused
+@e2e exclude covered by CampaignServiceTest::testRefusesASourceOutsideTheVocabulary and CampaignControllerTest::testAnUnknownSourceIsRefusedWithTheValueAndTheAllowedList (phpunit): saving utmSource 'Beurs' answers unknown_utm_source with the value and the configured sources and stores no campaign; the endpoint answers 422 carrying error, value and allowed
 - **WHEN** a campaign is saved with `utmSource` `Beurs`
 - **THEN** the write is refused with `unknown_utm_source`, and the response names `Beurs` and the configured vocabulary
+@e2e exclude covered by CampaignServiceTest::testRefusesASourceOutsideTheVocabulary (phpunit): saving utmSource Beurs is refused with unknown_utm_source, names Beurs and the allowed vocabulary, and stores no campaign
 
 #### Scenario: The Campaigns page lists the seeded campaign
 - **WHEN** a marketer opens the Campaigns page under Marketing
@@ -42,14 +44,15 @@ A blast that belongs to no campaign MUST be decorated exactly as it is today. Re
 - **THEN** its links carry `utm_source=nieuwsbrief`, `utm_medium=email`, `utm_campaign=webinar-ai-voor-gemeenten` and `utm_content=<blast id>`
 
 #### Scenario: A partial campaign falls back per parameter
+@e2e exclude covered by CampaignLinkDecoratorTest::testAPartialCampaignFallsBackPerParameter (phpunit): a campaign with only utmSource gives utm_source linkedin while utm_medium email and utm_campaign keep their per-blast values.
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/CampaignLinkDecoratorTest.php (testAPartialCampaignFallsBackPerParameter).
 - **WHEN** the campaign sets `utmSource` and nothing else
 - **THEN** `utm_source` is the campaign's, and `utm_medium` and `utm_campaign` keep their per-blast values
+@e2e exclude covered by CampaignLinkDecoratorTest::testAPartialCampaignFallsBackPerParameter (phpunit)
 
 #### Scenario: A blast without a campaign is unchanged
+@e2e exclude covered by CampaignLinkDecoratorTest::testABlastWithoutACampaignIsUnchanged and ::testAddsAllFourParametersToABareLink (phpunit): without a campaign the decorated link is the same as before, with utm_source email, utm_medium email, the blast slug as utm_campaign and the blast id as utm_content.
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/CampaignLinkDecoratorTest.php (testAddsAllFourParametersToABareLink, testABlastWithoutACampaignIsUnchanged) and tests/Unit/Service/BlastServiceTest.php (testDispatchDecoratesTheTemplateBodyWithCampaignParameters).
 - **WHEN** a blast has no `campaignId`
 - **THEN** the four parameters are `email`, `email`, the blast slug and the blast id, as before this change
 
@@ -67,7 +70,6 @@ On success the campaign MUST record the returned `pageId`, `route`, `publicUrl` 
 
 #### Scenario: Portaliq's error reaches the marketer unchanged
 
-@e2e exclude same reason: portaliq is absent on the CI instance, so the only reachable code is the `portaliq_missing` branch, which the next scenario covers. Asserted by tests/Unit/Service/LandingPageProvisioningServiceTest.php (testSurfacesDuplicateRouteVerbatim, testSurfacesInvalidFormVerbatim, testRecordsNothingOnFailure).
 - **WHEN** portaliq answers `duplicate_route`
 - **THEN** the response's `error` is `duplicate_route` and the campaign is not modified
 
@@ -82,27 +84,33 @@ A campaign's landing-page form SHALL declare `lead` as its destination, checked 
 A form made before forms named a destination SHALL get `lead` as its destination once, by a repair step that writes the same declaration a new form carries. The step SHALL leave a form that already names a destination alone, and SHALL touch only forms pipelinq asked for.
 
 #### Scenario: A first submission creates a contact, a lead and a touchpoint
+@e2e exclude covered by SubmittedLeadIntakeTest::testAFirstSubmissionCreatesItsContactAndClient and testTheStoredLeadGetsItsSubmitTouchpoint (phpunit): an unknown email gets a contact, the lead is named after the visitor and its stored row gets one submit touchpoint carrying the first and last touch.
 - **WHEN** a landing-page form is submitted for an unknown email address
 - **THEN** a lead with `firstTouch` and `lastTouch`, a contact and a `submit` touchpoint exist before the response returns
 
 #### Scenario: A redelivered submission creates nothing twice
+@e2e exclude covered by SubmittedLeadIntakeTest::testARedeliveredSubmissionCreatesNothingTwice (phpunit): a second delivery with the same nonce writes no touchpoint and no contact (one touchpoint, zero contacts after both); dropping the nonce guard fails it.
 - **WHEN** the same submit arrives a second time with the same nonce as idempotency key
 - **THEN** the response repeats the first lead's reference and no object is written
 
 #### Scenario: A known contact gets a lead, not a duplicate contact
+@e2e exclude covered by SubmittedLeadIntakeTest::testAKnownContactAndClientAreReused (phpunit): a submission for JANE.DOE@EXAMPLE.COM reuses the contact stored as jane.doe@example.com and the known client, leaving one contact and one client; dropping the lowercase of the address fails it.
 - **WHEN** a submission arrives for `JANE.DOE@EXAMPLE.COM` and a contact exists for `jane.doe@example.com`
 - **THEN** that contact is reused and only a lead and a touchpoint are written
 
 #### Scenario: A new landing page names its destination
+@e2e exclude covered by LandingPageProvisioningServiceTest::testTheRequestNamesTheLeadASubmitCreates (phpunit): the landing-page request's form destination is register pipelinq, schema lead, with the campaign fixed and a destination property for every form field.
 - **WHEN** a campaign asks for its landing page
 - **THEN** the request's form carries `destination` with register `pipelinq`, schema `lead`, a property for every form field, and the campaign as a fixed value
 
 #### Scenario: An existing form gets its destination once
+@e2e exclude covered by FormDestinationBackfillTest::testAFormWithoutADestinationSubmitsIntoItsCampaignsLead and testAFormThatNamesADestinationIsLeftAlone (phpunit): a form without a destination submits into lead with its campaign fixed, a form that names ticket is left alone.
 - **GIVEN** a hosted form pipelinq asked for that names no destination, and one an administrator pointed at `ticket`
 - **WHEN** the repair step runs, and runs again
 - **THEN** the first form submits into `lead` with its campaign fixed, the second still submits into `ticket`, and the second run changes nothing
 
 #### Scenario: A visitor who names no organisation gets no client
+@e2e exclude covered by SubmittedLeadIntakeTest::testWithoutAnOrganisationNoClientIsMade (phpunit): the contact is made, no client is, and the client count stays at zero.
 - **WHEN** a landing-page form is submitted without an organisation
 - **THEN** the lead has a contact and no client, and no client is created
 
@@ -118,14 +126,14 @@ A form made before forms named a destination SHALL get `lead` as its destination
 A lead with exactly one touchpoint MUST report the same value under all three models.
 
 #### Scenario: The three models divide one lead's value differently
+@e2e exclude covered by CampaignAttributionServiceTest::testFirstTouchGivesTheEarliestTouchpointTheWholeValue, testLastTouchGivesTheLatestTouchpointTheWholeValue and testLinearSplitsEvenlyOverDistinctTouchpoints (phpunit): a won lead worth 3000 with three touchpoints gives 3000 to the first, 3000 to the last, and 1000 to each under linear.
 
-@e2e exclude the arithmetic of three models over a seeded touchpoint log is a computation, not a rendering; the page shows one model at a time and cannot demonstrate the split. Asserted by tests/Unit/Service/CampaignAttributionServiceTest.php (testFirstTouchGivesTheEarliestTouchpointTheWholeValue, testLastTouchGivesTheLatestTouchpointTheWholeValue, testLinearSplitsEvenlyOverDistinctTouchpoints).
 - **WHEN** a lead worth 3000 has an email click, a site visit and a form submit
 - **THEN** first touch gives 3000 to the click, last touch gives 3000 to the submit, and linear gives 1000 to each
 
 #### Scenario: One touchpoint means the models agree
+@e2e exclude covered by CampaignAttributionServiceTest::testASingleTouchpointMakesTheThreeModelsAgree (phpunit): with one touchpoint first, last and linear all attribute the lead's whole value to it.
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/CampaignAttributionServiceTest.php (testASingleTouchpointMakesTheThreeModelsAgree).
 - **WHEN** a lead has one touchpoint
 - **THEN** all three models attribute its whole value to that touchpoint
 
@@ -142,20 +150,20 @@ An AR invoice MUST count at most once per report, whichever lead reaches it. Two
 The report MUST name the basis per lead and MUST total per basis, so a reader can see how much of the attributed value is booked money and how much is a forecast. Pipelinq reads shillinq's register through OpenRegister and writes nothing: the ledger is shillinq's (ADR-107).
 
 #### Scenario: A paid invoice closes the lead
+@e2e exclude covered by CampaignAttributionServiceTest::testAPaidInvoiceClosesTheLead (phpunit): a lead whose client maps to a shillinq customer with a paid invoice of 4840 gets attributed value 4840 with basis paid_invoice.
 
-@e2e exclude the CI instance does not install shillinq, so no AR invoice exists to read. Asserted by tests/Unit/Service/CampaignAttributionServiceTest.php (testAPaidInvoiceClosesTheLead) and tests/Unit/Service/ShillinqInvoiceReaderTest.php (testReadsOnlyPaidInvoicesInTheWindow).
 - **WHEN** the lead's client maps to a shillinq customer with a paid AR invoice of 4840 in the window
 - **THEN** the lead's attributed value is 4840 and its basis is `paid_invoice`
 
 #### Scenario: A won lead closes it when there is no invoice
+@e2e exclude covered by CampaignAttributionServiceTest::testAWonLeadClosesWhenThereIsNoInvoice and testShillinqAbsentFallsBackToTheWonLead (phpunit): without a shillinq mapping or without shillinq installed a won lead is attributed its own value with basis won_lead.
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/CampaignAttributionServiceTest.php (testAWonLeadClosesWhenThereIsNoInvoice, testShillinqAbsentFallsBackToTheWonLead).
 - **WHEN** the client has no shillinq mapping, or shillinq is not installed, and the lead is won
 - **THEN** the lead's attributed value is the lead's own value and its basis is `won_lead`
 
 #### Scenario: One invoice counts once across two leads
+@e2e exclude covered by CampaignAttributionServiceTest::testAnInvoiceCountsOnceAcrossTwoLeadsOfTheSameClient (phpunit): two leads of one client resolving to the same paid invoice count 4840 once in the campaign total.
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/CampaignAttributionServiceTest.php (testAnInvoiceCountsOnceAcrossTwoLeadsOfTheSameClient).
 - **WHEN** two leads of the same client both resolve to the same paid invoice
 - **THEN** the campaign's attributed value counts that invoice once
 
@@ -170,8 +178,8 @@ The report MUST be reachable as a card on the Reports page and MUST NOT have a n
 - **THEN** reach, clicks, submissions, leads, attributed value and cost are shown, and no request was made per lead
 
 #### Scenario: The model choice changes the split, not the total
+@e2e exclude covered by CampaignReportServiceTest::testTheTotalIsTheSameUnderEveryModel (phpunit): first, last and linear all total 3000 and the per-touchpoint split of first differs from linear.
 
-@e2e exclude switching models re-reads the same aggregate and the seeded campaign has one lead, for which the three models agree by design; a browser cannot show a difference the data does not contain. Asserted by tests/Unit/Service/CampaignReportServiceTest.php (testTheTotalIsTheSameUnderEveryModel) and tests/vitest/campaignReport.spec.js (formats the per-model rows).
 - **WHEN** the model is switched from first touch to linear
 - **THEN** the attributed total is unchanged and the per-touchpoint split differs
 
@@ -186,6 +194,7 @@ schema (one sign-up with its status: confirmed, waiting list or cancelled). The 
 campaign's events, each opening its event page.
 
 #### Scenario: The events of a campaign
+@e2e exclude covered by tests/vitest/campaignEvents.spec.js "lists a campaign's events on its Overview tab" (vitest): CampaignDetail's Overview tab holds the campaign-events card filtered on this campaign, each row shows the event title with its date and venue, and a row opens CampaignEventDetail
 
 - **GIVEN** the campaign Warmtenet Oost 2026 holds the event Informatieavond warmtenet Oost
 - **WHEN** the marketer opens the campaign
@@ -240,6 +249,7 @@ On a campaign's page the campaign report SHALL render as a card of its own, with
 its padding. A tile SHALL widen to fit its figure rather than clip it.
 
 #### Scenario: A campaign without recorded costs
+@e2e exclude covered by tests/vitest/campaignReportEmbedded.spec.js 'reads the Cost tile as not recorded, in full, when the campaign records no costs' (vitest): the mounted campaign report's Kosten tile reads 'Niet vastgelegd', never an amount of zero
 
 - **GIVEN** a campaign with no recorded costs
 - **WHEN** the reader opens the campaign

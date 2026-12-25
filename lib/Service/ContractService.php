@@ -372,16 +372,29 @@ class ContractService implements ContractServiceInterface {
 				$data,
 				new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerId, schema: $schemaId), uuid: $uuid)
 			);
-			if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
-				return $saved->jsonSerialize();
-			}
-
-			return (array)$saved;
+			return $this->savedArray(saved: $saved);
 		} catch (Throwable $e) {
 			$this->logger->error('ContractService: save failed', ['error' => $e->getMessage()]);
 			return null;
 		}//end try
 	}//end save()
+
+	/**
+	 * A saved contract as an array: an entity serialised, anything else cast.
+	 *
+	 * @param mixed $saved What saveObject returned.
+	 *
+	 * @return array<string,mixed> The saved contract.
+	 *
+	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-contract-lifecycle-management
+	 */
+	private function savedArray(mixed $saved): array {
+		if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
+			return $saved->jsonSerialize();
+		}
+
+		return (array)$saved;
+	}//end savedArray()
 
 	/**
 	 * Load all contracts from OpenRegister ([] on failure).

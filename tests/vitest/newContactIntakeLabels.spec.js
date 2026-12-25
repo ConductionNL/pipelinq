@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { h, unref } from 'vue'
+import { fold } from './support/foldSource.js'
 
 vi.mock('@nextcloud/vue', () => {
 	const field = (name, tag) => ({
@@ -23,11 +24,20 @@ vi.mock('@nextcloud/vue', () => {
 		inheritAttrs: false,
 		props: ['id', 'label', 'labelOutside', 'modelValue', 'placeholder'],
 		render() {
-			return h(tag, { id: this.id, placeholder: this.placeholder, 'aria-label': this.labelOutside ? undefined : this.label })
+			return h(tag, {
+				id: this.id,
+				placeholder: this.placeholder,
+				'aria-label': this.labelOutside ? undefined : this.label,
+			})
 		},
 	})
 	return {
-		NcButton: { name: 'NcButton', render() { return h('button', this.$slots.default?.()) } },
+		NcButton: {
+			name: 'NcButton',
+			render() {
+				return h('button', this.$slots.default?.())
+			},
+		},
 		NcTextArea: field('NcTextArea', 'textarea'),
 		NcTextField: field('NcTextField', 'input'),
 	}
@@ -38,10 +48,19 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'CnDialog',
 		props: ['name', 'eyebrow', 'subtitle', 'width'],
 		render() {
-			return h('div', { 'data-width': this.width }, [this.$slots.default?.(), this.$slots.actions?.()])
+			return h('div', { 'data-width': this.width }, [
+				this.$slots.default?.(),
+				this.$slots.actions?.(),
+			])
 		},
 	},
-	CnNoteCard: { name: 'CnNoteCard', props: ['text', 'type'], render() { return h('div', this.text) } },
+	CnNoteCard: {
+		name: 'CnNoteCard',
+		props: ['text', 'type'],
+		render() {
+			return h('div', this.text)
+		},
+	},
 }))
 
 let Modal
@@ -49,12 +68,21 @@ let Modal
 function mountModal() {
 	return mount(Modal, {
 		props: { prefillPhone: '0641228790' },
-		global: { mixins: [{ methods: { t: (_app, text, vars) => globalThis.t(_app, text, vars) } }] },
+		global: {
+			mixins: [
+				{
+					methods: {
+						t: (_app, text, vars) => globalThis.t(_app, text, vars),
+					},
+				},
+			],
+		},
 	})
 }
 
 beforeAll(async () => {
-	globalThis.t = (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_all, key) => vars[key] ?? `{${key}}`)
+	globalThis.t = (_app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_all, key) => vars[key] ?? `{${key}}`)
 	Modal = (await import('../../src/modals/NewContactIntakeModal.vue')).default
 })
 
@@ -75,8 +103,14 @@ describe('NewContactIntakeModal labels', () => {
 	it('names the optional fields optional in a lighter span', () => {
 		const w = mountModal()
 		expect(w.find('label[for="cti-intake-name"]').text()).toBe('Name')
-		expect(w.find('label[for="cti-intake-organisation"] .cti-intake__optional').text()).toBe('(optional)')
-		expect(w.find('#cti-intake-organisation').attributes('placeholder')).toBe('Company or organisation')
+		expect(
+			w
+				.find('label[for="cti-intake-organisation"] .cti-intake__optional')
+				.text(),
+		).toBe('(optional)')
+		expect(w.find('#cti-intake-organisation').attributes('placeholder')).toBe(
+			'Company or organisation',
+		)
 	})
 
 	it('asks for the board form width', () => {
@@ -89,14 +123,19 @@ describe('App look for the incoming-call card', () => {
 	const app = readFileSync(resolve(__dirname, '../../src/App.vue'), 'utf8')
 
 	it('renders the card beside CnAppRoot, so App itself provides the look', () => {
-		expect(app.indexOf('<IncomingCallCard />')).toBeGreaterThan(app.indexOf('</CnAppRoot>'))
+		expect(app.indexOf('<IncomingCallCard />')).toBeGreaterThan(
+			app.indexOf('</CnAppRoot>'),
+		)
 		expect(app).toMatch(/cnLook: computed\(/)
 	})
 
 	it('provides the manifest look', () => {
-		const match = app.match(/cnLook: computed\(\(\) => (.*)\),\n/)
+		const match = fold(app).match(/cnLook: computed\(\(\) => (.*?)\) \}/)
 		expect(match).not.toBeNull()
-		const pick = new Function('manifest', `return ${match[1].replaceAll('this.manifest', 'manifest')}`)
+		const pick = new Function(
+			'manifest',
+			`return ${match[1].replaceAll('this.manifest', 'manifest')}`,
+		)
 		expect(unref(pick({ look: 'board' }))).toBe('board')
 		expect(unref(pick({}))).toBe('nextcloud')
 	})

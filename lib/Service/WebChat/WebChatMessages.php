@@ -105,17 +105,32 @@ class WebChatMessages {
 			'body'   => (string)($message['body'] ?? ''),
 			'at'     => (string)($message['sentAt'] ?? ''),
 		];
+		return ($view + $this->authorExtras(author: $author, metadata: $metadata, showAgentName: $showAgentName));
+	}//end view()
+
+	/**
+	 * The fields a message carries only for some authors.
+	 *
+	 * @param string               $author        visitor, assistant or agent.
+	 * @param array<string, mixed> $metadata      The message metadata.
+	 * @param bool                 $showAgentName Whether a colleague's first name is shown.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function authorExtras(string $author, array $metadata, bool $showAgentName): array {
 		if ($author === 'assistant') {
-			$view['sources']    = (array)($metadata['sources'] ?? []);
-			$view['disclosure'] = (string)($metadata['disclosure'] ?? '');
+			return [
+				'sources'    => (array)($metadata['sources'] ?? []),
+				'disclosure' => (string)($metadata['disclosure'] ?? ''),
+			];
 		}
 
 		if ($author === 'agent' && $showAgentName === true && (string)($metadata['agentFirstName'] ?? '') !== '') {
-			$view['agentName'] = (string)$metadata['agentFirstName'];
+			return ['agentName' => (string)$metadata['agentFirstName']];
 		}
 
-		return $view;
-	}//end view()
+		return [];
+	}//end authorExtras()
 
 	/**
 	 * The first thing the visitor asked, as the ticket title.

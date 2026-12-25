@@ -20,19 +20,47 @@ const api = vi.hoisted(() => ({
 }))
 vi.mock('@nextcloud/event-bus', () => ({ subscribe: vi.fn(), unsubscribe: vi.fn() }))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { name: 'NcButton', props: ['disabled', 'href'], emits: ['click'], template: '<button :disabled="disabled" :data-href="href" @click="$emit(\'click\')"><slot /></button>' },
+	NcButton: {
+		name: 'NcButton',
+		props: ['disabled', 'href'],
+		emits: ['click'],
+		template:
+			'<button :disabled="disabled" :data-href="href" @click="$emit(\'click\')"><slot /></button>',
+	},
 	NcLoadingIcon: { template: '<i class="loading" />' },
-	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<div class="note" :data-type="type"><slot /></div>' },
+	NcNoteCard: {
+		name: 'NcNoteCard',
+		props: ['type'],
+		template: '<div class="note" :data-type="type"><slot /></div>',
+	},
 }))
 vi.mock('../../src/services/socialApi.js', () => api)
 
 globalThis.t = (_app, text) => text
-const { default: SocialPublicationsSection } = await import('../../src/components/marketing/SocialPublicationsSection.vue')
+const { default: SocialPublicationsSection } =
+	await import('../../src/components/marketing/SocialPublicationsSection.vue')
 
 const ROWS = [
-	{ id: 'pub-1', network: 'linkedin', status: 'published', url: 'https://www.linkedin.com/feed/update/1' },
-	{ id: 'pub-2', network: 'mastodon', status: 'failed', failureCode: 'unavailable', failureReason: 'The server did not answer.' },
-	{ id: 'pub-3', network: 'x', status: 'failed', failureCode: 'grant_revoked', failureReason: 'Reconnect the account.' },
+	{
+		id: 'pub-1',
+		network: 'linkedin',
+		status: 'published',
+		url: 'https://www.linkedin.com/feed/update/1',
+	},
+	{
+		id: 'pub-2',
+		network: 'mastodon',
+		status: 'failed',
+		failureCode: 'unavailable',
+		failureReason: 'The server did not answer.',
+	},
+	{
+		id: 'pub-3',
+		network: 'x',
+		status: 'failed',
+		failureCode: 'grant_revoked',
+		failureReason: 'Reconnect the account.',
+	},
 	{ id: 'pub-4', network: 'instagram', status: 'awaiting_share' },
 ]
 
@@ -57,10 +85,22 @@ describe('SocialPublicationsSection on screen', () => {
 
 		expect(api.fetchPublications).toHaveBeenCalledWith('post-1')
 		expect(rows).toHaveLength(4)
-		expect(rows[0].find('a').attributes('href')).toBe('https://www.linkedin.com/feed/update/1')
-		expect(rows[1].find('[data-testid="social-publication-reason"]').text()).toBe('The server did not answer.')
-		expect(rows.map((row) => row.find('[data-testid="social-publication-retry"]').exists())).toEqual([false, true, false, false])
-		expect(rows.map((row) => row.find('[data-testid="social-publication-share"]').exists())).toEqual([false, false, false, true])
+		expect(rows[0].find('a').attributes('href')).toBe(
+			'https://www.linkedin.com/feed/update/1',
+		)
+		expect(
+			rows[1].find('[data-testid="social-publication-reason"]').text(),
+		).toBe('The server did not answer.')
+		expect(
+			rows.map((row) =>
+				row.find('[data-testid="social-publication-retry"]').exists(),
+			),
+		).toEqual([false, true, false, false])
+		expect(
+			rows.map((row) =>
+				row.find('[data-testid="social-publication-share"]').exists(),
+			),
+		).toEqual([false, false, false, true])
 	})
 
 	it('retries a publication and reads the list again', async () => {
@@ -76,15 +116,23 @@ describe('SocialPublicationsSection on screen', () => {
 	})
 
 	it('shows the prepared text with the composer, and records the share', async () => {
-		api.fetchShare.mockResolvedValue({ publicationId: 'pub-4', body: 'Kom naar de open dag!', composerUrl: 'https://www.instagram.com/' })
+		api.fetchShare.mockResolvedValue({
+			publicationId: 'pub-4',
+			body: 'Kom naar de open dag!',
+			composerUrl: 'https://www.instagram.com/',
+		})
 		api.confirmShare.mockResolvedValue({})
 		const w = await section()
 
 		await w.find('[data-testid="social-publication-share"]').trigger('click')
 		await flushPromises()
 		expect(api.fetchShare).toHaveBeenCalledWith('pub-4')
-		expect(w.find('[data-testid="social-share-body"]').element.value).toBe('Kom naar de open dag!')
-		const composer = w.findAll('button').find((button) => button.text() === 'Open the composer')
+		expect(w.find('[data-testid="social-share-body"]').element.value).toBe(
+			'Kom naar de open dag!',
+		)
+		const composer = w
+			.findAll('button')
+			.find((button) => button.text() === 'Open the composer')
 		expect(composer.attributes('data-href')).toBe('https://www.instagram.com/')
 
 		await w.find('[data-testid="social-share-confirm"]').trigger('click')
@@ -94,15 +142,26 @@ describe('SocialPublicationsSection on screen', () => {
 	})
 
 	it('copies the prepared text, and says so when the clipboard refuses', async () => {
-		api.fetchShare.mockResolvedValue({ publicationId: 'pub-4', body: 'Kom langs' })
+		api.fetchShare.mockResolvedValue({
+			publicationId: 'pub-4',
+			body: 'Kom langs',
+		})
 		const writeText = vi.fn().mockResolvedValue(undefined)
-		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+		Object.defineProperty(navigator, 'clipboard', {
+			value: { writeText },
+			configurable: true,
+		})
 		const w = await section()
 		await w.find('[data-testid="social-publication-share"]').trigger('click')
 		await flushPromises()
-		const copy = () => w.findAll('button').find((button) => button.text() === 'Copy text')
+		const copy = () =>
+			w.findAll('button').find((button) => button.text() === 'Copy text')
 
-		expect(w.findAll('button').some((button) => button.text() === 'Open the composer')).toBe(false)
+		expect(
+			w
+				.findAll('button')
+				.some((button) => button.text() === 'Open the composer'),
+		).toBe(false)
 		await copy().trigger('click')
 		await flushPromises()
 		expect(writeText).toHaveBeenCalledWith('Kom langs')
@@ -110,7 +169,9 @@ describe('SocialPublicationsSection on screen', () => {
 		writeText.mockRejectedValue(new Error('denied'))
 		await copy().trigger('click')
 		await flushPromises()
-		expect(w.find('.note').text()).toBe('The text could not be copied. Select it and copy it by hand.')
+		expect(w.find('.note').text()).toBe(
+			'The text could not be copied. Select it and copy it by hand.',
+		)
 	})
 
 	it('shows the error when the publications cannot be read', async () => {

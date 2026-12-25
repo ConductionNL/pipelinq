@@ -14,7 +14,16 @@ vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: {}, CnStepper: {} }))
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 vi.mock('@nextcloud/dialogs', () => ({ showInfo: vi.fn() }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (p) => p }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcCheckboxRadioSwitch: {}, NcDateTimePickerNative: {}, NcLoadingIcon: {}, NcNoteCard: {}, NcSelect: {}, NcTextArea: {}, NcTextField: {} }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcCheckboxRadioSwitch: {},
+	NcDateTimePickerNative: {},
+	NcLoadingIcon: {},
+	NcNoteCard: {},
+	NcSelect: {},
+	NcTextArea: {},
+	NcTextField: {},
+}))
 vi.mock('../../src/modals/MissingConsentModal.vue', () => ({ default: {} }))
 
 let wizard
@@ -23,7 +32,9 @@ beforeAll(async () => {
 	wizard = (await import('../../src/dialogs/BlastWizardDialog.vue')).default
 }, 60000)
 
-const t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m)
+function t(app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m)
+}
 
 /**
  * @param {object} state The wizard state, computed values given as plain values.
@@ -59,11 +70,36 @@ describe('BlastWizardDialog.reviewRows', () => {
 		expect(rows(base)).toEqual([
 			{ key: 'name', step: 'basics', label: 'Name', value: 'Mei' },
 			{ key: 'channel', step: 'basics', label: 'Channel', value: 'E-mail' },
-			{ key: 'audience', step: 'audience', label: 'Audience', value: 'Mailing list: Leden' },
-			{ key: 'template', step: 'content', label: 'Template', value: 'Nieuwsbrief' },
-			{ key: 'transport', step: 'delivery', label: 'Send through', value: 'SMTP' },
-			{ key: 'source', step: 'delivery', label: 'Connector source', value: 'Mailgun' },
-			{ key: 'when', step: 'delivery', label: 'When', value: 'As soon as the blast is created' },
+			{
+				key: 'audience',
+				step: 'audience',
+				label: 'Audience',
+				value: 'Mailing list: Leden',
+			},
+			{
+				key: 'template',
+				step: 'content',
+				label: 'Template',
+				value: 'Nieuwsbrief',
+			},
+			{
+				key: 'transport',
+				step: 'delivery',
+				label: 'Send through',
+				value: 'SMTP',
+			},
+			{
+				key: 'source',
+				step: 'delivery',
+				label: 'Connector source',
+				value: 'Mailgun',
+			},
+			{
+				key: 'when',
+				step: 'delivery',
+				label: 'When',
+				value: 'As soon as the blast is created',
+			},
 			{ key: 'ab', step: 'ab', label: 'A/B test', value: 'Off' },
 		])
 	})
@@ -82,9 +118,22 @@ describe('BlastWizardDialog.reviewRows', () => {
 			selectedTransport: null,
 			selectedConnectorSource: null,
 		}).map((row) => row.value)
-		expect(values).toEqual(['Mei', '', 'Segment: Actief', 'None', 'Default transport', 'None', date.toLocaleString(), 'Variant A 30%, variant B 70%'])
-		expect(rows({ ...base, selectedList: null, scheduleMode: 'later' })[2].value).toBe('Mailing list: ')
+		expect(values).toEqual([
+			'Mei',
+			'',
+			'Segment: Actief',
+			'None',
+			'Default transport',
+			'None',
+			date.toLocaleString(),
+			'Variant A 30%, variant B 70%',
+		])
+		expect(
+			rows({ ...base, selectedList: null, scheduleMode: 'later' })[2].value,
+		).toBe('Mailing list: ')
 		expect(rows({ ...base, audienceKind: 'segment' })[2].value).toBe('Segment: ')
-		expect(rows({ ...base, scheduleMode: 'later' })[6].value).toBe('As soon as the blast is created')
+		expect(rows({ ...base, scheduleMode: 'later' })[6].value).toBe(
+			'As soon as the blast is created',
+		)
 	})
 })

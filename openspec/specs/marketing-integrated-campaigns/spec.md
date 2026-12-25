@@ -21,19 +21,17 @@ The dunning state MUST be the worst state across that customer's invoices, in th
 
 #### Scenario: Revenue and tier come from paid invoices only
 
-@e2e exclude the CI instance installs openregister and pipelinq and nothing else, so shillinq's register does not exist there and every one of these six fields correctly resolves to nothing; the derivation is asserted against a stubbed reader by tests/Unit/Service/Marketing/SegmentSignalServiceTest.php (testRecognisedRevenueSumsPaidInvoicesInTheWindow, testValueTierFollowsTheConfiguredThresholds).
 - **WHEN** a customer has two paid invoices of EUR 20,000 and EUR 8,000 inside the window and one unpaid invoice of EUR 90,000
 - **THEN** `shillinqRecognisedRevenue` is 28000 and `shillinqValueTier` is `top`
 
 #### Scenario: A draft invoice does not count as contact
+@e2e exclude covered by SegmentSignalServiceTest::testDraftInvoicesAreNotContact (phpunit): with a draft invoice in 2026-09 and a paid one in 2025-07, shillinqMonthsSinceLastInvoice is 14.
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Marketing/SegmentSignalServiceTest.php (testDraftInvoicesAreNotContact).
 - **WHEN** a customer's only recent invoice is a draft and the last sent one is fourteen months old
 - **THEN** `shillinqMonthsSinceLastInvoice` is 14
 
 #### Scenario: An invoice line that matches no catalogue entry is not classified
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Marketing/SegmentSignalServiceTest.php (testOnlyCatalogueItemsAreClassified).
 - **WHEN** an invoice carries a line named `[Demo] Adviesuur`, which the catalogue records as a service, and a line named `Reiskosten`, which the catalogue does not hold
 - **THEN** `shillinqPurchasedServices` contains the advice hour and `shillinqPurchasedProducts` is empty, and neither list mentions the travel cost
 
@@ -52,8 +50,8 @@ Both fields MUST resolve on every instance, because both read collections pipeli
 - **THEN** `pipelinqContractRenewalDays` is 45
 
 #### Scenario: A customer with no dated lead resolves to nothing
+@e2e exclude covered by SegmentSignalServiceTest::testStalledDaysIsNullWithoutADatedOpenLead (phpunit): a client whose only lead is closed-won gets pipelinqStalledLeadDays null, not zero.
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Marketing/SegmentSignalServiceTest.php (testStalledDaysIsNullWithoutADatedOpenLead).
 - **WHEN** a customer's only lead is closed
 - **THEN** `pipelinqStalledLeadDays` resolves to nothing, and not to zero
 
@@ -68,6 +66,7 @@ The schema MUST win a name collision: the signal catalogue is merged **under** t
 #### Scenario: A rule on a signal validates
 - **WHEN** a marketer saves a customer segment whose rule is `shillinqMonthsSinceLastInvoice >= 12`
 - **THEN** the segment is accepted, and a rule of `shillinqPurchasedServices > 50` is refused because a list cannot be greater than a number
+@e2e exclude covered by SegmentServiceTest::testASignalFieldValidatesAgainstItsDeclaredType (phpunit): shillinqMonthsSinceLastInvoice gte 12 validates, and shillinqPurchasedServices greaterThan 50 is refused (mutation-checked: dropping the signal properties from the schema turns it red)
 
 #### Scenario: The signals endpoint says whether shillinq can be read
 - **WHEN** a marketer opens the signals endpoint on an instance without shillinq
@@ -81,15 +80,14 @@ This rule is not defensive tidiness. `SegmentService`'s numeric comparison retur
 
 #### Scenario: A twelve-month rule matches nobody without shillinq
 
-@e2e exclude the failure this scenario guards is invisible in a browser: a segment that matches everybody and one that matches the right people both render as a list of contacts. Asserted by tests/Unit/Service/SegmentServiceTest.php (testAnUnresolvedSignalIsFalseUnderEveryComparisonOperator).
 - **WHEN** shillinq is absent and a segment's rule is `shillinqMonthsSinceLastInvoice >= 12`
 - **THEN** no customer matches, and the same rule with `lte`, `between` and `equals` also matches nobody
 
 #### Scenario: isNull still answers
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/SegmentServiceTest.php (testIsNullMatchesAnUnresolvedSignal).
 - **WHEN** shillinq is absent and a segment's rule is `shillinqValueTier isNull`
 - **THEN** every customer matches
+@e2e exclude covered by SegmentServiceTest::testIsNullMatchesAnUnresolvedSignal (phpunit): a rule on an unresolved signal with operator isNull matches the customer
 
 ### Requirement: Four standard audiences ship as segments a marketer copies
 
@@ -104,8 +102,8 @@ Each description MUST say whether the audience reads shillinq, and therefore whe
 - **THEN** the four seeded audiences are listed, and the two that read shillinq say so in their description
 
 #### Scenario: The two pipelinq audiences resolve against the demo data
+@e2e exclude covered by StandardAudiencesTest::testRenewalAudienceMatchesTheDemoContract (phpunit): segment-renewing-within-ninety-days matches the demo customer bakkerij and not gemeente.
 
-@e2e exclude the CI instance seeds the register fragment but not the demo contracts and leads, whose dates are relative offsets resolved by DemoSeedService at install; the rule trees are therefore evaluated against the demo data itself by tests/Unit/Service/Marketing/StandardAudiencesTest.php (testRenewalAudienceMatchesTheDemoContract, testStalledLeadAudienceEvaluates), which reads both the seeded rules and demo_seed_data.json rather than restating either.
 - **WHEN** the renewing-within-ninety-days audience is evaluated against the demo customer holding a contract that ends in 45 days
 - **THEN** that customer matches, and the customer whose contract ends in 245 days does not
 
@@ -122,20 +120,19 @@ The action MUST compile to `pipelinq.journey-action`, a node type pipelinq contr
 Every compilation outcome MUST be recorded on the journey as `flowStatus`, one of `compiled`, `engine_missing`, `refused` or `not_compiled`, with the engine's own words in `flowError`. A journey that could not be compiled MUST stay inert and MUST NOT fall back to a pipelinq-side loop.
 
 #### Scenario: A journey compiles to a trigger, a wait, a switch and the action node
+@e2e exclude covered by JourneyFlowCompilerTest::testCompilesTriggerWaitSwitchAndAction, ::testTheConditionLivesOnTheSwitchExitsNotTheEdge and ::testASkipExitAlwaysReachesTheEnd (phpunit): the document has openregister.trigger-object on lead, openregister.wait for 5 days, an openregister.switch whose match exit holds the status==open JSONLogic and whose skip exit reaches openregister.end, and pipelinq.journey-action.
 
-@e2e exclude the compiled document is never rendered: the browser sees a flow status, and a document with the condition on the wrong element produces the same status as a correct one. Asserted by tests/Unit/Service/Marketing/JourneyFlowCompilerTest.php (testCompilesTriggerWaitSwitchAndAction, testTheConditionLivesOnTheSwitchExitsNotTheEdge, testASkipExitAlwaysReachesTheEnd).
 - **WHEN** a journey waits five days after a lead stage change and acts when `status` is `open`
 - **THEN** the document carries `openregister.trigger-object` on `lead`, `openregister.wait` for five days, an `openregister.switch` whose `match` exit holds the JSONLogic and whose `skip` exit reaches the end, and `pipelinq.journey-action`
 
 #### Scenario: A bookkeeping-signal journey compiles to a schedule with an identity
+@e2e exclude covered by JourneyFlowCompilerTest::testABookkeepingSignalCompilesToAScheduleWithARunAs (phpunit): a shillinqSignal journey compiles to openregister.trigger-schedule with the five-field cron 0 7 * * * and runAs admin.
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Marketing/JourneyFlowCompilerTest.php (testABookkeepingSignalCompilesToAScheduleWithARunAs).
 - **WHEN** a journey triggers on a bookkeeping signal
 - **THEN** the document carries `openregister.trigger-schedule` with a five-field cron and a non-empty `runAs`
 
 #### Scenario: A journey saved without a flow engine says so
 
-@e2e exclude the CI instance runs a version of OpenRegister whose flow engine may or may not carry these node types, so the browser cannot distinguish "no engine" from "an engine that refused"; both paths are asserted by tests/Unit/Service/Marketing/JourneyServiceTest.php (testRecordsEngineMissingWhenTheFlowServiceIsAbsent, testRecordsTheEnginesOwnWordsOnARefusal).
 - **WHEN** a journey is saved on an instance whose OpenRegister has no flow service
 - **THEN** the journey is stored with `flowStatus` `engine_missing`, and the form says it will not run
 
@@ -154,14 +151,14 @@ A journey's deliveries MUST be written to the `blastDelivery` ledger against a `
 A `createTask` action MUST NOT consult the consent gate: a task is internal work, not a message to the contact.
 
 #### Scenario: A contact without consent is refused by name
+@e2e exclude covered by JourneyStepRunnerTest::testRefusesASendToAContactWithoutConsent (phpunit): with the gate answering no_consent the transport is never called, and a journeyRun is written for contact-1 with state refused and reason no_consent
 
-@e2e exclude a journey send needs the flow engine to fire a trigger and a mail transport to accept a message, and the CI instance has neither openconnector nor a mail sink. Asserted by tests/Unit/Service/Marketing/JourneyStepRunnerTest.php (testRefusesASendToAContactWithoutConsent, testRecordsTheContactAndTheReasonOnTheRun).
 - **WHEN** a journey's mailing step reaches a contact with no lawful basis on the email channel
 - **THEN** nothing is sent, and a `journeyRun` records that contact with the state `refused` and the reason `no_consent`
 
 #### Scenario: A task step asks no consent question
+@e2e exclude covered by tests/Unit/Service/Marketing/JourneyStepRunnerTest.php::testATaskStepDoesNotConsultTheConsentGate (phpunit): a createTask step for a contact the gate would refuse writes the task and records task-created without asking the gate; run green locally, mutation-checked.
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Marketing/JourneyStepRunnerTest.php (testATaskStepDoesNotConsultTheConsentGate).
 - **WHEN** a journey's action is `createTask` and the contact has no consent
 - **THEN** the task is written and the run records `task-created`
 
@@ -182,14 +179,14 @@ Suppression MUST live inside the consent gate, not beside it. A second rule engi
 A dunning state that cannot be read MUST NOT suppress. Refusing to mail everybody the moment shillinq is uninstalled is worse than mailing a late payer once.
 
 #### Scenario: A promotional blast skips the late payer and a service message does not
+@e2e exclude covered by ComplianceServiceTest::testAPromotionalSendIsSuppressedForAnOverdueCustomer (phpunit): for a contact whose customer is overdue, permitsSend refuses the promotional intent with suppressed_dunning and allows the service intent
 
-@e2e exclude suppression needs shillinq's invoices, which the CI instance does not have, so every contact there correctly resolves to no dunning state at all. Asserted by tests/Unit/Service/ComplianceServiceTest.php (testAPromotionalSendIsSuppressedForAnOverdueCustomer, testAServiceMessageIsNeverSuppressed, testAnUnreadableDunningStateDoesNotSuppress).
 - **WHEN** a contact's customer has an overdue invoice
 - **THEN** a promotional send is refused with `suppressed_dunning`, and a service message is allowed
 
 #### Scenario: Compliance separates suppressed from unlawful
+@e2e exclude covered by ComplianceServiceTest::testSuppressedContactsAreReportedSeparatelyFromMissingConsent (phpunit): a segment with one contact without consent and one suppressed (dunning) contact reports them in missingConsent and suppressed respectively, compliant false.
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/ComplianceServiceTest.php (testSuppressedContactsAreReportedSeparatelyFromMissingConsent).
 - **WHEN** a segment holds one contact without consent and one suppressed contact
 - **THEN** `missingConsent` names the first, `suppressed` names the second, and `compliant` is false only because of the first
 
@@ -213,7 +210,6 @@ The review MUST take no action. There is no send path and no publish path on it,
 
 #### Scenario: An empty source is named rather than counted as zero
 
-@e2e exclude the browser sees no line either way; what this scenario guards is the difference between an empty week and an unconnected source, which only the composed record shows. Asserted by tests/Unit/Service/Marketing/WeeklyReviewServiceTest.php (testAnEmptySourceIsNamedNotCountedAsZero, testComposesFromOneReadOfEachCollection, testACompetitorHeadlineLeadsTheTopicIdeas).
 - **WHEN** the review is composed on an instance holding social publications but no watch events
 - **THEN** `degraded` holds `watchEvent` and not `socialPublication`, and no highlight claims a competitor number
 
@@ -226,8 +222,8 @@ Nothing in pipelinq MUST write that mark today, and a review pipelinq composed M
 When the writer lands it MUST stamp both properties itself and MUST ignore any such value arriving in a request body, because a mark a client can set is not a mark.
 
 #### Scenario: A composed review claims no author
+@e2e exclude covered by WeeklyReviewServiceTest::testAComposedReviewCarriesNoAgentMark (phpunit): a review pipelinq generates carries neither agentAuthored nor agentAuthoredBy, so there is no author for the page to show.
 
-@e2e exclude the mark's absence is the assertion, and an absent property renders as an absent paragraph, which looks the same as a page that failed to load it. Asserted by tests/Unit/Service/Marketing/WeeklyReviewServiceTest.php (testAComposedReviewCarriesNoAgentMark).
 - **WHEN** pipelinq composes a review
 - **THEN** it carries neither `agentAuthored` nor `agentAuthoredBy`, and the page shows no author line
 
@@ -240,8 +236,8 @@ The grant MUST contain no send tool and no publish tool. An agent drafts and ana
 The step MUST be a no-op when hermiq or OpenRegister is absent, and MUST NOT be a register fragment: seeding into a foreign register needs that register to exist at import time, and a missing one would take pipelinq's own register import down with it.
 
 #### Scenario: The template grants nothing that sends
+@e2e exclude covered by SeedWeeklyReviewAgentTemplateTest::testGrantsOnlyReadOnlyTools (phpunit): on an instance with hermiq installed the Weekly marketing review template is seeded with only read-only tools (none containing send, publish or :write), and a second run writes nothing (testIsIdempotentOnASecondRun).
 
-@e2e exclude the CI instance installs neither hermiq nor a Talk room, so the seed correctly does nothing there. Asserted by tests/Unit/Repair/SeedWeeklyReviewAgentTemplateTest.php (testGrantsOnlyReadOnlyTools, testIsANoOpWithoutHermiq, testIsIdempotentOnASecondRun).
 - **WHEN** the repair step runs on an instance with hermiq installed
 - **THEN** the template is seeded once with a read-only tool grant, and a second run writes nothing
 
@@ -261,7 +257,6 @@ The weekly review MUST store, for each highlight line, whether its figure rose, 
 
 #### Scenario: clicks fell, views rose
 
-@e2e exclude Asserted in tests/Unit/Service/Marketing/WeeklyReviewServiceTest.php and tests/vitest/weeklyReviewDirection.spec.js; the pixel check against board PqWeekOverview covers the drawn arrows.
 
 - GIVEN last week's mailings drew 2 clicks and the week before drew 3
 - AND last week's posts were seen 120 times and the week before not at all
@@ -270,8 +265,8 @@ The weekly review MUST store, for each highlight line, whether its figure rose, 
 - AND the What moved card shows a red down arrow before the mail line and a green up arrow before the social line
 
 #### Scenario: a review stored before directions existed
+@e2e exclude covered by tests/vitest/weeklyReviewDirection.spec.js 'gives a line without a known direction none, as a review stored before directions existed' (vitest): highlightLines gives every line of a review without directions an empty direction, and the What moved card draws an arrow only for up or down
 
-@e2e exclude Asserted in tests/vitest/weeklyReviewDirection.spec.js.
 
 - GIVEN a stored review with highlights and no directions
 - WHEN the user opens the weekly review
@@ -302,7 +297,7 @@ The customer audience of the segment builder MUST offer the field as "Last conta
 - **THEN** `pipelinqLastContactAt` is the 2 September moment
 
 #### Scenario: A customer never contacted resolves to nothing
+@e2e exclude covered by SegmentSignalServiceTest::testLastContactIsNullWithoutAContactMoment (phpunit): a client without a dated contact moment gets pipelinqLastContactAt null, not a date; defaulting it to a date fails it.
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Marketing/SegmentSignalServiceTest.php (testLastContactIsNullWithoutAContactMoment).
 - **WHEN** a customer has no contact moment
 - **THEN** `pipelinqLastContactAt` resolves to nothing, and not to a date

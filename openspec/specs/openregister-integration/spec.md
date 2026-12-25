@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend integration foundation — register schema init, Pinia store wiring, and OR API CRUD are PHP/JS infrastructure; covered by PHPUnit and unit tests
-
 Pipelinq stores all data as OpenRegister objects -- it owns no database tables. This specification defines how the register and schemas are initialized, how the frontend and backend interact with the OpenRegister API for CRUD operations, how Pinia stores manage state, how schema validation works, how errors are handled, and how cross-entity references, audit trails, RBAC, pagination, and performance concerns are addressed. OpenRegister is the foundational layer for every Pipelinq feature.
 
 **Standards**: OpenAPI 3.0.0 (schema format), OpenRegister API conventions
@@ -39,6 +37,7 @@ The system MUST define its register and schemas in a JSON configuration file fol
 **Feature tier**: MVP
 
 #### Scenario: Configuration file exists and is valid
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 
 - GIVEN the Pipelinq app source code
 - THEN `lib/Settings/pipelinq_register.json` MUST exist
@@ -47,6 +46,7 @@ The system MUST define its register and schemas in a JSON configuration file fol
 - AND it MUST define a register with name `pipelinq` and slug `pipelinq`
 
 #### Scenario: All entity schemas are defined
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the configuration file `lib/Settings/pipelinq_register.json`
 - THEN it MUST define exactly 8 schemas: `client`, `contact`, `lead`, `request`, `pipeline`, `product`, `productCategory`, `leadProduct`
@@ -54,6 +54,7 @@ The system MUST define its register and schemas in a JSON configuration file fol
 - AND each schema's properties MUST match the entity definitions in ARCHITECTURE.md
 
 #### Scenario: Client schema defines Schema.org Person/Organization properties
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the `client` schema in `pipelinq_register.json`
 - THEN it MUST define:
@@ -69,6 +70,7 @@ The system MUST define its register and schemas in a JSON configuration file fol
 - AND it MUST include `@type` annotation: `schema:Person`
 
 #### Scenario: Contact schema defines vCard-aligned contact person properties
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the `contact` schema in `pipelinq_register.json`
 - THEN it MUST define:
@@ -80,6 +82,7 @@ The system MUST define its register and schemas in a JSON configuration file fol
   - `contactsUid` (string, optional, visible: false) -- Nextcloud Contacts UID link
 
 #### Scenario: Lead schema defines opportunity tracking properties
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the `lead` schema in `pipelinq_register.json`
 - THEN it MUST define:
@@ -100,6 +103,7 @@ The system MUST define its register and schemas in a JSON configuration file fol
 - AND it MUST include `@type` annotation: `schema:Demand`
 
 #### Scenario: Request schema defines service request properties
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the `request` schema in `pipelinq_register.json`
 - THEN it MUST define:
@@ -132,6 +136,7 @@ The system MUST define its register and schemas in a JSON configuration file fol
 - AND it MUST include `@type` annotation: `schema:ItemList`
 
 #### Scenario: Product schema defines catalog item properties
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the `product` schema in `pipelinq_register.json`
 - THEN it MUST define:
@@ -149,6 +154,7 @@ The system MUST define its register and schemas in a JSON configuration file fol
 - AND it MUST include `@type` annotation: `schema:Product`
 
 #### Scenario: ProductCategory schema defines hierarchical grouping
+@e2e exclude covered by OpenRegisterIntegrationRegisterShapeTest::testProductCategorySchemaDefinesHierarchicalGrouping (phpunit): asserts name/description/parent(uuid, self-$ref)/order(default 0) and the schema:DefinedTermSet annotation (stored as x-schema-org).
 
 - GIVEN the `productCategory` schema in `pipelinq_register.json`
 - THEN it MUST define:
@@ -159,6 +165,7 @@ The system MUST define its register and schemas in a JSON configuration file fol
 - AND it MUST include `@type` annotation: `schema:DefinedTermSet`
 
 #### Scenario: LeadProduct schema defines line item properties
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the `leadProduct` schema in `pipelinq_register.json`
 - THEN it MUST define:
@@ -172,6 +179,7 @@ The system MUST define its register and schemas in a JSON configuration file fol
 - AND it MUST include `@type` annotation: `schema:Offer`
 
 #### Scenario: Schema references use OpenRegister conventions
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the `contact` schema in the configuration file
 - THEN the `client` property MUST be defined as a reference type pointing to the `client` schema
@@ -183,10 +191,11 @@ The system MUST define its register and schemas in a JSON configuration file fol
 - AND the `productCategory` schema's `parent` property MUST self-reference `productCategory`
 
 #### Scenario: Facetable properties are annotated
+@e2e exclude covered by FacetableAnnotationsTest (phpunit): the merged register marks the listed categorical properties of client, contact, lead, ticket and product facetable, and the name, email, notes, title and description properties are not.
 
 - GIVEN the configuration file `lib/Settings/pipelinq_register.json`
 - THEN all enum and categorical properties MUST include `"facetable": true`
-- AND specifically: `client.type`, `client.industry`, `contact.role`, `lead.source`, `lead.assignee`, `lead.priority`, `lead.stage`, `lead.status`, `request.status`, `request.priority`, `request.assignee`, `request.category`, `request.stage`, `request.channel`, `product.category`, `product.type`, `product.status` MUST be facetable
+- AND specifically: `client.type`, `client.industry`, `contact.role`, `lead.source`, `lead.assignee`, `lead.priority`, `lead.stage`, `lead.status`, `ticket.status`, `ticket.priority`, `ticket.assignee`, `ticket.category`, `ticket.channel` (a request is a ticket), `product.category`, `product.type`, `product.status` MUST be facetable
 - AND non-categorical properties (name, email, notes, etc.) MUST NOT be facetable
 
 ---
@@ -198,6 +207,7 @@ The register JSON file MUST comply with the OpenRegister `importFromApp()` contr
 **Feature tier**: MVP
 
 #### Scenario: x-openregister metadata block is present
+@e2e exclude covered by OpenRegisterIntegrationRegisterShapeTest::testXOpenregisterMetadataBlockIsPresent (phpunit): asserts type application, app pipelinq, a ^version constraint and a non-empty description.
 
 - GIVEN the configuration file `lib/Settings/pipelinq_register.json`
 - THEN the root MUST contain an `x-openregister` object with:
@@ -207,6 +217,7 @@ The register JSON file MUST comply with the OpenRegister `importFromApp()` contr
 - AND the `x-openregister` block MUST include a human-readable `description`
 
 #### Scenario: Register definition is under components.registers
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the configuration file
 - THEN the register MUST be defined at `components.registers.pipelinq`
@@ -216,6 +227,7 @@ The register JSON file MUST comply with the OpenRegister `importFromApp()` contr
 - AND `folder` MUST specify the Nextcloud Files folder path for attachments
 
 #### Scenario: Schema definitions are under components.schemas
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the configuration file
 - THEN each schema MUST be defined at `components.schemas.{slug}`
@@ -224,6 +236,7 @@ The register JSON file MUST comply with the OpenRegister `importFromApp()` contr
 - AND properties with constraints MUST include: `maxLength`, `minLength`, `minimum`, `maximum`, `enum`, `format`, `default` as appropriate
 
 #### Scenario: View definitions are under components.views (when present)
+@e2e exclude covered by OpenRegisterIntegrationRegisterShapeTest::testViewDefinitionsAreUnderComponentsViews (phpunit): asserts every components.views entry has slug, name, description, query registers/schemas, and exactly one isDefault.
 
 - GIVEN the configuration file includes views
 - THEN views MUST be defined under a `views` key within the `x-openregister` block or `components`
@@ -231,6 +244,7 @@ The register JSON file MUST comply with the OpenRegister `importFromApp()` contr
 - AND one view SHOULD be marked with `"isDefault": true`
 
 #### Scenario: ConfigFileLoaderService validates JSON parsing
+@e2e exclude covered by ConfigFileLoaderParsingContractTest::testTheParsedFileIsReturnedFromTheAppPath (phpunit): asserts the file is resolved via getAppPath('pipelinq') and parsed, with sibling tests refusing a missing file and invalid JSON with RuntimeException.
 
 - GIVEN the `ConfigFileLoaderService` loads the configuration file
 - WHEN the file is read from `lib/Settings/pipelinq_register.json`
@@ -241,6 +255,7 @@ The register JSON file MUST comply with the OpenRegister `importFromApp()` contr
 - AND it MUST return the parsed array on success
 
 #### Scenario: ConfigFileLoaderService ensures sourceType metadata
+@e2e exclude covered by ConfigFileLoaderServiceTest::testEnsureSourceTypeAddsIfMissing (phpunit): asserts sourceType local is added, with testEnsureSourceTypePreservesExisting asserting an existing value is kept.
 
 - GIVEN configuration data loaded from the JSON file
 - WHEN `ensureSourceType()` is called
@@ -256,6 +271,7 @@ The system MUST import the register configuration during app installation and up
 **Feature tier**: MVP
 
 #### Scenario: First install creates register and schemas
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN Pipelinq is being installed for the first time
 - AND no `pipelinq` register exists in OpenRegister
@@ -272,6 +288,7 @@ The system MUST import the register configuration during app installation and up
 - AND the register MUST be queryable via the OpenRegister API immediately after
 
 #### Scenario: Missing OpenRegister handled gracefully
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - GIVEN Pipelinq is installed but OpenRegister is NOT installed
 - WHEN the repair step runs
@@ -282,6 +299,7 @@ The system MUST import the register configuration during app installation and up
 - AND it MUST call `$output->finishProgress()` to complete cleanly
 
 #### Scenario: Upgrade with new schemas preserves existing data
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - GIVEN Pipelinq is being upgraded from a version with 5 schemas to a version with 8 schemas
 - AND the `pipelinq` register already contains 150 client objects
@@ -292,6 +310,7 @@ The system MUST import the register configuration during app installation and up
 - AND the new schema IDs MUST be stored in IAppConfig alongside existing ones
 
 #### Scenario: Upgrade with modified schema properties
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - GIVEN Pipelinq is being upgraded and the `lead` schema adds a new optional property `lostReason`
 - AND 30 existing lead objects exist without this property
@@ -301,6 +320,7 @@ The system MUST import the register configuration during app installation and up
 - AND new leads MUST be able to use the `lostReason` property
 
 #### Scenario: Repair step is idempotent
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - GIVEN the repair step has already run successfully
 - WHEN the repair step runs again (e.g., during `occ maintenance:repair`)
@@ -310,6 +330,7 @@ The system MUST import the register configuration during app installation and up
 - AND `ConfigurationService::importFromApp()` receives the current app version and MUST skip re-import if the version matches the previously imported version (unless `force: true`)
 
 #### Scenario: Repair step creates default pipelines
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - GIVEN Pipelinq is being installed for the first time
 - WHEN the repair step runs
@@ -321,6 +342,7 @@ The system MUST import the register configuration during app installation and up
 - AND both pipelines MUST include the `viewId` from `default_view` in IAppConfig if available
 
 #### Scenario: Repair step creates default system tags
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - GIVEN Pipelinq is being installed for the first time
 - WHEN the repair step runs
@@ -328,6 +350,7 @@ The system MUST import the register configuration during app installation and up
 - AND it MUST call `SystemTagService::ensureDefaults()` for request channels with objectType `"pipelinq_request_channel"` and defaults: phone, email, website, counter, post
 
 #### Scenario: Repair step progress reporting
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - GIVEN the repair step is running
 - THEN it MUST call `$output->startProgress(4)` to report 4 steps
@@ -339,6 +362,7 @@ The system MUST import the register configuration during app installation and up
 - AND each step failure MUST be caught, logged, and allow subsequent steps to proceed
 
 #### Scenario: Repair step handles ConfigurationService exceptions
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - GIVEN the repair step is running
 - AND `ConfigurationService::importFromApp()` throws an exception (e.g., database error)
@@ -357,6 +381,7 @@ After importing the register configuration, the system MUST map imported schema 
 **Feature tier**: MVP
 
 #### Scenario: SettingsMapBuilder extracts schema IDs from import result
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN `ConfigurationService::importFromApp()` returns a result with `schemas` array
 - WHEN `SettingsMapBuilder::buildSchemaSlugMap()` is called
@@ -366,6 +391,7 @@ After importing the register configuration, the system MUST map imported schema 
 - AND it MUST return a map of `{slug: id}` for all schemas
 
 #### Scenario: SettingsMapBuilder extracts register ID by slug
+@e2e exclude covered by SettingsMapBuilderTest::testFindRegisterIdBySlugMatch (phpunit): asserts the pipelinq register's id is returned, with testFindRegisterIdBySlugNoMatch asserting null when absent.
 
 - GIVEN the import result contains registers
 - WHEN `SettingsMapBuilder::findRegisterIdBySlug()` is called
@@ -374,6 +400,7 @@ After importing the register configuration, the system MUST map imported schema 
 - AND it MUST return `null` if no matching register is found
 
 #### Scenario: SettingsLoadService stores all 8 schema IDs in IAppConfig
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the import completes successfully
 - WHEN `SettingsLoadService::updateObjectTypeConfiguration()` runs
@@ -397,6 +424,7 @@ The frontend MUST register all 8 entity types in the Pinia object store on initi
 **Feature tier**: MVP
 
 #### Scenario: All entity types registered on app load
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the Pipelinq app loads in the browser
 - WHEN `initializeStores()` completes
@@ -404,6 +432,7 @@ The frontend MUST register all 8 entity types in the Pinia object store on initi
 - AND each type MUST have the correct schema ID and register ID from settings
 
 #### Scenario: Settings are fetched before registration
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN the app loads for the first time
 - WHEN `initializeStores()` is called
@@ -412,6 +441,7 @@ The frontend MUST register all 8 entity types in the Pinia object store on initi
 - AND if the settings request fails, it MUST NOT attempt to register any types
 
 #### Scenario: Missing schema handled gracefully
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN the settings endpoint returns a register ID but no `lead_schema`
 - WHEN `initializeStores()` runs
@@ -467,6 +497,7 @@ The frontend MUST interact with OpenRegister's REST API directly for all CRUD op
 - AND the response MUST contain the full client object with all properties
 
 #### Scenario: Update an object
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN an existing client with UUID "00000000-0000-0000-0000-000000000000"
 - WHEN the user updates the email to "info@rivierenland.nl"
@@ -475,6 +506,7 @@ The frontend MUST interact with OpenRegister's REST API directly for all CRUD op
 - AND the response MUST return the updated object
 
 #### Scenario: Delete an object
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN an existing client with UUID "00000000-0000-0000-0000-000000000000"
 - WHEN the user confirms deletion
@@ -483,6 +515,7 @@ The frontend MUST interact with OpenRegister's REST API directly for all CRUD op
 - AND subsequent GET requests for this UUID MUST return 404
 
 #### Scenario: API uses slugs not IDs in URL path
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN the object store has registered `client` with schema ID `42` and register ID `7`
 - WHEN the `createObjectStore` from `@conduction/nextcloud-vue` constructs API URLs
@@ -499,6 +532,7 @@ The system MUST support search and filtering through OpenRegister's query parame
 **Feature tier**: MVP
 
 #### Scenario: Search by text field
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN clients "Gemeente Utrecht", "Gemeente Amsterdam", "Acme B.V."
 - WHEN the frontend searches for "Gemeente"
@@ -507,6 +541,7 @@ The system MUST support search and filtering through OpenRegister's query parame
 - AND the response MUST NOT return "Acme B.V."
 
 #### Scenario: Filter by property value
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN clients of type "person" and "organization"
 - WHEN the frontend filters by type
@@ -514,6 +549,7 @@ The system MUST support search and filtering through OpenRegister's query parame
 - AND the response MUST return only organization clients
 
 #### Scenario: Sort results
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN multiple client objects
 - WHEN the frontend requests sorted results
@@ -528,6 +564,7 @@ The system MUST support search and filtering through OpenRegister's query parame
 - AND the response MUST return only matching organization clients, sorted, paginated
 
 #### Scenario: Filter by multiple faceted properties simultaneously
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN leads with various priorities, sources, and statuses
 - WHEN the frontend filters for priority "high" AND source "website" AND status "open"
@@ -535,6 +572,7 @@ The system MUST support search and filtering through OpenRegister's query parame
 - AND the response MUST return only leads matching ALL three criteria
 
 #### Scenario: Pipeline board fetches items filtered by pipeline UUID
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN a pipeline with UUID "pipe-uuid-1" containing 80 leads
 - WHEN the pipeline board view loads
@@ -587,6 +625,7 @@ The frontend MUST use Pinia stores for state management. The centralized `create
 - AND all entity types MUST share this single store instance
 
 #### Scenario: Store provides standard CRUD actions per type
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN the object store has registered `client` as an object type
 - THEN it MUST expose actions to: list clients (with pagination), fetch a single client by ID, create a client, update a client, delete a client
@@ -624,6 +663,7 @@ The frontend MUST use Pinia stores for state management. The centralized `create
 - AND if the data has changed, the store MUST update the cached object
 
 #### Scenario: All 8 entity types follow the same pattern
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the app has registered client, contact, lead, request, pipeline, product, productCategory, and leadProduct
 - THEN each type MUST share the same CRUD interface via the centralized object store
@@ -646,6 +686,7 @@ OpenRegister MUST validate objects against their schema on create and update ope
 - AND the frontend MUST display the validation error inline next to the name field
 
 #### Scenario: Server-side validation rejects invalid enum value
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the `client` schema defines `type` as enum `["person", "organization"]`
 - WHEN the frontend sends a POST request with `{"name": "Test", "type": "government"}`
@@ -653,6 +694,7 @@ OpenRegister MUST validate objects against their schema on create and update ope
 - AND the error MUST indicate that "government" is not a valid value for `type`
 
 #### Scenario: Server-side validation rejects invalid email format
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the `client` schema defines `email` with `format: "email"`
 - WHEN the frontend sends `{"name": "Test", "type": "person", "email": "not-valid"}`
@@ -660,6 +702,7 @@ OpenRegister MUST validate objects against their schema on create and update ope
 - AND the error MUST indicate invalid email format
 
 #### Scenario: Server-side validation enforces numeric constraints
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the `lead` schema defines `probability` with `minimum: 0` and `maximum: 100`
 - WHEN the frontend sends a lead with `probability: 150`
@@ -667,6 +710,7 @@ OpenRegister MUST validate objects against their schema on create and update ope
 - AND the error MUST indicate that the value exceeds the maximum of 100
 
 #### Scenario: Server-side validation enforces string length constraints
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the `client` schema defines `name` with `maxLength: 255` and `minLength: 1`
 - WHEN the frontend sends a client with an empty `name` (zero-length string)
@@ -795,6 +839,7 @@ Entities in Pipelinq reference each other via UUID fields stored on the OpenRegi
 - AND the lead MUST remain fully functional for editing other fields
 
 #### Scenario: relationsPlugin resolves references automatically
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN the object store is configured with `relationsPlugin()`
 - WHEN an object with UUID reference properties is loaded
@@ -864,6 +909,7 @@ The system MUST integrate with OpenRegister's role-based access control (RBAC) s
 - AND all CRUD buttons MUST be visible and functional
 
 #### Scenario: Organisation-scoped access
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN user "jan" belongs to organisation "Gemeente Utrecht"
 - AND the RBAC system scopes data by organisation
@@ -887,6 +933,7 @@ The system MUST listen for OpenRegister object events (create, update) and trigg
 **Feature tier**: MVP
 
 #### Scenario: SchemaMapService resolves entity types from schema IDs
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN `SchemaMapService` is initialized with settings containing schema IDs
 - WHEN `resolveEntityType()` is called with a schema ID
@@ -895,6 +942,7 @@ The system MUST listen for OpenRegister object events (create, update) and trigg
 - AND it MUST return `null` for unrecognized schema IDs
 
 #### Scenario: ObjectEventHandlerService processes created objects
+@e2e exclude in-process event listener: fires inside a PHP request with no screen of its own
 
 - GIVEN an OpenRegister object is created with a schema ID matching `lead_schema`
 - WHEN `handleCreated()` is called with the object entity
@@ -903,6 +951,7 @@ The system MUST listen for OpenRegister object events (create, update) and trigg
 - AND if the type is not `"lead"` or `"request"` (e.g., "client"), it MUST return without dispatching
 
 #### Scenario: ObjectEventHandlerService processes updated objects
+@e2e exclude covered by ObjectEventHandlerUpdatedRoutingTest::testLeadUpdateChecksAssigneeAndStage (phpunit): lead runs assignee+stage checks and not status; testRequestUpdateChecksAssigneeAndStatus asserts request runs assignee+status and not stage.
 
 - GIVEN an existing lead object is updated
 - WHEN `handleUpdated()` is called with the new and old object entities
@@ -911,6 +960,7 @@ The system MUST listen for OpenRegister object events (create, update) and trigg
 - AND for request entities, it MUST check for status changes via `dispatchStatusChangeIfNeeded()`
 
 #### Scenario: Event handling ignores irrelevant entity types
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN an object is created with a schema ID matching `pipeline_schema`
 - WHEN `handleCreated()` is called
@@ -941,6 +991,7 @@ The system MUST handle data volumes typical of a municipal CRM (thousands of cli
 - AND a "Load more" action SHOULD be available per column
 
 #### Scenario: Reference resolution is batched
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN a lead list showing 20 leads, each referencing a client and a pipeline/stage
 - WHEN the frontend needs to resolve client names and stage titles
@@ -979,6 +1030,7 @@ The system MUST detect whether OpenRegister is available and functional, and deg
 **Feature tier**: MVP
 
 #### Scenario: Settings endpoint reports OpenRegister availability
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN the frontend calls `GET /apps/pipelinq/api/settings`
 - THEN the response MUST include an `openRegisters` boolean field
@@ -994,6 +1046,7 @@ The system MUST detect whether OpenRegister is available and functional, and deg
 - AND CRUD operations MUST NOT be attempted
 
 #### Scenario: Backend repair step checks OpenRegister presence
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - GIVEN Pipelinq's repair step runs
 - WHEN it checks `IAppManager::getInstalledApps()` and OpenRegister is absent
@@ -1040,6 +1093,7 @@ When the app is upgraded with schema changes (new properties, new schemas, modif
 **Feature tier**: MVP
 
 #### Scenario: New optional property added to existing schema
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - GIVEN the `lead` schema v1.0.0 has 14 properties
 - AND 200 existing lead objects exist
@@ -1050,6 +1104,7 @@ When the app is upgraded with schema changes (new properties, new schemas, modif
 - AND new objects MAY include the `lostReason` property
 
 #### Scenario: New required property added to existing schema
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - GIVEN the schema gains a new required property with a `default` value
 - WHEN the schema is updated via the repair step
@@ -1057,6 +1112,7 @@ When the app is upgraded with schema changes (new properties, new schemas, modif
 - AND new objects MUST include the required property
 
 #### Scenario: New schema added in upgrade
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - GIVEN the app v1.0.0 has 5 schemas and v2.0.0 has 8 schemas
 - WHEN the repair step runs after upgrade
@@ -1065,6 +1121,7 @@ When the app is upgraded with schema changes (new properties, new schemas, modif
 - AND the frontend MUST register them in `initializeStores()` after upgrade
 
 #### Scenario: Schema version tracked in register configuration
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN each schema in `pipelinq_register.json` has a `version` field
 - WHEN `ConfigurationService::importFromApp()` compares versions
@@ -1080,6 +1137,7 @@ The default pipeline creation MUST produce complete, consistent pipeline objects
 **Feature tier**: MVP
 
 #### Scenario: Sales pipeline has correct stage structure
+@e2e exclude covered by DefaultSalesPipelineStageTableTest::testSalesPipelineHasTheDocumentedStageTable (phpunit): asserts all 7 stages' name/order/probability/isClosed/isWon/color, isDefault true and totalsLabel EUR.
 
 - GIVEN the `DefaultPipelineService` creates the Sales Pipeline
 - THEN it MUST contain exactly 7 stages with these properties:
@@ -1094,6 +1152,7 @@ The default pipeline creation MUST produce complete, consistent pipeline objects
 - AND `totalsLabel` MUST be `"EUR"`
 
 #### Scenario: Sales pipeline includes property mappings
+@e2e exclude covered by PipelineStageDefaultsTest::testTheSalesPipelineCarriesExactlyTwoPropertyMappings (phpunit): exactly two mappings, lead by stage totalled on value and request by stage with no total (the key is left out, not null, as the schema types it a string).
 
 - GIVEN the Sales Pipeline is created
 - THEN `propertyMappings` MUST contain exactly 2 entries:
@@ -1102,6 +1161,7 @@ The default pipeline creation MUST produce complete, consistent pipeline objects
 - AND these mappings define how leads and requests are placed in pipeline columns
 
 #### Scenario: Service Requests pipeline has correct stage structure
+@e2e exclude covered by PipelineStageDefaultsTest::testTheServiceRequestsPipelineHasTheFiveStagesInOrder (phpunit): five stages in order with the closed and won flags and colours, isDefault false, and the single request/status mapping.
 
 - GIVEN the `DefaultPipelineService` creates the Service Requests pipeline
 - THEN it MUST contain exactly 5 stages:
@@ -1144,7 +1204,7 @@ The application shell navigation implemented in this app MUST provide the operat
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for application shell
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for application shell navigation
@@ -1158,7 +1218,7 @@ Operations for application shell navigation MUST read their inputs from the rele
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for application shell
 
 - GIVEN CRM data backing application shell navigation
 - WHEN a documented operation runs
@@ -1173,7 +1233,7 @@ Operations for application shell navigation MUST tolerate missing, empty, or mal
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for application shell
 
 - GIVEN an operation for application shell navigation is called with absent or invalid input
 - WHEN it executes
@@ -1186,7 +1246,8 @@ The frontend API service helpers implemented in this app MUST provide the operat
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for frontend service layer
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for frontend API service helpers
@@ -1200,7 +1261,8 @@ Operations for frontend API service helpers MUST read their inputs from the rele
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for frontend service layer
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN CRM data backing frontend API service helpers
 - WHEN a documented operation runs
@@ -1215,7 +1277,8 @@ Operations for frontend API service helpers MUST tolerate missing, empty, or mal
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for frontend service layer
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN an operation for frontend API service helpers is called with absent or invalid input
 - WHEN it executes
@@ -1244,7 +1307,7 @@ out of scope.
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for frontend state stores
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for Pinia store actions and getters
@@ -1258,7 +1321,7 @@ Operations for Pinia store actions and getters MUST read their inputs from the r
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for frontend state stores
 
 - GIVEN CRM data backing Pinia store actions and getters
 - WHEN a documented operation runs
@@ -1273,7 +1336,7 @@ Operations for Pinia store actions and getters MUST tolerate missing, empty, or 
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for frontend state stores
 
 - GIVEN an operation for Pinia store actions and getters is called with absent or invalid input
 - WHEN it executes
@@ -1297,6 +1360,7 @@ simple filter call path. Such a leg MUST carry an inline comment stating why it 
 **Feature tier**: MVP
 
 #### Scenario: Active-staff-for-role count pushes the role filter down
+@e2e exclude covered by PosRoleCountPushdownTest::testRoleFilterIsPushedDownAndMissingFlagCounts (phpunit): one findAll(config:) carries the posRole filter, only role-1 rows reach PHP, and a row missing isActive still counts.
 
 - GIVEN POS staff rows, some on the target role and some on other roles
 - WHEN `PosRoleService::countActiveStaffForRole()` is called
@@ -1305,6 +1369,7 @@ simple filter call path. Such a leg MUST carry an inline comment stating why it 
 - AND a staff row with a missing `isActive` field MUST still count as active (the `isActive` default stays in PHP)
 
 #### Scenario: Latest forecast snapshot is selected by server-side sort + limit
+@e2e exclude covered by ForecastRollUpGoldenTest::testRollUp (phpunit): the roll-up reads the latest snapshot with exactly one OpenRegister query for the owner, period and level, sorted by as_of_date DESC with limit 1, and the recorded calls hold no other snapshot read
 
 - GIVEN multiple forecast snapshots for an owner / period / level
 - WHEN `ForecastService::latestSnapshot()` resolves the most recent snapshot
@@ -1346,6 +1411,7 @@ comment stating why it stays in PHP.
 **Feature tier**: MVP
 
 #### Scenario: Callback task transitions are sourced from the schema
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN the Task schema declares `x-openregister-lifecycle` (open→in_behandeling→afgerond/verlopen, reopen)
 - WHEN `CallbackService::validateStatusTransition('open', 'in_behandeling')` is called
@@ -1354,6 +1420,7 @@ comment stating why it stays in PHP.
 - AND the controller MUST still surface an illegal transition as HTTP 400
 
 #### Scenario: Walk-in ticket lifecycle is declared and enforced
+@e2e exclude in-process event listener: fires inside a PHP request with no screen of its own
 
 - GIVEN the walkInTicket schema declares `x-openregister-lifecycle` (waiting→called/abandoned, called→served/abandoned; served/abandoned terminal)
 - WHEN `WalkInQueueService::assertTransitionAllowed('waiting', 'called')` is called
@@ -1362,6 +1429,7 @@ comment stating why it stays in PHP.
 - AND a save that flips the ticket status to a value no transition allows MUST be rejected by OpenRegister's listener
 
 #### Scenario: Loyalty activation moves the graph edge to the schema but keeps business guards in PHP
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the loyaltyProgramme schema declares `x-openregister-lifecycle` including concept→actief
 - WHEN `LoyaltyProgrammeService::activate()` is called on a `concept` programme whose business guards pass
@@ -1394,6 +1462,7 @@ app, with the schema annotation remaining the source of truth for its state part
 **Feature tier**: MVP
 
 #### Scenario: Contract transitions derive terminal set and graph from the schema
+@e2e exclude in-process event listener: fires inside a PHP request with no screen of its own
 
 - GIVEN the contract schema declares `x-openregister-lifecycle` on `status` with
   `terminal: [renewed, churned, cancelled]` and transitions covering every reachable
@@ -1409,6 +1478,7 @@ app, with the schema annotation remaining the source of truth for its state part
   rejected by OpenRegister's `LifecycleValidationListener` as defense-in-depth
 
 #### Scenario: Booking state machine is sourced from the schema and preserves its messages
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the booking schema declares `x-openregister-lifecycle` on `status` mirroring the prior
   `allowedTransitions()` map (pending-deposit/confirmed sources; completed/no-show/cancelled-*/rescheduled terminal)
@@ -1420,6 +1490,7 @@ app, with the schema annotation remaining the source of truth for its state part
 - AND `assertTransitionAllowed('completed', 'confirmed')` MUST be rejected (terminal state has no outgoing edge)
 
 #### Scenario: Forecast-category partition moves to the schema but enforcement stays in PHP
+@e2e exclude in-process event listener: fires inside a PHP request with no screen of its own
 
 - GIVEN the lead schema already declares `x-openregister-lifecycle` on `status`, and OpenRegister enforces
   only one lifecycle field per schema
@@ -1455,6 +1526,7 @@ MUST NOT change.
 **Feature tier**: MVP
 
 #### Scenario: Confirmed-sales total is summed server-side over a date window
+@e2e exclude covered by CashShiftServiceTest::testTheSalesTotalIsOneServerSideSumOverTheShiftWindow (phpunit): the shift's sales total is one runAdhocByRef SUM over total with status IN (confirmed, settled) and confirmedAt gte the shift's float time and lte its close, giving the same 500.00 the rows hold, and no posTransaction row is listed into PHP
 
 - GIVEN POS transactions with mixed statuses and confirmation timestamps
 - WHEN `CashShiftService::sumConfirmedSales(from, to)` computes the in-window sales total
@@ -1463,6 +1535,7 @@ MUST NOT change.
 - AND the returned total MUST equal the prior PHP window-sum to the cent
 
 #### Scenario: Account balance is summed server-side over the full ledger
+@e2e exclude covered by QueryPushdownBatch2Test::testGetAccountBalanceMatchesPhpSum (phpunit): balance comes from the aggregation runner filtered by accountId and equals the PHP history sum; testGetAccountBalanceEmptyIsZero asserts an empty ledger gives 0.
 
 - GIVEN a points ledger with credit, debit, and expiry entries for an account
 - WHEN `PointsLedgerService::getAccountBalance(accountId)` computes the live balance
@@ -1471,6 +1544,7 @@ MUST NOT change.
 - AND the returned balance MUST equal the prior sum over the full ledger history
 
 #### Scenario: Tier distribution is counted server-side with a default bucket preserved
+@e2e exclude covered by QueryPushdownBatch2Test::testGetTierReportMatchesPhpBuckets (phpunit): grouped runner count per tier equals the PHP bucketing, with missing/empty currentTierId folded into unassigned.
 
 - GIVEN loyalty accounts for a programme, some with no `currentTierId`
 - WHEN `LoyaltyReportingService::getTierReport(programmeId)` builds the per-tier counts
@@ -1479,6 +1553,7 @@ MUST NOT change.
 - AND the per-tier counts MUST equal the prior PHP bucketing
 
 #### Scenario: Per-staff sales reproduce refund netting via a signed split sum
+@e2e exclude covered by QueryPushdownBatch2Test::testStaffSalesReportMatchesPhpReduce (phpunit): runner-backed per-staff count/total/totalTax equal the signed PHP reduce, refunds netted, empty staff id and drafts excluded.
 
 - GIVEN final-status POS transactions (confirmed / settled / refunded) for several staff members
 - WHEN `PosStaffReportService::staffSalesReport()` aggregates per staff member
@@ -1682,6 +1757,7 @@ When the repair step encounters failures during one phase of initialization, it 
 **Feature tier**: MVP
 
 #### Scenario: Configuration import fails but default pipelines succeed
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - GIVEN `ConfigurationService::importFromApp()` throws a database exception
 - WHEN the repair step continues
@@ -1690,6 +1766,7 @@ When the repair step encounters failures during one phase of initialization, it 
 - AND each failure MUST be individually logged with `$output->warning()` and `LoggerInterface::error()`
 
 #### Scenario: Default pipeline creation fails but tags succeed
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - GIVEN default pipeline creation throws an exception (e.g., ObjectService unavailable)
 - WHEN the repair step continues
@@ -1698,6 +1775,7 @@ When the repair step encounters failures during one phase of initialization, it 
 - AND `$output->finishProgress()` MUST be called
 
 #### Scenario: All phases fail gracefully
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - GIVEN all three phases (config import, pipelines, tags) throw exceptions
 - WHEN the repair step completes
@@ -1714,12 +1792,14 @@ The settings endpoint MUST distinguish between regular users and admin users, an
 **Feature tier**: MVP
 
 #### Scenario: Settings response includes admin flag
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN an admin user requests `GET /apps/pipelinq/api/settings`
 - THEN the response MUST include `"isAdmin": true`
 - AND the settings store MUST set `settingsStore.isAdmin = true`
 
 #### Scenario: Non-admin user settings response
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 
 - GIVEN a regular user requests `GET /apps/pipelinq/api/settings`
 - THEN the response MUST include `"isAdmin": false`
@@ -1748,13 +1828,15 @@ to this app's own rows.
 
 The config key SHALL remain `booking_schema`.
 
-#### Scenario: The slug is renamed in place
+#### Scenario: The booking slug is renamed in place
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an install carrying a pipelinq-owned `booking` schema
 - **WHEN** the repair step runs
 - **THEN** the row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: The email template context is untouched
+@e2e exclude covered by AppointmentEmailServiceCoverageTest::testConfirmationComposesBodyIcsAndStampsBooking (phpunit): the confirmation subject and body render the start and end time of the booking row (06-10-2026 11:00 tot 11:30); renaming the context key to anything but booking fails it and two sibling tests.
 
 - **WHEN** an appointment email is rendered
 - **THEN** it still reads `$context['booking']['startAt']`.
@@ -1778,13 +1860,15 @@ to this app's own rows.
 
 The config key SHALL remain `resource_schema`.
 
-#### Scenario: The slug is renamed in place
+#### Scenario: The resource slug is renamed in place
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an install carrying a pipelinq-owned `resource` schema
 - **WHEN** the repair step runs
 - **THEN** the row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: The NRC notification field is untouched
+@e2e exclude covered by NrcNotificationListenerCreatedTest::testAnUnmappedCaseIsReportedByItsResourceUrl (phpunit): routing a notification reads its resource field under that name; renaming the key in the listener fails four tests of that class.
 
 - **WHEN** an NRC notification is handled
 - **THEN** its `resource` field is still read under that name.
@@ -1806,13 +1890,15 @@ to this app's own rows.
 
 The config key SHALL remain `service_schema`.
 
-#### Scenario: The slug is renamed in place
+#### Scenario: The service slug is renamed in place
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an install carrying a pipelinq-owned `service` schema
 - **WHEN** the repair step runs
 - **THEN** the row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: A product typed as a service is untouched
+@e2e exclude covered by SegmentSignalServiceTest::testOnlyCatalogueItemsAreClassified (phpunit): catalogue rows of type service are still recognised and classified; changing the type test fails it and the blank-name edge test.
 
 - **WHEN** catalogue items are classified by type
 - **THEN** a product of type `service` is still recognised.
@@ -1836,13 +1922,15 @@ line, an i18n string, a notification body, or the lead schema's free-text
 A repair step SHALL rename the row IN PLACE before the register import, scoped
 to this app's own rows.
 
-#### Scenario: The slug is renamed in place
+#### Scenario: The message slug is renamed in place
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an install carrying a pipelinq-owned `message` schema
 - **WHEN** the repair step runs
 - **THEN** the row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: The sibling slugs are untouched
+@e2e exclude covered by NamespacedSlugSiblingsTest::testTheSiblingSlugsAreStillInTheObjectTypeMap (phpunit): asserts messageTemplate and messageSendBudget (and channelMessage) are in the object-type map and no prefixed spelling or bare message is; the shipped fragment test pins the same slugs.
 
 - **WHEN** the object-type map is read
 - **THEN** `messageTemplate` and `messageSendBudget` still carry their slugs.
@@ -1876,24 +1964,28 @@ slug through `SettingsLoadService::SCHEMA_CONFIG_KEYS`, because the key is live
 persisted state.
 
 #### Scenario: Both slugs are renamed in place
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an install carrying `cashCount` and `conversation`
 - **WHEN** the repair step runs
 - **THEN** each row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: An already-namespaced install is untouched
+@e2e exclude covered by RenameCollidingSchemaSlugsTest::testIsANoOpWhenTheOldSlugsAreAbsent (phpunit): with posCashCount and channelConversation present (and the other namespaced slugs) the step runs and the database never receives a statement.
 
 - **GIVEN** an install already on `posCashCount` and `channelConversation`
 - **WHEN** the step runs
 - **THEN** it writes nothing.
 
 #### Scenario: An ambiguous pair is refused
+@e2e exclude covered by RenameCollidingSchemaSlugsTest::testRefusesWhenBothSlugsOfAPairExist (phpunit): with cashCount and posCashCount both present the step emits exactly one warning and writes nothing.
 
 - **GIVEN** both `cashCount` and `posCashCount` exist
 - **WHEN** the step runs
 - **THEN** it warns and renames neither of that pair.
 
 #### Scenario: A refusal does not block the other slug
+@e2e exclude covered by RenameCollidingSchemaSlugsTest::testARefusalOnOneSlugDoesNotStopTheOther (phpunit): cashCount (ambiguous) is refused with one warning while conversation is renamed to channelConversation, the only statement written.
 
 - **GIVEN** `cashCount` is ambiguous and `conversation` is not
 - **WHEN** the step runs
@@ -1920,13 +2012,15 @@ to this app's own rows.
 The config keys SHALL remain `portalAccount_schema` and `portalSession_schema`.
 They are live persisted state.
 
-#### Scenario: Both slugs are renamed in place
+#### Scenario: Both portal slugs are renamed in place
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an install carrying `portalAccount` and `portalSession`
 - **WHEN** the repair step runs
 - **THEN** each row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: The config keys do not move
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - **WHEN** the imported schema ids are stored
 - **THEN** they are written under `portalAccount_schema` and
@@ -1950,7 +2044,8 @@ to this app's own rows.
 
 The config key SHALL remain `task_schema`.
 
-#### Scenario: The slug is renamed in place
+#### Scenario: The task slug is renamed in place
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an install carrying a pipelinq-owned `task` schema
 - **WHEN** the repair step runs
@@ -1979,13 +2074,15 @@ The rename SHALL NOT touch `expense` where it is a Nextcloud notification
 `objectType`. `ExpenseApprovalListener` SHALL move, because it compares against
 `SchemaMapService::resolveEntityType()`, whose value follows the slug.
 
-#### Scenario: Both slugs are renamed in place
+#### Scenario: Both last slugs are renamed in place
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an install carrying `expense` and `mergeOperation`
 - **WHEN** the repair step runs
 - **THEN** each row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: The approval listener still recognises an expense
+@e2e exclude in-process event listener: fires inside a PHP request with no screen of its own
 
 - **WHEN** an object on the billable expense schema is approved
 - **THEN** the listener resolves its entity type and acts on it.
@@ -2014,13 +2111,15 @@ basis. That value appears in three register fragments and in
 `ComplianceService`, and rewriting it would change the legal ground a consent
 record claims.
 
-#### Scenario: The slug is renamed in place
+#### Scenario: The contract slug is renamed in place
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an install carrying a pipelinq-owned `contract` schema
 - **WHEN** the repair step runs
 - **THEN** the row keeps its schema id, and so its shard table and objects.
 
 #### Scenario: The lawful basis is untouched
+@e2e exclude covered by LawfulBasisContractTest::testEveryLawfulBasisEnumStillOffersContract (phpunit): reads every register.d fragment, asserts at least three lawfulBasis/legalBasis enums and that each still lists contract and none lists salesContract.
 
 - **WHEN** the register fragments are read after the rename
 - **THEN** every `lawfulBasis` and `legalBasis` enum still offers `contract`.
@@ -2038,12 +2137,14 @@ repair base SHALL NOT be named in any repair block, and SHALL carry a
 `hydra-gate-98 held:` marker in info.xml that says why.
 
 #### Scenario: A new repair step is written but not named
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 
 - GIVEN a concrete repair step class under `lib/Repair/`
 - WHEN info.xml does not name it in `<post-migration>`
 - THEN the repair step registration test fails and names the class
 
 #### Scenario: An abstract base is shared by two steps
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 
 - GIVEN `CreateServiceGroup` is abstract and two named steps extend it
 - WHEN the release gates run

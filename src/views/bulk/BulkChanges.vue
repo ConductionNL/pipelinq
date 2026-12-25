@@ -13,13 +13,20 @@
 	<div class="bulk-changes">
 		<h2>{{ t('pipelinq', 'Bulk changes') }}</h2>
 		<p class="bulk-changes__intro">
-			{{ t('pipelinq', 'Changes you made to many clients or contacts at once. You can undo a change for seven days.') }}
+			{{
+				t(
+					'pipelinq',
+					'Changes you made to many clients or contacts at once. You can undo a change for seven days.',
+				)
+			}}
 		</p>
 		<NcLoadingIcon v-if="loading" />
 		<p v-else-if="loadError" class="bulk-changes__error" role="alert">
 			{{ loadError }}
 		</p>
-		<NcEmptyContent v-else-if="rows.length === 0" :name="t('pipelinq', 'No bulk changes yet')" />
+		<NcEmptyContent
+			v-else-if="rows.length === 0"
+			:name="t('pipelinq', 'No bulk changes yet')" />
 		<table v-else class="bulk-changes__table">
 			<thead>
 				<tr>
@@ -27,7 +34,11 @@
 					<th scope="col">{{ t('pipelinq', 'Field') }}</th>
 					<th scope="col">{{ t('pipelinq', 'Records') }}</th>
 					<th scope="col">{{ t('pipelinq', 'State') }}</th>
-					<th scope="col"><span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span></th>
+					<th scope="col">
+						<span class="hidden-visually">{{
+							t('pipelinq', 'Actions')
+						}}</span>
+					</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -37,11 +48,19 @@
 					<td>{{ row.count }}</td>
 					<td>{{ row.job.state }}</td>
 					<td>
-						<NcButton v-if="row.undo.canUndo" @click="startUndo(row.job)">
+						<NcButton
+							v-if="row.undo.canUndo"
+							@click="startUndo(row.job)">
 							{{ t('pipelinq', 'Undo') }}
 						</NcButton>
-						<span v-else-if="row.undo.undone">{{ t('pipelinq', 'Undone') }}</span>
-						<span v-else-if="row.undo.until">{{ t('pipelinq', 'Could be undone until {date}', { date: formatDate(row.undo.until) }) }}</span>
+						<span v-else-if="row.undo.undone">{{
+							t('pipelinq', 'Undone')
+						}}</span>
+						<span v-else-if="row.undo.until">{{
+							t('pipelinq', 'Could be undone until {date}', {
+								date: formatDate(row.undo.until),
+							})
+						}}</span>
 					</td>
 				</tr>
 			</tbody>
@@ -63,7 +82,12 @@ import BulkUndoDialog from '../../dialogs/BulkUndoDialog.vue'
 import { waitForJob } from '../../services/bulkJobs.js'
 import { bulkJobsApi } from '../../services/bulkJobsApi.js'
 import { useSettingsStore } from '../../store/modules/settings.js'
-import { changedCount, changedProperties, clientJobs, undoState } from '../../utils/bulkJobs.js'
+import {
+	changedCount,
+	changedProperties,
+	clientJobs,
+	undoState,
+} from '../../utils/bulkJobs.js'
 
 export default {
 	name: 'BulkChanges',
@@ -83,8 +107,15 @@ export default {
 		rows() {
 			const config = useSettingsStore().config || {}
 			const now = new Date()
-			return clientJobs(this.jobs, { register: config.register, schemas: [config.client_schema, config.contact_schema] })
-				.map((job) => ({ job, properties: changedProperties(job), count: changedCount(job), undo: undoState(job, now) }))
+			return clientJobs(this.jobs, {
+				register: config.register,
+				schemas: [config.client_schema, config.contact_schema],
+			}).map((job) => ({
+				job,
+				properties: changedProperties(job),
+				count: changedCount(job),
+				undo: undoState(job, now),
+			}))
 		},
 	},
 
@@ -135,7 +166,10 @@ export default {
 			try {
 				// The spec and board have Undo then Confirm, with no reason field; the
 				// reason OpenRegister records is that this is the user's own undo.
-				await bulkJobsApi.commit(this.reversal.id, `Undo of bulk change ${this.reversal.reversesJobId}`)
+				await bulkJobsApi.commit(
+					this.reversal.id,
+					`Undo of bulk change ${this.reversal.reversesJobId}`,
+				)
 				// The reversal is written by OpenRegister's background runner; list
 				// the jobs once it has settled so the row reads Undone.
 				await waitForJob(this.reversal.id)
@@ -153,7 +187,9 @@ export default {
 				return ''
 			}
 			const date = new Date(value)
-			return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString()
+			return Number.isNaN(date.getTime())
+				? String(value)
+				: date.toLocaleString()
 		},
 	},
 }

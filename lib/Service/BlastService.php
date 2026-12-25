@@ -36,19 +36,14 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BlastServiceInterface;
+use OCA\Pipelinq\Service\Marketing\BlastObjectStore;
 use OCA\Pipelinq\Service\Marketing\BlastSendRun;
 use OCA\Pipelinq\Service\Marketing\ListPage;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
-use OCA\Pipelinq\Service\Marketing\ObjectQuery;
 use OCA\Pipelinq\Service\Marketing\ObjectSelection;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
-use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
-use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCP\IAppConfig;
@@ -84,15 +79,15 @@ use Throwable;
  */
 class BlastService implements BlastServiceInterface {
 	use PayloadToArray;
-	use ConfiguredRegisterSlug;
 	use SavedPayloadId;
 	use ConfiguredBlastDeliverySchemaSlug;
-	use ContainerObjectService;
 
 	/**
-	 * Default register slug used when no `register` app config value is set.
+	 * The store that reads and writes the Blast objects, made on first use.
+	 *
+	 * @var BlastObjectStore|null
 	 */
-	private const DEFAULT_REGISTER_SLUG = 'pipelinq';
+	private ?BlastObjectStore $objectStore = null;
 
 	/**
 	 * Default Blast schema slug used when no `blast_schema` app config
@@ -720,6 +715,8 @@ class BlastService implements BlastServiceInterface {
 	 * @return array{data: array<int, array<string, mixed>>, pagination: array{page: int, limit: int, total: int, pages: int}}
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ListPage::clamped() is the value object's named constructor.
 	 */
 	public function listBlasts(?string $status, int $page, int $limit): array {
 		$window = ListPage::clamped(page: $page, limit: $limit);
@@ -868,6 +865,20 @@ class BlastService implements BlastServiceInterface {
 			return 'Choose a segment or a mailing list';
 		}
 
+		return $this->audienceExistsRefusal(segmentId: $segmentId, listId: $listId);
+	}//end validateAudience()
+
+	/**
+	 * The refusal when the one named audience (a mailing list, else a segment) does not exist, or null.
+	 *
+	 * @param string $segmentId The trimmed segment id, '' when a list is named.
+	 * @param string $listId    The trimmed mailing list id, '' when a segment is named.
+	 *
+	 * @return string|null Error message, or null when the audience exists.
+	 *
+	 * @spec openspec/specs/marketing-blast/spec.md#requirement-a-blast-may-target-a-mailing-list
+	 */
+	private function audienceExistsRefusal(string $segmentId, string $listId): ?string {
 		if ($listId !== '') {
 			if ($this->loadOne(id: $listId, schemaSlug: $this->getMailingListSchemaSlug()) === null) {
 				return 'Invalid mailing list';
@@ -881,7 +892,7 @@ class BlastService implements BlastServiceInterface {
 		}
 
 		return null;
-	}//end validateAudience()
+	}//end audienceExistsRefusal()
 
 	/**
 	 * Resolve the MailingList schema slug from app config.
@@ -987,6 +998,8 @@ class BlastService implements BlastServiceInterface {
 	 * @return array{data: array<int, array<string, mixed>>, pagination: array{page: int, limit: int, total: int, pages: int}}
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ListPage::clamped() is the value object's named constructor.
 	 */
 	public function listDeliveriesForBlast(string $blastId, int $page, int $limit): array {
 		$window = ListPage::clamped(page: $page, limit: $limit);
@@ -1008,45 +1021,20 @@ class BlastService implements BlastServiceInterface {
 	 * @return array<int, array<string, mixed>> The rows, or none when OpenRegister is unavailable or the query fails.
 	 */
 	private function loadNewestObjects(ObjectSelection $selection, ListPage $page): array {
-		$register = $this->getRegisterSlug();
-		if ($register === '' || $selection->schemaSlug === '') {
+		$target = $this->objectTarget(schemaSlug: $selection->schemaSlug);
+		if ($target === null) {
 			return [];
 		}
 
-		$objectService = $this->getObjectService();
-		if ($objectService === null) {
-			return [];
-		}
-
+		[$register, $objectService] = $target;
 		$config = $page->newestFirst(filters: $selection->scoped(register: $register));
-		$query = new ObjectQuery(config: $config, failure: 'BlastService.loadObjects: findAll failed', logContext: ['schema' => $selection->schemaSlug]);
-		return $this->findRows(objectService: $objectService, query: $query);
+		return $this->objectStore()->findRows(
+			objectService: $objectService,
+			config: $config,
+			failure: 'BlastService.loadObjects: findAll failed',
+			logContext: ['schema' => $selection->schemaSlug]
+		);
 	}//end loadNewestObjects()
-
-	/**
-	 * Run a loader's findAll and return its rows as plain arrays; a query
-	 * that throws is logged and gives none.
-	 *
-	 * @param object      $objectService The OpenRegister ObjectService.
-	 * @param ObjectQuery $query         The config and what to log on failure.
-	 *
-	 * @return array<int, array<string, mixed>> The rows.
-	 */
-	private function findRows(object $objectService, ObjectQuery $query): array {
-		try {
-			$rows = $objectService->findAll(config: $query->config);
-		} catch (Throwable $e) {
-			$this->logger->warning($query->failure, $query->logContext + ['exception' => $e->getMessage()]);
-			return [];
-		}
-
-		$out = [];
-		foreach (($rows ?? []) as $row) {
-			$out[] = $this->toArray(value: $row);
-		}
-
-		return $out;
-	}//end findRows()
 
 	/**
 	 * Count objects of a schema matching the given filters via OpenRegister.
@@ -1062,16 +1050,12 @@ class BlastService implements BlastServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-21-pipelinq-query-pushdown-batch-1/tasks.md#task-5
 	 */
 	private function countObjects(string $schemaSlug, array $filters): int {
-		$register = $this->getRegisterSlug();
-		if ($register === '' || $schemaSlug === '') {
+		$target = $this->objectTarget(schemaSlug: $schemaSlug);
+		if ($target === null) {
 			return 0;
 		}
 
-		$objectService = $this->getObjectService();
-		if ($objectService === null) {
-			return 0;
-		}
-
+		[$register, $objectService] = $target;
 		try {
 			return $objectService->count(
 				config: [
@@ -1152,14 +1136,26 @@ class BlastService implements BlastServiceInterface {
 			return $this->resolveListAudience(listId: $listId);
 		}
 
+		return $this->resolveSegmentAudience(segmentId: $segmentId, channel: $channel);
+	}//end resolveAudience()
+
+	/**
+	 * The members of a Segment that may receive this send on the channel.
+	 *
+	 * @param string $segmentId Segment UUID or slug.
+	 * @param string $channel   Channel ("email" / "sms").
+	 *
+	 * @return array{members: array<int, array<string, mixed>>, missingConsent: array<int, string>, suppressed: array<int, string>}
+	 *
+	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-promotional-send-skips-a-customer-in-dunning
+	 */
+	private function resolveSegmentAudience(string $segmentId, string $channel): array {
 		$complianceResult = $this->checkSegmentCompliance(segmentId: $segmentId, channel: $channel);
-		$missingConsent = $complianceResult['missingConsent'];
-		$missingSet = array_flip($missingConsent);
 		// A suppressed contact is dropped from the audience just as firmly
 		// as one without consent, and is counted separately so the send
 		// summary can say "skipped because they owe us money" rather than
 		// reporting a lawful basis that is actually there.
-		$suppressedSet = array_flip($complianceResult['suppressed']);
+		$excluded = array_flip(array_merge($complianceResult['missingConsent'], $complianceResult['suppressed']));
 		// Integriq's link for each member, so a segment send carries one too
 		// (opt-out-before-send REQ-CII-004). Empty before the cutover.
 		$links = ($complianceResult['unsubscribe'] ?? []);
@@ -1167,19 +1163,33 @@ class BlastService implements BlastServiceInterface {
 		$members = [];
 		foreach ($this->segmentService->getMembersForBlast(segmentId: $segmentId) as $member) {
 			$contactId = (string)($member['contactId'] ?? '');
-			if ($contactId === '' || isset($missingSet[$contactId]) === true || isset($suppressedSet[$contactId]) === true) {
+			if ($contactId === '' || isset($excluded[$contactId]) === true) {
 				continue;
 			}
 
-			if ((string)($member['unsubscribeUrl'] ?? '') === '' && (string)($links[$contactId] ?? '') !== '') {
-				$member['unsubscribeUrl'] = (string)$links[$contactId];
-			}
-
-			$members[] = $member;
+			$members[] = $this->withUnsubscribeLink(member: $member, link: (string)($links[$contactId] ?? ''));
 		}
 
-		return ['members' => $members, 'missingConsent' => $missingConsent, 'suppressed' => $complianceResult['suppressed']];
-	}//end resolveAudience()
+		return ['members' => $members, 'missingConsent' => $complianceResult['missingConsent'], 'suppressed' => $complianceResult['suppressed']];
+	}//end resolveSegmentAudience()
+
+	/**
+	 * A segment member with Integriq's unsubscribe link when it carries none of its own.
+	 *
+	 * @param array<string, mixed> $member The segment member.
+	 * @param string               $link   Integriq's link for this member, empty when there is none.
+	 *
+	 * @return array<string, mixed> The member, with the link filled in when it was missing.
+	 *
+	 * @spec openspec/specs/marketing-blast/spec.md#requirement-a-blast-may-target-a-mailing-list
+	 */
+	private function withUnsubscribeLink(array $member, string $link): array {
+		if ((string)($member['unsubscribeUrl'] ?? '') === '' && $link !== '') {
+			$member['unsubscribeUrl'] = $link;
+		}
+
+		return $member;
+	}//end withUnsubscribeLink()
 
 	/**
 	 * The recipients a send to this audience would queue now.
@@ -1673,41 +1683,8 @@ class BlastService implements BlastServiceInterface {
 	 * @return array<string, mixed>|null Saved row or null on failure.
 	 */
 	private function saveObject(array $payload, string $schemaSlug, ?string $id = null): ?array {
-		$target = $this->objectTarget(schemaSlug: $schemaSlug);
-		if ($target === null) {
-			return null;
-		}
-
-		return $this->persistObject(target: $target, payload: $payload, schemaSlug: $schemaSlug, id: $id);
+		return $this->objectStore()->save(payload: $payload, schemaSlug: $schemaSlug, id: $id);
 	}//end saveObject()
-
-	/**
-	 * Save a payload and return the saved row, logging a failed save.
-	 *
-	 * @param array{0: string, 1: mixed} $target     The register slug and ObjectService.
-	 * @param array<string, mixed>       $payload    Payload.
-	 * @param string                     $schemaSlug Schema slug.
-	 * @param string|null                $id         Existing object id or null.
-	 *
-	 * @return array<string, mixed>|null Saved row or null on failure.
-	 */
-	private function persistObject(array $target, array $payload, string $schemaSlug, string|null $id): array|null {
-		[$register, $objectService] = $target;
-		try {
-			$saved = $objectService->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schemaSlug), uuid: $id)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'BlastService.saveObject: save failed',
-				['schema' => $schemaSlug, 'exception' => $e->getMessage()]
-			);
-			return null;
-		}
-
-		return $this->toArray(value: $saved);
-	}//end persistObject()
 
 	/**
 	 * Load one Blast payload.
@@ -1744,13 +1721,18 @@ class BlastService implements BlastServiceInterface {
 	 * @return array<string, mixed>|null Payload or null.
 	 */
 	private function loadOne(string $id, string $schemaSlug): ?array {
-		$target = $this->objectTarget(schemaSlug: $schemaSlug);
-		if ($target === null) {
-			return null;
-		}
-
-		return $this->findOne(target: $target, id: $id, schemaSlug: $schemaSlug);
+		return $this->objectStore()->load(id: $id, schemaSlug: $schemaSlug);
 	}//end loadOne()
+
+	/**
+	 * The store that reads and writes the Blast objects through OpenRegister.
+	 *
+	 * @return BlastObjectStore
+	 */
+	private function objectStore(): BlastObjectStore {
+		$this->objectStore ??= new BlastObjectStore(container: $this->container, appConfig: $this->appConfig, logger: $this->logger);
+		return $this->objectStore;
+	}//end objectStore()
 
 	/**
 	 * The register slug and ObjectService to read or write a schema through, or null when either is missing.
@@ -1760,43 +1742,8 @@ class BlastService implements BlastServiceInterface {
 	 * @return array{0: string, 1: mixed}|null
 	 */
 	private function objectTarget(string $schemaSlug): array|null {
-		$register = $this->getRegisterSlug();
-		if ($register === '' || $schemaSlug === '') {
-			return null;
-		}
-
-		$objectService = $this->getObjectService();
-		if ($objectService === null) {
-			return null;
-		}
-
-		return [$register, $objectService];
+		return $this->objectStore()->objectTarget(schemaSlug: $schemaSlug);
 	}//end objectTarget()
-
-	/**
-	 * Find one object and return it as an array, logging a miss.
-	 *
-	 * @param array{0: string, 1: mixed} $target     The register slug and ObjectService.
-	 * @param string                     $id         Object UUID or slug.
-	 * @param string                     $schemaSlug Schema slug.
-	 *
-	 * @return array<string, mixed>|null Payload or null.
-	 */
-	private function findOne(array $target, string $id, string $schemaSlug): array|null {
-		[$register, $objectService] = $target;
-		try {
-			$entity = $objectService->find(id: $id, options: new ObjectFindOptions(register: $register, schema: $schemaSlug));
-		} catch (Throwable $e) {
-			$this->logger->info('BlastService.loadOne: not found', ['id' => $id, 'schema' => $schemaSlug, 'exception' => $e->getMessage()]);
-			return null;
-		}
-
-		if ($entity === null) {
-			return null;
-		}
-
-		return $this->toArray(value: $entity);
-	}//end findOne()
 
 	/**
 	 * Load every BlastDelivery row for a Blast.
@@ -1852,8 +1799,12 @@ class BlastService implements BlastServiceInterface {
 		[$register, $objectService] = $target;
 
 		$config = ['filters' => array_merge(['register' => $register, 'schema' => $schema], $filters)] + ($page?->window() ?? []);
-		$query = new ObjectQuery(config: $config, failure: 'BlastService.loadDeliveries: findAll failed', logContext: ['filters' => $filters]);
-		return $this->findRows(objectService: $objectService, query: $query);
+		return $this->objectStore()->findRows(
+			objectService: $objectService,
+			config: $config,
+			failure: 'BlastService.loadDeliveries: findAll failed',
+			logContext: ['filters' => $filters]
+		);
 	}//end loadDeliveries()
 
 	/**

@@ -14,7 +14,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
-	globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+	globalThis.t = (app, text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
 })
 
 const stub = (name) => ({ name, render: () => null })
@@ -22,11 +25,19 @@ const toasts = []
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 const picker = vi.hoisted(() => ({ pickNodes: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
-vi.mock('@nextcloud/router', () => ({ generateUrl: (path, params = {}) => '/index.php' + path.replace(/\{(\w+)\}/g, (m, k) => params[k] ?? m) }))
+vi.mock('@nextcloud/router', () => ({
+	generateUrl: (path, params = {}) =>
+		'/index.php' + path.replace(/\{(\w+)\}/g, (m, k) => params[k] ?? m),
+}))
 vi.mock('@nextcloud/dialogs', () => {
 	class FilePickerClosed extends Error {}
 	const builder = {}
-	for (const step of ['setMultiSelect', 'setMimeTypeFilter', 'allowDirectories', 'addButton']) {
+	for (const step of [
+		'setMultiSelect',
+		'setMimeTypeFilter',
+		'allowDirectories',
+		'addButton',
+	]) {
 		builder[step] = () => builder
 	}
 	builder.build = () => picker
@@ -38,19 +49,45 @@ vi.mock('@nextcloud/dialogs', () => {
 	}
 })
 vi.mock('@nextcloud/dialogs/style.css', () => ({}))
-vi.mock('@nextcloud/vue', () => ({ NcButton: stub('NcButton'), NcLoadingIcon: stub('NcLoadingIcon'), NcNoteCard: stub('NcNoteCard'), NcSelect: stub('NcSelect'), NcTextArea: stub('NcTextArea'), NcTextField: stub('NcTextField') }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: stub('CnDialog'), CnMarkdownEditor: stub('CnMarkdownEditor') }))
-vi.mock('../../src/components/LabelSelect.vue', () => ({ default: stub('LabelSelect') }))
-const portalApi = vi.hoisted(() => ({ invoices: vi.fn(), contracts: vi.fn(), orders: vi.fn(), signDocument: vi.fn(), tenantConfig: vi.fn() }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: stub('NcButton'),
+	NcLoadingIcon: stub('NcLoadingIcon'),
+	NcNoteCard: stub('NcNoteCard'),
+	NcSelect: stub('NcSelect'),
+	NcTextArea: stub('NcTextArea'),
+	NcTextField: stub('NcTextField'),
+}))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: stub('CnDialog'),
+	CnMarkdownEditor: stub('CnMarkdownEditor'),
+}))
+vi.mock('../../src/components/LabelSelect.vue', () => ({
+	default: stub('LabelSelect'),
+}))
+const portalApi = vi.hoisted(() => ({
+	invoices: vi.fn(),
+	contracts: vi.fn(),
+	orders: vi.fn(),
+	signDocument: vi.fn(),
+	tenantConfig: vi.fn(),
+}))
 vi.mock('../../src/portal/portalApi.js', () => ({ portalApi }))
-const socialApi = vi.hoisted(() => ({ createPost: vi.fn(), fetchAccounts: vi.fn(), movePost: vi.fn(), updatePost: vi.fn() }))
+const socialApi = vi.hoisted(() => ({
+	createPost: vi.fn(),
+	fetchAccounts: vi.fn(),
+	movePost: vi.fn(),
+	updatePost: vi.fn(),
+}))
 vi.mock('../../src/services/socialApi.js', () => socialApi)
 const portaliqApi = vi.hoisted(() => ({ fetchPortaliqArticles: vi.fn() }))
 vi.mock('../../src/services/portaliqArticles.js', () => portaliqApi)
 
-const { default: PortalDashboard } = await import('../../src/portal/views/PortalDashboard.vue')
-const { default: SocialPostComposeModal } = await import('../../src/modals/SocialPostComposeModal.vue')
-const { default: ContractInvoicingSection } = await import('../../src/views/contracts/ContractInvoicingSection.vue')
+const { default: PortalDashboard } =
+	await import('../../src/portal/views/PortalDashboard.vue')
+const { default: SocialPostComposeModal } =
+	await import('../../src/modals/SocialPostComposeModal.vue')
+const { default: ContractInvoicingSection } =
+	await import('../../src/views/contracts/ContractInvoicingSection.vue')
 
 /**
  * A component context: props and extras, methods bound, data, and computed
@@ -62,14 +99,24 @@ const { default: ContractInvoicingSection } = await import('../../src/views/cont
  * @return {object} The context.
  */
 function context(comp, props = {}, extra = {}) {
-	const ctx = { $emit: vi.fn(), $nextTick: (fn) => fn(), t: globalThis.t, ...props, ...extra }
+	const ctx = {
+		$emit: vi.fn(),
+		$nextTick: (fn) => fn(),
+		t: globalThis.t,
+		...props,
+		...extra,
+	}
 	for (const [name, fn] of Object.entries(comp.methods || {})) {
 		ctx[name] = fn.bind(ctx)
 	}
 	Object.assign(ctx, comp.data ? comp.data.call(ctx) : {})
 	for (const [name, def] of Object.entries(comp.computed || {})) {
 		const get = typeof def === 'function' ? def : def.get
-		Object.defineProperty(ctx, name, { get: () => get.call(ctx), set: def.set ? (v) => def.set.call(ctx, v) : undefined, configurable: true })
+		Object.defineProperty(ctx, name, {
+			get: () => get.call(ctx),
+			set: def.set ? (v) => def.set.call(ctx, v) : undefined,
+			configurable: true,
+		})
 	}
 	return ctx
 }
@@ -79,7 +126,13 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 0))
 beforeEach(() => {
 	toasts.length = 0
 	picker.pickNodes.mockReset()
-	for (const fn of [http.get, http.post, ...Object.values(portalApi), ...Object.values(socialApi), ...Object.values(portaliqApi)]) {
+	for (const fn of [
+		http.get,
+		http.post,
+		...Object.values(portalApi),
+		...Object.values(socialApi),
+		...Object.values(portaliqApi),
+	]) {
 		fn.mockReset()
 	}
 	vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -91,28 +144,59 @@ afterEach(() => {
 })
 
 describe('PortalDashboard', () => {
-	const dashboard = (features) => context(PortalDashboard, { features: features ?? ['invoices', 'contracts', 'orders'] })
+	const dashboard = (features) =>
+		context(PortalDashboard, {
+			features: features ?? ['invoices', 'contracts', 'orders'],
+		})
 
 	it('shows the enabled tabs and opens the first', async () => {
 		const d = dashboard(['orders', 'contracts'])
 		portalApi.contracts.mockResolvedValueOnce({ items: [{ id: 'k1' }] })
 		PortalDashboard.mounted.call(d)
 		await tick()
-		expect([d.availableTabs.map((tab) => tab.key), d.activeTab, d.rows, d.tableCaption]).toEqual([['contracts', 'orders'], 'contracts', [{ id: 'k1' }], 'Contracts'])
+		expect([
+			d.availableTabs.map((tab) => tab.key),
+			d.activeTab,
+			d.rows,
+			d.tableCaption,
+		]).toEqual([
+			['contracts', 'orders'],
+			'contracts',
+			[{ id: 'k1' }],
+			'Contracts',
+		])
 		const none = dashboard([])
 		PortalDashboard.mounted.call(none)
-		expect([none.availableTabs, portalApi.invoices.mock.calls.length, portalApi.contracts.mock.calls.length, portalApi.orders.mock.calls.length]).toEqual([[], 0, 1, 0])
+		expect([
+			none.availableTabs,
+			portalApi.invoices.mock.calls.length,
+			portalApi.contracts.mock.calls.length,
+			portalApi.orders.mock.calls.length,
+		]).toEqual([[], 0, 1, 0])
 		none.activeTab = 'odd'
 		expect(none.tableCaption).toBe('My documents')
 	})
 
 	it('offers only the record types the tenant switched on when no features are given', async () => {
-		portalApi.tenantConfig.mockResolvedValueOnce({ enabledFeatures: ['invoices', 'contracts', 'requests', 'documents', 'profile'] })
+		portalApi.tenantConfig.mockResolvedValueOnce({
+			enabledFeatures: [
+				'invoices',
+				'contracts',
+				'requests',
+				'documents',
+				'profile',
+			],
+		})
 		portalApi.invoices.mockResolvedValueOnce({ items: [{ id: 'f1' }] })
 		const d = context(PortalDashboard, { features: null })
 		await PortalDashboard.mounted.call(d)
 		await tick()
-		expect([d.availableTabs.map((tab) => tab.key), d.activeTab, d.rows, portalApi.orders.mock.calls.length]).toEqual([['invoices', 'contracts'], 'invoices', [{ id: 'f1' }], 0])
+		expect([
+			d.availableTabs.map((tab) => tab.key),
+			d.activeTab,
+			d.rows,
+			portalApi.orders.mock.calls.length,
+		]).toEqual([['invoices', 'contracts'], 'invoices', [{ id: 'f1' }], 0])
 	})
 
 	it('offers the three record types when the tenant configuration cannot be read', async () => {
@@ -120,7 +204,11 @@ describe('PortalDashboard', () => {
 		portalApi.invoices.mockResolvedValueOnce({ items: [] })
 		const d = context(PortalDashboard, { features: null })
 		await PortalDashboard.mounted.call(d)
-		expect(d.availableTabs.map((tab) => tab.key)).toEqual(['invoices', 'contracts', 'orders'])
+		expect(d.availableTabs.map((tab) => tab.key)).toEqual([
+			'invoices',
+			'contracts',
+			'orders',
+		])
 	})
 
 	it('says when a tab cannot be loaded', async () => {
@@ -133,7 +221,13 @@ describe('PortalDashboard', () => {
 		portalApi.orders.mockResolvedValueOnce({})
 		const f = dashboard()
 		await f.select('orders')
-		expect([d.error, e.error, e.rows, f.rows, f.loading]).toEqual(['Session ended', 'Could not load data.', [], [], false])
+		expect([d.error, e.error, e.rows, f.rows, f.loading]).toEqual([
+			'Session ended',
+			'Could not load data.',
+			[],
+			[],
+			false,
+		])
 	})
 
 	it('moves between tabs with the arrow, Home and End keys and wraps around', () => {
@@ -141,7 +235,8 @@ describe('PortalDashboard', () => {
 		portalApi.invoices.mockResolvedValue({ items: [] })
 		portalApi.contracts.mockResolvedValue({ items: [] })
 		portalApi.orders.mockResolvedValue({ items: [] })
-		document.body.innerHTML = '<button id="portal-tab-orders"></button><button id="portal-tab-contracts"></button>'
+		document.body.innerHTML =
+			'<button id="portal-tab-orders"></button><button id="portal-tab-contracts"></button>'
 		const press = (key, from) => {
 			const event = { key, preventDefault: vi.fn() }
 			d.onTabKeydown(event, from)
@@ -166,23 +261,53 @@ describe('PortalDashboard', () => {
 		await d.download({ id: 'i1' })
 		d.activeTab = 'orders'
 		await d.download({ id: 'o1' })
-		expect(portalApi.signDocument.mock.calls).toEqual([['i1', 'invoice'], ['o1', 'order']])
+		expect(portalApi.signDocument.mock.calls).toEqual([
+			['i1', 'invoice'],
+			['o1', 'order'],
+		])
 		expect(open).toHaveBeenCalledWith('/index.php/apps/pipelinq/dl/1', '_blank')
 		portalApi.signDocument.mockRejectedValueOnce({})
 		await d.download({ id: 'o2' })
 		expect(d.error).toBe('Could not download the document.')
-		expect([d.downloadLabel({ invoiceNumber: 'F-1' }), d.downloadLabel({ orderNumber: 'O-2' }), d.downloadLabel({})]).toEqual(['Download F-1', 'Download O-2', 'Download '])
+		expect([
+			d.downloadLabel({ invoiceNumber: 'F-1' }),
+			d.downloadLabel({ orderNumber: 'O-2' }),
+			d.downloadLabel({}),
+		]).toEqual(['Download F-1', 'Download O-2', 'Download '])
 	})
 })
 
 describe('SocialPostComposeModal', () => {
-	const accounts = [{ id: 'a1', network: 'mastodon', displayName: 'Gem' }, { uuid: 'a2', network: 'mastodon', handle: '@b' }, { id: 'a3', network: 'linkedin', handle: 'li' }, { id: 'a4', network: 'x', active: false }]
+	const accounts = [
+		{ id: 'a1', network: 'mastodon', displayName: 'Gem' },
+		{ uuid: 'a2', network: 'mastodon', handle: '@b' },
+		{ id: 'a3', network: 'linkedin', handle: 'li' },
+		{ id: 'a4', network: 'x', active: false },
+	]
 
 	it('starts empty, or from the post being edited', () => {
 		const fresh = context(SocialPostComposeModal, { post: null })
-		expect([fresh.modalTitle, fresh.chosenAccounts, fresh.model.media]).toEqual(['Compose a post', [], []])
-		const edit = context(SocialPostComposeModal, { post: { title: 'T', body: 'B', accountIds: ['a1'], variants: { mastodon: { body: 'm' } }, media: [1] } })
-		expect([edit.modalTitle, edit.chosenAccounts, edit.model.body, edit.variantBody('mastodon'), edit.variantBody('x')]).toEqual(['Edit post', ['a1'], 'B', 'm', ''])
+		expect([fresh.modalTitle, fresh.chosenAccounts, fresh.model.media]).toEqual([
+			'Compose a post',
+			[],
+			[],
+		])
+		const edit = context(SocialPostComposeModal, {
+			post: {
+				title: 'T',
+				body: 'B',
+				accountIds: ['a1'],
+				variants: { mastodon: { body: 'm' } },
+				media: [1],
+			},
+		})
+		expect([
+			edit.modalTitle,
+			edit.chosenAccounts,
+			edit.model.body,
+			edit.variantBody('mastodon'),
+			edit.variantBody('x'),
+		]).toEqual(['Edit post', ['a1'], 'B', 'm', ''])
 	})
 
 	it('offers the active accounts and works out the chosen networks', async () => {
@@ -190,10 +315,17 @@ describe('SocialPostComposeModal', () => {
 		const m = context(SocialPostComposeModal, { post: null })
 		SocialPostComposeModal.mounted.call(m)
 		await tick()
-		expect(m.accountOptions).toEqual([{ value: 'a1', label: 'Gem (mastodon)' }, { value: 'a2', label: '@b (mastodon)' }, { value: 'a3', label: 'li (linkedin)' }])
+		expect(m.accountOptions).toEqual([
+			{ value: 'a1', label: 'Gem (mastodon)' },
+			{ value: 'a2', label: '@b (mastodon)' },
+			{ value: 'a3', label: 'li (linkedin)' },
+		])
 		m.chosenAccounts = ['a1', 'a2', 'a3']
 		expect(m.chosenNetworks).toEqual(['mastodon', 'linkedin'])
-		expect([m.canSubmitPost, m.problems]).toEqual([false, ['A post needs something to say.']])
+		expect([m.canSubmitPost, m.problems]).toEqual([
+			false,
+			['A post needs something to say.'],
+		])
 		m.model.body = 'Hello'
 		expect([m.canSubmitPost, m.fits.length]).toEqual([true, 2])
 		socialApi.fetchAccounts.mockRejectedValueOnce(new Error('x'))
@@ -215,11 +347,23 @@ describe('SocialPostComposeModal', () => {
 		socialApi.createPost.mockResolvedValueOnce({ id: 'p1' })
 		socialApi.movePost.mockResolvedValueOnce({ id: 'p1', status: 'review' })
 		await fresh.save(true)
-		expect([socialApi.createPost.mock.calls[0][0].accountIds, socialApi.movePost.mock.calls[0], fresh.$emit.mock.calls[0]]).toEqual([['a1'], ['p1', 'submit'], ['saved', { id: 'p1', status: 'review' }]])
+		expect([
+			socialApi.createPost.mock.calls[0][0].accountIds,
+			socialApi.movePost.mock.calls[0],
+			fresh.$emit.mock.calls[0],
+		]).toEqual([
+			['a1'],
+			['p1', 'submit'],
+			['saved', { id: 'p1', status: 'review' }],
+		])
 		const edit = context(SocialPostComposeModal, { post: { uuid: 'p2' } })
 		socialApi.updatePost.mockResolvedValueOnce({ uuid: 'p2' })
 		await edit.save(false)
-		expect([socialApi.updatePost.mock.calls[0][0], socialApi.movePost.mock.calls.length, edit.$emit.mock.calls[0][1]]).toEqual(['p2', 1, { uuid: 'p2' }])
+		expect([
+			socialApi.updatePost.mock.calls[0][0],
+			socialApi.movePost.mock.calls.length,
+			edit.$emit.mock.calls[0][1],
+		]).toEqual(['p2', 1, { uuid: 'p2' }])
 		socialApi.createPost.mockResolvedValueOnce(null)
 		await fresh.save(true)
 		expect(socialApi.movePost).toHaveBeenCalledTimes(1)
@@ -227,17 +371,29 @@ describe('SocialPostComposeModal', () => {
 
 	it('says why a post could not be saved', async () => {
 		const m = context(SocialPostComposeModal, { post: null })
-		socialApi.createPost.mockRejectedValueOnce({ response: { data: { error: 'Too long' } } })
+		socialApi.createPost.mockRejectedValueOnce({
+			response: { data: { error: 'Too long' } },
+		})
 		await m.save(false)
 		const n = context(SocialPostComposeModal, { post: null })
 		socialApi.createPost.mockRejectedValueOnce({})
 		await n.save(false)
-		expect([m.error, n.error, n.saving, n.$emit.mock.calls.length]).toEqual(['Too long', 'The post could not be saved.', false, 0])
+		expect([m.error, n.error, n.saving, n.$emit.mock.calls.length]).toEqual([
+			'Too long',
+			'The post could not be saved.',
+			false,
+			0,
+		])
 	})
 })
 
 describe('ContractInvoicingSection', () => {
-	const section = (props = {}) => context(ContractInvoicingSection, { contractId: '', cnSectionContext: null, ...props })
+	const section = (props = {}) =>
+		context(ContractInvoicingSection, {
+			contractId: '',
+			cnSectionContext: null,
+			...props,
+		})
 
 	it('reads whether this contract can go to invoicing', async () => {
 		const s = section({ cnSectionContext: { objectId: 'k1' } })
@@ -245,7 +401,19 @@ describe('ContractInvoicingSection', () => {
 		s.lastInvoiceReference = 'old'
 		ContractInvoicingSection.watch.resolvedId.handler.call(s)
 		await tick()
-		expect([http.get.mock.calls[0][0], s.availability, s.lastInvoiceReference, s.showSendButton, s.hasContent]).toEqual(['/index.php/apps/pipelinq/api/handoff/contract/k1/availability', { available: true, status: '', canSend: true }, '', true, true])
+		expect([
+			http.get.mock.calls[0][0],
+			s.availability,
+			s.lastInvoiceReference,
+			s.showSendButton,
+			s.hasContent,
+		]).toEqual([
+			'/index.php/apps/pipelinq/api/handoff/contract/k1/availability',
+			{ available: true, status: '', canSend: true },
+			'',
+			true,
+			true,
+		])
 		http.get.mockRejectedValueOnce(new Error('x'))
 		await s.loadAvailability()
 		expect([s.showSendButton, s.hasContent]).toEqual([false, false])
@@ -258,7 +426,19 @@ describe('ContractInvoicingSection', () => {
 		const s = section({ contractId: 'k1' })
 		http.post.mockResolvedValueOnce({ data: { invoiceReference: 'INV-9' } })
 		await s.sendToInvoicing()
-		expect([http.post.mock.calls[0][0], s.lastInvoiceReference, s.hasContent, toasts[0], s.$emit.mock.calls[0]]).toEqual(['/index.php/apps/pipelinq/api/handoff/contract/k1/send-to-invoicing', 'INV-9', true, ['success', 'Contract sent to invoicing.'], ['sent', { invoiceReference: 'INV-9' }]])
+		expect([
+			http.post.mock.calls[0][0],
+			s.lastInvoiceReference,
+			s.hasContent,
+			toasts[0],
+			s.$emit.mock.calls[0],
+		]).toEqual([
+			'/index.php/apps/pipelinq/api/handoff/contract/k1/send-to-invoicing',
+			'INV-9',
+			true,
+			['success', 'Contract sent to invoicing.'],
+			['sent', { invoiceReference: 'INV-9' }],
+		])
 		s.busy = true
 		await s.sendToInvoicing()
 		await section().sendToInvoicing()
@@ -268,16 +448,33 @@ describe('ContractInvoicingSection', () => {
 	it('explains a refused hand-off and reloads when it is no longer allowed', async () => {
 		const s = section({ contractId: 'k1' })
 		http.get.mockResolvedValue({ data: { canSend: false } })
-		http.post.mockRejectedValueOnce({ response: { data: { status: 'invalid-status' } } })
+		http.post.mockRejectedValueOnce({
+			response: { data: { status: 'invalid-status' } },
+		})
 		await s.sendToInvoicing()
-		expect([toasts[0], http.get.mock.calls.length, s.busy]).toEqual([['error', 'Sending to invoicing is no longer available for this contract.'], 1, false])
-		http.post.mockRejectedValueOnce({ response: { data: { status: 'handoff-failed', reason: 'No debtor' } } })
+		expect([toasts[0], http.get.mock.calls.length, s.busy]).toEqual([
+			[
+				'error',
+				'Sending to invoicing is no longer available for this contract.',
+			],
+			1,
+			false,
+		])
+		http.post.mockRejectedValueOnce({
+			response: { data: { status: 'handoff-failed', reason: 'No debtor' } },
+		})
 		await s.sendToInvoicing()
-		http.post.mockRejectedValueOnce({ response: { data: { status: 'handoff-failed' } } })
+		http.post.mockRejectedValueOnce({
+			response: { data: { status: 'handoff-failed' } },
+		})
 		await s.sendToInvoicing()
 		http.post.mockRejectedValueOnce({})
 		await s.sendToInvoicing()
-		expect(toasts.slice(1).map((e) => e[1])).toEqual(['Could not send this contract to invoicing: No debtor', 'Could not send this contract to invoicing: unknown error', 'Could not send this contract to invoicing.'])
+		expect(toasts.slice(1).map((e) => e[1])).toEqual([
+			'Could not send this contract to invoicing: No debtor',
+			'Could not send this contract to invoicing: unknown error',
+			'Could not send this contract to invoicing.',
+		])
 		expect(http.get).toHaveBeenCalledTimes(1)
 	})
 
@@ -289,6 +486,12 @@ describe('ContractInvoicingSection', () => {
 		await s.copyReference()
 		writeText.mockRejectedValueOnce(new Error('denied'))
 		await s.copyReference()
-		expect([writeText.mock.calls[0], toasts]).toEqual([['INV-9'], [['success', 'Invoice reference copied.'], ['error', 'Could not copy the invoice reference.']]])
+		expect([writeText.mock.calls[0], toasts]).toEqual([
+			['INV-9'],
+			[
+				['success', 'Invoice reference copied.'],
+				['error', 'Could not copy the invoice reference.'],
+			],
+		])
 	})
 })

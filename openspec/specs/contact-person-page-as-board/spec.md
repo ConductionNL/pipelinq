@@ -24,6 +24,7 @@ The contact page SHALL show a Nextcloud Contacten card with whether the contact'
 address book holds it and when it last changed, and SHALL offer to write the contact to its card again.
 
 #### Scenario: A synced card
+@e2e exclude covered by tests/vitest/contactsSyncCard.spec.js "names the address book and today's change when the card exists" and 'writes the record to its card with Update in Contacts' (vitest): the card reads Synced with Contacts with the address book and today's time, and Update in Contacts writes the card and reads the status again
 
 - **GIVEN** Joke Smit's card in the address book "Pipelinq CRM", changed today at 09:12
 - **THEN** the card reads "Gesynchroniseerd met Contacten" and "Kaart in het adresboek Pipelinq CRM, vandaag 09:12
@@ -32,6 +33,7 @@ address book holds it and when it last changed, and SHALL offer to write the con
 - **THEN** the contact is written to the card and the status is read again
 
 #### Scenario: No card
+@e2e exclude covered by tests/vitest/contactsSyncCard.spec.js 'says so when there is no card, without asking the server' (vitest): a contact without contactsUid reads Not in Contacts
 
 - **GIVEN** a contact without `contactsUid`, or whose card is gone
 - **THEN** the card reads "Niet in Contacten"

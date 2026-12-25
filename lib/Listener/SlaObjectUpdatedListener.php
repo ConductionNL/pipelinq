@@ -33,7 +33,6 @@ use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\Sla\MergesBreachEvents;
 use OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore;
 use OCP\EventDispatcher\Event;
@@ -87,22 +86,6 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	public const HANDLER_KEY = 'sla-object-updated';
 
 	/**
-	 * Ticket subtypes that carry SLA tracking, mapped to the SLA type a policy's
-	 * `appliesTo` names. Since unify-ticket-supertype both subtypes live on the
-	 * single `ticket` schema and are told apart by the `ticketType`
-	 * discriminator, so the schema's entity type (`ticket`) is never itself an
-	 * SLA type. Mirrors SlaSweepSource::TICKET_TYPE_LABELS.
-	 *
-	 * No register declares a callback schema, so `callback` is not tracked.
-	 *
-	 * @var array<string, string>
-	 */
-	private const TICKET_TYPE_LABELS = [
-		TicketServiceInterface::TYPE_REQUEST => 'request',
-		TicketServiceInterface::TYPE_COMPLAINT => 'complaint',
-	];
-
-	/**
 	 * Statuses commonly used to indicate "resolved" — used to short-circuit
 	 * the resolution-target as `met`. Customisable via app-config
 	 * `sla_resolved_statuses` (comma-separated).
@@ -112,17 +95,26 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	private const DEFAULT_RESOLVED_STATUSES = ['resolved', 'completed', 'closed', 'handled'];
 
 	/**
+	 * The SLA engine, once resolved.
+	 *
+	 * @var SlaEngineServiceInterface|null
+	 */
+	private ?SlaEngineServiceInterface $engine = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param SlaEngineServiceInterface $engine SLA engine.
+	 * The SLA engine is resolved from the container in the deferred run only:
+	 * this listener runs on every object update of every app, and building
+	 * the engine for the rest is work nobody asked for.
+	 *
 	 * @param SchemaMapServiceInterface $schemaMapService Schema → entity-type map.
-	 * @param ContainerInterface $container DI container.
+	 * @param ContainerInterface $container DI container (OR ObjectService, SLA engine).
 	 * @param IAppConfig $appConfig App config.
 	 * @param ListenerDeferralService $deferral The actor-forwarding deferral service.
 	 * @param LoggerInterface $logger PSR logger.
 	 */
 	public function __construct(
-		private SlaEngineServiceInterface $engine,
 		private SchemaMapServiceInterface $schemaMapService,
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
@@ -130,6 +122,19 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 		private LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * The SLA engine, resolved on first use.
+	 *
+	 * @return SlaEngineServiceInterface
+	 */
+	private function engine(): SlaEngineServiceInterface {
+		if ($this->engine === null) {
+			$this->engine = $this->container->get(SlaEngineServiceInterface::class);
+		}
+
+		return $this->engine;
+	}//end engine()
 
 	/**
 	 * Handle a dispatched event.
@@ -323,9 +328,10 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 
 		$slaStatus = $this->applyPauseResume(slaStatus: $slaStatus, policy: $policy, status: $status, now: $now);
 		$slaStatus = $this->applyResolution(slaStatus: $slaStatus, status: $status, now: $now);
+		$slaStatus = $this->applyFirstResponse(slaStatus: $slaStatus, answer: ['policy' => $policy, 'at' => ($data['firstResponseAt'] ?? null)]);
 
 		// Re-evaluate target statuses and fire escalations.
-		$slaStatus['targets'] = $this->engine->evaluateTargets(($slaStatus['targets'] ?? []), $policy, $now);
+		$slaStatus['targets'] = $this->engine()->evaluateTargets(($slaStatus['targets'] ?? []), $policy, $now);
 
 		$slaStatus = $this->applyEscalations(slaStatus: $slaStatus, type: $type, uuid: $uuid, policy: $policy);
 
@@ -352,7 +358,7 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 
 		$alreadyFired = (int)($slaStatus['currentEscalationLevel'] ?? 0);
 		$targets = $slaStatus['targets'];
-		$result = $this->engine->executeEscalations($policy, $type, $uuid, $targets, $targets, $alreadyFired);
+		$result = $this->engine()->executeEscalations($policy, $type, $uuid, $targets, $targets, $alreadyFired);
 		if ($result['eventIds'] !== []) {
 			$slaStatus['targets'] = $this->withBreachEvents(targets: $slaStatus['targets'], eventIds: $result['eventIds']);
 		}
@@ -383,11 +389,11 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 		$currentlyPaused = (($slaStatus['pausedAt'] ?? null) !== null);
 
 		if ($isPauseStatus === true && $currentlyPaused === false) {
-			return $this->engine->pauseTimer($slaStatus, $now);
+			return $this->engine()->pauseTimer($slaStatus, $now);
 		}
 
 		if ($isPauseStatus === false && $currentlyPaused === true) {
-			return $this->engine->resumeTimer($slaStatus, $policy, $now);
+			return $this->engine()->resumeTimer($slaStatus, $policy, $now);
 		}
 
 		return $slaStatus;
@@ -424,8 +430,70 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 
 		// Mark resolution target met; acknowledgement/firstResponse are
 		// updated by application-level transitions (out of engine scope).
-		return $this->engine->markTargetMet($slaStatus, 'resolution', $now);
+		return $this->engine()->markTargetMet($slaStatus, 'resolution', $now);
 	}//end applyResolution()
+
+	/**
+	 * Mark the `firstResponse` target met at the moment the organisation first
+	 * answered (`firstResponseAt`, TicketFirstResponseListener), unless the
+	 * target was already breached at that moment. The target is judged at the
+	 * answer's own moment, so a late answer stays breached and an answer in time
+	 * counts as met even when this evaluation runs later. The moment never
+	 * moves, so marking it again on a later update changes nothing.
+	 *
+	 * @param array<string, mixed>                     $slaStatus Current slaStatus.
+	 * @param array{policy: array<string, mixed>, at: mixed} $answer    The policy (for the calendar) and the ticket's `firstResponseAt`.
+	 *
+	 * @return array<string, mixed> Updated slaStatus.
+	 *
+	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+	 */
+	private function applyFirstResponse(array $slaStatus, array $answer): array {
+		$when = self::answerMoment(value: $answer['at']);
+		if ($when === null || $this->breachedAt(slaStatus: $slaStatus, answer: ['policy' => $answer['policy'], 'at' => $when]) === true) {
+			return $slaStatus;
+		}
+
+		return $this->engine()->markTargetMet($slaStatus, 'firstResponse', $when);
+	}//end applyFirstResponse()
+
+	/**
+	 * The moment of a first answer, or null when there is none or it does not read.
+	 *
+	 * @param mixed $value The ticket's `firstResponseAt`.
+	 *
+	 * @return DateTimeImmutable|null The moment.
+	 */
+	private static function answerMoment(mixed $value): ?DateTimeImmutable {
+		if (is_string($value) === false || trim($value) === '') {
+			return null;
+		}
+
+		try {
+			return new DateTimeImmutable(trim($value));
+		} catch (Throwable) {
+			return null;
+		}
+	}//end answerMoment()
+
+	/**
+	 * Whether the first-response target was already breached at the answer's moment.
+	 *
+	 * @param array<string, mixed>                                   $slaStatus Current slaStatus.
+	 * @param array{policy: array<string, mixed>, at: DateTimeImmutable} $answer    The policy and the answer's moment.
+	 *
+	 * @return bool
+	 */
+	private function breachedAt(array $slaStatus, array $answer): bool {
+		$atAnswer = $this->engine()->evaluateTargets(($slaStatus['targets'] ?? []), $answer['policy'], $answer['at']);
+		foreach ($atAnswer as $target) {
+			if (($target['kind'] ?? '') === 'firstResponse' && ($target['status'] ?? '') === 'breached') {
+				return true;
+			}
+		}
+
+		return false;
+	}//end breachedAt()
 
 	/**
 	 * Load the resolved policy by identity (UUID or slug fall-back).
@@ -435,9 +503,9 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	 * @return ?array<string, mixed> Policy data, or null.
 	 */
 	private function loadPolicy(string $policyId): ?array {
-		$policies = $this->engine->loadActivePolicies();
+		$policies = $this->engine()->loadActivePolicies();
 		foreach ($policies as $policy) {
-			if ($this->engine->policyIdentity($policy) === $policyId) {
+			if ($this->engine()->policyIdentity($policy) === $policyId) {
 				return $policy;
 			}
 		}

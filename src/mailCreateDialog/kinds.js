@@ -62,8 +62,25 @@ export function mailCreateAction(kind) {
 			register: 'pipelinq',
 			schema: 'ticket',
 			formTitle: 'New ticket from this mail',
-			includeFields: ['title', 'client', 'contact', 'priority', 'category', 'description'],
-			fieldOverrides: fieldOrder(['title', 'client', 'contact', 'priority', 'category', 'description'], 'description'),
+			includeFields: [
+				'title',
+				'client',
+				'contact',
+				'priority',
+				'category',
+				'description',
+			],
+			fieldOverrides: fieldOrder(
+				[
+					'title',
+					'client',
+					'contact',
+					'priority',
+					'category',
+					'description',
+				],
+				'description',
+			),
 			props: { ticketType: 'request', channel: 'email', status: 'new' },
 			successMessage: 'Ticket created from the mail.',
 		}
@@ -75,8 +92,18 @@ export function mailCreateAction(kind) {
 			register: 'pipelinq',
 			schema: 'lead',
 			formTitle: 'New lead from this mail',
-			includeFields: ['title', 'client', 'contact', 'pipeline', 'priority', 'notes'],
-			fieldOverrides: fieldOrder(['title', 'client', 'contact', 'pipeline', 'priority', 'notes'], 'notes'),
+			includeFields: [
+				'title',
+				'client',
+				'contact',
+				'pipeline',
+				'priority',
+				'notes',
+			],
+			fieldOverrides: fieldOrder(
+				['title', 'client', 'contact', 'pipeline', 'priority', 'notes'],
+				'notes',
+			),
 			props: { source: 'email', status: 'open' },
 			successMessage: 'Lead created from the mail.',
 		}

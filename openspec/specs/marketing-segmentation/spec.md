@@ -124,20 +124,22 @@ A rule leaf's `field` MAY be a dotted path `arrayProp.subProp`, naming a sub-pro
 - **GIVEN** the `contact` schema declares `phones` as an array of objects with an item property `kind` of type `string`
 - **WHEN** a rule leaf `{field: "phones.kind", operator: "equals", value: "mobile"}` is validated
 - **THEN** validation SHALL succeed
+@e2e exclude covered by SegmentServiceTest::testValidateRulesAcceptsDottedArrayItemField (phpunit): phones.kind equals mobile validates null-error against the items sub-schema (mutation-checked: no item properties turns it red)
 
 #### Scenario: Evaluation matches when any array element satisfies the leaf
+@e2e exclude covered by SegmentServiceTest::testEvaluateRulesDottedArrayFieldMatchesAnyElement (phpunit): phones.kind equals mobile matches a contact with a work and a mobile phone and not one without a mobile phone.
 
 - **GIVEN** a contact entity with `phones: [{kind: "work", value: "+3161..."}, {kind: "mobile", value: "+3162..."}]`
 - **WHEN** the rule `{field: "phones.kind", operator: "equals", value: "mobile"}` is evaluated against it
 - **THEN** the rule SHALL match, because at least one `phones` entry has `kind: "mobile"`
 
 #### Scenario: A dotted field on a non-array or unknown parent is rejected
+@e2e exclude covered by SegmentServiceTest::testValidateRulesRejectsDottedFieldOnNonArrayParent (phpunit): industry.kind equals x on the contact schema, where industry is no array, validates to the error 'field "industry.kind" is not declared on the entity schema.'
 
 - **GIVEN** a rule leaf `{field: "industry.kind", operator: "equals", value: "x"}` where `industry` is a plain string property
 - **WHEN** the rule tree is validated
 - **THEN** validation SHALL return a "field not declared" error
 
-@e2e exclude the segment rule-builder UI that would let a marketer pick a dotted field is not yet wired to a page (SegmentBuilder exists as a reusable component; the field list is supplied by a future SegmentEditor surface) — this requirement covers the SegmentService validation/evaluation engine only, exercised by PHPUnit (SegmentServiceTest)
 
 ### Requirement: Stored rules read as one group
 
@@ -157,17 +159,18 @@ NOT rewrite the stored segment. The validator SHALL refuse a tree deeper than
 - **THEN** the count equals that of `{type: "AND", children: [that leaf]}`
 
 #### Scenario: A list of leaves is one AND group
+@e2e exclude covered by SegmentServiceTest::testLeafListRulesReadAsOneAndGroup (phpunit): a JSON list of two leaves validates and evaluates as an AND of both (matches only when both hold).
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/SegmentServiceTest.php (testLeafListRulesReadAsOneAndGroup).
 - **GIVEN** a preview request with `rules` = a JSON list of two leaves
 - **WHEN** it is validated
 - **THEN** it passes and is counted as an AND of the two
 
 #### Scenario: A tree past the depth cap is refused
+@e2e exclude covered by SegmentRuleTreeTest::testThePathPastTheCapNamesTheSixthGroup (phpunit): five nested groups pass, and a tree six groups deep answers the JSON path of the sixth group.
 
-@e2e exclude the editor cannot build past one inner group, so only an API caller reaches this. Asserted by tests/Unit/Service/SegmentServiceTest.php (testTreeDeeperThanFiveGroupsIsRefused).
 - **WHEN** a tree six groups deep is validated
 - **THEN** validation fails with the path of the sixth group
+@e2e exclude covered by SegmentServiceTest::testTreeDeeperThanFiveGroupsIsRefused (phpunit): five deep passes, six deep names the path of the sixth group (mutation-checked on the depth cap)
 
 ### Requirement: Only privileged users create or change a segment
 
@@ -187,7 +190,6 @@ come from the session, never from the request.
 
 #### Scenario: Another privileged user edits a segment
 
-@e2e exclude two signed-in users in one run; asserted by tests/Unit/Controller/SegmentControllerTest.php (testUpdateAllowsAnyPrivilegedUser).
 - **GIVEN** a segment created by user A in `sales`
 - **WHEN** user B in `sales` saves a changed tree
 - **THEN** the change is stored and `createdBy` stays A
@@ -205,7 +207,6 @@ the same count and the same members.
 
 #### Scenario: The board's segment is narrowed in OpenRegister
 
-@e2e exclude which engine counted is not visible in a browser; the count is the same either way. Asserted by tests/Unit/Service/SegmentQueryCompilerTest.php (testRootAndPushesCompilableChildren).
 - **GIVEN** AND(place equals Zuiddrecht, OR(industry equals horeca, industry equals detailhandel), pipelinqLastContactAt after a date)
 - **WHEN** the size is estimated
 - **THEN** OpenRegister receives AND(place eq Zuiddrecht, OR(industry eq horeca, industry eq detailhandel))
@@ -213,14 +214,13 @@ the same count and the same members.
 
 #### Scenario: Both paths agree on every seed segment
 
-@e2e exclude a parity property over seed data. Asserted by tests/Unit/Service/SegmentQueryCompilerTest.php (testCompiledAndPhpPathsAgreeOnSeedSegments).
+@e2e exclude a parity property over seed data. Asserted by tests/Unit/Service/SegmentServiceNarrowingTest.php (testCompiledAndPhpPathsAgreeOnSeedSegments).
 - **GIVEN** every segment in the shipped and example seed data
 - **WHEN** each is counted through OpenRegister and through the PHP path
 - **THEN** the counts are equal
 
 #### Scenario: Not equal keeps empty values
 
-@e2e exclude operator semantics. Asserted by tests/Unit/Service/SegmentQueryCompilerTest.php (testNotEqualsCompilesWithIsNull).
 - **GIVEN** customers with `type` "vereniging", "bedrijf" and no `type`
 - **WHEN** the rule is `type notEquals vereniging`
 - **THEN** the customers with "bedrijf" and with no `type` are counted

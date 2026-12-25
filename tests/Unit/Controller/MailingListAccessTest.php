@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\MailingListController;
 use OCA\Pipelinq\Controller\SubscriptionController;
+use OCA\Pipelinq\Kernel\Contracts\MessagingServiceInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\MailingListService;
 use OCA\Pipelinq\Service\Marketing\PreferenceCentreService;
@@ -164,6 +165,7 @@ class MailingListAccessTest extends TestCase {
 				preferences: $this->createMock(PreferenceCentreService::class),
 				userSession: $this->session($uid),
 				policy: $this->policy($privileged),
+				contacts: $this->createMock(MessagingServiceInterface::class),
 			);
 		};
 
@@ -195,6 +197,7 @@ class MailingListAccessTest extends TestCase {
 			preferences: $this->createMock(PreferenceCentreService::class),
 			userSession: $this->session('marketeer'),
 			policy: $this->policy(true),
+			contacts: $this->createMock(MessagingServiceInterface::class),
 		);
 
 		$response = $controller->forContact(contactId: 'contact-1');
@@ -214,6 +217,8 @@ class MailingListAccessTest extends TestCase {
 	public function testPreferenceLinkMintsAUrlAndRefusesAnEmptyContact(): void {
 		$preferences = $this->createMock(PreferenceCentreService::class);
 		$preferences->method('preferencesUrlFor')->willReturn('https://crm.test/prefs/token');
+		$contacts = $this->createMock(MessagingServiceInterface::class);
+		$contacts->method('loadContact')->willReturn(['id' => 'contact-1']);
 
 		$controller = new SubscriptionController(
 			request: $this->request(),
@@ -222,6 +227,7 @@ class MailingListAccessTest extends TestCase {
 			preferences: $preferences,
 			userSession: $this->session('marketeer'),
 			policy: $this->policy(true),
+			contacts: $contacts,
 		);
 
 		$minted = $controller->preferenceLink(contactId: 'contact-1');
@@ -263,6 +269,7 @@ class MailingListAccessTest extends TestCase {
 			preferences: $this->createMock(PreferenceCentreService::class),
 			userSession: $this->session('marketeer'),
 			policy: $this->policy(true),
+			contacts: $this->createMock(MessagingServiceInterface::class),
 		);
 
 		$controller->softOptIn();
@@ -286,6 +293,7 @@ class MailingListAccessTest extends TestCase {
 			preferences: $this->createMock(PreferenceCentreService::class),
 			userSession: $this->session('outsider'),
 			policy: $this->policy(false),
+			contacts: $this->createMock(MessagingServiceInterface::class),
 		);
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->softOptIn()->getStatus());

@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
+use OCA\Pipelinq\Service\Marketing\SegmentSettings;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\IAppConfig;
@@ -94,6 +95,10 @@ class CoverageSignalService extends SegmentSignalService {
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler
  * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
+ * @uses \OCA\Pipelinq\Service\Marketing\SegmentObjectStore
+ * @uses \OCA\Pipelinq\Service\Marketing\SegmentRuleValidator
+ * @uses \OCA\Pipelinq\Service\Marketing\SegmentSettings
+ * @uses \OCA\Pipelinq\Service\Marketing\SegmentValueCoercion
  */
 class SegmentServiceCoverageTest extends TestCase {
 
@@ -301,9 +306,8 @@ class SegmentServiceCoverageTest extends TestCase {
 
 		$this->service = new SegmentService(
 			$this->container,
-			$this->appConfig,
+			new SegmentSettings($this->appConfig, $this->cacheFactory, $this->logger),
 			$this->createMock(SchemaMapService::class),
-			$this->cacheFactory,
 			$this->logger,
 			new CoverageSignalService(),
 		);
@@ -641,9 +645,8 @@ class SegmentServiceCoverageTest extends TestCase {
 		);
 		$service = new SegmentService(
 			$this->container,
-			$this->appConfig,
+			new SegmentSettings($this->appConfig, $factory, $this->logger),
 			$this->createMock(SchemaMapService::class),
-			$factory,
 			$this->logger,
 			new CoverageSignalService(),
 		);
@@ -746,9 +749,8 @@ class SegmentServiceCoverageTest extends TestCase {
 		$schemaMap = $this->createMock(SchemaMapService::class);
 		$service = new SegmentService(
 			$this->container,
-			$this->appConfig,
+			new SegmentSettings($this->appConfig, $this->cacheFactory, $this->logger),
 			$schemaMap,
-			$this->cacheFactory,
 			$this->logger,
 			new CoverageSignalService(),
 		);

@@ -23,7 +23,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
+use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -89,11 +91,17 @@ class SchemaMapService implements SchemaMapServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService The settings service.
-	 * @param LoggerInterface $logger The logger.
+	 * Reads the schema keys straight from the app config rather than through
+	 * SettingsService: every listener on every object write resolves this
+	 * map, and SettingsService drags the register import, pipeline and skill
+	 * seeders into the container and reads every setting, the quote counter
+	 * included, to answer a lookup that needs only the schema keys.
+	 *
+	 * @param IAppConfig      $appConfig The app config the schema keys live in.
+	 * @param LoggerInterface $logger    The logger.
 	 */
 	public function __construct(
-		private SettingsService $settingsService,
+		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -119,7 +127,7 @@ class SchemaMapService implements SchemaMapServiceInterface {
 	}//end resolveEntityType()
 
 	/**
-	 * Build the schema ID to entity type map from settings.
+	 * Build the schema ID to entity type map from the schema config keys.
 	 *
 	 * @return void
 	 */
@@ -127,10 +135,8 @@ class SchemaMapService implements SchemaMapServiceInterface {
 		$this->schemaMap = [];
 
 		try {
-			$settings = $this->settingsService->getSettings();
-
 			foreach (self::SCHEMA_MAPPING as $configKey => $entityType) {
-				$schemaId = $settings[$configKey] ?? '';
+				$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, $configKey, '');
 				if ($schemaId !== '') {
 					$this->schemaMap[$schemaId] = $entityType;
 				}

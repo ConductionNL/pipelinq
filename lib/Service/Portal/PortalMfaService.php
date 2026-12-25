@@ -181,12 +181,38 @@ class PortalMfaService implements PortalMfaServiceInterface {
 			return false;
 		}
 
-		try {
-			$secret = $this->crypto->decrypt($encryptedSecret);
-		} catch (\Throwable $e) {
+		$secret = $this->secretOf(encrypted: $encryptedSecret);
+		if ($secret === null) {
 			return false;
 		}
 
+		return $this->inWindow(secret: $secret, code: $code);
+	}//end verifyCode()
+
+	/**
+	 * The decrypted base32 secret, or null when it cannot be decrypted.
+	 *
+	 * @param string $encrypted The encrypted secret.
+	 *
+	 * @return string|null
+	 */
+	private function secretOf(string $encrypted): ?string {
+		try {
+			return $this->crypto->decrypt($encrypted);
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end secretOf()
+
+	/**
+	 * Whether the code matches the secret at the current counter or within the allowed skew.
+	 *
+	 * @param string $secret The base32 secret.
+	 * @param string $code   The six-digit code.
+	 *
+	 * @return bool
+	 */
+	private function inWindow(string $secret, string $code): bool {
 		$counter = intdiv($this->time->getTime(), self::PERIOD);
 		for ($offset = (-self::SKEW); $offset <= self::SKEW; $offset++) {
 			if (hash_equals($this->codeForCounter(base32Secret: $secret, counter: ($counter + $offset)), $code) === true) {
@@ -195,7 +221,7 @@ class PortalMfaService implements PortalMfaServiceInterface {
 		}
 
 		return false;
-	}//end verifyCode()
+	}//end inWindow()
 
 	/**
 	 * Compute the HOTP/TOTP code for a given counter (RFC 4226).

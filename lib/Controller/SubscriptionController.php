@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\MessagingServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PreferenceCentreServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SubscriptionQueryServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SubscriptionServiceInterface;
@@ -58,6 +59,7 @@ class SubscriptionController extends Controller {
 	 * @param PreferenceCentreServiceInterface $preferences The preference centre.
 	 * @param IUserSession $userSession Current user session.
 	 * @param ObjectOwnerAccessPolicy $policy Per-object owner access policy.
+	 * @param MessagingServiceInterface $contacts Finds the contact a link is minted for.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -66,6 +68,7 @@ class SubscriptionController extends Controller {
 		private readonly PreferenceCentreServiceInterface $preferences,
 		private readonly IUserSession $userSession,
 		private readonly ObjectOwnerAccessPolicy $policy,
+		private readonly MessagingServiceInterface $contacts,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -176,7 +179,7 @@ class SubscriptionController extends Controller {
 	 *
 	 * @param string $contactId Contact UUID or slug.
 	 *
-	 * @return JSONResponse `{url}`.
+	 * @return JSONResponse `{url}`, 400 without a contact, 404 for a contact that does not exist.
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-the-preference-centre-shows-and-saves-a-subscribers-lists
 	 */
@@ -185,6 +188,11 @@ class SubscriptionController extends Controller {
 		return $this->crmUserGuard()->respond(action: function () use ($contactId): JSONResponse {
 			if ($contactId === '') {
 				return new JSONResponse(['error' => 'Name the contact'], Http::STATUS_BAD_REQUEST);
+			}
+
+			// A signed link is only minted for a contact that exists.
+			if ($this->contacts->loadContact(contactId: $contactId) === null) {
+				return new JSONResponse(['error' => 'Contact not found'], Http::STATUS_NOT_FOUND);
 			}
 
 			return new JSONResponse(['url' => $this->preferences->preferencesUrlFor(contactId: $contactId)]);

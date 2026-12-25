@@ -19,27 +19,42 @@ vi.hoisted(() => {
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
 
-const remote = vi.hoisted(() => ({ tenantConfig: vi.fn(), profile: vi.fn(), logout: vi.fn() }))
+const remote = vi.hoisted(() => ({
+	tenantConfig: vi.fn(),
+	profile: vi.fn(),
+	logout: vi.fn(),
+}))
 vi.mock('../../src/portal/portalApi.js', async (importOriginal) => {
 	const actual = await importOriginal()
 	return { ...actual, portalApi: remote }
 })
 
 const view = (name) => ({ default: { name, render: () => null } })
-vi.mock('../../src/views/portal/BookingConfirmationPage.vue', () => view('BookingConfirmationPage'))
+vi.mock('../../src/views/portal/BookingConfirmationPage.vue', () =>
+	view('BookingConfirmationPage'),
+)
 vi.mock('../../src/views/portal/BookingPortal.vue', () => view('BookingPortal'))
-vi.mock('../../src/views/surveys/PublicSurveyForm.vue', () => view('PublicSurveyForm'))
+vi.mock('../../src/views/surveys/PublicSurveyForm.vue', () =>
+	view('PublicSurveyForm'),
+)
 vi.mock('../../src/portal/views/PortalDashboard.vue', () => view('PortalDashboard'))
-vi.mock('../../src/portal/views/PortalDelegations.vue', () => view('PortalDelegations'))
+vi.mock('../../src/portal/views/PortalDelegations.vue', () =>
+	view('PortalDelegations'),
+)
 vi.mock('../../src/portal/views/PortalExport.vue', () => view('PortalExport'))
 vi.mock('../../src/portal/views/PortalLogin.vue', () => view('PortalLogin'))
-vi.mock('../../src/portal/views/PortalPasswordReset.vue', () => view('PortalPasswordReset'))
+vi.mock('../../src/portal/views/PortalPasswordReset.vue', () =>
+	view('PortalPasswordReset'),
+)
 vi.mock('../../src/portal/views/PortalProfile.vue', () => view('PortalProfile'))
 vi.mock('../../src/portal/views/PortalRequests.vue', () => view('PortalRequests'))
 vi.mock('../../src/portal/views/PortalWidget.vue', () => view('PortalWidget'))
-vi.mock('../../src/portal/components/PortalSessionWarning.vue', () => view('PortalSessionWarning'))
+vi.mock('../../src/portal/components/PortalSessionWarning.vue', () =>
+	view('PortalSessionWarning'),
+)
 
-const { installPortalGuard, isAuthenticated, portalRoutes } = await import('../../src/portal/portalRoutes.js')
+const { installPortalGuard, isAuthenticated, portalRoutes } =
+	await import('../../src/portal/portalRoutes.js')
 const { setToken, getToken } = await import('../../src/portal/portalApi.js')
 const { default: PortalApp } = await import('../../src/portal/PortalApp.vue')
 
@@ -53,9 +68,15 @@ const NOW = Date.parse('2026-06-01T12:00:00Z')
  */
 function guard(to) {
 	let registered
-	installPortalGuard({ beforeEach: (fn) => { registered = fn } })
+	installPortalGuard({
+		beforeEach: (fn) => {
+			registered = fn
+		},
+	})
 	let decision = 'not called'
-	registered(to, {}, (arg) => { decision = arg })
+	registered(to, {}, (arg) => {
+		decision = arg
+	})
 	return decision
 }
 
@@ -66,10 +87,14 @@ function guard(to) {
  */
 function app() {
 	const ctx = { $router: { push: vi.fn() } }
-	for (const [name, fn] of Object.entries(PortalApp.methods)) ctx[name] = fn.bind(ctx)
+	for (const [name, fn] of Object.entries(PortalApp.methods))
+		ctx[name] = fn.bind(ctx)
 	Object.assign(ctx, PortalApp.data.call(ctx))
 	for (const [name, def] of Object.entries(PortalApp.computed)) {
-		Object.defineProperty(ctx, name, { get: () => def.call(ctx), configurable: true })
+		Object.defineProperty(ctx, name, {
+			get: () => def.call(ctx),
+			configurable: true,
+		})
 	}
 	return ctx
 }
@@ -89,7 +114,11 @@ afterEach(() => {
 describe('portal routes', () => {
 	it('opens on the dashboard and keeps sign-in, reset, account closing, widget, booking and survey public', () => {
 		expect(portalRoutes[0]).toEqual({ path: '/', redirect: '/dashboard' })
-		const isPublic = Object.fromEntries(portalRoutes.filter((r) => r.component).map((r) => [r.path, r.meta?.public === true]))
+		const isPublic = Object.fromEntries(
+			portalRoutes
+				.filter((r) => r.component)
+				.map((r) => [r.path, r.meta?.public === true]),
+		)
 		expect(isPublic).toEqual({
 			'/login': true,
 			'/password-reset': true,
@@ -139,14 +168,29 @@ describe('portal session', () => {
 describe('PortalApp', () => {
 	it('applies the tenant branding colours and reads the account type when signed in', async () => {
 		setToken('tok')
-		remote.tenantConfig.mockResolvedValue({ displayName: 'Gemeente', brandPrimaryColor: '#123456', brandSecondaryColor: '#abcdef' })
+		remote.tenantConfig.mockResolvedValue({
+			displayName: 'Gemeente',
+			brandPrimaryColor: '#123456',
+			brandSecondaryColor: '#abcdef',
+		})
 		remote.profile.mockResolvedValue({ accountType: 'b2b' })
 		const vm = app()
-		expect(vm.branding).toEqual({ displayName: 'Customer portal', brandPrimaryColor: '#21468B' })
+		expect(vm.branding).toEqual({
+			displayName: 'Customer portal',
+			brandPrimaryColor: '#21468B',
+		})
 		await PortalApp.mounted.call(vm)
 		expect(vm.branding.displayName).toBe('Gemeente')
-		expect(document.documentElement.style.getPropertyValue('--portal-brand-primary')).toBe('#123456')
-		expect(document.documentElement.style.getPropertyValue('--portal-brand-secondary')).toBe('#abcdef')
+		expect(
+			document.documentElement.style.getPropertyValue(
+				'--portal-brand-primary',
+			),
+		).toBe('#123456')
+		expect(
+			document.documentElement.style.getPropertyValue(
+				'--portal-brand-secondary',
+			),
+		).toBe('#abcdef')
 		expect(vm.isB2b).toBe(true)
 		expect(vm.hasToken()).toBe(true)
 	})
@@ -156,7 +200,11 @@ describe('PortalApp', () => {
 		const vm = app()
 		await PortalApp.mounted.call(vm)
 		expect(vm.branding.brandPrimaryColor).toBe('#21468B')
-		expect(document.documentElement.style.getPropertyValue('--portal-brand-primary')).toBe('')
+		expect(
+			document.documentElement.style.getPropertyValue(
+				'--portal-brand-primary',
+			),
+		).toBe('')
 		expect(remote.profile).not.toHaveBeenCalled()
 		expect(vm.hasToken()).toBe(false)
 
@@ -166,7 +214,11 @@ describe('PortalApp', () => {
 		const signedIn = app()
 		await PortalApp.mounted.call(signedIn)
 		expect(signedIn.isB2b).toBe(false)
-		expect(document.documentElement.style.getPropertyValue('--portal-brand-primary')).toBe('')
+		expect(
+			document.documentElement.style.getPropertyValue(
+				'--portal-brand-primary',
+			),
+		).toBe('')
 	})
 
 	it('signing out clears the session even when the server call fails', async () => {

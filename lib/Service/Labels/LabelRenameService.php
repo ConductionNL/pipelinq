@@ -31,12 +31,10 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Labels;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\BackgroundJob\LabelRenameJob;
 use OCA\Pipelinq\Kernel\Contracts\LabelRenameServiceInterface;
 use OCA\Pipelinq\Util\LockedRecord;
+use OCA\Pipelinq\Util\RegisterOptions;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\App\IAppManager;
 use OCP\BackgroundJob\IJobList;
@@ -230,7 +228,7 @@ class LabelRenameService implements LabelRenameServiceInterface {
 		$label['name'] = $name;
 		$objects->saveObject(
 			object: $label,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::LABEL_SCHEMA), uuid: $labelId)
+			options: (new RegisterOptions(register: self::REGISTER))->saveOptions(schema: self::LABEL_SCHEMA, uuid: $labelId)
 		);
 	}//end saveName()
 
@@ -382,10 +380,11 @@ class LabelRenameService implements LabelRenameServiceInterface {
 	 * @param array{schema: string, field: string, row: array<string, mixed>} $item   The item's schema slug, the field holding the names, and the item.
 	 *
 	 * @return boolean True when the item was written.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) LockedRecord::isLocked() is a pure stateless helper.
 	 */
 	private function rewriteOne(array $rename, array $item): bool {
 		['schema' => $schema, 'field' => $field, 'row' => $row] = $item;
-		['from' => $from, 'to' => $to] = $rename;
 		$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
 		// A locked item refuses every write: it keeps the old name, and the
 		// rename goes on with the rest (platform-record-lock 1.3).
@@ -394,11 +393,24 @@ class LabelRenameService implements LabelRenameServiceInterface {
 			return false;
 		}
 
+		$row[$field] = self::renamed(values: (array)($row[$field] ?? []), rename: $rename);
+		return $this->saveRenamed(objects: $rename['objects'], item: ['schema' => $schema, 'id' => $id, 'row' => $row]);
+	}//end rewriteOne()
+
+	/**
+	 * The names with the old one replaced by the new one, each name once.
+	 *
+	 * @param array<int|string, mixed>       $values The item's names.
+	 * @param array{from: string, to: string} $rename The old and the new name.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function renamed(array $values, array $rename): array {
 		$names = [];
-		foreach ((array)($row[$field] ?? []) as $value) {
+		foreach ($values as $value) {
 			$value = (string)$value;
-			if ($value === $from) {
-				$value = $to;
+			if ($value === $rename['from']) {
+				$value = $rename['to'];
 			}
 
 			if (in_array($value, $names, true) === false) {
@@ -406,22 +418,33 @@ class LabelRenameService implements LabelRenameServiceInterface {
 			}
 		}
 
-		$row[$field] = $names;
+		return $names;
+	}//end renamed()
+
+	/**
+	 * Save one renamed item; a failed save is logged and the rename goes on.
+	 *
+	 * @param object                                                         $objects The ObjectService.
+	 * @param array{schema: string, id: string, row: array<string, mixed>} $item    The item's schema slug, id and new data.
+	 *
+	 * @return boolean True when the item was written.
+	 */
+	private function saveRenamed(object $objects, array $item): bool {
 		try {
-			$rename['objects']->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: $schema), uuid: $id)
+			$objects->saveObject(
+				object: $item['row'],
+				options: (new RegisterOptions(register: self::REGISTER))->saveOptions(schema: $item['schema'], uuid: $item['id'])
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'LabelRenameService: an item kept the old label',
-				['schema' => $schema, 'id' => $id, 'exception' => $e->getMessage()]
+				['schema' => $item['schema'], 'id' => $item['id'], 'exception' => $e->getMessage()]
 			);
 			return false;
 		}
 
 		return true;
-	}//end rewriteOne()
+	}//end saveRenamed()
 
 	/**
 	 * Whether any item still carries a name.
@@ -483,7 +506,7 @@ class LabelRenameService implements LabelRenameServiceInterface {
 	 */
 	private function findLabel(object $objects, string $labelId): mixed {
 		try {
-			return $objects->find(id: $labelId, options: new ObjectFindOptions(register: self::REGISTER, schema: self::LABEL_SCHEMA));
+			return $objects->find(id: $labelId, options: (new RegisterOptions(register: self::REGISTER))->findOptions(schema: self::LABEL_SCHEMA));
 		} catch (Throwable $e) {
 			return null;
 		}

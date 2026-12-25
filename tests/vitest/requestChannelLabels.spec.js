@@ -15,7 +15,10 @@ import { requestChannelLabel } from '../../src/services/requestChannelLabels.js'
 
 describe('requestChannelLabel', () => {
 	it('labels every default request channel', () => {
-		const php = readFileSync(resolve(__dirname, '../../lib/Repair/InitializeSettings.php'), 'utf8')
+		const php = readFileSync(
+			resolve(__dirname, '../../lib/Repair/InitializeSettings.php'),
+			'utf8',
+		)
 		const block = php.match(/DEFAULT_REQUEST_CHANNELS = \[([\s\S]*?)\];/)
 		expect(block).not.toBeNull()
 		const defaults = [...block[1].matchAll(/'([^']+)'/g)].map((m) => m[1])

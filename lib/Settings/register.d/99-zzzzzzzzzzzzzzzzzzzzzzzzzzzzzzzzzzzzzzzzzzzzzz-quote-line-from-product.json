@@ -1,0 +1,45 @@
+{
+    "$comment": "product-catalog-quoting, Add product-based line item: picking a catalogue product on a quote line (Add product on the quote page) fills the line's name and description from the product's name and its price per unit from the product's unitPrice (x-fill-from, the same template copy a lead line uses); quantity starts at 1 and discount at 0 (schema defaults). The line form asks for the product first (property order: product, name, description, quantity, price, discount, note, kind). salesQuoteLine 1.4.0 -> 1.5.0.",
+    "components": {
+        "schemas": {
+            "salesQuoteLine": {
+                "slug": "salesQuoteLine",
+                "version": "1.5.0",
+                "properties": {
+                    "product": {
+                        "x-fill-from": {
+                            "name": "name",
+                            "description": "name",
+                            "unitPrice": "unitPrice"
+                        },
+                        "order": 1
+                    },
+                    "name": {
+                        "order": 2
+                    },
+                    "description": {
+                        "order": 3
+                    },
+                    "quantity": {
+                        "order": 4
+                    },
+                    "unitPrice": {
+                        "order": 5
+                    },
+                    "discount": {
+                        "order": 6
+                    },
+                    "note": {
+                        "order": 7
+                    },
+                    "kind": {
+                        "order": 8
+                    },
+                    "variantSku": {
+                        "order": 9
+                    }
+                }
+            }
+        }
+    }
+}

@@ -42,6 +42,15 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-1.3
  */
 class RingCentralAdapter implements CtiAdapterInterface, PresenceSubscribingInterface {
+	use PlacesCalls;
+
+	/**
+	 * The platform's name in call results and log lines.
+	 *
+	 * @var string
+	 */
+	protected const LABEL = 'RingCentral';
+
 	/**
 	 * Normalised event type per party status code (lower-cased).
 	 *
@@ -183,28 +192,6 @@ class RingCentralAdapter implements CtiAdapterInterface, PresenceSubscribingInte
 	private function ringOutEndpoint(string $baseUrl): OriginateEndpoint {
 		return new OriginateEndpoint(url: rtrim($baseUrl, '/') . '/restapi/v1.0/account/~/extension/~/ring-out', callIdKeys: ['id']);
 	}//end ringOutEndpoint()
-
-	/**
-	 * Place the call and report the outcome under this platform's name.
-	 *
-	 * @param OriginateEndpoint   $endpoint Where the call is placed.
-	 * @param array<string,mixed> $options  The HTTP client options.
-	 *
-	 * @return CtiCallResult The outcome.
-	 */
-	private function originate(OriginateEndpoint $endpoint, array $options): CtiCallResult {
-		$originator = new CallOriginator(clientService: $this->clientService, logger: $this->logger);
-		return $originator->place(request: $endpoint->request(options: $options), platform: $this->platform());
-	}//end originate()
-
-	/**
-	 * This adapter's platform, for its call results and log lines.
-	 *
-	 * @return CtiPlatform The platform.
-	 */
-	private function platform(): CtiPlatform {
-		return new CtiPlatform(platform: $this->getPlatform(), label: 'RingCentral');
-	}//end platform()
 
 	/**
 	 * {@inheritDoc}

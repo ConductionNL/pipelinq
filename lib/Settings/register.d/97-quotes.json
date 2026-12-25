@@ -38,7 +38,17 @@
                   "draft"
                 ],
                 "to": "sent",
-                "description": "Send the quote to the client."
+                "description": "Send the quote to the client.",
+                "condition": {
+                  "or": [
+                    { ">": [{ "var": "object.lineCount" }, 0] },
+                    { "and": [{ "===": [{ "var": "object.lineCount" }, null] }, { ">": [{ "var": "object.subtotal" }, 0] }] }
+                  ]
+                },
+                "message": {
+                  "nl": "Een offerte zonder regels kan niet worden verzonden.",
+                  "en": "Cannot send a quote without line items"
+                }
               },
               "accept": {
                 "from": [

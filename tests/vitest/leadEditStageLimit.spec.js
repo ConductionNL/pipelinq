@@ -43,10 +43,16 @@ vi.mock('../../src/modals/SlipReasonModal.vue', () => ({
 
 globalThis.t = (_app, text) => text
 
-const { default: LeadEditDialog } = await import('../../src/dialogs/LeadEditDialog.vue')
+const { default: LeadEditDialog } =
+	await import('../../src/dialogs/LeadEditDialog.vue')
 
 const FULL = 'Stage Proposal is full (8 of 8)'
-const lead = { id: 'l-1', title: 'Solar roof', stage: 'Qualified', forecastCategory: 'pipeline' }
+const lead = {
+	id: 'l-1',
+	title: 'Solar roof',
+	stage: 'Qualified',
+	forecastCategory: 'pipeline',
+}
 
 /**
  * Mount the dialog with the page's save.
@@ -56,7 +62,13 @@ const lead = { id: 'l-1', title: 'Solar roof', stage: 'Qualified', forecastCateg
  */
 function mountDialog(confirm) {
 	return mount(LeadEditDialog, {
-		props: { show: true, item: lead, schema: { properties: {} }, confirm, close: vi.fn() },
+		props: {
+			show: true,
+			item: lead,
+			schema: { properties: {} },
+			confirm,
+			close: vi.fn(),
+		},
 		global: { mocks: { t: (_app, text) => text } },
 	})
 }
@@ -72,12 +84,24 @@ describe('stageRefusal', () => {
 	})
 
 	it('returns null when the stage did not change', () => {
-		expect(stageRefusal(lead, { stage: 'Qualified' }, 'Stage Qualified is full (3 of 3)')).toBeNull()
+		expect(
+			stageRefusal(
+				lead,
+				{ stage: 'Qualified' },
+				'Stage Qualified is full (3 of 3)',
+			),
+		).toBeNull()
 		expect(stageRefusal(lead, {}, FULL)).toBeNull()
 	})
 
 	it('returns null for an error that does not name the new stage, or no error', () => {
-		expect(stageRefusal(lead, { stage: 'Proposal' }, 'The lead could not be saved.')).toBeNull()
+		expect(
+			stageRefusal(
+				lead,
+				{ stage: 'Proposal' },
+				'The lead could not be saved.',
+			),
+		).toBeNull()
 		expect(stageRefusal(lead, { stage: 'Proposal' }, undefined)).toBeNull()
 		expect(stageRefusal(lead, { stage: 'Proposal' }, '')).toBeNull()
 	})
@@ -92,7 +116,9 @@ describe('the lead edit form and a full stage', () => {
 	it('shows the refusal under the stage field and keeps the form open', async () => {
 		const confirm = vi.fn().mockResolvedValue({ error: FULL })
 		const wrapper = mountDialog(confirm)
-		wrapper.findComponent({ name: 'CnFormDialog' }).vm.$emit('confirm', { ...lead, stage: 'Proposal' })
+		wrapper
+			.findComponent({ name: 'CnFormDialog' })
+			.vm.$emit('confirm', { ...lead, stage: 'Proposal' })
 		await flushPromises()
 
 		expect(confirm).toHaveBeenCalledWith({ ...lead, stage: 'Proposal' })
@@ -101,28 +127,40 @@ describe('the lead edit form and a full stage', () => {
 	})
 
 	it('reads the refusal from a rejected save too', async () => {
-		const confirm = vi.fn().mockRejectedValue({ response: { data: { message: FULL } } })
+		const confirm = vi
+			.fn()
+			.mockRejectedValue({ response: { data: { message: FULL } } })
 		const wrapper = mountDialog(confirm)
-		wrapper.findComponent({ name: 'CnFormDialog' }).vm.$emit('confirm', { ...lead, stage: 'Proposal' })
+		wrapper
+			.findComponent({ name: 'CnFormDialog' })
+			.vm.$emit('confirm', { ...lead, stage: 'Proposal' })
 		await flushPromises()
 
 		expect(setValidationErrors).toHaveBeenCalledWith({ stage: FULL }, FULL)
 	})
 
 	it('keeps another error form-level', async () => {
-		const confirm = vi.fn().mockResolvedValue({ error: 'The lead could not be saved.' })
+		const confirm = vi
+			.fn()
+			.mockResolvedValue({ error: 'The lead could not be saved.' })
 		const wrapper = mountDialog(confirm)
-		wrapper.findComponent({ name: 'CnFormDialog' }).vm.$emit('confirm', { ...lead, stage: 'Proposal' })
+		wrapper
+			.findComponent({ name: 'CnFormDialog' })
+			.vm.$emit('confirm', { ...lead, stage: 'Proposal' })
 		await flushPromises()
 
 		expect(setValidationErrors).not.toHaveBeenCalled()
-		expect(setResult).toHaveBeenCalledWith({ error: 'The lead could not be saved.' })
+		expect(setResult).toHaveBeenCalledWith({
+			error: 'The lead could not be saved.',
+		})
 	})
 
 	it('hands a successful save to the form as before', async () => {
 		const confirm = vi.fn().mockResolvedValue(undefined)
 		const wrapper = mountDialog(confirm)
-		wrapper.findComponent({ name: 'CnFormDialog' }).vm.$emit('confirm', { ...lead, stage: 'Proposal' })
+		wrapper
+			.findComponent({ name: 'CnFormDialog' })
+			.vm.$emit('confirm', { ...lead, stage: 'Proposal' })
 		await flushPromises()
 
 		expect(setResult).toHaveBeenCalledWith({ success: true })

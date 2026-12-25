@@ -41,6 +41,15 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-1.4
  */
 class AsteriskAdapter implements CtiAdapterInterface {
+	use PlacesCalls;
+
+	/**
+	 * The platform's name in call results and log lines.
+	 *
+	 * @var string
+	 */
+	protected const LABEL = 'Asterisk';
+
 	/**
 	 * Presence value per Asterisk device state.
 	 *
@@ -239,28 +248,6 @@ class AsteriskAdapter implements CtiAdapterInterface {
 			'timeout' => 10,
 		];
 	}//end ariOptions()
-
-	/**
-	 * Place the call and report the outcome under this platform's name.
-	 *
-	 * @param OriginateEndpoint   $endpoint Where the call is placed.
-	 * @param array<string,mixed> $options  The HTTP client options.
-	 *
-	 * @return CtiCallResult The outcome.
-	 */
-	private function originate(OriginateEndpoint $endpoint, array $options): CtiCallResult {
-		$originator = new CallOriginator(clientService: $this->clientService, logger: $this->logger);
-		return $originator->place(request: $endpoint->request(options: $options), platform: $this->platform());
-	}//end originate()
-
-	/**
-	 * This adapter's platform, for its call results and log lines.
-	 *
-	 * @return CtiPlatform The platform.
-	 */
-	private function platform(): CtiPlatform {
-		return new CtiPlatform(platform: $this->getPlatform(), label: 'Asterisk');
-	}//end platform()
 
 	/**
 	 * {@inheritDoc}

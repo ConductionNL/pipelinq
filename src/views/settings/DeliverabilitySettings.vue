@@ -159,7 +159,11 @@ export default {
 				{ key: 'displayName', label: t('pipelinq', 'Name') },
 				{ key: 'kind', label: t('pipelinq', 'Kind') },
 				{ key: 'senderDomain', label: t('pipelinq', 'Sender domain') },
-				{ key: 'deliverability', label: t('pipelinq', 'Deliverability'), sortable: false },
+				{
+					key: 'deliverability',
+					label: t('pipelinq', 'Deliverability'),
+					sortable: false,
+				},
 				{ key: 'default', label: t('pipelinq', 'Default') },
 				{ key: 'active', label: t('pipelinq', 'Active') },
 			]
@@ -177,7 +181,14 @@ export default {
 			return {
 				properties: {
 					displayName: { type: 'string' },
-					kind: { type: 'string', enum: kinds, 'x-enum-labels': Object.fromEntries(kinds.map((kind) => [kind, this.kindLabel(kind)])) },
+					kind: {
+						type: 'string',
+						enum: kinds,
+						'x-enum-labels': Object.fromEntries(
+							kinds.map((kind) => [kind, this.kindLabel(kind)]),
+						),
+					},
+
 					senderDomain: { type: 'string' },
 					deliverability: { type: 'string' },
 					default: { type: 'boolean' },
@@ -200,7 +211,9 @@ export default {
 				kind: transport.kind,
 				senderDomain: transport.senderDomain || '—',
 				deliverability: transport.senderDomain
-					? this.dkimText(transport) + ', ' + this.dmarcVerdictText(transport)
+					? this.dkimText(transport)
+						+ ', '
+						+ this.dmarcVerdictText(transport)
 					: t('pipelinq', 'No sender domain'),
 				default: !!transport.default,
 				active: !!transport.active,
@@ -248,7 +261,9 @@ export default {
 		 * @spec openspec/changes/marketing-mail-transports/specs/marketing-mail-transports/spec.md#requirement-the-deliverability-panel-shows-spf-dkim-and-dmarc-status-per-sender-domain
 		 */
 		dkimText(transport) {
-			return transport.dkimVerified ? t('pipelinq', 'DKIM found') : t('pipelinq', 'DKIM missing')
+			return transport.dkimVerified
+				? t('pipelinq', 'DKIM found')
+				: t('pipelinq', 'DKIM missing')
 		},
 
 		/**

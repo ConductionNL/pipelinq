@@ -20,8 +20,16 @@ vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showWarning: vi.fn() }))
 vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: {}, CnPartyPicker: {} }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcCheckboxRadioSwitch: {}, NcEmptyContent: {}, NcLoadingIcon: {}, NcNoteCard: {} }))
-vi.mock('../../src/services/contactSyncApi.js', () => ({ createWithContact: vi.fn() }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcCheckboxRadioSwitch: {},
+	NcEmptyContent: {},
+	NcLoadingIcon: {},
+	NcNoteCard: {},
+}))
+vi.mock('../../src/services/contactSyncApi.js', () => ({
+	createWithContact: vi.fn(),
+}))
 vi.mock('../../src/services/socialApi.js', () => social)
 
 let linkModal
@@ -29,8 +37,10 @@ let accounts
 
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
-	linkModal = (await import('../../src/modals/LinkSubmissionToClientModal.vue')).default
-	accounts = (await import('../../src/views/social/SocialAccountsView.vue')).default
+	linkModal = (await import('../../src/modals/LinkSubmissionToClientModal.vue'))
+		.default
+	accounts = (await import('../../src/views/social/SocialAccountsView.vue'))
+		.default
 }, 60000)
 
 beforeEach(() => {
@@ -55,7 +65,9 @@ describe('LinkSubmissionToClientModal.load', () => {
 			clientId: '',
 			contactId: '',
 		}
-		Object.defineProperty(c, 'party', { get: () => linkModal.computed.party.call(c) })
+		Object.defineProperty(c, 'party', {
+			get: () => linkModal.computed.party.call(c),
+		})
 		return c
 	}
 
@@ -83,9 +95,17 @@ describe('LinkSubmissionToClientModal.load', () => {
 		})
 		const c = ctx()
 		await linkModal.methods.load.call(c)
-		expect(http.get).toHaveBeenCalledWith('/apps/openregister/api/objects/pipelinq/ticket/t%201')
-		expect(http.get).toHaveBeenCalledWith('/apps/openregister/api/objects/pipelinq/client', { params: { name: 'Acme', _limit: 1 } })
-		expect(http.get).toHaveBeenCalledWith('/apps/openregister/api/objects/pipelinq/contact', { params: { email: 'a@b.nl', _limit: 1 } })
+		expect(http.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/pipelinq/ticket/t%201',
+		)
+		expect(http.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/pipelinq/client',
+			{ params: { name: 'Acme', _limit: 1 } },
+		)
+		expect(http.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/pipelinq/contact',
+			{ params: { email: 'a@b.nl', _limit: 1 } },
+		)
 		expect(c).toMatchObject({
 			suggestedClient: { id: '7', name: 'Acme BV' },
 			clientMode: 'existing',
@@ -102,7 +122,13 @@ describe('LinkSubmissionToClientModal.load', () => {
 		const c = ctx()
 		await linkModal.methods.load.call(c)
 		expect(http.get).toHaveBeenCalledTimes(2)
-		expect(c).toMatchObject({ suggestedClient: null, suggestedContact: null, clientMode: 'new', contactMode: 'new', loading: false })
+		expect(c).toMatchObject({
+			suggestedClient: null,
+			suggestedContact: null,
+			clientMode: 'new',
+			contactMode: 'new',
+			loading: false,
+		})
 	})
 
 	it('stops without the ticket', async () => {
@@ -126,19 +152,38 @@ describe('SocialAccountsView.finishConnection', () => {
 	 * @return {object} A view context.
 	 */
 	function ctx($route) {
-		return { ...accounts.methods, $route, error: '', notice: '', accounts: [], readiness: null }
+		return {
+			...accounts.methods,
+			$route,
+			error: '',
+			notice: '',
+			accounts: [],
+			readiness: null,
+		}
 	}
 
 	it('records a completed connection and reloads the accounts', async () => {
-		social.fetchAccounts.mockResolvedValue({ data: [{ id: 'a1' }], readiness: { ok: true } })
+		social.fetchAccounts.mockResolvedValue({
+			data: [{ id: 'a1' }],
+			readiness: { ok: true },
+		})
 		const c = ctx({ params: { id: 'a1' }, query: { connected: 'ok' } })
 		await accounts.methods.finishConnection.call(c)
 		expect(social.attachCredential).toHaveBeenCalledWith('a1')
-		expect(c).toMatchObject({ notice: 'The account is connected.', accounts: [{ id: 'a1' }], readiness: { ok: true }, error: '' })
+		expect(c).toMatchObject({
+			notice: 'The account is connected.',
+			accounts: [{ id: 'a1' }],
+			readiness: { ok: true },
+			error: '',
+		})
 	})
 
 	it('does nothing without an account or an outcome, and says why it did not connect', async () => {
-		for (const $route of [undefined, { params: {}, query: { connected: 'ok' } }, { params: { id: 'a1' }, query: {} }]) {
+		for (const $route of [
+			undefined,
+			{ params: {}, query: { connected: 'ok' } },
+			{ params: { id: 'a1' }, query: {} },
+		]) {
 			const c = ctx($route)
 			await accounts.methods.finishConnection.call(c)
 			expect(c.error).toBe('')
@@ -146,9 +191,13 @@ describe('SocialAccountsView.finishConnection', () => {
 		expect(social.attachCredential).not.toHaveBeenCalled()
 		const refused = ctx({ params: { id: 'a1' }, query: { connected: 'denied' } })
 		await accounts.methods.finishConnection.call(refused)
-		expect(refused.error).toBe('The connection was not completed. Try connecting the account again.')
+		expect(refused.error).toBe(
+			'The connection was not completed. Try connecting the account again.',
+		)
 		expect(social.attachCredential).not.toHaveBeenCalled()
-		social.attachCredential.mockRejectedValue({ response: { data: { error: 'Expired' } } })
+		social.attachCredential.mockRejectedValue({
+			response: { data: { error: 'Expired' } },
+		})
 		const failing = ctx({ params: { id: 'a1' }, query: { connected: 'ok' } })
 		await accounts.methods.finishConnection.call(failing)
 		expect(failing.error).toBe('Expired')

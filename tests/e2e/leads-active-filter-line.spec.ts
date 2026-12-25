@@ -20,11 +20,15 @@ import { expect, test } from '@playwright/test'
 import { gotoAppRoute } from './helpers/pipelinq.ts'
 
 test.describe('Leads: Active line and Filter badge', () => {
-	test('the default pipeline is one named, removable chip and the badge counts it', async ({ page }) => {
+	test('the default pipeline is one named, removable chip and the badge counts it', async ({
+		page,
+	}) => {
 		await gotoAppRoute(page, '/leads')
 
 		const chips = page.getByTestId('cn-actions-bar-filter-chip')
-		await expect(page.getByTestId('cn-actions-bar-active-label')).toBeVisible({ timeout: 20000 })
+		await expect(page.getByTestId('cn-actions-bar-active-label')).toBeVisible({
+			timeout: 20000,
+		})
 		await expect(chips).toHaveCount(1)
 		// The pipeline is named by its title, not its id.
 		await expect(chips.first()).toHaveText(/^(Pipeline|Pijplijn): \S/)

@@ -37,7 +37,9 @@
 					{{ loginMoment(row.lastLoginAt) }}
 				</template>
 				<template #actions-header>
-					<span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span>
+					<span class="hidden-visually">{{
+						t('pipelinq', 'Actions')
+					}}</span>
 				</template>
 				<template #row-actions="{ row }">
 					<NcButton @click="edit(row)">
@@ -49,7 +51,12 @@
 				{{ t('pipelinq', 'No staff members defined yet.') }}
 			</p>
 			<p class="pos-staff-list__note">
-				{{ t('pipelinq', 'Every staff member signs in at the till with a PIN of 4 to 6 digits.') }}
+				{{
+					t(
+						'pipelinq',
+						'Every staff member signs in at the till with a PIN of 4 to 6 digits.',
+					)
+				}}
 			</p>
 		</template>
 	</div>
@@ -171,7 +178,12 @@ export default {
 			if (Number.isNaN(date.getTime())) {
 				return String(iso)
 			}
-			return date.toLocaleString(getLanguage(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+			return date.toLocaleString(getLanguage(), {
+				day: 'numeric',
+				month: 'short',
+				hour: '2-digit',
+				minute: '2-digit',
+			})
 		},
 
 		roleName(id) {

@@ -15,12 +15,21 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
 const config = manifest.pages.find((page) => page.id === 'ProductDetail').config
 
 describe('ProductDetail grid heights', () => {
-	it.each(['product-panels', 'product-kpi-deals', 'product-kpi-value', 'product-kpi-counter'])('sizes %s to its content', (widgetId) => {
-		expect(config.layout.find((item) => item.widgetId === widgetId).sizeToContent).toBe(true)
+	it.each([
+		'product-panels',
+		'product-kpi-deals',
+		'product-kpi-value',
+		'product-kpi-counter',
+	])('sizes %s to its content', (widgetId) => {
+		expect(
+			config.layout.find((item) => item.widgetId === widgetId).sizeToContent,
+		).toBe(true)
 	})
 
 	it('packs the grid, so a fitted cell ends at its content', () => {

@@ -32,12 +32,19 @@ export const FIELD_TYPES = [
  * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 export function keyOf(label) {
-	const ascii = String(label ?? '').normalize('NFD').replace(/\p{Mn}+/gu, '')
+	const ascii = String(label ?? '')
+		.normalize('NFD')
+		.replace(/\p{Mn}+/gu, '')
 	const words = ascii.split(/[^A-Za-z0-9]+/).filter((word) => word !== '')
-	const key = words.map((word, index) => {
-		const lower = word.toLowerCase()
-		return index === 0 ? lower : lower.charAt(0).toUpperCase() + lower.slice(1)
-	}).join('').replace(/^[0-9]+/, '')
+	const key = words
+		.map((word, index) => {
+			const lower = word.toLowerCase()
+			return index === 0
+				? lower
+				: lower.charAt(0).toUpperCase() + lower.slice(1)
+		})
+		.join('')
+		.replace(/^[0-9]+/, '')
 	return key.charAt(0).toLowerCase() + key.slice(1)
 }
 
@@ -50,7 +57,9 @@ export function keyOf(label) {
  */
 export function optionsOf(value) {
 	const list = Array.isArray(value) ? value : String(value ?? '').split(',')
-	return list.map((option) => String(option).trim()).filter((option) => option !== '')
+	return list
+		.map((option) => String(option).trim())
+		.filter((option) => option !== '')
 }
 
 /**
@@ -61,23 +70,50 @@ export function optionsOf(value) {
  * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 export function fieldProblem(form) {
+	return labelProblem(form) || typeProblem(form)
+}
+
+/**
+ * @param {object} form The form.
+ * @return {string} The problem with the label, or ''.
+ */
+function labelProblem(form) {
 	const label = String(form?.label ?? '').trim()
 	if (label === '' || label.length > 80 || keyOf(label) === '') {
 		return 'Give the field a label of at most 80 characters with at least one letter.'
 	}
+	return ''
+}
+
+/**
+ * @param {object} form The form.
+ * @return {string} The problem with the type and what hangs on it, or ''.
+ */
+function typeProblem(form) {
 	if (!FIELD_TYPES.some((type) => type.id === form.type)) {
 		return 'Choose a type: text, choice, date or number.'
 	}
 	if (form.type === 'text') {
-		const max = String(form.maxLength ?? '').trim()
-		if (max !== '' && (!/^\d+$/.test(max) || Number(max) < 1 || Number(max) > 1000)) {
-			return 'The maximum length is a whole number from 1 to 1000.'
-		}
+		return maxLengthProblem(String(form.maxLength ?? '').trim())
 	}
 	if (form.type === 'choice') {
 		return optionsProblem(optionsOf(form.options))
 	}
 	return ''
+}
+
+/**
+ * @param {string} max The trimmed maximum length of a text field; '' for none.
+ * @return {string} The problem, or ''.
+ */
+function maxLengthProblem(max) {
+	if (
+		max === ''
+		|| (/^\d+$/.test(max) && Number(max) >= 1 && Number(max) <= 1000)
+	) {
+		return ''
+	}
+	return 'The maximum length is a whole number from 1 to 1000.'
 }
 
 /**
@@ -143,6 +179,12 @@ export function formOf(field) {
  * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 export function fieldsUrl(key = '', suffix = '') {
-	const path = ['/apps/pipelinq/api/settings/client-fields', key && '{key}', suffix].filter(Boolean).join('/')
+	const path = [
+		'/apps/pipelinq/api/settings/client-fields',
+		key && '{key}',
+		suffix,
+	]
+		.filter(Boolean)
+		.join('/')
 	return generateUrl(path, { key })
 }

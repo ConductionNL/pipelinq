@@ -10,7 +10,6 @@ The cash register audit log MUST open an entry in a 360px pane beside the list, 
 as tall as its content.
 
 #### Scenario: A handler opens an audit row
-@e2e exclude Asserted in tests/vitest/posAuditRecordSideCard.spec.js on the manifest; the pixel check against PqPointOfSaleAudit covers the drawn page.
 - **GIVEN** the cash register audit log at 1440px
 - **WHEN** the handler opens the entry of 7 Oct 09:47
 - **THEN** the entry MUST show in a 360px pane beside the list

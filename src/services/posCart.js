@@ -16,7 +16,14 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 
 /** The sale fields only the server writes. */
-export const SERVER_TOTALS = ['subtotal', 'discountTotal', 'taxBreakdown', 'invoiceBreakdown', 'totalTax', 'total']
+export const SERVER_TOTALS = [
+	'subtotal',
+	'discountTotal',
+	'taxBreakdown',
+	'invoiceBreakdown',
+	'totalTax',
+	'total',
+]
 
 /** The line fields only the server writes. */
 const SERVER_LINE_FIGURES = ['taxAmount', 'lineTotal']
@@ -80,7 +87,9 @@ export function storedTotals(transaction) {
 	return {
 		subtotal: Number(transaction?.subtotal) || 0,
 		discountTotal: Number(transaction?.discountTotal) || 0,
-		taxBreakdown: Array.isArray(transaction?.taxBreakdown) ? transaction.taxBreakdown : [],
+		taxBreakdown: Array.isArray(transaction?.taxBreakdown)
+			? transaction.taxBreakdown
+			: [],
 		totalTax: Number(transaction?.totalTax) || 0,
 		total: Number(transaction?.total) || 0,
 	}
@@ -94,13 +103,20 @@ export function storedTotals(transaction) {
  * @return {Array<object>} The till lines.
  */
 export function withServerFigures(lines, stored) {
-	const byId = new Map((stored || []).map((line) => [String(line.id || line['@self']?.id || ''), line]))
+	const byId = new Map(
+		(stored || []).map((line) => [
+			String(line.id || line['@self']?.id || ''),
+			line,
+		]),
+	)
 	return lines.map((line) => {
 		const server = line.id ? byId.get(String(line.id)) : null
 		if (!server) {
 			return line
 		}
-		const figures = Object.fromEntries(SERVER_LINE_FIGURES.map((key) => [key, Number(server[key]) || 0]))
+		const figures = Object.fromEntries(
+			SERVER_LINE_FIGURES.map((key) => [key, Number(server[key]) || 0]),
+		)
 		return { ...line, ...figures }
 	})
 }
@@ -112,6 +128,13 @@ export function withServerFigures(lines, stored) {
  * @return {Promise<{transaction: object, lines: Array<object>}>} The sale and its lines as the server stored them.
  */
 export async function recalculateSale(transactionId) {
-	const { data } = await axios.post(generateUrl(`/apps/pipelinq/api/pos-transactions/${encodeURIComponent(transactionId)}/recalculate`))
-	return { transaction: data?.transaction || {}, lines: Array.isArray(data?.lines) ? data.lines : [] }
+	const { data } = await axios.post(
+		generateUrl(
+			`/apps/pipelinq/api/pos-transactions/${encodeURIComponent(transactionId)}/recalculate`,
+		),
+	)
+	return {
+		transaction: data?.transaction || {},
+		lines: Array.isArray(data?.lines) ? data.lines : [],
+	}
 }

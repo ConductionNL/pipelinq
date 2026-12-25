@@ -79,7 +79,7 @@ class WeekStatsTest extends TestCase {
 
 		$tickets[] = self::ticket(resolvedAt: '2026-11-11T14:00:00+00:00', slaDeadline: '2026-11-10T00:00:00+00:00');
 
-		$stats = (new WeekStats())->of(tickets: $tickets, now: self::now());
+		$stats = (new WeekStats())->compute(tickets: $tickets, now: self::now());
 
 		$this->assertSame(14, $stats['answered']);
 		$this->assertSame(4, $stats['answeredToday']);
@@ -94,7 +94,7 @@ class WeekStatsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWeekWithNothingAnswered(): void {
-		$stats = (new WeekStats())->of(
+		$stats = (new WeekStats())->compute(
 			tickets: [['status' => 'in_progress', 'occurredAt' => '2026-11-08T09:00:00+00:00']],
 			now: new DateTimeImmutable('2026-11-09T08:00:00+00:00')
 		);
@@ -118,7 +118,7 @@ class WeekStatsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAverageAnswerTime(): void {
-		$stats = (new WeekStats())->of(
+		$stats = (new WeekStats())->compute(
 			tickets: [
 				['status' => 'resolved', 'occurredAt' => '2026-11-09T00:00:00+00:00', 'resolvedAt' => '2026-11-10T00:00:00+00:00'],
 				['status' => 'resolved', 'occurredAt' => '2026-11-08T00:00:00+00:00', 'resolvedAt' => '2026-11-10T12:00:00+00:00'],
@@ -138,7 +138,7 @@ class WeekStatsTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyThisWeeksAnswersCount(): void {
-		$stats = (new WeekStats())->of(
+		$stats = (new WeekStats())->compute(
 			tickets: [
 				self::ticket(resolvedAt: '2026-11-08T23:59:59+00:00'),
 				self::ticket(resolvedAt: '2026-11-11T16:00:00+00:00'),
@@ -164,7 +164,7 @@ class WeekStatsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWeekStartsOnMonday(): void {
-		$stats = (new WeekStats())->of(
+		$stats = (new WeekStats())->compute(
 			tickets: [self::ticket(resolvedAt: '2026-11-09T00:00:00+00:00')],
 			now: new DateTimeImmutable('2026-11-15T23:00:00+00:00')
 		);

@@ -42,13 +42,20 @@ async function standIn(name) {
 			},
 		},
 		render() {
-			const attrs = { class: name, onClick: () => !this.disabled && this.$emit('click') }
+			const attrs = {
+				class: name,
+				onClick: () => !this.disabled && this.$emit('click'),
+			}
 			for (const [key, value] of Object.entries(this.$attrs)) {
 				if (typeof value === 'string') {
 					attrs[key] = value
 				}
 			}
-			return h('div', attrs, Object.values(this.$slots).map((slot) => slot()))
+			return h(
+				'div',
+				attrs,
+				Object.values(this.$slots).map((slot) => slot()),
+			)
 		},
 	})
 }
@@ -60,15 +67,28 @@ vi.mock('@nextcloud/vue', async () => ({
 	NcTextField: await standIn('NcTextField'),
 }))
 
-const ClientIdentifiersSection = (await import('../../src/components/clients/ClientIdentifiersSection.vue')).default
-const { checkableScheme, normaliseNumber, refusalMessage } = await import('../../src/utils/clientIdentifiers.js')
+const ClientIdentifiersSection = (
+	await import('../../src/components/clients/ClientIdentifiersSection.vue')
+).default
+const { checkableScheme, normaliseNumber, refusalMessage } =
+	await import('../../src/utils/clientIdentifiers.js')
 
-const t = (app, text, params = {}) => text.replace(/\{(\w+)\}/g, (match, key) => (key in params ? String(params[key]) : match))
+function t(app, text, params = {}) {
+	return text.replace(/\{(\w+)\}/g, (match, key) =>
+		key in params ? String(params[key]) : match,
+	)
+}
 
 const IDENTIFIERS = [
 	{ scheme: 'kvk', value: '12345678', checkStatus: 'unchecked' },
 	{ scheme: 'duns', value: '150483782' },
-	{ scheme: 'vat', value: 'DE123456789', checkStatus: 'unchecked', checkSource: 'shillinq not installed', checkedAt: '2026-11-17T09:00:00+00:00' },
+	{
+		scheme: 'vat',
+		value: 'DE123456789',
+		checkStatus: 'unchecked',
+		checkSource: 'shillinq not installed',
+		checkedAt: '2026-11-17T09:00:00+00:00',
+	},
 ]
 
 /**
@@ -92,7 +112,9 @@ function open(identifiers = IDENTIFIERS) {
  * @return {Array<object>} The buttons.
  */
 function buttons(wrapper, testId) {
-	return wrapper.findAllComponents({ name: 'NcButton' }).filter((c) => c.attributes('data-testid') === testId)
+	return wrapper
+		.findAllComponents({ name: 'NcButton' })
+		.filter((c) => c.attributes('data-testid') === testId)
 }
 
 /**
@@ -104,7 +126,9 @@ function buttons(wrapper, testId) {
  * @return {Promise<void>}
  */
 async function typeNumber(wrapper, scheme, value) {
-	wrapper.findComponent({ name: 'NcSelect' }).vm.pick({ id: scheme, label: scheme })
+	wrapper
+		.findComponent({ name: 'NcSelect' })
+		.vm.pick({ id: scheme, label: scheme })
 	wrapper.findComponent({ name: 'NcTextField' }).vm.pick(value)
 	await flushPromises()
 }
@@ -122,10 +146,18 @@ describe('ClientIdentifiersSection', () => {
 		expect(rows).toHaveLength(3)
 		expect(rows[0].text()).toContain('KvK number')
 		expect(rows[0].text()).toContain('12345678')
-		expect(rows[0].find('[data-testid="client-identifier-status"]').text()).toBe('Not checked')
+		expect(rows[0].find('[data-testid="client-identifier-status"]').text()).toBe(
+			'Not checked',
+		)
 		expect(rows[1].text()).toContain('DUNS number')
-		expect(rows[2].text()).toContain('VAT numbers are checked when shillinq is installed.')
-		expect(buttons(wrapper, 'client-identifier-check').map((b) => b.attributes('aria-label'))).toEqual(['Check 12345678', 'Check DE123456789'])
+		expect(rows[2].text()).toContain(
+			'VAT numbers are checked when shillinq is installed.',
+		)
+		expect(
+			buttons(wrapper, 'client-identifier-check').map((b) =>
+				b.attributes('aria-label'),
+			),
+		).toEqual(['Check 12345678', 'Check DE123456789'])
 	})
 
 	it('says so when the client has no numbers', () => {
@@ -140,49 +172,98 @@ describe('ClientIdentifiersSection', () => {
 		await wrapper.find('form').trigger('submit')
 		await flushPromises()
 
-		expect(http.patch).toHaveBeenCalledWith('/apps/openregister/api/objects/pipelinq/client/c1', {
-			identifiers: [IDENTIFIERS[0], { scheme: 'vat', value: 'NL123456789B01', checkStatus: 'unchecked' }],
-		})
-		expect(wrapper.findAll('[data-testid="client-identifier-row"]')).toHaveLength(2)
+		expect(http.patch).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/pipelinq/client/c1',
+			{
+				identifiers: [
+					IDENTIFIERS[0],
+					{
+						scheme: 'vat',
+						value: 'NL123456789B01',
+						checkStatus: 'unchecked',
+					},
+				],
+			},
+		)
+		expect(
+			wrapper.findAll('[data-testid="client-identifier-row"]'),
+		).toHaveLength(2)
 		expect(wrapper.emitted('saved')[0][0]).toHaveLength(2)
 	})
 
 	it('shows a refused number as the server worded it and keeps the earlier list', async () => {
-		http.patch.mockRejectedValue({ response: { status: 400, data: { message: 'The RSIN 123456789 is not valid: it fails the eleven test.' } } })
+		http.patch.mockRejectedValue({
+			response: {
+				status: 400,
+				data: {
+					message:
+						'The RSIN 123456789 is not valid: it fails the eleven test.',
+				},
+			},
+		})
 		const wrapper = open([IDENTIFIERS[0]])
 
 		await typeNumber(wrapper, 'rsin', '123456789')
 		await wrapper.find('form').trigger('submit')
 		await flushPromises()
 
-		expect(wrapper.find('[role="alert"]').text()).toBe('The RSIN 123456789 is not valid: it fails the eleven test.')
-		expect(wrapper.findAll('[data-testid="client-identifier-row"]')).toHaveLength(1)
+		expect(wrapper.find('[role="alert"]').text()).toBe(
+			'The RSIN 123456789 is not valid: it fails the eleven test.',
+		)
+		expect(
+			wrapper.findAll('[data-testid="client-identifier-row"]'),
+		).toHaveLength(1)
 	})
 
-	it('checks a KvK number and shows the register\'s answer on that row', async () => {
+	it("checks a KvK number and shows the register's answer on that row", async () => {
 		http.post.mockResolvedValue({
-			data: { identifier: { scheme: 'kvk', value: '12345678', checkStatus: 'valid', checkSource: 'KvK', checkedAt: '2026-11-17T09:00:00+00:00' } },
+			data: {
+				identifier: {
+					scheme: 'kvk',
+					value: '12345678',
+					checkStatus: 'valid',
+					checkSource: 'KvK',
+					checkedAt: '2026-11-17T09:00:00+00:00',
+				},
+			},
 		})
 		const wrapper = open()
 
 		buttons(wrapper, 'client-identifier-check')[0].vm.$emit('click')
 		await flushPromises()
 
-		expect(http.post).toHaveBeenCalledWith('/apps/pipelinq/api/clients/c1/identifiers/check', { scheme: 'kvk', value: '12345678' })
+		expect(http.post).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/clients/c1/identifiers/check',
+			{ scheme: 'kvk', value: '12345678' },
+		)
 		const row = wrapper.findAll('[data-testid="client-identifier-row"]')[0]
-		expect(row.find('[data-testid="client-identifier-status"]').text()).toBe('Valid')
+		expect(row.find('[data-testid="client-identifier-status"]').text()).toBe(
+			'Valid',
+		)
 		expect(row.text()).toContain('Checked with KvK')
-		expect(wrapper.findAll('[data-testid="client-identifier-row"]')[1].find('[data-testid="client-identifier-status"]').text()).toBe('Not checked')
+		expect(
+			wrapper
+				.findAll('[data-testid="client-identifier-row"]')[1]
+				.find('[data-testid="client-identifier-status"]')
+				.text(),
+		).toBe('Not checked')
 	})
 
 	it('shows a refused check', async () => {
-		http.post.mockRejectedValue({ response: { status: 403, data: { message: 'You may not open this client.' } } })
+		http.post.mockRejectedValue({
+			response: {
+				status: 403,
+				data: { message: 'You may not open this client.' },
+			},
+		})
 		const wrapper = open()
 
 		buttons(wrapper, 'client-identifier-check')[0].vm.$emit('click')
 		await flushPromises()
 
-		expect(wrapper.find('[role="alert"]').text()).toBe('You may not open this client.')
+		expect(wrapper.find('[role="alert"]').text()).toBe(
+			'You may not open this client.',
+		)
 	})
 })
 
@@ -200,22 +281,55 @@ describe('clientIdentifiers helpers', () => {
 	})
 
 	it('reads the refusal the server gave, else the fallback', () => {
-		expect(refusalMessage({ response: { data: { errors: { message: 'A KvK number has 8 digits.' }, message: 'Validation failed' } } }, 'x')).toBe('A KvK number has 8 digits.')
-		expect(refusalMessage({ response: { data: { error: 'Nope' } } }, 'x')).toBe('Nope')
-		expect(refusalMessage(new Error('network'), 'The number could not be saved.')).toBe('The number could not be saved.')
-		expect(refusalMessage({ response: { data: { message: '', error: '' } } }, 'x')).toBe('x')
+		expect(
+			refusalMessage(
+				{
+					response: {
+						data: {
+							errors: { message: 'A KvK number has 8 digits.' },
+							message: 'Validation failed',
+						},
+					},
+				},
+				'x',
+			),
+		).toBe('A KvK number has 8 digits.')
+		expect(refusalMessage({ response: { data: { error: 'Nope' } } }, 'x')).toBe(
+			'Nope',
+		)
+		expect(
+			refusalMessage(new Error('network'), 'The number could not be saved.'),
+		).toBe('The number could not be saved.')
+		expect(
+			refusalMessage({ response: { data: { message: '', error: '' } } }, 'x'),
+		).toBe('x')
 		expect(refusalMessage({ response: { data: 'Bad gateway' } }, 'x')).toBe('x')
-		expect(refusalMessage({ response: { data: { message: 'Validation failed' } } }, 'x')).toBe('Validation failed')
+		expect(
+			refusalMessage(
+				{ response: { data: { message: 'Validation failed' } } },
+				'x',
+			),
+		).toBe('Validation failed')
 	})
 })
 
 describe('ClientIdentifiersSection at 320px (WCAG 1.4.10, #4426)', () => {
-	it('lets the scheme select shrink to its column instead of NcSelect\'s 260px minimum', async () => {
+	it("lets the scheme select shrink to its column instead of NcSelect's 260px minimum", async () => {
 		const { readFileSync } = await import('node:fs')
 		const { resolve } = await import('node:path')
-		const source = readFileSync(resolve(__dirname, '../../src/components/clients/ClientIdentifiersSection.vue'), 'utf8')
-		const style = source.slice(source.indexOf('<style')).replace(/\/\*[\s\S]*?\*\//g, '')
-		const rule = style.match(/\.client-identifiers__add \.client-identifiers__scheme\.client-identifiers__scheme\s*\{([^}]*)\}/)
+		const source = readFileSync(
+			resolve(
+				__dirname,
+				'../../src/components/clients/ClientIdentifiersSection.vue',
+			),
+			'utf8',
+		)
+		const style = source
+			.slice(source.indexOf('<style'))
+			.replace(/\/\*[\s\S]*?\*\//g, '')
+		const rule = style.match(
+			/\.client-identifiers__add \.client-identifiers__scheme\.client-identifiers__scheme\s*\{([^}]*)\}/,
+		)
 		expect(rule).not.toBeNull()
 		expect(rule[1]).toMatch(/min-width:\s*min\(180px,\s*100%\)/)
 		expect(rule[1]).toMatch(/max-width:\s*100%/)

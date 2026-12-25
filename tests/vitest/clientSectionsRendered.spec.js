@@ -14,7 +14,10 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
-const api = vi.hoisted(() => ({ fetchSummary: vi.fn(), fetchSummaryAvailable: vi.fn() }))
+const api = vi.hoisted(() => ({
+	fetchSummary: vi.fn(),
+	fetchSummaryAvailable: vi.fn(),
+}))
 
 /**
  * A stub that renders its default and icon slots and emits click.
@@ -30,18 +33,34 @@ function stub(name, tag = 'div') {
 		props: ['disabled', 'size'],
 		emits: ['click'],
 		render() {
-			return h(tag, { ...this.$attrs, 'data-stub': name, disabled: this.disabled, onClick: () => this.$emit('click') }, [this.$slots.icon?.(), this.$slots.default?.()])
+			return h(
+				tag,
+				{
+					...this.$attrs,
+					'data-stub': name,
+					disabled: this.disabled,
+					onClick: () => this.$emit('click'),
+				},
+				[this.$slots.icon?.(), this.$slots.default?.()],
+			)
 		},
 	}
 }
 
-vi.mock('@nextcloud/vue', () => ({ NcButton: stub('NcButton', 'button'), NcLoadingIcon: stub('NcLoadingIcon') }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: stub('NcButton', 'button'),
+	NcLoadingIcon: stub('NcLoadingIcon'),
+}))
 vi.mock('../../src/services/clientHistorySummaryApi.js', () => api)
 
-const { default: ClientHistorySummarySection } = await import('../../src/components/clients/ClientHistorySummarySection.vue')
-const { default: ClientRiskSection } = await import('../../src/components/clients/ClientRiskSection.vue')
+const { default: ClientHistorySummarySection } =
+	await import('../../src/components/clients/ClientHistorySummarySection.vue')
+const { default: ClientRiskSection } =
+	await import('../../src/components/clients/ClientRiskSection.vue')
 
-const fill = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match))
+function fill(text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match))
+}
 const mocks = {
 	t: (app, text, vars) => fill(text, vars),
 	n: (app, one, many, count, vars) => fill(count === 1 ? one : many, vars),
@@ -73,15 +92,25 @@ describe('the history summary card', () => {
 		const wrapper = await card()
 
 		expect(api.fetchSummaryAvailable).toHaveBeenCalledWith('c-1')
-		expect(wrapper.find('[data-testid="client-history-summary-unavailable"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="client-history-summary-run"]').exists()).toBe(false)
+		expect(
+			wrapper
+				.find('[data-testid="client-history-summary-unavailable"]')
+				.exists(),
+		).toBe(true)
+		expect(
+			wrapper.find('[data-testid="client-history-summary-run"]').exists(),
+		).toBe(false)
 	})
 
 	it('treats a failing availability check as not available', async () => {
 		api.fetchSummaryAvailable.mockRejectedValue(new Error('down'))
 		const wrapper = await card()
 
-		expect(wrapper.find('[data-testid="client-history-summary-unavailable"]').exists()).toBe(true)
+		expect(
+			wrapper
+				.find('[data-testid="client-history-summary-unavailable"]')
+				.exists(),
+		).toBe(true)
 	})
 
 	it('reads the client from the section context and asks nothing without one', async () => {
@@ -96,42 +125,80 @@ describe('the history summary card', () => {
 
 	it('writes the summary with how many records it read', async () => {
 		api.fetchSummaryAvailable.mockResolvedValue(true)
-		api.fetchSummary.mockResolvedValue({ available: true, summary: 'Two calls about parking.', recordsRead: 2, generatedAt: '2026-11-13T12:00:00Z' })
+		api.fetchSummary.mockResolvedValue({
+			available: true,
+			summary: 'Two calls about parking.',
+			recordsRead: 2,
+			generatedAt: '2026-11-13T12:00:00Z',
+		})
 		const wrapper = await card()
 
-		expect(wrapper.get('[data-testid="client-history-summary-run"]').text()).toBe('Summarise')
-		await wrapper.get('[data-testid="client-history-summary-run"]').trigger('click')
+		expect(
+			wrapper.get('[data-testid="client-history-summary-run"]').text(),
+		).toBe('Summarise')
+		await wrapper
+			.get('[data-testid="client-history-summary-run"]')
+			.trigger('click')
 		await flushPromises()
 
 		expect(api.fetchSummary).toHaveBeenCalledWith('c-1')
-		expect(wrapper.get('[data-testid="client-history-summary-text"]').text()).toBe('Two calls about parking.')
-		expect(wrapper.get('[data-testid="client-history-summary-meta"]').text())
-			.toBe(`Generated from 2 records at ${new Date('2026-11-13T12:00:00Z').toLocaleString()}.`)
-		expect(wrapper.get('[data-testid="client-history-summary-run"]').text()).toBe('Summarise again')
+		expect(
+			wrapper.get('[data-testid="client-history-summary-text"]').text(),
+		).toBe('Two calls about parking.')
+		expect(
+			wrapper.get('[data-testid="client-history-summary-meta"]').text(),
+		).toBe(
+			`Generated from 2 records at ${new Date('2026-11-13T12:00:00Z').toLocaleString()}.`,
+		)
+		expect(
+			wrapper.get('[data-testid="client-history-summary-run"]').text(),
+		).toBe('Summarise again')
 	})
 
 	it('says nothing happened when no record was read, with a dash for a missing time', async () => {
 		api.fetchSummaryAvailable.mockResolvedValue(true)
-		api.fetchSummary.mockResolvedValue({ available: true, summary: null, recordsRead: 0, generatedAt: null })
+		api.fetchSummary.mockResolvedValue({
+			available: true,
+			summary: null,
+			recordsRead: 0,
+			generatedAt: null,
+		})
 		const wrapper = await card()
 
-		await wrapper.get('[data-testid="client-history-summary-run"]').trigger('click')
+		await wrapper
+			.get('[data-testid="client-history-summary-run"]')
+			.trigger('click')
 		await flushPromises()
 
-		expect(wrapper.text()).toContain('Nothing you may read happened with this client in the last 90 days.')
-		expect(wrapper.get('[data-testid="client-history-summary-meta"]').text()).toBe('Generated from 0 records at -.')
+		expect(wrapper.text()).toContain(
+			'Nothing you may read happened with this client in the last 90 days.',
+		)
+		expect(
+			wrapper.get('[data-testid="client-history-summary-meta"]').text(),
+		).toBe('Generated from 0 records at -.')
 	})
 
 	it('says the summary could not be written when records were read but no text came back', async () => {
 		api.fetchSummaryAvailable.mockResolvedValue(true)
-		api.fetchSummary.mockResolvedValue({ available: true, summary: null, recordsRead: 1, generatedAt: '2026-11-13T12:00:00Z' })
+		api.fetchSummary.mockResolvedValue({
+			available: true,
+			summary: null,
+			recordsRead: 1,
+			generatedAt: '2026-11-13T12:00:00Z',
+		})
 		const wrapper = await card()
 
-		await wrapper.get('[data-testid="client-history-summary-run"]').trigger('click')
+		await wrapper
+			.get('[data-testid="client-history-summary-run"]')
+			.trigger('click')
 		await flushPromises()
 
-		expect(wrapper.text()).toContain('No summary could be written. Try again later.')
-		expect(wrapper.get('[data-testid="client-history-summary-meta"]').text()).toContain('Generated from 1 record at')
+		expect(wrapper.text()).toContain(
+			'No summary could be written. Try again later.',
+		)
+		expect(
+			wrapper.get('[data-testid="client-history-summary-meta"]').text(),
+		).toContain('Generated from 1 record at')
 	})
 
 	it('shows the failure as an alert', async () => {
@@ -139,24 +206,37 @@ describe('the history summary card', () => {
 		api.fetchSummary.mockRejectedValue(new Error('down'))
 		const wrapper = await card()
 
-		await wrapper.get('[data-testid="client-history-summary-run"]').trigger('click')
+		await wrapper
+			.get('[data-testid="client-history-summary-run"]')
+			.trigger('click')
 		await flushPromises()
 
-		expect(wrapper.get('[role="alert"]').text()).toBe('The summary could not be written.')
+		expect(wrapper.get('[role="alert"]').text()).toBe(
+			'The summary could not be written.',
+		)
 	})
 
 	it('forgets the summary and checks again when the client changes', async () => {
 		api.fetchSummaryAvailable.mockResolvedValue(true)
-		api.fetchSummary.mockResolvedValue({ available: true, summary: 'Old.', recordsRead: 1, generatedAt: null })
+		api.fetchSummary.mockResolvedValue({
+			available: true,
+			summary: 'Old.',
+			recordsRead: 1,
+			generatedAt: null,
+		})
 		const wrapper = await card()
-		await wrapper.get('[data-testid="client-history-summary-run"]').trigger('click')
+		await wrapper
+			.get('[data-testid="client-history-summary-run"]')
+			.trigger('click')
 		await flushPromises()
 
 		await wrapper.setProps({ clientId: 'c-2' })
 		await flushPromises()
 
 		expect(api.fetchSummaryAvailable).toHaveBeenLastCalledWith('c-2')
-		expect(wrapper.find('[data-testid="client-history-summary-text"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-testid="client-history-summary-text"]').exists(),
+		).toBe(false)
 	})
 })
 
@@ -171,21 +251,46 @@ describe('the risk panel', () => {
 		return mount(ClientRiskSection, {
 			props: { risk },
 			global: {
-				mocks: { ...mocks, $router: { getRoutes: () => [{ name: 'TicketDetail' }] } },
-				stubs: { RouterLink: { props: ['to'], render() { return h('a', { 'data-to': JSON.stringify(this.to) }, this.$slots.default?.()) } } },
+				mocks: {
+					...mocks,
+					$router: { getRoutes: () => [{ name: 'TicketDetail' }] },
+				},
+				stubs: {
+					RouterLink: {
+						props: ['to'],
+						render() {
+							return h(
+								'a',
+								{ 'data-to': JSON.stringify(this.to) },
+								this.$slots.default?.(),
+							)
+						},
+					},
+				},
 			},
 		})
 	}
 
 	it('says the risk is not computed yet without a level', () => {
-		expect(panel(null).text()).toBe('The risk of this client has not been computed yet.')
+		expect(panel(null).text()).toBe(
+			'The risk of this client has not been computed yet.',
+		)
 	})
 
 	it('shows the level, score and date, and says there are no warning signals', () => {
-		const wrapper = panel({ level: 'low', score: 5, computedAt: '2026-11-01T00:00:00Z', reasons: [] })
+		const wrapper = panel({
+			level: 'low',
+			score: 5,
+			computedAt: '2026-11-01T00:00:00Z',
+			reasons: [],
+		})
 
-		expect(wrapper.get('[data-testid="client-risk-badge"]').classes()).toContain('client-risk__badge--low')
-		expect(wrapper.text()).toContain(`Score 5, computed ${new Date('2026-11-01T00:00:00Z').toLocaleDateString()}`)
+		expect(wrapper.get('[data-testid="client-risk-badge"]').classes()).toContain(
+			'client-risk__badge--low',
+		)
+		expect(wrapper.text()).toContain(
+			`Score 5, computed ${new Date('2026-11-01T00:00:00Z').toLocaleDateString()}`,
+		)
 		expect(wrapper.text()).toContain('No warning signals.')
 	})
 
@@ -204,7 +309,9 @@ describe('the risk panel', () => {
 		expect(reasons).toHaveLength(2)
 		expect(reasons[0].text()).toContain('+40')
 		expect(reasons[0].find('a').exists()).toBe(false)
-		expect(reasons[1].get('a').attributes('data-to')).toBe(JSON.stringify({ name: 'TicketDetail', params: { id: 't1' } }))
+		expect(reasons[1].get('a').attributes('data-to')).toBe(
+			JSON.stringify({ name: 'TicketDetail', params: { id: 't1' } }),
+		)
 		expect(reasons[1].get('a').text()).toBe('Open record')
 	})
 })

@@ -66,7 +66,11 @@ export function formatMoney(value, currency = reportingCurrency()) {
 	const num = Number(value)
 	if (isNaN(num)) return ''
 	try {
-		return new Intl.NumberFormat(getUserLocale(), { style: 'currency', currency, maximumFractionDigits: 0 }).format(num)
+		return new Intl.NumberFormat(getUserLocale(), {
+			style: 'currency',
+			currency,
+			maximumFractionDigits: 0,
+		}).format(num)
 	} catch {
 		return formatCurrency(num, currency)
 	}

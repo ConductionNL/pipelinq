@@ -28,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
+use OCA\Pipelinq\Kernel\Contracts\ApSyncNotifierInterface;
+use OCA\Pipelinq\Kernel\Contracts\ShillinqApServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -196,6 +198,13 @@ class ReDispatchingApFakeObjectService extends ApFakeObjectService {
  * Tests for ExpenseApprovalListener.
  */
 class ExpenseApprovalListenerTest extends TestCase {
+	/**
+	 * The container the listener resolves its services from.
+	 *
+	 * @var ServiceMapContainer|null
+	 */
+	private ?ServiceMapContainer $services = null;
+
 
 	/**
 	 * The deferral double the last-built listener was wired with.
@@ -280,10 +289,14 @@ class ExpenseApprovalListenerTest extends TestCase {
 
 		return new ExpenseApprovalListener(
 			schemaMapService: $schemaMap,
-			apService: $apService,
-			notifier: ($notify ?? $this->createMock(ApSyncNotifier::class)),
 			eventDispatcher: ($dispatcher ?? $this->createMock(IEventDispatcher::class)),
-			container: $container,
+			container: $this->services = new ServiceMapContainer(
+				services: [
+					ShillinqApServiceInterface::class => $apService,
+					ApSyncNotifierInterface::class => ($notify ?? $this->createMock(ApSyncNotifier::class)),
+				],
+				fallback: $container
+			),
 			appConfig: $appConfig,
 			deferral: $this->deferral,
 			logger: $this->createMock(LoggerInterface::class),
@@ -336,6 +349,11 @@ class ExpenseApprovalListenerTest extends TestCase {
 
 		$listener->handle(new ObjectCreatedEvent($this->entity('schema-lead', ['uuid' => 'lead-1', 'status' => 'approved'])));
 		$this->assertCount(0, $objects->saved);
+		$this->assertSame(
+			expected: [],
+			actual: $this->services->requested,
+			message: 'Neither the AP service nor the notifier is built for another schema.'
+		);
 	}//end testIgnoresNonExpenseSchema()
 
 	/**

@@ -60,6 +60,22 @@ class UplListParserTest extends TestCase {
 	}//end testThePublishedListIsReadByItsHeader()
 
 	/**
+	 * With two name or two URI columns, the first of each is read.
+	 *
+	 * @return void
+	 */
+	public function testTheFirstNameAndUriColumnsAreRead(): void {
+		$csv = "Naam,URI,Label,URL
+paspoort,https://example.org/upl/a,other,https://example.org/upl/b
+";
+
+		$this->assertSame(
+			[['name' => 'paspoort', 'uri' => 'https://example.org/upl/a', 'audience' => []]],
+			(new UplListParser())->parse(csv: $csv)
+		);
+	}//end testTheFirstNameAndUriColumnsAreRead()
+
+	/**
 	 * A semicolon list with columns in another order and other flag spellings reads the same.
 	 *
 	 * @return void

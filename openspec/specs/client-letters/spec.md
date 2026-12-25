@@ -76,6 +76,7 @@ The dialog SHALL offer "Pdf downloaden". It SHALL return the letter as a PDF wit
 - GIVEN a chosen template
 - WHEN the user chooses "Pdf downloaden"
 - THEN the PDF downloads, and nothing is filed or logged
+@e2e exclude covered by LetterControllerTest::testADownloadOnlyLetterIsNotFiledOrLogged (phpunit): with downloadOnly the letter is rendered for return, the PDF comes back, and no ticket is saved, so nothing is filed or logged
 
 ### Requirement: A person carries the salutation they asked for
 
@@ -86,7 +87,6 @@ A client and a contact person SHALL have a `salutation` field: the line that ope
 - AND a template whose Aanhef field reads `client.salutation`
 - WHEN a KCC employee opens the letter dialog on her page
 - THEN the preview opens with "Geachte mevrouw De Vries" and Aanhef is filled
-- @e2e exclude the letter needs filinq with a pipelinq template, which the e2e stack does not install; LetterControllerTest and the schema test cover it
 
 #### Scenario: no salutation stays empty
 - GIVEN a client without a salutation
@@ -102,10 +102,9 @@ The letter endpoints SHALL take an optional `appointmentId` and pass that appoin
 - GIVEN client Sanne de Vries with an appointment on 14 October at 10:30 for her open ticket
 - WHEN a KCC employee opens the letter dialog on that ticket
 - THEN filinq receives the appointment beside the client and the ticket, and Afspraak is filled
-- @e2e exclude the letter needs filinq with a pipelinq template, which the e2e stack does not install; LetterControllerTest and letterFromTemplate.spec.js cover it
 
 #### Scenario: another client's appointment is refused
 - GIVEN an appointment of another client that is not on the chosen ticket
 - WHEN a letter is asked for with its id
 - THEN the answer is 404 and filinq is not called
-- @e2e exclude a server guard, covered by LetterControllerTest
+@e2e exclude covered by LetterControllerTest::testAnAppointmentOfAnotherClientIs404 (phpunit): an appointment of another client answers 404 for create and preview, never calls the letter renderer, and stays refused on another ticket

@@ -13,23 +13,48 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
-const http = vi.hoisted(() => ({ post: vi.fn(() => Promise.resolve({ data: { persoon: { givenNames: 'Sanne', namePrefix: 'de', surname: 'Vries' } } })) }))
+const http = vi.hoisted(() => ({
+	post: vi.fn(() =>
+		Promise.resolve({
+			data: {
+				persoon: { givenNames: 'Sanne', namePrefix: 'de', surname: 'Vries' },
+			},
+		}),
+	),
+}))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { props: ['disabled'], emits: ['click'], render() { return h('button', { disabled: this.disabled, onClick: () => this.$emit('click') }, this.$slots.default?.()) } },
+	NcButton: {
+		props: ['disabled'],
+		emits: ['click'],
+		render() {
+			return h(
+				'button',
+				{ disabled: this.disabled, onClick: () => this.$emit('click') },
+				this.$slots.default?.(),
+			)
+		},
+	},
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDialog: { render() { return h('div', [this.$slots.default?.(), this.$slots.actions?.()]) } },
+	CnDialog: {
+		render() {
+			return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	},
 }))
 
-const { default: Dialog } = await import('../../src/dialogs/BrpClientCheckDialog.vue')
+const { default: Dialog } =
+	await import('../../src/dialogs/BrpClientCheckDialog.vue')
 
 describe('BrpClientCheckDialog', () => {
 	it('looks the caller up for the client it verifies, with what was checked', async () => {
 		const w = mount(Dialog, { props: { clientId: 'client-sanne' } })
-		expect(w.find('[data-testid="brp-check-lookup"]').attributes('disabled')).toBeDefined()
+		expect(
+			w.find('[data-testid="brp-check-lookup"]').attributes('disabled'),
+		).toBeDefined()
 		await w.find('[data-testid="brp-check-bsn"]').setValue('999994001')
 		await w.find('[data-testid="brp-check-lookup"]').trigger('click')
 		await flushPromises()
@@ -40,6 +65,8 @@ describe('BrpClientCheckDialog', () => {
 			verifiedClient: 'client-sanne',
 			identityCheck: 'Date of birth and address asked',
 		})
-		expect(w.find('[data-testid="brp-check-found"]').text()).toContain('Sanne de Vries')
+		expect(w.find('[data-testid="brp-check-found"]').text()).toContain(
+			'Sanne de Vries',
+		)
 	})
 })

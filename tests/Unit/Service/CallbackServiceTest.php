@@ -134,6 +134,28 @@ class CallbackServiceTest extends TestCase {
 	}//end testAddAttemptHandlesMissingAttemptsKey()
 
 	/**
+	 * The task keeps the latest attempt's time and result as plain fields, for the citizen rule to watch.
+	 *
+	 * @spec openspec/changes/callback-citizen-notifications/specs/callback-management/spec.md#scenario-notify-citizen-that-callback-was-attempted
+	 *
+	 * @return void
+	 */
+	public function testAddAttemptKeepsTheLatestAttemptAsPlainFields(): void {
+		$taskData = [
+			'lastAttemptAt' => '2024-01-01T10:00:00+00:00',
+			'lastAttemptResult' => 'bereikt',
+			'attempts' => [
+				['timestamp' => '2024-01-01T10:00:00+00:00', 'result' => 'bereikt', 'notes' => ''],
+			],
+		];
+		$result = $this->service->addAttempt(taskData: $taskData, result: 'niet_bereikbaar');
+
+		$this->assertSame(expected: 'niet_bereikbaar', actual: $result['lastAttemptResult']);
+		$this->assertSame(expected: $result['attempts'][1]['timestamp'], actual: $result['lastAttemptAt']);
+		$this->assertNotSame(expected: '2024-01-01T10:00:00+00:00', actual: $result['lastAttemptAt']);
+	}//end testAddAttemptKeepsTheLatestAttemptAsPlainFields()
+
+	/**
 	 * Test threshold reached with 3 unsuccessful attempts.
 	 *
 	 * @return void
@@ -274,6 +296,33 @@ class CallbackServiceTest extends TestCase {
 		$result = $this->service->validateStatusTransition('completed', 'open');
 		$this->assertTrue($result['valid']);
 	}//end testValidateStatusTransitionReopen()
+
+	/**
+	 * Exactly five moves are allowed: open to in progress, in progress to completed
+	 * or expired, and a reopen from completed or expired; every other pair is refused.
+	 *
+	 * @return void
+	 */
+	public function testExactlyTheDocumentedTransitionsAreAllowed(): void {
+		$allowed  = [
+			'open>in_progress',
+			'in_progress>completed',
+			'in_progress>expired',
+			'completed>open',
+			'expired>open',
+		];
+		$statuses = ['open', 'in_progress', 'completed', 'expired'];
+		$accepted = [];
+		foreach ($statuses as $from) {
+			foreach ($statuses as $to) {
+				if ($this->service->validateStatusTransition($from, $to)['valid'] === true) {
+					$accepted[] = $from.'>'.$to;
+				}
+			}
+		}
+
+		$this->assertSame(expected: $allowed, actual: $accepted);
+	}//end testExactlyTheDocumentedTransitionsAreAllowed()
 
 	/**
 	 * The allowed-transition set is sourced from the Task schema's

@@ -5,15 +5,33 @@
 <template>
 	<CnDialog
 		width="form"
-		:name="decision === 'approve' ? t('pipelinq', 'Approve destruction list') : t('pipelinq', 'Reject destruction list')"
+		:name="
+			decision === 'approve'
+				? t('pipelinq', 'Approve destruction list')
+				: t('pipelinq', 'Reject destruction list')
+		"
 		size="normal"
 		@closing="$emit('close')">
 		<div class="destruction-decision">
 			<p v-if="decision === 'approve'">
-				{{ n('pipelinq', 'Approving lets OpenRegister destroy %n record on this list. Records under a legal hold are kept.', 'Approving lets OpenRegister destroy %n records on this list. Records under a legal hold are kept.', entryCount) }}
+				{{
+					n(
+						'pipelinq',
+						'Approving lets OpenRegister destroy %n record on this list. Records under a legal hold are kept.',
+						'Approving lets OpenRegister destroy %n records on this list. Records under a legal hold are kept.',
+						entryCount,
+					)
+				}}
 			</p>
 			<template v-else>
-				<p>{{ t('pipelinq', 'The records on this list are kept. OpenRegister needs a reason for the rejection.') }}</p>
+				<p>
+					{{
+						t(
+							'pipelinq',
+							'The records on this list are kept. OpenRegister needs a reason for the rejection.',
+						)
+					}}
+				</p>
 				<NcTextArea
 					v-model="reason"
 					:label="t('pipelinq', 'Reason')"
@@ -28,7 +46,11 @@
 				:variant="decision === 'approve' ? 'error' : 'primary'"
 				:disabled="!valid || busy"
 				@click="confirm">
-				{{ decision === 'approve' ? t('pipelinq', 'Approve') : t('pipelinq', 'Reject') }}
+				{{
+					decision === 'approve'
+						? t('pipelinq', 'Approve')
+						: t('pipelinq', 'Reject')
+				}}
 			</NcButton>
 		</template>
 	</CnDialog>
@@ -92,7 +114,10 @@ export default {
 			if (!this.valid) {
 				return
 			}
-			this.$emit('confirm', this.decision === 'reject' ? { reason: this.reason.trim() } : {})
+			this.$emit(
+				'confirm',
+				this.decision === 'reject' ? { reason: this.reason.trim() } : {},
+			)
 		},
 	},
 }

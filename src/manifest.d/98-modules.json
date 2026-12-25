@@ -38,6 +38,10 @@
 								"route": "Prospects"
 							},
 							{
+								"label": "Quotes",
+								"route": "Quotes"
+							},
+							{
 								"label": "Pipeline",
 								"route": "Pipeline"
 							}

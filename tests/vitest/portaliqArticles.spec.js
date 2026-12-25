@@ -19,11 +19,18 @@ vi.mock('@nextcloud/initial-state', () => ({
 		if (state.throws) {
 			throw new Error('no state')
 		}
-		return app === 'pipelinq' && key === 'dependency_statuses' ? state.value : fallback
+		return app === 'pipelinq' && key === 'dependency_statuses'
+			? state.value
+			: fallback
 	},
 }))
 
-const { fetchPortaliqArticles, oldArticleTarget, portaliqArticleUrl, portaliqEnabled } = await import('../../src/services/portaliqArticles.js')
+const {
+	fetchPortaliqArticles,
+	oldArticleTarget,
+	portaliqArticleUrl,
+	portaliqEnabled,
+} = await import('../../src/services/portaliqArticles.js')
 
 beforeEach(() => {
 	state.value = {}
@@ -33,15 +40,24 @@ beforeEach(() => {
 
 describe('portaliq articles', () => {
 	it('lists the articles through pipelinq and keeps the shape when portaliq answers oddly', async () => {
-		http.get.mockResolvedValueOnce({ data: { available: true, data: [{ id: 'a1' }] } })
-		expect(await fetchPortaliqArticles()).toEqual({ available: true, data: [{ id: 'a1' }] })
-		expect(http.get).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/templates/articles')
+		http.get.mockResolvedValueOnce({
+			data: { available: true, data: [{ id: 'a1' }] },
+		})
+		expect(await fetchPortaliqArticles()).toEqual({
+			available: true,
+			data: [{ id: 'a1' }],
+		})
+		expect(http.get).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/templates/articles',
+		)
 		http.get.mockResolvedValueOnce({ data: { available: 'yes', data: 'x' } })
 		expect(await fetchPortaliqArticles()).toEqual({ available: false, data: [] })
 	})
 
 	it('links an article, or the Articles page, in portaliq', () => {
-		expect(portaliqArticleUrl('a 1')).toBe('/index.php/apps/portaliq/articles/a%201')
+		expect(portaliqArticleUrl('a 1')).toBe(
+			'/index.php/apps/portaliq/articles/a%201',
+		)
 		expect(portaliqArticleUrl('')).toBe('/index.php/apps/portaliq/articles')
 		expect(portaliqArticleUrl()).toBe('/index.php/apps/portaliq/articles')
 		expect(portaliqArticleUrl(null)).toBe('/index.php/apps/portaliq/articles')
@@ -58,9 +74,15 @@ describe('portaliq articles', () => {
 	})
 
 	it('sends an old article address to the same article in portaliq, and stays put without it', () => {
-		expect(oldArticleTarget({ params: { id: 'a1' } }, true)).toBe('/index.php/apps/portaliq/articles/a1')
-		expect(oldArticleTarget({ params: {} }, true)).toBe('/index.php/apps/portaliq/articles')
-		expect(oldArticleTarget({ params: { id: 'new' } }, true)).toBe('/index.php/apps/portaliq/articles')
+		expect(oldArticleTarget({ params: { id: 'a1' } }, true)).toBe(
+			'/index.php/apps/portaliq/articles/a1',
+		)
+		expect(oldArticleTarget({ params: {} }, true)).toBe(
+			'/index.php/apps/portaliq/articles',
+		)
+		expect(oldArticleTarget({ params: { id: 'new' } }, true)).toBe(
+			'/index.php/apps/portaliq/articles',
+		)
 		expect(oldArticleTarget({ params: { id: 'a1' } }, false)).toBeNull()
 	})
 })

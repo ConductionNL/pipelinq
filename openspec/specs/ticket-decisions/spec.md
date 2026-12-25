@@ -29,6 +29,7 @@ The two routes show above the list at all times, with or without a decision. The
 - THEN the tab names the two routes and has no second Convert to case
 
 #### Scenario: decidiq is not installed
+@e2e exclude covered by tests/vitest/ticketDecisionsTab.spec.js 'hides the tab without decidiq' and 'shows the decisions in one place: no cell of their own on the overview' (vitest): the TicketDetail Decisions tab is visibleWhen appInstalled decidiq, and the decisions widgets sit only in that tab, so without decidiq neither the tab nor a decisions widget shows
 - GIVEN an instance without decidiq
 - WHEN a ticket opens
 - THEN there is no Decisions tab and no decisions widget
@@ -43,6 +44,7 @@ When a ticket has a linked case (`caseReference`), the Decisions tab SHALL also 
 - THEN the decision shows under the case title with a link to decidiq
 
 #### Scenario: No installed app keeps cases
+@e2e exclude covered by DashboardControllerTest::testPageNamesNoCaseTargetWithoutACaseApp (phpunit) and ticketDecisionsTab.spec.js (vitest) 'adds neither key with no case app', 'mounts the same leaf for the linked case, by the ticket's caseReference' and 'mounts decidiq's leaf for the ticket itself, with no other host named and no collapse': without a case app the page gets no case target, so caseRegister and caseSchema stay out of the page config and the case leaf's @config tokens stay unresolved (the host then mounts nothing, nextcloud-vue CnDetailWidgetHost.widgetPropTokens.spec.js), while the ticket's own decisions leaf is still mounted.
 - GIVEN a ticket with a `caseReference` on an instance where no installed app implements the case kind
 - WHEN the handler opens the Decisions tab
 - THEN the tab shows the ticket's own decisions and no list for a case

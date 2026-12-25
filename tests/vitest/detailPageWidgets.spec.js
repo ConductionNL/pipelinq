@@ -88,9 +88,16 @@ describe('contact detail', () => {
 
 	it('shows channels and relationships in Overview and as tabs, not as side cards', () => {
 		const sections = widget(contact, 'contact-overview').content.sections
-		expect(sections.map((s) => s.widget?.type).filter(Boolean)).toEqual(['ContactRelationshipsWidget', 'ContactChannelsWidget'])
-		const tabIds = widget(contact, 'contact-panels').content.tabs.map((t) => t.widgetId)
-		expect(tabIds).toEqual(expect.arrayContaining(['contact-channels', 'contact-relationships']))
+		expect(sections.map((s) => s.widget?.type).filter(Boolean)).toEqual([
+			'ContactRelationshipsWidget',
+			'ContactChannelsWidget',
+		])
+		const tabIds = widget(contact, 'contact-panels').content.tabs.map(
+			(t) => t.widgetId,
+		)
+		expect(tabIds).toEqual(
+			expect.arrayContaining(['contact-channels', 'contact-relationships']),
+		)
 		expect(contact.config.sideColumn).not.toContain('contact-channels')
 	})
 })
@@ -112,6 +119,8 @@ describe('lead detail', () => {
 			'side-assignment',
 			'side-suggested',
 			'side-win-chance',
+			// The forecast category selector and its history (REQ-FRC-001-02..04).
+			'side-forecast',
 			'side-next-step',
 			'side-related',
 		])
@@ -127,7 +136,11 @@ describe('lead detail', () => {
 	})
 
 	it('puts logging a contact and closing as won or lost in the header (board PqLead)', () => {
-		expect(lead.config.quickActions).toEqual(['log-contact', 'close-won', 'close-lost'])
+		expect(lead.config.quickActions).toEqual([
+			'log-contact',
+			'close-won',
+			'close-lost',
+		])
 		expect(lead.actionsComponent).toBeUndefined()
 		const won = lead.config.headerActions.find((a) => a.id === 'close-won')
 		expect(won.payload).toEqual({ action: 'win' })

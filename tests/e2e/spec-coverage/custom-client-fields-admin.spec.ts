@@ -58,11 +58,23 @@ function idOf(row: any): string {
  * register's own schema ids and its slug.
  */
 async function clientSchemaProperties(page: Page): Promise<Record<string, any>> {
-	const registers = await api(page, 'GET', '/index.php/apps/openregister/api/registers?_limit=1000')
-	const register = (registers.json?.results ?? []).find((r: any) => r.slug === 'pipelinq')
+	const registers = await api(
+		page,
+		'GET',
+		'/index.php/apps/openregister/api/registers?_limit=1000',
+	)
+	const register = (registers.json?.results ?? []).find(
+		(r: any) => r.slug === 'pipelinq',
+	)
 	const ids = (register?.schemas ?? []).map((s: any) => String(s?.id ?? s))
-	const schemas = await api(page, 'GET', '/index.php/apps/openregister/api/schemas?_limit=1000')
-	const schema = (schemas.json?.results ?? []).find((s: any) => s.slug === 'client' && ids.includes(String(s.id)))
+	const schemas = await api(
+		page,
+		'GET',
+		'/index.php/apps/openregister/api/schemas?_limit=1000',
+	)
+	const schema = (schemas.json?.results ?? []).find(
+		(s: any) => s.slug === 'client' && ids.includes(String(s.id)),
+	)
 	return schema?.properties ?? {}
 }
 
@@ -83,15 +95,25 @@ test.afterAll(async ({ browser }) => {
 })
 
 // @e2e client-management::admin-adds-a-text-field
-test('a text field lands in the client schema and on the admin page', async ({ page }) => {
+test('a text field lands in the client schema and on the admin page', async ({
+	page,
+}) => {
 	await gotoAppRoute(page, '/')
 	const label = `Contractnummer ${stamp}`
-	const made = await api(page, 'POST', FIELDS, { label, type: 'text', maxLength: 50 })
+	const made = await api(page, 'POST', FIELDS, {
+		label,
+		type: 'text',
+		maxLength: 50,
+	})
 	expect(made.status, made.text).toBe(201)
 	keys.push(made.json.key)
 
 	const properties = await clientSchemaProperties(page)
-	expect(properties[made.json.key]).toMatchObject({ type: 'string', title: label, maxLength: 50 })
+	expect(properties[made.json.key]).toMatchObject({
+		type: 'string',
+		title: label,
+		maxLength: 50,
+	})
 
 	await page.goto('/settings/admin/pipelinq')
 	const section = page.locator('.client-fields')
@@ -102,7 +124,11 @@ test('a text field lands in the client schema and on the admin page', async ({ p
 // @e2e client-management::admin-adds-a-choice
 test('a choice is facetable', async ({ page }) => {
 	await gotoAppRoute(page, '/')
-	const made = await api(page, 'POST', FIELDS, { label: `Accountniveau ${stamp}`, type: 'choice', options: 'Brons, Zilver, Goud, Platina' })
+	const made = await api(page, 'POST', FIELDS, {
+		label: `Accountniveau ${stamp}`,
+		type: 'choice',
+		options: 'Brons, Zilver, Goud, Platina',
+	})
 	expect(made.status, made.text).toBe(201)
 	keys.push(made.json.key)
 	expect(made.json.options).toEqual(['Brons', 'Zilver', 'Goud', 'Platina'])
@@ -111,7 +137,9 @@ test('a choice is facetable', async ({ page }) => {
 	// card, or Edit and Delete end up under the card next to it.
 	await page.goto('/settings/admin/pipelinq')
 	const section = page.locator('.client-fields')
-	await expect(section.locator('tbody tr', { hasText: `Accountniveau ${stamp}` })).toBeVisible({ timeout: 20000 })
+	await expect(
+		section.locator('tbody tr', { hasText: `Accountniveau ${stamp}` }),
+	).toBeVisible({ timeout: 20000 })
 	const overflow = await section.evaluate((el) => el.scrollWidth - el.clientWidth)
 	expect(overflow).toBeLessThanOrEqual(1)
 })
@@ -121,7 +149,9 @@ test('a key the client schema already uses is refused', async ({ page }) => {
 	await gotoAppRoute(page, '/')
 	const res = await api(page, 'POST', FIELDS, { label: 'Email', type: 'text' })
 	expect(res.status, res.text).toBe(409)
-	expect(res.json?.error).toBe('The client schema already has a field with this name.')
+	expect(res.json?.error).toBe(
+		'The client schema already has a field with this name.',
+	)
 })
 
 // @e2e client-management::delete-a-field-with-values
@@ -136,7 +166,12 @@ test('deleting names how many clients lose their value', async ({ page }) => {
 
 	for (let i = 0; i < 2; i++) {
 		// Clients carry their Contacts card uid, which the schema requires.
-		const client = await api(page, 'POST', `${OR}/client`, { name: `Custom field client ${stamp} ${i}`, type: 'organization', contactsUid: `e2e-ccf-${stamp}-${i}`, [key]: `L-${i}` })
+		const client = await api(page, 'POST', `${OR}/client`, {
+			name: `Custom field client ${stamp} ${i}`,
+			type: 'organization',
+			contactsUid: `e2e-ccf-${stamp}-${i}`,
+			[key]: `L-${i}`,
+		})
 		expect(client.status, client.text).toBeLessThan(300)
 		clients.push(idOf(client.json))
 	}
@@ -148,7 +183,9 @@ test('deleting names how many clients lose their value', async ({ page }) => {
 	const row = page.locator('.client-fields tbody tr', { hasText: label })
 	await expect(row).toBeVisible({ timeout: 20000 })
 	await row.getByRole('button', { name: /Delete|Verwijderen/ }).click()
-	await expect(page.locator('.client-fields__confirm')).toContainText(/2 (clients have a value|klanten hebben hier een waarde)/)
+	await expect(page.locator('.client-fields__confirm')).toContainText(
+		/2 (clients have a value|klanten hebben hier een waarde)/,
+	)
 	await page.getByTestId('client-field-confirm-delete').click()
 	await expect(row).toHaveCount(0)
 })

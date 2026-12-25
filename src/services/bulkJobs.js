@@ -36,9 +36,10 @@ const OBJECTS_BASE = '/apps/openregister/api/objects'
  * @spec openspec/changes/clients-bulk-edit-and-undo/specs/client-bulk-changes/spec.md#requirement-clients-and-contacts-can-be-changed-in-bulk-req-cbe-001
  */
 export function writablePropertiesOf(schema) {
-	const properties = (schema && typeof schema.properties === 'object' && schema.properties !== null)
-		? schema.properties
-		: {}
+	const properties =
+		schema && typeof schema.properties === 'object' && schema.properties !== null
+			? schema.properties
+			: {}
 	const excluded = new Set(['id', 'uuid', 'contactsUid'])
 
 	return Object.entries(properties)
@@ -46,16 +47,23 @@ export function writablePropertiesOf(schema) {
 			if (excluded.has(name)) return false
 			const d = definition || {}
 			if (d.readOnly === true || d.readonly === true) return false
-			if (d.computed === true || typeof d.calculation === 'string') return false
+			if (d.computed === true || typeof d.calculation === 'string')
+				return false
 			if (d.writeOnly === true) return false
 			return true
 		})
 		.map(([name, definition]) => ({
 			id: name,
-			label: (definition && typeof definition.title === 'string' && definition.title !== '')
-				? definition.title
-				: name,
-			type: (definition && typeof definition.type === 'string') ? definition.type : 'string',
+			label:
+				definition
+				&& typeof definition.title === 'string'
+				&& definition.title !== ''
+					? definition.title
+					: name,
+			type:
+				definition && typeof definition.type === 'string'
+					? definition.type
+					: 'string',
 		}))
 		.sort((a, b) => a.label.localeCompare(b.label))
 }
@@ -69,9 +77,15 @@ export function writablePropertiesOf(schema) {
  * @spec openspec/changes/clients-bulk-edit-and-undo/specs/client-bulk-changes/spec.md#requirement-clients-and-contacts-can-be-changed-in-bulk-req-cbe-001
  */
 export function changeSummary(job) {
-	const counts = (job && job.processed && typeof job.processed.counts === 'object' && job.processed.counts !== null)
-		? job.processed.counts
-		: ((job && typeof job.counts === 'object' && job.counts !== null) ? job.counts : {})
+	const counts =
+		job
+		&& job.processed
+		&& typeof job.processed.counts === 'object'
+		&& job.processed.counts !== null
+			? job.processed.counts
+			: job && typeof job.counts === 'object' && job.counts !== null
+				? job.counts
+				: {}
 	const toInt = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0)
 
 	return {
@@ -114,6 +128,11 @@ export function isReversible(job, now = new Date()) {
 }
 
 /**
+ * Where an answer carries its refusal, most specific first.
+ */
+const REASON_KEYS = ['reason', 'error', 'message']
+
+/**
  * The refusal reason OpenRegister answered, from a caught axios error, or a
  * generic fallback. A refused bulk job answers `reason`; a malformed request
  * answers `error`.
@@ -124,13 +143,14 @@ export function isReversible(job, now = new Date()) {
  * @spec openspec/changes/clients-bulk-edit-and-undo/specs/client-bulk-changes/spec.md#requirement-clients-and-contacts-can-be-changed-in-bulk-req-cbe-001
  */
 export function refusalReason(error, fallback) {
-	const data = error && error.response ? error.response.data : null
-	if (data && typeof data === 'object') {
-		if (typeof data.reason === 'string' && data.reason !== '') return data.reason
-		if (typeof data.error === 'string' && data.error !== '') return data.error
-		if (typeof data.message === 'string' && data.message !== '') return data.message
+	const data = error?.response?.data
+	if (!data || typeof data !== 'object') {
+		return fallback
 	}
-	return fallback
+	const key = REASON_KEYS.find(
+		(name) => typeof data[name] === 'string' && data[name] !== '',
+	)
+	return key ? data[key] : fallback
 }
 
 /**
@@ -144,8 +164,13 @@ export function refusalReason(error, fallback) {
  * @spec openspec/changes/clients-bulk-edit-and-undo/specs/client-bulk-changes/spec.md#requirement-clients-and-contacts-can-be-changed-in-bulk-req-cbe-001
  */
 export async function resolveScope(register, schema, id) {
-	const { data } = await axios.get(generateUrl(`${OBJECTS_BASE}/${register}/${schema}/${id}`))
-	const self = (data && typeof data['@self'] === 'object' && data['@self'] !== null) ? data['@self'] : {}
+	const { data } = await axios.get(
+		generateUrl(`${OBJECTS_BASE}/${register}/${schema}/${id}`),
+	)
+	const self =
+		data && typeof data['@self'] === 'object' && data['@self'] !== null
+			? data['@self']
+			: {}
 	return {
 		register: Number(self.register),
 		schema: Number(self.schema),
@@ -256,7 +281,13 @@ export async function listJobs() {
  * @return {Promise<object>} The previewed job.
  * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-4.2
  */
-export async function createActionJob({ action, register, schema, ids, parameters = {} }) {
+export async function createActionJob({
+	action,
+	register,
+	schema,
+	ids,
+	parameters = {},
+}) {
 	const { data } = await axios.post(generateUrl(JOBS_BASE), {
 		action,
 		parameters,

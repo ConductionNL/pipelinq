@@ -12,6 +12,7 @@ A KPI card on a detail page SHALL show its title once: on the contact page
 Timeline tab SHALL NOT repeat "Timeline" as a heading.
 
 #### Scenario: A contact with open deals
+@e2e exclude covered by tests/vitest/detailPageWidgets.spec.js::shows the open deals title once (vitest): the contact page's Open deals KPI is a side card that draws the title while its stat carries no label of its own
 
 - GIVEN a contact
 - WHEN a user opens the contact page
@@ -35,6 +36,7 @@ The lead's line items table SHALL show the product's name. A line item SHALL
 be named after its product, so the Related widget lists it by that name.
 
 #### Scenario: A deal with two products
+@e2e exclude covered by tests/vitest/detailPageWidgets.spec.js::names the product of a line item instead of its uuid (vitest): the lead's line items table resolves each line's product to its name through the fkResolve column
 
 - GIVEN a lead with line items for "Adviesuur" and "Koffie zwart"
 - WHEN a user opens the lead page
@@ -72,7 +74,7 @@ ticket page. The full profile SHALL keep the follow row on those pages.
 - **THEN** the header ends in its breadcrumb line, without "Volgen"
 - **AND** the tabs start directly under the next-step card
 
-#### Scenario: Full profile keeps following
+#### Scenario: Full profile keeps following on task, Z report and social post pages
 
 - **WHEN** an administrator sets the full structure profile
 - **THEN** the task, Z report and social post pages draw the follow row as before

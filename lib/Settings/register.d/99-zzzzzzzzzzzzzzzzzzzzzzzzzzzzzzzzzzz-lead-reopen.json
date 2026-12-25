@@ -1,0 +1,29 @@
+{
+  "_note": "lead-management scenario 35 (Reopen a closed lead): a won or lost lead can be opened again. The lifecycle gains reopen (won, lost -> open); LeadStageStatusListener runs it when a closed lead is moved to an open stage, and the lead page offers it as Reopen. Named to merge after the last lead fragment so its version wins: lead 1.14.0 -> 1.15.0.",
+  "components": {
+    "schemas": {
+      "lead": {
+        "slug": "lead",
+        "version": "1.15.0",
+        "configuration": {
+          "x-openregister-lifecycle": {
+            "transitions": {
+              "reopen": {
+                "from": [
+                  "won",
+                  "lost"
+                ],
+                "to": "open",
+                "label": "Reopen",
+                "description": "Reopen a won or lost lead so it is worked again. Authorization: assignee or a member of the sales group.",
+                "authorization": [
+                  "sales"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

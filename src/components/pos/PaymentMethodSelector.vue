@@ -108,14 +108,24 @@ export default {
 		 * @spec openspec/specs/pos-payment-methods/spec.md#requirement-a-cashier-reads-the-payment-methods-of-the-active-providers
 		 */
 		selectedHint() {
-			const option = this.combinedOptions.find((o) => o.value === this.selection)
+			const option = this.combinedOptions.find(
+				(o) => o.value === this.selection,
+			)
 			if (!option || !option.type) {
 				return ''
 			}
 			if (option.type === 'terminal') {
-				return t('pipelinq', 'The customer pays at the {provider} card terminal.', { provider: option.providerLabel })
+				return t(
+					'pipelinq',
+					'The customer pays at the {provider} card terminal.',
+					{ provider: option.providerLabel },
+				)
 			}
-			return t('pipelinq', 'The customer is sent to {provider} to finish the payment.', { provider: option.providerLabel })
+			return t(
+				'pipelinq',
+				'The customer is sent to {provider} to finish the payment.',
+				{ provider: option.providerLabel },
+			)
 		},
 	},
 
