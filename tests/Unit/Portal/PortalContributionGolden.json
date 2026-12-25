@@ -765,7 +765,11 @@
                     "environment",
                     "affectedApp",
                     "topic",
-                    "appToInstall"
+                    "appToInstall",
+                    "noticedAt",
+                    "impactScope",
+                    "desiredStart",
+                    "attachmentIds"
                 ],
                 "fieldConfigs": {
                     "title": {
@@ -784,11 +788,13 @@
                         "label": "Categorie"
                     },
                     "requestType": {
-                        "label": "Soort verzoek"
+                        "label": "Soort verzoek",
+                        "widget": "choices"
                     },
                     "environment": {
                         "label": "Omgeving",
                         "help": "Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat.",
+                        "widget": "pills",
                         "optionsFrom": {
                             "app": "stackiq",
                             "collection": "clientEnvironments",
@@ -799,6 +805,7 @@
                     "affectedApp": {
                         "label": "App",
                         "help": "Bij een bug of storing: de app die het niet goed doet.",
+                        "widget": "pills",
                         "visibleWhen": {
                             "field": "requestType",
                             "op": "in",
@@ -829,6 +836,7 @@
                     "topic": {
                         "label": "Onderwerp van je vraag",
                         "help": "Bij een vraag.",
+                        "widget": "pills",
                         "visibleWhen": {
                             "field": "requestType",
                             "op": "in",
@@ -840,6 +848,7 @@
                     "appToInstall": {
                         "label": "App die je wilt laten installeren",
                         "help": "Bij een aanvraag.",
+                        "widget": "pills",
                         "visibleWhen": {
                             "field": "requestType",
                             "op": "in",
@@ -847,6 +856,50 @@
                                 "aanvraag"
                             ]
                         }
+                    },
+                    "noticedAt": {
+                        "label": "Wanneer zag je het?",
+                        "input": "datetime",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "bug",
+                                "storing"
+                            ]
+                        }
+                    },
+                    "impactScope": {
+                        "label": "Hoeveel mensen last?",
+                        "help": "Alleen ik, een paar collega's, iedereen, of N.v.t.",
+                        "widget": "pills",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "bug",
+                                "storing"
+                            ]
+                        }
+                    },
+                    "desiredStart": {
+                        "label": "Gewenste start",
+                        "help": "Bij een aanvraag: vanaf wanneer je het nodig hebt.",
+                        "input": "date",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "aanvraag"
+                            ]
+                        }
+                    },
+                    "attachmentIds": {
+                        "label": "Bijlagen",
+                        "help": "Een schermafbeelding of logbestand helpt ons het snelst. Niet verplicht.",
+                        "type": "file",
+                        "multiple": true,
+                        "maxSizeMb": 20
                     }
                 },
                 "optionsProviders": {
@@ -1042,6 +1095,27 @@
                             }
                         ]
                     },
+                    "impactScope": {
+                        "type": "static",
+                        "options": [
+                            {
+                                "value": "alleenIk",
+                                "label": "Alleen ik"
+                            },
+                            {
+                                "value": "enkelen",
+                                "label": "Een paar collega's"
+                            },
+                            {
+                                "value": "iedereen",
+                                "label": "Iedereen"
+                            },
+                            {
+                                "value": "nvt",
+                                "label": "N.v.t."
+                            }
+                        ]
+                    },
                     "category": {
                         "type": "static",
                         "options": [
@@ -1073,7 +1147,38 @@
                     }
                 },
                 "submitLabel": "Verzoek indienen",
-                "successMessage": "Je verzoek is ingediend"
+                "successMessage": "Je verzoek is ingediend",
+                "steps": [
+                    {
+                        "id": "details",
+                        "title": "Soort en details",
+                        "fields": [
+                            "requestType",
+                            "environment",
+                            "affectedApp",
+                            "topic",
+                            "appToInstall",
+                            "title",
+                            "description",
+                            "noticedAt",
+                            "impactScope",
+                            "desiredStart",
+                            "category"
+                        ]
+                    },
+                    {
+                        "id": "attachments",
+                        "title": "Bijlagen",
+                        "fields": [
+                            "attachmentIds"
+                        ]
+                    },
+                    {
+                        "id": "send",
+                        "title": "Verstuur",
+                        "review": true
+                    }
+                ]
             },
             {
                 "id": "replyToRequest",
