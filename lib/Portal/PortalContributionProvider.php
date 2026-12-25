@@ -395,7 +395,8 @@ class PortalContributionProvider {
 	 *  declaration builder over constants; there is nothing to inject.
 	 */
 	private function createRequestAction(): array {
-		return [
+		// Board conduction/PtTicketNew: attachments and the steps.
+		return PortalRequestTypes::withSteps(action: [
 			'id' => 'createRequest',
 			'type' => 'create',
 			'label' => 'Een verzoek indienen namens je organisatie',
@@ -457,7 +458,7 @@ class PortalContributionProvider {
 			],
 			'submitLabel' => 'Verzoek indienen',
 			'successMessage' => 'Je verzoek is ingediend',
-		];
+		]);
 	}//end createRequestAction()
 
 	/**
