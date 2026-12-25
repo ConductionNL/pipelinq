@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,6 +10,7 @@
  * @e2e product-catalog::empty-search-results
  * @e2e product-catalog::product-status-filter
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
