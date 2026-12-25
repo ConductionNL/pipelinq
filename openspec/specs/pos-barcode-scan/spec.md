@@ -19,152 +19,87 @@ status: done
 
 ## Purpose
 
-Define the requirements for barcode input capture and product lookup in the pipelinq POS context. This spec covers HID keyboard-wedge detection, BarcodeDetector API camera scanning, product resolution (including variant-level), and error handling. The implementation provides a composable scanning layer (`useBarcodeScanner`, `useBarcodeProductLookup`) and a unified `BarcodeScanner.vue` component.
+Define barcode input and product lookup on the pipelinq till. A keyboard-wedge scanner types into the sale page's barcode field; the server resolves the code (product or active variant) through an IDOR-safe endpoint; the page puts the product on the sale or reports that nothing was found.
 
 ## Implementation notes (as built)
 
-- The unified scanner is wired into **`src/views/products/ProductBarcodeSearch.vue`** — the design referenced `ProductList.vue`, which does not exist in this app. Scenarios written against `ProductList.vue` apply to `ProductBarcodeSearch.vue`.
-- Barcode resolution is delegated to the merged, IDOR-safe server endpoint `POST /apps/pipelinq/api/products/barcode-lookup` (`ProductCatalogService`) rather than client-side `objectStore` enumeration. The extended service returns the matched product plus a zero-based `variantIndex` (null on a top-level match); the composable maps this to `{ product, variant, variantIndex, status }`.
-- Scanned input is treated as untrusted: validated for length (≤ 64) and charset (`[A-Za-z0-9 .-]`) on both the client (`isValidBarcode`) and the server before any lookup.
+- The scan input is the barcode field of **`src/views/pos/PosTransactionForm.vue`** (`addFromBarcode`). The `useBarcodeScanner` / `useBarcodeProductLookup` composables, `BarcodeScanner.vue` (HID burst detection and `BarcodeDetector` camera mode) and `ProductBarcodeSearch.vue` described by the archived change were removed as unreachable code; `tests/vitest/posBookingsDeadCode.spec.js` asserts they stay gone. The requirements below describe the till as it ships (synced 23 Dec 2026).
+- Barcode resolution is the server-authoritative, IDOR-safe endpoint `POST /apps/pipelinq/api/products/barcode-lookup` (`ProductCatalogService`). It answers the matched product plus a zero-based `variantIndex` (null on a top-level match).
+- Scanned input is treated as untrusted: trimmed and validated for length (≤ 64) and charset (`[A-Za-z0-9 .-]`) on the server before any lookup.
 
 ---
 
 ## Requirements
 
-### Requirement: REQ-PBS-001: HID keyboard-wedge barcode input
+### Requirement: REQ-PBS-001: A keyboard-wedge scan is read by the till's barcode field
 
-The `useBarcodeScanner` composable MUST detect input from USB/Bluetooth HID keyboard-wedge barcode scanners and emit a `scan` event distinct from ordinary keyboard typing.
+The sale page (`src/views/pos/PosTransactionForm.vue`) MUST hold a labelled "Scan or type a barcode" field inside its own form, focused when the page opens, so a USB/Bluetooth keyboard-wedge scanner types the code into it and its trailing Enter submits the form. Submitting looks the code up (`addFromBarcode`); an empty field adds an empty line instead. There is no separate scan detector: the `useBarcodeScanner` composable (rapid-burst timing, minimum length, buffer reset) and `BarcodeScanner.vue` were removed as unreachable code (asserted by `tests/vitest/posBookingsDeadCode.spec.js`), so ordinary typing in other fields is never intercepted.
 
 #### Scenario: HID scan is detected
+@e2e exclude covered by posSaleBoardLook.spec.js::the new sale (PqPointOfSale) adds the product a barcode finds, and one more of it on a second scan (vitest): the scanned code 8712345000124 submitted from the barcode field is posted to /apps/pipelinq/api/products/barcode-lookup as { barcode: '8712345000124' } and the product it finds lands on the sale.
 
-- GIVEN `useBarcodeScanner` is mounted on a page
-- WHEN a barcode scanner emits 13 characters in under 650 ms followed by Enter (keyCode 13)
-- THEN `useBarcodeScanner` MUST emit `scan("8710919041022")`
-- AND the keydown events MUST NOT propagate to other input fields as text
+- GIVEN the sale page is open with its barcode field focused
+- WHEN a scanner types "8712345000124" into the field and sends Enter
+- THEN the till MUST post `{ barcode: "8712345000124" }` to `POST /apps/pipelinq/api/products/barcode-lookup`
+- AND the product it finds MUST be put on the sale
 
-#### Scenario: Slow typing is NOT treated as a scan
+#### Scenario: An empty submit adds an empty line
+@e2e exclude covered by posTransactionFormCart.spec.js::PosTransactionForm barcode adds an empty line, open for editing, when no barcode was typed (vitest): a blank field posts nothing and adds one empty line, open for editing.
 
-- GIVEN `useBarcodeScanner` is mounted on a page
-- WHEN a user types 8 characters with average inter-key delay > 100 ms
-- THEN `useBarcodeScanner` MUST NOT emit a `scan` event
-- AND the keystrokes MUST behave normally for other components
-
-#### Scenario: Short input rejected as non-barcode
-
-- GIVEN `useBarcodeScanner` is mounted
-- WHEN the rapid-burst sequence contains fewer than 4 characters before Enter
-- THEN NO `scan` event MUST be emitted (minimum barcode length guard)
-
-#### Scenario: Buffer cleared on inactivity
-
-- GIVEN a partial barcode sequence has been typed at scan speed (< 50 ms intervals)
-- WHEN no further keystrokes arrive for 200 ms
-- THEN the internal buffer MUST be cleared
-- AND a subsequent new sequence starts fresh
-
-#### Scenario: Composable cleaned up on unmount
-@e2e exclude in-process event listener: fires inside a PHP request with no screen of its own
-
-- GIVEN `useBarcodeScanner` is used in a component that is subsequently unmounted
-- THEN the global `keydown` event listener MUST be removed
-- AND no `scan` events MUST fire after unmount
+- GIVEN the barcode field holds only spaces
+- WHEN its form is submitted
+- THEN no lookup request MUST be sent
+- AND one empty line (quantity 1, VAT 21) MUST be added, open for editing
 
 ---
 
-### Requirement: REQ-PBS-002: Camera-based barcode scanning with BarcodeDetector API
+### Requirement: REQ-PBS-002: Camera scanning is not offered
 
-When `BarcodeDetector` is available in the browser, `useBarcodeScanner` MUST support opening a camera stream and resolving barcodes using `BarcodeDetector.detect()`.
+The till MUST NOT offer a camera scan mode: the `BarcodeDetector` camera overlay was removed together with `BarcodeScanner.vue`, so no browser camera permission is ever requested. Bringing camera scanning back needs its own change.
 
-#### Scenario: Camera scan resolves EAN-13
-@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
+#### Scenario: The sale page asks for no camera
+@e2e exclude covered by posBookingsDeadCode.spec.js::unreachable POS, product and booking code src/components/products/BarcodeScanner.vue is deleted (vitest): the scanner component and src/composables/useBarcodeScanner.js, the only code that opened a camera stream, no longer exist.
 
-- GIVEN `BarcodeDetector` is available (`'BarcodeDetector' in window` is true)
-- AND the user clicks the camera button in `BarcodeScanner.vue`
-- WHEN the camera viewfinder detects a valid EAN-13 barcode "8710919041022"
-- THEN `useBarcodeScanner` MUST emit `scan("8710919041022")`
-- AND the camera stream MUST stop automatically after a successful scan
+- GIVEN the sale page
+- THEN no camera button or camera overlay MUST be rendered
+- AND the barcode field MUST be the only way to scan
 
-#### Scenario: Camera scan resolves UPC-A
-
-- GIVEN `BarcodeDetector` is available and camera is active
-- WHEN the camera detects a UPC-A barcode "012345678905"
-- THEN `useBarcodeScanner` MUST emit `scan("012345678905")`
-
-#### Scenario: Camera closes after scan
-@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
-
-- GIVEN camera mode is active
-- WHEN a barcode is detected and `scan` is emitted
-- THEN `BarcodeScanner.vue` MUST close the camera overlay automatically
-- AND the `<video>` stream MUST be stopped (`stream.getTracks().forEach(t => t.stop())`)
-
-#### Scenario: Camera closes on manual dismiss
-@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
-
-- GIVEN camera mode is active with the overlay visible
-- WHEN the user clicks the "Camera sluiten" button or presses Escape
-- THEN the camera overlay MUST close and the stream MUST be stopped
-- AND NO `scan` event MUST be emitted
-
----
-
-### Requirement: REQ-PBS-003: BarcodeDetector unavailability fallback
-
-When `BarcodeDetector` is not supported by the browser, `BarcodeScanner.vue` MUST degrade gracefully to HID-only mode without errors.
-
-#### Scenario: Camera button hidden when BarcodeDetector unavailable
-@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
-
-- GIVEN the browser does not support `BarcodeDetector` (`'BarcodeDetector' in window` is false)
-- WHEN `BarcodeScanner.vue` is rendered
-- THEN the camera icon button MUST NOT be visible in the DOM
-- AND the HID text input MUST be visible and functional
-
-#### Scenario: No JavaScript error thrown
-@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
-
-- GIVEN `BarcodeDetector` is not in `window`
-- WHEN `useBarcodeScanner` initializes
-- THEN NO TypeError or ReferenceError MUST be thrown
-- AND the composable MUST operate in HID-only mode silently
-
-#### Scenario: HID input remains fully functional in fallback mode
-
-- GIVEN camera is unavailable
-- WHEN a HID scanner emits a barcode via keyboard wedge
-- THEN `useBarcodeScanner` MUST still emit `scan(barcode)` exactly as in REQ-PBS-001
 
 ---
 
 ### Requirement: REQ-PBS-004: Product lookup by barcode
 
-The `useBarcodeProductLookup` composable MUST resolve a scanned barcode string to a `product` object. Resolution is performed by the server-authoritative, IDOR-safe `POST /apps/pipelinq/api/products/barcode-lookup` endpoint (scoped to this app's register + product schema), and the (untrusted) scanned value MUST be validated for length + charset before any request is sent.
+`POST /apps/pipelinq/api/products/barcode-lookup` (`ProductCatalogController::lookupBarcode` over `ProductCatalogService::lookupByBarcode`) MUST resolve a scanned barcode to a `product` of this app's register and product schema. The (untrusted) value is trimmed and validated for length (at most 64) and charset (`[A-Za-z0-9 .-]`) before anything is read. A hit answers 200 `{ product, variantIndex }` (`variantIndex` null on a top-level match); nothing found answers 404; an invalid value answers 422.
 
 #### Scenario: Barcode matches a product directly
+@e2e exclude covered by ProductCatalogServiceTest::testMatchProductByBarcodeTopLevel (phpunit): with Shampoo Keratine carrying barcode 8710919041022 the match is that product with variantIndex null; ProductCatalogControllerTest::testLookupBarcodeReturnsProductWithNullVariantIndexOnTopLevelMatch asserts the 200 answer { product, variantIndex: null }.
 
 - GIVEN a `product` object exists with `barcode: "8710919041022"` (Shampoo Keratine)
-- WHEN `lookupByBarcode("8710919041022")` is called
-- THEN the composable MUST return `{ product: <Shampoo Keratine>, variant: null, variantIndex: null, status: 'found' }`
+- WHEN the till posts `{ barcode: "8710919041022" }` to the barcode lookup
+- THEN the answer MUST be 200 `{ product: <Shampoo Keratine>, variantIndex: null }`
 
 #### Scenario: Lookup is exact-match for barcode strings
+@e2e exclude covered by ProductCatalogServiceBarcodeLookupTest::testOnlyTheWholeBarcodeMatches (phpunit): 8710919041022 with surrounding spaces finds the product; 871091904102 (a prefix) and 87109190410229 (one digit more) find nothing.
 
 - GIVEN a `product` exists with `barcode: "8710919041022"`
-- WHEN `lookupByBarcode("8710919041022")` is called (exact match only; EAN barcodes are numeric)
-- THEN the result MUST match that product
-  (Numeric EAN barcodes do not require case normalisation; this scenario confirms no unnecessary case transformation occurs)
+- WHEN the lookup is asked for `" 8710919041022 "`, `"871091904102"` or `"87109190410229"`
+- THEN only the first (trimmed to the whole barcode) MUST match that product
+- AND a prefix or a longer code MUST match nothing
 
 #### Scenario: No match returns not_found
+@e2e exclude covered by ProductCatalogControllerTest::testLookupBarcodeMaps404WhenNothingMatches (phpunit): barcode 0000000000000 answers 404 with no product and an error naming 0000000000000.
 
 - GIVEN no `product` exists with `barcode: "0000000000000"`
-- WHEN `lookupByBarcode("0000000000000")` is called
-- THEN the composable MUST return `{ product: null, variant: null, variantIndex: null, status: 'not_found' }`
+- WHEN the lookup is asked for `"0000000000000"`
+- THEN the answer MUST be 404 with the error "No product found for barcode 0000000000000" and no `product`
 
 #### Scenario: Malformed scan returns invalid
+@e2e exclude covered by ProductCatalogServiceBarcodeLookupTest::testMalformedBarcodeIsRefused (phpunit): abc;DROP is refused with 'The barcode is not valid.' and the product list is never read; ProductCatalogControllerTest::testLookupBarcodeMaps422ForMalformedBarcode asserts the refusal answers 422.
 
-- GIVEN a scanned string fails the length/charset guard (control characters, > 64 chars, or empty)
-- WHEN `lookupByBarcode(thatString)` is called
-- THEN the composable MUST return `{ status: 'invalid' }` WITHOUT issuing a network request
-- AND the caller MUST surface the "no product found" feedback
+- GIVEN a scanned string fails the length/charset guard (control characters, > 64 chars, or a character outside `[A-Za-z0-9 .-]`)
+- WHEN the lookup is asked for that string
+- THEN the answer MUST be 422 "The barcode is not valid." WITHOUT any product being read
+- AND the till MUST show the "No product found for barcode {barcode}" feedback
 
 #### Scenario: Ambiguous match returns ambiguous
 
@@ -180,10 +115,11 @@ The `useBarcodeProductLookup` composable MUST resolve a scanned barcode string t
 When a direct product-level barcode match fails, the lookup MUST search `product.variants[].barcode` and return the parent product, the matched variant object, and its zero-based `variantIndex`. This resolution is performed server-side by `ProductCatalogService::matchProductByBarcode`.
 
 #### Scenario: Variant barcode resolves to parent product and variant
+@e2e exclude covered by ProductCatalogServiceTest::testMatchProductByBarcodeVariantResolvesParentAndIndex (phpunit): barcode 8714100247045 resolves to Haargel Flex Hold with variantIndex 1 and matchedVariantSku HAR-GEL-002-150; ProductCatalogControllerTest::testLookupBarcodeSurfacesMatchedVariantIndex asserts the 200 answer carries that variantIndex and matchedVariantSku.
 
-- GIVEN a `product` "Haargel Flex Hold" with variant index 0 `{ sku: "HAR-GEL-002-75", barcode: "8714100247038", name: "75 ml" }`
-- WHEN `lookupByBarcode("8714100247038")` is called
-- THEN the lookup MUST return `{ product: <Haargel Flex Hold>, variant: { sku: "HAR-GEL-002-75", ... }, variantIndex: 0, status: 'found' }`
+- GIVEN a `product` "Haargel Flex Hold" with variants 75 ml (`8714100247038`), 150 ml (`{ sku: "HAR-GEL-002-150", barcode: "8714100247045" }`) and 300 ml
+- WHEN the lookup is asked for `"8714100247045"`
+- THEN the answer MUST be `{ product: <Haargel Flex Hold, matchedVariantSku: "HAR-GEL-002-150", matchedVariantIndex: 1>, variantIndex: 1 }`
 
 #### Scenario: Inactive variant is excluded from lookup
 @e2e exclude covered by ProductCatalogServiceTest::testMatchProductByBarcodeExcludesInactiveVariant (phpunit): a barcode that only an inactive variant carries matches nothing.
@@ -204,25 +140,24 @@ When a direct product-level barcode match fails, the lookup MUST search `product
 
 ---
 
-### Requirement: REQ-PBS-006: User-facing scan feedback in the barcode search view
+### Requirement: REQ-PBS-006: User-facing scan feedback on the sale page
 
-When `BarcodeScanner.vue` is integrated into `ProductBarcodeSearch.vue`, the view MUST provide clear Dutch-language feedback for all scan outcomes.
+The sale page MUST tell the cashier what a scan did: a found product goes on the sale with a "The barcode found {name} in Products." hint, anything else shows the "No product found for barcode {barcode}" error and leaves the code in the field.
 
-#### Scenario: Found product navigates to detail
+#### Scenario: Found product goes on the sale
+@e2e exclude covered by posSaleBoardLook.spec.js::the new sale (PqPointOfSale) adds the product a barcode finds, and one more of it on a second scan (vitest): City map is added as one line (product p-map, VAT 9), a second scan of 8712345000124 raises its quantity to 2, and the lines hint reads 'The barcode found City map in Products.'
 
-- GIVEN `BarcodeScanner.vue` is active in `ProductBarcodeSearch.vue`
-- WHEN `lookupByBarcode` returns `{ status: 'found', product: P }`
-- THEN navigation to the product detail (`ProductDetail`, params `{ id: P.id }`) MUST occur
-- AND when a variant matched, the `variant` query param MUST carry the matched variant SKU
-- AND no error message MUST be displayed
+- GIVEN the sale page
+- WHEN a scanned barcode finds a product P
+- THEN P MUST be added to the sale as a line, or its existing line's quantity raised by one
+- AND the hint "The barcode found {name} in Products." MUST be shown and the barcode field cleared
 
 #### Scenario: Not-found shows Dutch error
-@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
+@e2e exclude covered by posTransactionFormCart.spec.js::PosTransactionForm barcode reports an unknown barcode, keeps it in the field and adds nothing (vitest): a refused lookup for ' 8712 ' shows the error 'No product found for barcode 8712', clears the found-hint, keeps ' 8712 ' in the field and adds no line.
 
-- GIVEN a scan returns `{ status: 'not_found' }` (or `{ status: 'invalid' }`)
-- THEN the view MUST display `t('pipelinq', 'No product found for barcode {barcode}', { barcode })`
-- AND the error MUST appear in the empty-state area of the view
-- AND it MUST be dismissed automatically after 5 seconds or on the next scan
+- GIVEN a scan the lookup does not resolve (404 or 422)
+- THEN the page MUST show the error `t('pipelinq', 'No product found for barcode {barcode}', { barcode })`
+- AND the scanned code MUST stay in the barcode field and no line MUST be added
 
 #### Scenario: Ambiguous match shows Dutch error
 @e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page

@@ -128,6 +128,8 @@ A `page` watch MUST take a CSS selector and compare only the fragment it selects
 
 #### Scenario: No HTTP client is constructed anywhere in this change
 
+@e2e exclude covered by tests/Unit/Service/Competitor/ConnectorEgressTest.php::testNoServiceInThisChangeInjectsAnHttpClient (phpunit)
+
 - **WHEN** the services this change adds are enumerated
 - **THEN** none of them declares `IClientService` as a dependency
 

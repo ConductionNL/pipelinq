@@ -43,6 +43,7 @@ load once, before the first pipelinq widget the Dashboard draws is mounted.
 - **THEN** `apps/pipelinq/l10n/nl.js` is requested once, before the widget mounts, and the widget shows its Dutch texts
 
 #### Scenario: The catalogue does not load
+@e2e exclude covered by dashboardWidgetEntries.spec.js::mounts in English when the catalogue does not load (vitest): a registered pipelinq widget whose catalogue script fails to load (onerror) still mounts its component.
 
 - **GIVEN** the catalogue answers with an error
 - **WHEN** the Dashboard draws a pipelinq widget

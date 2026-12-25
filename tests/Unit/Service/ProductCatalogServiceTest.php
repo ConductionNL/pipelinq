@@ -228,6 +228,10 @@ class ProductCatalogServiceTest extends TestCase {
 
 		$this->assertSame(21.95, $result['unitPrice']);
 		$this->assertSame('variant', $result['source']);
+
+		// The other variant keeps its own price: only the overridden one changes.
+		$other = $this->service->resolveEffectivePrice($product, 1.0, 'TSH-L-WIT');
+		$this->assertSame(19.95, $other['unitPrice']);
 	}//end testResolveEffectivePriceUsesVariantOverride()
 
 	/**

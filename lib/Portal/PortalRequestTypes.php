@@ -29,7 +29,8 @@ namespace OCA\Pipelinq\Portal;
  *
  * A type is a key the ticket stores in `requestType`; which fields a type
  * asks for is the TYPE_FIELDS map. Every choice list ends with Anders and
- * N.v.t., so a client is never forced into a wrong answer.
+ * N.v.t., so a client is never forced into a wrong answer; the impact list
+ * ends with N.v.t. only, since a number of people has no other answer.
  *
  * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
  */
@@ -52,10 +53,22 @@ final class PortalRequestTypes {
 	 * @var array<string, array<int, string>>
 	 */
 	public const TYPE_FIELDS = [
-		'bug' => ['environment', 'affectedApp'],
-		'storing' => ['environment', 'affectedApp'],
+		'bug' => ['environment', 'affectedApp', 'noticedAt', 'impactScope'],
+		'storing' => ['environment', 'affectedApp', 'noticedAt', 'impactScope'],
 		'vraag' => ['environment', 'topic'],
-		'aanvraag' => ['environment', 'appToInstall'],
+		'aanvraag' => ['environment', 'appToInstall', 'desiredStart'],
+	];
+
+	/**
+	 * How many people a bug or an outage hinders, ending with N.v.t.
+	 *
+	 * @var array<string, string>
+	 */
+	public const IMPACT_SCOPES = [
+		'alleenIk' => 'Alleen ik',
+		'enkelen' => "Een paar collega's",
+		'iedereen' => 'Iedereen',
+		'nvt' => 'N.v.t.',
 	];
 
 	/**
@@ -69,6 +82,33 @@ final class PortalRequestTypes {
 		'facturatie' => 'Facturatie',
 		'contract' => 'Contract',
 		'koppeling' => 'Koppeling',
+	];
+
+	/**
+	 * The app and collection that offer a client its own environments.
+	 */
+	public const ENVIRONMENTS_APP = 'stackiq';
+
+	/**
+	 * The stackiq collection of the signed-in client's environments.
+	 */
+	public const ENVIRONMENTS_COLLECTION = 'clientEnvironments';
+
+	/**
+	 * Per field the way the portal draws its choices: the type as a radio
+	 * card group (`choices`), the per-type lists as choice pills (`pills`).
+	 * A portal that does not know a widget drops it and keeps its default
+	 * select, so declaring one is safe before the portal ships it.
+	 *
+	 * @var array<string, string>
+	 */
+	public const WIDGETS = [
+		'requestType' => 'choices',
+		'environment' => 'pills',
+		'affectedApp' => 'pills',
+		'topic' => 'pills',
+		'appToInstall' => 'pills',
+		'impactScope' => 'pills',
 	];
 
 	/**
@@ -89,8 +129,100 @@ final class PortalRequestTypes {
 	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
 	 */
 	public static function fields(): array {
-		return ['requestType', 'environment', 'affectedApp', 'topic', 'appToInstall'];
+		return [
+			'requestType',
+			'environment',
+			'affectedApp',
+			'topic',
+			'appToInstall',
+			'noticedAt',
+			'impactScope',
+			'desiredStart',
+		];
 	}//end fields()
+
+	/**
+	 * The createRequest action with the attachments field and the steps
+	 * (PortalRequestSteps). Kept here so the provider depends on one
+	 * request-form class only.
+	 *
+	 * @param array<string, mixed> $action The action without them.
+	 *
+	 * @return array<string, mixed> The action.
+	 *
+	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalRequestSteps is a stateless
+	 *  declaration builder over constants; there is nothing to inject.
+	 */
+	public static function withSteps(array $action): array {
+		$action['fields'][] = PortalRequestSteps::ATTACHMENTS;
+		$action['fieldConfigs'][PortalRequestSteps::ATTACHMENTS] = PortalRequestSteps::attachmentsConfig();
+		$action['steps'] = PortalRequestSteps::steps();
+		return $action;
+	}//end withSteps()
+
+	/**
+	 * The configs with the environment and its app taking their options from
+	 * the client's own environments.
+	 *
+	 * @param array<string, array<string, mixed>> $configs The field configs.
+	 *
+	 * @return array<string, array<string, mixed>> The configs.
+	 *
+	 * @spec openspec/changes/portal-request-options-from-environments/specs/portal-contribution/spec.md#requirement-the-environment-and-app-of-a-request-come-from-the-clients-own-environments
+	 */
+	private static function withEnvironmentOptions(array $configs): array {
+		$configs['environment']['optionsFrom'] = self::environmentOptions();
+		$configs['affectedApp']['optionsFrom'] = self::environmentAppOptions();
+		return $configs;
+	}//end withEnvironmentOptions()
+
+	/**
+	 * Where the environment choices come from: the client's own environments
+	 * in stackiq (`clientEnvironments`, scoped to the signed-in client by
+	 * portaliq), valued by object id and named by host. No escapes: the
+	 * ticket's `environment` is a uuid reference to a stackiq object, so an
+	 * unknown or unrelated environment is left empty.
+	 *
+	 * @return array<string, string> The `optionsFrom` declaration.
+	 *
+	 * @spec openspec/changes/portal-request-options-from-environments/specs/portal-contribution/spec.md#requirement-the-environment-and-app-of-a-request-come-from-the-clients-own-environments
+	 */
+	public static function environmentOptions(): array {
+		return [
+			'app' => self::ENVIRONMENTS_APP,
+			'collection' => self::ENVIRONMENTS_COLLECTION,
+			'value' => 'id',
+			'label' => 'host',
+		];
+	}//end environmentOptions()
+
+	/**
+	 * Where the app choices come from: the apps installed on the environment
+	 * the client chose, then anders and nvt. Without a readable collection
+	 * portaliq drops this and the static app list stays the fallback.
+	 *
+	 * @return array<string, mixed> The `optionsFrom` declaration.
+	 *
+	 * @spec openspec/changes/portal-request-options-from-environments/specs/portal-contribution/spec.md#requirement-the-environment-and-app-of-a-request-come-from-the-clients-own-environments
+	 */
+	public static function environmentAppOptions(): array {
+		$extra = [];
+		foreach (self::ESCAPES as $value => $label) {
+			$extra[] = ['value' => $value, 'label' => $label];
+		}
+
+		return [
+			'app' => self::ENVIRONMENTS_APP,
+			'collection' => self::ENVIRONMENTS_COLLECTION,
+			'value' => 'name',
+			'label' => 'name',
+			'list' => 'apps',
+			'dependsOn' => 'environment',
+			'extra' => $extra,
+		];
+	}//end environmentAppOptions()
 
 	/**
 	 * The form configuration of those fields. A field that only some types
@@ -101,26 +233,34 @@ final class PortalRequestTypes {
 	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
 	 */
 	public static function fieldConfigs(): array {
-		return self::withTypeConditions(configs: [
+		return self::withEnvironmentOptions(configs: self::withTypeConditions(configs: [
 			'requestType' => ['label' => 'Soort verzoek'],
 			'environment' => ['label' => 'Omgeving', 'help' => 'Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat.'],
 			'affectedApp' => ['label' => 'App', 'help' => 'Bij een bug of storing: de app die het niet goed doet.'],
 			'topic' => ['label' => 'Onderwerp van je vraag', 'help' => 'Bij een vraag.'],
 			'appToInstall' => ['label' => 'App die je wilt laten installeren', 'help' => 'Bij een aanvraag.'],
-		]);
+			'noticedAt' => ['label' => 'Wanneer zag je het?', 'input' => 'datetime'],
+			'impactScope' => ['label' => 'Hoeveel mensen last?', 'help' => "Alleen ik, een paar collega's, iedereen, of N.v.t."],
+			'desiredStart' => ['label' => 'Gewenste start', 'help' => 'Bij een aanvraag: vanaf wanneer je het nodig hebt.', 'input' => 'date'],
+		]));
 	}//end fieldConfigs()
 
 	/**
-	 * Give each field that only some types ask for a `visibleWhen` on those types.
+	 * Give each field its widget (WIDGETS), and each field that only some
+	 * types ask for a `visibleWhen` on those types.
 	 *
 	 * @param array<string, array<string, mixed>> $configs Per field its label and help.
 	 *
-	 * @return array<string, array<string, mixed>> The configs with their conditions.
+	 * @return array<string, array<string, mixed>> The configs with their widgets and conditions.
 	 *
 	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
 	 */
 	private static function withTypeConditions(array $configs): array {
 		foreach (array_keys($configs) as $field) {
+			if (isset(self::WIDGETS[$field]) === true) {
+				$configs[$field]['widget'] = self::WIDGETS[$field];
+			}
+
 			$types = self::typesAsking(field: $field);
 			if ($types !== [] && count($types) < count(self::TYPES)) {
 				$configs[$field]['visibleWhen'] = ['field' => 'requestType', 'op' => 'in', 'value' => $types];
@@ -151,7 +291,8 @@ final class PortalRequestTypes {
 	}//end typesAsking()
 
 	/**
-	 * The static choice lists of the type fields, each ending with Anders and N.v.t.
+	 * The static choice lists of the type fields, each ending with Anders and
+	 * N.v.t. (the impact list with N.v.t. only).
 	 *
 	 * @return array<string, array{type: string, options: array<int, array{value: string, label: string}>}> Per field its provider.
 	 *
@@ -168,6 +309,7 @@ final class PortalRequestTypes {
 			'affectedApp' => self::provider(labels: $apps + self::ESCAPES),
 			'topic' => self::provider(labels: self::TOPICS + self::ESCAPES),
 			'appToInstall' => self::provider(labels: $apps + self::ESCAPES),
+			'impactScope' => self::provider(labels: self::IMPACT_SCOPES),
 		];
 	}//end optionsProviders()
 

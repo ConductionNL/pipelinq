@@ -115,6 +115,97 @@ class SnapshotGenerationServiceTest extends TestCase {
 	}//end testBuildSnapshotsRollUp()
 
 	/**
+	 * A rep's snapshot names its owner, level, period and date, holds the amount per category and lists the deals it counted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-004-02
+	 */
+	public function testARepSnapshotCapturesTheDealState(): void {
+		$hierarchy = ['teams' => ['team-east' => ['john.doe']], 'divisions' => []];
+		$dealsByRep = [
+			'john.doe' => [
+				['uuid' => 'deal-a', 'forecast_category' => 'commit', 'value' => 75000],
+				['uuid' => 'deal-b', 'forecast_category' => 'best_case', 'value' => 25000],
+				['uuid' => 'deal-c', 'forecast_category' => 'pipeline', 'value' => 12000],
+			],
+		];
+
+		$snapshots = $this->service->buildSnapshots(periodId: 'Q2-2026', asOfDate: '2026-05-20', hierarchy: $hierarchy, dealsByRep: $dealsByRep);
+
+		$rep = null;
+		foreach ($snapshots as $snapshot) {
+			if ($snapshot['level'] === 'rep') {
+				$rep = $snapshot;
+			}
+		}
+
+		$this->assertNotNull(actual: $rep);
+		$this->assertSame(expected: 'john.doe', actual: $rep['owner_id']);
+		$this->assertSame(expected: 'Q2-2026', actual: $rep['period_id']);
+		$this->assertSame(expected: '2026-05-20', actual: $rep['as_of_date']);
+		$this->assertSame(expected: 75000.0, actual: $rep['commit_amount']);
+		$this->assertSame(expected: 25000.0, actual: $rep['best_case_amount']);
+		$this->assertSame(expected: 12000.0, actual: $rep['pipeline_amount']);
+		$this->assertSame(expected: ['deal-a', 'deal-b', 'deal-c'], actual: $rep['deal_snapshot_ids']);
+
+	}//end testARepSnapshotCapturesTheDealState()
+
+	/**
+	 * A rep with euro deals and a rep with pound deals roll up in the reporting currency, which each snapshot names.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-004-05
+	 */
+	public function testPoundDealsRollUpInTheReportingCurrency(): void {
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $a, string $k, string $d = ''): string => [
+				ExchangeRateService::REPORTING_CURRENCY_KEY => 'EUR',
+				ExchangeRateService::RATES_KEY => '{"GBP":1.2}',
+				ExchangeRateService::RATE_DATES_KEY => '{"GBP":"2026-05-20"}',
+			][$k] ?? $d
+		);
+		$exchange = new ExchangeRateService(appConfig: $appConfig);
+		$quota = $this->createMock(originalClassName: QuotaService::class);
+		$service = new SnapshotGenerationService(
+			appConfig: $appConfig,
+			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			rollup: new ForecastRollupService(exchangeRate: $exchange),
+			exchangeRate: $exchange,
+			period: new FiscalPeriodService(),
+			quotaService: $quota,
+			notifier: $this->createMock(originalClassName: NotificationService::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+		);
+
+		$snapshots = $service->buildSnapshots(
+			periodId: 'Q2-2026',
+			asOfDate: '2026-05-20',
+			hierarchy: ['teams' => ['team-east' => ['rep.one', 'rep.two']], 'divisions' => []],
+			dealsByRep: [
+				'rep.one' => [['forecast_category' => 'commit', 'value' => 100000, 'currency' => 'EUR']],
+				'rep.two' => [['forecast_category' => 'commit', 'value' => 50000, 'currency' => 'GBP']],
+			]
+		);
+
+		$byOwner = [];
+		foreach ($snapshots as $snapshot) {
+			$byOwner[$snapshot['owner_id']] = $snapshot;
+		}
+
+		// 50,000 GBP at 1.2 is 60,000 EUR; the team sums the converted figures.
+		$this->assertSame(expected: 60000.0, actual: $byOwner['rep.two']['commit_amount']);
+		$this->assertSame(expected: 160000.0, actual: $byOwner['team-east']['commit_amount']);
+		foreach ($snapshots as $snapshot) {
+			$this->assertSame(expected: 'EUR', actual: $snapshot['currency']);
+		}
+
+	}//end testPoundDealsRollUpInTheReportingCurrency()
+
+	/**
 	 * Every snapshot of a run with a foreign deal names the rate it used;
 	 * a run in the reporting currency only adds no rate field.
 	 *

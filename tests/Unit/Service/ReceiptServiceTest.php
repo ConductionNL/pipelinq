@@ -262,6 +262,24 @@ class ReceiptServiceTest extends TestCase {
 	}//end testRenderHtmlEscapesContent()
 
 	/**
+	 * The HTML body carries its styles inline, with no stylesheet or style block an email client would drop.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-receipt-engine/spec.md
+	 */
+	public function testRenderHtmlCarriesItsStylesInline(): void {
+		$html = $this->service->renderHtml(transaction: $this->sampleTransaction(total: 45.50, totalTax: 7.89));
+
+		$this->assertStringStartsWith(prefix: '<pre style="font-family:monospace;', string: $html);
+		$this->assertStringEndsWith(suffix: '</pre>', string: $html);
+		$this->assertStringNotContainsString(needle: '<style', haystack: $html);
+		$this->assertStringNotContainsString(needle: '<link', haystack: $html);
+		$this->assertStringContainsString(needle: 'TXN-2026-0001', haystack: $html);
+
+	}//end testRenderHtmlCarriesItsStylesInline()
+
+	/**
 	 * Build a minimal persisted transaction with one line and a 21% breakdown.
 	 *
 	 * @param float $total The grand total.
