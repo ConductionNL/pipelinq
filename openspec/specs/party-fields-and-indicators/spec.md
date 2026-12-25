@@ -68,7 +68,6 @@ passers dimpact-zac (Betrokkenen, `docs/user-manual-features.md`) and itop.
 - **WHEN** the party's indicators are resolved today
 - **THEN** it does not apply, and nobody edited it
 - e2e: `tests/e2e/party-fields-and-indicators.spec.ts`
-@e2e exclude covered by PartyIndicatorServiceTest::testALiftedIndicatorStopsApplyingOnItsOwnDate (phpunit): applies on its last day and is gone the day after without an edit (mutation-checked on the validUntil compare)
 
 #### Scenario: A new concern needs no schema change
 - **GIVEN** an organisation that needs "bewindvoering"
@@ -116,7 +115,6 @@ address protection, which is why the sweep marks the candidate a matrix hole.
 - **GIVEN** a party carrying an indicator asserting `blocksOutbound`
 - **WHEN** a consuming app asks whether it may send to that party
 - **THEN** the answer is blocked, and it names the indicator and its label
-@e2e exclude covered by PartyIndicatorServiceTest::testASendToADeceasedPartyIsBlockedWithAReason (phpunit): a party with an applying overleden indicator that blocks outbound answers blocked, naming the code, the label Overleden and the severity (mutation-checked on the blocked flag and on the send-to-effect mapping)
 - e2e: `tests/e2e/party-fields-and-indicators.spec.ts`
 
 #### Scenario: Publication is answered separately from sending
@@ -157,7 +155,6 @@ carrying parent, path and cycle and depth guards, and `HasObjectManagerAttribute
 - **WHEN** A is given B as its parent
 - **THEN** the write is refused
 - e2e: `tests/e2e/party-fields-and-indicators.spec.ts`
-@e2e exclude covered by PartyOrganisationTreeServiceTest::testACycleIsRefusedOnTheWrite (phpunit): giving the root its own child as parent answers 409 naming the cycle and writes nothing (mutation-checked on the cycle guard)
 
 #### Scenario: Moving a node moves its subtree
 @e2e exclude covered by PartyOrganisationTreeServiceTest::testMovingANodeMovesItsSubtree (phpunit): setParent writes the node and its descendant in one move (moved 2) with the new paths /other/child and /other/child/grandchild

@@ -79,6 +79,7 @@ Users MUST be able to search and import contacts from their Nextcloud addressboo
 - AND the client type MUST be "person" (or "organization" if ORG is present but FN matches ORG)
 
 #### Scenario: Import already-linked contact is blocked
+@e2e exclude covered by tests/vitest/contactImportDialogFlow.spec.js 'searches 300 ms after typing, encoded, and lists the cards with their meta line' (vitest): of three search results the already linked one reads 'Already linked' and has no import toggle, so only the other two can be selected.
 - WHEN the user attempts to import a contact that already has a matching `contactsUid` in Pipelinq
 - THEN the system MUST show "Already linked" and prevent duplicate import
 
@@ -87,13 +88,16 @@ Users MUST be able to search and import contacts from their Nextcloud addressboo
 Client and contact detail views MUST show whether the entity is linked to a Nextcloud contact.
 
 #### Scenario: Linked entity shows sync badge
+@e2e exclude covered by tests/vitest/contactsSyncCard.spec.js "names the address book and today's change when the card exists" (vitest): a record with a contactsUid shows the 'Synced with Contacts' pill and a line naming its address book and last change.
 - WHEN viewing a client or contact that has a `contactsUid`
 - THEN a "Synced with Contacts" indicator MUST be displayed
 - AND the indicator SHOULD show the linked contact name from Nextcloud
 
 #### Scenario: Unlinked entity shows no badge
+@e2e exclude covered by tests/vitest/contactsSyncCard.spec.js 'says so when there is no card, without asking the server' (vitest): a record without contactsUid reads 'Not in Contacts' and the card status endpoint is never called.
 - WHEN viewing a client or contact without a `contactsUid`
-- THEN no sync indicator MUST be shown
+- THEN the "Synced with Contacts" indicator MUST NOT be shown
+- AND the card MUST say "Not in Contacts" without asking the server for a card status
 
 ### Requirement: Contact sync UI — documented operations
 
@@ -116,6 +120,7 @@ Operations for contact synchronisation screens MUST read their inputs from the r
 **Feature tier**: V1
 
 #### Scenario: Results reflect live state
+@e2e exclude covered by tests/vitest/contactsSyncCard.spec.js 'follows the record: a cleared contactsUid reads Not in Contacts again' and "names the address book and today's change when the card exists" (vitest): the card reads its status from the record's contactsUid at call time (address book and last change from the server's answer) and turns from Synced with Contacts to Not in Contacts when the record's contactsUid is cleared.
 
 - GIVEN CRM data backing contact synchronisation screens
 - WHEN a documented operation runs
@@ -131,6 +136,7 @@ Operations for contact synchronisation screens MUST tolerate missing, empty, or 
 **Feature tier**: V1
 
 #### Scenario: Missing input does not crash the flow
+@e2e exclude covered by tests/vitest/contactsSyncCard.spec.js 'reads Not in Contacts when the status read fails, without throwing' and 'says so when there is no card, without asking the server' (vitest): a failing status read falls back to Not in Contacts with the update button still there, and a record without contactsUid reads Not in Contacts without a request; without the fallback the read rejects unhandled and the run fails.
 
 - GIVEN an operation for contact synchronisation screens is called with absent or invalid input
 - WHEN it executes
@@ -142,12 +148,13 @@ Operations for contact synchronisation screens MUST tolerate missing, empty, or 
 The write-back sync MUST map all available Pipelinq fields to their RFC 6350 vCard equivalents so that Nextcloud Contacts shows rich, complete contact cards.
 
 #### Scenario: Client person fields map to vCard properties
+@e2e exclude covered by ContactsSyncScenarioTest::testPersonClientFieldsMapToVcardPropertiesAndEmptyOnesAreOmitted (phpunit): a person client yields FN, EMAIL, TEL, URL, ADR and NOTE and no ORG, and empty or null fields are left out.
 - GIVEN a Pipelinq client of type "person"
 - WHEN the client is synced to Nextcloud Contacts
 - THEN the vCard MUST contain the following mapped properties:
   - `name` -> `FN` (formatted name)
-  - `email` -> `EMAIL` (with TYPE=WORK if available)
-  - `phone` -> `TEL` (with TYPE=WORK if available)
+  - `email` -> `EMAIL` (typed per entry when the client carries an `emails` list)
+  - `phone` -> `TEL` (typed per entry when the client carries a `phones` list)
   - `website` -> `URL`
   - `address` -> `ADR` (structured address per RFC 6350 section 6.3.1)
   - `notes` -> `NOTE`
@@ -247,9 +254,10 @@ The system MUST handle deletion of contacts on either side without causing data 
 The system MUST use a predictable address book for sync operations and support configurable address book targeting.
 
 #### Scenario: Default address book is used for write-back
+@e2e exclude covered by ContactVcardWriterServiceCoverageTest::testANewCardGoesIntoTheFirstWritableAddressBook (phpunit): of a read-only book, the system book and two writable books, only the first writable one receives the card.
 - GIVEN the user has multiple Nextcloud address books
 - WHEN a write-back sync creates a new vCard
-- THEN the system MUST use the first addressbook returned by `IContactsManager::getUserAddressBooks()`
+- THEN the system MUST use the first addressbook returned by `IContactsManager::getUserAddressBooks()` that the user can write to and that is not the system addressbook
 - AND this is typically the user's default "Contacts" addressbook
 
 #### Scenario: Search spans all user address books
@@ -294,6 +302,7 @@ The system SHALL support syncing profile photos between Pipelinq and Nextcloud C
 - AND the Pipelinq UI MAY display the Nextcloud contact avatar using the Contacts API avatar endpoint
 
 #### Scenario: Write-back does not overwrite photos
+@e2e exclude covered by ContactVcardWriterServiceUpdateTest::testWriteBackKeepsTheCardsPhoto (phpunit): a person client's built properties carry no PHOTO, and the write-back updates FN on the linked card uid-5 while its existing PHOTO stays as it was.
 - GIVEN a Nextcloud contact has a PHOTO property set (either uploaded or from an external source)
 - WHEN Pipelinq triggers a write-back sync
 - THEN the system MUST NOT remove or overwrite the existing PHOTO property

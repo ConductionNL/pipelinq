@@ -18,10 +18,8 @@ and nothing writes one, so the figure cannot be drawn from `slaStatus` either.
 - The value holds no actor and no message text, so it can be projected to the
   client collection later without widening what leaves the server.
 
-- The SLA policy's open `firstResponse` target is marked met at `firstResponseAt` when the
-  answer came before its due moment (task 2.2, added to this change).
-
 ## Not in this change
 
 - Projecting `firstResponseAt` on `clientRequests` and the portal's month
   figure (portaliq blockNotes counts) follow in their own changes.
+- Marking the SLA policy's `firstResponse` target met from the same moment.

@@ -5,4 +5,4 @@
 - [x] 1.3 The client `createRequest` action whitelists the fields and offers the lists.
 - [x] 1.4 PHPUnit for the action declaration.
 - [x] 2.1 portaliq: an action field condition so the form shows only the chosen type's fields (portaliq#4975), declared here as `visibleWhen` per type field.
-- [ ] 2.2 Environment and app lists from the client's stackiq environments.
+- [x] 2.2 Environment and app lists from the client's stackiq environments (change portal-request-options-from-environments).

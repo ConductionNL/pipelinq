@@ -84,7 +84,6 @@ The public survey endpoint MUST accept per-invitation tokens: render the survey 
 - GIVEN an invitation with `status = responded`
 - WHEN its token is used again
 - THEN the submission MUST be rejected and no second `surveyResponse` MUST be created
-@e2e exclude covered by SurveyResponseServiceTest::testSubmittingCreatesAResponseAndSpendsTheToken (phpunit): after one accepted submit the same token answers 410 closed and nothing more is written (mutation-checked on the responded stamp); the browser check named below still exists
 - e2e: `tests/e2e/customer-satisfaction.spec.ts`
 
 #### Scenario: Expired token

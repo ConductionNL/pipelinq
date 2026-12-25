@@ -7477,7 +7477,7 @@ OC.L10N.register(
         "Mail Not Sent Reason": "Reden mail niet verzonden",
         "When integriq last refused a confirmation or reminder mail for this booking (opt-out-before-send).": "Wanneer integriq voor het laatst een bevestigings- of herinneringsmail voor deze afspraak weigerde (opt-out vóór verzending).",
         "Why integriq refused it, for example opted-out or authority-unavailable.": "Waarom integriq de mail weigerde, bijvoorbeeld afgemeld of grondslag niet beschikbaar.",
-        "Example data fills the lists, dashboards and the client view, so you see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install. Every example record is marked [Demo], and `occ pipelinq:demo:seed --remove` takes it away again.": "Voorbeelddata vult de lijsten, dashboards en de klantweergave, zodat u de app meteen ziet werken. Elke kaart heeft een eigen knop Laden. Kies \"Geen\" op een productie-installatie. Elk voorbeeldrecord is gemarkeerd met [Demo], en `occ pipelinq:demo:seed --remove` haalt het weer weg.",
+        "Example data fills the lists, dashboards and the client view, so you see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install. Every example record is marked [Demo], and `occ pipelinq:demo:seed --remove` takes it away again.": "Voorbeelddata vult de lijsten, dashboards en de klantweergave, zodat u de app meteen ziet werken. Vink de sets aan die je wilt en klik op Laden. De aangevinkte sets laden na elkaar, elk met de voortgang op de eigen kaart. Kies \"Geen\" op een productie-installatie. Elk voorbeeldrecord is gemarkeerd met [Demo], en `occ pipelinq:demo:seed --remove` haalt het weer weg.",
         "Your organisation details. They appear on receipts and reports. Every field is optional, so leave one blank to skip it.": "De gegevens van uw organisatie. Ze staan op kassabonnen en rapporten. Elk veld is optioneel, dus laat een veld leeg om het over te slaan.",
         "Street and number": "Straat en huisnummer",
         "Postcode": "Postcode",
@@ -11608,7 +11608,14 @@ OC.L10N.register(
         "The purchase-order number (inkoopnummer) the client's procurement issued for this contract. Invoices under the contract quote it; empty when the client works without one. The client portal shows it among the contract facts (board commonground/PtInvoices).": "Het inkoopnummer dat de inkoop van de klant voor dit contract heeft afgegeven. Facturen onder het contract vermelden het; leeg als de klant zonder inkoopnummer werkt. Het klantportaal toont het bij de gegevens van het contract.",
         "Callback overdue: %1$s (deadline: %2$s)": "Terugbelverzoek te laat: %1$s (deadline: %2$s)",
         "Callback overdue: {title}": "Terugbelverzoek te laat: {title}",
-        "The card in Contacts is up to date.": "De kaart in Contacten is bijgewerkt."
+        "The card in Contacts is up to date.": "De kaart in Contacten is bijgewerkt.",
+        "Last attempt at": "Laatste poging op",
+        "Last attempt result": "Resultaat laatste poging",
+        "When the most recent callback attempt was logged.": "Wanneer de laatste terugbelpoging is vastgelegd.",
+        "The result of the most recent callback attempt, such as niet_bereikbaar.": "Het resultaat van de laatste terugbelpoging, zoals niet_bereikbaar.",
+        "The citizen hears their callback is scheduled": "De burger hoort dat het terugbellen is ingepland",
+        "The citizen hears we could not reach them": "De burger hoort dat we hem niet konden bereiken",
+        "The citizen hears their callback is done": "De burger hoort dat het terugbelverzoek is afgehandeld"
     },
     "nplurals=2; plural=(n != 1);"
 )

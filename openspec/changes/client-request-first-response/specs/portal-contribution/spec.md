@@ -30,32 +30,25 @@ customer's own message) SHALL NOT set it. It SHALL hold no actor and no message.
 
 ### Requirement: The first answer meets the SLA first-response target
 
-When a ticket under an SLA policy gets its `firstResponseAt`, its open
-`firstResponse` target SHALL be marked met at that moment (`withAt` is the
-answer, not the evaluation), provided the answer came no later than the
-target's `dueAt`. A later answer SHALL NOT meet the target; the evaluation
-reports it as it stands, breached once its window is used up. A target already
-met or breached SHALL keep its outcome, and the ticket's other targets
-(resolution, acknowledgement) SHALL NOT change because of the answer.
+When a ticket holds `firstResponseAt`, every SLA re-evaluation of the ticket SHALL mark its `firstResponse` target met at that moment (`status` met, `withAt` the moment), unless the target was already breached at that moment. The target SHALL be judged at the answer's own moment, in the target's calendar, so an answer in time counts as met however late the evaluation runs, and a late answer stays breached. No other target SHALL be marked by the answer. A ticket without a readable `firstResponseAt` SHALL leave the target open.
 
-#### Scenario: An answer within the window meets the target
-@e2e exclude covered by SlaObjectUpdatedListenerTest::testAFirstAnswerInTimeMeetsTheFirstResponseTarget (phpunit): firstResponse due 13:00, firstResponseAt 11:30, the re-evaluation stores the target met with withAt 11:30 and leaves the resolution target on-track
+#### Scenario: An answer in time meets the target
+@e2e exclude covered by SlaObjectUpdatedListenerTest::testTheFirstAnswerMeetsTheFirstResponseTargetOnlyInTime (phpunit): a PT4H 24x7 target started 08:00 and answered 09:40 reads met with withAt 09:40, evaluated weeks later; the resolution target is not met.
 
-- **GIVEN** ticket `t-1` with a `firstResponse` target due on 2 December 13:00
-- **WHEN** its `firstResponseAt` becomes 2 December 11:30
-- **THEN** the target is `met` with `withAt` 2 December 11:30
-- **AND** the resolution target is unchanged
+- **GIVEN** a request ticket whose first-response target of 4 hours started at 08:00
+- **WHEN** the organisation first answers at 09:40 and the ticket is re-evaluated later
+- **THEN** the first-response target is met at 09:40
 
-#### Scenario: A late answer meets nothing
-@e2e exclude covered by SlaObjectUpdatedListenerTest::testALateFirstAnswerMeetsNothing (phpunit): firstResponse due 13:00, firstResponseAt 14:00, the target keeps its evaluated status and no withAt
+#### Scenario: A late answer stays breached
+@e2e exclude covered by SlaObjectUpdatedListenerTest::testTheFirstAnswerMeetsTheFirstResponseTargetOnlyInTime (phpunit): the same target answered at 13:00 reads breached.
 
-- **GIVEN** ticket `t-1` with a `firstResponse` target due on 2 December 13:00
-- **WHEN** its `firstResponseAt` becomes 2 December 14:00
-- **THEN** the target is not marked met
+- **GIVEN** the same ticket answered first at 13:00
+- **WHEN** the ticket is re-evaluated
+- **THEN** the first-response target is breached, not met
 
-#### Scenario: A decided target keeps its outcome
-@e2e exclude covered by SlaObjectUpdatedListenerTest::testADecidedTargetAndAnUnansweredTicketStayAsTheyAre (phpunit): a met and a breached firstResponse target are stored unchanged after an answer, and an unanswered ticket changes no target
+#### Scenario: No answer leaves the target open
+@e2e exclude covered by SlaObjectUpdatedListenerTest::testNoFirstAnswerLeavesTheTargetOpen (phpunit): no, an empty and an unreadable firstResponseAt leave the target not met and without withAt.
 
-- **GIVEN** ticket `t-1` whose `firstResponse` target is already `met` or `breached`
-- **WHEN** the ticket is re-evaluated with a `firstResponseAt`
-- **THEN** the target keeps its status and `withAt`
+- **GIVEN** a ticket without a first answer
+- **WHEN** the ticket is re-evaluated
+- **THEN** the first-response target is not met
