@@ -116,21 +116,8 @@ class WeeklyReviewService implements WeeklyReviewServiceInterface {
 
 		// One read per collection serves both weeks and the empty-source probe.
 		$this->numbers->reset();
-		$mail = $this->numbers->mail(from: $monday, to: $sunday);
-		$social = $this->numbers->social(from: $monday, to: $sunday);
-		$search = $this->numbers->search(from: $monday, to: $sunday);
-		$watch = $this->numbers->watch(from: $monday, to: $sunday);
-
-		$highlights = array_merge(
-			$mail['highlights'],
-			$social['highlights'],
-			$search['highlights'],
-			$watch['highlights']
-		);
-		$directions = $this->directionsOf(
-			current: ['mail' => $mail, 'social' => $social, 'search' => $search, 'watch' => $watch],
-			monday: $monday
-		);
+		$numbers = $this->readSources(from: $monday, to: $sunday);
+		$highlights = $this->highlightsOf(numbers: $numbers);
 
 		return [
 			'weekStarting' => $monday,
@@ -138,14 +125,64 @@ class WeeklyReviewService implements WeeklyReviewServiceInterface {
 			'degraded' => $this->degradedSources(),
 			'summary' => $this->summaryOf(monday: $monday, sunday: $sunday, highlights: $highlights),
 			'highlights' => $highlights,
-			'highlightDirections' => $directions,
-			'suggestions' => $this->suggestionsFor(numbers: ['mail' => $mail, 'social' => $social, 'search' => $search]),
+			'highlightDirections' => $this->directionsOf(current: $numbers, monday: $monday),
+			'suggestions' => $this->suggestionsFor(
+				numbers: [
+					'mail' => $numbers['mail'],
+					'social' => $numbers['social'],
+					'search' => $numbers['search'],
+				]
+			),
 			// A competitor's headline is a better prompt than a search query,
 			// so it goes first; the queries fill the rest.
-			'topicIdeas' => array_slice(array_merge($watch['ideas'], $search['ideas']), 0, self::IDEAS),
+			'topicIdeas' => $this->topicIdeasOf(numbers: $numbers),
 			'generatedAt' => date('c', $this->time->getTime()),
 		];
 	}//end compose()
+
+	/**
+	 * Read the four sources for one week.
+	 *
+	 * @param string $from The Monday.
+	 * @param string $to   The Sunday.
+	 *
+	 * @return array<string, array<string, mixed>> The numbers per source.
+	 */
+	private function readSources(string $from, string $to): array {
+		return [
+			'mail' => $this->numbers->mail(from: $from, to: $to),
+			'social' => $this->numbers->social(from: $from, to: $to),
+			'search' => $this->numbers->search(from: $from, to: $to),
+			'watch' => $this->numbers->watch(from: $from, to: $to),
+		];
+	}//end readSources()
+
+	/**
+	 * Every source's highlights, in source order.
+	 *
+	 * @param array<string, array<string, mixed>> $numbers The numbers per source.
+	 *
+	 * @return array<int, mixed> The highlights.
+	 */
+	private function highlightsOf(array $numbers): array {
+		return array_merge(
+			$numbers['mail']['highlights'],
+			$numbers['social']['highlights'],
+			$numbers['search']['highlights'],
+			$numbers['watch']['highlights']
+		);
+	}//end highlightsOf()
+
+	/**
+	 * The topic ideas: competitor headlines first, then search queries.
+	 *
+	 * @param array<string, array<string, mixed>> $numbers The numbers per source.
+	 *
+	 * @return array<int, mixed> The ideas, capped.
+	 */
+	private function topicIdeasOf(array $numbers): array {
+		return array_slice(array_merge($numbers['watch']['ideas'], $numbers['search']['ideas']), 0, self::IDEAS);
+	}//end topicIdeasOf()
 
 	/**
 	 * Compose the review and store it, one object per week.

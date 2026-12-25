@@ -86,6 +86,7 @@ class RapportageService implements RapportageServiceInterface {
 	 */
 	public function getStageValues(?string $pipelineId = null): array {
 		$leads = $this->fetchLeads();
+		$chances = $this->stageChances(pipelines: $this->fetchLeads(schemaKey: 'pipeline_schema'));
 		$buckets = [];
 
 		foreach ($leads as $lead) {
@@ -98,17 +99,37 @@ class RapportageService implements RapportageServiceInterface {
 				continue;
 			}
 
-			if (isset($buckets[$stage]) === false) {
-				$buckets[$stage] = ['stage' => $stage, 'count' => 0, 'totalValue' => 0.0, 'weightedValue' => 0.0];
-			}
-
-			$buckets[$stage]['count']++;
-			$buckets[$stage]['totalValue'] += (float)($lead['value'] ?? 0);
-			$buckets[$stage]['weightedValue'] += $this->winChanceWeightedValue(lead: $lead);
+			$buckets[$stage] = $this->withLead(
+				bucket: ($buckets[$stage] ?? ['stage' => $stage, 'count' => 0, 'totalValue' => 0.0, 'weightedValue' => 0.0]),
+				lead: $lead,
+				chances: $chances
+			);
 		}
 
 		return array_values($buckets);
 	}//end getStageValues()
+
+	/**
+	 * A stage bucket with one more lead counted: its value and its win-chance weighted value added.
+	 *
+	 * @param array{stage: string, count: int, totalValue: float, weightedValue: float} $bucket  The stage's bucket so far.
+	 * @param array<string, mixed>                                                     $lead    The lead in that stage.
+	 * @param array<string, array<string, float>>                                      $chances The chances from stageChances().
+	 *
+	 * @return array{stage: string, count: int, totalValue: float, weightedValue: float} The bucket.
+	 *
+	 * @spec openspec/specs/commercial-dashboard/spec.md
+	 */
+	private function withLead(array $bucket, array $lead, array $chances): array {
+		$bucket['count']++;
+		$bucket['totalValue'] += (float)($lead['value'] ?? 0);
+		$bucket['weightedValue'] += $this->winChanceWeightedValue(
+			lead: $lead,
+			stageChance: $this->stageChanceOf(lead: $lead, chances: $chances)
+		);
+
+		return $bucket;
+	}//end withLead()
 
 	/**
 	 * Source performance: total / won / conversion / avg-won-value per source.
@@ -484,25 +505,10 @@ class RapportageService implements RapportageServiceInterface {
 	 * @return int|null
 	 */
 	private function extractTimestamp(array $lead, string $key): ?int {
-		$candidates = [$lead[$key] ?? null];
-
-		$self = $lead['@self'] ?? null;
-		if (is_array($self) === true) {
-			if ($key === '_dateModified') {
-				$candidates[] = $self['updated'] ?? null;
-			} elseif ($key === '_dateCreated') {
-				$candidates[] = $self['created'] ?? null;
-			}
-		}
-
-		foreach ($candidates as $candidate) {
-			if (is_string($candidate) === true && $candidate !== '') {
-				$timestamp = strtotime($candidate);
-				if ($timestamp !== false) {
-					return $timestamp;
-				}
-			} elseif (is_int($candidate) === true) {
-				return $candidate;
+		foreach ([($lead[$key] ?? null), $this->selfMirror(lead: $lead, key: $key)] as $candidate) {
+			$timestamp = $this->timestampOf(candidate: $candidate);
+			if ($timestamp !== null) {
+				return $timestamp;
 			}
 		}
 
@@ -510,14 +516,61 @@ class RapportageService implements RapportageServiceInterface {
 	}//end extractTimestamp()
 
 	/**
-	 * Fetch all lead objects via OpenRegister ObjectService. Returns an
-	 * empty list when OpenRegister is unavailable (no exception leakage).
+	 * The `@self` mirror of a modified/created key, or null.
+	 *
+	 * @param array<string, mixed> $lead The lead row.
+	 * @param string               $key  The preferred key.
+	 *
+	 * @return mixed
+	 */
+	private function selfMirror(array $lead, string $key): mixed {
+		$self = ($lead['@self'] ?? null);
+		if (is_array($self) === false) {
+			return null;
+		}
+
+		return match ($key) {
+			'_dateModified' => ($self['updated'] ?? null),
+			'_dateCreated' => ($self['created'] ?? null),
+			default => null,
+		};
+	}//end selfMirror()
+
+	/**
+	 * A unix timestamp from a date string or an int, or null.
+	 *
+	 * @param mixed $candidate The raw value.
+	 *
+	 * @return int|null
+	 */
+	private function timestampOf(mixed $candidate): int|null {
+		if (is_int($candidate) === true) {
+			return $candidate;
+		}
+
+		if (is_string($candidate) === true && $candidate !== '') {
+			$timestamp = strtotime($candidate);
+			if ($timestamp !== false) {
+				return $timestamp;
+			}
+		}
+
+		return null;
+	}//end timestampOf()
+
+	/**
+	 * Fetch all lead objects (or the objects of another schema the app
+	 * config names, such as the pipelines) via OpenRegister ObjectService.
+	 * Returns an empty list when OpenRegister is unavailable (no exception
+	 * leakage).
+	 *
+	 * @param string $schemaKey The app-config key holding the schema ID.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function fetchLeads(): array {
+	private function fetchLeads(string $schemaKey = 'lead_schema'): array {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			return [];
 		}

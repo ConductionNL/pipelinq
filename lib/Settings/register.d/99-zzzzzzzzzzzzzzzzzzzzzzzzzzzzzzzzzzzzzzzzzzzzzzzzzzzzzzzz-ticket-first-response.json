@@ -1,0 +1,20 @@
+{
+  "$comment": "client-request-first-response (board conduction/PtTickets 'Eerste antwoord'): the moment the organisation first answered the ticket in the portal conversation, written once by TicketFirstResponseListener when the first outbound portal interaction with parentTicket = this ticket is created. No actor, no message. Set by pipelinq, hidden from forms like handlerName (additive). Named to merge after the ticket-agreement fragment so its version wins: ticket 1.21.0 -> 1.22.0.",
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "version": "1.22.0",
+        "properties": {
+          "firstResponseAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "First response at",
+            "description": "When the organisation first answered this ticket in the portal conversation. Written once, never moved.",
+            "visible": false
+          }
+        }
+      }
+    }
+  }
+}

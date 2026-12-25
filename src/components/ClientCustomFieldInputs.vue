@@ -16,7 +16,9 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 				{{ field.label }}
 			</NcCheckboxRadioSwitch>
 			<template v-else>
-				<label :for="inputId(field)" class="client-custom-fields__label">{{ field.label }}</label>
+				<label :for="inputId(field)" class="client-custom-fields__label">{{
+					field.label
+				}}</label>
 				<NcSelect
 					v-if="field.kind === 'choice'"
 					:modelValue="values[field.key] || null"

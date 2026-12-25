@@ -25,10 +25,20 @@ function passthrough(name, tag = 'div') {
 	return {
 		name,
 		inheritAttrs: false,
-		props: ['name', 'eyebrow', 'label', 'modelValue', 'type', 'variant', 'disabled'],
+		props: [
+			'name',
+			'eyebrow',
+			'label',
+			'modelValue',
+			'type',
+			'variant',
+			'disabled',
+		],
 		emits: ['click', 'update:modelValue', 'closing'],
 		render() {
-			const slots = Object.entries(this.$slots).map(([key, fn]) => h('div', { 'data-slot': key }, fn?.()))
+			const slots = Object.entries(this.$slots).map(([key, fn]) =>
+				h('div', { 'data-slot': key }, fn?.()),
+			)
 			return h(tag, { 'data-stub': name }, slots)
 		},
 	}
@@ -41,13 +51,19 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextField: passthrough('NcTextField'),
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
-vi.mock('@nextcloud/l10n', () => ({ getLocale: () => 'nl', getLanguage: () => 'nl', translate: (app, text) => text }))
+vi.mock('@nextcloud/l10n', () => ({
+	getLocale: () => 'nl',
+	getLanguage: () => 'nl',
+	translate: (app, text) => text,
+}))
 const post = vi.hoisted(() => vi.fn())
 vi.mock('@nextcloud/axios', () => ({ default: { post } }))
 
-globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
+globalThis.t = (app, text, vars = {}) =>
+	String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
 
-const { default: PosPaymentDialog } = await import('../../src/dialogs/PosPaymentDialog.vue')
+const { default: PosPaymentDialog } =
+	await import('../../src/dialogs/PosPaymentDialog.vue')
 
 /**
  * Mount the dialog for a sale of € 96,41 by a customer with 340 points.
@@ -111,12 +127,21 @@ describe('the payment received dialog, gift card refusals and points', () => {
 	})
 
 	it('adds the same card once, and clears the form after adding', async () => {
-		post.mockResolvedValue({ data: { valid: true, giftCardId: 'g1', balance: '25' } })
+		post.mockResolvedValue({
+			data: { valid: true, giftCardId: 'g1', balance: '25' },
+		})
 		const wrapper = mountDialog()
 
 		await addCard(wrapper)
 		expect(wrapper.vm.giftCards).toEqual([
-			{ giftCardId: 'g1', serial: 'ZD-GC-7731', pin: '1234', balance: 25, amount: 25, expiryDate: null },
+			{
+				giftCardId: 'g1',
+				serial: 'ZD-GC-7731',
+				pin: '1234',
+				balance: 25,
+				amount: 25,
+				expiryDate: null,
+			},
 		])
 		expect(wrapper.vm.cardMode).toBe('')
 		expect(wrapper.vm.cardSerial).toBe('')
@@ -124,7 +149,9 @@ describe('the payment received dialog, gift card refusals and points', () => {
 
 		await addCard(wrapper)
 		expect(wrapper.vm.giftCards).toHaveLength(1)
-		expect(wrapper.vm.giftCardMeta({ balance: 25, amount: 10 })).toMatch(/^Balance €\s?25,00 · balance after this sale €\s?15,00$/u)
+		expect(wrapper.vm.giftCardMeta({ balance: 25, amount: 10 })).toMatch(
+			/^Balance €\s?25,00 · balance after this sale €\s?15,00$/u,
+		)
 	})
 
 	it('toggles a card form and clears its message', () => {

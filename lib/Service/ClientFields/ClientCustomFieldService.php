@@ -27,16 +27,14 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\ClientFields;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\BackgroundJob\ClientCustomFieldPurgeJob;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ClientCustomFieldServiceInterface;
-use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Override;
 use Throwable;
 
 /**
@@ -45,8 +43,6 @@ use Throwable;
  * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
-	use SerialisedToArray;
-
 	/**
 	 * The register the clients live in.
 	 *
@@ -60,13 +56,6 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 * @var string
 	 */
 	public const SCHEMA = 'client';
-
-	/**
-	 * How many clients a page reads.
-	 *
-	 * @var integer
-	 */
-	private const PAGE = 200;
 
 	/**
 	 * OpenRegister's rematerialiser: resolves the register and schema.
@@ -97,6 +86,13 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	private ClientCustomFields $rules;
 
 	/**
+	 * Finds the clients with a value in a field and empties it.
+	 *
+	 * @var ClientFieldValues
+	 */
+	private ClientFieldValues $values;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig         $appConfig The app config.
@@ -112,7 +108,8 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 		private readonly IJobList $jobList,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->rules = new ClientCustomFields();
+		$this->rules  = new ClientCustomFields();
+		$this->values = new ClientFieldValues(logger: $logger);
 	}//end __construct()
 
 	/**
@@ -122,6 +119,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
+	#[Override]
 	public function fields(): array {
 		return $this->rules->fromStored(
 			stored: $this->appConfig->getValueString(AppIdentity::APP_ID, ClientCustomFields::KEY, '')
@@ -139,6 +137,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
+	#[Override]
 	public function add(array $data): array {
 		$field = $this->checked(data: $data);
 		$schema = $this->clientSchema();
@@ -166,6 +165,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
+	#[Override]
 	public function update(string $key, array $data): array {
 		$fields = $this->fields();
 		$index = $this->indexOf(fields: $fields, key: $key);
@@ -190,9 +190,10 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
+	#[Override]
 	public function usage(string $key): int {
 		$this->indexOf(fields: $this->fields(), key: $key);
-		return count($this->carriers(objects: $this->objectService(), key: $key));
+		return count($this->values->carriers(objects: $this->objectService(), key: $key));
 	}//end usage()
 
 	/**
@@ -207,6 +208,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
+	#[Override]
 	public function remove(string $key, string $userId): array {
 		$fields = $this->fields();
 		$index = $this->indexOf(fields: $fields, key: $key);
@@ -234,6 +236,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
+	#[Override]
 	public function purge(string $key): int {
 		foreach ($this->fields() as $field) {
 			if ($field['key'] === $key) {
@@ -243,8 +246,8 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 
 		$objects = $this->objectService();
 		$cleared = 0;
-		foreach ($this->carriers(objects: $objects, key: $key) as $row) {
-			$cleared += (int) $this->clearOne(objects: $objects, row: $row, key: $key);
+		foreach ($this->values->carriers(objects: $objects, key: $key) as $row) {
+			$cleared += (int) $this->values->clearOne(objects: $objects, row: $row, key: $key);
 		}
 
 		return $cleared;
@@ -359,80 +362,4 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 			throw new ClientCustomFieldException(message: 'OpenRegister is not available.', httpStatus: 503);
 		}
 	}//end objectService()
-
-	/**
-	 * The clients with a value in a field, page by page until no new client turns up.
-	 *
-	 * @param object $objects The ObjectService.
-	 * @param string $key     The field's key.
-	 *
-	 * @return array<string, array<string, mixed>> By id.
-	 */
-	private function carriers(object $objects, string $key): array {
-		$found = [];
-		$seen = [];
-		$offset = 0;
-		do {
-			$rows = $objects->findAll(
-				config: ['limit' => self::PAGE, 'offset' => $offset, 'filters' => ['register' => self::REGISTER, 'schema' => self::SCHEMA]]
-			);
-			$fresh = 0;
-			foreach ($rows as $row) {
-				$payload = $this->toArray(value: $row);
-				$id = (string) ($payload['id'] ?? ($payload['@self']['id'] ?? ''));
-				if ($id === '' || isset($seen[$id]) === true) {
-					continue;
-				}
-
-				$seen[$id] = true;
-				$fresh++;
-				if ($this->hasValue(value: ($payload[$key] ?? null)) === true) {
-					$found[$id] = $payload;
-				}
-			}
-
-			$offset += self::PAGE;
-			$full = (count($rows) >= self::PAGE);
-		} while ($fresh > 0 && $full === true);
-
-		return $found;
-	}//end carriers()
-
-	/**
-	 * Whether a stored value counts as filled in.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool
-	 */
-	private function hasValue(mixed $value): bool {
-		return $value !== null && $value !== '' && $value !== [];
-	}//end hasValue()
-
-	/**
-	 * Empty the field on one client.
-	 *
-	 * @param object               $objects The ObjectService.
-	 * @param array<string, mixed> $row     The client.
-	 * @param string               $key     The field's key.
-	 *
-	 * @return bool Whether the client was written.
-	 */
-	private function clearOne(object $objects, array $row, string $key): bool {
-		$id = (string) ($row['id'] ?? ($row['@self']['id'] ?? ''));
-		$row[$key] = null;
-		try {
-			$objects->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA), uuid: $id)
-			);
-			return true;
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'ClientCustomFieldService: a client kept a deleted field',
-				['id' => $id, 'exception' => $e->getMessage()]
-			);
-			return false;
-		}
-	}//end clearOne()
 }//end class

@@ -36,6 +36,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\MainRegisterReaderInterface;
 use OCA\Pipelinq\Service\SettingsLoadService;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
+use OCA\Pipelinq\Util\RowsOrEmpty;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -53,6 +54,7 @@ use RuntimeException;
  */
 class MainRegisterReader implements MainRegisterReaderInterface {
 	use CastingPayloadToArray;
+	use RowsOrEmpty;
 
 	/**
 	 * Constructor.
@@ -107,28 +109,17 @@ class MainRegisterReader implements MainRegisterReaderInterface {
 
 		[$register, $schema] = $this->config(schemaKey: $schemaKey);
 
-		try {
-			// No Nextcloud user on a portal read (see save()); callers scope the
-			// rows to the resident themselves.
-			$results = $this->objectService()->findAll(
+		// No Nextcloud user on a portal read (see save()); callers scope the
+		// rows to the resident themselves.
+		return $this->rowsOrEmpty(
+			fetch: fn () => $this->objectService()->findAll(
 				config: ['filters' => array_merge(['register' => $register, 'schema' => $schema], $filters)],
 				_rbac: false,
 				_multitenancy: false
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq portal: main-register findAll failed',
-				['schemaKey' => $schemaKey, 'exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		$objects = [];
-		foreach (($results ?? []) as $result) {
-			$objects[] = $this->toArray(object: $result);
-		}
-
-		return $objects;
+			),
+			failure: 'Pipelinq portal: main-register findAll failed',
+			context: ['schemaKey' => $schemaKey]
+		);
 	}//end findAll()
 
 	/**

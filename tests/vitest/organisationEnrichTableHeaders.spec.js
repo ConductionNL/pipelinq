@@ -12,7 +12,10 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const sfc = fs.readFileSync(path.resolve(__dirname, '../../src/dialogs/OrganisationEnrichDialog.vue'), 'utf8')
+const sfc = fs.readFileSync(
+	path.resolve(__dirname, '../../src/dialogs/OrganisationEnrichDialog.vue'),
+	'utf8',
+)
 
 describe('OrganisationEnrichDialog table headers', () => {
 	it('gives every <th> a scope', () => {

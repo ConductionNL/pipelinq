@@ -1,0 +1,34 @@
+{
+    "$comment": "product-catalog-quoting, Two rates: a quote with lines at more than one VAT rate shows the VAT per rate under its totals (VAT 9%, 21% EUR 255.00, of which 9% EUR 45.00, of which 21% EUR 210.00). LineRollUp stores the breakdown, lowest rate first; a quote at one rate stores an empty list. salesQuote 1.12.0 -> 1.13.0.",
+    "components": {
+        "schemas": {
+            "salesQuote": {
+                "slug": "salesQuote",
+                "version": "1.13.0",
+                "properties": {
+                    "vatBreakdown": {
+                        "type": "array",
+                        "title": "VAT per rate",
+                        "description": "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.",
+                        "visible": false,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "rate": {
+                                    "type": "number",
+                                    "title": "VAT rate",
+                                    "description": "The VAT rate in percent that this line of the breakdown covers."
+                                },
+                                "amount": {
+                                    "type": "number",
+                                    "title": "VAT amount",
+                                    "description": "The VAT charged at this rate on the quote."
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

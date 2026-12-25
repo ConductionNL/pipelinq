@@ -33,7 +33,14 @@ beforeEach(() => {
 describe('listAssignableUserIds', () => {
 	it('reads the uids from core autocomplete through generateOcsUrl', async () => {
 		axiosMock.get.mockResolvedValue({
-			data: { ocs: { data: [{ id: 'anna', label: 'Anna' }, { id: 'bert', label: 'Bert' }] } },
+			data: {
+				ocs: {
+					data: [
+						{ id: 'anna', label: 'Anna' },
+						{ id: 'bert', label: 'Bert' },
+					],
+				},
+			},
 		})
 		await expect(listAssignableUserIds()).resolves.toEqual(['anna', 'bert'])
 		const [url, config] = axiosMock.get.mock.calls[0]
@@ -42,22 +49,33 @@ describe('listAssignableUserIds', () => {
 	})
 
 	it('asks the server once, however many cards ask', async () => {
-		axiosMock.get.mockResolvedValue({ data: { ocs: { data: [{ id: 'anna' }] } } })
-		await Promise.all([listAssignableUserIds(), listAssignableUserIds(), listAssignableUserIds()])
+		axiosMock.get.mockResolvedValue({
+			data: { ocs: { data: [{ id: 'anna' }] } },
+		})
+		await Promise.all([
+			listAssignableUserIds(),
+			listAssignableUserIds(),
+			listAssignableUserIds(),
+		])
 		expect(axiosMock.get).toHaveBeenCalledTimes(1)
 	})
 
 	it('answers an empty list on a failure and asks again next time', async () => {
 		axiosMock.get.mockRejectedValueOnce(new Error('boom'))
 		await expect(listAssignableUserIds()).resolves.toEqual([])
-		axiosMock.get.mockResolvedValueOnce({ data: { ocs: { data: [{ id: 'anna' }] } } })
+		axiosMock.get.mockResolvedValueOnce({
+			data: { ocs: { data: [{ id: 'anna' }] } },
+		})
 		await expect(listAssignableUserIds()).resolves.toEqual(['anna'])
 	})
 })
 
 describe('PipelineCard', () => {
 	it('does not fetch users when it mounts', () => {
-		const source = fs.readFileSync(path.resolve(__dirname, '../../src/views/pipeline/PipelineCard.vue'), 'utf8')
+		const source = fs.readFileSync(
+			path.resolve(__dirname, '../../src/views/pipeline/PipelineCard.vue'),
+			'utf8',
+		)
 		expect(source).not.toMatch(/cloud\/users/)
 		expect(source).not.toMatch(/mounted\(\)\s*\{[^}]*loadUsers/)
 	})

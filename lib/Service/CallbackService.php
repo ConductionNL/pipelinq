@@ -120,6 +120,9 @@ class CallbackService implements CallbackServiceInterface {
 	/**
 	 * Add a callback attempt to a task's attempts array.
 	 *
+	 * The task also keeps the latest attempt's time and result as plain fields,
+	 * so a notification rule can watch them (an array field cannot be watched).
+	 *
 	 * @param array<string, mixed> $taskData The task data array.
 	 * @param string $result The attempt result.
 	 * @param string $notes Optional attempt notes.
@@ -127,11 +130,15 @@ class CallbackService implements CallbackServiceInterface {
 	 * @return array<string, mixed> The modified task data with the new attempt.
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-callback-management/tasks.md#task-1.1
+	 * @spec openspec/changes/callback-citizen-notifications/tasks.md#task-1.2
 	 */
 	public function addAttempt(array $taskData, string $result, string $notes = ''): array {
+		$attempt = $this->attempt(result: $result, notes: $notes);
 		$attempts = $taskData['attempts'] ?? [];
-		$attempts[] = $this->attempt(result: $result, notes: $notes);
+		$attempts[] = $attempt;
 		$taskData['attempts'] = $attempts;
+		$taskData['lastAttemptAt'] = $attempt['timestamp'];
+		$taskData['lastAttemptResult'] = $attempt['result'];
 
 		return $taskData;
 	}//end addAttempt()

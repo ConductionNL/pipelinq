@@ -136,6 +136,35 @@ class ConnectedMailReader {
 	}//end subject()
 
 	/**
+	 * When a raw message was sent, from its Date header.
+	 *
+	 * @param string $source The raw message.
+	 *
+	 * @return string The moment as ATOM, '' when it has no readable date.
+	 *
+	 * @spec openspec/specs/mail-to-ticket-or-lead/spec.md#requirement-a-connected-mail-is-a-contactmoment-on-the-ticket-req-mtl-005
+	 */
+	public static function sentAt(string $source): string {
+		$block   = (preg_split('/\r?\n\r?\n/', $source, 2)[0] ?? '');
+		$decoded = iconv_mime_decode_headers($block, ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8');
+		if (is_array($decoded) === false) {
+			return '';
+		}
+
+		$date = (array_change_key_case($decoded, CASE_LOWER)['date'] ?? '');
+		if (is_array($date) === true) {
+			$date = (string)($date[0] ?? '');
+		}
+
+		$time = strtotime(trim((string)$date));
+		if ($time === false) {
+			return '';
+		}
+
+		return gmdate(DATE_ATOM, $time);
+	}//end sentAt()
+
+	/**
 	 * Mail's attachments as name, type and content; empty ones are left out.
 	 *
 	 * @param mixed $found What Mail's getMailAttachments returned.

@@ -9,7 +9,11 @@
  */
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@conduction/nextcloud-vue', () => ({ CnIndexPage: {}, openRowTarget: vi.fn(), useListView: vi.fn() }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnIndexPage: {},
+	openRowTarget: vi.fn(),
+	useListView: vi.fn(),
+}))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/vue', () => ({ NcButton: {} }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
@@ -30,7 +34,14 @@ beforeAll(async () => {
  * @return {object} The option, merged over the component's mixins.
  */
 function merged(component, key) {
-	return Object.assign({}, ...[...(component.mixins || []), component].map((part) => (typeof part[key] === 'function' ? part[key].call({}) : part[key]) || {}))
+	return Object.assign(
+		{},
+		...[...(component.mixins || []), component].map(
+			(part) =>
+				(typeof part[key] === 'function' ? part[key].call({}) : part[key])
+				|| {},
+		),
+	)
 }
 
 describe.each(['ExportDestinations', 'ExportRuns'])('%s', (name) => {
@@ -38,18 +49,26 @@ describe.each(['ExportDestinations', 'ExportRuns'])('%s', (name) => {
 		const data = merged(pages[name], 'data')
 		expect(data.busyId).toBe(null)
 		expect(data.refreshing).toBe(false)
-		const { exportPageTabs } = await import('../../src/views/export/exportPageTabs.js')
-		expect(merged(pages[name], 'computed').pageTabs.call({})).toEqual(exportPageTabs(globalThis.t))
+		const { exportPageTabs } =
+			await import('../../src/views/export/exportPageTabs.js')
+		expect(merged(pages[name], 'computed').pageTabs.call({})).toEqual(
+			exportPageTabs(globalThis.t),
+		)
 	})
 
 	it('spins while the list refreshes, and stops when the refresh fails', async () => {
 		const onRefresh = merged(pages[name], 'methods').onRefresh
 		const seen = []
-		const ctx = { refreshing: false, refresh: vi.fn(async () => seen.push(ctx.refreshing)) }
+		const ctx = {
+			refreshing: false,
+			refresh: vi.fn(async () => seen.push(ctx.refreshing)),
+		}
 		await onRefresh.call(ctx)
 		expect(seen).toEqual([true])
 		expect(ctx.refreshing).toBe(false)
-		ctx.refresh = vi.fn(async () => { throw new Error('x') })
+		ctx.refresh = vi.fn(async () => {
+			throw new Error('x')
+		})
 		await expect(onRefresh.call(ctx)).rejects.toThrow('x')
 		expect(ctx.refreshing).toBe(false)
 	})

@@ -181,7 +181,12 @@ export default {
 			} catch (e) {
 				// 422: the server stored nothing (schema check or missing register).
 				if (e?.response?.status === 422) {
-					showError(t('pipelinq', 'The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.'))
+					showError(
+						t(
+							'pipelinq',
+							'The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.',
+						),
+					)
 					return
 				}
 				showError(

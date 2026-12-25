@@ -18,13 +18,31 @@ vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn() }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
 vi.mock('../../src/components/CustomerReplySection.vue', () => ({
-	default: { name: 'CustomerReplySection', props: ['objectId', 'inDialog'], emits: ['state', 'saved'], render: () => h('section') },
+	default: {
+		name: 'CustomerReplySection',
+		props: ['objectId', 'inDialog'],
+		emits: ['state', 'saved'],
+		render: () => h('section'),
+	},
 }))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { props: ['disabled'], emits: ['click'], render() { return h('button', this.$slots.default?.()) } },
+	NcButton: {
+		props: ['disabled'],
+		emits: ['click'],
+		render() {
+			return h('button', this.$slots.default?.())
+		},
+	},
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDialog: { name: 'CnDialog', props: ['name', 'eyebrow', 'subtitle'], emits: ['closing'], render() { return h('div', [this.$slots.default?.(), this.$slots.actions?.()]) } },
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'eyebrow', 'subtitle'],
+		emits: ['closing'],
+		render() {
+			return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	},
 }))
 
 const { default: Dialog } = await import('../../src/dialogs/TicketAnswerDialog.vue')
@@ -47,9 +65,11 @@ beforeEach(() => {
 
 describe('TicketAnswerDialog header fallbacks', () => {
 	it('leaves the client out of the subtitle when the client has no name', async () => {
-		store.fetchObject.mockImplementation(async (type) => (type === 'ticket'
-			? { reference: 'T-7', title: 'Broken lamp', client: 'c-9' }
-			: { email: 'x@example.org' }))
+		store.fetchObject.mockImplementation(async (type) =>
+			type === 'ticket'
+				? { reference: 'T-7', title: 'Broken lamp', client: 'c-9' }
+				: { email: 'x@example.org' },
+		)
 		const dialog = await header('t-7')
 		expect(store.fetchObject).toHaveBeenCalledWith('client', 'c-9')
 		expect(dialog.props('subtitle')).toBe('T-7 · Broken lamp')
@@ -57,13 +77,20 @@ describe('TicketAnswerDialog header fallbacks', () => {
 	})
 
 	it('reads no client for a ticket whose client is empty or not an id', async () => {
-		store.fetchObject.mockResolvedValueOnce({ reference: 'T-8', title: 'Question', client: '' })
+		store.fetchObject.mockResolvedValueOnce({
+			reference: 'T-8',
+			title: 'Question',
+			client: '',
+		})
 		const dialog = await header('t-8')
 		expect(store.fetchObject).toHaveBeenCalledTimes(1)
 		expect(dialog.props('subtitle')).toBe('T-8 · Question')
 
 		store.fetchObject.mockReset()
-		store.fetchObject.mockResolvedValueOnce({ title: 'Untitled', client: { id: 'c-1' } })
+		store.fetchObject.mockResolvedValueOnce({
+			title: 'Untitled',
+			client: { id: 'c-1' },
+		})
 		const second = await header('t-9')
 		expect(store.fetchObject).toHaveBeenCalledTimes(1)
 		expect(second.props('subtitle')).toBe('Untitled')
@@ -79,7 +106,8 @@ describe('TicketAnswerDialog header fallbacks', () => {
 
 	it('drops the client name again when the client read fails after the ticket', async () => {
 		store.fetchObject.mockImplementation(async (type) => {
-			if (type === 'ticket') return { reference: 'T-3', title: 'Refund', client: 'c-3' }
+			if (type === 'ticket')
+				return { reference: 'T-3', title: 'Refund', client: 'c-3' }
 			throw new Error('forbidden')
 		})
 		const dialog = await header('t-3')

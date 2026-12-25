@@ -34,6 +34,7 @@ use OCA\Pipelinq\Kernel\Contracts\QuestionAnsweredNoticeInterface;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -49,13 +50,17 @@ class QuestionAnsweredListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapServiceInterface       $schemaMap Tells a ticket from any other object.
-	 * @param QuestionAnsweredNoticeInterface $notice    Writes the resident's message.
-	 * @param LoggerInterface        $logger    Records a notice that failed.
+	 * The notice (with OpenRegister's object service behind it) is resolved
+	 * from the container only for a ticket update: this listener runs on every
+	 * object update of every app.
+	 *
+	 * @param SchemaMapServiceInterface $schemaMap Tells a ticket from any other object.
+	 * @param ContainerInterface        $container Resolves the notice that writes the resident's message.
+	 * @param LoggerInterface           $logger    Records a notice that failed.
 	 */
 	public function __construct(
 		private readonly SchemaMapServiceInterface $schemaMap,
-		private readonly QuestionAnsweredNoticeInterface $notice,
+		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -81,9 +86,10 @@ class QuestionAnsweredListener implements IEventListener {
 				return;
 			}
 
-			$after = $new->getObject();
-			if ($this->notice->isAnswered(before: $old->getObject(), after: $after) === true) {
-				$this->notice->tell(ticket: $after, ticketId: (string)$new->getUuid());
+			$after  = $new->getObject();
+			$notice = $this->container->get(QuestionAnsweredNoticeInterface::class);
+			if ($notice->isAnswered(before: $old->getObject(), after: $after) === true) {
+				$notice->tell(ticket: $after, ticketId: (string)$new->getUuid());
 			}
 		} catch (Throwable $e) {
 			$this->logger->warning('QuestionAnsweredListener: the answer notice was skipped', ['error' => $e->getMessage()]);

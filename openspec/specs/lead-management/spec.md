@@ -173,6 +173,7 @@ The system MUST enforce validation rules on lead properties to maintain data int
 - AND the field MUST be highlighted as invalid
 
 #### Scenario 9: Reject out-of-range probability
+@e2e exclude covered by LeadSchemaConstraintsTest::testProbabilityIsBoundedToAPercentage (phpunit): the lead schema OpenRegister receives declares probability as an integer with minimum 0 and maximum 100, which is the rule that refuses 150 on save.
 
 - GIVEN a user creating or editing a lead
 - WHEN they enter probability of 150
@@ -186,6 +187,7 @@ The system MUST enforce validation rules on lead properties to maintain data int
 - BUT the system MUST still allow saving (existing leads may legitimately have past dates after import)
 
 #### Scenario 11: Reject assignment to non-existent user
+@e2e exclude covered by LeadSchemaConstraintsTest::testAssigneeMustBeANextcloudUser (phpunit): the lead schema declares assignee as a string of format user, which OpenRegister validates against Nextcloud users on save.
 
 - GIVEN a user editing a lead
 - WHEN they attempt to assign the lead to user UID "nonexistent_user"
@@ -643,7 +645,6 @@ The lead editing and lead-product linking screens implemented in this app MUST p
 
 #### Scenario: Documented operations are available
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for lead editing and lead-product linking screens
@@ -659,7 +660,6 @@ Operations for lead editing and lead-product linking screens MUST read their inp
 
 #### Scenario: Results reflect live state
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN CRM data backing lead editing and lead-product linking screens
 - WHEN a documented operation runs
@@ -676,7 +676,6 @@ Operations for lead editing and lead-product linking screens MUST tolerate missi
 
 #### Scenario: Missing input does not crash the flow
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN an operation for lead editing and lead-product linking screens is called with absent or invalid input
 - WHEN it executes
@@ -688,7 +687,6 @@ Operations for lead editing and lead-product linking screens MUST tolerate missi
 The system SHALL support creating leads from external channels beyond manual entry. This includes web form submissions, email parsing, and integration with the prospect discovery module. External lead capture reduces data entry and ensures no potential opportunity is missed.
 
 #### Scenario: Create lead from prospect discovery widget
-@e2e exclude V1 prospect feature; not yet implemented
 
 - GIVEN the prospect discovery widget displays a prospect "TechBedrijf BV" (KVK: 12345678, SBI: 62 - IT-dienstverlening, fitScore: 82%, city: Amsterdam)
 - WHEN the user clicks "Lead aanmaken" (Create Lead) on the prospect card
@@ -700,7 +698,6 @@ The system SHALL support creating leads from external channels beyond manual ent
 - AND a success notification MUST be displayed: "Lead created from prospect: TechBedrijf BV"
 
 #### Scenario: Create lead via public web form API
-@e2e exclude API endpoint; covered by Newman
 
 - GIVEN an admin has configured a lead capture endpoint with allowed fields (title, description, contactEmail, contactName, source)
 - WHEN an external system POSTs to `/api/public/lead-capture/{apiKey}` with valid data
@@ -710,7 +707,6 @@ The system SHALL support creating leads from external channels beyond manual ent
 - AND the system MUST return HTTP 201 with the created lead's ID
 
 #### Scenario: Reject lead capture with invalid API key
-@e2e exclude API auth; covered by Newman
 
 - GIVEN a public lead capture endpoint
 - WHEN an external system POSTs to `/api/public/lead-capture/{invalidKey}`
@@ -719,7 +715,6 @@ The system SHALL support creating leads from external channels beyond manual ent
 - AND the system SHOULD log the failed attempt for security monitoring
 
 #### Scenario: Create lead from inbound email
-@e2e exclude V1 email integration; not yet implemented
 
 - GIVEN n8n workflow configured with an email-to-lead trigger
 - WHEN a new email arrives at the configured inbox matching lead capture rules
@@ -736,7 +731,6 @@ The system SHALL support creating leads from external channels beyond manual ent
 The system SHALL support scoring leads based on configurable qualification criteria to help sales teams prioritize effort. Scoring provides an objective measure complementing the subjective pipeline stage progression.
 
 #### Scenario: Configure scoring criteria in admin settings
-@e2e exclude V1 scoring; not yet implemented
 
 - GIVEN the admin navigates to Pipelinq settings
 - WHEN they open the "Lead Scoring" section
@@ -754,7 +748,6 @@ The system SHALL support scoring leads based on configurable qualification crite
 - AND the admin MUST be able to adjust point values
 
 #### Scenario: Auto-calculate qualification score on lead save
-@e2e exclude backend scoring; covered by PHPUnit
 
 - GIVEN a lead "Gemeente XYZ digitalisering" with value EUR 50,000, linked client, source "referral", priority "high", expectedCloseDate in 15 days
 - WHEN the lead is saved or updated
@@ -773,7 +766,6 @@ The system SHALL support scoring leads based on configurable qualification crite
 - AND scores below 40 SHOULD be shown as "cold"
 
 #### Scenario: Sort leads by qualification score
-@e2e exclude requires scored lead data
 
 - GIVEN multiple leads with different qualification scores
 - WHEN the user sorts the lead list by "Score" descending
@@ -787,7 +779,6 @@ The system SHALL support scoring leads based on configurable qualification crite
 The system SHALL support converting a lead into a client record when the lead reaches a sufficient qualification stage. Unlike EspoCRM's atomic conversion that creates separate Account + Contact + Opportunity, Pipelinq's unified model keeps the lead as the deal record and promotes the associated entity to a full client.
 
 #### Scenario: Convert lead with no existing client
-@e2e exclude requires existing lead record
 
 - GIVEN a lead "Acme Corp Infrastructure Upgrade" in stage "Qualified" with no linked client
 - AND the lead has contact name "Petra Jansen", email "petra@acme.nl"
@@ -798,7 +789,6 @@ The system SHALL support converting a lead into a client record when the lead re
 - AND a contact person record SHOULD be created and linked to both the client and the lead
 
 #### Scenario: Link lead to existing client via search
-@e2e exclude requires lead and client data
 
 - GIVEN a lead "Website Redesign" with no linked client
 - WHEN the user clicks "Link Client" and searches for "Gemeente Utrecht"
@@ -808,7 +798,6 @@ The system SHALL support converting a lead into a client record when the lead re
 - AND the lead MUST appear on the client's detail view under "Leads"
 
 #### Scenario: Bulk convert leads to clients
-@e2e exclude requires multiple lead records
 
 - GIVEN 5 selected leads in stage "Qualified" with no linked clients
 - WHEN the user selects "Create Clients" from the bulk actions menu
@@ -824,7 +813,6 @@ The system SHALL support converting a lead into a client record when the lead re
 The system SHALL support automated lead assignment based on configurable rules to distribute incoming leads fairly across the sales team.
 
 #### Scenario: Configure round-robin assignment
-@e2e exclude Enterprise assignment feature; not yet implemented
 
 - GIVEN the admin navigates to Pipelinq settings -> "Assignment Rules"
 - WHEN they enable round-robin assignment and select users "jan", "maria", "pieter"
@@ -833,7 +821,6 @@ The system SHALL support automated lead assignment based on configurable rules t
 - AND the rotation MUST cycle: jan -> maria -> pieter -> jan -> ...
 
 #### Scenario: Round-robin assignment on lead creation
-@e2e exclude Enterprise backend; covered by PHPUnit
 
 - GIVEN round-robin is enabled with users ["jan", "maria", "pieter"] and the last assigned user was "jan"
 - WHEN a new lead is created (via form, API, or prospect conversion) without specifying an assignee
@@ -842,7 +829,6 @@ The system SHALL support automated lead assignment based on configurable rules t
 - AND if "maria" is disabled or deleted from Nextcloud, the system MUST skip to "pieter"
 
 #### Scenario: Manual assignment overrides round-robin
-@e2e exclude Enterprise backend; covered by PHPUnit
 
 - GIVEN round-robin is enabled
 - WHEN a user explicitly selects an assignee during lead creation
@@ -850,7 +836,6 @@ The system SHALL support automated lead assignment based on configurable rules t
 - AND the round-robin counter MUST NOT advance (the explicit choice does not consume a rotation slot)
 
 #### Scenario: Assignment based on lead source
-@e2e exclude Enterprise backend; covered by PHPUnit
 
 - GIVEN the admin has configured source-based assignment rules:
   - source "website" -> assign to "jan"
@@ -867,7 +852,6 @@ The system SHALL support automated lead assignment based on configurable rules t
 The system SHALL detect and help resolve duplicate leads to maintain data quality. Deduplication checks during creation and provides a merge interface for existing duplicates.
 
 #### Scenario: Warn on potential duplicate during creation
-@e2e exclude requires existing leads
 
 - GIVEN an existing lead titled "Gemeente Utrecht Website Redesign" linked to client "Gemeente Utrecht"
 - WHEN a user creates a new lead with title "Website Redesign Gemeente Utrecht"
@@ -877,7 +861,6 @@ The system SHALL detect and help resolve duplicate leads to maintain data qualit
 - AND the user MUST be able to click "View existing" to navigate to the potential duplicate
 
 #### Scenario: Detect duplicate by client and similar value
-@e2e exclude backend dedup; covered by PHPUnit
 
 - GIVEN an existing lead for client "Acme Corp" with value EUR 50,000, source "website"
 - WHEN a user creates a new lead for the same client "Acme Corp" with value EUR 50,000
@@ -885,7 +868,6 @@ The system SHALL detect and help resolve duplicate leads to maintain data qualit
 - AND the warning MUST be more prominent than a title-only match
 
 #### Scenario: Merge two duplicate leads
-@e2e exclude requires duplicate lead data
 
 - GIVEN two leads:
   - Lead A: "Acme Digitalization" (value: EUR 25,000, source: "website", stage: "Contacted", notes: 3)
@@ -913,7 +895,6 @@ The system SHALL support tagging leads with user-defined labels beyond the singl
 - AND the tags MUST be displayed on the kanban card (if configured in card settings)
 
 #### Scenario: Filter leads by tag
-@e2e exclude requires tagged lead data
 
 - GIVEN 10 leads: 4 tagged "government", 3 tagged "enterprise", 2 tagged both "government" and "enterprise", 1 untagged
 - WHEN the user filters the lead list by tag "government"
@@ -931,7 +912,6 @@ The system SHALL support tagging leads with user-defined labels beyond the singl
 - AND the admin SHOULD be warned before removing a tag used by existing leads
 
 #### Scenario: Auto-tag leads based on source
-@e2e exclude backend automation; covered by PHPUnit
 
 - GIVEN the admin has configured auto-tagging rules:
   - source "website" -> tag "inbound"
@@ -948,7 +928,6 @@ The system SHALL support tagging leads with user-defined labels beyond the singl
 The system MUST support automated nurturing workflows that trigger actions based on lead stage, age, or score. Nurturing workflows are implemented as n8n workflows triggered by OpenRegister object events.
 
 #### Scenario: Configure stage-based follow-up reminders
-@e2e exclude Enterprise feature; not yet implemented
 
 - GIVEN an n8n workflow configured to listen for lead stage changes
 - WHEN a lead enters the "Contacted" stage
@@ -957,7 +936,6 @@ The system MUST support automated nurturing workflows that trigger actions based
 - AND if the lead moves to a different stage before the reminder triggers, the reminder MUST be cancelled
 
 #### Scenario: Nurture stale leads with automated notifications
-@e2e exclude Enterprise automation; not yet implemented
 
 - GIVEN an n8n workflow configured with a stale lead trigger (threshold: 14 days)
 - WHEN a lead has had no activity for 14 days and is in a non-closed stage
@@ -965,7 +943,6 @@ The system MUST support automated nurturing workflows that trigger actions based
 - AND the workflow SHOULD offer quick actions in the notification: "Add Note", "View Lead", "Markeer als verloren" (Mark as Lost)
 
 #### Scenario: Escalate high-value stale leads
-@e2e exclude Enterprise automation; not yet implemented
 
 - GIVEN an n8n workflow configured for escalation
 - WHEN a lead with value above EUR 50,000 has been stale for more than 7 days
@@ -990,7 +967,6 @@ The system SHALL provide reporting and analytics for lead management performance
 - AND each lead's weighted value (`value * probability / 100`) MUST come from the `x-openregister-calculations.weightedValue` annotation on the `lead` schema (see the archival+calc slice) rather than a re-implemented frontend formula; stage/pipeline aggregation over those per-lead values remains a view concern. Cross-schema lead-value aggregation from `leadProduct` line items is a separate, view-level summation (not a single-object calculation annotation).
 
 #### Scenario: Lead conversion rate by source
-@e2e exclude analytics; V1 feature
 
 - GIVEN leads from multiple sources over a configurable date range
 - WHEN the user views the "Source Performance" report
@@ -1003,7 +979,6 @@ The system SHALL provide reporting and analytics for lead management performance
 - AND sources MUST be sorted by conversion rate descending
 
 #### Scenario: Lead aging report
-@e2e exclude analytics; V1 feature
 
 - GIVEN leads in various pipeline stages
 - WHEN the user views the "Lead Aging" report
@@ -1016,7 +991,6 @@ The system SHALL provide reporting and analytics for lead management performance
 - AND clicking a category MUST filter the lead list to show those leads
 
 #### Scenario: Won/lost analysis
-@e2e exclude analytics; V1 feature
 
 - GIVEN closed leads (won and lost) over the past 12 months
 - WHEN the user views the "Win/Loss Analysis" report
@@ -1046,23 +1020,24 @@ The system MUST support attaching products as line items to leads to detail the 
   - lineTotal: EUR 500
 
 #### Scenario: Calculate lead value from line items
-@e2e exclude backend calculation; covered by PHPUnit
+@e2e exclude covered by LeadProductLineScenariosTest::testALeadValueIsTheSumOfItsLineTotalsAndFollowsThemWhenNotTypedOver (phpunit) and leadPageBoard.spec.js 'explains the win chance in one line and draws the products as a plain table' (vitest): the two example lines total 4,500 and 1,000, the lead value becomes 5,500 on its own while it was not typed over, and the lead page lists the lines as a table.
 
 - GIVEN a lead with line items:
   - Cloud Server License: qty 10, unitPrice EUR 500, discount 10% -> lineTotal EUR 4,500
   - Setup Fee: qty 1, unitPrice EUR 1,000, discount 0% -> lineTotal EUR 1,000
 - WHEN the user saves the lead
-- THEN the system SHOULD offer to update the lead's `value` field to the sum of line totals (EUR 5,500)
-- AND if auto-sync is enabled, the `value` field MUST be automatically updated
+- THEN the lead's `value` field MUST become the sum of line totals (EUR 5,500) while it was not typed over by hand
+- AND a value typed by hand MUST stay, with the calculated value offered beside it
 - AND the lead detail MUST show both the individual line items and the total value
 
 #### Scenario: Remove product line item
-@e2e exclude requires existing lead with line items
 
 - GIVEN a lead with 3 line items totaling EUR 10,000
 - WHEN the user removes one line item worth EUR 3,000
 - THEN the lead MUST update to show 2 line items totaling EUR 7,000
 - AND if value auto-sync is enabled, the lead's `value` MUST update to EUR 7,000
+
+@e2e exclude covered by LeadLineRemovalValueTest::testRemovingALineMovesAFollowingValueToTheRemainingTotal (phpunit): the two remaining lines total 7,000 and a value that follows the lines moves to it; a typed-over value stays (testRemovingALineLeavesATypedOverValueAlone).
 
 ---
 
@@ -1077,8 +1052,8 @@ The Leads list MUST have a sortable "Score" column showing the stored qualificat
 - **THEN** the leads appear in the order 85, 40, 10 and the labels read High, Medium, Low
 
 #### Scenario: Old lead without a score
+@e2e exclude covered by tests/vitest/leadScoreBadge.spec.js 'shows a dash for a lead saved before the score existed' (vitest): the Leads list's Score cell shows a dash and no badge button for a lead without a stored score
 
-@e2e exclude OpenRegister calculates the score on every save, so no lead without one can be created on a live instance; the dash is asserted in tests/vitest/leadScoreBadge.spec.js (LeadScoreCell shows a dash for a lead saved before the score existed)
 
 - **GIVEN** a lead saved before the score existed has no stored score
 - **WHEN** Sanne views the list
@@ -1121,18 +1096,21 @@ created: the form, the API, flows and imports. A repair step SHALL place the
 stored leads that have no stage, with their creation time as entry time.
 
 #### Scenario: A website enquiry becomes a lead in the first stage
+@e2e exclude covered by LeadStageCreatingListenerTest::testEnquiryLeadIsPlacedInTheFirstOpenStage (phpunit): a lead created with a pipeline and no stage is given stage New, stageOrder 1 and stageEnteredAt.
 
 - GIVEN the default sales pipeline has the stages New, Contacted and Won
 - WHEN the enquiry flow creates a lead with that pipeline and no stage
 - THEN the lead is stored in stage New with stage order 1
 
 #### Scenario: Stored leads without a stage are repaired
+@e2e exclude covered by BackfillLeadRelationsTest::testPlacesAStagelessLeadInTheFirstOpenStage (phpunit): the repair step saves a stageless lead in stage New with its creation time as stageEnteredAt.
 
 - GIVEN a stored lead on the sales pipeline without a stage, created on 1 September
 - WHEN the administrator runs the maintenance repair
 - THEN the lead is in stage New, entered on 1 September
 
 #### Scenario: A lead keeps the stage it was given
+@e2e exclude covered by LeadStagePlacerTest::testExistingStageIsKeptAndItsOrderFilled (phpunit): a lead created in Contacted keeps it and only gets stageOrder 2.
 
 - GIVEN a new lead created in stage Contacted
 - WHEN it is saved
@@ -1160,12 +1138,14 @@ when nobody is signed in, with OpenRegister's access checks on. When no
 pipeline can be read, the step SHALL move nothing.
 
 #### Scenario: An open lead on a deleted pipeline
+@e2e exclude covered by LeadStagePlacerTest::testOpenLeadOnADeletedPipelineMovesToTheFirstOpenStage (phpunit): an open orphaned lead moves to the default pipeline's first open stage.
 
 - GIVEN an open lead on a pipeline that was deleted
 - WHEN the maintenance repair runs
 - THEN the lead is on the default pipeline in its first open stage
 
 #### Scenario: A won lead stays won
+@e2e exclude covered by LeadStagePlacerTest::testWonLeadOnADeletedPipelineMovesToTheWonStage (phpunit): a won orphaned lead moves to the default pipeline's Won stage.
 
 - GIVEN a won lead on a pipeline that was deleted
 - WHEN the maintenance repair runs
@@ -1264,11 +1244,13 @@ The lead page MUST show a Signalen card (board zuidwaard/PqLead) with what the a
 `GET /api/leads/{id}/related-summary` MUST answer `earlier`, which counts the client's other closed deals and says how they ended ("2 earlier deals, both won"), and `hours`, the hours written on the lead. Each MUST be empty when there is nothing to say. Only a caller who may read the lead MUST get an answer. The lead page's Related card MUST start with "Prospect data from the KVK", the earlier deals and the hours, above the related objects.
 
 #### Scenario: A client with earlier deals
+@e2e exclude covered by LeadRelatedSummaryTest::testNamesEarlierDealsAndHours (phpunit) and leadPageBoard.spec.js "starts the Related card with the board's three link rows, keeping the related objects" (vitest): two other won deals and 14.5 written hours answer '2 earlier deals, both won' and the hours, and the Related card lists the KVK row, the {earlier} row and the hours row in that order.
 - GIVEN a lead whose client has two other closed deals, both won, and 6 hours written on the lead
 - WHEN a user who may read the lead opens its page
 - THEN the Related card starts with "Prospect data from the KVK", then "2 earlier deals, both won" and the 6 hours, above the related objects
 
 #### Scenario: Nothing to say, or no access
+@e2e exclude covered by LeadRelatedSummaryNothingToSayTest::testNoEarlierDealsAndNoHoursAnswerEmptyFields (phpunit): the endpoint answers empty earlier and hours; testACallerWhoMayNotReadTheLeadGetsNoAnswer in the same class asserts 403 for a non-reader.
 - GIVEN a lead whose client has no other closed deals and no hours written
 - WHEN `GET /api/leads/{id}/related-summary` is called by a user who may read the lead
 - THEN `earlier` and `hours` are empty

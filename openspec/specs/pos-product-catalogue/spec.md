@@ -19,8 +19,6 @@ status: done
 
 These additions make the product catalog usable as a POS-grade product master for Shillinq and retail/salon POS integrations, while preserving backward compatibility with the existing flat CRM product fields (CRM deal-lines continue to work unchanged).
 
-@e2e exclude server-authoritative catalog logic + data-dependent editor sub-panels: ProductCatalogService/Controller compute (BTW class→taxRate, effective price for qty/variant/tier, SKU-uniqueness validation, scoped barcode lookup) is covered by PHPUnit and Newman; the variant matrix / modifier-group / price-tier editors (ProductVariantPanel, ModifierGroupPanel, PriceTierTable, ProductVariantDialog) and BTW-class selector are sub-panels of the product detail/edit view that only render with a seeded product open for editing (no stable fixture); POS-checkout tier/modifier enforcement is exercised by the pos-transaction flow against seeded catalog data. Verified by Vitest component tests + PHPUnit/Newman, not Playwright.
-
 ---
 
 ## Purpose
@@ -41,6 +39,7 @@ The system MUST allow defining a variant matrix on a product so that a single pr
 - AND each variant MUST inherit the parent product's `unitPrice` as a default that can be overridden per variant
 
 #### Scenario: Override variant price
+@e2e exclude covered by ProductCatalogServiceTest::testResolveEffectivePriceUsesVariantOverride (phpunit): the overridden variant resolves at 21.95 from source 'variant' while the sibling variant still resolves at its own 19.95.
 
 - GIVEN a product with three variants (S Wit, M Wit, L Wit) all at €19.95
 - WHEN the user sets the "L Zwart" variant price to €21.95
@@ -107,6 +106,7 @@ The system MUST allow defining price tiers so that the unit price automatically 
 - AND the line total MUST be 6 × €4.75 = €28.50
 
 #### Scenario: Tier falls back to base price
+@e2e exclude covered by ProductCatalogServiceTest::testResolveEffectivePriceFallsBackToBase (phpunit): with tiers from 1 and 5, quantity 2 resolves unitPrice 5.49 from the qty>=1 tier; testResolveTierSelectsCorrectTier picks the qty>=1 tier for quantity 2 among three tiers.
 
 - GIVEN the same product with three tiers
 - WHEN the quantity is 2
@@ -140,6 +140,7 @@ The system MUST allow assigning an explicit Dutch BTW class to each product and 
 - AND the taxRate field MUST be read-only when a btwClass is selected
 
 #### Scenario: BTW class enum values
+@e2e exclude covered by ProductCatalogServiceTest::testBtwClassToRateMapsAllClasses, testBtwClassToRateFailsClosedToHigh and testIsValidBtwClass (phpunit): exactly four classes map to 21, 9, 0 and 0, and an empty or unknown class fails closed to 21; the classes are named high, low, zero and exempt in the app, not hoog, laag, nul and vrijgesteld
 
 - The `btwClass` field MUST accept exactly four values:
   - `hoog` → taxRate 21 (standaard BTW-tarief)
@@ -175,6 +176,7 @@ The system MUST store a barcode per product (and per variant) and MUST allow bar
 - AND the product detail MUST display the barcode value
 
 #### Scenario: Scanner lookup — product found
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN a product "Cappuccino" with barcode "8714100838623"
 - WHEN a barcode scanner sends "8714100838623" via USB HID to the product search input

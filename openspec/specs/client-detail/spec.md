@@ -17,12 +17,13 @@ The client page's side column SHALL show, after Relations, a resident's coming a
 GET /api/clients/{id}/business SHALL read the client with the caller's rights and answer sentences for its open leads, running contracts, projects in planninq and invoices in shillinq, leaving out the sentence of an app that is not installed, and the address of shillinq when it is. The invoice sentence SHALL read shillinq's invoices with the caller's rights. A caller who may not read shillinq's invoices gets no invoice sentence.
 
 #### Scenario: A resident with a planned project and no invoices
+@e2e exclude covered by ClientBusinessReaderTest::testAResidentReadsProjectsAndInvoices (phpunit): the business card answer reads '1 project: <title>, planned.' and 'No invoices for this resident.' with the Shillinq link
 - GIVEN a resident with one planned project and no invoices in shillinq
 - WHEN the business card loads
 - THEN it reads "1 project: <title>, planned. No invoices for this resident." with a link Further in Shillinq
 
 #### Scenario: A reader without the right to read invoices
-@e2e exclude needs a second account without shillinq roles, which the shared e2e instance does not have; ClientBusinessInvoiceRightsTest asserts it in PHPUnit through the controller
+@e2e exclude covered by tests/Unit/Service/ClientBusinessInvoiceRightsTest.php::testAReaderWithoutInvoiceRightsGetsNoInvoiceSentence (phpunit): the business card of a reader who may not read invoices has an empty invoice line and no invoice read is made; run green locally.
 - GIVEN a resident with two invoices in shillinq, and a reader who may not read shillinq's invoices
 - WHEN the business card loads for that reader
 - THEN it has no invoice sentence
@@ -52,6 +53,7 @@ The client overview SHALL end with an "Activity" card, the library's timeline ov
 The contact strip SHALL end with "Send a message". It opens the Messages section's composer for that client. A sent message SHALL make the client's activity card read again.
 
 #### Scenario: Send a message
+@e2e exclude covered by tests/vitest/partyContactStrip.spec.js 'ends with Send a message, which asks the page to open the message composer for this client' (vitest): pressing Send a message on the party strip emits pipelinq:messaging:compose for that party's id
 - **WHEN** the user presses "Send a message" on Anna de Vries's page
 - **THEN** the message composer opens for her contact
 
@@ -102,7 +104,7 @@ The client page SHALL show one row of six figures, each a label and a value: ope
 
 The overview SHALL show the resident's card (name, given names, surname, date of birth, home address, description) or the organisation's card (trade name, KVK number, legal form, address), the client's tickets as ruled rows with their status and date, and the three newest contact moments.
 
-#### Scenario: Buurtvereniging Oost
+#### Scenario: Buurtvereniging Oost overview
 
 - **GIVEN** the organisation Buurtvereniging Oost
 - **THEN** the overview opens on Organisatie (Handelsnaam, KVK-nummer, Rechtsvorm, Adres), then Tickets, then Laatste contactmomenten
@@ -122,7 +124,8 @@ The header SHALL offer Log contact and New request; New request SHALL open the r
 
 The side column of an organisation SHALL show, under KvK and address, the contact person flagged as main contact (else the first contact person) with initials, name, role and e-mail, and a link to the Contact persons tab with the number of contact persons.
 
-#### Scenario: Buurtvereniging Oost
+#### Scenario: Buurtvereniging Oost main contact
+@e2e exclude covered by clientMainContact.spec.js (vitest), all four tests of 'ClientDetail main contact': the Hoofdcontact side card (organisations only, under KvK and address) shows the mainContact-first contact as initials, name, role and e-mail, its footer link 'Alle {total} contactpersonen' points at the Contact persons tab id, and the Zuiddrecht example set gives Buurtvereniging Oost a Secretaris and a Voorzitter with Sanne de Vries as main contact.
 
 - **GIVEN** Buurtvereniging Oost with Sanne de Vries (Secretaris, main contact) and Marja Verbeek (Voorzitter)
 - **THEN** the Hoofdcontact card shows SV, Sanne de Vries, Secretaris, bestuur@buurtoost.nl and "Alle 2 contactpersonen"
@@ -133,7 +136,7 @@ The side column of an organisation SHALL show, under KvK and address, the contac
 
 The client page SHALL list the client's cases, which live in dossiq, read by the client's master entity through dossiq's case leaf (`GET /api/clients/{id}/cases`): three in the overview's Zaken card with a link to all of them, all of them in the Zaken tab after Overzicht, and on an organisation the open case due first as Open zaken under the main contact. The client SHALL be read with the caller's rights first (403 when the caller may not read it), and dossiq SHALL read the cases with the caller's rights. Without dossiq, or without a master entity, the client has no cases. A case row SHALL open the case in dossiq.
 
-#### Scenario: Buurtvereniging Oost
+#### Scenario: Buurtvereniging Oost cases
 
 - **GIVEN** Buurtvereniging Oost, whose dossiq organisation requested one open and two closed cases
 - **THEN** the Zaken card shows the open case first with its status pill and "Uiterlijk" date, then the closed cases with "Klaar" and their end date, and "Alle 3 zaken bekijken"

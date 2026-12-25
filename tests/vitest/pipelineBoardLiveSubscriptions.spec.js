@@ -15,8 +15,26 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn() }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
 vi.mock('../../src/store/store.js', () => ({ initializeStores: vi.fn() }))
-vi.mock('@nextcloud/vue', () => ({ NcActionButton: {}, NcActionCaption: {}, NcActionCheckbox: {}, NcActions: {}, NcButton: {}, NcCheckboxRadioSwitch: {}, NcLoadingIcon: {}, NcNoteCard: {}, NcSelect: {}, NcTextField: {} }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnActionsBar: {}, CnBuildiqEditButton: {}, CnPageHeader: {}, CnQuickFilterBar: {}, openRowTarget: vi.fn(), useLook: () => ({ isBoard: false, lookClass: '' }) }))
+vi.mock('@nextcloud/vue', () => ({
+	NcActionButton: {},
+	NcActionCaption: {},
+	NcActionCheckbox: {},
+	NcActions: {},
+	NcButton: {},
+	NcCheckboxRadioSwitch: {},
+	NcLoadingIcon: {},
+	NcNoteCard: {},
+	NcSelect: {},
+	NcTextField: {},
+}))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnActionsBar: {},
+	CnBuildiqEditButton: {},
+	CnPageHeader: {},
+	CnQuickFilterBar: {},
+	openRowTarget: vi.fn(),
+	useLook: () => ({ isBoard: false, lookClass: '' }),
+}))
 vi.mock('../../src/components/leadScore/LeadScoreBadge.vue', () => ({ default: {} }))
 vi.mock('../../src/dialogs/LeadCreateDialog.vue', () => ({ default: {} }))
 vi.mock('../../src/dialogs/PipelineFormDialog.vue', () => ({ default: {} }))
@@ -41,7 +59,13 @@ afterEach(() => {
  * @return {object} The context.
  */
 function makeBoard(objectStore, liveTypes) {
-	const ctx = { objectStore, liveTypes, liveTypesKey: '', liveEpoch: 0, liveHandles: [] }
+	const ctx = {
+		objectStore,
+		liveTypes,
+		liveTypesKey: '',
+		liveEpoch: 0,
+		liveHandles: [],
+	}
 	for (const [name, fn] of Object.entries(board.methods)) {
 		ctx[name] = fn.bind(ctx)
 	}
@@ -103,7 +127,10 @@ describe('syncLiveSubscriptions', () => {
 		})
 		const ctx = makeBoard(store, ['lead', 'request', 'client'])
 		await ctx.syncLiveSubscriptions()
-		expect(warn).toHaveBeenCalledWith('[PipelineBoard] live subscription failed:', 'down')
+		expect(warn).toHaveBeenCalledWith(
+			'[PipelineBoard] live subscription failed:',
+			'down',
+		)
 		expect(ctx.liveHandles).toEqual(['h-lead'])
 		expect(ctx.liveTypesKey).toBe('lead,request,client')
 	})
@@ -114,7 +141,10 @@ describe('syncLiveSubscriptions', () => {
 		store.subscribe.mockRejectedValue('plain')
 		const ctx = makeBoard(store, ['lead'])
 		await ctx.syncLiveSubscriptions()
-		expect(warn).toHaveBeenCalledWith('[PipelineBoard] live subscription failed:', 'plain')
+		expect(warn).toHaveBeenCalledWith(
+			'[PipelineBoard] live subscription failed:',
+			'plain',
+		)
 		expect(ctx.liveHandles).toEqual([])
 		expect(ctx.liveTypesKey).toBe('')
 	})

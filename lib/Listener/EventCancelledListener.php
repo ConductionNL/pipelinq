@@ -37,6 +37,7 @@ use OCA\Pipelinq\Listener\Support\DefersObjectWork;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -64,8 +65,11 @@ class EventCancelledListener implements IEventListener, DeferredObjectWork {
 	/**
 	 * Constructor.
 	 *
-	 * @param EventRegistrationServiceInterface $registrations Reads the event and its registrations.
-	 * @param EventEmailServiceInterface        $mails         Sends the notice.
+	 * The registration and mail services are resolved from the container in
+	 * the deferred run only: this listener runs on every object update of
+	 * every app, and building them for the rest is work nobody asked for.
+	 *
+	 * @param ContainerInterface                $container     Resolves the registration and mail services on first use.
 	 * @param IAppConfig                        $appConfig     The event schema id.
 	 * @param ListenerDeferralService           $deferral      Defers the mails to a background job.
 	 * @param LoggerInterface                   $logger        Logs a notice that could not be sent.
@@ -73,8 +77,7 @@ class EventCancelledListener implements IEventListener, DeferredObjectWork {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly EventRegistrationServiceInterface $registrations,
-		private readonly EventEmailServiceInterface $mails,
+		private readonly ContainerInterface $container,
 		private readonly IAppConfig $appConfig,
 		private readonly ListenerDeferralService $deferral,
 		private readonly LoggerInterface $logger,
@@ -121,14 +124,19 @@ class EventCancelledListener implements IEventListener, DeferredObjectWork {
 	 */
 	public function runDeferredWork(array $entry): void {
 		$uuid = (string)($entry['uuid'] ?? '');
-		$current = $this->registrations->event(eventId: $uuid);
+		if ($uuid === '') {
+			return;
+		}
+
+		$registrations = $this->container->get(EventRegistrationServiceInterface::class);
+		$current = $registrations->event(eventId: $uuid);
 		// Re-decided against the event as it is now: one reopened since is not announced as cancelled.
-		if ($uuid === '' || $current === null || self::isCancelled(event: $current) === false) {
+		if ($current === null || self::isCancelled(event: $current) === false) {
 			return;
 		}
 
 		foreach (self::NOTIFIED as $status) {
-			foreach ($this->registrations->registrationsWithStatus(eventId: $uuid, status: $status) as $registration) {
+			foreach ($registrations->registrationsWithStatus(eventId: $uuid, status: $status) as $registration) {
 				$this->notify(event: $current, registration: $registration);
 			}
 		}
@@ -144,7 +152,7 @@ class EventCancelledListener implements IEventListener, DeferredObjectWork {
 	 */
 	private function notify(array $event, array $registration): void {
 		try {
-			$this->mails->sendEventCancelled(event: $event, registration: $registration);
+			$this->container->get(EventEmailServiceInterface::class)->sendEventCancelled(event: $event, registration: $registration);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Pipelinq: an event cancellation notice could not be sent',

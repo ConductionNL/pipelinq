@@ -95,6 +95,42 @@ export function defaultPipelineFor(pipelines, slug) {
 }
 
 /**
+ * The plural name of each entity slug a pipeline can carry.
+ */
+const ENTITY_TYPE_LABELS = {
+	lead: () => t('pipelinq', 'Leads'),
+	request: () => t('pipelinq', 'Requests'),
+	ticket: () => t('pipelinq', 'Tickets'),
+	complaint: () => t('pipelinq', 'Complaints'),
+	interaction: () => t('pipelinq', 'Contact moments'),
+}
+
+/**
+ * A pipeline as the pipeline dropdown names it: its title and the entity
+ * types it carries, as "Sales (Leads)" or "Mixed (Leads, Requests)". A
+ * pipeline that declares no entity type shows its title alone.
+ *
+ * @param {object} pipeline The stored pipeline object.
+ * @return {string} The option label.
+ * @spec openspec/specs/pipeline/spec.md
+ */
+export function pipelineOptionLabel(pipeline) {
+	const title = pipeline?.title || ''
+	const slugs = pipelineEntitySlugs(pipeline)
+	if (!slugs) return title
+	const types = [...new Set(slugs)].map(
+		(slug) => ENTITY_TYPE_LABELS[slug]?.() ?? slug,
+	)
+	return t(
+		'pipelinq',
+		'{pipeline} ({types})',
+		{ pipeline: title, types: types.join(', ') },
+		undefined,
+		{ escape: false },
+	)
+}
+
+/**
  * Days since an item was last modified (0 when it carries no timestamp).
  *
  * @param {object} item The object, carrying `_dateModified`.
@@ -106,6 +142,31 @@ export function getDaysAge(item) {
 	return Math.floor(
 		(Date.now() - new Date(item._dateModified).getTime()) / 86400000,
 	)
+}
+
+/**
+ * Days an item has been in its current stage, from the moment it entered it
+ * (`stageEnteredAt`, written on every stage change). Falls back to the last
+ * modification for items that predate that stamp; 0 when neither exists.
+ *
+ * @param {object} item The lead or request.
+ * @return {number} Whole days elapsed.
+ * @spec openspec/specs/lead-management/spec.md
+ */
+export function getDaysInStage(item) {
+	const since = item.stageEnteredAt || item._dateModified || item['@self']?.updated
+	return since ? wholeDaysSince(since) : 0
+}
+
+/**
+ * Whole days from a timestamp until now; 0 for an unreadable or future one.
+ *
+ * @param {string} stamp An ISO timestamp.
+ * @return {number} Whole days elapsed.
+ */
+function wholeDaysSince(stamp) {
+	const days = Math.floor((Date.now() - new Date(stamp).getTime()) / 86400000)
+	return days > 0 ? days : 0
 }
 
 /**

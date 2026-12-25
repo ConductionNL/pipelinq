@@ -26,6 +26,7 @@
 		"MarketingGroup",
 		"Dashboard",
 		"Prospects",
+		"Quotes",
 		"WalkInQueue",
 		"Segments",
 		"Templates",
@@ -2007,6 +2008,11 @@
 									"label": "Contact moments",
 									"countFrom": "widget",
 									"showTitle": true
+								},
+								{
+									"widgetId": "ticket-tasks",
+									"label": "Tasks",
+									"countFrom": "widget"
 								},
 								{
 									"widgetId": "ticket-related-all",

@@ -1,5 +1,11 @@
 import { defineStore } from 'pinia'
-import { keepingError, loadSettingsTags, replaceTag, sendSettingsTagChange, settingsTagsUrl } from './settingsTags.js'
+import {
+	keepingError,
+	loadSettingsTags,
+	replaceTag,
+	sendSettingsTagChange,
+	settingsTagsUrl,
+} from './settingsTags.js'
 
 const API_BASE = settingsTagsUrl('request-channels')
 

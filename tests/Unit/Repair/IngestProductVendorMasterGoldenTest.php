@@ -43,6 +43,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @covers \OCA\Pipelinq\Repair\Support\SourceRecordLink
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  * @uses   \OCA\Pipelinq\Repair\Support\SupplierTarget
+ * @uses   \OCA\Pipelinq\Repair\Support\VendorMasterLookup
  *
  * @spec openspec/specs/product-vendor-master/spec.md
  */

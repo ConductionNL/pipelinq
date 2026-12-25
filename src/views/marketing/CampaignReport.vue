@@ -48,8 +48,12 @@
 					data-testid="campaign-report-model"
 					:options="modelOptions"
 					:clearable="false"
-					:inputLabel="embedded ? null : t('pipelinq', 'Attribution model')"
-					:ariaLabelCombobox="embedded ? t('pipelinq', 'Attribution model') : null"
+					:inputLabel="
+						embedded ? null : t('pipelinq', 'Attribution model')
+					"
+					:ariaLabelCombobox="
+						embedded ? t('pipelinq', 'Attribution model') : null
+					"
 					label="label" />
 			</div>
 		</header>
@@ -115,10 +119,16 @@
 							<th scope="col" class="campaign-report__num">
 								{{ t('pipelinq', 'Visits') }}
 							</th>
-							<th v-if="!embedded" scope="col" class="campaign-report__num">
+							<th
+								v-if="!embedded"
+								scope="col"
+								class="campaign-report__num">
 								{{ t('pipelinq', 'Submissions') }}
 							</th>
-							<th v-if="!embedded" scope="col" class="campaign-report__num">
+							<th
+								v-if="!embedded"
+								scope="col"
+								class="campaign-report__num">
 								{{ t('pipelinq', 'Attended') }}
 							</th>
 							<th scope="col" class="campaign-report__num">
@@ -150,68 +160,68 @@
 			</div>
 
 			<template v-if="!embedded">
-			<h3>{{ t('pipelinq', 'Attributed value per channel') }}</h3>
-			<div class="campaign-report__scroll">
-				<table
-					class="campaign-report__table"
-					data-testid="campaign-report-model-rows">
-					<thead>
-						<tr>
-							<th scope="col">{{ t('pipelinq', 'Channel') }}</th>
-							<th scope="col" class="campaign-report__num">
-								{{ t('pipelinq', 'Attributed value') }}
-							</th>
-							<th scope="col" class="campaign-report__num">
-								{{ t('pipelinq', 'Share') }}
-							</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr v-for="row in modelSplit" :key="row.channel">
-							<td>{{ channelLabel(row.channel) }}</td>
-							<td class="campaign-report__num">
-								{{ money(row.value) }}
-							</td>
-							<td class="campaign-report__num">
-								{{ percent(row.share) }}
-							</td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
+				<h3>{{ t('pipelinq', 'Attributed value per channel') }}</h3>
+				<div class="campaign-report__scroll">
+					<table
+						class="campaign-report__table"
+						data-testid="campaign-report-model-rows">
+						<thead>
+							<tr>
+								<th scope="col">{{ t('pipelinq', 'Channel') }}</th>
+								<th scope="col" class="campaign-report__num">
+									{{ t('pipelinq', 'Attributed value') }}
+								</th>
+								<th scope="col" class="campaign-report__num">
+									{{ t('pipelinq', 'Share') }}
+								</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr v-for="row in modelSplit" :key="row.channel">
+								<td>{{ channelLabel(row.channel) }}</td>
+								<td class="campaign-report__num">
+									{{ money(row.value) }}
+								</td>
+								<td class="campaign-report__num">
+									{{ percent(row.share) }}
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
 
-			<h3>{{ t('pipelinq', 'Leads') }}</h3>
-			<div class="campaign-report__scroll">
-				<table
-					class="campaign-report__table"
-					data-testid="campaign-report-leads">
-					<thead>
-						<tr>
-							<th scope="col">{{ t('pipelinq', 'Lead') }}</th>
-							<th scope="col">{{ t('pipelinq', 'Closed on') }}</th>
-							<th scope="col" class="campaign-report__num">
-								{{ t('pipelinq', 'Value') }}
-							</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr v-for="row in leads" :key="row.leadId">
-							<td>{{ row.title }}</td>
-							<td>
-								<span
-									class="campaign-report__basis"
-									:style="{ color: row.chip.color }"
-									:title="row.chip.description">
-									{{ row.chip.label }}
-								</span>
-							</td>
-							<td class="campaign-report__num">
-								{{ money(row.value) }}
-							</td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
+				<h3>{{ t('pipelinq', 'Leads') }}</h3>
+				<div class="campaign-report__scroll">
+					<table
+						class="campaign-report__table"
+						data-testid="campaign-report-leads">
+						<thead>
+							<tr>
+								<th scope="col">{{ t('pipelinq', 'Lead') }}</th>
+								<th scope="col">{{ t('pipelinq', 'Closed on') }}</th>
+								<th scope="col" class="campaign-report__num">
+									{{ t('pipelinq', 'Value') }}
+								</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr v-for="row in leads" :key="row.leadId">
+								<td>{{ row.title }}</td>
+								<td>
+									<span
+										class="campaign-report__basis"
+										:style="{ color: row.chip.color }"
+										:title="row.chip.description">
+										{{ row.chip.label }}
+									</span>
+								</td>
+								<td class="campaign-report__num">
+									{{ money(row.value) }}
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
 			</template>
 		</section>
 
@@ -289,11 +299,31 @@ export default {
 		tileList() {
 			const tiles = this.tiles
 			return [
-				{ key: 'clicks', label: this.t('pipelinq', 'Clicks'), value: tiles.clicks },
-				{ key: 'submissions', label: this.t('pipelinq', 'Submissions'), value: tiles.submissions },
-				{ key: 'leads', label: this.t('pipelinq', 'Leads'), value: tiles.leads },
-				{ key: 'attributed', label: this.t('pipelinq', 'Attributed value'), value: this.money(tiles.attributedValue) },
-				{ key: 'cost', label: this.t('pipelinq', 'Cost'), value: this.moneyOrAbsent(tiles.cost) },
+				{
+					key: 'clicks',
+					label: this.t('pipelinq', 'Clicks'),
+					value: tiles.clicks,
+				},
+				{
+					key: 'submissions',
+					label: this.t('pipelinq', 'Submissions'),
+					value: tiles.submissions,
+				},
+				{
+					key: 'leads',
+					label: this.t('pipelinq', 'Leads'),
+					value: tiles.leads,
+				},
+				{
+					key: 'attributed',
+					label: this.t('pipelinq', 'Attributed value'),
+					value: this.money(tiles.attributedValue),
+				},
+				{
+					key: 'cost',
+					label: this.t('pipelinq', 'Cost'),
+					value: this.moneyOrAbsent(tiles.cost),
+				},
 			]
 		},
 
@@ -310,11 +340,14 @@ export default {
 			if (from === null || to === null) {
 				return ''
 			}
-			const short = (date, withYear) => new Intl.DateTimeFormat(getUserLocale(), {
-				day: 'numeric',
-				month: 'short',
-				...(withYear ? { year: 'numeric' } : {}),
-			}).format(date).replace('.', '')
+			const short = (date, withYear) =>
+				new Intl.DateTimeFormat(getUserLocale(), {
+					day: 'numeric',
+					month: 'short',
+					...(withYear ? { year: 'numeric' } : {}),
+				})
+					.format(date)
+					.replace('.', '')
 			return this.t('pipelinq', '{from} to {to}', {
 				from: short(from, from.getFullYear() !== to.getFullYear()),
 				to: short(to, true),
@@ -417,9 +450,11 @@ export default {
 		 */
 		wantedCampaign() {
 			const wanted = this.$route?.query?.campaign
-			return this.campaignOptions.find((option) => option.id === wanted)
+			return (
+				this.campaignOptions.find((option) => option.id === wanted)
 				|| this.campaignOptions[0]
 				|| null
+			)
 		},
 
 		/**
@@ -522,7 +557,9 @@ export default {
 		 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-one-campaign-report-page
 		 */
 		channelLabel(channel) {
-			return enumLabel(CAMPAIGN_CHANNEL_LABELS, channel, (text) => this.t('pipelinq', text))
+			return enumLabel(CAMPAIGN_CHANNEL_LABELS, channel, (text) =>
+				this.t('pipelinq', text),
+			)
 		},
 
 		/**

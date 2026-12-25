@@ -22,6 +22,7 @@ read, newest first, each linking to its record.
 
 #### Scenario: A first-time caller
 
+@e2e exclude covered by tests/vitest/newContactIntakeHistory.spec.js 'says there are no earlier contacts for a first-time caller' (vitest): with no earlier tickets or moments the intake screen reads 'There are no earlier contacts from this number.'
 - GIVEN no ticket or contact moment with the caller's number
 - WHEN the number calls
 - THEN the intake screen says there are no earlier contacts from this number
@@ -41,6 +42,7 @@ searched by phone number.
 - AND the page says it is searching by phone number
 
 #### Scenario: A web enquiry number typed with dashes is found
+@e2e exclude covered by TicketPhoneE164ListenerTest::testAnEnquiryTicketGetsTheTypedNumber and PhoneHistoryServiceTest::testAnOlderTicketIsAPossibleMatchInDateOrder (phpunit): a web enquiry typed 06-12345678 is stored with phoneE164 +31612345678, and a search for '+31 6 12345678' filters on that number and lists the ticket; PhoneHistoryServiceTest::testEveryWayOfTypingFindsTheTicket covers the dashed typing.
 
 - GIVEN a ticket created from a web enquiry where the resident typed 06-12345678
 - WHEN an agent searches +31 6 12345678

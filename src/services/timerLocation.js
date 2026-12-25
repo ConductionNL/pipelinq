@@ -21,7 +21,9 @@ const KEY = 'pipelinq-timer-location'
  */
 function storage() {
 	try {
-		return typeof window !== 'undefined' && window.localStorage ? window.localStorage : null
+		return typeof window !== 'undefined' && window.localStorage
+			? window.localStorage
+			: null
 	} catch {
 		return null
 	}
@@ -73,13 +75,19 @@ export function setLocationOn(on) {
  * @return {Promise<{latitude: number, longitude: number}|null>}
  * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.4
  */
-export function locate(geo = (typeof navigator !== 'undefined' ? navigator.geolocation : undefined)) {
+export function locate(
+	geo = typeof navigator !== 'undefined' ? navigator.geolocation : undefined,
+) {
 	if (!geo || typeof geo.getCurrentPosition !== 'function') {
 		return Promise.resolve(null)
 	}
 	return new Promise((resolve) => {
 		geo.getCurrentPosition(
-			(position) => resolve({ latitude: position.coords.latitude, longitude: position.coords.longitude }),
+			(position) =>
+				resolve({
+					latitude: position.coords.latitude,
+					longitude: position.coords.longitude,
+				}),
 			() => resolve(null),
 			{ enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
 		)

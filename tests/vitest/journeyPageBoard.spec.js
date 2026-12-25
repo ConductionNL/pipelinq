@@ -15,7 +15,9 @@ import { describe, expect, it } from 'vitest'
 const text = (path) => readFileSync(resolve(__dirname, '../..', path), 'utf8')
 const read = (path) => JSON.parse(text(path))
 
-const detail = read('src/manifest.d/79-marketing-journeys.json').pages.find((p) => p.id === 'JourneyDetail')
+const detail = read('src/manifest.d/79-marketing-journeys.json').pages.find(
+	(p) => p.id === 'JourneyDetail',
+)
 const widget = (id) => detail.config.widgets.find((w) => w.id === id)
 const nl = read('l10n/source/nl.json').translations
 
@@ -37,15 +39,26 @@ describe('journey history', () => {
 	it('lists the last three changes in the side card, not who read the journey', () => {
 		const side = widget('journey-side-history')
 		expect(side.type).toBe('audit-trail')
-		expect(side.content).toMatchObject({ excludeActions: ['read'], maxDisplay: 3, actionLabels: { create: 'Created' } })
-		expect(side.content.changeLabels).toEqual(expect.arrayContaining(labels.map((l) => expect.objectContaining(l))))
+		expect(side.content).toMatchObject({
+			excludeActions: ['read'],
+			maxDisplay: 3,
+			actionLabels: { create: 'Created' },
+		})
+		expect(side.content.changeLabels).toEqual(
+			expect.arrayContaining(labels.map((l) => expect.objectContaining(l))),
+		)
 	})
 
 	it('lists every change in the History tab, in the same words', () => {
 		const tab = widget('journey-history')
 		expect(tab.type).toBe('audit-trail')
-		expect(tab.content).toMatchObject({ excludeActions: ['read'], actionLabels: { create: 'Created' } })
-		expect(tab.content.changeLabels).toEqual(widget('journey-side-history').content.changeLabels)
+		expect(tab.content).toMatchObject({
+			excludeActions: ['read'],
+			actionLabels: { create: 'Created' },
+		})
+		expect(tab.content.changeLabels).toEqual(
+			widget('journey-side-history').content.changeLabels,
+		)
 	})
 
 	it('says it in Dutch as the board does', () => {
@@ -55,14 +68,18 @@ describe('journey history', () => {
 })
 
 describe('journey runs card', () => {
-	const css = text('src/components/marketing/JourneyRunsSection.vue').split('<style')[1]
+	const css = text('src/components/marketing/JourneyRunsSection.vue').split(
+		'<style',
+	)[1]
 
 	it('is titled as the board titles it', () => {
 		expect(nl['What this journey did']).toBe('Wat deze journey deed')
 	})
 
 	it('draws the runs table on white with a muted head, as the board does', () => {
-		expect(css).toMatch(/\.journey-runs__frame\s*\{[^}]*background:\s*var\(--color-main-background\)/)
+		expect(css).toMatch(
+			/\.journey-runs__frame\s*\{[^}]*background:\s*var\(--color-main-background\)/,
+		)
 		expect(css).toMatch(/\.journey-runs__frame\s*\{[^}]*border-radius:\s*8px/)
 		expect(css).toMatch(/th\s*\{[^}]*color:\s*var\(--color-text-maxcontrast\)/)
 		expect(css).toMatch(/line-height:\s*1\.2/)
@@ -77,23 +94,36 @@ describe('journey steps', () => {
 		const card = widget('journey-details')
 		expect(card).toMatchObject({ type: 'sections', title: 'Journey details' })
 		expect(card.content.dividers).toBe(false)
-		expect(card.content.sections.map((s) => s.widgetId)).toEqual(['journey-data', 'journey-steps'])
+		expect(card.content.sections.map((s) => s.widgetId)).toEqual([
+			'journey-data',
+			'journey-steps',
+		])
 		const overview = widget('journey-panels').content.tabs[0]
 		expect(overview.widgetIds).toEqual(['journey-details', 'journey-runs'])
 	})
 
 	it('draws the steps as tiles', () => {
 		expect(steps.content.layout).toBe('tiles')
-		expect(steps.content.fields.map((f) => f.label)).toEqual(['Trigger', 'Wait', 'Condition', 'Action'])
+		expect(steps.content.fields.map((f) => f.label)).toEqual([
+			'Trigger',
+			'Wait',
+			'Condition',
+			'Action',
+		])
 	})
 
 	it('sets three step tiles in a row and the Action tile across the card (DATA-29 632)', () => {
 		expect(steps.content.columns).toBe(3)
-		expect(steps.content.fields.filter((f) => f.wide).map((f) => f.label)).toEqual(['Action'])
+		expect(
+			steps.content.fields.filter((f) => f.wide).map((f) => f.label),
+		).toEqual(['Action'])
 	})
 
 	it('names the trigger and the action in their own words, else by their kind', () => {
-		for (const [label, path] of [['Trigger', 'trigger'], ['Action', 'action']]) {
+		for (const [label, path] of [
+			['Trigger', 'trigger'],
+			['Action', 'action'],
+		]) {
 			const [own, kind] = field(label).firstOf
 			expect(own).toBe(`${path}.label`)
 			expect(kind.path).toBe(`${path}.kind`)
@@ -102,8 +132,12 @@ describe('journey steps', () => {
 	})
 
 	it('says the condition and the wait in words', () => {
-		expect(field('Condition').map.marketingConsentEmail).toBe('Has consent for e-mail marketing')
-		expect(nl['Has consent for e-mail marketing']).toBe('Heeft toestemming voor marketing per e-mail')
+		expect(field('Condition').map.marketingConsentEmail).toBe(
+			'Has consent for e-mail marketing',
+		)
+		expect(nl['Has consent for e-mail marketing']).toBe(
+			'Heeft toestemming voor marketing per e-mail',
+		)
 		expect(field('Wait').format).toBe('duration')
 	})
 })
@@ -115,7 +149,10 @@ describe('journey page parts', () => {
 
 	it('counts the changes on the History tab', () => {
 		const history = widget('journey-panels').content.tabs[1]
-		expect(history.countFrom).toEqual({ auditTrail: true, excludeActions: ['read'] })
+		expect(history.countFrom).toEqual({
+			auditTrail: true,
+			excludeActions: ['read'],
+		})
 	})
 
 	it('puts the steps 14px under the facts', () => {

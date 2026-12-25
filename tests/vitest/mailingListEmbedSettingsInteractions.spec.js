@@ -20,13 +20,19 @@ const dialogsMock = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn()
 
 vi.mock('../../src/services/mailingListApi.js', () => listsMock)
 vi.mock('@nextcloud/dialogs', () => dialogsMock)
-vi.mock('vue-material-design-icons/ContentCopy.vue', () => ({ default: { render: () => null } }))
+vi.mock('vue-material-design-icons/ContentCopy.vue', () => ({
+	default: { render: () => null },
+}))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: {
 		name: 'NcButton',
 		emits: ['click'],
 		render() {
-			return h('button', { onClick: () => this.$emit('click') }, this.$slots.default?.())
+			return h(
+				'button',
+				{ onClick: () => this.$emit('click') },
+				this.$slots.default?.(),
+			)
 		},
 	},
 	NcNoteCard: {
@@ -54,13 +60,17 @@ globalThis.t = (app, text) => text
 
 const mountOptions = { global: { mocks: { t: globalThis.t } } }
 
-const { default: MailingListEmbedSettings } = await import('../../src/views/settings/MailingListEmbedSettings.vue')
+const { default: MailingListEmbedSettings } =
+	await import('../../src/views/settings/MailingListEmbedSettings.vue')
 
 const clipboard = { writeText: vi.fn() }
 
 beforeEach(() => {
 	vi.clearAllMocks()
-	Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true })
+	Object.defineProperty(navigator, 'clipboard', {
+		value: clipboard,
+		configurable: true,
+	})
 })
 
 afterEach(() => {
@@ -102,10 +112,15 @@ describe('Mailing list signup form', () => {
 		expect(wrapper.find('textarea').exists()).toBe(false)
 	})
 
-	it('shows the chosen list\'s snippet without a signup warning when the list is public', async () => {
-		const wrapper = await mountAndChoose([{ id: 'l1', name: 'News', publicSignup: true }], 0)
+	it("shows the chosen list's snippet without a signup warning when the list is public", async () => {
+		const wrapper = await mountAndChoose(
+			[{ id: 'l1', name: 'News', publicSignup: true }],
+			0,
+		)
 
-		expect(wrapper.get('textarea').element.value).toBe(embedSnippet(window.location.origin, 'l1'))
+		expect(wrapper.get('textarea').element.value).toBe(
+			embedSnippet(window.location.origin, 'l1'),
+		)
 		expect(wrapper.findAll('[data-testid="note"]')).toHaveLength(1)
 	})
 
@@ -119,24 +134,36 @@ describe('Mailing list signup form', () => {
 
 	it('copies the snippet to the clipboard', async () => {
 		clipboard.writeText.mockResolvedValue(undefined)
-		const wrapper = await mountAndChoose([{ id: 'l1', name: 'News', publicSignup: true }], 0)
+		const wrapper = await mountAndChoose(
+			[{ id: 'l1', name: 'News', publicSignup: true }],
+			0,
+		)
 
 		await wrapper.get('button').trigger('click')
 		await flushPromises()
 
-		expect(clipboard.writeText).toHaveBeenCalledWith(embedSnippet(window.location.origin, 'l1'))
-		expect(dialogsMock.showSuccess).toHaveBeenCalledWith('Signup form copied to the clipboard.')
+		expect(clipboard.writeText).toHaveBeenCalledWith(
+			embedSnippet(window.location.origin, 'l1'),
+		)
+		expect(dialogsMock.showSuccess).toHaveBeenCalledWith(
+			'Signup form copied to the clipboard.',
+		)
 		expect(dialogsMock.showError).not.toHaveBeenCalled()
 	})
 
 	it('says so when the clipboard refuses', async () => {
 		clipboard.writeText.mockRejectedValue(new Error('denied'))
-		const wrapper = await mountAndChoose([{ id: 'l1', name: 'News', publicSignup: true }], 0)
+		const wrapper = await mountAndChoose(
+			[{ id: 'l1', name: 'News', publicSignup: true }],
+			0,
+		)
 
 		await wrapper.get('button').trigger('click')
 		await flushPromises()
 
-		expect(dialogsMock.showError).toHaveBeenCalledWith('Could not copy the signup form.')
+		expect(dialogsMock.showError).toHaveBeenCalledWith(
+			'Could not copy the signup form.',
+		)
 		expect(dialogsMock.showSuccess).not.toHaveBeenCalled()
 	})
 

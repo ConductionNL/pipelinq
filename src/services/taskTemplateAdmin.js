@@ -14,10 +14,17 @@ import * as records from './recordTemplateAdmin.js'
 export { templateId, templatesUrl } from './recordTemplateAdmin.js'
 
 /** The register and schema a task template belongs to. */
-export const TASK_TEMPLATE_SOURCE = Object.freeze({ register: 'pipelinq', schema: 'crmTask' })
+export const TASK_TEMPLATE_SOURCE = Object.freeze({
+	register: 'pipelinq',
+	schema: 'crmTask',
+})
 
 /** The task types a template can set, in the schema's order. */
-export const TASK_TYPES = Object.freeze(['callbackRequest', 'followUpTask', 'informationRequest'])
+export const TASK_TYPES = Object.freeze([
+	'callbackRequest',
+	'followUpTask',
+	'informationRequest',
+])
 
 /** The priorities a template can set, in the schema's order. */
 export const TASK_PRIORITIES = Object.freeze(['low', 'normal', 'high'])
@@ -57,16 +64,36 @@ export function termValue(days) {
 
 /** The task fields a template fills in, in the order the board names them, with their checks. */
 export const TASK_TEMPLATE_FIELDS = Object.freeze([
-	{ key: 'type', allowed: TASK_TYPES, notAllowed: 'Choose a task type from the list.' },
-	{ key: 'priority', allowed: TASK_PRIORITIES, notAllowed: 'Choose a priority from the list.' },
+	{
+		key: 'type',
+		allowed: TASK_TYPES,
+		notAllowed: 'Choose a task type from the list.',
+	},
+	{
+		key: 'priority',
+		allowed: TASK_PRIORITIES,
+		notAllowed: 'Choose a priority from the list.',
+	},
 	{ key: 'assigneeGroupId' },
-	{ key: 'deadline', pattern: /^(?:[1-9]\d?|[1-2]\d\d|3[0-5]\d|36[0-5])$/, invalid: 'The term is a whole number of working days from 1 to 365.', toForm: termDays, toValue: termValue },
-	{ key: 'subject', max: SUBJECT_MAX, tooLong: 'The subject has at most 255 characters.' },
+	{
+		key: 'deadline',
+		pattern: /^(?:[1-9]\d?|[1-2]\d\d|3[0-5]\d|36[0-5])$/,
+		invalid: 'The term is a whole number of working days from 1 to 365.',
+		toForm: termDays,
+		toValue: termValue,
+	},
+	{
+		key: 'subject',
+		max: SUBJECT_MAX,
+		tooLong: 'The subject has at most 255 characters.',
+	},
 	{ key: 'description' },
 ])
 
 /** The keys of the task fields a template fills in. */
-export const TEMPLATE_FIELDS = Object.freeze(TASK_TEMPLATE_FIELDS.map((field) => field.key))
+export const TEMPLATE_FIELDS = Object.freeze(
+	TASK_TEMPLATE_FIELDS.map((field) => field.key),
+)
 
 const kind = records.templateKind(TASK_TEMPLATE_SOURCE, TASK_TEMPLATE_FIELDS)
 
@@ -95,9 +122,9 @@ export const templateToSave = kind.templateToSave
  */
 export function fillsOf(template) {
 	const values = valuesOf(formOf(template))
-	return TEMPLATE_FIELDS
-		.filter((field) => field !== 'description' && values[field] !== undefined)
-		.map((field) => ({ field, value: values[field] }))
+	return TEMPLATE_FIELDS.filter(
+		(field) => field !== 'description' && values[field] !== undefined,
+	).map((field) => ({ field, value: values[field] }))
 }
 
 /** The days a template's use is counted over (board column Gebruikt, 30 dagen). */
@@ -114,10 +141,17 @@ export const USE_DAYS = 30
  * @spec openspec/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
  */
 export function usesRequest(id, now = new Date()) {
-	const since = new Date(now.getFullYear(), now.getMonth(), now.getDate() - USE_DAYS)
+	const since = new Date(
+		now.getFullYear(),
+		now.getMonth(),
+		now.getDate() - USE_DAYS,
+	)
 	const pad = (value) => String(value).padStart(2, '0')
 	return {
-		url: generateUrl('/apps/openregister/api/objects/{register}/{schema}', TASK_TEMPLATE_SOURCE),
+		url: generateUrl(
+			'/apps/openregister/api/objects/{register}/{schema}',
+			TASK_TEMPLATE_SOURCE,
+		),
 		params: {
 			recordTemplate: id,
 			'@self[created][gte]': `${since.getFullYear()}-${pad(since.getMonth() + 1)}-${pad(since.getDate())}`,
@@ -148,5 +182,10 @@ export function usesKey(template) {
  */
 export function usesOf(data) {
 	const total = Number(data?.total)
-	return data && data.total !== undefined && data.total !== null && Number.isFinite(total) ? total : null
+	return data
+		&& data.total !== undefined
+		&& data.total !== null
+		&& Number.isFinite(total)
+		? total
+		: null
 }

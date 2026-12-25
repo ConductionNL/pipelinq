@@ -7,7 +7,10 @@ import { readFileSync } from 'node:fs'
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import manifest from '../../src/manifest.json'
-import { looksLikePhoneNumber, ticketPhoneSearch } from '../../src/utils/ticketPhoneSearch.js'
+import {
+	looksLikePhoneNumber,
+	ticketPhoneSearch,
+} from '../../src/utils/ticketPhoneSearch.js'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
@@ -24,12 +27,20 @@ describe('ticketPhoneSearch', () => {
 	})
 
 	it('searches a typed number as the normalised phoneE164 with the note', async () => {
-		axios.get.mockResolvedValue({ data: { number: '+31612345678', results: [] } })
+		axios.get.mockResolvedValue({
+			data: { number: '+31612345678', results: [] },
+		})
 
 		const reading = await ticketPhoneSearch('06 1234 5678')
 
-		expect(axios.get).toHaveBeenCalledWith('/apps/pipelinq/api/tickets/by-phone', { params: { number: '06 1234 5678' } })
-		expect(reading).toEqual({ filters: { phoneE164: '+31612345678' }, note: 'Searching by phone number' })
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/tickets/by-phone',
+			{ params: { number: '06 1234 5678' } },
+		)
+		expect(reading).toEqual({
+			filters: { phoneE164: '+31612345678' },
+			note: 'Searching by phone number',
+		})
 	})
 
 	it('searches text as typed without asking the server', async () => {
@@ -45,7 +56,12 @@ describe('ticketPhoneSearch', () => {
 	it('is the Tickets list search handler', () => {
 		const page = manifest.pages.find((p) => p.id === 'Tickets')
 		expect(page.config.searchHandler).toBe('ticketPhoneSearch')
-		const registrySource = readFileSync(new URL('../../src/registry.js', import.meta.url), 'utf8')
-		expect(registrySource).toMatch(/ticketPhoneSearch: \{\s*kind: 'handler',\s*handler: ticketPhoneSearch,/)
+		const registrySource = readFileSync(
+			new URL('../../src/registry.js', import.meta.url),
+			'utf8',
+		)
+		expect(registrySource).toMatch(
+			/ticketPhoneSearch: \{\s*kind: 'handler',\s*handler: ticketPhoneSearch,/,
+		)
 	})
 })

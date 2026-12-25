@@ -18,8 +18,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
 vi.hoisted(() => {
-	globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
-	globalThis.n = (app, one, many, count, vars = {}) => globalThis.t(app, count === 1 ? one : many, vars).replace('%n', String(count))
+	globalThis.t = (app, text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
+	globalThis.n = (app, one, many, count, vars = {}) =>
+		globalThis
+			.t(app, count === 1 ? one : many, vars)
+			.replace('%n', String(count))
 })
 
 /**
@@ -32,15 +38,28 @@ function field(name) {
 	return {
 		name,
 		inheritAttrs: false,
-		props: ['modelValue', 'label', 'inputLabel', 'name', 'disabled', 'options', 'type', 'variant'],
+		props: [
+			'modelValue',
+			'label',
+			'inputLabel',
+			'name',
+			'disabled',
+			'options',
+			'type',
+			'variant',
+		],
 		emits: ['update:modelValue', 'click', 'closing'],
 		render() {
 			const slots = Object.values(this.$slots).map((slot) => slot?.())
-			return h('div', {
-				'data-stub': name,
-				'data-label': this.inputLabel || this.label || '',
-				onClick: () => this.$emit('click'),
-			}, slots)
+			return h(
+				'div',
+				{
+					'data-stub': name,
+					'data-label': this.inputLabel || this.label || '',
+					onClick: () => this.$emit('click'),
+				},
+				slots,
+			)
 		},
 	}
 }
@@ -56,13 +75,25 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextField: field('NcTextField'),
 }))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showWarning: vi.fn() }))
-vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn(), subscribe: vi.fn(), unsubscribe: vi.fn() }))
-vi.mock('../../src/services/journeysApi.js', () => ({ fetchJourney: vi.fn(), saveJourney: vi.fn() }))
-vi.mock('../../src/services/campaignsApi.js', () => ({ fetchCampaignVocabularies: vi.fn(), saveCampaign: vi.fn() }))
+vi.mock('@nextcloud/event-bus', () => ({
+	emit: vi.fn(),
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
+vi.mock('../../src/services/journeysApi.js', () => ({
+	fetchJourney: vi.fn(),
+	saveJourney: vi.fn(),
+}))
+vi.mock('../../src/services/campaignsApi.js', () => ({
+	fetchCampaignVocabularies: vi.fn(),
+	saveCampaign: vi.fn(),
+}))
 
 const campaigns = await import('../../src/services/campaignsApi.js')
-const { default: CampaignFormDialog } = await import('../../src/dialogs/CampaignFormDialog.vue')
-const { default: JourneyFormDialog } = await import('../../src/dialogs/JourneyFormDialog.vue')
+const { default: CampaignFormDialog } =
+	await import('../../src/dialogs/CampaignFormDialog.vue')
+const { default: JourneyFormDialog } =
+	await import('../../src/dialogs/JourneyFormDialog.vue')
 
 /**
  * Mount a hosted dialog open and let it load.
@@ -72,7 +103,10 @@ const { default: JourneyFormDialog } = await import('../../src/dialogs/JourneyFo
  * @return {Promise<object>} The wrapper.
  */
 async function open(component, props = {}) {
-	const w = mount(component, { props: { show: true, ...props }, global: { mocks: { t: globalThis.t, n: globalThis.n } } })
+	const w = mount(component, {
+		props: { show: true, ...props },
+		global: { mocks: { t: globalThis.t, n: globalThis.n } },
+	})
 	await flushPromises()
 	return w
 }
@@ -86,11 +120,16 @@ async function open(component, props = {}) {
  * @return {Promise<void>}
  */
 async function enter(w, label, value) {
-	const target = w.findAllComponents({ name: 'NcTextField' })
+	const target = w
+		.findAllComponents({ name: 'NcTextField' })
 		.concat(w.findAllComponents({ name: 'NcTextArea' }))
 		.concat(w.findAllComponents({ name: 'NcSelect' }))
 		.concat(w.findAllComponents({ name: 'NcDateTimePickerNative' }))
-		.find((c) => (c.props('inputLabel') || c.props('label') || c.vm.$options.name) === label)
+		.find(
+			(c) =>
+				(c.props('inputLabel') || c.props('label') || c.vm.$options.name)
+				=== label,
+		)
 	expect(target, label).toBeTruthy()
 	target.vm.$emit('update:modelValue', value)
 	await flushPromises()
@@ -105,7 +144,10 @@ beforeEach(() => {
 
 describe('CampaignFormDialog as rendered', () => {
 	it('takes every field a user enters, and shows the minted campaign value', async () => {
-		campaigns.fetchCampaignVocabularies.mockResolvedValue({ sources: ['newsletter'], mediums: ['email'] })
+		campaigns.fetchCampaignVocabularies.mockResolvedValue({
+			sources: ['newsletter'],
+			mediums: ['email'],
+		})
 		const w = await open(CampaignFormDialog)
 
 		await enter(w, 'Name', 'Autumn')
@@ -119,9 +161,27 @@ describe('CampaignFormDialog as rendered', () => {
 		await enter(w, 'Page summary', 'Short')
 		await enter(w, 'Page body', 'Long')
 
-		expect(w.vm.form).toMatchObject({ name: 'Autumn', goal: 'Renewals', articleSummary: 'Short', articleBody: 'Long' })
-		expect([w.vm.source, w.vm.medium, w.vm.status, w.vm.budget, w.vm.startsAt, w.vm.endsAt])
-			.toEqual(['newsletter', 'email', 'running', '250', '2026-10-01', '2026-10-31'])
+		expect(w.vm.form).toMatchObject({
+			name: 'Autumn',
+			goal: 'Renewals',
+			articleSummary: 'Short',
+			articleBody: 'Long',
+		})
+		expect([
+			w.vm.source,
+			w.vm.medium,
+			w.vm.status,
+			w.vm.budget,
+			w.vm.startsAt,
+			w.vm.endsAt,
+		]).toEqual([
+			'newsletter',
+			'email',
+			'running',
+			'250',
+			'2026-10-01',
+			'2026-10-31',
+		])
 		expect(w.findAll('.campaign-form__minted')).toHaveLength(0)
 
 		w.vm.form.utmCampaign = 'autumn-2026'
@@ -150,8 +210,11 @@ describe('JourneyFormDialog as rendered', () => {
 		const trigger = w.vm.triggerOptions.find((o) => o.value === 'shillinqSignal')
 		await enter(w, 'Trigger', trigger)
 		await enter(w, 'Schedule', '0 9 * * 1')
-		const mailing = w.findAllComponents({ name: 'NcSelect' }).find((c) => c.props('inputLabel') === 'What happens')
-			.props('options').find((o) => o.value === 'sendMailing')
+		const mailing = w
+			.findAllComponents({ name: 'NcSelect' })
+			.find((c) => c.props('inputLabel') === 'What happens')
+			.props('options')
+			.find((o) => o.value === 'sendMailing')
 		await enter(w, 'What happens', mailing)
 		await enter(w, 'Template', 'tpl-1')
 		await enter(w, 'Mailing list', 'list-1')
@@ -159,9 +222,19 @@ describe('JourneyFormDialog as rendered', () => {
 		await enter(w, 'Operator', w.vm.conditionOperator)
 		await enter(w, 'Send intent', w.vm.intent)
 
-		expect(w.vm.form).toMatchObject({ name: 'Welcome', description: 'New contacts', audienceSegment: 'seg-1', waitFor: 'P1D' })
+		expect(w.vm.form).toMatchObject({
+			name: 'Welcome',
+			description: 'New contacts',
+			audienceSegment: 'seg-1',
+			waitFor: 'P1D',
+		})
 		expect(w.vm.condition).toMatchObject({ field: 'status', value: 'new' })
-		expect(w.vm.action).toMatchObject({ taskSubject: 'Call them', taskAssignee: 'piet', templateId: 'tpl-1', listId: 'list-1' })
+		expect(w.vm.action).toMatchObject({
+			taskSubject: 'Call them',
+			taskAssignee: 'piet',
+			templateId: 'tpl-1',
+			listId: 'list-1',
+		})
 		expect(w.vm.cron).toBe('0 9 * * 1')
 		expect(w.findAll('[data-label="Task subject"]')).toHaveLength(0)
 

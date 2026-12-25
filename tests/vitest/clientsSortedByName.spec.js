@@ -14,11 +14,15 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '..', '..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
 
 describe('client list sort', () => {
 	it('sorts the Clients page by name, ascending', () => {
-		const clients = manifest.pages.find((p) => p.id === 'Clients' && p.route === '/clients')
+		const clients = manifest.pages.find(
+			(p) => p.id === 'Clients' && p.route === '/clients',
+		)
 		expect(clients.config.sortKey).toBe('name')
 		expect(clients.config.sortOrder).toBe('asc')
 	})

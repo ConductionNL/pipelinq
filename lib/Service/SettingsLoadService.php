@@ -303,11 +303,9 @@ class SettingsLoadService {
 		$configurationService = $this->getConfigurationService();
 		$currentAppVersion = $this->appManager->getAppVersion(AppIdentity::APP_ID);
 
-		$result = $configurationService->importFromApp(
-			appId: AppIdentity::APP_ID,
-			data: $data,
-			version: $currentAppVersion,
-			force: $force
+		$result = (new OpenRegisterAppImport())->run(
+			importer: $configurationService,
+			import: ['appId' => AppIdentity::APP_ID, 'data' => $data, 'version' => $currentAppVersion, 'force' => $force]
 		);
 
 		$this->updateObjectTypeConfiguration(importResult: $result);
@@ -499,19 +497,8 @@ class SettingsLoadService {
 	 */
 	private function resolveRegisterIdBySlug(array $registers, string $slug): ?string {
 		foreach ($registers as $register) {
-			$registerArray = $register;
-			if (is_object($register) === true && method_exists($register, 'jsonSerialize') === true) {
-				$serialized = $register->jsonSerialize();
-				if (is_array($serialized) === true) {
-					$registerArray = $serialized;
-				}
-			}
-
-			if (is_array($registerArray) === false) {
-				continue;
-			}
-
-			if (($registerArray['slug'] ?? null) !== $slug) {
+			$registerArray = $this->registerArray(register: $register);
+			if ($registerArray === null || ($registerArray['slug'] ?? null) !== $slug) {
 				continue;
 			}
 
@@ -523,6 +510,28 @@ class SettingsLoadService {
 
 		return null;
 	}//end resolveRegisterIdBySlug()
+
+	/**
+	 * An imported register as an array: an array as is, an entity serialised, or null for anything else.
+	 *
+	 * @param mixed $register The imported register (array or entity shape).
+	 *
+	 * @return array<string, mixed>|null The register, or null when it has no array shape.
+	 */
+	private function registerArray(mixed $register): ?array {
+		if (is_object($register) === true && method_exists($register, 'jsonSerialize') === true) {
+			$serialized = $register->jsonSerialize();
+			if (is_array($serialized) === true) {
+				return $serialized;
+			}
+		}
+
+		if (is_array($register) === true) {
+			return $register;
+		}
+
+		return null;
+	}//end registerArray()
 
 	/**
 	 * Get the OpenRegister ConfigurationService via the container.

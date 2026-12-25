@@ -72,7 +72,6 @@ The system MUST render a Messages conversation section (registered `kind:'sectio
 
 ### Requirement: REQ-OM-004 — Server-side send endpoint
 
-@e2e exclude API contract, requirement-scoped: every scenario here asserts the HTTP endpoint, which is exercised by Newman (`tests/newman`) and by MessagingControllerTest / OutboundMessagingContractTest — never by Playwright, because API assertions do not belong in the UI ring. The UI path over this endpoint is covered by REQ-OM-003's scenarios. Marker moved here from the end of the requirement body, where it bound to the last scenario only.
 
 The system MUST expose an authenticated send endpoint (`messaging#send`, POST `/api/messaging/send`) that accepts contact id, channel, body or `templateId` + parameters, and an optional provider hint, orchestrates `WhatsAppAdapter::send()` / `SmsAdapter::send()` (all consent, budget, template, and failover gating server-side), and returns the adapter outcome envelope (sent / consent-missing / budget-exceeded / template-missing / failed) with an HTTP status that never leaks provider credentials or raw vendor errors. A preflight response (or dedicated GET) MUST expose the composer's gating facts: available channels, session-window state, consent state, approved templates. The endpoint MUST be group-authorized (`#[NoAdminRequired]` + per-object access via the contact's register RBAC) — no admin requirement, no public access.
 
@@ -83,11 +82,13 @@ The system MUST expose an authenticated send endpoint (`messaging#send`, POST `/
 - AND the message MUST have been transported through the OR `MessageDispatchProvider` leaf (mock-mode source in CI)
 
 #### Scenario: Send API refuses a business-initiated WhatsApp without opt-in
+@e2e exclude covered by WhatsAppAdapterTest::testATemplateSendWithoutOptInIsRefusedBeforeAnyProvider (phpunit): a template send to a contact whose business-initiated consent check fails answers consentMissing and neither sendTemplate nor sendFreeForm is called; MessagingServiceCoverageTest::testSanitiseOutcomes (phpunit) maps consentMissing to the consent-missing outcome and MessagingControllerTest::testSendConsentMissingMaps422 (phpunit) answers a WhatsApp template send with that outcome as 422 consent-missing
 
 - **WHEN** an agent POSTs a WhatsApp template send for a contact without an `opted-in` record
 - **THEN** the response MUST be the `consent-missing` outcome and no dispatch MUST occur
 
 #### Scenario: Unauthorized caller is rejected
+@e2e exclude covered by MessagingControllerTest::testSendUnauthorizedContactRejectedBeforeDispatch (phpunit): a contact the caller cannot load answers 404 and MessagingService::send is never called.
 
 - **WHEN** a user without access to the contact's register objects calls the send endpoint
 - **THEN** the request MUST be rejected before any adapter is invoked
@@ -118,16 +119,17 @@ Business-initiated WhatsApp messages (template sends outside the 24h session win
 
 ### Requirement: REQ-OM-006 — Outbound sends audited as contactmomenten
 
-@e2e exclude backend audit side-effect, requirement-scoped: OutboundMessagingContractTest::testSmsSendPersistsAndAudits asserts exactly one ticket row with ticketType=contactmoment, channel=sms, the client link and channelMetadata.direction/platform. NOT asserted: metadata.messageId pointing at the persisted message row — an unwritten PHPUnit case, not an e2e gap. The visible contactmoment list is covered by the contactmomenten e2e specs. Marker moved here from the end of the requirement body, where it bound to the last scenario only.
 
 Every successful outbound send (agent composer or SLA escalation) MUST write a `contactmoment` linked to the client/contact: WhatsApp with `channel: "chat"` and `metadata: {platform: "whatsapp", direction: "outbound", messageId, conversationId}` (omnichannel convention); SMS with the new `channel: "sms"` enum value and the same metadata shape. The audit write MUST be log-and-continue — it MUST never block, fail, or roll back the send itself.
 
 #### Scenario: SMS send produces a contactmoment
+@e2e exclude covered by SmsAdapterSendGoldenTest::testGolden (phpunit), case 'failover through every miss': a sent SMS records one outbound contact moment with channel sms, the client (cl-1), the contactId and channelMetadata.messageId equal to the saved message row's id (row-2, the send's messageId); ContactmomentServiceTest::testRecordOutboundMessageWritesContactmomentTicket (phpunit) shows that call saves a contactmoment ticket with channel sms and the client
 
 - **WHEN** an SMS send succeeds for a contact linked to a client
 - **THEN** a `contactmoment` MUST exist with `channel: "sms"`, the client/contact references, and `metadata.messageId` pointing at the persisted `message` row
 
 #### Scenario: Audit failure never blocks the send
+@e2e exclude covered by ContactmomentServiceCoverageTest::testAFailedSaveIsLoggedAndAnswersNull (phpunit): a contact moment save that throws is logged as 'ContactmomentService: contact moment save failed' with the channel and answers null instead of throwing; SmsAdapterTest::testASendStaysSentWhenItsContactMomentCannotBeWritten (phpunit): an SMS send whose contact moment write answers null still answers sent with its saved message id
 
 - **GIVEN** the contactmoment write fails (e.g. schema unavailable)
 - **WHEN** a send succeeds
@@ -136,7 +138,6 @@ Every successful outbound send (agent composer or SLA escalation) MUST write a `
 
 ### Requirement: REQ-OM-007 — Contract tests in CI and the live gate
 
-@e2e exclude test-infrastructure requirement, requirement-scoped: the subject is the CI/Newman/PHPUnit rings themselves, so demanding a Playwright test OF the test rings is a category error. The Playwright coverage this requirement mandates is declared on REQ-OM-001/002/003's scenarios. Marker moved here from the end of the requirement body, where it bound to the last scenario only.
 
 The default CI pipeline MUST run the outbound pipeline end-to-end with zero external network by using OpenConnector's seeded mock-mode sources (`configuration.mock: true` — OR's `ExternalIntegrationRouter` short-circuits and returns the canned vendor-shaped `mockResponse`): PHPUnit integration tests through `MessageDispatchTrait`, Newman against the send/consent/test endpoints, Playwright over the settings + composer surfaces. An env-guarded live-gate variant (gate-19 conventions) MUST validate real provider request shapes at zero cost: SMS via the `messagebird-sms` source configured with a Bird **test access key** (`test_…` — request validated, nothing sent, no charge), WhatsApp via the `whatsapp-cloud-api` source using the Meta **test number + registered test recipients** (real `wamid.*` + production status webhooks). The live gate MUST be skipped (not failed) when its env credentials are absent.
 
@@ -179,16 +180,19 @@ The `omnichannel-registratie` overlay entry (`openspec/features.overlay.json`) M
 Every outbound call to a provider that charges per use (messaging providers such as WhatsApp and SMS gateways, paid social network APIs, and any later paid integration) SHALL ask `BudgetService::canSend()` for that tenant and provider before the call, and SHALL record the realised message and cost through `BudgetService::recordSend()` after it. A budget SHALL have a period, a maximum number of messages and/or a maximum cost, a hard-stop or alert-only mode and an alert threshold. With hard stop on and the maximum reached, the call SHALL be refused before the provider is contacted. Crossing the alert threshold SHALL notify the administrators once per period. `BudgetPeriodResetJob` SHALL start a new period when the old one has passed. A provider without a budget SHALL be allowed.
 
 #### Scenario: A hard-stop budget is reached
+@e2e exclude covered by SmsAdapterTest::testAnExhaustedHardStopBudgetRefusesTheSendWithoutCallingTheProvider and BudgetServiceTest::testCanSendBlocksOnHardStopMessageCap (phpunit): a hard-stop budget at its cap answers canSend false, and the send is refused with the budgetExceeded outcome without the provider client being built; the outcome is named budgetExceeded in the app, not budget_exhausted
 - GIVEN an SMS provider budget of 500 messages a month with hard stop, and 500 sent this month
 - WHEN an agent sends another SMS
 - THEN the send is refused with `budget_exhausted` and the provider is not called
 
 #### Scenario: An alert-only budget crosses its threshold
+@e2e exclude covered by BudgetServiceEdgesTest::testCrossingTheCostThresholdAlerts (phpunit): a send that takes the period's cost over the alert threshold is recorded and sends exactly one messaging_budget_threshold notification to the admins, stamping alertedAtPeriodStart.
 - GIVEN a WhatsApp budget of 200 euros a month, alert-only, threshold 80%
 - WHEN a send brings this month's cost to 162 euros
 - THEN the send goes out and the administrators get one notification for this period
 
 #### Scenario: A new month
+@e2e exclude covered by BudgetServiceTest::testResetPeriodsRollsExpiredBudget (phpunit): the reset job sets currentPeriodMessages and currentPeriodCostEur to 0, clears the alert stamp and moves periodResetAt on, so canSend passes again
 - GIVEN last month's SMS budget was exhausted
 - WHEN the reset job runs on the first day of the new month
 - THEN the counters start at zero and sends are allowed again

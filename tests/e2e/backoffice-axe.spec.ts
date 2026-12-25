@@ -61,8 +61,8 @@ async function settle(page: Page): Promise<void> {
 			({ root, busy, quietMs }) => {
 				const w = window as unknown as { __a11yQuietSince?: number }
 				const content = document.querySelector(root)
-				const loading
-					= !content
+				const loading =
+					!content
 					|| !content.querySelector('h1, h2')
 					|| document.querySelectorAll(busy).length > 0
 				if (loading) {

@@ -199,6 +199,45 @@ async function expandCollapsedAncestors(link: Locator): Promise<void> {
 }
 
 /**
+ * Wait for `link` to be in the DOM, opening closed navigation groups one by
+ * one when it is not.
+ *
+ * NcAppNavigationItem in @nextcloud/vue 9 renders a closed group's children
+ * only once the group is opened, so a leaf relocated under Customer Support
+ * (Queue, All tickets, My Work) is not in the DOM at page load at all, and
+ * waiting for it to be attached timed out before expandCollapsedAncestors()
+ * ever ran. Each closed group's own "Open menu" toggle is pressed in turn
+ * until the leaf appears; groups opened that way stay open, as a user's would.
+ */
+async function attachNavEntry(page: Page, link: Locator): Promise<void> {
+	if (
+		await link.waitFor({ state: 'attached', timeout: 3000 }).then(
+			() => true,
+			() => false,
+		)
+	) {
+		return
+	}
+	const nav = page.locator('#app-navigation-vue')
+	const closed = nav.getByRole('button', { name: 'Open menu' })
+	const total = await closed.count().catch(() => 0)
+	for (let i = 0; i < total; i++) {
+		const toggle = closed.first()
+		if (!(await toggle.count().catch(() => 0))) break
+		await toggle.click().catch(() => {})
+		if (
+			await link.waitFor({ state: 'attached', timeout: 1500 }).then(
+				() => true,
+				() => false,
+			)
+		) {
+			return
+		}
+	}
+	await link.waitFor({ state: 'attached', timeout: 10000 })
+}
+
+/**
  * Locate a sidebar LEAF entry by its MANIFEST PAGE ID and make it reachable.
  *
  * Prefer this over {@link revealNavEntry} in any spec that is not specifically
@@ -229,12 +268,12 @@ export async function revealNavEntryByTestId(
 	const entry = page
 		.locator(`#app-navigation-vue [data-testid="cn-nav-entry-${pageId}"]`)
 		.first()
-	await entry.waitFor({ state: 'attached', timeout: 10000 })
+	await attachNavEntry(page, entry)
 	// The testid may sit on the <li> or on the anchor itself depending on the
 	// entry's shape (a group caption carries a button as well as a link), so
 	// resolve to the anchor without assuming which.
 	const link = entry.locator('xpath=descendant-or-self::a[1]').first()
-	await link.waitFor({ state: 'attached', timeout: 10000 })
+	await attachNavEntry(page, link)
 	if (!(await link.isVisible().catch(() => false))) {
 		await expandCollapsedAncestors(link)
 		if (!(await link.isVisible().catch(() => false))) {
@@ -282,7 +321,7 @@ export async function revealNavEntry(page: Page, label: string): Promise<Locator
 	//  (a) a standard NcAppNavigation GROUP — the leaf sits inside a
 	//      `li.app-navigation-entry--collapsible`; OR
 	//  (b) the NcAppNavigationSettings foldout — see openSettingsFoldout().
-	await link.waitFor({ state: 'attached', timeout: 10000 })
+	await attachNavEntry(page, link)
 	if (!(await link.isVisible().catch(() => false))) {
 		await expandCollapsedAncestors(link)
 		if (!(await link.isVisible().catch(() => false))) {
@@ -386,9 +425,13 @@ export async function clickQuickFilter(page: Page, label: string): Promise<void>
 	await expect(control).toBeVisible({ timeout: 10000 })
 	await control.click()
 	if ((await control.getAttribute('role')) === 'tab') {
-		await expect(control).toHaveAttribute('aria-selected', 'true', { timeout: 10000 })
+		await expect(control).toHaveAttribute('aria-selected', 'true', {
+			timeout: 10000,
+		})
 	} else {
-		await expect(control).toHaveAttribute('aria-pressed', 'true', { timeout: 10000 })
+		await expect(control).toHaveAttribute('aria-pressed', 'true', {
+			timeout: 10000,
+		})
 	}
 }
 
@@ -477,7 +520,11 @@ export async function openActionsOverflow(page: Page): Promise<void> {
 	const toggle = page
 		.locator('#content-vue [data-testid="cn-detail-page-actions"] button')
 		.first()
-		.or(page.locator('#content-vue button[data-testid="cn-detail-page-actions"]').first())
+		.or(
+			page
+				.locator('#content-vue button[data-testid="cn-detail-page-actions"]')
+				.first(),
+		)
 		.or(page.locator('#content-vue [data-testid="cn-actions"] button').first())
 		.or(
 			page
@@ -512,7 +559,9 @@ export async function clickHeaderAction(
 	// looked for in the overflow menu instead (Services "New service", a
 	// primary head button since nextcloud-vue 2.312.0-dev.37).
 	await page
-		.locator('#content-vue [data-testid="cn-page-header"], #content-vue [data-testid="cn-detail-page-actions"]')
+		.locator(
+			'#content-vue [data-testid="cn-page-header"], #content-vue [data-testid="cn-detail-page-actions"]',
+		)
 		.first()
 		.waitFor({ state: 'visible', timeout: 10000 })
 		.catch(() => {})
@@ -658,8 +707,14 @@ export async function assertAppShellServed(
  * @param page  The page, on /reports.
  * @param title The card's title, as text or pattern.
  */
-export async function openReportCard(page: Page, title: string | RegExp): Promise<void> {
-	const card = page.getByTestId('cn-report-card').filter({ hasText: title }).first()
+export async function openReportCard(
+	page: Page,
+	title: string | RegExp,
+): Promise<void> {
+	const card = page
+		.getByTestId('cn-report-card')
+		.filter({ hasText: title })
+		.first()
 	await expect(card).toBeVisible({ timeout: 15000 })
 	await card.getByTestId('cn-report-open').click()
 }
@@ -696,10 +751,16 @@ export async function openDetailTab(
 	name: RegExp,
 	timeout = 30_000,
 ): Promise<void> {
-	const page = 'page' in scope && typeof scope.page === 'function' ? scope.page() : (scope as Page)
+	const page =
+		'page' in scope && typeof scope.page === 'function'
+			? scope.page()
+			: (scope as Page)
 	const tab = scope.getByRole('tab', { name }).first()
 	const more = tabStripMore(scope)
-	await expect(tab.or(more).first(), `neither a "${name}" tab nor the tab strip's More`).toBeVisible({
+	await expect(
+		tab.or(more).first(),
+		`neither a "${name}" tab nor the tab strip's More`,
+	).toBeVisible({
 		timeout,
 	})
 	const selected = scope.getByRole('tab', { name, selected: true }).first()
@@ -719,7 +780,10 @@ export async function openDetailTab(
 			await tab.click({ timeout: 5_000 })
 		} else {
 			await more.click({ timeout: 5_000 })
-			await page.getByRole('menuitem', { name }).first().click({ timeout: 5_000 })
+			await page
+				.getByRole('menuitem', { name })
+				.first()
+				.click({ timeout: 5_000 })
 		}
 		await expect(selected).toBeVisible({ timeout: 5_000 })
 	}).toPass({ timeout })
@@ -733,8 +797,15 @@ export async function openDetailTab(
  * @param scope The page, or the part of it that holds the strip.
  */
 export async function detailTabLabels(scope: Page | Locator): Promise<string[]> {
-	const page = 'page' in scope && typeof scope.page === 'function' ? scope.page() : (scope as Page)
-	const clean = (text: string): string => text.replace(/\s+\d+\s*$/, '').replace(/\s+/g, ' ').trim()
+	const page =
+		'page' in scope && typeof scope.page === 'function'
+			? scope.page()
+			: (scope as Page)
+	const clean = (text: string): string =>
+		text
+			.replace(/\s+\d+\s*$/, '')
+			.replace(/\s+/g, ' ')
+			.trim()
 	await expect(scope.getByRole('tab').first()).toBeVisible({ timeout: 30_000 })
 	const labels = (await scope.getByRole('tab').allInnerTexts()).map(clean)
 	const more = tabStripMore(scope)
@@ -745,5 +816,7 @@ export async function detailTabLabels(scope: Page | Locator): Promise<string[]> 
 		labels.push(...(await items.allInnerTexts()).map(clean))
 		await page.keyboard.press('Escape')
 	}
-	return labels.filter((label) => label !== '' && label !== 'More' && label !== 'Meer')
+	return labels.filter(
+		(label) => label !== '' && label !== 'More' && label !== 'Meer',
+	)
 }

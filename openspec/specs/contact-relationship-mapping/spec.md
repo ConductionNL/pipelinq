@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend data model — contact relationship entity and inverse-link logic are OR-object CRUD; covered by PHPUnit
-
 Model bidirectional typed relationships between contacts (parent/child, partner, colleague, employer/employee). Auto-create inverse relationships. For government: family relationships for social domain, company structures for permits, organizational hierarchies. For CRM: understand decision-making hierarchies, identify influencers and gatekeepers, and map stakeholder networks.
 
 ## Context
@@ -39,6 +37,7 @@ The system MUST provide a Relationship entity stored as an OpenRegister object i
 | `strength` | string | no | Relationship strength: "strong", "medium", "weak". Default: "medium" |
 
 #### Scenario: Create a symmetric relationship
+@e2e exclude covered by contactRelationshipsSave.spec.js::writes a partner relationship as its own inverse in both directions (vitest): saving 'partner' writes the pair me to c2 and c2 to me, both typed partner with inverseType partner.
 - GIVEN contacts "Jan Bakker" and "Maria Bakker"
 - WHEN the user creates a relationship of type "partner" between them
 - THEN a relationship record MUST be created from Jan to Maria with type "partner" and inverseType "partner"
@@ -46,6 +45,7 @@ The system MUST provide a Relationship entity stored as an OpenRegister object i
 - AND both contacts' detail views MUST show the relationship
 
 #### Scenario: Create an asymmetric relationship with inverse
+@e2e exclude covered by contactRelationshipsSave.spec.js::writes a new relationship and its inverse, with the inverse type and category (vitest): 'ouder' writes the row and its 'kind' inverse in the other direction.
 - GIVEN contacts "Pieter de Vries" (parent) and "Sophie de Vries" (child)
 - WHEN the user creates a relationship of type "ouder" from Pieter to Sophie
 - THEN the inverse relationship "kind" MUST be automatically created from Sophie to Pieter
@@ -67,6 +67,7 @@ The system MUST provide a Relationship entity stored as an OpenRegister object i
 - AND ended relationships MUST be visually distinct from active ones
 
 #### Scenario: Prevent duplicate relationships
+@e2e exclude covered by contactRelationshipsSave.spec.js::refuses a new relationship that already exists (vitest): the error 'This relationship already exists' shows and nothing is saved.
 - GIVEN a relationship already exists from Jan to Maria of type "partner"
 - WHEN the user attempts to create another "partner" relationship from Jan to Maria
 - THEN the system MUST reject the creation with error: "This relationship already exists"
@@ -117,6 +118,8 @@ The system MUST provide configurable relationship types with defined inverse lab
 - AND a type with existing relationships MUST NOT be deletable (the section says how many relationships use it)
 
 #### Scenario: A malformed list is refused
+@e2e exclude covered by SettingsServiceRelationshipTypesTest::testAMalformedListIsRefused (phpunit): a relationship_types list whose entry has no value is refused and the stored list stays as it was.
+@e2e exclude covered by SettingsServiceRelationshipTypesTest::testAMalformedListIsRefused and SettingsControllerUserTest::testARefusedAdminValueIsABadRequest (phpunit): a relationship_types list without a value throws UnexpectedValueException and the stored list stays as it was; the settings endpoint answers that refusal with 400
 - WHEN an admin saves a `relationship_types` value that is not a JSON list of types with a `value`
 - THEN the save MUST be refused with HTTP 400 and the stored list stays as it was
 
@@ -126,20 +129,24 @@ The system MUST provide configurable relationship types with defined inverse lab
 A relationship SHALL NOT point a party at itself, and a shipped relationship type SHALL declare the party kind (`naturalPerson` or `organization`) it accepts at each end; a relationship whose ends are not those kinds SHALL be refused with HTTP 422 naming the end, on every write path. A type that declares no kinds (a free-text or custom type, a CRM role on a lead) refuses nothing about its ends. Reading a party's relationships SHALL return each one once, labelled for the direction it is read from (its `type` when the row starts at the party, its `inverseType` when it only ends there), with an ended relationship listed as history rather than current. Origin: openregister `relations-that-travel-and-what-they-expose` REQ-RTE-003 (pipelinq owns the relationship schema).
 
 #### Scenario: An organisation cannot be somebody's ouder
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN the type "ouder" accepts a person at both ends
 - WHEN a relationship "ouder" is saved from an organisation client to a contact
 - THEN it is refused with HTTP 422 naming `fromContact`
 
 #### Scenario: A party cannot be related to itself
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - WHEN a relationship is saved with the same party as `fromContact` and `toContact`
 - THEN it is refused with HTTP 422 naming `toContact`
 
 #### Scenario: One row read from both parties
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN one relationship row "ouder" from Pieter to Sophie with inverseType "kind" and no mirror row
 - WHEN `GET /api/parties/{id}/relationships` is read for Pieter and for Sophie
 - THEN Pieter reads "ouder" with Sophie, and Sophie reads "kind" with Pieter
 
 #### Scenario: An ended relationship stops being current
+@e2e exclude covered by PartyRelationshipReaderTest::testAnEndedRelationshipIsHistory (phpunit): a relationship whose endDate has passed is read under history, not current.
 - GIVEN a relationship whose endDate has passed
 - WHEN the party's relationships are read
 - THEN it is under `history`, not under `current`
@@ -156,6 +163,7 @@ The system MUST support CRM-specific contact roles that indicate a contact's fun
 - AND Jan's contact detail view MUST show his role on this lead
 
 #### Scenario: Multiple contacts with different roles
+@e2e exclude covered by leadContactRoles.spec.js::lists a lead's three contacts with the decision maker first, each with a role badge (vitest): Jan, Pieter and Maria sort decision maker, gatekeeper, influencer and the lead view renders each row with its role label.
 - GIVEN a lead with contacts:
   - Jan Bakker: Beslisser (Decision Maker)
   - Maria Jansen: Beinvloeder (Influencer)
@@ -171,6 +179,7 @@ The system MUST support CRM-specific contact roles that indicate a contact's fun
 - AND the primary contact (existing `contact` field) MUST be preserved for backward compatibility
 
 #### Scenario: Default CRM roles
+@e2e exclude covered by leadContactRoles.spec.js::offers the six default CRM roles with the board labels (vitest): the six stored role values and their labels, from the shared role list.
 - GIVEN the system defaults
 - THEN the following CRM roles MUST be available:
   - Beslisser (Decision Maker) -- has final authority
@@ -193,6 +202,7 @@ The contact and client detail views MUST display and manage relationships.
 - AND ended relationships (with endDate in the past) MUST be shown separately or collapsed
 
 #### Scenario: Add relationship from detail view
+@e2e exclude covered by contactRelationshipsMounted.spec.js::adds a relationship: search, pick, type and save (vitest): the dialog searches entities, takes a type and strength and saves the pair.
 - GIVEN the contact detail view for "Jan Bakker"
 - WHEN the user clicks "Relatie toevoegen"
 - THEN a dialog MUST appear with:
@@ -203,6 +213,7 @@ The contact and client detail views MUST display and manage relationships.
 - AND selecting an entity and type MUST create both the relationship and its inverse
 
 #### Scenario: Remove relationship
+@e2e exclude covered by contactRelationshipsMounted.spec.js::removes a relationship and its inverse after confirmation (vitest): Remove opens the confirm dialog, confirm deletes the relationship and its inverse.
 - GIVEN a relationship between Jan and Maria
 - WHEN the user removes the relationship from Jan's detail view
 - THEN a confirmation dialog MUST appear: "Remove the relationship between Jan Bakker and Maria Bakker?"
@@ -289,6 +300,7 @@ The system MUST support searching contacts by their relationships.
 Relationships MUST be stored as OpenRegister objects with proper schema definition.
 
 #### Scenario: Relationship schema in register
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 - GIVEN the pipelinq_register.json configuration
 - THEN a `relationship` schema MUST be defined with all properties from the Relationship entity table
 - AND the schema MUST be registered alongside existing schemas (client, contact, lead, etc.)

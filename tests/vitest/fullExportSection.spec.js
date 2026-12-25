@@ -26,7 +26,11 @@ vi.mock('@nextcloud/vue', () => ({
 		props: { disabled: Boolean },
 		emits: ['click'],
 		render() {
-			return h('button', { disabled: this.disabled, onClick: () => this.$emit('click') }, this.$slots.default?.())
+			return h(
+				'button',
+				{ disabled: this.disabled, onClick: () => this.$emit('click') },
+				this.$slots.default?.(),
+			)
 		},
 	},
 }))
@@ -40,11 +44,14 @@ vi.mock('@nextcloud/vue', () => ({
  * @return {string} The text.
  */
 function t(app, text, vars = {}) {
-	return text.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match))
+	return text.replace(/\{(\w+)\}/g, (match, key) =>
+		key in vars ? String(vars[key]) : match,
+	)
 }
 globalThis.t = t
 
-const { default: FullExportSection } = await import('../../src/components/FullExportSection.vue')
+const { default: FullExportSection } =
+	await import('../../src/components/FullExportSection.vue')
 
 /**
  * Mount the section and let its first read settle.
@@ -65,11 +72,15 @@ beforeEach(() => {
 
 describe('FullExportSection', () => {
 	it('stays hidden for anyone the server refuses', async () => {
-		axiosMock.get.mockRejectedValue(Object.assign(new Error('403'), { response: { status: 403 } }))
+		axiosMock.get.mockRejectedValue(
+			Object.assign(new Error('403'), { response: { status: 403 } }),
+		)
 
 		const w = await mountIt()
 
-		expect(axiosMock.get).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/export/full')
+		expect(axiosMock.get).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/export/full',
+		)
 		expect(w.find('[data-testid="full-export-section"]').exists()).toBe(false)
 	})
 
@@ -80,48 +91,78 @@ describe('FullExportSection', () => {
 
 		expect(w.find('h3').text()).toBe('Take your data with you')
 		expect(stateLine(w)).toBe('No export has been made yet.')
-		expect(w.find('[data-testid="full-export-start"]').attributes('disabled')).toBeUndefined()
+		expect(
+			w.find('[data-testid="full-export-start"]').attributes('disabled'),
+		).toBeUndefined()
 	})
 
 	it('names the archive of the last export', async () => {
-		axiosMock.get.mockResolvedValue({ data: { state: 'ready', name: 'pipelinq-export-2026-11-14.zip', fileId: '42', at: '2026-11-14T10:00:00+00:00' } })
+		axiosMock.get.mockResolvedValue({
+			data: {
+				state: 'ready',
+				name: 'pipelinq-export-2026-11-14.zip',
+				fileId: '42',
+				at: '2026-11-14T10:00:00+00:00',
+			},
+		})
 
 		const w = await mountIt()
 
-		expect(stateLine(w)).toContain('Last export: pipelinq-export-2026-11-14.zip, in your Files since ')
+		expect(stateLine(w)).toContain(
+			'Last export: pipelinq-export-2026-11-14.zip, in your Files since ',
+		)
 	})
 
 	it('says when the last export failed', async () => {
-		axiosMock.get.mockResolvedValue({ data: { state: 'failed', at: '2026-11-14T10:00:00+00:00' } })
+		axiosMock.get.mockResolvedValue({
+			data: { state: 'failed', at: '2026-11-14T10:00:00+00:00' },
+		})
 
 		const w = await mountIt()
 
-		expect(stateLine(w)).toMatch(/^The last export, on .+, could not be built\. Try again\.$/)
+		expect(stateLine(w)).toMatch(
+			/^The last export, on .+, could not be built\. Try again\.$/,
+		)
 	})
 
 	it('starts an export and shows it queued, with the button off', async () => {
-		axiosMock.get.mockResolvedValueOnce({ data: { state: 'none' } })
-			.mockResolvedValueOnce({ data: { state: 'queued', at: '2026-11-14T10:00:00+00:00' } })
+		axiosMock.get
+			.mockResolvedValueOnce({ data: { state: 'none' } })
+			.mockResolvedValueOnce({
+				data: { state: 'queued', at: '2026-11-14T10:00:00+00:00' },
+			})
 		axiosMock.post.mockResolvedValue({ status: 202, data: { status: 'queued' } })
 		const w = await mountIt()
 
 		await w.find('[data-testid="full-export-start"]').trigger('click')
 		await flushPromises()
 
-		expect(axiosMock.post).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/export/full')
-		expect(stateLine(w)).toBe('The archive is being prepared. You get a notification when it is in your Files.')
-		expect(w.find('[data-testid="full-export-start"]').attributes('disabled')).toBeDefined()
+		expect(axiosMock.post).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/export/full',
+		)
+		expect(stateLine(w)).toBe(
+			'The archive is being prepared. You get a notification when it is in your Files.',
+		)
+		expect(
+			w.find('[data-testid="full-export-start"]').attributes('disabled'),
+		).toBeDefined()
 	})
 
 	it('shows the server reason when the export cannot be started', async () => {
 		axiosMock.get.mockResolvedValue({ data: { state: 'none' } })
-		axiosMock.post.mockRejectedValue({ response: { data: { error: 'Only an administrator can export all data.' } } })
+		axiosMock.post.mockRejectedValue({
+			response: {
+				data: { error: 'Only an administrator can export all data.' },
+			},
+		})
 		const w = await mountIt()
 
 		await w.find('[data-testid="full-export-start"]').trigger('click')
 		await flushPromises()
 
-		expect(dialogsMock.showError).toHaveBeenCalledWith('Only an administrator can export all data.')
+		expect(dialogsMock.showError).toHaveBeenCalledWith(
+			'Only an administrator can export all data.',
+		)
 		expect(stateLine(w)).toBe('No export has been made yet.')
 	})
 })

@@ -14,25 +14,53 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /**
- * The scoped `.viewTableContainer` rule of a view.
+ * The `.viewTableContainer` rule body of a stylesheet text.
+ *
+ * @param {string} css The stylesheet text.
+ * @return {string} The rule body, or '' when it has none.
+ */
+function ruleIn(css) {
+	const start = css.indexOf('.viewTableContainer {')
+	return start < 0 ? '' : css.slice(start, css.indexOf('}', start))
+}
+
+/**
+ * The `.viewTableContainer` rules of a view: those of the scoped stylesheets
+ * it loads by `src` first, then its own scoped rule, which wins.
  *
  * @param {string} file The view under src/views/bookings.
- * @return {string} The rule body.
+ * @return {string} The rule bodies in cascade order.
  */
 function frameRule(file) {
-	const src = readFileSync(resolve(__dirname, '../../src/views/bookings', file), 'utf8')
-	const style = src.slice(src.indexOf('<style scoped>'))
-	const start = style.indexOf('.viewTableContainer {')
-	return style.slice(start, style.indexOf('}', start))
+	const dir = resolve(__dirname, '../../src/views/bookings')
+	const src = readFileSync(resolve(dir, file), 'utf8')
+	const loaded = [...src.matchAll(/<style scoped src="([^"]+)"/g)].map((m) =>
+		ruleIn(readFileSync(resolve(dir, m[1]), 'utf8')),
+	)
+	return [...loaded, ruleIn(src.slice(src.indexOf('<style scoped>')))].join('\n')
+}
+
+/**
+ * The value a property ends up with: its last declaration in the rules.
+ *
+ * @param {string} rules The rule bodies in cascade order.
+ * @param {string} property The CSS property.
+ * @return {string|undefined} The winning value.
+ */
+function winning(rules, property) {
+	const found = [
+		...rules.matchAll(new RegExp(`(?:^|[\\s;{])${property}:\\s*([^;]+);`, 'g')),
+	]
+	return found.at(-1)?.[1]
 }
 
 describe('the booking table frames', () => {
 	for (const file of ['ResourceDetail.vue', 'ServiceDetail.vue']) {
 		it(`draws ${file}'s table frame flat with 8px corners`, () => {
-			const rule = frameRule(file)
-			expect(rule).toContain('border-radius: 8px;')
-			expect(rule).toContain('box-shadow: none;')
-			expect(rule).toContain('border: 1px solid var(--color-border);')
+			const rules = frameRule(file)
+			expect(winning(rules, 'border-radius')).toBe('8px')
+			expect(winning(rules, 'box-shadow')).toBe('none')
+			expect(winning(rules, 'border')).toBe('1px solid var(--color-border)')
 		})
 	}
 })

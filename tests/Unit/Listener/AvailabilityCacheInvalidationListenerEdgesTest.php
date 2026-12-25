@@ -30,7 +30,9 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\Pipelinq\Listener\AvailabilityCacheInvalidationListener;
 use OCA\Pipelinq\Service\AvailabilityService;
 use OCP\EventDispatcher\Event;
+use OCA\Pipelinq\Kernel\Contracts\AvailabilityServiceInterface;
 use OCP\IAppConfig;
+use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -75,6 +77,13 @@ class AvailabilityCacheInvalidationListenerEdgesTest extends TestCase {
 	private AvailabilityCacheInvalidationListener $listener;
 
 	/**
+	 * The container the listener resolves the availability engine from.
+	 *
+	 * @var ContainerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private ContainerInterface $container;
+
+	/**
 	 * Build the listener over the resource and service schema ids.
 	 *
 	 * @return void
@@ -89,8 +98,10 @@ class AvailabilityCacheInvalidationListenerEdgesTest extends TestCase {
 				'service_schema' => '12',
 			][$key] ?? $default)
 		);
+		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->container->method('get')->with(AvailabilityServiceInterface::class)->willReturn($this->availability);
 		$this->listener = new AvailabilityCacheInvalidationListener(
-			availability: $this->availability,
+			container: $this->container,
 			appConfig: $this->appConfig,
 			deferral: $this->deferral,
 		);

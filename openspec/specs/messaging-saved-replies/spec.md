@@ -75,12 +75,12 @@ save buttons.)
 - AND the ticket status is awaiting customer
 
 #### Scenario: The customer reads the answer in portaliq
+@e2e exclude covered by PortalRequestServiceTest::testHandlerMessageShownAndInternalNotesHidden (phpunit): the portal detail of a request carries the handler's customerMessage (author handler) and the earlier reply, and not the internal notes.
 
 - GIVEN a request ticket with a message to the customer
 - WHEN the customer opens that request in portaliq
 - THEN the request shows the message to the customer
 - AND the ticket's internal notes are not shown
-- @e2e exclude portaliq renders the request in its own repository; the whitelist is asserted in tests/Unit/Portal/PortalContributionProviderTest.php
 
 ### Requirement: An agent starts an email from a saved reply (REQ-MSR-005)
 
@@ -136,4 +136,3 @@ When an agent answers a party, the saved reply picker SHALL list the replies in 
 - WHEN an agent opens Reply to the customer on an Acme ticket
 - THEN "Opening hours (EN)" is the first reply in the picker
 - AND picking it puts the English text in the composer
-- @e2e exclude unit test to add in task 30.1

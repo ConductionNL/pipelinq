@@ -117,3 +117,50 @@ would remove state a page needs.
 - **THEN** the rendered document SHALL contain the serialised
   `initial-state-pipelinq-config` payload, proving the skip did not strip state
   from a request that genuinely renders.
+
+### Requirement: Lead-management computed fields use calculation annotation
+
+The lead's computed fields SHALL be declared as `x-openregister-calculations` on the
+lead schema in `lib/Settings/pipelinq_register.json` (with the qualification-score
+criteria applied by `register.d/99-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-lead-score-criteria.json`),
+not computed or written by service code: `qualificationScore` (materialised on every
+save), `daysSinceActivity` (staleness), `daysInStage` (aging), `weightedValue`
+(probability-weighted value), `winProbability` and `isFinished` (not materialised, so
+fresh on read). Synced from the archived change `pipelinq-or-archival-calculations`.
+
+#### Scenario: Qualification score is a backend calculation
+
+@e2e exclude schema declaration, no UI of its own: tests/Unit/Settings/RegisterAnnotationsTest.php and tests/Unit/Service/LeadScore/LeadScoreCriteriaTest.php assert the annotation and its criteria; tests/vitest/leadScore.spec.js covers the read side.
+
+- **GIVEN** the lead schema declares `x-openregister-calculations.qualificationScore`
+- **WHEN** a lead is saved
+- **THEN** OpenRegister SHALL materialise the score on the object
+- **AND** the lead form SHALL NOT offer the field for editing (`readOnly`).
+
+#### Scenario: Staleness, aging and weighted value are calculations
+
+@e2e exclude schema declaration, no UI of its own: tests/Unit/Settings/RegisterAnnotationsTest.php asserts the declared calculations.
+
+- **GIVEN** the lead schema declares `daysSinceActivity`, `daysInStage` and `weightedValue`
+  as calculations with `materialise: false`
+- **WHEN** any of these fields is read
+- **THEN** the value SHALL be derived from its calculation expression at read time, not
+  written by service code.
+
+### Requirement: pipelinq is the createObjectStore exemplar
+
+The pipelinq frontend SHALL keep `src/store/modules/object.js` as the reference
+implementation of the nextcloud-vue `createObjectStore` pattern, built with
+`filesPlugin()`, `auditTrailsPlugin()`, `relationsPlugin()` and
+`registerMappingPlugin()` (plus pipelinq's own plugins). Future OR-abstraction audits
+SHALL cite this requirement and SHALL NOT flag the file as duplication. Synced from the
+archived change `pipelinq-or-spec-rewrites`.
+
+#### Scenario: createObjectStore usage is preserved
+
+@e2e exclude audit rule about a source file, nothing a page shows.
+
+- **GIVEN** this requirement exists in the capability spec
+- **WHEN** a future OR-abstraction audit reviews pipelinq
+- **THEN** the auditor SHALL cite this requirement and SHALL NOT flag
+  `src/store/modules/object.js` as needing a rewrite.

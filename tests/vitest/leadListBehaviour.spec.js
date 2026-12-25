@@ -16,7 +16,9 @@ import { CALL_FIRST_SORT } from '../../src/services/leadScore.js'
 const openRowTarget = vi.hoisted(() => vi.fn())
 vi.mock('@conduction/nextcloud-vue', () => ({ CnIndexPage: {}, openRowTarget }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
-vi.mock('../../src/store/modules/settings.js', () => ({ useSettingsStore: () => ({}) }))
+vi.mock('../../src/store/modules/settings.js', () => ({
+	useSettingsStore: () => ({}),
+}))
 
 const CALL_FIRST = [
 	{ key: 'qualificationScore', order: 'desc' },
@@ -41,7 +43,12 @@ beforeEach(() => {
  * @return {object}
  */
 function context(extra = {}) {
-	const ctx = { sortBeforeCallFirst: [], stages: [], defaultPipelineId: '', ...extra }
+	const ctx = {
+		sortBeforeCallFirst: [],
+		stages: [],
+		defaultPipelineId: '',
+		...extra,
+	}
 	for (const [name, fn] of Object.entries(list.methods)) {
 		ctx[name] = fn.bind(ctx)
 	}
@@ -50,7 +57,10 @@ function context(extra = {}) {
 
 describe('setCallFirst', () => {
 	it('remembers the current sort and applies Call first', () => {
-		const index = { effectiveSortKeys: [{ key: 'title', order: 'asc' }], onSortEvent: vi.fn() }
+		const index = {
+			effectiveSortKeys: [{ key: 'title', order: 'asc' }],
+			onSortEvent: vi.fn(),
+		}
 		const ctx = context({ $refs: { index } })
 
 		ctx.setCallFirst(true)
@@ -62,16 +72,24 @@ describe('setCallFirst', () => {
 
 	it('restores the remembered sort when switched off', () => {
 		const index = { effectiveSortKeys: CALL_FIRST, onSortEvent: vi.fn() }
-		const ctx = context({ $refs: { index }, sortBeforeCallFirst: [{ key: 'value', order: 'desc' }] })
+		const ctx = context({
+			$refs: { index },
+			sortBeforeCallFirst: [{ key: 'value', order: 'desc' }],
+		})
 
 		ctx.setCallFirst(false)
 
-		expect(index.onSortEvent).toHaveBeenCalledWith({ keys: [{ key: 'value', order: 'desc' }] })
+		expect(index.onSortEvent).toHaveBeenCalledWith({
+			keys: [{ key: 'value', order: 'desc' }],
+		})
 	})
 
 	it('does not overwrite the remembered sort when Call first is already on', () => {
 		const index = { effectiveSortKeys: CALL_FIRST, onSortEvent: vi.fn() }
-		const ctx = context({ $refs: { index }, sortBeforeCallFirst: [{ key: 'title', order: 'asc' }] })
+		const ctx = context({
+			$refs: { index },
+			sortBeforeCallFirst: [{ key: 'title', order: 'asc' }],
+		})
 
 		ctx.setCallFirst(true)
 
@@ -111,7 +129,9 @@ describe('mounted', () => {
 
 		expect(index.onSortEvent).toHaveBeenCalledWith({ keys: CALL_FIRST })
 		expect(ctx.settingsStore.fetchSettings).toHaveBeenCalledTimes(1)
-		expect(ctx.objectStore.fetchCollection).toHaveBeenCalledWith('pipeline', { _limit: 50 })
+		expect(ctx.objectStore.fetchCollection).toHaveBeenCalledWith('pipeline', {
+			_limit: 50,
+		})
 	})
 
 	it('keeps a sort that the address carries', async () => {
@@ -122,9 +142,15 @@ describe('mounted', () => {
 	it('tracks whether the page sort is Call first through the watcher', async () => {
 		const { ctx } = await mountWith({
 			$route: { query: { _order: 'x' } },
-			$refs: { index: { effectiveSortKeys: CALL_FIRST, onSortEvent: vi.fn() } },
+			$refs: {
+				index: { effectiveSortKeys: CALL_FIRST, onSortEvent: vi.fn() },
+			},
 		})
-		expect(ctx.$watch).toHaveBeenCalledWith(expect.any(Function), expect.any(Function), { immediate: true })
+		expect(ctx.$watch).toHaveBeenCalledWith(
+			expect.any(Function),
+			expect.any(Function),
+			{ immediate: true },
+		)
 		expect(ctx.callFirst).toBe(true)
 	})
 })
@@ -137,22 +163,56 @@ describe('rows', () => {
 
 		ctx.openLead({ id: 'lead-7' }, event)
 
-		expect(openRowTarget).toHaveBeenCalledWith(event, { name: 'LeadDetail', params: { id: 'lead-7' } }, router)
+		expect(openRowTarget).toHaveBeenCalledWith(
+			event,
+			{ name: 'LeadDetail', params: { id: 'lead-7' } },
+			router,
+		)
 	})
 
 	it('marks only open, past-due leads in an open stage as overdue', () => {
-		const ctx = context({ stages: [{ name: 'Won', isClosed: true }, { name: 'Open' }] })
+		const ctx = context({
+			stages: [{ name: 'Won', isClosed: true }, { name: 'Open' }],
+		})
 
-		expect(ctx.rowClassFor({ expectedCloseDate: '2000-01-01', stage: 'Open', status: 'open' })).toBe('lead-overdue')
-		expect(ctx.rowClassFor({ expectedCloseDate: '2000-01-01', stage: 'Won', status: 'open' })).toBe('')
-		expect(ctx.rowClassFor({ expectedCloseDate: '2000-01-01', stage: 'Open', status: 'lost' })).toBe('')
-		expect(ctx.rowClassFor({ expectedCloseDate: '2999-01-01', stage: 'Open', status: 'open' })).toBe('')
+		expect(
+			ctx.rowClassFor({
+				expectedCloseDate: '2000-01-01',
+				stage: 'Open',
+				status: 'open',
+			}),
+		).toBe('lead-overdue')
+		expect(
+			ctx.rowClassFor({
+				expectedCloseDate: '2000-01-01',
+				stage: 'Won',
+				status: 'open',
+			}),
+		).toBe('')
+		expect(
+			ctx.rowClassFor({
+				expectedCloseDate: '2000-01-01',
+				stage: 'Open',
+				status: 'lost',
+			}),
+		).toBe('')
+		expect(
+			ctx.rowClassFor({
+				expectedCloseDate: '2999-01-01',
+				stage: 'Open',
+				status: 'open',
+			}),
+		).toBe('')
 	})
 })
 
 describe('loadDefaultPipeline', () => {
 	it('swallows a failed read and keeps the defaults', async () => {
-		const ctx = context({ objectStore: { fetchCollection: vi.fn().mockRejectedValue(new Error('offline')) } })
+		const ctx = context({
+			objectStore: {
+				fetchCollection: vi.fn().mockRejectedValue(new Error('offline')),
+			},
+		})
 
 		await expect(ctx.loadDefaultPipeline()).resolves.toBeUndefined()
 		expect(ctx.defaultPipelineId).toBe('')
@@ -162,7 +222,15 @@ describe('loadDefaultPipeline', () => {
 	it('keeps the stages when the pipeline has none and stringifies the id', async () => {
 		const ctx = context({
 			stages: [{ name: 'Kept' }],
-			objectStore: { fetchCollection: vi.fn().mockResolvedValue([{ id: 42, isDefault: true, propertyMappings: [{ schemaSlug: 'lead' }] }]) },
+			objectStore: {
+				fetchCollection: vi.fn().mockResolvedValue([
+					{
+						id: 42,
+						isDefault: true,
+						propertyMappings: [{ schemaSlug: 'lead' }],
+					},
+				]),
+			},
 		})
 
 		await ctx.loadDefaultPipeline()
@@ -176,15 +244,40 @@ describe('computed config', () => {
 	it('builds the quick filters with the stale threshold in the out-of-date filter', () => {
 		const filters = list.computed.quickFilters.call({ staleThreshold: 21 })
 
-		expect(filters.map((f) => f.label)).toEqual(['Open (lead status)', 'Call first', 'Mine', 'Closes this month', 'Out of date', 'Won', 'Lost'])
-		expect(filters[0]).toEqual({ label: 'Open (lead status)', filter: { status: 'open' }, default: true, showCount: true })
-		expect(filters[1]).toEqual({ label: 'Call first', filter: { status: 'open' }, sort: CALL_FIRST_SORT, showCount: true })
+		expect(filters.map((f) => f.label)).toEqual([
+			'Open (lead status)',
+			'Call first',
+			'Mine',
+			'Closes this month',
+			'Out of date',
+			'Won',
+			'Lost',
+		])
+		expect(filters[0]).toEqual({
+			label: 'Open (lead status)',
+			filter: { status: 'open' },
+			default: true,
+			showCount: true,
+		})
+		expect(filters[1]).toEqual({
+			label: 'Call first',
+			filter: { status: 'open' },
+			sort: CALL_FIRST_SORT,
+			showCount: true,
+		})
 		expect(filters[2].filter).toEqual({ status: 'open', assignee: '@me' })
-		expect(filters[4].filter).toEqual({ status: 'open', '@self[updated][lt]': '@today-21d' })
+		expect(filters[4].filter).toEqual({
+			status: 'open',
+			'@self[updated][lt]': '@today-21d',
+		})
 	})
 
 	it('reads the stale threshold from the settings config', () => {
-		expect(typeof list.computed.staleThreshold.call({ settingsStore: { config: {} } })).toBe('number')
+		expect(
+			typeof list.computed.staleThreshold.call({
+				settingsStore: { config: {} },
+			}),
+		).toBe('number')
 	})
 
 	it('offers download and a primary new-lead button', () => {
@@ -196,7 +289,12 @@ describe('computed config', () => {
 
 	it('passes the default pipeline to the page config only once known', () => {
 		expect(list.computed.appConfig.call({ defaultPipelineId: '' })).toEqual({})
-		expect(list.computed.appConfig.call({ defaultPipelineId: 'p-1' })).toEqual({ defaultPipeline: 'p-1' })
-		expect(list.computed.sidebarConfig.call({})).toEqual({ enabled: true, showMetadata: true })
+		expect(list.computed.appConfig.call({ defaultPipelineId: 'p-1' })).toEqual({
+			defaultPipeline: 'p-1',
+		})
+		expect(list.computed.sidebarConfig.call({})).toEqual({
+			enabled: true,
+			showMetadata: true,
+		})
 	})
 })

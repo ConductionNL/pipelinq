@@ -15,7 +15,10 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 const SidebarStub = vi.hoisted(() => ({ name: 'CnObjectSidebarStub' }))
 
-vi.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js', () => ({ default: SidebarStub }))
+vi.mock(
+	'@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js',
+	() => ({ default: SidebarStub }),
+)
 
 let App
 
@@ -34,7 +37,9 @@ describe('App object sidebar', () => {
 
 	it('is not imported from the library index', () => {
 		const source = readFileSync(join(__dirname, '../../src/App.vue'), 'utf8')
-		const indexImport = source.match(/import\s*\{([^}]*)\}\s*from '@conduction\/nextcloud-vue'/)
+		const indexImport = source.match(
+			/import\s*\{([^}]*)\}\s*from '@conduction\/nextcloud-vue'/,
+		)
 		expect(indexImport).not.toBeNull()
 		expect(indexImport[1]).not.toMatch(/CnObjectSidebar/)
 	})

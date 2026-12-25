@@ -257,6 +257,24 @@ class FullExportAttachedFilesTest extends TestCase {
 	}//end testAttachedFilesArePresentUnderTheirObjectIdentifier()
 
 	/**
+	 * An empty `@self.id` is skipped, and the uuid wins over a plain id.
+	 *
+	 * @return void
+	 */
+	public function testTheUuidBeatsAPlainIdWhenSelfIdIsEmpty(): void {
+		$reader  = $this->reader(['lead-uuid' => [$this->file(name: 'a.txt', content: 'A')]]);
+		$service = $this->service(
+			objectsBySchema: ['sch-lead' => [['@self' => ['id' => ''], 'uuid' => 'lead-uuid', 'id' => 'lead-id']]],
+			reader: $reader
+		);
+		$path = $this->archivePath();
+
+		$service->writeArchive(path: $path, exportedAt: '2026-11-14T10:00:00+00:00');
+
+		$this->assertSame(['lead-uuid'], $reader->asked);
+	}//end testTheUuidBeatsAPlainIdWhenSelfIdIsEmpty()
+
+	/**
 	 * Without OpenRegister's reader the rest is exported and the manifest says the files are not included.
 	 *
 	 * @return void

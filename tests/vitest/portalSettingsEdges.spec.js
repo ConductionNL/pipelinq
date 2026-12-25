@@ -31,8 +31,16 @@ vi.mock('../../src/components/admin/ServiceAccountPicker.vue', () => ({
 		props: ['url', 'help', 'savedMessage'],
 		render() {
 			return h('div', { 'data-testid': 'picker' }, [
-				h('span', { class: 'picker-help' }, this.help('pipelinq-portal-service')),
-				h('span', { class: 'picker-saved' }, this.savedMessage('portal-svc')),
+				h(
+					'span',
+					{ class: 'picker-help' },
+					this.help('pipelinq-portal-service'),
+				),
+				h(
+					'span',
+					{ class: 'picker-saved' },
+					this.savedMessage('portal-svc'),
+				),
 			])
 		},
 	},
@@ -40,7 +48,15 @@ vi.mock('../../src/components/admin/ServiceAccountPicker.vue', () => ({
 
 function slot(tag) {
 	return {
-		props: ['modelValue', 'type', 'name', 'description', 'disabled', 'variant', 'ariaLabel'],
+		props: [
+			'modelValue',
+			'type',
+			'name',
+			'description',
+			'disabled',
+			'variant',
+			'ariaLabel',
+		],
 		emits: ['update:modelValue', 'click'],
 		render() {
 			return h(tag, { onClick: () => this.$emit('click') }, [
@@ -65,8 +81,18 @@ const { default: PortalSettings } =
 	await import('../../src/components/admin/PortalSettings.vue')
 
 const TENANTS = [
-	{ tenantId: 'oost', displayName: 'Mijn Oost', enabledFeatures: ['requests'], status: 'live' },
-	{ tenantId: 'west', displayName: 'Mijn West', enabledFeatures: ['requests'], status: 'live' },
+	{
+		tenantId: 'oost',
+		displayName: 'Mijn Oost',
+		enabledFeatures: ['requests'],
+		status: 'live',
+	},
+	{
+		tenantId: 'west',
+		displayName: 'Mijn West',
+		enabledFeatures: ['requests'],
+		status: 'live',
+	},
 ]
 
 /**
@@ -77,12 +103,17 @@ const TENANTS = [
 function answer(answers) {
 	axiosMock.get.mockImplementation((url, options = {}) => {
 		const suffix = url.replace('/index.php/apps/pipelinq/portal/api/admin/', '')
-		const key = suffix === 'audit-events' && options.params?.all === '1' ? 'recent' : suffix
+		const key =
+			suffix === 'audit-events' && options.params?.all === '1'
+				? 'recent'
+				: suffix
 		const value = answers[key]
 		if (value instanceof Error) {
 			return Promise.reject(value)
 		}
-		return Promise.resolve({ data: typeof value === 'function' ? value(options.params || {}) : value })
+		return Promise.resolve({
+			data: typeof value === 'function' ? value(options.params || {}) : value,
+		})
 	})
 }
 
@@ -111,9 +142,15 @@ describe('the portal admin tab off its happy path', () => {
 		expect(wrapper.text()).toContain('No portals yet.')
 		expect(wrapper.text()).toContain('No portal actions yet.')
 		expect(wrapper.find('[data-testid="portal-form"]').exists()).toBe(false)
-		expect(wrapper.text()).toContain('Could not load the customer portal configuration.')
-		expect(wrapper.find('[data-testid="portal-tab-audit"]').text()).toContain('0')
-		const configCall = axiosMock.get.mock.calls.find(([url]) => url.endsWith('/tenant-config'))
+		expect(wrapper.text()).toContain(
+			'Could not load the customer portal configuration.',
+		)
+		expect(wrapper.find('[data-testid="portal-tab-audit"]').text()).toContain(
+			'0',
+		)
+		const configCall = axiosMock.get.mock.calls.find(([url]) =>
+			url.endsWith('/tenant-config'),
+		)
 		expect(configCall[1].params.tenantId).toBe('default')
 	})
 
@@ -127,15 +164,24 @@ describe('the portal admin tab off its happy path', () => {
 		})
 		const wrapper = await mountTab()
 
-		expect(wrapper.text()).toContain('This tenant has no saved configuration yet.')
-		expect(wrapper.find('[data-testid="portal-form"] h3').text()).toBe('New portal')
+		expect(wrapper.text()).toContain(
+			'This tenant has no saved configuration yet.',
+		)
+		expect(wrapper.find('[data-testid="portal-form"] h3').text()).toBe(
+			'New portal',
+		)
 	})
 
 	it('refuses to save a new portal without a name', async () => {
 		answer({
 			tenants: { tenants: TENANTS },
 			recent: { events: [] },
-			'tenant-config': (params) => ({ configured: true, config: TENANTS.find((tenant) => tenant.tenantId === params.tenantId) }),
+			'tenant-config': (params) => ({
+				configured: true,
+				config: TENANTS.find(
+					(tenant) => tenant.tenantId === params.tenantId,
+				),
+			}),
 			accounts: { accounts: [] },
 			'audit-events': { events: [] },
 		})
@@ -148,18 +194,27 @@ describe('the portal admin tab off its happy path', () => {
 
 		expect(axiosMock.post).not.toHaveBeenCalled()
 		expect(wrapper.text()).toContain('Give the portal a name first.')
-		expect(wrapper.text()).not.toContain('This tenant has no saved configuration yet.')
+		expect(wrapper.text()).not.toContain(
+			'This tenant has no saved configuration yet.',
+		)
 	})
 
 	it('saves every field of the form, the tabs and the audience', async () => {
 		answer({
 			tenants: { tenants: TENANTS },
 			recent: { events: [] },
-			'tenant-config': (params) => ({ configured: true, config: TENANTS.find((tenant) => tenant.tenantId === params.tenantId) }),
+			'tenant-config': (params) => ({
+				configured: true,
+				config: TENANTS.find(
+					(tenant) => tenant.tenantId === params.tenantId,
+				),
+			}),
 			accounts: { accounts: [] },
 			'audit-events': { events: [] },
 		})
-		axiosMock.post.mockImplementation((url, body) => Promise.resolve({ data: body.config }))
+		axiosMock.post.mockImplementation((url, body) =>
+			Promise.resolve({ data: body.config }),
+		)
 		const wrapper = await mountTab()
 
 		await wrapper.find('#portal-custom-domain').setValue('  mijn.oost.example ')
@@ -197,18 +252,27 @@ describe('the portal admin tab off its happy path', () => {
 		answer({
 			tenants: { tenants: TENANTS },
 			recent: { events: [] },
-			'tenant-config': (params) => ({ configured: true, config: TENANTS.find((tenant) => tenant.tenantId === params.tenantId) }),
+			'tenant-config': (params) => ({
+				configured: true,
+				config: TENANTS.find(
+					(tenant) => tenant.tenantId === params.tenantId,
+				),
+			}),
 			accounts: { accounts: [] },
 			'audit-events': { events: [] },
 		})
 		const wrapper = await mountTab()
 		axiosMock.get.mockClear()
 
-		await wrapper.findAllComponents({ name: 'NcActionButton' })[1].trigger('click')
+		await wrapper
+			.findAllComponents({ name: 'NcActionButton' })[1]
+			.trigger('click')
 		await flushPromises()
 
 		expect(wrapper.find('#portal-display-name').element.value).toBe('Mijn West')
-		const configCalls = axiosMock.get.mock.calls.filter(([url]) => url.endsWith('/tenant-config'))
+		const configCalls = axiosMock.get.mock.calls.filter(([url]) =>
+			url.endsWith('/tenant-config'),
+		)
 		expect(configCalls).toHaveLength(1)
 		expect(configCalls[0][1].params.tenantId).toBe('west')
 	})
@@ -217,20 +281,51 @@ describe('the portal admin tab off its happy path', () => {
 		answer({
 			tenants: { tenants: TENANTS },
 			recent: { events: [] },
-			'tenant-config': (params) => ({ configured: true, config: TENANTS.find((tenant) => tenant.tenantId === params.tenantId) }),
-			accounts: { accounts: [{ id: 'a1', displayName: 'Jan', email: 'jan@example.nl', status: 'active' }] },
-			'audit-events': { events: [{ eventType: 'login', outcome: 'success', occurredAt: '2026-10-01T10:00:00Z', accountId: 'a1' }] },
+			'tenant-config': (params) => ({
+				configured: true,
+				config: TENANTS.find(
+					(tenant) => tenant.tenantId === params.tenantId,
+				),
+			}),
+			accounts: {
+				accounts: [
+					{
+						id: 'a1',
+						displayName: 'Jan',
+						email: 'jan@example.nl',
+						status: 'active',
+					},
+				],
+			},
+			'audit-events': {
+				events: [
+					{
+						eventType: 'login',
+						outcome: 'success',
+						occurredAt: '2026-10-01T10:00:00Z',
+						accountId: 'a1',
+					},
+				],
+			},
 		})
 		const wrapper = await mountTab()
 
 		await wrapper.find('[data-testid="portal-tab-audit"]').trigger('click')
-		expect(wrapper.find('[data-testid="portal-tab-audit"]').attributes('aria-selected')).toBe('true')
+		expect(
+			wrapper
+				.find('[data-testid="portal-tab-audit"]')
+				.attributes('aria-selected'),
+		).toBe('true')
 		expect(wrapper.text()).toContain('jan@example.nl')
 		expect(wrapper.text()).toContain('login')
 		expect(wrapper.find('[data-testid="portal-form"]').exists()).toBe(false)
 
 		await wrapper.find('[data-testid="portal-tab-tenants"]').trigger('click')
-		expect(wrapper.find('[data-testid="portal-tab-tenants"]').attributes('aria-selected')).toBe('true')
+		expect(
+			wrapper
+				.find('[data-testid="portal-tab-tenants"]')
+				.attributes('aria-selected'),
+		).toBe('true')
 		expect(wrapper.find('[data-testid="portal-form"]').exists()).toBe(true)
 	})
 
@@ -240,18 +335,35 @@ describe('the portal admin tab off its happy path', () => {
 			tenants: { tenants: TENANTS },
 			recent: {
 				events: [
-					{ tenantId: 'oost', eventType: 'login', occurredAt: now.toISOString(), accountName: 'Jan' },
-					{ tenantId: 'gone', eventType: 'login', occurredAt: 'yesterday-ish', objectId: 'obj-1' },
+					{
+						tenantId: 'oost',
+						eventType: 'login',
+						occurredAt: now.toISOString(),
+						accountName: 'Jan',
+					},
+					{
+						tenantId: 'gone',
+						eventType: 'login',
+						occurredAt: 'yesterday-ish',
+						objectId: 'obj-1',
+					},
 					{ eventType: 'logout' },
 				],
 				total: 3,
 			},
-			'tenant-config': (params) => ({ configured: true, config: TENANTS.find((tenant) => tenant.tenantId === params.tenantId) }),
+			'tenant-config': (params) => ({
+				configured: true,
+				config: TENANTS.find(
+					(tenant) => tenant.tenantId === params.tenantId,
+				),
+			}),
 			accounts: { accounts: [] },
 			'audit-events': { events: [] },
 		})
 		const wrapper = await mountTab()
-		const rows = wrapper.findAll('[data-testid="portal-recent-row"]').map((row) => row.findAll('td').map((cell) => cell.text()))
+		const rows = wrapper
+			.findAll('[data-testid="portal-recent-row"]')
+			.map((row) => row.findAll('td').map((cell) => cell.text()))
 
 		expect(rows[0][0]).toMatch(/^today /)
 		expect(rows[0].slice(1)).toEqual(['Jan', 'Mijn Oost', 'login', ''])
@@ -269,9 +381,14 @@ describe('the portal admin tab off its happy path', () => {
 		})
 		const wrapper = await mountTab()
 
-		expect(wrapper.find('.picker-help').text()).toContain('It joins the group pipelinq-portal-service,')
-		expect(wrapper.find('.picker-saved').text()).toBe('The portal now saves as portal-svc.')
-		expect(wrapper.findComponent({ name: 'ServiceAccountPicker' }).props('url'))
-			.toBe('/index.php/apps/pipelinq/portal/api/admin/service-account')
+		expect(wrapper.find('.picker-help').text()).toContain(
+			'It joins the group pipelinq-portal-service,',
+		)
+		expect(wrapper.find('.picker-saved').text()).toBe(
+			'The portal now saves as portal-svc.',
+		)
+		expect(
+			wrapper.findComponent({ name: 'ServiceAccountPicker' }).props('url'),
+		).toBe('/index.php/apps/pipelinq/portal/api/admin/service-account')
 	})
 })

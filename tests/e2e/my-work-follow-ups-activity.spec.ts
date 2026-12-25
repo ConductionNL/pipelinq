@@ -37,17 +37,26 @@ interface Handler {
 	password: string
 }
 
-const NOOR: Handler = { id: `e2e-mwf-noor-${RUN}`, displayName: `Noor Bellen ${RUN}`, password: `Mwf-${RUN}-Noor-42!` }
-const EVA: Handler = { id: `e2e-mwf-eva-${RUN}`, displayName: `Eva Stil ${RUN}`, password: `Mwf-${RUN}-Eva-42!` }
+const NOOR: Handler = {
+	id: `e2e-mwf-noor-${RUN}`,
+	displayName: `Noor Bellen ${RUN}`,
+	password: `Mwf-${RUN}-Noor-42!`,
+}
+const EVA: Handler = {
+	id: `e2e-mwf-eva-${RUN}`,
+	displayName: `Eva Stil ${RUN}`,
+	password: `Mwf-${RUN}-Eva-42!`,
+}
 
 const TITLE = {
 	today: `Terugbellen over de parkeervergunning ${RUN}`,
 	inThree: `Offerte nabellen ${RUN}`,
 	missed: `Klant terugbellen over de aanslag ${RUN}`,
 	lead: `Schoonmaakcontract stadskantoor ${RUN}`,
+	ticket: `Vraag over de afvalpas ${RUN}`,
 }
 
-const ids: Array<{ schema: string, id: string }> = []
+const ids: Array<{ schema: string; id: string }> = []
 let leadId = ''
 let admin: APIRequestContext
 
@@ -72,7 +81,10 @@ function at(days: number, time: string): string {
  */
 async function make(schema: string, body: Record<string, unknown>): Promise<string> {
 	const res = await admin.post(`${OBJECTS}/${schema}`, { data: body })
-	expect(res.ok(), `creating a ${schema}: ${res.status()} ${await res.text()}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`creating a ${schema}: ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 	const id = (await res.json()).id as string
 	ids.push({ schema, id })
 	return id
@@ -85,12 +97,21 @@ async function make(schema: string, body: Record<string, unknown>): Promise<stri
  */
 async function provision(handler: Handler): Promise<void> {
 	const made = await admin.post('/ocs/v2.php/cloud/users', {
-		form: { userid: handler.id, password: handler.password, displayName: handler.displayName },
+		form: {
+			userid: handler.id,
+			password: handler.password,
+			displayName: handler.displayName,
+		},
 	})
 	expect(made.ok(), `creating ${handler.id}: ${made.status()}`).toBeTruthy()
 	await admin.post('/ocs/v2.php/cloud/groups', { form: { groupid: GROUP } })
-	const joined = await admin.post(`/ocs/v2.php/cloud/users/${handler.id}/groups`, { form: { groupid: GROUP } })
-	expect(joined.ok(), `adding ${handler.id} to ${GROUP}: ${joined.status()}`).toBeTruthy()
+	const joined = await admin.post(`/ocs/v2.php/cloud/users/${handler.id}/groups`, {
+		form: { groupid: GROUP },
+	})
+	expect(
+		joined.ok(),
+		`adding ${handler.id} to ${GROUP}: ${joined.status()}`,
+	).toBeTruthy()
 }
 
 /**
@@ -100,16 +121,29 @@ async function provision(handler: Handler): Promise<void> {
  * @param handler Who signs in.
  * @param width The viewport width.
  */
-async function openMyWork(page: Page, handler: Handler, width = 1440): Promise<void> {
+async function openMyWork(
+	page: Page,
+	handler: Handler,
+	width = 1440,
+): Promise<void> {
 	await page.setViewportSize({ width, height: 1000 })
 	await login(page, handler.id, handler.password)
 	await page.goto('/index.php/apps/pipelinq/my-work')
-	await expect(page.locator('h1').filter({ hasText: 'My work' }).first()).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.locator('h1').filter({ hasText: 'My work' }).first(),
+	).toBeVisible({ timeout: 30_000 })
 	// A new account gets the support dialog and then the tour, one after the
 	// other; each covers the page until it is closed.
 	for (let round = 0; round < 3; round++) {
-		const overlay = page.locator('.cn-support-dialog, [data-testid="cn-support-dialog"], .cn-walkthrough').first()
-		const shown = await overlay.waitFor({ timeout: 5_000 }).then(() => true).catch(() => false)
+		const overlay = page
+			.locator(
+				'.cn-support-dialog, [data-testid="cn-support-dialog"], .cn-walkthrough',
+			)
+			.first()
+		const shown = await overlay
+			.waitFor({ timeout: 5_000 })
+			.then(() => true)
+			.catch(() => false)
 		if (!shown) {
 			break
 		}
@@ -144,7 +178,10 @@ function row(scope: Locator, title: string): Locator {
  * @param page The page.
  */
 async function followUpsOnly(page: Page): Promise<Locator> {
-	await page.getByRole('radiogroup', { name: 'Show' }).getByText('Follow-ups', { exact: true }).click()
+	await page
+		.getByRole('radiogroup', { name: 'Show' })
+		.getByText('Follow-ups', { exact: true })
+		.click()
 	await expect(page).toHaveURL(/lens=tasks/)
 	const list = widget(page, 'my-follow-ups')
 	await expect(list.getByRole('heading', { name: 'My follow-ups' })).toBeVisible()
@@ -163,18 +200,58 @@ test.beforeAll(async () => {
 	await provision(NOOR)
 	await provision(EVA)
 
-	await make('crmTask', { subject: TITLE.today, type: 'callbackRequest', assigneeUserId: NOOR.id, deadline: at(0, '22:00') })
-	await make('crmTask', { subject: TITLE.inThree, type: 'followUpTask', assigneeUserId: NOOR.id, deadline: at(3, '12:00') })
-	await make('crmTask', { subject: TITLE.missed, type: 'callbackRequest', assigneeUserId: NOOR.id, deadline: at(-2, '12:00') })
+	await make('crmTask', {
+		subject: TITLE.today,
+		type: 'callbackRequest',
+		assigneeUserId: NOOR.id,
+		deadline: at(0, '22:00'),
+	})
+	await make('crmTask', {
+		subject: TITLE.inThree,
+		type: 'followUpTask',
+		assigneeUserId: NOOR.id,
+		deadline: at(3, '12:00'),
+	})
+	await make('crmTask', {
+		subject: TITLE.missed,
+		type: 'callbackRequest',
+		assigneeUserId: NOOR.id,
+		deadline: at(-2, '12:00'),
+	})
 
 	const pipeline = await make('pipeline', {
 		title: `Verkoop e2e ${RUN}`,
-		stages: [{ name: 'Nieuw', order: 1 }, { name: 'Voorstel', order: 2 }],
+		stages: [
+			{ name: 'Nieuw', order: 1 },
+			{ name: 'Voorstel', order: 2 },
+		],
 	})
-	leadId = await make('lead', { title: TITLE.lead, assignee: NOOR.id, pipeline, stage: 'Nieuw', status: 'open', expectedCloseDate: at(20, '12:00').slice(0, 10) })
+	leadId = await make('lead', {
+		title: TITLE.lead,
+		assignee: NOOR.id,
+		pipeline,
+		stage: 'Nieuw',
+		status: 'open',
+		expectedCloseDate: at(20, '12:00').slice(0, 10),
+	})
 	// A colleague moves the lead on: the change Recent activity reports.
-	const moved = await admin.patch(`${OBJECTS}/lead/${leadId}`, { data: { stage: 'Voorstel' } })
+	const moved = await admin.patch(`${OBJECTS}/lead/${leadId}`, {
+		data: { stage: 'Voorstel' },
+	})
 	expect(moved.ok(), `moving the lead: ${moved.status()}`).toBeTruthy()
+
+	// A colleague takes a ticket of Noor's into progress: a status change.
+	const ticketId = await make('ticket', {
+		ticketType: 'request',
+		title: TITLE.ticket,
+		status: 'new',
+		priority: 'normal',
+		assignee: NOOR.id,
+	})
+	const started = await admin.patch(`${OBJECTS}/ticket/${ticketId}`, {
+		data: { status: 'in_progress' },
+	})
+	expect(started.ok(), `starting the ticket: ${started.status()}`).toBeTruthy()
 })
 
 test.afterAll(async () => {
@@ -185,7 +262,9 @@ test.afterAll(async () => {
 		await admin.delete(`${OBJECTS}/${schema}/${id}`).catch(() => undefined)
 	}
 	for (const handler of [NOOR, EVA]) {
-		await admin.delete(`/ocs/v2.php/cloud/users/${handler.id}`).catch(() => undefined)
+		await admin
+			.delete(`/ocs/v2.php/cloud/users/${handler.id}`)
+			.catch(() => undefined)
 	}
 	await admin.dispose()
 })
@@ -193,13 +272,20 @@ test.afterAll(async () => {
 /**
  * @e2e my-work::a-call-back-planned-this-afternoon
  */
-test('a follow-up planned later today reads its time and "Follow-up today"', async ({ page }) => {
-	test.skip(new Date().getUTCHours() >= 22, 'the follow-up is planned at 22:00 UTC today; after that it is overdue')
+test('a follow-up planned later today reads its time and "Follow-up today"', async ({
+	page,
+}) => {
+	test.skip(
+		new Date().getUTCHours() >= 22,
+		'the follow-up is planned at 22:00 UTC today; after that it is overdue',
+	)
 	await openMyWork(page, NOOR)
 	const today = row(await followUpsOnly(page), TITLE.today)
 	await expect(today).toHaveCount(1)
 	await expect(today).toContainText('planned 22:00')
-	await expect(today.getByTestId('cn-record-list-due')).toHaveText('Follow-up today')
+	await expect(today.getByTestId('cn-record-list-due')).toHaveText(
+		'Follow-up today',
+	)
 })
 
 /**
@@ -215,11 +301,17 @@ test('a follow-up in three days reads "In 3 days"', async ({ page }) => {
 /**
  * @e2e my-work::a-missed-follow-up
  */
-test('a missed follow-up reads "2 days overdue" and stands under Overdue on a phone', async ({ page }) => {
+test('a missed follow-up reads "2 days overdue" and stands under Overdue on a phone', async ({
+	page,
+}) => {
 	await openMyWork(page, NOOR)
 	const missed = row(await followUpsOnly(page), TITLE.missed)
-	await expect(missed.getByTestId('cn-record-list-due')).toHaveText('2 days overdue')
-	await expect(missed.getByTestId('cn-record-list-due')).toHaveClass(/cn-record-list__due--danger/)
+	await expect(missed.getByTestId('cn-record-list-due')).toHaveText(
+		'2 days overdue',
+	)
+	await expect(missed.getByTestId('cn-record-list-due')).toHaveClass(
+		/cn-record-list__due--danger/,
+	)
 
 	await page.setViewportSize({ width: 375, height: 800 })
 	const phone = widget(page, 'my-items-phone')
@@ -227,9 +319,14 @@ test('a missed follow-up reads "2 days overdue" and stands under Overdue on a ph
 	const text = (await phone.innerText()).replace(/\s+/g, ' ')
 	const overdue = text.search(/overdue/i)
 	expect(overdue, 'an Overdue heading').toBeGreaterThanOrEqual(0)
-	expect(text.indexOf(TITLE.missed), 'the missed follow-up under Overdue').toBeGreaterThan(overdue)
-	expect(text.indexOf(TITLE.missed), 'the missed follow-up before the follow-up in three days')
-		.toBeLessThan(text.indexOf(TITLE.inThree))
+	expect(
+		text.indexOf(TITLE.missed),
+		'the missed follow-up under Overdue',
+	).toBeGreaterThan(overdue)
+	expect(
+		text.indexOf(TITLE.missed),
+		'the missed follow-up before the follow-up in three days',
+	).toBeLessThan(text.indexOf(TITLE.inThree))
 })
 
 /**
@@ -238,22 +335,57 @@ test('a missed follow-up reads "2 days overdue" and stands under Overdue on a ph
 test('a Recent activity entry for a lead opens the lead', async ({ page }) => {
 	await openMyWork(page, NOOR)
 	const activity = widget(page, 'my-activity')
-	await expect(activity.getByRole('heading', { name: 'Recent activity' })).toBeVisible()
+	await expect(
+		activity.getByRole('heading', { name: 'Recent activity' }),
+	).toBeVisible()
 	const entry = activity.getByRole('link').filter({ hasText: TITLE.lead }).first()
 	await expect(entry).toBeVisible({ timeout: 15_000 })
 	await expect(entry).toContainText('Lead')
 	await entry.click()
 	await expect(page).toHaveURL(new RegExp(`/leads/${leadId}`))
-	await expect(page.getByText(TITLE.lead).locator('visible=true').first()).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.getByText(TITLE.lead).locator('visible=true').first(),
+	).toBeVisible({ timeout: 30_000 })
+})
+
+/**
+ * @e2e my-work::changes-on-my-items-since-yesterday
+ *
+ * The scenario's change is two hours old; the run's change is seconds old, so
+ * the relative time reads "just now" rather than "2 h ago". What is asserted
+ * is the shape: the ticket, a relative time, who changed it and that the
+ * status changed.
+ */
+test("a colleague's status change on a ticket of the handler is listed under Recent activity", async ({
+	page,
+}) => {
+	await openMyWork(page, NOOR)
+	const activity = widget(page, 'my-activity')
+	await expect(
+		activity.getByRole('heading', { name: 'Recent activity' }),
+	).toBeVisible()
+	const entry = activity
+		.getByTestId('cn-record-list-item')
+		.filter({ hasText: TITLE.ticket })
+		.first()
+	await expect(entry).toBeVisible({ timeout: 15_000 })
+	await expect(entry.locator('.cn-status-badge')).toHaveText('Request')
+	await expect(entry.locator('.cn-record-list__meta')).toHaveText(
+		/^(just now|\d+ (min|h) ago) · admin · status\b/,
+	)
 })
 
 /**
  * @e2e my-work::nothing-changed
  */
-test('Recent activity of a handler whose items did not change says so', async ({ page }) => {
+test('Recent activity of a handler whose items did not change says so', async ({
+	page,
+}) => {
 	await openMyWork(page, EVA)
 	const activity = widget(page, 'my-activity')
-	await expect(activity.getByRole('heading', { name: 'Recent activity' })).toBeVisible()
+	await expect(
+		activity.getByRole('heading', { name: 'Recent activity' }),
+	).toBeVisible()
 	await expect(activity).toContainText('No recent activity on your items')
 	await expect(activity.getByRole('link')).toHaveCount(0)
 })
@@ -267,11 +399,24 @@ test('Recent activity stays collapsed after a reload', async ({ page }) => {
 	const entry = activity.getByRole('link').filter({ hasText: TITLE.lead }).first()
 	await expect(entry).toBeVisible({ timeout: 15_000 })
 
-	await activity.getByRole('button', { name: /collapse|fold|hide/i }).first().click()
+	await activity
+		.getByRole('button', { name: /collapse|fold|hide/i })
+		.first()
+		.click()
 	await expect(entry).toBeHidden()
 
 	await page.reload()
-	await expect(page.locator('h1').filter({ hasText: 'My work' }).first()).toBeVisible({ timeout: 30_000 })
-	await expect(widget(page, 'my-activity').getByRole('heading', { name: 'Recent activity' })).toBeVisible()
-	await expect(widget(page, 'my-activity').getByRole('link').filter({ hasText: TITLE.lead })).toHaveCount(0)
+	await expect(
+		page.locator('h1').filter({ hasText: 'My work' }).first(),
+	).toBeVisible({ timeout: 30_000 })
+	await expect(
+		widget(page, 'my-activity').getByRole('heading', {
+			name: 'Recent activity',
+		}),
+	).toBeVisible()
+	await expect(
+		widget(page, 'my-activity')
+			.getByRole('link')
+			.filter({ hasText: TITLE.lead }),
+	).toHaveCount(0)
 })

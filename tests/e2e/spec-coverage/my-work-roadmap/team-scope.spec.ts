@@ -51,7 +51,10 @@ const tickets: string[] = []
  * @param user.username The user id.
  * @param user.password The password.
  */
-async function as(user: { username: string; password: string }): Promise<APIRequestContext> {
+async function as(user: {
+	username: string
+	password: string
+}): Promise<APIRequestContext> {
 	// Nextcloud's 401 names no WWW-Authenticate challenge, so the credentials
 	// go on every request; and the context starts without the config's admin
 	// session, which request.newContext otherwise inherits.
@@ -71,7 +74,14 @@ async function as(user: { username: string; password: string }): Promise<APIRequ
  */
 async function ticketFor(assignee: string, title: string): Promise<void> {
 	const res = await admin.post(`${OBJECTS}/ticket`, {
-		data: { title, ticketType: 'request', status: 'new', priority: 'normal', channel: 'email', assignee },
+		data: {
+			title,
+			ticketType: 'request',
+			status: 'new',
+			priority: 'normal',
+			channel: 'email',
+			assignee,
+		},
 	})
 	expect(res.ok(), `creating ${title}: ${res.status()}`).toBeTruthy()
 	const body = await res.json()
@@ -84,10 +94,15 @@ async function ticketFor(assignee: string, title: string): Promise<void> {
  * @param ctx The user's request context.
  * @param query The scope and member.
  */
-async function titles(ctx: APIRequestContext, query: Record<string, string>): Promise<string[]> {
+async function titles(
+	ctx: APIRequestContext,
+	query: Record<string, string>,
+): Promise<string[]> {
 	const res = await ctx.get(ITEMS, { params: query })
 	expect(res.status(), `items ${JSON.stringify(query)}`).toBe(200)
-	return ((await res.json()).items ?? []).map((item: { title: string }) => item.title)
+	return ((await res.json()).items ?? []).map(
+		(item: { title: string }) => item.title,
+	)
 }
 
 test.describe('My work: role-based content', () => {
@@ -95,23 +110,57 @@ test.describe('My work: role-based content', () => {
 
 	test.beforeAll(async () => {
 		admin = await as(ADMIN)
-		previousGroups = String((await (await admin.get(SETTINGS)).json()).config?.my_work_manager_groups ?? '')
+		previousGroups = String(
+			(await (await admin.get(SETTINGS)).json()).config?.my_work_manager_groups
+				?? '',
+		)
 
 		for (const user of [MANAGER, MEMBER, AGENT]) {
-			const res = await admin.post('/ocs/v2.php/cloud/users', { form: { userid: user.username, password: user.password } })
-			expect(res.ok(), `creating ${user.username}: ${res.status()}`).toBeTruthy()
+			const res = await admin.post('/ocs/v2.php/cloud/users', {
+				form: { userid: user.username, password: user.password },
+			})
+			expect(
+				res.ok(),
+				`creating ${user.username}: ${res.status()}`,
+			).toBeTruthy()
 		}
 		// All three are CRM staff: OpenRegister reads tickets under the user's
 		// own rights (design D5), and the ticket schema grants reading to `sales`.
 		await admin.post('/ocs/v2.php/cloud/groups', { form: { groupid: STAFF } })
 		for (const user of [MANAGER, MEMBER, AGENT]) {
-			expect((await admin.post(`/ocs/v2.php/cloud/users/${user.username}/groups`, { form: { groupid: STAFF } })).ok()).toBeTruthy()
+			expect(
+				(
+					await admin.post(
+						`/ocs/v2.php/cloud/users/${user.username}/groups`,
+						{ form: { groupid: STAFF } },
+					)
+				).ok(),
+			).toBeTruthy()
 		}
-		expect((await admin.post('/ocs/v2.php/cloud/groups', { form: { groupid: GROUP } })).ok()).toBeTruthy()
+		expect(
+			(
+				await admin.post('/ocs/v2.php/cloud/groups', {
+					form: { groupid: GROUP },
+				})
+			).ok(),
+		).toBeTruthy()
 		for (const user of [MANAGER, MEMBER]) {
-			expect((await admin.post(`/ocs/v2.php/cloud/users/${user.username}/groups`, { form: { groupid: GROUP } })).ok()).toBeTruthy()
+			expect(
+				(
+					await admin.post(
+						`/ocs/v2.php/cloud/users/${user.username}/groups`,
+						{ form: { groupid: GROUP } },
+					)
+				).ok(),
+			).toBeTruthy()
 		}
-		expect((await admin.put(SETTINGS, { data: { my_work_manager_groups: GROUP } })).ok()).toBeTruthy()
+		expect(
+			(
+				await admin.put(SETTINGS, {
+					data: { my_work_manager_groups: GROUP },
+				})
+			).ok(),
+		).toBeTruthy()
 
 		await ticketFor(MANAGER.username, `Manager ticket ${RUN}`)
 		await ticketFor(MEMBER.username, `Member ticket ${RUN}`)
@@ -119,7 +168,9 @@ test.describe('My work: role-based content', () => {
 	})
 
 	test.afterAll(async () => {
-		await admin.put(SETTINGS, { data: { my_work_manager_groups: previousGroups } })
+		await admin.put(SETTINGS, {
+			data: { my_work_manager_groups: previousGroups },
+		})
 		for (const id of tickets) {
 			await admin.delete(`${OBJECTS}/ticket/${id}`)
 		}
@@ -139,21 +190,36 @@ test.describe('My work: role-based content', () => {
 		expect(own).toContain(`Agent ticket ${RUN}`)
 		expect(own).not.toContain(`Member ticket ${RUN}`)
 
-		expect((await agent.get(ITEMS, { params: { scope: 'team' } })).status()).toBe(400)
+		expect(
+			(await agent.get(ITEMS, { params: { scope: 'team' } })).status(),
+		).toBe(400)
 		await agent.dispose()
 	})
 
 	test('a manager looks at the team, each member with their open count', async () => {
 		const manager = await as(MANAGER)
 		const team = await (await manager.get(TEAM)).json()
-		expect(team.scopes.map((scope: { value: string }) => scope.value)).toEqual(['mine', 'team'])
-		const counts = Object.fromEntries(team.members.map((m: { value: string; count: number }) => [m.value, m.count]))
+		expect(team.scopes.map((scope: { value: string }) => scope.value)).toEqual([
+			'mine',
+			'team',
+		])
+		const counts = Object.fromEntries(
+			team.members.map((m: { value: string; count: number }) => [
+				m.value,
+				m.count,
+			]),
+		)
 		expect(counts[MANAGER.username]).toBeGreaterThanOrEqual(1)
 		expect(counts[MEMBER.username]).toBeGreaterThanOrEqual(1)
 		expect(counts[AGENT.username]).toBeUndefined()
 
 		const teamWork = await titles(manager, { scope: 'team' })
-		expect(teamWork).toEqual(expect.arrayContaining([`Manager ticket ${RUN}`, `Member ticket ${RUN}`]))
+		expect(teamWork).toEqual(
+			expect.arrayContaining([
+				`Manager ticket ${RUN}`,
+				`Member ticket ${RUN}`,
+			]),
+		)
 		expect(teamWork).not.toContain(`Agent ticket ${RUN}`)
 		await manager.dispose()
 	})
@@ -165,17 +231,36 @@ test.describe('My work: role-based content', () => {
 		expect(one).not.toContain(`Manager ticket ${RUN}`)
 
 		const back = await titles(manager, { scope: 'team', member: '' })
-		expect(back).toEqual(expect.arrayContaining([`Manager ticket ${RUN}`, `Member ticket ${RUN}`]))
+		expect(back).toEqual(
+			expect.arrayContaining([
+				`Manager ticket ${RUN}`,
+				`Member ticket ${RUN}`,
+			]),
+		)
 
-		expect((await manager.get(ITEMS, { params: { scope: 'team', member: AGENT.username } })).status()).toBe(400)
+		expect(
+			(
+				await manager.get(ITEMS, {
+					params: { scope: 'team', member: AGENT.username },
+				})
+			).status(),
+		).toBe(400)
 		await manager.dispose()
 	})
 
 	test('an admin looks at the organisation', async () => {
 		const team = await (await admin.get(TEAM)).json()
-		expect(team.scopes.map((scope: { value: string }) => scope.value)).toContain('organisation')
+		expect(team.scopes.map((scope: { value: string }) => scope.value)).toContain(
+			'organisation',
+		)
 
 		const everyone = await titles(admin, { scope: 'organisation' })
-		expect(everyone).toEqual(expect.arrayContaining([`Manager ticket ${RUN}`, `Member ticket ${RUN}`, `Agent ticket ${RUN}`]))
+		expect(everyone).toEqual(
+			expect.arrayContaining([
+				`Manager ticket ${RUN}`,
+				`Member ticket ${RUN}`,
+				`Agent ticket ${RUN}`,
+			]),
+		)
 	})
 })

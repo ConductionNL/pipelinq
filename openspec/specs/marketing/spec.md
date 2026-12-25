@@ -11,7 +11,6 @@ When an A/B test has enough data for a verdict, the A/B tab MUST mark the varian
 
 #### Scenario: a decided test
 
-@e2e exclude Asserted in tests/vitest/newsletterResultsBoard.spec.js; the verdict and p-value are covered by the A/B tests in tests/e2e/spec-coverage/marketing.spec.ts.
 
 - GIVEN an A/B test of at least 500 delivered mails per variant, sent more than a day ago, with click rates of 15% and 26%
 - WHEN the user opens the A/B testing tab
@@ -20,7 +19,6 @@ When an A/B test has enough data for a verdict, the A/B tab MUST mark the varian
 
 #### Scenario: a test without enough data
 
-@e2e exclude Asserted in tests/vitest/newsletterResultsBoard.spec.js; the pending state is covered by the A/B tests in tests/e2e/spec-coverage/marketing.spec.ts.
 
 - GIVEN an A/B test of 203 and 201 delivered mails
 - WHEN the user opens the A/B testing tab
@@ -29,7 +27,6 @@ When an A/B test has enough data for a verdict, the A/B tab MUST mark the varian
 
 #### Scenario: older tests are summarised
 
-@e2e exclude Asserted in tests/vitest/newsletterResultsBoard.spec.js; the pixel check against board PqNewsletterABTest covers the drawn tab.
 
 - GIVEN two A/B tests
 - WHEN the user opens the A/B testing tab
@@ -38,7 +35,6 @@ When an A/B test has enough data for a verdict, the A/B tab MUST mark the varian
 
 #### Scenario: each variant shows the subject it was sent with
 
-@e2e exclude Asserted in tests/vitest/newsletterResultsBoard.spec.js; the pixel check against board PqNewsletterABTest covers the drawn subject lines.
 
 - GIVEN an A/B test whose variant B sent a different template than variant A
 - WHEN the user opens the A/B testing tab
@@ -51,7 +47,6 @@ The search insight page MUST show, in this order, the search queries, the keywor
 
 #### Scenario: open search insight
 
-@e2e exclude Asserted in tests/vitest/searchInsightHub.spec.js; the pixel check against board PqSearchInsights covers the drawn page, and the heading Search queries stays covered by marketing-campaign-attribution.spec.ts.
 
 - GIVEN imported search queries, keyword proposals, two competitor watches and a stored connection audit
 - WHEN the user opens Search insight under Marketing
@@ -60,7 +55,6 @@ The search insight page MUST show, in this order, the search queries, the keywor
 
 #### Scenario: the competitor watches as one table
 
-@e2e exclude Asserted in tests/vitest/competitorWatchesDutch.spec.js and tests/vitest/searchInsightHub.spec.js; the pixel check against board PqSearchInsights covers the drawn section.
 
 - GIVEN two competitor watches, one read and one that could not be reached, and one seen item
 - WHEN the user opens Search insight
@@ -74,7 +68,6 @@ In the board look the open tab's panel on the newsletter results page MUST be a 
 
 #### Scenario: the Overview tab
 
-@e2e exclude Asserted in tests/vitest/newsletterResultsBoardLook.spec.js; the pixel check against board PqNewsletterPerformance covers the drawn tab.
 
 - GIVEN the board look
 - WHEN the user opens the newsletter results page
@@ -87,7 +80,6 @@ The Toeschrijving tab MUST read the site traffic of the listed blasts with a bou
 
 #### Scenario: many blasts
 
-@e2e exclude Asserted in tests/vitest/newsletterResultsBoardLook.spec.js (readTrafficRows).
 
 - GIVEN 46 listed blasts and a connected portal
 - WHEN the user opens the Toeschrijving tab
@@ -100,7 +92,6 @@ On the A/B testing tab each variant card MUST show the subject of the template i
 
 #### Scenario: a decided A/B test
 
-@e2e exclude Asserted in tests/vitest/newsletterResultsBoardLook.spec.js; the pixel check against boards PqNewsletterABTest and PqNewsletterAttribution covers the drawn cards.
 
 - GIVEN an A/B pair with 500 or more delivered per variant, sent more than a day ago
 - WHEN the user opens the A/B testing tab
@@ -114,7 +105,6 @@ The newsletter list MUST show, under each newsletter's name, the segment it goes
 
 #### Scenario: a segment and a list
 
-@e2e exclude Asserted in tests/vitest/newsletterListAudienceLine.spec.js (the config) and nc-vue's CnDataTableSecondaryRefs.spec.js (the rendering); the pixel check against board PqNewsletters covers the drawn line.
 
 - GIVEN "Straatfeestseizoen: wat regel je" sent to segment "Verenigingen in Zuiddrecht" (estimated 412)
 - AND "Afvalkalender 2027" sent to mailing list "Afvalnieuws"

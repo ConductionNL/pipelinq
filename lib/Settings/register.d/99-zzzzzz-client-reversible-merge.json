@@ -76,13 +76,19 @@
               "type": "object",
               "properties": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "title": "Schema",
+                  "description": "The schema of the row whose reference was moved by the merge."
                 },
                 "uuid": {
-                  "type": "string"
+                  "type": "string",
+                  "title": "Row",
+                  "description": "The uuid of the row whose reference was moved by the merge."
                 },
                 "property": {
-                  "type": "string"
+                  "type": "string",
+                  "title": "Property",
+                  "description": "The property of that row that referenced the merged record."
                 }
               }
             }
@@ -120,13 +126,19 @@
               "type": "object",
               "properties": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "title": "Schema",
+                  "description": "The schema of the row whose reference was moved by the merge."
                 },
                 "uuid": {
-                  "type": "string"
+                  "type": "string",
+                  "title": "Row",
+                  "description": "The uuid of the row whose reference was moved by the merge."
                 },
                 "property": {
-                  "type": "string"
+                  "type": "string",
+                  "title": "Property",
+                  "description": "The property of that row that referenced the merged record."
                 }
               }
             }

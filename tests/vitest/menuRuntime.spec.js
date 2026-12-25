@@ -18,12 +18,23 @@ const profileFile = {
 		products: { label: 'Products' },
 	},
 }
-const dutch = { Sales: 'Verkoop', Marketing: 'Marketing', 'Point of Sale': 'Kassa', Products: 'Producten' }
+const dutch = {
+	Sales: 'Verkoop',
+	Marketing: 'Marketing',
+	'Point of Sale': 'Kassa',
+	Products: 'Producten',
+}
 const manifest = { pages: [{ id: 'Reports', config: { cards: [{}, {}, {}] } }] }
 
 describe('menuRuntime', () => {
 	it('names the modules in and out of the menu in the profile order, translated', () => {
-		const menu = menuRuntime({ profile: 'simple', profileFile, enabled: ['products', 'sales'], manifest, translate: (text) => dutch[text] })
+		const menu = menuRuntime({
+			profile: 'simple',
+			profileFile,
+			enabled: ['products', 'sales'],
+			manifest,
+			translate: (text) => dutch[text],
+		})
 		expect(menu).toEqual({
 			profile: 'simple',
 			modulesOn: 'Verkoop, Producten',
@@ -36,13 +47,29 @@ describe('menuRuntime', () => {
 	})
 
 	it('keeps the runtime a manifest already has', () => {
-		const seeded = seedMenuRuntime({ runtime: { user: { primaryRole: 'kcc' } } }, { profile: 'full' })
-		expect(seeded.runtime).toEqual({ user: { primaryRole: 'kcc' }, menu: { profile: 'full' } })
+		const seeded = seedMenuRuntime(
+			{ runtime: { user: { primaryRole: 'kcc' } } },
+			{ profile: 'full' },
+		)
+		expect(seeded.runtime).toEqual({
+			user: { primaryRole: 'kcc' },
+			menu: { profile: 'full' },
+		})
 	})
 
 	it('is what the Advanced page names: every runtime token it uses is a key menuRuntime gives', () => {
-		const keys = Object.keys(menuRuntime({ profile: 'simple', profileFile, enabled: [], manifest, translate: (text) => text }))
-		const used = [...JSON.stringify(advanced).matchAll(/\{runtime\.menu\.([A-Za-z]+)\}/g)].map((match) => match[1])
+		const keys = Object.keys(
+			menuRuntime({
+				profile: 'simple',
+				profileFile,
+				enabled: [],
+				manifest,
+				translate: (text) => text,
+			}),
+		)
+		const used = [
+			...JSON.stringify(advanced).matchAll(/\{runtime\.menu\.([A-Za-z]+)\}/g),
+		].map((match) => match[1])
 		expect(used.length).toBeGreaterThan(0)
 		for (const key of used) {
 			expect(keys).toContain(key)

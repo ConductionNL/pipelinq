@@ -174,8 +174,14 @@ describe('the header, as DqCase draws it', () => {
 		expect(simple.favourite).toBe(false)
 		expect(simple.headerMeta).toBe('{channel} · received {occurredAt|longdate}')
 		// Board PqTicketLocked: a finished ticket says when it was finished, before the received lines.
-		expect(simple.headerMetaWhen[0].text).toBe('by phone · finished {resolvedAt|longdate}')
-		expect(simple.headerMetaWhen.find((entry) => entry.text.startsWith('by phone · received')).text).toBe('by phone · received {occurredAt|longdate}')
+		expect(simple.headerMetaWhen[0].text).toBe(
+			'by phone · finished {resolvedAt|longdate}',
+		)
+		expect(
+			simple.headerMetaWhen.find((entry) =>
+				entry.text.startsWith('by phone · received'),
+			).text,
+		).toBe('by phone · received {occurredAt|longdate}')
 		// The full page declares none of it, so it renders as before.
 		for (const key of ['breadcrumb', 'showTypeEyebrow', 'headerCard']) {
 			expect(full.config[key], key).toBeUndefined()
@@ -190,7 +196,7 @@ describe('the status actions', () => {
 		(action) => action.type === 'api-call' && action.url.endsWith('/transition'),
 	)
 
-	it('include Assign to me, OpenRegister\'s declared action, which changes no status', () => {
+	it("include Assign to me, OpenRegister's declared action, which changes no status", () => {
 		expect(actionsById['assign-to-me']).toMatchObject({
 			type: 'object-action',
 			action: 'assign-to-me',
@@ -360,7 +366,10 @@ describe('the quick actions and the menu', () => {
 	})
 
 	it('logs a contact moment on this ticket in its own dialog (board PqTicketLogContact)', () => {
-		expect(actionsById['ticket-log-contact']).toMatchObject({ type: 'open-modal', target: 'ContactLogDialog' })
+		expect(actionsById['ticket-log-contact']).toMatchObject({
+			type: 'open-modal',
+			target: 'ContactLogDialog',
+		})
 	})
 
 	it('group the rest, and hide nothing behind an admin flag', () => {
@@ -431,7 +440,10 @@ describe('the body', () => {
 
 	it('is one tabs widget over the full width, with at most five tabs showing', () => {
 		// Above the strip only the locked line (platform-record-lock), which shows on a locked ticket.
-		expect(simple.layout.map((cell) => cell.widgetId)).toEqual(['ticket-locked', 'ticket-panels'])
+		expect(simple.layout.map((cell) => cell.widgetId)).toEqual([
+			'ticket-locked',
+			'ticket-panels',
+		])
 		expect(simple.layout[1]).toMatchObject({
 			widgetId: 'ticket-panels',
 			gridX: 0,
@@ -459,20 +471,29 @@ describe('the body', () => {
 		// is not a tab either.
 		const placed = [
 			...simple.layout.map((cell) => cell.widgetId),
-			...simple.sideColumn.map((card) => (typeof card === 'string' ? card : card.id)),
+			...simple.sideColumn.map((card) =>
+				typeof card === 'string' ? card : card.id,
+			),
 		]
 		// The full page's links side card (ticket-related) is not carried: the
 		// simple side column has its own Related card (side-related), and the
 		// Related tab shows ticket-related-all (board PqTicketRelated).
 		const dropped = ['ticket-related']
 		const children = full.config.widgets.filter(
-			(widget) => widget.id !== 'ticket-panels'
+			(widget) =>
+				widget.id !== 'ticket-panels'
 				&& !placed.includes(widget.id)
 				&& !dropped.includes(widget.id),
 		)
 		for (const widget of children) {
 			expect(tabbed, widget.id).toContain(widget.id)
-			if (['ticket-decision-routes', 'ticket-data', 'ticket-contactmoments'].includes(widget.id)) {
+			if (
+				[
+					'ticket-decision-routes',
+					'ticket-data',
+					'ticket-contactmoments',
+				].includes(widget.id)
+			) {
 				// The widgets the simple page changes: see the tests below.
 				continue
 			}
@@ -516,11 +537,15 @@ describe('the body', () => {
 			addLabel: 'Log contact',
 			addPlacement: 'header',
 		})
-		expect(simple.widgets.find((widget) => widget.id === 'ticket-related')).toBeUndefined()
+		expect(
+			simple.widgets.find((widget) => widget.id === 'ticket-related'),
+		).toBeUndefined()
 		const panels = simple.widgets.find((widget) => widget.id === 'ticket-panels')
 		const related = panels.content.tabs.find((tab) => tab.label === 'Related')
 		expect(related.widgetId).toBe('ticket-related-all')
-		expect(simple.widgets.find((widget) => widget.id === 'ticket-related-all')).toEqual(
+		expect(
+			simple.widgets.find((widget) => widget.id === 'ticket-related-all'),
+		).toEqual(
 			full.config.widgets.find((widget) => widget.id === 'ticket-related-all'),
 		)
 	})
@@ -530,7 +555,10 @@ describe('the body', () => {
 			(widget) => widget.id === 'ticket-contactmoments',
 		)
 		// ContactLogDialog saves ticketType interaction with parentTicket the ticket's id.
-		expect(list.content.filter).toEqual({ parentTicket: '@objectId', ticketType: 'interaction' })
+		expect(list.content.filter).toEqual({
+			parentTicket: '@objectId',
+			ticketType: 'interaction',
+		})
 		for (const column of list.content.columns) {
 			expect(ticketProperties[column.key], column.key).toBeTruthy()
 		}
@@ -542,6 +570,7 @@ describe('the body', () => {
 			'Overview',
 			'Overview',
 			'Contact moments',
+			'Tasks',
 			'Related',
 			'Decisions',
 			'Call',
@@ -559,6 +588,7 @@ describe('the body', () => {
 		)
 		expect(counted.map((tab) => tab.label)).toEqual([
 			'Contact moments',
+			'Tasks',
 			'Related',
 		])
 		const data = simple.widgets.find((widget) => widget.id === 'ticket-data')
@@ -581,7 +611,7 @@ describe('the body', () => {
 			'woo-conversion': [
 				'ticket-woo',
 				'WooConversionWidget',
-				'WooConversionSection',
+				'QuestionConversionSection',
 			],
 			'resident-view': [
 				'ticket-resident-view',
@@ -641,37 +671,73 @@ describe('the body', () => {
  * @spec openspec/specs/ticket-detail-page/spec.md#requirement-a-contact-moment-has-its-own-overview-on-the-ticket-page
  */
 describe('the contact moment (board PqContactMoment)', () => {
-	const MOMENT = { ticketType: 'interaction', status: 'in_progress', client: 'c-1', parentTicket: 't-0' }
+	const MOMENT = {
+		ticketType: 'interaction',
+		status: 'in_progress',
+		client: 'c-1',
+		parentTicket: 't-0',
+	}
 	const REQUEST = { ticketType: 'request', status: 'in_progress' }
-	const widgetById = Object.fromEntries(simple.widgets.map((widget) => [widget.id, widget]))
-	const tabs = simple.widgets.find((widget) => widget.id === 'ticket-panels').content.tabs
-	const cardOf = (entry) => (typeof entry === 'string' ? widgetById[entry] : entry)
-	const shows = (item, ticket) => !item.visibleWhen || evaluateVisibleWhenLocal(item.visibleWhen, ticket)
-	const overviewOf = (ticket) => tabs.filter((tab) => tab.label === 'Overview' && shows(tab, ticket))
-	const registerFile = readJson('lib', 'Settings', 'pipelinq_register.json')
-	const schemaProperties = (slug) => Object.assign(
-		{},
-		registerFile.components.schemas[slug]?.properties || {},
-		...fs.readdirSync(registerDir).filter((name) => name.endsWith('.json'))
-			.map((name) => readJson('lib', 'Settings', 'register.d', name).components?.schemas?.[slug]?.properties || {}),
+	const widgetById = Object.fromEntries(
+		simple.widgets.map((widget) => [widget.id, widget]),
 	)
+	const tabs = simple.widgets.find((widget) => widget.id === 'ticket-panels')
+		.content.tabs
+	const cardOf = (entry) => (typeof entry === 'string' ? widgetById[entry] : entry)
+	const shows = (item, ticket) =>
+		!item.visibleWhen || evaluateVisibleWhenLocal(item.visibleWhen, ticket)
+	const overviewOf = (ticket) =>
+		tabs.filter((tab) => tab.label === 'Overview' && shows(tab, ticket))
+	const registerFile = readJson('lib', 'Settings', 'pipelinq_register.json')
+	const schemaProperties = (slug) =>
+		Object.assign(
+			{},
+			registerFile.components.schemas[slug]?.properties || {},
+			...fs
+				.readdirSync(registerDir)
+				.filter((name) => name.endsWith('.json'))
+				.map(
+					(name) =>
+						readJson('lib', 'Settings', 'register.d', name).components
+							?.schemas?.[slug]?.properties || {},
+				),
+		)
 
-	it('shows the contact details, the notes and the request it was about in the Overview, and none of the request\'s cards', () => {
+	it("shows the contact details, the notes and the request it was about in the Overview, and none of the request's cards", () => {
 		expect(overviewOf(MOMENT)).toHaveLength(1)
 		// Under the board's one panel: the quick adds into the case and the knowledge base on the call's subjects (call-screen-side-column).
-		expect(overviewOf(MOMENT)[0].widgetIds).toEqual(['contact-overview', 'ticket-quick-add', 'ticket-kb'])
+		expect(overviewOf(MOMENT)[0].widgetIds).toEqual([
+			'contact-overview',
+			'ticket-quick-add',
+			'ticket-kb',
+		])
 		expect(overviewOf(REQUEST)).toHaveLength(1)
-		expect(overviewOf(REQUEST)[0].widgetIds.filter((id) => shows(widgetById[id], REQUEST))).toEqual(['ticket-data', 'ticket-conversation', 'ticket-dossier', 'ticket-woo', 'ticket-case'])
+		expect(
+			overviewOf(REQUEST)[0].widgetIds.filter((id) =>
+				shows(widgetById[id], REQUEST),
+			),
+		).toEqual([
+			'ticket-data',
+			'ticket-conversation',
+			'ticket-dossier',
+			'ticket-woo',
+			'ticket-case',
+		])
 	})
 
-	it('draws the Overview as the board\'s one panel: three headed sections with a rule between them', () => {
+	it("draws the Overview as the board's one panel: three headed sections with a rule between them", () => {
 		const panel = widgetById['contact-overview']
 		expect(panel.type).toBe('sections')
 		// No title of its own: the open tab names the panel, so it draws no heading row.
 		expect(panel.title).toBeUndefined()
 		expect(panel.content.cards).not.toBe(true)
 		expect(panel.content.dividers).not.toBe(false)
-		expect(panel.content.sections.map((section) => [section.title, section.widgetId])).toEqual([
+		expect(
+			panel.content.sections.map((section) => [
+				section.title,
+				section.widgetId,
+			]),
+		).toEqual([
 			['Contact details', 'contact-details'],
 			['Conversation notes', 'contact-notes'],
 			['About this request', 'contact-request'],
@@ -679,15 +745,35 @@ describe('the contact moment (board PqContactMoment)', () => {
 		// The section heading names the notes; their label stays for screen readers only.
 		expect(widgetById['contact-notes'].content.hideLabel).toBe(true)
 		// A contact moment that belongs to no request leaves that section out.
-		expect(shows(widgetById['contact-request'], { ...MOMENT, parentTicket: null })).toBe(false)
+		expect(
+			shows(widgetById['contact-request'], { ...MOMENT, parentTicket: null }),
+		).toBe(false)
 	})
 
 	it('draws the side cards of the board, and a request keeps its own', () => {
-		const ids = (ticket) => simple.sideColumn.map(cardOf).filter((card) => shows(card, ticket)).map((card) => card.id)
-		expect(ids(MOMENT)).toEqual(['side-cm-client', 'side-cm-handling', 'side-cm-case', 'call-cases', 'call-history', 'side-cm-colleagues', 'side-cm-follow-up'])
+		const ids = (ticket) =>
+			simple.sideColumn
+				.map(cardOf)
+				.filter((card) => shows(card, ticket))
+				.map((card) => card.id)
+		expect(ids(MOMENT)).toEqual([
+			'side-cm-client',
+			'side-cm-handling',
+			'side-cm-case',
+			'call-cases',
+			'call-history',
+			'side-cm-colleagues',
+			'side-cm-follow-up',
+		])
 		// The caller's card shows once the contact moment names the caller's address-book UID (call-screen-side-column).
 		expect(ids({ ...MOMENT, contactsUid: 'u-1' })[0]).toBe('call-person')
-		expect(ids(REQUEST)).toEqual(['side-customer', 'side-deadline', 'side-case', 'side-related', 'ticket-resident-view'])
+		expect(ids(REQUEST)).toEqual([
+			'side-customer',
+			'side-deadline',
+			'side-case',
+			'side-related',
+			'ticket-resident-view',
+		])
 	})
 
 	it('reads fields the ticket has', () => {
@@ -704,7 +790,10 @@ describe('the contact moment (board PqContactMoment)', () => {
 			}
 		}
 		for (const id of ['contact-details', 'side-cm-handling', 'side-cm-case']) {
-			collect((cardOf(id) || simple.sideColumn.find((card) => card.id === id)).content.fields)
+			collect(
+				(cardOf(id) || simple.sideColumn.find((card) => card.id === id))
+					.content.fields,
+			)
 		}
 		for (const path of paths) {
 			expect(ticket[path], path).toBeTruthy()
@@ -712,8 +801,10 @@ describe('the contact moment (board PqContactMoment)', () => {
 		expect(ticket[widgetById['contact-notes'].content.field]).toBeTruthy()
 	})
 
-	it('names the call\'s own subject, else the request\'s category', () => {
-		const subject = widgetById['contact-details'].content.fields.find((field) => field.key === 'subject')
+	it("names the call's own subject, else the request's category", () => {
+		const subject = widgetById['contact-details'].content.fields.find(
+			(field) => field.key === 'subject',
+		)
 		expect(subject.path).toBeUndefined()
 		expect(subject.firstOf).toEqual(['disposition_subject', 'category'])
 		const ticket = schemaProperties('ticket')
@@ -733,9 +824,14 @@ describe('the contact moment (board PqContactMoment)', () => {
 	})
 
 	it('draws the request it was about as one linked card ending on its status pill, as the board', () => {
-		const lead = widgetById['contact-request'].content.fields.find((field) => field.as === 'lead')
+		const lead = widgetById['contact-request'].content.fields.find(
+			(field) => field.as === 'lead',
+		)
 		expect(lead.card).toBe(true)
-		expect(lead.route).toEqual({ name: 'TicketDetail', params: { id: '@object.parentTicket' } })
+		expect(lead.route).toEqual({
+			name: 'TicketDetail',
+			params: { id: '@object.parentTicket' },
+		})
 		expect(lead.pill.path).toBe('status')
 		expect(lead.pill.variantMap.in_progress).toBe('purple')
 		const allowed = schemaProperties('ticket').status.enum
@@ -743,7 +839,11 @@ describe('the contact moment (board PqContactMoment)', () => {
 			expect(allowed, value).toContain(value)
 		}
 		// The status is on the pill and the card is the link: no separate row or foot link.
-		expect(widgetById['contact-request'].content.fields.some((field) => field.label === 'Status')).toBe(false)
+		expect(
+			widgetById['contact-request'].content.fields.some(
+				(field) => field.label === 'Status',
+			),
+		).toBe(false)
 		expect(widgetById['contact-request'].content.link).toBeUndefined()
 	})
 
@@ -752,47 +852,71 @@ describe('the contact moment (board PqContactMoment)', () => {
 	})
 
 	it('says how long the request has waited and that nobody holds it, as the board', () => {
-		const lead = widgetById['contact-request'].content.fields.find((field) => field.as === 'lead')
+		const lead = widgetById['contact-request'].content.fields.find(
+			(field) => field.as === 'lead',
+		)
 		const age = lead.subtitle.find((part) => part.format === 'days-since')
 		expect(age.path).toBe('occurredAt')
 		expect(nl[age.phrase]).toBe('wacht {n} dagen')
 		expect(nl[age.phraseOne]).toBe('wacht 1 dag')
 		const handler = lead.subtitle.find((part) => part.path === 'assignee')
 		expect(nl[handler.empty]).toBe('niet toegewezen')
-		expect(lead.subtitle.indexOf(age)).toBeLessThan(lead.subtitle.indexOf(handler))
+		expect(lead.subtitle.indexOf(age)).toBeLessThan(
+			lead.subtitle.indexOf(handler),
+		)
 	})
 
 	it('makes noting the outcome the primary button of the notes', () => {
-		expect(widgetById['contact-notes'].content.outcome.saveVariant).toBe('primary')
+		expect(widgetById['contact-notes'].content.outcome.saveVariant).toBe(
+			'primary',
+		)
 	})
 
 	it('states in bold that a contact moment has no customer to answer, above how to finish it', () => {
-		const stages = simpleFile.pages.find((page) => page.id === 'TicketDetail').config.nextStep.variants[0].stages
+		const stages = simpleFile.pages.find((page) => page.id === 'TicketDetail')
+			.config.nextStep.variants[0].stages
 		for (const [stage, entry] of Object.entries(stages)) {
-			expect(entry.afterTitle, stage).toBe('A contact moment has no customer to answer.')
-			expect(entry.after, stage).toBe('Close it via More, Close the contact moment.')
+			expect(entry.afterTitle, stage).toBe(
+				'A contact moment has no customer to answer.',
+			)
+			expect(entry.after, stage).toBe(
+				'Close it via More, Close the contact moment.',
+			)
 		}
 	})
 
 	it('shows the suggested colleagues on a contact moment once, in the side column', () => {
-		const section = simple.bodyWidgets.find((entry) => entry.id === 'routing-suggestions')
+		const section = simple.bodyWidgets.find(
+			(entry) => entry.id === 'routing-suggestions',
+		)
 		expect(evaluateVisibleWhenLocal(section.visibleWhen, MOMENT)).toBe(false)
 		expect(evaluateVisibleWhenLocal(section.visibleWhen, REQUEST)).toBe(true)
 	})
 
 	it('plans a callback as a callback task on this contact moment', () => {
-		const followUp = simple.sideColumn.find((card) => card.id === 'side-cm-follow-up')
+		const followUp = simple.sideColumn.find(
+			(card) => card.id === 'side-cm-follow-up',
+		)
 		const task = schemaProperties('crmTask')
 		expect(followUp.content.schema).toBe('crmTask')
-		expect(followUp.content.filter).toEqual({ contactMoment: '@objectId', type: 'callbackRequest', status: 'open' })
+		expect(followUp.content.filter).toEqual({
+			contactMoment: '@objectId',
+			type: 'callbackRequest',
+			status: 'open',
+		})
 		expect(followUp.content.footerAction.props.contactMoment).toBe('@objectId')
-		for (const field of [...Object.keys(followUp.content.filter), ...followUp.content.footerAction.includeFields]) {
+		for (const field of [
+			...Object.keys(followUp.content.filter),
+			...followUp.content.footerAction.includeFields,
+		]) {
 			expect(task[field], field).toBeTruthy()
 		}
 	})
 
-	it('names the caller\'s number, the client\'s preference and the earlier contacts on the client card', () => {
-		const card = simple.sideColumn.find((entry) => entry.id === 'side-cm-client').content
+	it("names the caller's number, the client's preference and the earlier contacts on the client card", () => {
+		const card = simple.sideColumn.find(
+			(entry) => entry.id === 'side-cm-client',
+		).content
 		const client = schemaProperties('client')
 		const ticket = schemaProperties('ticket')
 		const calledFrom = card.fields.find((field) => field.label === 'Called from')
@@ -810,24 +934,45 @@ describe('the contact moment (board PqContactMoment)', () => {
 	})
 
 	it('saves the contact moment with a case through the filing endpoint, until it has one', () => {
-		const action = simple.sideColumn.find((entry) => entry.id === 'side-cm-case').content.actions[0]
+		const action = simple.sideColumn.find((entry) => entry.id === 'side-cm-case')
+			.content.actions[0]
 		const routes = read('appinfo', 'routes.php')
-		expect(action.endpoint).toEqual({ url: '/apps/pipelinq/api/contact-moments/@objectId/cases', method: 'POST' })
-		expect(routes).toContain("'url' => '/api/contact-moments/{momentId}/cases', 'verb' => 'POST'")
+		expect(action.endpoint).toEqual({
+			url: '/apps/pipelinq/api/contact-moments/@objectId/cases',
+			method: 'POST',
+		})
+		expect(routes).toContain(
+			"'url' => '/api/contact-moments/{momentId}/cases', 'verb' => 'POST'",
+		)
 		expect(Object.keys(action.formProperties)).toEqual(['caseId'])
-		expect(action.fieldOverrides.caseId.resource).toMatchObject({ register: 'dossiq', schema: 'case' })
-		expect(evaluateVisibleWhenLocal(action.visibleWhen, { caseReference: '' })).toBe(true)
-		expect(evaluateVisibleWhenLocal(action.visibleWhen, { caseReference: 'c-1' })).toBe(false)
+		expect(action.fieldOverrides.caseId.resource).toMatchObject({
+			register: 'dossiq',
+			schema: 'case',
+		})
+		expect(
+			evaluateVisibleWhenLocal(action.visibleWhen, { caseReference: '' }),
+		).toBe(true)
+		expect(
+			evaluateVisibleWhenLocal(action.visibleWhen, { caseReference: 'c-1' }),
+		).toBe(false)
 	})
 
 	it('writes when it happened with the time', () => {
-		const when = widgetById['contact-details'].content.fields.find((field) => field.key === 'when')
+		const when = widgetById['contact-details'].content.fields.find(
+			(field) => field.key === 'when',
+		)
 		expect(when.format).toBe('longdatetime')
 	})
 
 	it('has its own what-now steps on fields the ticket has, and no primary button', () => {
-		const variant = simple.nextStep.variants.find((entry) => evaluateVisibleWhenLocal(entry.when, MOMENT))
-		const card = resolveNextStep({ ...simple.nextStep, ...variant }, MOMENT, simple.stageField)
+		const variant = simple.nextStep.variants.find((entry) =>
+			evaluateVisibleWhenLocal(entry.when, MOMENT),
+		)
+		const card = resolveNextStep(
+			{ ...simple.nextStep, ...variant },
+			MOMENT,
+			simple.stageField,
+		)
 		expect(card.items.map((item) => [item.label, item.done])).toEqual([
 			['The customer is known', true],
 			['Linked to the request it was about', true],
@@ -836,7 +981,11 @@ describe('the contact moment (board PqContactMoment)', () => {
 		for (const item of variant.stages.in_progress.checklist) {
 			expect(ticketProperties[item.doneField], item.doneField).toBeTruthy()
 		}
-		expect(simple.nextStep.variants.some((entry) => evaluateVisibleWhenLocal(entry.when, REQUEST))).toBe(false)
+		expect(
+			simple.nextStep.variants.some((entry) =>
+				evaluateVisibleWhenLocal(entry.when, REQUEST),
+			),
+		).toBe(false)
 		expect(primaryFor(MOMENT)).toBeNull()
 	})
 })

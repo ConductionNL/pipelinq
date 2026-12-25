@@ -26,28 +26,59 @@ const page = (id) => manifest.pages.find((p) => p.id === id)
  * @param {string} id The action id.
  * @return {object} The header action.
  */
-const action = (declared, id) => declared.config.headerActions.find((a) => a.id === id)
+function action(declared, id) {
+	return declared.config.headerActions.find((a) => a.id === id)
+}
 
 describe('the POS transaction header', () => {
 	const tx = page('PosTransactionDetail')
 
 	it('has one primary action per state and no component of its own', () => {
 		expect(tx.actionsComponent).toBeUndefined()
-		expect(tx.config.primaryActionByStage).toEqual({ draft: 'tx-confirm', parked: 'tx-resume', confirmed: 'tx-settle' })
-		expect(tx.config.quickActions).toEqual(['tx-print-receipt', 'tx-email-receipt', 'tx-register-refund'])
+		expect(tx.config.primaryActionByStage).toEqual({
+			draft: 'tx-confirm',
+			parked: 'tx-resume',
+			confirmed: 'tx-settle',
+		})
+		expect(tx.config.quickActions).toEqual([
+			'tx-print-receipt',
+			'tx-email-receipt',
+			'tx-register-refund',
+		])
 	})
 
 	it('confirms only a cart with lines', () => {
 		const confirm = action(tx, 'tx-confirm')
-		expect(confirm.url).toBe('/apps/pipelinq/api/pos-transactions/@objectId/confirm')
-		expect(confirm.visibleWhen.all[1]).toEqual({ source: { register: 'pipelinq', schema: 'posTransactionLine', filter: { transaction: '@objectId' } }, field: '@total', op: 'gt', value: 0 })
+		expect(confirm.url).toBe(
+			'/apps/pipelinq/api/pos-transactions/@objectId/confirm',
+		)
+		expect(confirm.visibleWhen.all[1]).toEqual({
+			source: {
+				register: 'pipelinq',
+				schema: 'posTransactionLine',
+				filter: { transaction: '@objectId' },
+			},
+			field: '@total',
+			op: 'gt',
+			value: 0,
+		})
 	})
 
 	it('opens the receipt modals with the transaction and goes to the cart editor and the refund form', () => {
-		expect(action(tx, 'tx-print-receipt')).toMatchObject({ type: 'open-modal', target: 'PrintReceiptModal', props: { transactionId: '@objectId' } })
-		expect(action(tx, 'tx-email-receipt')).toMatchObject({ type: 'open-modal', target: 'EmailReceiptModal', props: { transactionId: '@objectId' } })
+		expect(action(tx, 'tx-print-receipt')).toMatchObject({
+			type: 'open-modal',
+			target: 'PrintReceiptModal',
+			props: { transactionId: '@objectId' },
+		})
+		expect(action(tx, 'tx-email-receipt')).toMatchObject({
+			type: 'open-modal',
+			target: 'EmailReceiptModal',
+			props: { transactionId: '@objectId' },
+		})
 		expect(action(tx, 'tx-edit-lines').target).toBe('/pos/@objectId/edit')
-		expect(action(tx, 'tx-register-refund').target).toBe('/pos/refunds/new/@objectId')
+		expect(action(tx, 'tx-register-refund').target).toBe(
+			'/pos/refunds/new/@objectId',
+		)
 	})
 
 	it('reverses for an admin only, with a required reason', () => {
@@ -62,11 +93,16 @@ describe('the POS refund header', () => {
 
 	it('confirms a pending refund as its primary action and rejects it with a reason, both for admins', () => {
 		expect(refund.actionsComponent).toBeUndefined()
-		expect(refund.config.primaryActionByStage).toEqual({ pending: 'refund-confirm' })
+		expect(refund.config.primaryActionByStage).toEqual({
+			pending: 'refund-confirm',
+		})
 		expect(action(refund, 'refund-confirm').adminOnly).toBe(true)
 		const reject = action(refund, 'refund-reject')
 		expect(reject.adminOnly).toBe(true)
-		expect(reject.endpoint).toEqual({ url: '/apps/pipelinq/api/pos-refunds/@objectId/reject', method: 'POST' })
+		expect(reject.endpoint).toEqual({
+			url: '/apps/pipelinq/api/pos-refunds/@objectId/reject',
+			method: 'POST',
+		})
 		expect(reject.formProperties.reason.required).toBe(true)
 	})
 })
@@ -79,8 +115,14 @@ describe('the cash shift header', () => {
 		expect(shift.config.primaryActionByStage).toEqual({ open: 'shift-count' })
 		expect(shift.config.quickActions).toEqual(['shift-approve-diff'])
 		const count = action(shift, 'shift-count')
-		expect(count.endpoint.url).toBe('/apps/pipelinq/api/pos-shifts/@objectId/count')
-		expect(count.formProperties.amount).toMatchObject({ type: 'number', minimum: 0, required: true })
+		expect(count.endpoint.url).toBe(
+			'/apps/pipelinq/api/pos-shifts/@objectId/count',
+		)
+		expect(count.formProperties.amount).toMatchObject({
+			type: 'number',
+			minimum: 0,
+			required: true,
+		})
 	})
 })
 
@@ -101,8 +143,12 @@ describe('the replaced code', () => {
 		expect(registry).toMatch(/PrintReceiptModal: \{\n\t\tkind: 'modal'/)
 		expect(registry).toMatch(/EmailReceiptModal: \{\n\t\tkind: 'modal'/)
 		for (const modal of ['PrintReceiptModal', 'EmailReceiptModal']) {
-			expect(readFileSync(resolve(root, `src/modals/${modal}.vue`), 'utf8')).toContain('mixins: [receiptModalMixin]')
+			expect(
+				readFileSync(resolve(root, `src/modals/${modal}.vue`), 'utf8'),
+			).toContain('mixins: [receiptModalMixin]')
 		}
-		expect(readFileSync(resolve(root, 'src/mixins/receiptModalMixin.js'), 'utf8')).toContain('loadActiveReceiptTemplates()')
+		expect(
+			readFileSync(resolve(root, 'src/mixins/receiptModalMixin.js'), 'utf8'),
+		).toContain('loadActiveReceiptTemplates()')
 	})
 })

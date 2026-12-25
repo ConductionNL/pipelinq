@@ -28,7 +28,6 @@ test('leads list page renders without error', async ({ page }) => {
 	})
 })
 
-// @e2e openspec/specs/lead-management/spec.md#add-product-line-item-to-a-lead
 test('leads page main content accessible', async ({ page }) => {
 	await page.goto('/apps/pipelinq/leads')
 	await expect(
@@ -43,7 +42,9 @@ test('leads dashboard KPI tile reflects pipeline value', async ({ page }) => {
 	// only in the Weighted forecast caption.
 	await page.goto('/apps/pipelinq/operational')
 	await expect(
-		page.locator('#content-vue').getByRole('region', { name: 'Value of the pipeline', exact: true }),
+		page
+			.locator('#content-vue')
+			.getByRole('region', { name: 'Value of the pipeline', exact: true }),
 	).toContainText('€', { timeout: 20000 })
 })
 

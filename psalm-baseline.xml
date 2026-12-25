@@ -186,11 +186,6 @@
       <code><![CDATA[protected function runDeferred(DeferredListenerContext $context): void {]]></code>
     </MissingOverrideAttribute>
   </file>
-  <file src="lib/BackgroundJob/DispatchQueuedMessagesJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/BackgroundJob/EmailMatchJob.php">
     <MissingOverrideAttribute>
       <code><![CDATA[protected function run(mixed $argument): void {]]></code>
@@ -212,11 +207,6 @@
     </MissingOverrideAttribute>
   </file>
   <file src="lib/BackgroundJob/ExportWorkerJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/FallbackEmailJob.php">
     <MissingOverrideAttribute>
       <code><![CDATA[protected function run(mixed $argument): void {]]></code>
     </MissingOverrideAttribute>
@@ -1204,9 +1194,6 @@
     </UnusedReturnValue>
   </file>
   <file src="lib/Service/BookingFiguresService.php">
-    <InvalidOperand>
-      <code><![CDATA[($booked / $bookable) * 100]]></code>
-    </InvalidOperand>
     <MissingOverrideAttribute>
       <code><![CDATA[public function resourceFigures(string $resourceId): array {]]></code>
       <code><![CDATA[public function serviceFigures(string $serviceId): array {]]></code>
@@ -1393,11 +1380,6 @@
   <file src="lib/Service/ComplianceService.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function checkSegmentCompliance(string $segmentId, string $channel, string $intent = self::INTENT_PROMOTIONAL): array {]]></code>
-      <code><![CDATA[public function createTemplate(array $payload, string $createdByUid): array {]]></code>
-      <code><![CDATA[public function getTemplateById(string $templateId): ?array {]]></code>
-      <code><![CDATA[public function listTemplates(int $page, int $limit): array {]]></code>
-      <code><![CDATA[public function patchTemplate(string $templateId, array $patch): array {]]></code>
-      <code><![CDATA[public function validateTemplate(array $templateData, string $channel): ?string {]]></code>
     </MissingOverrideAttribute>
   </file>
   <file src="lib/Service/ConnectionReportService.php">
@@ -1854,7 +1836,6 @@
   <file src="lib/Service/LineTotals/LineTotalMath.php">
     <InvalidOperand>
       <code><![CDATA[$discount / 100]]></code>
-      <code><![CDATA[$subtotal * $vatRate / 100]]></code>
       <code><![CDATA[1 - $discount / 100]]></code>
     </InvalidOperand>
   </file>
@@ -2558,11 +2539,6 @@
       <code><![CDATA[$e]]></code>
     </TaintedCallable>
   </file>
-  <file src="lib/Service/PriceListResolver.php">
-    <UnusedReturnValue>
-      <code><![CDATA[int]]></code>
-    </UnusedReturnValue>
-  </file>
   <file src="lib/Service/ProductCatalogService.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function lookupByBarcode(string $barcode): ?array {]]></code>
@@ -2688,8 +2664,6 @@
   </file>
   <file src="lib/Service/ReportingService.php">
     <InvalidOperand>
-      <code><![CDATA[$target - 5]]></code>
-      <code><![CDATA[($part / $total) * 100]]></code>
       <code><![CDATA[($resolved / $total) * 100]]></code>
       <code><![CDATA[($totalWithin / $total) * 100]]></code>
       <code><![CDATA[($within / $total) * 100]]></code>
@@ -3164,8 +3138,6 @@
       <code><![CDATA[public function getRegisterId(): string {]]></code>
       <code><![CDATA[public function getSchemaId(): string {]]></code>
       <code><![CDATA[public function isConfigured(): bool {]]></code>
-      <code><![CDATA[public function sanitizeForSave(array $payload): array {]]></code>
-      <code><![CDATA[public function save(string $ticketType, array $payload, ?string $uuid = null): object {]]></code>
     </MissingOverrideAttribute>
   </file>
   <file src="lib/Service/TierService.php">

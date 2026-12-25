@@ -126,7 +126,9 @@ test.describe('My work quick actions', () => {
 		).toBeVisible({ timeout: 20_000 })
 		await expect(headerButton(page, 'New ticket')).toHaveCount(0)
 		await expect(await quickAction(page, 'New ticket')).toBeVisible()
-		await expect(page.getByRole('menuitem', { name: 'New contact' })).toBeVisible()
+		await expect(
+			page.getByRole('menuitem', { name: 'New contact' }),
+		).toBeVisible()
 		await expect(page.getByRole('menuitem', { name: 'New lead' })).toHaveCount(0)
 	})
 

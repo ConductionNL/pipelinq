@@ -52,7 +52,12 @@ import { downloadCsv as saveCsv } from '../../../services/csvExport.js'
  * The overview figures a CSV export holds, by their key in
  * GET /api/analytics/overview.
  */
-const FIGURES = ['leadConversionRate', 'avgRequestResolutionTime', 'contactMomentVolume', 'customerSatisfactionScore']
+const FIGURES = [
+	'leadConversionRate',
+	'avgRequestResolutionTime',
+	'contactMomentVolume',
+	'customerSatisfactionScore',
+]
 
 /**
  * The overview payload as CSV rows: one row per figure, this period and the
@@ -65,7 +70,11 @@ const FIGURES = ['leadConversionRate', 'avgRequestResolutionTime', 'contactMomen
  */
 export function overviewRows(overview, label) {
 	const previous = (overview && overview.previousPeriod) || {}
-	return FIGURES.map((key) => [label(key), overview?.[key] ?? '', previous[key] ?? ''])
+	return FIGURES.map((key) => [
+		label(key),
+		overview?.[key] ?? '',
+		previous[key] ?? '',
+	])
 }
 
 /**
@@ -113,16 +122,34 @@ export default {
 			this.busy = true
 			this.error = null
 			try {
-				const { data } = await axios.get(generateUrl('/apps/pipelinq/api/analytics/overview'), { params: { period: this.period } })
+				const { data } = await axios.get(
+					generateUrl('/apps/pipelinq/api/analytics/overview'),
+					{ params: { period: this.period } },
+				)
 				const names = {
 					leadConversionRate: this.t('pipelinq', 'Lead conversion'),
-					avgRequestResolutionTime: this.t('pipelinq', 'Average request turnaround'),
+					avgRequestResolutionTime: this.t(
+						'pipelinq',
+						'Average request turnaround',
+					),
+
 					contactMomentVolume: this.t('pipelinq', 'Contacts'),
-					customerSatisfactionScore: this.t('pipelinq', 'Customer satisfaction'),
+					customerSatisfactionScore: this.t(
+						'pipelinq',
+						'Customer satisfaction',
+					),
 				}
-				const columns = [this.t('pipelinq', 'Figure'), this.t('pipelinq', 'This period'), this.t('pipelinq', 'The period before')]
-				const rows = overviewRows(data, (key) => names[key] || key)
-					.map((row) => Object.fromEntries(columns.map((column, i) => [column, row[i]])))
+				const columns = [
+					this.t('pipelinq', 'Figure'),
+					this.t('pipelinq', 'This period'),
+					this.t('pipelinq', 'The period before'),
+				]
+				const rows = overviewRows(data, (key) => names[key] || key).map(
+					(row) =>
+						Object.fromEntries(
+							columns.map((column, i) => [column, row[i]]),
+						),
+				)
 				saveCsv(`pipelinq-report-${this.period}.csv`, rows, columns)
 			} catch {
 				this.error = this.t('pipelinq', 'The report could not be exported.')

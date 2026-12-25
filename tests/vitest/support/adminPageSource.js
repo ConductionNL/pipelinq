@@ -68,11 +68,10 @@ export function adminPageSource() {
  * @return {string} The scripts, root first.
  */
 export function adminPageScripts() {
-	return [
-		'Settings.vue',
-		...Object.values(TAB_COMPONENTS),
-	].map((file) => {
-		const source = settingsFile(file)
-		return source.slice(source.indexOf('<script>'))
-	}).join('\n')
+	return ['Settings.vue', ...Object.values(TAB_COMPONENTS)]
+		.map((file) => {
+			const source = settingsFile(file)
+			return source.slice(source.indexOf('<script>'))
+		})
+		.join('\n')
 }

@@ -36,6 +36,7 @@ use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyDispatchServiceInterface;
+use OCA\Pipelinq\Listener\Support\DefersObjectWork;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -61,6 +62,7 @@ use Throwable;
  * @spec openspec/specs/customer-satisfaction/spec.md#requirement-automated-invitation-dispatch-on-interaction-completion
  */
 class SurveyDispatchListener implements IEventListener, DeferredObjectWork {
+	use DefersObjectWork;
 
 	/**
 	 * Identifies this listener's entries in the deferral job.
@@ -122,23 +124,10 @@ class SurveyDispatchListener implements IEventListener, DeferredObjectWork {
 			return;
 		}
 
-		try {
-			$entry = $this->completionEntry(event: $event);
-			if ($entry === null) {
-				return;
-			}
-
-			$this->deferral->defer(
-				jobClass: DeferredObjectListenerJob::class,
-				entry: $entry,
-				dedupeKey: self::HANDLER_KEY . '|' . $entry['uuid']
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'SurveyDispatchListener: the survey dispatch could not be queued; the ticket is unaffected',
-				['exception' => $e->getMessage()]
-			);
-		}
+		$this->deferSafely(
+			reader: fn (): ?array => $this->completionEntry(event: $event),
+			failure: 'SurveyDispatchListener: the survey dispatch could not be queued; the ticket is unaffected'
+		);
 	}//end handle()
 
 	/**

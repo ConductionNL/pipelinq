@@ -69,19 +69,27 @@ final class ExampleUserAccounts {
 
 			if ($this->isUserProperty(property: $property) === true) {
 				$object = $this->assignOne(object: $object, key: $key);
-				continue;
-			}
-
-			if (($property['type'] ?? '') === 'array'
-				&& $this->isUserProperty(property: (array)($property['items'] ?? [])) === true
-				&& is_array($object[$key]) === true
-			) {
+			} elseif ($this->isUserListProperty(property: $property, value: $object[$key]) === true) {
 				$object[$key] = $this->assignList(values: $object[$key]);
 			}
 		}
 
 		return $object;
 	}//end assignFields()
+
+	/**
+	 * Whether a schema property is an array of user ids and the record holds a list for it.
+	 *
+	 * @param array<string, mixed> $property The schema property.
+	 * @param mixed                $value    The record's value for it.
+	 *
+	 * @return bool True when the value is a list of users.
+	 */
+	private function isUserListProperty(array $property, mixed $value): bool {
+		return ($property['type'] ?? '') === 'array'
+			&& is_array($value) === true
+			&& $this->isUserProperty(property: (array)($property['items'] ?? [])) === true;
+	}//end isUserListProperty()
 
 	/**
 	 * Whether a schema property holds a Nextcloud user id.

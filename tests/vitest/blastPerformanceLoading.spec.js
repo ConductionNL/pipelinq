@@ -15,9 +15,20 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 const axios = vi.hoisted(() => ({ get: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: axios }))
-vi.mock('@nextcloud/router', () => ({ generateUrl: (p, vars = {}) => '/index.php' + p.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m) }))
+vi.mock('@nextcloud/router', () => ({
+	generateUrl: (p, vars = {}) =>
+		'/index.php' + p.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m),
+}))
 vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcLoadingIcon: {} }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnActionsMenu: {}, CnBuildiqEditButton: {}, CnPageHeader: {}, CnStatusBadge: {}, CnTab: {}, CnTabs: {}, useLook: () => ({ lookClass: '' }) }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnActionsMenu: {},
+	CnBuildiqEditButton: {},
+	CnPageHeader: {},
+	CnStatusBadge: {},
+	CnTab: {},
+	CnTabs: {},
+	useLook: () => ({ lookClass: '' }),
+}))
 
 let page
 
@@ -72,16 +83,26 @@ describe('sorting the overview', () => {
 	]
 
 	it('starts on the most sent first', () => {
-		expect(bind({ blasts }).sortedOverviewRows.map((row) => row.id)).toEqual(['b', 'c', 'a'])
+		expect(bind({ blasts }).sortedOverviewRows.map((row) => row.id)).toEqual([
+			'b',
+			'c',
+			'a',
+		])
 	})
 
 	it('sorts a new column descending, flips it on a second click, and reports it to assistive technology', () => {
 		const ctx = bind({ blasts })
 
 		ctx.onSort('openRate')
-		expect([ctx.overviewSortKey, ctx.overviewSortOrder]).toEqual(['openRate', 'desc'])
+		expect([ctx.overviewSortKey, ctx.overviewSortOrder]).toEqual([
+			'openRate',
+			'desc',
+		])
 		expect(ctx.sortedOverviewRows.map((row) => row.id)).toEqual(['c', 'a', 'b'])
-		expect([ctx.ariaSort('openRate'), ctx.ariaSort('sent')]).toEqual(['descending', 'none'])
+		expect([ctx.ariaSort('openRate'), ctx.ariaSort('sent')]).toEqual([
+			'descending',
+			'none',
+		])
 
 		ctx.onSort('openRate')
 		expect(ctx.overviewSortOrder).toBe('asc')
@@ -93,22 +114,39 @@ describe('sorting the overview', () => {
 	})
 
 	it('sorts text columns alphabetically', () => {
-		const ctx = bind({ blasts, overviewSortKey: 'name', overviewSortOrder: 'asc' })
+		const ctx = bind({
+			blasts,
+			overviewSortKey: 'name',
+			overviewSortOrder: 'asc',
+		})
 
-		expect(ctx.sortedOverviewRows.map((row) => row.name)).toEqual(['April', 'March', 'May'])
+		expect(ctx.sortedOverviewRows.map((row) => row.name)).toEqual([
+			'April',
+			'March',
+			'May',
+		])
 	})
 
 	it('names a segment by its loaded name, else its id, else a dash', () => {
 		const ctx = bind({ segments: { s1: 'Residents' } })
 
-		expect([ctx.segmentNameFor('s1'), ctx.segmentNameFor('s9'), ctx.segmentNameFor('')]).toEqual(['Residents', 's9', '—'])
+		expect([
+			ctx.segmentNameFor('s1'),
+			ctx.segmentNameFor('s9'),
+			ctx.segmentNameFor(''),
+		]).toEqual(['Residents', 's9', '—'])
 	})
 })
 
 describe('loading the page', () => {
-	it('reads 50 blasts, the segments and the A/B variants\' subjects, then stops loading', async () => {
+	it("reads 50 blasts, the segments and the A/B variants' subjects, then stops loading", async () => {
 		answer({
-			'/api/blasts': { data: [{ id: 'p', templateId: 't1' }, { id: 'v', abVariantOf: 'p', templateId: 't2' }] },
+			'/api/blasts': {
+				data: [
+					{ id: 'p', templateId: 't1' },
+					{ id: 'v', abVariantOf: 'p', templateId: 't2' },
+				],
+			},
 			'/api/segments': { results: [{ id: 's1', name: 'Residents' }] },
 			'/api/templates/t1': { subject: 'Hello' },
 			'/api/templates/t2': new Error('404'),
@@ -117,8 +155,14 @@ describe('loading the page', () => {
 
 		await ctx.fetchAll()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/blasts', { params: { limit: 50 } })
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/segments', { params: { limit: 100 } })
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/blasts',
+			{ params: { limit: 50 } },
+		)
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/segments',
+			{ params: { limit: 100 } },
+		)
 		expect(ctx.blasts.map((b) => b.id)).toEqual(['p', 'v'])
 		expect(ctx.segments).toEqual({ s1: 'Residents' })
 		expect(ctx.templateSubjects).toEqual({ t1: 'Hello' })
@@ -137,7 +181,10 @@ describe('loading the page', () => {
 	})
 
 	it('keeps the overview when the segments cannot be read', async () => {
-		answer({ '/api/blasts': { data: [{ id: 'a' }] }, '/api/segments': new Error('500') })
+		answer({
+			'/api/blasts': { data: [{ id: 'a' }] },
+			'/api/segments': new Error('500'),
+		})
 		const ctx = bind({ segments: { stale: 'x' } })
 
 		await ctx.fetchAll()
@@ -146,8 +193,10 @@ describe('loading the page', () => {
 		expect([ctx.blasts.length, ctx.error, ctx.loading]).toEqual([1, '', false])
 	})
 
-	it('shows the server\'s reason when the blasts cannot be read, else a general message', async () => {
-		const refused = Object.assign(new Error('403'), { response: { data: { error: 'Not allowed.' } } })
+	it("shows the server's reason when the blasts cannot be read, else a general message", async () => {
+		const refused = Object.assign(new Error('403'), {
+			response: { data: { error: 'Not allowed.' } },
+		})
 		answer({ '/api/blasts': refused, '/api/segments': {} })
 		const ctx = bind()
 		await ctx.fetchAll()
@@ -176,10 +225,20 @@ describe('the attribution tab', () => {
 
 	it('waits for the blast list before reading attribution and traffic, and reads them once', async () => {
 		let release
-		const ctx = bind({ pageLoad: new Promise((resolve) => { release = resolve }) })
+		const ctx = bind({
+			pageLoad: new Promise((resolve) => {
+				release = resolve
+			}),
+		})
 		answer({
 			'/b1/attribution': { dealCount: 2, attributedValue: 5000 },
-			'/b1/performance': { connected: true, campaign: 'mei', site: { sessions: 12 }, email: { opened: 3, clicked: 1 }, deals: { dealCount: 2 } },
+			'/b1/performance': {
+				connected: true,
+				campaign: 'mei',
+				site: { sessions: 12 },
+				email: { opened: 3, clicked: 1 },
+				deals: { dealCount: 2 },
+			},
 		})
 
 		const first = ctx.loadAttribution()
@@ -192,8 +251,20 @@ describe('the attribution tab', () => {
 		await Promise.all([first, second])
 
 		expect(axios.get).toHaveBeenCalledTimes(2)
-		expect(ctx.attributionRows).toEqual([{ id: 'b1', name: 'May', dealCount: 2, attributedValue: 5000 }])
-		expect(ctx.trafficRows).toEqual([{ id: 'b1', name: 'May', campaign: 'mei', opened: 3, clicked: 1, sessions: 12, dealCount: 2 }])
+		expect(ctx.attributionRows).toEqual([
+			{ id: 'b1', name: 'May', dealCount: 2, attributedValue: 5000 },
+		])
+		expect(ctx.trafficRows).toEqual([
+			{
+				id: 'b1',
+				name: 'May',
+				campaign: 'mei',
+				opened: 3,
+				clicked: 1,
+				sessions: 12,
+				dealCount: 2,
+			},
+		])
 		expect([ctx.trafficConnected, ctx.trafficState]).toEqual([true, 'answered'])
 
 		await ctx.loadAttribution()
@@ -206,24 +277,46 @@ describe('the attribution tab', () => {
 		await ctx.loadAttribution()
 
 		expect(axios.get).not.toHaveBeenCalled()
-		expect([ctx.trafficState, ctx.attributionRows, ctx.trafficRows]).toEqual(['no-blasts', [], []])
+		expect([ctx.trafficState, ctx.attributionRows, ctx.trafficRows]).toEqual([
+			'no-blasts',
+			[],
+			[],
+		])
 	})
 
 	it('says the traffic is unreadable when every read failed', async () => {
-		answer({ '/attribution': new Error('500'), '/performance': new Error('500') })
-		const ctx = bind({ pageLoad: Promise.resolve(), blasts: [{ id: 'b1' }, { id: 'b2' }] })
+		answer({
+			'/attribution': new Error('500'),
+			'/performance': new Error('500'),
+		})
+		const ctx = bind({
+			pageLoad: Promise.resolve(),
+			blasts: [{ id: 'b1' }, { id: 'b2' }],
+		})
 
 		await ctx.loadAttribution()
 
-		expect([ctx.trafficState, ctx.trafficConnected, ctx.attributionRows]).toEqual(['unreadable', null, []])
+		expect([
+			ctx.trafficState,
+			ctx.trafficConnected,
+			ctx.attributionRows,
+		]).toEqual(['unreadable', null, []])
 	})
 
 	it('records that no portal is connected', async () => {
-		answer({ '/attribution': { dealCount: 0 }, '/performance': { connected: false } })
+		answer({
+			'/attribution': { dealCount: 0 },
+			'/performance': { connected: false },
+		})
 		const ctx = bind({ pageLoad: Promise.resolve(), blasts: [{ id: 'b1' }] })
 
 		await ctx.loadAttribution()
 
-		expect([ctx.trafficState, ctx.trafficConnected, ctx.trafficRows, ctx.attributionRows]).toEqual(['answered', false, [], []])
+		expect([
+			ctx.trafficState,
+			ctx.trafficConnected,
+			ctx.trafficRows,
+			ctx.attributionRows,
+		]).toEqual(['answered', false, [], []])
 	})
 })

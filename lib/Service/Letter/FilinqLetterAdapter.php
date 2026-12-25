@@ -37,6 +37,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\FilinqLetterAdapterInterface;
 use OCA\Pipelinq\Support\FleetAppId;
 use OCP\IUserSession;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -135,7 +136,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
 
         $templates = [];
         foreach ($rows as $row) {
-            $template = $this->summarise(row: self::rowOf(row: $row));
+            $template = (new FilinqTemplateRows())->summarise(row: (new FilinqTemplateRows())->rowOf(row: $row));
             if ($template !== null) {
                 $templates[] = $template;
             }
@@ -167,7 +168,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
         $service = $this->requireService(service: $this->templateService());
 
         try {
-            $row = self::rowOf(row: $service->getTemplate($templateId));
+            $row = (new FilinqTemplateRows())->rowOf(row: $service->getTemplate($templateId));
         } catch (Throwable $e) {
             // A configured template may name its stable slug ("offerte") rather
             // than this install's id; filinq resolves it in pipelinq's namespace.
@@ -178,7 +179,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
             return null;
         }
 
-        return $this->summarise(row: $row);
+        return (new FilinqTemplateRows())->summarise(row: $row);
 
     }//end findTemplate()
 
@@ -236,6 +237,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      *
      * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
      */
+    #[Override]
     public function renderInto(string $templateId, array $dataRefs, array $output): array
     {
         return $this->renderedLetter(
@@ -425,35 +427,11 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      */
     public function preview(string $templateId, array $dataRefs): array
     {
-        $service = $this->requireService(service: $this->documentService());
-        if (method_exists($service, 'generateMergePreview') === false) {
-            throw new RuntimeException('filinq_preview_unsupported: this filinq has no merge preview');
-        }
-
-        try {
-            $result = (array) $service->generateMergePreview($templateId, $dataRefs, []);
-        } catch (Throwable $e) {
-            $this->logger->error(
-                'Pipelinq: filinq refused a letter preview',
-                ['app' => AppIdentity::APP_ID, 'templateId' => $templateId, 'exception' => $e->getMessage()]
-            );
-            throw new RuntimeException('filinq_preview_failed: '.$e->getMessage(), 0, $e);
-        }
-
-        $fields = [];
-        foreach ((array) ($result['fields'] ?? []) as $field) {
-            $field    = (array) $field;
-            $fields[] = [
-                'label'  => (string) ($field['label'] ?? ($field['path'] ?? '')),
-                'value'  => (string) ($field['value'] ?? ''),
-                'source' => (string) ($field['source'] ?? ''),
-                'filled' => (bool) ($field['filled'] ?? false),
-            ];
-        }
+        $result = $this->mergePreview(templateId: $templateId, dataRefs: $dataRefs);
 
         return [
             'html'     => (string) ($result['html'] ?? ''),
-            'fields'   => $fields,
+            'fields'   => (new FilinqTemplateRows())->previewFields(result: $result),
             'complete' => (bool) ($result['complete'] ?? false),
             'warnings' => array_values(array_map('strval', (array) ($result['warnings'] ?? []))),
         ];
@@ -461,67 +439,47 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
     }//end preview()
 
     /**
-     * A template row as an array.
+     * Ask filinq for the merge preview, refusing in the adapter's own words when it cannot.
      *
-     * Filinq answers OpenRegister ObjectEntity objects for a namespace listing.
-     * Cast with (array), such an entity shows its protected properties under
-     * mangled keys, so `id` and `name` read empty and every template was
-     * dropped: the letter dialog said there were no templates while filinq
-     * held two (Zuiddrecht set, board PqComposeLetter). A serialisable row is
-     * read through jsonSerialize().
+     * @param string                                                    $templateId The filinq template id.
+     * @param list<array{register: string, schema: string, id: string}> $dataRefs   The records the letter reads.
      *
-     * @param mixed $row The row filinq answered.
+     * @return array<string, mixed> What filinq answered.
      *
-     * @return array<string, mixed> The row.
-     *
-     * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
+     * @throws RuntimeException When filinq is absent, cannot preview, or the preview fails.
      */
-    private static function rowOf(mixed $row): array
+    private function mergePreview(string $templateId, array $dataRefs): array
     {
-        if ($row instanceof \JsonSerializable) {
-            return (array) $row->jsonSerialize();
+        $service = $this->requireService(service: $this->documentService());
+        if (method_exists($service, 'generateMergePreview') === false) {
+            throw new RuntimeException('filinq_preview_unsupported: this filinq has no merge preview');
         }
 
-        return (array) $row;
+        try {
+            return (array) $service->generateMergePreview($templateId, $dataRefs, []);
+        } catch (Throwable $e) {
+            throw $this->previewRefused(templateId: $templateId, failure: $e);
+        }
 
-    }//end rowOf()
-
+    }//end mergePreview()
 
     /**
-     * Reduce a filinq template object to what the dialog shows.
+     * Log a refused preview and make the exception that names it.
      *
-     * @param array<string, mixed> $row The template object.
+     * @param string    $templateId The filinq template id.
+     * @param Throwable $failure    What filinq threw.
      *
-     * @return array{id: string, name: string, description: string, slug?: string}|null The summary, or null without an id.
+     * @return RuntimeException The refusal.
      */
-    private function summarise(array $row): ?array
+    private function previewRefused(string $templateId, Throwable $failure): RuntimeException
     {
-        $self = (array) ($row['@self'] ?? []);
-        $id   = (string) ($row['id'] ?? ($self['id'] ?? ($row['uuid'] ?? '')));
-        if ($id === '') {
-            return null;
-        }
+        $this->logger->error(
+            'Pipelinq: filinq refused a letter preview',
+            ['app' => AppIdentity::APP_ID, 'templateId' => $templateId, 'exception' => $failure->getMessage()]
+        );
+        return new RuntimeException('filinq_preview_failed: '.$failure->getMessage(), 0, $failure);
 
-        $name = trim((string) ($row['name'] ?? ''));
-        if ($name === '') {
-            $name = $id;
-        }
-
-        $summary = [
-            'id'          => $id,
-            'name'        => $name,
-            'description' => (string) ($row['description'] ?? ''),
-        ];
-
-        // The slug lets Send quote pick the configured default template.
-        $slug = trim((string) ($row['slug'] ?? ''));
-        if ($slug !== '') {
-            $summary['slug'] = $slug;
-        }
-
-        return $summary;
-
-    }//end summarise()
+    }//end previewRefused()
 
     /**
      * The `listRefs` render option, or none when there are no lists.
@@ -577,7 +535,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
         }
 
         try {
-            $row = self::rowOf(row: $resolver->resolve(self::TEMPLATE_NAMESPACE, $slug));
+            $row = (new FilinqTemplateRows())->rowOf(row: $resolver->resolve(self::TEMPLATE_NAMESPACE, $slug));
         } catch (Throwable $e) {
             return null;
         }
@@ -586,7 +544,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
             return null;
         }
 
-        return $this->summarise(row: $row);
+        return (new FilinqTemplateRows())->summarise(row: $row);
 
     }//end findTemplateBySlug()
 

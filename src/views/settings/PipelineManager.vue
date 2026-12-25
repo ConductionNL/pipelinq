@@ -120,7 +120,9 @@ import { useObjectStore } from '../../store/modules/object.js'
  */
 async function countAt(path) {
 	try {
-		const resp = await fetch(generateUrl(path), { headers: jsonRequestHeaders() })
+		const resp = await fetch(generateUrl(path), {
+			headers: jsonRequestHeaders(),
+		})
 		if (!resp.ok) {
 			return 0
 		}

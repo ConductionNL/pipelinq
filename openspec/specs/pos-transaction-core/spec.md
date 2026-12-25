@@ -52,7 +52,7 @@ The system MUST allow a cashier to open a new POS transaction in `draft` status.
 The system MUST allow adding, editing, and removing line items on a draft or parked transaction.
 
 #### Scenario: Add a line item from the product catalog
-@e2e exclude cart editing on a data-dependent draft form (requires seeded product); line compute is server-authoritative — covered by PHPUnit/Newman
+@e2e exclude covered by tests/vitest/posLineItemRow.spec.js 'picking a product copies its name, price and tax rate and emits the line' and 'starts editing from the line, with defaults for what is missing' (vitest): the line takes description, unitPrice and taxRate from the product, quantity defaults to 1 and taxRate to 21; PosTransactionServiceTest::testRecalculateLineComputesTaxAndTotal (phpunit) computes taxAmount and lineTotal
 
 - GIVEN a draft transaction is open in the form
 - WHEN the cashier selects a product from the product picker
@@ -62,7 +62,7 @@ The system MUST allow adding, editing, and removing line items on a draft or par
 - AND `taxAmount` and `lineTotal` MUST be computed immediately
 
 #### Scenario: Add a free-text line item (no catalog product)
-@e2e exclude cart editing on a data-dependent draft form; covered by PHPUnit/Newman
+@e2e exclude covered by tests/vitest/posLineItemRow.spec.js 'a free-text line without a product emits its own description and no product' (vitest): a line row with no product picked emits the typed description, quantity and unit price with product null; PosTransactionServiceTest::testAFreeTextLineKeepsItsChosenRateAndDefaultsTo21 (phpunit) shows the server prices such a line.
 
 - GIVEN the product picker is empty / cleared
 - WHEN the cashier types a free-text description and enters quantity and unit price
@@ -70,7 +70,7 @@ The system MUST allow adding, editing, and removing line items on a draft or par
 - AND `product` reference MUST remain null
 
 #### Scenario: Edit quantity on an existing line item
-@e2e exclude server-authoritative line recompute on a seeded line; covered by PHPUnit
+@e2e exclude covered by PosTransactionServiceTest::testRecalculateLineComputesTaxAndTotal (phpunit): 3 x 4.25 at 9% gives taxAmount 1.15 and lineTotal 13.90; tests/vitest/posSaleBoardLook.spec.js 'shows the totals and line total the server worked out, and previews the receipt' (vitest): after a line change the sale is recalculated server-side and the totals panel shows the returned total
 
 - GIVEN a line item with quantity 1 and unitPrice 4.25 and taxRate 9
 - WHEN the cashier changes quantity to 3
@@ -79,15 +79,14 @@ The system MUST allow adding, editing, and removing line items on a draft or par
 - AND the totals panel MUST reflect the updated grand total
 
 #### Scenario: Apply a line-level discount
-@e2e exclude server-authoritative discount/tax recompute; covered by PHPUnit
+@e2e exclude covered by PosTransactionServiceTest::testRecalculateLineAppliesDiscount (phpunit): 1 x 54.98 at 21% with a 10% discount gives taxAmount 10.39 and lineTotal 59.87.
 
 - GIVEN a line item with unitPrice 54.98, quantity 1, taxRate 21
 - WHEN the cashier sets discount to 10
 - THEN `taxAmount` MUST be `(54.98 × 0.90) × 0.21 = 10.39`
-- AND `lineTotal` MUST be `(54.98 × 0.90) + 10.39 = 59.82`
+- AND `lineTotal` MUST be `(54.98 × 0.90) + 10.39 = 59.87` (49.482 + 10.39, rounded to cents)
 
 #### Scenario: Remove a line item
-@e2e exclude cart mutation + total recompute on a seeded draft; covered by PHPUnit/Newman
 
 - GIVEN a draft transaction with 2 line items
 - WHEN the cashier removes one line item
@@ -101,7 +100,6 @@ The system MUST allow adding, editing, and removing line items on a draft or par
 The totals panel MUST update in real time as line items are added, edited, or removed.
 
 #### Scenario: Subtotal reflects all lines
-@e2e exclude server-authoritative totals computation; covered by PHPUnit
 
 - GIVEN a transaction with 3 lines having lineTotals 6.43, 13.90, and 46.94
 - WHEN the totals panel is displayed
@@ -109,7 +107,7 @@ The totals panel MUST update in real time as line items are added, edited, or re
 - AND `total` MUST equal `subtotal + totalTax`
 
 #### Scenario: Tax breakdown groups by rate
-@e2e exclude server-authoritative tax grouping; covered by PHPUnit
+@e2e exclude covered by PosTransactionServiceTest::testComputeTotalsGroupsTaxByRate (phpunit): lines at 9% (base 22.00) and 21% (base 45.00) give two breakdown rows 1.98 and 9.45 and totalTax 11.43.
 
 - GIVEN a transaction with lines at 9% BTW (base 22.00) and 21% BTW (base 45.00)
 - WHEN the totals panel is displayed
@@ -118,7 +116,7 @@ The totals panel MUST update in real time as line items are added, edited, or re
 - AND `totalTax` MUST equal 11.43
 
 #### Scenario: Zero total on empty cart
-@e2e exclude totals-panel computation for the zero case; covered by PHPUnit (UI empty list is asserted by the list-shell test)
+@e2e exclude covered by PosTransactionServiceTest::testComputeTotalsEmptyCart (phpunit): a cart without lines computes subtotal, discountTotal, totalTax and total as 0.00.
 
 - GIVEN a draft transaction with no lines
 - WHEN the totals panel is displayed
@@ -132,7 +130,7 @@ The system MUST support confirming a draft or parked transaction, which locks to
 emits a CloudEvent.
 
 #### Scenario: Confirm a valid transaction
-@e2e exclude confirmTransaction lifecycle + total persistence + CloudEvent emission on a seeded draft; covered by PHPUnit/Newman
+@e2e exclude covered by PosTransactionServiceCoverageTest::testConfirmStoresTotalsTransitionsAndEmitsTheEvent (phpunit): confirmTransaction stores the recomputed totals and confirmedAt, applies the confirm transition and dispatches pipelinq.PosTransaction.confirmed.
 
 - GIVEN a draft transaction with at least one line item
 - WHEN the cashier clicks "Bevestigen" and confirms
@@ -143,7 +141,7 @@ emits a CloudEvent.
 - AND a `pipelinq.PosTransaction.confirmed` CloudEvent MUST be emitted
 
 #### Scenario: Confirmation blocked on empty cart
-@e2e exclude confirm-guard on a data-dependent draft form; covered by PHPUnit
+@e2e exclude covered by PosTransactionConfirmGuardTest::testNoLinesIsAnEmptyCart (phpunit): confirming a transaction with no line items is refused with 'Voeg minimaal één artikel toe.'; the disabled button is the form's
 
 - GIVEN a draft transaction with no line items
 - WHEN the cashier attempts to click "Bevestigen"
@@ -151,7 +149,6 @@ emits a CloudEvent.
 - AND an error message "Voeg minimaal één artikel toe" MUST be shown
 
 #### Scenario: Confirmed transaction is read-only
-@e2e exclude read-only rendering of a seeded confirmed transaction detail (no stable fixture); covered by PHPUnit
 
 - GIVEN a transaction with `status: confirmed`
 - WHEN the cashier views the transaction detail
@@ -165,7 +162,7 @@ emits a CloudEvent.
 The system MUST allow settling a confirmed transaction to mark payment received.
 
 #### Scenario: Settle a confirmed transaction
-@e2e exclude settle lifecycle transition on a seeded confirmed transaction; covered by PHPUnit/Newman
+@e2e exclude covered by PosTransactionServiceCoverageTest::testSettleChecksTendersTransitionsAndEmits (phpunit): settleTransaction stores settledAt and applies the settle transition.
 
 - GIVEN a transaction with `status: confirmed`
 - WHEN the cashier clicks "Afrekenen" and confirms
@@ -189,7 +186,7 @@ The system MUST support refunding a confirmed or settled transaction. Refund req
 manager-level permission.
 
 #### Scenario: Manager refunds a settled transaction
-@e2e exclude manager-gated refund lifecycle on a seeded settled transaction; covered by PHPUnit/Newman
+@e2e exclude covered by PosTransactionServiceCoverageTest::testRefundPersistsReasonAndTransitions (phpunit): refundTransaction stores refundReason and refundedAt and applies the refund transition.
 
 - GIVEN a transaction with `status: settled` and the current user has manager role
 - WHEN the user clicks "Terugboeken", enters reason "klant ontevreden", and confirms
@@ -198,7 +195,6 @@ manager-level permission.
 - AND `refundReason` MUST be stored as "klant ontevreden"
 
 #### Scenario: Non-manager cannot refund
-@e2e exclude RBAC visibility + 403 guard; covered by PHPUnit/Newman
 
 - GIVEN a transaction with `status: settled` and the current user does NOT have manager role
 - WHEN the transaction detail is displayed
@@ -206,12 +202,12 @@ manager-level permission.
 - AND if called via API directly, a 403 Forbidden MUST be returned
 
 #### Scenario: Refund reason is required
-@e2e exclude refund-dialog validation on a seeded settled transaction; covered by PHPUnit
+@e2e exclude covered by PosTransactionServiceCoverageTest::testRefundRequiresReason (phpunit): a refund with a blank reason is refused with 'Enter a reason for the refund.' before the transaction is read.
 
-- GIVEN the refund dialog is open
-- WHEN the user submits without entering a reason
-- THEN validation error "Vul een reden in voor de terugboeking" MUST appear
-- AND the refund MUST NOT proceed
+- GIVEN a settled transaction
+- WHEN a refund is submitted without a reason (empty or only spaces)
+- THEN the refund MUST be refused with "Enter a reason for the refund." (nl: the l10n translation)
+- AND the refund MUST NOT proceed: the transaction is not read or changed
 
 ---
 
@@ -220,16 +216,15 @@ manager-level permission.
 The system MUST allow parking a draft transaction to be resumed later.
 
 #### Scenario: Park a draft transaction
-@e2e exclude park lifecycle transition on a seeded draft; covered by PHPUnit/Newman
+@e2e exclude covered by PosTransactionServiceCoverageTest::testParkStampsParkedAt (phpunit) and posTransactionFormActions.spec.js::PosTransactionForm park stores the sale unconfirmed, parks it and returns to the list (vitest): parking stamps parkedAt and runs the park transition (draft to parked); the sale page stores the sale unconfirmed, posts /pos-transactions/{id}/park, says 'Transaction parked.' and returns to the PosTransactions list.
 
 - GIVEN a draft transaction with one or more line items
-- WHEN the cashier clicks "Parkeren"
-- THEN `status` MUST change to `parked`
+- WHEN the cashier parks it
+- THEN `status` MUST change to `parked` (the `park` transition, from `draft` only)
 - AND `parkedAt` MUST be set to the current ISO 8601 timestamp
-- AND the cashier MUST be redirected to create a new draft transaction
+- AND the cashier MUST be returned to the transactions list with the message "Transaction parked."
 
 #### Scenario: Parked transaction appears in the list
-@e2e exclude requires a seeded parked transaction row (data-dependent); covered by PHPUnit/Newman
 
 - GIVEN a parked transaction "TXN-2026-0004"
 - WHEN the cashier views the transaction list filtered by status "parked"
@@ -237,13 +232,12 @@ The system MUST allow parking a draft transaction to be resumed later.
 - AND a "Hervatten" action MUST be available on the row
 
 #### Scenario: Resume a parked transaction
-@e2e exclude resume lifecycle transition on a seeded parked transaction; covered by PHPUnit/Newman
+@e2e exclude covered by PosTransactionServiceCoverageTest::testResumeClearsParkedAt (phpunit): resuming runs the resume transition (parked to draft) and saves the transaction without parkedAt.
 
 - GIVEN a parked transaction
-- WHEN the cashier clicks "Hervatten"
+- WHEN it is resumed (`POST /api/pos-transactions/{id}/resume`)
 - THEN `status` MUST change back to `draft`
 - AND `parkedAt` MUST be cleared
-- AND the cashier MUST be navigated to the transaction form
 
 ---
 
@@ -260,14 +254,12 @@ The system MUST provide a searchable, filterable list of all POS transactions.
 - AND pagination MUST show 20 transactions per page
 
 #### Scenario: Filter by status
-@e2e exclude the POS list configures no CnIndexPage sidebar, so no status-filter control renders; scenario is data-dependent (seeded transactions per status); covered by PHPUnit/Newman
 
 - GIVEN transactions with statuses: draft (2), confirmed (3), settled (5), refunded (1)
 - WHEN the cashier filters by status "settled"
 - THEN exactly 5 transactions MUST be shown
 
 #### Scenario: Search by reference
-@e2e exclude the POS list configures no CnIndexPage sidebar, so no search control renders; scenario is data-dependent (seeded references); covered by PHPUnit/Newman
 
 - GIVEN transactions "TXN-2026-0001" and "TXN-2026-0099"
 - WHEN the cashier types "0001" in the search box
@@ -286,7 +278,6 @@ The system MUST provide a searchable, filterable list of all POS transactions.
 The system MUST provide a full detail view of a transaction including line items and tax breakdown.
 
 #### Scenario: View transaction core information
-@e2e exclude detail view of a seeded settled transaction (no stable fixture); covered by PHPUnit
 
 - GIVEN a settled transaction with reference "TXN-2026-0001", total 21.53, 9% BTW
 - WHEN the cashier navigates to the detail view
@@ -294,7 +285,6 @@ The system MUST provide a full detail view of a transaction including line items
 - AND total MUST be formatted as "€ 21,53"
 
 #### Scenario: Line items table on detail view
-@e2e exclude detail view requires a seeded transaction with lines; covered by PHPUnit
 
 - GIVEN a transaction with 3 line items
 - WHEN the cashier views the detail
@@ -302,7 +292,6 @@ The system MUST provide a full detail view of a transaction including line items
 - AND line totals MUST be formatted as EUR with 2 decimal places
 
 #### Scenario: Tax breakdown on detail view
-@e2e exclude detail view requires a seeded transaction with a tax breakdown; covered by PHPUnit
 
 - GIVEN a transaction with taxBreakdown containing 9% and 21% rows
 - WHEN the detail view is rendered
@@ -344,6 +333,7 @@ is confirmed, enabling Shillinq to draft a journal entry.
 A transaction MUST, when it is confirmed, carry a `shift` reference to the cash shift that is open at its till (`terminalId` equals the shift's `drawer`). Without a till, the cashier's open shift MUST be used. When no shift is open, the reference MUST stay empty, and confirming MUST NOT fail.
 
 #### Scenario: a sale at a till with an open shift
+@e2e exclude covered by PosTransactionShiftTest::testSaleAtATillFindsTheOpenShiftOnThatTill (phpunit): confirming a sale at till 'Balie 2' looks up the open shift on drawer 'Balie 2' and links it; CashShiftServiceTest::testShiftSummaryNamesItsSalesAndZReport counts the shift's sale.
 
 - GIVEN shift "Dienst 7 okt, Balie 2" is open on drawer "Balie 2"
 - WHEN a sale rung up at "Balie 2" is confirmed
@@ -351,6 +341,7 @@ A transaction MUST, when it is confirmed, carry a `shift` reference to the cash 
 - AND the shift page counts the sale
 
 #### Scenario: no shift is open
+@e2e exclude covered by PosTransactionShiftTest::testNoOpenShiftLeavesTheSaleUnlinked (phpunit): with no open shift on the till the lookup gives null and the sale is confirmed without a shift.
 
 - GIVEN no shift is open on drawer "Balie 3"
 - WHEN a sale rung up at "Balie 3" is confirmed

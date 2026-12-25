@@ -44,7 +44,10 @@ function icsDate(days: number): string {
 	const at = new Date()
 	at.setUTCDate(at.getUTCDate() + days)
 	at.setUTCHours(10, 0, 0, 0)
-	return at.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+	return at
+		.toISOString()
+		.replace(/[-:]/g, '')
+		.replace(/\.\d{3}/, '')
 }
 
 /**
@@ -55,7 +58,12 @@ function icsDate(days: number): string {
  * @param summary The event's title.
  * @param description The event's description.
  */
-async function putEvent(user: string, password: string, summary: string, description: string): Promise<void> {
+async function putEvent(
+	user: string,
+	password: string,
+	summary: string,
+	description: string,
+): Promise<void> {
 	const uid = `${RUN}-${events.length}@e2e`
 	// An empty storage state: in the runner a new request context takes the
 	// suite's signed-in session cookies, and DAV refuses a session cookie that
@@ -65,24 +73,27 @@ async function putEvent(user: string, password: string, summary: string, descrip
 		httpCredentials: { username: user, password },
 		storageState: { cookies: [], origins: [] },
 	})
-	const res = await dav.put(`/remote.php/dav/calendars/${user}/personal/${uid}.ics`, {
-		headers: { 'Content-Type': 'text/calendar; charset=utf-8' },
-		data: [
-			'BEGIN:VCALENDAR',
-			'VERSION:2.0',
-			'PRODID:-//pipelinq e2e//EN',
-			'BEGIN:VEVENT',
-			`UID:${uid}`,
-			`DTSTAMP:${icsDate(0)}`,
-			`DTSTART:${icsDate(2)}`,
-			`DTEND:${icsDate(2).replace('T100000', 'T110000')}`,
-			`SUMMARY:${summary}`,
-			`DESCRIPTION:${description}`,
-			'END:VEVENT',
-			'END:VCALENDAR',
-			'',
-		].join('\r\n'),
-	})
+	const res = await dav.put(
+		`/remote.php/dav/calendars/${user}/personal/${uid}.ics`,
+		{
+			headers: { 'Content-Type': 'text/calendar; charset=utf-8' },
+			data: [
+				'BEGIN:VCALENDAR',
+				'VERSION:2.0',
+				'PRODID:-//pipelinq e2e//EN',
+				'BEGIN:VEVENT',
+				`UID:${uid}`,
+				`DTSTAMP:${icsDate(0)}`,
+				`DTSTART:${icsDate(2)}`,
+				`DTEND:${icsDate(2).replace('T100000', 'T110000')}`,
+				`SUMMARY:${summary}`,
+				`DESCRIPTION:${description}`,
+				'END:VEVENT',
+				'END:VCALENDAR',
+				'',
+			].join('\r\n'),
+		},
+	)
 	expect(res.status(), `putting ${summary}`).toBeLessThan(300)
 	events.push({ user, uid })
 	await dav.dispose()
@@ -100,14 +111,25 @@ test.describe('My work: Upcoming meetings', () => {
 			baseURL: resolveBaseUrl(),
 			storageState: { cookies: [], origins: [] },
 			httpCredentials: { ...ADMIN, send: 'always' },
-			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
 		})
-		const client = await api.post(`${OBJECTS}/client`, { data: { name: `Bakkerij De Jong ${RUN}`, type: 'organization', contactsUid: `e2e-meetings-${RUN}` } })
+		const client = await api.post(`${OBJECTS}/client`, {
+			data: {
+				name: `Bakkerij De Jong ${RUN}`,
+				type: 'organization',
+				contactsUid: `e2e-meetings-${RUN}`,
+			},
+		})
 		expect(client.ok(), `creating the client: ${client.status()}`).toBeTruthy()
 		const body = await client.json()
 		clientId = String(body.id ?? body['@self']?.id)
 
-		const user = await api.post('/ocs/v2.php/cloud/users', { form: { userid: COLLEAGUE.username, password: COLLEAGUE.password } })
+		const user = await api.post('/ocs/v2.php/cloud/users', {
+			form: { userid: COLLEAGUE.username, password: COLLEAGUE.password },
+		})
 		expect(user.ok(), `creating the colleague: ${user.status()}`).toBeTruthy()
 	})
 
@@ -119,23 +141,44 @@ test.describe('My work: Upcoming meetings', () => {
 		await api.dispose()
 	})
 
-	test('a meeting with a client this week is listed with its time and the client', async ({ page }) => {
+	test('a meeting with a client this week is listed with its time and the client', async ({
+		page,
+	}) => {
 		const title = `Kennismaking ${RUN}`
-		await putEvent(ADMIN.username, ADMIN.password, title, `Zie /apps/pipelinq/clients/${clientId}`)
+		await putEvent(
+			ADMIN.username,
+			ADMIN.password,
+			title,
+			`Zie /apps/pipelinq/clients/${clientId}`,
+		)
 
 		await gotoAppRoute(page, '/my-work')
-		const section = page.locator('#content-vue').getByText('Upcoming meetings').locator('xpath=ancestor::*[contains(@class, "cn-dashboard")][1]')
-		await expect(page.locator('#content-vue').getByText(title)).toBeVisible({ timeout: 20_000 })
-		await expect(section.getByText(`Bakkerij De Jong ${RUN}`).first()).toBeVisible()
+		const section = page
+			.locator('#content-vue')
+			.getByText('Upcoming meetings')
+			.locator('xpath=ancestor::*[contains(@class, "cn-dashboard")][1]')
+		await expect(page.locator('#content-vue').getByText(title)).toBeVisible({
+			timeout: 20_000,
+		})
+		await expect(
+			section.getByText(`Bakkerij De Jong ${RUN}`).first(),
+		).toBeVisible()
 	})
 
 	test("another user's calendar stays out", async () => {
 		const title = `Overleg collega ${RUN}`
-		await putEvent(COLLEAGUE.username, COLLEAGUE.password, title, `/apps/pipelinq/clients/${clientId}`)
+		await putEvent(
+			COLLEAGUE.username,
+			COLLEAGUE.password,
+			title,
+			`/apps/pipelinq/clients/${clientId}`,
+		)
 
 		const res = await api.get('/index.php/apps/pipelinq/api/my-work/meetings')
 		expect(res.ok()).toBeTruthy()
-		const titles = ((await res.json()).items ?? []).map((item: { title: string }) => item.title)
+		const titles = ((await res.json()).items ?? []).map(
+			(item: { title: string }) => item.title,
+		)
 		expect(titles).not.toContain(title)
 	})
 })

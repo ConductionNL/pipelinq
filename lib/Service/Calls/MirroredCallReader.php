@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Service\Calls;
 
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
+use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -49,6 +50,7 @@ use Throwable;
  */
 class MirroredCallReader {
 	use SerialisedToArray;
+	use ContainerObjectServiceLookup;
 
 	/**
 	 * How long after it started a call can still be incoming, in seconds.
@@ -149,21 +151,7 @@ class MirroredCallReader {
 		}
 
 		try {
-			$rows = $this->account->runAs(
-				operation: fn (): array => (array)$this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
-					config: [
-						'filters' => [
-							'register' => $this->appConfig->getValueString(Application::APP_ID, 'register', ''),
-							'schema' => $this->appConfig->getValueString(Application::APP_ID, 'mirroredCall_schema', ''),
-							'agentId' => $agentId,
-						],
-						'limit' => self::LOOKBACK,
-						'sort' => ['mirroredAt' => 'desc'],
-					],
-					_rbac: true,
-					_multitenancy: false,
-				)
-			);
+			$rows = $this->account->runAs(operation: fn (): array => $this->mirrorRows(agentId: $agentId));
 		} catch (Throwable $e) {
 			$this->logger->warning('MirroredCallReader: the mirror could not be read', ['exception' => $e->getMessage()]);
 			return [];
@@ -171,6 +159,41 @@ class MirroredCallReader {
 
 		return $this->openCalls(rows: $rows, agentId: $agentId, now: ($now ?? time()));
 	}//end openCallsFor()
+
+	/**
+	 * The agent's newest call events from the mirror, read as the user.
+	 *
+	 * @param string $agentId The agent's user id.
+	 *
+	 * @return array<int, mixed> The call events; none when OpenRegister is unavailable.
+	 */
+	private function mirrorRows(string $agentId): array {
+		$objectService = $this->objectServiceOrNull(failure: 'MirroredCallReader: OpenRegister is unavailable', errorKey: 'exception');
+		if ($objectService === null) {
+			return [];
+		}
+
+		return (array)$objectService->findAll(config: $this->mirrorQuery(agentId: $agentId), _rbac: true, _multitenancy: false);
+	}//end mirrorRows()
+
+	/**
+	 * The query for an agent's newest call events: configured register and schema, newest first.
+	 *
+	 * @param string $agentId The agent's user id.
+	 *
+	 * @return array<string, mixed> The findAll config.
+	 */
+	private function mirrorQuery(string $agentId): array {
+		return [
+			'filters' => [
+				'register' => $this->appConfig->getValueString(Application::APP_ID, 'register', ''),
+				'schema' => $this->appConfig->getValueString(Application::APP_ID, 'mirroredCall_schema', ''),
+				'agentId' => $agentId,
+			],
+			'limit' => self::LOOKBACK,
+			'sort' => ['mirroredAt' => 'desc'],
+		];
+	}//end mirrorQuery()
 
 	/**
 	 * The open calls of this agent that rang less than two hours ago, newest first.
@@ -193,16 +216,7 @@ class MirroredCallReader {
 
 			$open[] = [
 				'started' => $started,
-				'call' => [
-					'id' => $id,
-					'callId' => (string)($ringing['callId'] ?? ''),
-					'fromNumber' => (string)($ringing['callerNumber'] ?? ''),
-					'callerName' => (string)($ringing['callerName'] ?? ''),
-					'startedAt' => (string)$ringing['mirroredAt'],
-					'answeredAt' => (string)($events['answered']['mirroredAt'] ?? ''),
-					'openCases' => self::openCasesOf(value: ($ringing['openCases'] ?? [])),
-					'elsewhere' => self::elsewhereOf(value: ($ringing['elsewhere'] ?? [])),
-				],
+				'call' => $this->callOf(events: $events, id: $id),
 			];
 		}//end foreach
 
@@ -210,6 +224,29 @@ class MirroredCallReader {
 
 		return array_map(static fn (array $entry): array => $entry['call'], $open);
 	}//end openCalls()
+
+	/**
+	 * One open call as the agent panel gets it.
+	 *
+	 * @param array<string, mixed> $events The call's ringing and answered events.
+	 * @param string $id The ringing event's id.
+	 *
+	 * @return array<string, mixed> The call, see {@see self::openCallsFor()}.
+	 */
+	private function callOf(array $events, string $id): array {
+		$ringing = $events['ringing'];
+
+		return [
+			'id' => $id,
+			'callId' => (string)($ringing['callId'] ?? ''),
+			'fromNumber' => (string)($ringing['callerNumber'] ?? ''),
+			'callerName' => (string)($ringing['callerName'] ?? ''),
+			'startedAt' => (string)$ringing['mirroredAt'],
+			'answeredAt' => (string)($events['answered']['mirroredAt'] ?? ''),
+			'openCases' => self::openCasesOf(value: ($ringing['openCases'] ?? [])),
+			'elsewhere' => self::elsewhereOf(value: ($ringing['elsewhere'] ?? [])),
+		];
+	}//end callOf()
 
 	/**
 	 * The case references of a row, as reference and source only.
@@ -253,24 +290,35 @@ class MirroredCallReader {
 				continue;
 			}
 
-			$entry = [
-				'app' => (string)$match['app'],
-				'register' => (string)($match['register'] ?? ''),
-				'schema' => (string)($match['schema'] ?? ''),
-				'id' => (string)$match['id'],
-				'name' => (string)($match['name'] ?? ''),
-			];
-			// The owning app's page, as the mirror kept it (a path on this instance).
-			$url = (string)($match['url'] ?? '');
-			if (str_starts_with($url, '/') === true && str_starts_with($url, '//') === false) {
-				$entry['url'] = $url;
-			}
-
-			$matches[] = $entry;
+			$matches[] = self::elsewhereEntry(match: $match);
 		}
 
 		return $matches;
 	}//end elsewhereOf()
+
+	/**
+	 * One match elsewhere as the panel shows it, with the owning app's page only when it is a path on this instance.
+	 *
+	 * @param array<string, mixed> $match The stored match (`app` and `id` present).
+	 *
+	 * @return array{app: string, register: string, schema: string, id: string, name: string, url?: string}
+	 */
+	private static function elsewhereEntry(array $match): array {
+		$entry = [
+			'app' => (string)$match['app'],
+			'register' => (string)($match['register'] ?? ''),
+			'schema' => (string)($match['schema'] ?? ''),
+			'id' => (string)$match['id'],
+			'name' => (string)($match['name'] ?? ''),
+		];
+		// The owning app's page, as the mirror kept it (a path on this instance).
+		$url = (string)($match['url'] ?? '');
+		if (str_starts_with($url, '/') === true && str_starts_with($url, '//') === false) {
+			$entry['url'] = $url;
+		}
+
+		return $entry;
+	}//end elsewhereEntry()
 
 	/**
 	 * The agent's call events per call, without the calls a later event closed or that never rang.

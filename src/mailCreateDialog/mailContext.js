@@ -41,7 +41,9 @@ export function rowId(row) {
  * @return {string} The address, lower case, or ''.
  */
 export function senderAddress(message) {
-	const address = String(message?.from?.[0]?.email || '').trim().toLowerCase()
+	const address = String(message?.from?.[0]?.email || '')
+		.trim()
+		.toLowerCase()
 	return /^[^\s@]+@[^\s@]+$/.test(address) ? address : ''
 }
 
@@ -52,7 +54,10 @@ export function senderAddress(message) {
  * @return {Promise<object>} The message (`subject`, `from`, `attachments`).
  */
 export async function readMessage(messageId) {
-	const { data } = await axios.get(generateUrl('/apps/mail/api/messages/{id}', { id: messageId }), { timeout: 10000 })
+	const { data } = await axios.get(
+		generateUrl('/apps/mail/api/messages/{id}', { id: messageId }),
+		{ timeout: 10000 },
+	)
 	return data || {}
 }
 
@@ -67,8 +72,15 @@ export async function senderParty(address) {
 		return {}
 	}
 	try {
-		const { data } = await axios.get(collectionUrl('contact'), { params: { email: address, _limit: 5 } })
-		const contact = (data?.results || []).find((row) => String(row?.email || '').trim().toLowerCase() === address)
+		const { data } = await axios.get(collectionUrl('contact'), {
+			params: { email: address, _limit: 5 },
+		})
+		const contact = (data?.results || []).find(
+			(row) =>
+				String(row?.email || '')
+					.trim()
+					.toLowerCase() === address,
+		)
 		if (!contact) {
 			return {}
 		}
@@ -89,13 +101,17 @@ export async function senderParty(address) {
  */
 export async function defaultLeadPipeline() {
 	try {
-		const { data } = await axios.get(collectionUrl('pipeline'), { params: { _limit: 100 } })
+		const { data } = await axios.get(collectionUrl('pipeline'), {
+			params: { _limit: 100 },
+		})
 		const pipeline = defaultPipelineFor(data?.results || [], 'lead')
 		if (!pipeline) {
 			return {}
 		}
 		const placed = { pipeline: rowId(pipeline) }
-		const stages = [...(pipeline.stages || [])].sort((a, b) => (a?.order ?? 0) - (b?.order ?? 0))
+		const stages = [...(pipeline.stages || [])].sort(
+			(a, b) => (a?.order ?? 0) - (b?.order ?? 0),
+		)
 		const stage = stages.find((candidate) => candidate?.isDefault) || stages[0]
 		if (stage?.name) {
 			placed.stage = stage.name
@@ -104,4 +120,44 @@ export async function defaultLeadPipeline() {
 	} catch {
 		return {}
 	}
+}
+
+/**
+ * A message body as plain text with its paragraphs kept: an HTML body loses
+ * its markup but keeps a line per break and a blank line per block.
+ *
+ * @param {{body?: string, hasHtmlBody?: boolean}} envelope Mail's message body.
+ * @return {string} The text, '' when there is none.
+ */
+export function plainBody(envelope) {
+	let text = String(envelope?.body || '')
+	if (envelope?.hasHtmlBody) {
+		const marked = text
+			.replace(/<br\s*\/?>/gi, '\n')
+			.replace(/<\/(p|div|li|h[1-6]|tr|blockquote|pre)>/gi, '\n\n')
+		text =
+			new DOMParser().parseFromString(marked, 'text/html').body.textContent
+			|| ''
+	}
+	return text
+		.replace(/\r\n?/g, '\n')
+		.split('\n')
+		.map((line) => line.replace(/[ \t\u00a0]+/g, ' ').trim())
+		.join('\n')
+		.replace(/\n{3,}/g, '\n\n')
+		.trim()
+}
+
+/**
+ * The body of a message as Nextcloud Mail gives it, read as the signed-in user.
+ *
+ * @param {number|string} messageId Mail's id of the message.
+ * @return {Promise<object>} The body (`body`, `hasHtmlBody`).
+ */
+export async function readBody(messageId) {
+	const { data } = await axios.get(
+		generateUrl('/apps/mail/api/messages/{id}/body', { id: messageId }),
+		{ timeout: 10000 },
+	)
+	return data?.data || data || {}
 }

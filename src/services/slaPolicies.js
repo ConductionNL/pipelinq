@@ -45,8 +45,29 @@ export function parseDuration(iso) {
  */
 export function toDuration(amount, unit) {
 	const n = Math.round(Number(amount))
-	return { weeks: `P${n}W`, days: `P${n}D`, hours: `PT${n}H`, minutes: `PT${n}M` }[unit] || `PT${n}H`
+	return (
+		{ weeks: `P${n}W`, days: `P${n}D`, hours: `PT${n}H`, minutes: `PT${n}M` }[
+			unit
+		] || `PT${n}H`
+	)
 }
+
+// A duration's words per unit under a business calendar.
+const WORKING_DURATION_WORDS = new Map([
+	[
+		'hours',
+		(amount) => n('pipelinq', '%n working hour', '%n working hours', amount),
+	],
+	['days', (amount) => n('pipelinq', '%n working day', '%n working days', amount)],
+])
+
+// A duration's words per unit otherwise.
+const DURATION_WORDS = new Map([
+	['hours', (amount) => n('pipelinq', '%n hour', '%n hours', amount)],
+	['days', (amount) => n('pipelinq', '%n day', '%n days', amount)],
+	['weeks', (amount) => n('pipelinq', '%n week', '%n weeks', amount)],
+	['minutes', (amount) => n('pipelinq', '%n minute', '%n minutes', amount)],
+])
 
 /**
  * A duration in words: working hours or days under a business calendar,
@@ -66,24 +87,13 @@ export function durationLabel(iso, calendar) {
 	if (parts === null) {
 		return String(iso)
 	}
-	const working = BUSINESS_CALENDARS.includes(calendar)
 	const { amount, unit } = parts
-	if (unit === 'hours' && working) {
-		return n('pipelinq', '%n working hour', '%n working hours', amount)
-	}
-	if (unit === 'days' && working) {
-		return n('pipelinq', '%n working day', '%n working days', amount)
-	}
-	if (unit === 'hours') {
-		return n('pipelinq', '%n hour', '%n hours', amount)
-	}
-	if (unit === 'days') {
-		return n('pipelinq', '%n day', '%n days', amount)
-	}
-	if (unit === 'weeks') {
-		return n('pipelinq', '%n week', '%n weeks', amount)
-	}
-	return n('pipelinq', '%n minute', '%n minutes', amount)
+	const working = BUSINESS_CALENDARS.includes(calendar)
+	const words =
+		(working && WORKING_DURATION_WORDS.get(unit))
+		|| DURATION_WORDS.get(unit)
+		|| DURATION_WORDS.get('minutes')
+	return words(amount)
 }
 
 /**
@@ -189,7 +199,9 @@ export function escalationLabel(chain) {
 export function withDurations(policy, durations) {
 	const copy = JSON.parse(JSON.stringify(policy || {}))
 	copy.targets = Array.isArray(copy.targets) ? copy.targets : []
-	const calendar = (reactionTarget(copy) || resolutionTarget(copy))?.calendar || 'business-hours'
+	const calendar =
+		(reactionTarget(copy) || resolutionTarget(copy))?.calendar
+		|| 'business-hours'
 	const set = (target, kind, duration) => {
 		if (!duration) {
 			return
@@ -218,7 +230,9 @@ function comparable(policy) {
 			targets[target.kind] = String(target.duration ?? '')
 		}
 	}
-	const steps = (Array.isArray(policy?.escalationChain) ? policy.escalationChain : [])
+	const steps = (
+		Array.isArray(policy?.escalationChain) ? policy.escalationChain : []
+	)
 		.filter((step) => step?.notify)
 		.map((step) => `${step.notify}@${step.triggerAt ?? ''}`)
 	return { targets, steps }
@@ -243,20 +257,46 @@ export function policyChanges(before, after) {
 	}
 	const old = comparable(before)
 	const now = comparable(after)
-	for (const kind of new Set([...Object.keys(old.targets), ...Object.keys(now.targets)])) {
-		const from = old.targets[kind] ?? ''
-		const to = now.targets[kind] ?? ''
-		if (from !== to) {
-			changes.push({ field: kind, from, to })
-		}
-	}
-	for (const step of old.steps.filter((s) => !now.steps.includes(s))) {
-		changes.push({ field: 'escalation', from: step, to: '' })
-	}
-	for (const step of now.steps.filter((s) => !old.steps.includes(s))) {
-		changes.push({ field: 'escalation', from: '', to: step })
-	}
-	return changes
+	return [
+		...changes,
+		...targetChanges(old.targets, now.targets),
+		...stepChanges(old.steps, now.steps),
+	]
+}
+
+/**
+ * Each target kind whose duration differs between two versions.
+ *
+ * @param {object} oldTargets Duration per kind, before.
+ * @param {object} newTargets Duration per kind, after.
+ * @return {Array<{field: string, from: string, to: string}>} The changes.
+ */
+function targetChanges(oldTargets, newTargets) {
+	const kinds = new Set([...Object.keys(oldTargets), ...Object.keys(newTargets)])
+	return [...kinds]
+		.map((kind) => ({
+			field: kind,
+			from: oldTargets[kind] ?? '',
+			to: newTargets[kind] ?? '',
+		}))
+		.filter((change) => change.from !== change.to)
+}
+
+/**
+ * The escalation steps removed, then the ones added.
+ *
+ * @param {Array<string>} oldSteps The steps before.
+ * @param {Array<string>} newSteps The steps after.
+ * @return {Array<{field: string, from: string, to: string}>} The changes.
+ */
+function stepChanges(oldSteps, newSteps) {
+	const removed = oldSteps
+		.filter((step) => !newSteps.includes(step))
+		.map((step) => ({ field: 'escalation', from: step, to: '' }))
+	const added = newSteps
+		.filter((step) => !oldSteps.includes(step))
+		.map((step) => ({ field: 'escalation', from: '', to: step }))
+	return [...removed, ...added]
 }
 
 /**
@@ -286,34 +326,81 @@ function fieldLabel(field) {
  */
 export function changeLabel(change, calendar) {
 	if (change.field === 'name') {
-		// A policy saved for the first time has no previous name: it was created.
-		return change.from
-			? t('pipelinq', 'renamed from {from}', { from: change.from })
-			: t('pipelinq', 'created')
+		return nameChangeLabel(change)
 	}
 	if (change.field === 'escalation') {
-		const [notify, triggerAt] = String(change.to || change.from).split('@')
-		const step = stepLabel(notify, triggerAt)
-		return change.to
-			? t('pipelinq', 'escalation to {step} added', { step })
-			: t('pipelinq', 'escalation to {step} removed', { step })
+		return escalationChangeLabel(change)
 	}
+	return durationChangeLabel(change, calendar)
+}
+
+/**
+ * A change of the policy's name in words. A policy saved for the first time
+ * has no previous name: it was created.
+ *
+ * @param {{from: string, to: string}} change The change.
+ * @return {string} The words.
+ */
+function nameChangeLabel(change) {
+	return change.from
+		? t('pipelinq', 'renamed from {from}', { from: change.from })
+		: t('pipelinq', 'created')
+}
+
+/**
+ * An escalation step added or removed, in words.
+ *
+ * @param {{from: string, to: string}} change The change.
+ * @return {string} The words.
+ */
+function escalationChangeLabel(change) {
+	const [notify, triggerAt] = String(change.to || change.from).split('@')
+	const step = stepLabel(notify, triggerAt)
+	return change.to
+		? t('pipelinq', 'escalation to {step} added', { step })
+		: t('pipelinq', 'escalation to {step} removed', { step })
+}
+
+/**
+ * A target's duration set, removed or changed, in words.
+ *
+ * @param {{field: string, from: string, to: string}} change The change.
+ * @param {string} calendar The calendar its durations count in.
+ * @return {string} The words.
+ */
+function durationChangeLabel(change, calendar) {
 	const what = fieldLabel(change.field)
 	if (!change.from) {
-		return t('pipelinq', '{what} set to {to}', { what, to: durationLabel(change.to, calendar) })
+		return t('pipelinq', '{what} set to {to}', {
+			what,
+			to: durationLabel(change.to, calendar),
+		})
 	}
 	if (!change.to) {
 		return t('pipelinq', '{what} removed', { what })
 	}
-	// Two durations in the same unit name it once: "from 40 to 32 working hours" (board PqAdmin).
-	const before = parseDuration(change.from)
-	const after = parseDuration(change.to)
-	const sameUnit = before !== null && after !== null && before.unit === after.unit
 	return t('pipelinq', '{what} from {from} to {to}', {
 		what,
-		from: sameUnit ? String(before.amount) : durationLabel(change.from, calendar),
+		from: fromAmount(change, calendar),
 		to: durationLabel(change.to, calendar),
 	})
+}
+
+/**
+ * The old duration of a change. Two durations in the same unit name it once:
+ * "from 40 to 32 working hours" (board PqAdmin).
+ *
+ * @param {{from: string, to: string}} change The change.
+ * @param {string} calendar The calendar its durations count in.
+ * @return {string} The old duration.
+ */
+function fromAmount(change, calendar) {
+	const before = parseDuration(change.from)
+	const after = parseDuration(change.to)
+	if (before !== null && after !== null && before.unit === after.unit) {
+		return String(before.amount)
+	}
+	return durationLabel(change.from, calendar)
 }
 
 /**
@@ -327,7 +414,9 @@ export function changeLabel(change, calendar) {
  * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 export function changeSummary(name, changes, calendar) {
-	const words = (Array.isArray(changes) ? changes : []).map((change) => changeLabel(change, calendar))
+	const words = (Array.isArray(changes) ? changes : []).map((change) =>
+		changeLabel(change, calendar),
+	)
 	if (words.length === 0) {
 		return t('pipelinq', '{name}: saved without changes', { name })
 	}
@@ -344,7 +433,8 @@ export function changeSummary(name, changes, calendar) {
 export function historyEntries(policies) {
 	const entries = []
 	for (const policy of Array.isArray(policies) ? policies : []) {
-		const calendar = (resolutionTarget(policy) || reactionTarget(policy))?.calendar || ''
+		const calendar =
+			(resolutionTarget(policy) || reactionTarget(policy))?.calendar || ''
 		const history = Array.isArray(policy?.history) ? policy.history : []
 		history.forEach((entry, index) => {
 			if (!entry || typeof entry !== 'object') {
@@ -355,7 +445,11 @@ export function historyEntries(policies) {
 				at: String(entry.at || ''),
 				actorName: String(entry.actorName || entry.actor || ''),
 				justification: String(entry.justification || ''),
-				summary: changeSummary(String(policy.name || ''), entry.changes, calendar),
+				summary: changeSummary(
+					String(policy.name || ''),
+					entry.changes,
+					calendar,
+				),
 			})
 		})
 	}

@@ -27,9 +27,12 @@ vi.mock('@nextcloud/axios', () => ({ default: axiosMock }))
 vi.mock('@nextcloud/dialogs', () => dialogs)
 vi.mock('@nextcloud/router', () => ({
 	generateUrl: (path, params = {}) =>
-		'/index.php' + path.replace(/\{(\w+)\}/g, (whole, key) => params[key] ?? whole),
+		'/index.php'
+		+ path.replace(/\{(\w+)\}/g, (whole, key) => params[key] ?? whole),
 }))
-vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => storeMock }))
+vi.mock('../../src/store/modules/object.js', () => ({
+	useObjectStore: () => storeMock,
+}))
 vi.mock('../../src/components/admin/ServiceAccountPicker.vue', () => ({
 	default: {
 		name: 'ServiceAccountPicker',
@@ -59,12 +62,30 @@ function stub(name, tag = 'div') {
 	return {
 		name,
 		inheritAttrs: false,
-		props: ['modelValue', 'options', 'label', 'inputLabel', 'ariaLabelCombobox', 'name', 'disabled', 'reduce', 'variant', 'type'],
+		props: [
+			'modelValue',
+			'options',
+			'label',
+			'inputLabel',
+			'ariaLabelCombobox',
+			'name',
+			'disabled',
+			'reduce',
+			'variant',
+			'type',
+		],
 		emits: ['update:modelValue', 'click'],
 		render() {
 			return h(
 				tag,
-				{ 'data-stub': name, 'data-label': this.inputLabel || this.ariaLabelCombobox || this.$attrs['aria-label'] || this.label },
+				{
+					'data-stub': name,
+					'data-label':
+						this.inputLabel
+						|| this.ariaLabelCombobox
+						|| this.$attrs['aria-label']
+						|| this.label,
+				},
 				[this.$slots.icon?.(), this.$slots.default?.()],
 			)
 		},
@@ -87,8 +108,25 @@ globalThis.t = (app, text, vars = {}) =>
 const { default: MessagingSettings } =
 	await import('../../src/views/settings/MessagingSettings.vue')
 
-const PROVIDER = { id: 'p1', displayName: 'Twilio SMS', kind: 'sms', vendor: 'twilio', sourceId: 'twilio-sms', priority: 5, active: true }
-const BUDGET = { id: 'b1', providerId: 'p1', period: 'monthly', maxMessages: 100, maxCostEur: 10, alertThresholdPct: 0.8, hardStop: false, currentPeriodMessages: 90 }
+const PROVIDER = {
+	id: 'p1',
+	displayName: 'Twilio SMS',
+	kind: 'sms',
+	vendor: 'twilio',
+	sourceId: 'twilio-sms',
+	priority: 5,
+	active: true,
+}
+const BUDGET = {
+	id: 'b1',
+	providerId: 'p1',
+	period: 'monthly',
+	maxMessages: 100,
+	maxCostEur: 10,
+	alertThresholdPct: 0.8,
+	hardStop: false,
+	currentPeriodMessages: 90,
+}
 
 /**
  * Answer each collection the page reads.
@@ -97,7 +135,9 @@ const BUDGET = { id: 'b1', providerId: 'p1', period: 'monthly', maxMessages: 100
  * @return {void}
  */
 function answer(collections) {
-	storeMock.fetchCollection.mockImplementation((schema) => Promise.resolve(collections[schema] ?? []))
+	storeMock.fetchCollection.mockImplementation((schema) =>
+		Promise.resolve(collections[schema] ?? []),
+	)
 }
 
 /**
@@ -106,7 +146,9 @@ function answer(collections) {
  * @return {Promise<object>} The wrapper.
  */
 async function page() {
-	const wrapper = mount(MessagingSettings, { global: { mocks: { t: globalThis.t } } })
+	const wrapper = mount(MessagingSettings, {
+		global: { mocks: { t: globalThis.t } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -120,7 +162,11 @@ async function page() {
  * @return {object} The button component.
  */
 function button(root, label, index = 0) {
-	const found = root.findAllComponents({ name: 'NcButton' }).filter((b) => b.text().trim() === label || b.attributes('data-label') === label)
+	const found = root
+		.findAllComponents({ name: 'NcButton' })
+		.filter(
+			(b) => b.text().trim() === label || b.attributes('data-label') === label,
+		)
 	if (!found[index]) {
 		throw new Error(`no button "${label}"`)
 	}
@@ -137,7 +183,9 @@ function button(root, label, index = 0) {
  * @return {object} The control.
  */
 function control(root, name, label, index = 0) {
-	const found = root.findAllComponents({ name }).filter((c) => c.attributes('data-label') === label)
+	const found = root
+		.findAllComponents({ name })
+		.filter((c) => c.attributes('data-label') === label)
 	if (!found[index]) {
 		throw new Error(`no ${name} "${label}"`)
 	}
@@ -146,7 +194,11 @@ function control(root, name, label, index = 0) {
 
 beforeEach(() => {
 	vi.clearAllMocks()
-	answer({ channelProvider: [PROVIDER], messageSendBudget: [BUDGET], messageTemplate: [] })
+	answer({
+		channelProvider: [PROVIDER],
+		messageSendBudget: [BUDGET],
+		messageTemplate: [],
+	})
 	storeMock.saveObject.mockResolvedValue({})
 	storeMock.deleteObject.mockResolvedValue(true)
 })
@@ -154,29 +206,45 @@ beforeEach(() => {
 describe('MessagingSettings provider rows', () => {
 	it('copies the webhook URL, and says so when the clipboard refuses', async () => {
 		const writeText = vi.fn().mockResolvedValue(undefined)
-		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+		Object.defineProperty(navigator, 'clipboard', {
+			value: { writeText },
+			configurable: true,
+		})
 		const wrapper = await page()
 
 		button(wrapper, 'Copy webhook URL').vm.$emit('click')
 		await flushPromises()
-		expect(writeText).toHaveBeenCalledWith(window.location.origin + '/index.php/apps/pipelinq/api/messaging-webhooks/sms/p1')
-		expect(dialogs.showSuccess).toHaveBeenCalledWith('Webhook URL copied to clipboard.')
+		expect(writeText).toHaveBeenCalledWith(
+			window.location.origin
+				+ '/index.php/apps/pipelinq/api/messaging-webhooks/sms/p1',
+		)
+		expect(dialogs.showSuccess).toHaveBeenCalledWith(
+			'Webhook URL copied to clipboard.',
+		)
 
 		writeText.mockRejectedValueOnce(new Error('denied'))
 		button(wrapper, 'Copy webhook URL').vm.$emit('click')
 		await flushPromises()
-		expect(dialogs.showError).toHaveBeenCalledWith('Could not copy the webhook URL.')
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'Could not copy the webhook URL.',
+		)
 	})
 
 	it('tests the connection and shows the outcome on the row', async () => {
-		axiosMock.post.mockResolvedValueOnce({ data: { reachable: false, cause: 'auth' } })
+		axiosMock.post.mockResolvedValueOnce({
+			data: { reachable: false, cause: 'auth' },
+		})
 		const wrapper = await page()
 
 		button(wrapper, 'Test connection').vm.$emit('click')
 		await flushPromises()
 
-		expect(axiosMock.post).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/messaging/providers/p1/test')
-		expect(wrapper.find('.messaging-settings__test-result--error').text()).toBe('Degraded: auth')
+		expect(axiosMock.post).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/messaging/providers/p1/test',
+		)
+		expect(wrapper.find('.messaging-settings__test-result--error').text()).toBe(
+			'Degraded: auth',
+		)
 	})
 
 	it('opens the form filled with the provider to edit it', async () => {
@@ -185,9 +253,17 @@ describe('MessagingSettings provider rows', () => {
 		button(wrapper, 'Edit').vm.$emit('click')
 		await wrapper.vm.$nextTick()
 
-		expect(wrapper.find('.messaging-settings__form-panel h3').text()).toBe('Edit provider')
-		expect(control(wrapper, 'NcTextField', 'Display name').props('modelValue')).toBe('Twilio SMS')
-		expect(control(wrapper, 'NcTextField', 'OpenConnector source ID').props('modelValue')).toBe('twilio-sms')
+		expect(wrapper.find('.messaging-settings__form-panel h3').text()).toBe(
+			'Edit provider',
+		)
+		expect(
+			control(wrapper, 'NcTextField', 'Display name').props('modelValue'),
+		).toBe('Twilio SMS')
+		expect(
+			control(wrapper, 'NcTextField', 'OpenConnector source ID').props(
+				'modelValue',
+			),
+		).toBe('twilio-sms')
 	})
 
 	it('deletes a provider only after the confirmation, and keeps it on cancel', async () => {
@@ -220,22 +296,43 @@ describe('MessagingSettings provider form', () => {
 
 		const kind = control(wrapper, 'NcSelect', 'Kind')
 		const vendor = control(wrapper, 'NcSelect', 'Vendor')
-		expect(kind.props('reduce')({ value: 'whatsapp-bsp', label: 'WhatsApp (BSP)' })).toBe('whatsapp-bsp')
+		expect(
+			kind.props('reduce')({ value: 'whatsapp-bsp', label: 'WhatsApp (BSP)' }),
+		).toBe('whatsapp-bsp')
 		expect(vendor.props('reduce')({ value: 'meta', label: 'Meta' })).toBe('meta')
 
-		control(wrapper, 'NcTextField', 'Display name').vm.$emit('update:modelValue', 'Meta WhatsApp')
+		control(wrapper, 'NcTextField', 'Display name').vm.$emit(
+			'update:modelValue',
+			'Meta WhatsApp',
+		)
 		kind.vm.$emit('update:modelValue', 'whatsapp-cloud-api')
 		vendor.vm.$emit('update:modelValue', 'meta')
-		control(wrapper, 'NcTextField', 'OpenConnector source ID').vm.$emit('update:modelValue', 'meta-wa')
-		control(wrapper, 'NcTextField', 'Phone number / account ID').vm.$emit('update:modelValue', '+31600000001')
-		control(wrapper, 'NcTextField', 'Webhook secret').vm.$emit('update:modelValue', 's3cret')
-		control(wrapper, 'NcTextField', 'Priority (lower wins failover)').vm.$emit('update:modelValue', '2')
-		const [active, sandbox] = wrapper.find('.messaging-settings__form-panel').findAllComponents({ name: 'NcCheckboxRadioSwitch' })
+		control(wrapper, 'NcTextField', 'OpenConnector source ID').vm.$emit(
+			'update:modelValue',
+			'meta-wa',
+		)
+		control(wrapper, 'NcTextField', 'Phone number / account ID').vm.$emit(
+			'update:modelValue',
+			'+31600000001',
+		)
+		control(wrapper, 'NcTextField', 'Webhook secret').vm.$emit(
+			'update:modelValue',
+			's3cret',
+		)
+		control(wrapper, 'NcTextField', 'Priority (lower wins failover)').vm.$emit(
+			'update:modelValue',
+			'2',
+		)
+		const [active, sandbox] = wrapper
+			.find('.messaging-settings__form-panel')
+			.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
 		active.vm.$emit('update:modelValue', false)
 		sandbox.vm.$emit('update:modelValue', true)
 		await wrapper.vm.$nextTick()
 
-		button(wrapper.find('.messaging-settings__form-panel'), 'Save').vm.$emit('click')
+		button(wrapper.find('.messaging-settings__form-panel'), 'Save').vm.$emit(
+			'click',
+		)
 		await flushPromises()
 
 		expect(storeMock.saveObject).toHaveBeenCalledWith('channelProvider', {
@@ -258,7 +355,9 @@ describe('MessagingSettings provider form', () => {
 		button(wrapper, 'Add provider').vm.$emit('click')
 		await wrapper.vm.$nextTick()
 
-		button(wrapper.find('.messaging-settings__form-panel'), 'Cancel').vm.$emit('click')
+		button(wrapper.find('.messaging-settings__form-panel'), 'Cancel').vm.$emit(
+			'click',
+		)
 		await wrapper.vm.$nextTick()
 
 		expect(wrapper.find('.messaging-settings__form-panel').exists()).toBe(false)
@@ -277,21 +376,34 @@ describe('MessagingSettings budgets', () => {
 		await row.find('input[aria-label="Max messages"]').setValue('200')
 		await row.find('input[aria-label="Max cost (EUR)"]').setValue('25.5')
 		await row.find('input[aria-label="Alert threshold (0-1)"]').setValue('0.9')
-		row.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', true)
+		row.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit(
+			'update:modelValue',
+			true,
+		)
 		await wrapper.vm.$nextTick()
 
 		button(row, 'Save').vm.$emit('click')
 		await flushPromises()
 
-		expect(storeMock.saveObject).toHaveBeenCalledWith('messageSendBudget', expect.objectContaining({
-			id: 'b1', period: 'weekly', maxMessages: 200, maxCostEur: 25.5, alertThresholdPct: 0.9, hardStop: true,
-		}))
+		expect(storeMock.saveObject).toHaveBeenCalledWith(
+			'messageSendBudget',
+			expect.objectContaining({
+				id: 'b1',
+				period: 'weekly',
+				maxMessages: 200,
+				maxCostEur: 25.5,
+				alertThresholdPct: 0.9,
+				hardStop: true,
+			}),
+		)
 		expect(dialogs.showSuccess).toHaveBeenCalledWith('Budget saved.')
 	})
 
 	it('deletes a budget after confirmation', async () => {
 		const wrapper = await page()
-		button(wrapper.find('[data-testid="messaging-budget"]'), 'Delete').vm.$emit('click')
+		button(wrapper.find('[data-testid="messaging-budget"]'), 'Delete').vm.$emit(
+			'click',
+		)
 		await wrapper.vm.$nextTick()
 
 		const dialog = wrapper.findComponent({ name: 'ConfirmDialog' })
@@ -300,11 +412,16 @@ describe('MessagingSettings budgets', () => {
 		await wrapper.vm.$nextTick()
 		expect(wrapper.findComponent({ name: 'ConfirmDialog' }).exists()).toBe(false)
 
-		button(wrapper.find('[data-testid="messaging-budget"]'), 'Delete').vm.$emit('click')
+		button(wrapper.find('[data-testid="messaging-budget"]'), 'Delete').vm.$emit(
+			'click',
+		)
 		await wrapper.vm.$nextTick()
 		wrapper.findComponent({ name: 'ConfirmDialog' }).vm.$emit('confirm')
 		await flushPromises()
-		expect(storeMock.deleteObject).toHaveBeenCalledWith('messageSendBudget', 'b1')
+		expect(storeMock.deleteObject).toHaveBeenCalledWith(
+			'messageSendBudget',
+			'b1',
+		)
 	})
 
 	it('creates a budget from the form, and Cancel discards it', async () => {
@@ -315,21 +432,39 @@ describe('MessagingSettings budgets', () => {
 
 		const provider = control(form(), 'NcSelect', 'Provider')
 		const period = control(form(), 'NcSelect', 'Period')
-		expect(provider.props('options')).toEqual([{ value: 'p1', label: 'Twilio SMS' }])
+		expect(provider.props('options')).toEqual([
+			{ value: 'p1', label: 'Twilio SMS' },
+		])
 		expect(provider.props('reduce')({ value: 'p1' })).toBe('p1')
 		expect(period.props('reduce')({ value: 'daily' })).toBe('daily')
-		control(form(), 'NcTextField', 'Tenant ID').vm.$emit('update:modelValue', 'tenant-a')
+		control(form(), 'NcTextField', 'Tenant ID').vm.$emit(
+			'update:modelValue',
+			'tenant-a',
+		)
 		provider.vm.$emit('update:modelValue', 'p1')
 		period.vm.$emit('update:modelValue', 'daily')
-		control(form(), 'NcTextField', 'Max messages (0 = no cap)').vm.$emit('update:modelValue', '50')
-		control(form(), 'NcTextField', 'Max cost EUR (0 = no cap)').vm.$emit('update:modelValue', '5')
-		form().findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', true)
+		control(form(), 'NcTextField', 'Max messages (0 = no cap)').vm.$emit(
+			'update:modelValue',
+			'50',
+		)
+		control(form(), 'NcTextField', 'Max cost EUR (0 = no cap)').vm.$emit(
+			'update:modelValue',
+			'5',
+		)
+		form()
+			.findComponent({ name: 'NcCheckboxRadioSwitch' })
+			.vm.$emit('update:modelValue', true)
 		await wrapper.vm.$nextTick()
 
 		button(form(), 'Save').vm.$emit('click')
 		await flushPromises()
 		expect(storeMock.saveObject).toHaveBeenCalledWith('messageSendBudget', {
-			tenantId: 'tenant-a', providerId: 'p1', period: 'daily', maxMessages: 50, maxCostEur: 5, hardStop: true,
+			tenantId: 'tenant-a',
+			providerId: 'p1',
+			period: 'daily',
+			maxMessages: 50,
+			maxCostEur: 5,
+			hardStop: true,
 		})
 		expect(form().exists()).toBe(false)
 
@@ -352,15 +487,25 @@ describe('MessagingSettings refresh and picker', () => {
 		button(wrapper, 'Refresh', 2).vm.$emit('click')
 		await flushPromises()
 
-		expect(storeMock.fetchCollection.mock.calls.map((c) => c[0])).toEqual(['channelProvider', 'messageSendBudget', 'messageTemplate'])
+		expect(storeMock.fetchCollection.mock.calls.map((c) => c[0])).toEqual([
+			'channelProvider',
+			'messageSendBudget',
+			'messageTemplate',
+		])
 	})
 
 	it('gives the service account picker its sentences with the group and user filled in', async () => {
 		const wrapper = await page()
 		const picker = wrapper.findComponent({ name: 'ServiceAccountPicker' })
 
-		expect(picker.props('url')).toBe('/index.php/apps/pipelinq/api/messaging/service-account')
-		expect(picker.props('help')('pipelinq-messaging-service')).toContain('It joins the group pipelinq-messaging-service,')
-		expect(picker.props('savedMessage')('svc-sms')).toBe('Incoming messages are now saved as svc-sms.')
+		expect(picker.props('url')).toBe(
+			'/index.php/apps/pipelinq/api/messaging/service-account',
+		)
+		expect(picker.props('help')('pipelinq-messaging-service')).toContain(
+			'It joins the group pipelinq-messaging-service,',
+		)
+		expect(picker.props('savedMessage')('svc-sms')).toBe(
+			'Incoming messages are now saved as svc-sms.',
+		)
 	})
 })

@@ -16,13 +16,20 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 const { emptyVariables } = await import('../../src/services/templatePreviewApi.js')
 
 beforeEach(() => {
-	axios.get = vi.fn(async () => ({ data: { recipients: 12, gaps: [{ variable: 'city', count: 12 }] } }))
+	axios.get = vi.fn(async () => ({
+		data: { recipients: 12, gaps: [{ variable: 'city', count: 12 }] },
+	}))
 })
 
 describe('emptyVariables', () => {
 	it('asks for the template and the audience and returns the gaps', async () => {
-		await expect(emptyVariables('tpl1', { segmentId: 'seg1' })).resolves.toEqual([{ variable: 'city', count: 12 }])
-		expect(axios.get).toHaveBeenCalledWith('/apps/pipelinq/api/templates/tpl1/empty-variables', { params: { segmentId: 'seg1', listId: '' } })
+		await expect(emptyVariables('tpl1', { segmentId: 'seg1' })).resolves.toEqual(
+			[{ variable: 'city', count: 12 }],
+		)
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/templates/tpl1/empty-variables',
+			{ params: { segmentId: 'seg1', listId: '' } },
+		)
 	})
 
 	it('asks nothing without a template or an audience', async () => {

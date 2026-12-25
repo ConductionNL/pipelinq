@@ -15,7 +15,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/quote-pdf-follows-the-board/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/tasks.md#task-1.1
  */
 
 declare(strict_types=1);
@@ -29,9 +29,22 @@ use PHPUnit\Framework\TestCase;
 /**
  * The open quote, salutation, address, line descriptions, VAT labels and sender.
  *
- * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+ * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
  */
 class QuoteDocumentDataTest extends TestCase {
+
+	/**
+	 * Two drafts of the same version: the one listed last is the open quote.
+	 *
+	 * @return void
+	 */
+	public function testTheLastListedQuoteWinsAVersionTie(): void {
+		$quotes = [
+			['title' => 'first', 'status' => 'draft', 'version' => 3],
+			['title' => 'second', 'status' => 'draft', 'version' => 3],
+		];
+		$this->assertSame(expected: 'second', actual: (new QuoteDocumentData())->openQuote(quotes: $quotes)['title']);
+	}//end testTheLastListedQuoteWinsAVersionTie()
 
 	/**
 	 * A draft wins over a sent quote, the highest version wins, closed ones never count.
@@ -49,6 +62,11 @@ class QuoteDocumentDataTest extends TestCase {
 		$this->assertSame(expected: 'sent', actual: (new QuoteDocumentData())->openQuote(quotes: [$quotes[0], $quotes[3]])['title']);
 		$this->assertNull(actual: (new QuoteDocumentData())->openQuote(quotes: [$quotes[3]]));
 		$this->assertSame(expected: 2, actual: (new QuoteDocumentData())->metadata(lead: [], quote: ['version' => '2'])['version']);
+		// A title that is not text falls back to the lead's; a numeric one is kept as text.
+		$this->assertSame(
+			expected: ['title' => 'Lead title', 'version' => 1, 'adviser' => '42', 'paymentTerm' => ''],
+			actual: (new QuoteDocumentData())->metadata(lead: ['title' => 'Lead title'], quote: ['title' => ['nl' => 'x'], 'assignee' => 42, 'paymentTerm' => null, 'version' => 1])
+		);
 	}//end testTheOpenQuoteIsTheNewestDraftElseSent()
 
 	/**
@@ -85,6 +103,19 @@ class QuoteDocumentDataTest extends TestCase {
 	}//end testAStructuredAddress()
 
 	/**
+	 * An address that is not valid UTF-8 cannot be split, so it gives no lines and the next party's address counts.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsplittableAddressGivesNoLines(): void {
+		$this->assertSame(expected: [], actual: (new QuoteDocumentData())->address(contact: null, client: ['address' => "Elders \xC3\x28 1"]));
+		$this->assertSame(
+			expected: ['Elders 1', '1111 AA Elders'],
+			actual: (new QuoteDocumentData())->address(contact: ['address' => 'Elders 1, 1111 AA Elders'], client: ['address' => "\xFF"])
+		);
+	}//end testAnUnsplittableAddressGivesNoLines()
+
+	/**
 	 * A line takes its product's description when it has no notes; a fractional rate keeps its decimals.
 	 *
 	 * @return void
@@ -102,7 +133,7 @@ class QuoteDocumentDataTest extends TestCase {
 	/**
 	 * With nothing set the sender is empty, so the template prints no labels.
 	 *
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administration-s-settings-req-qpdf-003
+	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administration-s-settings-req-qpdf-003
 	 *
 	 * @return void
 	 */

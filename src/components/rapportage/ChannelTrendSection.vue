@@ -12,7 +12,9 @@
 	<section class="channel-trend">
 		<div class="channel-trend__head">
 			<h3>{{ t('pipelinq', 'Contacts per channel') }}</h3>
-			<span class="channel-trend__hint">{{ t('pipelinq', 'Every channel keeps its colour in every chart') }}</span>
+			<span class="channel-trend__hint">{{
+				t('pipelinq', 'Every channel keeps its colour in every chart')
+			}}</span>
 		</div>
 		<NcLoadingIcon v-if="loading" :size="28" />
 		<div v-else-if="series.length === 0" class="channel-trend__empty">
@@ -83,17 +85,22 @@ export default {
 
 	methods: {
 		fetchData() {
-			return this.loadInto('chart', async () => {
-				const data = await this.reportData('channels', { granularity: this.effectiveGranularity })
-				const trend = data.trend ?? {}
-				const categories = trendCategories(trend)
-				return {
-					categories,
-					series: trendSeries(trend, categories, channelLabel),
-				}
-			}, { series: [], categories: [] })
+			return this.loadInto(
+				'chart',
+				async () => {
+					const data = await this.reportData('channels', {
+						granularity: this.effectiveGranularity,
+					})
+					const trend = data.trend ?? {}
+					const categories = trendCategories(trend)
+					return {
+						categories,
+						series: trendSeries(trend, categories, channelLabel),
+					}
+				},
+				{ series: [], categories: [] },
+			)
 		},
-
 	},
 }
 </script>

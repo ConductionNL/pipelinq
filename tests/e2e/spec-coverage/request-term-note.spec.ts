@@ -14,7 +14,8 @@ import { expect, test } from '@playwright/test'
 import { gotoAppRoute } from '../helpers/pipelinq.ts'
 
 const TERM = '/index.php/apps/pipelinq/api/sla/term'
-const GENERAL = /deadline follows from the kind of ticket|termijn volgt uit de soort ticket/i
+const GENERAL =
+	/deadline follows from the kind of ticket|termijn volgt uit de soort ticket/i
 
 /** One JSON call issued from inside the logged-in page. */
 async function api(
@@ -51,11 +52,15 @@ async function api(
 async function openNewRequest(page: Page): Promise<void> {
 	await gotoAppRoute(page, '/tickets')
 	await page.getByRole('button', { name: /New request|Nieuw verzoek/ }).click()
-	await expect(page.getByTestId('request-create-dialog')).toBeVisible({ timeout: 20000 })
+	await expect(page.getByTestId('request-create-dialog')).toBeVisible({
+		timeout: 20000,
+	})
 }
 
 // @e2e sla-engine-and-escalation::new-request-names-a-requests-term
-test('New request names the term the SLA policy gives a request', async ({ page }) => {
+test('New request names the term the SLA policy gives a request', async ({
+	page,
+}) => {
 	await gotoAppRoute(page, '/')
 	const answer = await api(page, 'GET', `${TERM}?type=request`)
 	expect(answer.status, answer.text).toBe(200)
@@ -63,7 +68,9 @@ test('New request names the term the SLA policy gives a request', async ({ page 
 	await openNewRequest(page)
 	const note = page.getByTestId('request-form-term')
 	if (answer.json?.term) {
-		await expect(note).toContainText(/working day|werkdag|day|dag|hour|uur|week/i)
+		await expect(note).toContainText(
+			/working day|werkdag|day|dag|hour|uur|week/i,
+		)
 		await expect(note).toContainText(/so by|dus uiterlijk/i)
 	} else {
 		await expect(note).toContainText(GENERAL)
@@ -80,10 +87,15 @@ test('a complaint keeps the general sentence', async ({ page }) => {
 	await openNewRequest(page)
 	if (request.json?.term) {
 		// Request is the default kind: its term shows first, so the switch below is seen.
-		await expect(page.getByTestId('request-form-term')).toContainText(/so by|dus uiterlijk/i)
+		await expect(page.getByTestId('request-form-term')).toContainText(
+			/so by|dus uiterlijk/i,
+		)
 	}
 	// The option's label text starts with a space after its icon, so match the
 	// radio by its accessible name rather than an anchored text regex.
-	await page.getByTestId('request-form-type').getByRole('radio', { name: /^(Complaint|Klacht)$/ }).check({ force: true })
+	await page
+		.getByTestId('request-form-type')
+		.getByRole('radio', { name: /^(Complaint|Klacht)$/ })
+		.check({ force: true })
 	await expect(page.getByTestId('request-form-term')).toContainText(GENERAL)
 })

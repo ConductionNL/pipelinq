@@ -319,6 +319,8 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 * @param string               $path The dotted path, or '' for none.
 	 *
 	 * @return string The value, or '' when absent or not scalar.
+	 *
+	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
 	private function field(array $json, string $path): string {
 		$path = trim($path);
@@ -326,19 +328,34 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 			return '';
 		}
 
+		$value = $this->valueAt(json: $json, path: $path);
+		if (is_scalar($value) === false) {
+			return '';
+		}
+
+		return trim((string)$value);
+	}//end field()
+
+	/**
+	 * The value at a dotted path, or null when a segment is missing.
+	 *
+	 * @param array<string, mixed> $json The item's record.
+	 * @param string               $path The dotted path, not empty.
+	 *
+	 * @return mixed The value, or null when absent.
+	 *
+	 * @spec openspec/specs/website-enquiry-intake/spec.md
+	 */
+	private function valueAt(array $json, string $path): mixed {
 		$cursor = $json;
 		foreach (explode('.', $path) as $segment) {
 			if (is_array($cursor) === false || array_key_exists($segment, $cursor) === false) {
-				return '';
+				return null;
 			}
 
 			$cursor = $cursor[$segment];
 		}
 
-		if (is_scalar($cursor) === false) {
-			return '';
-		}
-
-		return trim((string)$cursor);
-	}//end field()
+		return $cursor;
+	}//end valueAt()
 }//end class

@@ -1,0 +1,2376 @@
+{
+	"set": "conduction",
+	"$comment": "pipelinq's part of the Conduction example set: Conduction's clients for the dashboard on cloud.conduction.nl (board conduction/LpToday) and the two client portals that share this one client list, Mijn Conduction (boards conduction/Pt*) and Mijn commonground.nu (boards commonground/Pt*). Nine organisations from OpenRegister's cast are clients, each with its segment as the boards print it (Gemeente Zuiddrecht: Common Ground+ · SLA Plus; Gemeente Delft: Common Ground+ · SLA Basis; Hoeksche Waard: ConNext · support; Veldhuis Engineering: ConNext · Support light; Gemeente Noorderwaard: commonground.nu · pakket Gemeente), with their contact persons (Zuiddrecht's six, Fatima el Idrissi the main contact; Bram Koster at Veldhuis; Sanne de Vries at Noorderwaard). Consultant Noor de Vries owns Zuiddrecht, Delft and Hoeksche Waard, account manager Fenna Smit the others, Joris Bakker Noorderwaard. Contracts and service levels: CON-2024-031 for Zuiddrecht (4.840 euro a month to 31 December 2027) under SLA Plus; Delft under SLA Basis; Veldhuis on Support light (390 euro a month, eight hours); Noorderwaard on pakket Gemeente (420 licences at 3 euro plus 2 TB storage, 1.340 euro a month). Tickets carry the boards' references: Zuiddrecht has three open (T-2026-0871 waits on the client, T-2026-0866 is in progress, T-2026-0859 is new; each carries its status history, statusChanges, so the ticket Tijdlijn of board conduction/PtTicket reads every step) of 44, the other 41 resolved (the drawn four here, 37 earlier ones in conduction.d); Veldhuis has two open, Noorderwaard four open and one closed. Contact moments: Zuiddrecht's 42 (the four PqCustomer draws, the seven messages of PtMessages, 31 earlier ones in conduction.d). LpToday's Mijn leads are Noor's four open leads in the pipeline Uitbreidingen bij klanten, each with its next step as a task: Uitbreiding met Decidiq (Zuiddrecht, Offerte, 24.000 euro; PqCustomer's Traject card, with Noor's task to send the quote by Monday), Learniq voor 640 medewerkers (Delft, Intake, 18.500 euro), Filinq naast OpenCatalogi (Hoeksche Waard, Aanvraag ontvangen, 9.800 euro) and Dossiq naar 120 gebruikers (Veldhuis, Akkoord en inrichting, 6.400 euro): 58.700 euro open, 24.290 weighted by the stage probabilities. Ticket categories are the apps a client reports on, open to clients in the portal. appConfig makes Team Dienstverlening the CRM group and keeps the setup wizard, the tour and the support note (show_support_note false) out of the way. manifest_delta gives a services company its own words instead of the municipal ones (boards conduction/Shell and PqCustomer): Tickets for Vragen en meldingen, Klanten for Inwoners en bedrijven, Organisaties, Contactpersonen in the menu, and the client list without the Gemeente column. Each portal client carries its portal team (portalTeam, board conduction/PtHome 'Je team bij Conduction'): Noor's clients read Noor de Vries (je consultant), Fenna Smit (accountmanager) and Conduction support, Fenna's clients Fenna Smit and Conduction support. Noorderwaard reads Joris Bakker (je aanspreekpunt, board commonground/PtStart). Noorderwaard's contract records its signed processing agreement (processingAgreementSignedOn). It also carries the purchase-order number its invoices quote (purchaseOrderNumber NW-2026-0133, board commonground/PtInvoices 'Inkoopnummer'). Days are offsets from the boards' day.",
+	"appConfig": [
+		{
+			"key": "crm_group",
+			"value": "{{cast:dienstverlening.gid}}"
+		},
+		{
+			"key": "crm_read_group",
+			"value": "{{cast:medewerkers.gid}}"
+		},
+		{
+			"key": "walkthrough_autostart",
+			"value": "false"
+		},
+		{
+			"key": "currency",
+			"value": "EUR"
+		},
+		{
+			"key": "setup_dismissed_version",
+			"value": "1"
+		},
+		{
+			"key": "show_support_note",
+			"value": "false"
+		},
+		{
+			"key": "manifest_delta",
+			"value": "{\"menu\": [{\"id\": \"Tickets\", \"label\": \"Tickets\"}, {\"id\": \"Clients\", \"label\": \"Klanten\"}, {\"id\": \"OrganisationsMenu\", \"label\": \"Organisaties\"}, {\"id\": \"Contacts\", \"label\": \"Contactpersonen\", \"icon\": \"AccountMultipleOutline\", \"route\": \"Contacts\", \"order\": 46}], \"pages\": [{\"id\": \"Clients\", \"title\": \"Klanten\", \"config\": {\"columns\": [\"name\", {\"key\": \"type\", \"width\": \"150px\", \"_note\": \"The kind of party as a pill (Organisatie, Persoon): wide enough that the pill never breaks letter by letter (conduction/Shell, pixel round 1).\"}, \"industry\", \"email\", \"phone\", {\"key\": \"openTickets\", \"label\": \"Open tickets\", \"sortable\": false, \"aggregate\": {\"register\": \"pipelinq\", \"schema\": \"ticket\", \"op\": \"count\", \"where\": {\"client\": \"@self.id\", \"status\": {\"ne\": \"closed\"}}}, \"widget\": \"badge\"}, {\"key\": \"partyKind\", \"label\": \"Kind of party\", \"labelField\": \"label\", \"sortable\": false, \"hidden\": true}, {\"key\": \"churnRisk.level\", \"label\": \"Risk\", \"widget\": \"badge\", \"widgetProps\": {\"colorMap\": {\"high\": \"error\", \"medium\": \"warning\", \"low\": \"success\"}}, \"enum\": [\"low\", \"medium\", \"high\"], \"enumLabels\": {\"low\": \"Low\", \"medium\": \"Moderate\", \"high\": \"High\"}}], \"queryPresets\": [{\"id\": \"organisations\", \"title\": \"Organisaties\", \"addLabel\": \"Organisatie toevoegen\", \"countText\": \"{shown} van {total} organisaties · gesorteerd op naam\"}]}}, {\"id\": \"Tickets\", \"title\": \"Tickets\"}, {\"id\": \"Contacts\", \"title\": \"Contactpersonen\"}]}"
+		}
+	],
+	"objects": [
+		{
+			"key": "cd-category-opencatalogi",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "opencatalogi",
+				"name": "OpenCatalogi",
+				"description": "Woo-publicatie en de catalogus.",
+				"active": true,
+				"exposeToCustomer": true
+			}
+		},
+		{
+			"key": "cd-category-integriq",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "integriq",
+				"name": "Integriq",
+				"description": "Koppelingen met andere systemen.",
+				"active": true,
+				"exposeToCustomer": true
+			}
+		},
+		{
+			"key": "cd-category-dossiq",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "dossiq",
+				"name": "Dossiq",
+				"description": "Zaakgericht werken.",
+				"active": true,
+				"exposeToCustomer": true
+			}
+		},
+		{
+			"key": "cd-category-openregister",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "openregister",
+				"name": "OpenRegister",
+				"description": "Registers en objecten.",
+				"active": true,
+				"exposeToCustomer": true
+			}
+		},
+		{
+			"key": "cd-category-filinq",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "filinq",
+				"name": "Filinq",
+				"description": "Documenten uit sjablonen.",
+				"active": true,
+				"exposeToCustomer": true
+			}
+		},
+		{
+			"key": "cd-category-thematiq",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "thematiq",
+				"name": "Thematiq",
+				"description": "Huisstijl en thema.",
+				"active": true,
+				"exposeToCustomer": true
+			}
+		},
+		{
+			"key": "cd-category-portaliq",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "portaliq",
+				"name": "Portaliq",
+				"description": "Het portaal voor inwoners of klanten.",
+				"active": true,
+				"exposeToCustomer": true
+			}
+		},
+		{
+			"key": "cd-category-pipelinq",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "pipelinq",
+				"name": "Pipelinq",
+				"description": "Relaties, offertes en tickets.",
+				"active": true,
+				"exposeToCustomer": true
+			}
+		},
+		{
+			"key": "cd-category-shillinq",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "shillinq",
+				"name": "Shillinq",
+				"description": "Contracten en facturen.",
+				"active": true,
+				"exposeToCustomer": true
+			}
+		},
+		{
+			"key": "cd-category-omgeving",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "omgeving",
+				"name": "Omgeving",
+				"description": "Hosting, opslag, gebruikers, back-ups en inloggen.",
+				"active": true,
+				"exposeToCustomer": true
+			}
+		},
+		{
+			"key": "cd-category-werkplek",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "werkplek",
+				"name": "Werkplek",
+				"description": "Bestanden, mail, agenda, vergaderen en formulieren.",
+				"active": true,
+				"exposeToCustomer": true
+			}
+		},
+		{
+			"key": "cd-category-contract",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "contract",
+				"name": "Contract",
+				"description": "Afspraken, pakket en facturen.",
+				"active": true,
+				"exposeToCustomer": true
+			}
+		},
+		{
+			"key": "cd-client-zuiddrecht",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:zuiddrecht.name}}",
+				"statutoryName": "{{cast:zuiddrecht.officialName}}",
+				"type": "organization",
+				"legalForm": "overheid",
+				"customerNumber": "{{cast:zuiddrecht.identifier}}",
+				"customerSince": "{{cast:zuiddrecht.relationSince}}",
+				"email": "{{cast:zuiddrecht.email}}",
+				"website": "https://{{cast:zuiddrecht.website}}",
+				"address": "{{cast:zuiddrecht.address.street}} {{cast:zuiddrecht.address.number}}, {{cast:zuiddrecht.address.postcode}} {{cast:zuiddrecht.address.city}}",
+				"place": "{{cast:zuiddrecht.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:zuiddrecht.contactsUid}}",
+				"accountOwner": "{{cast:noor.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"segment": "Common Ground+ · SLA Plus",
+				"portal": "mijn-conduction",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Gemeente met 92.000 inwoners. Omgeving zuiddrecht.conduction.cloud met zeven apps van Conduction, gehost door Conduction.",
+				"industry": [
+					"Overheid"
+				],
+				"portalTeam": [
+					{
+						"name": "Noor de Vries",
+						"role": "Je consultant",
+						"actionLabel": "Plan een gesprek",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Fenna Smit",
+						"role": "Accountmanager",
+						"actionLabel": "Stuur een bericht",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Conduction support",
+						"role": "Eerste lijn",
+						"actionLabel": "Nieuw ticket",
+						"actionHref": "/aanvragen"
+					}
+				]
+			}
+		},
+		{
+			"key": "cd-client-delft",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:delft.name}}",
+				"statutoryName": "{{cast:delft.officialName}}",
+				"type": "organization",
+				"legalForm": "overheid",
+				"customerNumber": "{{cast:delft.identifier}}",
+				"customerSince": "{{cast:delft.relationSince}}",
+				"email": "{{cast:delft.email}}",
+				"website": "https://{{cast:delft.website}}",
+				"address": "{{cast:delft.address.street}} {{cast:delft.address.number}}, {{cast:delft.address.postcode}} {{cast:delft.address.city}}",
+				"place": "{{cast:delft.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:delft.contactsUid}}",
+				"accountOwner": "{{cast:noor.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"segment": "Common Ground+ · SLA Basis",
+				"portal": "mijn-conduction",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Gemeente. Omgeving gehost door Conduction.",
+				"industry": [
+					"Overheid"
+				],
+				"portalTeam": [
+					{
+						"name": "Noor de Vries",
+						"role": "Je consultant",
+						"actionLabel": "Plan een gesprek",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Fenna Smit",
+						"role": "Accountmanager",
+						"actionLabel": "Stuur een bericht",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Conduction support",
+						"role": "Eerste lijn",
+						"actionLabel": "Nieuw ticket",
+						"actionHref": "/aanvragen"
+					}
+				]
+			}
+		},
+		{
+			"key": "cd-client-hoekschewaard",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:hoekschewaard.name}}",
+				"statutoryName": "{{cast:hoekschewaard.officialName}}",
+				"type": "organization",
+				"legalForm": "overheid",
+				"customerNumber": "{{cast:hoekschewaard.identifier}}",
+				"customerSince": "{{cast:hoekschewaard.relationSince}}",
+				"email": "{{cast:hoekschewaard.email}}",
+				"website": "https://{{cast:hoekschewaard.website}}",
+				"address": "{{cast:hoekschewaard.address.street}} {{cast:hoekschewaard.address.number}}, {{cast:hoekschewaard.address.postcode}} {{cast:hoekschewaard.address.city}}",
+				"place": "{{cast:hoekschewaard.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:hoekschewaard.contactsUid}}",
+				"accountOwner": "{{cast:noor.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"segment": "ConNext · support",
+				"portal": "mijn-conduction",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Gemeente. Gebruikt ConNext met support van Conduction.",
+				"industry": [
+					"Overheid"
+				],
+				"portalTeam": [
+					{
+						"name": "Noor de Vries",
+						"role": "Je consultant",
+						"actionLabel": "Plan een gesprek",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Fenna Smit",
+						"role": "Accountmanager",
+						"actionLabel": "Stuur een bericht",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Conduction support",
+						"role": "Eerste lijn",
+						"actionLabel": "Nieuw ticket",
+						"actionHref": "/aanvragen"
+					}
+				]
+			}
+		},
+		{
+			"key": "cd-client-veldhuis",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:veldhuis.name}}",
+				"statutoryName": "{{cast:veldhuis.officialName}}",
+				"type": "organization",
+				"legalForm": "bv",
+				"customerNumber": "{{cast:veldhuis.identifier}}",
+				"customerSince": "{{cast:veldhuis.relationSince}}",
+				"email": "{{cast:veldhuis.email}}",
+				"website": "https://{{cast:veldhuis.website}}",
+				"address": "{{cast:veldhuis.address.street}} {{cast:veldhuis.address.number}}, {{cast:veldhuis.address.postcode}} {{cast:veldhuis.address.city}}",
+				"place": "{{cast:veldhuis.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:veldhuis.contactsUid}}",
+				"accountOwner": "{{cast:fenna.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"segment": "ConNext · Support light",
+				"portal": "mijn-conduction",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Ingenieursbureau met 62 medewerkers. Host Nextcloud zelf en installeert de apps uit de app store.",
+				"employees": 62,
+				"industry": [
+					"Techniek"
+				],
+				"source": "app store",
+				"portalTeam": [
+					{
+						"name": "Fenna Smit",
+						"role": "Je accountmanager",
+						"actionLabel": "Stuur een bericht",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Conduction support",
+						"role": "Eerste lijn",
+						"actionLabel": "Nieuw ticket",
+						"actionHref": "/aanvragen"
+					}
+				]
+			}
+		},
+		{
+			"key": "cd-client-westerhaven",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:westerhaven.name}}",
+				"statutoryName": "{{cast:westerhaven.officialName}}",
+				"type": "organization",
+				"legalForm": "overheid",
+				"customerNumber": "{{cast:westerhaven.identifier}}",
+				"customerSince": "{{cast:westerhaven.relationSince}}",
+				"email": "{{cast:westerhaven.email}}",
+				"website": "https://{{cast:westerhaven.website}}",
+				"address": "{{cast:westerhaven.address.street}} {{cast:westerhaven.address.number}}, {{cast:westerhaven.address.postcode}} {{cast:westerhaven.address.city}}",
+				"place": "{{cast:westerhaven.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:westerhaven.contactsUid}}",
+				"accountOwner": "{{cast:fenna.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"segment": "Common Ground+ · SLA Basis",
+				"portal": "mijn-conduction",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Gemeente. Omgeving westerhaven.conduction.cloud.",
+				"industry": [
+					"Overheid"
+				],
+				"portalTeam": [
+					{
+						"name": "Fenna Smit",
+						"role": "Je accountmanager",
+						"actionLabel": "Stuur een bericht",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Conduction support",
+						"role": "Eerste lijn",
+						"actionLabel": "Nieuw ticket",
+						"actionHref": "/aanvragen"
+					}
+				]
+			}
+		},
+		{
+			"key": "cd-client-rijnmonden",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:rijnmonden.name}}",
+				"statutoryName": "{{cast:rijnmonden.officialName}}",
+				"type": "organization",
+				"legalForm": "overheid",
+				"customerNumber": "{{cast:rijnmonden.identifier}}",
+				"customerSince": "{{cast:rijnmonden.relationSince}}",
+				"email": "{{cast:rijnmonden.email}}",
+				"website": "https://{{cast:rijnmonden.website}}",
+				"address": "{{cast:rijnmonden.address.street}} {{cast:rijnmonden.address.number}}, {{cast:rijnmonden.address.postcode}} {{cast:rijnmonden.address.city}}",
+				"place": "{{cast:rijnmonden.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:rijnmonden.contactsUid}}",
+				"accountOwner": "{{cast:fenna.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"segment": "Common Ground+ · SLA Basis",
+				"portal": "mijn-conduction",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Waterschap. Omgeving rijnmonden.conduction.cloud met een testomgeving.",
+				"industry": [
+					"Overheid"
+				],
+				"portalTeam": [
+					{
+						"name": "Fenna Smit",
+						"role": "Je accountmanager",
+						"actionLabel": "Stuur een bericht",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Conduction support",
+						"role": "Eerste lijn",
+						"actionLabel": "Nieuw ticket",
+						"actionHref": "/aanvragen"
+					}
+				]
+			}
+		},
+		{
+			"key": "cd-client-zuidrand",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:zuidrand.name}}",
+				"statutoryName": "{{cast:zuidrand.officialName}}",
+				"type": "organization",
+				"legalForm": "overheid",
+				"customerNumber": "{{cast:zuidrand.identifier}}",
+				"customerSince": "{{cast:zuidrand.relationSince}}",
+				"email": "{{cast:zuidrand.email}}",
+				"website": "https://{{cast:zuidrand.website}}",
+				"address": "{{cast:zuidrand.address.street}} {{cast:zuidrand.address.number}}, {{cast:zuidrand.address.postcode}} {{cast:zuidrand.address.city}}",
+				"place": "{{cast:zuidrand.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:zuidrand.contactsUid}}",
+				"accountOwner": "{{cast:fenna.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"segment": "Common Ground+ · SLA Basis",
+				"portal": "mijn-conduction",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Omgevingsdienst. Omgeving odzuidrand.conduction.cloud.",
+				"industry": [
+					"Overheid"
+				],
+				"portalTeam": [
+					{
+						"name": "Fenna Smit",
+						"role": "Je accountmanager",
+						"actionLabel": "Stuur een bericht",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Conduction support",
+						"role": "Eerste lijn",
+						"actionLabel": "Nieuw ticket",
+						"actionHref": "/aanvragen"
+					}
+				]
+			}
+		},
+		{
+			"key": "cd-client-dedelta",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:dedelta.name}}",
+				"statutoryName": "{{cast:dedelta.officialName}}",
+				"type": "organization",
+				"legalForm": "overheid",
+				"customerNumber": "{{cast:dedelta.identifier}}",
+				"customerSince": "{{cast:dedelta.relationSince}}",
+				"email": "{{cast:dedelta.email}}",
+				"website": "https://{{cast:dedelta.website}}",
+				"address": "{{cast:dedelta.address.street}} {{cast:dedelta.address.number}}, {{cast:dedelta.address.postcode}} {{cast:dedelta.address.city}}",
+				"place": "{{cast:dedelta.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:dedelta.contactsUid}}",
+				"accountOwner": "{{cast:fenna.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"segment": "Common Ground+ · SLA Basis",
+				"portal": "mijn-conduction",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Gemeente. Omgeving dedelta.conduction.cloud.",
+				"industry": [
+					"Overheid"
+				],
+				"portalTeam": [
+					{
+						"name": "Fenna Smit",
+						"role": "Je accountmanager",
+						"actionLabel": "Stuur een bericht",
+						"actionHref": "/aanvragen"
+					},
+					{
+						"name": "Conduction support",
+						"role": "Eerste lijn",
+						"actionLabel": "Nieuw ticket",
+						"actionHref": "/aanvragen"
+					}
+				]
+			}
+		},
+		{
+			"key": "cd-client-noorderwaard",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:noorderwaard.name}}",
+				"statutoryName": "{{cast:noorderwaard.officialName}}",
+				"type": "organization",
+				"legalForm": "overheid",
+				"customerNumber": "{{cast:noorderwaard.identifier}}",
+				"customerSince": "{{cast:noorderwaard.relationSince}}",
+				"email": "{{cast:noorderwaard.email}}",
+				"website": "https://{{cast:noorderwaard.website}}",
+				"address": "{{cast:noorderwaard.address.street}} {{cast:noorderwaard.address.number}}, {{cast:noorderwaard.address.postcode}} {{cast:noorderwaard.address.city}}",
+				"place": "{{cast:noorderwaard.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:noorderwaard.contactsUid}}",
+				"accountOwner": "{{cast:joris.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"segment": "commonground.nu · pakket Gemeente",
+				"portal": "mijn-commonground",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Gemeente met 420 werkplekken op DAWO van commonground.nu, noorderwaard.commonground.nu.",
+				"industry": [
+					"Overheid"
+				],
+				"source": "commonground.nu",
+				"portalTeam": [
+					{
+						"name": "Joris Bakker",
+						"role": "Je aanspreekpunt"
+					}
+				]
+			}
+		},
+		{
+			"key": "cd-contact-fatima",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:fatima.displayName}}",
+				"email": "{{cast:fatima.email}}",
+				"role": "Informatiemanager · beheerder portaal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "cd-contact-bramkok",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:bramkok.displayName}}",
+				"email": "{{cast:bramkok.email}}",
+				"role": "{{cast:bramkok.function}}",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contactsUid": "{{cast:bramkok.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "cd-contact-lotte",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:lotte.displayName}}",
+				"email": "{{cast:lotte.email}}",
+				"role": "{{cast:lotte.function}}",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contactsUid": "{{cast:lotte.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "cd-contact-pieter",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:pieter.displayName}}",
+				"email": "{{cast:pieter.email}}",
+				"role": "{{cast:pieter.function}}",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contactsUid": "{{cast:pieter.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "cd-contact-jorissmit",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:jorissmit.displayName}}",
+				"email": "{{cast:jorissmit.email}}",
+				"role": "{{cast:jorissmit.function}}",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contactsUid": "{{cast:jorissmit.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "cd-contact-daan",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:daan.displayName}}",
+				"email": "{{cast:daan.email}}",
+				"role": "{{cast:daan.function}}",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"contactsUid": "{{cast:daan.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "cd-contact-bramkoster",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:bramkoster.displayName}}",
+				"email": "{{cast:bramkoster.email}}",
+				"role": "{{cast:bramkoster.function}}",
+				"client": "{{object:cd-client-veldhuis.id}}",
+				"contactsUid": "{{cast:bramkoster.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "cd-contact-daanveldhuis",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:daanveldhuis.displayName}}",
+				"email": "{{cast:daanveldhuis.email}}",
+				"role": "{{cast:daanveldhuis.function}}",
+				"client": "{{object:cd-client-veldhuis.id}}",
+				"contactsUid": "{{cast:daanveldhuis.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "cd-contact-kees",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:kees.displayName}}",
+				"email": "{{cast:kees.email}}",
+				"role": "{{cast:kees.function}}",
+				"client": "{{object:cd-client-delft.id}}",
+				"contactsUid": "{{cast:kees.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "cd-contact-ruben",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:ruben.displayName}}",
+				"email": "{{cast:ruben.email}}",
+				"role": "{{cast:ruben.function}}",
+				"client": "{{object:cd-client-westerhaven.id}}",
+				"contactsUid": "{{cast:ruben.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "cd-contact-karin",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:karin.displayName}}",
+				"email": "{{cast:karin.email}}",
+				"role": "{{cast:karin.function}}",
+				"client": "{{object:cd-client-rijnmonden.id}}",
+				"contactsUid": "{{cast:karin.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "cd-contact-mila",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:mila.displayName}}",
+				"email": "{{cast:mila.email}}",
+				"role": "{{cast:mila.function}}",
+				"client": "{{object:cd-client-zuidrand.id}}",
+				"contactsUid": "{{cast:mila.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "cd-contact-koen",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:koen.displayName}}",
+				"email": "{{cast:koen.email}}",
+				"role": "{{cast:koen.function}}",
+				"client": "{{object:cd-client-dedelta.id}}",
+				"contactsUid": "{{cast:koen.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "cd-contact-sanne",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:sanne.displayName}}",
+				"email": "{{cast:sanne.email}}",
+				"role": "{{cast:sanne.function}}",
+				"client": "{{object:cd-client-noorderwaard.id}}",
+				"contactsUid": "{{cast:sanne.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "cd-contact-tom",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:tom.displayName}}",
+				"email": "{{cast:tom.email}}",
+				"role": "{{cast:tom.function}}",
+				"client": "{{object:cd-client-noorderwaard.id}}",
+				"contactsUid": "{{cast:tom.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "cd-contact-lottejansen",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:lottejansen.displayName}}",
+				"email": "{{cast:lottejansen.email}}",
+				"role": "{{cast:lottejansen.function}}",
+				"client": "{{object:cd-client-noorderwaard.id}}",
+				"contactsUid": "{{cast:lottejansen.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "cd-contract-zuiddrecht",
+			"register": "pipelinq",
+			"schema": "salesContract",
+			"data": {
+				"contractNumber": "CON-2024-031",
+				"title": "Common Ground+ met SLA Plus",
+				"clientRef": "{{object:cd-client-zuiddrecht.id}}",
+				"billingInterval": "monthly",
+				"valuePerInterval": 4840,
+				"value": 4840,
+				"currency": "EUR",
+				"startDate": "{{date:-1003}}",
+				"autoRenew": false,
+				"noticePeriodDays": 183,
+				"status": "active",
+				"ownerId": "{{cast:fenna.uid}}",
+				"lineItems": [
+					{
+						"productRef": "Common Ground+",
+						"description": "Hosting, beheer en support van zeven apps op zuiddrecht.conduction.cloud, 250 gebruikers, SLA Plus (bijlage 2)",
+						"quantity": 1,
+						"unitValue": 4840
+					}
+				],
+				"contactRef": "{{object:cd-contact-fatima.id}}",
+				"endDate": "{{date:384}}",
+				"notes": "Hoofdovereenkomst met SLA Plus 2026 als bijlage 2 en de verwerkersovereenkomst naar het VNG-model. Facturatie maandelijks, 30 dagen. Verlenging bespreken voor 1 juli 2027."
+			}
+		},
+		{
+			"key": "cd-contract-delft",
+			"register": "pipelinq",
+			"schema": "salesContract",
+			"data": {
+				"contractNumber": "CON-2023-014",
+				"title": "Common Ground+ met SLA Basis",
+				"clientRef": "{{object:cd-client-delft.id}}",
+				"billingInterval": "monthly",
+				"valuePerInterval": 3960,
+				"value": 3960,
+				"currency": "EUR",
+				"startDate": "{{date:-1290}}",
+				"autoRenew": true,
+				"noticePeriodDays": 90,
+				"status": "active",
+				"ownerId": "{{cast:fenna.uid}}",
+				"lineItems": [
+					{
+						"productRef": "Common Ground+",
+						"description": "Hosting, beheer en support, SLA Basis",
+						"quantity": 1,
+						"unitValue": 3960
+					}
+				],
+				"contactRef": "{{object:cd-contact-kees.id}}",
+				"endDate": "{{date:170}}"
+			}
+		},
+		{
+			"key": "cd-contract-hoekschewaard",
+			"register": "pipelinq",
+			"schema": "salesContract",
+			"data": {
+				"contractNumber": "CON-2025-007",
+				"title": "ConNext met support",
+				"clientRef": "{{object:cd-client-hoekschewaard.id}}",
+				"billingInterval": "monthly",
+				"valuePerInterval": 1450,
+				"value": 1450,
+				"currency": "EUR",
+				"startDate": "{{date:-677}}",
+				"autoRenew": true,
+				"noticePeriodDays": 30,
+				"status": "active",
+				"ownerId": "{{cast:noor.uid}}",
+				"lineItems": [
+					{
+						"productRef": "ConNext support",
+						"description": "Support op ConNext, op werkdagen",
+						"quantity": 1,
+						"unitValue": 1450
+					}
+				]
+			}
+		},
+		{
+			"key": "cd-contract-veldhuis",
+			"register": "pipelinq",
+			"schema": "salesContract",
+			"data": {
+				"contractNumber": "CON-2026-112",
+				"title": "Support light",
+				"clientRef": "{{object:cd-client-veldhuis.id}}",
+				"billingInterval": "monthly",
+				"valuePerInterval": 390,
+				"value": 390,
+				"currency": "EUR",
+				"startDate": "{{date:-278}}",
+				"autoRenew": true,
+				"noticePeriodDays": 30,
+				"status": "active",
+				"ownerId": "{{cast:fenna.uid}}",
+				"lineItems": [
+					{
+						"productRef": "Support light",
+						"description": "Acht supporturen per maand, antwoord binnen 1 werkdag. Niet gebruikte uren vervallen aan het eind van de maand.",
+						"quantity": 8,
+						"unitValue": 48.75
+					}
+				],
+				"contactRef": "{{object:cd-contact-bramkoster.id}}",
+				"notes": "Per maand opzegbaar. Klant sinds maart 2026, via de app store. Meer uren: Support plus."
+			}
+		},
+		{
+			"key": "cd-contract-noorderwaard",
+			"register": "pipelinq",
+			"schema": "salesContract",
+			"data": {
+				"contractNumber": "CON-2026-063",
+				"title": "commonground.nu, pakket Gemeente",
+				"clientRef": "{{object:cd-client-noorderwaard.id}}",
+				"billingInterval": "monthly",
+				"valuePerInterval": 1340,
+				"value": 1340,
+				"currency": "EUR",
+				"startDate": "{{date:-284}}",
+				"processingAgreementSignedOn": "{{date:-293}}",
+				"purchaseOrderNumber": "NW-2026-0133",
+				"autoRenew": true,
+				"noticePeriodDays": 30,
+				"status": "active",
+				"ownerId": "{{cast:joris.uid}}",
+				"lineItems": [
+					{
+						"productRef": "Pakket Gemeente",
+						"description": "Licenties pakket Gemeente",
+						"quantity": 420,
+						"unitValue": 3
+					},
+					{
+						"productRef": "Extra opslag",
+						"description": "2 TB extra opslag",
+						"quantity": 1,
+						"unitValue": 80
+					}
+				],
+				"contactRef": "{{object:cd-contact-sanne.id}}",
+				"notes": "Per maand opzegbaar. Inkoopnummer NW-2026-0133. Data in Nederland."
+			}
+		},
+		{
+			"key": "cd-sla-plus",
+			"register": "sla",
+			"schema": "slaPolicy",
+			"data": {
+				"name": "SLA Plus",
+				"appliesTo": "request",
+				"customerTier": "gold",
+				"description": "Eerste reactie binnen 4 uur. Oplossing P1 binnen 8 uur, P2 binnen 2 dagen. Beschikbaarheid 99,9%. Storingen 24/7 via 020 240 2234. De klok staat stil zolang een ticket op de klant wacht.",
+				"targets": [
+					{
+						"kind": "firstResponse",
+						"duration": "PT4H",
+						"calendar": "business-hours"
+					},
+					{
+						"kind": "resolution",
+						"duration": "P2D",
+						"calendar": "business-hours"
+					}
+				],
+				"pauseConditions": [
+					"awaiting_customer"
+				],
+				"customerScope": {
+					"contractIds": [
+						"{{object:cd-contract-zuiddrecht.id}}"
+					]
+				},
+				"status": "published",
+				"active": true,
+				"priority": 50,
+				"justification": "SLA Plus 2026, bijlage 2 bij CON-2024-031, artikel 4.2."
+			}
+		},
+		{
+			"key": "cd-sla-basis",
+			"register": "sla",
+			"schema": "slaPolicy",
+			"data": {
+				"name": "SLA Basis",
+				"appliesTo": "request",
+				"customerTier": "silver",
+				"description": "Eerste reactie binnen 1 werkdag. Oplossing binnen 5 werkdagen. De klok staat stil zolang een ticket op de klant wacht.",
+				"targets": [
+					{
+						"kind": "firstResponse",
+						"duration": "P1D",
+						"calendar": "business-hours"
+					},
+					{
+						"kind": "resolution",
+						"duration": "P5D",
+						"calendar": "business-hours"
+					}
+				],
+				"pauseConditions": [
+					"awaiting_customer"
+				],
+				"customerScope": {
+					"contractIds": [
+						"{{object:cd-contract-delft.id}}"
+					]
+				},
+				"status": "published",
+				"active": true,
+				"priority": 50,
+				"justification": "SLA Basis bij CON-2023-014."
+			}
+		},
+		{
+			"key": "cd-sla-light",
+			"register": "sla",
+			"schema": "slaPolicy",
+			"data": {
+				"name": "Support light",
+				"appliesTo": "request",
+				"customerTier": "bronze",
+				"description": "Antwoord binnen 1 werkdag, op werkdagen 9:00 tot 17:00. Acht supporturen per maand. Storingen 24/7 zitten in Support plus.",
+				"targets": [
+					{
+						"kind": "firstResponse",
+						"duration": "P1D",
+						"calendar": "business-hours"
+					}
+				],
+				"pauseConditions": [
+					"awaiting_customer"
+				],
+				"customerScope": {
+					"contractIds": [
+						"{{object:cd-contract-veldhuis.id}}"
+					]
+				},
+				"status": "published",
+				"active": true,
+				"priority": 50,
+				"justification": "Support light bij CON-2026-112."
+			}
+		},
+		{
+			"key": "cd-sla-gemeente",
+			"register": "sla",
+			"schema": "slaPolicy",
+			"data": {
+				"name": "commonground.nu pakket Gemeente",
+				"appliesTo": "request",
+				"customerTier": "silver",
+				"description": "Op werkdagen een eerste antwoord binnen vier uur. Een storing meld je dag en nacht: die krijgt binnen 15 minuten iemand.",
+				"targets": [
+					{
+						"kind": "firstResponse",
+						"duration": "PT4H",
+						"calendar": "business-hours"
+					}
+				],
+				"pauseConditions": [
+					"awaiting_customer"
+				],
+				"customerScope": {
+					"contractIds": [
+						"{{object:cd-contract-noorderwaard.id}}"
+					]
+				},
+				"status": "published",
+				"active": true,
+				"priority": 50,
+				"justification": "Dienstenniveau en reactietijden, bijlage 1 bij de overeenkomst commonground.nu."
+			}
+		},
+		{
+			"key": "cd-pipeline-uitbreidingen",
+			"register": "pipelinq",
+			"schema": "pipeline",
+			"data": {
+				"title": "Uitbreidingen bij klanten",
+				"slug": "uitbreidingen-bij-klanten",
+				"description": "Van een aanvraag in het portaal tot een app die live staat: intake, offerte, akkoord en inrichting.",
+				"isDefault": false,
+				"propertyMappings": [
+					{
+						"schemaSlug": "lead",
+						"columnProperty": "stage",
+						"totalsProperty": "value"
+					}
+				],
+				"stages": [
+					{
+						"name": "Aanvraag ontvangen",
+						"order": 1,
+						"probability": 10,
+						"isDefault": true
+					},
+					{
+						"name": "Intake",
+						"order": 2,
+						"probability": 30
+					},
+					{
+						"name": "Offerte",
+						"order": 3,
+						"probability": 50
+					},
+					{
+						"name": "Akkoord en inrichting",
+						"order": 4,
+						"probability": 90
+					},
+					{
+						"name": "Live",
+						"order": 5,
+						"probability": 100,
+						"isWon": true,
+						"isClosed": true
+					},
+					{
+						"name": "Afgezien",
+						"order": 6,
+						"probability": 0,
+						"isClosed": true,
+						"offPath": true
+					}
+				]
+			}
+		},
+		{
+			"key": "cd-lead-decidiq",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Uitbreiding met Decidiq",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"source": "portal",
+				"pipeline": "{{object:cd-pipeline-uitbreidingen.id}}",
+				"stage": "Offerte",
+				"stageOrder": 3,
+				"status": "open",
+				"priority": "normal",
+				"probability": 50,
+				"value": 24000,
+				"currency": "EUR",
+				"assignee": "{{cast:noor.uid}}",
+				"stageEnteredAt": "{{datetime:0 10:00}}",
+				"category": "Decidiq",
+				"expectedCloseDate": "{{date:51}}",
+				"description": "Aanvraag van 12 december via het portaal. 40 gebruikers, start februari. Besluitvorming van college en raad, met publicatie naar OpenCatalogi en een koppeling met iBabs."
+			}
+		},
+		{
+			"key": "cd-lead-learniq",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Learniq voor 640 medewerkers",
+				"client": "{{object:cd-client-delft.id}}",
+				"contact": "{{object:cd-contact-kees.id}}",
+				"source": "kwartaalgesprek",
+				"pipeline": "{{object:cd-pipeline-uitbreidingen.id}}",
+				"stage": "Intake",
+				"stageOrder": 2,
+				"status": "open",
+				"priority": "normal",
+				"probability": 30,
+				"value": 18500,
+				"currency": "EUR",
+				"assignee": "{{cast:noor.uid}}",
+				"stageEnteredAt": "{{datetime:-4 15:30}}",
+				"category": "Learniq",
+				"expectedCloseDate": "{{date:80}}",
+				"description": "Delft wil de e-learning voor alle 640 medewerkers in Learniq, met inloggen via de eigen SSO. Intake op donderdag met Kees en HR."
+			}
+		},
+		{
+			"key": "cd-lead-filinq",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Filinq naast OpenCatalogi",
+				"client": "{{object:cd-client-hoekschewaard.id}}",
+				"source": "portal",
+				"pipeline": "{{object:cd-pipeline-uitbreidingen.id}}",
+				"stage": "Aanvraag ontvangen",
+				"stageOrder": 1,
+				"status": "open",
+				"priority": "normal",
+				"probability": 10,
+				"value": 9800,
+				"currency": "EUR",
+				"assignee": "{{cast:noor.uid}}",
+				"stageEnteredAt": "{{datetime:-1 09:10}}",
+				"category": "Filinq",
+				"expectedCloseDate": "{{date:110}}",
+				"description": "Aanvraag via het portaal: documenten uit Filinq direct publiceren in OpenCatalogi. Eerst terugbellen om de vraag scherp te krijgen."
+			}
+		},
+		{
+			"key": "cd-lead-dossiq",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Dossiq naar 120 gebruikers",
+				"client": "{{object:cd-client-veldhuis.id}}",
+				"contact": "{{object:cd-contact-bramkoster.id}}",
+				"source": "contract",
+				"pipeline": "{{object:cd-pipeline-uitbreidingen.id}}",
+				"stage": "Akkoord en inrichting",
+				"stageOrder": 4,
+				"status": "open",
+				"priority": "normal",
+				"probability": 90,
+				"value": 6400,
+				"currency": "EUR",
+				"assignee": "{{cast:noor.uid}}",
+				"stageEnteredAt": "{{datetime:-2 11:00}}",
+				"category": "Dossiq",
+				"expectedCloseDate": "{{date:40}}",
+				"description": "Veldhuis gaat van 40 naar 120 gebruikers in Dossiq. Akkoord is binnen, de inrichting van de nieuwe afdelingen plannen we in januari."
+			}
+		},
+		{
+			"key": "cd-ticket-0871",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Woo-publicatie blijft hangen op indexeren",
+				"reference": "T-2026-0871",
+				"status": "awaiting_customer",
+				"priority": "high",
+				"category": "opencatalogi",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"occurredAt": "{{datetime:-3 11:20}}",
+				"firstResponseAt": "{{datetime:-3 12:05}}",
+				"description": "Sinds vanochtend blijven nieuwe Woo-besluiten op \"indexeren\" staan. Publiceren lukt, maar ze verschijnen niet in de zoekresultaten. Het gaat om zeven documenten.",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"assignee": "{{cast:jules.uid}}",
+				"collaborators": [
+					"{{cast:noor.uid}}"
+				],
+				"slaDeadline": "{{datetime:1 11:20}}",
+				"portalAnswers": [
+					{
+						"message": "Dank, ik zie het ook in de logs. De indexeerder stopt bij een PDF van 410 MB in de map \"Besluiten 2026\". De andere zes staan erachter in de rij.\n\nIk heb die rij nu handmatig verder gezet, dus zes van de zeven zijn vindbaar. Voor het grote bestand wil ik iets weten.",
+						"createdAt": "{{datetime:-3 12:05}}"
+					},
+					{
+						"message": "Klopt het dat de PDF van 410 MB nieuw is en gescand? Dan maken we er een doorzoekbare versie van voordat hij de index in gaat. Dat kost een paar minuten per bestand. Als je akkoord bent, zet ik dat als vaste stap aan voor alle scans.",
+						"createdAt": "{{datetime:-1 16:12}}"
+					}
+				],
+				"customerMessage": "Klopt het dat de PDF van 410 MB nieuw is en gescand? Dan maken we er een doorzoekbare versie van voordat hij de index in gaat. Dat kost een paar minuten per bestand. Als je akkoord bent, zet ik dat als vaste stap aan voor alle scans.",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-plus.id}}",
+					"startedAt": "{{datetime:-3 11:20}}",
+					"pausedAt": "{{datetime:-1 09:00}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-3 15:20}}",
+							"startedAt": "{{datetime:-3 11:20}}",
+							"status": "met",
+							"consumedPercentage": 40
+						},
+						{
+							"kind": "resolution",
+							"duration": "P2D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:1 11:20}}",
+							"startedAt": "{{datetime:-3 11:20}}",
+							"status": "on-track",
+							"consumedPercentage": 60
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "resolution",
+					"duration": "P2D",
+					"progress": 60,
+					"paused": true,
+					"state": "on-track",
+					"dueAt": "{{datetime:1 11:20}}"
+				},
+				"statusChanges": [
+					{
+						"status": "new",
+						"at": "{{datetime:-3 11:20}}"
+					},
+					{
+						"status": "in_progress",
+						"at": "{{datetime:-3 12:05}}"
+					},
+					{
+						"status": "awaiting_customer",
+						"at": "{{datetime:-1 16:12}}"
+					}
+				],
+				"assignments": [
+					{
+						"name": "{{cast:jules.displayName}}",
+						"at": "{{datetime:-3 11:34}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "cd-ticket-0866",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Koppeling met het zaaksysteem geeft 502",
+				"reference": "T-2026-0866",
+				"status": "in_progress",
+				"priority": "high",
+				"category": "integriq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"occurredAt": "{{datetime:-1 14:30}}",
+				"firstResponseAt": "{{datetime:-1 14:55}}",
+				"description": "Sinds gisteren middag geeft de koppeling met het zaaksysteem af en toe een 502. Nieuwe zaken komen dan niet door.",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"slaDeadline": "{{datetime:1 14:30}}",
+				"portalAnswers": [
+					{
+						"message": "We zien de 502 bij drukte op de koppeling. Ik test vandaag een ruimere time-out op acceptatie en laat je morgen weten of het werkt.",
+						"createdAt": "{{datetime:0 09:40}}"
+					}
+				],
+				"customerMessage": "We zien de 502 bij drukte op de koppeling. Ik test vandaag een ruimere time-out op acceptatie en laat je morgen weten of het werkt.",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-plus.id}}",
+					"startedAt": "{{datetime:-1 14:30}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-1 18:30}}",
+							"startedAt": "{{datetime:-1 14:30}}",
+							"status": "met",
+							"consumedPercentage": 35
+						},
+						{
+							"kind": "resolution",
+							"duration": "P2D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:1 14:30}}",
+							"startedAt": "{{datetime:-1 14:30}}",
+							"status": "at-risk",
+							"consumedPercentage": 75
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "resolution",
+					"duration": "P2D",
+					"progress": 75,
+					"paused": false,
+					"state": "at-risk",
+					"dueAt": "{{datetime:1 14:30}}"
+				},
+				"statusChanges": [
+					{
+						"status": "new",
+						"at": "{{datetime:-1 14:30}}"
+					},
+					{
+						"status": "in_progress",
+						"at": "{{datetime:-1 14:55}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "cd-ticket-0859",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Extra opslag voor het documentenregister",
+				"reference": "T-2026-0859",
+				"status": "new",
+				"priority": "normal",
+				"category": "omgeving",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"occurredAt": "{{datetime:0 08:55}}",
+				"description": "Het documentenregister groeit sneller dan gedacht. Kunnen we 250 GB extra opslag krijgen, en wat kost dat?",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"slaDeadline": "{{datetime:0 12:55}}",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-plus.id}}",
+					"startedAt": "{{datetime:0 08:55}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:0 12:55}}",
+							"startedAt": "{{datetime:0 08:55}}",
+							"status": "on-track",
+							"consumedPercentage": 30
+						},
+						{
+							"kind": "resolution",
+							"duration": "P2D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:2 08:55}}",
+							"startedAt": "{{datetime:0 08:55}}",
+							"status": "on-track",
+							"consumedPercentage": 5
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "resolution",
+					"duration": "P2D",
+					"progress": 5,
+					"paused": false,
+					"state": "on-track",
+					"dueAt": "{{datetime:0 12:55}}"
+				},
+				"statusChanges": [
+					{
+						"status": "new",
+						"at": "{{datetime:0 08:55}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "cd-ticket-0851",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Nieuwe medewerker krijgt geen rol in Dossiq",
+				"reference": "T-2026-0851",
+				"status": "resolved",
+				"priority": "normal",
+				"category": "dossiq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"occurredAt": "{{datetime:-4 09:10}}",
+				"firstResponseAt": "{{datetime:-4 09:40}}",
+				"satisfaction": 5,
+				"description": "Een nieuwe collega van Burgerzaken ziet geen zaken. Haar account staat wel in de groep.",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"assignee": "{{cast:jules.uid}}",
+				"portalAnswers": [
+					{
+						"message": "De groep was nog niet aan de rol Behandelaar gekoppeld. Dat is nu gedaan, ze ziet haar zaken.",
+						"createdAt": "{{datetime:-4 12:10}}"
+					}
+				],
+				"customerMessage": "De groep was nog niet aan de rol Behandelaar gekoppeld. Dat is nu gedaan, ze ziet haar zaken.",
+				"resolvedAt": "{{datetime:-4 12:10}}"
+			}
+		},
+		{
+			"key": "cd-ticket-0844",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Verzoek: export van alle Woo-besluiten 2025",
+				"reference": "T-2026-0844",
+				"status": "resolved",
+				"priority": "low",
+				"category": "opencatalogi",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"occurredAt": "{{datetime:-9 10:00}}",
+				"firstResponseAt": "{{datetime:-9 10:45}}",
+				"satisfaction": 4,
+				"description": "Voor het jaarverslag willen we alle Woo-besluiten van 2025 in één bestand.",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"portalAnswers": [
+					{
+						"message": "De export staat in je documenten: 214 besluiten met hun metadata, als csv en als zip met de pdf-bestanden.",
+						"createdAt": "{{datetime:-7 10:30}}"
+					}
+				],
+				"customerMessage": "De export staat in je documenten: 214 besluiten met hun metadata, als csv en als zip met de pdf-bestanden.",
+				"resolvedAt": "{{datetime:-7 10:30}}"
+			}
+		},
+		{
+			"key": "cd-ticket-0838",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Inlogpagina toont oude huisstijl na update",
+				"reference": "T-2026-0838",
+				"status": "resolved",
+				"priority": "normal",
+				"category": "thematiq",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"occurredAt": "{{datetime:-10 08:40}}",
+				"firstResponseAt": "{{datetime:-10 09:20}}",
+				"satisfaction": 4,
+				"description": "Na de update van gisteravond staat het oude logo weer op de inlogpagina.",
+				"contact": "{{object:cd-contact-jorissmit.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"portalAnswers": [
+					{
+						"message": "Het thema stond nog in de cache van de webserver. We hebben de cache geleegd, het nieuwe logo staat er weer.",
+						"createdAt": "{{datetime:-10 13:40}}"
+					}
+				],
+				"customerMessage": "Het thema stond nog in de cache van de webserver. We hebben de cache geleegd, het nieuwe logo staat er weer.",
+				"resolvedAt": "{{datetime:-10 13:40}}"
+			}
+		},
+		{
+			"key": "cd-ticket-0820",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Omgeving traag tussen 12:00 en 13:00",
+				"reference": "T-2026-0820",
+				"status": "resolved",
+				"priority": "urgent",
+				"category": "omgeving",
+				"channel": "portal",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"occurredAt": "{{datetime:-16 12:10}}",
+				"description": "Alles is heel traag sinds 12:00. Zoeken werkt niet meer.",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"portalAnswers": [
+					{
+						"message": "De schijf van de zoekserver was vol. We hebben ruimte gemaakt en de zoekserver herstart. Alles werkt weer. Morgen bellen we na over de oorzaak.",
+						"createdAt": "{{datetime:-16 13:00}}"
+					}
+				],
+				"customerMessage": "De schijf van de zoekserver was vol. We hebben ruimte gemaakt en de zoekserver herstart. Alles werkt weer. Morgen bellen we na over de oorzaak.",
+				"resolvedAt": "{{datetime:-16 13:00}}"
+			}
+		},
+		{
+			"key": "cd-ticket-0863",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "SSO-koppeling voor nieuwe afdeling",
+				"reference": "T-2026-0863",
+				"status": "awaiting_customer",
+				"priority": "normal",
+				"category": "omgeving",
+				"channel": "portal",
+				"client": "{{object:cd-client-delft.id}}",
+				"occurredAt": "{{datetime:-6 10:15}}",
+				"description": "De nieuwe afdeling Stadsontwikkeling moet via Entra ID kunnen inloggen.",
+				"contact": "{{object:cd-contact-kees.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"slaDeadline": "{{datetime:3 10:15}}",
+				"portalAnswers": [
+					{
+						"message": "Kun je de groep van Stadsontwikkeling in Entra ID aan de app-registratie toevoegen? Daarna zetten we de koppeling aan. We bellen er maandag over.",
+						"createdAt": "{{datetime:-2 15:20}}"
+					}
+				],
+				"customerMessage": "Kun je de groep van Stadsontwikkeling in Entra ID aan de app-registratie toevoegen? Daarna zetten we de koppeling aan. We bellen er maandag over.",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-basis.id}}",
+					"startedAt": "{{datetime:-6 10:15}}",
+					"pausedAt": "{{datetime:-2 16:00}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "P1D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-5 10:15}}",
+							"startedAt": "{{datetime:-6 10:15}}",
+							"status": "met",
+							"consumedPercentage": 50
+						},
+						{
+							"kind": "resolution",
+							"duration": "P5D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:3 10:15}}",
+							"startedAt": "{{datetime:-6 10:15}}",
+							"status": "on-track",
+							"consumedPercentage": 55
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "resolution",
+					"duration": "P5D",
+					"progress": 55,
+					"paused": true,
+					"state": "on-track",
+					"dueAt": "{{datetime:3 10:15}}"
+				}
+			}
+		},
+		{
+			"key": "cd-ticket-0860",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Export van registers naar Excel",
+				"reference": "T-2026-0860",
+				"status": "in_progress",
+				"priority": "normal",
+				"category": "openregister",
+				"channel": "portal",
+				"client": "{{object:cd-client-hoekschewaard.id}}",
+				"occurredAt": "{{datetime:-7 13:30}}",
+				"description": "We willen de registers Subsidies en Vergunningen elke maand als Excel-bestand.",
+				"reporterName": "Hoeksche Waard, team Informatie",
+				"assignee": "{{cast:noor.uid}}",
+				"slaDeadline": "{{datetime:0 17:00}}"
+			}
+		},
+		{
+			"key": "cd-ticket-0880",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Import van klanten uit Exact slaat regels over",
+				"reference": "T-2026-0880",
+				"status": "in_progress",
+				"priority": "normal",
+				"category": "pipelinq",
+				"channel": "portal",
+				"client": "{{object:cd-client-veldhuis.id}}",
+				"occurredAt": "{{datetime:-1 10:05}}",
+				"description": "Bij de import van onze klanten uit Exact komen ongeveer 40 van de 1.200 regels niet mee. We zien geen foutmelding.",
+				"contact": "{{object:cd-contact-bramkoster.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"slaDeadline": "{{datetime:0 17:00}}",
+				"portalAnswers": [
+					{
+						"message": "Hoi Bram, de regels zonder KVK-nummer vallen weg. Morgen staat er een fix in de app store.",
+						"createdAt": "{{datetime:0 09:20}}"
+					}
+				],
+				"customerMessage": "Hoi Bram, de regels zonder KVK-nummer vallen weg. Morgen staat er een fix in de app store.",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-light.id}}",
+					"startedAt": "{{datetime:-1 10:05}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "P1D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:0 10:05}}",
+							"startedAt": "{{datetime:-1 10:05}}",
+							"status": "met",
+							"consumedPercentage": 70
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "P1D",
+					"progress": 70,
+					"paused": false,
+					"state": "met",
+					"dueAt": "{{datetime:0 17:00}}"
+				}
+			}
+		},
+		{
+			"key": "cd-ticket-0884",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Factuurnummering na de jaarwisseling",
+				"reference": "T-2026-0884",
+				"status": "new",
+				"priority": "normal",
+				"category": "shillinq",
+				"channel": "portal",
+				"client": "{{object:cd-client-veldhuis.id}}",
+				"occurredAt": "{{datetime:0 11:40}}",
+				"description": "Begint de factuurnummering op 1 januari opnieuw bij 1, of loopt hij door? Onze accountant wil dat het jaartal erin staat.",
+				"contact": "{{object:cd-contact-bramkoster.id}}",
+				"slaDeadline": "{{datetime:1 12:00}}",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-light.id}}",
+					"startedAt": "{{datetime:0 11:40}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "P1D",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:1 11:40}}",
+							"startedAt": "{{datetime:0 11:40}}",
+							"status": "on-track",
+							"consumedPercentage": 15
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "P1D",
+					"progress": 15,
+					"paused": false,
+					"state": "on-track",
+					"dueAt": "{{datetime:1 12:00}}"
+				}
+			}
+		},
+		{
+			"key": "cd-ticket-0418",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Opslag uitbreiden naar 4 TB",
+				"reference": "T-2026-0418",
+				"status": "awaiting_customer",
+				"priority": "normal",
+				"category": "omgeving",
+				"channel": "portal",
+				"client": "{{object:cd-client-noorderwaard.id}}",
+				"occurredAt": "{{datetime:-2 14:02}}",
+				"description": "We zitten op 92% van 2 TB. Kunnen we naar 4 TB? Wat kost dat en moet er iets uit voor de inkoop?",
+				"contact": "{{object:cd-contact-sanne.id}}",
+				"assignee": "{{cast:joris.uid}}",
+				"slaDeadline": "{{datetime:1 14:02}}",
+				"portalAnswers": [
+					{
+						"message": "Dat kan. 2 TB extra is € 80 per maand, zonder btw, opzegbaar per maand. Het valt binnen je huidige contract, dus geen nieuwe inkoop. Geef je akkoord in dit ticket, dan staat het binnen een uur.",
+						"createdAt": "{{datetime:-2 15:40}}"
+					},
+					{
+						"message": "Ter info: 0,6 TB van je opslag is oude bestandsversies ouder dan een jaar. Met een bewaartermijn van 12 maanden win je die terug. Zeg het maar, dan zet ik dat ook aan.",
+						"createdAt": "{{datetime:-1 09:15}}"
+					}
+				],
+				"customerMessage": "Ter info: 0,6 TB van je opslag is oude bestandsversies ouder dan een jaar. Met een bewaartermijn van 12 maanden win je die terug. Zeg het maar, dan zet ik dat ook aan.",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-gemeente.id}}",
+					"startedAt": "{{datetime:-2 14:02}}",
+					"pausedAt": "{{datetime:-1 10:00}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-2 18:02}}",
+							"startedAt": "{{datetime:-2 14:02}}",
+							"status": "met",
+							"consumedPercentage": 50
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "PT4H",
+					"progress": 50,
+					"paused": true,
+					"state": "met",
+					"dueAt": "{{datetime:1 14:02}}"
+				}
+			}
+		},
+		{
+			"key": "cd-ticket-0412",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "SSO-koppeling: groepen uit Entra ID",
+				"reference": "T-2026-0412",
+				"status": "in_progress",
+				"priority": "normal",
+				"category": "omgeving",
+				"channel": "portal",
+				"client": "{{object:cd-client-noorderwaard.id}}",
+				"occurredAt": "{{datetime:-3 09:30}}",
+				"description": "De groepen uit Entra ID komen niet allemaal mee. Griffie en raad ontbreekt.",
+				"contact": "{{object:cd-contact-tom.id}}",
+				"assignee": "{{cast:joris.uid}}",
+				"slaDeadline": "{{datetime:0 17:00}}",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-gemeente.id}}",
+					"startedAt": "{{datetime:-3 09:30}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-3 13:30}}",
+							"startedAt": "{{datetime:-3 09:30}}",
+							"status": "met",
+							"consumedPercentage": 80
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "PT4H",
+					"progress": 80,
+					"paused": false,
+					"state": "met",
+					"dueAt": "{{datetime:0 17:00}}"
+				}
+			}
+		},
+		{
+			"key": "cd-ticket-0420",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "App Vergaderen: opnames bewaren",
+				"reference": "T-2026-0420",
+				"status": "in_progress",
+				"priority": "normal",
+				"category": "werkplek",
+				"channel": "portal",
+				"client": "{{object:cd-client-noorderwaard.id}}",
+				"occurredAt": "{{datetime:-2 11:00}}",
+				"description": "Team Communicatie wil opnames van gesprekken in Vergaderen kunnen bewaren in Bestanden.",
+				"reporterName": "Team Communicatie",
+				"assignee": "{{cast:joris.uid}}",
+				"slaDeadline": "{{datetime:2 11:00}}",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-gemeente.id}}",
+					"startedAt": "{{datetime:-2 11:00}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-2 15:00}}",
+							"startedAt": "{{datetime:-2 11:00}}",
+							"status": "met",
+							"consumedPercentage": 45
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "PT4H",
+					"progress": 45,
+					"paused": false,
+					"state": "met",
+					"dueAt": "{{datetime:2 11:00}}"
+				}
+			}
+		},
+		{
+			"key": "cd-ticket-0421",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Formulier paspoort: velden in het Engels",
+				"reference": "T-2026-0421",
+				"status": "new",
+				"priority": "low",
+				"category": "werkplek",
+				"channel": "portal",
+				"client": "{{object:cd-client-noorderwaard.id}}",
+				"occurredAt": "{{datetime:-3 16:20}}",
+				"description": "In het formulier voor een paspoortaanvraag staan drie velden in het Engels.",
+				"contact": "{{object:cd-contact-lottejansen.id}}",
+				"assignee": "{{cast:joris.uid}}",
+				"slaDeadline": "{{datetime:4 16:20}}",
+				"slaStatus": {
+					"policyId": "{{object:cd-sla-gemeente.id}}",
+					"startedAt": "{{datetime:-3 16:20}}",
+					"totalPausedMs": 0,
+					"targets": [
+						{
+							"kind": "firstResponse",
+							"duration": "PT4H",
+							"calendar": "business-hours",
+							"dueAt": "{{datetime:-2 12:20}}",
+							"startedAt": "{{datetime:-3 16:20}}",
+							"status": "breached",
+							"consumedPercentage": 100
+						}
+					],
+					"currentEscalationLevel": 0,
+					"lastEvaluatedAt": "{{datetime:0 08:00}}"
+				},
+				"agreement": {
+					"kind": "firstResponse",
+					"duration": "PT4H",
+					"progress": 100,
+					"paused": false,
+					"state": "breached",
+					"dueAt": "{{datetime:4 16:20}}"
+				}
+			}
+		},
+		{
+			"key": "cd-ticket-0399",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Verwerkersovereenkomst 2027 tekenen",
+				"reference": "T-2026-0399",
+				"status": "resolved",
+				"priority": "low",
+				"category": "contract",
+				"channel": "portal",
+				"client": "{{object:cd-client-noorderwaard.id}}",
+				"occurredAt": "{{datetime:-9 10:00}}",
+				"description": "De verwerkersovereenkomst voor 2027 staat klaar. Wie moet er bij ons tekenen?",
+				"contact": "{{object:cd-contact-sanne.id}}",
+				"assignee": "{{cast:joris.uid}}",
+				"portalAnswers": [
+					{
+						"message": "Getekend ontvangen, dank je. Hij staat bij je documenten.",
+						"createdAt": "{{datetime:-7 14:00}}"
+					}
+				],
+				"customerMessage": "Getekend ontvangen, dank je. Hij staat bij je documenten.",
+				"resolvedAt": "{{datetime:-7 14:00}}"
+			}
+		},
+		{
+			"key": "cd-moment-decidiq-aanvraag",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Aanvraag Decidiq via het portaal",
+				"direction": "inbound",
+				"channel": "portal",
+				"outcome": "followUpAction",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:0 08:30}}",
+				"description": "Fatima vroeg Decidiq aan voor 40 gebruikers, start februari, koppeling met OpenCatalogi en iBabs.",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"lead": "{{object:cd-lead-decidiq.id}}"
+			}
+		},
+		{
+			"key": "cd-moment-draaiboek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Bericht: draaiboek upgrade",
+				"direction": "inbound",
+				"channel": "portal",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:0 09:30}}",
+				"description": "Test van de koppeling verschoven naar vrijdag 19 december, 9:00, met Bram.",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"portalSender": "Jij",
+				"portalReadAt": "{{datetime:0 09:30}}"
+			}
+		},
+		{
+			"key": "cd-moment-kwartaal-q4",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Kwartaalgesprek Q4",
+				"direction": "outbound",
+				"channel": "bezoek",
+				"outcome": "followUpAction",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:0 11:00}}",
+				"description": "Stadhuis. Fenna en Noor met Fatima en Pieter. Agenda: upgrade, Portaliq fase 2, verlenging.",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}"
+			}
+		},
+		{
+			"key": "cd-moment-nazorg-storing",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Nazorg storing 26 november",
+				"direction": "outbound",
+				"channel": "phone",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:-15 10:00}}",
+				"description": "Sam belde Bram. Oorzaak gedeeld, drempel verlaagd, klant tevreden.",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"contactsUid": "{{cast:bramkok.contactsUid}}"
+			}
+		},
+		{
+			"key": "cd-moment-bericht-draaiboek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Plan voor de upgrade naar Nextcloud 32",
+				"direction": "outbound",
+				"channel": "portal",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:0 08:52}}",
+				"description": "Hoi Fatima, hierbij het draaiboek voor donderdag 18 december. We beginnen om 20:00 en zijn om 22:00 klaar. Dit gaat er gebeuren:\n- Nextcloud 31.0.4 naar 32.0.2, met een volledige back-up vooraf\n- Dossiq 2.4.1 naar 2.5.0 en OpenRegister 3.1.0 naar 3.2.0\n- Na afloop testen we samen de koppeling met het zaaksysteem",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"portalSender": "Noor de Vries, consultant",
+				"portalTab": "Berichten"
+			}
+		},
+		{
+			"key": "cd-moment-bericht-0871",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Ticket T-2026-0871: kun je dit bevestigen?",
+				"direction": "outbound",
+				"channel": "portal",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"assignee": "{{cast:jules.uid}}",
+				"occurredAt": "{{datetime:-1 16:12}}",
+				"description": "We zien dat de indexering stopt bij een PDF van 410 MB. Klopt het dat dit bestand nieuw is?",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"portalSender": "Conduction support",
+				"portalTab": "Berichten"
+			}
+		},
+		{
+			"key": "cd-moment-bericht-kwartaal-q1",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Kwartaalgesprek Q1 2027",
+				"direction": "outbound",
+				"channel": "portal",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-3 15:05}}",
+				"description": "Zullen we het kwartaalgesprek in de tweede week van januari plannen? Ik stuur drie opties.",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"portalSender": "Fenna Smit, accountmanager",
+				"portalTab": "Berichten",
+				"portalReadAt": "{{datetime:-3 16:40}}"
+			}
+		},
+		{
+			"key": "cd-moment-bericht-portaliq-fase2",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Portaliq fase 2: de eerste schermen",
+				"direction": "outbound",
+				"channel": "portal",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:-8 14:20}}",
+				"description": "De schermen voor Mijn Zuiddrecht staan klaar om te bekijken. Zullen we ze in het kwartaalgesprek doorlopen?",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"portalSender": "Noor de Vries, consultant",
+				"portalTab": "Berichten",
+				"portalReadAt": "{{datetime:-8 15:02}}"
+			}
+		},
+		{
+			"key": "cd-moment-bericht-factuur-2026-118",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Factuur 2026-118 staat klaar",
+				"direction": "outbound",
+				"channel": "portal",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-11 07:00}}",
+				"description": "De factuur voor december staat in je documenten.",
+				"contact": "{{object:cd-contact-lotte.id}}",
+				"contactsUid": "{{cast:lotte.contactsUid}}",
+				"portalSender": "Conduction facturatie",
+				"portalTab": "Berichten",
+				"portalReadAt": "{{datetime:-11 09:12}}"
+			}
+		},
+		{
+			"key": "cd-moment-bericht-nazorg",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Nazorg storing 26 november",
+				"direction": "outbound",
+				"channel": "portal",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:-16 16:30}}",
+				"description": "De oorzaak was een volle schijf op de zoekserver. We hebben de drempel verlaagd.",
+				"contact": "{{object:cd-contact-bramkok.id}}",
+				"contactsUid": "{{cast:bramkok.contactsUid}}",
+				"portalSender": "Sam Pieters, ontwikkelaar",
+				"portalTab": "Berichten",
+				"portalReadAt": "{{datetime:-15 08:45}}"
+			}
+		},
+		{
+			"key": "cd-moment-bericht-sla-plus",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Welkom bij SLA Plus",
+				"direction": "outbound",
+				"channel": "portal",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-30 10:00}}",
+				"description": "Vanaf 1 januari geldt de nieuwe SLA. Dit verandert er voor jullie.",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"portalSender": "Fenna Smit, accountmanager",
+				"portalTab": "Berichten",
+				"portalReadAt": "{{datetime:-30 11:30}}"
+			}
+		},
+		{
+			"key": "cd-moment-bericht-0880",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Ticket T-2026-0880: we hebben de import nagebouwd",
+				"direction": "outbound",
+				"channel": "portal",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-veldhuis.id}}",
+				"assignee": "{{cast:sam.uid}}",
+				"occurredAt": "{{datetime:0 09:20}}",
+				"description": "Hoi Bram, de regels zonder KVK-nummer vallen weg. Morgen staat er een fix in de app store.",
+				"contact": "{{object:cd-contact-bramkoster.id}}",
+				"contactsUid": "{{cast:bramkoster.contactsUid}}",
+				"portalSender": "Sam Pieters, ontwikkelaar",
+				"portalTab": "Berichten"
+			}
+		},
+		{
+			"key": "cd-moment-bericht-pipelinq-16",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Pipelinq 1.6: koppeling met Exact en Moneybird",
+				"direction": "outbound",
+				"channel": "portal",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-veldhuis.id}}",
+				"assignee": "{{cast:fenna.uid}}",
+				"occurredAt": "{{datetime:-4 09:00}}",
+				"description": "Vanaf 1.6 synchroniseert Pipelinq klanten twee kanten op. Lees wat er verandert voor je import.",
+				"contact": "{{object:cd-contact-bramkoster.id}}",
+				"contactsUid": "{{cast:bramkoster.contactsUid}}",
+				"portalSender": "Conduction nieuws",
+				"portalTab": "Berichten",
+				"portalReadAt": "{{datetime:-4 12:10}}"
+			}
+		},
+		{
+			"key": "cd-task-offerte-decidiq",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "followUpTask",
+				"subject": "Offerte Decidiq versturen",
+				"status": "open",
+				"priority": "high",
+				"deadline": "{{datetime:3 17:00}}",
+				"assigneeUserId": "{{cast:noor.uid}}",
+				"assigneeGroupId": "{{cast:dienstverlening.gid}}",
+				"clientId": "{{object:cd-client-zuiddrecht.id}}",
+				"leadId": "{{object:cd-lead-decidiq.id}}",
+				"contactId": "{{object:cd-contact-fatima.id}}",
+				"createdBy": "{{cast:noor.uid}}",
+				"description": "Vaste prijs voor implementatie en inrichting, eerst op acceptatie. De app zelf is gratis, beheer en support vallen in SLA Plus."
+			}
+		},
+		{
+			"key": "cd-task-intake-learniq",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "followUpTask",
+				"subject": "Intake Learniq met Gemeente Delft",
+				"status": "open",
+				"priority": "normal",
+				"deadline": "{{datetime:6 14:00}}",
+				"assigneeUserId": "{{cast:noor.uid}}",
+				"assigneeGroupId": "{{cast:dienstverlening.gid}}",
+				"clientId": "{{object:cd-client-delft.id}}",
+				"leadId": "{{object:cd-lead-learniq.id}}",
+				"contactId": "{{object:cd-contact-kees.id}}",
+				"createdBy": "{{cast:noor.uid}}",
+				"description": "Intake in Talk met Kees en HR: aantallen, SSO en welke cursussen eerst over moeten."
+			}
+		},
+		{
+			"key": "cd-task-terugbellen-filinq",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "callbackRequest",
+				"subject": "Hoeksche Waard terugbellen over Filinq",
+				"status": "open",
+				"priority": "normal",
+				"preferredTimeSlot": "Deze week",
+				"assigneeUserId": "{{cast:noor.uid}}",
+				"assigneeGroupId": "{{cast:dienstverlening.gid}}",
+				"clientId": "{{object:cd-client-hoekschewaard.id}}",
+				"leadId": "{{object:cd-lead-filinq.id}}",
+				"createdBy": "{{cast:noor.uid}}",
+				"description": "Vraag uit het portaal: kan Filinq naast OpenCatalogi draaien, en hoe publiceren we vanuit Filinq?"
+			}
+		},
+		{
+			"key": "cd-task-inrichting-dossiq",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "followUpTask",
+				"subject": "Inrichting Dossiq bij Veldhuis plannen",
+				"status": "open",
+				"priority": "normal",
+				"deadline": "{{datetime:24 12:00}}",
+				"assigneeUserId": "{{cast:noor.uid}}",
+				"assigneeGroupId": "{{cast:dienstverlening.gid}}",
+				"clientId": "{{object:cd-client-veldhuis.id}}",
+				"leadId": "{{object:cd-lead-dossiq.id}}",
+				"contactId": "{{object:cd-contact-bramkoster.id}}",
+				"createdBy": "{{cast:noor.uid}}",
+				"description": "Twee dagen inrichting voor de nieuwe afdelingen, in januari. Bram Koster stemt de data af."
+			}
+		}
+	]
+}

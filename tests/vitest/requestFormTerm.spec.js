@@ -51,12 +51,23 @@ vi.mock('../../src/services/requestTerm.js', async (importOriginal) => ({
 	...(await importOriginal()),
 	fetchTerm: termMock,
 }))
-vi.mock('../../src/services/clientLookupsApi.js', () => ({ createLookedUpClient: async () => null, fetchBrpAccess: async () => false, lookupFailed: () => {} }))
+vi.mock('../../src/services/clientLookupsApi.js', () => ({
+	createLookedUpClient: async () => null,
+	fetchBrpAccess: async () => false,
+	lookupFailed: () => {},
+}))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnResourceSelect: { name: 'CnResourceSelect', render: () => null },
 	CnSearchSelect: {
 		name: 'CnSearchSelect',
-		props: ['modelValue', 'options', 'loading', 'filterable', 'inputLabel', 'placeholder'],
+		props: [
+			'modelValue',
+			'options',
+			'loading',
+			'filterable',
+			'inputLabel',
+			'placeholder',
+		],
 		emits: ['search', 'update:modelValue'],
 		render: () => null,
 	},
@@ -64,7 +75,15 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 vi.mock('@nextcloud/vue', () => {
 	const field = (name) => ({
 		name,
-		props: ['label', 'modelValue', 'ariaLabelCombobox', 'options', 'error', 'helperText', 'getOptionLabel'],
+		props: [
+			'label',
+			'modelValue',
+			'ariaLabelCombobox',
+			'options',
+			'error',
+			'helperText',
+			'getOptionLabel',
+		],
 		emits: ['update:modelValue'],
 		render() {
 			return h('label', { 'data-label': this.ariaLabelCombobox || this.label })
@@ -105,15 +124,28 @@ vi.mock('@nextcloud/vue', () => {
 	}
 })
 
-vi.mock('vue-material-design-icons/MessageTextOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'request' }) } }))
-vi.mock('vue-material-design-icons/AlertOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'melding' }) } }))
-vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'complaint' }) } }))
-vi.mock('vue-material-design-icons/PhoneOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'interaction' }) } }))
-vi.mock('vue-material-design-icons/ClockOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'clock' }) } }))
+vi.mock('vue-material-design-icons/MessageTextOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'request' }) },
+}))
+vi.mock('vue-material-design-icons/AlertOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'melding' }) },
+}))
+vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'complaint' }) },
+}))
+vi.mock('vue-material-design-icons/PhoneOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'interaction' }) },
+}))
+vi.mock('vue-material-design-icons/ClockOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'clock' }) },
+}))
 
 globalThis.t = (_app, text, vars) =>
-	String(text).replace(/\{(\w+)\}/g, (whole, key) => (vars && key in vars ? String(vars[key]) : whole))
-globalThis.n = (app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count))
+	String(text).replace(/\{(\w+)\}/g, (whole, key) =>
+		vars && key in vars ? String(vars[key]) : whole,
+	)
+globalThis.n = (app, one, many, count) =>
+	(count === 1 ? one : many).replace('%n', String(count))
 
 const { default: RequestForm } =
 	await import('../../src/views/requests/RequestForm.vue')
@@ -127,13 +159,21 @@ async function mountForm(props = {}) {
 	return wrapper
 }
 
-const REQUEST_TERM = { policy: 'Verzoeken', kind: 'resolution', duration: 'P2D', calendar: 'business', dueAt: '2026-10-09T09:00:00+00:00' }
+const REQUEST_TERM = {
+	policy: 'Verzoeken',
+	kind: 'resolution',
+	duration: 'P2D',
+	calendar: 'business',
+	dueAt: '2026-10-09T09:00:00+00:00',
+}
 
 describe('RequestForm term note (board PqNewRequest)', () => {
 	it('names the term a new request gets', async () => {
 		document.documentElement.lang = 'en'
 		termMock.mockReset()
-		termMock.mockImplementation(async (type) => (type === 'request' ? REQUEST_TERM : null))
+		termMock.mockImplementation(async (type) =>
+			type === 'request' ? REQUEST_TERM : null,
+		)
 		const wrapper = await mountForm({ boardLayout: true })
 		expect(termMock.mock.calls).toEqual([['request']])
 		expect(wrapper.find('[data-testid="request-form-term"]').text()).toBe(
@@ -143,7 +183,9 @@ describe('RequestForm term note (board PqNewRequest)', () => {
 
 	it('reads the term again for another kind and says it in general when there is none', async () => {
 		termMock.mockReset()
-		termMock.mockImplementation(async (type) => (type === 'request' ? REQUEST_TERM : null))
+		termMock.mockImplementation(async (type) =>
+			type === 'request' ? REQUEST_TERM : null,
+		)
 		const wrapper = await mountForm({ boardLayout: true })
 		wrapper.vm.form.ticketType = 'complaint'
 		await flushPromises()
@@ -158,6 +200,8 @@ describe('RequestForm term note (board PqNewRequest)', () => {
 		termMock.mockReset()
 		const wrapper = await mountForm({ request: { id: 't1', title: 'Bestaand' } })
 		expect(termMock).not.toHaveBeenCalled()
-		expect(wrapper.find('[data-testid="request-form-term"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="request-form-term"]').exists()).toBe(
+			false,
+		)
 	})
 })

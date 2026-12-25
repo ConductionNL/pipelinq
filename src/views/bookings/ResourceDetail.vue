@@ -55,117 +55,171 @@
 
 		<template #widget-resource-week>
 			<CnDetailCard :title="t('pipelinq', 'This week')">
-				<KpiFigure
-					:value="weekLoad.count"
-					:caption="weekCaption" />
+				<KpiFigure :value="weekLoad.count" :caption="weekCaption" />
 			</CnDetailCard>
 		</template>
 
 		<CnTabs :ariaLabel="t('pipelinq', 'Resource')">
 			<CnTab :title="t('pipelinq', 'Overview')">
-		<CnDetailCard :title="t('pipelinq', 'Resource details')">
-			<div class="resource-facts">
-				<div class="resource-facts__item">
-					<span class="resource-facts__label">{{ t('pipelinq', 'Name') }}</span>
-					<span class="resource-facts__value">{{ resourceData.name || '-' }}</span>
-				</div>
-				<div class="resource-facts__item">
-					<span class="resource-facts__label">{{ t('pipelinq', 'Type') }}</span>
-					<span class="resource-facts__value">{{ typeLabel }}</span>
-				</div>
-				<div class="resource-facts__item">
-					<span class="resource-facts__label">{{ t('pipelinq', 'Status') }}</span>
-					<span class="resource-facts__value">
-						<CnStatusBadge
-							:label="statusLabel"
-							:variant="resourceData.status === 'active' ? 'success' : 'default'"
-							size="small" />
-					</span>
-				</div>
-				<div class="resource-facts__item">
-					<span class="resource-facts__label">{{ t('pipelinq', 'Bookable') }}</span>
-					<span class="resource-facts__value">
-						{{
-							resourceData.bookable
-								? t('pipelinq', 'Yes')
-								: t('pipelinq', 'No')
-						}}
-					</span>
-				</div>
-				<div class="resource-facts__item">
-					<span class="resource-facts__label">{{ t('pipelinq', 'Max concurrent') }}</span>
-					<span class="resource-facts__value">{{ resourceData.maxConcurrent || 1 }}</span>
-				</div>
-				<div class="resource-facts__item">
-					<span class="resource-facts__label">{{ t('pipelinq', 'Skills') }}</span>
-					<span class="resource-facts__value">{{ skillsLabel }}</span>
-				</div>
-				<div class="resource-facts__item">
-					<span class="resource-facts__label">{{ t('pipelinq', 'Nextcloud user') }}</span>
-					<span class="resource-facts__value">{{ resourceData.userId || '-' }}</span>
-				</div>
-				<div class="resource-facts__item">
-					<span class="resource-facts__label">{{ t('pipelinq', 'Calendar sync link') }}</span>
-					<span class="resource-facts__value">{{ resourceData.calendarSyncId || '-' }}</span>
-				</div>
-			</div>
-		</CnDetailCard>
+				<CnDetailCard :title="t('pipelinq', 'Resource details')">
+					<div class="resource-facts">
+						<div class="resource-facts__item">
+							<span class="resource-facts__label">{{
+								t('pipelinq', 'Name')
+							}}</span>
+							<span class="resource-facts__value">{{
+								resourceData.name || '-'
+							}}</span>
+						</div>
+						<div class="resource-facts__item">
+							<span class="resource-facts__label">{{
+								t('pipelinq', 'Type')
+							}}</span>
+							<span class="resource-facts__value">{{
+								typeLabel
+							}}</span>
+						</div>
+						<div class="resource-facts__item">
+							<span class="resource-facts__label">{{
+								t('pipelinq', 'Status')
+							}}</span>
+							<span class="resource-facts__value">
+								<CnStatusBadge
+									:label="statusLabel"
+									:variant="
+										resourceData.status === 'active'
+											? 'success'
+											: 'default'
+									"
+									size="small" />
+							</span>
+						</div>
+						<div class="resource-facts__item">
+							<span class="resource-facts__label">{{
+								t('pipelinq', 'Bookable')
+							}}</span>
+							<span class="resource-facts__value">
+								{{
+									resourceData.bookable
+										? t('pipelinq', 'Yes')
+										: t('pipelinq', 'No')
+								}}
+							</span>
+						</div>
+						<div class="resource-facts__item">
+							<span class="resource-facts__label">{{
+								t('pipelinq', 'Max concurrent')
+							}}</span>
+							<span class="resource-facts__value">{{
+								resourceData.maxConcurrent || 1
+							}}</span>
+						</div>
+						<div class="resource-facts__item">
+							<span class="resource-facts__label">{{
+								t('pipelinq', 'Skills')
+							}}</span>
+							<span class="resource-facts__value">{{
+								skillsLabel
+							}}</span>
+						</div>
+						<div class="resource-facts__item">
+							<span class="resource-facts__label">{{
+								t('pipelinq', 'Nextcloud user')
+							}}</span>
+							<span class="resource-facts__value">{{
+								resourceData.userId || '-'
+							}}</span>
+						</div>
+						<div class="resource-facts__item">
+							<span class="resource-facts__label">{{
+								t('pipelinq', 'Calendar sync link')
+							}}</span>
+							<span class="resource-facts__value">{{
+								resourceData.calendarSyncId || '-'
+							}}</span>
+						</div>
+					</div>
+				</CnDetailCard>
 
-		<div class="resource-schedule">
-			<CnDetailCard :title="t('pipelinq', 'Working hours')">
-				<div v-if="!workingHours.length" class="section-empty">
-					<p>{{ t('pipelinq', 'No working hours configured.') }}</p>
-				</div>
-				<div v-else class="viewTableContainer">
-					<table class="viewTable">
-						<thead>
-							<tr>
-								<th scope="col">{{ t('pipelinq', 'Day') }}</th>
-								<th scope="col">{{ t('pipelinq', 'Open') }}</th>
-								<th scope="col">{{ t('pipelinq', 'Close') }}</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr v-for="(row, idx) in workingHours" :key="idx">
-								<td>{{ dayLabel(row.day) }}</td>
-								<td>{{ row.openTime || '-' }}</td>
-								<td>{{ row.closeTime || '-' }}</td>
-							</tr>
-						</tbody>
-					</table>
-				</div>
-			</CnDetailCard>
+				<div class="resource-schedule">
+					<CnDetailCard :title="t('pipelinq', 'Working hours')">
+						<div v-if="!workingHours.length" class="section-empty">
+							<p>
+								{{ t('pipelinq', 'No working hours configured.') }}
+							</p>
+						</div>
+						<div v-else class="viewTableContainer">
+							<table class="viewTable">
+								<thead>
+									<tr>
+										<th scope="col">
+											{{ t('pipelinq', 'Day') }}
+										</th>
+										<th scope="col">
+											{{ t('pipelinq', 'Open') }}
+										</th>
+										<th scope="col">
+											{{ t('pipelinq', 'Close') }}
+										</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr
+										v-for="(row, idx) in workingHours"
+										:key="idx">
+										<td>{{ dayLabel(row.day) }}</td>
+										<td>{{ row.openTime || '-' }}</td>
+										<td>{{ row.closeTime || '-' }}</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</CnDetailCard>
 
-			<CnDetailCard :title="t('pipelinq', 'Vacations')">
-				<div v-if="!vacations.length" class="section-empty">
-					<p>{{ t('pipelinq', 'No vacations recorded.') }}</p>
+					<CnDetailCard :title="t('pipelinq', 'Vacations')">
+						<div v-if="!vacations.length" class="section-empty">
+							<p>{{ t('pipelinq', 'No vacations recorded.') }}</p>
+						</div>
+						<div v-else class="viewTableContainer">
+							<table class="viewTable">
+								<thead>
+									<tr>
+										<th scope="col">
+											{{ t('pipelinq', 'Begin') }}
+										</th>
+										<th scope="col">
+											{{ t('pipelinq', 'End') }}
+										</th>
+										<th scope="col">
+											{{ t('pipelinq', 'Label') }}
+										</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr v-for="(row, idx) in vacations" :key="idx">
+										<td>{{ shortDate(row.startDate) }}</td>
+										<td>{{ shortDate(row.endDate) }}</td>
+										<td>{{ row.label || '-' }}</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<p class="resource-schedule__note">
+							{{
+								t(
+									'pipelinq',
+									'This resource cannot be booked in these periods.',
+								)
+							}}
+						</p>
+					</CnDetailCard>
 				</div>
-				<div v-else class="viewTableContainer">
-					<table class="viewTable">
-						<thead>
-							<tr>
-								<th scope="col">{{ t('pipelinq', 'Begin') }}</th>
-								<th scope="col">{{ t('pipelinq', 'End') }}</th>
-								<th scope="col">{{ t('pipelinq', 'Label') }}</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr v-for="(row, idx) in vacations" :key="idx">
-								<td>{{ shortDate(row.startDate) }}</td>
-								<td>{{ shortDate(row.endDate) }}</td>
-								<td>{{ row.label || '-' }}</td>
-							</tr>
-						</tbody>
-					</table>
-				</div>
-				<p class="resource-schedule__note">
-					{{ t('pipelinq', 'This resource cannot be booked in these periods.') }}
-				</p>
-			</CnDetailCard>
-		</div>
 			</CnTab>
 			<CnTab :title="t('pipelinq', 'History')" lazy>
-				<CnAuditTrailCard register="pipelinq" schema="appointmentResource" :objectId="resourceId" />
+				<CnAuditTrailCard
+					register="pipelinq"
+					schema="appointmentResource"
+					:objectId="resourceId" />
 			</CnTab>
 		</CnTabs>
 
@@ -214,20 +268,19 @@ import {
 	CnStatusBadge,
 	CnTab,
 	CnTabs,
-	useObjectSubscription,
 } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
-import { computed } from 'vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
 import ResourceHoursEditor from '../../components/bookings/ResourceHoursEditor.vue'
 import ResourceVacationsEditor from '../../components/bookings/ResourceVacationsEditor.vue'
 import KpiFigure from '../../components/KpiFigure.vue'
 import DeleteResourceDialog from '../../dialogs/DeleteResourceDialog.vue'
 import ResourceForm from './ResourceForm.vue'
+import { useLiveDetailObject } from '../../composables/useLiveDetailObject.js'
 import { weekLoadOf } from '../../services/bookingFigures.js'
 import { useObjectStore } from '../../store/modules/object.js'
 import { vacationsError, workingHoursError } from '../../utils/resourceValidation.js'
@@ -256,29 +309,17 @@ export default {
 	},
 
 	/**
-	 * Live updates for the viewed resource (or-object-{uuid} via the
-	 * nc-vue liveUpdatesPlugin, default-on since beta.212). Events are
-	 * refetch hints — the plugin re-runs fetchObject('appointmentResource', id)
-	 * into the same store cache resourceData renders from. Re-scopes on
-	 * id change, releases on unmount, skips the create archetype.
+	 * Live updates for the viewed resource; see useLiveDetailObject.
 	 *
 	 * @param {object} props Component props
 	 * @return {object} Empty — the subscription is side-effect only
 	 * @spec openspec/specs/realtime-updates-ui/spec.md
 	 */
 	setup(props) {
-		const objectStore = useObjectStore()
-		const liveObjectId = computed(() =>
-			props.id && props.id !== 'new' ? props.id : null,
-		)
-		useObjectSubscription(objectStore, 'appointmentResource', liveObjectId, {
-			enabled: computed(() =>
-				Boolean(
-					liveObjectId.value && objectStore.objectTypeRegistry?.resource,
-				),
-			),
+		return useLiveDetailObject(props, {
+			objectType: 'appointmentResource',
+			registryKey: 'resource',
 		})
-		return {}
 	},
 
 	data() {
@@ -299,13 +340,15 @@ export default {
 		 * @spec openspec/changes/archive/2026-06-14-appointment-booking-11-admin-ui/tasks.md
 		 */
 		headerActions() {
-			return [{
-				id: 'delete',
-				label: t('pipelinq', 'Delete'),
-				onSelect: () => {
-					this.showDelete = true
+			return [
+				{
+					id: 'delete',
+					label: t('pipelinq', 'Delete'),
+					onSelect: () => {
+						this.showDelete = true
+					},
 				},
-			}]
+			]
 		},
 
 		objectStore() {
@@ -353,7 +396,13 @@ export default {
 		 * @spec openspec/changes/screens-inloop-resource-board/specs/appointment-booking/spec.md
 		 */
 		sideColumn() {
-			return [{ id: 'resource-week', type: 'custom', title: t('pipelinq', 'This week') }]
+			return [
+				{
+					id: 'resource-week',
+					type: 'custom',
+					title: t('pipelinq', 'This week'),
+				},
+			]
 		},
 
 		/**
@@ -377,7 +426,9 @@ export default {
 			if (this.weekLoad.percent === null) {
 				return t('pipelinq', 'bookings, no bookable time this week')
 			}
-			return t('pipelinq', 'bookings, {percent}% of the bookable time', { percent: this.weekLoad.percent })
+			return t('pipelinq', 'bookings, {percent}% of the bookable time', {
+				percent: this.weekLoad.percent,
+			})
 		},
 
 		workingHours() {
@@ -399,7 +450,11 @@ export default {
 		 * @spec openspec/changes/screens-inloop-resource-board/specs/appointment-booking/spec.md
 		 */
 		typeLabel() {
-			const labels = { staff: t('pipelinq', 'Staff'), room: t('pipelinq', 'Room'), equipment: t('pipelinq', 'Equipment') }
+			const labels = {
+				staff: t('pipelinq', 'Staff'),
+				room: t('pipelinq', 'Room'),
+				equipment: t('pipelinq', 'Equipment'),
+			}
 			return labels[this.resourceData.type] || this.resourceData.type || '-'
 		},
 
@@ -410,8 +465,13 @@ export default {
 		 * @spec openspec/changes/screens-inloop-resource-board/specs/appointment-booking/spec.md
 		 */
 		statusLabel() {
-			const labels = { active: t('pipelinq', 'Active'), inactive: t('pipelinq', 'Inactive'), archived: t('pipelinq', 'Archived') }
-			return labels[this.resourceData.status] || this.resourceData.status || '-'
+			const labels = {
+				active: t('pipelinq', 'Active'),
+				inactive: t('pipelinq', 'Inactive'),
+				archived: t('pipelinq', 'Archived'),
+			}
+			const status = this.resourceData.status
+			return labels[status] || status || '-'
 		},
 
 		/**
@@ -421,7 +481,15 @@ export default {
 		 * @spec openspec/changes/screens-inloop-resource-board/specs/appointment-booking/spec.md
 		 */
 		typePill() {
-			return { field: 'type', variant: 'info', labels: { staff: t('pipelinq', 'Staff'), room: t('pipelinq', 'Room'), equipment: t('pipelinq', 'Equipment') } }
+			return {
+				field: 'type',
+				variant: 'info',
+				labels: {
+					staff: t('pipelinq', 'Staff'),
+					room: t('pipelinq', 'Room'),
+					equipment: t('pipelinq', 'Equipment'),
+				},
+			}
 		},
 
 		/**
@@ -433,8 +501,17 @@ export default {
 		statusPill() {
 			return {
 				field: 'status',
-				colorMap: { active: 'success', inactive: 'default', archived: 'default' },
-				labels: { active: t('pipelinq', 'Active'), inactive: t('pipelinq', 'Inactive'), archived: t('pipelinq', 'Archived') },
+				colorMap: {
+					active: 'success',
+					inactive: 'default',
+					archived: 'default',
+				},
+
+				labels: {
+					active: t('pipelinq', 'Active'),
+					inactive: t('pipelinq', 'Inactive'),
+					archived: t('pipelinq', 'Archived'),
+				},
 			}
 		},
 
@@ -557,8 +634,15 @@ export default {
 				return
 			}
 			try {
-				const { data } = await axios.get(generateUrl('/apps/pipelinq/api/staff/{userId}/profile', { userId }))
-				this.staffLine = { function: data?.function || '', department: data?.department || '' }
+				const { data } = await axios.get(
+					generateUrl('/apps/pipelinq/api/staff/{userId}/profile', {
+						userId,
+					}),
+				)
+				this.staffLine = {
+					function: data?.function || '',
+					department: data?.department || '',
+				}
 			} catch {
 				this.staffLine = { function: '', department: '' }
 			}
@@ -574,8 +658,16 @@ export default {
 		 */
 		async fetchWeekFigures() {
 			try {
-				const { data } = await axios.get(generateUrl('/apps/pipelinq/api/appointment-resources/{id}/figures', { id: this.resourceId }))
-				this.weekFigures = data && typeof data === 'object' ? data : { bookingsThisWeek: 0, bookedShare: null }
+				const { data } = await axios.get(
+					generateUrl(
+						'/apps/pipelinq/api/appointment-resources/{id}/figures',
+						{ id: this.resourceId },
+					),
+				)
+				this.weekFigures =
+					data && typeof data === 'object'
+						? data
+						: { bookingsThisWeek: 0, bookedShare: null }
 			} catch {
 				this.weekFigures = { bookingsThisWeek: 0, bookedShare: null }
 			}
@@ -593,7 +685,10 @@ export default {
 			if (word === '') {
 				return '-'
 			}
-			return t('pipelinq', word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+			return t(
+				'pipelinq',
+				word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
+			)
 		},
 
 		/**
@@ -608,7 +703,11 @@ export default {
 			if (!value || Number.isNaN(date.getTime())) {
 				return value || '-'
 			}
-			return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).format(date)
+			return new Intl.DateTimeFormat(undefined, {
+				day: 'numeric',
+				month: 'short',
+				year: 'numeric',
+			}).format(date)
 		},
 
 		/**

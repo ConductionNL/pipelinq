@@ -185,7 +185,7 @@ class PriceListResolver {
 				static fn (array $list): bool => in_array($value, array_map([self::class, 'normalise'], (array) ($list[$field] ?? [])), true)
 			)
 		);
-		usort($matching, [self::class, 'compareLists']);
+		usort($matching, static fn (array $a, array $b): int => self::compareLists(a: $a, b: $b));
 
 		return $matching;
 	}//end listsFor()

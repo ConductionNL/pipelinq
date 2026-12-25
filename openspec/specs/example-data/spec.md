@@ -10,13 +10,13 @@ Makes the example records load cleanly on any instance. Every example record imp
 When the example records are loaded, every user field (`format: user`, `format: username` or a nextcloud-user reference) SHALL name an account that exists on the server. A value that is a real account SHALL stay. Any other value SHALL become the user who loads the examples, or SHALL be left out when nobody is signed in (the occ path). No example record SHALL be skipped for a user that does not exist.
 
 #### Scenario: An administrator loads the examples
+@e2e exclude covered by DemoRegisterImporterTest::testUserFieldsPointAtTheAdminWhoLoadsThem (phpunit): importing as admin points every one of the descriptor's 30+ user fields at admin, so no record carries a user that does not exist
 
 - GIVEN a server whose only account is `admin`
 - WHEN `admin` loads the example data from the setup wizard
 - THEN every user field of every example record SHALL be `admin` or empty
 - AND OpenRegister SHALL skip no record for a `format: user` mismatch
 
-@e2e exclude asserted against the real descriptor and the merged schemas in tests/Unit/Service/Demo/DemoRegisterImporterTest.php.
 
 ### Requirement: Example-looking reference records are example data
 
@@ -28,9 +28,9 @@ The skills "Vergunningen" and "WMO / Zorg", the SLA policy "Goud-tier klant-SLA"
 - WHEN the register is imported and the default skills are created
 - THEN none of these four records SHALL exist
 
-@e2e exclude a property of the descriptors and of DefaultSkillService, asserted by tests/Unit/Settings/RegisterCarriesNoExampleDataTest.php and tests/Unit/Service/DefaultSkillServiceTest.php.
 
 #### Scenario: Loading the example data
+@e2e exclude covered by RegisterCarriesNoExampleDataTest::testExampleLookingReferenceRecordsAreExampleDataOnly and testEveryExampleRecordCanBeImported (phpunit): skill-vergunningen, skill-wmo-zorg, goud-tier-request-sla and segment-service-without-product sit in pipelinq_example_register.json under those slugs and names, and every example record can be imported; SetupControllerDemoDataTest::testLoadingExampleDataImportsTheExampleRecordsToo shows loading the example data runs that import.
 
 - GIVEN the same install
 - WHEN the administrator loads the example data
@@ -54,7 +54,6 @@ a draft), 10 templates and 5 cash shifts.
 The app SHALL ship `lib/Settings/example-sets/<set>.json` fragments in the format of OpenRegister's example-set loader, next to and independent of `pipelinq:demo:seed`. A fragment SHALL refer to cast members only through `{{cast:key.field}}`, SHALL use relative dates only, SHALL use mail addresses on the set's `.example` domain only, SHALL write no BSN, and SHALL declare only keys the target schema declares.
 
 #### Scenario: The Zuiddrecht fragment validates statically
-@e2e exclude static data check, not a UI flow: covered by tests/example-sets/validate_example_set.py
 
 - **GIVEN** `lib/Settings/example-sets/zuiddrecht.json` and the cast in OpenRegister's `lib/Settings/example-sets/zuiddrecht.json`
 - **WHEN** `python3 -I tests/example-sets/validate_example_set.py` runs against the merged register schemas
@@ -94,6 +93,7 @@ navigation the words of board frankendesk/Sidebar, and MUST NOT name the municip
 - **AND** under Trajecten: Onboardings and Verlengingen
 - **AND** the primary button reads Nieuw contactmoment
 - **AND** there is no Vragen en meldingen, Afspraken or Gemeenten entry
+@e2e exclude covered by FrankendeskExampleSetTest::testTheBureauCarriesItsOwnNavigation (phpunit): the set's manifest delta labels Mijn opvolging, Opvolging team, Organisaties, Personen, Contactmomenten, Trajecten, Onboardings and Verlengingen, names the primary action Nieuw contactmoment and removes Vragen en meldingen (Tickets), Afspraken and Gemeenten
 
 #### Scenario: Another install keeps its menu
 
@@ -150,8 +150,44 @@ four moments with the channel as a pill, and MUST NOT change the page for an ins
 The `frankendesk` example set SHALL give client Stadt Freiburg the master entity ref Dossiq's frankendesk set gives the
 same organisation, so the organisation page's Zaken card lists its cases.
 
-#### Scenario: Inês opens Stadt Freiburg
+#### Scenario: Inês opens Stadt Freiburg and reads its cases
 
 - **GIVEN** Dossiq's and Pipelinq's `frankendesk` example sets are installed
 - **WHEN** Inês opens the organisation page of Stadt Freiburg
 - **THEN** the Zaken card lists 2026-0412, 2026-0401 and 2026-0420
+
+### Requirement: pipelinq ships its part of the conduction example set
+
+pipelinq MUST ship a `conduction` fragment that quotes its people and organisations from OpenRegister's cast and holds the clients, tickets, contact moments, contracts and service levels that boards conduction/LpToday, PqCustomer and Pt* and commonground/PtStart and PtTickets draw. Both client portals read the same clients.
+
+#### Scenario: Zuiddrecht's ticket counts
+@e2e exclude no UI flow: the fragment is data; its rows are asserted by ConductionExampleSetTest
+
+- **GIVEN** OpenRegister ships the `conduction` cast
+- **WHEN** the set `conduction` is installed
+- **THEN** Gemeente Zuiddrecht has 44 tickets, of which T-2026-0871, T-2026-0866 and T-2026-0859 are open and 41 are resolved
+- **AND** T-2026-0871 Woo-publicatie blijft hangen op indexeren waits on the client and is handled by `jules`
+- **AND** Gemeente Zuiddrecht has 42 contact moments and six contact persons, with Fatima el Idrissi as main contact
+
+#### Scenario: The other portals' open tickets
+@e2e exclude no UI flow: the fragment is data; its rows are asserted by ConductionExampleSetTest
+
+- **WHEN** the set `conduction` is installed
+- **THEN** Veldhuis Engineering has two open tickets and none waits on the client
+- **AND** Gemeente Noorderwaard has four open tickets, of which T-2026-0418 waits on the client
+
+#### Scenario: Contracts and service levels
+@e2e exclude no UI flow: the fragment is data; its rows are asserted by ConductionExampleSetTest
+
+- **WHEN** the set `conduction` is installed
+- **THEN** contract CON-2024-031 of Gemeente Zuiddrecht is 4.840 euro a month under the SLA policy SLA Plus
+- **AND** Veldhuis Engineering's Support light holds eight hours a month for 390 euro
+- **AND** every SLA policy of the set pauses while a ticket waits on the client
+
+#### Scenario: Noor's open leads on LpToday
+@e2e exclude no UI flow: the fragment is data; its rows are asserted by ConductionExampleSetTest
+
+- **WHEN** the set `conduction` is installed
+- **THEN** `noor` has four open leads in the pipeline Uitbreidingen bij klanten: Uitbreiding met Decidiq (Gemeente Zuiddrecht, Offerte, 24.000 euro), Learniq voor 640 medewerkers (Gemeente Delft, Intake, 18.500 euro), Filinq naast OpenCatalogi (Hoeksche Waard, Aanvraag ontvangen, 9.800 euro) and Dossiq naar 120 gebruikers (Veldhuis Engineering, Akkoord en inrichting, 6.400 euro)
+- **AND** together they are 58.700 euro open and 24.290 euro weighted by the stage probabilities
+- **AND** each lead has an open task for its next step, assigned to `noor`

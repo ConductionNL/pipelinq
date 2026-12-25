@@ -43,6 +43,7 @@ use OCA\Pipelinq\Util\EntityAccessorTrait;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -71,15 +72,18 @@ class BerichtenboxZaakStatusListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig $appConfig App config.
-	 * @param BerichtenboxServiceInterface $berichtenbox Bridge service.
-	 * @param TicketServiceInterface $ticketService Resolver for the unified ticket schema.
-	 * @param LoggerInterface $logger Logger.
+	 * The bridge service and the ticket resolver are resolved from the
+	 * container only for a case that moved into a trigger status: this
+	 * listener runs on every object update of every app, and building the
+	 * Berichtenbox delivery chain for the rest is work nobody asked for.
+	 *
+	 * @param IAppConfig         $appConfig App config.
+	 * @param ContainerInterface $container Resolves the bridge service and the ticket resolver on first use.
+	 * @param LoggerInterface    $logger    Logger.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly BerichtenboxServiceInterface $berichtenbox,
-		private readonly TicketServiceInterface $ticketService,
+		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -137,7 +141,7 @@ class BerichtenboxZaakStatusListener implements IEventListener {
 			return;
 		}
 
-		$this->berichtenbox->queueOutboundMessage(
+		$this->container->get(BerichtenboxServiceInterface::class)->queueOutboundMessage(
 			message: new CaseStatusMessage(
 				caseId: (string)($newData['id'] ?? $newData['uuid'] ?? ''),
 				interactionId: (string)($newData['interactionId'] ?? null),
@@ -317,14 +321,15 @@ class BerichtenboxZaakStatusListener implements IEventListener {
 			return '';
 		}
 
-		if ($this->ticketService->isConfigured() === false) {
+		$tickets = $this->container->get(TicketServiceInterface::class);
+		if ($tickets->isConfigured() === false) {
 			return '';
 		}
 
 		try {
-			$service = $this->ticketService->getObjectService();
-			$register = $this->ticketService->getRegisterId();
-			$schema = $this->ticketService->getSchemaId();
+			$service = $tickets->getObjectService();
+			$register = $tickets->getRegisterId();
+			$schema = $tickets->getSchemaId();
 
 			$row = $service->find(id: $interactionId, options: new ObjectFindOptions(register: $register, schema: $schema));
 			if ($row === null) {

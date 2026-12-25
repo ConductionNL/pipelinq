@@ -252,9 +252,9 @@
 				"layout": [
 					{ "id": "1", "widgetId": "review-facts", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 2, "sizeToContent": true },
 					{ "id": "2", "widgetId": "review-scores-edit", "gridX": 0, "gridY": 2, "gridWidth": 6, "gridHeight": 4, "sizeToContent": true },
-					{ "id": "3", "widgetId": "review-scores", "gridX": 0, "gridY": 2, "gridWidth": 6, "gridHeight": 4, "sizeToContent": true },
+					{ "id": "3", "widgetId": "review-scores", "gridX": 0, "gridY": 6, "gridWidth": 6, "gridHeight": 4, "sizeToContent": true },
 					{ "id": "4", "widgetId": "review-coaching-edit", "gridX": 6, "gridY": 2, "gridWidth": 6, "gridHeight": 4, "sizeToContent": true },
-					{ "id": "5", "widgetId": "review-coaching-agree", "gridX": 6, "gridY": 2, "gridWidth": 6, "gridHeight": 4, "sizeToContent": true }
+					{ "id": "5", "widgetId": "review-coaching-agree", "gridX": 6, "gridY": 6, "gridWidth": 6, "gridHeight": 4, "sizeToContent": true }
 				]
 			}
 		}

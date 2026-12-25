@@ -87,8 +87,8 @@ const ranking = [
 ]
 
 const table = (wrapper) => wrapper.findComponent({ name: 'CnDataTable' })
-function ids (wrapper) {
-  return table(wrapper)
+function ids(wrapper) {
+	return table(wrapper)
 		.props('rows')
 		.map((r) => r.id)
 }

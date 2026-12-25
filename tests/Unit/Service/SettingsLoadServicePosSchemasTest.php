@@ -66,8 +66,7 @@ class SettingsLoadServicePosSchemasTest extends TestCase {
 		// dependency (ADR-083) rather than a container lookup, so the in-test
 		// anonymous class this used to pass no longer satisfies the type-hint.
 		$configService = $this->createMock(ConfigurationService::class);
-		$configService->method('importFromApp')->willReturn(
-			[
+		$imported = [
 				'registers' => [
 					['slug' => 'pipelinq', 'id' => 16],
 				],
@@ -78,8 +77,12 @@ class SettingsLoadServicePosSchemasTest extends TestCase {
 					['slug' => 'notProvisioned', 'id' => 99],
 				],
 				'views' => [],
-			]
-		);
+			];
+		$configService->method('importFromApp')->willReturn($imported);
+		// OpenRegister builds since importApp(AppImport) route the import there.
+		if (method_exists(ConfigurationService::class, 'importApp') === true) {
+			$configService->method('importApp')->willReturn($imported);
+		}
 
 		// Capture every setValueString(app, key, value) call.
 		$written = [];

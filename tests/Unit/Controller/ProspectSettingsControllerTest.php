@@ -104,6 +104,30 @@ class ProspectSettingsControllerTest extends TestCase {
 	}//end testUpdateReturnsSaved()
 
 	/**
+	 * An employee count that is not a whole number of 0 or more is refused
+	 * before anything is saved; a numeric text count is accepted.
+	 *
+	 * @return void
+	 */
+	public function testUpdateRefusesACountThatIsNotAWholeNumber(): void {
+		$this->icpConfig->expects($this->once())->method('saveSettings')->willReturn('abc12345');
+		$container = $this->createMock(ContainerInterface::class);
+		$appManager = $this->createMock(IAppManager::class);
+
+		foreach ([['employeeCountMin' => 'bogus'], ['employeeCountMax' => -1], ['employeeCountMin' => '2.5'], ['employeeCountMax' => 1.5]] as $params) {
+			$request = $this->createMock(IRequest::class);
+			$request->method('getParams')->willReturn($params);
+			$response = (new ProspectSettingsController($request, $container, $appManager, $this->icpConfig))->update();
+			$this->assertSame(400, $response->getStatus(), json_encode($params));
+		}
+
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParams')->willReturn(['employeeCountMin' => '10', 'employeeCountMax' => 50]);
+		$response = (new ProspectSettingsController($request, $container, $appManager, $this->icpConfig))->update();
+		$this->assertSame(200, $response->getStatus());
+	}//end testUpdateRefusesACountThatIsNotAWholeNumber()
+
+	/**
 	 * Test update returns 500 on exception.
 	 *
 	 * @return void

@@ -15,17 +15,31 @@ const ROOT = path.resolve(__dirname, '../..')
 const { scan } = require('../../scripts/backend-l10n-keys.js')
 const { backendEntries, isIdentity } = require('../../scripts/build-l10n-js.js')
 
-const read = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8')).translations
+function read(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+		.translations
+}
 
 describe('the server catalogue', () => {
 	it('keeps a backend key with a translation and drops the rest', () => {
-		const source = { Cases: 'Zaken', Save: 'Opslaan', Same: 'Same', '_a x_::_a xs_': ['a x', 'a xs'] }
-		expect(backendEntries(source, new Set(['Cases', 'Same', '_a x_::_a xs_']))).toEqual({ Cases: 'Zaken' })
+		const source = {
+			Cases: 'Zaken',
+			Save: 'Opslaan',
+			Same: 'Same',
+			'_a x_::_a xs_': ['a x', 'a xs'],
+		}
+		expect(
+			backendEntries(source, new Set(['Cases', 'Same', '_a x_::_a xs_'])),
+		).toEqual({ Cases: 'Zaken' })
 	})
 
 	it('treats a plural whose forms are its own key as untranslated', () => {
-		expect(isIdentity('_%n case_::_%n cases_', ['%n case', '%n cases'])).toBe(true)
-		expect(isIdentity('_%n case_::_%n cases_', ['%n zaak', '%n zaken'])).toBe(false)
+		expect(isIdentity('_%n case_::_%n cases_', ['%n case', '%n cases'])).toBe(
+			true,
+		)
+		expect(isIdentity('_%n case_::_%n cases_', ['%n zaak', '%n zaken'])).toBe(
+			false,
+		)
 		expect(isIdentity('Case', 'Case')).toBe(true)
 		expect(isIdentity('Case', 'Zaak')).toBe(false)
 	})
@@ -34,7 +48,9 @@ describe('the server catalogue', () => {
 		const source = read('l10n', 'source', 'nl.json')
 		const server = read('l10n', 'nl.json')
 		const keys = scan(ROOT).keys
-		const translated = keys.filter((key) => key in source && !isIdentity(key, source[key]))
+		const translated = keys.filter(
+			(key) => key in source && !isIdentity(key, source[key]),
+		)
 		expect(translated.length).toBeGreaterThan(300)
 		for (const key of translated) {
 			expect(server[key]).toEqual(source[key])
@@ -45,14 +61,20 @@ describe('the server catalogue', () => {
 	it('leaves a frontend-only string to the browser catalogue', () => {
 		const keys = new Set(scan(ROOT).keys)
 		const source = read('l10n', 'source', 'nl.json')
-		const frontendOnly = Object.keys(source).find((key) => !keys.has(key) && source[key] !== key)
+		const frontendOnly = Object.keys(source).find(
+			(key) => !keys.has(key) && source[key] !== key,
+		)
 		expect(frontendOnly).toBeDefined()
 		expect(read('l10n', 'nl.json')[frontendOnly]).toBeUndefined()
-		expect(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.js'), 'utf8')).toContain(JSON.stringify(frontendOnly))
+		expect(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.js'), 'utf8')).toContain(
+			JSON.stringify(frontendOnly),
+		)
 	})
 
 	it('is a fraction of the source for English', () => {
 		const size = (...parts) => fs.statSync(path.join(ROOT, ...parts)).size
-		expect(size('l10n', 'en.json')).toBeLessThan(size('l10n', 'source', 'en.json') / 100)
+		expect(size('l10n', 'en.json')).toBeLessThan(
+			size('l10n', 'source', 'en.json') / 100,
+		)
 	})
 })

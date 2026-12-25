@@ -46,8 +46,7 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 			<p>{{ detail.body }}</p>
 			<ul>
 				<li v-for="(note, i) in detail.notes" :key="i">
-					<strong>{{ note.author }}</strong
-					>: {{ note.message }}
+					<strong>{{ note.author }}</strong>: {{ note.message }}
 				</li>
 			</ul>
 			<form v-if="detail.canReply" @submit.prevent="sendReply">
@@ -81,7 +80,10 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 					<option value="" disabled>
 						{{ t('pipelinq', 'Choose a category') }}
 					</option>
-					<option v-for="category in categories" :key="category.key" :value="category.key">
+					<option
+						v-for="category in categories"
+						:key="category.key"
+						:value="category.key">
 						{{ category.name }}
 					</option>
 				</select>
@@ -96,7 +98,9 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 					:aria-invalid="error ? 'true' : null" />
 			</div>
 			<div class="portal-field">
-				<label for="portal-attachments">{{ t('pipelinq', 'Attachments (optional)') }}</label>
+				<label for="portal-attachments">{{
+					t('pipelinq', 'Attachments (optional)')
+				}}</label>
 				<input
 					id="portal-attachments"
 					ref="attachments"
@@ -105,9 +109,14 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 					accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.heic,.txt,.csv,.doc,.docx,.xls,.xlsx,.pptx,.odt,.ods,.odp"
 					aria-describedby="portal-attachments-hint"
 					data-testid="portal-request-attachments"
-					@change="pickFiles">
+					@change="pickFiles" />
 				<p id="portal-attachments-hint" class="portal-hint">
-					{{ t('pipelinq', 'PDF, image, text or office document, at most 25 MB each and 10 per request.') }}
+					{{
+						t(
+							'pipelinq',
+							'PDF, image, text or office document, at most 25 MB each and 10 per request.',
+						)
+					}}
 				</p>
 			</div>
 			<p
@@ -168,7 +177,9 @@ export default {
 		async loadCategories() {
 			try {
 				const result = await portalApi.requestCategories()
-				this.categories = Array.isArray(result?.categories) ? result.categories : []
+				this.categories = Array.isArray(result?.categories)
+					? result.categories
+					: []
 			} catch {
 				this.categories = []
 			}
@@ -229,7 +240,9 @@ export default {
 				try {
 					await portalApi.attachToRequest(requestId, file)
 				} catch (e) {
-					failed.push(`${file.name}: ${e.message || t('pipelinq', 'could not be added')}`)
+					failed.push(
+						`${file.name}: ${e.message || t('pipelinq', 'could not be added')}`,
+					)
 				}
 			}
 			return failed
@@ -270,7 +283,11 @@ export default {
 				}
 				await this.load()
 				if (failed.length) {
-					this.error = t('pipelinq', 'Your request was filed, but these files were not added: {files}', { files: failed.join('; ') })
+					this.error = t(
+						'pipelinq',
+						'Your request was filed, but these files were not added: {files}',
+						{ files: failed.join('; ') },
+					)
 				}
 			} catch (e) {
 				this.error =

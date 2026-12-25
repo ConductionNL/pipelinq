@@ -33,9 +33,14 @@ let taskDialog
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
 	globalThis.OC = { requestToken: 'tok' }
-	forecast = (await import('../../src/components/admin/ForecastSettings.vue')).default
-	autocomplete = (await import('../../src/components/widgets/ClientAutocomplete.vue')).default
-	taskDialog = (await import('../../src/components/werkplek/WerkplekNewTaskDialog.vue')).default
+	forecast = (await import('../../src/components/admin/ForecastSettings.vue'))
+		.default
+	autocomplete = (
+		await import('../../src/components/widgets/ClientAutocomplete.vue')
+	).default
+	taskDialog = (
+		await import('../../src/components/werkplek/WerkplekNewTaskDialog.vue')
+	).default
 }, 60000)
 
 beforeEach(() => {
@@ -64,18 +69,24 @@ describe('ForecastSettings.save', () => {
 	it('saves the form without the rate sources, with the rates and fixed rates', async () => {
 		http.put.mockResolvedValue({})
 		const c = ctx({
-			rateRows: [{ currency: 'usd', rate: '1.1' }, { currency: '', rate: '' }],
+			rateRows: [
+				{ currency: 'usd', rate: '1.1' },
+				{ currency: '', rate: '' },
+			],
 			overrideRows: [{ currency: 'GBP', rate: '0.8', reason: 'Contract' }],
 		})
 		const pending = forecast.methods.save.call(c)
 		expect(c.saving).toBe(true)
 		expect(c.message).toBe('')
 		await pending
-		expect(http.put).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/settings/forecast', {
-			period: 'quarter',
-			exchange_rates: { USD: 1.1 },
-			rate_overrides: { GBP: { rate: 0.8, reason: 'Contract' } },
-		})
+		expect(http.put).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/settings/forecast',
+			{
+				period: 'quarter',
+				exchange_rates: { USD: 1.1 },
+				rate_overrides: { GBP: { rate: 0.8, reason: 'Contract' } },
+			},
+		)
 		expect(c.message).toBe('Forecast configuration saved.')
 		expect(c.messageType).toBe('success')
 		expect(c.saving).toBe(false)
@@ -83,11 +94,29 @@ describe('ForecastSettings.save', () => {
 
 	it('refuses rows that do not make a rate, with the reason first', async () => {
 		const cases = [
-			[{ overrideRows: [{ currency: 'GBP', rate: '0.8', reason: '' }], rateRows: [{ currency: 'x', rate: '1' }] }, 'Give a reason for every fixed rate.'],
-			[{ rateRows: [{ currency: 'EURO', rate: '1' }] }, 'Use a three-letter currency code for every rate.'],
-			[{ rateRows: [{ currency: 'USD', rate: '0' }] }, 'Every rate must be a number above zero.'],
-			[{ overrideRows: [{ currency: '', rate: '', reason: 'why' }] }, 'Use a three-letter currency code for every rate.'],
-			[{ overrideRows: [{ currency: 'USD', rate: '-1', reason: 'why' }] }, 'Every rate must be a number above zero.'],
+			[
+				{
+					overrideRows: [{ currency: 'GBP', rate: '0.8', reason: '' }],
+					rateRows: [{ currency: 'x', rate: '1' }],
+				},
+				'Give a reason for every fixed rate.',
+			],
+			[
+				{ rateRows: [{ currency: 'EURO', rate: '1' }] },
+				'Use a three-letter currency code for every rate.',
+			],
+			[
+				{ rateRows: [{ currency: 'USD', rate: '0' }] },
+				'Every rate must be a number above zero.',
+			],
+			[
+				{ overrideRows: [{ currency: '', rate: '', reason: 'why' }] },
+				'Use a three-letter currency code for every rate.',
+			],
+			[
+				{ overrideRows: [{ currency: 'USD', rate: '-1', reason: 'why' }] },
+				'Every rate must be a number above zero.',
+			],
 		]
 		for (const [state, message] of cases) {
 			const c = ctx(state)
@@ -126,20 +155,33 @@ describe('ClientAutocomplete.searchClients', () => {
 	}
 
 	it('asks for ten matching clients and shows them', async () => {
-		const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ results: [{ id: 1 }] }) }))
+		const fetchMock = vi.fn(async () => ({
+			ok: true,
+			json: async () => ({ results: [{ id: 1 }] }),
+		}))
 		vi.stubGlobal('fetch', fetchMock)
 		const c = ctx({ query: 'Acme & co' })
 		await autocomplete.methods.searchClients.call(c)
-		expect(fetchMock).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/pipelinq/client?_search=Acme+%26+co&_limit=10', {
-			headers: { 'Content-Type': 'application/json', requesttoken: 'tok', 'OCS-APIREQUEST': 'true' },
-		})
+		expect(fetchMock).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/pipelinq/client?_search=Acme+%26+co&_limit=10',
+			{
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: 'tok',
+					'OCS-APIREQUEST': 'true',
+				},
+			},
+		)
 		expect(c.results).toEqual([{ id: 1 }])
 		expect(c.showDropdown).toBe(true)
 
 		fetchMock.mockResolvedValue({ ok: true, json: async () => [{ id: 2 }] })
 		await autocomplete.methods.searchClients.call(c)
 		expect(c.results).toEqual([{ id: 2 }])
-		fetchMock.mockResolvedValue({ ok: true, json: async () => ({ results: [] }) })
+		fetchMock.mockResolvedValue({
+			ok: true,
+			json: async () => ({ results: [] }),
+		})
 		await autocomplete.methods.searchClients.call(c)
 		expect(c.results).toEqual([])
 		expect(c.showDropdown).toBe(false)
@@ -152,7 +194,12 @@ describe('ClientAutocomplete.searchClients', () => {
 	it('clears the list without a config or a long enough query, and on a failure', async () => {
 		const fetchMock = vi.fn(async () => ({ ok: false }))
 		vi.stubGlobal('fetch', fetchMock)
-		for (const state of [{ config: null }, { config: {} }, { query: '' }, { query: 'A' }]) {
+		for (const state of [
+			{ config: null },
+			{ config: {} },
+			{ query: '' },
+			{ query: 'A' },
+		]) {
 			const c = ctx(state)
 			await autocomplete.methods.searchClients.call(c)
 			expect(c.results).toEqual([])
@@ -164,7 +211,10 @@ describe('ClientAutocomplete.searchClients', () => {
 		await autocomplete.methods.searchClients.call(c)
 		expect(c.results).toEqual([])
 		expect(c.showDropdown).toBe(false)
-		expect(error).toHaveBeenCalledWith('ClientAutocomplete search error:', new Error('Search failed'))
+		expect(error).toHaveBeenCalledWith(
+			'ClientAutocomplete search error:',
+			new Error('Search failed'),
+		)
 		error.mockRestore()
 		vi.unstubAllGlobals()
 	})
@@ -189,39 +239,77 @@ describe('WerkplekNewTaskDialog.onConfirm', () => {
 
 	it('stores the task as open with the client and a summary', async () => {
 		const c = ctx({})
-		await taskDialog.methods.onConfirm.call(c, { title: 'Call', description: 'About X' })
+		await taskDialog.methods.onConfirm.call(c, {
+			title: 'Call',
+			description: 'About X',
+		})
 		expect(c.objectStore.saveObject).toHaveBeenCalledWith('crmTask', {
-			title: 'Call', description: 'About X', clientId: 'c1', contactMomentSummary: 'About X', status: 'open',
+			title: 'Call',
+			description: 'About X',
+			clientId: 'c1',
+			contactMomentSummary: 'About X',
+			status: 'open',
 		})
 		expect(c.$emit).toHaveBeenCalledWith('saved', { id: 't1' })
 
 		const withSummary = ctx({ contactMomentSummary: 'From call' })
-		await taskDialog.methods.onConfirm.call(withSummary, { title: 'Call', status: 'done', clientId: 'x' })
+		await taskDialog.methods.onConfirm.call(withSummary, {
+			title: 'Call',
+			status: 'done',
+			clientId: 'x',
+		})
 		expect(withSummary.objectStore.saveObject).toHaveBeenCalledWith('crmTask', {
-			title: 'Call', clientId: 'c1', contactMomentSummary: 'From call', status: 'open',
+			title: 'Call',
+			clientId: 'c1',
+			contactMomentSummary: 'From call',
+			status: 'open',
 		})
 		const bare = ctx({})
 		await taskDialog.methods.onConfirm.call(bare, {})
-		expect(bare.objectStore.saveObject).toHaveBeenCalledWith('crmTask', { clientId: 'c1', contactMomentSummary: '', status: 'open' })
+		expect(bare.objectStore.saveObject).toHaveBeenCalledWith('crmTask', {
+			clientId: 'c1',
+			contactMomentSummary: '',
+			status: 'open',
+		})
 	})
 
 	it('says so when the task was not stored, and survives a failing notice', async () => {
 		const empty = ctx({ objectStore: { saveObject: vi.fn(async () => null) } })
 		await taskDialog.methods.onConfirm.call(empty, {})
-		expect(dialogs.showError).toHaveBeenCalledWith('Could not create task. Please try again.')
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'Could not create task. Please try again.',
+		)
 		expect(empty.$emit).not.toHaveBeenCalled()
 
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 		const failure = new Error('500')
-		const failing = ctx({ objectStore: { saveObject: vi.fn(async () => { throw failure }) } })
-		dialogs.showError.mockImplementation(() => { throw new Error('no toast') })
+		const failing = ctx({
+			objectStore: {
+				saveObject: vi.fn(async () => {
+					throw failure
+				}),
+			},
+		})
+		dialogs.showError.mockImplementation(() => {
+			throw new Error('no toast')
+		})
 		await taskDialog.methods.onConfirm.call(failing, {})
-		expect(warn).toHaveBeenCalledWith('[WerkplekNewTaskDialog] save failed', failure)
-		await expect(taskDialog.methods.onConfirm.call(ctx({ objectStore: { saveObject: vi.fn(async () => null) } }), {})).resolves.toBeUndefined()
+		expect(warn).toHaveBeenCalledWith(
+			'[WerkplekNewTaskDialog] save failed',
+			failure,
+		)
+		await expect(
+			taskDialog.methods.onConfirm.call(
+				ctx({ objectStore: { saveObject: vi.fn(async () => null) } }),
+				{},
+			),
+		).resolves.toBeUndefined()
 		warn.mockRestore()
 	})
 
 	it('builds the payload before saving, so a missing form throws', async () => {
-		await expect(taskDialog.methods.onConfirm.call(ctx({}), null)).rejects.toThrow(TypeError)
+		await expect(
+			taskDialog.methods.onConfirm.call(ctx({}), null),
+		).rejects.toThrow(TypeError)
 	})
 })

@@ -21,9 +21,16 @@ export function clientJobs(jobs, scope) {
 	const register = String(scope.register ?? '')
 	const schemas = (scope.schemas || []).map(String).filter((id) => id !== '')
 	return (Array.isArray(jobs) ? jobs : [])
-		.filter((job) => job && String(job.registerId ?? '') === register && schemas.includes(String(job.schemaId ?? '')))
+		.filter(
+			(job) =>
+				job
+				&& String(job.registerId ?? '') === register
+				&& schemas.includes(String(job.schemaId ?? '')),
+		)
 		.filter((job) => !job.reversesJobId)
-		.sort((a, b) => String(b.created || '').localeCompare(String(a.created || '')))
+		.sort((a, b) =>
+			String(b.created || '').localeCompare(String(a.created || '')),
+		)
 }
 
 /**
@@ -66,11 +73,18 @@ export function changedCount(job) {
  * @return {{canUndo: boolean, until: (string|null), undone: boolean}}
  */
 export function undoState(job, now) {
-	const until = typeof job?.reversibleUntil === 'string' && job.reversibleUntil !== '' ? job.reversibleUntil : null
+	const until =
+		typeof job?.reversibleUntil === 'string' && job.reversibleUntil !== ''
+			? job.reversibleUntil
+			: null
 	const undone = Boolean(job?.reversedByJobId)
 	const open = until !== null && new Date(until).getTime() > now.getTime()
 	return {
-		canUndo: job?.reversible === true && job?.state === 'completed' && !undone && open,
+		canUndo:
+			job?.reversible === true
+			&& job?.state === 'completed'
+			&& !undone
+			&& open,
 		until,
 		undone,
 	}

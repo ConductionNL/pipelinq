@@ -62,9 +62,9 @@ class SlaTrackedObjectStoreTest extends TestCase {
 		$store = ConfiguredSchemaObjectReadTest::store();
 		$host = $this->host($store, $quiet);
 
-		$this->assertSame('complaint', $host->call('resolveSlaType', 'ticket', ['ticketType' => 'klacht']));
+		$this->assertSame('complaint', $host->call('resolveSlaType', 'ticket', ['ticketType' => 'complaint']));
 		$this->assertNull($host->call('resolveSlaType', 'ticket', ['ticketType' => 'other']));
-		$this->assertNull($host->call('resolveSlaType', 'lead', ['ticketType' => 'klacht']));
+		$this->assertNull($host->call('resolveSlaType', 'lead', ['ticketType' => 'complaint']));
 
 		$this->assertSame(['at' => ['r', 'schema-1']], $host->call('fetch', 'known', 'schema-1'));
 		$host->call('persist', 'u1', 'schema-1', ['a' => 1]);
@@ -99,8 +99,6 @@ class SlaTrackedObjectStoreTest extends TestCase {
  */
 final class SlaTrackedObjectStoreHost {
 	use SlaTrackedObjectStore;
-
-	private const TICKET_TYPE_LABELS = ['klacht' => 'complaint'];
 
 	/**
 	 * @param IAppConfig         $appConfig The app config.

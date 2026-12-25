@@ -1,0 +1,10 @@
+{
+	"_note": "salesContract is declared as a schema but no register listed it, so OpenRegister imported it outside the pipelinq register: the contract pages, the portal's clientContracts collection and example sets that write contracts could not find it in register pipelinq.",
+	"components": {
+		"registers": {
+			"pipelinq": {
+				"schemas": ["salesContract"]
+			}
+		}
+	}
+}

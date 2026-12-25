@@ -16,13 +16,17 @@
 import { expect, test } from '@playwright/test'
 import { gotoAppRoute } from '../../helpers/pipelinq.ts'
 
-test('Priority and Pipeline open from the Filters button, which counts them', async ({ page }) => {
+test('Priority and Pipeline open from the Filters button, which counts them', async ({
+	page,
+}) => {
 	await gotoAppRoute(page, '/my-work')
 	const content = page.locator('#content-vue')
 	const button = content.getByTestId('cn-workspace-filter-menu-button')
 	await expect(button).toHaveText('Filters')
 	// The bar keeps one row: no Priority or Pipeline select beside the sorting.
-	await expect(content.getByTestId('cn-workspace-filter-menu-panel')).toHaveCount(0)
+	await expect(content.getByTestId('cn-workspace-filter-menu-panel')).toHaveCount(
+		0,
+	)
 
 	await button.click()
 	const panel = page.getByTestId('cn-workspace-filter-menu-panel')

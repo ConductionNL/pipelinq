@@ -46,7 +46,6 @@ The system MUST define a Contactmoment entity in the OpenRegister `pipelinq` reg
 - AND all required properties (`subject`, `channel`) MUST be defined with validation rules
 
 #### Scenario: Contactmoment validates required fields
-@e2e exclude server validation; covered by PHPUnit
 
 - **WHEN** a contactmoment is created without a `subject` or `channel`
 - **THEN** OpenRegister MUST reject the object with a validation error
@@ -69,14 +68,12 @@ The system MUST allow creating contactmomenten via the OpenRegister API. The `ag
 - AND `channelMetadata` MUST default to `{}`
 
 #### Scenario: Create a contactmoment linked to a client and request
-@e2e exclude requires client and request seed data
 
 - **WHEN** a user creates a contactmoment with subject "Status update bouwvergunning", channel "email", client UUID "abc-123", and request UUID "def-456"
 - **THEN** the contactmoment MUST store both reference UUIDs
 - AND the contactmoment MUST appear in both the client's and the request's linked contactmomenten
 
 #### Scenario: Create a contactmoment with channel metadata
-@e2e exclude requires form interaction and data
 
 - **WHEN** a user creates a contactmoment with channel "telefoon" and channelMetadata `{"gespreksduur": "PT4M23S", "richting": "inkomend"}`
 - **THEN** the channelMetadata object MUST be stored as-is on the contactmoment
@@ -91,21 +88,20 @@ The system MUST allow updating and deleting contactmomenten. Only the creating a
 **Feature tier**: MVP
 
 #### Scenario: Update a contactmoment summary
-@e2e exclude requires existing contactmoment record
 
 - **WHEN** a user updates an existing contactmoment to add summary "Burger vraagt naar status bouwvergunning, doorverwezen naar afdeling VTH"
 - **THEN** the summary field MUST be updated on the OpenRegister object
 - AND the modification timestamp MUST be updated
 
 #### Scenario: Delete a contactmoment
-@e2e exclude requires existing record
+@e2e exclude covered by ContactmomentServiceCoverageTest::testTheCreatorMayDelete (phpunit): the creating agent's delete removes the contactmoment object from its register and schema through ObjectService, and an admin may delete any (testAnAdminMayDeleteAnyContactmoment).
 
 - **WHEN** the agent who created a contactmoment deletes it
 - **THEN** the contactmoment MUST be removed from OpenRegister
 - AND it MUST no longer appear in client timelines, request views, or the contactmomenten list
 
 #### Scenario: Non-creator cannot delete
-@e2e exclude RBAC; covered by PHPUnit
+@e2e exclude covered by ContactmomentServiceCoverageTest::testANonCreatorNonAdminIsRefused (phpunit): a non-creator non-admin delete throws NotPermittedException and deleteObject is never called.
 
 - **WHEN** a user who is not the creating agent and not an admin attempts to delete a contactmoment
 - **THEN** the system MUST reject the deletion with a permission error
@@ -126,7 +122,6 @@ The system MUST provide a list view at `/contactmomenten` showing all contactmom
 - AND the list MUST show 20 items per page with pagination controls
 
 #### Scenario: Search contactmomenten
-@e2e exclude requires existing data
 
 - **WHEN** a user enters "vergunning" in the search field
 - **THEN** the system MUST filter contactmomenten where `subject` or `summary` contains "vergunning"
@@ -160,7 +155,6 @@ The system MUST provide a detail view for individual contactmomenten showing all
 **Feature tier**: MVP
 
 #### Scenario: Display contactmoment details
-@e2e exclude requires existing record
 
 - **WHEN** a user clicks on a contactmoment in the list view
 - **THEN** the system MUST navigate to the contactmoment detail view
@@ -169,7 +163,6 @@ The system MUST provide a detail view for individual contactmomenten showing all
 - AND if a request is linked, the request title MUST be shown as a clickable link to the request detail view
 
 #### Scenario: Edit contactmoment from detail view
-@e2e exclude requires existing record
 
 - **WHEN** a user clicks "Edit" on the contactmoment detail view
 - **THEN** the view MUST switch to edit mode with all fields editable
@@ -190,21 +183,18 @@ The system MUST provide a reusable quick-log form component for creating contact
 - AND the form MUST show: subject (required), channel (required), client (optional, with search), request (optional, with search), summary, outcome, notes
 
 #### Scenario: Quick-log from client detail
-@e2e exclude requires existing client
 
 - **WHEN** a user clicks "Log contactmoment" on a client detail view for client "Jan de Vries"
 - **THEN** the quick-log form MUST open with the client field pre-filled with "Jan de Vries" (UUID)
 - AND the user MUST be able to change the pre-filled client if needed
 
 #### Scenario: Quick-log from request detail
-@e2e exclude requires existing request
 
 - **WHEN** a user clicks "Log contactmoment" on a request detail view for request "Bouwvergunning aanvraag" linked to client "Gemeente Utrecht"
 - **THEN** the quick-log form MUST open with both the request and client fields pre-filled
 - AND the user MUST be able to change the pre-filled values if needed
 
 #### Scenario: Quick-log saves and refreshes context
-@e2e exclude requires existing entity
 
 - **WHEN** a user submits the quick-log form from a client detail view
 - **THEN** the contactmoment MUST be created in OpenRegister
@@ -220,7 +210,6 @@ The system MUST provide a Pinia store that handles all contactmoment CRUD operat
 **Feature tier**: MVP
 
 #### Scenario: Store fetches contactmomenten list
-@e2e exclude Pinia store unit test; covered by Jest
 
 - **WHEN** the contactmomenten list view mounts
 - **THEN** the store MUST call the OpenRegister API with the `pipelinq` register and `contactmoment` schema
@@ -228,7 +217,6 @@ The system MUST provide a Pinia store that handles all contactmoment CRUD operat
 - AND the store MUST support filter parameters (channel, agent, dateFrom, dateTo, search)
 
 #### Scenario: Store creates a contactmoment
-@e2e exclude Pinia store unit test; covered by Jest
 
 - **WHEN** the quick-log form is submitted
 - **THEN** the store MUST POST to the OpenRegister API to create the object
@@ -236,7 +224,6 @@ The system MUST provide a Pinia store that handles all contactmoment CRUD operat
 - AND on failure, the store MUST surface the error message to the form
 
 #### Scenario: Store fetches contactmomenten for a specific client
-@e2e exclude Pinia store unit test; covered by Jest
 
 - **WHEN** the client detail view requests contactmomenten for client UUID "abc-123"
 - **THEN** the store MUST query OpenRegister with filter `client=abc-123`
@@ -270,25 +257,27 @@ The system MUST provide a `ContactmomentService` PHP service that handles permis
 **Feature tier**: MVP
 
 #### Scenario: Delete by creating agent
-@e2e exclude RBAC; covered by PHPUnit
+@e2e exclude covered by ContactmomentServiceCoverageTest::testTheCreatorMayDelete (phpunit): the creating agent's delete calls the scoped deleteObject and returns true.
 
 - **WHEN** the agent who created a contactmoment requests deletion
 - **THEN** the service MUST delete the contactmoment from OpenRegister
 - AND return success
 
 #### Scenario: Delete by admin
-@e2e exclude RBAC; covered by PHPUnit
+@e2e exclude covered by ContactmomentServiceCoverageTest::testAnAdminMayDeleteAnyContactmoment (phpunit): an admin deletes a contactmoment created by another agent and gets true.
 
 - **WHEN** an admin user requests deletion of any contactmoment
 - **THEN** the service MUST delete the contactmoment regardless of agent
 - AND return success
 
 #### Scenario: Delete by non-creator non-admin rejected
-@e2e exclude RBAC; covered by PHPUnit
+@e2e exclude covered by ContactmomentServiceCoverageTest::testANonCreatorNonAdminIsRefused and ContactmomentControllerTest::testDestroyReturns403WhenForbidden (phpunit): a user who is neither createdBy nor admin gets NotPermittedException with deleteObject never called, and the controller answers it with 403
 
 - **WHEN** a user who is not the creating agent and not an admin requests deletion
 - **THEN** the service MUST throw an exception with HTTP 403
 - AND the contactmoment MUST NOT be deleted
+@e2e exclude covered by ContactmomentServiceTest::testDeleteByANonCreatorNonAdminIsRefusedAndNothingIsDeleted (phpunit): a user who is neither the creating agent nor an admin gets NotPermittedException (the controller answers 403) and deleteObject is never called
+@e2e exclude covered by ContactmomentServiceTest::testNonCreatorNonAdminIdentified and ContactmomentControllerTest::testDestroyReturns403WhenForbidden (phpunit): the service throws NotPermittedException for a user who neither created the contactmoment nor is an admin and never calls deleteObject, and the controller answers that with 403 (mutation-checked on the guard). The earlier tests of this name only asserted a mock and were replaced
 
 ---
 
@@ -299,13 +288,13 @@ The system MUST provide a `ContactmomentController` with a delete endpoint at `D
 **Feature tier**: MVP
 
 #### Scenario: Delete endpoint returns 200 on success
-@e2e exclude API contract; covered by Newman
+@e2e exclude covered by ContactmomentDestroyGoldenTest::testMatrix (phpunit): a successful destroy answers 200 with {"success": true}.
 
 - **WHEN** an authorized user calls `DELETE /api/contactmomenten/{id}`
 - **THEN** the controller MUST return HTTP 200 with `{ "success": true }`
 
 #### Scenario: Delete endpoint returns 403 on unauthorized
-@e2e exclude API auth; covered by Newman
+@e2e exclude covered by ContactmomentDestroyGoldenTest::testMatrix (phpunit): a NotPermittedException from the service answers 403 with an error message.
 
 - **WHEN** a non-authorized user calls `DELETE /api/contactmomenten/{id}`
 - **THEN** the controller MUST return HTTP 403 with error message
@@ -316,9 +305,8 @@ The contact linkage, contactmoment service and email sync implemented in this ap
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for contact communications and sync
 
-@e2e exclude backend service/controller method contract; covered by PHPUnit
 
 - GIVEN the backend service/controller is loaded
 - WHEN a caller invokes one of the documented operations for contact linkage, contactmoment service and email sync
@@ -332,9 +320,8 @@ Operations for contact linkage, contactmoment service and email sync MUST read t
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for contact communications and sync
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN CRM data backing contact linkage, contactmoment service and email sync
 - WHEN a documented operation runs
@@ -349,9 +336,8 @@ Operations for contact linkage, contactmoment service and email sync MUST tolera
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for contact communications and sync
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN an operation for contact linkage, contactmoment service and email sync is called with absent or invalid input
 - WHEN it executes
@@ -364,9 +350,8 @@ The contact detail, relationships and quick-log screens implemented in this app 
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for contact 360 UI
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for contact detail, relationships and quick-log screens
@@ -380,9 +365,8 @@ Operations for contact detail, relationships and quick-log screens MUST read the
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for contact 360 UI
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN CRM data backing contact detail, relationships and quick-log screens
 - WHEN a documented operation runs
@@ -397,9 +381,8 @@ Operations for contact detail, relationships and quick-log screens MUST tolerate
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for contact 360 UI
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN an operation for contact detail, relationships and quick-log screens is called with absent or invalid input
 - WHEN it executes
@@ -454,10 +437,10 @@ or `channelMetadata.richting` on existing rows, mapping `inkomend` to
 **Feature tier**: V1
 
 #### Scenario: A contact moment without a direction is refused
+@e2e exclude covered by TicketServiceTest::testAContactmomentWithoutADirectionIsRefused (phpunit): saving a telefoon contactmoment without direction throws naming direction and nothing is saved.
 
 - **WHEN** a contact moment is created with channel `telefoon` and no `direction`
 - **THEN** OpenRegister rejects it naming `direction`
-- @e2e exclude server validation; covered by PHPUnit on the register import
 
 #### Scenario: Existing rows are migrated once
 
@@ -500,19 +483,18 @@ consumer has to learn two shapes at once.
 - @e2e exclude repair step; covered by PHPUnit on `WidenContactMomentCaseReference`
 
 #### Scenario: A duplicate reference is refused
+@e2e exclude covered by TicketServiceTest::testADuplicateCaseReferenceIsRefused (phpunit): a caseReferences set holding the same case twice is refused and saveObject is never called.
 
 - **GIVEN** a contact moment already filed on a case
 - **WHEN** a write adds the same reference again
 - **THEN** the write is refused
 - **AND** the set is unchanged.
-- @e2e exclude server validation; covered by PHPUnit on `TicketService::save()`
 
 #### Scenario: A contact moment on a dossiq case resolves
 
 - **GIVEN** dossiq supplies the `case` semantic type and a contact moment with `caseReference` = a case id
 - **WHEN** the reference is resolved
 - **THEN** the case's title renders on the contact moment without pipelinq naming dossiq
-- @e2e exclude resolver contract; covered by PHPUnit with a stub provider
 
 ### Requirement: Contact moments are a data-provider leaf with append (REQ-CMD-003)
 
@@ -535,11 +517,11 @@ app (ADR-066 decision 2).
 - e2e: `tests/e2e/contact-moments-leaf.spec.ts`
 
 #### Scenario: A caller without read on the case is refused
+@e2e exclude covered by ContactMomentLeafProviderTest::testACallerWithoutReadOnTheCaseIsRefused (phpunit): create for an unreadable host answers 403 and TicketService::save is never called.
 
 - **GIVEN** a user who may not read the case
 - **WHEN** that user calls `create`
 - **THEN** the provider answers 403 and no ticket exists
-- @e2e exclude authorization guard; covered by PHPUnit on `ContactMomentLeafProvider::create()`
 
 ### Requirement: A panel renders the contact moments on the host (REQ-CMD-004)
 
@@ -584,20 +566,17 @@ declared dependency of this change. Its four existing requirements are unchanged
 - **GIVEN** a party carrying "agressie-registratie" and three contact moments
 - **WHEN** the panel renders
 - **THEN** the indicator appears above the moments
-- @e2e exclude covered by PHPUnit on the panel and the indicator resolution
 
 #### Scenario: An acknowledgement is recorded
 - **GIVEN** an indicator declaring `requiresAcknowledgement`
 - **WHEN** a handler confirms it
 - **THEN** the confirmation is stored with the handler and the time
-- @e2e exclude covered by PHPUnit on `PartyIndicatorService::acknowledge()`
 
 #### Scenario: A blocked party is said at the point of writing
 - **GIVEN** a party carrying an indicator asserting `blocksOutbound`
 - **WHEN** a handler starts an outbound contact moment from the panel
 - **THEN** the panel reports the block and names the indicator, and the append is
   refused
-- @e2e exclude covered by PHPUnit on the blocking answer
 
 ### Requirement: One reference is the primary one, and it is named (REQ-CMS-002)
 
@@ -608,18 +587,18 @@ The app MUST NOT answer that question by position in the set.
 **Feature tier**: V1
 
 #### Scenario: The primary survives a reorder
+@e2e exclude covered by ContactMomentFilingServiceTest::testThePrimarySurvivesAReorder (phpunit): primaryOf returns case-b both before and after the set is reordered.
 
 - **GIVEN** a contact moment on three cases with the second as primary
 - **WHEN** the set is reordered
 - **THEN** the primary is still the same case.
-- @e2e exclude a reorder is a write shape, not a surface; covered by PHPUnit on `ContactMomentFilingService::primaryOf()`
 
 #### Scenario: A primary outside the set is refused
+@e2e exclude covered by TicketServiceTest::testAPrimaryOutsideTheSetIsRefused (phpunit): a primaryCaseReference not in caseReferences is refused and nothing is saved.
 
 - **GIVEN** a contact moment on cases A and B
 - **WHEN** a write sets the primary to case C
 - **THEN** the write is refused.
-- @e2e exclude server validation; covered by PHPUnit on `TicketService::save()`
 
 ### Requirement: A case lists the contact moments it is a member of (REQ-CMS-003)
 
@@ -645,6 +624,7 @@ moment and MUST NOT alter the contact moment's content.
 **Feature tier**: V1
 
 #### Scenario: Filing a call onto a second case creates no second record
+@e2e exclude covered by ContactMomentFilingServiceTest::testFilingOntoASecondCaseCreatesNoSecondRecord (phpunit): filing cm-1 onto case-b writes one object, the same id, with the set case-a and case-b; ContactMomentFilingServiceTest::testTheActIsRecordedWithItsActorAndTime asserts the actor and time.
 
 - **GIVEN** a contact moment on case A
 - **WHEN** a handler files it onto case B
@@ -669,12 +649,12 @@ reported as a count rather than by title.
 - e2e: `tests/e2e/contact-moment-several-cases.spec.ts`
 
 #### Scenario: A case the reader may not see is counted, not named
+@e2e exclude covered by ContactMomentFilingServiceTest::testAnUnreadableCaseIsCountedNotNamed (phpunit): the marker lists case-b, counts one hidden case and never names case-secret.
 
 - **GIVEN** a contact moment on case A and on case B, which the reader may not see
 - **WHEN** the handler opens it from case A
 - **THEN** the surface says it is also on one other case
 - **AND** it does not render case B's title.
-- @e2e exclude a second reader is needed; covered by PHPUnit on `ContactMomentFilingService::sharedMarker()`
 
 ### Requirement: A contact moment cannot be left with no case (REQ-CMS-006)
 
@@ -685,6 +665,7 @@ remaining members.
 **Feature tier**: V1
 
 #### Scenario: The last reference cannot be removed
+@e2e exclude covered by ContactMomentFilingServiceTest::testTheLastReferenceCannotBeRemoved (phpunit): unfiling the only case answers 409 'at least one case' and saves nothing.
 
 - **GIVEN** a contact moment on one case
 - **WHEN** a handler tries to unfile it
@@ -693,18 +674,20 @@ remaining members.
 - e2e: `tests/e2e/contact-moment-several-cases.spec.ts`
 
 #### Scenario: Removing the primary requires naming the next one
+@e2e exclude covered by ContactMomentFilingServiceTest::testRemovingThePrimaryRequiresNamingTheNextOne (phpunit): unfiling the primary without a next primary is refused (409, nothing saved); naming case-b succeeds and makes it primary.
 
 - **GIVEN** a contact moment on cases A and B with A as primary
 - **WHEN** a handler unfiles A without naming a new primary
 - **THEN** the act is refused
 - **AND** the same call naming B as primary succeeds.
-- @e2e exclude two acts in one call; covered by PHPUnit on `ContactMomentFilingService::unfileFromCase()`
 
 ### Requirement: The contact moment duration runs as a clock
 
 The quick log on the client page MUST show the duration as a running clock that starts when the form opens. The agent MUST be able to stop, reset or type the time. Saving MUST stop the clock first and store the time it shows as an ISO 8601 duration.
 
 #### Scenario: The clock runs while the agent logs the contact
+
+@e2e exclude covered by contactLogQuickFormBoard.spec.js 'runs the duration as a clock from the start and stops it on save (PqContactMoment)' (vitest): the quick log mounts the library duration field as a timer that starts by itself, and stops it before the save runs.
 
 - GIVEN an agent opens the quick log on a client page
 - WHEN the form appears with no duration yet
@@ -725,11 +708,13 @@ When an inbound Contactmoment is created on the `telefoon` or `email` channel, t
 **Feature tier**: V1 (notification on inbound interaction)
 
 #### Scenario: Incoming call notifies the agent with an Open-client button
+@e2e exclude covered by OpenClientOnContactMomentTest::testTheRuleFiresOnACreatedTicketOfItsChannel (phpunit): the incomingCall (telefoon) rule fires on a created ticket of that channel as originApp pipelinq on nc-notification and web-push; ::testTheRuleNotifiesTheHandlerAndTheSalesGroup asserts the assignee field and the sales group as recipients and ::testTheRuleOpensTheRelatedClient the single primary 'Open client' / 'Klant openen' action resolved through the client relation.
 
 - **WHEN** a `contactmoment` object is created with `channel == "telefoon"` and a populated `client` relation and `agent` field
 - **THEN** the engine dispatches a notification to the `agent` user and the `sales` group on the `nc-notification` and `web-push` channels, carrying pipelinq's identity (`originApp: "pipelinq"`) and a single primary action labelled "Open client" / "Klant openen" whose `object-detail` target resolves to the related Client object server-side at dispatch
 
 #### Scenario: Incoming email notifies the agent with the same Open-client action
+@e2e exclude covered by OpenClientOnContactMomentTest::testTheRuleFiresOnACreatedTicketOfItsChannel (phpunit): the incomingEmail (email) rule fires on a created ticket of that channel as originApp pipelinq on nc-notification and web-push; ::testTheRuleNotifiesTheHandlerAndTheSalesGroup asserts the assignee field and the sales group as recipients and ::testTheRuleOpensTheRelatedClient the single primary 'Open client' / 'Klant openen' action resolved through the client relation.
 
 - **WHEN** a `contactmoment` object is created with `channel == "email"` and a populated `client` relation and `agent` field
 - **THEN** the engine dispatches the analogous `incomingEmail` notification to the `agent` and the `sales` group with the same "Open client" relation-resolved `object-detail` action
@@ -740,6 +725,7 @@ When an inbound Contactmoment is created on the `telefoon` or `email` channel, t
 - **THEN** the `field: agent` recipient resolves to nobody but the `groups: sales` fallback recipient still receives the notification, so the inbound interaction is not silently dropped
 
 #### Scenario: Contactmoment on a non-inbound channel does not fire
+@e2e exclude covered by OpenClientOnContactMomentTest::testTheRuleFiresOnACreatedTicketOfItsChannel (phpunit): each inbound rule's trigger filter is channel equals telefoon (call) or email, so another channel matches neither rule.
 
 - **WHEN** a `contactmoment` object is created with `channel` set to a value other than `telefoon` or `email` (e.g. `balie`, `chat`, `social`, `brief`)
 - **THEN** neither the `incomingCall` nor the `incomingEmail` rule matches and no notification is dispatched by these rules
@@ -750,6 +736,7 @@ When an inbound Contactmoment is created on the `telefoon` or `email` channel, t
 - **THEN** the `web-push` channel delivers the encrypted background notification and a click on the "Open client" action opens the resolved Client deeplink
 
 #### Scenario: Rule honours the contract action cap
+@e2e exclude covered by OpenClientOnContactMomentTest::testEveryInboundRuleHonoursTheActionCap (phpunit): incomingCall, incomingEmail and chatWaiting (rules of the ticket schema, which holds contact moments) each declare at most two actions with nl and en labels and an nl and en subject.
 
 - **WHEN** the `contactmoment` notification block is saved
 - **THEN** each rule declares at most 2 `actions` (the Web Notification API desktop limit enforced by the contract), with i18n nl/en labels on every action and an nl/en `subject`
@@ -760,11 +747,13 @@ The contact moment page SHALL show a ticket's ISO-8601 `duration` as a clock: `m
 an hour or longer. A duration that is not ISO-8601 SHALL show as stored.
 
 #### Scenario: A four-minute call
+@e2e exclude covered by isoDuration.spec.js 'prints minutes and seconds as a call timer' (vitest): isoDurationClock turns PT4M12S into 04:12.
 - **GIVEN** a contact moment with `duration` `PT4M12S`
 - **WHEN** the agent opens it
 - **THEN** the duration SHALL read `04:12`
 
 #### Scenario: A free-text duration
+@e2e exclude covered by isoDuration.spec.js 'leaves anything else as stored, and empty as empty' (vitest): isoDurationClock leaves '15 minutes' as stored.
 - **GIVEN** a contact moment with `duration` `15 minutes`
 - **THEN** the duration SHALL read `15 minutes`
 
@@ -778,4 +767,3 @@ The quick-log form SHALL offer the client's requests to pick from. A contact mom
 - THEN the contact moment is saved with that request as its parent
 - AND the request's timeline shows the call
 - AND the number of requests for Jansen stays the same
-- @e2e exclude unit test to add in task 31.1

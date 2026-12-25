@@ -17,8 +17,15 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const register = JSON.parse(readFileSync(resolve(__dirname, '../../lib/Settings/pipelinq_register.json'), 'utf8'))
-const calculation = register.components.schemas.lead.configuration['x-openregister-calculations'].winProbability
+const register = JSON.parse(
+	readFileSync(
+		resolve(__dirname, '../../lib/Settings/pipelinq_register.json'),
+		'utf8',
+	),
+)
+const calculation =
+	register.components.schemas.lead.configuration['x-openregister-calculations']
+		.winProbability
 
 const NOW = new Date('2026-11-17T12:00:00Z')
 const DAY = 24 * 60 * 60 * 1000
@@ -85,6 +92,12 @@ describe('the win probability bands', () => {
 		[120, 15],
 	])('a lead of 60%% untouched %i days reads %i', (days, expected) => {
 		expect(evaluate(calculation.expression, lead(60, days))).toBe(expected)
+	})
+
+	it('reads the spec examples: 60% after 3 days is 60, 60% after 45 days is 30, 80% after 90 days is 20', () => {
+		expect(evaluate(calculation.expression, lead(60, 3))).toBe(60)
+		expect(evaluate(calculation.expression, lead(60, 45))).toBe(30)
+		expect(evaluate(calculation.expression, lead(80, 90))).toBe(20)
 	})
 
 	it('keeps a zero probability at zero however old the lead is', () => {

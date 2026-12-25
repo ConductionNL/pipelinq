@@ -23,7 +23,9 @@ vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) =>
 		String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole),
 }))
-vi.mock('../../src/services/reportingCurrency.js', () => ({ reportingCurrency: () => 'EUR' }))
+vi.mock('../../src/services/reportingCurrency.js', () => ({
+	reportingCurrency: () => 'EUR',
+}))
 
 function stub(name, tag = 'div') {
 	return {
@@ -32,7 +34,11 @@ function stub(name, tag = 'div') {
 		props: ['name', 'description', 'type', 'disabled'],
 		emits: ['click'],
 		render() {
-			return h(tag, { 'data-stub': name, onClick: () => this.$emit('click') }, [this.$slots.default?.()])
+			return h(
+				tag,
+				{ 'data-stub': name, onClick: () => this.$emit('click') },
+				[this.$slots.default?.()],
+			)
 		},
 	}
 }
@@ -47,7 +53,8 @@ vi.mock('@nextcloud/vue', () => ({
 globalThis.t = (app, text, vars = {}) =>
 	String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
 
-const { default: ForecastSettings } = await import('../../src/components/admin/ForecastSettings.vue')
+const { default: ForecastSettings } =
+	await import('../../src/components/admin/ForecastSettings.vue')
 
 const URL = '/index.php/apps/pipelinq/api/settings/forecast'
 
@@ -59,7 +66,9 @@ const URL = '/index.php/apps/pipelinq/api/settings/forecast'
  */
 async function loaded(stored) {
 	axiosMock.get.mockResolvedValueOnce({ data: stored })
-	const wrapper = mount(ForecastSettings, { global: { mocks: { t: globalThis.t } } })
+	const wrapper = mount(ForecastSettings, {
+		global: { mocks: { t: globalThis.t } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -82,25 +91,37 @@ describe('loading', () => {
 		expect(wrapper.vm.form.commit_threshold).toBe(1000)
 		expect(wrapper.vm.form.reporting_currency).toBe('EUR')
 		expect(wrapper.vm.form.generation_hour).toBe(6)
-		expect(wrapper.vm.rateRows).toEqual([{ currency: 'GBP', rate: '1.15' }, { currency: 'USD', rate: '0.9' }])
-		expect(wrapper.vm.overrideRows).toEqual([{ currency: 'CHF', rate: '1.05', reason: 'contract' }])
+		expect(wrapper.vm.rateRows).toEqual([
+			{ currency: 'GBP', rate: '1.15' },
+			{ currency: 'USD', rate: '0.9' },
+		])
+		expect(wrapper.vm.overrideRows).toEqual([
+			{ currency: 'CHF', rate: '1.05', reason: 'contract' },
+		])
 		expect(wrapper.vm.message).toBe('')
 	})
 
 	it('says it could not load, and stops loading, when the request fails', async () => {
 		axiosMock.get.mockRejectedValueOnce(new Error('500'))
-		const wrapper = mount(ForecastSettings, { global: { mocks: { t: globalThis.t } } })
+		const wrapper = mount(ForecastSettings, {
+			global: { mocks: { t: globalThis.t } },
+		})
 		await flushPromises()
 
 		expect(wrapper.vm.loading).toBe(false)
-		expect([wrapper.vm.message, wrapper.vm.messageType]).toEqual(['Could not load the forecast configuration.', 'error'])
+		expect([wrapper.vm.message, wrapper.vm.messageType]).toEqual([
+			'Could not load the forecast configuration.',
+			'error',
+		])
 		expect(wrapper.vm.form.commit_threshold).toBe(50000)
 	})
 })
 
 describe('the rate source line', () => {
 	it('is empty for a currency the server has not resolved, and matches the code case-insensitively', async () => {
-		const wrapper = await loaded({ rate_sources: { USD: { source: 'same', currency: 'USD' } } })
+		const wrapper = await loaded({
+			rate_sources: { USD: { source: 'same', currency: 'USD' } },
+		})
 
 		expect(wrapper.vm.sourceLine('GBP')).toBe('')
 		expect(wrapper.vm.sourceLine('')).toBe('')
@@ -111,9 +132,17 @@ describe('the rate source line', () => {
 describe('saving', () => {
 	it('sends the form with the edited rates and fixed rates, without the rate sources, and confirms', async () => {
 		axiosMock.put.mockResolvedValueOnce({ data: {} })
-		const wrapper = await loaded({ commit_threshold: 1000, rate_sources: { USD: { source: 'same' } } })
-		wrapper.vm.rateRows = [{ currency: 'usd', rate: '0.9' }, { currency: '', rate: '' }]
-		wrapper.vm.overrideRows = [{ currency: 'chf', rate: '1.05', reason: ' contract ' }]
+		const wrapper = await loaded({
+			commit_threshold: 1000,
+			rate_sources: { USD: { source: 'same' } },
+		})
+		wrapper.vm.rateRows = [
+			{ currency: 'usd', rate: '0.9' },
+			{ currency: '', rate: '' },
+		]
+		wrapper.vm.overrideRows = [
+			{ currency: 'chf', rate: '1.05', reason: ' contract ' },
+		]
 
 		await wrapper.vm.save()
 
@@ -123,9 +152,15 @@ describe('saving', () => {
 		expect(body).not.toHaveProperty('rate_sources')
 		expect(body.commit_threshold).toBe(1000)
 		expect(body.exchange_rates).toEqual({ USD: 0.9 })
-		expect(body.rate_overrides).toEqual({ CHF: { rate: 1.05, reason: 'contract' } })
+		expect(body.rate_overrides).toEqual({
+			CHF: { rate: 1.05, reason: 'contract' },
+		})
 		expect(wrapper.vm.form.rate_sources).toEqual({ USD: { source: 'same' } })
-		expect([wrapper.vm.message, wrapper.vm.messageType, wrapper.vm.saving]).toEqual(['Forecast configuration saved.', 'success', false])
+		expect([
+			wrapper.vm.message,
+			wrapper.vm.messageType,
+			wrapper.vm.saving,
+		]).toEqual(['Forecast configuration saved.', 'success', false])
 	})
 
 	it('reports a failed save and stops saving', async () => {
@@ -134,16 +169,50 @@ describe('saving', () => {
 
 		await wrapper.vm.save()
 
-		expect([wrapper.vm.message, wrapper.vm.messageType, wrapper.vm.saving]).toEqual(['Could not save the forecast configuration.', 'error', false])
+		expect([
+			wrapper.vm.message,
+			wrapper.vm.messageType,
+			wrapper.vm.saving,
+		]).toEqual(['Could not save the forecast configuration.', 'error', false])
 	})
 
 	it.each([
-		['an exchange rate with a bad code', [{ currency: 'EURO', rate: '1' }], [], 'Use a three-letter currency code for every rate.'],
-		['an exchange rate that is not above zero', [{ currency: 'USD', rate: '0' }], [], 'Every rate must be a number above zero.'],
-		['a fixed rate with a bad code', [], [{ currency: 'X', rate: '1', reason: 'r' }], 'Use a three-letter currency code for every rate.'],
-		['a fixed rate that is not a number', [], [{ currency: 'USD', rate: 'abc', reason: 'r' }], 'Every rate must be a number above zero.'],
-		['a fixed rate without a reason', [], [{ currency: 'USD', rate: '1.1', reason: ' ' }], 'Give a reason for every fixed rate.'],
-		['a missing reason, even next to a bad exchange rate', [{ currency: 'US', rate: '1' }], [{ currency: 'USD', rate: '1.1', reason: '' }], 'Give a reason for every fixed rate.'],
+		[
+			'an exchange rate with a bad code',
+			[{ currency: 'EURO', rate: '1' }],
+			[],
+			'Use a three-letter currency code for every rate.',
+		],
+		[
+			'an exchange rate that is not above zero',
+			[{ currency: 'USD', rate: '0' }],
+			[],
+			'Every rate must be a number above zero.',
+		],
+		[
+			'a fixed rate with a bad code',
+			[],
+			[{ currency: 'X', rate: '1', reason: 'r' }],
+			'Use a three-letter currency code for every rate.',
+		],
+		[
+			'a fixed rate that is not a number',
+			[],
+			[{ currency: 'USD', rate: 'abc', reason: 'r' }],
+			'Every rate must be a number above zero.',
+		],
+		[
+			'a fixed rate without a reason',
+			[],
+			[{ currency: 'USD', rate: '1.1', reason: ' ' }],
+			'Give a reason for every fixed rate.',
+		],
+		[
+			'a missing reason, even next to a bad exchange rate',
+			[{ currency: 'US', rate: '1' }],
+			[{ currency: 'USD', rate: '1.1', reason: '' }],
+			'Give a reason for every fixed rate.',
+		],
 	])('refuses %s without sending', async (_case, rates, fixed, message) => {
 		const wrapper = await loaded({})
 		wrapper.vm.rateRows = rates
@@ -152,6 +221,10 @@ describe('saving', () => {
 		await wrapper.vm.save()
 
 		expect(axiosMock.put).not.toHaveBeenCalled()
-		expect([wrapper.vm.message, wrapper.vm.messageType, wrapper.vm.saving]).toEqual([message, 'error', false])
+		expect([
+			wrapper.vm.message,
+			wrapper.vm.messageType,
+			wrapper.vm.saving,
+		]).toEqual([message, 'error', false])
 	})
 })

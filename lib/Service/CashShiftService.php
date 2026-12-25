@@ -318,25 +318,10 @@ class CashShiftService implements CashShiftServiceInterface {
 	 * @spec openspec/specs/pos-cash-management/spec.md
 	 */
 	public function calculateDiff(array $shift, array $count): array {
-		$shiftId = (string)($shift['id'] ?? $shift['uuid'] ?? '');
-		$floatAmount = (float)($shift['floatAmount'] ?? 0);
-		$salesTotal = $this->sumConfirmedSales(
-			from: (string)($shift['floatAt'] ?? ''),
-			to: (string)($shift['closedAt'] ?? $count['countedAt'] ?? '')
-		);
-		$dropsTotal = $this->sumDrops(shiftId: $shiftId);
-
-		$expected = $this->money(value: ($floatAmount + $salesTotal - $dropsTotal));
-		$actual = $this->money(value: (float)($count['amount'] ?? 0));
-		$diff = $this->money(value: ($actual - $expected));
-
-		$tolerance = self::DEFAULT_TOLERANCE_PCT;
-		$diffPercentage = null;
-		$withinTolerance = false;
-		if ($expected !== 0.0) {
-			$diffPercentage = round((($diff / $expected) * 100), 2);
-			$withinTolerance = (abs($diffPercentage) <= $tolerance);
-		}
+		$shiftId  = (string)($shift['id'] ?? $shift['uuid'] ?? '');
+		$expected = $this->expectedAmount(shift: $shift, count: $count);
+		$actual   = $this->money(value: (float)($count['amount'] ?? 0));
+		$diff     = $this->money(value: ($actual - $expected));
 
 		$diffObject = [
 			'shift' => $shiftId,
@@ -344,17 +329,55 @@ class CashShiftService implements CashShiftServiceInterface {
 			'expectedAmount' => $expected,
 			'actualAmount' => $actual,
 			'diffAmount' => $diff,
-			'diffPercentage' => $diffPercentage,
-			'tolerancePercentage' => $tolerance,
-			'withinTolerance' => $withinTolerance,
-			'status' => 'pending',
 		];
+		$diffObject += self::toleranceOf(diff: $diff, expected: $expected);
+		$diffObject['status'] = 'pending';
 
 		$existing = $this->findPendingDiff(shiftId: $shiftId);
 		$existingId = (string)($existing['id'] ?? $existing['uuid'] ?? '');
 
 		return $this->saveObjectFor(schemaKey: 'cashDiff_schema', id: $existingId, object: $diffObject);
 	}//end calculateDiff()
+
+	/**
+	 * What the till should hold: the float plus the sales in the shift window, less the drops.
+	 *
+	 * @param array<string, mixed> $shift The shift object.
+	 * @param array<string, mixed> $count The recorded count object.
+	 *
+	 * @return float The expected amount.
+	 */
+	private function expectedAmount(array $shift, array $count): float {
+		$shiftId     = (string)($shift['id'] ?? $shift['uuid'] ?? '');
+		$salesTotal  = $this->sumConfirmedSales(
+			from: (string)($shift['floatAt'] ?? ''),
+			to: (string)($shift['closedAt'] ?? $count['countedAt'] ?? '')
+		);
+		$dropsTotal  = $this->sumDrops(shiftId: $shiftId);
+
+		return $this->money(value: ((float)($shift['floatAmount'] ?? 0) + $salesTotal - $dropsTotal));
+	}//end expectedAmount()
+
+	/**
+	 * The variance as a percentage of what was expected, and whether it is within tolerance.
+	 *
+	 * The percentage is null when nothing was expected (division-by-zero guard), and the variance is then outside tolerance.
+	 *
+	 * @param float $diff     The variance.
+	 * @param float $expected The expected amount.
+	 *
+	 * @return array{diffPercentage: float|null, tolerancePercentage: float, withinTolerance: bool} The tolerance fields.
+	 */
+	private static function toleranceOf(float $diff, float $expected): array {
+		$tolerance = self::DEFAULT_TOLERANCE_PCT;
+		$result    = ['diffPercentage' => null, 'tolerancePercentage' => $tolerance, 'withinTolerance' => false];
+		if ($expected !== 0.0) {
+			$result['diffPercentage'] = round((($diff / $expected) * 100), 2);
+			$result['withinTolerance'] = (abs($result['diffPercentage']) <= $tolerance);
+		}
+
+		return $result;
+	}//end toleranceOf()
 
 	/**
 	 * Approve a pending variance (POS manager only) and emit the CloudEvent.

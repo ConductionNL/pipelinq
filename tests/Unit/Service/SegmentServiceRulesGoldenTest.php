@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
+use OCA\Pipelinq\Service\Marketing\SegmentSettings;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\ICacheFactory;
@@ -140,9 +141,8 @@ class SegmentServiceRulesGoldenTest extends TestCase {
 
 		return new SegmentService(
 			$container,
-			$appConfig,
+			new SegmentSettings($appConfig, $this->createMock(ICacheFactory::class), $this->createMock(LoggerInterface::class)),
 			$this->createMock(SchemaMapService::class),
-			$this->createMock(ICacheFactory::class),
 			$this->createMock(LoggerInterface::class),
 			$signals
 		);
@@ -400,9 +400,8 @@ class SegmentServiceRulesGoldenTest extends TestCase {
 		$signals->method('schemaProperties')->willReturn([]);
 		$service = new SegmentService(
 			$container,
-			$this->createMock(IAppConfig::class),
+			new SegmentSettings($this->createMock(IAppConfig::class), $this->createMock(ICacheFactory::class), $this->createMock(LoggerInterface::class)),
 			$this->createMock(SchemaMapService::class),
-			$this->createMock(ICacheFactory::class),
 			$this->createMock(LoggerInterface::class),
 			$signals
 		);

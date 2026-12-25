@@ -15,7 +15,10 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const src = readFileSync(resolve(__dirname, '../../src/views/bookings/ResourceDetail.vue'), 'utf8')
+const src = readFileSync(
+	resolve(__dirname, '../../src/views/bookings/ResourceDetail.vue'),
+	'utf8',
+)
 /**
  * @param {string} selector A rule's selector, as written in the style block.
  * @return {string} The rule's body, '' when there is none.
@@ -27,7 +30,7 @@ function rule(selector) {
 
 describe('the resource overview', () => {
 	it('uses the folder strip, not a card panel', () => {
-		expect(src).toContain('<CnTabs :ariaLabel="t(\'pipelinq\', \'Resource\')">')
+		expect(src).toContain("<CnTabs :ariaLabel=\"t('pipelinq', 'Resource')\">")
 		expect(src).not.toMatch(/<CnTabs card/)
 	})
 
@@ -40,8 +43,12 @@ describe('the resource overview', () => {
 		// The library's table.css raises the frame; the board draws it flat.
 		expect(rule('.viewTableContainer')).toContain('box-shadow: none')
 		expect(rule('.viewTable')).toContain('font-size: 14px')
-		expect(rule('.viewTable th')).toContain('background-color: var(--color-main-background)')
+		expect(rule('.viewTable th')).toContain(
+			'background-color: var(--color-main-background)',
+		)
 		expect(rule('.viewTable th')).toContain('font-weight: 600')
-		expect(rule('.viewTable :is(th, td):first-child')).toContain('padding-inline-start: 18px')
+		expect(rule('.viewTable :is(th, td):first-child')).toContain(
+			'padding-inline-start: 18px',
+		)
 	})
 })

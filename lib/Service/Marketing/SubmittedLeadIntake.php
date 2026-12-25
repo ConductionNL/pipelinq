@@ -99,7 +99,10 @@ class SubmittedLeadIntake implements SubmittedLeadIntakeInterface {
 		}
 
 		$name = trim((string)($lead['submitterName'] ?? ''));
-		$patch = $this->contactPatch(lead: $lead, submitter: ['email' => $email, 'name' => $name]);
+		$patch = $this->contactPatch(
+			lead: $lead,
+			submitter: ['email' => $email, 'name' => $name, 'phone' => trim((string)($lead['submitterPhone'] ?? ''))]
+		);
 		$patch = array_merge($patch, $this->clientPatch(lead: $lead));
 
 		return array_merge($patch, $this->titleFor(lead: $lead, name: $name));
@@ -108,8 +111,8 @@ class SubmittedLeadIntake implements SubmittedLeadIntakeInterface {
 	/**
 	 * The contact a lead without one gets, matched or created from the submitter.
 	 *
-	 * @param array<string, mixed>               $lead      The lead as it is about to be stored.
-	 * @param array{email: string, name: string} $submitter The submitter's email, lower-cased, and name.
+	 * @param array<string, mixed>                              $lead      The lead as it is about to be stored.
+	 * @param array{email: string, name: string, phone: string} $submitter The submitter's email, lower-cased, name and phone.
 	 *
 	 * @return array<string, string> `contact`, or nothing.
 	 */
@@ -258,9 +261,9 @@ class SubmittedLeadIntake implements SubmittedLeadIntakeInterface {
 	 *
 	 * The submitter carries `email` (the submitted address, lowercased),
 	 * `submitted` (the address as submitted), `name` (may be empty) and
-	 * `source` (the lead's origin, recorded on a new contact).
+	 * `source` (the lead's origin, recorded on a new contact) and `phone` (kept on a new contact, may be empty).
 	 *
-	 * @param array{email: string, submitted: string, name: string, source: string} $submitter The submitter.
+	 * @param array{email: string, submitted: string, name: string, source: string, phone: string} $submitter The submitter.
 	 *
 	 * @return string The contact id, or an empty string when the write failed.
 	 */
@@ -271,15 +274,17 @@ class SubmittedLeadIntake implements SubmittedLeadIntakeInterface {
 			$name = $email;
 		}
 
-		return $this->parties()->contactId(
-			candidates: array_unique([$email, $submitter['submitted']]),
-			newContact: [
-				'name' => $name,
-				'email' => $email,
-				'source' => $submitter['source'],
-				'marketingConsent' => false,
-			]
-		);
+		$newContact = [
+			'name' => $name,
+			'email' => $email,
+			'source' => $submitter['source'],
+			'marketingConsent' => false,
+		];
+		if ($submitter['phone'] !== '') {
+			$newContact['phone'] = $submitter['phone'];
+		}
+
+		return $this->parties()->contactId(candidates: array_unique([$email, $submitter['submitted']]), newContact: $newContact);
 	}//end matchOrCreateContact()
 
 	/**

@@ -185,18 +185,29 @@ final class VariantCombinations {
 				continue;
 			}
 
-			$values = [];
-			foreach ((array)($attribute['values'] ?? []) as $value) {
-				if (is_scalar($value) === true && trim((string)$value) !== '') {
-					$values[mb_strtolower(trim((string)$value))] = true;
-				}
-			}
-
-			$allowed[mb_strtolower($name)] = [$name, $values];
+			$allowed[mb_strtolower($name)] = [$name, $this->allowedValues(values: ($attribute['values'] ?? []))];
 		}
 
 		return $allowed;
 	}//end allowed()
+
+	/**
+	 * An attribute's allowed values as a set of lower-case keys, blanks and non-scalars dropped.
+	 *
+	 * @param mixed $values The attribute's declared `values`.
+	 *
+	 * @return array<string, true> The allowed values.
+	 */
+	private function allowedValues(mixed $values): array {
+		$allowed = [];
+		foreach ((array)$values as $value) {
+			if (is_scalar($value) === true && trim((string)$value) !== '') {
+				$allowed[mb_strtolower(trim((string)$value))] = true;
+			}
+		}
+
+		return $allowed;
+	}//end allowedValues()
 
 	/**
 	 * How the refusal names a variant: its code, else its name, else its place.

@@ -16,6 +16,7 @@ lead's category, they are available, they have not paused lead assignment and
 they are under their 30-day cap. The lead SHALL record why it was assigned.
 
 #### Scenario: Three website leads are shared by two colleagues
+@e2e exclude covered by LeadRotationServiceTest::testThreeLeadsAreSharedInTurn (phpunit): anna, bram, anna in turn, each lead carrying its 'fewest leads in 30 days' reason; the LeadDetail display of that reason is the generic assignmentReason field.
 
 - GIVEN automatic assignment is on and Anna and Bram both have skill Solar and no leads this month
 - WHEN three Solar leads arrive through the website form
@@ -23,16 +24,19 @@ they are under their 30-day cap. The lead SHALL record why it was assigned.
 - AND each lead shows on LeadDetail why it went to that person
 
 #### Scenario: A capped colleague is passed over
+@e2e exclude covered by LeadRotationServiceTest::testACappedColleagueIsPassedOver (phpunit): anna at her 30-day cap is skipped and the lead goes to bram with the rotation reason; dropping the cap check fails it.
 
 - GIVEN Anna has reached her cap of 10 leads in 30 days and Bram has 4
 - WHEN a new Solar lead arrives
 - THEN it is assigned to Bram
+@e2e exclude covered by LeadRotationServiceTest::testACappedColleagueIsPassedOver (phpunit)
 
 #### Scenario: A lead made with an assignee is left alone
 
 - GIVEN a sales rep creates a lead and assigns it to themselves
 - WHEN the lead is saved
 - THEN its assignee is still that sales rep
+@e2e exclude covered by LeadRotationServiceTest::testALeadWithAnAssigneeIsLeftAlone (phpunit): the rotation answers null and asks the routing for nobody, so the rep stays
 
 ### Requirement: A colleague can pause their share (REQ-LRT-002)
 

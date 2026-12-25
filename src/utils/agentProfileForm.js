@@ -20,7 +20,12 @@ export function profileToSave(form) {
 	const profile = { ...form }
 	if ('leadCapPer30Days' in profile) {
 		const cap = Number(profile.leadCapPer30Days)
-		if (profile.leadCapPer30Days === '' || profile.leadCapPer30Days === null || !Number.isInteger(cap) || cap < 1) {
+		if (
+			profile.leadCapPer30Days === ''
+			|| profile.leadCapPer30Days === null
+			|| !Number.isInteger(cap)
+			|| cap < 1
+		) {
 			delete profile.leadCapPer30Days
 		} else {
 			profile.leadCapPer30Days = cap

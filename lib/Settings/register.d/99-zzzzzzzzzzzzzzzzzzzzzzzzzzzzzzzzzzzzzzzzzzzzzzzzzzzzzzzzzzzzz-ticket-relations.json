@@ -1,0 +1,34 @@
+{
+  "$comment": "client-request-relations (board conduction/PtTicket 'Hoort bij'): `environment` is the stackiq environment a ticket is about (cross-app reference like `contract`); `relations` is a client-safe list [{kind, title, detail}] written by TicketRelationsListener on every save, only objects of the ticket's own client, no uuids. Additive; relations is hidden from forms. Named to merge after every earlier ticket fragment so its version wins: ticket -> 1.25.0.",
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "version": "1.25.0",
+        "properties": {
+          "environment": {
+            "type": "string",
+            "title": "Environment",
+            "description": "The client's environment this ticket is about. References a stackiq environment object (ADR-066 cross-app reference); stackiq owns the environment.",
+            "format": "uuid",
+            "x-external-register": "stackiq"
+          },
+          "relations": {
+            "type": "array",
+            "title": "Belongs to",
+            "description": "What the ticket belongs to, for the client portal: {kind, title, detail}, only objects of the ticket's own client. Written by pipelinq on every save; holds no uuids.",
+            "visible": false,
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "title": "Kind", "description": "What the ticket belongs to: an environment or an agreement.", "enum": ["environment", "agreement"] },
+                "title": { "type": "string", "title": "Title", "description": "The name of the object the ticket belongs to." },
+                "detail": { "type": "string", "title": "Detail", "description": "A short extra line about that object, such as its status." }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -128,10 +128,7 @@ export default {
 				},
 				{
 					value: 'AVG art. 6 lid 1 sub e',
-					label: this.t(
-						'pipelinq',
-						'GDPR art. 6(1)(e) (public task)',
-					),
+					label: this.t('pipelinq', 'GDPR art. 6(1)(e) (public task)'),
 				},
 				{
 					value: 'Rechtmatig belang',

@@ -167,14 +167,108 @@ test('request list surfaces the priority column', async ({ page }) => {
 })
 
 // @e2e openspec/specs/request-management/spec.md#request-status-distribution-on-dashboard
-test('requests by status widget on dashboard', async ({ page }) => {
-	// The request-status distribution widget lives on the Operational overview
-	// dashboard (#/operational), not the landing Commercial overview — the IA
-	// restructure split the dashboards by audience.
-	await page.goto('/apps/pipelinq/operational')
-	await expect(
-		page.locator('#content-vue').getByText('Requests by Status').first(),
-	).toBeVisible({ timeout: 15000 })
+test('the requests by status widget counts a status per request and follows a status change', async ({
+	page,
+}) => {
+	// The widget lives on the Operational overview dashboard (#/operational).
+	// Its numbers are read before and after three requests are made, so the
+	// seeded demo requests do not matter: only the difference is asserted.
+	test.setTimeout(150_000)
+	const OR = '/index.php/apps/openregister/api/objects/pipelinq/ticket'
+	const stamp = `sd${Date.now().toString(36)}`
+	const call = async (
+		method: string,
+		path: string,
+		body?: unknown,
+	): Promise<{ status: number; id: string }> =>
+		await page.evaluate(
+			async ({ method, path, body }) => {
+				const res = await fetch(path, {
+					method,
+					headers: {
+						'Content-Type': 'application/json',
+						requesttoken: (window as any).OC?.requestToken || '',
+						'OCS-APIREQUEST': 'true',
+					},
+					body: body === undefined ? undefined : JSON.stringify(body),
+				})
+				let id = ''
+				try {
+					const json = await res.json()
+					id = String(json?.id || json?.['@self']?.id || '')
+				} catch {
+					/* no body */
+				}
+				return { status: res.status, id }
+			},
+			{ method, path, body },
+		)
+	const bar = (label: string) =>
+		page
+			.locator('#cn-widget-wrapper-content-requests-by-status')
+			.locator('[data-testid="cn-chart-widget-bar-row"]')
+			.filter({
+				has: page.locator('.cn-chart-widget__bar-label', {
+					hasText: new RegExp(`^\\s*${label}\\s*$`),
+				}),
+			})
+	/** The count the widget shows for one status label (0 when no bar). */
+	const shown = async (label: string): Promise<number> => {
+		await page.goto('/apps/pipelinq/operational')
+		await expect(
+			page.locator('#cn-widget-wrapper-content-requests-by-status'),
+		).toBeVisible({ timeout: 30000 })
+		await expect(
+			page.locator(
+				'#cn-widget-wrapper-content-requests-by-status [data-testid="cn-chart-widget-bar-list"]',
+			),
+		).toBeVisible({ timeout: 30000 })
+		// The list is drawn once its data has arrived: wait for a first bar.
+		await expect(
+			page
+				.locator('#cn-widget-wrapper-content-requests-by-status')
+				.locator('[data-testid="cn-chart-widget-bar-row"]')
+				.first(),
+		).toBeVisible({ timeout: 30000 })
+		if ((await bar(label).count()) === 0) {
+			return 0
+		}
+		const text = await bar(label)
+			.locator('.cn-chart-widget__bar-value')
+			.innerText()
+		return Number(text.trim())
+	}
+
+	await openApp(page)
+	const newBefore = await shown('New')
+	const progressBefore = await shown('In progress')
+
+	const ids: string[] = []
+	try {
+		for (const key of ['A', 'B', 'C']) {
+			const made = await call('POST', OR, {
+				title: `Verzoek ${stamp} ${key}`,
+				ticketType: 'request',
+			})
+			expect(made.status).toBeLessThan(300)
+			ids.push(made.id)
+		}
+		expect(await shown('New')).toBe(newBefore + 3)
+		expect(await shown('In progress')).toBe(progressBefore)
+
+		// One request moves on: the chart moves it from New to In progress.
+		const moved = await call('PATCH', `${OR}/${ids[0]}`, {
+			status: 'in_progress',
+		})
+		expect(moved.status).toBeLessThan(300)
+		expect(await shown('New')).toBe(newBefore + 2)
+		expect(await shown('In progress')).toBe(progressBefore + 1)
+	} finally {
+		await openApp(page)
+		for (const id of ids) {
+			await call('DELETE', `${OR}/${id}`)
+		}
+	}
 })
 
 // @e2e openspec/specs/request-management/spec.md#request-card-displays-key-information
@@ -258,34 +352,20 @@ test('the ticket list paginates and page 2 shows different rows', async ({
 })
 
 /*
- * Backend/API/service/V1 scenarios excluded:
+ * Backend/API/service/V1 scenarios excluded (the list and detail scenarios
+ * that a browser can drive live in request-list-filters.spec.ts and
+ * request-detail-lifecycle.spec.ts):
  * @e2e exclude create-a-request-linked-to-a-client — requires existing client seed data
- * @e2e exclude create-a-request-with-all-optional-fields — requires seed data
- * @e2e exclude update-request-fields — requires existing request record
- * @e2e exclude delete-a-request — requires existing request record
- * @e2e exclude delete-a-converted-request-is-blocked — backend referential integrity; covered by PHPUnit
- * @e2e exclude valid-transition-from-new-to-in_progress — backend state machine; covered by PHPUnit
- * @e2e exclude valid-transition-from-in_progress-to-completed — backend state machine; covered by PHPUnit
- * @e2e exclude valid-transition-from-in_progress-to-rejected — backend state machine; covered by PHPUnit
+ * @e2e exclude a-delete-through-the-api-is-refused — backend archival guard (SCHEMA_ARCHIVAL_IMMUTABLE); covered by OpenRegister's archival PHPUnit tests
  * @e2e exclude invalid-transition-new-to-converted — backend state machine; covered by PHPUnit
- * @e2e exclude invalid-transition-from-terminal-status — backend state machine; covered by PHPUnit
  * @e2e exclude quick-status-change-from-list-view — requires existing request data
- * @e2e exclude filter-by-status — requires test data
- * @e2e exclude filter-by-priority — requires test data
- * @e2e exclude filter-by-assignee — requires test data
- * @e2e exclude filter-by-channel — requires test data
- * @e2e exclude combine-multiple-filters — requires test data
- * @e2e exclude search-requests-by-keyword — requires test data
  * @e2e exclude sort-by-column — requires test data
  * @e2e exclude pagination — requires sufficient test data
- * @e2e exclude view-request-core-information — requires existing request record
  * @e2e exclude view-request-with-linked-client — requires linked data
  * @e2e exclude view-request-pipeline-position — requires pipeline with request
  * @e2e exclude navigate-from-detail-to-related-entities — requires existing data
  * @e2e exclude assign-a-request-to-a-user — requires Nextcloud users and data
  * @e2e exclude reassign-a-request — requires existing assignment
- * @e2e exclude unassign-a-request — requires existing assignment
- * @e2e exclude change-priority — requires existing request
  * @e2e exclude channel-dropdown-uses-admin-configured-values — requires admin-configured channels
  * @e2e exclude set-category-during-creation — requires category configuration
  * @e2e exclude filter-requests-by-category — requires categorized test data
@@ -322,9 +402,6 @@ test('the ticket list paginates and page 2 shows different rows', async ({
  * @e2e exclude average-handling-time-kpi — analytics; V1 feature
  * @e2e exclude assignment-workload-distribution — analytics; V1 feature
  * @e2e exclude prometheus-metrics-for-requests — covered by prometheus-metrics spec exclusion
- * @e2e exclude faceted-filter-counts — requires test data
- * @e2e exclude facet-selection-narrows-results-and-updates-counts — requires test data
- * @e2e exclude full-text-search-combined-with-facets — requires test data
  * @e2e exclude clear-all-filters — requires active filters
  * @e2e exclude field-mapping-during-conversion — Procest integration; covered by PHPUnit
  * @e2e exclude conversion-pre-check-dialog — requires Procest integration

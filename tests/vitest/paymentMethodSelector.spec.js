@@ -18,7 +18,10 @@ import { resolve } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
-const api = vi.hoisted(() => ({ listPaymentMethods: vi.fn(), listProviders: vi.fn() }))
+const api = vi.hoisted(() => ({
+	listPaymentMethods: vi.fn(),
+	listProviders: vi.fn(),
+}))
 
 vi.mock('../../src/services/posPaymentApi.js', () => api)
 vi.mock('@nextcloud/vue', () => ({
@@ -27,7 +30,10 @@ vi.mock('@nextcloud/vue', () => ({
 		props: ['modelValue', 'options', 'inputLabel', 'loading'],
 		emits: ['update:modelValue'],
 		render() {
-			return h('ul', this.options.map((o) => h('li', { 'data-value': o.value }, o.label)))
+			return h(
+				'ul',
+				this.options.map((o) => h('li', { 'data-value': o.value }, o.label)),
+			)
 		},
 	},
 }))
@@ -35,7 +41,9 @@ vi.mock('@nextcloud/vue', () => ({
 globalThis.t = (_app, text, vars = {}) =>
 	text.replace(/\{(\w+)\}/g, (_all, key) => vars[key] ?? `{${key}}`)
 
-const PaymentMethodSelector = (await import('../../src/components/pos/PaymentMethodSelector.vue')).default
+const PaymentMethodSelector = (
+	await import('../../src/components/pos/PaymentMethodSelector.vue')
+).default
 
 const methods = [
 	{ provider: 'mollie', providerLabel: 'Mollie', type: 'online', method: 'ideal' },
@@ -49,7 +57,10 @@ const methods = [
  * @return {Promise<object>} The wrapper, after the methods load.
  */
 async function mountSelector(props = {}) {
-	const wrapper = mount(PaymentMethodSelector, { props, global: { mocks: { t: globalThis.t } } })
+	const wrapper = mount(PaymentMethodSelector, {
+		props,
+		global: { mocks: { t: globalThis.t } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -66,27 +77,41 @@ describe('PaymentMethodSelector', () => {
 		expect(api.listPaymentMethods).toHaveBeenCalledTimes(1)
 		expect(api.listProviders).not.toHaveBeenCalled()
 		const labels = wrapper.findAll('li').map((li) => li.text())
-		expect(labels).toEqual(['Cash', 'Gift voucher', 'Mollie: iDEAL', 'CCV: Card'])
+		expect(labels).toEqual([
+			'Cash',
+			'Gift voucher',
+			'Mollie: iDEAL',
+			'CCV: Card',
+		])
 	})
 
 	it('offers Account only with a client', async () => {
 		api.listPaymentMethods.mockResolvedValue([])
 		const wrapper = await mountSelector({ clientSelected: true })
-		expect(wrapper.findAll('li').map((li) => li.attributes('data-value'))).toEqual(['cash', 'voucher', 'account'])
+		expect(
+			wrapper.findAll('li').map((li) => li.attributes('data-value')),
+		).toEqual(['cash', 'voucher', 'account'])
 	})
 
 	it('keeps the static tenders when the methods cannot be read', async () => {
 		api.listPaymentMethods.mockRejectedValue(new Error('offline'))
 		const wrapper = await mountSelector()
-		expect(wrapper.findAll('li').map((li) => li.text())).toEqual(['Cash', 'Gift voucher'])
+		expect(wrapper.findAll('li').map((li) => li.text())).toEqual([
+			'Cash',
+			'Gift voucher',
+		])
 	})
 
 	it('words the hint by provider type', async () => {
 		api.listPaymentMethods.mockResolvedValue(methods)
 		const online = await mountSelector({ modelValue: 'mollie:ideal' })
-		expect(online.find('[data-testid="payment-method-hint"]').text()).toBe('The customer is sent to Mollie to finish the payment.')
+		expect(online.find('[data-testid="payment-method-hint"]').text()).toBe(
+			'The customer is sent to Mollie to finish the payment.',
+		)
 		const terminal = await mountSelector({ modelValue: 'ccv:card' })
-		expect(terminal.find('[data-testid="payment-method-hint"]').text()).toBe('The customer pays at the CCV card terminal.')
+		expect(terminal.find('[data-testid="payment-method-hint"]').text()).toBe(
+			'The customer pays at the CCV card terminal.',
+		)
 		const cash = await mountSelector({ modelValue: 'cash' })
 		expect(cash.find('[data-testid="payment-method-hint"]').exists()).toBe(false)
 	})
@@ -94,12 +119,21 @@ describe('PaymentMethodSelector', () => {
 	it('emits the provider and the method of the choice', async () => {
 		api.listPaymentMethods.mockResolvedValue(methods)
 		const wrapper = await mountSelector()
-		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', 'mollie:ideal')
-		expect(wrapper.emitted('change')[0][0]).toEqual({ providerName: 'mollie', paymentMethod: 'ideal', combined: 'mollie:ideal' })
+		wrapper
+			.findComponent({ name: 'NcSelect' })
+			.vm.$emit('update:modelValue', 'mollie:ideal')
+		expect(wrapper.emitted('change')[0][0]).toEqual({
+			providerName: 'mollie',
+			paymentMethod: 'ideal',
+			combined: 'mollie:ideal',
+		})
 	})
 
 	it('has English source strings and no em-dash', () => {
-		const source = readFileSync(resolve(__dirname, '../../src/components/pos/PaymentMethodSelector.vue'), 'utf8')
+		const source = readFileSync(
+			resolve(__dirname, '../../src/components/pos/PaymentMethodSelector.vue'),
+			'utf8',
+		)
 		expect(source).not.toMatch(/Contant|Cadeaubon|Rekening/)
 		expect(source).not.toContain('—')
 		expect(source).not.toMatch(/'mollie'|'ccv'/)

@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Integration;
 
 use OCA\Pipelinq\Service\ArticleService;
+use OCA\Pipelinq\Service\Marketing\SegmentSettings;
 use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
@@ -284,10 +285,10 @@ class BlastWorkflowTest extends TestCase {
 		$signals = $this->createMock(SegmentSignalService::class);
 		$signals->method('isSignalField')->willReturn(false);
 		$signals->method('schemaProperties')->willReturn([]);
-		$segmentService = new SegmentService($this->container,
-			$this->appConfig,
+		$segmentService = new SegmentService(
+			$this->container,
+			new SegmentSettings($this->appConfig, $this->cacheFactory, $this->logger),
 			$this->schemaMapService,
-			$this->cacheFactory,
 			$this->logger,
 			$signals,
 		);

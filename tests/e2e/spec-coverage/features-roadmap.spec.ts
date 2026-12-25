@@ -22,7 +22,7 @@ import {
 
 // @e2e openspec/specs/notifications-activity/spec.md
 // @e2e openspec/specs/features-roadmap/spec.md#features-page-renders-controls
-test('Features & roadmap: navigates from sidebar and shows the features surface', async ({
+test('Features & roadmap (FeaturesRoadmapView): navigates from sidebar and shows the features surface', async ({
 	page,
 }) => {
 	const errs = trackPipelinqErrors(page)
@@ -67,12 +67,16 @@ test('Features & roadmap: Show roadmap reveals roadmap content', async ({
 	await navClick(page, 'Features & roadmap', /\/features-roadmap/)
 	await dismissSupportDialog(page)
 
-	const roadmap = page.locator('#content-vue').getByRole('tab', { name: 'Roadmap' })
+	const roadmap = page
+		.locator('#content-vue')
+		.getByRole('tab', { name: 'Roadmap' })
 	await roadmap.click()
 	await expect(roadmap).toHaveAttribute('aria-selected', 'true')
 	// After switching, the view should still be intact and not error.
 	await assertNoHardError(page)
-	await expect(page.locator('#content-vue').getByRole('tabpanel').first()).toBeVisible()
+	await expect(
+		page.locator('#content-vue').getByRole('tabpanel').first(),
+	).toBeVisible()
 })
 
 /*

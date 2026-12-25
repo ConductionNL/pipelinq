@@ -28,9 +28,12 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener;
 use OCA\Pipelinq\Service\BerichtenboxService;
 use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -92,8 +95,12 @@ class BerichtenboxZaakStatusListenerGuardsTest extends TestCase {
 
 		$this->listener = new BerichtenboxZaakStatusListener(
 			appConfig: $config,
-			berichtenbox: $this->berichtenbox,
-			ticketService: $this->tickets,
+			container: new FakeContainer(
+				services: [
+					BerichtenboxServiceInterface::class => $this->berichtenbox,
+					TicketServiceInterface::class => $this->tickets,
+				]
+			),
 			logger: $this->logger,
 		);
 	}//end setUp()

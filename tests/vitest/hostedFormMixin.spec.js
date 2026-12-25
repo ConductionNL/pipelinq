@@ -14,7 +14,9 @@ import mixin from '../../src/mixins/hostedFormMixin.js'
  * @param {string|undefined} title The form title.
  * @return {boolean} Whether the form counts as valid.
  */
-const valid = (errors, title) => !!mixin.computed.isValid.call({ errors, form: { title } })
+function valid(errors, title) {
+	return !!mixin.computed.isValid.call({ errors, form: { title } })
+}
 
 describe('hostedFormMixin', () => {
 	it('shows the built-in actions unless the host opts out', () => {
@@ -40,6 +42,9 @@ describe('hostedFormMixin', () => {
 		expect(mixin.watch.isValid.immediate).toBe(true)
 		mixin.watch.isValid.handler.call(vm, 'Lead')
 		mixin.watch.isValid.handler.call(vm, '')
-		expect(vm.$emit.mock.calls).toEqual([['update:valid', true], ['update:valid', false]])
+		expect(vm.$emit.mock.calls).toEqual([
+			['update:valid', true],
+			['update:valid', false],
+		])
 	})
 })

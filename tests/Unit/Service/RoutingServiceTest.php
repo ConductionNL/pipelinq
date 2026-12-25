@@ -66,6 +66,31 @@ class RoutingServiceTest extends TestCase {
 	}//end testALeadWithACategoryGetsAMatchingColleague()
 
 	/**
+	 * A deactivated skill is no longer used for routing, while the agent
+	 * profile keeps the skill in its list.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/skill-routing/spec.md
+	 */
+	public function testADeactivatedSkillIsNotUsedForRouting(): void {
+		$lead = self::storedAsDeclared(
+			payload: [
+				'title' => 'Parkeerbeheer voor gemeente Oss',
+				'client' => 'client-1',
+				'pipeline' => 'pipeline-1',
+				'status' => 'open',
+				'category' => 'vergunningen',
+			]
+		);
+
+		$result = $this->service(lead: $lead, skillActive: false)->getSuggestedAgents(entityType: 'lead', entityId: 'lead-1');
+
+		$this->assertSame(expected: [], actual: $result['suggestions']);
+		$this->assertTrue(condition: $result['noMatch']);
+	}//end testADeactivatedSkillIsNotUsedForRouting()
+
+	/**
 	 * A lead without a category still validates and answers noMatch.
 	 *
 	 * @return void
@@ -94,11 +119,12 @@ class RoutingServiceTest extends TestCase {
 	/**
 	 * Build the service over one stored lead, one skill and one agent.
 	 *
-	 * @param array<string, mixed> $lead The stored lead payload.
+	 * @param array<string, mixed> $lead        The stored lead payload.
+	 * @param bool                 $skillActive Whether the one skill is active; the store honours an isActive filter.
 	 *
 	 * @return RoutingService The service.
 	 */
-	private function service(array $lead): RoutingService {
+	private function service(array $lead, bool $skillActive=true): RoutingService {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
@@ -124,12 +150,17 @@ class RoutingServiceTest extends TestCase {
 		$objectService->method('count')->willReturn(0);
 		$objectService->method('findAll')->willReturnCallback(
 			static fn (array $config = []): array => match ($config['filters']['schema'] ?? '') {
-				'skill' => [
-					self::entity(
-						uuid: 'skill-1',
-						payload: ['title' => 'Vergunningen', 'categories' => ['vergunningen'], 'isActive' => true]
-					),
-				],
+				'skill' => array_values(
+					array: array_filter(
+						array: [
+							self::entity(
+								uuid: 'skill-1',
+								payload: ['title' => 'Vergunningen', 'categories' => ['vergunningen'], 'isActive' => $skillActive]
+							),
+						],
+						callback: static fn (): bool => (($config['filters']['isActive'] ?? null) !== true || $skillActive === true)
+					)
+				),
 				'agentProfile' => [
 					self::entity(
 						uuid: 'profile-1',

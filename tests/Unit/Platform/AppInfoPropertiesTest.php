@@ -124,15 +124,19 @@ class AppInfoPropertiesTest extends TestCase {
 		'PortalQuestionController::ask' => 'the portal assertion header (PortalAssertionVerifier)',
 		'PortalQuestionController::reply' => 'the portal assertion header (PortalAssertionVerifier)',
 		'PortalQuoteController::accept' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalOwnTicketController::resolve' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalOwnTicketController::approve' => 'the portal assertion header (PortalAssertionVerifier)',
 		'PortalMessageController::reply' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalMessageController::replyToRequest' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalMessageController::send' => 'the portal assertion header (PortalAssertionVerifier)',
 		'BerichtenboxWebhookController::readReceipt' => 'the Berichtenbox webhook signature (signedPayload)',
 		'BerichtenboxWebhookController::inboundReply' => 'the Berichtenbox webhook signature (signedPayload)',
 		'BrpController::mutationWebhook' => 'the BRP mutation feed\'s X-Signature header',
 		'EventCancelController::show' => 'the signed per-registration cancel token (EventEmailService)',
 		'EventCancelController::cancel' => 'the signed per-registration cancel token (EventEmailService)',
 		'OpenApiController::show' => 'none: serves the static OpenAPI document, no record data',
-		'MailAddInController::manifest' => 'none: serves the Outlook add-in manifest, which holds only this instance\'s public URLs',
-		'MailAddInController::taskpane' => 'none: serves the Outlook pane\'s page shell; its calls carry an app password (MailAddInController::caller)',
+		'MailAddInPageController::manifest' => 'none: serves the Outlook add-in manifest, which holds only this instance\'s public URLs',
+		'MailAddInPageController::taskpane' => 'none: serves the Outlook pane\'s page shell; its calls carry an app password (MailAddInCallerGate::caller)',
 	];
 
 	/**

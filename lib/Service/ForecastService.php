@@ -83,6 +83,23 @@ class ForecastService implements ForecastServiceInterface {
 	}//end computeRollUp()
 
 	/**
+	 * Apply the scope's latest commit and best-case overrides to presented figures.
+	 *
+	 * The figures keep `original_commit` / `original_best_case`; the override id and
+	 * reason are filled in only when an override exists.
+	 *
+	 * @param array<string, mixed> $figures The figures, with commit and best_case.
+	 * @param array{owner_id: string, period_id: string, level: string} $scope The owner, fiscal period and hierarchy level.
+	 *
+	 * @return array<string, mixed> The figures with the overrides applied.
+	 *
+	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-02
+	 */
+	public function applyOverrides(array $figures, array $scope): array {
+		return $this->withOverrides(rollUp: $figures, scope: $scope);
+	}//end applyOverrides()
+
+	/**
 	 * The override-applied roll-up of one owner, period and level.
 	 *
 	 * @param array{owner_id: string, period_id: string, level: string} $scope The owner, fiscal period and hierarchy level.
@@ -190,13 +207,25 @@ class ForecastService implements ForecastServiceInterface {
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-007-01, REQ-FRC-007-02
 	 */
 	public function computeAccuracyScore(?float $weekOneCommit, ?float $actualClosedWon, bool $periodClosed): ?float {
-		if ($periodClosed === false || $weekOneCommit === null || $actualClosedWon === null || $actualClosedWon === 0.0) {
+		if ($periodClosed === false || $this->isScorable(weekOneCommit: $weekOneCommit, actualClosedWon: $actualClosedWon) === false) {
 			return null;
 		}
 
 		$score = 1.0 - (abs($weekOneCommit - $actualClosedWon) / $actualClosedWon);
 		return round($score, 4);
 	}//end computeAccuracyScore()
+
+	/**
+	 * Whether both inputs exist and the actual total is non-zero.
+	 *
+	 * @param float|null $weekOneCommit   The week-1 commit snapshot.
+	 * @param float|null $actualClosedWon The actual closed_won total.
+	 *
+	 * @return bool True when an accuracy score can be computed.
+	 */
+	private function isScorable(?float $weekOneCommit, ?float $actualClosedWon): bool {
+		return ($weekOneCommit !== null && $actualClosedWon !== null && $actualClosedWon !== 0.0);
+	}//end isScorable()
 
 	/**
 	 * Average a set of accuracy scores (e.g. team = average of rep accuracies).

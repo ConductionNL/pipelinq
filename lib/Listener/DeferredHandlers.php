@@ -48,6 +48,8 @@ final class DeferredHandlers {
 		SlaObjectCreatedListener::HANDLER_KEY => SlaObjectCreatedListener::class,
 		SlaObjectUpdatedListener::HANDLER_KEY => SlaObjectUpdatedListener::class,
 		SurveyDispatchListener::HANDLER_KEY => SurveyDispatchListener::class,
+		TicketFirstResponseListener::HANDLER_KEY => TicketFirstResponseListener::class,
+		TicketSatisfactionListener::HANDLER_KEY => TicketSatisfactionListener::class,
 	];
 
 }//end class

@@ -240,19 +240,7 @@ class WebChatStore {
 			return null;
 		}
 
-		try {
-			$found = $this->objects()->find(
-				id: $id,
-				options: new ObjectFindOptions(register: $this->register(), schema: $schema),
-				_rbac: $rbac,
-				_multitenancy: $rbac
-			);
-		} catch (RuntimeException $e) {
-			throw $e;
-		} catch (Throwable) {
-			return null;
-		}
-
+		$found = $this->findObject(id: $id, schema: $schema, rbac: $rbac);
 		if ($found === null) {
 			return null;
 		}
@@ -264,6 +252,32 @@ class WebChatStore {
 
 		return $row;
 	}//end one()
+
+	/**
+	 * The object OpenRegister finds for an id; null when it is absent or the read fails.
+	 *
+	 * @param string $id     The id.
+	 * @param string $schema The schema slug.
+	 * @param bool   $rbac   Whether OpenRegister's checks apply.
+	 *
+	 * @return mixed
+	 *
+	 * @throws RuntimeException When OpenRegister is absent.
+	 */
+	private function findObject(string $id, string $schema, bool $rbac): mixed {
+		try {
+			return $this->objects()->find(
+				id: $id,
+				options: new ObjectFindOptions(register: $this->register(), schema: $schema),
+				_rbac: $rbac,
+				_multitenancy: $rbac
+			);
+		} catch (RuntimeException $e) {
+			throw $e;
+		} catch (Throwable) {
+			return null;
+		}
+	}//end findObject()
 
 	/**
 	 * The rows of a schema that match the filters, read past RBAC.
@@ -278,8 +292,31 @@ class WebChatStore {
 	 * @throws RuntimeException When OpenRegister is absent or the read fails.
 	 */
 	private function rows(string $schema, array $filters, array $sort, int $limit): array {
+		$found = $this->findRows(schema: $schema, filters: $filters, sort: $sort, limit: $limit);
+
+		$rows = [];
+		foreach ($found as $object) {
+			$rows[] = $this->toArray(value: $object);
+		}
+
+		return $rows;
+	}//end rows()
+
+	/**
+	 * Read the raw objects of a schema from OpenRegister.
+	 *
+	 * @param string               $schema  The schema slug.
+	 * @param array<string, mixed> $filters The filters.
+	 * @param array<string, mixed> $sort    The sort.
+	 * @param int                  $limit   The maximum number of rows.
+	 *
+	 * @return iterable<mixed> The objects.
+	 *
+	 * @throws RuntimeException When OpenRegister is absent or the read fails.
+	 */
+	private function findRows(string $schema, array $filters, array $sort, int $limit): iterable {
 		try {
-			$found = $this->objects()->findAll(
+			return $this->objects()->findAll(
 				config: ['filters' => array_merge(['register' => $this->register(), 'schema' => $schema], $filters), 'sort' => $sort, 'limit' => $limit],
 				_rbac: false,
 				_multitenancy: false
@@ -289,14 +326,7 @@ class WebChatStore {
 		} catch (Throwable $e) {
 			throw new RuntimeException('The web chat rows could not be read: ' . $e->getMessage(), 0, $e);
 		}
-
-		$rows = [];
-		foreach ($found as $object) {
-			$rows[] = $this->toArray(value: $object);
-		}
-
-		return $rows;
-	}//end rows()
+	}//end findRows()
 
 	/**
 	 * Write one row.
@@ -310,16 +340,7 @@ class WebChatStore {
 	 * @throws RuntimeException When OpenRegister is absent or refuses the write.
 	 */
 	private function save(array $object, string $schema, ?string $id): array {
-		try {
-			$saved = $this->objects()->saveObject(
-				object: $object,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: $schema), uuid: $id)
-			);
-		} catch (RuntimeException $e) {
-			throw $e;
-		} catch (Throwable $e) {
-			throw new RuntimeException('The web chat row could not be written: ' . $e->getMessage(), 0, $e);
-		}
+		$saved = $this->writeRow(object: $object, schema: $schema, id: $id);
 
 		$row = $this->toArray(value: $saved);
 		if ($this->idOf(row: $row) === '' && $id !== null) {
@@ -328,6 +349,30 @@ class WebChatStore {
 
 		return $row;
 	}//end save()
+
+	/**
+	 * Hand one row to OpenRegister.
+	 *
+	 * @param array<string, mixed> $object The row.
+	 * @param string               $schema The schema slug.
+	 * @param string|null          $id     Its id, null for a new one.
+	 *
+	 * @return mixed What OpenRegister returns.
+	 *
+	 * @throws RuntimeException When OpenRegister is absent or refuses the write.
+	 */
+	private function writeRow(array $object, string $schema, ?string $id): mixed {
+		try {
+			return $this->objects()->saveObject(
+				object: $object,
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: $schema), uuid: $id)
+			);
+		} catch (RuntimeException $e) {
+			throw $e;
+		} catch (Throwable $e) {
+			throw new RuntimeException('The web chat row could not be written: ' . $e->getMessage(), 0, $e);
+		}
+	}//end writeRow()
 
 	/**
 	 * OpenRegister's object service.

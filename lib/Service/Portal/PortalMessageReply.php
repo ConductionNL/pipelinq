@@ -117,38 +117,175 @@ class PortalMessageReply {
 			return ['status' => 'not_found'];
 		}
 
-		$text = trim($text);
+		return $this->sendChecked(message: $message, answer: new PortalAnswer(target: $messageId, text: $text, uploads: $uploads));
+	}//end reply()
+
+	/**
+	 * A client's answer, with files, on one of its organisation's own requests
+	 * (board commonground/PtTickets "Bestand toevoegen"): an inbound portal
+	 * interaction under the request, so it joins the request's conversation.
+	 *
+	 * The request must be a `request` ticket of the caller's client; anything
+	 * else reads as not found, so a foreign id reveals nothing. A closed
+	 * request still takes the answer: reopening is the handler's call.
+	 *
+	 * @param string       $clientRef The client reference signed into the assertion.
+	 * @param PortalAnswer $answer    The request answered (`target`), the text and the uploads.
+	 *
+	 * @return array{status: string, id?: string, attachmentCount?: int}
+	 *         `sent`, `not_found` (not the client's request), `incomplete` or `too_many_files`.
+	 *
+	 * @throws PortalException When a file is refused or cannot be stored.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
+	 */
+	public function replyToRequest(string $clientRef, PortalAnswer $answer): array {
+		$request = $this->ownRequest(clientRef: $clientRef, requestId: $answer->target);
+		if ($request === null) {
+			return ['status' => 'not_found'];
+		}
+
+		// The request opens its own conversation, whatever it hangs under.
+		$request['parentTicket'] = '';
+		return $this->sendChecked(message: $request, answer: $answer);
+	}//end replyToRequest()
+
+	/**
+	 * Refuse an empty or too long answer and one with too many files, else
+	 * check the files and send the answer under `$message`.
+	 *
+	 * @param array<string, mixed> $message The ticket answered.
+	 * @param PortalAnswer         $answer  The answer as posted.
+	 *
+	 * @return array{status: string, id?: string, attachmentCount?: int}
+	 *
+	 * @throws PortalException When a file is refused or cannot be stored.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
+	 */
+	private function sendChecked(array $message, PortalAnswer $answer): array {
+		$text    = trim($answer->text);
+		$refusal = self::refusal(text: $text, uploads: $answer->uploads);
+		if ($refusal !== null) {
+			return ['status' => $refusal];
+		}
+
+		$files = array_values(array_map(fn (array $upload) => $this->attachments->checkedFile(upload: $upload), $answer->uploads));
+		return $this->send(message: $message, reply: ['messageId' => $answer->target, 'text' => $text, 'files' => $files]);
+	}//end sendChecked()
+
+	/**
+	 * The caller's own request ticket, or null.
+	 *
+	 * @param string $clientRef The caller's client reference.
+	 * @param string $requestId The request id.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
+	 */
+	private function ownRequest(string $clientRef, string $requestId): ?array {
+		if ($clientRef === '' || $requestId === '') {
+			return null;
+		}
+
+		$request = $this->reader->find(self::SCHEMA, $requestId);
+		if ($this->isClientRequest(ticket: $request, clientRef: $clientRef) === false) {
+			return null;
+		}
+
+		return $request;
+	}//end ownRequest()
+
+	/**
+	 * Whether a ticket is a request of this client.
+	 *
+	 * @param array<string, mixed>|null $ticket    The ticket, if found.
+	 * @param string                    $clientRef The caller's client reference.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
+	 */
+	private function isClientRequest(?array $ticket, string $clientRef): bool {
+		return $ticket !== null
+			&& ($ticket['ticketType'] ?? null) === 'request'
+			&& $this->stringOf(value: ($ticket['client'] ?? null)) === $clientRef;
+	}//end isClientRequest()
+
+	/**
+	 * Save the reply in the message's organisation and store its checked files on it.
+	 *
+	 * @param array<string, mixed>                                         $message The message replied to.
+	 * @param array{messageId: string, text: string, files: array<int, mixed>} $reply   The reply and its checked files.
+	 *
+	 * @return array{status: string, id: string, attachmentCount: int}
+	 */
+	private function send(array $message, array $reply): array {
+		$body = $this->replyTo(message: $message, messageId: $reply['messageId'], text: $reply['text']);
+		return $this->saveWithFiles(draft: ['body' => $body, 'organisation' => $this->organisationOf(message: $message)], files: $reply['files']);
+	}//end send()
+
+	/**
+	 * Save a portal message in an organisation and store its checked files on it.
+	 * Shared with PortalMessageStart, which writes a message that opens a conversation.
+	 *
+	 * @param array{body: array<string, mixed>, organisation: string|null} $draft The message to save and its organisation.
+	 * @param array<int, array{0: string, 1: string}>                       $files The checked names and contents.
+	 *
+	 * @return array{status: string, id: string, attachmentCount: int}
+	 *
+	 * @throws PortalException When a file cannot be stored.
+	 *
+	 * @spec openspec/changes/portal-message-start/tasks.md#task-1
+	 */
+	public function saveWithFiles(array $draft, array $files): array {
+		$saved = $this->reader->save(self::SCHEMA, $draft['body'], null, $draft['organisation']);
+		$id    = $this->idOf(object: $saved);
+		if ($files !== [] && $id !== '') {
+			$this->storeFiles(reply: $saved, replyId: $id, files: $files);
+		}
+
+		return ['status' => 'sent', 'id' => $id, 'attachmentCount' => count($files)];
+	}//end saveWithFiles()
+
+	/**
+	 * Why a reply cannot be sent: no text or too long, or too many files; null when it can.
+	 *
+	 * @param string                           $text    The trimmed reply.
+	 * @param array<int, array<string, mixed>> $uploads PHP's upload descriptors.
+	 *
+	 * @return string|null `incomplete`, `too_many_files` or null.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 */
+	public static function refusal(string $text, array $uploads): string|null {
 		if ($text === '' || mb_strlen($text) > self::MAX_TEXT) {
-			return ['status' => 'incomplete'];
+			return 'incomplete';
 		}
 
 		if (count($uploads) > PortalMessages::REPLY_MAX_FILES) {
-			return ['status' => 'too_many_files'];
+			return 'too_many_files';
 		}
 
-		$files = [];
-		foreach ($uploads as $upload) {
-			$files[] = $this->attachments->checkedFile(upload: $upload);
-		}
+		return null;
+	}//end refusal()
 
+	/**
+	 * The organisation the message belongs to, so the reply lands there too; null without one.
+	 *
+	 * @param array<string, mixed> $message The message.
+	 *
+	 * @return string|null The organisation.
+	 */
+	private function organisationOf(array $message): string|null {
 		$organisation = $this->stringOf(value: ($message['@self']['organisation'] ?? null));
 		if ($organisation === '') {
-			$organisation = null;
+			return null;
 		}
 
-		$saved   = $this->reader->save(
-			self::SCHEMA,
-			$this->replyTo(message: $message, messageId: $messageId, text: $text),
-			null,
-			$organisation
-		);
-		$replyId = $this->idOf(object: $saved);
-		if ($files !== [] && $replyId !== '') {
-			$this->storeFiles(reply: $saved, replyId: $replyId, files: $files);
-		}
-
-		return ['status' => 'sent', 'id' => $replyId, 'attachmentCount' => count($files)];
-	}//end reply()
+		return $organisation;
+	}//end organisationOf()
 
 	/**
 	 * The message, when it is a portal interaction on the client.

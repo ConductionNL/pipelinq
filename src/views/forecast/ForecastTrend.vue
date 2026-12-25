@@ -30,12 +30,16 @@
 							v-for="bar in bars"
 							:key="bar.date"
 							class="forecast-trend__bar">
-							<span class="forecast-trend__bar-value">{{ bar.short }}</span>
+							<span class="forecast-trend__bar-value">{{
+								bar.short
+							}}</span>
 							<span
 								class="forecast-trend__bar-fill"
 								:style="{ height: bar.percent + '%' }"
 								:title="bar.full" />
-							<span class="forecast-trend__bar-week">{{ bar.week }}</span>
+							<span class="forecast-trend__bar-week">{{
+								bar.week
+							}}</span>
 						</li>
 					</ol>
 				</template>
@@ -63,8 +67,14 @@
 						filterable
 						localHeaders>
 						<template #column-direction="{ row }">
-							<span class="forecast-trend__move" :class="'forecast-trend__move--' + row.direction">
-								{{ row.direction === 'into' ? t('pipelinq', 'Moved into commit') : t('pipelinq', 'Moved out of commit') }}
+							<span
+								class="forecast-trend__move"
+								:class="'forecast-trend__move--' + row.direction">
+								{{
+									row.direction === 'into'
+										? t('pipelinq', 'Moved into commit')
+										: t('pipelinq', 'Moved out of commit')
+								}}
 							</span>
 						</template>
 						<template #column-amount="{ row }">
@@ -87,7 +97,12 @@
 						rowTitle="title"
 						localHeaders />
 					<p v-else class="forecast-trend__none">
-						{{ t('pipelinq', 'No commit or best-case deal slipped out of this quarter.') }}
+						{{
+							t(
+								'pipelinq',
+								'No commit or best-case deal slipped out of this quarter.',
+							)
+						}}
 					</p>
 				</CnDetailCard>
 				<CnDetailCard
@@ -110,7 +125,9 @@
 							{{ formatMoney(row.actual) }}
 						</template>
 						<template #column-score="{ row }">
-							<span :class="'accuracy--' + bandFor(row.score)">{{ Math.round(row.score * 100) }}%</span>
+							<span :class="'accuracy--' + bandFor(row.score)"
+								>{{ Math.round(row.score * 100) }}%</span
+							>
 						</template>
 					</CnDataTable>
 					<NcEmptyContent
@@ -133,13 +150,26 @@ import { CnDataTable, CnDetailCard } from '@conduction/nextcloud-vue'
 import { NcEmptyContent, NcLoadingIcon, NcTextField } from '@nextcloud/vue'
 import { formatEur } from '../../services/commercialFormat.js'
 import { fetchSnapshots } from '../../services/forecastApi.js'
-import { accuracyBand, accuracyRows, commitMovements, isoWeekOf, previousPeriodId, sumSnapshotsByDate } from '../../services/forecastMath.js'
+import {
+	accuracyBand,
+	accuracyRows,
+	commitMovements,
+	isoWeekOf,
+	previousPeriodId,
+	sumSnapshotsByDate,
+} from '../../services/forecastMath.js'
 import { fetchSlippedDeals } from '../../services/forecastSlips.js'
 import { fetchUserDisplayName } from '../../services/userDisplayName.js'
 
 export default {
 	name: 'ForecastTrend',
-	components: { CnDataTable, CnDetailCard, NcEmptyContent, NcLoadingIcon, NcTextField },
+	components: {
+		CnDataTable,
+		CnDetailCard,
+		NcEmptyContent,
+		NcLoadingIcon,
+		NcTextField,
+	},
 
 	props: {
 		/** Drawn inside the forecast page: no own heading, no owner field. */
@@ -176,9 +206,18 @@ export default {
 					label: this.t('pipelinq', 'Movement'),
 					sortable: true,
 					enum: ['into', 'out'],
-					enumLabels: { into: this.t('pipelinq', 'Moved into commit'), out: this.t('pipelinq', 'Moved out of commit') },
+					enumLabels: {
+						into: this.t('pipelinq', 'Moved into commit'),
+						out: this.t('pipelinq', 'Moved out of commit'),
+					},
 				},
-				{ key: 'amount', label: this.t('pipelinq', 'Value'), type: 'number', sortable: true, class: 'forecast-trend__num' },
+				{
+					key: 'amount',
+					label: this.t('pipelinq', 'Value'),
+					type: 'number',
+					sortable: true,
+					class: 'forecast-trend__num',
+				},
 			]
 		},
 
@@ -198,8 +237,16 @@ export default {
 		slipColumns() {
 			return [
 				{ key: 'title', label: this.t('pipelinq', 'Deal'), sortable: true },
-				{ key: 'slippedFrom', label: this.t('pipelinq', 'Slipped from'), sortable: true },
-				{ key: 'closeDate', label: this.t('pipelinq', 'Expected close'), sortable: true },
+				{
+					key: 'slippedFrom',
+					label: this.t('pipelinq', 'Slipped from'),
+					sortable: true,
+				},
+				{
+					key: 'closeDate',
+					label: this.t('pipelinq', 'Expected close'),
+					sortable: true,
+				},
 				{ key: 'reason', label: this.t('pipelinq', 'Slip reason') },
 			]
 		},
@@ -223,9 +270,27 @@ export default {
 		accuracyColumns() {
 			return [
 				{ key: 'name', label: this.t('pipelinq', 'Seller'), sortable: true },
-				{ key: 'weekOneCommit', label: this.t('pipelinq', 'Commit week 1'), type: 'number', sortable: true, class: 'forecast-trend__num' },
-				{ key: 'actual', label: this.t('pipelinq', 'Actually won'), type: 'number', sortable: true, class: 'forecast-trend__num' },
-				{ key: 'score', label: this.t('pipelinq', 'Accuracy'), type: 'number', sortable: true, class: 'forecast-trend__num' },
+				{
+					key: 'weekOneCommit',
+					label: this.t('pipelinq', 'Commit week 1'),
+					type: 'number',
+					sortable: true,
+					class: 'forecast-trend__num',
+				},
+				{
+					key: 'actual',
+					label: this.t('pipelinq', 'Actually won'),
+					type: 'number',
+					sortable: true,
+					class: 'forecast-trend__num',
+				},
+				{
+					key: 'score',
+					label: this.t('pipelinq', 'Accuracy'),
+					type: 'number',
+					sortable: true,
+					class: 'forecast-trend__num',
+				},
 			]
 		},
 
@@ -259,7 +324,9 @@ export default {
 		 * @spec openspec/specs/commercial-dashboard/spec.md
 		 */
 		bars() {
-			const totals = this.series.map((point) => Number(point.closed_won || 0) + Number(point.commit || 0))
+			const totals = this.series.map(
+				(point) => Number(point.closed_won || 0) + Number(point.commit || 0),
+			)
 			const top = Math.max(1, ...totals)
 			return this.series.map((point, index) => ({
 				date: point.date,
@@ -272,7 +339,11 @@ export default {
 
 		accuracySubtitle() {
 			const match = /^Q([1-4])-\d{4}$/.exec(previousPeriodId(this.periodId))
-			return match ? this.t('pipelinq', 'Quarter {quarter}, closed', { quarter: match[1] }) : ''
+			return match
+				? this.t('pipelinq', 'Quarter {quarter}, closed', {
+						quarter: match[1],
+					})
+				: ''
 		},
 
 		periodId() {
@@ -280,7 +351,6 @@ export default {
 			const quarter = Math.floor(now.getMonth() / 3) + 1
 			return 'Q' + quarter + '-' + now.getFullYear()
 		},
-
 	},
 
 	watch: {
@@ -347,7 +417,10 @@ export default {
 		 * @spec openspec/changes/forecast-slip-reason/specs/forecast-roll-up-and-categories/spec.md#scenario-the-manager-reads-why-a-deal-slipped-req-frc-012-05
 		 */
 		async loadSlips() {
-			this.slipRows = await fetchSlippedDeals({ periodId: this.periodId, ownerId: this.embedded ? null : this.ownerId })
+			this.slipRows = await fetchSlippedDeals({
+				periodId: this.periodId,
+				ownerId: this.embedded ? null : this.ownerId,
+			})
 		},
 
 		/**
@@ -359,8 +432,15 @@ export default {
 		 */
 		async loadMovements(snapshots) {
 			const moves = commitMovements(snapshots)
-			const names = await Promise.all(moves.map((move) => fetchUserDisplayName(move.owner_id).catch(() => move.owner_id)))
-			this.movements = moves.map((move, index) => ({ ...move, name: names[index] }))
+			const names = await Promise.all(
+				moves.map((move) =>
+					fetchUserDisplayName(move.owner_id).catch(() => move.owner_id),
+				),
+			)
+			this.movements = moves.map((move, index) => ({
+				...move,
+				name: names[index],
+			}))
 		},
 
 		/**
@@ -385,14 +465,19 @@ export default {
 					limit: 200,
 				})
 				const rows = accuracyRows(data.snapshots || [])
-				const names = await Promise.all(rows.map((row) => fetchUserDisplayName(row.owner_id).catch(() => row.owner_id)))
-				this.accuracyRows = rows.map((row, index) => ({ ...row, name: names[index] }))
+				const names = await Promise.all(
+					rows.map((row) =>
+						fetchUserDisplayName(row.owner_id).catch(() => row.owner_id),
+					),
+				)
+				this.accuracyRows = rows.map((row, index) => ({
+					...row,
+					name: names[index],
+				}))
 			} catch {
 				this.accuracyRows = []
 			}
 		},
-
-
 
 		bandFor(score) {
 			return accuracyBand(score)

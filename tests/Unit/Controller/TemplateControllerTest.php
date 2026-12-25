@@ -364,6 +364,31 @@ class TemplateControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['valid' => true, 'error' => null], $response->getData());
 	}//end testValidateAcceptsACompliantTemplate()
+
+	/**
+	 * A requested channel overrides the template's own: the address-less email template passes as SMS.
+	 *
+	 * @spec openspec/specs/marketing-api/spec.md#scenario-a-stored-template-can-be-validated-without-saving
+	 *
+	 * @return void
+	 */
+	public function testValidateUsesTheRequestedChannelOverTheTemplatesOwn(): void {
+		$this->objects = new TemplateStoreDouble();
+		$this->objects->store['tpl-1'] = [
+			'uuid' => 'tpl-1',
+			'name' => 'Renewal reminder',
+			'channel' => 'email',
+			'bodyHtml' => self::BODY,
+			'footerOverride' => '',
+		];
+
+		$asSms = $this->controller(['channel' => 'sms'])->validate('tpl-1');
+		$asOwn = $this->controller([])->validate('tpl-1');
+
+		$this->assertSame(['valid' => true, 'error' => null], $asSms->getData());
+		$this->assertFalse($asOwn->getData()['valid']);
+		$this->assertSame([], $this->objects->saved);
+	}//end testValidateUsesTheRequestedChannelOverTheTemplatesOwn()
 	/**
 	 * Blocks are rendered on save, and the result passes compliance.
 	 *

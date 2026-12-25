@@ -59,6 +59,10 @@ class ClientBusinessController extends Controller {
 	 * @return JSONResponse The sentences, or the refusal.
 	 *
 	 * @spec openspec/specs/client-detail/spec.md#requirement-the-client-page-says-what-the-client-does-business-on
+	 *
+	 * @no-admin-idor-exempt reads the client through OpenRegister with RBAC on
+	 *   (ClientBusinessReader::readClient), answering 403 for a client the caller may not read, and lists
+	 *   leads, contracts and projects with RBAC on.
 	 */
 	#[NoAdminRequired]
 	public function index(string $id): JSONResponse {

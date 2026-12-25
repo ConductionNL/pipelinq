@@ -52,10 +52,17 @@ test.describe('mobile timer at 375 px, offline and back', () => {
 		api = await request.newContext({
 			baseURL: BASE_URL,
 			httpCredentials: ADMIN,
-			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
 		})
 		const made = await api.post(CLIENTS, {
-			data: { name: clientName, type: 'organization', contactsUid: `e2e-timer-${RUN}` },
+			data: {
+				name: clientName,
+				type: 'organization',
+				contactsUid: `e2e-timer-${RUN}`,
+			},
 		})
 		expect(
 			made.ok(),
@@ -67,7 +74,9 @@ test.describe('mobile timer at 375 px, offline and back', () => {
 		// The leaf books onto a task under the object's linked TimeManager
 		// client and answers 409 without one (coordinator decision 29 Nov,
 		// option a). Link one the way the client's Time tab does.
-		const linked = await api.post(`${CLIENTS}/${clientId}/time-tracker/new`, { data: { name: clientName } })
+		const linked = await api.post(`${CLIENTS}/${clientId}/time-tracker/new`, {
+			data: { name: clientName },
+		})
 		expect(
 			linked.ok(),
 			`linking a TimeManager client: ${linked.status()} ${(await linked.text()).slice(0, 300)}`,
@@ -82,14 +91,20 @@ test.describe('mobile timer at 375 px, offline and back', () => {
 	})
 
 	// @e2e time-entry-mobile::responsive-installable-mobile-timer
-	test('fits a phone: no horizontal scroll, Start and Stop at least 48 px, a home screen manifest', async ({ page }) => {
+	test('fits a phone: no horizontal scroll, Start and Stop at least 48 px, a home screen manifest', async ({
+		page,
+	}) => {
 		await gotoAppRoute(page, '/timer')
 		await expect(page.getByTestId('mobile-timer')).toBeVisible()
 
 		const overflow = await page.evaluate(
-			() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+			() =>
+				document.documentElement.scrollWidth
+				- document.documentElement.clientWidth,
 		)
-		expect(overflow, 'the page scrolls sideways at 375 px').toBeLessThanOrEqual(0)
+		expect(overflow, 'the page scrolls sideways at 375 px').toBeLessThanOrEqual(
+			0,
+		)
 
 		for (const id of ['cn-time-capture-start', 'cn-time-capture-stop']) {
 			const box = await page.getByTestId(id).boundingBox()
@@ -100,9 +115,14 @@ test.describe('mobile timer at 375 px, offline and back', () => {
 
 		// A browser reads only the FIRST manifest link; Nextcloud's theming app
 		// puts its own there, so the timer must be the one in that place.
-		const manifestHref = await page.locator('link[rel="manifest"]').first().getAttribute('href')
+		const manifestHref = await page
+			.locator('link[rel="manifest"]')
+			.first()
+			.getAttribute('href')
 		expect(manifestHref, 'the page links no web app manifest').toBeTruthy()
-		const manifest = await page.request.get(new URL(manifestHref!, BASE_URL).toString())
+		const manifest = await page.request.get(
+			new URL(manifestHref!, BASE_URL).toString(),
+		)
 		expect(manifest.ok()).toBeTruthy()
 		const body = JSON.parse(await manifest.text())
 		expect(body.display).toBe('standalone')
@@ -111,10 +131,16 @@ test.describe('mobile timer at 375 px, offline and back', () => {
 
 	// @e2e time-entry-mobile::pending-entries-are-visible
 	// @e2e time-entry-mobile::offline-buffer-sync-queue-wrap-the-leaf-capture-action
-	test('a capture made offline waits, then reaches the leaf once', async ({ page, context }) => {
+	test('a capture made offline waits, then reaches the leaf once', async ({
+		page,
+		context,
+	}) => {
 		const posts: Request[] = []
 		page.on('request', (req) => {
-			if (req.method() === 'POST' && CAPTURE_PATH.test(new URL(req.url()).pathname)) {
+			if (
+				req.method() === 'POST'
+				&& CAPTURE_PATH.test(new URL(req.url()).pathname)
+			) {
 				posts.push(req)
 			}
 		})
@@ -134,12 +160,17 @@ test.describe('mobile timer at 375 px, offline and back', () => {
 		await expect(pending).toContainText('1')
 
 		const flushed = page.waitForResponse(
-			(res) => res.request().method() === 'POST' && CAPTURE_PATH.test(new URL(res.url()).pathname),
+			(res) =>
+				res.request().method() === 'POST'
+				&& CAPTURE_PATH.test(new URL(res.url()).pathname),
 			{ timeout: 30_000 },
 		)
 		await context.setOffline(false)
 		const answer = await flushed
-		expect(answer.status(), `the leaf answered ${answer.status()}: ${(await answer.text()).slice(0, 300)}`).toBeLessThan(300)
+		expect(
+			answer.status(),
+			`the leaf answered ${answer.status()}: ${(await answer.text()).slice(0, 300)}`,
+		).toBeLessThan(300)
 		await expect(pending).toHaveCount(0, { timeout: 15_000 })
 
 		const sent = posts.filter((req) => req.failure() === null)
@@ -163,13 +194,19 @@ test.describe('mobile timer at 375 px, offline and back', () => {
 					headers: {
 						'Content-Type': 'application/json',
 						'Idempotency-Key': idempotencyKey,
-						requesttoken: (window as unknown as { OC: { requestToken: string } }).OC.requestToken,
+						requesttoken: (
+							window as unknown as { OC: { requestToken: string } }
+						).OC.requestToken,
 					},
 					body,
 				})
 				return { status: response.status, body: await response.json() }
 			},
-			{ url: answer.url(), body: answer.request().postData() ?? '{}', idempotencyKey: String(key) },
+			{
+				url: answer.url(),
+				body: answer.request().postData() ?? '{}',
+				idempotencyKey: String(key),
+			},
 		)
 		expect(replay.status).toBeLessThan(300)
 		expect(replay.body).toEqual(first)
@@ -177,7 +214,12 @@ test.describe('mobile timer at 375 px, offline and back', () => {
 		// The leaf holds exactly one time entry for the capture.
 		const listed = await api.get(`${CLIENTS}/${clientId}/time-tracker`)
 		expect(listed.ok(), `listing the leaf: ${listed.status()}`).toBeTruthy()
-		const entries = ((await listed.json()).results ?? []).filter((row: { kind?: string }) => row.kind === 'time')
-		expect(entries, 'the leaf does not hold exactly one time entry').toHaveLength(1)
+		const entries = ((await listed.json()).results ?? []).filter(
+			(row: { kind?: string }) => row.kind === 'time',
+		)
+		expect(
+			entries,
+			'the leaf does not hold exactly one time entry',
+		).toHaveLength(1)
 	})
 })

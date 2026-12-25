@@ -35,7 +35,11 @@ export const portalRoutes = [
 	},
 	// The link in the account-closing email: its token is the authorisation,
 	// so the page is public (a closed account has no session to show).
-	{ path: '/account-close', component: PortalAccountClose, meta: { public: true } },
+	{
+		path: '/account-close',
+		component: PortalAccountClose,
+		meta: { public: true },
+	},
 	{ path: '/widget', component: PortalWidget, meta: { public: true } },
 	// Public appointment-booking portal (member 06) — no portal session required.
 	{ path: '/book/:serviceSlug', component: BookingPortal, meta: { public: true } },

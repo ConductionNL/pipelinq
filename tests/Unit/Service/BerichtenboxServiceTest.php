@@ -307,6 +307,7 @@ class BerichtenboxServiceTest extends TestCase {
 		$sentRows = array_filter($this->savedMessages, fn ($r) => ($r['deliveryStatus'] ?? '') === 'sent');
 		$this->assertNotEmpty($sentRows);
 		$this->assertSame('logius-99', array_values($sentRows)[0]['logiusMessageId']);
+		$this->assertNotSame(expected: '', actual: (string)(array_values($sentRows)[0]['sentToBerichtenboxAt'] ?? ''));
 	}//end testDispatchOneToBerichtenbox()
 
 	/**
@@ -431,6 +432,8 @@ class BerichtenboxServiceTest extends TestCase {
 		$fbRows = array_filter($this->savedMessages, fn ($r) => ($r['deliveryStatus'] ?? '') === 'fallback-emailed');
 		$this->assertNotEmpty($fbRows);
 		$this->assertSame('burger@example.nl', array_values($fbRows)[0]['fallbackEmail']);
+		$this->assertNotSame(expected: '', actual: (string)(array_values($fbRows)[0]['fallbackTriggeredAt'] ?? ''));
+		$this->assertNotSame(expected: '', actual: (string)(array_values($fbRows)[0]['fallbackSentAt'] ?? ''));
 	}//end testDispatchOneFallbackEmailWhenNoMailbox()
 
 	/**
@@ -584,5 +587,6 @@ class BerichtenboxServiceTest extends TestCase {
 		$this->assertTrue($updated);
 		$readRows = array_filter($captured, fn ($r) => ($r['deliveryStatus'] ?? '') === 'read');
 		$this->assertNotEmpty($readRows);
+		$this->assertSame(expected: '2026-06-01T12:00:00Z', actual: array_values($readRows)[0]['readAt']);
 	}//end testHandleReadReceipt()
 }//end class

@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude draft/unbuilt spec — rapportage analytics dashboard not yet implemented; no UI surface to test
-
 Contactmomenten rapportage provides management dashboards, KPI monitoring, and reporting on all registered contact moments. This enables KCC managers to monitor service levels, identify bottlenecks, and optimize staffing. This is the second most demanded capability: **98% of klantinteractie-tenders** (51/52) require contact moment reporting with KPIs and SLA monitoring.
 
 **Standards**: VNG Klantinteracties (reporting on `Contactmoment` entities), Common Ground (API-based data extraction), ISO 18295 (Customer contact centres)
@@ -96,6 +94,7 @@ The system MUST provide detailed analytics per contact channel, enabling manager
 - AND the chart MUST use the ApexCharts library from `@conduction/nextcloud-vue`
 
 #### Scenario: Channel comparison table
+@e2e exclude covered by tests/Unit/Service/ReportingServiceTest.php::testChannelComparisonCarriesThePreviousWindow (phpunit)
 
 - GIVEN contactmomenten data for the current month
 - WHEN the manager views the channel comparison
@@ -239,6 +238,7 @@ The system MUST support exporting report data for use in external BI tools and m
 - AND charts MUST be rendered as images in the PDF using server-side rendering
 
 #### Scenario: Scheduled report delivery
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 
 - GIVEN the KCC manager configures a weekly report to be delivered every Monday at 08:00
 - WHEN Monday 08:00 arrives
@@ -248,6 +248,7 @@ The system MUST support exporting report data for use in external BI tools and m
 - AND the report file MUST be stored in the user's Nextcloud Files under "Rapporten/Pipelinq/"
 
 #### Scenario: API-based data extraction for BI tools
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN an external BI tool (e.g., Power BI, Metabase) needs access to contactmoment data
 - WHEN the BI tool queries the OpenRegister API with appropriate authentication
@@ -445,6 +446,7 @@ stub.
 - AND the browser MUST receive a file download, not a JSON error response
 
 #### Scenario: Unauthenticated request is rejected
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN no active Nextcloud session
 - WHEN a request hits the export endpoint
@@ -452,6 +454,7 @@ stub.
 - AND MUST NOT return any report data
 
 #### Scenario: Invalid date range is rejected
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN an authenticated session
 - WHEN the export endpoint is called with a missing or malformed `from`/`to` pair
@@ -462,11 +465,13 @@ stub.
 `GET /api/rapportage/top-subjects` SHALL return at most ten subjects of a period, most contact moments first, each with its count. It SHALL apply the team, channel and employee filters together.
 
 #### Scenario: A week of contacts
+@e2e exclude covered by ContactReportServiceTest::testTopSubjectsHoldsTheTenBusiestInOrder (phpunit): twelve subjects in a week return the ten busiest in descending order of contact count, and a contact outside the week does not count.
 - GIVEN contact moments on twelve subjects in a week
 - WHEN a team lead asks for that week
 - THEN the answer holds the ten subjects with the most contact moments, in order
 
 #### Scenario: Filtered on a team
+@e2e exclude covered by ContactReportServiceTest::testTopSubjectsAppliesTheTeamChannelAndEmployeeFilters (phpunit): with the team filter only that team's contact moments count; an unknown team matches nothing.
 - GIVEN the filter team Burgerzaken
 - WHEN the top subjects are read
 - THEN only contact moments of that team count
@@ -475,11 +480,13 @@ stub.
 `GET /api/rapportage/occupancy` SHALL return, per employee and per hour of the working day, the share of that hour spent on contact moments in the period. An hour without data SHALL read as zero, never be left out.
 
 #### Scenario: Two employees
+@e2e exclude covered by ContactReportServiceTest::testOccupancyHoldsEveryHourForEveryEmployee (phpunit): two employees on one day give one row each with a value for every working hour 8 to 17, zero where nothing was booked.
 - GIVEN two employees with contact moments on one day
 - WHEN occupancy is read for that day
 - THEN the answer holds one row per employee with a value for every hour
 
 #### Scenario: A reader who may not see employees
+@e2e exclude covered by ContactReportControllerTest::testAReaderWithoutThePrivilegeIsRefusedBeforeAnyRead (phpunit): a caller without the privilege gets 403 and an anonymous caller 401, and the report service is never called.
 - GIVEN a reader without the team lead role
 - WHEN occupancy is read
 - THEN the request is refused before any contact moment is read
@@ -488,11 +495,13 @@ stub.
 `GET /api/rapportage/forecast` SHALL return the expected contacts for each of the next seven days, from the daily average of past weeks. A closed day SHALL read as zero, and the answer SHALL hold the total beside the total of a normal week.
 
 #### Scenario: A week with a public holiday
+@e2e exclude covered by ContactReportServiceTest::testForecastReadsZeroOnClosedDays (phpunit): with 250 contacts per open day and a public holiday on Monday the forecast reads 0 for Monday and the weekend, 250 for Tuesday to Friday, total 1000 against a normal week of 1250.
 - GIVEN an average of 250 contacts a day and a public holiday on Monday
 - WHEN the forecast is read
 - THEN Monday and the weekend read 0, Tuesday to Friday read about 250, and the total reads about 1,000 against 1,250
 
 #### Scenario: Too little history
+@e2e exclude covered by ContactReportServiceTest::testForecastRefusesWithTooLittleHistory (phpunit): fewer than two weeks of contact moments give enoughHistory false, no days, no total and a message that says there is too little history.
 - GIVEN fewer than two weeks of contact moments
 - WHEN the forecast is read
 - THEN the answer says there is too little history and holds no figures
@@ -501,16 +510,19 @@ stub.
 `GET /api/rapportage/export` SHALL take `format=xlsx` or `format=pdf` beside the CSV. The workbook SHALL hold a summary sheet, a sheet with one row per contact and a team sheet. The PDF SHALL be a formatted report for management. Both SHALL apply the filters on screen and the same access check as the report.
 
 #### Scenario: Excel
+@e2e exclude covered by ContactReportServiceTest::testWorkbookHoldsTheThreeSheetsForTheFilteredTeam (phpunit): the workbook has the Summary, Contacts and Team sheets and holds only the filtered team's contact moments of that week.
 - GIVEN a report for a week, filtered on one team
 - WHEN the reader exports to Excel
 - THEN the workbook holds the three sheets for that week and team only
 
 #### Scenario: PDF
+@e2e exclude covered by ContactReportServiceTest::testDocumentHoldsTheReportFigures (phpunit): the PDF holds the report title, the period, the contact total, the top subject with its count and the per-channel figure.
 - GIVEN the same report
 - WHEN the reader exports to PDF
 - THEN the document holds the figures shown on screen
 
 #### Scenario: An unknown format
+@e2e exclude covered by ContactReportControllerTest::testAnUnknownExportFormatIsRefused (phpunit): format=doc answers 400 and neither the report nor the reporting service is called.
 - GIVEN `format=doc`
 - WHEN the export is requested
 - THEN the answer is a 400 and nothing is generated

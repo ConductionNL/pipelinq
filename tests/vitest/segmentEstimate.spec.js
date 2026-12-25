@@ -17,19 +17,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const post = vi.fn()
 vi.mock('@nextcloud/axios', () => ({ default: { post: (...a) => post(...a) } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (p) => '/index.php' + p }))
-vi.mock('@nextcloud/vue', () => ({ NcLoadingIcon: { template: '<i />' }, NcNoteCard: { template: '<div class="note"><slot /></div>' } }))
-vi.mock('vue-material-design-icons/AccountGroup.vue', () => ({ default: { template: '<i />' } }))
+vi.mock('@nextcloud/vue', () => ({
+	NcLoadingIcon: { template: '<i />' },
+	NcNoteCard: { template: '<div class="note"><slot /></div>' },
+}))
+vi.mock('vue-material-design-icons/AccountGroup.vue', () => ({
+	default: { template: '<i />' },
+}))
 
-const { default: SegmentEstimate } = await import('../../src/components/SegmentEstimate.vue')
+const { default: SegmentEstimate } =
+	await import('../../src/components/SegmentEstimate.vue')
 
 const LEAF = { field: 'place', operator: 'equals', value: 'Zuiddrecht' }
 const tick = () => new Promise((r) => setTimeout(r, 0))
 
-function open (value, formData = { entityType: 'customer' }) {
-  return mount(SegmentEstimate, {
-	props: { value, formData },
-	global: { mocks: { t: (_a, s) => s } },
-})
+function open(value, formData = { entityType: 'customer' }) {
+	return mount(SegmentEstimate, {
+		props: { value, formData },
+		global: { mocks: { t: (_a, s) => s } },
+	})
 }
 
 beforeEach(() => {
@@ -50,7 +56,10 @@ describe('SegmentEstimate', () => {
 	})
 
 	it('asks nothing while a condition or a group is unfinished', async () => {
-		const w = open({ type: 'AND', children: [LEAF, { type: 'OR', children: [] }] })
+		const w = open({
+			type: 'AND',
+			children: [LEAF, { type: 'OR', children: [] }],
+		})
 		vi.advanceTimersByTime(1000)
 		expect(post).not.toHaveBeenCalled()
 		await w.vm.$nextTick()
@@ -59,7 +68,18 @@ describe('SegmentEstimate', () => {
 
 	it('sends one preview with the audience and the whole tree, and shows the count', async () => {
 		post.mockResolvedValue({ data: { valid: true, estimatedSize: 12 } })
-		const tree = { type: 'AND', children: [LEAF, { type: 'OR', children: [{ field: 'industry', operator: 'equals', value: 'horeca' }] }] }
+		const tree = {
+			type: 'AND',
+			children: [
+				LEAF,
+				{
+					type: 'OR',
+					children: [
+						{ field: 'industry', operator: 'equals', value: 'horeca' },
+					],
+				},
+			],
+		}
 		const w = open(tree)
 		vi.advanceTimersByTime(399)
 		expect(post).not.toHaveBeenCalled()
@@ -68,7 +88,10 @@ describe('SegmentEstimate', () => {
 		await tick()
 		await tick()
 		expect(post).toHaveBeenCalledTimes(1)
-		expect(post).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/segments/preview', { entityType: 'customer', rules: tree })
+		expect(post).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/segments/preview',
+			{ entityType: 'customer', rules: tree },
+		)
 		expect(w.text()).toContain('Estimated members:')
 		expect(w.text()).toContain('12')
 	})
@@ -77,23 +100,35 @@ describe('SegmentEstimate', () => {
 		post.mockResolvedValue({ data: { valid: true, estimatedSize: 1 } })
 		open(LEAF)
 		vi.advanceTimersByTime(400)
-		expect(post.mock.calls[0][1].rules).toEqual({ type: 'AND', children: [LEAF] })
+		expect(post.mock.calls[0][1].rules).toEqual({
+			type: 'AND',
+			children: [LEAF],
+		})
 	})
 
 	it('puts a validator message with a node path on that node and holds Save with it', async () => {
-		post.mockResolvedValue({ data: { valid: false, error: '$.children[0]: field "x" is not declared.' } })
+		post.mockResolvedValue({
+			data: {
+				valid: false,
+				error: '$.children[0]: field "x" is not declared.',
+			},
+		})
 		const w = open({ type: 'AND', children: [LEAF] })
 		vi.advanceTimersByTime(400)
 		vi.useRealTimers()
 		await tick()
 		await tick()
-		expect(w.emitted('nodeErrors').at(-1)[0]).toEqual({ '$.children[0]': 'field "x" is not declared.' })
+		expect(w.emitted('nodeErrors').at(-1)[0]).toEqual({
+			'$.children[0]': 'field "x" is not declared.',
+		})
 		expect(w.emitted('invalid').at(-1)[0]).toBe('field "x" is not declared.')
 		expect(w.find('.note').exists()).toBe(false)
 	})
 
 	it('shows a root-level message here without its path', async () => {
-		post.mockResolvedValue({ data: { valid: false, error: '$: the group is empty.' } })
+		post.mockResolvedValue({
+			data: { valid: false, error: '$: the group is empty.' },
+		})
 		const w = open({ type: 'AND', children: [LEAF] })
 		vi.advanceTimersByTime(400)
 		vi.useRealTimers()

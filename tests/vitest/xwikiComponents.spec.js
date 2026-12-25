@@ -18,24 +18,37 @@ import { h, reactive } from 'vue'
 
 const holder = vi.hoisted(() => ({ store: null }))
 
-vi.mock('../../src/store/modules/xwiki.js', () => ({ useXwikiStore: () => holder.store }))
+vi.mock('../../src/store/modules/xwiki.js', () => ({
+	useXwikiStore: () => holder.store,
+}))
 vi.mock('../../src/components/xwiki/XWikiArticleList.vue', () => ({
 	default: {
 		name: 'XWikiArticleList',
 		props: { articles: Array, linkExternal: Boolean },
 		emits: ['select'],
 		render() {
-			return h('ul', { class: 'list-stub' }, this.articles.map((a) => h('li', a.title)))
+			return h(
+				'ul',
+				{ class: 'list-stub' },
+				this.articles.map((a) => h('li', a.title)),
+			)
 		},
 	},
 }))
 vi.mock('@nextcloud/vue', () => ({
-	NcLoadingIcon: { name: 'NcLoadingIcon', render: () => h('div', { class: 'loading-stub' }) },
+	NcLoadingIcon: {
+		name: 'NcLoadingIcon',
+		render: () => h('div', { class: 'loading-stub' }),
+	},
 	NcButton: {
 		name: 'NcButton',
 		emits: ['click'],
 		render() {
-			return h('button', { class: 'nc-button', onClick: () => this.$emit('click') }, this.$slots.default?.())
+			return h(
+				'button',
+				{ class: 'nc-button', onClick: () => this.$emit('click') },
+				this.$slots.default?.(),
+			)
 		},
 	},
 }))
@@ -43,9 +56,12 @@ vi.mock('@nextcloud/vue', () => ({
 globalThis.t = (app, text) => text
 const mountOptions = { global: { mocks: { t: globalThis.t } } }
 
-const { default: XWikiSidebarTab } = await import('../../src/components/xwiki/XWikiSidebarTab.vue')
-const { default: XWikiWidget } = await import('../../src/components/xwiki/XWikiWidget.vue')
-const { default: XWikiArticleViewer } = await import('../../src/components/xwiki/XWikiArticleViewer.vue')
+const { default: XWikiSidebarTab } =
+	await import('../../src/components/xwiki/XWikiSidebarTab.vue')
+const { default: XWikiWidget } =
+	await import('../../src/components/xwiki/XWikiWidget.vue')
+const { default: XWikiArticleViewer } =
+	await import('../../src/components/xwiki/XWikiArticleViewer.vue')
 
 beforeEach(() => {
 	holder.store = reactive({
@@ -69,11 +85,19 @@ afterEach(() => {
 
 describe('XWikiSidebarTab', () => {
 	it('checks the status, then searches with the context query and its props', async () => {
-		mount(XWikiSidebarTab, { ...mountOptions, props: { contextQuery: 'tax', space: 'Help', tags: ['a'], limit: 4 } })
+		mount(XWikiSidebarTab, {
+			...mountOptions,
+			props: { contextQuery: 'tax', space: 'Help', tags: ['a'], limit: 4 },
+		})
 		await flushPromises()
 
 		expect(holder.store.checkStatus).toHaveBeenCalledTimes(1)
-		expect(holder.store.search).toHaveBeenCalledWith({ q: 'tax', space: 'Help', tags: ['a'], limit: 4 })
+		expect(holder.store.search).toHaveBeenCalledWith({
+			q: 'tax',
+			space: 'Help',
+			tags: ['a'],
+			limit: 4,
+		})
 	})
 
 	it('shows only the unavailable notice once the status says so', async () => {
@@ -104,7 +128,10 @@ describe('XWikiSidebarTab', () => {
 	})
 
 	it('searches once, 300 ms after the last keystroke', async () => {
-		const wrapper = mount(XWikiSidebarTab, { ...mountOptions, props: { limit: 3 } })
+		const wrapper = mount(XWikiSidebarTab, {
+			...mountOptions,
+			props: { limit: 3 },
+		})
 		await flushPromises()
 		holder.store.search.mockClear()
 		vi.useFakeTimers()
@@ -118,12 +145,20 @@ describe('XWikiSidebarTab', () => {
 
 		vi.advanceTimersByTime(1)
 		expect(holder.store.search).toHaveBeenCalledTimes(1)
-		expect(holder.store.search).toHaveBeenCalledWith({ q: 'permit', space: '', tags: [], limit: 3 })
+		expect(holder.store.search).toHaveBeenCalledWith({
+			q: 'permit',
+			space: '',
+			tags: [],
+			limit: 3,
+		})
 	})
 
 	it('lists the spaces and browses one by click, Enter or Space', async () => {
 		holder.store.spaces = ['Help', 'Legal']
-		const wrapper = mount(XWikiSidebarTab, { ...mountOptions, props: { limit: 7 } })
+		const wrapper = mount(XWikiSidebarTab, {
+			...mountOptions,
+			props: { limit: 7 },
+		})
 		await flushPromises()
 
 		await wrapper.findAll('nav button')[1].trigger('click')
@@ -146,14 +181,18 @@ describe('XWikiSidebarTab', () => {
 		await flushPromises()
 		await wrapper.findAll('nav button')[1].trigger('click')
 
-		expect(wrapper.find('.xwiki-sidebar-tab__empty').text()).toBe('No spaces available')
+		expect(wrapper.find('.xwiki-sidebar-tab__empty').text()).toBe(
+			'No spaces available',
+		)
 	})
 
 	it('opens a selected article in the viewer and goes back to search', async () => {
 		const wrapper = mount(XWikiSidebarTab, mountOptions)
 		await flushPromises()
 
-		wrapper.findComponent({ name: 'XWikiArticleList' }).vm.$emit('select', { id: 'Main.Page', wiki: 'kb' })
+		wrapper
+			.findComponent({ name: 'XWikiArticleList' })
+			.vm.$emit('select', { id: 'Main.Page', wiki: 'kb' })
 		await flushPromises()
 
 		const viewer = wrapper.findComponent({ name: 'XWikiArticleViewer' })
@@ -161,7 +200,9 @@ describe('XWikiSidebarTab', () => {
 		expect(holder.store.getPageContent).toHaveBeenCalledWith('kb', 'Main.Page')
 
 		await viewer.find('.nc-button').trigger('click')
-		expect(wrapper.findComponent({ name: 'XWikiArticleViewer' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'XWikiArticleViewer' }).exists()).toBe(
+			false,
+		)
 		expect(wrapper.findAll('nav button')[0].classes()).toContain('active')
 	})
 
@@ -169,7 +210,11 @@ describe('XWikiSidebarTab', () => {
 		const ctx = { mode: 'search' }
 		XWikiSidebarTab.methods.openArticle.call(ctx, { title: 'Untitled page' })
 
-		expect(ctx).toEqual({ mode: 'article', selectedPage: 'Untitled page', selectedWiki: 'xwiki' })
+		expect(ctx).toEqual({
+			mode: 'article',
+			selectedPage: 'Untitled page',
+			selectedWiki: 'xwiki',
+		})
 	})
 })
 
@@ -184,11 +229,19 @@ describe('XWikiWidget', () => {
 	})
 
 	it('asks for one more article than it shows, to know whether there are more', async () => {
-		mount(XWikiWidget, { ...mountOptions, props: { query: 'q', space: 'S', limit: 2 } })
+		mount(XWikiWidget, {
+			...mountOptions,
+			props: { query: 'q', space: 'S', limit: 2 },
+		})
 		await flushPromises()
 
 		expect(holder.store.checkStatus).toHaveBeenCalledTimes(1)
-		expect(holder.store.search).toHaveBeenCalledWith({ q: 'q', space: 'S', tags: [], limit: 3 })
+		expect(holder.store.search).toHaveBeenCalledWith({
+			q: 'q',
+			space: 'S',
+			tags: [],
+			limit: 3,
+		})
 	})
 
 	it('shows at most the limit and a view-more link when there are more', async () => {
@@ -221,7 +274,10 @@ describe('XWikiWidget', () => {
 	})
 
 	it('draws its own title and header search unless bare', async () => {
-		const wrapper = mount(XWikiWidget, { ...mountOptions, props: { title: 'KB', showSearch: true } })
+		const wrapper = mount(XWikiWidget, {
+			...mountOptions,
+			props: { title: 'KB', showSearch: true },
+		})
 		await flushPromises()
 
 		expect(wrapper.find('.xwiki-widget__title').text()).toBe('KB')
@@ -230,7 +286,10 @@ describe('XWikiWidget', () => {
 	})
 
 	it('draws a search form and no title when bare, searching on submit', async () => {
-		const wrapper = mount(XWikiWidget, { ...mountOptions, props: { showSearch: true, bare: true } })
+		const wrapper = mount(XWikiWidget, {
+			...mountOptions,
+			props: { showSearch: true, bare: true },
+		})
 		await flushPromises()
 		holder.store.search.mockClear()
 
@@ -239,11 +298,19 @@ describe('XWikiWidget', () => {
 		await wrapper.find('.xwiki-widget__search-bar-input').setValue('vat')
 		await wrapper.find('form').trigger('submit')
 
-		expect(holder.store.search).toHaveBeenCalledWith({ q: 'vat', space: '', tags: [], limit: 6 })
+		expect(holder.store.search).toHaveBeenCalledWith({
+			q: 'vat',
+			space: '',
+			tags: [],
+			limit: 6,
+		})
 	})
 
 	it('debounces typed searches', async () => {
-		const wrapper = mount(XWikiWidget, { ...mountOptions, props: { showSearch: true } })
+		const wrapper = mount(XWikiWidget, {
+			...mountOptions,
+			props: { showSearch: true },
+		})
 		await flushPromises()
 		holder.store.search.mockClear()
 		vi.useFakeTimers()
@@ -261,7 +328,9 @@ describe('XWikiWidget', () => {
 		const wrapper = mount(XWikiWidget, mountOptions)
 		await flushPromises()
 
-		expect(wrapper.find('.xwiki-widget__unavailable').text()).toBe('xWiki integration unavailable')
+		expect(wrapper.find('.xwiki-widget__unavailable').text()).toBe(
+			'xWiki integration unavailable',
+		)
 		expect(wrapper.find('.list-stub').exists()).toBe(false)
 	})
 
@@ -277,13 +346,19 @@ describe('XWikiWidget', () => {
 
 describe('XWikiArticleViewer', () => {
 	it('loads the page content for its wiki and page', () => {
-		mount(XWikiArticleViewer, { ...mountOptions, props: { wiki: 'kb', page: 'Main.A' } })
+		mount(XWikiArticleViewer, {
+			...mountOptions,
+			props: { wiki: 'kb', page: 'Main.A' },
+		})
 
 		expect(holder.store.getPageContent).toHaveBeenCalledWith('kb', 'Main.A')
 	})
 
 	it('does not load for an empty page and reloads when the page changes', async () => {
-		const wrapper = mount(XWikiArticleViewer, { ...mountOptions, props: { page: '' } })
+		const wrapper = mount(XWikiArticleViewer, {
+			...mountOptions,
+			props: { page: '' },
+		})
 		expect(holder.store.getPageContent).not.toHaveBeenCalled()
 
 		await wrapper.setProps({ page: 'Main.B' })
@@ -294,9 +369,13 @@ describe('XWikiArticleViewer', () => {
 		holder.store.currentArticle = {
 			title: 'Fees',
 			url: 'https://wiki.test/Fees',
-			content: '<p>Pay <b>now</b></p><img src="x" onerror="alert(1)"><script>alert(2)</script>',
+			content:
+				'<p>Pay <b>now</b></p><img src="x" onerror="alert(1)"><script>alert(2)</script>',
 		}
-		const wrapper = mount(XWikiArticleViewer, { ...mountOptions, props: { page: 'Fees' } })
+		const wrapper = mount(XWikiArticleViewer, {
+			...mountOptions,
+			props: { page: 'Fees' },
+		})
 
 		expect(wrapper.find('.xwiki-article-viewer__title').text()).toBe('Fees')
 		const content = wrapper.find('.xwiki-article-viewer__content').html()
@@ -304,30 +383,47 @@ describe('XWikiArticleViewer', () => {
 		expect(content).not.toContain('onerror')
 		expect(content).not.toContain('<script')
 		const link = wrapper.find('.xwiki-article-viewer__open')
-		expect(link.attributes()).toMatchObject({ href: 'https://wiki.test/Fees', target: '_blank', rel: 'noopener noreferrer' })
+		expect(link.attributes()).toMatchObject({
+			href: 'https://wiki.test/Fees',
+			target: '_blank',
+			rel: 'noopener noreferrer',
+		})
 	})
 
 	it('renders empty content and no link for an article without them', () => {
 		holder.store.currentArticle = { title: 'Bare' }
-		const wrapper = mount(XWikiArticleViewer, { ...mountOptions, props: { page: 'Bare' } })
+		const wrapper = mount(XWikiArticleViewer, {
+			...mountOptions,
+			props: { page: 'Bare' },
+		})
 
-		expect(wrapper.find('.xwiki-article-viewer__content').html()).not.toContain('<p')
+		expect(wrapper.find('.xwiki-article-viewer__content').html()).not.toContain(
+			'<p',
+		)
 		expect(wrapper.find('.xwiki-article-viewer__open').exists()).toBe(false)
 	})
 
 	it('shows the loader, then the error', async () => {
 		holder.store.loading = true
-		const wrapper = mount(XWikiArticleViewer, { ...mountOptions, props: { page: 'P' } })
+		const wrapper = mount(XWikiArticleViewer, {
+			...mountOptions,
+			props: { page: 'P' },
+		})
 		expect(wrapper.find('.loading-stub').exists()).toBe(true)
 
 		holder.store.loading = false
 		holder.store.error = 'timeout'
 		await flushPromises()
-		expect(wrapper.find('.xwiki-article-viewer__error').text()).toBe('Failed to load article: timeout')
+		expect(wrapper.find('.xwiki-article-viewer__error').text()).toBe(
+			'Failed to load article: timeout',
+		)
 	})
 
 	it('emits back from its back button', async () => {
-		const wrapper = mount(XWikiArticleViewer, { ...mountOptions, props: { page: 'P' } })
+		const wrapper = mount(XWikiArticleViewer, {
+			...mountOptions,
+			props: { page: 'P' },
+		})
 		await wrapper.find('.nc-button').trigger('click')
 
 		expect(wrapper.emitted('back')).toHaveLength(1)

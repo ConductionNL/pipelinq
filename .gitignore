@@ -12,6 +12,8 @@
 /js/
 # nextcloud-vue's stylesheet, copied by webpack.config.js (LibraryStylesheetCopy)
 /css/nextcloud-vue.css
+# The bundles' extracted component styles (webpack.config.js, MiniCssExtractPlugin)
+/css/pipelinq-*.css
 
 # Documentation
 /docs/node_modules/

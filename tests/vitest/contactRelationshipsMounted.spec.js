@@ -7,7 +7,7 @@
  * the ended/active status, row navigation, and the add, edit, remove and
  * search interactions wired to the object store.
  *
- * @spec openspec/specs/contact-relationships/spec.md
+ * @spec openspec/specs/contact-relationship-mapping/spec.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -18,20 +18,33 @@ vi.mock('@nextcloud/dialogs', () => dialogs)
 const navigation = vi.hoisted(() => ({ openRowTarget: vi.fn() }))
 vi.mock('@conduction/nextcloud-vue', () => navigation)
 const holder = vi.hoisted(() => ({ store: null }))
-vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => holder.store }))
+vi.mock('../../src/store/modules/object.js', () => ({
+	useObjectStore: () => holder.store,
+}))
 // No relationship types configured: the shipped ones (relationship-types-admin).
-vi.mock('../../src/store/modules/settings.js', () => ({ useSettingsStore: () => ({ config: null }) }))
+vi.mock('../../src/store/modules/settings.js', () => ({
+	useSettingsStore: () => ({ config: null }),
+}))
 vi.mock('../../src/dialogs/RemoveRelationshipDialog.vue', () => ({
-	default: { name: 'RemoveRelationshipDialog', emits: ['close', 'confirm'], render: () => null },
+	default: {
+		name: 'RemoveRelationshipDialog',
+		emits: ['close', 'confirm'],
+		render: () => null,
+	},
 }))
 vi.mock('@nextcloud/vue', async () => {
 	const { defineComponent, h } = await import('vue')
-	const slotted = (name, tag) => defineComponent({
-		name,
-		setup(props, { slots }) {
-			return () => h(tag, [slots.icon ? slots.icon() : null, slots.default ? slots.default() : null])
-		},
-	})
+	const slotted = (name, tag) =>
+		defineComponent({
+			name,
+			setup(props, { slots }) {
+				return () =>
+					h(tag, [
+						slots.icon ? slots.icon() : null,
+						slots.default ? slots.default() : null,
+					])
+			},
+		})
 	return {
 		NcButton: slotted('NcButton', 'button'),
 		NcLoadingIcon: slotted('NcLoadingIcon', 'span'),
@@ -44,7 +57,10 @@ vi.mock('@nextcloud/vue', async () => {
 		}),
 		NcSelect: defineComponent({
 			name: 'NcSelect',
-			props: { modelValue: { default: null }, ariaLabelCombobox: { type: String, default: '' } },
+			props: {
+				modelValue: { default: null },
+				ariaLabelCombobox: { type: String, default: '' },
+			},
 			emits: ['update:modelValue', 'search'],
 			setup() {
 				return () => h('div', { class: 'select-stub' })
@@ -57,7 +73,9 @@ let ContactRelationships
 
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
-	ContactRelationships = (await import('../../src/components/ContactRelationships.vue')).default
+	ContactRelationships = (
+		await import('../../src/components/ContactRelationships.vue')
+	).default
 }, 60000)
 
 /**
@@ -69,9 +87,14 @@ beforeAll(async () => {
 function makeStore(relationships) {
 	return {
 		fetchCollection: vi.fn(async (type, params) => {
-			if (type === 'relationship' && params.fromContact === 'me') return relationships
+			if (type === 'relationship' && params.fromContact === 'me')
+				return relationships
 			if (type === 'relationship') return [{ id: 'inv-1' }]
-			if (type === 'contact') return [{ id: 'c9', name: 'Jan' }, { id: 'me', name: 'Self' }]
+			if (type === 'contact')
+				return [
+					{ id: 'c9', name: 'Jan' },
+					{ id: 'me', name: 'Self' },
+				]
 			return [{ id: 'k9', name: 'Gemeente' }]
 		}),
 		fetchObject: vi.fn(async (type, id) => ({ id, name: 'Name ' + id })),
@@ -88,7 +111,12 @@ function makeStore(relationships) {
  */
 async function mountCard(props = {}) {
 	const wrapper = mount(ContactRelationships, {
-		props: { entityId: 'me', entityType: 'contact', entityName: 'Mij', ...props },
+		props: {
+			entityId: 'me',
+			entityType: 'contact',
+			entityName: 'Mij',
+			...props,
+		},
 		global: {
 			mocks: { t: (app, text) => text, $router: { push: vi.fn() } },
 			stubs: { Plus: true },
@@ -111,12 +139,27 @@ function button(wrapper, text) {
 	return found
 }
 
-function rels () {
-  return [
-	{ id: 'r1', toContact: 'c1', toType: 'contact', type: 'partner', category: 'Familie' },
-	{ id: 'r2', toContact: 'k1', toType: 'client', type: 'werkgever', category: 'Professioneel', endDate: '2000-01-01', notes: 'oud', strength: 'weak' },
-	{ id: 'r3', toContact: 'me', fromContact: 'k1', type: 'werknemer' },
-]
+function rels() {
+	return [
+		{
+			id: 'r1',
+			toContact: 'c1',
+			toType: 'contact',
+			type: 'partner',
+			category: 'Familie',
+		},
+		{
+			id: 'r2',
+			toContact: 'k1',
+			toType: 'client',
+			type: 'werkgever',
+			category: 'Professioneel',
+			endDate: '2000-01-01',
+			notes: 'oud',
+			strength: 'weak',
+		},
+		{ id: 'r3', toContact: 'me', fromContact: 'k1', type: 'werknemer' },
+	]
 }
 
 beforeEach(() => {
@@ -139,14 +182,18 @@ describe('ContactRelationships mounted', () => {
 	it('lists type and resolved name in compact mode', async () => {
 		holder.store = makeStore(rels().slice(0, 1))
 		const wrapper = await mountCard({ compact: true })
-		expect(wrapper.find('[data-testid="relationships-compact"]').text()).toBe('partnerName c1')
+		expect(wrapper.find('[data-testid="relationships-compact"]').text()).toBe(
+			'partnerName c1',
+		)
 	})
 
 	it('groups relationships, marks ended ones and navigates to the related entity', async () => {
 		holder.store = makeStore(rels())
 		const wrapper = await mountCard()
 
-		expect(wrapper.findAll('.relationship-group__title').map((h) => h.text())).toEqual(['Familie', 'Professioneel', 'Other'])
+		expect(
+			wrapper.findAll('.relationship-group__title').map((h) => h.text()),
+		).toEqual(['Familie', 'Professioneel', 'Other'])
 		const rows = wrapper.findAll('tbody tr')
 		expect(rows[0].text()).toContain('Name c1')
 		expect(rows[0].find('.relationship-status').text()).toBe('Active')
@@ -155,8 +202,18 @@ describe('ContactRelationships mounted', () => {
 
 		await rows[1].trigger('click')
 		await rows[0].trigger('auxclick')
-		expect(navigation.openRowTarget).toHaveBeenNthCalledWith(1, expect.anything(), { name: 'ClientDetail', params: { id: 'k1' } }, expect.anything())
-		expect(navigation.openRowTarget).toHaveBeenNthCalledWith(2, expect.anything(), { name: 'ContactDetail', params: { id: 'c1' } }, expect.anything())
+		expect(navigation.openRowTarget).toHaveBeenNthCalledWith(
+			1,
+			expect.anything(),
+			{ name: 'ClientDetail', params: { id: 'k1' } },
+			expect.anything(),
+		)
+		expect(navigation.openRowTarget).toHaveBeenNthCalledWith(
+			2,
+			expect.anything(),
+			{ name: 'ContactDetail', params: { id: 'c1' } },
+			expect.anything(),
+		)
 	})
 
 	it('adds a relationship: search, pick, type and save', async () => {
@@ -166,7 +223,9 @@ describe('ContactRelationships mounted', () => {
 
 		await wrapper.find('[data-testid="relationships-add"]').trigger('click')
 		expect(wrapper.find('.create-dialog h3').text()).toBe('Add relationship')
-		const [entity, type, strength] = wrapper.findAllComponents({ name: 'NcSelect' })
+		const [entity, type, strength] = wrapper.findAllComponents({
+			name: 'NcSelect',
+		})
 
 		entity.vm.$emit('search', 'J')
 		expect(wrapper.vm.entityOptions).toEqual([])
@@ -188,8 +247,15 @@ describe('ContactRelationships mounted', () => {
 		await wrapper.find('#contact-relationship-start-date').setValue('2026-01-01')
 		await wrapper.find('#contact-relationship-end-date').setValue('2026-12-31')
 		expect(wrapper.vm.addForm).toMatchObject({
-			toContact: 'k9', type: 'werkgever', strength: 'strong', notes: 'baas', startDate: '2026-01-01', endDate: '2026-12-31',
-			_inverse: 'werknemer', _category: 'Professioneel', _symmetric: false,
+			toContact: 'k9',
+			type: 'werkgever',
+			strength: 'strong',
+			notes: 'baas',
+			startDate: '2026-01-01',
+			endDate: '2026-12-31',
+			_inverse: 'werknemer',
+			_category: 'Professioneel',
+			_symmetric: false,
 		})
 
 		await button(wrapper, 'Add').trigger('click')
@@ -220,7 +286,14 @@ describe('ContactRelationships mounted', () => {
 		await button(wrapper.findAll('tbody tr')[1], 'Edit').trigger('click')
 		expect(wrapper.find('.create-dialog h3').text()).toBe('Edit relationship')
 		expect(wrapper.vm.editingRelationship._inverseId).toBe('r3')
-		expect(wrapper.vm.addForm).toEqual({ toContact: 'k1', type: 'werkgever', notes: 'oud', startDate: '', endDate: '2000-01-01', strength: 'weak' })
+		expect(wrapper.vm.addForm).toEqual({
+			toContact: 'k1',
+			type: 'werkgever',
+			notes: 'oud',
+			startDate: '',
+			endDate: '2000-01-01',
+			strength: 'weak',
+		})
 		expect(wrapper.findAllComponents({ name: 'NcSelect' })).toHaveLength(2)
 
 		await button(wrapper, '×').trigger('click')
@@ -241,12 +314,19 @@ describe('ContactRelationships mounted', () => {
 		expect(dialog.exists()).toBe(true)
 		dialog.vm.$emit('close')
 		await flushPromises()
-		expect(wrapper.findComponent({ name: 'RemoveRelationshipDialog' }).exists()).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'RemoveRelationshipDialog' }).exists(),
+		).toBe(false)
 
 		await button(wrapper.findAll('tbody tr')[0], 'Remove').trigger('click')
-		wrapper.findComponent({ name: 'RemoveRelationshipDialog' }).vm.$emit('confirm')
+		wrapper
+			.findComponent({ name: 'RemoveRelationshipDialog' })
+			.vm.$emit('confirm')
 		await flushPromises()
-		expect(holder.store.deleteObject.mock.calls).toEqual([['relationship', 'r1'], ['relationship', 'inv-1']])
+		expect(holder.store.deleteObject.mock.calls).toEqual([
+			['relationship', 'r1'],
+			['relationship', 'inv-1'],
+		])
 		expect(dialogs.showSuccess).toHaveBeenCalledWith('Relationship removed')
 	})
 })

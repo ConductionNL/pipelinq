@@ -45,11 +45,22 @@ export default {
 		 */
 		rowOf(item) {
 			const record = item.record || {}
-			const parts = toText(record.caseReference) !== ''
-				? [toText(record.reference), this.t('pipelinq', 'converted to a case'), this.t('pipelinq', 'in dossiq')]
-				: [toText(record.reference), toText(item.clientName), requestDueText(item.dueAt)]
+			const parts =
+				toText(record.caseReference) !== ''
+					? [
+							toText(record.reference),
+							this.t('pipelinq', 'converted to a case'),
+							this.t('pipelinq', 'in dossiq'),
+						]
+					: [
+							toText(record.reference),
+							toText(item.clientName),
+							requestDueText(item.dueAt),
+						]
 			return {
-				mainText: toText(item.title) || this.t('pipelinq', 'Untitled request'),
+				mainText:
+					toText(item.title) || this.t('pipelinq', 'Untitled request'),
+
 				subText: parts.filter(Boolean).join(' · '),
 			}
 		},

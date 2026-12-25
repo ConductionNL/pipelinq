@@ -9,9 +9,9 @@
  * same limit, and moving out of the full column still works.
  *
  *   @e2e pipeline-stage-limit::a-stage-above-its-limit-stays-marked-full
- *   @e2e pipeline-stage-limit::a-drop-into-a-full-column-is-refused-and-explained
- *   @e2e pipeline-stage-limit::the-edit-form-is-held-to-the-same-limit
- *   @e2e pipeline-stage-limit::moving-out-of-a-full-stage-works
+ *   @e2e pipeline-stage-limits::a-drop-into-a-full-column-is-refused-and-explained
+ *   @e2e pipeline-stage-limits::the-edit-form-is-held-to-the-same-limit
+ *   @e2e pipeline-stage-limits::moving-out-of-a-full-stage-works
  *
  * A run-unique pipeline is seeded with a stage "Proposal" limited to 2 and an
  * open stage "Qualified" without a limit, two leads in Proposal and one in

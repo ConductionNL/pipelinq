@@ -24,6 +24,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\ContactmomentService;
 use OCA\Pipelinq\Service\TicketService;
+use OCP\Files\NotPermittedException;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -277,44 +278,67 @@ class ContactmomentServiceTest extends TestCase {
 	}//end testGetObjectServiceReturnsTheInjectedService()
 
 	/**
-	 * Test delete by the creating agent succeeds.
+	 * A contactmoment ticket as OpenRegister hands it back, created by the given user.
 	 *
-	 * This test verifies that the agent who created the contactmoment can delete it.
+	 * @param string $createdBy The creating user's id.
+	 *
+	 * @return void
+	 */
+	private function seedContactmoment(string $createdBy): void {
+		$this->ticketService->method('isConfigured')->willReturn(true);
+		$this->ticketService->method('getRegisterId')->willReturn('reg-123');
+		$this->ticketService->method('getSchemaId')->willReturn('ticket-456');
+
+		$entity = new ObjectEntity();
+		$entity->setUuid('cm-1');
+		$entity->setObject(['ticketType' => TicketService::TYPE_CONTACTMOMENT, 'createdBy' => $createdBy]);
+		$this->objectService->method('find')->willReturn($entity);
+	}//end seedContactmoment()
+
+	/**
+	 * The creating agent deletes their own contactmoment; the delete reaches OpenRegister once.
 	 *
 	 * @return void
 	 */
 	public function testDeleteByCreatorSucceeds(): void {
-		// We can't mock ObjectService directly since it may not be loaded,
-		// so we test the service's config and permission logic separately.
-		// The integration with ObjectService is tested at the integration level.
-		$this->groupManager->method('isAdmin')->with('agent-user')->willReturn(false);
+		$this->seedContactmoment(createdBy: 'agent-user');
+		$this->groupManager->method('isAdmin')->willReturn(false);
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->expects($this->once())->method('deleteObject');
 
-		// Verify the group manager check works for non-admin creator.
-		$this->assertFalse($this->groupManager->isAdmin('agent-user'));
+		$this->assertTrue($this->service->delete(id: 'cm-1', currentUserId: 'agent-user'));
 	}//end testDeleteByCreatorSucceeds()
 
 	/**
-	 * Test admin users can delete any contactmoment.
+	 * An administrator deletes any contactmoment.
 	 *
 	 * @return void
 	 */
 	public function testAdminCanDeleteAny(): void {
-		$this->groupManager->method('isAdmin')->with('admin-user')->willReturn(true);
+		$this->seedContactmoment(createdBy: 'agent-user');
+		$this->groupManager->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => ($uid === 'admin-user'));
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->expects($this->once())->method('deleteObject');
 
-		// Verify the admin check.
-		$this->assertTrue($this->groupManager->isAdmin('admin-user'));
+		$this->assertTrue($this->service->delete(id: 'cm-1', currentUserId: 'admin-user'));
 	}//end testAdminCanDeleteAny()
 
 	/**
-	 * Test non-creator non-admin is correctly identified.
+	 * Somebody who neither created the contactmoment nor is an administrator is refused, and nothing is deleted.
 	 *
 	 * @return void
 	 */
 	public function testNonCreatorNonAdminIdentified(): void {
-		$this->groupManager->method('isAdmin')->with('other-user')->willReturn(false);
+		$this->seedContactmoment(createdBy: 'agent-user');
+		$this->groupManager->method('isAdmin')->willReturn(false);
+		$this->objectService->expects($this->never())->method('deleteObject');
 
-		// Verify the non-admin check.
-		$this->assertFalse($this->groupManager->isAdmin('other-user'));
+		$this->expectException(\OCP\Files\NotPermittedException::class);
+		$this->expectExceptionMessage('Only the creating agent or an admin can delete this contactmoment.');
+
+		$this->service->delete(id: 'cm-1', currentUserId: 'other-user');
 	}//end testNonCreatorNonAdminIdentified()
 
 	/**
@@ -426,4 +450,66 @@ class ContactmomentServiceTest extends TestCase {
 			$this->service->recordInboundFromUnknownNumber(platform: 'sms', phone: '+31699990000', body: 'Hoi', messageId: '')
 		);
 	}//end testAnUnknownNumberIsNotLoggedWhenTicketsAreUnconfigured()
+
+	/**
+	 * Prime the config and the stored contactmoment a delete reads.
+	 *
+	 * @param string $createdBy The agent who created the contactmoment.
+	 *
+	 * @return void
+	 */
+	private function storeContactmomentCreatedBy(string $createdBy): void {
+		$this->ticketService->method('isConfigured')->willReturn(true);
+		$this->ticketService->method('getRegisterId')->willReturn('reg-123');
+		$this->ticketService->method('getSchemaId')->willReturn('ticket-456');
+
+		$stored = new ObjectEntity();
+		$stored->setUuid('cm-1');
+		$stored->setObject(['ticketType' => TicketService::TYPE_CONTACTMOMENT, 'createdBy' => $createdBy]);
+		$this->objectService->method('find')->willReturn($stored);
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setSchema')->willReturnSelf();
+	}//end storeContactmomentCreatedBy()
+
+	/**
+	 * A user who is neither the creating agent nor an admin is refused, and nothing is deleted.
+	 *
+	 * @return void
+	 */
+	public function testDeleteByANonCreatorNonAdminIsRefusedAndNothingIsDeleted(): void {
+		$this->storeContactmomentCreatedBy(createdBy: 'agent-user');
+		$this->groupManager->method('isAdmin')->willReturn(false);
+		$this->objectService->expects($this->never())->method('deleteObject');
+
+		$this->expectException(exception: NotPermittedException::class);
+
+		$this->service->delete(id: 'cm-1', currentUserId: 'other-user');
+	}//end testDeleteByANonCreatorNonAdminIsRefusedAndNothingIsDeleted()
+
+	/**
+	 * The creating agent may delete their own contactmoment.
+	 *
+	 * @return void
+	 */
+	public function testDeleteByTheCreatingAgentDeletesIt(): void {
+		$this->storeContactmomentCreatedBy(createdBy: 'agent-user');
+		$this->groupManager->method('isAdmin')->willReturn(false);
+		$this->objectService->expects($this->once())->method('deleteObject');
+
+		$this->assertTrue(condition: $this->service->delete(id: 'cm-1', currentUserId: 'agent-user'));
+	}//end testDeleteByTheCreatingAgentDeletesIt()
+
+	/**
+	 * An admin may delete a contactmoment someone else created.
+	 *
+	 * @return void
+	 */
+	public function testDeleteByAnAdminDeletesAnotherAgentsContactmoment(): void {
+		$this->storeContactmomentCreatedBy(createdBy: 'agent-user');
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$this->objectService->expects($this->once())->method('deleteObject');
+
+		$this->assertTrue(condition: $this->service->delete(id: 'cm-1', currentUserId: 'admin-user'));
+	}//end testDeleteByAnAdminDeletesAnotherAgentsContactmoment()
+
 }//end class
