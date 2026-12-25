@@ -87,4 +87,26 @@ class PortalMessagesTest extends TestCase {
 		$this->assertNotContains(needle: $action['files']['field'], haystack: $action['fields']);
 		$this->assertNotSame(expected: $action['rowField'], actual: $action['files']['field']);
 	}//end testTheClientRepliesOnTheirMessageWithFiles()
+
+	/**
+	 * The new message is an endpoint action on no row: subject and text,
+	 * files under their own field (board conduction/PtMessages "Nieuw bericht").
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-message-start/tasks.md#task-1
+	 */
+	public function testTheClientStartsANewMessageWithFiles(): void {
+		$action = PortalMessages::sendAction();
+
+		$this->assertSame(expected: 'sendMessage', actual: $action['id']);
+		$this->assertSame(expected: '/index.php/apps/pipelinq/api/portal/messages', actual: $action['endpoint']);
+		$this->assertSame(expected: 'POST', actual: $action['method']);
+		$this->assertArrayNotHasKey(key: 'rowField', array: $action);
+		$this->assertArrayNotHasKey(key: 'attachTo', array: $action);
+		$this->assertSame(expected: 'clientId', actual: $action['scopeClaim']);
+		$this->assertSame(expected: ['subject', 'text'], actual: $action['requiredFields']);
+		$this->assertSame(expected: 'files', actual: $action['files']['field']);
+		$this->assertNotContains(needle: $action['files']['field'], haystack: $action['fields']);
+	}//end testTheClientStartsANewMessageWithFiles()
 }//end class

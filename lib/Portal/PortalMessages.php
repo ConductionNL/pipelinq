@@ -158,13 +158,64 @@ final class PortalMessages {
 				'message' => ['visible' => false, 'required' => true],
 				'text'    => ['label' => 'Je reactie', 'required' => true, 'size' => 'full'],
 			],
-			'files'          => [
-				'field' => 'files',
-				'max'   => self::REPLY_MAX_FILES,
-				'label' => 'Foto of bestand toevoegen',
-			],
+			'files'          => self::FILES,
 			'submitLabel'    => 'Reactie versturen',
 			'successMessage' => 'Je reactie is verstuurd.',
 		];
 	}//end replyAction()
+
+	/**
+	 * The files a reply or a new message carries, sent multipart under `files`.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const FILES = [
+		'field' => 'files',
+		'max'   => self::REPLY_MAX_FILES,
+		'label' => 'Foto of bestand toevoegen',
+	];
+
+	/**
+	 * How the new-message form shows its two fields.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private const SEND_FIELD_CONFIGS = [
+		'subject' => ['label' => 'Onderwerp', 'required' => true, 'size' => 'large'],
+		'text'    => ['label' => 'Je bericht', 'required' => true, 'size' => 'full'],
+	];
+
+	/**
+	 * The new-message action id.
+	 *
+	 * @var string
+	 */
+	public const SEND_ACTION = 'sendMessage';
+
+	/**
+	 * The client's new message, with files: an endpoint action on the
+	 * messages page (board conduction/PtMessages "Nieuw bericht"). Portaliq
+	 * signs the client's reference into the assertion and forwards the files
+	 * multipart under `files`; the receiver checks the client again and
+	 * writes the message in the client's own organisation.
+	 *
+	 * @return array<string, mixed> The action declaration.
+	 *
+	 * @spec openspec/changes/portal-message-start/tasks.md#task-1
+	 */
+	public static function sendAction(): array {
+		return [
+			'id'             => self::SEND_ACTION,
+			'label'          => 'Nieuw bericht',
+			'endpoint'       => '/index.php/apps/pipelinq/api/portal/messages',
+			'method'         => 'POST',
+			'scopeClaim'     => self::CLIENT_CLAIM,
+			'fields'         => ['subject', 'text'],
+			'requiredFields' => ['subject', 'text'],
+			'fieldConfigs'   => self::SEND_FIELD_CONFIGS,
+			'files'          => self::FILES,
+			'submitLabel'    => 'Bericht versturen',
+			'successMessage' => 'Je bericht is verstuurd.',
+		];
+	}//end sendAction()
 }//end class

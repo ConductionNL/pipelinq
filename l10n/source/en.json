@@ -7607,7 +7607,7 @@
         "Mail Not Sent Reason": "Mail Not Sent Reason",
         "When integriq last refused a confirmation or reminder mail for this booking (opt-out-before-send).": "When integriq last refused a confirmation or reminder mail for this booking (opt-out-before-send).",
         "Why integriq refused it, for example opted-out or authority-unavailable.": "Why integriq refused it, for example opted-out or authority-unavailable.",
-        "Example data fills the lists, dashboards and the client view, so you see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install. Every example record is marked [Demo], and `occ pipelinq:demo:seed --remove` takes it away again.": "Example data fills the lists, dashboards and the client view, so you see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install. Every example record is marked [Demo], and `occ pipelinq:demo:seed --remove` takes it away again.",
+        "Example data fills the lists, dashboards and the client view, so you see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install. Every example record is marked [Demo], and `occ pipelinq:demo:seed --remove` takes it away again.": "Example data fills the lists, dashboards and the client view, so you see the app working straight away. Tick the sets you want and press Load. The ticked sets load one after the other, each with its progress on its own card. Pick \"None\" on a production install. Every example record is marked [Demo], and `occ pipelinq:demo:seed --remove` takes it away again.",
         "Your organisation details. They appear on receipts and reports. Every field is optional, so leave one blank to skip it.": "Your organisation details. They appear on receipts and reports. Every field is optional, so leave one blank to skip it.",
         "Street and number": "Street and number",
         "Postcode": "Postcode",
@@ -12040,6 +12040,13 @@
         "Reporter kind": "Reporter kind",
         "Whether the reporter is a contact on file: 'team' when the ticket has no reporting contact but holds a reporter name, empty otherwise. Written by pipelinq on every save.": "Whether the reporter is a contact on file: 'team' when the ticket has no reporting contact but holds a reporter name, empty otherwise. Written by pipelinq on every save.",
         "Purchase order number": "Purchase order number",
-        "The purchase-order number (inkoopnummer) the client's procurement issued for this contract. Invoices under the contract quote it; empty when the client works without one. The client portal shows it among the contract facts (board commonground/PtInvoices).": "The purchase-order number (inkoopnummer) the client's procurement issued for this contract. Invoices under the contract quote it; empty when the client works without one. The client portal shows it among the contract facts (board commonground/PtInvoices)."
+        "The purchase-order number (inkoopnummer) the client's procurement issued for this contract. Invoices under the contract quote it; empty when the client works without one. The client portal shows it among the contract facts (board commonground/PtInvoices).": "The purchase-order number (inkoopnummer) the client's procurement issued for this contract. Invoices under the contract quote it; empty when the client works without one. The client portal shows it among the contract facts (board commonground/PtInvoices).",
+        "Last attempt at": "Last attempt at",
+        "Last attempt result": "Last attempt result",
+        "When the most recent callback attempt was logged.": "When the most recent callback attempt was logged.",
+        "The result of the most recent callback attempt, such as niet_bereikbaar.": "The result of the most recent callback attempt, such as niet_bereikbaar.",
+        "The citizen hears their callback is scheduled": "The citizen hears their callback is scheduled",
+        "The citizen hears we could not reach them": "The citizen hears we could not reach them",
+        "The citizen hears their callback is done": "The citizen hears their callback is done"
     }
 }

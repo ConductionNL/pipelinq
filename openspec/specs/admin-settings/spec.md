@@ -286,6 +286,7 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 - AND the pipeline list MUST refresh to show the new title
 
 #### Scenario: Delete a pipeline
+@e2e exclude covered by deletePipelineDialog.spec.js (vitest) and pipelineManagerRules.spec.js 'counts the leads and requests on the pipeline before asking, then deletes it' (vitest): the dialog names the pipeline, warns with the item count and the stage count, and confirm deletes through objectStore.deleteObject('pipeline', id).
 - GIVEN a pipeline "Old Pipeline" that is NOT the default pipeline
 - WHEN the admin clicks the Delete button
 - THEN the system MUST count affected items by querying OpenRegister for leads and requests with `pipeline=<id>`
@@ -309,8 +310,9 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 - THEN the deletion is refused with "Verplaats ze eerst naar een andere pijplijn, daarna kun je deze verwijderen" (board pipelinq/PqPipelines)
 
 #### Scenario: Deleting the default pipeline is refused
+@e2e exclude covered by pipelineManagerRules.spec.js 'refuses to delete the default pipeline' (vitest): the refusal toast is shown and no delete dialog opens.
 - WHEN the admin deletes the default pipeline
-- THEN the deletion is refused with "Stel eerst een andere pijplijn als standaard in"
+- THEN the deletion is refused with "Kan de standaard pipeline niet verwijderen. Stel eerst een andere pipeline als standaard in."
 
 ### Requirement: REQ-AS-030: Stage Management within Pipelines [MVP]
 
@@ -322,6 +324,7 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 - AND each stage row MUST show: drag handle, up/down reorder buttons, order number, name field, probability field (number input), color picker, isClosed switch, isWon switch (disabled unless isClosed is true), and a delete button
 
 #### Scenario: Add a new stage
+@e2e exclude covered by tests/vitest/pipelineAndCampaignForms.spec.js 'appends a blank stage after the highest order' (vitest, run green locally; mutation-checked)
 - GIVEN the admin is editing a pipeline
 - WHEN they click "Add stage"
 - THEN a new stage MUST be appended with `order` set to `maxOrder + 1`, empty name, null probability, `isClosed: false`, `isWon: false`, and no color
@@ -341,12 +344,14 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 - AND the `order` field of all stages MUST be recalculated to sequential integers (0, 1, 2, ...)
 
 #### Scenario: Reorder stages via up/down buttons
+@e2e exclude covered by tests/vitest/pipelineAndCampaignForms.spec.js 'moves Qualified above Contacted and renumbers 0, 1, 2' (vitest, run green locally; mutation-checked)
 - GIVEN stages in order: New (0), Contacted (1), Qualified (2)
 - WHEN the admin clicks the "up" button on "Qualified"
 - THEN the `moveStage(stage, -1)` method MUST swap the `order` values of "Qualified" and "Contacted"
 - AND the stage list MUST re-sort to: New (0), Qualified (1), Contacted (2)
 
 #### Scenario: Delete a stage
+@e2e exclude covered by tests/vitest/pipelineAndCampaignForms.spec.js 'deletes Contacted from the form and renumbers the stages left' (vitest, run green locally; mutation-checked)
 - GIVEN a pipeline with stages: New (0), Contacted (1), Qualified (2)
 - WHEN the admin deletes "Contacted"
 - THEN the stage MUST be removed from the `form.stages` array
@@ -378,17 +383,20 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 The PipelineForm MUST allow administrators to configure property mappings that define which schemas participate in the pipeline and how objects are placed into columns.
 
 #### Scenario: Add a property mapping
+@e2e exclude covered by pipelineFormDialogFields.spec.js 'adds a row with a schema slug, a column property defaulting to stage and an optional totals property' (vitest): Add mapping appends a row with the three fields, the column property starts as stage and the totals property is empty and optional.
 - GIVEN the admin is editing a pipeline
 - WHEN they click "Add mapping"
-- THEN a new mapping row MUST appear with fields: Schema slug (text, placeholder "e.g. lead, request"), Column property (text, defaulting to "stage"), and Totals property (text, optional, placeholder "e.g. value")
+- THEN a new mapping row MUST appear with fields: Schema slug (text, placeholder "e.g. lead, request"), Column property (text, defaulting to "stage"), and Totals property (text, optional, placeholder "e.g. value (optional)")
 
 #### Scenario: Configure multiple schema mappings
+@e2e exclude covered by tests/vitest/pipelineAndCampaignForms.spec.js 'saves a lead mapping with its totals property and a request mapping without one' and tests/vitest/pipelineManagerRules.spec.js 'names the schemas, counts the stages and previews them in order' (vitest, run green locally; mutation-checked)
 - GIVEN a pipeline with mappings for "lead" (column: "stage", totals: "value") and "request" (column: "stage", totals: null)
 - WHEN the pipeline is saved
 - THEN the `propertyMappings` array MUST be serialized as part of the pipeline object
 - AND the pipeline card in the list view MUST display schema slugs from the mappings as the entity type badge
 
 #### Scenario: Remove a property mapping
+@e2e exclude covered by tests/vitest/pipelineAndCampaignForms.spec.js 'removes one of two property mappings and keeps the other' (vitest, run green locally; mutation-checked)
 - GIVEN a pipeline with 2 property mappings
 - WHEN the admin clicks the delete button on one mapping
 - THEN the mapping MUST be removed from the `propertyMappings` array
@@ -407,6 +415,7 @@ The admin settings MUST allow selecting one pipeline as the default. The default
 - AND only one pipeline MUST have `isDefault = true` at any time
 
 #### Scenario: Default pipeline indicator
+@e2e exclude covered by settingsSectionsRendered.spec.js 'lists each pipeline with its scope, stages and a star on the default' (vitest): the default pipeline card renders the Star icon and the other cards do not.
 - GIVEN "Sales Pipeline" is the default
 - WHEN the admin views the pipeline list
 - THEN "Sales Pipeline" MUST display a yellow star icon (`<Star>` with class `default-star`, color `var(--color-warning)`)
@@ -666,6 +675,7 @@ All admin settings UI text MUST support Dutch (nl) and English (en) translations
 - AND the backend MUST use `IL10N::t()` for translatable response messages (e.g., "Configuration re-imported successfully")
 
 #### Scenario: Pluralization for stage count
+@e2e exclude covered by tests/vitest/pipelineManagerRules.spec.js 'counts one stage in the singular and five in the plural' (vitest, run green locally; mutation-checked)
 - GIVEN a pipeline with 1 stage
 - THEN the display MUST show "1 stage" (singular)
 - AND for 5 stages it MUST show "5 stages" (plural)

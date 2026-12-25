@@ -363,6 +363,7 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('clientId', $inboxes[0]['scopeClaim']);
 		$this->assertSame(['ticketType' => 'interaction', 'channel' => 'portal'], $inboxes[0]['filter']);
 		$this->assertContains('replyToMessage', array_column($manifest['actions'], 'id'));
+		$this->assertContains('sendMessage', array_column($manifest['actions'], 'id'));
 	}//end testClientReadsAndAnswersItsPortalMessages()
 
 	/**
@@ -471,7 +472,7 @@ final class PortalContributionProviderTest extends TestCase {
 				}
 
 				$this->assertMatchesRegularExpression(
-					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/accept|messages/reply|requests/resolve)#',
+					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/accept|messages/reply|messages$|requests/resolve|requests/approve|requests/reply)#',
 					string: $action['endpoint']
 				);
 				$this->assertSame('POST', $action['method']);
@@ -611,6 +612,27 @@ final class PortalContributionProviderTest extends TestCase {
 			$this->assertNotContains($field, $organisation['fields'], "Projection must never expose '{$field}'");
 		}
 	}//end testClientOrganisationCarriesThePortalTeam()
+
+	/**
+	 * The clientContracts collection carries what the client's contract pages
+	 * read and keeps the back-office contract fields behind.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	public function testClientContractsKeepBackOfficeFieldsBehind(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$contracts = $this->indexById($manifest['collections'])['clientContracts'];
+		foreach (['contractNumber', 'title', 'status', 'startDate', 'lineItems'] as $field) {
+			$this->assertContains($field, $contracts['fields']);
+		}
+		foreach (['ownerId', 'renewalLeadRef', 'predecessorContractRef', 'invoiceReference', 'cancelReason'] as $field) {
+			$this->assertNotContains($field, $contracts['fields'], "Projection must never expose '{$field}'");
+		}
+	}//end testClientContractsKeepBackOfficeFieldsBehind()
 
 	/**
 	 * Scenario: the resident reads the handler's message on a request or complaint.
@@ -1395,6 +1417,28 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('clientId', $action['scopeClaim']);
 		$this->assertSame(['request'], $action['fields']);
 	}//end testAnOrganisationMayResolveItsOpenRequests()
+
+	/**
+	 * The organisation may approve its own requests that wait for it; the action writes no ticket field.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-approves-a-request-that-waits-for-it
+	 */
+	public function testAnOrganisationMayApproveARequestThatWaitsForIt(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$action = array_values(array_filter($manifest['actions'], static fn (array $a): bool => $a['id'] === 'approveRequest'))[0];
+		$this->assertSame('/index.php/apps/pipelinq/api/portal/requests/approve', $action['endpoint']);
+		$this->assertSame('POST', $action['method']);
+		$this->assertSame('clientRequests', $action['attachTo']['collection']);
+		$this->assertSame('request', $action['rowField']);
+		$this->assertSame(['field' => 'status', 'in' => ['awaiting_customer']], $action['rowWhen']);
+		$this->assertSame('clientId', $action['scopeClaim']);
+		$this->assertSame(['request'], $action['fields']);
+		$this->assertSame('Akkoord geven', $action['label']);
+	}//end testAnOrganisationMayApproveARequestThatWaitsForIt()
 
 	/**
 	 * An organisation reads the priority of its own requests, in its own words;

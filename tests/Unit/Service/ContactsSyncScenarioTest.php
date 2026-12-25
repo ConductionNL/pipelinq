@@ -107,6 +107,51 @@ class ContactsSyncScenarioTest extends TestCase {
 	}//end testContactPersonFieldsMapToVcardProperties()
 
 	/**
+	 * A person client writes FN, EMAIL, TEL, URL, ADR and NOTE, and writes no ORG.
+	 * Fields that are empty or null are left out of the card instead of written blank.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contacts-sync/spec.md#scenario-client-person-fields-map-to-vcard-properties
+	 */
+	public function testPersonClientFieldsMapToVcardPropertiesAndEmptyOnesAreOmitted(): void {
+		$builder = new ContactVcardPropertyBuilder(
+			appConfig: $this->appConfig(values: []),
+			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class)
+		);
+
+		$full = $builder->buildProperties(
+			objData: [
+				'type' => 'person',
+				'name' => 'Petra Bakker',
+				'email' => 'petra@bakker.example',
+				'phone' => '+31201234567',
+				'website' => 'https://bakker.example',
+				'address' => 'Dorpsstraat 1, 3500 AA Utrecht',
+				'notes' => 'Prefers e-mail',
+			],
+			objectType: 'client'
+		);
+		$this->assertSame(
+			expected: [
+				'FN' => 'Petra Bakker',
+				'EMAIL' => 'petra@bakker.example',
+				'TEL' => '+31201234567',
+				'URL' => 'https://bakker.example',
+				'ADR' => 'Dorpsstraat 1, 3500 AA Utrecht',
+				'NOTE' => 'Prefers e-mail',
+			],
+			actual: $full
+		);
+
+		$sparse = $builder->buildProperties(
+			objData: ['type' => 'person', 'name' => 'Petra Bakker', 'email' => '', 'phone' => null, 'website' => '', 'address' => null, 'notes' => ''],
+			objectType: 'client'
+		);
+		$this->assertSame(expected: ['FN' => 'Petra Bakker'], actual: $sparse);
+	}//end testPersonClientFieldsMapToVcardPropertiesAndEmptyOnesAreOmitted()
+
+	/**
 	 * Import maps FN, EMAIL, TEL, ORG and URL onto a client with the card's
 	 * UID as contactsUid, picks person or organization from FN versus ORG,
 	 * and maps ROLE (or TITLE without ROLE) onto a contact person's role.

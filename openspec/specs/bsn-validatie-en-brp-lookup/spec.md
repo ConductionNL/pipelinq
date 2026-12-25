@@ -63,11 +63,12 @@ Elke BRP-lookup moet een geldige verzoekreden en doelbinding hebben, vastgelegd 
 **Files**: `lib/Controller/BrpController.php`, frontend modal
 
 #### Scenario: Lookup zonder reden wordt geblokkeerd (REQ-BSN-002-01)
+@e2e exclude covered by cashDropJustificationBrpKeywordModals.spec.js::BrpDoelbindingModal cannot retrieve until a reason and a legal basis are chosen (vitest): the retrieve button stays disabled until both a verzoekreden and a grondslag are chosen, and neither a click nor a form submit emits submit before that, so the panel sends no lookup.
 
 - GIVEN een medewerker klikt "Ophalen uit BRP" op een Contact met geldig BSN
 - WHEN het systeem een modal toont
-- THEN moet de medewerker een "Verzoekreden" selecteren (verplicht dropdown)
-- AND zonder selectie kan de "Ophalen"-knop niet geklikt worden (greyed out)
+- THEN moet de medewerker een "Verzoekreden" en een grondslag selecteren (verplichte dropdowns)
+- AND zonder beide selecties kan de "Ophalen"-knop niet geklikt worden (greyed out) en verstuurt het formulier niets
 - AND geen API-call naar HaalCentraal wordt gedaan
 
 #### Scenario: Doelbinding wordt vastgelegd (REQ-BSN-002-02)
@@ -80,6 +81,7 @@ Elke BRP-lookup moet een geldige verzoekreden en doelbinding hebben, vastgelegd 
 - AND de lookup gaat door naar HaalCentraal
 
 #### Scenario: Vrij tekstveld voor specifieke onderbouwing (REQ-BSN-002-03)
+@e2e exclude covered by cashDropJustificationBrpKeywordModals.spec.js::BrpDoelbindingModal adds a note of twenty characters or more to the reason, and the VOG flag and leaves a shorter note out of the reason (vitest): a note of 20 or more characters is appended to the reason as 'Overig — Inzage gevraagd door betrokkene', a shorter one is dropped; BrpLookupGoldenTest (phpunit), case 'lookup: remote hit, basis and links', saves the lookup request with that verzoekreden, and BsnAuditTraceTest::testGolden writes the verzoekreden on the BsnAuditRecord.
 
 - GIVEN de verzoekreden is geselecteerd
 - WHEN de medewerker aanvullende toelichting invult van >= 20 tekens
