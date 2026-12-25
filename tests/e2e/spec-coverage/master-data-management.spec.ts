@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -25,6 +25,7 @@
  * The ONE thing a browser can still decide is REQ-MDM-010: whether pipelinq's
  * retired read-API is really gone from the router. That is asserted below.
  */
+
 import { expect, test } from '@playwright/test'
 import { assertNoHardError, openApp } from '../helpers/pipelinq.ts'
 

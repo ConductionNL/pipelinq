@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -10,6 +10,7 @@
  *
  * @spec openspec/specs/appointment-booking/spec.md
  */
+
 export default {
 	props: {
 		/** The rows the host form binds. */

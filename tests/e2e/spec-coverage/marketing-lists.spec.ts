@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -35,6 +35,7 @@
  * every state, and 5 list-scoped ConsentRecords. Every literal asserted below
  * was read out of that file, not guessed.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

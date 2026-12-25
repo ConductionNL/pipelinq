@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -21,6 +21,7 @@
  * @spec openspec/specs/activity-timeline/spec.md#requirement-timeline-must-be-filterable-and-searchable
  * @spec openspec/specs/activity-timeline/spec.md#requirement-timeline-ui-must-display-entries-grouped-by-date
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

@@ -1,10 +1,11 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Gate-19 behavioral e2e coverage for the Products index page (/products).
  * Maps to openspec/specs/product-service-catalog/spec.md.
  */
+
 import { expect, test } from '@playwright/test'
 import {
 	assertNoHardError,

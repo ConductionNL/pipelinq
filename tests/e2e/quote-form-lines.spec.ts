@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,6 +19,7 @@
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-the-quote-form-edits-the-lines-as-a-table
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-the-server-keeps-the-quote-totals-with-its-lines
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
