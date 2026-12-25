@@ -490,8 +490,8 @@ class WorklistService implements WorklistServiceInterface {
 	 * Only the kinds the lens keeps are read: a list narrowed to tickets
 	 * reads no leads, pipelines or tasks, as the lens would drop them anyway.
 	 *
-	 * @param array<int, array<string, string>> $assigneeFilters One `assignee` filter per user; an empty one for everyone.
-	 * @param array{done: bool, lens: string}   $reading         `done` keeps finished work too; `lens` is `tickets`, `leads`, `tasks`, or '' / any other value for every kind.
+	 * @param array<int, array<string, string>> $assigneeFilters One `assignee` filter per user; empty for everyone.
+	 * @param array{done: bool, lens: string}   $reading         `done` keeps finished work too; `lens` narrows to one kind.
 	 *
 	 * @return array<int, array<string, mixed>> The items.
 	 *
@@ -838,8 +838,9 @@ class WorklistService implements WorklistServiceInterface {
 	 * @return int Comparator result.
 	 */
 	private function compareDueDates(array $a, array $b): int {
-		$hasDueA = $this->hasDueDate(row: $a);
-		$hasDueB = $this->hasDueDate(row: $b);
+		// A due date counts when set and non-empty, as the client's truthiness test does (MyWorkWidget.vue:108-110).
+		$hasDueA = ($a['dueDate'] ?? '') !== '';
+		$hasDueB = ($b['dueDate'] ?? '') !== '';
 		if ($hasDueA === true && $hasDueB === true) {
 			if ($a['dueTimestamp'] === null || $b['dueTimestamp'] === null) {
 				// Unparseable date string: the client comparator yields NaN,
@@ -860,18 +861,6 @@ class WorklistService implements WorklistServiceInterface {
 
 		return 0;
 	}//end compareDueDates()
-
-	/**
-	 * Whether a row carries a due date — mirrors the client's JS
-	 * truthiness test on the raw dueDate value (MyWorkWidget.vue:108-110).
-	 *
-	 * @param array<string, mixed> $row The worklist row.
-	 *
-	 * @return bool
-	 */
-	private function hasDueDate(array $row): bool {
-		return ($row['dueDate'] ?? null) !== null && $row['dueDate'] !== '';
-	}//end hasDueDate()
 
 	/**
 	 * Stage names flagged isClosed across all pipelines.
