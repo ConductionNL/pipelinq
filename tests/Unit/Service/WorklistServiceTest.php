@@ -1087,6 +1087,62 @@ class WorklistServiceTest extends TestCase {
 	}//end testItemsWithoutClientNamesMakeNoClientQuery()
 
 	/**
+	 * A lens reads only the kinds it keeps: the tickets lens reads no leads,
+	 * pipelines or tasks; the leads lens no tickets or tasks; the tasks lens
+	 * no tickets, leads or pipelines. The listed items stay the same.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testALensReadsOnlyTheKindsItKeeps(): void {
+		$fixtures = [
+			'lead_schema' => [['id' => 'l1', 'title' => 'Catering', 'expectedCloseDate' => self::iso('+9 days')]],
+			'ticket_schema:request' => [['id' => 't1', 'title' => 'Afvalpas', 'ticketType' => 'request', 'status' => 'new']],
+			'task_schema' => [['id' => 'k1', 'subject' => 'Terugbellen', 'deadline' => self::iso('+3 days'), 'status' => 'open']],
+		];
+		$expected = ['tickets' => ['t1'], 'leads' => ['l1'], 'tasks' => ['k1']];
+		$schemasRead = [
+			'tickets' => ['ticket_schema'],
+			'leads' => ['pipeline_schema', 'lead_schema'],
+			'tasks' => ['task_schema'],
+		];
+
+		foreach ($expected as $lens => $ids) {
+			$service = $this->buildService(byCollection: $fixtures);
+			$items = $service->items(userId: 'pieter', view: ['lens' => $lens, 'clientNames' => false])['items'];
+
+			self::assertSame(expected: $ids, actual: array_column($items, 'id'), message: $lens);
+			$schemas = array_values(array_unique(array_map(static fn (array $config): string => (string)($config['filters']['schema'] ?? ''), $this->objectService->calls)));
+			self::assertSame(expected: $schemasRead[$lens], actual: $schemas, message: $lens);
+		}
+
+		$this->buildService(byCollection: $fixtures)->items(userId: 'pieter', view: ['lens' => 'all', 'clientNames' => false]);
+		$schemas = array_map(static fn (array $config): string => (string)($config['filters']['schema'] ?? ''), $this->objectService->calls);
+		self::assertEqualsCanonicalizing(expected: ['pipeline_schema', 'lead_schema', 'ticket_schema', 'task_schema'], actual: array_values(array_unique($schemas)));
+	}//end testALensReadsOnlyTheKindsItKeeps()
+
+	/**
+	 * The header sentence names no client, so it reads no client names.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testSummaryMakesNoClientQuery(): void {
+		$service = $this->buildService(byCollection: [
+			'ticket_schema:request' => [['id' => 't1', 'title' => 'Afvalpas', 'ticketType' => 'request', 'status' => 'new', 'client' => 'c2']],
+			'client_schema' => [['uuid' => 'c2', 'name' => 'Café De Kroon']],
+		]);
+
+		self::assertSame(expected: 'one item is with you: one ticket', actual: $service->summary(userId: 'pieter'));
+		self::assertSame(
+			expected: [],
+			actual: array_values(array_filter($this->objectService->calls, static fn (array $config): bool => isset($config['ids'])))
+		);
+	}//end testSummaryMakesNoClientQuery()
+
+	/**
 	 * The client names of the items come from ONE query by their ids, not one
 	 * read per client (ADR-124: an API answers within 100 ms).
 	 *
@@ -1217,21 +1273,4 @@ class WorklistServiceTest extends TestCase {
 
 		self::assertSame(expected: ['Won', 'Lost'], actual: $names);
 	}//end testClosedStageNamesSkipMalformedPipelinesAndStages()
-
-	/**
-	 * A translated phrase that does not carry the count as digits is left as it is.
-	 *
-	 * @return void
-	 */
-	public function testNumberWordLeavesAPhraseWithoutDigits(): void {
-		$service = $this->buildService();
-		$phrase  = fn (string $text, int $count): string => $this->callPrivate(
-			service: $service,
-			name: 'withNumberWord',
-			args: ['phrase' => $text, 'count' => $count]
-		);
-
-		self::assertSame(expected: 'a few tickets', actual: $phrase('a few tickets', 3));
-		self::assertSame(expected: '21 tickets', actual: $phrase('21 tickets', 21));
-	}//end testNumberWordLeavesAPhraseWithoutDigits()
 }

@@ -35,6 +35,7 @@
 				class="rf-type__options"
 				role="radiogroup"
 				:aria-labelledby="typeLabelId">
+				<!-- eslint-disable @nextcloud/no-deprecated-library-props -- NcRadioGroup migration is a separate change -->
 				<NcCheckboxRadioSwitch
 					v-for="option in typeOptions"
 					:key="option.value"
@@ -48,6 +49,7 @@
 					</template>
 					{{ option.label }}
 				</NcCheckboxRadioSwitch>
+				<!-- eslint-enable @nextcloud/no-deprecated-library-props -->
 			</div>
 		</div>
 

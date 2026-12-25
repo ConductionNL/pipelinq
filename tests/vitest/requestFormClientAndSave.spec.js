@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  *
  * @spec exclude Client-side form behaviour.
  */
+
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const currentUser = { value: { uid: 'ann', displayName: 'Ann' } }

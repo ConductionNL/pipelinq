@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -97,6 +97,32 @@ describe('the Nextcloud Contacten card', () => {
 		expect(wrapper.find('[data-testid="contacts-sync-line"]').text()).toBe(
 			'Card in the address book Pipelinq CRM.',
 		)
+	})
+
+	it('reads Not in Contacts when the status read fails, without throwing', async () => {
+		api.cardStatus.mockRejectedValueOnce(new Error('server down'))
+		const wrapper = mountCard({ entityId: 'c-3', contactsUid: 'u-3' })
+		await flushPromises()
+		expect(api.cardStatus).toHaveBeenCalledWith('u-3')
+		expect(wrapper.find('.pill').text()).toBe('Not in Contacts')
+		expect(wrapper.find('[data-testid="contacts-sync-update"]').exists()).toBe(
+			true,
+		)
+	})
+
+	it('follows the record: a cleared contactsUid reads Not in Contacts again', async () => {
+		api.cardStatus.mockResolvedValueOnce({
+			linked: true,
+			addressBook: 'Pipelinq CRM',
+			updatedAt: null,
+		})
+		const wrapper = mountCard({ entityId: 'c-4', contactsUid: 'u-4' })
+		await flushPromises()
+		expect(wrapper.find('.pill').text()).toBe('Synced with Contacts')
+
+		await wrapper.setProps({ contactsUid: '' })
+		await flushPromises()
+		expect(wrapper.find('.pill').text()).toBe('Not in Contacts')
 	})
 
 	it("sits in the contact page's side column before History", () => {

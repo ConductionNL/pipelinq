@@ -157,6 +157,7 @@ A `createTask` action MUST NOT consult the consent gate: a task is internal work
 - **THEN** nothing is sent, and a `journeyRun` records that contact with the state `refused` and the reason `no_consent`
 
 #### Scenario: A task step asks no consent question
+@e2e exclude covered by tests/Unit/Service/Marketing/JourneyStepRunnerTest.php::testATaskStepDoesNotConsultTheConsentGate (phpunit): a createTask step for a contact the gate would refuse writes the task and records task-created without asking the gate; run green locally, mutation-checked.
 
 - **WHEN** a journey's action is `createTask` and the contact has no consent
 - **THEN** the task is written and the run records `task-created`

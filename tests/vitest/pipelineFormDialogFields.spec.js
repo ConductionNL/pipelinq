@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -251,6 +251,23 @@ describe('PipelineFormDialog fields', () => {
 		await button(wrapper, 'Save').trigger('click')
 		pipeline = wrapper.emitted('save')[1][0]
 		expect(pipeline.propertyMappings).toEqual([])
+	})
+})
+
+describe('PipelineFormDialog new mapping', () => {
+	it('adds a row with a schema slug, a column property defaulting to stage and an optional totals property', async () => {
+		const wrapper = await mountForm({ ...PIPELINE, propertyMappings: [] })
+		await button(wrapper, 'Add mapping').trigger('click')
+
+		const slug = fields(wrapper, 'Schema slug')[0]
+		const column = fields(wrapper, 'Column property')[0]
+		const totals = fields(wrapper, 'Totals property')[0]
+		expect(slug.element.value).toBe('')
+		expect(slug.attributes('placeholder')).toBe('e.g. lead, request')
+		expect(column.element.value).toBe('stage')
+		expect(totals.element.value).toBe('')
+		expect(totals.attributes('placeholder')).toBe('e.g. value (optional)')
+		expect(wrapper.text()).not.toContain('No mappings yet')
 	})
 })
 

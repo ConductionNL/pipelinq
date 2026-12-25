@@ -532,6 +532,7 @@ against the other recipients and to skip a follower who may no longer read
 the object.
 
 #### Scenario: A follower hears about a ticket change
+@e2e exclude covered by WatcherRecipientsTest::testUpdateRulesAddressTheWatchers (phpunit): ticket.ticketUpdated lists the assignee and the watchers block, so Sanne is notified as today and Jeroen as a follower.
 
 - GIVEN a ticket assigned to Sanne and followed by Jeroen
 - WHEN Sanne changes the ticket's status
@@ -539,6 +540,7 @@ the object.
 - AND Sanne receives the same notification as today
 
 #### Scenario: A follower hears that a lead was won
+@e2e exclude covered by WatcherRecipientsTest::testUpdateRulesAddressTheWatchers (phpunit): lead.leadWon lists the sales group, the assignee and the watchers block, so a follower outside the group is addressed.
 
 - GIVEN a lead followed by Jeroen, who is not its assignee and not in the `sales` group
 - WHEN the lead is moved to won
@@ -551,6 +553,7 @@ the object.
 - THEN Jeroen receives one "Lead changed" notification, not two
 
 #### Scenario: A ticket nobody follows notifies as before
+@e2e exclude covered by WatcherRecipientsTest::testUpdateRulesAddressTheWatchers (phpunit): the assignee recipient stays on every update rule next to the watchers block, which addresses nobody when there are no followers.
 
 - GIVEN a ticket with no followers
 - WHEN the ticket is changed

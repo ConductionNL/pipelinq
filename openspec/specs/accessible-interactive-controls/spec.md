@@ -17,6 +17,8 @@ behavior exactly. Toggle controls additionally MUST expose `aria-expanded`.
 
 #### Scenario: Dashboard widget header toggle is keyboard-operable
 
+@e2e exclude covered by prospectWidgetToggleKeyboard.spec.js::ProspectWidget expand toggle is a native button whose aria-expanded follows each activation (vitest): the toggle is a native button, so Enter and Space act as a click, and aria-expanded and the body follow each activation.
+
 - **GIVEN** the Prospect Discovery dashboard widget's collapsible header
   (`ProspectWidget.vue`)
 - **WHEN** a keyboard-only user Tabs to the header and presses Enter or Space

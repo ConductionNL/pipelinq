@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -25,6 +25,7 @@
  * @spec openspec/specs/client-management/spec.md#requirement-contact-person-update-and-deletion
  * @spec openspec/specs/client-management/spec.md#requirement-contact-person-list-and-search
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

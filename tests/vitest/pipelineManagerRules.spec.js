@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -118,6 +118,17 @@ describe('describing pipelines', () => {
 			stages: 'ABCDEF'.split('').map((name, order) => ({ name, order })),
 		}
 		expect(w.vm.stagePreview(many)).toBe('A → B → ... → E → F')
+	})
+
+	it('counts one stage in the singular and five in the plural', async () => {
+		const w = await mountManager([])
+		const stages = (count) => ({
+			stages: Array.from({ length: count }, () => ({})),
+		})
+		expect([w.vm.stageCount(stages(1)), w.vm.stageCount(stages(5))]).toEqual([
+			'1 stage',
+			'5 stages',
+		])
 	})
 
 	it('opens the form for a new or an existing pipeline, and closes it', async () => {

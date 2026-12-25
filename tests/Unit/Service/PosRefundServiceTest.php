@@ -506,6 +506,26 @@ class PosRefundServiceTest extends TestCase {
 	}//end testRecalculateLinePartialProportion()
 
 	/**
+	 * Returning 1 of 3 "Broodje kaas" (4.25 at 9%: line tax 1.15, line total
+	 * 13.90) refunds a third of the stored line: tax 0.38, total 4.63.
+	 *
+	 * @spec openspec/specs/pos-refund-return/spec.md#scenario-7-refund-partial-quantity
+	 *
+	 * @return void
+	 */
+	public function testReturningOneOfThreeRefundsAThirdOfTheLine(): void {
+		$computed = $this->service->recalculateLine([
+			'quantity' => 3,
+			'taxAmount' => 1.15,
+			'lineTotal' => 13.90,
+		], 1.0);
+
+		$this->assertEqualsWithDelta(1 / 3, $computed['ratio'], 0.000001);
+		$this->assertSame(0.38, $computed['taxAmount']);
+		$this->assertSame(4.63, $computed['lineTotal']);
+	}//end testReturningOneOfThreeRefundsAThirdOfTheLine()
+
+	/**
 	 * recalculateLine clamps a returnedQty above the original quantity to the
 	 * full line so an over-quantity return can never inflate the refund.
 	 *
@@ -876,6 +896,47 @@ class PosRefundServiceTest extends TestCase {
 		$this->assertSame(14.70, $refund['totalTax']);
 		$this->assertSame(84.70, round($refund['refundAmount'] + $refund['totalTax'], 2));
 	}//end testAFullRefundOfTheWorkedSaleGives70And1470()
+
+	/**
+	 * Scenario "29 Partial refund scenario": one of two A (2 x 10) and one of
+	 * three C (3 x 5) refund 10 and 5; B (1 x 100) has no refund line and
+	 * adds nothing.
+	 *
+	 * @spec openspec/specs/pos-refund-return/spec.md#scenario-29-partial-refund-scenario
+	 *
+	 * @return void
+	 */
+	public function testAPartialRefundCountsOnlyTheReturnedShareOfTheChosenLines(): void {
+		$this->seed([], ['returnedQuantity' => 1], ['quantity' => 2, 'taxAmount' => 0.0, 'lineTotal' => 20.00], ['total' => 135.00]);
+		$this->objects->store['posTransactionLine_schema']['line-b'] = [
+			'id' => 'line-b',
+			'quantity' => 1,
+			'taxAmount' => 0.0,
+			'lineTotal' => 100.00,
+			'product' => 'prod-b',
+		];
+		$this->objects->store['posTransactionLine_schema']['line-c'] = [
+			'id' => 'line-c',
+			'quantity' => 3,
+			'taxAmount' => 0.0,
+			'lineTotal' => 15.00,
+			'product' => 'prod-c',
+		];
+		$this->objects->store['posRefundLine_schema']['rl-c'] = [
+			'id' => 'rl-c',
+			'refund' => 'ref-1',
+			'originalLine' => 'line-c',
+			'returnedQuantity' => 1,
+			'restock' => true,
+		];
+
+		$refund = $this->service->recalculateTotals('ref-1');
+
+		$this->assertSame(15.00, $refund['refundAmount']);
+		$this->assertSame(0.00, $refund['totalTax']);
+		$this->assertSame(10.00, $this->objects->store['posRefundLine_schema']['rl-1']['lineTotal']);
+		$this->assertSame(5.00, $this->objects->store['posRefundLine_schema']['rl-c']['lineTotal']);
+	}//end testAPartialRefundCountsOnlyTheReturnedShareOfTheChosenLines()
 
 	/**
 	 * Scenario "17 Stock movement event structure": the event names its type,

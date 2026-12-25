@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -66,6 +66,44 @@ describe('lead contact roles', () => {
 		expect(roles.crmRoleLabel('evaluator')).toBe('Evaluator')
 		expect(roles.crmRoleLabel('gebruiker')).toBe('End user')
 		expect(roles.crmRoleLabel('sponsor')).toBe('sponsor')
+	})
+
+	it('offers the six default CRM roles with the board labels', () => {
+		expect(roles.CRM_ROLES.map((r) => r.value).sort()).toEqual([
+			'beinvloeder',
+			'beslisser',
+			'evaluator',
+			'gatekeeper',
+			'gebruiker',
+			'kampioen',
+		])
+		expect(roles.crmRoleOptions().map((o) => o.label)).toEqual([
+			'Decision maker',
+			'Champion',
+			'Gatekeeper',
+			'Influencer',
+			'Evaluator',
+			'End user',
+		])
+	})
+
+	it("lists a lead's three contacts with the decision maker first, each with a role badge", () => {
+		const rows = [
+			{ id: 'maria', type: 'beinvloeder' },
+			{ id: 'pieter', type: 'gatekeeper' },
+			{ id: 'jan', type: 'beslisser' },
+		]
+		expect(roles.sortByCrmRole(rows).map((r) => r.id)).toEqual([
+			'jan',
+			'pieter',
+			'maria',
+		])
+		const view = readFileSync(
+			resolve(__dirname, '../../src/components/LeadContactRoles.vue'),
+			'utf8',
+		)
+		expect(view).toContain('v-for="role in sortedContactRoles"')
+		expect(view).toContain('getRoleLabel(role.type)')
 	})
 
 	it('lists the decision maker first, then champion and gatekeeper', () => {

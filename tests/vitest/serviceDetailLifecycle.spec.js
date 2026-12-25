@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  *
  * @spec openspec/changes/round3-review-points/specs/appointment-booking/spec.md
  */
+
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const subscription = vi.hoisted(() => ({ useObjectSubscription: vi.fn() }))

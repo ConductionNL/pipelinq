@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  * Covers, from openspec/changes/clients-preferred-name:
  *   REQ-CPN-001 "A KCC agent records a roepnaam"
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

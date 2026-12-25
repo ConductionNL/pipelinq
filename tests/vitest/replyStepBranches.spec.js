@@ -1,10 +1,11 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Branches of two sends pinned before they were split into named steps:
  * saving the answer to a customer, and sending a message again.
  */
+
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const store = vi.hoisted(() => ({ fetchObject: vi.fn(), saveObject: vi.fn() }))
