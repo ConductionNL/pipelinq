@@ -321,25 +321,36 @@ class RequestConversation {
 	 * @spec openspec/changes/conversation-sender-full-name/specs/portal-contribution/spec.md#requirement-the-conversation-names-the-handler-in-full
 	 */
 	private function handlerFullName(array $request): string {
-		$first       = $this->text(value: ($request['handlerName'] ?? null));
-		$assignments = ($request['assignments'] ?? null);
-		if ($first === '' || is_array($assignments) === false || $assignments === []) {
-			return $first;
-		}
-
-		$last = end($assignments);
-		$name = '';
-		if (is_array($last) === true) {
-			$name = $this->text(value: ($last['name'] ?? null));
-		}
-
-		$words = preg_split('/\s+/', $name);
-		if ($name === '' || $words === false || $words[0] !== $first) {
+		$first = $this->text(value: ($request['handlerName'] ?? null));
+		$name  = $this->latestAssignmentName(assignments: ($request['assignments'] ?? null));
+		if ($first === '' || strtok(string: $name, token: " \t\n") !== $first) {
 			return $first;
 		}
 
 		return $name;
 	}//end handlerFullName()
+
+	/**
+	 * The display name of the latest assignment (TicketAssignmentsListener), or ''.
+	 *
+	 * @param mixed $assignments The ticket's `assignments`.
+	 *
+	 * @return string The name ('' when there is none).
+	 *
+	 * @spec openspec/changes/conversation-sender-full-name/specs/portal-contribution/spec.md#requirement-the-conversation-names-the-handler-in-full
+	 */
+	private function latestAssignmentName(mixed $assignments): string {
+		if (is_array($assignments) === false || $assignments === []) {
+			return '';
+		}
+
+		$last = end($assignments);
+		if (is_array($last) === false) {
+			return '';
+		}
+
+		return $this->text(value: ($last['name'] ?? null));
+	}//end latestAssignmentName()
 
 	/**
 	 * One handler answer kept on the request, as a case message entry.
