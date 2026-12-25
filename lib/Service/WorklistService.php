@@ -53,6 +53,7 @@ use OCA\Pipelinq\Service\Worklist\WeekStats;
 use OCA\Pipelinq\Service\Worklist\WorkBuckets;
 use OCA\Pipelinq\Service\Worklist\WorkClientNames;
 use OCA\Pipelinq\Service\Worklist\WorkScope;
+use OCA\Pipelinq\Service\Worklist\WorkSummary;
 use OCA\Pipelinq\Service\Worklist\WorkTicketReads;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\IAppConfig;
@@ -98,18 +99,6 @@ class WorklistService implements WorklistServiceInterface {
 	 * @var int
 	 */
 	private const DEFAULT_PRIORITY_RANK = 2;
-
-	/**
-	 * Counts one to twenty as words, through the translations.
-	 *
-	 * @var array<int, string>
-	 */
-	private const NUMBER_WORDS = [
-		1 => 'one', 2 => 'two', 3 => 'three', 4 => 'four', 5 => 'five', 6 => 'six', 7 => 'seven',
-		8 => 'eight', 9 => 'nine', 10 => 'ten', 11 => 'eleven', 12 => 'twelve', 13 => 'thirteen',
-		14 => 'fourteen', 15 => 'fifteen', 16 => 'sixteen', 17 => 'seventeen', 18 => 'eighteen',
-		19 => 'nineteen', 20 => 'twenty',
-	];
 
 	/**
 	 * Request statuses that mean "done" — excluded from the worklist
@@ -670,72 +659,9 @@ class WorklistService implements WorklistServiceInterface {
 	public function summary(string $userId): string {
 		$items = $this->items(userId: $userId, view: ['clientNames' => false])['items'];
 		$counts = (new WorkBuckets())->countsByLens(items: $items);
-		$dueNow = count(array_filter($items, static fn (array $item): bool => $item['bucket'] === 'answer-today'));
 
-		if ($items === []) {
-			return $this->l10n->t('Nothing is with you right now');
-		}
-
-		$kinds = $this->kindsPhrase(counts: $counts);
-		$sentence = $this->counted(singular: '%n item is with you', plural: '%n items are with you', count: count($items)) . ': ' . $kinds;
-		if ($dueNow > 0) {
-			$sentence .= '; ' . $this->counted(singular: '%n must be answered today', plural: '%n must be answered today', count: $dueNow);
-		}
-
-		return $sentence;
+		return (new WorkSummary(l10n: $this->l10n))->sentence(items: $items, counts: $counts);
 	}//end summary()
-
-	/**
-	 * The kinds of work as a list: "two tickets and one lead", "one ticket, one lead and two follow-ups".
-	 *
-	 * @param array{tickets: int, leads: int, tasks: int} $counts The counts by lens.
-	 *
-	 * @return string The phrase.
-	 */
-	private function kindsPhrase(array $counts): string {
-		$phrases = [
-			'tickets' => $this->counted(singular: '%n ticket', plural: '%n tickets', count: $counts['tickets']),
-			'leads' => $this->counted(singular: '%n lead', plural: '%n leads', count: $counts['leads']),
-			'tasks' => $this->counted(singular: '%n follow-up', plural: '%n follow-ups', count: $counts['tasks']),
-		];
-		$parts = array_values(
-			array_filter($phrases, static fn (string $key): bool => ($counts[$key] > 0), ARRAY_FILTER_USE_KEY)
-		);
-		$last = array_pop($parts);
-		if ($parts === []) {
-			return $last;
-		}
-
-		return $this->l10n->t('%1$s and %2$s', [implode(', ', $parts), $last]);
-	}//end kindsPhrase()
-
-	/**
-	 * A counted phrase with the count written as a word from one to twenty
-	 * ("negen items", board PqMyWork), as digits above.
-	 *
-	 * @param string $singular The phrase for one, with `%n`.
-	 * @param string $plural   The phrase for more, with `%n`.
-	 * @param int    $count    The count.
-	 *
-	 * @return string The phrase.
-	 *
-	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
-	 */
-	private function counted(string $singular, string $plural, int $count): string {
-		$phrase = $this->l10n->n($singular, $plural, $count);
-		$word   = (self::NUMBER_WORDS[$count] ?? '');
-		if ($word === '') {
-			return $phrase;
-		}
-
-		$digits = (string)$count;
-		$offset = strpos($phrase, $digits);
-		if ($offset === false) {
-			return $phrase;
-		}
-
-		return substr($phrase, 0, $offset) . $this->l10n->t($word) . substr($phrase, ($offset + strlen($digits)));
-	}//end counted()
 
 	/**
 	 * Each item with the name of its client (`clientName`), every client of

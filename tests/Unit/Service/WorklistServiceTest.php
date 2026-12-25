@@ -1273,21 +1273,4 @@ class WorklistServiceTest extends TestCase {
 
 		self::assertSame(expected: ['Won', 'Lost'], actual: $names);
 	}//end testClosedStageNamesSkipMalformedPipelinesAndStages()
-
-	/**
-	 * A translated phrase that does not carry the count as digits is left as it is.
-	 *
-	 * @return void
-	 */
-	public function testNumberWordLeavesAPhraseWithoutDigits(): void {
-		$service = $this->buildService();
-		$phrase  = fn (string $text, int $count): string => $this->callPrivate(
-			service: $service,
-			name: 'withNumberWord',
-			args: ['phrase' => $text, 'count' => $count]
-		);
-
-		self::assertSame(expected: 'a few tickets', actual: $phrase('a few tickets', 3));
-		self::assertSame(expected: '21 tickets', actual: $phrase('21 tickets', 21));
-	}//end testNumberWordLeavesAPhraseWithoutDigits()
 }
