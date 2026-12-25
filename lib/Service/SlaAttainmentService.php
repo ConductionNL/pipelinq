@@ -691,6 +691,10 @@ class SlaAttainmentService implements SlaAttainmentServiceInterface {
 		}
 
 		$value = $row->$method();
-		return (is_array($value) === true) ? $value : null;
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		return $value;
 	}//end methodArray()
 }//end class

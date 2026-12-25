@@ -718,7 +718,11 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 			return $raw;
 		}
 
-		return (is_string($raw) === true) ? $this->timestampFromString(value: $raw) : null;
+		if (is_string($raw) === false) {
+			return null;
+		}
+
+		return $this->timestampFromString(value: $raw);
 	}//end timestampSeconds()
 
 	/**
@@ -734,7 +738,11 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 		}
 
 		$parsed = strtotime($value);
-		return ($parsed === false) ? null : $parsed;
+		if ($parsed === false) {
+			return null;
+		}
+
+		return $parsed;
 	}//end timestampFromString()
 
 	/**
