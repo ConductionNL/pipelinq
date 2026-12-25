@@ -69,8 +69,10 @@ introduced.
 The win probability SHALL be visible to a salesperson on the `Leads` index, on the lead page's Deal data and on the pipeline board's lead cards, as boards PqLeads, PqLead and PqPipeline draw it. The index column SHALL be labelled "Win chance" and SHALL show `winProbability` with the shared colour-banded `lead-probability` cell widget; the lead score (`qualificationScore`) SHALL keep a label of its own and SHALL NOT be shown as "Win chance". Because `winProbability` is a calculation with `materialise: false`, each of these pages SHALL request it from OpenRegister with `_extend[]=calculations` through a declared `extend` option on the page, not through page-specific code.
 
 #### Scenario: Deal page shows win probability
+@e2e exclude covered by tests/vitest/leadWinProbabilitySurfaces.spec.js::shows winProbability as the win chance in the Deal data and the side card (vitest): the Deal widget includes winProbability, labelled Win chance and read-only, and the side card reads it
+
 - **WHEN** a user opens a lead's detail page
-- **THEN** the Deal widget renders `winProbability` alongside `value`, `probability`, and `status`
+- **THEN** the Deal widget renders `winProbability` as the read-only "Win chance" alongside `value` (the stored `probability` is left out; the stage chance feeds the decay)
 
 #### Scenario: Pipeline list shows a colour-banded win probability column
 - **WHEN** a user views the `Leads` index

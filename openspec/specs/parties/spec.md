@@ -53,7 +53,6 @@ available.
 - **THEN** the write is refused
 - **AND** the refusal names `fy` and lists `nl` and `en`.
 - e2e: `tests/e2e/correspondence-language.spec.ts`
-@e2e exclude covered by CorrespondenceLanguageServiceTest::testAnUnrenderableTagIsRefused (phpunit): setting fy answers 422 naming fy, nl and en and writes nothing (mutation-checked on the refusal); the browser check below still exists
 
 ### Requirement: The language to write in resolves with its reason (REQ-PCL-003)
 
@@ -71,7 +70,6 @@ of the three answered.
 - **THEN** it answers `en`
 - **AND** it names the party's preference as the rule.
 - e2e: `tests/e2e/correspondence-language.spec.ts`
-@e2e exclude covered by CorrespondenceLanguageServiceTest::testThePartysOwnPreferenceAnswers (phpunit): a party with correspondenceLanguage en resolves to en with RULE_PARTY as the rule
 
 #### Scenario: The instance default answers, and says so
 

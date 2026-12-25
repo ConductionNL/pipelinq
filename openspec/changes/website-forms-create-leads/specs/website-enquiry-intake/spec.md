@@ -10,6 +10,7 @@ The shipped `website-contact` and `website-partner` forms SHALL name `lead` as t
 - **AND** the lead names the contact with that email address (matched, or created when none matches) and the client with that organisation name
 
 #### Scenario: A support form still creates a ticket
+@e2e exclude covered by tests/Unit/Service/WebForm/WebFormIntakeServiceTest.php::testSupportFormCreatesATicket (phpunit, run green locally)
 - **WHEN** a visitor submits `website-support`
 - **THEN** a ticket is created with the reporter fields, as before
 
@@ -22,5 +23,6 @@ The shipped `website-contact` and `website-partner` forms SHALL name `lead` as t
 The repair step SHALL change a published `website-contact` or `website-partner` form to the lead destination only while its destination, mapping, fixed values, fallbacks and required-one-of list still equal the ticket form that shipped. A form that differs in any of them SHALL be left as it is, and a second run SHALL change nothing.
 
 #### Scenario: A customised form is left alone
+@e2e exclude covered by tests/Unit/Service/WebForm/WebFormLeadFormsTest.php::testACustomisedFormIsLeftAlone (phpunit, data set 'another fixed value' among others; run green locally)
 - **WHEN** an administrator added a fixed value to `website-contact` before the upgrade
 - **THEN** the repair step does not change that form

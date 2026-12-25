@@ -138,6 +138,12 @@ class UpdateNotificationRulesTest extends TestCase {
 					continue;
 				}
 
+				// A rule that mails an outside address (kind email, e.g. the citizen of a callback
+				// request) is not one of the in-app update notifications this test is about.
+				if (in_array('email', array_column(($rule['recipients'] ?? []), 'kind'), true) === true) {
+					continue;
+				}
+
 				$this->assertSame(['nc-notification'], $rule['channels'], "$slug.$name channels");
 				$this->assertNotEmpty($rule['subject']['en'] ?? null, "$slug.$name English subject");
 				$this->assertNotEmpty($rule['subject']['nl'] ?? null, "$slug.$name Dutch subject");

@@ -103,11 +103,11 @@ class PosCustomerLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	private function stubAppConfig(): void {
+	private function stubAppConfig(array $overrides = []): void {
 		$this->appConfig->method('getValueString')
 			->willReturnCallback(
-				static function (string $app, string $key, string $default = '') {
-					$values = [
+				static function (string $app, string $key, string $default = '') use ($overrides) {
+					$values = $overrides + [
 						'register' => 'reg-1',
 						'contact_schema' => 'contact',
 						'posTransaction_schema' => 'posTransaction',
@@ -438,6 +438,55 @@ class PosCustomerLinkServiceTest extends TestCase {
 	}//end testHistoryDepthBounds()
 
 	/**
+	 * An admin history depth of 20 makes a lookup that names no limit return
+	 * twenty sales instead of the default ten.
+	 *
+	 * @return void
+	 */
+	public function testAnAdminHistoryDepthOfTwentyReturnsTwentySales(): void {
+		$this->stubAppConfig(overrides: ['customerHistoryDepth' => '20']);
+		$rows = [];
+		for ($i = 1; $i <= 25; $i++) {
+			$rows[] = ['id' => 't' . $i, 'status' => 'settled', 'confirmedAt' => sprintf('2026-05-%02dT10:00:00Z', $i), 'total' => $i];
+		}
+
+		$this->objectService->method('findAll')->willReturn($rows);
+
+		$history = $this->service->getCustomerHistory(contactUuid: 'c1', limit: 0);
+
+		$this->assertCount(expectedCount: 20, haystack: $history);
+		// The newest sale leads, the twenty-first newest is cut off.
+		$this->assertSame(expected: 't25', actual: $history[0]['id']);
+		$this->assertSame(expected: 't6', actual: $history[19]['id']);
+
+	}//end testAnAdminHistoryDepthOfTwentyReturnsTwentySales()
+
+	/**
+	 * With the email field unchecked a lookup matches the name and the phone
+	 * number, and an address typed in finds nothing.
+	 *
+	 * @return void
+	 */
+	public function testALookupIgnoresTheEmailWhenTheAdminUnchecksIt(): void {
+		$this->stubAppConfig(overrides: ['customerSearchFields' => 'name,phone']);
+		$this->objectService->method('findAll')->willReturn(
+			[
+				['id' => 'c1', 'name' => 'Maria García', 'email' => 'maria@example.nl', 'phone' => '+31 6 1234 5678'],
+				['id' => 'c2', 'name' => 'Henk de Vries', 'email' => 'henk@example.nl', 'phone' => '+31 6 8765 4321'],
+			]
+		);
+
+		$this->assertSame(expected: [], actual: $this->service->searchCustomers(query: 'henk@example'));
+
+		$byName = $this->service->searchCustomers(query: 'henk');
+		$this->assertSame(expected: ['c2'], actual: array_column($byName, 'id'));
+
+		$byPhone = $this->service->searchCustomers(query: '8765');
+		$this->assertSame(expected: ['c2'], actual: array_column($byPhone, 'id'));
+
+	}//end testALookupIgnoresTheEmailWhenTheAdminUnchecksIt()
+
+	/**
 	 * IsSyncEnabled defaults to true; 'false' string disables.
 	 *
 	 * @return void
@@ -608,4 +657,69 @@ class PosCustomerLinkServiceTest extends TestCase {
 		$this->assertSame(expected: 'success', actual: $saved['consentSyncStatus']);
 
 	}//end testAttachWritesCustomerAndConsent()
+
+	/**
+	 * Attach with the consent box unchecked and with the sync switched off.
+	 *
+	 * @param bool                  $consent   Whether the cashier ticked the consent box.
+	 * @param array<string, string> $overrides App config values replacing the defaults.
+	 *
+	 * @return array{saved: array<string, mixed>, writes: list<array<string, mixed>>}
+	 */
+	private function attachWith(bool $consent, array $overrides = []): array {
+		$this->stubAppConfig(overrides: $overrides);
+		$this->objectService->method('find')->willReturnCallback(
+			static function (int|string $id) {
+				if ($id === 'c1') {
+					return self::entity(['id' => 'c1', 'name' => 'Maria', 'doNotContact' => false]);
+				}
+
+				return self::entity(['id' => 't1', 'status' => 'draft']);
+			}
+		);
+		$writes = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			static function (array $object) use (&$writes) {
+				$writes[] = $object;
+				return self::entity($object);
+			}
+		);
+
+		$saved = $this->service->attachCustomer(transactionId: 't1', contactUuid: 'c1', marketingConsent: $consent);
+
+		return ['saved' => $saved, 'writes' => $writes];
+	}//end attachWith()
+
+	/**
+	 * An unchecked consent box saves marketingConsent false and writes nothing to the contact.
+	 *
+	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-004
+	 *
+	 * @return void
+	 */
+	public function testUncheckedConsentWritesOnlyTheTransaction(): void {
+		$result = $this->attachWith(consent: false);
+
+		$this->assertFalse(condition: $result['saved']['marketingConsent']);
+		$this->assertSame(expected: '', actual: $result['saved']['consentSyncStatus']);
+		$this->assertCount(expectedCount: 1, haystack: $result['writes']);
+		$this->assertSame(expected: 't1', actual: $result['writes'][0]['id']);
+	}//end testUncheckedConsentWritesOnlyTheTransaction()
+
+	/**
+	 * With the Pipelinq sync switched off a ticked consent stays on the
+	 * transaction and is not written to the contact.
+	 *
+	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-004
+	 *
+	 * @return void
+	 */
+	public function testSyncSwitchedOffKeepsConsentOnTheTransactionOnly(): void {
+		$result = $this->attachWith(consent: true, overrides: ['enablePipelinqSync' => 'false']);
+
+		$this->assertTrue(condition: $result['saved']['marketingConsent']);
+		$this->assertSame(expected: '', actual: $result['saved']['consentSyncStatus']);
+		$this->assertCount(expectedCount: 1, haystack: $result['writes']);
+		$this->assertSame(expected: 't1', actual: $result['writes'][0]['id']);
+	}//end testSyncSwitchedOffKeepsConsentOnTheTransactionOnly()
 }//end class

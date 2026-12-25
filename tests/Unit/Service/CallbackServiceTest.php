@@ -134,6 +134,28 @@ class CallbackServiceTest extends TestCase {
 	}//end testAddAttemptHandlesMissingAttemptsKey()
 
 	/**
+	 * The task keeps the latest attempt's time and result as plain fields, for the citizen rule to watch.
+	 *
+	 * @spec openspec/changes/callback-citizen-notifications/specs/callback-management/spec.md#scenario-notify-citizen-that-callback-was-attempted
+	 *
+	 * @return void
+	 */
+	public function testAddAttemptKeepsTheLatestAttemptAsPlainFields(): void {
+		$taskData = [
+			'lastAttemptAt' => '2024-01-01T10:00:00+00:00',
+			'lastAttemptResult' => 'bereikt',
+			'attempts' => [
+				['timestamp' => '2024-01-01T10:00:00+00:00', 'result' => 'bereikt', 'notes' => ''],
+			],
+		];
+		$result = $this->service->addAttempt(taskData: $taskData, result: 'niet_bereikbaar');
+
+		$this->assertSame(expected: 'niet_bereikbaar', actual: $result['lastAttemptResult']);
+		$this->assertSame(expected: $result['attempts'][1]['timestamp'], actual: $result['lastAttemptAt']);
+		$this->assertNotSame(expected: '2024-01-01T10:00:00+00:00', actual: $result['lastAttemptAt']);
+	}//end testAddAttemptKeepsTheLatestAttemptAsPlainFields()
+
+	/**
 	 * Test threshold reached with 3 unsuccessful attempts.
 	 *
 	 * @return void

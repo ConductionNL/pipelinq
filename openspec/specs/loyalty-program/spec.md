@@ -92,12 +92,13 @@ highest-priority match wins (non-cumulative). Credits MUST be immutable ledger e
 - AND a log entry MUST record "max reached for this customer this period"
 
 #### Scenario: Disabled account blocks points (REQ-LOY-002-05)
+@e2e exclude covered by LoyaltyEngineCreditGoldenTest::testGolden (phpunit), case 'account inactive': for an account with status frozen the purchase credits nothing (no ledger write in the trace), answers status blocked with reason 'account frozen' and logs 'Pipelinq: account disabled, points credit skipped' with the account and customer id.
 
-- GIVEN a customer's loyalty account with status "geblokkerd"
+- GIVEN a customer's loyalty account whose status is not `active` (blocked, frozen)
 - AND a purchase transaction completes
 - THEN NO PointsLedgerEntry MUST be created
-- AND transaction MUST succeed (POS flow unaffected)
-- AND account status reason MUST be recorded in error log
+- AND transaction MUST succeed (POS flow unaffected): the engine answers `blocked` with reason "account <status>" instead of failing
+- AND the skipped credit MUST be logged ("Pipelinq: account disabled, points credit skipped", with the account and customer id)
 
 ### Requirement: Tier Reclassification (REQ-LOY-003)
 
@@ -318,7 +319,6 @@ covers the difference. Balance tracking MUST be immutable (ledger entries only).
 - AND a GiftCardTransaction of type "redeem" MUST be recorded with bedrag 50, balansNa 0
 - AND status MUST change to "depleted"
 
-@e2e exclude covered by tests/Unit/Service/GiftCardLedgerEntryTest.php::testAFullRedemptionDepletesTheCardAndLedgersARedeem (phpunit): EUR 50 from a EUR 50 card applies 50, currentBalance 0, status depleted, one redeem transaction with amount 50 and balanceAfter 0
 
 #### Scenario: Partial balance consumption with remainder (REQ-LOY-007-02)
 
@@ -330,7 +330,6 @@ covers the difference. Balance tracking MUST be immutable (ledger entries only).
 - AND a GiftCardTransaction of type "partial_redeem" MUST be recorded with bedrag 30, balansNa 20
 - AND status MUST remain "active"
 
-@e2e exclude covered by tests/Unit/Service/GiftCardServiceRedeemGoldenTest.php::testPartialRedemption (phpunit): a partial spend lowers currentBalance, keeps status active and records a partial_redeem transaction with the amount and balanceAfter (EUR 20 of 50 leaving 30 in the test, 30 of 50 leaving 20 in the spec)
 
 #### Scenario: Full balance not enough — split payment (REQ-LOY-007-03)
 @e2e exclude covered by GiftCardServiceRedeemGoldenTest::testSplitPaymentLeavesTheRestOutstanding (phpunit): a EUR 20 card redeemed for EUR 50 applies 20, saves the card at balance 0 with status depleted, records a partial_redeem transaction and answers changeAmount 30 for the POS to collect otherwise
@@ -387,12 +386,14 @@ query performance caching (which is refreshed daily).
 
 #### Scenario: Programme cost estimation (REQ-LOY-008-03)
 
+@e2e exclude covered by LoyaltyReportingServiceTest::testAFiveEuroOptionRedeemedHundredTimesAgainstFiveThousandOfSalesCostsTenPercent (phpunit): 100 redemptions of a 5 EUR option against 5,000 of sales give programmeCostPercent 10.0; testProgrammeCostIsCostOverAssociatedSales covers a sale shared by two redemptions counting once.
+
 - GIVEN a programme with:
   - Redemption option "€5 Discount" (cost 5 EUR to business)
   - 100 redemptions in the period
   - Associated sales value EUR 5000
 - WHEN cost % is calculated
-- THEN cost % MUST be (100 * 5 / 5000) * 100 = 10%
+- THEN cost % MUST be (100 * 5 / 5000) * 100 = 10%, that is the programme cost of EUR 500 over the EUR 5000 of associated sales
 - AND a tooltip MUST explain the calculation
 - AND the metric MUST be configurable per redemption option (cost basis)
 

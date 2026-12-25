@@ -27,6 +27,7 @@ Each kanban column header MUST display the total EUR value of leads in that stag
 - AND stages with zero total value MUST show "EUR 0" (or equivalent with configured label)
 
 #### Scenario: Requests do not contribute to stage value
+@e2e exclude covered by tests/vitest/pipelineBoardLogic.spec.js 'sums only items whose mapping has a totalsProperty, so a request adds nothing to the stage value' (vitest, run green locally; mutation-checked).
 - GIVEN a mixed pipeline has both leads and requests in a stage
 - WHEN the stage revenue is calculated
 - THEN only entities with a configured `totalsProperty` in `propertyMappings` MUST be summed
@@ -39,6 +40,7 @@ Each kanban column header MUST display the total EUR value of leads in that stag
 - AND the value MUST be sortable by clicking the column header
 
 #### Scenario: Value includes product-calculated totals
+@e2e exclude covered by LineRollUpTest::testALeadLineWritesTheLeadValue and testALeadWithoutLinesKeepsItsTypedValue (phpunit): a lead's product lines write their total (3000) into the lead's calculatedValue and value, and a lead without lines keeps its typed value; LeadServiceTest::testPipelineForecastGroupsByStageAndSumsWeightedValue sums each open lead's stored value into its stage total (45000 and 18000, 63000 together).
 - GIVEN a lead with a value auto-calculated from LeadProduct line items
 - WHEN the stage revenue is computed
 - THEN the lead's current value (whether manual or product-calculated) MUST be included in the stage total
@@ -50,6 +52,7 @@ Each kanban column header MUST display the total EUR value of leads in that stag
 Leads that have not been modified for 14 or more days MUST be visually flagged as stale.
 
 #### Scenario: Stale badge on kanban card
+@e2e exclude covered by pipelineAging.spec.js::compares the age to the threshold inclusively (vitest): a lead is stale from 14 days; the board card shows the 'Stale' text for it.
 - GIVEN a lead's `_dateModified` is 14 or more days ago
 - WHEN the kanban board is displayed
 - THEN the lead card MUST show a "Stale" badge with an amber/orange color
@@ -81,6 +84,7 @@ Leads that have not been modified for 14 or more days MUST be visually flagged a
 Pipeline cards MUST show how many days the item has been in its current stage (approximated by days since last modification).
 
 #### Scenario: Days-in-stage badge on kanban card
+@e2e exclude covered by pipelineAging.spec.js::labels today, one day and many days (vitest): formatAge writes Today, 1d and 12d for the card badge.
 - GIVEN an item is on the pipeline board
 - WHEN the card is displayed
 - THEN a days indicator MUST show using the format:
@@ -101,6 +105,7 @@ Pipeline cards MUST show how many days the item has been in its current stage (a
 - AND items younger than 7 days MUST use the default neutral styling
 
 #### Scenario: Aging color coding accessibility
+@e2e exclude covered by pipelineAging.spec.js::writes the day count as text beside every colour class (vitest): every age that gets a colour class also gets its day count as text.
 - GIVEN aging indicators use color to convey urgency
 - THEN the indicator MUST also include text (the day count) to meet WCAG AA requirements
 - AND color alone MUST NOT be the sole means of conveying aging status

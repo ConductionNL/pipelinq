@@ -656,6 +656,32 @@ class PosTransactionServiceCoverageTest extends TestCase {
 	}//end testConfirmOnAccountRequiresCustomer()
 
 	/**
+	 * A cash or card sale needs no customer: confirming one without a customer
+	 * saves it without setting one and hands it to the confirm transition.
+	 *
+	 * @spec openspec/specs/pos-customer-link/spec.md
+	 *
+	 * @return void
+	 */
+	public function testConfirmACardSaleWithoutACustomer(): void {
+		foreach (['card', 'cash'] as $tender) {
+			$this->objects->saveCalls = [];
+			$this->engine->calls = [];
+			$this->objects->defaultFind = ['id' => 'txn-1', 'tenderType' => $tender, 'customer' => null, 'shift' => 'shift-1'];
+			$this->engine->answer = ['id' => 'txn-1', 'status' => 'confirmed'];
+
+			$result = $this->service()->confirmTransaction('txn-1', 'kassa');
+
+			$this->assertSame(['id' => 'txn-1', 'status' => 'confirmed'], $result);
+			$persisted = $this->objects->saveCalls[0]['object'];
+			// Null fields are left out of the save, so the customer stays unset.
+			$this->assertArrayNotHasKey('customer', $persisted);
+			$this->assertSame($tender, $persisted['tenderType']);
+			$this->assertSame([['txn-1', 'confirm']], $this->engine->calls);
+		}
+	}//end testConfirmACardSaleWithoutACustomer()
+
+	/**
 	 * Confirm survives failing line and shift reads and an absent webhook consumer.
 	 *
 	 * @return void
