@@ -108,17 +108,14 @@ The system MUST enforce allowed status transitions as defined in the transition 
 #### Scenario: Valid transition from new to in_progress
 - **WHEN** user changes a request's status from `new` to `in_progress`
 - **THEN** the system MUST update the status
-@e2e exclude covered by TicketLifecycleMatchesSpecTest::testTheTableTransitionsOfARequestInProgressStay (phpunit): the composed ticket lifecycle holds a transition from new to in_progress, so OpenRegister accepts the change
 
 #### Scenario: Valid transition from in_progress to completed
 - **WHEN** user changes a request's status from `in_progress` to `completed`
 - **THEN** the system MUST update the status to `completed` (terminal)
-@e2e exclude covered by TicketLifecycleMatchesSpecTest::testTheTableTransitionsOfARequestInProgressStay and ::testTerminalStatusesLeadNowhere (phpunit): in_progress to completed is a lifecycle transition and completed is in no transition's from list (terminal)
 
 #### Scenario: Valid transition from in_progress to rejected
 - **WHEN** user changes a request's status from `in_progress` to `rejected`
 - **THEN** the system MUST update the status to `rejected` (terminal)
-@e2e exclude covered by TicketLifecycleMatchesSpecTest::testTheTableTransitionsOfARequestInProgressStay and ::testTerminalStatusesLeadNowhere (phpunit): in_progress to rejected is a lifecycle transition and rejected is in no transition's from list (terminal)
 
 #### Scenario: Invalid transition new to converted
 @e2e exclude covered by TicketLifecycleMatchesSpecTest::testANewRequestDoesNotConvertToACase (phpunit): the composed ticket lifecycle has no transition from new to converted, so OpenRegister refuses it.
@@ -126,7 +123,6 @@ The system MUST enforce allowed status transitions as defined in the transition 
 - **THEN** the system MUST reject the transition with a validation error listing allowed transitions
 
 #### Scenario: Invalid transition from terminal status
-@e2e exclude covered by TicketLifecycleMatchesSpecTest::testTerminalStatusesLeadNowhere (phpunit): completed, rejected and converted appear in no transition's from list, so completed to in_progress is refused.
 - **WHEN** user attempts to change a request's status from `completed` to `in_progress`
 - **THEN** the system MUST reject the transition indicating `completed` is terminal
 
@@ -178,7 +174,6 @@ The system MUST provide a full list view with search, sort, filter, and paginati
 - **THEN** clicking again MUST reverse the sort order
 
 #### Scenario: Pagination
-@e2e exclude requires sufficient test data
 - **WHEN** user views the list with 50 requests and page size 25
 - **THEN** the system MUST display 25 requests with navigation to page 2
 
@@ -379,7 +374,6 @@ is no queue record to point at and no queue column to render.
 - **AND** it appears on no agent's `/my-work`
 
 #### Scenario: A request functions with no queue field at all
-@e2e exclude covered by RequestTicketSchemaValidationTest::testARequestCarriesNoQueueProperty (phpunit): the ticket schema declares no queue property and a request without one validates.
 
 - **WHEN** a request is created
 - **THEN** it carries no `queue` property
@@ -450,7 +444,6 @@ The system MUST support linking a request to a specific contact person at the cl
 - **THEN** if no client is selected, the contact picker MUST be disabled with placeholder "Select a client first"
 
 #### Scenario: Contact is cleared when client changes
-@e2e exclude UI state interaction requiring data
 - **GIVEN** a request linked to client "Gemeente Utrecht" and contact "Jan de Vries"
 - **WHEN** the user changes the client to "Provincie Zuid-Holland"
 - **THEN** the `contact` field MUST be cleared (null)

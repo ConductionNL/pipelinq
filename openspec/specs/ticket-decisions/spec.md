@@ -44,6 +44,7 @@ When a ticket has a linked case (`caseReference`), the Decisions tab SHALL also 
 - THEN the decision shows under the case title with a link to decidiq
 
 #### Scenario: No installed app keeps cases
+@e2e exclude covered by DashboardControllerTest::testPageNamesNoCaseTargetWithoutACaseApp (phpunit) and ticketDecisionsTab.spec.js (vitest) 'adds neither key with no case app', 'mounts the same leaf for the linked case, by the ticket's caseReference' and 'mounts decidiq's leaf for the ticket itself, with no other host named and no collapse': without a case app the page gets no case target, so caseRegister and caseSchema stay out of the page config and the case leaf's @config tokens stay unresolved (the host then mounts nothing, nextcloud-vue CnDetailWidgetHost.widgetPropTokens.spec.js), while the ticket's own decisions leaf is still mounted.
 - GIVEN a ticket with a `caseReference` on an instance where no installed app implements the case kind
 - WHEN the handler opens the Decisions tab
 - THEN the tab shows the ticket's own decisions and no list for a case

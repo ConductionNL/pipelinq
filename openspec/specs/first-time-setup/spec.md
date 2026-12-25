@@ -156,6 +156,7 @@ The register descriptor (`pipelinq_register.json` and `register.d/*.json`) SHALL
 pipelinq SHALL NOT ask for a Shillinq or XWiki base URL. It SHALL detect Shillinq as an installed app and SHALL link to it on this server. It SHALL detect XWiki through the XWiki Nextcloud app, or through OpenRegister's `xwiki` integration when OpenRegister and integriq are installed. The admin settings page SHALL show both detections read only. The billing deep link SHALL use the detected Shillinq URL and SHALL be empty when Shillinq is not installed.
 
 #### Scenario: Shillinq is detected
+@e2e exclude covered by IntegrationDetectorTest::testAnInstalledShillinqLinksToThisServer and BillingHandoffControllerTest::testAvailabilityDescribesTheCaller (phpunit): an installed Shillinq links to https://<this server>/index.php/apps/shillinq/, and the billing availability answers that link as deepLinkUrl.
 
 - GIVEN Shillinq is installed
 - WHEN the billing availability is requested

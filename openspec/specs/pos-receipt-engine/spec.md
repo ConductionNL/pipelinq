@@ -433,6 +433,7 @@ Email receipts MUST support both plain-text and HTML/PDF formats per template co
 - AND the email MUST not have attachments
 
 #### Scenario: Email HTML receipt
+@e2e exclude covered by ReceiptServiceTest::testRenderHtmlCarriesItsStylesInline and ReceiptDeliveryServiceCoverageTest::testEmailReceiptSendsToTheCustomerAndLogsIt (phpunit): the emailed receipt always carries an HTML body whose styles are inline (no style block or stylesheet) beside the plain text body
 
 - GIVEN a template configured for HTML email with CSS styling
 - WHEN a receipt is emailed
