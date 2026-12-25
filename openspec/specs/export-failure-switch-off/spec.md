@@ -60,6 +60,7 @@ failed runs and the last error message.
 - WHEN the scheduler runs tonight
 - THEN no run is enqueued for the job
 - AND no new notification is sent
+@e2e exclude covered by ExportSchedulerCatchUpTest::testAJobSwitchedOffYesterdayIsNotEnqueuedTonight and ExportJobSwitchOffTest::testAJobThatIsOffIsNotSwitchedOffAgain (phpunit): a nightly job switched off yesterday gets no pending run on tonight's 02:00 tick, and a further failed run on a job that is off sends no notification; making the scheduler ignore the enabled flag fails the first.
 
 ### Requirement: The BI export page shows a switched-off job and lets an administrator switch it back on (REQ-EFS-003)
 
