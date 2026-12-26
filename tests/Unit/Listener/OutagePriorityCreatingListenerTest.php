@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\Pipelinq\Listener\OutagePriorityCreatingListener;
+use OCA\Pipelinq\Portal\PortalRequestTypes;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
@@ -120,4 +121,18 @@ class OutagePriorityCreatingListenerTest extends TestCase {
 		$this->listener('')->handle($unconfigured);
 		$this->assertSame([], $unconfigured->getModifiedData());
 	}//end testOtherSchemasAreIgnored()
+
+	/**
+	 * A client cannot raise her own ticket: `priority` is no portal intake field,
+	 * and a non-outage request is not given one by the listener.
+	 *
+	 * @return void
+	 */
+	public function testAClientCannotRaiseHerOwnPriority(): void {
+		$this->assertNotContains(needle: 'priority', haystack: PortalRequestTypes::fields());
+
+		$event = $this->event('40', ['ticketType' => 'request', 'requestType' => 'vraag']);
+		$this->listener()->handle($event);
+		$this->assertArrayNotHasKey('priority', $event->getModifiedData());
+	}//end testAClientCannotRaiseHerOwnPriority()
 }//end class
