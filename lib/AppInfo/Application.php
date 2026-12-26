@@ -214,6 +214,13 @@ class Application extends App implements IBootstrap {
 			event: \OCA\Pipelinq\Listener\LinkShareContactsListener::EVENT,
 			listener: \OCA\Pipelinq\Listener\LinkShareContactsListener::class
 		);
+		// Keepiq asks which client organisations a staff member may hand
+		// credentials over to; named by string, so with keepiq absent the event
+		// is never dispatched (keepiq-client-organisations).
+		$context->registerEventListener(
+			event: \OCA\Pipelinq\Listener\ClientOrganisationsListener::EVENT,
+			listener: \OCA\Pipelinq\Listener\ClientOrganisationsListener::class
+		);
 
 		(new DashboardRegistrar())->register(context: $context);
 
