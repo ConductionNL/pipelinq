@@ -38,7 +38,6 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use Psr\Container\ContainerInterface;
-use DateTimeImmutable;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use RuntimeException;
@@ -211,7 +210,7 @@ abstract class AbstractExportService {
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-001
 	 */
 	protected function now(): string {
-		return (new DateTimeImmutable())->format(DATE_ATOM);
+		return date(DATE_ATOM);
 	}//end now()
 
 	/**

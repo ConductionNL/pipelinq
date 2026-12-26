@@ -43,7 +43,6 @@ use OCA\Pipelinq\Kernel\Contracts\FullExportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -94,7 +93,6 @@ class FullExportService implements FullExportServiceInterface {
 	 * @param ObjectServiceInterface  $objectService OpenRegister's object service.
 	 * @param IAppConfig              $appConfig     The configured register and schema ids.
 	 * @param IRootFolder             $rootFolder    Nextcloud Files, where the archive is stored.
-	 * @param ITimeFactory            $timeFactory   The export time.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param ContainerInterface|null $container     The DI container, for OpenRegister's object file reader.
 	 *
@@ -106,7 +104,6 @@ class FullExportService implements FullExportServiceInterface {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly IRootFolder $rootFolder,
-		private readonly ITimeFactory $timeFactory,
 		private readonly RegisterResolverServiceInterface $registerResolver,
 		private readonly ?ContainerInterface $container=null,
 	) {
@@ -146,15 +143,15 @@ class FullExportService implements FullExportServiceInterface {
 	 * @spec openspec/changes/data-portability-full-export/specs/data-portability/spec.md#REQ-DPE-002
 	 */
 	public function exportFor(string $userId): array {
-		$now      = $this->timeFactory->getDateTime();
-		$name     = 'pipelinq-export-' . $now->format('Y-m-d-His') . '.zip';
+		$now      = time();
+		$name     = 'pipelinq-export-' . date('Y-m-d-His', $now) . '.zip';
 		$tempPath = tempnam(sys_get_temp_dir(), 'pipelinq-export-');
 		if ($tempPath === false) {
 			throw new RuntimeException('No temporary file for the export archive.');
 		}
 
 		try {
-			$manifest = $this->writeArchive(path: $tempPath, exportedAt: $now->format(DATE_ATOM));
+			$manifest = $this->writeArchive(path: $tempPath, exportedAt: date(DATE_ATOM, $now));
 			$contents = file_get_contents($tempPath);
 			if ($contents === false) {
 				throw new RuntimeException('The export archive could not be read back.');
