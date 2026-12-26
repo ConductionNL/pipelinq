@@ -189,6 +189,39 @@ class ConductionExampleSetTest extends TestCase {
 	}//end testNoorderwaardsContractCarriesItsPurchaseOrderNumber()
 
 	/**
+	 * Noorderwaard's contract carries the five released papers board commonground/PtInvoices lists under Documenten, and each file ships with the set.
+	 *
+	 * @return void
+	 */
+	public function testNoorderwaardsContractCarriesTheBoardsPapers(): void {
+		$dir   = __DIR__.'/../../../lib/Settings/example-sets';
+		$files = [];
+		foreach ($this->objects() as $object) {
+			if ($object['key'] === 'cd-contract-noorderwaard') {
+				$files = (array) ($object['files'] ?? []);
+			}
+		}
+
+		$titles = [];
+		foreach ($files as $file) {
+			$this->assertTrue(condition: ($file['share'] ?? false), message: $file['path'].' is released to the client');
+			$this->assertFileExists(filename: $dir.'/'.$file['path']);
+			$titles[] = pathinfo($file['path'], PATHINFO_FILENAME);
+		}
+
+		$this->assertSame(
+			expected: [
+				'Overeenkomst commonground.nu',
+				'Verwerkersovereenkomst (VNG-model)',
+				'Dienstenniveau en reactietijden',
+				'BIO-verantwoording en certificaten',
+				'Exportafspraak',
+			],
+			actual: $titles
+		);
+	}//end testNoorderwaardsContractCarriesTheBoardsPapers()
+
+	/**
 	 * PtTickets and PqCustomer: 44 tickets, three open, one waiting on the client, 41 resolved, 42 contact moments, six contacts.
 	 *
 	 * @return void
