@@ -28,6 +28,7 @@ use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyEngineService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\PointsRuleEngine;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TierService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -99,7 +100,7 @@ class LoyaltyEngineRuleSelectionTest extends TestCase {
 		);
 
 		$tierService = $this->getMockBuilder(className: TierService::class)
-			->setConstructorArgs([$appConfig, $accounts, $events, $logger, $objects])
+			->setConstructorArgs([$appConfig, $accounts, $events, $logger, $objects, new RegisterResolverService(appConfig: $appConfig)])
 			->onlyMethods(['updateTierIfNeeded'])
 			->getMock();
 		$tierService->method('updateTierIfNeeded')->willReturn(['from' => null, 'to' => null, 'changed' => false]);

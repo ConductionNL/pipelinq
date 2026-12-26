@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\SearchConsole;
 
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SearchConsole\SearchQueryReportService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -88,7 +89,7 @@ class SearchQueryReportServiceTest extends TestCase {
 		$objectService = $this->objectService;
 		$container->method('get')->willReturn($objectService);
 
-		return new SearchQueryReportService($container, $appConfig, $time, $this->createMock(LoggerInterface::class));
+		return new SearchQueryReportService($container, $appConfig, $time, $this->createMock(LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end build()
 
 	/**
@@ -213,7 +214,7 @@ class SearchQueryReportServiceTest extends TestCase {
 			['exception' => 'app disabled']
 		);
 
-		$report = (new SearchQueryReportService($container, $appConfig, $time, $logger))->topQueries();
+		$report = (new SearchQueryReportService($container, $appConfig, $time, $logger, registerResolver: new RegisterResolverService(appConfig: $appConfig)))->topQueries();
 
 		$this->assertSame(['from' => '2026-08-07', 'to' => '2026-09-04', 'rows' => [], 'totalQueries' => 0], $report);
 	}//end testWithoutOpenRegisterTheReportIsEmptyAndAWarningIsLogged()

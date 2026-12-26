@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Listener;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Listener\Support\DefersObjectWork;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
@@ -75,6 +76,7 @@ class TicketFirstResponseListener implements IEventListener, DeferredObjectWork 
 	 * @param ListenerDeferralService $deferral      Runs the write after the reply's save.
 	 * @param ITimeFactory            $time          The clock that dates the reply.
 	 * @param LoggerInterface         $logger        Logs a ticket that could not be stamped.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -82,6 +84,7 @@ class TicketFirstResponseListener implements IEventListener, DeferredObjectWork 
 		private readonly ListenerDeferralService $deferral,
 		private readonly ITimeFactory $time,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 

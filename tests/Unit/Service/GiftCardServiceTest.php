@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\GiftCardRedemption;
 use OCA\Pipelinq\Service\GiftCardService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -110,7 +111,7 @@ class GiftCardServiceTest extends TestCase {
 
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		return new GiftCardService(appConfig: $config, logger: $this->logger, objectService: $objects);
+		return new GiftCardService(appConfig: $config, logger: $this->logger, objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $config));
 	}//end service()
 
 	/**

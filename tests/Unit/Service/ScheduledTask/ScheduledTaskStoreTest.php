@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\ScheduledTask;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\LanguageService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskStore;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -33,6 +34,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskStore
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ScheduledTaskStoreTest extends TestCase {
 
@@ -56,7 +58,7 @@ class ScheduledTaskStoreTest extends TestCase {
 		$this->objects   = $this->createMock(ObjectServiceInterface::class);
 		$this->language  = $this->createMock(LanguageService::class);
 		$this->logger    = $this->createMock(LoggerInterface::class);
-		$this->store     = new ScheduledTaskStore($this->appConfig, $this->objects, $this->language, $this->logger);
+		$this->store     = new ScheduledTaskStore($this->appConfig, $this->objects, $this->language, $this->logger, registerResolver: new RegisterResolverService(appConfig: $this->appConfig));
 
 	}//end setUp()
 
