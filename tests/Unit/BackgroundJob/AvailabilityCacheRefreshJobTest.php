@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\BackgroundJob\AvailabilityCacheRefreshJob;
 use OCA\Pipelinq\Service\AvailabilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -82,6 +83,7 @@ class AvailabilityCacheRefreshJobTest extends TestCase {
 			appConfig: $appConfig,
 			availabilityService: $availability,
 			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		return [$job, $objectService, $availability, $logger];

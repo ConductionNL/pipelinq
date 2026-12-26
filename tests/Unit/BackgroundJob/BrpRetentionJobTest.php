@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\BackgroundJob\BrpRetentionJob;
 use OCA\Pipelinq\BackgroundJob\BrpRetentionSweep;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -216,7 +217,7 @@ class BrpRetentionJobTest extends TestCase {
 	 * @return void
 	 */
 	private function sweep(): void {
-		$job = new BrpRetentionJob($this->createMock(ITimeFactory::class), $this->appConfig, $this->container, $this->logger);
+		$job = new BrpRetentionJob($this->createMock(ITimeFactory::class), $this->appConfig, $this->container, $this->logger, new RegisterResolverService($this->appConfig));
 		$run = new \ReflectionMethod($job, 'run');
 		$run->setAccessible(true);
 		$run->invoke($job, null);

@@ -28,6 +28,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SnapshotGenerationServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
@@ -81,12 +82,14 @@ class ForecastSnapshotJob extends TimedJob {
 	 * @param SnapshotGenerationServiceInterface $generationService The snapshot generation service.
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private SnapshotGenerationServiceInterface $generationService,
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(time: $time);
 
@@ -107,7 +110,7 @@ class ForecastSnapshotJob extends TimedJob {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
 	protected function run($argument): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'forecastSnapshot_schema', '');
 		if ($register === '' || $schema === '') {
 			$this->logger->debug('ForecastSnapshotJob: skipping — register or forecastSnapshot_schema not configured');

@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
 use OCA\Pipelinq\BackgroundJob\FollowUpReminderJob;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IGroup;
@@ -211,7 +212,8 @@ class FollowUpReminderJobTest extends TestCase {
 			$notifications,
 			$container,
 			($groups ?? $this->createMock(IGroupManager::class)),
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService($appConfig)
 		);
 	}//end job()
 

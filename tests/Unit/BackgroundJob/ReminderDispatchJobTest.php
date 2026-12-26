@@ -25,6 +25,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\BackgroundJob\ReminderDispatchJob;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentEmailServiceInterface;
 use OCA\Pipelinq\Service\AppointmentEmailService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -111,6 +112,7 @@ class ReminderDispatchJobTest extends TestCase {
 			container: $this->container,
 			logger: $this->logger,
 			objectService: $this->objectService,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end buildJob()
 
