@@ -263,23 +263,34 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	private function matchesSubject(array $data, EvidenceHarvest $run): bool {
 		$subjectId = $run->subjectId;
 		foreach (self::SUBJECT_LINKS[$run->sourceKey] as $field) {
-			if ($field === '@self') {
-				$ownId = (string)($data['id'] ?? ($data['uuid'] ?? ''));
-				$contactsUid = (string)($data['contactsUid'] ?? '');
-				if ($ownId === $subjectId || ($contactsUid !== '' && $contactsUid === $subjectId)) {
-					return true;
-				}
-
-				continue;
-			}
-
-			if ((string)($data[$field] ?? '') === $subjectId) {
+			if (self::linksTo(data: $data, field: $field, subjectId: $subjectId) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end matchesSubject()
+
+	/**
+	 * Whether one link field of the object points at the subject; `@self` is the object's own
+	 * id or its contacts UID.
+	 *
+	 * @param array<string, mixed> $data      The object.
+	 * @param string               $field     The link field, or `@self`.
+	 * @param string               $subjectId The subject's id.
+	 *
+	 * @return bool True when the field names the subject.
+	 */
+	private static function linksTo(array $data, string $field, string $subjectId): bool {
+		if ($field !== '@self') {
+			return (string)($data[$field] ?? '') === $subjectId;
+		}
+
+		$ownId       = (string)($data['id'] ?? ($data['uuid'] ?? ''));
+		$contactsUid = (string)($data['contactsUid'] ?? '');
+
+		return $ownId === $subjectId || ($contactsUid !== '' && $contactsUid === $subjectId);
+	}//end linksTo()
 
 	/**
 	 * Stable content hash for idempotent dedupe (source key + object id).
