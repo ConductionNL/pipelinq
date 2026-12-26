@@ -55,4 +55,15 @@ describe('the declared Pipelinq metrics', () => {
 			groupBy: ['status'],
 		})
 	})
+
+	it('sums the lead value by pipeline over every status, with no status filter', () => {
+		expect(metric('leads_value_total').type).toBe('gauge')
+		expect(metric('leads_value_total').source).toEqual({
+			kind: 'objectSum',
+			register: 'pipelinq',
+			schema: 'lead',
+			field: 'value',
+			groupBy: ['pipeline'],
+		})
+	})
 })

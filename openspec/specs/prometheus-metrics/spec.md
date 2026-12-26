@@ -81,6 +81,8 @@ The system MUST expose gauge metrics for all core CRM entities: clients, contact
 The system MUST expose gauge metrics for aggregate pipeline value in EUR, broken down by pipeline name. The existing `MetricsRepository.getLeadValueByPipeline()` provides the data; this requirement formalizes the metric format and ensures financial precision.
 
 #### Scenario: Pipeline value by pipeline name
+@e2e exclude covered by observabilityMetricsDeclared.spec.js::sums the lead value by pipeline over every status, with no status filter (vitest): leads_value_total is declared as a sum of the lead value grouped by pipeline, which gives one series per pipeline name; the summing itself is OpenRegister's AppHost engine.
+
 - **GIVEN** pipeline "enterprise" has a total lead value of EUR 150,000.50 and pipeline "smb" has EUR 42,300.00
 - **WHEN** the metrics endpoint is scraped
 - **THEN** the response MUST include:
@@ -88,6 +90,8 @@ The system MUST expose gauge metrics for aggregate pipeline value in EUR, broken
   - `pipelinq_leads_value_total{pipeline="smb"} 42300`
 
 #### Scenario: Pipeline value excludes lost leads
+@e2e exclude covered by observabilityMetricsDeclared.spec.js::sums the lead value by pipeline over every status, with no status filter (vitest): the sum declares no status filter, so won and lost leads both count and the status split stays with leads_total; seen failing with a won-only filter added.
+
 - **GIVEN** pipeline "sales" has leads valued at EUR 100,000 in status "won" and EUR 30,000 in status "lost"
 - **WHEN** the metrics endpoint is scraped
 - **THEN** `pipelinq_leads_value_total{pipeline="sales"}` MUST include all leads regardless of status (the full pipeline is tracked)
