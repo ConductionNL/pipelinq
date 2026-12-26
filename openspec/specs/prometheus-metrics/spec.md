@@ -141,12 +141,16 @@ The system MUST expose a JSON health check endpoint at `GET /index.php/apps/pipe
 - **THEN** HTTP 200 with `{"status": "ok", "version": "1.2.0", "checks": {"database": "ok", "filesystem": "ok"}}`
 
 #### Scenario: Database failure produces error status
+@e2e exclude covered by observabilityMetricsDeclared.spec.js::declares a database check that fails the probe and a filesystem check that only degrades it and HealthControllerTest::testAFailingCheckWithCors (vitest, phpunit): the database check is declared with the default severity, so its failure makes the status error, and the controller test shows a failing check keeping the engine's 503; the connection test itself is the engine's.
+
 - **GIVEN** the database connection has been lost
 - **WHEN** `GET /api/health` is requested
 - **THEN** HTTP 503 with `{"status": "error", "checks": {"database": "failed: Connection refused", "filesystem": "ok"}}`
 - **AND** `pipelinq_up` gauge MUST be set to 0 on the next metrics scrape
 
 #### Scenario: Filesystem failure produces degraded status
+@e2e exclude covered by observabilityMetricsDeclared.spec.js::declares a database check that fails the probe and a filesystem check that only degrades it (vitest): the filesystem check is declared with severity degraded, so its failure keeps HTTP 200 with status degraded; seen failing with the severity removed.
+
 - **GIVEN** the temp directory is not writable but the database is healthy
 - **WHEN** `GET /api/health` is requested
 - **THEN** HTTP 200 with `{"status": "degraded", "checks": {"database": "ok", "filesystem": "failed: cannot write to temp directory"}}`

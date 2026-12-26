@@ -19,6 +19,10 @@ const metrics = JSON.parse(
 	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
 ).observability.metrics
 const metric = (name) => metrics.find((entry) => entry.name === name)
+const checks = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+).observability.health.checks
+const check = (id) => checks.find((entry) => entry.id === id)
 
 describe('the declared Pipelinq metrics', () => {
 	it('counts clients and contacts by their own schema, as gauges', () => {
@@ -64,6 +68,16 @@ describe('the declared Pipelinq metrics', () => {
 			schema: 'lead',
 			field: 'value',
 			groupBy: ['pipeline'],
+		})
+	})
+
+	it('declares a database check that fails the probe and a filesystem check that only degrades it', () => {
+		expect(checks.map((entry) => entry.id)).toEqual(['database', 'filesystem'])
+		expect(check('database')).toEqual({ id: 'database', type: 'database' })
+		expect(check('filesystem')).toEqual({
+			id: 'filesystem',
+			type: 'filesystem',
+			severity: 'degraded',
 		})
 	})
 })
