@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -75,8 +74,7 @@ class ServiceRegistrar {
 			static fn (ContainerInterface $container): PipelinqEvidenceSourceProvider => new PipelinqEvidenceSourceProvider(
 				appConfig: $container->get(\OCP\IAppConfig::class),
 				container: $container,
-				logger: $container->get(LoggerInterface::class),
-				registerResolver: $container->get(RegisterResolverServiceInterface::class)
+				logger: $container->get(LoggerInterface::class)
 			)
 		);
 	}//end register()

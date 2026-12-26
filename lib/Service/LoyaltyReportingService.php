@@ -36,7 +36,6 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LoyaltyReportingServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\OptionalPayloadToArray;
 use OCP\IAppConfig;
@@ -73,7 +72,6 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @param AggregationRunner $aggregationRunner Runs the reporting aggregations.
 	 * @param TierService $tierService Reads the programme's tier rules, which name the tiers.
 	 * @param ReportingService $reportingService Writes the CSV downloads.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -85,7 +83,6 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 		private readonly AggregationRunner $aggregationRunner,
 		private readonly TierService $tierService,
 		private readonly ReportingService $reportingService,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -620,7 +617,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-008-03
 	 */
 	private function findObject(string $schemaKey, string $id): ?array {
-		$register = $this->registerResolver->resolve();
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '' || $id === '') {
 			return null;
@@ -672,7 +669,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @throws RuntimeException When the register or schema is not configured.
 	 */
 	private function accountConfig(): array {
-		$register = $this->registerResolver->resolve();
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'klantLoyaltyAccount_schema', '');
 		if ($register === '' || $schema === '') {
 			throw new RuntimeException('CustomerLoyaltyAccount register/schema is not configured.');

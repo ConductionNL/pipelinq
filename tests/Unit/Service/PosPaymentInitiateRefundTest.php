@@ -28,7 +28,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\Payment\PaymentProviderInterface;
 use OCA\Pipelinq\Service\PosPaymentService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IAppConfig;
@@ -273,7 +272,7 @@ class PosPaymentInitiateRefundTest extends TestCase {
 		}
 
 		$service = $this->getMockBuilder(PosPaymentService::class)
-			->setConstructorArgs([$container, $appConfig, $this->createMock(ICrypto::class), $groups, $this->createMock(IUserSession::class), $this->createMock(LoggerInterface::class), new RegisterResolverService($appConfig)])
+			->setConstructorArgs([$container, $appConfig, $this->createMock(ICrypto::class), $groups, $this->createMock(IUserSession::class), $this->createMock(LoggerInterface::class)])
 			->onlyMethods(['getPaymentProvider', 'emitRefundedEvent'])
 			->getMock();
 		$service->method('getPaymentProvider')->willReturn($provider);

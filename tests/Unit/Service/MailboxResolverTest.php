@@ -37,7 +37,6 @@ use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
@@ -85,7 +84,6 @@ class MailboxResolverTest extends TestCase {
 			$connector,
 			$this->createMock(LoggerInterface::class),
 			objectService: $objectService,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end buildResolver()
 
@@ -301,7 +299,6 @@ class MailboxResolverTest extends TestCase {
 			$connector,
 			($logger ?? $this->createMock(LoggerInterface::class)),
 			objectService: $objectService,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end resolverWith()
 }//end class

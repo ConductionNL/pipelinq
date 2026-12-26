@@ -22,7 +22,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Service\PosTransactionService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -67,7 +66,6 @@ class PosTransactionShiftTest extends TestCase {
 			new PosAccessPolicy(appConfig: $appConfig, groupManager: $this->createMock(IGroupManager::class)),
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(IEventDispatcher::class),
-			new RegisterResolverService($appConfig),
 		);
 	}//end serviceReturning()
 

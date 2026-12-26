@@ -24,7 +24,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ProductCatalogService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\SourceL10n;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -93,7 +92,6 @@ class ProductCatalogServiceBarcodeLookupTest extends TestCase {
 			logger: $this->logger,
 			objectService: $this->objects,
 			l10n: SourceL10n::for(test: $this),
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 

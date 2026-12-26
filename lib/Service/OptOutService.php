@@ -31,7 +31,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\OptOutServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\BsnHashRows;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\SerialisedToArray;
@@ -49,8 +48,6 @@ use Throwable;
  * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::hash() is a pure,
  *  side-effect-free hashing utility shared across BSN-handling services; injecting
  *  it as a collaborator would not change behaviour.
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It reads and records opt-outs through OpenRegister and now asks
- *  the register resolver too; each collaborator is a single seam.
  */
 class OptOutService implements OptOutServiceInterface {
 	use SerialisedToArray;
@@ -63,13 +60,11 @@ class OptOutService implements OptOutServiceInterface {
 	 * @param IAppConfig $appConfig App config.
 	 * @param LoggerInterface $logger Logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -291,7 +286,7 @@ class OptOutService implements OptOutServiceInterface {
 	 * @throws RuntimeException If misconfigured.
 	 */
 	private function config(): array {
-		$register = $this->registerResolver->resolve();
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'optOutVlag_schema', '');
 		if ($register === '' || $schema === '') {
 			throw new RuntimeException('optOutVlag register/schema not configured.');

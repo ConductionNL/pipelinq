@@ -26,7 +26,6 @@ use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\OptOutService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -84,7 +83,7 @@ class OptOutServiceBehaviourTest extends TestCase {
 	 * @return OptOutService
 	 */
 	private function service(): OptOutService {
-		return new OptOutService($this->appConfig, $this->logger, $this->objectService, new RegisterResolverService($this->appConfig));
+		return new OptOutService($this->appConfig, $this->logger, $this->objectService);
 	}//end service()
 
 	/**

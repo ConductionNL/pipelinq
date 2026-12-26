@@ -23,7 +23,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\PointsRuleEngine;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -44,7 +43,6 @@ class PointsRuleEngineTest extends TestCase {
 			appConfig: $appConfig,
 			logger: $logger,
 			objectService: $this->createMock(ObjectServiceInterface::class),
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end setUp()
 
@@ -243,7 +241,7 @@ class PointsRuleEngineTest extends TestCase {
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')->with('Pipelinq: rule findAll failed', ['exception' => 'down']);
-		$engine = new PointsRuleEngine(appConfig: $appConfig, logger: $logger, objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $appConfig));
+		$engine = new PointsRuleEngine(appConfig: $appConfig, logger: $logger, objectService: $objects);
 
 		$this->assertSame([], $engine->evaluateRules(programmeId: '', trigger: 'purchase', context: []));
 		$this->assertSame([], $engine->evaluateRules(programmeId: 'p', trigger: '', context: []));

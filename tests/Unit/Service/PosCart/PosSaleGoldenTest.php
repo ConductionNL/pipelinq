@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\PosCart;
 
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Listener\ServiceMapContainer;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
@@ -70,7 +69,7 @@ class PosSaleGoldenTest extends TestCase {
 		$appConfig   = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => (self::IDS[$key] ?? $default));
 		$policy    = new PosAccessPolicy(appConfig: $appConfig, groupManager: $this->createMock(IGroupManager::class));
-		$this->pos = new PosTransactionService($this->container(), $appConfig, $policy, $this->createMock(LoggerInterface::class), $this->createMock(IEventDispatcher::class), new RegisterResolverService($appConfig));
+		$this->pos = new PosTransactionService($this->container(), $appConfig, $policy, $this->createMock(LoggerInterface::class), $this->createMock(IEventDispatcher::class));
 		$pricer    = new PosLinePricer(pos: $this->pos, objects: new PosCartObjects(objects: $this->contractObjects(), appConfig: $appConfig));
 		$listener          = new PosLinePricingListener(
 			objects: $pricer->objects,

@@ -24,7 +24,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ProductCatalogService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -100,8 +99,7 @@ class ProductCatalogServicePriceListTest extends TestCase {
 			appConfig: $appConfig,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			objectService: $objects,
-			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this)
 		);
 	}//end service()
 

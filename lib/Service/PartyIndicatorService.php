@@ -51,7 +51,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PartyIndicatorServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\JsonSerializableRows;
 use OCA\Pipelinq\Util\PartyObjectRead;
 use OCP\IAppConfig;
@@ -95,14 +94,12 @@ class PartyIndicatorService implements PartyIndicatorServiceInterface {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param IUserSession $userSession The acting user, recorded on an acknowledgement.
 	 * @param LoggerInterface $logger PSR logger.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -503,7 +500,7 @@ class PartyIndicatorService implements PartyIndicatorServiceInterface {
 	 * @return string The register id ('' when unconfigured).
 	 */
 	private function registerId(): string {
-		$registerId = $this->registerResolver->resolve();
+		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		if ($registerId === '') {
 			$this->logger->warning(
 				'PartyIndicatorService: app-config "register" is not configured; indicator reads and writes are refused, not run unscoped'

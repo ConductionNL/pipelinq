@@ -28,7 +28,6 @@ use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyEngineService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\PointsRuleEngine;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TierService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -109,7 +108,7 @@ class LoyaltyEngineRuleSelectionTest extends TestCase {
 			appConfig: $appConfig,
 			accountService: $accounts,
 			ledgerService: $ledger,
-			ruleEngine: new PointsRuleEngine(appConfig: $appConfig, logger: $logger, objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $appConfig)),
+			ruleEngine: new PointsRuleEngine(appConfig: $appConfig, logger: $logger, objectService: $objects),
 			tierService: $tierService,
 			eventDispatcher: $events,
 			logger: $logger,

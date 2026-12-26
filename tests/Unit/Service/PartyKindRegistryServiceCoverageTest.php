@@ -20,7 +20,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\PartyKindRegistryService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -90,7 +89,7 @@ class PartyKindRegistryServiceCoverageTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 
-		return new PartyKindRegistryService($appConfig, $this->objects, $this->logger, new RegisterResolverService($appConfig));
+		return new PartyKindRegistryService($appConfig, $this->objects, $this->logger);
 	}//end registry()
 
 	public function testKindsForSkipsAcceptedKindsNobodyDeclares(): void {

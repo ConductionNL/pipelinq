@@ -34,7 +34,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\InvalidTenderException;
 use OCA\Pipelinq\Service\PosTenderService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TenderTypeNotFoundException;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -367,7 +366,6 @@ class PosTenderServiceTest extends TestCase {
 			appConfig: $appConfig,
 			eventDispatcher: $dispatcher,
 			logger: $this->createMock(LoggerInterface::class),
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end setUp()
 

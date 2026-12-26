@@ -132,7 +132,6 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 			mcp: new McpAnswer(new NullLogger()),
 				registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		),
-			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end setUp()
 
@@ -286,7 +285,7 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 				return $this->objectService;
 			}
 		);
-		$lazy = new PipelinqEvidenceSourceProvider(appConfig: $this->appConfig, container: $container, logger: new NullLogger(), registerResolver: new RegisterResolverService(appConfig: $this->appConfig));
+		$lazy = new PipelinqEvidenceSourceProvider(appConfig: $this->appConfig, container: $container, logger: new NullLogger());
 		self::assertSame(expected: [], actual: $asked);
 
 		$lazyIds = array_map(
@@ -342,7 +341,6 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 				mcp: new McpAnswer(new NullLogger()),
 				registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 			),
-			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end providerOver()
 

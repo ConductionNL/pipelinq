@@ -27,7 +27,6 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\KvkApiClient;
 use OCA\Pipelinq\Service\OrganisationEnrichmentService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -55,7 +54,6 @@ class OrganisationEnrichmentServiceCoverageTest extends TestCase {
 			$objects,
 			$this->createConfiguredMock(IAppConfig::class, ['getValueString' => '5']),
 			$logger ?? $this->createMock(LoggerInterface::class),
-			new RegisterResolverService($this->createConfiguredMock(IAppConfig::class, ['getValueString' => '5'])),
 		);
 	}//end service()
 

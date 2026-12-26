@@ -26,7 +26,6 @@ use OCA\Pipelinq\Service\Payment\MollieAdapter;
 use OCA\Pipelinq\Service\Payment\PaymentProviderInterface;
 use OCA\Pipelinq\Service\Payment\StripeAdapter;
 use OCA\Pipelinq\Service\PosPaymentService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -307,7 +306,7 @@ class PosPaymentServiceCoverageTest extends TestCase {
 			);
 		}
 
-		return [$container, $appConfig, $this->crypto, $this->groupMgr, $this->userSession, $logger, new RegisterResolverService($appConfig)];
+		return [$container, $appConfig, $this->crypto, $this->groupMgr, $this->userSession, $logger];
 	}//end args()
 
 	/**

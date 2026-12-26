@@ -24,7 +24,6 @@ use OCA\Pipelinq\Event\PosStockMovedEvent;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Service\PosTenderService;
 use OCA\Pipelinq\Service\PosTransactionService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -339,7 +338,6 @@ class PosTransactionServiceCoverageTest extends TestCase {
 			new PosAccessPolicy(appConfig: $appConfig, groupManager: $this->groupManager),
 			$logger,
 			$this->dispatcher,
-			new RegisterResolverService($appConfig),
 		);
 	}//end service()
 

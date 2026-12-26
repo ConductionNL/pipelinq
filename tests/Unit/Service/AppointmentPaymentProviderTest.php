@@ -30,6 +30,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AppointmentPaymentProvider;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -91,7 +92,8 @@ class AppointmentPaymentProviderTest extends TestCase {
 		$provider = new AppointmentPaymentProvider(
 			container: $container,
 			appConfig: $appConfig,
-			logger: $logger
+			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 		if ($paymentStub !== null) {
 			$provider->setPaymentService(service: $paymentStub);

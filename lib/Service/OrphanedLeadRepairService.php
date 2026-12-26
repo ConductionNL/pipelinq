@@ -32,7 +32,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\OrphanedLeadRepairServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\JsonSerializableRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -59,7 +58,6 @@ class OrphanedLeadRepairService implements OrphanedLeadRepairServiceInterface {
 	 * @param SystemServiceAccount   $systemAccount The account the writes run as when nobody is signed in.
 	 * @param OrphanedLeadPlacer     $placer        Decides the pipeline and stage.
 	 * @param LoggerInterface        $logger        The logger.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -67,7 +65,6 @@ class OrphanedLeadRepairService implements OrphanedLeadRepairServiceInterface {
 		private readonly SystemServiceAccount $systemAccount,
 		private readonly OrphanedLeadPlacer $placer,
 		private readonly LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -90,7 +87,7 @@ class OrphanedLeadRepairService implements OrphanedLeadRepairServiceInterface {
 	private function repairAsCaller(): array {
 		$counts = ['moved' => 0, 'failed' => 0];
 
-		$register = $this->registerResolver->resolve();
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$leadSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		$pipelineSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pipeline_schema', '');
 		if ($register === '' || $leadSchema === '' || $pipelineSchema === '') {

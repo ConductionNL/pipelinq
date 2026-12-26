@@ -27,7 +27,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\PointsLedgerService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
@@ -145,8 +144,7 @@ class PointsLedgerServiceTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $objects,
 			aggregationRunner: ($runner ?? $this->nullAggregationRunner()),
-			locking: $locking,
-			registerResolver: new RegisterResolverService(appConfig: $config),
+			locking: $locking
 		);
 	}//end ledger()
 

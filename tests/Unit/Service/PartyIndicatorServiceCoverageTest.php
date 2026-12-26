@@ -31,7 +31,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
@@ -98,7 +97,7 @@ class PartyIndicatorServiceCoverageTest extends TestCase {
 			}
 		);
 
-		return new PartyIndicatorService($appConfig, $this->objectService, $this->session, $this->logger, new RegisterResolverService($appConfig));
+		return new PartyIndicatorService($appConfig, $this->objectService, $this->session, $this->logger);
 	}//end service()
 
 	/**

@@ -25,7 +25,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\PointsRuleEngine;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -63,8 +62,7 @@ final class PointsRuleEngineTail2Test extends TestCase {
 		return new PointsRuleEngine(
 			appConfig: $appConfig,
 			logger: $this->createMock(LoggerInterface::class),
-			objectService: $objects,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
+			objectService: $objects
 		);
 	}//end engine()
 

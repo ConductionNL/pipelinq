@@ -138,7 +138,7 @@ class OpenMailServiceTest extends TestCase {
 
 		return new OpenMailService(
 			$this->matcher,
-			new CallerObjectReader($container, $appConfig, new NullLogger()),
+			new CallerObjectReader($container, $appConfig, new NullLogger(), new RegisterResolverService($appConfig)),
 			new TicketService($appConfig, new NullLogger(), $objects, new McpAnswer(new NullLogger()), new RegisterResolverService($appConfig)),
 			$this->contactSync,
 		);

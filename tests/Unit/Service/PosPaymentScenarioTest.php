@@ -35,7 +35,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Controller\PosPaymentController;
 use OCA\Pipelinq\Service\Payment\BrokerHttpTransport;
 use OCA\Pipelinq\Service\PosPaymentService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -272,7 +271,6 @@ class PosPaymentScenarioTest extends TestCase {
 			groupMgr: $this->createMock(originalClassName: IGroupManager::class),
 			userSession: $session,
 			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 

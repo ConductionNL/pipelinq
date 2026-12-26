@@ -24,7 +24,6 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\PosCustomerLinkService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\SourceL10n;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
@@ -92,7 +91,7 @@ class PosCustomerLinkServiceCoverageTest extends TestCase {
 			fn (string $app, string $key, string $default=''): string => ($this->config[$key] ?? $default)
 		);
 
-		return new PosCustomerLinkService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects, l10n: SourceL10n::for(test: $this), registerResolver: new RegisterResolverService(appConfig: $appConfig));
+		return new PosCustomerLinkService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects, l10n: SourceL10n::for(test: $this));
 	}//end service()
 
 	/**

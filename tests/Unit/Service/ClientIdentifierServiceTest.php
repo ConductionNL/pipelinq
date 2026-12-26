@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\ClientIdentifierService;
 use OCA\Pipelinq\Service\ClientIdentifierStore;
 use OCA\Pipelinq\Service\CompanyRegistryLeaf;
 use OCA\Pipelinq\Service\KvkCompanyLookup;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ViesVatLookup;
 use OCA\Pipelinq\Service\CompanyRegistryHttp;
 use OCP\App\IAppManager;
@@ -90,6 +91,7 @@ class FakeViesService {
 #[CoversClass(KvkCompanyLookup::class)]
 #[CoversClass(ViesVatLookup::class)]
 #[UsesClass(CompanyRegistryHttp::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ClientIdentifierServiceTest extends TestCase {
 
 	/**
@@ -209,6 +211,7 @@ class ClientIdentifierServiceTest extends TestCase {
 			appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => $this->configured]),
 			l10n: $l10n,
 			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => $this->configured])),
 		);
 
 		return new ClientIdentifierService(format: $format, checks: $checks, store: $store, l10n: $l10n);

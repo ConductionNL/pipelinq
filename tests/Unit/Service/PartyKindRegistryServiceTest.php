@@ -27,7 +27,6 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\Pipelinq\Service\PartyKindRegistryService;
 use OCA\Pipelinq\Service\PartyLinkService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -130,7 +129,6 @@ class PartyKindRegistryServiceTest extends TestCase {
 			$this->appConfig(),
 			($objectService ?? $this->objectService()),
 			$this->createMock(LoggerInterface::class),
-			new RegisterResolverService($this->appConfig()),
 		);
 	}//end registry()
 
@@ -237,7 +235,6 @@ class PartyKindRegistryServiceTest extends TestCase {
 			$objectService,
 			$this->registry($objectService),
 			$this->createMock(LoggerInterface::class),
-			new RegisterResolverService($this->appConfig()),
 		);
 
 		$result = $service->link(
@@ -269,7 +266,6 @@ class PartyKindRegistryServiceTest extends TestCase {
 			$objectService,
 			$this->registry($objectService),
 			$this->createMock(LoggerInterface::class),
-			new RegisterResolverService($this->appConfig()),
 		);
 
 		$result = $service->link(
@@ -347,7 +343,6 @@ class PartyKindRegistryServiceTest extends TestCase {
 			$objectService,
 			$this->registry($objectService),
 			$this->createMock(LoggerInterface::class),
-			new RegisterResolverService($this->appConfig()),
 		);
 
 		foreach (['a', 'b', 'c', 'd'] as $party) {
@@ -381,7 +376,6 @@ class PartyKindRegistryServiceTest extends TestCase {
 			$objectService,
 			$this->registry($objectService),
 			$this->createMock(LoggerInterface::class),
-			new RegisterResolverService($this->appConfig()),
 		);
 
 		$result = $service->import(
@@ -509,7 +503,6 @@ class PartyKindRegistryServiceTest extends TestCase {
 			objectService: $objectService,
 			registry: $this->registry(objectService: $objectService),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			registerResolver: new RegisterResolverService(appConfig: $this->appConfig()),
 		);
 
 		return $service->link(recordType: 'dossiq:zaak:subsidie', recordId: 'zaak-1', party: 'party-1', kind: 'aanvrager');

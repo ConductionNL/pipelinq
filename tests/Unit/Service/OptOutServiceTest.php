@@ -23,7 +23,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\OptOutService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -46,7 +45,6 @@ class OptOutServiceTest extends TestCase {
 
 		$service = new OptOutService($appConfig, $logger,
 			objectService: $this->createMock(ObjectServiceInterface::class),
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 		self::assertFalse($service->hasOptOut('123456782'));
 	}//end testHasOptOutFalseWhenUnconfigured()
@@ -66,7 +64,6 @@ class OptOutServiceTest extends TestCase {
 
 		$service = new OptOutService($appConfig, $logger,
 			objectService: $this->createMock(ObjectServiceInterface::class),
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 		self::assertFalse($service->recordFromBrpResponse('123456782', '0'));
 		self::assertFalse($service->recordFromBrpResponse('123456782', ''));

@@ -26,7 +26,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ProductCatalogService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\VatRates;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -85,8 +84,7 @@ class VatRatesTest extends TestCase {
 			appConfig: $appConfig,
 			logger: new NullLogger(),
 			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
-			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this)
 		);
 
 		$this->assertSame(19, $service->btwClassToRate('high'));

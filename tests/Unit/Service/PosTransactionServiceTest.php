@@ -29,7 +29,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Service\PosTransactionService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -83,7 +82,6 @@ class PosTransactionServiceTest extends TestCase {
 			$policy,
 			$logger,
 			$this->createMock(IEventDispatcher::class),
-			new RegisterResolverService($this->appConfig),
 		);
 	}//end setUp()
 

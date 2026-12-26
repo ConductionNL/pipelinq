@@ -30,7 +30,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\OrganisationEnrichmentServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -80,14 +79,12 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 	 * @param ObjectServiceInterface $objectService Reads and saves the clients.
 	 * @param IAppConfig             $appConfig     The register and schema ids.
 	 * @param LoggerInterface        $logger        The logger.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private KvkApiClient $kvk,
 		private readonly ObjectServiceInterface $objectService,
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -377,7 +374,7 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 	 * @return array{0: string, 1: string}|null Register and schema.
 	 */
 	private function config(): ?array {
-		$register = $this->registerResolver->resolve();
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($register === '' || $schema === '') {
 			$this->logger->debug('Pipelinq: register or client schema not configured, organisation enrichment skipped');

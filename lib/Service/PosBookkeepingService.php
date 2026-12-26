@@ -54,7 +54,6 @@ use OCA\OpenRegister\Service\WebhookService;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PosAccessPolicyInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosBookkeepingServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Service\Support\PosObjectReadWrite;
@@ -145,7 +144,6 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 * @param WebhookService $webhookService Dispatches POS webhooks.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 * @param IntegrationDetector $integrations Detects the Shillinq app on this server.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -155,7 +153,6 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 		private readonly WebhookService $webhookService,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IntegrationDetector $integrations,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -901,7 +898,7 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 * @throws OCSNotFoundException When the register or schema is not configured.
 	 */
 	private function config(string $schemaKey): array {
-		$register = $this->registerResolver->resolve();
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 
 		if ($register === '' || $schema === '') {

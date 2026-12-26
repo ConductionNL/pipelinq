@@ -244,8 +244,7 @@ class QuoteSenderTest extends TestCase {
 			appConfig: $config,
 			logger: $logger,
 			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
-			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
-			registerResolver: new RegisterResolverService(appConfig: $config),
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this)
 		);
 		$quotes  = new QuoteService(catalog: $catalog, numbers: $this->numbers, math: new LineTotalMath());
 
@@ -264,7 +263,7 @@ class QuoteSenderTest extends TestCase {
 			letters: $this->letters,
 			mailer: $this->mailer,
 			tickets: $this->tickets,
-			reader: new CallerObjectReader(container: $container, appConfig: $config, logger: $logger),
+			reader: new CallerObjectReader(container: $container, appConfig: $config, logger: $logger, registerResolver: new RegisterResolverService(appConfig: $config)),
 			objectService: $objectService,
 			appConfig: $config,
 			l10n: $l10n,

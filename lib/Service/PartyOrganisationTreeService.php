@@ -48,7 +48,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PartyOrganisationTreeServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
 use OCA\Pipelinq\Util\PartyObjectRead;
 use OCP\IAppConfig;
@@ -97,13 +96,11 @@ class PartyOrganisationTreeService implements PartyOrganisationTreeServiceInterf
 	 *   client schema id and the administered depth cap.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param LoggerInterface $logger PSR logger.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -392,7 +389,7 @@ class PartyOrganisationTreeService implements PartyOrganisationTreeServiceInterf
 	 * @spec openspec/specs/party-fields-and-indicators/spec.md#requirement-organisations-shall-nest-as-a-guarded-tree-carrying-their-own-fields-req-pfi-005
 	 */
 	public function descendantsOf(string $path): array {
-		$register = $this->registerResolver->resolve();
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($register === '' || $schema === '' || trim($path, self::PATH_SEPARATOR) === '') {
 			return [];
@@ -483,7 +480,7 @@ class PartyOrganisationTreeService implements PartyOrganisationTreeServiceInterf
 				object: $object,
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(
-							register: $this->registerResolver->resolve(),
+							register: $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
 							schema: $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '')
 						),
 					uuid: $uuid

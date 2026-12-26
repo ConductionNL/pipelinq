@@ -40,7 +40,6 @@ use OCA\OpenRegister\Service\WebhookService;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Service\IntegrationDetector;
 use OCA\Pipelinq\Service\PosBookkeepingService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -399,7 +398,6 @@ class PosBookkeepingServiceTest extends TestCase {
 			webhookService: $this->webhooks,
 			objectService: $this->objects,
 			integrations: $this->detector(),
-			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end setUp()
 

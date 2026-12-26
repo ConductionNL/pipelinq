@@ -43,7 +43,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Service\PosTransactionService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -260,7 +259,6 @@ class PosTransactionServicePhase0Test extends TestCase {
 			$policy,
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(IEventDispatcher::class),
-			new RegisterResolverService($appConfig),
 		);
 	}//end service()
 

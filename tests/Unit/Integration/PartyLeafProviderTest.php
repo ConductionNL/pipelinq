@@ -26,7 +26,6 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Integration\PartyLeafProvider;
 use OCA\Pipelinq\Service\PartyIndicatorService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -118,7 +117,6 @@ class PartyLeafProviderTest extends TestCase {
 			$objectService,
 			$this->createMock(IUserSession::class),
 			$this->createMock(LoggerInterface::class),
-			new RegisterResolverService($appConfig),
 		);
 
 		return new PartyLeafProvider(
