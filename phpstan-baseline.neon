@@ -14,9 +14,19 @@
 # phases and dropped here.
 #
 # Do NOT regenerate this baseline without first triaging issue #496.
+#
+# BlastSendJob::$container (added 2026-12-26, pipelinq#5683) is read by the
+# ContainerObjectService trait; the diff-scoped CI run analyses the job without the
+# trait, so it reports the property as unread. Not lint debt: drop it once phpstan
+# runs with lib/Util in scope.
 
 parameters:
 	ignoreErrors:
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\BlastSendJob\\:\\:\\$container is never read, only written\\.$#"
+			count: 1
+			path: lib/BackgroundJob/BlastSendJob.php
+
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\CallbackOverdueJob\\:\\:\\$notificationService is never read, only written\\.$#"
 			count: 1
