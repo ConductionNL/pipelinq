@@ -23,6 +23,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Integration\PartyLeafProvider;
 use OCA\Pipelinq\Service\PartyIndicatorService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -78,7 +79,7 @@ class PartyLeafProviderEdgesTest extends TestCase {
 		$indicators = $this->createMock(PartyIndicatorService::class);
 		$indicators->method('resolve')->willReturn([['label' => 'VIP']]);
 
-		return new PartyLeafProvider($appConfig, $this->objects, $indicators, $this->logger);
+		return new PartyLeafProvider($appConfig, $this->objects, $indicators, $this->logger, new RegisterResolverService($appConfig));
 	}//end provider()
 
 	/**

@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Command;
 
 use OCA\Pipelinq\Command\EnquiryDrainCommand;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebForm\HeldObjectDrain;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -55,7 +56,7 @@ class EnquiryDrainCommandReportLinesTest extends TestCase {
 				'pending' => 1,
 			]
 		);
-		$tester = new CommandTester(new EnquiryDrainCommand($drain, $appConfig));
+		$tester = new CommandTester(new EnquiryDrainCommand($drain, $appConfig, new RegisterResolverService($appConfig)));
 
 		$this->assertSame(1, $tester->execute(['--apply' => true]));
 		$this->assertSame(

@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\OptionalPayloadToArray;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -65,11 +66,13 @@ class BerichtenboxAdminController extends Controller {
 	 * @param IRequest $request Request.
 	 * @param IAppConfig $appConfig App config.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -165,7 +168,7 @@ class BerichtenboxAdminController extends Controller {
 	 * @throws RuntimeException When no register is configured (fails closed, callers answer 404).
 	 */
 	private function messageRegister(): string {
-		$value = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$value = $this->registerResolver->resolve();
 		if ($value === '') {
 			throw new RuntimeException('The Berichtenbox message register is not configured');
 		}
@@ -199,7 +202,7 @@ class BerichtenboxAdminController extends Controller {
 	 * @spec openspec/changes/berichtenbox-admin-stats-pagination-and-tests/specs/berichtenbox-integration/spec.md
 	 */
 	public function stats(): JSONResponse {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'berichtenboxMessage_schema', '');
 		$counters = [
 			'queued' => 0,

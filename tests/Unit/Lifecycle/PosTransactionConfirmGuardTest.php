@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Lifecycle;
 
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Lifecycle\PosTransactionConfirmGuard;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
@@ -97,6 +98,7 @@ class PosTransactionConfirmGuardTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end guard()
 

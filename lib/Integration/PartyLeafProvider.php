@@ -37,6 +37,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PartyIndicatorServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PartyLeafProviderInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\PartyObjectRead;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -78,12 +79,14 @@ class PartyLeafProvider implements PartyLeafProviderInterface {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param PartyIndicatorServiceInterface $indicatorService Resolves a party's indicators.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly PartyIndicatorServiceInterface $indicatorService,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -185,7 +188,7 @@ class PartyLeafProvider implements PartyLeafProviderInterface {
 	 * @return array<int, array<string, mixed>> The declared fields.
 	 */
 	private function declaredFields(string $kind): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'partyFieldSet_schema', '');
 		if ($register === '' || $schema === '') {
 			return [];

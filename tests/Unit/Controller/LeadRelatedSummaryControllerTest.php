@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Controller\LeadRelatedSummaryController;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\Lead\LeadRelatedSummary;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
@@ -66,6 +67,7 @@ class LeadRelatedSummaryControllerTest extends TestCase {
 			appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => 'configured']),
 			objectService: $objects,
 			summary: $summary,
+			registerResolver: new RegisterResolverService(appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => 'configured'])),
 		);
 	}//end controller()
 
@@ -108,6 +110,7 @@ class LeadRelatedSummaryControllerTest extends TestCase {
 				appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => 'configured']),
 				objectService: $objects,
 				summary: $summary,
+				registerResolver: new RegisterResolverService(appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => 'configured'])),
 			);
 		};
 

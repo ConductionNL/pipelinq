@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\Pipelinq\Controller\Customer360Controller;
 use OCA\Pipelinq\Service\Customer360SummaryService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
@@ -132,6 +133,7 @@ class Customer360ControllerTest extends TestCase {
 			$appConfig,
 			$container,
 			$logger ?? $this->createMock(LoggerInterface::class),
+			new RegisterResolverService($appConfig),
 		);
 	}//end buildController()
 

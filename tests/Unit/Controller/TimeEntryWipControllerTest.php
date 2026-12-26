@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\TimeEntryWipController;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ShillinqWipService;
 use OCP\IAppConfig;
 use OCP\IRequest;
@@ -195,7 +196,8 @@ class TimeEntryWipControllerTest extends TestCase {
 			$this->wip,
 			$container,
 			$appConfig,
-			$this->logger
+			$this->logger,
+			new RegisterResolverService($appConfig)
 		);
 	}//end controller()
 

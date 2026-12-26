@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\ShillinqApController;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ShillinqApService;
 use OCP\IAppConfig;
 use OCP\IRequest;
@@ -195,7 +196,8 @@ class ShillinqApControllerTest extends TestCase {
 			$this->ap,
 			$container,
 			$appConfig,
-			$this->logger
+			$this->logger,
+			new RegisterResolverService($appConfig)
 		);
 	}//end controller()
 
