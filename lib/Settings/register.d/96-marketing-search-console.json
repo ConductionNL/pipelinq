@@ -14,7 +14,7 @@
         "icon": "Magnify",
         "version": "1.0.0",
         "summary": "One search query on one page on one day, as Search Console reports it.",
-        "description": "Imported by SearchConsoleImportService from the Search Console API (searchanalytics/query, dimensions date, query, page) and upserted per (property, date, query, page), so a re-run of the same window changes nothing. Read by the Search queries page through SearchQueryReportService. Contains counts only, never a visitor. Part of the fleet traffic analytics programme, phase 2 (marketing-campaign-attribution).",
+        "description": "Imported by SearchConsoleImportService from the Search Console API (searchanalytics/query, dimensions date, query, page) and upserted per (property, date, query, page), so a re-run of the same window changes nothing. Read through SearchQueryDailyReader by the Search queries page and the keyword intelligence page. Contains counts only, never a visitor. Part of the fleet traffic analytics programme, phase 2 (marketing-campaign-attribution).",
         "x-schema-org": "schema:Dataset",
         "required": [
           "property",

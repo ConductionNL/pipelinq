@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\SearchConsole;
 
+use OCA\Pipelinq\Service\SearchConsole\SearchQueryDailyReader;
 use OCA\Pipelinq\Service\SearchConsole\SearchQueryReportService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -79,7 +80,8 @@ class SearchQueriesParityTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
-		$service = new SearchQueryReportService($container, $appConfig, $this->createMock(ITimeFactory::class), $this->createMock(LoggerInterface::class));
+		$reader = new SearchQueryDailyReader($container, $appConfig, $this->createMock(ITimeFactory::class), $this->createMock(LoggerInterface::class));
+		$service = new SearchQueryReportService($reader);
 
 		$report = $service->topQueries(from: $input['from'], to: $input['to'], limit: $input['limit']);
 

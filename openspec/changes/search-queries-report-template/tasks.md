@@ -7,4 +7,4 @@
   - [ ] The engine half: the template rendered over the same fixture (needs openregister#17501)
 - [ ] Point the screen, route, exports and schedules at the engine
 - [ ] Remove the old classes, routes and tests
-  - [ ] Move the raw read (`rows()`) to a reader class of its own for `KeywordProposals`
+  - [x] Move the raw read (`rows()`) to a reader class of its own for `KeywordProposals`

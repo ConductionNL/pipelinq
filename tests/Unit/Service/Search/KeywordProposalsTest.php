@@ -22,7 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Search;
 use OCA\Pipelinq\Service\Search\KeywordAnalysisService;
 use OCA\Pipelinq\Service\Search\KeywordProposals;
 use OCA\Pipelinq\Service\Search\SiteContentCrawler;
-use OCA\Pipelinq\Service\SearchConsole\SearchQueryReportService;
+use OCA\Pipelinq\Service\SearchConsole\SearchQueryDailyReader;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -45,9 +45,9 @@ class KeywordProposalsTest extends TestCase {
 	/**
 	 * The report double.
 	 *
-	 * @var SearchQueryReportService&MockObject
+	 * @var SearchQueryDailyReader&MockObject
 	 */
-	private SearchQueryReportService&MockObject $report;
+	private SearchQueryDailyReader&MockObject $report;
 
 	/**
 	 * The analysis double.
@@ -76,7 +76,7 @@ class KeywordProposalsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->report   = $this->createMock(SearchQueryReportService::class);
+		$this->report   = $this->createMock(SearchQueryDailyReader::class);
 		$this->analysis = $this->createMock(KeywordAnalysisService::class);
 		$this->crawler  = $this->createMock(SiteContentCrawler::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
@@ -93,7 +93,7 @@ class KeywordProposalsTest extends TestCase {
 	 * @return KeywordProposals
 	 */
 	private function proposals(): KeywordProposals {
-		return new KeywordProposals(report: $this->report, analysis: $this->analysis, crawler: $this->crawler, appConfig: $this->appConfig);
+		return new KeywordProposals(reader: $this->report, analysis: $this->analysis, crawler: $this->crawler, appConfig: $this->appConfig);
 	}//end proposals()
 
 	/**
