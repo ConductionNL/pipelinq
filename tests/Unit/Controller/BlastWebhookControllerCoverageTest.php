@@ -145,6 +145,31 @@ class BlastWebhookControllerCoverageTest extends TestCase {
 		$this->assertSame('subscriptionchange', $this->enqueued[1][1]['eventType']);
 	}
 
+	/**
+	 * A Postmark event falls back to Recipient and the later dates, and only a hard or blocked bounce is hard.
+	 *
+	 * @return void
+	 */
+	public function testPostmarkFallsBackAndGradesItsBounces(): void {
+		$this->captureEnqueues();
+		$this->controller('{"RecordType":"Bounce","Type":"Blocked","Recipient":"r@x.nl","ReceivedAt":"2026-01-02T00:00:00Z"}', 'postmark')->postmark();
+		$this->controller('{"RecordType":"Bounce","Type":"SoftBounce","Email":"e@x.nl","Recipient":"r@x.nl","BouncedAt":"b","ReceivedAt":"r"}', 'postmark')->postmark();
+		$this->controller('{"RecordType":"Bounce","Type":"HardBounce"}', 'postmark')->postmark();
+
+		$seen = array_map(
+			static fn (array $e): array => [$e[1]['bounceType'], $e[1]['email'], $e[1]['timestamp']],
+			$this->enqueued
+		);
+		$this->assertSame(
+			expected: [
+				['hard', 'r@x.nl', '2026-01-02T00:00:00Z'],
+				['soft', 'e@x.nl', 'b'],
+				['hard', '', ''],
+			],
+			actual: $seen
+		);
+	}//end testPostmarkFallsBackAndGradesItsBounces()
+
 	public function testEachProviderMapsItsEventNamesAndDatesToOurs(): void {
 		$this->captureEnqueues();
 		$this->controller('[{"event":"hard_bounce","time":1},{"event":"spam"},{"event":"unsubscribed"}]', 'brevo')->brevo();
