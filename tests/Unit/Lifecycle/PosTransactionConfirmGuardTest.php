@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Pipelinq\Lifecycle\PosAccessPolicy
  * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroupGate
  * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroup
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PosTransactionConfirmGuardTest extends TestCase {
 

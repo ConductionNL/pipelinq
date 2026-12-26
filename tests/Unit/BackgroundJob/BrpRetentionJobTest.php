@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * outcome does not depend on the clock.
  */
 #[CoversClass(BrpRetentionJob::class)]
+#[UsesClass(RegisterResolverService::class)]
 #[UsesClass(BrpRetentionSweep::class)]
 class BrpRetentionJobTest extends TestCase {
 

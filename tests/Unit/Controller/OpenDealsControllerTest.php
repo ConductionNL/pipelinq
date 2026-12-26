@@ -139,6 +139,7 @@ class OpenDealsControllerTest extends TestCase {
 	 * throws answers 404; a deals read that throws answers 503.
 	 *
 	 * @covers \OCA\Pipelinq\Controller\OpenDealsController
+	 * @uses   \OCA\Pipelinq\Service\RegisterResolverService
 	 *
 	 * @return void
 	 */

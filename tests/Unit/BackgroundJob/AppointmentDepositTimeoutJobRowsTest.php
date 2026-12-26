@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\RowIdOf
  * @uses   \OCA\Pipelinq\Util\RowIdentity
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class AppointmentDepositTimeoutJobRowsTest extends TestCase {
 

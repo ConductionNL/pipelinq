@@ -120,6 +120,7 @@ class RefundGuardFakeObjectService {
  * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PosRefundManagerGuardTest extends TestCase {
 

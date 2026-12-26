@@ -31,6 +31,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * status and codes.
  *
  * @covers \OCA\Pipelinq\Command\EnquiryDrainCommand
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class EnquiryDrainCommandReportLinesTest extends TestCase {
 

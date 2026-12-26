@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  *
  * @covers \OCA\Pipelinq\Listener\CallReviewSaveListener
  * @uses \OCA\Pipelinq\Service\CallReview\CallReviewTotal
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class CallReviewSaveListenerTest extends TestCase {
 

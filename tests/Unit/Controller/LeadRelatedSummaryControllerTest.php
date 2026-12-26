@@ -88,6 +88,7 @@ class LeadRelatedSummaryControllerTest extends TestCase {
 	 * and no summary is built.
 	 *
 	 * @covers \OCA\Pipelinq\Controller\LeadRelatedSummaryController
+	 * @uses   \OCA\Pipelinq\Service\RegisterResolverService
 	 *
 	 * @return void
 	 */

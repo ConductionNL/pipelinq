@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedToArray
  * @uses   \OCA\Pipelinq\BackgroundJob\FollowUpSweep
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class FollowUpReminderJobFailureTest extends TestCase {
 

@@ -404,6 +404,7 @@ class BerichtenboxAdminControllerTest extends TestCase {
 	 * @uses   \OCA\Pipelinq\Util\OptionalPayloadToArray
 	 * @uses   \OCA\Pipelinq\Util\EntityPayload
 	 * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+	 * @uses   \OCA\Pipelinq\Service\RegisterResolverService
 	 *
 	 * @return void
 	 */

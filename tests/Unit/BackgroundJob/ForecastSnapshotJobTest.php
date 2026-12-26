@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\SnapshotGenerationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * When the weekly forecast snapshot runs, and what it records.
  */
 #[CoversClass(ForecastSnapshotJob::class)]
+#[UsesClass(RegisterResolverService::class)]
 class ForecastSnapshotJobTest extends TestCase {
 
 	/**

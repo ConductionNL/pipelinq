@@ -33,6 +33,7 @@ use RuntimeException;
  * Tests for the resource lookup of AvailabilityCacheRefreshJob.
  *
  * @covers \OCA\Pipelinq\BackgroundJob\AvailabilityCacheRefreshJob
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class AvailabilityCacheRefreshJobLookupTest extends TestCase {
 

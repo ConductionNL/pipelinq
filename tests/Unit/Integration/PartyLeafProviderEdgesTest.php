@@ -37,6 +37,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  *
  * @covers \OCA\Pipelinq\Integration\PartyLeafProvider
  * @uses \OCA\Pipelinq\Util\SerialisedEntity
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PartyLeafProviderEdgesTest extends TestCase {
 

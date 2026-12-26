@@ -45,6 +45,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  *
  * @covers \OCA\Pipelinq\Controller\CallReviewController
  * @uses   \OCA\Pipelinq\Service\CallReview\CoachingPointAgreement
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class CallReviewControllerTest extends TestCase {
 
