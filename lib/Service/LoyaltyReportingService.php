@@ -38,6 +38,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LoyaltyReportingServiceInterface;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\OptionalPayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -57,6 +58,7 @@ use RuntimeException;
  * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-008
  */
 class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
+	use ResolvesRegister;
 	use OptionalPayloadToArray;
 	use InjectedObjectService;
 
@@ -617,7 +619,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-008-03
 	 */
 	private function findObject(string $schemaKey, string $id): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '' || $id === '') {
 			return null;
@@ -669,7 +671,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @throws RuntimeException When the register or schema is not configured.
 	 */
 	private function accountConfig(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'klantLoyaltyAccount_schema', '');
 		if ($register === '' || $schema === '') {
 			throw new RuntimeException('CustomerLoyaltyAccount register/schema is not configured.');

@@ -38,6 +38,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  *
  * @covers \OCA\Pipelinq\Service\PartyIndicatorService
  * @uses \OCA\Pipelinq\Util\SerialisedEntity
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PartyIndicatorServiceCoverageTest extends TestCase {
 	/**

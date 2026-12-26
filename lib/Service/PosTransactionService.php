@@ -37,6 +37,7 @@ use OCA\Pipelinq\Kernel\Contracts\PosTransactionServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\PosObjectFetch;
 use OCA\Pipelinq\Service\Support\RandomUuid;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -90,6 +91,7 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.1
  */
 class PosTransactionService implements PosTransactionServiceInterface {
+	use ResolvesRegister;
 	use CastingPayloadToArray;
 	use RandomUuid;
 	use PosObjectFetch;
@@ -953,7 +955,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 			return ['', ''];
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'product_schema', '');
 		if ($register === '' || $schema === '') {
 			return ['', ''];
@@ -1627,7 +1629,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-pos-transaction-core/tasks.md#2.1
 	 */
 	private function config(string $schemaKey): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 
 		// A deployed app-config frequently leaves the numeric POS schema ids
