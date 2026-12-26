@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-002
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class PointsRuleEngineTail2Test extends TestCase {
 

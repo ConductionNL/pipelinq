@@ -36,6 +36,8 @@ use RuntimeException;
  * Coverage tests for OrganisationEnrichmentService.
  *
  * @covers \OCA\Pipelinq\Service\OrganisationEnrichmentService
+ *
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class OrganisationEnrichmentServiceCoverageTest extends TestCase {
 
