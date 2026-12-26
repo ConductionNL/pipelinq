@@ -371,16 +371,13 @@ class PortalContributionProvider {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) PortalMessages is a stateless
-	 *  declaration builder over constants; there is nothing to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalMessages and PortalTicketActions are
+	 *  stateless declaration builders over constants; there is nothing to inject.
 	 */
 	private function clientActions(): array {
 		return [
 			$this->createRequestAction(),
-			PortalTicketReply::ACTION,
-			PortalTicketResolve::ACTION,
-			PortalTicketApprove::ACTION,
-			PortalTicketAnswer::ACTION,
+			...PortalTicketActions::all(),
 			$this->createComplaintAction(),
 			...$this->questionActions(),
 			...$this->ownTicketActions(),
