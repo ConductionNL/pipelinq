@@ -311,7 +311,13 @@
                     "signedName",
                     "signedAt",
                     "refusedAt"
-                ]
+                ],
+                "detailAction": {
+                    "action": "signContract",
+                    "label": "Ondertekenen",
+                    "textTemplate": "Je tekent namens je organisatie. Je bent daartoe gemachtigd als beheerder van het portaal.",
+                    "buttonTemplate": "Onderteken"
+                }
             },
             {
                 "id": "clientOrganisation",

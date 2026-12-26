@@ -114,6 +114,23 @@ final class PortalContractSigning {
 	}//end refuseAction()
 
 	/**
+	 * The "Ondertekenen" card under the contract (portaliq's `detailAction`):
+	 * its button opens the sign form, on a contract that awaits signature.
+	 *
+	 * @return array<string, string> The card declaration.
+	 *
+	 * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
+	 */
+	public static function detailAction(): array {
+		return [
+			'action' => 'signContract',
+			'label' => 'Ondertekenen',
+			'textTemplate' => 'Je tekent namens je organisatie. Je bent daartoe gemachtigd als beheerder van het portaal.',
+			'buttonTemplate' => 'Onderteken',
+		];
+	}//end detailAction()
+
+	/**
 	 * What both actions share: the row, the scope, the role and when they are offered.
 	 *
 	 * @param string $id       The action id.

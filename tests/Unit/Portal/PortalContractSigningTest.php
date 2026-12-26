@@ -55,6 +55,15 @@ class PortalContractSigningTest extends TestCase {
 		$this->assertSame('Onderteken', $action['submitLabel']);
 	}
 
+	public function testTheOndertekenenCardOpensTheSignForm(): void {
+		$card = PortalContractSigning::detailAction();
+
+		$this->assertSame('signContract', $card['action']);
+		$this->assertSame('Ondertekenen', $card['label']);
+		$this->assertSame('Onderteken', $card['buttonTemplate']);
+		$this->assertStringNotContainsString('{', $card['textTemplate'], 'portaliq drops a card line with places');
+	}
+
 	public function testRefusingAsksAReason(): void {
 		$action = PortalContractSigning::refuseAction();
 
