@@ -15,7 +15,6 @@
         "icon": "City",
         "summary": "A municipality the desk serves",
         "description": "A municipality one desk serves: its name, its CBS municipality code and, when it has one, its portal.",
-        "@type": "object",
         "type": "object",
         "required": [
           "name"

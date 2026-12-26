@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/changes/round6-board-look/specs/board-look/spec.md
  */
+
 import { describe, expect, it } from 'vitest'
 import { translateIndexPageLabels } from '../../src/utils/indexPageLabels.js'
 

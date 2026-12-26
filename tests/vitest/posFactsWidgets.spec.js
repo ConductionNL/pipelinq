@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  *
  * @spec openspec/specs/pos-payment-methods/spec.md#requirement-a-failed-payment-can-be-tried-again-from-the-transaction
  */
+
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'

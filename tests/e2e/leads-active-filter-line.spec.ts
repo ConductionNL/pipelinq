@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  *
  * @spec openspec/specs/leads-list-board-line/spec.md#requirement-the-leads-list-is-the-board
  */
+
 import { expect, test } from '@playwright/test'
 import { gotoAppRoute } from './helpers/pipelinq.ts'
 

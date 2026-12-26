@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,10 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const require = createRequire(import.meta.url)
+const {
+	LIBRARY_MARKER,
+	libraryEntries,
+} = require('@conduction/nextcloud-vue/scripts/library-l10n-entries.js')
 const {
 	browserEntries,
 	renderJs,
@@ -84,18 +88,29 @@ describe('browserEntries', () => {
 })
 
 describe('committed catalogues', () => {
-	it('l10n/en.js holds exactly the non-identity entries of l10n/source/en.json', () => {
+	it('l10n/en.js holds the non-identity entries of l10n/source/en.json plus the library entries', () => {
 		const json = catalogue('en')
 		const expected = Object.fromEntries(
 			Object.entries(json).filter(([key, value]) => key !== value),
 		)
-		expect(served('en')).toEqual(expected)
+		// The app wins on every key it defines, identity entries included.
+		const library = libraryEntries('en')
+		for (const key of Object.keys(json)) {
+			delete library[key]
+		}
+		expect(served('en')).toEqual({ ...library, ...expected })
+		expect(served('en')[LIBRARY_MARKER]).toBe('1')
 		expect(Object.keys(json).length).toBeGreaterThan(
 			Object.keys(expected).length,
 		)
 	})
 
-	it('l10n/nl.js stays complete', () => {
-		expect(served('nl')).toEqual(catalogue('nl'))
+	it('l10n/nl.js holds the app catalogue plus the library entries', () => {
+		const app = catalogue('nl')
+		const library = libraryEntries('nl')
+		for (const key of Object.keys(app)) {
+			delete library[key]
+		}
+		expect(served('nl')).toEqual({ ...library, ...app })
 	})
 })

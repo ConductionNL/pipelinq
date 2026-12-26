@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,6 +22,7 @@
  * touch, and no other spec in the suite reads `receipt_company_*` (verified by
  * grep across tests/e2e).
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

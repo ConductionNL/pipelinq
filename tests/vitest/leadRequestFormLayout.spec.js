@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/changes/reverse-2026-05-26-fe-leads-ui/tasks.md#task-49
  */
+
 import { parse } from '@vue/compiler-sfc'
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
