@@ -446,7 +446,7 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @return array<string, mixed> Updated slaStatus.
 	 *
-	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
 	 */
 	private function applyFirstResponse(array $slaStatus, array $answer): array {
 		$when = self::answerMoment(value: $answer['at']);

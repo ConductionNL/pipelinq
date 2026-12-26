@@ -15,7 +15,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-a-ticket-records-when-the-organisation-first-answered-it
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-records-when-the-organisation-first-answered-it
  */
 
 declare(strict_types=1);
