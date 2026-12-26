@@ -118,6 +118,55 @@ export function pageAppConfig(config, caseTarget) {
 	return merged
 }
 
+/** The token a manifest names the configured reporting currency with. */
+const CURRENCY_TOKEN = '@config.currency'
+
+/**
+ * Replace every `currency: "@config.currency"` in a manifest tree with the
+ * configured reporting currency, in place.
+ *
+ * Dashboard and detail widgets resolve the token themselves, but a table cell
+ * (an object-list column, an index page column) formats money without the app
+ * config and so falls back to EUR. Filling the code in here makes every page
+ * follow the currency chosen in setup. Without a valid three-letter code the
+ * token stays, and the library's own fallback applies.
+ *
+ * @param {object|Array|string|number|boolean|null} node The manifest, or a part of it.
+ * @param {string} code The upper-case currency code.
+ * @return {void}
+ *
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-002-configured-currency-drives-reporting
+ */
+function fillCurrencyTokens(node, code) {
+	if (!node || typeof node !== 'object') {
+		return
+	}
+	if (node.currency === CURRENCY_TOKEN) {
+		node.currency = code
+	}
+	Object.values(node).forEach((child) => fillCurrencyTokens(child, code))
+}
+
+/**
+ * Resolve the `@config.currency` token on every page of a manifest.
+ *
+ * @param {object} manifest The merged manifest (with `pages[]`).
+ * @param {object} appConfig The app config map from the `config` initial state.
+ * @return {object} The same manifest, its currency tokens filled in.
+ *
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-002-configured-currency-drives-reporting
+ */
+export function resolveCurrencyTokens(manifest, appConfig) {
+	const raw = appConfig?.currency
+	if (typeof raw !== 'string' || !/^[A-Za-z]{3}$/.test(raw)) {
+		return manifest
+	}
+	for (const page of manifest.pages || []) {
+		fillCurrencyTokens(page.config, raw.toUpperCase())
+	}
+	return manifest
+}
+
 /**
  * Seed the page-level app config onto every dashboard and detail page.
  *
@@ -134,7 +183,7 @@ export function pageAppConfig(config, caseTarget) {
  */
 export function seedPageAppConfig(manifest, appConfig) {
 	const config = appConfig || {}
-	for (const page of manifest.pages || []) {
+	for (const page of resolveCurrencyTokens(manifest, config).pages || []) {
 		if (!CONFIG_PAGE_TYPES.includes(page.type)) {
 			continue
 		}

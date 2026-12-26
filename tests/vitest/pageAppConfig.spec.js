@@ -11,6 +11,7 @@
 import { describe, expect, it } from 'vitest'
 import manifest from '../../src/manifest.json'
 import {
+	resolveCurrencyTokens,
 	resolveGaugeTarget,
 	seedPageAppConfig,
 } from '../../src/utils/pageAppConfig.js'
@@ -100,5 +101,54 @@ describe('the bundled dashboard', () => {
 		expect(widget('pipeline-by-stage').content.dataSource.filter).toEqual({
 			status: 'open',
 		})
+	})
+})
+
+describe('resolveCurrencyTokens', () => {
+	const pages = () => ({
+		pages: [
+			{
+				id: 'I',
+				type: 'index',
+				config: {
+					columns: [
+						{ key: 'amount', format: { style: 'currency', currency: '@config.currency' } },
+						{ key: 'fee', format: { style: 'currency', currency: 'GBP' } },
+					],
+				},
+			},
+			{
+				id: 'X',
+				type: 'detail',
+				config: {
+					widgets: [
+						{ content: { entries: [{ metric: 'sum', currency: '@config.currency' }] } },
+					],
+				},
+			},
+		],
+	})
+
+	it('fills the configured code into every page, index pages and table columns included', () => {
+		const m = resolveCurrencyTokens(pages(), { currency: 'chf' })
+		expect(m.pages[0].config.columns[0].format.currency).toBe('CHF')
+		expect(m.pages[1].config.widgets[0].content.entries[0].currency).toBe('CHF')
+	})
+
+	it('leaves a literal code alone', () => {
+		const m = resolveCurrencyTokens(pages(), { currency: 'USD' })
+		expect(m.pages[0].config.columns[1].format.currency).toBe('GBP')
+	})
+
+	it('keeps the token when no valid currency is configured', () => {
+		for (const config of [{}, { currency: 'dollars' }, { currency: 12 }, null]) {
+			const m = resolveCurrencyTokens(pages(), config)
+			expect(m.pages[0].config.columns[0].format.currency).toBe('@config.currency')
+		}
+	})
+
+	it('runs as part of seedPageAppConfig', () => {
+		const m = seedPageAppConfig(pages(), { currency: 'USD' })
+		expect(m.pages[0].config.columns[0].format.currency).toBe('USD')
 	})
 })
