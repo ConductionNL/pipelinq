@@ -82,13 +82,25 @@ class WebChatStore {
 		}
 
 		foreach ($this->rows(schema: $this->channelSchema(), filters: ['channelToken' => $token], sort: [], limit: 5) as $channel) {
-			if (($channel['channelToken'] ?? null) === $token && ($channel['active'] ?? false) === true) {
+			if (self::isActiveChannel(channel: $channel, token: $token) === true) {
 				return $channel;
 			}
 		}
 
 		return null;
 	}//end activeChannel()
+
+	/**
+	 * Whether a channel row carries this token and is active.
+	 *
+	 * @param array<string, mixed> $channel The channel row.
+	 * @param string               $token   The channel token from the embed line.
+	 *
+	 * @return bool
+	 */
+	private static function isActiveChannel(array $channel, string $token): bool {
+		return ($channel['channelToken'] ?? null) === $token && ($channel['active'] ?? false) === true;
+	}//end isActiveChannel()
 
 	/**
 	 * A chat conversation by id, read past RBAC; null when there is none.
