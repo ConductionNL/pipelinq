@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\AppointmentPaymentProvider;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +39,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Util\NullablePayloadToArray
  * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class AppointmentPaymentProviderCoverageTest extends TestCase {
 
@@ -80,7 +82,7 @@ class AppointmentPaymentProviderCoverageTest extends TestCase {
 
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		return new AppointmentPaymentProvider(container: $container, appConfig: $appConfig, logger: $this->logger);
+		return new AppointmentPaymentProvider(container: $container, appConfig: $appConfig, logger: $this->logger, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end provider()
 
 	/**
@@ -376,7 +378,7 @@ class AppointmentPaymentProviderCoverageTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['register' => 'pipelinq', 'booking_schema' => 'booking', 'contact_schema' => 'contact', 'appointment_payment_source' => 'mollie'][$key] ?? $default
 		);
-		$provider = new AppointmentPaymentProvider(container: $container, appConfig: $appConfig, logger: $this->createMock(LoggerInterface::class));
+		$provider = new AppointmentPaymentProvider(container: $container, appConfig: $appConfig, logger: $this->createMock(LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 		$payment = $this->payment();
 		$provider->setPaymentService($payment);
 

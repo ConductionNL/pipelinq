@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\ContactAddressLookup;
 use OCA\Pipelinq\Service\IntegriqConsentClient;
 use OCA\Pipelinq\Service\IntegriqMarketingConsent;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryObjectService;
@@ -112,7 +113,7 @@ class MigrateConsentToIntegriqTest extends TestCase {
 			$this->createMock(SegmentSignalService::class),
 			$marketing
 		);
-		$migration = new ConsentMigrationService($client, $consent, $this->container, $marketing, $addresses, $this->appConfig, $logger);
+		$migration = new ConsentMigrationService($client, $consent, $this->container, $marketing, $addresses, $this->appConfig, $logger, new RegisterResolverService($this->appConfig));
 		return new MigrateConsentToIntegriq($migration, $logger);
 	}//end step()
 
@@ -192,7 +193,7 @@ class MigrateConsentToIntegriqTest extends TestCase {
 		$addresses = new ContactAddressLookup($this->container, $this->appConfig, $logger);
 		$marketing = new IntegriqMarketingConsent($client, $addresses);
 		$consent = new ConsentService($this->container, $this->appConfig, $logger, $client, $addresses);
-		return new ConsentMigrationService($client, $consent, $this->container, $marketing, $addresses, $this->appConfig, $logger);
+		return new ConsentMigrationService($client, $consent, $this->container, $marketing, $addresses, $this->appConfig, $logger, new RegisterResolverService($this->appConfig));
 	}//end migration()
 
 	public function testEveryRunResultIsExact(): void {
@@ -248,7 +249,7 @@ class MigrateConsentToIntegriqTest extends TestCase {
 		$logger->expects(self::once())->method('warning')
 			->with('Pipelinq consent migration: consentRecords unreadable', ['exception' => 'no object service']);
 
-		$migration = new ConsentMigrationService($client, $consent, $broken, $marketing, $addresses, $this->appConfig, $logger);
+		$migration = new ConsentMigrationService($client, $consent, $broken, $marketing, $addresses, $this->appConfig, $logger, new RegisterResolverService($this->appConfig));
 
 		self::assertSame(
 			['status' => 'done', 'migrated' => 0, 'skippedBounce' => 0, 'skippedNoAddress' => 0, 'refused' => 0, 'store' => 'integriq'],

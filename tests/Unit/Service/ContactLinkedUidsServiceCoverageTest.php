@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ContactLinkedUidsService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +34,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Pipelinq\Service\ContactLinkedUidsService
  * @covers \OCA\Pipelinq\Util\ResultToArray
  * @covers \OCA\Pipelinq\Util\InjectedObjectService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ContactLinkedUidsServiceCoverageTest extends TestCase {
 
@@ -57,7 +59,7 @@ class ContactLinkedUidsServiceCoverageTest extends TestCase {
 		$this->logger        = $this->createMock(LoggerInterface::class);
 		$this->objectService = $this->createMock(ObjectServiceInterface::class);
 
-		return new ContactLinkedUidsService($appConfig, $this->logger, $this->objectService);
+		return new ContactLinkedUidsService($appConfig, $this->logger, $this->objectService, new RegisterResolverService($appConfig));
 	}
 
 	public function testAnUnconfiguredRegisterReturnsNothingAndWarns(): void {
