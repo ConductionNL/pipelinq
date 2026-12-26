@@ -512,6 +512,14 @@ the opened request, stamp kind, channel and direction server-side and stamp
 - **THEN** the opening message carries `senderName` "Fatima el Idrissi" and `senderOrganisation` "Gemeente Zuiddrecht"
 - **AND** the answer carries `senderName` "Jules" (the handler's first name, never a user id); a `portalSender` the handler chose wins over it
 
+#### Scenario: A post names the files it came with
+@e2e exclude covered by RequestConversationTest::testAPostNamesTheFilesItCameWith (phpunit): the opening post of req-1 names schermafbeelding-indexeren.png and log.zip, a reply names indexer.log, and a reply that lists a file of the request names nothing.
+
+- **GIVEN** request T-2026-0871 of `org-1` opened with the file "schermafbeelding-indexeren.png" and a reply that came with "indexer.log"
+- **WHEN** a contact of `org-1` opens that request
+- **THEN** the opening message carries `files` ["schermafbeelding-indexeren.png"] and the reply carries `files` ["indexer.log"]
+- **AND** a post names only files stored on its own ticket, and never a file id or path
+
 ### Requirement: An organisation reads how far the agreed term of its request has run
 
 A ticket SHALL keep `agreement`, a summary of the SLA target that answers the
