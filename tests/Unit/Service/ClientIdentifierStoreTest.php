@@ -33,6 +33,7 @@ use RuntimeException;
  * The store against a mocked object service.
  *
  * @covers \OCA\Pipelinq\Service\ClientIdentifierStore
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ClientIdentifierStoreTest extends TestCase {
 

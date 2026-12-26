@@ -56,6 +56,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Pipelinq\Service\TimelineSource
  * @uses \OCA\Pipelinq\Service\ActivityOrigin
  * @uses \OCA\Pipelinq\Service\Support\NonEmptyString
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ActivityTimelineServiceCoverageTest extends TestCase {
 

@@ -91,6 +91,7 @@ class FakeViesService {
 #[CoversClass(KvkCompanyLookup::class)]
 #[CoversClass(ViesVatLookup::class)]
 #[UsesClass(CompanyRegistryHttp::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ClientIdentifierServiceTest extends TestCase {
 
 	/**

@@ -51,6 +51,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
  * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
  * @uses \OCA\Pipelinq\Util\SerialisedToArray
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/dashboard/tasks.md#task-2.2
  */

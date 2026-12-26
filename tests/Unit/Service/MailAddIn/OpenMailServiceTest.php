@@ -57,6 +57,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Service\ConfigFileLoaderService
  * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
  * @uses   \OCA\Pipelinq\Service\TaskNameBackfillService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md
  */

@@ -47,6 +47,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Util\RowIdOf
  * @uses   \OCA\Pipelinq\Util\RowIdentity
  * @uses   \OCA\Pipelinq\Util\RequiredObjectService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class AppointmentCalendarLeafProviderCoverageTest extends TestCase {
 

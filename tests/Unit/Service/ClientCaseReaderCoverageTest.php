@@ -24,6 +24,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Service\RegisterSchema
  * @uses   \OCA\Pipelinq\Service\Support\SerialisedCast
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ClientCaseReaderCoverageTest extends TestCase {
 

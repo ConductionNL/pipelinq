@@ -36,6 +36,7 @@ use RuntimeException;
  * failed lookup or a lookup without a usable uuid creates.
  *
  * @covers \OCA\Pipelinq\Service\ContactImportService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ContactImportServiceTest extends TestCase {
 	/**

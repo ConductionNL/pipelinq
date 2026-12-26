@@ -47,6 +47,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Util\NullablePayloadToArray
  * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-a-service-page-shows-how-busy-the-service-is-req-srg-003
  */

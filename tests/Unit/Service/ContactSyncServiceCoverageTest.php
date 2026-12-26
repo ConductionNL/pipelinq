@@ -44,6 +44,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @covers \OCA\Pipelinq\Service\ContactSyncService
  * @uses   \OCA\Pipelinq\Service\VcardRevision
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ContactSyncServiceCoverageTest extends TestCase {
 

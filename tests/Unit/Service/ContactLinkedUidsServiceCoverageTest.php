@@ -34,6 +34,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Pipelinq\Service\ContactLinkedUidsService
  * @covers \OCA\Pipelinq\Util\ResultToArray
  * @covers \OCA\Pipelinq\Util\InjectedObjectService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ContactLinkedUidsServiceCoverageTest extends TestCase {
 

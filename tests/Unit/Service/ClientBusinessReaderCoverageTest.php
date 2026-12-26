@@ -41,6 +41,7 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\Service\ClientBusinessReader
  * @uses   \OCA\Pipelinq\Service\RegisterSchema
  * @uses   \OCA\Pipelinq\Service\Support\SerialisedCast
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ClientBusinessReaderCoverageTest extends TestCase {
 

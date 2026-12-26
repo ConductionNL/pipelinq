@@ -54,6 +54,7 @@ use RuntimeException;
  * @uses \OCA\Pipelinq\Service\TimelineRun
  * @uses \OCA\Pipelinq\Service\TimelineSource
  * @uses \OCA\Pipelinq\Service\ActivityOrigin
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ActivityTimelineLeafEventsTest extends TestCase {
 

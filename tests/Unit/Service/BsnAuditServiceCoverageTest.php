@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupResult
  * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupSubject
  * @uses   \OCA\Pipelinq\Util\EntityAccessorTrait
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class BsnAuditServiceCoverageTest extends TestCase {
 

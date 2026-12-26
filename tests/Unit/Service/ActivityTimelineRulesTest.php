@@ -45,6 +45,7 @@ use ReflectionMethod;
  *
  * @covers \OCA\Pipelinq\Service\ActivityTimelineService
  * @uses \OCA\Pipelinq\Service\DateBounds
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ActivityTimelineRulesTest extends TestCase {
 

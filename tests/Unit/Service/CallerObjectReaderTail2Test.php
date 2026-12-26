@@ -33,6 +33,7 @@ use RuntimeException;
  * Missing configuration answers null, a refused read is logged, every object shape becomes an array.
  *
  * @covers \OCA\Pipelinq\Service\CallerObjectReader
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class CallerObjectReaderTail2Test extends TestCase {
 
