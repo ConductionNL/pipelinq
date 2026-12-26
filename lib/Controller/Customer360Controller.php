@@ -27,7 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
@@ -284,7 +283,7 @@ class Customer360Controller extends Controller {
 				'audit' => 'customer-360-access',
 				'actor' => $actor,
 				'clientId' => $clientId,
-				'time' => (new DateTimeImmutable('now'))->format(DATE_ATOM),
+				'time' => date(DATE_ATOM),
 			]
 		);
 	}//end logAccess()
