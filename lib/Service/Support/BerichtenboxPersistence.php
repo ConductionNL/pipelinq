@@ -1,0 +1,117 @@
+<?php
+
+/**
+ * Pipelinq BerichtenboxPersistence.
+ *
+ * Saves Berichtenbox messages and replies in the configured register and schema.
+ *
+ * @category Util
+ * @package  OCA\Pipelinq\Service\Support
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Service\Support;
+
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Pipelinq\Kernel\AppIdentity;
+use RuntimeException;
+
+/**
+ * Saves Berichtenbox messages and replies in the register the app config names.
+ *
+ * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
+ */
+trait BerichtenboxPersistence {
+
+	/**
+	 * Persist a BerichtenboxMessage.
+	 *
+	 * @param array $payload Payload.
+	 *
+	 * @return array
+	 *
+	 * @psalm-suppress UnusedReturnValue queueOutboundMessage() returns it to its caller, which may discard it.
+	 */
+	private function saveMessage(array $payload): array {
+		[$register, $schema] = $this->messageConfig();
+		$saved = $this->getObjectService()->saveObject(
+			object: $payload,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $register, schema: $schema),
+				uuid: $payload['uuid'] ?? null
+			)
+		);
+		return ($this->toArray(object: $saved) ?? $payload);
+	}//end saveMessage()
+
+	/**
+	 * Persist a BerichtenboxReply.
+	 *
+	 * @param array $payload Payload.
+	 *
+	 * @return array
+	 */
+	private function saveReply(array $payload): array {
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$schema = $this->appConfig->getValueString(
+			AppIdentity::APP_ID,
+			'berichtenboxReply_schema',
+			''
+		);
+		if ($register === '' || $schema === '') {
+			throw new RuntimeException('BerichtenboxReply register or schema not configured.');
+		}
+
+		$saved = $this->getObjectService()->saveObject(
+			object: $payload,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $register, schema: $schema),
+				uuid: $payload['uuid'] ?? null
+			)
+		);
+		return ($this->toArray(object: $saved) ?? $payload);
+	}//end saveReply()
+
+	/**
+	 * Resolve register + message schema config.
+	 *
+	 * @return array{0: string, 1: string}
+	 */
+	private function messageConfig(): array {
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$schema = $this->appConfig->getValueString(
+			AppIdentity::APP_ID,
+			'berichtenboxMessage_schema',
+			''
+		);
+		if ($register === '' || $schema === '') {
+			throw new RuntimeException('BerichtenboxMessage register or schema not configured.');
+		}
+
+		return [$register, $schema];
+	}//end messageConfig()
+
+	/**
+	 * Get OR ObjectService.
+	 *
+	 * @return \OCA\OpenRegister\Contract\ObjectServiceInterface
+	 */
+	private function getObjectService(): \OCA\OpenRegister\Contract\ObjectServiceInterface {
+		// Injected (ADR-083): a property read throws nothing, so the old
+		// catch was unreachable — phpstan reports it as a dead catch.
+		return $this->objectService;
+	}//end getObjectService()
+}//end trait
