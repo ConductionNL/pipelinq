@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\Quote\QuoteRefusedException;
 use OCA\Pipelinq\Service\Quote\QuoteSender;
 use OCA\Pipelinq\Service\Quote\QuoteSigningDocument;
 use OCA\Pipelinq\Service\Quote\QuoteSigningRequester;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\File;
 use OCP\IAppConfig;
@@ -130,7 +131,8 @@ class QuoteSigningRequesterTest extends TestCase {
 			dispatcher: $dispatcher,
 			appConfig: $config,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end requester()
 
@@ -322,7 +324,8 @@ class QuoteSigningRequesterTest extends TestCase {
 			dispatcher: $dispatcher,
 			appConfig: $this->createMock(originalClassName: IAppConfig::class),
 			l10n: $l10n,
-			logger: $logger
+			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $this->createMock(originalClassName: IAppConfig::class)),
 		);
 
 		try {

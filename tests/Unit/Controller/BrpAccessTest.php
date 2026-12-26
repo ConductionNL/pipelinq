@@ -30,6 +30,7 @@ use OCA\Pipelinq\Kernel\Contracts\HaalCentraalClientInterface;
 use OCA\Pipelinq\Kernel\Contracts\OptOutServiceInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\BsnValidationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IGroup;
@@ -46,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * and group checks the lookup itself runs, and never a BRP call or audit.
  *
  * @covers \OCA\Pipelinq\Controller\BrpController
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class BrpAccessTest extends TestCase {
 
@@ -139,6 +141,7 @@ final class BrpAccessTest extends TestCase {
 			webhookListener: $this->createMock(originalClassName: BrpMutationWebhookListenerInterface::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end controller()
 

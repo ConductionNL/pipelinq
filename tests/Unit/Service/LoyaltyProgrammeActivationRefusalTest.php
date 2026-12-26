@@ -25,6 +25,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -96,7 +97,8 @@ class LoyaltyProgrammeActivationRefusalTest extends TestCase {
 			appConfig: $config,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			objectService: $objects,
-			lifecycleGraph: new SchemaLifecycleGraph(settingsDir: __DIR__.'/../../../lib/Settings')
+			lifecycleGraph: new SchemaLifecycleGraph(settingsDir: __DIR__.'/../../../lib/Settings'),
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end service()
 

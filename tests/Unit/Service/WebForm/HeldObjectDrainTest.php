@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\WebForm;
 
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCA\Pipelinq\Service\WebForm\HeldObjectDrain;
 use OCA\Pipelinq\Service\WebForm\WebFormFinder;
@@ -103,7 +104,7 @@ class HeldObjectDrainTest extends TestCase {
 		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturn($this->createMock(IUser::class));
 		$account = new SystemServiceAccount($users, $this->createMock(IUserSession::class), $this->createMock(ISecureRandom::class));
-		$finder = new WebFormFinder($config, $this->contractOver($this->store));
+		$finder = new WebFormFinder($config, $this->contractOver($this->store), registerResolver: new RegisterResolverService(appConfig: $config));
 
 		return new HeldObjectDrain(
 			$this->contractOver($this->store),

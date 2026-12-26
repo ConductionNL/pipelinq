@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Service\WebForm;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebFormFinderInterface;
 use OCP\IAppConfig;
 use RuntimeException;
@@ -72,12 +73,14 @@ class WebFormFinder implements WebFormFinderInterface {
 	 *
 	 * @param IAppConfig             $appConfig     App configuration: the register and webForm schema ids.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 
 	}//end __construct()
@@ -285,7 +288,7 @@ class WebFormFinder implements WebFormFinderInterface {
 	 * @throws RuntimeException When either is not configured.
 	 */
 	private function scope(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->schemaId();
 		if ($register === '' || $schema === '') {
 			throw new RuntimeException('Pipelinq: the webForm register or schema is not configured.');

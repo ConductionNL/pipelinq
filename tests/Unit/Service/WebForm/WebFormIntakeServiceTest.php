@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\WebForm;
 
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCA\Pipelinq\Service\WebForm\WebFormFinder;
 use OCA\Pipelinq\Service\WebForm\WebFormIntakeService;
@@ -176,7 +177,7 @@ class WebFormIntakeServiceTest extends TestCase {
 		$account = new SystemServiceAccount(userManager: $users, userSession: $session, random: $this->createMock(originalClassName: ISecureRandom::class));
 
 		return new WebFormIntakeService(
-			new WebFormFinder($config, $this->contractOver($this->store)),
+			new WebFormFinder($config, $this->contractOver($this->store), registerResolver: new RegisterResolverService(appConfig: $config)),
 			$container,
 			$account,
 			$this->createMock(LoggerInterface::class),
@@ -401,7 +402,7 @@ class WebFormIntakeServiceTest extends TestCase {
 		$container = new FakeContainer();
 		$users = $this->createMock(IUserManager::class);
 		$service = new WebFormIntakeService(
-			new WebFormFinder($config, $this->contractOver(new FakeObjectStore())),
+			new WebFormFinder($config, $this->contractOver(new FakeObjectStore()), registerResolver: new RegisterResolverService(appConfig: $config)),
 			$container,
 			new SystemServiceAccount($users, $this->createMock(IUserSession::class), $this->createMock(ISecureRandom::class)),
 			$this->createMock(LoggerInterface::class)
