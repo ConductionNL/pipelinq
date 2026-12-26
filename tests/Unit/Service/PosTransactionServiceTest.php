@@ -440,6 +440,44 @@ class PosTransactionServiceTest extends TestCase {
 
 		$this->assertSame('', $eventId);
 	}//end testEmitConfirmedEventNoOpWithoutConsumer()
+
+	/**
+	 * The confirmed CloudEvent data holds every accounting field, in a fixed order, with defaults for absent ones.
+	 *
+	 * @return void
+	 */
+	public function testConfirmedEventDataHoldsTheAccountingFieldsInOrder(): void {
+		$method = new \ReflectionMethod($this->service, 'confirmedEventData');
+		$data   = $method->invoke(
+			$this->service,
+			[
+				'uuid' => 'txn-9',
+				'reference' => 'TXN-2026-0009',
+				'customer' => 'client-1',
+				'marketingConsent' => 1,
+				'total' => '12.10',
+				'taxBreakdown' => [['rate' => 21, 'base' => 10.0, 'tax' => 2.1]],
+			],
+			'2026-05-20T09:14:00+02:00'
+		);
+
+		$this->assertSame(
+			[
+				'transactionId', 'reference', 'cashier', 'customer', 'tenderType', 'marketingConsent', 'staffMemberId',
+				'total', 'totalTax', 'priceMode', 'taxBreakdown', 'invoiceBreakdown', 'confirmedAt',
+			],
+			array_keys($data)
+		);
+		$this->assertSame('txn-9', $data['transactionId']);
+		$this->assertSame('', $data['cashier']);
+		$this->assertSame('cash', $data['tenderType']);
+		$this->assertTrue($data['marketingConsent']);
+		$this->assertSame(12.1, $data['total']);
+		$this->assertSame(0.0, $data['totalTax']);
+		$this->assertSame([['rate' => 21, 'base' => 10.0, 'tax' => 2.1]], $data['taxBreakdown']);
+		$this->assertSame([], $data['invoiceBreakdown']);
+		$this->assertSame('2026-05-20T09:14:00+02:00', $data['confirmedAt']);
+	}//end testConfirmedEventDataHoldsTheAccountingFieldsInOrder()
 	/**
 	 * Scenario "Mixed 9% and 21% items with discounts": the spec's worked cart.
 	 *
