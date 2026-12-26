@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Util\OptionalPayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -47,6 +48,7 @@ use SensitiveParameter;
  * @spec openspec/specs/berichtenbox/spec.md#REQ-MAILBOX-002
  */
 class MailboxResolver {
+	use ResolvesRegister;
 	use OptionalPayloadToArray;
 
 	/**
@@ -299,7 +301,7 @@ class MailboxResolver {
 	 * @return array{0: string, 1: string}
 	 */
 	private function config(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
 			'mailboxResolution_schema',

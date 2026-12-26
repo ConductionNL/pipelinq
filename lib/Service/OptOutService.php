@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\OptOutServiceInterface;
 use OCA\Pipelinq\Service\Support\BsnHashRows;
 use OCA\Pipelinq\Util\InjectedObjectService;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -50,6 +51,7 @@ use Throwable;
  *  it as a collaborator would not change behaviour.
  */
 class OptOutService implements OptOutServiceInterface {
+	use ResolvesRegister;
 	use SerialisedToArray;
 	use InjectedObjectService;
 	use BsnHashRows;
@@ -286,7 +288,7 @@ class OptOutService implements OptOutServiceInterface {
 	 * @throws RuntimeException If misconfigured.
 	 */
 	private function config(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'optOutVlag_schema', '');
 		if ($register === '' || $schema === '') {
 			throw new RuntimeException('optOutVlag register/schema not configured.');
