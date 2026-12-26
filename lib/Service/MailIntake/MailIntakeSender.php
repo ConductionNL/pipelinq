@@ -21,7 +21,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/ticket-links-known-sender/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client-req-itq-007
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\Pipelinq\Service\Support\TicketSenderParties;
 /**
  * Resolves a ticket mail's sender and links the mail to its ticket.
  *
- * @spec openspec/changes/ticket-links-known-sender/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client-req-itq-007
  */
 class MailIntakeSender {
 
@@ -68,7 +68,7 @@ class MailIntakeSender {
 	 *
 	 * @return array<string, string> `client` and/or `contact`; empty when nothing matched.
 	 *
-	 * @spec openspec/changes/ticket-links-known-sender/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client-req-itq-007
 	 */
 	public function partiesOf(string $sender, string $domain): array {
 		$party = ($this->senders?->partiesFor(address: $sender) ?? []);
