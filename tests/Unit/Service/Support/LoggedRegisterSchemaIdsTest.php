@@ -31,6 +31,7 @@ use Psr\Log\LoggerInterface;
  * Both ids are returned; an empty one is logged with the schema key.
  *
  * @covers \OCA\Pipelinq\Service\Support\LoggedRegisterSchemaIds
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class LoggedRegisterSchemaIdsTest extends TestCase {
 

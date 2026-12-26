@@ -680,7 +680,8 @@ class WorklistService implements WorklistServiceInterface {
 		$names = new WorkClientNames(
 			objectService: $this->ticketService->getObjectService(),
 			appConfig: $this->appConfig,
-			logger: $this->logger
+			logger: $this->logger,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig)
 		);
 		return $names->named(items: $items);
 	}//end withClientNames()

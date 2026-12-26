@@ -33,6 +33,7 @@ use DateTimeImmutable;
 use JsonSerializable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -52,11 +53,13 @@ class PartyRelationshipReader {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service (caller's RBAC).
 	 * @param IAppConfig             $appConfig     The register and relationship schema ids.
 	 * @param LoggerInterface        $logger        Logs a failed read.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -212,7 +215,7 @@ class PartyRelationshipReader {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function rows(string $field, string $partyId): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'relationship_schema', '');
 		if ($register === '' || $schema === '' || $partyId === '') {
 			return [];

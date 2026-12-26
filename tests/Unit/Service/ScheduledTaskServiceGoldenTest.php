@@ -54,6 +54,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @covers \OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskDeadlines
  * @covers \OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskRights
  * @covers \OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskStore
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ScheduledTaskServiceGoldenTest extends TestCase {
 	use ComparesGolden;
