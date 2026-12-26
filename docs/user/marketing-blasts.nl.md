@@ -3,7 +3,7 @@ SPDX-License-Identifier: EUPL-1.2
 SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 
-# Marketing-blasts — gebruikershandleiding
+# Marketing-blasts: gebruikershandleiding
 
 Deze gids loodst marketing-managers door de volledige Pipelinq
 marketing-campagneflow: het bouwen van een regel-gebaseerd segment,
@@ -30,7 +30,7 @@ hoofdnavigatie van Pipelinq. Ze zijn afgeschermd op de marketing-rol
 
 ## 1. Maak een segment met de regelbouwer
 
-Een **Segment** is een levende, regel-gebaseerde query — geen
+Een **Segment** is een levende, regel-gebaseerde query, geen
 bevroren lijst. Bij elke verzending wordt het segment opnieuw
 geëvalueerd tegen de contactgegevens, zodat nieuw toegevoegde of
 nieuw kwalificerende contacten automatisch meegenomen worden.
@@ -39,10 +39,10 @@ nieuw kwalificerende contacten automatisch meegenomen worden.
 
 1. Ga naar **Marketing → Segments**.
 2. Klik rechtsboven op **New segment**.
-3. Geef het segment een duidelijke naam (bijv. *Gemeente prospects —
+3. Geef het segment een duidelijke naam (bijv. *Gemeente prospects,
    Zuid-Holland*). De naam verschijnt in de wizard **New blast** en
    op het performance-dashboard.
-4. Kies het **entiteittype** — *Contact* of *Customer*. De
+4. Kies het **entiteittype**: *Contact* of *Customer*. De
    beschikbare velden in de regelbouwer veranderen mee.
 
 ### 1.2 Bouw de regelboom
@@ -50,11 +50,11 @@ nieuw kwalificerende contacten automatisch meegenomen worden.
 De regelbouwer laat u **AND**- en **OR**-groepen van losse predicaten
 samenstellen. Een predicaat heeft drie delen:
 
-- **Veld** — een eigenschap van de gekozen entiteit (bijv. `tags`,
+- **Veld**: een eigenschap van de gekozen entiteit (bijv. `tags`,
   `country`, `lifecycle_stage`).
-- **Operator** — `equals`, `notEquals`, `in`, `notIn`, `contains`,
+- **Operator**: `equals`, `notEquals`, `in`, `notIn`, `contains`,
   `gt`, `lt`, `gte`, `lte`, `between`, `exists`, `notExists`.
-- **Waarde** — getypt tegen het JSON-schema-type van het veld. De
+- **Waarde**: getypt tegen het JSON-schema-type van het veld. De
   bouwer weigert combinaties die niet matchen (u kunt bijvoorbeeld
   geen `gt` toepassen op een string-veld).
 
@@ -70,7 +70,7 @@ te belasten bij snel bewerken-opslaan. Klik **Refresh** om de cache
 te omzeilen.
 
 U kunt ook **Preview members** klikken om de eerste vijftig matchende
-contacten te bekijken — handig om te controleren of de regels doen
+contacten te bekijken. Dat is handig om te controleren of de regels doen
 wat u verwacht voordat u naar de hele doelgroep verstuurt.
 
 ### 1.4 Sla het segment op
@@ -88,8 +88,8 @@ meerdere blasts hergebruikt worden.
 Een **Template** is de body van een marketing-bericht. Pipelinq
 ondersteunt twee kanalen:
 
-- **E-mail** — HTML- en plain-text-body met onderwerpregel.
-- **SMS** — één tekstbody, 160 tekens geconcateneerd.
+- **E-mail**: HTML- en plain-text-body met onderwerpregel.
+- **SMS**: één tekstbody, 160 tekens geconcateneerd.
 
 Beide kanaaltypen forceren compliance-checks voordat de template
 opgeslagen of in een blast gebruikt mag worden (zie *Compliance-eisen*
@@ -100,19 +100,19 @@ hieronder).
 1. Ga naar **Marketing → Templates**.
 2. Klik **New template**.
 3. Kies het **kanaal** (e-mail of SMS).
-4. Geef de template een naam (bijv. *Q4 Outreach — Gemeenten*).
+4. Geef de template een naam (bijv. *Q4 Outreach, Gemeenten*).
 
 ### 2.2 Schrijf de body
 
 Het body-veld accepteert standaard merge-velden tussen dubbele
 accolades:
 
-- `{{contact.firstName}}` — de voornaam van de ontvanger.
-- `{{contact.organization}}` — de organisatie van de ontvanger
+- `{{contact.firstName}}`: de voornaam van de ontvanger.
+- `{{contact.organization}}`: de organisatie van de ontvanger
   (indien bekend).
-- `{{unsubscribe_url}}` — de unieke uitschrijflink voor deze
-  ontvanger (verplicht — zie *Compliance-eisen*).
-- `{{view_in_browser_url}}` — de publieke "bekijk in browser"-link.
+- `{{unsubscribe_url}}`: de unieke uitschrijflink voor deze
+  ontvanger (verplicht, zie *Compliance-eisen*).
+- `{{view_in_browser_url}}`: de publieke "bekijk in browser"-link.
 
 Voor **e-mail** vult u daarnaast het veld **Subject**. Een
 onderwerpregel langer dan 78 tekens wordt gemarkeerd maar niet
@@ -154,38 +154,38 @@ Ga naar **Marketing → Blasts** en klik **+ New blast**. De wizard
 loodst u door zes stappen. U kunt vrij vooruit en terug; de blast
 wordt als **draft** aangemaakt op de laatste stap.
 
-### 3.2 Stap 1 — Naam
+### 3.2 Stap 1: Naam
 
-Geef de blast een omschrijvende naam (bijv. *Q4 Outreach —
+Geef de blast een omschrijvende naam (bijv. *Q4 Outreach,
 Gemeenten*). De naam staat in de blastlijst en op het
 performance-dashboard.
 
-### 3.3 Stap 2 — Segment
+### 3.3 Stap 2: Segment
 
 Kies een van de segmenten uit sectie 1. De wizard toont de geschatte
 doelgroepgrootte zodat u nog een sanity check heeft voordat u verder
 gaat.
 
-### 3.4 Stap 3 — Template
+### 3.4 Stap 3: Template
 
 Kies een template uit sectie 2. De wizard filtert templates op het
 kanaal dat u in stap 4 kiest, dus is de lijst leeg? Ga terug en
 controleer of u een template voor het gekozen kanaal heeft.
 
-### 3.5 Stap 4 — Kanaal
+### 3.5 Stap 4: Kanaal
 
 Kies **Email** of **SMS**. Heeft uw instance meer dan één provider
 ingericht (bijv. zowel SendGrid als SES voor e-mail), kies dan ook de
-**Connector source** — de provider die de levering daadwerkelijk
+**Connector source**: de provider die de levering daadwerkelijk
 verzorgt. Leeg laten valt terug op de standaard.
 
-### 3.6 Stap 5 — Plannen
+### 3.6 Stap 5: Plannen
 
 Vul een **Send at**-datum-tijd in. De blast schakelt automatisch van
 `scheduled` naar `sending` op dat moment (de dispatch-loop draait
 elke vijf minuten). Leeg laten verstuurt direct bij submit op stap 6.
 
-### 3.7 Stap 6 — A/B-split (optioneel)
+### 3.7 Stap 6: A/B-split (optioneel)
 
 Vink **Run an A/B variant test** aan om de doelgroep over twee
 templatevarianten te verdelen. Het splitpercentage is het aandeel van
@@ -199,10 +199,10 @@ De wizard voert bij submit een **consent preflight** uit:
   gecontroleerd.
 - Ontbreekt consent voor een of meer ontvangers, dan verschijnt de
   dialoog **Missing consent** met drie opties:
-  - **Cancel** — niet versturen, terug naar de wizard.
-  - **Request consent** — start een aparte consent-aanvraag-flow voor
+  - **Cancel**: niet versturen, terug naar de wizard.
+  - **Request consent**: start een aparte consent-aanvraag-flow voor
     de contacten zonder consent; de blast blijft een draft.
-  - **Skip and send** — sluit de contacten zonder consent uit en
+  - **Skip and send**: sluit de contacten zonder consent uit en
     verstuur naar de rest. De uitgesloten contacten staan in het
     leveringslog van de blast voor audit.
 
@@ -236,31 +236,31 @@ ontgrendeld. Het toont:
 
 - **Open rate** van A en B naast elkaar.
 - **Click rate** van A en B naast elkaar.
-- Een marker voor **statistische significantie** — groen als een
+- Een marker voor **statistische significantie**: groen als een
   chi-kwadraattest de nulhypothese verwerpt bij *p* < 0,05, grijs
   zo niet. Onder 100 leveringen per arm toont de marker
   *insufficient sample*.
 
 ### 4.3 Acteren op het resultaat
 
-De winnende variant wordt niet automatisch gepromoveerd — winnaar
+De winnende variant wordt niet automatisch gepromoveerd. Een winnaar
 kiezen is een menselijk besluit. Het gangbare patroon: kloon de
 winnende template naar een nieuwe "champion"-template en gebruik die
 als default voor de volgende blast.
 
 ## 5. Levering en attributie bewaken
 
-### 5.1 Live verzending — Blast monitor
+### 5.1 Live verzending: Blast monitor
 
 Open vanuit de blastlijst een blast en klik **Monitor** (of open
 direct **Marketing → Blasts → (uw blast) → Monitor**). Het
 monitorscherm toont:
 
-- De huidige **status** van de blast — `draft`, `scheduled`,
+- De huidige **status** van de blast: `draft`, `scheduled`,
   `sending`, `sent`, `paused`, `canceled`.
-- Live **leveringstotalen** — in wachtrij, verzonden, afgeleverd,
+- Live **leveringstotalen**: in wachtrij, verzonden, afgeleverd,
   bounced, uitgeschreven, klacht.
-- Een **per-levering-log** — elke ontvanger met status en tijdstempel.
+- Een **per-levering-log**: elke ontvanger met status en tijdstempel.
 
 De totalen blijven actueel via webhook-ingest vanuit de ingerichte
 provider (SendGrid, SES, Twilio). Webhook-events worden
@@ -275,7 +275,7 @@ een gewone per-tenant connector zonder webhook-ondersteuning? Zet dan
 worden:
 
 - Een beheerder zet **`blast.first_party_tracking`** aan onder **Admin
-  settings → Pipelinq**. Standaard **uit** — staat de instelling uit,
+  settings → Pipelinq**. Standaard **uit**: staat de instelling uit,
   dan gedragen rendering en levertelemetrie van blasts zich exact als
   voorheen.
 - Staat de instelling aan, dan wordt elke link in een verzonden blast
@@ -283,18 +283,18 @@ worden:
   1×1-trackingpixel toegevoegd aan de e-mailbody. Beide gebruiken
   opaque, HMAC-ondertekende tokens (standaard 90 dagen geldig,
   door de beheerder aan te passen) die alleen het leverings-id
-  bevatten — er verschijnt nooit een e-mailadres, naam of ander
+  bevatten. Er verschijnt nooit een e-mailadres, naam of ander
   persoonsgegeven in een trackingURL.
 - Opens en clicks die zo geregistreerd worden, vullen **dezelfde**
   velden (`openedAt`, `firstClickAt`, `status`) en dezelfde
   totalenoptelling als provider-webhooks, dus de tabbladen Overview en
   A/B testing hieronder werken identiek, ongeacht welke bron de
   gebeurtenis registreerde. Beide bronnen tegelijk gebruiken leidt niet
-  tot dubbeltellingen — elke gebeurtenis wordt één keer per levering
+  tot dubbeltellingen: elke gebeurtenis wordt één keer per levering
   geregistreerd.
 - **Bewaartermijn**: eigen open/click-gebeurtenissen worden opgeslagen
   op de bestaande `blastDelivery`-rij (geen apart eventlog) en worden
-  dus precies zo lang bewaard als de bijbehorende blast/levering — het
+  dus precies zo lang bewaard als de bijbehorende blast/levering: het
   verwijderen of archiveren van de blast verwijdert ook de
   bijbehorende trackingdata.
 - **Privacy**: de pixel en redirect registreren nooit IP-adres of
@@ -352,7 +352,7 @@ Een lopende verzending stoppen? Klik **Cancel**. Alle nog niet
 verstuurde leveringen worden afgebroken; reeds aan de provider
 overgedragen berichten gaan door. De blast gaat naar `canceled`.
 
-### 5.2 Geaggregeerde performance — Blast performance
+### 5.2 Geaggregeerde performance: Blast performance
 
 **Marketing → Blast performance** is het analytics-scherm na de
 verzending. Het heeft drie tabbladen:
@@ -399,9 +399,9 @@ de verzenddatum van de blast tot vandaag loopt.
 
 Per blast toont **Attribution**:
 
-- **Attributed deal count** — het aantal CRM-deals waarvan de eerste
+- **Attributed deal count**: het aantal CRM-deals waarvan de eerste
   link naar de klant een klik op deze blast was.
-- **Attributed revenue (EUR)** — de gesommeerde waarde van die
+- **Attributed revenue (EUR)**: de gesommeerde waarde van die
   toegekende deals.
 
 Attributie gebruikt een **first-click**-model met een instelbaar
@@ -431,7 +431,7 @@ per blast en één kolom per KPI.
 
 ## Zie ook
 
-- Beheerinstellingen voor marketing — **Beheer → Instellingen →
+- Beheerinstellingen voor marketing: **Beheer → Instellingen →
   Marketing** (afzenderidentiteit, default provider,
   attributievenster).
 - De klantportaal-gids voor de uitschrijfflow aan de
