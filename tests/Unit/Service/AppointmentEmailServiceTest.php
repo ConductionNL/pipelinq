@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\AppointmentEmailService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -140,7 +141,7 @@ class AppointmentEmailServiceTest extends TestCase {
 			objectService: $this->objectService,
 			integriq: \OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($this->appConfig),
 			unsubscribeMail: new \OCA\Pipelinq\Service\UnsubscribeMail($this->createMock(\Psr\Container\ContainerInterface::class), $this->l10n, $this->logger),
-		);
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),);
 	}//end buildService()
 
 	/**

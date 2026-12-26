@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentDepositServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BookingServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\AppointmentServiceLookup;
 use OCA\Pipelinq\Util\Base64UrlDecode;
 use OCA\Pipelinq\Util\ConfiguredRegisterId;
@@ -119,6 +120,7 @@ class PortalController extends Controller {
 	 * @param ITimeFactory $time The time factory (signed-link expiry).
 	 * @param ISecureRandom $secureRandom The CSPRNG (signing-key minting).
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -131,6 +133,7 @@ class PortalController extends Controller {
 		private ITimeFactory $time,
 		private ISecureRandom $secureRandom,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()

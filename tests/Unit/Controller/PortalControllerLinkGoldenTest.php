@@ -27,6 +27,7 @@ use InvalidArgumentException;
 use OCA\Pipelinq\Controller\PortalController;
 use OCA\Pipelinq\Service\AppointmentDepositService;
 use OCA\Pipelinq\Service\BookingService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -141,7 +142,8 @@ class PortalControllerLinkGoldenTest extends TestCase {
 			$time,
 			$random,
 			$logger
-		);
+		,
+			new RegisterResolverService($appConfig));
 	}//end controller()
 
 	/**

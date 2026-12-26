@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\ChannelProviderRepository;
 use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WhatsAppAdapter;
 use OCA\Pipelinq\Service\WhatsAppProviderClient;
 use OCP\IAppConfig;
@@ -169,8 +170,8 @@ class WhatsAppSendFlowTest extends TestCase {
 			}
 		);
 
-		$this->consentService = new ConsentService($this->container, $this->appConfig, $this->logger, \OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($this->appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($this->container, $this->appConfig, $this->logger));
-		$this->budgetService = new BudgetService($this->container, $this->appConfig, $this->notificationService, $this->logger);
+		$this->consentService = new ConsentService($this->container, $this->appConfig, $this->logger, \OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($this->appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($this->container, $this->appConfig, $this->logger), new RegisterResolverService($this->appConfig));
+		$this->budgetService = new BudgetService($this->container, $this->appConfig, $this->notificationService, $this->logger, new RegisterResolverService($this->appConfig));
 
 		$this->adapter = new WhatsAppAdapter($this->container,
 			$this->appConfig,
@@ -181,7 +182,7 @@ class WhatsAppSendFlowTest extends TestCase {
 			$this->notificationService,
 			$this->logger,
 			new \OCA\Pipelinq\Service\PhoneNormaliser($this->appConfig, $this->logger),
-		);
+			new RegisterResolverService($this->appConfig),);
 	}//end setUp()
 
 	/**

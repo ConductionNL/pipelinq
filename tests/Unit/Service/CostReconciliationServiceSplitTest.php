@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\CostReconciliationService;
 use OCA\Pipelinq\Service\MessagingExchangeRateService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -40,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Pipelinq\Util\PayloadToArray
  * @uses \OCA\Pipelinq\Util\SerialisedPayload
  * @uses \OCA\Pipelinq\Util\ContainerObjectServiceLookup
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class CostReconciliationServiceSplitTest extends TestCase {
 
@@ -176,7 +178,7 @@ final class CostReconciliationServiceSplitTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 
-		return new CostReconciliationService($container, $appConfig, $this->rates, $this->logger);
+		return new CostReconciliationService($container, $appConfig, $this->rates, $this->logger, new RegisterResolverService($appConfig));
 
 	}//end service()
 

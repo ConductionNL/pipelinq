@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\AvailabilityService;
 use OCA\Pipelinq\Service\BookingService;
 use OCA\Pipelinq\Service\EligibilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -52,6 +53,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Util\RowIdOf
  * @uses   \OCA\Pipelinq\Util\RowIdentity
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class BookingServiceCoverageTest extends TestCase {
 
@@ -182,7 +184,7 @@ class BookingServiceCoverageTest extends TestCase {
 			logger: $logger,
 			jobList: $this->createMock(IJobList::class),
 			objectService: $objects,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end service()
 
 	/**

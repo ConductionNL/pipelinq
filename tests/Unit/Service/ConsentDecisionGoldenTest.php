@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\ContactAddressLookup;
 use OCA\Pipelinq\Service\IntegriqConsentClient;
 use OCA\Pipelinq\Service\IntegriqMarketingConsent;
 use OCA\Pipelinq\Service\MessagingService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -85,6 +86,7 @@ if (class_exists('OCA\\Integriq\\Event\\ConsentDecisionGoldenNotAnEvent') === fa
  * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  * @uses   \OCA\Pipelinq\Util\SchemaRowQuery
  * @uses   \OCA\Pipelinq\Service\Messaging\ConsentChange
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ConsentDecisionGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/ConsentDecisionGolden.json';
@@ -294,7 +296,7 @@ class ConsentDecisionGoldenTest extends TestCase {
 			decisionEvent: $decisionEvent,
 		);
 		$addresses = new ContactAddressLookup($container, $appConfig, $logger);
-		$service = new ConsentService(container: $container, appConfig: $appConfig, logger: $logger, integriq: $client, addresses: $addresses);
+		$service = new ConsentService(container: $container, appConfig: $appConfig, logger: $logger, integriq: $client, addresses: $addresses, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		$result = match ($scenario['call']) {
 			'marketing.decide' => (new IntegriqMarketingConsent($client, $addresses))->decide(...$scenario['args']),

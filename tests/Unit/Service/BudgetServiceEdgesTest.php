@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Pipelinq\Util\SerialisedPayload
  * @uses \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  * @uses \OCA\Pipelinq\Util\SchemaRowQuery
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class BudgetServiceEdgesTest extends TestCase {
 
@@ -165,7 +167,7 @@ class BudgetServiceEdgesTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 
-		return new BudgetService($container, $appConfig, $this->notifications, $this->logger);
+		return new BudgetService($container, $appConfig, $this->notifications, $this->logger, new RegisterResolverService($appConfig));
 
 	}//end service()
 
@@ -440,7 +442,7 @@ class BudgetServiceEdgesTest extends TestCase {
 		$this->logger->expects($this->once())->method('warning')
 			->with('BudgetService.getObjectService: OpenRegister unavailable', ['exception' => 'no OpenRegister']);
 
-		(new BudgetService($container, $appConfig, $this->notifications, $this->logger))->recordSend(tenantId: 't', providerId: 'p');
+		(new BudgetService($container, $appConfig, $this->notifications, $this->logger, new RegisterResolverService($appConfig)))->recordSend(tenantId: 't', providerId: 'p');
 
 		$this->assertSame(2, $calls);
 		$this->assertSame([], $this->objects->saves);

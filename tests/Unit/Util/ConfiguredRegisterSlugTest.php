@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Util;
 
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -30,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * A configured slug wins; an empty value falls back to the host's default.
  *
  * @covers \OCA\Pipelinq\Util\ConfiguredRegisterSlug
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ConfiguredRegisterSlugTest extends TestCase {
 
@@ -46,15 +49,16 @@ class ConfiguredRegisterSlugTest extends TestCase {
 			static fn (string $app, string $key, string $default): string => ($app === 'pipelinq' ? $value : 'wrong-app')
 		);
 
-		return new class($appConfig) {
+		return new class($appConfig, new RegisterResolverService($appConfig)) {
 			use ConfiguredRegisterSlug;
 
 			private const DEFAULT_REGISTER_SLUG = 'default-register';
 
 			/**
 			 * @param IAppConfig $appConfig The app config.
+			 * @param RegisterResolverServiceInterface $registerResolver The register resolver.
 			 */
-			public function __construct(private IAppConfig $appConfig) {
+			public function __construct(private IAppConfig $appConfig, private RegisterResolverServiceInterface $registerResolver) {
 			}
 
 			/**

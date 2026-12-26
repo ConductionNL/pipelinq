@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\BackgroundJob\WebhookProcessorJob;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SmsAdapter;
 use OCA\Pipelinq\Service\WhatsAppAdapter;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -167,7 +168,8 @@ class WebhookProcessorJobTest extends TestCase {
 			$this->whatsApp,
 			$this->sms,
 			$this->logger
-		);
+		,
+			new RegisterResolverService($this->appConfig));
 		$run = new \ReflectionMethod($job, 'run');
 		$run->setAccessible(true);
 		$run->invoke($job, null);

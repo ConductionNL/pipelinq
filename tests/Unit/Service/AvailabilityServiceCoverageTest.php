@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AvailabilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -45,6 +46,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\ConfiguredRegisterId
  * @uses   \OCA\Pipelinq\Util\InjectedObjectService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class AvailabilityServiceCoverageTest extends TestCase {
 
@@ -101,7 +103,7 @@ class AvailabilityServiceCoverageTest extends TestCase {
 			cacheFactory: $this->cacheFactory,
 			logger: $this->logger,
 			objectService: $this->objects,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end service()
 
 	/**

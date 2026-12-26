@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AvailabilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\ICacheFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -53,6 +54,7 @@ use RuntimeException;
  * @uses \OCA\Pipelinq\Util\EntityPayload
  * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
  * @uses \OCA\Pipelinq\Util\SerialisedToArray
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/appointment-booking/spec.md
  */
@@ -198,6 +200,6 @@ class AvailabilityCacheGoldenTest extends TestCase {
 			cacheFactory: $this->createMock(originalClassName: ICacheFactory::class),
 			logger: $logger,
 			objectService: $objects,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end service()
 }//end class

@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\BackgroundJob\WalkInQueueRebalanceJob;
 use OCA\Pipelinq\Kernel\Contracts\BookingServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph;
 use OCA\Pipelinq\Util\AppointmentServiceLookup;
 use OCA\Pipelinq\Service\Support\ByteTruncate;
@@ -181,6 +182,7 @@ class BookingService implements BookingServiceInterface {
 	 * @param LoggerInterface $logger The logger.
 	 * @param IJobList $jobList The background-job list (member 09 rebalance is deferred to it).
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -190,6 +192,7 @@ class BookingService implements BookingServiceInterface {
 		private LoggerInterface $logger,
 		private IJobList $jobList,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -397,7 +400,7 @@ class BookingService implements BookingServiceInterface {
 	 * @throws RuntimeException When the save answers no id.
 	 */
 	private function saveNewBooking(array $payload, string $failure): string {
-		$uuid = $this->idOf(object: $this->saveBooking(payload: $payload, uuid: null));
+		$uuid = $this->idOf(object: $this->insertBooking(payload: $payload));
 		if ($uuid === '') {
 			throw new RuntimeException($failure);
 		}
@@ -1416,28 +1419,55 @@ class BookingService implements BookingServiceInterface {
 	}//end saveNoShow()
 
 	/**
-	 * Persist a Booking (create when uuid is null, update otherwise).
+	 * Create a Booking and return the stored object.
 	 *
 	 * @param array<string, mixed> $payload Booking payload.
-	 * @param string|null $uuid UUID for updates.
 	 *
 	 * @return array<string, mixed>|object
 	 */
-	private function saveBooking(array $payload, ?string $uuid): array|object {
+	private function insertBooking(array $payload): array|object {
+		return $this->getObjectService()->saveObject(
+			object: $payload,
+			options: $this->bookingSaveOptions(uuid: null)
+		);
+	}//end insertBooking()
+
+	/**
+	 * Update an existing Booking.
+	 *
+	 * @param array<string, mixed> $payload Booking payload.
+	 * @param string $uuid UUID of the Booking to update.
+	 *
+	 * @return void
+	 */
+	private function saveBooking(array $payload, string $uuid): void {
+		$this->getObjectService()->saveObject(
+			object: $payload,
+			options: $this->bookingSaveOptions(uuid: $uuid)
+		);
+	}//end saveBooking()
+
+	/**
+	 * Build the save options that target the Booking register and schema.
+	 *
+	 * @param string|null $uuid UUID for updates, null to create.
+	 *
+	 * @return ObjectSaveOptions
+	 *
+	 * @throws RuntimeException When the register or schema is not configured.
+	 */
+	private function bookingSaveOptions(?string $uuid): ObjectSaveOptions {
 		$register = $this->registerId();
 		$schema = $this->schemaId(key: self::BOOKING_SCHEMA_KEY);
 		if ($register === '' || $schema === '') {
 			throw new RuntimeException('Booking register/schema not configured');
 		}
 
-		return $this->getObjectService()->saveObject(
-			object: $payload,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $register, schema: $schema),
-				uuid: $uuid
-			)
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $register, schema: $schema),
+			uuid: $uuid
 		);
-	}//end saveBooking()
+	}//end bookingSaveOptions()
 
 	/**
 	 * Invalidate AvailabilityCache rows for every resource the booking touches.

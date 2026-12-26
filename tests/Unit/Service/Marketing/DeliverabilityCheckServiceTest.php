@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
 use OCA\Pipelinq\Service\Marketing\DeliverabilityCheckService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -97,7 +98,7 @@ class DeliverabilityCheckServiceTest extends TestCase {
 	public function testFoundRecordsClassifyAsFoundAndPersist(): void {
 		$this->objectService->store['t-1'] = ['uuid' => 't-1', 'senderDomain' => 'example.test'];
 
-		$service = new class ($this->container, $this->appConfig, $this->logger) extends DeliverabilityCheckService {
+		$service = new class ($this->container, $this->appConfig, $this->logger, new RegisterResolverService($this->appConfig)) extends DeliverabilityCheckService {
 			protected function dnsGetRecord(string $hostname, int $type): array|false {
 				if (str_starts_with($hostname, '_dmarc.') === true) {
 					return [['txt' => 'v=DMARC1; p=reject;']];
@@ -123,7 +124,7 @@ class DeliverabilityCheckServiceTest extends TestCase {
 	public function testNoDmarcRecordClassifiesAsMissing(): void {
 		$this->objectService->store['t-2'] = ['uuid' => 't-2', 'senderDomain' => 'example.test'];
 
-		$service = new class ($this->container, $this->appConfig, $this->logger) extends DeliverabilityCheckService {
+		$service = new class ($this->container, $this->appConfig, $this->logger, new RegisterResolverService($this->appConfig)) extends DeliverabilityCheckService {
 			protected function dnsGetRecord(string $hostname, int $type): array|false {
 				return [];
 			}
@@ -144,7 +145,7 @@ class DeliverabilityCheckServiceTest extends TestCase {
 	public function testMalformedDmarcRecordClassifiesAsInvalid(): void {
 		$this->objectService->store['t-3'] = ['uuid' => 't-3', 'senderDomain' => 'example.test'];
 
-		$service = new class ($this->container, $this->appConfig, $this->logger) extends DeliverabilityCheckService {
+		$service = new class ($this->container, $this->appConfig, $this->logger, new RegisterResolverService($this->appConfig)) extends DeliverabilityCheckService {
 			protected function dnsGetRecord(string $hostname, int $type): array|false {
 				if (str_starts_with($hostname, '_dmarc.') === true) {
 					return [['txt' => 'not-a-dmarc-record']];
@@ -167,7 +168,7 @@ class DeliverabilityCheckServiceTest extends TestCase {
 	public function testDnsFailureDegradesSoftToUnknown(): void {
 		$this->objectService->store['t-4'] = ['uuid' => 't-4', 'senderDomain' => 'example.test'];
 
-		$service = new class ($this->container, $this->appConfig, $this->logger) extends DeliverabilityCheckService {
+		$service = new class ($this->container, $this->appConfig, $this->logger, new RegisterResolverService($this->appConfig)) extends DeliverabilityCheckService {
 			protected function dnsGetRecord(string $hostname, int $type): array|false {
 				throw new \RuntimeException('DNS timeout');
 			}
@@ -195,11 +196,11 @@ class DeliverabilityCheckServiceTest extends TestCase {
 		];
 
 		$lookups = 0;
-		$service = new class ($this->container, $this->appConfig, $this->logger, $lookups) extends DeliverabilityCheckService {
+		$service = new class ($this->container, $this->appConfig, $this->logger, new RegisterResolverService($this->appConfig), $lookups) extends DeliverabilityCheckService {
 			public int $calls = 0;
 
-			public function __construct($container, $appConfig, $logger, int $lookups) {
-				parent::__construct($container, $appConfig, $logger);
+			public function __construct($container, $appConfig, $logger, $registerResolver, int $lookups) {
+				parent::__construct($container, $appConfig, $logger, $registerResolver);
 			}
 
 			protected function dnsGetRecord(string $hostname, int $type): array|false {
@@ -220,7 +221,7 @@ class DeliverabilityCheckServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCheckTransportByIdReturnsNullWhenTransportMissing(): void {
-		$service = new DeliverabilityCheckService($this->container, $this->appConfig, $this->logger);
+		$service = new DeliverabilityCheckService($this->container, $this->appConfig, $this->logger, new RegisterResolverService($this->appConfig));
 
 		$this->assertNull($service->checkTransportById('does-not-exist'));
 	}//end testCheckTransportByIdReturnsNullWhenTransportMissing()

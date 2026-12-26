@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ConsentServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Consent\ConsentSubject;
 use OCA\Pipelinq\Service\Consent\ConsentWish;
 use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
@@ -105,6 +106,7 @@ class ConsentService implements ConsentServiceInterface {
 	 * @param LoggerInterface $logger Logger.
 	 * @param IntegriqConsentClient $integriq Asks and records through integriq after the cutover.
 	 * @param ContactAddressLookup $addresses The contact's phone or email for integriq.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
@@ -114,6 +116,7 @@ class ConsentService implements ConsentServiceInterface {
 		private LoggerInterface $logger,
 		private IntegriqConsentClient $integriq,
 		private ContactAddressLookup $addresses,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 

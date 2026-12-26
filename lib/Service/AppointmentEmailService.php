@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentEmailServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Consent\ConsentAsk;
 use OCA\Pipelinq\Util\ConfiguredRegisterId;
 use OCA\Pipelinq\Util\InjectedObjectService;
@@ -129,6 +130,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 * @param IntegriqConsentClient $integriq Asks integriq before each mail, as `reminder`.
 	 * @param UnsubscribeMail $unsubscribeMail Puts integriq's link in the body and the headers.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -139,6 +141,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IntegriqConsentClient $integriq,
 		private readonly UnsubscribeMail $unsubscribeMail,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 

@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ChannelProviderRepository;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TemplateApprovalSyncService;
 use OCA\Pipelinq\Service\WhatsAppProviderClient;
 use OCP\IAppConfig;
@@ -115,7 +116,8 @@ class TemplateApprovalSyncServiceTest extends TestCase {
 			providerClient: $this->client,
 			notificationService: $this->notifications,
 			logger: $this->logger
-		);
+		,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig));
 	}//end setUp()
 
 	/**
