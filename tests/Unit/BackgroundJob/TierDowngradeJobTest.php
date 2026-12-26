@@ -43,6 +43,7 @@ use OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes;
  *
  * @covers \OCA\Pipelinq\BackgroundJob\TierDowngradeJob
  * @uses   \OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class TierDowngradeJobTest extends TestCase {
 

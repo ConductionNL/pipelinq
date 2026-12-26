@@ -49,6 +49,7 @@ use OCA\Pipelinq\Service\RegisterResolverService;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  * @uses   \OCA\Pipelinq\Service\SystemServiceAccount
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class BlastSendJobCycleTest extends TestCase {
 

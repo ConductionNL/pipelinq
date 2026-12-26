@@ -50,6 +50,7 @@ use OCA\Pipelinq\Service\RegisterResolverService;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedToArray
  * @uses   \OCA\Pipelinq\BackgroundJob\PosBookkeepingTimedJob
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class PosJobRunTest extends TestCase {
 

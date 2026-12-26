@@ -33,6 +33,7 @@ use OCA\Pipelinq\Service\RegisterResolverService;
  * as none, and serialisable rows are read through jsonSerialize.
  *
  * @covers \OCA\Pipelinq\Integration\TicketLeafProvider
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class TicketLeafProviderEdgesTest extends TestCase {
 
