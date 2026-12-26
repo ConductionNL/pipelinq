@@ -943,6 +943,12 @@ final class PortalContributionProviderTest extends TestCase {
 			actual: $pages['organisationRequests']['record'],
 			message: 'a ticket opens as its own page (board conduction/PtTicket)'
 		);
+		$this->assertSame(
+			expected: ['collection' => 'clientContracts', 'titleFields' => ['title'], 'heading' => 'record'],
+			actual: $pages['contracts']['record'],
+			message: 'a contract opens as its own page under the portal head (board commonground/PtContractSign)'
+		);
+		$this->assertContains(['type' => 'detail', 'collection' => 'clientContracts', 'timeline' => false], $pages['contracts']['blocks'], 'the opened contract shows its terms as the detail block');
 		$this->assertContains(['type' => 'action', 'action' => 'createComplaint'], $pages['organisationComplaints']['blocks']);
 		$this->assertContains(['type' => 'collection', 'collection' => 'clientComplaints'], $pages['organisationComplaints']['blocks']);
 	}//end testAResidentWithoutAnOrganisationFilesAndReadsTheirOwn()
