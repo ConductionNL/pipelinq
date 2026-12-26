@@ -1,0 +1,3 @@
+- [x] Replace the literal `EUR` in the loyalty reporting dashboard (`src/manifest.d/70-loyalty-program.json`) with `@config.currency`
+- [x] Do the same for the client summary widgets and the POS pages in `src/manifest.json`, or note why a POS amount stays in euros
+- [x] Extend the vitest guard

@@ -242,7 +242,7 @@
 							"valueField": "estimatedLiability",
 							"format": {
 								"style": "currency",
-								"currency": "EUR",
+								"currency": "@config.currency",
 								"decimals": 0
 							}
 						}

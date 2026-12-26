@@ -2584,7 +2584,7 @@
 							"icon": "TrendingUp",
 							"format": {
 								"style": "currency",
-								"currency": "EUR",
+								"currency": "@config.currency",
 								"decimals": 0
 							},
 							"source": {
@@ -2615,7 +2615,7 @@
 						"content": {
 							"label": "Won leads",
 							"icon": "TrophyOutline",
-							"format": { "style": "currency", "currency": "EUR", "decimals": 0 },
+							"format": { "style": "currency", "currency": "@config.currency", "decimals": 0 },
 							"source": { "register": "pipelinq", "schema": "lead", "metric": "sum", "field": "value", "filter": { "client": "@objectId", "status": "won" } }
 						}
 					},
@@ -9561,7 +9561,7 @@
 									"schema": "posRefund",
 									"metric": "sum",
 									"field": "refundAmount",
-									"currency": "EUR",
+									"currency": "@config.currency",
 									"filter": { "id": "@objectId" }
 								}
 							]
@@ -9580,7 +9580,7 @@
 									"schema": "posRefund",
 									"metric": "sum",
 									"field": "totalTax",
-									"currency": "EUR",
+									"currency": "@config.currency",
 									"filter": { "id": "@objectId" }
 								}
 							]
@@ -10088,7 +10088,7 @@
 									"align": "right",
 									"format": {
 										"style": "currency",
-										"currency": "EUR"
+										"currency": "@config.currency"
 									}
 								},
 								{
@@ -10792,7 +10792,7 @@
 						"label": "Amount",
 						"format": {
 							"style": "currency",
-							"currency": "EUR",
+							"currency": "@config.currency",
 							"minorUnits": true
 						},
 						"class": "num",
@@ -11359,7 +11359,7 @@
 									"align": "right",
 									"format": {
 										"style": "currency",
-										"currency": "EUR"
+										"currency": "@config.currency"
 									}
 								},
 								{
@@ -11384,7 +11384,7 @@
 									"align": "right",
 									"format": {
 										"style": "currency",
-										"currency": "EUR"
+										"currency": "@config.currency"
 									}
 								}
 							],
