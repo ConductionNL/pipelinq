@@ -38,7 +38,7 @@ Pipelinq is a Nextcloud CRM and customer interaction app for municipal KCC (Klan
 | Entity Notes | Internal notes and comments on all CRM entities | Implemented | TEC 5.3 | [entity-notes.md](entity-notes.md) |
 | Notifications & Activity | Nextcloud activity events and push notifications on CRM changes | Implemented | Nextcloud Activity API | [notifications-activity.md](notifications-activity.md) |
 | Activity Timeline | Chronological event timeline on entity detail views | Implemented | TEC 1.5 | [activity-timeline.md](activity-timeline.md) |
-| Call Review | Transcripts and summaries of recorded calls, scorecards and coaching points | In progress | — | [call-review.md](call-review.md) |
+| Call Review | Transcripts and summaries of recorded calls, scorecards and coaching points | In progress | None | [call-review.md](call-review.md) |
 | Product & Service Catalog | Product/service catalogue with pricing for linking to leads | Implemented | TEC 1.8; Schema.org Product | [product-service-catalog.md](product-service-catalog.md) |
 | Lead–Product Link | Line items linking leads to products/services with quantity and value | Implemented | TEC 1.8 | [lead-product-link.md](lead-product-link.md) |
 | Price lists | Price lists per customer segment, country or client that price a lead line on the server | Implemented | | [price-lists.md](price-lists.md) |

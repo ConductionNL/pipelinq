@@ -55,7 +55,7 @@ identifier registered in the AdapterRegistry.
 ## Per-platform configuration keys
 
 The following `IAppConfig` keys (under app id `pipelinq`) are read by the
-adapters at runtime — set them via `occ config:app:set pipelinq <key> --value
+adapters at runtime. Set them via `occ config:app:set pipelinq <key> --value
 '<value>'` (or via OpenConnector credential mapping):
 
 | Adapter | Key | Notes |
@@ -76,9 +76,9 @@ adapters at runtime — set them via `occ config:app:set pipelinq <key> --value
 
 ## Webhook authentication per platform
 
-- **CallVoip** — header `X-Pipelinq-Signature` = HMAC-SHA256(rawBody, webhook_secret).
-- **RingCentral** — header `Validation-Token` = configured OAuth access token (constant-time compared).
-- **Asterisk** — query parameter `signature=` = configured shared secret.
+- **CallVoip**: header `X-Pipelinq-Signature` = HMAC-SHA256(rawBody, webhook_secret).
+- **RingCentral**: header `Validation-Token` = configured OAuth access token (constant-time compared).
+- **Asterisk**: query parameter `signature=` = configured shared secret.
 
 Adapter signature verification is fail-closed; an invalid signature is logged
 to `ctiEventLog` and responds with `422 Unprocessable Entity` (the platform is

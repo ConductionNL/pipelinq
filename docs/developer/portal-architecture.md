@@ -3,7 +3,7 @@ SPDX-License-Identifier: EUPL-1.2
 SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 
-# Customer portal — architecture
+# Customer portal: architecture
 
 ## Separate auth domain (ADR-005)
 
@@ -28,7 +28,7 @@ Browser ──Bearer token──▶ /portal/api/*  ──▶ PortalRequestGuard
 
 1. Every `/portal/api/*` controller method is `@PublicPage` (no NC user).
 2. `PortalRequestGuard::resolveTenant()` derives the tenant from the host /
-   subdomain / `X-Portal-Tenant` header — never from a body or query parameter.
+   subdomain / `X-Portal-Tenant` header, never from a body or query parameter.
 3. `PortalRequestGuard::authenticate()` reads `Authorization: Bearer <token>`,
    validates it via `PortalSessionManager` (hash lookup + not-revoked +
    not-expired + tenant match), and loads the bound account.
@@ -48,7 +48,7 @@ Browser ──Bearer token──▶ /portal/api/*  ──▶ PortalRequestGuard
 ## Per-customer scoping (the IDOR boundary)
 
 `PortalScopeResolver` computes, per account and scope, the set of contact/client
-ids the account may read — its own, plus any grantor's under a valid delegation
+ids the account may read: its own, plus any grantor's under a valid delegation
 of that exact scope. `classify()` returns `null` (own), a grantor id
 (delegated), or `false` (not visible → caller returns 404). Every read facade
 (`AbstractPortalReadFacade`) and the request service filter strictly through
@@ -70,8 +70,8 @@ the controller body).
 
 ## Register fragment (ADR-037)
 
-The portal register/schemas are added via `lib/Settings/register.d/40-portal.json`
-— never by editing the monolith. `ConfigFileLoaderService::deepMergeConfig`
+The portal register/schemas are added via `lib/Settings/register.d/40-portal.json`,
+never by editing the monolith. `ConfigFileLoaderService::deepMergeConfig`
 additively **unions** `components.objects[]` and each register's `schemas[]`
 membership (the fleet-standard rule added with this change), so the fragment
 cannot clobber the monolith's seed objects.

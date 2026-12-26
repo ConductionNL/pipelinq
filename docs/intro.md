@@ -15,7 +15,7 @@ login.
   probabilities.
 - Clients and contacts as a typed OpenRegister schema, with a 360° client
   view and citation-stable IDs.
-- Quotes that become the contract — one record carries the lines, price,
+- Quotes that become the contract. One record carries the lines, price,
   and client from quotation through to an active contract.
 - Contactmoment logging (calls, emails, visits) and scheduled CSV (or
   Parquet/JSONL) data export for reporting.

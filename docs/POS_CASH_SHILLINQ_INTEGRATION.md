@@ -3,7 +3,7 @@
   - SPDX-FileCopyrightText: 2024 Conduction B.V.
 -->
 
-# POS Cash Management — Shillinq Integration
+# POS Cash Management: Shillinq Integration
 
 This document describes how the Pipelinq POS cash-drawer reconciliation flow
 posts approved cash variances to Shillinq for accounting (GL) adjustment.
@@ -21,7 +21,7 @@ adjustment entry against the Cash account. This closes the accounting loop:
 - **Variances** are posted to the GL by Shillinq on `pipelinq.CashDiff.confirmed`.
 
 The event is fire-and-forget: a missing subscriber never blocks the approval.
-All monetary figures in the payload are server-authoritative — they are derived
+All monetary figures in the payload are server-authoritative. They are derived
 by `CashShiftService` from persisted data, never taken from the client.
 
 ## CloudEvent: `pipelinq.CashDiff.confirmed`

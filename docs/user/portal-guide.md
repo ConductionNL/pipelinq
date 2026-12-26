@@ -3,7 +3,7 @@ SPDX-License-Identifier: EUPL-1.2
 SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 
-# Customer portal — user guide
+# Customer portal: user guide
 
 ## Signing in
 
@@ -12,8 +12,8 @@ sent you) and sign in with your email and password. If two-factor authentication
 is required you will be asked to set it up with an authenticator app (Google
 Authenticator, Authy, …) and then enter a 6-digit code.
 
-Forgot your password? Use **Wachtwoord vergeten? / Forgotten your password?** —
-you will receive a reset link by email (valid 30 minutes).
+Forgot your password? Use **Wachtwoord vergeten? / Forgotten your password?**
+You will receive a reset link by email (valid 30 minutes).
 
 ## Viewing invoices, contracts and orders
 
@@ -34,7 +34,7 @@ Under **Requests** you can:
 
 Under **My details** you can change your name, phone, address, language and (for
 business accounts) job title. Changing your email sends a verification link to
-the new address — your login stays the same until you confirm it.
+the new address. Your login stays the same until you confirm it.
 
 ## Sharing access (business accounts)
 
@@ -45,9 +45,9 @@ submit requests on your behalf, for a chosen period, and revoke it at any time.
 
 Under **Privacy** you can:
 
-- **Request my data** — download a machine-readable copy of everything the portal
+- **Request my data**: download a machine-readable copy of everything the portal
   holds about you (AVG/GDPR Art. 15).
-- **Close my account** — confirmed by an email link. Closing is permanent.
+- **Close my account**: confirmed by an email link. Closing is permanent.
 
 ## Session timeout
 
