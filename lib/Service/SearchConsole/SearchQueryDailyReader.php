@@ -31,6 +31,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\ObjectPageReader;
+use OCA\Pipelinq\Util\ParsesCalendarDay;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -44,6 +45,7 @@ use Throwable;
  * @spec openspec/changes/search-queries-report-template/specs/marketing-campaign-attribution/spec.md#requirement-search-queries-page-lists-top-queries
  */
 class SearchQueryDailyReader {
+	use ParsesCalendarDay;
 	use SerialisedToArray;
 
 	/**
@@ -116,33 +118,14 @@ class SearchQueryDailyReader {
 	 */
 	private function window(?string $from, ?string $to): array {
 		$today = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone(new DateTimeZone('UTC'));
-		$end = ($this->parseDay(value: $to) ?? $today);
-		$start = ($this->parseDay(value: $from) ?? $end->modify('-' . self::DEFAULT_WINDOW_DAYS . ' days'));
+		$end = (self::calendarDay(value: $to) ?? $today);
+		$start = (self::calendarDay(value: $from) ?? $end->modify('-' . self::DEFAULT_WINDOW_DAYS . ' days'));
 		if ($start > $end) {
 			$start = $end;
 		}
 
 		return [$start->format('Y-m-d'), $end->format('Y-m-d')];
 	}//end window()
-
-	/**
-	 * Parse a `YYYY-MM-DD` string, or null.
-	 *
-	 * @param string|null $value The string.
-	 *
-	 * @return DateTimeImmutable|null UTC midnight or null.
-	 */
-	private function parseDay(?string $value): ?DateTimeImmutable {
-		if ($value === null || preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', trim($value), $matches) !== 1) {
-			return null;
-		}
-
-		if (checkdate((int)$matches[2], (int)$matches[3], (int)$matches[1]) === false) {
-			return null;
-		}
-
-		return new DateTimeImmutable((trim($value) . 'T00:00:00'), new DateTimeZone('UTC'));
-	}//end parseDay()
 
 	/**
 	 * Read the rows in the window from OpenRegister, paged.
