@@ -61,6 +61,7 @@ A navigation group SHALL describe a real domain and hold more than one page. A p
 SHALL NOT exist solely to answer a question an existing search already answers.
 
 #### Scenario: Reports & Compliance and Billing categories are gone
+@e2e exclude covered by the vitest spec tests/vitest/navConfigurationAbsent.spec.js, which reads the menus of src/manifest.json and every src/manifest.d fragment
 
 - **WHEN** an operator opens the app
 - **THEN** there is no "Reports & Compliance" group and no "Billing categories" page
@@ -75,12 +76,14 @@ SHALL NOT exist solely to answer a question an existing search already answers.
 - **AND** `barcode` is a column on the index, so the value is visible on the row
 
 #### Scenario: Product catalog does not wrap a single page
+@e2e exclude covered by the vitest spec tests/vitest/navConfigurationAbsent.spec.js, which reads the menus of src/manifest.json and every src/manifest.d fragment
 
 - **WHEN** an operator opens the app
 - **THEN** Products is a top-level entry and there is no "Product catalog" group
   around it
 
 #### Scenario: AVG-verzoeken is not a pipelinq menu entry
+@e2e exclude covered by the vitest spec tests/vitest/navConfigurationAbsent.spec.js, which reads the menus of src/manifest.json and every src/manifest.d fragment
 
 - **GIVEN** OpenRegister owns the data-subject-request engine (ADR-047 Phase 3) and
   pipelinq only contributes evidence to it
@@ -93,6 +96,7 @@ Messaging SHALL NOT be a top-level navigation concept. Its configuration is
 administration; what an operator does with it is send campaigns, which is Marketing.
 
 #### Scenario: Marketing holds the operator-facing messaging surfaces
+@e2e exclude covered by the vitest spec tests/vitest/navConfigurationAbsent.spec.js, which reads the menus of src/manifest.json and every src/manifest.d fragment
 
 - **WHEN** an operator opens the Marketing group
 - **THEN** it holds Blasts and Blast performance

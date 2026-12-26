@@ -107,3 +107,40 @@ describe('Configuration is present on the admin page', () => {
 		}
 	})
 })
+
+describe('Navigation carries no empty groups or duplicate surfaces', () => {
+	const labels = entries.map((entry) => String(entry.label || '').trim())
+
+	it('has no Reports & Compliance group and no Billing categories page', () => {
+		expect(labels).not.toContain('Reports & Compliance')
+		expect(labels).not.toContain('Billing categories')
+		const schema = readFileSync(
+			new URL('../../lib/Settings/register.d/25-billing-categories.json', import.meta.url),
+			'utf8',
+		)
+		expect(schema, 'the billingCategory schema stays for ShillinqWipService').toMatch(/"billingCategory"/)
+	})
+
+	it('shows Products as a top-level entry, with no Product catalog group around it', () => {
+		const top = manifests.flatMap((manifest) => manifest.menu || [])
+		expect(top.map((entry) => entry.label)).toContain('Products')
+		expect(labels).not.toContain('Product catalog')
+	})
+
+	it('has no AVG-verzoeken entry', () => {
+		expect(labels).not.toContain('AVG-verzoeken')
+	})
+})
+
+describe('Marketing holds the operator-facing messaging surfaces', () => {
+	it('holds Blasts and Blast performance, with no top-level messaging entry', () => {
+		const top = manifests.flatMap((manifest) => manifest.menu || [])
+		const marketing = top
+			.filter((entry) => entry.id === 'MarketingGroup')
+			.flatMap((entry) => (entry.children || []).map((child) => child.label))
+		expect(marketing).toContain('Blasts')
+		expect(marketing).toContain('Blast performance')
+		expect(top.map((entry) => entry.label)).not.toContain('Messaging (WhatsApp/SMS)')
+		expect(top.map((entry) => entry.label)).not.toContain('Messaging')
+	})
+})
