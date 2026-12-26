@@ -133,6 +133,35 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	public const ALLOWED_OVERVIEW_PERIODS = ['week', 'month', 'quarter', 'year'];
 
 	/**
+	 * The current window's KPIs the cross-module overview answers with, in answer order.
+	 *
+	 * @var array<int, string>
+	 */
+	private const OVERVIEW_KEYS = ['leadConversionRate', 'avgRequestResolutionTime', 'contactMomentVolume', 'customerSatisfactionScore'];
+
+	/**
+	 * The realised figures of the commercial overview, in answer order.
+	 *
+	 * @var array<int, string>
+	 */
+	private const REALISED_KEYS = ['revenue', 'wonValue', 'winRate', 'avgDealSize', 'wonCount', 'lostCount'];
+
+	/**
+	 * The forecast and cover figures of the commercial overview, in answer order.
+	 *
+	 * @var array<int, string>
+	 */
+	private const OUTLOOK_KEYS = [
+		'weightedForecast',
+		'openPipelineValue',
+		'openCount',
+		'scoredOpenCount',
+		'wonShareOfOpen',
+		'targetRemaining',
+		'pipelineCover',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig $appConfig App configuration (register/schema IDs).
@@ -198,7 +227,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			return [];
 		}
 
-		$results = $this->readAll(register: $register, schema: $schema, schemaKey: $schemaKey);
+		$results = $this->readAll(filters: ['register' => $register, 'schema' => $schema], schemaKey: $schemaKey);
 
 		$objects = [];
 		foreach (($results ?? []) as $result) {
@@ -211,19 +240,16 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	/**
 	 * Every object of a register and schema, as OpenRegister returns them.
 	 *
-	 * @param string $register  The register id.
-	 * @param string $schema    The schema id.
-	 * @param string $schemaKey The config key the schema came from (for the log).
+	 * @param array{register: string, schema: string} $filters   The register and schema ids.
+	 * @param string                                  $schemaKey The config key the schema came from (for the log).
 	 *
 	 * @return iterable<mixed>|null The results.
 	 *
 	 * @throws RuntimeException When the read fails.
 	 */
-	private function readAll(string $register, string $schema, string $schemaKey): ?iterable {
+	private function readAll(array $filters, string $schemaKey): ?iterable {
 		try {
-			return $this->getObjectService()->findAll(
-				config: ['filters' => ['register' => $register, 'schema' => $schema]]
-			);
+			return $this->getObjectService()->findAll(config: ['filters' => $filters]);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[AnalyticsService] findAll failed',
@@ -292,28 +318,25 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			rows: $rows
 		);
 
-		return self::overviewSummary(period: $period, current: $current, previous: $previous);
+		return self::picked(row: $current, keys: self::OVERVIEW_KEYS) + ['period' => $period, 'previousPeriod' => $previous];
 	}//end getOverview()
 
 	/**
-	 * The cross-module overview answer: the current window's KPIs next to the previous window.
+	 * The named entries of a row, in the order of the names.
 	 *
-	 * @param string               $period   The period.
-	 * @param array<string, mixed> $current  The current window's aggregate.
-	 * @param array<string, mixed> $previous The previous window's aggregate.
+	 * @param array<string, mixed> $row  The row.
+	 * @param array<int, string>   $keys The names to take.
 	 *
-	 * @return array<string, mixed> The overview.
+	 * @return array<string, mixed> The entries.
 	 */
-	private static function overviewSummary(string $period, array $current, array $previous): array {
-		return [
-			'leadConversionRate' => $current['leadConversionRate'],
-			'avgRequestResolutionTime' => $current['avgRequestResolutionTime'],
-			'contactMomentVolume' => $current['contactMomentVolume'],
-			'customerSatisfactionScore' => $current['customerSatisfactionScore'],
-			'period' => $period,
-			'previousPeriod' => $previous,
-		];
-	}//end overviewSummary()
+	private static function picked(array $row, array $keys): array {
+		$picked = [];
+		foreach ($keys as $key) {
+			$picked[$key] = $row[$key];
+		}
+
+		return $picked;
+	}//end picked()
 
 	/**
 	 * Aggregate the four overview KPIs for one time window.
@@ -516,8 +539,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 
 		$buckets = $this->leadBuckets(
 			leads: $leads,
-			metric: $metric,
-			window: [$startTs, $nowTs, $this->bucketSizeForPeriod(period: $period)]
+			series: ['metric' => $metric, 'window' => [$startTs, $nowTs, $this->bucketSizeForPeriod(period: $period)]]
 		);
 
 		return ['metric' => $metric, 'period' => $period, 'series' => self::bucketSeries(buckets: $buckets, metric: $metric)];
@@ -526,31 +548,44 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	/**
 	 * The leads' counts or values summed per time bucket.
 	 *
-	 * @param array<int, array<string, mixed>> $leads  The lead rows.
-	 * @param string                           $metric `leads` counts, any other metric sums the lead value.
-	 * @param array{0: int, 1: int, 2: int}    $window Window start and end timestamps and the bucket size in seconds.
+	 * @param array<int, array<string, mixed>>                          $leads  The lead rows.
+	 * @param array{metric: string, window: array{0: int, 1: int, 2: int}} $series `metric`: `leads` counts, any other
+	 *                                                                           metric sums the lead value; `window`:
+	 *                                                                           start and end timestamps and the
+	 *                                                                           bucket size in seconds.
 	 *
 	 * @return array<string, int|float> The totals by bucket key.
 	 */
-	private function leadBuckets(array $leads, string $metric, array $window): array {
+	private function leadBuckets(array $leads, array $series): array {
 		$buckets = [];
 		foreach ($leads as $lead) {
 			$timestamp = $this->extractTimestamp(row: $lead, fields: ['createdAt', 'created', 'expectedCloseDate']);
-			$key = $this->bucketKey(timestamp: $timestamp, window: $window);
+			$key = $this->bucketKey(timestamp: $timestamp, window: $series['window']);
 			if ($key === null) {
 				continue;
 			}
 
-			if ($metric === 'leads') {
-				$buckets[$key] = (int)($buckets[$key] ?? 0) + 1;
-				continue;
-			}
-
-			$buckets[$key] = (float)($buckets[$key] ?? 0) + (float)($lead['value'] ?? 0);
+			$buckets[$key] = ($buckets[$key] ?? 0) + self::leadAmount(lead: $lead, metric: $series['metric']);
 		}
 
 		return $buckets;
 	}//end leadBuckets()
+
+	/**
+	 * What one lead adds to its bucket: 1 when counting leads, else its value.
+	 *
+	 * @param array<string, mixed> $lead   The lead row.
+	 * @param string               $metric `leads` counts, any other metric sums the lead value.
+	 *
+	 * @return int|float The amount.
+	 */
+	private static function leadAmount(array $lead, string $metric): int|float {
+		if ($metric === 'leads') {
+			return 1;
+		}
+
+		return (float)($lead['value'] ?? 0);
+	}//end leadAmount()
 
 	/**
 	 * The buckets as a dated series in date order: whole counts for leads, cents for any other metric.
@@ -769,45 +804,10 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		);
 		$cover = $this->pipelineCover(openValue: $forecast['openPipelineValue'], wonValue: $current['wonValue']);
 
-		return self::commercialSummary(
-			period: $period,
-			windows: ['current' => $current, 'previous' => $previous],
-			forecast: $forecast + ['wonShareOfOpen' => $this->wonShareOfOpen(wonValue: $current['wonValue'], openValue: $forecast['openPipelineValue'])],
-			cover: $cover
-		);
+		$forecast['wonShareOfOpen'] = $this->wonShareOfOpen(wonValue: $current['wonValue'], openValue: $forecast['openPipelineValue']);
+		return self::picked(row: $current, keys: self::REALISED_KEYS) + self::picked(row: $forecast + $cover, keys: self::OUTLOOK_KEYS)
+			+ ['period' => $period, 'previousPeriod' => $previous];
 	}//end getCommercialOverview()
-
-	/**
-	 * The commercial overview answer: realised figures, the open pipeline's forecast and the cover.
-	 *
-	 * @param string                             $period  The period.
-	 * @param array<string, array<string, mixed>> $windows The `current` and `previous` window aggregates.
-	 * @param array<string, mixed>               $forecast The open pipeline aggregate plus `wonShareOfOpen`.
-	 * @param array<string, mixed>               $cover   The pipeline cover (`targetRemaining`, `pipelineCover`).
-	 *
-	 * @return array<string, mixed> The overview.
-	 */
-	private static function commercialSummary(string $period, array $windows, array $forecast, array $cover): array {
-		$current = $windows['current'];
-
-		return [
-			'revenue' => $current['revenue'],
-			'wonValue' => $current['wonValue'],
-			'winRate' => $current['winRate'],
-			'avgDealSize' => $current['avgDealSize'],
-			'wonCount' => $current['wonCount'],
-			'lostCount' => $current['lostCount'],
-			'weightedForecast' => $forecast['weightedForecast'],
-			'openPipelineValue' => $forecast['openPipelineValue'],
-			'openCount' => $forecast['openCount'],
-			'scoredOpenCount' => $forecast['scoredOpenCount'],
-			'wonShareOfOpen' => $forecast['wonShareOfOpen'],
-			'targetRemaining' => $cover['targetRemaining'],
-			'pipelineCover' => $cover['pipelineCover'],
-			'period' => $period,
-			'previousPeriod' => $windows['previous'],
-		];
-	}//end commercialSummary()
 
 	/**
 	 * The current trailing window of a period, ending now, and the window of
