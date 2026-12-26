@@ -40,6 +40,7 @@ use OCA\Pipelinq\Service\Loyalty\LedgerOrigin;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectSave;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
@@ -61,6 +62,7 @@ use RuntimeException;
  *  the append-and-update core five times.
  */
 class PointsLedgerService implements PointsLedgerServiceInterface {
+	use ResolvesRegister;
 	use PayloadToArray;
 	use InjectedObjectService;
 	use ConfiguredObjectSave;
@@ -745,7 +747,7 @@ class PointsLedgerService implements PointsLedgerServiceInterface {
 	 *                                     when unconfigured.
 	 */
 	private function config(): array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pointsLedgerEntry_schema', '');
 		if ($registerId === '' || $schemaId === '') {
 			$this->logger->warning(

@@ -38,6 +38,7 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\Service\PartyLinkService
  * @uses   \OCA\Pipelinq\Service\Support\ValidationRefusal
  * @uses   \OCA\Pipelinq\Util\SerialisedEntity
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PartyLinkServiceTail2Test extends TestCase {
 
