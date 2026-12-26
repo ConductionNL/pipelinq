@@ -138,20 +138,13 @@ const CURRENCY_TOKEN = '@config.currency'
  * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-002-configured-currency-drives-reporting
  */
 function fillCurrencyTokens(node, code) {
-	if (Array.isArray(node)) {
-		node.forEach((child) => fillCurrencyTokens(child, code))
-		return
-	}
 	if (!node || typeof node !== 'object') {
 		return
 	}
-	for (const [key, value] of Object.entries(node)) {
-		if (key === 'currency' && value === CURRENCY_TOKEN) {
-			node[key] = code
-		} else {
-			fillCurrencyTokens(value, code)
-		}
+	if (node.currency === CURRENCY_TOKEN) {
+		node.currency = code
 	}
+	Object.values(node).forEach((child) => fillCurrencyTokens(child, code))
 }
 
 /**
@@ -190,8 +183,7 @@ export function resolveCurrencyTokens(manifest, appConfig) {
  */
 export function seedPageAppConfig(manifest, appConfig) {
 	const config = appConfig || {}
-	resolveCurrencyTokens(manifest, config)
-	for (const page of manifest.pages || []) {
+	for (const page of resolveCurrencyTokens(manifest, config).pages || []) {
 		if (!CONFIG_PAGE_TYPES.includes(page.type)) {
 			continue
 		}
