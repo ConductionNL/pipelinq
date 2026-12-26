@@ -35,6 +35,7 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\Service\RoutingService
  * @uses   \OCA\Pipelinq\Util\SerialisedToArray
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class RoutingServiceCoverageTest extends TestCase {
 

@@ -36,6 +36,7 @@ use RuntimeException;
  * Tests for CallbackOverdueJob::markNotified and its pruning.
  *
  * @covers \OCA\Pipelinq\BackgroundJob\CallbackOverdueJob
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class CallbackOverdueJobMarkTest extends TestCase {
 
