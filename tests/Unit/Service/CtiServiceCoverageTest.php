@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\CtiContactMatcher;
 use OCA\Pipelinq\Service\CtiDispositionService;
 use OCA\Pipelinq\Service\CtiService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -229,6 +230,7 @@ class CtiServiceCoverageTest extends TestCase {
 			$this->disposition,
 			$this->tickets,
 			$logger,
+			new RegisterResolverService($appConfig),
 		);
 	}//end service()
 

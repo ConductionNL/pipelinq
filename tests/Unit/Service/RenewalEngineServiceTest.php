@@ -134,7 +134,7 @@ class RenewalEngineServiceTest extends TestCase {
 		$container->method('get')->willReturn($os);
 
 		// Real ContractService wired to the same fake OR, so saves land in $os too.
-		$contractService = new ContractService($appConfig, $container, $this->createMock(LoggerInterface::class));
+		$contractService = new ContractService($appConfig, $container, $this->createMock(LoggerInterface::class), new RegisterResolverService($appConfig));
 
 		return new RenewalEngineService($appConfig,
 			$container,

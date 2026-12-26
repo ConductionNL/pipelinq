@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Service\ContactDataBuilder;
 use OCA\Pipelinq\Service\ContactLinkedUidsService;
 use OCA\Pipelinq\Service\ContactVcardPropertyBuilder;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -80,7 +81,8 @@ class ContactsSyncScenarioTest extends TestCase {
 
 		$builder = new ContactVcardPropertyBuilder(
 			appConfig: $this->appConfig(values: ['register' => 'reg-1', 'client_schema' => 'sch-client']),
-			objectService: $objects
+			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig(values: ['register' => 'reg-1', 'client_schema' => 'sch-client'])),
 		);
 
 		$properties = $builder->buildProperties(
@@ -117,7 +119,8 @@ class ContactsSyncScenarioTest extends TestCase {
 	public function testPersonClientFieldsMapToVcardPropertiesAndEmptyOnesAreOmitted(): void {
 		$builder = new ContactVcardPropertyBuilder(
 			appConfig: $this->appConfig(values: []),
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class)
+			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig(values: [])),
 		);
 
 		$full = $builder->buildProperties(

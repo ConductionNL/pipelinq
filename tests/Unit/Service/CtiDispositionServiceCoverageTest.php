@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\Cti\EscalationQueues;
 use OCA\Pipelinq\Service\CtiDispositionService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -106,6 +107,7 @@ class CtiDispositionServiceCoverageTest extends TestCase {
 			ticketService: $this->ticketService,
 			queues: new EscalationQueues(appConfig: $config),
 			logger: $this->logger,
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end service()
 

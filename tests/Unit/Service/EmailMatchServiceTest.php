@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\EmailMatchService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -122,6 +123,7 @@ class EmailMatchServiceTest extends TestCase {
 			appConfig: $appConfig,
 			db: $this->createMock(IDBConnection::class),
 			logger: $this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		return [$service, $appConfig];
@@ -361,6 +363,7 @@ class EmailMatchServiceTest extends TestCase {
 			appConfig: $this->createMock(originalClassName: IAppConfig::class),
 			db: $db,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->createMock(originalClassName: IAppConfig::class)),
 		);
 
 		$this->assertSame(

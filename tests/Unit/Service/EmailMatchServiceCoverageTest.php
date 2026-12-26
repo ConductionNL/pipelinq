@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\EmailMatchService;
 use OCA\Pipelinq\Service\MailMessageKey;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -235,7 +236,7 @@ class EmailMatchServiceCoverageTest extends TestCase {
 			}
 		);
 
-		return new EmailMatchService(container: $container, appConfig: $appConfig, db: $this->mailDb(), logger: $logger);
+		return new EmailMatchService(container: $container, appConfig: $appConfig, db: $this->mailDb(), logger: $logger, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end service()
 
 	/**

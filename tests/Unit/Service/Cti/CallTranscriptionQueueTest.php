@@ -24,6 +24,7 @@ use OCA\Pipelinq\Service\CtiContactMatcher;
 use OCA\Pipelinq\Service\CtiDispositionService;
 use OCA\Pipelinq\Service\CtiService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
@@ -75,6 +76,7 @@ class CallTranscriptionQueueTest extends TestCase {
 			$this->createMock(CtiDispositionService::class),
 			$tickets,
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService($appConfig),
 		);
 	}//end service()
 

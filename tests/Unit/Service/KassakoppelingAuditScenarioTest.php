@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\BelastingdienstExportService;
 use OCA\Pipelinq\Service\KassakoppelingAuditService;
 use OCA\Pipelinq\Service\KassakoppelingSignatureService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
@@ -104,6 +105,7 @@ class KassakoppelingAuditScenarioTest extends TestCase {
 			exporter: new BelastingdienstExportService(signature: $signature),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end audit()
 

@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -54,12 +55,14 @@ class LeadPipelineDefault {
 	 * @param IAppConfig         $appConfig The app config holding the register and pipeline schema ids.
 	 * @param ContainerInterface $container Resolves OpenRegister's ObjectService.
 	 * @param LoggerInterface    $logger    Logs a pipeline read that failed.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param LeadStagePlacer    $placer    Picks the default lead pipeline.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 		private readonly LeadStagePlacer $placer = new LeadStagePlacer(),
 	) {
 	}//end __construct()
@@ -86,7 +89,7 @@ class LeadPipelineDefault {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function pipelines(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pipeline_schema', '');
 		if ($register === '' || $schema === '') {
 			return [];

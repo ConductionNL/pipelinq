@@ -397,6 +397,7 @@ class ContractControllerTest extends TestCase {
 				appConfig: $appConfig,
 				container: $container,
 				logger: $logger,
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
 			revenueService: new RecurringRevenueService(
 				appConfig: $appConfig,

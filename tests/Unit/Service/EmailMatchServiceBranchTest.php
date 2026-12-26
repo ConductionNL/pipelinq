@@ -28,6 +28,7 @@ use ArrayObject;
 use OCA\Pipelinq\Service\EmailMatchService;
 use OCA\Pipelinq\Service\MailMessageKey;
 use OCA\Pipelinq\Service\MailMessageReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -113,25 +114,18 @@ class EmailMatchServiceBranchTest extends TestCase {
 				'config:register',
 				'config:contact_schema',
 				'findAll:7:email=friend@gmail.com',
-				'config:register',
 				'config:client_schema',
 				'findAll:8:email=friend@gmail.com',
-				'config:register',
 				'config:contact_schema',
 				'findAll:7:email=sales@acme.nl',
-				'config:register',
 				'config:client_schema',
 				'findAll:8:email=sales@acme.nl',
-				'config:register',
 				'config:client_schema',
 				'findAll:8:type=organization',
-				'config:register',
 				'config:contact_schema',
 				'findAll:7:email=broken',
-				'config:register',
 				'config:client_schema',
 				'findAll:8:email=broken',
-				'config:register',
 				'config:contact_schema',
 				'link:c-sales:7',
 				'config:client_schema',
@@ -384,6 +378,7 @@ class EmailMatchServiceBranchTest extends TestCase {
 			appConfig: $appConfig,
 			db: $db,
 			logger: $logger ?? $this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 

@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\BelastingdienstExportService;
 use OCA\Pipelinq\Service\KassakoppelingAuditService;
 use OCA\Pipelinq\Service\KassakoppelingSignatureService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
@@ -93,6 +94,7 @@ class KassakoppelingAuditServiceCoverageTest extends TestCase {
 			exporter: new BelastingdienstExportService(signature: $signature),
 			logger: $this->logger,
 			objectService: $this->objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 

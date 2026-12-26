@@ -23,6 +23,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\ForecastExportService;
 use OCA\Pipelinq\Service\ForecastService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ReportingService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -172,6 +173,7 @@ class ForecastExportServiceTest extends TestCase {
 			reportingService: $this->createMock(ReportingService::class),
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $this->fakeObjectService($rows),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$result = $service->exportSnapshots(periodId: 'p1', level: 'rep', ownerId: null, limit: 2, offset: 1);
@@ -209,6 +211,7 @@ class ForecastExportServiceTest extends TestCase {
 			reportingService: $this->createMock(originalClassName: ReportingService::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			objectService: $this->fakeObjectService(rows: $rows),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$result = $service->exportSnapshots(periodId: 'Q2-2026', level: 'rep', ownerId: 'john.doe', limit: 50, offset: 0);
@@ -242,6 +245,7 @@ class ForecastExportServiceTest extends TestCase {
 			reportingService: $this->createMock(ReportingService::class),
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $this->fakeObjectService($rows),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$snapshots = $service->exportSnapshots(periodId: 'p1', level: 'rep', ownerId: null, limit: 10, offset: 0)['snapshots'];
@@ -282,6 +286,7 @@ class ForecastExportServiceTest extends TestCase {
 			reportingService: $this->createMock(ReportingService::class),
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $this->fakeObjectService($rows),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$snapshots = $service->exportSnapshots(periodId: 'p1', level: 'rep', ownerId: null, limit: 10, offset: 0)['snapshots'];

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\DetractorFollowUpService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -53,7 +54,7 @@ class DetractorFollowUpServiceCoverageTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($values[$key] ?? $default)
 		);
-		return new DetractorFollowUpService($appConfig, $objectService, $logger ?? $this->createMock(LoggerInterface::class));
+		return new DetractorFollowUpService($appConfig, $objectService, $logger ?? $this->createMock(LoggerInterface::class), new RegisterResolverService($appConfig));
 	}//end service()
 
 	/**

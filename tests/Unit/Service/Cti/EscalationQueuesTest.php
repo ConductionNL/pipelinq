@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Cti;
 use InvalidArgumentException;
 use OCA\Pipelinq\Service\Cti\EscalationQueues;
 use OCA\Pipelinq\Service\CtiDispositionService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -124,6 +125,7 @@ class EscalationQueuesTest extends TestCase {
 			ticketService: $tickets,
 			queues: new EscalationQueues(appConfig: $config),
 			logger: $this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end disposition()
 

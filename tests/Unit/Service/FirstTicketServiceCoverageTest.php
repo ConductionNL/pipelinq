@@ -25,6 +25,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\FirstTicketService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -73,7 +74,7 @@ class FirstTicketServiceCoverageTest extends TestCase {
 			}
 		);
 
-		$service = new FirstTicketService($ticketService, $objects, $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => 'configured']), $this->createMock(LoggerInterface::class));
+		$service = new FirstTicketService($ticketService, $objects, $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => 'configured']), $this->createMock(LoggerInterface::class), new RegisterResolverService($this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => 'configured'])));
 		return $service->firstFor(userId: 'pieter', now: new DateTimeImmutable('2026-10-21T12:00:00+00:00'));
 	}//end first()
 

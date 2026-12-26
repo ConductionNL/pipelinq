@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\ForecastExportService;
 use OCA\Pipelinq\Service\ForecastService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ReportingService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -214,6 +215,7 @@ class ForecastExportGoldenTest extends TestCase {
 			reportingService: $this->createMock(originalClassName: ReportingService::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			objectService: $store,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 }//end class

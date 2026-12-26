@@ -47,6 +47,7 @@ use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\RedemptionService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -211,6 +212,7 @@ class LoyaltyControllerTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$accountService = new LoyaltyAccountService($appConfig, $logger,
 			objectService: $store,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 		$ledgerService = new PointsLedgerService($appConfig, $accountService, $logger,
 			objectService: $store,
