@@ -267,4 +267,20 @@ class ResidentViewControllerTest extends TestCase {
 		$this->assertNull($data['portaliq']);
 		$this->assertSame(['client', 'title'], $data['internalFields']);
 	}//end testATicketTypeNoCollectionShowsHasNoPortaliqPanel()
+
+	/**
+	 * A ticket without a client has no portaliq panel, even when its type has a collection.
+	 *
+	 * @return void
+	 */
+	public function testATicketWithoutAClientHasNoPortaliqPanel(): void {
+		$controller = $this->controller(portaliq: true);
+		$this->objects->method('find')->willReturn(
+			$this->ticket(['ticketType' => 'request', 'client' => '  ', 'title' => 'Invoice question', 'notes' => '', 'tags' => [], 'priority' => 'low'])
+		);
+
+		$data = $controller->show(id: 't-1')->getData();
+
+		$this->assertNull(actual: $data['portaliq']);
+	}//end testATicketWithoutAClientHasNoPortaliqPanel()
 }//end class

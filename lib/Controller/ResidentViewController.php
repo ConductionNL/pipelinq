@@ -175,23 +175,66 @@ class ResidentViewController extends Controller {
 		}
 
 		$contribution = $this->portal->getContribution(subject: ['audience' => 'client']);
-		foreach (($contribution['collections'] ?? []) as $collection) {
-			if (($collection['schema'] ?? '') !== 'ticket'
-				|| ($collection['filter']['ticketType'] ?? null) !== ($ticket['ticketType'] ?? null)
-			) {
-				continue;
-			}
+		$collection   = self::ticketCollection(collections: ($contribution['collections'] ?? []), ticket: $ticket);
+		if ($collection === null) {
+			return null;
+		}
 
-			$fields = [];
-			foreach (($collection['fields'] ?? []) as $field) {
-				$fields[$field] = ($ticket[$field] ?? null);
-			}
+		return ['label' => (string)($collection['label'] ?? ''), 'fields' => self::panelFields(collection: $collection, ticket: $ticket)];
+	}//end portaliqPanel()
 
-			return ['label' => (string)($collection['label'] ?? ''), 'fields' => $fields];
+	/**
+	 * The client contribution's ticket collection for the ticket's type, or null when none is.
+	 *
+	 * @param mixed                $collections The contribution's collections.
+	 * @param array<string, mixed> $ticket      The ticket.
+	 *
+	 * @return array<string, mixed>|null The collection.
+	 */
+	private static function ticketCollection(mixed $collections, array $ticket): ?array {
+		if (is_array($collections) === false) {
+			return null;
+		}
+
+		foreach ($collections as $collection) {
+			if (self::isTicketCollectionFor(collection: $collection, ticketType: ($ticket['ticketType'] ?? null)) === true) {
+				return $collection;
+			}
 		}
 
 		return null;
-	}//end portaliqPanel()
+	}//end ticketCollection()
+
+	/**
+	 * Whether a collection lists tickets of the given type.
+	 *
+	 * @param mixed $collection The collection as the contribution lists it.
+	 * @param mixed $ticketType The ticket's type.
+	 *
+	 * @return bool True when it does.
+	 */
+	private static function isTicketCollectionFor(mixed $collection, mixed $ticketType): bool {
+		return is_array($collection) === true
+			&& ($collection['schema'] ?? '') === 'ticket'
+			&& ($collection['filter']['ticketType'] ?? null) === $ticketType;
+	}//end isTicketCollectionFor()
+
+	/**
+	 * The ticket's values of the fields the collection shows, null where the ticket has none.
+	 *
+	 * @param array<string, mixed> $collection The collection.
+	 * @param array<string, mixed> $ticket     The ticket.
+	 *
+	 * @return array<string, mixed> The fields by name.
+	 */
+	private static function panelFields(array $collection, array $ticket): array {
+		$fields = [];
+		foreach (($collection['fields'] ?? []) as $field) {
+			$fields[$field] = ($ticket[$field] ?? null);
+		}
+
+		return $fields;
+	}//end panelFields()
 
 	/**
 	 * The ticket fields with a value that no portal shows.
