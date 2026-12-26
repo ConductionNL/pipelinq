@@ -24,6 +24,7 @@ saves the create form.
 - AND the contact list is unchanged until they press Save
 
 #### Scenario: Without hermiq, unplaced lines are handed to the user
+@e2e exclude covered by ContactCaptureServiceTest::testADutchSignatureWithoutHermiq (phpunit) and tests/vitest/contactCaptureModal.spec.js ("proposes fields for pasted text and lists the lines it could not place", vitest): without hermiq the rules fill the email, phone, website, address and KvK number, the name, job title and organisation lines come back as unassigned with `labelledBy: rules`, and the dialog lists them with a field picker; returning no unassigned lines fails it.
 
 - GIVEN an instance without hermiq
 - WHEN a sales rep pastes a signature
@@ -45,6 +46,7 @@ option.
 - THEN the create form opens with the card's email, phone and organisation filled in
 
 #### Scenario: No recognition provider
+@e2e exclude covered by tests/vitest/contactCaptureModal.spec.js ("hides the photo input and says why when photos cannot be read", vitest): with no photo recognition available the dialog hides the photo input, says "Photos cannot be read on this server" and keeps the paste area; dropping the notice fails it. Asking the server whether a provider exists is a separate step this case takes as given.
 
 - GIVEN an instance with no provider for `core:image2text:ocr`
 - WHEN a user opens Paste or scan
