@@ -189,7 +189,7 @@ class BrpController extends Controller {
 		// Every refused lookup is audited (who, why, when), with the BSN hashed.
 		// 1) Doelbinding presence (REQ-BSN-002-01) is checked right after it.
 		$query = $this->lookupQuery();
-		$refusal = $this->privilegeOrPurposeRefusal(actor: $actor, query: $query);
+		$refusal = $this->privilegeRefusal(actor: $actor, query: $query) ?? $this->purposeRefusal(actor: $actor, query: $query);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -231,18 +231,6 @@ class BrpController extends Controller {
 
 		return null;
 	}//end privilegeRefusal()
-
-	/**
-	 * The privilege refusal, else the doelbinding refusal, else null.
-	 *
-	 * @param string      $actor The caller's uid.
-	 * @param LookupQuery $query The lookup query.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function privilegeOrPurposeRefusal(string $actor, LookupQuery $query): JSONResponse|null {
-		return $this->privilegeRefusal(actor: $actor, query: $query) ?? $this->purposeRefusal(actor: $actor, query: $query);
-	}//end privilegeOrPurposeRefusal()
 
 	/**
 	 * The audited 400 for a BSN that fails the 11-proef, or null when it passes.
@@ -295,7 +283,11 @@ class BrpController extends Controller {
 			rawBsn: (string)$this->request->getParam('bsn', ''),
 			reason: $this->lookupReason(purposeBinding: $purposeBinding),
 			basis: $basis,
-			links: $this->lookupLinks(),
+			links: new LookupLinks(
+				contactId: (string)$this->request->getParam('gekoppeldContact', ''),
+				clientId: (string)$this->request->getParam('verifiedClient', ''),
+				identityCheck: trim((string)$this->request->getParam('identityCheck', '')),
+			),
 		);
 	}//end lookupQuery()
 
@@ -319,19 +311,6 @@ class BrpController extends Controller {
 			vogScreening: (bool)$this->request->getParam('vogScreening', false),
 		);
 	}//end lookupReason()
-
-	/**
-	 * The records the lookup is linked to, from the request body.
-	 *
-	 * @return LookupLinks
-	 */
-	private function lookupLinks(): LookupLinks {
-		return new LookupLinks(
-			contactId: (string)$this->request->getParam('gekoppeldContact', ''),
-			clientId: (string)$this->request->getParam('verifiedClient', ''),
-			identityCheck: trim((string)$this->request->getParam('identityCheck', '')),
-		);
-	}//end lookupLinks()
 
 	/**
 	 * Refuse a lookup by a user without a BRP role, and audit the refusal.

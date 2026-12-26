@@ -830,8 +830,13 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 */
 	private function configScope(string $kind): array {
 		$isContact = $kind === 'contact';
+		$schemaKey = 'posTransaction_schema';
+		if ($isContact === true) {
+			$schemaKey = 'contact_schema';
+		}
+
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, ($isContact === true ? 'contact_schema' : 'posTransaction_schema'), '');
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 
 		if ($register === '' || $schema === '') {
 			if ($isContact === true) {
