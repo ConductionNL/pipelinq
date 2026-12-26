@@ -37,6 +37,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\WebForm\WebFormFinder
  * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Service\WebForm\WebFormSubmitException
  */
 class WebFormFinderTest extends TestCase {
 
