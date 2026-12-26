@@ -79,7 +79,7 @@ class PosStaffReportController extends Controller {
 	 * @return JSONResponse The report payload.
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#10.2
-	 * @spec openspec/changes/pos-staff-sales-template/specs/pos-staff-sales-report/spec.md#requirement-the-pos-staff-sales-report-is-a-report-template-on-openregisters-engine
+	 * @spec openspec/specs/pos-staff-sales-report/spec.md#requirement-the-pos-staff-sales-report-is-a-report-template-on-openregisters-engine
 	 */
 	#[NoAdminRequired]
 	public function staffSales(): JSONResponse {

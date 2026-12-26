@@ -19,7 +19,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/pos-staff-sales-template/specs/pos-staff-sales-report/spec.md#requirement-the-pos-staff-sales-report-is-a-report-template-on-openregisters-engine
+ * @spec openspec/specs/pos-staff-sales-report/spec.md#requirement-the-pos-staff-sales-report-is-a-report-template-on-openregisters-engine
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use RuntimeException;
  *   total(staff)    = SUM(total | confirmed,settled)    - SUM(total | refunded)
  *   totalTax(staff) = SUM(totalTax | confirmed,settled) - SUM(totalTax | refunded)
  *
- * @spec openspec/changes/pos-staff-sales-template/specs/pos-staff-sales-report/spec.md#requirement-the-pos-staff-sales-report-is-a-report-template-on-openregisters-engine
+ * @spec openspec/specs/pos-staff-sales-report/spec.md#requirement-the-pos-staff-sales-report-is-a-report-template-on-openregisters-engine
  */
 class PosStaffReportService implements PosStaffReportServiceInterface {
 	use CastingPayloadToArray;
@@ -100,7 +100,7 @@ class PosStaffReportService implements PosStaffReportServiceInterface {
 	 *
 	 * @throws RuntimeException When the template is not installed or the engine refuses the render.
 	 *
-	 * @spec openspec/changes/pos-staff-sales-template/specs/pos-staff-sales-report/spec.md#requirement-the-pos-staff-sales-report-is-a-report-template-on-openregisters-engine
+	 * @spec openspec/specs/pos-staff-sales-report/spec.md#requirement-the-pos-staff-sales-report-is-a-report-template-on-openregisters-engine
 	 */
 	public function staffSalesReport(): array {
 		$template = $this->template();
