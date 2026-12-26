@@ -54,16 +54,16 @@ class DailySendCounter {
 	 * The row with `sentToday` back at 0 when `dailyLimitResetAt` is not today.
 	 *
 	 * @param array<string, mixed> $transport The transport row.
-	 * @param string               $today     Today as `Y-m-d`.
-	 * @param string               $now       The current moment as an ISO UTC string.
+	 * @param string               $now       The current moment as an ISO UTC string; its first ten characters are
+	 *                                        today as `Y-m-d`.
 	 *
 	 * @return array<string, mixed> The row, rolled when the count was from an earlier day.
 	 *
 	 * @spec openspec/changes/marketing-mail-transports/specs/marketing-mail-transports/spec.md#requirement-a-transport-enforces-its-own-daily-send-limit
 	 */
-	public function rolled(array $transport, string $today, string $now): array {
+	public function rolled(array $transport, string $now): array {
 		$resetAt = (string)($transport['dailyLimitResetAt'] ?? '');
-		if ($resetAt !== '' && substr($resetAt, 0, 10) === $today) {
+		if ($resetAt !== '' && substr($resetAt, 0, 10) === substr($now, 0, 10)) {
 			return $transport;
 		}
 
