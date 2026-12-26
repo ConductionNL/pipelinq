@@ -40,6 +40,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceItem;
 use OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceSourceProvider;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -109,6 +110,7 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	 * @param IAppConfig $appConfig App config (register/schema ids).
 	 * @param ContainerInterface $container Container for the OpenRegister ObjectService.
 	 * @param LoggerInterface $logger Logger (never receives the subject id value).
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param TicketService|null $ticketService Resolver for the unified `ticket` supertype; null resolves it
 	 *                                          from the container on first use, so registering this provider
 	 *                                          with OpenRegister at boot does not build OpenRegister's object
@@ -118,6 +120,7 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 		private readonly ?TicketService $ticketService = null,
 	) {
 	}//end __construct()
@@ -336,7 +339,7 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	 *                                                                    Null when unprovisioned or OR is unavailable.
 	 */
 	private function resolveContext(): ?array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		if ($registerId === '') {
 			return null;
 		}

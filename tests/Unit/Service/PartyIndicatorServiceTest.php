@@ -26,6 +26,7 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\PartyIndicatorService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -88,6 +89,7 @@ class PartyIndicatorServiceTest extends TestCase {
 			$objectService,
 			$session,
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService($appConfig),
 		);
 	}//end service()
 

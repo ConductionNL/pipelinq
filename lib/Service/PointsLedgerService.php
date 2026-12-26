@@ -35,6 +35,7 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PointsLedgerServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Loyalty\LedgerMovement;
 use OCA\Pipelinq\Service\Loyalty\LedgerOrigin;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectSave;
@@ -81,6 +82,7 @@ class PointsLedgerService implements PointsLedgerServiceInterface {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service (ADR-084).
 	 * @param AggregationRunner $aggregationRunner Runs the balance aggregations.
 	 * @param ILockingProvider $locking Serialises the movements on one account.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -89,6 +91,7 @@ class PointsLedgerService implements PointsLedgerServiceInterface {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly AggregationRunner $aggregationRunner,
 		private readonly ILockingProvider $locking,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -745,7 +748,7 @@ class PointsLedgerService implements PointsLedgerServiceInterface {
 	 *                                     when unconfigured.
 	 */
 	private function config(): array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pointsLedgerEntry_schema', '');
 		if ($registerId === '' || $schemaId === '') {
 			$this->logger->warning(

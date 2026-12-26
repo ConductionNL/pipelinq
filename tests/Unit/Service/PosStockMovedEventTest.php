@@ -33,6 +33,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Event\PosStockMovedEvent;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Service\PosTransactionService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -208,6 +209,7 @@ class PosStockMovedEventTest extends TestCase {
 			policy: $policy,
 			logger: $this->logger ?? $this->createMock(LoggerInterface::class),
 			eventDispatcher: $this->dispatcher,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end buildService()
 

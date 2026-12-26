@@ -28,6 +28,7 @@ use OCA\Pipelinq\Service\ProductCatalogService;
 use OCA\Pipelinq\Service\QuoteNumberSequence;
 use OCA\Pipelinq\Service\Quote\QuoteSettings;
 use OCA\Pipelinq\Service\QuoteService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
@@ -169,7 +170,8 @@ class QuoteServiceTest extends TestCase {
 			appConfig: $appConfig,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
-			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this)
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		$this->sequence = new QuoteServiceTestSequence(

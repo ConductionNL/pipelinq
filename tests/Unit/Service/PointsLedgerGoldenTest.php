@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 use Throwable;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
@@ -136,6 +137,7 @@ class PointsLedgerGoldenTest extends TestCase {
 			objectService: $objects,
 			aggregationRunner: $this->createMock(AggregationRunner::class),
 			locking: new \OCA\Pipelinq\Tests\Unit\Support\InMemoryLockingProvider(),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 		$service->creditPoints(accountId: 'acc-1', amount: 40, ruleId: 'rule-1', sourceDocument: [], processedBy: 'alice');
 
@@ -252,6 +254,7 @@ class PointsLedgerGoldenTest extends TestCase {
 			objectService: $objects,
 			aggregationRunner: $this->createMock(AggregationRunner::class),
 			locking: new \OCA\Pipelinq\Tests\Unit\Support\InMemoryLockingProvider(),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		try {

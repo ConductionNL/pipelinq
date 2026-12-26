@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
 use OCA\Pipelinq\Service\LoyaltyReportingService;
 use OCA\Pipelinq\Service\PointsLedgerService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ReportingService;
 use OCA\Pipelinq\Service\PosStaffReportService;
 use OCA\Pipelinq\Service\PosStaffService;
@@ -105,6 +106,7 @@ class QueryPushdownBatch2Test extends TestCase {
 			objectService: $this->createMock(ObjectServiceInterface::class),
 			aggregationRunner: $runner,
 			locking: new \OCA\Pipelinq\Tests\Unit\Support\InMemoryLockingProvider(),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig()),
 		);
 
 		self::assertSame(120, $phpBalance);
@@ -126,6 +128,7 @@ class QueryPushdownBatch2Test extends TestCase {
 			objectService: $this->createMock(ObjectServiceInterface::class),
 			aggregationRunner: $runner,
 			locking: new \OCA\Pipelinq\Tests\Unit\Support\InMemoryLockingProvider(),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig()),
 		);
 
 		self::assertSame(0, $service->getAccountBalance(accountId: 'nobody'));
@@ -176,6 +179,7 @@ class QueryPushdownBatch2Test extends TestCase {
 			aggregationRunner: $runner,
 			tierService: $this->createMock(TierService::class),
 			reportingService: $this->createMock(ReportingService::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig()),
 		);
 
 		$report = $service->getTierReport(programmeId: 'p1');

@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PosPaymentServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Payment\AbstractPaymentAdapter;
 use OCA\Pipelinq\Service\Payment\AdyenAdapter;
 use OCA\Pipelinq\Service\Payment\BrokerHttpTransport;
@@ -169,6 +170,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *                                  guard needs an identity to check the
 	 *                                  credential against.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private ContainerInterface $container,
@@ -177,6 +179,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 		private IGroupManager $groupMgr,
 		private IUserSession $userSession,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -1656,7 +1659,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 * @return string The configured register id, or '' when unconfigured.
 	 */
 	private function registerId(): string {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		if ($registerId === '') {
 			$this->logger->warning(
 				'Pipelinq POS payment: app-config "register" is not configured; transaction storage is refused, not run unscoped'

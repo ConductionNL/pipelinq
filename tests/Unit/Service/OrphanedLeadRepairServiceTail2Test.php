@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\OrphanedLeadPlacer;
 use OCA\Pipelinq\Service\OrphanedLeadRepairService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -73,6 +74,7 @@ class OrphanedLeadRepairServiceTail2Test extends TestCase {
 			),
 			placer: new OrphanedLeadPlacer(),
 			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 

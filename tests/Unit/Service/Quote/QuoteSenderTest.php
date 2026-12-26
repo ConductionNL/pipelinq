@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\Quote\QuoteSender;
 use OCA\Pipelinq\Service\Quote\SentQuote;
 use OCA\Pipelinq\Service\QuoteNumberSequence;
 use OCA\Pipelinq\Service\QuoteService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -243,7 +244,8 @@ class QuoteSenderTest extends TestCase {
 			appConfig: $config,
 			logger: $logger,
 			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
-			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this)
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 		$quotes  = new QuoteService(catalog: $catalog, numbers: $this->numbers, math: new LineTotalMath());
 

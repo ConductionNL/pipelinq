@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\InvalidTenderException;
 use OCA\Pipelinq\Service\PosTenderService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TenderTypeNotFoundException;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -228,6 +229,7 @@ class PosTenderServiceCoverageTest extends TestCase {
 			appConfig: $appConfig,
 			eventDispatcher: $this->dispatcher,
 			logger: $this->logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 

@@ -26,6 +26,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\PartyKindRegistryService;
 use OCA\Pipelinq\Service\PartyLinkService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -250,6 +251,7 @@ class PartyLinkServiceTail2Test extends TestCase {
 			objectService: $this->objects,
 			registry: $this->registry,
 			logger: $this->logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 }//end class

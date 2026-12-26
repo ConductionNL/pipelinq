@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\PointsLedgerService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryLockingProvider;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -181,6 +182,7 @@ class PointsLedgerOperationIdTest extends TestCase {
 			objectService: $objects,
 			aggregationRunner: $this->createMock(originalClassName: AggregationRunner::class),
 			locking: ($this->locks ??= new InMemoryLockingProvider()),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 

@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\PartyOrganisationTreeService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -139,6 +140,7 @@ class PartyOrganisationTreeServiceTest extends TestCase {
 			$appConfig,
 			$objectService,
 			$this->logger,
+			new RegisterResolverService($appConfig),
 		);
 	}//end service()
 

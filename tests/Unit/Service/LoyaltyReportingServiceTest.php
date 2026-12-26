@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
 use OCA\Pipelinq\Service\LoyaltyReportingService;
 use OCA\Pipelinq\Service\PointsLedgerService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ReportingService;
 use OCA\Pipelinq\Service\TierService;
 use OCP\IAppConfig;
@@ -136,7 +137,8 @@ class LoyaltyReportingServiceTest extends TestCase {
 			objectService: $objects,
 			aggregationRunner: ($runner ?? $this->nullAggregationRunner()),
 			tierService: $tiers,
-			reportingService: $reporting
+			reportingService: $reporting,
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end service()
 

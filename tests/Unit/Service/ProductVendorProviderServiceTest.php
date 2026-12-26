@@ -32,6 +32,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\ProductVendorProviderService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -112,6 +113,7 @@ class ProductVendorProviderServiceTest extends TestCase {
 			appConfig: $appConfig,
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $os,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end makeService()
 

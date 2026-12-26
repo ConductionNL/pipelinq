@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\Payment\PaymentProviderInterface;
 use OCA\Pipelinq\Service\PosPaymentService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -190,6 +191,7 @@ class PosPaymentWebhookTest extends TestCase {
 				$this->createMock(IGroupManager::class),
 				$this->createMock(IUserSession::class),
 				$logger,
+				new RegisterResolverService($this->createMock(IAppConfig::class)),
 			])
 			->onlyMethods(['getPaymentProvider', 'handleSettlement'])
 			->getMock();

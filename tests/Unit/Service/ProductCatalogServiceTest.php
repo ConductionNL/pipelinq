@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ProductCatalogService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -59,6 +60,7 @@ class ProductCatalogServiceTest extends TestCase {
 		$this->service = new ProductCatalogService($appConfig, $logger,
 			objectService: $this->createMock(ObjectServiceInterface::class),
 			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end setUp()
 

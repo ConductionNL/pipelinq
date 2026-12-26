@@ -56,6 +56,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NaviServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -136,6 +137,7 @@ class NaviService implements NaviServiceInterface {
 	 * @param TicketService $ticketService Resolver for the unified ticket schema.
 	 * @param NaviConversationStore $conversationStore User-scoped store of conversation turns.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -143,6 +145,7 @@ class NaviService implements NaviServiceInterface {
 		private readonly TicketService $ticketService,
 		private readonly NaviConversationStore $conversationStore,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -597,7 +600,7 @@ class NaviService implements NaviServiceInterface {
 	 * @return array<string, string>
 	 */
 	private function schemaFilters(string $schemaKey): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			$this->logger->info(

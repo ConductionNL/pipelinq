@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use JsonSerializable;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\ProductVendorProviderService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -139,6 +140,6 @@ class ProductVendorLookupCharacterisationTest extends TestCase {
 			}
 		);
 
-		return [new ProductVendorProviderService(appConfig: $appConfig, logger: $logger, objectService: $objects), $objects];
+		return [new ProductVendorProviderService(appConfig: $appConfig, logger: $logger, objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $appConfig)), $objects];
 	}//end service()
 }//end class

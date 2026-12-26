@@ -42,6 +42,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Controller\PosCustomerController;
 use OCA\Pipelinq\Service\PosCustomerLinkService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -622,6 +623,7 @@ class PosCustomerControllerTest extends TestCase {
 			$this->createMock(LoggerInterface::class),
 			objectService: $objectService,
 			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		return new PosCustomerController($request,

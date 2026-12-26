@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Repair\SeedPartyKinds;
 use OCA\Pipelinq\Service\PartyKindRegistryService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -89,6 +90,7 @@ class SeedPartyKindsTest extends TestCase {
 			$appConfig,
 			$objectService,
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService($appConfig),
 		);
 
 		return new SeedPartyKinds(

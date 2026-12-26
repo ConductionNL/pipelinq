@@ -39,6 +39,7 @@ use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
 use OCA\Pipelinq\Service\LoyaltyReportingService;
 use OCA\Pipelinq\Service\PointsLedgerService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ReportingService;
 use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Service\TierService;
@@ -152,6 +153,7 @@ class LoyaltyReportingControllerTest extends TestCase {
 				$this->createMock(LoggerInterface::class),
 				$this->createMock(TicketService::class)
 			),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig()),
 		);
 	}//end realReportingService()
 

@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Payment\PaymentProviderInterface;
 use OCA\Pipelinq\Service\PosPaymentService;
 use OCP\IAppConfig;
@@ -52,14 +53,16 @@ class PosPaymentServiceTail2Test extends TestCase {
 		$registerReads = 0;
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			static function (string $app, string $key, string $default = '') use (&$registerReads): string {
-				if ($key === 'register') {
-					$registerReads++;
-					// Two reads by the two loads; the write's own read finds it removed.
-					return $registerReads <= 2 ? '16' : '';
-				}
-
+			static function (string $app, string $key, string $default = ''): string {
 				return $key === 'posTransaction_schema' ? '41' : $default;
+			}
+		);
+		// Two reads by the two loads; the write's own read finds it removed.
+		$registerResolver = $this->createMock(RegisterResolverServiceInterface::class);
+		$registerResolver->method('resolve')->willReturnCallback(
+			static function () use (&$registerReads): string {
+				$registerReads++;
+				return $registerReads <= 2 ? '16' : '';
 			}
 		);
 
@@ -111,7 +114,7 @@ class PosPaymentServiceTail2Test extends TestCase {
 		$provider->method('capture')->willReturn(['status' => 'captured']);
 
 		$service = $this->getMockBuilder(PosPaymentService::class)
-			->setConstructorArgs([$container, $appConfig, $this->createMock(ICrypto::class), $this->createMock(IGroupManager::class), $this->createMock(IUserSession::class), $logger])
+			->setConstructorArgs([$container, $appConfig, $this->createMock(ICrypto::class), $this->createMock(IGroupManager::class), $this->createMock(IUserSession::class), $logger, $registerResolver])
 			->onlyMethods(['getPaymentProvider'])
 			->getMock();
 		$service->method('getPaymentProvider')->willReturn($provider);

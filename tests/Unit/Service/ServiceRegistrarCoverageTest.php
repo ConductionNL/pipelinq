@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\Gdpr\DeferredBsnIdentityVerifyProvider;
 use OCA\Pipelinq\Service\Gdpr\PipelinqBsnIdentityVerifyProvider;
 use OCA\Pipelinq\Service\HaalCentraalClient;
 use OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ServiceRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -166,10 +167,12 @@ class ServiceRegistrarCoverageTest extends TestCase {
 		$this->assertInstanceOf(PipelinqApRegulatorEscalateProvider::class, $factories[PipelinqApRegulatorEscalateProvider::class]($container));
 
 		// The DSAR evidence provider is built without its ticket resolver (nothing of OpenRegister's object service).
+		$evidenceConfig    = $this->createMock(originalClassName: \OCP\IAppConfig::class);
 		$evidenceContainer = $this->container(
 			services: [
-				\OCP\IAppConfig::class => $this->createMock(originalClassName: \OCP\IAppConfig::class),
+				\OCP\IAppConfig::class => $evidenceConfig,
 				LoggerInterface::class => $this->createMock(originalClassName: LoggerInterface::class),
+				\OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface::class => new RegisterResolverService(appConfig: $evidenceConfig),
 			]
 		);
 		$this->assertInstanceOf(

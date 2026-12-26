@@ -25,6 +25,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\OrphanedLeadPlacer;
 use OCA\Pipelinq\Service\OrphanedLeadRepairService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -93,6 +94,7 @@ class OrphanedLeadRepairServiceTest extends TestCase {
 			systemAccount: new SystemServiceAccount(userManager: $users, userSession: $session, random: $this->createMock(ISecureRandom::class)),
 			placer: new OrphanedLeadPlacer(),
 			logger: $this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 

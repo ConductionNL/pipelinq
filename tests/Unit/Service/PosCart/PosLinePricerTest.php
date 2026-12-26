@@ -18,6 +18,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -50,6 +51,7 @@ class PosLinePricerTest extends TestCase {
 			new PosAccessPolicy(appConfig: $appConfig, groupManager: $this->createMock(IGroupManager::class)),
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(IEventDispatcher::class),
+			new RegisterResolverService($appConfig),
 		);
 		$this->pricer = new PosLinePricer(pos: $pos, objects: $this->objects);
 	}//end setUp()

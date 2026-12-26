@@ -30,6 +30,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -130,6 +131,7 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 			objectService: $this->objectService,
 			mcp: new McpAnswer(new NullLogger()),
 		),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end setUp()
 
@@ -282,7 +284,7 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 				return $this->objectService;
 			}
 		);
-		$lazy = new PipelinqEvidenceSourceProvider(appConfig: $this->appConfig, container: $container, logger: new NullLogger());
+		$lazy = new PipelinqEvidenceSourceProvider(appConfig: $this->appConfig, container: $container, logger: new NullLogger(), registerResolver: new RegisterResolverService(appConfig: $this->appConfig));
 		self::assertSame(expected: [], actual: $asked);
 
 		$lazyIds = array_map(
@@ -337,6 +339,7 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 				objectService: $this->objectService,
 				mcp: new McpAnswer(new NullLogger()),
 			),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end providerOver()
 

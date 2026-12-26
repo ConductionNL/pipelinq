@@ -34,6 +34,7 @@ use OCA\Pipelinq\Event\PosStockMovedEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PosAccessPolicyInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosTransactionServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\PosObjectFetch;
 use OCA\Pipelinq\Service\Support\RandomUuid;
@@ -134,6 +135,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @param PosAccessPolicyInterface $policy The shared POS access policy.
 	 * @param LoggerInterface $logger The logger.
 	 * @param IEventDispatcher $eventDispatcher Event dispatcher for PosStockMovedEvent.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private ContainerInterface $container,
@@ -141,6 +143,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 		private PosAccessPolicyInterface $policy,
 		private LoggerInterface $logger,
 		private IEventDispatcher $eventDispatcher,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -953,7 +956,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 			return ['', ''];
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'product_schema', '');
 		if ($register === '' || $schema === '') {
 			return ['', ''];
@@ -1627,7 +1630,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-pos-transaction-core/tasks.md#2.1
 	 */
 	private function config(string $schemaKey): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 
 		// A deployed app-config frequently leaves the numeric POS schema ids
