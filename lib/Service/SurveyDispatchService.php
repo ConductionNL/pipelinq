@@ -63,7 +63,8 @@ use Throwable;
  *
  * @spec openspec/specs/customer-satisfaction/spec.md#requirement-survey-fatigue-throttling-and-opt-out
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It sends surveys through several mail and register seams and now asks the register resolver too; each collaborator is a single seam.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It sends surveys through several mail and register seams and now
+ * asks the register resolver too; each collaborator is a single seam.
  */
 class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	use JsonSerializableRows;
