@@ -399,6 +399,57 @@ class HaalCentraalClientTest extends TestCase {
 	}//end testGenderCodesAndLandObjectsMap()
 
 	/**
+	 * A residence without `verblijfadres` reads its own fields, and each field falls back in order.
+	 *
+	 * @return void
+	 */
+	public function testAFlatResidenceReadsItsFallbackFields(): void {
+		$raw = $this->sampleRawPerson();
+		$raw['residence'] = [
+			'straat' => 'Kerkpad',
+			'huisletter' => 'b',
+			'woonplaatsnaam' => 'Zeist',
+			'land' => ['code' => '6030'],
+		];
+		$provider = $this->provider(answer: ['results' => [$raw], 'total' => 1]);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$person = $this->buildClient(provider: $provider, logger: $logger)->lookupPersoon(self::DEMO_BSN);
+
+		self::assertSame(
+			expected: [
+				'straat' => 'Kerkpad',
+				'huisnummer' => null,
+				'huisletter' => 'b',
+				'huisnummertoevoeging' => '',
+				'postcode' => '',
+				'woonplaats' => 'Zeist',
+				'land' => '6030',
+			],
+			actual: $person['residence']
+		);
+	}//end testAFlatResidenceReadsItsFallbackFields()
+
+	/**
+	 * A nested address prefers the official street name and takes the country from the address when the residence names none.
+	 *
+	 * @return void
+	 */
+	public function testANestedAddressPrefersTheOfficialNames(): void {
+		$raw = $this->sampleRawPerson();
+		$raw['residence']['verblijfadres']['straat'] = 'Hoofdstr.';
+		$raw['residence']['verblijfadres']['land'] = 'Nederland';
+		$raw['residence']['verblijfadres']['huisnummer'] = '12';
+		$provider = $this->provider(answer: ['results' => [$raw], 'total' => 1]);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$residence = $this->buildClient(provider: $provider, logger: $logger)->lookupPersoon(self::DEMO_BSN)['residence'];
+
+		self::assertSame(
+			expected: ['Hoofdstraat', 12, 'Utrecht', 'Nederland'],
+			actual: [$residence['straat'], $residence['huisnummer'], $residence['woonplaats'], $residence['land']]
+		);
+	}//end testANestedAddressPrefersTheOfficialNames()
+
+	/**
 	 * Build a client over the given BRP leaf, with or without integriq.
 	 *
 	 * @param BrpPersonProviderInterface|null $provider Optional leaf mock.

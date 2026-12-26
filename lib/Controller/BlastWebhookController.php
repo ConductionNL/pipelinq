@@ -546,27 +546,65 @@ class BlastWebhookController extends Controller {
 	 * @return array<string, mixed> Normalised event.
 	 */
 	private function normalisePostmarkEvent(array $event): array {
-		$recordType = (string)($event['RecordType'] ?? '');
-		$eventType = (self::POSTMARK_EVENT_TYPES[$recordType] ?? strtolower($recordType));
-		if ($recordType === 'SubscriptionChange' && (bool)($event['SuppressSending'] ?? false) === true) {
-			$eventType = 'unsubscribe';
-		}
-
-		$bounceType = strtolower((string)($event['Type'] ?? ''));
-		$bounceTypeOut = 'soft';
-		if (str_contains($bounceType, 'hard') === true || $bounceType === 'blocked') {
-			$bounceTypeOut = 'hard';
-		}
-
 		return [
-			'eventType' => $eventType,
-			'bounceType' => $bounceTypeOut,
+			'eventType' => self::postmarkEventType(event: $event),
+			'bounceType' => self::postmarkBounceType(type: (string)($event['Type'] ?? '')),
 			'providerId' => (string)($event['MessageID'] ?? ''),
-			'email' => (string)($event['Email'] ?? $event['Recipient'] ?? ''),
-			'timestamp' => (string)($event['DeliveredAt'] ?? $event['BouncedAt'] ?? $event['ReceivedAt'] ?? ''),
+			'email' => self::firstSet(event: $event, keys: ['Email', 'Recipient']),
+			'timestamp' => self::firstSet(event: $event, keys: ['DeliveredAt', 'BouncedAt', 'ReceivedAt']),
 			'reason' => (string)($event['Description'] ?? ''),
 		];
 	}//end normalisePostmarkEvent()
+
+	/**
+	 * A Postmark event's type: its RecordType mapped, and a subscription change that suppresses sending an unsubscribe.
+	 *
+	 * @param array<string, mixed> $event The Postmark event.
+	 *
+	 * @return string The normalised event type.
+	 */
+	private static function postmarkEventType(array $event): string {
+		$recordType = (string)($event['RecordType'] ?? '');
+		if ($recordType === 'SubscriptionChange' && (bool)($event['SuppressSending'] ?? false) === true) {
+			return 'unsubscribe';
+		}
+
+		return (self::POSTMARK_EVENT_TYPES[$recordType] ?? strtolower($recordType));
+	}//end postmarkEventType()
+
+	/**
+	 * A Postmark bounce's severity: hard for a hard bounce or a block, soft otherwise.
+	 *
+	 * @param string $type The Postmark bounce Type.
+	 *
+	 * @return string 'hard' or 'soft'.
+	 */
+	private static function postmarkBounceType(string $type): string {
+		$type = strtolower($type);
+		if (str_contains($type, 'hard') === true || $type === 'blocked') {
+			return 'hard';
+		}
+
+		return 'soft';
+	}//end postmarkBounceType()
+
+	/**
+	 * The first of the keys that holds a value, as text, or '' when none does.
+	 *
+	 * @param array<string, mixed> $event The provider event.
+	 * @param array<int, string>   $keys  The keys, in order of preference.
+	 *
+	 * @return string The value as text.
+	 */
+	private static function firstSet(array $event, array $keys): string {
+		foreach ($keys as $key) {
+			if (isset($event[$key]) === true) {
+				return (string)$event[$key];
+			}
+		}
+
+		return '';
+	}//end firstSet()
 
 	/**
 	 * Normalise + enqueue a SendGrid event batch.

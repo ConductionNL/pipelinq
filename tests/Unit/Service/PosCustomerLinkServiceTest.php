@@ -183,6 +183,38 @@ class PosCustomerLinkServiceTest extends TestCase {
 	}//end testSearchSurfacesDoNotContactFlag()
 
 	/**
+	 * A contact row has every field in order, its id from @self when it has no id or uuid, and its defaults.
+	 *
+	 * @return void
+	 */
+	public function testSearchRowsHaveTheirShapeAndSelfId(): void {
+		$this->stubAppConfig();
+		$this->objectService->method('findAll')->willReturn(
+			[
+				['@self' => ['id' => 's-1'], 'name' => 'Anna', 'marketingConsent' => 1],
+			]
+		);
+
+		$results = $this->service->searchCustomers(query: 'anna');
+
+		$this->assertSame(
+			expected: [
+				'id' => 's-1',
+				'name' => 'Anna',
+				'email' => '',
+				'phone' => '',
+				'role' => '',
+				'client' => '',
+				'contactsUid' => '',
+				'marketingConsent' => true,
+				'doNotContact' => false,
+				'doNotContactBadge' => '',
+			],
+			actual: $results[0]
+		);
+	}//end testSearchRowsHaveTheirShapeAndSelfId()
+
+	/**
 	 * AssertOnAccountHasCustomer raises when on-account is set without a customer.
 	 *
 	 * @return void
