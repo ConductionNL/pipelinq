@@ -189,6 +189,48 @@ class ConductionExampleSetTest extends TestCase {
 	}//end testNoorderwaardsContractCarriesItsPurchaseOrderNumber()
 
 	/**
+	 * Noorderwaard's contract carries the five papers of board commonground/PtInvoices 'Documenten', each a real pdf in
+	 * the set's folder, released (shared) so the portal lists it, and titled by its file name as ContractDocuments reads it.
+	 * No other contract gains papers.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-opens-the-papers-of-its-contract-on-the-portal
+	 *
+	 * @return void
+	 */
+	public function testNoorderwaardsContractCarriesTheBoardsPapers(): void {
+		$dir       = __DIR__.'/../../../lib/Settings/example-sets';
+		$contracts = array_values(array_filter($this->objects(), static fn (array $o): bool => ($o['schema'] ?? '') === 'salesContract'));
+		$byKey     = array_column($contracts, null, 'key');
+		$files     = ($byKey['cd-contract-noorderwaard']['files'] ?? []);
+
+		$titles = array_map(static fn (array $f): string => pathinfo($f['path'], PATHINFO_FILENAME), $files);
+		$this->assertSame(
+			expected: [
+				'Overeenkomst commonground.nu',
+				'Verwerkersovereenkomst (VNG-model)',
+				'Dienstenniveau en reactietijden',
+				'BIO-verantwoording en certificaten',
+				'Exportafspraak',
+			],
+			actual: $titles
+		);
+
+		foreach ($files as $file) {
+			$this->assertTrue(condition: (($file['share'] ?? false) === true), message: $file['path'].' is released');
+			$this->assertStringEndsWith(suffix: '.pdf', string: $file['path']);
+			$path = $dir.'/'.$file['path'];
+			$this->assertFileIsReadable(file: $path);
+			$this->assertStringStartsWith(prefix: '%PDF-', string: (string) file_get_contents($path, false, null, 0, 5), message: $file['path']);
+		}
+
+		foreach ($contracts as $contract) {
+			if ($contract['key'] !== 'cd-contract-noorderwaard') {
+				$this->assertArrayNotHasKey(key: 'files', array: $contract, message: $contract['key']);
+			}
+		}
+	}//end testNoorderwaardsContractCarriesTheBoardsPapers()
+
+	/**
 	 * PtTickets and PqCustomer: 44 tickets, three open, one waiting on the client, 41 resolved, 42 contact moments, six contacts.
 	 *
 	 * @return void
