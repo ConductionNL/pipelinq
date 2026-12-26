@@ -486,6 +486,8 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 	 * @param array<string, mixed> $filters Extra filters.
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-project-shall-hold-work-it-does-not-own-by-reference-req-prj-002
 	 */
 	public function read(string $schemaKey, array $filters): array {
 		$register = $this->registerResolver->resolve();
