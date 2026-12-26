@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\BackgroundJob\WalkInQueueRebalanceJob;
 use OCA\Pipelinq\Kernel\Contracts\BookingServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph;
 use OCA\Pipelinq\Util\AppointmentServiceLookup;
 use OCA\Pipelinq\Service\Support\ByteTruncate;
@@ -181,6 +182,7 @@ class BookingService implements BookingServiceInterface {
 	 * @param LoggerInterface $logger The logger.
 	 * @param IJobList $jobList The background-job list (member 09 rebalance is deferred to it).
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -190,6 +192,7 @@ class BookingService implements BookingServiceInterface {
 		private LoggerInterface $logger,
 		private IJobList $jobList,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 

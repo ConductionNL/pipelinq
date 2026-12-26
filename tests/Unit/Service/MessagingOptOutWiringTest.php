@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\ContactAddressLookup;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\Provider\SmsProviderClientInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SmsAdapter;
 use OCA\Pipelinq\Service\SmsProviderFactory;
 use OCA\Pipelinq\Service\WhatsAppAdapter;
@@ -136,7 +137,8 @@ class MessagingOptOutWiringTest extends TestCase {
 			$logger,
 			FakeIntegriq::client($appConfig, $this->integriq),
 			new ContactAddressLookup($container, $appConfig, $logger)
-		);
+		,
+			new RegisterResolverService($appConfig));
 
 		$this->providerRepo = $this->createMock(ChannelProviderRepository::class);
 		$this->providerRepo->method('findById')->willReturn(['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'twilio']);
@@ -158,7 +160,7 @@ class MessagingOptOutWiringTest extends TestCase {
 			$this->createMock(NotificationService::class),
 			$logger,
 			new \OCA\Pipelinq\Service\PhoneNormaliser($appConfig, $logger),
-		);
+			new RegisterResolverService($appConfig),);
 
 		$this->whatsAppClient = $this->createMock(WhatsAppProviderClient::class);
 		$this->whatsAppClient->method('sendFreeForm')->willReturn(['externalMessageId' => 'wamid-1', 'vendor' => 'meta']);
@@ -172,7 +174,7 @@ class MessagingOptOutWiringTest extends TestCase {
 			$this->createMock(NotificationService::class),
 			$logger,
 			new \OCA\Pipelinq\Service\PhoneNormaliser($appConfig, $logger),
-		);
+			new RegisterResolverService($appConfig),);
 	}//end setUp()
 
 	private SmsAdapter $smsAdapter;

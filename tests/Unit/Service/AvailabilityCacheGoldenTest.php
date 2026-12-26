@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AvailabilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\ICacheFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -198,6 +199,6 @@ class AvailabilityCacheGoldenTest extends TestCase {
 			cacheFactory: $this->createMock(originalClassName: ICacheFactory::class),
 			logger: $logger,
 			objectService: $objects,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end service()
 }//end class

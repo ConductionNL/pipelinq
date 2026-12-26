@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AttributionService;
 use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\ComplianceService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebhookProcessorService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -112,7 +113,7 @@ class WebhookProcessorServiceCoverageTest extends TestCase {
 			attributionService: $this->attribution,
 			blastService: $this->blasts,
 			logger: $this->logger,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),);
 	}//end service()
 
 	/**

@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\ArticleService;
 use OCA\Pipelinq\Service\ConnectorSourceRegister;
 use OCA\Pipelinq\Service\Marketing\Transport\ConnectorSourceRateLimit;
@@ -146,6 +147,7 @@ class MailTransportService {
 	 * @param LoggerInterface $logger Logger.
 	 * @param PhysicalAddressRenderer $addressRenderer Puts the template's physical address into each body.
 	 * @param RecipientNameReader $recipientNames Reads the name a recipient is greeted by.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private ContainerInterface $container,
@@ -156,6 +158,7 @@ class MailTransportService {
 		private LoggerInterface $logger,
 		private PhysicalAddressRenderer $addressRenderer,
 		private RecipientNameReader $recipientNames,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		$this->dispatcher = new TransportDispatcher(container: $container, mailer: $mailer, connectorRegister: $connectorRegister, logger: $logger);
 		$this->rows       = new TransportRow();

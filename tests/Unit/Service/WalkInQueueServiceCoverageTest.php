@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\AvailabilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WalkInQueueService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -101,7 +102,7 @@ class WalkInQueueServiceCoverageTest extends TestCase {
 			availabilityService: ($availability ?? $this->createMock(AvailabilityService::class)),
 			logger: $this->logger,
 			objectService: $objects,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end build()
 
 	/**

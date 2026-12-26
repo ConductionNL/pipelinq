@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\ChannelProviderRepository;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -93,7 +94,7 @@ class ChannelProviderRepositoryCoverageTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		return new ChannelProviderRepository($container, $appConfig, $this->logger);
+		return new ChannelProviderRepository($container, $appConfig, $this->logger, new RegisterResolverService($appConfig));
 	}//end repository()
 
 	/**
@@ -198,7 +199,7 @@ class ChannelProviderRepositoryCoverageTest extends TestCase {
 	public function testAnEmptyIdIsNeverLookedUp(): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
-		$repository = new ChannelProviderRepository($container, $this->createMock(IAppConfig::class), $this->logger);
+		$repository = new ChannelProviderRepository($container, $this->createMock(IAppConfig::class), $this->logger, new RegisterResolverService($this->createMock(IAppConfig::class)));
 
 		$this->assertNull($repository->findById(id: ''));
 		$this->assertNull($repository->findByIdForWebhook(id: ''));

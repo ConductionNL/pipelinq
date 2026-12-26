@@ -29,6 +29,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\AppointmentEmailService;
 use OCA\Pipelinq\Service\IntegriqConsentClient;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\UnsubscribeMail;
 use OCA\Pipelinq\Tests\Unit\Support\RecordingMessage;
 use OCP\IAppConfig;
@@ -142,7 +143,7 @@ class AppointmentEmailSignedLinksTest extends TestCase {
 			objectService: $objects,
 			integriq: $integriq,
 			unsubscribeMail: new UnsubscribeMail(container: $this->createMock(originalClassName: ContainerInterface::class), l10n: $l10n, logger: $logger),
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end service()
 
 	/**

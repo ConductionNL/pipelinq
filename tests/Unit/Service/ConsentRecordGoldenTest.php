@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\ContactAddressLookup;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -182,7 +183,7 @@ class ConsentRecordGoldenTest extends TestCase {
 			logger: $logger,
 			integriq: FakeIntegriq::client($appConfig, $integriq, $logger),
 			addresses: new ContactAddressLookup($container, $appConfig, $logger),
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 		$result = $service->{$scenario['call']}(...$scenario['args']);
 
 		$changes = [];

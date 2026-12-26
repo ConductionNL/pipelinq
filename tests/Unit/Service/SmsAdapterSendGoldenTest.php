@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\PhoneNormaliser;
 use OCA\Pipelinq\Service\Provider\PermanentSmsProviderException;
 use OCA\Pipelinq\Service\Provider\SmsProviderClientInterface;
 use OCA\Pipelinq\Service\Provider\TransientSmsProviderException;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SmsAdapter;
 use OCA\Pipelinq\Service\SmsProviderFactory;
 use OCA\Pipelinq\Tests\Unit\Support\FakeMessagingAccount;
@@ -248,7 +249,7 @@ class SmsAdapterSendGoldenTest extends TestCase {
 			$notifications,
 			$logger,
 			new PhoneNormaliser($appConfig, $logger),
-		);
+			new RegisterResolverService($appConfig),);
 	}//end adapter()
 
 	/**

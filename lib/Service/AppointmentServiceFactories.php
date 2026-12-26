@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
@@ -86,6 +87,7 @@ final class AppointmentServiceFactories {
 			cacheFactory: $container->get(ICacheFactory::class),
 			logger: $container->get(LoggerInterface::class),
 			objectService: $container->get(ObjectServiceInterface::class),
+			registerResolver: $container->get(RegisterResolverServiceInterface::class),
 		);
 		(new AppointmentSeams(container: $container))->attachToAvailability(service: $service);
 
@@ -110,6 +112,7 @@ final class AppointmentServiceFactories {
 			logger: $container->get(LoggerInterface::class),
 			jobList: $container->get(IJobList::class),
 			objectService: $container->get(ObjectServiceInterface::class),
+			registerResolver: $container->get(RegisterResolverServiceInterface::class),
 		);
 		(new AppointmentSeams(container: $container))->attachToBooking(service: $service);
 

@@ -25,6 +25,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\CostReconciliationService;
 use OCA\Pipelinq\Service\MessagingExchangeRateService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -94,7 +95,7 @@ class CostReconciliationServiceTest extends TestCase {
 			$this->appConfig,
 			new MessagingExchangeRateService($this->appConfig, $this->logger),
 			$this->logger,
-		);
+			new RegisterResolverService($this->appConfig),);
 	}//end service()
 
 	/**
@@ -310,7 +311,7 @@ class CostReconciliationServiceTest extends TestCase {
 			$this->appConfig,
 			new MessagingExchangeRateService($this->appConfig, $this->logger),
 			$this->logger,
-		);
+			new RegisterResolverService($this->appConfig),);
 
 		self::assertSame(['scanned' => 0, 'reconciled' => 0], $service->reconcile());
 	}//end testReconcileWithoutOpenRegister()

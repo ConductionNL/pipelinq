@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SmsAdapterInterface;
 use OCA\Pipelinq\Kernel\Contracts\WhatsAppAdapterInterface;
 use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
@@ -79,6 +80,7 @@ class WebhookProcessorJob extends TimedJob {
 	 * @param WhatsAppAdapterInterface $whatsAppAdapter WhatsApp adapter.
 	 * @param SmsAdapterInterface $smsAdapter SMS adapter.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
@@ -89,6 +91,7 @@ class WebhookProcessorJob extends TimedJob {
 		private WhatsAppAdapterInterface $whatsAppAdapter,
 		private SmsAdapterInterface $smsAdapter,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(time: $time);
 

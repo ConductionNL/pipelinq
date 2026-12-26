@@ -23,6 +23,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders;
 use OCA\Pipelinq\Service\AppointmentEmailService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\UnsubscribeMail;
 use OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq;
 use OCA\Pipelinq\Tests\Unit\Support\RecordingMessage;
@@ -107,7 +108,7 @@ class AppointmentEmailOptOutTest extends TestCase {
 			objectService: $objects,
 			integriq: FakeIntegriq::client($appConfig, $this->integriq),
 			unsubscribeMail: new UnsubscribeMail($container, $l10n, new NullLogger()),
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 		return $service;
 	}//end service()
 

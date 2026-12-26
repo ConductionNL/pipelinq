@@ -36,6 +36,7 @@ use OCA\Pipelinq\BackgroundJob\WalkInQueueRebalanceJob;
 use OCA\Pipelinq\Service\AvailabilityService;
 use OCA\Pipelinq\Service\BookingService;
 use OCA\Pipelinq\Service\EligibilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -152,7 +153,7 @@ class BookingServiceTest extends TestCase {
 			logger: $logger,
 			jobList: $jobList,
 			objectService: $objectService,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 
 		return [$service, $objectService, $availability, $eligibility, $jobList];
 	}//end buildService()

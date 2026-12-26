@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\ContactAddressLookup;
 use OCA\Pipelinq\Service\IntegriqConsentClient;
 use OCA\Pipelinq\Service\IntegriqMarketingConsent;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryObjectService;
@@ -103,7 +104,7 @@ class MigrateConsentToIntegriqTest extends TestCase {
 		$client = new IntegriqConsentClient($this->integriq, $this->appConfig, $urls, $logger, $decisionEvent, $changeEvent);
 		$addresses = new ContactAddressLookup($this->container, $this->appConfig, $logger);
 		$marketing = new IntegriqMarketingConsent($client, $addresses);
-		$consent = new ConsentService($this->container, $this->appConfig, $logger, $client, $addresses);
+		$consent = new ConsentService($this->container, $this->appConfig, $logger, $client, $addresses, new RegisterResolverService($this->appConfig));
 		$compliance = new ComplianceService(
 			$this->container,
 			$this->appConfig,
@@ -111,7 +112,8 @@ class MigrateConsentToIntegriqTest extends TestCase {
 			$logger,
 			$this->createMock(SegmentSignalService::class),
 			$marketing
-		);
+		,
+			new RegisterResolverService($this->appConfig));
 		$migration = new ConsentMigrationService($client, $consent, $this->container, $marketing, $addresses, $this->appConfig, $logger);
 		return new MigrateConsentToIntegriq($migration, $logger);
 	}//end step()
@@ -191,7 +193,7 @@ class MigrateConsentToIntegriqTest extends TestCase {
 		$client = new IntegriqConsentClient($this->integriq, $this->appConfig, $this->createMock(IURLGenerator::class), $logger, IntegriqConsentClient::DECISION_EVENT, $changeEvent);
 		$addresses = new ContactAddressLookup($this->container, $this->appConfig, $logger);
 		$marketing = new IntegriqMarketingConsent($client, $addresses);
-		$consent = new ConsentService($this->container, $this->appConfig, $logger, $client, $addresses);
+		$consent = new ConsentService($this->container, $this->appConfig, $logger, $client, $addresses, new RegisterResolverService($this->appConfig));
 		return new ConsentMigrationService($client, $consent, $this->container, $marketing, $addresses, $this->appConfig, $logger);
 	}//end migration()
 
@@ -243,7 +245,7 @@ class MigrateConsentToIntegriqTest extends TestCase {
 		);
 		$addresses = new ContactAddressLookup($broken, $this->appConfig, $quiet);
 		$marketing = new IntegriqMarketingConsent($client, $addresses);
-		$consent = new ConsentService($broken, $this->appConfig, $quiet, $client, $addresses);
+		$consent = new ConsentService($broken, $this->appConfig, $quiet, $client, $addresses, new RegisterResolverService($this->appConfig));
 		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')
 			->with('Pipelinq consent migration: consentRecords unreadable', ['exception' => 'no object service']);

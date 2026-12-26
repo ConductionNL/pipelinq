@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\ContactAddressLookup;
 use OCA\Pipelinq\Service\IntegriqMarketingConsent;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq;
@@ -92,7 +93,7 @@ class ComplianceIntegriqTest extends TestCase {
 			$serviceLogger,
 			$signals,
 			new IntegriqMarketingConsent(FakeIntegriq::client($appConfig, $this->integriq), new ContactAddressLookup($container, $appConfig, $logger)),
-		);
+			new RegisterResolverService($appConfig),);
 
 		$this->store->put('contact', ['uuid' => 'c-1', 'email' => 'jan@example.nl']);
 		$this->store->put('contact', ['uuid' => 'c-2', 'email' => 'piet@example.nl']);

@@ -24,6 +24,7 @@ use OCA\Pipelinq\Service\ConnectorSourceRegister;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
 use OCA\Pipelinq\Service\Marketing\RecipientNameReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\UnsubscribeMail;
 use OCP\IAppConfig;
 use OCP\Mail\IMailer;
@@ -194,7 +195,7 @@ class MailTransportServiceEdgesTest extends TestCase {
 			$this->logger,
 			$addresses,
 			$names,
-		);
+			new RegisterResolverService($appConfig),);
 	}//end service()
 
 	/**

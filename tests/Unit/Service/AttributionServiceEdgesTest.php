@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\AttributionService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -185,7 +186,7 @@ class AttributionServiceEdgesTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 
-		return new AttributionService($container, $appConfig, $this->logger);
+		return new AttributionService($container, $appConfig, $this->logger, new RegisterResolverService($appConfig));
 
 	}//end service()
 

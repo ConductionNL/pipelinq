@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\AttributionService;
 use OCA\Pipelinq\Service\BlastService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TrackingLinkService;
 use OCA\Pipelinq\Service\TrafficEventEmitter;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -203,7 +204,7 @@ class TrackingLinkServiceEdgesTest extends TestCase {
 			($blasts ?? $this->createMock(BlastService::class)),
 			$this->logger,
 			$this->createMock(TrafficEventEmitter::class),
-		);
+			new RegisterResolverService($appConfig),);
 
 	}//end service()
 

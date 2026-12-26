@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Util;
 
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Util\ConfiguredRegisterId;
 use OCA\Pipelinq\Service\Support\LoggedRegisterSchemaIds;
 use OCP\IAppConfig;
@@ -49,15 +51,16 @@ class ConfiguredRegisterIdTest extends TestCase {
 			static fn (string $app, string $key, string $default): string => ($values[$key] ?? $default)
 		);
 
-		return new class($appConfig, $logger) {
+		return new class($appConfig, $logger, new RegisterResolverService($appConfig)) {
 			use ConfiguredRegisterId;
 			use LoggedRegisterSchemaIds;
 
 			/**
 			 * @param IAppConfig      $appConfig The app config.
 			 * @param LoggerInterface $logger    The logger.
+			 * @param RegisterResolverServiceInterface $registerResolver The register resolver.
 			 */
-			public function __construct(private IAppConfig $appConfig, private LoggerInterface $logger) {
+			public function __construct(private IAppConfig $appConfig, private LoggerInterface $logger, private RegisterResolverServiceInterface $registerResolver) {
 			}
 
 			/**

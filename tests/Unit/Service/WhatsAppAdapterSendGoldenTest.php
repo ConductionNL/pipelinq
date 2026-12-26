@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
 use OCA\Pipelinq\Service\Provider\PermanentSmsProviderException;
 use OCA\Pipelinq\Service\Provider\TransientSmsProviderException;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WhatsAppAdapter;
 use OCA\Pipelinq\Service\WhatsAppProviderClient;
 use OCA\Pipelinq\Tests\Unit\Support\FakeMessagingAccount;
@@ -260,7 +261,7 @@ class WhatsAppAdapterSendGoldenTest extends TestCase {
 			$notifications,
 			$logger,
 			new PhoneNormaliser($appConfig, $logger),
-		);
+			new RegisterResolverService($appConfig),);
 	}//end adapter()
 
 	/**

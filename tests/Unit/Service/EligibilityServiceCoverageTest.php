@@ -24,6 +24,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AvailabilityService;
 use OCA\Pipelinq\Service\EligibilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -94,7 +95,7 @@ class EligibilityServiceCoverageTest extends TestCase {
 			}
 		);
 
-		return new EligibilityService(appConfig: $config, availabilityService: $this->availability, logger: $this->logger, objectService: $this->objects);
+		return new EligibilityService(appConfig: $config, availabilityService: $this->availability, logger: $this->logger, objectService: $this->objects,registerResolver: new RegisterResolverService(appConfig: $config));
 	}//end service()
 
 	/**

@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 use OCA\Pipelinq\BackgroundJob\ReplayConsentToIntegriqJob;
 use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\ContactAddressLookup;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -52,7 +53,7 @@ class ReplayConsentToIntegriqJobTest extends TestCase {
 			}
 		);
 		$logger = new NullLogger();
-		$consent = new ConsentService($container, $appConfig, $logger, FakeIntegriq::client($appConfig, $integriq), new ContactAddressLookup($container, $appConfig, $logger));
+		$consent = new ConsentService($container, $appConfig, $logger, FakeIntegriq::client($appConfig, $integriq), new ContactAddressLookup($container, $appConfig, $logger), new RegisterResolverService($appConfig));
 
 		$integriq->changeMode = FakeIntegriq::MODE_THROW;
 		$consent->recordOptOut('c-1', 'sms', 'keyword-stop', 'STOP');

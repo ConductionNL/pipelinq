@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\AttributionService;
 use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\ComplianceService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebhookProcessorService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -191,7 +192,7 @@ class WebhookProcessorServiceTest extends TestCase {
 			attributionService: $this->attributionService,
 			blastService: $this->blastService,
 			logger: $this->logger,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),);
 	}//end setUp()
 
 	/**

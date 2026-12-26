@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
 use OCA\Pipelinq\Service\Marketing\DeliverabilityCheckService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -129,7 +130,7 @@ class DeliverabilityCheckServiceEdgesTest extends TestCase {
 			}
 		);
 
-		return new class ($container, $appConfig, $this->logger) extends DeliverabilityCheckService {
+		return new class ($container, $appConfig, $this->logger, new RegisterResolverService($appConfig)) extends DeliverabilityCheckService {
 			/**
 			 * Answer every lookup with a valid record.
 			 *

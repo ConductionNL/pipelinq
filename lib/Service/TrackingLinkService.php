@@ -42,6 +42,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TrackingLinkServiceInterface;
 use OCA\Pipelinq\Util\Base64UrlDecode;
 use OCA\Pipelinq\Service\Support\BlastDeliveryLookup;
@@ -151,6 +152,7 @@ class TrackingLinkService implements TrackingLinkServiceInterface {
 	 * @param BlastService $blastService Totals roll-up.
 	 * @param LoggerInterface $logger Logger.
 	 * @param TrafficEventEmitter $trafficEventEmitter Portaliq traffic
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *                                                 dual-write.
 	 *
 	 * @spec openspec/changes/archive/2026-07-12-marketing-email-open-click-tracking/tasks.md#1
@@ -164,6 +166,7 @@ class TrackingLinkService implements TrackingLinkServiceInterface {
 		private BlastService $blastService,
 		private LoggerInterface $logger,
 		private TrafficEventEmitter $trafficEventEmitter,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 

@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\ContactAddressLookup;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -182,7 +183,7 @@ class ConsentServiceTest extends TestCase {
 
 		$this->integriq = new FakeIntegriq();
 		$this->objectService->contacts['contact-1'] = ['uuid' => 'contact-1', 'phone' => '+31612345678'];
-		$this->service = new ConsentService($this->container, $this->appConfig, $this->logger, FakeIntegriq::client($this->appConfig, $this->integriq), new ContactAddressLookup($this->container, $this->appConfig, $this->logger));
+		$this->service = new ConsentService($this->container, $this->appConfig, $this->logger, FakeIntegriq::client($this->appConfig, $this->integriq), new ContactAddressLookup($this->container, $this->appConfig, $this->logger), new RegisterResolverService($this->appConfig));
 	}//end setUp()
 
 	/**

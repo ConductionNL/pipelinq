@@ -23,6 +23,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Controller\PortalController;
 use OCA\Pipelinq\Service\AppointmentDepositService;
 use OCA\Pipelinq\Service\BookingService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -217,7 +218,7 @@ class PortalControllerCoverageTest extends TestCase {
 			$time,
 			$this->createMock(ISecureRandom::class),
 			$this->logger,
-		);
+			new RegisterResolverService($appConfig),);
 	}//end controller()
 
 	public function testAvailabilityRejectsMalformedDate(): void {

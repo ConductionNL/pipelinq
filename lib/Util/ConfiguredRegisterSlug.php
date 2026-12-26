@@ -24,11 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Util;
 
-use OCA\Pipelinq\Kernel\AppIdentity;
-
 /**
- * Reads the 'register' app-config value. The host class provides an
- * IAppConfig `$appConfig` property and a DEFAULT_REGISTER_SLUG constant.
+ * Reads the configured register through the resolver. The host class provides a
+ * RegisterResolverServiceInterface `$registerResolver` property and a
+ * DEFAULT_REGISTER_SLUG constant.
  *
  * @spec exclude configuration plumbing shared by register readers, no behavioural spec surface.
  */
@@ -42,7 +41,7 @@ trait ConfiguredRegisterSlug {
 	 * @spec exclude configuration plumbing shared by register readers, no behavioural spec surface.
 	 */
 	private function getRegisterSlug(): string {
-		$slug = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$slug = $this->registerResolver->resolve();
 		if ($slug !== '') {
 			return $slug;
 		}
