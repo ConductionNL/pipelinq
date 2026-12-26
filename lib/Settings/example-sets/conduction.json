@@ -971,7 +971,7 @@
 			"schema": "salesContract",
 			"data": {
 				"contractNumber": "CON-2026-063",
-				"title": "commonground.nu, pakket Gemeente",
+				"title": "Gemeente",
 				"clientRef": "{{object:cd-client-noorderwaard.id}}",
 				"billingInterval": "monthly",
 				"valuePerInterval": 1340,
