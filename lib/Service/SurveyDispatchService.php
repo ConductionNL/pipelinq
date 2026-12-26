@@ -62,6 +62,8 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The total is the sum of small private steps; each method stays under the method thresholds.
  *
  * @spec openspec/specs/customer-satisfaction/spec.md#requirement-survey-fatigue-throttling-and-opt-out
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It sends surveys through several mail and register seams and now asks the register resolver too; each collaborator is a single seam.
  */
 class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	use JsonSerializableRows;
