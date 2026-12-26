@@ -300,14 +300,57 @@ class RequestConversation {
 	 */
 	private function senderOf(array $request): array {
 		// Who answered: the portal sender the handler chose, else the
-		// handler's first name (TicketHandlerNameListener), never a user id.
+		// handler's full display name, else the first name; never a user id.
 		$sender = $this->text(value: ($request['portalSender'] ?? null));
 		if ($sender === '') {
-			$sender = $this->text(value: ($request['handlerName'] ?? null));
+			$sender = $this->handlerFullName(request: $request);
 		}
 
 		return ['sender' => $sender];
 	}//end senderOf()
+
+	/**
+	 * The current handler's full display name: the latest assignment
+	 * (TicketAssignmentsListener) when its first word is the ticket's
+	 * `handlerName`, else `handlerName` itself.
+	 *
+	 * @param array<string, mixed> $request The request ticket.
+	 *
+	 * @return string The handler's name ('' when the ticket has none).
+	 *
+	 * @spec openspec/changes/conversation-sender-full-name/specs/portal-contribution/spec.md#requirement-the-conversation-names-the-handler-in-full
+	 */
+	private function handlerFullName(array $request): string {
+		$first = $this->text(value: ($request['handlerName'] ?? null));
+		$name  = $this->latestAssignmentName(assignments: ($request['assignments'] ?? null));
+		if ($first === '' || strtok(string: $name, token: " \t\n") !== $first) {
+			return $first;
+		}
+
+		return $name;
+	}//end handlerFullName()
+
+	/**
+	 * The display name of the latest assignment (TicketAssignmentsListener), or ''.
+	 *
+	 * @param mixed $assignments The ticket's `assignments`.
+	 *
+	 * @return string The name ('' when there is none).
+	 *
+	 * @spec openspec/changes/conversation-sender-full-name/specs/portal-contribution/spec.md#requirement-the-conversation-names-the-handler-in-full
+	 */
+	private function latestAssignmentName(mixed $assignments): string {
+		if (is_array($assignments) === false || $assignments === []) {
+			return '';
+		}
+
+		$last = end($assignments);
+		if (is_array($last) === false) {
+			return '';
+		}
+
+		return $this->text(value: ($last['name'] ?? null));
+	}//end latestAssignmentName()
 
 	/**
 	 * One handler answer kept on the request, as a case message entry.
