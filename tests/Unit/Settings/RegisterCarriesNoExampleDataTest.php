@@ -51,6 +51,10 @@ class RegisterCarriesNoExampleDataTest extends TestCase {
 		'posRole',
 		'posTenderType',
 		'refundReason',
+		// The report templates pipelinq ships for OpenRegister's report engine
+		// (pos-staff-sales-template): configuration every install renders, not
+		// example data. They are seeded into OpenRegister's report-templates register.
+		'report-templates',
 		'segment',
 		'skill',
 		'slaPolicy',

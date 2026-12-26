@@ -19,6 +19,13 @@ The engine's calculated metric (`SUM(...) - SUM(...)`) yields one value for the 
 
 This change takes option 1, so the report moves now. When the engine gains option 2, the netting step goes and the template carries the net sections.
 
+## Differences from the old report
+- The figures are the same. The parity test (`tests/Unit/Service/PosStaffReportGoldenTest.php`) runs the shipped template over the old golden fixture and compares every figure with the old reduce.
+- The engine always counts in a period. The route asks for every transaction created from 1 January 1970 up to today (the template's date property is `_created`), which is every transaction the old report counted.
+- The old report fell back to reading up to 5,000 transactions in PHP when aggregation failed. That fallback is gone: when the template is missing or the engine refuses, the route answers 500 and the error is logged.
+- Pipelinq has no screen for this report; the route is its only reader. Exports and schedules are the engine's own (`POST /api/reports/generate` with `templateId` `pos-staff-sales`, and the engine's report schedules). Those show the five grouped sections, sales and refunds side by side, not the net per staff member, until the engine has a per-group calculated metric.
+- The template is a seed object in pipelinq's register configuration (version 1.19.0). It is imported only when OpenRegister's report-templates register exists, which OpenRegister's own repair step creates.
+
 ## Out of scope
 The POS staff list, roles and PIN login. They are not reports.
 
