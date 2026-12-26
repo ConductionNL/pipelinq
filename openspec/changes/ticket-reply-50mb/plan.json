@@ -1,0 +1,10 @@
+{
+  "change": "ticket-reply-50mb",
+  "tracking_issue": 5849,
+  "feature_branch": "feature/5849/ticket-reply-50mb",
+  "tasks": [
+    { "id": 1, "title": "Reply action limit of 50 MB", "status": "done" },
+    { "id": 2, "title": "Server side accepts 50 MB", "status": "done" },
+    { "id": 3, "title": "Unit test for both limits", "status": "done" }
+  ]
+}
