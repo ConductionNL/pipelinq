@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\CorrespondenceLanguageService;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -62,6 +63,13 @@ class CorrespondenceLanguageServiceTest extends TestCase {
 	 * @var array<int, array<string, mixed>>
 	 */
 	private array $written = [];
+
+	/**
+	 * The save options of each write, in order.
+	 *
+	 * @var array<int, ObjectSaveOptions|null>
+	 */
+	private array $savedWith = [];
 
 	/**
 	 * Build the service over doubles.
@@ -107,8 +115,9 @@ class CorrespondenceLanguageServiceTest extends TestCase {
 			}
 		);
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array $object): ObjectEntityInterface {
+			function (array $object, ?ObjectSaveOptions $options = null): ObjectEntityInterface {
 				$this->written[] = $object;
+				$this->savedWith[] = $options;
 
 				$entity = $this->createMock(ObjectEntityInterface::class);
 				$entity->method('jsonSerialize')->willReturn($object);
@@ -254,6 +263,22 @@ class CorrespondenceLanguageServiceTest extends TestCase {
 		$this->assertCount(1, $this->written);
 		$this->assertSame('en', $this->written[0]['correspondenceLanguage']);
 	}//end testARenderableTagIsAccepted()
+
+	/**
+	 * The preference is saved into the client schema of the app's register, under the party's own id.
+	 *
+	 * @return void
+	 */
+	public function testThePreferenceIsSavedIntoTheClientSchemaUnderThePartysId(): void {
+		$this->parties = ['p1' => ['uuid' => 'party-uuid-1', 'name' => 'Jansen']];
+
+		$this->service()->setPreference(partyId: 'p1', tag: 'en');
+
+		$this->assertCount(expectedCount: 1, haystack: $this->savedWith);
+		$this->assertSame(expected: 'reg-1', actual: $this->savedWith[0]?->target->register);
+		$this->assertSame(expected: 'sch-client', actual: $this->savedWith[0]?->target->schema);
+		$this->assertSame(expected: 'party-uuid-1', actual: $this->savedWith[0]?->uuid);
+	}//end testThePreferenceIsSavedIntoTheClientSchemaUnderThePartysId()
 
 	/**
 	 * Clearing a preference stays possible.
