@@ -36,7 +36,6 @@ use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -59,7 +58,7 @@ class PointsExpiryBatchJob extends TimedJob {
 	 *
 	 * @param ITimeFactory $time The time factory.
 	 * @param IAppConfig $appConfig The app configuration.
-	 * @param ContainerInterface $container The DI container.
+	 * @param ActiveLoyaltyProgrammes $programmes The active loyalty programmes.
 	 * @param LoyaltyAccountServiceInterface $loyaltyService The account service.
 	 * @param PointsLedgerServiceInterface $ledgerService The ledger service.
 	 * @param NotificationServiceInterface $notificationService The notification service.
@@ -68,7 +67,7 @@ class PointsExpiryBatchJob extends TimedJob {
 	public function __construct(
 		ITimeFactory $time,
 		private IAppConfig $appConfig,
-		private ContainerInterface $container,
+		private readonly ActiveLoyaltyProgrammes $programmes,
 		private LoyaltyAccountServiceInterface $loyaltyService,
 		private PointsLedgerServiceInterface $ledgerService,
 		private NotificationServiceInterface $notificationService,
@@ -264,7 +263,7 @@ class PointsExpiryBatchJob extends TimedJob {
 	 */
 	private function getActiveProgrammes(): array {
 		$result = [];
-		foreach ((new ActiveLoyaltyProgrammes(appConfig: $this->appConfig, container: $this->container))->rows() as $row) {
+		foreach ($this->programmes->rows() as $row) {
 			$result[] = $this->toArray(value: $row);
 		}
 

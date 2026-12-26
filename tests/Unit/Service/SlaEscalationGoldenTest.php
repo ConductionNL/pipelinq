@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\BusinessHoursCalculator;
 use OCA\Pipelinq\Service\HolidayCalendarService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SlaEngineService;
 use OCA\Pipelinq\Service\SmsAdapter;
 use OCA\Pipelinq\Service\WhatsAppAdapter;
@@ -204,6 +205,7 @@ class SlaEscalationGoldenTest extends TestCase {
 			$appConfig,
 			$this->notifications(failNotify: ($scenario['notifyFails'] ?? false)),
 			$logger,
+			new RegisterResolverService($appConfig),
 		);
 	}//end engine()
 

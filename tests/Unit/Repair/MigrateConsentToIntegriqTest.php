@@ -114,7 +114,7 @@ class MigrateConsentToIntegriqTest extends TestCase {
 			$marketing
 		,
 			new RegisterResolverService($this->appConfig));
-		$migration = new ConsentMigrationService($client, $consent, $this->container, $marketing, $addresses, $this->appConfig, $logger);
+		$migration = new ConsentMigrationService($client, $consent, $this->container, $marketing, $addresses, $this->appConfig, $logger, new RegisterResolverService($this->appConfig));
 		return new MigrateConsentToIntegriq($migration, $logger);
 	}//end step()
 
@@ -194,7 +194,7 @@ class MigrateConsentToIntegriqTest extends TestCase {
 		$addresses = new ContactAddressLookup($this->container, $this->appConfig, $logger);
 		$marketing = new IntegriqMarketingConsent($client, $addresses);
 		$consent = new ConsentService($this->container, $this->appConfig, $logger, $client, $addresses, new RegisterResolverService($this->appConfig));
-		return new ConsentMigrationService($client, $consent, $this->container, $marketing, $addresses, $this->appConfig, $logger);
+		return new ConsentMigrationService($client, $consent, $this->container, $marketing, $addresses, $this->appConfig, $logger, new RegisterResolverService($this->appConfig));
 	}//end migration()
 
 	public function testEveryRunResultIsExact(): void {
@@ -250,7 +250,7 @@ class MigrateConsentToIntegriqTest extends TestCase {
 		$logger->expects(self::once())->method('warning')
 			->with('Pipelinq consent migration: consentRecords unreadable', ['exception' => 'no object service']);
 
-		$migration = new ConsentMigrationService($client, $consent, $broken, $marketing, $addresses, $this->appConfig, $logger);
+		$migration = new ConsentMigrationService($client, $consent, $broken, $marketing, $addresses, $this->appConfig, $logger, new RegisterResolverService($this->appConfig));
 
 		self::assertSame(
 			['status' => 'done', 'migrated' => 0, 'skippedBounce' => 0, 'skippedNoAddress' => 0, 'refused' => 0, 'store' => 'integriq'],

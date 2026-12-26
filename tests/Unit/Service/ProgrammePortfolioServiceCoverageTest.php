@@ -31,6 +31,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
@@ -39,6 +40,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  *
  * @covers \OCA\Pipelinq\Service\ProgrammePortfolioService
  * @uses   \OCA\Pipelinq\Service\Support\ValidationRefusal
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ProgrammePortfolioServiceCoverageTest extends TestCase {
 	/**
@@ -94,6 +96,7 @@ class ProgrammePortfolioServiceCoverageTest extends TestCase {
 			appConfig: $appConfig,
 			objectService: $this->objectService,
 			logger: $this->logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 

@@ -6,7 +6,7 @@
  * The portal-account dialog shows the account's state and offers the one
  * action that fits: create, send again, or none.
  *
- * @spec openspec/changes/client-portal-account/specs/client-detail/spec.md#requirement-a-clerk-gives-a-contact-a-portal-account-from-the-client-page-req-cpa-002
+ * @spec openspec/specs/client-detail/spec.md#requirement-a-clerk-gives-a-contact-a-portal-account-from-the-client-page-req-cpa-002
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

@@ -288,6 +288,7 @@ class QueryPushdownBatch3Test extends TestCase {
 			logger: $logger,
 			objectService: $objectService,
 			mcp: new McpAnswer(new NullLogger()),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		$service = new KccWerkplekService(

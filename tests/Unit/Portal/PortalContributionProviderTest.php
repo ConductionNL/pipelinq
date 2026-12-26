@@ -943,6 +943,12 @@ final class PortalContributionProviderTest extends TestCase {
 			actual: $pages['organisationRequests']['record'],
 			message: 'a ticket opens as its own page (board conduction/PtTicket)'
 		);
+		$this->assertSame(
+			expected: ['collection' => 'clientContracts', 'titleFields' => ['title'], 'heading' => 'record'],
+			actual: $pages['contracts']['record'],
+			message: 'a contract opens as its own page under the portal head (board commonground/PtContractSign)'
+		);
+		$this->assertContains(['type' => 'detail', 'collection' => 'clientContracts', 'timeline' => false], $pages['contracts']['blocks'], 'the opened contract shows its terms as the detail block');
 		$this->assertContains(['type' => 'action', 'action' => 'createComplaint'], $pages['organisationComplaints']['blocks']);
 		$this->assertContains(['type' => 'collection', 'collection' => 'clientComplaints'], $pages['organisationComplaints']['blocks']);
 	}//end testAResidentWithoutAnOrganisationFilesAndReadsTheirOwn()
@@ -1540,7 +1546,10 @@ final class PortalContributionProviderTest extends TestCase {
 		$reply = array_values(array_filter($manifest['actions'], static fn (array $a): bool => $a['id'] === PortalTicketReply::ID))[0];
 		$this->assertSame('create', $reply['type']);
 		$this->assertSame('parentTicket', $reply['recordField']);
-		$this->assertSame(['parentTicket', 'description'], $reply['fields']);
+		$this->assertSame(['parentTicket', 'description', 'attachmentIds'], $reply['fields']);
+		$this->assertSame(['parentTicket', 'description'], $reply['requiredFields'], 'The file is optional');
+		$this->assertSame('file', $reply['fieldConfigs']['attachmentIds']['type']);
+		$this->assertArrayNotHasKey('required', $reply['fieldConfigs']['attachmentIds']);
 		$this->assertSame(['client', 'clientId'], [$reply['scopeField'], $reply['scopeClaim']]);
 		$this->assertSame('interaction', $reply['defaults']['ticketType']);
 		$this->assertSame('portal', $reply['defaults']['channel']);

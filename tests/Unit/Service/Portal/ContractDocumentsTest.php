@@ -199,6 +199,7 @@ class ContractDocumentsTest extends TestCase {
 		$this->assertSame(
 			[
 				['type' => 'collection', 'collection' => 'clientContracts'],
+				['type' => 'detail', 'collection' => 'clientContracts', 'timeline' => false],
 				[
 					'type' => 'documents',
 					'collection' => 'clientContracts',

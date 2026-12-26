@@ -142,6 +142,7 @@ class KccWerkplekServiceCoverageTest extends TestCase {
 			logger: $ticketLogger,
 			objectService: $this->objectService,
 			mcp: new McpAnswer(logger: $ticketLogger),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		return new KccWerkplekService(

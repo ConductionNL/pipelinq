@@ -27,6 +27,21 @@ parameters:
         - tests/Stubs
 
     ignoreErrors:
+        # Traits read these properties: InjectedObjectService::getObjectService() reads
+        # $objectService, FindAllAsArrays reads $logger, FirstAdminUser reads $groupManager,
+        # TicketTransitions reads $transitions and BerichtenboxFiveDayFallback reads
+        # $holidayCalendar. A diff-scoped run analyses the changed classes but not the trait's
+        # own file, so PHPStan cannot see that read and reports the property as only written.
+        # A full run sees the read, so there the entry matches nothing and must not be
+        # reported as unmatched.
+        - identifier: property.onlyWritten
+          message: '#^Property OCA\\Pipelinq\\.+::\$(objectService|logger|groupManager|transitions|holidayCalendar) is never read, only written\.$#'
+          reportUnmatched: false
+        # BookingMinutes reads BookingFiguresService::NOT_TAKING_PLACE and ::WEEK_DAYS; the same
+        # trait-blind diff-scoped run reports them as unused.
+        - identifier: classConstant.unused
+          message: '#^Constant OCA\\Pipelinq\\Service\\BookingFiguresService::(NOT_TAKING_PLACE|WEEK_DAYS) is unused\.$#'
+          reportUnmatched: false
         # ObjectService is not on the analysis path, so PHPStan cannot verify its named
         # parameters. These three are real — they are how OpenRegister sanctions a
         # system-context (CLI / repair-step) read+write, where there is no session and

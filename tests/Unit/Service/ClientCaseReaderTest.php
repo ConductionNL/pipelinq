@@ -19,11 +19,13 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * @covers \OCA\Pipelinq\Service\ClientCaseReader
  * @uses   \OCA\Pipelinq\Service\RegisterSchema
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ClientCaseReaderTest extends TestCase {
 
@@ -101,7 +103,7 @@ class ClientCaseReaderTest extends TestCase {
 			 * @param object|null $fakeLeaf Dossiq's leaf, or null without dossiq.
 			 */
 			public function __construct(IAppConfig $config, ContainerInterface $container, LoggerInterface $logger, private ?object $fakeLeaf) {
-				parent::__construct($config, $container, $logger);
+				parent::__construct($config, $container, $logger, new RegisterResolverService($config));
 			}
 
 			/**

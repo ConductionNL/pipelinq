@@ -1205,7 +1205,8 @@
                 "recordField": "parentTicket",
                 "fields": [
                     "parentTicket",
-                    "description"
+                    "description",
+                    "attachmentIds"
                 ],
                 "requiredFields": [
                     "parentTicket",
@@ -1220,6 +1221,13 @@
                         "label": "Je antwoord",
                         "required": true,
                         "size": "full"
+                    },
+                    "attachmentIds": {
+                        "label": "Bijlage",
+                        "help": "Een schermafbeelding of document helpt ons het snelst. Niet verplicht.",
+                        "type": "file",
+                        "multiple": false,
+                        "maxSizeMb": 20
                     }
                 },
                 "submitLabel": "Verstuur antwoord",
@@ -1738,6 +1746,13 @@
             },
             {
                 "id": "contracts",
+                "record": {
+                    "collection": "clientContracts",
+                    "titleFields": [
+                        "title"
+                    ],
+                    "heading": "record"
+                },
                 "label": "Contracten",
                 "group": "Namens je organisatie",
                 "icon": "FileDocument",
@@ -1745,6 +1760,11 @@
                     {
                         "type": "collection",
                         "collection": "clientContracts"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "clientContracts",
+                        "timeline": false
                     },
                     {
                         "type": "documents",
