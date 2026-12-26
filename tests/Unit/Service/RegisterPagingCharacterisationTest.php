@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SearchConsole\SearchQueryReportService;
 use OCA\Pipelinq\Service\ShillinqInvoiceReader;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -220,6 +221,6 @@ class RegisterPagingCharacterisationTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 
-		return new SearchQueryReportService($container, $appConfig, $time, $this->logger());
+		return new SearchQueryReportService($container, $appConfig, $time, $this->logger(), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end searchReport()
 }//end class

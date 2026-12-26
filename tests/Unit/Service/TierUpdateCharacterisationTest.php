@@ -25,6 +25,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TierService;
 use OCP\EventDispatcher\GenericEvent;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -198,6 +199,6 @@ class TierUpdateCharacterisationTest extends TestCase {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturn($rules);
 
-		return new TierService($config, $accounts, $events, $logger, $objects);
+		return new TierService($config, $accounts, $events, $logger, $objects, registerResolver: new RegisterResolverService(appConfig: $config));
 	}//end service()
 }//end class

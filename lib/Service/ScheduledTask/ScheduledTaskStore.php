@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Service\ScheduledTask;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -48,12 +49,14 @@ class ScheduledTaskStore {
 	 * @param ObjectServiceInterface $objectService   OpenRegister's published object service.
 	 * @param LanguageService        $languageService Resolves the caller's language.
 	 * @param LoggerInterface        $logger          Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly LanguageService $languageService,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -73,7 +76,7 @@ class ScheduledTaskStore {
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
 	public function location(): array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'task_schema', '');
 		if ($registerId === '' || $schemaId === '') {
 			$this->logger->warning(

@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Sla;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaSweepSourceInterface;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
@@ -72,6 +73,7 @@ class SlaSweepSource implements SlaSweepSourceInterface {
 	 * @param IAppConfig         $appConfig     App config.
 	 * @param ContainerInterface $container     DI container (OR ObjectService).
 	 * @param LoggerInterface    $logger        PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @return void
 	 */
@@ -80,6 +82,7 @@ class SlaSweepSource implements SlaSweepSourceInterface {
 		private IAppConfig $appConfig,
 		private ContainerInterface $container,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -91,7 +94,7 @@ class SlaSweepSource implements SlaSweepSourceInterface {
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
 	public function register(): string {
-		return $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		return $this->registerResolver->resolve();
 	}//end register()
 
 	/**

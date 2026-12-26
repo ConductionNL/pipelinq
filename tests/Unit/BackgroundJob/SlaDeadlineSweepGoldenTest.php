@@ -26,6 +26,7 @@ use ArrayIterator;
 use DateTimeInterface;
 use OCA\Pipelinq\BackgroundJob\SlaDeadlineSweepJob;
 use OCA\Pipelinq\Service\ComplaintSlaService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Sla\SlaEntitySweeper;
 use OCA\Pipelinq\Service\Sla\SlaSweepSource;
 use OCA\Pipelinq\Service\SlaEngineService;
@@ -53,6 +54,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Pipelinq\Service\Sla\SlaSweepSurface
  * @covers \OCA\Pipelinq\Service\Sla\SlaSweptObject
  * @covers \OCA\Pipelinq\Service\Sla\MergesBreachEvents
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class SlaDeadlineSweepGoldenTest extends TestCase {
 
@@ -510,7 +512,7 @@ class SlaDeadlineSweepGoldenTest extends TestCase {
 	private function makeJob(array $c): SlaDeadlineSweepJob {
 		return new SlaDeadlineSweepJob(
 			time: $c['time'],
-			source: new SlaSweepSource(ticketService: $c['ticketService'], appConfig: $c['appConfig'], container: $c['container'], logger: $c['logger']),
+			source: new SlaSweepSource(ticketService: $c['ticketService'], appConfig: $c['appConfig'], container: $c['container'], logger: $c['logger'], registerResolver: new RegisterResolverService(appConfig: $c['appConfig'])),
 			sweeper: new SlaEntitySweeper(engine: $c['engine'], complaintSla: $c['complaintSla'], logger: $c['logger']),
 			logger: $c['logger'],
 		);

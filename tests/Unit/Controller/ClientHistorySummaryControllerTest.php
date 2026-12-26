@@ -23,6 +23,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\Pipelinq\Controller\ClientHistorySummaryController;
 use OCA\Pipelinq\Service\ClientHistorySummaryService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IRequest;
@@ -40,6 +41,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  *
  * @covers \OCA\Pipelinq\Controller\ClientHistorySummaryController
  * @uses \OCA\Pipelinq\Service\RegisterSchema
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-2.2
  */
@@ -105,7 +107,7 @@ class ClientHistorySummaryControllerTest extends TestCase {
 
 		$this->summary = $this->createMock(ClientHistorySummaryService::class);
 
-		return new ClientHistorySummaryController($request, $this->summary, $objects, $session, $appConfig, $this->createMock(LoggerInterface::class));
+		return new ClientHistorySummaryController($request, $this->summary, $objects, $session, $appConfig, $this->createMock(LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end controller()
 
 	/**
