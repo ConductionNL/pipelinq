@@ -842,3 +842,5 @@ A request's conversation SHALL name the sender of the handler's answers by the f
 - **GIVEN** a request with `handlerName` "Jules" whose latest assignment is "Noor de Vries"
 - **WHEN** the organisation reads the conversation
 - **THEN** the handler's answer is sent by "Jules"
+
+
