@@ -187,23 +187,51 @@ class CallbackOverdueJob extends TimedJob {
 	 * @param DateTimeImmutable    $now  The moment of this run.
 	 *
 	 * @return bool True when it is.
+	 *
+	 * @spec openspec/specs/callback-management/spec.md#requirement-callback-overdue-check-job
 	 */
 	private function isOverdueCallback(array $task, DateTimeImmutable $now): bool {
+		return $this->isOpenCallback(task: $task) === true && $this->deadlinePassed(task: $task, now: $now) === true;
+	}//end isOverdueCallback()
+
+	/**
+	 * Whether a task is a callback request with an id and an open status.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 *
+	 * @return bool True when it is.
+	 *
+	 * @spec openspec/specs/callback-management/spec.md#requirement-callback-overdue-check-job
+	 */
+	private function isOpenCallback(array $task): bool {
 		if (($task['type'] ?? '') !== 'callbackRequest' || $this->taskId(task: $task) === '') {
 			return false;
 		}
 
-		if (in_array($task['status'] ?? '', self::OPEN_STATUSES, true) === false) {
+		return in_array($task['status'] ?? '', self::OPEN_STATUSES, true);
+	}//end isOpenCallback()
+
+	/**
+	 * Whether a task's deadline is set and lies before this run.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 * @param DateTimeImmutable    $now  The moment of this run.
+	 *
+	 * @return bool True when it does.
+	 *
+	 * @spec openspec/specs/callback-management/spec.md#requirement-callback-overdue-check-job
+	 */
+	private function deadlinePassed(array $task, DateTimeImmutable $now): bool {
+		$raw = (string)($task['deadline'] ?? '');
+		if ($raw === '') {
 			return false;
 		}
 
 		try {
-			$deadline = new DateTimeImmutable((string)($task['deadline'] ?? ''));
+			return new DateTimeImmutable($raw) < $now;
 		} catch (\Exception $e) {
 			return false;
 		}
-
-		return (string)($task['deadline'] ?? '') !== '' && $deadline < $now;
 	}//end isOverdueCallback()
 
 	/**
@@ -228,6 +256,23 @@ class CallbackOverdueJob extends TimedJob {
 			return 0;
 		}
 
+		$this->notify(recipients: $recipients, task: $task, taskId: $taskId);
+		$this->markNotified(taskId: $taskId);
+		return 1;
+	}//end remind()
+
+	/**
+	 * Send the overdue reminder for one callback to each recipient.
+	 *
+	 * @param string[]             $recipients The user ids.
+	 * @param array<string, mixed> $task       The overdue callback.
+	 * @param string               $taskId     The callback's id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/callback-management/spec.md#requirement-callback-overdue-check-job
+	 */
+	private function notify(array $recipients, array $task, string $taskId): void {
 		$parameters = [
 			'title' => (string)($task['subject'] ?? $task['title'] ?? ''),
 			'deadline' => (string)($task['deadline'] ?? ''),
@@ -241,10 +286,7 @@ class CallbackOverdueJob extends TimedJob {
 				objectId: $taskId
 			);
 		}
-
-		$this->markNotified(taskId: $taskId);
-		return 1;
-	}//end remind()
+	}//end notify()
 
 	/**
 	 * Who is reminded: the assigned user, else every member of the assigned group.
@@ -252,6 +294,8 @@ class CallbackOverdueJob extends TimedJob {
 	 * @param array<string, mixed> $task The callback.
 	 *
 	 * @return string[] The user ids.
+	 *
+	 * @spec openspec/specs/callback-management/spec.md#requirement-callback-overdue-check-job
 	 */
 	private function recipients(array $task): array {
 		$userId = trim((string)($task['assigneeUserId'] ?? ''));
@@ -259,8 +303,20 @@ class CallbackOverdueJob extends TimedJob {
 			return [$userId];
 		}
 
-		$groupId = trim((string)($task['assigneeGroupId'] ?? ''));
-		$group   = null;
+		return $this->groupMembers(groupId: trim((string)($task['assigneeGroupId'] ?? '')));
+	}//end recipients()
+
+	/**
+	 * The user ids of a group's members, or none for an empty or unknown group.
+	 *
+	 * @param string $groupId The group id.
+	 *
+	 * @return string[] The user ids.
+	 *
+	 * @spec openspec/specs/callback-management/spec.md#requirement-callback-overdue-check-job
+	 */
+	private function groupMembers(string $groupId): array {
+		$group = null;
 		if ($groupId !== '') {
 			$group = $this->groupManager->get($groupId);
 		}
@@ -275,7 +331,7 @@ class CallbackOverdueJob extends TimedJob {
 		}
 
 		return $members;
-	}//end recipients()
+	}//end groupMembers()
 
 	/**
 	 * A task's id: its top-level id, else its @self id.
