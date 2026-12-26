@@ -154,7 +154,12 @@ class TierDowngradeJob extends TimedJob {
 	 */
 	private function getActiveProgrammes(): array {
 		$result = [];
-		foreach ((new ActiveLoyaltyProgrammes(appConfig: $this->appConfig, container: $this->container, registerResolver: $this->registerResolver))->rows() as $row) {
+		$programmes = new ActiveLoyaltyProgrammes(
+			appConfig: $this->appConfig,
+			container: $this->container,
+			registerResolver: $this->registerResolver
+		);
+		foreach ($programmes->rows() as $row) {
 			$arr = $this->serialisedPayload(value: $row);
 			if ($arr !== null) {
 				$result[] = $arr;

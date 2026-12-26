@@ -267,7 +267,12 @@ class PointsExpiryBatchJob extends TimedJob {
 	 */
 	private function getActiveProgrammes(): array {
 		$result = [];
-		foreach ((new ActiveLoyaltyProgrammes(appConfig: $this->appConfig, container: $this->container, registerResolver: $this->registerResolver))->rows() as $row) {
+		$programmes = new ActiveLoyaltyProgrammes(
+			appConfig: $this->appConfig,
+			container: $this->container,
+			registerResolver: $this->registerResolver
+		);
+		foreach ($programmes->rows() as $row) {
 			$result[] = $this->toArray(value: $row);
 		}
 
