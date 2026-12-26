@@ -16,6 +16,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Cti;
 use OCA\Pipelinq\Service\Cti\AgentPresenceReader;
 use OCA\Pipelinq\Service\Cti\DialLineReader;
 use OCA\Pipelinq\Service\CtiService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Service\Calls\FakeObjectStore;
 use OCA\Pipelinq\Tests\Unit\Support\FakeBackgroundAccount;
 use OCP\IAppConfig;
@@ -106,7 +107,7 @@ class DialLineReaderTest extends TestCase {
 
 		return new DialLineReader(
 			ctiService: $cti,
-			presence: new AgentPresenceReader(appConfig: $appConfig, container: $container, account: $this->world->account, logger: new NullLogger(), appManager: $this->installedApps()),
+			presence: new AgentPresenceReader(appConfig: $appConfig, registerResolver: new RegisterResolverService(appConfig: $appConfig), container: $container, account: $this->world->account, logger: new NullLogger(), appManager: $this->installedApps()),
 		);
 	}//end reader()
 

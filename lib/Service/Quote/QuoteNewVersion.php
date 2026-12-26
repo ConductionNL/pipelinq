@@ -29,6 +29,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\StoredObjectData;
 use OCP\IAppConfig;
 use RuntimeException;
@@ -75,10 +76,12 @@ class QuoteNewVersion {
 	 *
 	 * @param ObjectServiceInterface $objects   OpenRegister's object service.
 	 * @param IAppConfig             $appConfig App config, source of the register and schema ids.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objects,
 		private readonly IAppConfig $appConfig,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -181,7 +184,7 @@ class QuoteNewVersion {
 	 */
 	private function registerConfig(): array {
 		$config = [
-			'register' => $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
+			'register' => $this->registerResolver->resolve(),
 			'quote'    => $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', ''),
 			'line'     => $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuoteLine_schema', ''),
 		];

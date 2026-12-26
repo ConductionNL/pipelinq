@@ -17,6 +17,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\StoredObjectData;
 use OCA\Pipelinq\Util\StoredReference;
 use OCP\IAppConfig;
@@ -55,6 +56,7 @@ class QuoteExpiry {
 	 * @param IAppConfig                   $appConfig     The pipelinq configuration.
 	 * @param NotificationServiceInterface $notifications The notifier.
 	 * @param LoggerInterface              $logger        The log.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param TransitionEngine|null        $lifecycle     The lifecycle engine.
 	 */
 	public function __construct(
@@ -62,6 +64,7 @@ class QuoteExpiry {
 		private readonly IAppConfig $appConfig,
 		private readonly NotificationServiceInterface $notifications,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 		private readonly ?TransitionEngine $lifecycle=null,
 	) {
 	}//end __construct()
@@ -135,7 +138,7 @@ class QuoteExpiry {
 	 */
 	public function run(?DateTimeImmutable $today=null): array
 	{
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
 		$result   = ['expired' => 0, 'warned' => 0];
 		if ($register === '' || $schema === '') {

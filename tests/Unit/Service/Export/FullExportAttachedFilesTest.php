@@ -27,6 +27,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCA\Pipelinq\Service\Export\FullExportService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
@@ -173,6 +174,7 @@ class FullExportAttachedFilesTest extends TestCase {
 			formatter: new ExportDataService(container: $this->createMock(ContainerInterface::class), appConfig: $appConfig, objectService: $objects),
 			objectService: $objects,
 			appConfig: $appConfig,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			rootFolder: $this->createMock(IRootFolder::class),
 			timeFactory: $time,
 			container: $container,

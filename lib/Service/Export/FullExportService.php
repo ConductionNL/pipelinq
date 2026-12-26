@@ -40,6 +40,7 @@ namespace OCA\Pipelinq\Service\Export;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\FullExportServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -94,6 +95,7 @@ class FullExportService implements FullExportServiceInterface {
 	 * @param IAppConfig              $appConfig     The configured register and schema ids.
 	 * @param IRootFolder             $rootFolder    Nextcloud Files, where the archive is stored.
 	 * @param ITimeFactory            $timeFactory   The export time.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param ContainerInterface|null $container     The DI container, for OpenRegister's object file reader.
 	 *
 	 * @spec openspec/changes/data-portability-full-export/specs/data-portability/spec.md#REQ-DPE-002
@@ -105,6 +107,7 @@ class FullExportService implements FullExportServiceInterface {
 		private readonly IAppConfig $appConfig,
 		private readonly IRootFolder $rootFolder,
 		private readonly ITimeFactory $timeFactory,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 		private readonly ?ContainerInterface $container=null,
 	) {
 	}//end __construct()
@@ -294,7 +297,7 @@ class FullExportService implements FullExportServiceInterface {
 	 * @throws RuntimeException When a page cannot be read.
 	 */
 	private function rowsOf(string $slug): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, $slug . '_schema', '');
 		if ($register === '' || $schema === '') {
 			return null;

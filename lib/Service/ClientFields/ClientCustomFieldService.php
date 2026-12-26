@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Service\ClientFields;
 use OCA\Pipelinq\BackgroundJob\ClientCustomFieldPurgeJob;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ClientCustomFieldServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -99,6 +100,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 * @param ContainerInterface $container Resolves OpenRegister's services.
 	 * @param IJobList           $jobList   Queues the clearing of a deleted field.
 	 * @param LoggerInterface    $logger    The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
@@ -107,6 +109,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 		private readonly ContainerInterface $container,
 		private readonly IJobList $jobList,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		$this->rules  = new ClientCustomFields();
 		$this->values = new ClientFieldValues(logger: $logger);
@@ -314,7 +317,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 * @throws ClientCustomFieldException With 503 when Pipelinq is not configured or OpenRegister is missing.
 	 */
 	private function clientSchema(): object {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($register === '' || $schema === '') {
 			throw new ClientCustomFieldException(message: 'The client schema is not configured yet.', httpStatus: 503);

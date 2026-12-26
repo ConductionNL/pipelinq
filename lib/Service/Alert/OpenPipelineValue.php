@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Alert;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 
@@ -56,10 +57,12 @@ class OpenPipelineValue {
 	 *
 	 * @param ContainerInterface $container The DI container (for OR ObjectService).
 	 * @param IAppConfig         $appConfig The app config.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly IAppConfig $appConfig,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -73,7 +76,7 @@ class OpenPipelineValue {
 	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-alerting-threshold-configuration
 	 */
 	public function total(): float {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		if ($register === '' || $schema === '') {
 			return 0.0;

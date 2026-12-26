@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Alert;
 
 use OCA\Pipelinq\Service\Alert\OpenPipelineValue;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -64,7 +65,7 @@ class OpenPipelineValueTest extends TestCase {
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 
-		return new OpenPipelineValue(container: $container, appConfig: $appConfig);
+		return new OpenPipelineValue(container: $container, appConfig: $appConfig, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end reader()
 
 	/**

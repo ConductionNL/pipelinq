@@ -19,6 +19,7 @@ use OCA\Pipelinq\Listener\PosLinePricingListener;
 use OCA\Pipelinq\Service\PosCart\PosCartObjects;
 use OCA\Pipelinq\Service\PosCart\PosLinePricer;
 use OCA\Pipelinq\Service\PosTransactionService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Service\PosCart\PosSaleStore;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -71,7 +72,7 @@ class PosLinePricingListenerTest extends TestCase {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturn(PosSaleStore::makeEntity(object: ['priceMode' => $priceMode], schema: 'tx'));
 		$pos = (new \ReflectionClass(PosTransactionService::class))->newInstanceWithoutConstructor();
-		$pricer = new PosLinePricer(pos: $pos, objects: new PosCartObjects(objects: $objects, appConfig: $appConfig));
+		$pricer = new PosLinePricer(pos: $pos, objects: new PosCartObjects(objects: $objects, appConfig: $appConfig, registerResolver: new RegisterResolverService(appConfig: $appConfig)));
 		$this->container = new ServiceMapContainer(services: [PosLinePricer::class => $pricer]);
 		return new PosLinePricingListener(objects: $pricer->objects, container: $this->container);
 	}//end listener()
