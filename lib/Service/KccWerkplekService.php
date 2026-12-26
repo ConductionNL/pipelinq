@@ -211,25 +211,34 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 			return [];
 		}
 
+		$results = $this->readSafe(
+			filters: array_merge(['register' => $register, 'schema' => $schema], $filters),
+			log: ['schemaKey' => $schemaKey, 'failure' => $failure]
+		);
+
+		return array_values(array_map(fn ($result) => $this->toArray(object: $result), $results));
+	}//end findSafe()
+
+	/**
+	 * Run one OpenRegister findAll, logging $failure and answering [] when it throws.
+	 *
+	 * @param array<string, mixed>                    $filters The complete filter set.
+	 * @param array{schemaKey: string, failure: string} $log     The app config key, for the log context, and the
+	 *                                                         warning logged when the read fails.
+	 *
+	 * @return array<int, mixed> The raw results.
+	 */
+	private function readSafe(array $filters, array $log): array {
 		try {
-			$results = $this->getObjectService()->findAll(
-				config: ['filters' => array_merge(['register' => $register, 'schema' => $schema], $filters)]
-			);
+			return $this->getObjectService()->findAll(config: ['filters' => $filters]);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
-				message: $failure,
-				context: ['schemaKey' => $schemaKey, 'error' => $e->getMessage()]
+				message: $log['failure'],
+				context: ['schemaKey' => $log['schemaKey'], 'error' => $e->getMessage()]
 			);
 			return [];
 		}
-
-		$out = [];
-		foreach ($results as $result) {
-			$out[] = $this->toArray(object: $result);
-		}
-
-		return $out;
-	}//end findSafe()
+	}//end readSafe()
 
 	/**
 	 * Find tickets of one subtype matching the given equality / IN filters.
@@ -298,27 +307,10 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 			filters: ['assigneeUserId' => $userId, 'status' => self::OPEN_TASK_STATUSES]
 		);
 
-		$allAgents = $this->findAllSafe(schemaKey: 'agentProfile_schema');
-
-		// Resolve the agent profile for this user (fallback: sensible defaults).
-		$agentProfile = [
-			'userId' => $userId,
-			'isAvailable' => false,
-			'maxConcurrent' => 0,
-			'skills' => [],
-		];
-		foreach ($allAgents as $candidate) {
-			if ((string)($candidate['userId'] ?? '') === $userId) {
-				$agentProfile = [
-					'id' => (string)($candidate['id'] ?? ($candidate['@self']['id'] ?? '')),
-					'userId' => $userId,
-					'isAvailable' => (bool)($candidate['isAvailable'] ?? false),
-					'maxConcurrent' => (int)($candidate['maxConcurrent'] ?? 0),
-					'skills' => (array)($candidate['skills'] ?? []),
-				];
-				break;
-			}
-		}
+		$agentProfile = $this->agentProfileFor(
+			userId: $userId,
+			candidates: $this->findAllSafe(schemaKey: 'agentProfile_schema')
+		);
 
 		return [
 			'agentProfile' => $agentProfile,
@@ -326,6 +318,47 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 			'openTasks' => $openTasks,
 		];
 	}//end getWorkspaceState()
+
+	/**
+	 * The agent profile of one user out of all profiles; sensible defaults when none exists.
+	 *
+	 * @param string                           $userId     Nextcloud user UID of the agent.
+	 * @param array<int, array<string, mixed>> $candidates All agent profile objects.
+	 *
+	 * @return array<string, mixed> The profile.
+	 */
+	private function agentProfileFor(string $userId, array $candidates): array {
+		foreach ($candidates as $candidate) {
+			if ((string)($candidate['userId'] ?? '') === $userId) {
+				return self::profileOf(candidate: $candidate, userId: $userId);
+			}
+		}
+
+		return [
+			'userId' => $userId,
+			'isAvailable' => false,
+			'maxConcurrent' => 0,
+			'skills' => [],
+		];
+	}//end agentProfileFor()
+
+	/**
+	 * One stored agent profile, as the workspace reads it.
+	 *
+	 * @param array<string, mixed> $candidate The agent profile object.
+	 * @param string               $userId    Nextcloud user UID of the agent.
+	 *
+	 * @return array<string, mixed> The profile.
+	 */
+	private static function profileOf(array $candidate, string $userId): array {
+		return [
+			'id' => (string)($candidate['id'] ?? ($candidate['@self']['id'] ?? '')),
+			'userId' => $userId,
+			'isAvailable' => (bool)($candidate['isAvailable'] ?? false),
+			'maxConcurrent' => (int)($candidate['maxConcurrent'] ?? 0),
+			'skills' => (array)($candidate['skills'] ?? []),
+		];
+	}//end profileOf()
 
 	/**
 	 * Set the availability flag on the calling agent's profile.

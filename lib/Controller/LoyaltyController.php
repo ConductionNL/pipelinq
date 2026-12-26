@@ -416,10 +416,7 @@ class LoyaltyController extends Controller {
 
 		$initialBalance = (float)$this->request->getParam('initialBalance', 0);
 		if ($initialBalance <= 0) {
-			return new JSONResponse(
-				['error' => $this->l10n->t('initialBalance must be a positive amount')],
-				Http::STATUS_BAD_REQUEST
-			);
+			return $this->badRequest(message: $this->l10n->t('initialBalance must be a positive amount'));
 		}
 
 		$programmeId = $this->nonEmptyStringParam(key: 'programmeId');
@@ -436,6 +433,17 @@ class LoyaltyController extends Controller {
 			)
 		);
 	}//end issueGiftCard()
+
+	/**
+	 * A 400 answer carrying one message.
+	 *
+	 * @param string $message The translated reason.
+	 *
+	 * @return JSONResponse The 400.
+	 */
+	private function badRequest(string $message): JSONResponse {
+		return new JSONResponse(['error' => $message], Http::STATUS_BAD_REQUEST);
+	}//end badRequest()
 
 	/**
 	 * Activate a loyalty programme (admin-only — relies on NC SecurityMiddleware default).

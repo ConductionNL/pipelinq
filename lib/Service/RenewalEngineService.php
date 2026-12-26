@@ -379,29 +379,10 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 			return;
 		}
 
-		$autoRenew = (bool)($contract['autoRenew'] ?? false);
-		$title = sprintf(
-			'Renewal decision due for contract %s',
-			(string)($contract['contractNumber'] ?? '')
-		);
-		if ($autoRenew === true) {
-			$title = sprintf(
-				'Contract %s renews automatically unless cancelled by the notice deadline',
-				(string)($contract['contractNumber'] ?? '')
-			);
-		}
-
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 			$objectService->saveObject(
-				[
-					'type' => 'follow_up',
-					'subject' => $title,
-					'status' => 'open',
-					'assigneeUserId' => (string)($contract['ownerId'] ?? ''),
-					'relatedEntityType' => 'contract',
-					'relatedEntityId' => (string)($contract['id'] ?? ($contract['uuid'] ?? '')),
-				],
+				self::noticeEntry(contract: $contract),
 				new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerId, schema: $taskSchema)),
 				_rbac: false,
 				_multitenancy: false
@@ -410,6 +391,40 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 			$this->logger->error('RenewalEngineService: notice My Work entry failed', ['error' => $e->getMessage()]);
 		}//end try
 	}//end createNoticeMyWorkEntry()
+
+	/**
+	 * The follow-up task for a contract's notice deadline.
+	 *
+	 * @param array<string, mixed> $contract The contract.
+	 *
+	 * @return array<string, string> The follow-up object.
+	 */
+	private static function noticeEntry(array $contract): array {
+		return [
+			'type' => 'follow_up',
+			'subject' => self::noticeTitle(contract: $contract),
+			'status' => 'open',
+			'assigneeUserId' => (string)($contract['ownerId'] ?? ''),
+			'relatedEntityType' => 'contract',
+			'relatedEntityId' => (string)($contract['id'] ?? ($contract['uuid'] ?? '')),
+		];
+	}//end noticeEntry()
+
+	/**
+	 * The subject of the notice-deadline follow-up: a decision is due, or the contract renews unless cancelled.
+	 *
+	 * @param array<string, mixed> $contract The contract.
+	 *
+	 * @return string The subject.
+	 */
+	private static function noticeTitle(array $contract): string {
+		$number = (string)($contract['contractNumber'] ?? '');
+		if ((bool)($contract['autoRenew'] ?? false) === true) {
+			return sprintf('Contract %s renews automatically unless cancelled by the notice deadline', $number);
+		}
+
+		return sprintf('Renewal decision due for contract %s', $number);
+	}//end noticeTitle()
 
 	/**
 	 * Subtract a number of days from an ISO date, returning '' on parse failure.

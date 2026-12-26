@@ -111,6 +111,22 @@ class ConnectedMailContactmomentTest extends TestCase {
 	}//end testAnUnreadMailTakesTheTicketTitleAndNow()
 
 	/**
+	 * A mail without a subject on a ticket without a title is called 'E-mail'.
+	 *
+	 * @return void
+	 */
+	public function testAMailWithoutAnyTitleIsCalledEmail(): void {
+		$saved = [];
+		$this->service(existing: [], saved: $saved)->record(
+			ticket: ['id' => 't-1', 'data' => ['ticketType' => 'complaint']],
+			link: '7/193654',
+			mail: ['subject' => '  ']
+		);
+
+		$this->assertSame('E-mail', $saved[0]['title']);
+	}//end testAMailWithoutAnyTitleIsCalledEmail()
+
+	/**
 	 * The same mail connected twice, a lead, a contactmoment and a ticket without id record nothing.
 	 *
 	 * @return void

@@ -114,31 +114,41 @@ class SemanticHandoffController extends Controller {
 			return new JSONResponse(['status' => 'not-found'], Http::STATUS_NOT_FOUND);
 		}
 
+		return new JSONResponse($this->availability(request: $request));
+	}//end requestAvailability()
+
+	/**
+	 * Whether a request can become a case, and where the case types and the portal name come from.
+	 *
+	 * @param array<string, mixed> $request The request ticket.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function availability(array $request): array {
 		$available = $this->handoffService->hasImplementer(kindUri: SemanticHandover::KIND_CASE);
 		$status = (string)($request['status'] ?? '');
 
-		return new JSONResponse(
-			[
-				'available' => $available,
-				'status' => $status,
-				'canConvert' => ($available === true && $status === 'in_progress'),
-				'caseReference' => (string)($request['caseReference'] ?? ''),
-				'caseTypeSource' => [
-					'register' => $this->appConfig->getValueString(
-						app: AppIdentity::APP_ID,
-						key: 'handoff_case_type_register',
-						default: 'dossiq'
-					),
-					'schema' => $this->appConfig->getValueString(
-						app: AppIdentity::APP_ID,
-						key: 'handoff_case_type_schema',
-						default: 'caseType'
-					),
-				],
-				'portalName' => $this->appConfig->getValueString(app: AppIdentity::APP_ID, key: 'portal_name', default: ''),
-			]
-		);
-	}//end requestAvailability()
+		return [
+			'available' => $available,
+			'status' => $status,
+			'canConvert' => ($available === true && $status === 'in_progress'),
+			'caseReference' => (string)($request['caseReference'] ?? ''),
+			'caseTypeSource' => $this->caseTypeSource(),
+			'portalName' => $this->appConfig->getValueString(app: AppIdentity::APP_ID, key: 'portal_name', default: ''),
+		];
+	}//end availability()
+
+	/**
+	 * The register and schema the case types are read from.
+	 *
+	 * @return array{register: string, schema: string}
+	 */
+	private function caseTypeSource(): array {
+		return [
+			'register' => $this->appConfig->getValueString(app: AppIdentity::APP_ID, key: 'handoff_case_type_register', default: 'dossiq'),
+			'schema' => $this->appConfig->getValueString(app: AppIdentity::APP_ID, key: 'handoff_case_type_schema', default: 'caseType'),
+		];
+	}//end caseTypeSource()
 
 	/**
 	 * Convert an in-progress request ticket into a case via OR's handoff engine.

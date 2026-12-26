@@ -933,32 +933,14 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	private function ingestInbound(array $providerRow, string $providerId, array $extracted, string $from): array {
 		$body = (string)$extracted['body'];
 		$contactId = $this->findContactByPhone(phone: $from);
-
-		// An unknown number has no conversation to join: every unknown number
-		// would share the one keyed on an empty contact.
-		$conversationId = '';
-		if ($contactId !== '') {
-			$conversationId = $this->findOrOpenConversation(
-				identity: ['contactId' => $contactId, 'providerId' => $providerId, 'channel' => 'whatsapp'],
-				scope: self::LOOKUP_SCOPE,
-			);
-		}
-
+		$conversationId = $this->openInboundConversation(contactId: $contactId, providerId: $providerId);
 		$windowExpiresAt = gmdate('Y-m-d\TH:i:s\Z', (time() + self::SESSION_WINDOW_SECONDS));
 
 		$persisted = $this->persistMessage(
-			payload: [
-				'contactId' => $contactId,
-				'conversationId' => $conversationId,
-				'channel' => 'whatsapp',
-				'direction' => 'inbound',
-				'body' => $body,
-				'providerId' => $providerId,
-				'deliveryStatus' => 'delivered',
-				'sentAt' => $this->nowIso(),
-				'windowExpiresAt' => $windowExpiresAt,
-				'metadata' => ['raw' => $extracted],
-			],
+			payload: $this->inboundPayload(
+				ids: ['contactId' => $contactId, 'conversationId' => $conversationId, 'providerId' => $providerId],
+				message: ['extracted' => $extracted, 'windowExpiresAt' => $windowExpiresAt],
+			),
 		);
 
 		$this->touchConversationWindow(conversationId: $conversationId, windowExpiresAt: $windowExpiresAt);
@@ -974,6 +956,52 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 			inbound: new WhatsAppInbound(contactId: $contactId, from: $from, body: $body, providerRow: $providerRow),
 		);
 	}//end ingestInbound()
+
+	/**
+	 * The message object stored for an inbound WhatsApp message.
+	 *
+	 * @param array<string, string> $ids     contactId, conversationId and providerId.
+	 * @param array<string, mixed>  $message `extracted` (the Meta message: its `body` is the text, the whole of it is
+	 *                                       kept as raw metadata) and `windowExpiresAt` (end of the 24-hour session
+	 *                                       window, ISO 8601).
+	 *
+	 * @return array<string, mixed> Message payload.
+	 */
+	private function inboundPayload(array $ids, array $message): array {
+		return [
+			'contactId' => $ids['contactId'],
+			'conversationId' => $ids['conversationId'],
+			'channel' => 'whatsapp',
+			'direction' => 'inbound',
+			'body' => (string)$message['extracted']['body'],
+			'providerId' => $ids['providerId'],
+			'deliveryStatus' => 'delivered',
+			'sentAt' => $this->nowIso(),
+			'windowExpiresAt' => $message['windowExpiresAt'],
+			'metadata' => ['raw' => $message['extracted']],
+		];
+	}//end inboundPayload()
+
+	/**
+	 * The conversation an inbound message joins; an unknown number has none.
+	 *
+	 * Every unknown number would otherwise share the one keyed on an empty contact.
+	 *
+	 * @param string $contactId  Contact UUID, empty for an unknown number.
+	 * @param string $providerId channelProvider UUID.
+	 *
+	 * @return string Conversation id, empty when there is no contact.
+	 */
+	private function openInboundConversation(string $contactId, string $providerId): string {
+		if ($contactId === '') {
+			return '';
+		}
+
+		return $this->findOrOpenConversation(
+			identity: ['contactId' => $contactId, 'providerId' => $providerId, 'channel' => 'whatsapp'],
+			scope: self::LOOKUP_SCOPE,
+		);
+	}//end openInboundConversation()
 
 	/**
 	 * Act on a persisted inbound message: a STOP opts the sender out (the

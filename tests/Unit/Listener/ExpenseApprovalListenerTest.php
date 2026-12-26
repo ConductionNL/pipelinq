@@ -453,7 +453,7 @@ class ExpenseApprovalListenerTest extends TestCase {
 		$apService->method('now')->willReturn('2026-05-15T14:35:00Z');
 
 		$notify = $this->createMock(ApSyncNotifier::class);
-		$notify->expects($this->once())->method('notifyFailure');
+		$notify->expects($this->once())->method('notifyFailure')->with('Catering', 'exp-1');
 
 		$expense = [
 			'uuid' => 'exp-1',

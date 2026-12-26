@@ -260,19 +260,7 @@ class ProductVendorProviderService {
 				return null;
 			}
 
-			$results = $this->objectService->findAll(
-				config: [
-					'filters' => [
-						$match->field => $match->value,
-						'register' => $ids[0],
-						'schema' => $ids[1],
-					],
-					'limit' => 1,
-					'offset' => 0,
-				]
-			);
-
-			return self::firstObject(results: $results);
+			return $this->findFirst(ids: $ids, match: $match);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'ProductVendorProviderService: lookup failed',
@@ -281,6 +269,30 @@ class ProductVendorProviderService {
 			return null;
 		}//end try
 	}//end fetchObjectBySchemaAndId()
+
+	/**
+	 * The first object of a register and schema whose field equals the match value.
+	 *
+	 * @param array{0: string, 1: string} $ids   Register id and schema id.
+	 * @param FieldMatch                  $match The property and the value to match.
+	 *
+	 * @return array<string,mixed>|null The first matching object, or null.
+	 */
+	private function findFirst(array $ids, FieldMatch $match): ?array {
+		$results = $this->objectService->findAll(
+			config: [
+				'filters' => [
+					$match->field => $match->value,
+					'register' => $ids[0],
+					'schema' => $ids[1],
+				],
+				'limit' => 1,
+				'offset' => 0,
+			]
+		);
+
+		return self::firstObject(results: $results);
+	}//end findFirst()
 
 	/**
 	 * The register id and the schema id of a schema slug; null (logged) when either is unset.

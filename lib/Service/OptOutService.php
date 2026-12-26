@@ -144,28 +144,16 @@ class OptOutService implements OptOutServiceInterface {
 			return false;
 		}
 
-		try {
-			[$register, $schema] = $this->config();
-			$today = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-			$object = [
+		return $this->saveFlag(
+			object: [
 				'bsnHash' => BsnValidationService::hash($rawBsn),
 				'type' => 'confidentiality-municipality',
 				'source' => 'BRP',
-				'effectiveDate' => $today->format('Y-m-d'),
+				'effectiveDate' => $this->today(),
 				'limited' => ['commerciele-derden', 'kerkgenootschappen', 'derdeportalen'],
-			];
-			$this->getObjectService()->saveObject(
-				object: $object,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
-			);
-			return true;
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'OptOut record from BRP response failed',
-				['error' => $e->getMessage()]
-			);
-			return false;
-		}//end try
+			],
+			failure: 'OptOut record from BRP response failed'
+		);
 	}//end recordFromBrpResponse()
 
 	/**
@@ -185,32 +173,49 @@ class OptOutService implements OptOutServiceInterface {
 		string $actor,
 		?string $note = null,
 	): bool {
+		$object = [
+			'bsnHash' => BsnValidationService::hash($rawBsn),
+			'type' => 'local-contact-opt-out',
+			'source' => 'local',
+			'effectiveDate' => $this->today(),
+			'limited' => ['commerciele-derden'],
+			'localEnteredBy' => $actor,
+			'note' => $note,
+		];
+
+		return $this->saveFlag(object: array_filter($object, static fn ($v) => $v !== null), failure: 'OptOut local record failed');
+	}//end recordLocalOptOut()
+
+	/**
+	 * Save an OptOutVlag; a failure is logged with the given message, never thrown.
+	 *
+	 * @param array<string, mixed> $object  The flag (carries the BSN hash only, never the BSN).
+	 * @param string               $failure The log message on failure.
+	 *
+	 * @return bool True when saved.
+	 */
+	private function saveFlag(array $object, string $failure): bool {
 		try {
 			[$register, $schema] = $this->config();
-			$today = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-			$object = [
-				'bsnHash' => BsnValidationService::hash($rawBsn),
-				'type' => 'local-contact-opt-out',
-				'source' => 'local',
-				'effectiveDate' => $today->format('Y-m-d'),
-				'limited' => ['commerciele-derden'],
-				'localEnteredBy' => $actor,
-				'note' => $note,
-			];
-			$object = array_filter($object, static fn ($v) => $v !== null);
 			$this->getObjectService()->saveObject(
 				object: $object,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
 			);
 			return true;
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'OptOut local record failed',
-				['error' => $e->getMessage()]
-			);
+			$this->logger->error($failure, ['error' => $e->getMessage()]);
 			return false;
 		}//end try
-	}//end recordLocalOptOut()
+	}//end saveFlag()
+
+	/**
+	 * Today in UTC as Y-m-d.
+	 *
+	 * @return string The date.
+	 */
+	private function today(): string {
+		return (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d');
+	}//end today()
 
 	/**
 	 * Returns true when the opt-out is active today (ingangsdatum <= today <= einddatum-or-null).

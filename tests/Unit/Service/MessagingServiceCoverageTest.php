@@ -119,6 +119,9 @@ class MessagingServiceCoverageTest extends TestCase {
 			/** @var array<int, array<string, mixed>> */
 			public array $finds = [];
 
+			/** @var array<int, array<string, mixed>> */
+			public array $queries = [];
+
 			/**
 			 * @param array<string, mixed> $rows       Rows.
 			 * @param bool                 $saveThrows Throw on save.
@@ -163,6 +166,7 @@ class MessagingServiceCoverageTest extends TestCase {
 			 * @return mixed
 			 */
 			public function findAll(array $config = []): mixed {
+				$this->queries[] = $config;
 				if ($this->findAll instanceof \Throwable) {
 					throw $this->findAll;
 				}
@@ -355,4 +359,20 @@ class MessagingServiceCoverageTest extends TestCase {
 		$this->assertSame([], $this->service(services: ['OCA\\OpenRegister\\Service\\ObjectService' => $or])->preflight(contactId: 'c1')['templates']);
 		$this->assertSame([], $this->service()->preflight(contactId: 'c1')['templates']);
 	}//end testPreflightTemplates()
+
+	/**
+	 * preflight asks the store for the approved templates of the pipelinq register only.
+	 *
+	 * @return void
+	 */
+	public function testPreflightAsksForApprovedTemplatesOfTheRegister(): void {
+		$or = $this->objectService(findAll: []);
+		$this->service(services: ['OCA\\OpenRegister\\Service\\ObjectService' => $or])->preflight(contactId: 'c1');
+
+		$this->assertCount(1, $or->queries);
+		$this->assertSame(
+			['status' => 'approved', 'register' => 'pipelinq', 'schema' => 'messageTemplate'],
+			$or->queries[0]['filters']
+		);
+	}//end testPreflightAsksForApprovedTemplatesOfTheRegister()
 }//end class

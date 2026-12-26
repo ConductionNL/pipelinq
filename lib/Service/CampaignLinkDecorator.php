@@ -339,21 +339,43 @@ class CampaignLinkDecorator {
 	 * @return bool False for empty, anchors, merge tags and non-web schemes.
 	 */
 	private function isDecoratable(string $url): bool {
-		if ($url === '' || str_starts_with($url, '#') === true || str_contains($url, '{{') === true) {
+		if (self::isPlaceholder(url: $url) === true || self::hasSkippedScheme(url: $url) === true) {
 			return false;
-		}
-
-		$lower = strtolower($url);
-		foreach (self::SKIPPED_SCHEMES as $scheme) {
-			if (str_starts_with($lower, $scheme) === true) {
-				return false;
-			}
 		}
 
 		$hasScheme = (preg_match('/^[a-z][a-z0-9+.-]*:/i', $url) === 1);
 
 		return $hasScheme === false || preg_match('/^https?:/i', $url) === 1;
 	}//end isDecoratable()
+
+	/**
+	 * Whether a link is empty, an in-page anchor or a template placeholder.
+	 *
+	 * @param string $url The link.
+	 *
+	 * @return bool True when it is not a real link to decorate.
+	 */
+	private static function isPlaceholder(string $url): bool {
+		return $url === '' || str_starts_with($url, '#') === true || str_contains($url, '{{') === true;
+	}//end isPlaceholder()
+
+	/**
+	 * Whether a link starts with one of the schemes that are never decorated.
+	 *
+	 * @param string $url The link.
+	 *
+	 * @return bool True when its scheme is skipped.
+	 */
+	private static function hasSkippedScheme(string $url): bool {
+		$lower = strtolower($url);
+		foreach (self::SKIPPED_SCHEMES as $scheme) {
+			if (str_starts_with($lower, $scheme) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hasSkippedScheme()
 
 	/**
 	 * The `key=value` pairs to append: every wanted parameter the query

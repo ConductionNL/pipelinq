@@ -150,6 +150,19 @@ class ShillinqInvoiceReader {
 			return false;
 		}
 
+		return $this->mayReadInvoices();
+	}//end callerMayRead()
+
+	/**
+	 * Whether the caller may read the accounts-receivable invoice schema; false
+	 * when the schema is not there or OpenRegister cannot be asked.
+	 *
+	 * The lookups sit inside the try so that a missing or failing OpenRegister
+	 * answers no instead of throwing (ADR-083, optional capability path).
+	 *
+	 * @return bool Whether the caller may read.
+	 */
+	private function mayReadInvoices(): bool {
 		try {
 			$register = $this->container->get('OCA\OpenRegister\Db\RegisterMapper')->find(
 				id: self::SHILLINQ_REGISTER,
@@ -175,7 +188,7 @@ class ShillinqInvoiceReader {
 			);
 			return false;
 		}//end try
-	}//end callerMayRead()
+	}//end mayReadInvoices()
 
 	/**
 	 * Ask the handler for read on the schema, in the shape it takes.

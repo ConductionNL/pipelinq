@@ -203,21 +203,7 @@ class SegmentController extends Controller {
 		}
 
 		$result = $this->complianceService->checkSegmentCompliance(segmentId: $id, channel: $channel);
-		$byId   = [];
-		foreach ($this->segmentService->getMembersForBlast(segmentId: $id) as $member) {
-			$byId[(string)($member['contactId'] ?? '')] = $member;
-		}
-
-		$missing = [];
-		foreach ((array)($result['missingConsent'] ?? []) as $contactId) {
-			$member    = ($byId[(string)$contactId] ?? []);
-			$name      = trim(((string)($member['firstName'] ?? '')).' '.((string)($member['lastName'] ?? '')));
-			$missing[] = [
-				'id' => (string)$contactId,
-				'name' => $name,
-				'email' => (string)($member['email'] ?? ''),
-			];
-		}
+		$missing = $this->missingConsent(result: $result, byId: $this->membersById(segmentId: $id));
 
 		return new JSONResponse(
 			[
@@ -227,6 +213,44 @@ class SegmentController extends Controller {
 			]
 		);
 	}//end compliance()
+
+	/**
+	 * The segment's members keyed by contact id.
+	 *
+	 * @param string $segmentId The segment.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function membersById(string $segmentId): array {
+		$byId = [];
+		foreach ($this->segmentService->getMembersForBlast(segmentId: $segmentId) as $member) {
+			$byId[(string)($member['contactId'] ?? '')] = $member;
+		}
+
+		return $byId;
+	}//end membersById()
+
+	/**
+	 * The members the compliance check found without consent, with their name and email.
+	 *
+	 * @param array<string, mixed>                $result The compliance result.
+	 * @param array<string, array<string, mixed>> $byId   The members keyed by contact id.
+	 *
+	 * @return list<array{id: string, name: string, email: string}>
+	 */
+	private function missingConsent(array $result, array $byId): array {
+		$missing = [];
+		foreach ((array)($result['missingConsent'] ?? []) as $contactId) {
+			$member    = ($byId[(string)$contactId] ?? []);
+			$missing[] = [
+				'id' => (string)$contactId,
+				'name' => trim(((string)($member['firstName'] ?? '')).' '.((string)($member['lastName'] ?? ''))),
+				'email' => (string)($member['email'] ?? ''),
+			];
+		}
+
+		return $missing;
+	}//end missingConsent()
 
 	/**
 	 * POST /api/segments/preview — validate + estimate an unsaved rule tree.

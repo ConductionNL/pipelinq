@@ -131,7 +131,7 @@ class CallReviewControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAgentAgreesAPoint(): void {
-		$controller = $this->controller(uid: 'sanne', review: self::review());
+		$controller = $this->controller(uid: 'sanne', review: (self::review() + ['@self' => ['id' => 'r1']]));
 		$stored = new ObjectEntity();
 		$stored->setUuid('r1');
 		$stored->setObject(['status' => 'shared']);
@@ -155,6 +155,32 @@ class CallReviewControllerTest extends TestCase {
 		$this->assertSame('shared', $response->getData()['status']);
 		$this->assertSame('r1', $response->getData()['id']);
 	}//end testTheAgentAgreesAPoint()
+
+	/**
+	 * The point at the given position is the one agreed, not the first.
+	 *
+	 * @return void
+	 */
+	public function testTheSecondPointIsTheOneAgreed(): void {
+		$controller = $this->controller(uid: 'sanne', review: self::review());
+		$stored = new ObjectEntity();
+		$stored->setUuid('r1');
+		$stored->setObject(['status' => 'shared']);
+		$this->objects->expects($this->once())->method('saveObject')
+			->with(...LegacyObjectArgs::with(method: 'saveObject', expected: [
+				'object' => $this->callback(static function (array $object): bool {
+					return $object['coachingPoints'][0] === ['text' => 'Name the next step']
+						&& $object['coachingPoints'][1] === ['text' => 'Close warmly', 'agreedAt' => self::NOW];
+				}),
+				'extend' => $this->anything(),
+				'register' => '7',
+				'schema' => '42',
+				'uuid' => 'r1',
+			]))
+			->willReturn($stored);
+
+		$this->assertSame(200, $controller->agree(id: 'r1', index: 1)->getStatus());
+	}//end testTheSecondPointIsTheOneAgreed()
 
 	/**
 	 * Another agent is refused with 403 and nothing is written.

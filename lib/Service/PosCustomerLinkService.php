@@ -141,7 +141,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 
 		$cap = max(1, min(self::MAX_SEARCH_LIMIT, $limit));
 
-		[$register, $schema] = $this->configContact();
+		[$register, $schema] = $this->configScope(kind: 'contact');
 		$fields = $this->enabledSearchFields();
 
 		$rows = $this->findRowList(
@@ -221,7 +221,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-002
 	 */
 	public function getCustomer(string $contactUuid): array {
-		$data = $this->fetchObject(id: $contactUuid, scope: $this->configContact());
+		$data = $this->fetchObject(id: $contactUuid, scope: $this->configScope(kind: 'contact'));
 		if ($data === null) {
 			throw new OCSNotFoundException($this->l10n->t('Customer not found.'));
 		}
@@ -266,11 +266,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 		$transaction['customer'] = $contactUuid;
 		$transaction['marketingConsent'] = $marketingConsent;
 
-		$syncStatus = '';
-		if ($marketingConsent === true && $this->isSyncEnabled() === true) {
-			$syncStatus = $this->syncConsent(contact: $contact, consent: true);
-		}
-
+		$syncStatus = $this->consentSyncStatus(contact: $contact, marketingConsent: $marketingConsent);
 		$transaction['consentSyncStatus'] = $syncStatus;
 
 		$saved = $this->saveTransaction(id: $transactionId, transaction: $transaction);
@@ -287,6 +283,22 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 
 		return $saved;
 	}//end attachCustomer()
+
+	/**
+	 * Push the marketing consent to the customer's contact when sync is on; '' when nothing was synced.
+	 *
+	 * @param array<string, mixed> $contact          The customer's contact.
+	 * @param bool                 $marketingConsent Whether the customer consented.
+	 *
+	 * @return string The sync status.
+	 */
+	private function consentSyncStatus(array $contact, bool $marketingConsent): string {
+		if ($marketingConsent === true && $this->isSyncEnabled() === true) {
+			return $this->syncConsent(contact: $contact, consent: true);
+		}
+
+		return '';
+	}//end consentSyncStatus()
 
 	/**
 	 * A transaction a customer may still be attached to: a draft or a parked one.
@@ -365,7 +377,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 
 		$cap = max(1, min(self::MAX_HISTORY_LIMIT, $effectiveLimit));
 
-		[$register, $schema] = $this->configTransaction();
+		[$register, $schema] = $this->configScope(kind: 'transaction');
 
 		$rows = $this->findRowList(
 			config: ['filters' => ['register' => $register, 'schema' => $schema, 'customer' => $contactUuid], 'limit' => 200],
@@ -494,7 +506,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 * @return string One of 'success', 'failed'.
 	 */
 	private function syncStoredConsent(string $contactUuid, bool $consent): string {
-		[$register, $schema] = $this->configContact();
+		[$register, $schema] = $this->configScope(kind: 'contact');
 
 		// 🔴 WRITE AGAINST THE STORED RECORD, NOT THE DECORATED PROJECTION.
 		//
@@ -754,7 +766,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 * @throws OCSNotFoundException When the transaction is missing.
 	 */
 	private function fetchTransaction(string $id): array {
-		$data = $this->fetchObject(id: $id, scope: $this->configTransaction());
+		$data = $this->fetchObject(id: $id, scope: $this->configScope(kind: 'transaction'));
 		if ($data === null) {
 			throw new OCSNotFoundException($this->l10n->t('Transaction not found.'));
 		}
@@ -771,7 +783,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 * @return array<string, mixed> The saved transaction.
 	 */
 	private function saveTransaction(string $id, array $transaction): array {
-		[$register, $schema] = $this->configTransaction();
+		[$register, $schema] = $this->configScope(kind: 'transaction');
 
 		unset($transaction['@self']);
 
@@ -810,38 +822,43 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	}//end fetchObject()
 
 	/**
-	 * Resolve the (register, contact-schema) pair from app config.
+	 * Resolve the (register, schema) pair of one kind from app config.
+	 *
+	 * @param string $kind Either `contact` or `transaction`.
 	 *
 	 * @return array{0: string, 1: string}
 	 *
 	 * @throws OCSNotFoundException When config is missing.
 	 */
-	private function configContact(): array {
+	private function configScope(string $kind): array {
+		$isContact = $kind === 'contact';
+		$schemaKey = 'posTransaction_schema';
+		if ($isContact === true) {
+			$schemaKey = 'contact_schema';
+		}
+
 		$register = $this->resolvedRegisterId();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 
 		if ($register === '' || $schema === '') {
-			throw new OCSNotFoundException($this->l10n->t('The contact register or schema is not configured.'));
+			throw $this->notConfigured(isContact: $isContact);
 		}
 
 		return [$register, $schema];
-	}//end configContact()
+	}//end configScope()
 
 	/**
-	 * Resolve the (register, posTransaction-schema) pair from app config.
+	 * The refusal for a kind whose register or schema is not configured.
 	 *
-	 * @return array{0: string, 1: string}
+	 * @param bool $isContact Whether the kind is `contact`.
 	 *
-	 * @throws OCSNotFoundException When config is missing.
+	 * @return OCSNotFoundException The exception to throw.
 	 */
-	private function configTransaction(): array {
-		$register = $this->resolvedRegisterId();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'posTransaction_schema', '');
-
-		if ($register === '' || $schema === '') {
-			throw new OCSNotFoundException($this->l10n->t('The POS register or schema is not configured.'));
+	private function notConfigured(bool $isContact): OCSNotFoundException {
+		if ($isContact === true) {
+			return new OCSNotFoundException($this->l10n->t('The contact register or schema is not configured.'));
 		}
 
-		return [$register, $schema];
-	}//end configTransaction()
+		return new OCSNotFoundException($this->l10n->t('The POS register or schema is not configured.'));
+	}//end notConfigured()
 }//end class

@@ -292,28 +292,53 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 
 		$party['correspondenceLanguage'] = trim($tag);
 
+		if ($this->saveParty(party: $party, partyId: $partyId) === false) {
+			return ['status' => 500, 'error' => 'The correspondence language could not be saved.'];
+		}
+
+		return array_merge(['status' => 200], $this->resolveFor(party: $party));
+	}//end setPreference()
+
+	/**
+	 * Save the party record; a failed save is logged and reported as false.
+	 *
+	 * @param array<string, mixed> $party The party record with its new language.
+	 * @param string $partyId The party record's uuid.
+	 *
+	 * @return bool Whether the record was saved.
+	 */
+	private function saveParty(array $party, string $partyId): bool {
 		try {
-			$this->objectService->saveObject(
-				object: $party,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(
-							register: $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
-							schema: $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '')
-						),
-					uuid: (string)($party['id'] ?? $party['uuid'] ?? $partyId)
-				)
-			);
+			$this->objectService->saveObject(object: $party, options: $this->partySaveOptions(party: $party, partyId: $partyId));
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'CorrespondenceLanguageService: the preference could not be saved',
 				['party' => $partyId, 'exception' => $e->getMessage()]
 			);
 
-			return ['status' => 500, 'error' => 'The correspondence language could not be saved.'];
+			return false;
 		}
 
-		return array_merge(['status' => 200], $this->resolveFor(party: $party));
-	}//end setPreference()
+		return true;
+	}//end saveParty()
+
+	/**
+	 * Where and under which uuid the party record is saved: the app's client schema.
+	 *
+	 * @param array<string, mixed> $party   The party record.
+	 * @param string               $partyId The party record's uuid, when the record carries none.
+	 *
+	 * @return ObjectSaveOptions The save options.
+	 */
+	private function partySaveOptions(array $party, string $partyId): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(
+				register: $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
+				schema: $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '')
+			),
+			uuid: (string)($party['id'] ?? $party['uuid'] ?? $partyId)
+		);
+	}//end partySaveOptions()
 
 	/**
 	 * What a merge of two parties should do about their languages.

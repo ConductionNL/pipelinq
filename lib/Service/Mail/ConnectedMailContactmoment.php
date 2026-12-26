@@ -120,6 +120,30 @@ class ConnectedMailContactmoment {
 	 * @return array<string, mixed>
 	 */
 	private function payload(array $ticket, string $key, array $mail): array {
+		$moment = [
+			'ticketType'     => 'interaction',
+			'channel'        => 'email',
+			'direction'      => 'inbound',
+			'status'         => 'completed',
+			'parentTicket'   => $ticket['id'],
+			'title'          => $this->titleOf(ticket: $ticket, mail: $mail),
+			'occurredAt'     => $this->occurredAt(sentAt: (string)($mail['sentAt'] ?? '')),
+			'externalKey'    => $key,
+			'externalSystem' => self::EXTERNAL_SYSTEM,
+		];
+
+		return ($moment + $this->carriedFields(ticket: $ticket));
+	}//end payload()
+
+	/**
+	 * The mail's subject, else the ticket's title, else 'E-mail'; cut to the title limit.
+	 *
+	 * @param array{id: string, data: array<string, mixed>} $ticket The ticket.
+	 * @param array{subject?: string, sentAt?: string}      $mail   What was read of the mail.
+	 *
+	 * @return string The title.
+	 */
+	private function titleOf(array $ticket, array $mail): string {
 		$title = trim((string)($mail['subject'] ?? ''));
 		if ($title === '') {
 			$title = trim((string)($ticket['data']['title'] ?? ''));
@@ -129,26 +153,27 @@ class ConnectedMailContactmoment {
 			$title = 'E-mail';
 		}
 
-		$moment = [
-			'ticketType'     => 'interaction',
-			'channel'        => 'email',
-			'direction'      => 'inbound',
-			'status'         => 'completed',
-			'parentTicket'   => $ticket['id'],
-			'title'          => mb_substr($title, 0, self::MAX_TITLE),
-			'occurredAt'     => $this->occurredAt(sentAt: (string)($mail['sentAt'] ?? '')),
-			'externalKey'    => $key,
-			'externalSystem' => self::EXTERNAL_SYSTEM,
-		];
+		return mb_substr($title, 0, self::MAX_TITLE);
+	}//end titleOf()
+
+	/**
+	 * The non-empty string fields of the ticket that its contactmoment carries.
+	 *
+	 * @param array{id: string, data: array<string, mixed>} $ticket The ticket.
+	 *
+	 * @return array<string, string> The carried fields.
+	 */
+	private function carriedFields(array $ticket): array {
+		$carried = [];
 		foreach (self::CARRIED as $field) {
 			$value = $ticket['data'][$field] ?? null;
 			if (is_string($value) === true && $value !== '') {
-				$moment[$field] = $value;
+				$carried[$field] = $value;
 			}
 		}
 
-		return $moment;
-	}//end payload()
+		return $carried;
+	}//end carriedFields()
 
 	/**
 	 * When the mail was sent, or now when that is unknown.

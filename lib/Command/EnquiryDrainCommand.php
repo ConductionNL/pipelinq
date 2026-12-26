@@ -103,7 +103,6 @@ class EnquiryDrainCommand extends Command {
 	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$apply = (bool)$input->getOption('apply');
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$enquiry = $this->appConfig->getValueString(AppIdentity::APP_ID, 'enquiry_schema', '');
 		if ($register === '') {
@@ -117,23 +116,64 @@ class EnquiryDrainCommand extends Command {
 			return 0;
 		}
 
+		$run = ['register' => $register, 'apply' => (bool)$input->getOption('apply'), 'output' => $output];
+		return self::pendingExit(output: $output, pending: $this->drainSources(sources: $sources, run: $run));
+	}//end execute()
+
+	/**
+	 * Drain every source; the enquiries still pending, counting a source that could not be read as one.
+	 *
+	 * @param array<string, array{0: string, 1: array<string, mixed>}>             $sources The sources by label: schema and open filter.
+	 * @param array{register: string, apply: bool, output: OutputInterface} $run     The register, whether to apply, and where to report.
+	 *
+	 * @return int
+	 */
+	private function drainSources(array $sources, array $run): int {
 		$pending = 0;
 		foreach ($sources as $label => [$schema, $openFilter]) {
-			try {
-				$report = $this->drain->drain(register: $register, schema: $schema, keyProperty: 'source', openFilter: $openFilter, apply: $apply);
-			} catch (Throwable $e) {
-				$output->writeln(sprintf('<error>%s: could not be read: %s</error>', $label, $e->getMessage()));
-				$pending++;
-				continue;
-			}
-
-			$pending += $report['pending'];
-			$this->print(run: ['label' => $label, 'report' => $report, 'apply' => $apply], output: $output);
+			$pending += $this->drainSource(source: ['label' => $label, 'schema' => $schema, 'openFilter' => $openFilter], run: $run);
 		}
 
-		return self::pendingExit(output: $output, pending: $pending);
+		return $pending;
+	}//end drainSources()
 
-	}//end execute()
+	/**
+	 * Drain one source and report it; the enquiries still pending, or one when it could not be read.
+	 *
+	 * @param array{label: string, schema: string, openFilter: array<string, mixed>} $source The source.
+	 * @param array{register: string, apply: bool, output: OutputInterface}          $run    The run.
+	 *
+	 * @return int
+	 */
+	private function drainSource(array $source, array $run): int {
+		try {
+			$report = $this->drained(source: $source, run: $run);
+		} catch (Throwable $e) {
+			$run['output']->writeln(sprintf('<error>%s: could not be read: %s</error>', $source['label'], $e->getMessage()));
+			return 1;
+		}
+
+		$this->print(run: ['label' => $source['label'], 'report' => $report, 'apply' => $run['apply']], output: $run['output']);
+		return $report['pending'];
+	}//end drainSource()
+
+	/**
+	 * The drain report of one source.
+	 *
+	 * @param array{label: string, schema: string, openFilter: array<string, mixed>} $source The source.
+	 * @param array{register: string, apply: bool, output: OutputInterface}          $run    The run.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function drained(array $source, array $run): array {
+		return $this->drain->drain(
+			register: $run['register'],
+			schema: $source['schema'],
+			keyProperty: 'source',
+			openFilter: $source['openFilter'],
+			apply: $run['apply']
+		);
+	}//end drained()
 
 	/**
 	 * Print what is still pending and answer the exit code: 0 only when nothing is.

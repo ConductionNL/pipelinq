@@ -172,4 +172,16 @@ class PosRoleServiceTest extends TestCase {
 
 		$this->assertSame(0, $count);
 	}//end testCountActiveStaffForRoleReturnsZeroWhenNone()
+
+	/**
+	 * A store that fails answers zero rather than an error.
+	 *
+	 * @return void
+	 */
+	public function testCountActiveStaffForRoleReturnsZeroWhenTheStoreFails(): void {
+		$store = $this->createMock(ObjectServiceInterface::class);
+		$store->method('findAll')->willThrowException(new \RuntimeException('down'));
+
+		$this->assertSame(0, $this->buildService($store)->countActiveStaffForRole(roleId: 'role-1'));
+	}//end testCountActiveStaffForRoleReturnsZeroWhenTheStoreFails()
 }//end class

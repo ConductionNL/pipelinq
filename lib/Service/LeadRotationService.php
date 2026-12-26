@@ -301,15 +301,7 @@ class LeadRotationService implements LeadRotationServiceInterface {
 	 * @return DateTimeImmutable|null
 	 */
 	private static function createdAt(mixed $lead): ?DateTimeImmutable {
-		if (is_object($lead) === true && method_exists($lead, 'jsonSerialize') === true) {
-			$lead = $lead->jsonSerialize();
-		}
-
-		$created = '';
-		if (is_array($lead) === true && is_array($lead['@self'] ?? null) === true) {
-			$created = (string)($lead['@self']['created'] ?? '');
-		}
-
+		$created = self::createdOf(lead: $lead);
 		if ($created === '') {
 			return null;
 		}
@@ -320,6 +312,25 @@ class LeadRotationService implements LeadRotationServiceInterface {
 			return null;
 		}
 	}//end createdAt()
+
+	/**
+	 * The creation moment a lead's metadata records, as stored; '' when it records none.
+	 *
+	 * @param mixed $lead The lead, as an array or a serialisable entity.
+	 *
+	 * @return string The stored creation moment, or ''.
+	 */
+	private static function createdOf(mixed $lead): string {
+		if (is_object($lead) === true && method_exists($lead, 'jsonSerialize') === true) {
+			$lead = $lead->jsonSerialize();
+		}
+
+		if (is_array($lead) === true && is_array($lead['@self'] ?? null) === true) {
+			return (string)($lead['@self']['created'] ?? '');
+		}
+
+		return '';
+	}//end createdOf()
 
 	/**
 	 * Why the lead went to this colleague.

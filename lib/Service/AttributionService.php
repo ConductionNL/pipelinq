@@ -213,26 +213,34 @@ class AttributionService implements AttributionServiceInterface {
 			return;
 		}
 
-		$deal = $this->loadDeal(id: $dealId);
-		$closedWonAt = $this->extractClosedWonAt(deal: $deal);
-		$value = $this->extractDealValue(deal: $deal);
-
-		$payload = [
-			'blastId' => $blastId,
-			'contactId' => $contactId,
-			'dealId' => $dealId,
-			'firstClickAt' => (string)($delivery['firstClickAt'] ?? ''),
-			'closedWonAt' => $closedWonAt,
-			'attributedValue' => $value,
-			'currency' => $this->currencyOf(deal: $deal),
-			'createdAt' => $this->nowIso(),
-		];
-
 		$this->saveObject(
-			payload: $payload,
+			payload: $this->attributionLink(delivery: $delivery, dealId: $dealId),
 			schemaSlug: $this->getAttributionLinkSchemaSlug(),
 		);
 	}//end linkBlastToDeal()
+
+	/**
+	 * The AttributionLink row of a delivery's blast, contact and the closed-won deal.
+	 *
+	 * @param array<string, mixed> $delivery The BlastDelivery (carries blastId, contactId, firstClickAt).
+	 * @param string               $dealId   Lead UUID or slug (closed-won).
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function attributionLink(array $delivery, string $dealId): array {
+		$deal = $this->loadDeal(id: $dealId);
+
+		return [
+			'blastId' => (string)($delivery['blastId'] ?? ''),
+			'contactId' => (string)($delivery['contactId'] ?? ''),
+			'dealId' => $dealId,
+			'firstClickAt' => (string)($delivery['firstClickAt'] ?? ''),
+			'closedWonAt' => $this->extractClosedWonAt(deal: $deal),
+			'attributedValue' => $this->extractDealValue(deal: $deal),
+			'currency' => $this->currencyOf(deal: $deal),
+			'createdAt' => $this->nowIso(),
+		];
+	}//end attributionLink()
 
 	/**
 	 * Return the sum of `attributedValue` across every AttributionLink

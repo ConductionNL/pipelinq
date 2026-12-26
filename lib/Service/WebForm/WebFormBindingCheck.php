@@ -254,13 +254,7 @@ class WebFormBindingCheck implements WebFormBindingCheckInterface {
 		$schemaRef = (string)($write['schema'] ?? '');
 		$schema = $this->destinationSchema(schemaRef: $schemaRef);
 		if ($schema === null) {
-			return [
-				[
-					'property' => '',
-					'code' => self::DESTINATION_UNKNOWN,
-					'message' => sprintf('The destination "%s" does not exist.', $schemaRef),
-				],
-			];
+			return [$this->unknownDestination(schemaRef: $schemaRef)];
 		}
 
 		$findings = [];
@@ -269,6 +263,35 @@ class WebFormBindingCheck implements WebFormBindingCheckInterface {
 			[$mapping, $findings] = $this->fromQuestions(mapping: $mapping, questions: $check->questions);
 		}
 
+		array_push($findings, ...$this->validatorFindings(mapping: $mapping, schema: $schema));
+
+		return $findings;
+	}//end destinationFindings()
+
+	/**
+	 * The finding for a destination that does not resolve.
+	 *
+	 * @param string $schemaRef The write's schema reference.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function unknownDestination(string $schemaRef): array {
+		return [
+			'property' => '',
+			'code' => self::DESTINATION_UNKNOWN,
+			'message' => sprintf('The destination "%s" does not exist.', $schemaRef),
+		];
+	}//end unknownDestination()
+
+	/**
+	 * What OpenRegister's mapping validator says about the mapping.
+	 *
+	 * @param array<string, mixed> $mapping The (question-typed) mapping.
+	 * @param object               $schema  The destination schema.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function validatorFindings(array $mapping, object $schema): array {
 		// OpenRegister's validator takes the destination as one value (schema and
 		// audience); it refused the old schema-and-options call with an Error,
 		// which left every binding unpublishable ("could not be checked").
@@ -277,16 +300,12 @@ class WebFormBindingCheck implements WebFormBindingCheckInterface {
 		// the visitor, so whether a visitor may create in the destination is
 		// not the question; the staging, field and required checks still run.
 		$destinationClass = self::DESTINATION;
-		array_push(
-			$findings,
-			...$this->container->get(self::VALIDATOR)->validate(
-				mapping: $mapping,
-				destination: new $destinationClass(schema: $schema, audience: null)
-			)
-		);
 
-		return $findings;
-	}//end destinationFindings()
+		return $this->container->get(self::VALIDATOR)->validate(
+			mapping: $mapping,
+			destination: new $destinationClass(schema: $schema, audience: null)
+		);
+	}//end validatorFindings()
 
 	/**
 	 * The destination schema, or null when it does not resolve.
@@ -335,19 +354,29 @@ class WebFormBindingCheck implements WebFormBindingCheckInterface {
 				continue;
 			}
 
-			$question = $questions[$questionId];
-			$field['type'] = $question['type'];
-			unset($field['options']);
-			if (isset($question['options']) === true) {
-				$field['options'] = $question['options'];
-			}
-
-			$fields[] = $field;
+			$fields[] = $this->typedField(field: $field, question: $questions[$questionId]);
 		}
 
 		$mapping['fields'] = $fields;
 
 		return [$mapping, $findings];
-
 	}//end fromQuestions()
+
+	/**
+	 * A mapped field retyped from its Forms question (type and options).
+	 *
+	 * @param array<string, mixed> $field    The mapped field.
+	 * @param array<string, mixed> $question The bound question.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function typedField(array $field, array $question): array {
+		$field['type'] = $question['type'];
+		unset($field['options']);
+		if (isset($question['options']) === true) {
+			$field['options'] = $question['options'];
+		}
+
+		return $field;
+	}//end typedField()
 }//end class

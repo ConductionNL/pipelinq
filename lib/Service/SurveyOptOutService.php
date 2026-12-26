@@ -128,6 +128,17 @@ class SurveyOptOutService {
 			return [];
 		}
 
+		return self::arraysOf(found: $found);
+	}//end contactRows()
+
+	/**
+	 * The rows that serialise to an array, as arrays.
+	 *
+	 * @param iterable<mixed> $found The rows OpenRegister returned.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private static function arraysOf(iterable $found): array {
 		$rows = [];
 		foreach ($found as $row) {
 			$data = $row;
@@ -141,7 +152,7 @@ class SurveyOptOutService {
 		}
 
 		return $rows;
-	}//end contactRows()
+	}//end arraysOf()
 
 	/**
 	 * Save one contact row, logging rather than throwing on failure.

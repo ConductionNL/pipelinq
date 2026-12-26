@@ -94,19 +94,49 @@ class QuoteRequestController extends Controller {
 			return new JSONResponse(['message' => 'Only an accepted quote is converted to an order.'], Http::STATUS_CONFLICT);
 		}
 
-		$existing = QuoteRequestConversion::existingRequest(quote: $quote);
-		$force = filter_var($this->request->getParam('force', false), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
-		if ($existing !== '' && $force !== true) {
-			return new JSONResponse(
-				[
-					'message' => 'This quote has already been converted',
-					'request' => $existing,
-					'url'     => $this->requestUrl(requestId: $existing),
-				],
-				Http::STATUS_CONFLICT
-			);
+		$refusal = $this->alreadyConverted(quote: $quote);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
+		return $this->convert(id: $id, quote: $quote);
+	}//end create()
+
+	/**
+	 * The 409 for a quote that already has its order, unless the caller forces another; null otherwise.
+	 *
+	 * @param array<string, mixed> $quote The quote.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) QuoteRequestConversion holds the pure quote-to-request rules.
+	 */
+	private function alreadyConverted(array $quote): ?JSONResponse {
+		$existing = QuoteRequestConversion::existingRequest(quote: $quote);
+		$force = filter_var($this->request->getParam('force', false), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+		if ($existing === '' || $force === true) {
+			return null;
+		}
+
+		return new JSONResponse(
+			[
+				'message' => 'This quote has already been converted',
+				'request' => $existing,
+				'url'     => $this->requestUrl(requestId: $existing),
+			],
+			Http::STATUS_CONFLICT
+		);
+	}//end alreadyConverted()
+
+	/**
+	 * Convert the quote to an order request and answer it with its url.
+	 *
+	 * @param string               $id    The quote id.
+	 * @param array<string, mixed> $quote The quote.
+	 *
+	 * @return JSONResponse 201 with the request, or 500 when the conversion failed.
+	 */
+	private function convert(string $id, array $quote): JSONResponse {
 		try {
 			$made = $this->conversion->convert(quoteId: $id, quote: $quote);
 		} catch (RuntimeException $e) {
@@ -115,7 +145,7 @@ class QuoteRequestController extends Controller {
 
 		$made['url'] = $this->requestUrl(requestId: $made['id']);
 		return new JSONResponse($made, Http::STATUS_CREATED);
-	}//end create()
+	}//end convert()
 
 	/**
 	 * The request's page in the app.

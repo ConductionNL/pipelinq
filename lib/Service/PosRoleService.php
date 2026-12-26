@@ -223,35 +223,8 @@ class PosRoleService implements PosRoleServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#2.1
 	 */
 	public function countActiveStaffForRole(string $roleId): int {
-		try {
-			[$register, $staffSchema] = $this->config(schemaKey: 'posStaff_schema');
-		} catch (OCSNotFoundException $e) {
-			return 0;
-		}
-
-		try {
-			// Push the role-match filter down into OpenRegister instead of
-			// fetching up to 2000 posStaff records and filtering in PHP. The
-			// previous findAll() argument shape also did not match the OR
-			// ObjectService signature. The `isActive` predicate stays in PHP
-			// because the original semantics treat a *missing* isActive field as
-			// active ((bool) ($staff['isActive'] ?? true)), which a server-side
-			// `isActive == true` equality filter would wrongly exclude.
-			$results = $this->getObjectService()->findAll(
-				config: [
-					'filters' => [
-						'register' => $register,
-						'schema' => $staffSchema,
-						'posRole' => $roleId,
-					],
-				]
-			);
-		} catch (\Throwable $e) {
-			return 0;
-		}
-
 		$count = 0;
-		foreach ($results as $result) {
+		foreach ($this->staffOfRole(roleId: $roleId) as $result) {
 			$staff = $this->toArray(object: $result);
 			if ((bool)($staff['isActive'] ?? true) === true) {
 				$count++;
@@ -260,4 +233,27 @@ class PosRoleService implements PosRoleServiceInterface {
 
 		return $count;
 	}//end countActiveStaffForRole()
+
+	/**
+	 * The posStaff records that reference a role, none when the store cannot answer.
+	 *
+	 * The role match is pushed down into OpenRegister instead of fetching up to
+	 * 2000 posStaff records and filtering in PHP. The `isActive` predicate stays
+	 * with the caller because a *missing* isActive field counts as active, which
+	 * a server-side `isActive == true` equality filter would wrongly exclude.
+	 *
+	 * @param string $roleId The posRole UUID.
+	 *
+	 * @return iterable<mixed> The staff records.
+	 */
+	private function staffOfRole(string $roleId): iterable {
+		try {
+			[$register, $staffSchema] = $this->config(schemaKey: 'posStaff_schema');
+			return $this->getObjectService()->findAll(
+				config: ['filters' => ['register' => $register, 'schema' => $staffSchema, 'posRole' => $roleId]]
+			);
+		} catch (\Throwable $e) {
+			return [];
+		}
+	}//end staffOfRole()
 }//end class

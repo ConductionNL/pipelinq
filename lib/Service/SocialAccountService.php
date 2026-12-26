@@ -260,13 +260,33 @@ class SocialAccountService implements SocialAccountServiceInterface {
 			return ['error' => 'An account needs the handle its own network shows.'];
 		}
 
+		$saved = $this->store->save(
+			schemaSlug: $this->schema(),
+			payload: $this->newAccount(payload: $payload, owner: ['uid' => $uid, 'network' => $network])
+		);
+		if ($saved === null) {
+			return ['error' => 'The account could not be saved.'];
+		}
+
+		return ['account' => $saved];
+	}//end createAccount()
+
+	/**
+	 * The record of a new account: the client's fields, its owner and the status its network allows.
+	 *
+	 * @param array<string, mixed>                $payload The client's fields.
+	 * @param array{uid: string, network: string} $owner   The connecting user's id and the network's key.
+	 *
+	 * @return array<string, mixed> The record to save.
+	 */
+	private function newAccount(array $payload, array $owner): array {
 		$account = $this->clientFields(payload: $payload);
-		$account['ownerUserId'] = $uid;
+		$account['ownerUserId'] = $owner['uid'];
 		$account['credentialRef'] = '';
 		$account['active'] = true;
 		$account['followerCount'] = 0;
 
-		$readiness = $this->registry->readinessFor(network: $network);
+		$readiness = $this->registry->readinessFor(network: $owner['network']);
 		$account['status'] = self::STATUS_PENDING;
 		$account['statusReason'] = '';
 		if ($readiness['state'] === SocialBrokerGateway::NOT_CONFIGURED) {
@@ -274,13 +294,8 @@ class SocialAccountService implements SocialAccountServiceInterface {
 			$account['statusReason'] = $readiness['reason'];
 		}
 
-		$saved = $this->store->save(schemaSlug: $this->schema(), payload: $account);
-		if ($saved === null) {
-			return ['error' => 'The account could not be saved.'];
-		}
-
-		return ['account' => $saved];
-	}//end createAccount()
+		return $account;
+	}//end newAccount()
 
 	/**
 	 * The parameters the browser needs to start, or restart, a connection.

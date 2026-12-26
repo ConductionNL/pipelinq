@@ -127,17 +127,20 @@ class HealthController extends Controller {
 	public function index(): JSONResponse {
 		$engine = $this->engineResult();
 		if ($engine === null) {
-			return new JSONResponse(
-				[
-					'status' => 'degraded',
-					'app' => $this->appName,
-					'version' => $this->config->getAppValue(AppIdentity::APP_ID, 'installed_version', ''),
-					'checks' => ['openregister' => 'unavailable'],
-				],
-				Http::STATUS_OK
-			);
+			return $this->degraded();
 		}
 
+		return $this->engineResponse(engine: $engine);
+	}//end index()
+
+	/**
+	 * The engine's verdict as the health answer, open to any origin when the manifest asks for CORS.
+	 *
+	 * @param array{status: string, version: string, checks: array<string, string>, httpStatus: int, cors: bool} $engine The engine result.
+	 *
+	 * @return JSONResponse
+	 */
+	private function engineResponse(array $engine): JSONResponse {
 		$response = new JSONResponse(
 			[
 				'status' => $engine['status'],
@@ -147,14 +150,41 @@ class HealthController extends Controller {
 			],
 			$engine['httpStatus']
 		);
-
 		if ($engine['cors'] === true) {
-			$response->addHeader('Access-Control-Allow-Origin', '*');
-			$response->addHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+			$this->allowAnyOrigin(response: $response);
 		}
 
 		return $response;
-	}//end index()
+	}//end engineResponse()
+
+	/**
+	 * Let any origin read the health answer with GET.
+	 *
+	 * @param JSONResponse $response The health answer.
+	 *
+	 * @return void
+	 */
+	private function allowAnyOrigin(JSONResponse $response): void {
+		$response->addHeader('Access-Control-Allow-Origin', '*');
+		$response->addHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+	}//end allowAnyOrigin()
+
+	/**
+	 * The answer when the observability engine is unavailable: degraded, still 200.
+	 *
+	 * @return JSONResponse
+	 */
+	private function degraded(): JSONResponse {
+		return new JSONResponse(
+			[
+				'status' => 'degraded',
+				'app' => $this->appName,
+				'version' => $this->config->getAppValue(AppIdentity::APP_ID, 'installed_version', ''),
+				'checks' => ['openregister' => 'unavailable'],
+			],
+			Http::STATUS_OK
+		);
+	}//end degraded()
 
 	/**
 	 * Run the AppHost observability engine for this app.

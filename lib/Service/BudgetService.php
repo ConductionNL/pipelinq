@@ -123,16 +123,24 @@ class BudgetService implements BudgetServiceInterface {
 		$maxCostEur = (float)($budget['maxCostEur'] ?? 0);
 		$currentEur = (float)($budget['currentPeriodCostEur'] ?? 0);
 
-		if ($maxMessages > 0 && ($currentMsgs + 1) > $maxMessages) {
+		if (self::exceeds(limit: $maxMessages, after: ($currentMsgs + 1)) === true) {
 			return false;
 		}
 
-		if ($maxCostEur > 0 && ($currentEur + $estimatedCostEur) > $maxCostEur) {
-			return false;
-		}
-
-		return true;
+		return self::exceeds(limit: $maxCostEur, after: ($currentEur + $estimatedCostEur)) === false;
 	}//end canSend()
+
+	/**
+	 * Whether an amount after sending goes over a limit; a limit of zero or less means no limit.
+	 *
+	 * @param int|float $limit The limit for the period.
+	 * @param int|float $after The amount for the period after this message.
+	 *
+	 * @return bool True when the limit is set and would be exceeded.
+	 */
+	private static function exceeds(int|float $limit, int|float $after): bool {
+		return $limit > 0 && $after > $limit;
+	}//end exceeds()
 
 	/**
 	 * Record a successful send against the budget.
@@ -304,6 +312,25 @@ class BudgetService implements BudgetServiceInterface {
 	}//end loadAllBudgets()
 
 	/**
+	 * The save options for the budget schema, targeting an existing row when an id is given.
+	 *
+	 * @param string $id Existing id or empty.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(string $id): ObjectSaveOptions {
+		$saveUuid = null;
+		if ($id !== '') {
+			$saveUuid = $id;
+		}
+
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: $this->getSchemaSlug()),
+			uuid: $saveUuid
+		);
+	}//end saveOptions()
+
+	/**
 	 * Persist a budget payload.
 	 *
 	 * Return value is available for callers that need the saved row (e.g. to
@@ -324,18 +351,7 @@ class BudgetService implements BudgetServiceInterface {
 		}
 
 		try {
-			$saveUuid = null;
-			if ($id !== '') {
-				$saveUuid = $id;
-			}
-
-			$saved = $objectService->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: $this->getSchemaSlug()),
-					uuid: $saveUuid
-				)
-			);
+			$saved = $objectService->saveObject(object: $payload, options: $this->saveOptions(id: $id));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'BudgetService.saveObject: save failed',

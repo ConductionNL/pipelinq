@@ -103,17 +103,31 @@ class BrpRetentionJob extends TimedJob {
 
 			$records = $objects->findAll(config: ['filters' => ['register' => $register, 'schema' => $personSchema]]);
 
-			$deleted = 0;
-			foreach (($records ?? []) as $record) {
-				$wasDeleted = $this->deleteExpiredPerson(sweep: $sweep, record: $this->recordToArray(rec: $record));
-				$deleted += (int)$wasDeleted;
-			}//end foreach
+			$deleted = $this->sweepRecords(sweep: $sweep, records: ($records ?? []));
 
 			$this->logger->info('BRP retention sweep complete', ['deleted' => $deleted]);
 		} catch (Throwable $e) {
 			$this->logger->error('BRP retention job failed', ['error' => $e->getMessage()]);
 		}//end try
 	}//end run()
+
+	/**
+	 * Delete every expired person in the records.
+	 *
+	 * @param BrpRetentionSweep $sweep   The sweep that decides and deletes.
+	 * @param iterable<mixed>   $records The person records.
+	 *
+	 * @return int How many persons were deleted.
+	 */
+	private function sweepRecords(BrpRetentionSweep $sweep, iterable $records): int {
+		$deleted = 0;
+		foreach ($records as $record) {
+			$wasDeleted = $this->deleteExpiredPerson(sweep: $sweep, record: $this->recordToArray(rec: $record));
+			$deleted += (int)$wasDeleted;
+		}//end foreach
+
+		return $deleted;
+	}//end sweepRecords()
 
 	/**
 	 * The register, person schema and contact schema, or null (logged) when not configured.

@@ -89,6 +89,12 @@ class MyWorkCalendarServiceTest extends TestCase {
 		$query->method('addSearchProperty')->willReturnCallback(function (string $property): void {
 			$this->asked['properties'][] = $property;
 		});
+		$query->method('addType')->willReturnCallback(function (string $type): void {
+			$this->asked['types'][] = $type;
+		});
+		$query->method('setLimit')->willReturnCallback(function (int $limit): void {
+			$this->asked['limit'] = $limit;
+		});
 		$query->method('setTimerangeStart')->willReturnCallback(function (DateTimeImmutable $start): void {
 			$this->asked['start'] = $start->format('c');
 		});
@@ -187,6 +193,8 @@ class MyWorkCalendarServiceTest extends TestCase {
 		$this->assertSame(expected: ['DESCRIPTION', 'LOCATION'], actual: $this->asked['properties']);
 		$this->assertSame(expected: '2026-11-21T09:00:00+00:00', actual: $this->asked['start']);
 		$this->assertSame(expected: '2026-11-28T09:00:00+00:00', actual: $this->asked['end']);
+		$this->assertSame(expected: ['VEVENT'], actual: $this->asked['types']);
+		$this->assertSame(expected: 200, actual: $this->asked['limit']);
 	}//end testAMeetingWithAClientThisWeek()
 
 	/**

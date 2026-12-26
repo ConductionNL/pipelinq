@@ -98,14 +98,7 @@ final class PortalMessages {
 			'filter'           => ['ticketType' => 'interaction', 'channel' => 'portal'],
 			'label'            => 'Berichten',
 			'fields'           => self::FIELDS,
-			'messageFields'    => [
-				'subject'    => 'title',
-				'body'       => 'description',
-				'receivedAt' => 'occurredAt',
-				'readAt'     => 'portalReadAt',
-				// The client archives a message (board conduction/PtMessages).
-				'archived'   => 'portalArchived',
-			],
+			'messageFields'    => self::MESSAGE_FIELDS,
 			'senderRoleField'  => 'portalSender',
 			'aboutField'       => 'portalAbout',
 			'aboutLinkField'   => 'portalAboutLink',
@@ -117,6 +110,19 @@ final class PortalMessages {
 			'defaultSort'      => ['field' => 'occurredAt', 'direction' => 'desc'],
 		];
 	}//end collection()
+
+	/**
+	 * The inbox's message fields mapped to the ticket's own.
+	 *
+	 * The client archives a message (board conduction/PtMessages).
+	 */
+	public const MESSAGE_FIELDS = [
+		'subject'    => 'title',
+		'body'       => 'description',
+		'receivedAt' => 'occurredAt',
+		'readAt'     => 'portalReadAt',
+		'archived'   => 'portalArchived',
+	];
 
 	/**
 	 * The reply action id.

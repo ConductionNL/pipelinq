@@ -125,14 +125,23 @@ class ZrcClient implements ZrcClientInterface {
 		);
 
 		$etag = (string)($response['headers']['etag'] ?? '');
-		if ($etag !== '' && isset($mapping['@self']['uuid']) === true) {
-			$this->saveEtag(mapping: $mapping, etag: $etag);
-		} elseif ($etag !== '' && isset($mapping['id']) === true) {
+		if ($etag !== '' && self::isStored(mapping: $mapping) === true) {
 			$this->saveEtag(mapping: $mapping, etag: $etag);
 		}
 
 		return $response['body'];
 	}//end getZaak()
+
+	/**
+	 * Whether the mapping is a stored object, by its OpenRegister uuid or its id, so its ETag can be saved.
+	 *
+	 * @param array<string, mixed> $mapping The zaak mapping.
+	 *
+	 * @return bool True when the mapping carries a uuid or an id.
+	 */
+	private static function isStored(array $mapping): bool {
+		return isset($mapping['@self']['uuid']) === true || isset($mapping['id']) === true;
+	}//end isStored()
 
 	/**
 	 * Append a status to a zaak.

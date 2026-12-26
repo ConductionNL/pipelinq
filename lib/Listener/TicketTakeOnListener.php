@@ -66,12 +66,7 @@ class TicketTakeOnListener extends TicketSaveListener {
 	protected function record(ObjectSave $save): void {
 		$ticket = $save->object;
 		$old    = $save->old();
-		if ($old === []
-			|| (string)($ticket['status'] ?? '') !== self::IN_PROGRESS
-			|| (string)($old['status'] ?? '') === self::IN_PROGRESS
-			|| ($ticket['ticketType'] ?? null) === 'interaction'
-			|| trim((string)($ticket['assignee'] ?? '')) !== ''
-		) {
+		if (self::isUnassignedTakeOn(ticket: $ticket, old: $old) === false) {
 			return;
 		}
 
@@ -82,6 +77,23 @@ class TicketTakeOnListener extends TicketSaveListener {
 
 		$save->merge(fields: ['assignee' => $user->getUID()]);
 	}//end record()
+
+	/**
+	 * Whether this save takes an unassigned ticket in progress: it existed, moved into
+	 * in progress just now, is not an interaction and has no assignee yet.
+	 *
+	 * @param array<string, mixed> $ticket The ticket after the save.
+	 * @param array<string, mixed> $old    The ticket before the save; empty for a new one.
+	 *
+	 * @return bool True when the saving user should become the assignee.
+	 */
+	private static function isUnassignedTakeOn(array $ticket, array $old): bool {
+		return $old !== []
+			&& (string)($ticket['status'] ?? '') === self::IN_PROGRESS
+			&& (string)($old['status'] ?? '') !== self::IN_PROGRESS
+			&& ($ticket['ticketType'] ?? null) !== 'interaction'
+			&& trim((string)($ticket['assignee'] ?? '')) === '';
+	}//end isUnassignedTakeOn()
 
 	/**
 	 * The app configuration that names the ticket schema.

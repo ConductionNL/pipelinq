@@ -494,34 +494,40 @@ class PosRefundService implements PosRefundServiceInterface {
 			}
 
 			$originalLine = $this->fetchOriginalLineSafe(id: (string)($line['originalLine'] ?? ''));
-			$productId = (string)($originalLine['product'] ?? $originalLine['sku'] ?? '');
-			$quantity = max(0.0, (float)($line['returnedQuantity'] ?? 0));
-
-			$payload = $this->buildStockMovementPayload(
+			$payload      = $this->buildStockMovementPayload(
 				refundId: $refundId,
-				productId: $productId,
-				quantity: $quantity,
+				productId: (string)($originalLine['product'] ?? $originalLine['sku'] ?? ''),
+				quantity: max(0.0, (float)($line['returnedQuantity'] ?? 0)),
 				originalTransaction: $original
 			);
-
-			try {
-				$event = new Event();
-				$this->webhookService->dispatchEvent(
-					_event: $event,
-					eventName: self::EVENT_STOCK_MOVEMENT,
-					payload: $payload
-				);
+			if ($this->dispatchStockMovement(payload: $payload, refundId: $refundId) === true) {
 				$emitted++;
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					'Pipelinq: POS stock movement CloudEvent not dispatched (no consumer or OR unavailable)',
-					['exception' => $e->getMessage(), 'refundId' => $refundId]
-				);
-			}//end try
+			}
 		}//end foreach
 
 		return $emitted;
 	}//end emitStockMovementEvents()
+
+	/**
+	 * Dispatch one stock-movement CloudEvent; a missing consumer is logged, never thrown.
+	 *
+	 * @param array<string, mixed> $payload  The CloudEvent payload.
+	 * @param string               $refundId The refund UUID (for the log line).
+	 *
+	 * @return bool True when the event was dispatched.
+	 */
+	private function dispatchStockMovement(array $payload, string $refundId): bool {
+		try {
+			$this->webhookService->dispatchEvent(_event: new Event(), eventName: self::EVENT_STOCK_MOVEMENT, payload: $payload);
+			return true;
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'Pipelinq: POS stock movement CloudEvent not dispatched (no consumer or OR unavailable)',
+				['exception' => $e->getMessage(), 'refundId' => $refundId]
+			);
+			return false;
+		}//end try
+	}//end dispatchStockMovement()
 
 	/**
 	 * Build the CloudEvents 1.0 envelope for a completed refund.
@@ -543,9 +549,6 @@ class PosRefundService implements PosRefundServiceInterface {
 			$time = $confirmedAt;
 		}
 
-		$refundAmount = (float)($refund['refundAmount'] ?? 0);
-		$totalTax = (float)($refund['totalTax'] ?? 0);
-
 		return [
 			'specversion' => '1.0',
 			'type' => self::EVENT_REFUND_COMPLETED,
@@ -553,23 +556,38 @@ class PosRefundService implements PosRefundServiceInterface {
 			'id' => $eventId,
 			'time' => $time,
 			'datacontenttype' => 'application/json',
-			'data' => [
-				'refundId' => (string)($refund['id'] ?? $refund['uuid'] ?? ''),
-				'reference' => (string)($refund['reference'] ?? ''),
-				'originalTransactionId' => (string)($refund['originalTransaction'] ?? ''),
-				'cashier' => (string)($refund['cashier'] ?? ''),
-				'refundReason' => (string)($refund['refundReason'] ?? ''),
-				'refundAmount' => $refundAmount,
-				'totalTax' => $totalTax,
-				// Reversal (negative) amounts for the offsetting journal entry.
-				'reversalAmount' => $this->money(value: (-1 * $refundAmount)),
-				'reversalTax' => $this->money(value: (-1 * $totalTax)),
-				'paymentMethod' => (string)($refund['paymentMethod'] ?? ''),
-				'paymentReference' => (string)($refund['paymentReference'] ?? ''),
-				'confirmedAt' => $confirmedAt,
-			],
+			'data' => $this->refundEventData(refund: $refund, confirmedAt: $confirmedAt),
 		];
 	}//end buildRefundPayload()
+
+	/**
+	 * The `data` of the refund-completed CloudEvent, with the reversal amounts.
+	 *
+	 * @param array<string, mixed> $refund      The completed refund.
+	 * @param string               $confirmedAt The refund's confirmedAt, or ''.
+	 *
+	 * @return array<string, mixed> The event data.
+	 */
+	private function refundEventData(array $refund, string $confirmedAt): array {
+		$refundAmount = (float)($refund['refundAmount'] ?? 0);
+		$totalTax     = (float)($refund['totalTax'] ?? 0);
+
+		return [
+			'refundId' => (string)($refund['id'] ?? $refund['uuid'] ?? ''),
+			'reference' => (string)($refund['reference'] ?? ''),
+			'originalTransactionId' => (string)($refund['originalTransaction'] ?? ''),
+			'cashier' => (string)($refund['cashier'] ?? ''),
+			'refundReason' => (string)($refund['refundReason'] ?? ''),
+			'refundAmount' => $refundAmount,
+			'totalTax' => $totalTax,
+			// Reversal (negative) amounts for the offsetting journal entry.
+			'reversalAmount' => $this->money(value: (-1 * $refundAmount)),
+			'reversalTax' => $this->money(value: (-1 * $totalTax)),
+			'paymentMethod' => (string)($refund['paymentMethod'] ?? ''),
+			'paymentReference' => (string)($refund['paymentReference'] ?? ''),
+			'confirmedAt' => $confirmedAt,
+		];
+	}//end refundEventData()
 
 	/**
 	 * Build the CloudEvents 1.0 envelope for a single stock-movement event.

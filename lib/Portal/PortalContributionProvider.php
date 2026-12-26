@@ -171,6 +171,17 @@ class PortalContributionProvider {
 	];
 
 	/**
+	 * The list columns of the resident's own requests and complaints.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private const OWN_TICKET_COLUMNS = [
+		['field' => 'title', 'label' => 'Onderwerp'],
+		['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
+		['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
+	];
+
+	/**
 	 * A question is converted into a Woo request, so it says so.
 	 *
 	 * @var array<string, string>
@@ -373,12 +384,12 @@ class PortalContributionProvider {
 	 */
 	private function clientActions(): array {
 		return [
-			$this->createRequestAction(),
+			(new PortalCreateActions())->request(),
 			PortalTicketReply::ACTION,
 			PortalTicketResolve::ACTION,
 			PortalTicketApprove::ACTION,
 			PortalTicketAnswer::ACTION,
-			$this->createComplaintAction(),
+			(new PortalCreateActions())->complaint(),
 			...$this->questionActions(),
 			...$this->ownTicketActions(),
 			PortalMessages::replyAction(),
@@ -386,107 +397,6 @@ class PortalContributionProvider {
 			PortalQuotes::acceptAction(),
 		];
 	}//end clientActions()
-
-	/**
-	 * Submitting a request for the organisation, with whitelisted intake fields only.
-	 * @return array<string, mixed>
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) PortalRequestTypes is a stateless
-	 *  declaration builder over constants; there is nothing to inject.
-	 */
-	private function createRequestAction(): array {
-		// Board conduction/PtTicketNew: attachments and the steps.
-		return PortalRequestTypes::withSteps(action: [
-			'id' => 'createRequest',
-			'type' => 'create',
-			'label' => 'Een verzoek indienen namens je organisatie',
-			'register' => self::REGISTER,
-			'schema' => 'ticket',
-			// Stamped server-side over the whitelisted client payload, so a
-			// client can never file a complaint or contactmoment through the
-			// request form. `ticketType` is required on the schema and is
-			// deliberately NOT a whitelisted field.
-			'defaults' => ['ticketType' => 'request'],
-			// The owner stamp: portaliq writes the subject's own
-			// `clientId` claim into `client`, the field `clientRequests`
-			// is scoped on. Without it the ticket was saved with no
-			// client and never showed in the resident's own list; a
-			// subject without the claim is now refused instead.
-			'scopeField' => 'client',
-			'scopeClaim' => 'clientId',
-			// The request type and its per-type fields (PortalRequestTypes)
-			// follow the three intake fields.
-			'fields' => [
-				'title',
-				'description',
-				'category',
-				...PortalRequestTypes::fields(),
-			],
-			// Contribution-manifest-v3 form config. `fieldConfigs` may only
-			// describe whitelisted fields; the category dropdown is a
-			// static enum here (a scoped `collection` provider would be
-			// used for a live-OR-backed picker).
-			'fieldConfigs' => [
-				'title' => [
-					'label' => 'Onderwerp',
-					'required' => true,
-					'size' => 'large',
-					'placeholder' => 'Waar gaat je verzoek over?',
-				],
-				'description' => [
-					'label' => 'Omschrijving',
-					'required' => true,
-					'size' => 'full',
-					'placeholder' => 'Beschrijf je verzoek zo volledig mogelijk',
-				],
-				'category' => ['label' => 'Categorie'],
-				...PortalRequestTypes::fieldConfigs(),
-			],
-			'optionsProviders' => [
-				...PortalRequestTypes::optionsProviders(),
-				'category' => [
-					'type' => 'static',
-					'options' => [
-						['value' => 'Support', 'label' => 'Support'],
-						['value' => 'Facturatie', 'label' => 'Facturatie'],
-						['value' => 'Technisch', 'label' => 'Technisch'],
-						['value' => 'Accountbeheer', 'label' => 'Accountbeheer'],
-						['value' => 'Sales', 'label' => 'Sales'],
-						['value' => 'Integratie', 'label' => 'Integratie'],
-					],
-				],
-			],
-			'submitLabel' => 'Verzoek indienen',
-			'successMessage' => 'Je verzoek is ingediend',
-		]);
-	}//end createRequestAction()
-
-	/**
-	 * Submitting a complaint for the organisation, with whitelisted intake fields only.
-	 * @return array<string, mixed>
-	 */
-	private function createComplaintAction(): array {
-		return [
-			'id' => 'createComplaint',
-			'type' => 'create',
-			'label' => 'Een klacht indienen namens je organisatie',
-			'register' => self::REGISTER,
-			'schema' => 'ticket',
-			// Stamped server-side (see createRequest).
-			'defaults' => ['ticketType' => 'complaint'],
-			// The owner stamp `clientComplaints` reads (see createRequest).
-			'scopeField' => 'client',
-			'scopeClaim' => 'clientId',
-			// The complaint's classification is `complaintCategory` on the
-			// unified ticket — the supertype's plain `category` is the
-			// REQUEST's free-text category and is not part of this intake.
-			'fields' => [
-				'title',
-				'description',
-				'complaintCategory',
-			],
-		];
-	}//end createComplaintAction()
 
 	/**
 	 * Manifest for the `customer` audience (B2C).
@@ -750,43 +660,66 @@ class PortalContributionProvider {
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function ownTicketCollections(): array {
-		return [
-			[
-				'id' => 'ownRequests',
-				'register' => self::REGISTER,
-				'schema' => 'ticket',
-				'filter' => ['ticketType' => 'request', 'channel' => 'web'],
-				'scopeField' => 'portalSubject',
-				'label' => 'Mijn verzoeken',
-				'listable' => true,
-				'fields' => ['title', 'category', 'status', 'description', 'occurredAt', 'customerMessage'],
-				'columns' => [
-					['field' => 'title', 'label' => 'Onderwerp'],
-					['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
-					['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
-				],
-				'detail' => ['layout' => 'card', 'fields' => ['title', 'category', 'status', 'description', 'occurredAt', 'customerMessage']],
-				'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
-			],
-			[
-				'id' => 'ownComplaints',
-				'register' => self::REGISTER,
-				'schema' => 'ticket',
-				'filter' => ['ticketType' => 'complaint'],
-				'scopeField' => 'portalSubject',
-				'label' => 'Mijn klachten',
-				'listable' => true,
-				'fields' => ['title', 'complaintCategory', 'status', 'description', 'occurredAt', 'customerMessage'],
-				'columns' => [
-					['field' => 'title', 'label' => 'Onderwerp'],
-					['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
-					['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
-				],
-				'detail' => ['layout' => 'card', 'fields' => ['title', 'complaintCategory', 'status', 'description', 'occurredAt', 'customerMessage']],
-				'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
-			],
-		];
+		return [$this->ownRequestsCollection(), $this->ownComplaintsCollection()];
 	}//end ownTicketCollections()
+
+	/**
+	 * The resident's own requests, kept apart from a question by `channel: web`.
+	 *
+	 * @return array<string, mixed> The collection.
+	 */
+	private function ownRequestsCollection(): array {
+		return $this->ownTicketCollection(
+			kind: ['id' => 'ownRequests', 'label' => 'Mijn verzoeken', 'filter' => ['ticketType' => 'request', 'channel' => 'web'], 'category' => 'category']
+		);
+	}//end ownRequestsCollection()
+
+	/**
+	 * The resident's own complaints.
+	 *
+	 * @return array<string, mixed> The collection.
+	 */
+	private function ownComplaintsCollection(): array {
+		return $this->ownTicketCollection(
+			kind: ['id' => 'ownComplaints', 'label' => 'Mijn klachten', 'filter' => ['ticketType' => 'complaint'], 'category' => 'complaintCategory']
+		);
+	}//end ownComplaintsCollection()
+
+	/**
+	 * One of the resident's own ticket collections: the same list and card for each kind.
+	 *
+	 * @param array{id: string, label: string, filter: array<string, string>, category: string} $kind The collection id,
+	 *                                                                                               its label, its filter
+	 *                                                                                               and its category field.
+	 *
+	 * @return array<string, mixed> The collection.
+	 */
+	private function ownTicketCollection(array $kind): array {
+		return [
+			'id' => $kind['id'],
+			'register' => self::REGISTER,
+			'schema' => 'ticket',
+			'filter' => $kind['filter'],
+			'scopeField' => 'portalSubject',
+			'label' => $kind['label'],
+			'listable' => true,
+			'fields' => self::ownTicketFields(category: $kind['category']),
+			'columns' => self::OWN_TICKET_COLUMNS,
+			'detail' => ['layout' => 'card', 'fields' => self::ownTicketFields(category: $kind['category'])],
+			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
+		];
+	}//end ownTicketCollection()
+
+	/**
+	 * The fields of an own ticket, on its list and its card.
+	 *
+	 * @param string $category The kind's category field.
+	 *
+	 * @return array<int, string> The fields.
+	 */
+	private static function ownTicketFields(string $category): array {
+		return ['title', $category, 'status', 'description', 'occurredAt', 'customerMessage'];
+	}//end ownTicketFields()
 
 	/**
 	 * The resident's own intake forms for a request and a complaint.

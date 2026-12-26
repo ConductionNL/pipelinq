@@ -117,6 +117,26 @@ class SeedPartyKindsTest extends TestCase {
 	}//end testRunningTwiceSeedsOnce()
 
 	/**
+	 * The step says how many kinds it seeded, so an empty seed cannot pass as a full one.
+	 *
+	 * @return void
+	 */
+	public function testTheOutputCountsWhatWasSeeded(): void {
+		$messages = [];
+		$output = $this->createMock(IOutput::class);
+		$output->method('info')->willReturnCallback(
+			static function (string $message) use (&$messages): void {
+				$messages[] = $message;
+			}
+		);
+
+		$this->step()->run($output);
+
+		$this->assertGreaterThan(0, count($this->written));
+		$this->assertSame(sprintf('Party kinds: %d seeded, 0 already declared.', count($this->written)), $messages[0]);
+	}//end testTheOutputCountsWhatWasSeeded()
+
+	/**
 	 * A kind an administrator has edited is left alone.
 	 *
 	 * @return void

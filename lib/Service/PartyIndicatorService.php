@@ -472,12 +472,7 @@ class PartyIndicatorService implements PartyIndicatorServiceInterface {
 		}
 
 		try {
-			$rows = $this->objectService->findAll(
-				[
-					'filters' => array_merge(['register' => $register, 'schema' => $schema], $filters),
-					'limit' => self::VALUE_LIMIT,
-				]
-			);
+			$rows = $this->findRows(filters: array_merge(['register' => $register, 'schema' => $schema], $filters));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'PartyIndicatorService: the indicator read failed',
@@ -489,6 +484,17 @@ class PartyIndicatorService implements PartyIndicatorServiceInterface {
 
 		return $this->plainRows(rows: $rows);
 	}//end read()
+
+	/**
+	 * Find the rows matching the filters, up to the value limit.
+	 *
+	 * @param array<string, mixed> $filters The register, schema and extra filters.
+	 *
+	 * @return mixed What the object service found.
+	 */
+	private function findRows(array $filters): mixed {
+		return $this->objectService->findAll(['filters' => $filters, 'limit' => self::VALUE_LIMIT]);
+	}//end findRows()
 
 	/**
 	 * The pipelinq register id.

@@ -69,13 +69,26 @@ class LeadLineVariantCheck {
 			return null;
 		}
 
-		$stored = $this->reader->read(id: $product, schemaKey: 'product_schema');
-		if ($stored === null || self::hasVariant(product: $stored, code: $code) === true) {
+		if ($this->isKnownVariant(product: $product, code: $code) === true) {
 			return null;
 		}
 
 		return $this->l10n->t('This product has no variant with the code %s', [$code]);
 	}//end refusal()
+
+	/**
+	 * Whether the stored product has a variant with the code, or cannot be read.
+	 *
+	 * @param string $product The product's id.
+	 * @param string $code    The variant code.
+	 *
+	 * @return bool
+	 */
+	private function isKnownVariant(string $product, string $code): bool {
+		$stored = $this->reader->read(id: $product, schemaKey: 'product_schema');
+
+		return $stored === null || self::hasVariant(product: $stored, code: $code) === true;
+	}//end isKnownVariant()
 
 	/**
 	 * Whether the product carries a variant with this code.

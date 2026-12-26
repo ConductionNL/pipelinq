@@ -312,12 +312,7 @@ class PosTenderController extends Controller {
 		$payload = $this->bodyPayload();
 
 		try {
-			$tender = $this->service->addTender(transactionId: $transactionId, payload: $payload);
-			$validation = $this->service->validateTenderSum(transactionId: $transactionId);
-			return new JSONResponse(
-				['tender' => $tender, 'validation' => $validation],
-				Http::STATUS_CREATED
-			);
+			return $this->tenderCreated(transactionId: $transactionId, payload: $payload);
 		} catch (TenderTypeNotFoundException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (OCSNotFoundException $e) {
@@ -335,6 +330,24 @@ class PosTenderController extends Controller {
 			);
 		}//end try
 	}//end addTender()
+
+	/**
+	 * Add the tender and answer with it and the tender-sum validation.
+	 *
+	 * @param string               $transactionId The posTransaction UUID.
+	 * @param array<string, mixed> $payload       The tender body.
+	 *
+	 * @return JSONResponse The created tender and the updated validation summary.
+	 */
+	private function tenderCreated(string $transactionId, array $payload): JSONResponse {
+		$tender = $this->service->addTender(transactionId: $transactionId, payload: $payload);
+		$validation = $this->service->validateTenderSum(transactionId: $transactionId);
+
+		return new JSONResponse(
+			['tender' => $tender, 'validation' => $validation],
+			Http::STATUS_CREATED
+		);
+	}//end tenderCreated()
 
 	/**
 	 * DELETE /api/pos-transactions/{transactionId}/tenders/{tenderId} — remove a tender.

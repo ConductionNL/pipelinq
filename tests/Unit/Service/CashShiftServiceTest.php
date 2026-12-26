@@ -1241,6 +1241,37 @@ class CashShiftServiceTest extends TestCase {
 	}//end testUnreadableStoreGivesNoRows()
 
 	/**
+	 * fetchByShift keeps only the shift's rows when the store ignores the shift filter.
+	 *
+	 * @return void
+	 */
+	public function testFetchByShiftDropsRowsOfOtherShifts(): void {
+		$objects = new class extends CashFakeObjectService {
+			/**
+			 * Answers rows of two shifts, whatever the filter.
+			 *
+			 * @param array<string, mixed> $config        Unused.
+			 * @param bool                 $_rbac         Unused.
+			 * @param bool                 $_multitenancy Unused.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				return [
+					['id' => 'd1', 'shift' => 'shift-1'],
+					['id' => 'd2', 'shift' => 'shift-2'],
+					['id' => 'd3', 'shift' => 'shift-1'],
+				];
+			}
+		};
+		$service = $this->serviceWith(objects: $objects);
+
+		$rows = $service->fetchByShift('cashDrop_schema', 'shift-1');
+
+		$this->assertSame(expected: ['d1', 'd3'], actual: array_column($rows, 'id'));
+	}//end testFetchByShiftDropsRowsOfOtherShifts()
+
+	/**
 	 * Without a configured register the cash store is not found.
 	 *
 	 * @return void

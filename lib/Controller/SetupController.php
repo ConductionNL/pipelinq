@@ -163,24 +163,8 @@ class SetupController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function status(): DataResponse {
-		// Currency is the single REQUIRED step — once set the app is usable.
-		$currencyDone = $this->config(key: 'currency') !== '';
-
-		// The example data step is answered once the operator picked a card,
-		// "None" included, or once a load ran. Picking a dataset WITHOUT loading
-		// it still counts: a nextcloud-vue that predates `loadAction` can only
-		// record the pick, and a step no operator can close covers the app with
-		// the wizard forever (see above).
-		$demoDataDone = ($this->config(key: self::DEMO_DATA_DECIDED_KEY) !== ''
-			|| $this->config(key: self::DATASET_KEY) !== '');
-
-		// Organisation step done once the operator has named the organisation.
-		$organisationDone = $this->config(key: 'receipt_company_name') !== '';
-
-		// The till and integrations steps are optional; each is done once one of its fields is set.
-		$posDone          = $this->anyConfigured(keys: ['receipt_printer_host', 'receipt_email_sender']);
-		$integrationsDone = $this->anyConfigured(keys: ['billing_handoff_manager_group']);
-
+		$steps        = $this->stepStates();
+		$currencyDone = $steps['currency']['done'];
 		if ($currencyDone === true) {
 			$this->appConfig->setValueString(AppIdentity::APP_ID, 'setup_completed_version', (string)self::SETUP_VERSION);
 		}
@@ -197,18 +181,45 @@ class SetupController extends Controller {
 				// Exactly the ids of `manifest.setup.steps`, asserted by
 				// SetupControllerStatusContractTest. Provisioning is not a step:
 				// it is an admin settings action.
-				'steps' => [
-					'welcome' => ['done' => true],
-					'demo-data' => ['done' => $demoDataDone],
-					'currency' => ['done' => $currencyDone],
-					'organisation' => ['done' => $organisationDone],
-					'pos' => ['done' => $posDone],
-					'integrations' => ['done' => $integrationsDone],
-					'done' => ['done' => true],
-				],
+				'steps' => $steps,
 			]
 		);
 	}//end status()
+
+	/**
+	 * Whether each setup step is done, keyed by the step id.
+	 *
+	 * @return array<string, array{done: bool}> The steps.
+	 */
+	private function stepStates(): array {
+		return [
+			'welcome' => ['done' => true],
+			'demo-data' => ['done' => $this->demoDataDecided()],
+			// Currency is the single REQUIRED step — once set the app is usable.
+			'currency' => ['done' => $this->config(key: 'currency') !== ''],
+			// Organisation step done once the operator has named the organisation.
+			'organisation' => ['done' => $this->config(key: 'receipt_company_name') !== ''],
+			// The till and integrations steps are optional; each is done once one of its fields is set.
+			'pos' => ['done' => $this->anyConfigured(keys: ['receipt_printer_host', 'receipt_email_sender'])],
+			'integrations' => ['done' => $this->anyConfigured(keys: ['billing_handoff_manager_group'])],
+			'done' => ['done' => true],
+		];
+	}//end stepStates()
+
+	/**
+	 * Whether the example data step is answered.
+	 *
+	 * It is answered once the operator picked a card, "None" included, or
+	 * once a load ran. Picking a dataset WITHOUT loading it still counts: a
+	 * nextcloud-vue that predates `loadAction` can only record the pick, and
+	 * a step no operator can close covers the app with the wizard forever.
+	 *
+	 * @return bool True when the step is answered.
+	 */
+	private function demoDataDecided(): bool {
+		return $this->config(key: self::DEMO_DATA_DECIDED_KEY) !== ''
+			|| $this->config(key: self::DATASET_KEY) !== '';
+	}//end demoDataDecided()
 
 	/**
 	 * Whether any of the given app config keys holds a value.
@@ -411,6 +422,7 @@ class SetupController extends Controller {
 		}//end try
 	}//end provisionRegister()
 
+
 	/**
 	 * Seed the dataset the operator picked: the one posted as `dataset` by
 	 * the card's Load button, or the stored pick when nothing is posted.
@@ -531,25 +543,7 @@ class SetupController extends Controller {
 				);
 			}
 
-			// Record the decision so `status()` can report the step done. See
-			// DEMO_DATA_DECIDED_KEY — an optional step the server can never
-			// report done covers the whole app with the setup wizard.
-			// Seeding IS choosing the set, so the pick is written too.
-			$this->appConfig->setValueString(AppIdentity::APP_ID, self::DATASET_KEY, DemoSeedServiceInterface::DEMO_DATASET);
-			$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DATA_DECIDED_KEY, 'seeded');
-
-			// The example records that used to ship inside the register descriptor.
-			$example = $this->registerImporter->import();
-
-			$created = (array_sum($result['created']) + $example['imported']);
-			$skipped = (array_sum($result['skipped']) + $example['skipped']);
-			$message = sprintf(
-				'Seeded %d demo object(s) (%d already present). Remove them any time with `occ pipelinq:demo:seed --remove`.',
-				$created,
-				$skipped,
-			);
-
-			return new DataResponse(['success' => true, 'message' => $message]);
+			return new DataResponse(['success' => true, 'message' => $this->recordSeed(result: $result)]);
 		} catch (\Throwable $e) {
 			$this->logger->error('Pipelinq demo seed failed', ['exception' => $e->getMessage()]);
 			return new DataResponse(
@@ -558,6 +552,31 @@ class SetupController extends Controller {
 			);
 		}//end try
 	}//end seedDemoData()
+
+	/**
+	 * Record the seeded set, import the register's example records, and say what was seeded.
+	 *
+	 * @param array{created: array<string, int>, skipped: array<string, int>} $result The demo seed result (counts per schema).
+	 *
+	 * @return string The message for the operator.
+	 */
+	private function recordSeed(array $result): string {
+		// Record the decision so `status()` can report the step done. See
+		// DEMO_DATA_DECIDED_KEY — an optional step the server can never
+		// report done covers the whole app with the setup wizard.
+		// Seeding IS choosing the set, so the pick is written too.
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DATASET_KEY, DemoSeedServiceInterface::DEMO_DATASET);
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DATA_DECIDED_KEY, 'seeded');
+
+		// The example records that used to ship inside the register descriptor.
+		$example = $this->registerImporter->import();
+
+		return sprintf(
+			'Seeded %d demo object(s) (%d already present). Remove them any time with `occ pipelinq:demo:seed --remove`.',
+			(array_sum($result['created']) + $example['imported']),
+			(array_sum($result['skipped']) + $example['skipped']),
+		);
+	}//end recordSeed()
 
 	/**
 	 * Record that an administrator closed or finished the setup wizard.

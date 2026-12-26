@@ -174,22 +174,34 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 				continue;
 			}
 
-			try {
-				$dispatched = $this->blastService->dispatchBlastDeliveries(blastId: $blastId);
-				$total += $dispatched;
-				$this->blastService->updateBlastTotals(blastId: $blastId);
-			} catch (Throwable $e) {
-				// Critical: never abort the whole job on a per-Blast failure.
-				$this->logger->warning(
-					'BlastSendJob: dispatch failed for blast — continuing',
-					['blastId' => $blastId, 'exception' => $e->getMessage()]
-				);
-				continue;
-			}
+			$total += $this->dispatchBlast(blastId: $blastId);
 		}
 
 		return $total;
 	}//end dispatchSendingBlasts()
+
+	/**
+	 * Dispatch one Blast's deliveries and refresh its totals; a failure is logged, never thrown.
+	 *
+	 * @param string $blastId The Blast id.
+	 *
+	 * @return int Deliveries dispatched before any failure.
+	 */
+	private function dispatchBlast(string $blastId): int {
+		$dispatched = 0;
+		try {
+			$dispatched = $this->blastService->dispatchBlastDeliveries(blastId: $blastId);
+			$this->blastService->updateBlastTotals(blastId: $blastId);
+		} catch (Throwable $e) {
+			// Critical: never abort the whole job on a per-Blast failure.
+			$this->logger->warning(
+				'BlastSendJob: dispatch failed for blast — continuing',
+				['blastId' => $blastId, 'exception' => $e->getMessage()]
+			);
+		}
+
+		return $dispatched;
+	}//end dispatchBlast()
 
 	/**
 	 * Drain queued webhook events into the processor.
@@ -215,26 +227,50 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 
 		$processed = 0;
 		foreach ($batch as $envelope) {
-			$provider = (string)($envelope['provider'] ?? 'unknown');
-			$event = ($envelope['event'] ?? []);
-			if (is_array($event) === false) {
-				continue;
-			}
-
-			try {
-				$this->webhookProcessor->processEvent(event: $event, provider: $provider);
-				$processed++;
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'BlastSendJob: webhook event processing failed',
-					['provider' => $provider, 'exception' => $e->getMessage()]
-				);
-			}
-		}//end foreach
+			$processed += (int)$this->processEnvelope(envelope: $envelope);
+		}
 
 		$this->writeQueue(queue: $remainder);
 		return $processed;
 	}//end drainWebhookQueue()
+
+	/**
+	 * Hand one queued envelope to the webhook processor; a failure is logged, never thrown.
+	 *
+	 * @param mixed $envelope The queued envelope: provider and event, anything else is skipped.
+	 *
+	 * @return bool True when the processor took the event.
+	 */
+	private function processEnvelope(mixed $envelope): bool {
+		$provider = (string)($envelope['provider'] ?? 'unknown');
+		$event = ($envelope['event'] ?? []);
+		if (is_array($event) === false) {
+			return false;
+		}
+
+		return $this->processEvent(event: $event, provider: $provider);
+	}//end processEnvelope()
+
+	/**
+	 * Hand one webhook event to the processor; a failure is logged, never thrown.
+	 *
+	 * @param array<string, mixed> $event    The normalised event.
+	 * @param string               $provider The provider key.
+	 *
+	 * @return bool True when the processor took the event.
+	 */
+	private function processEvent(array $event, string $provider): bool {
+		try {
+			$this->webhookProcessor->processEvent(event: $event, provider: $provider);
+			return true;
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'BlastSendJob: webhook event processing failed',
+				['provider' => $provider, 'exception' => $e->getMessage()]
+			);
+			return false;
+		}
+	}//end processEvent()
 
 	/**
 	 * Append one webhook event envelope to the queue (called from the

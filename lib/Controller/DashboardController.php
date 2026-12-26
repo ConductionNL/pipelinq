@@ -131,31 +131,13 @@ class DashboardController extends Controller {
 	 * @spec            openspec/specs/ticket-decisions/spec.md#requirement-decisions-on-the-linked-case-show-on-the-ticket-req-tdt-002
 	 */
 	public function page(): TemplateResponse {
-		$this->initialState->provideInitialState(
-			MenuStructureInterface::KEY,
-			$this->menuStructure->normalise(
-				stored: $this->appConfig->getValueString(AppIdentity::APP_ID, MenuStructureInterface::KEY, '')
-			)
-		);
-		$this->initialState->provideInitialState(
-			MenuStructureInterface::MODULES_KEY,
-			$this->menuStructure->normaliseModules(
-				stored: $this->appConfig->getValueString(AppIdentity::APP_ID, MenuStructureInterface::MODULES_KEY, '')
-			)
-		);
-
+		$this->provideMenuState();
 		$this->initialState->provideInitialState(
 			'version',
 			$this->appManager->getAppVersion(appId: AppIdentity::APP_ID)
 		);
 
-		$caseTarget = [];
-		$location = $this->handoffService->implementerLocation(kindUri: self::KIND_CASE);
-		if ($location !== null) {
-			$caseTarget = ['caseRegister' => $location['register'], 'caseSchema' => $location['schema']];
-		}
-
-		$this->initialState->provideInitialState('case_target', $caseTarget);
+		$this->initialState->provideInitialState('case_target', $this->caseTarget());
 		$this->initialState->provideInitialState(self::MANIFEST_DELTA_KEY, $this->manifestDelta());
 		$this->initialState->provideInitialState(self::SUPPORT_NOTE_KEY, $this->showsSupportNote());
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
@@ -169,6 +151,40 @@ class DashboardController extends Controller {
 
 		return new TemplateResponse(AppIdentity::APP_ID, 'index');
 	}//end page()
+
+	/**
+	 * Provide the stored menu structure and its modules as initial state.
+	 *
+	 * @return void
+	 */
+	private function provideMenuState(): void {
+		$this->initialState->provideInitialState(
+			MenuStructureInterface::KEY,
+			$this->menuStructure->normalise(
+				stored: $this->appConfig->getValueString(AppIdentity::APP_ID, MenuStructureInterface::KEY, '')
+			)
+		);
+		$this->initialState->provideInitialState(
+			MenuStructureInterface::MODULES_KEY,
+			$this->menuStructure->normaliseModules(
+				stored: $this->appConfig->getValueString(AppIdentity::APP_ID, MenuStructureInterface::MODULES_KEY, '')
+			)
+		);
+	}//end provideMenuState()
+
+	/**
+	 * Where a case is created: the register and schema of the case implementer, or nothing.
+	 *
+	 * @return array<string,string> The target, empty without an implementer.
+	 */
+	private function caseTarget(): array {
+		$location = $this->handoffService->implementerLocation(kindUri: self::KIND_CASE);
+		if ($location === null) {
+			return [];
+		}
+
+		return ['caseRegister' => $location['register'], 'caseSchema' => $location['schema']];
+	}//end caseTarget()
 
 	/**
 	 * Whether the first-open support note may open: only the app setting `show_support_note` = `false` turns it off.

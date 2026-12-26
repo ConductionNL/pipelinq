@@ -140,34 +140,70 @@ class ForecastSettingsController extends Controller {
 	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
 	public function index(): JSONResponse {
 		$app = AppIdentity::APP_ID;
-		$greenDefault = (string)ForecastServiceInterface::ACCURACY_GREEN_DEFAULT;
-		$amberDefault = (string)ForecastServiceInterface::ACCURACY_AMBER_DEFAULT;
-		$thresholdKey = ForecastDealServiceInterface::COMMIT_THRESHOLD_KEY;
-		$thresholdValue = ForecastDealServiceInterface::COMMIT_THRESHOLD_DEFAULT;
-		$atRiskPctKey = QuotaServiceInterface::AT_RISK_PERCENT_KEY;
-		$atRiskPctValue = QuotaServiceInterface::AT_RISK_PERCENT_DEFAULT;
 
 		return new JSONResponse(
 			[
-				'commit_threshold' => $this->appConfig->getValueInt($app, $thresholdKey, $thresholdValue),
-				'pipeline_target' => $this->appConfig->getValueInt($app, ForecastServiceInterface::PIPELINE_TARGET_KEY, 0),
-				'generation_timezone' => $this->appConfig->getValueString($app, 'forecast_generation_timezone', 'UTC'),
-				'generation_day' => $this->appConfig->getValueInt($app, 'forecast_generation_day', 1),
-				'generation_hour' => $this->appConfig->getValueInt($app, 'forecast_generation_hour', 6),
-				'accuracy_green' => $this->appConfig->getValueString($app, ForecastServiceInterface::ACCURACY_GREEN_KEY, $greenDefault),
-				'accuracy_amber' => $this->appConfig->getValueString($app, ForecastServiceInterface::ACCURACY_AMBER_KEY, $amberDefault),
-				'at_risk_percent' => $this->appConfig->getValueInt($app, $atRiskPctKey, $atRiskPctValue),
-				'at_risk_days' => $this->appConfig->getValueInt($app, QuotaServiceInterface::AT_RISK_DAYS_KEY, QuotaServiceInterface::AT_RISK_DAYS_DEFAULT),
-				'reporting_currency' => $this->exchangeRate->getReportingCurrency(),
-				'exchange_rates' => (object)$this->exchangeRate->getRates(),
-				'rate_overrides' => (object)$this->exchangeRate->overrideStore()->getOverrides(),
-				'rate_sources' => (object)$this->exchangeRate->describeRates(),
-				'max_rate_age_days' => $this->exchangeRate->getMaxRateAgeDays(),
+				...$this->scheduleSettings(),
+				...$this->accuracySettings(),
+				...$this->rateSettings(),
 				'manager_group' => $this->appConfig->getValueString($app, ForecastAccessPolicyInterface::MANAGER_GROUP_KEY, ''),
 				'team_groups' => $this->appConfig->getValueString($app, SnapshotGenerationServiceInterface::TEAMS_KEY, ''),
 			]
 		);
 	}//end index()
+
+	/**
+	 * The commit threshold, pipeline target and when snapshots are generated.
+	 *
+	 * @return array<string, int|string>
+	 */
+	private function scheduleSettings(): array {
+		$app = AppIdentity::APP_ID;
+		$thresholdKey = ForecastDealServiceInterface::COMMIT_THRESHOLD_KEY;
+
+		return [
+			'commit_threshold' => $this->appConfig->getValueInt($app, $thresholdKey, ForecastDealServiceInterface::COMMIT_THRESHOLD_DEFAULT),
+			'pipeline_target' => $this->appConfig->getValueInt($app, ForecastServiceInterface::PIPELINE_TARGET_KEY, 0),
+			'generation_timezone' => $this->appConfig->getValueString($app, 'forecast_generation_timezone', 'UTC'),
+			'generation_day' => $this->appConfig->getValueInt($app, 'forecast_generation_day', 1),
+			'generation_hour' => $this->appConfig->getValueInt($app, 'forecast_generation_hour', 6),
+		];
+	}//end scheduleSettings()
+
+	/**
+	 * The accuracy bands and when a quota counts as at risk.
+	 *
+	 * @return array<string, int|string>
+	 */
+	private function accuracySettings(): array {
+		$app = AppIdentity::APP_ID;
+		$greenDefault = (string)ForecastServiceInterface::ACCURACY_GREEN_DEFAULT;
+		$amberDefault = (string)ForecastServiceInterface::ACCURACY_AMBER_DEFAULT;
+		$atRiskPctKey = QuotaServiceInterface::AT_RISK_PERCENT_KEY;
+		$atRiskDaysKey = QuotaServiceInterface::AT_RISK_DAYS_KEY;
+
+		return [
+			'accuracy_green' => $this->appConfig->getValueString($app, ForecastServiceInterface::ACCURACY_GREEN_KEY, $greenDefault),
+			'accuracy_amber' => $this->appConfig->getValueString($app, ForecastServiceInterface::ACCURACY_AMBER_KEY, $amberDefault),
+			'at_risk_percent' => $this->appConfig->getValueInt($app, $atRiskPctKey, QuotaServiceInterface::AT_RISK_PERCENT_DEFAULT),
+			'at_risk_days' => $this->appConfig->getValueInt($app, $atRiskDaysKey, QuotaServiceInterface::AT_RISK_DAYS_DEFAULT),
+		];
+	}//end accuracySettings()
+
+	/**
+	 * The reporting currency, its exchange rates, their overrides and sources, and their maximum age.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function rateSettings(): array {
+		return [
+			'reporting_currency' => $this->exchangeRate->getReportingCurrency(),
+			'exchange_rates' => (object)$this->exchangeRate->getRates(),
+			'rate_overrides' => (object)$this->exchangeRate->overrideStore()->getOverrides(),
+			'rate_sources' => (object)$this->exchangeRate->describeRates(),
+			'max_rate_age_days' => $this->exchangeRate->getMaxRateAgeDays(),
+		];
+	}//end rateSettings()
 
 	/**
 	 * Persist forecast configuration changes.

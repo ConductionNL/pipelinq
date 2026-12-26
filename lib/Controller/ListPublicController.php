@@ -229,21 +229,47 @@ class ListPublicController extends Controller {
 	#[AnonRateLimit(limit: 30, period: 300)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function unsubscribePage(string $token): DataDisplayResponse {
-		$peek = null;
-		try {
-			$peek = $this->subscriptions->peekUnsubscribeToken(token: $token);
-		} catch (Throwable $e) {
-			$this->logger->warning('ListPublicController.unsubscribePage: failed', ['exception' => $e->getMessage()]);
-		}
-
+		$peek = $this->peekToken(token: $token);
 		if ($peek === null) {
 			$this->registerRejectedToken();
 			return $this->gonePage();
 		}
 
-		$listName = (string)($peek['list']['name'] ?? '');
+		return $this->page(
+			text: new ListPageText(
+				title: $this->l10n->t('Unsubscribe'),
+				heading: $this->l10n->t('Unsubscribe from %s', [(string)($peek['list']['name'] ?? '')]),
+				body: $this->l10n->t('Do you no longer want to receive messages from this list?'),
+				form: $this->unsubscribeForm(),
+			)
+		);
+	}//end unsubscribePage()
+
+	/**
+	 * Read what an unsubscribe token names without using it up.
+	 *
+	 * @param string $token The signed unsubscribe token.
+	 *
+	 * @return array<string, mixed>|null The token's list, or null when it does not verify.
+	 */
+	private function peekToken(string $token): ?array {
+		try {
+			return $this->subscriptions->peekUnsubscribeToken(token: $token);
+		} catch (Throwable $e) {
+			$this->logger->warning('ListPublicController.unsubscribePage: failed', ['exception' => $e->getMessage()]);
+			return null;
+		}
+	}//end peekToken()
+
+	/**
+	 * The confirmation form of the unsubscribe page.
+	 *
+	 * @return string The escaped form markup.
+	 */
+	private function unsubscribeForm(): string {
 		$action = $this->escape(value: $this->request->getRequestUri());
-		$form = '<form method="post" action="' . $action . '">'
+
+		return '<form method="post" action="' . $action . '">'
 			. '<button type="submit" name="confirmed" value="1">'
 			. $this->escape(value: $this->l10n->t('Yes, unsubscribe me'))
 			. '</button>'
@@ -251,16 +277,7 @@ class ListPublicController extends Controller {
 			. $this->escape(value: $this->l10n->t('Also stop every other list from this sender'))
 			. '</label>'
 			. '</form>';
-
-		return $this->page(
-			text: new ListPageText(
-				title: $this->l10n->t('Unsubscribe'),
-				heading: $this->l10n->t('Unsubscribe from %s', [$listName]),
-				body: $this->l10n->t('Do you no longer want to receive messages from this list?'),
-				form: $form,
-			)
-		);
-	}//end unsubscribePage()
+	}//end unsubscribeForm()
 
 	/**
 	 * POST /api/lists/unsubscribe/{token} — the one-click unsubscribe.

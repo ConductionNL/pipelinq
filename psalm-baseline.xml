@@ -1091,8 +1091,6 @@
   </file>
   <file src="lib/Service/AnalyticsService.php">
     <InvalidOperand>
-      <code><![CDATA[$buckets[$key] += (float)($lead['value'] ?? 0)]]></code>
-      <code><![CDATA[$buckets[$key] += 1]]></code>
       <code><![CDATA[$closed['wonCount'] * 100.0]]></code>
       <code><![CDATA[$closed['wonValue'] / $closed['wonCount']]]></code>
       <code><![CDATA[$part * 100.0]]></code>
@@ -2610,12 +2608,6 @@
     </InvalidOperand>
   </file>
   <file src="lib/Service/RapportageService.php">
-    <InvalidOperand>
-      <code><![CDATA[$totals['daysSum'] / $totals['daysCount']]]></code>
-      <code><![CDATA[$totals['lostValueSum'] / $lostCount]]></code>
-      <code><![CDATA[$totals['wonValueSum'] / $wonCount]]></code>
-      <code><![CDATA[($wonCount / $total) * 100.0]]></code>
-    </InvalidOperand>
     <MissingOverrideAttribute>
       <code><![CDATA[public function getAgingBuckets(): array {]]></code>
       <code><![CDATA[public function getSourcePerformance(?string $dateFrom = null, ?string $dateTo = null): array {]]></code>

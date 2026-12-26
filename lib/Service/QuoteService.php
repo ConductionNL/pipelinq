@@ -73,36 +73,9 @@ class QuoteService {
 	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-the-quote-shows-vat-per-rate-req-qslice-003
 	 */
 	public function vatTotals(array $lines): array {
-		$groups = [];
-		foreach ($lines as $line) {
-			$net  = $this->lineNet(line: $line);
-			$rate = $this->lineRate(line: $line);
-			$key  = (string) $rate;
-			if (isset($groups[$key]) === false) {
-				$groups[$key] = ['rate' => $rate, 'net' => 0.0, 'vat' => 0.0];
-			}
-
-			$groups[$key]['net'] += $net;
-			$groups[$key]['vat'] += round($net * (float) $rate / 100, 2);
-		}
-
-		usort($groups, static fn (array $a, array $b): int => ((float) $b['rate'] <=> (float) $a['rate']));
-
-		$rates = [];
-		$net   = 0.0;
-		$vat   = 0.0;
-		foreach ($groups as $group) {
-			$groupNet = round($group['net'], 2);
-			$groupVat = round($group['vat'], 2);
-			$rates[]  = [
-				'rate'  => $group['rate'],
-				'net'   => $groupNet,
-				'vat'   => $groupVat,
-				'gross' => round($groupNet + $groupVat, 2),
-			];
-			$net += $groupNet;
-			$vat += $groupVat;
-		}
+		$rates = array_map(fn (array $group): array => $this->vatRow(group: $group), $this->vatGroups(lines: $lines));
+		$net   = (float) array_sum(array_column($rates, 'net'));
+		$vat   = (float) array_sum(array_column($rates, 'vat'));
 
 		return [
 			'rates'        => $rates,
@@ -111,6 +84,48 @@ class QuoteService {
 			'totalInclVat' => round($net + $vat, 2),
 		];
 	}//end vatTotals()
+
+	/**
+	 * The lines' net amounts and VAT summed per rate, highest rate first.
+	 *
+	 * @param array<int, array<string, mixed>> $lines The quote lines.
+	 *
+	 * @return list<array{rate: float|int|string, net: float, vat: float}>
+	 */
+	private function vatGroups(array $lines): array {
+		$groups = [];
+		foreach ($lines as $line) {
+			$net  = $this->lineNet(line: $line);
+			$rate = $this->lineRate(line: $line);
+			$key  = (string) $rate;
+			$groups[$key] ??= ['rate' => $rate, 'net' => 0.0, 'vat' => 0.0];
+			$groups[$key]['net'] += $net;
+			$groups[$key]['vat'] += round($net * (float) $rate / 100, 2);
+		}
+
+		usort($groups, static fn (array $a, array $b): int => ((float) $b['rate'] <=> (float) $a['rate']));
+
+		return $groups;
+	}//end vatGroups()
+
+	/**
+	 * One rate's row: net and VAT rounded to cents, and their gross.
+	 *
+	 * @param array{rate: float|int|string, net: float, vat: float} $group The summed rate group.
+	 *
+	 * @return array{rate: float|int|string, net: float, vat: float, gross: float}
+	 */
+	private function vatRow(array $group): array {
+		$groupNet = round($group['net'], 2);
+		$groupVat = round($group['vat'], 2);
+
+		return [
+			'rate'  => $group['rate'],
+			'net'   => $groupNet,
+			'vat'   => $groupVat,
+			'gross' => round($groupNet + $groupVat, 2),
+		];
+	}//end vatRow()
 
 	/**
 	 * The next quote number, "OFF-2026-0042". It comes from the same yearly
@@ -184,18 +199,28 @@ class QuoteService {
 			return $rate;
 		}
 
-		$product  = ($line['product'] ?? null);
-		$vatClass = null;
-		if (is_array($product) === true && (string) ($product['vatClass'] ?? '') !== '') {
-			$vatClass = (string) $product['vatClass'];
-		}
-
-		if ($vatClass === null && $this->settings !== null) {
-			$vatClass = $this->settings->defaultVatClass();
-		}
-
-		return $this->catalog->btwClassToRate(vatClass: $vatClass);
+		return $this->catalog->btwClassToRate(vatClass: $this->vatClassOf(line: $line));
 	}//end lineRate()
+
+	/**
+	 * The VAT class of a line: its product's, else the default from the settings, else null.
+	 *
+	 * @param array<string, mixed> $line The quote line.
+	 *
+	 * @return string|null The VAT class.
+	 */
+	private function vatClassOf(array $line): ?string {
+		$product = ($line['product'] ?? null);
+		if (is_array($product) === true && (string) ($product['vatClass'] ?? '') !== '') {
+			return (string) $product['vatClass'];
+		}
+
+		if ($this->settings !== null) {
+			return $this->settings->defaultVatClass();
+		}
+
+		return null;
+	}//end vatClassOf()
 
 	/**
 	 * How a contact or client is addressed: its name, else its first and last name.

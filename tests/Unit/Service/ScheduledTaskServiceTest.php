@@ -451,6 +451,27 @@ class ScheduledTaskServiceTest extends TestCase {
 	}//end testOverdueQueryIncludesInProgressTasks()
 
 	/**
+	 * The overdue query takes the oldest deadlines first and at most 100 rows.
+	 *
+	 * @return void
+	 */
+	public function testOverdueQueryTakesTheOldestHundredFirst(): void {
+		$stub = $this->overdueStub(task: []);
+		$seen = null;
+		$stub->findAllCallback = static function (array $config) use (&$seen): array {
+			if (isset($config['filters']['deadline']['<']) === true) {
+				$seen = [$config['order'], $config['limit']];
+			}
+
+			return [];
+		};
+
+		$this->makeService(objectService: $stub)->processScheduledTasks();
+
+		$this->assertSame(expected: [['deadline' => 'ASC'], 100], actual: $seen);
+	}//end testOverdueQueryTakesTheOldestHundredFirst()
+
+	/**
 	 * An in-progress task past the expiry cut expires.
 	 *
 	 * @return void

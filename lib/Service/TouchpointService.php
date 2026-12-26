@@ -124,28 +124,46 @@ class TouchpointService implements TouchpointServiceInterface {
 			filters: ['campaignId' => trim($campaignId)],
 		);
 
+		return $this->inWrittenOrder(rows: $rows);
+	}//end forCampaign()
+
+	/**
+	 * Sort rows by `occurredAt`, rows sharing a timestamp keeping the order they came in.
+	 *
+	 * @param array<int|string, array<string, mixed>> $rows The touchpoints as the store returned them.
+	 *
+	 * @return array<int, array<string, mixed>> The touchpoints, oldest first.
+	 */
+	private function inWrittenOrder(array $rows): array {
 		$indexed = [];
 		foreach ($rows as $index => $row) {
 			$indexed[] = ['index' => $index, 'row' => $row];
 		}
 
-		usort(
-			$indexed,
-			static function (array $left, array $right): int {
-				$compared = strcmp(
-					(string)($left['row']['occurredAt'] ?? ''),
-					(string)($right['row']['occurredAt'] ?? '')
-				);
-				if ($compared !== 0) {
-					return $compared;
-				}
-
-				return ($left['index'] <=> $right['index']);
-			}
-		);
+		usort($indexed, static fn (array $left, array $right): int => self::compareOccurrence(left: $left, right: $right));
 
 		return array_map(static fn (array $entry): array => $entry['row'], $indexed);
-	}//end forCampaign()
+	}//end inWrittenOrder()
+
+	/**
+	 * Compare two indexed touchpoints by `occurredAt`, then by the index they came in at.
+	 *
+	 * @param array<string, mixed> $left  The first touchpoint with its index.
+	 * @param array<string, mixed> $right The second touchpoint with its index.
+	 *
+	 * @return int Negative, zero or positive, as `usort` wants.
+	 */
+	private static function compareOccurrence(array $left, array $right): int {
+		$compared = strcmp(
+			(string)($left['row']['occurredAt'] ?? ''),
+			(string)($right['row']['occurredAt'] ?? '')
+		);
+		if ($compared !== 0) {
+			return $compared;
+		}
+
+		return ($left['index'] <=> $right['index']);
+	}//end compareOccurrence()
 
 	/**
 	 * Whether a touchpoint already carries this nonce.

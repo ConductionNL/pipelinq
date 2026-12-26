@@ -197,16 +197,9 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	 * @return string The title, '' when it cannot be encoded.
 	 */
 	private function stringifyTitleMap(array $title): string {
-		foreach (['en', 'en_GB', 'en_US', 'nl', 'nl_NL'] as $lang) {
-			if (isset($title[$lang]) === true && is_scalar($title[$lang]) === true) {
-				return (string)$title[$lang];
-			}
-		}
-
-		foreach ($title as $value) {
-			if (is_scalar($value) === true) {
-				return (string)$value;
-			}
+		$text = (self::preferredTitle(title: $title) ?? self::firstScalarTitle(title: $title));
+		if ($text !== null) {
+			return $text;
 		}
 
 		// No usable scalar member: fall back to a compact JSON encoding so
@@ -219,6 +212,40 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 
 		return '';
 	}//end stringifyTitleMap()
+
+	/**
+	 * The title in the first preferred language that has a scalar value.
+	 *
+	 * @param array<string, mixed> $title The title per language.
+	 *
+	 * @return string|null The title, or null.
+	 */
+	private static function preferredTitle(array $title): ?string {
+		foreach (['en', 'en_GB', 'en_US', 'nl', 'nl_NL'] as $lang) {
+			if (isset($title[$lang]) === true && is_scalar($title[$lang]) === true) {
+				return (string)$title[$lang];
+			}
+		}
+
+		return null;
+	}//end preferredTitle()
+
+	/**
+	 * The first scalar value of a title map, in any language.
+	 *
+	 * @param array<string, mixed> $title The title per language.
+	 *
+	 * @return string|null The title, or null.
+	 */
+	private static function firstScalarTitle(array $title): ?string {
+		foreach ($title as $value) {
+			if (is_scalar($value) === true) {
+				return (string)$value;
+			}
+		}
+
+		return null;
+	}//end firstScalarTitle()
 
 	/**
 	 * Coerce a scalar-ish value to string, mapping arrays/objects/null to ''.

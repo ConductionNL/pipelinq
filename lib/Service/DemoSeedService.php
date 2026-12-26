@@ -207,6 +207,37 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	];
 
 	/**
+	 * The datasets the setup wizard offers: none, or the example data.
+	 */
+	private const CHOICES = [
+		[
+			'id'          => self::NONE_DATASET,
+			'label'       => 'None, I will set this up myself',
+			'description' => 'Nothing is seeded. You start with an empty app and add your own data.',
+			'objectCount' => 0,
+			'icon'        => 'CloseCircleOutline',
+		],
+		[
+			'id'    => self::DEMO_DATASET,
+			'label' => 'Example data',
+			// 🔴 NAMES WHAT IT CREATES. The sections below are the ones
+			// SECTIONS declares, so the sentence and the seeder cannot
+			// drift apart without this list changing too.
+			'description' => (
+				'A worked CRM: clients and contacts, pipelines, products and leads, requests, '
+				. 'complaints and contact moments, tasks and contracts, point of sale, '
+				. 'bookable services and resources with this week\'s bookings, marketing journeys that are not switched on, published social '
+				. 'posts with their numbers, and search queries for the keyword pages. '
+				. 'It shows the lists, '
+				. 'detail pages and dashboards working. Safe to run more than once, and '
+				. '`occ pipelinq:demo:seed --remove` takes it away again.'
+			),
+			'objectCount' => 0,
+			'icon'        => 'DatabaseOutline',
+		],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DemoSeedContext     $context         Register, schemas, store and seed definitions.
@@ -238,34 +269,7 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 * @spec exclude Demo-data choice list; ADR-111 rule 1 has no per-app behavioural spec.
 	 */
 	public function listChoices(): array {
-		return [
-			[
-				'id'          => self::NONE_DATASET,
-				'label'       => 'None, I will set this up myself',
-				'description' => 'Nothing is seeded. You start with an empty app and add your own data.',
-				'objectCount' => 0,
-				'icon'        => 'CloseCircleOutline',
-			],
-			[
-				'id'    => self::DEMO_DATASET,
-				'label' => 'Example data',
-				// 🔴 NAMES WHAT IT CREATES. The sections below are the ones
-				// SECTIONS declares, so the sentence and the seeder cannot
-				// drift apart without this list changing too.
-				'description' => (
-					'A worked CRM: clients and contacts, pipelines, products and leads, requests, '
-					. 'complaints and contact moments, tasks and contracts, point of sale, '
-					. 'bookable services and resources with this week\'s bookings, marketing journeys that are not switched on, published social '
-					. 'posts with their numbers, and search queries for the keyword pages. '
-					. 'It shows the lists, '
-					. 'detail pages and dashboards working. Safe to run more than once, and '
-					. '`occ pipelinq:demo:seed --remove` takes it away again.'
-				),
-				'objectCount' => 0,
-				'icon'        => 'DatabaseOutline',
-			],
-		];
-
+		return self::CHOICES;
 	}//end listChoices()
 
 	/**
@@ -367,36 +371,90 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 * @return array<string, mixed> The run, with a `failure` answer when Contacts is unavailable.
 	 */
 	private function seedDefinition(array $definition, array $scope): array {
-		['section' => $section, 'run' => $run] = $scope;
-		$name = $section['name'];
-		$target = $section['target'];
-		$data = $this->values->resolvePlaceholders(data: $definition['data']);
-		$data = $this->linkReferences(data: $data, seed: ['definition' => $definition, 'uuids' => $run['uuids'], 'ticketType' => $target->ticketType]);
+		$section = $scope['section'];
+		$data = $this->seedData(definition: $definition, scope: $scope);
 
 		$existingUuid = $section['index'][(string)$data[$section['lookupField']]][0] ?? null;
 		if ($existingUuid !== null) {
 			return $this->reuseExisting(found: ['uuid' => $existingUuid, 'key' => $definition['key'], 'data' => $data], scope: $scope);
 		}
 
-		$identityType = (self::CONTACT_FIRST_SECTIONS[$name] ?? null);
-		if ($identityType !== null) {
-			$data = $this->withProvisionedIdentity(data: $data, objectType: $identityType);
-			if ($data === null) {
-				$run['failure'] = [
-					'success' => false,
-					'message' => 'Nextcloud Contacts is unavailable — cannot provision demo ' . $identityType . ' identities.',
-					'created' => $run['created'],
-					'skipped' => $run['skipped'],
-				];
-				return $run;
-			}
+		$data = $this->withSectionIdentity(data: $data, section: $section['name']);
+		if ($data === null) {
+			return $this->identityFailure(run: $scope['run'], section: $section['name']);
 		}
 
-		$saved = $this->writer->save(target: $target, data: $data);
-		$run['uuids'][$name . ':' . $definition['key']] = (string)$saved->getUuid();
+		$saved = $this->writer->save(target: $section['target'], data: $data);
+		return $this->recordSaved(scope: $scope, created: ['key' => $definition['key'], 'saved' => $saved]);
+	}//end seedDefinition()
+
+	/**
+	 * The definition's data with its placeholders resolved and its references linked.
+	 *
+	 * @param array<string, mixed> $definition The seed definition.
+	 * @param array<string, mixed> $scope      The section and the run so far.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function seedData(array $definition, array $scope): array {
+		$data = $this->values->resolvePlaceholders(data: $definition['data']);
+
+		return $this->linkReferences(
+			data: $data,
+			seed: ['definition' => $definition, 'uuids' => $scope['run']['uuids'], 'ticketType' => $scope['section']['target']->ticketType]
+		);
+	}//end seedData()
+
+	/**
+	 * The data with a provisioned Contacts identity, for a section whose records start from a contact.
+	 *
+	 * @param array<string, mixed> $data    The record data.
+	 * @param string               $section The section name.
+	 *
+	 * @return array<string, mixed>|null Null when Contacts cannot provision the identity.
+	 */
+	private function withSectionIdentity(array $data, string $section): ?array {
+		$identityType = (self::CONTACT_FIRST_SECTIONS[$section] ?? null);
+		if ($identityType === null) {
+			return $data;
+		}
+
+		return $this->withProvisionedIdentity(data: $data, objectType: $identityType);
+	}//end withSectionIdentity()
+
+	/**
+	 * The run, stopped because Contacts could not provision a section's identities.
+	 *
+	 * @param array<string, mixed> $run     The run so far.
+	 * @param string               $section The section name.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function identityFailure(array $run, string $section): array {
+		$run['failure'] = [
+			'success' => false,
+			'message' => 'Nextcloud Contacts is unavailable — cannot provision demo ' . self::CONTACT_FIRST_SECTIONS[$section] . ' identities.',
+			'created' => $run['created'],
+			'skipped' => $run['skipped'],
+		];
+		return $run;
+	}//end identityFailure()
+
+	/**
+	 * The run with a newly saved record counted and its uuid remembered under its seed key.
+	 *
+	 * @param array<string, mixed> $scope   The section and the run so far.
+	 * @param array<string, mixed> $created The seed `key` and the `saved` entity.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function recordSaved(array $scope, array $created): array {
+		$run = $scope['run'];
+		$name = $scope['section']['name'];
+		$run['uuids'][$name . ':' . $created['key']] = (string)$created['saved']->getUuid();
 		$run['created'][$name]++;
 		return $run;
-	}//end seedDefinition()
+	}//end recordSaved()
 
 	/**
 	 * Count an existing demo object as skipped, remember its uuid, and relink it.

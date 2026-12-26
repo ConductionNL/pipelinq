@@ -215,34 +215,45 @@ class BrpCacheService implements BrpCacheServiceInterface {
 
 			$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 			$expired = $now->modify('-1 second')->format(DATE_ATOM);
+			$expiry = ['target' => new ObjectFindTarget(register: $register, schema: $schema), 'at' => $expired];
 			$count = 0;
 			foreach (($results ?? []) as $object) {
-				$arr = $this->toArray(value: $object);
-				$uuid = (string)($arr['@self']['id'] ?? $arr['id'] ?? '');
-				if ($uuid === '') {
-					continue;
+				if ($this->expireRow(object: $object, expiry: $expiry) === true) {
+					$count++;
 				}
-
-				$arr['retentionTo'] = $expired;
-				$this->getObjectService()->saveObject(
-					object: $arr,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: $register, schema: $schema),
-						uuid: $uuid
-					)
-				);
-				$count++;
 			}
 
 			return $count;
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'BRP cache invalidate failed',
-				['error' => $e->getMessage()]
-			);
+			$this->logger->error('BRP cache invalidate failed', ['error' => $e->getMessage()]);
 			return 0;
 		}//end try
 	}//end invalidate()
+
+	/**
+	 * Save one cached row with its retention set to the given moment.
+	 *
+	 * @param mixed                                     $object The cached row as the object service returned it.
+	 * @param array{target: ObjectFindTarget, at: string} $expiry The cache register and schema, and the retention moment to write (ATOM).
+	 *
+	 * @return bool True when the row was saved; false for a row without an id.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-004-03
+	 */
+	private function expireRow(mixed $object, array $expiry): bool {
+		$arr = $this->toArray(value: $object);
+		$uuid = (string)($arr['@self']['id'] ?? $arr['id'] ?? '');
+		if ($uuid === '') {
+			return false;
+		}
+
+		$arr['retentionTo'] = $expiry['at'];
+		$this->getObjectService()->saveObject(
+			object: $arr,
+			options: new ObjectSaveOptions(target: $expiry['target'], uuid: $uuid)
+		);
+		return true;
+	}//end expireRow()
 
 	/**
 	 * Get the configured cache TTL (hours).

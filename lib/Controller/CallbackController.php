@@ -90,38 +90,56 @@ class CallbackController extends Controller {
 
 		$this->applyAcceptLanguage();
 
-		$result = $this->request->getParam('result', '');
-		$notes = $this->request->getParam('notes', '');
-
-		if (empty($result) === true) {
-			return new JSONResponse(
-				['error' => $this->l10n->t('Attempt result is required')],
-				Http::STATUS_BAD_REQUEST
-			);
-		}
-
 		try {
-			$taskData = $this->authorizedTask(id: $id, userId: $user->getUID());
-			if ($taskData instanceof JSONResponse) {
-				return $taskData;
-			}
-
-			$taskData = $this->callbackService->addAttempt($taskData, $result, $notes);
-			$taskData = $this->scheduledTaskService->updateScheduledTask($id, $taskData);
-			$suggestClose = $this->callbackService->isAttemptThresholdReached($taskData);
-
-			return new JSONResponse(
-				[
-					'task' => $taskData,
-					'suggestClose' => $suggestClose,
-					'attemptCount' => count($taskData['attempts'] ?? []),
-				]
-			);
+			return $this->logAttempt(id: $id, userId: $user->getUID());
 		} catch (\Exception $e) {
 			$this->logFailure(action: 'attempt', error: $e);
 			return $this->serverError(message: $this->l10n->t('Failed to log callback attempt'));
-		}//end try
+		}
 	}//end attempt()
+
+	/**
+	 * Log the request's attempt on a callback task the user may work on.
+	 *
+	 * @param string $id     The task id.
+	 * @param string $userId The acting user.
+	 *
+	 * @return JSONResponse The task and whether to suggest closing it, or 400 / the refusal.
+	 */
+	private function logAttempt(string $id, string $userId): JSONResponse {
+		$result = $this->request->getParam('result', '');
+		if (empty($result) === true) {
+			return new JSONResponse(['error' => $this->l10n->t('Attempt result is required')], Http::STATUS_BAD_REQUEST);
+		}
+
+		$taskData = $this->authorizedTask(id: $id, userId: $userId);
+		if ($taskData instanceof JSONResponse) {
+			return $taskData;
+		}
+
+		$taskData = $this->callbackService->addAttempt($taskData, $result, $this->request->getParam('notes', ''));
+		return $this->attemptLogged(id: $id, taskData: $taskData);
+	}//end logAttempt()
+
+	/**
+	 * Store the task with its new attempt and answer it.
+	 *
+	 * @param string               $id       The task id.
+	 * @param array<string, mixed> $taskData The task with the attempt added.
+	 *
+	 * @return JSONResponse
+	 */
+	private function attemptLogged(string $id, array $taskData): JSONResponse {
+		$taskData = $this->scheduledTaskService->updateScheduledTask($id, $taskData);
+
+		return new JSONResponse(
+			[
+				'task' => $taskData,
+				'suggestClose' => $this->callbackService->isAttemptThresholdReached($taskData),
+				'attemptCount' => count($taskData['attempts'] ?? []),
+			]
+		);
+	}//end attemptLogged()
 
 	/**
 	 * Claim a group-assigned task for the current user.
@@ -142,28 +160,36 @@ class CallbackController extends Controller {
 		$this->applyAcceptLanguage();
 
 		try {
-			$taskData = $this->taskOrNotFound(id: $id);
-			if ($taskData instanceof JSONResponse) {
-				return $taskData;
-			}
-
-			$validation = $this->callbackService->validateClaim($taskData);
-			if ($validation['eligible'] === false) {
-				return new JSONResponse(
-					['error' => $this->l10n->t($validation['reason'])],
-					Http::STATUS_FORBIDDEN
-				);
-			}
-
-			$taskData = $this->callbackService->applyClaim($taskData);
-			$taskData = $this->scheduledTaskService->updateScheduledTask($id, $taskData);
-
-			return new JSONResponse(['task' => $taskData]);
+			return $this->claimTask(id: $id);
 		} catch (\Exception $e) {
 			$this->logFailure(action: 'claim', error: $e);
 			return $this->serverError(message: $this->l10n->t('Failed to claim task'));
 		}//end try
 	}//end claim()
+
+	/**
+	 * Claim the task when it exists and is eligible.
+	 *
+	 * @param string $id The task object ID.
+	 *
+	 * @return JSONResponse The updated task, a 404 or a 403 with the reason.
+	 */
+	private function claimTask(string $id): JSONResponse {
+		$taskData = $this->taskOrNotFound(id: $id);
+		if ($taskData instanceof JSONResponse) {
+			return $taskData;
+		}
+
+		$validation = $this->callbackService->validateClaim($taskData);
+		if ($validation['eligible'] === false) {
+			return new JSONResponse(['error' => $this->l10n->t($validation['reason'])], Http::STATUS_FORBIDDEN);
+		}
+
+		$taskData = $this->callbackService->applyClaim($taskData);
+		$taskData = $this->scheduledTaskService->updateScheduledTask($id, $taskData);
+
+		return new JSONResponse(['task' => $taskData]);
+	}//end claimTask()
 
 	/**
 	 * Complete a callback task.

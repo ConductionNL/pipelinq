@@ -82,6 +82,7 @@ class EventEmailService implements EventEmailServiceInterface {
 	 * @param IURLGenerator   $urls      Builds the cancel link.
 	 * @param ITimeFactory    $time      The clock.
 	 * @param LoggerInterface $logger    The logger.
+	 * @param EventCalendarFile $calendar Builds the calendar file.
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
@@ -92,6 +93,7 @@ class EventEmailService implements EventEmailServiceInterface {
 		private IURLGenerator $urls,
 		private ITimeFactory $time,
 		private LoggerInterface $logger,
+		private EventCalendarFile $calendar = new EventCalendarFile(),
 	) {
 	}//end __construct()
 
@@ -348,78 +350,9 @@ class EventEmailService implements EventEmailServiceInterface {
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
 	public function ics(array $event, array $registration): string {
-		$lines = array_merge(
-			$this->icsHead(event: $event, registration: $registration),
-			$this->icsOptional(event: $event, registration: $registration),
-			['STATUS:CONFIRMED', 'END:VEVENT', 'END:VCALENDAR']
-		);
-
-		return implode("\r\n", $lines) . "\r\n";
+		return $this->calendar->render(event: $event, registration: $registration, stamp: $this->time->getTime());
 	}//end ics()
 
-	/**
-	 * The calendar header and the identity, time and title of the event.
-	 *
-	 * @param array<string, mixed> $event        The event.
-	 * @param array<string, mixed> $registration The registration.
-	 *
-	 * @return array<int, string> The lines.
-	 */
-	private function icsHead(array $event, array $registration): array {
-		$start = (string)($event['startAt'] ?? '');
-		$uid   = (string)($event['uuid'] ?? $event['id'] ?? '') . '-' . (string)($registration['uuid'] ?? $registration['id'] ?? '');
-		$open  = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Conduction//Pipelinq//EN', 'CALSCALE:GREGORIAN', 'METHOD:REQUEST', 'BEGIN:VEVENT'];
-
-		return array_merge(
-			$open,
-			[
-				'UID:event-' . $uid . '@pipelinq',
-				'DTSTAMP:' . gmdate('Ymd\THis\Z', $this->time->getTime()),
-				'DTSTART:' . $this->icsTime(iso: $start),
-				'DTEND:' . $this->icsTime(iso: $this->icsEnd(event: $event)),
-				'SUMMARY:' . $this->icsEscape(value: $this->title(event: $event)),
-			]
-		);
-	}//end icsHead()
-
-	/**
-	 * When the event ends; its start when it has no end.
-	 *
-	 * @param array<string, mixed> $event The event.
-	 *
-	 * @return string The ISO moment.
-	 */
-	private function icsEnd(array $event): string {
-		$end = (string)($event['endAt'] ?? '');
-		if ($end === '') {
-			return (string)($event['startAt'] ?? '');
-		}
-
-		return $end;
-	}//end icsEnd()
-
-	/**
-	 * The location and the attendee lines, each only when there is something to say.
-	 *
-	 * @param array<string, mixed> $event        The event.
-	 * @param array<string, mixed> $registration The registration.
-	 *
-	 * @return array<int, string> The lines.
-	 */
-	private function icsOptional(array $event, array $registration): array {
-		$lines    = [];
-		$location = $this->location(event: $event);
-		if ($location !== '') {
-			$lines[] = 'LOCATION:' . $this->icsEscape(value: $location);
-		}
-
-		$email = trim((string)($registration['email'] ?? ''));
-		if ($email !== '') {
-			$lines[] = 'ATTENDEE;CN=' . $this->icsEscape(value: (string)($registration['name'] ?? '')) . ';RSVP=FALSE:mailto:' . $email;
-		}
-
-		return $lines;
-	}//end icsOptional()
 
 	/**
 	 * Add where the event is (or its join link) to a body.
@@ -435,7 +368,7 @@ class EventEmailService implements EventEmailServiceInterface {
 			return $body . "\n\n" . $this->l10n->t('Join online: %s', [$joinUrl]);
 		}
 
-		$location = $this->location(event: $event);
+		$location = $this->calendar->location(event: $event);
 		if ($location !== '') {
 			return $body . "\n\n" . $this->l10n->t('Location: %s', [$location]);
 		}
@@ -542,21 +475,6 @@ class EventEmailService implements EventEmailServiceInterface {
 	}//end title()
 
 	/**
-	 * The venue and room.
-	 *
-	 * @param array<string, mixed> $event The event.
-	 *
-	 * @return string The location, or ''.
-	 */
-	private function location(array $event): string {
-		$parts = array_filter(
-			[trim((string)($event['venue'] ?? '')), trim((string)($event['room'] ?? ''))],
-			static fn (string $part): bool => $part !== ''
-		);
-		return implode(', ', $parts);
-	}//end location()
-
-	/**
 	 * When the event starts, in Dutch local time.
 	 *
 	 * @param array<string, mixed> $event The event.
@@ -576,29 +494,4 @@ class EventEmailService implements EventEmailServiceInterface {
 		}
 	}//end when()
 
-	/**
-	 * An ISO time as iCalendar UTC.
-	 *
-	 * @param string $iso The time.
-	 *
-	 * @return string `YYYYMMDDTHHMMSSZ`, or '' when unreadable.
-	 */
-	private function icsTime(string $iso): string {
-		try {
-			return (new DateTimeImmutable($iso))->setTimezone(new DateTimeZone('UTC'))->format('Ymd\THis\Z');
-		} catch (Throwable $e) {
-			return '';
-		}
-	}//end icsTime()
-
-	/**
-	 * Escape an iCalendar text value (RFC 5545 3.3.11).
-	 *
-	 * @param string $value The value.
-	 *
-	 * @return string The escaped value.
-	 */
-	private function icsEscape(string $value): string {
-		return str_replace(['\\', ',', ';', "\r\n", "\n", "\r"], ['\\\\', '\\,', '\\;', '\\n', '\\n', '\\n'], $value);
-	}//end icsEscape()
 }//end class

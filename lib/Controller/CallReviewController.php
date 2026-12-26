@@ -107,12 +107,7 @@ class CallReviewController extends Controller {
 			return $this->refused(code: $refusal);
 		}
 
-		$review['coachingPoints'] = $this->agreement->agree(
-			points: (array)$review['coachingPoints'],
-			index: $index,
-			now: $this->timeFactory->now()->format(DATE_ATOM)
-		);
-		unset($review['@self']);
+		$review = $this->withAgreedPoint(review: $review, index: $index);
 
 		$saved = $this->saveReview(review: $review, id: $id, where: ['register' => $register, 'schema' => $schema]);
 		if ($saved === null) {
@@ -121,6 +116,25 @@ class CallReviewController extends Controller {
 
 		return new JSONResponse((array)$saved->jsonSerialize());
 	}//end agree()
+
+	/**
+	 * The review with the coaching point agreed now, ready to be saved.
+	 *
+	 * @param array<string, mixed> $review The stored review.
+	 * @param int                  $index  The coaching point's position, from 0.
+	 *
+	 * @return array<string, mixed> The review without its metadata block.
+	 */
+	private function withAgreedPoint(array $review, int $index): array {
+		$review['coachingPoints'] = $this->agreement->agree(
+			points: (array)$review['coachingPoints'],
+			index: $index,
+			now: $this->timeFactory->now()->format(DATE_ATOM)
+		);
+		unset($review['@self']);
+
+		return $review;
+	}//end withAgreedPoint()
 
 	/**
 	 * The response for a refused agreement.

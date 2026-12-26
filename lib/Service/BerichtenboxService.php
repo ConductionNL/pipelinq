@@ -38,11 +38,8 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage;
 use OCA\Pipelinq\Service\Berichtenbox\MessageOptions;
 use OCA\Pipelinq\Util\OptionalPayloadToArray;
@@ -71,6 +68,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	use \OCA\Pipelinq\Service\Support\BerichtenboxFiveDayFallback;
 	use \OCA\Pipelinq\Service\Support\BerichtenboxShred;
 	use \OCA\Pipelinq\Service\Support\BerichtenboxMessageLookup;
+	use \OCA\Pipelinq\Service\Support\BerichtenboxPersistence;
 	use OptionalPayloadToArray;
 
 	/**
@@ -133,18 +131,6 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	}//end __construct()
 
 	/**
-	 * The service that finds the configured register, built over the injected app config.
-	 *
-	 * Built here rather than injected: the constructor already wires every bridge
-	 * collaborator, and one more parameter pushes it over the maintainability bound.
-	 *
-	 * @return RegisterResolverServiceInterface The register resolver.
-	 */
-	private function registerResolver(): RegisterResolverServiceInterface {
-		return new RegisterResolverService(appConfig: $this->appConfig);
-	}//end registerResolver()
-
-	/**
 	 * Queue an outbound message for a zaak status transition.
 	 *
 	 * @param CaseStatusMessage $message The case, its contact moment, the new status and the BSN.
@@ -159,32 +145,19 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	public function queueOutboundMessage(CaseStatusMessage $message, MessageOptions $options = new MessageOptions()): array {
 		$tenantId  = $this->resolveTenantId();
 		$template  = $this->templateFor(message: $message, options: $options);
-		$variables = $options->variablesOver(
-			defaults: $message->variables(
-				gemeente: $this->appConfig->getValueString(AppIdentity::APP_ID, 'tenant_display_name', 'Gemeente'),
-				messageId: $this->logius->newUuidV4()
-			)
-		);
+		$variables = $this->messageVariables(message: $message, options: $options);
 
 		$rendered    = $this->templateRenderer->render($template, $variables);
 		$messageUuid = $variables['messageId'];
 		$bsnHash     = $this->encryption->hashBsn($message->bsn, $tenantId);
 
 		$saved = $this->saveMessage(
-			payload: [
-				'uuid' => $messageUuid,
-				'bsn' => $this->encryption->encrypt($message->bsn, $tenantId),
-				'bsnHash' => $bsnHash,
-				'interactionId' => ($message->interactionId ?? ''),
-				'caseId' => $message->caseId,
-				'subject' => $rendered['subject'],
-				'body' => $rendered['body'],
-				'templateId' => (string)($template['id'] ?? $template['uuid'] ?? 'inline'),
-				'attachments' => $options->attachments,
-				'deliveryStatus' => 'queued',
-				'retryCount' => 0,
-				'mailboxAvailable' => null,
-			]
+			payload: $this->queuedPayload(
+				message: $message,
+				options: $options,
+				rendered: $rendered + ['templateId' => (string)($template['id'] ?? $template['uuid'] ?? 'inline')],
+				ids: ['uuid' => $messageUuid, 'tenantId' => $tenantId, 'bsnHash' => $bsnHash],
+			)
 		);
 		$this->auditLogger->logQueued(
 			messageId: $messageUuid,
@@ -194,6 +167,50 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 
 		return $saved;
 	}//end queueOutboundMessage()
+
+	/**
+	 * The template variables: the case defaults (tenant name, new message id) with the options laid over them.
+	 *
+	 * @param CaseStatusMessage $message The case message.
+	 * @param MessageOptions    $options Its options.
+	 *
+	 * @return array<string,mixed> Variables, `messageId` included.
+	 */
+	private function messageVariables(CaseStatusMessage $message, MessageOptions $options): array {
+		return $options->variablesOver(
+			defaults: $message->variables(
+				gemeente: $this->appConfig->getValueString(AppIdentity::APP_ID, 'tenant_display_name', 'Gemeente'),
+				messageId: $this->logius->newUuidV4()
+			)
+		);
+	}//end messageVariables()
+
+	/**
+	 * The BerichtenboxMessage object stored for a queued outbound message.
+	 *
+	 * @param CaseStatusMessage    $message  The case message.
+	 * @param MessageOptions       $options  Its options.
+	 * @param array<string,string> $rendered subject, body and templateId.
+	 * @param array<string,string> $ids      uuid, tenantId and bsnHash.
+	 *
+	 * @return array<string,mixed> The message payload, the BSN encrypted.
+	 */
+	private function queuedPayload(CaseStatusMessage $message, MessageOptions $options, array $rendered, array $ids): array {
+		return [
+			'uuid' => $ids['uuid'],
+			'bsn' => $this->encryption->encrypt($message->bsn, $ids['tenantId']),
+			'bsnHash' => $ids['bsnHash'],
+			'interactionId' => ($message->interactionId ?? ''),
+			'caseId' => $message->caseId,
+			'subject' => $rendered['subject'],
+			'body' => $rendered['body'],
+			'templateId' => $rendered['templateId'],
+			'attachments' => $options->attachments,
+			'deliveryStatus' => 'queued',
+			'retryCount' => 0,
+			'mailboxAvailable' => null,
+		];
+	}//end queuedPayload()
 
 	/**
 	 * The explicit template, else the registry's template for the case type,
@@ -355,8 +372,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		$reply['bodyText'] = $bodyText;
 		$reply['attachments'] = $attachments;
 
-		$reply = $this->persistNewReply(reply: $reply, bodyText: $bodyText);
-
+		$reply = $this->saveNewReply(reply: $reply);
 		$reply = $this->linkReplyToContactmoment(parent: $parent, reply: $reply, bodyText: $bodyText);
 
 		$this->auditLogger->logReplyReceived(
@@ -393,29 +409,6 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	}//end newReply()
 
 	/**
-	 * Save a new reply; a failed save is audited and rethrown.
-	 *
-	 * @param array  $reply    The reply.
-	 * @param string $bodyText Plain-text reply.
-	 *
-	 * @return array The saved reply.
-	 *
-	 * @throws \Throwable When the save fails.
-	 */
-	private function persistNewReply(array $reply, string $bodyText): array {
-		try {
-			return $this->saveReply(payload: $reply);
-		} catch (\Throwable $e) {
-			$this->auditLogger->logProcessingError(
-				messageId: $reply['uuid'],
-				reason: $e->getMessage(),
-				payloadHash: $this->auditLogger->hashPayload($bodyText)
-			);
-			throw $e;
-		}
-	}//end persistNewReply()
-
-	/**
 	 * Create the Contactmoment for a saved reply and record it on the reply.
 	 *
 	 * @param array  $parent   The parent BerichtenboxMessage.
@@ -435,16 +428,47 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		} catch (\Throwable $e) {
 			$reply['processingError'] = $e->getMessage();
 			$this->saveReply(payload: $reply);
-			$this->auditLogger->logProcessingError(
-				messageId: $reply['uuid'],
-				reason: $e->getMessage(),
-				payloadHash: $this->auditLogger->hashPayload($bodyText)
-			);
-			throw $e;
+			$this->rethrowAudited(error: $e, reply: ['bodyText' => $bodyText] + $reply);
 		}
 
 		return $reply;
 	}//end linkReplyToContactmoment()
+
+	/**
+	 * Save a new reply; a failed save is audited before it is thrown on.
+	 *
+	 * @param array $reply The reply, with its uuid and bodyText.
+	 *
+	 * @return array The saved reply.
+	 *
+	 * @throws \Throwable When the reply cannot be saved.
+	 */
+	private function saveNewReply(array $reply): array {
+		try {
+			return $this->saveReply(payload: $reply);
+		} catch (\Throwable $e) {
+			$this->rethrowAudited(error: $e, reply: $reply);
+		}
+	}//end saveNewReply()
+
+	/**
+	 * Record a reply's processing error in the delivery audit, then throw it on.
+	 *
+	 * @param \Throwable $error The error.
+	 * @param array      $reply The reply, with its uuid and bodyText.
+	 *
+	 * @return never
+	 *
+	 * @throws \Throwable Always, the error given.
+	 */
+	private function rethrowAudited(\Throwable $error, array $reply): never {
+		$this->auditLogger->logProcessingError(
+			messageId: $reply['uuid'],
+			reason: $error->getMessage(),
+			payloadHash: $this->auditLogger->hashPayload((string) ($reply['bodyText'] ?? ''))
+		);
+		throw $error;
+	}//end rethrowAudited()
 
 	/**
 	 * Crypto-shred (re-encrypt with a destruction key) all rows for the
@@ -505,16 +529,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		$cert = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pki_cert', '');
 		$key = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pki_key', '');
 		if ($cert === '' || $key === '') {
-			$this->logger->error(
-				'Pipelinq Berichtenbox: refusing to dispatch — tenant PKI-overheid cert/key is not configured, '
-				. 'so the Logius request would be sent with an unsigned placeholder signature',
-				['messageId' => $messageId]
-			);
-			$this->markFailedOrRetry(
-				message: $message,
-				reason: 'Tenant PKI-overheid certificate or key is not configured.',
-				bodyHash: $bodyHash
-			);
+			$this->refuseUnsigned(message: $message, messageId: $messageId, bodyHash: $bodyHash);
 			return;
 		}
 
@@ -526,6 +541,42 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 			return;
 		}
 
+		$this->recordSent(message: $message, messageId: $messageId, response: $response, bodyHash: $bodyHash);
+	}//end dispatchToBerichtenbox()
+
+	/**
+	 * Refuse a dispatch without PKI material and record it through the retry/fail path.
+	 *
+	 * @param array  $message   Message payload.
+	 * @param string $messageId UUID.
+	 * @param string $bodyHash  SHA-256 of body.
+	 *
+	 * @return void
+	 */
+	private function refuseUnsigned(array $message, string $messageId, string $bodyHash): void {
+		$this->logger->error(
+			'Pipelinq Berichtenbox: refusing to dispatch — tenant PKI-overheid cert/key is not configured, '
+			. 'so the Logius request would be sent with an unsigned placeholder signature',
+			['messageId' => $messageId]
+		);
+		$this->markFailedOrRetry(
+			message: $message,
+			reason: 'Tenant PKI-overheid certificate or key is not configured.',
+			bodyHash: $bodyHash
+		);
+	}//end refuseUnsigned()
+
+	/**
+	 * Store the message as sent and write the audit entry.
+	 *
+	 * @param array  $message   Message payload.
+	 * @param string $messageId UUID.
+	 * @param array  $response  The Logius response, holding logiusMessageId.
+	 * @param string $bodyHash  SHA-256 of body.
+	 *
+	 * @return void
+	 */
+	private function recordSent(array $message, string $messageId, array $response, string $bodyHash): void {
 		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 		unset($message['bsnPlain']);
 		$message['sentToBerichtenboxAt'] = $now->format(DATE_ATOM);
@@ -540,7 +591,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 			logiusMessageId: $response['logiusMessageId'],
 			payloadHash: $bodyHash
 		);
-	}//end dispatchToBerichtenbox()
+	}//end recordSent()
 
 	/**
 	 * Dispatch via email-fallback path (no-mailbox / opted-out).
@@ -767,74 +818,6 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	}//end createContactmomentFromReply()
 
 	/**
-	 * Persist a BerichtenboxMessage.
-	 *
-	 * @param array $payload Payload.
-	 *
-	 * @return array
-	 *
-	 * @psalm-suppress UnusedReturnValue queueOutboundMessage() returns it to its caller, which may discard it.
-	 */
-	private function saveMessage(array $payload): array {
-		[$register, $schema] = $this->messageConfig();
-		$saved = $this->getObjectService()->saveObject(
-			object: $payload,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $register, schema: $schema),
-				uuid: $payload['uuid'] ?? null
-			)
-		);
-		return ($this->toArray(object: $saved) ?? $payload);
-	}//end saveMessage()
-
-	/**
-	 * Persist a BerichtenboxReply.
-	 *
-	 * @param array $payload Payload.
-	 *
-	 * @return array
-	 */
-	private function saveReply(array $payload): array {
-		$register = $this->registerResolver()->resolve();
-		$schema = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			'berichtenboxReply_schema',
-			''
-		);
-		if ($register === '' || $schema === '') {
-			throw new RuntimeException('BerichtenboxReply register or schema not configured.');
-		}
-
-		$saved = $this->getObjectService()->saveObject(
-			object: $payload,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $register, schema: $schema),
-				uuid: $payload['uuid'] ?? null
-			)
-		);
-		return ($this->toArray(object: $saved) ?? $payload);
-	}//end saveReply()
-
-	/**
-	 * Resolve register + message schema config.
-	 *
-	 * @return array{0: string, 1: string}
-	 */
-	private function messageConfig(): array {
-		$register = $this->registerResolver()->resolve();
-		$schema = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			'berichtenboxMessage_schema',
-			''
-		);
-		if ($register === '' || $schema === '') {
-			throw new RuntimeException('BerichtenboxMessage register or schema not configured.');
-		}
-
-		return [$register, $schema];
-	}//end messageConfig()
-
-	/**
 	 * Resolve the tenant id from app config.
 	 *
 	 * @return string
@@ -848,14 +831,4 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		return $tenant;
 	}//end resolveTenantId()
 
-	/**
-	 * Get OR ObjectService.
-	 *
-	 * @return \OCA\OpenRegister\Contract\ObjectServiceInterface
-	 */
-	private function getObjectService(): \OCA\OpenRegister\Contract\ObjectServiceInterface {
-		// Injected (ADR-083): a property read throws nothing, so the old
-		// catch was unreachable — phpstan reports it as a dead catch.
-		return $this->objectService;
-	}//end getObjectService()
 }//end class

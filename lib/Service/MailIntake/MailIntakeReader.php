@@ -95,13 +95,7 @@ class MailIntakeReader {
 			$result = $qb->executeQuery();
 			$rows   = [];
 			while (($row = $result->fetch()) !== false) {
-				$rows[] = [
-					'id' => (int) ($row['id'] ?? 0),
-					'uid' => (string) ($row['uid'] ?? ''),
-					'subject' => (string) ($row['subject'] ?? ''),
-					'preview' => (string) ($row['preview_text'] ?? ''),
-					'threadRootId' => (string) ($row['thread_root_id'] ?? ''),
-				];
+				$rows[] = $this->messageOf(row: $row);
 			}
 
 			$result->closeCursor();
@@ -112,6 +106,23 @@ class MailIntakeReader {
 
 		return $rows;
 	}//end inboxSince()
+
+	/**
+	 * One mail_messages row as the intake's message shape.
+	 *
+	 * @param array<string, mixed> $row The database row.
+	 *
+	 * @return array{id: int, uid: string, subject: string, preview: string, threadRootId: string}
+	 */
+	private function messageOf(array $row): array {
+		return [
+			'id' => (int) ($row['id'] ?? 0),
+			'uid' => (string) ($row['uid'] ?? ''),
+			'subject' => (string) ($row['subject'] ?? ''),
+			'preview' => (string) ($row['preview_text'] ?? ''),
+			'threadRootId' => (string) ($row['thread_root_id'] ?? ''),
+		];
+	}//end messageOf()
 
 	/**
 	 * The sender's address of a message (recipient type 0), lower case; '' when unknown.

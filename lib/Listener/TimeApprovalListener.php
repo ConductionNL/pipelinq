@@ -99,7 +99,17 @@ class TimeApprovalListener implements IEventListener {
 			return;
 		}
 
-		$uuid = $event->getTimeEntryUuid();
+		$this->syncEntry(event: $event);
+	}//end handle()
+
+	/**
+	 * Dispatch the approved entry as a WIP event, recording pending, synced or failed on the entry.
+	 *
+	 * @param TimeEntryApprovedEvent $event The approval.
+	 *
+	 * @return void
+	 */
+	private function syncEntry(TimeEntryApprovedEvent $event): void {
 		$data = $event->getTimeEntry();
 
 		// Idempotency: never re-dispatch an already-synced entry (REQ-WIP-001 idempotent scenario).
@@ -108,28 +118,59 @@ class TimeApprovalListener implements IEventListener {
 		}
 
 		// Mark pending and persist before the dispatch begins (REQ-WIP-002).
+		$uuid = $event->getTimeEntryUuid();
 		$data['wipSyncStatus'] = 'pending';
 		$this->persist(uuid: $uuid, data: $data);
 
-		$success = $this->wipService->dispatchWipEvent(
+		if ($this->dispatched(event: $event, data: $data) === true) {
+			$this->markSynced(uuid: $uuid, data: $data);
+			return;
+		}
+
+		$this->markFailed(uuid: $uuid, data: $data);
+	}//end syncEntry()
+
+	/**
+	 * Send the WIP event for the entry, with who approved it and when.
+	 *
+	 * @param TimeEntryApprovedEvent $event The approval.
+	 * @param array<string, mixed>   $data  The entry, marked pending.
+	 *
+	 * @return bool Whether the dispatch succeeded.
+	 */
+	private function dispatched(TimeEntryApprovedEvent $event, array $data): bool {
+		return $this->wipService->dispatchWipEvent(
 			timeEntry: $data,
 			approvedBy: $event->getApprovedBy(),
 			approvedAt: $event->getApprovedAt()
 		);
+	}//end dispatched()
 
-		if ($success === true) {
-			$data['wipSyncStatus'] = 'synced';
-			$data['wipSyncedAt'] = $this->wipService->now();
-			$this->persist(uuid: $uuid, data: $data);
-			return;
-		}
+	/**
+	 * Record a successful dispatch on the entry, with its moment.
+	 *
+	 * @param string               $uuid The entry uuid.
+	 * @param array<string, mixed> $data The entry.
+	 *
+	 * @return void
+	 */
+	private function markSynced(string $uuid, array $data): void {
+		$data['wipSyncStatus'] = 'synced';
+		$data['wipSyncedAt'] = $this->wipService->now();
+		$this->persist(uuid: $uuid, data: $data);
+	}//end markSynced()
 
-		// Dispatch failed after retries (REQ-WIP-003): mark failed and notify admins.
+	/**
+	 * Record a dispatch that failed after its retries, and tell the admins (REQ-WIP-003).
+	 *
+	 * @param string               $uuid The entry uuid.
+	 * @param array<string, mixed> $data The entry.
+	 *
+	 * @return void
+	 */
+	private function markFailed(string $uuid, array $data): void {
 		$data['wipSyncStatus'] = 'failed';
 		$this->persist(uuid: $uuid, data: $data);
-		$this->notifier->notifyFailure(
-			title: (string)($data['title'] ?? ''),
-			uuid: $uuid
-		);
-	}//end handle()
+		$this->notifier->notifyFailure(title: (string)($data['title'] ?? ''), uuid: $uuid);
+	}//end markFailed()
 }//end class

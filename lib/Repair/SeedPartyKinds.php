@@ -198,24 +198,8 @@ class SeedPartyKinds implements IRepairStep {
 		}
 
 		$missing = $this->missingKinds(existingCodes: array_keys($this->registry->vocabulary()));
-
-		$seeded = 0;
-		foreach ($missing as $kind) {
-			try {
-				$this->objectService->saveObject(
-					object: $kind,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
-					_rbac: false,
-					_multitenancy: false
-				);
-				$seeded++;
-			} catch (Throwable $e) {
-				$this->logger->error(
-					'SeedPartyKinds: could not seed a party kind',
-					['code' => $kind['code'], 'exception' => $e->getMessage()]
-				);
-			}
-		}
+		$target = new ObjectFindTarget(register: $register, schema: $schema);
+		$seeded = $this->seedKinds(kinds: $missing, options: new ObjectSaveOptions(target: $target));
 
 		$output->info(
 			sprintf('Party kinds: %d seeded, %d already declared.', $seeded, (count(self::KINDS) - count($missing)))
@@ -223,6 +207,47 @@ class SeedPartyKinds implements IRepairStep {
 
 		$this->seedClientAcceptance(register: $register, output: $output);
 	}//end run()
+
+	/**
+	 * Save each missing kind, logging the ones that fail.
+	 *
+	 * @param array<int,array<string,mixed>> $kinds   The kinds to seed.
+	 * @param ObjectSaveOptions              $options Where the kinds are saved.
+	 *
+	 * @return int How many were saved.
+	 */
+	private function seedKinds(array $kinds, ObjectSaveOptions $options): int {
+		$seeded = 0;
+		foreach ($kinds as $kind) {
+			if ($this->seedKind(kind: $kind, options: $options) === true) {
+				$seeded++;
+			}
+		}
+
+		return $seeded;
+	}//end seedKinds()
+
+	/**
+	 * Save one kind; a failure is logged and reported as false.
+	 *
+	 * @param array<string,mixed> $kind    The kind to seed.
+	 * @param ObjectSaveOptions   $options Where the kind is saved.
+	 *
+	 * @return bool True when the kind was saved.
+	 */
+	private function seedKind(array $kind, ObjectSaveOptions $options): bool {
+		try {
+			$this->objectService->saveObject(object: $kind, options: $options, _rbac: false, _multitenancy: false);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'SeedPartyKinds: could not seed a party kind',
+				['code' => $kind['code'], 'exception' => $e->getMessage()]
+			);
+			return false;
+		}
+
+		return true;
+	}//end seedKind()
 
 	/**
 	 * Declare which kinds a client is offered, once: an acceptance an

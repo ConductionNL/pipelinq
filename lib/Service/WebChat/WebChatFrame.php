@@ -96,20 +96,35 @@ class WebChatFrame {
 			return [];
 		}
 
-		$kept = [];
-		foreach ($origins as $origin) {
-			if (is_string($origin) === false) {
-				continue;
-			}
-
-			$origin = rtrim(trim($origin), '/');
-			if (preg_match('#^https?://[a-z0-9.-]+(:[0-9]{1,5})?$#i', $origin) === 1) {
-				$kept[] = strtolower($origin);
-			}
-		}
+		$kept = array_filter(
+			array_map(static fn (mixed $origin): ?string => self::framingOrigin(origin: $origin), $origins),
+			static fn (?string $origin): bool => $origin !== null
+		);
 
 		return array_values(array_unique($kept));
 	}//end framingOrigins()
+
+	/**
+	 * One origin as a frame policy may name it, lower-cased and without a trailing slash, or null when it is not an exact http(s) origin.
+	 *
+	 * @param mixed $origin One allowed origin.
+	 *
+	 * @return string|null The origin, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-requests-web-chat-and-bot/tasks.md#task-2.2
+	 */
+	private static function framingOrigin(mixed $origin): ?string {
+		if (is_string($origin) === false) {
+			return null;
+		}
+
+		$origin = rtrim(trim($origin), '/');
+		if (preg_match('#^https?://[a-z0-9.-]+(:[0-9]{1,5})?$#i', $origin) !== 1) {
+			return null;
+		}
+
+		return strtolower($origin);
+	}//end framingOrigin()
 
 	/**
 	 * A policy that lets exactly these origins frame the window, and nothing else, not even this site.

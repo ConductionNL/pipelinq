@@ -153,21 +153,26 @@ class PosStockMovedEvent extends Event {
 				'posTxnId' => $this->transactionUuid,
 				'transactionReference' => $this->transactionReference,
 				'administrationId' => $this->administrationId,
-				'lines' => array_map(
-					static function (array $line): array {
-						return [
-							'productRef' => (string)($line['productRef'] ?? ''),
-							'qty' => (float)($line['qty'] ?? 0),
-							'unit' => (string)($line['unit'] ?? ''),
-							// Reserved for future multi-location POS support;
-							// pipelinq is single-location today (see the
-							// pos-stock-moved-event proposal's Out of scope).
-							'location' => (string)($line['location'] ?? ''),
-						];
-					},
-					$this->lines
-				),
+				'lines' => array_map(static fn (array $line): array => self::lineData(line: $line), $this->lines),
 			],
 		];
 	}//end toCloudEvent()
+
+	/**
+	 * One stock line as the envelope carries it.
+	 *
+	 * @param array<string, mixed> $line The stored line.
+	 *
+	 * @return array<string, mixed> The line with typed fields.
+	 */
+	private static function lineData(array $line): array {
+		return [
+			'productRef' => (string)($line['productRef'] ?? ''),
+			'qty' => (float)($line['qty'] ?? 0),
+			'unit' => (string)($line['unit'] ?? ''),
+			// Reserved for future multi-location POS support; pipelinq is
+			// single-location today (pos-stock-moved-event proposal, Out of scope).
+			'location' => (string)($line['location'] ?? ''),
+		];
+	}//end lineData()
 }//end class

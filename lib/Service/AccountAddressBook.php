@@ -78,19 +78,7 @@ class AccountAddressBook {
 		}
 
 		try {
-			$query = $this->db->getQueryBuilder();
-			$query->select('id')
-				->from('addressbooks')
-				->where(
-					$query->expr()->eq(
-						'principaluri',
-						$query->createNamedParameter(self::PRINCIPAL_PREFIX.$userId)
-					)
-				)
-				->setMaxResults(1);
-			$result = $query->executeQuery();
-			$row    = $result->fetch();
-			$result->closeCursor();
+			return $this->firstAddressBook(userId: $userId) !== false;
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Pipelinq: could not read whether an account has an addressbook',
@@ -98,7 +86,27 @@ class AccountAddressBook {
 			);
 			return null;
 		}
-
-		return $row !== false;
 	}//end owns()
+
+	/**
+	 * The first addressbook row of the account; false when it has none.
+	 *
+	 * @param string $userId The account.
+	 *
+	 * @return mixed The row, or false.
+	 *
+	 * @throws \OCP\DB\Exception When the database cannot be read.
+	 */
+	private function firstAddressBook(string $userId): mixed {
+		$query = $this->db->getQueryBuilder();
+		$query->select('id')
+			->from('addressbooks')
+			->where($query->expr()->eq('principaluri', $query->createNamedParameter(self::PRINCIPAL_PREFIX.$userId)))
+			->setMaxResults(1);
+		$result = $query->executeQuery();
+		$row    = $result->fetch();
+		$result->closeCursor();
+
+		return $row;
+	}//end firstAddressBook()
 }//end class

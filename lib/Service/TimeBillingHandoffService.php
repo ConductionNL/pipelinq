@@ -576,28 +576,8 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	 * @return array<string, mixed> The intake request body without batch id and organisation reference.
 	 */
 	private function buildPayload(ClientBillingPeriod $period, array $entries): array {
-		$currency = $this->appConfig->getValueString(AppIdentity::APP_ID, 'currency', 'EUR');
-
-		$entryPayloads = [];
-		foreach ($entries as $entry) {
-			$projectRef = (string)($entry['project'] ?? '');
-			if ($projectRef === '') {
-				$projectRef = null;
-			}
-
-			$entryPayloads[] = [
-				'externalId' => (string)($entry['id'] ?? ''),
-				'date' => (string)($entry['date'] ?? ''),
-				'minutes' => (int)round(((float)($entry['hours'] ?? 0)) * 60),
-				'description' => (string)($entry['description'] ?? ($entry['title'] ?? '')),
-				'hourlyRate' => null,
-				'rateRef' => null,
-				'projectRef' => $projectRef,
-			];
-		}
-
 		return [
-			'currency' => $currency,
+			'currency' => $this->appConfig->getValueString(AppIdentity::APP_ID, 'currency', 'EUR'),
 			'billingModel' => self::BILLING_MODEL,
 			'period' => [
 				'start' => $period->periodStart,
@@ -610,11 +590,35 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 			// batch-level project applies; each entry carries its own.
 			'projectRef' => null,
 			'notes' => '',
-			'entries' => $entryPayloads,
+			'entries' => array_map(fn (array $entry): array => $this->entryPayload(entry: $entry), array_values($entries)),
 			// Expenses are accepted-and-ignored by this slice (proposal.md).
 			'expenses' => [],
 		];
 	}//end buildPayload()
+
+	/**
+	 * Build one time entry of the shillinq time-intake request body.
+	 *
+	 * @param array<string, mixed> $entry The selected time entry.
+	 *
+	 * @return array<string, mixed> The entry as the intake request carries it.
+	 */
+	private function entryPayload(array $entry): array {
+		$projectRef = (string)($entry['project'] ?? '');
+		if ($projectRef === '') {
+			$projectRef = null;
+		}
+
+		return [
+			'externalId' => (string)($entry['id'] ?? ''),
+			'date' => (string)($entry['date'] ?? ''),
+			'minutes' => (int)round(((float)($entry['hours'] ?? 0)) * 60),
+			'description' => (string)($entry['description'] ?? ($entry['title'] ?? '')),
+			'hourlyRate' => null,
+			'rateRef' => null,
+			'projectRef' => $projectRef,
+		];
+	}//end entryPayload()
 
 	/**
 	 * Compute the deterministic UUIDv5 batch id.

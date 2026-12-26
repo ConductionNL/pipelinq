@@ -39,6 +39,7 @@ use OCA\Pipelinq\Service\CallerObjectReader;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\Mail\IMailer;
+use OCP\Mail\IMessage;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -214,17 +215,24 @@ class EventReminderService implements EventReminderServiceInterface
         }
 
         $title = (string) ($event['title'] ?? '');
-        $when  = $this->when(event: $event);
-        $where = trim((string) ($event['venue'] ?? ''));
-        $body  = $this->l10n->t('You are registered for %1$s on %2$s at %3$s. We look forward to seeing you.', [$title, $when, $where]);
+        $body  = $this->reminderBody(event: $event, title: $title);
 
+        return $this->deliver(address: $address, mail: ['title' => $title, 'body' => $body]);
+
+    }//end mail()
+
+    /**
+     * Send the reminder message; a failed send is logged and reported false.
+     *
+     * @param string                              $address The recipient.
+     * @param array{title: string, body: string} $mail    The event title and the plain-text body.
+     *
+     * @return bool True when the mail went out.
+     */
+    private function deliver(string $address, array $mail): bool
+    {
         try {
-            $message = $this->mailer->createMessage();
-            $message->setTo([$address]);
-            $message->setSubject($this->l10n->t('Reminder: %s', [$title]));
-            $message->setPlainBody($body);
-            $message->setHtmlBody('<p>'.htmlspecialchars($body, ENT_QUOTES, 'UTF-8').'</p>');
-            $this->mailer->send($message);
+            $this->mailer->send($this->reminderMessage(address: $address, mail: $mail));
             return true;
         } catch (Throwable $e) {
             $this->logger->error(
@@ -234,7 +242,43 @@ class EventReminderService implements EventReminderServiceInterface
             return false;
         }
 
-    }//end mail()
+    }//end deliver()
+
+    /**
+     * The reminder message: subject, plain-text body and the same text as HTML.
+     *
+     * @param string                              $address The recipient.
+     * @param array{title: string, body: string} $mail    The event title and the plain-text body.
+     *
+     * @return IMessage The message.
+     */
+    private function reminderMessage(string $address, array $mail): IMessage
+    {
+        $message = $this->mailer->createMessage();
+        $message->setTo([$address]);
+        $message->setSubject($this->l10n->t('Reminder: %s', [$mail['title']]));
+        $message->setPlainBody($mail['body']);
+        $message->setHtmlBody('<p>'.htmlspecialchars($mail['body'], ENT_QUOTES, 'UTF-8').'</p>');
+        return $message;
+
+    }//end reminderMessage()
+
+    /**
+     * The reminder text: the event, when and where.
+     *
+     * @param array<string, mixed> $event The event.
+     * @param string               $title The event's title.
+     *
+     * @return string The plain-text body.
+     */
+    private function reminderBody(array $event, string $title): string
+    {
+        $when  = $this->when(event: $event);
+        $where = trim((string) ($event['venue'] ?? ''));
+
+        return $this->l10n->t('You are registered for %1$s on %2$s at %3$s. We look forward to seeing you.', [$title, $when, $where]);
+
+    }//end reminderBody()
 
     /**
      * The event's start in the user's language, or '' without one.

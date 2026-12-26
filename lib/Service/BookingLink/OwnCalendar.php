@@ -96,8 +96,19 @@ class OwnCalendar {
 		$query->setTimerangeEnd($until);
 		$query->setLimit(self::READ_LIMIT);
 
+		return $this->busyRanges(results: $this->calendars->searchForPrincipal($query));
+	}//end busy()
+
+	/**
+	 * The busy ranges of the found events.
+	 *
+	 * @param iterable<mixed> $results The calendar search results.
+	 *
+	 * @return array<int, array{0: int, 1: int}> Per busy event: start and end as Unix timestamps.
+	 */
+	private function busyRanges(iterable $results): array {
 		$busy = [];
-		foreach ($this->calendars->searchForPrincipal($query) as $result) {
+		foreach ($results as $result) {
 			foreach ((array)($result['objects'] ?? []) as $event) {
 				$range = self::busyRange(event: (array)$event);
 				if ($range !== null) {
@@ -107,7 +118,7 @@ class OwnCalendar {
 		}
 
 		return $busy;
-	}//end busy()
+	}//end busyRanges()
 
 	/**
 	 * Write a booked slot into the user's first own writable calendar and, when

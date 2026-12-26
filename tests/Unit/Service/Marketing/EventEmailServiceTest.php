@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * Tests for the mails of a campaign event.
  *
  * @covers \OCA\Pipelinq\Service\Marketing\EventEmailService
+ * @uses   \OCA\Pipelinq\Service\Marketing\EventCalendarFile
  */
 class EventEmailServiceTest extends TestCase {
 

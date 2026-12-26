@@ -145,34 +145,49 @@ class ExportRunController extends Controller {
 	#[NoAdminRequired]
 	public function retryRun(string $id): JSONResponse {
 		return $this->requireExportAdmin(
-			action: function () use ($id): array {
-				$run = $this->runs->getRun(runId: $id);
-				$status = (string)($run['status'] ?? '');
-				if (in_array($status, ['failed', 'partial', 'skipped_overlap'], true) === false) {
-					throw new OCSBadRequestException(
-						'Only failed, partial or skipped runs can be retried.'
-					);
-				}
-
-				$job = $this->jobs->getJob(id: (string)($run['jobId'] ?? ''));
-
-				$watermarkFrom = null;
-				if ((string)($job['mode'] ?? 'full') === 'incremental') {
-					$previous = $this->runs->lastSucceededRun(jobId: (string)($job['id'] ?? $job['uuid'] ?? ''));
-					$watermarkRaw = ($previous['watermarkTo'] ?? null);
-					if ($watermarkRaw !== null) {
-						$watermarkFrom = (string)$watermarkRaw;
-					}
-				}
-
-				return [
-					'run' => $this->runs->createPendingRun(
-						job: $job,
-						watermarkFrom: $watermarkFrom
-					),
-				];
-			},
+			action: fn (): array => $this->retry(id: $id),
 			label: 'retryRun'
 		);
 	}//end retryRun()
+
+	/**
+	 * Queue a new run for a failed, partial or skipped run's job.
+	 *
+	 * @param string $id The run id.
+	 *
+	 * @return array{run: array<string, mixed>}
+	 *
+	 * @throws OCSBadRequestException When the run is not failed, partial or skipped.
+	 */
+	private function retry(string $id): array {
+		$run = $this->runs->getRun(runId: $id);
+		if (in_array((string)($run['status'] ?? ''), ['failed', 'partial', 'skipped_overlap'], true) === false) {
+			throw new OCSBadRequestException('Only failed, partial or skipped runs can be retried.');
+		}
+
+		$job = $this->jobs->getJob(id: (string)($run['jobId'] ?? ''));
+
+		return ['run' => $this->runs->createPendingRun(job: $job, watermarkFrom: $this->retryWatermark(job: $job))];
+	}//end retry()
+
+	/**
+	 * Where an incremental job's retry starts: its last successful run's watermark; null for a full job or none.
+	 *
+	 * @param array<string, mixed> $job The export job.
+	 *
+	 * @return string|null
+	 */
+	private function retryWatermark(array $job): ?string {
+		if ((string)($job['mode'] ?? 'full') !== 'incremental') {
+			return null;
+		}
+
+		$previous = $this->runs->lastSucceededRun(jobId: (string)($job['id'] ?? $job['uuid'] ?? ''));
+		$watermarkRaw = ($previous['watermarkTo'] ?? null);
+		if ($watermarkRaw === null) {
+			return null;
+		}
+
+		return (string)$watermarkRaw;
+	}//end retryWatermark()
 }//end class

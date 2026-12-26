@@ -48,6 +48,15 @@ use Throwable;
  * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
  */
 class WebFormBindingListener implements IEventListener {
+	/**
+	 * The finding when the check itself failed: the form cannot be published until it can be checked.
+	 */
+	private const CHECK_FAILED = [
+		'property' => '',
+		'code' => 'check-failed',
+		'message' => 'The form could not be checked against its destination, so it cannot be published now.',
+	];
+
 
 	/**
 	 * Constructor.
@@ -113,23 +122,39 @@ class WebFormBindingListener implements IEventListener {
 		$form = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
 		$form['id'] = (string)$entity->getUuid();
 
-		try {
-			$findings = $this->container->get(WebFormBindingCheckInterface::class)->findings(form: $form);
-		} catch (Throwable $e) {
-			$this->logger->error('Pipelinq: a website form could not be checked against its destination.', ['exception' => $e]);
-			$findings = [
-				[
-					'property' => '',
-					'code' => 'check-failed',
-					'message' => 'The form could not be checked against its destination, so it cannot be published now.',
-				],
-			];
-		}
-
+		$findings = $this->findingsFor(form: $form);
 		if ($findings === []) {
 			return;
 		}
 
+		$this->refuse(event: $event, findings: $findings);
+	}//end judge()
+
+	/**
+	 * What would stop a submit of this form from creating a valid object; one finding when the check itself fails.
+	 *
+	 * @param array<string, mixed> $form The form as it will be saved.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function findingsFor(array $form): array {
+		try {
+			return $this->container->get(WebFormBindingCheckInterface::class)->findings(form: $form);
+		} catch (Throwable $e) {
+			$this->logger->error('Pipelinq: a website form could not be checked against its destination.', ['exception' => $e]);
+			return [self::CHECK_FAILED];
+		}
+	}//end findingsFor()
+
+	/**
+	 * Refuse the save with the findings, and stop the other listeners.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event    The save.
+	 * @param array<int, array<string, mixed>>        $findings The findings, at least one.
+	 *
+	 * @return void
+	 */
+	private function refuse(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $findings): void {
 		$event->setErrors(
 			[
 				'message' => 'This form cannot be published: a submit could never create a valid object. ' . (string)($findings[0]['message'] ?? ''),
@@ -137,6 +162,5 @@ class WebFormBindingListener implements IEventListener {
 			]
 		);
 		$event->stopPropagation();
-
-	}//end judge()
+	}//end refuse()
 }//end class

@@ -141,14 +141,45 @@ class WebFormLeadDefaults {
 	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 */
 	public function isShippedTicketDefault(array $form, string $key): bool {
-		if ((string)($form['destination']['schema'] ?? '') !== 'ticket' || (string)($form['destination']['register'] ?? '') !== 'pipelinq') {
+		if ($this->targetsPipelinqTicket(form: $form) === false || $this->hasWrites(form: $form) === true) {
 			return false;
 		}
 
-		if (is_array($form['writes'] ?? null) === true && $form['writes'] !== []) {
-			return false;
-		}
+		return $this->matchesShippedMapping(form: $form, key: $key);
+	}//end isShippedTicketDefault()
 
+	/**
+	 * Whether the form's destination is the pipelinq ticket schema.
+	 *
+	 * @param array<string, mixed> $form The form body.
+	 *
+	 * @return bool
+	 */
+	private function targetsPipelinqTicket(array $form): bool {
+		return (string)($form['destination']['schema'] ?? '') === 'ticket'
+			&& (string)($form['destination']['register'] ?? '') === 'pipelinq';
+	}//end targetsPipelinqTicket()
+
+	/**
+	 * Whether the form declares extra writes.
+	 *
+	 * @param array<string, mixed> $form The form body.
+	 *
+	 * @return bool
+	 */
+	private function hasWrites(array $form): bool {
+		return is_array($form['writes'] ?? null) === true && $form['writes'] !== [];
+	}//end hasWrites()
+
+	/**
+	 * Whether the form's mapping, fallbacks and requirements are the shipped ones.
+	 *
+	 * @param array<string, mixed> $form The form body.
+	 * @param string               $key  The form's key.
+	 *
+	 * @return bool
+	 */
+	private function matchesShippedMapping(array $form, string $key): bool {
 		$fixed = ['ticketType' => 'request', 'channel' => 'website', 'status' => 'new', 'source' => $key];
 
 		// Key order of a stored map is not part of what an admin changed, so maps compare with `==`.
@@ -156,8 +187,7 @@ class WebFormLeadDefaults {
 			&& ($form['mapping']['fixed'] ?? null) == $fixed
 			&& ($form['fieldFallbacks'] ?? null) === ['title' => ['organisation', 'contactName', 'contactEmail']]
 			&& ($form['requireAnyOf'] ?? null) === ['message', 'contactEmail'];
-
-	}//end isShippedTicketDefault()
+	}//end matchesShippedMapping()
 
 	/**
 	 * The form with its destination and mapping of a lead; everything else stays.

@@ -438,6 +438,8 @@ class QuoteSenderTest extends TestCase {
 
 		$this->assertSame(expected: 'OFF-2026-0042', actual: $result['number']);
 		$this->assertSame(expected: 4711, actual: $result['fileId']);
+		$this->assertSame(expected: '2026-12-17', actual: $result['validUntil']);
+		$this->assertSame(expected: '/Pipelinq/OFF-2026-0042 Nieuw kantoor.pdf', actual: $result['path']);
 		$this->assertSame(expected: 'cm-1', actual: $result['contactMomentId']);
 		$this->assertSame(expected: 'contact', actual: $result['recipient']['source']);
 	}//end testSendsToTheContactAndLogsTheQuote()

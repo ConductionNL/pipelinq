@@ -517,26 +517,26 @@ class LogiusConnector implements LogiusConnectorInterface {
 		#[SensitiveParameter]
 		string $bsn,
 	): bool {
-		$baseUrl = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			self::CONFIG_BASE_URL,
-			self::DEFAULT_BASE_URL
-		);
-		$endpoint = rtrim($baseUrl, '/') . '/mailbox/check';
+		$payload = $this->decodeJson(response: $this->postMailboxCheck(bsn: $bsn));
+		return (bool)($payload['available'] ?? false);
+	}//end checkMailboxExists()
 
+	/**
+	 * Post the mailbox check to Logius.
+	 *
+	 * @param string $bsn Plaintext BSN.
+	 *
+	 * @return IResponse The response.
+	 *
+	 * @throws RuntimeException On transport or auth failure.
+	 */
+	private function postMailboxCheck(
+		#[SensitiveParameter]
+		string $bsn,
+	): IResponse {
 		$client = $this->clientService->newClient();
 		try {
-			$response = $client->post(
-				$endpoint,
-				[
-					'headers' => [
-						'Authorization' => 'Bearer ' . $this->authenticate(),
-						'Content-Type' => 'application/json',
-					],
-					'body' => json_encode(['bsn' => $bsn]),
-					'timeout' => 30,
-				]
-			);
+			return $client->post($this->mailboxEndpoint(), $this->mailboxRequest(bsn: $bsn));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Logius mailbox-check failed.',
@@ -544,10 +544,45 @@ class LogiusConnector implements LogiusConnectorInterface {
 			);
 			throw new RuntimeException('Logius mailbox-check failed: ' . $e->getMessage(), 0, $e);
 		}
+	}//end postMailboxCheck()
 
-		$payload = $this->decodeJson(response: $response);
-		return (bool)($payload['available'] ?? false);
-	}//end checkMailboxExists()
+	/**
+	 * The address of Logius' mailbox check.
+	 *
+	 * @return string The endpoint.
+	 */
+	private function mailboxEndpoint(): string {
+		$baseUrl = $this->appConfig->getValueString(
+			AppIdentity::APP_ID,
+			self::CONFIG_BASE_URL,
+			self::DEFAULT_BASE_URL
+		);
+
+		return rtrim($baseUrl, '/') . '/mailbox/check';
+	}//end mailboxEndpoint()
+
+	/**
+	 * The request options of the mailbox check: bearer token, JSON body and timeout.
+	 *
+	 * @param string $bsn Plaintext BSN.
+	 *
+	 * @return array<string, mixed> The request options.
+	 *
+	 * @throws RuntimeException On auth failure.
+	 */
+	private function mailboxRequest(
+		#[SensitiveParameter]
+		string $bsn,
+	): array {
+		return [
+			'headers' => [
+				'Authorization' => 'Bearer ' . $this->authenticate(),
+				'Content-Type' => 'application/json',
+			],
+			'body' => json_encode(['bsn' => $bsn]),
+			'timeout' => 30,
+		];
+	}//end mailboxRequest()
 
 	/**
 	 * Verify a Logius webhook signature per BBK 1.7 (HMAC-SHA256 of the

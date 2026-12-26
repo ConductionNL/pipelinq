@@ -392,37 +392,32 @@ class RapportageService implements RapportageServiceInterface {
 	private function buildWinLossSummary(array $totals): array {
 		$wonCount = $totals['wonCount'];
 		$lostCount = $totals['lostCount'];
-		$total = ($wonCount + $lostCount);
-
-		$winRate = 0.0;
-		if ($total > 0) {
-			$winRate = round(($wonCount / $total) * 100.0, 1);
-		}
-
-		$avgWon = 0.0;
-		if ($wonCount > 0) {
-			$avgWon = round($totals['wonValueSum'] / $wonCount, 2);
-		}
-
-		$avgLost = 0.0;
-		if ($lostCount > 0) {
-			$avgLost = round($totals['lostValueSum'] / $lostCount, 2);
-		}
-
-		$avgDays = 0.0;
-		if ($totals['daysCount'] > 0) {
-			$avgDays = round($totals['daysSum'] / $totals['daysCount'], 1);
-		}
 
 		return [
 			'wonCount' => $wonCount,
 			'lostCount' => $lostCount,
-			'winRate' => $winRate,
-			'avgWonValue' => $avgWon,
-			'avgLostValue' => $avgLost,
-			'avgDaysToClose' => $avgDays,
+			'winRate' => round($this->ratio(part: $wonCount, whole: ($wonCount + $lostCount)) * 100.0, 1),
+			'avgWonValue' => round($this->ratio(part: $totals['wonValueSum'], whole: $wonCount), 2),
+			'avgLostValue' => round($this->ratio(part: $totals['lostValueSum'], whole: $lostCount), 2),
+			'avgDaysToClose' => round($this->ratio(part: $totals['daysSum'], whole: $totals['daysCount']), 1),
 		];
 	}//end buildWinLossSummary()
+
+	/**
+	 * Part divided by whole; 0.0 when the whole is not positive.
+	 *
+	 * @param float $part  The part.
+	 * @param float $whole The whole.
+	 *
+	 * @return float
+	 */
+	private function ratio(float $part, float $whole): float {
+		if ($whole <= 0) {
+			return 0.0;
+		}
+
+		return ($part / $whole);
+	}//end ratio()
 
 	/**
 	 * Filter leads by `_dateCreated` within the optional bounds.
@@ -435,7 +430,7 @@ class RapportageService implements RapportageServiceInterface {
 	private function filterByCreated(array $leads, array $period): array {
 		$from = $period['from'];
 		$to = $period['to'];
-		if (($from === null || $from === '') && ($to === null || $to === '')) {
+		if (self::isUnbounded(bound: $from) === true && self::isUnbounded(bound: $to) === true) {
 			return $leads;
 		}
 
@@ -450,6 +445,17 @@ class RapportageService implements RapportageServiceInterface {
 
 		return $result;
 	}//end filterByCreated()
+
+	/**
+	 * Whether a period bound is not set.
+	 *
+	 * @param string|null $bound The bound.
+	 *
+	 * @return bool True when it is null or empty.
+	 */
+	private static function isUnbounded(?string $bound): bool {
+		return $bound === null || $bound === '';
+	}//end isUnbounded()
 
 	/**
 	 * Parse an optional ISO-8601 date bound into a unix timestamp.

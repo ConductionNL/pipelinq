@@ -301,15 +301,26 @@ class UplListImporter implements UplListImporterInterface {
 				continue;
 			}
 
-			$stored[$uri] = [
-				'id' => $this->idOf(data: $data),
-				'name' => (string)($data['name'] ?? ''),
-				'audience' => array_values(array_map('strval', (array)($data['audience'] ?? []))),
-			];
+			$stored[$uri] = $this->storedEntry(data: $data);
 		}
 
 		return $stored;
 	}//end storedByUri()
+
+	/**
+	 * One stored entry reduced to what the import compares.
+	 *
+	 * @param array<string, mixed> $data The stored entry.
+	 *
+	 * @return array{id: string|null, name: string, audience: array<int, string>}
+	 */
+	private function storedEntry(array $data): array {
+		return [
+			'id' => $this->idOf(data: $data),
+			'name' => (string)($data['name'] ?? ''),
+			'audience' => array_values(array_map('strval', (array)($data['audience'] ?? []))),
+		];
+	}//end storedEntry()
 
 	/**
 	 * The stored entry's id.

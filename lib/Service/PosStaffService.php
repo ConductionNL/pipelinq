@@ -626,6 +626,41 @@ class PosStaffService implements PosStaffServiceInterface {
 			return;
 		}
 
+		try {
+			$this->writeStaff(id: $id, payload: $this->staffPayload(staff: $staff, fields: $fields));
+		} catch (\Throwable $e) {
+			$this->logger->warning('Pipelinq: failed to update posStaff', ['exception' => $e->getMessage()]);
+		}
+	}//end updateStaffFields()
+
+	/**
+	 * Save a staff record under its id.
+	 *
+	 * @param string               $id      The staff record id.
+	 * @param array<string, mixed> $payload The record to save.
+	 *
+	 * @return void
+	 */
+	private function writeStaff(string $id, array $payload): void {
+		[$register, $schema] = $this->config(schemaKey: 'posStaff_schema');
+		$this->getObjectService()->saveObject(
+			object: $payload,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $register, schema: $schema),
+				uuid: $id
+			)
+		);
+	}//end writeStaff()
+
+	/**
+	 * The record to save: the current staff record with the given fields written over it.
+	 *
+	 * @param array<string, mixed> $staff  The current staff record.
+	 * @param array<string, mixed> $fields The fields to overwrite.
+	 *
+	 * @return array<string, mixed> The payload.
+	 */
+	private function staffPayload(array $staff, array $fields): array {
 		$payload = [
 			'displayName' => (string)($staff['displayName'] ?? ''),
 			'userId' => (string)($staff['userId'] ?? ''),
@@ -637,21 +672,6 @@ class PosStaffService implements PosStaffServiceInterface {
 			'lastLoginAt' => (string)($staff['lastLoginAt'] ?? ''),
 		];
 
-		foreach ($fields as $key => $value) {
-			$payload[$key] = $value;
-		}
-
-		try {
-			[$register, $schema] = $this->config(schemaKey: 'posStaff_schema');
-			$this->getObjectService()->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $id
-				)
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning('Pipelinq: failed to update posStaff', ['exception' => $e->getMessage()]);
-		}
-	}//end updateStaffFields()
+		return array_merge($payload, $fields);
+	}//end staffPayload()
 }//end class

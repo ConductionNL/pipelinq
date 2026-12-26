@@ -362,11 +362,24 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 			return $this->getTierReportPhp(programmeId: $programmeId);
 		}
 
+		$byTier = $this->countByTier(groups: ($result['groups'] ?? []));
+
+		return $this->nameTiers(programmeId: $programmeId, byTier: $byTier);
+	}//end getTierReport()
+
+	/**
+	 * Sum the grouped account counts per tier id.
+	 *
+	 * A missing or empty tier key folds into the `unassigned` bucket, so two
+	 * source buckets (null and '') merge into one and the counts accumulate.
+	 *
+	 * @param array<int, array<string, mixed>> $groups The aggregation groups.
+	 *
+	 * @return array<string, int> Account count by tier id.
+	 */
+	private function countByTier(array $groups): array {
 		$byTier = [];
-		foreach (($result['groups'] ?? []) as $group) {
-			// Fold a missing/empty tier key into the `unassigned` bucket,
-			// matching the prior `?? 'unassigned'` default. Two source buckets
-			// (e.g. null and '') therefore merge into one, so accumulate.
+		foreach ($groups as $group) {
 			$key = $group['key'] ?? null;
 			$tierId = (string)$key;
 			if ($key === null || $key === '') {
@@ -376,8 +389,8 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 			$byTier[$tierId] = ($byTier[$tierId] ?? 0) + (int)($group['value'] ?? 0);
 		}
 
-		return $this->nameTiers(programmeId: $programmeId, byTier: $byTier);
-	}//end getTierReport()
+		return $byTier;
+	}//end countByTier()
 
 	/**
 	 * The report rows for per-tier counts: every tier rule of the programme in

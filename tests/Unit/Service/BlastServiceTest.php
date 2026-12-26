@@ -627,6 +627,27 @@ class BlastServiceTest extends TestCase {
 	}//end testCreateAbVariantHonoursOverrides()
 
 	/**
+	 * A parent read back without a uuid is still named as the variant's parent, by the id it was asked by.
+	 *
+	 * @return void
+	 */
+	public function testCreateAbVariantNamesParentByRequestedIdWhenItHasNoUuid(): void {
+		$this->objectService->store['blast-parent3'] = [
+			'name' => 'Q1 Gemeente',
+			'segmentId' => 'seg-3',
+			'templateId' => 'tmpl-3',
+		];
+
+		$childId = $this->service->createAbVariant('blast-parent3', []);
+		$this->assertNotSame('', $childId);
+
+		$child = end($this->objectService->saved);
+		$this->assertSame('blast-parent3', $child['abVariantOf']);
+		$this->assertSame('Q1 Gemeente (Variant B)', $child['name']);
+		$this->assertSame('draft', $child['status']);
+	}//end testCreateAbVariantNamesParentByRequestedIdWhenItHasNoUuid()
+
+	/**
 	 * Slice 09 — sendBlast with a wired ComplianceService queues compliant
 	 * BlastDeliveries and skips non-compliant ones; the Blast transitions
 	 * draft → sending.

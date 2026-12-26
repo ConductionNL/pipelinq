@@ -185,6 +185,29 @@ class ExportUploadServiceTest extends TestCase {
 	}//end testSuccessfulUpload()
 
 	/**
+	 * The manifest entry carries the file's rows, size, checksum and compression.
+	 *
+	 * @return void
+	 */
+	public function testTheManifestEntryDescribesTheFile(): void {
+		$file = $this->file();
+		$file['rows'] = 7;
+		$file['compression_used'] = 'gzip';
+
+		$result = $this->service($this->alwaysSucceedSink('etag-abc'))->uploadFiles(
+			destination: $this->destination(),
+			files: [$file],
+			context: ['run_id' => 'run-1']
+		);
+
+		$entry = $result['manifest'][0];
+		$this->assertSame(7, $entry['rows_in_file']);
+		$this->assertSame('gzip', $entry['compression_used']);
+		$this->assertSame($file['sha256'], $entry['sha256']);
+		$this->assertSame($file['size_bytes'], $entry['size_bytes']);
+	}//end testTheManifestEntryDescribesTheFile()
+
+	/**
 	 * A sink that fails the first N attempts then succeeds; asserts retry.
 	 *
 	 * @return void
