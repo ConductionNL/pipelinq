@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/client-portal-account/specs/client-detail/spec.md
+ * @spec openspec/specs/client-detail/spec.md
  */
 
 import { describe, expect, it } from 'vitest'
