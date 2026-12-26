@@ -35,6 +35,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\Portal\PortalObjectRepository;
 use OCA\Pipelinq\Service\Portal\PortalServiceAccount;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use Psr\Log\NullLogger;
 
@@ -66,7 +67,7 @@ class FakePortalObjectRepository extends PortalObjectRepository {
 		// The OR stub is inert: storage is the in-memory map below.
 		// The service account is never consulted: save() is overridden below.
 		$serviceAccount = (new \ReflectionClass(PortalServiceAccount::class))->newInstanceWithoutConstructor();
-		parent::__construct($appConfig, new NullLogger(), new ObjectService(), $serviceAccount);
+		parent::__construct($appConfig, new NullLogger(), new ObjectService(), $serviceAccount, new RegisterResolverService(appConfig: $appConfig));
 	}//end __construct()
 
 	/**

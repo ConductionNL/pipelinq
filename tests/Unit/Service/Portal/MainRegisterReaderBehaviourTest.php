@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -89,7 +90,7 @@ class MainRegisterReaderBehaviourTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 
-		return new MainRegisterReader($appConfig, $this->logger, $this->objectService);
+		return new MainRegisterReader($appConfig, $this->logger, $this->objectService, new RegisterResolverService(appConfig: $appConfig));
 	}//end reader()
 
 	/**
