@@ -518,11 +518,7 @@ class PosRefundService implements PosRefundServiceInterface {
 	 */
 	private function dispatchStockMovement(array $payload, string $refundId): bool {
 		try {
-			$this->webhookService->dispatchEvent(
-				_event: new Event(),
-				eventName: self::EVENT_STOCK_MOVEMENT,
-				payload: $payload
-			);
+			$this->webhookService->dispatchEvent(_event: new Event(), eventName: self::EVENT_STOCK_MOVEMENT, payload: $payload);
 			return true;
 		} catch (\Throwable $e) {
 			$this->logger->warning(
@@ -573,25 +569,48 @@ class PosRefundService implements PosRefundServiceInterface {
 	 * @return array<string, mixed> The event data.
 	 */
 	private function refundEventData(array $refund, string $confirmedAt): array {
-		$refundAmount = (float)($refund['refundAmount'] ?? 0);
-		$totalTax     = (float)($refund['totalTax'] ?? 0);
+		return self::refundParties(refund: $refund) + $this->refundAmounts(refund: $refund) + [
+			'paymentMethod' => (string)($refund['paymentMethod'] ?? ''),
+			'paymentReference' => (string)($refund['paymentReference'] ?? ''),
+			'confirmedAt' => $confirmedAt,
+		];
+	}//end refundEventData()
 
+	/**
+	 * Which refund the refund-completed CloudEvent is about, and why it was made.
+	 *
+	 * @param array<string, mixed> $refund The completed refund.
+	 *
+	 * @return array<string, string> The identity part of the event data.
+	 */
+	private static function refundParties(array $refund): array {
 		return [
 			'refundId' => (string)($refund['id'] ?? $refund['uuid'] ?? ''),
 			'reference' => (string)($refund['reference'] ?? ''),
 			'originalTransactionId' => (string)($refund['originalTransaction'] ?? ''),
 			'cashier' => (string)($refund['cashier'] ?? ''),
 			'refundReason' => (string)($refund['refundReason'] ?? ''),
+		];
+	}//end refundParties()
+
+	/**
+	 * The refund's amounts, with the reversal (negative) amounts for the offsetting journal entry.
+	 *
+	 * @param array<string, mixed> $refund The completed refund.
+	 *
+	 * @return array<string, float> The amounts part of the event data.
+	 */
+	private function refundAmounts(array $refund): array {
+		$refundAmount = (float)($refund['refundAmount'] ?? 0);
+		$totalTax     = (float)($refund['totalTax'] ?? 0);
+
+		return [
 			'refundAmount' => $refundAmount,
 			'totalTax' => $totalTax,
-			// Reversal (negative) amounts for the offsetting journal entry.
 			'reversalAmount' => $this->money(value: (-1 * $refundAmount)),
 			'reversalTax' => $this->money(value: (-1 * $totalTax)),
-			'paymentMethod' => (string)($refund['paymentMethod'] ?? ''),
-			'paymentReference' => (string)($refund['paymentReference'] ?? ''),
-			'confirmedAt' => $confirmedAt,
 		];
-	}//end refundEventData()
+	}//end refundAmounts()
 
 	/**
 	 * Build the CloudEvents 1.0 envelope for a single stock-movement event.

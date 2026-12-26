@@ -1231,13 +1231,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 		try {
 			return $this->crypto->decrypt($encrypted);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq POS payment: failed to decrypt credential',
-				[
-					'provider' => $name,
-					'field' => $field,
-				]
-			);
+			$this->logger->warning('Pipelinq POS payment: failed to decrypt credential', ['provider' => $name, 'field' => $field]);
 			return '';
 		}
 	}//end decryptedSetting()
@@ -1646,7 +1640,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 			return $current;
 		}
 
-		$saved = $this->persistTransaction(current: $current, id: $id, target: new ObjectFindTarget(register: $register, schema: $schema));
+		$saved = $this->persistTransaction(current: $current, where: ['id' => $id, 'target' => new ObjectFindTarget(register: $register, schema: $schema)]);
 
 		return ($saved ?? $current);
 	}//end saveTransaction()
@@ -1654,24 +1648,18 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	/**
 	 * Write a transaction to OpenRegister; null (after a warning) when the write fails.
 	 *
-	 * @param array<string, mixed> $current The transaction as it should be stored.
-	 * @param string               $id      The transaction uuid.
-	 * @param ObjectFindTarget     $target  The register and schema it goes into.
+	 * @param array<string, mixed>                       $current The transaction as it should be stored.
+	 * @param array{id: string, target: ObjectFindTarget} $where   The transaction uuid and the register and schema
+	 *                                                             it goes into.
 	 *
 	 * @return array<string, mixed>|null The saved transaction, or the given one when OpenRegister answers nothing; null on failure.
 	 */
-	private function persistTransaction(array $current, string $id, ObjectFindTarget $target): ?array {
+	private function persistTransaction(array $current, array $where): ?array {
 		try {
 			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-			$saved = $objectService->saveObject(
-				object: $current,
-				options: new ObjectSaveOptions(target: $target, uuid: $id)
-			);
+			$saved = $objectService->saveObject(object: $current, options: new ObjectSaveOptions(target: $where['target'], uuid: $where['id']));
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq POS payment: saveTransaction failed',
-				['transactionId' => $id]
-			);
+			$this->logger->warning('Pipelinq POS payment: saveTransaction failed', ['transactionId' => $where['id']]);
 			return null;
 		}
 
