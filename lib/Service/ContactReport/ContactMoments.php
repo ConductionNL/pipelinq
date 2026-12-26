@@ -224,7 +224,7 @@ class ContactMoments {
 	 * @return int|null The seconds, or null when there is none or it cannot be read.
 	 */
 	private static function secondsOf(mixed $duration): ?int {
-		if (is_int($duration) === true || (is_string($duration) === true && ctype_digit($duration) === true)) {
+		if (self::isWholeSeconds(duration: $duration) === true) {
 			return (int)$duration;
 		}
 
@@ -240,4 +240,15 @@ class ContactMoments {
 
 		return ((int)$interval->d * 86400) + ($interval->h * 3600) + ($interval->i * 60) + $interval->s;
 	}//end secondsOf()
+
+	/**
+	 * Whether a duration is a plain number of seconds: an integer, or a string of digits.
+	 *
+	 * @param mixed $duration The stored duration.
+	 *
+	 * @return bool True when it is a count of seconds.
+	 */
+	private static function isWholeSeconds(mixed $duration): bool {
+		return is_int($duration) === true || (is_string($duration) === true && ctype_digit($duration) === true);
+	}//end isWholeSeconds()
 }//end class
