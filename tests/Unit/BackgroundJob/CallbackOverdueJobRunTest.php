@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\BackgroundJob\CallbackOverdueJob;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IGroup;
@@ -120,7 +121,8 @@ class CallbackOverdueJobRunTest extends TestCase {
 			$notifications,
 			($logger ?? $this->createMock(LoggerInterface::class)),
 			$objects,
-			$groups
+			$groups,
+			new RegisterResolverService($appConfig)
 		);
 		$run = new \ReflectionMethod($job, 'run');
 		$run->invoke($job, null);
