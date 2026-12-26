@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 
 use OCA\Pipelinq\Event\TimeEntryApprovedEvent;
 use OCA\Pipelinq\Listener\TimeApprovalListener;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ShillinqWipService;
 use OCA\Pipelinq\Service\WipSyncNotifier;
 use OCP\EventDispatcher\Event;
@@ -46,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Pipelinq\Event\TimeEntryApprovedEvent
  * @uses \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite
  * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class TimeApprovalListenerTest extends TestCase {
 
@@ -149,7 +151,8 @@ class TimeApprovalListenerTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			logger: $this->logger
-		);
+		,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end listener()
 
 	/**

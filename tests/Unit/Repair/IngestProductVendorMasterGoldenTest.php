@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Repair\IngestProductVendorMaster;
 use OCA\Pipelinq\Service\ContactVcardService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -44,6 +45,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  * @uses   \OCA\Pipelinq\Repair\Support\SupplierTarget
  * @uses   \OCA\Pipelinq\Repair\Support\VendorMasterLookup
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/product-vendor-master/spec.md
  */
@@ -206,7 +208,7 @@ class IngestProductVendorMasterGoldenTest extends TestCase {
 			contactVcardService: $vcard,
 			container: $container,
 			logger: $logger,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 
 		try {
 			$result = ['returned' => $step->ingest(export: $scenario['export'])];

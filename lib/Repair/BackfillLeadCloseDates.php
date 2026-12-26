@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Repair\Support\ReadsSchemaRows;
 use OCA\Pipelinq\Repair\Support\ResolvesObjectService;
 use OCA\Pipelinq\Repair\Support\SchemaWriteTarget;
@@ -60,6 +61,9 @@ use Throwable;
  * transitions stamped them.
  *
  * @spec openspec/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The register resolver is one more collaborator
+ *  on a class that already sits at the limit; it replaces a direct app-config read.
  */
 class BackfillLeadCloseDates implements IRepairStep {
 	use ReadsSchemaRows;
@@ -80,12 +84,14 @@ class BackfillLeadCloseDates implements IRepairStep {
 	 * @param ContainerInterface $container    Resolves OpenRegister's ObjectService.
 	 * @param IGroupManager      $groupManager Finds the admin the saves act as.
 	 * @param LoggerInterface    $logger       Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -179,7 +185,7 @@ class BackfillLeadCloseDates implements IRepairStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$leadSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		if ($register === '' || $leadSchema === '') {
 			$output->info('BackfillLeadCloseDates: pipelinq register or lead schema not configured, skipping');

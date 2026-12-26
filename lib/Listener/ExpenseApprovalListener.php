@@ -30,6 +30,7 @@ use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Event\ExpenseApprovedEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ApSyncNotifierInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ShillinqApServiceInterface;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
@@ -137,6 +138,7 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param ListenerDeferralService $deferral The actor-forwarding deferral service.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private SchemaMapServiceInterface $schemaMapService,
@@ -145,6 +147,7 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 		private IAppConfig $appConfig,
 		private ListenerDeferralService $deferral,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 

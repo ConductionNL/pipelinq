@@ -44,6 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Repair\Support\RunsUnderSystemIdentity;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
 use OCP\IAppConfig;
@@ -171,12 +172,14 @@ class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
 	 * @param IAppConfig $appConfig App config (register/schema ids).
 	 * @param ContainerInterface $container Container for the OpenRegister ObjectService.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param IGroupManager|null $groupManager Resolves the acting user for folder access.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 		private readonly ?IGroupManager $groupManager = null,
 	) {
 	}//end __construct()
@@ -281,7 +284,7 @@ class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
 	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-017-migration-of-existing-avgverzoek-data-to-or
 	 */
 	public function run(IOutput $output): void {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		$requestSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'avgVerzoek_schema', '');
 		if ($registerId === '' || $requestSchema === '') {
 			$output->info('Pipelinq AVG→DSAR migration: no avgVerzoek schema provisioned, nothing to migrate.');

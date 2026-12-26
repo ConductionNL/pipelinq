@@ -34,6 +34,7 @@ use OCA\Pipelinq\Repair\IdentityPass;
 use OCA\Pipelinq\Repair\IdentityTally;
 use OCA\Pipelinq\Repair\UnifyClientContactIdentity;
 use OCA\Pipelinq\Service\ContactVcardService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Util\EntityPayload;
 use OCA\Pipelinq\Util\SerialisedPayload;
@@ -149,6 +150,7 @@ final class FailingIdentityStore {
 #[UsesClass(IdentityTally::class)]
 #[UsesClass(EntityPayload::class)]
 #[UsesClass(SerialisedPayload::class)]
+#[UsesClass(RegisterResolverService::class)]
 final class UnifyClientContactIdentityFailureTest extends TestCase {
 
 	/**
@@ -200,7 +202,7 @@ final class UnifyClientContactIdentityFailureTest extends TestCase {
 			}
 		);
 
-		return new UnifyClientContactIdentity($this->createMock(IAppManager::class), $appConfig, $vcards, $container, $tickets, $logger);
+		return new UnifyClientContactIdentity($this->createMock(IAppManager::class), $appConfig, $vcards, $container, $tickets, $logger, new RegisterResolverService($appConfig));
 	}//end step()
 
 	/**

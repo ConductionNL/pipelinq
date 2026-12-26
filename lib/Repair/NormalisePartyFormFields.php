@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\FirstAdminUser;
 use OCA\Pipelinq\Util\SerialisedRows;
 use OCP\IAppConfig;
@@ -83,12 +84,14 @@ class NormalisePartyFormFields implements IRepairStep {
 	 * @param ContainerInterface $container Resolves OpenRegister's ObjectService.
 	 * @param IGroupManager $groupManager Resolves an acting admin for the save.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -142,7 +145,7 @@ class NormalisePartyFormFields implements IRepairStep {
 	 * @spec openspec/specs/client-management/spec.md
 	 */
 	public function run(IOutput $output): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		if ($register === '') {
 			$output->info('NormalisePartyFormFields: pipelinq register not configured, skipping');
 			return;

@@ -36,6 +36,7 @@ use OCA\Pipelinq\Kernel\Contracts\ForecastDealServiceInterface;
 use OCA\Pipelinq\Listener\DealCreatedListener;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Service\ForecastDealService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -56,6 +57,7 @@ require_once __DIR__.'/RecordingDeferralService.php';
  * @uses   \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite
  * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
  * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class DealCreatedListenerForecastDefaultTest extends TestCase {
 
@@ -162,7 +164,8 @@ class DealCreatedListenerForecastDefaultTest extends TestCase {
 			appConfig: $appConfig,
 			deferral: $deferral,
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
-		);
+		,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		$listener->handle(event: new ObjectCreatedEvent($deal));
 		self::assertCount(expectedCount: 1, haystack: $deferral->entries);

@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Repair\MigrateAvgVerzoekenToOrDsar;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -250,6 +251,6 @@ final class MigrateAvgVerzoekenToOrDsarRunTest extends TestCase {
 			);
 		}
 
-		return new MigrateAvgVerzoekenToOrDsar(appConfig: $appConfig, container: $container, logger: $logger);
+		return new MigrateAvgVerzoekenToOrDsar(appConfig: $appConfig, container: $container, logger: $logger,registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end step()
 }//end class

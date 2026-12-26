@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Repair\Support\ReadsSchemaRows;
 use OCA\Pipelinq\Repair\Support\ResolvesObjectService;
 use OCA\Pipelinq\Repair\Support\SchemaWriteTarget;
@@ -56,6 +57,9 @@ use Throwable;
  * scalar email/phone fields.
  *
  * @spec openspec/specs/contacts-sync/spec.md#requirement-existing-records-backfill-channel-arrays-on-upgrade
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The register resolver is one more collaborator
+ *  on a class that already sits at the limit; it replaces a direct app-config read.
  */
 class BackfillContactChannelArrays implements IRepairStep {
 	use ReadsSchemaRows;
@@ -83,12 +87,14 @@ class BackfillContactChannelArrays implements IRepairStep {
 	 * @param ContainerInterface $container Container, used to reach OpenRegister's ObjectService.
 	 * @param IGroupManager $groupManager Group manager, used to resolve an acting admin.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -113,7 +119,7 @@ class BackfillContactChannelArrays implements IRepairStep {
 	 * @spec openspec/specs/contacts-sync/spec.md#requirement-existing-records-backfill-channel-arrays-on-upgrade
 	 */
 	public function run(IOutput $output): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		if ($register === '') {
 			$output->info('BackfillContactChannelArrays: pipelinq register not configured, skipping');
 			return;

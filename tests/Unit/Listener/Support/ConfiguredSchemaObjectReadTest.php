@@ -24,6 +24,8 @@ namespace OCA\Pipelinq\Tests\Unit\Listener\Support;
 
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @covers \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead
  * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ConfiguredSchemaObjectReadTest extends TestCase {
 
@@ -58,7 +61,7 @@ class ConfiguredSchemaObjectReadTest extends TestCase {
 		$container = $test->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($store);
 
-		return new ConfiguredSchemaObjectHost($appConfig, $container, $logger);
+		return new ConfiguredSchemaObjectHost($appConfig, $container, $logger, new RegisterResolverService($appConfig));
 	}//end host()
 
 	/**
@@ -172,11 +175,13 @@ final class ConfiguredSchemaObjectHost {
 	 * @param IAppConfig         $appConfig The app config.
 	 * @param ContainerInterface $container The container.
 	 * @param LoggerInterface    $logger    The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver The register resolver.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private ContainerInterface $container,
 		private LoggerInterface $logger,
+		private RegisterResolverServiceInterface $registerResolver,
 	) {
 	}
 

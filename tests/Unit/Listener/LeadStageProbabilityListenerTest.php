@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Pipelinq\Listener\LeadStageEntry;
 use OCA\Pipelinq\Listener\LeadStageProbabilityListener;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -84,7 +85,7 @@ class LeadStageProbabilityListenerTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		return new LeadStageProbabilityListener(new LeadStageEntry($objects, $config, $this->createMock(LoggerInterface::class)));
+		return new LeadStageProbabilityListener(new LeadStageEntry($objects, $config, $this->createMock(LoggerInterface::class), new RegisterResolverService($config)));
 	}//end listener()
 
 	/**

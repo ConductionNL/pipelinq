@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Repair\BackfillContactChannelArrays;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroup;
 use OCP\IGroupManager;
@@ -47,6 +48,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/contact-channel-details/specs/contacts-sync/spec.md#requirement-existing-records-backfill-channel-arrays-on-upgrade
  */
@@ -191,7 +193,7 @@ class BackfillContactChannelArraysGoldenTest extends TestCase {
 			container: $container,
 			groupManager: $groupManager,
 			logger: $logger,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 		$step->run(output: $output);
 
 		return $this->trace;

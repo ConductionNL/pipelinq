@@ -18,6 +18,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Pipelinq\Listener\TicketFollowerNamesListener;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -64,7 +65,7 @@ class TicketFollowerNamesListenerTest extends TestCase {
 			}
 		);
 
-		return new TicketFollowerNamesListener($objects, $config, new NullLogger());
+		return new TicketFollowerNamesListener($objects, $config, new NullLogger(), new RegisterResolverService($config));
 	}//end listener()
 
 	/**

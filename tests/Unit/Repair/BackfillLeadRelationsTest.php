@@ -33,6 +33,7 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 
 use JsonSerializable;
 use OCA\Pipelinq\Repair\BackfillLeadRelations;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
@@ -125,6 +126,7 @@ class FakeBackfillObjectService {
  * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Repair\Support\SchemaWriteTarget
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class BackfillLeadRelationsTest extends TestCase {
 
@@ -182,7 +184,7 @@ class BackfillLeadRelationsTest extends TestCase {
 			$container,
 			$groupManager,
 			$this->createMock(LoggerInterface::class),
-		);
+			new RegisterResolverService($appConfig),);
 	}//end makeStep()
 
 	/**
@@ -357,7 +359,7 @@ class BackfillLeadRelationsTest extends TestCase {
 			$container,
 			$groupManager,
 			($logger ?? $this->createMock(LoggerInterface::class)),
-		);
+			new RegisterResolverService($appConfig),);
 	}//end makeStepAround()
 
 	/**

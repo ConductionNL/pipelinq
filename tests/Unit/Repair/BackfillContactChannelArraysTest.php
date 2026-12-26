@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Repair;
 
 use OCA\Pipelinq\Repair\BackfillContactChannelArrays;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
@@ -163,7 +164,7 @@ class BackfillContactChannelArraysTest extends TestCase {
 			$container,
 			$groupManager,
 			$this->createMock(LoggerInterface::class),
-		);
+			new RegisterResolverService($appConfig),);
 	}//end makeStep()
 
 	/**

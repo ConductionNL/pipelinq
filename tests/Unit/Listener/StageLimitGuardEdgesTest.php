@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\Pipelinq\Listener\StageLimitGuard;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -42,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  * @uses   \OCA\Pipelinq\Listener\PipelineStageEntry
  * @uses   \OCA\Pipelinq\Listener\StagedItemWrite
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class StageLimitGuardEdgesTest extends TestCase {
 	/**
@@ -101,7 +103,7 @@ class StageLimitGuardEdgesTest extends TestCase {
 			appConfig: $appConfig,
 			l10n: $l10n,
 			logger: $this->logger,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end guard()
 
 	/**

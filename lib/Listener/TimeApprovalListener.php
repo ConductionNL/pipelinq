@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Listener;
 
 use OCA\Pipelinq\Event\TimeEntryApprovedEvent;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ShillinqWipServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WipSyncNotifierInterface;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite;
@@ -70,6 +71,7 @@ class TimeApprovalListener implements IEventListener {
 	 * @param ContainerInterface $container The DI container (OpenRegister ObjectService lookup).
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private ShillinqWipServiceInterface $wipService,
@@ -77,6 +79,7 @@ class TimeApprovalListener implements IEventListener {
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 

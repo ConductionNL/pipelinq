@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Listener;
 
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\LeadStagePlacer;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -61,12 +62,14 @@ class LeadStageCreatingListener implements IEventListener {
 	 * @param ContainerInterface $container Container, used to reach OpenRegister's ObjectService.
 	 * @param LeadStagePlacer    $placer    Decides the stage.
 	 * @param LoggerInterface    $logger    PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly LeadStagePlacer $placer,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -87,7 +90,7 @@ class LeadStageCreatingListener implements IEventListener {
 			return;
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$leadSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		$entity = $event->getObject();
 		if ($leadSchema === '' || (string)$entity->getSchema() !== $leadSchema) {

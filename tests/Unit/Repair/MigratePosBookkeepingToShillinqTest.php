@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Repair\MigratePosBookkeepingToShillinq;
 use OCA\Pipelinq\Service\PosBookkeepingService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
@@ -100,7 +101,7 @@ class MigratePosBookkeepingToShillinqTest extends TestCase {
 	 * @return MigratePosBookkeepingToShillinq
 	 */
 	private function step(): MigratePosBookkeepingToShillinq {
-		return new MigratePosBookkeepingToShillinq($this->appManager, $this->appConfig, $this->container, $this->service, $this->logger);
+		return new MigratePosBookkeepingToShillinq($this->appManager, $this->appConfig, $this->container, $this->service, $this->logger, new RegisterResolverService($this->appConfig));
 	}//end step()
 
 	/**

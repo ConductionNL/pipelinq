@@ -15,6 +15,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Listener\QuoteAcceptedLeadValueListener;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -27,6 +28,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Pipelinq\Listener\QuoteAcceptedLeadValueListener
  * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
  * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class QuoteAcceptedLeadValueListenerTest extends TestCase {
 
@@ -99,7 +101,7 @@ class QuoteAcceptedLeadValueListenerTest extends TestCase {
 		};
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($this->objects);
-		return new QuoteAcceptedLeadValueListener($config, $container, $this->createMock(LoggerInterface::class));
+		return new QuoteAcceptedLeadValueListener($config, $container, $this->createMock(LoggerInterface::class), new RegisterResolverService($config));
 	}//end listener()
 
 	/**

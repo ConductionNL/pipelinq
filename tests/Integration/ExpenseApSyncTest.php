@@ -48,6 +48,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Kernel\Contracts\ApSyncNotifierInterface;
 use OCA\Pipelinq\Kernel\Contracts\ShillinqApServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Listener\ServiceMapContainer;
 use OCA\Pipelinq\Event\ExpenseApprovedEvent;
 use OCA\Pipelinq\Listener\ExpenseApprovalListener;
@@ -385,7 +386,7 @@ class ExpenseApSyncTest extends TestCase {
 			appConfig: $appConfig,
 			deferral: $this->deferral,
 			logger: $logger,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end buildListener()
 
 	/**

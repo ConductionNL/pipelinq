@@ -31,8 +31,9 @@ use OCA\Pipelinq\Util\ContainerObjectSave;
  * Saves one object through the container's ObjectService against the
  * configured register and the schema under the host's OBJECT_SCHEMA_KEY,
  * logging PERSIST_FAILURE_MESSAGE on failure. The host class provides
- * IAppConfig `$appConfig`, ContainerInterface `$container` and
- * LoggerInterface `$logger`.
+ * IAppConfig `$appConfig`, RegisterResolverServiceInterface
+ * `$registerResolver`, ContainerInterface `$container` and LoggerInterface
+ * `$logger`.
  *
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
@@ -50,7 +51,7 @@ trait ConfiguredSchemaObjectWrite {
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
 	private function persist(string $uuid, array $data): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, self::OBJECT_SCHEMA_KEY, '');
 		if ($register === '' || $schema === '' || $uuid === '') {
 			return;
