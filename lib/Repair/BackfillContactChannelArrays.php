@@ -57,6 +57,9 @@ use Throwable;
  * scalar email/phone fields.
  *
  * @spec openspec/specs/contacts-sync/spec.md#requirement-existing-records-backfill-channel-arrays-on-upgrade
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The register resolver is one more collaborator
+ *  on a class that already sits at the limit; it replaces a direct app-config read.
  */
 class BackfillContactChannelArrays implements IRepairStep {
 	use ReadsSchemaRows;

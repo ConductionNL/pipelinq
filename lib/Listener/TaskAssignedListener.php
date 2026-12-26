@@ -51,6 +51,9 @@ use Psr\Log\LoggerInterface;
  * @implements IEventListener<Event>
  *
  * @spec openspec/specs/callback-management/spec.md#requirement-task-notification-integration
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The register resolver is one more collaborator
+ *  on a class that already sits at the limit; it replaces a direct app-config read.
  */
 class TaskAssignedListener implements IEventListener {
 	use SerialisedToArray;

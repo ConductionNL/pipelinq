@@ -61,6 +61,9 @@ use Throwable;
  * transitions stamped them.
  *
  * @spec openspec/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The register resolver is one more collaborator
+ *  on a class that already sits at the limit; it replaces a direct app-config read.
  */
 class BackfillLeadCloseDates implements IRepairStep {
 	use ReadsSchemaRows;
