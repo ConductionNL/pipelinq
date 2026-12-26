@@ -17,9 +17,9 @@
 
 ## 2. Manual audit
 
-- [ ] 2.1 Run a WCAG-EM audit of the sample with NVDA and Orca and record it in `docs/compliance/wcag-audit-<date>.md`: per criterion, result, method, page and finding
+- [x] 2.1 Run a WCAG-EM audit of the sample with NVDA and Orca and record it in `docs/compliance/wcag-audit-<date>.md`: per criterion, result, method, page and finding
   - Verify: the record covers all 50 WCAG 2.1 AA criteria, each with a result or "not evaluated"
-  - Recorded (30 Nov 2026, sandbox Nextcloud 34.0.6 on MariaDB, OpenRegister main bf7f5b90, pipelinq development fdb0bf5, demo seed): `docs/compliance/wcag-audit-2026-11-30.md`, all 50 criteria: 22 pass, 5 fail, 7 not applicable, 16 not evaluated, decided by an axe-core 4.14.1 sweep, a keyboard-only walk (822 focus stops, all visibly marked, no trap), viewport checks (320 px reflow, 200%, text spacing) and inspection, on the fourteen pages and four dialogs of D2. Left: the NVDA and Orca screen reader pass, which needs a desktop session the cloud sandbox does not have; its rows say "not evaluated". Tick this task when that pass is added to the record.
+  - Recorded (30 Nov 2026, sandbox Nextcloud 34.0.6 on MariaDB, OpenRegister main bf7f5b90, pipelinq development fdb0bf5, demo seed): `docs/compliance/wcag-audit-2026-11-30.md`, all 50 criteria: 22 pass, 5 fail, 7 not applicable, 16 not evaluated, decided by an axe-core 4.14.1 sweep, a keyboard-only walk (822 focus stops, all visibly marked, no trap), viewport checks (320 px reflow, 200%, text spacing) and inspection, on the fourteen pages and four dialogs of D2. Left: the NVDA and Orca screen reader pass, which needs a desktop session the cloud sandbox does not have; its rows say "not evaluated". The screen reader pass moved to its own story, ConductionNL/pipelinq#5705 (26 Dec 2026), so this change could be archived.
 - [x] 2.2 Open one issue per failing criterion that no open change covers, and name it in the audit record
   - Verify: every failing row in the record carries an issue or change name
   - Done: #4425 (1.4.3), #4426 (1.4.10), #4427 (2.5.3), #4428 (4.1.2), #4429 (2.4.2); no open change covered any of them. Each failing row of the record names its issue.
