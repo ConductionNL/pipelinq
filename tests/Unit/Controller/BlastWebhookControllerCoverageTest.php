@@ -152,9 +152,14 @@ class BlastWebhookControllerCoverageTest extends TestCase {
 	 */
 	public function testPostmarkFallsBackAndGradesItsBounces(): void {
 		$this->captureEnqueues();
-		$this->controller('{"RecordType":"Bounce","Type":"Blocked","Recipient":"r@x.nl","ReceivedAt":"2026-01-02T00:00:00Z"}', 'postmark')->postmark();
-		$this->controller('{"RecordType":"Bounce","Type":"SoftBounce","Email":"e@x.nl","Recipient":"r@x.nl","BouncedAt":"b","ReceivedAt":"r"}', 'postmark')->postmark();
-		$this->controller('{"RecordType":"Bounce","Type":"HardBounce"}', 'postmark')->postmark();
+		$bodies = [
+			'{"RecordType":"Bounce","Type":"Blocked","Recipient":"r@x.nl","ReceivedAt":"2026-01-02T00:00:00Z"}',
+			'{"RecordType":"Bounce","Type":"SoftBounce","Email":"e@x.nl","Recipient":"r@x.nl","BouncedAt":"b","ReceivedAt":"r"}',
+			'{"RecordType":"Bounce","Type":"HardBounce"}',
+		];
+		foreach ($bodies as $body) {
+			$this->controller(rawBody: $body, provider: 'postmark')->postmark();
+		}
 
 		$seen = array_map(
 			static fn (array $e): array => [$e[1]['bounceType'], $e[1]['email'], $e[1]['timestamp']],
