@@ -40,6 +40,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  *
  * @covers \OCA\Pipelinq\Service\ProgrammePortfolioService
  * @uses   \OCA\Pipelinq\Service\Support\ValidationRefusal
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ProgrammePortfolioServiceCoverageTest extends TestCase {
 	/**

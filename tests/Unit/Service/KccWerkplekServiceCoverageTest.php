@@ -42,6 +42,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @covers \OCA\Pipelinq\Service\KccWerkplekService
  * @uses   \OCA\Pipelinq\Service\TicketService
  * @uses   \OCA\Pipelinq\Mcp\McpAnswer
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class KccWerkplekServiceCoverageTest extends TestCase {
 	/**

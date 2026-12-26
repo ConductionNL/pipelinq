@@ -166,6 +166,7 @@ class SurveyOptOutServiceTest extends TestCase {
 	 * and a save that throws is logged rather than propagated.
 	 *
 	 * @covers \OCA\Pipelinq\Service\SurveyOptOutService
+	 * @uses \OCA\Pipelinq\Service\RegisterResolverService
 	 *
 	 * @return void
 	 */

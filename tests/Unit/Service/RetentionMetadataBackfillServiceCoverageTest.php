@@ -37,6 +37,7 @@ use RuntimeException;
  * Coverage tests for RetentionMetadataBackfillService.
  *
  * @covers \OCA\Pipelinq\Service\RetentionMetadataBackfillService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class RetentionMetadataBackfillServiceCoverageTest extends TestCase {
 

@@ -41,6 +41,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses \OCA\Pipelinq\Service\TicketService
  * @uses \OCA\Pipelinq\Mcp\McpAnswer
  * @uses   \OCA\Pipelinq\Service\TaskNameBackfillService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class NormaliseTicketTitleTest extends TestCase {
 

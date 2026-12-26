@@ -638,6 +638,7 @@ class ReportingControllerTest extends TestCase {
 	 * without leaking the failure.
 	 *
 	 * @covers \OCA\Pipelinq\Controller\ReportingController
+	 * @uses   \OCA\Pipelinq\Service\RegisterResolverService
 	 * @uses   \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
 	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
 	 * @uses   \OCA\Pipelinq\Service\ContactReport\ContactReportFilter

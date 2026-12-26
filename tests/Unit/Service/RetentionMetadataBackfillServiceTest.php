@@ -28,6 +28,7 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\RetentionMetadataBackfillService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -38,6 +39,7 @@ use RuntimeException;
  * Existing clients and contact persons get retention metadata once.
  */
 #[CoversClass(RetentionMetadataBackfillService::class)]
+#[UsesClass(RegisterResolverService::class)]
 class RetentionMetadataBackfillServiceTest extends TestCase {
 
 	/**

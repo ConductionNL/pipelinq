@@ -41,6 +41,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\SurveyResponseService
  * @uses   \OCA\Pipelinq\Service\RegisterSchema
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class SurveyResponseServiceCoverageTest extends TestCase {
 

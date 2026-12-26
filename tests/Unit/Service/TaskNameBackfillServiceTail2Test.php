@@ -38,6 +38,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\TaskNameBackfillService
  * @uses \OCA\Pipelinq\Util\RegisterOptions
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class TaskNameBackfillServiceTail2Test extends TestCase {
 

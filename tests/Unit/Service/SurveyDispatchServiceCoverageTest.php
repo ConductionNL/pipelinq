@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Service\CompletedInteraction
  * @uses   \OCA\Pipelinq\Service\SurveyInvitationOccasion
  * @uses   \OCA\Pipelinq\Service\Support\JsonSerializableRows
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class SurveyDispatchServiceCoverageTest extends TestCase {
 

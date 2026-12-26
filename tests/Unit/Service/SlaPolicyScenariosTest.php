@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Pipelinq\Service\SlaEngineService
  * @covers \OCA\Pipelinq\Service\Sla\SlaPolicyQuery
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/sla-engine-and-escalation/spec.md
  */

@@ -44,6 +44,7 @@ use ReflectionMethod;
  * @uses   \OCA\Pipelinq\Service\BusinessHoursCalculator
  * @uses   \OCA\Pipelinq\Service\Sla\SlaEscalation
  * @uses   \OCA\Pipelinq\Service\Sla\SlaTrackedObject
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class SlaEngineServiceCoverageTest extends TestCase {
 

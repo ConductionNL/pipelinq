@@ -35,6 +35,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\RenewalEngineService
  * @uses   \OCA\Pipelinq\Service\ContractSystemStore
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class RenewalEngineServiceTail2Test extends TestCase {
 
