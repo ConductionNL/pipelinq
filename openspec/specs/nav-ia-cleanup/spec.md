@@ -18,6 +18,7 @@ in-app pages and nav entries are removed; the Vue views render as sections on th
 admin page instead.
 
 #### Scenario: Configuration is absent from the app navigation
+@e2e exclude covered by the vitest spec tests/vitest/navConfigurationAbsent.spec.js, which reads the menus of src/manifest.json and every src/manifest.d fragment
 
 - **WHEN** an operator opens the Pipelinq app
 - **THEN** the navigation contains no Messaging, CTI, Betalingsmethoden, POS
@@ -32,6 +33,7 @@ admin page instead.
   staff and POS roles
 
 #### Scenario: A moved list works without a router
+@e2e exclude covered by the vitest specs tests/vitest/recordDialogMixin.spec.js (the dialog opens and closes with no navigation) and tests/vitest/posAdminFormFields.spec.js (the staff and role forms save and cancel in place)
 
 - **GIVEN** the admin page is its own webpack entry and has no vue-router
 - **WHEN** an administrator opens a POS staff member or POS role from its list
