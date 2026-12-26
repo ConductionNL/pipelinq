@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\RoutingService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
@@ -174,6 +175,7 @@ class RoutingSuggestionScenarioTest extends TestCase {
 			ticketService: $ticketService,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			objectService: $objectService,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		return $service->getSuggestedAgents(entityType: 'request', entityId: 'req-1');
