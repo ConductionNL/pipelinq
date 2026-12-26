@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Behavioural tests for the ReportingSlaMath trait.
+ * Unit tests for the ReportingSlaMath trait.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service\Support
@@ -10,12 +10,12 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * @link https://github.com/ConductionNL/pipelinq
+ *
  * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @version GIT: <git_id>
- *
- * @link https://pipelinq.nl
+ * @spec exclude shared plumbing of ReportingService, no spec surface of its own.
  */
 
 declare(strict_types=1);
@@ -23,140 +23,93 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\ReportingSlaMath;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The compliance percentage, its colour and the response thresholds per channel.
- *
- * @covers \OCA\Pipelinq\Service\Support\ReportingSlaMath
+ * A host class exposing the trait's helpers.
  */
-class ReportingSlaMathTest extends TestCase {
+final class ReportingSlaMathProbe {
+	use ReportingSlaMath;
 
 	/**
-	 * A host that exposes the trait's helpers.
+	 * Call one of the trait's static helpers.
 	 *
-	 * @return object
+	 * @param string            $name The helper.
+	 * @param array<int, mixed> $args Its arguments.
+	 *
+	 * @return mixed
 	 */
-	private function host(): object {
-		return new class {
-			use ReportingSlaMath;
-
-			/**
-			 * Share as a percentage.
-			 *
-			 * @param int $part The part.
-			 * @param int $total The total.
-			 *
-			 * @return float
-			 */
-			public function percent(int $part, int $total): float {
-				return self::percentOf(part: $part, total: $total);
-			}
-
-			/**
-			 * Colour of the compliance.
-			 *
-			 * @param float $compliance The compliance.
-			 * @param float $target The target.
-			 *
-			 * @return string
-			 */
-			public function status(float $compliance, float $target): string {
-				return self::slaStatus(compliance: $compliance, target: $target);
-			}
-
-			/**
-			 * Whether the metric is a default target.
-			 *
-			 * @param string $channel The channel.
-			 * @param string $metric The metric.
-			 *
-			 * @return bool
-			 */
-			public function known(string $channel, string $metric): bool {
-				return self::isKnownTarget(channel: $channel, metric: $metric);
-			}
-
-			/**
-			 * Threshold in seconds.
-			 *
-			 * @param string $channel The channel.
-			 *
-			 * @return int
-			 */
-			public function threshold(string $channel): int {
-				return $this->slaThreshold(channel: $channel);
-			}
-		};
-	}//end host()
+	public static function call(string $name, mixed ...$args): mixed {
+		return self::$name(...$args);
+	}//end call()
 
 	/**
-	 * A share is a percentage with one decimal, and nothing over nothing is zero.
+	 * The channel's SLA threshold in seconds.
+	 *
+	 * @param string $channel The channel.
+	 *
+	 * @return int
+	 */
+	public function threshold(string $channel): int {
+		return $this->slaThreshold($channel);
+	}//end threshold()
+}//end class
+
+/**
+ * @covers \OCA\Pipelinq\Service\Support\ReportingSlaMath
+ *
+ * @spec exclude shared plumbing of ReportingService, no spec surface of its own.
+ */
+final class ReportingSlaMathTest extends TestCase {
+
+	/**
+	 * A percentage is rounded to one decimal, and a zero or negative total gives 0.0.
 	 *
 	 * @return void
 	 */
-	public function testPercentOfRoundsToOneDecimalAndSurvivesAnEmptyTotal(): void {
-		$host = $this->host();
-
-		$this->assertSame(expected: 66.7, actual: $host->percent(part: 2, total: 3));
-		$this->assertSame(expected: 100.0, actual: $host->percent(part: 4, total: 4));
-		$this->assertSame(expected: 0.0, actual: $host->percent(part: 5, total: 0));
-	}//end testPercentOfRoundsToOneDecimalAndSurvivesAnEmptyTotal()
+	public function testPercentOfRoundsToOneDecimal(): void {
+		$this->assertSame(66.7, ReportingSlaMathProbe::call('percentOf', 2, 3));
+		$this->assertSame(100.0, ReportingSlaMathProbe::call('percentOf', 5, 5));
+		$this->assertSame(0.0, ReportingSlaMathProbe::call('percentOf', 4, 0));
+		$this->assertSame(0.0, ReportingSlaMathProbe::call('percentOf', 4, -2));
+	}//end testPercentOfRoundsToOneDecimal()
 
 	/**
-	 * Compliance is green at the target, orange within five points under it, red below.
-	 *
-	 * @param float  $compliance The compliance.
-	 * @param string $expected   The colour.
+	 * Green at or above target, orange below it, red more than five points below.
 	 *
 	 * @return void
 	 */
-	#[DataProvider('statuses')]
-	public function testSlaStatusColoursComplianceAgainstTheTarget(float $compliance, string $expected): void {
-		$this->assertSame(expected: $expected, actual: $this->host()->status(compliance: $compliance, target: 90.0));
-	}//end testSlaStatusColoursComplianceAgainstTheTarget()
+	public function testSlaStatusBoundaries(): void {
+		$this->assertSame('green', ReportingSlaMathProbe::call('slaStatus', 90.0, 90.0));
+		$this->assertSame('green', ReportingSlaMathProbe::call('slaStatus', 99.0, 90.0));
+		$this->assertSame('orange', ReportingSlaMathProbe::call('slaStatus', 89.9, 90.0));
+		$this->assertSame('orange', ReportingSlaMathProbe::call('slaStatus', 85.0, 90.0));
+		$this->assertSame('red', ReportingSlaMathProbe::call('slaStatus', 84.9, 90.0));
+	}//end testSlaStatusBoundaries()
 
 	/**
-	 * Compliance figures around the 90 percent target.
-	 *
-	 * @return array<string, array<int, float|string>>
-	 */
-	public static function statuses(): array {
-		return [
-			'above'          => [95.0, 'green'],
-			'at the target'  => [90.0, 'green'],
-			'just under'     => [89.9, 'orange'],
-			'five under'     => [85.0, 'orange'],
-			'below the band' => [84.9, 'red'],
-		];
-	}//end statuses()
-
-	/**
-	 * A metric is known only for a channel that has a default target for it.
+	 * Only a channel's own metrics are known targets.
 	 *
 	 * @return void
 	 */
-	public function testIsKnownTargetNeedsTheChannelAndTheMetric(): void {
-		$host = $this->host();
-
-		$this->assertTrue(condition: $host->known(channel: 'telefoon', metric: 'wait_seconds'));
-		$this->assertFalse(condition: $host->known(channel: 'telefoon', metric: 'response_hours'));
-		$this->assertFalse(condition: $host->known(channel: 'fax', metric: 'wait_seconds'));
-	}//end testIsKnownTargetNeedsTheChannelAndTheMetric()
+	public function testIsKnownTargetNeedsTheChannelAndItsMetric(): void {
+		$this->assertTrue(ReportingSlaMathProbe::call('isKnownTarget', 'telefoon', 'wait_seconds'));
+		$this->assertTrue(ReportingSlaMathProbe::call('isKnownTarget', 'email', 'resolution_hours'));
+		$this->assertFalse(ReportingSlaMathProbe::call('isKnownTarget', 'telefoon', 'response_hours'));
+		$this->assertFalse(ReportingSlaMathProbe::call('isKnownTarget', 'fax', 'wait_seconds'));
+	}//end testIsKnownTargetNeedsTheChannelAndItsMetric()
 
 	/**
-	 * The threshold is in seconds for every channel, and zero for an unknown one.
+	 * Thresholds are in seconds per channel, 0 for a channel without a target.
 	 *
 	 * @return void
 	 */
 	public function testSlaThresholdIsInSeconds(): void {
-		$host = $this->host();
-
-		$this->assertSame(expected: 30, actual: $host->threshold(channel: 'telefoon'));
-		$this->assertSame(expected: 300, actual: $host->threshold(channel: 'balie'));
-		$this->assertSame(expected: 30, actual: $host->threshold(channel: 'chat'));
-		$this->assertSame(expected: 28800, actual: $host->threshold(channel: 'email'));
-		$this->assertSame(expected: 0, actual: $host->threshold(channel: 'fax'));
+		$probe = new ReportingSlaMathProbe();
+		$this->assertSame(30, $probe->threshold('telefoon'));
+		$this->assertSame(300, $probe->threshold('balie'));
+		$this->assertSame(30, $probe->threshold('chat'));
+		$this->assertSame(28800, $probe->threshold('email'));
+		$this->assertSame(0, $probe->threshold('fax'));
 	}//end testSlaThresholdIsInSeconds()
 }//end class
