@@ -124,8 +124,7 @@ class BrpController extends Controller {
 		private HaalCentraalClientInterface $haalCentraal,
 		private BsnAuditServiceInterface $audit,
 		private OptOutServiceInterface $optOut,
-		private BrpMutationWebhookListenerInterface $webhookListener,
-		private LoggerInterface $logger,
+		private BrpMutationWebhookListenerInterface $webhookListener, private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {

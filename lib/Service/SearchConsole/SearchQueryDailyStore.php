@@ -78,6 +78,20 @@ class SearchQueryDailyStore {
 	}//end __construct()
 
 	/**
+	 * The configured register, or the default register when none is set.
+	 *
+	 * @return string
+	 */
+	private function register(): string {
+		$register = $this->registerResolver->resolve();
+		if ($register === '') {
+			return self::DEFAULT_REGISTER_SLUG;
+		}
+
+		return $register;
+	}//end register()
+
+	/**
 	 * Create or update the object for (property, date, query, page).
 	 *
 	 * @param string $property The property.
@@ -94,10 +108,7 @@ class SearchQueryDailyStore {
 			return false;
 		}
 
-		$register = $this->registerResolver->resolve();
-		if ($register === '') {
-			$register = self::DEFAULT_REGISTER_SLUG;
-		}
+		$register = $this->register();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, (self::SCHEMA . '_schema'), self::SCHEMA);
 		$identity = ['property' => $property, 'date' => $row['date'], 'query' => $row['query'], 'page' => $row['page']];
 		$existingId = $this->findExistingId(objectService: $objectService, filters: (['register' => $register, 'schema' => $schema] + $identity));

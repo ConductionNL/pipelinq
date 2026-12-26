@@ -89,6 +89,20 @@ class SearchQueryReportService implements SearchQueryReportServiceInterface {
 	}//end __construct()
 
 	/**
+	 * The configured register, or the default register when none is set.
+	 *
+	 * @return string
+	 */
+	private function register(): string {
+		$register = $this->registerResolver->resolve();
+		if ($register === '') {
+			return 'pipelinq';
+		}
+
+		return $register;
+	}//end register()
+
+	/**
 	 * The top queries by clicks over a window.
 	 *
 	 * @param string|null $from Window start `YYYY-MM-DD`; defaults to 28 days ago.
@@ -285,10 +299,7 @@ class SearchQueryReportService implements SearchQueryReportServiceInterface {
 			return [];
 		}
 
-		$register = $this->registerResolver->resolve();
-		if ($register === '') {
-			$register = 'pipelinq';
-		}
+		$register = $this->register();
 		$schemaKey = (SearchConsoleImportService::SCHEMA . '_schema');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, SearchConsoleImportService::SCHEMA);
 		$dayAfter = (new DateTimeImmutable($to, new DateTimeZone('UTC')))->modify('+1 day')->format('Y-m-d');

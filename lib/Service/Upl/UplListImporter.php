@@ -101,6 +101,20 @@ class UplListImporter implements UplListImporterInterface {
 	}//end __construct()
 
 	/**
+	 * The configured register, or the default register when none is set.
+	 *
+	 * @return string
+	 */
+	private function register(): string {
+		$register = $this->registerResolver->resolve();
+		if ($register === '') {
+			return self::DEFAULT_REGISTER;
+		}
+
+		return $register;
+	}//end register()
+
+	/**
 	 * The URL the list is downloaded from: the app setting `upl_list_url`, else the national source.
 	 *
 	 * @return string
@@ -158,10 +172,7 @@ class UplListImporter implements UplListImporterInterface {
 		$rows = $this->parser->parse(csv: $csv);
 		$objectService = $this->uplObjectService();
 
-		$register = $this->registerResolver->resolve();
-		if ($register === '') {
-			$register = self::DEFAULT_REGISTER;
-		}
+		$register = $this->register();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, (self::SCHEMA . '_schema'), self::SCHEMA);
 		$target = [$objectService, $register, $schema];
 		$stored = $this->storedByUri(target: $target);
