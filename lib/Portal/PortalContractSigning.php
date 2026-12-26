@@ -84,7 +84,7 @@ final class PortalContractSigning {
 					'label' => 'Je naam',
 					'required' => true,
 					'size' => 'medium',
-					'help' => 'Wij slaan je handtekening op met je naam en de datum van vandaag.',
+					'help' => 'Zoals hij onder het contract komt te staan, met de datum van vandaag.',
 				],
 			],
 			'submitLabel' => 'Onderteken',
