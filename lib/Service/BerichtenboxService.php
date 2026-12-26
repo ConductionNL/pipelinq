@@ -109,7 +109,6 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @param TicketService $ticketService Resolver for the unified ticket schema.
 	 * @param LoggerInterface $logger NC logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
 	 *
@@ -130,9 +129,20 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		private readonly TicketService $ticketService,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
+
+	/**
+	 * The service that finds the configured register, built over the injected app config.
+	 *
+	 * Built here rather than injected: the constructor already wires every bridge
+	 * collaborator, and one more parameter pushes it over the maintainability bound.
+	 *
+	 * @return RegisterResolverServiceInterface The register resolver.
+	 */
+	private function registerResolver(): RegisterResolverServiceInterface {
+		return new RegisterResolverService(appConfig: $this->appConfig);
+	}//end registerResolver()
 
 	/**
 	 * Queue an outbound message for a zaak status transition.
@@ -785,7 +795,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @return array
 	 */
 	private function saveReply(array $payload): array {
-		$register = $this->registerResolver->resolve();
+		$register = $this->registerResolver()->resolve();
 		$schema = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
 			'berichtenboxReply_schema',
@@ -811,7 +821,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @return array{0: string, 1: string}
 	 */
 	private function messageConfig(): array {
-		$register = $this->registerResolver->resolve();
+		$register = $this->registerResolver()->resolve();
 		$schema = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
 			'berichtenboxMessage_schema',

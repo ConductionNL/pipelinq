@@ -37,7 +37,6 @@ use OCA\Pipelinq\Service\EmailFallbackSender;
 use OCA\Pipelinq\Service\EncryptionService;
 use OCA\Pipelinq\Service\LogiusConnector;
 use OCA\Pipelinq\Service\MailboxResolver;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TemplateRenderer;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
@@ -70,7 +69,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
  * @uses \OCA\Pipelinq\Util\PayloadToArray
  * @uses \OCA\Pipelinq\Util\SerialisedToArray
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
  */
@@ -204,7 +203,6 @@ class BerichtenboxQueueGoldenTest extends TestCase {
 			ticketService: $this->createMock(TicketService::class),
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $objects,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		try {

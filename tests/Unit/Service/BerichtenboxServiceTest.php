@@ -44,7 +44,6 @@ use OCA\Pipelinq\Service\EmailFallbackSender;
 use OCA\Pipelinq\Service\EncryptionService;
 use OCA\Pipelinq\Service\LogiusConnector;
 use OCA\Pipelinq\Service\MailboxResolver;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TemplateRenderer;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
@@ -210,7 +209,6 @@ class BerichtenboxServiceTest extends TestCase {
 			$this->ticketServiceStub(),
 			$this->createMock(LoggerInterface::class),
 			objectService: $objectService,
-			registerResolver: new RegisterResolverService(appConfig: ($appConfig ?? $this->appConfigStub())),
 		);
 	}//end buildService()
 
@@ -583,7 +581,6 @@ class BerichtenboxServiceTest extends TestCase {
 			$this->ticketServiceStub(),
 			$this->createMock(LoggerInterface::class),
 			objectService: $objectService,
-			registerResolver: new RegisterResolverService(appConfig: $this->appConfigStub()),
 		);
 
 		$updated = $service->handleReadReceipt('logius-77', '2026-06-01T12:00:00Z');

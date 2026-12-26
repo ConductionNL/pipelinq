@@ -30,7 +30,6 @@ use OCA\Pipelinq\Service\EmailFallbackSender;
 use OCA\Pipelinq\Service\EncryptionService;
 use OCA\Pipelinq\Service\LogiusConnector;
 use OCA\Pipelinq\Service\MailboxResolver;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TemplateRenderer;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
@@ -57,7 +56,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Util\OptionalPayloadToArray
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Tests the orchestrator.
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)   One test per branch.
@@ -189,7 +188,6 @@ class BerichtenboxServiceCoverageTest extends TestCase {
 			$this->tickets,
 			$this->logger,
 			$this->objects,
-			new RegisterResolverService($appConfig),
 		);
 	}//end service()
 
