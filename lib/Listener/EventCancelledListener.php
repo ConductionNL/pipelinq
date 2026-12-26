@@ -99,19 +99,43 @@ class EventCancelledListener implements IEventListener, DeferredObjectWork {
 		}
 
 		$new = $event->getNewObject();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'campaignEvent_schema', '');
-		if ($schema === '' || (string)$new->getSchema() !== $schema) {
+		if ($this->isCampaignEvent(schema: (string)$new->getSchema()) === false) {
 			return;
 		}
 
 		$was = (string)($event->getOldObject()?->getObject()['signupStatus'] ?? '');
 		$uuid = (string)$new->getUuid();
-		if ($uuid === '' || $was === 'cancelled' || self::isCancelled(event: $new->getObject()) === false) {
+		if ($uuid === '' || self::becameCancelled(was: $was, event: $new->getObject()) === false) {
 			return;
 		}
 
 		$this->deferObjectWork(uuid: $uuid);
 	}//end handle()
+
+	/**
+	 * Whether a schema id is the configured campaign event schema.
+	 *
+	 * @param string $schema The object's schema id.
+	 *
+	 * @return bool True when the schema is set up and matches.
+	 */
+	private function isCampaignEvent(string $schema): bool {
+		$configured = $this->appConfig->getValueString(AppIdentity::APP_ID, 'campaignEvent_schema', '');
+
+		return $configured !== '' && $schema === $configured;
+	}//end isCampaignEvent()
+
+	/**
+	 * Whether this save cancelled the event: it is cancelled now and was not before.
+	 *
+	 * @param string                    $was   The signup status before the save.
+	 * @param array<string, mixed>|null $event The event data after the save.
+	 *
+	 * @return bool True when the event became cancelled.
+	 */
+	private static function becameCancelled(string $was, ?array $event): bool {
+		return $was !== 'cancelled' && self::isCancelled(event: $event) === true;
+	}//end becameCancelled()
 
 	/**
 	 * Mail everyone with a place or on the waiting list, if the event is still cancelled.
