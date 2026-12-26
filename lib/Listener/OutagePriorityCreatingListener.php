@@ -32,6 +32,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Stamps priority `urgent` on a new request ticket of type `storing`.
@@ -78,7 +79,7 @@ class OutagePriorityCreatingListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/portal-outage-priority/specs/portal-contribution/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatingEvent) === false) {
 			return;
