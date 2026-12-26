@@ -20,6 +20,7 @@ BlastDelivery, 10+ ConsentRecord, and 2+ AttributionLink objects with
 realistic Dutch values for testing and demo.
 
 #### Scenario: Segment seed objects
+@e2e exclude a data assertion over the shipped example register, not browser behaviour; covered by MarketingSeedObjectsTest::testTheSegmentSeedsHaveRuleTrees (phpunit): the register holds at least five segments including the five Dutch names, with unique names, on contacts and customers, each with an AND or OR rule tree; breaking a rule tree or dropping a segment fails it. The seeds now live in `lib/Settings/pipelinq_example_register.json`, not `pipelinq_register.json`, and carry no slug, so the slug part of the scenario is not asserted.
 
 - **GIVEN** pipelinq_register.json
 - **THEN** `components.objects[]` SHALL include at least 5 Segment objects with realistic Dutch names ("Gemeente Contact Blast", "Enterprise High-Value", "Inactive Leads", "Retention Newsletter", "Technical Leads")
@@ -27,6 +28,7 @@ realistic Dutch values for testing and demo.
 - **AND** varied entityTypes ("contact", "customer") and unique slugs
 
 #### Scenario: CampaignTemplate seed objects
+@e2e exclude a data assertion over the shipped example register, not browser behaviour; covered by MarketingSeedObjectsTest::testTheTemplateSeedsCoverEmailAndSms (phpunit): the register holds the e-mail templates "Q4 Product Launch" and "Renewal Reminder" with the `{{unsubscribe_link}}` token and the SMS template "Appointment Confirmation" with no footer; removing the token or giving the SMS template a footer fails it. The seeds live in `lib/Settings/pipelinq_example_register.json`.
 
 - **GIVEN** pipelinq_register.json
 - **THEN** `components.objects[]` SHALL include at least 3 CampaignTemplate objects: an email "Q4 Product Launch" with `{{unsubscribe_link}}`, an email "Renewal Reminder", and an SMS "Appointment Confirmation" with no footer requirement
