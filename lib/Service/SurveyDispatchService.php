@@ -48,6 +48,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyDispatchServiceInterface;
 use OCA\Pipelinq\Service\Support\JsonSerializableRows;
 use OCP\IAppConfig;
@@ -100,12 +101,14 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param ISecureRandom $random Source of the per-invitation token.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ISecureRandom $random,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -521,7 +524,7 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-survey-fatigue-throttling-and-opt-out
 	 */
 	public function read(array $filters): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyInvitation_schema', '');
 		if ($register === '' || $schema === '') {
 			$this->logger->debug('SurveyDispatchService: the survey surface is not configured');
@@ -563,7 +566,7 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 * @return bool True when the write landed.
 	 */
 	public function write(array $invitation, ?string $uuid = null): bool {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyInvitation_schema', '');
 		if ($register === '' || $schema === '') {
 			return false;

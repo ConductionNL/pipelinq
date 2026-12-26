@@ -26,6 +26,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -62,6 +63,7 @@ class TicketServiceCoverageTest extends TestCase {
 			logger: $logger ?? new NullLogger(),
 			objectService: $objects,
 			mcp: new McpAnswer(logger: new NullLogger()),
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end service()
 

@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\FiscalPeriodService;
 use OCA\Pipelinq\Service\ForecastRollupService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\QuotaService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SnapshotGenerationService;
 use OCP\IAppConfig;
 use OCP\IGroup;
@@ -160,6 +161,7 @@ class SnapshotGenerationServiceCoverageTest extends TestCase {
 			notifier: $this->notifier,
 			logger: $this->logger,
 			objectService: $this->objectService,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end setUp()
 

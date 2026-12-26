@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\ContactSyncService;
 use OCA\Pipelinq\Service\EmailMatchService;
 use OCA\Pipelinq\Service\MailAddIn\OpenMailService;
 use OCA\Pipelinq\Mcp\McpAnswer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
@@ -137,7 +138,7 @@ class OpenMailServiceTest extends TestCase {
 		return new OpenMailService(
 			$this->matcher,
 			new CallerObjectReader($container, $appConfig, new NullLogger()),
-			new TicketService($appConfig, new NullLogger(), $objects, new McpAnswer(new NullLogger())),
+			new TicketService($appConfig, new NullLogger(), $objects, new McpAnswer(new NullLogger()), new RegisterResolverService($appConfig)),
 			$this->contactSync,
 		);
 	}//end service()

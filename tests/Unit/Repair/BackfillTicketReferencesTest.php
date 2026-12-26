@@ -23,6 +23,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketReferenceSequenceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Repair\BackfillTicketReferences;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\IAppConfig;
@@ -139,7 +140,7 @@ class BackfillTicketReferencesTest extends TestCase {
 		});
 
 		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
-		$tickets = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger));
+		$tickets = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		$group = $this->createMock(originalClassName: IGroup::class);
 		$admins = [];

@@ -22,6 +22,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Service\PhoneHistoryService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketPhoneNumber;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
@@ -84,7 +85,7 @@ class PhoneHistoryServiceTest extends TestCase {
 		);
 
 		$logger  = $this->createMock(LoggerInterface::class);
-		$tickets = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger));
+		$tickets = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 		$normaliser = new PhoneNormaliser($appConfig, $logger);
 
 		return new PhoneHistoryService($tickets, $normaliser, new TicketPhoneNumber($normaliser), $logger);

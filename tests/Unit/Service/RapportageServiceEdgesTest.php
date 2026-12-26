@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\RapportageService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -84,7 +85,7 @@ class RapportageServiceEdgesTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 
-		return new RapportageService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects);
+		return new RapportageService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 	}//end service()
 
@@ -236,7 +237,7 @@ class RapportageServiceEdgesTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
-		$service = new RapportageService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects);
+		$service = new RapportageService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		$this->assertSame([], $service->getStageValues());
 
@@ -258,7 +259,7 @@ class RapportageServiceEdgesTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 
-		$service = new RapportageService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects);
+		$service = new RapportageService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		$this->assertSame(0, $service->getAgingBuckets()[0]['count']);
 

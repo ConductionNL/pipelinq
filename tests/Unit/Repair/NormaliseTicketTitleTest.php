@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Repair\NormaliseTicketTitle;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use OCP\IGroup;
@@ -106,6 +107,7 @@ class NormaliseTicketTitleTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $this->objects,
 			mcp: new McpAnswer(logger: $this->createMock(LoggerInterface::class)),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		$adminGroup = $this->createMock(IGroup::class);

@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Pipelinq\Service\BusinessHoursCalculator;
 use OCA\Pipelinq\Service\HolidayCalendarService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Sla\SlaEscalation;
 use OCA\Pipelinq\Service\Sla\SlaTrackedObject;
 use OCA\Pipelinq\Service\SlaEngineService;
@@ -93,6 +94,7 @@ class SlaEngineServiceCoverageTest extends TestCase {
 			$appConfig,
 			$this->createMock(INotificationManager::class),
 			$this->logger,
+			new RegisterResolverService($appConfig),
 		);
 	}
 

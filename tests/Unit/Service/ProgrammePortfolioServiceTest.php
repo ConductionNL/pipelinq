@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ProgrammeEstimationService;
 use OCA\Pipelinq\Service\ProgrammePortfolioService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -100,6 +101,7 @@ class ProgrammePortfolioServiceTest extends TestCase {
 			$appConfig,
 			$objectService,
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService($appConfig),
 		);
 	}//end portfolio()
 

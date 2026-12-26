@@ -381,6 +381,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 					$this->appConfig(),
 					$this->createMock(\OCP\Notification\IManager::class),
 					$this->createMock(LoggerInterface::class),
+					new \OCA\Pipelinq\Service\RegisterResolverService($this->appConfig()),
 				]
 			)
 			->onlyMethods(['loadActivePolicies', 'executeEscalations', 'resolvePolicyForObject'])

@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Service\KccWerkplekService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -140,6 +141,7 @@ class KccWerkplekServiceCoverageTest extends TestCase {
 			logger: $ticketLogger,
 			objectService: $this->objectService,
 			mcp: new McpAnswer(logger: $ticketLogger),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		return new KccWerkplekService(

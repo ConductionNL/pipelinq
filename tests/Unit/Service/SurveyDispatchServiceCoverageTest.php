@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SurveyDispatchService;
 use OCP\IAppConfig;
 use OCP\Security\ISecureRandom;
@@ -75,7 +76,7 @@ class SurveyDispatchServiceCoverageTest extends TestCase {
 		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturn('tok');
 
-		return new SurveyDispatchService($appConfig, $this->objects, $random, $this->logger);
+		return new SurveyDispatchService($appConfig, $this->objects, $random, $this->logger, new RegisterResolverService($appConfig));
 	}//end service()
 
 	/**

@@ -36,6 +36,7 @@ use OCA\Pipelinq\Controller\RoutingController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Mcp\McpAnswer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\RoutingService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Http;
@@ -282,6 +283,7 @@ class RoutingControllerTest extends TestCase {
 					logger: $logger,
 					objectService: $this->objects,
 					mcp: new McpAnswer(new NullLogger()),
+					registerResolver: new RegisterResolverService(appConfig: $appConfig),
 				),
 				logger: $logger,
 				objectService: $this->objects,
@@ -584,6 +586,7 @@ class RoutingControllerTest extends TestCase {
 					logger: $logger,
 					objectService: $failing,
 					mcp: new McpAnswer(new NullLogger()),
+					registerResolver: new RegisterResolverService(appConfig: $appConfig),
 				),
 				logger: $logger,
 				objectService: $failing,
@@ -622,7 +625,7 @@ class RoutingControllerTest extends TestCase {
 			request: $this->request,
 			routingService: new RoutingService(
 				appConfig: $appConfig,
-				ticketService: new TicketService(appConfig: $appConfig, logger: $quiet, objectService: $objects, mcp: new McpAnswer(new NullLogger())),
+				ticketService: new TicketService(appConfig: $appConfig, logger: $quiet, objectService: $objects, mcp: new McpAnswer(new NullLogger()), registerResolver: new RegisterResolverService(appConfig: $appConfig)),
 				logger: $quiet,
 				objectService: $objects,
 			),

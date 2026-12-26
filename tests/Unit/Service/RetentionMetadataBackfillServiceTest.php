@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\RetentionMetadataBackfillService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -268,7 +269,7 @@ class RetentionMetadataBackfillServiceTest extends TestCase {
 			}
 		);
 
-		return new RetentionMetadataBackfillService($appConfig, $objectService, $container, $this->createMock(LoggerInterface::class));
+		return new RetentionMetadataBackfillService($appConfig, $objectService, $container, $this->createMock(LoggerInterface::class), new RegisterResolverService($appConfig));
 	}//end service()
 
 	/**
