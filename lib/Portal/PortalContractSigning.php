@@ -114,6 +114,18 @@ final class PortalContractSigning {
 	}//end refuseAction()
 
 	/**
+	 * The row actions `clientContracts` names, so a contract's table row and
+	 * its card can offer them.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
+	 */
+	public static function rowActionIds(): array {
+		return ['signContract', 'refuseContract'];
+	}//end rowActionIds()
+
+	/**
 	 * The "Ondertekenen" card under the contract (portaliq's `detailAction`):
 	 * its button opens the sign form, on a contract that awaits signature.
 	 *
@@ -143,7 +155,6 @@ final class PortalContractSigning {
 			'id' => $id,
 			'endpoint' => '/index.php/apps/pipelinq/api/portal/contracts/' . $endpoint,
 			'method' => 'POST',
-			'attachTo' => ['app' => 'pipelinq', 'schema' => 'salesContract', 'collection' => self::COLLECTION],
 			'rowField' => 'contract',
 			// Only a contract that waits for the client; portaliq refuses it elsewhere.
 			'rowWhen' => ['field' => 'signatureStatus', 'in' => [self::AWAITING]],

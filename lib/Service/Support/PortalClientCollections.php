@@ -330,6 +330,7 @@ trait PortalClientCollections {
 			'fields' => self::CLIENT_CONTRACT_FIELDS,
 			// Board conduction/PtContractSign 'Ondertekenen': the sign form as a
 			// card under the contract, only while it awaits the client's signature.
+			'rowActions' => PortalContractSigning::rowActionIds(),
 			'detailAction' => PortalContractSigning::detailAction(),
 		];
 	}//end clientContractsCollection()

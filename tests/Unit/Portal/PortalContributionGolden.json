@@ -312,6 +312,10 @@
                     "signedAt",
                     "refusedAt"
                 ],
+                "rowActions": [
+                    "signContract",
+                    "refuseContract"
+                ],
                 "detailAction": {
                     "action": "signContract",
                     "label": "Ondertekenen",
@@ -1658,11 +1662,6 @@
                 "id": "signContract",
                 "endpoint": "/index.php/apps/pipelinq/api/portal/contracts/sign",
                 "method": "POST",
-                "attachTo": {
-                    "app": "pipelinq",
-                    "schema": "salesContract",
-                    "collection": "clientContracts"
-                },
                 "rowField": "contract",
                 "rowWhen": {
                     "field": "signatureStatus",
@@ -1706,11 +1705,6 @@
                 "id": "refuseContract",
                 "endpoint": "/index.php/apps/pipelinq/api/portal/contracts/refuse",
                 "method": "POST",
-                "attachTo": {
-                    "app": "pipelinq",
-                    "schema": "salesContract",
-                    "collection": "clientContracts"
-                },
                 "rowField": "contract",
                 "rowWhen": {
                     "field": "signatureStatus",

@@ -41,7 +41,8 @@ class PortalContractSigningTest extends TestCase {
 		$this->assertSame('contract', $action['rowField']);
 		$this->assertSame(['field' => 'signatureStatus', 'in' => ['awaiting']], $action['rowWhen']);
 		$this->assertSame('/index.php/apps/pipelinq/api/portal/contracts/' . $endpoint, $action['endpoint']);
-		$this->assertSame('clientContracts', $action['attachTo']['collection']);
+		$this->assertArrayNotHasKey('attachTo', $action, 'offered through the collection\'s rowActions');
+		$this->assertContains($action['id'], PortalContractSigning::rowActionIds());
 		$this->assertContains('contract', $action['fields']);
 	}
 
