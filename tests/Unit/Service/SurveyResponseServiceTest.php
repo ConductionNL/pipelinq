@@ -27,6 +27,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\BackgroundJob\SurveyInvitationDispatchJob;
 use OCA\Pipelinq\Service\DetractorFollowUpService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SurveyDispatchService;
 use OCA\Pipelinq\Service\SurveyInvitationSender;
 use OCA\Pipelinq\Service\SurveyOptOutService;
@@ -168,8 +169,9 @@ class SurveyResponseServiceTest extends TestCase {
 			$objectService,
 			$dispatchService,
 			$followUp,
-			new SurveyOptOutService($appConfig, $objectService, $this->createMock(LoggerInterface::class)),
+			new SurveyOptOutService($appConfig, $objectService, $this->createMock(LoggerInterface::class), new RegisterResolverService($appConfig)),
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService($appConfig),
 		);
 	}//end service()
 

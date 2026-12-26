@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SurveyOptOutService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -96,7 +97,7 @@ class SurveyOptOutServiceTest extends TestCase {
 			}
 		);
 
-		return new SurveyOptOutService($appConfig, $objectService, $this->createMock(LoggerInterface::class));
+		return new SurveyOptOutService($appConfig, $objectService, $this->createMock(LoggerInterface::class), new RegisterResolverService($appConfig));
 	}//end service()
 
 	/**
@@ -165,6 +166,7 @@ class SurveyOptOutServiceTest extends TestCase {
 	 * and a save that throws is logged rather than propagated.
 	 *
 	 * @covers \OCA\Pipelinq\Service\SurveyOptOutService
+	 * @uses \OCA\Pipelinq\Service\RegisterResolverService
 	 *
 	 * @return void
 	 */
@@ -187,6 +189,6 @@ class SurveyOptOutServiceTest extends TestCase {
 		$logger->expects($this->once())->method('error')
 			->with('SurveyOptOutService: the opt-out could not be saved', ['exception' => 'write refused']);
 
-		(new SurveyOptOutService($appConfig, $objectService, $logger))->record(contactRef: 'uid-9');
+		(new SurveyOptOutService($appConfig, $objectService, $logger, new RegisterResolverService($appConfig)))->record(contactRef: 'uid-9');
 	}//end testEntityRowsAreFlaggedAndASaveFailureIsLogged()
 }//end class
