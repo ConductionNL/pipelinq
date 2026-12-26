@@ -36,7 +36,7 @@ trait ResolvesRegister {
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
 	private function resolvedRegisterId(): string {
-		return (new RegisterResolverService($this->appConfig))->resolve();
+		return (new RegisterResolverService(appConfig: $this->appConfig))->resolve();
 	}//end resolvedRegisterId()
 
 }//end trait
