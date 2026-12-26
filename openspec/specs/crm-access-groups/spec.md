@@ -34,14 +34,17 @@ Describes, after the fact (spec round of 2026-10-07), how pipelinq decides who m
 `ObjectOwnerAccessPolicy::mayAccess()` SHALL let a caller act on a loaded object when the object's owner field (default `ownerId`) equals the caller's user id, or when the caller is privileged. An object with an empty owner value SHALL be open to privileged users only. Today the sales contract is the schema that carries `ownerId`: the contract transition endpoint SHALL check it before changing a contract's state (`lib/Controller/ContractController.php:157`, `:292-293`), and so SHALL the semantic hand-off of a contract (`lib/Controller/SemanticHandoffController.php:391`). Creating a contract SHALL need a privileged user (`ContractController.php:100`).
 
 #### Scenario: The contract owner moves their own contract on
+@e2e exclude the decision is the owner policy, not a screen; covered by ObjectOwnerAccessPolicyTest::testOwnerMayAccess (phpunit): the user named in `ownerId` is let in; answering false for the owner fails it.
 - WHEN the user named in a contract's `ownerId` asks to transition that contract
 - THEN the system MUST perform the transition
 
 #### Scenario: Another colleague cannot move someone else's contract
+@e2e exclude the decision is the owner policy and its 403, not a screen; covered by ObjectOwnerAccessPolicyTest::testOwnerMayAccess and testAnOwnerlessObjectIsOpenToPrivilegedUsersOnly (phpunit): a user who is not the owner and not privileged is refused, and SemanticHandoffControllerTest::testContractAvailabilityRefusesAContractTheCallerDoesNotOwn answers 403 and hands nothing off; always answering true fails them.
 - WHEN an authenticated user who is not the contract's owner and not privileged asks to transition it
 - THEN the system MUST answer HTTP 403 and leave the contract unchanged
 
 #### Scenario: A contract without an owner
+@e2e exclude the decision is the owner policy, not a screen; covered by ObjectOwnerAccessPolicyTest::testAnOwnerlessObjectIsOpenToPrivilegedUsersOnly (phpunit): an empty or blank `ownerId` is refused to a user who is not privileged and open to one who is; always answering true fails it.
 - WHEN a contract has an empty `ownerId` and a user who is not privileged asks to transition it
 - THEN the system MUST answer HTTP 403
 
