@@ -68,6 +68,9 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Guard-heavy but flat GDPR/CAN-SPAM checks; each operation is independently unit-tested.
  *
  * @spec openspec/specs/marketing-compliance/spec.md#requirement-blast-cannot-send-without-lawful-basis
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The register resolver is one more collaborator
+ *  on a class that already sits at the limit; it replaces a direct app-config read.
  */
 class ComplianceService implements ComplianceServiceInterface {
 	use ComplianceTemplates;
