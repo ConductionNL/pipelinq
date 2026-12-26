@@ -176,22 +176,43 @@ class ResidentViewController extends Controller {
 
 		$contribution = $this->portal->getContribution(subject: ['audience' => 'client']);
 		foreach (($contribution['collections'] ?? []) as $collection) {
-			if (($collection['schema'] ?? '') !== 'ticket'
-				|| ($collection['filter']['ticketType'] ?? null) !== ($ticket['ticketType'] ?? null)
-			) {
-				continue;
+			if (self::isTicketCollection(collection: $collection, ticket: $ticket) === true) {
+				return self::panelOf(collection: $collection, ticket: $ticket);
 			}
-
-			$fields = [];
-			foreach (($collection['fields'] ?? []) as $field) {
-				$fields[$field] = ($ticket[$field] ?? null);
-			}
-
-			return ['label' => (string)($collection['label'] ?? ''), 'fields' => $fields];
 		}
 
 		return null;
 	}//end portaliqPanel()
+
+	/**
+	 * Whether a portal collection lists tickets of this ticket's type.
+	 *
+	 * @param array<string, mixed> $collection The portal collection.
+	 * @param array<string, mixed> $ticket     The ticket.
+	 *
+	 * @return bool True when the collection shows this kind of ticket.
+	 */
+	private static function isTicketCollection(array $collection, array $ticket): bool {
+		return ($collection['schema'] ?? '') === 'ticket'
+			&& ($collection['filter']['ticketType'] ?? null) === ($ticket['ticketType'] ?? null);
+	}//end isTicketCollection()
+
+	/**
+	 * The panel the resident sees: the collection's label and the ticket's values for its fields.
+	 *
+	 * @param array<string, mixed> $collection The portal collection.
+	 * @param array<string, mixed> $ticket     The ticket.
+	 *
+	 * @return array{label: string, fields: array<string, mixed>} The panel.
+	 */
+	private static function panelOf(array $collection, array $ticket): array {
+		$fields = [];
+		foreach (($collection['fields'] ?? []) as $field) {
+			$fields[$field] = ($ticket[$field] ?? null);
+		}
+
+		return ['label' => (string)($collection['label'] ?? ''), 'fields' => $fields];
+	}//end panelOf()
 
 	/**
 	 * The ticket fields with a value that no portal shows.
