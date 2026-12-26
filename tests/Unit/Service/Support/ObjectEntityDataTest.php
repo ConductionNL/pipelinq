@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for the ObjectEntityData trait.
+ * Behavioural tests for the ObjectEntityData trait.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service\Support
@@ -10,7 +10,10 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git_id>
  *
  * @link https://pipelinq.nl
  */
@@ -19,87 +22,100 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
-use JsonSerializable;
 use OCA\Pipelinq\Service\Support\ObjectEntityData;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The trait reads the data of an object in whichever form OpenRegister hands it back.
+ * Whatever shape an object comes in, its data comes out as a plain array.
  *
- * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
+ * @covers \OCA\Pipelinq\Service\Support\ObjectEntityData
  */
-final class ObjectEntityDataTest extends TestCase {
+class ObjectEntityDataTest extends TestCase {
 
 	/**
-	 * Reads data through the trait's static method.
+	 * Read the data of an object through the trait.
 	 *
-	 * @param mixed $object The object.
+	 * @param mixed $object The object, array or anything else.
 	 *
-	 * @return array The data.
+	 * @return array<string, mixed>
 	 */
-	private static function read(mixed $object): array {
+	private function read(mixed $object): array {
 		$host = new class {
 			use ObjectEntityData;
 
-			public static function of(mixed $object): array {
+			/**
+			 * @param mixed $object The object.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public static function read(mixed $object): array {
 				return self::data($object);
 			}
 		};
 
-		return $host::of($object);
+		return $host::read($object);
 	}//end read()
 
 	/**
-	 * An array is its own data.
+	 * An array passes through untouched.
 	 *
 	 * @return void
 	 */
-	public function testArrayIsItsOwnData(): void {
-		$this->assertSame(['a' => 1], self::read(['a' => 1]));
-	}//end testArrayIsItsOwnData()
+	public function testArrayPassesThrough(): void {
+		$this->assertSame(['a' => 1], $this->read(['a' => 1]));
+	}//end testArrayPassesThrough()
 
 	/**
-	 * An entity answers its object; getObject wins over jsonSerialize.
+	 * An entity with getObject() gives its object data.
 	 *
 	 * @return void
 	 */
-	public function testEntityAnswersItsObject(): void {
-		$entity = new class implements JsonSerializable {
+	public function testGetObjectWins(): void {
+		$entity = new class {
+			/**
+			 * @return array<string, string>
+			 */
 			public function getObject(): array {
-				return ['name' => 'from getObject'];
+				return ['title' => 'from getObject'];
 			}
 
+			/**
+			 * @return array<string, string>
+			 */
 			public function jsonSerialize(): array {
-				return ['name' => 'from jsonSerialize'];
+				return ['title' => 'from jsonSerialize'];
 			}
 		};
 
-		$this->assertSame(['name' => 'from getObject'], self::read($entity));
-	}//end testEntityAnswersItsObject()
+		$this->assertSame(['title' => 'from getObject'], $this->read($entity));
+	}//end testGetObjectWins()
 
 	/**
-	 * A serialisable object without getObject answers its serialised form.
+	 * Without getObject(), jsonSerialize() is used.
 	 *
 	 * @return void
 	 */
-	public function testSerialisableObjectAnswersItsJson(): void {
-		$object = new class implements JsonSerializable {
+	public function testJsonSerializeIsTheFallback(): void {
+		$entity = new class implements \JsonSerializable {
+			/**
+			 * @return array<string, string>
+			 */
 			public function jsonSerialize(): array {
-				return ['name' => 'json'];
+				return ['title' => 'from jsonSerialize'];
 			}
 		};
 
-		$this->assertSame(['name' => 'json'], self::read($object));
-	}//end testSerialisableObjectAnswersItsJson()
+		$this->assertSame(['title' => 'from jsonSerialize'], $this->read($entity));
+	}//end testJsonSerializeIsTheFallback()
 
 	/**
-	 * Anything else has no data.
+	 * Anything else reads as empty.
 	 *
 	 * @return void
 	 */
-	public function testAnythingElseIsEmpty(): void {
-		$this->assertSame([], self::read(null));
-		$this->assertSame([], self::read('text'));
-		$this->assertSame([], self::read(new \stdClass()));
-	}//end testAnythingElseIsEmpty()
+	public function testUnknownShapesReadAsEmpty(): void {
+		$this->assertSame([], $this->read(new \stdClass()));
+		$this->assertSame([], $this->read('text'));
+		$this->assertSame([], $this->read(null));
+	}//end testUnknownShapesReadAsEmpty()
 }//end class

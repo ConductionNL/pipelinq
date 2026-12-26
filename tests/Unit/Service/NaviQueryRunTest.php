@@ -1,21 +1,22 @@
 <?php
 
 /**
- * Unit tests for NaviQueryRun.
+ * Behavioural tests for the NaviQueryRun parameter object.
  *
  * @category Test
- * @package  OCA\Pipelinq\Tests\Unit\Service
+ * @package  OCA\Pipelinq\Tests\Unit\Service\Support
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git_id>
  *
  * @link https://pipelinq.nl
  */
-
-declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
@@ -23,35 +24,31 @@ use OCA\Pipelinq\Service\NaviQueryRun;
 use PHPUnit\Framework\TestCase;
 
 /**
- * One question to the assistant: the question as asked, the trimmed query, and an empty start.
+ * The run trims what was asked and starts with an unknown intent and no history.
  *
- * @spec exclude a value holder of the assistant service, no spec surface of its own.
+ * @covers \OCA\Pipelinq\Service\NaviQueryRun
  */
-final class NaviQueryRunTest extends TestCase {
+class NaviQueryRunTest extends TestCase {
 
 	/**
-	 * The query is the question without surrounding white space; the question itself is kept as asked.
-	 *
 	 * @return void
 	 */
 	public function testQueryIsTheTrimmedQuestion(): void {
-		$run = new NaviQueryRun(asked: "  open tickets van Zuiddrecht?\n", userId: 'fatima');
+		$run = new NaviQueryRun(asked: "  open tickets \n", userId: 'alice');
 
-		$this->assertSame('open tickets van Zuiddrecht?', $run->query);
-		$this->assertSame("  open tickets van Zuiddrecht?\n", $run->asked);
-		$this->assertSame('fatima', $run->userId);
+		$this->assertSame('open tickets', $run->query);
+		$this->assertSame("  open tickets \n", $run->asked);
+		$this->assertSame('alice', $run->userId);
 	}//end testQueryIsTheTrimmedQuestion()
 
 	/**
-	 * A run starts with no conversation, no history and an unknown intent.
-	 *
 	 * @return void
 	 */
-	public function testStartsEmpty(): void {
-		$run = new NaviQueryRun(asked: 'x', userId: 'u');
+	public function testStartsWithNoConversationHistoryOrIntent(): void {
+		$run = new NaviQueryRun(asked: 'x', userId: 'bob');
 
 		$this->assertNull($run->conversationId);
 		$this->assertSame([], $run->history);
 		$this->assertSame('unknown', $run->intent);
-	}//end testStartsEmpty()
+	}//end testStartsWithNoConversationHistoryOrIntent()
 }//end class

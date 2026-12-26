@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for the PortalQuoteTicks trait.
+ * Behavioural tests for the PortalQuoteTicks trait.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service\Support
@@ -10,7 +10,10 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git_id>
  *
  * @link https://pipelinq.nl
  */
@@ -23,97 +26,137 @@ use OCA\Pipelinq\Service\Support\PortalQuoteTicks;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
 /**
- * The portal quote acceptance reads which statements the client ticked, a trimmed text field,
- * and counts a refused acceptance against the throttle.
+ * A ticked statement is a literal true; text is trimmed; a rejection is throttled but never throws.
  *
- * @spec exclude shared plumbing of the portal quote controller, no spec surface of its own.
+ * @covers \OCA\Pipelinq\Service\Support\PortalQuoteTicks
+ * @uses \OCA\Pipelinq\Portal\PortalQuotes
  */
-final class PortalQuoteTicksTest extends TestCase {
+class PortalQuoteTicksTest extends TestCase {
 
 	/**
-	 * A host using the trait over a request with the given parameters.
+	 * Build a host over the given request and throttler.
 	 *
-	 * @param array<string, mixed> $params    The request parameters.
-	 * @param IThrottler|null      $throttler The throttler, a mock by default.
+	 * @param IRequest   $request   The request.
+	 * @param IThrottler $throttler The throttler.
 	 *
 	 * @return object The host.
 	 */
-	private function host(array $params, ?IThrottler $throttler=null): object {
-		$request = $this->createMock(IRequest::class);
-		$request->method('getParam')->willReturnCallback(static fn (string $key): mixed => ($params[$key] ?? null));
-		$request->method('getRemoteAddress')->willReturn('198.51.100.4');
-
-		return new class($request, ($throttler ?? $this->createMock(IThrottler::class))) {
+	private function host(IRequest $request, IThrottler $throttler): object {
+		return new class($request, $throttler) {
 			use PortalQuoteTicks;
 
-			private const THROTTLE_ACTION = 'pipelinq-quote-test';
+			private const THROTTLE_ACTION = 'test_action';
 
+			/**
+			 * @param IRequest   $request   The request.
+			 * @param IThrottler $throttler The throttler.
+			 */
 			public function __construct(private IRequest $request, private IThrottler $throttler) {
 			}
 
-			public function tickedStatements(): array {
+			/**
+			 * @return array<int, string>
+			 */
+			public function callTicked(): array {
 				return $this->ticked();
 			}
 
-			public function field(string $name): string {
+			/**
+			 * @param string $name Parameter name.
+			 *
+			 * @return string
+			 */
+			public function callText(string $name): string {
 				return $this->text($name);
 			}
 
-			public function reject(): void {
+			/**
+			 * @return void
+			 */
+			public function callRegisterRejected(): void {
 				$this->registerRejected();
 			}
 		};
 	}//end host()
 
 	/**
-	 * Only statements sent as true (boolean or the string) count as ticked, in the statements' order.
+	 * Only a boolean true or the string 'true' counts as ticked.
 	 *
 	 * @return void
 	 */
-	public function testOnlyTrueStatementsAreTicked(): void {
-		$host = $this->host(['statementPayment' => 'true', 'statementRead' => true, 'statementTerms' => '1', 'other' => true]);
+	public function testTickedKeepsOnlyTrueStatements(): void {
+		$params = [
+			'statementRead' => true,
+			'statementTerms' => 'true',
+			'statementPayment' => 'yes',
+			'unrelated' => true,
+		];
+		$request = $this->createStub(IRequest::class);
+		$request->method('getParam')->willReturnCallback(static fn (string $name) => ($params[$name] ?? null));
 
-		$this->assertSame(['statementRead', 'statementPayment'], $host->tickedStatements());
-	}//end testOnlyTrueStatementsAreTicked()
+		$ticked = $this->host($request, $this->createStub(IThrottler::class))->callTicked();
+
+		$this->assertSame(['statementRead', 'statementTerms'], $ticked);
+	}//end testTickedKeepsOnlyTrueStatements()
 
 	/**
-	 * A text field is trimmed; a missing or non-string one is empty.
+	 * Nothing set means nothing ticked.
 	 *
 	 * @return void
 	 */
-	public function testTextIsTrimmedOrEmpty(): void {
-		$host = $this->host(['name' => '  Fatima  ', 'count' => 3]);
+	public function testTickedIsEmptyWithoutParameters(): void {
+		$request = $this->createStub(IRequest::class);
+		$request->method('getParam')->willReturn(null);
 
-		$this->assertSame('Fatima', $host->field('name'));
-		$this->assertSame('', $host->field('count'));
-		$this->assertSame('', $host->field('missing'));
-	}//end testTextIsTrimmedOrEmpty()
+		$this->assertSame([], $this->host($request, $this->createStub(IThrottler::class))->callTicked());
+	}//end testTickedIsEmptyWithoutParameters()
 
 	/**
-	 * A refused acceptance counts under the host's throttle action and the caller's address.
+	 * Text is trimmed, and anything that is not a string reads as empty.
 	 *
 	 * @return void
 	 */
-	public function testRejectionIsThrottled(): void {
+	public function testTextTrimsStringsAndRejectsOthers(): void {
+		$params = ['name' => '  Sanne de Vries ', 'number' => 12, 'list' => ['a']];
+		$request = $this->createStub(IRequest::class);
+		$request->method('getParam')->willReturnCallback(static fn (string $name) => ($params[$name] ?? null));
+		$host = $this->host($request, $this->createStub(IThrottler::class));
+
+		$this->assertSame('Sanne de Vries', $host->callText('name'));
+		$this->assertSame('', $host->callText('number'));
+		$this->assertSame('', $host->callText('list'));
+		$this->assertSame('', $host->callText('missing'));
+	}//end testTextTrimsStringsAndRejectsOthers()
+
+	/**
+	 * A rejected attempt is registered against the caller's address under the class's action.
+	 *
+	 * @return void
+	 */
+	public function testRegisterRejectedThrottlesTheCaller(): void {
+		$request = $this->createStub(IRequest::class);
+		$request->method('getRemoteAddress')->willReturn('203.0.113.7');
 		$throttler = $this->createMock(IThrottler::class);
-		$throttler->expects($this->once())->method('registerAttempt')->with('pipelinq-quote-test', '198.51.100.4');
+		$throttler->expects($this->once())->method('registerAttempt')->with('test_action', '203.0.113.7');
 
-		$this->host([], $throttler)->reject();
-	}//end testRejectionIsThrottled()
+		$this->host($request, $throttler)->callRegisterRejected();
+	}//end testRegisterRejectedThrottlesTheCaller()
 
 	/**
-	 * A throttler that fails does not turn the refusal into an error.
+	 * Throttling is best effort: a failing throttler never breaks the response.
 	 *
 	 * @return void
 	 */
-	public function testFailingThrottlerIsIgnored(): void {
-		$throttler = $this->createMock(IThrottler::class);
-		$throttler->method('registerAttempt')->willThrowException(new RuntimeException('cache down'));
+	public function testRegisterRejectedSwallowsThrottlerFailure(): void {
+		$request = $this->createStub(IRequest::class);
+		$request->method('getRemoteAddress')->willReturn('203.0.113.7');
+		$throttler = $this->createStub(IThrottler::class);
+		$throttler->method('registerAttempt')->willThrowException(new \RuntimeException('down'));
 
-		$this->host([], $throttler)->reject();
+		$this->host($request, $throttler)->callRegisterRejected();
+
 		$this->addToAssertionCount(1);
-	}//end testFailingThrottlerIsIgnored()
+	}//end testRegisterRejectedSwallowsThrottlerFailure()
 }//end class
