@@ -18,6 +18,7 @@ keep its `mailObjectTemplate`. OpenRegister's Mail panel SHALL then offer both
 connected to an existing ticket or lead.
 
 #### Scenario: Both buttons show on a mail
+@e2e exclude the buttons are drawn by OpenRegister's Mail panel from what the register declares, so what pipelinq can pin is that declaration; covered by MailPanelOffersTicketAndLeadTest (phpunit): the ticket lists `mail` and carries a template for a request ticket on channel email with the subject as title and the start of the mail as description, and the lead keeps `mail` and its template; dropping `mail` from the ticket or either template fails it. Showing both buttons on a real mail needs Nextcloud Mail and stays a candidate for a browser test.
 - **GIVEN** pipelinq and Nextcloud Mail are installed and a mail is open in Mail
 - **WHEN** the person opens OpenRegister's panel on the mail
 - **THEN** the panel MUST show "New Ticket from this mail" and "New Lead from this mail"

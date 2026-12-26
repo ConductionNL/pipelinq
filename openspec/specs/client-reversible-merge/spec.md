@@ -37,6 +37,7 @@ merge SHALL NOT be moved back and SHALL be listed in the reversal result.
 - AND its two tickets show Bakker BV as their client
 
 #### Scenario: A reference edited after the merge stays put
+@e2e exclude covered by PartyReferenceMoverCallsTest::testAReversalLeavesARowEditedByHand (phpunit): on a reversal a row that was pointed at another party after the merge is not patched and is listed under `skipped` (not moved back), while the untouched row is returned to the merged-away record; restoring every row without checking where it points fails it.
 
 - GIVEN a merge that moved a lead, after which a colleague moved that lead to a third client
 - WHEN the merge is undone

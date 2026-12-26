@@ -10,6 +10,7 @@ The lead page's Overview tab reads as one sheet: the stage strip, the deal, its 
 The lead page's Overview tab MUST draw the stage strip, the deal, its products, its contacts and its flow runs as sections of one panel, the stage strip without a title.
 
 #### Scenario: open a qualified lead
+@e2e exclude covered by tests/vitest/leadOverviewOneSheet.spec.js ("draws the overview as one sheet of sections" and "draws the stage strip without a title", vitest over the lead page config): the Overzicht tab is one sheet of sections holding the stage strip, the deal, the product lines, the contacts and the flow runs in that order, and the stage strip has no title; removing a section, reordering them or titling the strip fails it. Rendering on a real lead stays a browser concern.
 
 
 - GIVEN a lead in the Gekwalificeerd stage

@@ -13,12 +13,14 @@ draws a pipelinq widget. The scripts every Dashboard loads for them SHALL only
 register the widget ids with `OCA.Dashboard`.
 
 #### Scenario: No pipelinq widget on the layout loads no widget code
+@e2e exclude covered by tests/vitest/dashboardWidgetEntries.spec.js ("imports nothing heavy itself, so a Dashboard that does not show the widget loads none of it", vitest over the entry script): the script every Dashboard loads for the widgets imports neither Vue, pinia, nextcloud-vue nor the widget app, and loads nothing until the widget is drawn; importing Vue in it fails the case. Watching the network of a real Dashboard stays a browser concern.
 
 - **GIVEN** a user whose Dashboard layout holds no pipelinq widget
 - **WHEN** the Dashboard loads
 - **THEN** pipelinq-shared-nc-vue.js, pipelinq-shared-vendor.js and css/nextcloud-vue.css are not requested
 
 #### Scenario: A pipelinq widget on the layout loads its code once
+@e2e exclude covered by tests/vitest/dashboardWidgetEntries.spec.js ("registers the widget id and mounts the component on callback" and "links the library stylesheet once for two widgets", vitest over the entry script): drawing a widget loads its component once, mounts it with its title, and links the library stylesheet once however many widgets are drawn; linking it on every draw fails the second case.
 
 - **GIVEN** a user whose Dashboard layout holds the my leads widget
 - **WHEN** the Dashboard draws it

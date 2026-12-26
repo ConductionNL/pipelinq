@@ -218,6 +218,7 @@ The campaign page's "In this campaign" card SHALL list the campaign's newsletter
 counted for that campaign and named in its line, and the page's article.
 
 #### Scenario: Two newsletters
+@e2e exclude covered by tests/vitest/campaignContentsCounts.spec.js ("is a menu of counted lines, each scoped to the campaign", "links with router paths" and "reads as the board in Dutch", vitest over the campaign page config and the Dutch catalogue): the "In this campaign" card counts the blasts of this campaign, its line reads "{count} nieuwsbrieven" in Dutch, which gives "2 nieuwsbrieven" for two, and links to the newsletters list; counting another schema or changing the Dutch plural fails it. The library's count rendering stays a browser concern.
 
 - **GIVEN** a campaign with two newsletters
 - **WHEN** a user opens the campaign in Dutch
