@@ -38,6 +38,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -57,6 +58,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * @spec openspec/specs/product-vendor-master/spec.md
  */
 class ProductVendorProviderService {
+	use ResolvesRegister;
 	/**
 	 * Registry provider slug used when announcing this provider to the
 	 * OpenRegister pluggable-integration-registry.
@@ -288,7 +290,7 @@ class ProductVendorProviderService {
 	 * @return array{0: string, 1: string}|null
 	 */
 	private function configuredIds(string $schema): ?array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, "{$schema}_schema", '');
 		if ($registerId === '' || $schemaId === '') {
 			$this->logger->warning(
