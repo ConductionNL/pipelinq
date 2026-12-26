@@ -969,6 +969,28 @@
 			"key": "cd-contract-noorderwaard",
 			"register": "pipelinq",
 			"schema": "salesContract",
+			"files": [
+				{
+					"path": "conduction/Overeenkomst commonground.nu.pdf",
+					"share": true
+				},
+				{
+					"path": "conduction/Verwerkersovereenkomst (VNG-model).pdf",
+					"share": true
+				},
+				{
+					"path": "conduction/Dienstenniveau en reactietijden.pdf",
+					"share": true
+				},
+				{
+					"path": "conduction/BIO-verantwoording en certificaten.pdf",
+					"share": true
+				},
+				{
+					"path": "conduction/Exportafspraak.pdf",
+					"share": true
+				}
+			],
 			"data": {
 				"contractNumber": "CON-2026-063",
 				"title": "Gemeente",
