@@ -53,7 +53,8 @@ use Throwable;
  *
  * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.2
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It reads and stamps records through OpenRegister and now asks the register resolver too; each collaborator is a single seam.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It reads and stamps records through OpenRegister
+ * and now asks the register resolver too; each collaborator is a single seam.
  */
 class ClientRiskService implements ClientRiskServiceInterface {
 	use \OCA\Pipelinq\Service\Support\ClientRiskReasons;
