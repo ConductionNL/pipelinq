@@ -35,6 +35,7 @@ use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LeadRotationServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -85,6 +86,7 @@ class LeadRotationService implements LeadRotationServiceInterface {
 	 * @param IAppConfig $appConfig The app config.
 	 * @param ITimeFactory $timeFactory The clock.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private RoutingService $routing,
@@ -92,6 +94,7 @@ class LeadRotationService implements LeadRotationServiceInterface {
 		private IAppConfig $appConfig,
 		private ITimeFactory $timeFactory,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -230,7 +233,7 @@ class LeadRotationService implements LeadRotationServiceInterface {
 	 * @return array{0: int, 1: string}
 	 */
 	private function recentLeads(string $userId, DateTimeImmutable $cutoff): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		if ($register === '' || $schema === '') {
 			return [0, ''];

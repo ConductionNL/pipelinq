@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -55,11 +56,13 @@ class LinkedContactRecords {
 	 * @param IAppConfig             $appConfig     The app config (register and schema ids).
 	 * @param ObjectServiceInterface $objectService Reads the linked records.
 	 * @param LoggerInterface        $logger        The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -71,7 +74,7 @@ class LinkedContactRecords {
 	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
 	public function all(): array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		if ($registerId === '') {
 			return [];
 		}

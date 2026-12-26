@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\ContactVcardPropertyBuilder;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -52,7 +53,7 @@ class ContactVcardPropertyBuilderCoverageTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ['register' => 'pipelinq', 'client_schema' => $clientSchema][$key] ?? $default
 		);
 
-		return new ContactVcardPropertyBuilder($appConfig, ($objects ?? $this->createMock(ObjectServiceInterface::class)));
+		return new ContactVcardPropertyBuilder($appConfig, ($objects ?? $this->createMock(ObjectServiceInterface::class)), new RegisterResolverService($appConfig));
 	}//end builder()
 
 	/**

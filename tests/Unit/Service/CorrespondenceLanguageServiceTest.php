@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\CorrespondenceLanguageService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\L10N\IFactory;
@@ -123,6 +124,7 @@ class CorrespondenceLanguageServiceTest extends TestCase {
 			$l10nFactory,
 			$objectService,
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService($appConfig),
 		);
 	}//end service()
 

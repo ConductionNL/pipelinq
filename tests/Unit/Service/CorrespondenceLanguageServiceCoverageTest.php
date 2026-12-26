@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\CorrespondenceLanguageService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\L10N\IFactory;
@@ -54,7 +55,7 @@ class CorrespondenceLanguageServiceCoverageTest extends TestCase {
 		$config->method('getSystemValue')->willReturnCallback(
 			static fn (string $key, mixed $default = '') => ($key === 'default_language' ? 'nl' : $default)
 		);
-		return new CorrespondenceLanguageService($appConfig, $config, $this->factory, $this->objects, $this->logger);
+		return new CorrespondenceLanguageService($appConfig, $config, $this->factory, $this->objects, $this->logger, new RegisterResolverService($appConfig));
 	}
 
 	private function party(array $data): ObjectEntityInterface {

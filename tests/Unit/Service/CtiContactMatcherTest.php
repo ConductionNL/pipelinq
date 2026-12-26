@@ -16,6 +16,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\CtiContactMatcher;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -111,6 +112,7 @@ class CtiContactMatcherTest extends TestCase {
 			$appConfig,
 			($normaliser ?? $this->createMock(PhoneNormaliser::class)),
 			($logger ?? $this->createMock(LoggerInterface::class)),
+			new RegisterResolverService($appConfig),
 		);
 	}//end matcher()
 

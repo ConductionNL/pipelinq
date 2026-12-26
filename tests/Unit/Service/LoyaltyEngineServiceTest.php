@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyEngineService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\PointsRuleEngine;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TierService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -70,6 +71,7 @@ class LoyaltyEngineServiceTest extends TestCase {
 			eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end engine()
 

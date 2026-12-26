@@ -315,7 +315,8 @@ class ContactVcardWriterServiceUpdateTest extends TestCase {
 		];
 		$properties = (new ContactVcardPropertyBuilder(
 			$this->createMock(IAppConfig::class),
-			$this->createMock(ObjectServiceInterface::class)
+			$this->createMock(ObjectServiceInterface::class),
+			new RegisterResolverService($this->createMock(IAppConfig::class)),
 		))->buildProperties($client, 'client');
 
 		$uid = $this->service([$book])->writeToAddressBook($properties, $client, 'client');

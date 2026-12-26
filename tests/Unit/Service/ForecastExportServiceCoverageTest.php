@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ForecastExportService;
 use OCA\Pipelinq\Service\ForecastService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ReportingService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -48,6 +49,7 @@ class ForecastExportServiceCoverageTest extends TestCase {
 			$reporting,
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(ObjectServiceInterface::class),
+			new RegisterResolverService($this->createMock(IAppConfig::class)),
 		);
 		$csv = $service->toCsv([
 			['as_of_date' => '2026-10-01', 'owner_id' => 'alice', 'level' => 'rep', 'commit' => 100, 'best_case' => 200.5, 'pipeline' => 300, 'closed_won' => 50, 'quota' => 1000],

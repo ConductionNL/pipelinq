@@ -26,6 +26,7 @@ use OCA\Pipelinq\Service\ExchangeRateService;
 use OCA\Pipelinq\Service\ForecastRollupService;
 use OCA\Pipelinq\Service\ForecastService;
 use OCA\Pipelinq\Service\QuotaService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -126,6 +127,7 @@ class ForecastRollUpGoldenTest extends TestCase {
 			rollup: new ForecastRollupService(exchangeRate: new ExchangeRateService(appConfig: $appConfig)),
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		$base = [

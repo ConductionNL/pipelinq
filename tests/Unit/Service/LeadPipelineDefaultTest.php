@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\LeadPipelineDefault;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -82,6 +83,7 @@ class LeadPipelineDefaultTest extends TestCase {
 			appConfig: $appConfig,
 			container: $container,
 			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end lookup()
 

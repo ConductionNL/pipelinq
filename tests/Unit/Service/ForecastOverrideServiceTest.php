@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ForecastOverrideService;
 use OCA\Pipelinq\Service\ForecastService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -49,6 +50,7 @@ class ForecastOverrideServiceTest extends TestCase {
 			forecastService: $this->createMock(ForecastService::class),
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $this->createMock(ObjectServiceInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)),
 		);
 	}//end setUp()
 

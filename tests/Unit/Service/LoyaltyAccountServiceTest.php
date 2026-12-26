@@ -29,6 +29,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
@@ -80,7 +81,7 @@ class LoyaltyAccountServiceTest extends TestCase {
 	 * @return LoyaltyAccountService
 	 */
 	private function service(): LoyaltyAccountService {
-		return new LoyaltyAccountService($this->appConfig, $this->logger, $this->objectService);
+		return new LoyaltyAccountService($this->appConfig, $this->logger, $this->objectService, new RegisterResolverService($this->appConfig));
 	}//end service()
 
 	/**

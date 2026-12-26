@@ -26,6 +26,7 @@ use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Mcp\McpTransition;
 use OCA\Pipelinq\Service\LeadService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -95,6 +96,7 @@ class LeadServiceTest extends TestCase {
 			container: $this->container,
 			appConfig: $this->appConfig,
 			mcp: new McpAnswer(logger: $this->logger),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end buildService()
 
@@ -526,6 +528,7 @@ class LeadServiceTest extends TestCase {
 			appConfig: $this->appConfig,
 			mcp: new McpAnswer(logger: $this->logger),
 			transitions: new McpTransition(container: $engines, mcp: new McpAnswer(logger: $this->logger), logger: $this->logger),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$won = $service->winLead(id: self::NIL_UUID);

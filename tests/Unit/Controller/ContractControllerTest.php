@@ -38,6 +38,7 @@ use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\ContractFiguresService;
 use OCA\Pipelinq\Service\ContractService;
 use OCA\Pipelinq\Service\RecurringRevenueService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -396,6 +397,7 @@ class ContractControllerTest extends TestCase {
 				appConfig: $appConfig,
 				container: $container,
 				logger: $logger,
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
 			revenueService: new RecurringRevenueService(
 				appConfig: $appConfig,

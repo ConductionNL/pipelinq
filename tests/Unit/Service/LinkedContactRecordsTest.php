@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\LinkedContactRecords;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -58,7 +59,7 @@ class LinkedContactRecordsTest extends TestCase {
 			}
 		);
 
-		return new LinkedContactRecords($appConfig, $objects, ($logger ?? $this->createMock(LoggerInterface::class)));
+		return new LinkedContactRecords($appConfig, $objects, ($logger ?? $this->createMock(LoggerInterface::class)), new RegisterResolverService($appConfig));
 	}//end records()
 
 	/**

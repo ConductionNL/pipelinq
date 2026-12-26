@@ -49,6 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Mcp\McpRecordUpdate;
 use OCA\Pipelinq\Mcp\McpTransition;
@@ -92,6 +93,7 @@ class LeadService {
 	 * @param ContainerInterface $container The DI container (for OR ObjectService).
 	 * @param IAppConfig $appConfig The app config (lead schema resolution).
 	 * @param McpAnswer $mcp Shapes what the MCP tools on this service answer.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param McpTransition|null $transitions Runs the lead's declared lifecycle transitions;
 	 *                                        null answers `not_configured` from winLead/loseLead.
 	 */
@@ -99,6 +101,7 @@ class LeadService {
 		private readonly ContainerInterface $container,
 		private readonly IAppConfig $appConfig,
 		private readonly McpAnswer $mcp,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 		private readonly ?McpTransition $transitions = null,
 	) {
 	}//end __construct()
@@ -608,7 +611,7 @@ class LeadService {
 	 * @return array<string, mixed> Either ['register' => ..., 'schema' => ...] or an error envelope.
 	 */
 	private function resolveLeadContext(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 
 		if ($register === '' || $schema === '') {

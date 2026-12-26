@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\ForecastOverrideService;
 use OCA\Pipelinq\Service\ForecastRollupService;
 use OCA\Pipelinq\Service\ForecastService;
 use OCA\Pipelinq\Service\QuotaService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -69,12 +70,14 @@ class ForecastOverrideRevertTest extends TestCase {
 			rollup: new ForecastRollupService(exchangeRate: new ExchangeRateService(appConfig: $appConfig)),
 			logger: $logger,
 			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 		$overrides = new ForecastOverrideService(
 			appConfig: $appConfig,
 			forecastService: $forecast,
 			logger: $logger,
 			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		$figures = ['commit' => 75000.0, 'original_commit' => 75000.0, 'best_case' => 0.0, 'original_best_case' => 0.0];

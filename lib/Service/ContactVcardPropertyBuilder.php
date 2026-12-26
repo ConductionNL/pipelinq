@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\ResultToArray;
 use OCP\IAppConfig;
@@ -44,10 +45,12 @@ class ContactVcardPropertyBuilder {
 	 *
 	 * @param IAppConfig $appConfig The app config.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -314,7 +317,7 @@ class ContactVcardPropertyBuilder {
 	 */
 	private function resolveClientName(string $clientId): ?string {
 		$objectService = $this->getObjectService();
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 
 		if ($registerId === '' || $schemaId === '') {

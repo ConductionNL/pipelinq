@@ -46,6 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CorrespondenceLanguageServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\PartyObjectRead;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -98,6 +99,7 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 	 * @param IFactory $l10nFactory Answers which languages the instance ships.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -105,6 +107,7 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 		private readonly IFactory $l10nFactory,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -297,7 +300,7 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 				object: $party,
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(
-							register: $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
+							register: $this->registerResolver->resolve(),
 							schema: $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '')
 						),
 					uuid: (string)($party['id'] ?? $party['uuid'] ?? $partyId)
