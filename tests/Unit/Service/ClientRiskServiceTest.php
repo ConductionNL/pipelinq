@@ -27,6 +27,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
@@ -150,7 +151,7 @@ class ClientRiskServiceTest extends TestCase {
 			}
 		);
 
-		return new ClientRiskService($appConfig, $objects, $this->createMock(LoggerInterface::class));
+		return new ClientRiskService($appConfig, $objects, $this->createMock(LoggerInterface::class), new RegisterResolverService($appConfig));
 	}//end service()
 
 	/**

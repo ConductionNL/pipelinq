@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\EmailFallbackSender;
 use OCA\Pipelinq\Service\EncryptionService;
 use OCA\Pipelinq\Service\LogiusConnector;
 use OCA\Pipelinq\Service\MailboxResolver;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TemplateRenderer;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
@@ -187,6 +188,7 @@ class BerichtenboxServiceCoverageTest extends TestCase {
 			$this->tickets,
 			$this->logger,
 			$this->objects,
+			new RegisterResolverService($appConfig),
 		);
 	}//end service()
 

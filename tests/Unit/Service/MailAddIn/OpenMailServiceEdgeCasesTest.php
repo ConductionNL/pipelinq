@@ -17,6 +17,7 @@ use OCA\Pipelinq\Service\ContactSyncService;
 use OCA\Pipelinq\Service\EmailMatchService;
 use OCA\Pipelinq\Service\MailAddIn\OpenMailService;
 use OCA\Pipelinq\Mcp\McpAnswer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use OutOfBoundsException;
@@ -112,7 +113,7 @@ class OpenMailServiceEdgeCasesTest extends TestCase {
 
 		return new OpenMailService(
 			matcher: $this->matcher,
-			reader: new CallerObjectReader($container, $appConfig, new NullLogger()),
+			reader: new CallerObjectReader($container, $appConfig, new NullLogger(), new RegisterResolverService($appConfig)),
 			tickets: new TicketService($appConfig, new NullLogger(), $objects, new McpAnswer(new NullLogger())),
 			contactSync: $this->contactSync,
 		);

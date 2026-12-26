@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\ContactImportService;
 use OCA\Pipelinq\Service\ContactLinkedUidsService;
 use OCA\Pipelinq\Service\ContactSyncService;
 use OCA\Pipelinq\Service\ContactVcardService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\VcardRevision;
 use OCP\Contacts\IManager as IContactsManager;
 use OCP\IAppConfig;
@@ -121,6 +122,7 @@ class ContactSyncServiceCoverageTest extends TestCase {
 			appConfig: $appConfig,
 			objectService: $this->objectService,
 			revisions: new VcardRevision(),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end setUp()
 

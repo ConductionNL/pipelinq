@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\ActivityItemNormalizer;
 use OCA\Pipelinq\Service\ActivityTimelineReader;
 use OCA\Pipelinq\Service\ActivityTimelineService;
 use OCA\Pipelinq\Service\DateBounds;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use OCP\IUserSession;
@@ -63,6 +64,7 @@ class ActivityTimelineRulesTest extends TestCase {
 			ticketService: $this->createMock(originalClassName: TicketService::class),
 			reader: $this->createMock(originalClassName: ActivityTimelineReader::class),
 			itemNormalizer: $this->createMock(originalClassName: ActivityItemNormalizer::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->createMock(originalClassName: IAppConfig::class)),
 		);
 
 		$reflection = new ReflectionMethod($service, $method);

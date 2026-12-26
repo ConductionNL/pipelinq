@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage;
 use OCA\Pipelinq\Service\Berichtenbox\MessageOptions;
 use OCA\Pipelinq\Util\OptionalPayloadToArray;
@@ -108,6 +109,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @param TicketService $ticketService Resolver for the unified ticket schema.
 	 * @param LoggerInterface $logger NC logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
 	 *
@@ -128,6 +130,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		private readonly TicketService $ticketService,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -782,7 +785,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @return array
 	 */
 	private function saveReply(array $payload): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
 			'berichtenboxReply_schema',
@@ -808,7 +811,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @return array{0: string, 1: string}
 	 */
 	private function messageConfig(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
 			'berichtenboxMessage_schema',

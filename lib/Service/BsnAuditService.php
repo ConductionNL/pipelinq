@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BsnAuditServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\BsnAudit\LookupAudit;
 use OCA\Pipelinq\Util\EntityAccessorTrait;
 use OCA\Pipelinq\Util\InjectedObjectService;
@@ -67,12 +68,14 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 * @param IRequest $request Request scope for IP / UA enrichment.
 	 * @param LoggerInterface $logger Logger (raw BSN MUST never appear here).
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private IRequest $request,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -432,7 +435,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 * @throws RuntimeException If configuration is missing.
 	 */
 	private function config(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'bsnAuditRecord_schema', '');
 		if ($register === '' || $schema === '') {
 			throw new RuntimeException('bsnAuditRecord register/schema not configured.');

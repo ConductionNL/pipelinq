@@ -46,6 +46,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
@@ -187,6 +188,7 @@ class BsnAuditTraceTest extends TestCase {
 			$request,
 			$this->recordingLogger(),
 			objectService: $this->auditStore(save: $scenario['save']),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 		$uuid = $this->record(service: $service, fields: $scenario['fields']);
 

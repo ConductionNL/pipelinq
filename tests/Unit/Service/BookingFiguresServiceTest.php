@@ -29,6 +29,7 @@ use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\BookingFiguresService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -95,7 +96,7 @@ final class BookingFiguresServiceTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable('2026-11-11T10:00:00', new DateTimeZone('Europe/Amsterdam')));
 
-		return new BookingFiguresService($appConfig, $time, $this->logger, $this->objects);
+		return new BookingFiguresService($appConfig, $time, $this->logger, $this->objects, new RegisterResolverService($appConfig));
 	}//end service()
 
 	/**

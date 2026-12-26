@@ -25,6 +25,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\Pipelinq\Service\ActivityItemNormalizer;
 use OCA\Pipelinq\Service\ActivityTimelineReader;
 use OCA\Pipelinq\Service\ActivityTimelineService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use OCP\IDateTimeFormatter;
@@ -88,6 +89,7 @@ class ActivityWorklogGoldenTest extends TestCase {
 			ticketService: $tickets,
 			reader: $this->createMock(ActivityTimelineReader::class),
 			itemNormalizer: new ActivityItemNormalizer(userManager: $this->createMock(IUserManager::class), dateTimeFormatter: $formatter),
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end service()
 

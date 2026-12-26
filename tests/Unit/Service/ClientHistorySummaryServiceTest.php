@@ -22,6 +22,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\NotesServiceInterface;
 use OCA\Pipelinq\Service\ClientHistorySummaryService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -150,7 +151,7 @@ class ClientHistorySummaryServiceTest extends TestCase {
 			});
 		}
 
-		return new ClientHistorySummaryService($objects, $notes, $appConfig, $container, $this->createMock(LoggerInterface::class));
+		return new ClientHistorySummaryService($objects, $notes, $appConfig, $container, $this->createMock(LoggerInterface::class), new RegisterResolverService($appConfig));
 	}//end service()
 
 	/**
@@ -341,7 +342,7 @@ class ClientHistorySummaryServiceTest extends TestCase {
 		$logger->expects($this->once())->method('warning')
 			->with('ClientHistorySummaryService: notes could not be read', ['exception' => 'notes down']);
 
-		$service = new ClientHistorySummaryService($objects, $notes, $appConfig, $this->createMock(ContainerInterface::class), $logger);
+		$service = new ClientHistorySummaryService($objects, $notes, $appConfig, $this->createMock(ContainerInterface::class), $logger, new RegisterResolverService($appConfig));
 
 		$this->assertSame([], $service->records('client-1', new DateTimeImmutable(self::NOW)));
 	}//end testUnconfiguredSchemasAndUnreadableNotesCountAsNothing()
@@ -360,7 +361,8 @@ class ClientHistorySummaryServiceTest extends TestCase {
 			$this->createMock(NotesServiceInterface::class),
 			$this->createMock(IAppConfig::class),
 			$container,
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService($this->createMock(IAppConfig::class)),
 		);
 
 		$this->assertFalse($service->available());

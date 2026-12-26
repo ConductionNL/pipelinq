@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\AppointmentDepositService;
 use OCA\Pipelinq\Service\BookingService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -112,6 +113,7 @@ class AppointmentDepositServiceEdgesTest extends TestCase {
 			$this->urls,
 			($bookings ?? $this->createMock(BookingService::class)),
 			$this->logger,
+			new RegisterResolverService($appConfig),
 		);
 
 	}//end service()

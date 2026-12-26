@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AppointmentCalendarLeafProvider;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -133,6 +134,7 @@ class AppointmentCalendarLeafProviderCoverageTest extends TestCase {
 			userManager: $userManager,
 			urlGenerator: $urlGenerator,
 			logger: $this->logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end provider()
 

@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\ActivityItemNormalizer;
 use OCA\Pipelinq\Service\ActivityTimelineReader;
 use OCA\Pipelinq\Service\ActivityTimelineService;
 use OCA\Pipelinq\Service\NotesService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use OCP\IDateTimeFormatter;
@@ -117,6 +118,7 @@ class ActivityTimelineLeafEventsTest extends TestCase {
 				userManager: $this->createMock(IUserManager::class),
 				dateTimeFormatter: $this->createMock(IDateTimeFormatter::class)
 			),
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end service()
 
