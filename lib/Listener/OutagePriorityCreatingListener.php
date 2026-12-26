@@ -104,6 +104,8 @@ class OutagePriorityCreatingListener implements IEventListener {
 	 * @param array<string, mixed> $ticket The ticket data.
 	 *
 	 * @return bool True for a request of type `storing`.
+	 *
+	 * @spec openspec/changes/portal-outage-priority/specs/portal-contribution/spec.md
 	 */
 	public static function isOutageRequest(array $ticket): bool {
 		return ($ticket['ticketType'] ?? '') === 'request' && ($ticket['requestType'] ?? '') === self::OUTAGE_TYPE;
