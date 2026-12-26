@@ -61,13 +61,8 @@ trait BerichtenboxPersistence {
 	 */
 	private function saveMessage(array $payload): array {
 		[$register, $schema] = $this->messageConfig();
-		$saved = $this->getObjectService()->saveObject(
-			object: $payload,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $register, schema: $schema),
-				uuid: $payload['uuid'] ?? null
-			)
-		);
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $payload['uuid'] ?? null);
+		$saved   = $this->getObjectService()->saveObject(object: $payload, options: $options);
 		return ($this->toArray(object: $saved) ?? $payload);
 	}//end saveMessage()
 
@@ -89,13 +84,8 @@ trait BerichtenboxPersistence {
 			throw new RuntimeException('BerichtenboxReply register or schema not configured.');
 		}
 
-		$saved = $this->getObjectService()->saveObject(
-			object: $payload,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $register, schema: $schema),
-				uuid: $payload['uuid'] ?? null
-			)
-		);
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $payload['uuid'] ?? null);
+		$saved   = $this->getObjectService()->saveObject(object: $payload, options: $options);
 		return ($this->toArray(object: $saved) ?? $payload);
 	}//end saveReply()
 
