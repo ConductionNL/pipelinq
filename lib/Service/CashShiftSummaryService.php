@@ -154,6 +154,17 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 			return 'counted';
 		}
 
+		return self::diffOutcome(diff: $diff);
+	}//end outcomeOf()
+
+	/**
+	 * The outcome of a closed shift that has a cash difference record.
+	 *
+	 * @param array<string, mixed> $diff The cash difference record.
+	 *
+	 * @return string rejected, approved, within the margin or outside the margin.
+	 */
+	private static function diffOutcome(array $diff): string {
 		if ((string)($diff['status'] ?? '') === 'rejected') {
 			return 'rejected';
 		}
@@ -167,7 +178,7 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 		}
 
 		return 'outside the margin';
-	}//end outcomeOf()
+	}//end diffOutcome()
 
 	/**
 	 * The Z reports of a till on a day: the till name starts the drawer's
