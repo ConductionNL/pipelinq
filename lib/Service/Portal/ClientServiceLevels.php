@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Portal;
 
-use DateInterval;
 use DateTimeImmutable;
 
 /**
@@ -53,14 +52,25 @@ class ClientServiceLevels {
 	private const SCHEMA = 'ticket';
 
 	/**
-	 * Per target kind: the ticket field that ends the measurement, and its label.
+	 * Per target kind: the ticket field that ends the measurement.
 	 *
-	 * @var array<string, array{field: string, label: string}>
+	 * @var array<string, string>
 	 */
-	private const KINDS = [
-		'firstResponse' => ['field' => 'firstResponseAt', 'label' => 'Eerste reactie'],
-		'resolution' => ['field' => 'resolvedAt', 'label' => 'Oplossing'],
-	];
+	private const KINDS = ['firstResponse' => 'firstResponseAt', 'resolution' => 'resolvedAt'];
+
+	/**
+	 * Per target kind: the label the portal shows.
+	 *
+	 * @var array<string, string>
+	 */
+	private const LABELS = ['firstResponse' => 'Eerste reactie', 'resolution' => 'Oplossing'];
+
+	/**
+	 * An ISO 8601 duration in days, hours, minutes and seconds.
+	 *
+	 * @var string
+	 */
+	private const DURATION = '/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/';
 
 	/**
 	 * Constructor.
@@ -87,14 +97,12 @@ class ClientServiceLevels {
 			return [];
 		}
 
-		$now   = ($now ?? new DateTimeImmutable());
-		$start = $now->modify('first day of this month')->setTime(0, 0);
-		$end   = $start->modify('+1 month');
-		$own   = $this->ownTickets(clientId: $clientId);
+		$from  = ($now ?? new DateTimeImmutable())->modify('first day of this month')->setTime(0, 0);
+		$scope = ['tickets' => $this->ownTickets(clientId: $clientId), 'from' => $from, 'to' => $from->modify('+1 month')];
 
 		$rows = [];
-		foreach (self::KINDS as $kind => $spec) {
-			$rows[] = $this->row(kind: $kind, spec: $spec, tickets: $own, window: [$start, $end]);
+		foreach (array_keys(self::KINDS) as $kind) {
+			$rows[] = $this->row(kind: $kind, scope: $scope);
 		}
 
 		return $rows;
@@ -108,21 +116,9 @@ class ClientServiceLevels {
 	 * @return array<int, array<string, mixed>> The tickets.
 	 */
 	private function ownTickets(string $clientId): array {
-		$rows = $this->tickets->findAll(
-			schemaKey: self::SCHEMA,
-			filters: ['client' => $clientId, 'ticketType' => 'request']
-		);
-
-		$own = array_values(
-			array_filter(
-				$rows,
-				static fn (array $row): bool => (string)($row['client'] ?? '') === $clientId
-			)
-		);
-		usort(
-			$own,
-			static fn (array $a, array $b): int => strcmp((string)($b['occurredAt'] ?? ''), (string)($a['occurredAt'] ?? ''))
-		);
+		$rows = $this->tickets->findAll(schemaKey: self::SCHEMA, filters: ['client' => $clientId, 'ticketType' => 'request']);
+		$own  = array_values(array_filter($rows, static fn (array $row): bool => (string)($row['client'] ?? '') === $clientId));
+		usort($own, static fn (array $a, array $b): int => strcmp((string)($b['occurredAt'] ?? ''), (string)($a['occurredAt'] ?? '')));
 
 		return $own;
 	}//end ownTickets()
@@ -130,77 +126,94 @@ class ClientServiceLevels {
 	/**
 	 * One kind's row over the month.
 	 *
-	 * @param string                                  $kind    The target kind.
-	 * @param array{field: string, label: string}     $spec    The kind's field and label.
-	 * @param array<int, array<string, mixed>>        $tickets The organisation's tickets, newest first.
-	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable} $window The month: start inclusive, end exclusive.
+	 * @param string               $kind  The target kind.
+	 * @param array{tickets: array<int, array<string, mixed>>, from: DateTimeImmutable, to: DateTimeImmutable} $scope The tickets and the month.
 	 *
 	 * @return array<string, mixed> The row.
 	 */
-	private function row(string $kind, array $spec, array $tickets, array $window): array {
-		$durations = [];
-		$target    = null;
-		foreach ($tickets as $ticket) {
-			$seconds = $this->measured(ticket: $ticket, field: $spec['field'], window: $window);
+	private function row(string $kind, array $scope): array {
+		$measured = $this->measuredTickets(kind: $kind, scope: $scope);
+		$seconds  = array_column($measured, 'seconds');
+		$target   = self::firstTarget(tickets: [...array_column($measured, 'ticket'), ...$scope['tickets']], kind: $kind);
+		$average  = self::average(seconds: $seconds);
+
+		return [
+			'kind' => $kind,
+			'label' => self::LABELS[$kind],
+			'month' => $scope['from']->format('Y-m'),
+			'target' => $target,
+			'average' => self::isoOrNull(seconds: $average),
+			'measured' => count($seconds),
+			'margin' => self::margin(target: $target, average: $average),
+		];
+	}//end row()
+
+	/**
+	 * The tickets whose measurement of a kind ended this month, newest first, each with its seconds.
+	 *
+	 * @param string               $kind  The target kind.
+	 * @param array{tickets: array<int, array<string, mixed>>, from: DateTimeImmutable, to: DateTimeImmutable} $scope The tickets and the month.
+	 *
+	 * @return array<int, array{ticket: array<string, mixed>, seconds: int}>
+	 */
+	private function measuredTickets(string $kind, array $scope): array {
+		$probe = ['field' => self::KINDS[$kind], 'from' => $scope['from'], 'to' => $scope['to']];
+		$out   = [];
+		foreach ($scope['tickets'] as $ticket) {
+			$seconds = self::secondsTaken(ticket: $ticket, probe: $probe);
 			if ($seconds !== null) {
-				$durations[] = $seconds;
-				$target    ??= $this->targetOf(ticket: $ticket, kind: $kind);
+				$out[] = ['ticket' => $ticket, 'seconds' => $seconds];
 			}
 		}
 
-		$target ??= $this->firstTarget(tickets: $tickets, kind: $kind);
-		$row      = [
-			'kind' => $kind,
-			'label' => $spec['label'],
-			'month' => $window[0]->format('Y-m'),
-			'target' => $target,
-			'average' => null,
-			'measured' => count($durations),
-			'margin' => null,
-		];
-		if ($durations === []) {
-			return $row;
-		}
-
-		$average        = (int)round(array_sum($durations) / count($durations));
-		$row['average'] = self::iso(seconds: $average);
-		if ($target !== null) {
-			$row['margin'] = self::iso(seconds: (int)self::seconds(duration: $target) - $average);
-		}
-
-		return $row;
-	}//end row()
+		return $out;
+	}//end measuredTickets()
 
 	/**
 	 * Seconds from the ticket's start to its end field, when that end fell in the month.
 	 *
-	 * @param array<string, mixed>                              $ticket The ticket.
-	 * @param string                                            $field  The field that ends the measurement.
-	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable} $window The month.
+	 * @param array<string, mixed> $ticket The ticket.
+	 * @param array<string, mixed> $probe  The end field and the month (`from`, `to`).
 	 *
 	 * @return int|null The seconds, or null when not measured this month.
 	 */
-	private function measured(array $ticket, string $field, array $window): ?int {
-		$from = self::moment(value: ($ticket['occurredAt'] ?? null));
-		$to   = self::moment(value: ($ticket[$field] ?? null));
-		if ($from === null || $to === null || $to < $window[0] || $to >= $window[1] || $to < $from) {
+	private static function secondsTaken(array $ticket, array $probe): ?int {
+		$start = self::moment(value: ($ticket['occurredAt'] ?? null));
+		$end   = self::moment(value: ($ticket[$probe['field']] ?? null));
+		if ($start === null || $end === null || $end < $start) {
 			return null;
 		}
 
-		return ($to->getTimestamp() - $from->getTimestamp());
-	}//end measured()
+		if (self::inMonth(moment: $end, probe: $probe) === false) {
+			return null;
+		}
+
+		return ($end->getTimestamp() - $start->getTimestamp());
+	}//end secondsTaken()
 
 	/**
-	 * The first target of a kind found on the tickets, newest first.
+	 * Whether a moment falls in the probe's month.
+	 *
+	 * @param DateTimeImmutable    $moment The moment.
+	 * @param array<string, mixed> $probe  The month: `from` inclusive, `to` exclusive.
+	 *
+	 * @return bool True when it falls in the month.
+	 */
+	private static function inMonth(DateTimeImmutable $moment, array $probe): bool {
+		return ($moment >= $probe['from'] && $moment < $probe['to']);
+	}//end inMonth()
+
+	/**
+	 * The first target of a kind found on the tickets, in order.
 	 *
 	 * @param array<int, array<string, mixed>> $tickets The tickets.
 	 * @param string                           $kind    The target kind.
 	 *
 	 * @return string|null The ISO 8601 duration, or null.
 	 */
-	private function firstTarget(array $tickets, string $kind): ?string {
+	private static function firstTarget(array $tickets, string $kind): ?string {
 		foreach ($tickets as $ticket) {
-			$target = $this->targetOf(ticket: $ticket, kind: $kind);
+			$target = self::targetOf(ticket: $ticket, kind: $kind);
 			if ($target !== null) {
 				return $target;
 			}
@@ -217,20 +230,10 @@ class ClientServiceLevels {
 	 *
 	 * @return string|null The ISO 8601 duration, or null when the ticket has none.
 	 */
-	private function targetOf(array $ticket, string $kind): ?string {
-		$targets = ($ticket['slaStatus']['targets'] ?? []);
-		if (is_array($targets) === false) {
-			return null;
-		}
-
-		foreach ($targets as $target) {
-			if (is_array($target) === false || ($target['kind'] ?? '') !== $kind) {
-				continue;
-			}
-
-			$duration = (string)($target['duration'] ?? '');
-			if (self::seconds(duration: $duration) !== null) {
-				return $duration;
+	private static function targetOf(array $ticket, string $kind): ?string {
+		foreach ((array)($ticket['slaStatus']['targets'] ?? []) as $target) {
+			if (is_array($target) === true && ($target['kind'] ?? '') === $kind && self::seconds(duration: (string)($target['duration'] ?? '')) !== null) {
+				return (string)$target['duration'];
 			}
 		}
 
@@ -249,11 +252,12 @@ class ClientServiceLevels {
 			return null;
 		}
 
-		try {
-			return new DateTimeImmutable($value);
-		} catch (\Exception) {
+		$moment = date_create_immutable($value);
+		if ($moment === false) {
 			return null;
 		}
+
+		return $moment;
 	}//end moment()
 
 	/**
@@ -261,21 +265,62 @@ class ClientServiceLevels {
 	 *
 	 * @param string $duration The duration, such as PT4H.
 	 *
-	 * @return int|null The seconds, or null when it is not a duration.
+	 * @return int|null The seconds, or null when it is not such a duration.
 	 */
 	private static function seconds(string $duration): ?int {
-		if ($duration === '') {
+		if (in_array($duration, ['P', 'PT'], true) === true || preg_match(self::DURATION, $duration, $parts) !== 1) {
 			return null;
 		}
 
-		try {
-			$interval = new DateInterval($duration);
-		} catch (\Exception) {
-			return null;
-		}
-
-		return ((($interval->d * 24 + $interval->h) * 60 + $interval->i) * 60 + $interval->s);
+		$hours = ((int)($parts[1] ?? 0) * 24 + (int)($parts[2] ?? 0));
+		return ($hours * 3600 + (int)($parts[3] ?? 0) * 60 + (int)($parts[4] ?? 0));
 	}//end seconds()
+
+	/**
+	 * The rounded average of some seconds, or null without any.
+	 *
+	 * @param array<int, int> $seconds The measured seconds.
+	 *
+	 * @return int|null The average.
+	 */
+	private static function average(array $seconds): ?int {
+		if ($seconds === []) {
+			return null;
+		}
+
+		return (int)round(array_sum($seconds) / count($seconds));
+	}//end average()
+
+	/**
+	 * The margin to the target (negative when over it), or null without a target or an average.
+	 *
+	 * @param string|null $target  The target duration.
+	 * @param int|null    $average The average seconds.
+	 *
+	 * @return string|null The margin as an ISO 8601 duration.
+	 */
+	private static function margin(?string $target, ?int $average): ?string {
+		if ($target === null || $average === null) {
+			return null;
+		}
+
+		return self::iso(seconds: (int)self::seconds(duration: $target) - $average);
+	}//end margin()
+
+	/**
+	 * Seconds as an ISO 8601 duration, or null.
+	 *
+	 * @param int|null $seconds The seconds.
+	 *
+	 * @return string|null The duration.
+	 */
+	private static function isoOrNull(?int $seconds): ?string {
+		if ($seconds === null) {
+			return null;
+		}
+
+		return self::iso(seconds: $seconds);
+	}//end isoOrNull()
 
 	/**
 	 * Seconds as an ISO 8601 duration in whole minutes (PT1H40M); a negative value gets a leading minus.
@@ -290,20 +335,27 @@ class ClientServiceLevels {
 			return 'PT0M';
 		}
 
-		$text = '';
+		$sign = '';
 		if ($seconds < 0) {
-			$text = '-';
+			$sign = '-';
 		}
 
-		$text .= 'PT';
-		if ($minutes >= 60) {
-			$text .= intdiv($minutes, 60).'H';
-		}
-
-		if ($minutes % 60 > 0) {
-			$text .= ($minutes % 60).'M';
-		}
-
-		return $text;
+		return $sign.'PT'.self::part(amount: intdiv($minutes, 60), unit: 'H').self::part(amount: ($minutes % 60), unit: 'M');
 	}//end iso()
+
+	/**
+	 * One part of a duration (`2H`), or nothing for zero.
+	 *
+	 * @param int    $amount The amount.
+	 * @param string $unit   The unit letter.
+	 *
+	 * @return string The part.
+	 */
+	private static function part(int $amount, string $unit): string {
+		if ($amount === 0) {
+			return '';
+		}
+
+		return $amount.$unit;
+	}//end part()
 }//end class
