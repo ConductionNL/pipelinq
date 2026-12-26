@@ -209,6 +209,10 @@ class AnalyticsServiceTest extends TestCase {
 		$this->assertSame('month', $overview['period']);
 		$this->assertArrayHasKey('previousPeriod', $overview);
 		$this->assertArrayHasKey('leadConversionRate', $overview['previousPeriod']);
+		$this->assertSame(
+			['leadConversionRate', 'avgRequestResolutionTime', 'contactMomentVolume', 'customerSatisfactionScore', 'period', 'previousPeriod'],
+			array_keys($overview)
+		);
 	}
 
 	/**
