@@ -243,6 +243,7 @@ class OutboundMessagingContractTest extends TestCase {
 			$this->createMock(NotificationService::class),
 			$logger,
 			new \OCA\Pipelinq\Service\PhoneNormaliser($appConfig, $logger),
+			new RegisterResolverService($appConfig),
 		);
 	}//end setUp()
 
@@ -380,6 +381,7 @@ class OutboundMessagingContractTest extends TestCase {
 			$this->createMock(NotificationService::class),
 			$logger,
 			new \OCA\Pipelinq\Service\PhoneNormaliser($appConfig, $logger),
+			new RegisterResolverService($appConfig),
 		);
 
 		$this->providerRepo->method('listActive')->willReturn([
