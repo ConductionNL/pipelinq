@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceItem;
 use OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceSourceProvider;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -51,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-016-pipelinq-evidence-source-registration
  */
 class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
+	use ResolvesRegister;
 	use JsonSerializableToArray;
 
 	/**
@@ -336,7 +338,7 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	 *                                                                    Null when unprovisioned or OR is unavailable.
 	 */
 	private function resolveContext(): ?array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		if ($registerId === '') {
 			return null;
 		}

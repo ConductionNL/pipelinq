@@ -32,6 +32,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ProductCatalogServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\InjectedObjectService;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
@@ -60,6 +61,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/pos-product-catalogue/spec.md
  */
 class ProductCatalogService implements ProductCatalogServiceInterface {
+	use ResolvesRegister;
 	use CastingPayloadToArray;
 	use InjectedObjectService;
 
@@ -367,7 +369,7 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 	 * @spec openspec/changes/products-price-lists/specs/product-price-lists/spec.md#requirement-a-quote-line-is-priced-from-the-matching-list-req-ppl-002
 	 */
 	private function fetchPriceLists(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'priceList_schema', '');
 		if ($register === '' || $schema === '') {
 			return [];
@@ -745,7 +747,7 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 	 * @spec openspec/specs/pos-product-catalogue/spec.md
 	 */
 	private function config(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'product_schema', '');
 
 		if ($register === '' || $schema === '') {

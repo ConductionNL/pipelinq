@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\OrphanedLeadRepairServiceInterface;
 use OCA\Pipelinq\Service\Support\JsonSerializableRows;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -43,6 +44,7 @@ use Throwable;
  * @spec openspec/specs/lead-management/spec.md#requirement-a-repair-step-moves-leads-off-a-deleted-pipeline-req-raf-011
  */
 class OrphanedLeadRepairService implements OrphanedLeadRepairServiceInterface {
+	use ResolvesRegister;
 	use JsonSerializableRows;
 
 	/**
@@ -87,7 +89,7 @@ class OrphanedLeadRepairService implements OrphanedLeadRepairServiceInterface {
 	private function repairAsCaller(): array {
 		$counts = ['moved' => 0, 'failed' => 0];
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$leadSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		$pipelineSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pipeline_schema', '');
 		if ($register === '' || $leadSchema === '' || $pipelineSchema === '') {

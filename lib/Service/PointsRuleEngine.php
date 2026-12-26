@@ -32,6 +32,7 @@ use DateTimeZone;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -45,6 +46,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  *   and nothing inherited it
  */
 class PointsRuleEngine {
+	use ResolvesRegister;
 	use PayloadToArray;
 	use InjectedObjectService;
 
@@ -499,7 +501,7 @@ class PointsRuleEngine {
 	 */
 	private function config(): array {
 		return [
-			$this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
+			$this->resolvedRegisterId(),
 			$this->appConfig->getValueString(AppIdentity::APP_ID, 'pointsRule_schema', ''),
 		];
 	}//end config()

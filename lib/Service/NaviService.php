@@ -56,6 +56,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NaviServiceInterface;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -73,6 +74,7 @@ use RuntimeException;
  * @spec openspec/specs/dashboard/spec.md#requirement-navi-ai-analytics-widget-req-dash-001
  */
 class NaviService implements NaviServiceInterface {
+	use ResolvesRegister;
 	/**
 	 * Maximum number of suggested follow-up chips to surface.
 	 *
@@ -597,7 +599,7 @@ class NaviService implements NaviServiceInterface {
 	 * @return array<string, string>
 	 */
 	private function schemaFilters(string $schemaKey): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			$this->logger->info(

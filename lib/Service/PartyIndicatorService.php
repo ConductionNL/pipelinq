@@ -53,6 +53,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PartyIndicatorServiceInterface;
 use OCA\Pipelinq\Service\Support\JsonSerializableRows;
 use OCA\Pipelinq\Util\PartyObjectRead;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -66,6 +67,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The total is the sum of small private steps; each method stays under the method thresholds.
  */
 class PartyIndicatorService implements PartyIndicatorServiceInterface {
+	use ResolvesRegister;
 	use JsonSerializableRows;
 	use PartyObjectRead;
 
@@ -500,7 +502,7 @@ class PartyIndicatorService implements PartyIndicatorServiceInterface {
 	 * @return string The register id ('' when unconfigured).
 	 */
 	private function registerId(): string {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		if ($registerId === '') {
 			$this->logger->warning(
 				'PartyIndicatorService: app-config "register" is not configured; indicator reads and writes are refused, not run unscoped'

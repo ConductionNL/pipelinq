@@ -36,6 +36,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PartyLinkServiceInterface;
 use OCA\Pipelinq\Service\Support\ValidationRefusal;
 use OCA\Pipelinq\Util\PartyObjectRead;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -46,6 +47,7 @@ use Throwable;
  * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-kind-declared-single-shall-refuse-a-second-holder-on-one-record-req-pkr-005
  */
 class PartyLinkService implements PartyLinkServiceInterface {
+	use ResolvesRegister;
 	use PartyObjectRead;
 
 	/**
@@ -248,7 +250,7 @@ class PartyLinkService implements PartyLinkServiceInterface {
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-kind-declared-single-shall-refuse-a-second-holder-on-one-record-req-pkr-005
 	 */
 	private function save(array $object, ?string $uuid = null): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'partyLink_schema', '');
 		if ($register === '' || $schema === '') {
 			$this->logger->warning('PartyLinkService: the party link surface is not configured');
