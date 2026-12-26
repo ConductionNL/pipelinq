@@ -56,6 +56,7 @@ use ReflectionClass;
  *
  * @uses \OCA\Pipelinq\Support\FleetAppId
  * @uses \OCA\Pipelinq\Service\ConnectorSourceRegister
+ * @uses   \OCA\Pipelinq\Service\Egress\ConnectorRead
  */
 class ConnectorEgressTest extends TestCase {
 

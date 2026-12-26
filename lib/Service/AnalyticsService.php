@@ -538,16 +538,12 @@ class AnalyticsService implements AnalyticsServiceInterface {
 				continue;
 			}
 
-			if (isset($buckets[$key]) === false) {
-				$buckets[$key] = 0;
-			}
-
 			if ($metric === 'leads') {
-				$buckets[$key] += 1;
+				$buckets[$key] = (int)($buckets[$key] ?? 0) + 1;
 				continue;
 			}
 
-			$buckets[$key] += (float)($lead['value'] ?? 0);
+			$buckets[$key] = (float)($buckets[$key] ?? 0) + (float)($lead['value'] ?? 0);
 		}
 
 		return $buckets;

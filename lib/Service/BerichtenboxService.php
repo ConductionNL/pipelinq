@@ -38,8 +38,6 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
 use OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage;
@@ -70,6 +68,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	use \OCA\Pipelinq\Service\Support\BerichtenboxFiveDayFallback;
 	use \OCA\Pipelinq\Service\Support\BerichtenboxShred;
 	use \OCA\Pipelinq\Service\Support\BerichtenboxMessageLookup;
+	use \OCA\Pipelinq\Service\Support\BerichtenboxPersistence;
 	use OptionalPayloadToArray;
 
 	/**
@@ -373,7 +372,16 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		$reply['bodyText'] = $bodyText;
 		$reply['attachments'] = $attachments;
 
-		$reply = $this->persistNewReply(reply: $reply, bodyText: $bodyText);
+		try {
+			$reply = $this->saveReply(payload: $reply);
+		} catch (\Throwable $e) {
+			$this->auditLogger->logProcessingError(
+				messageId: $reply['uuid'],
+				reason: $e->getMessage(),
+				payloadHash: $this->auditLogger->hashPayload($bodyText)
+			);
+			throw $e;
+		}
 
 		$reply = $this->linkReplyToContactmoment(parent: $parent, reply: $reply, bodyText: $bodyText);
 
@@ -409,29 +417,6 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 			'bsnHash' => $bsnHash,
 		];
 	}//end newReply()
-
-	/**
-	 * Save a new reply; a failed save is audited and rethrown.
-	 *
-	 * @param array  $reply    The reply.
-	 * @param string $bodyText Plain-text reply.
-	 *
-	 * @return array The saved reply.
-	 *
-	 * @throws \Throwable When the save fails.
-	 */
-	private function persistNewReply(array $reply, string $bodyText): array {
-		try {
-			return $this->saveReply(payload: $reply);
-		} catch (\Throwable $e) {
-			$this->auditLogger->logProcessingError(
-				messageId: $reply['uuid'],
-				reason: $e->getMessage(),
-				payloadHash: $this->auditLogger->hashPayload($bodyText)
-			);
-			throw $e;
-		}
-	}//end persistNewReply()
 
 	/**
 	 * Create the Contactmoment for a saved reply and record it on the reply.
@@ -812,74 +797,6 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	}//end createContactmomentFromReply()
 
 	/**
-	 * Persist a BerichtenboxMessage.
-	 *
-	 * @param array $payload Payload.
-	 *
-	 * @return array
-	 *
-	 * @psalm-suppress UnusedReturnValue queueOutboundMessage() returns it to its caller, which may discard it.
-	 */
-	private function saveMessage(array $payload): array {
-		[$register, $schema] = $this->messageConfig();
-		$saved = $this->getObjectService()->saveObject(
-			object: $payload,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $register, schema: $schema),
-				uuid: $payload['uuid'] ?? null
-			)
-		);
-		return ($this->toArray(object: $saved) ?? $payload);
-	}//end saveMessage()
-
-	/**
-	 * Persist a BerichtenboxReply.
-	 *
-	 * @param array $payload Payload.
-	 *
-	 * @return array
-	 */
-	private function saveReply(array $payload): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$schema = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			'berichtenboxReply_schema',
-			''
-		);
-		if ($register === '' || $schema === '') {
-			throw new RuntimeException('BerichtenboxReply register or schema not configured.');
-		}
-
-		$saved = $this->getObjectService()->saveObject(
-			object: $payload,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $register, schema: $schema),
-				uuid: $payload['uuid'] ?? null
-			)
-		);
-		return ($this->toArray(object: $saved) ?? $payload);
-	}//end saveReply()
-
-	/**
-	 * Resolve register + message schema config.
-	 *
-	 * @return array{0: string, 1: string}
-	 */
-	private function messageConfig(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$schema = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			'berichtenboxMessage_schema',
-			''
-		);
-		if ($register === '' || $schema === '') {
-			throw new RuntimeException('BerichtenboxMessage register or schema not configured.');
-		}
-
-		return [$register, $schema];
-	}//end messageConfig()
-
-	/**
 	 * Resolve the tenant id from app config.
 	 *
 	 * @return string
@@ -893,14 +810,4 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		return $tenant;
 	}//end resolveTenantId()
 
-	/**
-	 * Get OR ObjectService.
-	 *
-	 * @return \OCA\OpenRegister\Contract\ObjectServiceInterface
-	 */
-	private function getObjectService(): \OCA\OpenRegister\Contract\ObjectServiceInterface {
-		// Injected (ADR-083): a property read throws nothing, so the old
-		// catch was unreachable — phpstan reports it as a dead catch.
-		return $this->objectService;
-	}//end getObjectService()
 }//end class
