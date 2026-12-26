@@ -47,12 +47,16 @@ The system SHALL expose a dedicated metrics endpoint that returns all applicatio
 The system MUST expose gauge metrics for all core CRM entities: clients, contacts, leads, and service requests. The existing `MetricsController.collectMetrics()` already queries these via `MetricsRepository.countObjectsBySchemaPattern()` and `getLeadCounts()`; this requirement formalizes the metric names, labels, and expected behavior.
 
 #### Scenario: Client and contact totals
+@e2e exclude covered by observabilityMetricsDeclared.spec.js::counts clients and contacts by their own schema, as gauges (vitest): clients_total and contacts_total are declared as gauges counting the client and contact schemas of the pipelinq register, so the endpoint prints their TYPE gauge lines and the totals; the counting itself is OpenRegister's AppHost engine, tested in openregister.
+
 - **GIVEN** the Pipelinq register contains 250 clients and 430 contacts
 - **WHEN** the metrics endpoint is scraped
 - **THEN** `pipelinq_clients_total 250` and `pipelinq_contacts_total 430` MUST be present
 - **AND** both metrics MUST have `# TYPE pipelinq_clients_total gauge` and `# TYPE pipelinq_contacts_total gauge` annotations
 
 #### Scenario: Lead counts by status and pipeline
+@e2e exclude covered by observabilityMetricsDeclared.spec.js::counts leads by status and pipeline (vitest): leads_total is declared as an object count of the lead schema grouped by status and pipeline, which gives the labelled series; the counting itself is the engine's.
+
 - **GIVEN** the system contains 40 leads in status "new" in pipeline "sales" and 15 leads in status "won" in pipeline "sales"
 - **WHEN** the metrics endpoint is scraped
 - **THEN** the response MUST include:
@@ -60,6 +64,8 @@ The system MUST expose gauge metrics for all core CRM entities: clients, contact
   - `pipelinq_leads_total{status="won",pipeline="sales"} 15`
 
 #### Scenario: Service request counts by status
+@e2e exclude covered by observabilityMetricsDeclared.spec.js::counts service requests as tickets of type request, by status (vitest): service_requests_total is declared as a count of tickets of type request grouped by status; seen failing with the filter turned to complaint; the counting itself is the engine's.
+
 - **GIVEN** the system contains 80 requests in status "open" and 120 in status "closed"
 - **WHEN** the metrics endpoint is scraped
 - **THEN** the response MUST include:
@@ -75,6 +81,8 @@ The system MUST expose gauge metrics for all core CRM entities: clients, contact
 The system MUST expose gauge metrics for aggregate pipeline value in EUR, broken down by pipeline name. The existing `MetricsRepository.getLeadValueByPipeline()` provides the data; this requirement formalizes the metric format and ensures financial precision.
 
 #### Scenario: Pipeline value by pipeline name
+@e2e exclude covered by observabilityMetricsDeclared.spec.js::sums the lead value by pipeline over every status, with no status filter (vitest): leads_value_total is declared as a sum of the lead value grouped by pipeline, which gives one series per pipeline name; the summing itself is OpenRegister's AppHost engine.
+
 - **GIVEN** pipeline "enterprise" has a total lead value of EUR 150,000.50 and pipeline "smb" has EUR 42,300.00
 - **WHEN** the metrics endpoint is scraped
 - **THEN** the response MUST include:
@@ -82,6 +90,8 @@ The system MUST expose gauge metrics for aggregate pipeline value in EUR, broken
   - `pipelinq_leads_value_total{pipeline="smb"} 42300`
 
 #### Scenario: Pipeline value excludes lost leads
+@e2e exclude covered by observabilityMetricsDeclared.spec.js::sums the lead value by pipeline over every status, with no status filter (vitest): the sum declares no status filter, so won and lost leads both count and the status split stays with leads_total; seen failing with a won-only filter added.
+
 - **GIVEN** pipeline "sales" has leads valued at EUR 100,000 in status "won" and EUR 30,000 in status "lost"
 - **WHEN** the metrics endpoint is scraped
 - **THEN** `pipelinq_leads_value_total{pipeline="sales"}` MUST include all leads regardless of status (the full pipeline is tracked)
@@ -131,12 +141,16 @@ The system MUST expose a JSON health check endpoint at `GET /index.php/apps/pipe
 - **THEN** HTTP 200 with `{"status": "ok", "version": "1.2.0", "checks": {"database": "ok", "filesystem": "ok"}}`
 
 #### Scenario: Database failure produces error status
+@e2e exclude covered by observabilityMetricsDeclared.spec.js::declares a database check that fails the probe and a filesystem check that only degrades it and HealthControllerTest::testAFailingCheckWithCors (vitest, phpunit): the database check is declared with the default severity, so its failure makes the status error, and the controller test shows a failing check keeping the engine's 503; the connection test itself is the engine's.
+
 - **GIVEN** the database connection has been lost
 - **WHEN** `GET /api/health` is requested
 - **THEN** HTTP 503 with `{"status": "error", "checks": {"database": "failed: Connection refused", "filesystem": "ok"}}`
 - **AND** `pipelinq_up` gauge MUST be set to 0 on the next metrics scrape
 
 #### Scenario: Filesystem failure produces degraded status
+@e2e exclude covered by observabilityMetricsDeclared.spec.js::declares a database check that fails the probe and a filesystem check that only degrades it (vitest): the filesystem check is declared with severity degraded, so its failure keeps HTTP 200 with status degraded; seen failing with the severity removed.
+
 - **GIVEN** the temp directory is not writable but the database is healthy
 - **WHEN** `GET /api/health` is requested
 - **THEN** HTTP 200 with `{"status": "degraded", "checks": {"database": "ok", "filesystem": "failed: cannot write to temp directory"}}`

@@ -12,6 +12,8 @@ categories, each with its status and its title and summary in the reader's langu
 names one. Only when that file is absent SHALL the page fall back to the `status: done` specs.
 
 #### Scenario: Board PqRoadmap
+@e2e exclude covered by roadmapCuratedList.spec.js::lists 36 features whose statuses count 19 available, 3 beta and 14 planned, and roadmapCuratedList.spec.js::names every group in English and Dutch (vitest): the list the page reads holds 36 features in the five groups with the Dutch captions, and its statuses count 19, 3 and 14, which are the filter counts the library page prints; drawing them is the library's CnFeaturesRoadmapPage, tested in nextcloud-vue.
+
 
 - **WHEN** a Dutch reader opens Functies en roadmap
 - **THEN** the page shows 36 features in Basis-CRM, Klantcontact en overheid, Analyse en inzicht, Automatisering en

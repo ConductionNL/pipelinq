@@ -11,12 +11,16 @@ The receipt lines, the shift drops and the lead products SHALL draw as framed ta
 and the drops SHALL read their first column as plain text.
 
 #### Scenario: Board PqReceipt
+@e2e exclude covered by framedCardTablesC11.spec.js::frames the receipt lines and reads them as plain text (vitest): the receipt lines widget declares tableFrame and a plain-text row title, which is how the library draws the 1px frame, the white head with its rule and the unlinked description; seen failing with tableFrame turned off. The pixel insets belong to the library's frame style, tested in nextcloud-vue.
+
 
 - **WHEN** a user opens a POS receipt
 - **THEN** the Regels table has a 1px frame inside the card, a white head with a rule under it and 18px outer insets
 - **AND** each line's description reads as plain text, not a link
 
 #### Scenario: Board PqTillShift
+@e2e exclude covered by framedCardTablesC11.spec.js::frames the shift drops (vitest): the Afstortingen widget declares tableFrame, the same frame as the receipt lines; seen failing with tableFrame turned off.
+
 
 - **WHEN** a user opens a shift
 - **THEN** the Afstortingen table is framed the same way
