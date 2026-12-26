@@ -1657,15 +1657,9 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	private function persistTransaction(array $current, string $id, ObjectFindTarget $target): ?array {
 		try {
 			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-			$saved = $objectService->saveObject(
-				object: $current,
-				options: new ObjectSaveOptions(target: $target, uuid: $id)
-			);
+			$saved = $objectService->saveObject(object: $current, options: new ObjectSaveOptions(target: $target, uuid: $id));
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq POS payment: saveTransaction failed',
-				['transactionId' => $id]
-			);
+			$this->logger->warning('Pipelinq POS payment: saveTransaction failed', ['transactionId' => $id]);
 			return null;
 		}
 
