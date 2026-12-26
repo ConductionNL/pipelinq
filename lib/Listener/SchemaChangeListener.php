@@ -112,14 +112,24 @@ class SchemaChangeListener implements IEventListener {
 
 		$columns = [];
 		foreach ($properties as $name => $definition) {
-			$type = 'string';
-			if (is_array($definition) === true && isset($definition['type']) === true) {
-				$type = (string)$definition['type'];
-			}
-
-			$columns[(string)$name] = $type;
+			$columns[(string)$name] = self::typeOf(definition: $definition);
 		}
 
 		return $columns;
 	}//end columnsOf()
+
+	/**
+	 * The type a property definition declares, `string` when it declares none.
+	 *
+	 * @param mixed $definition The property definition.
+	 *
+	 * @return string The type.
+	 */
+	private static function typeOf(mixed $definition): string {
+		if (is_array($definition) === true && isset($definition['type']) === true) {
+			return (string)$definition['type'];
+		}
+
+		return 'string';
+	}//end typeOf()
 }//end class

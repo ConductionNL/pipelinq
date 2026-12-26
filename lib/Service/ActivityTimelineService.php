@@ -528,19 +528,35 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 			return true;
 		}
 
-		if ($date === null || $date === '') {
-			// Items without a date are filtered out when any date range is given.
-			return false;
-		}
-
-		$itemTs = strtotime($date);
-		if ($itemTs === false) {
+		// Items without a readable date are filtered out when any date range is given.
+		$itemTs = self::timestampOf(date: $date);
+		if ($itemTs === null) {
 			return false;
 		}
 
 		return $this->isAfterFrom(itemTs: $itemTs, from: $bounds->from)
 			&& $this->isBeforeTo(itemTs: $itemTs, to: $bounds->to);
 	}//end withinDateRange()
+
+	/**
+	 * The Unix timestamp of a date string, or null when it is empty or unreadable.
+	 *
+	 * @param string|null $date The item's date.
+	 *
+	 * @return int|null The timestamp, or null.
+	 */
+	private static function timestampOf(?string $date): ?int {
+		if ($date === null || $date === '') {
+			return null;
+		}
+
+		$timestamp = strtotime($date);
+		if ($timestamp === false) {
+			return null;
+		}
+
+		return $timestamp;
+	}//end timestampOf()
 
 	/**
 	 * Whether an item timestamp is at or after the (optional) lower bound.
@@ -866,23 +882,36 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 			return $saved;
 		}
 
-		if (is_object($saved) === true && method_exists($saved, 'getObject') === true) {
-			$value = $saved->getObject();
-			if (is_array($value) === true) {
-				if (isset($value['id']) === false && method_exists($saved, 'getUuid') === true) {
-					$value['id'] = $saved->getUuid();
-				}
-
-				return $value;
-			}
+		if (is_object($saved) === false) {
+			return [];
 		}
 
-		if (is_object($saved) === true) {
-			return (array)$saved;
-		}
-
-		return [];
+		return self::entityObject(saved: $saved) ?? (array)$saved;
 	}//end extractObjectArray()
+
+	/**
+	 * The object data of a saved entity, with its uuid as `id` when the data has none.
+	 *
+	 * @param object $saved The saved entity.
+	 *
+	 * @return array<string, mixed>|null The data, or null when the entity has no array object data.
+	 */
+	private static function entityObject(object $saved): ?array {
+		if (method_exists($saved, 'getObject') === false) {
+			return null;
+		}
+
+		$value = $saved->getObject();
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		if (isset($value['id']) === false && method_exists($saved, 'getUuid') === true) {
+			$value['id'] = $saved->getUuid();
+		}
+
+		return $value;
+	}//end entityObject()
 
 	/**
 	 * Parse an ISO 8601 duration string to seconds.
@@ -931,21 +960,30 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 		$minutes = intdiv(($seconds % 3600), 60);
 		$secs = ($seconds % 60);
 
-		$output = 'PT';
-		if ($hours > 0) {
-			$output .= $hours . 'H';
-		}
-
-		if ($minutes > 0) {
-			$output .= $minutes . 'M';
-		}
-
-		if ($secs > 0 || ($hours === 0 && $minutes === 0)) {
-			$output .= $secs . 'S';
+		$output = 'PT'.self::durationPart(amount: $hours, unit: 'H').self::durationPart(amount: $minutes, unit: 'M');
+		// Seconds are written when there are any, or when they are the only part.
+		if ($secs > 0 || $output === 'PT') {
+			$output .= $secs.'S';
 		}
 
 		return $output;
 	}//end secondsToIsoDuration()
+
+	/**
+	 * One part of an ISO 8601 duration, or nothing when the amount is zero.
+	 *
+	 * @param int    $amount The amount of the unit.
+	 * @param string $unit   The unit letter.
+	 *
+	 * @return string The part, for example `2H`, or an empty string.
+	 */
+	private static function durationPart(int $amount, string $unit): string {
+		if ($amount <= 0) {
+			return '';
+		}
+
+		return $amount.$unit;
+	}//end durationPart()
 
 	/**
 	 * Build an empty timeline result.

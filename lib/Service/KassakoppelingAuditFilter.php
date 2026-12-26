@@ -158,18 +158,28 @@ final class KassakoppelingAuditFilter {
 			return false;
 		}
 
-		$exported   = (string)($filters['exported'] ?? '');
-		$isExported = 'false';
-		if (($entry['exportedAt'] ?? null) !== null && $entry['exportedAt'] !== '') {
-			$isExported = 'true';
-		}
-
-		if ($exported !== '' && $exported !== $isExported) {
+		$exported = (string)($filters['exported'] ?? '');
+		if ($exported !== '' && $exported !== self::exportedFlag(entry: $entry)) {
 			return false;
 		}
 
 		return $this->matchesSearch(entry: $entry, search: (string)($filters['search'] ?? ''));
 	}//end matchesState()
+
+	/**
+	 * Whether an audit entry was exported, as the filter's `true` or `false`.
+	 *
+	 * @param array<string, mixed> $entry The audit entry.
+	 *
+	 * @return string `true` when it has an export moment, `false` otherwise.
+	 */
+	private static function exportedFlag(array $entry): string {
+		if (($entry['exportedAt'] ?? null) !== null && $entry['exportedAt'] !== '') {
+			return 'true';
+		}
+
+		return 'false';
+	}//end exportedFlag()
 
 	/**
 	 * Whether an entry's register, operator or transaction holds the search.

@@ -176,22 +176,43 @@ class ResidentViewController extends Controller {
 
 		$contribution = $this->portal->getContribution(subject: ['audience' => 'client']);
 		foreach (($contribution['collections'] ?? []) as $collection) {
-			if (($collection['schema'] ?? '') !== 'ticket'
-				|| ($collection['filter']['ticketType'] ?? null) !== ($ticket['ticketType'] ?? null)
-			) {
-				continue;
+			if (self::isTicketCollection(collection: $collection, ticket: $ticket) === true) {
+				return self::panelOf(collection: $collection, ticket: $ticket);
 			}
-
-			$fields = [];
-			foreach (($collection['fields'] ?? []) as $field) {
-				$fields[$field] = ($ticket[$field] ?? null);
-			}
-
-			return ['label' => (string)($collection['label'] ?? ''), 'fields' => $fields];
 		}
 
 		return null;
 	}//end portaliqPanel()
+
+	/**
+	 * Whether a portal collection lists tickets of this ticket's type.
+	 *
+	 * @param array<string, mixed> $collection The portal collection.
+	 * @param array<string, mixed> $ticket     The ticket.
+	 *
+	 * @return bool True when the collection shows this kind of ticket.
+	 */
+	private static function isTicketCollection(array $collection, array $ticket): bool {
+		return ($collection['schema'] ?? '') === 'ticket'
+			&& ($collection['filter']['ticketType'] ?? null) === ($ticket['ticketType'] ?? null);
+	}//end isTicketCollection()
+
+	/**
+	 * The panel the resident sees: the collection's label and the ticket's values for its fields.
+	 *
+	 * @param array<string, mixed> $collection The portal collection.
+	 * @param array<string, mixed> $ticket     The ticket.
+	 *
+	 * @return array{label: string, fields: array<string, mixed>} The panel.
+	 */
+	private static function panelOf(array $collection, array $ticket): array {
+		$fields = [];
+		foreach (($collection['fields'] ?? []) as $field) {
+			$fields[$field] = ($ticket[$field] ?? null);
+		}
+
+		return ['label' => (string)($collection['label'] ?? ''), 'fields' => $fields];
+	}//end panelOf()
 
 	/**
 	 * The ticket fields with a value that no portal shows.
@@ -204,19 +225,30 @@ class ResidentViewController extends Controller {
 	private function internalFields(array $ticket, array $shown): array {
 		$internal = [];
 		foreach ($ticket as $key => $value) {
-			if (in_array($key, self::IDENTIFIERS, true) === true || in_array($key, $shown, true) === true) {
-				continue;
+			if (self::isInternal(key: $key, value: $value, shown: $shown) === true) {
+				$internal[] = (string)$key;
 			}
-
-			if ($value === null || $value === '' || $value === []) {
-				continue;
-			}
-
-			$internal[] = (string)$key;
 		}
 
 		sort($internal);
 
 		return $internal;
 	}//end internalFields()
+
+	/**
+	 * Whether a ticket field is internal: not an identifier, not already shown, and filled.
+	 *
+	 * @param int|string    $key   The field name.
+	 * @param mixed         $value The field value.
+	 * @param array<string> $shown The fields already shown.
+	 *
+	 * @return bool True when the field is listed as internal.
+	 */
+	private static function isInternal(int|string $key, mixed $value, array $shown): bool {
+		if (in_array($key, self::IDENTIFIERS, true) === true || in_array($key, $shown, true) === true) {
+			return false;
+		}
+
+		return $value !== null && $value !== '' && $value !== [];
+	}//end isInternal()
 }//end class

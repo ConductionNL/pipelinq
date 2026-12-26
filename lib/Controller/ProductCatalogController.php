@@ -229,12 +229,8 @@ class ProductCatalogController extends Controller {
 	private function productToPrice(string $uid): array|JSONResponse {
 		$product = (array)$this->request->getParam('product', []);
 		$isPos   = $this->policy->isPosUser(userId: $uid);
-		if ($isPos === true && $product !== []) {
-			return $product;
-		}
-
 		$productId = $this->productIdOf(product: $product);
-		if ($productId === '' && $isPos === true) {
+		if (self::posPassesThrough(isPos: $isPos, product: $product, productId: $productId) === true) {
 			return $product;
 		}
 
@@ -252,6 +248,19 @@ class ProductCatalogController extends Controller {
 
 		return $stored;
 	}//end productToPrice()
+
+	/**
+	 * Whether a POS user's product is priced as sent: it has data, or it names no stored product.
+	 *
+	 * @param bool                 $isPos     Whether the user may price at the point of sale.
+	 * @param array<string, mixed> $product   The product sent with the request.
+	 * @param string               $productId The stored product it names, or ''.
+	 *
+	 * @return bool True when the sent product is used as it is.
+	 */
+	private static function posPassesThrough(bool $isPos, array $product, string $productId): bool {
+		return $isPos === true && ($product !== [] || $productId === '');
+	}//end posPassesThrough()
 
 	/**
 	 * The id of the product to price: the productId parameter, else the id

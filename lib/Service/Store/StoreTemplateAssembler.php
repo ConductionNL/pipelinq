@@ -159,22 +159,39 @@ class StoreTemplateAssembler implements StoreTemplateAssemblerInterface {
 			return [];
 		}
 
-		$rows = [];
 		$found = $this->objectService->findAll(
 			config: ['filters' => ['register' => $registerId, 'schema' => $schemaId], 'limit' => self::OFFER_LIMIT]
 		);
-		foreach ($found as $object) {
-			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-				$object = $object->jsonSerialize();
-			}
 
-			if (is_array($object) === true) {
-				$rows[] = $object;
+		$rows = [];
+		foreach ($found as $object) {
+			$row = self::rowOf(object: $object);
+			if ($row !== null) {
+				$rows[] = $row;
 			}
 		}
 
 		return $rows;
 	}//end objectsOf()
+
+	/**
+	 * One found object as an array: an entity is serialised, anything else that is not an array is dropped.
+	 *
+	 * @param mixed $object One result of the object service.
+	 *
+	 * @return array<string, mixed>|null The object as an array, or null when it is neither an array nor serialisable.
+	 */
+	private static function rowOf(mixed $object): ?array {
+		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
+			$object = $object->jsonSerialize();
+		}
+
+		if (is_array($object) === true) {
+			return $object;
+		}
+
+		return null;
+	}//end rowOf()
 
 	/**
 	 * One object of a schema by its id, or null.
