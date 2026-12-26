@@ -695,8 +695,6 @@ class PortalContributionProvider {
 	 * @return array<string, mixed> The collection.
 	 */
 	private function ownTicketCollection(array $kind): array {
-		$fields = ['title', $kind['category'], 'status', 'description', 'occurredAt', 'customerMessage'];
-
 		return [
 			'id' => $kind['id'],
 			'register' => self::REGISTER,
@@ -705,12 +703,23 @@ class PortalContributionProvider {
 			'scopeField' => 'portalSubject',
 			'label' => $kind['label'],
 			'listable' => true,
-			'fields' => $fields,
+			'fields' => self::ownTicketFields(category: $kind['category']),
 			'columns' => self::OWN_TICKET_COLUMNS,
-			'detail' => ['layout' => 'card', 'fields' => $fields],
+			'detail' => ['layout' => 'card', 'fields' => self::ownTicketFields(category: $kind['category'])],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
 		];
 	}//end ownTicketCollection()
+
+	/**
+	 * The fields of an own ticket, on its list and its card.
+	 *
+	 * @param string $category The kind's category field.
+	 *
+	 * @return array<int, string> The fields.
+	 */
+	private static function ownTicketFields(string $category): array {
+		return ['title', $category, 'status', 'description', 'occurredAt', 'customerMessage'];
+	}//end ownTicketFields()
 
 	/**
 	 * The resident's own intake forms for a request and a complaint.
