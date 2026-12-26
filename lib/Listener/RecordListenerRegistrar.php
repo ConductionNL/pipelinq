@@ -58,5 +58,7 @@ class RecordListenerRegistrar {
 		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: DealCreatedListener::class);
 		// Every new lead sits in a pipeline stage (pipeline-numbers-tell-the-truth).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: LeadStageCreatingListener::class);
+		// An outage report from the portal is a P1 (portal-outage-priority).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: OutagePriorityCreatingListener::class);
 	}//end register()
 }//end class
