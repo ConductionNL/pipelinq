@@ -35,6 +35,7 @@ The event SHALL offer a check-in list of its confirmed registrations, the ones n
 The event's Results tab SHALL count the confirmed registrations that checked in and those that did not, and list who checked in, with the time.
 
 #### Scenario: after the evening
+@e2e exclude covered by tests/vitest/campaignEvents.spec.js ("counts who came and who did not on the Results tab", vitest over the event page config): the Came tile counts this event's confirmed registrations whose checkedInAt is set and the Did not come tile those whose checkedInAt is empty, each counted from the registrations; swapping the two conditions fails it. The library's count rendering stays a browser concern.
 - GIVEN 64 confirmed registrations, 51 of them checked in
 - WHEN the organiser opens Results
 - THEN it reads 51 came and 13 did not come
