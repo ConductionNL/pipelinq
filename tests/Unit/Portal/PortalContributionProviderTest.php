@@ -435,7 +435,7 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testCustomerHasNoActionsAfterDsarMovedToOr()
 
 	/**
-	 * The service-levels provider hands the caller's client id to the service, and answers nothing without one.
+	 * The organisation record declares the service-levels block, whose provider hands the organisation id to the service.
 	 *
 	 * @return void
 	 *
@@ -448,6 +448,13 @@ final class PortalContributionProviderTest extends TestCase {
 
 		$this->assertSame([['kind' => 'firstResponse']], $provider->clientServiceLevels(clientId: 'client-7'));
 		$this->assertSame([], (new PortalContributionProvider())->clientServiceLevels(clientId: 'client-7'));
+
+		// Declared on the organisation's own record, whose id is the caller's clientId.
+		$organisation = $this->indexById($provider->getContribution(self::CLIENT_SUBJECT)['collections'])['clientOrganisation'];
+		$this->assertSame('id', $organisation['scopeField']);
+		$this->assertSame('clientId', $organisation['scopeClaim']);
+		$this->assertSame('clientServiceLevels', $organisation['serviceLevels']['provider']);
+		$this->assertTrue(method_exists($provider, $organisation['serviceLevels']['provider']));
 	}//end testClientServiceLevelsDelegatesToTheService()
 
 	/**

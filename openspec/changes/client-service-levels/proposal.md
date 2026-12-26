@@ -10,7 +10,7 @@ The rest of what portaliq#5104's task 0 asked of pipelinq is already on main: pr
 
 ## What changes
 
-- A new client collection `clientServiceLevels`, scoped on the `clientId` claim like `clientRequests`, holding one row for the current month: per target kind (first response, resolution) the agreed duration, the average measured over the organisation's request tickets answered or resolved this month, the number of tickets measured, and the margin to the target.
+- A `serviceLevels` block on the `clientOrganisation` collection, backed by the provider method `clientServiceLevels`. The organisation record is scoped `id` = `clientId`, so portaliq calls the provider with an id it has already proven to be the caller's, the same convention as `messages`, `timeline` and `documents`. A collection of its own would need a register schema, which a computed figure has not. The block holds one row per target kind for the current month: per target kind (first response, resolution) the agreed duration, the average measured over the organisation's request tickets answered or resolved this month, the number of tickets measured, and the margin to the target.
 - The figures are computed server-side from the organisation's own tickets only; no other organisation's tickets are read or counted.
 - A month without measured tickets yields the targets with no average, so the portal can say there is nothing to measure yet.
 

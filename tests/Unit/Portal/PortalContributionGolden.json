@@ -324,7 +324,11 @@
                     "website",
                     "customerNumber",
                     "portalTeam"
-                ]
+                ],
+                "serviceLevels": {
+                    "label": "De maand tegen de afspraken",
+                    "provider": "clientServiceLevels"
+                }
             },
             {
                 "id": "clientContactmoments",

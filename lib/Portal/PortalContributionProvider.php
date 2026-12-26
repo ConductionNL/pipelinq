@@ -968,11 +968,12 @@ class PortalContributionProvider {
 	}//end contractDocuments()
 
 	/**
-	 * This month's service levels of the caller's organisation, for the
-	 * `clientServiceLevels` collection: per target kind the target, the
-	 * average, the tickets measured and the margin, over its own tickets only.
+	 * This month's service levels of one organisation, for the
+	 * `clientOrganisation` serviceLevels block: per target kind the target,
+	 * the average, the tickets measured and the margin, over its own tickets
+	 * only.
 	 *
-	 * @param string $clientId The caller's `clientId` claim.
+	 * @param string $clientId The organisation id, already proven to be the caller's (the record's id is its `clientId`).
 	 *
 	 * @return array<int, array<string, mixed>> The rows, one per target kind.
 	 *
