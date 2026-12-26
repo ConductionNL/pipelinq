@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\Letter\FilinqLetterAdapter;
 use OCA\Pipelinq\Service\Quote\QuoteRefusedException;
 use OCA\Pipelinq\Service\Quote\QuoteSender;
 use OCA\Pipelinq\Service\Quote\QuoteSigningRequester;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -156,7 +157,7 @@ class QuoteControllerTest extends TestCase {
 			sender: $this->sender,
 			letters: $this->letters,
 			userSession: $session,
-			reader: new CallerObjectReader(container: $container, appConfig: $config, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			reader: new CallerObjectReader(container: $container, appConfig: $config, logger: $this->createMock(originalClassName: LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $config)),
 			accessPolicy: new ObjectOwnerAccessPolicy(groupManager: $groups, appConfig: $config),
 			signing: $this->signing
 		);
