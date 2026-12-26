@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -106,7 +107,7 @@ class ListObjectStoreTest extends TestCase {
 			}
 		);
 
-		return new ListObjectStore($container, $appConfig, $this->logger);
+		return new ListObjectStore($container, $appConfig, $this->logger, new RegisterResolverService(appConfig: $appConfig));
 	}//end store()
 
 	/**
