@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\CallerObjectReader;
 use OCA\Pipelinq\Service\Letter\FilinqLetterAdapter;
 use OCA\Pipelinq\Service\Letter\LetterLog;
 use OCA\Pipelinq\Service\Letter\LoggedLetter;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCP\IAppConfig;
@@ -177,7 +178,7 @@ class LetterControllerTest extends TestCase
             $this->letters,
             new LetterLog($this->tickets, $logger),
             $session,
-            new CallerObjectReader($container, $config, $logger),
+            new CallerObjectReader($container, $config, $logger, new RegisterResolverService($config)),
             new ObjectOwnerAccessPolicy($groups, $config)
         );
 

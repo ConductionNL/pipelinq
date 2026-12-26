@@ -25,6 +25,7 @@ use OCA\Pipelinq\Service\FiscalPeriodService;
 use OCA\Pipelinq\Service\ForecastRollupService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\QuotaService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SnapshotGenerationService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -74,6 +75,7 @@ class SnapshotGenerationServiceTest extends TestCase {
 			notifier: $this->createMock(NotificationService::class),
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $this->createMock(ObjectServiceInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end setUp()
 
@@ -179,6 +181,7 @@ class SnapshotGenerationServiceTest extends TestCase {
 			notifier: $this->createMock(originalClassName: NotificationService::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		$snapshots = $service->buildSnapshots(

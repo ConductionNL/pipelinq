@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SatisfactionAggregationService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -61,7 +62,7 @@ class SatisfactionAggregationCharacterisationTest extends TestCase {
 			}
 		);
 
-		return new SatisfactionAggregationService($config, $objects, $this->createMock(LoggerInterface::class));
+		return new SatisfactionAggregationService($config, $objects, $this->createMock(LoggerInterface::class), new RegisterResolverService($config));
 	}
 
 	/**
@@ -227,7 +228,7 @@ class SatisfactionAggregationCharacterisationTest extends TestCase {
 				return [];
 			}
 		);
-		(new SatisfactionAggregationService($config, $objects, $this->createMock(LoggerInterface::class)))->forClient(clientId: ' c-1 ');
+		(new SatisfactionAggregationService($config, $objects, $this->createMock(LoggerInterface::class), new RegisterResolverService($config)))->forClient(clientId: ' c-1 ');
 
 		$this->assertSame(
 			['filters' => ['register' => 'id-register', 'schema' => 'id-surveyResponse_schema', 'clientRef' => 'c-1'], 'limit' => 500],
