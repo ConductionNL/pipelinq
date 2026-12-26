@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\Service\ServiceAccountUnavailableException;
 use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\App\IAppManager;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -56,6 +57,9 @@ use Throwable;
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
  */
 class CallMirror implements CallMirrorInterface {
+
+	use ResolvesRegister;
+
 	/**
 	 * What can happen to a call.
 	 */
@@ -304,7 +308,7 @@ class CallMirror implements CallMirrorInterface {
 	 * @return array{0: string, 1: string} Register and schema; the schema is '' when either is not configured.
 	 */
 	private function location(): array {
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(Application::APP_ID, 'mirroredCall_schema', '');
 		if ($register === '' || $schema === '') {
 			return ['', ''];
