@@ -146,7 +146,7 @@ The node SHALL refuse, rather than continue, when an identity cannot be provisio
 
 Each published website form SHALL name its destination: a `ticket`, a `lead`, a `contact` or another pipelinq object (decision 181). There SHALL be no fixed default. A form is a `webForm` object in the pipelinq register: a `key` the website sends, a `status`, a `destination` (register and schema) with a `mapping` of fields onto that schema's properties, or several `writes` that are created all or none. The website endpoint SHALL submit into that destination through OpenRegister's submit service, and SHALL answer with its reference and `receivedAt`. The honeypot, rate limit, `source` allowlist and empty-message checks SHALL run before the submit. A form without a destination SHALL NOT be published. The write SHALL run as pipelinq's disabled system account, so a destination that grants create only to signed-in users is not opened to anonymous creates; the form's mapping is the list of what a visitor may set.
 
-The three forms conduction-website ships (`website-support`, `website-partner`, `website-contact`) SHALL be seeded as published forms into `ticket`, with `ticketType: request`, `channel: website`, `status: new` and the form's key as `source`. An admin MAY point each one at another destination; a re-import does not overwrite that choice.
+The three forms conduction-website ships SHALL be seeded as published forms with the form's key as `source`: `website-support` into `ticket`, with `ticketType: request`, `channel: website` and `status: new`, and `website-contact` and `website-partner` into `lead` (see the requirement on the contact and partner forms below). An admin MAY point each one at another destination; a re-import does not overwrite that choice.
 
 #### Scenario: The support form creates a ticket
 @e2e exclude covered by WebFormIntakeServiceTest::testSupportFormCreatesATicket (phpunit): the website-support submit writes only a ticket (channel website, no enquiry) and answers its reference TICKET-1.
@@ -204,3 +204,30 @@ The three forms conduction-website ships (`website-support`, `website-partner`, 
 - **THEN** no object is written or deleted, and the report says where each open enquiry would go
 
 @e2e exclude an occ command with no screen. Asserted by PHPUnit (HeldObjectDrainTest, EnquiryDrainCommandTest); the drain on a real instance is owed in the live pass (decision 139)
+
+### Requirement: The contact and partner website forms create a lead with its contact and client
+
+The shipped `website-contact` and `website-partner` forms SHALL name `lead` as their destination and map the visitor onto the lead's submitter properties (`submitterName`, `submitterEmail`, `submitterPhone`, `submitterOrganisation`), so the lead listener matches or creates the contact by email address and the client by organisation name. The default lead pipeline SHALL be fixed on the lead when the form fixes none. The shipped `website-support` form SHALL keep creating a ticket.
+
+#### Scenario: A contact form creates a lead with its contact
+- **WHEN** a visitor submits `website-contact` with a name, an email address, an organisation and a message
+- **THEN** a lead is created with status `open`, source `website-contact`, the message as description and the default lead pipeline
+- **AND** the lead names the contact with that email address (matched, or created when none matches) and the client with that organisation name
+
+#### Scenario: A support form still creates a ticket
+@e2e exclude covered by tests/Unit/Service/WebForm/WebFormIntakeServiceTest.php::testSupportFormCreatesATicket (phpunit, run green locally)
+- **WHEN** a visitor submits `website-support`
+- **THEN** a ticket is created with the reporter fields, as before
+
+#### Scenario: A repeated submit is the same submit
+- **WHEN** a submit is sent twice with the same Idempotency-Key
+- **THEN** one lead exists and the second answer is the first one's
+
+### Requirement: Only untouched shipped forms move from a ticket to a lead
+
+The repair step SHALL change a published `website-contact` or `website-partner` form to the lead destination only while its destination, mapping, fixed values, fallbacks and required-one-of list still equal the ticket form that shipped. A form that differs in any of them SHALL be left as it is, and a second run SHALL change nothing.
+
+#### Scenario: A customised form is left alone
+@e2e exclude covered by tests/Unit/Service/WebForm/WebFormLeadFormsTest.php::testACustomisedFormIsLeftAlone (phpunit, data set 'another fixed value' among others; run green locally)
+- **WHEN** an administrator added a fixed value to `website-contact` before the upgrade
+- **THEN** the repair step does not change that form
