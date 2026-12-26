@@ -435,6 +435,29 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testCustomerHasNoActionsAfterDsarMovedToOr()
 
 	/**
+	 * The organisation record declares the service-levels block, whose provider hands the organisation id to the service.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-service-levels/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
+	 */
+	public function testClientServiceLevelsDelegatesToTheService(): void {
+		$service = $this->createMock(originalClassName: \OCA\Pipelinq\Service\Portal\ClientServiceLevels::class);
+		$service->expects($this->once())->method('forClient')->with('client-7')->willReturn([['kind' => 'firstResponse']]);
+		$provider = new PortalContributionProvider(serviceLevels: $service);
+
+		$this->assertSame([['kind' => 'firstResponse']], $provider->clientServiceLevels(clientId: 'client-7'));
+		$this->assertSame([], (new PortalContributionProvider())->clientServiceLevels(clientId: 'client-7'));
+
+		// Declared on the organisation's own record, whose id is the caller's clientId.
+		$organisation = $this->indexById($provider->getContribution(self::CLIENT_SUBJECT)['collections'])['clientOrganisation'];
+		$this->assertSame('id', $organisation['scopeField']);
+		$this->assertSame('clientId', $organisation['scopeClaim']);
+		$this->assertSame('clientServiceLevels', $organisation['serviceLevels']['provider']);
+		$this->assertTrue(method_exists($provider, $organisation['serviceLevels']['provider']));
+	}//end testClientServiceLevelsDelegatesToTheService()
+
+	/**
 	 * Scenario: Unknown audience yields null (fail-closed).
 	 *
 	 * @return void

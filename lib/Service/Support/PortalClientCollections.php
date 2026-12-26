@@ -351,6 +351,12 @@ trait PortalClientCollections {
 			// number the supplier knows them by (board conduction/PtTeam
 			// 'Organisatie' card, Domein and Klantnummer).
 			'fields' => ['name', 'address', 'email', 'website', 'customerNumber', 'portalTeam'],
+			// This month against the agreed service levels (board conduction/
+			// PtTickets, "De maand tegen de afspraken"): computed server-side
+			// over the organisation's own request tickets. The record is the
+			// organisation itself (scoped id = clientId), so portaliq hands the
+			// provider an id it has already proven to be the caller's.
+			'serviceLevels' => ['label' => 'De maand tegen de afspraken', 'provider' => 'clientServiceLevels'],
 		];
 	}//end clientOrganisationCollection()
 
