@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for the SilentSystemBackfill trait.
+ * Behavioural tests for the SilentSystemBackfill trait.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service\Support
@@ -10,7 +10,10 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git_id>
  *
  * @link https://pipelinq.nl
  */
@@ -19,102 +22,93 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\ObjectEventSilence;
 use OCA\Pipelinq\Service\Support\SilentSystemBackfill;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The trait runs a backfill as the system only when the silent path exists, and says why it did
- * not run otherwise.
+ * A backfill runs as the system only when a silent path exists, and says why it did not.
  *
- * @spec exclude shared plumbing of the backfill steps, no spec surface of its own.
+ * @covers \OCA\Pipelinq\Service\Support\SilentSystemBackfill
  */
-final class SilentSystemBackfillTest extends TestCase {
+class SilentSystemBackfillTest extends TestCase {
 
 	/**
-	 * A host class using the trait.
+	 * Run a backfill over a silence that is or is not supported and a system run that gives a result.
 	 *
-	 * @param bool  $supported Whether the silent path is supported.
-	 * @param mixed $result    What runAsSystem answers, or null to run the work itself.
+	 * @param bool  $supported Whether a silent path exists.
+	 * @param mixed $result    What the system run gives.
+	 * @param int   $asked     How many times the system run is expected to be asked.
 	 *
-	 * @return object The host, with `run()` and the recorded `$objectService->runs`.
+	 * @return array<string, mixed>
 	 */
-	private function host(bool $supported, mixed $result=null): object {
-		$silence = new class($supported) {
-			public function __construct(private bool $supported) {
-			}
+	private function backfill(bool $supported, mixed $result, int $asked): array {
+		$silence = $this->createMock(originalClassName: ObjectEventSilence::class);
+		$silence->method('isSupported')->willReturn($supported);
+		$service = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$service->expects($this->exactly(count: $asked))->method('runAsSystem')->willReturn($result);
 
-			public function isSupported(): bool {
-				return $this->supported;
-			}
-		};
-
-		$objectService = new class($result) {
-			public int $runs = 0;
-
-			public function __construct(private mixed $result) {
-			}
-
-			public function runAsSystem(callable $work): mixed {
-				$this->runs++;
-				return ($this->result ?? $work());
-			}
-		};
-
-		return new class($silence, $objectService) {
+		$host = new class($silence, $service) {
 			use SilentSystemBackfill;
 
-			public function __construct(public object $silence, public object $objectService) {
+			/**
+			 * A host over the given collaborators.
+			 *
+			 * @param ObjectEventSilence     $silence       Whether a write reaches no listener.
+			 * @param ObjectServiceInterface $objectService The object service.
+			 */
+			public function __construct(
+				private readonly ObjectEventSilence $silence,
+				private readonly ObjectServiceInterface $objectService,
+			) {
 			}
 
-			public function run(array $counts, callable $work): array {
-				return $this->runSilentlyAsSystem($counts, $work);
+			/**
+			 * Run the backfill.
+			 *
+			 * @param array<string, mixed> $counts The counts so far.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function run(array $counts): array {
+				return $this->runSilentlyAsSystem(counts: $counts, work: static fn (): array => []);
 			}
 		};
-	}//end host()
+
+		return $host->run(counts: ['seen' => 2]);
+	}//end backfill()
 
 	/**
-	 * With the silent path the work runs as the system and its counts are the answer.
+	 * Without a silent path nothing runs as the system and the status says so.
 	 *
 	 * @return void
 	 */
-	public function testRunsTheWorkAsTheSystem(): void {
-		$host = $this->host(supported: true);
+	public function testWithoutASilentPathNothingRuns(): void {
+		$out = $this->backfill(supported: false, result: ['seen' => 9], asked: 0);
 
-		$answer = $host->run(['updated' => 0], static fn (): array => ['updated' => 4, 'status' => 'done']);
-
-		$this->assertSame(['updated' => 4, 'status' => 'done'], $answer);
-		$this->assertSame(1, $host->objectService->runs);
-	}//end testRunsTheWorkAsTheSystem()
+		$this->assertSame(expected: ['seen' => 2, 'status' => 'no-silent-path'], actual: $out);
+	}//end testWithoutASilentPathNothingRuns()
 
 	/**
-	 * Without the silent path nothing runs and the counts say so.
+	 * A system run that gives no counts leaves the status scope-inactive.
 	 *
 	 * @return void
 	 */
-	public function testWithoutTheSilentPathNothingRuns(): void {
-		$host = $this->host(supported: false);
-		$ran  = false;
+	public function testASystemRunWithoutCountsIsScopeInactive(): void {
+		$out = $this->backfill(supported: true, result: null, asked: 1);
 
-		$answer = $host->run(['updated' => 0], static function () use (&$ran): array {
-			$ran = true;
-			return [];
-		});
-
-		$this->assertSame(['updated' => 0, 'status' => 'no-silent-path'], $answer);
-		$this->assertFalse($ran);
-		$this->assertSame(0, $host->objectService->runs);
-	}//end testWithoutTheSilentPathNothingRuns()
+		$this->assertSame(expected: ['seen' => 2, 'status' => 'scope-inactive'], actual: $out);
+	}//end testASystemRunWithoutCountsIsScopeInactive()
 
 	/**
-	 * When the system scope does not run the work (no array back), the counts say the scope was inactive.
+	 * A system run that gives counts hands them back as they are.
 	 *
 	 * @return void
 	 */
-	public function testInactiveScopeIsReported(): void {
-		$host = $this->host(supported: true, result: false);
+	public function testASystemRunGivesItsCounts(): void {
+		$out = $this->backfill(supported: true, result: ['seen' => 5, 'fixed' => 3], asked: 1);
 
-		$answer = $host->run(['updated' => 0], static fn (): array => ['updated' => 4]);
-
-		$this->assertSame(['updated' => 0, 'status' => 'scope-inactive'], $answer);
-	}//end testInactiveScopeIsReported()
+		$this->assertSame(expected: ['seen' => 5, 'fixed' => 3], actual: $out);
+	}//end testASystemRunGivesItsCounts()
 }//end class
