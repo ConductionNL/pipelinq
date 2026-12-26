@@ -394,6 +394,7 @@ class AnalyticsControllerTest extends TestCase {
 					logger: $this->logger,
 					objectService: $store,
 					mcp: new McpAnswer(new NullLogger()),
+					registerResolver: new RegisterResolverService(appConfig: $appConfig),
 				),
 				objectService: $store,
 				registerResolver: new RegisterResolverService(appConfig: $appConfig),

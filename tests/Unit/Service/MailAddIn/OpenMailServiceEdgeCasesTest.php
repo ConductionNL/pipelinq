@@ -115,7 +115,7 @@ class OpenMailServiceEdgeCasesTest extends TestCase {
 		return new OpenMailService(
 			matcher: $this->matcher,
 			reader: new CallerObjectReader($container, $appConfig, new NullLogger(), new RegisterResolverService($appConfig)),
-			tickets: new TicketService($appConfig, new NullLogger(), $objects, new McpAnswer(new NullLogger())),
+			tickets: new TicketService($appConfig, new NullLogger(), $objects, new McpAnswer(new NullLogger()), new RegisterResolverService($appConfig)),
 			contactSync: $this->contactSync,
 		);
 	}

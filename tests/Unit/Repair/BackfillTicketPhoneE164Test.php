@@ -23,6 +23,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Repair\BackfillTicketPhoneE164;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketPhoneNumber;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
@@ -44,6 +45,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Pipelinq\Service\TicketService
  * @uses   \OCA\Pipelinq\Mcp\McpAnswer
  * @uses   \OCA\Pipelinq\Util\IsoDateTimes
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.3
  */
@@ -118,7 +120,7 @@ class BackfillTicketPhoneE164Test extends TestCase {
 		);
 
 		$logger  = $this->createMock(LoggerInterface::class);
-		$tickets = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger));
+		$tickets = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn($admin === null ? [] : [$admin]);

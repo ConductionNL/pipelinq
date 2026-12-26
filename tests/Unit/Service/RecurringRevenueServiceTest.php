@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\RecurringRevenueService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -52,6 +53,7 @@ class RecurringRevenueServiceTest extends TestCase {
 		$this->service = new RecurringRevenueService($this->createMock(IAppConfig::class),
 			$this->createMock(ContainerInterface::class),
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService($this->createMock(IAppConfig::class)),
 		);
 	}//end setUp()
 
@@ -171,7 +173,7 @@ class RecurringRevenueServiceTest extends TestCase {
 			}
 		);
 
-		return new RecurringRevenueService($appConfig, $container, ($logger ?? $this->createMock(LoggerInterface::class)));
+		return new RecurringRevenueService($appConfig, $container, ($logger ?? $this->createMock(LoggerInterface::class)), new RegisterResolverService($appConfig));
 	}//end loading()
 
 	/**
