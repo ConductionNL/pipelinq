@@ -175,12 +175,12 @@ class ContactCaptureController extends Controller {
 	private function photoBytes(array $file): string|JSONResponse {
 		$error = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
 		$size  = (int) ($file['size'] ?? 0);
-		if (in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) === true || $size > ContactPhotoReaderInterface::MAX_BYTES) {
+		if (self::isOversized(error: $error, size: $size) === true) {
 			return $this->photoTooLarge();
 		}
 
-		$path = (string) ($file['tmp_name'] ?? '');
-		if ($error !== UPLOAD_ERR_OK || $path === '' || is_readable($path) === false) {
+		$path = self::uploadedPath(file: $file, error: $error);
+		if ($path === '') {
 			return new JSONResponse(['error' => 'The photo could not be uploaded.'], Http::STATUS_BAD_REQUEST);
 		}
 
@@ -196,6 +196,36 @@ class ContactCaptureController extends Controller {
 
 		return $bytes;
 	}//end photoBytes()
+
+	/**
+	 * Whether the upload was refused for its size, or is larger than a photo may be.
+	 *
+	 * @param int $error The upload error code.
+	 * @param int $size  The uploaded size in bytes.
+	 *
+	 * @return bool True when the photo is too large.
+	 */
+	private static function isOversized(int $error, int $size): bool {
+		return in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) === true
+			|| $size > ContactPhotoReaderInterface::MAX_BYTES;
+	}//end isOversized()
+
+	/**
+	 * The readable temporary path of a successful upload, or an empty string.
+	 *
+	 * @param array<string, mixed> $file  The uploaded file entry.
+	 * @param int                  $error The upload error code.
+	 *
+	 * @return string The path, or '' when the upload failed or the file cannot be read.
+	 */
+	private static function uploadedPath(array $file, int $error): string {
+		$path = (string) ($file['tmp_name'] ?? '');
+		if ($error !== UPLOAD_ERR_OK || $path === '' || is_readable($path) === false) {
+			return '';
+		}
+
+		return $path;
+	}//end uploadedPath()
 
 	/**
 	 * The refusal for a photo over the size limit.

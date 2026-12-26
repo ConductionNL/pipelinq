@@ -118,24 +118,49 @@ class TicketAgreementListener extends TicketSaveListener {
 		}
 
 		$progress = (int)round((float)($target['consumedPercentage'] ?? 0));
-		$state    = (string)($target['status'] ?? '');
-		if (in_array($state, self::STATES, true) === false) {
-			$state = 'on-track';
-		}
 
 		$summary = [
 			'kind' => (string)($target['kind'] ?? ''),
 			'duration' => (string)($target['duration'] ?? ''),
 			'progress' => max(0, min(100, $progress)),
 			'paused' => (($slaStatus['pausedAt'] ?? null) !== null && (string)$slaStatus['pausedAt'] !== ''),
-			'state' => $state,
+			'state' => self::stateOf(target: $target),
 		];
+
+		return self::withDue(summary: $summary, deadline: $deadline);
+	}//end summaryOf()
+
+	/**
+	 * The target's state, or `on-track` when it names none the summary knows.
+	 *
+	 * @param array<string, mixed> $target The answer target.
+	 *
+	 * @return string One of the known states.
+	 */
+	private static function stateOf(array $target): string {
+		$state = (string)($target['status'] ?? '');
+		if (in_array($state, self::STATES, true) === false) {
+			return 'on-track';
+		}
+
+		return $state;
+	}//end stateOf()
+
+	/**
+	 * The summary with the ticket's deadline as `dueAt`, when it has one.
+	 *
+	 * @param array<string, mixed> $summary  The summary so far.
+	 * @param mixed                $deadline The ticket's deadline.
+	 *
+	 * @return array<string, mixed> The summary.
+	 */
+	private static function withDue(array $summary, mixed $deadline): array {
 		if (is_string($deadline) === true && trim($deadline) !== '') {
 			$summary['dueAt'] = trim($deadline);
 		}
 
 		return $summary;
-	}//end summaryOf()
+	}//end withDue()
 
 	/**
 	 * The target that answers the customer, in SlaTerm's order, or null.
