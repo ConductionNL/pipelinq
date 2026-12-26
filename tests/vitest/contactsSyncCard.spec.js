@@ -37,6 +37,8 @@ vi.mock('@nextcloud/vue', () => ({
 	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<span />' },
 }))
+const dialogs = vi.hoisted(() => ({ showSuccess: vi.fn() }))
+vi.mock('@nextcloud/dialogs', () => dialogs)
 const api = vi.hoisted(() => ({
 	cardStatus: vi.fn(),
 	writeBack: vi.fn(async () => 'u-1'),
@@ -94,9 +96,35 @@ describe('the Nextcloud Contacten card', () => {
 		await wrapper.find('[data-testid="contacts-sync-update"]').trigger('click')
 		await flushPromises()
 		expect(api.writeBack).toHaveBeenCalledWith('contact', 'c-1')
+		expect(dialogs.showSuccess).toHaveBeenCalledWith(
+			'The card in Contacts is up to date.',
+		)
 		expect(wrapper.find('[data-testid="contacts-sync-line"]').text()).toBe(
 			'Card in the address book Pipelinq CRM.',
 		)
+	})
+
+	it('shows the new card once a record without one is written to Contacts', async () => {
+		api.cardStatus.mockClear()
+		api.writeBack.mockResolvedValueOnce('u-9')
+		api.cardStatus.mockResolvedValueOnce({
+			linked: true,
+			addressBook: 'Pipelinq CRM',
+			updatedAt: null,
+		})
+		const wrapper = mountCard({
+			entityId: 'c-2',
+			entityType: 'client',
+			contactsUid: '',
+		})
+		await flushPromises()
+		expect(wrapper.find('.pill').text()).toBe('Not in Contacts')
+
+		await wrapper.find('[data-testid="contacts-sync-update"]').trigger('click')
+		await flushPromises()
+		expect(api.writeBack).toHaveBeenCalledWith('client', 'c-2')
+		expect(api.cardStatus).toHaveBeenCalledWith('u-9')
+		expect(wrapper.find('.pill').text()).toBe('Synced with Contacts')
 	})
 
 	it('reads Not in Contacts when the status read fails, without throwing', async () => {

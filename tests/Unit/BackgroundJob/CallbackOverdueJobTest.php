@@ -85,6 +85,8 @@ class CallbackOverdueJobTest extends TestCase {
 			$this->appConfig,
 			$this->notificationService,
 			$this->logger,
+			$this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class),
+			$this->createMock(\OCP\IGroupManager::class),
 			new RegisterResolverService($this->appConfig),
 		);
 	}//end buildJob()
