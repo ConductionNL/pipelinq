@@ -52,7 +52,7 @@ class ConfiguredRegisterIdTest extends TestCase {
 			static fn (string $app, string $key, string $default): string => ($values[$key] ?? $default)
 		);
 
-		return new class($appConfig, $logger, new RegisterResolverService($appConfig)) {
+		return new class($appConfig, $logger, new RegisterResolverService(appConfig: $appConfig)) {
 			use ConfiguredRegisterId;
 			use LoggedRegisterSchemaIds;
 

@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Service\Sla\SlaSweepRun
  * @uses   \OCA\Pipelinq\Service\Sla\SlaSweepSource
  * @uses   \OCA\Pipelinq\Service\Sla\SlaSweepSurface
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class InitSlaStatusGoldenTest extends TestCase {
 	use ComparesGolden;

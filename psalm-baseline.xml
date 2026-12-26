@@ -2510,9 +2510,6 @@
       <code><![CDATA[public function updateTenderType(string $id, array $data): array {]]></code>
       <code><![CDATA[public function validateTenderSum(string $transactionId): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedReturnValue>
-      <code><![CDATA[array<string, mixed>]]></code>
-    </UnusedReturnValue>
   </file>
   <file src="lib/Service/PosTransactionService.php">
     <InvalidOperand>

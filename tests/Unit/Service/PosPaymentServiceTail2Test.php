@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
  * @uses   \OCA\Pipelinq\Util\NullablePayloadToArray
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PosPaymentServiceTail2Test extends TestCase {
 

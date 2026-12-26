@@ -19,6 +19,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Worklist;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Worklist\WorkClientNames;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class WorkClientNamesTest extends TestCase {
 
@@ -59,7 +61,7 @@ class WorkClientNamesTest extends TestCase {
 				return $entity;
 			}
 		);
-		$names = new WorkClientNames(objectService: $objects, appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$names = new WorkClientNames(objectService: $objects, appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		$items = $names->named(
 			[

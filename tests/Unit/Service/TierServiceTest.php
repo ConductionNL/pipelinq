@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TierService;
 use PHPUnit\Framework\TestCase;
 
@@ -78,6 +79,7 @@ class TierServiceTest extends TestCase {
 			eventDispatcher: $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class),
 			logger: $this->createMock(\Psr\Log\LoggerInterface::class),
 			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end configuredService()
 
@@ -139,6 +141,7 @@ class TierServiceTest extends TestCase {
 			eventDispatcher: $eventDispatcher,
 			logger: $logger,
 			objectService: $this->createMock(ObjectServiceInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end makeServiceStub()
 }//end class

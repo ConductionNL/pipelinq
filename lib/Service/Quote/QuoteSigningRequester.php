@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Service\Quote;
 
 use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCP\AppFramework\Http;
 use OCP\EventDispatcher\Event;
@@ -112,6 +113,7 @@ class QuoteSigningRequester {
 	 * @param IAppConfig           $appConfig  Holds the signature level, the portal page and the register.
 	 * @param IL10N                $l10n       Translations for refusals.
 	 * @param LoggerInterface      $logger     Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly QuoteSender $sender,
@@ -121,6 +123,7 @@ class QuoteSigningRequester {
 		private readonly IAppConfig $appConfig,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -379,7 +382,7 @@ class QuoteSigningRequester {
 			class: self::PROVENANCE,
 			args: [
 				'sourceApp' => AppIdentity::APP_ID,
-				'subjectRegister' => $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
+				'subjectRegister' => $this->registerResolver->resolve(),
 				'subjectSchema' => self::SUBJECT_SCHEMA,
 				'subjectId' => $quoteId,
 				'externalReference' => $quoteId,

@@ -29,6 +29,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BrpCacheServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BrpMutationWebhookListenerInterface;
 use OCA\Pipelinq\Kernel\Contracts\BsnAuditServiceInterface;
@@ -106,6 +107,7 @@ class BrpController extends Controller {
 	 * @param BrpMutationWebhookListenerInterface $webhookListener Webhook listener.
 	 * @param LoggerInterface $logger Logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Standard NC constructor injection; each
 	 *   parameter is a distinct collaborator wired by the DI container.
@@ -122,9 +124,9 @@ class BrpController extends Controller {
 		private HaalCentraalClientInterface $haalCentraal,
 		private BsnAuditServiceInterface $audit,
 		private OptOutServiceInterface $optOut,
-		private BrpMutationWebhookListenerInterface $webhookListener,
-		private LoggerInterface $logger,
+		private BrpMutationWebhookListenerInterface $webhookListener, private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
