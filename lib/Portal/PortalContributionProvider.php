@@ -43,6 +43,7 @@ namespace OCA\Pipelinq\Portal;
 
 use OCA\Pipelinq\Kernel\Contracts\PortalContributionInterface;
 use OCA\Pipelinq\Kernel\Contracts\QuestionDetailServiceInterface;
+use OCA\Pipelinq\Service\Portal\ClientServiceLevels;
 use OCA\Pipelinq\Service\Portal\ContractDocuments;
 use OCA\Pipelinq\Service\Portal\RequestConversation;
 
@@ -196,6 +197,7 @@ class PortalContributionProvider {
 	 * @param QuestionDetailServiceInterface|null $questionDetail Reads one question's timeline and items.
 	 * @param RequestConversation|null            $conversation   Reads the messages on one organisation ticket.
 	 * @param ContractDocuments|null              $contracts      Lists the released papers on one contract.
+	 * @param ClientServiceLevels|null            $serviceLevels  Measures the organisation's month against its targets.
 	 *
 	 * @spec openspec/specs/dossier-questions/spec.md#requirement-a-resident-reads-their-question-the-dossier-it-was-about-and-the-answers-req-qdp-001
 	 */
@@ -203,6 +205,7 @@ class PortalContributionProvider {
 		private readonly ?QuestionDetailServiceInterface $questionDetail = null,
 		private readonly ?RequestConversation $conversation = null,
 		private readonly ?ContractDocuments $contracts = null,
+		private readonly ?ClientServiceLevels $serviceLevels = null,
 	) {
 	}//end __construct()
 
@@ -963,6 +966,21 @@ class PortalContributionProvider {
 	public function contractDocuments(string $contractId): array {
 		return $this->contracts?->forContract(contractId: $contractId) ?? [];
 	}//end contractDocuments()
+
+	/**
+	 * This month's service levels of the caller's organisation, for the
+	 * `clientServiceLevels` collection: per target kind the target, the
+	 * average, the tickets measured and the margin, over its own tickets only.
+	 *
+	 * @param string $clientId The caller's `clientId` claim.
+	 *
+	 * @return array<int, array<string, mixed>> The rows, one per target kind.
+	 *
+	 * @spec openspec/changes/client-service-levels/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
+	 */
+	public function clientServiceLevels(string $clientId): array {
+		return $this->serviceLevels?->forClient(clientId: $clientId) ?? [];
+	}//end clientServiceLevels()
 
 	/**
 	 * What one question is about, for the `myQuestions` item list: the Woo

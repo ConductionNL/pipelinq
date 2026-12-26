@@ -435,6 +435,22 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testCustomerHasNoActionsAfterDsarMovedToOr()
 
 	/**
+	 * The service-levels provider hands the caller's client id to the service, and answers nothing without one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-service-levels/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
+	 */
+	public function testClientServiceLevelsDelegatesToTheService(): void {
+		$service = $this->createMock(originalClassName: \OCA\Pipelinq\Service\Portal\ClientServiceLevels::class);
+		$service->expects($this->once())->method('forClient')->with('client-7')->willReturn([['kind' => 'firstResponse']]);
+		$provider = new PortalContributionProvider(serviceLevels: $service);
+
+		$this->assertSame([['kind' => 'firstResponse']], $provider->clientServiceLevels(clientId: 'client-7'));
+		$this->assertSame([], (new PortalContributionProvider())->clientServiceLevels(clientId: 'client-7'));
+	}//end testClientServiceLevelsDelegatesToTheService()
+
+	/**
 	 * Scenario: Unknown audience yields null (fail-closed).
 	 *
 	 * @return void
