@@ -21,6 +21,7 @@ be split deterministically so the same contact always receives the same
 variant.
 
 #### Scenario: Segment split deterministically per contact
+@e2e exclude covered by BlastServiceTest (phpunit): testCreateAbVariantClonesParent (the child blast carries abVariantOf), testSliceMembersForAbRoutesByVariant (each member is queued on the blast of its variant), testVariantForApproximatesRequestedSplit (about half of 4,000 contacts get B at 50%), testVariantForIsDeterministicPerContact and testVariantForFollowsTheBucketAgainstTheSplit (the same contact always gets the same variant, B exactly when its crc32 bucket is below the split); flipping the comparison or making the bucket random fails them.
 
 - **GIVEN** a Blast with `abSplitPercent: 50` and a Segment of 4,000 Contacts
 - **WHEN** `BlastService.sendBlast()` runs
