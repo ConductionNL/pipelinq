@@ -262,7 +262,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 
 		$saved = $this->store->save(
 			schemaSlug: $this->schema(),
-			payload: $this->newAccount(payload: $payload, uid: $uid, network: $network)
+			payload: $this->newAccount(payload: $payload, owner: ['uid' => $uid, 'network' => $network])
 		);
 		if ($saved === null) {
 			return ['error' => 'The account could not be saved.'];
@@ -274,20 +274,19 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	/**
 	 * The record of a new account: the client's fields, its owner and the status its network allows.
 	 *
-	 * @param array<string, mixed> $payload The client's fields.
-	 * @param string               $uid     The connecting user's id.
-	 * @param string               $network The network's key.
+	 * @param array<string, mixed>                $payload The client's fields.
+	 * @param array{uid: string, network: string} $owner   The connecting user's id and the network's key.
 	 *
 	 * @return array<string, mixed> The record to save.
 	 */
-	private function newAccount(array $payload, string $uid, string $network): array {
+	private function newAccount(array $payload, array $owner): array {
 		$account = $this->clientFields(payload: $payload);
-		$account['ownerUserId'] = $uid;
+		$account['ownerUserId'] = $owner['uid'];
 		$account['credentialRef'] = '';
 		$account['active'] = true;
 		$account['followerCount'] = 0;
 
-		$readiness = $this->registry->readinessFor(network: $network);
+		$readiness = $this->registry->readinessFor(network: $owner['network']);
 		$account['status'] = self::STATUS_PENDING;
 		$account['statusReason'] = '';
 		if ($readiness['state'] === SocialBrokerGateway::NOT_CONFIGURED) {
