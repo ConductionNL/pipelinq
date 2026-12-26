@@ -80,7 +80,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener {
 				$user->method('getUID')->willReturn($sessionUid);
 			}
 			$session->method('getUser')->willReturn($user);
-			return new ClientOrganisationsListener($container, $config, $session, $this->createMock(LoggerInterface::class));
+			return new ClientOrganisationsListener($session, $config, $container, $this->createMock(LoggerInterface::class));
 		}
 
 		public function record(array $config, bool $rbac, bool $multitenancy): void {

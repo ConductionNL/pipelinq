@@ -207,20 +207,13 @@ class Application extends App implements IBootstrap {
 			listener: PipelinqFlowNodeListener::class
 		);
 
-		// The keepiq "Deel via link met een klant" dialog asks which contact
-		// persons match a search; named by string, so with keepiq absent the
-		// event is never dispatched (link-share-contacts).
-		$context->registerEventListener(
-			event: \OCA\Pipelinq\Listener\LinkShareContactsListener::EVENT,
-			listener: \OCA\Pipelinq\Listener\LinkShareContactsListener::class
-		);
-		// Keepiq asks which client organisations a staff member may hand
-		// credentials over to; named by string, so with keepiq absent the event
-		// is never dispatched (keepiq-client-organisations).
-		$context->registerEventListener(
-			event: \OCA\Pipelinq\Listener\ClientOrganisationsListener::EVENT,
-			listener: \OCA\Pipelinq\Listener\ClientOrganisationsListener::class
-		);
+		// Keepiq asks which contact persons match a search (link-share-contacts) and
+		// which client organisations a staff member may hand credentials over to
+		// (keepiq-client-organisations). Named by string, so with keepiq absent
+		// neither event is ever dispatched.
+		foreach ([\OCA\Pipelinq\Listener\LinkShareContactsListener::class, \OCA\Pipelinq\Listener\ClientOrganisationsListener::class] as $keepiqListener) {
+			$context->registerEventListener(event: $keepiqListener::EVENT, listener: $keepiqListener);
+		}
 
 		(new DashboardRegistrar())->register(context: $context);
 

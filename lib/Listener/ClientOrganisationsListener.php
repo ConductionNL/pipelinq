@@ -62,22 +62,22 @@ class ClientOrganisationsListener implements IEventListener
     /**
      * Constructor.
      *
-     * @param ContainerInterface $container   OpenRegister's ObjectService.
-     * @param IAppConfig         $appConfig   The register and client schema.
-     * @param IUserSession       $userSession The signed-in user.
-     * @param LoggerInterface    $logger      Logger.
+     * @param IUserSession       $userSession Whose rights the read applies.
+     * @param IAppConfig         $appConfig   Where the register and client schema are configured.
+     * @param ContainerInterface $container   Hands out OpenRegister's ObjectService.
+     * @param LoggerInterface    $logger      Records a read that failed.
      */
     public function __construct(
-        private readonly ContainerInterface $container,
-        private readonly IAppConfig $appConfig,
         private readonly IUserSession $userSession,
+        private readonly IAppConfig $appConfig,
+        private readonly ContainerInterface $container,
         private readonly LoggerInterface $logger,
     ) {
 
     }//end __construct()
 
     /**
-     * Answer the client list, or answer no rows when the staff member is not the signed-in user or the read fails.
+     * Give keepiq the clients the staff member may open; no rows when they cannot be read as that member.
      *
      * @param Event $event The keepiq event.
      *
@@ -88,57 +88,82 @@ class ClientOrganisationsListener implements IEventListener
     #[Override]
     public function handle(Event $event): void
     {
-        // An instanceof check never autoloads, so it is safe while keepiq is absent, and static analysis learns the type.
-        if (($event instanceof \OCA\Keepiq\Event\Handover\ClientOrganisationsRequestedEvent) === false) {
-            return;
+        // An instanceof check never autoloads the class, so this is safe without keepiq.
+        if ($event instanceof \OCA\Keepiq\Event\Handover\ClientOrganisationsRequestedEvent) {
+            $event->answer($this->clientsFor(uid: $event->getStaffUid()));
         }
-
-        $event->answer($this->clients(staffUid: $event->getStaffUid()));
 
     }//end handle()
 
     /**
-     * The clients the staff member may open, or [] when they cannot be read as them.
+     * The clients the uid may open, or none when it is not the signed-in user.
      *
-     * @param string $staffUid The uid keepiq asks for.
+     * @param string $uid The uid keepiq asks for.
      *
      * @return list<array{id: string, name: string}>
      */
-    private function clients(string $staffUid): array
+    private function clientsFor(string $uid): array
     {
-        // OpenRegister applies the SESSION user's rights; a question for anyone else gets no rows.
-        $user = $this->userSession->getUser();
-        if ($user === null || $user->getUID() !== $staffUid) {
+        if ($this->isSignedIn(uid: $uid) === false) {
             return [];
         }
 
         return self::rowsOf(found: $this->find());
 
-    }//end clients()
+    }//end clientsFor()
 
     /**
-     * The client objects OpenRegister finds, with the session user's rights.
+     * Whether the uid keepiq asks for is the signed-in user, whose rights OpenRegister applies.
+     *
+     * @param string $uid The uid keepiq asks for.
+     *
+     * @return bool
+     */
+    private function isSignedIn(string $uid): bool
+    {
+        $user = $this->userSession->getUser();
+        return $user !== null && $user->getUID() === $uid;
+
+    }//end isSignedIn()
+
+    /**
+     * The client objects OpenRegister finds with the session user's rights.
      *
      * @return array<mixed> The found objects; none without a configured schema or when the read fails.
      */
     private function find(): array
     {
-        $register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-        $schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
-        if ($register === '' || $schema === '') {
+        $filters = $this->clientFilters();
+        if ($filters === null) {
             return [];
         }
 
         try {
-            $config  = ['filters' => ['register' => $register, 'schema' => $schema], 'limit' => self::LIMIT];
             $objects = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-            return (array) $objects->findAll(config: $config, _rbac: true, _multitenancy: true);
+            return (array) $objects->findAll(config: ['filters' => $filters, 'limit' => self::LIMIT], _rbac: true, _multitenancy: true);
         } catch (Throwable $e) {
             $this->logger->warning('Pipelinq could not answer the keepiq client list: '.$e->getMessage(), ['app' => AppIdentity::APP_ID]);
             return [];
         }
 
     }//end find()
+
+    /**
+     * The register and client schema to read, or null when either is not configured.
+     *
+     * @return array{register: string, schema: string}|null
+     */
+    private function clientFilters(): ?array
+    {
+        $register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+        $schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
+        if ($register === '' || $schema === '') {
+            return null;
+        }
+
+        return ['register' => $register, 'schema' => $schema];
+
+    }//end clientFilters()
 
     /**
      * The found objects as answer rows, sorted by name, leaving out those without an id or a name. Pure.
@@ -153,22 +178,37 @@ class ClientOrganisationsListener implements IEventListener
     {
         $rows = [];
         foreach ($found as $object) {
-            $data = self::data(object: $object);
-            $id   = self::idOf(object: $object, data: $data);
-            $name = trim((string) ($data['name'] ?? ''));
-            if ($id === '' || $name === '') {
-                continue;
+            $row = self::row(object: $object);
+            if ($row !== null) {
+                $rows[$row['id']] = $row;
             }
-
-            $rows[$id] = ['id' => $id, 'name' => $name];
         }
 
         $rows = array_values($rows);
         usort($rows, static fn (array $a, array $b): int => strcasecmp($a['name'], $b['name']));
-
         return $rows;
 
     }//end rowsOf()
+
+    /**
+     * One client as an answer row, or null without an id or a name.
+     *
+     * @param mixed $object The object as found.
+     *
+     * @return array{id: string, name: string}|null
+     */
+    private static function row(mixed $object): ?array
+    {
+        $data = self::data(object: $object);
+        $id   = self::idOf(object: $object, data: $data);
+        $name = trim((string) ($data['name'] ?? ''));
+        if ($id === '' || $name === '') {
+            return null;
+        }
+
+        return ['id' => $id, 'name' => $name];
+
+    }//end row()
 
     /**
      * The uuid of a client object: the entity's own, else `id`, else `@self.id`.
@@ -185,13 +225,25 @@ class ClientOrganisationsListener implements IEventListener
             array_unshift($candidates, $object->getUuid());
         }
 
-        foreach ($candidates as $candidate) {
-            if (is_string($candidate) === true && trim($candidate) !== '') {
-                return trim($candidate);
-            }
-        }
-
-        return '';
+        $texts = array_values(array_filter(array_map(self::text(...), $candidates), static fn (string $text): bool => $text !== ''));
+        return ($texts[0] ?? '');
 
     }//end idOf()
+
+    /**
+     * A value as trimmed text, or '' when it is not a string.
+     *
+     * @param mixed $value The value.
+     *
+     * @return string
+     */
+    private static function text(mixed $value): string
+    {
+        if (is_string($value) === false) {
+            return '';
+        }
+
+        return trim($value);
+
+    }//end text()
 }//end class
