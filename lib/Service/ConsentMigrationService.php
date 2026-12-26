@@ -32,6 +32,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ConsentMigrationServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\SerialisedRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -56,6 +57,7 @@ class ConsentMigrationService implements ConsentMigrationServiceInterface {
 	 * @param ContactAddressLookup     $addresses  The contact's number for a messaging record.
 	 * @param IAppConfig               $appConfig  Holds the flag.
 	 * @param LoggerInterface          $logger     Logs the counts.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IntegriqConsentClient $integriq,
@@ -65,6 +67,7 @@ class ConsentMigrationService implements ConsentMigrationServiceInterface {
 		private readonly ContactAddressLookup $addresses,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -210,7 +213,7 @@ class ConsentMigrationService implements ConsentMigrationServiceInterface {
 	 * @return array{0: string, 1: string}
 	 */
 	private function consentTarget(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'consent_record_schema', '');
 		if ($register === '') {
 			$register = 'pipelinq';

@@ -12,7 +12,7 @@
  * Imports nothing: the HTTP verbs, URL generator and translator are handed
  * in, so tests/vitest/portalAccountActions.spec.js runs it without a DOM.
  *
- * @spec openspec/changes/client-portal-account/specs/client-detail/spec.md#requirement-a-clerk-gives-a-contact-a-portal-account-from-the-client-page-req-cpa-002
+ * @spec openspec/specs/client-detail/spec.md#requirement-a-clerk-gives-a-contact-a-portal-account-from-the-client-page-req-cpa-002
  */
 
 const FOR_OBJECT = '/apps/portaliq/api/accounts/for-object'

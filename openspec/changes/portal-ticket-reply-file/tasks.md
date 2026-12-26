@@ -1,0 +1,3 @@
+- [x] `PortalTicketReply::ACTION` declares an optional `attachmentIds` file field, not required
+- [ ] The signed-in action submit stores a posted file on the created interaction (portaliq, ConductionNL/portaliq#5348)
+- [x] Unit test: the reply action declares the optional file field

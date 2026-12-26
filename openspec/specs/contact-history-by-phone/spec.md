@@ -20,6 +20,8 @@ read, newest first, each linking to its record.
 - WHEN that number calls a KCC agent and no contact matches
 - THEN the intake screen lists the two earlier contact moments with their dates and subjects
 
+@e2e exclude covered by tests/vitest/newContactIntakeHistory.spec.js 'lists both earlier contact moments of a caller who never left a name, with date and subject' (vitest): for +31612345678 the intake dialog lists two unlinked contact moments from November, each with its subject and its date; dropping the date from the history line fails it.
+
 #### Scenario: A first-time caller
 
 @e2e exclude covered by tests/vitest/newContactIntakeHistory.spec.js 'says there are no earlier contacts for a first-time caller' (vitest): with no earlier tickets or moments the intake screen reads 'There are no earlier contacts from this number.'

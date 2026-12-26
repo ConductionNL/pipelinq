@@ -971,7 +971,7 @@
 			"schema": "salesContract",
 			"data": {
 				"contractNumber": "CON-2026-063",
-				"title": "commonground.nu, pakket Gemeente",
+				"title": "Gemeente",
 				"clientRef": "{{object:cd-client-noorderwaard.id}}",
 				"billingInterval": "monthly",
 				"valuePerInterval": 1340,
@@ -2044,27 +2044,6 @@
 			}
 		},
 		{
-			"key": "cd-moment-draaiboek",
-			"register": "pipelinq",
-			"schema": "ticket",
-			"data": {
-				"ticketType": "interaction",
-				"title": "Bericht: draaiboek upgrade",
-				"direction": "inbound",
-				"channel": "portal",
-				"outcome": "handled",
-				"status": "closed",
-				"client": "{{object:cd-client-zuiddrecht.id}}",
-				"assignee": "{{cast:noor.uid}}",
-				"occurredAt": "{{datetime:0 09:30}}",
-				"description": "Test van de koppeling verschoven naar vrijdag 19 december, 9:00, met Bram.",
-				"contact": "{{object:cd-contact-fatima.id}}",
-				"contactsUid": "{{cast:fatima.contactsUid}}",
-				"portalSender": "Jij",
-				"portalReadAt": "{{datetime:0 09:30}}"
-			}
-		},
-		{
 			"key": "cd-moment-kwartaal-q4",
 			"register": "pipelinq",
 			"schema": "ticket",
@@ -2121,6 +2100,28 @@
 				"contactsUid": "{{cast:fatima.contactsUid}}",
 				"portalSender": "Noor de Vries, consultant",
 				"portalTab": "Berichten"
+			}
+		},
+		{
+			"key": "cd-moment-draaiboek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Bericht: draaiboek upgrade",
+				"direction": "inbound",
+				"channel": "portal",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:cd-client-zuiddrecht.id}}",
+				"assignee": "{{cast:noor.uid}}",
+				"occurredAt": "{{datetime:0 09:30}}",
+				"description": "Test van de koppeling verschoven naar vrijdag 19 december, 9:00, met Bram.",
+				"contact": "{{object:cd-contact-fatima.id}}",
+				"contactsUid": "{{cast:fatima.contactsUid}}",
+				"portalSender": "Jij",
+				"portalReadAt": "{{datetime:0 09:30}}",
+				"parentTicket": "{{object:cd-moment-bericht-draaiboek.id}}"
 			}
 		},
 		{

@@ -7,7 +7,7 @@
  * administrator sees the date of the last manual audit and links to the
  * conformance report and the draft accessibility statement.
  *
- * @spec openspec/changes/platform-accessibility-statement
+ * @spec openspec/specs/accessibility-conformance/spec.md
  */
 
 import { mount } from '@vue/test-utils'

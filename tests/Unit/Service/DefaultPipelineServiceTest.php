@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\DefaultPipelineService;
 use OCA\Pipelinq\Service\PipelineStageData;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -53,6 +54,7 @@ class DefaultPipelineServiceTest extends TestCase {
 		$service = new DefaultPipelineService($appConfig, $stageData, $logger,
 			objectService: $this->createMock(ObjectServiceInterface::class),
 			systemAccount: $this->systemAccount(session: $this->createMock(IUserSession::class)),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 		$service->createDefaultPipelines();
 	}//end testSkipsWhenNotConfigured()
@@ -82,6 +84,7 @@ class DefaultPipelineServiceTest extends TestCase {
 		$service = new DefaultPipelineService($appConfig, $stageData, $logger,
 			objectService: $objectService,
 			systemAccount: $this->systemAccount(session: $this->createMock(IUserSession::class)),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		// The point of the test: the throw is swallowed, not propagated.
@@ -152,6 +155,7 @@ class DefaultPipelineServiceTest extends TestCase {
 		$service = new DefaultPipelineService($appConfig, new PipelineStageData(), $logger,
 			objectService: $objectService,
 			systemAccount: $this->systemAccount(session: $session, account: $system),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 		$service->createDefaultPipelines();
 
@@ -189,6 +193,7 @@ class DefaultPipelineServiceTest extends TestCase {
 		$service = new DefaultPipelineService($appConfig, new PipelineStageData(), $this->createMock(LoggerInterface::class),
 			objectService: $objectService,
 			systemAccount: $this->systemAccount(session: $session),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 		$service->createDefaultPipelines();
 	}//end testASignedInUserWritesAsThemself()
@@ -226,6 +231,7 @@ class DefaultPipelineServiceTest extends TestCase {
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			objectService: $objectService,
 			systemAccount: $this->systemAccount(session: $session),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 		$service->createDefaultPipelines();
 
@@ -264,6 +270,7 @@ class DefaultPipelineServiceTest extends TestCase {
 		$service = new DefaultPipelineService($appConfig, new PipelineStageData(), $this->createMock(LoggerInterface::class),
 			objectService: $objectService,
 			systemAccount: $this->systemAccount(session: $session),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 		$service->createDefaultPipelines();
 
@@ -291,6 +298,7 @@ class DefaultPipelineServiceTest extends TestCase {
 		$service = new DefaultPipelineService($appConfig, new PipelineStageData(), $logger,
 			objectService: $this->createMock(ObjectServiceInterface::class),
 			systemAccount: $this->systemAccount(session: $session),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 		$service->createDefaultPipelines();
 	}//end testAnUnreadableConfigIsLoggedNotThrown()

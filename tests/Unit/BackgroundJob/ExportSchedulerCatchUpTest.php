@@ -108,6 +108,28 @@ class ExportSchedulerCatchUpTest extends TestCase {
 	}//end testDisabledJobIsNotEnqueued()
 
 	/**
+	 * A job switched off yesterday after repeated failures gets no run on tonight's tick.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/export-failure-switch-off/spec.md#requirement-administrators-are-told-once-when-a-job-is-switched-off-req-efs-002
+	 */
+	public function testAJobSwitchedOffYesterdayIsNotEnqueuedTonight(): void {
+		$jobs = [[
+			'id'                  => 'j-nightly',
+			'enabled'             => false,
+			'scheduleCron'        => '0 2 * * *',
+			'consecutiveFailures' => 3,
+			'pausedReason'        => 'Switched off after 3 failed runs in a row',
+			'pausedAt'            => '2026-11-02T02:00:40+00:00',
+		],
+		];
+		$enqueued = $this->tick(previous: '2026-11-03 01:55:00', now: '2026-11-03 02:00:10', jobs: $jobs);
+
+		$this->assertSame(expected: 0, actual: $enqueued);
+	}//end testAJobSwitchedOffYesterdayIsNotEnqueuedTonight()
+
+	/**
 	 * Run one tick and count the enqueued runs.
 	 *
 	 * @param string|null                      $previous The previous tick, or null for none.

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\ContactDataBuilder;
 use OCA\Pipelinq\Service\ContactImportService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -63,6 +64,7 @@ class ContactImportServiceGuardTest extends TestCase {
 
 		return new ContactImportService($appConfig, $builder,
 			objectService: $object,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end buildService()
 

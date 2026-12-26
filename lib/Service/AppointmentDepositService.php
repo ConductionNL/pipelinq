@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentDepositServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\ByteTruncate;
 use OCA\Pipelinq\Service\Support\CentsAsDecimal;
 use OCA\Pipelinq\Util\NullablePayloadToArray;
@@ -116,6 +117,7 @@ class AppointmentDepositService implements AppointmentDepositServiceInterface {
 	 * @param IURLGenerator $urlGenerator For building the absolute callback URL.
 	 * @param BookingService $bookingService Member 04 — transition + status changes.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
@@ -125,6 +127,7 @@ class AppointmentDepositService implements AppointmentDepositServiceInterface {
 		private IURLGenerator $urlGenerator,
 		private BookingService $bookingService,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -580,7 +583,7 @@ class AppointmentDepositService implements AppointmentDepositServiceInterface {
 	 * @return void
 	 */
 	private function markDepositPaid(string $bookingId): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, BookingService::BOOKING_SCHEMA_KEY, '');
 		if ($register === '' || $schema === '') {
 			return;

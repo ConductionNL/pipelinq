@@ -27,6 +27,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Throwable;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 
 /**
  * The active loyalty programmes of the configured register, as OpenRegister
@@ -40,10 +41,12 @@ final class ActiveLoyaltyProgrammes {
 	 *
 	 * @param IAppConfig         $appConfig The app configuration.
 	 * @param ContainerInterface $container The DI container.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -70,7 +73,7 @@ final class ActiveLoyaltyProgrammes {
 	 * @return array<string, string>|null The filters, or null without a register or programme schema.
 	 */
 	private function programmeFilters(): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'loyaltyProgramme_schema', '');
 		if ($register === '' || $schema === '') {
 			return null;

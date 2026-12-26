@@ -28,6 +28,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Pipelinq\Service\BusinessHoursCalculator;
 use OCA\Pipelinq\Service\HolidayCalendarService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SlaEngineService;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
@@ -83,7 +84,8 @@ class SlaEngineTimerGoldenTest extends TestCase {
 			$this->createMock(ContainerInterface::class),
 			$this->createMock(IAppConfig::class),
 			$this->createMock(INotificationManager::class),
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService($this->createMock(IAppConfig::class)),
 		);
 	}//end engine()
 

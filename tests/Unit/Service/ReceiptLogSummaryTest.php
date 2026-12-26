@@ -26,6 +26,7 @@ use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Service\InvoiceSequenceService;
 use OCA\Pipelinq\Service\ReceiptDeliveryService;
 use OCA\Pipelinq\Service\ReceiptService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -98,6 +99,7 @@ class ReceiptLogSummaryTest extends TestCase {
 			l10n: $this->createMock(originalClassName: IL10N::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			objectService: $this->objectService,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end setUp()
 

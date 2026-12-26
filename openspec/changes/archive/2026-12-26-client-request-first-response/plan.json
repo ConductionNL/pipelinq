@@ -30,12 +30,12 @@
     {
       "id": 5,
       "title": "2.3 The month figure in portaliq (Eerste antwoord deze maand).",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 6,
       "title": "2.2 Mark the SLA `firstResponse` target met from the same moment.",
-      "status": "pending"
+      "status": "done"
     }
   ]
 }

@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Controller\ClientBusinessController;
 use OCA\Pipelinq\Service\ClientBusinessReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ShillinqInvoiceReader;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -254,7 +255,8 @@ class ClientBusinessInvoiceRightsTest extends TestCase {
 			invoices: $invoices,
 			l10n: $l10n,
 			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-			logger: $logger
+			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 
 		return new ClientBusinessController(request: $this->createMock(originalClassName: IRequest::class), reader: $reader);

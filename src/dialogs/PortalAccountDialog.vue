@@ -9,7 +9,7 @@
   own. The dialog shows the account's state (none, invited, active) and the
   one action that fits it.
 
-  @spec openspec/changes/client-portal-account/specs/client-detail/spec.md#requirement-a-clerk-gives-a-contact-a-portal-account-from-the-client-page-req-cpa-002
+  @spec openspec/specs/client-detail/spec.md#requirement-a-clerk-gives-a-contact-a-portal-account-from-the-client-page-req-cpa-002
 -->
 <template>
 	<CnDialog

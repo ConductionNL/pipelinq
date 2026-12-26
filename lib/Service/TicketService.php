@@ -47,6 +47,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Mcp\McpTransition;
@@ -125,6 +126,7 @@ class TicketService implements TicketServiceInterface {
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service.
 	 * @param McpAnswer $mcp Shapes what the MCP tools on this service answer.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param McpTransition|null $transitions Runs the ticket's declared lifecycle transitions;
 	 *                                        null answers `not_configured` from the transition tools.
 	 */
@@ -133,6 +135,7 @@ class TicketService implements TicketServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly McpAnswer $mcp,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 		private readonly ?McpTransition $transitions = null,
 	) {
 	}//end __construct()
@@ -168,7 +171,7 @@ class TicketService implements TicketServiceInterface {
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
 	 */
 	public function getRegisterId(): string {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		if ($registerId === '') {
 			$this->logger->warning(
 				'Pipelinq: app-config "register" is not configured; ticket reads/writes are refused, not run unscoped'

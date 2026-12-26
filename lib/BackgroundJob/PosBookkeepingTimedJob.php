@@ -32,6 +32,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 
 /**
  * A timed job that polls every `INTERVAL` seconds and reads the rows of one configured schema.
@@ -54,6 +55,7 @@ abstract class PosBookkeepingTimedJob extends TimedJob {
 	 * @param PosBookkeepingServiceInterface $service       The bookkeeping service.
 	 * @param ObjectService                  $objectService OpenRegister's object service.
 	 * @param LoggerInterface                $logger        The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -61,6 +63,7 @@ abstract class PosBookkeepingTimedJob extends TimedJob {
 		protected PosBookkeepingServiceInterface $service,
 		protected ObjectService $objectService,
 		protected LoggerInterface $logger,
+		protected RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: static::INTERVAL);
@@ -78,7 +81,7 @@ abstract class PosBookkeepingTimedJob extends TimedJob {
 	 */
 	protected function schemaRows(string $schemaKey, string $failure): iterable {
 		try {
-			$rows = (new ConfiguredSchemaRows(objectService: $this->objectService, appConfig: $this->appConfig))
+			$rows = (new ConfiguredSchemaRows(objectService: $this->objectService, appConfig: $this->appConfig, registerResolver: $this->registerResolver))
 				->rows(schemaKey: $schemaKey);
 		} catch (\Throwable $e) {
 			$this->logger->warning($failure, ['exception' => $e->getMessage()]);

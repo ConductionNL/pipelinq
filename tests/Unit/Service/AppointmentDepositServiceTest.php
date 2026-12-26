@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Pipelinq\Service\AppointmentDepositService;
 use OCA\Pipelinq\Service\BookingService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
@@ -80,7 +81,8 @@ class AppointmentDepositServiceTest extends TestCase {
 			appConfig: $appConfig,
 			urlGenerator: $urlGenerator,
 			bookingService: $bookingService,
-			logger: $logger
+			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		return [$service, $bookingService];

@@ -20,7 +20,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-a-ticket-records-when-the-organisation-first-answered-it
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-records-when-the-organisation-first-answered-it
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Psr\Log\LoggerInterface;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-a-ticket-records-when-the-organisation-first-answered-it
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-records-when-the-organisation-first-answered-it
  */
 class TicketFirstResponseListener implements IEventListener, DeferredObjectWork {
 	use DefersObjectWork;
@@ -92,7 +92,7 @@ class TicketFirstResponseListener implements IEventListener, DeferredObjectWork 
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-a-ticket-records-when-the-organisation-first-answered-it
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-records-when-the-organisation-first-answered-it
 	 */
 	#[Override]
 	public function handle(Event $event): void {
