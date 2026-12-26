@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  * the subscriptions section, the billing category widget, the contact log
  * dialog's ticket and draft, and the communication history.
  */
+
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const lists = vi.hoisted(() => ({

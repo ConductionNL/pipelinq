@@ -3252,9 +3252,6 @@
       <code><![CDATA[public function items(string $userId, array $view=[]): array {]]></code>
       <code><![CDATA[public function summary(string $userId): string {]]></code>
     </MissingOverrideAttribute>
-    <NullableReturnStatement>
-      <code><![CDATA[$last]]></code>
-    </NullableReturnStatement>
   </file>
   <file src="lib/Service/XWikiService.php">
     <MissingOverrideAttribute>

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/*
+/*!
  * Guard: vue-demi must be on its Vue 3 shim.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -18,6 +18,7 @@
  *
  * Runs automatically as `prebuild`.
  */
+
 const fs = require('fs')
 const path = require('path')
 

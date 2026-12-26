@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -33,6 +33,7 @@
  * crashing the flow. That is not a weaker version of the scenario — an
  * unconfigured proxy is the state every fresh install starts in.
  */
+
 import type { APIResponse } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

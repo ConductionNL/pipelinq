@@ -26,6 +26,7 @@ use DateTimeInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
@@ -91,6 +92,7 @@ class CallbackOverdueJob extends TimedJob {
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service, to read the tasks.
 	 * @param IGroupManager $groupManager The groups, for a callback assigned to a department.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -99,6 +101,7 @@ class CallbackOverdueJob extends TimedJob {
 		private LoggerInterface $logger,
 		private ObjectServiceInterface $objectService,
 		private IGroupManager $groupManager,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: self::INTERVAL);
@@ -114,7 +117,7 @@ class CallbackOverdueJob extends TimedJob {
 	 * @spec   openspec/specs/callback-management/spec.md#requirement-callback-overdue-check-job
 	 */
 	protected function run(mixed $argument): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'task_schema', '');
 
 		if ($register === '' || $schema === '') {

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -29,6 +29,7 @@
  * apart from the defect, and "the optional app was absent" is the single most
  * likely way for this integration to break silently.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

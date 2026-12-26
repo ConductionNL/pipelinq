@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,6 +13,7 @@
  * @e2e pipelinq-contracts::joke-smits-contract
  * @e2e pipelinq-contracts::edit-a-contract-that-has-no-renewal-outcome
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

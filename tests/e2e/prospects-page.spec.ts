@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  * @e2e prospect-discovery::widget-with-no-icp-configured
  * @e2e prospect-discovery::widget-refresh
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

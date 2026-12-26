@@ -53,6 +53,7 @@ use OCA\Pipelinq\Service\Worklist\WeekStats;
 use OCA\Pipelinq\Service\Worklist\WorkBuckets;
 use OCA\Pipelinq\Service\Worklist\WorkClientNames;
 use OCA\Pipelinq\Service\Worklist\WorkScope;
+use OCA\Pipelinq\Service\Worklist\WorkSummary;
 use OCA\Pipelinq\Service\Worklist\WorkTicketReads;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\IAppConfig;
@@ -98,18 +99,6 @@ class WorklistService implements WorklistServiceInterface {
 	 * @var int
 	 */
 	private const DEFAULT_PRIORITY_RANK = 2;
-
-	/**
-	 * Counts one to twenty as words, through the translations.
-	 *
-	 * @var array<int, string>
-	 */
-	private const NUMBER_WORDS = [
-		1 => 'one', 2 => 'two', 3 => 'three', 4 => 'four', 5 => 'five', 6 => 'six', 7 => 'seven',
-		8 => 'eight', 9 => 'nine', 10 => 'ten', 11 => 'eleven', 12 => 'twelve', 13 => 'thirteen',
-		14 => 'fourteen', 15 => 'fifteen', 16 => 'sixteen', 17 => 'seventeen', 18 => 'eighteen',
-		19 => 'nineteen', 20 => 'twenty',
-	];
 
 	/**
 	 * Request statuses that mean "done" — excluded from the worklist
@@ -472,7 +461,7 @@ class WorklistService implements WorklistServiceInterface {
 			scope: (string)($view['scope'] ?? WorkScope::MINE),
 			member: (string)($view['member'] ?? '')
 		);
-		$rows  = $this->openWorkRows(assigneeFilters: $filters, done: ($view['done'] ?? false) === true);
+		$rows  = $this->openWorkRows(assigneeFilters: $filters, reading: ['done' => ($view['done'] ?? false) === true, 'lens' => $list['lens']]);
 		$items = (new WorkBuckets())->listed(rows: $rows, list: $list);
 
 		if (($view['clientNames'] ?? true) === false) {
@@ -487,38 +476,88 @@ class WorklistService implements WorklistServiceInterface {
 	 * follow-up tasks of every assignee filter, as work items before they are
 	 * sorted into a list.
 	 *
-	 * @param array<int, array<string, string>> $assigneeFilters One `assignee` filter per user; an empty one for everyone.
-	 * @param bool                              $done            Keep finished work too.
+	 * Only the kinds the lens keeps are read: a list narrowed to tickets
+	 * reads no leads, pipelines or tasks, as the lens would drop them anyway.
+	 *
+	 * @param array<int, array<string, string>> $assigneeFilters One `assignee` filter per user; empty for everyone.
+	 * @param array{done: bool, lens: string}   $reading         `done` keeps finished work too; `lens` narrows to one kind.
 	 *
 	 * @return array<int, array<string, mixed>> The items.
 	 *
 	 * @throws RuntimeException When OpenRegister is unreachable.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the page's "Toon afgerond" switch.
 	 */
-	private function openWorkRows(array $assigneeFilters, bool $done): array {
-		$closedStages = $this->getClosedStageNames(
-			pipelines: $this->findObjects(schemaKey: 'pipeline_schema', query: ['filters' => [], 'limit' => self::PIPELINE_FETCH_LIMIT])
-		);
+	private function openWorkRows(array $assigneeFilters, array $reading): array {
+		$buckets = new WorkBuckets();
+		$reading['read'] = [
+			'leads'   => $buckets->inLens(kind: 'lead', lens: $reading['lens']),
+			'tickets' => $buckets->inLens(kind: TicketService::TYPE_REQUEST, lens: $reading['lens']),
+			'tasks'   => $buckets->inLens(kind: 'task', lens: $reading['lens']),
+		];
+
+		$reading['closedStages'] = [];
+		if ($reading['read']['leads'] === true) {
+			$reading['closedStages'] = $this->getClosedStageNames(
+				pipelines: $this->findObjects(schemaKey: 'pipeline_schema', query: ['filters' => [], 'limit' => self::PIPELINE_FETCH_LIMIT])
+			);
+		}
 
 		$rows = [];
 		foreach ($assigneeFilters as $filter) {
-			$leads = $this->findObjects(schemaKey: 'lead_schema', query: ['filters' => $filter, 'limit' => self::LEAD_FETCH_LIMIT]);
-			foreach ($leads as $lead) {
-				if ($done === true || in_array((string)($lead['stage'] ?? ''), $closedStages, true) === false) {
-					$rows[] = $this->itemRow(record: $lead, shape: ['lead', 'LeadDetail']);
-				}
-			}
-
-			foreach ($this->workTickets(filters: $filter, done: $done) as $ticket) {
-				$rows[] = $this->itemRow(record: $ticket['record'], shape: [$ticket['kind'], 'TicketDetail']);
-			}
-
-			$rows = array_merge($rows, $this->taskRows(filter: $filter, done: $done));
+			$rows = array_merge($rows, $this->filterRows(filter: $filter, reading: $reading));
 		}
 
 		return $rows;
 	}//end openWorkRows()
+
+	/**
+	 * The work items of one assignee filter, for the kinds the reading keeps.
+	 *
+	 * @param array<string, string> $filter  The `assignee` filter; empty for everyone.
+	 * @param array<string, mixed>  $reading The reading {@see self::openWorkRows()} prepared (`done`, `read`, `closedStages`).
+	 *
+	 * @return array<int, array<string, mixed>> The items.
+	 *
+	 * @throws RuntimeException When OpenRegister is unreachable.
+	 */
+	private function filterRows(array $filter, array $reading): array {
+		$rows = [];
+		if ($reading['read']['leads'] === true) {
+			$rows = $this->leadRows(filter: $filter, reading: $reading);
+		}
+
+		if ($reading['read']['tickets'] === true) {
+			foreach ($this->workTickets(filters: $filter, done: $reading['done']) as $ticket) {
+				$rows[] = $this->itemRow(record: $ticket['record'], shape: [$ticket['kind'], 'TicketDetail']);
+			}
+		}
+
+		if ($reading['read']['tasks'] === true) {
+			$rows = array_merge($rows, $this->taskRows(filter: $filter, done: $reading['done']));
+		}
+
+		return $rows;
+	}//end filterRows()
+
+	/**
+	 * The leads of an assignee filter as work items: those not in a closed stage, or all with `done`.
+	 *
+	 * @param array<string, string> $filter  The `assignee` filter; empty for everyone.
+	 * @param array<string, mixed>  $reading The reading (`closedStages`: names of the closed stages; `done`: keep leads in a closed stage too).
+	 *
+	 * @return array<int, array<string, mixed>> The items.
+	 *
+	 * @throws RuntimeException When OpenRegister is unreachable.
+	 */
+	private function leadRows(array $filter, array $reading): array {
+		$rows = [];
+		foreach ($this->findObjects(schemaKey: 'lead_schema', query: ['filters' => $filter, 'limit' => self::LEAD_FETCH_LIMIT]) as $lead) {
+			if ($reading['done'] === true || in_array((string)($lead['stage'] ?? ''), $reading['closedStages'], true) === false) {
+				$rows[] = $this->itemRow(record: $lead, shape: ['lead', 'LeadDetail']);
+			}
+		}
+
+		return $rows;
+	}//end leadRows()
 
 	/**
 	 * The tickets of every work type matching a filter, open ones only unless $done.
@@ -618,85 +657,11 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
 	 */
 	public function summary(string $userId): string {
-		$items = $this->items(userId: $userId)['items'];
+		$items = $this->items(userId: $userId, view: ['clientNames' => false])['items'];
 		$counts = (new WorkBuckets())->countsByLens(items: $items);
-		$dueNow = count(array_filter($items, static fn (array $item): bool => $item['bucket'] === 'answer-today'));
 
-		if ($items === []) {
-			return $this->l10n->t('Nothing is with you right now');
-		}
-
-		$kinds = $this->kindsPhrase(counts: $counts);
-		$sentence = $this->counted(singular: '%n item is with you', plural: '%n items are with you', count: count($items)) . ': ' . $kinds;
-		if ($dueNow > 0) {
-			$sentence .= '; ' . $this->counted(singular: '%n must be answered today', plural: '%n must be answered today', count: $dueNow);
-		}
-
-		return $sentence;
+		return (new WorkSummary(l10n: $this->l10n))->sentence(items: $items, counts: $counts);
 	}//end summary()
-
-	/**
-	 * The kinds of work as a list: "two tickets and one lead", "one ticket, one lead and two follow-ups".
-	 *
-	 * @param array{tickets: int, leads: int, tasks: int} $counts The counts by lens.
-	 *
-	 * @return string The phrase.
-	 */
-	private function kindsPhrase(array $counts): string {
-		$phrases = [
-			'tickets' => $this->counted(singular: '%n ticket', plural: '%n tickets', count: $counts['tickets']),
-			'leads' => $this->counted(singular: '%n lead', plural: '%n leads', count: $counts['leads']),
-			'tasks' => $this->counted(singular: '%n follow-up', plural: '%n follow-ups', count: $counts['tasks']),
-		];
-		$parts = array_values(
-			array_filter($phrases, static fn (string $key): bool => ($counts[$key] > 0), ARRAY_FILTER_USE_KEY)
-		);
-		$last = array_pop($parts);
-		if ($parts === []) {
-			return $last;
-		}
-
-		return $this->l10n->t('%1$s and %2$s', [implode(', ', $parts), $last]);
-	}//end kindsPhrase()
-
-	/**
-	 * A counted phrase with the count written as a word from one to twenty
-	 * ("negen items", board PqMyWork), as digits above.
-	 *
-	 * @param string $singular The phrase for one, with `%n`.
-	 * @param string $plural   The phrase for more, with `%n`.
-	 * @param int    $count    The count.
-	 *
-	 * @return string The phrase.
-	 *
-	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
-	 */
-	private function counted(string $singular, string $plural, int $count): string {
-		return $this->withNumberWord(phrase: $this->l10n->n($singular, $plural, $count), count: $count);
-	}//end counted()
-
-	/**
-	 * The phrase with its count written as a word from one to twenty, as digits above.
-	 *
-	 * @param string $phrase The counted phrase, with the count as digits.
-	 * @param int    $count  The count.
-	 *
-	 * @return string The phrase.
-	 */
-	private function withNumberWord(string $phrase, int $count): string {
-		$word   = (self::NUMBER_WORDS[$count] ?? '');
-		if ($word === '') {
-			return $phrase;
-		}
-
-		$digits = (string)$count;
-		$offset = strpos($phrase, $digits);
-		if ($offset === false) {
-			return $phrase;
-		}
-
-		return substr($phrase, 0, $offset) . $this->l10n->t($word) . substr($phrase, ($offset + strlen($digits)));
-	}//end withNumberWord()
 
 	/**
 	 * Each item with the name of its client (`clientName`), every client of
@@ -788,8 +753,9 @@ class WorklistService implements WorklistServiceInterface {
 	 * @return int Comparator result.
 	 */
 	private function compareDueDates(array $a, array $b): int {
-		$hasDueA = $this->hasDueDate(row: $a);
-		$hasDueB = $this->hasDueDate(row: $b);
+		// A due date counts when set and non-empty, as the client's truthiness test does (MyWorkWidget.vue:108-110).
+		$hasDueA = ($a['dueDate'] ?? '') !== '';
+		$hasDueB = ($b['dueDate'] ?? '') !== '';
 		if ($hasDueA === true && $hasDueB === true) {
 			if ($a['dueTimestamp'] === null || $b['dueTimestamp'] === null) {
 				// Unparseable date string: the client comparator yields NaN,
@@ -810,18 +776,6 @@ class WorklistService implements WorklistServiceInterface {
 
 		return 0;
 	}//end compareDueDates()
-
-	/**
-	 * Whether a row carries a due date — mirrors the client's JS
-	 * truthiness test on the raw dueDate value (MyWorkWidget.vue:108-110).
-	 *
-	 * @param array<string, mixed> $row The worklist row.
-	 *
-	 * @return bool
-	 */
-	private function hasDueDate(array $row): bool {
-		return ($row['dueDate'] ?? null) !== null && $row['dueDate'] !== '';
-	}//end hasDueDate()
 
 	/**
 	 * Stage names flagged isClosed across all pipelines.

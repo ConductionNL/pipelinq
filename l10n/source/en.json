@@ -1,5 +1,24 @@
 {
     "translations": {
+        "The share of time, in percent, the service is promised to be available.": "The share of time, in percent, the service is promised to be available.",
+        "The signer's name.": "The signer's name.",
+        "When the contract was made ready for signing.": "When the contract was made ready for signing.",
+        "When the signer signed. Empty while the state is waiting.": "When the signer signed. Empty while the state is waiting.",
+        "Availability (%)": "Availability (%)",
+        "Everyone who signs the contract, with the state of each signature. The portal lists them under who signs.": "Everyone who signs the contract, with the state of each signature. The portal lists them under who signs.",
+        "Payment term (days)": "Payment term (days)",
+        "Prepared at": "Prepared at",
+        "Prepared by": "Prepared by",
+        "Prepared by (name)": "Prepared by (name)",
+        "Response time (hours)": "Response time (hours)",
+        "Signed": "Signed",
+        "Signed, or still waiting for the signature.": "Signed, or still waiting for the signature.",
+        "Signers": "Signers",
+        "The days within which an invoice is paid.": "The days within which an invoice is paid.",
+        "The display name of the employee who prepared the contract, kept on the contract so the portal can show it without looking up a user.": "The display name of the employee who prepared the contract, kept on the contract so the portal can show it without looking up a user.",
+        "The employee who made the contract ready for signing.": "The employee who made the contract ready for signing.",
+        "The hours within which the supplier first responds to a request under this contract.": "The hours within which the supplier first responds to a request under this contract.",
+        "The number of pages of the contract document.": "The number of pages of the contract document.",
         "%n request": [
             "%n request",
             "%n requests"

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,6 +22,7 @@
  * @spec openspec/specs/my-work/spec.md#requirement-customisable-layout-req-mw-160
  * @spec openspec/specs/my-work/spec.md#requirement-auto-refresh-and-a-refresh-button-req-mw-190
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
