@@ -124,6 +124,8 @@ class AppInfoPropertiesTest extends TestCase {
 		'PortalQuestionController::ask' => 'the portal assertion header (PortalAssertionVerifier)',
 		'PortalQuestionController::reply' => 'the portal assertion header (PortalAssertionVerifier)',
 		'PortalQuoteController::accept' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalContractController::refuse' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalContractController::sign' => 'the portal assertion header (PortalAssertionVerifier)',
 		'PortalOwnTicketController::resolve' => 'the portal assertion header (PortalAssertionVerifier)',
 		'PortalOwnTicketController::approve' => 'the portal assertion header (PortalAssertionVerifier)',
 		'PortalMessageController::reply' => 'the portal assertion header (PortalAssertionVerifier)',

@@ -384,6 +384,8 @@ class PortalContributionProvider {
 			PortalMessages::replyAction(),
 			PortalMessages::sendAction(),
 			PortalQuotes::acceptAction(),
+			PortalContractSigning::signAction(),
+			PortalContractSigning::refuseAction(),
 		];
 	}//end clientActions()
 

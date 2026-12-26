@@ -11021,6 +11021,82 @@
                 }
             }
         },
+        "/portal/contracts/refuse": {
+            "post": {
+                "operationId": "portal-contract-refuse",
+                "summary": "`refuseContract`: the client refuses their own contract",
+                "description": "`refuseContract`: a client administrator refuses their own contract that waits for signature, with a reason. Public: it needs no login; the client comes from the portal assertion, and portaliq has checked the administrator role.",
+                "tags": [
+                    "portal-contract"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
+        "/portal/contracts/sign": {
+            "post": {
+                "operationId": "portal-contract-sign",
+                "summary": "`signContract`: the client signs their own contract",
+                "description": "`signContract`: a client administrator signs their own contract that waits for signature, with the confirmation ticked and their name. Public: it needs no login; the client comes from the portal assertion, and portaliq has checked the administrator role.",
+                "tags": [
+                    "portal-contract"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
         "/portal/requests/resolve": {
             "post": {
                 "operationId": "portal-ticket-resolve-resolve",
