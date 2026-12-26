@@ -36,6 +36,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Event\ExpenseApprovedEvent;
 use OCA\Pipelinq\Listener\ExpenseApprovalListener;
 use OCA\Pipelinq\Service\ApSyncNotifier;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\ShillinqApService;
 use OCP\EventDispatcher\Event;
@@ -300,7 +301,7 @@ class ExpenseApprovalListenerTest extends TestCase {
 			appConfig: $appConfig,
 			deferral: $this->deferral,
 			logger: $this->createMock(LoggerInterface::class),
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end listener()
 
 	/**

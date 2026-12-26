@@ -34,6 +34,7 @@ use OCA\Pipelinq\Kernel\Contracts\ForecastDealServiceInterface;
 use OCA\Pipelinq\Listener\DealCreatedListener;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Service\ForecastDealService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
@@ -134,7 +135,8 @@ class DealCreatedListenerTest extends TestCase {
 			appConfig: $this->appConfig,
 			deferral: $this->deferral,
 			logger: $this->logger
-		);
+		,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig));
 	}//end setUp()
 
 	/**
@@ -373,7 +375,8 @@ class DealCreatedListenerTest extends TestCase {
 			appConfig: $appConfig,
 			deferral: $this->deferral,
 			logger: $this->logger
-		);
+		,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		$listener->runDeferredWork(entry: ['uuid' => 'lead-1']);
 	}//end testDeferredWorkNeedsTheRegisterConfigured()

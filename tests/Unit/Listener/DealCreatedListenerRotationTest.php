@@ -30,6 +30,7 @@ use OCA\Pipelinq\Kernel\Contracts\LeadRotationServiceInterface;
 use OCA\Pipelinq\Listener\DealCreatedListener;
 use OCA\Pipelinq\Service\ForecastDealService;
 use OCA\Pipelinq\Service\LeadRotationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -190,7 +191,7 @@ class DealCreatedListenerRotationTest extends TestCase {
 			appConfig: $appConfig,
 			deferral: new RecordingDeferralService(),
 			logger: $this->createMock(LoggerInterface::class),
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end listener()
 
 	/**

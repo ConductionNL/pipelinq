@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Listener;
 
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite;
 use OCA\Pipelinq\Util\StoredReference;
@@ -78,11 +79,13 @@ class QuoteAcceptedLeadValueListener implements IEventListener {
 	 * @param IAppConfig         $appConfig App config, source of the schema ids.
 	 * @param ContainerInterface $container Resolves OpenRegister's ObjectService.
 	 * @param LoggerInterface    $logger    Logs a lead that cannot be read or written.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 

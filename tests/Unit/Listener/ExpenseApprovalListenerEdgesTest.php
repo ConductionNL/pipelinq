@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Listener\ExpenseApprovalListener;
 use OCA\Pipelinq\Service\ApSyncNotifier;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\ShillinqApService;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -134,7 +135,7 @@ class ExpenseApprovalListenerEdgesTest extends TestCase {
 			appConfig: $appConfig,
 			deferral: $this->deferral,
 			logger: $this->logger,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end listener()
 
 	/**

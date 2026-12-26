@@ -19,6 +19,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
 use OCA\Pipelinq\Listener\QuoteNotificationListener;
 use OCA\Pipelinq\Service\ActivityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -78,7 +79,7 @@ class QuoteNotificationListenerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new QuoteNotificationListener($config, $container, $this->createMock(LoggerInterface::class), $notifications, $activity, $session);
+		return new QuoteNotificationListener($config, $container, $this->createMock(LoggerInterface::class), $notifications, $activity, $session, new RegisterResolverService($config));
 	}//end listener()
 
 	/**

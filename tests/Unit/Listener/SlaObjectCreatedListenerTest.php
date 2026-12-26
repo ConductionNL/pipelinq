@@ -28,6 +28,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Listener\SlaObjectCreatedListener;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SlaEngineService;
 use OCP\EventDispatcher\Event;
@@ -227,7 +228,8 @@ class SlaObjectCreatedListenerTest extends TestCase {
 			appConfig: $config,
 			deferral: $this->deferral,
 			logger: $this->logger
-		);
+		,
+			registerResolver: new RegisterResolverService(appConfig: $config));
 	}//end listener()
 
 	/**
@@ -398,10 +400,14 @@ class SlaObjectCreatedListenerTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->objects->finds);
 
 		$this->register = '';
+		// The resolver remembers the register for the life of a request: build the listener again.
+		$listener = $this->listener();
 		$listener->runDeferredWork(entry: self::ENTRY);
 		$this->assertSame(expected: [], actual: $this->objects->finds);
 
 		$this->register = 'register-1';
+		// The resolver remembers the register for the life of a request: build the listener again.
+		$listener = $this->listener();
 		$this->objects->stored = null;
 		$listener->runDeferredWork(entry: self::ENTRY);
 

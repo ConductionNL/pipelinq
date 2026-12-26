@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Listener\Support;
 
 use OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -50,7 +52,7 @@ class SlaTrackedObjectStoreTest extends TestCase {
 		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($store);
 
-		return new SlaTrackedObjectStoreHost($appConfig, $container, $logger);
+		return new SlaTrackedObjectStoreHost($appConfig, $container, $logger, new RegisterResolverService($appConfig));
 	}//end host()
 
 	/**
@@ -104,11 +106,13 @@ final class SlaTrackedObjectStoreHost {
 	 * @param IAppConfig         $appConfig The app config.
 	 * @param ContainerInterface $container The container.
 	 * @param LoggerInterface    $logger    The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver The register resolver.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private ContainerInterface $container,
 		private LoggerInterface $logger,
+		private RegisterResolverServiceInterface $registerResolver,
 	) {
 	}
 
