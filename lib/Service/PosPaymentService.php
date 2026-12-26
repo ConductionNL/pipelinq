@@ -1231,13 +1231,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 		try {
 			return $this->crypto->decrypt($encrypted);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq POS payment: failed to decrypt credential',
-				[
-					'provider' => $name,
-					'field' => $field,
-				]
-			);
+			$this->logger->warning('Pipelinq POS payment: failed to decrypt credential', ['provider' => $name, 'field' => $field]);
 			return '';
 		}
 	}//end decryptedSetting()
