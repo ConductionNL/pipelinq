@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Pipelinq\Service\RegisterResolverService;
 
 /**
  * Tests for the BlastSendJob cycle.
@@ -137,6 +138,7 @@ class BlastSendJobCycleTest extends TestCase {
 			($webhooks ?? $this->createMock(WebhookProcessorServiceInterface::class)),
 			$logger,
 			$this->systemAccount(),
+			new RegisterResolverService($config),
 		);
 	}//end job()
 

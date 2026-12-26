@@ -26,6 +26,7 @@ use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Pipelinq\Service\RegisterResolverService;
 
 /**
  * Client ids are read through OpenRegister; a failed read is logged and reads
@@ -49,7 +50,7 @@ class TicketLeafProviderEdgesTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => (['register' => 'reg', 'client_schema' => 'clients'][$key] ?? $default)
 		);
 
-		return new TicketLeafProvider($appConfig, $objects, $this->createMock(IUserManager::class), $logger);
+		return new TicketLeafProvider($appConfig, $objects, $this->createMock(IUserManager::class), $logger, new RegisterResolverService($appConfig));
 	}//end provider()
 
 	/**
