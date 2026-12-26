@@ -35,6 +35,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use OCA\Pipelinq\Service\RegisterResolverService;
 
 /**
  * Expired tiers are re-evaluated once per account; everything else is left alone.
@@ -157,7 +158,8 @@ class TierDowngradeJobTest extends TestCase {
 			$container,
 			$loyalty,
 			$tiers,
-			$logger
+			$logger,
+			new RegisterResolverService($appConfig)
 		);
 		(new ReflectionMethod($job, 'run'))->invoke($job, null);
 	}//end runJob()

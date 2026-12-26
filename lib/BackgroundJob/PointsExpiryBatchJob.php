@@ -39,6 +39,7 @@ use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 
 /**
  * Daily points expiry batch job (loyalty-program REQ-LOY-005).
@@ -64,6 +65,7 @@ class PointsExpiryBatchJob extends TimedJob {
 	 * @param PointsLedgerServiceInterface $ledgerService The ledger service.
 	 * @param NotificationServiceInterface $notificationService The notification service.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -73,6 +75,7 @@ class PointsExpiryBatchJob extends TimedJob {
 		private PointsLedgerServiceInterface $ledgerService,
 		private NotificationServiceInterface $notificationService,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(
@@ -264,7 +267,7 @@ class PointsExpiryBatchJob extends TimedJob {
 	 */
 	private function getActiveProgrammes(): array {
 		$result = [];
-		foreach ((new ActiveLoyaltyProgrammes(appConfig: $this->appConfig, container: $this->container))->rows() as $row) {
+		foreach ((new ActiveLoyaltyProgrammes(appConfig: $this->appConfig, container: $this->container, registerResolver: $this->registerResolver))->rows() as $row) {
 			$result[] = $this->toArray(value: $row);
 		}
 

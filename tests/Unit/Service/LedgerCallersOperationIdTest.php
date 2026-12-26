@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use OCA\Pipelinq\Service\RegisterResolverService;
 
 /**
  * The callers of the ledger pass an operation id.
@@ -132,6 +133,7 @@ class LedgerCallersOperationIdTest extends TestCase {
 			ledgerService: $ledger,
 			notificationService: $this->createMock(originalClassName: NotificationService::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			registerResolver: new RegisterResolverService($this->appConfig()),
 		);
 
 		(new ReflectionMethod($job, 'run'))->invoke($job, null);
