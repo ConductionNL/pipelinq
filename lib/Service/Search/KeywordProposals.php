@@ -28,7 +28,7 @@ namespace OCA\Pipelinq\Service\Search;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\KeywordProposalsInterface;
-use OCA\Pipelinq\Service\SearchConsole\SearchQueryReportService;
+use OCA\Pipelinq\Service\SearchConsole\SearchQueryDailyReader;
 use OCP\IAppConfig;
 
 /**
@@ -42,13 +42,13 @@ class KeywordProposals implements KeywordProposalsInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SearchQueryReportService $report    The paged read over `searchQueryDaily`.
+	 * @param SearchQueryDailyReader   $reader    The paged read over `searchQueryDaily`.
 	 * @param KeywordAnalysisService   $analysis  The four derivations.
 	 * @param SiteContentCrawler       $crawler   Our own pages, for the gap check.
 	 * @param IAppConfig               $appConfig Pipelinq app config.
 	 */
 	public function __construct(
-		private readonly SearchQueryReportService $report,
+		private readonly SearchQueryDailyReader $reader,
 		private readonly KeywordAnalysisService $analysis,
 		private readonly SiteContentCrawler $crawler,
 		private readonly IAppConfig $appConfig,
@@ -65,7 +65,7 @@ class KeywordProposals implements KeywordProposalsInterface {
 	 * @spec openspec/specs/marketing-keyword-intelligence/spec.md#requirement-queries-are-grouped-into-position-buckets
 	 */
 	public function forWindow(array $window): array {
-		$read = $this->report->rows(from: $window['from'], to: $window['to'], property: $window['property']);
+		$read = $this->reader->rows(from: $window['from'], to: $window['to'], property: $window['property']);
 		$rows = $read['rows'];
 		$floor = $this->floor();
 		$crawl = $this->crawler->crawl(rows: $rows);

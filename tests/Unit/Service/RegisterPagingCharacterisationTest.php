@@ -2,7 +2,7 @@
 
 /**
  * Characterisation test for the paged register reads of ShillinqInvoiceReader
- * and SearchQueryReportService.
+ * and SearchQueryDailyReader.
  *
  * Pins every findAll call (filters, limit, offset, access flags), where the
  * paging stops (a short page, the row cap, a failed read, a non-list answer),
@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
-use OCA\Pipelinq\Service\SearchConsole\SearchQueryReportService;
+use OCA\Pipelinq\Service\SearchConsole\SearchQueryDailyReader;
 use OCA\Pipelinq\Service\ShillinqInvoiceReader;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -114,7 +114,7 @@ class RegisterPagingCharacterisationTest extends TestCase {
 		$service = $this->searchReport(pages: [array_map($row, range(1, 500)), new RuntimeException('timeout')]);
 		self::assertCount(3, $service->rows(from: '2026-09-01', to: '2026-09-01'));
 		self::assertCount(2, $this->objects->calls);
-		self::assertSame([['SearchQueryReportService: findAll failed', ['exception' => 'timeout']]], $this->warnings);
+		self::assertSame([['SearchQueryDailyReader: findAll failed', ['exception' => 'timeout']]], $this->warnings);
 	}//end testTheSearchReportPages()
 
 	/**
@@ -209,9 +209,9 @@ class RegisterPagingCharacterisationTest extends TestCase {
 	 *
 	 * @param array<int, mixed> $pages The answers.
 	 *
-	 * @return SearchQueryReportService
+	 * @return SearchQueryDailyReader
 	 */
-	private function searchReport(array $pages): SearchQueryReportService {
+	private function searchReport(array $pages): SearchQueryDailyReader {
 		$objects = $this->objectService(pages: $pages);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
@@ -220,6 +220,6 @@ class RegisterPagingCharacterisationTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 
-		return new SearchQueryReportService($container, $appConfig, $time, $this->logger());
+		return new SearchQueryDailyReader($container, $appConfig, $time, $this->logger());
 	}//end searchReport()
 }//end class

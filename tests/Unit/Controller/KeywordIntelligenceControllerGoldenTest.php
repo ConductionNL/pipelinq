@@ -25,7 +25,7 @@ use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\Search\KeywordAnalysisService;
 use OCA\Pipelinq\Service\Search\KeywordTargetService;
 use OCA\Pipelinq\Service\Search\SiteContentCrawler;
-use OCA\Pipelinq\Service\SearchConsole\SearchQueryReportService;
+use OCA\Pipelinq\Service\SearchConsole\SearchQueryDailyReader;
 use OCA\Pipelinq\Tests\Unit\Support\Autowire;
 use OCA\Pipelinq\Tests\Unit\Support\ComparesGolden;
 use OCA\Pipelinq\Tests\Unit\Support\NextcloudDispatch;
@@ -177,7 +177,7 @@ class KeywordIntelligenceControllerGoldenTest extends TestCase {
 			IRequest::class => $request,
 			IUserSession::class => $this->session(uid: (array_key_exists('user', $case) === true ? $case['user'] : 'marketer')),
 			ObjectOwnerAccessPolicy::class => $this->policy(),
-			SearchQueryReportService::class => $this->report(),
+			SearchQueryDailyReader::class => $this->report(),
 			KeywordAnalysisService::class => new KeywordAnalysisService(),
 			SiteContentCrawler::class => $this->crawler(case: $case),
 			KeywordTargetService::class => $this->targets(case: $case),
@@ -236,10 +236,10 @@ class KeywordIntelligenceControllerGoldenTest extends TestCase {
 	/**
 	 * A report whose window holds two queries over two pages.
 	 *
-	 * @return SearchQueryReportService
+	 * @return SearchQueryDailyReader
 	 */
-	private function report(): SearchQueryReportService {
-		$report = $this->createMock(SearchQueryReportService::class);
+	private function report(): SearchQueryDailyReader {
+		$report = $this->createMock(SearchQueryDailyReader::class);
 		$report->method('rows')->willReturnCallback(
 			function (?string $from = null, ?string $to = null, ?string $property = null): array {
 				$this->trace[] = ['rows' => [$from, $to, $property]];

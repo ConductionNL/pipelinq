@@ -2217,22 +2217,22 @@
     "OCA\\Pipelinq\\Service\\RapportageService / toArray method string": {
         "array": []
     },
-    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryReportService / empty array": {
+    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryDailyReader / empty array": {
         "array": []
     },
-    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryReportService / false": {
+    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryDailyReader / false": {
         "array": []
     },
-    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryReportService / getObject array": {
+    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryDailyReader / getObject array": {
         "array": []
     },
-    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryReportService / getObject string": {
+    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryDailyReader / getObject string": {
         "array": []
     },
-    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryReportService / int": {
+    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryDailyReader / int": {
         "array": []
     },
-    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryReportService / jsonSerialize array": {
+    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryDailyReader / jsonSerialize array": {
         "array": [
             {
                 "key": "id",
@@ -2261,7 +2261,7 @@
             }
         ]
     },
-    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryReportService / jsonSerialize array, getObject array": {
+    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryDailyReader / jsonSerialize array, getObject array": {
         "array": [
             {
                 "key": "j",
@@ -2271,16 +2271,16 @@
             }
         ]
     },
-    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryReportService / jsonSerialize null": {
+    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryDailyReader / jsonSerialize null": {
         "array": []
     },
-    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryReportService / jsonSerialize string": {
+    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryDailyReader / jsonSerialize string": {
         "array": []
     },
-    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryReportService / jsonSerialize string, getObject array": {
+    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryDailyReader / jsonSerialize string, getObject array": {
         "array": []
     },
-    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryReportService / list": {
+    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryDailyReader / list": {
         "array": [
             {
                 "key": 0,
@@ -2296,7 +2296,7 @@
             }
         ]
     },
-    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryReportService / nested array with object": {
+    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryDailyReader / nested array with object": {
         "array": [
             {
                 "key": "a",
@@ -2319,19 +2319,19 @@
             }
         ]
     },
-    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryReportService / null": {
+    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryDailyReader / null": {
         "array": []
     },
-    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryReportService / stdClass with properties": {
+    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryDailyReader / stdClass with properties": {
         "array": []
     },
-    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryReportService / string": {
+    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryDailyReader / string": {
         "array": []
     },
-    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryReportService / toArray method array": {
+    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryDailyReader / toArray method array": {
         "array": []
     },
-    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryReportService / toArray method string": {
+    "OCA\\Pipelinq\\Service\\SearchConsole\\SearchQueryDailyReader / toArray method string": {
         "array": []
     },
     "OCA\\Pipelinq\\Service\\SegmentService / empty array": {

@@ -60,7 +60,7 @@ class PayloadToArrayGoldenTest extends TestCase {
 		\OCA\Pipelinq\Service\TemplateApprovalSyncService::class,
 		\OCA\Pipelinq\Service\TrackingLinkService::class,
 		\OCA\Pipelinq\Service\Egress\ConnectorEgress::class,
-		\OCA\Pipelinq\Service\SearchConsole\SearchQueryReportService::class,
+		\OCA\Pipelinq\Service\SearchConsole\SearchQueryDailyReader::class,
 		\OCA\Pipelinq\Service\ShillinqStockReader::class,
 		\OCA\Pipelinq\Service\AnalyticsService::class,
 		\OCA\Pipelinq\Service\ForecastExportService::class,

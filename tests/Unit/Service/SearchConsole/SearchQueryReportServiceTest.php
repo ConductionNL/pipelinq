@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\SearchConsole;
 
+use OCA\Pipelinq\Service\SearchConsole\SearchQueryDailyReader;
 use OCA\Pipelinq\Service\SearchConsole\SearchQueryReportService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -88,7 +89,7 @@ class SearchQueryReportServiceTest extends TestCase {
 		$objectService = $this->objectService;
 		$container->method('get')->willReturn($objectService);
 
-		return new SearchQueryReportService($container, $appConfig, $time, $this->createMock(LoggerInterface::class));
+		return new SearchQueryReportService(new SearchQueryDailyReader($container, $appConfig, $time, $this->createMock(LoggerInterface::class)));
 	}//end build()
 
 	/**
@@ -188,7 +189,7 @@ class SearchQueryReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testImpossibleCalendarDatesFallBackToTheDefaultWindow(): void {
-		$result = $this->build()->rows(from: '2026-02-30', to: '2026-13-01');
+		$result = $this->build()->topQueries(from: '2026-02-30', to: '2026-13-01');
 
 		$this->assertSame('2026-08-07', $result['from']);
 		$this->assertSame('2026-09-04', $result['to']);
@@ -209,11 +210,11 @@ class SearchQueryReportServiceTest extends TestCase {
 		$container->method('get')->willThrowException(new \RuntimeException('app disabled'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
-			'SearchQueryReportService: OpenRegister unavailable',
+			'SearchQueryDailyReader: OpenRegister unavailable',
 			['exception' => 'app disabled']
 		);
 
-		$report = (new SearchQueryReportService($container, $appConfig, $time, $logger))->topQueries();
+		$report = (new SearchQueryReportService(new SearchQueryDailyReader($container, $appConfig, $time, $logger)))->topQueries();
 
 		$this->assertSame(['from' => '2026-08-07', 'to' => '2026-09-04', 'rows' => [], 'totalQueries' => 0], $report);
 	}//end testWithoutOpenRegisterTheReportIsEmptyAndAWarningIsLogged()

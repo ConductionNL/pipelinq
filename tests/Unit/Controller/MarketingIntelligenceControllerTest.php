@@ -50,7 +50,7 @@ use OCA\Pipelinq\Service\Matomo\MatomoReportService;
 use OCA\Pipelinq\Service\Search\KeywordAnalysisService;
 use OCA\Pipelinq\Service\Search\KeywordTargetService;
 use OCA\Pipelinq\Service\Search\SiteContentCrawler;
-use OCA\Pipelinq\Service\SearchConsole\SearchQueryReportService;
+use OCA\Pipelinq\Service\SearchConsole\SearchQueryDailyReader;
 use OCA\Pipelinq\Service\Social\ConnectionAuditService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -149,7 +149,7 @@ class MarketingIntelligenceControllerTest extends TestCase {
 		array $rows = [],
 		bool $crawled = false,
 	): KeywordIntelligenceController {
-		$report = $this->createMock(SearchQueryReportService::class);
+		$report = $this->createMock(SearchQueryDailyReader::class);
 		$report->method('rows')->willReturn(['from' => '2026-08-08', 'to' => '2026-09-05', 'rows' => $rows]);
 
 		$crawler = $this->createMock(SiteContentCrawler::class);
@@ -188,7 +188,7 @@ class MarketingIntelligenceControllerTest extends TestCase {
 			class: KeywordIntelligenceController::class,
 			doubles: [
 				IRequest::class => $request,
-				SearchQueryReportService::class => $report,
+				SearchQueryDailyReader::class => $report,
 				KeywordAnalysisService::class => new KeywordAnalysisService(),
 				SiteContentCrawler::class => $crawler,
 				KeywordTargetService::class => $targets,
