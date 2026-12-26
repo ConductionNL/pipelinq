@@ -369,6 +369,30 @@ class ShillinqInvoiceReaderTest extends TestCase {
 	}//end testAnUnavailableObjectServiceReadsNothing()
 
 	/**
+	 * When OpenRegister cannot be asked, the caller may not read, and the log says why.
+	 *
+	 * @return void
+	 */
+	public function testAnUnavailableOpenRegisterAnswersNoToTheReadRight(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('no openregister'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('ShillinqInvoiceReader: the invoice read right could not be checked', ['exception' => 'no openregister']);
+		$reader = new class ($container, $logger) extends ShillinqInvoiceReader {
+
+			/**
+			 * @return bool
+			 */
+			protected function probe(): bool {
+				return true;
+			}//end probe()
+		};
+
+		$this->assertFalse(condition: $reader->callerMayRead());
+	}//end testAnUnavailableOpenRegisterAnswersNoToTheReadRight()
+
+	/**
 	 * A paid row that carries no id of any kind is dropped, not counted under an empty id.
 	 *
 	 * @return void
