@@ -38,6 +38,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BlastServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Marketing\BlastObjectStore;
 use OCA\Pipelinq\Service\Marketing\BlastSendRun;
 use OCA\Pipelinq\Service\Marketing\ListPage;
@@ -127,6 +128,7 @@ class BlastService implements BlastServiceInterface {
 	 * @param SegmentService $segmentService Segment evaluator.
 	 * @param MailTransportService $mailTransportService Transport resolution + per-delivery dispatch.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-04-blast-attribution-services/tasks.md#task-2.3
 	 */
@@ -136,6 +138,7 @@ class BlastService implements BlastServiceInterface {
 		private SegmentService $segmentService,
 		private MailTransportService $mailTransportService,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -1730,7 +1733,7 @@ class BlastService implements BlastServiceInterface {
 	 * @return BlastObjectStore
 	 */
 	private function objectStore(): BlastObjectStore {
-		$this->objectStore ??= new BlastObjectStore(container: $this->container, appConfig: $this->appConfig, logger: $this->logger);
+		$this->objectStore ??= new BlastObjectStore(container: $this->container, logger: $this->logger, registerResolver: $this->registerResolver);
 		return $this->objectStore;
 	}//end objectStore()
 

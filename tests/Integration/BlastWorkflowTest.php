@@ -314,6 +314,7 @@ class BlastWorkflowTest extends TestCase {
 			$segmentService,
 			$mailTransportService,
 			$this->logger,
+			new \OCA\Pipelinq\Service\RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$objectService = $this->objectService;
