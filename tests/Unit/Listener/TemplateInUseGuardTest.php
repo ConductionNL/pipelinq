@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\Pipelinq\Listener\TemplateInUseGuard;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -87,7 +88,7 @@ class TemplateInUseGuardTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
-		return new TemplateInUseGuard($this->objects, $config, $l10n, $this->createMock(LoggerInterface::class));
+		return new TemplateInUseGuard($this->objects, $config, $l10n, $this->createMock(LoggerInterface::class), new RegisterResolverService($config));
 	}//end guard()
 
 	/**
@@ -210,7 +211,7 @@ class TemplateInUseGuardTest extends TestCase {
 		);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
-		$guard = new TemplateInUseGuard($this->objects, $config, $l10n, $this->createMock(LoggerInterface::class));
+		$guard = new TemplateInUseGuard($this->objects, $config, $l10n, $this->createMock(LoggerInterface::class), new RegisterResolverService($config));
 		$event = $this->deletingTemplate();
 
 		$guard->handle($event);

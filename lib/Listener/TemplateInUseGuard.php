@@ -31,6 +31,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -65,12 +66,14 @@ class TemplateInUseGuard implements IEventListener {
 	 * @param IAppConfig             $appConfig     App config (register and schema ids).
 	 * @param IL10N                  $l10n          Translator for the refusal.
 	 * @param LoggerInterface        $logger        Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private ObjectServiceInterface $objectService,
 		private IAppConfig $appConfig,
 		private IL10N $l10n,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -133,7 +136,7 @@ class TemplateInUseGuard implements IEventListener {
 	 * @spec openspec/specs/marketing-mail-templates/spec.md#REQ-MMT-001
 	 */
 	private function scheduledMailingUsing(string $templateId): ?string {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'blast_schema', '');
 		if (in_array('', [$templateId, $register, $schema], true) === true) {
 			return null;

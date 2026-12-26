@@ -29,6 +29,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -65,6 +66,7 @@ class StageLimitGuard implements IEventListener {
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param IL10N $l10n Words the refusal in the user's language.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/changes/pipeline-stage-limit/specs/pipeline-stage-limits/spec.md#requirement-no-write-puts-an-item-into-a-full-stage-req-psl-002
 	 */
@@ -74,6 +76,7 @@ class StageLimitGuard implements IEventListener {
 		private IAppConfig $appConfig,
 		private IL10N $l10n,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -201,7 +204,7 @@ class StageLimitGuard implements IEventListener {
 	 * @return array<string, mixed> The pipeline, or empty when it cannot be read.
 	 */
 	private function pipeline(string $pipelineId): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pipeline_schema', '');
 		if ($register === '' || $schema === '') {
 			return [];
@@ -328,7 +331,7 @@ class StageLimitGuard implements IEventListener {
 	 * @return int The count.
 	 */
 	private function countInStage(PipelineStageEntry $entry): int {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$count = 0;
 		foreach ($this->mappings(pipeline: $entry->pipeline) as $mapping) {
 			$filters = $this->filtersFor(slug: $mapping['schemaSlug']);

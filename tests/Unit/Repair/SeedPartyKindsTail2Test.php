@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PartyKindRegistryServiceInterface;
 use OCA\Pipelinq\Repair\SeedPartyKinds;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -70,7 +71,7 @@ class SeedPartyKindsTail2Test extends TestCase {
 		$this->registry = $this->createMock(PartyKindRegistryServiceInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		return new SeedPartyKinds($appConfig, $this->objectService, $this->registry, $this->logger);
+		return new SeedPartyKinds($appConfig, $this->objectService, $this->registry, $this->logger, new RegisterResolverService($appConfig));
 	}
 
 	/**

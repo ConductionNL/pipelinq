@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\Pipelinq\Repair\IngestProductVendorMaster;
 use OCA\Pipelinq\Service\ContactVcardService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -243,7 +244,7 @@ class IngestProductVendorMasterTest extends TestCase {
 			$vcard,
 			$container,
 			$this->createMock(LoggerInterface::class),
-		);
+			new RegisterResolverService($appConfig),);
 	}//end makeRepair()
 
 	/**
@@ -443,7 +444,7 @@ class IngestProductVendorMasterTest extends TestCase {
 			contactVcardService: $this->createMock(originalClassName: ContactVcardService::class),
 			container: $container,
 			logger: $logger,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 
 		$maps = $repair->ingest(export: ['vendors' => [['ref' => 'shil-v-1', 'name' => 'Acme Supplies']]]);
 
@@ -506,7 +507,7 @@ class IngestProductVendorMasterTest extends TestCase {
 			contactVcardService: $this->createMock(originalClassName: ContactVcardService::class),
 			container: $container,
 			logger: $logger,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 
 		$repair->ingest(export: ['vendors' => [['ref' => 'v-1', 'name' => 'Acme']]]);
 	}//end testAFailingContactsLookupIsLogged()

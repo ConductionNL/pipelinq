@@ -16,6 +16,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\Pipelinq\Listener\TaskAssignedListener;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -75,7 +76,7 @@ class TaskAssignedListenerTest extends TestCase {
 		$entity->setUuid('t-1');
 		$entity->setSchema($schema);
 		$entity->setObject($data);
-		(new TaskAssignedListener($config, $session, $notifications, $objects, $this->createMock(LoggerInterface::class)))
+		(new TaskAssignedListener($config, $session, $notifications, $objects, $this->createMock(LoggerInterface::class), new RegisterResolverService($config)))
 			->handle(new ObjectCreatedEvent($entity));
 		return $this->sent;
 	}//end create()

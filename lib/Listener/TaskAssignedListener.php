@@ -30,6 +30,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\EventDispatcher\Event;
@@ -62,6 +63,7 @@ class TaskAssignedListener implements IEventListener {
 	 * @param NotificationService    $notifications Sends the notification.
 	 * @param ObjectServiceInterface $objectService Reads the task's client.
 	 * @param LoggerInterface        $logger        The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -69,6 +71,7 @@ class TaskAssignedListener implements IEventListener {
 		private readonly NotificationService $notifications,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -198,7 +201,7 @@ class TaskAssignedListener implements IEventListener {
 			return '';
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		try {
 			$client = $this->objectService->find(id: $clientId, options: new ObjectFindOptions(register: $register, schema: $schema));

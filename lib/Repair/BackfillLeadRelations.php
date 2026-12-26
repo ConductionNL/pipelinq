@@ -42,6 +42,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Repair;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Repair\Support\ReadsSchemaRows;
 use OCA\Pipelinq\Repair\Support\ResolvesObjectService;
 use OCA\Pipelinq\Repair\Support\SchemaWriteTarget;
@@ -80,6 +81,7 @@ class BackfillLeadRelations implements IRepairStep {
 	 * @param ContainerInterface $container   Container, used to reach OpenRegister's ObjectService.
 	 * @param IGroupManager      $groupManager Group manager, used to resolve an acting admin.
 	 * @param LoggerInterface    $logger      PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param LeadStagePlacer    $placer      Puts a stage-less lead in its pipeline's first open stage.
 	 */
 	public function __construct(
@@ -87,6 +89,7 @@ class BackfillLeadRelations implements IRepairStep {
 		private readonly ContainerInterface $container,
 		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 		private readonly LeadStagePlacer $placer = new LeadStagePlacer(),
 	) {
 	}//end __construct()
@@ -177,7 +180,7 @@ class BackfillLeadRelations implements IRepairStep {
 	 * @spec openspec/specs/lead-management/spec.md#requirement-lead-crud-mvp
 	 */
 	public function run(IOutput $output): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$leadSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		$pipelineSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pipeline_schema', '');
 

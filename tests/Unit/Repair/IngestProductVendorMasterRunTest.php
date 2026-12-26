@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 
 use OCA\Pipelinq\Kernel\Contracts\ContactVcardServiceInterface;
 use OCA\Pipelinq\Repair\IngestProductVendorMaster;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
@@ -108,7 +109,7 @@ final class IngestProductVendorMasterRunTest extends TestCase {
 			$this->createMock(ContactVcardServiceInterface::class),
 			$this->container,
 			$this->logger,
-		);
+			new RegisterResolverService($this->appConfig),);
 	}//end repair()
 
 	/**

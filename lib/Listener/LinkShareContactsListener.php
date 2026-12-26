@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\ObjectEntityData;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\EventDispatcher\Event;
@@ -66,12 +67,14 @@ class LinkShareContactsListener implements IEventListener
      * @param IAppConfig         $appConfig   The register and contact schema.
      * @param IUserSession       $userSession The signed-in user.
      * @param LoggerInterface    $logger      Logger.
+     * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
      */
     public function __construct(
         private readonly ContainerInterface $container,
         private readonly IAppConfig $appConfig,
         private readonly IUserSession $userSession,
         private readonly LoggerInterface $logger,
+        private readonly RegisterResolverServiceInterface $registerResolver,
     ) {
 
     }//end __construct()
@@ -163,7 +166,7 @@ class LinkShareContactsListener implements IEventListener
      */
     private function contactSchema(): array|null
     {
-        $register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+        $register = $this->registerResolver->resolve();
         $schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
         if ($register === '' || $schema === '') {
             return null;

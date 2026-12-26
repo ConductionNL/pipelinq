@@ -29,6 +29,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\Pipelinq\Listener\LeadStageCreatingListener;
 use OCA\Pipelinq\Service\LeadStagePlacer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -67,7 +68,7 @@ class LeadStageCreatingListenerEdgesTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
-		$listener = new LeadStageCreatingListener($config, $container, new LeadStagePlacer(), $this->createMock(LoggerInterface::class));
+		$listener = new LeadStageCreatingListener($config, $container, new LeadStagePlacer(), $this->createMock(LoggerInterface::class), new RegisterResolverService($config));
 		$listener->handle(new ObjectCreatedEvent($this->lead()));
 	}//end testAnEventOtherThanCreatingIsIgnored()
 
@@ -90,7 +91,7 @@ class LeadStageCreatingListenerEdgesTest extends TestCase {
 		$event = new ObjectCreatingEvent($this->lead());
 		$event->setModifiedData(['source' => 'website']);
 
-		$listener = new LeadStageCreatingListener($config, $container, new LeadStagePlacer(), $this->createMock(LoggerInterface::class));
+		$listener = new LeadStageCreatingListener($config, $container, new LeadStagePlacer(), $this->createMock(LoggerInterface::class), new RegisterResolverService($config));
 		$listener->handle($event);
 
 		$this->assertSame(['source' => 'website'], $event->getModifiedData());

@@ -15,6 +15,7 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Repair\BackfillLeadCloseDates;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
@@ -173,7 +174,7 @@ class BackfillLeadCloseDatesTest extends TestCase {
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('get')->willReturn(null);
 
-		$step = new BackfillLeadCloseDates($appConfig, $container, $groupManager, $this->createMock(LoggerInterface::class));
+		$step = new BackfillLeadCloseDates($appConfig, $container, $groupManager, $this->createMock(LoggerInterface::class), new RegisterResolverService($appConfig));
 		$step->run($this->createMock(IOutput::class));
 
 		$this->assertCount(1, $objects->saves);
@@ -202,7 +203,7 @@ class BackfillLeadCloseDatesTest extends TestCase {
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('get')->willReturn(null);
 
-		return new BackfillLeadCloseDates($appConfig, $container, $groupManager, $this->createMock(LoggerInterface::class));
+		return new BackfillLeadCloseDates($appConfig, $container, $groupManager, $this->createMock(LoggerInterface::class), new RegisterResolverService($appConfig));
 	}//end step()
 
 	/**

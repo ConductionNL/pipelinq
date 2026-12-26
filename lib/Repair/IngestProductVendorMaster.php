@@ -51,6 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ContactVcardServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Repair\Support\SourceRecordLink;
 use OCA\Pipelinq\Repair\Support\SupplierTarget;
 use OCA\Pipelinq\Repair\Support\VendorMasterLookup;
@@ -142,6 +143,7 @@ class IngestProductVendorMaster implements IRepairStep {
 	 * @param ContactVcardServiceInterface $contactVcardService The vCard sync service.
 	 * @param ContainerInterface $container The DI container (ObjectService lookup).
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppManager $appManager,
@@ -149,6 +151,7 @@ class IngestProductVendorMaster implements IRepairStep {
 		private readonly ContactVcardServiceInterface $contactVcardService,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -373,7 +376,7 @@ class IngestProductVendorMaster implements IRepairStep {
 	 */
 	private function matchFillOrCreateProduct(array $shillinqProduct): string|null {
 		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'product_schema', '');
 
 		if ($registerId === '' || $schemaId === '') {
@@ -529,7 +532,7 @@ class IngestProductVendorMaster implements IRepairStep {
 	private function vendorSupplierTarget(array $vendor): ?SupplierTarget {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+			$registerId = $this->registerResolver->resolve();
 			$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'supplier_schema', '');
 		} catch (\Throwable $e) {
 			$this->logVendorFailure(vendor: $vendor, error: $e);

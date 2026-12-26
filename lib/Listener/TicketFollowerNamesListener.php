@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Listener;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -96,11 +97,13 @@ class TicketFollowerNamesListener extends TicketSaveListener {
 	 * @param ObjectServiceInterface $objectService Reads the followed contacts.
 	 * @param IAppConfig             $appConfig     The app configuration (register, schemas).
 	 * @param LoggerInterface        $logger        Logs a contact that could not be read.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -282,7 +285,7 @@ class TicketFollowerNamesListener extends TicketSaveListener {
 	 * @return string The name.
 	 */
 	private function nameOf(string $id, string $client): string {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
 		if ($register === '' || $schema === '') {
 			return '';

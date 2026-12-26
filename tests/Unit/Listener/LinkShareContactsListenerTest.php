@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener {
 
 	use OCA\Keepiq\Event\LinkShare\LinkShareContactsRequestedEvent;
 	use OCA\Pipelinq\Listener\LinkShareContactsListener;
+	use OCA\Pipelinq\Service\RegisterResolverService;
 	use OCP\EventDispatcher\Event;
 	use OCP\IAppConfig;
 	use OCP\IUser;
@@ -80,7 +81,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener {
 				$user->method('getUID')->willReturn($sessionUid);
 			}
 			$session->method('getUser')->willReturn($user);
-			return new LinkShareContactsListener($container, $config, $session, $this->createMock(LoggerInterface::class));
+			return new LinkShareContactsListener($container, $config, $session, $this->createMock(LoggerInterface::class), new RegisterResolverService($config));
 		}
 
 		public function record(array $config, bool $rbac, bool $multitenancy): void {

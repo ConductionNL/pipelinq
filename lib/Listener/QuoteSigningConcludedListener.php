@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Listener;
 
 use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Quote\QuoteSigningDocument;
 use OCA\Pipelinq\Service\Quote\QuoteSigningRequester;
@@ -86,12 +87,14 @@ class QuoteSigningConcludedListener implements IEventListener {
 	 * @param QuoteSigningDocument $document  Stores the signed copy with the quote.
 	 * @param IAppConfig           $appConfig Holds the register.
 	 * @param LoggerInterface      $logger    Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly MainRegisterReader $quotes,
 		private readonly QuoteSigningDocument $document,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -265,7 +268,7 @@ class QuoteSigningConcludedListener implements IEventListener {
 			return $quote;
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$stored   = $this->document->storeSigned(quoteId: $outcome['quoteId'], registerId: $register, fileRef: $outcome['documentRef']);
 		if ($stored !== '') {
 			$quote['signedDocument'] = $stored;

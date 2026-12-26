@@ -45,8 +45,8 @@ namespace OCA\Pipelinq\Repair;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PosBookkeepingServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
 use OCP\App\IAppManager;
@@ -89,6 +89,7 @@ class MigratePosBookkeepingToShillinq implements IRepairStep {
 	 * @param ContainerInterface $container The DI container (OR ObjectService).
 	 * @param PosBookkeepingServiceInterface $service The bookkeeping service (registry raise).
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppManager $appManager,
@@ -96,6 +97,7 @@ class MigratePosBookkeepingToShillinq implements IRepairStep {
 		private readonly ContainerInterface $container,
 		private readonly PosBookkeepingServiceInterface $service,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -128,7 +130,7 @@ class MigratePosBookkeepingToShillinq implements IRepairStep {
 			return;
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		if ($register === '') {
 			$output->warning('Pipelinq register not configured — skipping POS bookkeeping migration.');
 			return;

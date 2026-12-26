@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyDispatchServiceInterface;
 use OCA\Pipelinq\Listener\Support\DefersObjectWork;
@@ -95,6 +96,7 @@ class SurveyDispatchListener implements IEventListener, DeferredObjectWork {
 	 * @param IAppConfig $appConfig App config, holding the register and contact schema.
 	 * @param ListenerDeferralService $deferral The actor-forwarding deferral service.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly SurveyDispatchServiceInterface $dispatchService,
@@ -103,6 +105,7 @@ class SurveyDispatchListener implements IEventListener, DeferredObjectWork {
 		private readonly IAppConfig $appConfig,
 		private readonly ListenerDeferralService $deferral,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -284,7 +287,7 @@ class SurveyDispatchListener implements IEventListener, DeferredObjectWork {
 	 * @return array<string, mixed>|null The data.
 	 */
 	private function read(string $uuid, string $schema): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		if ($uuid === '' || $schema === '' || $register === '') {
 			return null;
 		}

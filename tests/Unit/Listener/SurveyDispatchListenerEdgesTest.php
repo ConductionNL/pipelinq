@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\Pipelinq\Listener\SurveyDispatchListener;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SurveyDispatchService;
 use OCP\IAppConfig;
@@ -118,7 +119,7 @@ class SurveyDispatchListenerEdgesTest extends TestCase {
 			appConfig: $config,
 			deferral: $this->deferral,
 			logger: $this->logger,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $config),);
 	}//end listener()
 
 	/**
