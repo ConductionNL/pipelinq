@@ -348,4 +348,38 @@ describe('the blast wizard, driven on screen', () => {
 		w.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 		expect(close).toHaveBeenCalledTimes(2)
 	})
+
+	it('offers the active mail transports and pre-selects the default one', async () => {
+		const { w } = await openWizard()
+
+		const transportCall = axios.get.mock.calls.find(([url]) =>
+			url.includes('/pipelinq/mailTransport'),
+		)
+		expect(transportCall[0]).toContain('active=true')
+		expect(w.vm.transports).toEqual([
+			{ id: 'tr1', label: 'SMTP', default: true },
+			{ id: 'tr2', label: 'Bulk', default: false },
+		])
+		expect(w.vm.selectedTransport).toEqual({
+			id: 'tr1',
+			label: 'SMTP',
+			default: true,
+		})
+		expect(w.vm.model.transportId).toBe('tr1')
+	})
+
+	it('leaves the transport empty when none is marked default', async () => {
+		const get = axios.get
+		axios.get = vi.fn(async (url) =>
+			url.includes('/pipelinq/mailTransport')
+				? { data: { results: [{ id: 'tr2', displayName: 'Bulk' }] } }
+				: get(url),
+		)
+
+		const { w } = await openWizard()
+
+		expect(w.vm.transports).toHaveLength(1)
+		expect(w.vm.selectedTransport).toBeNull()
+		expect(w.vm.model.transportId).toBe('')
+	})
 })

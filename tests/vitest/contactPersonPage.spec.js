@@ -58,6 +58,30 @@ describe('the contact page as the board', () => {
 		}
 	})
 
+	it('reads the strip in Dutch as the board draws it', () => {
+		const nl = JSON.parse(
+			fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+		).translations
+		expect(
+			widget('contact-panels').content.tabs.map((t) => nl[t.label]),
+		).toEqual([
+			'Overzicht',
+			'Deals',
+			'Verzoeken',
+			'Contactmomenten',
+			'Boekingen',
+			'Relaties',
+			'Abonnementen',
+			'BSN en BRP',
+			'Kanalen',
+			'Mail',
+			'Berichten',
+			'Afspraken',
+			'Bestanden',
+			'Geschiedenis',
+		])
+	})
+
 	it('holds Overview as headed sections: details, deals, relationships, channels', () => {
 		const sections = widget('contact-overview').content.sections
 		expect(widget('contact-overview').type).toBe('sections')

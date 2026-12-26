@@ -12,6 +12,7 @@ every list and panel of the person as a tab with History last, and SHALL keep it
 records and the three newest changes.
 
 #### Scenario: PqContactPerson
+@e2e exclude covered by tests/vitest/contactPersonPage.spec.js ("draws the board strip, History last", "reads the strip in Dutch as the board draws it" and "keeps the side column short", vitest over the contact page config and the Dutch catalogue): the strip has the fourteen tabs in the order named here with these Dutch labels, and the side column holds the open deals, related, the sync card and the last three changes (the sync card is the address book card the next requirement adds); renaming, dropping or reordering a tab, or changing a Dutch label, fails it. Rendering on a real contact stays a browser concern.
 
 - **WHEN** a user opens Joke Smit
 - **THEN** the strip reads Overzicht, Deals, Verzoeken, Contactmomenten, Boekingen, Relaties, Abonnementen, BSN en BRP,
