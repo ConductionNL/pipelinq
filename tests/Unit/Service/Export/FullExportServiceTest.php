@@ -104,6 +104,7 @@ class FullExportServiceTest extends TestCase {
 			container: $this->createMock(ContainerInterface::class),
 			appConfig: $appConfig,
 			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		return new FullExportService(

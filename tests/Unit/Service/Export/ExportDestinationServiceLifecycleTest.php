@@ -27,6 +27,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Adapter\ExportSinkInterface;
 use OCA\Pipelinq\Adapter\ExportSinkRegistry;
 use OCA\Pipelinq\Service\Export\ExportDestinationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -239,6 +240,7 @@ class ExportDestinationServiceLifecycleTest extends TestCase {
 			container: $this->createMock(ContainerInterface::class),
 			appConfig: $this->appConfig(),
 			objectService: $this->objectService(),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig()),
 			sinks: new ExportSinkRegistry([$sink]),
 			connectorRegister: FakeSlugResolver::connectorRegister($registers),
 			logger: $this->createMock(LoggerInterface::class),

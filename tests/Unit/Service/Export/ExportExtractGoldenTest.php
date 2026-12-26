@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\Export\ExportDataService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -162,6 +163,7 @@ class ExportExtractGoldenTest extends TestCase {
 			container: $this->createMock(originalClassName: ContainerInterface::class),
 			appConfig: $appConfig,
 			objectService: $store,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		try {

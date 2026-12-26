@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Adapter\ExportSinkRegistry;
 use OCA\Pipelinq\Service\Export\ExportDestinationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IAppConfig;
@@ -110,6 +111,7 @@ class ExportMailDestinationTest extends TestCase {
 			container: $this->createMock(ContainerInterface::class),
 			appConfig: $appConfig,
 			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			sinks: new ExportSinkRegistry([]),
 			connectorRegister: FakeSlugResolver::connectorRegister(),
 			logger: $this->createMock(LoggerInterface::class),

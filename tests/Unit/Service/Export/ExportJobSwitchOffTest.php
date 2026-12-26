@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\Export\ExportDestinationService;
 use OCA\Pipelinq\Service\Export\ExportJobService;
 use OCA\Pipelinq\Service\Export\ExportJobSwitchOffNotifier;
 use OCA\Pipelinq\Service\Export\ExportRunSummary;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -137,6 +138,7 @@ class ExportJobSwitchOffTest extends TestCase {
 			$this->createMock(ContainerInterface::class),
 			$appConfig,
 			$objects,
+			new RegisterResolverService(appConfig: $appConfig),
 			$this->destinations,
 			$this->createMock(ExportDataService::class),
 			$this->createMock(CronExpressionHelper::class),

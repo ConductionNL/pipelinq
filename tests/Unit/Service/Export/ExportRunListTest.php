@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Export\ExportRunService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -56,7 +57,7 @@ class ExportRunListTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => ['register' => 'r', 'exportRun_schema' => 's'][$key] ?? $default);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
-		$service = new ExportRunService($container, $appConfig, $objects);
+		$service = new ExportRunService($container, $appConfig, $objects, new RegisterResolverService(appConfig: $appConfig));
 
 		$this->assertSame(['b', 'a', 'd', 'c'], array_column($service->listRuns(filters: ['job_id' => '', 'status' => '']), 'id'));
 		$this->assertSame(['b', 'a'], array_column($service->listRuns(filters: ['job_id' => 7, 'status' => 'failed', 'date_from' => '2026-03-02T10:00:00Z', 'date_to' => '2026-03-05T10:00:00Z']), 'id'));

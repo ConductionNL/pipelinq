@@ -26,6 +26,7 @@ use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCA\Pipelinq\Service\Export\ExportDestinationService;
 use OCA\Pipelinq\Service\Export\ExportJobService;
 use OCA\Pipelinq\Service\Export\ExportRunSummary;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
@@ -133,6 +134,7 @@ class ExportJobServiceTest extends TestCase {
 			$this->createMock(ContainerInterface::class),
 			$appConfig,
 			$this->objects,
+			new RegisterResolverService(appConfig: $appConfig),
 			$this->destinations,
 			$this->data,
 			$cron,

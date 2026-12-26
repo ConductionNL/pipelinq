@@ -171,7 +171,7 @@ class FullExportAttachedFilesTest extends TestCase {
 
 		return new FullExportService(
 			configFiles: $loader,
-			formatter: new ExportDataService(container: $this->createMock(ContainerInterface::class), appConfig: $appConfig, objectService: $objects),
+			formatter: new ExportDataService(container: $this->createMock(ContainerInterface::class), appConfig: $appConfig, objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $appConfig)),
 			objectService: $objects,
 			appConfig: $appConfig,
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),
