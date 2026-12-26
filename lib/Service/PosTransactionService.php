@@ -703,21 +703,33 @@ class PosTransactionService implements PosTransactionServiceInterface {
 		$mode   = $this->normalizePriceMode(mode: ($transaction['priceMode'] ?? null));
 		$totals = $this->computeTotals(lines: $this->fetchLines(transactionId: $id), priceMode: $mode);
 
-		$shiftId = ($transaction['shift'] ?? null);
-		if (is_string($shiftId) === false || $shiftId === '') {
-			$shiftId = $this->findOpenShiftId(transaction: $transaction, userId: $userId);
-		}
-
 		return array_merge(
 			$transaction,
 			$totals,
 			[
 				'confirmedAt' => $this->now(),
 				'parkedAt' => null,
-				'shift' => $shiftId,
+				'shift' => $this->shiftOf(transaction: $transaction, userId: $userId),
 			]
 		);
 	}//end stagedForConfirm()
+
+	/**
+	 * The transaction's own shift, or else the open shift it belongs to.
+	 *
+	 * @param array<string, mixed> $transaction The transaction to confirm.
+	 * @param string               $userId      The acting user UID.
+	 *
+	 * @return string|null The shift's UUID, or null when there is none.
+	 */
+	private function shiftOf(array $transaction, string $userId): ?string {
+		$shiftId = ($transaction['shift'] ?? null);
+		if (is_string($shiftId) === true && $shiftId !== '') {
+			return $shiftId;
+		}
+
+		return $this->findOpenShiftId(transaction: $transaction, userId: $userId);
+	}//end shiftOf()
 
 	/**
 	 * Settle a confirmed transaction (payment received).
@@ -768,25 +780,47 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @return void
 	 */
 	private function emitSettleEvents(?PosTenderService $tenderService, string $id): void {
-		// Emit a TenderPostedEvent per tender so Shillinq posts each leg to
-		// its configured GL account (pos-split-tender REQ-PST-006). The
-		// emitter is fire-and-forget — failure NEVER aborts the settle path
-		// (a tender that did not post is picked up by TenderPostedRetryJob).
-		if ($tenderService !== null) {
-			try {
-				$tenderService->emitTendersPosted(transactionId: $id);
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					'Pipelinq: tender CloudEvent emission failed; retry job will pick up',
-					['id' => $id, 'exception' => $e->getMessage()]
-				);
-			}
+		$this->emitTendersOf(tenderService: $tenderService, id: $id);
+		$this->emitStockMovedOf(id: $id);
+	}//end emitSettleEvents()
+
+	/**
+	 * Emit a TenderPostedEvent per tender, so Shillinq posts each leg to its
+	 * configured GL account (pos-split-tender REQ-PST-006). Fire-and-forget:
+	 * a failure never aborts the settle path; TenderPostedRetryJob picks up a
+	 * tender that did not post.
+	 *
+	 * @param PosTenderService|null $tenderService The tender service, or null when tenders are not configured.
+	 * @param string                $id            The transaction UUID.
+	 *
+	 * @return void
+	 */
+	private function emitTendersOf(?PosTenderService $tenderService, string $id): void {
+		if ($tenderService === null) {
+			return;
 		}
 
-		// Emit the stock-moved CloudEvent from the SAME commit path as the
-		// tender-posted event(s) above, so a POS sale posts payment AND stock
-		// atomically (pos-stock-moved-event). Fire-and-forget: a downstream
-		// failure (e.g. shillinq offline) NEVER aborts a completed settle.
+		try {
+			$tenderService->emitTendersPosted(transactionId: $id);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'Pipelinq: tender CloudEvent emission failed; retry job will pick up',
+				['id' => $id, 'exception' => $e->getMessage()]
+			);
+		}
+	}//end emitTendersOf()
+
+	/**
+	 * Emit the stock-moved CloudEvent from the same commit path as the
+	 * tender-posted events, so a POS sale posts payment and stock together
+	 * (pos-stock-moved-event). Fire-and-forget: a downstream failure, such as
+	 * shillinq being offline, never aborts a completed settle.
+	 *
+	 * @param string $id The transaction UUID.
+	 *
+	 * @return void
+	 */
+	private function emitStockMovedOf(string $id): void {
 		try {
 			$this->emitStockMovedEvent(transactionId: $id);
 		} catch (\Throwable $e) {
@@ -795,7 +829,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 				['id' => $id, 'exception' => $e->getMessage()]
 			);
 		}
-	}//end emitSettleEvents()
+	}//end emitStockMovedOf()
 
 	/**
 	 * Lazy resolver for the tender-domain service. Returns null when OR /
