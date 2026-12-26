@@ -114,6 +114,10 @@ final class PortalMessages {
 			// the portal lists the conversation once and shows its earlier
 			// messages under the opened one.
 			'threadField'      => 'parentTicket',
+			// Who wrote the message: inbound for the client, outbound for
+			// the team, so the portal draws the client's own posts apart
+			// (board conduction/PtMessages).
+			'directionField'   => 'direction',
 			'defaultSort'      => ['field' => 'occurredAt', 'direction' => 'desc'],
 		];
 	}//end collection()
