@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  * contact channels section also summarises the preferences and saves a
  * channel list with its primary value mirrored.
  */
+
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const dialogs = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn() }))

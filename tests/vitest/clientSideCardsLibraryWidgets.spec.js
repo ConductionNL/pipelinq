@@ -1,5 +1,5 @@
 // @vitest-environment node
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -11,6 +11,7 @@
  *
  * @spec openspec/changes/client-side-cards-library-widgets/specs/client-side-cards-library-widgets/spec.md#requirement-the-client-side-cards-are-library-widgets
  */
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'

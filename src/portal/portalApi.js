@@ -1,4 +1,4 @@
-/**
+/*!
  * Customer portal API client.
  *
  * A thin fetch wrapper for the separate-auth-domain portal. The portal does NOT

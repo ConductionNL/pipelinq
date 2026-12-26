@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,6 +23,7 @@
  * documented test.fixme blocks at the bottom (a real store-registration bug,
  * not a test defect).
  */
+
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

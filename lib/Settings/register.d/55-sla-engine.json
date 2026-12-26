@@ -23,7 +23,7 @@
         "version": "1.1.0",
         "summary": "A Service Level Agreement policy: tier-scoped response/resolution targets and escalation chain.",
         "description": "Defines SLA targets (acknowledgement, first-response, resolution) and escalation chain for one or more tracked object types. Resolved at object-creation time and snapshot onto the object via slaStatus (policy immutability per object).",
-        "@type": "Thing",
+        "x-schema-org": "schema:Thing",
         "required": [
           "name",
           "appliesTo",
@@ -307,7 +307,7 @@
         "version": "1.0.0",
         "summary": "Immutable audit record of an SLA escalation firing.",
         "description": "One record per escalation step firing against a tracked object. Records actor, channel, consumed percentage and acknowledgement state. Append-only by convention.",
-        "@type": "Thing",
+        "x-schema-org": "schema:Thing",
         "required": [
           "policyId",
           "targetObjectType",

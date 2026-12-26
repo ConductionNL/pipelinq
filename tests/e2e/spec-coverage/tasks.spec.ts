@@ -1,10 +1,11 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Gate-19 behavioral e2e coverage for the Tasks index page (/tasks).
  * Maps to openspec/specs/task-background-jobs/spec.md.
  */
+
 import { expect, test } from '@playwright/test'
 import {
 	assertNoHardError,

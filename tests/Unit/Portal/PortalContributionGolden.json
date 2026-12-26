@@ -299,7 +299,14 @@
                     "autoRenew",
                     "noticePeriodDays",
                     "purchaseOrderNumber",
-                    "processingAgreementSignedOn"
+                    "processingAgreementSignedOn",
+                    "responseTimeHours",
+                    "availability",
+                    "paymentTermDays",
+                    "pageCount",
+                    "signers",
+                    "preparedByName",
+                    "preparedAt"
                 ]
             },
             {

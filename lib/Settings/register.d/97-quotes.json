@@ -16,7 +16,6 @@
         "icon": "FileDocumentEditOutline",
         "summary": "A priced offer made from a lead, sent to the client",
         "description": "A quote made from a lead: who it goes to, its lines and its totals, and where it stands from draft to accepted.",
-        "@type": "object",
         "type": "object",
         "required": [
           "title",
@@ -205,7 +204,6 @@
         "icon": "FormatListBulleted",
         "summary": "One line of a quote",
         "description": "A product from the catalogue at its current price, or a line of its own for work the catalogue does not hold.",
-        "@type": "object",
         "type": "object",
         "required": [
           "quote",

@@ -1,4 +1,4 @@
-/**
+/*!
  * Sign in through Nextcloud Login Flow v2 (contact-moments-mail-add-in, D2).
  *
  * The flow opens Nextcloud's own login page in a dialog; the colleague signs

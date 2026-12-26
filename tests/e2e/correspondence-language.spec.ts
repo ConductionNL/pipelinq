@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  *   REQ-PCL-003 "The party's own preference answers" / "The instance default
  *   answers, and says so"
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
