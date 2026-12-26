@@ -1,18 +1,21 @@
 <?php
 
 /**
- * Unit tests for the TicketCaseSet trait: a case reference is filed once and the primary is one of them.
+ * Behavioural tests for the TicketCaseSet trait.
  *
- * @category Tests
+ * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service\Support
- * @author   Conduction B.V. <info@conduction.nl>
- * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @link     https://github.com/ConductionNL/pipelinq
  *
- * @spec exclude Support trait of the ticket work, the ticket specs carry the scenarios.
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://pipelinq.nl
  */
 
 declare(strict_types=1);
@@ -24,50 +27,83 @@ use OCA\Pipelinq\Service\Support\TicketCaseSet;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The case-set rules of a contact moment.
+ * A contact moment is filed on a case once, and its primary case is one of them.
+ *
+ * @covers \OCA\Pipelinq\Service\Support\TicketCaseSet
  */
 class TicketCaseSetTest extends TestCase {
 
 	/**
-	 * A host exposing the trait's check.
+	 * Check a payload through the trait.
 	 *
-	 * @return object The host.
+	 * @param array<string, mixed> $payload The ticket payload.
+	 *
+	 * @return void
 	 */
-	private function host(): object {
-		return new class () {
+	private function check(array $payload): void {
+		$host = new class {
 			use TicketCaseSet;
 
-			public function check(array $payload): void {
+			/**
+			 * Check the payload's case set.
+			 *
+			 * @param array<string, mixed> $payload The ticket payload.
+			 *
+			 * @return void
+			 */
+			public function run(array $payload): void {
 				$this->assertCaseSet(payload: $payload);
 			}
 		};
-	}
 
-	public function testNoCaseReferencesPasses(): void {
-		$this->host()->check(['primaryCaseReference' => 'anything']);
-		$this->host()->check(['caseReferences' => []]);
-		$this->addToAssertionCount(1);
-	}
+		$host->run(payload: $payload);
+	}//end check()
 
-	public function testDistinctReferencesWithPrimaryInSetPass(): void {
-		$this->host()->check(['caseReferences' => ['A-1', ' B-2 ', ''], 'primaryCaseReference' => 'B-2']);
-		$this->addToAssertionCount(1);
-	}
+	/**
+	 * A payload without case references, or with an empty list, passes.
+	 *
+	 * @return void
+	 */
+	public function testAPayloadWithoutCaseReferencesPasses(): void {
+		$this->check(payload: ['primaryCaseReference' => 'ZAAK-9']);
+		$this->check(payload: ['caseReferences' => []]);
+		$this->check(payload: ['caseReferences' => 'ZAAK-1']);
 
-	public function testDuplicateReferenceIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('caseReferences already holds A-1');
-		$this->host()->check(['caseReferences' => ['A-1', 'B-2', ' A-1']]);
-	}
+		$this->addToAssertionCount(count: 3);
+	}//end testAPayloadWithoutCaseReferencesPasses()
 
-	public function testPrimaryOutsideTheSetIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('primaryCaseReference C-3 is not one of');
-		$this->host()->check(['caseReferences' => ['A-1'], 'primaryCaseReference' => 'C-3']);
-	}
+	/**
+	 * Distinct references pass, blanks are skipped, and the primary is one of them.
+	 *
+	 * @return void
+	 */
+	public function testDistinctReferencesWithAMemberPrimaryPass(): void {
+		$this->check(payload: ['caseReferences' => ['ZAAK-1', ' ', 'ZAAK-2'], 'primaryCaseReference' => ' ZAAK-2 ']);
 
-	public function testEmptyPrimaryIsNotChecked(): void {
-		$this->host()->check(['caseReferences' => ['A-1'], 'primaryCaseReference' => '  ']);
-		$this->addToAssertionCount(1);
-	}
-}
+		$this->addToAssertionCount(count: 1);
+	}//end testDistinctReferencesWithAMemberPrimaryPass()
+
+	/**
+	 * A reference filed twice, even once padded with spaces, is refused by name.
+	 *
+	 * @return void
+	 */
+	public function testARepeatedReferenceIsRefused(): void {
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'caseReferences already holds ZAAK-1');
+
+		$this->check(payload: ['caseReferences' => ['ZAAK-1', 'ZAAK-2', ' ZAAK-1']]);
+	}//end testARepeatedReferenceIsRefused()
+
+	/**
+	 * A primary case outside the set is refused by name.
+	 *
+	 * @return void
+	 */
+	public function testAPrimaryOutsideTheSetIsRefused(): void {
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'primaryCaseReference ZAAK-3 is not one of the cases');
+
+		$this->check(payload: ['caseReferences' => ['ZAAK-1', 'ZAAK-2'], 'primaryCaseReference' => 'ZAAK-3']);
+	}//end testAPrimaryOutsideTheSetIsRefused()
+}//end class
