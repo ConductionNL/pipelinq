@@ -61,6 +61,8 @@ parameters:
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\SearchConsole\\\\SearchQueryDailyStore\\:\\:\\$container is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/SearchConsole/SearchQueryDailyStore.php
+
+		-
 			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\BlastSendJob\\:\\:\\$container is never read, only written\\.$#"
 			count: 1
 			path: lib/BackgroundJob/BlastSendJob.php
