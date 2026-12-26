@@ -53,6 +53,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Pipelinq\Service\Demo\DemoSeedWriter
  * @covers \OCA\Pipelinq\Service\Demo\DemoSeedTarget
  * @uses   \OCA\Pipelinq\Service\Demo\DemoSeedValues
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class DemoSeedGoldenTest extends TestCase {
 

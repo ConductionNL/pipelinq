@@ -27,6 +27,7 @@ use Psr\Container\ContainerInterface;
  * Sums the value of the open leads of the configured register and schema.
  *
  * @covers \OCA\Pipelinq\Service\Alert\OpenPipelineValue
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class OpenPipelineValueTest extends TestCase {
 

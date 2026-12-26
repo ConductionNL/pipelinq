@@ -49,6 +49,7 @@ use ZipArchive;
  * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class FullExportServiceTest extends TestCase {
 

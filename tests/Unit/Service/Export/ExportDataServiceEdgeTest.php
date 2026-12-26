@@ -34,6 +34,7 @@ use Psr\Container\ContainerInterface;
  *
  * @covers \OCA\Pipelinq\Service\Export\ExportDataService
  * @uses   \OCA\Pipelinq\Service\Export\AbstractExportService
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ExportDataServiceEdgeTest extends TestCase {
 

@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * skipped, and how entity rows and stray results are read.
  *
  * @covers \OCA\Pipelinq\Service\Lead\LeadRelatedSummary
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/lead-management/spec.md#requirement-the-related-card-names-earlier-deals-and-hours
  */

@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * The name a mail greets its recipient by.
  *
  * @covers \OCA\Pipelinq\Service\Marketing\RecipientNameReader
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/clients-preferred-name/specs/client-preferred-name/spec.md#requirement-the-preferred-name-is-used-where-a-person-is-addressed-req-cpn-002
  */

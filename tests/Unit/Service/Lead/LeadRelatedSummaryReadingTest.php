@@ -28,12 +28,14 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The queries it sends, the rows it accepts and the hour formatting.
  */
 #[CoversClass(LeadRelatedSummary::class)]
+#[UsesClass(RegisterResolverService::class)]
 class LeadRelatedSummaryReadingTest extends TestCase {
 
 	/**

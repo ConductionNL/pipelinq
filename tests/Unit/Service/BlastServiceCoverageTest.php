@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  * @uses \OCA\Pipelinq\Service\Marketing\BlastObjectStore
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class BlastServiceCoverageTest extends TestCase {
 

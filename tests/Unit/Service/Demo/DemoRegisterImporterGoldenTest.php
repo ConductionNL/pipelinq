@@ -51,6 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\Pipelinq\Service\OpenRegisterAppImport
  * @covers \OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor
  * @covers \OCA\Pipelinq\Service\Demo\DemoRecordSweeper
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class DemoRegisterImporterGoldenTest extends TestCase {
 

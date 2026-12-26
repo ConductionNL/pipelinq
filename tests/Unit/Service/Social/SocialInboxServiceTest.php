@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Pipelinq\Service\Social\SocialAdapterCall
  * @uses   \OCA\Pipelinq\Service\Social\SocialGatewayResult
  * @uses   \OCA\Pipelinq\Service\Marketing\ListObjectStore
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class SocialInboxServiceTest extends TestCase {
 

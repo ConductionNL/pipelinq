@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * Sent quotes expire after their date and warn three days before it.
  *
  * @covers \OCA\Pipelinq\Service\Quote\QuoteExpiry
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class QuoteExpiryTest extends TestCase {
 	/**

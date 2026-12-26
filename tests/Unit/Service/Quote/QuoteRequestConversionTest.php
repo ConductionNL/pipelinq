@@ -39,6 +39,7 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\Service\Quote\QuoteRequestConversion
  * @uses   \OCA\Pipelinq\Service\Quote\QuoteLinesRead
  * @uses   \OCA\Pipelinq\Util\StoredObjectData
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class QuoteRequestConversionTest extends TestCase {
 	/**

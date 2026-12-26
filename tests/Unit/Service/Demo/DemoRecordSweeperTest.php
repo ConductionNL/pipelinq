@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * The sweeper on an install without a register.
  *
  * @covers \OCA\Pipelinq\Service\Demo\DemoRecordSweeper
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class DemoRecordSweeperTest extends TestCase {
 

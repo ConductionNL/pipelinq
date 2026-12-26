@@ -34,6 +34,7 @@ use RuntimeException;
  * The next version of a quote.
  *
  * @covers \OCA\Pipelinq\Service\Quote\QuoteNewVersion
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class QuoteNewVersionTest extends TestCase {
 	/**

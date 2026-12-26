@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Pipelinq\Adapter\ExportSinkRegistry
  * @uses   \OCA\Pipelinq\Service\ConnectorSourceRegister
  * @uses   \OCA\Pipelinq\Service\Export\CronExpressionHelper
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ExportEdgeBranchesTest extends TestCase {
 

@@ -50,6 +50,7 @@ use Psr\Container\ContainerInterface;
  * @uses \OCA\Pipelinq\Util\SerialisedToArray
  * @uses \OCA\Pipelinq\Service\Export\SchemaExtractRun
  * @uses   \OCA\Pipelinq\Service\Export\ExportSchemaFields
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-006
  */

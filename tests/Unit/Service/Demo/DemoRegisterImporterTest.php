@@ -45,6 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses   \OCA\Pipelinq\Service\Demo\DemoUserFields
  * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
  * @uses   \OCA\Pipelinq\Service\Demo\ExampleUserAccounts
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class DemoRegisterImporterTest extends TestCase {
 	/**

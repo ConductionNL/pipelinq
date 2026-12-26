@@ -49,6 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Adapter\ExportSinkRegistry
  * @uses   \OCA\Pipelinq\Service\ConnectorSourceRegister
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ExportDestinationServiceLifecycleTest extends TestCase {
 

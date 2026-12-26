@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @covers \OCA\Pipelinq\Service\LineTotals\LineRollUp
  * @uses   \OCA\Pipelinq\Service\LineTotals\LineTotalMath
  * @uses   \OCA\Pipelinq\Service\LineTotals\LineParent
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class LineRollUpEdgeCasesTest extends TestCase {
 	private const KEYS = ['register' => '7', 'salesQuoteLine_schema' => '40', 'leadProduct_schema' => '50'];

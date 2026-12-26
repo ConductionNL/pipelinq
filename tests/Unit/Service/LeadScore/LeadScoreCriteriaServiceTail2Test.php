@@ -42,6 +42,7 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaService
  * @uses   \OCA\Pipelinq\Service\LeadScore\LeadScoreCriteria
  * @uses   \OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaException
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class LeadScoreCriteriaServiceTail2Test extends TestCase {
 

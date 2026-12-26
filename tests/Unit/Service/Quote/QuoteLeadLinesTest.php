@@ -36,6 +36,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\Quote\QuoteLeadLines
  * @uses   \OCA\Pipelinq\Service\Quote\QuoteRefusedException
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class QuoteLeadLinesTest extends TestCase {
 	/**
