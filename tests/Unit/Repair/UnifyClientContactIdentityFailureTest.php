@@ -150,6 +150,7 @@ final class FailingIdentityStore {
 #[UsesClass(IdentityTally::class)]
 #[UsesClass(EntityPayload::class)]
 #[UsesClass(SerialisedPayload::class)]
+#[UsesClass(RegisterResolverService::class)]
 final class UnifyClientContactIdentityFailureTest extends TestCase {
 
 	/**

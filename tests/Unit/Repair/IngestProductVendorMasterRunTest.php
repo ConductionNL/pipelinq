@@ -33,6 +33,7 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -43,6 +44,7 @@ use RuntimeException;
  * The run() entry point of the PVM ingest.
  */
 #[CoversClass(IngestProductVendorMaster::class)]
+#[UsesClass(RegisterResolverService::class)]
 final class IngestProductVendorMasterRunTest extends TestCase {
 
 	/**
