@@ -63,6 +63,7 @@ class PortalContractSigningTest extends TestCase {
 		$this->assertSame('Ondertekenen', $card['label']);
 		$this->assertSame('Onderteken', $card['buttonTemplate']);
 		$this->assertStringNotContainsString('{', $card['textTemplate'], 'portaliq drops a card line with places');
+		$this->assertSame(['action' => 'refuseContract', 'label' => 'Liever niet tekenen?', 'button' => 'Weiger met deze reden'], $card['secondary']);
 	}
 
 	public function testRefusingAsksAReason(): void {

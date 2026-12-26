@@ -320,7 +320,12 @@
                     "action": "signContract",
                     "label": "Ondertekenen",
                     "textTemplate": "Je tekent namens je organisatie. Je bent daartoe gemachtigd als beheerder van het portaal.",
-                    "buttonTemplate": "Onderteken"
+                    "buttonTemplate": "Onderteken",
+                    "secondary": {
+                        "action": "refuseContract",
+                        "label": "Liever niet tekenen?",
+                        "button": "Weiger met deze reden"
+                    }
                 }
             },
             {
