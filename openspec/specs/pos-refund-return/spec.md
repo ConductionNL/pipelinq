@@ -275,7 +275,7 @@ immutable and MUST NOT trigger any events or stock changes.
 - THEN the system MUST prevent any modifications
 - AND the detail view MUST display the rejection reason
 
-@e2e exclude covered by PosRefundLifecycleTest::testNoTransitionLeavesARejectedOrCompletedRefund (phpunit): both completed and rejected are final statuses and every transition starts from pending only, so a rejected refund can no longer be changed.
+@e2e exclude partly covered by PosRefundLifecycleTest::testNoTransitionLeavesARejectedOrCompletedRefund (phpunit): both completed and rejected are final statuses and every transition starts from pending only, so no lifecycle transition leaves a rejected refund. Not covered yet: that an edit or delete of a rejected refund is refused, and that the detail view shows the rejection reason; both need a running stack and stay with the story.
 
 ---
 
