@@ -397,6 +397,7 @@ class AnalyticsControllerTest extends TestCase {
 					registerResolver: new RegisterResolverService(appConfig: $appConfig),
 				),
 				objectService: $store,
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
 			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			logger: $this->logger,

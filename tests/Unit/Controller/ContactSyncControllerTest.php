@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\ContactLinkedUidsService;
 use OCA\Pipelinq\Service\ContactSyncService;
 use OCA\Pipelinq\Service\ContactSyncSettingsService;
 use OCA\Pipelinq\Service\ContactVcardService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\VcardRevision;
 use OCP\AppFramework\Http;
 use OCP\Contacts\IManager as IContactsManager;
@@ -785,12 +786,14 @@ class ContactSyncControllerTest extends TestCase {
 		return new ContactSyncService($contactsManager,
 			new ContactImportService($appConfig, new ContactDataBuilder(),
 				objectService: $objectService,
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
 			$this->createMock(ContactVcardService::class),
 			$this->createMock(ContactLinkedUidsService::class),
 			$appConfig,
 			objectService: $objectService,
 			revisions: new VcardRevision(),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end realSyncService()
 
