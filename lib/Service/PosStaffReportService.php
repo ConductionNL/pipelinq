@@ -203,18 +203,29 @@ class PosStaffReportService implements PosStaffReportServiceInterface {
 
 		$byStaff = [];
 		foreach (array_keys($all) as $staffId) {
-			$staffId = (string)$staffId;
-			$byStaff[$staffId] = [
-				'staffMemberId' => $staffId,
-				'displayName' => '',
-				'transactionCount' => (int)($maps['transactionCount'][$staffId] ?? 0),
-				'total' => ((float)($maps['positiveTotal'][$staffId] ?? 0.0) - (float)($maps['refundedTotal'][$staffId] ?? 0.0)),
-				'totalTax' => ((float)($maps['positiveTax'][$staffId] ?? 0.0) - (float)($maps['refundedTax'][$staffId] ?? 0.0)),
-			];
+			$byStaff[(string)$staffId] = $this->staffRow(staffId: (string)$staffId, maps: $maps);
 		}
 
 		return $byStaff;
 	}//end staffRows()
+
+	/**
+	 * One staff member's row: the transaction count and the refund-netted totals.
+	 *
+	 * @param string $staffId The staff member id.
+	 * @param array<string, array<string, float|int>> $maps Each section's staffMemberId => value map.
+	 *
+	 * @return array{staffMemberId: string, displayName: string, transactionCount: int, total: float, totalTax: float}
+	 */
+	private function staffRow(string $staffId, array $maps): array {
+		return [
+			'staffMemberId' => $staffId,
+			'displayName' => '',
+			'transactionCount' => (int)($maps['transactionCount'][$staffId] ?? 0),
+			'total' => ((float)($maps['positiveTotal'][$staffId] ?? 0.0) - (float)($maps['refundedTotal'][$staffId] ?? 0.0)),
+			'totalTax' => ((float)($maps['positiveTax'][$staffId] ?? 0.0) - (float)($maps['refundedTax'][$staffId] ?? 0.0)),
+		];
+	}//end staffRow()
 
 	/**
 	 * Resolve display names from posStaff. Failures fall back to the UUID.
