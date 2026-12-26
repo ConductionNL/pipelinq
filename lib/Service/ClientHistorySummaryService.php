@@ -32,6 +32,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ClientHistorySummaryServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\NotesServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -87,6 +88,7 @@ class ClientHistorySummaryService implements ClientHistorySummaryServiceInterfac
 	 * @param IAppConfig             $appConfig     Register and schemas.
 	 * @param ContainerInterface     $container     DI container for the lazy hermiq resolve.
 	 * @param LoggerInterface        $logger        PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -94,6 +96,7 @@ class ClientHistorySummaryService implements ClientHistorySummaryServiceInterfac
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -325,7 +328,7 @@ class ClientHistorySummaryService implements ClientHistorySummaryServiceInterfac
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function rows(string $schemaKey, string $clientId): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			return [];

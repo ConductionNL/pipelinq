@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\Contracts\ContactReportServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Mcp\McpAnswer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ReportingService;
 use OCA\Pipelinq\Kernel\Contracts\ReportingServiceInterface;
 use OCA\Pipelinq\Service\TicketService;
@@ -128,6 +129,7 @@ class ReportingControllerTest extends TestCase {
 				logger: $logger,
 				objectService: $this->objects,
 				mcp: new McpAnswer(new NullLogger()),
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
 		);
 	}//end setUp()
@@ -636,6 +638,7 @@ class ReportingControllerTest extends TestCase {
 	 * without leaking the failure.
 	 *
 	 * @covers \OCA\Pipelinq\Controller\ReportingController
+	 * @uses   \OCA\Pipelinq\Service\RegisterResolverService
 	 * @uses   \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
 	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
 	 * @uses   \OCA\Pipelinq\Service\ContactReport\ContactReportFilter

@@ -40,6 +40,7 @@ use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage;
 use OCA\Pipelinq\Service\Berichtenbox\MessageOptions;
 use OCA\Pipelinq\Util\OptionalPayloadToArray;
@@ -129,6 +130,18 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		private readonly ObjectServiceInterface $objectService,
 	) {
 	}//end __construct()
+
+	/**
+	 * The service that finds the configured register, built over the injected app config.
+	 *
+	 * Built here rather than injected: the constructor already wires every bridge
+	 * collaborator, and one more parameter pushes it over the maintainability bound.
+	 *
+	 * @return RegisterResolverServiceInterface The register resolver.
+	 */
+	private function registerResolver(): RegisterResolverServiceInterface {
+		return new RegisterResolverService(appConfig: $this->appConfig);
+	}//end registerResolver()
 
 	/**
 	 * Queue an outbound message for a zaak status transition.

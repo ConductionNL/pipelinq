@@ -26,6 +26,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\DetractorFollowUpService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SurveyDispatchService;
 use OCA\Pipelinq\Service\SurveyOptOutService;
 use OCA\Pipelinq\Service\SurveyResponseService;
@@ -40,6 +41,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\SurveyResponseService
  * @uses   \OCA\Pipelinq\Service\RegisterSchema
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class SurveyResponseServiceCoverageTest extends TestCase {
 
@@ -124,7 +126,7 @@ class SurveyResponseServiceCoverageTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 
-		return new SurveyResponseService($appConfig, $this->objects, $this->dispatch, $this->followUp, $this->optOut, $this->logger);
+		return new SurveyResponseService($appConfig, $this->objects, $this->dispatch, $this->followUp, $this->optOut, $this->logger, new RegisterResolverService($appConfig));
 	}
 
 	/**

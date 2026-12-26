@@ -65,7 +65,7 @@ trait BerichtenboxPersistence {
 	 * @return array
 	 */
 	private function saveReply(array $payload): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver()->resolve();
 		$schema = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
 			'berichtenboxReply_schema',
@@ -91,7 +91,7 @@ trait BerichtenboxPersistence {
 	 * @return array{0: string, 1: string}
 	 */
 	private function messageConfig(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver()->resolve();
 		$schema = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
 			'berichtenboxMessage_schema',

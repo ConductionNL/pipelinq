@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\RapportageService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -163,6 +164,7 @@ class RapportageServiceTest extends TestCase {
 			appConfig: $this->appConfig,
 			logger: $this->logger,
 			objectService: $this->objectService,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 		$rows = $service->getStageValues();
 		$byStage = [];
@@ -192,6 +194,7 @@ class RapportageServiceTest extends TestCase {
 			appConfig: $this->appConfig,
 			logger: $this->logger,
 			objectService: $this->objectService,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 		$rows = $service->getSourcePerformance();
 		$bySrc = [];
@@ -222,6 +225,7 @@ class RapportageServiceTest extends TestCase {
 			appConfig: $this->appConfig,
 			logger: $this->logger,
 			objectService: $this->objectService,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 		$winLoss = $service->getWinLossAnalysis();
 
@@ -245,6 +249,7 @@ class RapportageServiceTest extends TestCase {
 			appConfig: $this->appConfig,
 			logger: $this->logger,
 			objectService: $this->objectService,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 		$rows = $service->getAgingBuckets();
 		$byBucket = [];

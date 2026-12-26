@@ -37,6 +37,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use OCA\Pipelinq\Service\RegisterResolverService;
+use OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes;
 
 /**
  * The programme lookup both jobs share, and every branch of the expiry batch.
@@ -169,7 +171,7 @@ class LoyaltyProgrammeJobsTest extends TestCase {
 	 */
 	private function programmes(string $job, mixed $rows, array $config): array {
 		$instance = $job === TierDowngradeJob::class
-			? new TierDowngradeJob($this->createMock(ITimeFactory::class), $this->appConfig(config: $config), $this->container(rows: $rows), $this->createMock(LoyaltyAccountService::class), $this->createMock(TierService::class), $this->createMock(LoggerInterface::class))
+			? new TierDowngradeJob($this->createMock(ITimeFactory::class), $this->appConfig(config: $config), new ActiveLoyaltyProgrammes(appConfig: $this->appConfig(config: $config), container: $this->container(rows: $rows), registerResolver: new RegisterResolverService($this->appConfig(config: $config))), $this->createMock(LoyaltyAccountService::class), $this->createMock(TierService::class), $this->createMock(LoggerInterface::class))
 			: $this->expiryJob(programmes: $rows, accounts: [], config: $config);
 		$method = new ReflectionMethod($instance, 'getActiveProgrammes');
 		$method->setAccessible(true);
@@ -235,7 +237,7 @@ class LoyaltyProgrammeJobsTest extends TestCase {
 		return new PointsExpiryBatchJob(
 			$this->createMock(ITimeFactory::class),
 			$this->appConfig(config: $config),
-			$this->container(rows: $programmes),
+			new ActiveLoyaltyProgrammes(appConfig: $this->appConfig(config: $config), container: $this->container(rows: $programmes), registerResolver: new RegisterResolverService($this->appConfig(config: $config))),
 			$loyalty,
 			$ledger,
 			$notifications,

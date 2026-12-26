@@ -40,6 +40,7 @@ use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 
 /**
  * Tests for BlastSendJob.
@@ -143,6 +144,7 @@ class BlastSendJobTest extends TestCase {
 			$this->webhookProcessor,
 			$this->logger,
 			$this->signedInSystemAccount(),
+			new RegisterResolverService($this->appConfig),
 		);
 	}//end buildJob()
 
@@ -340,7 +342,8 @@ class BlastSendJobTest extends TestCase {
 			blastService: $this->blastService,
 			webhookProcessor: $this->webhookProcessor,
 			logger: $this->logger,
-			systemAccount: $this->signedInSystemAccount()
+			systemAccount: $this->signedInSystemAccount(),
+			registerResolver: new RegisterResolverService($this->appConfig)
 		);
 		$this->assertSame([], $load->invoke($job));
 	}//end testSendingBlastsAreReadExactly()

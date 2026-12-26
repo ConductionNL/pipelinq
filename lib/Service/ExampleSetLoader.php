@@ -89,7 +89,7 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	 *
 	 * @return array<int, array{id: string, label: string, description: string, objectCount: int, icon: string}> The sets.
 	 *
-	 * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-12-26-example-set-wizard-step/specs/first-time-setup/spec.md
 	 */
 	#[Override]
 	public function listChoices(): array {
@@ -121,7 +121,7 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	 *
 	 * @return bool True when the set can be loaded.
 	 *
-	 * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-12-26-example-set-wizard-step/specs/first-time-setup/spec.md
 	 */
 	#[Override]
 	public function isKnown(string $set): bool {
@@ -136,7 +136,7 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	 *
 	 * @return array{success: bool, message: string, passwords: array<string, string>, refusals: array<int, string>} The result.
 	 *
-	 * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-12-26-example-set-wizard-step/specs/first-time-setup/spec.md
 	 */
 	#[Override]
 	public function load(string $set): array {
@@ -174,7 +174,7 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	 *
 	 * @return array{success: bool, message: string, passwords: array<string, string>, refusals: array<int, string>} The result.
 	 *
-	 * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-12-26-example-set-wizard-step/specs/first-time-setup/spec.md
 	 */
 	private function install(string $set): array {
 		$run = $this->runInstall(set: $set);

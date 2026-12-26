@@ -33,6 +33,7 @@ use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Mcp\McpTransition;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -108,6 +109,7 @@ class TicketServiceTest extends TestCase {
 			logger: $this->logger,
 			objectService: $this->objectService,
 			mcp: new McpAnswer(logger: new NullLogger()),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end buildService()
 
@@ -825,6 +827,7 @@ class TicketServiceTest extends TestCase {
 			objectService: $this->objectService,
 			mcp: new McpAnswer(logger: new NullLogger()),
 			transitions: new McpTransition(container: $engines, mcp: new McpAnswer(logger: new NullLogger()), logger: new NullLogger()),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$tools = ['startTicket' => 'start', 'completeTicket' => 'complete', 'convertTicket' => 'convert',
