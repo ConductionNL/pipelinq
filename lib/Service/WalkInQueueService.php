@@ -220,17 +220,29 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 			$fields['phone'] = $this->truncate(value: $phone, max: 32);
 		}
 
-		$serviceId = trim((string)($data['serviceId'] ?? ''));
-		if ($serviceId !== '') {
-			$fields['serviceId'] = $serviceId;
-			$eta = $this->computeEstimatedReadyAt(serviceId: $serviceId);
-			if ($eta !== '') {
-				$fields['estimatedReadyAt'] = $eta;
-			}
+		return array_merge($fields, $this->serviceFields(serviceId: trim((string)($data['serviceId'] ?? ''))));
+	}//end optionalTicketFields()
+
+	/**
+	 * The service of a new ticket and when it is expected to be ready, each only when known.
+	 *
+	 * @param string $serviceId The service id, trimmed; '' for none.
+	 *
+	 * @return array<string, string> The serviceId and estimatedReadyAt fields.
+	 */
+	private function serviceFields(string $serviceId): array {
+		if ($serviceId === '') {
+			return [];
+		}
+
+		$fields = ['serviceId' => $serviceId];
+		$eta    = $this->computeEstimatedReadyAt(serviceId: $serviceId);
+		if ($eta !== '') {
+			$fields['estimatedReadyAt'] = $eta;
 		}
 
 		return $fields;
-	}//end optionalTicketFields()
+	}//end serviceFields()
 
 	/**
 	 * Call the first waiting ticket in the queue (oldest arrivedAt).
