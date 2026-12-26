@@ -34,10 +34,8 @@ use OCA\Pipelinq\Util\SerialisedPayload;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 
 /**
  * Daily scheduled tier downgrade processor (loyalty-program REQ-LOY-003).
@@ -55,20 +53,18 @@ class TierDowngradeJob extends TimedJob {
 	 *
 	 * @param ITimeFactory $time The time factory.
 	 * @param IAppConfig $appConfig The app configuration.
-	 * @param ContainerInterface $container The DI container.
+	 * @param ActiveLoyaltyProgrammes $programmes The active loyalty programmes.
 	 * @param LoyaltyAccountServiceInterface $loyaltyService The account service.
 	 * @param TierServiceInterface $tierService The tier service.
 	 * @param LoggerInterface $logger The logger.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private IAppConfig $appConfig,
-		private ContainerInterface $container,
+		private readonly ActiveLoyaltyProgrammes $programmes,
 		private LoyaltyAccountServiceInterface $loyaltyService,
 		private TierServiceInterface $tierService,
 		private LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(
@@ -154,12 +150,7 @@ class TierDowngradeJob extends TimedJob {
 	 */
 	private function getActiveProgrammes(): array {
 		$result = [];
-		$programmes = new ActiveLoyaltyProgrammes(
-			appConfig: $this->appConfig,
-			container: $this->container,
-			registerResolver: $this->registerResolver
-		);
-		foreach ($programmes->rows() as $row) {
+		foreach ($this->programmes->rows() as $row) {
 			$arr = $this->serialisedPayload(value: $row);
 			if ($arr !== null) {
 				$result[] = $arr;

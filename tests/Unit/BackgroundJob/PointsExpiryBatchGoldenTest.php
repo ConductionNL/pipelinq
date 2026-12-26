@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 use OCA\Pipelinq\Service\RegisterResolverService;
+use OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes;
 
 /**
  * Every call the batch makes, in order, for a mixed set of programmes and accounts.
@@ -171,12 +172,11 @@ class PointsExpiryBatchGoldenTest extends TestCase {
 		$job = new PointsExpiryBatchJob(
 			time: $this->createMock(ITimeFactory::class),
 			appConfig: $config,
-			container: $container,
+			programmes: new ActiveLoyaltyProgrammes(appConfig: $config, container: $container, registerResolver: new RegisterResolverService($config)),
 			loyaltyService: $loyalty,
 			ledgerService: $ledger,
 			notificationService: $notifications,
 			logger: $logger,
-			registerResolver: new RegisterResolverService($config),
 		);
 		(new ReflectionMethod($job, 'run'))->invoke($job, null);
 		return $this->calls;
@@ -236,12 +236,11 @@ class PointsExpiryBatchGoldenTest extends TestCase {
 		$job = new PointsExpiryBatchJob(
 			time: $this->createMock(ITimeFactory::class),
 			appConfig: $config,
-			container: $this->createMock(ContainerInterface::class),
+			programmes: new ActiveLoyaltyProgrammes(appConfig: $config, container: $this->createMock(ContainerInterface::class), registerResolver: new RegisterResolverService($config)),
 			loyaltyService: $loyalty,
 			ledgerService: $this->createMock(PointsLedgerService::class),
 			notificationService: $this->createMock(NotificationService::class),
 			logger: $this->createMock(LoggerInterface::class),
-			registerResolver: new RegisterResolverService($config),
 		);
 		(new ReflectionMethod($job, 'run'))->invoke($job, null);
 	}//end testNoProgrammesWithoutARegister()
