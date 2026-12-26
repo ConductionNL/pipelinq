@@ -31,7 +31,8 @@ namespace OCA\Pipelinq\Portal;
  * and presets `parentTicket` to it. Kind, channel, direction, status and title
  * are stamped server-side, and the owner stamp writes the subject's own
  * `clientId` into `client`, so a reply is always the caller's; it is read back
- * with the organisation's contactmomenten (a portal interaction is one). A
+ * with the organisation's contactmomenten (a portal interaction is one). The
+ * optional `attachmentIds` file field lets the client add one file to the reply. A
  * `parentTicket` naming another organisation's ticket only files a message in
  * the caller's own scope: the ticket's conversation is read from that
  * ticket's own client only (RequestConversation).
@@ -68,11 +69,18 @@ final class PortalTicketReply {
 		'scopeField'     => 'client',
 		'scopeClaim'     => 'clientId',
 		'recordField'    => 'parentTicket',
-		'fields'         => ['parentTicket', 'description'],
+		'fields'         => ['parentTicket', 'description', 'attachmentIds'],
 		'requiredFields' => ['parentTicket', 'description'],
 		'fieldConfigs'   => [
-			'parentTicket' => ['visible' => false, 'required' => true],
-			'description'  => ['label' => 'Je antwoord', 'required' => true, 'size' => 'full'],
+			'parentTicket'  => ['visible' => false, 'required' => true],
+			'description'   => ['label' => 'Je antwoord', 'required' => true, 'size' => 'full'],
+			'attachmentIds' => [
+				'label'     => 'Bijlage',
+				'help'      => 'Een schermafbeelding of document helpt ons het snelst. Niet verplicht.',
+				'type'      => 'file',
+				'multiple'  => false,
+				'maxSizeMb' => PortalRequestSteps::MAX_SIZE_MB,
+			],
 		],
 		'submitLabel'    => 'Verstuur antwoord',
 		'successMessage' => 'Je antwoord is verstuurd.',

@@ -1540,7 +1540,10 @@ final class PortalContributionProviderTest extends TestCase {
 		$reply = array_values(array_filter($manifest['actions'], static fn (array $a): bool => $a['id'] === PortalTicketReply::ID))[0];
 		$this->assertSame('create', $reply['type']);
 		$this->assertSame('parentTicket', $reply['recordField']);
-		$this->assertSame(['parentTicket', 'description'], $reply['fields']);
+		$this->assertSame(['parentTicket', 'description', 'attachmentIds'], $reply['fields']);
+		$this->assertSame(['parentTicket', 'description'], $reply['requiredFields'], 'The file is optional');
+		$this->assertSame('file', $reply['fieldConfigs']['attachmentIds']['type']);
+		$this->assertArrayNotHasKey('required', $reply['fieldConfigs']['attachmentIds']);
 		$this->assertSame(['client', 'clientId'], [$reply['scopeField'], $reply['scopeClaim']]);
 		$this->assertSame('interaction', $reply['defaults']['ticketType']);
 		$this->assertSame('portal', $reply['defaults']['channel']);
