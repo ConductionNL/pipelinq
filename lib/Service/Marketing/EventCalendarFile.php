@@ -36,6 +36,20 @@ use Throwable;
 class EventCalendarFile {
 
 	/**
+	 * The calendar header, up to the start of the event.
+	 *
+	 * @var array<int, string>
+	 */
+	private const OPEN_LINES = [
+		'BEGIN:VCALENDAR',
+		'VERSION:2.0',
+		'PRODID:-//Conduction//Pipelinq//EN',
+		'CALSCALE:GREGORIAN',
+		'METHOD:REQUEST',
+		'BEGIN:VEVENT',
+	];
+
+	/**
 	 * The RFC 5545 calendar file of an event, for one attendee.
 	 *
 	 * @param array<string, mixed> $event        The event.
@@ -48,7 +62,12 @@ class EventCalendarFile {
 	 */
 	public function render(array $event, array $registration, int $stamp): string {
 		$lines = array_merge(
-			$this->icsHead(event: $event, registration: $registration, stamp: $stamp),
+			self::OPEN_LINES,
+			[
+				'UID:event-' . $this->uid(event: $event, registration: $registration) . '@pipelinq',
+				'DTSTAMP:' . gmdate('Ymd\THis\Z', $stamp),
+			],
+			$this->icsTimes(event: $event),
 			$this->icsOptional(event: $event, registration: $registration),
 			['STATUS:CONFIRMED', 'END:VEVENT', 'END:VCALENDAR']
 		);
@@ -62,8 +81,10 @@ class EventCalendarFile {
 	 * @param array<string, mixed> $event The event.
 	 *
 	 * @return string The location, or ''.
+	 *
+	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
-	private function location(array $event): string {
+	public function location(array $event): string {
 		$parts = array_filter(
 			[trim((string)($event['venue'] ?? '')), trim((string)($event['room'] ?? ''))],
 			static fn (string $part): bool => $part !== ''
@@ -72,30 +93,31 @@ class EventCalendarFile {
 	}//end location()
 
 	/**
-	 * The calendar header and the identity, time and title of the event.
+	 * The event's identity in the calendar: the event id and the registration id.
 	 *
 	 * @param array<string, mixed> $event        The event.
 	 * @param array<string, mixed> $registration The registration.
-	 * @param int                  $stamp        The creation moment.
+	 *
+	 * @return string The id, without prefix or domain.
+	 */
+	private function uid(array $event, array $registration): string {
+		return (string)($event['uuid'] ?? $event['id'] ?? '') . '-' . (string)($registration['uuid'] ?? $registration['id'] ?? '');
+	}//end uid()
+
+	/**
+	 * The start, end and title lines of the event.
+	 *
+	 * @param array<string, mixed> $event The event.
 	 *
 	 * @return array<int, string> The lines.
 	 */
-	private function icsHead(array $event, array $registration, int $stamp): array {
-		$start = (string)($event['startAt'] ?? '');
-		$uid   = (string)($event['uuid'] ?? $event['id'] ?? '') . '-' . (string)($registration['uuid'] ?? $registration['id'] ?? '');
-		$open  = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Conduction//Pipelinq//EN', 'CALSCALE:GREGORIAN', 'METHOD:REQUEST', 'BEGIN:VEVENT'];
-
-		return array_merge(
-			$open,
-			[
-				'UID:event-' . $uid . '@pipelinq',
-				'DTSTAMP:' . gmdate('Ymd\THis\Z', $stamp),
-				'DTSTART:' . $this->icsTime(iso: $start),
-				'DTEND:' . $this->icsTime(iso: $this->icsEnd(event: $event)),
-				'SUMMARY:' . $this->icsEscape(value: trim((string)($event['title'] ?? ''))),
-			]
-		);
-	}//end icsHead()
+	private function icsTimes(array $event): array {
+		return [
+			'DTSTART:' . $this->icsTime(iso: (string)($event['startAt'] ?? '')),
+			'DTEND:' . $this->icsTime(iso: $this->icsEnd(event: $event)),
+			'SUMMARY:' . $this->icsEscape(value: trim((string)($event['title'] ?? ''))),
+		];
+	}//end icsTimes()
 
 	/**
 	 * When the event ends; its start when it has no end.
