@@ -265,6 +265,7 @@ class ConductionExampleSetTest extends TestCase {
 
 	/**
 	 * The contracts and service levels: CON-2024-031 under SLA Plus, eight hours of Support light, pakket Gemeente for 1.340 euro.
+	 * The package is titled "Gemeente", as boards commonground/PtStart and PtInvoices draw it under "Pakket".
 	 *
 	 * @return void
 	 */
@@ -278,6 +279,7 @@ class ConductionExampleSetTest extends TestCase {
 		$total = array_sum(array_map(static fn (array $line): float => $line['quantity'] * $line['unitValue'], $lines));
 		$this->assertSame(expected: 1340.0, actual: (float) $total);
 		$this->assertSame(expected: 1340, actual: $contracts['CON-2026-063']['valuePerInterval']);
+		$this->assertSame(expected: 'Gemeente', actual: $contracts['CON-2026-063']['title']);
 
 		$policies = array_column($this->rows(schema: 'slaPolicy'), null, 'name');
 		$this->assertSame(expected: ['{{object:cd-contract-zuiddrecht.id}}'], actual: $policies['SLA Plus']['customerScope']['contractIds']);
