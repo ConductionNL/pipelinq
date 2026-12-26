@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\Pipelinq\Service\ClientBusinessReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ShillinqInvoiceReader;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -40,6 +41,7 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\Service\ClientBusinessReader
  * @uses   \OCA\Pipelinq\Service\RegisterSchema
  * @uses   \OCA\Pipelinq\Service\Support\SerialisedCast
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ClientBusinessReaderCoverageTest extends TestCase {
 
@@ -73,7 +75,7 @@ class ClientBusinessReaderCoverageTest extends TestCase {
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnArgument(0);
 
-		return new ClientBusinessReader($config, $container, $invoices, $l10n, $urls, $logger ?? $this->createMock(LoggerInterface::class));
+		return new ClientBusinessReader($config, $container, $invoices, $l10n, $urls, $logger ?? $this->createMock(LoggerInterface::class), new RegisterResolverService($config));
 	}//end reader()
 
 	/**

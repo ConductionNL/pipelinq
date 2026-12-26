@@ -596,7 +596,7 @@ export default {
 		 *
 		 * @param {KeyboardEvent} event The keydown.
 		 * @spec openspec/specs/pipeline/spec.md#requirement-kanban-board-view-mvp
-		 * @spec openspec/changes/platform-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-back-office-is-checked-for-wcag-21-aa-on-every-nightly-run-req-pas-001
+		 * @spec openspec/specs/accessibility-conformance/spec.md#requirement-the-back-office-is-checked-for-wcag-21-aa-on-every-nightly-run-req-pas-001
 		 */
 		openOnEnter(event) {
 			this.$emit('open', this.item, event)

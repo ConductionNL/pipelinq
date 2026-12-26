@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\ContactSyncService;
 use OCA\Pipelinq\Service\EmailMatchService;
 use OCA\Pipelinq\Service\MailAddIn\OpenMailService;
 use OCA\Pipelinq\Mcp\McpAnswer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
@@ -56,6 +57,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Service\ConfigFileLoaderService
  * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
  * @uses   \OCA\Pipelinq\Service\TaskNameBackfillService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md
  */
@@ -136,8 +138,8 @@ class OpenMailServiceTest extends TestCase {
 
 		return new OpenMailService(
 			$this->matcher,
-			new CallerObjectReader($container, $appConfig, new NullLogger()),
-			new TicketService($appConfig, new NullLogger(), $objects, new McpAnswer(new NullLogger())),
+			new CallerObjectReader($container, $appConfig, new NullLogger(), new RegisterResolverService($appConfig)),
+			new TicketService($appConfig, new NullLogger(), $objects, new McpAnswer(new NullLogger()), new RegisterResolverService($appConfig)),
 			$this->contactSync,
 		);
 	}//end service()

@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\BillingHandoffNotifier;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TimeBillingHandoffService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
@@ -344,6 +345,7 @@ class TimeBillingHandoffServiceTest extends TestCase {
 			$container,
 			$this->notifier,
 			$this->logger = $this->createMock(LoggerInterface::class),
+			new RegisterResolverService($appConfig),
 		);
 
 		$this->seedClient();
@@ -654,6 +656,7 @@ class TimeBillingHandoffServiceTest extends TestCase {
 			$container,
 			$this->notifier,
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService($appConfig),
 		);
 
 		$this->assertFalse($service->handoffAvailable());

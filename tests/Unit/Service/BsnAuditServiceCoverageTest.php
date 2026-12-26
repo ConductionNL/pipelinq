@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
@@ -46,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupResult
  * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupSubject
  * @uses   \OCA\Pipelinq\Util\EntityAccessorTrait
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class BsnAuditServiceCoverageTest extends TestCase {
 
@@ -112,7 +114,7 @@ class BsnAuditServiceCoverageTest extends TestCase {
 	 * @return BsnAuditService The service.
 	 */
 	private function service(): BsnAuditService {
-		return new BsnAuditService($this->appConfig, $this->request, $this->logger, $this->objectService);
+		return new BsnAuditService($this->appConfig, $this->request, $this->logger, $this->objectService, new RegisterResolverService($this->appConfig));
 	}//end service()
 
 	/**

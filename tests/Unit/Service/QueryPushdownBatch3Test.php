@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Service\KccWerkplekService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -287,6 +288,7 @@ class QueryPushdownBatch3Test extends TestCase {
 			logger: $logger,
 			objectService: $objectService,
 			mcp: new McpAnswer(new NullLogger()),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		$service = new KccWerkplekService(

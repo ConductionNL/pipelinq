@@ -5,4 +5,4 @@
 - [x] 3. The dialog shows the state (none, invited, active) and "Send invitation again" (nl "Uitnodiging opnieuw sturen") for an invited account. Verify: `portalAccountDialog.spec.js`.
 - [x] 4. Copy in en and nl (`l10n/source`), `npm run l10n:build`. Verify: `npm run check:l10n-js`, `npm run test:l10n`.
 - [x] 5. The conduction example set gives each client its portal: the commonground.nu client `mijn-commonground`, the other eight `mijn-conduction`. Verify: the seeded client page shows the action (laptop check, not run here).
-- [ ] 6. Merge after portaliq `client-account-invitation`. Verify: the PR body says so.
+- [x] 6. Merge after portaliq `client-account-invitation`: its code is on portaliq main, and this change is on pipelinq main.

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ClientBusinessReaderInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\SerialisedCast;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -45,6 +46,9 @@ use Throwable;
  * The client's leads, contracts, projects and invoices as sentences.
  *
  * @spec openspec/specs/client-detail/spec.md#requirement-the-client-page-says-what-the-client-does-business-on
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It reads several schemas through OpenRegister
+ * and now asks the register resolver too; each collaborator is a single seam.
  */
 class ClientBusinessReader implements ClientBusinessReaderInterface {
 	use SerialisedCast;
@@ -62,6 +66,7 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 	 * @param IL10N                 $l10n         The translator.
 	 * @param IURLGenerator         $urlGenerator The URL generator.
 	 * @param LoggerInterface       $logger       The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -70,6 +75,7 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -88,7 +94,7 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 			return $client;
 		}
 
-		$register  = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register  = $this->registerResolver->resolve();
 		$person    = (($client['type'] ?? '') === 'person');
 		$leads     = $this->rows(
 			location: new RegisterSchema(register: $register, schema: $this->schema(key: 'lead_schema', default: 'lead')),
@@ -311,7 +317,7 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 	 * @return array<string, mixed> The client, or `status` and `message`.
 	 */
 	private function client(string $clientId): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($clientId === '' || $register === '' || $schema === '') {
 			return ['status' => 400, 'message' => 'Missing client'];

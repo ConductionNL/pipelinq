@@ -31,6 +31,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\AnyPayloadToArray;
 use OCA\Pipelinq\Util\RequiredObjectService;
 use OCA\Pipelinq\Util\RowIdOf;
@@ -121,6 +122,7 @@ class AppointmentCalendarLeafProvider {
 	 * @param IUserManager $userManager For Resource.userId → email resolution.
 	 * @param IURLGenerator $urlGenerator For the deep-link back to the Booking.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private ContainerInterface $container,
@@ -128,6 +130,7 @@ class AppointmentCalendarLeafProvider {
 		private IUserManager $userManager,
 		private IURLGenerator $urlGenerator,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -832,7 +835,7 @@ class AppointmentCalendarLeafProvider {
 	 * @return string
 	 */
 	private function registerSlug(): string {
-		return $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		return $this->registerResolver->resolve();
 	}//end registerSlug()
 
 	/**

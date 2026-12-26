@@ -39,6 +39,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyResponseServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -83,6 +84,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 	 * @param DetractorFollowUpService $followUp Classifies and closes the loop.
 	 * @param SurveyOptOutService $optOut Writes the contact's standing opt-out.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -91,6 +93,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 		private readonly DetractorFollowUpService $followUp,
 		private readonly SurveyOptOutService $optOut,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -476,7 +479,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 	 * @return array<string, mixed> The object, or [].
 	 */
 	private function readPublic(string $uuid, string $schemaKey): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if (trim($uuid) === '' || $register === '' || $schema === '') {
 			return [];

@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Mcp\McpAnswer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -88,7 +89,7 @@ class TicketServiceMunicipalityTest extends TestCase {
 			}
 		);
 
-		return new TicketService(appConfig: $appConfig, logger: new NullLogger(), objectService: $this->objects, mcp: new McpAnswer(new NullLogger()));
+		return new TicketService(appConfig: $appConfig, logger: new NullLogger(), objectService: $this->objects, mcp: new McpAnswer(new NullLogger()), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end service()
 
 	/**

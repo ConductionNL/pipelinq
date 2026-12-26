@@ -132,7 +132,7 @@ export default {
 		 * until portaliq answers that the client's portal is open.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/client-portal-account/specs/client-detail/spec.md#requirement-a-clerk-gives-a-contact-a-portal-account-from-the-client-page-req-cpa-002
+		 * @spec openspec/specs/client-detail/spec.md#requirement-a-clerk-gives-a-contact-a-portal-account-from-the-client-page-req-cpa-002
 		 */
 		mappedRowActions() {
 			const content = this.content || {}

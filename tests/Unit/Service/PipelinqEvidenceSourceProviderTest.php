@@ -30,6 +30,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -129,6 +130,7 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 				logger: new NullLogger(),
 			objectService: $this->objectService,
 			mcp: new McpAnswer(new NullLogger()),
+				registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		),
 		);
 	}//end setUp()
@@ -269,6 +271,7 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 			logger: new NullLogger(),
 			objectService: $this->objectService,
 			mcp: new McpAnswer(logger: new NullLogger()),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 		$asked = [];
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
@@ -336,6 +339,7 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 				logger: new NullLogger(),
 				objectService: $this->objectService,
 				mcp: new McpAnswer(new NullLogger()),
+				registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 			),
 		);
 	}//end providerOver()
@@ -344,6 +348,7 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 	 * One unprovisioned subject schema disables the source.
 	 *
 	 * @covers \OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider
+	 * @uses   \OCA\Pipelinq\Service\RegisterResolverService
 	 * @uses   \OCA\Pipelinq\Service\TicketService
 	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
 	 *
@@ -362,6 +367,7 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 	 * An OpenRegister that cannot be resolved disables the source.
 	 *
 	 * @covers \OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider
+	 * @uses   \OCA\Pipelinq\Service\RegisterResolverService
 	 * @uses   \OCA\Pipelinq\Service\TicketService
 	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
 	 *
@@ -380,6 +386,7 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 	 * A read that answers something other than a list harvests nothing.
 	 *
 	 * @covers \OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider
+	 * @uses   \OCA\Pipelinq\Service\RegisterResolverService
 	 * @uses   \OCA\Pipelinq\Service\TicketService
 	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
 	 * @uses   \OCA\Pipelinq\Service\EvidenceHarvest

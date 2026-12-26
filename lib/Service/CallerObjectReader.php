@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\ObjectEntityData;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
@@ -54,11 +55,13 @@ class CallerObjectReader implements CallerObjectReaderInterface
      * @param ContainerInterface $container OpenRegister's ObjectService.
      * @param IAppConfig         $appConfig The register and schema ids.
      * @param LoggerInterface    $logger    Logger.
+     * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
      */
     public function __construct(
         private readonly ContainerInterface $container,
         private readonly IAppConfig $appConfig,
         private readonly LoggerInterface $logger,
+        private readonly RegisterResolverServiceInterface $registerResolver,
     ) {
 
     }//end __construct()
@@ -72,7 +75,7 @@ class CallerObjectReader implements CallerObjectReaderInterface
      */
     public function register(): string
     {
-        return $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+        return $this->registerResolver->resolve();
 
     }//end register()
 

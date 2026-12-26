@@ -50,3 +50,4 @@ unassigned with the reason shown.
 - WHEN a Solar lead arrives
 - THEN the lead stays unassigned
 - AND LeadDetail says rotation found no eligible colleague and shows the suggestion list
+@e2e exclude covered by LeadRotationServiceTest::testNobodyEligibleWritesOnlyTheReason (phpunit) and tests/vitest/leadRotationUi.spec.js 'shows why the lead got its owner in a side card, only when rotation wrote a reason' (vitest): with the only Solar colleague paused the lead keeps no assignee and gets the reason 'rotation found no eligible colleague'; LeadDetail shows that reason in the Why this owner card directly above the always-shown suggestion card. Dropping the pause check fails the phpunit test.
