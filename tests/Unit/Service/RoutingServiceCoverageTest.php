@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\RoutingService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
@@ -81,6 +82,7 @@ class RoutingServiceCoverageTest extends TestCase {
 			ticketService: $this->tickets,
 			logger: $this->logger,
 			objectService: $this->objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 

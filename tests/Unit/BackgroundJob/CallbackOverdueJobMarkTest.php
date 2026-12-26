@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 use OCA\Pipelinq\BackgroundJob\LabelRenameJob;
 use OCA\Pipelinq\BackgroundJob\CallbackOverdueJob;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -82,7 +83,7 @@ class CallbackOverdueJobMarkTest extends TestCase {
 			}
 		);
 
-		return new CallbackOverdueJob($this->createMock(ITimeFactory::class), $appConfig, $this->createMock(NotificationService::class), ($logger ?? $this->createMock(LoggerInterface::class)));
+		return new CallbackOverdueJob($this->createMock(ITimeFactory::class), $appConfig, $this->createMock(NotificationService::class), ($logger ?? $this->createMock(LoggerInterface::class)), new RegisterResolverService($appConfig));
 	}//end job()
 
 	/**

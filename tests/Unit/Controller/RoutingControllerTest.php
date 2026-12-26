@@ -36,6 +36,7 @@ use OCA\Pipelinq\Controller\RoutingController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Mcp\McpAnswer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\RoutingService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Http;
@@ -285,6 +286,7 @@ class RoutingControllerTest extends TestCase {
 				),
 				logger: $logger,
 				objectService: $this->objects,
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
 			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			logger: $logger,
@@ -587,6 +589,7 @@ class RoutingControllerTest extends TestCase {
 				),
 				logger: $logger,
 				objectService: $failing,
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
 			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			logger: $logger,
@@ -625,6 +628,7 @@ class RoutingControllerTest extends TestCase {
 				ticketService: new TicketService(appConfig: $appConfig, logger: $quiet, objectService: $objects, mcp: new McpAnswer(new NullLogger())),
 				logger: $quiet,
 				objectService: $objects,
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
 			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			logger: $logger,
