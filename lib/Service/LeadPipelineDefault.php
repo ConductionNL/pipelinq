@@ -55,8 +55,8 @@ class LeadPipelineDefault {
 	 * @param IAppConfig         $appConfig The app config holding the register and pipeline schema ids.
 	 * @param ContainerInterface $container Resolves OpenRegister's ObjectService.
 	 * @param LoggerInterface    $logger    Logs a pipeline read that failed.
-	 * @param LeadStagePlacer    $placer    Picks the default lead pipeline.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
+	 * @param LeadStagePlacer    $placer    Picks the default lead pipeline.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,

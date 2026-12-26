@@ -81,8 +81,8 @@ class ContractService implements ContractServiceInterface {
 	 * @param IAppConfig $appConfig The app config.
 	 * @param ContainerInterface $container The DI container (ObjectService lookup).
 	 * @param LoggerInterface $logger The logger.
-	 * @param SchemaLifecycleGraph $lifecycleGraph Reads the contract status graph from its schema.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
+	 * @param SchemaLifecycleGraph $lifecycleGraph Reads the contract status graph from its schema.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
