@@ -330,7 +330,7 @@ class BlastControllerTest extends TestCase {
 				connectorRegister: FakeSlugResolver::connectorRegister(),
 				logger: $logger,
 				addressRenderer: new PhysicalAddressRenderer(),
-				recipientNames: new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger()),
+				recipientNames: new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($appConfig)),
 			),
 			logger: $logger,
 			container: $container,

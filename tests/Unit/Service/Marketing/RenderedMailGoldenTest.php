@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
 use OCA\Pipelinq\Service\Marketing\RecipientNameReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\IAppConfig;
 use OCP\Mail\IMailer;
@@ -118,7 +119,7 @@ class RenderedMailGoldenTest extends TestCase {
 			connectorRegister: FakeSlugResolver::connectorRegister(),
 			logger: $logger,
 			addressRenderer: new PhysicalAddressRenderer(),
-			recipientNames: new RecipientNameReader(container: $container, appConfig: $appConfig, logger: new NullLogger()),
+			recipientNames: new RecipientNameReader(container: $container, appConfig: $appConfig, logger: new NullLogger(), registerResolver: new RegisterResolverService(appConfig: $appConfig)),
 		);
 	}//end service()
 

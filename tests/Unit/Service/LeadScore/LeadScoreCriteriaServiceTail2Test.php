@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\LeadScore;
 use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteria;
 use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaException;
 use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -85,7 +86,8 @@ final class LeadScoreCriteriaServiceTail2Test extends TestCase {
 		return new LeadScoreCriteriaService(
 			appConfig: $appConfig,
 			container: $container,
-			logger: ($logger ?? $this->createMock(LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig)
 		);
 	}//end service()
 

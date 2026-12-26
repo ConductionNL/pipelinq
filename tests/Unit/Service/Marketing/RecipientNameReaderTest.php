@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
 use OCA\Pipelinq\Service\Marketing\RecipientNameReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -86,7 +87,7 @@ class RecipientNameReaderTest extends TestCase {
 			fn (string $app, string $key, string $default): string => ($config[$key] ?? $default)
 		);
 
-		return new RecipientNameReader($container, $appConfig, new NullLogger());
+		return new RecipientNameReader($container, $appConfig, new NullLogger(), new RegisterResolverService(appConfig: $appConfig));
 	}//end reader()
 
 	/**

@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Lead;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Lead\LeadRelatedSummary;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -74,7 +75,8 @@ class LeadRelatedSummaryReadingTest extends TestCase {
 		$summary = new LeadRelatedSummary(
 			appConfig: $this->config(values: ['lead_schema' => 'leads', 'timeEntry_schema' => 'hours']),
 			l10n: $this->l10n(),
-			objectService: $objects
+			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $this->config(values: ['lead_schema' => 'leads', 'timeEntry_schema' => 'hours']))
 		);
 
 		self::assertSame(['earlier' => '', 'hours' => ''], $summary->forLead(lead: ['id' => 'l1', 'client' => 'c1']));
@@ -98,7 +100,8 @@ class LeadRelatedSummaryReadingTest extends TestCase {
 		$summary = new LeadRelatedSummary(
 			appConfig: $this->config(values: ['register' => 'r1', 'lead_schema' => 's-lead', 'timeEntry_schema' => 's-time']),
 			l10n: $this->l10n(),
-			objectService: $objects
+			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $this->config(values: ['register' => 'r1', 'lead_schema' => 's-lead', 'timeEntry_schema' => 's-time']))
 		);
 		$summary->forLead(lead: ['id' => 'l1', 'client' => 'c1']);
 
@@ -133,7 +136,8 @@ class LeadRelatedSummaryReadingTest extends TestCase {
 		$summary = new LeadRelatedSummary(
 			appConfig: $this->config(values: ['register' => 'r1', 'lead_schema' => 's-lead', 'timeEntry_schema' => 's-time']),
 			l10n: $this->l10n(),
-			objectService: $objects
+			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $this->config(values: ['register' => 'r1', 'lead_schema' => 's-lead', 'timeEntry_schema' => 's-time']))
 		);
 
 		self::assertSame('3.25', $summary->forLead(lead: ['id' => 'l1'])['hours']);
@@ -158,7 +162,8 @@ class LeadRelatedSummaryReadingTest extends TestCase {
 			$summary = new LeadRelatedSummary(
 				appConfig: $this->config(values: ['register' => 'r1', 'timeEntry_schema' => 's-time']),
 				l10n: $this->l10n(),
-				objectService: $objects
+				objectService: $objects,
+				registerResolver: new RegisterResolverService(appConfig: $this->config(values: ['register' => 'r1', 'timeEntry_schema' => 's-time']))
 			);
 			self::assertSame((string)$expected, $summary->forLead(lead: ['id' => 'l1'])['hours'], 'case '.$expected);
 		}
@@ -168,7 +173,8 @@ class LeadRelatedSummaryReadingTest extends TestCase {
 		$summary = new LeadRelatedSummary(
 			appConfig: $this->config(values: ['register' => 'r1', 'timeEntry_schema' => 's-time']),
 			l10n: $this->l10n(),
-			objectService: $negative
+			objectService: $negative,
+			registerResolver: new RegisterResolverService(appConfig: $this->config(values: ['register' => 'r1', 'timeEntry_schema' => 's-time']))
 		);
 		self::assertSame('', $summary->forLead(lead: ['id' => 'l1'])['hours']);
 	}//end testHourFormatting()
