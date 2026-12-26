@@ -83,3 +83,27 @@ describe('Configuration is absent from the app navigation', () => {
 		}
 	})
 })
+
+describe('Configuration is present on the admin page', () => {
+	const view = (path) => readFileSync(new URL(`views/settings/${path}`, root), 'utf8')
+
+	it('mounts the connections and POS tabs on the admin page', () => {
+		const settings = view('Settings.vue')
+		expect(settings).toMatch(/<ConnectionsTab\b/)
+		expect(settings).toMatch(/<PosTab\b/)
+	})
+
+	it('draws messaging, CTI and its event log on the connections tab', () => {
+		const tab = view('tabs/ConnectionsTab.vue')
+		for (const section of ['CtiSettings', 'CtiEventLog', 'MessagingSettings']) {
+			expect(tab, section).toMatch(new RegExp(`<${section}\\b`))
+		}
+	})
+
+	it('draws payment providers, tender types, roles and staff on the POS tab', () => {
+		const tab = view('tabs/PosTab.vue')
+		for (const section of ['PaymentSettingsForm', 'PosTenderTypeManager', 'PosRoleManager', 'PosStaffManager']) {
+			expect(tab, section).toMatch(new RegExp(`<${section} v-if="isAdmin && isConfigured"`))
+		}
+	})
+})

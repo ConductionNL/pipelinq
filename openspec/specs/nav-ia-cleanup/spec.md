@@ -26,6 +26,7 @@ admin page instead.
   gear foldout
 
 #### Scenario: Configuration is present on the admin page
+@e2e exclude covered by the vitest spec tests/vitest/navConfigurationAbsent.spec.js (the sections on the admin page's connections and POS tabs) and tests/vitest/adminCtiPosRecords.spec.js (what the CTI event log, tender types, roles and staff list)
 
 - **WHEN** an administrator opens `/settings/admin/pipelinq`
 - **THEN** it renders sections for messaging providers, send budgets, templates, CTI
