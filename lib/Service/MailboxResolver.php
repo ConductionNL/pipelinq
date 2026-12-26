@@ -46,6 +46,9 @@ use SensitiveParameter;
  * Mailbox lookup with TTL cache.
  *
  * @spec openspec/specs/berichtenbox/spec.md#REQ-MAILBOX-002
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It reads mailboxes through OpenRegister and now asks the register
+ *  resolver too; each collaborator is a single seam.
  */
 class MailboxResolver {
 	use OptionalPayloadToArray;

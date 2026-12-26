@@ -49,6 +49,8 @@ use Throwable;
  * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::hash() is a pure,
  *  side-effect-free hashing utility shared across BSN-handling services; injecting
  *  it as a collaborator would not change behaviour.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It reads and records opt-outs through OpenRegister and now asks
+ *  the register resolver too; each collaborator is a single seam.
  */
 class OptOutService implements OptOutServiceInterface {
 	use SerialisedToArray;
