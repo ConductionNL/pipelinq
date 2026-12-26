@@ -27,6 +27,7 @@ use DateInterval;
 use DateTimeImmutable;
 use OCA\Pipelinq\Service\BusinessHoursCalculator;
 use OCA\Pipelinq\Service\HolidayCalendarService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SlaEngineService;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
@@ -73,6 +74,7 @@ class SlaEngineServiceTest extends TestCase {
 			$appConfig,
 			$notifications,
 			$logger,
+			new RegisterResolverService($appConfig),
 		);
 	}//end setUp()
 
