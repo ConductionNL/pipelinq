@@ -276,7 +276,7 @@ class ResidentViewControllerTest extends TestCase {
 	public function testATicketWithoutAClientHasNoPortaliqPanel(): void {
 		$controller = $this->controller(portaliq: true);
 		$this->objects->method('find')->willReturn(
-			$this->ticket(['ticketType' => 'request', 'client' => '  ', 'title' => 'Invoice question', 'notes' => '', 'tags' => [], 'priority' => 'low'])
+			$this->ticket(data: ['ticketType' => 'request', 'client' => '  ', 'title' => 'Invoice question', 'notes' => '', 'tags' => [], 'priority' => 'low'])
 		);
 
 		$data = $controller->show(id: 't-1')->getData();
