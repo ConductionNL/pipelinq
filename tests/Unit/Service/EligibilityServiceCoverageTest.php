@@ -42,6 +42,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Util\RowIdentity
  * @uses   \OCA\Pipelinq\Util\ConfiguredRegisterId
  * @uses   \OCA\Pipelinq\Util\InjectedObjectService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class EligibilityServiceCoverageTest extends TestCase {
 

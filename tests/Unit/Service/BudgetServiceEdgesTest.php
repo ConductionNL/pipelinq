@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Pipelinq\Util\SerialisedPayload
  * @uses \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  * @uses \OCA\Pipelinq\Util\SchemaRowQuery
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class BudgetServiceEdgesTest extends TestCase {
 

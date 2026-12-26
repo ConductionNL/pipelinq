@@ -86,6 +86,7 @@ if (class_exists('OCA\\Integriq\\Event\\ConsentDecisionGoldenNotAnEvent') === fa
  * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  * @uses   \OCA\Pipelinq\Util\SchemaRowQuery
  * @uses   \OCA\Pipelinq\Service\Messaging\ConsentChange
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ConsentDecisionGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/ConsentDecisionGolden.json';

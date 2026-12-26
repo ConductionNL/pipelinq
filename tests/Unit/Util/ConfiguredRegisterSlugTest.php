@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * A configured slug wins; an empty value falls back to the host's default.
  *
  * @covers \OCA\Pipelinq\Util\ConfiguredRegisterSlug
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ConfiguredRegisterSlugTest extends TestCase {
 

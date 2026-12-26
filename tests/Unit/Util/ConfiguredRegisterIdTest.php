@@ -34,6 +34,7 @@ use Psr\Log\LoggerInterface;
  * The configured register id is returned; an empty one is logged.
  *
  * @covers \OCA\Pipelinq\Util\ConfiguredRegisterId
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ConfiguredRegisterIdTest extends TestCase {
 

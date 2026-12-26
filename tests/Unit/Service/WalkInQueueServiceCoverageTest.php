@@ -45,6 +45,7 @@ use RuntimeException;
  * @uses \OCA\Pipelinq\Util\EntityPayload
  * @uses \OCA\Pipelinq\Util\SerialisedPayload
  * @uses \OCA\Pipelinq\Util\RowIdentity
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class WalkInQueueServiceCoverageTest extends TestCase {
 

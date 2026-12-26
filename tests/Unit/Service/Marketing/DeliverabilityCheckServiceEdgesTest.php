@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * there, and which id and slugs it writes back under.
  *
  * @covers \OCA\Pipelinq\Service\Marketing\DeliverabilityCheckService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class DeliverabilityCheckServiceEdgesTest extends TestCase {
 

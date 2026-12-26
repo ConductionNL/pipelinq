@@ -44,6 +44,7 @@ use RuntimeException;
  * @uses \OCA\Pipelinq\Util\SerialisedPayload
  * @uses \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  * @uses \OCA\Pipelinq\Service\BlastDeliveryCollection
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class ComplianceQueuedDeliveryTransitionTest extends TestCase {
 

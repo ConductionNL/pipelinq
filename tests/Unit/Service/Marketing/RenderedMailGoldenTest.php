@@ -64,6 +64,7 @@ use ReflectionMethod;
  * @uses \OCA\Pipelinq\Util\SerialisedToArray
  * @uses   \OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher
  * @uses   \OCA\Pipelinq\Service\Marketing\Transport\TransportRow
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class RenderedMailGoldenTest extends TestCase {
 	use \OCA\Pipelinq\Tests\Unit\Support\PortaliqArticleFixture;

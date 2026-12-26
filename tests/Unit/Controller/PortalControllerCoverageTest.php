@@ -112,6 +112,7 @@ class PortalCoverageObjectService {
  * @uses   \OCA\Pipelinq\Util\ConfiguredRegisterId
  * @uses   \OCA\Pipelinq\Util\Base64UrlDecode
  * @uses   \OCA\Pipelinq\Util\AppointmentServiceLookup
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
