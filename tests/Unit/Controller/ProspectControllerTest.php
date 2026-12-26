@@ -135,6 +135,13 @@ class ProspectControllerTest extends TestCase {
 		$response = $this->controller->index();
 
 		$this->assertSame(503, $response->getStatus());
+		$this->assertSame(
+			[
+				'error' => 'api_unavailable',
+				'message' => 'Prospect discovery service is currently unavailable.',
+			],
+			$response->getData()
+		);
 	}//end testIndexReturns503OnException()
 
 	/**

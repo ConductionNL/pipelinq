@@ -368,7 +368,7 @@ class EventEmailService implements EventEmailServiceInterface {
 			return $body . "\n\n" . $this->l10n->t('Join online: %s', [$joinUrl]);
 		}
 
-		$location = $this->location(event: $event);
+		$location = $this->calendar->location(event: $event);
 		if ($location !== '') {
 			return $body . "\n\n" . $this->l10n->t('Location: %s', [$location]);
 		}
@@ -473,21 +473,6 @@ class EventEmailService implements EventEmailServiceInterface {
 	private function title(array $event): string {
 		return trim((string)($event['title'] ?? ''));
 	}//end title()
-
-	/**
-	 * The venue and room.
-	 *
-	 * @param array<string, mixed> $event The event.
-	 *
-	 * @return string The location, or ''.
-	 */
-	private function location(array $event): string {
-		$parts = array_filter(
-			[trim((string)($event['venue'] ?? '')), trim((string)($event['room'] ?? ''))],
-			static fn (string $part): bool => $part !== ''
-		);
-		return implode(', ', $parts);
-	}//end location()
 
 	/**
 	 * When the event starts, in Dutch local time.

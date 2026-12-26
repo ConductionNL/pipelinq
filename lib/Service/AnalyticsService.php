@@ -541,16 +541,27 @@ class AnalyticsService implements AnalyticsServiceInterface {
 				continue;
 			}
 
-			if ($metric === 'leads') {
-				$buckets[$key] = (int)($buckets[$key] ?? 0) + 1;
-				continue;
-			}
-
-			$buckets[$key] = (float)($buckets[$key] ?? 0) + (float)($lead['value'] ?? 0);
+			$buckets[$key] = ($buckets[$key] ?? 0) + self::leadAmount(lead: $lead, metric: $metric);
 		}
 
 		return $buckets;
 	}//end leadBuckets()
+
+	/**
+	 * What one lead adds to its bucket: one for the `leads` metric, its value for any other.
+	 *
+	 * @param array<string, mixed> $lead   The lead row.
+	 * @param string               $metric The metric.
+	 *
+	 * @return int|float 1, or the lead value as a float.
+	 */
+	private static function leadAmount(array $lead, string $metric): int|float {
+		if ($metric === 'leads') {
+			return 1;
+		}
+
+		return (float)($lead['value'] ?? 0);
+	}//end leadAmount()
 
 	/**
 	 * The buckets as a dated series in date order: whole counts for leads, cents for any other metric.

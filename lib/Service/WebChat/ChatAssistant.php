@@ -106,13 +106,7 @@ class ChatAssistant {
 			return null;
 		}
 
-		$reply = $this->askEntryPoint(
-			entryPoint: $entryPoint,
-			channelKey: $this->channelKey(channelId: $channelId),
-			question: $question,
-			locale: $locale,
-			token: $token
-		);
+		$reply = $this->askEntryPoint(entryPoint: $entryPoint, channelId: $channelId, question: $question, locale: $locale, token: $token);
 		if ($reply === null) {
 			return null;
 		}
@@ -124,17 +118,17 @@ class ChatAssistant {
 	 * Put the question to the entry point; null when it throws, which sends the chat to a person.
 	 *
 	 * @param object $entryPoint The assistant's entry point.
-	 * @param string $channelKey The assistant's key for the web chat channel.
+	 * @param string $channelId  The web chat channel's id.
 	 * @param string $question   The visitor's message.
 	 * @param string $locale     The visitor's language.
 	 * @param string $token      The assistant's conversation token.
 	 *
 	 * @return mixed The entry point's reply, null when it threw.
 	 */
-	private function askEntryPoint(object $entryPoint, string $channelKey, string $question, string $locale, string $token): mixed {
+	private function askEntryPoint(object $entryPoint, string $channelId, string $question, string $locale, string $token): mixed {
 		try {
 			return $entryPoint->ask(
-				channelKey: $channelKey,
+				channelKey: $this->channelKey(channelId: $channelId),
 				question: $question,
 				locale: $locale,
 				sourceScope: self::SOURCE_SCOPE,

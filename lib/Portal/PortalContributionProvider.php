@@ -171,6 +171,17 @@ class PortalContributionProvider {
 	];
 
 	/**
+	 * The list columns of the resident's own requests and complaints.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private const OWN_TICKET_COLUMNS = [
+		['field' => 'title', 'label' => 'Onderwerp'],
+		['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
+		['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
+	];
+
+	/**
 	 * A question is converted into a Woo request, so it says so.
 	 *
 	 * @var array<string, string>
@@ -658,23 +669,9 @@ class PortalContributionProvider {
 	 * @return array<string, mixed> The collection.
 	 */
 	private function ownRequestsCollection(): array {
-		return [
-			'id' => 'ownRequests',
-			'register' => self::REGISTER,
-			'schema' => 'ticket',
-			'filter' => ['ticketType' => 'request', 'channel' => 'web'],
-			'scopeField' => 'portalSubject',
-			'label' => 'Mijn verzoeken',
-			'listable' => true,
-			'fields' => ['title', 'category', 'status', 'description', 'occurredAt', 'customerMessage'],
-			'columns' => [
-				['field' => 'title', 'label' => 'Onderwerp'],
-				['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
-				['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
-			],
-			'detail' => ['layout' => 'card', 'fields' => ['title', 'category', 'status', 'description', 'occurredAt', 'customerMessage']],
-			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
-		];
+		return $this->ownTicketCollection(
+			kind: ['id' => 'ownRequests', 'label' => 'Mijn verzoeken', 'filter' => ['ticketType' => 'request', 'channel' => 'web'], 'category' => 'category']
+		);
 	}//end ownRequestsCollection()
 
 	/**
@@ -683,24 +680,46 @@ class PortalContributionProvider {
 	 * @return array<string, mixed> The collection.
 	 */
 	private function ownComplaintsCollection(): array {
+		return $this->ownTicketCollection(
+			kind: ['id' => 'ownComplaints', 'label' => 'Mijn klachten', 'filter' => ['ticketType' => 'complaint'], 'category' => 'complaintCategory']
+		);
+	}//end ownComplaintsCollection()
+
+	/**
+	 * One of the resident's own ticket collections: the same list and card for each kind.
+	 *
+	 * @param array{id: string, label: string, filter: array<string, string>, category: string} $kind The collection id,
+	 *                                                                                               its label, its filter
+	 *                                                                                               and its category field.
+	 *
+	 * @return array<string, mixed> The collection.
+	 */
+	private function ownTicketCollection(array $kind): array {
 		return [
-			'id' => 'ownComplaints',
+			'id' => $kind['id'],
 			'register' => self::REGISTER,
 			'schema' => 'ticket',
-			'filter' => ['ticketType' => 'complaint'],
+			'filter' => $kind['filter'],
 			'scopeField' => 'portalSubject',
-			'label' => 'Mijn klachten',
+			'label' => $kind['label'],
 			'listable' => true,
-			'fields' => ['title', 'complaintCategory', 'status', 'description', 'occurredAt', 'customerMessage'],
-			'columns' => [
-				['field' => 'title', 'label' => 'Onderwerp'],
-				['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::STATUS_LABELS],
-				['field' => 'occurredAt', 'label' => 'Ingediend', 'render' => 'date'],
-			],
-			'detail' => ['layout' => 'card', 'fields' => ['title', 'complaintCategory', 'status', 'description', 'occurredAt', 'customerMessage']],
+			'fields' => self::ownTicketFields(category: $kind['category']),
+			'columns' => self::OWN_TICKET_COLUMNS,
+			'detail' => ['layout' => 'card', 'fields' => self::ownTicketFields(category: $kind['category'])],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
 		];
-	}//end ownComplaintsCollection()
+	}//end ownTicketCollection()
+
+	/**
+	 * The fields of an own ticket, on its list and its card.
+	 *
+	 * @param string $category The kind's category field.
+	 *
+	 * @return array<int, string> The fields.
+	 */
+	private static function ownTicketFields(string $category): array {
+		return ['title', $category, 'status', 'description', 'occurredAt', 'customerMessage'];
+	}//end ownTicketFields()
 
 	/**
 	 * The resident's own intake forms for a request and a complaint.

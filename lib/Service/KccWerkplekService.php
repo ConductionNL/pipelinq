@@ -331,13 +331,7 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 	private function agentProfileFor(string $userId, array $candidates): array {
 		foreach ($candidates as $candidate) {
 			if ((string)($candidate['userId'] ?? '') === $userId) {
-				return [
-					'id' => (string)($candidate['id'] ?? ($candidate['@self']['id'] ?? '')),
-					'userId' => $userId,
-					'isAvailable' => (bool)($candidate['isAvailable'] ?? false),
-					'maxConcurrent' => (int)($candidate['maxConcurrent'] ?? 0),
-					'skills' => (array)($candidate['skills'] ?? []),
-				];
+				return self::profileOf(candidate: $candidate, userId: $userId);
 			}
 		}
 
@@ -348,6 +342,24 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 			'skills' => [],
 		];
 	}//end agentProfileFor()
+
+	/**
+	 * One stored agent profile, as the workspace reads it.
+	 *
+	 * @param array<string, mixed> $candidate The agent profile object.
+	 * @param string               $userId    Nextcloud user UID of the agent.
+	 *
+	 * @return array<string, mixed> The profile.
+	 */
+	private static function profileOf(array $candidate, string $userId): array {
+		return [
+			'id' => (string)($candidate['id'] ?? ($candidate['@self']['id'] ?? '')),
+			'userId' => $userId,
+			'isAvailable' => (bool)($candidate['isAvailable'] ?? false),
+			'maxConcurrent' => (int)($candidate['maxConcurrent'] ?? 0),
+			'skills' => (array)($candidate['skills'] ?? []),
+		];
+	}//end profileOf()
 
 	/**
 	 * Set the availability flag on the calling agent's profile.

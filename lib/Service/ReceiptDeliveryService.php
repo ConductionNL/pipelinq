@@ -545,10 +545,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 			unset($persist['lines'], $persist['@self']);
 			$this->getObjectService()->saveObject(
 				object: $persist,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $id
-				)
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $id)
 			);
 		} catch (\Throwable $e) {
 			$this->logger->error('Pipelinq: failed to persist invoice number', ['exception' => $e->getMessage()]);
