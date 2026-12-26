@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Pipelinq\Listener\SurveyDispatchListener
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class SurveyDispatchListenerEdgesTest extends TestCase {
 	/**

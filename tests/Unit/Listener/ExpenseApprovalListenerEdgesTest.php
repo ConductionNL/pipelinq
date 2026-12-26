@@ -57,6 +57,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite
  * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
  * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ExpenseApprovalListenerEdgesTest extends TestCase {
 	/**

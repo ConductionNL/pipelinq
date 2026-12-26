@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @covers \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead
  * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ConfiguredSchemaObjectReadTest extends TestCase {
 

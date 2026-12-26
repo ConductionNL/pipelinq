@@ -38,6 +38,7 @@ use RuntimeException;
  * Tail tests for SeedPartyKinds.
  *
  * @covers \OCA\Pipelinq\Repair\SeedPartyKinds
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class SeedPartyKindsTail2Test extends TestCase {
 	/**

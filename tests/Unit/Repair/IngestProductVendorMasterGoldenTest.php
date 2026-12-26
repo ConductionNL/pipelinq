@@ -45,6 +45,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  * @uses   \OCA\Pipelinq\Repair\Support\SupplierTarget
  * @uses   \OCA\Pipelinq\Repair\Support\VendorMasterLookup
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/product-vendor-master/spec.md
  */

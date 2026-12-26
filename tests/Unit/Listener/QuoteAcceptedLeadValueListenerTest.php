@@ -28,6 +28,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Pipelinq\Listener\QuoteAcceptedLeadValueListener
  * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
  * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class QuoteAcceptedLeadValueListenerTest extends TestCase {
 

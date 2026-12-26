@@ -34,6 +34,7 @@ use Psr\Log\LoggerInterface;
  * SLA type from the ticket label; read/save failures log with the host name.
  *
  * @covers \OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class SlaTrackedObjectStoreTest extends TestCase {
 
