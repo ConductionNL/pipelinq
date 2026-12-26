@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\WebhookService;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Lifecycle\PosRefundManagerGuard;
 use OCA\Pipelinq\Service\PosRefundService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\EventDispatcher\Event;
@@ -405,6 +406,7 @@ class PosRefundServiceTest extends TestCase {
 			container: $guardContainer,
 			appConfig: $this->appConfig,
 			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$engine = new FakeRefundTransitionEngine(
@@ -853,6 +855,7 @@ class PosRefundServiceTest extends TestCase {
 			container: $guardContainer,
 			appConfig: $this->appConfig,
 			logger: $this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$refund = $this->objects->store['posRefund_schema']['ref-1'];

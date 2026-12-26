@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Lifecycle;
 
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Lifecycle\PosRefundManagerGuard;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -119,6 +120,7 @@ class RefundGuardFakeObjectService {
  * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PosRefundManagerGuardTest extends TestCase {
 
@@ -185,6 +187,7 @@ class PosRefundManagerGuardTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			logger: $this->logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end guard()
 

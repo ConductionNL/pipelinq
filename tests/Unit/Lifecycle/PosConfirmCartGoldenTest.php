@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Lifecycle;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Lifecycle\PosTransactionConfirmGuard;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -109,7 +110,7 @@ class PosConfirmCartGoldenTest extends TestCase {
 			);
 		}
 
-		$guard  = new PosTransactionConfirmGuard(policy: $policy, container: $container, appConfig: $appConfig, logger: $logger);
+		$guard  = new PosTransactionConfirmGuard(policy: $policy, container: $container, appConfig: $appConfig, logger: $logger, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 		$result = $guard->check(object: $given['object'], action: 'confirm', userId: 'kassa-1');
 		return ['allowed' => $result->isAllowed(), 'message' => $result->getMessage(), 'calls' => $calls, 'queries' => $objects->seen];
 	}//end outcome()

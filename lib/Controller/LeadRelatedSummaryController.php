@@ -31,6 +31,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LeadRelatedSummaryInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -55,6 +56,7 @@ class LeadRelatedSummaryController extends Controller {
 	 * @param IAppConfig              $appConfig     App config (register, schema).
 	 * @param ObjectServiceInterface  $objectService OpenRegister objects.
 	 * @param LeadRelatedSummaryInterface      $summary       The summary.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @return void
 	 */
@@ -65,6 +67,7 @@ class LeadRelatedSummaryController extends Controller {
 		private IAppConfig $appConfig,
 		private ObjectServiceInterface $objectService,
 		private LeadRelatedSummaryInterface $summary,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -106,7 +109,7 @@ class LeadRelatedSummaryController extends Controller {
 	 * @return array<string, mixed>
 	 */
 	private function loadLead(string $id): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		if ($register === '' || $schema === '') {
 			return [];

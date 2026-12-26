@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
@@ -130,6 +131,7 @@ class FollowUpReminderJob extends TimedJob {
 	 * @param ContainerInterface  $container           The container, to reach OpenRegister optionally.
 	 * @param IGroupManager       $groupManager        The group manager, for group assignees.
 	 * @param LoggerInterface     $logger              The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -138,6 +140,7 @@ class FollowUpReminderJob extends TimedJob {
 		private readonly ContainerInterface $container,
 		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: self::INTERVAL);
@@ -153,7 +156,7 @@ class FollowUpReminderJob extends TimedJob {
 	 * @spec openspec/specs/email-calendar-sync/spec.md#requirement-follow-up-reminders-driven-by-the-calendar-leaf
 	 */
 	protected function run(mixed $argument): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		if ($register === '') {
 			$this->logger->info('FollowUpReminderJob: no register configured, skipping');
 			return;

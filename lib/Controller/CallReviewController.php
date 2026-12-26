@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Controller;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CoachingPointAgreementInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -62,6 +63,7 @@ class CallReviewController extends Controller {
 	 * @param ITimeFactory                    $timeFactory   The clock.
 	 * @param IL10N                           $l10n          Translations.
 	 * @param LoggerInterface                 $logger        The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-the-agent-agrees-the-coaching-points-req-crv-003
 	 */
@@ -74,6 +76,7 @@ class CallReviewController extends Controller {
 		private ITimeFactory $timeFactory,
 		private IL10N $l10n,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -95,7 +98,7 @@ class CallReviewController extends Controller {
 			return new JSONResponse(['message' => $this->l10n->t('Log in to agree a coaching point.')], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'callReview_schema', '');
 		$review = $this->loadReview(id: $id, where: ['register' => $register, 'schema' => $schema]);
 		if ($review === null) {

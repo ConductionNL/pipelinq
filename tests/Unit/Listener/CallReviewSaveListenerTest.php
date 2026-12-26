@@ -28,6 +28,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Pipelinq\Listener\CallReviewSaveListener;
 use OCA\Pipelinq\Service\CallReview\CallReviewTotal;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  *
  * @covers \OCA\Pipelinq\Listener\CallReviewSaveListener
  * @uses \OCA\Pipelinq\Service\CallReview\CallReviewTotal
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class CallReviewSaveListenerTest extends TestCase {
 
@@ -101,7 +103,8 @@ class CallReviewSaveListenerTest extends TestCase {
 			objectService: $objects,
 			appConfig: $config,
 			rules: new CallReviewTotal(),
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $config)
 		);
 	}//end listener()
 

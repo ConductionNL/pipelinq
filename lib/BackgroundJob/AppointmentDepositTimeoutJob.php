@@ -35,6 +35,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentDepositServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BookingServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\NullablePayloadToArray;
 use OCA\Pipelinq\Util\RowIdOf;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -86,6 +87,7 @@ class AppointmentDepositTimeoutJob extends TimedJob {
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param AppointmentDepositServiceInterface $depositService The deposit service.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -93,6 +95,7 @@ class AppointmentDepositTimeoutJob extends TimedJob {
 		private IAppConfig $appConfig,
 		private AppointmentDepositServiceInterface $depositService,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: self::INTERVAL);
@@ -137,7 +140,7 @@ class AppointmentDepositTimeoutJob extends TimedJob {
 	 * @return array<int, mixed>
 	 */
 	private function loadPendingDeposits(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
 			BookingServiceInterface::BOOKING_SCHEMA_KEY,
