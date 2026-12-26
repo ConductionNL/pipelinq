@@ -27,6 +27,8 @@ namespace OCA\Pipelinq\Service\Support;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use RuntimeException;
 
 /**
@@ -35,6 +37,18 @@ use RuntimeException;
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
 trait BerichtenboxPersistence {
+
+	/**
+	 * The service that finds the configured register, built over the injected app config.
+	 *
+	 * Built here rather than injected: the constructor already wires every bridge
+	 * collaborator, and one more parameter pushes it over the maintainability bound.
+	 *
+	 * @return RegisterResolverServiceInterface The register resolver.
+	 */
+	private function registerResolver(): RegisterResolverServiceInterface {
+		return new RegisterResolverService(appConfig: $this->appConfig);
+	}//end registerResolver()
 
 	/**
 	 * Persist a BerichtenboxMessage.
