@@ -146,46 +146,29 @@ class ShillinqInvoiceReader {
 	 * @spec openspec/specs/client-detail/spec.md#requirement-the-client-page-says-what-the-client-does-business-on
 	 */
 	public function callerMayRead(): bool {
-		if ($this->probe() === false) {
-			return false;
-		}
-
-		try {
-			return $this->mayReadInvoices();
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'ShillinqInvoiceReader: the invoice read right could not be checked',
-				['exception' => $e->getMessage()]
-			);
-			return false;
-		}//end try
+		return $this->probe() !== false && $this->mayReadInvoices();
 	}//end callerMayRead()
 
 	/**
-	 * Whether the caller may read the accounts-receivable invoice schema; false when the schema is not there.
+	 * Whether the caller may read the accounts-receivable invoice schema; false when the
+	 * schema is not there or OpenRegister cannot be asked.
 	 *
 	 * @return bool Whether the caller may read.
-	 *
-	 * @throws Throwable When OpenRegister cannot be asked.
 	 */
 	private function mayReadInvoices(): bool {
-		$register = $this->container->get('OCA\OpenRegister\Db\RegisterMapper')->find(
-			id: self::SHILLINQ_REGISTER,
-			_rbac: false,
-			_multitenancy: false
-		);
-		$schema   = $this->container->get('OCA\OpenRegister\Db\SchemaMapper')->findBySlugInIds(
-			slug: self::AR_INVOICE_SCHEMA,
-			schemaIds: $register->getSchemas()
-		);
-		if ($schema === null) {
+		try {
+			$schemaIds = $this->container->get('OCA\OpenRegister\Db\RegisterMapper')
+				->find(id: self::SHILLINQ_REGISTER, _rbac: false, _multitenancy: false)->getSchemas();
+			$schema    = $this->container->get('OCA\OpenRegister\Db\SchemaMapper')
+				->findBySlugInIds(slug: self::AR_INVOICE_SCHEMA, schemaIds: $schemaIds);
+			return $schema !== null && $this->mayRead(
+				handler: $this->container->get('OCA\OpenRegister\Service\ObjectService')->getPermissionHandler(),
+				schema: $schema
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('ShillinqInvoiceReader: the invoice read right could not be checked', ['exception' => $e->getMessage()]);
 			return false;
-		}
-
-		return $this->mayRead(
-			handler: $this->container->get('OCA\OpenRegister\Service\ObjectService')->getPermissionHandler(),
-			schema: $schema
-		);
+		}//end try
 	}//end mayReadInvoices()
 
 	/**

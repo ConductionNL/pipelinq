@@ -445,4 +445,31 @@ class ShillinqInvoiceReaderTest extends TestCase {
 
 		$this->assertFalse(condition: $reader->callerMayRead());
 	}//end testWithoutTheInvoiceSchemaTheCallerMayNotRead()
+
+	/**
+	 * When OpenRegister fails while the read right is checked, the caller may not read and a warning is logged.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadRightCheckAnswersNo(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('register store down'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with(
+				'ShillinqInvoiceReader: the invoice read right could not be checked',
+				['exception' => 'register store down']
+			);
+		$reader = new class ($container, $logger) extends ShillinqInvoiceReader {
+
+			/**
+			 * @return bool
+			 */
+			protected function probe(): bool {
+				return true;
+			}//end probe()
+		};
+
+		$this->assertFalse(condition: $reader->callerMayRead());
+	}//end testAFailingReadRightCheckAnswersNo()
 }//end class
