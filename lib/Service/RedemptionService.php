@@ -31,6 +31,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\Pipelinq\Kernel\Contracts\RedemptionServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectFind;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectSave;
 use OCA\Pipelinq\Service\Support\ConfiguredSchemaCount;
@@ -66,6 +67,7 @@ class RedemptionService implements RedemptionServiceInterface {
 	 * @param PointsLedgerService $ledgerService The ledger service.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -73,6 +75,7 @@ class RedemptionService implements RedemptionServiceInterface {
 		private PointsLedgerService $ledgerService,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 

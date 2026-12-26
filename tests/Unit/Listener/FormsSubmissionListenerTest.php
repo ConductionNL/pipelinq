@@ -30,6 +30,7 @@ require_once __DIR__ . '/Fixtures/FormSubmittedEvent.php';
 
 use OCA\Forms\Events\FormSubmittedEvent;
 use OCA\Pipelinq\Listener\FormsSubmissionListener;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCA\Pipelinq\Service\WebForm\FormsQuestionReader;
 use OCA\Pipelinq\Service\WebForm\WebFormFinder;
@@ -146,7 +147,7 @@ class FormsSubmissionListenerTest extends TestCase {
 		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturn($this->createMock(IUser::class));
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$finder = new WebFormFinder($config, $this->contractOver(new FakeObjectStore(rows: ['40' => [$binding]])));
+		$finder = new WebFormFinder($config, $this->contractOver(new FakeObjectStore(rows: ['40' => [$binding]])), registerResolver: new RegisterResolverService(appConfig: $config));
 		$intake = new WebFormIntakeService(
 			$finder,
 			$container,

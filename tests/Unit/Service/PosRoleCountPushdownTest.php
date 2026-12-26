@@ -19,6 +19,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\PosRoleService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -106,6 +107,7 @@ class PosRoleCountPushdownTest extends TestCase {
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			objectService: $fake,
 			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		$count = $service->countActiveStaffForRole(roleId: 'role-1');

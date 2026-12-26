@@ -25,6 +25,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\WebhookService;
 use OCA\Pipelinq\Service\PosRefundService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -46,6 +47,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Service\Support\PosRegisterSchemaIds
  * @uses   \OCA\Pipelinq\Util\InjectedObjectService
  * @uses   \OCA\Pipelinq\Util\PosObjectFetch
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PosRefundServiceCoverageTest extends TestCase {
 
@@ -145,6 +147,7 @@ class PosRefundServiceCoverageTest extends TestCase {
 			webhookService: $this->webhooks,
 			objectService: $this->objects,
 			transitionEngine: $this->engine,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 

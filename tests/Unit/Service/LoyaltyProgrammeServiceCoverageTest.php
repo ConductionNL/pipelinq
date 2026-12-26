@@ -15,6 +15,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,6 +32,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Util\InjectedObjectService
  * @uses   \OCA\Pipelinq\Service\Support\ConfiguredObjectSave
  * @uses   \OCA\Pipelinq\Service\Support\ConfiguredObjectFind
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class LoyaltyProgrammeServiceCoverageTest extends TestCase {
 
@@ -81,7 +83,8 @@ class LoyaltyProgrammeServiceCoverageTest extends TestCase {
 			appConfig: $config,
 			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 			objectService: $objects,
-			lifecycleGraph: $lifecycle
+			lifecycleGraph: $lifecycle,
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end service()
 

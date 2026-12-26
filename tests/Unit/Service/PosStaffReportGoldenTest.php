@@ -23,6 +23,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\Pipelinq\Service\PosStaffReportService;
 use OCA\Pipelinq\Service\PosStaffService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -171,6 +172,7 @@ class PosStaffReportGoldenTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: ($objects ?? $this->createMock(ObjectServiceInterface::class)),
 			aggregationRunner: $runner,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 	/**
@@ -215,6 +217,7 @@ class PosStaffReportGoldenTest extends TestCase {
 			logger: $logger,
 			objectService: $objects,
 			aggregationRunner: $runner,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		$this->assertSame(expected: [], actual: $service->staffSalesReport());

@@ -36,6 +36,10 @@ use Throwable;
 /**
  * Stamps a looked-up person's verified identity on the linked client and contact. The host class provides the OpenRegister object service and logger.
  *
+ * The host class provides a `$registerResolver` property that finds the configured register.
+ *
+ * @property-read \OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface $registerResolver
+ *
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
 trait BrpClientStamping {
@@ -54,7 +58,7 @@ trait BrpClientStamping {
 	private function stampClientIdentity(LookupLinks $links, DateTimeImmutable $verifiedAt): void {
 		$clientId = $links->clientId;
 		$identityCheck = $links->identityCheck;
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($register === '' || $schema === '') {
 			return;
@@ -131,7 +135,7 @@ trait BrpClientStamping {
 			return;
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
 		if ($register === '' || $schema === '') {
 			return;
@@ -205,7 +209,7 @@ trait BrpClientStamping {
 	 * @return array<string, string>|null
 	 */
 	private function linkedPersonFilters(string $contactId): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'brpPersoon_schema', '');
 		if ($register === '' || $schema === '') {
 			return null;

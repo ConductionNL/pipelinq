@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\WebhookService;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Lifecycle\PosRefundManagerGuard;
 use OCA\Pipelinq\Service\PosRefundService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\EventDispatcher\Event;
@@ -432,6 +433,7 @@ class PosRefundServiceTest extends TestCase {
 			webhookService: $this->webhooks,
 			objectService: $this->objects,
 			transitionEngine: $engine,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end setUp()
 

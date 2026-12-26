@@ -31,6 +31,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Pipelinq\Kernel\Contracts\WebFormBindingCheckInterface;
 use OCA\Pipelinq\Listener\WebFormBindingListener;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebForm\FormsQuestionReader;
 use OCA\Pipelinq\Service\WebForm\WebFormBindingCheck;
 use OCA\Pipelinq\Service\WebForm\WebFormFinder;
@@ -78,7 +79,7 @@ class WebFormBindingListenerTest extends TestCase {
 		}
 
 		$container = new FakeContainer(services: $services);
-		$finder = new WebFormFinder($config, $this->contractOver(new FakeObjectStore()));
+		$finder = new WebFormFinder($config, $this->contractOver(new FakeObjectStore()), registerResolver: new RegisterResolverService(appConfig: $config));
 		$container->services[WebFormBindingCheckInterface::class] = new WebFormBindingCheck($container, $finder, new FormsQuestionReader($container));
 
 		return new WebFormBindingListener(appConfig: $config, container: $container, logger: $this->createMock(LoggerInterface::class));

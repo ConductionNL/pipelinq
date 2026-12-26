@@ -29,6 +29,7 @@ use OCA\Pipelinq\Kernel\Contracts\HaalCentraalClientInterface;
 use OCA\Pipelinq\Kernel\Contracts\OptOutServiceInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\BsnValidationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IL10N;
@@ -45,6 +46,7 @@ use stdClass;
  * serialisable entity or neither, and of a BRP-persoon save that throws.
  *
  * @covers \OCA\Pipelinq\Controller\BrpController
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class BrpControllerShapesTest extends TestCase {
 
@@ -81,6 +83,7 @@ class BrpControllerShapesTest extends TestCase {
 			webhookListener: $this->createMock(BrpMutationWebhookListenerInterface::class),
 			logger: $logger,
 			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end controller()
 

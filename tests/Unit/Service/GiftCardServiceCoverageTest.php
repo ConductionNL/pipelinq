@@ -28,6 +28,7 @@ use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\GiftCardService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -43,6 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Util\PayloadToArray
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class GiftCardServiceCoverageTest extends TestCase {
 
@@ -134,7 +136,7 @@ class GiftCardServiceCoverageTest extends TestCase {
 			}
 		);
 
-		return new GiftCardService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects);
+		return new GiftCardService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end service()
 
 	/**

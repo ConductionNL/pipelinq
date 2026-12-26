@@ -32,6 +32,10 @@ use OCP\AppFramework\OCS\OCSNotFoundException;
  * OCSNotFoundException when either is empty. The host class provides an
  * IAppConfig `$appConfig` property.
  *
+ * The host class provides a `$registerResolver` property that finds the configured register.
+ *
+ * @property-read \OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface $registerResolver
+ *
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
 trait PosRegisterSchemaIds {
@@ -50,7 +54,7 @@ trait PosRegisterSchemaIds {
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
 	private function config(string $schemaKey): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 
 		if ($register === '' || $schema === '') {

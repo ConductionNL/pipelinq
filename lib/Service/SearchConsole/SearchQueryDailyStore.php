@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Service\SearchConsole;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -64,6 +65,7 @@ class SearchQueryDailyStore {
 	 * @param ContainerInterface $container DI container for the lazy object service.
 	 * @param IAppConfig $appConfig Pipelinq app config.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-console-queries-are-imported-with-a-service-account
 	 */
@@ -71,6 +73,7 @@ class SearchQueryDailyStore {
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -91,7 +94,10 @@ class SearchQueryDailyStore {
 			return false;
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', self::DEFAULT_REGISTER_SLUG);
+		$register = $this->registerResolver->resolve();
+		if ($register === '') {
+			$register = self::DEFAULT_REGISTER_SLUG;
+		}
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, (self::SCHEMA . '_schema'), self::SCHEMA);
 		$identity = ['property' => $property, 'date' => $row['date'], 'query' => $row['query'], 'page' => $row['page']];
 		$existingId = $this->findExistingId(objectService: $objectService, filters: (['register' => $register, 'schema' => $schema] + $identity));

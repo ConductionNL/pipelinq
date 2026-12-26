@@ -45,6 +45,7 @@ use OCA\Pipelinq\Service\BsnAuditService;
 use OCA\Pipelinq\Service\BsnValidationService;
 use OCA\Pipelinq\Service\HaalCentraalClient;
 use OCA\Pipelinq\Service\OptOutService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -451,6 +452,7 @@ class BrpControllerTest extends TestCase {
 			$webhookListener,
 			$this->createMock(LoggerInterface::class),
 			objectService: $objectService,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end buildController()
 
@@ -1070,6 +1072,7 @@ class BrpControllerTest extends TestCase {
 			$this->createMock(BrpMutationWebhookListener::class),
 			$this->createMock(LoggerInterface::class),
 			objectService: $objectService,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end buildPrivacyController()
 
@@ -1133,6 +1136,7 @@ class BrpControllerTest extends TestCase {
 			$listener,
 			$logger,
 			objectService: $this->createMock(ObjectServiceInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end buildWebhookController()
 }//end class

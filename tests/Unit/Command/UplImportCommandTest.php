@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Command;
 
 use OCA\Pipelinq\Command\UplImportCommand;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Upl\UplListImporter;
 use OCA\Pipelinq\Service\Upl\UplListParser;
 use OCP\Http\Client\IClient;
@@ -39,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Pipelinq\Command\UplImportCommand
  * @uses   \OCA\Pipelinq\Service\Upl\UplListImporter
  * @uses   \OCA\Pipelinq\Service\Upl\UplListParser
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class UplImportCommandTest extends TestCase {
 
@@ -98,7 +100,7 @@ class UplImportCommandTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
 
-		$importer = new UplListImporter(new UplListParser(), $clients, $appConfig, $container, $this->createMock(LoggerInterface::class));
+		$importer = new UplListImporter(new UplListParser(), $clients, $appConfig, $container, $this->createMock(LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		return new CommandTester(new UplImportCommand($importer));
 	}//end tester()

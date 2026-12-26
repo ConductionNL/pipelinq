@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
 use OCA\Pipelinq\Service\LoyaltyReportingService;
 use OCA\Pipelinq\Service\PointsLedgerService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ReportingService;
 use OCA\Pipelinq\Service\PosStaffReportService;
 use OCA\Pipelinq\Service\PosStaffService;
@@ -246,6 +247,7 @@ class QueryPushdownBatch2Test extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $this->createMock(ObjectServiceInterface::class),
 			aggregationRunner: $runner,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig()),
 		);
 
 		$report = $service->staffSalesReport();
