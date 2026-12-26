@@ -318,7 +318,7 @@ class RequestConversation {
 	 *
 	 * @return string The handler's name ('' when the ticket has none).
 	 *
-	 * @spec openspec/changes/conversation-sender-full-name/specs/portal-contribution/spec.md#requirement-the-conversation-names-the-handler-in-full
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-conversation-names-the-handler-in-full
 	 */
 	private function handlerFullName(array $request): string {
 		$first = $this->text(value: ($request['handlerName'] ?? null));
@@ -337,7 +337,7 @@ class RequestConversation {
 	 *
 	 * @return string The name ('' when there is none).
 	 *
-	 * @spec openspec/changes/conversation-sender-full-name/specs/portal-contribution/spec.md#requirement-the-conversation-names-the-handler-in-full
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-conversation-names-the-handler-in-full
 	 */
 	private function latestAssignmentName(mixed $assignments): string {
 		if (is_array($assignments) === false || $assignments === []) {
