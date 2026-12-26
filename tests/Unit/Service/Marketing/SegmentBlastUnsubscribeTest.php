@@ -33,6 +33,7 @@ use OCA\Pipelinq\Service\IntegriqMarketingConsent;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCA\Pipelinq\Service\UnsubscribeMail;
 use OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq;
@@ -115,9 +116,9 @@ class SegmentBlastUnsubscribeTest extends TestCase {
 			FakeSlugResolver::connectorRegister(),
 			$logger,
 			new PhysicalAddressRenderer(),
-			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger()),
+			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($appConfig)),
 		);
-		$blast = new BlastService($container, $appConfig, $segments, $mailTransport, $logger);
+		$blast = new BlastService($container, $appConfig, $segments, $mailTransport, $logger, new RegisterResolverService(appConfig: $appConfig));
 
 		$audience = (new ReflectionMethod($blast, 'resolveAudience'))->invoke($blast, 'seg-1', '', 'email');
 		$member = $audience['members'][0];

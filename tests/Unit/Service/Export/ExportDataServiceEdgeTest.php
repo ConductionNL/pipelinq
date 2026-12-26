@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Export\ExportDataService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -33,6 +34,7 @@ use Psr\Container\ContainerInterface;
  *
  * @covers \OCA\Pipelinq\Service\Export\ExportDataService
  * @uses   \OCA\Pipelinq\Service\Export\AbstractExportService
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ExportDataServiceEdgeTest extends TestCase {
 
@@ -52,7 +54,8 @@ class ExportDataServiceEdgeTest extends TestCase {
 		return new ExportDataService(
 			$this->createMock(ContainerInterface::class),
 			($appConfig ?? $this->createMock(IAppConfig::class)),
-			$this->createMock(ObjectServiceInterface::class)
+			$this->createMock(ObjectServiceInterface::class),
+			new RegisterResolverService(appConfig: ($appConfig ?? $this->createMock(IAppConfig::class)))
 		);
 	}//end service()
 

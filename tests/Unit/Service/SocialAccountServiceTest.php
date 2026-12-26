@@ -38,6 +38,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Social\BrokerCredentialReader;
 use OCA\Pipelinq\Service\Social\SocialAdapterRegistry;
 use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
@@ -93,6 +94,7 @@ class SocialAccountServiceTest extends TestCase {
 			$this->createMock(ContainerInterface::class),
 			$this->createMock(IAppConfig::class),
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)),
 		);
 
 		$registry = $this->createMock(SocialAdapterRegistry::class);

@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\Export\ExportDataService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -51,6 +52,7 @@ use Throwable;
  * @uses \OCA\Pipelinq\Util\SerialisedToArray
  * @uses \OCA\Pipelinq\Service\Export\SchemaExtractRun
  * @uses   \OCA\Pipelinq\Service\Export\ExportSchemaFields
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-005
  */
@@ -162,6 +164,7 @@ class ExportExtractGoldenTest extends TestCase {
 			container: $this->createMock(originalClassName: ContainerInterface::class),
 			appConfig: $appConfig,
 			objectService: $store,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		try {

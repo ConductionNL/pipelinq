@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\Export\ExportRunService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -40,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ExportRunServiceBehaviourTest extends TestCase {
 
@@ -148,7 +150,7 @@ class ExportRunServiceBehaviourTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 
-		return new ExportRunService($this->createMock(ContainerInterface::class), $appConfig, $this->objects);
+		return new ExportRunService($this->createMock(ContainerInterface::class), $appConfig, $this->objects, new RegisterResolverService(appConfig: $appConfig));
 	}//end service()
 
 	/**

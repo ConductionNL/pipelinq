@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Pipelinq\Service\Portal\MainRegisterReader
  * @uses   \OCA\Pipelinq\Service\SettingsLoadService
  * @uses   \OCA\Pipelinq\Service\ShillinqInvoiceReader
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PortalLedgerInvoicesTest extends TestCase {
 

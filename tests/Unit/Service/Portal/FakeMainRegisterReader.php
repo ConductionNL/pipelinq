@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -71,7 +72,7 @@ class FakeMainRegisterReader extends MainRegisterReader {
 	 */
 	public function __construct(IAppConfig $appConfig) {
 		// The OR stub is inert: storage is the in-memory map below.
-		parent::__construct($appConfig, new NullLogger(), new ObjectService());
+		parent::__construct($appConfig, new NullLogger(), new ObjectService(), new RegisterResolverService(appConfig: $appConfig));
 	}//end __construct()
 
 	/**

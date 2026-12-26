@@ -45,6 +45,7 @@ use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCA\Pipelinq\Service\Export\ExportDestinationService;
 use OCA\Pipelinq\Service\Export\ExportJobService;
 use OCA\Pipelinq\Service\Export\ExportRunSummary;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
@@ -285,6 +286,7 @@ class ExportJobControllerTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			sinks: new ExportSinkRegistry([]),
 			connectorRegister: FakeSlugResolver::connectorRegister(),
 			logger: $this->createMock(LoggerInterface::class),
@@ -297,6 +299,7 @@ class ExportJobControllerTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			destinations: $destinationService,
 			data: $data,
 			cron: new CronExpressionHelper(),

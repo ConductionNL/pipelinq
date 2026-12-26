@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Quote\QuoteLeadLines;
 use OCA\Pipelinq\Service\Quote\QuoteRefusedException;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -35,6 +36,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\Quote\QuoteLeadLines
  * @uses   \OCA\Pipelinq\Service\Quote\QuoteRefusedException
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class QuoteLeadLinesTest extends TestCase {
 	/**
@@ -165,15 +167,15 @@ final class QuoteLeadLinesTest extends TestCase {
 	 */
 	public function testTheOfferStandsForAnEmptyDraftOnALeadWithProducts(): void {
 		$three = [['id' => 'a'], ['id' => 'b'], ['id' => 'c']];
-		$lines = new QuoteLeadLines(objects: $this->objects(leadLines: $three, quoteLines: []), appConfig: $this->config());
+		$lines = new QuoteLeadLines(objects: $this->objects(leadLines: $three, quoteLines: []), appConfig: $this->config(), registerResolver: new RegisterResolverService(appConfig: $this->config()));
 		$this->assertSame(['available' => true, 'count' => 3], $lines->offer(quoteId: 'q', quote: ['status' => 'draft', 'lead' => 'l']));
 		$this->assertSame(['available' => false, 'count' => 0], $lines->offer(quoteId: 'q', quote: ['status' => 'sent', 'lead' => 'l']));
 		$this->assertSame(['available' => false, 'count' => 0], $lines->offer(quoteId: 'q', quote: ['status' => 'draft']));
 
-		$filled = new QuoteLeadLines(objects: $this->objects(leadLines: $three, quoteLines: [['id' => 'x']]), appConfig: $this->config());
+		$filled = new QuoteLeadLines(objects: $this->objects(leadLines: $three, quoteLines: [['id' => 'x']]), appConfig: $this->config(), registerResolver: new RegisterResolverService(appConfig: $this->config()));
 		$this->assertSame(['available' => false, 'count' => 3], $filled->offer(quoteId: 'q', quote: ['status' => 'draft', 'lead' => 'l']));
 
-		$none = new QuoteLeadLines(objects: $this->objects(leadLines: [], quoteLines: []), appConfig: $this->config());
+		$none = new QuoteLeadLines(objects: $this->objects(leadLines: [], quoteLines: []), appConfig: $this->config(), registerResolver: new RegisterResolverService(appConfig: $this->config()));
 		$this->assertSame(['available' => false, 'count' => 0], $none->offer(quoteId: 'q', quote: ['status' => 'draft', 'lead' => 'l']));
 	}//end testTheOfferStandsForAnEmptyDraftOnALeadWithProducts()
 
@@ -198,7 +200,7 @@ final class QuoteLeadLinesTest extends TestCase {
 			}
 		);
 
-		$copied = (new QuoteLeadLines(objects: $objects, appConfig: $this->config()))->copy(quoteId: 'q', quote: ['status' => 'draft', 'lead' => 'l']);
+		$copied = (new QuoteLeadLines(objects: $objects, appConfig: $this->config(), registerResolver: new RegisterResolverService(appConfig: $this->config())))->copy(quoteId: 'q', quote: ['status' => 'draft', 'lead' => 'l']);
 
 		$this->assertSame(2, $copied);
 		$this->assertSame([['First', 1, 'q', 'sql'], ['Second', 2, 'q', 'sql']], $saved);
@@ -213,7 +215,7 @@ final class QuoteLeadLinesTest extends TestCase {
 		$objects = $this->objects(leadLines: [['id' => 'a']], quoteLines: [['id' => 'x']]);
 		$objects->expects($this->never())->method('saveObject');
 		try {
-			(new QuoteLeadLines(objects: $objects, appConfig: $this->config()))->copy(quoteId: 'q', quote: ['status' => 'draft', 'lead' => 'l']);
+			(new QuoteLeadLines(objects: $objects, appConfig: $this->config(), registerResolver: new RegisterResolverService(appConfig: $this->config())))->copy(quoteId: 'q', quote: ['status' => 'draft', 'lead' => 'l']);
 			$this->fail('expected a refusal');
 		} catch (QuoteRefusedException $e) {
 			$this->assertSame(409, $e->getStatus());
@@ -231,6 +233,6 @@ final class QuoteLeadLinesTest extends TestCase {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('findAll');
 		$this->expectException(RuntimeException::class);
-		(new QuoteLeadLines(objects: $objects, appConfig: $config))->offer(quoteId: 'q', quote: ['status' => 'draft', 'lead' => 'l']);
+		(new QuoteLeadLines(objects: $objects, appConfig: $config, registerResolver: new RegisterResolverService(appConfig: $config)))->offer(quoteId: 'q', quote: ['status' => 'draft', 'lead' => 'l']);
 	}//end testWithoutTheRegisterNothingIsRead()
 }//end class

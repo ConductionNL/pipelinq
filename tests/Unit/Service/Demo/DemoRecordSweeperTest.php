@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Demo;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\Demo\DemoRecordSweeper;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
@@ -30,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * The sweeper on an install without a register.
  *
  * @covers \OCA\Pipelinq\Service\Demo\DemoRecordSweeper
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class DemoRecordSweeperTest extends TestCase {
 
@@ -45,7 +47,7 @@ class DemoRecordSweeperTest extends TestCase {
 		$schemas->expects($this->never())->method($this->anything());
 		$objects = $this->createMock(ObjectService::class);
 		$objects->expects($this->never())->method($this->anything());
-		$sweeper = new DemoRecordSweeper(appConfig: $appConfig, schemaMapper: $schemas, objectService: $objects);
+		$sweeper = new DemoRecordSweeper(registerResolver: new RegisterResolverService(appConfig: $appConfig), schemaMapper: $schemas, objectService: $objects);
 		$wanted  = [['@self' => ['schema' => 'client', 'slug' => 'demo-acme']]];
 
 		$this->assertSame([], $sweeper->presentSlugs(objects: $wanted));

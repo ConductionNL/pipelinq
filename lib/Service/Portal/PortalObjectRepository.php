@@ -50,6 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PortalObjectRepositoryInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\SettingsLoadService;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\NullableRowIdOf;
@@ -91,12 +92,14 @@ class PortalObjectRepository implements PortalObjectRepositoryInterface {
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 * @param PortalServiceAccount $serviceAccount The account every write runs as.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly PortalServiceAccount $serviceAccount,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -115,7 +118,7 @@ class PortalObjectRepository implements PortalObjectRepositoryInterface {
 	public function registerId(): string {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, self::PORTAL_REGISTER_KEY, '');
 		if ($register === '') {
-			$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+			$register = $this->registerResolver->resolve();
 		}
 
 		if ($register === '') {

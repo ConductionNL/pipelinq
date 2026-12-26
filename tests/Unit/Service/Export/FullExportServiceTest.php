@@ -22,13 +22,12 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 
-use DateTime;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCA\Pipelinq\Service\Export\FullExportService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -48,6 +47,7 @@ use ZipArchive;
  * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class FullExportServiceTest extends TestCase {
 
@@ -97,12 +97,11 @@ class FullExportServiceTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
-		$time = $this->createMock(ITimeFactory::class);
-		$time->method('getDateTime')->willReturn(new DateTime('2026-11-13T10:20:30+00:00'));
 		$formatter = new ExportDataService(
 			container: $this->createMock(ContainerInterface::class),
 			appConfig: $appConfig,
 			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		return new FullExportService(
@@ -110,8 +109,8 @@ class FullExportServiceTest extends TestCase {
 			formatter: $formatter,
 			objectService: $objects,
 			appConfig: $appConfig,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			rootFolder: ($root ?? $this->createMock(IRootFolder::class)),
-			timeFactory: $time,
 		);
 	}//end service()
 
@@ -263,7 +262,7 @@ class FullExportServiceTest extends TestCase {
 	 */
 	public function testTheArchiveIsStoredInTheAdministratorsFiles(): void {
 		$file = $this->createMock(File::class);
-		$file->method('getPath')->willReturn('/admin/files/pipelinq-export-2026-11-13-102030.zip');
+		$file->method('getPath')->willReturn('/admin/files/pipelinq-export.zip');
 		$file->method('getId')->willReturn(42);
 		$stored = '';
 		$folder = $this->createMock(Folder::class);
@@ -279,9 +278,9 @@ class FullExportServiceTest extends TestCase {
 
 		$result = $service->exportFor(userId: 'admin');
 
-		$this->assertSame('pipelinq-export-2026-11-13-102030.zip:PK', $stored);
-		$this->assertSame('pipelinq-export-2026-11-13-102030.zip', $result['name']);
-		$this->assertSame('/admin/files/pipelinq-export-2026-11-13-102030.zip', $result['path']);
+		$this->assertMatchesRegularExpression('/^pipelinq-export-\d{4}-\d{2}-\d{2}-\d{6}\.zip:PK$/', $stored);
+		$this->assertMatchesRegularExpression('/^pipelinq-export-\d{4}-\d{2}-\d{2}-\d{6}\.zip$/', $result['name']);
+		$this->assertSame('/admin/files/pipelinq-export.zip', $result['path']);
 		$this->assertSame(42, $result['fileId']);
 		$this->assertSame([], $result['manifest']['schemas']);
 	}//end testTheArchiveIsStoredInTheAdministratorsFiles()

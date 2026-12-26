@@ -38,11 +38,11 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BlastServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Marketing\BlastObjectStore;
 use OCA\Pipelinq\Service\Marketing\BlastSendRun;
 use OCA\Pipelinq\Service\Marketing\ListPage;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
-use OCA\Pipelinq\Service\Marketing\ObjectSelection;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
@@ -127,6 +127,7 @@ class BlastService implements BlastServiceInterface {
 	 * @param SegmentService $segmentService Segment evaluator.
 	 * @param MailTransportService $mailTransportService Transport resolution + per-delivery dispatch.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-04-blast-attribution-services/tasks.md#task-2.3
 	 */
@@ -136,6 +137,7 @@ class BlastService implements BlastServiceInterface {
 		private SegmentService $segmentService,
 		private MailTransportService $mailTransportService,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -725,15 +727,15 @@ class BlastService implements BlastServiceInterface {
 			$filters['status'] = $status;
 		}
 
-		$selection = new ObjectSelection(schemaSlug: $this->getBlastSchemaSlug(), filters: $filters);
-		$total = $this->countObjects(schemaSlug: $selection->schemaSlug, filters: $selection->filters);
+		$schemaSlug = $this->getBlastSchemaSlug();
+		$total = $this->countObjects(schemaSlug: $schemaSlug, filters: $filters);
 		// NEWEST FIRST, because every caller of this list says "recent" and none
 		// of them got it. `findAll()` returns insertion order when no sort is
 		// given, so a page of 50 was the fifty OLDEST blasts: on any instance
 		// past its first fifty sends, the performance dashboard showed the ones
 		// nobody is asking about and the send from an hour ago was unreachable.
 		// It reads as an empty Attribution tab rather than as a missing row.
-		return $window->envelope(data: $this->loadNewestObjects(selection: $selection, page: $window), total: $total);
+		return $window->envelope(data: $this->loadNewestObjects(schemaSlug: $schemaSlug, filters: $filters, page: $window), total: $total);
 	}//end listBlasts()
 
 	/**
@@ -1015,24 +1017,25 @@ class BlastService implements BlastServiceInterface {
 	/**
 	 * Load one page of a schema's objects, newest first.
 	 *
-	 * @param ObjectSelection $selection The schema and its field filters.
-	 * @param ListPage        $page      The page asked for.
+	 * @param string               $schemaSlug The schema slug.
+	 * @param array<string, mixed> $filters    The field filters.
+	 * @param ListPage             $page       The page asked for.
 	 *
 	 * @return array<int, array<string, mixed>> The rows, or none when OpenRegister is unavailable or the query fails.
 	 */
-	private function loadNewestObjects(ObjectSelection $selection, ListPage $page): array {
-		$target = $this->objectTarget(schemaSlug: $selection->schemaSlug);
+	private function loadNewestObjects(string $schemaSlug, array $filters, ListPage $page): array {
+		$target = $this->objectTarget(schemaSlug: $schemaSlug);
 		if ($target === null) {
 			return [];
 		}
 
 		[$register, $objectService] = $target;
-		$config = $page->newestFirst(filters: $selection->scoped(register: $register));
+		$config = $page->newestFirst(filters: array_merge(['register' => $register, 'schema' => $schemaSlug], $filters));
 		return $this->objectStore()->findRows(
 			objectService: $objectService,
 			config: $config,
 			failure: 'BlastService.loadObjects: findAll failed',
-			logContext: ['schema' => $selection->schemaSlug]
+			logContext: ['schema' => $schemaSlug]
 		);
 	}//end loadNewestObjects()
 
@@ -1730,7 +1733,7 @@ class BlastService implements BlastServiceInterface {
 	 * @return BlastObjectStore
 	 */
 	private function objectStore(): BlastObjectStore {
-		$this->objectStore ??= new BlastObjectStore(container: $this->container, appConfig: $this->appConfig, logger: $this->logger);
+		$this->objectStore ??= new BlastObjectStore(container: $this->container, logger: $this->logger, registerResolver: $this->registerResolver);
 		return $this->objectStore;
 	}//end objectStore()
 

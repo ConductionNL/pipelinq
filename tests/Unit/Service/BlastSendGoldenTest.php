@@ -21,8 +21,10 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -158,7 +160,7 @@ class BlastSendGoldenTest extends TestCase {
 
 		$test = $this;
 		$audience = $scenario['audience'];
-		$service = new class($container, $appConfig, $this->createMock(SegmentService::class), $this->createMock(MailTransportService::class), $logger, $test, $audience) extends BlastService {
+		$service = new class($container, $appConfig, $this->createMock(SegmentService::class), $this->createMock(MailTransportService::class), $logger, new RegisterResolverService(appConfig: $appConfig), $test, $audience) extends BlastService {
 			/**
 			 * Constructor.
 			 *
@@ -167,6 +169,7 @@ class BlastSendGoldenTest extends TestCase {
 			 * @param SegmentService        $segments     Segments.
 			 * @param MailTransportService  $transport    Transport.
 			 * @param LoggerInterface       $logger       Logger.
+			 * @param RegisterResolverServiceInterface $registerResolver Finds the register.
 			 * @param BlastSendGoldenTest   $test         The test, for the trace.
 			 * @param array<string, mixed>  $audienceRows The audience to answer.
 			 */
@@ -176,10 +179,11 @@ class BlastSendGoldenTest extends TestCase {
 				SegmentService $segments,
 				MailTransportService $transport,
 				LoggerInterface $logger,
+				RegisterResolverServiceInterface $registerResolver,
 				private BlastSendGoldenTest $test,
 				private array $audienceRows,
 			) {
-				parent::__construct($container, $appConfig, $segments, $transport, $logger);
+				parent::__construct($container, $appConfig, $segments, $transport, $logger, $registerResolver);
 			}//end __construct()
 
 			/**

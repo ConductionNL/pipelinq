@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Export\ExportDataService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -53,7 +54,7 @@ class ExportDataServiceTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$appConfig = $this->createMock(IAppConfig::class);
 
-		$this->service = new ExportDataService($container, $appConfig, $this->createMock(ObjectServiceInterface::class));
+		$this->service = new ExportDataService($container, $appConfig, $this->createMock(ObjectServiceInterface::class), new RegisterResolverService(appConfig: $appConfig));
 	}//end setUp()
 
 	/**

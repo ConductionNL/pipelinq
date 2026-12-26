@@ -33,6 +33,7 @@ namespace OCA\Pipelinq\Service\Export;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ExportDestinationServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ExportSinkRegistryInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\ConnectorSourceRegister;
 use OCA\Pipelinq\Service\Support\ExportSourceCredentials;
 use OCP\AppFramework\OCS\OCSBadRequestException;
@@ -117,6 +118,7 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 	 * @param ContainerInterface $container The DI container.
 	 * @param IAppConfig $appConfig The app config.
 	 * @param ObjectServiceInterface $objectService The published OpenRegister contract.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param ExportSinkRegistryInterface $sinks The sink adapter registry.
 	 * @param ConnectorSourceRegister $connectorRegister Which slug the source register answers to here.
 	 * @param LoggerInterface $logger The logger.
@@ -127,6 +129,7 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 		ContainerInterface $container,
 		IAppConfig $appConfig,
 		ObjectServiceInterface $objectService,
+		RegisterResolverServiceInterface $registerResolver,
 		private ExportSinkRegistryInterface $sinks,
 		private ConnectorSourceRegister $connectorRegister,
 		private LoggerInterface $logger,
@@ -136,7 +139,8 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 		parent::__construct(
 			container: $container,
 			appConfig: $appConfig,
-			objectService: $objectService
+			objectService: $objectService,
+			registerResolver: $registerResolver
 		);
 	}//end __construct()
 

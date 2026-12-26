@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Pipelinq\Service\Portal\PortalScopeResolver
  * @uses   \OCA\Pipelinq\Service\Portal\ScopedOwner
  * @uses   \OCA\Pipelinq\Service\SettingsLoadService
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PortalOrderServiceTest extends TestCase {
 	/**

@@ -47,6 +47,7 @@ use OCA\Pipelinq\Service\Portal\PortalServiceAccount;
 use OCA\Pipelinq\Service\Portal\PortalSessionManager;
 use OCA\Pipelinq\Service\Portal\PortalTenantService;
 use OCA\Pipelinq\Service\Portal\PortalTokenService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Service\Portal\InstalledAppConfig;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -411,7 +412,7 @@ class PortalPasswordResetFlowTest extends TestCase {
 		$appConfig = InstalledAppConfig::wire(config: $this->createMock(IAppConfig::class));
 		$appConfig->setValueString('pipelinq', PortalServiceAccount::CONFIG_KEY, $this->serviceUid);
 		$logger = $this->createMock(LoggerInterface::class);
-		$repository = new PortalObjectRepository($appConfig, $logger, $this->objectService(), $this->serviceAccount(appConfig: $appConfig));
+		$repository = new PortalObjectRepository($appConfig, $logger, $this->objectService(), $this->serviceAccount(appConfig: $appConfig), new RegisterResolverService(appConfig: $appConfig));
 
 		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturnCallback(static fn (int $length): string => random_bytes($length));

@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Export\ExportRunService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -39,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ExportRunServiceTest extends TestCase {
 
@@ -87,7 +89,7 @@ class ExportRunServiceTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$this->service = new ExportRunService($this->createMock(ContainerInterface::class), $appConfig, $this->objects);
+		$this->service = new ExportRunService($this->createMock(ContainerInterface::class), $appConfig, $this->objects, new RegisterResolverService(appConfig: $appConfig));
 	}//end setUp()
 
 	/**
@@ -176,7 +178,7 @@ class ExportRunServiceTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$this->objects->expects($this->never())->method('find');
-		$service = new ExportRunService($this->createMock(ContainerInterface::class), $appConfig, $this->objects);
+		$service = new ExportRunService($this->createMock(ContainerInterface::class), $appConfig, $this->objects, new RegisterResolverService(appConfig: $appConfig));
 
 		$this->expectException(OCSNotFoundException::class);
 		$this->expectExceptionMessage('Export register of schema is niet geconfigureerd.');

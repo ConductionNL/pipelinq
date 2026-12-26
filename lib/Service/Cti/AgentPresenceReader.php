@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Cti;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\App\IAppManager;
@@ -52,6 +53,7 @@ class AgentPresenceReader {
 	 * @param IAppConfig $appConfig Reads which register and schema hold the presence rows.
 	 * @param ContainerInterface $container Finds OpenRegister's object service at run time.
 	 * @param IAppManager $appManager Tells whether OpenRegister is installed.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private BackgroundServiceAccount $account,
@@ -59,6 +61,7 @@ class AgentPresenceReader {
 		private IAppConfig $appConfig,
 		private ContainerInterface $container,
 		private IAppManager $appManager,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -94,7 +97,7 @@ class AgentPresenceReader {
 	 * @return array{register: string, schema: string}|null
 	 */
 	private function presenceTarget(): array|null {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ctiAgentPresence_schema', '');
 		if ($register === '' || $schema === '' || $this->account->status()['usable'] !== true) {
 			return null;

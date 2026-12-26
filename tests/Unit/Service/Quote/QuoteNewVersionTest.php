@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Quote;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Quote\QuoteNewVersion;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -33,6 +34,7 @@ use RuntimeException;
  * The next version of a quote.
  *
  * @covers \OCA\Pipelinq\Service\Quote\QuoteNewVersion
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class QuoteNewVersionTest extends TestCase {
 	/**
@@ -123,7 +125,7 @@ final class QuoteNewVersionTest extends TestCase {
 			return $saved;
 		});
 
-		$made = (new QuoteNewVersion(objects: $objects, appConfig: $config))->create(quoteId: 'old', quote: ['lead' => 'l', 'version' => 2, 'status' => 'rejected']);
+		$made = (new QuoteNewVersion(objects: $objects, appConfig: $config, registerResolver: new RegisterResolverService(appConfig: $config)))->create(quoteId: 'old', quote: ['lead' => 'l', 'version' => 2, 'status' => 'rejected']);
 
 		$this->assertSame(['id' => 'new-id', 'number' => 'OFF-2026-0043', 'version' => 3, 'lines' => 3], $made);
 		$this->assertSame(['lead' => 'l', 'version' => 3, 'status' => 'draft'], $calls[0]);
@@ -144,6 +146,6 @@ final class QuoteNewVersionTest extends TestCase {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('saveObject');
 		$this->expectException(RuntimeException::class);
-		(new QuoteNewVersion(objects: $objects, appConfig: $config))->create(quoteId: 'old', quote: ['status' => 'sent']);
+		(new QuoteNewVersion(objects: $objects, appConfig: $config, registerResolver: new RegisterResolverService(appConfig: $config)))->create(quoteId: 'old', quote: ['status' => 'sent']);
 	}//end testCreateRefusesWithoutTheRegister()
 }//end class

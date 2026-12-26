@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Kernel\Contracts\SystemObjectStoreInterface;
 use OCA\Pipelinq\Service\Marketing\SystemAccountObjectStore;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -43,6 +44,7 @@ use ReflectionParameter;
  * @uses \OCA\Pipelinq\Util\EntityPayload
  * @uses \OCA\Pipelinq\Util\PayloadToArray
  * @uses \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class SystemAccountObjectStoreTest extends TestCase {
 
@@ -128,6 +130,7 @@ class SystemAccountObjectStoreTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			account: $account
 		);
 	}//end store()

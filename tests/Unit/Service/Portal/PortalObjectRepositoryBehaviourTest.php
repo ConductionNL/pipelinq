@@ -25,6 +25,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Portal\PortalException;
 use OCA\Pipelinq\Service\Portal\PortalObjectRepository;
 use OCA\Pipelinq\Service\Portal\PortalServiceAccount;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -48,6 +49,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\RowIdentity
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PortalObjectRepositoryBehaviourTest extends TestCase {
 
@@ -139,7 +141,7 @@ class PortalObjectRepositoryBehaviourTest extends TestCase {
 
 		$account = new PortalServiceAccount($appConfig, $users, $groups, $session, $this->logger);
 
-		return new PortalObjectRepository($appConfig, $this->logger, $this->objectService, $account);
+		return new PortalObjectRepository($appConfig, $this->logger, $this->objectService, $account, new RegisterResolverService(appConfig: $appConfig));
 	}//end repository()
 
 	/**

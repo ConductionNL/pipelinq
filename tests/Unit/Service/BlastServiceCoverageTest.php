@@ -24,6 +24,7 @@ use OCA\Pipelinq\Service\CampaignService;
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\SubscriptionQueryService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  * @uses \OCA\Pipelinq\Service\Marketing\BlastObjectStore
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class BlastServiceCoverageTest extends TestCase {
 
@@ -238,6 +240,7 @@ class BlastServiceCoverageTest extends TestCase {
 			$this->segmentService,
 			$this->mailTransport,
 			$this->logger,
+			new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end setUp()
 
@@ -717,7 +720,7 @@ class BlastServiceCoverageTest extends TestCase {
 	 * @return array<string, mixed> Audience.
 	 */
 	private function resolveAudience(string $segmentId): array {
-		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger) extends BlastService {
+		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger, new RegisterResolverService(appConfig: $this->appConfig)) extends BlastService {
 
 			/**
 			 * Expose resolveAudience().
@@ -770,7 +773,7 @@ class BlastServiceCoverageTest extends TestCase {
 				return 'not-an-array';
 			}//end checkSegmentCompliance()
 		};
-		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger) extends BlastService {
+		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger, new RegisterResolverService(appConfig: $this->appConfig)) extends BlastService {
 
 			/**
 			 * Expose checkSegmentCompliance().
@@ -794,7 +797,7 @@ class BlastServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testThrottleSleepsOnlyForAPositiveDuration(): void {
-		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger) extends BlastService {
+		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger, new RegisterResolverService(appConfig: $this->appConfig)) extends BlastService {
 
 			/**
 			 * Expose throttle().

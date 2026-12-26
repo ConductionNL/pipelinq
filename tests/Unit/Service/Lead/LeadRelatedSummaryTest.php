@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Lead;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Lead\LeadRelatedSummary;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
@@ -53,7 +54,7 @@ class LeadRelatedSummaryTest extends TestCase {
 		$objects->method('findAll')->willReturnCallback(
 			static fn (array $config = []): array => ($config['filters']['schema'] === 'lead_schema' ? $leads : $entries)
 		);
-		return new LeadRelatedSummary(appConfig: $config, l10n: $l10n, objectService: $objects);
+		return new LeadRelatedSummary(appConfig: $config, l10n: $l10n, objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $config));
 	}//end summary()
 
 	/**
