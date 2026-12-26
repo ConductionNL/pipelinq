@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\PosRoleService;
 use OCA\Pipelinq\Service\PosStaffService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -284,6 +285,7 @@ class PosStaffServiceTest extends TestCase {
 			logger: $logger,
 			objectService: $this->os,
 			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$this->service = new PosStaffService(
@@ -291,6 +293,7 @@ class PosStaffServiceTest extends TestCase {
 			posRoleService: $this->roleService,
 			logger: $logger,
 			objectService: $this->os,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		// Seed a role.
@@ -578,12 +581,14 @@ class PosStaffServiceTest extends TestCase {
 			logger: $logger,
 			objectService: $this->os,
 			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 		$this->service = new PosStaffService(
 			appConfig: $this->appConfig,
 			posRoleService: $this->roleService,
 			logger: $logger,
 			objectService: $this->os,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end useFailingWrites()
 

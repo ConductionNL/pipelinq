@@ -57,6 +57,7 @@ use OCA\Pipelinq\Kernel\Contracts\PosBookkeepingServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Service\Support\PosObjectReadWrite;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -102,6 +103,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-001
  */
 class PosBookkeepingService implements PosBookkeepingServiceInterface {
+	use ResolvesRegister;
 	use CastingPayloadToArray;
 	use PosObjectReadWrite;
 	use InjectedObjectService;
@@ -937,7 +939,7 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 * @throws OCSNotFoundException When the register or schema is not configured.
 	 */
 	private function config(string $schemaKey): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 
 		if ($register === '' || $schema === '') {

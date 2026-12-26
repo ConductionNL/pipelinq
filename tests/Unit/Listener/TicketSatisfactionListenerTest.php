@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\Pipelinq\Listener\DeferredHandlers;
 use OCA\Pipelinq\Listener\TicketSatisfactionListener;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -74,7 +75,7 @@ class TicketSatisfactionListenerTest extends TestCase {
 
 		$this->deferral = new RecordingDeferralService();
 
-		return new TicketSatisfactionListener($objects, $config, $this->deferral, $this->createMock(LoggerInterface::class));
+		return new TicketSatisfactionListener($objects, $config, $this->deferral, $this->createMock(LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $config));
 	}//end listener()
 
 	/**

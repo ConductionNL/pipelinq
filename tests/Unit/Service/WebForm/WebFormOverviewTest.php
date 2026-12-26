@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\WebForm;
 
 use OCA\Pipelinq\Kernel\Contracts\WebFormBindingCheckInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebForm\WebFormFinder;
 use OCA\Pipelinq\Service\WebForm\WebFormOverview;
 use OCA\Pipelinq\Service\WebForm\WebFormSubmissionCount;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(WebFormOverview::class)]
 #[UsesClass(\OCA\Pipelinq\Service\WebForm\WebFormFinder::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class WebFormOverviewTest extends TestCase {
 
 	use ObjectServiceContract;
@@ -80,7 +82,7 @@ class WebFormOverviewTest extends TestCase {
 		$counts->method('thisMonth')->willReturnMap([['f-melding', 41], ['f-afspraak', 126]]);
 
 		return new WebFormOverview(
-			finder: new WebFormFinder(appConfig: $config, objectService: $this->contractOver(store: new FakeObjectStore(rows: ['40' => self::boardForms()]))),
+			finder: new WebFormFinder(appConfig: $config, objectService: $this->contractOver(store: new FakeObjectStore(rows: ['40' => self::boardForms()])), registerResolver: new RegisterResolverService(appConfig: $config)),
 			check: $check,
 			counts: $counts,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),

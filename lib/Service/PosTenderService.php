@@ -59,6 +59,7 @@ use OCA\Pipelinq\Event\TenderPostedEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PosTenderServiceInterface;
 use OCA\Pipelinq\Service\Support\RandomUuid;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\EventDispatcher\Event;
@@ -89,6 +90,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-001
  */
 class PosTenderService implements PosTenderServiceInterface {
+	use ResolvesRegister;
 	use RandomUuid;
 
 	/**
@@ -1208,6 +1210,8 @@ class PosTenderService implements PosTenderServiceInterface {
 	 * @param array<string, mixed> $payload The tender payload.
 	 *
 	 * @return array<string, mixed> The saved tender.
+	 *
+	 * @psalm-suppress UnusedReturnValue One caller keeps the saved tender, the patch caller does not.
 	 */
 	private function saveTender(string $id, array $payload): array {
 		[$register, $schema] = $this->config(schemaKey: 'posTender_schema');
@@ -1315,7 +1319,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 * @throws OCSNotFoundException When the register or schema is unconfigured.
 	 */
 	private function config(string $schemaKey): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 
 		if ($register === '' || $schema === '') {

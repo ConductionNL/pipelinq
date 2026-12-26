@@ -173,6 +173,7 @@ class TenderCoverageObjectService {
  * @uses   \OCA\Pipelinq\Service\TenderTypeNotFoundException
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PosTenderServiceCoverageTest extends TestCase {
 

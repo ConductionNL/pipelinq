@@ -43,6 +43,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PartyKindRegistryServiceInterface;
 use OCA\Pipelinq\Service\Support\JsonSerializableRows;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -53,6 +54,7 @@ use Throwable;
  * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-party-link-with-an-unaccepted-kind-shall-be-refused-on-the-write-req-pkr-004
  */
 class PartyKindRegistryService implements PartyKindRegistryServiceInterface {
+	use ResolvesRegister;
 	use JsonSerializableRows;
 
 	/**
@@ -455,7 +457,7 @@ class PartyKindRegistryService implements PartyKindRegistryServiceInterface {
 	 * @return array{register: string, schema: string}|null
 	 */
 	private function scopeOf(string $schemaKey): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			$this->logger->debug(
