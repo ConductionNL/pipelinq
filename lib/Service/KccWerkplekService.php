@@ -213,8 +213,7 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 
 		$results = $this->readSafe(
 			filters: array_merge(['register' => $register, 'schema' => $schema], $filters),
-			schemaKey: $schemaKey,
-			failure: $failure
+			log: ['schemaKey' => $schemaKey, 'failure' => $failure]
 		);
 
 		return array_values(array_map(fn ($result) => $this->toArray(object: $result), $results));
@@ -223,19 +222,19 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 	/**
 	 * Run one OpenRegister findAll, logging $failure and answering [] when it throws.
 	 *
-	 * @param array<string, mixed> $filters   The complete filter set.
-	 * @param string               $schemaKey App config key, for the log context.
-	 * @param string               $failure   Warning logged when the read fails.
+	 * @param array<string, mixed>                    $filters The complete filter set.
+	 * @param array{schemaKey: string, failure: string} $log     The app config key, for the log context, and the
+	 *                                                         warning logged when the read fails.
 	 *
 	 * @return array<int, mixed> The raw results.
 	 */
-	private function readSafe(array $filters, string $schemaKey, string $failure): array {
+	private function readSafe(array $filters, array $log): array {
 		try {
 			return $this->getObjectService()->findAll(config: ['filters' => $filters]);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
-				message: $failure,
-				context: ['schemaKey' => $schemaKey, 'error' => $e->getMessage()]
+				message: $log['failure'],
+				context: ['schemaKey' => $log['schemaKey'], 'error' => $e->getMessage()]
 			);
 			return [];
 		}
