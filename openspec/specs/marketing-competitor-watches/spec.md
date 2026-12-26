@@ -99,6 +99,7 @@ A `page` watch MUST take a CSS selector and compare only the fragment it selects
 `WatchEventStore` MUST upsert a `watchEvent` per (watch, url), so a re-run over the same window changes nothing and a schedule that fires twice cannot duplicate a headline. Each event MUST carry its competitor, its watch, the kind, a title, a URL, a summary of what changed and when it was seen.
 
 #### Scenario: A second run over the same window writes nothing new
+@e2e exclude covered by WatchEventStoreTest::testASecondRunOverTheSameItemsWritesNothingNew (phpunit): the run writes each item through the event store, which finds an event by watch and URL, so a second pass over the same items updates the two stored events in place and the count stays two; no longer finding the stored event makes it write duplicates and fails the test.
 - **WHEN** the same watch is run twice through `POST /api/marketing/competitor-watches/{id}/run` with nothing changed upstream
 - **THEN** the number of `watchEvent` objects for that watch is the same after the second run as after the first
 

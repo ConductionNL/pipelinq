@@ -248,6 +248,40 @@ class FillFromKvkActionTest extends TestCase {
 	}//end testFilledClientsAndPersonsAreSkipped()
 
 	/**
+	 * Twenty organisations with KvK numbers, eight of them without an address: eight are filled,
+	 * twelve are skipped as already holding these values, and only the eight are written.
+	 *
+	 * @return void
+	 */
+	public function testTwentyClientsEightWithoutAnAddressGetTheirAddress(): void {
+		$action = $this->action(answer: ['checkStatus' => 'valid', 'facts' => self::FACTS]);
+		$actor = $this->createMock(originalClassName: IUser::class);
+
+		$applied = 0;
+		$skipped = [];
+		for ($index = 1; $index <= 20; $index++) {
+			$data = ['type' => 'organization', 'kvkNumber' => '12345678', 'place' => 'Dordrecht', 'legalForm' => 'nv', 'industry' => ['Retail']];
+			if ($index <= 8) {
+				$data = ['type' => 'organization', 'kvkNumber' => '12345678', 'place' => '', 'legalForm' => 'nv', 'industry' => ['Retail']];
+			}
+
+			$result = $action->apply(new BulkStep(object: $this->client(data: $data, uuid: 'c'.$index), parameters: [], commit: true, actor: $actor));
+			if ($result->isApplied() === true) {
+				$applied++;
+				continue;
+			}
+
+			$skipped[] = $result->getReason();
+		}
+
+		$this->assertSame(expected: 8, actual: $applied);
+		$this->assertSame(expected: array_fill(0, 12, 'already has these values'), actual: $skipped);
+		$this->assertCount(expectedCount: 8, haystack: $this->patches);
+		$this->assertSame(expected: array_map(static fn (int $i): string => 'c'.$i, range(1, 8)), actual: array_map(static fn (ObjectPatch $patch): string => $patch->objectId, $this->patches));
+		$this->assertSame(expected: 'Zuiddrecht', actual: $this->patches[0]->data['place']);
+	}//end testTwentyClientsEightWithoutAnAddressGetTheirAddress()
+
+	/**
 	 * A refused write is a failed member with the register's message.
 	 *
 	 * @return void

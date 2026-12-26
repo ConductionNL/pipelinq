@@ -188,6 +188,7 @@ required `masterEntity` property (nothing app-side populates it).
 **Handoff**: Consumes OpenRegister `mdm-quality-api` (`qualityScore` materialised on save).
 
 #### Scenario: Quality scorer is deleted and the read API uses OR's qualityScore
+@e2e exclude a code-absence and register assertion, not browser behaviour; covered by MasterEntityQualityFromOpenRegisterTest (phpunit): no file under lib/ is named DataQualityScorer, the masterEntity schema asks OpenRegister to materialise `qualityScore`, declares `dataQualityScore` as a mirror of it and requires neither; adding the scorer back or requiring the field fails it. That the read API fills the field from the score at runtime is OpenRegister's behaviour and stays unverified here.
 
 - WHEN the pipelinq `lib/` tree is inspected and the read API projects a Master Entity
 - THEN `DataQualityScorer` MUST NOT exist
