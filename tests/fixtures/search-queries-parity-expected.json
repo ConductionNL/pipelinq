@@ -1,0 +1,31 @@
+{
+    "from": "2026-08-01",
+    "to": "2026-08-28",
+    "rows": [
+        {
+            "query": "open source crm",
+            "clicks": 21,
+            "impressions": 800,
+            "ctr": 0.0263,
+            "position": 2.5,
+            "pages": 2
+        },
+        {
+            "query": "crm software",
+            "clicks": 21,
+            "impressions": 790,
+            "ctr": 0.0266,
+            "position": 4.0,
+            "pages": 2
+        },
+        {
+            "query": "pipeline board",
+            "clicks": 21,
+            "impressions": 600,
+            "ctr": 0.035,
+            "position": 1.9,
+            "pages": 1
+        }
+    ],
+    "totalQueries": 6
+}
