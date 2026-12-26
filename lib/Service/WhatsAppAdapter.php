@@ -939,9 +939,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 		$persisted = $this->persistMessage(
 			payload: $this->inboundPayload(
 				ids: ['contactId' => $contactId, 'conversationId' => $conversationId, 'providerId' => $providerId],
-				body: $body,
-				windowExpiresAt: $windowExpiresAt,
-				extracted: $extracted,
+				message: ['extracted' => $extracted, 'windowExpiresAt' => $windowExpiresAt],
 			),
 		);
 
@@ -962,25 +960,25 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	/**
 	 * The message object stored for an inbound WhatsApp message.
 	 *
-	 * @param array<string, string> $ids             contactId, conversationId and providerId.
-	 * @param string                $body            Message text.
-	 * @param string                $windowExpiresAt End of the 24-hour session window (ISO 8601).
-	 * @param array<string, mixed>  $extracted       The Meta message, kept as raw metadata.
+	 * @param array<string, string> $ids     contactId, conversationId and providerId.
+	 * @param array<string, mixed>  $message `extracted` (the Meta message: its `body` is the text, the whole of it is
+	 *                                       kept as raw metadata) and `windowExpiresAt` (end of the 24-hour session
+	 *                                       window, ISO 8601).
 	 *
 	 * @return array<string, mixed> Message payload.
 	 */
-	private function inboundPayload(array $ids, string $body, string $windowExpiresAt, array $extracted): array {
+	private function inboundPayload(array $ids, array $message): array {
 		return [
 			'contactId' => $ids['contactId'],
 			'conversationId' => $ids['conversationId'],
 			'channel' => 'whatsapp',
 			'direction' => 'inbound',
-			'body' => $body,
+			'body' => (string)$message['extracted']['body'],
 			'providerId' => $ids['providerId'],
 			'deliveryStatus' => 'delivered',
 			'sentAt' => $this->nowIso(),
-			'windowExpiresAt' => $windowExpiresAt,
-			'metadata' => ['raw' => $extracted],
+			'windowExpiresAt' => $message['windowExpiresAt'],
+			'metadata' => ['raw' => $message['extracted']],
 		];
 	}//end inboundPayload()
 

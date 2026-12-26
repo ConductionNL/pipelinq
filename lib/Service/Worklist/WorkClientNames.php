@@ -181,13 +181,8 @@ class WorkClientNames {
 	 */
 	private function readClients(array $filters, array $clientIds): ?iterable {
 		try {
-			return $this->objectService->findAll(
-				config: [
-					'filters' => $filters,
-					'ids'     => $clientIds,
-					'limit'   => count($clientIds),
-				]
-			);
+			$config = ['filters' => $filters, 'ids' => $clientIds, 'limit' => count($clientIds)];
+			return $this->objectService->findAll(config: $config);
 		} catch (\Throwable $e) {
 			$this->logger->info(
 				message: '[WorkClientNames] batched client read failed, reading each client',
