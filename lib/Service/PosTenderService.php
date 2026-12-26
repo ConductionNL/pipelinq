@@ -1176,6 +1176,8 @@ class PosTenderService implements PosTenderServiceInterface {
 	 * @param array<string, mixed> $payload The tender payload.
 	 *
 	 * @return array<string, mixed> The saved tender.
+	 *
+	 * @psalm-suppress UnusedReturnValue One caller keeps the saved tender, the patch caller does not.
 	 */
 	private function saveTender(string $id, array $payload): array {
 		[$register, $schema] = $this->config(schemaKey: 'posTender_schema');
