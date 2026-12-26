@@ -98,7 +98,7 @@ class WebFormLeadFormsTest extends TestCase {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('20');
 
-		return new WebFormLeadDefaults($finder, $container, $config, $this->createMock(LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $config));
+		return new WebFormLeadDefaults($finder, $container, $this->createMock(LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $config));
 	}//end defaults()
 
 	/**
