@@ -23,6 +23,46 @@
 parameters:
 	ignoreErrors:
 		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Controller\\\\BrpController\\:\\:\\$cacheService is never read, only written\\.$#"
+			count: 1
+			path: lib/Controller/BrpController.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Controller\\\\BrpController\\:\\:\\$haalCentraal is never read, only written\\.$#"
+			count: 1
+			path: lib/Controller/BrpController.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketFirstResponseListener\\:\\:\\$appConfig is never read, only written\\.$#"
+			count: 1
+			path: lib/Listener/TicketFirstResponseListener.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketFirstResponseListener\\:\\:\\$deferral is never read, only written\\.$#"
+			count: 1
+			path: lib/Listener/TicketFirstResponseListener.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketFirstResponseListener\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: lib/Listener/TicketFirstResponseListener.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketSatisfactionListener\\:\\:\\$deferral is never read, only written\\.$#"
+			count: 1
+			path: lib/Listener/TicketSatisfactionListener.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketSatisfactionListener\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: lib/Listener/TicketSatisfactionListener.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\SearchConsole\\\\SearchQueryDailyStore\\:\\:\\$container is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/SearchConsole/SearchQueryDailyStore.php
+
+		-
 			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\BlastSendJob\\:\\:\\$container is never read, only written\\.$#"
 			count: 1
 			path: lib/BackgroundJob/BlastSendJob.php
