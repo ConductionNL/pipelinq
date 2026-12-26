@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ContactLinkedUidsService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -49,6 +50,7 @@ class ContactLinkedUidsServiceTest extends TestCase {
 
 		$service = new ContactLinkedUidsService($appConfig, $logger,
 			objectService: $objectService,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		// With empty register/schema, should return empty.

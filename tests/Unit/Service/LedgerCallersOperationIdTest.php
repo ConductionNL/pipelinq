@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes;
 
 /**
  * The callers of the ledger pass an operation id.
@@ -129,7 +130,7 @@ class LedgerCallersOperationIdTest extends TestCase {
 		$job = new PointsExpiryBatchJob(
 			time: $this->createMock(originalClassName: ITimeFactory::class),
 			appConfig: $this->appConfig(),
-			container: $container,
+			programmes: new ActiveLoyaltyProgrammes(appConfig: $this->appConfig(), container: $container, registerResolver: new RegisterResolverService($this->appConfig())),
 			loyaltyService: $accounts,
 			ledgerService: $ledger,
 			notificationService: $this->createMock(originalClassName: NotificationService::class),

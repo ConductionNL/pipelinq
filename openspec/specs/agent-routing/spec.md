@@ -16,3 +16,5 @@ warning tone next to the name.
 - **GIVEN** an agent profile with `isAvailable` false
 - **WHEN** an administrator opens the agent profiles
 - **THEN** the row SHALL show "Niet beschikbaar" as a warning pill
+
+@e2e exclude covered by tests/vitest/agentUnavailablePill.spec.js 'draws the library status badge in the warning tone' (vitest): AgentProfileSettings renders CnStatusBadge variant warning with the label 'Unavailable' (nl: Niet beschikbaar) only when profile.isAvailable is false; switching the variant to error fails it.

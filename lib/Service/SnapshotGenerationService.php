@@ -30,6 +30,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SnapshotGenerationServiceInterface;
 use OCA\Pipelinq\Service\Forecast\SnapshotLevel;
 use OCA\Pipelinq\Service\Forecast\SnapshotNode;
@@ -88,6 +89,7 @@ class SnapshotGenerationService implements SnapshotGenerationServiceInterface {
 	 * @param NotificationService $notifier The notification service.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -99,6 +101,7 @@ class SnapshotGenerationService implements SnapshotGenerationServiceInterface {
 		private NotificationService $notifier,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -504,7 +507,7 @@ class SnapshotGenerationService implements SnapshotGenerationServiceInterface {
 	 * @return array<string, array<int, array<string, mixed>>> Deals keyed by rep id.
 	 */
 	private function fetchDealsByRep(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		if ($register === '' || $schema === '') {
 			return [];
@@ -564,7 +567,7 @@ class SnapshotGenerationService implements SnapshotGenerationServiceInterface {
 	 * @return void
 	 */
 	private function persistSnapshot(array $snapshot): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'forecastSnapshot_schema', '');
 		if ($register === '' || $schema === '') {
 			throw new RuntimeException('Forecast snapshot schema is not configured.');

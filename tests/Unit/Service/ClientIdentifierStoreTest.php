@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ClientIdentifierStore;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
@@ -32,6 +33,7 @@ use RuntimeException;
  * The store against a mocked object service.
  *
  * @covers \OCA\Pipelinq\Service\ClientIdentifierStore
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ClientIdentifierStoreTest extends TestCase {
 
@@ -52,7 +54,7 @@ class ClientIdentifierStoreTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new ClientIdentifierStore($objects, $appConfig, $l10n, $logger ?? $this->createMock(LoggerInterface::class));
+		return new ClientIdentifierStore($objects, $appConfig, $l10n, $logger ?? $this->createMock(LoggerInterface::class), new RegisterResolverService($appConfig));
 	}//end store()
 
 	/**

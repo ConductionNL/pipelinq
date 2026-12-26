@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Service\ContactDataBuilder;
 use OCA\Pipelinq\Service\ContactLinkedUidsService;
 use OCA\Pipelinq\Service\ContactVcardPropertyBuilder;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -222,7 +223,8 @@ class ContactsSyncScenarioTest extends TestCase {
 		$service = new ContactLinkedUidsService(
 			appConfig: $this->appConfig(values: ['register' => 'reg-1', 'client_schema' => 'sch-client', 'contact_schema' => 'sch-contact']),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			objectService: $objects
+			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig(values: ['register' => 'reg-1', 'client_schema' => 'sch-client', 'contact_schema' => 'sch-contact'])),
 		);
 
 		$this->assertSame(expected: ['uid-client-1', 'uid-contact-1'], actual: $service->getLinkedContactsUids());

@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\ResultToArray;
 use OCP\IAppConfig;
@@ -48,11 +49,13 @@ class ContactImportService {
 	 * @param IAppConfig $appConfig The app config.
 	 * @param ContactDataBuilder $dataBuilder The data builder.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private ContactDataBuilder $dataBuilder,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -128,7 +131,7 @@ class ContactImportService {
 	 */
 	private function saveAndSerialize(array $data, string $schemaId): array {
 		$objectService = $this->getObjectService();
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		if ($registerId === '' || $schemaId === '') {
 			throw new RuntimeException('Pipelinq: register or schema is not configured for the contact import.');
 		}

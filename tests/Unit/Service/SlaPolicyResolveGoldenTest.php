@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\BusinessHoursCalculator;
 use OCA\Pipelinq\Service\HolidayCalendarService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SlaEngineService;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
@@ -43,6 +44,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\SlaEngineService
  * @covers \OCA\Pipelinq\Service\Sla\SlaPolicyQuery
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/sla-engine-and-escalation/spec.md
  */
@@ -245,7 +247,8 @@ class SlaPolicyResolveGoldenTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			notifications: $notifications,
-			logger: $logger
+			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end engine()
 }//end class

@@ -10,7 +10,7 @@
  * last manual WCAG-EM audit recorded in docs/compliance/wcag-audit-<date>.md,
  * or null when none is recorded. Update it with each new audit record.
  *
- * @spec openspec/changes/platform-accessibility-statement
+ * @spec openspec/specs/accessibility-conformance/spec.md
  */
 export const accessibilityStatement = {
 	reportUrl:
@@ -26,7 +26,7 @@ export const accessibilityStatement = {
  * The date is read as a calendar day, so the shown day does not shift with
  * the browser's time zone.
  *
- * @spec openspec/changes/platform-accessibility-statement
+ * @spec openspec/specs/accessibility-conformance/spec.md
  * @param {string|null} isoDate The audit date, or null when none is recorded.
  * @param {string} [locale] A BCP 47 locale; the browser's when left out.
  * @return {string} The formatted date, or '' when there is no valid date.

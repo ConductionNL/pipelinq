@@ -28,6 +28,7 @@ use OCA\Pipelinq\Service\BsnAudit\LookupResult;
 use OCA\Pipelinq\Service\BsnAudit\LookupSubject;
 use OCA\Pipelinq\Service\BsnAuditService;
 use OCA\Pipelinq\Service\BsnValidationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -96,6 +97,7 @@ class BsnAuditServiceTest extends TestCase {
 
 		$service = new BsnAuditService($appConfig, $request, $logger,
 			objectService: $this->createMock(ObjectServiceInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 		$uuid = $service->recordLookup(
 			actor: 'demo:tester',

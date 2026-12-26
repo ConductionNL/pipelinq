@@ -29,6 +29,7 @@ use OCP\IAppConfig;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 
 /**
  * Tests for the open tickets a host app reads per master entity.
@@ -125,7 +126,7 @@ class TicketLeafProviderTest extends TestCase {
 			static fn (string $uid): ?string => (['pieter' => 'Pieter Jansen'][$uid] ?? null)
 		);
 
-		return new TicketLeafProvider($appConfig, $objectService, $userManager, $this->createMock(LoggerInterface::class));
+		return new TicketLeafProvider($appConfig, $objectService, $userManager, $this->createMock(LoggerInterface::class), new RegisterResolverService($appConfig));
 	}//end provider()
 
 	/**

@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use JsonSerializable;
 use OCA\Pipelinq\Service\ContractService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\RenewalEngineService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -34,6 +35,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\RenewalEngineService
  * @uses   \OCA\Pipelinq\Service\ContractSystemStore
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class RenewalEngineServiceTail2Test extends TestCase {
 
@@ -278,6 +280,7 @@ class RenewalEngineServiceTail2Test extends TestCase {
 			container: $container,
 			contractService: $this->contracts,
 			logger: $this->logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end engine()
 }//end class

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Golden test for PosStaffReportService::staffSalesReport.
+ * Parity test for the POS staff sales report on OpenRegister's report engine.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service
@@ -10,9 +10,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
- *
- * @link https://pipelinq.nl
+ * @spec openspec/changes/pos-staff-sales-template/specs/pos-staff-sales-report/spec.md#requirement-the-pos-staff-sales-report-is-a-report-template-on-openregisters-engine
  */
 
 declare(strict_types=1);
@@ -20,24 +18,21 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
+use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
+use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\Pipelinq\Service\PosStaffReportService;
 use OCA\Pipelinq\Service\PosStaffService;
-use OCA\Pipelinq\Service\RegisterResolverService;
-use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
-
-require_once __DIR__ . '/FakeAggregationRunner.php';
 
 /**
- * Pins the exact report — row order, names, rounding — and the five grouped
- * aggregations it asks for (in order, with their filters), the PHP fallback
- * when aggregation fails, and the name lookup falling back to the id.
+ * Renders the template pipelinq ships over one fixture, with a fake engine that
+ * applies each section's filters, metric and grouping, and compares the report
+ * with the figures the old PHP reduce gave for the same fixture.
  */
 class PosStaffReportGoldenTest extends TestCase {
 	/**
-	 * Transactions over two staff members, a draft, an empty staff id and a null one.
+	 * Transactions over three staff members, a draft, an empty staff id and a null one.
 	 *
 	 * @var array<int, array<string, mixed>>
 	 */
@@ -53,71 +48,32 @@ class PosStaffReportGoldenTest extends TestCase {
 	];
 
 	/**
-	 * The report through the aggregation path, and the queries it ran.
+	 * The template rendered by the engine gives the same figures as the old reduce.
 	 *
 	 * @return void
 	 */
-	public function testAggregatedReport(): void {
-		$runner = new class(self::ROWS) extends FakeAggregationRunner {
-			/**
-			 * The queries run.
-			 *
-			 * @var array<int, array<int, mixed>>
-			 */
-			public array $queries = [];
+	public function testTemplateGivesTheOldFigures(): void {
+		$engine = $this->engine();
+		$report = $this->service(engine: $engine, template: self::shippedTemplate())->staffSalesReport();
 
-			/**
-			 * @param string           $registerRef The register ref.
-			 * @param string           $schemaRef   The schema ref.
-			 * @param AggregationQuery $query       The query.
-			 * @param bool             $bypassRbac  Unused.
-			 *
-			 * @return array<string, mixed>
-			 */
-			public function runAdhocByRef(string $registerRef, string $schemaRef, AggregationQuery $query, bool $bypassRbac=false): array {
-				$this->queries[] = [$registerRef, $schemaRef, $query->metric, $query->field, $query->filter, $query->groupBy];
-				return parent::runAdhocByRef($registerRef, $schemaRef, $query, $bypassRbac);
-			}
-		};
+		$byStaff = [];
+		foreach ($report as $row) {
+			$byStaff[$row['staffMemberId']] = [$row['transactionCount'], $row['total'], $row['totalTax']];
+		}
 
-		$report = $this->service($runner, null)->staffSalesReport();
-
-		$this->assertSame(
-			[
-				['reg', 'posTransaction_schema', 'count', null, ['status' => ['in' => ['confirmed', 'settled', 'refunded']]], ['field' => 'staffMemberId']],
-				['reg', 'posTransaction_schema', 'sum', 'total', ['status' => ['in' => ['confirmed', 'settled']]], ['field' => 'staffMemberId']],
-				['reg', 'posTransaction_schema', 'sum', 'total', ['status' => 'refunded'], ['field' => 'staffMemberId']],
-				['reg', 'posTransaction_schema', 'sum', 'totalTax', ['status' => ['in' => ['confirmed', 'settled']]], ['field' => 'staffMemberId']],
-				['reg', 'posTransaction_schema', 'sum', 'totalTax', ['status' => 'refunded'], ['field' => 'staffMemberId']],
-			],
-			$runner->queries
-		);
-		$this->assertSame($this->expectedReport(), $report);
-	}//end testAggregatedReport()
+		ksort($byStaff);
+		$this->assertSame(self::oldReduce(rows: self::ROWS), $byStaff);
+		$this->assertSame('json', $engine->format);
+		$this->assertSame('1970-01-01', $engine->period->from);
+	}//end testTemplateGivesTheOldFigures()
 
 	/**
-	 * When aggregation fails the PHP reduce over the fetched transactions gives the same report.
+	 * The exact rows, in the engine's group order as before: names from posStaff, the id when the lookup fails, rounded to cents.
 	 *
 	 * @return void
 	 */
-	public function testFallbackReport(): void {
-		$runner = new class([]) extends FakeAggregationRunner {
-			/**
-			 * @param string           $registerRef The register ref.
-			 * @param string           $schemaRef   The schema ref.
-			 * @param AggregationQuery $query       The query.
-			 * @param bool             $bypassRbac  Unused.
-			 *
-			 * @return array<string, mixed>
-			 */
-			public function runAdhocByRef(string $registerRef, string $schemaRef, AggregationQuery $query, bool $bypassRbac=false): array {
-				throw new \RuntimeException('no aggregation');
-			}
-		};
-		$objects = $this->createMock(ObjectServiceInterface::class);
-		$objects->expects($this->once())->method('findAll')->with(['filters' => ['register' => 'reg', 'schema' => 'posTransaction_schema'], 'limit' => 5000])->willReturn(self::ROWS);
-
-		$report = $this->service($runner, $objects)->staffSalesReport();
+	public function testReportRows(): void {
+		$report = $this->service(engine: $this->engine(), template: self::shippedTemplate())->staffSalesReport();
 
 		$this->assertSame(
 			[
@@ -127,33 +83,192 @@ class PosStaffReportGoldenTest extends TestCase {
 			],
 			$report
 		);
-	}//end testFallbackReport()
+	}//end testReportRows()
 
 	/**
-	 * The report rows of the fixture, in the order the aggregation yields them.
+	 * Without the template installed the report is refused, not guessed.
 	 *
-	 * @return array<int, array<string, mixed>>
+	 * @return void
 	 */
-	private function expectedReport(): array {
-		return [
-			['staffMemberId' => 's2', 'displayName' => 'Name-s2', 'transactionCount' => 1, 'total' => 200.0, 'totalTax' => 42.0],
-			['staffMemberId' => 's1', 'displayName' => 'Name-s1', 'transactionCount' => 3, 'total' => 120.0, 'totalTax' => 25.2],
-			['staffMemberId' => 's3', 'displayName' => 's3', 'transactionCount' => 1, 'total' => -12.5, 'totalTax' => -2.1],
-		];
-	}//end expectedReport()
+	public function testMissingTemplateIsRefused(): void {
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('pos-staff-sales is not installed');
+
+		$this->service(engine: $this->engine(), template: null)->staffSalesReport();
+	}//end testMissingTemplateIsRefused()
 
 	/**
-	 * A service on the given runner and object service; s3's name lookup fails.
+	 * A template that lost one of the five sections is refused.
 	 *
-	 * @param FakeAggregationRunner       $runner  The aggregation runner.
-	 * @param ObjectServiceInterface|null $objects The object service.
+	 * @return void
+	 */
+	public function testTemplateWithoutASectionIsRefused(): void {
+		$template = self::shippedTemplate();
+		array_pop($template['sections']);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('lacks the sections refundedTax');
+
+		$this->service(engine: $this->engine(), template: $template)->staffSalesReport();
+	}//end testTemplateWithoutASectionIsRefused()
+
+	/**
+	 * The template as pipelinq ships it in its register configuration.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function shippedTemplate(): array {
+		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/pipelinq_register.json'), true, 512, JSON_THROW_ON_ERROR);
+		foreach ($register['components']['objects'] as $object) {
+			if (($object['@self']['schema'] ?? null) === 'report-templates' && ($object['slug'] ?? null) === PosStaffReportService::TEMPLATE_SLUG) {
+				return $object;
+			}
+		}
+
+		self::fail('pipelinq_register.json ships no pos-staff-sales template');
+	}//end shippedTemplate()
+
+	/**
+	 * The figures the old PHP reduce gave: per non-empty staff id, the count of final
+	 * transactions and the totals with refunds subtracted, rounded to cents.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The transactions.
+	 *
+	 * @return array<string, array{0: int, 1: float, 2: float}>
+	 */
+	private static function oldReduce(array $rows): array {
+		$out = [];
+		foreach ($rows as $tx) {
+			$staffId = (string)($tx['staffMemberId'] ?? '');
+			if ($staffId === '' || in_array($tx['status'], ['confirmed', 'settled', 'refunded'], true) === false) {
+				continue;
+			}
+
+			$sign = ($tx['status'] === 'refunded') ? -1.0 : 1.0;
+			$out[$staffId] ??= [0, 0.0, 0.0];
+			$out[$staffId][0]++;
+			$out[$staffId][1] += ($sign * (float)$tx['total']);
+			$out[$staffId][2] += ($sign * (float)$tx['totalTax']);
+		}
+
+		foreach (array_keys($out) as $staffId) {
+			$out[$staffId][1] = round($out[$staffId][1], 2);
+			$out[$staffId][2] = round($out[$staffId][2], 2);
+		}
+
+		ksort($out);
+		return $out;
+	}//end oldReduce()
+
+	/**
+	 * A fake engine: each grouped section's metric over the fixture rows its filters keep.
+	 *
+	 * @return ReportTemplateGenerator
+	 */
+	private function engine(): ReportTemplateGenerator {
+		return new class(self::ROWS) extends ReportTemplateGenerator {
+			/**
+			 * The format asked for.
+			 *
+			 * @var string
+			 */
+			public string $format = '';
+
+			/**
+			 * The period asked for.
+			 *
+			 * @var ReportPeriod|null
+			 */
+			public ?ReportPeriod $period = null;
+
+			/**
+			 * Constructor.
+			 *
+			 * @param array<int, array<string, mixed>> $rows The fixture.
+			 */
+			public function __construct(
+				private array $rows,
+			) {
+			}
+
+			/**
+			 * @param array<string, mixed> $template The template.
+			 * @param ReportPeriod $period The period.
+			 * @param string $format The format.
+			 *
+			 * @return array{mime: string, filename: string, bytes: string}
+			 */
+			public function generate(array $template, ReportPeriod $period, string $format): array {
+				$this->format = $format;
+				$this->period = $period;
+				$sections = [];
+				foreach ($template['sections'] as $section) {
+					$sections[] = ['title' => $section['title'], 'type' => $section['type'], 'groups' => $this->groups(section: $section)];
+				}
+
+				return ['mime' => 'application/json', 'filename' => 'r.json', 'bytes' => json_encode(['sections' => $sections], JSON_THROW_ON_ERROR)];
+			}
+
+			/**
+			 * @param array<string, mixed> $section The section.
+			 *
+			 * @return array<int, array{key: mixed, value: float|int}>
+			 */
+			private function groups(array $section): array {
+				$values = [];
+				foreach ($this->rows as $row) {
+					if ($this->kept(row: $row, filters: ($section['filters'] ?? [])) === false) {
+						continue;
+					}
+
+					$key = (string)$row[$section['groupBy']];
+					$add = (($section['metric'] ?? 'count') === 'count') ? 1 : (float)$row[$section['field']];
+					$values[$key] = (($values[$key] ?? 0) + $add);
+				}
+
+				$groups = [];
+				foreach ($values as $key => $value) {
+					$groups[] = ['key' => $key, 'value' => $value];
+				}
+
+				return $groups;
+			}
+
+			/**
+			 * @param array<string, mixed> $row The row.
+			 * @param array<string, mixed> $filters Equality or `in` filters.
+			 *
+			 * @return bool
+			 */
+			private function kept(array $row, array $filters): bool {
+				foreach ($filters as $field => $wanted) {
+					$allowed = is_array($wanted) ? $wanted['in'] : [$wanted];
+					if (in_array($row[$field] ?? null, $allowed, true) === false) {
+						return false;
+					}
+				}
+
+				return true;
+			}
+		};
+	}//end engine()
+
+	/**
+	 * A service on the fake engine; the template store holds the given template; s3's name lookup fails.
+	 *
+	 * @param ReportTemplateGenerator $engine The engine.
+	 * @param array<string, mixed>|null $template The installed template, or null for none.
 	 *
 	 * @return PosStaffReportService
 	 */
-	private function service(FakeAggregationRunner $runner, ?ObjectServiceInterface $objects): PosStaffReportService {
-		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => ($key === 'register' ? 'reg' : $key)
+	private function service(ReportTemplateGenerator $engine, ?array $template): PosStaffReportService {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('searchObjectsBySlug')->willReturnCallback(
+			static function (RegisterSchemaSlugs $target, array $filters) use ($template): array {
+				self::assertSame(['report-templates', 'report-templates'], [$target->register, $target->schema]);
+				self::assertSame(['slug' => 'pos-staff-sales'], $filters);
+				return ($template === null) ? [] : [$template];
+			}
 		);
 		$staff = $this->createMock(PosStaffService::class);
 		$staff->method('getStaff')->willReturnCallback(
@@ -166,64 +281,6 @@ class PosStaffReportGoldenTest extends TestCase {
 			}
 		);
 
-		return new PosStaffReportService(
-			appConfig: $appConfig,
-			posStaffService: $staff,
-			logger: $this->createMock(LoggerInterface::class),
-			objectService: ($objects ?? $this->createMock(ObjectServiceInterface::class)),
-			aggregationRunner: $runner,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
-		);
+		return new PosStaffReportService(posStaffService: $staff, objectService: $objects, generator: $engine);
 	}//end service()
-	/**
-	 * When aggregation fails and the transactions cannot be read either, the report is empty
-	 * and the read failure is logged.
-	 *
-	 * @return void
-	 */
-	public function testFallbackReadFailureGivesAnEmptyReport(): void {
-		$runner = new class([]) extends FakeAggregationRunner {
-			/**
-			 * @param string           $registerRef The register ref.
-			 * @param string           $schemaRef   The schema ref.
-			 * @param AggregationQuery $query       The query.
-			 * @param bool             $bypassRbac  Unused.
-			 *
-			 * @return array<string, mixed>
-			 */
-			public function runAdhocByRef(string $registerRef, string $schemaRef, AggregationQuery $query, bool $bypassRbac=false): array {
-				throw new \RuntimeException('no aggregation');
-			}
-		};
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$objects->method('findAll')->willThrowException(new \RuntimeException('store down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$logger->expects($this->atLeastOnce())->method('warning')->willReturnCallback(
-			function (string $message, array $context = []) use (&$logged): void {
-				$logged[] = [$message, $context];
-			}
-		);
-		$logged    = [];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => match ($key) {
-				'register' => 'reg',
-				default => $key,
-			}
-		);
-		$service = new PosStaffReportService(
-			appConfig: $appConfig,
-			posStaffService: $this->createMock(originalClassName: PosStaffService::class),
-			logger: $logger,
-			objectService: $objects,
-			aggregationRunner: $runner,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
-		);
-
-		$this->assertSame(expected: [], actual: $service->staffSalesReport());
-		$this->assertContains(
-			needle: ['Pipelinq: staff-sales report failed to load transactions', ['exception' => 'store down']],
-			haystack: $logged
-		);
-	}//end testFallbackReadFailureGivesAnEmptyReport()
 }//end class

@@ -14,7 +14,6 @@
  *  - PointsLedgerService::getAccountBalance       (SUM aantal, ungrouped)
  *  - CashShiftService::sumConfirmedSales          (SUM total, status IN + date range) — see CashShiftServiceTest
  *  - LoyaltyReportingService::getTierReport       (grouped COUNT by tier, unassigned default)
- *  - PosStaffReportService::staffSalesReport      (grouped COUNT + signed split SUM)
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service
@@ -37,8 +36,6 @@ use OCA\Pipelinq\Service\LoyaltyReportingService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ReportingService;
-use OCA\Pipelinq\Service\PosStaffReportService;
-use OCA\Pipelinq\Service\PosStaffService;
 use OCA\Pipelinq\Service\TierService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -190,81 +187,4 @@ class QueryPushdownBatch2Test extends TestCase {
 		self::assertSame(['gold' => 2, 'silver' => 1, 'unassigned' => 2], $phpByTier);
 		self::assertEqualsCanonicalizing($phpByTier, $aggByTier);
 	}//end testGetTierReportMatchesPhpBuckets()
-
-	/**
-	 * staffSalesReport reproduces the prior per-staff transactionCount and the
-	 * refund-netted total / totalTax via the grouped COUNT + signed split SUM.
-	 *
-	 * @return void
-	 */
-	public function testStaffSalesReportMatchesPhpReduce(): void {
-		$rows = [
-			['staffMemberId' => 's1', 'status' => 'confirmed', 'total' => 100.00, 'totalTax' => 21.00],
-			['staffMemberId' => 's1', 'status' => 'settled',   'total' => 50.00,  'totalTax' => 10.50],
-			['staffMemberId' => 's1', 'status' => 'refunded',  'total' => 30.00,  'totalTax' => 6.30],
-			['staffMemberId' => 's2', 'status' => 'confirmed', 'total' => 200.00, 'totalTax' => 42.00],
-			['staffMemberId' => 's2', 'status' => 'draft',     'total' => 9.00,   'totalTax' => 1.00],
-			// Draft excluded.
-			['staffMemberId' => '',   'status' => 'confirmed', 'total' => 5.00,   'totalTax' => 1.00],
-			// Empty staff id excluded.
-		];
-
-		// Oracle: prior PHP reduce with per-row sign (refunded -> -1).
-		$php = [];
-		foreach ($rows as $tx) {
-			$staffId = (string)($tx['staffMemberId'] ?? '');
-			if ($staffId === '') {
-				continue;
-			}
-
-			if (in_array((string)$tx['status'], ['confirmed', 'settled', 'refunded'], true) === false) {
-				continue;
-			}
-
-			$php[$staffId] ??= ['transactionCount' => 0, 'total' => 0.0, 'totalTax' => 0.0];
-			$sign = ($tx['status'] === 'refunded') ? -1.0 : 1.0;
-			$php[$staffId]['transactionCount']++;
-			$php[$staffId]['total'] += ($sign * (float)$tx['total']);
-			$php[$staffId]['totalTax'] += ($sign * (float)$tx['totalTax']);
-		}
-
-		foreach ($php as &$row) {
-			$row['total'] = round($row['total'], 2);
-			$row['totalTax'] = round($row['totalTax'], 2);
-		}
-
-		unset($row);
-
-		$staffService = $this->createMock(PosStaffService::class);
-		$staffService->method('getStaff')->willReturnCallback(
-			fn (string $id): array => ['displayName' => 'Name-' . $id]
-		);
-
-		$runner = new FakeAggregationRunner($rows);
-		$service = new PosStaffReportService(
-			appConfig: $this->appConfig(),
-			posStaffService: $staffService,
-			logger: $this->createMock(LoggerInterface::class),
-			objectService: $this->createMock(ObjectServiceInterface::class),
-			aggregationRunner: $runner,
-			registerResolver: new RegisterResolverService(appConfig: $this->appConfig()),
-		);
-
-		$report = $service->staffSalesReport();
-
-		$agg = [];
-		foreach ($report as $row) {
-			$agg[(string)$row['staffMemberId']] = [
-				'transactionCount' => (int)$row['transactionCount'],
-				'total' => (float)$row['total'],
-				'totalTax' => (float)$row['totalTax'],
-			];
-		}
-
-		// s1: count 3, total 100+50-30=120, tax 21+10.5-6.3=25.2 ; s2: count 1, total 200, tax 42.
-		self::assertSame(3, $php['s1']['transactionCount']);
-		self::assertSame(120.0, $php['s1']['total']);
-		self::assertSame(25.2, $php['s1']['totalTax']);
-		self::assertEqualsCanonicalizing($php, $agg);
-	}//end testStaffSalesReportMatchesPhpReduce()
 }//end class

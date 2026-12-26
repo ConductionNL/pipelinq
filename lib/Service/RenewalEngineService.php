@@ -37,6 +37,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RenewalEngineServiceInterface;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -64,12 +65,14 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 	 * @param ContainerInterface $container The DI container (ObjectService lookup).
 	 * @param ContractService $contractService The contract lifecycle service.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private ContainerInterface $container,
 		private ContractService $contractService,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -324,7 +327,7 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 	 * @return string The created lead UUID ('' on failure).
 	 */
 	private function createRenewalLead(array $contract): string {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		$leadSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		if ($registerId === '' || $leadSchema === '') {
 			return '';
@@ -370,7 +373,7 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 	 * @return void
 	 */
 	private function createNoticeMyWorkEntry(array $contract): void {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		$taskSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'task_schema', '');
 		if ($registerId === '' || $taskSchema === '') {
 			return;

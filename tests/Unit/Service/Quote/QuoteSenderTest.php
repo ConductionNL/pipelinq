@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\Quote\QuoteSender;
 use OCA\Pipelinq\Service\Quote\SentQuote;
 use OCA\Pipelinq\Service\QuoteNumberSequence;
 use OCA\Pipelinq\Service\QuoteService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -262,7 +263,7 @@ class QuoteSenderTest extends TestCase {
 			letters: $this->letters,
 			mailer: $this->mailer,
 			tickets: $this->tickets,
-			reader: new CallerObjectReader(container: $container, appConfig: $config, logger: $logger),
+			reader: new CallerObjectReader(container: $container, appConfig: $config, logger: $logger, registerResolver: new RegisterResolverService(appConfig: $config)),
 			objectService: $objectService,
 			appConfig: $config,
 			l10n: $l10n,

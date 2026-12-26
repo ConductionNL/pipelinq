@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\RoutingService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
@@ -222,6 +223,7 @@ class RoutingServiceWorkloadTest extends TestCase {
 			ticketService: $this->ticketService,
 			logger: $this->logger,
 			objectService: $this->fakeObjectService($rows),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		// 2 open request tickets + 3 open leads = 5.
@@ -240,6 +242,7 @@ class RoutingServiceWorkloadTest extends TestCase {
 			ticketService: $this->ticketService,
 			logger: $this->logger,
 			objectService: $this->fakeObjectService([]),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$this->assertSame(0, $service->getAgentWorkload(userId: ''));
