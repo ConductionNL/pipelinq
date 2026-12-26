@@ -60,6 +60,7 @@ failed runs and the last error message.
 - WHEN the scheduler runs tonight
 - THEN no run is enqueued for the job
 - AND no new notification is sent
+@e2e exclude covered by ExportSchedulerCatchUpTest::testAJobSwitchedOffYesterdayIsNotEnqueuedTonight and ExportJobSwitchOffTest::testAJobThatIsOffIsNotSwitchedOffAgain (phpunit): a nightly job switched off yesterday gets no pending run on tonight's 02:00 tick, and a further failed run on a job that is off sends no notification; making the scheduler ignore the enabled flag fails the first.
 
 ### Requirement: The BI export page shows a switched-off job and lets an administrator switch it back on (REQ-EFS-003)
 
@@ -74,6 +75,7 @@ and reset the count.
 - WHEN an administrator opens the BI export page
 - THEN the job's Last run cell shows "Failed" with "Switched off after 3 failed runs in a row"
 - AND its Next run cell shows "Niet ingepland"
+@e2e exclude covered by tests/vitest/exportRunText.spec.js 'put the switch-off reason after the failed run in the last run cell' and tests/vitest/exportJobsTable.spec.js 'declares the table the list shows' (vitest), with ExportJobSwitchOffTest::testTheThirdFailureSwitchesTheJobOffAndNotifiesOnce (phpunit): the Last run cell of a job off after 3 failures reads the failed run followed by 'Switched off after 3 failed runs in a row'; the switch-off clears nextRunAt and the Next run column shows its empty value 'Not scheduled' (nl: Niet ingepland). Dropping the reason from the cell or the empty value fails the vitest tests.
 
 #### Scenario: Switching the job back on starts over
 @e2e exclude covered by ExportJobSwitchOffTest::testSwitchingOnStartsOver (phpunit): enabling a switched-off job with a valid destination sets enabled, a failure count of 0, no paused reason and a next run time.
