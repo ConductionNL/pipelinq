@@ -306,8 +306,27 @@
                     "pageCount",
                     "signers",
                     "preparedByName",
-                    "preparedAt"
-                ]
+                    "preparedAt",
+                    "signatureStatus",
+                    "signedName",
+                    "signedAt",
+                    "refusedAt"
+                ],
+                "rowActions": [
+                    "signContract",
+                    "refuseContract"
+                ],
+                "detailAction": {
+                    "action": "signContract",
+                    "label": "Ondertekenen",
+                    "textTemplate": "Je tekent namens je organisatie. Je bent daartoe gemachtigd als beheerder van het portaal.",
+                    "buttonTemplate": "Onderteken",
+                    "secondary": {
+                        "action": "refuseContract",
+                        "label": "Liever niet tekenen?",
+                        "button": "Weiger met deze reden"
+                    }
+                }
             },
             {
                 "id": "clientOrganisation",
@@ -1643,6 +1662,84 @@
                 },
                 "submitLabel": "Akkoord geven op deze offerte",
                 "successMessage": "Bedankt voor je akkoord. We bellen je voor een montagedatum."
+            },
+            {
+                "id": "signContract",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/contracts/sign",
+                "method": "POST",
+                "rowField": "contract",
+                "rowWhen": {
+                    "field": "signatureStatus",
+                    "in": [
+                        "awaiting"
+                    ]
+                },
+                "scopeClaim": "clientId",
+                "clientRole": "administrator",
+                "label": "Onderteken",
+                "fields": [
+                    "contract",
+                    "confirmed",
+                    "signedName"
+                ],
+                "requiredFields": [
+                    "confirmed",
+                    "signedName"
+                ],
+                "fieldConfigs": {
+                    "contract": {
+                        "visible": false,
+                        "required": true
+                    },
+                    "confirmed": {
+                        "label": "Ik heb dit document gelezen en ik onderteken het",
+                        "widget": "tick",
+                        "required": true
+                    },
+                    "signedName": {
+                        "label": "Je naam",
+                        "required": true,
+                        "size": "medium",
+                        "help": "Zoals hij onder het contract komt te staan, met de datum van vandaag."
+                    }
+                },
+                "submitLabel": "Onderteken",
+                "successMessage": "Bedankt. Je hebt het contract ondertekend."
+            },
+            {
+                "id": "refuseContract",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/contracts/refuse",
+                "method": "POST",
+                "rowField": "contract",
+                "rowWhen": {
+                    "field": "signatureStatus",
+                    "in": [
+                        "awaiting"
+                    ]
+                },
+                "scopeClaim": "clientId",
+                "clientRole": "administrator",
+                "label": "Weiger met deze reden",
+                "fields": [
+                    "contract",
+                    "refusalReason"
+                ],
+                "requiredFields": [
+                    "refusalReason"
+                ],
+                "fieldConfigs": {
+                    "contract": {
+                        "visible": false,
+                        "required": true
+                    },
+                    "refusalReason": {
+                        "label": "Waarom weiger je?",
+                        "widget": "textarea",
+                        "required": true
+                    }
+                },
+                "submitLabel": "Weiger met deze reden",
+                "successMessage": "Je hebt het contract geweigerd. We nemen contact met je op."
             }
         ],
         "pages": [

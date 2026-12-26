@@ -1,0 +1,58 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "_note": "A contract can be signed or refused by the client in the portal (board PtContractSign, portaliq#5254): whether it waits for the client's signature, who signed and when, and the reason of a refusal. Named to merge after every earlier salesContract fragment so its version wins: salesContract 1.9.0 -> 1.10.0.",
+  "components": {
+    "schemas": {
+      "salesContract": {
+        "slug": "salesContract",
+        "version": "1.10.0",
+        "properties": {
+          "signatureStatus": {
+            "type": "string",
+            "title": "Signature status",
+            "description": "Whether the contract waits for the client's signature in the portal, was signed there, or was refused. Empty while it is not offered for signing.",
+            "enum": ["awaiting", "signed", "refused"],
+            "x-enum-labels": {
+              "awaiting": "Waiting for the client's signature",
+              "signed": "Signed by the client",
+              "refused": "Refused by the client"
+            }
+          },
+          "signedName": {
+            "type": "string",
+            "title": "Signed by",
+            "description": "The name the client typed as their signature in the portal.",
+            "maxLength": 255
+          },
+          "signedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Signed at",
+            "description": "When the client signed the contract in the portal."
+          },
+          "signedStatement": {
+            "type": "string",
+            "title": "Signed statement",
+            "description": "The confirmation the client ticked when signing, in the words they read on the form.",
+            "maxLength": 500
+          },
+          "refusedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Refused at",
+            "description": "When the client refused the contract in the portal."
+          },
+          "refusalReason": {
+            "type": "string",
+            "title": "Refusal reason",
+            "description": "Why the client refused the contract, as they wrote it in the portal.",
+            "maxLength": 4000
+          }
+        }
+      }
+    }
+  }
+}

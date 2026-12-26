@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Support;
 
+use OCA\Pipelinq\Portal\PortalContractSigning;
+
 /**
  * The client portal collections: requests, complaints, contracts, organisation and contact moments.
  *
@@ -259,6 +261,10 @@ trait PortalClientCollections {
 		'signers',
 		'preparedByName',
 		'preparedAt',
+		'signatureStatus',
+		'signedName',
+		'signedAt',
+		'refusedAt',
 	];
 
 	/**
@@ -322,6 +328,10 @@ trait PortalClientCollections {
 			'label' => 'Contracten',
 			'listable' => true,
 			'fields' => self::CLIENT_CONTRACT_FIELDS,
+			// Board conduction/PtContractSign 'Ondertekenen': the sign form as a
+			// card under the contract, only while it awaits the client's signature.
+			'rowActions' => PortalContractSigning::rowActionIds(),
+			'detailAction' => PortalContractSigning::detailAction(),
 		];
 	}//end clientContractsCollection()
 

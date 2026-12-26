@@ -1,0 +1,165 @@
+<?php
+
+/**
+ * PortalContractSignature: a client signs or refuses only their own contract that waits for it.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
+
+use DateTime;
+use OCA\Pipelinq\Service\Portal\MainRegisterReader;
+use OCA\Pipelinq\Portal\PortalContractSigning;
+use OCA\Pipelinq\Service\Portal\PortalContractSignature;
+use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @covers \OCA\Pipelinq\Service\Portal\PortalContractSignature
+ *
+ * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
+ */
+class PortalContractSignatureTest extends TestCase {
+
+	private const NOW = '2026-12-26T22:40:00+00:00';
+
+	/** @var MainRegisterReader&MockObject */
+	private MainRegisterReader $contracts;
+
+	protected function setUp(): void {
+		$this->contracts = $this->createMock(MainRegisterReader::class);
+	}
+
+	private function service(): PortalContractSignature {
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(new DateTime(self::NOW));
+
+		return new PortalContractSignature(contracts: $this->contracts, time: $time);
+	}
+
+	/**
+	 * @param array<string, mixed> $overrides
+	 * @return array<string, mixed>
+	 */
+	private function contract(array $overrides = []): array {
+		return array_merge(
+			[
+				'id' => 'k1',
+				'clientRef' => 'c1',
+				'signatureStatus' => 'awaiting',
+				'signers' => [
+					['name' => 'Ruben van der Linde', 'state' => 'signed', 'signedAt' => '2026-12-20T09:00:00+00:00'],
+					['name' => 'Jan de Vries', 'state' => 'waiting'],
+				],
+			],
+			$overrides
+		);
+	}
+
+	public function testSigningMarksTheWaitingSignerAndRecordsNameAndDate(): void {
+		$this->contracts->method('find')->with('salesContract', 'k1')->willReturn($this->contract());
+		$saved = null;
+		$this->contracts->expects($this->once())->method('save')
+			->willReturnCallback(function (string $schema, array $data, ?string $id) use (&$saved): array {
+				$this->assertSame('salesContract', $schema);
+				$this->assertSame('k1', $id);
+				$saved = $data;
+				return $data;
+			});
+
+		$result = $this->service()->sign('c1', 'k1', '  jan de vries ', true);
+
+		$this->assertSame(['status' => 'signed', 'id' => 'k1', 'signedAt' => self::NOW], $result);
+		$this->assertSame('signed', $saved['signatureStatus']);
+		$this->assertSame('jan de vries', $saved['signedName']);
+		$this->assertSame(self::NOW, $saved['signedAt']);
+		$this->assertSame(PortalContractSigning::CONFIRMATION, $saved['signedStatement']);
+		$this->assertCount(2, $saved['signers']);
+		$this->assertSame(['name' => 'Jan de Vries', 'state' => 'signed', 'signedAt' => self::NOW], $saved['signers'][1]);
+		$this->assertSame('2026-12-20T09:00:00+00:00', $saved['signers'][0]['signedAt'], 'an earlier signature is kept');
+	}
+
+	public function testASignerNotOnTheListIsAdded(): void {
+		$this->contracts->method('find')->willReturn($this->contract(['signers' => []]));
+		$saved = null;
+		$this->contracts->method('save')->willReturnCallback(function (string $s, array $data) use (&$saved): array {
+			$saved = $data;
+			return $data;
+		});
+
+		$this->service()->sign('c1', 'k1', 'Fatima El-Amrani', true);
+
+		$this->assertSame([['name' => 'Fatima El-Amrani', 'state' => 'signed', 'signedAt' => self::NOW]], $saved['signers']);
+	}
+
+	public function testSigningNeedsTheConfirmation(): void {
+		$this->contracts->method('find')->willReturn($this->contract());
+		$this->contracts->expects($this->never())->method('save');
+
+		$this->assertSame(['status' => 'incomplete'], $this->service()->sign('c1', 'k1', 'Jan de Vries', false));
+	}
+
+	public function testSigningNeedsAName(): void {
+		$this->contracts->method('find')->willReturn($this->contract());
+		$this->contracts->expects($this->never())->method('save');
+
+		$this->assertSame(['status' => 'incomplete'], $this->service()->sign('c1', 'k1', '   ', true));
+	}
+
+	public function testAnotherClientsContractIsNotFound(): void {
+		$this->contracts->method('find')->willReturn($this->contract(['clientRef' => 'c2']));
+		$this->contracts->expects($this->never())->method('save');
+
+		$this->assertSame(['status' => 'not_found'], $this->service()->sign('c1', 'k1', 'Jan de Vries', true));
+		$this->assertSame(['status' => 'not_found'], $this->service()->refuse('c1', 'k1', 'Te duur'));
+	}
+
+	public function testAnEmptyClientReferenceFindsNothing(): void {
+		$this->contracts->method('find')->willReturn($this->contract(['clientRef' => '']));
+		$this->contracts->expects($this->never())->method('save');
+
+		$this->assertSame(['status' => 'not_found'], $this->service()->sign('', 'k1', 'Jan de Vries', true));
+	}
+
+	public function testAnEmptyContractIdIsNotLookedUp(): void {
+		$this->contracts->expects($this->never())->method('find');
+
+		$this->assertSame(['status' => 'not_found'], $this->service()->refuse('c1', '', 'Te duur'));
+	}
+
+	public function testAContractThatDoesNotWaitIsNotOpen(): void {
+		$this->contracts->method('find')->willReturn($this->contract(['signatureStatus' => 'signed']));
+		$this->contracts->expects($this->never())->method('save');
+
+		$this->assertSame(['status' => 'not_open'], $this->service()->sign('c1', 'k1', 'Jan de Vries', true));
+		$this->assertSame(['status' => 'not_open'], $this->service()->refuse('c1', 'k1', 'Te duur'));
+	}
+
+	public function testRefusingRecordsTheReasonAndTheMoment(): void {
+		$this->contracts->method('find')->willReturn($this->contract());
+		$saved = null;
+		$this->contracts->expects($this->once())->method('save')->willReturnCallback(function (string $s, array $data) use (&$saved): array {
+			$saved = $data;
+			return $data;
+		});
+
+		$result = $this->service()->refuse('c1', 'k1', ' De opzegtermijn klopt niet. ');
+
+		$this->assertSame(['status' => 'refused', 'id' => 'k1', 'refusedAt' => self::NOW], $result);
+		$this->assertSame('refused', $saved['signatureStatus']);
+		$this->assertSame('De opzegtermijn klopt niet.', $saved['refusalReason']);
+		$this->assertSame(self::NOW, $saved['refusedAt']);
+	}
+
+	public function testRefusingNeedsAReason(): void {
+		$this->contracts->method('find')->willReturn($this->contract());
+		$this->contracts->expects($this->never())->method('save');
+
+		$this->assertSame(['status' => 'incomplete'], $this->service()->refuse('c1', 'k1', ' '));
+	}
+}
