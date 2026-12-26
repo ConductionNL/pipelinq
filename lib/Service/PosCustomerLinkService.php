@@ -47,6 +47,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PosCustomerLinkServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\InjectedObjectService;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
@@ -78,6 +79,7 @@ use Throwable;
  * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-001
  */
 class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
+	use ResolvesRegister;
 	use CastingPayloadToArray;
 	use InjectedObjectService;
 
@@ -835,7 +837,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 			$schemaKey = 'contact_schema';
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 
 		if ($register === '' || $schema === '') {
