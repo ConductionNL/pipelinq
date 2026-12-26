@@ -22,6 +22,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Pipelinq\Service\TicketMunicipalityBackfillService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class TicketMunicipalityBackfillServiceCoverageTest extends TestCase {
 
