@@ -724,6 +724,27 @@ class CashShiftServiceTest extends TestCase {
 	}//end testApproveDiffReconcilesAndEmitsEvent()
 
 	/**
+	 * The event names the approver and moment it was given, not ones the diff already carries.
+	 *
+	 * @return void
+	 */
+	public function testTheDiffEventNamesTheGivenApproverOverAStaleOne(): void {
+		$this->service->emitDiffConfirmedEvent(
+			['id' => 'shift-1'],
+			['diffAmount' => 1, 'approvedBy' => 'earlier', 'approvedAt' => '2026-01-01T00:00:00+00:00'],
+			'boss',
+			'2026-05-21T22:00:00+02:00'
+		);
+
+		$events = array_values(array_filter($this->webhooks->events,
+			fn (array $e): bool => $e['eventName'] === CashShiftService::EVENT_CASH_DIFF_CONFIRMED
+		));
+		$this->assertCount(1, $events);
+		$this->assertSame('boss', $events[0]['payload']['data']['approved_by']);
+		$this->assertSame('2026-05-21T22:00:00+02:00', $events[0]['payload']['data']['approved_at']);
+	}//end testTheDiffEventNamesTheGivenApproverOverAStaleOne()
+
+	/**
 	 * approveDiff fails closed for a non-manager.
 	 *
 	 * @return void
