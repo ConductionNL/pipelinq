@@ -42,6 +42,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(WebFormOverview::class)]
 #[UsesClass(\OCA\Pipelinq\Service\WebForm\WebFormFinder::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class WebFormOverviewTest extends TestCase {
 
 	use ObjectServiceContract;

@@ -34,6 +34,9 @@ use RuntimeException;
 
 /**
  * Only a form whose own body says published and matches is taken.
+ *
+ * @covers \OCA\Pipelinq\Service\WebForm\WebFormFinder
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class WebFormFinderTest extends TestCase {
 

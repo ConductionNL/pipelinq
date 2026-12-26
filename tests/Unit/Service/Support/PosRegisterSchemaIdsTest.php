@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * Both ids are returned; a missing one throws an OCS not-found error.
  *
  * @covers \OCA\Pipelinq\Service\Support\PosRegisterSchemaIds
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PosRegisterSchemaIdsTest extends TestCase {
 

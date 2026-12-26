@@ -54,6 +54,7 @@ use UnexpectedValueException;
  * @uses   \OCA\Pipelinq\Service\Search\KeywordAnalysisService
  * @uses   \OCA\Pipelinq\Service\Search\ExpectedCtrCurve
  * @uses \OCA\Pipelinq\Service\Search\QueryContest
+ * @uses \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
 class KeywordIntelligenceControllerGoldenTest extends TestCase {
 	use ComparesGolden;

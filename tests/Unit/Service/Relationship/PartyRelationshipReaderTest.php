@@ -15,6 +15,7 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Relationship\PartyRelationshipReader;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -24,6 +25,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/contact-relationship-mapping/spec.md
  */
 #[CoversClass(PartyRelationshipReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PartyRelationshipReaderTest extends TestCase {
 
 	/**
