@@ -10,6 +10,7 @@ How the product page lays out its figures and tabs.
 The ProductDetail figures and tab strip SHALL take the height of their content, so no card in the open tab is cut off.
 
 #### Scenario: PqProduct Overview
+@e2e exclude covered by productPanelsFitContent.spec.js::sizes product-panels to its content, productPanelsFitContent.spec.js::packs the grid, so a fitted cell ends at its content and productPanelsFitContent.spec.js::puts the tab strip directly under the figures, with the images card after the deals card (vitest): the figures and the tab strip are sized to content on a packed grid, the strip starts on the row where the figures end, and Images & spec sheets follows Used on deals in the Overview; seen failing with the strip moved down to row 5. The 20px between them is the grid margin, the library's, and the pixel render stays with the Playwright walk.
 
 - **THEN** "Gebruikt op deals" shows its bottom edge and "Images & spec sheets" stands under it
 - **AND** the tabs start 20px under the figures
