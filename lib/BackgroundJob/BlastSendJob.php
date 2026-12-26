@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BlastSendJobInterface;
 use OCA\Pipelinq\Kernel\Contracts\BlastServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebhookProcessorServiceInterface;
 use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCA\Pipelinq\Util\ContainerObjectService;
@@ -92,6 +93,7 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 	 * @param WebhookProcessorServiceInterface $webhookProcessor Webhook event processor.
 	 * @param LoggerInterface $logger Logger.
 	 * @param SystemServiceAccount $systemAccount The account the cycle runs as when nobody is signed in (cron).
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#blastsendjob
 	 * @spec openspec/changes/archive/2026-11-26-marketing-mail-templates/tasks.md#task-2.7
@@ -104,6 +106,7 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 		private WebhookProcessorServiceInterface $webhookProcessor,
 		private LoggerInterface $logger,
 		private SystemServiceAccount $systemAccount,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: self::INTERVAL);
@@ -255,13 +258,27 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 	}//end enqueueWebhookEvent()
 
 	/**
+	 * The configured register, or `pipelinq` while none is configured.
+	 *
+	 * @return string The register id or slug.
+	 */
+	private function blastRegister(): string {
+		$register = $this->registerResolver->resolve();
+		if ($register === '') {
+			return 'pipelinq';
+		}
+
+		return $register;
+	}//end blastRegister()
+
+	/**
 	 * Load Blasts with status `sending` via OpenRegister.
 	 *
 	 * @return array<int, array<string, mixed>> Sending blasts.
 	 */
 	private function loadSendingBlasts(): array {
 		$target = $this->objectTarget(
-			register: $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'pipelinq'),
+			register: $this->blastRegister(),
 			schema: $this->appConfig->getValueString(AppIdentity::APP_ID, 'blast_schema', 'blast')
 		);
 		if ($target === null) {

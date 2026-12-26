@@ -34,7 +34,7 @@ interface ExampleSetLoaderInterface {
 	 *
 	 * @return array<int, array{id: string, label: string, description: string, objectCount: int, icon: string}> The sets.
 	 *
-	 * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-12-26-example-set-wizard-step/specs/first-time-setup/spec.md
 	 */
 	public function listChoices(): array;
 
@@ -45,7 +45,7 @@ interface ExampleSetLoaderInterface {
 	 *
 	 * @return bool True when the set can be loaded.
 	 *
-	 * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-12-26-example-set-wizard-step/specs/first-time-setup/spec.md
 	 */
 	public function isKnown(string $set): bool;
 
@@ -57,7 +57,7 @@ interface ExampleSetLoaderInterface {
 	 * @return array{success: bool, message: string, passwords: array<string, string>, refusals: array<int, string>}
 	 *         `passwords` holds the uid and password of every account this run made, to show once.
 	 *
-	 * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-12-26-example-set-wizard-step/specs/first-time-setup/spec.md
 	 */
 	public function load(string $set): array;
 }//end interface

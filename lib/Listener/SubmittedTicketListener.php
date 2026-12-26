@@ -26,7 +26,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/ticket-links-known-sender/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client-req-itq-007
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Override;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/ticket-links-known-sender/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client-req-itq-007
  */
 class SubmittedTicketListener implements IEventListener {
 
@@ -76,7 +76,7 @@ class SubmittedTicketListener implements IEventListener {
 	 * from its first save, or the client's portal misses it. One bounded
 	 * contact lookup, no outbound call.
 	 *
-	 * @spec openspec/changes/ticket-links-known-sender/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client-req-itq-007
 	 */
 	#[Override]
 	public function handle(Event $event): void {

@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RetentionBackfillServiceInterface;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -80,12 +81,14 @@ class RetentionMetadataBackfillService implements RetentionBackfillServiceInterf
 	 * @param ObjectServiceInterface $objectService Lists the records.
 	 * @param ContainerInterface     $container     Resolves OpenRegister's retention service and mappers.
 	 * @param LoggerInterface        $logger        Diagnostics.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -103,7 +106,7 @@ class RetentionMetadataBackfillService implements RetentionBackfillServiceInterf
 	public function backfill(array $schemaKeys): array {
 		$counts = ['status' => 'done', 'applied' => 0, 'skipped' => 0, 'failed' => 0];
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schemas = $this->configuredSchemas(schemaKeys: $schemaKeys);
 
 		if ($register === '' || $schemas === []) {

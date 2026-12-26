@@ -84,7 +84,7 @@ export default {
 		/**
 		 * The last audit date as a long date, or '' when none is recorded.
 		 *
-		 * @spec openspec/changes/platform-accessibility-statement
+		 * @spec openspec/specs/accessibility-conformance/spec.md
 		 * @return {string} The formatted date.
 		 */
 		auditDate() {
