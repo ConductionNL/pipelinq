@@ -30,6 +30,7 @@ use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Service\AnalyticsService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
@@ -393,8 +394,10 @@ class AnalyticsControllerTest extends TestCase {
 					logger: $this->logger,
 					objectService: $store,
 					mcp: new McpAnswer(new NullLogger()),
+					registerResolver: new RegisterResolverService(appConfig: $appConfig),
 				),
 				objectService: $store,
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
 			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			logger: $this->logger,

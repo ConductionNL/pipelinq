@@ -26,6 +26,7 @@ use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\BrpCacheService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -42,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
  * @uses   \OCA\Pipelinq\Util\SerialisedToArray
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-004
  */
@@ -84,7 +86,7 @@ class BrpCacheServiceTest extends TestCase {
 	 * @return BrpCacheService
 	 */
 	private function service(): BrpCacheService {
-		return new BrpCacheService($this->appConfig, $this->logger, $this->objectService);
+		return new BrpCacheService($this->appConfig, $this->logger, $this->objectService, new RegisterResolverService($this->appConfig));
 	}//end service()
 
 	/**

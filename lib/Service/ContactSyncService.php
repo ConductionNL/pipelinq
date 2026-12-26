@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ContactSyncServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\FirstValue;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\ResultToArray;
@@ -56,6 +57,7 @@ class ContactSyncService implements ContactSyncServiceInterface {
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 * @param VcardRevision $revisions Reads a card's REV.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IContactsManager $contactsManager,
@@ -65,6 +67,7 @@ class ContactSyncService implements ContactSyncServiceInterface {
 		private IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly VcardRevision $revisions,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -169,7 +172,7 @@ class ContactSyncService implements ContactSyncServiceInterface {
 	 * @spec openspec/specs/unify-client-contact/spec.md
 	 */
 	private function saveCreated(string $objectType, array $payload) {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, "{$objectType}_schema", '');
 
 		if ($registerId === '' || $schemaId === '') {

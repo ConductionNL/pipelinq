@@ -512,6 +512,14 @@ the opened request, stamp kind, channel and direction server-side and stamp
 - **THEN** the opening message carries `senderName` "Fatima el Idrissi" and `senderOrganisation` "Gemeente Zuiddrecht"
 - **AND** the answer carries `senderName` "Jules" (the handler's first name, never a user id); a `portalSender` the handler chose wins over it
 
+#### Scenario: A post names the files it came with
+@e2e exclude covered by RequestConversationTest::testAPostNamesTheFilesItCameWith (phpunit): the opening post of req-1 names schermafbeelding-indexeren.png and log.zip, a reply names indexer.log, and a reply that lists a file of the request names nothing.
+
+- **GIVEN** request T-2026-0871 of `org-1` opened with the file "schermafbeelding-indexeren.png" and a reply that came with "indexer.log"
+- **WHEN** a contact of `org-1` opens that request
+- **THEN** the opening message carries `files` ["schermafbeelding-indexeren.png"] and the reply carries `files` ["indexer.log"]
+- **AND** a post names only files stored on its own ticket, and never a file id or path
+
 ### Requirement: An organisation reads how far the agreed term of its request has run
 
 A ticket SHALL keep `agreement`, a summary of the SLA target that answers the
@@ -802,6 +810,34 @@ The `clientContracts` collection SHALL declare a `documents` provider `contractD
 - **THEN** `clientContracts` declares the `contractDocuments` provider
 - **AND** the `contracts` page lists the papers of every contract in one card, headed by folder
 
+### Requirement: A ticket records when the organisation first answered it
+
+A ticket SHALL keep `firstResponseAt`, the creation moment of the first
+outbound portal interaction whose `parentTicket` is the ticket. It SHALL be
+written once and SHALL NOT change on later replies. An inbound interaction (the
+customer's own message) SHALL NOT set it. It SHALL hold no actor and no message.
+
+#### Scenario: The organisation answers a ticket for the first time
+@e2e exclude covered by TicketFirstResponseListenerTest::testAnOutboundPortalReplyQueuesItsTicketWithTheReplyMoment and TicketFirstResponseListenerTest::testTheDeferredWorkWritesTheMomentOnATicketWithoutOne (phpunit): an outbound portal reply on t-1 created 2026-12-02T11:30 queues t-1 with that moment, and the deferred work writes firstResponseAt 2026-12-02T11:30:00+00:00 on the ticket, keeping its other fields
+
+- **GIVEN** request ticket `t-1` without `firstResponseAt`, opened on 2 December 09:00
+- **WHEN** a handler's portal reply with `parentTicket` `t-1` is created on 2 December 11:30
+- **THEN** `t-1`'s `firstResponseAt` is 2 December 11:30
+
+#### Scenario: A second reply does not move the moment
+@e2e exclude covered by TicketFirstResponseListenerTest::testALaterReplyNeverMovesTheMoment (phpunit): with firstResponseAt 2026-12-02T11:30 stored, a reply of 3 December saves nothing
+
+- **GIVEN** request ticket `t-1` with `firstResponseAt` 2 December 11:30
+- **WHEN** another outbound reply on `t-1` is created on 3 December
+- **THEN** `t-1`'s `firstResponseAt` stays 2 December 11:30
+
+#### Scenario: The customer's own message is no answer
+@e2e exclude covered by TicketFirstResponseListenerTest::testTheCustomersOwnMessageIsNoAnswer (phpunit): an inbound portal interaction on t-1 queues no first-response work
+
+- **GIVEN** request ticket `t-1` without `firstResponseAt`
+- **WHEN** an inbound portal interaction with `parentTicket` `t-1` is created
+- **THEN** `t-1` keeps no `firstResponseAt`
+
 ### Requirement: The first answer meets the SLA first-response target
 
 When a ticket holds `firstResponseAt`, every SLA re-evaluation of the ticket SHALL mark its `firstResponse` target met at that moment (`status` met, `withAt` the moment), unless the target was already breached at that moment. The target SHALL be judged at the answer's own moment, in the target's calendar, so an answer in time counts as met however late the evaluation runs, and a late answer stays breached. No other target SHALL be marked by the answer. A ticket without a readable `firstResponseAt` SHALL leave the target open.
@@ -910,3 +946,22 @@ because it references a stackiq object. The static app list SHALL stay declared 
 - GIVEN the client `createRequest` action
 - THEN `affectedApp` declares `optionsFrom` with list `apps`, dependsOn `environment`, value and label `name`
 - AND its extra options are Anders and N.v.t., in that order
+
+### Requirement: A contract carries its terms and signers
+
+`salesContract` SHALL declare `responseTimeHours`, `availability` (0 to 100), `paymentTermDays`, `pageCount`, a `signers` list of `{name, state (waiting|signed), signedAt}`, and `preparedBy`, `preparedByName` and `preparedAt`. The portal's `clientContracts` collection SHALL project all of them except `preparedBy`. The contract's Terms widget SHALL show them.
+
+#### Scenario: The contract holds its terms
+- **GIVEN** a `salesContract` in pipelinq
+- **WHEN** it is read through the portal
+- **THEN** it has a response time, an availability, a payment term in days and a page count, next to its dates and price
+
+#### Scenario: The contract names who signs
+- **GIVEN** a contract that waits for signatures
+- **WHEN** it is read through the portal
+- **THEN** it lists each signer with a name and a state (signed with date, or waiting)
+
+#### Scenario: Who prepared it
+- **GIVEN** a contract made ready by an employee
+- **WHEN** it is read through the portal
+- **THEN** it shows that employee's display name and the date it was made ready, and not their user id

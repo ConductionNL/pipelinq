@@ -37,6 +37,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Service\WorklistService;
 use OCA\Pipelinq\Service\Worklist\WorkScope;
@@ -240,6 +241,7 @@ class WorklistServiceTest extends TestCase {
 			logger: $logger,
 			ticketService: $ticketService,
 			workScope: $workScope ?? $this->workScope(),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}
 

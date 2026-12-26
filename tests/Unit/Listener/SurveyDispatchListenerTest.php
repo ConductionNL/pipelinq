@@ -36,6 +36,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Listener\SurveyDispatchListener;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SurveyDispatchService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -474,7 +475,7 @@ class SurveyDispatchListenerTest extends TestCase {
 		$this->deferral = new RecordingDeferralService();
 
 		return new SurveyDispatchListener(
-			dispatchService: new SurveyDispatchService($appConfig, $objectService, $random, $logger),
+			dispatchService: new SurveyDispatchService($appConfig, $objectService, $random, $logger, new RegisterResolverService($appConfig)),
 			schemaMapService: $schemaMap,
 			objectService: $objectService,
 			appConfig: $appConfig,

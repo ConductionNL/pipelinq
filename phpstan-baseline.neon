@@ -83,6 +83,16 @@ parameters:
 			path: lib/Controller/PosBookkeepingConfigController.php
 
 		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketFirstResponseListener\\:\\:\\$deferral is never read, only written\\.$#"
+			count: 1
+			path: lib/Listener/TicketFirstResponseListener.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketFirstResponseListener\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: lib/Listener/TicketFirstResponseListener.php
+
+		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\CalendarSyncService\\:\\:\\$logger is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/CalendarSyncService.php

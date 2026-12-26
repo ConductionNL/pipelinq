@@ -381,6 +381,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 					$this->appConfig(),
 					$this->createMock(\OCP\Notification\IManager::class),
 					$this->createMock(LoggerInterface::class),
+					new \OCA\Pipelinq\Service\RegisterResolverService($this->appConfig()),
 				]
 			)
 			->onlyMethods(['loadActivePolicies', 'executeEscalations', 'resolvePolicyForObject'])
@@ -395,7 +396,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 	 * answer's moment, even when the update is evaluated after the term; an
 	 * answer after the term leaves the target breached.
 	 *
-	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
 	 *
 	 * @return void
 	 */
@@ -443,7 +444,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 	/**
 	 * A ticket without a first answer, or with an unreadable one, leaves the target open.
 	 *
-	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
 	 *
 	 * @return void
 	 */
