@@ -167,23 +167,33 @@ class UnifyClientContactIdentity implements IRepairStep {
 	 */
 	private function migrationTarget(IOutput $output): ?array {
 		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
-			$output->warning('OpenRegister not installed — skipping client/contact identity unification.');
-			return null;
+			return self::skipped(output: $output, reason: 'OpenRegister not installed');
 		}
 
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		if ($register === '') {
-			$output->warning('Pipelinq register not configured — skipping client/contact identity unification.');
-			return null;
+			return self::skipped(output: $output, reason: 'Pipelinq register not configured');
 		}
 
 		$objectService = $this->resolveObjectService();
 		if ($objectService === null) {
-			$output->warning('OpenRegister ObjectService unavailable — skipping client/contact identity unification.');
-			return null;
+			return self::skipped(output: $output, reason: 'OpenRegister ObjectService unavailable');
 		}
 
 		return ['objectService' => $objectService, 'register' => $register];
+	}//end migrationTarget()
+
+	/**
+	 * Warn that the unification is skipped, and why.
+	 *
+	 * @param IOutput $output The output interface.
+	 * @param string  $reason What is missing.
+	 *
+	 * @return null Always null, so a caller can return it as "skip".
+	 */
+	private static function skipped(IOutput $output, string $reason): ?array {
+		$output->warning($reason . ' — skipping client/contact identity unification.');
+		return null;
 	}//end migrationTarget()
 
 	/**
@@ -546,7 +556,7 @@ class UnifyClientContactIdentity implements IRepairStep {
 		unset($payload['@self']);
 
 		try {
-			$this->saveAsSystem(collection: $collection, payload: $payload, objectId: $objectId);
+			$this->saveAsSystem(collection: $collection, saved: ['object' => $payload, 'uuid' => $objectId]);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Identity unify: failed to persist contactsUid on object',
@@ -558,28 +568,19 @@ class UnifyClientContactIdentity implements IRepairStep {
 	/**
 	 * Save an object of the collection as the system user.
 	 *
-	 * @param IdentityCollection  $collection The collection the object belongs to.
-	 * @param array<string,mixed> $payload    The object to save.
-	 * @param string              $objectId   The object UUID.
+	 * @param IdentityCollection                                $collection The collection the object belongs to.
+	 * @param array{object: array<string, mixed>, uuid: string} $saved      The object to save and its UUID.
 	 *
 	 * @return void
 	 */
-	private function saveAsSystem(IdentityCollection $collection, array $payload, string $objectId): void {
-		$objectService = $collection->objectService;
-		$register      = $collection->register;
-		$schema        = $collection->schema;
+	private function saveAsSystem(IdentityCollection $collection, array $saved): void {
+		$target = new ObjectFindTarget(register: $collection->register, schema: $collection->schema);
 		$this->execAsSystem(
-			objectService: $objectService,
-			operation: static fn () => $objectService
-				->setRegister($register)
-				->setSchema($schema)
-				->saveObject(
-					object: $payload,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: $register, schema: $schema),
-						uuid: $objectId
-					)
-				)
+			objectService: $collection->objectService,
+			operation: static fn () => $collection->objectService
+				->setRegister($collection->register)
+				->setSchema($collection->schema)
+				->saveObject(object: $saved['object'], options: new ObjectSaveOptions(target: $target, uuid: $saved['uuid']))
 		);
 	}//end saveAsSystem()
 

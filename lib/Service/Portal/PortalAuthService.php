@@ -389,13 +389,25 @@ class PortalAuthService implements PortalAuthServiceInterface {
 			'mfaRequired' => true,
 			'accountId' => $run->accountId,
 			'mfaSecret' => $secret,
-			'otpauthUri' => $this->mfa->provisioningUri(
-				secret: $secret,
-				accountLabel: (string)($run->account['email'] ?? 'portal'),
-				issuer: 'Pipelinq'
-			),
+			'otpauthUri' => $this->otpauthUri(run: $run, secret: $secret),
 		];
 	}//end enrolmentChallenge()
+
+	/**
+	 * The authenticator app's provisioning URI for the account, labelled with its email.
+	 *
+	 * @param PortalLoginRun $run    The login run.
+	 * @param string         $secret The new MFA secret.
+	 *
+	 * @return string The otpauth URI.
+	 */
+	private function otpauthUri(PortalLoginRun $run, string $secret): string {
+		return $this->mfa->provisioningUri(
+			secret: $secret,
+			accountLabel: (string)($run->account['email'] ?? 'portal'),
+			issuer: 'Pipelinq'
+		);
+	}//end otpauthUri()
 
 	/**
 	 * Whether the account has MFA switched on with a stored secret.

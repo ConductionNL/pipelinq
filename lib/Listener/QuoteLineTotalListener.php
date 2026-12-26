@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
@@ -72,16 +73,8 @@ class QuoteLineTotalListener implements IEventListener {
 			return;
 		}
 
-		if ($event instanceof ObjectCreatingEvent) {
-			$entity = $event->getObject();
-		}
-
-		if ($event instanceof ObjectUpdatingEvent) {
-			$entity = $event->getNewObject();
-		}
-
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuoteLine_schema', '');
-		if ($schema === '' || (string)$entity->getSchema() !== $schema) {
+		$entity = self::entityOf(event: $event);
+		if ($this->isQuoteLine(entity: $entity) === false) {
 			return;
 		}
 
@@ -91,4 +84,32 @@ class QuoteLineTotalListener implements IEventListener {
 			array_merge((array)$event->getModifiedData(), ['total' => $this->math->quoteLineTotal(line: $line)])
 		);
 	}//end handle()
+
+	/**
+	 * The object being saved: the new object of an update, the object of a create.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The save event.
+	 *
+	 * @return ObjectEntity The object being saved.
+	 */
+	private static function entityOf(ObjectCreatingEvent|ObjectUpdatingEvent $event): ObjectEntity {
+		if ($event instanceof ObjectUpdatingEvent) {
+			return $event->getNewObject();
+		}
+
+		return $event->getObject();
+	}//end entityOf()
+
+	/**
+	 * Whether the object is a sales quote line, by the configured schema.
+	 *
+	 * @param ObjectEntity $entity The object being saved.
+	 *
+	 * @return bool True when the quote line schema is set up and the object is of it.
+	 */
+	private function isQuoteLine(ObjectEntity $entity): bool {
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuoteLine_schema', '');
+
+		return $schema !== '' && (string)$entity->getSchema() === $schema;
+	}//end isQuoteLine()
 }//end class

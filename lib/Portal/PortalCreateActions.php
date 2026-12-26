@@ -50,33 +50,13 @@ final class PortalCreateActions {
 	 *  declaration builder over constants; there is nothing to inject.
 	 */
 	public function request(): array {
-		// Board conduction/PtTicketNew: attachments and the steps.
-		return PortalRequestTypes::withSteps(action: [
-			'id' => 'createRequest',
-			'type' => 'create',
-			'label' => 'Een verzoek indienen namens je organisatie',
-			'register' => self::REGISTER,
-			'schema' => 'ticket',
-			// Stamped server-side over the whitelisted client payload, so a
-			// client can never file a complaint or contactmoment through the
-			// request form. `ticketType` is required on the schema and is
-			// deliberately NOT a whitelisted field.
-			'defaults' => ['ticketType' => 'request'],
-			// The owner stamp: portaliq writes the subject's own
-			// `clientId` claim into `client`, the field `clientRequests`
-			// is scoped on. Without it the ticket was saved with no
-			// client and never showed in the resident's own list; a
-			// subject without the claim is now refused instead.
-			'scopeField' => 'client',
-			'scopeClaim' => 'clientId',
-			// The request type and its per-type fields (PortalRequestTypes)
-			// follow the three intake fields.
-			'fields' => [
-				'title',
-				'description',
-				'category',
-				...PortalRequestTypes::fields(),
-			],
+		// Board conduction/PtTicketNew: attachments and the steps. The request
+		// type and its per-type fields (PortalRequestTypes) follow the three
+		// intake fields.
+		$head = ['id' => 'createRequest', 'label' => 'Een verzoek indienen namens je organisatie', 'ticketType' => 'request'];
+
+		return PortalRequestTypes::withSteps(action: self::ownTicketAction(head: $head, rest: [
+			'fields' => ['title', 'description', 'category', ...PortalRequestTypes::fields()],
 			'fieldConfigs' => $this->requestFieldConfigs(),
 			'optionsProviders' => [
 				...PortalRequestTypes::optionsProviders(),
@@ -84,8 +64,38 @@ final class PortalCreateActions {
 			],
 			'submitLabel' => 'Verzoek indienen',
 			'successMessage' => 'Je verzoek is ingediend',
-		]);
+		]));
 	}//end request()
+
+	/**
+	 * A create action that files a ticket owned by the signed-in subject's client.
+	 *
+	 * The ticket type is stamped server-side over the whitelisted client
+	 * payload, so a client can never file a complaint or contactmoment through
+	 * the request form: `ticketType` is required on the schema and is
+	 * deliberately NOT a whitelisted field. The owner stamp: portaliq writes
+	 * the subject's own `clientId` claim into `client`, the field
+	 * `clientRequests` and `clientComplaints` are scoped on. Without it the
+	 * ticket was saved with no client and never showed in the resident's own
+	 * list; a subject without the claim is now refused instead.
+	 *
+	 * @param array{id: string, label: string, ticketType: string} $head The action id, its label and the ticket type.
+	 * @param array<string, mixed>                                  $rest The keys that follow: fields and form config.
+	 *
+	 * @return array<string, mixed> The action, in the key order portaliq reads.
+	 */
+	private static function ownTicketAction(array $head, array $rest): array {
+		return [
+			'id' => $head['id'],
+			'type' => 'create',
+			'label' => $head['label'],
+			'register' => self::REGISTER,
+			'schema' => 'ticket',
+			'defaults' => ['ticketType' => $head['ticketType']],
+			'scopeField' => 'client',
+			'scopeClaim' => 'clientId',
+		] + $rest;
+	}//end ownTicketAction()
 
 	/**
 	 * The create-request form's field config (contribution-manifest-v3); it may only describe whitelisted fields.
@@ -96,19 +106,17 @@ final class PortalCreateActions {
 	 *  declaration builder over constants; there is nothing to inject.
 	 */
 	private function requestFieldConfigs(): array {
+		$title = ['label' => 'Onderwerp', 'required' => true, 'size' => 'large', 'placeholder' => 'Waar gaat je verzoek over?'];
+		$description = [
+			'label' => 'Omschrijving',
+			'required' => true,
+			'size' => 'full',
+			'placeholder' => 'Beschrijf je verzoek zo volledig mogelijk',
+		];
+
 		return [
-			'title' => [
-				'label' => 'Onderwerp',
-				'required' => true,
-				'size' => 'large',
-				'placeholder' => 'Waar gaat je verzoek over?',
-			],
-			'description' => [
-				'label' => 'Omschrijving',
-				'required' => true,
-				'size' => 'full',
-				'placeholder' => 'Beschrijf je verzoek zo volledig mogelijk',
-			],
+			'title' => $title,
+			'description' => $description,
 			'category' => ['label' => 'Categorie'],
 			...PortalRequestTypes::fieldConfigs(),
 		];
@@ -141,25 +149,12 @@ final class PortalCreateActions {
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function complaint(): array {
-		return [
-			'id' => 'createComplaint',
-			'type' => 'create',
-			'label' => 'Een klacht indienen namens je organisatie',
-			'register' => self::REGISTER,
-			'schema' => 'ticket',
-			// Stamped server-side (see createRequest).
-			'defaults' => ['ticketType' => 'complaint'],
-			// The owner stamp `clientComplaints` reads (see createRequest).
-			'scopeField' => 'client',
-			'scopeClaim' => 'clientId',
-			// The complaint's classification is `complaintCategory` on the
-			// unified ticket — the supertype's plain `category` is the
-			// REQUEST's free-text category and is not part of this intake.
-			'fields' => [
-				'title',
-				'description',
-				'complaintCategory',
-			],
-		];
+		// The complaint's classification is `complaintCategory` on the
+		// unified ticket — the supertype's plain `category` is the
+		// REQUEST's free-text category and is not part of this intake.
+		return self::ownTicketAction(
+			head: ['id' => 'createComplaint', 'label' => 'Een klacht indienen namens je organisatie', 'ticketType' => 'complaint'],
+			rest: ['fields' => ['title', 'description', 'complaintCategory']]
+		);
 	}//end complaint()
 }//end class

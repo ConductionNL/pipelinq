@@ -541,16 +541,27 @@ class AnalyticsService implements AnalyticsServiceInterface {
 				continue;
 			}
 
-			if ($metric === 'leads') {
-				$buckets[$key] = (int)($buckets[$key] ?? 0) + 1;
-				continue;
-			}
-
-			$buckets[$key] = (float)($buckets[$key] ?? 0) + (float)($lead['value'] ?? 0);
+			$buckets[$key] = ($buckets[$key] ?? 0) + self::leadAmount(lead: $lead, metric: $metric);
 		}
 
 		return $buckets;
 	}//end leadBuckets()
+
+	/**
+	 * What one lead adds to its bucket: one for the `leads` metric, its value for any other.
+	 *
+	 * @param array<string, mixed> $lead   The lead row.
+	 * @param string               $metric The metric.
+	 *
+	 * @return int|float 1, or the lead value as a float.
+	 */
+	private static function leadAmount(array $lead, string $metric): int|float {
+		if ($metric === 'leads') {
+			return 1;
+		}
+
+		return (float)($lead['value'] ?? 0);
+	}//end leadAmount()
 
 	/**
 	 * The buckets as a dated series in date order: whole counts for leads, cents for any other metric.
@@ -593,7 +604,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		$counts = [];
 		foreach ($requests as $request) {
 			$timestamp = $this->extractTimestamp(row: $request, fields: ['occurredAt', 'createdAt']);
-			if ($timestamp === null || $timestamp < $startTs || $timestamp > $nowTs) {
+			if (self::isBetween(timestamp: $timestamp, start: $startTs, end: $nowTs) === false) {
 				continue;
 			}
 
@@ -604,15 +615,24 @@ class AnalyticsService implements AnalyticsServiceInterface {
 				continue;
 			}
 
-			if (isset($counts[$category]) === false) {
-				$counts[$category] = 0;
-			}
-
-			$counts[$category]++;
+			$counts[$category] = (($counts[$category] ?? 0) + 1);
 		}
 
 		return ['metric' => 'requests-by-category', 'period' => $period, 'series' => self::countSeries(counts: $counts)];
 	}//end buildCategorySeries()
+
+	/**
+	 * Whether a timestamp is known and falls within a window, both ends included.
+	 *
+	 * @param int|null $timestamp The moment, or null when unknown.
+	 * @param int      $start     The window's start.
+	 * @param int      $end       The window's end.
+	 *
+	 * @return bool True when it falls within the window.
+	 */
+	private static function isBetween(?int $timestamp, int $start, int $end): bool {
+		return $timestamp !== null && $timestamp >= $start && $timestamp <= $end;
+	}//end isBetween()
 
 	/**
 	 * The counts as a series, largest first; a zero count is left out.

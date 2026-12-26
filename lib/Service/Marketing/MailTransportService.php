@@ -284,7 +284,7 @@ class MailTransportService {
 	 * @return array<string, mixed> The rolled transport, or the original when nothing changed or the save failed.
 	 */
 	private function rollTransport(array $transport): array {
-		$rolled = $this->dailySends->rolled(transport: $transport, today: gmdate('Y-m-d'), now: gmdate(self::ISO_UTC));
+		$rolled = $this->dailySends->rolled(transport: $transport, now: gmdate(self::ISO_UTC));
 		if ($rolled !== $transport && $this->persistTransport(transport: $rolled) === true) {
 			return $rolled;
 		}

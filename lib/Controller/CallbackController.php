@@ -182,10 +182,7 @@ class CallbackController extends Controller {
 
 		$validation = $this->callbackService->validateClaim($taskData);
 		if ($validation['eligible'] === false) {
-			return new JSONResponse(
-				['error' => $this->l10n->t($validation['reason'])],
-				Http::STATUS_FORBIDDEN
-			);
+			return new JSONResponse(['error' => $this->l10n->t($validation['reason'])], Http::STATUS_FORBIDDEN);
 		}
 
 		$taskData = $this->callbackService->applyClaim($taskData);

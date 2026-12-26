@@ -76,20 +76,12 @@ class ClientRiskChangeListener implements IEventListener {
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
 	 */
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectUpdatedEvent) {
-			$entity = $event->getNewObject();
-			$before = ($event->getOldObject()?->getObject() ?? []);
-		}
-
-		if ($event instanceof ObjectCreatedEvent) {
-			$entity = $event->getObject();
-			$before = [];
-		}
-
-		if (isset($entity) === false || isset($before) === false) {
+		$change = self::changeOf(event: $event);
+		if ($change === null) {
 			return;
 		}
 
+		[$entity, $before] = $change;
 		$clientId = $this->clientOf(entity: $entity, before: $before);
 		if ($clientId === '') {
 			return;
@@ -101,6 +93,30 @@ class ClientRiskChangeListener implements IEventListener {
 			$this->logger->warning('ClientRiskChangeListener: the client risk was not recomputed', ['clientId' => $clientId, 'exception' => $e->getMessage()]);
 		}
 	}//end handle()
+
+	/**
+	 * The saved object and its data before the save, for a created or updated object event.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array{0: ObjectEntity, 1: array<string, mixed>}|null Null for any other event, or when it carries no object.
+	 */
+	private static function changeOf(Event $event): ?array {
+		$change = null;
+		if ($event instanceof ObjectUpdatedEvent) {
+			$change = [$event->getNewObject(), ($event->getOldObject()?->getObject() ?? [])];
+		}
+
+		if ($event instanceof ObjectCreatedEvent) {
+			$change = [$event->getObject(), []];
+		}
+
+		if ($change === null || $change[0] === null) {
+			return null;
+		}
+
+		return $change;
+	}//end changeOf()
 
 	/**
 	 * The client to recompute: a contract's whose status changed, or a survey
@@ -120,12 +136,25 @@ class ClientRiskChangeListener implements IEventListener {
 		$statusChanged = ($before['status'] ?? null) !== ($after['status'] ?? null);
 		$becameDetractor = ($after['classification'] ?? null) === 'detractor' && ($before['classification'] ?? null) !== 'detractor';
 
-		if (($schema === $contractSchema && $contractSchema !== '' && $statusChanged === true)
-			|| ($schema === $surveySchema && $surveySchema !== '' && $becameDetractor === true)
+		if (self::changedOn(schema: $schema, configured: $contractSchema, changed: $statusChanged) === true
+			|| self::changedOn(schema: $schema, configured: $surveySchema, changed: $becameDetractor) === true
 		) {
 			return (string) ($after['clientRef'] ?? '');
 		}
 
 		return '';
 	}//end clientOf()
+
+	/**
+	 * Whether the object is of the configured schema and the change that matters for it happened.
+	 *
+	 * @param string $schema     The object's schema id.
+	 * @param string $configured The configured schema id; empty when not set up.
+	 * @param bool   $changed    Whether the relevant change happened.
+	 *
+	 * @return bool True when the schema is set up, matches and changed.
+	 */
+	private static function changedOn(string $schema, string $configured, bool $changed): bool {
+		return $configured !== '' && $schema === $configured && $changed === true;
+	}//end changedOn()
 }//end class

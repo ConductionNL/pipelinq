@@ -62,6 +62,18 @@ class SegmentRuleTree {
 			return ['type' => 'AND', 'children' => $rules];
 		}
 
+		return $this->normaliseNode(rules: $rules);
+	}//end normalise()
+
+	/**
+	 * A single node as a group: a typed group keeps its type, a group without a type becomes AND,
+	 * and a single rule is wrapped in an AND group.
+	 *
+	 * @param array<string, mixed> $rules The node, not a list.
+	 *
+	 * @return array<string, mixed> The group.
+	 */
+	private function normaliseNode(array $rules): array {
 		$type = $this->groupType(node: $rules);
 		if ($type !== null) {
 			$rules['type'] = $type;
@@ -73,7 +85,7 @@ class SegmentRuleTree {
 		}
 
 		return ['type' => 'AND', 'children' => [$rules]];
-	}//end normalise()
+	}//end normaliseNode()
 
 	/**
 	 * How many groups deep a tree goes; a lone condition is 0, a group of conditions 1.

@@ -108,56 +108,34 @@ class TicketAgreementListener extends TicketSaveListener {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
 	 */
 	public static function summaryOf(mixed $slaStatus, mixed $deadline = null): array {
-		$target = self::policyTargetOf(slaStatus: $slaStatus);
+		if (is_array($slaStatus) === false || (string)($slaStatus['policyId'] ?? '') === '') {
+			return [];
+		}
+
+		$target = self::answerTarget(targets: (array)($slaStatus['targets'] ?? []));
 		if ($target === null) {
 			return [];
 		}
 
+		$progress = (int)round((float)($target['consumedPercentage'] ?? 0));
+
 		$summary = [
 			'kind' => (string)($target['kind'] ?? ''),
 			'duration' => (string)($target['duration'] ?? ''),
-			'progress' => self::progressOf(target: $target),
-			'paused' => self::isPaused(slaStatus: (array)$slaStatus),
+			'progress' => max(0, min(100, $progress)),
+			'paused' => (($slaStatus['pausedAt'] ?? null) !== null && (string)$slaStatus['pausedAt'] !== ''),
 			'state' => self::stateOf(target: $target),
 		];
 
-		return $summary + self::dueAtOf(deadline: $deadline);
+		return self::withDue(summary: $summary, deadline: $deadline);
 	}//end summaryOf()
 
 	/**
-	 * The answer target of an SLA status that names a policy, or null.
+	 * The target's state, or `on-track` when it names none the summary knows.
 	 *
-	 * @param mixed $slaStatus The ticket's slaStatus.
+	 * @param array<string, mixed> $target The answer target.
 	 *
-	 * @return array<string, mixed>|null The target.
-	 */
-	private static function policyTargetOf(mixed $slaStatus): ?array {
-		if (is_array($slaStatus) === false || (string)($slaStatus['policyId'] ?? '') === '') {
-			return null;
-		}
-
-		return self::answerTarget(targets: (array)($slaStatus['targets'] ?? []));
-	}//end policyTargetOf()
-
-	/**
-	 * The share of the target used, rounded and held between 0 and 100.
-	 *
-	 * @param array<string, mixed> $target The target.
-	 *
-	 * @return int The progress.
-	 */
-	private static function progressOf(array $target): int {
-		$progress = (int)round((float)($target['consumedPercentage'] ?? 0));
-
-		return max(0, min(100, $progress));
-	}//end progressOf()
-
-	/**
-	 * The target's state when it is a known one, else on-track.
-	 *
-	 * @param array<string, mixed> $target The target.
-	 *
-	 * @return string The state.
+	 * @return string One of the known states.
 	 */
 	private static function stateOf(array $target): string {
 		$state = (string)($target['status'] ?? '');
@@ -169,30 +147,20 @@ class TicketAgreementListener extends TicketSaveListener {
 	}//end stateOf()
 
 	/**
-	 * Whether the agreement is paused: a pausedAt that is set and not empty.
+	 * The summary with the ticket's deadline as `dueAt`, when it has one.
 	 *
-	 * @param array<string, mixed> $slaStatus The ticket's slaStatus.
+	 * @param array<string, mixed> $summary  The summary so far.
+	 * @param mixed                $deadline The ticket's deadline.
 	 *
-	 * @return bool True when paused.
+	 * @return array<string, mixed> The summary.
 	 */
-	private static function isPaused(array $slaStatus): bool {
-		return ($slaStatus['pausedAt'] ?? null) !== null && (string)$slaStatus['pausedAt'] !== '';
-	}//end isPaused()
-
-	/**
-	 * The `dueAt` entry for a deadline that is a non-empty string, or nothing.
-	 *
-	 * @param mixed $deadline The ticket's deadline.
-	 *
-	 * @return array<string, string> The entry.
-	 */
-	private static function dueAtOf(mixed $deadline): array {
+	private static function withDue(array $summary, mixed $deadline): array {
 		if (is_string($deadline) === true && trim($deadline) !== '') {
-			return ['dueAt' => trim($deadline)];
+			$summary['dueAt'] = trim($deadline);
 		}
 
-		return [];
-	}//end dueAtOf()
+		return $summary;
+	}//end withDue()
 
 	/**
 	 * The target that answers the customer, in SlaTerm's order, or null.

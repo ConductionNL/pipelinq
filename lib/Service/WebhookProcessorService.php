@@ -173,21 +173,20 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 			return true;
 		}
 
-		return $this->runHandler(handler: $handler, event: $event, context: ['provider' => $provider, 'eventType' => $eventType]);
+		return $this->runHandler(run: static fn () => $handler($event), context: ['provider' => $provider, 'eventType' => $eventType]);
 	}//end processEvent()
 
 	/**
 	 * Run an event handler; false (after a warning) when it throws.
 	 *
-	 * @param Closure              $handler The handler.
-	 * @param array<string, mixed> $event   The event.
+	 * @param Closure              $run     The handler, bound to its event.
 	 * @param array<string, mixed> $context The `provider` and `eventType`, for the log.
 	 *
 	 * @return bool Whether the handler ran without throwing.
 	 */
-	private function runHandler(Closure $handler, array $event, array $context): bool {
+	private function runHandler(Closure $run, array $context): bool {
 		try {
-			$handler($event);
+			$run();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'WebhookProcessorService.processEvent: handler failed',

@@ -748,17 +748,34 @@ class EmailMatchService implements EmailMatchServiceInterface {
 			$addresses[] = strtolower(trim($message['sender']));
 		}
 
-		if (isset($message['recipients']) === true && is_array($message['recipients']) === true) {
-			foreach ($message['recipients'] as $address) {
-				if (is_string($address) === true && trim($address) !== '') {
-					$addresses[] = strtolower(trim($address));
-				}
-			}
-		}
+		$addresses = array_merge($addresses, self::recipientsOf(message: $message));
 
 		$addresses = array_values(array_unique(array_filter($addresses)));
 		return $addresses;
 	}//end extractAddresses()
+
+	/**
+	 * The message's recipient addresses, trimmed and lower-cased; empty entries are left out.
+	 *
+	 * @param array<string, mixed> $message The mail message.
+	 *
+	 * @return array<int, string> The recipient addresses.
+	 */
+	private static function recipientsOf(array $message): array {
+		$recipients = ($message['recipients'] ?? null);
+		if (is_array($recipients) === false) {
+			return [];
+		}
+
+		$addresses = [];
+		foreach ($recipients as $address) {
+			if (is_string($address) === true && trim($address) !== '') {
+				$addresses[] = strtolower(trim($address));
+			}
+		}
+
+		return $addresses;
+	}//end recipientsOf()
 
 	/**
 	 * Extract the domain part from an email address.

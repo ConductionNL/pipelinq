@@ -866,13 +866,24 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 
 		if ($register === '' || $schema === '') {
-			if ($isContact === true) {
-				throw new OCSNotFoundException($this->l10n->t('The contact register or schema is not configured.'));
-			}
-
-			throw new OCSNotFoundException($this->l10n->t('The POS register or schema is not configured.'));
+			throw $this->notConfigured(isContact: $isContact);
 		}
 
 		return [$register, $schema];
 	}//end configScope()
+
+	/**
+	 * The refusal for a kind whose register or schema is not configured.
+	 *
+	 * @param bool $isContact Whether the kind is `contact`.
+	 *
+	 * @return OCSNotFoundException The exception to throw.
+	 */
+	private function notConfigured(bool $isContact): OCSNotFoundException {
+		if ($isContact === true) {
+			return new OCSNotFoundException($this->l10n->t('The contact register or schema is not configured.'));
+		}
+
+		return new OCSNotFoundException($this->l10n->t('The POS register or schema is not configured.'));
+	}//end notConfigured()
 }//end class

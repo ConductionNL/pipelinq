@@ -89,10 +89,10 @@ trait CaseAnswerForRequest {
 			return null;
 		}
 
-		if ($entity === null) {
-			return null;
+		if ($entity !== null) {
+			return $this->toArray(value: $entity);
 		}
 
-		return $this->toArray(value: $entity);
+		return null;
 	}//end loadAnyObject()
 }//end trait
