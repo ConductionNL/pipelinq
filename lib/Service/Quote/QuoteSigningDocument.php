@@ -86,11 +86,7 @@ class QuoteSigningDocument {
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function copyForSigning(string $quoteId, string $leadId, string $number, string $uid): ?File {
-		$pdf = $this->findPdf(objectId: $quoteId, number: $number, anyPdf: true);
-		if ($pdf === null && $leadId !== '' && $number !== '') {
-			$pdf = $this->findPdf(objectId: $leadId, number: $number, anyPdf: false);
-		}
-
+		$pdf = $this->quotePdf(quoteId: $quoteId, quote: ['lead' => $leadId, 'number' => $number]);
 		if ($pdf === null) {
 			return null;
 		}
@@ -100,6 +96,28 @@ class QuoteSigningDocument {
 
 		return $folder->newFile($name, $pdf->getContent());
 	}//end copyForSigning()
+
+	/**
+	 * The quote's PDF: the first `.pdf` file on the quote, else on its lead,
+	 * whose name holds the quote number; without a number, the first PDF on the quote.
+	 *
+	 * @param string               $quoteId The quote.
+	 * @param array<string, mixed> $quote   The quote's data: its `lead` and `number`, each optional.
+	 *
+	 * @return File|null The PDF, or null when the quote has none.
+	 *
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 */
+	public function quotePdf(string $quoteId, array $quote): ?File {
+		$leadId = (string)($quote['lead'] ?? '');
+		$number = (string)($quote['number'] ?? '');
+		$pdf    = $this->findPdf(objectId: $quoteId, number: $number, anyPdf: true);
+		if ($pdf === null && $leadId !== '' && $number !== '') {
+			$pdf = $this->findPdf(objectId: $leadId, number: $number, anyPdf: false);
+		}
+
+		return $pdf;
+	}//end quotePdf()
 
 	/**
 	 * Store filinq's signed copy with the quote, under a name no file on the quote has yet.

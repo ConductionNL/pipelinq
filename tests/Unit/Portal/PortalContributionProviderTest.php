@@ -152,7 +152,8 @@ final class PortalContributionProviderTest extends TestCase {
 	/**
 	 * A client organisation accepts its own quotes in the portal (lane
 	 * contract-flow: the signed quote is the contract): the quotes and their
-	 * lines on the client's clientId claim, acceptQuote, and both pages off
+	 * lines on the client's clientId claim, the sign/decline/viewDocument
+	 * signing contract (board conduction/PtContractSign), and both pages off
 	 * the menu so a portal names them where it wants them.
 	 *
 	 * @return void
@@ -168,7 +169,12 @@ final class PortalContributionProviderTest extends TestCase {
 
 		$this->assertSame('client', $collections['myQuotes']['scopeField']);
 		$this->assertSame('clientId', $collections['myQuotes']['scopeClaim']);
-		$this->assertArrayHasKey('acceptQuote', $this->indexById($manifest['actions']));
+		$actions = $this->indexById($manifest['actions']);
+		foreach (['sign', 'decline', 'viewDocument'] as $id) {
+			$this->assertArrayHasKey($id, $actions);
+		}
+
+		$this->assertArrayNotHasKey('acceptQuote', $actions, 'a client signs in the sign dialog (PtContractSign)');
 		$pages = $this->indexById($manifest['pages']);
 		$this->assertFalse($pages['quotes']['menu']);
 		$this->assertFalse($pages['quote']['menu']);
@@ -472,7 +478,7 @@ final class PortalContributionProviderTest extends TestCase {
 				}
 
 				$this->assertMatchesRegularExpression(
-					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/accept|messages/reply|messages$|requests/resolve|requests/approve|requests/reply)#',
+					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/(accept|sign|decline|document)|messages/reply|messages$|requests/resolve|requests/approve|requests/reply)#',
 					string: $action['endpoint']
 				);
 				$this->assertSame('POST', $action['method']);

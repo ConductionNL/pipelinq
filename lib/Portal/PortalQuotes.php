@@ -42,6 +42,18 @@ final class PortalQuotes {
 	public const COLLECTION = 'myQuotes';
 
 	/**
+	 * What every signing action shares: posted, on the client's own quote row.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const SIGNING_BASE = [
+		'method' => 'POST',
+		'attachTo' => ['app' => 'pipelinq', 'schema' => 'salesQuote', 'collection' => self::COLLECTION],
+		'rowField' => 'quote',
+		'scopeClaim' => 'clientId',
+	];
+
+	/**
 	 * The statements the client ticks, by field, in the words on the form;
 	 * stored in these words on the accepted quote.
 	 *
@@ -52,6 +64,14 @@ final class PortalQuotes {
 		'statementTerms' => 'Ik ga akkoord met de algemene voorwaarden.',
 		'statementPayment' => 'Ik ga akkoord met de betaaltermijnen in de offerte.',
 	];
+
+	/**
+	 * The one statement the client ticks when signing in the portal, in the
+	 * words of portaliq's sign dialog (board conduction/PtContractSign).
+	 *
+	 * @var string
+	 */
+	public const SIGN_STATEMENT = 'Ik heb dit document gelezen en ik onderteken het.';
 
 	/**
 	 * The lines collection id.
@@ -323,4 +343,48 @@ final class PortalQuotes {
 			'successMessage' => 'Bedankt voor je akkoord. We bellen je voor een montagedatum.',
 		];
 	}//end acceptAction()
+	/**
+	 * The portal's signing contract on a quote: `sign`, `decline` and
+	 * `viewDocument` (portaliq docs/operations/signing-a-document.md). The
+	 * client reads the quote's PDF in the dialog, ticks that they read and sign
+	 * it, or declines with a reason (board conduction/PtContractSign).
+	 *
+	 * @return array<int, array<string, mixed>> The three endpoint row actions.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
+	 */
+	public static function signingActions(): array {
+		return [
+			self::signingAction(id: 'sign', label: 'Ondertekenen') + [
+				'fields' => ['quote', 'consent'],
+				'requiredFields' => ['consent'],
+			],
+			self::signingAction(id: 'decline', label: 'Weigeren') + [
+				'fields' => ['quote', 'reason'],
+				'requiredFields' => ['reason'],
+			],
+			self::signingAction(id: 'viewDocument', label: 'Document bekijken') + ['fields' => ['quote']],
+		];
+	}//end signingActions()
+
+	/**
+	 * A signing action without its fields. `sign` and `decline` show on a sent
+	 * quote only; `viewDocument` (the `document` endpoint) has no rowWhen, so a
+	 * signed contract stays readable.
+	 *
+	 * @param string $id    The action id.
+	 * @param string $label The button label.
+	 *
+	 * @return array<string, mixed> The action without its fields.
+	 */
+	private static function signingAction(string $id, string $label): array {
+		$action = self::SIGNING_BASE;
+		$path   = 'document';
+		if ($id !== 'viewDocument') {
+			$action['rowWhen'] = ['field' => 'status', 'in' => ['sent']];
+			$path = $id;
+		}
+
+		return $action + ['id' => $id, 'label' => $label, 'endpoint' => '/index.php/apps/pipelinq/api/portal/quotes/'.$path];
+	}//end signingAction()
 }//end class
