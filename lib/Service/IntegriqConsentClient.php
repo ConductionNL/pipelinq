@@ -392,8 +392,8 @@ class IntegriqConsentClient {
 	 */
 	private static function changeEventArguments(array $request): array {
 		$arguments = ['pipelinq'];
-		foreach (self::CHANGE_EVENT_FIELDS as $field => $default) {
-			$arguments[] = self::changeEventArgument(request: $request, field: $field, default: $default);
+		foreach (array_keys(self::CHANGE_EVENT_FIELDS) as $field) {
+			$arguments[] = self::changeEventArgument(request: $request, field: $field);
 		}
 
 		return $arguments;
@@ -401,15 +401,14 @@ class IntegriqConsentClient {
 
 	/**
 	 * One field of the change request as the event takes it: evidence as an array, a fresh correlation id
-	 * when none is given, and every other field as text with its default.
+	 * when none is given, and every other field as text with its default from CHANGE_EVENT_FIELDS.
 	 *
 	 * @param array<string, mixed> $request The change request.
 	 * @param string               $field   The field.
-	 * @param string               $default The value when the request has none.
 	 *
 	 * @return mixed The argument.
 	 */
-	private static function changeEventArgument(array $request, string $field, string $default): mixed {
+	private static function changeEventArgument(array $request, string $field): mixed {
 		if ($field === 'evidence') {
 			return self::evidenceOf(evidence: ($request['evidence'] ?? []));
 		}
@@ -418,7 +417,7 @@ class IntegriqConsentClient {
 			return (string)($request['correlationId'] ?? ('pipelinq-'.bin2hex(random_bytes(8))));
 		}
 
-		return (string)($request[$field] ?? $default);
+		return (string)($request[$field] ?? self::CHANGE_EVENT_FIELDS[$field]);
 	}//end changeEventArgument()
 
 	/**
