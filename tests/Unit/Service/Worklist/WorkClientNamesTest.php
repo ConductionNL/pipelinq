@@ -61,7 +61,12 @@ class WorkClientNamesTest extends TestCase {
 				return $entity;
 			}
 		);
-		$names = new WorkClientNames(objectService: $objects, appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $appConfig));
+		$names = new WorkClientNames(
+			objectService: $objects,
+			appConfig: $appConfig,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig)
+		);
 
 		$items = $names->named(
 			[
@@ -102,7 +107,12 @@ class WorkClientNamesTest extends TestCase {
 				return [['uuid' => 'c-1', 'name' => 'Gemeente Zuiddrecht'], ['uuid' => 'c-2', 'title' => 'Bakkerij De Jong']];
 			}
 		);
-		$names = new WorkClientNames(objectService: $objects, appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $appConfig));
+		$names = new WorkClientNames(
+			objectService: $objects,
+			appConfig: $appConfig,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig)
+		);
 
 		$items = $names->named([['record' => ['client' => 'c-1']], ['record' => ['client' => 'c-2']], ['record' => ['client' => 'c-1']]]);
 
@@ -131,7 +141,12 @@ class WorkClientNamesTest extends TestCase {
 			message: '[WorkClientNames] batched client read failed, reading each client',
 			context: ['error' => 'down']
 		);
-		$names = new WorkClientNames(objectService: $objects, appConfig: $appConfig, logger: $logger, registerResolver: new RegisterResolverService(appConfig: $appConfig));
+		$names = new WorkClientNames(
+			objectService: $objects,
+			appConfig: $appConfig,
+			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig)
+		);
 
 		$items = $names->named([['record' => ['client' => 'c-1']]]);
 
