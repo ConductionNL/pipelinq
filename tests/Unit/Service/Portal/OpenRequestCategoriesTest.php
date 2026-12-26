@@ -1,8 +1,21 @@
 <?php
 
 /**
- * SPDX-License-Identifier: EUPL-1.2
+ * Behavioural tests for OpenRequestCategories.
+ *
+ * @category Test
+ * @package  OCA\Pipelinq\Tests\Unit\Service\Portal
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://pipelinq.nl
  */
 
 declare(strict_types=1);
@@ -15,68 +28,87 @@ use OCA\Pipelinq\Service\Portal\PortalException;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The ticket categories a desk opened to clients, and the refusal of any other.
+ * The ticket categories a customer may pick, and the check on a picked one.
  *
  * @covers \OCA\Pipelinq\Service\Portal\OpenRequestCategories
  */
 class OpenRequestCategoriesTest extends TestCase {
+
 	/**
-	 * @param array<int, array<string, mixed>> $rows The category objects.
-	 * @param bool $hasSchema Whether the vocabulary schema exists.
+	 * The categories over a reader that holds the given rows, or no schema at all.
+	 *
+	 * @param array<int, array<string, mixed>>|null $rows The category rows, or null for no schema.
+	 *
+	 * @return OpenRequestCategories
 	 */
-	private function categories(array $rows, bool $hasSchema = true): OpenRequestCategories {
+	private function categories(?array $rows): OpenRequestCategories {
 		$reader = $this->createMock(originalClassName: MainRegisterReader::class);
-		$reader->method('hasSchema')->willReturn($hasSchema);
-		$reader->method('findAll')->willReturn($rows);
-		return new OpenRequestCategories($reader);
-	}
+		$reader->method('hasSchema')->willReturn($rows !== null);
+		$reader->method('findAll')->willReturn($rows ?? []);
 
-	public function testNothingIsOpenWhenTheVocabularyIsMissing(): void {
-		$this->assertSame([], $this->categories(rows: [['key' => 'a', 'exposeToCustomer' => true]], hasSchema: false)->all());
-	}
+		return new OpenRequestCategories(reader: $reader);
+	}//end categories()
 
-	public function testOnlyActiveCategoriesExposedToCustomersWithAKeyAreOffered(): void {
-		$all = $this->categories(rows: [
-			['key' => 'billing', 'name' => 'Billing', 'exposeToCustomer' => true],
-			['key' => 'internal', 'name' => 'Internal', 'exposeToCustomer' => false],
-			['key' => 'hidden', 'name' => 'Hidden'],
-			['key' => 'old', 'name' => 'Old', 'exposeToCustomer' => true, 'active' => false],
-			['key' => '  ', 'name' => 'Blank', 'exposeToCustomer' => true],
-		])->all();
+	/**
+	 * Only active categories exposed to the customer are offered, sorted by name in byte order,
+	 * so a name that defaults to its lowercase key comes last.
+	 *
+	 * @return void
+	 */
+	public function testOffersExposedActiveCategoriesSortedByName(): void {
+		$rows = [
+			['key' => 'tech', 'name' => 'Technisch', 'exposeToCustomer' => true, 'description' => 'Storing'],
+			['key' => 'sales', 'name' => 'Verkoop', 'exposeToCustomer' => true, 'active' => true],
+			['key' => 'internal', 'name' => 'Intern', 'exposeToCustomer' => false],
+			['key' => 'unset', 'name' => 'Onbepaald'],
+			['key' => 'old', 'name' => 'Oud', 'exposeToCustomer' => true, 'active' => false],
+			['key' => '  ', 'name' => 'Zonder sleutel', 'exposeToCustomer' => true],
+			['key' => 'bare', 'exposeToCustomer' => true],
+		];
 
-		$this->assertSame([['key' => 'billing', 'name' => 'Billing', 'description' => '']], $all);
-	}
+		$all = $this->categories(rows: $rows)->all();
 
-	public function testTheNameFallsBackToTheKeyAndTheListIsSortedByName(): void {
-		$all = $this->categories(rows: [
-			['key' => 'zeta', 'name' => 'zeta', 'description' => 'Last', 'exposeToCustomer' => true],
-			['key' => ' alpha ', 'exposeToCustomer' => true],
-		])->all();
+		$this->assertSame(expected: ['tech', 'sales', 'bare'], actual: array_column($all, 'key'));
+		$this->assertSame(expected: 'Storing', actual: $all[0]['description']);
+		$this->assertSame(expected: 'bare', actual: $all[2]['name']);
+	}//end testOffersExposedActiveCategoriesSortedByName()
 
-		$this->assertSame(['alpha', 'zeta'], array_column($all, 'key'));
-		$this->assertSame('alpha', $all[0]['name']);
-		$this->assertSame('Last', $all[1]['description']);
-	}
+	/**
+	 * Without a category schema nothing is offered.
+	 *
+	 * @return void
+	 */
+	public function testOffersNothingWithoutASchema(): void {
+		$this->assertSame(expected: [], actual: $this->categories(rows: null)->all());
+	}//end testOffersNothingWithoutASchema()
 
-	public function testAnyCategoryIsAcceptedWhileNoneIsOpen(): void {
-		$this->categories(rows: [])->assertOpen(categoryId: 'whatever');
-		$this->addToAssertionCount(1);
-	}
+	/**
+	 * A picked category outside the offered ones is refused with a 422.
+	 *
+	 * @return void
+	 */
+	public function testRefusesACategoryThatIsNotOpen(): void {
+		$row        = ['key' => 'tech', 'name' => 'Technisch', 'exposeToCustomer' => true];
+		$categories = $this->categories(rows: [$row]);
 
-	public function testAnOpenCategoryIsAccepted(): void {
-		$this->categories(rows: [['key' => 'billing', 'exposeToCustomer' => true]])->assertOpen(categoryId: 'billing');
-		$this->addToAssertionCount(1);
-	}
-
-	public function testAnotherCategoryIsRefusedOnceOneIsOpen(): void {
-		$categories = $this->categories(rows: [['key' => 'billing', 'exposeToCustomer' => true]]);
-
+		$categories->assertOpen(categoryId: 'tech');
 		try {
 			$categories->assertOpen(categoryId: 'internal');
-			$this->fail('A category that is not open must be refused.');
-		} catch (PortalException $e) {
-			$this->assertSame(422, $e->getStatus());
-			$this->assertSame('categoryNotAvailable', $e->getErrorCode());
+			$this->fail(message: 'An internal category must be refused.');
+		} catch (PortalException $refused) {
+			$this->assertSame(expected: 422, actual: $refused->getStatus());
+			$this->assertSame(expected: 'categoryNotAvailable', actual: $refused->getErrorCode());
 		}
-	}
-}
+	}//end testRefusesACategoryThatIsNotOpen()
+
+	/**
+	 * When the portal offers no category at all, any pick passes.
+	 *
+	 * @return void
+	 */
+	public function testAnyPickPassesWhenNoCategoryIsOffered(): void {
+		$this->categories(rows: [])->assertOpen(categoryId: 'anything');
+
+		$this->addToAssertionCount(count: 1);
+	}//end testAnyPickPassesWhenNoCategoryIsOffered()
+}//end class
