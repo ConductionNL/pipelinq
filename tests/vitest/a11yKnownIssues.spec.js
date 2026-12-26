@@ -6,7 +6,7 @@
  * list is well formed, a new violation is reported, and a listed issue that no
  * longer occurs is reported too (REQ-PAS-001).
  *
- * @spec openspec/changes/platform-accessibility-statement
+ * @spec openspec/specs/accessibility-conformance/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

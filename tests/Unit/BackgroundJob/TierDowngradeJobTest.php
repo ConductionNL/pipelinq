@@ -35,12 +35,15 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use OCA\Pipelinq\Service\RegisterResolverService;
+use OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes;
 
 /**
  * Expired tiers are re-evaluated once per account; everything else is left alone.
  *
  * @covers \OCA\Pipelinq\BackgroundJob\TierDowngradeJob
  * @uses   \OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class TierDowngradeJobTest extends TestCase {
 
@@ -154,7 +157,7 @@ class TierDowngradeJobTest extends TestCase {
 		$job = new TierDowngradeJob(
 			$this->createMock(ITimeFactory::class),
 			$appConfig,
-			$container,
+			new ActiveLoyaltyProgrammes(appConfig: $appConfig, container: $container, registerResolver: new RegisterResolverService($appConfig)),
 			$loyalty,
 			$tiers,
 			$logger
