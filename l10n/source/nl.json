@@ -1,5 +1,24 @@
 {
     "translations": {
+        "The share of time, in percent, the service is promised to be available.": "Het percentage van de tijd dat de dienst beschikbaar wordt beloofd.",
+        "The signer's name.": "De naam van de ondertekenaar.",
+        "When the contract was made ready for signing.": "Wanneer het contract klaargemaakt is voor ondertekening.",
+        "When the signer signed. Empty while the state is waiting.": "Wanneer de ondertekenaar tekende. Leeg zolang de staat wachtend is.",
+        "Availability (%)": "Beschikbaarheid (%)",
+        "Everyone who signs the contract, with the state of each signature. The portal lists them under who signs.": "Iedereen die het contract tekent, met de staat van elke handtekening. Het portaal toont ze onder wie tekent.",
+        "Payment term (days)": "Betaaltermijn (dagen)",
+        "Prepared at": "Klaargemaakt op",
+        "Prepared by": "Klaargemaakt door",
+        "Prepared by (name)": "Klaargemaakt door (naam)",
+        "Response time (hours)": "Reactietijd (uren)",
+        "Signed": "Ondertekend",
+        "Signed, or still waiting for the signature.": "Ondertekend, of nog wachtend op de handtekening.",
+        "Signers": "Ondertekenaars",
+        "The days within which an invoice is paid.": "Het aantal dagen waarbinnen een factuur wordt betaald.",
+        "The display name of the employee who prepared the contract, kept on the contract so the portal can show it without looking up a user.": "De weergavenaam van de medewerker die het contract klaarmaakte, op het contract bewaard zodat het portaal die kan tonen zonder een gebruiker op te zoeken.",
+        "The employee who made the contract ready for signing.": "De medewerker die het contract klaarmaakte voor ondertekening.",
+        "The hours within which the supplier first responds to a request under this contract.": "Het aantal uren waarbinnen de leverancier voor het eerst reageert op een verzoek onder dit contract.",
+        "The number of pages of the contract document.": "Het aantal pagina's van het contractdocument.",
         "%n request": [
             "%n verzoek",
             "%n verzoeken"
