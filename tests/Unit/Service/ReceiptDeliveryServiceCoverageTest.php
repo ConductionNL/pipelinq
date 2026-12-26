@@ -61,6 +61,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Service\ReceiptAction
  * @uses   \OCA\Pipelinq\Service\ReceiptLayout
  * @uses   \OCA\Pipelinq\Service\Quote\QuoteDocumentData
+ * @uses   \OCA\Pipelinq\Service\ReceiptLogHistory
  */
 class ReceiptDeliveryServiceCoverageTest extends TestCase {
 

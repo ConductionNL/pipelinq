@@ -27,6 +27,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Pipelinq\Service\Consent\ConsentAsk
  * @uses   \OCA\Pipelinq\Service\Consent\ConsentQuestion
  * @uses   \OCA\Pipelinq\Support\FleetAppId
+ * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
 class IntegriqConsentClientEventShapeTest extends TestCase {
 

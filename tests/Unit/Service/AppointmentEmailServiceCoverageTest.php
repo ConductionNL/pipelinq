@@ -47,6 +47,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
  * @uses   \OCA\Pipelinq\Service\AppointmentMail
+ * @uses   \OCA\Pipelinq\Service\AppointmentIcs
  */
 class AppointmentEmailServiceCoverageTest extends TestCase {
 
