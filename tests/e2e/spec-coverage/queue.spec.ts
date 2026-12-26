@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  * healthy-looking table of every ticket in the app, which is exactly the failure
  * `assignee_isnull=true` produced before the sentinel spelling replaced it.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

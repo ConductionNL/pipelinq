@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  * @e2e resident-view-preview::the-handlers-name-follows-the-portal-setting
  * @e2e resident-view-preview::a-complaint-ticket-has-no-preview
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

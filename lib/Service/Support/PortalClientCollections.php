@@ -252,6 +252,13 @@ trait PortalClientCollections {
 		'noticePeriodDays',
 		'purchaseOrderNumber',
 		'processingAgreementSignedOn',
+		'responseTimeHours',
+		'availability',
+		'paymentTermDays',
+		'pageCount',
+		'signers',
+		'preparedByName',
+		'preparedAt',
 	];
 
 	/**

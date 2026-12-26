@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -25,6 +25,7 @@
  * an assertion against a control I could not locate would have produced exactly
  * the kind of green that says nothing.
  */
+
 import { expect, test } from '@playwright/test'
 import {
 	assertNoHardError,

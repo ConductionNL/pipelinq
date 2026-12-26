@@ -1,4 +1,4 @@
-/**
+/*!
  * What the pane reads from the mail open in Outlook (contact-moments-mail-add-in).
  *
  * Only the sender, the subject, the date and the opening of the text: the

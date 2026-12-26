@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -36,6 +36,7 @@
  * helpers and linted, but Playwright was not executed for it: the dev instance
  * serves a different checkout.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

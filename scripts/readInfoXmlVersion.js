@@ -1,4 +1,4 @@
-/*
+/*!
  * The version `appinfo/info.xml` names, for the `appVersion` fallback.
  *
  * SPDX-License-Identifier: EUPL-1.2

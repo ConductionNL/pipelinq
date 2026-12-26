@@ -30,7 +30,7 @@
         "phpunit/phpunit": "^10.5",
         "roave/security-advisories": "dev-latest",
         "squizlabs/php_codesniffer": "^4.0",
-        "symfony/http-foundation": "^6.4",
+        "symfony/http-foundation": "^8.2",
         "vimeo/psalm": "^7.16"
     },
     "scripts": {
@@ -92,7 +92,7 @@
         "optimize-autoloader": true,
         "sort-packages": true,
         "platform": {
-            "php": "8.4.28",
+            "php": "8.4.29",
             "ext-xsl": "1"
         }
     }
