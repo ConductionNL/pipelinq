@@ -51,6 +51,8 @@ use Throwable;
  * tijdstip) remains traceable.
  *
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-005
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It writes audit records through OpenRegister and now asks the register resolver too; each collaborator is a single seam.
  */
 class BsnAuditService implements BsnAuditServiceInterface {
 	use EntityAccessorTrait;

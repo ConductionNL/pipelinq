@@ -46,6 +46,8 @@ use Throwable;
  * The client's leads, contracts, projects and invoices as sentences.
  *
  * @spec openspec/specs/client-detail/spec.md#requirement-the-client-page-says-what-the-client-does-business-on
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It reads several schemas through OpenRegister and now asks the register resolver too; each collaborator is a single seam.
  */
 class ClientBusinessReader implements ClientBusinessReaderInterface {
 	use SerialisedCast;
