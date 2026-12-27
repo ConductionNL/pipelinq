@@ -31,7 +31,7 @@ See [ARCHITECTURE.md](../../../docs/ARCHITECTURE.md) for the full Lead entity de
 | `pipeline` | reference | No | -- | MUST reference a valid pipeline object |
 | `stage` | reference | No | -- | MUST reference a valid stage within the referenced pipeline |
 | `stageOrder` | integer | No | 0 | Non-negative integer |
-| `assignedTo` | string (user UID) | No | -- | MUST reference a valid Nextcloud user UID |
+| `assignee` | string (user UID) | No | -- | MUST reference a valid Nextcloud user UID |
 | `priority` | enum | No | normal | One of: low, normal, high, urgent |
 | `category` | string | No | -- | Max 100 chars |
 | `tags` | array of strings | No | [] | Each tag max 100 chars, max 20 tags per lead |
@@ -194,7 +194,7 @@ The system MUST enforce validation rules on lead properties to maintain data int
 - GIVEN a user editing a lead
 - WHEN they attempt to assign the lead to user UID "nonexistent_user"
 - THEN the system MUST reject the request with validation error "User not found"
-- AND the assignedTo field MUST NOT be updated
+- AND the assignee field MUST NOT be updated
 
 ---
 
@@ -358,27 +358,30 @@ The system MUST support tracking where leads originate from. Source values are m
 The system MUST support assigning leads to Nextcloud users. Assignment determines which user is responsible for the lead and controls visibility in the My Work view.
 
 #### Scenario 29: Assign lead to a user
+@e2e exclude no test asserts this yet: the lead schema stores the assigned user in `assignee` (a Nextcloud user id; this scenario used to say `assignedTo`). Only the list's "Mine" quick filter (`assignee: '@me'`) is asserted, by tests/vitest/leadListBehaviour.spec.js 'builds the quick filters with the stale threshold in the out-of-date filter'. Nothing asserts the write, or that the lead appears in or leaves My Work
 
 - GIVEN an unassigned lead "TechCorp inquiry"
 - WHEN the user assigns it to Nextcloud user "maria" (display name "Maria van Dijk")
-- THEN the lead MUST store `assignedTo: "maria"`
+- THEN the lead MUST store `assignee: "maria"`
 - AND the lead MUST appear in Maria's My Work view
 - AND the lead list and kanban card MUST show Maria's name/avatar as the assignee
 
 #### Scenario 30: Reassign lead to a different user
+@e2e exclude no test asserts this yet: the lead schema stores the assigned user in `assignee` (a Nextcloud user id; this scenario used to say `assignedTo`). Only the list's "Mine" quick filter (`assignee: '@me'`) is asserted, by tests/vitest/leadListBehaviour.spec.js 'builds the quick filters with the stale threshold in the out-of-date filter'. Nothing asserts the write, or that the lead appears in or leaves My Work
 
 - GIVEN a lead "TechCorp inquiry" assigned to "jan"
 - WHEN the user reassigns it to "pieter"
-- THEN the lead MUST update `assignedTo: "pieter"`
+- THEN the lead MUST update `assignee: "pieter"`
 - AND the lead MUST disappear from Jan's My Work view
 - AND the lead MUST appear in Pieter's My Work view
 - AND the audit trail MUST record the reassignment (from "jan" to "pieter")
 
 #### Scenario 31: Unassign a lead
+@e2e exclude no test asserts this yet: the lead schema stores the assigned user in `assignee` (a Nextcloud user id; this scenario used to say `assignedTo`). Only the list's "Mine" quick filter (`assignee: '@me'`) is asserted, by tests/vitest/leadListBehaviour.spec.js 'builds the quick filters with the stale threshold in the out-of-date filter'. Nothing asserts the write, or that the lead appears in or leaves My Work
 
 - GIVEN a lead assigned to "maria"
 - WHEN the user clears the assignee (sets to empty/null)
-- THEN the lead MUST update `assignedTo: null`
+- THEN the lead MUST update `assignee: null`
 - AND the lead MUST disappear from Maria's My Work view
 - AND the lead list MUST show the lead as "Unassigned"
 
@@ -1343,7 +1346,7 @@ NOT implemented:
 ### Specificity Assessment
 - The spec is highly detailed with 57+ base scenarios plus ADDED requirements covering lead capture, scoring, conversion, assignment rules, deduplication, tagging, nurturing, reporting, and line items.
 - **Mostly implementable as-is** -- MVP requirements are largely complete. Remaining work is V1/Enterprise features and polish.
-- **Gap**: The spec uses `assignedTo` as the field name but the implementation uses `assignee`. This naming discrepancy should be resolved.
+- **Resolved**: the spec used `assignedTo` as the field name while the lead schema has `assignee`; the spec now says `assignee`.
 - **Gap**: The spec says leads should be placed on the "first non-closed stage" of the default pipeline on creation, but this default assignment logic may not be implemented in the frontend form.
 - **Gap**: The spec references `currency` as a separate field (ISO 4217), but the schema does not include a `currency` property -- EUR is assumed/hardcoded in the UI.
 - **Open question**: Should lead validation happen in a Pipelinq validation service or rely entirely on OpenRegister's JSON Schema validation?
