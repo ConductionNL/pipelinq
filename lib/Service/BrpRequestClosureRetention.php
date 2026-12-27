@@ -1,0 +1,195 @@
+<?php
+
+/**
+ * Pipelinq BrpRequestClosureRetention.
+ *
+ * Starts the retention period of the BRP persons fetched for a request at the
+ * moment that request closes.
+ *
+ * @category Service
+ * @package  OCA\Pipelinq\Service
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Service;
+
+use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Pipelinq\Service\Support\BrpClosureRetention;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Sets `retentionTo` on the BRP persons of a closed request.
+ *
+ * A request reaches its persons through the lookups done for it: each
+ * `brpLookupVerzoek` names the request in `linkedRequest`, and each
+ * `brpPersoon` names its lookup in `lookupRequestId`. BrpRetentionJob then
+ * deletes the persons once that date has passed.
+ *
+ * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008
+ */
+class BrpRequestClosureRetention {
+
+	/**
+	 * Register slug of the BRP schemas.
+	 *
+	 * @var string
+	 */
+	private const REGISTER = 'pipelinq';
+
+	/**
+	 * Schema slug of a BRP lookup.
+	 *
+	 * @var string
+	 */
+	private const LOOKUP = 'brpLookupVerzoek';
+
+	/**
+	 * Schema slug of a fetched BRP person.
+	 *
+	 * @var string
+	 */
+	private const PERSON = 'brpPersoon';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param object              $objects   OpenRegister's ObjectService.
+	 * @param BrpClosureRetention $retention The retention date rule.
+	 * @param LoggerInterface     $logger    PSR logger.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		private readonly object $objects,
+		private readonly BrpClosureRetention $retention,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * Start the retention period of the persons fetched for a closed request.
+	 *
+	 * @param string $requestUuid The closed request.
+	 * @param string $closedAt    When it closed.
+	 *
+	 * @return int The number of persons whose retention date was set.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008
+	 */
+	public function apply(string $requestUuid, string $closedAt): int {
+		if ($requestUuid === '') {
+			return 0;
+		}
+
+		$retentionTo = $this->retention->retentionTo(closedAt: $closedAt);
+		$updated     = 0;
+		$lookups     = $this->rows(schema: self::LOOKUP, property: 'linkedRequest', value: $requestUuid);
+		foreach (array_keys($lookups) as $lookupUuid) {
+			foreach ($this->rows(schema: self::PERSON, property: 'lookupRequestId', value: $lookupUuid) as $personUuid => $person) {
+				$updated += (int)$this->save(uuid: $personUuid, person: $person, retentionTo: $retentionTo);
+			}
+		}
+
+		return $updated;
+	}//end apply()
+
+	/**
+	 * The rows of a schema whose property holds the value, keyed by uuid.
+	 *
+	 * @param string $schema   The schema slug.
+	 * @param string $property The property to match.
+	 * @param string $value    The value it must hold.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function rows(string $schema, string $property, string $value): array {
+		$found = $this->objects->searchObjectsBySlug(
+			target: new RegisterSchemaSlugs(register: self::REGISTER, schema: $schema),
+			filters: [$property => $value],
+			_rbac: false,
+			_multitenancy: false
+		);
+		if (is_array($found) === false) {
+			return [];
+		}
+
+		$rows = [];
+		foreach ($found as $row) {
+			$data = $this->asArray(row: $row);
+			$uuid = (string)($data['@self']['id'] ?? $data['uuid'] ?? $data['id'] ?? '');
+			if ($uuid !== '' && (string)($data[$property] ?? '') === $value) {
+				$rows[$uuid] = $data;
+			}
+		}
+
+		return $rows;
+	}//end rows()
+
+	/**
+	 * A search row as an array.
+	 *
+	 * @param mixed $row An entity or an array.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function asArray(mixed $row): array {
+		if ($row instanceof ObjectEntityInterface) {
+			$data = $row->getObject();
+			$data['@self'] = ['id' => (string)$row->getUuid()];
+			return $data;
+		}
+
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return [];
+	}//end asArray()
+
+	/**
+	 * Save a person with its new retention date.
+	 *
+	 * @param string               $uuid        The person's uuid.
+	 * @param array<string, mixed> $person      The person.
+	 * @param string               $retentionTo The new retention date.
+	 *
+	 * @return bool Whether it was saved.
+	 */
+	private function save(string $uuid, array $person, string $retentionTo): bool {
+		unset($person['@self'], $person['id'], $person['uuid']);
+		$person['retentionTo'] = $retentionTo;
+		try {
+			$this->objects->saveObject(
+				object: $person,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: self::REGISTER, schema: self::PERSON),
+					uuid: $uuid
+				)
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: 'BRP retention: could not set the retention date of a person',
+				context: ['person' => $uuid, 'error' => $e->getMessage()]
+			);
+			return false;
+		}
+
+		return true;
+	}//end save()
+}//end class
