@@ -62,12 +62,14 @@ A nightly background job MUST transition `active` contracts with an endDate to `
 **Feature tier**: MVP
 
 #### Scenario: Contract enters its renewal window
+@e2e exclude covered by tests/Unit/Service/RenewalEngineServiceTest.php::testIsInRenewalWindow and ::testProcessCreatesExpiringAndOneLead (phpunit): an active contract ending 2026-09-30 with a 60 day notice is outside the window on 2026-07-15 and inside it on 2026-08-01, and processing it on 2026-08-01 answers 'expiring' and saves the contract as expiring
 
 - GIVEN an `active` contract ending 2026-09-30 with noticePeriodDays 60 and default lead time 60
 - WHEN the nightly job runs on 2026-08-01
 - THEN the contract status MUST become `expiring`
 
 #### Scenario: Idempotent re-run
+@e2e exclude covered by tests/Unit/Service/RenewalEngineServiceTest.php::testIdempotentReRun (phpunit): an expiring contract that already has a renewalLeadRef is processed as 'noop' and no second lead is saved
 
 - GIVEN an `expiring` contract that already has a renewalLeadRef
 - WHEN the nightly job runs again
@@ -82,6 +84,7 @@ On the `active → expiring` transition the system MUST create exactly one renew
 **Feature tier**: MVP
 
 #### Scenario: Renewal lead created in the existing pipeline
+@e2e exclude covered by tests/Unit/Service/RenewalEngineServiceTest.php::testProcessCreatesExpiringAndOneLead (phpunit): processing the contract saves exactly one lead tagged 'renewal' for the contract's client with the annualized value 9000, and the contract is saved with its renewalLeadRef set
 
 - GIVEN a contract entering its renewal window
 - WHEN the engine processes it
@@ -89,6 +92,7 @@ On the `active → expiring` transition the system MUST create exactly one renew
 - AND the contract's renewalLeadRef MUST point at that lead
 
 #### Scenario: Won renewal drafts the successor
+@e2e exclude covered by tests/Unit/Service/RenewalEngineServiceTest.php::testReconcileWonDraftsSuccessor and ::testReconcileWonDoesNotDraftASecondSuccessor (phpunit): a won lead on a contract ending 2027-06-30 saves it as renewed and drafts one successor with status draft, startDate 2027-07-01 and predecessorContractRef k-1
 
 - GIVEN an `expiring` contract ending 2027-06-30 whose renewal lead is moved to won
 - WHEN the engine reconciles
@@ -109,12 +113,14 @@ On the `active → expiring` transition the system MUST create exactly one renew
 - THEN the move MUST be refused with the lifecycle's message, and nothing MUST be drafted
 
 #### Scenario: Lost renewal churns the contract
+@e2e exclude covered by tests/Unit/Service/RenewalEngineServiceTest.php::testReconcileLostChurns (phpunit): reconciling an expiring contract whose lead outcome is lost answers 'churned' and saves it with status churned
 
 - GIVEN an `expiring` contract whose renewal lead is marked lost
 - WHEN the engine reconciles
 - THEN the contract MUST become `churned`
 
 #### Scenario: Silent expiry churns the contract
+@e2e exclude covered by tests/Unit/Service/RenewalEngineServiceTest.php::testSilentExpiryChurns (phpunit): an expiring contract ending 2026-06-30 with the lead still open is processed on 2026-07-01 as 'churned-silent' and saved with status churned
 
 - GIVEN an `expiring` contract whose endDate has passed with the renewal lead still open
 - WHEN the nightly job runs
@@ -135,6 +141,7 @@ Renewal notifications MUST be declared as schema rules in the x-openregister-not
 - THEN `maria` MUST receive a Nextcloud notification produced by the OpenRegister notification engine from the declared schema rule
 
 #### Scenario: Notice deadline lands in My Work
+@e2e exclude covered by tests/Unit/Service/RenewalEngineServiceTest.php::testNoticeDeadlineMyWorkEntry (phpunit): an expiring autoRenew contract whose notice deadline is the run day is answered 'noticed' and saves one task for maria saying the contract renews automatically unless cancelled by the notice deadline
 
 - GIVEN an `expiring` autoRenew contract whose notice deadline is today
 - WHEN the nightly job runs
