@@ -61,7 +61,6 @@
   <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Repair/MigrateAvgVerzoekenToOrDsar.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Repair/UnifyClientContactIdentity.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Service/NotificationService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/PosPaymentService.php"/>
   <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Service/TimeBillingHandoffService.php"/>
   <!--
     Added 23 Dec 2026 (main green). The refactoring and performance promotions

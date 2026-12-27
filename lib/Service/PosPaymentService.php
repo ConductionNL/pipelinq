@@ -491,7 +491,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 * @throws OCSNotFoundException When the broker is not available or no credential is selected.
 	 */
 	private function requireCredentialId(string $name): string {
-		if (BrokerHttpTransport::isAvailable() === false) {
+		if (class_exists(BrokerHttpTransport::BROKER_CLASS) === false) {
 			throw new OCSNotFoundException(
 				'Payment provider ' . $name . ' cannot be used: the OpenRegister credential broker is not available.'
 			);
