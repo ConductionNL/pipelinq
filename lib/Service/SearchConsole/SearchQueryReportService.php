@@ -26,8 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\SearchConsole;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SearchQueryReportServiceInterface;
@@ -246,7 +244,7 @@ class SearchQueryReportService implements SearchQueryReportServiceInterface {
 	}//end reportRow()
 
 	/**
-	 * Resolve the window: valid explicit dates win, else the last 28 days.
+	 * Resolve the window: valid explicit dates win, else the default span ending today.
 	 *
 	 * @param string|null $from Requested start.
 	 * @param string|null $to Requested end.
@@ -254,34 +252,8 @@ class SearchQueryReportService implements SearchQueryReportServiceInterface {
 	 * @return array{0: string, 1: string} from, to.
 	 */
 	private function window(?string $from, ?string $to): array {
-		$today = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone(new DateTimeZone('UTC'));
-		$end = ($this->parseDay(value: $to) ?? $today);
-		$start = ($this->parseDay(value: $from) ?? $end->modify('-' . self::DEFAULT_WINDOW_DAYS . ' days'));
-		if ($start > $end) {
-			$start = $end;
-		}
-
-		return [$start->format('Y-m-d'), $end->format('Y-m-d')];
+		return (new SearchReportWindow())->between(from: $from, to: $to, now: $this->time->getTime(), defaultDays: self::DEFAULT_WINDOW_DAYS);
 	}//end window()
-
-	/**
-	 * Parse a `YYYY-MM-DD` string, or null.
-	 *
-	 * @param string|null $value The string.
-	 *
-	 * @return DateTimeImmutable|null UTC midnight or null.
-	 */
-	private function parseDay(?string $value): ?DateTimeImmutable {
-		if ($value === null || preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', trim($value), $matches) !== 1) {
-			return null;
-		}
-
-		if (checkdate((int)$matches[2], (int)$matches[3], (int)$matches[1]) === false) {
-			return null;
-		}
-
-		return new DateTimeImmutable((trim($value) . 'T00:00:00'), new DateTimeZone('UTC'));
-	}//end parseDay()
 
 	/**
 	 * Read the rows in the window from OpenRegister, paged.
@@ -303,7 +275,7 @@ class SearchQueryReportService implements SearchQueryReportServiceInterface {
 		$register = $this->register();
 		$schemaKey = (SearchConsoleImportService::SCHEMA . '_schema');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, SearchConsoleImportService::SCHEMA);
-		$dayAfter = (new DateTimeImmutable($to, new DateTimeZone('UTC')))->modify('+1 day')->format('Y-m-d');
+		$dayAfter = (new SearchReportWindow())->dayAfter(day: $to);
 		$filters = ['register' => $register, 'schema' => $schema, 'date' => ['gte' => $from, 'lt' => $dayAfter]];
 		if ($property !== null && trim($property) !== '') {
 			$filters['property'] = trim($property);
