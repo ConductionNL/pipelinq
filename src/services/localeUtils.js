@@ -15,13 +15,17 @@ import { reportingCurrency } from './reportingCurrency.js'
  */
 export function getUserLocale() {
 	if (typeof OC !== 'undefined' && OC.getLocale) {
-		const locale = OC.getLocale()
-		// OC.getLocale() returns e.g. 'nl' or 'en'; convert to BCP 47
-		if (locale && locale.length === 2) {
-			return locale
-		}
-		if (locale) {
-			return locale.replace('_', '-')
+		try {
+			const locale = OC.getLocale()
+			// OC.getLocale() returns e.g. 'nl' or 'en'; convert to BCP 47
+			if (locale && locale.length === 2) {
+				return locale
+			}
+			if (locale) {
+				return locale.replace('_', '-')
+			}
+		} catch {
+			// Nextcloud could not tell the locale: use the default below.
 		}
 	}
 	return 'nl-NL'
