@@ -239,21 +239,35 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 		}
 
 		// Notice-deadline My Work entry (idempotent).
-		if ((bool)($contract['noticeReminderSent'] ?? false) === false) {
-			$deadline = $this->dateMinusDays(
-				isoDate: $endDate,
-				days: (int)($contract['noticePeriodDays'] ?? 0)
-			);
-			if ($deadline !== '' && $today >= $deadline) {
-				$this->createNoticeMyWorkEntry(contract: $contract);
-				$contract['noticeReminderSent'] = true;
-				$this->store()->save($contract, $uuid);
-				return 'noticed';
-			}
+		if ($this->noticeDue(contract: $contract, today: $today) === true) {
+			$this->createNoticeMyWorkEntry(contract: $contract);
+			$contract['noticeReminderSent'] = true;
+			$this->store()->save($contract, $uuid);
+			return 'noticed';
 		}
 
 		return 'noop';
 	}//end processExpiringContract()
+
+	/**
+	 * Whether the contract's notice deadline has come and no reminder was sent for it yet.
+	 *
+	 * @param array<string,mixed> $contract The contract object.
+	 * @param string              $today    ISO date (Y-m-d) of evaluation.
+	 *
+	 * @return bool
+	 */
+	private function noticeDue(array $contract, string $today): bool {
+		if ((bool)($contract['noticeReminderSent'] ?? false) === true) {
+			return false;
+		}
+
+		$deadline = $this->dateMinusDays(
+			isoDate: (string)($contract['endDate'] ?? ''),
+			days: (int)($contract['noticePeriodDays'] ?? 0)
+		);
+		return $deadline !== '' && $today >= $deadline;
+	}//end noticeDue()
 
 	/**
 	 * Reconcile a contract against the outcome of its renewal lead.
