@@ -544,6 +544,7 @@ The system MUST support quick actions on lead cards (in kanban and list views) t
 The system MUST detect leads with no activity for a configurable number of days and highlight them to prevent forgotten opportunities.
 
 #### Scenario 48: Identify stale leads
+@e2e exclude covered in part by tests/vitest/pipelineAging.spec.js 'reads a positive configured value', 'falls back to 14 for missing, zero, negative or unparseable values' and 'compares the age to the threshold inclusively' (vitest): the threshold comes from `lead_stale_threshold_days` and a lead whose last change is that many days old or more is stale, and only leads age. Not asserted: the "41 days since last activity" text on the list and the kanban card, and the Verouderd view of the list
 
 - GIVEN a lead "Forgotten deal" with last activity on 2026-01-15 and the current date is 2026-02-25 (41 days gap)
 - AND the stale threshold is configured to 30 days
@@ -553,6 +554,7 @@ The system MUST detect leads with no activity for a configurable number of days 
 - AND a view "Verouderd" SHOULD be available in the lead list
 
 #### Scenario 49: Lead becomes active again
+@e2e exclude covered in part by tests/vitest/pipelineAging.spec.js 'compares the age to the threshold inclusively' (vitest): the age is read from the last change stamp, so a fresher stamp is not stale. Not asserted: that adding a note counts as activity, or that the indicator disappears on the page
 
 - GIVEN a stale lead "Forgotten deal"
 - WHEN a user adds a note, changes the stage, or updates any field
@@ -566,6 +568,7 @@ The system MUST detect leads with no activity for a configurable number of days 
 The system MUST display how long a lead has been in its current stage to help identify bottlenecks.
 
 #### Scenario 50: Display days in current stage
+@e2e exclude covered by tests/vitest/pipelineAging.spec.js 'counts from the moment the lead entered its stage', 'prefers the stage stamp over the last modification' and 'falls back to the last modification, then to the object update stamp' (vitest): the days in stage are counted from `stageEnteredAt`, five days for a stamp five days back, and a missing, unreadable or future stamp gives 0. Not asserted: the "5d in stage" wording on the card and the detail view
 
 - GIVEN a lead that entered the "Qualified" stage on 2026-02-20 and the current date is 2026-02-25
 - WHEN the lead is displayed in the kanban card or detail view
@@ -573,6 +576,7 @@ The system MUST display how long a lead has been in its current stage to help id
 - AND the aging value MUST be calculated from the last stage-change date
 
 #### Scenario 51: Aging resets on stage change
+@e2e exclude covered in part by tests/vitest/stageMoveEntryStamp.spec.js 'stamps a lead that changes stage' and 'leaves the stamp of a lead that stays in its stage' (vitest): a stage change writes a new `stageEnteredAt`, which makes the day count start again at 0, and a lead that stays keeps its stamp. Not asserted: that the previous stage duration is kept in the activity timeline
 
 - GIVEN a lead showing "12d in stage" for the "Voorstel" (Proposal) stage
 - WHEN the lead is moved to the "Negotiation" stage
