@@ -184,7 +184,6 @@ The system MUST provide a full list view with search, sort, filter, and paginati
 The system MUST provide a detail view with proper layout including core info, client link, pipeline position, assignment, and activity timeline. The current basic form MUST be replaced with a structured detail layout.
 
 #### Scenario: View request core information
-@e2e exclude no test asserts this yet: no test mounts the ticket detail page and checks the title, description, status and priority badges, channel, category, date and assignee
 - **WHEN** user navigates to a request detail view
 - **THEN** the system MUST display: title, description, status (badge), priority (badge), channel, category, requestedAt, and assignee
 
@@ -202,7 +201,6 @@ The system MUST provide a detail view with proper layout including core info, cl
 - **THEN** the system MUST provide a "Move to next stage" action
 
 #### Scenario: Navigate from detail to related entities
-@e2e exclude no test asserts this yet: no test follows the client link from a ticket to the client detail and back
 - **WHEN** user clicks the client name on the request detail view
 - **THEN** the system MUST navigate to the client detail view
 - **THEN** there MUST be a way to navigate back to the request detail
@@ -214,17 +212,14 @@ The system MUST provide a detail view with proper layout including core info, cl
 The system MUST allow assigning a request to a Nextcloud user via a user picker dropdown.
 
 #### Scenario: Assign a request to a user
-@e2e exclude covered in part by tests/vitest/ticketAssign.spec.js 'runs the declared action through OpenRegister, then opens the ticket' and tests/vitest/ticketsBulkAssign.spec.js 'opens the library assign dialog as an OpenRegister assign job on the ticket assignee' (vitest): the ticket page and the Queue offer Assign to me, and the bulk assign sets the ticket's `assignee` field to a user. The field is `assignee`, not `assignedTo`. Not asserted: picking a user from a user picker on one request
 - **WHEN** user assigns a request to "Jan de Vries" via the user picker
 - **THEN** the `assignedTo` field MUST be set to Jan's Nextcloud user UID
 
 #### Scenario: Reassign a request
-@e2e exclude covered in part by tests/vitest/ticketsBulkAssign.spec.js 'opens the library assign dialog as an OpenRegister assign job on the ticket assignee' (vitest): assigning overwrites the ticket's `assignee` field (named `assignee`, not `assignedTo`). Not asserted: a request that already has an assignee changing hands
 - **WHEN** user reassigns a request from "Jan de Vries" to "Maria van Dijk"
 - **THEN** the `assignedTo` field MUST be updated to Maria's UID
 
 #### Scenario: Unassign a request
-@e2e exclude no test asserts this yet: no test clears the `assignee` of a ticket
 - **WHEN** user removes the assignment
 - **THEN** the `assignedTo` field MUST be cleared (null)
 
@@ -240,7 +235,6 @@ The system MUST support four priority levels with visual indicators in all views
 - **THEN** the priority MUST be visually distinguished with a color-coded badge
 
 #### Scenario: Change priority
-@e2e exclude no test asserts this yet: no test changes the priority of an existing ticket
 - **WHEN** user changes a request's priority from `normal` to `high`
 - **THEN** the system MUST update the priority
 
