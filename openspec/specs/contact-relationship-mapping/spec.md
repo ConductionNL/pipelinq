@@ -195,6 +195,7 @@ The system MUST support CRM-specific contact roles that indicate a contact's fun
 The contact and client detail views MUST display and manage relationships.
 
 #### Scenario: View relationships on contact detail
+@e2e exclude covered by contactRelationshipsMounted.spec.js::groups relationships, marks ended ones and navigates to the related entity (vitest): the card groups rows under Familie and Professioneel, marks an ended relationship as Ended, and a click opens the related contact or client; the 'Relaties' heading text is not asserted.
 - GIVEN contact "Jan Bakker" with relationships: partner (Maria), werkgever (Gemeente Utrecht), collega (Pieter)
 - WHEN the user views Jan's detail page
 - THEN a "Relaties" section MUST display all relationships grouped by category (Familie, Professioneel, Organisatie)
@@ -221,6 +222,7 @@ The contact and client detail views MUST display and manage relationships.
 - AND Maria's detail view MUST no longer show the relationship to Jan
 
 #### Scenario: Edit relationship
+@e2e exclude covered by contactRelationshipsMounted.spec.js::edits a relationship with its inverse and closes through the header and cancel (vitest): Edit opens the dialog filled with the type, notes, dates and strength and holds the inverse's id; saving the change to both rows is not asserted here.
 - GIVEN an existing relationship from Jan to Gemeente Utrecht of type "werknemer"
 - WHEN the user clicks edit on the relationship
 - THEN the user MUST be able to:
