@@ -579,18 +579,13 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 		$totalCost = 0.0;
 		$sales = [];
 		foreach ($debits as $entry) {
-			$source = ($entry['sourceDocument'] ?? []);
-			if (is_array($source) === false || isset($source['optionId']) === false) {
+			$redeemed = $this->redeemedOption(entry: $entry);
+			if ($redeemed === null) {
 				continue;
 			}
 
-			$option = $this->getOption(optionId: (string)$source['optionId']);
-			if ($option === null) {
-				continue;
-			}
-
-			$totalCost += (float)($option['costBasisEur'] ?? 0);
-			$sales += $this->associatedSale(redemptionId: (string)($source['redemptionId'] ?? ''));
+			$totalCost += (float)($redeemed['option']['costBasisEur'] ?? 0);
+			$sales += $this->associatedSale(redemptionId: $redeemed['redemptionId']);
 		}
 
 		$salesTotal = (float)array_sum($sales);
@@ -600,6 +595,27 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 
 		return round(($totalCost / $salesTotal) * 100, 2);
 	}//end estimateProgrammeCostPercent()
+
+	/**
+	 * The redemption option a debit entry paid for, with the redemption it came from.
+	 *
+	 * @param array<string, mixed> $entry The debit ledger entry.
+	 *
+	 * @return array{option: array<string, mixed>, redemptionId: string}|null Null when the entry names no option that exists.
+	 */
+	private function redeemedOption(array $entry): ?array {
+		$source = ($entry['sourceDocument'] ?? []);
+		if (is_array($source) === false || isset($source['optionId']) === false) {
+			return null;
+		}
+
+		$option = $this->getOption(optionId: (string)$source['optionId']);
+		if ($option === null) {
+			return null;
+		}
+
+		return ['option' => $option, 'redemptionId' => (string)($source['redemptionId'] ?? '')];
+	}//end redeemedOption()
 
 	/**
 	 * The POS sale a redemption was used in, as [posTransactionId => total], or [] when it has none.
