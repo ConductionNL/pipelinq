@@ -25,14 +25,14 @@ final class ReceiptLayoutWidthTest extends TestCase {
 	 * @return ReceiptService
 	 */
 	private function service(): ReceiptService {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => $text);
 
-		return new ReceiptService($appConfig, $l10n);
+		return new ReceiptService(appConfig: $appConfig, l10n: $l10n);
 	}//end service()
 
 	/**
@@ -62,8 +62,10 @@ final class ReceiptLayoutWidthTest extends TestCase {
 		$wide = $this->service()->renderText(transaction: $this->transaction(), template: ['layoutWidth' => 42]);
 		$narrow = $this->service()->renderText(transaction: $this->transaction(), template: ['layoutWidth' => 32]);
 
-		$rowOf = static fn (string $text): string => current(array_filter(explode("\n", $text), static fn (string $line): bool => str_starts_with($line, 'Koffie')));
-		$this->assertSame(42, mb_strlen($rowOf($wide)));
-		$this->assertSame(32, mb_strlen($rowOf($narrow)));
+		$rowOf = static fn (string $text): string => current(
+			array_filter(explode("\n", $text), static fn (string $line): bool => str_starts_with($line, 'Koffie'))
+		);
+		$this->assertSame(expected: 42, actual: mb_strlen($rowOf($wide)));
+		$this->assertSame(expected: 32, actual: mb_strlen($rowOf($narrow)));
 	}//end testANarrowerTemplateGivesANarrowerRow()
 }//end class
