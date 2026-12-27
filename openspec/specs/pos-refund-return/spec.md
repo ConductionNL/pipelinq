@@ -485,6 +485,8 @@ The system MUST handle error conditions gracefully.
 - AND the refund status MUST remain "completed" (event emission is async)
 - AND the failure MUST be logged for manual investigation
 
+@e2e exclude partly covered by PosRefundServiceTest::testAFailingEventDeliveryLeavesTheRefundCompletedAndIsLogged (phpunit): when every dispatch throws, confirming a refund still returns it completed and stored completed with no cloud event id, nothing is thrown, and one warning is logged for the reversal event and one for the stock movement. Not covered: the retry after 5 minutes, which OpenRegister's WebhookService owns and which needs a running stack with a failing consumer.
+
 ---
 
 ### Requirement: REQ-REF-015: Refund Statistics and Reporting [V1]
