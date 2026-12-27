@@ -31,6 +31,8 @@ use RuntimeException;
  * The store against a scripted object service.
  *
  * @covers \OCA\Pipelinq\Service\ContractSystemStore
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class ContractSystemStoreTest extends TestCase {
 

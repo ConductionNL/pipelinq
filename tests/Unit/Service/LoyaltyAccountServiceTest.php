@@ -43,6 +43,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/specs/loyalty-program/spec.md
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class LoyaltyAccountServiceTest extends TestCase {
 	/** @var IAppConfig&MockObject */

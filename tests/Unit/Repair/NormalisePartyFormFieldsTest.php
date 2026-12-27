@@ -39,6 +39,8 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * Tests for NormalisePartyFormFields.
  *
  * @covers \OCA\Pipelinq\Repair\NormalisePartyFormFields
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class NormalisePartyFormFieldsTest extends TestCase {
 	/**

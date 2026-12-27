@@ -34,6 +34,8 @@ use RecursiveIteratorIterator;
  * Reads files only; executes no app code.
  *
  * @coversNothing
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class AppInfoPropertiesTest extends TestCase {
 

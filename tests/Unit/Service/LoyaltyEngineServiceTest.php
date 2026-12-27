@@ -40,6 +40,8 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\LoyaltyEngineService
  * @uses   \OCA\Pipelinq\Service\Loyalty\LoyaltyPurchase
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class LoyaltyEngineServiceTest extends TestCase {
 

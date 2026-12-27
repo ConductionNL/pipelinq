@@ -39,6 +39,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-click-to-dial-outbound-req-cti-003
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class DialLineReaderTest extends TestCase {
 	/**

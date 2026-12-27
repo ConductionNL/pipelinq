@@ -34,6 +34,8 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\LeadPipelineDefault
  * @uses   \OCA\Pipelinq\Service\LeadStagePlacer
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class LeadPipelineDefaultTest extends TestCase {
 

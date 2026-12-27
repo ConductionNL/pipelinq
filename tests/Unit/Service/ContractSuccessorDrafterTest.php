@@ -32,6 +32,8 @@ use RuntimeException;
  * A renewed contract gets one successor draft.
  *
  * @covers \OCA\Pipelinq\Service\ContractSuccessorDrafter
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class ContractSuccessorDrafterTest extends TestCase {
 

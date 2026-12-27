@@ -42,6 +42,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  * @uses   \OCA\Pipelinq\Listener\PipelineStageEntry
  * @uses   \OCA\Pipelinq\Listener\StagedItemWrite
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class StageLimitGuardEdgesTest extends TestCase {
 	/**
