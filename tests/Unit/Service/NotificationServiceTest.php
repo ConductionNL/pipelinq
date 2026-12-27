@@ -468,4 +468,47 @@ class NotificationServiceTest extends TestCase {
 			author: 'admin'
 		);
 	}//end testNotifyDealWonNotifiesTheAssigneeWithTitleAndValue()
+
+	/**
+	 * A task planned for someone else notifies them with the task, its deadline and its client.
+	 *
+	 * @return void
+	 */
+	public function testNotifyTaskAssignedSendsTheTaskToTheAssignee(): void {
+		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification->method('setApp')->willReturnSelf();
+		$notification->method('setDateTime')->willReturnSelf();
+		$notification->expects($this->once())->method('setUser')->with('anna')->willReturnSelf();
+		$notification->expects($this->once())->method('setObject')->with('task', 't-9')->willReturnSelf();
+		$notification->expects($this->once())->method('setSubject')->with(
+			'task_assigned',
+			['title' => 'Bel terug', 'entityType' => 'task', 'author' => 'admin', 'deadline' => '2026-12-31', 'client' => 'Acme']
+		)->willReturnSelf();
+		$this->config->method('getUserValue')->willReturn('true');
+		$this->notificationManager->method('createNotification')->willReturn($notification);
+		$this->notificationManager->expects($this->once())->method('notify')->with($notification);
+
+		$this->service->notifyTaskAssigned(
+			task: ['title' => 'Bel terug', 'deadline' => '2026-12-31', 'client' => 'Acme'],
+			assigneeUserId: 'anna',
+			objectId: 't-9',
+			author: 'admin'
+		);
+	}//end testNotifyTaskAssignedSendsTheTaskToTheAssignee()
+
+	/**
+	 * Planning a task for yourself notifies nobody.
+	 *
+	 * @return void
+	 */
+	public function testNotifyTaskAssignedSkipsTheAuthorThemselves(): void {
+		$this->notificationManager->expects($this->never())->method('createNotification');
+
+		$this->service->notifyTaskAssigned(
+			task: ['title' => 'Bel terug', 'deadline' => '', 'client' => ''],
+			assigneeUserId: 'admin',
+			objectId: 't-9',
+			author: 'admin'
+		);
+	}//end testNotifyTaskAssignedSkipsTheAuthorThemselves()
 }//end class
