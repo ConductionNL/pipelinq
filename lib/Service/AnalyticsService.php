@@ -565,7 +565,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 				continue;
 			}
 
-			$buckets[$key] = ($buckets[$key] ?? 0) + self::leadAmount(lead: $lead, metric: $series['metric']);
+			$buckets[$key] = (($buckets[$key] ?? 0.0) + self::leadAmount(lead: $lead, metric: $series['metric']));
 		}
 
 		return $buckets;
@@ -577,11 +577,11 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 * @param array<string, mixed> $lead   The lead row.
 	 * @param string               $metric `leads` counts, any other metric sums the lead value.
 	 *
-	 * @return int|float The amount.
+	 * @return float The amount; bucketSeries turns a lead count back into a whole number.
 	 */
-	private static function leadAmount(array $lead, string $metric): int|float {
+	private static function leadAmount(array $lead, string $metric): float {
 		if ($metric === 'leads') {
-			return 1;
+			return 1.0;
 		}
 
 		return (float)($lead['value'] ?? 0);
