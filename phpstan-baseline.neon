@@ -289,6 +289,16 @@ parameters:
 		# + 1 from the skip-demo-data action (the optional demo-data step has to be
 		# satisfiable without seeding, or it covers the app with the setup wizard).
 		-
+			message: "#^Parameter \\#1 \\$data of class OCP\\\\AppFramework\\\\Http\\\\DataResponse constructor expects T of OCP\\\\AppFramework\\\\Http\\\\DataResponseType, array<string, .*> given\\.$#"
+			count: 10
+			path: lib/Controller/SetupController.php
+
+		# EmailMatchService: a defensive is_array() on the row returned by
+		# IResult::fetch(). PHPStan calls it redundant only because the narrow
+		# type comes from a PHPDoc ("Because the type is coming from a PHPDoc"),
+		# not from a real signature, so the guard is doing genuine runtime work.
+		# Kept as-is; see https://github.com/ConductionNL/pipelinq/issues/811.
+		-
 			message: "#^Strict comparison using \\=\\=\\= between true and false will always evaluate to false\\.$#"
 			count: 1
 			path: lib/Service/EmailMatchService.php
