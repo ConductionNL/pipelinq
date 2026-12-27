@@ -97,7 +97,8 @@ class SegmentBlastUnsubscribeTest extends TestCase {
 			$logger,
 			$this->createMock(SegmentSignalService::class),
 			new IntegriqMarketingConsent(FakeIntegriq::client($appConfig, $integriq), new ContactAddressLookup($container, $appConfig, $logger))
-		);
+		,
+			new RegisterResolverService($appConfig));
 
 		$sent = [];
 		$mailer = $this->createMock(IMailer::class);
@@ -117,6 +118,7 @@ class SegmentBlastUnsubscribeTest extends TestCase {
 			$logger,
 			new PhysicalAddressRenderer(),
 			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($appConfig)),
+			new RegisterResolverService($appConfig),
 		);
 		$blast = new BlastService($container, $appConfig, $segments, $mailTransport, $logger, new RegisterResolverService(appConfig: $appConfig));
 

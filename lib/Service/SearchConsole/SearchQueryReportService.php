@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Service\SearchConsole;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SearchQueryReportServiceInterface;
 use OCA\Pipelinq\Service\ObjectPageReader;
 use OCA\Pipelinq\Util\SerialisedToArray;
@@ -74,6 +75,7 @@ class SearchQueryReportService implements SearchQueryReportServiceInterface {
 	 * @param IAppConfig $appConfig Pipelinq app config.
 	 * @param ITimeFactory $time Time factory for the default window.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-queries-page-lists-top-queries
 	 */
@@ -82,8 +84,23 @@ class SearchQueryReportService implements SearchQueryReportServiceInterface {
 		private IAppConfig $appConfig,
 		private ITimeFactory $time,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
+
+	/**
+	 * The configured register, or the default register when none is set.
+	 *
+	 * @return string
+	 */
+	private function register(): string {
+		$register = $this->registerResolver->resolve();
+		if ($register === '') {
+			return 'pipelinq';
+		}
+
+		return $register;
+	}//end register()
 
 	/**
 	 * The top queries by clicks over a window.
@@ -282,7 +299,7 @@ class SearchQueryReportService implements SearchQueryReportServiceInterface {
 			return [];
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'pipelinq');
+		$register = $this->register();
 		$schemaKey = (SearchConsoleImportService::SCHEMA . '_schema');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, SearchConsoleImportService::SCHEMA);
 		$dayAfter = (new DateTimeImmutable($to, new DateTimeZone('UTC')))->modify('+1 day')->format('Y-m-d');

@@ -581,7 +581,8 @@ class ConnectorRegisterResolutionTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			addressRenderer: new \OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer(),
 			recipientNames: $this->createMock(\OCA\Pipelinq\Service\Marketing\RecipientNameReader::class)
-		);
+		,
+			registerResolver: new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)));
 
 		return $service->resolveRateLimit(
 			transport: ['kind' => 'provider', 'connectorSourceId' => 'oc-1'],

@@ -202,6 +202,7 @@ class PayCovWebhooks {
  * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
  * @uses \OCA\Pipelinq\Util\SerialisedPayload
  * @uses \OCA\Pipelinq\Service\Payment\PosTransactionStore
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PosPaymentServiceCoverageTest extends TestCase {
 

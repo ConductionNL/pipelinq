@@ -332,6 +332,7 @@ class BlastControllerTest extends TestCase {
 				logger: $logger,
 				addressRenderer: new PhysicalAddressRenderer(),
 				recipientNames: new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($appConfig)),
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
 			logger: $logger,
 			container: $container,
@@ -341,7 +342,7 @@ class BlastControllerTest extends TestCase {
 			appConfig: $appConfig,
 			logger: $logger,
 			container: $container,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1788516000);
 

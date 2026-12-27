@@ -512,6 +512,14 @@ the opened request, stamp kind, channel and direction server-side and stamp
 - **THEN** the opening message carries `senderName` "Fatima el Idrissi" and `senderOrganisation` "Gemeente Zuiddrecht"
 - **AND** the answer carries `senderName` "Jules" (the handler's first name, never a user id); a `portalSender` the handler chose wins over it
 
+#### Scenario: A post names the files it came with
+@e2e exclude covered by RequestConversationTest::testAPostNamesTheFilesItCameWith (phpunit): the opening post of req-1 names schermafbeelding-indexeren.png and log.zip, a reply names indexer.log, and a reply that lists a file of the request names nothing.
+
+- **GIVEN** request T-2026-0871 of `org-1` opened with the file "schermafbeelding-indexeren.png" and a reply that came with "indexer.log"
+- **WHEN** a contact of `org-1` opens that request
+- **THEN** the opening message carries `files` ["schermafbeelding-indexeren.png"] and the reply carries `files` ["indexer.log"]
+- **AND** a post names only files stored on its own ticket, and never a file id or path
+
 ### Requirement: An organisation reads how far the agreed term of its request has run
 
 A ticket SHALL keep `agreement`, a summary of the SLA target that answers the
@@ -802,6 +810,34 @@ The `clientContracts` collection SHALL declare a `documents` provider `contractD
 - **THEN** `clientContracts` declares the `contractDocuments` provider
 - **AND** the `contracts` page lists the papers of every contract in one card, headed by folder
 
+### Requirement: A ticket records when the organisation first answered it
+
+A ticket SHALL keep `firstResponseAt`, the creation moment of the first
+outbound portal interaction whose `parentTicket` is the ticket. It SHALL be
+written once and SHALL NOT change on later replies. An inbound interaction (the
+customer's own message) SHALL NOT set it. It SHALL hold no actor and no message.
+
+#### Scenario: The organisation answers a ticket for the first time
+@e2e exclude covered by TicketFirstResponseListenerTest::testAnOutboundPortalReplyQueuesItsTicketWithTheReplyMoment and TicketFirstResponseListenerTest::testTheDeferredWorkWritesTheMomentOnATicketWithoutOne (phpunit): an outbound portal reply on t-1 created 2026-12-02T11:30 queues t-1 with that moment, and the deferred work writes firstResponseAt 2026-12-02T11:30:00+00:00 on the ticket, keeping its other fields
+
+- **GIVEN** request ticket `t-1` without `firstResponseAt`, opened on 2 December 09:00
+- **WHEN** a handler's portal reply with `parentTicket` `t-1` is created on 2 December 11:30
+- **THEN** `t-1`'s `firstResponseAt` is 2 December 11:30
+
+#### Scenario: A second reply does not move the moment
+@e2e exclude covered by TicketFirstResponseListenerTest::testALaterReplyNeverMovesTheMoment (phpunit): with firstResponseAt 2026-12-02T11:30 stored, a reply of 3 December saves nothing
+
+- **GIVEN** request ticket `t-1` with `firstResponseAt` 2 December 11:30
+- **WHEN** another outbound reply on `t-1` is created on 3 December
+- **THEN** `t-1`'s `firstResponseAt` stays 2 December 11:30
+
+#### Scenario: The customer's own message is no answer
+@e2e exclude covered by TicketFirstResponseListenerTest::testTheCustomersOwnMessageIsNoAnswer (phpunit): an inbound portal interaction on t-1 queues no first-response work
+
+- **GIVEN** request ticket `t-1` without `firstResponseAt`
+- **WHEN** an inbound portal interaction with `parentTicket` `t-1` is created
+- **THEN** `t-1` keeps no `firstResponseAt`
+
 ### Requirement: The first answer meets the SLA first-response target
 
 When a ticket holds `firstResponseAt`, every SLA re-evaluation of the ticket SHALL mark its `firstResponse` target met at that moment (`status` met, `withAt` the moment), unless the target was already breached at that moment. The target SHALL be judged at the answer's own moment, in the target's calendar, so an answer in time counts as met however late the evaluation runs, and a late answer stays breached. No other target SHALL be marked by the answer. A ticket without a readable `firstResponseAt` SHALL leave the target open.
@@ -842,3 +878,90 @@ A request's conversation SHALL name the sender of the handler's answers by the f
 - **GIVEN** a request with `handlerName` "Jules" whose latest assignment is "Noor de Vries"
 - **WHEN** the organisation reads the conversation
 - **THEN** the handler's answer is sent by "Jules"
+
+### Requirement: A client request names its type and the fields of that type
+
+The client `createRequest` action SHALL let a client name the request type: `bug`, `storing`, `vraag` or `aanvraag` (App of omgeving aanvragen). It SHALL offer, besides the environment, the fields of those types: the affected app for a bug or an outage, the topic for a question and the app to install for an application. Every choice list of those fields SHALL end with Anders and N.v.t. The ticket SHALL store them as `requestType`, `affectedApp`, `topic` and `appToInstall`.
+
+#### Scenario: The request form offers the four types
+@e2e exclude covered by PortalRequestTypesTest::testTheRequestActionOffersTheFourTypes (phpunit): the client createRequest action whitelists requestType and offers bug, storing, vraag and aanvraag
+
+- **GIVEN** a client signed in to the customer portal
+- **WHEN** the portal reads pipelinq's client manifest
+- **THEN** the `createRequest` action whitelists `requestType` with the options Bug, Storing, Vraag and App of omgeving aanvragen
+
+#### Scenario: Every per-type choice list ends with Anders and N.v.t.
+@e2e exclude covered by PortalRequestTypesTest::testEveryChoiceListEndsWithAndersAndNvt (phpunit): affectedApp, topic and appToInstall end with anders and nvt
+
+- **GIVEN** the client `createRequest` action
+- **WHEN** the portal reads the options of `affectedApp`, `topic` and `appToInstall`
+- **THEN** each list ends with Anders and N.v.t.
+
+#### Scenario: A type's own fields show only for that type
+@e2e exclude covered by PortalRequestTypesTest::testATypeFieldShowsOnlyForItsTypes (phpunit): affectedApp, topic and appToInstall carry a visibleWhen on requestType; environment and requestType carry none
+
+- **GIVEN** the client `createRequest` action
+- **WHEN** the portal reads the field configs of `affectedApp`, `topic` and `appToInstall`
+- **THEN** each declares `visibleWhen` `{field: requestType, op: in, value: [...]}` with the types that ask for it (`affectedApp`: bug and storing; `topic`: vraag; `appToInstall`: aanvraag)
+- **AND** `environment`, which every type asks for, has no condition and always shows
+
+#### Scenario: The type is a card group and the per-type lists are pills
+@e2e exclude covered by PortalRequestTypesTest::testTheTypeIsACardGroupAndTheListsArePills (phpunit): requestType declares widget choices; environment, affectedApp, topic and appToInstall declare widget pills
+
+- **GIVEN** the client `createRequest` action
+- **WHEN** the portal reads the field configs of the request type fields
+- **THEN** `requestType` declares `widget: choices` (a radio card group)
+- **AND** `environment`, `affectedApp`, `topic` and `appToInstall` declare `widget: pills` (choice pills), which a portal without that widget drops for its default select
+
+#### Scenario: A bug or outage asks when and how many; an application asks the wanted start
+@e2e exclude covered by PortalRequestTypesTest::testABugAsksWhenAndHowManyAndAnApplicationItsStart (phpunit): noticedAt and impactScope show for bug and storing, desiredStart for aanvraag; the impact list ends with nvt
+
+- **GIVEN** the client `createRequest` action (board conduction/PtTicketNew)
+- **WHEN** the portal reads the field configs of `noticedAt`, `impactScope` and `desiredStart`
+- **THEN** `noticedAt` ("Wanneer zag je het?", input datetime) and `impactScope` ("Hoeveel mensen last?", pills: Alleen ik, Een paar collega's, Iedereen, N.v.t.) show only for bug and storing
+- **AND** `desiredStart` ("Gewenste start", input date) shows only for aanvraag
+- **AND** the ticket stores them as `noticedAt`, `impactScope` and `desiredStart`
+
+#### Scenario: The request runs in three steps with attachments as files
+@e2e exclude covered by PortalRequestStepsTest::testTheRequestRunsInThreeSteps, testEveryFieldSitsInOneStep and testTheAttachmentsAreAFileField (phpunit): steps Soort en details / Bijlagen / Verstuur (review); attachmentIds is a multiple file field
+
+- **GIVEN** the client `createRequest` action (board conduction/PtTicketNew)
+- **WHEN** the portal reads its `steps`
+- **THEN** the form runs "Soort en details" (the type, its fields, subject and description), "Bijlagen" (the ticket's `attachmentIds` as a multiple file field of at most 20 MB per file) and a review step "Verstuur"
+- **AND** every whitelisted field sits in exactly one step
+- **AND** the portal uploads attachments after the ticket is made and never writes `attachmentIds` from the request body
+
+### Requirement: The environment and app of a request come from the client's own environments
+The client `createRequest` action SHALL declare `optionsFrom` on stackiq `clientEnvironments` for `environment`
+(value `id`, label `host`) and for `affectedApp` (the `apps` list of the environment chosen in `environment`,
+value and label `name`), with Anders and N.v.t. after the apps. `environment` SHALL offer no escape values,
+because it references a stackiq object. The static app list SHALL stay declared as the fallback.
+
+#### Scenario: The environment is one of the client's own
+- GIVEN the client `createRequest` action
+- THEN `environment` declares `optionsFrom` with app `stackiq`, collection `clientEnvironments`, value `id` and label `host`
+- AND it declares no extra options
+
+#### Scenario: The app follows the chosen environment
+- GIVEN the client `createRequest` action
+- THEN `affectedApp` declares `optionsFrom` with list `apps`, dependsOn `environment`, value and label `name`
+- AND its extra options are Anders and N.v.t., in that order
+
+### Requirement: A contract carries its terms and signers
+
+`salesContract` SHALL declare `responseTimeHours`, `availability` (0 to 100), `paymentTermDays`, `pageCount`, a `signers` list of `{name, state (waiting|signed), signedAt}`, and `preparedBy`, `preparedByName` and `preparedAt`. The portal's `clientContracts` collection SHALL project all of them except `preparedBy`. The contract's Terms widget SHALL show them.
+
+#### Scenario: The contract holds its terms
+- **GIVEN** a `salesContract` in pipelinq
+- **WHEN** it is read through the portal
+- **THEN** it has a response time, an availability, a payment term in days and a page count, next to its dates and price
+
+#### Scenario: The contract names who signs
+- **GIVEN** a contract that waits for signatures
+- **WHEN** it is read through the portal
+- **THEN** it lists each signer with a name and a state (signed with date, or waiting)
+
+#### Scenario: Who prepared it
+- **GIVEN** a contract made ready by an employee
+- **WHEN** it is read through the portal
+- **THEN** it shows that employee's display name and the date it was made ready, and not their user id

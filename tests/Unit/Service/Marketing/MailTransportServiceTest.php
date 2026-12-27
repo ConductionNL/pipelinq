@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\IAppConfig;
 use OCP\Mail\IMailer;
@@ -142,6 +143,7 @@ class MailTransportServiceTest extends TestCase {
 			$this->logger,
 			new PhysicalAddressRenderer(),
 			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($this->appConfig)),
+			new RegisterResolverService($this->appConfig),
 		);
 	}//end setUp()
 
@@ -439,6 +441,7 @@ class MailTransportServiceTest extends TestCase {
 			$this->logger,
 			new PhysicalAddressRenderer(),
 			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($this->appConfig)),
+			new RegisterResolverService($this->appConfig),
 		);
 
 		$delivery = ['uuid' => 'd-prov', 'email' => 'user@example.com'];
@@ -533,6 +536,7 @@ class MailTransportServiceTest extends TestCase {
 			$this->logger,
 			new PhysicalAddressRenderer(),
 			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($this->appConfig)),
+			new RegisterResolverService($this->appConfig),
 		);
 
 		$delivery = ['uuid' => 'd-articles', 'email' => 'c1@example.test'];
@@ -670,6 +674,7 @@ class MailTransportServiceTest extends TestCase {
 			$this->logger,
 			new PhysicalAddressRenderer(),
 			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($appConfig)),
+			new RegisterResolverService($appConfig),
 		);
 
 		$transport = ['uuid' => 't-name', 'kind' => 'instance', 'dailyLimit' => 0, 'sentToday' => 0];
