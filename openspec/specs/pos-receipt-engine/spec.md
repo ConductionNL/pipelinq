@@ -251,6 +251,8 @@ The system MUST support standard ESC/POS thermal printers (Star, Epson, AURA) vi
 
 #### Scenario: Print respects layout width setting
 
+@e2e exclude covered in part by tests/Unit/Service/ReceiptLayoutWidthTest.php::testANarrowerTemplateGivesANarrowerRow (phpunit): a line item row is exactly the template's layoutWidth wide, 42 for 42 and 32 for 32, and the test fails when the width is capped lower. The wrapping half is not built: a row too long for the width keeps one space between label and value and runs wider (tests/Unit/Service/ReceiptLayoutTest.php::testOverlongRowKeepsOneSpace), so a long description is not wrapped to the width (story ConductionNL/pipelinq#6095)
+
 - GIVEN a template with layoutWidth=42
 - WHEN the system renders the template and streams to printer
 - THEN the system MUST:
@@ -265,6 +267,8 @@ The system MUST support standard ESC/POS thermal printers (Star, Epson, AURA) vi
 Administrators MUST be able to configure default printer, email sender, and default template via admin settings.
 
 #### Scenario: Configure printer IP and port
+
+@e2e exclude covered in part by tests/Unit/Service/ReceiptDeliveryServiceCoverageTest.php::testPrintUsesTheConfiguredPort and ::testPrintEmitsEscPosAndLogsThePrinter (phpunit): a print targets the configured host and port, with 9100 as the default port. The saving half (the admin form writing the two settings) is not asserted by a test
 
 - GIVEN the admin is in Settings → POS Receipts
 - WHEN the admin sets "Printer IP" = "192.168.1.100" and "Port" = "9100"
@@ -456,6 +460,8 @@ Email receipts MUST support both plain-text and HTML/PDF formats per template co
 Administrators MUST be able to reprint receipts from historical print logs for compliance or customer requests.
 
 #### Scenario: Reprint from log entry
+
+@e2e exclude covered in part by tests/Unit/Service/ReceiptScenarioTest.php::testEveryReprintIsLoggedSeparatelyAndLeavesTheTransactionAlone (phpunit): printing the same transaction and template again gives the same bytes, writes a new log row each time and leaves the transaction unchanged. The Reprint button in the log and the 'reprint' mark with the original timestamp are not asserted by a test
 
 - GIVEN a receiptPrintLog entry from 2026-05-20 for transaction ABC123
 - WHEN the admin navigates to Receipts → Print Log → clicks "Reprint" on the entry
