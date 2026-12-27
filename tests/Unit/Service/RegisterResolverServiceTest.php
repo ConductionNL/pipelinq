@@ -122,6 +122,27 @@ class RegisterResolverServiceTest extends TestCase {
 		$this->assertSame($first, $second);
 	}//end testResolveMemoisesPerLogicalName()
 
+	/**
+	 * Test that an unconfigured answer is not memoised, so a register written
+	 * later in the same process (the install's register import) is found.
+	 *
+	 * @return void
+	 */
+	public function testResolveReadsAgainWhileUnconfigured(): void {
+		$this->appConfig
+			->expects($this->exactly(3))
+			->method('getValueString')
+			->with(Application::APP_ID, 'register', '')
+			->willReturnOnConsecutiveCalls('', 'reg-imported', 'reg-changed');
+
+		$service = new RegisterResolverService(appConfig: $this->appConfig);
+
+		$this->assertSame('', $service->resolve('party'));
+		$this->assertSame('reg-imported', $service->resolve('party'));
+		$this->assertSame('reg-imported', $service->resolve('party'));
+		$this->assertSame('reg-changed', $service->resolve('contact'));
+	}//end testResolveReadsAgainWhileUnconfigured()
+
 	// testFlushClearsCache was removed with RegisterResolverService::flush().
 	// The method was documented as "primarily for tests" and had no production
 	// caller in any of the service's five consumers; the memo it cleared is
