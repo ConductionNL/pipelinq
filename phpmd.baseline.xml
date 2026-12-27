@@ -65,7 +65,6 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Repair/UnifyClientContactIdentity.php"/>
   <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Service/DemoSeedService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Service/NotificationService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/PosPaymentService.php"/>
   <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Service/TimeBillingHandoffService.php"/>
   <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Service/TrackingLinkService.php"/>
   <!--
