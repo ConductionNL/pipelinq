@@ -169,10 +169,7 @@ class ShillinqInvoiceReader {
 				return false;
 			}
 
-			return $this->mayRead(
-				handler: $this->container->get('OCA\OpenRegister\Service\ObjectService')->getPermissionHandler(),
-				schema: $schema
-			);
+			return $this->mayRead(handler: $this->permissionHandler(), schema: $schema);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'ShillinqInvoiceReader: the invoice read right could not be checked',
@@ -202,6 +199,15 @@ class ShillinqInvoiceReader {
 			schemaIds: $register->getSchemas()
 		);
 	}//end invoiceSchema()
+
+	/**
+	 * OpenRegister's permission handler, from its object service.
+	 *
+	 * @return object The permission handler.
+	 */
+	private function permissionHandler(): object {
+		return $this->container->get('OCA\OpenRegister\Service\ObjectService')->getPermissionHandler();
+	}//end permissionHandler()
 
 	/**
 	 * Ask the handler for read on the schema, in the shape it takes.
