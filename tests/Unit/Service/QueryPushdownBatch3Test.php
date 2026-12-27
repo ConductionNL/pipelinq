@@ -296,7 +296,8 @@ class QueryPushdownBatch3Test extends TestCase {
 			appConfig: $appConfig,
 			logger: $logger,
 			ticketService: $ticketService
-		);
+		,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		$state = $service->getWorkspaceState(userId: $userId);
 		$oracle = $this->oracle(userId: $userId, tickets: $tickets, tasks: $tasks, agents: $agents);

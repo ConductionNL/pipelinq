@@ -49,6 +49,17 @@ final class PortalTicketReply {
 	public const ID = 'replyToRequest';
 
 	/**
+	 * The largest file a reply takes, in MB: a full log file fits (board
+	 * conduction/PtTicket, REQ-CSP-002 of portaliq's client-support-contract).
+	 * A new request keeps PortalRequestSteps::MAX_SIZE_MB.
+	 *
+	 * @var int
+	 *
+	 * @spec openspec/changes/ticket-reply-50mb/specs/portal-contribution/spec.md#requirement-a-ticket-reply-takes-one-file-of-up-to-50-mb
+	 */
+	public const MAX_SIZE_MB = 50;
+
+	/**
 	 * The action declaration.
 	 *
 	 * @var array<string, mixed>
@@ -79,7 +90,7 @@ final class PortalTicketReply {
 				'help'      => 'Een schermafbeelding of document helpt ons het snelst. Niet verplicht.',
 				'type'      => 'file',
 				'multiple'  => false,
-				'maxSizeMb' => PortalRequestSteps::MAX_SIZE_MB,
+				'maxSizeMb' => self::MAX_SIZE_MB,
 			],
 		],
 		'submitLabel'    => 'Verstuur antwoord',

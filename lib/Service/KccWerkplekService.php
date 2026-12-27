@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\KccWerkplekServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\ConfiguredRegisterId;
 use OCA\Pipelinq\Util\SerialisedPayload;
 use OCP\IAppConfig;
@@ -80,6 +81,7 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 	 *                              register slug and schema slugs.
 	 * @param LoggerInterface $logger Logger.
 	 * @param TicketService $ticketService Resolver for the unified `ticket`
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *                                     supertype — the workspace inbox reads
 	 *                                     `ticket` + `ticketType=request` instead
 	 *                                     of the retired `request` schema.
@@ -91,6 +93,7 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 		private TicketService $ticketService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 

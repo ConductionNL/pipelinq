@@ -36,6 +36,7 @@ use OCA\Pipelinq\Kernel\Contracts\LoyaltyAccountServiceInterface;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectSave;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -46,6 +47,7 @@ use RuntimeException;
  * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-002
  */
 class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
+	use ResolvesRegister;
 	use PayloadToArray;
 	use InjectedObjectService;
 	use ConfiguredObjectSave;
@@ -418,7 +420,7 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 	 *                                     when unconfigured.
 	 */
 	private function config(): array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'klantLoyaltyAccount_schema', '');
 
 		// Spelled as in_array() rather than `$a === '' || $b === ''` to keep
