@@ -112,9 +112,14 @@ class QuoteController extends Controller {
 		}
 
 		[$templateId, $validUntil] = $inputs;
-		$lead = $this->sendableLead(id: $id, uid: $uid, templateId: $templateId);
+		$lead = $this->sendableLead(id: $id, uid: $uid);
 		if ($lead instanceof JSONResponse) {
 			return $lead;
+		}
+
+		$template = $this->template(templateId: $templateId);
+		if ($template instanceof JSONResponse) {
+			return $template;
 		}
 
 		try {
@@ -148,15 +153,14 @@ class QuoteController extends Controller {
 	}//end sendInputs()
 
 	/**
-	 * The lead a quote is sent from, once filinq, the lead and the template are there.
+	 * The lead a quote is sent from, once filinq and the lead are there.
 	 *
-	 * @param string $id         The lead id.
-	 * @param string $uid        The caller.
-	 * @param string $templateId The quote template.
+	 * @param string $id  The lead id.
+	 * @param string $uid The caller.
 	 *
 	 * @return array<string, mixed>|JSONResponse The lead, or the 503 or 404 refusal.
 	 */
-	private function sendableLead(string $id, string $uid, string $templateId): array|JSONResponse {
+	private function sendableLead(string $id, string $uid): array|JSONResponse {
 		$refusal = $this->unavailableRefusal();
 		if ($refusal !== null) {
 			return $refusal;
@@ -165,11 +169,6 @@ class QuoteController extends Controller {
 		$lead = $this->readLead(id: $id, uid: $uid);
 		if ($lead === null) {
 			return new JSONResponse(['message' => 'Lead not found'], Http::STATUS_NOT_FOUND);
-		}
-
-		$template = $this->template(templateId: $templateId);
-		if ($template instanceof JSONResponse) {
-			return $template;
 		}
 
 		return $lead;
