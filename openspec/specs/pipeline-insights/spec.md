@@ -134,7 +134,6 @@ Overdue items MUST be visually prominent across all views.
 - AND the due date cell MUST be shown in red text (via `overdue-date` class)
 
 #### Scenario: Overdue highlighting in My Work
-@e2e exclude covered in part by tests/vitest/dashboardWidgetsMounted.spec.js (vitest, the My Work widget's due pill for an overdue item). Not asserted: the Overdue group at the top, the red date text, or the overdue count in a dashboard widget
 - GIVEN the My Work view groups items by due status
 - THEN overdue items MUST appear in the "Overdue" group at the top (sorted first)
 - AND overdue items MUST have red date text
