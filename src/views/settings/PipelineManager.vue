@@ -286,6 +286,15 @@ export default {
 			this.deleteAffectedCount = 0
 			try {
 				const count = await this.countAffectedItems(pipeline.id)
+				if (count > 0) {
+					showError(
+						t(
+							'pipelinq',
+							'Move the leads and requests to another pipeline first, then you can delete this one.',
+						),
+					)
+					return
+				}
 				this.deleteAffectedCount = count
 			} catch {
 				// Non-blocking — show dialog even if count fails
