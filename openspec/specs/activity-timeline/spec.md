@@ -288,28 +288,29 @@ Users can enable or disable the activity stream and e-mail notification for each
 Nextcloud Activity integration MUST remain the notification backbone.
 The existing Nextcloud Activity integration via `OCP\Activity\IManager` must continue to serve as the global notification and activity stream engine, while per-entity timelines use OpenRegister storage.
 
-#### Scenario: Dual-write to Nextcloud Activity and OpenRegister
+#### Scenario: A stage change is published to Nextcloud Activity
+@e2e exclude covered by tests/Unit/Service/ActivityServiceTest.php::testPublishStageChanged (phpunit: one event with the stage subject is published through `IManager`); the global stream is Nextcloud's and is not driven in a browser here
 - GIVEN a lead's stage changes from "Prospectie" to "Offerte"
-- THEN `ActivityService::publishStageChanged()` MUST publish to Nextcloud Activity (global stream, notification delivery)
-- AND a timeline OpenRegister object MUST be created (per-entity queryable timeline)
-- AND both records MUST contain the same actor, timestamp, and event metadata
+- THEN `ActivityService::publishStageChanged()` MUST publish one event to Nextcloud Activity (global stream, notification delivery)
+- AND the lead's own timeline keeps reading its notes, messages, bookings, linked mails and worklogs from OpenRegister; no second timeline copy of the event is written
 
 #### Scenario: Nextcloud Activity Filter shows only Pipelinq events
+@e2e exclude covered by tests/Unit/Activity/FilterBehaviourTest.php::testItListsOnlyPipelinqAtPriorityFifty and ::testOnlyPipelinqTypesPassWhateverIsAsked (phpunit); the Activity app's sidebar is Nextcloud's and is not driven in a browser here
 - GIVEN user "admin" has Pipelinq activities and OpenRegister activities in their global stream
 - WHEN they click the "Pipelinq" filter in the Activity app sidebar (provided by `Activity\Filter`)
 - THEN only events with app "pipelinq" MUST be shown
-- AND the filter MUST include all activity types: assignment, stage_status, notes, calls, meetings, documents, and field_changes
+- AND the filter MUST pass the types `pipelinq_assignment`, `pipelinq_stage_status` and `pipelinq_notes`, whatever types the stream asks for
 
 ### Requirement: Email activity type MUST capture inbound and outbound email interactions
 
 Email activity type MUST capture inbound and outbound email interactions.
 Email exchanges with contacts and clients are listed in the timeline from the mails linked to them.
 
-#### Scenario: Email activity links to Nextcloud Mail message
+#### Scenario: A linked mail carries its Nextcloud Mail message
+@e2e exclude covered by tests/Unit/Service/ActivityItemNormalizerTest.php::testALinkedEmail (phpunit: the entry's metadata is exactly the mail account id and message id)
 - GIVEN the user has Nextcloud Mail configured
-- AND they log an email activity with a Nextcloud Mail message ID
-- THEN the timeline entry metadata MUST include `{"mailMessageId": "..."}`
-- AND clicking the entry MUST open the linked email in Nextcloud Mail
+- AND a Nextcloud Mail message is linked to a contact or client
+- THEN its timeline entry has type `email` and metadata `{"mailAccountId": ..., "mailMessageId": ...}`
 
 ---
 

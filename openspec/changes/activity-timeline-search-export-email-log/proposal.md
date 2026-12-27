@@ -148,6 +148,14 @@ Users must be able to enable or disable notifications for each activity type ind
 - AND all types MUST default to "enabled" for activity stream display
 - AND email/push notifications MUST default to "enabled" only for assignment and stage_status types
 
+### Opening a linked mail from the timeline
+
+Moved from the living spec's scenario "Email activity links to Nextcloud Mail message": no timeline component opens the linked mail yet.
+
+- GIVEN a timeline entry for a linked mail with `mailMessageId` in its metadata
+- WHEN the user clicks the entry
+- THEN the linked mail MUST open in Nextcloud Mail
+
 ## Spec
 
 The living spec openspec/specs/activity-timeline/spec.md now lists only behaviour the timeline has. A change that builds search, export or manual e-mail logging adds its requirement back as a delta, with the scenarios above.
