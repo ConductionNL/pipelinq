@@ -15496,7 +15496,8 @@ OC.L10N.register(
         "The result of the most recent callback attempt, such as niet_bereikbaar.": "Het resultaat van de laatste terugbelpoging, zoals niet_bereikbaar.",
         "The citizen hears their callback is scheduled": "De burger hoort dat het terugbellen is ingepland",
         "The citizen hears we could not reach them": "De burger hoort dat we hem niet konden bereiken",
-        "The citizen hears their callback is done": "De burger hoort dat het terugbelverzoek is afgehandeld"
+        "The citizen hears their callback is done": "De burger hoort dat het terugbelverzoek is afgehandeld",
+        "VOG screening: Wet justitiële gegevens art. 9": "VOG-screening: Wet justitiële gegevens art. 9"
     },
     "nplurals=2; plural=(n != 1);"
 )

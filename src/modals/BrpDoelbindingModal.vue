@@ -63,6 +63,9 @@ import {
 	NcTextArea,
 } from '@nextcloud/vue'
 
+const VOG_REASON = 'VOG-screening'
+const VOG_PURPOSE = 'VOG-screening — Wet Justitiele Gegevens art. 9'
+
 export default {
 	name: 'BrpDoelbindingModal',
 	components: {
@@ -134,6 +137,10 @@ export default {
 					value: 'Rechtmatig belang',
 					label: this.t('pipelinq', 'Legitimate interest'),
 				},
+				{
+					value: VOG_PURPOSE,
+					label: this.t('pipelinq', 'VOG screening: Wet justitiële gegevens art. 9'),
+				},
 				{ value: 'Overig', label: this.t('pipelinq', 'Other') },
 			]
 		},
@@ -145,6 +152,32 @@ export default {
 			return (
 				Boolean(this.form.verzoekreden) && Boolean(this.form.purposeBinding)
 			)
+		},
+	},
+
+	watch: {
+		/**
+		 * A VOG reason fills the statutory purpose and the Justis flag; leaving it drops the flag
+		 * and the VOG purpose, but keeps a purpose the employee chose.
+		 *
+		 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#scenario-vog-verwerking-gemarkeerd-req-bsn-007-01
+		 * @param {string} reason The chosen request reason.
+		 * @param {string} previous The reason before.
+		 * @return {void}
+		 */
+		'form.verzoekreden': function(reason, previous) {
+			if (reason === VOG_REASON) {
+				this.form.purposeBinding = VOG_PURPOSE
+				this.form.vogScreening = true
+				return
+			}
+
+			if (previous === VOG_REASON) {
+				this.form.vogScreening = false
+				if (this.form.purposeBinding === VOG_PURPOSE) {
+					this.form.purposeBinding = ''
+				}
+			}
 		},
 	},
 
