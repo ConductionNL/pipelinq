@@ -14,21 +14,27 @@ import { reportingCurrency } from './reportingCurrency.js'
  * @spec openspec/changes/archive/2026-06-14-reverse-2026-05-26-fe-services/tasks.md#task-27
  */
 export function getUserLocale() {
-	if (typeof OC !== 'undefined' && OC.getLocale) {
-		try {
-			const locale = OC.getLocale()
-			// OC.getLocale() returns e.g. 'nl' or 'en'; convert to BCP 47
-			if (locale && locale.length === 2) {
-				return locale
-			}
-			if (locale) {
-				return locale.replace('_', '-')
-			}
-		} catch {
-			// Nextcloud could not tell the locale: use the default below.
-		}
+	const locale = ncLocale()
+	if (locale && locale.length === 2) {
+		return locale
+	}
+	if (locale) {
+		return locale.replace('_', '-')
 	}
 	return 'nl-NL'
+}
+
+/**
+ * What OC.getLocale() answers, or '' when OC is missing or throws.
+ *
+ * @return {string} The Nextcloud locale, e.g. 'nl' or 'en_GB'
+ */
+function ncLocale() {
+	try {
+		return (typeof OC !== 'undefined' && OC.getLocale && OC.getLocale()) || ''
+	} catch {
+		return ''
+	}
 }
 
 /**
