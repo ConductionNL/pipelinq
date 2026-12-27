@@ -169,6 +169,7 @@ The system MUST provide a full list view with search, sort, filter, and paginati
 - **THEN** the system MUST match against both `title` and `description` fields case-insensitively
 
 #### Scenario: Sort by column
+@e2e exclude no test asserts this yet: no test clicks a column header of the Tickets list; the default sort (`occurredAt`, descending) is asserted only for the simple list in tests/vitest/simpleTicketListNewestFirst.spec.js, and a priority sort order of urgent over low is not
 - **WHEN** user clicks the "Priority" column header
 - **THEN** the list MUST sort by priority (urgent > high > normal > low)
 - **THEN** clicking again MUST reverse the sort order
