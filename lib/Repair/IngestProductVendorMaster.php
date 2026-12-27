@@ -86,15 +86,9 @@ class IngestProductVendorMaster implements IRepairStep {
 	use \OCA\Pipelinq\Service\Support\IngestFieldMapping;
 	use \OCA\Pipelinq\Service\Support\IngestVendorContacts;
 	/**
-	 * Pipelinq-authoritative product pricing fields that MUST NOT be overwritten
-	 * during ingest (REQ-PVM-007: fill-only).
-	 *
-	 * @var string[]
-	 */
-	private const PRICING_FIELDS_PROTECTED = ['unitPrice', 'cost', 'priceTiers'];
-
-	/**
 	 * Product supply-master fields that may be filled from the shillinq export.
+	 * Only these are ever written, so the pipelinq-authoritative pricing fields
+	 * (unitPrice, cost, priceTiers) are never overwritten (REQ-PVM-007: fill-only).
 	 *
 	 * @var string[]
 	 */

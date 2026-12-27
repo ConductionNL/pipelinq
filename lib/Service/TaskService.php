@@ -27,7 +27,6 @@ namespace OCA\Pipelinq\Service;
 use DateTime;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\IAppConfig;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -89,12 +88,10 @@ class TaskService {
 	/**
 	 * Constructor.
 	 *
-	 * @param IUserSession $userSession The user session.
 	 * @param IAppConfig $appConfig The app config.
 	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
-		private IUserSession $userSession,
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 	) {
