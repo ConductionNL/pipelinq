@@ -1191,7 +1191,11 @@
                         "title": "Verstuur",
                         "review": true
                     }
-                ]
+                ],
+                "draft": {
+                    "retentionDays": 30
+                },
+                "draftLabel": "Bewaar als concept"
             },
             {
                 "id": "replyToRequest",

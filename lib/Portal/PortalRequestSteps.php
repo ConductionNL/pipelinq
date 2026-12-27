@@ -46,6 +46,20 @@ final class PortalRequestSteps {
 	public const DETAILS_NEXT_LABEL = 'Verder naar bijlagen';
 
 	/**
+	 * Save and come back ("Bewaar als concept"): portaliq keeps the ticket as
+	 * an OpenRegister draft of the client for this many days. A draft fires
+	 * no ObjectCreatedEvent (OpenRegister decision 227), so it never reaches
+	 * the support queue, its notifications or its response timer until sent.
+	 */
+	public const DRAFT = ['retentionDays' => 30];
+
+	/**
+	 * The words of the save-for-later button, as board conduction/PtTicketNew
+	 * draws it.
+	 */
+	public const DRAFT_LABEL = 'Bewaar als concept';
+
+	/**
 	 * The largest file a client may attach, in megabytes.
 	 */
 	public const MAX_SIZE_MB = 20;
