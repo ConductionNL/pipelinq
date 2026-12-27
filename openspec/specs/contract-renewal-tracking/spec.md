@@ -66,12 +66,14 @@ A nightly background job MUST transition `active` contracts with an endDate to `
 - GIVEN an `active` contract ending 2026-09-30 with noticePeriodDays 60 and default lead time 60
 - WHEN the nightly job runs on 2026-08-01
 - THEN the contract status MUST become `expiring`
+@e2e exclude covered by RenewalEngineServiceTest::testProcessCreatesExpiringAndOneLead (phpunit): processing an active contract ending 2026-09-30 with a 60 day notice on 2026-08-01 answers expiring and saves the contract with status expiring. The nightly job itself is not run.
 
 #### Scenario: Idempotent re-run
 
 - GIVEN an `expiring` contract that already has a renewalLeadRef
 - WHEN the nightly job runs again
 - THEN no second renewal lead and no duplicate state transition MUST occur
+@e2e exclude covered by RenewalEngineServiceTest::testIdempotentReRun (phpunit): an expiring contract that already has a renewalLeadRef, with its notice reminder sent, is processed as a no-op and saves no lead.
 
 ---
 
@@ -87,6 +89,7 @@ On the `active → expiring` transition the system MUST create exactly one renew
 - WHEN the engine processes it
 - THEN one lead MUST exist in the pipeline with the `renewal` tag, the contract's client, owner, and annualized value
 - AND the contract's renewalLeadRef MUST point at that lead
+@e2e exclude covered by RenewalEngineServiceTest::testProcessCreatesExpiringAndOneLead (phpunit): exactly one lead is saved with the renewal tag, the contract's client and the annualized value (9000 for 750 a month), and the contract is saved with a non-empty renewalLeadRef. The lead's owner and the equality of the ref with the lead's id are not asserted.
 
 #### Scenario: Won renewal drafts the successor
 
@@ -94,6 +97,7 @@ On the `active → expiring` transition the system MUST create exactly one renew
 - WHEN the engine reconciles
 - THEN the contract MUST become `renewed`
 - AND a successor contract MUST exist with status `draft`, startDate 2027-07-01, and predecessorContractRef pointing at the renewed contract
+@e2e exclude covered by RenewalEngineServiceTest::testReconcileWonDraftsSuccessor (phpunit): reconciling an expiring contract ending 2027-06-30 with a won lead answers renewed, saves it as renewed and saves a draft successor starting 2027-07-01 with predecessorContractRef set to the renewed contract.
 
 #### Scenario: Renewing from the action list drafts the successor once
 
@@ -101,6 +105,7 @@ On the `active → expiring` transition the system MUST create exactly one renew
 - WHEN a colleague runs the `renew` move from OpenRegister's action list, or the engine reconciles it
 - THEN the contract MUST become `renewed`
 - AND exactly one successor contract MUST name it as predecessorContractRef, however many of those paths ran
+@e2e exclude covered by RenewalEngineServiceTest::testReconcileWonDoesNotDraftASecondSuccessor (phpunit): the engine drafts no second successor when one already names the contract. The `renew` move through OpenRegister's action list is not run, so that path's own drafting is not asserted here.
 
 #### Scenario: Renew and cancel keep their conditions in the lifecycle
 
@@ -113,12 +118,14 @@ On the `active → expiring` transition the system MUST create exactly one renew
 - GIVEN an `expiring` contract whose renewal lead is marked lost
 - WHEN the engine reconciles
 - THEN the contract MUST become `churned`
+@e2e exclude covered by RenewalEngineServiceTest::testReconcileLostChurns (phpunit): reconciling an expiring contract whose lead outcome is lost answers churned and saves the contract as churned. churns the contract
 
 #### Scenario: Silent expiry churns the contract
 
 - GIVEN an `expiring` contract whose endDate has passed with the renewal lead still open
 - WHEN the nightly job runs
 - THEN the contract MUST become `churned`
+@e2e exclude covered by RenewalEngineServiceTest::testSilentExpiryChurns (phpunit): an expiring contract ending 2026-06-30 with no lead outcome, processed on 2026-07-01, answers churned-silent and is saved as churned. The nightly job itself is not run.
 
 ---
 
