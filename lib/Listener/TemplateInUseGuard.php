@@ -140,7 +140,7 @@ class TemplateInUseGuard implements IEventListener {
 		}
 
 		try {
-			$rows = $this->blockingRows(register: $register, schema: $schema, templateId: $templateId);
+			$rows = $this->blockingRows(target: ['register' => $register, 'schema' => $schema], templateId: $templateId);
 		} catch (Throwable $e) {
 			// Unreadable mailings: refuse rather than risk deleting a template a
 			// scheduled send still needs.
@@ -154,18 +154,17 @@ class TemplateInUseGuard implements IEventListener {
 	/**
 	 * The scheduled mailings that use the template.
 	 *
-	 * @param string $register   The register slug.
-	 * @param string $schema     The mailing schema slug.
-	 * @param string $templateId The template UUID.
+	 * @param array{register: string, schema: string} $target     The register slug and the mailing schema slug.
+	 * @param string                                  $templateId The template UUID.
 	 *
 	 * @return mixed The mailing rows, as the object service answers.
 	 */
-	private function blockingRows(string $register, string $schema, string $templateId): mixed {
+	private function blockingRows(array $target, string $templateId): mixed {
 		return $this->objectService->findAll(
 			config: [
 				'filters' => [
-					'register' => $register,
-					'schema' => $schema,
+					'register' => $target['register'],
+					'schema' => $target['schema'],
 					'templateId' => $templateId,
 					'status' => self::BLOCKING_STATUS,
 				],

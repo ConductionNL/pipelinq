@@ -215,15 +215,7 @@ class InboundTicketService {
 	private function threadTickets(string $threadKey): iterable {
 		try {
 			return $this->tickets->getObjectService()->findAll(
-				[
-					'filters' => [
-						'register'         => $this->tickets->getRegisterId(),
-						'schema'           => $this->tickets->getSchemaId(),
-						'inboundThreadKey' => $threadKey,
-					],
-					'sort'    => ['@self.created' => 'desc'],
-					'limit'   => 20,
-				],
+				$this->threadQuery(threadKey: $threadKey),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -231,6 +223,25 @@ class InboundTicketService {
 			throw new RuntimeException('The open ticket of thread ' . $threadKey . ' could not be looked up: ' . $e->getMessage(), 0, $e);
 		}
 	}//end threadTickets()
+
+	/**
+	 * The query for the newest 20 tickets of a thread.
+	 *
+	 * @param string $threadKey The conversation's thread key.
+	 *
+	 * @return array<string, mixed> The findAll config.
+	 */
+	private function threadQuery(string $threadKey): array {
+		return [
+			'filters' => [
+				'register'         => $this->tickets->getRegisterId(),
+				'schema'           => $this->tickets->getSchemaId(),
+				'inboundThreadKey' => $threadKey,
+			],
+			'sort'    => ['@self.created' => 'desc'],
+			'limit'   => 20,
+		];
+	}//end threadQuery()
 
 	/**
 	 * Add a message to an open ticket; a ticket that waited for the customer goes back to work.

@@ -123,16 +123,24 @@ class BudgetService implements BudgetServiceInterface {
 		$maxCostEur = (float)($budget['maxCostEur'] ?? 0);
 		$currentEur = (float)($budget['currentPeriodCostEur'] ?? 0);
 
-		if ($maxMessages > 0 && ($currentMsgs + 1) > $maxMessages) {
+		if (self::exceeds(limit: $maxMessages, after: ($currentMsgs + 1)) === true) {
 			return false;
 		}
 
-		if ($maxCostEur > 0 && ($currentEur + $estimatedCostEur) > $maxCostEur) {
-			return false;
-		}
-
-		return true;
+		return self::exceeds(limit: $maxCostEur, after: ($currentEur + $estimatedCostEur)) === false;
 	}//end canSend()
+
+	/**
+	 * Whether an amount after sending goes over a limit; a limit of zero or less means no limit.
+	 *
+	 * @param int|float $limit The limit for the period.
+	 * @param int|float $after The amount for the period after this message.
+	 *
+	 * @return bool True when the limit is set and would be exceeded.
+	 */
+	private static function exceeds(int|float $limit, int|float $after): bool {
+		return $limit > 0 && $after > $limit;
+	}//end exceeds()
 
 	/**
 	 * Record a successful send against the budget.

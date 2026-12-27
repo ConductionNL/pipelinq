@@ -61,6 +61,18 @@ class MessagingService implements MessagingServiceInterface {
 	use ConfiguredSchemaSlug;
 
 	/**
+	 * Messaging outcomes that are passed on as a status alone, by the status they become.
+	 *
+	 * @var array<string, string>
+	 */
+	private const PLAIN_OUTCOMES = [
+		'consentMissing' => 'consent-missing',
+		'budgetExceeded' => 'budget-exceeded',
+		'sessionWindowExpired' => 'template-required',
+		'noProviderAvailable' => 'no-provider',
+	];
+
+	/**
 	 * FQCN of the OpenRegister dispatch leaf used for connectivity tests.
 	 *
 	 * @var string
@@ -636,20 +648,8 @@ class MessagingService implements MessagingServiceInterface {
 			return ['status' => 'sent', 'messageId' => (string)($outcome['messageId'] ?? '')];
 		}
 
-		if ($status === 'consentMissing') {
-			return ['status' => 'consent-missing'];
-		}
-
-		if ($status === 'budgetExceeded') {
-			return ['status' => 'budget-exceeded'];
-		}
-
-		if ($status === 'sessionWindowExpired') {
-			return ['status' => 'template-required'];
-		}
-
-		if ($status === 'noProviderAvailable') {
-			return ['status' => 'no-provider'];
+		if (isset(self::PLAIN_OUTCOMES[$status]) === true) {
+			return ['status' => self::PLAIN_OUTCOMES[$status]];
 		}
 
 		if (in_array($status, ['templateNotFound', 'templateNotApproved', 'templateParameterMismatch'], true) === true) {

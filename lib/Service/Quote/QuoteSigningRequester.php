@@ -164,20 +164,18 @@ class QuoteSigningRequester {
 		);
 
 		$signer    = self::signerOf(recipient: $recipient);
-		$level     = $this->level();
-		$requestId = $this->raise(
-			request: [
-				'quoteId' => $quoteId,
-				'label'   => $this->l10n->t('Quote %s', [$number]),
-				'fileId'  => (string) $pdf->getId(),
-				'signer'  => $signer,
-				'level'   => $level,
-			]
-		);
+		$request   = [
+			'quoteId' => $quoteId,
+			'label'   => $this->l10n->t('Quote %s', [$number]),
+			'fileId'  => (string) $pdf->getId(),
+			'signer'  => $signer,
+			'level'   => $this->level(),
+		];
+		$requestId = $this->raise(request: $request);
 
 		$this->saveRequested(quote: $quote, signing: ['requestId' => $requestId, 'signer' => $signer]);
 
-		return ['number' => $number, 'signingRequestId' => $requestId, 'signer' => $signer, 'level' => $level];
+		return ['number' => $number, 'signingRequestId' => $requestId, 'signer' => $signer, 'level' => $request['level']];
 	}//end request()
 
 	/**

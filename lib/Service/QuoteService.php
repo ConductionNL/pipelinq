@@ -199,18 +199,28 @@ class QuoteService {
 			return $rate;
 		}
 
-		$product  = ($line['product'] ?? null);
-		$vatClass = null;
-		if (is_array($product) === true && (string) ($product['vatClass'] ?? '') !== '') {
-			$vatClass = (string) $product['vatClass'];
-		}
-
-		if ($vatClass === null && $this->settings !== null) {
-			$vatClass = $this->settings->defaultVatClass();
-		}
-
-		return $this->catalog->btwClassToRate(vatClass: $vatClass);
+		return $this->catalog->btwClassToRate(vatClass: $this->vatClassOf(line: $line));
 	}//end lineRate()
+
+	/**
+	 * The VAT class of a line: its product's, else the default from the settings, else null.
+	 *
+	 * @param array<string, mixed> $line The quote line.
+	 *
+	 * @return string|null The VAT class.
+	 */
+	private function vatClassOf(array $line): ?string {
+		$product = ($line['product'] ?? null);
+		if (is_array($product) === true && (string) ($product['vatClass'] ?? '') !== '') {
+			return (string) $product['vatClass'];
+		}
+
+		if ($this->settings !== null) {
+			return $this->settings->defaultVatClass();
+		}
+
+		return null;
+	}//end vatClassOf()
 
 	/**
 	 * How a contact or client is addressed: its name, else its first and last name.
