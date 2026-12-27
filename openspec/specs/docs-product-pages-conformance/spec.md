@@ -121,15 +121,15 @@ README.md and appinfo/info.xml SHALL contain no feature claim without implementi
 
 ### Requirement: Features Overlay Status Honesty
 
-`openspec/features.overlay.json` SHALL report `omnichannel-registratie` as `beta` with a recorded reason: outbound WhatsApp/SMS send has no production callers and no UI surface, and SLA notification dispatch defers all channels except nextcloud-notification, while inbound webhooks are wired. The EN/NL summaries SHALL describe inbound registration and consent logging rather than promising outbound reach. (Alternative — wiring outbound send — is an owner decision outside this change; downgrade is the default.)
+`openspec/features.overlay.json` SHALL report `omnichannel-registratie` as `beta` with a recorded reason naming the path that is still unproven. Outbound WhatsApp and SMS send is now wired end to end (change `outbound-messaging-provider-wiring`), so the summaries MAY describe inbound and outbound messages; promotion to stable waits on one green run of the live provider gate (Bird test key and Meta test number), which the reason SHALL name until it is recorded.
 
 **Feature tier**: MVP
 
 #### Scenario: Overlay reflects outbound reality
 
 - WHEN `features.overlay.json` is read
-- THEN the `omnichannel-registratie` entry MUST carry `status: beta` and a reason naming the unwired outbound path
-- AND its summaries MUST NOT promise reaching clients via WhatsApp/SMS
+- THEN the `omnichannel-registratie` entry MUST carry `status: beta` and a reason naming the pending live-gate run
+- AND its summaries MUST NOT claim more than the wired inbound and outbound paths
 
 ### Requirement: docs/features.json Matches Shipped Reality
 
