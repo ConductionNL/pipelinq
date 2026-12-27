@@ -168,6 +168,36 @@ class WorkBucketsTest extends TestCase {
 	}//end testSortsByDeadlineOrPriority()
 
 	/**
+	 * A lens keeps only its kinds, each kept item keeps its own bucket, and a lens with no item gives an empty list.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#scenario-filter-by-entity-type
+	 * @spec openspec/specs/my-work/spec.md#scenario-filter-with-empty-result
+	 *
+	 * @return void
+	 */
+	public function testALensKeepsItsKindsWithTheirBucketsAndMayBeEmpty(): void {
+		$rows = [
+			['id' => 'r1', 'kind' => 'request', 'priority' => 'normal', 'record' => ['status' => 'in_progress', 'slaDeadline' => '2026-10-06T09:00:00+00:00']],
+			['id' => 'r2', 'kind' => 'request', 'priority' => 'normal', 'record' => ['status' => 'awaiting_customer']],
+			['id' => 'l1', 'kind' => 'lead', 'priority' => 'normal', 'record' => ['expectedCloseDate' => '2026-10-20']],
+		];
+		$list  = ['now' => new DateTimeImmutable(self::NOW), 'bucket' => '', 'lens' => 'tickets', 'sort' => 'deadline'];
+		$buckets = new WorkBuckets();
+
+		$tickets = $buckets->listed(rows: $rows, list: $list);
+		self::assertSame(expected: ['r1', 'r2'], actual: array_column($tickets, 'id'));
+		self::assertSame(expected: 'answer-today', actual: $tickets[0]['bucket']);
+		self::assertSame(expected: 'waiting-on-customer', actual: $tickets[1]['bucket']);
+		self::assertSame(expected: 2, actual: $buckets->countsByLens(items: $tickets)['tickets']);
+
+		$leads = $buckets->listed(rows: $rows, list: ['lens' => 'leads'] + $list);
+		self::assertSame(expected: ['l1'], actual: array_column($leads, 'id'));
+		self::assertSame(expected: 'waiting-on-me', actual: $leads[0]['bucket']);
+
+		self::assertSame(expected: [], actual: $buckets->listed(rows: $rows, list: ['lens' => 'tasks'] + $list));
+	}//end testALensKeepsItsKindsWithTheirBucketsAndMayBeEmpty()
+
+	/**
 	 * Listing keeps one bucket and lens and sorts what is left.
 	 *
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
