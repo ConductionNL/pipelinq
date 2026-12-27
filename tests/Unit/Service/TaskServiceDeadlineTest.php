@@ -29,7 +29,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use DateTime;
 use OCA\Pipelinq\Service\TaskService;
 use OCP\IAppConfig;
-use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -56,7 +55,6 @@ class TaskServiceDeadlineTest extends TestCase {
 		);
 
 		return new TaskService(
-			userSession: $this->createMock(originalClassName: IUserSession::class),
 			appConfig: $config,
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
