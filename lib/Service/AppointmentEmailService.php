@@ -915,6 +915,29 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 			return null;
 		}
 
+		$lookup = $this->findInSchema(schemaKey: $schemaKey, id: $id);
+		if ($lookup === null) {
+			return null;
+		}
+
+		$found = $lookup['found'];
+		if ($found === null) {
+			throw new DoesNotExistException('No object '.$id.' in schema '.$schemaKey);
+		}
+
+		return $this->toArray(object: $found);
+	}//end lookupObject()
+
+	/**
+	 * Look an object up in a configured schema.
+	 *
+	 * @param string $schemaKey App-config key of the schema.
+	 * @param string $id        Object UUID/slug.
+	 *
+	 * @return array{found: mixed}|null What the lookup found (null when it does not exist),
+	 *                                  or null when the schema is not configured or the lookup failed.
+	 */
+	private function findInSchema(string $schemaKey, string $id): ?array {
 		$register = $this->registerId();
 		$schema = $this->schemaId(key: $schemaKey);
 		if ($register === '' || $schema === '') {
@@ -932,12 +955,8 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 			return null;
 		}
 
-		if ($found === null) {
-			throw new DoesNotExistException('No object '.$id.' in schema '.$schemaKey);
-		}
-
-		return $this->toArray(object: $found);
-	}//end lookupObject()
+		return ['found' => $found];
+	}//end findInSchema()
 
 	/**
 	 * Read or lazily-generate the HMAC signing secret.
