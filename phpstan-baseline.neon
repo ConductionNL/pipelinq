@@ -19,6 +19,10 @@
 # ContainerObjectService trait; the diff-scoped CI run analyses the job without the
 # trait, so it reports the property as unread. Not lint debt: drop it once phpstan
 # runs with lib/Util in scope.
+#
+# The listener and repair-step entries added 2026-12-27 (pipelinq#5684) are the same kind: the
+# constants, `$deferral` and `$container` properties are read by shared traits that the
+# diff-scoped run does not load. Full-scope phpstan passes without them.
 
 parameters:
 	ignoreErrors:
@@ -490,3 +494,113 @@ parameters:
 			message: "#^Strict comparison using \\=\\=\\= between true and false will always evaluate to false\\.$#"
 			count: 1
 			path: lib/Service/EmailMatchService.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\DealCreatedListener\\:\\:FETCH_FAILURE_MESSAGE is unused\\.$#"
+			count: 1
+			path: lib/Listener/DealCreatedListener.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\DealCreatedListener\\:\\:PERSIST_FAILURE_MESSAGE is unused\\.$#"
+			count: 1
+			path: lib/Listener/DealCreatedListener.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\DealCreatedListener\\:\\:\\$deferral is never read, only written\\.$#"
+			count: 1
+			path: lib/Listener/DealCreatedListener.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\DealUpdatedListener\\:\\:FETCH_FAILURE_MESSAGE is unused\\.$#"
+			count: 1
+			path: lib/Listener/DealUpdatedListener.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\DealUpdatedListener\\:\\:PERSIST_FAILURE_MESSAGE is unused\\.$#"
+			count: 1
+			path: lib/Listener/DealUpdatedListener.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\ExpenseApprovalListener\\:\\:FETCH_FAILURE_MESSAGE is unused\\.$#"
+			count: 1
+			path: lib/Listener/ExpenseApprovalListener.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\ExpenseApprovalListener\\:\\:PERSIST_FAILURE_MESSAGE is unused\\.$#"
+			count: 1
+			path: lib/Listener/ExpenseApprovalListener.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\ExpenseApprovalListener\\:\\:\\$deferral is never read, only written\\.$#"
+			count: 1
+			path: lib/Listener/ExpenseApprovalListener.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\QuoteAcceptedLeadValueListener\\:\\:FETCH_FAILURE_MESSAGE is unused\\.$#"
+			count: 1
+			path: lib/Listener/QuoteAcceptedLeadValueListener.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\QuoteAcceptedLeadValueListener\\:\\:PERSIST_FAILURE_MESSAGE is unused\\.$#"
+			count: 1
+			path: lib/Listener/QuoteAcceptedLeadValueListener.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\QuoteNotificationListener\\:\\:FETCH_FAILURE_MESSAGE is unused\\.$#"
+			count: 1
+			path: lib/Listener/QuoteNotificationListener.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\SurveyDispatchListener\\:\\:\\$deferral is never read, only written\\.$#"
+			count: 1
+			path: lib/Listener/SurveyDispatchListener.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\TimeApprovalListener\\:\\:PERSIST_FAILURE_MESSAGE is unused\\.$#"
+			count: 1
+			path: lib/Listener/TimeApprovalListener.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\BackfillContactChannelArrays\\:\\:BATCH_LIMIT is unused\\.$#"
+			count: 1
+			path: lib/Repair/BackfillContactChannelArrays.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\BackfillLeadCloseDates\\:\\:BATCH_LIMIT is unused\\.$#"
+			count: 1
+			path: lib/Repair/BackfillLeadCloseDates.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\BackfillLeadRelations\\:\\:BATCH_LIMIT is unused\\.$#"
+			count: 1
+			path: lib/Repair/BackfillLeadRelations.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\IngestProductVendorMaster\\:\\:PRODUCT_FILLABLE_FIELDS is unused\\.$#"
+			count: 1
+			path: lib/Repair/IngestProductVendorMaster.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\IngestProductVendorMaster\\:\\:SUPPLIER_FILLABLE_FIELDS is unused\\.$#"
+			count: 1
+			path: lib/Repair/IngestProductVendorMaster.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Repair\\\\IngestProductVendorMaster\\:\\:\\$contactVcardService is never read, only written\\.$#"
+			count: 1
+			path: lib/Repair/IngestProductVendorMaster.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\MigrateAvgVerzoekenToOrDsar\\:\\:DENIAL_GROUND is unused\\.$#"
+			count: 1
+			path: lib/Repair/MigrateAvgVerzoekenToOrDsar.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\MigrateAvgVerzoekenToOrDsar\\:\\:OUTCOME_TERMINAL_STATUS is unused\\.$#"
+			count: 1
+			path: lib/Repair/MigrateAvgVerzoekenToOrDsar.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\MigrateAvgVerzoekenToOrDsar\\:\\:STATUS_MAP is unused\\.$#"
+			count: 1
+			path: lib/Repair/MigrateAvgVerzoekenToOrDsar.php
