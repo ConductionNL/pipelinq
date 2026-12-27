@@ -414,7 +414,8 @@ class FullExportService implements FullExportServiceInterface {
 		try {
 			return $this->copyObjectFiles(zip: $zip, source: $source);
 		} catch (Throwable $e) {
-			throw new RuntimeException('The attached files of ' . $source['slug'] . ' object ' . $source['id'] . ' could not be read: ' . $e->getMessage(), 0, $e);
+			$what = 'The attached files of ' . $source['slug'] . ' object ' . $source['id'];
+			throw new RuntimeException($what . ' could not be read: ' . $e->getMessage(), 0, $e);
 		}
 	}//end addObjectFiles()
 
