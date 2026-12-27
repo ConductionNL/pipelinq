@@ -39,8 +39,8 @@ class QuoteValidityTest extends TestCase {
 	public function testWithoutADateItHoldsTheGivenDays(): void {
 		$today = new DateTimeImmutable('2026-11-17');
 
-		self::assertSame('2026-12-17', (new QuoteValidity())->until(value: '  ', today: $today, days: 30));
-		self::assertSame('2026-12-01', (new QuoteValidity())->until(value: '', today: $today, days: 14));
+		self::assertSame('2026-12-17', (new QuoteValidity(days: 30))->until(value: '  ', today: $today));
+		self::assertSame('2026-12-01', (new QuoteValidity(days: 14))->until(value: '', today: $today));
 	}//end testWithoutADateItHoldsTheGivenDays()
 
 	/**
@@ -50,12 +50,12 @@ class QuoteValidityTest extends TestCase {
 	 */
 	public function testADateMustBeRealAndNotPast(): void {
 		$today    = new DateTimeImmutable('2026-11-17');
-		$validity = new QuoteValidity();
+		$validity = new QuoteValidity(days: 30);
 
-		self::assertSame('2026-11-17', $validity->until(value: '2026-11-17', today: $today, days: 30));
-		self::assertSame('2027-01-05', $validity->until(value: ' 2027-01-05 ', today: $today, days: 30));
-		self::assertNull($validity->until(value: '2026-11-16', today: $today, days: 30));
-		self::assertNull($validity->until(value: '2026-02-30', today: $today, days: 30));
-		self::assertNull($validity->until(value: '17-11-2026', today: $today, days: 30));
+		self::assertSame('2026-11-17', $validity->until(value: '2026-11-17', today: $today));
+		self::assertSame('2027-01-05', $validity->until(value: ' 2027-01-05 ', today: $today));
+		self::assertNull($validity->until(value: '2026-11-16', today: $today));
+		self::assertNull($validity->until(value: '2026-02-30', today: $today));
+		self::assertNull($validity->until(value: '17-11-2026', today: $today));
 	}//end testADateMustBeRealAndNotPast()
 }//end class
