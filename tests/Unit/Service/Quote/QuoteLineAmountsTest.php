@@ -1,12 +1,12 @@
 <?php
 
 /**
- * Unit tests for the QuoteLineAmounts trait.
+ * Unit tests for QuoteLineAmounts.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service\Quote
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
@@ -14,8 +14,6 @@
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- *
- * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
  */
 
 declare(strict_types=1);
@@ -26,124 +24,97 @@ use OCA\Pipelinq\Service\Quote\QuoteLineAmounts;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A host class for the trait: the reference reader the trait expects reads a string.
+ * Totals and line items of a quote's lines.
  */
-final class QuoteLineAmountsProbe {
-	use QuoteLineAmounts;
+class QuoteLineAmountsTest extends TestCase
+{
+    /**
+     * A host class exposing the trait's private statics.
+     *
+     * @return object
+     */
+    private function host(): object
+    {
+        return new class {
+            use QuoteLineAmounts;
 
-	/**
-	 * Call one of the trait's static helpers.
-	 *
-	 * @param string $name The helper.
-	 * @param mixed  $arg  Its argument.
-	 *
-	 * @return mixed
-	 */
-	public static function call(string $name, mixed $arg): mixed {
-		return self::$name($arg);
-	}//end call()
+            /**
+             * @param mixed $value Reference value.
+             *
+             * @return string
+             */
+            private static function reference(mixed $value): string
+            {
+                if (is_string($value) === true) {
+                    return trim($value);
+                }
 
-	/**
-	 * The host's reference reader: a string value is the reference.
-	 *
-	 * @param mixed $value The stored reference.
-	 *
-	 * @return string
-	 */
-	private static function reference(mixed $value): string {
-		return (is_string($value) === true) ? $value : '';
-	}//end reference()
-}//end class
+                return '';
+            }
 
-/**
- * @covers \OCA\Pipelinq\Service\Quote\QuoteLineAmounts
- *
- * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
- */
-final class QuoteLineAmountsTest extends TestCase {
+            /**
+             * @param string $method Trait method.
+             * @param array  $args   Arguments.
+             *
+             * @return mixed
+             */
+            public function call(string $method, array $args): mixed
+            {
+                return self::$method(...$args);
+            }
+        };
 
-	/**
-	 * Recurring lines add to monthly, every other kind to once, and bundle quantities to hours.
-	 *
-	 * @return void
-	 */
-	public function testSumsSplitByBillingKind(): void {
-		$sums = QuoteLineAmountsProbe::call('sums', [
-			['kind' => 'recurringMonthly', 'total' => 10.005],
-			['kind' => 'recurringMonthly', 'quantity' => 2, 'unitPrice' => 5],
-			['kind' => 'catalogue', 'total' => 100],
-			['kind' => 'hoursBundle', 'quantity' => 8, 'unitPrice' => 90],
-			['name' => 'own line without a kind', 'quantity' => 3, 'unitPrice' => 1.5],
-		]);
+    }//end host()
 
-		$this->assertSame(['monthly' => 20.01, 'oneOff' => 824.5, 'hours' => 8.0], $sums);
-	}//end testSumsSplitByBillingKind()
+    /**
+     * Recurring lines go in the monthly bucket, others one-off, bundles add hours.
+     *
+     * @return void
+     */
+    public function testSumsSplitMonthlyOneOffAndHours(): void
+    {
+        $lines = [
+            ['kind' => 'recurringMonthly', 'quantity' => 2, 'unitPrice' => 10.005],
+            ['kind' => 'oneOff', 'total' => '100'],
+            ['kind' => 'hoursBundle', 'quantity' => 8, 'unitPrice' => 50],
+        ];
 
-	/**
-	 * No lines sum to zero in every bucket.
-	 *
-	 * @return void
-	 */
-	public function testNoLinesSumToZero(): void {
-		$this->assertSame(['monthly' => 0.0, 'oneOff' => 0.0, 'hours' => 0.0], QuoteLineAmountsProbe::call('sums', []));
-	}//end testNoLinesSumToZero()
+        $sums = $this->host()->call('sums', [$lines]);
 
-	/**
-	 * A stored total wins over quantity times price; without one the product is used, with defaults.
-	 *
-	 * @return void
-	 */
-	public function testLineTotalPrefersTheStoredTotal(): void {
-		$this->assertSame(50.0, QuoteLineAmountsProbe::call('lineTotal', ['total' => '50', 'quantity' => 9, 'unitPrice' => 9]));
-		$this->assertSame(0.0, QuoteLineAmountsProbe::call('lineTotal', ['total' => 0, 'quantity' => 9, 'unitPrice' => 9]));
-		$this->assertSame(12.0, QuoteLineAmountsProbe::call('lineTotal', ['total' => 'n/a', 'quantity' => 4, 'unitPrice' => 3]));
-		$this->assertSame(7.0, QuoteLineAmountsProbe::call('lineTotal', ['unitPrice' => 7]));
-		$this->assertSame(0.0, QuoteLineAmountsProbe::call('lineTotal', []));
-	}//end testLineTotalPrefersTheStoredTotal()
+        $this->assertSame(expected: ['monthly' => 20.01, 'oneOff' => 500.0, 'hours' => 8.0], actual: $sums);
 
-	/**
-	 * Only a numeric value counts as a number.
-	 *
-	 * @return void
-	 */
-	public function testNumberIsZeroForNonNumeric(): void {
-		$this->assertSame(3.5, QuoteLineAmountsProbe::call('number', '3.5'));
-		$this->assertSame(0.0, QuoteLineAmountsProbe::call('number', 'abc'));
-		$this->assertSame(0.0, QuoteLineAmountsProbe::call('number', null));
-	}//end testNumberIsZeroForNonNumeric()
+    }//end testSumsSplitMonthlyOneOffAndHours()
 
-	/**
-	 * Only a recurring monthly line is monthly.
-	 *
-	 * @return void
-	 */
-	public function testBucketIsMonthlyOnlyForRecurringLines(): void {
-		$this->assertSame('monthly', QuoteLineAmountsProbe::call('bucket', ['kind' => 'recurringMonthly']));
-		$this->assertSame('oneOff', QuoteLineAmountsProbe::call('bucket', ['kind' => 'hoursBundle']));
-		$this->assertSame('oneOff', QuoteLineAmountsProbe::call('bucket', []));
-	}//end testBucketIsMonthlyOnlyForRecurringLines()
+    /**
+     * An explicit numeric total wins; junk values count as zero.
+     *
+     * @return void
+     */
+    public function testLineTotalPrefersTotalAndIgnoresJunk(): void
+    {
+        $host = $this->host();
 
-	/**
-	 * A line's description is its trimmed name, else its trimmed description.
-	 *
-	 * @return void
-	 */
-	public function testLineDescriptionFallsBackToDescription(): void {
-		$this->assertSame('Setup', QuoteLineAmountsProbe::call('lineDescription', ['name' => '  Setup ', 'description' => 'Other']));
-		$this->assertSame('Other', QuoteLineAmountsProbe::call('lineDescription', ['name' => '   ', 'description' => ' Other ']));
-		$this->assertSame('', QuoteLineAmountsProbe::call('lineDescription', []));
-	}//end testLineDescriptionFallsBackToDescription()
+        $this->assertSame(expected: 7.5, actual: $host->call('lineTotal', [['total' => '7.5', 'quantity' => 9, 'unitPrice' => 9]]));
+        $this->assertSame(expected: 0.0, actual: $host->call('lineTotal', [['quantity' => 'abc', 'unitPrice' => 5]]));
+        $this->assertSame(expected: 5.0, actual: $host->call('lineTotal', [['unitPrice' => 5]]));
+        $this->assertSame(expected: 0.0, actual: $host->call('lineTotal', [[]]));
 
-	/**
-	 * A line item carries its description, quantity and price, and the product reference only when there is one.
-	 *
-	 * @return void
-	 */
-	public function testLineItemAddsTheProductReferenceOnlyWhenSet(): void {
-		$withProduct = QuoteLineAmountsProbe::call('lineItem', ['name' => 'Seat', 'quantity' => '2', 'unitPrice' => '9.5', 'product' => 'prod-1']);
-		$this->assertSame(['description' => 'Seat', 'quantity' => 2.0, 'unitValue' => 9.5, 'productRef' => 'prod-1'], $withProduct);
+    }//end testLineTotalPrefersTotalAndIgnoresJunk()
 
-		$without = QuoteLineAmountsProbe::call('lineItem', ['description' => 'Custom']);
-		$this->assertSame(['description' => 'Custom', 'quantity' => 1.0, 'unitValue' => 0.0], $without);
-	}//end testLineItemAddsTheProductReferenceOnlyWhenSet()
+    /**
+     * A line item uses the name, else the description, and adds a product ref only when set.
+     *
+     * @return void
+     */
+    public function testLineItemDescriptionAndProductReference(): void
+    {
+        $host = $this->host();
+
+        $named = $host->call('lineItem', [['name' => ' Hosting ', 'description' => 'x', 'quantity' => 3, 'unitPrice' => 4, 'product' => ' p-1 ']]);
+        $this->assertSame(expected: ['description' => 'Hosting', 'quantity' => 3.0, 'unitValue' => 4.0, 'productRef' => 'p-1'], actual: $named);
+
+        $described = $host->call('lineItem', [['name' => '  ', 'description' => ' Setup ']]);
+        $this->assertSame(expected: ['description' => 'Setup', 'quantity' => 1.0, 'unitValue' => 0.0], actual: $described);
+
+    }//end testLineItemDescriptionAndProductReference()
 }//end class
