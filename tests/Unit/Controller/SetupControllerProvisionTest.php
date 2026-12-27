@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\SetupController;
+use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCA\Pipelinq\Kernel\Contracts\DemoRegisterImporterInterface;
 use OCA\Pipelinq\Kernel\Contracts\DemoSeedServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
@@ -118,10 +119,9 @@ class SetupControllerProvisionTest extends TestCase {
 			$this->createMock(IRequest::class),
 			$appConfig,
 			$this->settings,
-			$this->demoSeed,
+			new DemoDataSetup($appConfig, $this->demoSeed, $importer, $this->logger),
 			$this->appManager,
-			$this->logger,
-			$importer
+			$this->logger
 		);
 	}//end controller()
 
