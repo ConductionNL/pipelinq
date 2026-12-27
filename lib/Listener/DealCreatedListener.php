@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite;
 use OCA\Pipelinq\Listener\Support\DefersObjectWork;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -73,6 +74,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/event-listener-work-placement/spec.md#requirement-deferred-post-event-work-runs-in-one-actor-forwarded-job
  */
 class DealCreatedListener implements IEventListener, DeferredObjectWork {
+	use ResolvesRegister;
 	use ConfiguredSchemaObjectRead;
 	use ConfiguredSchemaObjectWrite;
 	use DefersObjectWork;

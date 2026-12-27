@@ -99,6 +99,7 @@ class SlaTrackedObjectStoreTest extends TestCase {
  */
 final class SlaTrackedObjectStoreHost {
 	use SlaTrackedObjectStore;
+	use \OCA\Pipelinq\Util\ResolvesRegister;
 
 	/**
 	 * @param IAppConfig         $appConfig The app config.

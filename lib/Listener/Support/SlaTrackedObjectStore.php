@@ -27,7 +27,6 @@ namespace OCA\Pipelinq\Listener\Support;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use Throwable;
 
@@ -85,7 +84,7 @@ trait SlaTrackedObjectStore {
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
 	private function fetch(string $uuid, string $schemaId): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		if ($register === '') {
 			return null;
 		}
@@ -122,7 +121,7 @@ trait SlaTrackedObjectStore {
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
 	private function persist(string $uuid, string $schemaId, array $data): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		if ($register === '' || $schemaId === '' || $uuid === '') {
 			return;
 		}

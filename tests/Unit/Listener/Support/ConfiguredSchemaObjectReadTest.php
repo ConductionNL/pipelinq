@@ -160,6 +160,7 @@ class ConfiguredSchemaObjectReadTest extends TestCase {
  */
 final class ConfiguredSchemaObjectHost {
 	use ConfiguredSchemaObjectRead;
+	use \OCA\Pipelinq\Util\ResolvesRegister;
 	use ConfiguredSchemaObjectWrite;
 
 	private const OBJECT_SCHEMA_KEY = 'thing_schema';

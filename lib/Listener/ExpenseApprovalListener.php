@@ -36,6 +36,7 @@ use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite;
 use OCA\Pipelinq\Listener\Support\DefersObjectWork;
 use OCA\Pipelinq\Util\EntityAccessorTrait;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\EventDispatcher\IEventListener;
@@ -90,6 +91,7 @@ use Throwable;
  *  AP fan-out.
  */
 class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
+	use ResolvesRegister;
 	use EntityAccessorTrait;
 	use ConfiguredSchemaObjectRead;
 	use ConfiguredSchemaObjectWrite;
