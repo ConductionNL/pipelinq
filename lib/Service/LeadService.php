@@ -87,13 +87,6 @@ class LeadService {
 	private const AGGREGATION_FETCH_CAP = 500;
 
 	/**
-	 * Why updateLead refuses a status: lifecycle states move through their own tools.
-	 *
-	 * @var string
-	 */
-	private const UPDATE_STATUS_REFUSAL = 'The status of a lead cannot be set by updateLead: use winLead or loseLead.';
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container The DI container (for OR ObjectService).
@@ -287,29 +280,27 @@ class LeadService {
 		?string $notes = null,
 		?string $status = null,
 	): array {
-		return $this->refuseOrApplyLeadUpdate(
-			id: trim($id),
-			fields: compact('title', 'client', 'value', 'source', 'assignee', 'stage', 'expectedCloseDate', 'priority', 'notes'),
-			status: $status
+		$id = trim($id);
+		$changes = $this->records()->filled(
+			fields: [
+				'title' => trim((string)$title),
+				'client' => $client,
+				'value' => $value,
+				'source' => $source,
+				'assignee' => $assignee,
+				'stage' => $stage,
+				'expectedCloseDate' => $expectedCloseDate,
+				'priority' => $priority,
+				'notes' => $notes,
+			]
 		);
-	}//end updateLead()
 
-	/**
-	 * Refuse an update that changes nothing or sets the status, else apply it.
-	 *
-	 * @param string               $id     The lead uuid, trimmed.
-	 * @param array<string, mixed> $fields Every updatable field as the caller gave it, the title untrimmed.
-	 * @param string|null          $status Refused: lifecycle state moves through winLead/loseLead.
-	 *
-	 * @return array<string, mixed> `['lead' => ...]`, or an MCP error envelope.
-	 *
-	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
-	 */
-	private function refuseOrApplyLeadUpdate(string $id, array $fields, ?string $status): array {
-		$fields['title'] = trim((string)$fields['title']);
-		$changes = $this->records()->filled(fields: $fields);
-
-		$refusal = $this->records()->refusal(id: $id, changes: $changes, status: $status, statusRefusal: self::UPDATE_STATUS_REFUSAL);
+		$refusal = $this->records()->refusal(
+			id: $id,
+			changes: $changes,
+			status: $status,
+			statusRefusal: 'The status of a lead cannot be set by updateLead: use winLead or loseLead.'
+		);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -320,7 +311,7 @@ class LeadService {
 		}
 
 		return $this->applyLeadUpdate(id: $id, changes: $changes, config: $config);
-	}//end refuseOrApplyLeadUpdate()
+	}//end updateLead()
 
 	/**
 	 * Read the lead, merge the changes, stamp a stage change and save.
