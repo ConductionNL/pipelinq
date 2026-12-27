@@ -44,6 +44,7 @@ use OCA\Pipelinq\Service\AppointmentEmailService;
 use OCA\Pipelinq\Service\AvailabilityService;
 use OCA\Pipelinq\Service\BookingService;
 use OCA\Pipelinq\Service\EligibilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WalkInQueueService;
 use OCP\AppFramework\Http;
 use OCP\BackgroundJob\IJobList;
@@ -182,7 +183,7 @@ class BookingAdminControllerTest extends TestCase {
 			availabilityService: $availability,
 			logger: $logger,
 			objectService: $this->objects,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 
 		$this->collaborators = [
 			'container' => $container,
@@ -227,7 +228,7 @@ class BookingAdminControllerTest extends TestCase {
 			logger: $this->collaborators['logger'],
 			jobList: $jobList,
 			objectService: $this->objects,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $this->collaborators['appConfig']),);
 	}//end buildBookingService()
 
 	/**
