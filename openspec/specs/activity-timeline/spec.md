@@ -80,18 +80,13 @@ Users MUST be able to add notes, log calls, and record meetings manually.
 - THEN a timeline entry MUST be created with type `meeting`
 - AND all participants who are Pipelinq contacts MUST have this entry on their timelines
 
-### Requirement: Timeline MUST be filterable and searchable
-The system MUST allow users to find specific interactions quickly through filtering and search.
+### Requirement: Timeline MUST be filterable
+The system MUST allow users to find specific interactions quickly through filtering by type and date range.
 
 #### Scenario: Filter by activity type
 - GIVEN a contact has 50 timeline entries of mixed types
 - WHEN a user filters by type `note`
 - THEN only note entries MUST be shown
-
-#### Scenario: Search timeline content
-- GIVEN a contact has 100 timeline entries
-- WHEN a user searches for "offerte"
-- THEN only entries containing "offerte" in their description or content MUST be shown
 
 #### Scenario: Date range filter
 @e2e exclude covered by ActivityTimelineRulesTest::testEntriesOutsideTheRangeAreDropped (phpunit): with a from and to bound only the entry inside the range stays, an entry two years old and one a second before the lower bound or on the day after the upper bound drop; removing either bound check fails it.
@@ -348,42 +343,6 @@ Pre-defined templates reduce data entry for frequently logged activity types.
 - THEN the template MUST be available to all users when adding timeline entries
 - AND the template MUST enforce that "summary" and "resolution" fields are filled before saving
 
-### Requirement: Timeline MUST support activity search with full-text matching
-
-Timeline MUST support activity search with full-text matching.
-Users must be able to search across all timeline content for an entity.
-
-#### Scenario: Search finds matches in note content
-- GIVEN contact "Maria Bakker" has 80 timeline entries, 3 of which contain the word "subsidie" in their content
-- WHEN the user types "subsidie" in the timeline search box
-- THEN exactly 3 entries MUST be shown
-- AND the search term MUST be highlighted in the results
-- AND the search MUST match against both `content` and `description` fields
-
-#### Scenario: Search with no results shows empty state
-- GIVEN a lead timeline has 20 entries
-- WHEN the user searches for "xyznonexistent"
-- THEN an empty state MUST be shown with the message "Geen activiteiten gevonden voor 'xyznonexistent'"
-- AND a button MUST allow clearing the search to return to the full timeline
-
-### Requirement: Activity export MUST support CSV and JSON formats
-
-Activity export MUST support CSV and JSON formats.
-Timeline data must be exportable for reporting and compliance purposes.
-
-#### Scenario: Export contact timeline as CSV
-- GIVEN contact "Jan de Vries" has 45 timeline entries
-- WHEN the user clicks "Exporteer tijdlijn" and selects CSV format
-- THEN a CSV file MUST be downloaded with columns: Datum, Type, Beschrijving, Gebruiker, Inhoud
-- AND all 45 entries MUST be included regardless of current filter settings
-- AND timestamps MUST be formatted as "dd-mm-yyyy HH:mm" in the Dutch locale
-
-#### Scenario: Export filtered timeline as JSON
-- GIVEN a lead timeline is filtered to show only "call" and "meeting" entries (12 entries)
-- WHEN the user clicks "Exporteer gefilterd" and selects JSON format
-- THEN a JSON file MUST be downloaded containing only the 12 filtered entries
-- AND each entry MUST include all fields: id, entityType, entityId, activityType, actor, timestamp, content, metadata
-
 ### Requirement: Activity reporting MUST provide agent productivity metrics
 
 Activity reporting MUST provide agent productivity metrics.
@@ -423,16 +382,7 @@ The existing Nextcloud Activity integration via `OCP\Activity\IManager` must con
 ### Requirement: Email activity type MUST capture inbound and outbound email interactions
 
 Email activity type MUST capture inbound and outbound email interactions.
-Email exchanges with contacts and clients must be logged in the timeline, whether manually or via integration.
-
-#### Scenario: Manually log an outbound email
-- GIVEN a user clicks "Log e-mail" on contact "Piet Jansen"
-- WHEN they fill in: subject ("Offerte Q2 2026"), recipient (piet@example.nl), and summary ("Offerte verstuurd per e-mail")
-- THEN a timeline entry MUST be created with:
-  - `activityType`: "email"
-  - `direction`: "outbound"
-  - `metadata`: `{"subject": "Offerte Q2 2026", "recipient": "piet@example.nl"}`
-- AND the entry MUST appear on both the contact's and any linked lead's timeline
+Email exchanges with contacts and clients are listed in the timeline from the mails linked to them.
 
 #### Scenario: Email activity links to Nextcloud Mail message
 - GIVEN the user has Nextcloud Mail configured
