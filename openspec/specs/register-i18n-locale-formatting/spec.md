@@ -22,11 +22,15 @@ The `getUserLocale()` function in `src/services/localeUtils.js` (REQ-I18N-001) M
 - **WHEN** `getUserLocale()` is called
 - **THEN** it MUST return `"nl-NL"` (underscore converted to hyphen for Intl API compatibility)
 
+@e2e exclude covered by tests/vitest/localeDetectionAndDates.spec.js 'turns the Nextcloud locale nl_NL into the language tag nl-NL' (vitest: a helper with no page to open)
+
 #### Scenario: Locale read for non-Dutch user
 
 - **GIVEN** a Nextcloud instance with user locale set to `en_GB`
 - **WHEN** `getUserLocale()` is called
 - **THEN** it MUST return `"en-GB"`
+
+@e2e exclude covered by tests/vitest/localeDetectionAndDates.spec.js 'turns en_GB into en-GB for a non-Dutch user' (vitest)
 
 #### Scenario: Fallback when OC global is unavailable
 
@@ -35,11 +39,15 @@ The `getUserLocale()` function in `src/services/localeUtils.js` (REQ-I18N-001) M
 - **THEN** it MUST return `"nl-NL"` as the default fallback
 - **AND** MUST NOT throw an unhandled exception
 
+@e2e exclude half covered by tests/vitest/localeDetectionAndDates.spec.js 'falls back to nl-NL when the OC global is not there' (vitest: OC undefined falls back to nl-NL); the half where `OC.getLocale()` itself throws is not covered, because `getUserLocale()` has no try/catch and would throw
+
 #### Scenario: Empty or falsy locale returned
 
 - **GIVEN** `OC.getLocale()` returns an empty string or null
 - **WHEN** `getUserLocale()` is called
 - **THEN** it MUST return `"nl-NL"` as the fallback
+
+@e2e exclude covered by tests/vitest/localeDetectionAndDates.spec.js 'falls back to nl-NL when the locale is empty or null' (vitest)
 
 ### Requirement: Currency formatting [MVP]
 
@@ -101,11 +109,15 @@ The `formatDate(dateStr, options)` function (REQ-I18N-003) MUST format ISO 8601 
 - **THEN** it MUST return `""` (empty string)
 - **AND** MUST NOT throw an exception
 
+@e2e exclude covered by tests/vitest/localeDetectionAndDates.spec.js 'reads no date as an empty string and does not throw' (vitest)
+
 #### Scenario: Custom Intl options are applied
 
 - **GIVEN** the user locale is `nl-NL`
 - **WHEN** `formatDate("2026-03-20", { month: 'long', year: 'numeric' })` is called
 - **THEN** the month name MUST be rendered in Dutch (e.g. `"maart 2026"`)
+
+@e2e exclude covered by tests/vitest/localeDetectionAndDates.spec.js 'applies the Intl options in the user language' (vitest: nl gives 'maart 2026', en-GB 'March 2026')
 
 ### Requirement: Relative time formatting [MVP]
 
