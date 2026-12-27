@@ -181,4 +181,25 @@ class ObservabilityManifestTest extends TestCase {
 		$this->assertSame('filesystem', $filesystem['type']);
 		$this->assertSame('degraded', $filesystem['severity']);
 	}//end testOnlyTheFilesystemCheckIsDegradedSeverity()
+
+	/**
+	 * The manifest declares the five CRM gauges and the two health checks,
+	 * and nothing else: the counters, histogram, conversion rate and
+	 * dependency checks the spec describes are not built.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-conversion-rate-calculation
+	 */
+	public function testTheManifestDeclaresOnlyTheFiveCrmGauges(): void {
+		$names = array_column($this->observability['metrics'], 'name');
+		sort($names);
+
+		$this->assertSame(
+			['clients_total', 'contacts_total', 'leads_total', 'leads_value_total', 'service_requests_total'],
+			$names
+		);
+		$this->assertSame(['gauge'], array_values(array_unique(array_column($this->observability['metrics'], 'type'))));
+		$this->assertSame(['database', 'filesystem'], array_column($this->observability['health']['checks'], 'id'));
+	}//end testTheManifestDeclaresOnlyTheFiveCrmGauges()
 }//end class
