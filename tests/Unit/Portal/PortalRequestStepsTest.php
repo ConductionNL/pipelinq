@@ -42,6 +42,8 @@ class PortalRequestStepsTest extends TestCase {
 		$this->assertTrue(condition: $steps[2]['review']);
 		$this->assertArrayNotHasKey(key: 'fields', array: $steps[2]);
 		$this->assertSame(expected: 'requestType', actual: $steps[0]['fields'][0]);
+		$this->assertSame(expected: 'Verder naar bijlagen', actual: $steps[0]['nextLabel']);
+		$this->assertArrayNotHasKey(key: 'nextLabel', array: $steps[1]);
 	}//end testTheRequestRunsInThreeSteps()
 
 	/**

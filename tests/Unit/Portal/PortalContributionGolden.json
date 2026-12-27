@@ -1164,6 +1164,7 @@
                     {
                         "id": "details",
                         "title": "Soort en details",
+                        "nextLabel": "Verder naar bijlagen",
                         "fields": [
                             "requestType",
                             "environment",
@@ -1232,7 +1233,7 @@
                         "help": "Een schermafbeelding of document helpt ons het snelst. Niet verplicht.",
                         "type": "file",
                         "multiple": false,
-                        "maxSizeMb": 20
+                        "maxSizeMb": 50
                     }
                 },
                 "submitLabel": "Verstuur antwoord",

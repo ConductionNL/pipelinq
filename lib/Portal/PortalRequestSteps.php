@@ -40,6 +40,12 @@ final class PortalRequestSteps {
 	public const ATTACHMENTS = 'attachmentIds';
 
 	/**
+	 * The forward button of the first step, as board conduction/PtTicketNew
+	 * words it. A portal that does not know `nextLabel` keeps its own words.
+	 */
+	public const DETAILS_NEXT_LABEL = 'Verder naar bijlagen';
+
+	/**
 	 * The largest file a client may attach, in megabytes.
 	 */
 	public const MAX_SIZE_MB = 20;
@@ -83,7 +89,12 @@ final class PortalRequestSteps {
 	 */
 	public static function steps(): array {
 		return [
-			['id' => 'details', 'title' => 'Soort en details', 'fields' => self::DETAIL_FIELDS],
+			[
+				'id' => 'details',
+				'title' => 'Soort en details',
+				'nextLabel' => self::DETAILS_NEXT_LABEL,
+				'fields' => self::DETAIL_FIELDS,
+			],
 			['id' => 'attachments', 'title' => 'Bijlagen', 'fields' => [self::ATTACHMENTS]],
 			['id' => 'send', 'title' => 'Verstuur', 'review' => true],
 		];
