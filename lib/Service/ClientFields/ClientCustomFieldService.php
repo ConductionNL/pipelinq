@@ -28,7 +28,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\ClientFields;
 
 use OCA\Pipelinq\BackgroundJob\ClientCustomFieldPurgeJob;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ClientCustomFieldServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\BackgroundJob\IJobList;
@@ -125,7 +124,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	#[Override]
 	public function fields(): array {
 		return $this->rules->fromStored(
-			stored: $this->appConfig->getValueString(AppIdentity::APP_ID, ClientCustomFields::KEY, '')
+			stored: $this->appConfig->getValueString(ClientCustomFields::APP, ClientCustomFields::KEY, '')
 		);
 	}//end fields()
 
@@ -303,7 +302,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 */
 	private function store(array $fields): void {
 		$this->appConfig->setValueString(
-			AppIdentity::APP_ID,
+			ClientCustomFields::APP,
 			ClientCustomFields::KEY,
 			(string) json_encode(array_values($fields), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
 		);
@@ -318,7 +317,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 */
 	private function clientSchema(): object {
 		$register = $this->registerResolver->resolve();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
+		$schema = $this->appConfig->getValueString(ClientCustomFields::APP, 'client_schema', '');
 		if ($register === '' || $schema === '') {
 			throw new ClientCustomFieldException(message: 'The client schema is not configured yet.', httpStatus: 503);
 		}
