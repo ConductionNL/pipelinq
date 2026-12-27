@@ -65,6 +65,17 @@ class CaseTypeContributionProvider {
 	}//end getCaseTypes()
 
 	/**
+	 * The ticket subtypes, one per `ticketType` value.
+	 *
+	 * @var array<int, array{value: string, title: string}>
+	 */
+	private const TICKET_SUBTYPES = [
+		['value' => 'request', 'title' => 'Request'],
+		['value' => 'complaint', 'title' => 'Complaint'],
+		['value' => 'interaction', 'title' => 'Contact moment'],
+	];
+
+	/**
 	 * The ticket case type, with the discriminator unify-ticket-supertype introduced.
 	 *
 	 * Kept as ONE case type with a subtype rather than three case types,
@@ -81,11 +92,7 @@ class CaseTypeContributionProvider {
 			'register' => 'pipelinq',
 			'schema' => 'ticket',
 			'discriminator' => 'ticketType',
-			'subtypes' => [
-				['value' => 'request', 'title' => 'Request'],
-				['value' => 'complaint', 'title' => 'Complaint'],
-				['value' => 'interaction', 'title' => 'Contact moment'],
-			],
+			'subtypes' => self::TICKET_SUBTYPES,
 			'assigneeProperty' => 'assignee',
 			'statusProperty' => 'status',
 		];

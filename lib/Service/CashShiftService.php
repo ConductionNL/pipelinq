@@ -267,7 +267,7 @@ class CashShiftService implements CashShiftServiceInterface {
 	 * @spec openspec/specs/pos-cash-management/spec.md
 	 */
 	public function recordCount(string $shiftId, float $amount, string $userId, string $notes = ''): array {
-		$shift    = $this->countableShift(shiftId: $shiftId, amount: $amount, userId: $userId);
+		$shift    = $this->countableShift(shiftId: $shiftId, counted: ['amount' => $amount, 'by' => $userId]);
 		$closedAt = $this->now();
 		$count = [
 			'shift' => $shiftId,
@@ -295,9 +295,8 @@ class CashShiftService implements CashShiftServiceInterface {
 	/**
 	 * The open shift a POS operator may count with a non-negative amount.
 	 *
-	 * @param string $shiftId The shift UUID.
-	 * @param float  $amount  The counted cash amount.
-	 * @param string $userId  The acting counter UID.
+	 * @param string                           $shiftId The shift UUID.
+	 * @param array{amount: float, by: string} $counted The counted cash amount and the acting counter UID.
 	 *
 	 * @return array<string, mixed> The shift.
 	 *
@@ -305,15 +304,15 @@ class CashShiftService implements CashShiftServiceInterface {
 	 * @throws OCSNotFoundException If the shift does not exist.
 	 * @throws OCSBadRequestException If the shift is not open or the amount is negative.
 	 */
-	private function countableShift(string $shiftId, float $amount, string $userId): array {
-		$this->requirePosUser(userId: $userId);
+	private function countableShift(string $shiftId, array $counted): array {
+		$this->requirePosUser(userId: $counted['by']);
 
 		$shift = $this->fetchShift(id: $shiftId);
 		if ((string)($shift['status'] ?? '') !== 'open') {
 			throw new OCSBadRequestException('Alleen een open shift kan worden afgesloten en geteld.');
 		}
 
-		if ($amount < 0) {
+		if ($counted['amount'] < 0) {
 			throw new OCSBadRequestException('Het getelde bedrag mag niet negatief zijn.');
 		}
 
@@ -696,7 +695,7 @@ class CashShiftService implements CashShiftServiceInterface {
 			'time' => $approvedAt,
 			'subject' => (string)($shift['reference'] ?? ($shift['id'] ?? '')),
 			'datacontenttype' => 'application/json',
-			'data' => $this->diffEventData(shift: $shift, diff: $diff, approval: ['by' => $userId, 'at' => $approvedAt]),
+			'data' => $this->diffEventData(shift: $shift, approved: $diff + ['approvedBy' => $userId, 'approvedAt' => $approvedAt]),
 		];
 
 		try {
@@ -716,21 +715,20 @@ class CashShiftService implements CashShiftServiceInterface {
 	 * The `data` of the cash-diff-confirmed CloudEvent.
 	 *
 	 * @param array<string, mixed> $shift    The reconciled shift.
-	 * @param array<string, mixed> $diff     The approved diff.
-	 * @param array{by: string, at: string} $approval The approving manager UID and the approval timestamp.
+	 * @param array<string, mixed> $approved The approved diff, with `approvedBy` (the manager UID) and `approvedAt`.
 	 *
 	 * @return array<string, mixed> The event data.
 	 */
-	private function diffEventData(array $shift, array $diff, array $approval): array {
+	private function diffEventData(array $shift, array $approved): array {
 		return [
 			'shift_id' => (string)($shift['id'] ?? $shift['uuid'] ?? ''),
 			'drawer' => (string)($shift['drawer'] ?? ''),
-			'diff_amount' => (float)($diff['diffAmount'] ?? 0),
-			'diff_percentage' => $diff['diffPercentage'] ?? null,
-			'expected_amount' => (float)($diff['expectedAmount'] ?? 0),
-			'actual_amount' => (float)($diff['actualAmount'] ?? 0),
-			'approved_by' => $approval['by'],
-			'approved_at' => $approval['at'],
+			'diff_amount' => (float)($approved['diffAmount'] ?? 0),
+			'diff_percentage' => $approved['diffPercentage'] ?? null,
+			'expected_amount' => (float)($approved['expectedAmount'] ?? 0),
+			'actual_amount' => (float)($approved['actualAmount'] ?? 0),
+			'approved_by' => $approved['approvedBy'],
+			'approved_at' => $approved['approvedAt'],
 		];
 	}//end diffEventData()
 

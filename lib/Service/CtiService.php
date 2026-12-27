@@ -636,33 +636,31 @@ class CtiService implements CtiServiceInterface {
 			);
 		}
 
-		return $this->originated(platform: $platform, call: $call, callResult: $callResult);
+		return $this->originated(call: $call, placed: ['platform' => $platform, 'result' => $callResult]);
 	}//end dialOut()
 
 	/**
 	 * The outcome of a placed call, with its pre-created contactmoment when the platform accepted it.
 	 *
-	 * @param string        $platform   The active platform.
-	 * @param PendingCall   $call       The outbound call.
-	 * @param CtiCallResult $callResult The adapter's answer.
+	 * @param PendingCall                                     $call   The outbound call.
+	 * @param array{platform: string, result: CtiCallResult} $placed The active platform and the adapter's answer.
 	 *
 	 * @return OriginateResult The outcome.
 	 */
-	private function originated(string $platform, PendingCall $call, CtiCallResult $callResult): OriginateResult {
+	private function originated(PendingCall $call, array $placed): OriginateResult {
+		$result        = $placed['result'];
+		$extra         = ['telephony_platform' => $placed['platform'], 'external_call_id' => ($result->externalCallId ?? '')];
 		$interactionId = null;
-		if ($callResult->success === true) {
-			$interactionId = $this->createPendingContactmoment(
-				call: $call,
-				extra: ['telephony_platform' => $platform, 'external_call_id' => ($callResult->externalCallId ?? '')],
-			);
+		if ($result->success === true) {
+			$interactionId = $this->createPendingContactmoment(call: $call, extra: $extra);
 		}
 
 		return new OriginateResult(
-			success: $callResult->success,
-			externalCallId: $callResult->externalCallId,
+			success: $result->success,
+			externalCallId: $result->externalCallId,
 			interactionId: $interactionId,
-			error: $callResult->error,
-			platform: $platform,
+			error: $result->error,
+			platform: $placed['platform'],
 		);
 	}//end originated()
 

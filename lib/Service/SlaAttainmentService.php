@@ -456,12 +456,9 @@ class SlaAttainmentService implements SlaAttainmentServiceInterface {
 	 * @return array{tracked: array<string, array<string, mixed>>, policies: array<string, array<string, mixed>>, clients: array<string, string>}
 	 */
 	private function buildGroupingContext(string $groupBy, array $trackedRows): array {
-		$tracked = [];
-		foreach ($trackedRows as $row) {
-			if (($row['id'] ?? '') !== '') {
-				$tracked[(string)$row['id']] = $row;
-			}
-		}
+		// Tracked rows by id; a row without one is left out, a repeated id keeps the last row.
+		$withId  = array_values(array_filter($trackedRows, static fn (array $row): bool => ($row['id'] ?? '') !== ''));
+		$tracked = array_combine(array_map(static fn (array $row): string => (string)$row['id'], $withId), $withId);
 
 		$policies = [];
 		if (in_array($groupBy, ['policy', 'tier'], true) === true) {
