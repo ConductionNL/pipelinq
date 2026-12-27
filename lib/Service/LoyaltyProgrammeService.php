@@ -136,6 +136,7 @@ class LoyaltyProgrammeService implements LoyaltyProgrammeServiceInterface {
 	 * @throws RuntimeException When validation fails.
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-001
 	 */
+	#[\Override]
 	public function activate(string $programmeId, string $activatedBy): array {
 		$programme = $this->getProgramme(programmeId: $programmeId);
 		if ($programme === null) {

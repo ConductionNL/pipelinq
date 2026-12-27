@@ -171,6 +171,7 @@ class BlastService implements BlastServiceInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)   $isDraft selects the documented
 	 *  dry-run preview mode; it is the method's defined contract, not a toggle to split.
 	 */
+	#[\Override]
 	public function sendBlast(string $blastId, bool $isDraft = false): array {
 		$blast = $this->loadBlast(blastId: $blastId);
 		$refusal = $this->sendRefusal(blast: $blast);
@@ -372,6 +373,7 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-mail-transports/specs/marketing-blast/spec.md#requirement-send-via-openconnector-with-per-tenant-provider
 	 */
+	#[\Override]
 	public function dispatchBlastDeliveries(string $blastId, int $maxPerSecond = 100): int {
 		$blast = $this->loadBlast(blastId: $blastId);
 		if ($blast === null) {
@@ -624,6 +626,7 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-04-blast-attribution-services/tasks.md#task-2.3
 	 */
+	#[\Override]
 	public function updateBlastTotals(string $blastId): void {
 		$blast = $this->loadBlast(blastId: $blastId);
 		if ($blast === null) {
@@ -739,6 +742,7 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ListPage::clamped() is the value object's named constructor.
 	 */
+	#[\Override]
 	public function listBlasts(?string $status, int $page, int $limit): array {
 		$window = ListPage::clamped(page: $page, limit: $limit);
 		$filters = [];
@@ -770,6 +774,7 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
 	 */
+	#[\Override]
 	public function getBlastById(string $blastId): ?array {
 		if ($blastId === '') {
 			return null;
@@ -795,6 +800,7 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
 	 */
+	#[\Override]
 	public function createDraftBlast(array $payload, string $createdByUid): array {
 		$error = $this->validateDraftBlastPayload(payload: $payload);
 		if ($error !== null) {
@@ -968,6 +974,7 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
 	 */
+	#[\Override]
 	public function patchBlastName(string $blastId, string $name): ?array {
 		if (trim($name) === '') {
 			return null;
@@ -1003,6 +1010,7 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
 	 */
+	#[\Override]
 	public function cancelBlast(string $blastId): array {
 		$blast = $this->loadBlast(blastId: $blastId);
 		if ($blast === null) {
@@ -1048,6 +1056,7 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ListPage::clamped() is the value object's named constructor.
 	 */
+	#[\Override]
 	public function listDeliveriesForBlast(string $blastId, int $page, int $limit): array {
 		$window = ListPage::clamped(page: $page, limit: $limit);
 		if ($blastId === '') {
@@ -1252,6 +1261,7 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-mail-templates/spec.md#REQ-MMT-002
 	 */
+	#[\Override]
 	public function audienceRecipients(string $segmentId, string $listId, string $channel): array {
 		if ($segmentId === '' && $listId === '') {
 			return [];

@@ -61,6 +61,7 @@ class LoyaltyPaymentService implements LoyaltyPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-transactions/spec.md#requirement-loyalty-points-can-pay-part-of-a-sale
 	 */
+	#[\Override]
 	public function payWithPoints(string $accountId, int $points, string $posTransactionId): array {
 		return $this->payFor(spend: ['accountId' => $accountId, 'points' => $points, 'posTransactionId' => $posTransactionId]);
 	}//end payWithPoints()

@@ -165,6 +165,7 @@ class SatisfactionAggregationService implements SatisfactionAggregationServiceIn
 	 *
 	 * @spec openspec/specs/customer-360/spec.md#requirement-per-client-satisfaction-panel
 	 */
+	#[\Override]
 	public function forClient(string $clientId, ?DateTimeImmutable $now = null): array {
 		$responses = $this->responsesFor(clientId: $clientId);
 

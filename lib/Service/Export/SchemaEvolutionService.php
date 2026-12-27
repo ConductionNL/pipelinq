@@ -50,6 +50,7 @@ class SchemaEvolutionService implements SchemaEvolutionServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-009-02
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-009-03
 	 */
+	#[\Override]
 	public function compareColumns(array $current, array $previous): array {
 		$changes = [];
 

@@ -96,6 +96,7 @@ abstract class AbstractPaymentAdapter implements PaymentProviderInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-001
 	 */
+	#[\Override]
 	abstract public function getName(): string;
 
 	/**
@@ -107,6 +108,7 @@ abstract class AbstractPaymentAdapter implements PaymentProviderInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-001
 	 */
+	#[\Override]
 	public function setHttpTransport(?HttpTransport $transport): void {
 		$this->http = $transport;
 	}//end setHttpTransport()

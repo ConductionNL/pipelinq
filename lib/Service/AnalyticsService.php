@@ -289,6 +289,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
 	 * @spec openspec/specs/report-periods-and-delivery/spec.md#REQ-RPD-001
 	 */
+	#[\Override]
 	public function getOverview(string $period = self::DEFAULT_PERIOD): array {
 		if (in_array($period, self::ALLOWED_OVERVIEW_PERIODS, true) === false) {
 			throw new InvalidArgumentException(message: 'Invalid period');
@@ -502,6 +503,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
 	 */
+	#[\Override]
 	public function getTrends(string $metric, string $period = self::DEFAULT_PERIOD): array {
 		if (in_array($metric, self::ALLOWED_TREND_METRICS, true) === false) {
 			throw new InvalidArgumentException(message: 'Unsupported metric');
@@ -696,6 +698,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
 	 */
+	#[\Override]
 	public function getFunnels(): array {
 		$leads = $this->findObjects(schemaKey: 'lead_schema');
 		$requests = $this->findTickets(ticketType: TicketService::TYPE_REQUEST);
@@ -791,6 +794,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/commercial-dashboard/spec.md
 	 */
+	#[\Override]
 	public function getCommercialOverview(string $period = self::DEFAULT_PERIOD, array $leadFilter = []): array {
 		if (in_array($period, self::ALLOWED_OVERVIEW_PERIODS, true) === false) {
 			throw new InvalidArgumentException(message: 'Invalid period');

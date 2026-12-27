@@ -268,6 +268,7 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 *
 	 * @spec exclude Demo-data choice list; ADR-111 rule 1 has no per-app behavioural spec.
 	 */
+	#[\Override]
 	public function listChoices(): array {
 		return self::CHOICES;
 	}//end listChoices()
@@ -279,6 +280,7 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
+	#[\Override]
 	public function seed(): array {
 		$context = $this->resolveContext();
 		if ($context === null) {
@@ -536,6 +538,7 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
+	#[\Override]
 	public function remove(): array {
 		$context = $this->resolveContext();
 		if ($context === null) {

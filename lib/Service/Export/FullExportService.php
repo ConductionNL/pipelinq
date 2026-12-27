@@ -142,6 +142,7 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @spec openspec/changes/data-portability-full-export/specs/data-portability/spec.md#REQ-DPE-002
 	 */
+	#[\Override]
 	public function exportFor(string $userId): array {
 		$now      = $this->timeFactory->getDateTime();
 		$name     = 'pipelinq-export-' . $now->format('Y-m-d-His') . '.zip';

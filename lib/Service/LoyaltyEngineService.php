@@ -98,6 +98,7 @@ class LoyaltyEngineService implements LoyaltyEngineServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
+	#[\Override]
 	public function processPosTransaction(string $customerId, array $transaction): array {
 		if ($customerId === '') {
 			return [];

@@ -131,6 +131,7 @@ class OptOutService implements OptOutServiceInterface {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-01
 	 */
+	#[\Override]
 	public function recordFromBrpResponse(
 		#[SensitiveParameter]
 		string $rawBsn,
@@ -167,6 +168,7 @@ class OptOutService implements OptOutServiceInterface {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-02
 	 */
+	#[\Override]
 	public function recordLocalOptOut(
 		#[SensitiveParameter]
 		string $rawBsn,

@@ -91,6 +91,7 @@ class RegisterResolverService implements RegisterResolverServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-pipelinq-or-register-resolver/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function resolve(string $logicalName = 'default'): string {
 		if (array_key_exists($logicalName, $this->cache) === true) {
 			return $this->cache[$logicalName];

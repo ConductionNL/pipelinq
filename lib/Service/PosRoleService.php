@@ -85,6 +85,7 @@ class PosRoleService implements PosRoleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#2.1
 	 */
+	#[\Override]
 	public function listRoles(): array {
 		[$register, $schema] = $this->config(schemaKey: 'posRole_schema');
 
@@ -117,6 +118,7 @@ class PosRoleService implements PosRoleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#2.1
 	 */
+	#[\Override]
 	public function getRole(string $id): array {
 		[$register, $schema] = $this->config(schemaKey: 'posRole_schema');
 
@@ -149,6 +151,7 @@ class PosRoleService implements PosRoleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#2.1
 	 */
+	#[\Override]
 	public function saveRole(array $data, string $id = ''): array {
 		$name = trim((string)($data['name'] ?? ''));
 		if ($name === '') {
@@ -189,6 +192,7 @@ class PosRoleService implements PosRoleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#2.1
 	 */
+	#[\Override]
 	public function deleteRole(string $id): void {
 		// Ensure the role exists first (throws OCSNotFoundException).
 		$this->getRole(id: $id);

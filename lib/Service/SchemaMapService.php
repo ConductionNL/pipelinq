@@ -114,6 +114,7 @@ class SchemaMapService implements SchemaMapServiceInterface {
 	 * @return ?string The entity type or null.
 	 * @spec   openspec/changes/reverse-2026-05-26-be-settings/tasks.md#task-11
 	 */
+	#[\Override]
 	public function resolveEntityType(?string $schemaId): ?string {
 		if ($schemaId === null || $schemaId === '') {
 			return null;

@@ -48,6 +48,7 @@ final class CallReviewTotal implements CallReviewTotalInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-a-reviewer-scores-a-call-and-writes-coaching-points-req-crv-002
 	 */
+	#[\Override]
 	public function totalOf(array $criteria, array $scores): ?float {
 		$byKey = $this->scoresByKey(scores: $scores);
 		$weighted = 0.0;
@@ -88,6 +89,7 @@ final class CallReviewTotal implements CallReviewTotalInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-the-agent-agrees-the-coaching-points-req-crv-003
 	 */
+	#[\Override]
 	public function statusOf(string $status, array $coachingPoints): string {
 		if ($status !== 'shared' || $coachingPoints === []) {
 			return $status;

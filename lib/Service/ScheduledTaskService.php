@@ -131,6 +131,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getScheduledTasks(array $params): array {
 		[$registerId, $schemaId] = $this->store->location();
 		if ($registerId === '' || $schemaId === '') {
@@ -247,6 +248,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getScheduledTask(string $id): array {
 		[$registerId, $schemaId] = $this->store->location();
 		if ($registerId === '' || $schemaId === '') {
@@ -288,6 +290,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
+	#[\Override]
 	public function createScheduledTask(array $data): array {
 		$this->validateTaskInput(data: $data);
 
@@ -371,6 +374,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
+	#[\Override]
 	public function updateScheduledTask(string $id, array $data): array {
 		$existing = $this->getScheduledTask(id: $id);
 
@@ -420,6 +424,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
+	#[\Override]
 	public function deleteScheduledTask(string $id): void {
 		$task = $this->getScheduledTask(id: $id);
 		$uuid = (string)($task['id'] ?? '');
@@ -509,6 +514,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getPendingTasks(int $windowMinutes = 60): array {
 		$windowMinutes = $this->clampWindow(windowMinutes: $windowMinutes);
 
@@ -622,6 +628,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
+	#[\Override]
 	public function processScheduledTasks(): void {
 		// Due-soon tasks (deadline within the next 4 hours) → notify + in_behandeling.
 		$dueSoon = $this->getPendingTasks(windowMinutes: self::EXPIRY_THRESHOLD_MINUTES);
@@ -796,6 +803,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
+	#[\Override]
 	public function authorizeTaskMutation(array $task, string $userId): void {
 		$this->rights->authorizeTaskMutation(task: $task, userId: $userId);
 	}//end authorizeTaskMutation()
@@ -841,6 +849,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-manifest-i18n-tenant/tasks.md#task-9.3
 	 */
+	#[\Override]
 	public function applyAcceptLanguage(string $acceptLanguage): void {
 		$this->store->applyAcceptLanguage(acceptLanguage: $acceptLanguage);
 	}//end applyAcceptLanguage()

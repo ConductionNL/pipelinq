@@ -133,6 +133,7 @@ class LabelRenameService implements LabelRenameServiceInterface {
 	 *
 	 * @spec openspec/specs/shared-labels/spec.md#scenario-a-renamed-label-follows-its-items
 	 */
+	#[\Override]
 	public function rename(string $labelId, string $name): array {
 		$userId = $this->requireAdmin();
 		$name = $this->validName(name: $name);
@@ -267,6 +268,7 @@ class LabelRenameService implements LabelRenameServiceInterface {
 	 *
 	 * @spec openspec/specs/shared-labels/spec.md#scenario-a-renamed-label-follows-its-items
 	 */
+	#[\Override]
 	public function rewriteAll(string $from, string $to, string $userId): int {
 		if ($from === '' || $to === '' || $this->groupManager->isAdmin($userId) === false) {
 			return 0;

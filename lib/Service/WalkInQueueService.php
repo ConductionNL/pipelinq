@@ -366,6 +366,7 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	public function rebalance(): int {
 		$waiting = $this->listByStatus(status: 'waiting');
 		if ($waiting === []) {

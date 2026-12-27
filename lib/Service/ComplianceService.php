@@ -375,6 +375,7 @@ class ComplianceService implements ComplianceServiceInterface {
 	 * @spec openspec/specs/marketing-compliance/spec.md#requirement-blast-cannot-send-without-lawful-basis
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-promotional-send-skips-a-customer-in-dunning
 	 */
+	#[\Override]
 	public function checkSegmentCompliance(string $segmentId, string $channel, string $intent = self::INTENT_PROMOTIONAL): array {
 		$channel = strtolower(trim($channel));
 		$members = $this->segmentService->getMembersForBlast(segmentId: $segmentId);

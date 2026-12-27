@@ -86,6 +86,7 @@ class EventReminderService implements EventReminderServiceInterface
      *
      * @spec openspec/specs/campaign-events/spec.md
      */
+    #[\Override]
     public function send(string $eventId): array
     {
         $event = $this->reader->read(id: $eventId, schemaKey: 'campaignEvent_schema');
