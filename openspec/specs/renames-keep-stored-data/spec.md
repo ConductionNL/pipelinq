@@ -15,16 +15,19 @@ Describes, after the fact (spec round of 2026-10-07), how pipelinq keeps a custo
 @e2e exclude after-the-fact spec of a repair step (spec round 2026-10-07); covered by the repair step's PHPUnit test.
 
 #### Scenario: Amounts survive the move to English names
+@e2e exclude covered in part by RenameDutchColumnsTest::testRunRenamesAnExistingDutchColumn and testRunIssuesExactlyTheseStatements (phpunit): a Dutch column alone is moved with `ALTER TABLE ... RENAME COLUMN`, which keeps its rows, and no statement drops or recreates the table; swapping the rename for `RENAME TO` fails both. Not covered: reading the contracts through the app, and `bedrag` itself (the tests use the first and `aangemaakt` map entries).
 - WHEN an install holding contracts with values in column `bedrag` is upgraded
 - THEN after the upgrade the same values MUST be in column `amount`
 - AND reading the contracts through the app MUST show those amounts
 
 #### Scenario: Both columns already exist
+@e2e exclude covered by RenameDutchColumnsTest::testRunIssuesExactlyTheseStatements (phpunit): next to a filled `aantal`, an existing `count` gets exactly one `UPDATE ... SET count = aantal WHERE count IS NULL AND aantal IS NOT NULL` and the old column is not dropped, since the whole statement list is asserted; flipping the NULL test fails it.
 - WHEN OpenRegister has already added an empty `amount` column next to a filled `bedrag`
 - THEN the repair MUST copy the values into `amount` where it is empty
 - AND MUST leave `bedrag` in place
 
 #### Scenario: Running it twice
+@e2e exclude covered in part by RenameDutchColumnsTest::testRunIssuesExactlyTheseStatements (phpunit): a table whose column is already the English `count` or an unmapped `uuid` gets no statement, so a table that is already migrated stays untouched. Not covered: a second run over a whole migrated install, and rows staying unchanged.
 - WHEN the repair runs on an install it has already migrated
 - THEN it MUST change no row and no column
 
