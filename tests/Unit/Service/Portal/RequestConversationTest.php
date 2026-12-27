@@ -245,7 +245,7 @@ class RequestConversationTest extends TestCase {
 				],
 			],
 			rows: []
-		)->timeline(requestId: 'req-1', labels: ['new' => 'Ontvangen', 'in_progress' => 'In behandeling']);
+		)->timeline(requestId: 'req-1', labels: ['nl' => ['new' => 'Ontvangen', 'in_progress' => 'In behandeling']]);
 
 		$this->assertSame(
 			[
@@ -291,7 +291,7 @@ class RequestConversationTest extends TestCase {
 				],
 			],
 			rows: []
-		)->timeline(requestId: 'req-1', labels: ['new' => 'Ontvangen', 'in_progress' => 'In behandeling']);
+		)->timeline(requestId: 'req-1', labels: ['nl' => ['new' => 'Ontvangen', 'in_progress' => 'In behandeling']]);
 
 		$this->assertSame(
 			[
@@ -328,8 +328,10 @@ class RequestConversationTest extends TestCase {
 			rows: []
 		)->timeline(
 			requestId: 'req-1',
-			labels: ['new' => 'Ontvangen', 'in_progress' => 'In behandeling'],
-			languages: ['en' => ['new' => 'Received', 'in_progress' => 'In progress']]
+			labels: [
+				'nl' => ['new' => 'Ontvangen', 'in_progress' => 'In behandeling'],
+				'en' => ['new' => 'Received', 'in_progress' => 'In progress'],
+			]
 		);
 
 		$assigned = ['en' => 'Assigned to Sam Pieters'];
@@ -360,13 +362,12 @@ class RequestConversationTest extends TestCase {
 
 		$timeline = $this->conversation(request: $request, rows: [])->timeline(
 			requestId: 'req-1',
-			labels: ['new' => 'Ontvangen'],
-			languages: ['de' => ['new' => 'Eingegangen']]
+			labels: ['nl' => ['new' => 'Ontvangen'], 'de' => ['new' => 'Eingegangen']]
 		);
 		$this->assertSame(expected: ['de' => 'Eingegangen'], actual: $timeline[0]['messages']);
 		$this->assertArrayNotHasKey(key: 'messages', array: $timeline[1]);
 
-		$dutch = $this->conversation(request: $request, rows: [])->timeline(requestId: 'req-1', labels: ['new' => 'Ontvangen']);
+		$dutch = $this->conversation(request: $request, rows: [])->timeline(requestId: 'req-1', labels: ['nl' => ['new' => 'Ontvangen']]);
 		$this->assertSame(expected: ['Ontvangen', 'Toegewezen aan Sam Pieters'], actual: array_column($dutch, 'message'));
 		$this->assertArrayNotHasKey(key: 'messages', array: $dutch[0]);
 		$this->assertArrayNotHasKey(key: 'messages', array: $dutch[1]);

@@ -967,7 +967,7 @@ class PortalContributionProvider {
 			return [];
 		}
 
-		return $this->conversation->timeline(requestId: $id, labels: self::STATUS_LABELS, languages: self::STATUS_LABELS_IN);
+		return $this->conversation->timeline(requestId: $id, labels: ['nl' => self::STATUS_LABELS] + self::STATUS_LABELS_IN);
 	}//end requestTimeline()
 
 	/**
