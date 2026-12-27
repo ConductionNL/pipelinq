@@ -196,7 +196,7 @@ describe('ExportDestinationForm', () => {
 		expect(store.saveObject.mock.calls[0][1]).not.toHaveProperty('id')
 	})
 
-	it('saves whether the destination is the municipality\'s own system, off by default', async () => {
+	it("saves whether the destination is the municipality's own system, off by default", async () => {
 		const { wrapper } = mountForm(ExportDestinationForm)
 		expect(wrapper.vm.model.ownSystem).toBe(false)
 		wrapper.vm.model.ownSystem = true
