@@ -38,7 +38,9 @@ class QuoteExpiryJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheJobRunsEveryTwoMinutes(): void {
-		$job = new QuoteExpiryJob(time: $this->createStub(originalClassName: ITimeFactory::class), expiry: $this->createStub(originalClassName: QuoteExpiry::class));
+		$time   = $this->createStub(originalClassName: ITimeFactory::class);
+		$expiry = $this->createStub(originalClassName: QuoteExpiry::class);
+		$job    = new QuoteExpiryJob(time: $time, expiry: $expiry);
 
 		$this->assertSame(expected: 120, actual: $job->getInterval());
 	}//end testTheJobRunsEveryTwoMinutes()
