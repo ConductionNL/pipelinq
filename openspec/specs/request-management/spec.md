@@ -139,7 +139,6 @@ The system MUST enforce allowed status transitions as defined in the transition 
 The system MUST provide a full list view with search, sort, filter, and pagination. The current basic table MUST be enhanced with filtering controls and sortable columns.
 
 #### Scenario: Default list display
-@e2e exclude covered in part by tests/vitest/ticketListPills.spec.js 'draws the board tones' and tests/vitest/simpleTicketListNewestFirst.spec.js 'sorts the newest ticket first' (vitest): the Tickets list draws type and status as badges and the simple list sorts by `occurredAt`, newest first. The list columns differ from this scenario: it has type, title, status, priority, channel, direction, date (`occurredAt`, not `requestedAt`) and municipality, and no assignee column. Not asserted: the page of 15 requests
 - **WHEN** user navigates to the request list with 15 requests
 - **THEN** the system MUST display a paginated table with columns: title, status (badge), priority (badge), assignee, channel, requestedAt
 - **THEN** default sort MUST be `requestedAt` descending
@@ -182,7 +181,6 @@ The system MUST provide a full list view with search, sort, filter, and paginati
 - **THEN** clicking again MUST reverse the sort order
 
 #### Scenario: Pagination
-@e2e exclude no test asserts this yet: the Tickets list pages by 8 (`pagination.limit` in the manifest), not by 25 as this scenario says, and no test checks the page navigation
 - **WHEN** user views the list with 50 requests and page size 25
 - **THEN** the system MUST display 25 requests with navigation to page 2
 
