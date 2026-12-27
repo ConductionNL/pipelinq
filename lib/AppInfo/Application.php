@@ -523,7 +523,7 @@ class Application extends App implements IBootstrap {
 		$server = $context->getServerContainer();
 		$appStoreLookup = [];
 		try {
-			$appFetcher = $server->get(\OC\App\AppStore\Fetcher\AppFetcher::class);
+			$appFetcher = $server->get('OC\\App\\AppStore\\Fetcher\\AppFetcher');
 			foreach ($appFetcher->get() as $storeApp) {
 				if (empty($storeApp['id']) === false && empty($storeApp['categories']) === false) {
 					$appStoreLookup[$storeApp['id']] = (array)$storeApp['categories'];
