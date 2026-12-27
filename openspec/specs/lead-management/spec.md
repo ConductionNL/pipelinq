@@ -356,7 +356,7 @@ The system MUST support tracking where leads originate from. Source values are m
 The system MUST support assigning leads to Nextcloud users. Assignment determines which user is responsible for the lead and controls visibility in the My Work view.
 
 #### Scenario 29: Assign lead to a user
-@e2e exclude no test asserts this yet: the lead schema stores the assigned user in `assignee` (a Nextcloud user id; this scenario used to say `assignedTo`). Only the list's "assigned to me" filter and its "Unassigned" option are asserted, by tests/vitest/leadListBehaviour.spec.js. Nothing asserts the write, or that the lead appears in or leaves My Work
+@e2e exclude no test asserts this yet: the lead schema stores the assigned user in `assignee` (a Nextcloud user id; this scenario used to say `assignedTo`). Only the list's "Mine" quick filter (`assignee: '@me'`) is asserted, by tests/vitest/leadListBehaviour.spec.js 'builds the quick filters with the stale threshold in the out-of-date filter'. Nothing asserts the write, or that the lead appears in or leaves My Work
 
 - GIVEN an unassigned lead "TechCorp inquiry"
 - WHEN the user assigns it to Nextcloud user "maria" (display name "Maria van Dijk")
@@ -365,7 +365,7 @@ The system MUST support assigning leads to Nextcloud users. Assignment determine
 - AND the lead list and kanban card MUST show Maria's name/avatar as the assignee
 
 #### Scenario 30: Reassign lead to a different user
-@e2e exclude no test asserts this yet: the lead schema stores the assigned user in `assignee` (a Nextcloud user id; this scenario used to say `assignedTo`). Only the list's "assigned to me" filter and its "Unassigned" option are asserted, by tests/vitest/leadListBehaviour.spec.js. Nothing asserts the write, or that the lead appears in or leaves My Work
+@e2e exclude no test asserts this yet: the lead schema stores the assigned user in `assignee` (a Nextcloud user id; this scenario used to say `assignedTo`). Only the list's "Mine" quick filter (`assignee: '@me'`) is asserted, by tests/vitest/leadListBehaviour.spec.js 'builds the quick filters with the stale threshold in the out-of-date filter'. Nothing asserts the write, or that the lead appears in or leaves My Work
 
 - GIVEN a lead "TechCorp inquiry" assigned to "jan"
 - WHEN the user reassigns it to "pieter"
@@ -375,7 +375,7 @@ The system MUST support assigning leads to Nextcloud users. Assignment determine
 - AND the audit trail MUST record the reassignment (from "jan" to "pieter")
 
 #### Scenario 31: Unassign a lead
-@e2e exclude no test asserts this yet: the lead schema stores the assigned user in `assignee` (a Nextcloud user id; this scenario used to say `assignedTo`). Only the list's "assigned to me" filter and its "Unassigned" option are asserted, by tests/vitest/leadListBehaviour.spec.js. Nothing asserts the write, or that the lead appears in or leaves My Work
+@e2e exclude no test asserts this yet: the lead schema stores the assigned user in `assignee` (a Nextcloud user id; this scenario used to say `assignedTo`). Only the list's "Mine" quick filter (`assignee: '@me'`) is asserted, by tests/vitest/leadListBehaviour.spec.js 'builds the quick filters with the stale threshold in the out-of-date filter'. Nothing asserts the write, or that the lead appears in or leaves My Work
 
 - GIVEN a lead assigned to "maria"
 - WHEN the user clears the assignee (sets to empty/null)
