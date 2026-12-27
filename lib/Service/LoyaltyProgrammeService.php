@@ -86,18 +86,12 @@ class LoyaltyProgrammeService implements LoyaltyProgrammeServiceInterface {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-001-01
 	 */
 	public function validateForActivation(string $programmeId): array {
-		$errors = [];
 		$programme = $this->getProgramme(programmeId: $programmeId);
 		if ($programme === null) {
 			return ['Programme not found.'];
 		}
 
-		// Date range.
-		$start = (string)($programme['startDate'] ?? '');
-		$end = (string)($programme['endDate'] ?? '');
-		if ($start !== '' && $end !== '' && $start > $end) {
-			$errors[] = 'Cannot activate: einddatum must be after startdatum';
-		}
+		$errors = self::dateRangeErrors(programme: $programme);
 
 		// At least one rule.
 		$rules = $this->countByProgramme(schemaKey: 'pointsRule_schema', programmeId: $programmeId);
@@ -113,6 +107,23 @@ class LoyaltyProgrammeService implements LoyaltyProgrammeServiceInterface {
 
 		return $errors;
 	}//end validateForActivation()
+
+	/**
+	 * The refusal for a programme that ends before it starts; open ends pass.
+	 *
+	 * @param array<string, mixed> $programme The programme.
+	 *
+	 * @return array<int, string> The error, or [].
+	 */
+	private static function dateRangeErrors(array $programme): array {
+		$start = (string)($programme['startDate'] ?? '');
+		$end = (string)($programme['endDate'] ?? '');
+		if ($start !== '' && $end !== '' && $start > $end) {
+			return ['Cannot activate: einddatum must be after startdatum'];
+		}
+
+		return [];
+	}//end dateRangeErrors()
 
 	/**
 	 * Activate a programme (transition concept -> actief).
