@@ -187,8 +187,8 @@ class WorkBucketsTest extends TestCase {
 		usort($rows, (new WorkBuckets())->comparator(sort: 'priority'));
 
 		self::assertSame(
-			['urgent-late', 'high-early', 'high-late', 'normal-early', 'normal-late', 'normal-none', 'low-early'],
-			array_column($rows, 'id')
+			expected: ['urgent-late', 'high-early', 'high-late', 'normal-early', 'normal-late', 'normal-none', 'low-early'],
+			actual: array_column($rows, 'id')
 		);
 	}//end testPriorityComesFirstThenTheDueDateAscending()
 
@@ -201,17 +201,17 @@ class WorkBucketsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPassedTermIsAnsweredTodayAndNoTermWaitsOnMe(): void {
-		$passed = $this->row('request', ['status' => 'in_progress', 'slaDeadline' => '2026-10-05T09:00:00+00:00']);
-		self::assertSame('answer-today', $passed['bucket']);
-		self::assertSame('late', $passed['dueGroup']);
+		$passed = $this->row(kind: 'request', record: ['status' => 'in_progress', 'slaDeadline' => '2026-10-05T09:00:00+00:00']);
+		self::assertSame(expected: 'answer-today', actual: $passed['bucket']);
+		self::assertSame(expected: 'late', actual: $passed['dueGroup']);
 
-		$today = $this->row('request', ['status' => 'new', 'slaDeadline' => '2026-10-07T17:00:00+00:00']);
-		self::assertSame('answer-today', $today['bucket']);
-		self::assertSame('today', $today['dueGroup']);
+		$today = $this->row(kind: 'request', record: ['status' => 'new', 'slaDeadline' => '2026-10-07T17:00:00+00:00']);
+		self::assertSame(expected: 'answer-today', actual: $today['bucket']);
+		self::assertSame(expected: 'today', actual: $today['dueGroup']);
 
-		$none = $this->row('request', ['status' => 'in_progress']);
-		self::assertSame('waiting-on-me', $none['bucket']);
-		self::assertNull($none['dueAt']);
+		$none = $this->row(kind: 'request', record: ['status' => 'in_progress']);
+		self::assertSame(expected: 'waiting-on-me', actual: $none['bucket']);
+		self::assertNull(actual: $none['dueAt']);
 	}//end testAPassedTermIsAnsweredTodayAndNoTermWaitsOnMe()
 
 	/**
