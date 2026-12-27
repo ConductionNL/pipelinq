@@ -150,7 +150,7 @@ class KccWerkplekServiceCoverageTest extends TestCase {
 			appConfig: $appConfig,
 			logger: $this->logger,
 			ticketService: $tickets,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end service()
 
 	/**

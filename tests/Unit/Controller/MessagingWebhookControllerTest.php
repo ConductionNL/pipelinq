@@ -42,6 +42,7 @@ use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\Provider\CmComSmsClient;
 use OCA\Pipelinq\Service\Provider\MessageBirdSmsClient;
 use OCA\Pipelinq\Service\Provider\TwilioSmsClient;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SmsAdapter;
 use OCA\Pipelinq\Service\SmsProviderFactory;
 use OCA\Pipelinq\Service\WhatsAppAdapter;
@@ -212,7 +213,7 @@ class MessagingWebhookControllerTest extends TestCase {
 			$this->createMock(NotificationService::class),
 			$logger,
 			new \OCA\Pipelinq\Service\PhoneNormaliser($appConfig, $logger),
-		);
+			new RegisterResolverService($appConfig),);
 
 		$sms = new SmsAdapter($container,
 			$appConfig,
@@ -223,7 +224,7 @@ class MessagingWebhookControllerTest extends TestCase {
 			$this->createMock(NotificationService::class),
 			$logger,
 			new \OCA\Pipelinq\Service\PhoneNormaliser($appConfig, $logger),
-		);
+			new RegisterResolverService($appConfig),);
 
 		return new MessagingWebhookController($this->request(), $whatsApp, $sms, $logger);
 	}//end controller()
