@@ -37,11 +37,15 @@ The system SHALL expose a dedicated metrics endpoint that returns all applicatio
 - **THEN** the metrics endpoint MUST return metrics without requiring a Nextcloud session
 - **AND** requests with invalid tokens MUST receive HTTP 403
 
+@e2e exclude spec drift, pinned by MetricsControllerTest::testOnlyAdminsMayScrape (phpunit): the endpoint answers admins only; no metrics_api_token setting or Bearer path exists in the app, so the token scenario is not built and not asserted
+
 #### Scenario: Metrics response completes within SLA
 - **GIVEN** the Pipelinq database contains up to 100,000 CRM objects across all schemas
 - **WHEN** the metrics endpoint is scraped
 - **THEN** the full response MUST be generated within 2 seconds
 - **AND** database queries in `MetricsRepository` MUST use indexed columns for aggregation
+
+@e2e exclude not unit-testable: the 2 second budget over 100,000 objects needs a loaded stack, and the counting is done by OpenRegister's metrics engine, not by a MetricsRepository in this app (none exists, spec drift); MetricsControllerTest::testMetricsAreRendered only shows the controller serves the engine's text without extra work
 
 ### Requirement: CRM Entity Count Metrics
 The system MUST expose gauge metrics for all core CRM entities: clients, contacts, leads, and service requests. The existing `MetricsController.collectMetrics()` already queries these via `MetricsRepository.countObjectsBySchemaPattern()` and `getLeadCounts()`; this requirement formalizes the metric names, labels, and expected behavior.
@@ -77,6 +81,8 @@ The system MUST expose gauge metrics for all core CRM entities: clients, contact
 - **WHEN** 5 new clients are created via the OpenRegister API and the metrics endpoint is scraped
 - **THEN** `pipelinq_clients_total` MUST report 255
 
+@e2e exclude half covered by ObservabilityManifestTest::testClientsAndContactsAreCountedAsGauges (phpunit): clients_total is declared as a live objectCount over the client schema, so every scrape recounts; creating five clients and reading 255 needs the OpenRegister engine and is not driven here
+
 ### Requirement: Pipeline Value Metrics
 The system MUST expose gauge metrics for aggregate pipeline value in EUR, broken down by pipeline name. The existing `MetricsRepository.getLeadValueByPipeline()` provides the data; this requirement formalizes the metric format and ensures financial precision.
 
@@ -106,10 +112,14 @@ The system MUST expose a gauge metric representing the lead conversion rate per 
 - **THEN** `pipelinq_conversion_rate{pipeline="sales"}` MUST report `0.6` (15 won / 25 resolved)
 - **AND** if no leads have been resolved, the metric MUST report `0`
 
+@e2e exclude spec drift, pinned by ObservabilityManifestTest::testTheManifestDeclaresOnlyTheFiveCrmGauges (phpunit): the manifest declares only clients_total, contacts_total, leads_total, leads_value_total and service_requests_total (ObservabilityManifestTest::testTheManifestDeclaresOnlyTheFiveCrmGauges, phpunit); no conversion_rate metric exists
+
 #### Scenario: Conversion rate with empty pipeline
 - **GIVEN** pipeline "new-vertical" has 0 leads
 - **WHEN** the metrics endpoint is scraped
 - **THEN** `pipelinq_conversion_rate{pipeline="new-vertical"}` MUST report `0` (not NaN or absent)
+
+@e2e exclude spec drift, pinned by ObservabilityManifestTest::testTheManifestDeclaresOnlyTheFiveCrmGauges (phpunit): no conversion_rate metric is declared, so there is no empty-pipeline value to assert
 
 ### Requirement: API Latency and Request Tracking
 The system MUST track HTTP request counts and response time distribution for all Pipelinq API endpoints. Since Pipelinq is a thin client that delegates CRUD to OpenRegister, these metrics focus on the Pipelinq-specific endpoints (settings, configuration, metrics, health).
@@ -121,16 +131,22 @@ The system MUST track HTTP request counts and response time distribution for all
   - `pipelinq_requests_total{method="GET",endpoint="/api/metrics",status="200"} 200`
   - `pipelinq_requests_total{method="GET",endpoint="/api/health",status="200"} 5`
 
+@e2e exclude spec drift, pinned by ObservabilityManifestTest::testTheManifestDeclaresOnlyTheFiveCrmGauges (phpunit): no requests_total counter is declared; the manifest holds gauges only
+
 #### Scenario: Request duration histogram with standard buckets
 - **GIVEN** API requests have been processed with varying latencies
 - **WHEN** the metrics endpoint is scraped
 - **THEN** `pipelinq_request_duration_seconds` histogram MUST be present with bucket boundaries at 0.01, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0 seconds
 - **AND** each bucket MUST carry `method` and `endpoint` labels
 
+@e2e exclude spec drift, pinned by ObservabilityManifestTest::testTheManifestDeclaresOnlyTheFiveCrmGauges (phpunit): no request_duration_seconds histogram is declared
+
 #### Scenario: Error counter by type
 - **GIVEN** 3 database errors and 2 validation errors have occurred during Pipelinq operations
 - **WHEN** the metrics endpoint is scraped
 - **THEN** `pipelinq_errors_total{type="database"} 3` and `pipelinq_errors_total{type="validation"} 2`
+
+@e2e exclude spec drift, pinned by ObservabilityManifestTest::testTheManifestDeclaresOnlyTheFiveCrmGauges (phpunit): no errors_total counter is declared
 
 ### Requirement: Health Check Endpoint
 The system MUST expose a JSON health check endpoint at `GET /index.php/apps/pipelinq/api/health` that reports the status of all critical subsystems. The existing `HealthController` (`lib/Controller/HealthController.php`) checks database and filesystem; this requirement formalizes the contract and extends it with OpenRegister dependency checking.
@@ -139,6 +155,8 @@ The system MUST expose a JSON health check endpoint at `GET /index.php/apps/pipe
 - **GIVEN** the database is accessible and the filesystem is writable
 - **WHEN** `GET /api/health` is requested
 - **THEN** HTTP 200 with `{"status": "ok", "version": "1.2.0", "checks": {"database": "ok", "filesystem": "ok"}}`
+
+@e2e exclude covered by HealthControllerTest::testReportsTheEngineResult (phpunit): a healthy engine result answers HTTP 200 with the engine's status and checks unchanged, and ObservabilityManifestTest::testOnlyTheFilesystemCheckIsDegradedSeverity declares the database and filesystem checks; the version field is the engine's and is not asserted
 
 #### Scenario: Database failure produces error status
 - **GIVEN** the database connection has been lost
@@ -171,6 +189,8 @@ The system MUST verify connectivity to the OpenRegister app, which is the data l
 - **THEN** `checks.openregister` MUST report `"ok"`
 - **AND** `pipelinq_dependency_up{dependency="openregister"} 1`
 
+@e2e exclude spec drift, pinned by ObservabilityManifestTest::testOnlyTheFilesystemCheckIsDegradedSeverity (phpunit): the manifest declares the database and filesystem checks only, so there is no checks.openregister entry and no pipelinq_dependency_up gauge; HealthControllerTest::testDegradesWithoutTheEngine covers the engine being absent
+
 #### Scenario: OpenRegister app is disabled
 - **GIVEN** the OpenRegister app has been disabled by an admin
 - **WHEN** the health endpoint checks dependencies
@@ -178,10 +198,14 @@ The system MUST verify connectivity to the OpenRegister app, which is the data l
 - **AND** `pipelinq_dependency_up{dependency="openregister"} 0`
 - **AND** the overall status MUST be `"error"` (Pipelinq cannot function without OpenRegister)
 
+@e2e exclude spec drift, pinned by ObservabilityManifestTest::testOnlyTheFilesystemCheckIsDegradedSeverity (phpunit): no openregister health check is declared, so the 'unavailable: app disabled' text and the error status are not produced by this app; HealthControllerTest::testDegradesWithoutTheEngine covers a missing engine answering 200 degraded
+
 #### Scenario: OpenRegister register not configured
 - **GIVEN** OpenRegister is enabled but the Pipelinq register has not been imported via `ConfigurationService`
 - **WHEN** the health endpoint checks the register configuration
 - **THEN** `checks.register_configured` MUST report `"missing"` and overall status MUST be `"degraded"`
+
+@e2e exclude spec drift, pinned by ObservabilityManifestTest::testOnlyTheFilesystemCheckIsDegradedSeverity (phpunit): no register_configured check is declared
 
 ### Requirement: Standard Application Info Metrics
 Every Pipelinq deployment MUST expose a baseline set of info and health gauge metrics consistent with the shared Conduction app pattern (OpenRegister, OpenCatalogi, Procest).
@@ -192,11 +216,15 @@ Every Pipelinq deployment MUST expose a baseline set of info and health gauge me
 - **THEN** the response MUST include:
   - `pipelinq_info{version="1.2.0",php_version="8.2.15"} 1`
 
+@e2e exclude not asserted here: pipelinq_info is the engine's implicit gauge (docs/Features/prometheus-metrics.md), not declared in the manifest; its version and php_version labels are tested in OpenRegister
+
 #### Scenario: Application health gauge reflects health endpoint
 - **GIVEN** the health endpoint reports status "degraded"
 - **WHEN** the metrics endpoint is scraped
 - **THEN** `pipelinq_up` MUST be `0`
 - **AND** operators can correlate with `GET /api/health` for details
+
+@e2e exclude not asserted here: pipelinq_up is the engine's implicit gauge, not declared in the manifest; the health endpoint's own answer is covered by HealthControllerTest::testReportsTheEngineResult (phpunit)
 
 ### Requirement: Metrics Export Format Compliance
 All metrics MUST strictly comply with the Prometheus text exposition format and the OpenMetrics specification. The existing `MetricsFormatter` (`lib/Service/MetricsFormatter.php`) handles formatting; this requirement ensures edge cases are handled correctly.
@@ -207,16 +235,22 @@ All metrics MUST strictly comply with the Prometheus text exposition format and 
 - **THEN** the label MUST be escaped per Prometheus spec: backslashes doubled, quotes escaped, newlines as `\n`
 - **AND** the existing `MetricsFormatter.sanitizeLabel()` method MUST handle all three escape cases
 
+@e2e exclude spec drift: no MetricsFormatter or sanitizeLabel exists in the app; the exposition text and its escaping are produced by OpenRegister's metrics engine and tested there, and MetricsControllerTest::testMetricsAreRendered shows the controller serves that text unchanged
+
 #### Scenario: Empty result sets produce valid output
 - **GIVEN** there are no leads in the system (empty CRM)
 - **WHEN** the metrics endpoint is scraped
 - **THEN** `pipelinq_leads_total` MUST still be present with a `# HELP` and `# TYPE` line but no data lines
 - **AND** `pipelinq_clients_total 0` and `pipelinq_contacts_total 0` MUST be present
 
+@e2e exclude not asserted here: the HELP and TYPE lines and the zero counts are the engine's output; ObservabilityManifestTest::testClientsAndContactsAreCountedAsGauges shows the clients and contacts gauges are declared, and MetricsControllerTest::testMetricsAreRendered shows the controller adds nothing to the engine's text
+
 #### Scenario: Metrics output ends with newline
 - **GIVEN** the `MetricsController.collectMetrics()` concatenates all metric lines
 - **WHEN** the final output is generated
 - **THEN** the response body MUST end with a trailing newline character (`\n`)
+
+@e2e exclude half covered by MetricsControllerTest::testMetricsAreRendered (phpunit): the controller returns the engine's text byte for byte, including its trailing newline; the engine's own newline is tested in OpenRegister
 
 ### Requirement: Alerting Threshold Configuration
 The system MUST support configurable alerting thresholds that generate Nextcloud notifications when CRM-specific operational bounds are exceeded. These thresholds help operations teams detect anomalies in CRM usage patterns. An administrator SHALL set them on the admin page's Algemeen tab, section Waarschuwingsdrempels (board PqAdmin). The pipeline value drop threshold SHALL be stored as app-config `alert_pipeline_drop_percent`, a whole percentage from 1 to 100; empty SHALL mean no alert.
