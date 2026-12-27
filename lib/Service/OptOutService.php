@@ -24,17 +24,15 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\OptOutServiceInterface;
 use OCA\Pipelinq\Service\Support\BsnHashRows;
+use OCA\Pipelinq\Service\Support\OptOutPeriod;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\ResolvesRegister;
-use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -52,7 +50,6 @@ use Throwable;
  */
 class OptOutService implements OptOutServiceInterface {
 	use ResolvesRegister;
-	use SerialisedToArray;
 	use InjectedObjectService;
 	use BsnHashRows;
 
@@ -102,13 +99,7 @@ class OptOutService implements OptOutServiceInterface {
 		try {
 			$results = $this->rowsForBsn(rawBsn: $rawBsn);
 
-			$today = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-			foreach (($results ?? []) as $object) {
-				$arr = $this->toArray(value: $object);
-				if ($this->isActive(arr: $arr, today: $today) === true) {
-					return $arr;
-				}
-			}
+			return (new OptOutPeriod())->firstActive(results: $results);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'OptOut lookup failed',
@@ -150,7 +141,7 @@ class OptOutService implements OptOutServiceInterface {
 				'bsnHash' => BsnValidationService::hash($rawBsn),
 				'type' => 'confidentiality-municipality',
 				'source' => 'BRP',
-				'effectiveDate' => $this->today(),
+				'effectiveDate' => (new OptOutPeriod())->today(),
 				'limited' => ['commerciele-derden', 'kerkgenootschappen', 'derdeportalen'],
 			],
 			failure: 'OptOut record from BRP response failed'
@@ -179,7 +170,7 @@ class OptOutService implements OptOutServiceInterface {
 			'bsnHash' => BsnValidationService::hash($rawBsn),
 			'type' => 'local-contact-opt-out',
 			'source' => 'local',
-			'effectiveDate' => $this->today(),
+			'effectiveDate' => (new OptOutPeriod())->today(),
 			'limited' => ['commerciele-derden'],
 			'localEnteredBy' => $actor,
 			'note' => $note,
@@ -209,83 +200,6 @@ class OptOutService implements OptOutServiceInterface {
 			return false;
 		}//end try
 	}//end saveFlag()
-
-	/**
-	 * Today in UTC as Y-m-d.
-	 *
-	 * @return string The date.
-	 */
-	private function today(): string {
-		return (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d');
-	}//end today()
-
-	/**
-	 * Returns true when the opt-out is active today (ingangsdatum <= today <= einddatum-or-null).
-	 *
-	 * @param array<string,mixed> $arr Opt-out object as array.
-	 * @param DateTimeImmutable $today Today's UTC date.
-	 *
-	 * @return bool
-	 */
-	private function isActive(array $arr, DateTimeImmutable $today): bool {
-		$ingang = (string)($arr['effectiveDate'] ?? '');
-		$endDate = $arr['endDate'] ?? null;
-		if ($this->hasStarted(ingang: $ingang, today: $today) === false) {
-			return false;
-		}
-
-		return $this->hasNotEnded(endDate: $endDate, today: $today);
-	}//end isActive()
-
-	/**
-	 * Whether a readable effective date has been reached.
-	 *
-	 * @param string            $ingang The effective date.
-	 * @param DateTimeImmutable $today  Today's UTC date.
-	 *
-	 * @return bool
-	 */
-	private function hasStarted(string $ingang, DateTimeImmutable $today): bool {
-		if ($ingang === '') {
-			return false;
-		}
-
-		try {
-			$ingangDt = new DateTimeImmutable($ingang, new DateTimeZone('UTC'));
-		} catch (Throwable $e) {
-			return false;
-		}
-
-		if ($ingangDt > $today) {
-			return false;
-		}
-
-		return true;
-	}//end hasStarted()
-
-	/**
-	 * Whether the end date, if any, has not passed; an unreadable end date never ends.
-	 *
-	 * @param mixed             $endDate The end date, or null.
-	 * @param DateTimeImmutable $today   Today's UTC date.
-	 *
-	 * @return bool
-	 */
-	private function hasNotEnded(mixed $endDate, DateTimeImmutable $today): bool {
-		if ($endDate !== null && $endDate !== '') {
-			try {
-				$endDt = new DateTimeImmutable((string)$endDate, new DateTimeZone('UTC'));
-			} catch (Throwable $e) {
-				return true;
-			}
-
-			if ($today > $endDt) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end hasNotEnded()
 
 	/**
 	 * Resolve the [register, schema] pair.
