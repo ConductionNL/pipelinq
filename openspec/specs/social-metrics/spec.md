@@ -67,6 +67,7 @@ The social performance page SHALL rank publications by engagement rate within ea
 
 #### Scenario: The performance page renders before its numbers
 
+@e2e exclude covered by tests/vitest/socialPerformanceRanking.spec.js 'renders the heading and the table before the ranking arrives, with one request' (vitest): with the ranking request still pending the page shows its Social performance heading and the ranking table in its loading state, and the ranking is the only request made; hiding the heading while loading fails it.
 - **WHEN** a marketer opens the Social performance page
 - **THEN** the page SHALL render its heading and its ranking table without waiting on a per-publication lookup
 
