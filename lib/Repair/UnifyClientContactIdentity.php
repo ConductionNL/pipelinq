@@ -58,6 +58,7 @@ use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
 use OCA\Pipelinq\Repair\Support\SystemRunner;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
@@ -79,6 +80,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.TooManyMethods) The total is the sum of small private steps; each method stays under the method thresholds.
  */
 class UnifyClientContactIdentity implements IRepairStep {
+	use ResolvesRegister;
 	use CastingPayloadToArray;
 	use ContainerObjectServiceLookup;
 	use SystemRunner;
@@ -141,7 +143,7 @@ class UnifyClientContactIdentity implements IRepairStep {
 			return;
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		if ($register === '') {
 			$output->warning('Pipelinq register not configured — skipping client/contact identity unification.');
 			return;

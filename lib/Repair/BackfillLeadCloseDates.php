@@ -46,6 +46,7 @@ use OCA\Pipelinq\Repair\Support\ReadsSchemaRows;
 use OCA\Pipelinq\Repair\Support\ResolvesObjectService;
 use OCA\Pipelinq\Repair\Support\SchemaWriteTarget;
 use OCA\Pipelinq\Util\FirstAdminUser;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
@@ -62,6 +63,7 @@ use Throwable;
  * @spec openspec/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
  */
 class BackfillLeadCloseDates implements IRepairStep {
+	use ResolvesRegister;
 	use ReadsSchemaRows;
 	use ResolvesObjectService;
 	use FirstAdminUser;
@@ -179,7 +181,7 @@ class BackfillLeadCloseDates implements IRepairStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$leadSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		if ($register === '' || $leadSchema === '') {
 			$output->info('BackfillLeadCloseDates: pipelinq register or lead schema not configured, skipping');

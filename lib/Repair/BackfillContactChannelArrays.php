@@ -43,6 +43,7 @@ use OCA\Pipelinq\Repair\Support\ReadsSchemaRows;
 use OCA\Pipelinq\Repair\Support\ResolvesObjectService;
 use OCA\Pipelinq\Repair\Support\SchemaWriteTarget;
 use OCA\Pipelinq\Util\FirstAdminUser;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
@@ -58,6 +59,7 @@ use Throwable;
  * @spec openspec/specs/contacts-sync/spec.md#requirement-existing-records-backfill-channel-arrays-on-upgrade
  */
 class BackfillContactChannelArrays implements IRepairStep {
+	use ResolvesRegister;
 	use ReadsSchemaRows;
 	use ResolvesObjectService;
 	use FirstAdminUser;
@@ -113,7 +115,7 @@ class BackfillContactChannelArrays implements IRepairStep {
 	 * @spec openspec/specs/contacts-sync/spec.md#requirement-existing-records-backfill-channel-arrays-on-upgrade
 	 */
 	public function run(IOutput $output): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		if ($register === '') {
 			$output->info('BackfillContactChannelArrays: pipelinq register not configured, skipping');
 			return;

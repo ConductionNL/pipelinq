@@ -31,6 +31,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -50,6 +51,7 @@ use Throwable;
  * @spec openspec/specs/marketing-mail-templates/spec.md#REQ-MMT-001
  */
 class TemplateInUseGuard implements IEventListener {
+	use ResolvesRegister;
 
 	/**
 	 * The mailing status that blocks a template delete.
@@ -133,7 +135,7 @@ class TemplateInUseGuard implements IEventListener {
 	 * @spec openspec/specs/marketing-mail-templates/spec.md#REQ-MMT-001
 	 */
 	private function scheduledMailingUsing(string $templateId): ?string {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'blast_schema', '');
 		if (in_array('', [$templateId, $register, $schema], true) === true) {
 			return null;

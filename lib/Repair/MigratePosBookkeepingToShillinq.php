@@ -45,10 +45,10 @@ namespace OCA\Pipelinq\Repair;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PosBookkeepingServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
@@ -63,6 +63,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-005
  */
 class MigratePosBookkeepingToShillinq implements IRepairStep {
+	use ResolvesRegister;
 	use CastingPayloadToArray;
 	use ContainerObjectServiceLookup;
 	use \OCA\Pipelinq\Repair\Support\RunsUnderSystemIdentity;
@@ -128,7 +129,7 @@ class MigratePosBookkeepingToShillinq implements IRepairStep {
 			return;
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		if ($register === '') {
 			$output->warning('Pipelinq register not configured — skipping POS bookkeeping migration.');
 			return;

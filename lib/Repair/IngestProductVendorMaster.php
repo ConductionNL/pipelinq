@@ -54,6 +54,7 @@ use OCA\Pipelinq\Kernel\Contracts\ContactVcardServiceInterface;
 use OCA\Pipelinq\Repair\Support\SourceRecordLink;
 use OCA\Pipelinq\Repair\Support\SupplierTarget;
 use OCA\Pipelinq\Repair\Support\VendorMasterLookup;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
@@ -83,6 +84,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/product-vendor-master/spec.md
  */
 class IngestProductVendorMaster implements IRepairStep {
+	use ResolvesRegister;
 	use \OCA\Pipelinq\Service\Support\IngestFieldMapping;
 	use \OCA\Pipelinq\Service\Support\IngestVendorContacts;
 	/**
@@ -373,7 +375,7 @@ class IngestProductVendorMaster implements IRepairStep {
 	 */
 	private function matchFillOrCreateProduct(array $shillinqProduct): string|null {
 		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'product_schema', '');
 
 		if ($registerId === '' || $schemaId === '') {
@@ -529,7 +531,7 @@ class IngestProductVendorMaster implements IRepairStep {
 	private function vendorSupplierTarget(array $vendor): ?SupplierTarget {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+			$registerId = $this->resolvedRegisterId();
 			$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'supplier_schema', '');
 		} catch (\Throwable $e) {
 			$this->logVendorFailure(vendor: $vendor, error: $e);

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -49,6 +50,7 @@ use Throwable;
  * @spec openspec/changes/pipeline-stage-limit/specs/pipeline-stage-limits/spec.md#requirement-no-write-puts-an-item-into-a-full-stage-req-psl-002
  */
 class StageLimitGuard implements IEventListener {
+	use ResolvesRegister;
 
 	/**
 	 * Ticket subtypes a pipeline mapping may name; they live in the `ticket` schema.
@@ -201,7 +203,7 @@ class StageLimitGuard implements IEventListener {
 	 * @return array<string, mixed> The pipeline, or empty when it cannot be read.
 	 */
 	private function pipeline(string $pipelineId): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pipeline_schema', '');
 		if ($register === '' || $schema === '') {
 			return [];
@@ -328,7 +330,7 @@ class StageLimitGuard implements IEventListener {
 	 * @return int The count.
 	 */
 	private function countInStage(PipelineStageEntry $entry): int {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$count = 0;
 		foreach ($this->mappings(pipeline: $entry->pipeline) as $mapping) {
 			$filters = $this->filtersFor(slug: $mapping['schemaSlug']);
