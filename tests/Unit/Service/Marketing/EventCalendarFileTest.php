@@ -60,9 +60,10 @@ class EventCalendarFileTest extends TestCase {
 		$stamped = $builder->stampedAt(stamp: 1798000000);
 		$event   = ['title' => 'T', 'startAt' => '2027-03-01T10:00:00Z'];
 
-		$this->assertNotSame($builder, $stamped);
-		$this->assertStringContainsString('DTSTAMP:' . gmdate('Ymd\\THis\\Z', 1798000000), $stamped->render(event: $event, registration: []));
-		$this->assertStringContainsString('DTSTAMP:19700101T000000Z', $builder->render(event: $event, registration: []));
+		$this->assertNotSame(expected: $builder, actual: $stamped);
+		$stamp   = 'DTSTAMP:' . gmdate(format: 'Ymd\\THis\\Z', timestamp: 1798000000);
+		$this->assertStringContainsString(needle: $stamp, haystack: $stamped->render(event: $event, registration: []));
+		$this->assertStringContainsString(needle: 'DTSTAMP:19700101T000000Z', haystack: $builder->render(event: $event, registration: []));
 	}//end testStampedAtLeavesTheOriginalBuilderUnchanged()
 
 	/**

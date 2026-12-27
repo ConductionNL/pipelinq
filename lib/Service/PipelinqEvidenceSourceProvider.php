@@ -285,9 +285,13 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 			return [(string)($data[$field] ?? '')];
 		}
 
+		$ids         = [(string)($data['id'] ?? ($data['uuid'] ?? ''))];
 		$contactsUid = (string)($data['contactsUid'] ?? '');
+		if ($contactsUid !== '') {
+			$ids[] = $contactsUid;
+		}
 
-		return array_merge([(string)($data['id'] ?? ($data['uuid'] ?? ''))], ($contactsUid === '' ? [] : [$contactsUid]));
+		return $ids;
 	}//end linkedIds()
 
 	/**
