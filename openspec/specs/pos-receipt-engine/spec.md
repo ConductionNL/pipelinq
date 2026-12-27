@@ -216,7 +216,7 @@ Every print and email action MUST be logged to receiptPrintLog for compliance au
 
 #### Scenario: Failed log entry preserves error message
 
-@e2e exclude covered for sending by tests/Unit/Service/ReceiptDeliveryServiceCoverageTest.php::testFailedRecipientsAreAFailedSend and ::testATransportErrorIsAFailedSend (phpunit): a failed mail leaves a log row with status failed and the specific error message, and a null rendered content. Spec drift for the printer wording: a print never fails on the server (see Print fails when printer offline), so the 'Connection timeout after 5s' example cannot occur
+@e2e exclude covered for sending by tests/Unit/Service/ReceiptDeliveryServiceCoverageTest.php::testFailedRecipientsAreAFailedSend and ::testATransportErrorIsAFailedSend (phpunit): a failed mail leaves a log row with status failed, a null rendered content and a fixed error message ('Mail delivery failed (no SMTP relay configured).'); the transport's own error goes only to the server log, so the row does not carry the specific cause. Spec drift for the printer wording: a print never fails on the server (see Print fails when printer offline), so the 'Connection timeout after 5s' example cannot occur
 
 - GIVEN a print that fails (printer offline)
 - WHEN the print attempt completes with error
