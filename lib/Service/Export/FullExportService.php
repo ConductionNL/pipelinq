@@ -393,23 +393,44 @@ class FullExportService implements FullExportServiceInterface {
 				continue;
 			}
 
-			try {
-				foreach ($reader->getObjectFiles(objectUuid: $objectId) as $file) {
-					$name = basename(str_replace('\\', '/', (string) $file->getName()));
-					if ($name === '' || $name === '.' || $name === '..') {
-						continue;
-					}
-
-					$zip->addFromString('files/' . $objectId . '/' . $name, (string) $file->getContent());
-					$count++;
-				}
-			} catch (Throwable $e) {
-				throw new RuntimeException('The attached files of ' . $slug . ' object ' . $objectId . ' could not be read: ' . $e->getMessage(), 0, $e);
-			}
-		}//end foreach
+			$count += $this->addObjectFiles(zip: $zip, reader: $reader, slug: $slug, objectId: $objectId);
+		}
 
 		return $count;
 	}//end addAttachedFiles()
+
+	/**
+	 * Copy one object's attached files into the archive under its identifier.
+	 *
+	 * A file whose name is empty, `.` or `..` after dropping its directories is skipped.
+	 *
+	 * @param ZipArchive $zip      The archive.
+	 * @param object     $reader   OpenRegister's object file reader.
+	 * @param string     $slug     The schema slug, for the error message.
+	 * @param string     $objectId The object's identifier, safe as a directory name.
+	 *
+	 * @return int The number of files copied.
+	 *
+	 * @throws RuntimeException When the object's files cannot be read.
+	 */
+	private function addObjectFiles(ZipArchive $zip, object $reader, string $slug, string $objectId): int {
+		$count = 0;
+		try {
+			foreach ($reader->getObjectFiles(objectUuid: $objectId) as $file) {
+				$name = basename(str_replace('\\', '/', (string) $file->getName()));
+				if (in_array($name, ['', '.', '..'], true) === true) {
+					continue;
+				}
+
+				$zip->addFromString('files/' . $objectId . '/' . $name, (string) $file->getContent());
+				$count++;
+			}
+		} catch (Throwable $e) {
+			throw new RuntimeException('The attached files of ' . $slug . ' object ' . $objectId . ' could not be read: ' . $e->getMessage(), 0, $e);
+		}
+
+		return $count;
+	}//end addObjectFiles()
 
 	/**
 	 * An object's identifier as OpenRegister serialises it, safe as a directory name.
