@@ -21,6 +21,7 @@ The ticket page SHALL have a History tab that lists the ticket's audit trail new
 - THEN above her handover she reads "Waiting for the resident by Joris Bakker" and "Closed by Joris Bakker", with their times
 
 #### Scenario: A field without its own label
+@e2e exclude covered by tests/vitest/ticketHandoverHistory.spec.js 'words a change to a field without a label as "Updated by"' (vitest): only assignee and status have their own sentence, every other field of an update falls to "Updated by {actor}"; adding a rule for another field or changing the line fails it. Listing the changed field's name is done by the shared audit-trail widget and is not asserted here.
 - GIVEN a change to a field that has no label configured
 - WHEN the History tab shows it
 - THEN it reads "Updated by <actor>" and lists the changed field's name

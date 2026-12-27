@@ -35,6 +35,7 @@ Moving an item out of a stage, or editing it without changing its stage, SHALL
 never be refused.
 
 #### Scenario: A drop into a full column is refused and explained
+@e2e exclude covered by StageLimitGuardTest::testRefusesTheNinthItem (phpunit) and tests/vitest/pipelineBoardDrop.spec.js 'shows the server refusal of a full stage and puts the card back' (vitest): a ninth lead moved into a stage of 8 is refused with 'Stage Proposal is full (8 of 8)', and the board shows that message and sets the card back to its old stage.
 
 - GIVEN the Proposal stage holds 8 of 8 deals
 - WHEN a sales rep drags a ninth deal onto Proposal on the board
@@ -42,12 +43,14 @@ never be refused.
 - AND the deal stays in its previous column
 
 #### Scenario: The edit form is held to the same limit
+@e2e exclude covered by StageLimitGuardTest::testRefusesTheNinthItem (phpunit) and tests/vitest/leadEditStageLimit.spec.js 'shows the refusal under the stage field and keeps the form open' (vitest): the same server guard refuses the save, and the edit form shows the refusal under the stage field and does not close; the stored stage is untouched because the save was refused.
 
 - GIVEN the Proposal stage is full
 - WHEN a sales rep sets a deal's stage to Proposal in its edit form and saves
 - THEN the form shows that stage Proposal is full and the deal keeps its old stage
 
 #### Scenario: Moving out of a full stage works
+@e2e exclude covered by StageLimitGuardTest::testAllowsAMoveOutAndAnEditThatKeepsTheStage (phpunit): a lead leaving a stage, or an edit that keeps its stage, passes without a count and without a refusal. The column header's 7 of 8 is covered by tests/vitest/pipelineStageLimit.spec.js 'shows the count against the limit and a full state' (vitest).
 
 - GIVEN the Proposal stage is full
 - WHEN a sales rep drags a deal from Proposal to Negotiation
