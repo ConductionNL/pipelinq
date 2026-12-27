@@ -151,6 +151,7 @@ Overdue items MUST be visually prominent across all views.
 The system MUST provide stage-by-stage conversion rate metrics to identify pipeline bottlenecks.
 
 #### Scenario: Stage conversion funnel
+@e2e exclude no test asserts this yet: the funnel chart tested in tests/vitest/rapportageFunnelAndAging.spec.js 'charts the total and weighted value per stage, rounded, with a missing value as zero' (vitest) draws the value per stage; no test or code computes a conversion rate from stage to stage, the leads that entered each stage, the drop-off count or a date-range filter on the funnel
 - GIVEN a pipeline with stages: Prospect -> Qualified -> Proposal -> Won
 - WHEN the user views the pipeline analytics
 - THEN a conversion funnel MUST display:
@@ -160,12 +161,14 @@ The system MUST provide stage-by-stage conversion rate metrics to identify pipel
 - AND the funnel MUST be filterable by date range (this month, this quarter, this year, custom)
 
 #### Scenario: Stage average duration
+@e2e exclude no test asserts this yet: tests/vitest/rapportageFunnelAndAging.spec.js 'charts the count per bucket, labelled with the bucket and its euro total when there is one' (vitest) charts open leads by age bucket; no test asserts an average number of days per stage or a highlight above 7 days
 - GIVEN leads moving through pipeline stages
 - WHEN the analytics view calculates stage metrics
 - THEN each stage MUST show the average number of days leads spend in that stage
 - AND stages where the average exceeds the aging warning threshold (7 days) MUST be highlighted
 
 #### Scenario: Win/loss analysis
+@e2e exclude covered in part by tests/vitest/indicatorsWinLossAndForecastOverride.spec.js 'sums won and lost deals into the figures' and tests/vitest/leadAnalyticsSection.spec.js 'refetches with the range the win/loss widget picks' (vitest): the widget shows the won and lost counts, the win rate, the average won value and the average days to close, for all time, 30 days, 90 days or 12 months. Not asserted: the total lost value, or a comparison of this month with last month
 - GIVEN a pipeline with Won and Lost closed stages
 - WHEN the analytics view is loaded
 - THEN the system MUST display:
@@ -176,6 +179,7 @@ The system MUST provide stage-by-stage conversion rate metrics to identify pipel
 - AND the metrics MUST be comparable across time periods (this month vs last month)
 
 #### Scenario: Bottleneck detection
+@e2e exclude no test asserts this yet: no test or code flags a stage with a conversion rate below 30% or shows the "Only X% of leads progress past this stage" tooltip
 - GIVEN stage conversion rates are calculated
 - WHEN a stage has a conversion rate below 30%
 - THEN the system SHOULD flag this stage as a potential bottleneck
@@ -274,6 +278,7 @@ The system MUST provide dashboard widgets for pipeline performance metrics.
 The pipeline view MUST provide access to a chronological activity feed showing all pipeline-related actions.
 
 #### Scenario: Recent pipeline activity
+@e2e exclude no test asserts this yet: no test covers a chronological pipeline activity list with timestamp, user and action description
 - GIVEN the pipeline board view
 - WHEN the user opens the pipeline sidebar or activity tab
 - THEN a chronological list of recent pipeline activities MUST be displayed:
@@ -284,12 +289,14 @@ The pipeline view MUST provide access to a chronological activity feed showing a
 - AND each activity MUST show: timestamp, user, action description
 
 #### Scenario: Stage change history for a lead
+@e2e exclude no test asserts this yet: no test covers the list of stage transitions of a lead or a backward move marked as such
 - GIVEN a lead has moved through stages: Prospect -> Qualified -> Proposal -> Qualified (moved back)
 - WHEN the user views the lead's activity in the sidebar
 - THEN all stage transitions MUST be visible in chronological order
 - AND moving backwards MUST be clearly indicated
 
 #### Scenario: Activity filtering by entity type
+@e2e exclude no test asserts this yet: no test covers filtering a pipeline activity feed by lead or request
 - GIVEN the pipeline shows both leads and requests
 - WHEN the user views the activity feed
 - THEN the user MUST be able to filter activities by entity type (lead, request, all)
@@ -301,6 +308,7 @@ The pipeline view MUST provide access to a chronological activity feed showing a
 The system MUST support exporting pipeline data for external reporting.
 
 #### Scenario: Export pipeline data to CSV
+@e2e exclude covered in part by tests/vitest/pipelineBoardLogic.spec.js 'downloads the shown items as CSV' (vitest): the board downloads `pipeline.csv` with the items it shows, with title, stage, value, probability, assignee and expected close date. The file has no priority or age column, which this scenario lists. Not asserted: the UTF-8 byte order mark written by csvExport.js, which is in the code
 - GIVEN the pipeline list view with sorted/filtered data
 - WHEN the user clicks "Exporteren"
 - THEN a CSV file MUST be generated containing all visible columns
@@ -308,6 +316,7 @@ The system MUST support exporting pipeline data for external reporting.
 - AND the file MUST use UTF-8 encoding with BOM for Excel compatibility
 
 #### Scenario: Export analytics report
+@e2e exclude no test asserts this yet: no test covers a PDF or CSV analytics report with the funnel, win/loss, forecast summary and date range
 - GIVEN the pipeline analytics view with conversion metrics
 - WHEN the user clicks "Rapport exporteren"
 - THEN a PDF or CSV report MUST be generated containing:
@@ -317,6 +326,7 @@ The system MUST support exporting pipeline data for external reporting.
   - Date range of the report
 
 #### Scenario: Scheduled report delivery
+@e2e exclude no test asserts this yet: no test covers a weekly pipeline report that is generated on a schedule and stored in Files or sent as an Activity digest
 - GIVEN the admin settings
 - WHEN the admin configures a weekly pipeline report
 - THEN the system SHOULD generate the report automatically
@@ -329,6 +339,7 @@ The system MUST support exporting pipeline data for external reporting.
 The system MUST support comparing performance across multiple pipelines.
 
 #### Scenario: Multi-pipeline overview
+@e2e exclude no test asserts this yet: no test covers a summary table with leads, value, weighted forecast, win rate, average deal size and cycle time per pipeline
 - GIVEN the organization has 3 pipelines: "Gemeenten", "Provincies", "Waterschappen"
 - WHEN the user views the analytics overview
 - THEN a summary table MUST show per pipeline:
@@ -337,6 +348,7 @@ The system MUST support comparing performance across multiple pipelines.
   - Average cycle time
 
 #### Scenario: Pipeline switching in analytics
+@e2e exclude covered in part by tests/vitest/rapportageFunnelAndAging.spec.js "reports the picked pipeline's value, and null once the pick is cleared" (vitest): the pipeline picker of the funnel chart reports the pick. Not asserted: that every analytics metric follows the pick, or that the picker matches the one on the board
 - GIVEN the analytics view
 - WHEN the user selects a different pipeline from the dropdown
 - THEN all analytics metrics MUST update to reflect the selected pipeline
