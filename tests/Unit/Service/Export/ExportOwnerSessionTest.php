@@ -19,7 +19,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/specs/data-portability/spec.md#requirement-req-dpe-001
+ * @spec openspec/specs/data-portability/spec.md#requirement-every-schema-can-leave-in-an-open-format-req-dpe-001
  */
 
 declare(strict_types=1);

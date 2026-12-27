@@ -11,7 +11,7 @@ The system SHALL be able to export the objects of every schema in the pipelinq r
 
 #### Scenario: An export job over a schema
 
-@e2e exclude covered by tests/Unit/Service/Export/ExportOwnerSessionTest.php::testARunReadsEachSchemaAsTheJobsOwner (the run reads each schema while the job's owner is the active user and the previous user comes back) and ::testARunWhoseOwnerIsGoneReadsNothingAndFails (a run without its owner reads nothing and is recorded as failed); the owner's read rights themselves are OpenRegister's (phpunit)
+@e2e exclude covered by tests/Unit/Service/Export/ExportOwnerSessionTest.php::testARunReadsEachSchemaAsTheJobsOwner (the run reads each schema while the job's owner is the active user and the previous user comes back) and tests/Unit/Service/Export/ExportOwnerSessionTest.php::testARunWhoseOwnerIsGoneReadsNothingAndFails (a run without its owner reads nothing and is recorded as failed); the owner's read rights themselves are OpenRegister's (phpunit)
 
 - GIVEN an export job for schema `lead` with format JSON Lines
 - WHEN the job runs

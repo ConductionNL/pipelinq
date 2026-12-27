@@ -20,13 +20,14 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/specs/data-portability/spec.md#requirement-req-dpe-001
+ * @spec openspec/specs/data-portability/spec.md#requirement-every-schema-can-leave-in-an-open-format-req-dpe-001
  */
 
 declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Export;
 
+use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use RuntimeException;
@@ -37,7 +38,7 @@ use RuntimeException;
  * The cron process has no session of its own, so without this a run reads with
  * whatever rights the process happens to have.
  *
- * @spec openspec/specs/data-portability/spec.md#requirement-req-dpe-001
+ * @spec openspec/specs/data-portability/spec.md#requirement-every-schema-can-leave-in-an-open-format-req-dpe-001
  */
 class ExportOwnerSession {
 	/**
@@ -62,9 +63,29 @@ class ExportOwnerSession {
 	 *
 	 * @throws RuntimeException When the job has no owner or the owner no longer exists.
 	 *
-	 * @spec openspec/specs/data-portability/spec.md#requirement-req-dpe-001
+	 * @spec openspec/specs/data-portability/spec.md#requirement-every-schema-can-leave-in-an-open-format-req-dpe-001
 	 */
 	public function runAs(array $job, callable $operation): mixed {
+		$owner = $this->ownerOf(job: $job);
+		$previous = $this->userSession->getUser();
+		$this->userSession->setVolatileActiveUser($owner);
+		try {
+			return $operation();
+		} finally {
+			$this->userSession->setVolatileActiveUser($previous);
+		}
+	}//end runAs()
+
+	/**
+	 * The job's owner.
+	 *
+	 * @param array<string, mixed> $job The export job.
+	 *
+	 * @return IUser The owner.
+	 *
+	 * @throws RuntimeException When the job has no owner or the owner no longer exists.
+	 */
+	private function ownerOf(array $job): IUser {
 		$ownerId = (string)($job['createdBy'] ?? '');
 		$owner = null;
 		if ($ownerId !== '') {
@@ -75,12 +96,6 @@ class ExportOwnerSession {
 			throw new RuntimeException(sprintf('The owner of this export job ("%s") no longer exists, so the run was not started.', $ownerId));
 		}
 
-		$previous = $this->userSession->getUser();
-		$this->userSession->setVolatileActiveUser($owner);
-		try {
-			return $operation();
-		} finally {
-			$this->userSession->setVolatileActiveUser($previous);
-		}
-	}//end runAs()
+		return $owner;
+	}//end ownerOf()
 }//end class
