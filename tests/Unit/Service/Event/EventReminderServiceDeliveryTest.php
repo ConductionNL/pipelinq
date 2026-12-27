@@ -18,7 +18,6 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\CallerObjectReader;
 use OCA\Pipelinq\Service\Event\EventReminderService;
-use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
@@ -58,13 +57,11 @@ class EventReminderServiceDeliveryTest extends TestCase
         $reader = $this->createMock(originalClassName: CallerObjectReader::class);
         $reader->method('read')->willReturn($event);
         $reader->method('register')->willReturn('7');
-
-        $config = $this->createMock(originalClassName: IAppConfig::class);
-        $config->method('getValueString')->willReturnCallback(
-            static fn(string $app, string $key, string $default=''): string => match ($key) {
+        $reader->method('schema')->willReturnCallback(
+            static fn(string $schemaKey): string => match ($schemaKey) {
                 'campaignEvent_schema' => '21',
                 'eventRegistration_schema' => $registrations,
-                default => $default,
+                default => '',
             }
         );
 
@@ -77,7 +74,6 @@ class EventReminderServiceDeliveryTest extends TestCase
         return new EventReminderService(
             objectService: $objects,
             reader: $reader,
-            appConfig: $config,
             mailer: $mailer,
             l10n: $l10n,
             logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))

@@ -91,9 +91,24 @@ class CallerObjectReader implements CallerObjectReaderInterface
      */
     public function read(string $id, string $schemaKey): ?array
     {
-        return $this->readFromSchema(id: $id, schema: $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, ''));
+        return $this->readFromSchema(id: $id, schema: $this->schema(schemaKey: $schemaKey));
 
     }//end read()
+
+    /**
+     * The schema id an app config key holds, or '' when unconfigured.
+     *
+     * @param string $schemaKey The app config key, e.g. `client_schema`.
+     *
+     * @return string The schema id.
+     *
+     * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
+     */
+    public function schema(string $schemaKey): string
+    {
+        return $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
+
+    }//end schema()
 
     /**
      * One object's data from a schema named by id or slug, or null.
