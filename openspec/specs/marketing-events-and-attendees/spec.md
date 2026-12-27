@@ -16,6 +16,7 @@ status, linked to one campaign. The campaign page SHALL let a marketer create
 the event or open it.
 
 #### Scenario: A marketer adds an event to the webinar campaign
+@e2e exclude partly covered by tests/Unit/Service/Event/CampaignEventCreatorTest.php::testTheWebinarIsWrittenAsTheCampaignsOnlineEvent (phpunit): 12 November 14:00 to 15:00, online, 100 seats is written as an open online event of the campaign in the caller's zone, with capacity 100; changing a field fails the exact-object assertion. The campaign page showing '0 of 100 seats taken' is not driven here.
 
 - GIVEN the campaign "Webinar AI voor gemeenten"
 - WHEN a marketer opens it, chooses Create event and enters 12 November 14:00 to 15:00, online, 100 seats
