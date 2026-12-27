@@ -128,6 +128,7 @@ Users MUST be able to configure which types of CRM notifications they receive vi
 @e2e exclude covered by NotificationServiceTest::testSwitchedOffAssignmentsAreReadFromNotifyAssignments and testNotificationSuppressedByUserSetting, with ObjectEventDispatcherTest::testDispatchStatusChange for the activity side (phpunit): a user who switched off assignment notifications is looked up under notify_assignments and gets no notification for a lead or request, while the dispatcher publishes the activity event independently of the notification preference
 
 #### Scenario: Default notification settings
+@e2e exclude covered by NotificationServiceTest::testAUserWhoNeverChangedSettingsIsNotifiedByDefault (phpunit): a user with no stored value gets the default 'true' from the service and is notified; the stream-on defaults are pinned by ActivitySettingsGoldenTest::testEveryValue. The email-off default holds for assignments, stages and notes but the deal setting defaults mail on, so that part of the scenario is not asserted.
 - GIVEN a new user has not changed any Activity settings
 - THEN all Pipelinq notification categories MUST be enabled for the activity stream by default
 - AND all Pipelinq notification categories MUST be disabled for email by default
