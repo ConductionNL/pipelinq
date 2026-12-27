@@ -25,7 +25,6 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\MenuStructureInterface;
 use OCA\Pipelinq\Kernel\Contracts\SemanticHandoffServiceInterface;
 use OCA\Pipelinq\Service\AdministratorSetupStatus;
-use OCA\Pipelinq\Util\PlainResponseData;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -41,8 +40,6 @@ use OCP\IRequest;
  * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
  */
 class DashboardController extends Controller {
-	use PlainResponseData;
-
 	/**
 	 * The semantic kind a case answers to, whichever app implements it.
 	 */
@@ -268,11 +265,12 @@ class DashboardController extends Controller {
 	}//end userPreferences()
 
 	/**
-	 * The answer `GET /api/settings` gives the signed-in user, or null when it is not a plain answer.
+	 * The answer `GET /api/settings` gives the signed-in user, without `screenPopPossible`, or null.
 	 *
 	 * The endpoint's own read, so the config map, `openRegisters` and
 	 * `isAdmin` are exactly what the settings store would have fetched.
-	 * Null means the store asks the endpoint as before.
+	 * It reads no OpenRegister object, so a slow or absent OpenRegister
+	 * cannot hold up the page. Null means the store asks the endpoint.
 	 *
 	 * @return array<string, mixed>|null The settings answer, or null.
 	 *
@@ -284,12 +282,10 @@ class DashboardController extends Controller {
 		}
 
 		try {
-			$response = $this->settings->index();
+			return $this->settings->pageAnswer();
 		} catch (\Throwable $e) {
 			return null;
 		}
-
-		return $this->plainData(response: $response);
 	}//end settingsAnswer()
 
 	/**
