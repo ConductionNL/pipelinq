@@ -80,6 +80,28 @@ class BelastingdienstExportService {
 	public const SIGNATURE_ALGORITHM = 'HMAC-SHA256';
 
 	/**
+	 * The canonical export fields after the id, in export order, with their cast.
+	 *
+	 * @var array<string, string>
+	 */
+	private const CANONICAL_FIELDS = [
+		'timestamp' => 'string',
+		'operatorId' => 'string',
+		'registerNumber' => 'string',
+		'action' => 'string',
+		'amount' => 'int',
+		'itemCount' => 'int',
+		'taxAmount' => 'int',
+		'transactionUuid' => 'string',
+		'description' => 'string',
+		'signature' => 'string',
+		'previousHash' => 'string',
+		'currentHash' => 'string',
+		'verified' => 'raw',
+		'exportedAt' => 'string',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param KassakoppelingSignatureService $signature The signature primitive
@@ -420,27 +442,35 @@ class BelastingdienstExportService {
 	/**
 	 * Project an entry into the canonical export field order.
 	 *
+	 * The id falls back to the entry's uuid; every other field is cast by its
+	 * type in CANONICAL_FIELDS, in that order.
+	 *
 	 * @param array<string, mixed> $entry The entry.
 	 *
 	 * @return array<string, mixed> The canonical projection.
 	 */
 	private function canonicalEntry(array $entry): array {
-		return [
-			'id' => (string)($entry['id'] ?? $entry['uuid'] ?? ''),
-			'timestamp' => (string)($entry['timestamp'] ?? ''),
-			'operatorId' => (string)($entry['operatorId'] ?? ''),
-			'registerNumber' => (string)($entry['registerNumber'] ?? ''),
-			'action' => (string)($entry['action'] ?? ''),
-			'amount' => (int)($entry['amount'] ?? 0),
-			'itemCount' => (int)($entry['itemCount'] ?? 0),
-			'taxAmount' => (int)($entry['taxAmount'] ?? 0),
-			'transactionUuid' => (string)($entry['transactionUuid'] ?? ''),
-			'description' => (string)($entry['description'] ?? ''),
-			'signature' => (string)($entry['signature'] ?? ''),
-			'previousHash' => (string)($entry['previousHash'] ?? ''),
-			'currentHash' => (string)($entry['currentHash'] ?? ''),
-			'verified' => $entry['verified'] ?? null,
-			'exportedAt' => (string)($entry['exportedAt'] ?? ''),
-		];
+		$canonical = ['id' => (string)($entry['id'] ?? $entry['uuid'] ?? '')];
+		foreach (self::CANONICAL_FIELDS as $field => $type) {
+			$canonical[$field] = $this->castCanonical(value: $entry[$field] ?? null, type: $type);
+		}
+
+		return $canonical;
 	}//end canonicalEntry()
+
+	/**
+	 * Cast one canonical field: 'int' and 'string' cast a missing value to 0 or '', 'raw' keeps it.
+	 *
+	 * @param mixed  $value The field value, null when missing.
+	 * @param string $type  One of 'int', 'string' or 'raw'.
+	 *
+	 * @return mixed The cast value.
+	 */
+	private function castCanonical(mixed $value, string $type): mixed {
+		return match ($type) {
+			'int' => (int)$value,
+			'raw' => $value,
+			default => (string)$value,
+		};
+	}//end castCanonical()
 }//end class

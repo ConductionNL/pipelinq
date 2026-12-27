@@ -129,6 +129,22 @@ class TicketAgreementListenerTest extends TestCase {
 	}//end testSummaryEdges()
 
 	/**
+	 * An empty pausedAt is not a pause, a negative progress reads 0, a known state is kept and a blank deadline adds no dueAt.
+	 *
+	 * @return void
+	 */
+	public function testSummaryLowerEdges(): void {
+		$target = ['kind' => 'acknowledgement', 'dueAt' => 'x', 'consumedPercentage' => -5, 'status' => 'breached'];
+		$status = ['policyId' => 'p', 'pausedAt' => '', 'targets' => [$target]];
+		$summary = TicketAgreementListener::summaryOf(slaStatus: $status, deadline: '  ');
+
+		$this->assertSame(
+			expected: ['kind' => 'acknowledgement', 'duration' => '', 'progress' => 0, 'paused' => false, 'state' => 'breached'],
+			actual: $summary
+		);
+	}//end testSummaryLowerEdges()
+
+	/**
 	 * The summary names the day the answer is due from the ticket's slaDeadline,
 	 * and only a moment: no actor or engine field comes with it.
 	 *

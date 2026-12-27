@@ -215,10 +215,10 @@ class BrpCacheService implements BrpCacheServiceInterface {
 
 			$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 			$expired = $now->modify('-1 second')->format(DATE_ATOM);
-			$target = new ObjectFindTarget(register: $register, schema: $schema);
+			$expiry = ['target' => new ObjectFindTarget(register: $register, schema: $schema), 'at' => $expired];
 			$count = 0;
 			foreach (($results ?? []) as $object) {
-				if ($this->expireRow(object: $object, target: $target, expired: $expired) === true) {
+				if ($this->expireRow(object: $object, expiry: $expiry) === true) {
 					$count++;
 				}
 			}
@@ -233,25 +233,24 @@ class BrpCacheService implements BrpCacheServiceInterface {
 	/**
 	 * Save one cached row with its retention set to the given moment.
 	 *
-	 * @param mixed            $object  The cached row as the object service returned it.
-	 * @param ObjectFindTarget $target  The cache register and schema.
-	 * @param string           $expired The retention moment to write (ATOM).
+	 * @param mixed                                     $object The cached row as the object service returned it.
+	 * @param array{target: ObjectFindTarget, at: string} $expiry The cache register and schema, and the retention moment to write (ATOM).
 	 *
 	 * @return bool True when the row was saved; false for a row without an id.
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-004-03
 	 */
-	private function expireRow(mixed $object, ObjectFindTarget $target, string $expired): bool {
+	private function expireRow(mixed $object, array $expiry): bool {
 		$arr = $this->toArray(value: $object);
 		$uuid = (string)($arr['@self']['id'] ?? $arr['id'] ?? '');
 		if ($uuid === '') {
 			return false;
 		}
 
-		$arr['retentionTo'] = $expired;
+		$arr['retentionTo'] = $expiry['at'];
 		$this->getObjectService()->saveObject(
 			object: $arr,
-			options: new ObjectSaveOptions(target: $target, uuid: $uuid)
+			options: new ObjectSaveOptions(target: $expiry['target'], uuid: $uuid)
 		);
 		return true;
 	}//end expireRow()

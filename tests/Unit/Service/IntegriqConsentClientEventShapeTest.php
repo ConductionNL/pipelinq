@@ -42,6 +42,10 @@ class IntegriqConsentClientEventShapeTest extends TestCase {
 			eval(
 				'namespace OCA\\Integriq\\ShapeFixture;'
 				.'class NotAnEvent {}'
+				.'class CapturingChange extends \\OCP\\EventDispatcher\\Event {'
+				.' public static array $args = [];'
+				.' public function __construct(mixed ...$args) { self::$args = $args; }'
+				.'}'
 				.'class HandledWithoutDecision extends \\OCP\\EventDispatcher\\Event {'
 				.' public function isHandled(): bool { return true; }'
 				.'}'
@@ -74,6 +78,37 @@ class IntegriqConsentClientEventShapeTest extends TestCase {
 			$client->record(['address' => 'a@example.nl', 'state' => 'opted-out', 'channel' => 'email'])
 		);
 	}//end testChangeEventThatIsNoEventIsNotRecorded()
+
+	/**
+	 * The change event gets the request's fields in its constructor's order, with their defaults.
+	 *
+	 * @return void
+	 */
+	public function testTheChangeEventGetsTheRequestInOrder(): void {
+		$client = new IntegriqConsentClient(
+			dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			changeEvent: 'ShapeFixture\\CapturingChange'
+		);
+		$client->record(
+			[
+				'address' => 'a@example.nl',
+				'state' => 'opted-out',
+				'channel' => 'email',
+				'ref' => 'r-1',
+				'evidence' => 'form',
+				'correlationId' => 'c-1',
+				'purpose' => 'marketing',
+			]
+		);
+
+		self::assertSame(
+			expected: ['pipelinq', 'a@example.nl', 'opted-out', 'channel', 'email', 'r-1', '', '', ['text' => 'form'], '', 'c-1', '', 'marketing'],
+			actual: \OCA\Integriq\ShapeFixture\CapturingChange::$args
+		);
+	}//end testTheChangeEventGetsTheRequestInOrder()
 
 	/**
 	 * A handled decision event that cannot give a decision leaves the recipient unanswered.

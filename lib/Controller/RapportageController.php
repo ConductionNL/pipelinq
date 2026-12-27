@@ -84,8 +84,7 @@ class RapportageController extends Controller {
 		try {
 			$stats = $this->pipelineStats(
 				pipelineId: $this->optionalParam(key: 'pipelineId'),
-				dateFrom: $this->optionalParam(key: 'dateFrom'),
-				dateTo: $this->optionalParam(key: 'dateTo')
+				period: ['from' => $this->optionalParam(key: 'dateFrom'), 'to' => $this->optionalParam(key: 'dateTo')]
 			);
 		} catch (\Throwable) {
 			return new JSONResponse(data: ['message' => 'Operation failed'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
@@ -97,13 +96,15 @@ class RapportageController extends Controller {
 	/**
 	 * The four analytics blocks of the Rapportage dashboard.
 	 *
-	 * @param string|null $pipelineId The pipeline to value the stages of, or null for all.
-	 * @param string|null $dateFrom   Start of the period, or null.
-	 * @param string|null $dateTo     End of the period, or null.
+	 * @param string|null                           $pipelineId The pipeline to value the stages of, or null for all.
+	 * @param array{from: ?string, to: ?string} $period     Start and end of the period, each null when open.
 	 *
 	 * @return array<string, mixed> The analytics payload.
 	 */
-	private function pipelineStats(?string $pipelineId, ?string $dateFrom, ?string $dateTo): array {
+	private function pipelineStats(?string $pipelineId, array $period): array {
+		$dateFrom = $period['from'];
+		$dateTo   = $period['to'];
+
 		return [
 			'stageValues' => $this->rapportageService->getStageValues(pipelineId: $pipelineId),
 			'sourcePerformance' => $this->rapportageService->getSourcePerformance(dateFrom: $dateFrom, dateTo: $dateTo),
