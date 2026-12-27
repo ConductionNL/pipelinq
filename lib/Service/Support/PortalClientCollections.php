@@ -314,6 +314,8 @@ trait PortalClientCollections {
 	/**
 	 * The organisation's sales contracts, scoped to its client id.
 	 * @return array<string, mixed>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalContractSigning is the pure declaration of the signing actions, shared with the contribution provider.
 	 */
 	private function clientContractsCollection(): array {
 		return [
