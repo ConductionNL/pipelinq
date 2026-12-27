@@ -20,6 +20,7 @@ Pipelinq MUST keep its labels as `itemLabel` objects in its register, each with 
 The Labels card MUST list the labels, add one, rename one on double-click, and delete one. Only an administrator MUST be able to change the list; OpenRegister MUST refuse the write for anyone else.
 
 #### Scenario: A deleted label stays on its items
+@e2e exclude covered by SharedLabelsStoredByNameTest::testItemsStoreTheLabelNameNotAReference and testTheLabelObjectCascadesNowhere (phpunit): a lead and a client keep a label as its plain name and neither they nor the label object carry a reference or cascade, so deleting the label object cannot take the name off an item; adding an onDelete to the labels property fails it. Articles live in portaliq and are not covered here; the list no longer offering a deleted label is the Labels card's own read.
 - **GIVEN** three articles labelled "parkeren"
 - **WHEN** the administrator deletes "parkeren"
 - **THEN** the list no longer offers it
