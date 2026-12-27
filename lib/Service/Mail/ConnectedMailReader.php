@@ -185,19 +185,29 @@ class ConnectedMailReader {
 				continue;
 			}
 
-			$name = '';
-			if (method_exists($attachment, 'getName') === true) {
-				$name = (string)$attachment->getName();
-			}
-
-			$type = '';
-			if (method_exists($attachment, 'getType') === true) {
-				$type = (string)$attachment->getType();
-			}
-
-			$files[] = ['name' => $name, 'mimeType' => $type, 'content' => $content];
+			$files[] = [
+				'name'     => self::optionalString(attachment: $attachment, getter: 'getName'),
+				'mimeType' => self::optionalString(attachment: $attachment, getter: 'getType'),
+				'content'  => $content,
+			];
 		}
 
 		return $files;
 	}//end attachments()
+
+	/**
+	 * What an attachment's getter returns as a string, or '' when it has no such getter.
+	 *
+	 * @param object $attachment The attachment.
+	 * @param string $getter     The getter: getName or getType.
+	 *
+	 * @return string
+	 */
+	private static function optionalString(object $attachment, string $getter): string {
+		if (method_exists($attachment, $getter) === false) {
+			return '';
+		}
+
+		return (string)$attachment->$getter();
+	}//end optionalString()
 }//end class
