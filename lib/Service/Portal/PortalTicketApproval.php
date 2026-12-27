@@ -151,10 +151,10 @@ final class PortalTicketApproval {
 	 * @param array<string, mixed> $ticket     The request.
 	 * @param string               $approvedAt The moment.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string, mixed> The message, with `reporterName` when the request names its reporter.
 	 */
 	private function approvalMessage(array $ticket, string $approvedAt): array {
-		return [
+		$message = [
 			'ticketType'   => 'interaction',
 			'channel'      => 'portal',
 			'direction'    => 'inbound',
@@ -167,6 +167,14 @@ final class PortalTicketApproval {
 			// The client gave it, so it is never new to them.
 			'portalReadAt' => $approvedAt,
 		];
+
+		// The person who agreed is named by the request's reporter; with none known the approval stays nameless.
+		$name = trim((string)($ticket['reporterName'] ?? ''));
+		if ($name !== '') {
+			$message['reporterName'] = mb_substr($name, 0, self::MAX_TITLE);
+		}
+
+		return $message;
 	}//end approvalMessage()
 
 	/**

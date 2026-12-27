@@ -124,6 +124,29 @@ class PortalTicketApprovalTest extends TestCase {
 	}//end testARequestWaitingForTheCustomerIsApproved()
 
 	/**
+	 * The approval carries the name of the request's reporter, and none when no name is known.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-approves-a-request-that-waits-for-it
+	 */
+	public function testTheApprovalNamesTheReporterWhenKnown(): void {
+		$saved = [];
+		$this->tickets->method('save')->willReturnCallback(
+			function (string $schemaKey, array $data, ?string $id, ?string $organisation) use (&$saved): array {
+				$saved[] = $data;
+				return ['id' => 'm-1'];
+			}
+		);
+		$this->engine->method('transitionAsSystem')->willReturn(new \OCA\OpenRegister\Db\ObjectEntity());
+		$base = ['ticketType' => 'request', 'client' => 'org-1', 'status' => 'awaiting_customer', 'title' => 'Opslag'];
+
+		$this->service($base + ['reporterName' => 'Fatima El-Amrani'])->approve('org-1', 'r-1');
+
+		$this->assertSame('Fatima El-Amrani', $saved[0]['reporterName']);
+	}//end testTheApprovalNamesTheReporterWhenKnown()
+
+	/**
 	 * A request without an organisation files the approval in the active one.
 	 *
 	 * @return void
