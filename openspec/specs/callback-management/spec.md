@@ -149,12 +149,16 @@ The system MUST allow group members to claim tasks assigned to their group, tran
 - AND the task status MUST change to "in_behandeling"
 - AND the task MUST move from the group inbox to the claiming user's personal My Work
 
+@e2e exclude partly covered by tests/Unit/Service/CallbackServiceTest.php::testApplyClaimSetsUserAndStatus and ::testClaimAnswersExactly (phpunit: a claim sets the claimer as `assigneeUserId`, clears `assigneeGroupId`, moves the status to `in_progress` (the scenario's "in_behandeling"), and only a member of the group may claim). Not asserted: the Claim button and the task leaving the group inbox for My Work.
+
 #### Scenario: Concurrent claim conflict
 
 - **WHEN** two group members attempt to claim the same task simultaneously
 - **THEN** the first claim MUST succeed via OpenRegister optimistic concurrency (version check)
 - AND the second claim MUST fail with a user-friendly message: "This task has already been claimed"
 - AND the task list MUST refresh to reflect the current state
+
+@e2e exclude partly covered by tests/Unit/Service/CallbackServiceTest.php::testValidateClaimAlreadyClaimed (phpunit: a task that already has an assignee user refuses a second claim with a reason naming it). The OpenRegister version check, the user-facing message "This task has already been claimed" and the list refresh are not asserted; they need a running stack.
 
 ---
 
@@ -172,12 +176,16 @@ The system MUST support tracking tasks through their lifecycle: open, in_behande
 - AND `resultText` MUST store the completion summary
 - AND the originating agent (stored in `createdBy`) MUST receive a Nextcloud notification
 
+@e2e exclude partly covered by tests/Unit/Service/CallbackServiceTest.php::testApplyCompletionSetsStatusAndTimestamp (phpunit: status `completed` (the scenario's "afgerond"), `resultText` stored and `completedAt` set). Not asserted: the notification to the originating agent.
+
 #### Scenario: Reopen a completed task
 
 - **WHEN** a KCC agent reopens a task marked as "Afgerond"
 - **THEN** the status MUST change back to "open"
 - AND a new deadline MUST be set (defaulting to next business day 17:00)
 - AND the reopen action MUST be recorded (new attempt entry with result "heropend")
+
+@e2e exclude partly covered by tests/Unit/Service/CallbackServiceTest.php::testValidateStatusTransitionReopen and ::testExactlyTheDocumentedTransitionsAreAllowed (phpunit: a completed task may move back to open, and no other move out of completed is allowed). Not asserted: the new default deadline and the "heropend" attempt entry.
 
 #### Scenario: Log unsuccessful callback attempt
 
@@ -186,6 +194,8 @@ The system MUST support tracking tasks through their lifecycle: open, in_behande
 - AND the task MUST remain in "in_behandeling" status
 - AND the attempt count MUST be displayed on the task detail
 - AND after 3 unsuccessful attempts, the system MUST show a suggestion to close the task
+
+@e2e exclude partly covered by tests/Unit/Service/CallbackServiceTest.php::testAddAttemptAppendsEntry and ::testIsAttemptThresholdReachedTrue (phpunit: an attempt entry with timestamp, result, notes and agent is appended, and three unsuccessful attempts reach the threshold that triggers the suggestion to close). Not asserted: that the status stays `in_progress` and the attempt count and suggestion on the detail page.
 
 ---
 
@@ -208,11 +218,15 @@ The system MUST allow reassigning tasks to a different user or group. Reassignin
 - AND Mark MUST receive a Nextcloud notification about the new assignment
 - AND the reassignment MUST be recorded as an attempt entry with result "hertoegewezen"
 
+@e2e exclude partly covered by tests/Unit/Service/CallbackServiceTest.php::testApplyReassignmentToUser (phpunit: `assigneeUserId` becomes the colleague and the group is cleared). Not asserted: the notification to the new assignee, and the attempt entry with result "hertoegewezen", which `applyReassignment` does not write.
+
 #### Scenario: Reassign back to group
 
 - **WHEN** an agent reassigns a claimed task back to group "Afdeling Vergunningen"
 - **THEN** `assigneeGroupId` MUST be set to the group ID and `assigneeUserId` MUST be cleared
 - AND the task MUST reappear in the group inbox
+
+@e2e exclude partly covered by tests/Unit/Service/CallbackServiceTest.php::testApplyReassignmentToGroup (phpunit: `assigneeGroupId` is set and `assigneeUserId` cleared). Not asserted: the task reappearing in the group inbox.
 
 ---
 
