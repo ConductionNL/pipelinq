@@ -80,18 +80,13 @@ Users MUST be able to add notes, log calls, and record meetings manually.
 - THEN a timeline entry MUST be created with type `meeting`
 - AND all participants who are Pipelinq contacts MUST have this entry on their timelines
 
-### Requirement: Timeline MUST be filterable and searchable
-The system MUST allow users to find specific interactions quickly through filtering and search.
+### Requirement: Timeline MUST be filterable
+The system MUST allow users to find specific interactions quickly through filtering by type and date range.
 
 #### Scenario: Filter by activity type
 - GIVEN a contact has 50 timeline entries of mixed types
 - WHEN a user filters by type `note`
 - THEN only note entries MUST be shown
-
-#### Scenario: Search timeline content
-- GIVEN a contact has 100 timeline entries
-- WHEN a user searches for "offerte"
-- THEN only entries containing "offerte" in their description or content MUST be shown
 
 #### Scenario: Date range filter
 @e2e exclude covered by ActivityTimelineRulesTest::testEntriesOutsideTheRangeAreDropped (phpunit): with a from and to bound only the entry inside the range stays, an entry two years old and one a second before the lower bound or on the day after the upper bound drop; removing either bound check fails it.
@@ -280,128 +275,13 @@ Activities on related entities (client, contacts, leads, requests) must be visib
 ### Requirement: Activity notifications MUST be configurable per type
 
 Activity notifications MUST be configurable per type.
-Users must be able to enable or disable notifications for each activity type independently, extending the existing AssignmentSetting, StageStatusSetting, and NoteSetting pattern.
+Users can enable or disable the activity stream and e-mail notification for each Pipelinq activity setting independently. The settings are `pipelinq_assignment`, `pipelinq_stage_status`, `pipelinq_notes`, `pipelinq_deals` and `pipelinq_quotes`, each an `IActivitySetting` registered with Nextcloud's Activity app. Call, meeting, e-mail, document and field-change activities have no setting of their own.
 
-#### Scenario: User disables call activity notifications
-- GIVEN user "sales1" navigates to Personal Settings > Activity
-- WHEN they uncheck "Pipelinq call activities" for email notification
-- THEN call-type timeline entries MUST NOT generate email notifications for "sales1"
-- AND call entries MUST still appear in the activity stream and entity timeline
-
-#### Scenario: New activity types have default notification settings
-- GIVEN a fresh Pipelinq installation with activity types: assignment, stage_status, note, call, meeting, email, document, field_change
-- THEN each type MUST have an `IActivitySetting` implementation registered in `Application::register()`
-- AND all types MUST default to "enabled" for activity stream display
-- AND email/push notifications MUST default to "enabled" only for assignment and stage_status types
-
-### Requirement: Scheduled activities MUST support follow-up reminders
-
-Scheduled activities MUST support follow-up reminders.
-Users must be able to schedule follow-up activities with due dates that trigger reminders.
-
-#### Scenario: Schedule a follow-up call
-- GIVEN a user is viewing lead "Enterprise deal" timeline
-- WHEN they click "Plan opvolging" (Schedule follow-up) and set:
-  - type: "call"
-  - due date: 2026-03-25 at 14:00
-  - note: "Bel terug over offerte"
-- THEN a timeline entry MUST be created with:
-  - `activityType`: "scheduled_call"
-  - `dueDate`: "2026-03-25T14:00:00+01:00"
-  - `status`: "pending"
-  - `content`: "Bel terug over offerte"
-- AND the entry MUST appear in the timeline with a clock icon and the due date prominently displayed
-
-#### Scenario: Overdue follow-up generates notification
-- GIVEN a scheduled follow-up call for lead "Enterprise deal" has due date 2026-03-20 14:00
-- AND the current time is 2026-03-20 14:00
-- THEN a Nextcloud notification MUST be sent to the assigned user: "Opvolging vervallen: Bel terug over offerte"
-- AND the timeline entry MUST display a warning indicator showing it is overdue
-
-#### Scenario: Complete a scheduled activity
-- GIVEN a scheduled follow-up exists with status "pending"
-- WHEN the user clicks "Markeer als voltooid" (Mark as completed) and optionally adds a completion note
-- THEN the timeline entry status MUST change to "completed"
-- AND a new timeline entry MUST be created recording the completion: `activityType`: "call", with reference to the scheduled entry
-
-### Requirement: Activity templates MUST allow quick entry of common interactions
-
-Activity templates MUST allow quick entry of common interactions.
-Pre-defined templates reduce data entry for frequently logged activity types.
-
-#### Scenario: Use a call template
-- GIVEN the system has a template "Standaard telefoongesprek" with pre-filled fields:
-  - type: "call"
-  - duration: 15 minutes
-  - outcome options: ["Terugbellen", "Offerte sturen", "Geen interesse", "Doorverbinden"]
-- WHEN a user clicks "Log gesprek" on a contact
-- THEN the call logging form MUST offer the template as a quick-fill option
-- AND selecting it MUST pre-populate the duration field
-- AND the outcome MUST be selectable from the template's predefined options
-
-#### Scenario: Admin configures activity templates
-- GIVEN an admin navigates to Pipelinq settings
-- WHEN they create a new activity template with name "Klachtafhandeling" and fields:
-  - type: "note"
-  - category: "klacht"
-  - required fields: ["summary", "resolution"]
-- THEN the template MUST be available to all users when adding timeline entries
-- AND the template MUST enforce that "summary" and "resolution" fields are filled before saving
-
-### Requirement: Timeline MUST support activity search with full-text matching
-
-Timeline MUST support activity search with full-text matching.
-Users must be able to search across all timeline content for an entity.
-
-#### Scenario: Search finds matches in note content
-- GIVEN contact "Maria Bakker" has 80 timeline entries, 3 of which contain the word "subsidie" in their content
-- WHEN the user types "subsidie" in the timeline search box
-- THEN exactly 3 entries MUST be shown
-- AND the search term MUST be highlighted in the results
-- AND the search MUST match against both `content` and `description` fields
-
-#### Scenario: Search with no results shows empty state
-- GIVEN a lead timeline has 20 entries
-- WHEN the user searches for "xyznonexistent"
-- THEN an empty state MUST be shown with the message "Geen activiteiten gevonden voor 'xyznonexistent'"
-- AND a button MUST allow clearing the search to return to the full timeline
-
-### Requirement: Activity export MUST support CSV and JSON formats
-
-Activity export MUST support CSV and JSON formats.
-Timeline data must be exportable for reporting and compliance purposes.
-
-#### Scenario: Export contact timeline as CSV
-- GIVEN contact "Jan de Vries" has 45 timeline entries
-- WHEN the user clicks "Exporteer tijdlijn" and selects CSV format
-- THEN a CSV file MUST be downloaded with columns: Datum, Type, Beschrijving, Gebruiker, Inhoud
-- AND all 45 entries MUST be included regardless of current filter settings
-- AND timestamps MUST be formatted as "dd-mm-yyyy HH:mm" in the Dutch locale
-
-#### Scenario: Export filtered timeline as JSON
-- GIVEN a lead timeline is filtered to show only "call" and "meeting" entries (12 entries)
-- WHEN the user clicks "Exporteer gefilterd" and selects JSON format
-- THEN a JSON file MUST be downloaded containing only the 12 filtered entries
-- AND each entry MUST include all fields: id, entityType, entityId, activityType, actor, timestamp, content, metadata
-
-### Requirement: Activity reporting MUST provide agent productivity metrics
-
-Activity reporting MUST provide agent productivity metrics.
-Managers must be able to view aggregated activity statistics per user for performance tracking.
-
-#### Scenario: View agent activity summary
-- GIVEN user "sales1" has logged 15 calls, 8 meetings, 25 notes, and 5 emails in the current month
-- WHEN a manager navigates to Pipelinq Dashboard > Agent Productiviteit
-- THEN a summary card MUST show:
-  - Total activities: 53
-  - Breakdown by type: Gesprekken: 15, Vergaderingen: 8, Notities: 25, E-mails: 5
-  - Comparison to previous month (e.g., "+12% ten opzichte van vorige maand")
-
-#### Scenario: Activity count per pipeline stage
-- GIVEN pipeline "Verkoop" has stages "Prospectie", "Offerte", "Onderhandeling", "Gewonnen"
-- WHEN a manager views the pipeline activity report
-- THEN each stage MUST display the total number of activities logged in the current period
-- AND stages with zero activities in the last 7 days MUST be highlighted as potentially stale
+#### Scenario: Each activity setting is declared with its identifier, name and defaults
+@e2e exclude covered by tests/Unit/Activity/Setting/ActivitySettingsGoldenTest.php and the per-setting tests under tests/Unit/Activity/Setting (phpunit): they pin each setting's identifier, name, priority and e-mail default. The Personal settings > Activity page that lists them and stores a user's choice is Nextcloud's own, so no Playwright test exercises it here.
+- GIVEN a Pipelinq installation
+- WHEN Nextcloud's Activity app lists the settings of the Pipelinq app
+- THEN `pipelinq_assignment`, `pipelinq_stage_status`, `pipelinq_notes`, `pipelinq_deals` and `pipelinq_quotes` are listed, each with the name and e-mail default its class declares
 
 ### Requirement: Nextcloud Activity integration MUST remain the notification backbone
 
@@ -423,16 +303,7 @@ The existing Nextcloud Activity integration via `OCP\Activity\IManager` must con
 ### Requirement: Email activity type MUST capture inbound and outbound email interactions
 
 Email activity type MUST capture inbound and outbound email interactions.
-Email exchanges with contacts and clients must be logged in the timeline, whether manually or via integration.
-
-#### Scenario: Manually log an outbound email
-- GIVEN a user clicks "Log e-mail" on contact "Piet Jansen"
-- WHEN they fill in: subject ("Offerte Q2 2026"), recipient (piet@example.nl), and summary ("Offerte verstuurd per e-mail")
-- THEN a timeline entry MUST be created with:
-  - `activityType`: "email"
-  - `direction`: "outbound"
-  - `metadata`: `{"subject": "Offerte Q2 2026", "recipient": "piet@example.nl"}`
-- AND the entry MUST appear on both the contact's and any linked lead's timeline
+Email exchanges with contacts and clients are listed in the timeline from the mails linked to them.
 
 #### Scenario: Email activity links to Nextcloud Mail message
 - GIVEN the user has Nextcloud Mail configured
