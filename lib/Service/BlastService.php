@@ -1023,6 +1023,8 @@ class BlastService implements BlastServiceInterface {
 	 * @param ListPage                                                 $page      The page asked for.
 	 *
 	 * @return array<int, array<string, mixed>> The rows, or none when OpenRegister is unavailable or the query fails.
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
 	 */
 	private function loadNewestObjects(array $selection, ListPage $page): array {
 		$target = $this->objectTarget(schemaSlug: $selection['schemaSlug']);
