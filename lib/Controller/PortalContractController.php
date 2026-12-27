@@ -24,12 +24,13 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Controller\Support\AnswersPortalWrite;
 use OCA\Pipelinq\Controller\Support\VerifiesPortalAssertion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
+use OCA\Pipelinq\Service\Portal\PortalContractAnswer;
 use OCA\Pipelinq\Service\Portal\PortalContractSignature;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -38,7 +39,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * `signContract` and `refuseContract`, portaliq's endpoint actions on the
@@ -50,6 +50,7 @@ use Throwable;
  */
 class PortalContractController extends Controller {
 	use VerifiesPortalAssertion;
+	use AnswersPortalWrite;
 
 	/**
 	 * The portal audience that may sign a contract.
@@ -73,15 +74,11 @@ class PortalContractController extends Controller {
 	private const THROTTLE_ACTION = 'pipelinq_portal_contract';
 
 	/**
-	 * The HTTP status of each refusal.
+	 * The log line when the signature or the refusal is not saved.
 	 *
-	 * @var array<string, int>
+	 * @var string
 	 */
-	private const REFUSALS = [
-		'not_found' => Http::STATUS_NOT_FOUND,
-		'not_open' => Http::STATUS_CONFLICT,
-		'incomplete' => Http::STATUS_UNPROCESSABLE_ENTITY,
-	];
+	private const FAILURE = 'Pipelinq: portal contract signature not saved';
 
 	/**
 	 * Constructor.
@@ -103,6 +100,28 @@ class PortalContractController extends Controller {
 	}//end __construct()
 
 	/**
+	 * The client's answer the request carries: the client only from the
+	 * verified claims, the contract, the words in the named field and the
+	 * signing confirmation.
+	 *
+	 * @param array<string, mixed> $claims    The verified claims.
+	 * @param string               $textField The field with the signer's name or the reason.
+	 *
+	 * @return PortalContractAnswer
+	 *
+	 * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
+	 */
+	private function answerFor(array $claims, string $textField): PortalContractAnswer {
+		$confirmed = $this->request->getParam('confirmed');
+		return new PortalContractAnswer(
+			clientRef: (string)($claims[self::CLIENT_CLAIM] ?? ''),
+			contractId: $this->text(name: 'contract'),
+			text: $this->text(name: $textField),
+			confirmed: ($confirmed === true || $confirmed === 'true')
+		);
+	}//end answerFor()
+
+	/**
 	 * Sign the client's own contract that waits for it.
 	 *
 	 * @return JSONResponse 200 with the contract id and moment; 401, 403, 404, 409, 422 or 503.
@@ -119,15 +138,8 @@ class PortalContractController extends Controller {
 			return $claims;
 		}
 
-		$confirmed = $this->request->getParam('confirmed');
-		return $this->answer(
-			write: fn (): array => $this->signature->sign(
-				clientRef: (string)($claims[self::CLIENT_CLAIM] ?? ''),
-				contractId: $this->text(name: 'contract'),
-				name: $this->text(name: 'signedName'),
-				confirmed: ($confirmed === true || $confirmed === 'true')
-			)
-		);
+		$answer = $this->answerFor(claims: $claims, textField: 'signedName');
+		return $this->answer(write: fn (): array => $this->signature->sign(answer: $answer), failure: self::FAILURE);
 	}//end sign()
 
 	/**
@@ -147,69 +159,7 @@ class PortalContractController extends Controller {
 			return $claims;
 		}
 
-		return $this->answer(
-			write: fn (): array => $this->signature->refuse(
-				clientRef: (string)($claims[self::CLIENT_CLAIM] ?? ''),
-				contractId: $this->text(name: 'contract'),
-				reason: $this->text(name: 'refusalReason')
-			)
-		);
+		$answer = $this->answerFor(claims: $claims, textField: 'refusalReason');
+		return $this->answer(write: fn (): array => $this->signature->refuse(answer: $answer), failure: self::FAILURE);
 	}//end refuse()
-
-	/**
-	 * Run the write and translate its status: a refusal to its HTTP status
-	 * (a foreign contract counted by the throttler), a failure to 503.
-	 *
-	 * @param callable(): array<string, mixed> $write The write.
-	 *
-	 * @return JSONResponse
-	 */
-	private function answer(callable $write): JSONResponse {
-		try {
-			$result = $write();
-		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: portal contract signature not saved', ['reason' => $e->getMessage()]);
-			return new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
-		}
-
-		$status = (string)($result['status'] ?? '');
-		if (isset(self::REFUSALS[$status]) === true) {
-			if ($status === 'not_found') {
-				$this->registerRejected();
-			}
-
-			return new JSONResponse(['error' => $status], self::REFUSALS[$status]);
-		}
-
-		return new JSONResponse($result, Http::STATUS_OK);
-	}//end answer()
-
-	/**
-	 * A trimmed string parameter, or '' when absent or not a string.
-	 *
-	 * @param string $name The parameter.
-	 *
-	 * @return string
-	 */
-	private function text(string $name): string {
-		$value = $this->request->getParam($name);
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end text()
-
-	/**
-	 * Count a rejected call for brute-force protection.
-	 *
-	 * @return void
-	 */
-	private function registerRejected(): void {
-		try {
-			$this->throttler->registerAttempt(action: self::THROTTLE_ACTION, ip: (string)$this->request->getRemoteAddress());
-		} catch (Throwable) {
-			// Throttling is best effort.
-		}
-	}//end registerRejected()
 }//end class
