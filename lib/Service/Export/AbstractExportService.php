@@ -83,6 +83,8 @@ abstract class AbstractExportService {
 	 * @return array{0: string, 1: string} The [register, schema] IDs.
 	 *
 	 * @throws OCSNotFoundException If the register or schema is not configured.
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-001
 	 */
 	protected function config(string $schemaKey): array {
 		$register = $this->registerResolver->resolve();
