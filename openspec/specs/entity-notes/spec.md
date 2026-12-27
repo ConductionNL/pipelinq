@@ -20,6 +20,7 @@ Add internal notes/comments to all Pipelinq entities (clients, contacts, leads, 
 Users MUST be able to create, view, and delete notes on any Pipelinq entity (client, contact, lead, request). Notes MUST be stored via `ICommentsManager` with entity-specific object types and displayed in reverse chronological order.
 
 #### Scenario: Add a note to an entity
+@e2e exclude covered by NotesServiceTest::testAddNoteTrimsMessage (phpunit) and tests/vitest/entityNotes.spec.js 'posts a note, clears the field and reads again; a blank note is not sent' (vitest): the message is trimmed and stored with the verb comment, the note comes back as the user's own, and the field is cleared after the post.
 - **GIVEN** the user is viewing a client, contact, lead, or request detail page
 - **WHEN** the user types a message in the notes input and clicks "Add note"
 - **THEN** a new comment MUST be created via `ICommentsManager::create()` with `actorType: "users"`, `actorId` set to the current user, `objectType` set to the entity type (e.g., `pipelinq_client`), and `objectId` set to the entity ID
@@ -29,6 +30,7 @@ Users MUST be able to create, view, and delete notes on any Pipelinq entity (cli
 - **AND** the notes input MUST be cleared
 
 #### Scenario: View notes on an entity
+@e2e exclude covered by NotesServiceTest::testGetNotesReturnsReversed and NotesServiceTest::testGetNotesIsOwnFlag (phpunit): newest first, each note with the author's display name, its timestamp and message, and an isOwn flag that is true only for the current user's notes.
 - **GIVEN** an entity has one or more notes
 - **WHEN** the notes of the entity are requested
 - **THEN** all notes MUST be returned in reverse chronological order (newest first)
@@ -36,6 +38,7 @@ Users MUST be able to create, view, and delete notes on any Pipelinq entity (cli
 - **AND** each note MUST include an `isOwn` flag indicating whether the current user authored it
 
 #### Scenario: Delete own note
+@e2e exclude covered by NotesServiceTest::testDeleteNoteDeletesTheAuthorsOwnNote and NotesServiceTest::testDeleteNoteThrowsWhenNotAuthor (phpunit) and tests/vitest/entityNotes.spec.js 'deletes a note by id and reads again only when that worked' (vitest): only the author's note is removed through ICommentsManager, another user's note is refused, and the list is read again after a delete.
 - **GIVEN** the user is viewing an entity with notes they authored
 - **WHEN** the user clicks delete on their own note
 - **THEN** the backend MUST verify `$comment->getActorId() === $currentUserId` before deletion
