@@ -38,7 +38,6 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * Export job configuration, validation, scheduling and test runs.
@@ -93,7 +92,6 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 * @param ExportDestinationService $destinations The destination service.
 	 * @param ExportDataService $data The data extraction service.
 	 * @param CronExpressionHelper $cron The cron helper.
-	 * @param LoggerInterface $logger The logger.
 	 * @param ExportRunSummary $summary A job's last and next run.
 	 * @param ExportJobSwitchOffNotifier|null $switchOffNotifier Tells the administrators a job was switched off.
 	 */
@@ -104,7 +102,6 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 		private ExportDestinationService $destinations,
 		private ExportDataService $data,
 		private CronExpressionHelper $cron,
-		private LoggerInterface $logger,
 		private ExportRunSummary $summary,
 		private ?ExportJobSwitchOffNotifier $switchOffNotifier=null,
 	) {

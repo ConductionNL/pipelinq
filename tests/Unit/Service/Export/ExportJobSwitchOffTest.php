@@ -37,7 +37,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
@@ -140,7 +139,6 @@ class ExportJobSwitchOffTest extends TestCase {
 			$this->destinations,
 			$this->createMock(ExportDataService::class),
 			$this->createMock(CronExpressionHelper::class),
-			$this->createMock(LoggerInterface::class),
 			$summary,
 			$this->notifier,
 		);

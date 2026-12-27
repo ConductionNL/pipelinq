@@ -30,7 +30,6 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * Pins every refusal of ExportJobService::validateJob in its order, the
@@ -236,7 +235,6 @@ class ExportJobValidationAndExtractTest extends TestCase {
 			$this->createMock(ExportDestinationService::class),
 			$data,
 			new CronExpressionHelper(),
-			$this->createMock(LoggerInterface::class),
 			new ExportRunSummary(cron: new CronExpressionHelper()),
 		);
 		$method = new \ReflectionMethod($service, 'validateJob');

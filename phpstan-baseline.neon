@@ -143,11 +143,6 @@ parameters:
 			path: lib/Service/CallbackService.php
 
 		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\EmailSyncService\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/EmailSyncService.php
-
-		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\IntakeFormService\\:\\:\\$appConfig is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/IntakeFormService.php
@@ -191,11 +186,6 @@ parameters:
 			message: "#^Call to an undefined method OCP\\\\ICache\\:\\:add\\(\\)\\.$#"
 			count: 1
 			path: lib/Service/Export/ExportExecutionService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Export\\\\ExportJobService\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Export/ExportJobService.php
 
 		# IngestProductVendorMaster: PRICING_FIELDS_PROTECTED is REQ-PVM-007 spec documentation,
 		# used as a named guard list (future wire-up in the ingest merge logic).

@@ -32,7 +32,6 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -136,7 +135,6 @@ class ExportJobServiceTest extends TestCase {
 			$this->destinations,
 			$this->data,
 			$cron,
-			$this->createMock(LoggerInterface::class),
 			new ExportRunSummary(cron: $cron),
 		);
 	}//end setUp()
