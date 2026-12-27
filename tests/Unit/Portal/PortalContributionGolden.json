@@ -943,19 +943,23 @@
                         "options": [
                             {
                                 "value": "bug",
-                                "label": "Bug"
+                                "label": "Bug melden",
+                                "description": "Iets werkt anders dan het hoort."
                             },
                             {
                                 "value": "storing",
-                                "label": "Storing"
+                                "label": "Storing melden",
+                                "description": "Iets werkt niet of is niet bereikbaar."
                             },
                             {
                                 "value": "vraag",
-                                "label": "Vraag"
+                                "label": "Vraag stellen",
+                                "description": "Over gebruik, je contract of een factuur."
                             },
                             {
                                 "value": "aanvraag",
-                                "label": "App of omgeving aanvragen"
+                                "label": "App of omgeving aanvragen",
+                                "description": "Een app erbij, een omgeving of meer ruimte."
                             }
                         ]
                     },
