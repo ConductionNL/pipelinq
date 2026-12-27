@@ -245,6 +245,7 @@ pipelinq SHALL declare a `setup` block whose `currency` step is `required: true`
 pipelinq SHALL source the dashboard/report currency from the `currency` app-config value (exposed via initial-state) instead of a hard-coded literal, so commercial `stat`/`chart` widgets format amounts in the chosen currency.
 
 #### Scenario: Dashboard formats amounts in the chosen currency
+@e2e exclude covered by tests/vitest/dashboardCurrencyFromConfig.spec.js (vitest, over the manifest the dashboards render from) and tests/vitest/reportingCurrency.spec.js: the setup step stores the `currency` app config, every amount on the commercial and operational dashboards is formatted with `@config.currency` and none with a literal code, and the formatters follow that setting; a literal currency on a dashboard, or another config key in setup, fails the first.
 
 - **GIVEN** an admin set `currency` to a non-EUR value
 - **WHEN** the commercial dashboard renders revenue/forecast widgets
