@@ -1189,6 +1189,7 @@ link to the lead and the reason.
 
 #### Scenario: Leads on a deleted pipeline
 
+@e2e exclude covered by tests/vitest/pipelineBoardRendered.spec.js 'names the leads that are on no board and lists them with the reason on request' and tests/vitest/pipelineOrphans.spec.js 'names leads on a deleted pipeline and leads in an unknown stage' (vitest): with leads whose pipeline or stage no longer exists the mounted board shows a notice with the count, hides the list until 'Show these leads' is pressed and then lists them with the reason; the count in the test is two, the number in the sentence is the count of the leads.
 - GIVEN six leads on a pipeline that was deleted
 - WHEN a user opens the pipeline board
 - THEN a notice says six leads are on no board, and lists them on request
@@ -1497,6 +1498,7 @@ The pipeline board SHALL read the `pipeline` query parameter of its address. The
 
 #### Scenario: A link names the pipeline by its slug
 
+@e2e exclude covered by tests/vitest/pipelineDeepLink.spec.js 'opens on the pipeline the slug names instead of the busiest default' (vitest): a pipeline query value that is the title as a slug selects that pipeline whatever its id, and a value that names nothing leaves the board opening as it does by itself; renaming the pipeline keeps the link working through its stable slug.
 - **GIVEN** the pipeline Uitbreidingen bij klanten, created by an example set with an id no other app knows
 - **WHEN** a user follows the dashboard's link to `/pipeline?pipeline=uitbreidingen-bij-klanten`
 - **THEN** the board shows Uitbreidingen bij klanten
