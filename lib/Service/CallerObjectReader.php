@@ -104,6 +104,7 @@ class CallerObjectReader implements CallerObjectReaderInterface
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
      */
+    #[\Override]
     public function schema(string $schemaKey): string
     {
         return $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
