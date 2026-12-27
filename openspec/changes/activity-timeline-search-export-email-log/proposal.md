@@ -1,8 +1,8 @@
-# Activity timeline: search, export and manual e-mail logging
+# Activity timeline: search, export, manual e-mail logging, follow-ups, templates and reporting
 
 ## Why
 
-Three behaviours were written into the activity-timeline spec but never built. `GET /api/timeline` (ActivityTimelineController::getTimeline) takes an entity, activity types and a date range and returns notes, messages, bookings, linked mails and worklogs. There is no search over the timeline, no export of it and no control to log an e-mail by hand. The spec described them as shipped, so its scenarios counted as uncovered work. They are removed from the spec here and kept below, so a change that builds one of them can take its scenarios back.
+Several behaviours were written into the activity-timeline spec but never built. `GET /api/timeline` (ActivityTimelineController::getTimeline) takes an entity, activity types and a date range and returns notes, messages, bookings, linked mails and worklogs. There is no search over the timeline, no export of it, no control to log an e-mail by hand, no scheduled follow-ups (`scheduled_call`, "Plan opvolging"), no activity templates, no agent productivity report, and Activity settings exist only for assignment, stage status, notes, deals and quotes, not for call, meeting, e-mail, document or field-change activities. The spec described them as shipped, so its scenarios counted as uncovered work. They are removed from the spec here and kept below, so a change that builds one of them can take its scenarios back.
 
 ## Not built
 
@@ -55,6 +55,98 @@ Timeline data must be exportable for reporting and compliance purposes.
   - `direction`: "outbound"
   - `metadata`: `{"subject": "Offerte Q2 2026", "recipient": "piet@example.nl"}`
 - AND the entry MUST appear on both the contact's and any linked lead's timeline
+
+## Also not built
+
+### Requirement: Scheduled activities MUST support follow-up reminders
+
+Scheduled activities MUST support follow-up reminders.
+Users must be able to schedule follow-up activities with due dates that trigger reminders.
+
+#### Scenario: Schedule a follow-up call
+- GIVEN a user is viewing lead "Enterprise deal" timeline
+- WHEN they click "Plan opvolging" (Schedule follow-up) and set:
+  - type: "call"
+  - due date: 2026-03-25 at 14:00
+  - note: "Bel terug over offerte"
+- THEN a timeline entry MUST be created with:
+  - `activityType`: "scheduled_call"
+  - `dueDate`: "2026-03-25T14:00:00+01:00"
+  - `status`: "pending"
+  - `content`: "Bel terug over offerte"
+- AND the entry MUST appear in the timeline with a clock icon and the due date prominently displayed
+
+#### Scenario: Overdue follow-up generates notification
+- GIVEN a scheduled follow-up call for lead "Enterprise deal" has due date 2026-03-20 14:00
+- AND the current time is 2026-03-20 14:00
+- THEN a Nextcloud notification MUST be sent to the assigned user: "Opvolging vervallen: Bel terug over offerte"
+- AND the timeline entry MUST display a warning indicator showing it is overdue
+
+#### Scenario: Complete a scheduled activity
+- GIVEN a scheduled follow-up exists with status "pending"
+- WHEN the user clicks "Markeer als voltooid" (Mark as completed) and optionally adds a completion note
+- THEN the timeline entry status MUST change to "completed"
+- AND a new timeline entry MUST be created recording the completion: `activityType`: "call", with reference to the scheduled entry
+
+### Requirement: Activity templates MUST allow quick entry of common interactions
+
+Activity templates MUST allow quick entry of common interactions.
+Pre-defined templates reduce data entry for frequently logged activity types.
+
+#### Scenario: Use a call template
+- GIVEN the system has a template "Standaard telefoongesprek" with pre-filled fields:
+  - type: "call"
+  - duration: 15 minutes
+  - outcome options: ["Terugbellen", "Offerte sturen", "Geen interesse", "Doorverbinden"]
+- WHEN a user clicks "Log gesprek" on a contact
+- THEN the call logging form MUST offer the template as a quick-fill option
+- AND selecting it MUST pre-populate the duration field
+- AND the outcome MUST be selectable from the template's predefined options
+
+#### Scenario: Admin configures activity templates
+- GIVEN an admin navigates to Pipelinq settings
+- WHEN they create a new activity template with name "Klachtafhandeling" and fields:
+  - type: "note"
+  - category: "klacht"
+  - required fields: ["summary", "resolution"]
+- THEN the template MUST be available to all users when adding timeline entries
+- AND the template MUST enforce that "summary" and "resolution" fields are filled before saving
+
+### Requirement: Activity reporting MUST provide agent productivity metrics
+
+Activity reporting MUST provide agent productivity metrics.
+Managers must be able to view aggregated activity statistics per user for performance tracking.
+
+#### Scenario: View agent activity summary
+- GIVEN user "sales1" has logged 15 calls, 8 meetings, 25 notes, and 5 emails in the current month
+- WHEN a manager navigates to Pipelinq Dashboard > Agent Productiviteit
+- THEN a summary card MUST show:
+  - Total activities: 53
+  - Breakdown by type: Gesprekken: 15, Vergaderingen: 8, Notities: 25, E-mails: 5
+  - Comparison to previous month (e.g., "+12% ten opzichte van vorige maand")
+
+#### Scenario: Activity count per pipeline stage
+- GIVEN pipeline "Verkoop" has stages "Prospectie", "Offerte", "Onderhandeling", "Gewonnen"
+- WHEN a manager views the pipeline activity report
+- THEN each stage MUST display the total number of activities logged in the current period
+- AND stages with zero activities in the last 7 days MUST be highlighted as potentially stale
+
+### Requirement: Activity notifications MUST be configurable per type
+
+Activity notifications MUST be configurable per type.
+Users must be able to enable or disable notifications for each activity type independently, extending the existing AssignmentSetting, StageStatusSetting, and NoteSetting pattern.
+
+#### Scenario: User disables call activity notifications
+- GIVEN user "sales1" navigates to Personal Settings > Activity
+- WHEN they uncheck "Pipelinq call activities" for email notification
+- THEN call-type timeline entries MUST NOT generate email notifications for "sales1"
+- AND call entries MUST still appear in the activity stream and entity timeline
+
+#### Scenario: New activity types have default notification settings
+- GIVEN a fresh Pipelinq installation with activity types: assignment, stage_status, note, call, meeting, email, document, field_change
+- THEN each type MUST have an `IActivitySetting` implementation registered in `Application::register()`
+- AND all types MUST default to "enabled" for activity stream display
+- AND email/push notifications MUST default to "enabled" only for assignment and stage_status types
 
 ## Spec
 
