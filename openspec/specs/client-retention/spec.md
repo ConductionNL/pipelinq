@@ -16,6 +16,7 @@ declare a retention term counted from that moment, and a client whose
 relationship has not ended SHALL have no destruction date.
 
 #### Scenario: An account manager ends a relationship
+@e2e exclude covered by tests/Unit/Service/ClientRetentionDeclarationTest.php::testEndingARelationshipStampsItAndTheTermCountsTwoYearsFromIt (phpunit): the endRelationship transition stamps relationshipEndedAt and the client archive counts a two year term from it. The date shown on ClientDetail is not asserted, and OpenRegister computes the destruction date.
 
 - GIVEN an active client on ClientDetail
 - WHEN the account manager sets Account status to inactive and saves
@@ -23,12 +24,14 @@ relationship has not ended SHALL have no destruction date.
 - AND its retention metadata carries a destruction date two years later
 
 #### Scenario: An active client is never scheduled
+@e2e exclude covered by tests/Unit/Service/ClientRetentionDeclarationTest.php::testNothingButEndingARelationshipGivesAClientAnEndMoment (phpunit): a new client has no end moment and only endRelationship stamps one, so there is nothing to count a term from. OpenRegister's destruction check itself is not run here.
 
 - GIVEN a client created five years ago whose account status is still active
 - WHEN OpenRegister's destruction check runs
 - THEN that client is on no destruction list
 
 #### Scenario: A client that comes back is taken off the schedule
+@e2e exclude covered by tests/Unit/Service/ClientRetentionDeclarationTest.php::testAClientThatComesBackLosesItsEndMoment (phpunit): the reactivate transition clears relationshipEndedAt, the date the destruction date is counted from.
 
 - GIVEN an inactive client with a destruction date next month
 - WHEN an account manager sets its account status to active again
@@ -40,6 +43,7 @@ A contact person linked to a client SHALL carry the same destruction date as
 that client. A contact person with no client SHALL have no destruction date.
 
 #### Scenario: Contact persons leave with their organisation
+@e2e exclude covered by tests/Unit/Service/ClientRetentionDeclarationTest.php::testAContactPersonIsScheduledFromItsClientsEndMoment (phpunit): the contact archive counts the same term from its client's end moment. OpenRegister sets the date on each contact person, which is not run here.
 
 - GIVEN an inactive client with two contact persons
 - WHEN the client's destruction date is set
@@ -53,6 +57,7 @@ officer SHALL approve or reject each list, and nothing SHALL be destroyed
 before approval.
 
 #### Scenario: A records officer approves a list
+@e2e exclude covered by tests/vitest/retentionReview.spec.js 'approves a list only after the confirm dialog, then reloads' (vitest): the page decides a list only after the confirm dialog and then reloads it. The execution job and the certificate are OpenRegister's and need its destruction lists, so the clients disappearing from the Clients list is not driven.
 
 - GIVEN a destruction list with three clients past their term
 - WHEN the records officer opens Retention review, checks the linked tickets count and presses Approve, then confirms
@@ -60,6 +65,7 @@ before approval.
 - AND the destruction certificate names the records officer
 
 #### Scenario: A client on legal hold survives an approved list
+@e2e exclude the legal hold and the execution job are OpenRegister's, and pipelinq declares nothing for them; needs OpenRegister's execution job and a held client, which no test here can run.
 
 - GIVEN a client on the approved list that is under a legal hold
 - WHEN OpenRegister's execution job runs
@@ -73,6 +79,7 @@ instead of destroy. This requirement depends on OpenRegister offering
 anonymise as a retention outcome for schemas that use the `archive` path.
 
 #### Scenario: A records officer keeps a client for statistics
+@e2e exclude covered by tests/Unit/Service/ClientRetentionDeclarationTest.php::testTheClientProfileRemovesPersonalDataAndKeepsIndustryAndSegment (phpunit): the client profile removes the email and phone properties, replaces the name and leaves industry and segment out of it. Answering anonymise on a list and OpenRegister applying the profile are not driven.
 
 - GIVEN a client on a destruction list and OpenRegister offering anonymise
 - WHEN the records officer answers anonymise for that client
