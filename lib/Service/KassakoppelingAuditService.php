@@ -133,6 +133,7 @@ class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface 
 	 *
 	 * @spec openspec/specs/pos-kassakoppeling-audit/spec.md
 	 */
+	#[\Override]
 	public function createEntry(array $data): array {
 		$entry = $this->sanitiseInput(data: $data);
 		$this->validateInput(entry: $entry);
@@ -178,6 +179,7 @@ class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface 
 	 *
 	 * @spec openspec/specs/pos-kassakoppeling-audit/spec.md
 	 */
+	#[\Override]
 	public function listEntries(array $filters = []): array {
 		$filtered = (new KassakoppelingAuditFilter(filters: $filters))->keep(entries: $this->auditRows());
 
@@ -280,6 +282,7 @@ class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface 
 	 *
 	 * @spec openspec/specs/pos-kassakoppeling-audit/spec.md
 	 */
+	#[\Override]
 	public function getEntry(string $id): array {
 		[$register, $schema] = $this->config();
 
@@ -313,6 +316,7 @@ class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface 
 	 *
 	 * @spec openspec/specs/pos-kassakoppeling-audit/spec.md
 	 */
+	#[\Override]
 	public function verifyEntry(string $id): array {
 		$entry = $this->getEntry(id: $id);
 		$signatureValid = $this->signature->verifySignature(
@@ -368,6 +372,7 @@ class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface 
 	 *
 	 * @spec openspec/specs/pos-kassakoppeling-audit/spec.md
 	 */
+	#[\Override]
 	public function exportForBelastingdienst(string $fromDate, string $toDate, string $format = 'xml'): array {
 		[$from, $to] = $this->exportRange(fromDate: $fromDate, toDate: $toDate);
 

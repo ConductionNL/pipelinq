@@ -246,6 +246,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-tokenized-invitation-response-collection
 	 */
+	#[\Override]
 	public function show(string $token): array {
 		$invitation = $this->invitationFor(token: $token);
 		$state = $this->stateOf(invitation: $invitation);
@@ -388,6 +389,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-tokenized-invitation-response-collection
 	 */
+	#[\Override]
 	public function submit(string $token, array $answers, ?bool $optOut = null): array {
 		$invitation = $this->invitationFor(token: $token);
 		$state = $this->stateOf(invitation: $invitation);

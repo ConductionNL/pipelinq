@@ -123,6 +123,7 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 	 * @spec exclude loyalty has no spec at all; the change that specified it was archived
 	 *   and nothing inherited it
 	 */
+	#[\Override]
 	public function getAccount(string $accountId): ?array {
 		[$register, $schema] = $this->config();
 		if ($register === '' || $schema === '' || $accountId === '') {
@@ -349,6 +350,7 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 	 * @return array<int, array<string, mixed>> The accounts.
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-002
 	 */
+	#[\Override]
 	public function listAccountsForProgramme(string $programmeId, int $limit = 1000, int $offset = 0): array {
 		[$register, $schema] = $this->config();
 		if ($register === '' || $schema === '') {

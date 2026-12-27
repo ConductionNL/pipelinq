@@ -92,6 +92,7 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
+	#[\Override]
 	public function reconcile(): array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {

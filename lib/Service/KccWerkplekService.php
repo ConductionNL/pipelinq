@@ -289,6 +289,7 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-kcc-werkplek/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getWorkspaceState(string $userId): array {
 		// Push the assigned-and-open inbox subset down into OpenRegister instead
 		// of hydrating every request/task. The prior PHP path compared
@@ -376,6 +377,7 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-kcc-werkplek/tasks.md#task-2
 	 */
+	#[\Override]
 	public function setAvailability(string $userId, bool $available): array {
 		[$register, $schema] = $this->agentProfileScope();
 		$objectService = $this->getObjectService();

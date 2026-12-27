@@ -74,6 +74,7 @@ class EmailSyncService implements EmailSyncServiceInterface {
 	 * @return array<int> Array of mail account IDs.
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-contact-comms/tasks.md#task-6
 	 */
+	#[\Override]
 	public function getSyncAccounts(string $userId): array {
 		$value = $this->config->getUserValue(
 			$userId,
@@ -99,6 +100,7 @@ class EmailSyncService implements EmailSyncServiceInterface {
 	 * @return bool True if sync is enabled.
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-contact-comms/tasks.md#task-7
 	 */
+	#[\Override]
 	public function isSyncEnabled(string $userId): bool {
 		$value = $this->config->getUserValue(
 			$userId,
@@ -182,6 +184,7 @@ class EmailSyncService implements EmailSyncServiceInterface {
 	 * @return void
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-contact-comms/tasks.md#task-10
 	 */
+	#[\Override]
 	public function updateLastSyncTime(string $userId): void {
 		$this->config->setUserValue(
 			$userId,

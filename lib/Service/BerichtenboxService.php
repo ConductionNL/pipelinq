@@ -142,6 +142,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 *
 	 * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
 	 */
+	#[\Override]
 	public function queueOutboundMessage(CaseStatusMessage $message, MessageOptions $options = new MessageOptions()): array {
 		$tenantId  = $this->resolveTenantId();
 		$template  = $this->templateFor(message: $message, options: $options);
@@ -249,6 +250,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @return int Number of messages processed.
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function dispatchQueuedMessages(int $limit = 100): int {
 		$messages = $this->findDispatchableMessages(limit: $limit);
 		$processed = 0;
@@ -316,6 +318,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @return bool True iff a matching message was found and updated.
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function handleReadReceipt(string $logiusMessageId, string $readAtIso): bool {
 		$message = $this->findMessageByLogiusId(logiusMessageId: $logiusMessageId);
 		if ($message === null) {
@@ -343,6 +346,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @return int Number of fallback emails sent.
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function processFallbackQueue(): int {
 		$unread = $this->findUnreadSentMessages();
 		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
@@ -371,6 +375,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @throws RuntimeException If the parent cannot be found.
 	 * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
 	 */
+	#[\Override]
 	public function handleInboundReply(
 		string $parentMessageId,
 		string $logiusReplyId,

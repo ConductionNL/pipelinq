@@ -58,6 +58,7 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md#requirement-a-shift-summary-reads-its-drops-and-difference
 	 */
+	#[\Override]
 	public function summarise(array $shiftIds): array {
 		$out = [];
 		foreach (array_unique(array_filter(array_map('strval', $shiftIds))) as $shiftId) {
@@ -85,6 +86,7 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md#requirement-a-shift-page-names-its-sales-and-z-report
 	 */
+	#[\Override]
 	public function shiftSummary(string $shiftId): array {
 		$shift = $this->shifts->fetchShift(id: $shiftId);
 		$summary = $this->summaryOf(shift: $shift, shiftId: $shiftId);

@@ -116,6 +116,7 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 	 *
 	 * @spec openspec/specs/parties/spec.md#requirement-the-selectable-languages-are-the-ones-the-instance-can-render-req-pcl-002
 	 */
+	#[\Override]
 	public function available(): array {
 		$tags = $this->languageTags(languages: $this->availableLanguages());
 
@@ -206,6 +207,7 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 	 *
 	 * @return string The tag.
 	 */
+	#[\Override]
 	public function instanceDefault(): string {
 		return trim((string)$this->config->getSystemValue('default_language', ''));
 	}//end instanceDefault()
@@ -260,6 +262,7 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 	 *
 	 * @spec openspec/specs/parties/spec.md#requirement-the-resolver-is-published-and-no-caller-reads-the-property-directly-req-pcl-005
 	 */
+	#[\Override]
 	public function resolve(string $partyId): array {
 		$party = $this->readParty(partyId: $partyId);
 		if ($party === null) {
@@ -279,6 +282,7 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 	 *
 	 * @spec openspec/specs/parties/spec.md#requirement-the-selectable-languages-are-the-ones-the-instance-can-render-req-pcl-002
 	 */
+	#[\Override]
 	public function setPreference(string $partyId, string $tag): array {
 		$party = $this->readParty(partyId: $partyId);
 		if ($party === null) {

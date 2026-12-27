@@ -65,6 +65,7 @@ class PhysicalAddressRenderer implements PhysicalAddressRendererInterface {
 	 *
 	 * @spec openspec/specs/marketing-compliance/spec.md#requirement-unsubscribe-footer-enforced-on-email-templates
 	 */
+	#[\Override]
 	public function render(string $body, string $footerOverride, string $format): string {
 		$address = trim($footerOverride);
 		if ($address === '' || trim($body) === '') {

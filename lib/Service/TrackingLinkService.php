@@ -213,6 +213,7 @@ class TrackingLinkService implements TrackingLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-12-marketing-email-open-click-tracking/tasks.md#1.1
 	 */
+	#[\Override]
 	public function verifyToken(string $token): ?array {
 		$encoded = $this->signedPart(token: $token);
 		if ($encoded === '') {
@@ -307,6 +308,7 @@ class TrackingLinkService implements TrackingLinkServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-12-marketing-email-open-click-tracking/tasks.md#1.3
 	 * @spec openspec/specs/marketing-email-tracking/spec.md#requirement-opens-and-clicks-are-reported-to-portaliq-as-email-traffic-events
 	 */
+	#[\Override]
 	public function recordOpen(string $blastDeliveryId): void {
 		$delivery = $this->loadDelivery(id: $blastDeliveryId);
 		if ($delivery === null) {
@@ -348,6 +350,7 @@ class TrackingLinkService implements TrackingLinkServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-12-marketing-email-open-click-tracking/tasks.md#1.3
 	 * @spec openspec/specs/marketing-email-tracking/spec.md#requirement-opens-and-clicks-are-reported-to-portaliq-as-email-traffic-events
 	 */
+	#[\Override]
 	public function recordClick(string $blastDeliveryId, string $url): void {
 		$delivery = $this->loadDelivery(id: $blastDeliveryId);
 		if ($delivery === null) {

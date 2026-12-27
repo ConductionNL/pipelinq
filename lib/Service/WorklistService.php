@@ -230,6 +230,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/specs/my-work/spec.md
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
 	 */
+	#[\Override]
 	public function getMine(string $userId, ?int $limit=null, string $scope=WorkScope::MINE, string $member=''): array {
 		$leads    = [];
 		$requests = [];
@@ -450,6 +451,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-priority-and-pipeline-filters-req-mw-200
 	 */
+	#[\Override]
 	public function items(string $userId, array $view=[]): array {
 		$list = [
 			'now'      => new DateTimeImmutable(),
@@ -636,6 +638,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-kpi-summary-tiles-on-my-work-req-mw-090
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
 	 */
+	#[\Override]
 	public function getWeekStats(string $userId, string $scope='mine'): array {
 		$tickets = [];
 		foreach ($this->workScope->assigneeFilters(userId: $userId, scope: $scope) as $filter) {
@@ -659,6 +662,7 @@ class WorklistService implements WorklistServiceInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
 	 */
+	#[\Override]
 	public function summary(string $userId): string {
 		$items = $this->items(userId: $userId, view: ['clientNames' => false])['items'];
 		$counts = (new WorkBuckets())->countsByLens(items: $items);

@@ -110,6 +110,7 @@ class TaskNameBackfillService implements TaskNameBackfillServiceInterface {
 	 *
 	 * @spec openspec/specs/repair-steps/spec.md#requirement-existing-tasks-are-named-after-their-subject-without-telling-anyone
 	 */
+	#[\Override]
 	public function backfill(): array {
 		$counts = ['status' => 'done', 'named' => 0, 'skipped' => 0, 'failed' => 0];
 

@@ -195,6 +195,7 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-window-detection
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-lead-automation
 	 */
+	#[\Override]
 	public function processContract(array $contract, string $today): string {
 		$uuid = $this->uuidOf(contract: $contract);
 
@@ -267,6 +268,7 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-lead-automation
 	 */
+	#[\Override]
 	public function reconcile(array $contract): string {
 		$outcome = (string)($contract['renewalLeadOutcome'] ?? '');
 

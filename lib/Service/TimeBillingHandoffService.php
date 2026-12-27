@@ -153,6 +153,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	 *
 	 * @spec openspec/specs/time-approval-workflow/spec.md
 	 */
+	#[\Override]
 	public function handoffAvailable(): bool {
 		$flag = $this->appConfig->getValueString(AppIdentity::APP_ID, 'shillinq_time_intake_enabled', 'false');
 		if ($flag !== 'true') {
@@ -284,6 +285,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	 *
 	 * @spec openspec/specs/time-approval-workflow/spec.md
 	 */
+	#[\Override]
 	public function sendToBilling(string $clientId, string $periodStart, string $periodEnd): array {
 		if ($this->handoffAvailable() === false) {
 			return ['status' => 'not-available'];
@@ -313,6 +315,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	 *
 	 * @spec openspec/specs/time-approval-workflow/spec.md
 	 */
+	#[\Override]
 	public function notifyPendingFailures(): array {
 		$rows = $this->readTimeEntryRows(failureMessage: 'TimeBillingHandoffService: failed to read failed batches');
 		if ($rows === null) {

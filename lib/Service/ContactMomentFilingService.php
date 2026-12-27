@@ -114,6 +114,7 @@ class ContactMomentFilingService implements ContactMomentFilingServiceInterface 
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-one-reference-is-the-primary-one-and-it-is-named-req-cms-002
 	 */
+	#[\Override]
 	public function primaryOf(array $moment): string {
 		$set = $this->caseSetOf(moment: $moment);
 		$primary = trim((string)($moment['primaryCaseReference'] ?? ''));
@@ -135,6 +136,7 @@ class ContactMomentFilingService implements ContactMomentFilingServiceInterface 
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-filing-onto-a-further-case-is-an-act-not-a-copy-req-cms-004
 	 */
+	#[\Override]
 	public function fileOnAlsoCase(string $momentId, string $caseId): array {
 		$caseId = trim($caseId);
 		if ($caseId === '') {
@@ -174,6 +176,7 @@ class ContactMomentFilingService implements ContactMomentFilingServiceInterface 
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-a-contact-moment-cannot-be-left-with-no-case-req-cms-006
 	 */
+	#[\Override]
 	public function unfileFromCase(string $momentId, string $caseId, ?string $newPrimary = null): array {
 		$caseId = trim($caseId);
 		$moment = $this->read(momentId: $momentId);
@@ -293,6 +296,7 @@ class ContactMomentFilingService implements ContactMomentFilingServiceInterface 
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-a-shared-contact-moment-says-so-before-it-is-edited-req-cms-005
 	 */
+	#[\Override]
 	public function sharedMarker(array $moment, string $hostId, callable $mayRead): array {
 		$others = self::othersThan(set: $this->caseSetOf(moment: $moment), hostId: $hostId);
 

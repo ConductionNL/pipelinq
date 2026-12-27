@@ -95,6 +95,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
 	 */
+	#[\Override]
 	public function handleCreated(object $objectEntity): void {
 		$entityType = $this->schemaMapService->resolveEntityType(schemaId: $objectEntity->getSchema());
 		if ($this->isRelevantEntityType(entityType: $entityType) === false) {
@@ -122,6 +123,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
 	 */
+	#[\Override]
 	public function handleUpdated(object $newObject, ?object $oldObject): void {
 		$entityType = $this->schemaMapService->resolveEntityType(schemaId: $newObject->getSchema());
 		if ($this->isRelevantEntityType(entityType: $entityType) === false) {

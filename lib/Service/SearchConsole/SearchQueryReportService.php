@@ -114,6 +114,7 @@ class SearchQueryReportService implements SearchQueryReportServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-queries-page-lists-top-queries
 	 */
+	#[\Override]
 	public function topQueries(?string $from = null, ?string $to = null, int $limit = 50, ?string $property = null): array {
 		return $this->topQueriesIn(window: $this->window(from: $from, to: $to), query: ['limit' => $limit, 'property' => $property]);
 	}//end topQueries()

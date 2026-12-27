@@ -239,6 +239,7 @@ class PosRefundService implements PosRefundServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-pos-refund-return/tasks.md#2.1
 	 */
+	#[\Override]
 	public function confirmRefund(string $id, string $userId): array {
 		$refund = $this->fetchRefund(id: $id);
 
@@ -301,6 +302,7 @@ class PosRefundService implements PosRefundServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-pos-refund-return/tasks.md#2.1
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.2
 	 */
+	#[\Override]
 	public function rejectRefund(string $id, string $reason, string $userId): array {
 		if (trim($reason) === '') {
 			throw new OCSBadRequestException('Vul een reden in voor de afwijzing.');

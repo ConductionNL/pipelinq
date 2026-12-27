@@ -60,6 +60,7 @@ class ContractFiguresService implements ContractFiguresServiceInterface {
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-a-contract-page-reads-its-figures
 	 */
+	#[\Override]
 	public function figures(array $contract, DateTimeImmutable $today): array {
 		$interval = (string)($contract['billingInterval'] ?? '');
 		$perPeriod = (float)($contract['valuePerInterval'] ?? $contract['value'] ?? 0);
