@@ -338,15 +338,7 @@ class OpenMailService implements OpenMailServiceInterface {
 	 */
 	private function contactMomentFor(string $entityType, string $entityId): array {
 		$entityId = trim($entityId);
-		if (isset(self::SCHEMA_KEYS[$entityType]) === false || $entityId === '') {
-			throw new InvalidArgumentException('entityType must be contact or client, with an entityId');
-		}
-
-		$record = $this->reader->read(id: $entityId, schemaKey: self::SCHEMA_KEYS[$entityType]);
-		if ($record === null) {
-			throw new OutOfBoundsException('record not found');
-		}
-
+		$record   = $this->linkedRecord(entityType: $entityType, entityId: $entityId);
 		if ($entityType === 'client') {
 			return ['client' => $entityId];
 		}
@@ -359,6 +351,30 @@ class OpenMailService implements OpenMailServiceInterface {
 
 		return $links;
 	}//end contactMomentFor()
+
+	/**
+	 * The contact or client a contact moment is linked to, when the caller can read it.
+	 *
+	 * @param string $entityType `contact` or `client`.
+	 * @param string $entityId   The record's id, trimmed.
+	 *
+	 * @return array<string, mixed> The record.
+	 *
+	 * @throws InvalidArgumentException When the type or id is not usable.
+	 * @throws OutOfBoundsException When the caller cannot read the record.
+	 */
+	private function linkedRecord(string $entityType, string $entityId): array {
+		if (isset(self::SCHEMA_KEYS[$entityType]) === false || $entityId === '') {
+			throw new InvalidArgumentException('entityType must be contact or client, with an entityId');
+		}
+
+		$record = $this->reader->read(id: $entityId, schemaKey: self::SCHEMA_KEYS[$entityType]);
+		if ($record === null) {
+			throw new OutOfBoundsException('record not found');
+		}
+
+		return $record;
+	}//end linkedRecord()
 
 	/**
 	 * What the pane shows of one record, or null when the caller may not

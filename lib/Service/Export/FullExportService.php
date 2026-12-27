@@ -393,23 +393,70 @@ class FullExportService implements FullExportServiceInterface {
 				continue;
 			}
 
-			try {
-				foreach ($reader->getObjectFiles(objectUuid: $objectId) as $file) {
-					$name = basename(str_replace('\\', '/', (string) $file->getName()));
-					if ($name === '' || $name === '.' || $name === '..') {
-						continue;
-					}
-
-					$zip->addFromString('files/' . $objectId . '/' . $name, (string) $file->getContent());
-					$count++;
-				}
-			} catch (Throwable $e) {
-				throw new RuntimeException('The attached files of ' . $slug . ' object ' . $objectId . ' could not be read: ' . $e->getMessage(), 0, $e);
-			}
-		}//end foreach
+			$count += $this->addObjectFiles(zip: $zip, source: ['reader' => $reader, 'slug' => $slug, 'id' => $objectId]);
+		}
 
 		return $count;
 	}//end addAttachedFiles()
+
+	/**
+	 * Copy one object's attached files into the archive under its identifier.
+	 *
+	 * @param ZipArchive                                      $zip    The archive.
+	 * @param array{reader: object, slug: string, id: string} $source OpenRegister's object file reader, the schema slug
+	 *   (for the error message) and the object's identifier, safe as a directory name.
+	 *
+	 * @return int The number of files copied.
+	 *
+	 * @throws RuntimeException When the object's files cannot be read.
+	 */
+	private function addObjectFiles(ZipArchive $zip, array $source): int {
+		try {
+			return $this->copyObjectFiles(zip: $zip, source: $source);
+		} catch (Throwable $e) {
+			$what = 'The attached files of ' . $source['slug'] . ' object ' . $source['id'];
+			throw new RuntimeException($what . ' could not be read: ' . $e->getMessage(), 0, $e);
+		}
+	}//end addObjectFiles()
+
+	/**
+	 * Copy one object's files into the archive; a file without a usable name is skipped.
+	 *
+	 * @param ZipArchive                                      $zip    The archive.
+	 * @param array{reader: object, slug: string, id: string} $source The file reader and the object's identifier.
+	 *
+	 * @return int The number of files copied.
+	 */
+	private function copyObjectFiles(ZipArchive $zip, array $source): int {
+		$count = 0;
+		foreach ($source['reader']->getObjectFiles(objectUuid: $source['id']) as $file) {
+			$name = $this->archiveFileName(file: $file);
+			if ($name === '') {
+				continue;
+			}
+
+			$zip->addFromString('files/' . $source['id'] . '/' . $name, (string) $file->getContent());
+			$count++;
+		}
+
+		return $count;
+	}//end copyObjectFiles()
+
+	/**
+	 * A file's name without its directories, or '' when that leaves an empty name, `.` or `..`.
+	 *
+	 * @param object $file The attached file.
+	 *
+	 * @return string The name.
+	 */
+	private function archiveFileName(object $file): string {
+		$name = basename(str_replace('\\', '/', (string) $file->getName()));
+		if (in_array($name, ['', '.', '..'], true) === true) {
+			return '';
+		}
+
+		return $name;
+	}//end archiveFileName()
 
 	/**
 	 * An object's identifier as OpenRegister serialises it, safe as a directory name.

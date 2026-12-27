@@ -795,19 +795,31 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 
 		$candidates = [];
 		foreach ($this->fetchResourceRows(register: $register, schema: $schema) as $row) {
-			$resource = $this->toArray(object: $row);
-			if ($resource === null || $this->isCandidateResource(resource: $resource, requiredTypes: $requiredTypes) === false) {
-				continue;
-			}
-
-			$id = $this->idOf(object: $resource);
+			$id = $this->candidateId(row: $row, requiredTypes: $requiredTypes);
 			if ($id !== '') {
 				$candidates[] = $id;
 			}
-		}//end foreach
+		}
 
 		return $candidates;
 	}//end loadCandidateResources()
+
+	/**
+	 * The id of a resource row that is a candidate for the service.
+	 *
+	 * @param mixed             $row           The resource row.
+	 * @param array<int,string> $requiredTypes The service's required resource types.
+	 *
+	 * @return string The id, or '' when the row is no candidate or has no id.
+	 */
+	private function candidateId(mixed $row, array $requiredTypes): string {
+		$resource = $this->toArray(object: $row);
+		if ($resource === null || $this->isCandidateResource(resource: $resource, requiredTypes: $requiredTypes) === false) {
+			return '';
+		}
+
+		return $this->idOf(object: $resource);
+	}//end candidateId()
 
 	/**
 	 * Normalise a service's `requiredResourceTypes` filter.

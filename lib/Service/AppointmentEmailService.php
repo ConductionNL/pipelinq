@@ -915,29 +915,61 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 			return null;
 		}
 
-		$register = $this->registerId();
-		$schema = $this->schemaId(key: $schemaKey);
-		if ($register === '' || $schema === '') {
+		$lookup = $this->findInSchema(schemaKey: $schemaKey, id: $id);
+		if ($lookup === null) {
 			return null;
 		}
 
-		try {
-			$found = $this->getObjectService()->find(
-				id: $id,
-				options: new ObjectFindOptions(register: $register, schema: $schema)
-			);
-		} catch (DoesNotExistException $e) {
-			$found = null;
-		} catch (\Throwable $e) {
-			return null;
-		}
-
+		$found = $lookup['found'];
 		if ($found === null) {
 			throw new DoesNotExistException('No object '.$id.' in schema '.$schemaKey);
 		}
 
 		return $this->toArray(object: $found);
 	}//end lookupObject()
+
+	/**
+	 * Look an object up in a configured schema.
+	 *
+	 * @param string $schemaKey App-config key of the schema.
+	 * @param string $id        Object UUID/slug.
+	 *
+	 * @return array{found: mixed}|null What the lookup found (null when it does not exist),
+	 *                                  or null when the schema is not configured or the lookup failed.
+	 */
+	private function findInSchema(string $schemaKey, string $id): ?array {
+		$options = $this->schemaOptions(schemaKey: $schemaKey);
+		if ($options === null) {
+			return null;
+		}
+
+		try {
+			$found = $this->getObjectService()->find(id: $id, options: $options);
+		} catch (DoesNotExistException $e) {
+			$found = null;
+		} catch (\Throwable $e) {
+			return null;
+		}
+
+		return ['found' => $found];
+	}//end findInSchema()
+
+	/**
+	 * The register and a configured schema as find options, or null when either is not configured.
+	 *
+	 * @param string $schemaKey App-config key of the schema.
+	 *
+	 * @return ObjectFindOptions|null The find options.
+	 */
+	private function schemaOptions(string $schemaKey): ?ObjectFindOptions {
+		$register = $this->registerId();
+		$schema   = $this->schemaId(key: $schemaKey);
+		if ($register === '' || $schema === '') {
+			return null;
+		}
+
+		return new ObjectFindOptions(register: $register, schema: $schema);
+	}//end schemaOptions()
 
 	/**
 	 * Read or lazily-generate the HMAC signing secret.

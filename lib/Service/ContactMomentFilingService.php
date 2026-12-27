@@ -81,17 +81,8 @@ class ContactMomentFilingService implements ContactMomentFilingServiceInterface 
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-a-contact-moment-references-a-case-semantically-req-cmd-002
 	 */
 	public function caseSetOf(array $moment): array {
-		$set = ($moment['caseReferences'] ?? null);
-		if (is_array($set) === false || $set === []) {
-			$single = trim((string)($moment['caseReference'] ?? ''));
-			$set = [];
-			if ($single !== '') {
-				$set = [$single];
-			}
-		}
-
 		$ordered = [];
-		foreach ($set as $reference) {
+		foreach (self::storedCaseSet(moment: $moment) as $reference) {
 			$reference = trim((string)$reference);
 			if ($reference !== '' && in_array($reference, $ordered, true) === false) {
 				$ordered[] = $reference;
@@ -100,6 +91,27 @@ class ContactMomentFilingService implements ContactMomentFilingServiceInterface 
 
 		return $ordered;
 	}//end caseSetOf()
+
+	/**
+	 * The case references as stored: the set, or else the single legacy reference.
+	 *
+	 * @param array<string, mixed> $moment The stored contact moment.
+	 *
+	 * @return array<int|string, mixed> The references, not yet trimmed or deduplicated.
+	 */
+	private static function storedCaseSet(array $moment): array {
+		$set = ($moment['caseReferences'] ?? null);
+		if (is_array($set) === true && $set !== []) {
+			return $set;
+		}
+
+		$single = trim((string)($moment['caseReference'] ?? ''));
+		if ($single === '') {
+			return [];
+		}
+
+		return [$single];
+	}//end storedCaseSet()
 
 	/**
 	 * The case a surface shows when it can show only one.

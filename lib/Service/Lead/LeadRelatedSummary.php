@@ -207,13 +207,31 @@ class LeadRelatedSummary implements LeadRelatedSummaryInterface {
 			'limit'   => self::LIMIT,
 		];
 		foreach ($this->objectService->findAll(config: $config) as $result) {
-			if (is_array($result) === true) {
-				$rows[] = $result;
-			} else if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
-				$rows[] = (array)$result->jsonSerialize();
+			$row = self::rowOf(result: $result);
+			if ($row !== null) {
+				$rows[] = $row;
 			}
 		}
 
 		return $rows;
 	}//end find()
+
+	/**
+	 * One search result as an array: as is, or serialised when it can serialise itself.
+	 *
+	 * @param mixed $result The result.
+	 *
+	 * @return array<string, mixed>|null The row, or null for anything else.
+	 */
+	private static function rowOf(mixed $result): ?array {
+		if (is_array($result) === true) {
+			return $result;
+		}
+
+		if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
+			return (array)$result->jsonSerialize();
+		}
+
+		return null;
+	}//end rowOf()
 }//end class
