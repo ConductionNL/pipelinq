@@ -57,7 +57,6 @@ abstract class LeafSmsClient implements SmsProviderClientInterface {
 	 *
 	 * @param ContainerInterface $container DI container (for MessageDispatchProvider).
 	 * @param LoggerInterface $logger Logger.
-	 * @param array<string, mixed> $credentials Decoded credentials.
 	 * @param string $fromNumber Sender E.164 / account id.
 	 * @param string $webhookSecret Shared HMAC secret.
 	 * @param string|null $sourceId openconnector source id.
@@ -67,7 +66,6 @@ abstract class LeafSmsClient implements SmsProviderClientInterface {
 	public function __construct(
 		protected ContainerInterface $container,
 		protected LoggerInterface $logger,
-		protected array $credentials,
 		protected string $fromNumber,
 		protected string $webhookSecret,
 		protected ?string $sourceId = null,

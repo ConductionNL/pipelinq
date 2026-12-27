@@ -204,24 +204,6 @@ parameters:
 			count: 1
 			path: lib/Repair/IngestProductVendorMaster.php
 
-		# SMS provider clients: $credentials injected via factory for future wire-up;
-		# current OR-leaf dispatch path handles auth via sourceId (same pattern as
-		# $notificationService, $emailSyncService etc. in the baseline above).
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Provider\\\\CmComSmsClient\\:\\:\\$credentials is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Provider/CmComSmsClient.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Provider\\\\MessageBirdSmsClient\\:\\:\\$credentials is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Provider/MessageBirdSmsClient.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Provider\\\\TwilioSmsClient\\:\\:\\$credentials is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Provider/TwilioSmsClient.php
-
 		# New AuthorizedAdminSetting attribute false positives — same stub mistype as existing
 		# entries (runtime accepts plain string; nextcloud/ocp stub requires class-string).
 		-
