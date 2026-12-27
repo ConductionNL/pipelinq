@@ -282,10 +282,26 @@ class TicketFollowerNamesListener extends TicketSaveListener {
 	 * @return string The name.
 	 */
 	private function nameOf(string $id, string $client): string {
+		$data = $this->contactData(id: $id);
+		if (($data['client'] ?? null) !== $client || is_string($data['name'] ?? null) === false) {
+			return '';
+		}
+
+		return trim($data['name']);
+	}//end nameOf()
+
+	/**
+	 * A contact's stored data, read without the saver's rights.
+	 *
+	 * @param string $id The contact UUID.
+	 *
+	 * @return array<string, mixed> The data, or [] when the register is not set up or the contact cannot be read.
+	 */
+	private function contactData(string $id): array {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
 		if ($register === '' || $schema === '') {
-			return '';
+			return [];
 		}
 
 		try {
@@ -302,20 +318,15 @@ class TicketFollowerNamesListener extends TicketSaveListener {
 				'TicketFollowerNamesListener: a followed contact could not be read; it is left out',
 				['exception' => $e->getMessage()]
 			);
-			return '';
+			return [];
 		}
 
 		if ($contact === null) {
-			return '';
+			return [];
 		}
 
-		$data = (array)$contact->getObject();
-		if (($data['client'] ?? null) !== $client || is_string($data['name'] ?? null) === false) {
-			return '';
-		}
-
-		return trim($data['name']);
-	}//end nameOf()
+		return (array)$contact->getObject();
+	}//end contactData()
 
 	/**
 	 * The app configuration that names the ticket schema.
