@@ -350,7 +350,7 @@ class EventEmailService implements EventEmailServiceInterface {
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
 	public function ics(array $event, array $registration): string {
-		return $this->calendar->render(event: $event, registration: $registration, stamp: $this->time->getTime());
+		return $this->calendar->stampedAt(stamp: $this->time->getTime())->render(event: $event, registration: $registration);
 	}//end ics()
 
 

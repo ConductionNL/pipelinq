@@ -35,10 +35,9 @@ class EventCalendarFileTest extends TestCase {
 	 * @return void
 	 */
 	public function testRenderCarriesStampTimesEscapedTitleAndAttendee(): void {
-		$ics = (new EventCalendarFile())->render(
+		$ics = (new EventCalendarFile())->stampedAt(stamp: 1798000000)->render(
 			event: ['uuid' => 'e1', 'title' => 'Open, day; 1', 'startAt' => '2027-03-01T10:00:00+01:00', 'venue' => 'Hall', 'room' => '2'],
-			registration: ['uuid' => 'r1', 'name' => 'Sam', 'email' => 'sam@example.org'],
-			stamp: 1798000000
+			registration: ['uuid' => 'r1', 'name' => 'Sam', 'email' => 'sam@example.org']
 		);
 
 		$this->assertStringEndsWith("\r\n", $ics);
@@ -52,12 +51,27 @@ class EventCalendarFileTest extends TestCase {
 	}//end testRenderCarriesStampTimesEscapedTitleAndAttendee()
 
 	/**
+	 * stampedAt returns a stamped copy and leaves the builder it was called on unstamped.
+	 *
+	 * @return void
+	 */
+	public function testStampedAtLeavesTheOriginalBuilderUnchanged(): void {
+		$builder = new EventCalendarFile();
+		$stamped = $builder->stampedAt(stamp: 1798000000);
+		$event   = ['title' => 'T', 'startAt' => '2027-03-01T10:00:00Z'];
+
+		$this->assertNotSame($builder, $stamped);
+		$this->assertStringContainsString('DTSTAMP:' . gmdate('Ymd\\THis\\Z', 1798000000), $stamped->render(event: $event, registration: []));
+		$this->assertStringContainsString('DTSTAMP:19700101T000000Z', $builder->render(event: $event, registration: []));
+	}//end testStampedAtLeavesTheOriginalBuilderUnchanged()
+
+	/**
 	 * Without a location or an address those lines are left out.
 	 *
 	 * @return void
 	 */
 	public function testRenderLeavesOutLocationAndAttendeeWhenEmpty(): void {
-		$ics = (new EventCalendarFile())->render(event: ['title' => 'T', 'startAt' => '2027-03-01T10:00:00Z'], registration: [], stamp: 1);
+		$ics = (new EventCalendarFile())->stampedAt(stamp: 1)->render(event: ['title' => 'T', 'startAt' => '2027-03-01T10:00:00Z'], registration: []);
 
 		$this->assertStringNotContainsString('LOCATION:', $ics);
 		$this->assertStringNotContainsString('ATTENDEE', $ics);
@@ -69,10 +83,9 @@ class EventCalendarFileTest extends TestCase {
 	 * @return void
 	 */
 	public function testRenderKeepsTheLinesInCalendarOrder(): void {
-		$ics = (new EventCalendarFile())->render(
+		$ics = (new EventCalendarFile())->stampedAt(stamp: 1)->render(
 			event: ['id' => 'e2', 'title' => 'T', 'startAt' => '2027-03-01T10:00:00Z', 'endAt' => '2027-03-01T12:00:00Z'],
-			registration: ['id' => 'r2'],
-			stamp: 1
+			registration: ['id' => 'r2']
 		);
 
 		$this->assertSame(
