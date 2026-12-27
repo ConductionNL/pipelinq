@@ -35,6 +35,7 @@ Describes, after the fact (spec round of 2026-10-07), how pipelinq keeps a custo
 @e2e exclude after-the-fact spec of a repair step (spec round 2026-10-07); covered by the repair step's PHPUnit test.
 
 #### Scenario: A filter on the new value finds the old rows
+@e2e exclude covered in part by RenameDutchPipelinqValuesTest::testAStoredDutchStatusIsRewrittenToItsEnglishValueInPlace (phpunit): for a `status` column one `UPDATE ... SET status = ? WHERE status = ?` runs per mapped value, writing `in_progress` where `in_behandeling` was stored, so a filter on the English value matches those rows; swapping old and new fails it. Not covered: the filter itself.
 - WHEN rows were saved with a Dutch status value and the update renames that value
 - THEN after the upgrade a filter on the English value MUST return those rows
 
