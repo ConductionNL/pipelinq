@@ -695,7 +695,7 @@ class CashShiftService implements CashShiftServiceInterface {
 			'time' => $approvedAt,
 			'subject' => (string)($shift['reference'] ?? ($shift['id'] ?? '')),
 			'datacontenttype' => 'application/json',
-			'data' => $this->diffEventData(shift: $shift, approved: $diff + ['approvedBy' => $userId, 'approvedAt' => $approvedAt]),
+			'data' => $this->diffEventData(shift: $shift, approved: ['approvedBy' => $userId, 'approvedAt' => $approvedAt] + $diff),
 		];
 
 		try {
