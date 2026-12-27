@@ -187,7 +187,6 @@ The system MUST provide stage-by-stage conversion rate metrics to identify pipel
 - AND a tooltip SHOULD explain: "Only X% of leads progress past this stage"
 
 #### Scenario: Empty pipeline analytics
-@e2e exclude covered in part by tests/vitest/indicatorsWinLossAndForecastOverride.spec.js 'sums won and lost deals into the figures' and tests/vitest/rapportageFunnelAndAging.spec.js 'shows the empty state when no bucket holds a lead' (vitest): the age chart shows its empty state without leads. The win/loss widget without data shows 0% and zero counts, which this scenario forbids; the text "Not enough data to show analytics yet" is not used by the app
 - GIVEN a pipeline with no leads (or no historical data)
 - WHEN the analytics view is loaded
 - THEN a friendly empty state MUST be shown: "Not enough data to show analytics yet"
