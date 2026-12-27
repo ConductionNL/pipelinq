@@ -293,17 +293,20 @@ The system MUST send Nextcloud notifications for task assignment, completion, an
 **Feature tier**: MVP
 
 #### Scenario: Notification on task assignment
+@e2e exclude covered by NotificationServiceTest::testNotifyTaskAssignedSendsTheTaskToTheAssignee (phpunit: the assignee gets a `task_assigned` notification carrying the task title, its deadline and its client) and TaskAssignedListenerTest::testATaskForAColleagueNotifiesThemWithDeadlineAndClient (phpunit: a task planned for a colleague reaches that notification); testNotifyTaskAssignedSkipsTheAuthorThemselves asserts that planning a task for yourself notifies nobody
 
 - **WHEN** a task is assigned to a specific user
 - **THEN** the assignee MUST receive a Nextcloud notification via NotificationService with subject, deadline, and client name (if linked)
 
 #### Scenario: Notification on task completion
+@e2e exclude covered by CallbackControllerTest::testCompleteStoresTheResultAndNotifiesTheCreator (phpunit): completing a task notifies its `createdBy` user with the subject and the result text, and the same test sees the task stored as afgerond
 
 - **WHEN** a task is marked as "Afgerond"
 - **THEN** the creating agent (`createdBy`) MUST receive a notification that the callback/task was completed
 - AND the notification MUST include the result text summary
 
 #### Scenario: Notification on task reassignment
+@e2e exclude covered in part by CallbackControllerTest::testReassignRecordsTheAttemptAndNotifiesTheNewAssignee (phpunit): reassigning to a user notifies that user with the task subject and the deadline. Not asserted: that reassigning to a group sends nothing, since the notification is only sent for a user assignee
 
 - **WHEN** a task is reassigned to a new user
 - **THEN** the new assignee MUST receive a notification about the reassignment
