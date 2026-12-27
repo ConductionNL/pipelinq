@@ -99,7 +99,7 @@ class ClientRiskChangeListener implements IEventListener {
 	 *
 	 * @param Event $event The dispatched event.
 	 *
-	 * @return array{0: ObjectEntity, 1: array<string, mixed>}|null Null for any other event, or when it carries no object.
+	 * @return array{0: ObjectEntity, 1: array<string, mixed>}|null Null for any other event.
 	 */
 	private static function changeOf(Event $event): ?array {
 		$change = null;
@@ -111,7 +111,7 @@ class ClientRiskChangeListener implements IEventListener {
 			$change = [$event->getObject(), []];
 		}
 
-		if ($change === null || $change[0] === null) {
+		if ($change === null) {
 			return null;
 		}
 
