@@ -1,6 +1,6 @@
 # phpstan baseline for pipelinq lint debt.
 #
-# The 22 entries below are tracked in https://github.com/ConductionNL/pipelinq/issues/496
+# The 32 entries below are tracked in https://github.com/ConductionNL/pipelinq/issues/496
 # and consist of:
 #   - unread DI properties (feature-flag / future-wire-up stubs injected for
 #     forward-compatibility, e.g. loggers, notificationService, appConfig), and
@@ -22,16 +22,6 @@
 
 parameters:
 	ignoreErrors:
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Controller\\\\BrpController\\:\\:\\$cacheService is never read, only written\\.$#"
-			count: 1
-			path: lib/Controller/BrpController.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Controller\\\\BrpController\\:\\:\\$haalCentraal is never read, only written\\.$#"
-			count: 1
-			path: lib/Controller/BrpController.php
-
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketFirstResponseListener\\:\\:\\$appConfig is never read, only written\\.$#"
 			count: 1
@@ -58,29 +48,9 @@ parameters:
 			path: lib/Listener/TicketSatisfactionListener.php
 
 		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\SearchConsole\\\\SearchQueryDailyStore\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/SearchConsole/SearchQueryDailyStore.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\BlastSendJob\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/BackgroundJob/BlastSendJob.php
-
-		-
 			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\CallbackOverdueJob\\:\\:\\$notificationService is never read, only written\\.$#"
 			count: 1
 			path: lib/BackgroundJob/CallbackOverdueJob.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\EmailSyncJob\\:\\:\\$emailSyncService is never read, only written\\.$#"
-			count: 1
-			path: lib/BackgroundJob/EmailSyncJob.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\TaskEscalationJob\\:\\:\\$taskService is never read, only written\\.$#"
-			count: 1
-			path: lib/BackgroundJob/TaskEscalationJob.php
 
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
@@ -114,14 +84,8 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 8
+			count: 3
 			path: lib/Controller/SettingsController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/PosBookkeepingConfigController.php
-
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketFirstResponseListener\\:\\:\\$deferral is never read, only written\\.$#"
 			count: 1
@@ -131,36 +95,6 @@ parameters:
 			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketFirstResponseListener\\:\\:\\$logger is never read, only written\\.$#"
 			count: 1
 			path: lib/Listener/TicketFirstResponseListener.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\CalendarSyncService\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/CalendarSyncService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\CallbackService\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/CallbackService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\EmailSyncService\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/EmailSyncService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\IntakeFormService\\:\\:\\$appConfig is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/IntakeFormService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\ReportingService\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/ReportingService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\TaskService\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/TaskService.php
 
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\TaskService\\:\\:\\$userSession is never read, only written\\.$#"
@@ -180,22 +114,10 @@ parameters:
 			count: 2
 			path: lib/Controller/SlaPolicyController.php
 
-		# Pre-existing BI-export debt (feat c9713bf0) surfaced by the pre-merge check:strict
-		# gate; untouched by the forecast change. Tracked under issue #496.
-		-
-			message: "#^Comparison operation \"\\>\\=\" between int\\<1, max\\> and 1 is always true\\.$#"
-			count: 1
-			path: lib/Service/Export/CronExpressionHelper.php
-
 		-
 			message: "#^Call to an undefined method OCP\\\\ICache\\:\\:add\\(\\)\\.$#"
 			count: 1
 			path: lib/Service/Export/ExportExecutionService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Export\\\\ExportJobService\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Export/ExportJobService.php
 
 		# IngestProductVendorMaster: PRICING_FIELDS_PROTECTED is REQ-PVM-007 spec documentation,
 		# used as a named guard list (future wire-up in the ingest merge logic).
@@ -204,50 +126,12 @@ parameters:
 			count: 1
 			path: lib/Repair/IngestProductVendorMaster.php
 
-		# SMS provider clients: $credentials injected via factory for future wire-up;
-		# current OR-leaf dispatch path handles auth via sourceId (same pattern as
-		# $notificationService, $emailSyncService etc. in the baseline above).
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Provider\\\\CmComSmsClient\\:\\:\\$credentials is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Provider/CmComSmsClient.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Provider\\\\MessageBirdSmsClient\\:\\:\\$credentials is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Provider/MessageBirdSmsClient.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Provider\\\\TwilioSmsClient\\:\\:\\$credentials is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Provider/TwilioSmsClient.php
-
 		# New AuthorizedAdminSetting attribute false positives — same stub mistype as existing
 		# entries (runtime accepts plain string; nextcloud/ocp stub requires class-string).
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 2
 			path: lib/Controller/LoyaltyController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 4
-			path: lib/Controller/MdmAvgWorkflowController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/MdmMergeController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 1
-			path: lib/Controller/MdmSyncQueueController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/MdmTrustConfigController.php
 
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
@@ -261,9 +145,8 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
+			count: 1
 			path: lib/Controller/ShillinqApController.php
-
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 1
@@ -282,16 +165,6 @@ parameters:
 			message: "#^Class OC\\\\App\\\\AppStore\\\\Fetcher\\\\AppFetcher not found\\.$#"
 			count: 1
 			path: lib/AppInfo/Application.php
-
-		# SetupController: DataResponse generic type mismatch — the OCP stub uses a strict
-		# generic T constraint (DataResponseType) that doesn't match plain arrays. Runtime works.
-		# 6 pre-existing + 3 from the seed-demo-data action (align-claims-and-first-hour)
-		# + 1 from the skip-demo-data action (the optional demo-data step has to be
-		# satisfiable without seeding, or it covers the app with the setup wizard).
-		-
-			message: "#^Parameter \\#1 \\$data of class OCP\\\\AppFramework\\\\Http\\\\DataResponse constructor expects T of OCP\\\\AppFramework\\\\Http\\\\DataResponseType, array<string, .*> given\\.$#"
-			count: 10
-			path: lib/Controller/SetupController.php
 
 		# ---------------------------------------------------------------------
 		# Added 2026-08-12 (nextcloud-coding-standard migration, PR #809).
@@ -340,13 +213,3 @@ parameters:
 			message: "#^Strict comparison using \\=\\=\\= between false and true will always evaluate to false\\.$#"
 			count: 1
 			path: lib/Service/SystemTagCrudService.php
-
-		# EmailMatchService: a defensive is_array() on the row returned by
-		# IResult::fetch(). PHPStan calls it redundant only because the narrow
-		# type comes from a PHPDoc ("Because the type is coming from a PHPDoc"),
-		# not from a real signature, so the guard is doing genuine runtime work.
-		# Kept as-is; see https://github.com/ConductionNL/pipelinq/issues/811.
-		-
-			message: "#^Strict comparison using \\=\\=\\= between true and false will always evaluate to false\\.$#"
-			count: 1
-			path: lib/Service/EmailMatchService.php
