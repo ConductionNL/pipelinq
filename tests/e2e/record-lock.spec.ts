@@ -5,10 +5,10 @@
  * Lock and unlock a client, a finished lead and a finished ticket
  * (platform-record-lock tasks 2.1 to 2.4, 3.2).
  *
- *   @e2e platform-record-lock::a-sales-manager-locks-a-won-lead
+ *   @e2e record-locking::a-sales-manager-locks-a-won-lead
  *   @e2e record-locking::an-open-ticket-cannot-be-locked
- *   @e2e platform-record-lock::an-edit-to-a-locked-client-is-refused
- *   @e2e platform-record-lock::a-team-lead-unlocks-a-client-to-correct-an-address
+ *   @e2e record-locking::an-edit-to-a-locked-client-is-refused
+ *   @e2e record-locking::a-team-lead-unlocks-a-client-to-correct-an-address
  *   @e2e record-locking::a-deleted-locked-client-stays
  *
  * Lock is the `lock-record` header action (POST .../freeze through
