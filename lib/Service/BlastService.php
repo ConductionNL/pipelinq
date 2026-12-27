@@ -735,7 +735,9 @@ class BlastService implements BlastServiceInterface {
 		// past its first fifty sends, the performance dashboard showed the ones
 		// nobody is asking about and the send from an hour ago was unreachable.
 		// It reads as an empty Attribution tab rather than as a missing row.
-		return $window->envelope(data: $this->loadNewestObjects(selection: ['schemaSlug' => $schemaSlug, 'filters' => $filters], page: $window), total: $total);
+		$selection = ['schemaSlug' => $schemaSlug, 'filters' => $filters];
+		$newest    = $this->loadNewestObjects(selection: $selection, page: $window);
+		return $window->envelope(data: $newest, total: $total);
 	}//end listBlasts()
 
 	/**
