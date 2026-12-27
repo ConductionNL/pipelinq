@@ -102,6 +102,12 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The sortable columns of the table.
+		 *
+		 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-kpi-dashboard
+		 * @return {Array<{key: string, label: string}>} The columns.
+		 */
 		columns() {
 			return [
 				{ key: 'id', label: this.t('pipelinq', 'Agent') },
@@ -143,6 +149,7 @@ export default {
 		/**
 		 * The aria-sort value of a column header: only the sorted column has one.
 		 *
+		 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-kpi-dashboard
 		 * @param {string} key The column key.
 		 * @return {string|null} ascending, descending or null.
 		 */
