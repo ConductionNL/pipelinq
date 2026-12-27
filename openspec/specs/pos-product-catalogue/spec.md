@@ -188,6 +188,7 @@ The system MUST store a barcode per product (and per variant) and MUST allow bar
 - AND if there is exactly one match, the view MUST navigate directly to the product detail
 
 #### Scenario: Scanner lookup — no match
+@e2e exclude covered in part by ProductCatalogControllerTest::testLookupBarcodeMaps404WhenNothingMatches (phpunit): a barcode nothing matches answers 404, with no product and an error that names the scanned code; answering 200 for a miss fails it. Not covered: the empty state wording in the view and clearing the scan.
 
 - GIVEN no product with barcode "9999999999999" exists
 - WHEN the scanner sends "9999999999999"
@@ -195,6 +196,7 @@ The system MUST store a barcode per product (and per variant) and MUST allow bar
 - AND the user MUST be able to clear the scan and search by name instead
 
 #### Scenario: Variant barcode lookup
+@e2e exclude covered in part by ProductCatalogServiceTest::testMatchProductByBarcodeVariantResolvesParentAndIndex and ProductCatalogControllerTest::testLookupBarcodeSurfacesMatchedVariantIndex (phpunit): a variant's barcode returns its parent product with the variant's SKU and its index in the variants list; returning another index fails the service test. Not covered: opening the product detail and highlighting the variant row.
 
 - GIVEN a product "T-shirt Conduction" where variant "M Zwart" has barcode "8712345600008"
 - WHEN the scanner sends "8712345600008"
