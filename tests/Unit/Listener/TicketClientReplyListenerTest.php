@@ -96,11 +96,11 @@ class TicketClientReplyListenerTest extends TestCase {
 		$this->deferral = new RecordingDeferralService();
 
 		return new TicketClientReplyListener(
-			$objects,
-			$config,
-			$this->deferral,
-			$this->createMock(LoggerInterface::class),
+			deferral: $this->deferral,
 			registerResolver: new RegisterResolverService(appConfig: $config),
+			objectService: $objects,
+			appConfig: $config,
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end listener()
 

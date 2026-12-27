@@ -20,5 +20,5 @@ waiting. The portal then keeps showing "Wacht op jou" and the clock stays paused
 
 ## Impact
 
-`lib/Listener/TicketClientReplyListener.php` (new), its registration in
+`lib/Listener/TicketClientReplyListener.php` and its deferred work `lib/Service/Support/TicketClientReplyWork.php` (new), their registration in
 `TicketHandlingListenerRegistrar` and `DeferredHandlers`. Story: ConductionNL/pipelinq#6069.
