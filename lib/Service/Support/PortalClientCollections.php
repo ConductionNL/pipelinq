@@ -261,6 +261,7 @@ trait PortalClientCollections {
 		'signers',
 		'preparedByName',
 		'preparedAt',
+		'clientName',
 		'signatureStatus',
 		'signedName',
 		'signedAt',

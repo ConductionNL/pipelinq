@@ -62,7 +62,7 @@ class PortalContractSigningTest extends TestCase {
 		$this->assertSame('signContract', $card['action']);
 		$this->assertSame('Ondertekenen', $card['label']);
 		$this->assertSame('Onderteken', $card['buttonTemplate']);
-		$this->assertStringNotContainsString('{', $card['textTemplate'], 'portaliq drops a card line with places');
+		$this->assertStringContainsString('{clientName}', $card['textTemplate'], 'the line names the organisation the customer signs for');
 		$this->assertSame(['action' => 'refuseContract', 'label' => 'Liever niet tekenen?', 'button' => 'Weiger met deze reden'], $card['secondary']);
 	}
 
@@ -72,5 +72,16 @@ class PortalContractSigningTest extends TestCase {
 		$this->assertSame('refuseContract', $action['id']);
 		$this->assertSame(['refusalReason'], $action['requiredFields']);
 		$this->assertSame('Weiger met deze reden', $action['submitLabel']);
+	}
+
+	public function testTheContractKeepsItsClientNameFromTheClient(): void {
+		$files = glob(__DIR__ . '/../../../lib/Settings/register.d/*sales-contract-client-name.json');
+		$this->assertCount(1, $files);
+		$schema = json_decode((string)file_get_contents($files[0]), true, 512, JSON_THROW_ON_ERROR)['components']['schemas']['salesContract'];
+
+		$this->assertSame(['mode' => 'relatedObject', 'schema' => 'client', 'field' => 'clientRef'], $schema['configuration']['x-openregister-references']['client']);
+		$this->assertSame(['prop' => '@ref.client.name'], $schema['configuration']['x-openregister-calculations']['clientName']['expression']);
+		$this->assertTrue($schema['configuration']['x-openregister-calculations']['clientName']['materialise']);
+		$this->assertTrue($schema['properties']['clientName']['readOnly']);
 	}
 }
