@@ -67,12 +67,16 @@ mark reasons as active/inactive to control which appear in refund forms.
   - OTHER (Overig)
 - AND all MUST have `isActive: true`
 
+@e2e exclude half covered by tests/Unit/Settings/RefundSeedDataTest.php::testTheStandardReasonsAreSeeded (phpunit: the six reason codes DAMAGED, ERROR, EXPIRED, OTHER, UNWANTED and WRONG are seeded in the pipelinq register, all with isActive true); the Dutch labels are not asserted, and the import running on a fresh install is not driven here
+
 #### Scenario 2: Refund form shows only active reasons
 
 - GIVEN a refund reason with `isActive: false`
 - WHEN the user opens a refund form
 - THEN the inactive reason MUST NOT appear in the reason picker dropdown
 - AND only 5 active reasons MUST be shown
+
+@e2e exclude covered by tests/vitest/posRefundActiveReasons.spec.js 'leaves a reason with isActive false out of the dropdown' and 'hands the picker the active reasons only' (vitest: the form's reason list drops a reason with isActive false and keeps one with no flag)
 
 ---
 
