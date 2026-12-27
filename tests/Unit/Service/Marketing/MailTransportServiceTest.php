@@ -650,6 +650,7 @@ class MailTransportServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/clients-preferred-name/specs/client-preferred-name/spec.md#requirement-the-preferred-name-is-used-where-a-person-is-addressed-req-cpn-002
+	 * @spec openspec/specs/client-preferred-name/spec.md#scenario-a-subscriber-known-only-by-an-address-gets-no-name
 	 */
 	public function testSendOneDeliveryGreetsTheRecipientByTheirPreferredName(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
