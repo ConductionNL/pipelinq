@@ -37,6 +37,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Controller\Support\RejectedTokenCount;
 use OCA\Pipelinq\Controller\Support\VerifiesPortalAssertion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\DossierQuestionServiceInterface;
@@ -60,6 +61,7 @@ use RuntimeException;
  * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-005
  */
 class PortalQuestionController extends Controller {
+	use RejectedTokenCount;
 	use VerifiesPortalAssertion;
 	/**
 	 * The portal audiences that may ask and reply (C4: citizen AND client).
@@ -208,7 +210,7 @@ class PortalQuestionController extends Controller {
 	 */
 	private function answer(?array $result, int $status): JSONResponse {
 		if ($result === null) {
-			$this->registerRejected();
+			$this->registerRejectedToken();
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
 
@@ -244,17 +246,4 @@ class PortalQuestionController extends Controller {
 
 		return trim($value);
 	}//end text()
-
-	/**
-	 * Count a rejected call with the brute-force throttler.
-	 *
-	 * @return void
-	 */
-	private function registerRejected(): void {
-		try {
-			$this->throttler->registerAttempt(action: self::THROTTLE_ACTION, ip: $this->request->getRemoteAddress());
-		} catch (\Throwable $e) {
-			$this->logger->warning('Pipelinq: registerAttempt failed: '.$e->getMessage());
-		}
-	}//end registerRejected()
 }//end class
