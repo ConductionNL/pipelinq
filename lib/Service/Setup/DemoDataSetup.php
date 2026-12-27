@@ -252,8 +252,8 @@ class DemoDataSetup {
 
 		return sprintf(
 			'Seeded %d demo object(s) (%d already present). Remove them any time with `occ pipelinq:demo:seed --remove`.',
-			(array_sum($result['created']) + $example['imported']),
-			(array_sum($result['skipped']) + $example['skipped']),
+			((int)array_sum($result['created']) + (int)$example['imported']),
+			((int)array_sum($result['skipped']) + (int)$example['skipped']),
 		);
 	}//end recordSeed()
 
