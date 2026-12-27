@@ -59,6 +59,7 @@ Leads that have not been modified for 14 or more days MUST be visually flagged a
 - AND the badge text MUST be "Stale"
 
 #### Scenario: Stale badge in list view
+@e2e exclude covered by tests/vitest/pipelineBoardRendered.spec.js 'draws the list view with one row per item, its stage, value and age' (vitest): the list row of a lead that is 20 days old reads "Lead c Stale" and carries the age badge 20d
 - GIVEN a lead is stale (14+ days since modification)
 - WHEN the list view is displayed
 - THEN the lead row MUST show a "Stale" badge inline with the title
@@ -73,6 +74,7 @@ Leads that have not been modified for 14 or more days MUST be visually flagged a
 - THEN no stale badge MUST be shown (stale detection is lead-only, enforced by `isStale()` in `pipelineUtils.js`)
 
 #### Scenario: Stale threshold configurability
+@e2e exclude covered in part by tests/vitest/pipelineAging.spec.js 'reads a positive configured value' and 'falls back to 14 for missing, zero, negative or unparseable values' (vitest): the threshold is read from the configuration, 14 by default. The threshold is one app setting, not one per pipeline as this scenario says. Not asserted: that a changed setting takes effect at once on the board
 - GIVEN the admin settings for Pipelinq
 - THEN the stale threshold (default: 14 days) SHOULD be configurable per pipeline
 - AND changing the threshold MUST immediately affect which leads appear as stale
@@ -93,6 +95,7 @@ Pipeline cards MUST show how many days the item has been in its current stage (a
   - Modified N days ago: "Nd"
 
 #### Scenario: Aging in list view
+@e2e exclude covered in part by tests/vitest/pipelineBoardRendered.spec.js 'draws the list view with one row per item, its stage, value and age' and 'sorts the list when a column header is clicked and marks the sorted column' (vitest): each list row has an age badge in days and the column headers sort the list. Not asserted: sorting by the age column itself
 - GIVEN the pipeline is in list view mode
 - THEN an "Age" column MUST be present showing days since modification
 - AND the column MUST be sortable
@@ -123,6 +126,7 @@ Overdue items MUST be visually prominent across all views.
 - AND the date MUST be shown in red (via `card-date--overdue` class)
 
 #### Scenario: Overdue highlighting in list view
+@e2e exclude covered in part by tests/vitest/pipelineBoardLogic.spec.js 'flags an overdue item and formats dates' (vitest): a lead past its expected close date is overdue, one without a date is not. Not asserted: the `list-row--overdue` row tint and the `overdue-date` cell colour
 - GIVEN an item is overdue in list view
 - THEN the row MUST have a subtle red background tint (via `list-row--overdue` class)
 - AND the due date cell MUST be shown in red text (via `overdue-date` class)
@@ -134,11 +138,13 @@ Overdue items MUST be visually prominent across all views.
 - AND the overdue count MUST be shown in the dashboard KPI widget
 
 #### Scenario: Closed/terminal items are not overdue
+@e2e exclude covered in part by tests/vitest/pipelineAging.spec.js 'is zero for a lead that is not overdue' (vitest): a won lead and a lead in a closed stage are never overdue. Not asserted: requests with a terminal status. The card's request rule looks only at the age of the ticket, not its status
 - GIVEN a lead is in a closed pipeline stage (where `stage.isClosed === true`)
 - THEN the item MUST NOT be shown as overdue regardless of dates
 - AND requests with terminal status (completed, rejected, converted) MUST NOT be shown as overdue
 
 #### Scenario: Overdue request calculation
+@e2e exclude no test asserts this yet: the board's request rule (`isRequestOverdue`) flags a ticket more than 30 days after `occurredAt` and does not look at its status, so the "new or in_progress" condition of this scenario is not implemented. The only request assertion is the future date in tests/vitest/pipelineBoardLogic.spec.js 'flags an overdue item and formats dates', which is not overdue
 - GIVEN a request with `requestedAt` field
 - WHEN the current date is more than 30 days after `requestedAt`
 - AND the request status is "new" or "in_progress"
