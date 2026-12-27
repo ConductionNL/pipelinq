@@ -62,6 +62,7 @@ When a template is chosen, the letter dialog SHALL show filinq's preview of the 
 - GIVEN a client with a template whose four fields filinq fills
 - WHEN the user opens the letter dialog
 - THEN the preview shows the letter and the line reads "Alle 4 velden ingevuld, niets ontbreekt"
+@e2e exclude covered by LetterControllerTest::testThePreviewReturnsTheFilledFields (phpunit): the preview answers filinq's html, its fields with their label, value, source and filled flag, and complete = true, and makes no letter and saves no ticket. The test mocks filinq; the dialog and the line "Alle 4 velden ingevuld, niets ontbreekt" are not asserted.
 
 #### Scenario: a field stays empty
 - GIVEN a template that prints an appointment the client does not have
@@ -102,6 +103,7 @@ The letter endpoints SHALL take an optional `appointmentId` and pass that appoin
 - GIVEN client Sanne de Vries with an appointment on 14 October at 10:30 for her open ticket
 - WHEN a KCC employee opens the letter dialog on that ticket
 - THEN filinq receives the appointment beside the client and the ticket, and Afspraak is filled
+@e2e exclude covered by LetterControllerTest::testTheAppointmentReachesFilinq (phpunit): the preview passes the client, the ticket and the appointment (schema appointmentBooking) to filinq in that order and answers 200. The test mocks filinq, so it does not show the Afspraak field filled in the rendered letter.
 
 #### Scenario: another client's appointment is refused
 - GIVEN an appointment of another client that is not on the chosen ticket
