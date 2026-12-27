@@ -1585,4 +1585,21 @@ final class PortalContributionProviderTest extends TestCase {
 			$last
 		);
 	}//end testAnOrganisationTicketCarriesItsConversation()
+
+	/**
+	 * Every ticket status the client can read in Dutch has its English words.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ticket-timeline-english/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+	 */
+	public function testEveryTicketStatusHasEnglishWords(): void {
+		$english = PortalContributionProvider::STATUS_LABELS_IN['en'];
+		$this->assertSame(expected: array_keys(PortalContributionProvider::STATUS_LABELS), actual: array_keys($english));
+		$this->assertSame(expected: 'In progress', actual: $english['in_progress']);
+		$this->assertSame(expected: 'Waiting for you', actual: $english['awaiting_customer']);
+		foreach ($english as $status => $words) {
+			$this->assertNotSame(expected: PortalContributionProvider::STATUS_LABELS[$status], actual: $words, message: $status.' reads Dutch in English');
+		}
+	}//end testEveryTicketStatusHasEnglishWords()
 }//end class

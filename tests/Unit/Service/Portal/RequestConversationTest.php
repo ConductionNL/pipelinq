@@ -304,6 +304,75 @@ class RequestConversationTest extends TestCase {
 	}//end testTheTimelineNamesEachHandlerBetweenTheStatuses()
 
 	/**
+	 * Asked for English, each entry carries its English words beside the Dutch:
+	 * the status from the English labels, the handler as 'Assigned to <name>'.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ticket-timeline-english/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+	 */
+	public function testTheTimelineCarriesItsEnglishWords(): void {
+		$timeline = $this->conversation(
+			request: [
+				'ticketType' => 'request',
+				'client' => 'org-1',
+				'statusChanges' => [
+					['status' => 'new', 'at' => '2026-12-09T11:20:00+00:00'],
+					['status' => 'in_progress', 'at' => '2026-12-09T12:05:00+00:00'],
+					['status' => 'onbekend', 'at' => '2026-12-09T13:00:00+00:00'],
+				],
+				'assignments' => [
+					['name' => 'Sam Pieters', 'at' => '2026-12-09T11:34:00+00:00'],
+				],
+			],
+			rows: []
+		)->timeline(
+			requestId: 'req-1',
+			labels: ['new' => 'Ontvangen', 'in_progress' => 'In behandeling'],
+			languages: ['en' => ['new' => 'Received', 'in_progress' => 'In progress']]
+		);
+
+		$assigned = ['en' => 'Assigned to Sam Pieters'];
+		$this->assertSame(
+			expected: [
+				['id' => 'status-0', 'occurredAt' => '2026-12-09T11:20:00+00:00', 'message' => 'Ontvangen', 'messages' => ['en' => 'Received']],
+				['id' => 'assigned-0', 'occurredAt' => '2026-12-09T11:34:00+00:00', 'message' => 'Toegewezen aan Sam Pieters', 'messages' => $assigned],
+				['id' => 'status-1', 'occurredAt' => '2026-12-09T12:05:00+00:00', 'message' => 'In behandeling', 'messages' => ['en' => 'In progress']],
+				['id' => 'status-2', 'occurredAt' => '2026-12-09T13:00:00+00:00', 'message' => 'onbekend', 'messages' => ['en' => 'onbekend']],
+			],
+			actual: $timeline
+		);
+	}//end testTheTimelineCarriesItsEnglishWords()
+
+	/**
+	 * A language without assignment words gives the handler entry no words in
+	 * it, and without languages the entries read Dutch only, as before.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAskedLanguagesAreWorded(): void {
+		$request = [
+			'ticketType' => 'request',
+			'client' => 'org-1',
+			'statusChanges' => [['status' => 'new', 'at' => '2026-12-09T11:20:00+00:00']],
+			'assignments' => [['name' => 'Sam Pieters', 'at' => '2026-12-09T11:34:00+00:00']],
+		];
+
+		$timeline = $this->conversation(request: $request, rows: [])->timeline(
+			requestId: 'req-1',
+			labels: ['new' => 'Ontvangen'],
+			languages: ['de' => ['new' => 'Eingegangen']]
+		);
+		$this->assertSame(expected: ['de' => 'Eingegangen'], actual: $timeline[0]['messages']);
+		$this->assertArrayNotHasKey(key: 'messages', array: $timeline[1]);
+
+		$dutch = $this->conversation(request: $request, rows: [])->timeline(requestId: 'req-1', labels: ['new' => 'Ontvangen']);
+		$this->assertSame(expected: ['Ontvangen', 'Toegewezen aan Sam Pieters'], actual: array_column($dutch, 'message'));
+		$this->assertArrayNotHasKey(key: 'messages', array: $dutch[0]);
+		$this->assertArrayNotHasKey(key: 'messages', array: $dutch[1]);
+	}//end testOnlyAskedLanguagesAreWorded()
+
+	/**
 	 * The file names reader over a stub of OpenRegister's file service.
 	 *
 	 * @param array<string, list<mixed>> $stored The files OpenRegister lists per ticket id.

@@ -172,6 +172,25 @@ class PortalContributionProvider {
 	];
 
 	/**
+	 * The ticket status words in each other language the portal can read,
+	 * keyed by language (a ticket's timeline in English).
+	 *
+	 * @var array<string, array<string, string>>
+	 */
+	public const STATUS_LABELS_IN = [
+		'en' => [
+			'new' => 'Received',
+			'in_progress' => 'In progress',
+			'awaiting_customer' => 'Waiting for you',
+			'resolved' => 'Resolved',
+			'completed' => 'Completed',
+			'rejected' => 'Rejected',
+			'converted' => 'Converted into a case',
+			'closed' => 'Closed',
+		],
+	];
+
+	/**
 	 * A question is converted into a Woo request, so it says so.
 	 *
 	 * @var array<string, string>
@@ -948,7 +967,7 @@ class PortalContributionProvider {
 			return [];
 		}
 
-		return $this->conversation->timeline(requestId: $id, labels: self::STATUS_LABELS);
+		return $this->conversation->timeline(requestId: $id, labels: self::STATUS_LABELS, languages: self::STATUS_LABELS_IN);
 	}//end requestTimeline()
 
 	/**
