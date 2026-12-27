@@ -31,11 +31,10 @@ namespace OCA\Pipelinq\Service\Event;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\EventReminderServiceInterface;
 use OCA\Pipelinq\Service\CallerObjectReader;
+use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\IL10N;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
@@ -132,13 +131,7 @@ class EventReminderService implements EventReminderServiceInterface
         try {
             $this->objectService->saveObject(
                 object: array_merge($event, ['reminderSentAt' => (new DateTimeImmutable())->format(DATE_ATOM)]),
-                options: new ObjectSaveOptions(
-                	target: new ObjectFindTarget(
-	                		register: $register,
-	                		schema: $schema
-	                	),
-                	uuid: $eventId
-                )
+                options: (new RegisterOptions(register: $register))->saveOptions(schema: $schema, uuid: $eventId)
             );
         } catch (Throwable $e) {
             throw new RuntimeException('event_not_saved: '.$e->getMessage(), 0, $e);
