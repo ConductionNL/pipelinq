@@ -72,6 +72,9 @@ use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\Pipelinq\Service\Support\BuildsBillingPayload;
+use OCA\Pipelinq\Service\Support\ResolvesBillingIntake;
+use OCA\Pipelinq\Service\Support\MarksBillingEntries;
 
 /**
  * Batches approved time entries and posts them to shillinq's time-intake.
@@ -85,6 +88,9 @@ use Throwable;
  * @SuppressWarnings(PHPMD.TooManyMethods) The total is the sum of small private steps; each method stays under the method thresholds.
  */
 class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
+	use BuildsBillingPayload;
+	use ResolvesBillingIntake;
+	use MarksBillingEntries;
 	use CastingPayloadToArray;
 
 	/**
@@ -414,47 +420,6 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	}//end dispatchBatch()
 
 	/**
-	 * Settle a batch after the intake call: failed, conflict/unmapped, or synced.
-	 *
-	 * @param array<string, mixed> $outcome The intake result or failure outcome.
-	 * @param array{entries: array<int, array<string, mixed>>, clientName: string, clientId: string} $batch The batch entries,
-	 *                                                                                               the client's name and UUID.
-	 *
-	 * @return array<string, mixed> The outcome.
-	 */
-	private function settleBatch(array $outcome, array $batch): array {
-		if (($outcome['status'] ?? '') === 'failed') {
-			return $this->failBatch(batch: $batch, outcome: $outcome);
-		}
-
-		if (isset($outcome['status']) === true) {
-			return $outcome;
-		}
-
-		return $this->markSynced(entries: $batch['entries'], outcome: $outcome);
-	}//end settleBatch()
-
-	/**
-	 * Stamp every entry `pending` with the batch id and persist it.
-	 *
-	 * @param array<int, array<string, mixed>> $entries The selected time entries.
-	 * @param string $batchId The deterministic batch id.
-	 *
-	 * @return array<int, array<string, mixed>> The stamped entries.
-	 */
-	private function markPending(array $entries, string $batchId): array {
-		foreach ($entries as &$entry) {
-			$entry['billingSyncStatus'] = 'pending';
-			$entry['billingBatchId'] = $batchId;
-			$this->persistEntry(entry: $entry);
-		}
-
-		unset($entry);
-
-		return $entries;
-	}//end markPending()
-
-	/**
 	 * Mark a batch failed, notify administrators and return the failed outcome.
 	 *
 	 * @param array{entries: array<int, array<string, mixed>>, clientName: string, clientId: string} $batch The batch entries,
@@ -470,214 +435,6 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	}//end failBatch()
 
 	/**
-	 * Call the intake and translate its exceptions into an outcome.
-	 *
-	 * Returns `['result' => ..., 'batchId' => ...]` on success, otherwise a `failed`, `conflict`
-	 * or `unmapped` outcome with the batch id and message.
-	 *
-	 * @param object $intakeService The shillinq time-intake service.
-	 * @param array{payload: array<string, mixed>, clientName: string} $request The intake request body and the client's display name.
-	 *
-	 * @return array<string, mixed> The intake result or the failure outcome.
-	 */
-	private function callIntake(object $intakeService, array $request): array {
-		$payload = $request['payload'];
-		$batchId = $payload['batchId'];
-		try {
-			$result = $intakeService->ingest(administrationId: $this->resolveAdministrationId(), personId: $this->actingUserId(), body: $payload);
-		} catch (\InvalidArgumentException $e) {
-			// Malformed payload — a bug on our side, not an admin-fixable
-			// data-mapping issue. Idempotent replay makes a blind retry
-			// harmless, so it is treated the same as a transport failure.
-			return ['status' => 'failed', 'batchId' => $batchId, 'message' => $e->getMessage()];
-		} catch (\RuntimeException $e) {
-			return $this->runtimeOutcome(message: $e->getMessage(), about: ['batchId' => $batchId, 'clientName' => $request['clientName']]);
-		} catch (Throwable $e) {
-			return ['status' => 'failed', 'batchId' => $batchId, 'message' => $e->getMessage()];
-		}//end try
-
-		return ['result' => $result, 'batchId' => $batchId];
-	}//end callIntake()
-
-	/**
-	 * Translate an intake runtime error into a `conflict` or `unmapped` outcome.
-	 *
-	 * @param string $message The exception message.
-	 * @param array{batchId: string, clientName: string} $about The deterministic batch id and the client's display name.
-	 *
-	 * @return array<string, mixed> The outcome.
-	 */
-	private function runtimeOutcome(string $message, array $about): array {
-		$batchId = $about['batchId'];
-		if (str_starts_with($message, 'Conflict:') === true) {
-			// 409 — batch in-flight. Entries stay `pending` from the
-			// mark-then-act above; retried later, never a new batchId.
-			return ['status' => 'conflict', 'batchId' => $batchId, 'message' => $message];
-		}
-
-		// 422 — unresolvable organisationRef/rateRef. Terminal-actionable,
-		// never blind-retried; entries stay `pending` so a corrected
-		// mapping can be re-sent under the same deterministic batchId.
-		return [
-			'status' => 'unmapped',
-			'batchId' => $batchId,
-			'message' => sprintf('%s (client: %s)', $message, $about['clientName']),
-		];
-	}//end runtimeOutcome()
-
-	/**
-	 * Mark every entry `synced` against the invoice and return the synced outcome.
-	 *
-	 * @param array<int, array<string, mixed>> $entries The batch entries.
-	 * @param array<string, mixed> $outcome The intake result and the deterministic batch id.
-	 *
-	 * @return array<string, mixed> The synced outcome.
-	 */
-	private function markSynced(array $entries, array $outcome): array {
-		$batchId = (string) $outcome['batchId'];
-		$result = $outcome['result'];
-		$invoiceId = (string)($result['invoiceId'] ?? '');
-		$invoiceNumber = (string)($result['invoiceNumber'] ?? '');
-		$duplicated = (bool)($result['duplicated'] ?? false);
-
-		$this->stampSynced(entries: $entries, invoiceId: $invoiceId);
-
-		return [
-			'status' => 'synced',
-			'batchId' => $batchId,
-			'invoiceId' => $invoiceId,
-			'invoiceNumber' => $invoiceNumber,
-			'duplicated' => $duplicated,
-			'entryCount' => count($entries),
-		];
-	}//end markSynced()
-
-	/**
-	 * Mark every entry `synced` with the invoice id and persist it.
-	 *
-	 * @param array<int, array<string, mixed>> $entries The batch entries.
-	 * @param string $invoiceId The shillinq invoice id.
-	 *
-	 * @return void
-	 */
-	private function stampSynced(array $entries, string $invoiceId): void {
-		foreach ($entries as $entry) {
-			$entry['billingSyncStatus'] = 'synced';
-			$entry['billingInvoiceId'] = $invoiceId;
-			$this->persistEntry(entry: $entry);
-		}
-	}//end stampSynced()
-
-	/**
-	 * Build the period and entries part of the shillinq time-intake request body.
-	 *
-	 * The caller puts the batch id and organisation reference in front of it.
-	 *
-	 * @param ClientBillingPeriod $period The client and period.
-	 * @param array<int, array<string, mixed>> $entries The selected time entries.
-	 *
-	 * @return array<string, mixed> The intake request body without batch id and organisation reference.
-	 */
-	private function buildPayload(ClientBillingPeriod $period, array $entries): array {
-		return [
-			'currency' => $this->appConfig->getValueString(AppIdentity::APP_ID, 'currency', 'EUR'),
-			'billingModel' => self::BILLING_MODEL,
-			'period' => [
-				'start' => $period->periodStart,
-				'end' => $period->periodEnd,
-			],
-			// Always null in the MVP — shillinq's rate cards resolve
-			// defaults (design.md, deferred question resolved provisionally).
-			'rateCardId' => null,
-			// Batching is per client + period, not per project, so no single
-			// batch-level project applies; each entry carries its own.
-			'projectRef' => null,
-			'notes' => '',
-			'entries' => array_map(fn (array $entry): array => $this->entryPayload(entry: $entry), array_values($entries)),
-			// Expenses are accepted-and-ignored by this slice (proposal.md).
-			'expenses' => [],
-		];
-	}//end buildPayload()
-
-	/**
-	 * Build one time entry of the shillinq time-intake request body.
-	 *
-	 * @param array<string, mixed> $entry The selected time entry.
-	 *
-	 * @return array<string, mixed> The entry as the intake request carries it.
-	 */
-	private function entryPayload(array $entry): array {
-		$projectRef = (string)($entry['project'] ?? '');
-		if ($projectRef === '') {
-			$projectRef = null;
-		}
-
-		return [
-			'externalId' => (string)($entry['id'] ?? ''),
-			'date' => (string)($entry['date'] ?? ''),
-			'minutes' => (int)round(((float)($entry['hours'] ?? 0)) * 60),
-			'description' => (string)($entry['description'] ?? ($entry['title'] ?? '')),
-			'hourlyRate' => null,
-			'rateRef' => null,
-			'projectRef' => $projectRef,
-		];
-	}//end entryPayload()
-
-	/**
-	 * Compute the deterministic UUIDv5 batch id.
-	 *
-	 * @param ClientBillingPeriod $period The client and period.
-	 * @param array<int, array<string, mixed>> $entries The selected time entries.
-	 *
-	 * @return string The deterministic batch id.
-	 */
-	private function computeBatchId(ClientBillingPeriod $period, array $entries): string {
-		$entryIds = array_map(
-			static fn (array $entry): string => (string)($entry['id'] ?? ''),
-			$entries
-		);
-		sort($entryIds);
-
-		$name = sprintf(
-			'pipelinq:billing-batch:%s:%s:%s:%s',
-			$period->clientId,
-			$period->periodStart,
-			$period->periodEnd,
-			implode(',', $entryIds)
-		);
-
-		return $this->uuidV5(namespace: self::BATCH_NAMESPACE_UUID, name: $name);
-	}//end computeBatchId()
-
-	/**
-	 * Compute an RFC 4122 UUIDv5 (name-based, SHA-1) without an external
-	 * dependency (the app has no ramsey/uuid requirement).
-	 *
-	 * @param string $namespace The namespace UUID.
-	 * @param string $name The name to hash within the namespace.
-	 *
-	 * @return string The UUIDv5 string.
-	 */
-	private function uuidV5(string $namespace, string $name): string {
-		$namespaceHex = str_replace(['-', '{', '}'], '', $namespace);
-		$namespaceBin = '';
-		for ($i = 0, $length = strlen($namespaceHex); $i < $length; $i += 2) {
-			$namespaceBin .= chr((int)hexdec($namespaceHex[$i] . $namespaceHex[$i + 1]));
-		}
-
-		$hash = sha1($namespaceBin . $name);
-
-		return sprintf(
-			'%08s-%04s-%04x-%04x-%12s',
-			substr($hash, 0, 8),
-			substr($hash, 8, 4),
-			(hexdec(substr($hash, 12, 4)) & 0x0fff) | 0x5000,
-			(hexdec(substr($hash, 16, 4)) & 0x3fff) | 0x8000,
-			substr($hash, 20, 12)
-		);
-	}//end uuidV5()
-
-	/**
 	 * Mark every entry in a batch `failed` and persist it.
 	 *
 	 * @param array<int, array<string, mixed>> $entries The batch entries.
@@ -690,39 +447,6 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 			$this->persistEntry(entry: $entry);
 		}
 	}//end markFailed()
-
-	/**
-	 * Persist a mutated time entry back to OpenRegister.
-	 *
-	 * @param array<string, mixed> $entry The mutated time entry data.
-	 *
-	 * @return void
-	 */
-	private function persistEntry(array $entry): void {
-		$register = $this->registerResolver->resolve();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'timeEntry_schema', '');
-		$uuid = (string)($entry['id'] ?? '');
-		if ($register === '' || $schema === '' || $uuid === '') {
-			return;
-		}
-
-		$objectService = $this->objectService();
-		if ($objectService === null) {
-			return;
-		}
-
-		try {
-			$objectService->saveObject(
-				object: $entry,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $uuid)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'TimeBillingHandoffService: failed to persist time entry billing status',
-				['exception' => $e->getMessage(), 'uuid' => $uuid]
-			);
-		}//end try
-	}//end persistEntry()
 
 	/**
 	 * Fetch a client's data by UUID.
@@ -763,84 +487,4 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 		}
 	}//end findClientEntity()
 
-	/**
-	 * Resolve the OpenRegister ObjectService loosely.
-	 *
-	 * @return object|null The service, or null when unavailable.
-	 */
-	private function objectService(): ?object {
-		try {
-			$service = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if (is_object($service) === false) {
-			return null;
-		}
-
-		return $service;
-	}//end objectService()
-
-	/**
-	 * Resolve shillinq's time-intake service loosely via the container.
-	 *
-	 * Never `use`-imports the shillinq class, so this class (and its unit
-	 * tests) load cleanly whether or not shillinq is installed.
-	 *
-	 * @return object|null The intake service, or null when unavailable.
-	 */
-	private function resolveIntakeService(): ?object {
-		try {
-			$service = $this->container->get(self::SHILLINQ_INTAKE_SERVICE);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if (is_object($service) === false || method_exists($service, 'ingest') === false) {
-			return null;
-		}
-
-		return $service;
-	}//end resolveIntakeService()
-
-	/**
-	 * Resolve the shillinq administration (tenant) id server-side, same as
-	 * {@see \OCA\Shillinq\Controller\BillingIntakeController::resolveAdministrationId()}
-	 * — never client-supplied.
-	 *
-	 * @return string The resolved administration id, or `default` when
-	 *                shillinq's context service is unavailable.
-	 */
-	private function resolveAdministrationId(): string {
-		try {
-			$contextService = $this->container->get(self::SHILLINQ_ADMINISTRATION_CONTEXT_SERVICE);
-			if (is_object($contextService) === true && method_exists($contextService, 'buildContext') === true) {
-				$context = $contextService->buildContext();
-				$candidate = (string)($context['activeAdministrationId'] ?? '');
-				if ($candidate !== '') {
-					return $candidate;
-				}
-			}
-		} catch (Throwable $e) {
-			// Fall through to the default below.
-		}
-
-		return 'default';
-	}//end resolveAdministrationId()
-
-	/**
-	 * The acting user's UID (empty when there is no session — e.g. CLI/job
-	 * context, where the manual-send codepath is never invoked).
-	 *
-	 * @return string The acting user UID.
-	 */
-	private function actingUserId(): string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return '';
-		}
-
-		return $user->getUID();
-	}//end actingUserId()
 }//end class
