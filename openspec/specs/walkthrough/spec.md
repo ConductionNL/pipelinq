@@ -21,6 +21,7 @@ The getting-started tour SHALL ask the user to create a client first, then a con
 The getting-started tour's last step MUST tell the user how to reach "Modules and more" from the menu as the menu is drawn. When the item sits in the Advanced foldout at the bottom of the navigation, the step MUST say to open Advanced first.
 
 #### Scenario: The last tour step
+@e2e exclude covered by r6ContactActivityRelationsCopy.spec.js::the tour's last step names the Advanced foldout while the item sits in the footer section (vitest): in the simple menu Modules and more sits in the footer section, the see-modules step task names Advanced and Modules and more, and the Dutch catalogue says Geavanceerd; dropping either word from the task fails it.
 - **GIVEN** the simple menu, where "Modules and more" is in the footer section
 - **WHEN** the tour reaches the "Sales and more" step
 - **THEN** the step MUST say to open Advanced at the bottom of the menu and then click Modules and more
