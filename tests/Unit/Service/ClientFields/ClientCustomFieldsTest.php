@@ -135,6 +135,29 @@ final class ClientCustomFieldsTest extends TestCase {
 	}//end testTheStoredListKeepsItsKeys()
 
 	/**
+	 * A stored row whose key is empty or not a string gets the key its label makes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 */
+	public function testAnEmptyStoredKeyFallsBackToTheLabel(): void {
+		$rules  = new ClientCustomFields();
+		$stored = (string) json_encode([
+			['key' => '', 'label' => 'Legacy ID', 'type' => 'text'],
+			['key' => 7, 'label' => 'Branche code', 'type' => 'text'],
+		]);
+
+		$this->assertSame(
+			expected: [
+				['key' => $rules->keyOf(label: 'Legacy ID'), 'label' => 'Legacy ID', 'type' => 'text'],
+				['key' => $rules->keyOf(label: 'Branche code'), 'label' => 'Branche code', 'type' => 'text'],
+			],
+			actual: $rules->fromStored(stored: $stored)
+		);
+	}//end testAnEmptyStoredKeyFallsBackToTheLabel()
+
+	/**
 	 * Options come from a comma list or an array, trimmed and without empties;
 	 * anything else gives none.
 	 *
