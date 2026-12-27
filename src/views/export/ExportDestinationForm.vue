@@ -54,6 +54,17 @@
 						type="switch">
 						{{ t('pipelinq', 'Encryption at rest') }}
 					</NcCheckboxRadioSwitch>
+					<NcCheckboxRadioSwitch v-model="model.ownSystem" type="switch">
+						{{ t('pipelinq', "Municipality's own system") }}
+					</NcCheckboxRadioSwitch>
+					<p class="export-form__hint">
+						{{
+							t(
+								'pipelinq',
+								"On when this destination is the municipality's own system. Contacts shielded from third parties by a BRP opt-out are then exported to it; otherwise they are withheld and the attempt is logged.",
+							)
+						}}
+					</p>
 				</template>
 				<p v-else class="export-form__hint">
 					{{
@@ -137,6 +148,7 @@ export default {
 				compression: 'none',
 				namingConvention: '',
 				encryptionEnabled: false,
+				ownSystem: false,
 			},
 		}
 	},
