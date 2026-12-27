@@ -130,16 +130,22 @@ The system MUST expose a JSON health check endpoint at `GET /index.php/apps/pipe
 - **WHEN** `GET /api/health` is requested
 - **THEN** HTTP 200 with `{"status": "ok", "version": "1.2.0", "checks": {"database": "ok", "filesystem": "ok"}}`
 
+@e2e exclude covered by HealthControllerTest::testReportsTheEngineResult (phpunit): a healthy engine result answers HTTP 200 with status ok, the app, its version and every check as the engine reported it
+
 #### Scenario: Database failure produces error status
 - **GIVEN** the database connection has been lost
 - **WHEN** `GET /api/health` is requested
 - **THEN** HTTP 503 with `{"status": "error", "checks": {"database": "failed: Connection refused", "filesystem": "ok"}}`
 - **AND** `pipelinq_up` gauge MUST be set to 0 on the next metrics scrape
 
+@e2e exclude covered by HealthControllerTest::testADatabaseFailureIsAnError (phpunit): an error result answers HTTP 503 with status error and the database check reading the failure reason; the pipelinq_up gauge is the engine's and is not part of this test
+
 #### Scenario: Filesystem failure produces degraded status
 - **GIVEN** the temp directory is not writable but the database is healthy
 - **WHEN** `GET /api/health` is requested
 - **THEN** HTTP 200 with `{"status": "degraded", "checks": {"database": "ok", "filesystem": "failed: cannot write to temp directory"}}`
+
+@e2e exclude covered by HealthControllerTest::testAFilesystemFailureIsDegradedButStillAnswers (phpunit): a degraded result answers HTTP 200 with status degraded and the filesystem check reading the failure reason
 
 #### Scenario: Health check is usable by container orchestrators
 - **GIVEN** a Kubernetes or Docker deployment with liveness probes configured
