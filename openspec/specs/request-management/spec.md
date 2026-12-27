@@ -139,41 +139,50 @@ The system MUST enforce allowed status transitions as defined in the transition 
 The system MUST provide a full list view with search, sort, filter, and pagination. The current basic table MUST be enhanced with filtering controls and sortable columns.
 
 #### Scenario: Default list display
+@e2e exclude covered in part by tests/vitest/ticketListPills.spec.js 'draws the board tones' and tests/vitest/simpleTicketListNewestFirst.spec.js 'sorts the newest ticket first' (vitest): the Tickets list draws type and status as badges and the simple list sorts by `occurredAt`, newest first. The list columns differ from this scenario: it has type, title, status, priority, channel, direction, date (`occurredAt`, not `requestedAt`) and municipality, and no assignee column. Not asserted: the page of 15 requests
 - **WHEN** user navigates to the request list with 15 requests
 - **THEN** the system MUST display a paginated table with columns: title, status (badge), priority (badge), assignee, channel, requestedAt
 - **THEN** default sort MUST be `requestedAt` descending
 
 #### Scenario: Filter by status
+@e2e exclude no test asserts this yet: no test applies a status filter to the Tickets list, or checks that it persists until cleared
 - **WHEN** user filters by status `new`
 - **THEN** only requests with status `new` MUST be shown
 - **THEN** the filter selection MUST persist until cleared
 
 #### Scenario: Filter by priority
+@e2e exclude no test asserts this yet: no test applies a priority filter to the Tickets list
 - **WHEN** user filters by priority `urgent`
 - **THEN** only urgent requests MUST be shown
 
 #### Scenario: Filter by assignee
+@e2e exclude no test asserts this yet: no test applies an assignee filter to the Tickets list
 - **WHEN** user filters by assignee "Jan de Vries"
 - **THEN** only requests assigned to Jan MUST be shown
 
 #### Scenario: Filter by channel
+@e2e exclude no test asserts this yet: no test applies a channel filter to the Tickets list
 - **WHEN** user filters by channel `email`
 - **THEN** only email-channel requests MUST be shown
 
 #### Scenario: Combine multiple filters
+@e2e exclude no test asserts this yet: no test combines two filters on the Tickets list
 - **WHEN** user applies status `in_progress` AND priority `high`
 - **THEN** only requests matching BOTH criteria MUST be shown
 
 #### Scenario: Search requests by keyword
+@e2e exclude covered in part by tests/vitest/ticketPhoneSearch.spec.js 'searches text as typed without asking the server' and 'is the Tickets list search handler' (vitest): a typed word is searched as typed, a typed number as a phone number. Not asserted: the match over title and description, or that it ignores case, which OpenRegister does
 - **WHEN** user searches for "maintenance"
 - **THEN** the system MUST match against both `title` and `description` fields case-insensitively
 
 #### Scenario: Sort by column
+@e2e exclude no test asserts this yet: no test clicks a column header of the Tickets list; the default sort (`occurredAt`, descending) is asserted only for the simple list in tests/vitest/simpleTicketListNewestFirst.spec.js, and a priority sort order of urgent over low is not
 - **WHEN** user clicks the "Priority" column header
 - **THEN** the list MUST sort by priority (urgent > high > normal > low)
 - **THEN** clicking again MUST reverse the sort order
 
 #### Scenario: Pagination
+@e2e exclude no test asserts this yet: the Tickets list pages by 8 (`pagination.limit` in the manifest), not by 25 as this scenario says, and no test checks the page navigation
 - **WHEN** user views the list with 50 requests and page size 25
 - **THEN** the system MUST display 25 requests with navigation to page 2
 
