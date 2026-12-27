@@ -24,10 +24,15 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Util\NullablePayloadToArray;
+use OCA\Pipelinq\Util\RowIdOf;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
+use OCP\IGroupManager;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Background job that detects overdue callback requests and sends reminder notifications.
@@ -37,6 +42,9 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-05-31-callback-management/tasks.md#task-3.1
  */
 class CallbackOverdueJob extends TimedJob {
+	use NullablePayloadToArray;
+	use RowIdOf;
+
 	/**
 	 * Interval in seconds (15 minutes).
 	 *
@@ -59,6 +67,27 @@ class CallbackOverdueJob extends TimedJob {
 	public const NOTIFIED_KEY_PREFIX = 'callback_notified_';
 
 	/**
+	 * Task type of a callback request.
+	 *
+	 * @var string
+	 */
+	private const CALLBACK_TYPE = 'callbackRequest';
+
+	/**
+	 * Statuses in which a callback is still waiting to be handled.
+	 *
+	 * @var array<int, string>
+	 */
+	private const OPEN_STATUSES = ['open', 'in_progress'];
+
+	/**
+	 * Per-pass cap on tasks read, so a backlog cannot monopolise the cron worker.
+	 *
+	 * @var int
+	 */
+	private const MAX_TASKS_PER_PASS = 200;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ITimeFactory $time The time factory.
@@ -66,6 +95,8 @@ class CallbackOverdueJob extends TimedJob {
 	 * @param NotificationServiceInterface $notificationService The notification service.
 	 * @param LoggerInterface $logger The logger.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
+	 * @param ContainerInterface $container DI container (OpenRegister's ObjectService).
+	 * @param IGroupManager $groupManager Lists the members of an assignee group.
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -73,6 +104,8 @@ class CallbackOverdueJob extends TimedJob {
 		private NotificationServiceInterface $notificationService,
 		private LoggerInterface $logger,
 		private readonly RegisterResolverServiceInterface $registerResolver,
+		private readonly ContainerInterface $container,
+		private readonly IGroupManager $groupManager,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: self::INTERVAL);
@@ -97,14 +130,131 @@ class CallbackOverdueJob extends TimedJob {
 
 		$this->logger->info('CallbackOverdueJob: starting overdue callback check');
 
-		// NOTE: In production, this queries OpenRegister for tasks with:
-		// - type = "callbackRequest"
-		// - status IN ("open", "in_progress")
-		// - deadline < NOW()
-		// For each overdue task, it checks the notification cooldown and
-		// sends a reminder via NotificationService.
-		$this->logger->info('CallbackOverdueJob: completed overdue check cycle');
+		$notified = 0;
+		foreach ($this->loadTasks(register: $register, schema: $schema) as $row) {
+			$notified += $this->remindAbout(row: $row);
+		}
+
+		$this->logger->info('CallbackOverdueJob: completed overdue check cycle', ['notified' => $notified]);
 	}//end run()
+
+	/**
+	 * Read the callback tasks from OpenRegister; empty when it is unavailable or the query fails.
+	 *
+	 * @param string $register The register id.
+	 * @param string $schema   The task schema id.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function loadTasks(string $register, string $schema): array {
+		try {
+			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+			$rows = $objectService->findAll(
+				config: [
+					'register' => $register,
+					'schema' => $schema,
+					'filters' => ['type' => self::CALLBACK_TYPE],
+					'limit' => self::MAX_TASKS_PER_PASS,
+				]
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('CallbackOverdueJob: task query failed', ['exception' => $e]);
+			return [];
+		}
+
+		if (is_array($rows) === false) {
+			return [];
+		}
+
+		return $rows;
+	}//end loadTasks()
+
+	/**
+	 * Remind the assignee of one task when it is overdue and not reminded within the cooldown.
+	 *
+	 * @param mixed $row A task row from OpenRegister.
+	 *
+	 * @return int 1 when a reminder went out, 0 otherwise.
+	 */
+	private function remindAbout(mixed $row): int {
+		$task = $this->toArray(object: $row);
+		if ($task === null || $this->isOverdue(task: $task) === false) {
+			return 0;
+		}
+
+		$taskId = $this->idOf(object: $task);
+		if ($taskId === '' || $this->wasRecentlyNotified(taskId: $taskId) === true) {
+			return 0;
+		}
+
+		$recipients = $this->recipientsOf(task: $task);
+		if ($recipients === []) {
+			return 0;
+		}
+
+		foreach ($recipients as $userId) {
+			$this->notificationService->sendNotification(
+				userId: $userId,
+				subject: 'task_expired',
+				parameters: [
+					'title' => (string)($task['subject'] ?? ''),
+					'deadline' => (string)($task['deadline'] ?? ''),
+				],
+				objectType: 'task',
+				objectId: $taskId
+			);
+		}
+
+		$this->markNotified(taskId: $taskId);
+		return 1;
+	}//end remindAbout()
+
+	/**
+	 * Whether a task is still waiting and its deadline has passed.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 *
+	 * @return bool
+	 */
+	private function isOverdue(array $task): bool {
+		if (in_array(($task['status'] ?? 'open'), self::OPEN_STATUSES, true) === false) {
+			return false;
+		}
+
+		$deadline = $task['deadline'] ?? null;
+		if (is_string($deadline) === false || $deadline === '') {
+			return false;
+		}
+
+		$moment = strtotime($deadline);
+		return $moment !== false && $moment < time();
+	}//end isOverdue()
+
+	/**
+	 * The users to remind: the assignee, else the members of the assignee group.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 *
+	 * @return array<int, string>
+	 */
+	private function recipientsOf(array $task): array {
+		$userId = (string)($task['assigneeUserId'] ?? '');
+		if ($userId !== '') {
+			return [$userId];
+		}
+
+		$groupId = (string)($task['assigneeGroupId'] ?? '');
+		if ($groupId === '') {
+			return [];
+		}
+
+		$group = $this->groupManager->get($groupId);
+		if ($group === null) {
+			return [];
+		}
+
+		return array_values(array_map(static fn ($user): string => $user->getUID(), $group->getUsers()));
+	}//end recipientsOf()
 
 	/**
 	 * Check whether a task was already notified within the cooldown period.
