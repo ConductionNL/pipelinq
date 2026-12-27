@@ -130,17 +130,17 @@ class RegisterResolverServiceTest extends TestCase {
 	 */
 	public function testResolveReadsAgainWhileUnconfigured(): void {
 		$this->appConfig
-			->expects($this->exactly(3))
+			->expects($this->exactly(count: 3))
 			->method('getValueString')
 			->with(Application::APP_ID, 'register', '')
 			->willReturnOnConsecutiveCalls('', 'reg-imported', 'reg-changed');
 
 		$service = new RegisterResolverService(appConfig: $this->appConfig);
 
-		$this->assertSame('', $service->resolve('party'));
-		$this->assertSame('reg-imported', $service->resolve('party'));
-		$this->assertSame('reg-imported', $service->resolve('party'));
-		$this->assertSame('reg-changed', $service->resolve('contact'));
+		$this->assertSame(expected: '', actual: $service->resolve('party'));
+		$this->assertSame(expected: 'reg-imported', actual: $service->resolve('party'));
+		$this->assertSame(expected: 'reg-imported', actual: $service->resolve('party'));
+		$this->assertSame(expected: 'reg-changed', actual: $service->resolve('contact'));
 	}//end testResolveReadsAgainWhileUnconfigured()
 
 	// testFlushClearsCache was removed with RegisterResolverService::flush().
