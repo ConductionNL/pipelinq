@@ -195,7 +195,10 @@ export default {
 }
 
 .agent-performance__table th.sort-active {
-	color: var(--color-primary);
+	/* --color-primary is a fill colour: as text on the dark page ground it
+	   read 2.9:1. The page's own text colour keeps the active column legible
+	   in every theme. */
+	color: var(--color-main-text);
 }
 
 .agent-performance__summary {

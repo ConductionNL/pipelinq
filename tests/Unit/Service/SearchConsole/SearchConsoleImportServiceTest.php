@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\SearchConsole;
 
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SearchConsole\GoogleServiceAccountAuth;
 use OCA\Pipelinq\Service\SearchConsole\SearchConsoleImportService;
 use OCA\Pipelinq\Service\SearchConsole\SearchQueryDailyStore;
@@ -197,7 +198,7 @@ class SearchConsoleImportServiceTest extends TestCase {
 			}
 		);
 
-		$store = new SearchQueryDailyStore($container, $appConfig, $this->createMock(LoggerInterface::class));
+		$store = new SearchQueryDailyStore($container, $appConfig, $this->createMock(LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		return new SearchConsoleImportService($clientService, $appConfig, $time, $store, $auth, $this->createMock(LoggerInterface::class));
 	}//end build()
