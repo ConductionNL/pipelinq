@@ -398,6 +398,7 @@ The system MUST provide a `CallbackOverdueJob` background job that checks for ov
 - AND for each overdue task, it MUST send a notification to the assignee (or group members) via NotificationService
 
 #### Scenario: Skip already-notified tasks
+@e2e exclude partly covered by tests/Unit/BackgroundJob/CallbackOverdueJobTest.php::testWasRecentlyNotifiedReturnsTrueForRecent and ::testWasRecentlyNotifiedReturnsFalseForOld (phpunit: a stamp under `callback_notified_{taskId}` an hour old counts as notified, one older than the 24-hour cooldown does not) and CallbackOverdueJobMarkTest::testMarkingStampsAndPrunesOldStamps (marking writes the stamp now). Not asserted: that a full run of the job sends no second notification for a task already stamped.
 
 - **WHEN** the job finds an overdue callback that was already notified in the current 24-hour window
 - **THEN** it MUST NOT send a duplicate notification
