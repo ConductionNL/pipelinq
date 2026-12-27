@@ -195,6 +195,7 @@ The system MUST provide stage-by-stage conversion rate metrics to identify pipel
 The system MUST provide weighted revenue forecasting based on pipeline stage probabilities.
 
 #### Scenario: Weighted pipeline value
+@e2e exclude covered in part by CommercialAnalyticsServiceTest::testWeightedForecastUsesQualificationScoreNotProbability (phpunit): the weighted forecast sums value times win chance over the open leads, with the win chance capped at 100 and a lead without a score counting 0 (the stage probability is only the fallback when the caller passes it). The weighting differs from this scenario: the win chance is the qualification score, not the stage probability (decision of 2026-10-06). Not asserted: that the widget shows the unweighted total beside the weighted one
 - GIVEN a pipeline where stages have probability values:
   - Prospect: 10%, Qualified: 25%, Proposal: 50%, Negotiation: 75%, Won: 100%
 - WHEN the forecast widget is displayed
@@ -203,6 +204,7 @@ The system MUST provide weighted revenue forecasting based on pipeline stage pro
 - AND the forecast MUST show both the unweighted total and the weighted (expected) total
 
 #### Scenario: Monthly revenue projection
+@e2e exclude no test asserts this yet: no test or class builds a per-month projection from `expectedCloseDate` with the number of closes, total value and weighted value, or shows closed-won revenue for past months
 - GIVEN leads with `expectedCloseDate` values distributed across future months
 - WHEN the forecast view is loaded
 - THEN the system MUST display projected revenue per month
@@ -210,12 +212,14 @@ The system MUST provide weighted revenue forecasting based on pipeline stage pro
 - AND past months MUST show actual closed-won revenue for comparison
 
 #### Scenario: Forecast accuracy tracking
+@e2e exclude covered in part by tests/vitest/forecastAccuracy.spec.js "sets each seller's closed-won against the first week's commit" and 'fills the accuracy table from the quarter before, by seller name' (vitest): accuracy is per seller for the quarter before, closed-won against the commit of the first snapshot, and 'leaves out a seller with only one snapshot or no first-week commit' covers the seller left out. Not asserted: a trend of accuracy over several periods
 - GIVEN previous months' forecasts and actual results
 - WHEN the analytics view is loaded
 - THEN the system SHOULD display forecast accuracy: (actual won / forecasted) * 100%
 - AND trends in accuracy SHOULD be visible over time
 
 #### Scenario: Pipeline stage probability configuration
+@e2e exclude covered in part by tests/vitest/pipelineFormDialogFields.spec.js 'saves the name, probability, limit and colour of a stage' (vitest): each stage takes an optional probability, an empty one is saved as none, and a value outside 0 to 100 gets the helper text 'Probability must be between 0 and 100'. Not asserted: the 50% default for a stage without a probability, which the forecast code does not apply either (a lead with no score and no stage probability counts 0)
 - GIVEN the pipeline settings sidebar
 - WHEN the admin configures a pipeline's stages
 - THEN each stage MUST have an optional probability field (0-100%)
