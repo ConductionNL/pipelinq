@@ -177,4 +177,53 @@ class TransportDispatcherTest extends TestCase {
 			$this->assertNotSame('unknown-transport-kind', $result->error, $kind);
 		}
 	}//end testTheAppBackedKindsAreRefusedWithoutTheirApp()
+
+	/**
+	 * An adapter that cannot be built is refused with its own reason, and the failure is logged.
+	 *
+	 * @return void
+	 */
+	public function testAnAdapterThatCannotBeBuiltIsRefusedAndLogged(): void {
+		$broken = new class () {
+
+			/**
+			 * @return string
+			 */
+			public function __toString(): string {
+				throw new RuntimeException('no such account');
+			}//end __toString()
+		};
+		$this->mailer->expects($this->never())->method('send');
+		$this->logger->expects($this->once())->method('error')
+			->with($this->stringContains('adapter construction failed'), ['kind' => 'mailAccount', 'exception' => 'no such account']);
+
+		$result = $this->dispatcher()->send($this->mail(), ['kind' => 'mailAccount', 'mailAccountRef' => $broken]);
+
+		$this->assertFalse($result->accepted);
+		$this->assertSame('adapter-construction-failed', $result->error);
+	}//end testAnAdapterThatCannotBeBuiltIsRefusedAndLogged()
+
+	/**
+	 * A container that answers the unsubscribe helper with something else leaves the instance mail without it.
+	 *
+	 * @return void
+	 */
+	public function testAForeignUnsubscribeHelperIsIgnored(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn(new \stdClass());
+		$message = $this->createMock(IMessage::class);
+		$message->method('setPlainBody')->willReturnSelf();
+		$this->mailer->method('createMessage')->willReturn($message);
+		$this->mailer->method('send')->willReturn([]);
+		$dispatcher = new TransportDispatcher(
+			$container,
+			$this->mailer,
+			$this->createMock(ConnectorSourceRegister::class),
+			$this->logger
+		);
+
+		$result = $dispatcher->send($this->mail(), ['kind' => 'instance']);
+
+		$this->assertTrue($result->accepted);
+	}//end testAForeignUnsubscribeHelperIsIgnored()
 }//end class
