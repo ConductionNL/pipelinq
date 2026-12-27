@@ -64,8 +64,8 @@ class NotificationServiceGoldenTest extends TestCase {
 			'stage change' => static fn (NotificationService $s, string $author) => $s->notifyStageChange('Big deal', 'Proposal', 'bob', 'obj-8', $author),
 			'status change' => static fn (NotificationService $s, string $author) => $s->notifyStatusChange('Help', 'Closed', 'bob', 'obj-9', $author),
 			'note added' => static fn (NotificationService $s, string $author) => $s->notifyNoteAdded('client', 'ACME', 'bob', 'obj-10', $author),
-			'deal won' => static fn (NotificationService $s, string $author) => $s->notifyDealWon('Big deal', '1200', 'bob', 'obj-11', $author),
-			'deal lost' => static fn (NotificationService $s, string $author) => $s->notifyDealLost('Big deal', 'bob', 'obj-12', $author),
+			'deal won' => static fn (NotificationService $s, string $author) => $s->sendNotification('bob', 'lead_won', ['title' => 'Big deal', 'value' => '1200', 'author' => $author], 'lead', 'obj-11'),
+			'deal lost' => static fn (NotificationService $s, string $author) => $s->sendNotification('bob', 'lead_lost', ['title' => 'Big deal', 'author' => $author], 'lead', 'obj-12'),
 			'custom subject' => static fn (NotificationService $s, string $author) => $s->sendNotification('bob', 'custom_thing', ['x' => $author]),
 			'custom mapped subject' => static fn (NotificationService $s, string $author) => $s->sendNotification('bob', 'lead_won', ['x' => $author], 'lead', 'obj-13'),
 		];

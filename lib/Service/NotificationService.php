@@ -358,67 +358,6 @@ class NotificationService implements NotificationServiceInterface {
 	}//end notifyNoteAdded()
 
 	/**
-	 * Notify a user about a deal being won.
-	 *
-	 * @param string $title The lead title.
-	 * @param string $value The deal value.
-	 * @param string $assigneeUserId The assignee user ID.
-	 * @param string $objectId The object ID.
-	 * @param string $author The author user ID.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/notifications-activity/spec.md
-	 */
-	public function notifyDealWon(
-		string $title,
-		string $value,
-		string $assigneeUserId,
-		string $objectId,
-		string $author,
-	): void {
-		$notice = new UserNotice(
-			subject: 'lead_won',
-			parameters: [
-				'title' => $title,
-				'value' => $value,
-				'author' => $author,
-			]
-		);
-		$about = new NoticedObject(objectType: 'lead', objectId: $objectId);
-		$this->send(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
-	}//end notifyDealWon()
-
-	/**
-	 * Notify a user about a deal being lost.
-	 *
-	 * @param string $title The lead title.
-	 * @param string $assigneeUserId The assignee user ID.
-	 * @param string $objectId The object ID.
-	 * @param string $author The author user ID.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-activity-notify/tasks.md#task-2
-	 */
-	public function notifyDealLost(
-		string $title,
-		string $assigneeUserId,
-		string $objectId,
-		string $author,
-	): void {
-		$notice = new UserNotice(
-			subject: 'lead_lost',
-			parameters: [
-				'title' => $title,
-				'author' => $author,
-			]
-		);
-		$about = new NoticedObject(objectType: 'lead', objectId: $objectId);
-		$this->send(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
-	}//end notifyDealLost()
-
-	/**
 	 * Send a generic notification to a user.
 	 *
 	 * Wrapper around the internal send() method for custom notification
