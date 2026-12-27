@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ClientRiskServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\LockedRecord;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\IAppConfig;
@@ -51,6 +52,9 @@ use Throwable;
  * the client's, not the viewer's, and the daily job has no user.
  *
  * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.2
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It reads and stamps records through OpenRegister
+ * and now asks the register resolver too; each collaborator is a single seam.
  */
 class ClientRiskService implements ClientRiskServiceInterface {
 	use \OCA\Pipelinq\Service\Support\ClientRiskReasons;
@@ -133,11 +137,13 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 * @param IAppConfig             $appConfig     App config: schemas and weights.
 	 * @param ObjectServiceInterface $objectService OpenRegister.
 	 * @param LoggerInterface        $logger        PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -190,7 +196,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
 	 */
 	public function recompute(string $clientId, ?DateTimeImmutable $now = null): bool {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($clientId === '' || $register === '' || $schema === '') {
 			return false;
@@ -224,7 +230,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 */
 	public function recomputeAll(?DateTimeImmutable $now = null): array {
 		$tally    = ['written' => 0, 'unchanged' => 0];
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($register === '' || $schema === '') {
 			return $tally;
@@ -404,7 +410,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function rows(string $schemaKey, array $filters, string $default = '', int $offset = 0): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, $default);
 		if ($register === '' || $schema === '') {
 			return [];

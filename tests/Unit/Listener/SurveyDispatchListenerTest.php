@@ -475,7 +475,7 @@ class SurveyDispatchListenerTest extends TestCase {
 		$this->deferral = new RecordingDeferralService();
 
 		return new SurveyDispatchListener(
-			dispatchService: new SurveyDispatchService($appConfig, $objectService, $random, $logger),
+			dispatchService: new SurveyDispatchService($appConfig, $objectService, $random, $logger, new RegisterResolverService($appConfig)),
 			schemaMapService: $schemaMap,
 			objectService: $objectService,
 			appConfig: $appConfig,

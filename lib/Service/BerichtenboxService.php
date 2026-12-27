@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage;
 use OCA\Pipelinq\Service\Berichtenbox\MessageOptions;
 use OCA\Pipelinq\Util\OptionalPayloadToArray;
@@ -130,6 +131,18 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		private readonly ObjectServiceInterface $objectService,
 	) {
 	}//end __construct()
+
+	/**
+	 * The service that finds the configured register, built over the injected app config.
+	 *
+	 * Built here rather than injected: the constructor already wires every bridge
+	 * collaborator, and one more parameter pushes it over the maintainability bound.
+	 *
+	 * @return RegisterResolverServiceInterface The register resolver.
+	 */
+	private function registerResolver(): RegisterResolverServiceInterface {
+		return new RegisterResolverService(appConfig: $this->appConfig);
+	}//end registerResolver()
 
 	/**
 	 * Queue an outbound message for a zaak status transition.
@@ -782,7 +795,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @return array
 	 */
 	private function saveReply(array $payload): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver()->resolve();
 		$schema = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
 			'berichtenboxReply_schema',
@@ -808,7 +821,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @return array{0: string, 1: string}
 	 */
 	private function messageConfig(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver()->resolve();
 		$schema = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
 			'berichtenboxMessage_schema',

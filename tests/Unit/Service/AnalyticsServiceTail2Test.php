@@ -27,6 +27,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\AnalyticsService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -45,6 +46,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Util\PayloadToArray
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class AnalyticsServiceTail2Test extends TestCase {
 	/**
@@ -82,6 +84,7 @@ class AnalyticsServiceTail2Test extends TestCase {
 			logger: $this->logger,
 			ticketService: $ticketService,
 			objectService: $this->objectService(bySchema: $bySchema, throw: $throw),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}
 

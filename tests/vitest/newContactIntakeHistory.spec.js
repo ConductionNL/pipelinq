@@ -129,6 +129,38 @@ describe('earlier contacts from an unknown number', () => {
 		expect(items[1].text()).toContain('possible match')
 	})
 
+	it('lists both earlier contact moments of a caller who never left a name, with date and subject', async () => {
+		const moments = [
+			{
+				id: 'cm-2',
+				title: 'Vraag over parkeervergunning',
+				ticketType: 'contactmoment',
+				occurredAt: '2026-11-20T10:30:00Z',
+				_phoneMatch: 'exact',
+			},
+			{
+				id: 'cm-1',
+				title: 'Melding losse stoeptegel',
+				ticketType: 'contactmoment',
+				occurredAt: '2026-11-04T14:00:00Z',
+				_phoneMatch: 'exact',
+			},
+		]
+		get.mockResolvedValue({ data: { results: moments } })
+
+		const w = await mountModal()
+
+		const items = w.findAll('[data-testid="cti-intake-history-item"]')
+		expect(items).toHaveLength(2)
+		moments.forEach((moment, index) => {
+			expect(items[index].find('a').text()).toBe(moment.title)
+			expect(items[index].text()).toContain(
+				new Date(moment.occurredAt).toLocaleDateString(),
+			)
+			expect(items[index].text()).toContain('Contact moment')
+		})
+	})
+
 	it('says there are no earlier contacts for a first-time caller', async () => {
 		get.mockResolvedValue({ data: { results: [] } })
 
