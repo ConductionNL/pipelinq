@@ -628,7 +628,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		$counts = [];
 		foreach ($requests as $request) {
 			$timestamp = $this->extractTimestamp(row: $request, fields: ['occurredAt', 'createdAt']);
-			if (self::isBetween(timestamp: $timestamp, start: $startTs, end: $nowTs) === false) {
+			if (self::isBetween(timestamp: $timestamp, window: [$startTs, $nowTs]) === false) {
 				continue;
 			}
 
@@ -648,14 +648,13 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	/**
 	 * Whether a timestamp is known and falls within a window, both ends included.
 	 *
-	 * @param int|null $timestamp The moment, or null when unknown.
-	 * @param int      $start     The window's start.
-	 * @param int      $end       The window's end.
+	 * @param int|null           $timestamp The moment, or null when unknown.
+	 * @param array{0: int, 1: int} $window    The window's start and end timestamps.
 	 *
 	 * @return bool True when it falls within the window.
 	 */
-	private static function isBetween(?int $timestamp, int $start, int $end): bool {
-		return $timestamp !== null && $timestamp >= $start && $timestamp <= $end;
+	private static function isBetween(?int $timestamp, array $window): bool {
+		return $timestamp !== null && $timestamp >= $window[0] && $timestamp <= $window[1];
 	}//end isBetween()
 
 	/**
