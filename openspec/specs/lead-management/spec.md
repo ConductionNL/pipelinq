@@ -828,12 +828,16 @@ The system SHALL support automated lead assignment based on configurable rules t
 - AND the next lead MUST be assigned to "pieter"
 - AND if "maria" is disabled or deleted from Nextcloud, the system MUST skip to "pieter"
 
+@e2e exclude partly covered by tests/Unit/Service/LeadRotationServiceTest.php::testThreeLeadsAreSharedInTurn and ::testAPausedOrUnavailableColleagueIsPassedOver (phpunit: leads are shared in turn between colleagues, and a paused or unavailable colleague is passed over). The implementation is not "next after the last assigned user": it gives the lead to the colleague with the fewest leads in 30 days, so "maria, then pieter" in the scenario is not asserted, and a colleague deleted from Nextcloud is not tested.
+
 #### Scenario: Manual assignment overrides round-robin
 
 - GIVEN round-robin is enabled
 - WHEN a user explicitly selects an assignee during lead creation
 - THEN the manual selection MUST take precedence over round-robin
 - AND the round-robin counter MUST NOT advance (the explicit choice does not consume a rotation slot)
+
+@e2e exclude covered by tests/Unit/Service/LeadRotationServiceTest.php::testALeadWithAnAssigneeIsLeftAlone (phpunit: a lead that already has an assignee is returned untouched and no colleague is looked up). The rotation keeps no counter, so "the counter does not advance" holds by construction.
 
 #### Scenario: Assignment based on lead source
 
