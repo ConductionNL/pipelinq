@@ -8934,6 +8934,7 @@ OC.L10N.register(
         "Aggregate tax (sum of taxBreakdown[*].tax)": "Totale btw (som van taxBreakdown[*].tax)",
         "Aggregate tax amount, sum of taxBreakdown[*].tax (server-computed)": "Totaal btw-bedrag, de som van taxBreakdown[*].tax (door de server berekend)",
         "Aggregate tax being refunded (server-computed from refund lines)": "Totale btw die wordt terugbetaald (door de server berekend uit de retourregels)",
+        "Read-only. No longer written: a blast's counts per status come from the declared aggregations (queuedCount, sentCount, and so on). Kept for one release so API readers can move over, then removed.": "Alleen lezen. Wordt niet meer geschreven: de aantallen per status van een blast komen uit de gedeclareerde aggregaties (queuedCount, sentCount, enzovoort). Nog één release bewaard zodat API-lezers kunnen overstappen, daarna verwijderd.",
         "Aggregated counters: {queued, sent, delivered, bounced, opened, clicked, unsubscribed, complained}.": "Samengevoegde tellers: {queued, sent, delivered, bounced, opened, clicked, unsubscribed, complained}.",
         "Alert Threshold Pct": "Drempelpercentage voor waarschuwing",
         "Alerted At Period Start": "Gewaarschuwd bij start van de periode",
