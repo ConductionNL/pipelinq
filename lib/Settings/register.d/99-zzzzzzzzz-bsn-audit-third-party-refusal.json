@@ -1,0 +1,47 @@
+{
+    "$comment": "bsnAuditRecord: a contact export refused because the person's opt-out shields them from third parties (REQ-BSN-006-03) is audited, so action takes third-party-transfer-refused and outcome takes refused-third-party. bsnAuditRecord 1.1.0 -> 1.2.0.",
+    "components": {
+        "schemas": {
+            "bsnAuditRecord": {
+                "slug": "bsnAuditRecord",
+                "version": "1.2.0",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": [
+                            "brp-lookup-executed",
+                            "brp-lookup-failed",
+                            "brp-lookup-refused",
+                            "brp-cache-invalidated",
+                            "brp-address-revealed",
+                            "brp-retention-executed",
+                            "brp-rtbf-pseudonymised",
+                            "third-party-transfer-refused"
+                        ],
+                        "title": "Action",
+                        "description": "Type actie",
+                        "facetable": true
+                    },
+                    "outcome": {
+                        "type": "string",
+                        "enum": [
+                            "succeeded",
+                            "not-found",
+                            "error",
+                            "refused-unauthorised",
+                            "refused-missing-purpose",
+                            "refused-invalid-bsn",
+                            "refused-third-party",
+                            "cache-invalidated",
+                            "address-revealed",
+                            "pseudonymised"
+                        ],
+                        "title": "Outcome",
+                        "description": "Uitkomst van de bevraging",
+                        "facetable": true
+                    }
+                }
+            }
+        }
+    }
+}
