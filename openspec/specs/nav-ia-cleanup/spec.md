@@ -13,7 +13,7 @@ top-level entry and not in the in-app gear foldout, which is still the app's own
 shell.
 
 Six surfaces move: Messaging (WhatsApp/SMS providers, send budgets, templates), CTI
-telephony, Payment providers (PSP), POS tender types, POS staff, POS roles. Their
+telephony, Payment providers (PSP), Payment methods at the till, POS staff, POS roles. Their
 in-app pages and nav entries are removed; the Vue views render as sections on the
 admin page instead.
 
@@ -28,7 +28,7 @@ admin page instead.
 
 - **WHEN** an administrator opens `/settings/admin/pipelinq`
 - **THEN** it renders sections for messaging providers, send budgets, templates, CTI
-  integration, the CTI webhook event log, payment providers, POS tender types, POS
+  integration, the CTI webhook event log, payment providers, payment methods at the till, POS
   staff and POS roles
 
 #### Scenario: A moved list works without a router
@@ -41,15 +41,15 @@ admin page instead.
 ### Requirement: The two payment surfaces name themselves
 
 A payment **provider** (the PSP that processes the money) and a POS **tender type**
-(how a customer pays at the till, and the GL account it posts to) are different
-things. They SHALL be named so, and each SHALL describe itself relative to the
+(how a customer pays at the till, and the GL account it posts to; its section is
+"Payment methods at the till") are different things. They SHALL be named so, and each SHALL describe itself relative to the
 other.
 
 #### Scenario: Neither reads as "payment methods" twice
 
 - **WHEN** an administrator opens the admin page
-- **THEN** one section is "Payment providers (PSP)" and another is "POS tender
-  types", each describing what it is and how it differs from the other
+- **THEN** one section is "Payment providers (PSP)" and another is "Payment
+  methods at the till", each describing what it is and how it differs from the other
 - **AND** neither is labelled "Betalingsmethoden" or "POS betaalmethoden"
 
 ### Requirement: Navigation carries no empty groups or duplicate surfaces

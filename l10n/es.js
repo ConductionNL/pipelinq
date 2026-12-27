@@ -2615,7 +2615,8 @@ OC.L10N.register(
         "Note": "Nota",
         "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "La fecha en que esta organización se convirtió en cliente. Un portal de clientes lo muestra como \"klant sinds 2024\".",
         "Client since": "Cliente desde",
-        "New customer ticket": "Nuevo ticket de cliente"
+        "New customer ticket": "Nuevo ticket de cliente",
+        "VOG screening: Wet justitiële gegevens art. 9": "Verificación VOG: Wet justitiële gegevens art. 9"
     },
     "nplurals=2; plural=(n != 1);"
 )
