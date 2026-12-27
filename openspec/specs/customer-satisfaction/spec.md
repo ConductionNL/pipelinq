@@ -57,6 +57,7 @@ The system MUST create a `satisfactionSurveyInvitation` with a unique token when
 - AND the invitation status MUST become `sent` with `sentAt` populated
 
 #### Scenario: Delivery failure does not break the interaction
+@e2e exclude covered by SurveyInvitationDispatchJobTest::testAFailedHandOffIsMarkedFailed and SurveyDispatchListenerEdgesTest::testAFailingDeferralIsLoggedAndSwallowed (phpunit): the invitation is written after the interaction's own save, a hand-off that refuses or throws is stored as `failed` and logged, and a failing deferral is logged and never reaches the save; writing another status for a throwing hand-off, or letting the deferral error escape, fails them.
 
 - GIVEN a matching rule whose channel hand-off throws
 - WHEN the interaction completes
