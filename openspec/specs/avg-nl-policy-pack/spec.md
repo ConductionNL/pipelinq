@@ -11,6 +11,7 @@ pipelinq SHALL ship a Dutch-jurisdiction `dsarPolicyPack` object conforming to O
 The pack MUST be authored as an OpenRegister object on OR's `dsar-policy-packs` register and imported through `ObjectService` (RBAC + multitenancy), NOT as a pipelinq `PolicyService`, Entity/Mapper, or hard-coded constant (ADR-031, ADR-001). It MUST supply, as data: deadline durations, escalation-tier thresholds, the denial-grounds enum with Dutch labels + statutory citations, retention windows, intake channels, the DPO/FG role mapping, letter-template references, and the two integration-seam provider selectors.
 
 #### Scenario: The NL pack is stored as declarative config data
+@e2e exclude covered in part by AvgNlPolicyPackTest::testThePackIsRegisterData (phpunit): the pack is one object of the dsar-policy-packs register with schema dsarPolicyPack and slug pack-nl-pipelinq; changing the register, schema or slug fails it. Not covered: OpenRegister's object API serving it after an import, which needs a running OpenRegister.
 - **WHEN** the NL policy pack is imported on a gated install
 - **THEN** it MUST be a plain OpenRegister object on the `dsar-policy-packs` register served by OR's object APIs
 - **AND** no pipelinq PHP policy service, Entity/Mapper, or hard-coded threshold constant MUST hold its values
@@ -49,11 +50,13 @@ The NL pack SHALL define Boekhoudplicht/RvIG/standard retention windows, the NL 
 The `retentionWindows` collection MUST include a fiscal `boekhoudplicht` window and an `rvig` window as named window→duration entries; `intakeChannels` MUST include `handmatig`, `email`, `balie`, `post`, and `webformulier`; `roleMapping` MUST map DPO/FG/handler roles; `letterTemplates` MUST hold template references (not inline letter bodies); and `identityVerifyProvider`/`regulatorEscalateProvider` MUST name pipelinq's registered provider ids. Every id, token, role, and template reference MUST be a safe placeholder (nil UUID, `<role-id>`, `<template-id>`, `YOUR_TOKEN_HERE`) — no realistic-looking secret.
 
 #### Scenario: Retention windows and intake channels resolve from the pack
+@e2e exclude covered in part by AvgNlPolicyPackTest::testRetentionWindowsAndIntakeChannels (phpunit): the pack holds the boekhoudplicht (84 months), rvig (60) and standard windows and the five intake channels; changing a duration or dropping a channel fails it. Not covered: OpenRegister's case engine reading them, which needs a running OpenRegister.
 - **WHEN** a case selects a named retention window (e.g. `boekhoudplicht`) or an intake channel
 - **THEN** the window's duration and the channel set MUST be read from the NL pack
 - **AND** changing them in the pack MUST change resolution without a pipelinq code change
 
 #### Scenario: Seam selectors name pipelinq's registered providers with safe placeholders
+@e2e exclude covered by AvgNlPolicyPackTest::testSeamSelectorsAndPlaceholders (phpunit): identityVerifyProvider and regulatorEscalateProvider equal the provider classes' PROVIDER_ID constants, and every role and template reference is a <role-id> or <template-id> placeholder; a renamed provider id or a realistic-looking reference fails it.
 - **WHEN** the NL pack is inspected
 - **THEN** `identityVerifyProvider` MUST name pipelinq's identity provider id and `regulatorEscalateProvider` MUST name pipelinq's regulator provider id
 - **AND** every id, token, role, and template reference in the pack MUST be a safe placeholder, never a realistic secret
