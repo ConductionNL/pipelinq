@@ -44,6 +44,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -54,6 +55,7 @@ use Throwable;
  * @spec openspec/specs/customer-satisfaction/spec.md#requirement-detractor-closed-loop-follow-up
  */
 class DetractorFollowUpService {
+	use ResolvesRegister;
 	/**
 	 * The app-config key holding the rating threshold at or below which a
 	 * 1 to 5 answer counts as a detractor.
@@ -267,7 +269,7 @@ class DetractorFollowUpService {
 	 * @return string The task's uuid, or '' when it could not be written.
 	 */
 	private function writeTask(array $task): string {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'task_schema', '');
 		if ($register === '' || $schema === '') {
 			$this->logger->warning('DetractorFollowUpService: the task surface is not configured');
@@ -300,7 +302,7 @@ class DetractorFollowUpService {
 	 * @return void
 	 */
 	private function writeResponse(array $response): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyResponse_schema', '');
 		if ($register === '' || $schema === '') {
 			return;
