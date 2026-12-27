@@ -329,6 +329,20 @@ class TicketService implements TicketServiceInterface {
 			}
 		}
 
+		$this->assertDirection(payload: $payload);
+		$this->assertCaseSet(payload: $payload);
+	}//end assertFacetFields()
+
+	/**
+	 * Refuse a direction the schema does not offer; an absent or empty one passes.
+	 *
+	 * @param array<string, mixed> $payload The ticket fields.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the direction is not one of DIRECTIONS.
+	 */
+	private function assertDirection(array $payload): void {
 		$direction = ($payload['direction'] ?? null);
 		if (is_string($direction) === true && $direction !== ''
 			&& in_array($direction, self::DIRECTIONS, true) === false
@@ -337,9 +351,7 @@ class TicketService implements TicketServiceInterface {
 				'direction must be one of ' . implode(', ', self::DIRECTIONS) . "; got {$direction}."
 			);
 		}
-
-		$this->assertCaseSet(payload: $payload);
-	}//end assertFacetFields()
+	}//end assertDirection()
 
 	// The attribute sits ABOVE the docblock, which is the other way round
 	// from everywhere else in this app. A multi-line PHP attribute breaks the
