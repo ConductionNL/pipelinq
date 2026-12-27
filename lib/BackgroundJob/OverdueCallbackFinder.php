@@ -70,6 +70,8 @@ class OverdueCallbackFinder {
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @throws \Throwable When OpenRegister cannot be read.
+	 *
+	 * @spec openspec/specs/callback-management/spec.md#requirement-callback-overdue-check-job
 	 */
 	public function overdue(string $register, string $schema): array {
 		$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
@@ -82,8 +84,12 @@ class OverdueCallbackFinder {
 			]
 		);
 
+		if (is_array($rows) === false) {
+			return [];
+		}
+
 		$found = [];
-		foreach ((is_array($rows) === true ? $rows : []) as $row) {
+		foreach ($rows as $row) {
 			$task = $this->withRecipients(row: $row);
 			if ($task !== null) {
 				$found[] = $task;
