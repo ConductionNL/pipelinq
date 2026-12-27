@@ -52,6 +52,8 @@ The system MUST expose gauge metrics for all core CRM entities: clients, contact
 - **THEN** `pipelinq_clients_total 250` and `pipelinq_contacts_total 430` MUST be present
 - **AND** both metrics MUST have `# TYPE pipelinq_clients_total gauge` and `# TYPE pipelinq_contacts_total gauge` annotations
 
+@e2e exclude covered by ObservabilityManifestTest::testClientsAndContactsAreCountedAsGauges (phpunit: clients_total and contacts_total are declared as ungrouped gauges over the client and contact schemas; the engine's own exposition output and the counts are tested in OpenRegister)
+
 #### Scenario: Lead counts by status and pipeline
 - **GIVEN** the system contains 40 leads in status "new" in pipeline "sales" and 15 leads in status "won" in pipeline "sales"
 - **WHEN** the metrics endpoint is scraped
@@ -59,12 +61,16 @@ The system MUST expose gauge metrics for all core CRM entities: clients, contact
   - `pipelinq_leads_total{status="new",pipeline="sales"} 40`
   - `pipelinq_leads_total{status="won",pipeline="sales"} 15`
 
+@e2e exclude covered by ObservabilityManifestTest::testLeadsAreCountedByStatusAndPipeline (phpunit: leads_total is a gauge counting the lead schema grouped by status and pipeline; the engine turns that into the labelled lines)
+
 #### Scenario: Service request counts by status
 - **GIVEN** the system contains 80 requests in status "open" and 120 in status "closed"
 - **WHEN** the metrics endpoint is scraped
 - **THEN** the response MUST include:
   - `pipelinq_service_requests_total{status="open"} 80`
   - `pipelinq_service_requests_total{status="closed"} 120`
+
+@e2e exclude covered by ObservabilityManifestTest::testServiceRequestsAreCountedByStatus (phpunit: service_requests_total counts tickets of type request grouped by status)
 
 #### Scenario: Entity counts update after CRUD operations
 - **GIVEN** `pipelinq_clients_total` is 250
@@ -81,11 +87,15 @@ The system MUST expose gauge metrics for aggregate pipeline value in EUR, broken
   - `pipelinq_leads_value_total{pipeline="enterprise"} 150000.5`
   - `pipelinq_leads_value_total{pipeline="smb"} 42300`
 
+@e2e exclude covered by ObservabilityManifestTest::testPipelineValueSumsEveryLeadPerPipeline (phpunit: leads_value_total sums the lead value grouped by pipeline; the number formatting is the engine's, tested in OpenRegister)
+
 #### Scenario: Pipeline value excludes lost leads
 - **GIVEN** pipeline "sales" has leads valued at EUR 100,000 in status "won" and EUR 30,000 in status "lost"
 - **WHEN** the metrics endpoint is scraped
 - **THEN** `pipelinq_leads_value_total{pipeline="sales"}` MUST include all leads regardless of status (the full pipeline is tracked)
 - **AND** status-specific filtering SHOULD be achievable by querying `pipelinq_leads_total` labels
+
+@e2e exclude covered by ObservabilityManifestTest::testPipelineValueSumsEveryLeadPerPipeline (phpunit: the value sum has no status filter, so lost leads are included, and leads_total keeps the status label)
 
 ### Requirement: Lead Conversion Rate Metrics
 The system MUST expose a gauge metric representing the lead conversion rate per pipeline, calculated as the ratio of won leads to total leads (excluding leads still in progress). This metric enables sales performance monitoring and forecasting.
@@ -136,10 +146,14 @@ The system MUST expose a JSON health check endpoint at `GET /index.php/apps/pipe
 - **THEN** HTTP 503 with `{"status": "error", "checks": {"database": "failed: Connection refused", "filesystem": "ok"}}`
 - **AND** `pipelinq_up` gauge MUST be set to 0 on the next metrics scrape
 
+@e2e exclude half covered by ObservabilityManifestTest::testOnlyTheFilesystemCheckIsDegradedSeverity (phpunit: the database check is declared with no lowered severity, so its failure keeps the engine's default); the HTTP 503 mapping is covered by HealthControllerTest::testAFailingCheckWithCors, and the pipelinq_up gauge is not declared in the manifest and is not asserted
+
 #### Scenario: Filesystem failure produces degraded status
 - **GIVEN** the temp directory is not writable but the database is healthy
 - **WHEN** `GET /api/health` is requested
 - **THEN** HTTP 200 with `{"status": "degraded", "checks": {"database": "ok", "filesystem": "failed: cannot write to temp directory"}}`
+
+@e2e exclude half covered by ObservabilityManifestTest::testOnlyTheFilesystemCheckIsDegradedSeverity (phpunit: the filesystem check is declared with degraded severity, so its failure degrades the health instead of failing it); the status text and the HTTP 200 are the engine's answer and are not asserted here
 
 #### Scenario: Health check is usable by container orchestrators
 - **GIVEN** a Kubernetes or Docker deployment with liveness probes configured
