@@ -122,6 +122,16 @@ describe('ticket handover history', () => {
 		)
 	})
 
+	it('words a change to a field without a label as "Updated by"', () => {
+		const { actionLabels, changeLabels } = full.content
+		const labelled = new Set(changeLabels.map((rule) => rule.field))
+		// Only these fields have their own sentence; every other field of an update
+		// falls through to the generic update line.
+		expect([...labelled].sort()).toEqual(['assignee', 'status'])
+		expect(labelled.has('description')).toBe(false)
+		expect(actionLabels.update).toBe('Updated by {actor}')
+	})
+
 	it('leaves read entries out', () => {
 		expect(full.content.excludeActions).toEqual(['read'])
 	})

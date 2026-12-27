@@ -53,6 +53,7 @@ When the app config `crm_read_group` names a group, pipelinq SHALL grant it `rea
 - **THEN** OpenRegister's permission check grants the read and refuses the update, create and delete
 
 #### Scenario: The read group reaches only the party and contact-moment schemas
+@e2e exclude covered by RegisterAccessSyncTest::testTheReadGroupReachesOnlyThePartyAndContactMomentSchemas (phpunit): after a sync the read group is on read and export of client, ticket and contact and on no write verb, and the three registers, the lead, segment and portal-account schemas do not name it; adding lead to READ_SCHEMAS fails it. partyIndicatorValue is asserted by name in READ_SCHEMAS only, the test's shipped set has no such schema.
 - **GIVEN** the same setting
 - **WHEN** the registers are synced
 - **THEN** client, contact, ticket and partyIndicatorValue grant the group read and export, and no register and no other schema names it

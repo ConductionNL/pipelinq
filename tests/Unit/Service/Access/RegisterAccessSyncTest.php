@@ -280,6 +280,43 @@ class RegisterAccessSyncTest extends TestCase {
 	}//end testAReadGroupMemberReadsAClientAndCannotUpdateIt()
 
 	/**
+	 * The read group is named on the party and contact-moment schemas for read and
+	 * export only, and on no register and no other schema.
+	 *
+	 * @return void
+	 */
+	public function testTheReadGroupReachesOnlyThePartyAndContactMomentSchemas(): void {
+		[$registers, $schemas] = $this->shipped();
+		$this->config = ['crm_read_group' => 'dossiq-medewerkers'];
+
+		$this->assertSame(
+			expected: ['client', 'contact', 'ticket', 'partyIndicatorValue'],
+			actual: RegisterAccessSync::READ_SCHEMAS
+		);
+		$this->sync($registers, $schemas)->sync();
+
+		foreach ([1 => 'client', 2 => 'ticket', 5 => 'contact'] as $id => $slug) {
+			$grants = $schemas[$id]->getAuthorization();
+			foreach (['read', 'export'] as $verb) {
+				$this->assertContains(needle: 'dossiq-medewerkers', haystack: $grants[$verb], message: $slug.' '.$verb);
+			}
+
+			foreach (['create', 'update', 'delete'] as $verb) {
+				$this->assertNotContains(needle: 'dossiq-medewerkers', haystack: $grants[$verb], message: $slug.' '.$verb);
+			}
+		}
+
+		$others = [$registers['pipelinq'], $registers['pipelinq-portal'], $registers['sla'], $schemas[3], $schemas[4], $schemas[6]];
+		foreach ($others as $entity) {
+			$this->assertStringNotContainsString(
+				needle: 'dossiq-medewerkers',
+				haystack: json_encode(value: $entity->getAuthorization()),
+				message: $entity->name.' must not name the read group'
+			);
+		}
+	}//end testTheReadGroupReachesOnlyThePartyAndContactMomentSchemas()
+
+	/**
 	 * A read group changed straight in app config is taken out on the next sync, and the new one granted.
 	 *
 	 * @return void
