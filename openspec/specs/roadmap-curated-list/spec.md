@@ -12,6 +12,7 @@ categories, each with its status and its title and summary in the reader's langu
 names one. Only when that file is absent SHALL the page fall back to the `status: done` specs.
 
 #### Scenario: Board PqRoadmap
+@e2e exclude covered by RoadmapFeatureCatalogTest::testCuratedListIsTheBoards and testCuratedListFilterCountsAndGrouping (phpunit): the curated file gives 36 features in the five categories in board order, each category in one block, and the status counts read 19 available, 3 beta and 14 planned; changing a count in the test fails it. The Dutch rendering of the filter labels is the page's own and not asserted here.
 
 - **WHEN** a Dutch reader opens Functies en roadmap
 - **THEN** the page shows 36 features in Basis-CRM, Klantcontact en overheid, Analyse en inzicht, Automatisering en

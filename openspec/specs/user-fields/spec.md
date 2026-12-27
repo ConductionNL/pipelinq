@@ -13,6 +13,7 @@ answers to SHALL stay visible as it is.
 
 #### Scenario: A task assigned to a user
 
+@e2e exclude covered by userDisplayName.spec.js (vitest): the formatter turns uid cluade into "claude" once the name is known and keeps the uid when the lookup fails, and the manifest wires the task's assigneeUserId and createdBy columns to that formatter; unwiring a field fails it.
 - GIVEN a task whose assignee is the user `cluade` with display name "claude"
 - WHEN the user opens the task list or the task page
 - THEN the assignee SHALL read "claude"
