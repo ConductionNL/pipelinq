@@ -121,6 +121,7 @@ class RenderedMailGoldenTest extends TestCase {
 			logger: $logger,
 			addressRenderer: new PhysicalAddressRenderer(),
 			recipientNames: new RecipientNameReader(container: $container, appConfig: $appConfig, logger: new NullLogger(), registerResolver: new RegisterResolverService(appConfig: $appConfig)),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 
