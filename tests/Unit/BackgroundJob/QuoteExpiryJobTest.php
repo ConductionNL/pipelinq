@@ -58,7 +58,7 @@ class QuoteExpiryJobTest extends TestCase {
 		$expiry->expects($this->once())->method('run');
 
 		$method = new ReflectionMethod(QuoteExpiryJob::class, 'run');
-		$method->invoke($this->buildJob($expiry), ['ignored' => true]);
+		$method->invoke($this->buildJob(expiry: $expiry), ['ignored' => true]);
 	}//end testRunExecutesTheExpiryCheckOnce()
 
 	/**
@@ -67,7 +67,7 @@ class QuoteExpiryJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testJobRunsEveryTwoMinutes(): void {
-		$job = $this->buildJob($this->createMock(originalClassName: QuoteExpiry::class));
+		$job = $this->buildJob(expiry: $this->createMock(originalClassName: QuoteExpiry::class));
 
 		$this->assertSame(expected: 120, actual: $job->getInterval());
 	}//end testJobRunsEveryTwoMinutes()
@@ -82,7 +82,7 @@ class QuoteExpiryJobTest extends TestCase {
 		$expiry->method('run')->willThrowException(new \RuntimeException('boom'));
 
 		$method = new ReflectionMethod(QuoteExpiryJob::class, 'run');
-		$this->expectException(\RuntimeException::class);
-		$method->invoke($this->buildJob($expiry), null);
+		$this->expectException(exception: \RuntimeException::class);
+		$method->invoke($this->buildJob(expiry: $expiry), null);
 	}//end testAFailingExpiryCheckPropagates()
 }//end class
