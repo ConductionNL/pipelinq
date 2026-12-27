@@ -705,6 +705,7 @@ The system MUST support looking up Dutch organizations via the KVK (Kamer van Ko
 - AND the user MUST be able to select a result to auto-populate the client fields
 
 #### Scenario: Validate KVK number format
+@e2e exclude covered by ClientIdentifierFormatTest::testAShortOrNonNumericKvkNumberIsRefused (phpunit): '1234', 'ABCDEFGH' and nine digits are each refused with "A KvK number has 8 digits." and eight digits pass (mutation-checked on the eight-digit pattern)
 
 - GIVEN a user entering a KVK number on a client
 - WHEN they enter "1234" (fewer than 8 digits) or "ABCDEFGH" (non-numeric)
