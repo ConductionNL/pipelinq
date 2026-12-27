@@ -44,17 +44,17 @@ schema and never bundles a vendor SDK.
 
 ## Compliance defaults
 
-- **Consent** — `ConsentService.canSend()` is the gate placed in front
+- **Consent**: `ConsentService.canSend()` is the gate placed in front
   of every outbound send. Records are append-only; a contact's most
   recent `messagingConsentRecord` per channel decides the state.
-- **STOP keywords** — `STOP`, `STOPALL` and `UITSCHRIJVEN` are
+- **STOP keywords**: `STOP`, `STOPALL` and `UITSCHRIJVEN` are
   detected case-insensitively on every inbound message; an
   `opted-out` record is appended automatically and (on WhatsApp) an
   acknowledgement is sent within the open session window.
-- **Opt-in reactivation** — `JA`, `YES` and `START` write a new
+- **Opt-in reactivation**: `JA`, `YES` and `START` write a new
   `opted-in` record without overwriting the older opt-out (audit
   history is preserved).
-- **GDPR erasure** — `ClientManagementIntegration.onContactDeleted()`
+- **GDPR erasure**: `ClientManagementIntegration.onContactDeleted()`
   cascades to `ConsentService.deleteForContact()`, removing every
   `messagingConsentRecord` for the contact.
 
@@ -63,9 +63,9 @@ schema and never bundles a vendor SDK.
 `messageSendBudget` rows cap per-tenant, per-provider spend. The
 options are:
 
-- `hardStop: true` — refuses every send past the cap with
+- `hardStop: true`: refuses every send past the cap with
   `budgetExceeded`. No provider API call is made.
-- `hardStop: false` — sends proceed, but the admin receives a single
+- `hardStop: false`: sends proceed, but the admin receives a single
   notification per period when crossing `alertThresholdPct`.
 
 `BudgetPeriodResetJob` rolls every budget whose `periodResetAt` has
@@ -100,7 +100,7 @@ WhatsApp messages. `WhatsAppAdapter.send()`:
 - Inside the session window: type and send. Outside it: pick an
   approved template from the picker.
 - A red "STOP-uitgeschreven" banner appears on contacts who have
-  opted out — the send button is disabled until an agent (or the
+  opted out. The send button is disabled until an agent (or the
   contact) records a new opt-in.
 - Inbound media downloads automatically within Meta's 5-minute
   expiry window; the file is virus-scanned and linked from the

@@ -79,11 +79,11 @@ A request that belongs to another handler resolves to `403` (IDOR-safe).
 
 ## Error codes
 
-- `401` — not authenticated.
-- `403` — access denied (foreign request, retention guard, DPO-only action, bad/expired download token).
-- `404` — request/object not found in this app's schema.
-- `422` — validation failure (ambiguous article, short motivation, missing AP reference, own-data redaction without grounds, extension not permitted).
-- `500` — unexpected error (no stack trace is returned to the client).
+- `401`: not authenticated.
+- `403`: access denied (foreign request, retention guard, DPO-only action, bad/expired download token).
+- `404`: request/object not found in this app's schema.
+- `422`: validation failure (ambiguous article, short motivation, missing AP reference, own-data redaction without grounds, extension not permitted).
+- `500`: unexpected error (no stack trace is returned to the client).
 
 ## Configuration (admin)
 
