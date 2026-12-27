@@ -83,7 +83,6 @@ class CallbackOverdueJobTest extends TestCase {
 	private function buildJob(): CallbackOverdueJob {
 		return new CallbackOverdueJob($this->timeFactory,
 			$this->appConfig,
-			$this->notificationService,
 			$this->logger,
 			new RegisterResolverService($this->appConfig),
 		);

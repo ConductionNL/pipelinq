@@ -68,11 +68,6 @@ parameters:
 			path: lib/BackgroundJob/BlastSendJob.php
 
 		-
-			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\CallbackOverdueJob\\:\\:\\$notificationService is never read, only written\\.$#"
-			count: 1
-			path: lib/BackgroundJob/CallbackOverdueJob.php
-
-		-
 			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\EmailSyncJob\\:\\:\\$emailSyncService is never read, only written\\.$#"
 			count: 1
 			path: lib/BackgroundJob/EmailSyncJob.php
