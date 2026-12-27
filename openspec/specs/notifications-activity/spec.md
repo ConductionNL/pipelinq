@@ -261,17 +261,20 @@ The system MUST provide an in-app activity timeline component for entity detail 
 The system MUST integrate with Nextcloud's email notification system for CRM events.
 
 #### Scenario: Email notification for assignments
+@e2e exclude covered in part by tests/Unit/Activity/Setting/PipelinqActivitySettingTest.php::testStreamIsOnByDefaultAndMailIsOffButChangeable (phpunit): the Pipelinq activity settings offer mail, off by default and changeable by the user. The mail itself is sent by Nextcloud's Activity app. Not asserted: the subject line, entity title, link and author in the mail
 - GIVEN a user has enabled email notifications for "Lead & request assignments" in Activity settings
 - WHEN a lead is assigned to them
 - THEN an email notification MUST be sent via Nextcloud's standard email mechanism
 - AND the email MUST include: subject line, entity title, link to the entity, author name
 
 #### Scenario: Email digest for CRM activities
+@e2e exclude covered in part by ProviderSubjectGoldenTest (phpunit, tests/Unit/Activity): the activity provider renders each CRM event's text through `ProviderSubjectHandler`, which is what a digest shows. Not asserted: the digest mail itself, which Nextcloud's Activity app builds
 - GIVEN a user has enabled the Nextcloud Activity email digest
 - THEN CRM activities MUST be included in the periodic email digest
 - AND each CRM event MUST be rendered with the appropriate text from `ProviderSubjectHandler`
 
 #### Scenario: Email notification opt-out
+@e2e exclude covered in part by tests/Unit/Activity/Setting/PipelinqActivitySettingTest.php::testStreamIsOnByDefaultAndMailIsOffButChangeable (phpunit): mail is a per-user setting that the user can switch. Not asserted: that no mail goes out when it is off, or that in-app notifications keep working independently
 - GIVEN a user has disabled email notifications for all Pipelinq categories
 - WHEN CRM events occur
 - THEN no email notifications MUST be sent for Pipelinq events
@@ -284,18 +287,21 @@ The system MUST integrate with Nextcloud's email notification system for CRM eve
 The system MUST support external notification channels for CRM events via n8n workflows.
 
 #### Scenario: Webhook on deal won
+@e2e exclude covered in part by ActivityServiceTest::testPublishDealWon (phpunit): winning a deal publishes a `lead_won` activity event with the lead title and value. Not asserted: an n8n workflow receiving it, or the client, assignee and timestamp in a webhook payload
 - GIVEN an n8n workflow is configured to listen for "lead_won" events
 - WHEN a deal is won
 - THEN the event MUST be available for n8n to process
 - AND the webhook payload MUST include: lead title, value, client, assignee, timestamp
 
 #### Scenario: Slack/Teams notification via n8n
+@e2e exclude no test asserts this yet: no test covers an n8n workflow triggered by the OpenRegister object update on a lead assignment, or the parameters it receives
 - GIVEN an n8n workflow is configured to send Slack messages on lead assignment
 - WHEN a lead is assigned
 - THEN the n8n workflow MUST be triggerable by the OpenRegister object update event
 - AND the workflow MUST have access to the notification parameters (title, assignee, author)
 
 #### Scenario: Custom notification rules
+@e2e exclude no test asserts this yet: no test covers an admin-built n8n rule for leads above EUR 100,000 or its delivery through a channel
 - GIVEN an admin wants to notify a specific user when any lead exceeds EUR 100,000
 - WHEN the admin creates an n8n workflow with this condition
 - THEN the workflow MUST fire on lead creation/update events
@@ -308,6 +314,7 @@ The system MUST support external notification channels for CRM events via n8n wo
 The system MUST track notification effectiveness metrics.
 
 #### Scenario: Notification read rate
+@e2e exclude no test asserts this yet: no test or code tracks how many notifications are read against dismissed
 - GIVEN notifications are sent for CRM events
 - THEN the system SHOULD track how many notifications are read vs dismissed
 - AND the data SHOULD be available for admin review
@@ -332,18 +339,21 @@ The system MUST track notification effectiveness metrics.
 The system MUST handle notification volume gracefully to prevent notification fatigue.
 
 #### Scenario: Rapid successive changes
+@e2e exclude no test asserts this yet: NotificationService has no batching or suppression, and NotificationServiceTest::testNotifyStageChangeNotifiesTheAssigneeWithTheNewStage (phpunit) shows each stage change notifies on its own
 - GIVEN a user changes a lead's stage 3 times in 60 seconds (Prospect -> Qualified -> Proposal)
 - WHEN notifications are dispatched
 - THEN only the most recent stage change notification SHOULD be sent to the assignee
 - AND intermediate notifications SHOULD be suppressed or batched
 
 #### Scenario: Bulk operation notifications
+@e2e exclude no test asserts this yet: NotificationService sends one notification per assignment (NotificationServiceTest::testNotifyAssignmentSendsForLead, phpunit) and has no "{count} leads assigned to you" summary
 - GIVEN an admin reassigns 20 leads to a new user in a bulk operation
 - WHEN notifications are dispatched
 - THEN the system SHOULD batch the notifications into a single summary: "{count} leads assigned to you"
 - AND the notification MUST link to a filtered lead list showing the newly assigned items
 
 #### Scenario: Rate limiting per user
+@e2e exclude no test asserts this yet: NotificationService has no hourly limit or batch mode, so the "You have {count} new Pipelinq updates" summary is not built
 - GIVEN a user would receive more than 50 Pipelinq notifications in a single hour
 - THEN the system SHOULD switch to batch mode for that user
 - AND a summary notification SHOULD be sent: "You have {count} new Pipelinq updates"
