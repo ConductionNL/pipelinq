@@ -10,6 +10,9 @@ Everything a customer keeps in pipelinq can leave the product in open formats, i
 The system SHALL be able to export the objects of every schema in the pipelinq register in at least one open, documented format (CSV, JSON Lines or Parquet), with all their properties, including relations as object identifiers. No schema SHALL be excluded from export.
 
 #### Scenario: An export job over a schema
+
+@e2e exclude covered by tests/Unit/Service/Export/ExportOwnerSessionTest.php::testARunReadsEachSchemaAsTheJobsOwner (the run reads each schema while the job's owner is the active user and the previous user comes back) and ::testARunWhoseOwnerIsGoneReadsNothingAndFails (a run without its owner reads nothing and is recorded as failed); the owner's read rights themselves are OpenRegister's (phpunit)
+
 - GIVEN an export job for schema `lead` with format JSON Lines
 - WHEN the job runs
 - THEN every lead the job's owner may read is written as one JSON object per line with all its properties
