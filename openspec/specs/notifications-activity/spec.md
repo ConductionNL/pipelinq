@@ -201,23 +201,27 @@ The system MUST send celebratory notifications when leads reach the "Won" stage.
 The system MUST send proactive notifications when items approach or breach service level thresholds.
 
 #### Scenario: Lead approaching stale threshold
+@e2e exclude no test asserts this yet: no job or text in the app warns the assignee that a lead is becoming stale; the stale flag is only drawn on the board and the list (see pipeline-insights)
 - GIVEN a lead has not been modified for 12 days (stale threshold is 14 days)
 - WHEN the system performs a periodic check (via cron background job or on dashboard load)
 - THEN the lead's assignee MUST receive a warning notification: "Lead {title} is becoming stale (12 days without activity)"
 - AND the notification MUST link to the lead detail view
 
 #### Scenario: Request SLA breach
+@e2e exclude no test asserts this yet: SlaDeadlineSweepGoldenTest::testTheSweepMatchesTheGolden (phpunit) checks the scheduled sweep that escalates SLA deadline crossings, but no test or text covers a warning five days before a 30-day threshold on `requestedAt`, nor the "approaches SLA deadline (5 days remaining)" wording
 - GIVEN a request with `requestedAt` 25 days ago and the 30-day SLA threshold
 - WHEN the system checks for upcoming SLA breaches (at 25 days, 5 days before breach)
 - THEN the request's assignee MUST receive a warning: "Request {title} approaches SLA deadline (5 days remaining)"
 
 #### Scenario: Overdue escalation
+@e2e exclude no test asserts this yet: no test covers an escalation to the assignee and a manager seven days after a lead became overdue, or a high-priority flag on it
 - GIVEN a lead is overdue (past expectedCloseDate) and has not been acted on for 7 additional days
 - WHEN the escalation check runs
 - THEN the lead's assignee AND their manager (if configured) SHOULD receive an escalation notification
 - AND the notification MUST be flagged as high priority
 
 #### Scenario: SLA notification deduplication
+@e2e exclude no test asserts this yet: no test covers a stale warning that is not repeated on the next check, or a last-warning timestamp on the object
 - GIVEN a stale warning was sent for a lead 2 days ago
 - WHEN the periodic check runs again
 - THEN the system MUST NOT send another warning for the same lead unless the threshold escalates (e.g., from "approaching" to "breached")
@@ -230,18 +234,21 @@ The system MUST send proactive notifications when items approach or breach servi
 The system MUST provide an in-app activity timeline component for entity detail views.
 
 #### Scenario: Activity timeline on lead detail
+@e2e exclude no test asserts this yet: the only timeline tested is the client's (tests/vitest/clientActivityCard.spec.js); no test covers an activity timeline on the lead detail sidebar
 - GIVEN a lead with multiple activities (created, assigned, stage changed, note added)
 - WHEN the user views the lead detail sidebar
 - THEN an activity timeline MUST be displayed showing all events in reverse chronological order
 - AND each event MUST show: timestamp, user avatar, action description
 
 #### Scenario: Activity timeline on client detail
+@e2e exclude covered in part by tests/vitest/clientActivityCard.spec.js 'reads the merged timeline, newest first, as feed rows with the author by name' (vitest): the client's activity card reads the merged timeline from `/api/timeline` for the client, newest first, as feed rows with the author by name. Not asserted: that the timeline can be filtered by entity type
 - GIVEN a client with linked leads and requests
 - WHEN the user views the client detail
 - THEN the activity timeline SHOULD aggregate activities from all linked entities
 - AND the timeline MUST be filterable by entity type
 
 #### Scenario: Recent Activities dashboard widget
+@e2e exclude covered in part by tests/vitest/recentActivitiesTimeAgo.spec.js 'humanises the time since a change by its largest unit under a week' and 'opens a lead on the leads route and anything else on the tickets route' (vitest), and tests/vitest/myWorkRecentActivity.spec.js 'shows the kind, the title, how long ago, who and what changed, and opens the item' (vitest): an entry shows its kind, title and relative time, and opens the lead or the ticket. The widget reads leads and tickets only, not clients or contacts. Not asserted: the action icon
 - GIVEN the existing `RecentActivitiesWidget` component
 - WHEN the dashboard is loaded
 - THEN the widget MUST show the most recent CRM activities across all entities
@@ -249,6 +256,7 @@ The system MUST provide an in-app activity timeline component for entity detail 
 - AND clicking an entry MUST navigate to the relevant entity detail view
 
 #### Scenario: Activity pagination
+@e2e exclude no test asserts this yet: the Recent Activities widget asks for the latest 10 leads and 10 tickets and has no Load more button, so the 20 events and the older-events fetch of this scenario are not built
 - GIVEN an entity with more than 20 activity events
 - WHEN the timeline is displayed
 - THEN only the most recent 20 events MUST be loaded initially
