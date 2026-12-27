@@ -15,10 +15,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use Error;
+use OCA\Pipelinq\Service\CommercialRecords;
 use OCA\Pipelinq\Service\DaySpan;
 use OCA\Pipelinq\Service\FieldMatch;
 use OCA\Pipelinq\Service\Forecast\CategoryOverride;
 use OCA\Pipelinq\Service\LandingPageOrder;
+use OCA\Pipelinq\Service\LandingPlacement;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -26,6 +28,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Service\DaySpan
  * @covers \OCA\Pipelinq\Service\LandingPageOrder
  * @covers \OCA\Pipelinq\Service\Forecast\CategoryOverride
+ * @covers \OCA\Pipelinq\Service\LandingPlacement
+ * @covers \OCA\Pipelinq\Service\CommercialRecords
  */
 class ValueCarriersJc3Test extends TestCase {
 
@@ -111,4 +115,30 @@ class ValueCarriersJc3Test extends TestCase {
 		$this->expectException(Error::class);
 		$override->category = 'other';
 	}//end testACategoryOverrideCannotBeChanged()
+
+	/**
+	 * A landing placement keeps its portal and route, and cannot be moved.
+	 */
+	public function testALandingPlacementCarriesItsPortalAndRouteAndCannotBeChanged(): void {
+		$placement = new LandingPlacement(portal: 'mijn', route: '/winter');
+
+		$this->assertSame('mijn', $placement->portal);
+		$this->assertSame('/winter', $placement->route);
+
+		$this->expectException(Error::class);
+		$placement->route = '/other';
+	}//end testALandingPlacementCarriesItsPortalAndRouteAndCannotBeChanged()
+
+	/**
+	 * The commercial records keep the lead rows and the POS rows apart, and cannot be changed.
+	 */
+	public function testCommercialRecordsKeepLeadsAndPosApartAndCannotBeChanged(): void {
+		$records = new CommercialRecords(leads: [['id' => 'l1']], pos: [['id' => 't1'], ['id' => 't2']]);
+
+		$this->assertSame([['id' => 'l1']], $records->leads);
+		$this->assertCount(2, $records->pos);
+
+		$this->expectException(Error::class);
+		$records->leads = [];
+	}//end testCommercialRecordsKeepLeadsAndPosApartAndCannotBeChanged()
 }//end class
