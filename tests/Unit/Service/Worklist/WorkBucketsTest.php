@@ -193,4 +193,54 @@ class WorkBucketsTest extends TestCase {
 		self::assertSame(expected: ['soon', 'later'], actual: array_column(array: $listed, column_key: 'id'));
 		self::assertSame(expected: 'waiting-on-me', actual: $listed[0]['bucket']);
 	}//end testListedKeepsOneBucketAndLensAndSorts()
+	/**
+	 * Grouped items keep every list, each in the order it had, and drop no item of a known list.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testGroupedSplitsTheListsAndKeepsTheirOrder(): void {
+		$items = [
+			['id' => 'a', 'bucket' => 'waiting-on-me'],
+			['id' => 'b', 'bucket' => 'answer-today'],
+			['id' => 'c', 'bucket' => 'waiting-on-me'],
+			['id' => 'd', 'bucket' => 'someday'],
+		];
+
+		$grouped = WorkBuckets::grouped(items: $items);
+
+		$this->assertSame(expected: ['answer-today', 'waiting-on-me', 'waiting-on-customer'], actual: array_keys($grouped));
+		$this->assertSame(expected: ['b'], actual: array_column($grouped['answer-today'], 'id'));
+		$this->assertSame(expected: ['a', 'c'], actual: array_column($grouped['waiting-on-me'], 'id'));
+		$this->assertSame(expected: [], actual: $grouped['waiting-on-customer']);
+	}//end testGroupedSplitsTheListsAndKeepsTheirOrder()
+
+	/**
+	 * Each grouped list equals the list read for that bucket alone.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testGroupedListsEqualTheListsReadOneByOne(): void {
+		$rows = [
+			['id' => 't1', 'kind' => 'request', 'record' => ['id' => 't1', 'status' => 'new', 'slaDeadline' => '2026-10-07']],
+			['id' => 't2', 'kind' => 'request', 'record' => ['id' => 't2', 'status' => 'awaiting_customer', 'slaDeadline' => '2026-10-20']],
+			['id' => 't3', 'kind' => 'request', 'record' => ['id' => 't3', 'status' => 'new']],
+			['id' => 't4', 'kind' => 'request', 'record' => ['id' => 't4', 'status' => 'new', 'slaDeadline' => '2026-10-01']],
+		];
+		$buckets = new WorkBuckets();
+		$list    = ['now' => new DateTimeImmutable(self::NOW), 'lens' => '', 'sort' => 'deadline'];
+
+		$grouped = WorkBuckets::grouped(items: $buckets->listed(rows: $rows, list: ['bucket' => ''] + $list));
+
+		foreach (WorkBuckets::LISTS as $bucket) {
+			$alone = $buckets->listed(rows: $rows, list: ['bucket' => $bucket] + $list);
+			$this->assertSame(expected: array_column($alone, 'id'), actual: array_column($grouped[$bucket], 'id'), message: $bucket);
+		}
+
+		$this->assertNotSame(expected: [], actual: $grouped['answer-today']);
+	}//end testGroupedListsEqualTheListsReadOneByOne()
+
 }//end class

@@ -858,6 +858,49 @@ class WorklistServiceTest extends TestCase {
 	}//end testItemsMixTicketsLeadsAndTasksPerList()
 
 	/**
+	 * `bucket=grouped` answers every item plus My work's three lists, each equal
+	 * to the list read for that bucket alone, from one read of the work and one
+	 * client-name query.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testGroupedItemsAnswerTheThreeListsFromOneRead(): void {
+		$collections = [
+			'lead_schema' => [
+				['id' => 'l1', 'title' => 'Catering', 'client' => 'c1', 'expectedCloseDate' => self::iso(modifier: '-1 day'), 'stage' => 'Offerte'],
+			],
+			'ticket_schema:request' => [
+				['id' => 't1', 'title' => 'Afvalpas', 'ticketType' => 'request', 'status' => 'in_progress', 'slaDeadline' => self::iso(modifier: '-1 day')],
+				['id' => 't3', 'title' => 'Geluidsoverlast', 'ticketType' => 'request', 'status' => 'awaiting_customer', 'client' => 'c1'],
+			],
+			'task_schema' => [['id' => 'k1', 'subject' => 'Terugbellen', 'deadline' => self::iso(modifier: '+3 days'), 'status' => 'open']],
+			'client_schema' => [['uuid' => 'c1', 'name' => 'Bakkerij De Graaf']],
+		];
+		$service = $this->buildService(byCollection: $collections);
+
+		$grouped = $service->items(userId: 'pieter', view: ['bucket' => 'grouped']);
+
+		self::assertSame(expected: ['l1', 't1', 'k1', 't3'], actual: array_column($grouped['items'], 'id'));
+		self::assertSame(expected: ['answer-today', 'waiting-on-me', 'waiting-on-customer'], actual: array_keys($grouped['buckets']));
+		self::assertSame(expected: ['l1', 't1'], actual: array_column($grouped['buckets']['answer-today'], 'id'));
+		self::assertSame(expected: ['k1'], actual: array_column($grouped['buckets']['waiting-on-me'], 'id'));
+		self::assertSame(expected: ['t3'], actual: array_column($grouped['buckets']['waiting-on-customer'], 'id'));
+		self::assertSame(expected: 'Bakkerij De Graaf', actual: $grouped['buckets']['waiting-on-customer'][0]['clientName']);
+		$byIds = array_values(array_filter($this->objectService->calls, static fn (array $config): bool => isset($config['ids'])));
+		self::assertCount(expectedCount: 1, haystack: $byIds);
+
+		$one = $this->buildService(byCollection: $collections);
+		foreach (['answer-today', 'waiting-on-me', 'waiting-on-customer'] as $bucket) {
+			$alone = $one->items(userId: 'pieter', view: ['bucket' => $bucket])['items'];
+			self::assertSame(expected: array_column($alone, 'id'), actual: array_column($grouped['buckets'][$bucket], 'id'), message: $bucket);
+		}
+
+		self::assertArrayNotHasKey(key: 'buckets', array: $one->items(userId: 'pieter', view: ['bucket' => 'answer-today']));
+	}//end testGroupedItemsAnswerTheThreeListsFromOneRead()
+
+	/**
 	 * The header sentence counts the work by kind and what is due today.
 	 *
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
