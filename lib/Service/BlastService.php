@@ -1062,7 +1062,7 @@ class BlastService implements BlastServiceInterface {
 		try {
 			return $objectService->count(
 				config: [
-					'filters' => $selection->scoped(register: $register),
+					'filters' => array_merge(['register' => $register, 'schema' => $schemaSlug], $filters),
 				]
 			);
 		} catch (Throwable $e) {
