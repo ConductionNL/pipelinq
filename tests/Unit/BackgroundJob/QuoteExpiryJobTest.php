@@ -38,9 +38,9 @@ class QuoteExpiryJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheJobRunsEveryTwoMinutes(): void {
-		$job = new QuoteExpiryJob(time: $this->createStub(ITimeFactory::class), expiry: $this->createStub(QuoteExpiry::class));
+		$job = new QuoteExpiryJob(time: $this->createStub(originalClassName: ITimeFactory::class), expiry: $this->createStub(originalClassName: QuoteExpiry::class));
 
-		$this->assertSame(120, $job->getInterval());
+		$this->assertSame(expected: 120, actual: $job->getInterval());
 	}//end testTheJobRunsEveryTwoMinutes()
 
 	/**
@@ -49,9 +49,9 @@ class QuoteExpiryJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunHandsOverToTheExpiryCheckOnce(): void {
-		$expiry = $this->createMock(QuoteExpiry::class);
+		$expiry = $this->createMock(originalClassName: QuoteExpiry::class);
 		$expiry->expects($this->once())->method('run')->with()->willReturn(['expired' => 1, 'warned' => 0]);
-		$job = new QuoteExpiryJob(time: $this->createStub(ITimeFactory::class), expiry: $expiry);
+		$job = new QuoteExpiryJob(time: $this->createStub(originalClassName: ITimeFactory::class), expiry: $expiry);
 
 		(new ReflectionMethod(objectOrMethod: $job, method: 'run'))->invoke($job, 'ignored');
 	}//end testARunHandsOverToTheExpiryCheckOnce()
