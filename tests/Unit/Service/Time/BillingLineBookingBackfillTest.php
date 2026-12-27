@@ -87,6 +87,8 @@ class BillingLineBookingBackfillTest extends TestCase {
 	 * a line that names one is left alone.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-entry-core/spec.md#scenario-a-line-without-a-booking-gets-one
 	 */
 	public function testALineWithoutABookingGetsOne(): void {
 		$this->bookings->expects($this->once())->method('bookingFor')->with('line-1', $this->objects->lines['line-1'])
@@ -108,6 +110,8 @@ class BillingLineBookingBackfillTest extends TestCase {
 	 * A second run asks for nothing and changes nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-entry-core/spec.md#scenario-a-second-run-changes-nothing
 	 */
 	public function testASecondRunChangesNothing(): void {
 		$this->bookings->expects($this->once())->method('bookingFor')->willReturn(['status' => 'booked', 'entryId' => 'te-9', 'reason' => '']);
@@ -123,6 +127,8 @@ class BillingLineBookingBackfillTest extends TestCase {
 	 * A refused line keeps its hours and names no booking.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-entry-core/spec.md#scenario-a-refused-line-keeps-its-hours
 	 */
 	public function testARefusedLineKeepsItsHours(): void {
 		$this->bookings->method('bookingFor')->willReturn(['status' => 'refused', 'entryId' => '', 'reason' => 'no-employee: Geen medewerker.']);
@@ -150,6 +156,8 @@ class BillingLineBookingBackfillTest extends TestCase {
 	 * Without humaniq nothing is read or asked; without OpenRegister nothing is read.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-entry-core/spec.md#scenario-without-humaniq-nothing-is-asked
 	 */
 	public function testWithoutHumaniqOrOpenRegisterNothingHappens(): void {
 		$bookings = $this->createMock(originalClassName: HumaniqBookingRequest::class);
