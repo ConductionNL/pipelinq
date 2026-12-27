@@ -527,6 +527,7 @@ The `AnalyticsController` MUST provide aggregate endpoints consumed by the Analy
 **Feature tier**: V1
 
 #### Scenario: GET /api/analytics/overview
+@e2e exclude covered in part by AnalyticsControllerTest::testOverviewReturnsOkWithKpiShape (phpunit): an authenticated overview request answers 200 and passes the service's body through, with `leadConversionRate` and the echoed `period` asserted. Not asserted there: the value ranges, the null for no resolved requests or no survey responses, and the contents of `previousPeriod`, which belong to the analytics service
 
 - GIVEN an authenticated user requests `GET /api/analytics/overview?period=month`
 - WHEN `AnalyticsController` handles the request
@@ -539,6 +540,7 @@ The `AnalyticsController` MUST provide aggregate endpoints consumed by the Analy
   - `previousPeriod` (same fields for trend comparison)
 
 #### Scenario: GET /api/analytics/trends
+@e2e exclude covered in part by AnalyticsControllerTest::testTrendsReturnsOkWithSeries (phpunit): an authenticated trends request answers 200 with a `series` array. Not asserted there: that `metric` and `period` are echoed in the body, and that each `date` is an ISO 8601 date string, which belong to the analytics service
 
 - GIVEN an authenticated user requests `GET /api/analytics/trends?metric=leads&period=month`
 - WHEN `AnalyticsController` handles the request
@@ -546,6 +548,7 @@ The `AnalyticsController` MUST provide aggregate endpoints consumed by the Analy
 - AND the `date` field MUST be an ISO 8601 date string
 
 #### Scenario: Unsupported metric returns 400
+@e2e exclude covered by AnalyticsControllerTest::testTrendsRejectsUnsupportedMetric (phpunit): an unsupported metric answers 400 with the message "Unsupported metric", and testTrendsAndFunnelsFailuresAreStaticServerErrors asserts a backend failure answers a static message without the exception text
 
 - GIVEN an authenticated user requests `GET /api/analytics/trends?metric=unknown`
 - WHEN `AnalyticsController` handles the request
