@@ -126,6 +126,43 @@ class NotificationServiceTest extends TestCase {
 	}//end testNotifyAssignmentSendsForLead()
 
 	/**
+	 * A user who never changed a setting still receives the notification: the stored value is
+	 * absent, so the config returns the default the service passes, and that default is 'true'.
+	 *
+	 * @spec openspec/specs/notifications-activity/spec.md#scenario-default-notification-settings
+	 *
+	 * @return void
+	 */
+	public function testAUserWhoNeverChangedSettingsIsNotifiedByDefault(): void {
+		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification->method('setApp')->willReturnSelf();
+		$notification->method('setUser')->willReturnSelf();
+		$notification->method('setDateTime')->willReturnSelf();
+		$notification->method('setObject')->willReturnSelf();
+		$notification->method('setSubject')->willReturnSelf();
+
+		$defaults = [];
+		$this->config->method('getUserValue')->willReturnCallback(
+			static function (string $userId, string $appName, string $key, string $default = '') use (&$defaults): string {
+				$defaults[$key] = $default;
+				return $default;
+			}
+		);
+		$this->notificationManager->method('createNotification')->willReturn($notification);
+		$this->notificationManager->expects($this->once())->method('notify');
+
+		$this->service->notifyAssignment(
+			entityType: 'lead',
+			title: 'Test Lead',
+			assigneeUserId: 'user2',
+			objectId: '123',
+			author: 'admin'
+		);
+
+		$this->assertSame(expected: ['notify_assignments' => 'true'], actual: $defaults);
+	}//end testAUserWhoNeverChangedSettingsIsNotifiedByDefault()
+
+	/**
 	 * Test notifyAssignment sends request_assigned for requests.
 	 *
 	 * @return void
