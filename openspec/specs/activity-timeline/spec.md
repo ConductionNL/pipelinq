@@ -49,19 +49,13 @@ The timeline MUST automatically record a comprehensive set of event types.
 - AND `ActivityService::publishNoteAdded()` publishes one event to Nextcloud Activity
 
 ### Requirement: Timeline MUST support manual entries
-Users MUST be able to add notes, log calls, and record meetings manually.
+Users MUST be able to add notes and log calls as contact moments.
 
 #### Scenario: Log a phone call
-- GIVEN a user clicks "Log gesprek" on a contact
-- WHEN they fill in: duration (15 min), summary ("Besproken: projectplanning Q2"), and outcome ("Follow-up next week")
-- THEN a timeline entry MUST be created with type `call`
-- AND the entry MUST be visible on both the contact's and the related pipeline item's timeline
-
-#### Scenario: Log a meeting
-- GIVEN a user clicks "Log meeting" on a contact
-- WHEN they fill in: date, duration, participants, and summary
-- THEN a timeline entry MUST be created with type `meeting`
-- AND all participants who are Pipelinq contacts MUST have this entry on their timelines
+@e2e exclude covered by tests/Unit/Service/ActivityItemNormalizerTest.php::testAnInteraction and ::testEachSourceMapsToItsType (phpunit: a contact moment lists as an `interaction` with its channel, direction and duration)
+- GIVEN a user registers a phone call as a contact moment on a contact, with a duration of 15 minutes and the summary "Besproken: projectplanning Q2"
+- THEN the contact's timeline lists it as an entry of type `interaction`
+- AND its metadata carries the channel `phone`, the direction and the duration
 
 ### Requirement: Timeline MUST be filterable
 The system MUST allow users to find specific interactions quickly through filtering by type and date range.

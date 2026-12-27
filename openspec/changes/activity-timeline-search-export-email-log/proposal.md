@@ -168,3 +168,12 @@ Moved from the living spec's requirement "Timeline MUST capture all interaction 
 - THEN a timeline entry MUST be created with type `document`, description "Document toegevoegd: offerte-2026-q1.pdf" and metadata `{"fileName", "fileId"}`
 - GIVEN a user changes the `expectedValue` of deal `deal-1` from 50000 to 75000
 - THEN a timeline entry MUST be created with type `field_change` and metadata `{"field": "expectedValue", "from": 50000, "to": 75000}`
+
+### Logged calls and meetings on several timelines
+
+Moved from the living spec's requirement "Timeline MUST support manual entries": a call is logged as a contact moment and lists only on its own record's timeline, and there is no "Log meeting" control.
+
+- GIVEN a call logged on a contact
+- THEN the entry MUST be visible on both the contact's and the related pipeline item's timeline
+- GIVEN a user logs a meeting with date, duration, participants and summary
+- THEN a timeline entry of type `meeting` MUST be created, and every participant who is a Pipelinq contact MUST have it on their timeline
