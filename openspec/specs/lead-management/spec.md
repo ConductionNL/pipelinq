@@ -158,6 +158,7 @@ The contact field MUST be scoped to the selected client. Changing the client MUS
 The system MUST enforce validation rules on lead properties to maintain data integrity.
 
 #### Scenario 7: Reject lead without title
+@e2e exclude covered in part by tests/vitest/leadFormLogic.spec.js 'requires a non-blank title and a pipeline' (vitest): a blank or whitespace title gives the form error "Title is required", and tests/vitest/leadFormErrorTiming.spec.js shows it after a save attempt. The lead schema also requires `title` with a minimum length of 1. Not asserted: the Dutch wording "Titel is verplicht" (the app message is the translated "Title is required"), the invalid highlight on the field, and that no lead is created
 
 - GIVEN a user creating a new lead
 - WHEN they submit the form without a title (empty string or missing)
@@ -166,6 +167,7 @@ The system MUST enforce validation rules on lead properties to maintain data int
 - AND the form MUST highlight the title field as invalid
 
 #### Scenario 8: Reject negative value
+@e2e exclude covered in part by tests/vitest/leadFormLogic.spec.js 'refuses a negative value' (vitest): a value of -1 gives the form error "Value must be non-negative", and a value of 0 is accepted. Not asserted: the invalid highlight on the field. The lead schema declares no minimum for `value`, so only the form refuses a negative value
 
 - GIVEN a user creating or editing a lead
 - WHEN they enter a value of -5000
