@@ -66,6 +66,34 @@ final class PortalContractSigning {
 	private const ROLE = 'administrator';
 
 	/**
+	 * The fields of the sign form: the contract, the confirmation and the signer's name.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private const SIGN_FIELDS = [
+		'contract' => ['visible' => false, 'required' => true],
+		'confirmed' => ['label' => self::CONFIRMATION, 'widget' => 'tick', 'required' => true],
+		'signedName' => [
+			'label' => 'Je naam',
+			'required' => true,
+			'size' => 'medium',
+			'help' => 'Zoals hij onder het contract komt te staan, met de datum van vandaag.',
+		],
+	];
+
+	/**
+	 * The "Ondertekenen" card's words in English.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CARD_WORDS_EN = [
+		'label' => 'Sign',
+		'textTemplate' => 'You sign for {clientName}, as an administrator of the portal.',
+		'buttonTemplate' => 'Sign',
+		'secondary' => ['label' => 'Rather not sign?', 'button' => 'Refuse with this reason'],
+	];
+
+	/**
 	 * `signContract`: the confirmation ticked and the signer's name.
 	 *
 	 * @return array<string, mixed> The action declaration.
@@ -77,16 +105,7 @@ final class PortalContractSigning {
 			'label' => 'Onderteken',
 			'fields' => ['contract', 'confirmed', 'signedName'],
 			'requiredFields' => ['confirmed', 'signedName'],
-			'fieldConfigs' => [
-				'contract' => ['visible' => false, 'required' => true],
-				'confirmed' => ['label' => self::CONFIRMATION, 'widget' => 'tick', 'required' => true],
-				'signedName' => [
-					'label' => 'Je naam',
-					'required' => true,
-					'size' => 'medium',
-					'help' => 'Zoals hij onder het contract komt te staan, met de datum van vandaag.',
-				],
-			],
+			'fieldConfigs' => self::SIGN_FIELDS,
 			'submitLabel' => 'Onderteken',
 			'successMessage' => 'Bedankt. Je hebt het contract ondertekend.',
 		];
@@ -140,14 +159,7 @@ final class PortalContractSigning {
 			'textTemplate' => 'Je tekent namens {clientName}, daartoe gemachtigd als beheerder van het portaal.',
 			'buttonTemplate' => 'Onderteken',
 			'secondary' => ['action' => 'refuseContract', 'label' => 'Liever niet tekenen?', 'button' => 'Weiger met deze reden'],
-			'labels' => [
-				'en' => [
-					'label' => 'Sign',
-					'textTemplate' => 'You sign for {clientName}, as an administrator of the portal.',
-					'buttonTemplate' => 'Sign',
-					'secondary' => ['label' => 'Rather not sign?', 'button' => 'Refuse with this reason'],
-				],
-			],
+			'labels' => ['en' => self::CARD_WORDS_EN],
 		];
 	}//end detailAction()
 
