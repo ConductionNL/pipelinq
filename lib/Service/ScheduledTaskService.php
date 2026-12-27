@@ -662,11 +662,12 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 		}
 
 		$deadline = (new TaskDeadline())->read(task: $task);
-		if ($this->isDue(status: $status, deadline: $deadline, tick: $tick) === false) {
+		$due = (['deadline' => $deadline] + $tick);
+		if ($this->isDue(status: $status, due: $due) === false) {
 			return;
 		}
 
-		$task = $this->applyDeadlineTransition(task: $task, due: ['deadline' => $deadline] + $tick);
+		$task = $this->applyDeadlineTransition(task: $task, due: $due);
 
 		$this->persistProcessedTask(task: $task, tick: $tick);
 	}//end processSingleTask()
@@ -678,18 +679,18 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 * in-progress task was already notified and is due again only once
 	 * its deadline passes the expiry cut.
 	 *
-	 * @param string                 $status   `open` or `in_progress`.
-	 * @param DateTimeImmutable|null $deadline The task's deadline.
-	 * @param array<string,mixed>    $tick     The run: now and expiryCut.
+	 * @param string              $status `open` or `in_progress`.
+	 * @param array<string,mixed> $due    The task's deadline (or null), now and expiryCut.
 	 *
 	 * @return bool
 	 */
-	private function isDue(string $status, ?DateTimeImmutable $deadline, array $tick): bool {
-		if ($deadline === null || $deadline > $tick['now']) {
+	private function isDue(string $status, array $due): bool {
+		$deadline = $due['deadline'];
+		if ($deadline === null || $deadline > $due['now']) {
 			return false;
 		}
 
-		return $status !== 'in_progress' || $deadline < $tick['expiryCut'];
+		return $status !== 'in_progress' || $deadline < $due['expiryCut'];
 	}//end isDue()
 
 	/**
