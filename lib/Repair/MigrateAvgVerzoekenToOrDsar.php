@@ -502,23 +502,7 @@ class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
 	 * @return string|null `skipped`, `unmappable`, or null.
 	 */
 	private function outcomeWithoutWrite(DsarMigrationRun $run, array $request): ?string {
-		$requestId = (string)($request['id'] ?? ($request['uuid'] ?? ''));
-
-		// Already has a dataSubjectRequest: the authoritative idempotency check,
-		// since the marker on the source may never have been writable.
-		if ($requestId !== '' && isset($run->migrated[$requestId]) === true) {
-			return 'skipped';
-		}
-
-		if (($request['migratedTo'] ?? '') !== '') {
-			return 'skipped';
-		}
-
-		// A trashed verzoek has no business being resurrected into the compliance
-		// register. Test emptiness rather than `!== null`: a live object carries
-		// an EMPTY `deleted` block, not a null one, so a null-check skips every
-		// object — including the ones we are here to migrate.
-		if (empty($request['deleted']) === false || empty($request['@self']['deleted']) === false) {
+		if (self::isSkipped(run: $run, request: $request) === true) {
 			return 'skipped';
 		}
 
@@ -536,6 +520,34 @@ class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
 
 		return null;
 	}//end outcomeWithoutWrite()
+
+	/**
+	 * Whether a verzoek is skipped: it was migrated already, or it is in the trash.
+	 *
+	 * @param DsarMigrationRun     $run     The migration run, with the requests migrated so far.
+	 * @param array<string, mixed> $request The verzoek.
+	 *
+	 * @return bool True when the verzoek is left alone.
+	 */
+	private static function isSkipped(DsarMigrationRun $run, array $request): bool {
+		$requestId = (string)($request['id'] ?? ($request['uuid'] ?? ''));
+
+		// Already has a dataSubjectRequest: the authoritative idempotency check,
+		// since the marker on the source may never have been writable.
+		if ($requestId !== '' && isset($run->migrated[$requestId]) === true) {
+			return true;
+		}
+
+		if (($request['migratedTo'] ?? '') !== '') {
+			return true;
+		}
+
+		// A trashed verzoek has no business being resurrected into the compliance
+		// register. Test emptiness rather than `!== null`: a live object carries
+		// an EMPTY `deleted` block, not a null one, so a null-check skips every
+		// object — including the ones we are here to migrate.
+		return empty($request['deleted']) === false || empty($request['@self']['deleted']) === false;
+	}//end isSkipped()
 
 	/**
 	 * Create the dataSubjectRequest case for a source object.

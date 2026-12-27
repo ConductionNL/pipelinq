@@ -62,4 +62,51 @@ class EventCalendarFileTest extends TestCase {
 		$this->assertStringNotContainsString('LOCATION:', $ics);
 		$this->assertStringNotContainsString('ATTENDEE', $ics);
 	}//end testRenderLeavesOutLocationAndAttendeeWhenEmpty()
+
+	/**
+	 * The lines come in calendar order: header, identity and stamp, times and title, then the close.
+	 *
+	 * @return void
+	 */
+	public function testRenderKeepsTheLinesInCalendarOrder(): void {
+		$ics = (new EventCalendarFile())->render(
+			event: ['id' => 'e2', 'title' => 'T', 'startAt' => '2027-03-01T10:00:00Z', 'endAt' => '2027-03-01T12:00:00Z'],
+			registration: ['id' => 'r2'],
+			stamp: 1
+		);
+
+		$this->assertSame(
+			expected: [
+				'BEGIN:VCALENDAR',
+				'VERSION:2.0',
+				'PRODID:-//Conduction//Pipelinq//EN',
+				'CALSCALE:GREGORIAN',
+				'METHOD:REQUEST',
+				'BEGIN:VEVENT',
+				'UID:event-e2-r2@pipelinq',
+				'DTSTAMP:19700101T000001Z',
+				'DTSTART:20270301T100000Z',
+				'DTEND:20270301T120000Z',
+				'SUMMARY:T',
+				'STATUS:CONFIRMED',
+				'END:VEVENT',
+				'END:VCALENDAR',
+				'',
+			],
+			actual: explode("\r\n", $ics)
+		);
+	}//end testRenderKeepsTheLinesInCalendarOrder()
+
+	/**
+	 * The location joins venue and room, leaving out the empty one.
+	 *
+	 * @return void
+	 */
+	public function testLocationJoinsVenueAndRoomAndSkipsEmptyParts(): void {
+		$file = new EventCalendarFile();
+
+		$this->assertSame(expected: 'Hall, 2', actual: $file->location(event: ['venue' => ' Hall ', 'room' => '2']));
+		$this->assertSame(expected: 'Hall', actual: $file->location(event: ['venue' => 'Hall', 'room' => ' ']));
+		$this->assertSame(expected: '', actual: $file->location(event: []));
+	}//end testLocationJoinsVenueAndRoomAndSkipsEmptyParts()
 }//end class

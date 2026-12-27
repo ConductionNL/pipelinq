@@ -192,34 +192,34 @@ class SetupController extends Controller {
 	 * @return array<string, array{done: bool}> The steps.
 	 */
 	private function stepStates(): array {
-		// Currency is the single REQUIRED step — once set the app is usable.
-		$currencyDone = $this->config(key: 'currency') !== '';
-
-		// The example data step is answered once the operator picked a card,
-		// "None" included, or once a load ran. Picking a dataset WITHOUT loading
-		// it still counts: a nextcloud-vue that predates `loadAction` can only
-		// record the pick, and a step no operator can close covers the app with
-		// the wizard forever (see above).
-		$demoDataDone = ($this->config(key: self::DEMO_DATA_DECIDED_KEY) !== ''
-			|| $this->config(key: self::DATASET_KEY) !== '');
-
-		// Organisation step done once the operator has named the organisation.
-		$organisationDone = $this->config(key: 'receipt_company_name') !== '';
-
-		// The till and integrations steps are optional; each is done once one of its fields is set.
-		$posDone          = $this->anyConfigured(keys: ['receipt_printer_host', 'receipt_email_sender']);
-		$integrationsDone = $this->anyConfigured(keys: ['billing_handoff_manager_group']);
-
 		return [
 			'welcome' => ['done' => true],
-			'demo-data' => ['done' => $demoDataDone],
-			'currency' => ['done' => $currencyDone],
-			'organisation' => ['done' => $organisationDone],
-			'pos' => ['done' => $posDone],
-			'integrations' => ['done' => $integrationsDone],
+			'demo-data' => ['done' => $this->demoDataDecided()],
+			// Currency is the single REQUIRED step — once set the app is usable.
+			'currency' => ['done' => $this->config(key: 'currency') !== ''],
+			// Organisation step done once the operator has named the organisation.
+			'organisation' => ['done' => $this->config(key: 'receipt_company_name') !== ''],
+			// The till and integrations steps are optional; each is done once one of its fields is set.
+			'pos' => ['done' => $this->anyConfigured(keys: ['receipt_printer_host', 'receipt_email_sender'])],
+			'integrations' => ['done' => $this->anyConfigured(keys: ['billing_handoff_manager_group'])],
 			'done' => ['done' => true],
 		];
 	}//end stepStates()
+
+	/**
+	 * Whether the example data step is answered.
+	 *
+	 * It is answered once the operator picked a card, "None" included, or
+	 * once a load ran. Picking a dataset WITHOUT loading it still counts: a
+	 * nextcloud-vue that predates `loadAction` can only record the pick, and
+	 * a step no operator can close covers the app with the wizard forever.
+	 *
+	 * @return bool True when the step is answered.
+	 */
+	private function demoDataDecided(): bool {
+		return $this->config(key: self::DEMO_DATA_DECIDED_KEY) !== ''
+			|| $this->config(key: self::DATASET_KEY) !== '';
+	}//end demoDataDecided()
 
 	/**
 	 * Whether any of the given app config keys holds a value.
@@ -448,10 +448,7 @@ class SetupController extends Controller {
 
 		// Nothing is stored before the seed succeeds: a failed load must leave
 		// the step open for an operator who asked for data and got none.
-		$picked = $this->config(key: self::DATASET_KEY);
-		if ($posted !== null) {
-			$picked = (string)$posted;
-		}
+		$picked = (string)($posted ?? $this->config(key: self::DATASET_KEY));
 
 		// 🔴 NO SILENT DEFAULT. Seeding here because the operator clicked Run
 		// one step early would plant example objects nobody asked for.
@@ -466,7 +463,7 @@ class SetupController extends Controller {
 			return new DataResponse(['success' => true, 'message' => 'No example data was seeded.']);
 		}
 
-		if ($this->exampleSets !== null && $this->exampleSets->isKnown(set: $picked) === true) {
+		if ($this->exampleSets?->isKnown(set: $picked) === true) {
 			return $this->loadExampleSet(set: $picked);
 		}
 

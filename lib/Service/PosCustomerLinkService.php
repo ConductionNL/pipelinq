@@ -98,6 +98,13 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	private const MAX_HISTORY_LIMIT = 50;
 
 	/**
+	 * The contact fields a lookup row carries as text, in row order after the id.
+	 *
+	 * @var array<int, string>
+	 */
+	private const CONTACT_TEXT_FIELDS = ['name', 'email', 'phone', 'role', 'client', 'contactsUid'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig $appConfig The app config (register + schema IDs + admin settings).
@@ -631,30 +638,48 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 * @return array<string, mixed> The decorated row.
 	 */
 	private function decorateContact(array $data): array {
-		$self = [];
-		if (is_array($data['@self'] ?? null) === true) {
-			$self = $data['@self'];
-		}
-
 		$doNotContact = (bool)($data['doNotContact'] ?? false);
-		$badge = '';
-		if ($doNotContact === true) {
-			$badge = 'Niet benaderen';
+		$contact      = ['id' => (string)($data['id'] ?? $data['uuid'] ?? self::selfIdOf(data: $data))];
+		foreach (self::CONTACT_TEXT_FIELDS as $field) {
+			$contact[$field] = (string)($data[$field] ?? '');
 		}
 
-		return [
-			'id' => (string)($data['id'] ?? $data['uuid'] ?? ($self['id'] ?? '')),
-			'name' => (string)($data['name'] ?? ''),
-			'email' => (string)($data['email'] ?? ''),
-			'phone' => (string)($data['phone'] ?? ''),
-			'role' => (string)($data['role'] ?? ''),
-			'client' => (string)($data['client'] ?? ''),
-			'contactsUid' => (string)($data['contactsUid'] ?? ''),
-			'marketingConsent' => (bool)($data['marketingConsent'] ?? false),
-			'doNotContact' => $doNotContact,
-			'doNotContactBadge' => $badge,
-		];
+		$contact['marketingConsent']  = (bool)($data['marketingConsent'] ?? false);
+		$contact['doNotContact']      = $doNotContact;
+		$contact['doNotContactBadge'] = self::doNotContactBadge(doNotContact: $doNotContact);
+
+		return $contact;
 	}//end decorateContact()
+
+	/**
+	 * The id in a contact's @self block, or '' when it has none.
+	 *
+	 * @param array<string, mixed> $data The contact.
+	 *
+	 * @return mixed The id.
+	 */
+	private static function selfIdOf(array $data): mixed {
+		if (is_array($data['@self'] ?? null) === false) {
+			return '';
+		}
+
+		return ($data['@self']['id'] ?? '');
+	}//end selfIdOf()
+
+	/**
+	 * The badge a contact who must not be approached carries, or ''.
+	 *
+	 * @param bool $doNotContact Whether the contact must not be approached.
+	 *
+	 * @return string The badge.
+	 */
+	private static function doNotContactBadge(bool $doNotContact): string {
+		if ($doNotContact === true) {
+			return 'Niet benaderen';
+		}
+
+		return '';
+	}//end doNotContactBadge()
 
 	/**
 	 * Summarise a transaction into the history-panel shape used by the UI.
@@ -841,13 +866,24 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 
 		if ($register === '' || $schema === '') {
-			if ($isContact === true) {
-				throw new OCSNotFoundException($this->l10n->t('The contact register or schema is not configured.'));
-			}
-
-			throw new OCSNotFoundException($this->l10n->t('The POS register or schema is not configured.'));
+			throw $this->notConfigured(isContact: $isContact);
 		}
 
 		return [$register, $schema];
 	}//end configScope()
+
+	/**
+	 * The refusal for a kind whose register or schema is not configured.
+	 *
+	 * @param bool $isContact Whether the kind is `contact`.
+	 *
+	 * @return OCSNotFoundException The exception to throw.
+	 */
+	private function notConfigured(bool $isContact): OCSNotFoundException {
+		if ($isContact === true) {
+			return new OCSNotFoundException($this->l10n->t('The contact register or schema is not configured.'));
+		}
+
+		return new OCSNotFoundException($this->l10n->t('The POS register or schema is not configured.'));
+	}//end notConfigured()
 }//end class

@@ -372,17 +372,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		$reply['bodyText'] = $bodyText;
 		$reply['attachments'] = $attachments;
 
-		try {
-			$reply = $this->saveReply(payload: $reply);
-		} catch (\Throwable $e) {
-			$this->auditLogger->logProcessingError(
-				messageId: $reply['uuid'],
-				reason: $e->getMessage(),
-				payloadHash: $this->auditLogger->hashPayload($bodyText)
-			);
-			throw $e;
-		}
-
+		$reply = $this->saveNewReply(reply: $reply);
 		$reply = $this->linkReplyToContactmoment(parent: $parent, reply: $reply, bodyText: $bodyText);
 
 		$this->auditLogger->logReplyReceived(
@@ -438,16 +428,47 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		} catch (\Throwable $e) {
 			$reply['processingError'] = $e->getMessage();
 			$this->saveReply(payload: $reply);
-			$this->auditLogger->logProcessingError(
-				messageId: $reply['uuid'],
-				reason: $e->getMessage(),
-				payloadHash: $this->auditLogger->hashPayload($bodyText)
-			);
-			throw $e;
+			$this->rethrowAudited(error: $e, reply: ['bodyText' => $bodyText] + $reply);
 		}
 
 		return $reply;
 	}//end linkReplyToContactmoment()
+
+	/**
+	 * Save a new reply; a failed save is audited before it is thrown on.
+	 *
+	 * @param array $reply The reply, with its uuid and bodyText.
+	 *
+	 * @return array The saved reply.
+	 *
+	 * @throws \Throwable When the reply cannot be saved.
+	 */
+	private function saveNewReply(array $reply): array {
+		try {
+			return $this->saveReply(payload: $reply);
+		} catch (\Throwable $e) {
+			$this->rethrowAudited(error: $e, reply: $reply);
+		}
+	}//end saveNewReply()
+
+	/**
+	 * Record a reply's processing error in the delivery audit, then throw it on.
+	 *
+	 * @param \Throwable $error The error.
+	 * @param array      $reply The reply, with its uuid and bodyText.
+	 *
+	 * @return never
+	 *
+	 * @throws \Throwable Always, the error given.
+	 */
+	private function rethrowAudited(\Throwable $error, array $reply): never {
+		$this->auditLogger->logProcessingError(
+			messageId: $reply['uuid'],
+			reason: $error->getMessage(),
+			payloadHash: $this->auditLogger->hashPayload((string) ($reply['bodyText'] ?? ''))
+		);
+		throw $error;
+	}//end rethrowAudited()
 
 	/**
 	 * Crypto-shred (re-encrypt with a destruction key) all rows for the
