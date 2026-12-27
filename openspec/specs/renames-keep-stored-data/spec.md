@@ -45,10 +45,12 @@ Describes, after the fact (spec round of 2026-10-07), how pipelinq keeps a custo
 @e2e exclude after-the-fact spec of a repair step (spec round 2026-10-07); covered by the repair step's PHPUnit test.
 
 #### Scenario: Contracts keep their objects after the slug change
+@e2e exclude covered in part by RenameCollidingSchemaSlugsTest::testRenamesEverySlugInPlace (phpunit): the schema of id 603 under slug `contract` is rewritten to `salesContract` with an UPDATE of its slug only, never replaced by a new schema, so its shard table and rows stay with it; changing the target slug fails the test. Not covered: listing the contracts through the app after the upgrade.
 - WHEN an install with contracts under schema slug `contract` is upgraded
 - THEN the same schema MUST now have slug `salesContract` and keep its id
 - AND every existing contract MUST still be listed in the app
 
 #### Scenario: Both slugs already exist
+@e2e exclude covered by RenameCollidingSchemaSlugsTest::testRefusesWhenBothSlugsOfAPairExist (phpunit): with `cashCount` and `posCashCount` both present no statement runs and the output gets one warning; renaming anyway or staying silent fails it. The log line is not asserted.
 - WHEN schemas with slug `contract` and `salesContract` both exist for pipelinq
 - THEN the repair MUST rename neither and MUST log that it refused
