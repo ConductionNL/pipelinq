@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\Marketing\Transport\ConnectorSourceTransport;
 use OCA\Pipelinq\Service\Marketing\Transport\MailAddressing;
 use OCA\Pipelinq\Service\Marketing\Transport\MailContent;
 use OCA\Pipelinq\Service\Marketing\Transport\RenderedMail;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -579,7 +580,8 @@ class ConnectorRegisterResolutionTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			addressRenderer: new \OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer(),
 			recipientNames: $this->createMock(\OCA\Pipelinq\Service\Marketing\RecipientNameReader::class)
-		);
+		,
+			registerResolver: new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)));
 
 		return $service->resolveRateLimit(
 			transport: ['kind' => 'provider', 'connectorSourceId' => 'oc-1'],

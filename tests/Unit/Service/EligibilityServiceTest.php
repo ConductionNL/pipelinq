@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AvailabilityService;
 use OCA\Pipelinq\Service\EligibilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\TestCase;
@@ -166,14 +167,14 @@ class EligibilityServiceTest extends TestCase {
 			cacheFactory: $cacheFactory,
 			logger: $logger,
 			objectService: $objectService,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 
 		return new EligibilityService(
 			appConfig: $appConfig,
 			availabilityService: $availability,
 			logger: $logger,
 			objectService: $objectService,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end buildService()
 
 	/**
