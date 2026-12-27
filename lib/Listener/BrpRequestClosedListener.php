@@ -62,9 +62,11 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 	/**
 	 * App-config key for the days a BRP person is kept after its request closes.
 	 *
+	 * The admin page already saves it (BrpAdminController, `retentionDays`), as a string.
+	 *
 	 * @var string
 	 */
-	public const DAYS_KEY = 'brp.retention_days_after_closure';
+	public const DAYS_KEY = 'brp.retention_days';
 
 	/**
 	 * Statuses that close a ticket, as the SLA engine counts them.
@@ -140,7 +142,7 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 	public function runDeferredWork(array $entry): void {
 		$retention = new BrpRequestClosureRetention(
 			objects: $this->objectService,
-			days: $this->appConfig->getValueInt(AppIdentity::APP_ID, self::DAYS_KEY, BrpRequestClosureRetention::DEFAULT_DAYS),
+			days: (int)$this->appConfig->getValueString(AppIdentity::APP_ID, self::DAYS_KEY, (string)BrpRequestClosureRetention::DEFAULT_DAYS),
 			logger: $this->logger
 		);
 		$retention->apply(

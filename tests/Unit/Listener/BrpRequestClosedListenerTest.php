@@ -70,9 +70,9 @@ class BrpRequestClosedListenerTest extends TestCase {
 		);
 
 		$config = $this->createMock(originalClassName: IAppConfig::class);
-		$config->method('getValueInt')->willReturnCallback(
-			static fn (string $app, string $key, int $default = 0): int => match ($key) {
-				BrpRequestClosedListener::DAYS_KEY => $days,
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => match ($key) {
+				BrpRequestClosedListener::DAYS_KEY => (string)$days,
 				default => $default,
 			}
 		);

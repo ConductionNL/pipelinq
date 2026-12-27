@@ -296,7 +296,7 @@ BRP-gegevens worden na configureerbare termijn verwijderd; audit-records blijven
 **Files**: `lib/Job/BrpRetentionJob.php`, admin settings
 
 #### Scenario: Configureerbare retentie per organisatie (REQ-BSN-008-01)
-@e2e exclude covered by BrpRequestClosedListenerTest (closing a ticket queues it; the deferred work sets retentionTo to the configured days, `brp.retention_days_after_closure`, after the closing), BrpRequestClosureRetentionTest (the ticket's lookups lead to its persons), BrpClosureRetentionTest (the date rule) and BrpRetentionJobTest::testDeletesOnlyExpiredPersons and testResetsTheLinkedContact (the daily job deletes the expired person, sets verifiedBSN false and keeps brpPersonId) (phpunit); BsnAuditServiceCoverageTest::testRecordLookupPersistsRecordAndReturnsUuid shows the audit record keeps only the BSN hash. A browser cannot wait the days out.
+@e2e exclude covered by BrpRequestClosedListenerTest (closing a ticket queues it; the deferred work sets retentionTo to the days set on the admin page (`brp.retention_days`, default 7) after the closing), BrpRequestClosureRetentionTest (the ticket's lookups lead to its persons), BrpClosureRetentionTest (the date rule) and BrpRetentionJobTest::testDeletesOnlyExpiredPersons and testResetsTheLinkedContact (the daily job deletes the expired person, sets verifiedBSN false and keeps brpPersonId) (phpunit); BsnAuditServiceCoverageTest::testRecordLookupPersistsRecordAndReturnsUuid shows the audit record keeps only the BSN hash. A browser cannot wait the days out.
 
 - GIVEN organisatie heeft retentie ingesteld op 7 dagen na afhandeling verzoek
 - WHEN een verzoek wordt gesloten
