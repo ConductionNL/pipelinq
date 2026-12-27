@@ -37,33 +37,16 @@ Contacts, organizations, and pipeline items each MUST display a unified activity
 The timeline MUST automatically record a comprehensive set of event types.
 
 #### Scenario: Status change recorded
-- GIVEN pipeline item `deal-1` is moved from "Offerte" to "Onderhandeling"
-- THEN a timeline entry MUST be created:
-  - `type`: `status_change`
-  - `description`: "Status gewijzigd van Offerte naar Onderhandeling"
-  - `actor`: the user who moved it
-  - `metadata`: `{"from": "Offerte", "to": "Onderhandeling"}`
+@e2e exclude covered by tests/Unit/Service/ActivityServiceTest.php::testPublishStatusChanged (phpunit: one status event is published through `IManager`); the global stream is Nextcloud's and is not driven in a browser here
+- GIVEN a request's status changes to `completed`
+- THEN `ActivityService::publishStatusChanged()` MUST publish one `request_status_changed` event to Nextcloud Activity, with the request's title and its new status as parameters
+- AND a pipeline item's stage change is the stage event of "A stage change is published to Nextcloud Activity"
 
 #### Scenario: Note added
+@e2e exclude covered by tests/Unit/Service/ActivityItemNormalizerTest.php::testANoteKeepsItsAuthorName (phpunit) for the timeline entry and tests/Unit/Service/ActivityServiceTest.php::testPublishNoteAdded for the Nextcloud Activity event
 - GIVEN a user adds a note "Telefonisch gesproken, klant is geinteresseerd in uitbreiding"
-- THEN a timeline entry MUST be created:
-  - `type`: `note`
-  - `content`: the full note text
-  - `actor`: the note author
-
-#### Scenario: Document uploaded
-- GIVEN a user uploads `offerte-2026-q1.pdf` to pipeline item `deal-1`
-- THEN a timeline entry MUST be created:
-  - `type`: `document`
-  - `description`: "Document toegevoegd: offerte-2026-q1.pdf"
-  - `metadata`: `{"fileName": "offerte-2026-q1.pdf", "fileId": "..."}`
-
-#### Scenario: Field value changed
-- GIVEN a user changes the `expectedValue` of deal `deal-1` from 50000 to 75000
-- THEN a timeline entry MUST be created:
-  - `type`: `field_change`
-  - `description`: "Verwachte waarde gewijzigd van 50.000 naar 75.000"
-  - `metadata`: `{"field": "expectedValue", "from": 50000, "to": 75000}`
+- THEN the entity's timeline lists an entry with `type` `note`, the note text as its title and the author's display name
+- AND `ActivityService::publishNoteAdded()` publishes one event to Nextcloud Activity
 
 ### Requirement: Timeline MUST support manual entries
 Users MUST be able to add notes, log calls, and record meetings manually.

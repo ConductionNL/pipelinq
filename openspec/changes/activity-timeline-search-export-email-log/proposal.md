@@ -159,3 +159,12 @@ Moved from the living spec's scenario "Email activity links to Nextcloud Mail me
 ## Spec
 
 The living spec openspec/specs/activity-timeline/spec.md now lists only behaviour the timeline has. A change that builds search, export or manual e-mail logging adds its requirement back as a delta, with the scenarios above.
+
+### Document and field-change entries on the timeline
+
+Moved from the living spec's requirement "Timeline MUST capture all interaction types": the timeline lists notes, messages, bookings, linked mails, tasks and interactions, and no code writes a `document` or `field_change` entry.
+
+- GIVEN a user uploads `offerte-2026-q1.pdf` to pipeline item `deal-1`
+- THEN a timeline entry MUST be created with type `document`, description "Document toegevoegd: offerte-2026-q1.pdf" and metadata `{"fileName", "fileId"}`
+- GIVEN a user changes the `expectedValue` of deal `deal-1` from 50000 to 75000
+- THEN a timeline entry MUST be created with type `field_change` and metadata `{"field": "expectedValue", "from": 50000, "to": 75000}`
