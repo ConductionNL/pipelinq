@@ -23,7 +23,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Calls;
 
-use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Kernel\Contracts\CallMirrorInterface;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\Service\ServiceAccountUnavailableException;
@@ -310,13 +309,7 @@ class CallMirror implements CallMirrorInterface {
 	 * @return array{0: string, 1: string} Register and schema; the schema is '' when either is not configured.
 	 */
 	private function location(): array {
-		$register = $this->resolvedRegisterId();
-		$schema = $this->appConfig->getValueString(Application::APP_ID, 'mirroredCall_schema', '');
-		if ($register === '' || $schema === '') {
-			return ['', ''];
-		}
-
-		return [$register, $schema];
+		return $this->resolvedLocation(schemaKey: 'mirroredCall_schema');
 	}//end location()
 
 	/**
