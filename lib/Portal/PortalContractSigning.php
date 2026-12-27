@@ -137,13 +137,13 @@ final class PortalContractSigning {
 		return [
 			'action' => 'signContract',
 			'label' => 'Ondertekenen',
-			'textTemplate' => 'Je tekent namens {clientName}. Je bent daartoe gemachtigd als beheerder van het portaal.',
+			'textTemplate' => 'Je tekent namens {clientName}, daartoe gemachtigd als beheerder van het portaal.',
 			'buttonTemplate' => 'Onderteken',
 			'secondary' => ['action' => 'refuseContract', 'label' => 'Liever niet tekenen?', 'button' => 'Weiger met deze reden'],
 			'labels' => [
 				'en' => [
 					'label' => 'Sign',
-					'textTemplate' => 'You sign for {clientName}. You may do so as an administrator of the portal.',
+					'textTemplate' => 'You sign for {clientName}, as an administrator of the portal.',
 					'buttonTemplate' => 'Sign',
 					'secondary' => ['label' => 'Rather not sign?', 'button' => 'Refuse with this reason'],
 				],
