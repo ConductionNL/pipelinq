@@ -136,12 +136,7 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 		private ?IUserManager $userManager=null,
 		private ?IGroupManager $groupManager=null,
 	) {
-		parent::__construct(
-			container: $container,
-			appConfig: $appConfig,
-			objectService: $objectService,
-			registerResolver: $registerResolver
-		);
+		parent::__construct(container: $container, appConfig: $appConfig, objectService: $objectService, registerResolver: $registerResolver);
 	}//end __construct()
 
 	/**

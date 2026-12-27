@@ -106,12 +106,7 @@ class ExportUploadService extends AbstractExportService {
 		private ConnectorSourceRegister $connectorRegister,
 		private LoggerInterface $logger,
 	) {
-		parent::__construct(
-			container: $container,
-			appConfig: $appConfig,
-			objectService: $objectService,
-			registerResolver: $registerResolver
-		);
+		parent::__construct(container: $container, appConfig: $appConfig, objectService: $objectService, registerResolver: $registerResolver);
 	}//end __construct()
 
 	/**

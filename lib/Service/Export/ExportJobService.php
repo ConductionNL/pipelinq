@@ -111,12 +111,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 		private ExportRunSummary $summary,
 		private ?ExportJobSwitchOffNotifier $switchOffNotifier=null,
 	) {
-		parent::__construct(
-			container: $container,
-			appConfig: $appConfig,
-			objectService: $objectService,
-			registerResolver: $registerResolver
-		);
+		parent::__construct(container: $container, appConfig: $appConfig, objectService: $objectService, registerResolver: $registerResolver);
 	}//end __construct()
 
 	/**
