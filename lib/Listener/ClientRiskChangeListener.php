@@ -132,25 +132,12 @@ class ClientRiskChangeListener implements IEventListener {
 		$statusChanged = ($before['status'] ?? null) !== ($after['status'] ?? null);
 		$becameDetractor = ($after['classification'] ?? null) === 'detractor' && ($before['classification'] ?? null) !== 'detractor';
 
-		if (self::changedOn(schema: $schema, configured: $contractSchema, changed: $statusChanged) === true
-			|| self::changedOn(schema: $schema, configured: $surveySchema, changed: $becameDetractor) === true
+		if (($schema === $contractSchema && $contractSchema !== '' && $statusChanged === true)
+			|| ($schema === $surveySchema && $surveySchema !== '' && $becameDetractor === true)
 		) {
 			return (string) ($after['clientRef'] ?? '');
 		}
 
 		return '';
 	}//end clientOf()
-
-	/**
-	 * Whether the object is of the configured schema and the change that matters for it happened.
-	 *
-	 * @param string $schema     The object's schema id.
-	 * @param string $configured The configured schema id; empty when not set up.
-	 * @param bool   $changed    Whether the relevant change happened.
-	 *
-	 * @return bool True when the schema is set up, matches and changed.
-	 */
-	private static function changedOn(string $schema, string $configured, bool $changed): bool {
-		return $configured !== '' && $schema === $configured && $changed === true;
-	}//end changedOn()
 }//end class

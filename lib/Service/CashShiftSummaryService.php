@@ -199,7 +199,8 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 		$reports = [];
 		foreach ($results as $row) {
 			$till = trim((string)($row['terminalId'] ?? ''));
-			if (self::isDrawerReport(row: $row, till: $till, drawer: $drawer, day: $day) === false) {
+			$sameDay = substr((string)($row['reportDate'] ?? ''), 0, 10) === $day;
+			if ($till === '' || $sameDay === false || stripos($drawer, $till) !== 0) {
 				continue;
 			}
 
@@ -213,20 +214,4 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 
 		return $reports;
 	}//end zReportsFor()
-
-	/**
-	 * Whether a Z report is of this drawer's till and of this day.
-	 *
-	 * @param array<string, mixed> $row    The Z report.
-	 * @param string               $till   Its trimmed terminal id.
-	 * @param string               $drawer The drawer, whose name starts with its till's id.
-	 * @param string               $day    The day, as Y-m-d.
-	 *
-	 * @return bool True when the report belongs to the drawer's day.
-	 */
-	private static function isDrawerReport(array $row, string $till, string $drawer, string $day): bool {
-		return $till !== ''
-			&& substr((string)($row['reportDate'] ?? ''), 0, 10) === $day
-			&& stripos($drawer, $till) === 0;
-	}//end isDrawerReport()
 }//end class

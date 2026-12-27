@@ -263,7 +263,7 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	private function matchesSubject(array $data, EvidenceHarvest $run): bool {
 		$subjectId = $run->subjectId;
 		foreach (self::SUBJECT_LINKS[$run->sourceKey] as $field) {
-			if (self::linksTo(data: $data, field: $field, subjectId: $subjectId) === true) {
+			if (in_array($subjectId, self::linkedIds(data: $data, field: $field), true) === true) {
 				return true;
 			}
 		}
@@ -272,25 +272,27 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	}//end matchesSubject()
 
 	/**
-	 * Whether one link field of the object points at the subject; `@self` is the object's own
-	 * id or its contacts UID.
+	 * The ids one link field of the object points at; `@self` is the object's own id and, when
+	 * set, its contacts UID.
 	 *
-	 * @param array<string, mixed> $data      The object.
-	 * @param string               $field     The link field, or `@self`.
-	 * @param string               $subjectId The subject's id.
+	 * @param array<string, mixed> $data  The object.
+	 * @param string               $field The link field, or `@self`.
 	 *
-	 * @return bool True when the field names the subject.
+	 * @return array<int, string> The ids the field names.
 	 */
-	private static function linksTo(array $data, string $field, string $subjectId): bool {
+	private static function linkedIds(array $data, string $field): array {
 		if ($field !== '@self') {
-			return (string)($data[$field] ?? '') === $subjectId;
+			return [(string)($data[$field] ?? '')];
 		}
 
-		$ownId       = (string)($data['id'] ?? ($data['uuid'] ?? ''));
+		$ids         = [(string)($data['id'] ?? ($data['uuid'] ?? ''))];
 		$contactsUid = (string)($data['contactsUid'] ?? '');
+		if ($contactsUid !== '') {
+			$ids[] = $contactsUid;
+		}
 
-		return $ownId === $subjectId || ($contactsUid !== '' && $contactsUid === $subjectId);
-	}//end linksTo()
+		return $ids;
+	}//end linkedIds()
 
 	/**
 	 * Stable content hash for idempotent dedupe (source key + object id).
