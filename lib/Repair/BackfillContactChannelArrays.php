@@ -99,6 +99,7 @@ class BackfillContactChannelArrays implements IRepairStep {
 	 *
 	 * @spec exclude repair-step display name accessor, no behavioural spec surface.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Backfill client/contact emails[] and phones[] from the legacy email/phone fields (idempotent, non-destructive)';
 	}//end getName()
@@ -112,6 +113,7 @@ class BackfillContactChannelArrays implements IRepairStep {
 	 *
 	 * @spec openspec/specs/contacts-sync/spec.md#requirement-existing-records-backfill-channel-arrays-on-upgrade
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		if ($register === '') {

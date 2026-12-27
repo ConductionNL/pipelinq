@@ -83,6 +83,7 @@ class BrpRetentionJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		try {
 			$config = $this->retentionConfig();

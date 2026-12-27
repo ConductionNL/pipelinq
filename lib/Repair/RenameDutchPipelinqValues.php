@@ -161,6 +161,7 @@ class RenameDutchPipelinqValues implements IRepairStep {
 	 * @return string
 	 * @spec openspec/specs/repair-steps/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Translate stored Dutch Pipelinq enum values';
 	}//end getName()
@@ -192,6 +193,7 @@ class RenameDutchPipelinqValues implements IRepairStep {
 	 * @return void
 	 * @spec openspec/specs/repair-steps/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$tables = $this->shardTables();
 		if ($tables === []) {

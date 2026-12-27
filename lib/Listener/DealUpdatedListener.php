@@ -143,6 +143,7 @@ class DealUpdatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-002-01, REQ-FRC-003-01
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return;
@@ -241,6 +242,7 @@ class DealUpdatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-002-01, REQ-FRC-003-01
 	 */
+	#[\Override]
 	public function runDeferredWork(array $entry): void {
 		$uuid = (string)($entry['uuid'] ?? '');
 		$oldData = ($entry['oldData'] ?? []);

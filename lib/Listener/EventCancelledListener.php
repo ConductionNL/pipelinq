@@ -93,6 +93,7 @@ class EventCancelledListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/changes/marketing-events/tasks.md#3.1
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return;
@@ -146,6 +147,7 @@ class EventCancelledListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/changes/marketing-events/tasks.md#3.1
 	 */
+	#[\Override]
 	public function runDeferredWork(array $entry): void {
 		$uuid = (string)($entry['uuid'] ?? '');
 		if ($uuid === '') {
