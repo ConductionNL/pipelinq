@@ -439,7 +439,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @param string $userId The Nextcloud UID asking.
 	 * @param array<string, mixed> $view The view (the keys above).
 	 *
-	 * @return array{items: array<int, array<string, mixed>>, total: int}
+	 * @return array{items: array<int, array<string, mixed>>, total: int, buckets?: array<string, mixed>, week?: array<string, mixed>}
 	 *
 	 * @throws RuntimeException When OpenRegister is unreachable.
 	 * @throws InvalidArgumentException For a scope the user may not choose, a member outside their team, or an unknown priority.
@@ -477,6 +477,8 @@ class WorklistService implements WorklistServiceInterface {
 		$result = ['items' => $items, 'total' => count($items)];
 		if ($grouped === true) {
 			$result['buckets'] = WorkBuckets::grouped(items: $items);
+			// The week figures of the scope too, so My work's tiles send no request of their own (REQ-MW-090).
+			$result['week'] = $this->getWeekStats(userId: $userId, scope: (string)($view['scope'] ?? WorkScope::MINE));
 		}
 
 		return $result;

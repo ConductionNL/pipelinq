@@ -152,7 +152,7 @@ class WorklistController extends Controller {
 	 * GET /api/worklist/items: every open item of the session user's work
 	 * (tickets, leads, follow-up tasks) for one of My work's lists
 	 * (`?bucket=answer-today|waiting-on-me|waiting-on-customer`, or `?bucket=grouped`
-	 * for every item plus the three lists under `buckets`, one read for the page) and lens
+	 * for every item plus the three lists under `buckets` and the week figures under `week`, one read for the page) and lens
 	 * (`?lens=tickets|leads|tasks`), in `?sort=deadline|waiting|newest|priority`
 	 * order, finished work too with `?done=1`. With `?format=csv` the items download as
 	 * a file (the page's Downloaden).

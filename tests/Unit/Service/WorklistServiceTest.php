@@ -901,6 +901,44 @@ class WorklistServiceTest extends TestCase {
 	}//end testGroupedItemsAnswerTheThreeListsFromOneRead()
 
 	/**
+	 * The grouped read also answers the week figures of its scope under
+	 * `week`, equal to the week-stats read, so My work's tiles need no
+	 * request of their own; a list of one bucket carries none.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-kpi-summary-tiles-on-my-work-req-mw-090
+	 *
+	 * @return void
+	 */
+	public function testGroupedItemsCarryTheWeekFigures(): void {
+		$answered = [
+			'status' => 'resolved',
+			'occurredAt' => self::iso(modifier: 'now'),
+			'resolvedAt' => self::iso(modifier: 'now'),
+			'slaDeadline' => self::iso(modifier: '+1 day'),
+		];
+		$collections = [
+			'ticket_schema:request' => [
+				$answered + ['id' => 'r1', 'title' => 'Afvalpas'],
+				['id' => 't1', 'title' => 'Paspoort', 'status' => 'in_progress'],
+			],
+			'ticket_schema:interaction' => [['id' => 'i1', 'status' => 'converted', 'resolvedAt' => self::iso(modifier: 'now')]],
+		];
+
+		$service = $this->buildService(byCollection: $collections);
+		$grouped = $service->items(userId: 'pieter', view: ['bucket' => 'grouped']);
+
+		self::assertSame(expected: 1, actual: $grouped['week']['answered']);
+		self::assertSame(expected: 1, actual: $grouped['week']['converted']);
+		self::assertSame(expected: 'mine', actual: $grouped['week']['scope']);
+		$alone = $this->buildService(byCollection: $collections)->getWeekStats(userId: 'pieter');
+		self::assertSame(expected: $alone, actual: $grouped['week']);
+		self::assertArrayNotHasKey(
+			key: 'week',
+			array: $service->items(userId: 'pieter', view: ['bucket' => 'answer-today'])
+		);
+	}//end testGroupedItemsCarryTheWeekFigures()
+
+	/**
 	 * The header sentence counts the work by kind and what is due today.
 	 *
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list

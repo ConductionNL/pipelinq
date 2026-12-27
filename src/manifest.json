@@ -12375,7 +12375,7 @@
 						"type": "stats-block",
 						"title": "Your week so far",
 						"showTitle": true,
-						"_note": "REQ-MW-090: the four figures of the user's own tickets this calendar week, computed server side (GET /api/my-work/week-stats). No visibleWhen: a lens describes the list, not the week, so the tiles stay when the list narrows. A figure without data reads as a dash, never 0. With the Team or Organisation scope (REQ-MW-180) the figures count the tickets of that scope.",
+						"_note": "REQ-MW-090: the four figures of the user's own tickets this calendar week, computed server side, read from `week` of the grouped worklist read the lists already send, so the tiles cost no request of their own (GET /api/my-work/week-stats answers the same figures). No visibleWhen: a lens describes the list, not the week, so the tiles stay when the list narrows. A figure without data reads as a dash, never 0. With the Team or Organisation scope (REQ-MW-180) the figures count the tickets of that scope.",
 						"content": {
 							"layout": "grid",
 							"columns": 2,
@@ -12388,7 +12388,8 @@
 										"decimals": 0
 									},
 									"endpointSource": {
-										"url": "/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope"
+										"url": "/apps/pipelinq/api/worklist/items?bucket=grouped&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline",
+										"responsePath": "week"
 									},
 									"valueField": "answered"
 								},
@@ -12401,7 +12402,8 @@
 										"suffix": "%"
 									},
 									"endpointSource": {
-										"url": "/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope"
+										"url": "/apps/pipelinq/api/worklist/items?bucket=grouped&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline",
+										"responsePath": "week"
 									},
 									"valueField": "withinDeadline",
 									"emptyText": "-"
@@ -12415,7 +12417,8 @@
 										"suffix": " days"
 									},
 									"endpointSource": {
-										"url": "/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope"
+										"url": "/apps/pipelinq/api/worklist/items?bucket=grouped&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline",
+										"responsePath": "week"
 									},
 									"valueField": "averageAnswerDays",
 									"emptyText": "-"
@@ -12428,7 +12431,8 @@
 										"decimals": 0
 									},
 									"endpointSource": {
-										"url": "/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope"
+										"url": "/apps/pipelinq/api/worklist/items?bucket=grouped&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline",
+										"responsePath": "week"
 									},
 									"valueField": "converted"
 								}
