@@ -27,7 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ConsentServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
@@ -73,6 +72,7 @@ class ConsentService implements ConsentServiceInterface {
 	use SavedPayloadId;
 	use ContainerObjectService;
 	use SchemaRowArrays;
+	use OrdersConsentRecords;
 
 	/**
 	 * Default messagingConsentRecord schema slug.
@@ -757,51 +757,6 @@ class ConsentService implements ConsentServiceInterface {
 
 		return $this->newestFirst(matching: $matching)[0];
 	}//end loadLatestRecord()
-
-	/**
-	 * Records ordered newest first by `recordedAt`.
-	 *
-	 * @param array<int, array<string, mixed>> $matching The rows.
-	 *
-	 * @return array<int, array<string, mixed>> The rows, newest first.
-	 */
-	private function newestFirst(array $matching): array {
-		// Compare INSTANTS, not strings. A strcmp cannot order a record written
-		// at second resolution ('…T12:00:00Z') against one written at
-		// microsecond resolution in the same second ('…T12:00:00.123456Z'):
-		// 'Z' sorts after '.', so the older record would win. Parsing gives the
-		// right answer for either format, and for a mix of the two.
-		usort(
-			$matching,
-			static function (array $a, array $b): int {
-				$rawA = (string)($a['recordedAt'] ?? '');
-				$rawB = (string)($b['recordedAt'] ?? '');
-				$left = null;
-				$right = null;
-				try {
-					$left = new DateTimeImmutable($rawA);
-					$right = new DateTimeImmutable($rawB);
-				} catch (Throwable $e) {
-					unset($e);
-				}
-
-				// Strtotime() would truncate to whole seconds and re-create the
-				// tie this fix exists to remove, so compare with microseconds.
-				if ($left !== null && $right !== null) {
-					$cmp = ($right->format('U.u') <=> $left->format('U.u'));
-					if ($cmp !== 0) {
-						return $cmp;
-					}
-				}
-
-				// Unparseable, or genuinely simultaneous to the microsecond:
-				// the string at least makes the order deterministic.
-				return strcmp($rawB, $rawA);
-			}
-		);
-
-		return $matching;
-	}//end newestFirst()
 
 	/**
 	 * Every record for one contact (used by erasure + latest-of).
