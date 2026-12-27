@@ -50,7 +50,6 @@ use OCA\Pipelinq\Service\CtiContactMatcher;
 use OCA\Pipelinq\Service\CtiDispositionService;
 use OCA\Pipelinq\Service\CtiService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
@@ -383,7 +382,7 @@ class CtiControllerTest extends TestCase {
 
 		$logger = $this->createMock(LoggerInterface::class);
 		$normaliser = new PhoneNormaliser($appConfig, $logger);
-		$matcher = new CtiContactMatcher($container, $appConfig, $normaliser, $logger, new RegisterResolverService($appConfig));
+		$matcher = new CtiContactMatcher($container, $appConfig, $normaliser, $logger);
 
 		$service = new CtiService($container,
 			$appConfig,
@@ -393,7 +392,6 @@ class CtiControllerTest extends TestCase {
 			$this->createMock(CtiDispositionService::class),
 			$this->createMock(TicketService::class),
 			$logger,
-			new RegisterResolverService($appConfig),
 		);
 
 		$response = $this->controller($service)->screenPop();
@@ -1065,7 +1063,6 @@ class CtiControllerTest extends TestCase {
 			$this->createMock(CtiDispositionService::class),
 			$ticketService,
 			$logger,
-			new RegisterResolverService($appConfig),
 		);
 	}//end realService()
 

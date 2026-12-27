@@ -29,7 +29,6 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ContactSyncService;
 use OCA\Pipelinq\Service\ContactSyncSettingsService;
 use OCA\Pipelinq\Service\ContactVcardWriterService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\Contacts\IManager as IContactsManager;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -236,7 +235,6 @@ class ContactSyncSettingsGoldenTest extends TestCase {
 		return [
 			IConfig::class => $config,
 			IAppConfig::class => $appConfig,
-			\OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface::class => new RegisterResolverService($appConfig),
 			IContactsManager::class => $contacts,
 			ContactSyncService::class => $sync,
 			ContactVcardWriterService::class => $writer,

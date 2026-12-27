@@ -44,7 +44,6 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -90,13 +89,11 @@ class DetractorFollowUpService {
 	 * @param IAppConfig $appConfig The app config, holding the threshold and default assignee.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param LoggerInterface $logger PSR logger.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -270,7 +267,7 @@ class DetractorFollowUpService {
 	 * @return string The task's uuid, or '' when it could not be written.
 	 */
 	private function writeTask(array $task): string {
-		$register = $this->registerResolver->resolve();
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'task_schema', '');
 		if ($register === '' || $schema === '') {
 			$this->logger->warning('DetractorFollowUpService: the task surface is not configured');
@@ -303,7 +300,7 @@ class DetractorFollowUpService {
 	 * @return void
 	 */
 	private function writeResponse(array $response): void {
-		$register = $this->registerResolver->resolve();
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyResponse_schema', '');
 		if ($register === '' || $schema === '') {
 			return;

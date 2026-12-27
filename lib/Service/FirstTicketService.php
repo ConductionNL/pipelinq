@@ -28,7 +28,6 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\FirstTicketServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -66,14 +65,12 @@ class FirstTicketService implements FirstTicketServiceInterface {
 	 * @param ObjectServiceInterface $objectService Reads the ticket's client.
 	 * @param IAppConfig $appConfig Holds the register and client schema.
 	 * @param LoggerInterface $logger The logger.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly TicketService $ticketService,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -222,7 +219,7 @@ class FirstTicketService implements FirstTicketServiceInterface {
 			return '';
 		}
 
-		$register = $this->registerResolver->resolve();
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($register === '' || $schema === '') {
 			return '';

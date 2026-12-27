@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use OCA\Pipelinq\Service\RegisterResolverService;
 
 /**
  * Pins the terminal discovery and the pending Z-report read before they share their schema read.
@@ -104,7 +105,8 @@ final class PosSchemaReadJobsTest extends TestCase {
 			$appConfig,
 			$this->createMock(PosBookkeepingService::class),
 			$objectService,
-			$logger
+			$logger,
+			new RegisterResolverService($appConfig)
 		);
 	}//end job()
 

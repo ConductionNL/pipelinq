@@ -108,7 +108,7 @@ class ClientToContactsSyncScenarioTest extends TestCase {
 			$resolver,
 			objectService: $this->objectService,
 		);
-		$builder = new ContactVcardPropertyBuilder($appConfig, $this->objectService, new RegisterResolverService($appConfig));
+		$builder = new ContactVcardPropertyBuilder($appConfig, $this->objectService);
 
 		return new ContactVcardService($contacts, $writer, $builder, $logger, $reader);
 	}//end service()

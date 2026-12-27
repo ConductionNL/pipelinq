@@ -28,7 +28,6 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\LeadRotationService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\RoutingService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -159,7 +158,6 @@ class LeadRotationServiceTest extends TestCase {
 			appConfig: $appConfig,
 			timeFactory: $clock,
 			logger: $this->logger,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 

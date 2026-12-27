@@ -26,7 +26,6 @@ use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyEngineService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\PointsRuleEngine;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TierService;
 use OCP\EventDispatcher\GenericEvent;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -238,7 +237,6 @@ class LoyaltyEngineCreditGoldenTest extends TestCase {
 			eventDispatcher: $events,
 			logger: $logger,
 			objectService: $objects,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		try {

@@ -32,7 +32,6 @@ use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LoyaltyEngineServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Loyalty\LoyaltyPurchase;
 use OCA\Pipelinq\Service\Loyalty\PointsCreditRun;
 use OCA\Pipelinq\Service\Loyalty\PointsGrant;
@@ -68,7 +67,6 @@ class LoyaltyEngineService implements LoyaltyEngineServiceInterface {
 	 * @param IEventDispatcher $eventDispatcher The dispatcher.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service (ADR-084).
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -79,7 +77,6 @@ class LoyaltyEngineService implements LoyaltyEngineServiceInterface {
 		private IEventDispatcher $eventDispatcher,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -412,7 +409,7 @@ class LoyaltyEngineService implements LoyaltyEngineServiceInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function getActiveProgrammes(): array {
-		$register = $this->registerResolver->resolve();
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'loyaltyProgramme_schema', '');
 		if ($register === '' || $schema === '') {
 			return [];

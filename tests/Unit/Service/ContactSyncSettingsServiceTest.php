@@ -24,7 +24,6 @@ use OCA\Pipelinq\Service\ContactSyncService;
 use OCA\Pipelinq\Service\ContactSyncSettingsService;
 use OCA\Pipelinq\Service\ContactVcardWriterService;
 use OCA\Pipelinq\Service\LinkedContactRecords;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\Contacts\IManager as IContactsManager;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -87,7 +86,7 @@ class ContactSyncSettingsServiceTest extends TestCase {
 			$contacts,
 			$sync,
 			$writer,
-			new LinkedContactRecords($appConfig, $objects, $logger, new RegisterResolverService($appConfig)),
+			new LinkedContactRecords($appConfig, $objects, $logger),
 			$logger,
 		);
 	}//end service()

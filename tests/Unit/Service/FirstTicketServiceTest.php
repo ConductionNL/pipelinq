@@ -25,7 +25,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\FirstTicketService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -61,7 +60,7 @@ class FirstTicketServiceTest extends TestCase {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturn(null);
 
-		return new FirstTicketService($ticketService, $objects, $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class), new RegisterResolverService($this->createMock(IAppConfig::class)));
+		return new FirstTicketService($ticketService, $objects, $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class));
 	}//end service()
 
 	/**

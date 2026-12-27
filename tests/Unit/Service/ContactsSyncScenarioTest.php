@@ -81,8 +81,7 @@ class ContactsSyncScenarioTest extends TestCase {
 
 		$builder = new ContactVcardPropertyBuilder(
 			appConfig: $this->appConfig(values: ['register' => 'reg-1', 'client_schema' => 'sch-client']),
-			objectService: $objects,
-			registerResolver: new RegisterResolverService(appConfig: $this->appConfig(values: ['register' => 'reg-1', 'client_schema' => 'sch-client'])),
+			objectService: $objects
 		);
 
 		$properties = $builder->buildProperties(
@@ -119,8 +118,7 @@ class ContactsSyncScenarioTest extends TestCase {
 	public function testPersonClientFieldsMapToVcardPropertiesAndEmptyOnesAreOmitted(): void {
 		$builder = new ContactVcardPropertyBuilder(
 			appConfig: $this->appConfig(values: []),
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
-			registerResolver: new RegisterResolverService(appConfig: $this->appConfig(values: [])),
+			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class)
 		);
 
 		$full = $builder->buildProperties(
@@ -225,7 +223,8 @@ class ContactsSyncScenarioTest extends TestCase {
 		$service = new ContactLinkedUidsService(
 			appConfig: $this->appConfig(values: ['register' => 'reg-1', 'client_schema' => 'sch-client', 'contact_schema' => 'sch-contact']),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			objectService: $objects
+			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig(values: ['register' => 'reg-1', 'client_schema' => 'sch-client', 'contact_schema' => 'sch-contact'])),
 		);
 
 		$this->assertSame(expected: ['uid-client-1', 'uid-contact-1'], actual: $service->getLinkedContactsUids());

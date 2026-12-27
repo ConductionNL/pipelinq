@@ -26,7 +26,6 @@ use OCA\Pipelinq\Service\CtiContactMatcher;
 use OCA\Pipelinq\Service\CtiDispositionService;
 use OCA\Pipelinq\Service\CtiService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -137,7 +136,6 @@ class CallEventKeepsTheTicketTest extends TestCase {
 			dispositionService: $this->createMock(originalClassName: CtiDispositionService::class),
 			ticketService: $tickets,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 }//end class

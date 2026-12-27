@@ -21,7 +21,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ContactVcardPropertyBuilder;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -48,7 +47,6 @@ class ContactVcardPropertyBuilderTest extends TestCase {
 
 		$this->builder = new ContactVcardPropertyBuilder($appConfig,
 			objectService: $this->createMock(ObjectServiceInterface::class),
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end setUp()
 

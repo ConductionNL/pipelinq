@@ -30,7 +30,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use ArrayObject;
 use OCA\Pipelinq\Service\EmailMatchService;
 use OCA\Pipelinq\Service\MailMessageKey;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -122,7 +121,6 @@ class EmailMatchScenarioTest extends TestCase {
 			appConfig: $appConfig,
 			db: $db,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 

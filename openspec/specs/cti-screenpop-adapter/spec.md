@@ -90,12 +90,16 @@ The system MUST normalise all phone numbers to E.164 format for reliable contact
 - THEN the system MUST produce E.164 format: `+31612345678`
 - AND the original raw number is preserved in the contactmoment
 
+@e2e exclude covered by PhoneNormaliserTest::testNationalNumberWithSpacesKeepsTheRawInput (phpunit): with the default country NL, 06 1234 5678 gives +31612345678 and the raw input comes back as given; making the national branch drop the country code fails it.
+
 #### Scenario: International format number normalised correctly
 
 - GIVEN a phone number arrives in international format with country code: `+33 1 42 68 53 00` (France)
 - WHEN the lookup service normalises the number
 - THEN the system MUST produce E.164 format: `+33142685300`
 - AND the country code is preserved in the normalised number (not forced to org's default)
+
+@e2e exclude covered by PhoneNormaliserTest::testInternationalNumberKeepsItsOwnCountryCode (phpunit): +33 1 42 68 53 00 gives +33142685300 under the NL default, so the French code is kept; forcing the default code fails it.
 
 #### Scenario: E.164 number passes through unchanged
 

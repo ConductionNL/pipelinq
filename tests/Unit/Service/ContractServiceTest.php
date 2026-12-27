@@ -28,7 +28,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Pipelinq\Service\ContractService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -54,7 +53,6 @@ class ContractServiceTest extends TestCase {
 		$this->service = new ContractService($this->createMock(IAppConfig::class),
 			$this->createMock(ContainerInterface::class),
 			$this->createMock(LoggerInterface::class),
-			new RegisterResolverService($this->createMock(IAppConfig::class)),
 		);
 	}//end setUp()
 
@@ -179,7 +177,6 @@ class ContractServiceTest extends TestCase {
 		$service = new ContractService($this->createMock(IAppConfig::class),
 			$this->createMock(ContainerInterface::class),
 			$this->createMock(LoggerInterface::class),
-			new RegisterResolverService($this->createMock(IAppConfig::class)),
 			new \OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph(settingsDir: '/nonexistent/Settings'),
 		);
 

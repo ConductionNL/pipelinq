@@ -27,7 +27,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/ticket-links-known-sender/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client-req-itq-007
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * Resolves a ticket sender's address to one contact and its client.
  *
- * @spec openspec/changes/ticket-links-known-sender/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client-req-itq-007
  */
 class TicketSenderParties {
 
@@ -77,7 +77,7 @@ class TicketSenderParties {
 	 *
 	 * @return array<string, string> `contact` and/or `client` to set; empty when there is nothing to add.
 	 *
-	 * @spec openspec/changes/ticket-links-known-sender/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client-req-itq-007
 	 */
 	public function patchFor(array $ticket): array {
 		$email = trim((string)($ticket['reporterEmail'] ?? ''));
@@ -108,7 +108,7 @@ class TicketSenderParties {
 	 *
 	 * @return array<string, string> `contact` and, when the contact has one, `client`; empty for an unknown or shared address.
 	 *
-	 * @spec openspec/changes/ticket-links-known-sender/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-a-ticket-from-a-known-sender-names-its-contact-and-client-req-itq-007
 	 */
 	public function partiesFor(string $address): array {
 		$email = strtolower(trim($address));

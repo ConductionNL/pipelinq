@@ -88,7 +88,6 @@ class DetractorFollowUpServiceTest extends TestCase {
 			$appConfig,
 			$objectService,
 			$this->createMock(LoggerInterface::class),
-			new RegisterResolverService($appConfig),
 		);
 	}//end service()
 
@@ -300,6 +299,7 @@ class DetractorFollowUpServiceTest extends TestCase {
 			$appConfig,
 			$this->createMock(ObjectServiceInterface::class),
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService($appConfig),
 		);
 	}//end aggregation()
 }//end class

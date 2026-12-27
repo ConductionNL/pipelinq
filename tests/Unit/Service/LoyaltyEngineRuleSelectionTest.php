@@ -100,7 +100,7 @@ class LoyaltyEngineRuleSelectionTest extends TestCase {
 		);
 
 		$tierService = $this->getMockBuilder(className: TierService::class)
-			->setConstructorArgs([$appConfig, $accounts, $events, $logger, $objects])
+			->setConstructorArgs([$appConfig, $accounts, $events, $logger, $objects, new RegisterResolverService(appConfig: $appConfig)])
 			->onlyMethods(['updateTierIfNeeded'])
 			->getMock();
 		$tierService->method('updateTierIfNeeded')->willReturn(['from' => null, 'to' => null, 'changed' => false]);
@@ -114,7 +114,6 @@ class LoyaltyEngineRuleSelectionTest extends TestCase {
 			eventDispatcher: $events,
 			logger: $logger,
 			objectService: $objects,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		return $engine->processPosTransaction(customerId: 'anna', transaction: $transaction);

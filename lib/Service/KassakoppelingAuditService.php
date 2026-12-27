@@ -47,7 +47,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\KassakoppelingAuditServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
@@ -106,7 +105,6 @@ class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface 
 	 * @param BelastingdienstExportService $exporter The export builder.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -114,7 +112,6 @@ class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface 
 		private BelastingdienstExportService $exporter,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -665,7 +662,7 @@ class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface 
 	 * @throws OCSNotFoundException When the register or schema is unset.
 	 */
 	private function config(): array {
-		$register = $this->registerResolver->resolve();
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, self::SCHEMA_KEY, '');
 
 		if ($register === '' || $schema === '') {

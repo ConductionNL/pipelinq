@@ -30,7 +30,6 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\ContractService;
 use OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -109,7 +108,6 @@ class ContractServiceCoverageTest extends TestCase {
 			$appConfig,
 			$container ?? $this->createMock(ContainerInterface::class),
 			$logger ?? $this->createMock(LoggerInterface::class),
-			new RegisterResolverService($appConfig),
 			$graph ?? $this->graph(['transitions' => []]),
 		);
 	}//end service()

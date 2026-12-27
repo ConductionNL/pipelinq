@@ -31,7 +31,6 @@ use OCA\OpenRegister\Service\EmailMessageRef;
 use OCA\OpenRegister\Service\LinkTarget;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\EmailMatchServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\AnyPayloadToArray;
 use OCA\Pipelinq\Util\RowIdOf;
 use OCP\IAppConfig;
@@ -117,14 +116,12 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 * @param IAppConfig $appConfig App configuration.
 	 * @param IDBConnection $db Database connection (Mail DB query).
 	 * @param LoggerInterface $logger Logger.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
 		private IDBConnection $db,
 		private LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 
 	}//end __construct()
@@ -960,7 +957,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 * @return string The configured register slug, or '' when unconfigured.
 	 */
 	private function registerSlug(): string {
-		$registerSlug = $this->registerResolver->resolve();
+		$registerSlug = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		if ($registerSlug === '') {
 			$this->logger->warning(
 				'Pipelinq: app-config "register" is not configured; OpenRegister calls are refused, not run unscoped'

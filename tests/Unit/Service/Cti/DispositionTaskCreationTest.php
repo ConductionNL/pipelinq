@@ -24,7 +24,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Cti;
 
 use OCA\Pipelinq\Service\Cti\EscalationQueues;
 use OCA\Pipelinq\Service\CtiDispositionService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -122,7 +121,7 @@ final class DispositionTaskCreationTest extends TestCase {
 		$queues = $this->createMock(EscalationQueues::class);
 		$queues->method('find')->with('q-1')->willReturn(['id' => 'q-1', 'label' => 'Tweede lijn', 'groupId' => 'grp-2']);
 
-		return new CtiDispositionService($container, $appConfig, $tickets, $queues, $this->logger, new RegisterResolverService($appConfig));
+		return new CtiDispositionService($container, $appConfig, $tickets, $queues, $this->logger);
 
 	}//end service()
 

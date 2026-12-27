@@ -27,7 +27,6 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Cti\EscalationQueues;
 use OCA\Pipelinq\Util\EntityAccessorTrait;
 use OCP\IAppConfig;
@@ -75,7 +74,6 @@ class CtiDispositionService {
 	 * @param TicketService $ticketService Unified ticket resolver.
 	 * @param EscalationQueues $queues The escalation queues.
 	 * @param LoggerInterface $logger Logger.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private ContainerInterface $container,
@@ -83,7 +81,6 @@ class CtiDispositionService {
 		private TicketService $ticketService,
 		private EscalationQueues $queues,
 		private LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -264,7 +261,7 @@ class CtiDispositionService {
 	 * @return array{0: string, 1: string}|null
 	 */
 	private function taskTarget(): array|null {
-		$register = $this->registerResolver->resolve();
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$taskSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'task_schema', '');
 		if ($register === '' || $taskSchema === '') {
 			$this->logger->warning('CTI disposition: task register/schema not configured -- skipping task creation.');

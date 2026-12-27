@@ -397,12 +397,12 @@ class ContractControllerTest extends TestCase {
 				appConfig: $appConfig,
 				container: $container,
 				logger: $logger,
-				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
 			revenueService: new RecurringRevenueService(
 				appConfig: $appConfig,
 				container: $container,
 				logger: $logger,
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
 			privilege: new CrmPrivilegeCheck($this->userSession, new ObjectOwnerAccessPolicy(
 				groupManager: $this->groupManager,
@@ -415,7 +415,7 @@ class ContractControllerTest extends TestCase {
 			container: $container,
 			logger: $logger,
 			figuresService: new ContractFiguresService(
-				revenueService: new RecurringRevenueService(appConfig: $appConfig, container: $container, logger: $logger),
+				revenueService: new RecurringRevenueService(appConfig: $appConfig, container: $container, logger: $logger, registerResolver: new RegisterResolverService(appConfig: $appConfig)),
 			),
 		);
 	}//end buildController()

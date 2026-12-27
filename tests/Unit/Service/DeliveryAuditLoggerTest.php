@@ -32,7 +32,6 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
@@ -92,7 +91,6 @@ class DeliveryAuditLoggerTest extends TestCase {
 		return new DeliveryAuditLogger($appConfig,
 			$log ?? $this->createMock(LoggerInterface::class),
 			objectService: $objectService,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end buildLogger()
 
