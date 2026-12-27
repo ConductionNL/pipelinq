@@ -320,7 +320,7 @@ class QuoteController extends Controller {
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
 	public static function validUntil(string $value, DateTimeImmutable $today, int $days=self::DEFAULT_VALID_DAYS): ?string {
-		return (new QuoteValidity())->until(value: $value, today: $today, days: $days);
+		return (new QuoteValidity(today: $today, days: $days))->until(value: $value);
 	}//end validUntil()
 
 	/**
