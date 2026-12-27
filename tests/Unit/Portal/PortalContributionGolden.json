@@ -1164,6 +1164,7 @@
                     {
                         "id": "details",
                         "title": "Soort en details",
+                        "nextLabel": "Verder naar bijlagen",
                         "fields": [
                             "requestType",
                             "environment",
@@ -1190,7 +1191,11 @@
                         "title": "Verstuur",
                         "review": true
                     }
-                ]
+                ],
+                "draft": {
+                    "retentionDays": 30
+                },
+                "draftLabel": "Bewaar als concept"
             },
             {
                 "id": "replyToRequest",
@@ -1232,7 +1237,7 @@
                         "help": "Een schermafbeelding of document helpt ons het snelst. Niet verplicht.",
                         "type": "file",
                         "multiple": false,
-                        "maxSizeMb": 20
+                        "maxSizeMb": 50
                     }
                 },
                 "submitLabel": "Verstuur antwoord",
