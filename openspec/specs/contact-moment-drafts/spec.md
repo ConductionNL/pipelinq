@@ -71,6 +71,7 @@ form's content on screen, SHALL tell the agent to log in again in a new tab, and
 SHALL save on the next Save once the session is back.
 
 #### Scenario: The session ends during a long call
+@e2e exclude covered by tests/vitest/contactMomentSessionEnded.spec.js (vitest, on the quick log form): a save refused with 412 keeps the subject and notes, shows "Your session has ended" with no raw error, and the next Save fetches a fresh request token and creates the contact moment; ignoring the ended-session status, skipping the token refresh or showing the raw error fails it.
 
 - GIVEN an agent's session expired while they typed
 - WHEN they press Save

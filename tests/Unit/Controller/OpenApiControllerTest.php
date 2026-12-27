@@ -19,9 +19,12 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\OpenApiController;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use ReflectionProperty;
 
 /**
@@ -63,6 +66,34 @@ class OpenApiControllerTest extends TestCase {
 		$this->assertSame(expected: '9.8.7', actual: $document['info']['version']);
 		$this->assertArrayHasKey(key: '/openapi.json', array: $document['paths']);
 	}//end testServesTheShippedDocument()
+
+	/**
+	 * The description is a public page that needs no login and no CSRF token, so anyone can read it.
+	 *
+	 * @return void
+	 */
+	public function testTheDescriptionIsOpenToAnonymousReaders(): void {
+		$method = new ReflectionMethod(OpenApiController::class, 'show');
+
+		$this->assertCount(expectedCount: 1, haystack: $method->getAttributes(PublicPage::class));
+		$this->assertCount(expectedCount: 1, haystack: $method->getAttributes(NoCSRFRequired::class));
+	}//end testTheDescriptionIsOpenToAnonymousReaders()
+
+	/**
+	 * A missing document answers 404 and is still readable from any origin.
+	 *
+	 * @return void
+	 */
+	public function testAMissingDocumentIsStillReadableFromAnyOrigin(): void {
+		$dir = sys_get_temp_dir().'/openapi-cors-'.uniqid();
+		mkdir($dir);
+
+		$response = $this->controller(appPath: $dir)->show();
+		rmdir($dir);
+
+		$this->assertSame(expected: 404, actual: $response->getStatus());
+		$this->assertSame(expected: '*', actual: $this->headersOf(response: $response)['Access-Control-Allow-Origin']);
+	}//end testAMissingDocumentIsStillReadableFromAnyOrigin()
 
 	/**
 	 * Empty JSON objects in the document stay objects when served.
