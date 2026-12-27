@@ -459,9 +459,10 @@ The PipelineForm MUST allow associating a pipeline with a saved view to define w
 The admin settings MUST allow customizing the list of available lead source values. Lead sources are managed as system tags (via `SystemTagService`) and displayed using the reusable `TagManager` component.
 
 #### Scenario: Default lead sources
+@e2e exclude covered by InitializeSettingsTest::testEveryStepSucceeds (phpunit): the repair step asks `ensureDefaults` for `pipelinq_lead_source` with the ten sources below, and SystemTagServiceWritesTest::testSeedsOnlyMissingDefaults asserts that `ensureDefaults` creates only the missing ones and logs one that fails. The list now names `tender`, which the step has seeded and the spec left out
 - GIVEN a fresh Pipelinq installation
 - WHEN the repair step (`InitializeSettings`) runs
-- THEN `SystemTagService::ensureDefaults()` MUST create the following lead sources with objectType `pipelinq_lead_source`: `website`, `email`, `phone`, `referral`, `partner`, `campaign`, `social_media`, `event`, `other`
+- THEN `SystemTagService::ensureDefaults()` MUST create the following lead sources with objectType `pipelinq_lead_source`: `website`, `email`, `phone`, `referral`, `partner`, `campaign`, `social_media`, `event`, `tender`, `other`
 
 #### Scenario: List lead sources
 - GIVEN the admin views the Lead Sources section
