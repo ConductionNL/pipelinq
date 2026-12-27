@@ -138,11 +138,6 @@ parameters:
 			path: lib/Service/CalendarSyncService.php
 
 		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\CallbackService\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/CallbackService.php
-
-		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\EmailSyncService\\:\\:\\$logger is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/EmailSyncService.php

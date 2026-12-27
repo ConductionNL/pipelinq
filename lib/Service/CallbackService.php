@@ -28,7 +28,6 @@ use OCA\Pipelinq\Kernel\Contracts\CallbackServiceInterface;
 use OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph;
 use OCP\IGroupManager;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 
 /**
  * Service for callback request operations.
@@ -87,13 +86,11 @@ class CallbackService implements CallbackServiceInterface {
 	 *
 	 * @param IGroupManager $groupManager The group manager.
 	 * @param IUserSession $userSession The user session.
-	 * @param LoggerInterface $logger The logger.
 	 * @param SchemaLifecycleGraph $lifecycleGraph Reads the Task status graph from its schema.
 	 */
 	public function __construct(
 		private IGroupManager $groupManager,
 		private IUserSession $userSession,
-		private LoggerInterface $logger,
 		private SchemaLifecycleGraph $lifecycleGraph = new SchemaLifecycleGraph(),
 	) {
 	}//end __construct()
