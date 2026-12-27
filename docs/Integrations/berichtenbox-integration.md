@@ -26,7 +26,7 @@ ingests replies as new Contactmomenten on the parent zaak.
 2. **PKI-overheid certificate** for the tenant organisation (one cert per
    gemeente). Store the PEM-encoded private key and certificate in
    openregister's key-vault under `pipelinq:pki:<tenant>`.
-3. **Logius webhook secret** — Logius generates a shared HMAC secret used to
+3. **Logius webhook secret**: Logius generates a shared HMAC secret used to
    sign the read-receipt and inbound-reply webhooks. Store it in app config
    key `logius_webhook_secret`.
 
@@ -59,7 +59,7 @@ element and validates via `DOMDocument`.
 Seed templates ship in `lib/Settings/register.d/85-berichtenbox-templates.json`
 and are imported on first run via the OR `ConfigurationService::importFromApp()`
 repair step (see [[reference_or-register-import-via-repair-step]] for why a
-post-migration repair step is required — `occ app:enable` runs migrations
+post-migration repair step is required: `occ app:enable` runs migrations
 before peer-app autoloaders are loaded).
 
 ## Endpoints
@@ -125,24 +125,24 @@ Prometheus metric names that the next iteration of the bridge will emit
 
 ## Troubleshooting
 
-**A message is stuck in `failed`** — check `failureReason`. If the cause is
+**A message is stuck in `failed`**: check `failureReason`. If the cause is
 transient (rate limit, network) call `POST /api/admin/berichtenbox/message/
 {id}/retry` to re-queue; the retryCount is reset, so it gets the full backoff
 schedule again.
 
-**A burger says "I never got the email" but `deliveryStatus = sent`** — the
+**A burger says "I never got the email" but `deliveryStatus = sent`**: the
 message landed in MijnOverheid; the 5-day fallback will email them
 automatically if they don't open it in time. If they don't have a known email
 on file, escalate to a manual contact.
 
-**Logius returns 401** — token endpoint URL or client credentials are wrong;
+**Logius returns 401**: token endpoint URL or client credentials are wrong;
 verify `logius_token_url`, `logius_client_id`, `logius_client_secret` in
 app config.
 
-**Webhook returns 422 "Invalid webhook signature"** — `logius_webhook_secret`
+**Webhook returns 422 "Invalid webhook signature"**: `logius_webhook_secret`
 in app config does not match the Logius-configured shared secret. Rotate
 both in lockstep.
 
-**No mailbox + no email** — the message remains in `queued` (the bridge logs
+**No mailbox + no email**: the message remains in `queued` (the bridge logs
 a WARNING with `messageId`). Operators must either capture the burger's
 email and re-queue, or contact them via post / telephone.

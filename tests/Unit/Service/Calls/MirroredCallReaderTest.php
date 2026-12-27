@@ -34,6 +34,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class MirroredCallReaderTest extends TestCase {
 	private const NOW = 1791813600;
