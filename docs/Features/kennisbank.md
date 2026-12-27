@@ -1,6 +1,6 @@
 # kennisbank
 
-**Status:** Deprecated — superseded by the xWiki integration.
+**Status:** Deprecated, superseded by the xWiki integration.
 
 > The bespoke in-app kennisbank (Pipelinq's original Markdown article
 > editor + `kennisartikel` / `kenniscategorie` / `kennisfeedback` schemas)

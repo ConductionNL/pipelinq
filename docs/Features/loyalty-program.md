@@ -7,23 +7,23 @@ sidebar_position: 50
 
 Pipelinq ships a native loyalty engine for brands, retailers, horeca and webshops
 that want a "stempelkaart" / points / gift-card system fully integrated with their
-POS, customer (`klant`) and contact data — no third-party SaaS, no scattered data.
+POS, customer (`klant`) and contact data, with no third-party SaaS, no scattered data.
 
 ## What it does
 
-- **Programmes per brand** — every brand/retailer runs its own programme with its
+- **Programmes per brand**: every brand/retailer runs its own programme with its
   own rules, tiers and rewards.
-- **Points ledger** — every credit / debit / expiry / adjustment is recorded as
+- **Points ledger**: every credit / debit / expiry / adjustment is recorded as
   an immutable `PointsLedgerEntry`. Balances are denormalised on the account but
   the ledger is always the source of truth (financial audit, RJ 270).
-- **Tier classification** — `lifetimePoints`, rolling 12-month points or annual
+- **Tier classification**: `lifetimePoints`, rolling 12-month points or annual
   spend; upgrades fire immediately, downgrades respect a programme policy
   (`end_of_year` / `end_of_quarter` / `none`).
-- **Redemption** — customers reserve a reward; points are debited atomically and
+- **Redemption**: customers reserve a reward; points are debited atomically and
   a unique `beloningCode` is generated. POS validates and consumes.
-- **Gift cards** — unique serial + bcrypt-hashed PIN (never plaintext). Supports
+- **Gift cards**: unique serial + bcrypt-hashed PIN (never plaintext). Supports
   full, partial and split redemption. PCI-DSS posture: no card number storage.
-- **Reporting & liability** — programme KPIs (active accounts, points issued /
+- **Reporting & liability**: programme KPIs (active accounts, points issued /
   redeemed / expired, breakage %, redemption rate, cost %), tier distribution,
   outstanding-points liability per IFRS 15 / RJ 270.
 
@@ -51,7 +51,7 @@ POS, customer (`klant`) and contact data — no third-party SaaS, no scattered d
 
 The **Loyalty → Enroll** view is a small form (`klantId`, programme, terms
 version). The customer MUST tick "I agree to store my loyalty data and contact
-me with offers" — the form will not submit otherwise. The acceptance flag,
+me with offers": the form will not submit otherwise. The acceptance flag,
 timestamp and terms version are written to the `klantLoyaltyAccount` object as
 `optInAccepted`, `optInTimestamp`, `optInTermsVersion`.
 
@@ -73,7 +73,7 @@ points. The engine:
    updates the denormalised balance. The tier is re-evaluated; an upgrade fires
    immediately, a scheduled downgrade is queued via `TierDowngradeJob`.
 
-Engine failures NEVER halt the POS flow — they are caught and logged.
+Engine failures NEVER halt the POS flow. They are caught and logged.
 
 ## Gift cards in 30 seconds
 
@@ -83,7 +83,7 @@ Engine failures NEVER halt the POS flow — they are caught and logged.
 - **Activate**: cards are issued in `status=issued` and activated on POS
   settlement (`POST /api/loyalty/gift-card/activate/{giftCardId}`).
 - **Redeem**: `POST /api/loyalty/gift-card/redeem` with `{giftCardId, pin,
-  amount, posTransactionId}`. Partial redemption is supported — the response
+  amount, posTransactionId}`. Partial redemption is supported: the response
   carries `amountApplied`, `balanceAfter`, `changeAmount`.
 - **Refund**: `GiftCardService::refundGiftCard` increases the balance and
   re-activates a depleted card.
@@ -110,7 +110,7 @@ view; export it to your accounting tool.
   object linked to the customer (accounts, ledger, redemptions, gift cards).
 - Deletion: `DELETE /api/loyalty/gdpr/{klantId}` anonymises `klantId` on accounts,
   ledger entries and redemptions; blocks the customer's gift cards. Ledger
-  entries are NEVER deleted — they're retained for financial audit (RJ 270).
+  entries are NEVER deleted. They're retained for financial audit (RJ 270).
 
 ## API quick reference
 
@@ -135,9 +135,9 @@ view; export it to your accounting tool.
 
 ## Events emitted
 
-- `loyalty.points.credited` — fired after a successful credit; payload
+- `loyalty.points.credited`: fired after a successful credit; payload
   `{accountId, programmeId, aantal, balansNa}`.
-- `loyalty.tier.changed` — fired on tier upgrade or downgrade; payload
+- `loyalty.tier.changed`: fired on tier upgrade or downgrade; payload
   `{accountId, fromTierId, toTierId, toTierNaam, benefits}`.
 
 External notifications (email/SMS) are wired by openconnector / launchpad on top

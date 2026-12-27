@@ -1,6 +1,6 @@
 # Outbound Messaging (WhatsApp / SMS)
 
-Pipelinq sends outbound WhatsApp and SMS messages to clients and contacts —
+Pipelinq sends outbound WhatsApp and SMS messages to clients and contacts,
 from an agent on a Client or Contact detail page, and automatically as part of
 an SLA escalation chain. Every message is consent-gated, budget-gated, template
 -gated (WhatsApp), transported through OpenRegister's `MessageDispatchProvider`
@@ -17,11 +17,11 @@ wired by the `outbound-messaging-provider-wiring` change.
 |------|----------|----------------------|-------|
 | Primary SMS + zero-cost test ring | **Bird** (ex-MessageBird) | `messagebird-sms` | Amsterdam HQ, EU residency; `test_…` access keys validate a send request without dispatching, at zero cost |
 | SMS fallback | **CM.com** | `cmcom-sms` | Breda HQ, Premier BSP; used when a tender requires a Dutch Premier-BSP with central-government references |
-| **Default production WhatsApp** | **CM.com BSP** | `whatsapp-bsp` | Owner decision 2026-07-06 ("gov friendly") — Premier BSP, Breda HQ, Dutch central-government references (ministries, DUO, CJIB) |
+| **Default production WhatsApp** | **CM.com BSP** | `whatsapp-bsp` | Owner decision 2026-07-06 ("gov friendly"): Premier BSP, Breda HQ, Dutch central-government references (ministries, DUO, CJIB) |
 | WhatsApp CI/dev harness + per-tenant opt-in | **Meta Cloud API** | `whatsapp-cloud-api` | Free test number + up to 5 test recipients returning real `wamid.*` and production webhooks; an explicit per-tenant opt-in alternative (no platform fee) |
 
 `channelProvider` rows are per-tenant configuration, so the WhatsApp leg is a
-routing choice per tenant — the seed default points at `whatsapp-bsp` for
+routing choice per tenant: the seed default points at `whatsapp-bsp` for
 production.
 
 **Deferred (consciously, no OR/OC issue filed):** a Bird-native WhatsApp leg
@@ -29,7 +29,7 @@ would need a new OpenConnector `bird-whatsapp` source **and** an addition to
 OpenRegister's `MessageDispatchProvider::ALLOWED_SOURCES`
 (`cmcom-sms`, `messagebird-sms`, `twilio-sms`, `whatsapp-cloud-api`,
 `whatsapp-bsp`). With CM.com `whatsapp-bsp` as the default and Meta as the
-harness/opt-in, there is no demand driver — revisit only on tenant demand.
+harness/opt-in, there is no demand driver. Revisit only on tenant demand.
 
 ## Configuring a provider (admin)
 
@@ -38,12 +38,12 @@ Settings → **Messaging (WhatsApp/SMS)**:
 1. Create a `channelProvider` row: pick the `kind` (`sms` / `whatsapp-cloud-api`
    / `whatsapp-bsp`), the `vendor`, the OpenConnector `sourceId`, the sender
    `phoneNumber`, a `webhookSecret`, and a failover `priority` (lower wins).
-   There is **no credential field** — vendor credentials live exclusively on the
+   There is **no credential field**: vendor credentials live exclusively on the
    OpenConnector source (`MessageDispatchProvider` never handles a credential).
 2. Copy the inbound webhook URL shown per provider
    (`/apps/pipelinq/api/messaging-webhooks/{whatsapp|sms}/{providerId}`) into the
    provider console.
-3. Run the **connectivity test** — a zero-cost request through the OR leaf. A
+3. Run the **connectivity test**: a zero-cost request through the OR leaf. A
    mock-flagged source returns its canned response with a "mock mode" badge; a
    degraded leaf shows the cause (source missing / leaf unavailable) rather than
    a 500.
@@ -57,7 +57,7 @@ live for a source:
 1. Add the vendor credentials to the **OpenConnector source** (admin-owned).
 2. Remove `configuration.mock` from the source.
 
-No pipelinq change is required to go live — the app addresses the source by
+No pipelinq change is required to go live: the app addresses the source by
 slug and the credential home is OpenConnector.
 
 ## Consent model
@@ -94,7 +94,7 @@ Every successful outbound send (agent composer or SLA escalation) writes a
 `contactmoment` through the unified `ContactmomentService` write path: WhatsApp
 as `channel: chat` with `channelMetadata.platform = whatsapp`, SMS as the
 `channel: sms` enum value, both with `direction: outbound`, `messageId` and
-`conversationId`. The audit write is log-and-continue — it never blocks, fails,
+`conversationId`. The audit write is log-and-continue: it never blocks, fails,
 or rolls back the send.
 
 ## Testing
@@ -116,5 +116,5 @@ or rolls back the send.
   > **Not live-verified in this delivery.** Live provider keys were not available
   > when this change shipped, so the live-gate leg is config-ready-but-untested.
   > The mock-mode contract ring is fully green; a live smoke send (and the Bird
-  > no-delivery-callback gap — status flows are exercised by webhook fixtures)
+  > no-delivery-callback gap: status flows are exercised by webhook fixtures)
   > stays a runbook item.

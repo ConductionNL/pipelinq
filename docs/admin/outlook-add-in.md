@@ -3,7 +3,7 @@ SPDX-License-Identifier: EUPL-1.2
 SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 
-# Outlook add-in — administrator guide
+# Outlook add-in: administrator guide
 
 Pipelinq ships an Outlook add-in. A colleague reading a mail in Outlook opens
 the Pipelinq pane next to it, sees whether the sender is already a contact or
