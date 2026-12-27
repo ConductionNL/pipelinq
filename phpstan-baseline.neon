@@ -231,11 +231,29 @@ parameters:
 			count: 1
 			path: lib/AppInfo/Application.php
 
-		# SetupController: DataResponse generic type mismatch — the OCP stub uses a strict
-		# generic T constraint (DataResponseType) that doesn't match plain arrays. Runtime works.
-		# 6 pre-existing + 3 from the seed-demo-data action (align-claims-and-first-hour)
-		# + 1 from the skip-demo-data action (the optional demo-data step has to be
-		# satisfiable without seeding, or it covers the app with the setup wizard).
+		# ---------------------------------------------------------------------
+		# Added 2026-08-12 (nextcloud-coding-standard migration, PR #809).
+		#
+		# These six are NOT new defects. They are pre-existing code that only
+		# became visible when nextcloud/ocp went ^31 -> ^34: the v34 stubs type
+		# ISystemTagObjectMapper's tag ids precisely as string / list<string>,
+		# where v31 was loose. Nothing in #809 touched this logic — the
+		# identical code is on development at SystemTagCrudService.php:225
+		# (the strict in_array) and :141 (tagIds: [$tagId]).
+		# ---------------------------------------------------------------------
+
+		# SystemTagCrudService: system tag ids are STRINGS throughout
+		# ISystemTagObjectMapper, but this service carries them as int. The
+		# consequence is a live bug — isTagUsedByOtherTypes() compares an int
+		# strictly against list<string>, so it can never return true, and
+		# unassignAndCleanup() therefore deletes a global tag that other object
+		# types may still use. Tracked in
+		# https://github.com/ConductionNL/pipelinq/issues/810.
+		#
+		# Deliberately NOT fixed in #809: repairing the guard makes the method
+		# start returning true, which changes what gets deleted. That is a
+		# behavioural change and #809 is a whitespace/brace reformat plus a
+		# toolchain bump. It needs its own PR and its own regression test.
 		-
 			message: "#^Parameter \\$tagIds of method OCP\\\\SystemTag\\\\ISystemTagObjectMapper\\:\\:assignTags\\(\\) expects array\\<int, string\\>\\|string, array\\<int, int\\> given\\.$#"
 			count: 1
