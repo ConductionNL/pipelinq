@@ -164,15 +164,7 @@ class ShillinqInvoiceReader {
 	 */
 	private function mayReadInvoices(): bool {
 		try {
-			$register = $this->container->get('OCA\OpenRegister\Db\RegisterMapper')->find(
-				id: self::SHILLINQ_REGISTER,
-				_rbac: false,
-				_multitenancy: false
-			);
-			$schema   = $this->container->get('OCA\OpenRegister\Db\SchemaMapper')->findBySlugInIds(
-				slug: self::AR_INVOICE_SCHEMA,
-				schemaIds: $register->getSchemas()
-			);
+			$schema = $this->invoiceSchema();
 			if ($schema === null) {
 				return false;
 			}
@@ -189,6 +181,27 @@ class ShillinqInvoiceReader {
 			return false;
 		}//end try
 	}//end mayReadInvoices()
+
+	/**
+	 * The accounts-receivable invoice schema of Shillinq's register, read without RBAC.
+	 *
+	 * Called inside mayReadInvoices()'s try: a missing or failing OpenRegister throws here
+	 * and is answered there.
+	 *
+	 * @return object|null The schema, or null when the register has none.
+	 */
+	private function invoiceSchema(): ?object {
+		$register = $this->container->get('OCA\OpenRegister\Db\RegisterMapper')->find(
+			id: self::SHILLINQ_REGISTER,
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		return $this->container->get('OCA\OpenRegister\Db\SchemaMapper')->findBySlugInIds(
+			slug: self::AR_INVOICE_SCHEMA,
+			schemaIds: $register->getSchemas()
+		);
+	}//end invoiceSchema()
 
 	/**
 	 * Ask the handler for read on the schema, in the shape it takes.

@@ -423,46 +423,27 @@ class ContactmomentService implements ContactmomentServiceInterface {
 			return [];
 		}
 
-		return self::objectDataOf(entity: $entity) ?? self::serialisedOf(entity: $entity) ?? [];
+		return self::arrayFrom(entity: $entity, method: 'getObject') ?? self::arrayFrom(entity: $entity, method: 'jsonSerialize') ?? [];
 	}//end entityToArray()
 
 	/**
-	 * An entity's object data, when it has array object data.
+	 * What one of an entity's methods returns, when the entity has that method and it returns an array.
 	 *
 	 * @param object $entity The entity.
+	 * @param string $method The method: getObject or jsonSerialize.
 	 *
 	 * @return array<string, mixed>|null The data, or null.
 	 */
-	private static function objectDataOf(object $entity): ?array {
-		if (method_exists($entity, 'getObject') === false) {
+	private static function arrayFrom(object $entity, string $method): ?array {
+		if (method_exists($entity, $method) === false) {
 			return null;
 		}
 
-		$data = $entity->getObject();
+		$data = $entity->$method();
 		if (is_array($data) === false) {
 			return null;
 		}
 
 		return $data;
-	}//end objectDataOf()
-
-	/**
-	 * An entity serialised to an array, when it serialises to one.
-	 *
-	 * @param object $entity The entity.
-	 *
-	 * @return array<string, mixed>|null The data, or null.
-	 */
-	private static function serialisedOf(object $entity): ?array {
-		if (method_exists($entity, 'jsonSerialize') === false) {
-			return null;
-		}
-
-		$data = $entity->jsonSerialize();
-		if (is_array($data) === false) {
-			return null;
-		}
-
-		return $data;
-	}//end serialisedOf()
+	}//end arrayFrom()
 }//end class

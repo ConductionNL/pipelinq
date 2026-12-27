@@ -636,24 +636,34 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 * @return array<string, mixed> The log entry.
 	 */
 	private function logEntry(ReceiptAction $action, array $fields): array {
-		$transaction = $action->transaction;
-		$template    = $action->template;
-		$status      = $fields['status'];
+		$status = $fields['status'];
 		unset($fields['status']);
 
-		return array_merge(
-			[
-				'transaction' => (string)($transaction['id'] ?? $transaction['uuid'] ?? ''),
-				'template' => (string)($template['id'] ?? $template['uuid'] ?? ''),
-				'action' => $action->action,
-				'status' => $status,
-				'invoiceNumber' => (string)($transaction['invoiceNumber'] ?? ''),
-				'printedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			],
-			$fields,
-			['actor' => $action->userId]
-		);
+		return array_merge($this->actionFields(action: $action, status: $status), $fields, ['actor' => $action->userId]);
 	}//end logEntry()
+
+	/**
+	 * The fields every receiptPrintLog entry starts with: the transaction, the template, the
+	 * action, its status, the invoice number and the moment it was logged.
+	 *
+	 * @param ReceiptAction $action The action.
+	 * @param mixed         $status The action's status.
+	 *
+	 * @return array<string, mixed> The leading fields, in log order.
+	 */
+	private function actionFields(ReceiptAction $action, mixed $status): array {
+		$transaction = $action->transaction;
+		$template    = $action->template;
+
+		return [
+			'transaction' => (string)($transaction['id'] ?? $transaction['uuid'] ?? ''),
+			'template' => (string)($template['id'] ?? $template['uuid'] ?? ''),
+			'action' => $action->action,
+			'status' => $status,
+			'invoiceNumber' => (string)($transaction['invoiceNumber'] ?? ''),
+			'printedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+		];
+	}//end actionFields()
 
 	/**
 	 * Load a transaction (with its lines) scoped to this app's register.

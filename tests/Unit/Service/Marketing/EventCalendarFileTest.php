@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
 use OCA\Pipelinq\Service\Marketing\EventCalendarFile;
+use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,15 +31,28 @@ use PHPUnit\Framework\TestCase;
 class EventCalendarFileTest extends TestCase {
 
 	/**
+	 * The calendar file on a clock that reads the given moment.
+	 *
+	 * @param int $stamp The clock's now, as a unix time.
+	 *
+	 * @return EventCalendarFile
+	 */
+	private function calendar(int $stamp = 1): EventCalendarFile {
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getTime')->willReturn($stamp);
+
+		return new EventCalendarFile(time: $time);
+	}//end calendar()
+
+	/**
 	 * The file carries the stamp, UTC times, an escaped title and the attendee.
 	 *
 	 * @return void
 	 */
 	public function testRenderCarriesStampTimesEscapedTitleAndAttendee(): void {
-		$ics = (new EventCalendarFile())->render(
+		$ics = $this->calendar(stamp: 1798000000)->render(
 			event: ['uuid' => 'e1', 'title' => 'Open, day; 1', 'startAt' => '2027-03-01T10:00:00+01:00', 'venue' => 'Hall', 'room' => '2'],
-			registration: ['uuid' => 'r1', 'name' => 'Sam', 'email' => 'sam@example.org'],
-			stamp: 1798000000
+			registration: ['uuid' => 'r1', 'name' => 'Sam', 'email' => 'sam@example.org']
 		);
 
 		$this->assertStringEndsWith("\r\n", $ics);
@@ -57,7 +71,7 @@ class EventCalendarFileTest extends TestCase {
 	 * @return void
 	 */
 	public function testRenderLeavesOutLocationAndAttendeeWhenEmpty(): void {
-		$ics = (new EventCalendarFile())->render(event: ['title' => 'T', 'startAt' => '2027-03-01T10:00:00Z'], registration: [], stamp: 1);
+		$ics = $this->calendar(stamp: 1)->render(event: ['title' => 'T', 'startAt' => '2027-03-01T10:00:00Z'], registration: []);
 
 		$this->assertStringNotContainsString('LOCATION:', $ics);
 		$this->assertStringNotContainsString('ATTENDEE', $ics);
@@ -69,10 +83,9 @@ class EventCalendarFileTest extends TestCase {
 	 * @return void
 	 */
 	public function testRenderKeepsTheLinesInCalendarOrder(): void {
-		$ics = (new EventCalendarFile())->render(
+		$ics = $this->calendar(stamp: 1)->render(
 			event: ['id' => 'e2', 'title' => 'T', 'startAt' => '2027-03-01T10:00:00Z', 'endAt' => '2027-03-01T12:00:00Z'],
-			registration: ['id' => 'r2'],
-			stamp: 1
+			registration: ['id' => 'r2']
 		);
 
 		$this->assertSame(
@@ -103,7 +116,7 @@ class EventCalendarFileTest extends TestCase {
 	 * @return void
 	 */
 	public function testLocationJoinsVenueAndRoomAndSkipsEmptyParts(): void {
-		$file = new EventCalendarFile();
+		$file = $this->calendar();
 
 		$this->assertSame(expected: 'Hall, 2', actual: $file->location(event: ['venue' => ' Hall ', 'room' => '2']));
 		$this->assertSame(expected: 'Hall', actual: $file->location(event: ['venue' => 'Hall', 'room' => ' ']));

@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Service\Marketing;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCP\AppFramework\Utility\ITimeFactory;
 use Throwable;
 
 /**
@@ -50,22 +51,31 @@ class EventCalendarFile {
 	];
 
 	/**
-	 * The RFC 5545 calendar file of an event, for one attendee.
+	 * Constructor.
+	 *
+	 * @param ITimeFactory $time The clock that stamps the file's creation moment.
+	 */
+	public function __construct(
+		private ITimeFactory $time,
+	) {
+	}//end __construct()
+
+	/**
+	 * The RFC 5545 calendar file of an event, for one attendee, stamped with the clock's now.
 	 *
 	 * @param array<string, mixed> $event        The event.
 	 * @param array<string, mixed> $registration The registration.
-	 * @param int                  $stamp        The creation moment as a unix time.
 	 *
 	 * @return string The `.ics` body, CRLF line endings.
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
-	public function render(array $event, array $registration, int $stamp): string {
+	public function render(array $event, array $registration): string {
 		$lines = array_merge(
 			self::OPEN_LINES,
 			[
 				'UID:event-' . $this->uid(event: $event, registration: $registration) . '@pipelinq',
-				'DTSTAMP:' . gmdate('Ymd\THis\Z', $stamp),
+				'DTSTAMP:' . gmdate('Ymd\THis\Z', $this->time->getTime()),
 			],
 			$this->icsTimes(event: $event),
 			$this->icsOptional(event: $event, registration: $registration),

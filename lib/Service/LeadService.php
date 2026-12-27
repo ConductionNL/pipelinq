@@ -289,27 +289,28 @@ class LeadService {
 	): array {
 		return $this->refuseOrApplyLeadUpdate(
 			id: trim($id),
-			fields: compact('title', 'client', 'value', 'source', 'assignee', 'stage', 'expectedCloseDate', 'priority', 'notes'),
-			status: $status
+			fields: compact('title', 'client', 'value', 'source', 'assignee', 'stage', 'expectedCloseDate', 'priority', 'notes', 'status')
 		);
 	}//end updateLead()
 
 	/**
 	 * Refuse an update that changes nothing or sets the status, else apply it.
 	 *
+	 * The status among the fields is refused, never applied: lifecycle state moves through
+	 * winLead/loseLead.
+	 *
 	 * @param string               $id     The lead uuid, trimmed.
-	 * @param array<string, mixed> $fields Every updatable field as the caller gave it, the title untrimmed.
-	 * @param string|null          $status Refused: lifecycle state moves through winLead/loseLead.
+	 * @param array<string, mixed> $fields Every updatable field as the caller gave it, the title untrimmed, and the status.
 	 *
 	 * @return array<string, mixed> `['lead' => ...]`, or an MCP error envelope.
 	 *
 	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
 	 */
-	private function refuseOrApplyLeadUpdate(string $id, array $fields, ?string $status): array {
+	private function refuseOrApplyLeadUpdate(string $id, array $fields): array {
 		$fields['title'] = trim((string)$fields['title']);
-		$changes = $this->records()->filled(fields: $fields);
+		$changes = $this->records()->filled(fields: array_diff_key($fields, ['status' => true]));
 
-		$refusal = $this->records()->refusal(id: $id, changes: $changes, status: $status, statusRefusal: self::UPDATE_STATUS_REFUSAL);
+		$refusal = $this->records()->refusal(id: $id, changes: $changes, status: $fields['status'], statusRefusal: self::UPDATE_STATUS_REFUSAL);
 		if ($refusal !== null) {
 			return $refusal;
 		}

@@ -74,6 +74,13 @@ class EventEmailService implements EventEmailServiceInterface {
 	private const CANCEL_ROUTE = 'pipelinq.eventCancel.show';
 
 	/**
+	 * Builds the calendar file of an event mail.
+	 *
+	 * @var EventCalendarFile
+	 */
+	private EventCalendarFile $calendar;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IMailer         $mailer    Sends the mail.
@@ -82,7 +89,7 @@ class EventEmailService implements EventEmailServiceInterface {
 	 * @param IURLGenerator   $urls      Builds the cancel link.
 	 * @param ITimeFactory    $time      The clock.
 	 * @param LoggerInterface $logger    The logger.
-	 * @param EventCalendarFile $calendar Builds the calendar file.
+	 * @param EventCalendarFile|null $calendar Builds the calendar file; one on this service's clock when not given.
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
@@ -93,8 +100,9 @@ class EventEmailService implements EventEmailServiceInterface {
 		private IURLGenerator $urls,
 		private ITimeFactory $time,
 		private LoggerInterface $logger,
-		private EventCalendarFile $calendar = new EventCalendarFile(),
+		?EventCalendarFile $calendar = null,
 	) {
+		$this->calendar = ($calendar ?? new EventCalendarFile(time: $time));
 	}//end __construct()
 
 	/**
@@ -350,7 +358,7 @@ class EventEmailService implements EventEmailServiceInterface {
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
 	public function ics(array $event, array $registration): string {
-		return $this->calendar->render(event: $event, registration: $registration, stamp: $this->time->getTime());
+		return $this->calendar->render(event: $event, registration: $registration);
 	}//end ics()
 
 
