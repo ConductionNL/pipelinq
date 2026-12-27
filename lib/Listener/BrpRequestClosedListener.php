@@ -103,20 +103,24 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatedEvent) === false
-			&& ($event instanceof ObjectUpdatedEvent) === false
-		) {
-			return;
+		if (($event instanceof ObjectCreatedEvent) === true || ($event instanceof ObjectUpdatedEvent) === true) {
+			$this->queue(event: $event);
 		}
+	}//end handle()
 
+	/**
+	 * Queue the ticket of the event when the event closed it.
+	 *
+	 * @param ObjectCreatedEvent|ObjectUpdatedEvent $event The object event.
+	 *
+	 * @return void
+	 */
+	private function queue(ObjectCreatedEvent|ObjectUpdatedEvent $event): void {
 		try {
 			$entry = $this->closingEntry(event: $event);
 			if ($entry !== null) {
-				$this->deferral->defer(
-					jobClass: DeferredObjectListenerJob::class,
-					entry: $entry,
-					dedupeKey: self::HANDLER_KEY . '|' . $entry['uuid']
-				);
+				$key = self::HANDLER_KEY . '|' . $entry['uuid'];
+				$this->deferral->defer(jobClass: DeferredObjectListenerJob::class, entry: $entry, dedupeKey: $key);
 			}
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -124,7 +128,7 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 				context: ['exception' => $e->getMessage()]
 			);
 		}
-	}//end handle()
+	}//end queue()
 
 	/**
 	 * Set the retention date of the closed ticket's BRP persons.
@@ -157,30 +161,74 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 	 */
 	private function closingEntry(ObjectCreatedEvent|ObjectUpdatedEvent $event): ?array {
 		$entity = $event->getObject();
-		$before = null;
+		$before = [];
 		if ($event instanceof ObjectUpdatedEvent) {
-			[$entity, $before] = [$event->getNewObject(), $event->getOldObject()];
+			$entity = $event->getNewObject();
+			$before = ($event->getOldObject()?->getObject() ?? []);
 		}
 
-		$ticketSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
-		if ($ticketSchema === '' || (string)$entity->getSchema() !== $ticketSchema) {
+		if ($this->closes(entity: $entity, before: $before) === false) {
 			return null;
 		}
 
-		$previousStatus = trim((string)(($before?->getObject() ?? [])['status'] ?? ''));
+		return ['handler' => self::HANDLER_KEY, 'uuid' => (string)$entity->getUuid(), 'closedAt' => $this->closedAt(data: $entity->getObject())];
+	}//end closingEntry()
 
-		$data   = $entity->getObject();
-		$status = trim((string)($data['status'] ?? ''));
-		$uuid   = (string)$entity->getUuid();
-		if ($uuid === '' || in_array($status, self::CLOSED_STATUSES, true) === false || in_array($previousStatus, self::CLOSED_STATUSES, true) === true) {
-			return null;
-		}
+	/**
+	 * Whether the saved object is a ticket that this save closed.
+	 *
+	 * @param object               $entity The saved object.
+	 * @param array<string, mixed> $before The object before the save, empty when it was created.
+	 *
+	 * @return bool
+	 */
+	private function closes(object $entity, array $before): bool {
+		return (string)$entity->getUuid() !== ''
+			&& $this->isTicket(schemaId: (string)$entity->getSchema()) === true
+			&& $this->justClosed(data: $entity->getObject(), before: $before) === true;
+	}//end closes()
 
+	/**
+	 * When the ticket closed: its resolvedAt, else now.
+	 *
+	 * @param array<string, mixed> $data The ticket.
+	 *
+	 * @return string An ATOM date.
+	 */
+	private function closedAt(array $data): string {
 		$closedAt = trim((string)($data['resolvedAt'] ?? ''));
 		if ($closedAt === '') {
 			$closedAt = gmdate(format: DATE_ATOM);
 		}
 
-		return ['handler' => self::HANDLER_KEY, 'uuid' => $uuid, 'closedAt' => $closedAt];
-	}//end closingEntry()
+		return $closedAt;
+	}//end closedAt()
+
+	/**
+	 * Whether the schema is the configured ticket schema.
+	 *
+	 * @param string $schemaId The object's schema id.
+	 *
+	 * @return bool
+	 */
+	private function isTicket(string $schemaId): bool {
+		$ticketSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
+
+		return $ticketSchema !== '' && $schemaId === $ticketSchema;
+	}//end isTicket()
+
+	/**
+	 * Whether the ticket is closed now and was not before.
+	 *
+	 * @param array<string, mixed> $data   The ticket now.
+	 * @param array<string, mixed> $before The ticket before the save, empty when it was created.
+	 *
+	 * @return bool
+	 */
+	private function justClosed(array $data, array $before): bool {
+		$isClosed  = in_array(trim((string)($data['status'] ?? '')), self::CLOSED_STATUSES, true);
+		$wasClosed = in_array(trim((string)($before['status'] ?? '')), self::CLOSED_STATUSES, true);
+
+		return $isClosed === true && $wasClosed === false;
+	}//end justClosed()
 }//end class

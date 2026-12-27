@@ -114,10 +114,11 @@ class BrpRequestClosureRetention {
 
 		$retentionTo = $this->retention->retentionTo(closedAt: $closedAt);
 		$updated     = 0;
-		$lookups     = $this->rows(schema: self::LOOKUP, property: 'linkedRequest', value: $requestUuid);
+		$lookups     = $this->rows(schema: self::LOOKUP, filter: ['linkedRequest' => $requestUuid]);
 		foreach (array_keys($lookups) as $lookupUuid) {
-			foreach ($this->rows(schema: self::PERSON, property: 'lookupRequestId', value: $lookupUuid) as $personUuid => $person) {
-				$updated += (int)$this->save(uuid: $personUuid, person: $person, retentionTo: $retentionTo);
+			foreach ($this->rows(schema: self::PERSON, filter: ['lookupRequestId' => (string)$lookupUuid]) as $personUuid => $person) {
+				$person['retentionTo'] = $retentionTo;
+				$updated += (int)$this->save(uuid: (string)$personUuid, person: $person);
 			}
 		}
 
@@ -125,21 +126,33 @@ class BrpRequestClosureRetention {
 	}//end apply()
 
 	/**
-	 * The rows of a schema whose property holds the value, keyed by uuid.
+	 * The rows of a schema that match the filter, keyed by uuid.
 	 *
-	 * @param string $schema   The schema slug.
-	 * @param string $property The property to match.
-	 * @param string $value    The value it must hold.
+	 * @param string               $schema The schema slug.
+	 * @param array<string,string> $filter One property and the value it must hold.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
-	private function rows(string $schema, string $property, string $value): array {
+	private function rows(string $schema, array $filter): array {
 		$found = $this->objects->searchObjectsBySlug(
 			target: new RegisterSchemaSlugs(register: self::REGISTER, schema: $schema),
-			filters: [$property => $value],
+			filters: $filter,
 			_rbac: false,
 			_multitenancy: false
 		);
+
+		return $this->keyed(found: $found, filter: $filter);
+	}//end rows()
+
+	/**
+	 * The found rows that really match the filter, as arrays keyed by uuid.
+	 *
+	 * @param mixed                $found  The search result.
+	 * @param array<string,string> $filter The property and value each row must hold.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function keyed(mixed $found, array $filter): array {
 		if (is_array($found) === false) {
 			return [];
 		}
@@ -148,13 +161,13 @@ class BrpRequestClosureRetention {
 		foreach ($found as $row) {
 			$data = $this->asArray(row: $row);
 			$uuid = (string)($data['@self']['id'] ?? $data['uuid'] ?? $data['id'] ?? '');
-			if ($uuid !== '' && (string)($data[$property] ?? '') === $value) {
+			if ($uuid !== '' && array_intersect_assoc($filter, $data) === $filter) {
 				$rows[$uuid] = $data;
 			}
 		}
 
 		return $rows;
-	}//end rows()
+	}//end keyed()
 
 	/**
 	 * A search row as an array.
@@ -178,25 +191,18 @@ class BrpRequestClosureRetention {
 	}//end asArray()
 
 	/**
-	 * Save a person with its new retention date.
+	 * Save a person that carries its new retention date.
 	 *
-	 * @param string               $uuid        The person's uuid.
-	 * @param array<string, mixed> $person      The person.
-	 * @param string               $retentionTo The new retention date.
+	 * @param string               $uuid   The person's uuid.
+	 * @param array<string, mixed> $person The person, with its new retentionTo.
 	 *
 	 * @return bool Whether it was saved.
 	 */
-	private function save(string $uuid, array $person, string $retentionTo): bool {
+	private function save(string $uuid, array $person): bool {
 		unset($person['@self'], $person['id'], $person['uuid']);
-		$person['retentionTo'] = $retentionTo;
+		$target = new ObjectFindTarget(register: self::REGISTER, schema: self::PERSON);
 		try {
-			$this->objects->saveObject(
-				object: $person,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: self::PERSON),
-					uuid: $uuid
-				)
-			);
+			$this->objects->saveObject(object: $person, options: new ObjectSaveOptions(target: $target, uuid: $uuid));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: 'BRP retention: could not set the retention date of a person',
