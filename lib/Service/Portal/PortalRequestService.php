@@ -710,7 +710,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	 * @return array<int, array<string, mixed>> The customer-visible notes.
 	 */
 	private function customerNotes(array $request): array {
-		$kept = array_merge($this->handlerNotes(request: $request), $this->customerReplies(request: $request));
+		$kept = array_merge((new HandlerNotes())->fromRequest(request: $request), $this->customerReplies(request: $request));
 
 		usort(
 			$kept,
@@ -719,48 +719,6 @@ class PortalRequestService implements PortalRequestServiceInterface {
 
 		return $kept;
 	}//end customerNotes()
-
-	/**
-	 * Every answer the handler sent the customer, oldest first, as notes:
-	 * the dated `portalAnswers` the ticket's answer section appends, and the
-	 * latest answer (`customerMessage`) when no dated entry holds it yet (a
-	 * ticket answered before answers were kept, or one answered elsewhere).
-	 *
-	 * @param array<string, mixed> $request The request ticket.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
-	 */
-	private function handlerNotes(array $request): array {
-		$kept = [];
-		$answers = ($request['portalAnswers'] ?? null);
-		if (is_array($answers) === false) {
-			$answers = [];
-		}
-
-		foreach ($answers as $answer) {
-			$message = '';
-			if (is_array($answer) === true) {
-				$message = trim((string)($answer['message'] ?? ''));
-			}
-
-			if ($message !== '') {
-				$kept[] = ['author' => 'handler', 'message' => $message, 'createdAt' => ($answer['createdAt'] ?? null)];
-			}
-		}
-
-		$latest = trim((string)($request['customerMessage'] ?? ''));
-		if ($latest !== '' && in_array($latest, array_column($kept, 'message'), true) === false) {
-			$kept[] = [
-				'author' => 'handler',
-				'message' => $latest,
-				'createdAt' => ($request['@self']['updated'] ?? null),
-			];
-		}
-
-		return $kept;
-	}//end handlerNotes()
 
 	/**
 	 * The customer's non-empty portal replies as notes.
