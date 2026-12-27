@@ -39,6 +39,8 @@ use Throwable;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
  */
 trait AnswersPortalWrite {
+	use RejectedTokenCount;
+	use TrimmedRequestText;
 
 	/**
 	 * The HTTP status of each refusal a portal write returns.
@@ -88,38 +90,9 @@ trait AnswersPortalWrite {
 		}
 
 		if ($status === 'not_found') {
-			$this->registerRejected();
+			$this->registerRejectedToken();
 		}
 
 		return new JSONResponse(['error' => $status], self::PORTAL_REFUSALS[$status]);
 	}//end answerOf()
-
-	/**
-	 * A trimmed string parameter, or '' when absent or not a string.
-	 *
-	 * @param string $name The parameter name.
-	 *
-	 * @return string
-	 */
-	private function text(string $name): string {
-		$value = $this->request->getParam($name);
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end text()
-
-	/**
-	 * Count a rejected call for brute-force protection.
-	 *
-	 * @return void
-	 */
-	private function registerRejected(): void {
-		try {
-			$this->throttler->registerAttempt(action: self::THROTTLE_ACTION, ip: (string)$this->request->getRemoteAddress());
-		} catch (Throwable) {
-			// Throttling is best effort.
-		}
-	}//end registerRejected()
 }//end trait
