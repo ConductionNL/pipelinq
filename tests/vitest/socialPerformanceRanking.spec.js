@@ -130,6 +130,19 @@ describe('the social performance ranking', () => {
 		expect(b.source).toEqual(ranking[1])
 	})
 
+	it('renders the heading and the table before the ranking arrives, with one request', async () => {
+		fetchPerformance.mockReturnValue(new Promise(() => {}))
+		const wrapper = mount(SocialPerformanceView, { global })
+		await wrapper.vm.$nextTick()
+
+		expect(wrapper.find('h2').text()).toBe('Social performance')
+		expect(table(wrapper).exists()).toBe(true)
+		expect(table(wrapper).props('loading')).toBe(true)
+		expect(table(wrapper).props('rows')).toEqual([])
+		// The only call is the one ranking request: no lookup per publication.
+		expect(fetchPerformance).toHaveBeenCalledTimes(1)
+	})
+
 	it('ranks by engagement rate descending with a missing rate last', async () => {
 		fetchPerformance.mockResolvedValue(ranking)
 		const wrapper = mount(SocialPerformanceView, { global })

@@ -94,6 +94,8 @@ shows what sends.
 - **WHEN** `validateTemplate()` runs
 - **THEN** the unsubscribe-token and physical-address validations SHALL NOT apply
 
+@e2e exclude covered by ComplianceServiceTest::testValidateTemplateAcceptsSmsRegardlessOfTokens (phpunit): an sms template with no unsubscribe token and no address validates to null; removing the early return for non-email channels makes it fail with the email footer error.
+
 ### Requirement: Consent Withdrawal Propagates
 
 @e2e exclude withdrawal arrives over a provider webhook (`POST /api/blast-webhooks/{sendgrid,ses,twilio}`, signature-verified) and its effect is a ConsentRecord field plus a status flip on already-queued BlastDelivery rows — none of which any pipelinq screen renders, and there is no UI affordance that withdraws consent. Asserted by tests/Unit/Service/ComplianceServiceTest.php (testRecordConsentWithdrawalUpdatesRecordAndTransitionsDeliveries, testRecordConsentWithdrawalKeepsFirstWithdrawalTimestamp, testRecordConsentWithdrawalCreatesAuditLedgerWhenNoRecordExists, testHasConsentForChannelWithdrawnConsent, testHasConsentForChannelActiveConsent, testHasConsentForChannelNoRecordReturnsFalse) and end to end by tests/Integration/BlastWorkflowTest.php (testWithdrawalTransitionsQueuedDeliveriesEndToEnd).
