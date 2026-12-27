@@ -128,33 +128,57 @@ class ClientRiskChangeListener implements IEventListener {
 	 * @return string
 	 */
 	private function clientOf(ObjectEntity $entity, array $before): string {
-		$after  = $entity->getObject();
-		$schema = (string) $entity->getSchema();
-		$contractSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contract_schema', '');
-		$surveySchema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyResponse_schema', '');
-
-		$statusChanged = ($before['status'] ?? null) !== ($after['status'] ?? null);
-		$becameDetractor = ($after['classification'] ?? null) === 'detractor' && ($before['classification'] ?? null) !== 'detractor';
-
-		if (self::changedOn(schema: $schema, configured: $contractSchema, changed: $statusChanged) === true
-			|| self::changedOn(schema: $schema, configured: $surveySchema, changed: $becameDetractor) === true
+		if ($this->contractStatusChanged(entity: $entity, before: $before) === true
+			|| $this->becameDetractor(entity: $entity, before: $before) === true
 		) {
-			return (string) ($after['clientRef'] ?? '');
+			return (string) ($entity->getObject()['clientRef'] ?? '');
 		}
 
 		return '';
 	}//end clientOf()
 
 	/**
-	 * Whether the object is of the configured schema and the change that matters for it happened.
+	 * Whether the object is a contract whose status changed in this save.
 	 *
-	 * @param string $schema     The object's schema id.
-	 * @param string $configured The configured schema id; empty when not set up.
-	 * @param bool   $changed    Whether the relevant change happened.
+	 * @param ObjectEntity        $entity The saved object.
+	 * @param array<string,mixed> $before The object before the save.
 	 *
-	 * @return bool True when the schema is set up, matches and changed.
+	 * @return bool True when the contract schema is set up, matches and the status changed.
 	 */
-	private static function changedOn(string $schema, string $configured, bool $changed): bool {
-		return $configured !== '' && $schema === $configured && $changed === true;
-	}//end changedOn()
+	private function contractStatusChanged(ObjectEntity $entity, array $before): bool {
+		$after = $entity->getObject();
+
+		return $this->isSchema(entity: $entity, key: 'contract_schema') === true
+			&& ($before['status'] ?? null) !== ($after['status'] ?? null);
+	}//end contractStatusChanged()
+
+	/**
+	 * Whether the object is a survey answer that this save classified a detractor.
+	 *
+	 * @param ObjectEntity        $entity The saved object.
+	 * @param array<string,mixed> $before The object before the save.
+	 *
+	 * @return bool True when the survey answer schema is set up, matches and the answer became a detractor.
+	 */
+	private function becameDetractor(ObjectEntity $entity, array $before): bool {
+		$after = $entity->getObject();
+
+		return $this->isSchema(entity: $entity, key: 'surveyResponse_schema') === true
+			&& ($after['classification'] ?? null) === 'detractor'
+			&& ($before['classification'] ?? null) !== 'detractor';
+	}//end becameDetractor()
+
+	/**
+	 * Whether the object is of the schema configured under a key.
+	 *
+	 * @param ObjectEntity $entity The saved object.
+	 * @param string       $key    The app config key of the schema.
+	 *
+	 * @return bool True when the schema is set up and the object is of it.
+	 */
+	private function isSchema(ObjectEntity $entity, string $key): bool {
+		$configured = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, '');
+
+		return $configured !== '' && (string) $entity->getSchema() === $configured;
+	}//end isSchema()
 }//end class

@@ -201,32 +201,45 @@ class ContractFiguresService implements ContractFiguresServiceInterface {
 			return (int)((int)$start->format('Y') === $year);
 		}
 
-		return self::countPeriods(start: $start, end: $end, months: $months, year: $year);
+		return self::countPeriods(term: ['start' => $start, 'end' => $end, 'months' => $months], year: $year);
 	}//end periodsInYear()
 
 	/**
 	 * How many billing periods of a given length start in a year, from a start date up to an optional end.
 	 *
-	 * @param DateTimeImmutable      $start  The first period's start.
-	 * @param DateTimeImmutable|null $end    The contract's end, or null when open-ended.
-	 * @param int                    $months The period length in months, above zero.
-	 * @param int                    $year   The year.
+	 * The term holds the first period's start, the contract's end (null when open-ended) and the
+	 * period length in months, above zero.
+	 *
+	 * @param array{start: DateTimeImmutable, end: DateTimeImmutable|null, months: int} $term The term.
+	 * @param int                                                                        $year The year.
 	 *
 	 * @return int The number of periods that start in the year.
 	 */
-	private static function countPeriods(DateTimeImmutable $start, ?DateTimeImmutable $end, int $months, int $year): int {
+	private static function countPeriods(array $term, int $year): int {
 		$count = 0;
-		$periodStart = $start;
-		while ((int)$periodStart->format('Y') <= $year && ($end === null || $periodStart <= $end)) {
+		$periodStart = $term['start'];
+		while ((int)$periodStart->format('Y') <= $year && self::withinTerm(day: $periodStart, end: $term['end']) === true) {
 			if ((int)$periodStart->format('Y') === $year) {
 				$count++;
 			}
 
-			$periodStart = $periodStart->modify(sprintf('+%d months', $months));
+			$periodStart = $periodStart->modify(sprintf('+%d months', $term['months']));
 		}
 
 		return $count;
 	}//end countPeriods()
+
+	/**
+	 * Whether a day falls on or before the contract's end.
+	 *
+	 * @param DateTimeImmutable      $day The day.
+	 * @param DateTimeImmutable|null $end The contract's end, or null when open-ended.
+	 *
+	 * @return bool True when the term still runs on that day.
+	 */
+	private static function withinTerm(DateTimeImmutable $day, ?DateTimeImmutable $end): bool {
+		return $end === null || $day <= $end;
+	}//end withinTerm()
 
 	/**
 	 * A date value as a day, or null.

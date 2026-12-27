@@ -137,6 +137,25 @@ class ClientRiskChangeListenerTest extends TestCase {
 	}//end testNothingIsRecomputedWhenNothingChanged()
 
 	/**
+	 * Each change counts only on its own schema: a status change outside the contract schema
+	 * and a detractor outside the survey answer schema recompute nothing.
+	 *
+	 * @return void
+	 */
+	public function testAChangeCountsOnlyOnItsOwnSchema(): void {
+		$listener = $this->listener();
+		foreach ([
+			new ObjectUpdatedEvent($this->entity('client', ['clientRef' => 'c-1', 'status' => 'churned']), $this->entity('client', ['clientRef' => 'c-1', 'status' => 'active'])),
+			new ObjectUpdatedEvent($this->entity('s', ['clientRef' => 'c-1', 'status' => 'closed']), $this->entity('s', ['clientRef' => 'c-1', 'status' => 'open'])),
+			new ObjectCreatedEvent($this->entity('k', ['clientRef' => 'c-1', 'classification' => 'detractor'])),
+		] as $event) {
+			$listener->handle($event);
+		}
+
+		$this->assertSame([], $this->recomputed);
+	}//end testAChangeCountsOnlyOnItsOwnSchema()
+
+	/**
 	 * A failed recompute never reaches the save that triggered it.
 	 *
 	 * @return void

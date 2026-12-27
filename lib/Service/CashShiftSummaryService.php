@@ -197,9 +197,9 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 		$results = $this->shifts->fetchWhere(schemaKey: 'posZReport_schema', filters: ['reportDate' => $day]);
 
 		$reports = [];
+		$shift   = ['drawer' => $drawer, 'day' => $day];
 		foreach ($results as $row) {
-			$till = trim((string)($row['terminalId'] ?? ''));
-			if (self::isDrawerReport(row: $row, till: $till, drawer: $drawer, day: $day) === false) {
+			if (self::isDrawerReport(row: $row, shift: $shift) === false) {
 				continue;
 			}
 
@@ -207,7 +207,7 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 				'id' => (string)($row['id'] ?? $row['uuid'] ?? ''),
 				'reference' => (string)($row['reference'] ?? ''),
 				'reportDate' => (string)($row['reportDate'] ?? ''),
-				'terminalId' => $till,
+				'terminalId' => trim((string)($row['terminalId'] ?? '')),
 			];
 		}
 
@@ -217,16 +217,16 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 	/**
 	 * Whether a Z report is of this drawer's till and of this day.
 	 *
-	 * @param array<string, mixed> $row    The Z report.
-	 * @param string               $till   Its trimmed terminal id.
-	 * @param string               $drawer The drawer, whose name starts with its till's id.
-	 * @param string               $day    The day, as Y-m-d.
+	 * @param array<string, mixed>               $row   The Z report.
+	 * @param array{drawer: string, day: string} $shift The drawer, whose name starts with its till's id, and the day as Y-m-d.
 	 *
 	 * @return bool True when the report belongs to the drawer's day.
 	 */
-	private static function isDrawerReport(array $row, string $till, string $drawer, string $day): bool {
+	private static function isDrawerReport(array $row, array $shift): bool {
+		$till = trim((string)($row['terminalId'] ?? ''));
+
 		return $till !== ''
-			&& substr((string)($row['reportDate'] ?? ''), 0, 10) === $day
-			&& stripos($drawer, $till) === 0;
+			&& substr((string)($row['reportDate'] ?? ''), 0, 10) === $shift['day']
+			&& stripos($shift['drawer'], $till) === 0;
 	}//end isDrawerReport()
 }//end class

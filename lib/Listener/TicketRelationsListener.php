@@ -379,7 +379,7 @@ class TicketRelationsListener extends TicketSaveListener {
 		}
 
 		foreach ($apps as $app) {
-			$title = $this->matchingTitle(app: $app, wanted: $wanted, category: $category);
+			$title = $this->matchingTitle(app: $app, category: $category);
 			if ($title !== null) {
 				return $title;
 			}
@@ -392,18 +392,18 @@ class TicketRelationsListener extends TicketSaveListener {
 	 * The title of an installed app when it is the one asked for: its name, or the category when it
 	 * has none, followed by its installed version.
 	 *
-	 * @param mixed  $app      One app of the environment.
-	 * @param string $wanted   The lower-cased category asked for.
-	 * @param mixed  $category The category as given.
+	 * @param mixed $app      One app of the environment.
+	 * @param mixed $category The category asked for, as given.
 	 *
 	 * @return string|null The title, or null when this app is not the one asked for.
 	 */
-	private function matchingTitle(mixed $app, string $wanted, mixed $category): ?string {
+	private function matchingTitle(mixed $app, mixed $category): ?string {
 		if (is_array($app) === false) {
 			return null;
 		}
 
 		$name = $this->text(value: ($app['name'] ?? null));
+		$wanted = mb_strtolower($this->text(value: $category));
 		if ($this->isApp(app: $app, name: $name, wanted: $wanted) === false) {
 			return null;
 		}

@@ -225,7 +225,7 @@ class ResidentViewController extends Controller {
 	private function internalFields(array $ticket, array $shown): array {
 		$internal = [];
 		foreach ($ticket as $key => $value) {
-			if (self::isInternal(key: $key, value: $value, shown: $shown) === true) {
+			if (self::isFilled(value: $value) === true && self::isUnshown(key: $key, shown: $shown) === true) {
 				$internal[] = (string)$key;
 			}
 		}
@@ -236,19 +236,25 @@ class ResidentViewController extends Controller {
 	}//end internalFields()
 
 	/**
-	 * Whether a ticket field is internal: not an identifier, not already shown, and filled.
+	 * Whether a ticket field is neither an identifier nor already shown by a panel.
 	 *
 	 * @param int|string    $key   The field name.
-	 * @param mixed         $value The field value.
 	 * @param array<string> $shown The fields already shown.
 	 *
-	 * @return bool True when the field is listed as internal.
+	 * @return bool True when no panel shows the field.
 	 */
-	private static function isInternal(int|string $key, mixed $value, array $shown): bool {
-		if (in_array($key, self::IDENTIFIERS, true) === true || in_array($key, $shown, true) === true) {
-			return false;
-		}
+	private static function isUnshown(int|string $key, array $shown): bool {
+		return in_array($key, self::IDENTIFIERS, true) === false && in_array($key, $shown, true) === false;
+	}//end isUnshown()
 
+	/**
+	 * Whether a ticket field holds a value: not null, not empty text, not an empty list.
+	 *
+	 * @param mixed $value The field value.
+	 *
+	 * @return bool True when the field is filled.
+	 */
+	private static function isFilled(mixed $value): bool {
 		return $value !== null && $value !== '' && $value !== [];
-	}//end isInternal()
+	}//end isFilled()
 }//end class

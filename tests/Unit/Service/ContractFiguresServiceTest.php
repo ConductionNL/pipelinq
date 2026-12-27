@@ -110,6 +110,19 @@ class ContractFiguresServiceTest extends TestCase {
 	}//end testContractFiguresCountsThePeriodsInTheYear()
 
 	/**
+	 * A monthly contract that ends in March is due only the periods that start before its end.
+	 *
+	 * @return void
+	 */
+	public function testNoPeriodIsDueAfterTheContractEnds(): void {
+		$contract = ['billingInterval' => 'monthly', 'valuePerInterval' => 100, 'startDate' => '2026-01-01', 'endDate' => '2026-03-15'];
+
+		$figures = $this->figures->figures(contract: $contract, today: new \DateTimeImmutable('2026-02-07'));
+
+		$this->assertSame(3, $figures['invoicesDue']);
+	}//end testNoPeriodIsDueAfterTheContractEnds()
+
+	/**
 	 * A one-off contract's annual value is its single amount, due once in its start year.
 	 *
 	 * @return void

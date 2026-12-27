@@ -251,6 +251,30 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 	}//end testHarvestMatchesSubjectAcrossSchemas()
 
 	/**
+	 * A contact whose only link to the subject is its contacts UID still belongs to the subject.
+	 *
+	 * @return void
+	 */
+	public function testAContactMatchesOnItsContactsUidAlone(): void {
+		$this->provision();
+
+		$this->store = [
+			'21' => [],
+			'22' => [
+				['id' => 'contact-2', 'contactsUid' => 'subject-1', 'client' => 'other-client'],
+				['id' => 'contact-3', 'contactsUid' => '', 'client' => 'other-client'],
+			],
+			'23' => [],
+			'26' => [],
+		];
+
+		$items = $this->provider->harvest('case-1', ['subjectId' => 'subject-1', 'subjectType' => 'contact']);
+
+		$objectIds = array_map(static fn ($i): string => (string)($i->getPayload()['objectId'] ?? ''), $items);
+		self::assertSame(['contact-2'], $objectIds);
+	}//end testAContactMatchesOnItsContactsUidAlone()
+
+	/**
 	 * Built without a ticket resolver (as the registered factory builds it), the provider takes the container's on first use and harvests the same.
 	 *
 	 * @return void
