@@ -86,6 +86,13 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	public const RETRY_BACKOFF_SECONDS = [60, 300, 900, 3600, 14400];
 
 	/**
+	 * The fallback reason, by whether the burger opted out: no-mailbox (0) or opted-out (1).
+	 *
+	 * @var list<string>
+	 */
+	private const FALLBACK_REASON = ['no-mailbox', 'opted-out'];
+
+	/**
 	 * Default tenant id when none is configured.
 	 *
 	 * @var string
@@ -611,7 +618,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		string $bodyHash,
 		bool $optedOut,
 	): void {
-		$reason = $this->fallbackReason(optedOut: $optedOut);
+		$reason = self::FALLBACK_REASON[(int) $optedOut];
 
 		$burgerEmail = (string)($message['burgerEmail'] ?? '');
 
@@ -635,22 +642,6 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	}//end dispatchFallback()
 
 	/**
-	 * The fallback reason for a message: opted-out or no-mailbox.
-	 *
-	 * @param bool $optedOut Whether the burger opted out.
-	 *
-	 * @return string
-	 */
-	private function fallbackReason(bool $optedOut): string {
-		$reason = 'no-mailbox';
-		if ($optedOut === true) {
-			$reason = 'opted-out';
-		}
-
-		return $reason;
-	}//end fallbackReason()
-
-	/**
 	 * Log a fallback skipped for want of an email; an opted-out message is marked so.
 	 *
 	 * @param array  $message   Message payload.
@@ -663,7 +654,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	private function skipFallbackWithoutEmail(array $message, string $messageId, string $bodyHash, bool $optedOut): void {
 		$this->logger->warning(
 			'Berichtenbox fallback skipped: no email available.',
-			['messageId' => $messageId, 'reason' => $this->fallbackReason(optedOut: $optedOut)]
+			['messageId' => $messageId, 'reason' => self::FALLBACK_REASON[(int) $optedOut]]
 		);
 		if ($optedOut === true) {
 			$message['deliveryStatus'] = 'opted-out';
