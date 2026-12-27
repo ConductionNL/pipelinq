@@ -23,6 +23,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Controller\PortalController;
 use OCA\Pipelinq\Service\AppointmentDepositService;
 use OCA\Pipelinq\Service\BookingService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -111,6 +112,7 @@ class PortalCoverageObjectService {
  * @uses   \OCA\Pipelinq\Util\ConfiguredRegisterId
  * @uses   \OCA\Pipelinq\Util\Base64UrlDecode
  * @uses   \OCA\Pipelinq\Util\AppointmentServiceLookup
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
@@ -217,7 +219,7 @@ class PortalControllerCoverageTest extends TestCase {
 			$time,
 			$this->createMock(ISecureRandom::class),
 			$this->logger,
-		);
+			new RegisterResolverService($appConfig),);
 	}//end controller()
 
 	public function testAvailabilityRejectsMalformedDate(): void {
