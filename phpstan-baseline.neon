@@ -19,6 +19,11 @@
 # ContainerObjectService trait; the diff-scoped CI run analyses the job without the
 # trait, so it reports the property as unread. Not lint debt: drop it once phpstan
 # runs with lib/Util in scope.
+#
+# The Export services and BlastService read their constants and `$connectorRegister`
+# through the ExportSourceCredentials and ConfiguredBlastDeliverySchemaSlug traits; a
+# diff-scoped run that touches them analyses the class without the trait and reports
+# them as unused (same cause as above; 2026-12-27).
 
 parameters:
 	ignoreErrors:
@@ -490,3 +495,48 @@ parameters:
 			message: "#^Strict comparison using \\=\\=\\= between true and false will always evaluate to false\\.$#"
 			count: 1
 			path: lib/Service/EmailMatchService.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\BlastService\\:\\:DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG is unused\\.$#"
+			count: 1
+			path: lib/Service/BlastService.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\Export\\\\ExportDestinationService\\:\\:CREDENTIALS_FAILURE_MESSAGE is unused\\.$#"
+			count: 1
+			path: lib/Service/Export/ExportDestinationService.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\Export\\\\ExportDestinationService\\:\\:OPENCONNECTOR_LEGACY_SECRET_FIELDS is unused\\.$#"
+			count: 1
+			path: lib/Service/Export/ExportDestinationService.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\Export\\\\ExportDestinationService\\:\\:OPENCONNECTOR_SOURCE_SCHEMA_SLUG is unused\\.$#"
+			count: 1
+			path: lib/Service/Export/ExportDestinationService.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Export\\\\ExportDestinationService\\:\\:\\$connectorRegister is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/Export/ExportDestinationService.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\Export\\\\ExportUploadService\\:\\:CREDENTIALS_FAILURE_MESSAGE is unused\\.$#"
+			count: 1
+			path: lib/Service/Export/ExportUploadService.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\Export\\\\ExportUploadService\\:\\:OPENCONNECTOR_LEGACY_SECRET_FIELDS is unused\\.$#"
+			count: 1
+			path: lib/Service/Export/ExportUploadService.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\Export\\\\ExportUploadService\\:\\:OPENCONNECTOR_SOURCE_SCHEMA_SLUG is unused\\.$#"
+			count: 1
+			path: lib/Service/Export/ExportUploadService.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Export\\\\ExportUploadService\\:\\:\\$connectorRegister is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/Export/ExportUploadService.php
