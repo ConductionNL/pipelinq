@@ -36,6 +36,7 @@ use OCA\Pipelinq\Service\BsnAuditService;
 use OCA\Pipelinq\Service\BsnValidationService;
 use OCA\Pipelinq\Service\HaalCentraalClient;
 use OCA\Pipelinq\Service\OptOutService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroup;
 use OCP\IGroupManager;
@@ -46,7 +47,6 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
@@ -343,6 +343,7 @@ class BsnAuditTraceTest extends TestCase {
 			$this->createMock(BrpMutationWebhookListener::class),
 			$this->createMock(LoggerInterface::class),
 			objectService: $store,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end controller()
 

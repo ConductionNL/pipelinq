@@ -573,6 +573,7 @@
                 "aboutLinkField": "portalAboutLink",
                 "tabField": "portalTab",
                 "threadField": "parentTicket",
+                "directionField": "direction",
                 "defaultSort": {
                     "field": "occurredAt",
                     "direction": "desc"
@@ -2165,6 +2166,7 @@
                 "aboutLinkField": "portalAboutLink",
                 "tabField": "portalTab",
                 "threadField": "parentTicket",
+                "directionField": "direction",
                 "defaultSort": {
                     "field": "occurredAt",
                     "direction": "desc"

@@ -11,8 +11,8 @@ records, while preserving a proof-of-compliance audit trail.
 
 ## Legal basis
 
-- **AVG / GDPR Article 17** — Right to erasure ("right to be forgotten").
-- **AVG / GDPR Article 5(2)** — Accountability: the controller must be able to
+- **AVG / GDPR Article 17**: Right to erasure ("right to be forgotten").
+- **AVG / GDPR Article 5(2)**: Accountability: the controller must be able to
   demonstrate compliance, which is why the audit trail is retained (in redacted
   form) rather than destroyed.
 
@@ -64,7 +64,7 @@ POST /api/mdm/avg-workflow/approve
 Atomically, MDM:
 
 1. fetches the master entity and all linked source records,
-2. anonymizes each source record — `rawAttributes` and `mappedAttributes` are
+2. anonymizes each source record: `rawAttributes` and `mappedAttributes` are
    replaced with `{anonymized}` and `withdrawn = true`,
 3. sets the master entity `status = soft-deleted` and appends a *geanonimiseerde*
    note to `gdprNotes`,
@@ -87,7 +87,7 @@ related sync-queue items completed, and writes the final audit entry
 
 ## Audit-trail redaction
 
-The audit trail is **not** destroyed — it is redacted so it still proves *that* and
+The audit trail is **not** destroyed. It is redacted so it still proves *that* and
 *when* actions occurred, without exposing personal data:
 
 - attribute values → `[***]`,
@@ -95,7 +95,7 @@ The audit trail is **not** destroyed — it is redacted so it still proves *that
 - master-entity id values → hashed / opaque.
 
 Event structure and timestamps remain visible. For example, a pre-erasure merge
-event reads: *"Merge on 2025-03-15 — [***] into [***]"* — the date and action are
+event reads: *"Merge on 2025-03-15: [***] into [***]"*. The date and action are
 intact, the identifiers are opaque. This satisfies the accountability requirement
 of Article 5(2) without retaining erased personal data.
 
