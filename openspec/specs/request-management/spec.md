@@ -235,7 +235,6 @@ The system MUST allow assigning a request to a Nextcloud user via a user picker 
 The system MUST support four priority levels with visual indicators in all views.
 
 #### Scenario: Set priority during creation
-@e2e exclude covered in part by tests/vitest/ticketStatusPriorityLabels.spec.js (vitest): every priority value of the ticket schema carries a label, so a badge reads the word and not the stored value. Not asserted: storing `urgent` from the form, or the badge colour
 - **WHEN** user creates a request with priority `urgent`
 - **THEN** the request MUST be stored with priority `urgent`
 - **THEN** the priority MUST be visually distinguished with a color-coded badge
@@ -246,7 +245,6 @@ The system MUST support four priority levels with visual indicators in all views
 - **THEN** the system MUST update the priority
 
 #### Scenario: Priority visual indicators
-@e2e exclude no test asserts this yet: tests/vitest/ticketStatusPriorityLabels.spec.js checks the priority words, and no test checks a red indicator for `urgent` or that `high` and `low` differ from `normal`
 - **WHEN** the request list displays requests of different priorities
 - **THEN** `urgent` MUST be visually prominent (red indicator)
 - **THEN** `high` MUST be distinguishable from `normal`
@@ -259,7 +257,6 @@ The system MUST support four priority levels with visual indicators in all views
 The system MUST support tracking the intake channel. Channel values come from SystemTag-based admin settings (already implemented). The `channel` field MUST be added to the OpenRegister schema.
 
 #### Scenario: Set channel during creation
-@e2e exclude no test asserts this yet: no test stores a channel from the request form; tests/vitest/ticketIndexChannelWords.spec.js covers how the ticket lists name a stored channel in words
 - **WHEN** user creates a request and selects channel "phone" from the dropdown
 - **THEN** the request MUST store `channel` as "phone" in OpenRegister
 
