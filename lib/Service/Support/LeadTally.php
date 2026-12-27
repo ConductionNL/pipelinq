@@ -19,7 +19,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md
+ * @spec openspec/specs/lead-rotation/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use DateTimeZone;
 /**
  * Reads each lead's creation time from its `@self` block and tallies the recent ones.
  *
- * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md
+ * @spec openspec/specs/lead-rotation/spec.md
  */
 class LeadTally {
 
@@ -45,7 +45,7 @@ class LeadTally {
 	 *
 	 * @return array{0: int, 1: string}
 	 *
-	 * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md
+	 * @spec openspec/specs/lead-rotation/spec.md
 	 */
 	public function since(iterable $leads, DateTimeImmutable $cutoff): array {
 		$count = 0;

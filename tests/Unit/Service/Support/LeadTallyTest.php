@@ -17,7 +17,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md
+ * @spec openspec/specs/lead-rotation/spec.md
  */
 
 declare(strict_types=1);
